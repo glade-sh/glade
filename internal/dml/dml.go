@@ -1052,7 +1052,6 @@ func (e *Engine) Undelete(records []storage.Record) []Result {
 		e.addUniqueIndexRecord(objectName, object.Definition, stored)
 		e.emptySummaries(objectName, storedID)
 		e.restoreCascadeDeletedChildren(objectName, storedID)
-		e.restoreDeletedParentReferences(objectName, storedID)
 		e.recalculateSummaryFieldsForChildren(objectName, stored)
 		e.orderSummaryObjectsLast(objectName)
 		if e.ChangeObserver != nil {
@@ -1333,7 +1332,7 @@ func (e *Engine) snapshotOrgForRollback() func() {
 		restoreEffects = e.SnapshotSideEffects()
 	}
 	return func() {
-		*e.Org = org
+		e.Org.Replace(org)
 		if restoreEffects != nil {
 			restoreEffects()
 		}

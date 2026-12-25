@@ -1,0 +1,9 @@
+id	line	apis	native	glade
+CasRows.contacts	deleted	50.0 62.0 67.0 68.0	x c1(), x c2(), x c3()	x c1(filled c2), x c2(), x c3(filled c1)
+CasRows.restricted	a delete	50.0 62.0 67.0 68.0	DELETE_FAILED Your attempt to delete a could not be completed because it is associated with the following cas rs.: r	DELETE_FAILED dml: cannot delete CasA__c ID because CasR__c records reference it
+CasRows.restricted	p delete	50.0 62.0 67.0 68.0	DELETE_FAILED Your attempt to delete p could not be completed because it is associated with the following cas rs.: r	DELETE_FAILED dml: cannot delete CasA__c ID because CasR__c records reference it
+CasRows.restrictedElsewhere	p and q delete	50.0 62.0 67.0 68.0	DELETE_FAILED Your attempt to delete p could not be completed because it is associated with the following cas rs.: r ok	DELETE_FAILED dml: cannot delete CasA__c ID because CasR__c records reference it ok
+CasRows.restrictedElsewhere	p delete	50.0 62.0 67.0 68.0	DELETE_FAILED Your attempt to delete p could not be completed because it is associated with the following cas rs.: r	DELETE_FAILED dml: cannot delete CasA__c ID because CasR__c records reference it
+CasRows.sameObject	itself	50.0 62.0 67.0 68.0	CIRCULAR_DEPENDENCY	(no answer)
+CasRows.sameObject	made	50.0 62.0 67.0 68.0	a1(Parent=p ToA=a2), a2(Parent=p ToA=a1), a3(Parent=p ToA=a4), a4(Parent=p)	a1(Parent=p ToA=a2), a2(Parent=p ToA=a1), a3(Parent=p ToA=a4), a4(Parent=p ToA=a4)
+CasRows.sameObject	undeleted	50.0 62.0 67.0 68.0	a1(Parent=p ToA=a2), a2(Parent=p ToA=a1), a3(Parent=p ToA=a4), a4(Parent=p)	a1(Parent=p ToA=a2), a2(Parent=p ToA=a1), a3(Parent=p ToA=a4), a4(Parent=p ToA=a4)

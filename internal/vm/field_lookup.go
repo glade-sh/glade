@@ -9,31 +9,35 @@ func (vm *VM) lookupField(typeName, fieldName string) (Field, string, bool) {
 	return vm.lookupFieldForReceiver(typeName, fieldName, false)
 }
 func (vm *VM) lookupFieldForReceiver(typeName, fieldName string, preferDependency bool) (Field, string, bool) {
-	for typeName != "" {
+	question := fieldHolderQuestion{typeName, fieldName, false, preferDependency}
+	start, ctx := vm.fieldHolder(question, typeName)
+	for typeName = start; typeName != ""; {
 		class, ok := vm.lookupClass(typeName)
 		if !ok {
-			return Field{}, "", false
+			break
 		}
-		if field, ok := vm.lookupFieldInMapWithOptions(class.Fields, fieldName, preferDependency); ok {
+		if field, ok := vm.lookupClassField(&class, fieldName, preferDependency); ok {
+			vm.rememberFieldHolder(ctx, question, typeName)
 			if vm.coverage != nil {
-				vm.coverProperty(field, runtimeClassName(class))
+				vm.coverProperty(field, class.runtimeName())
 			}
-			field.StorageName = ownFieldSlot(runtimeClassName(class), field.StorageName)
-			return field, runtimeClassName(class), true
+			field.StorageName = ownFieldSlot(class.runtimeName(), field.StorageName)
+			return field, class.runtimeName(), true
 		}
 		typeName = vm.resolvedSuperClassName(class)
 	}
+	vm.rememberFieldHolder(ctx, question, "")
 	return Field{}, "", false
 }
 func (vm *VM) lookupReceiverField(typeName, fieldName string) (Field, string, bool) {
 	if vm.currentClass != "" && (strings.EqualFold(typeName, vm.currentClass) || vm.isSubclass(typeName, vm.currentClass)) {
 		if class, ok := vm.classEntry(vm.currentClass); ok {
-			if field, ok := vm.lookupFieldInMapWithOptions(class.Fields, fieldName, vm.currentMethod.Dependency); ok {
+			if field, ok := vm.lookupClassField(&class, fieldName, vm.currentMethod.Dependency); ok {
 				if vm.coverage != nil {
-					vm.coverProperty(field, runtimeClassName(class))
+					vm.coverProperty(field, class.runtimeName())
 				}
-				field.StorageName = ownFieldSlot(runtimeClassName(class), field.StorageName)
-				return field, runtimeClassName(class), true
+				field.StorageName = ownFieldSlot(class.runtimeName(), field.StorageName)
+				return field, class.runtimeName(), true
 			}
 		}
 	}
@@ -43,8 +47,14 @@ func (vm *VM) lookupStaticField(typeName, fieldName string) (Field, string, bool
 	return vm.lookupStaticFieldForReceiver(typeName, fieldName, false)
 }
 func (vm *VM) lookupStaticFieldForReceiver(typeName, fieldName string, preferDependency bool) (Field, string, bool) {
-	searches := []string{typeName}
-	if preferDependency {
+	question := fieldHolderQuestion{typeName, fieldName, true, preferDependency}
+	start, ctx := vm.fieldHolder(question, typeName)
+	if start == "" {
+		return Field{}, "", false
+	}
+	single := [1]string{start}
+	searches := single[:]
+	if preferDependency && start == typeName {
 		searches = vm.staticTypeNameCandidates(typeName)
 	}
 	for _, search := range searches {
@@ -54,13 +64,14 @@ func (vm *VM) lookupStaticFieldForReceiver(typeName, fieldName string, preferDep
 				if !ok {
 					break
 				}
-				if field, ok := vm.lookupFieldInMapWithOptions(class.StaticFields, fieldName, preferDependency); ok {
+				if field, ok := vm.lookupClassStaticField(&class, fieldName, preferDependency); ok {
+					vm.rememberFieldHolder(ctx, question, current)
 					if vm.sharedStaticClasses && staticFieldValueMayMutate(field) {
-						class, ok = vm.ensureMutableClass(runtimeClassName(class))
+						class, ok = vm.ensureMutableClass(class.runtimeName())
 						if !ok {
 							return Field{}, "", false
 						}
-						field, ok = vm.lookupFieldInMapWithOptions(class.StaticFields, fieldName, preferDependency)
+						field, ok = vm.lookupClassStaticField(&class, fieldName, preferDependency)
 						if !ok {
 							return Field{}, "", false
 						}
@@ -69,9 +80,9 @@ func (vm *VM) lookupStaticFieldForReceiver(typeName, fieldName string, preferDep
 						field.Value = defaultValue(field.Type, field.InitialValue)
 					}
 					if vm.coverage != nil {
-						vm.coverProperty(field, runtimeClassName(class))
+						vm.coverProperty(field, class.runtimeName())
 					}
-					return field, runtimeClassName(class), true
+					return field, class.runtimeName(), true
 				}
 				current = vm.resolvedSuperClassName(class)
 			}
@@ -82,11 +93,12 @@ func (vm *VM) lookupStaticFieldForReceiver(typeName, fieldName string, preferDep
 			search = search[:dot]
 		}
 	}
+	vm.rememberFieldHolder(ctx, question, "")
 	return Field{}, "", false
 }
-func (vm *VM) lookupFieldInMap(fields map[string]Field, fieldName string) (Field, bool) {
-	return vm.lookupFieldInMapWithOptions(fields, fieldName, false)
-}
+
+// lookupFieldInMapWithOptions walks the fields. Callers with a class at hand ask
+// lookupClassField or lookupClassStaticField, which walk only when they must.
 func (vm *VM) lookupFieldInMapWithOptions(fields map[string]Field, fieldName string, preferDependency bool) (Field, bool) {
 	requested := strings.TrimSpace(fieldName)
 	var best Field

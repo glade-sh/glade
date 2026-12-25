@@ -1,0 +1,1 @@
+Integer before = Limits.getHeapSize(); String s = 'same text of forty characters, number one'; Account a = new Account(Name = 'same text of forty characters, number two'); Integer after = Limits.getHeapSize(); String held = s + a.Name; System.assert(false, 'ROWS\nbytes: ' + (after - before) + ' held ' + held.length());

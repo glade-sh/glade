@@ -12,15 +12,25 @@ import (
 )
 
 func (vm *VM) callSObjectFieldAddError(path []string, args []Value) (Value, bool, error) {
+	if len(path) == 3 && strings.EqualFold(path[0], "this") {
+		path = []string{"this." + path[1], path[2]} // this.record.Field.addError(...)
+	}
 	if len(path) != 2 {
 		return Null, false, nil
 	}
 	root, ok := vm.Globals[path[0]]
 	if !ok {
+		accessorRuns := vm.accessorRuns
 		lookedUp, err := vm.lookup(path[0])
+		if vm.failedInApex(err, accessorRuns) {
+			return Null, true, err
+		}
 		if err == nil {
 			root = lookedUp
 			ok = true
+		}
+		if ok && root.Kind == ValueNull && vm.accessorRuns != accessorRuns {
+			return Null, true, newNullDereferenceError("while accessing " + path[1])
 		}
 	}
 	if !ok || root.Kind != ValueObject || !vm.isSObjectType(root.Type) {
@@ -403,7 +413,7 @@ func (vm *VM) isSObjectType(typeName string) bool {
 	_, ok := vm.resolveObjectName(typeName)
 	return ok
 }
-func (vm *VM) isSObjectLikeType(typeName string) bool {
+func (vm *VM) isSObjectLikeTypeUncached(typeName string) bool {
 	if strings.EqualFold(typeName, "sObject") {
 		return true
 	}
@@ -421,7 +431,7 @@ func (vm *VM) isSObjectLikeType(typeName string) bool {
 	// Change-event sObjects are standard Salesforce types, but they are not
 	// present in the ordinary object describe catalog. They still expose the
 	// SObject member surface (including get('ChangeEventHeader')).
-	if strings.HasSuffix(strings.ToLower(strings.TrimSpace(typeName)), "changeevent") {
+	if hasLowerSuffix(strings.TrimSpace(typeName), "changeevent") {
 		return true
 	}
 	if vm.isSObjectType(typeName) {
@@ -430,11 +440,7 @@ func (vm *VM) isSObjectLikeType(typeName string) bool {
 	return vm.outboundTemplateStockRowType(typeName)
 }
 func sObjectMemberCallShapeSupported(method string, args []Value) bool {
-	method = canonicalStdlibMemberName(method,
-		"addError", "hasErrors", "getErrors", "get", "put", "putSObject", "isSet", "clear",
-		"getPopulatedFieldsAsMap", "getSObjectType", "getSObject", "getSObjects", "getQuickActionName",
-		"getAll", "getInstance", "getOrgDefaults", "getValues", "recalculateFormulas",
-	)
+	method = sObjectCallShapeNames.canonical(method)
 	switch method {
 	case "addError":
 		return len(args) >= 1 && len(args) <= 3
@@ -495,12 +501,7 @@ func sObjectTypeTokenObjectName(value Value) (string, bool) {
 	return objectName.Text, ok && objectName.Kind == ValueString
 }
 func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (out Value, handled bool, err error) {
-	method = canonicalStdlibMemberName(method,
-		"addError", "hasErrors", "getErrors", "get", "put", "putSObject", "isSet", "clear",
-		"getPopulatedFieldsAsMap", "getSObjectType", "getSObject", "getSObjects", "getQuickActionName",
-		"getAll", "getInstance", "getOrgDefaults", "getValues", "recalculateFormulas", "setOptions", "getOptions",
-		"clone", "isClone", "getCloneSourceId",
-	)
+	method = sObjectMemberNames.canonical(method)
 	if method == "get" {
 		// Both field-selector overloads return Object, including absent fields.
 		// Keep the payload's runtime type while preserving overload selection
@@ -1552,11 +1553,8 @@ func (vm *VM) sObjectParentRelationshipMetadataForRead(objectName, relationshipN
 	if !known {
 		return storage.Relationship{}, false
 	}
-	for _, relation := range definition.Relations {
-		if vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) ||
-			vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
-			return relation, true
-		}
+	if i := vm.firstParentRelation(&definition, relationshipName); i < len(definition.Relations) {
+		return definition.Relations[i], true
 	}
 	return vm.syntheticParentRelationship(definition, relationshipName)
 }

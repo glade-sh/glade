@@ -75,6 +75,34 @@ func (vm *VM) sharedGlobalDescribeExtension(base map[string]Value, kind, detail 
 	return extended, true
 }
 
+// sharedLayerKeys gives value the key texts and order of a map this generation
+// shares, worked out once for all its VMs. The map never changes, so neither do
+// they.
+func (vm *VM) sharedLayerKeys(value *Value) bool {
+	share := vm.describeShare
+	if share == nil {
+		return false
+	}
+	pointer := reflect.ValueOf(value.Map).Pointer()
+	share.mu.Lock()
+	defer share.mu.Unlock()
+	if _, shared := share.sharedMaps[pointer]; !shared {
+		return false
+	}
+	keys, ok := share.layerKeys[pointer]
+	if !ok {
+		filled := Value{Map: value.Map}
+		fillDescribeMapStoredKeys(&filled)
+		keys = globalDescribeKeyMetadata{keys: filled.MapKeys, order: filled.MapOrder}
+		if share.layerKeys == nil {
+			share.layerKeys = make(map[uintptr]globalDescribeKeyMetadata)
+		}
+		share.layerKeys[pointer] = keys
+	}
+	value.MapKeys, value.MapOrder = keys.keys, keys.order
+	return true
+}
+
 // globalDescribeExtensionKey identifies an extension by the base map it
 // extends. The share keeps the base alive, so the pointer stays unique.
 type globalDescribeExtensionKey struct {

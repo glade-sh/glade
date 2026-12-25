@@ -279,7 +279,7 @@ func TestCILocalReleaseLaneVetAndUsage(t *testing.T) {
 	if err != nil || calls != "vet -trimpath ./...\n" {
 		t.Fatalf("vet lane = %q / %v\n%s", calls, err, out)
 	}
-	for _, args := range [][]string{{"local-release-lane"}, {"local-release-lane", "unknown"}, {"local-release-lane", "apex-16"}, {"local-release-lane", "guard", "extra"}} {
+	for _, args := range [][]string{{"local-release-lane"}, {"local-release-lane", "unknown"}, {"local-release-lane", "apex-24"}, {"local-release-lane", "guard", "extra"}} {
 		out, err, calls, _ := runLocalReleaseLaneFixture(t, args, localReleaseLaneFixture{})
 		exitErr, ok := err.(*exec.ExitError)
 		if !ok || exitErr.ExitCode() != 2 || calls != "" || !strings.Contains(out, "usage: scripts/ci-go-test.sh local-release-lane") {

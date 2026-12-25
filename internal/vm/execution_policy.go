@@ -349,7 +349,7 @@ func (vm *VM) currentSharingMode() string {
 	return "without sharing"
 }
 
-func (vm *VM) classSharingMode(className string) (string, bool) {
+func (vm *VM) classSharingModeUncached(className string) (string, bool) {
 	seen := map[string]bool{}
 	secureDefault := false
 	for strings.TrimSpace(className) != "" {

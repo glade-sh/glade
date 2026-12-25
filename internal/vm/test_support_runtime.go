@@ -65,7 +65,7 @@ func (vm *VM) testSetMock(args []Value) (Value, error) {
 					implements = true
 				}
 			}
-			if !implements && (vm.typeMatches(args[1].Type, "HttpCalloutMock", make(map[string]bool)) || vm.typeMatches(args[1].Type, "System.HttpCalloutMock", make(map[string]bool))) {
+			if !implements && (vm.typeMatches(args[1].Type, "HttpCalloutMock", nil) || vm.typeMatches(args[1].Type, "System.HttpCalloutMock", nil)) {
 				implements = true
 			}
 			if !implements {
@@ -86,8 +86,9 @@ func (vm *VM) resolveRegisteredHTTPMockMethod(request Value) (Method, bool, bool
 	if vm.testContext.httpMockSourceUnit != "" {
 		vm.currentMethod.SourceUnit = vm.testContext.httpMockSourceUnit
 		vm.currentMethod.Dependency = vm.testContext.httpMockDependency
+		vm.typeContextNow = nil
 	}
-	defer func() { vm.currentMethod = previous }()
+	defer func() { vm.currentMethod, vm.typeContextNow = previous, nil }()
 	return vm.resolveInstanceMethodForArgs(vm.testContext.HTTPMock.Type, "respond", []Value{request})
 }
 
@@ -146,7 +147,7 @@ func (vm *VM) testNotificationActionHandler(args []Value, result *Result) (Value
 	if err := vm.requireTestContext("Test.testNotificationActionHandler"); err != nil {
 		return Null, err
 	}
-	if args[0].Kind != ValueObject || !vm.typeMatches(args[0].Type, "Messaging.NotificationActionHandler", make(map[string]bool)) {
+	if args[0].Kind != ValueObject || !vm.typeMatches(args[0].Type, "Messaging.NotificationActionHandler", nil) {
 		return Null, fmt.Errorf("Test.testNotificationActionHandler expects Messaging.NotificationActionHandler")
 	}
 	if args[1].Kind != ValueObject || !strings.EqualFold(args[1].Type, "Messaging.ActionableNotification") {
@@ -175,7 +176,7 @@ func (vm *VM) testSandboxPostCopyScript(args []Value, result *Result) (Value, er
 	if err := vm.requireTestContext("Test.testSandboxPostCopyScript"); err != nil {
 		return Null, err
 	}
-	if args[0].Kind != ValueObject || !vm.typeMatches(args[0].Type, "SandboxPostCopy", make(map[string]bool)) {
+	if args[0].Kind != ValueObject || !vm.typeMatches(args[0].Type, "SandboxPostCopy", nil) {
 		return Null, fmt.Errorf("Test.testSandboxPostCopyScript expects SandboxPostCopy")
 	}
 	if !isApexIDLikeValue(args[1]) || !isApexIDLikeValue(args[2]) || args[3].Kind != ValueString {
@@ -302,7 +303,7 @@ func (vm *VM) testCreateStub(args []Value) (Value, error) {
 	if strings.EqualFold(stubbedType, "String") || (!sourceClass && (isCommonSObjectTypeName(stubbedType) || vm.isSObjectType(stubbedType))) {
 		return Null, newExceptionError("System.TypeException", "Test.createStub() can only be invoked on user defined types.")
 	}
-	if args[1].Kind != ValueObject || !vm.typeMatches(args[1].Type, "StubProvider", make(map[string]bool)) {
+	if args[1].Kind != ValueObject || !vm.typeMatches(args[1].Type, "StubProvider", nil) {
 		return Null, fmt.Errorf("Test.createStub expects StubProvider")
 	}
 	if resolved, ok := vm.resolveClassName(stubbedType); ok {
@@ -358,7 +359,7 @@ func (vm *VM) testCreateSoqlStub(args []Value) (Value, error) {
 	if err := vm.requireTestContext("Test.createSoqlStub"); err != nil {
 		return Null, err
 	}
-	if args[1].Kind != ValueObject || !vm.typeMatches(args[1].Type, "SoqlStubProvider", make(map[string]bool)) {
+	if args[1].Kind != ValueObject || !vm.typeMatches(args[1].Type, "SoqlStubProvider", nil) {
 		return Null, fmt.Errorf("Test.createSoqlStub expects SoqlStubProvider")
 	}
 	objectName, err := vm.schemaDescribeObjectName(args[0])

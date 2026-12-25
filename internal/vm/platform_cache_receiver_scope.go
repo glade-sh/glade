@@ -25,14 +25,14 @@ func (vm *VM) cacheUnrelatedPlatformRootAlias(name string, class Class) bool {
 // An empty inner declaration cannot turn a platform namespace into a source
 // receiver in code outside that declaration. Value bindings still win.
 func (vm *VM) cacheInnerNamespacePrecedence(original, canonical string) bool {
-	if !vm.cacheCapturedAPI() || vm.currentExecutionNamespace() != "" || vm.calleeStartsWithRuntimeReceiver(original, nil) {
-		return false
-	}
 	root, _, _ := strings.Cut(original, ".")
 	if !strings.EqualFold(root, "Cache") && !strings.EqualFold(root, "PlatformCache") {
 		return false
 	}
 	if !strings.HasPrefix(canonical, "Cache.Org.") && !strings.HasPrefix(canonical, "Cache.Session.") && !strings.HasPrefix(canonical, "PlatformCache.") {
+		return false
+	}
+	if !vm.cacheCapturedAPI() || vm.currentExecutionNamespace() != "" || vm.calleeStartsWithRuntimeReceiver(original, nil) {
 		return false
 	}
 	class, found := vm.lookupClass(root)

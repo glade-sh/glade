@@ -11,7 +11,7 @@ func TestCIVisualforceWorkflowSharesInputAndRequiresUnion(t *testing.T) {
 	input, matrix, refresh := jobs["history-input"], jobs["lwc-vf"], jobs["history"]
 	for _, marker := range []string{
 		"actions: read", `-f head_sha="$CI_DURATION_HISTORY_CACHE_REF" -f status=success`,
-		"select(.expired == false)", `for index in {0..3}`, "format=shards", "format=serial",
+		"select(.expired == false)", `for index in 0 1`, "format=shards", "format=serial",
 		"if: steps.vf_predecessor.outputs.format == 'shards'", "if: steps.vf_predecessor.outputs.format == 'serial'",
 		"pattern: go-test-visualforce-shard-*", "name: go-test-remaining-go",
 		"run-id: ${{ steps.vf_predecessor.outputs.run_id }}", "github-token: ${{ github.token }}",
@@ -27,7 +27,7 @@ func TestCIVisualforceWorkflowSharesInputAndRequiresUnion(t *testing.T) {
 	if strings.Contains(input, "actions/cache/save@") {
 		t.Error("history producer must not publish unvalidated run results")
 	}
-	for index := range 4 {
+	for index := range 2 {
 		row := fmt.Sprintf("          - lane: visualforce-%d\n            name: Visualforce (%d)\n            shard: %d\n", index, index, index)
 		if strings.Count(matrix, row) != 1 {
 			t.Errorf("Visualforce shard %d must occur exactly once", index)
@@ -55,7 +55,7 @@ func TestCIVisualforceWorkflowSharesInputAndRequiresUnion(t *testing.T) {
 	}
 	for _, marker := range []string{
 		"needs: [gladecli, vm, sema, apextest, lwc-vf]", "needs.lwc-vf.result == 'success'", "pattern: go-test-visualforce-shard-*",
-		"scripts/ci-go-test.sh visualforce-history-refresh", "go-test-visualforce-shard-{0..7}",
+		"scripts/ci-go-test.sh visualforce-history-refresh", "go-test-visualforce-shard-{0..1}",
 		"actions/cache/save@", "visualforce-duration-history-v1", "github.sha",
 	} {
 		if !strings.Contains(refresh, marker) {

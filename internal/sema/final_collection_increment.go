@@ -176,7 +176,7 @@ func (a *Analyzer) semaFinalCollectionIncrementShape(node ir.Expr, typ typesys.T
 		index := node.Args[0]
 		arg, ok := semaIncrementArgument(index, scope, model)
 		if index.Kind == ir.ExprUnary && (index.Operator == "-" || index.Operator == "+") &&
-			index.Left != nil && index.Left.Kind == ir.ExprLiteral && intLiteralPattern.MatchString(index.Left.Value) {
+			index.Left != nil && index.Left.Kind == ir.ExprLiteral && semaIntLiteral(index.Left.Value) {
 			arg, ok = "lit", true
 		}
 		if strings.EqualFold(base, "List") && ok && (arg == "lit" || arg == "var") {

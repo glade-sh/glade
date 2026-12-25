@@ -64,6 +64,7 @@ func (a *Analyzer) checkBodyText(index *typesys.Index, typ typesys.TypeSymbol, m
 	bodyModel.bodyOwner = &typ
 	bodyModel.bodyInherits = a.ownerInheritsSource(model, typ)
 	bodyModel.checkedReceiver = &checkedReceiver{}
+	bodyModel.inference = &semaInference{}
 	bodyModel.bodyMember = &member
 	var hiddenDeclarations []hiddenSpan
 	bodyModel.hiddenDeclarations = &hiddenDeclarations
@@ -83,6 +84,7 @@ func (a *Analyzer) checkBodyText(index *typesys.Index, typ typesys.TypeSymbol, m
 	diagnostics = append(diagnostics, staticThisDiagnostics(typ, member, body, bodyOffset, source)...)
 	irDiagnostics, irOK := a.checkBodyIRWithCompileStatus(typ, member, body, bodyOffset, source, baseScope, model, constructability)
 	bodyModel.statementsChecked = irOK
+	bodyModel.inference = &semaInference{}
 	diagnostics = withoutHiddenReads(diagnostics, irDiagnostics)
 	diagnostics = append(diagnostics, irDiagnostics...)
 	for _, ctor := range constructorTypes(body) {
@@ -443,7 +445,7 @@ func dropHidingInstanceFields(model *semaTypeMemberView, owner string, scope map
 		if name == semaCurrentTypeScopeKey {
 			continue
 		}
-		if _, known := model.lookupName(resolveNestedTypeName(model, owner, name)); !known {
+		if !model.hasName(resolveNestedTypeName(model, owner, name)) {
 			continue
 		}
 		if field, ok := nearestField(model, owner, name); ok && !hasModifier(field.member.Modifiers, "static") {
@@ -731,6 +733,11 @@ func semaResolveFieldFromMembers(model *semaTypeMemberView, members typeMembers,
 			fields[fieldKey] = field
 			members.fields = fields
 			if key := normalizeName(members.name); key != "" {
+				if model.holdsClass(key) {
+					// Schema.Order is an object beside a class Order, which keeps
+					// its name.
+					key = "schema." + key
+				}
 				model.storeHydrated(key, members)
 			}
 			return resolvedMember{owner: members.name, member: field}, true
@@ -1345,8 +1352,9 @@ func (s *irSemaScope) invalidateFlat() {
 	s.flatMemo = &irSemaScopeFlatMemo{}
 }
 
-// flat returns read-only bindings. Consumers that infer text expressions or
-// otherwise write bindings must use flatCopy.
+// flat returns read-only bindings. A consumer that infers text expressions
+// under them hands them to semaTypeMemberView.frozen first. One that writes
+// bindings must use flatCopy.
 func (s *irSemaScope) flat() map[string]string {
 	if s.flatMemo == nil {
 		s.flatMemo = &irSemaScopeFlatMemo{}
@@ -2157,7 +2165,7 @@ func (a *Analyzer) anonymousUnknownRootMemberRead(root, member string, scope irS
 	if _, scoped := scope.lookup(root); scoped {
 		return false
 	}
-	if _, known := model.lookupName(root); known {
+	if model.hasName(root) {
 		return false
 	}
 	normalized := normalizeName(root)
@@ -2206,7 +2214,7 @@ func (a *Analyzer) qualifiedTypeMissRejected(currentType, spelling string, model
 		if strings.Contains(root, "__") {
 			return false
 		}
-		if _, known := model.lookupName(root); known {
+		if model.hasName(root) {
 			return false
 		}
 	}
@@ -2718,7 +2726,7 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		fieldPath := expr.Name
 		fieldMember := ""
 		instanceField := false
-		if strings.HasSuffix(strings.ToLower(expr.Name), ".class") {
+		if semaHasLowerSuffix(expr.Name, ".class") {
 			typeName := expr.Name[:len(expr.Name)-len(".class")]
 			if scope.anonymous && unboundQualifiedSourceLiteral(a, model, typeName) {
 				start, end, found := semaIRNameSpan(source, bodyOffset+pos, typeName)
@@ -3134,7 +3142,7 @@ func capturedAnonymousWithheldContactField(typ typesys.TypeSymbol, object, field
 // missing ones. Uncaptured custom fields keep the partial-schema behavior of
 // an org the local project does not describe.
 func (a *Analyzer) capturedCustomFieldUnavailable(objectName, fieldName string, anonymous bool, model *semaTypeMemberView) bool {
-	if !strings.HasSuffix(strings.ToLower(fieldName), "__c") || semaProjectTypeShadowsPlatform(model, objectName) {
+	if !semaHasLowerSuffix(fieldName, "__c") || semaProjectTypeShadowsPlatform(model, objectName) {
 		return false
 	}
 	if members, _, ok := semaLookupTypeMembers(model, objectName); ok && !anonymous && !strings.Contains(fieldName, ".") && semaCustomFieldMissing(model, members, fieldName) {
@@ -3382,7 +3390,7 @@ func semaExprAtSwitchWhenLabel(source string, pos int, name string) bool {
 		start--
 	}
 	prefix := strings.TrimSpace(source[max(0, start-8):pos])
-	if !strings.HasSuffix(strings.ToLower(prefix), "when") {
+	if !semaHasLowerSuffix(prefix, "when") {
 		return false
 	}
 	end := pos + len(name)
@@ -3581,7 +3589,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 		}
 		if rootScoped && semaFieldlessPlatformValueType(rootType, model) {
 			// A .class receiver binds to a type even when a local shares its name.
-			classLiteral := strings.HasSuffix(strings.ToLower(receiverPath), ".class") && a.irVariableKnown(receiverPath, scope, model, typ.Name)
+			classLiteral := semaHasLowerSuffix(receiverPath, ".class") && a.irVariableKnown(receiverPath, scope, model, typ.Name)
 			if !classLiteral {
 				field, _, _ := strings.Cut(fields, ".")
 				return []diagnostic.Diagnostic{semaObjectUnknownFieldDiagnostic(typ, member, field, root+"."+field, bodyOffset+pos, source)}
@@ -3677,7 +3685,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 		if d, rejected := a.semaQualifiedReceiverCallDiagnostic(typ, member, expr, receiverExpr, method, scope, pos, bodyOffset, source, model); rejected {
 			return []diagnostic.Diagnostic{d}
 		}
-		_, rootType := model.lookupName(resolveNestedTypeName(model, typ.Name, root))
+		rootType := model.hasName(resolveNestedTypeName(model, typ.Name, root))
 		if !scoped && (rootType || a.hasExternalDependencyName(receiverExpr)) && !semaQualifiedCallReceiverKnown(a, typ.Name, receiverExpr, scope, model, typ.EffectiveAPIVersion) {
 			d := unknownCallDiagnostic(typ, member, expr.Callee, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)
 			d.NativeMessage = "Variable does not exist: " + semaUnresolvedCallReceiver(model, typ.Name, receiverExpr)
@@ -3710,7 +3718,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 		}
 	}
 	literalCall := expr.Callee
-	if expr.Left != nil && expr.Left.Kind == ir.ExprVariable && strings.HasSuffix(strings.ToLower(expr.Left.Name), ".class") {
+	if expr.Left != nil && expr.Left.Kind == ir.ExprVariable && semaHasLowerSuffix(expr.Left.Name, ".class") {
 		literalCall = expr.Left.Name + "." + expr.Callee
 	}
 	if d, rejected := semaStubNamespaceLiteralDiagnostic(typ, literalCall, len(expr.Args), bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source, model); rejected {
@@ -4195,7 +4203,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 						receiverExpr := calleeReceiver
 						// A namespace need not have its own symbol. Resolve both
 						// qualified types and static field values rooted in them.
-						if _, known := model.lookupName(resolveNestedTypeName(model, typ.Name, receiverExpr)); known {
+						if model.hasName(resolveNestedTypeName(model, typ.Name, receiverExpr)) {
 							return nil
 						}
 						if semaIRStaticValueReceiver(model, typ.Name, receiverExpr) {
@@ -4430,7 +4438,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 	}
 	// Native provenance R023/C023: check the explicitly selected platform
 	// receiver before canonical catalog owners can resolve to a project shadow.
-	if strings.HasPrefix(strings.ToLower(receiverType), "system.") && strings.Count(receiverType, ".") > 1 {
+	if semaHasLowerPrefix(receiverType, "system.") && strings.Count(receiverType, ".") > 1 {
 		if diagnostics, handled := a.checkIRPlatformCall(typ, member, receiverType, method, expr, scope, pos, bodyOffset, source, model, receiverMode); handled {
 			return diagnostics
 		}
@@ -4486,7 +4494,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 		}
 	}
 	if len(candidates) == 0 && !strings.Contains(expr.Callee, ".") && bodyOffset >= 0 && bodyOffset <= len(source) {
-		if chainedReceiver, chainedMethod, ok := semaChainedCallReceiverNear(source[bodyOffset:], pos, method, scope.flatCopy(), model, typ.Name); ok && strings.EqualFold(chainedMethod, method) {
+		if chainedReceiver, chainedMethod, ok := semaChainedCallReceiverNear(source[bodyOffset:], pos, method, model.frozen(scope.flat()), model, typ.Name); ok && strings.EqualFold(chainedMethod, method) {
 			receiverType = chainedReceiver
 			explicitReceiver = true
 			receiverMode = "instance"
@@ -4529,7 +4537,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 			if semaCallReceiverEntersDependencyType(model, typ.Name, receiverExpr, scope) {
 				return nil
 			}
-			receiverTyp := inferSemaFieldAccessType(receiverExpr, scope.flatCopy(), model)
+			receiverTyp := inferSemaFieldAccessType(receiverExpr, model.frozen(scope.flat()), model)
 			if receiverTyp == "" {
 				receiverParts := strings.Split(receiverExpr, ".")
 				if len(receiverParts) > 0 && strings.HasSuffix(normalizeName(receiverParts[len(receiverParts)-1]), "address") {
@@ -4578,6 +4586,11 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 				staticDiagnostic = semaLexicalShadowStaticAccessNative(staticDiagnostic, candidate, receiverMode)
 			}
 			return []diagnostic.Diagnostic{staticDiagnostic}
+		}
+		if d, blocked := checkSemaMemberAccess(typ, member, expr.Callee, candidate, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source, model); blocked {
+			if hidden, refused := hiddenClosestMember(d, candidate, candidates, model); refused {
+				return []diagnostic.Diagnostic{atCallName(hidden, scope, bodyOffset+expr.Pos, source)}
+			}
 		}
 		return nil
 	} else if ambiguous {
@@ -4890,7 +4903,7 @@ func irVariableTextArgTypes(args []ir.Expr, scope irSemaScope, model *semaTypeMe
 		if arg.Kind != ir.ExprVariable || strings.TrimSpace(arg.Name) == "" {
 			return nil
 		}
-		argTypes = append(argTypes, inferSemaArgTypeWithModel(arg.Name, scope.flatCopy(), model))
+		argTypes = append(argTypes, inferSemaArgTypeWithModel(arg.Name, model.frozen(scope.flat()), model))
 	}
 	return argTypes
 }
@@ -4931,7 +4944,7 @@ func irSourceArgTypesForCall(source string, calleeStart int, callee string, scop
 		return nil
 	}
 	argTypes := make([]string, len(args))
-	flat := scope.flatCopy()
+	flat := model.frozen(scope.flat())
 	for i, arg := range args {
 		argTypes[i] = inferSemaArgTypeWithModel(arg.text, flat, model)
 	}
@@ -5199,7 +5212,7 @@ func (a *Analyzer) checkIRPlatformCall(typ typesys.TypeSymbol, member typesys.Me
 	// Native provenance R023/C023: nested System types are catalogued without
 	// the namespace. Resolve their signatures in the platform-only view so a
 	// project nested type cannot replace the explicitly qualified receiver.
-	if strings.HasPrefix(strings.ToLower(receiverType), "system.") && strings.Count(receiverType, ".") > 1 {
+	if semaHasLowerPrefix(receiverType, "system.") && strings.Count(receiverType, ".") > 1 {
 		sig, qualifiedPlatform = semaUnshadowedGeneratedPlatformMethodSignature(model, receiverType[len("System."):], method, receiverMode)
 	}
 	if len(candidates) != 0 && !semaResolvedMembersAllPlatformBacked(model, candidates) && !qualifiedPlatform {
@@ -5810,6 +5823,13 @@ func (a *Analyzer) checkIRCollectionConstructor(typ typesys.TypeSymbol, member t
 	if len(args) == 0 {
 		return nil, true
 	}
+	if len(args) == 1 && strings.HasPrefix(expr.Callee, "new:") {
+		if message, refused := refusedCollectionCopy(typeName, a.inferIRExprType(args[0], scope, model, typ.Name)); refused {
+			d := collectionConstructorDiagnostic(typ, member, typeName, len(args), bodyOffset+pos, source)
+			d.NativeMessage = message
+			return []diagnostic.Diagnostic{d}, true
+		}
+	}
 	if (baseKey == "list" || baseKey == "set") && len(params) == 1 {
 		if len(args) == 1 {
 			argType := a.inferIRExprType(args[0], scope, model, typ.Name)
@@ -5829,7 +5849,11 @@ func (a *Analyzer) checkIRCollectionConstructor(typ typesys.TypeSymbol, member t
 				continue
 			}
 			if argType != "" && !strings.EqualFold(argType, "null") && !semaAssignableToType(params[0], argType, model) {
-				return []diagnostic.Diagnostic{collectionConstructorDiagnostic(typ, member, typeName, len(args), bodyOffset+pos, source)}, true
+				d := collectionConstructorDiagnostic(typ, member, typeName, len(args), bodyOffset+pos, source)
+				if strings.HasPrefix(expr.Callee, "newlit:") && semaRefusedCollection(params[0], argType, model) {
+					d.NativeMessage = "Initial expression is of incorrect type, expected: " + params[0] + " but was: " + argType
+				}
+				return []diagnostic.Diagnostic{d}, true
 			}
 		}
 		return nil, true
@@ -6377,13 +6401,17 @@ func (a *Analyzer) checkIRForEachType(typ typesys.TypeSymbol, member typesys.Mem
 	if elementType == "" || semaAssignableToType(targetType, elementType, model) {
 		return nil
 	}
-	return []diagnostic.Diagnostic{{
+	d := diagnostic.Diagnostic{
 		Severity: diagnostic.Error,
 		Code:     "GLADESEMA024",
 		Message:  fmt.Sprintf("%s %q enhanced-for assigns %s elements to %s variable %q", member.Kind, member.Name, elementType, targetType, inst.Name),
 		File:     typ.File,
 		Range:    semaRange(source, bodyOffset+inst.Pos, bodyOffset+inst.Pos+max(1, len(inst.Name))),
-	}}
+	}
+	if semaRefusedCollection(targetType, elementType, model) {
+		d.NativeMessage = "Invalid loop variable type expected " + elementType + " was " + targetType
+	}
+	return []diagnostic.Diagnostic{d}
 }
 
 func (a *Analyzer) inferIRExprType(expr ir.Expr, scope irSemaScope, model *semaTypeMemberView, currentType string) string {
@@ -6392,12 +6420,12 @@ func (a *Analyzer) inferIRExprType(expr ir.Expr, scope irSemaScope, model *semaT
 	}
 	switch expr.Kind {
 	case ir.ExprLiteral:
-		if len(expr.Value) > 1 && strings.HasSuffix(strings.ToLower(expr.Value), "l") && intLiteralPattern.MatchString(expr.Value[:len(expr.Value)-1]) {
+		if len(expr.Value) > 1 && semaHasLowerSuffix(expr.Value, "l") && semaIntLiteral(expr.Value[:len(expr.Value)-1]) {
 			return "Long"
 		}
 		return inferSemaArgType(expr.Value, scope.flat())
 	case ir.ExprVariable:
-		if strings.HasSuffix(strings.ToLower(strings.TrimSpace(expr.Name)), ".class") {
+		if semaHasLowerSuffix(strings.TrimSpace(expr.Name), ".class") {
 			return "Type"
 		}
 		if typ, ok := scope.lookup(expr.Name); ok {
@@ -6525,7 +6553,7 @@ func (a *Analyzer) inferIRExprType(expr ir.Expr, scope irSemaScope, model *semaT
 			return a.inferIRCallTypeWithReceiver(expr, receiverType, scope, model, currentType)
 		}
 		if receiver, method, ok := splitSemaMethodPath(expr.Callee); ok {
-			receiverType := semaTextCallReceiverType(receiver, method, scope.flatCopy(), model)
+			receiverType := semaTextCallReceiverType(receiver, method, model.frozen(scope.flat()), model)
 			return semaResolvedIRCallReturnType(a, model, receiverType, method, expr.Args, scope, currentType, semaTextCallReceiverMode(receiver, scope.flat(), model))
 		}
 		return semaResolvedIRCallReturnType(a, model, currentType, expr.Callee, expr.Args, scope, currentType, "implicit")
@@ -6789,7 +6817,7 @@ func semaAnonymousReferenceOnlySObjectTypeRead(name string, scope irSemaScope, m
 	if model == nil || model.namedApexReferenceObjects {
 		return false
 	}
-	_, declared := model.lookup(normalizeName(root))
+	declared := model.has(normalizeName(root))
 	return !declared
 }
 
@@ -6951,7 +6979,7 @@ func (a *Analyzer) inferFlattenedIRCallType(expr ir.Expr, scope irSemaScope, mod
 	if expr.Left != nil || !strings.Contains(expr.Callee, "(") {
 		return ""
 	}
-	scopeMap := scope.flatCopy()
+	scopeMap := model.frozen(scope.flat())
 	if typ := inferSemaDescribeFieldChainType(expr.Callee, scopeMap, model); typ != "" {
 		return typ
 	}
@@ -7133,7 +7161,7 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 	if item, rejected := a.missingStaticMember(typ, name, false, scope, model, nameStart, source); rejected {
 		return item, true
 	}
-	classLiteral := strings.HasSuffix(strings.ToLower(name), ".class")
+	classLiteral := semaHasLowerSuffix(name, ".class")
 	if classLiteral {
 		if d, rejected := a.missingNamespacedInnerLiteral(typ, name, start, source, model); rejected {
 			return d, true
@@ -7311,10 +7339,10 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 			receiverType = scoped
 			valueReceiver = true
 		} else if resolved := resolveNestedTypeName(model, typ.Name, root); resolved != "" {
-			if _, ok := model.lookup(normalizeName(resolved)); ok {
+			if model.has(normalizeName(resolved)) {
 				receiverType = resolved
 			}
-		} else if _, ok := model.lookup(normalizeName(root)); ok {
+		} else if model.has(normalizeName(root)) {
 			receiverType = root
 		}
 	}
@@ -7356,21 +7384,21 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 			}, true
 		}
 	}
-	if _, ok := model.lookup(normalizeName(receiverType)); !ok {
+	if !model.has(normalizeName(receiverType)) {
 		return diagnostic.Diagnostic{}, false
 	}
 	if strings.EqualFold(field, "class") {
 		return diagnostic.Diagnostic{}, false
 	}
-	if strings.HasSuffix(strings.ToLower(field), ".class") {
+	if semaHasLowerSuffix(field, ".class") {
 		nestedType := strings.TrimSpace(field[:len(field)-len(".class")])
 		if resolved := resolveNestedTypeName(model, receiverType, nestedType); resolved != "" {
-			if _, ok := model.lookup(normalizeName(resolved)); ok {
+			if model.has(normalizeName(resolved)) {
 				return diagnostic.Diagnostic{}, false
 			}
 		}
 	}
-	if _, ok := model.lookup(normalizeName(receiverType + "." + field)); ok {
+	if model.has(normalizeName(receiverType + "." + field)) {
 		return diagnostic.Diagnostic{}, false
 	}
 	if strings.EqualFold(receiverType, "Schema") && semaLooksLikeSchemaTokenPath(field) {
@@ -7440,7 +7468,7 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 					break
 				}
 				next := parent + "." + parts[i]
-				if _, nested := model.lookupName(next); nested {
+				if model.hasName(next) {
 					parent = next
 					continue
 				}
@@ -7485,7 +7513,7 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 	if !valueReceiver && strings.Contains(field, ".") && !semaQualifierNamesKnownNamespace(a, root) &&
 		model.state.base.completeSourceNestedTypes[normalizeName(receiverType)] {
 		owner, ownerKnown := model.lookupName(receiverType)
-		_, nested := model.lookupName(receiverType + "." + firstField)
+		nested := model.hasName(receiverType + "." + firstField)
 		_, fieldKnown := semaResolveFieldPath(model, receiverType, firstField)
 		if ownerKnown && semaSourceTypeInCallingScope(model, typ.Name, owner) && !nested && !fieldKnown {
 			item.NativeMessage = "Variable does not exist: " + root + "." + firstField
@@ -7599,12 +7627,12 @@ func semaUnknownExternalType(model *semaTypeMemberView, typeName string) bool {
 	if typeName == "" {
 		return false
 	}
-	if _, ok := model.lookup(normalizeName(typeName)); ok {
+	if model.has(normalizeName(typeName)) {
 		return false
 	}
 	canonical := semaCanonicalPlatformAlias(typeName)
 	if !strings.EqualFold(canonical, typeName) {
-		if _, ok := model.lookup(normalizeName(canonical)); ok {
+		if model.has(normalizeName(canonical)) {
 			return false
 		}
 	}
@@ -7620,12 +7648,12 @@ func semaUnknownCascadeType(model *semaTypeMemberView, typeName string) bool {
 	if base != "" {
 		typeName = base
 	}
-	if _, ok := model.lookup(normalizeName(typeName)); ok {
+	if model.has(normalizeName(typeName)) {
 		return false
 	}
 	canonical := semaCanonicalPlatformAlias(typeName)
 	if !strings.EqualFold(canonical, typeName) {
-		if _, ok := model.lookup(normalizeName(canonical)); ok {
+		if model.has(normalizeName(canonical)) {
 			return false
 		}
 	}
@@ -7639,7 +7667,7 @@ func semaResolveNestedStaticField(model *semaTypeMemberView, receiverType, field
 	}
 	for i := len(parts) - 1; i > 0; i-- {
 		typeName := resolveNestedTypeName(model, receiverType, strings.Join(parts[:i], "."))
-		if _, ok := model.lookup(normalizeName(typeName)); !ok {
+		if !model.has(normalizeName(typeName)) {
 			continue
 		}
 		fieldName := strings.Join(parts[i:], ".")
@@ -7660,7 +7688,7 @@ func (a *Analyzer) irVariableKnown(name string, scope irSemaScope, model *semaTy
 	if semaKeywordLiteralType(name) != "" {
 		return true
 	}
-	if strings.HasSuffix(strings.ToLower(name), ".class") {
+	if semaHasLowerSuffix(name, ".class") {
 		typeName := strings.TrimSpace(name[:len(name)-len(".class")])
 		// A missing suffix names the nearest enclosing type, in any spelling
 		// case (class_literal_prefix/org.tsv). Static values stay invalid.
@@ -7686,7 +7714,7 @@ func (a *Analyzer) irVariableKnown(name string, scope irSemaScope, model *semaTy
 		if _, ok := scope.lookup(root); ok {
 			return true
 		}
-		if _, ok := model.lookup(normalizeName(root)); ok {
+		if model.has(normalizeName(root)) {
 			return true
 		}
 		if semaEnumValuePathType(model, name) != "" {
@@ -7739,6 +7767,16 @@ type semaScopeModel struct {
 	// hiddenType tells a type the body may not see: a local of it is kept
 	// without a type.
 	hiddenType func(string) bool
+	// blocks are those of the body whose locals the model holds.
+	blocks *semaBlocks
+}
+
+// blockBoundsAt is blockBoundsAt for a body that is asked about many times.
+func (s *semaScopeModel) blockBoundsAt(body string, pos int) (int, int) {
+	if s.blocks == nil || s.blocks.body != body {
+		s.blocks = newSemaBlocks(body)
+	}
+	return s.blocks.boundsAt(pos)
 }
 
 func (s semaScopeModel) visibleType(typeName string) string {

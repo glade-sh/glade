@@ -139,7 +139,7 @@ func (vm *VM) connectAPIProjectFixtureResult(typeName string, raw any, topics bo
 		}
 		return result, nil
 	}
-	generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName))
+	generated, ok := lookupGeneratedPlatformTypeNamed(typeName)
 	if !ok || generated.Kind != apexast.DeclarationClass {
 		return vm.typedValueFromJSON(typeName, raw, true)
 	}

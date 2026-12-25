@@ -2,6 +2,7 @@ package sema
 
 import (
 	"maps"
+	"sort"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -300,7 +301,7 @@ func splitSemaCast(arg string) (string, string, bool) {
 	if value == "" {
 		return "", "", false
 	}
-	if !typeReferencePattern.MatchString(typeName) {
+	if !semaTypeReference(typeName) {
 		return "", "", false
 	}
 	return typeName, value, true
@@ -315,7 +316,7 @@ func splitBareSemaCall(arg string) (string, []semaArg, bool) {
 		return "", nil, false
 	}
 	method := strings.TrimSpace(arg[:open])
-	if !simpleIdentifierPattern.MatchString(method) {
+	if !semaSimpleIdentifier(method) {
 		return "", nil, false
 	}
 	args, haveArgs := callArgumentsAt(arg, open)
@@ -438,6 +439,56 @@ func stripSemaComments(source string) string {
 	}
 	return out.String()
 }
+
+// semaBlocks holds the brace blocks of a body, outside comments and strings, in
+// the order they open.
+type semaBlocks struct {
+	body   string
+	blocks []semaBlock
+}
+
+type semaBlock struct {
+	open, end int // end is the closing brace, or the length of the body
+	around    int // the block it stands in, or -1
+}
+
+func newSemaBlocks(body string) *semaBlocks {
+	b := &semaBlocks{body: body}
+	current := -1
+	for i := 0; i < len(body); i++ {
+		switch body[i] {
+		case '/':
+			if end, ok := skipSemaComment(body, i); ok {
+				i = end
+			}
+		case '\'':
+			i = skipSemaString(body, i)
+		case '{':
+			b.blocks = append(b.blocks, semaBlock{open: i, end: len(body), around: current})
+			current = len(b.blocks) - 1
+		case '}':
+			if current >= 0 {
+				b.blocks[current].end = i
+				current = b.blocks[current].around
+			}
+		}
+	}
+	return b
+}
+
+// boundsAt is blockBoundsAt(b.body, pos).
+func (b *semaBlocks) boundsAt(pos int) (int, int) {
+	in := sort.Search(len(b.blocks), func(i int) bool { return b.blocks[i].open >= pos }) - 1
+	for in >= 0 && b.blocks[in].end < pos {
+		in = b.blocks[in].around
+	}
+	if in < 0 {
+		return 0, len(b.body)
+	}
+	return b.blocks[in].open, b.blocks[in].end
+}
+
+// blockBoundsAt returns the braces of the innermost block around pos.
 func blockBoundsAt(body string, pos int) (int, int) {
 	start := 0
 	stack := make([]int, 0)
@@ -585,6 +636,10 @@ func splitSemaInstanceOf(arg string) (string, string, bool) {
 	return "", "", false
 }
 func splitSemaBinary(arg, op string) (string, string, bool) {
+	// Each expression is asked for some twenty operators. Most hold none.
+	if !strings.Contains(arg, op) {
+		return "", "", false
+	}
 	depth := 0
 	angleDepth := 0
 	for i := 0; i <= len(arg)-len(op); i++ {
@@ -677,13 +732,11 @@ func skipSemaCall(callee string) bool {
 	}
 }
 func extractTypeNames(typeRef string) []string {
-	matches := typeIdentifierPattern.FindAllString(typeRef, -1)
-	out := make([]string, 0, len(matches))
-	for _, match := range matches {
-		if isCollectionType(match) {
-			continue
+	out := []string{}
+	semaEachTypeIdentifier(typeRef, func(name string) {
+		if !isCollectionType(name) {
+			out = append(out, name)
 		}
-		out = append(out, match)
-	}
+	})
 	return out
 }

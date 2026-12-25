@@ -125,11 +125,11 @@ func (vm *VM) convertLeadOne(convert Value, result *Result) (Value, error) {
 	if triggerBackup != nil {
 		failures, triggerErr := vm.runTriggers(triggerTimingAfter, "update", []storage.Record{updatedLead}, []storage.Record{oldLead}, result)
 		if triggerErr != nil {
-			*vm.Org = *triggerBackup
+			vm.Org.Replace(*triggerBackup)
 			return Null, dmlExceptionFromTriggerError("convertLead", triggerErr)
 		}
 		if hasDMLFailures(failures) {
-			*vm.Org = *triggerBackup
+			vm.Org.Replace(*triggerBackup)
 			// Lead conversion reports the first trigger error as a Lead
 			// validation error without field names (API 65 native capture).
 			first := dmlResultErrors(failures[0])[0]

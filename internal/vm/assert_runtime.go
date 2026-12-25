@@ -194,8 +194,8 @@ func (vm *VM) callAssertionCall(callee string, args []Value, result *Result) (Va
 			dateTime := strings.EqualFold(leftType, "Date") && strings.EqualFold(rightType, "Datetime") ||
 				strings.EqualFold(leftType, "Datetime") && strings.EqualFold(rightType, "Date")
 			collections := args[0].Kind == args[1].Kind && (args[0].Kind == ValueList || args[0].Kind == ValueSet || args[0].Kind == ValueMap)
-			if !numeric && !stringID && !dateTime && !collections && !vm.typeMatches(leftType, rightType, make(map[string]bool)) &&
-				!vm.typeMatches(rightType, leftType, make(map[string]bool)) {
+			if !numeric && !stringID && !dateTime && !collections && !vm.typeMatches(leftType, rightType, nil) &&
+				!vm.typeMatches(rightType, leftType, nil) {
 				return Null, newExceptionError("System.TypeException", "Comparison arguments must be compatible types: "+assertionComparisonTypeName(args[0])+", "+assertionComparisonTypeName(args[1]))
 			}
 		}
@@ -268,7 +268,7 @@ func (vm *VM) callAssertionCall(callee string, args []Value, result *Result) (Va
 			}
 		}
 		identity := typeValueIdentityName(args[1])
-		matches := args[0].Kind != ValueNull && vm.typeMatches(actualType, identity, make(map[string]bool))
+		matches := args[0].Kind != ValueNull && vm.typeMatches(actualType, identity, nil)
 		if args[0].Kind == ValueList && collectionBase(identity) == "List" {
 			// A reflected typed list retains its concrete runtime identity when
 			// held through List<SObject>. The assertion must inspect that identity
@@ -282,7 +282,7 @@ func (vm *VM) callAssertionCall(callee string, args []Value, result *Result) (Va
 					!strings.EqualFold(candidateElement, "SObject") && !vm.recordListAssertionRuntimeTypeSupported(candidateElement) {
 					continue
 				}
-				if vm.typeMatches(candidate, identity, make(map[string]bool)) {
+				if vm.typeMatches(candidate, identity, nil) {
 					matches = true
 					break
 				}

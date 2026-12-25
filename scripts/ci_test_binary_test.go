@@ -3,6 +3,7 @@ package scripts
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -318,7 +319,7 @@ func TestCISharedBinaryProcessesStopWithTheirReader(t *testing.T) {
 helper = runpy.run_path("ci-test-binary.py")
 run_together = helper["run_together"]
 run_together.__globals__["converter"] = lambda package, path, flags: ["yes", '{"Action":"output","Test":"TestA","Output":"more"}']
-raise SystemExit(run_together("unused", "fixture", [["a"], ["b"], ["c"]], 2))
+raise SystemExit(run_together([("unused", "fixture", ".", [flag]) for flag in "abc"], 2))
 `)
 	stream, err := cmd.StdoutPipe()
 	if err != nil {
@@ -335,5 +336,96 @@ raise SystemExit(run_together("unused", "fixture", [["a"], ["b"], ["c"]], 2))
 		t.Fatal("the run waits for processes nobody reads from")
 	} else if err == nil {
 		t.Fatal("a run without a reader passed")
+	}
+}
+
+// A lane of several packages with a skip pattern runs exactly the tests that
+// go test would run, each once, and reports each package once.
+func TestCISharedBinariesRunLanePackages(t *testing.T) {
+	helper, err := filepath.Abs("ci-test-binary.py")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	source := `package %[1]s
+import("fmt";"os";"testing")
+func TestKeep(t *testing.T) { t.Logf("process %%d", os.Getpid()); if b,_:=os.ReadFile("%[1]s.txt"); string(b)!="%[1]s" {t.Fatal("wrong directory")}; t.Run("row", func(t *testing.T){}) }
+func TestOther(t *testing.T) { t.Logf("process %%d", os.Getpid()); if os.Getenv("FIXTURE_FAIL")=="%[1]s" {t.Fatal("owned failure")} }
+func TestKeepLonger(t *testing.T) { t.Skip("owned skip") }
+func TestDropHosts(t *testing.T) { t.Fatal("must be skipped by the pattern") }
+func TestDrop(t *testing.T) { t.Fatal("must be skipped by the pattern") }
+func FuzzSeed(f *testing.F) { f.Add(1); f.Fuzz(func(*testing.T, int){}) }
+func ExampleShown() { fmt.Println("shown"); // Output: shown
+}
+func BenchmarkNever(b *testing.B) { b.Fatal("benchmarks do not run") }
+`
+	files := map[string]string{"go.mod": "module example.test/lane\n\ngo 1.26\n"}
+	for _, name := range []string{"one", "two"} {
+		files[name+"/"+name+".txt"] = name
+		files[name+"/rows_test.go"] = fmt.Sprintf(source, name)
+	}
+	for name, body := range files {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, name), []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func(env []string, name string, args ...string) ([]byte, error) {
+		cmd := exec.Command(name, args...)
+		cmd.Dir = root
+		cmd.Env = append(os.Environ(), env...)
+		return cmd.CombinedOutput()
+	}
+	for _, args := range [][]string{{"init", "-q"}, {"add", "."}, {"-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "commit", "-qm", "Owned fixture"}} {
+		if out, err := run(nil, "git", args...); err != nil {
+			t.Fatalf("git: %v %s", err, out)
+		}
+	}
+	binaries := filepath.Join(root, "binaries")
+	if out, err := run(nil, "python3", helper, "build", binaries, "test", "./one", "./two"); err != nil {
+		t.Fatalf("build: %v\n%s", err, out)
+	}
+	outcomes := func(raw []byte) (result []string, processes int) {
+		t.Helper()
+		ids := map[string]bool{}
+		for _, line := range strings.Split(string(raw), "\n") {
+			var e struct{ Action, Package, Test, Output string }
+			if json.Unmarshal([]byte(line), &e) != nil {
+				continue
+			}
+			if e.Action == "start" || e.Action == "pass" || e.Action == "fail" || e.Action == "skip" {
+				result = append(result, e.Package+" "+e.Test+" "+e.Action)
+			}
+			if _, id, found := strings.Cut(e.Output, "process "); found {
+				ids[id] = true
+			}
+		}
+		slices.Sort(result)
+		return result, len(ids)
+	}
+	args := []string{"test", "-json", "-vet=off", "-trimpath", "-count=1", "-timeout=30s", "-skip", "^(?:TestDrop|Test.*Hosts)$", "./one", "./two"}
+	for _, failing := range []string{"", "one", "two"} {
+		env := []string{"FIXTURE_FAIL=" + failing}
+		before, beforeErr := run(env, realGoCommand(t), args...)
+		after, afterErr := run(append(env, "CI_TEST_BIN_DIR="+binaries, "CI_TEST_PROCESSES=3", "CI_TESTS_PER_PROCESS=2"), "python3", append([]string{helper}, args...)...)
+		want, _ := outcomes(before)
+		got, processes := outcomes(after)
+		// In each package: its start and result, three tests, a row, a fuzz test, its seed and an example.
+		if len(want) != 18 || !slices.Equal(want, got) || (beforeErr == nil) != (failing == "") || (afterErr == nil) != (failing == "") {
+			t.Fatalf("failing %q: got %v %v\nwant %v %v\n%s", failing, afterErr, got, beforeErr, want, after)
+		}
+		if processes < 3 {
+			t.Fatalf("the lane ran in %d processes", processes)
+		}
+	}
+	for _, bad := range [][]string{
+		{"test", "-json", "-skip", "TestDrop/row", "./one", "./two"},
+		{"test", "-vet=off", "./one", "./two"},
+	} {
+		if out, err := run([]string{"CI_TEST_BIN_DIR=" + binaries, "CI_TEST_PROCESSES=3"}, "python3", append([]string{helper}, bad...)...); err == nil {
+			t.Fatalf("%v was accepted\n%s", bad, out)
+		}
 	}
 }

@@ -16,7 +16,7 @@ func (a *Analyzer) queryBindMapVariableDiagnostic(typ typesys.TypeSymbol, expr i
 	}
 	var missing func(ir.Expr) string
 	missing = func(value ir.Expr) string {
-		if value.Kind == ir.ExprVariable && strings.Contains(value.Name, ".") && !strings.HasSuffix(strings.ToLower(value.Name), ".class") && !a.irVariableKnown(value.Name, scope, model, typ.Name) {
+		if value.Kind == ir.ExprVariable && strings.Contains(value.Name, ".") && !semaHasLowerSuffix(value.Name, ".class") && !a.irVariableKnown(value.Name, scope, model, typ.Name) {
 			root, _, _ := strings.Cut(value.Name, ".")
 			return root
 		}

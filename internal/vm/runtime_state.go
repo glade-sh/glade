@@ -15,6 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unsafe"
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/connectapifixture"
@@ -55,6 +56,18 @@ const (
 // markers below flag the start of a contiguous group. When adding state,
 // place it in the matching group and update New.
 type VM struct {
+	// typeContextNow is the calling context's answers about names, or nil when
+	// they have to be looked up again; see type_context.go.
+	typeContextNow    *typeContext
+	typeContextOrg    unsafe.Pointer
+	typeContextSchema uint64
+	typeContexts      map[typeContextKey]*typeContext
+	typeScopes        map[typeScopeKey]*typeScope
+	// typeContextOpening is set while typeContextHere works out its key.
+	typeContextOpening bool
+	typeContextEpoch   uint64
+	storesSinceCopy    map[uint64]int // verify mode, see copiesContents
+	recordCopies       recordCopyWalk // scratch space of recordsShareFields
 	// collectionHashDepth counts active nested collectionHashCode calls.
 	collectionHashDepth int
 	// collectionHashActive records the first depth of each active collection.
@@ -118,6 +131,10 @@ type VM struct {
 	MethodFolded           map[string][]Method
 	methodCandidates       map[string][]Method
 	methodResolveCache     map[string]methodResolution
+	overloadChoices        map[string]*overloadChoice
+	callSite               callSite
+	siteChoices            map[*ir.Expr]*siteChoice
+	enclosingStatics       map[enclosingStaticKey]enclosingStatic
 	Classes                map[string]Class
 	classLookup            map[string]Class
 	frozenClassLookup      *frozenClassLookup
@@ -156,7 +173,7 @@ type VM struct {
 	// setCurrentStatement's line and column (see sourceLineColumnCached).
 	sourceLineTables         map[int][]*sourceLineTable
 	nestedTypeHierarchyCache map[nestedTypeKey]nestedTypeResult
-	enumLookup               map[string]enumClassLookup
+	enumLookup               map[typeInClass]enumClassLookup
 	enumSuffixLookup         map[string]enumClassLookup
 	enumSuffixClasses        *enumSuffixClassIndex
 	staticNames              staticFieldNames // shared, not written once set
@@ -548,6 +565,7 @@ type VM struct {
 	uuidRandomReader io.Reader
 	staticInitState  map[string]staticInitState
 	staticFailures   map[string]*staticFailure
+	accessorRuns     uint64 // getters that ran, see failedInApex
 	// rerunFinalStatics names final static properties whose stored value is
 	// from an earlier run of the static code.
 	rerunFinalStatics  map[string]bool
@@ -573,6 +591,7 @@ type VM struct {
 	// --- Describe caches ---
 	describeCache               map[describeCacheKey]Value
 	fieldDescribeCache          map[describeCacheKey]Value
+	keptDescribes               *keptDescribes
 	permissionDescribesStale    bool // see beginRunAsDescribeFrame
 	standardAPI68Memo           *standardAPI68ProfileMemo
 	globalDescribeOmission      *globalDescribeOmission
@@ -592,11 +611,14 @@ type VM struct {
 	globalDescribeProjectionKeys map[string]globalDescribeKeyMetadata
 	// Last shared-backing map whose keys were verified; see fillGlobalDescribeProjectionKeys.
 	globalDescribeKeysVerified globalDescribeKeysVerifiedMemo
+	globalDescribeKeySize      globalDescribeKeySizeMemo
+	heapReadAnew               bool // a reading that uses no kept size, to verify one
 	describeTabsCache          *Value
 	describeDefCache           map[string]storage.ObjectDefinition
 	customDataCache            map[string]Value
 	managedFeatureParameters   map[string]storage.FeatureParameterMetadata
 	soqlExecutionCache         *soql.ExecutionCache
+	activationAbsent           map[activationAbsentKey]bool
 	// soqlExplicitNamespaceLocal marks the query being executed as bound with
 	// Database.QueryOptions.explicitNamespace=true: unqualified custom names
 	// resolve against the subscriber-local fields only, with no fallback to
@@ -630,14 +652,13 @@ type VM struct {
 	// Field-map owners outlive invalidation: earlier roots can still be in use.
 	describeShare            *describeShareCache
 	describeShareDefinitions []*describeShareDefinition
+	describeShareTaken       map[*describeShareField]struct{} // see takeSharedDescribe
 	// fieldPermissions indexes the FieldPermissions rows this VM last read;
 	// fieldPermissionShare is where clones of a primed base find it.
 	fieldPermissions     *fieldPermissionIndex
+	permissionSources    *keptPermissionSources
 	fieldPermissionShare *fieldPermissionShare
 	grants               grantIndexes
-	// permissionSources answers permissionSourcesKey, see resolvePermissionSources.
-	permissionSources    []permissionGrantSource
-	permissionSourcesKey permissionSourcesKey
 	// describeTokenShares lists the shares whose global describe tokens this VM holds.
 	describeTokenShares     []*describeShareCache
 	sharedDescribeFieldMaps map[uintptr]*describeShareFieldMap
@@ -786,6 +807,9 @@ type classLookupNameResult struct {
 	Alias      string
 	Generation uint64
 	OK         bool
+	// Gated marks a missing name that a gated platform namespace may still
+	// supply (gatedPlatformClassMiss).
+	Gated bool
 }
 
 type classLookupNameCacheStats struct {
@@ -1470,7 +1494,7 @@ func newVM(stdout io.Writer, recorder *PerfRecorder) *VM {
 		namespaceClassLookup:         make(map[string]map[string]namespaceClassLookup),
 		classNamespaceCache:          make(map[string]string),
 		classForAccessCache:          make(map[classForAccessKey]classForAccessLookup),
-		enumLookup:                   make(map[string]enumClassLookup),
+		enumLookup:                   make(map[typeInClass]enumClassLookup),
 		enumSuffixLookup:             make(map[string]enumClassLookup),
 		uniqueNestedTypeCache:        make(map[string]uniqueNestedTypeLookup),
 		onlyNestedTypeCache:          make(map[string]uniqueNestedTypeLookup),
@@ -1616,7 +1640,7 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 		// source index if that leaves every static location unchanged.
 		for name, class := range clone.Classes {
 			source := classes[name]
-			if !sameMap(class.StaticFields, source.StaticFields) || runtimeClassName(class) != runtimeClassName(source) {
+			if !sameMap(class.StaticFields, source.StaticFields) || class.runtimeName() != source.runtimeName() {
 				shareStaticValueRefs = false
 				break
 			}
@@ -2152,6 +2176,7 @@ func sameClassValue(a, b Class) bool {
 		a.Nested == b.Nested &&
 		a.Dependency == b.Dependency &&
 		a.lazy == b.lazy &&
+		a.names == b.names &&
 		sameMap(a.Fields, b.Fields) &&
 		sameMap(a.StaticFields, b.StaticFields) &&
 		sameMap(a.Methods, b.Methods) &&
@@ -2267,7 +2292,7 @@ func (vm *VM) ensureMutableClass(name string) (Class, bool) {
 	if !ok {
 		return Class{}, false
 	}
-	canonical := runtimeClassName(class)
+	canonical := class.runtimeName()
 	if vm.ownedStaticClasses != nil && vm.ownedStaticClasses[canonical] {
 		return class, true
 	}
@@ -2663,6 +2688,8 @@ func PrimeRuntimeTemplateSchema(template *storage.RuntimeTemplate) {
 	template.Org.RuntimeSchemaStamp = stamp
 	template.Org.StoreRuntimeGenerationCache("vm:schema-stamp", stamp)
 	storage.PrimeObjectNameIndex(template.Org)
+	storage.KeepOrgDefinitionNames(&template.Org)
+	storage.TrackOrgRecords(&template.Org)
 }
 
 // runtimeSchemaStampHintForOrg returns the stamp computed when an immutable
@@ -3013,6 +3040,7 @@ func (vm *VM) SetDeployedFieldGrantExclusions(setsByObject map[string]map[string
 
 func (vm *VM) SetCurrentNamespace(namespace string) {
 	vm.currentNamespace = strings.TrimSpace(namespace)
+	vm.typeContextNow = nil
 }
 
 func (vm *VM) SetContext(ctx context.Context) {
@@ -4712,7 +4740,7 @@ func (vm *VM) markStaticInitializationUninitialized(class Class) {
 	if vm.staticInitState == nil {
 		return
 	}
-	canonical := runtimeClassName(class)
+	canonical := class.runtimeName()
 	if canonical != "" {
 		delete(vm.staticInitState, canonical)
 	}
@@ -4738,8 +4766,8 @@ func (vm *VM) ExecuteInClass(program ir.Program, className string) (result Resul
 // class to the selected source occurrence.
 func (vm *VM) ExecuteTestInClassFromSource(program ir.Program, className, sourceUnit, file string) (Result, error) {
 	previous := vm.currentMethod.SourceUnit
-	vm.currentMethod.SourceUnit = sourceUnit
-	defer func() { vm.currentMethod.SourceUnit = previous }()
+	vm.currentMethod.SourceUnit, vm.typeContextNow = sourceUnit, nil
+	defer func() { vm.currentMethod.SourceUnit, vm.typeContextNow = previous, nil }()
 	return vm.executeTestInClass(program, className, file)
 }
 
@@ -4755,7 +4783,7 @@ func (vm *VM) executeTestInClass(program ir.Program, className, file string) (Re
 	}
 	vm.testExecutionEntry = &testExecutionEntry{className: className, file: file, depth: len(vm.callStack) + 1}
 	if class, ok := vm.lookupClass(className); ok && vm.limitCaps.nativeDefaults && class.IsTest && class.SavedLineBytes > 0 && (apexversion.Range{Since: 50, Until: 69}).Allows(class.APIVersion) {
-		vm.testExecutionEntry.heapClass = runtimeClassName(class)
+		vm.testExecutionEntry.heapClass = class.runtimeName()
 		vm.testExecutionEntry.heapBase = vm.namedTestHeapBaseline() + class.SavedLineBytes
 	}
 	entry := vm.testExecutionEntry
@@ -4830,11 +4858,14 @@ func (vm *VM) execute(program ir.Program, className string) (result Result, err 
 	}
 	defer func() {
 		if recovered := recover(); recovered != nil {
+			if fault, ok := recovered.(verificationFault); ok {
+				panic(fault)
+			}
 			err = fmt.Errorf("internal VM panic: %v", recovered)
 		}
 		result.CapturedEmails = append([]CapturedEmail(nil), vm.capturedEmails...)
 		vm.sampleCPUTimeMS()
-		vm.heapBoundSettle()
+		vm.heapBoundLeave()
 		result.Limits = vm.limits
 		result.LimitCaps = vm.limitCaps
 		result.LimitCaps.Callouts = vm.calloutLimit()
@@ -4847,9 +4878,9 @@ func (vm *VM) execute(program ir.Program, className string) (result Result, err 
 	}()
 	callerClass := vm.currentClass
 	if className != "" {
-		vm.currentClass = className
+		vm.currentClass, vm.typeContextNow = className, nil
 		defer func() {
-			vm.currentClass = callerClass
+			vm.currentClass, vm.typeContextNow = callerClass, nil
 		}()
 	}
 	if vm.ctx != nil {

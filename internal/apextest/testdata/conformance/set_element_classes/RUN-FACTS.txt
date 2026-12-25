@@ -1,0 +1,7 @@
+capture: set_element_classes
+question: does a Set of a class go to a parameter Set<Object>, a variable or a return value of that type, and to a Set of its base class or interface
+org a, org b: Developer scratch orgs of two campaign Dev Hubs, 2026-12-25, deleted after the run
+apis: 50.0 62.0 67.0 68.0, anonymous Apex sent with that version; it declares its classes itself
+runs: every case once in each org (a1, b1)
+rows: 16, the same in both orgs: 16
+positions.tsv: line and column of the compile message

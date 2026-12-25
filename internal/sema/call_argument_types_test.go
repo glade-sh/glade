@@ -20,8 +20,8 @@ func init() {
 // About ten checks of an instance call ask for its argument types. A call must
 // not cost more than itself and one inference of its arguments.
 func TestCallArgumentTypesAreInferredOncePerCall(t *testing.T) {
-	semaRepeatCallArgTypes, semaRepeatNameAnswers = false, false
-	defer func() { semaRepeatCallArgTypes, semaRepeatNameAnswers = true, true }()
+	semaRepeatCallArgTypes, semaRepeatNameAnswers, semaRepeatInferences = false, false, false
+	defer func() { semaRepeatCallArgTypes, semaRepeatNameAnswers, semaRepeatInferences = true, true, true }()
 	root := t.TempDir()
 	path := filepath.Join(root, "PathProbe.cls")
 	if err := os.WriteFile(path, []byte(`public class PathProbe {

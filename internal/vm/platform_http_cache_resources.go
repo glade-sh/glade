@@ -1359,7 +1359,7 @@ func (vm *VM) cacheGetOrLoad(callee, rawKey, partition, cacheKey string, builder
 		}
 		return Null, nil
 	}
-	if !vm.typeMatches(typeName, "Cache.CacheBuilder", make(map[string]bool)) {
+	if !vm.typeMatches(typeName, "Cache.CacheBuilder", nil) {
 		return Null, newExceptionError("cache.InvalidCacheBuilderException", fmt.Sprintf("%s does not implement CacheBuilder", typeName))
 	}
 	builder, err := vm.constructValue(typeName, nil, nil, &Result{})

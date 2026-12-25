@@ -1,0 +1,249 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+PlfApprovalT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfApproval: setThenChanged=1 gotThenChanged=2	50.0	n/a
+PlfApprovalT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfApproval: setThenChanged=1 gotThenChanged=2	62.0	n/a
+PlfApprovalT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfApproval: setThenChanged=1 gotThenChanged=2	67.0	n/a
+PlfApprovalT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfApproval: setThenChanged=1 gotThenChanged=2	68.0	n/a
+PlfChildRowsT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfChildRows: added=2 again=1 same=false cleared=1 viaGet=1	50.0	n/a
+PlfChildRowsT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfChildRows: added=2 again=1 same=false cleared=1 viaGet=1	62.0	n/a
+PlfChildRowsT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfChildRows: added=2 again=1 same=false cleared=1 viaGet=1	67.0	n/a
+PlfChildRowsT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfChildRows: added=2 again=1 same=false cleared=1 viaGet=1	68.0	n/a
+PlfChildrenT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfChildren: changed=true secondUnchanged=true same=false	50.0	n/a
+PlfChildrenT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfChildren: changed=true secondUnchanged=true same=false	62.0	n/a
+PlfChildrenT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfChildren: changed=true secondUnchanged=true same=false	67.0	n/a
+PlfChildrenT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfChildren: changed=true secondUnchanged=true same=false	68.0	n/a
+PlfControllerT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfController: live=1 same=true	50.0	n/a
+PlfControllerT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfController: live=1 same=true	62.0	n/a
+PlfControllerT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfController: live=1 same=true	67.0	n/a
+PlfControllerT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfController: live=1 same=true	68.0	n/a
+PlfCookiesT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfCookies: takenBeforeSet=2 afterClear=0	50.0	n/a
+PlfCookiesT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfCookies: takenBeforeSet=2 afterClear=0	62.0	n/a
+PlfCookiesT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfCookies: takenBeforeSet=2 afterClear=0	67.0	n/a
+PlfCookiesT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfCookies: takenBeforeSet=2 afterClear=0	68.0	n/a
+PlfCurrentPageT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfCurrentPage: taken=3 own=3 current=3 samePage=true	50.0	n/a
+PlfCurrentPageT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfCurrentPage: taken=3 own=3 current=3 samePage=true	62.0	n/a
+PlfCurrentPageT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfCurrentPage: taken=3 own=3 current=3 samePage=true	67.0	n/a
+PlfCurrentPageT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfCurrentPage: taken=3 own=3 current=3 samePage=true	68.0	n/a
+PlfDmlFieldsT.run	50.0	istest	true	Fail	System.UnexpectedException: null	50.0	n/a
+PlfDmlFieldsT.run	62.0	istest	true	Fail	System.UnexpectedException: null	62.0	n/a
+PlfDmlFieldsT.run	67.0	istest	true	Fail	System.UnexpectedException: null	67.0	n/a
+PlfDmlFieldsT.run	68.0	istest	true	Fail	System.UnexpectedException: null	68.0	n/a
+PlfErrorsT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfErrors: errors=1 afterClear=0 fields=1 fieldsAfterClear=0	50.0	n/a
+PlfErrorsT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfErrors: errors=1 afterClear=0 fields=1 fieldsAfterClear=0	62.0	n/a
+PlfErrorsT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfErrors: errors=1 afterClear=0 fields=1 fieldsAfterClear=0	67.0	n/a
+PlfErrorsT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfErrors: errors=1 afterClear=0 fields=1 fieldsAfterClear=0	68.0	n/a
+PlfFieldsClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFieldsClear: map=0 name=a phone=null	50.0	n/a
+PlfFieldsClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFieldsClear: map=0 name=a phone=null	62.0	n/a
+PlfFieldsClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFieldsClear: map=0 name=a phone=null	67.0	n/a
+PlfFieldsClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFieldsClear: map=0 name=a phone=null	68.0	n/a
+PlfFieldsKeysRemoveT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFieldsKeysRemove: map=0 name=a phone=null	50.0	n/a
+PlfFieldsKeysRemoveT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFieldsKeysRemove: map=0 name=a phone=null	62.0	n/a
+PlfFieldsKeysRemoveT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFieldsKeysRemove: map=0 name=a phone=null	67.0	n/a
+PlfFieldsKeysRemoveT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFieldsKeysRemove: map=0 name=a phone=null	68.0	n/a
+PlfFieldsOverwriteT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfFieldsOverwriteT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfFieldsOverwriteT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfFieldsOverwriteT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfFieldsPutT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfFieldsPutT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfFieldsPutT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfFieldsPutT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfFieldsRemoveT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfFieldsRemoveT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfFieldsRemoveT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfFieldsRemoveT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfFieldsT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFields: takenBeforeWrite=1 taken=false changedValue=a keys=1 now=2 same=false	50.0	n/a
+PlfFieldsT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFields: takenBeforeWrite=1 taken=false changedValue=a keys=1 now=2 same=false	62.0	n/a
+PlfFieldsT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFields: takenBeforeWrite=1 taken=false changedValue=a keys=1 now=2 same=false	67.0	n/a
+PlfFieldsT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfFields: takenBeforeWrite=1 taken=false changedValue=a keys=1 now=2 same=false	68.0	n/a
+PlfInboundT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfInbound: given=2 same=true	50.0	n/a
+PlfInboundT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfInbound: given=2 same=true	62.0	n/a
+PlfInboundT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfInbound: given=2 same=true	67.0	n/a
+PlfInboundT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfInbound: given=2 same=true	68.0	n/a
+PlfKeySetAddT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfKeySetAddT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfKeySetAddT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfKeySetAddT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfKeySetClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetClear: map={} keys={}	50.0	n/a
+PlfKeySetClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetClear: map={} keys={}	62.0	n/a
+PlfKeySetClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetClear: map={} keys={}	67.0	n/a
+PlfKeySetClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetClear: map={} keys={}	68.0	n/a
+PlfKeySetRemoveT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetRemove: map={b=2} keys={b}	50.0	n/a
+PlfKeySetRemoveT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetRemove: map={b=2} keys={b}	62.0	n/a
+PlfKeySetRemoveT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetRemove: map={b=2} keys={b}	67.0	n/a
+PlfKeySetRemoveT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetRemove: map={b=2} keys={b}	68.0	n/a
+PlfKeySetRetainAllT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetRetainAll: map={a=1} keys={a}	50.0	n/a
+PlfKeySetRetainAllT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetRetainAll: map={a=1} keys={a}	62.0	n/a
+PlfKeySetRetainAllT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetRetainAll: map={a=1} keys={a}	67.0	n/a
+PlfKeySetRetainAllT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySetRetainAll: map={a=1} keys={a}	68.0	n/a
+PlfKeySetT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySet: keys=3 values=2 firstValue=1 same=false valuesChanged=3 map={a=9, b=2, c=3} keysAfterRemove={a, c}	50.0	n/a
+PlfKeySetT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySet: keys=3 values=2 firstValue=1 same=false valuesChanged=3 map={a=9, b=2, c=3} keysAfterRemove={a, c}	62.0	n/a
+PlfKeySetT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySet: keys=3 values=2 firstValue=1 same=false valuesChanged=3 map={a=9, b=2, c=3} keysAfterRemove={a, c}	67.0	n/a
+PlfKeySetT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfKeySet: keys=3 values=2 firstValue=1 same=false valuesChanged=3 map={a=9, b=2, c=3} keysAfterRemove={a, c}	68.0	n/a
+PlfMailBccT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailBcc: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	50.0	n/a
+PlfMailBccT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailBcc: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	62.0	n/a
+PlfMailBccT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailBcc: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	67.0	n/a
+PlfMailBccT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailBcc: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	68.0	n/a
+PlfMailCcT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailCc: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	50.0	n/a
+PlfMailCcT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailCc: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	62.0	n/a
+PlfMailCcT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailCc: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	67.0	n/a
+PlfMailCcT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailCc: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	68.0	n/a
+PlfMailFileIdsT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailFileIds: setThenChanged=0 gotThenChanged=1 given=1	50.0	n/a
+PlfMailFileIdsT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailFileIds: setThenChanged=0 gotThenChanged=1 given=1	62.0	n/a
+PlfMailFileIdsT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailFileIds: setThenChanged=0 gotThenChanged=1 given=1	67.0	n/a
+PlfMailFileIdsT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailFileIds: setThenChanged=0 gotThenChanged=1 given=1	68.0	n/a
+PlfMailFilesT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailFiles: setThenChanged=1 gotThenChanged=2 given=2	50.0	n/a
+PlfMailFilesT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailFiles: setThenChanged=1 gotThenChanged=2 given=2	62.0	n/a
+PlfMailFilesT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailFiles: setThenChanged=1 gotThenChanged=2 given=2	67.0	n/a
+PlfMailFilesT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailFiles: setThenChanged=1 gotThenChanged=2 given=2	68.0	n/a
+PlfMailToT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailTo: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	50.0	n/a
+PlfMailToT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailTo: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	62.0	n/a
+PlfMailToT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailTo: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	67.0	n/a
+PlfMailToT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMailTo: unset=true setThenChanged=1 gotThenChanged=2 given=2 sameGiven=false sameTwice=true gotBeforeNextSet=2 afterNextSet=1	68.0	n/a
+PlfMapDescribeClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeClear: changed=true secondUnchanged=true	50.0	n/a
+PlfMapDescribeClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeClear: changed=true secondUnchanged=true	62.0	n/a
+PlfMapDescribeClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeClear: changed=true secondUnchanged=true	67.0	n/a
+PlfMapDescribeClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeClear: changed=true secondUnchanged=true	68.0	n/a
+PlfMapDescribeKeysClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeKeysClear: changed=true secondUnchanged=true	50.0	n/a
+PlfMapDescribeKeysClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeKeysClear: changed=true secondUnchanged=true	62.0	n/a
+PlfMapDescribeKeysClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeKeysClear: changed=true secondUnchanged=true	67.0	n/a
+PlfMapDescribeKeysClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeKeysClear: changed=true secondUnchanged=true	68.0	n/a
+PlfMapDescribePutT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfMapDescribePutT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfMapDescribePutT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfMapDescribePutT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfMapDescribeRemoveT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfMapDescribeRemoveT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfMapDescribeRemoveT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfMapDescribeRemoveT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfMapDescribeT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribe: same=false found=true	50.0	n/a
+PlfMapDescribeT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribe: same=false found=true	62.0	n/a
+PlfMapDescribeT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribe: same=false found=true	67.0	n/a
+PlfMapDescribeT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribe: same=false found=true	68.0	n/a
+PlfMapDescribeValuesClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeValuesClear: changed=false secondUnchanged=true	50.0	n/a
+PlfMapDescribeValuesClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeValuesClear: changed=false secondUnchanged=true	62.0	n/a
+PlfMapDescribeValuesClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeValuesClear: changed=false secondUnchanged=true	67.0	n/a
+PlfMapDescribeValuesClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapDescribeValuesClear: changed=false secondUnchanged=true	68.0	n/a
+PlfMapGlobalClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalClear: changed=true secondUnchanged=true	50.0	n/a
+PlfMapGlobalClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalClear: changed=true secondUnchanged=true	62.0	n/a
+PlfMapGlobalClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalClear: changed=true secondUnchanged=true	67.0	n/a
+PlfMapGlobalClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalClear: changed=true secondUnchanged=true	68.0	n/a
+PlfMapGlobalKeysClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalKeysClear: changed=true secondUnchanged=true	50.0	n/a
+PlfMapGlobalKeysClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalKeysClear: changed=true secondUnchanged=true	62.0	n/a
+PlfMapGlobalKeysClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalKeysClear: changed=true secondUnchanged=true	67.0	n/a
+PlfMapGlobalKeysClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalKeysClear: changed=true secondUnchanged=true	68.0	n/a
+PlfMapGlobalPutT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfMapGlobalPutT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfMapGlobalPutT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfMapGlobalPutT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfMapGlobalRemoveT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfMapGlobalRemoveT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfMapGlobalRemoveT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfMapGlobalRemoveT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfMapGlobalT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobal: same=false found=true	50.0	n/a
+PlfMapGlobalT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobal: same=false found=true	62.0	n/a
+PlfMapGlobalT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobal: same=false found=true	67.0	n/a
+PlfMapGlobalT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobal: same=false found=true	68.0	n/a
+PlfMapGlobalValuesClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalValuesClear: changed=false secondUnchanged=true	50.0	n/a
+PlfMapGlobalValuesClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalValuesClear: changed=false secondUnchanged=true	62.0	n/a
+PlfMapGlobalValuesClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalValuesClear: changed=false secondUnchanged=true	67.0	n/a
+PlfMapGlobalValuesClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapGlobalValuesClear: changed=false secondUnchanged=true	68.0	n/a
+PlfMapTokenClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenClear: changed=true secondUnchanged=true	50.0	n/a
+PlfMapTokenClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenClear: changed=true secondUnchanged=true	62.0	n/a
+PlfMapTokenClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenClear: changed=true secondUnchanged=true	67.0	n/a
+PlfMapTokenClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenClear: changed=true secondUnchanged=true	68.0	n/a
+PlfMapTokenKeysClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenKeysClear: changed=true secondUnchanged=true	50.0	n/a
+PlfMapTokenKeysClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenKeysClear: changed=true secondUnchanged=true	62.0	n/a
+PlfMapTokenKeysClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenKeysClear: changed=true secondUnchanged=true	67.0	n/a
+PlfMapTokenKeysClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenKeysClear: changed=true secondUnchanged=true	68.0	n/a
+PlfMapTokenPutT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfMapTokenPutT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfMapTokenPutT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfMapTokenPutT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfMapTokenRemoveT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfMapTokenRemoveT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfMapTokenRemoveT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfMapTokenRemoveT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfMapTokenT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapToken: same=false found=true	50.0	n/a
+PlfMapTokenT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapToken: same=false found=true	62.0	n/a
+PlfMapTokenT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapToken: same=false found=true	67.0	n/a
+PlfMapTokenT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapToken: same=false found=true	68.0	n/a
+PlfMapTokenValuesClearT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenValuesClear: changed=false secondUnchanged=true	50.0	n/a
+PlfMapTokenValuesClearT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenValuesClear: changed=false secondUnchanged=true	62.0	n/a
+PlfMapTokenValuesClearT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenValuesClear: changed=false secondUnchanged=true	67.0	n/a
+PlfMapTokenValuesClearT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMapTokenValuesClear: changed=false secondUnchanged=true	68.0	n/a
+PlfMessagesT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMessages: takenBeforeAdd=1 cleared=2	50.0	n/a
+PlfMessagesT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMessages: takenBeforeAdd=1 cleared=2	62.0	n/a
+PlfMessagesT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMessages: takenBeforeAdd=1 cleared=2	67.0	n/a
+PlfMessagesT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfMessages: takenBeforeAdd=1 cleared=2	68.0	n/a
+PlfPageT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPage: takenAndPut=2 url=/apex/none?a=1&b=2 taken=1 urlAfterRemove=/apex/none?b=2 same=false headers=1 sameHeaders=false other=1	50.0	n/a
+PlfPageT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPage: takenAndPut=2 url=/apex/none?a=1&b=2 taken=1 urlAfterRemove=/apex/none?b=2 same=false headers=1 sameHeaders=false other=1	62.0	n/a
+PlfPageT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPage: takenAndPut=2 url=/apex/none?a=1&b=2 taken=1 urlAfterRemove=/apex/none?b=2 same=false headers=1 sameHeaders=false other=1	67.0	n/a
+PlfPageT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPage: takenAndPut=2 url=/apex/none?a=1&b=2 taken=1 urlAfterRemove=/apex/none?b=2 same=false headers=1 sameHeaders=false other=1	68.0	n/a
+PlfParentRowT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfParentRow: parent=1 same=true own=2	50.0	n/a
+PlfParentRowT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfParentRow: parent=1 same=true own=2	62.0	n/a
+PlfParentRowT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfParentRow: parent=1 same=true own=2	67.0	n/a
+PlfParentRowT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfParentRow: parent=1 same=true own=2	68.0	n/a
+PlfPicklistOneDescribeT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPicklistOneDescribe: secondUnchanged=false	50.0	n/a
+PlfPicklistOneDescribeT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPicklistOneDescribe: secondUnchanged=false	62.0	n/a
+PlfPicklistOneDescribeT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPicklistOneDescribe: secondUnchanged=false	67.0	n/a
+PlfPicklistOneDescribeT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPicklistOneDescribe: secondUnchanged=false	68.0	n/a
+PlfPicklistT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPicklist: changed=true secondUnchanged=true same=false	50.0	n/a
+PlfPicklistT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPicklist: changed=true secondUnchanged=true same=false	62.0	n/a
+PlfPicklistT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPicklist: changed=true secondUnchanged=true same=false	67.0	n/a
+PlfPicklistT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfPicklist: changed=true secondUnchanged=true same=false	68.0	n/a
+PlfRecordTypesByNameT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypesByName: changed=true secondUnchanged=true same=false	50.0	n/a
+PlfRecordTypesByNameT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypesByName: changed=true secondUnchanged=true same=false	62.0	n/a
+PlfRecordTypesByNameT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypesByName: changed=true secondUnchanged=true same=false	67.0	n/a
+PlfRecordTypesByNameT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypesByName: changed=true secondUnchanged=true same=false	68.0	n/a
+PlfRecordTypesOneDescribeT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypesOneDescribe: secondUnchanged=false	50.0	n/a
+PlfRecordTypesOneDescribeT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypesOneDescribe: secondUnchanged=false	62.0	n/a
+PlfRecordTypesOneDescribeT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypesOneDescribe: secondUnchanged=false	67.0	n/a
+PlfRecordTypesOneDescribeT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypesOneDescribe: secondUnchanged=false	68.0	n/a
+PlfRecordTypesT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypes: changed=true secondUnchanged=true same=false	50.0	n/a
+PlfRecordTypesT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypes: changed=true secondUnchanged=true same=false	62.0	n/a
+PlfRecordTypesT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypes: changed=true secondUnchanged=true same=false	67.0	n/a
+PlfRecordTypesT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRecordTypes: changed=true secondUnchanged=true same=false	68.0	n/a
+PlfReferencesT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfReferences: changed=true secondUnchanged=false same=true	50.0	n/a
+PlfReferencesT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfReferences: changed=true secondUnchanged=false same=true	62.0	n/a
+PlfReferencesT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfReferences: changed=true secondUnchanged=false same=true	67.0	n/a
+PlfReferencesT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfReferences: changed=true secondUnchanged=false same=true	68.0	n/a
+PlfResponseKeysT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfResponseKeys: takenBeforeSet=1 added=2	50.0	n/a
+PlfResponseKeysT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfResponseKeys: takenBeforeSet=1 added=2	62.0	n/a
+PlfResponseKeysT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfResponseKeys: takenBeforeSet=1 added=2	67.0	n/a
+PlfResponseKeysT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfResponseKeys: takenBeforeSet=1 added=2	68.0	n/a
+PlfRestContextT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestContext: taken=2 own=2 context=2 sameRequest=true	50.0	n/a
+PlfRestContextT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestContext: taken=2 own=2 context=2 sameRequest=true	62.0	n/a
+PlfRestContextT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestContext: taken=2 own=2 context=2 sameRequest=true	67.0	n/a
+PlfRestContextT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestContext: taken=2 own=2 context=2 sameRequest=true	68.0	n/a
+PlfRestHeadersT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestHeaders: takenBeforeAdd=2 takenAndPut=3 found=3 same=true	50.0	n/a
+PlfRestHeadersT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestHeaders: takenBeforeAdd=2 takenAndPut=3 found=3 same=true	62.0	n/a
+PlfRestHeadersT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestHeaders: takenBeforeAdd=2 takenAndPut=3 found=3 same=true	67.0	n/a
+PlfRestHeadersT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestHeaders: takenBeforeAdd=2 takenAndPut=3 found=3 same=true	68.0	n/a
+PlfRestParamsT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestParams: takenAndPut=2 takenBeforeAdd=3 now=3 same=true sameTwice=true	50.0	n/a
+PlfRestParamsT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestParams: takenAndPut=2 takenBeforeAdd=3 now=3 same=true sameTwice=true	62.0	n/a
+PlfRestParamsT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestParams: takenAndPut=2 takenBeforeAdd=3 now=3 same=true sameTwice=true	67.0	n/a
+PlfRestParamsT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestParams: takenAndPut=2 takenBeforeAdd=3 now=3 same=true sameTwice=true	68.0	n/a
+PlfRestResponseT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestResponse: takenBeforeAdd=2 takenAndPut=3	50.0	n/a
+PlfRestResponseT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestResponse: takenBeforeAdd=2 takenAndPut=3	62.0	n/a
+PlfRestResponseT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestResponse: takenBeforeAdd=2 takenAndPut=3	67.0	n/a
+PlfRestResponseT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfRestResponse: takenBeforeAdd=2 takenAndPut=3	68.0	n/a
+PlfSetControllerClearT.run	50.0	istest	true	Fail	System.FinalException: Collection is read-only	50.0	n/a
+PlfSetControllerClearT.run	62.0	istest	true	Fail	System.FinalException: Collection is read-only	62.0	n/a
+PlfSetControllerClearT.run	67.0	istest	true	Fail	System.FinalException: Collection is read-only	67.0	n/a
+PlfSetControllerClearT.run	68.0	istest	true	Fail	System.FinalException: Collection is read-only	68.0	n/a
+PlfSetControllerGivenT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetControllerGiven: records=1 given=2	50.0	n/a
+PlfSetControllerGivenT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetControllerGiven: records=1 given=2	62.0	n/a
+PlfSetControllerGivenT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetControllerGiven: records=1 given=2	67.0	n/a
+PlfSetControllerGivenT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetControllerGiven: records=1 given=2	68.0	n/a
+PlfSetControllerSelectedT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetControllerSelected: selected=1	50.0	n/a
+PlfSetControllerSelectedT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetControllerSelected: selected=1	62.0	n/a
+PlfSetControllerSelectedT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetControllerSelected: selected=1	67.0	n/a
+PlfSetControllerSelectedT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetControllerSelected: selected=1	68.0	n/a
+PlfSetControllerT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetController: sameGiven=false sameRow=true rowName=b	50.0	n/a
+PlfSetControllerT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetController: sameGiven=false sameRow=true rowName=b	62.0	n/a
+PlfSetControllerT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetController: sameGiven=false sameRow=true rowName=b	67.0	n/a
+PlfSetControllerT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSetController: sameGiven=false sameRow=true rowName=b	68.0	n/a
+PlfSplitT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSplit: valuesRow=x clone=y deepClone=null	50.0	n/a
+PlfSplitT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSplit: valuesRow=x clone=y deepClone=null	62.0	n/a
+PlfSplitT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSplit: valuesRow=x clone=y deepClone=null	67.0	n/a
+PlfSplitT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nPlfSplit: valuesRow=x clone=y deepClone=null	68.0	n/a

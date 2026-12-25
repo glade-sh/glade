@@ -1,0 +1,9 @@
+id	line	apis	native	glade
+OneT.order	goodListAdd	50.0 62.0 67.0 68.0	out System.IllegalArgumentException ask 2; asked 2 called 0	out System.IllegalArgumentException ask 1; asked 1 called 0
+OneT.order	goodThenBoomText	50.0 62.0 67.0 68.0	out System.IllegalArgumentException ask 2; asked 2 called 0	out System.IllegalArgumentException ask 1; asked 1 called 0
+OneT.order	listSetOrder	50.0 62.0 67.0 68.0	out System.IllegalArgumentException ask 1; asked 1 called 0	out System.IllegalArgumentException ask 3; asked 3 called 0
+OneT.order	nullListAdd	50.0 62.0 67.0 68.0	out System.IllegalArgumentException ask 2; asked 2 called 0	out System.IllegalArgumentException ask 1; asked 1 called 0
+OneT.order	nullThenBoom	50.0 62.0 67.0 68.0	out System.IllegalArgumentException ask 2; asked 2 called 0	out System.IllegalArgumentException ask 1; asked 1 called 0
+OneT.receiverGood	goodArgumentBoom	50.0 62.0 67.0 68.0	out System.IllegalArgumentException ask 2; asked 2 called 0	out System.IllegalArgumentException ask 1; asked 1 called 0
+OneT.receiverGood	goodArgumentFails	50.0 62.0 67.0 68.0	with; asked 2 called 1	out System.IllegalArgumentException ask 1; asked 1 called 0
+OneT.receiverGood	goodArgumentText	50.0 62.0 67.0 68.0	with; asked 2 called 1	out System.IllegalArgumentException ask 1; asked 1 called 0

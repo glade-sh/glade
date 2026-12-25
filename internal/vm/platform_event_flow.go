@@ -410,7 +410,7 @@ func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result,
 	// with its own governor limits (Limits.getQueries() and getDmlStatements()
 	// are 0 after the publisher's DML), and its usage does not reach the
 	// publisher.
-	vm.heapBoundSettle()
+	vm.heapBoundLeave()
 	parentLimits := vm.limits
 	parentMapLiteral := vm.heapMapLiteral
 	parentFrames := vm.heapFrameTotal

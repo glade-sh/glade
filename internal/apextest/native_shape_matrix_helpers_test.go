@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -38,34 +39,49 @@ func runNativeShapeMatrix(t *testing.T, family, probe string, skip map[string]bo
 	if len(rows) < 2 || strings.Join(rows[0], ",") != "source_api,route,shape,observation" {
 		t.Fatal("incomplete native matrix")
 	}
+	sources := map[string]string{}
+	project := filepath.Join(dir, "project")
+	err = filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		body, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		name, err := filepath.Rel(project, path)
+		sources[name] = string(body)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The rows of one API version share its checked project. The runner gives
+	// each row its own org, statics and limits.
+	type versionBase struct {
+		index    typesys.Index
+		analysis sema.Result
+		runner   *conformanceRunner
+	}
+	projects := newConformanceProjectCache(t)
+	bases := map[string]*versionBase{}
 	for _, row := range rows[1:] {
 		api, route, shape, native := row[0], row[1], row[2], row[3]
 		if skip[route+"/"+shape] {
 			continue
 		}
 		t.Run(api+"/"+route+"/"+shape, func(t *testing.T) {
-			root := t.TempDir()
-			project := filepath.Join(dir, "project")
-			err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
-				if err != nil || entry.IsDir() {
-					return err
+			base := bases[api]
+			if base == nil {
+				files := map[string]string{}
+				for name, body := range sources {
+					files[name] = strings.ReplaceAll(body, "62.0", api)
 				}
-				body, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-				name, err := filepath.Rel(project, path)
-				if err != nil {
-					return err
-				}
-				writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", api))
-				return nil
-			})
-			if err != nil {
-				t.Fatal(err)
+				base = &versionBase{index: projects.index(t, api, files)}
+				base.analysis = sema.Analyze(base.index)
+				bases[api] = base
 			}
-			index := loadTestIndex(t, root)
-			analysis := sema.Analyze(index)
+			index, analysis := base.index, base.analysis
 			if index.HasErrors() || analysis.HasErrors() {
 				t.Fatalf("native source compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
 			}
@@ -77,10 +93,10 @@ func runNativeShapeMatrix(t *testing.T, family, probe string, skip map[string]bo
 				if anon.HasErrors() || err != nil {
 					t.Fatalf("native anonymous compiled; diagnostics=%v compile=%v", anon.Diagnostics, err)
 				}
-				org := orgFromIndex(index)
-				org.APIVersion = api
-				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-				result, err := runner.execute(program, func(*vm.VM) {})
+				if base.runner == nil {
+					base.runner = conformanceSchemaBase(t, index, api)
+				}
+				result, err := base.runner.execute(program, func(*vm.VM) {})
 				if err != nil {
 					t.Fatal(err)
 				}

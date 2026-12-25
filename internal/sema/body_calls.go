@@ -3,6 +3,7 @@ package sema
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
+	"github.com/glade-sh/glade/internal/overload"
 	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -53,7 +55,7 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 		}
 		if skipSemaCall(callee) {
 			// Built-in call signatures still require a value for each argument.
-			if strings.HasPrefix(strings.ToLower(callee), "system.") && !isSemaConstructorCallAt(body, match[0]) {
+			if semaHasLowerPrefix(callee, "system.") && !isSemaConstructorCallAt(body, match[0]) {
 				args, _ := callArgumentsAt(body, match[3])
 				if checkArgs(args, true) {
 					continue
@@ -62,7 +64,7 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 			// The text fallback needs the same narrow
 			// comparison gate as IR before skipped assertEquals calls exit.
 			if strings.EqualFold(callee, "System.assertEquals") && !isSemaConstructorCallAt(body, match[0]) {
-				scope := scopes.flatAtCopy(match[0])
+				scope := model.frozen(scopes.flatAt(match[0]))
 				if _, bound := scope[normalizeName("System")]; !bound {
 					args, haveArgs := callArgumentsAt(body, match[3])
 					if haveArgs && len(args) == 2 {
@@ -79,7 +81,7 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 			continue
 		}
 		args, haveArgs := callArgumentsAt(body, match[3])
-		scope := scopes.flatAtCopy(match[0])
+		scope := model.frozen(scopes.flatAt(match[0]))
 		if a.memberBehindVariableReported(typ, callee, bodyOffset+match[2], source, scope, model, diagnostics) {
 			continue
 		}
@@ -97,6 +99,7 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 			}
 		}
 		if scope[semaCurrentTypeScopeKey] == "" {
+			scope = maps.Clone(scope)
 			scope[semaCurrentTypeScopeKey] = typ.Name
 		}
 		if receiver, _, ok := splitSemaMethodPath(callee); ok && strings.Contains(receiver, ".") {
@@ -530,7 +533,7 @@ func semaUnresolvedFluentReceiver(receiverType string, model *semaTypeMemberView
 	if receiverType == "" || isSemaBuiltinType(receiverType) {
 		return false
 	}
-	if _, ok := model.lookup(normalizeName(receiverType)); ok {
+	if model.has(normalizeName(receiverType)) {
 		return false
 	}
 	return strings.Contains(receiverType, "(") || strings.Contains(receiverType, ".")
@@ -630,10 +633,16 @@ func resolveImplicitMemberMethods(model *semaTypeMemberView, typeName, method st
 		seen[key] = true
 		out = append(out, candidate)
 	}
+	// A class with a method of this name reaches only the statics of the
+	// classes around it (overload_nested_scope, WishOuterInstance).
+	own := len(out) != 0
 	parts := strings.Split(typeName, ".")
 	for i := len(parts) - 1; i > 0; i-- {
 		owner := strings.Join(parts[:i], ".")
 		for _, candidate := range resolveMemberMethods(model, owner, method) {
+			if own && !hasModifier(candidate.member.Modifiers, "static") {
+				continue
+			}
 			key := candidate.owner + ":" + methodSignatureKey(candidate.member)
 			if seen[key] {
 				continue
@@ -979,7 +988,7 @@ func (a *Analyzer) diagnoseMethodCall(typ typesys.TypeSymbol, member typesys.Mem
 		if receiverExpr, calledMethod, ok := splitSemaMethodPath(callee); ok && strings.Contains(receiverExpr, ".") {
 			if _, scoped := scope[normalizeName(strings.Split(receiverExpr, ".")[0])]; !scoped {
 				classType := resolveNestedTypeName(model, typ.Name, receiverExpr)
-				if _, known := model.lookupName(classType); known {
+				if model.hasName(classType) {
 					if resolved := semaEnclosingStaticMethods(model, classType, calledMethod, "class"); len(resolved) != 0 {
 						return a.diagnoseMethodCall(typ, member, callee, resolved, args, haveArgs, "class", start, end, source, scope, model)
 					}
@@ -999,6 +1008,9 @@ func (a *Analyzer) diagnoseMethodCall(typ typesys.TypeSymbol, member typesys.Mem
 			return []diagnostic.Diagnostic{staticDiagnostic}
 		}
 		if visibilityDiagnostic, blocked := checkSemaMemberAccess(typ, member, callee, candidate, start, end, source, model); blocked {
+			if hidden, refused := hiddenClosestMember(visibilityDiagnostic, candidate, candidates, model); refused {
+				return []diagnostic.Diagnostic{hidden}
+			}
 			accessible := make([]resolvedMember, 0, len(candidates))
 			for _, alternate := range applicableResolvedMembers(candidates, argTypes, model) {
 				if _, staticBlocked := checkSemaStaticAccessWithModel(typ, member, callee, alternate, receiverMode, start, end, source, model); staticBlocked {
@@ -1287,7 +1299,7 @@ func semaAmbiguousResolvedSameReturnType(candidates []resolvedMember, argTypes [
 	if len(candidates) < 2 {
 		return false
 	}
-	if capturedBareNullCollectionAmbiguity(candidates, argTypes) {
+	if onlyUntypedNulls(argTypes) {
 		return false
 	}
 	hasUnknownArg := false
@@ -1380,7 +1392,7 @@ func semaCalleeDependencyRoot(callee string, scope map[string]string, model *sem
 
 func semaCallMayBelongToMissingSuperclass(model *semaTypeMemberView, typ typesys.TypeSymbol, callee, receiverMode, receiverType string) bool {
 	trimmed := strings.TrimSpace(callee)
-	if receiverMode == "implicit" || receiverMode == "super" || strings.HasPrefix(strings.ToLower(trimmed), "super.") {
+	if receiverMode == "implicit" || receiverMode == "super" || semaHasLowerPrefix(trimmed, "super.") {
 		return semaTypeHasMissingSuperclass(model, semaTypeMembersName(typ), map[string]bool{})
 	}
 	if receiverType == "" {
@@ -1406,7 +1418,7 @@ func semaTypeHasMissingSuperclass(model *semaTypeMemberView, typeName string, se
 	if resolved := resolveNestedTypeName(model, members.name, superName); resolved != "" {
 		superName = resolved
 	}
-	if _, ok := model.lookup(normalizeName(superName)); !ok {
+	if !model.has(normalizeName(superName)) {
 		return true
 	}
 	return semaTypeHasMissingSuperclass(model, superName, seen)
@@ -1807,6 +1819,16 @@ func bestResolvedMemberByArgTypes(candidates []resolvedMember, argTypes []string
 		return resolvedMember{}, false, false
 	}
 	var relations semaRelationMemo
+	// The rest keeps calls that the native rows do not decide: an argument of
+	// unknown type, a conversion only Glade accepts, and platform methods.
+	switch choice := chooseResolvedMember(candidates, argTypes, model, &relations); choice.Outcome {
+	case overload.Chosen:
+		return candidates[choice.Index], true, false
+	case overload.Ambiguous:
+		if !semaResolvedMembersAllPlatformBacked(model, candidates) {
+			return resolvedMember{}, false, true
+		}
+	}
 	var small [4]resolvedMember
 	applicable := small[:0]
 	if len(candidates) > len(small) {
@@ -1846,6 +1868,16 @@ func bestResolvedMemberByArgTypes(candidates []resolvedMember, argTypes []string
 
 func bestMemberByArgTypes(candidates []typesys.MemberSymbol, argTypes []string, model *semaTypeMemberView) (typesys.MemberSymbol, bool, bool) {
 	var relations semaRelationMemo
+	if len(candidates) > 1 {
+		listed := make([]overload.Candidate, len(candidates))
+		for i, candidate := range candidates {
+			listed[i] = semaOverloadCandidate(candidate)
+			listed[i].Constructor = true
+		}
+		if choice := overload.Choose(listed, semaOverloadArgs(argTypes), semaOverloadTypes{model, &relations}); choice.Outcome == overload.Chosen {
+			return candidates[choice.Index], true, false
+		}
+	}
 	applicable := make([]typesys.MemberSymbol, 0, len(candidates))
 	for _, candidate := range candidates {
 		if memberApplicable(candidate, argTypes, model, &relations) {
@@ -2757,6 +2789,9 @@ func semaGenericAssignableToType(paramType, argType string, model *semaTypeMembe
 	argType = semaCanonicalAssignableType(argType)
 	paramBase, paramArgs := semaGenericBaseAndArgs(paramType)
 	argBase, argArgs := semaGenericBaseAndArgs(argType)
+	if len(argArgs) != 0 && semaRefusedCollection(paramType, argType, model) {
+		return false
+	}
 	if strings.EqualFold(paramBase, "Iterable") && (strings.EqualFold(argBase, "List") || strings.EqualFold(argBase, "Set")) {
 		if len(paramArgs) == 0 {
 			return true
@@ -3216,7 +3251,7 @@ func semaShortTypeKeyFromNormalizedKey(key string) string {
 // expression's syntax, not to where the expression happens to appear.
 func semaResolveConstructedExpressionType(model *semaTypeMemberView, owner, expr string, scope map[string]string) string {
 	resolved := resolveNestedTypeReference(model, owner, inferSemaArgTypeWithModel(expr, scope, model))
-	match := newExprPattern.FindStringSubmatch(strings.TrimSpace(expr))
+	match := semaNewExpr(strings.TrimSpace(expr))
 	if len(match) != 2 {
 		return resolved
 	}
@@ -3246,6 +3281,9 @@ func semaSObjectConstructorPrecedence(model *semaTypeMemberView, resolved, bareN
 }
 
 func inferSemaArgTypeWithModel(arg string, scope map[string]string, model *semaTypeMemberView) string {
+	if scope != nil && model != nil {
+		return model.inferArgType(arg, scope)
+	}
 	if !enterSemaInference(scope) {
 		return ""
 	}
@@ -3286,7 +3324,7 @@ func inferSemaArgTypeWithModelUncached(arg string, scope map[string]string, mode
 	if left, right, ok := splitSemaBinary(arg, "??"); ok {
 		return semaCommonType(inferSemaArgTypeWithModel(left, scope, model), inferSemaArgTypeWithModel(right, scope, model), model)
 	}
-	if match := newExprPattern.FindStringSubmatch(arg); len(match) == 2 {
+	if match := semaNewExpr(arg); len(match) == 2 {
 		if currentType := scope[semaCurrentTypeScopeKey]; currentType != "" {
 			return resolveNestedTypeReference(model, currentType, match[1])
 		}
@@ -3325,13 +3363,13 @@ func inferSemaArgTypeWithModelUncached(arg string, scope map[string]string, mode
 	if literalType := semaKeywordLiteralType(arg); literalType != "" {
 		return literalType
 	}
-	if decimalLiteralPattern.MatchString(arg) {
+	if semaDecimalLiteral(arg) {
 		return "Decimal"
 	}
-	if intLiteralPattern.MatchString(arg) {
+	if semaIntLiteral(arg) {
 		return "Integer"
 	}
-	if strings.HasSuffix(strings.ToLower(arg), ".class") {
+	if semaHasLowerSuffix(arg, ".class") {
 		return "Type"
 	}
 	if receiver, name, ok := strings.Cut(arg, "."); ok && strings.EqualFold(receiver, "Page") && scope[normalizeName(receiver)] == "" && semaPageReferenceTokenName(name) {
@@ -3346,7 +3384,7 @@ func inferSemaArgTypeWithModelUncached(arg string, scope map[string]string, mode
 	if typ := inferSemaArgType(arg, scope); typ != "" {
 		return typ
 	}
-	if simpleIdentifierPattern.MatchString(arg) {
+	if semaSimpleIdentifier(arg) {
 		if currentType := scope[semaCurrentTypeScopeKey]; currentType != "" {
 			if target, ok := semaResolveFieldPathFor(model, currentType, arg, semaBareName); ok {
 				return target.member.Type
@@ -3371,6 +3409,9 @@ func semaTrimExpressionPrefix(arg string) string {
 }
 
 func semaContainsStatementSeparator(arg string) bool {
+	if !semaHasByte(arg, ';') {
+		return false
+	}
 	for i := 0; i < len(arg); i++ {
 		switch arg[i] {
 		case '\'':
@@ -3679,14 +3720,14 @@ func semaUnknownExternalDottedType(typeName string, model *semaTypeMemberView) b
 	if !strings.Contains(base, ".") {
 		return false
 	}
-	if _, ok := model.lookup(normalizeName(base)); ok {
+	if model.has(normalizeName(base)) {
 		return false
 	}
 	root, _, ok := strings.Cut(base, ".")
 	if !ok || root == "" {
 		return false
 	}
-	if _, ok := model.lookup(normalizeName(root)); ok {
+	if model.has(normalizeName(root)) {
 		return false
 	}
 	return true

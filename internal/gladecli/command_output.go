@@ -56,6 +56,11 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) (code int
 	defer func() {
 		output.testProgress.finish(code)
 	}()
+	defer func() {
+		if output.followUp != nil {
+			output.followUp()
+		}
+	}()
 	route, leadingJSON := args, false
 	for len(route) > 0 && isJSONOption(route[0]) {
 		leadingJSON = true
@@ -352,6 +357,9 @@ type commandJSONBuffer struct {
 	destination  io.Writer
 	staged       bool
 	testProgress *cliTestProgressReporter
+	// followUp is what a command has left to say on stderr once its staged
+	// result is written.
+	followUp func()
 }
 
 // Unwrap returns the real stdout while output passes straight through to it,

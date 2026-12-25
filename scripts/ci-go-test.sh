@@ -17,6 +17,7 @@ owned_child_roots=()
 package_map_temp=""
 package_test_metadata_temp=""
 package_lane_rows=""
+own_binaries_temp=""
 
 cleanup_testlog_renderer() {
 	local status_file
@@ -35,6 +36,9 @@ cleanup_testlog_renderer() {
 	fi
 	if [[ -n "${package_test_metadata_temp}" ]]; then
 		rm -f "${package_test_metadata_temp}"
+	fi
+	if [[ -n "${own_binaries_temp}" ]]; then
+		rm -rf "${own_binaries_temp}"
 	fi
 }
 trap cleanup_testlog_renderer EXIT
@@ -427,6 +431,34 @@ package_lane_packages() {
 	awk -F '\t' -v lane="${lane}" '$1 == lane { print $2 }' <<<"${package_lane_rows}"
 }
 
+# Several processes need built binaries. A job without shared ones builds its
+# own here, where go test would have linked them anyway. The caller declares
+# CI_TEST_BIN_DIR local, so that later lanes do not inherit it.
+build_own_test_binaries() {
+	if [[ "${CI_TEST_PROCESSES:-1}" == "1" || -n "${CI_TEST_BIN_DIR:-}" ]]; then
+		return
+	fi
+	own_binaries_temp="$(mktemp -d "${TMPDIR:-/tmp}/glade-ci-own-bin.XXXXXX")"
+	CI_TEST_BIN_DIR="${own_binaries_temp}"
+	python3 "${script_dir}/ci-test-binary.py" build "${CI_TEST_BIN_DIR}" test "$@"
+}
+
+# Print those of the given packages whose tests can reach the toolchain folder
+# of the user. They share that folder, so they must run one after another.
+toolchain_packages() {
+	local listing
+	listing="$(cd "${repo_root}" && "${CI_GO_COMMAND:-go}" list -test -f '{{.ImportPath}}{{range .Deps}} {{.}}{{end}}' "$@")" || return
+	awk '
+		{
+			name = $1
+			sub(/\.test$/, "", name)
+			if (name == $1) next # the test binary depends on all test files
+			for (i = 2; i <= NF; i++) {
+				if ($i ~ /\/internal\/(gladehome|testutil\/toolchaininstall)$/) { print name; break }
+			}
+		}' <<<"${listing}"
+}
+
 run_package_lane() {
 	local lane="$1"
 	# Full server validation requires L08. Ordinary CI explicitly routes it to
@@ -467,7 +499,15 @@ run_package_lane() {
 	if [[ "${#packages[@]}" -gt 0 ]]; then
 		local lane_events
 		lane_events="$(testlog_artifact "${kind}" "${lane}")"
-		run_json_with_heartbeat "go test ${lane}" "${lane_events}" "${args[@]}" "${packages[@]}" || lane_rc="$?"
+		local -x CI_TEST_BIN_DIR="${CI_TEST_BIN_DIR:-}"
+		if [[ "${lane}" == "server-and-playground" ]]; then
+			build_own_test_binaries "${packages[@]}" || return
+		fi
+		if [[ "${routing}" == "ci-remaining" ]]; then
+			run_remaining_packages "${lane}" "${lane_events}" || lane_rc="$?"
+		else
+			run_json_with_heartbeat "go test ${lane}" "${lane_events}" "${args[@]}" "${packages[@]}" || lane_rc="$?"
+		fi
 		if [[ "${CI_AUDIT_PACKAGE_LANE:-0}" == 1 ]]; then
 			validate_local_release_package_summary "${lane}" "CI ${lane}" "${lane_events}" "${lane_events%.json}-summary.json" "${package_test_metadata_temp}" "${packages[@]}" || validation_rc="$?"
 		fi
@@ -711,6 +751,45 @@ run_named_package_lane() {
 # The CI test job installs actionlint, so the scripts actionlint tests run in
 # remaining-go without skips.
 # local-release uses run_local_release_lane instead and retains these tests.
+# Run the packages of run_package_lane, whose variables this uses: those that
+# share the toolchain folder one after another, beside them the others.
+run_remaining_packages() {
+	local lane="$1" events="$2"
+	local sharing pkg
+	local -a serial=() others=()
+	sharing="$(toolchain_packages "${packages[@]}")" || return
+	local module
+	module="$(cd "${repo_root}" && "${CI_GO_COMMAND:-go}" list -m)" || return
+	for pkg in "${packages[@]}"; do
+		if grep -Fxq -- "${module}/${pkg#./}" <<<"${sharing}"; then
+			serial+=("${pkg}")
+		else
+			others+=("${pkg}")
+		fi
+	done
+	if [[ "${#serial[@]}" -eq 0 || "${#others[@]}" -eq 0 ]]; then
+		run_json_with_heartbeat "go test ${lane}" "${events}" "${args[@]}" "${packages[@]}"
+		return
+	fi
+	local others_events="${events%.json}-others.json" others_log="${events%.json}-others.log"
+	local serial_rc=0 others_rc=0 others_pid
+	mkdir -p "$(dirname "${events}")" || return
+	prepare_testlog_renderer || true
+	# Its log and events are uploaded if the job ends before they are merged below.
+	echo "[ci] ${#others[@]} packages that cannot reach the toolchain folder run beside these; log: ${others_log}"
+	(run_json_with_heartbeat "go test ${lane}, others" "${others_events}" "${args[@]/#-p=1/-p=2}" "${others[@]}") >"${others_log}" 2>&1 &
+	others_pid="$!"
+	register_owned_child "${others_pid}"
+	run_json_with_heartbeat "go test ${lane}, one after another" "${events}" "${args[@]}" "${serial[@]}" || serial_rc="$?"
+	wait "${others_pid}" || others_rc="$?"
+	unregister_owned_child "${others_pid}"
+	cat "${others_log}"
+	if [[ "${serial_rc}" -eq 0 ]]; then serial_rc="${others_rc}"; fi
+	cat "${others_events}" >>"${events}" || return "$((serial_rc ? serial_rc : 1))"
+	rm -f "${others_log}" "${others_events}"
+	return "${serial_rc}"
+}
+
 run_ci_package_lane() {
 	local lane="$1"
 	local CI_AUDIT_PACKAGE_LANE=1  # not exported: nested go test runs must not inherit it
@@ -1274,17 +1353,17 @@ run_vet() {
 	fi
 }
 
-# Apex release shards: the count is one of the cishard routes (2, 6, 12 or 16).
+# Apex release shards: the count is one of the cishard routes (2, 6, 12, 16 or 24).
 # The default matches the Required CI Apex matrix, so a local shard carries
 # the same share of the package that the 90m shard timeout is calibrated for.
 local_release_apex_shards() {
-	local requested="${CI_LOCAL_RELEASE_APEX_SHARDS:-16}"
+	local requested="${CI_LOCAL_RELEASE_APEX_SHARDS:-24}"
 	case "${requested}" in
-		2|6|12|16)
+		2|6|12|16|24)
 			printf '%s\n' "${requested}"
 			;;
 		*)
-			echo "[ci] CI_LOCAL_RELEASE_APEX_SHARDS must be 2, 6, 12, or 16" >&2
+			echo "[ci] CI_LOCAL_RELEASE_APEX_SHARDS must be 2, 6, 12, 16, or 24" >&2
 			return 2
 			;;
 	esac
@@ -1557,7 +1636,7 @@ run_selected_local_release_lane() {
 		apex)
 			run_local_release_apex "${artifact_root}"
 			;;
-		apex-[0-9]|apex-1[0-5])
+		apex-[0-9]|apex-1[0-9]|apex-2[0-3])
 			CI_APEXTEST_ARTIFACT_DIR="${artifact_root}/${lane}" run_apextest_matrix_shard "${lane#apex-}" local-release
 			;;
 		server-playground)
@@ -1803,13 +1882,16 @@ run_test_matrix_shard() {
 	if [[ "${mode}" == "local-release" ]]; then
 		test_args=(-count=1 -timeout="${CI_LOCAL_RELEASE_APEX_TIMEOUT:-90m}")
 		if [[ "${shard_count}" != "2" ]]; then
-			index_pattern='^([0-9]|1[0-5])$'
+			index_pattern='^([0-9]|1[0-9]|2[0-3])$'
 			index_description="between 0 and $((shard_count - 1))"
 		fi
 	fi
 	if [[ "${mode}" == "apex-ci" ]]; then
 		test_args=(-count=1 -timeout=90m)
-		if [[ "${shard_count}" == "16" ]]; then
+		if [[ "${shard_count}" == "24" ]]; then
+			index_pattern='^([0-9]|1[0-9]|2[0-3])$'
+			index_description='between 0 and 23'
+		elif [[ "${shard_count}" == "16" ]]; then
 			index_pattern='^([0-9]|1[0-5])$'
 			index_description='between 0 and 15'
 		elif [[ "${shard_count}" == "12" ]]; then
@@ -1822,13 +1904,15 @@ run_test_matrix_shard() {
 	fi
 	if [[ "${mode}" == "lwc-compile" ]]; then
 		test_args=(-count=1 -timeout=90m)
+		# PR workers keep twelve shards; the push matrix passes a smaller count.
 		index_pattern='^([0-9]|1[01])$'
-		index_description='between 0 and 11'
+		index_description="between 0 and $((shard_count - 1))"
 	fi
 	if [[ "${mode}" == "visualforce" ]]; then
 		test_args=(-count=1 -timeout=70m)
+		# PR workers keep eight shards; the push matrix passes a smaller count.
 		index_pattern='^[0-7]$'
-		index_description='between 0 and 7'
+		index_description="between 0 and $((shard_count - 1))"
 	fi
 	if [[ "${mode}" == "vm-ci" || "${mode}" == "gladecli-ci" ]]; then
 		test_args=(-count=1 -timeout=30m)
@@ -1869,7 +1953,7 @@ run_test_matrix_shard() {
 	if [[ -n "${package_summary_path}" ]]; then
 		printf '{"valid": false, "errors": ["shard did not reach result validation"]}\n' >"${package_summary_path}"
 	fi
-	if [[ ! "${index}" =~ ${index_pattern} ]] || { [[ "${mode}" == "local-release" ]] && [[ "${index}" -ge "${shard_count}" ]]; }; then
+	if [[ ! "${index}" =~ ${index_pattern} ]] || { [[ "${mode}" =~ ^(local-release|lwc-compile|visualforce)$ ]] && [[ "${index}" -ge "${shard_count}" ]]; }; then
 		echo "shard index must be ${index_description}" >&2
 		return 2
 	fi
@@ -1889,6 +1973,9 @@ run_test_matrix_shard() {
 			package_arg="${lane_packages[0]}"
 		fi
 	fi
+
+	local -x CI_TEST_BIN_DIR="${CI_TEST_BIN_DIR:-}"
+	build_own_test_binaries "${package_arg}" || return
 
 	set +e
 	if [[ -n "${CI_TEST_BIN_DIR:-}" ]]; then
@@ -1971,10 +2058,12 @@ run_apextest_matrix_shard() {
 	if [[ "${mode}" == "local-release" ]]; then
 		label="local-release Apex"
 		shard_count="$(local_release_apex_shards)" || return
-		index_pattern='^([0-9]|1[0-5])$'
-	elif [[ "${shard_count}" == "6" || "${shard_count}" == "12" || "${shard_count}" == "16" ]]; then
+		index_pattern='^([0-9]|1[0-9]|2[0-3])$'
+	elif [[ "${shard_count}" =~ ^(6|12|16|24)$ ]]; then
 		mode="apex-ci"
-		if [[ "${shard_count}" == "16" ]]; then
+		if [[ "${shard_count}" == "24" ]]; then
+			index_pattern='^([0-9]|1[0-9]|2[0-3])$'
+		elif [[ "${shard_count}" == "16" ]]; then
 			index_pattern='^([0-9]|1[0-5])$'
 		elif [[ "${shard_count}" == "12" ]]; then
 			index_pattern='^([0-9]|1[01])$'
@@ -1982,7 +2071,7 @@ run_apextest_matrix_shard() {
 			index_pattern='^[0-5]$'
 		fi
 	elif [[ "${shard_count}" != "2" ]]; then
-		echo "CI_APEXTEST_SHARDS must be 2, 6, 12, or 16" >&2
+		echo "CI_APEXTEST_SHARDS must be 2, 6, 12, 16, or 24" >&2
 		return 2
 	fi
 	local artifact_suffix="invalid"
@@ -1995,11 +2084,11 @@ run_apextest_matrix_shard() {
 	# go test -vet=off -trimpath -list '^Test' "${apex_package}"
 	# planner+=(--history "${CI_APEXTEST_HISTORY_PATH}")
 	# run_json_with_heartbeat "go test Apex shard ${index}" "${events}" -timeout=90m -trimpath -run "${regex}" "${apex_package}"
-	# CI opts into six, twelve or sixteen shards; local helpers default to two shards.
+	# CI opts into six, twelve, sixteen or twenty-four shards; local helpers default to two shards.
 	# About 280 measured-plan Apex minutes plus 25% test growth
 	# estimates 58 minutes per CI shard, or 87 with a 1.5x margin.
 	# Allow 90 minutes for cold history and runner variance.
-	# Local release runs default to the CI count of sixteen (CI_LOCAL_RELEASE_APEX_SHARDS).
+	# Local release runs default to the CI count of twenty-four (CI_LOCAL_RELEASE_APEX_SHARDS).
 	run_test_matrix_shard "${index}" "github.com/glade-sh/glade/internal/apextest" "./internal/apextest" "apextest" "${label}" "${CI_APEXTEST_ARTIFACT_DIR:-ci-artifacts/apextest-${artifact_suffix}}" "${history_path}" "0" "${mode}" "${shard_count}"
 }
 
@@ -2013,15 +2102,25 @@ run_sema_matrix_shard() {
 run_lwc_compile_matrix_shard() {
 	local index="${1:-}"
 	local artifact_suffix="invalid"
-	[[ "${index}" =~ ^([0-9]|1[01])$ ]] && artifact_suffix="${index}"
-	run_test_matrix_shard "${index}" "github.com/glade-sh/glade/internal/lwc/compile" "./internal/lwc/compile" "remaining-go" "LWC compile" "${CI_LWC_COMPILE_ARTIFACT_DIR:-ci-artifacts/lwc-compile-${artifact_suffix}}" "${CI_LWC_COMPILE_HISTORY_PATH:-}" "1" "lwc-compile" "12"
+	local shard_count="${CI_LWC_COMPILE_SHARDS:-12}"
+	if [[ "${shard_count}" != "4" && "${shard_count}" != "12" ]]; then
+		echo "CI_LWC_COMPILE_SHARDS must be 4 or 12" >&2
+		return 2
+	fi
+	[[ "${index}" =~ ^([0-9]|1[01])$ && "${index}" -lt "${shard_count}" ]] && artifact_suffix="${index}"
+	run_test_matrix_shard "${index}" "github.com/glade-sh/glade/internal/lwc/compile" "./internal/lwc/compile" "remaining-go" "LWC compile" "${CI_LWC_COMPILE_ARTIFACT_DIR:-ci-artifacts/lwc-compile-${artifact_suffix}}" "${CI_LWC_COMPILE_HISTORY_PATH:-}" "1" "lwc-compile" "${shard_count}"
 }
 
 run_visualforce_matrix_shard() {
 	local index="${1:-}"
 	local artifact_suffix="invalid"
-	[[ "${index}" =~ ^[0-7]$ ]] && artifact_suffix="${index}"
-	run_test_matrix_shard "${index}" "github.com/glade-sh/glade/internal/visualforce" "./internal/visualforce" "remaining-go" "Visualforce" "${CI_VISUALFORCE_ARTIFACT_DIR:-ci-artifacts/visualforce-${artifact_suffix}}" "${CI_VISUALFORCE_HISTORY_PATH:-}" "1" "visualforce" "8"
+	local shard_count="${CI_VISUALFORCE_SHARDS:-8}"
+	if [[ "${shard_count}" != "2" && "${shard_count}" != "8" ]]; then
+		echo "CI_VISUALFORCE_SHARDS must be 2 or 8" >&2
+		return 2
+	fi
+	[[ "${index}" =~ ^[0-7]$ && "${index}" -lt "${shard_count}" ]] && artifact_suffix="${index}"
+	run_test_matrix_shard "${index}" "github.com/glade-sh/glade/internal/visualforce" "./internal/visualforce" "remaining-go" "Visualforce" "${CI_VISUALFORCE_ARTIFACT_DIR:-ci-artifacts/visualforce-${artifact_suffix}}" "${CI_VISUALFORCE_HISTORY_PATH:-}" "1" "visualforce" "${shard_count}"
 }
 
 run_vm_matrix_shard() {
@@ -2461,14 +2560,9 @@ refresh_apextest_history() {
 	# Keep the two-shard local train interface; CI supplies output then all dirs.
 	if [[ "$#" -eq 3 ]]; then
 		refresh_test_history "github.com/glade-sh/glade/internal/apextest" "Apex" "apextest" "0" "2" "$3" "$1" "$2"
-	elif [[ "$#" -eq 7 || "$#" -eq 13 || "$#" -eq 17 ]]; then
+	elif [[ "$#" -eq 7 || "$#" -eq 13 || "$#" -eq 17 || "$#" -eq 25 ]]; then
 		local output="$1"
-		local shard_count="6"
-		if [[ "$#" -eq 13 ]]; then
-			shard_count="12"
-		elif [[ "$#" -eq 17 ]]; then
-			shard_count="16"
-		fi
+		local shard_count="$(( $# - 1 ))"
 		shift
 		refresh_test_history "github.com/glade-sh/glade/internal/apextest" "Apex" "apextest" "0" "${shard_count}" "${output}" "$@"
 	else
@@ -2717,20 +2811,20 @@ main() {
 			run_sema_matrix_shard "${2:-}"
 			;;
 		lwc-compile-shard)
-			if [[ "$#" -ne 2 ]]; then echo "usage: scripts/ci-go-test.sh lwc-compile-shard INDEX (0-11)" >&2; return 2; fi
+			if [[ "$#" -ne 2 ]]; then echo "usage: scripts/ci-go-test.sh lwc-compile-shard INDEX (0-11; CI_LWC_COMPILE_SHARDS 4 limits to 0-3)" >&2; return 2; fi
 			run_lwc_compile_matrix_shard "${2:-}"
 			;;
 		lwc-compile-history-refresh)
-			if [[ "$#" -ne 10 && "$#" -ne 14 ]]; then echo "usage: scripts/ci-go-test.sh lwc-compile-history-refresh OUTPUT SHARD_DIR... (8 or 12)" >&2; return 2; fi
+			if [[ "$#" -ne 6 && "$#" -ne 10 && "$#" -ne 14 ]]; then echo "usage: scripts/ci-go-test.sh lwc-compile-history-refresh OUTPUT SHARD_DIR... (4, 8 or 12)" >&2; return 2; fi
 			shift
 			refresh_test_history "github.com/glade-sh/glade/internal/lwc/compile" "LWC compile" "lwc-compile" "0" "$(( $# - 1 ))" "$@"
 			;;
 		visualforce-shard)
-			if [[ "$#" -ne 2 ]]; then echo "usage: scripts/ci-go-test.sh visualforce-shard INDEX (0-7)" >&2; return 2; fi
+			if [[ "$#" -ne 2 ]]; then echo "usage: scripts/ci-go-test.sh visualforce-shard INDEX (0-7; CI_VISUALFORCE_SHARDS 2 limits to 0-1)" >&2; return 2; fi
 			run_visualforce_matrix_shard "${2:-}"
 			;;
 		visualforce-history-refresh)
-			if [[ "$#" -ne 6 && "$#" -ne 10 ]]; then echo "usage: scripts/ci-go-test.sh visualforce-history-refresh OUTPUT SHARD_DIR... (4 or 8)" >&2; return 2; fi
+			if [[ "$#" -ne 4 && "$#" -ne 6 && "$#" -ne 10 ]]; then echo "usage: scripts/ci-go-test.sh visualforce-history-refresh OUTPUT SHARD_DIR... (2, 4 or 8)" >&2; return 2; fi
 			shift
 			refresh_test_history "github.com/glade-sh/glade/internal/visualforce" "Visualforce" "visualforce" "0" "$(( $# - 1 ))" "$@"
 			;;
@@ -2774,7 +2868,7 @@ main() {
 			validate_sema_equivalence "${2:-}" "${3:-}" "${4:-}" "${5:-}"
 			;;
 		*)
-			echo "usage: scripts/ci-go-test.sh [core|test|local-release|local-release-lane NAME|lane NAME|node-integration|apex-shard 0-15|apex-history-refresh OUTPUT SHARD_0_DIR ... SHARD_N_DIR (or SHARD_0_DIR SHARD_1_DIR OUTPUT)|sema-shard 0|1|lwc-compile-shard 0-11|lwc-compile-history-refresh OUTPUT SHARD_DIR...|visualforce-shard 0-7|visualforce-history-refresh OUTPUT SHARD_DIR...|vm-shard 0-3|vm-history-refresh OUTPUT SHARD_0_DIR ... SHARD_2_DIR (or SHARD_3_DIR)|gladecli-shard 0-3|gladecli-history-refresh OUTPUT SHARD_0_DIR SHARD_1_DIR (or ... SHARD_3_DIR)|visualforce-history-bootstrap OUTPUT EVENTS|package-summary LANE LABEL EVENTS SUMMARY METADATA PACKAGE...|sema-history-refresh SHARD_0_DIR SHARD_1_DIR OUTPUT|sema-full|sema-equivalence SHARD_0_DIR SHARD_1_DIR FULL_DIR OUTPUT]" >&2
+			echo "usage: scripts/ci-go-test.sh [core|test|local-release|local-release-lane NAME|lane NAME|node-integration|apex-shard 0-23|apex-history-refresh OUTPUT SHARD_0_DIR ... SHARD_N_DIR (or SHARD_0_DIR SHARD_1_DIR OUTPUT)|sema-shard 0|1|lwc-compile-shard 0-11|lwc-compile-history-refresh OUTPUT SHARD_DIR...|visualforce-shard 0-7|visualforce-history-refresh OUTPUT SHARD_DIR...|vm-shard 0-3|vm-history-refresh OUTPUT SHARD_0_DIR ... SHARD_2_DIR (or SHARD_3_DIR)|gladecli-shard 0-3|gladecli-history-refresh OUTPUT SHARD_0_DIR SHARD_1_DIR (or ... SHARD_3_DIR)|visualforce-history-bootstrap OUTPUT EVENTS|package-summary LANE LABEL EVENTS SUMMARY METADATA PACKAGE...|sema-history-refresh SHARD_0_DIR SHARD_1_DIR OUTPUT|sema-full|sema-equivalence SHARD_0_DIR SHARD_1_DIR FULL_DIR OUTPUT]" >&2
 			return 2
 			;;
 	esac

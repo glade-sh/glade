@@ -25,9 +25,35 @@ var (
 )
 
 func (a *Analyzer) checkSourceTypeContracts(index typesys.Index) []diagnostic.Diagnostic {
+	// The types come in order, and with the first type of a source what its
+	// text shows. The texts are read on all processors.
+	type source struct {
+		owner int
+		facts *sourceFacts
+	}
+	var read []source
+	if a.sources != nil {
+		seenSources := make(map[string]bool)
+		for i, typ := range index.Types {
+			if skipProjectDiagnosticType(typ) {
+				continue
+			}
+			sourceKey := semaSourceCacheKey(typ.File, typ.Namespace, typ.SourceNamespaceRemaps)
+			if seenSources[sourceKey] {
+				continue
+			}
+			if facts, ok := a.sources.factsForType(typ); ok {
+				seenSources[sourceKey] = true
+				read = append(read, source{i, facts})
+			}
+		}
+	}
+	bySource := make([][]diagnostic.Diagnostic, len(read))
+	semaOnAllProcessors(len(read), func(i int) {
+		bySource[i] = typeContractSourceDiagnostics(index.Types[read[i].owner], read[i].facts)
+	})
 	var diagnostics []diagnostic.Diagnostic
-	seenSources := make(map[string]bool)
-	for _, typ := range index.Types {
+	for i, typ := range index.Types {
 		if skipProjectDiagnosticType(typ) {
 			continue
 		}
@@ -37,51 +63,47 @@ func (a *Analyzer) checkSourceTypeContracts(index typesys.Index) []diagnostic.Di
 				diagnostics = append(diagnostics, typeContractTypeDiagnostics(typ, member, parameter.Type)...)
 			}
 		}
-		if a.sources == nil {
+		if len(read) > 0 && read[0].owner == i {
+			diagnostics = append(diagnostics, bySource[0]...)
+			read, bySource = read[1:], bySource[1:]
+		}
+	}
+	return diagnostics
+}
+
+func typeContractSourceDiagnostics(typ typesys.TypeSymbol, facts *sourceFacts) (diagnostics []diagnostic.Diagnostic) {
+	source := facts.sourceText()
+	spans := facts.codeSpans()
+	for _, match := range typeContractRawCollectionConstructorMatches(source) {
+		if !spans.contains(match[0]) {
 			continue
 		}
-		sourceKey := semaSourceCacheKey(typ.File, typ.Namespace, typ.SourceNamespaceRemaps)
-		if seenSources[sourceKey] {
+		diagnostics = append(diagnostics, typeContractDiagnostic(typ, typesys.MemberSymbol{}, "raw collection construction requires type arguments", match[0], match[1], source))
+	}
+	for _, match := range typeContractScientificLiteralMatches(source) {
+		if !spans.contains(match[0]) {
 			continue
 		}
-		facts, ok := a.sources.factsForType(typ)
-		if !ok {
+		diagnostics = append(diagnostics, typeContractDiagnostic(typ, typesys.MemberSymbol{}, "scientific notation is not valid Apex numeric literal syntax", match[0], match[1], source))
+	}
+	for _, match := range typeContractIntegerLiteralMatches(source) {
+		if !spans.contains(match[0]) {
 			continue
 		}
-		seenSources[sourceKey] = true
-		source := facts.sourceText()
-		spans := facts.codeSpans()
-		for _, match := range typeContractRawCollectionConstructorMatches(source) {
-			if !spans.contains(match[0]) {
-				continue
-			}
-			diagnostics = append(diagnostics, typeContractDiagnostic(typ, typesys.MemberSymbol{}, "raw collection construction requires type arguments", match[0], match[1], source))
+		if match[0] > 0 && source[match[0]-1] == '.' || match[1] < len(source) && source[match[1]] == '.' {
+			continue
 		}
-		for _, match := range typeContractScientificLiteralMatches(source) {
-			if !spans.contains(match[0]) {
-				continue
-			}
-			diagnostics = append(diagnostics, typeContractDiagnostic(typ, typesys.MemberSymbol{}, "scientific notation is not valid Apex numeric literal syntax", match[0], match[1], source))
+		literal := source[match[0]:match[1]]
+		value, err := strconv.ParseInt(literal, 10, 64)
+		if err != nil || value > 2147483647 {
+			diagnostics = append(diagnostics, typeContractDiagnostic(typ, typesys.MemberSymbol{}, "unsuffixed integer literal exceeds the Integer range", match[0], match[1], source))
 		}
-		for _, match := range typeContractIntegerLiteralMatches(source) {
-			if !spans.contains(match[0]) {
-				continue
-			}
-			if match[0] > 0 && source[match[0]-1] == '.' || match[1] < len(source) && source[match[1]] == '.' {
-				continue
-			}
-			literal := source[match[0]:match[1]]
-			value, err := strconv.ParseInt(literal, 10, 64)
-			if err != nil || value > 2147483647 {
-				diagnostics = append(diagnostics, typeContractDiagnostic(typ, typesys.MemberSymbol{}, "unsuffixed integer literal exceeds the Integer range", match[0], match[1], source))
-			}
+	}
+	for _, match := range typeContractSafeAssignmentMatches(source) {
+		if !spans.contains(match[0]) {
+			continue
 		}
-		for _, match := range typeContractSafeAssignmentMatches(source) {
-			if !spans.contains(match[0]) {
-				continue
-			}
-			diagnostics = append(diagnostics, typeContractDiagnostic(typ, typesys.MemberSymbol{}, "safe navigation cannot be an assignment target", match[0], match[1], source))
-		}
+		diagnostics = append(diagnostics, typeContractDiagnostic(typ, typesys.MemberSymbol{}, "safe navigation cannot be an assignment target", match[0], match[1], source))
 	}
 	return diagnostics
 }
@@ -462,7 +484,7 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 				value := a.inferIRExprType(current.Args[0], scope, model, typ.Name)
 				responseUpcast := strings.EqualFold(target, "commercepayments.GatewayResponse") && strings.EqualFold(value, "commercepayments.SaleResponse") &&
 					typ.IsTest && member.IsTest && semaPaymentFlowInterfaceAssignment(typ, member, model, target, value)
-				if value != "" && !runtimeCompatible(target, value) && !semaPaymentAdapterInterface(value, target, model) && !responseUpcast && !semaParameterizedInterfaceCastCompatible(typ.Name, target, value, model) && !semaIteratorCastCompatible(target, value) && !semaListSObjectDirectQueryCast(target, value, current, model) {
+				if value != "" && !runtimeCompatible(target, value) && !semaPaymentAdapterInterface(value, target, model) && !responseUpcast && !semaParameterizedInterfaceCastCompatible(typ.Name, target, value, model) && !semaIteratorCastCompatible(target, value) && !semaListSObjectDirectQueryCast(target, value, current, model) && !semaCollectionCastAllowed(target, value, model) {
 					if message, reports := semaReportsCastMessage(target, value, model); reports {
 						diagnostics = append(diagnostics, semaReportsDiagnostic(typ, "GLADESEMA019", message, bodyOffset+pos, bodyOffset+pos+1, source))
 					} else if message := semaListSObjectCastMessage(target, value, model); message != "" {
@@ -887,10 +909,27 @@ func typeContractRawCollectionConstructorMatches(source string) [][]int {
 		for end > 0 && typeContractSpace(source[end-1]) {
 			end--
 		}
-		if typeContractFoldSuffix(source[:end], "map") || typeContractFoldSuffix(source[:end], "set") || typeContractFoldSuffix(source[:end], "list") {
-			return typeContractRawCollectionConstructor.FindAllStringIndex(source, -1)
+		for _, word := range [...]string{"map", "set", "list"} {
+			if typeContractFoldSuffix(source[:end], word) && typeContractFollowsNew(source[:end], word) {
+				return typeContractRawCollectionConstructor.FindAllStringIndex(source, -1)
+			}
 		}
 	}
+}
+
+// typeContractFollowsNew reports whether the word that ends text comes after
+// "new" and a space, as the pattern asks. getList() does not.
+func typeContractFollowsNew(text, word string) bool {
+	start := len(text)
+	for range word {
+		_, size := utf8.DecodeLastRuneInString(text[:start])
+		start -= size
+	}
+	spaces := start
+	for spaces > 0 && typeContractSpace(text[spaces-1]) {
+		spaces--
+	}
+	return spaces < start && typeContractFoldSuffix(text[:spaces], "new")
 }
 
 // typeContractFoldSuffix reports whether text ends with word under the same

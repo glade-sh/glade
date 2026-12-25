@@ -23,6 +23,10 @@ func TestCILocalAllApexHelperSixteenShards(t *testing.T) {
 	testCILocalAllApexHelper(t, 16)
 }
 
+func TestCILocalAllApexHelperTwentyFourShards(t *testing.T) {
+	testCILocalAllApexHelper(t, 24)
+}
+
 func testCILocalAllApexHelper(t *testing.T, count int) {
 	t.Helper()
 	root := t.TempDir()

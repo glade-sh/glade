@@ -128,7 +128,7 @@ Climb only as far as the change needs. Each step runs once per exact tree.
 | Step | Command | When |
 | --- | --- | --- |
 | Focused | `go test ./internal/<pkg> -run '^(TestA\|TestB)$'` | While iterating. Rerun a failure alone before anything broader. |
-| Package | `go test ./internal/<pkg>` for each changed package, plus `./internal/gladecli ./internal/repoguard`; for apextest use focused `-run` tests | Once before review; CI runs the 16 apextest shards. |
+| Package | `go test ./internal/<pkg>` for each changed package, plus `./internal/gladecli ./internal/repoguard`; for apextest use focused `-run` tests | Once before review; CI runs the 24 apextest shards. |
 | Full local release | `scripts/ci-go-test.sh local-release` | Changes that cross packages or touch the parser, `sema`, `vm`, `storage`, `soql` or `dml`; release candidates. |
 | Distribution smoke | `scripts/release-check.sh` (adds `git diff --check`, the site release proof and `scripts/smoke.sh`) | Release candidates, from a clean checkout. |
 | Required CI, locally | `scripts/ci-local-all` | Before opening or updating a release PR. |
@@ -148,15 +148,15 @@ that `GOMAXPROCS`, and the rest queue. A host with fewer CPUs keeps one job and
 scales the 90-minute timeout by cores per shard over CPUs;
 `CI_LOCAL_RELEASE_APEX_TIMEOUT`, `GOMAXPROCS` and `LOCAL_GO_TEST_JOBS` override,
 with a warning when they oversubscribe. Never more than the
-shard count, which `CI_LOCAL_RELEASE_APEX_SHARDS` sets to 2, 6, 12 or 16; the
-default is 16, the Required CI count). Raw
+shard count, which `CI_LOCAL_RELEASE_APEX_SHARDS` sets to 2, 6, 12, 16 or 24; the
+default is 24, the Required CI count). Raw
 events and a validated `package-summary.json` per lane go under
 `ci-artifacts/local-release/`, with the Apex shards in `apex-N/`. Avoid running
 it alongside another broad suite on the same host.
 
 `scripts/ci-local-all` runs the jobs behind `Required CI` without GitHub
-Actions, with the same shard counts: apextest 16, vm 3, gladecli 2, sema 2,
-LWC compile 8 and Visualforce 4. It needs Go with CGO, Node 22, actionlint,
+Actions, with the same shard counts: apextest 24, vm 3, gladecli 2, sema 2,
+LWC compile 4 and Visualforce 2. It needs Go with CGO, Node 22, actionlint,
 the CodeQL CLI and Go query packs, and the Playwright Chromium system libraries.
 The runner installs the matching Chromium and exits nonzero when it reports a
 missing tool as `SKIP-ENV`. Shards run serially unless `--jobs N` is set.

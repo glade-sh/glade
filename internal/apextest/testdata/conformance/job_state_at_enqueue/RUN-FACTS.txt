@@ -1,0 +1,9 @@
+capture: job_state_at_enqueue, 2026-12-24
+apis: 50.0 62.0 67.0 68.0; classes, triggers and tests saved at the version in org.tsv, read back from ApexClass and ApexTrigger; anonymous sent with that version
+orgs: two; each test run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest, anonymous where listed, deploy for a class the org refused (line:column and message)
+outcome: the message of the failed assertion, one labelled line per case
+letters: a was in the list, b and c were added after the job was sent, j s e f by the job
+real.tsv: real/enqueue.apex as anonymous Apex, so the jobs ran after the transaction; the rows they wrote; two orgs, equal
+gaps.tsv: the answers of Glade that differ; by chance: they change from run to run, the texts are those seen

@@ -184,7 +184,7 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 func (s *Server) commitApexCall(org storage.OrgState, persist func(storage.OrgState) error) error {
 	if orgStateEqual(org, *s.Org) {
 		// Publish runtime-only state such as the org cache without a disk write.
-		*s.Org = org
+		s.Org.Replace(org)
 		return nil
 	}
 	return s.commitOrgWithPersistence(org, persist)
@@ -197,10 +197,10 @@ func (s *Server) drainAndPersistApexCallWork(machine *vm.VM) {
 	// The VM updates jobs in place. Each callback starts from a detached
 	// copy of the last successful commit, including after a rejected save.
 	workingOrg := machine.Org
-	*workingOrg = s.Org.Clone()
+	workingOrg.Replace(s.Org.Clone())
 	err := machine.DrainAndPersistAsync(func() error {
 		err := s.commitOrgWithPersistence(*workingOrg, s.persistApexCallOrgWithRetry)
-		*workingOrg = s.Org.Clone()
+		workingOrg.Replace(s.Org.Clone())
 		return err
 	})
 	if err != nil {

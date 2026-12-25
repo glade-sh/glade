@@ -1,0 +1,3 @@
+public class PlfPage {
+    public static String run() { List<String> t = new List<String>(); PageReference page = new PageReference('/apex/none?a=1'); Map<String, String> p = page.getParameters(); p.put('b', '2'); t.add('takenAndPut=' + (page.getParameters().size())); t.add('url=' + (page.getUrl())); page.getParameters().remove('a'); t.add('taken=' + (p.size())); t.add('urlAfterRemove=' + (page.getUrl())); t.add('same=' + (p === page.getParameters())); Map<String, String> h = page.getHeaders(); h.put('X', '1'); t.add('headers=' + (page.getHeaders().size())); t.add('sameHeaders=' + (h === page.getHeaders())); PageReference other = new PageReference(page.getUrl()); t.add('other=' + (other.getParameters().size())); return String.join(t, ' '); }
+}

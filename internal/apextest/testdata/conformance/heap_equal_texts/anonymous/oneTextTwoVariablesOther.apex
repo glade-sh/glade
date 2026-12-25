@@ -1,0 +1,1 @@
+Integer before = Limits.getHeapSize(); String a = 'same text of forty characters, number one'; String b = 'same text of forty characters, number two'; Integer after = Limits.getHeapSize(); String held = a + b; System.assert(false, 'ROWS\nbytes: ' + (after - before) + ' held ' + held.length());

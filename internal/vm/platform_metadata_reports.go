@@ -219,11 +219,10 @@ func schemaDisplayTypeValue(name string) Value {
 }
 
 func namedEnumStaticValue(typeName string, names []string, name string) (Value, bool) {
-	prefix := typeName + "."
-	if !hasPrefixFold(name, prefix) {
+	if !hasTypePrefixFold(name, typeName) {
 		return Null, false
 	}
-	member := name[len(prefix):]
+	member := name[len(typeName)+1:]
 	for i, candidate := range names {
 		if member == candidate {
 			return Value{Kind: ValueObject, Type: typeName, Text: candidate, Fields: map[string]Value{"ordinal": Int(int64(i))}}, true
@@ -555,7 +554,7 @@ func (vm *VM) metadataEnqueueDeployment(args []Value, result *Result) (Value, er
 			return platformScalar("Id", deploymentID), nil
 		}
 	}
-	*originalOrg = candidateOrg
+	originalOrg.Replace(candidateOrg)
 	vm.Org = originalOrg
 	vm.recordMetadataDeployment(deploymentID, items.List)
 	appendTrace(result, "apex.metadata.deploy.enqueue", "apex.metadata", map[string]any{
@@ -1363,7 +1362,7 @@ func callNamedEnumStaticMember(typeName string, names []string, method string, a
 }
 
 func (vm *VM) callGeneratedPlatformEnumStaticMember(typeName, method string, args []Value) (Value, bool, error) {
-	generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName))
+	generated, ok := lookupGeneratedPlatformTypeNamed(typeName)
 	if !ok || generated.Kind != apexast.DeclarationEnum {
 		return Null, false, nil
 	}
@@ -1473,7 +1472,7 @@ func roundingModeValues(args []Value) (Value, error) {
 }
 
 func (vm *VM) callEnumMember(receiver Value, method string, args []Value) (Value, bool, error) {
-	method = canonicalStdlibMemberName(method, "equals", "hashCode", "name", "ordinal", "toString")
+	method = enumMemberNames.canonical(method)
 	receiverType := receiver.Type
 	if rest, ok := stripLeadingSystemNamespace(receiverType); ok {
 		receiverType = rest
@@ -1534,7 +1533,7 @@ func (vm *VM) callEnumMember(receiver Value, method string, args []Value) (Value
 			return Null, false, nil
 		}
 	}
-	if generated, ok := lookupGeneratedPlatformType(strings.ToLower(receiverType)); ok && generated.Kind == apexast.DeclarationEnum && generated.EnumHashBase != nil {
+	if generated, ok := lookupGeneratedPlatformTypeNamed(receiverType); ok && generated.Kind == apexast.DeclarationEnum && generated.EnumHashBase != nil {
 		return callGeneratedPlatformEnumMember(generated, receiver, method, args)
 	}
 	if receiver.Type == "ApexPages.Severity" {
@@ -1570,7 +1569,7 @@ func (vm *VM) callEnumMember(receiver Value, method string, args []Value) (Value
 	if receiver.Type == "Metadata.MetadataType" {
 		return callNamedEnumMember("Metadata.MetadataType", metadataMetadataTypeNames, receiver, method, args)
 	}
-	if generated, ok := lookupGeneratedPlatformType(strings.ToLower(receiver.Type)); ok && generated.Kind == apexast.DeclarationEnum {
+	if generated, ok := lookupGeneratedPlatformTypeNamed(receiver.Type); ok && generated.Kind == apexast.DeclarationEnum {
 		return callGeneratedPlatformEnumMember(generated, receiver, method, args)
 	}
 	class, ok := vm.resolveEnumClass(receiver.Type)
@@ -1629,7 +1628,7 @@ func callManagedEnumMember(receiver Value, method string, args []Value) (Value, 
 }
 
 func callGeneratedPlatformEnumMember(generated generatedPlatformType, receiver Value, method string, args []Value) (Value, bool, error) {
-	method = canonicalStdlibMemberName(method, "equals", "hashCode", "name", "ordinal", "toString")
+	method = enumMemberNames.canonical(method)
 	if method == "equals" {
 		if len(args) != 1 {
 			return Null, true, fmt.Errorf("%s.equals expects 1 argument", receiver.Type)

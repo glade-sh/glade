@@ -53,6 +53,13 @@ var heapBoundFailingMethods = map[string]bool{
 	"HeapReadingsTest.updateEachRecord": true, "HeapReadingsTest.readEachRecord": true,
 	"HeapReadingsTest.mapBesideRecords": true, "HeapReadingsTest.growRecords": true,
 	"HeapReadingsTest.readInHelper": true,
+	"HeapWindowTest.queueable":      true, "HeapWindowTest.future": true,
+	"HeapWindowTest.failingJob": true, "HeapWindowTest.subscriber": true,
+	"HeapKeptReadingsTest.fieldMapsHeld": true, "HeapKeptReadingsTest.fieldMapCopies": true,
+	"HeapKeptReadingsTest.fieldMapWritten": true, "HeapKeptReadingsTest.fieldMapsUnderOtherRights": true,
+	"HeapKeptReadingsTest.globalDescribe": true, "HeapKeptReadingsTest.describeResults": true,
+	"HeapKeptReadingsTest.picklists": true, "HeapKeptReadingsTest.recordsChanged": true,
+	"HeapKeptReadingsTest.recordsQueried": true, "HeapKeptReadingsTest.rolledBack": true,
 }
 
 // heapBoundBaseline runs the project with the bound off and every strict heap
@@ -89,7 +96,12 @@ func heapBoundOutcomes(report testreport.Run) []string {
 
 func heapBoundPrograms(t *testing.T) map[string]string {
 	t.Helper()
-	paths, err := filepath.Glob("testdata/heap_bound/exec/*.apex")
+	return heapBoundProgramsIn(t, "exec")
+}
+
+func heapBoundProgramsIn(t *testing.T, folder string) map[string]string {
+	t.Helper()
+	paths, err := filepath.Glob("testdata/heap_bound/" + folder + "/*.apex")
 	if err != nil || len(paths) == 0 {
 		t.Fatalf("no programs: %v", err)
 	}

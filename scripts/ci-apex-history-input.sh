@@ -79,7 +79,7 @@ if [[ ! -s "$CI_APEXTEST_HISTORY_PATH" ]]; then
       gh run download "$run_id" --pattern 'apex-shard-*' --dir "$shards" || continue
       profile="$tmp/predecessor-profile-$run_id.json"
       # Pass every contiguous shard directory the predecessor uploaded, so the
-      # seed follows the push layout (12 or 16 shards) instead of hardcoding
+      # seed follows the push layout (12, 16 or 24 shards) instead of hardcoding
       # one. apex-history-refresh validates the count against the run's plan.
       local -a shard_dirs=()
       while [[ -d "$shards/apex-shard-${#shard_dirs[@]}" ]]; do

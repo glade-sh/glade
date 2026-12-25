@@ -7,6 +7,8 @@
 package apexcov
 
 import (
+	"maps"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -74,6 +76,62 @@ type point struct{ line, col int }
 // method and constructor declarations. Each list stores distinct decimal line
 // numbers separated by commas. Inner classes have their own lists.
 func SavedClassLineBytes(path, source string) map[string]int {
+	if lines, ok := sharedLines(path, source); ok {
+		return maps.Clone(lines.saved)
+	}
+	return savedClassLineBytes(source, apexast.ParseSourceAST(path, source).Nodes)
+}
+
+// classLines is what a shared parse takes from the tree of a source: the two
+// line sizes a run reads of it.
+type classLines struct {
+	saved          map[string]int
+	testStatements int
+}
+
+func init() {
+	apexast.SetDerivation(apexast.Derivation{Wanted: readsLineSizes, Derive: func(source string, nodes []apexast.ASTNode) any {
+		return classLines{saved: savedClassLineBytes(source, nodes), testStatements: testStatementLineBytes(source, nodes)}
+	}})
+}
+
+func sharedLines(path, source string) (classLines, bool) {
+	derived, ok := apexast.Derived(path, source)
+	if !ok {
+		return classLines{}, false
+	}
+	lines, ok := derived.(classLines)
+	return lines, ok
+}
+
+// readsLineSizes reports a source whose line sizes a run parses for: one with a
+// class that has a method or constructor body in a test, or one that does not
+// open on the line of its header. The runtime decides the same class by class
+// from the type index, and parses a source this leaves out.
+func readsLineSizes(file apexast.File) bool {
+	var within func([]apexast.Declaration) bool
+	within = func(declarations []apexast.Declaration) bool {
+		for _, d := range declarations {
+			if d.Kind == apexast.DeclarationClass && slices.ContainsFunc(d.Members, memberNeedsLines) || within(d.Members) {
+				return true
+			}
+		}
+		return false
+	}
+	return within(file.Declarations)
+}
+
+func memberNeedsLines(m apexast.Declaration) bool {
+	if !m.HasBody || m.Kind != apexast.DeclarationMethod && m.Kind != apexast.DeclarationConstructor {
+		return false
+	}
+	return m.BodyRange == nil || m.Range.Start.Line != m.BodyRange.Start.Line || slices.ContainsFunc(m.Modifiers, func(modifier string) bool {
+		name, _, _ := strings.Cut(strings.ToLower(strings.TrimPrefix(modifier, "@")), "(")
+		return name == "istest" || name == "testmethod"
+	})
+}
+
+func savedClassLineBytes(source string, nodes []apexast.ASTNode) map[string]int {
 	result := make(map[string]int)
 	var visit func(apexast.ASTNode, string)
 	visit = func(class apexast.ASTNode, prefix string) {
@@ -106,7 +164,7 @@ func SavedClassLineBytes(path, source string) map[string]int {
 		}
 		result[key] = SavedLineListBytes(w.all.lines) + SavedLineListBytes(w.decl.lines)
 	}
-	for _, n := range apexast.ParseSourceAST(path, source).Nodes {
+	for _, n := range nodes {
 		if n.Kind == "class_declaration" {
 			visit(n, "")
 		}
@@ -499,8 +557,15 @@ func (w *walker) method(n apexast.ASTNode) {
 // retained by a saved test class. Coverage reports exclude test methods, but
 // their statement lines follow the same source positions.
 func TestStatementLineBytes(path, source string) int {
+	if lines, ok := sharedLines(path, source); ok {
+		return lines.testStatements
+	}
+	return testStatementLineBytes(source, apexast.ParseSourceAST(path, source).Nodes)
+}
+
+func testStatementLineBytes(source string, nodes []apexast.ASTNode) int {
 	w := &walker{source: source, all: newLineSet(), at: map[point]*lineSet{}, iter: map[point]*lineSet{}}
-	w.testStatements(apexast.ParseSourceAST(path, source).Nodes)
+	w.testStatements(nodes)
 	bytes := 0
 	for line := range w.all.lines {
 		bytes += 1 + len(strconv.Itoa(line))

@@ -886,6 +886,9 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	if runState.counters.enabled {
 		runState.counters.recordObservedPhaseDuration(&runState.counters.phases.projectCompileNS, time.Since(freezeStarted))
 	}
+	// The index, the line sizes and the Visualforce declarations have read
+	// their shared parses. Tests run without them.
+	apexast.ReleaseSharedParses()
 	if opts.CodeCoverage || opts.CoverageGate != "" {
 		opts.coverage = newCoverageSession()
 	}
@@ -3361,6 +3364,7 @@ func runJournaledNoSetupPlan(ctx context.Context, i int, planned []testCasePlan,
 
 type testJournalMark struct {
 	records                 storage.IsolationMark
+	idSequences             map[string]uint64
 	systemTimestampBase     string
 	systemTimestampSequence int64
 }
@@ -3369,6 +3373,7 @@ func markTestJournal(journal *storage.IsolationJournal) testJournalMark {
 	org := journal.Org()
 	return testJournalMark{
 		records:                 journal.Mark(),
+		idSequences:             maps.Clone(org.IDSequences),
 		systemTimestampBase:     org.SystemTimestampBase,
 		systemTimestampSequence: org.SystemTimestampSequence,
 	}
@@ -3386,6 +3391,9 @@ func rollbackJournal(journal *storage.IsolationJournal, mark testJournalMark, co
 		org := journal.Org()
 		org.SystemTimestampBase = mark.systemTimestampBase
 		org.SystemTimestampSequence = mark.systemTimestampSequence
+		// The journal knows the sequences of record writes. Published events and
+		// paused interviews take their Ids without one.
+		org.IDSequences = mark.idSequences
 	}
 	if !started.IsZero() {
 		counters.recordObservedPhaseDuration(&counters.phases.rollbackNS, time.Since(started))
@@ -3625,7 +3633,7 @@ func runTestPlansWithSetups(ctx context.Context, classOrder []string, classIndex
 						}
 						return min(allowed, executionWidth)
 					}
-					runClassMethodIndexes(ctx, methodIndexes, planned, results, setupOrg, setupErr, setupRandom, setupLimits, setupShared, baseMachine, baseRuntimeErr, triggerErrors, classOpts, counters, methodParallelism, &methodWindow, grow, workerOrgs)
+					runClassMethodIndexes(ctx, methodIndexes, planned, results, setupOrg, setupErr, setupRandom, setupLimits, setupShared, baseMachine, baseRuntimeErr, triggerErrors, classOpts, counters, methodParallelism, &methodWindow, grow, workerOrgs, dispatcher)
 					dispatcher.recordObserved(groupKey, time.Since(classStart).Milliseconds())
 					continue
 				}
@@ -3876,7 +3884,7 @@ func sortMethodIndexes(indexes []int, planned []testCasePlan, methodDurationMS m
 // runClassMethodIndexes runs one class's methods on parallelism workers. grow,
 // when set, is consulted before each dispatch and may raise the allowed worker
 // count; one more worker starts whenever more jobs remain than workers exist.
-func runClassMethodIndexes(ctx context.Context, indexes []int, planned []testCasePlan, results []testreport.Case, setupOrg storage.OrgState, setupErr error, setupRandom uint64, setupLimits vm.Limits, setupShared bool, baseMachine *vm.VM, baseRuntimeErr error, triggerErrors []error, opts Options, counters *runPerfCounters, parallelism int, methodWindow *methodWindowTimer, grow func() int, workerOrgs *testWorkerOrgPool) {
+func runClassMethodIndexes(ctx context.Context, indexes []int, planned []testCasePlan, results []testreport.Case, setupOrg storage.OrgState, setupErr error, setupRandom uint64, setupLimits vm.Limits, setupShared bool, baseMachine *vm.VM, baseRuntimeErr error, triggerErrors []error, opts Options, counters *runPerfCounters, parallelism int, methodWindow *methodWindowTimer, grow func() int, workerOrgs *testWorkerOrgPool, dispatcher *classDispatcher) {
 	emitProgress := opts.Progress != nil
 	if parallelism <= 1 {
 		parallelism = 1
@@ -3887,10 +3895,19 @@ func runClassMethodIndexes(ctx context.Context, indexes []int, planned []testCas
 	useJournal := len(indexes) > 1 && classSupportsJournalIsolation(indexes, planned, opts.isolationProbeReader())
 	jobs := make(chan int)
 	var wg sync.WaitGroup
+	// unfinished counts the methods handed out, active the workers.
+	var unfinished, active atomic.Int64
 	startWorker := func() {
 		wg.Add(1)
+		active.Add(1)
 		go func() {
 			defer wg.Done()
+			defer func() {
+				// The class keeps its last worker until recordObserved.
+				if active.Add(-1) > 0 {
+					dispatcher.releaseWorker()
+				}
+			}()
 			workerOrg := setupOrg
 			workerSetupShared := setupShared
 			var journal *storage.IsolationJournal
@@ -3912,6 +3929,7 @@ func runClassMethodIndexes(ctx context.Context, indexes []int, planned []testCas
 			}
 			for i := range jobs {
 				if results[i].Status != "" {
+					unfinished.Add(-1)
 					continue
 				}
 				plan := planned[i]
@@ -3946,19 +3964,37 @@ func runClassMethodIndexes(ctx context.Context, indexes []int, planned []testCas
 				if emitProgress {
 					reportProgress(opts, TestProgress{Event: "test_done", ClassName: plan.TestCase.ClassName, MethodName: plan.TestCase.MethodName, DurationMS: results[i].DurationMS, Status: string(results[i].Status)})
 				}
+				unfinished.Add(-1)
 			}
 		}()
 	}
-	for worker := 0; worker < parallelism; worker++ {
+	startWorker()
+	started := 1
+	for started < parallelism && dispatcher.takeWorker(opts.Parallelism) {
 		startWorker()
+		started++
 	}
-	started := parallelism
 	for n, i := range indexes {
-		if shouldGrowMethodWorkers(started, len(indexes)-n, grow) {
+		if shouldGrowMethodWorkers(started, len(indexes)-n, grow) && dispatcher.takeWorker(opts.Parallelism) {
 			startWorker()
 			started++
 		}
-		jobs <- i
+		for sent := false; !sent; {
+			// With every worker of this class inside a method, the next method
+			// waits. Other classes can finish meanwhile, so ask again then.
+			changed := dispatcher.workerChange()
+			if unfinished.Load() >= int64(started) && dispatcher.takeIdleWorker(opts.Parallelism) {
+				startWorker()
+				started++
+			}
+			unfinished.Add(1)
+			select {
+			case jobs <- i:
+				sent = true
+			case <-changed:
+				unfinished.Add(-1)
+			}
+		}
 	}
 	close(jobs)
 	wg.Wait()
@@ -4119,6 +4155,7 @@ func prepareTestSetupOrg(ctx context.Context, className string, baseMachine *vm.
 		machine.SetLimitMode(opts.LimitMode)
 	}
 	machine.IgnoreLimitViolations()
+	machine.IgnoreFinalHeapSize() // The tests take over other counters of the set-up.
 	if opts.LimitCapsSet {
 		machine.SetLimitCaps(opts.LimitCaps)
 	}
@@ -4197,11 +4234,20 @@ func runCase(ctx context.Context, testCase TestCase, testMethod vm.Method, testR
 		}
 	}
 	machine.SetDeterministicRandomState(setupRandom)
-	machine.SetTraceEnabled(opts.TraceAll || opts.TraceBlocked || opts.SlowTestThresholdMS > 0)
+	traced := opts.TraceAll || opts.TraceBlocked || opts.SlowTestThresholdMS > 0
+	machine.SetTraceEnabled(traced)
 	if opts.LimitMode != "" {
 		machine.SetLimitMode(opts.LimitMode)
 	}
 	machine.IgnoreLimitViolations()
+	if !traced {
+		// Only the trace of a test shows it.
+		methods := testRuntimeMethods
+		if !containsRegisteredTestMethod(methods, testMethod) {
+			methods = append(slices.Clip(methods), testMethod)
+		}
+		machine.IgnoreFinalHeapSize(methods...)
+	}
 	if opts.LimitCapsSet {
 		machine.SetLimitCaps(opts.LimitCaps)
 	}
@@ -6305,41 +6351,67 @@ func compileTestMethodsForIndex(index *typesys.Index, cases []TestCase, caches .
 	methods := make(map[string]vm.Method, len(cases))
 	errs := make(map[string]error)
 	sources := sourceCacheFor(caches)
-	lineBytes := make(map[string]int)
-	for _, testCase := range cases {
-		key := testCaseKey(testCase)
-		source, err := sources.read(testCase.File)
-		if err != nil {
-			errs[key] = err
+	type compiled struct {
+		source  string
+		method  vm.Method
+		err     error
+		fileAt  int
+		version string
+	}
+	results := make([]compiled, len(cases))
+	var files []int // the first case of each file
+	fileOf := make(map[string]int)
+	for i, testCase := range cases {
+		result := &results[i]
+		if result.source, result.err = sources.read(testCase.File); result.err != nil {
 			continue
+		}
+		result.version = sources.apexAPIVersion(testCase.File)
+		at, ok := fileOf[testCase.File]
+		if !ok {
+			at = len(files)
+			fileOf[testCase.File] = at
+			files = append(files, i)
+		}
+		result.fileAt = at
+	}
+	modifiersOf := func(testCase TestCase) []string {
+		if len(testCase.Modifiers) == 0 {
+			return []string{"static"}
+		}
+		return testCase.Modifiers
+	}
+	runRuntimeBuildJobs(len(cases), nil, "compile_test", func(i int) {
+		testCase, result := cases[i], &results[i]
+		if result.err != nil {
+			return
 		}
 		returnType := testCase.ReturnType
 		if returnType == "" {
 			returnType = "void"
 		}
-		modifiers := testCase.Modifiers
-		if len(modifiers) == 0 {
-			modifiers = []string{"static"}
-		}
 		// The body uses the source generation's execution API. The method
 		// descriptor retains the indexed API for the caller's source context.
-		method, err := compileProjectMethod(testCase.ClassName, testCase.MethodName, returnType, modifiers, testCase.File, testCase.Range, testCase.BodyRange, source, sources.apexAPIVersion(testCase.File))
-		if err != nil {
+		result.method, result.err = compileProjectMethod(testCase.ClassName, testCase.MethodName, returnType, modifiersOf(testCase), testCase.File, testCase.Range, testCase.BodyRange, result.source, result.version)
+	})
+	lineBytes := make([]int, len(files))
+	runRuntimeBuildJobs(len(files), nil, "test_lines", func(i int) {
+		lineBytes[i] = apexcov.TestStatementLineBytes(cases[files[i]].File, results[files[i]].source)
+	})
+	for i, testCase := range cases {
+		key := testCaseKey(testCase)
+		if err := results[i].err; err != nil {
 			errs[key] = err
 			continue
 		}
+		method := results[i].method
 		if testCase.APIVersion != "" {
 			method.APIVersion = testCase.APIVersion
 		}
 		sources.bindMethodSource(&method)
-		size, ok := lineBytes[testCase.File]
-		if !ok {
-			size = apexcov.TestStatementLineBytes(testCase.File, source)
-			lineBytes[testCase.File] = size
-		}
 		// The measured table describes @IsTest and testmethod declarations.
 		// An empty table for either is still valid startup metadata.
-		if size > 0 || !hasModifier(modifiers, "IntegrationTest") {
+		if size := lineBytes[results[i].fileAt]; size > 0 || !hasModifier(modifiersOf(testCase), "IntegrationTest") {
 			method.SetTestStatementLineBytes(size)
 		}
 		method.SourceContextBound = testCase.SourceContextBound
@@ -7073,7 +7145,7 @@ func recordProjectReferencedSObjectLiteralLookupFields(org *storage.OrgState, in
 
 func projectChildRelationshipSourceReferences(source string) []projectChildRelationshipSourceReference {
 	var refs []projectChildRelationshipSourceReference
-	for _, match := range apexExplicitParentChildRelationshipFromPattern.FindAllStringSubmatchIndex(source, -1) {
+	for _, match := range explicitParentRelationshipMatches(source) {
 		if len(match) != 6 {
 			continue
 		}
@@ -9667,7 +9739,13 @@ func extractMethodBody(source string, bodyRange *diagnostic.Range) (string, erro
 	return sourcePositionPrefix(source[:bodyStart]) + source[bodyStart:end-1], nil
 }
 
+// sourcePositionPrefix keeps the line ends of source and makes blanks of the
+// bytes behind the last one.
 func sourcePositionPrefix(source string) string {
+	if strings.IndexByte(source, '\r') < 0 {
+		lines, column := strings.Count(source, "\n"), len(source)-1-strings.LastIndexByte(source, '\n')
+		return strings.Repeat("\n", lines) + strings.Repeat(" ", column)
+	}
 	var b strings.Builder
 	lastLineStart := 0
 	for i := 0; i < len(source); i++ {

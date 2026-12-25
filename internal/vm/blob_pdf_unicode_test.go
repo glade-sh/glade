@@ -1,10 +1,15 @@
 package vm
 
 import (
+	"bytes"
+	"compress/zlib"
+	byteorder "encoding/binary"
+	"io"
 	"strings"
 	"testing"
 	"unicode"
 
+	"github.com/tdewolff/font"
 	"golang.org/x/text/encoding/charmap"
 )
 
@@ -56,5 +61,57 @@ func TestBlobPDFUnicodeFontRetainsWinAnsiFallback(t *testing.T) {
 	}
 	if got := extracted.String(); got != text {
 		t.Errorf("PDF text = %q, want %q", got, text)
+	}
+}
+
+// The font writer puts the time of the computer into a subset, so the length of
+// a PDF with embedded text changed from one second to the next.
+func TestBlobPDFUnicodeFontKeepsTheTimeOfTheBundledFont(t *testing.T) {
+	layout := pdfLayout(`<p style="font-family:Arial Unicode MS">Šime Žižek</p>`, pdfLayoutOptions{paragraphLayout: true, nativeBlobLayout: true})
+	objects, err := makePDFUnicodeSubset(layout.pages).objects(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var data []byte
+	for _, object := range objects {
+		if bytes.Contains(object.body, []byte("/Length1 ")) {
+			_, stream, _ := bytes.Cut(object.body, []byte("stream\n"))
+			reader, err := zlib.NewReader(bytes.NewReader(stream))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if data, err = io.ReadAll(reader); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	subset, err := font.ParseEmbeddedSFNT(data, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := subset.Head.Modified, pdfUnicodeTypeface().Head.Modified; !got.Equal(want) {
+		t.Errorf("modification time of the subset = %v, want the time of the bundled font, %v", got, want)
+	}
+	sum := func(words []byte) (sum uint32) {
+		for i := 0; i < len(words); i += 4 {
+			sum += byteorder.BigEndian.Uint32(words[i:])
+		}
+		return sum
+	}
+	if got := sum(data); got != 0xB1B0AFBA {
+		t.Errorf("checksum of the subset = %#x, want 0xB1B0AFBA", got)
+	}
+	// Each table has a checksum of its own; that of head leaves out the
+	// adjustment for the whole file.
+	for i := range int(byteorder.BigEndian.Uint16(data[4:])) {
+		record := data[12+i*16:]
+		offset, length := byteorder.BigEndian.Uint32(record[8:]), byteorder.BigEndian.Uint32(record[12:])
+		table := bytes.Clone(data[offset : offset+(length+3)&^3])
+		if string(record[:4]) == "head" {
+			clear(table[8:12])
+		}
+		if got, want := sum(table), byteorder.BigEndian.Uint32(record[4:]); got != want {
+			t.Errorf("checksum of table %s = %#x, want %#x as in its record", record[:4], got, want)
+		}
 	}
 }

@@ -308,7 +308,7 @@ func (m *SourceMetadata) loadToolingObjects() error {
 	member.Relations = []storage.Relationship{{Field: "ContentEntityId", ParentObjects: []string{"ApexClass"}, ParentRelationship: "ContentEntity"}}
 	defs["ApexClassMember"] = member
 	for name, def := range defs {
-		m.ToolingOrg.Objects[name] = storage.ObjectState{Definition: def, Records: make(map[storage.ID]storage.Record)}
+		m.ToolingOrg.Objects[name] = storage.NewObjectState(def)
 	}
 	if err := m.addSourceComponents("ApexClass", "01p", m.Project.ApexFiles, ".cls"); err != nil {
 		return err

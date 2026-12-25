@@ -1,0 +1,13 @@
+id	line	apis	native	glade
+PlfApprovalT.run	PlfApproval	50.0 62.0 67.0 68.0	setThenChanged=1 gotThenChanged=2	setThenChanged=2 gotThenChanged=3
+PlfChildRowsT.run	PlfChildRows	50.0 62.0 67.0 68.0	added=2 again=1 same=false cleared=1 viaGet=1	added=2 again=1 same=false cleared=0 viaGet=null
+PlfDmlFieldsT.run		50.0 62.0 67.0 68.0	System.UnexpectedException: null	(no answer)
+PlfDmlFieldsT.run	PlfDmlFields	50.0 62.0 67.0 68.0	(no answer)	names=1 afterClear=0
+PlfMailFileIdsT.run	PlfMailFileIds	50.0 62.0 67.0 68.0	setThenChanged=0 gotThenChanged=1 given=1	setThenChanged=1 gotThenChanged=2 given=2
+PlfMailFilesT.run	PlfMailFiles	50.0 62.0 67.0 68.0	setThenChanged=1 gotThenChanged=2 given=2	setThenChanged=2 gotThenChanged=3 given=3
+PlfMapGlobalT.run	PlfMapGlobal	62.0 67.0 68.0	same=false found=true	same=true found=true
+PlfPageT.run	PlfPage	50.0 62.0 67.0 68.0	takenAndPut=2 url=/apex/none?a=1&b=2 taken=1 urlAfterRemove=/apex/none?b=2 same=false headers=1 sameHeaders=false other=1	takenAndPut=2 url=/apex/none?a=1&b=2 taken=1 urlAfterRemove=/apex/none?b=2 same=true headers=1 sameHeaders=true other=1
+PlfPicklistOneDescribeT.run	PlfPicklistOneDescribe	50.0 62.0 67.0 68.0	secondUnchanged=false	secondUnchanged=true
+PlfRecordTypesOneDescribeT.run	PlfRecordTypesOneDescribe	50.0 62.0 67.0 68.0	secondUnchanged=false	secondUnchanged=true
+PlfReferencesT.run	PlfReferences	50.0 62.0 67.0 68.0	changed=true secondUnchanged=false same=true	changed=true secondUnchanged=true same=false
+PlfSetControllerClearT.run		50.0 62.0 67.0 68.0	System.FinalException: Collection is read-only	RuntimeError: Collection is read-only

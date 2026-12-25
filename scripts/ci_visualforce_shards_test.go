@@ -101,15 +101,22 @@ func TestCIVisualforceShardsPreserveFullDiscoveryWithRealPlanner(t *testing.T) {
 	if err := os.WriteFile(invalidHistory, []byte("not validated JSON"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	// Pull requests use eight workers, the full suite two.
 	for _, fixture := range []struct {
 		name, history string
 		weighted      bool
+		shards        int
 	}{
-		{"validated serial history", history, true},
-		{"invalid history fallback", invalidHistory, false},
+		{"validated serial history", history, true, 8},
+		{"invalid history fallback", invalidHistory, false, 8},
+		{"two workers", history, true, 2},
 	} {
 		t.Run(fixture.name, func(t *testing.T) {
-			dirs := make([]string, 8)
+			t.Setenv("CI_VISUALFORCE_SHARDS", strconv.Itoa(fixture.shards))
+			if out, err, _ := runVisualforceShardFixture(t, strconv.Itoa(fixture.shards), discovery, planner, fixture.history, "", 0); err == nil || !strings.Contains(out, fmt.Sprintf("shard index must be between 0 and %d", fixture.shards-1)) {
+				t.Fatalf("shard %d of %d was accepted: %v\n%s", fixture.shards, fixture.shards, err, out)
+			}
+			dirs := make([]string, fixture.shards)
 			var union []string
 			var firstPlan string
 			for index := range dirs {
@@ -131,7 +138,7 @@ func TestCIVisualforceShardsPreserveFullDiscoveryWithRealPlanner(t *testing.T) {
 						Duration int64    `json:"estimatedDurationMillis"`
 					} `json:"shards"`
 				}
-				if err != nil || json.Unmarshal(data, &plan) != nil || plan.HistoryUsed != fixture.weighted || len(plan.Shards) != 8 {
+				if err != nil || json.Unmarshal(data, &plan) != nil || plan.HistoryUsed != fixture.weighted || len(plan.Shards) != fixture.shards {
 					t.Fatalf("shard %d plan=%s err=%v", index, data, err)
 				}
 				if index == 0 {
@@ -148,10 +155,12 @@ func TestCIVisualforceShardsPreserveFullDiscoveryWithRealPlanner(t *testing.T) {
 						}
 					}
 					wantLong := 0
-					if index < 4 {
-						wantLong = 1
+					for number := range 4 {
+						if number%fixture.shards == index {
+							wantLong++
+						}
 					}
-					if long != wantLong || selection.Duration >= 200000 {
+					if long != wantLong || selection.Duration >= int64(wantLong+1)*100000 {
 						t.Fatalf("long tests were not separated: %#v", selection)
 					}
 				}
@@ -164,11 +173,11 @@ func TestCIVisualforceShardsPreserveFullDiscoveryWithRealPlanner(t *testing.T) {
 			}
 			sort.Strings(union)
 			if !reflect.DeepEqual(union, names) {
-				t.Fatalf("eight-shard union changed discovery: %v", union)
+				t.Fatalf("%d-shard union changed discovery: %v", fixture.shards, union)
 			}
 			output := filepath.Join(t.TempDir(), "refreshed.json")
 			if out, err := runVisualforceHistory(t, output, dirs); err != nil {
-				t.Fatalf("actual eight-worker evidence rejected: %v\n%s", err, out)
+				t.Fatalf("actual evidence of %d workers rejected: %v\n%s", fixture.shards, err, out)
 			}
 			assertVisualforceHistory(t, output, names)
 		})

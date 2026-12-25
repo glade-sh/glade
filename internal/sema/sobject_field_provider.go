@@ -503,10 +503,10 @@ func semaCommonSObjectSchemaFields(object schema.Object) []schema.Field {
 		{Name: "LastModifiedById", Type: "Lookup", ReferenceTo: []string{"User"}, RelationshipName: "LastModifiedBy"},
 		{Name: "SystemModstamp", Type: "Datetime"},
 	}
-	if storage.IsOwnerBackedObject(object.Name) || strings.HasSuffix(strings.ToLower(object.Name), "__c") || semaSchemaHasField(object.Fields, "OwnerId") {
+	if storage.IsOwnerBackedObject(object.Name) || semaHasLowerSuffix(object.Name, "__c") || semaSchemaHasField(object.Fields, "OwnerId") {
 		common = append(common, schema.Field{Name: "OwnerId", Type: "Lookup", ReferenceTo: []string{"Name"}, RelationshipName: "Owner"})
 	}
-	if strings.HasSuffix(strings.ToLower(object.Name), "__mdt") {
+	if semaHasLowerSuffix(object.Name, "__mdt") {
 		common = append(common,
 			schema.Field{Name: "DeveloperName", Type: "Text"},
 			schema.Field{Name: "MasterLabel", Type: "Text"},
@@ -515,7 +515,7 @@ func semaCommonSObjectSchemaFields(object schema.Object) []schema.Field {
 			schema.Field{Name: "QualifiedAPIName", Type: "Text"},
 		)
 	}
-	if strings.HasSuffix(strings.ToLower(object.Name), "__e") {
+	if semaHasLowerSuffix(object.Name, "__e") {
 		common = append(common,
 			schema.Field{Name: "EventUuid", Type: "Text"},
 			schema.Field{Name: "ReplayId", Type: "Text"},

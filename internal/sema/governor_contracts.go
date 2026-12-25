@@ -178,7 +178,7 @@ func semaGovernorLocalAssignmentDiagnostics(items []diagnostic.Diagnostic, curre
 			if item.Range.Start.Offset != bodyOffset+value.start || item.Range.End.Offset != bodyOffset+value.end {
 				continue
 			}
-			bindings := scopes.flatAtCopy(value.start)
+			bindings := model.frozen(scopes.flatAt(value.start))
 			targetType := resolveNestedTypeReference(model, currentType, strings.TrimSpace(body[match[2]:match[3]]))
 			valueType := semaResolveConstructedExpressionType(model, currentType, value.text, bindings)
 			receiverType := ""

@@ -1,0 +1,13 @@
+id	route	file	api
+WishEqualsTest_objectEqual	anonymous	WishEqualsTest_objectEqual.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_objectUnequal	anonymous	WishEqualsTest_objectUnequal.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_objectSame	anonymous	WishEqualsTest_objectSame.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_objectOther	anonymous	WishEqualsTest_objectOther.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_objectText	anonymous	WishEqualsTest_objectText.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_objectNull	anonymous	WishEqualsTest_objectNull.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_otherDirect	anonymous	WishEqualsTest_otherDirect.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_textDirect	anonymous	WishEqualsTest_textDirect.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_noHashObject	anonymous	WishEqualsTest_noHashObject.apex	50.0 62.0 67.0 68.0
+WishEqualsTest_inheritedObject	anonymous	WishEqualsTest_inheritedObject.apex	50.0 62.0 67.0 68.0
+WishEqualsTest	istest	WishEqualsTest	50.0 62.0 67.0 68.0
+wishAnonymous	anonymous	wishAnonymous.apex	50.0 62.0 67.0 68.0

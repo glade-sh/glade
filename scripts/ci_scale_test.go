@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -14,13 +15,13 @@ import (
 
 func TestCIScaleApexWorkflowRoutes(t *testing.T) {
 	_, jobs := readCIWorkflow(t)
-	for _, marker := range []string{"shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]", "CI_APEXTEST_SHARDS: \"16\"", "timeout-minutes: 100", "fail-fast: false"} {
+	for _, marker := range []string{"shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]", "CI_APEXTEST_SHARDS: \"24\"", "timeout-minutes: 100", "fail-fast: false"} {
 		if !strings.Contains(jobs["apextest"], marker) {
 			t.Errorf("Apex matrix missing %q", marker)
 		}
 	}
 	history := jobs["history"]
-	for index := range 16 {
+	for index := range 24 {
 		if !strings.Contains(history, fmt.Sprintf("/tmp/apextest-history-input/apex-shard-%d", index)) {
 			t.Errorf("Apex history omits shard %d", index)
 		}
@@ -98,6 +99,7 @@ func TestCIScaleApexSourceAndSharedBinaryProjectRoutes(t *testing.T) {
 	source.WriteString(`package apextest
 import("flag"; "os"; "testing")
 func check(t *testing.T) {
+ t.Logf("process %d", os.Getpid())
  if flag.Lookup("test.timeout").Value.String() != "1h30m0s" { t.Fatal("Apex route must receive a 90m timeout") }
  if b,e:=os.ReadFile("rows.txt"); e!=nil || string(b)!="owned project row\n" {t.Fatalf("project working directory: %s %v",b,e)}
 }
@@ -128,26 +130,43 @@ func check(t *testing.T) {
 	run("python3", adapter, "build", binaries, "test", "./internal/apextest")
 	renderer := filepath.Join(root, "renderer")
 	writeApexFixtureExecutable(t, renderer, "#!/bin/sh\ncat >/dev/null\n")
-	for _, route := range []string{"source", "shared-binary", "shared-binary-processes"} {
+	for _, route := range []string{"source", "shared-binary", "shared-binary-processes", "own-binary-processes"} {
 		t.Run(route, func(t *testing.T) {
 			var dirs []string
+			processes := strings.HasSuffix(route, "-processes")
+			temp := t.TempDir()
 			for index := range 6 {
 				dir := filepath.Join(root, route, fmt.Sprint(index))
 				dirs = append(dirs, dir)
 				cmd := exec.Command("bash", wrapper, "apex-shard", fmt.Sprint(index))
 				cmd.Dir = root
 				binaryDir := ""
-				if route != "source" {
+				if strings.HasPrefix(route, "shared-binary") {
 					binaryDir = binaries
 				}
-				if route == "shared-binary-processes" {
+				if processes {
 					t.Setenv("CI_TEST_PROCESSES", "2")
 					t.Setenv("CI_TESTS_PER_PROCESS", "2")
 				}
-				cmd.Env = append(os.Environ(), "CI_TEST_BIN_DIR="+binaryDir, "CI_SHARD_PLANNER="+planner,
+				cmd.Env = append(os.Environ(), "TMPDIR="+temp, "CI_TEST_BIN_DIR="+binaryDir, "CI_SHARD_PLANNER="+planner,
 					"CI_TESTLOG_RENDERER="+renderer, "CI_APEXTEST_ARTIFACT_DIR="+dir, "CI_APEXTEST_HISTORY_PATH=", "CI_APEXTEST_SHARDS=6")
 				if out, err := cmd.CombinedOutput(); err != nil {
 					t.Fatalf("Apex %s shard %d: %v\n%s", route, index, err, out)
+				}
+				// Each shard has two tests. With several processes, each runs in its own.
+				events, err := os.ReadFile(filepath.Join(dir, "events.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				ids := map[string]bool{}
+				for _, match := range regexp.MustCompile(`process \d+`).FindAllString(string(events), -1) {
+					ids[match] = true
+				}
+				if want := map[bool]int{false: 1, true: 2}[processes]; len(ids) != want {
+					t.Fatalf("Apex %s shard %d ran in %d processes, want %d", route, index, len(ids), want)
+				}
+				if left, _ := filepath.Glob(filepath.Join(temp, "glade-ci-*")); len(left) != 0 {
+					t.Fatalf("Apex %s shard %d left %v behind", route, index, left)
 				}
 			}
 			output := filepath.Join(root, route, "history.json")

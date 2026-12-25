@@ -733,7 +733,7 @@ func (vm *VM) callCartExtensionCartTestUtilStaticDefault(methodName string, args
 }
 
 func (vm *VM) newGeneratedOptionalWrapper(typeName string, present bool, value Value) Value {
-	if generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName)); ok {
+	if generated, ok := lookupGeneratedPlatformTypeNamed(typeName); ok {
 		object := vm.newGeneratedPlatformObject(generated)
 		object.Fields["__optional_present"] = Bool(present)
 		object.Fields["__optional_value"] = value
@@ -2091,7 +2091,7 @@ func (vm *VM) generatedPlatformMethodDefaultReturn(method Method, receiver Value
 		return value
 	case strings.EqualFold(method.ClassName, "CartExtension.CheckoutPlaceOrder") &&
 		commerceLocalHarnessRuntimeMethod(method.ClassName, apexMethodMemberName(method.Name)):
-		if generated, ok := lookupGeneratedPlatformType(strings.ToLower(returnType)); ok &&
+		if generated, ok := lookupGeneratedPlatformTypeNamed(returnType); ok &&
 			generated.Kind == apexast.DeclarationClass {
 			return vm.newGeneratedPlatformObject(generated)
 		}

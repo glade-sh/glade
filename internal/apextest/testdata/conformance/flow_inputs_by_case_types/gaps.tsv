@@ -1,0 +1,36 @@
+id	line	apis	native	glade
+EchoT.numbersInput	exact null, other two	50.0 62.0 67.0 68.0	(), seed ()	null, seed null
+EchoT.numbersInput	none	50.0 62.0 67.0 68.0	null, seed null	(), seed ()
+EchoT.numbersInput	other spelling	50.0 62.0 67.0 68.0	null, seed null	(), seed ()
+EchoT.numbersInput	two others	50.0 62.0 67.0 68.0	null, seed null	(), seed ()
+EchoT.recordInput	exact null, other two	50.0 62.0 67.0 68.0	null, seed null	null, seed record null
+EchoT.recordInput	none	50.0 62.0 67.0 68.0	null, seed null	null, seed record null
+EchoT.recordInput	other spelling	50.0 62.0 67.0 68.0	null, seed null	null, seed record null
+EchoT.recordInput	two others	50.0 62.0 67.0 68.0	null, seed null	null, seed record null
+EchoT.recordsInput	exact	50.0 62.0 67.0 68.0	(record one), seed (record one)	(Account:{IsDeleted=false, Name=one}), seed (Account:{IsDeleted=false, Name=one})
+EchoT.recordsInput	exact one, other two	50.0 62.0 67.0 68.0	(record one), seed (record one)	(Account:{IsDeleted=false, Name=one}), seed (Account:{IsDeleted=false, Name=one})
+EchoT.recordsInput	none	50.0 62.0 67.0 68.0	(), seed null	(), seed ()
+EchoT.recordsInput	other one, exact two	50.0 62.0 67.0 68.0	(record two, record three), seed (record two, record three)	(Account:{IsDeleted=false, Name=two}, Account:{IsDeleted=false, Name=three}), seed (Account:{IsDeleted=false, Name=two}, Account:{IsDeleted=false, Name=three})
+EchoT.recordsInput	other spelling	50.0 62.0 67.0 68.0	(), seed null	(), seed ()
+EchoT.recordsInput	other two, exact one	50.0 62.0 67.0 68.0	(record one), seed (record one)	(Account:{IsDeleted=false, Name=one}), seed (Account:{IsDeleted=false, Name=one})
+EchoT.recordsInput	two others	50.0 62.0 67.0 68.0	(), seed null	(), seed ()
+EchoT.textsInput	exact null, other two	50.0 62.0 67.0 68.0	(), seed ()	null, seed null
+EchoT.textsInput	none	50.0 62.0 67.0 68.0	null, seed null	(), seed ()
+EchoT.textsInput	other spelling	50.0 62.0 67.0 68.0	null, seed null	(), seed ()
+EchoT.textsInput	two others	50.0 62.0 67.0 68.0	null, seed null	(), seed ()
+EchoT.thingInput		50.0 62.0 67.0 68.0	(no answer)	RuntimeError: dml: flow assignment Copy_Seed has unsupported value
+EchoT.thingInput	exact	50.0 62.0 67.0 68.0	thing one, seed thing one	(no answer)
+EchoT.thingInput	exact null, other two	50.0 62.0 67.0 68.0	null, seed null	(no answer)
+EchoT.thingInput	exact one, other two	50.0 62.0 67.0 68.0	thing one, seed thing one	(no answer)
+EchoT.thingInput	none	50.0 62.0 67.0 68.0	null, seed null	(no answer)
+EchoT.thingInput	other one, exact two	50.0 62.0 67.0 68.0	thing two, seed thing two	(no answer)
+EchoT.thingInput	other spelling	50.0 62.0 67.0 68.0	null, seed null	(no answer)
+EchoT.thingInput	other two, exact one	50.0 62.0 67.0 68.0	thing one, seed thing one	(no answer)
+EchoT.thingInput	two others	50.0 62.0 67.0 68.0	null, seed null	(no answer)
+EchoT.thingsInput	exact	50.0 62.0 67.0 68.0	(thing one), seed (thing one)	(), seed (thing one)
+EchoT.thingsInput	exact one, other two	50.0 62.0 67.0 68.0	(thing one), seed (thing one)	(), seed (thing one)
+EchoT.thingsInput	none	50.0 62.0 67.0 68.0	(), seed null	(), seed ()
+EchoT.thingsInput	other one, exact two	50.0 62.0 67.0 68.0	(thing two, thing three), seed (thing two, thing three)	(), seed (thing two, thing three)
+EchoT.thingsInput	other spelling	50.0 62.0 67.0 68.0	(), seed null	(), seed ()
+EchoT.thingsInput	other two, exact one	50.0 62.0 67.0 68.0	(thing one), seed (thing one)	(), seed (thing one)
+EchoT.thingsInput	two others	50.0 62.0 67.0 68.0	(), seed null	(), seed ()

@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -74,8 +73,7 @@ func TestDMLScopeAliasActualTestProject(t *testing.T) {
   rows = new List<Account>();
   for (Integer i = 0; i < 1000; i++) rows.add(new Account(Name='Owned '+i));
   seen=0; beforeCalls=0; afterCalls=0;
-  // Direct caller aliases make every seed chunk ineligible. Release them
-  // before the independently measured update, which must batch all five chunks.
+  // Variables that hold a record of each chunk get its Id as well.
   Account seed0=rows[0], seed200=rows[200], seed400=rows[400], seed600=rows[600], seed800=rows[800];
   insert rows;
   System.assertNotEquals(null,seed0.Id); System.assertNotEquals(null,seed200.Id);
@@ -128,7 +126,7 @@ func TestDMLScopeAliasActualTestProject(t *testing.T) {
 						t.Fatalf("warm=%v method=%s: %+v; %+v", warm, method, got, run)
 					}
 					if method != "bulkPublication" {
-						dmlAssertBatchCounts(t, apextest.SnapshotPerfCounters().VMPerf, 5, 1000)
+						dmlAssertNoHolderSearch(t, apextest.SnapshotPerfCounters().VMPerf, 1000)
 					}
 				}
 			}
@@ -136,25 +134,16 @@ func TestDMLScopeAliasActualTestProject(t *testing.T) {
 	}
 }
 
-// Read the optional counter fields as JSON so this guard also compiles on the
-// explicit performance base. Zero/missing counters then fail at runtime.
-func dmlAssertBatchCounts(t *testing.T, counters vm.PerfCounters, calls, rows uint64) {
+// dmlAssertNoHolderSearch expects that a save wrote its results into the
+// caller's own records and looked for no other holder, neither once for a chunk
+// nor once for a record.
+func dmlAssertNoHolderSearch(t *testing.T, counters vm.PerfCounters, rows uint64) {
 	t.Helper()
-	encoded, err := json.Marshal(counters)
-	if err != nil {
-		t.Fatal(err)
+	if counters.DML.RecordConversions == 0 {
+		t.Fatal("the save was not counted")
 	}
-	var decoded struct {
-		DML struct {
-			Calls uint64 `json:"scopeAliasBatchCalls"`
-			Rows  uint64 `json:"scopeAliasBatchRows"`
-		} `json:"dml"`
-	}
-	if err := json.Unmarshal(encoded, &decoded); err != nil {
-		t.Fatal(err)
-	}
-	if decoded.DML.Calls != calls || decoded.DML.Rows != rows {
-		t.Fatalf("optimized chunk counts = %d/%d; want %d/%d (calls/rows)", decoded.DML.Calls, decoded.DML.Rows, calls, rows)
+	if counters.DML.ScopeAliasBatchCalls != 0 || counters.DML.ScopeAliasBatchFallback != 0 || counters.ScopeAlias.Calls >= rows {
+		t.Fatalf("the save searched for the holders of its records: %+v, %+v", counters.DML, counters.ScopeAlias)
 	}
 }
 
@@ -298,7 +287,7 @@ func TestDMLScopeAliasBulkHostRoutes(t *testing.T) {
 							recorder := vm.NewPerfRecorder()
 							machine.SetPerfRecorder(recorder)
 							invoke(operation)
-							dmlAssertBatchCounts(t, recorder.Snapshot(), 2, 400)
+							dmlAssertNoHolderSearch(t, recorder.Snapshot(), 400)
 						}
 					})
 				}

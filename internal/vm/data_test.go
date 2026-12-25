@@ -11536,14 +11536,16 @@ System.assert(result.isSuccess());
 			"PermissionsEdit": storage.BooleanValue(true),
 		},
 	}
-	org.Objects["PermissionSetAssignment"].Records["0Pa000000000998"] = storage.Record{
+	assignments := org.Objects["PermissionSetAssignment"]
+	assignments.PutRecord("0Pa000000000998", storage.Record{
 		ID:     "0Pa000000000998",
 		Object: "PermissionSetAssignment",
 		Fields: map[string]storage.Value{
 			"AssigneeId":      storage.IDValue("005000000000998"),
 			"PermissionSetId": storage.IDValue("0PS000000000998"),
 		},
-	}
+	})
+	org.Objects["PermissionSetAssignment"] = assignments
 	machine = New(nil)
 	machine.SetOrg(&org)
 	machine.executionUser = user

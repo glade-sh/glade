@@ -4352,7 +4352,8 @@ func scalarTypeCannotContainCollectionAlias(typeName string) bool {
 	if rest, ok := stripLeadingSystemNamespace(typeName); ok {
 		typeName = rest
 	}
-	switch strings.ToLower(typeName) {
+	var buf asciiLowerBuffer
+	switch string(buf.lower(typeName)) {
 	case "blob", "boolean", "bool", "currency", "date", "datetime", "decimal", "double", "id", "integer", "int", "long", "string", "time", "type", "url", "uuid":
 		return true
 	case "schema.fieldset":

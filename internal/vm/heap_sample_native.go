@@ -454,12 +454,42 @@ func (s *heapVisitSet) nameQueued(name string) {
 }
 
 func (s *heapVisitSet) sortQueued(first int) {
-	if s == nil || len(s.queue)-first < 2 {
+	if s == nil || len(s.queue)-first < 2 || !s.sortAll && s.orderFree(first) {
 		return
 	}
 	slices.SortStableFunc(s.queue[first:], func(a, b heapQueued) int {
 		return cmp.Or(cmp.Compare(a.pos, b.pos), strings.Compare(a.name, b.name))
 	})
+}
+
+// orderFree reports that the values queued from first on cost the same in any
+// order. The order matters to a value that counts a text or queues a value,
+// because a later one can then get that text or value for free, and to a value
+// that asks whether something was counted. A kind has to be listed here with the
+// reason why it does neither; every other value is priced in the fixed order.
+func (s *heapVisitSet) orderFree(first int) bool {
+	for i := first; i < len(s.queue); i++ {
+		value := &s.queue[i].value
+		if value.Kind != ValueObject || value.classInstance {
+			return false
+		}
+		switch value.Type {
+		case "Schema.SObjectType", "Schema.SObjectField":
+			// A token is not on the Apex heap and costs nothing.
+		case "Schema.PicklistEntry":
+			// It costs the lengths of its own label and value, whoever else
+			// holds these texts.
+		case "Schema.DescribeSObjectResult", "Schema.DescribeFieldResult":
+			// So does a result, by its labels and names. Only the text of an
+			// answer it has given can be free when a String holds it.
+			if s.describeReads != nil {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // drain prices the queued values level by level. A record reads the texts that
@@ -506,8 +536,39 @@ func (s *heapVisitSet) mapKeySize(owner Value, key string) int {
 // cover the sampling frame.
 func (vm *VM) sampleNativeValues(seen *heapVisitSet) {
 	if vm.samplesNativeValues() {
-		seen.nativeValues, seen.describeReads, seen.describeKeys = true, vm.limits.heapDescribeReads, vm.describeMapKeys
+		seen.nativeValues, seen.describeReads, seen.describeSize = true, vm.limits.heapDescribeReads, vm.describeMapKeySize
+		seen.sortAll = vm.heapReadAnew
 	}
+}
+
+// globalDescribeKeySizeMemo is the size of the keys of one global describe map.
+// It holds both maps, so no other map can take their place in memory.
+type globalDescribeKeySizeMemo struct {
+	backing, keys map[string]Value
+	size          int
+}
+
+// describeMapKeySize prices the keys of a platform describe map. The global
+// describe names every object, thousands of them, and a program that holds it
+// pays for them at each heap reading. A shared backing map is detached before
+// any write, so the same backing with the same key texts keeps its size.
+func (vm *VM) describeMapKeySize(value Value) int {
+	memo := &vm.globalDescribeKeySize
+	keep := isGlobalDescribeMap(value) && value.mapBackingShared && len(value.Map) != 0
+	if vm.heapReadAnew {
+		keep = false
+	}
+	if keep && sameMapBacking(memo.backing, value.Map) && sameMapBacking(memo.keys, value.MapKeys) {
+		return memo.size
+	}
+	size := 0
+	for _, key := range vm.describeMapKeys(value) {
+		size += heapDescribeMapSlotSize + len(key.Text)
+	}
+	if keep {
+		*memo = globalDescribeKeySizeMemo{backing: value.Map, keys: value.MapKeys, size: size}
+	}
+	return size
 }
 
 // describeMapKeys lists the keys keySet() shows; the map also holds aliases.

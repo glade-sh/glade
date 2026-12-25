@@ -98,9 +98,11 @@ func LookupRecordByID(records map[ID]Record, id ID) (ID, Record, bool) {
 	}
 	recordIdentityScans.Add(1)
 	key := IDIdentityKey(id)
-	for storedID, record := range records {
+	// Read the keys only: a record has about 500 bytes, and most searches that
+	// come here look through whole tables for an ID that is not there.
+	for storedID := range records {
 		if IDIdentityKey(storedID) == key {
-			return storedID, record, true
+			return storedID, records[storedID], true
 		}
 	}
 	return "", Record{}, false

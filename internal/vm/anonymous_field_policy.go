@@ -303,8 +303,8 @@ func (vm *VM) AnonymousPolicyHiddenFields(apiVersion, source string) map[string]
 		return nil
 	}
 	saved := vm.currentMethod.APIVersion
-	vm.currentMethod.APIVersion = apiVersion
-	defer func() { vm.currentMethod.APIVersion = saved }()
+	vm.currentMethod.APIVersion, vm.typeContextNow = apiVersion, nil
+	defer func() { vm.currentMethod.APIVersion, vm.typeContextNow = saved, nil }()
 	if !vm.anonymousFieldPolicyScope() {
 		return nil
 	}

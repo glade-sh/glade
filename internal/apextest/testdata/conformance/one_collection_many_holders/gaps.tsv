@@ -1,0 +1,87 @@
+id	line	apis	native	glade
+HolIteratorLiveT.run		45.0 50.0 62.0 67.0 68.0	System.FinalException: Cannot modify a collection while it is being iterated.	RuntimeError: System.FinalException: Cannot modify a collection while it is being iterated.
+HolListIdAsTextWrongT.run	HolListIdAsTextWrong	45.0 50.0 62.0 67.0 68.0	System.StringException Invalid id: no id at all	System.TypeException Collection store exception adding String to List<Id>
+HolListNoIdAsIdT.run	HolListNoIdAsId	45.0 50.0 62.0 67.0 68.0	1	System.StringException Invalid id: no id at all
+HolMapIdAsTextT.run	HolMapIdAsText	45.0 50.0 62.0 67.0 68.0	System.TypeException Invalid conversion from runtime type Map<Id,String> to Map<String,String>	2 2
+HolSetIdAsTextT.run	HolSetIdAsText	45.0 50.0 62.0 67.0 68.0	System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>	2 2 false true
+HolSetIdAsTextWrongT.run	HolSetIdAsTextWrong	45.0 50.0 62.0 67.0 68.0	System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>	2 2
+HolSetIterable		45.0 50.0	refused	class saved
+HolSetNoIdAsIdT.run	HolSetNoIdAsId	45.0 50.0 62.0 67.0 68.0	System.TypeException Invalid conversion from runtime type Set<String> to Set<Id>	System.StringException Invalid id: no id at all
+HolSetObjectsT.run	HolSetObjects	45.0 50.0 62.0 67.0 68.0	System.TypeException Invalid conversion from runtime type Set<Integer> to Set<ANY>	{1, 2, 9} {1, 2, 9}
+HolSetTextAsIdT.run	HolSetTextAsId	45.0 50.0 62.0 67.0 68.0	System.TypeException Invalid conversion from runtime type Set<String> to Set<Id>	2 2
+HolSetTextAsIdWrongT.run	HolSetTextAsIdWrong	45.0 50.0 62.0 67.0 68.0	System.TypeException Invalid conversion from runtime type Set<String> to Set<Id>	2 2
+HolT.listAdd	static	45.0 50.0 62.0 67.0 68.0	(3, 1, 2, 9) all	(3, 1, 2) field fieldObject fieldIterable property mapValue mapObject nested listObject innerField innerObject | (3, 1, 2, 9) local localObject localIterable static staticObject staticIterable
+HolT.listAddAll	static	45.0 50.0 62.0 67.0 68.0	(3, 1, 2, 8, 9) all	(3, 1, 2) field fieldObject fieldIterable property mapValue mapObject nested listObject innerField innerObject | (3, 1, 2, 8, 9) local localObject localIterable static staticObject staticIterable
+HolT.listClear	static	45.0 50.0 62.0 67.0 68.0	() all	() local localObject localIterable static staticObject staticIterable | (3, 1, 2) field fieldObject fieldIterable property mapValue mapObject nested listObject innerField innerObject
+HolT.listIndex	iterable	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) field fieldObject fieldIterable property mapValue mapObject nested listObject innerField innerObject | (9, 1, 2) local localObject localIterable static staticObject staticIterable
+HolT.listIndex	mapObject	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listIndex	mapValue	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listIndex	nested	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listIndex	object	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listIndex	parameter	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listIndex	static	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listIndex	staticObject	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listInsert	static	45.0 50.0 62.0 67.0 68.0	(9, 3, 1, 2) all	(3, 1, 2) field fieldObject fieldIterable property mapValue mapObject nested listObject innerField innerObject | (9, 3, 1, 2) local localObject localIterable static staticObject staticIterable
+HolT.listRemove	static	45.0 50.0 62.0 67.0 68.0	(1, 2) all	(1, 2) local localObject localIterable static staticObject staticIterable | (1, 2, 2) field fieldObject property mapValue mapObject nested listObject innerField innerObject | (3, 1, 2) fieldIterable
+HolT.listSet	iterable	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) field fieldObject fieldIterable property mapValue mapObject nested listObject innerField innerObject | (9, 1, 2) local localObject localIterable static staticObject staticIterable
+HolT.listSet	mapObject	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listSet	mapValue	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listSet	nested	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listSet	object	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listSet	parameter	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listSet	static	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listSet	staticObject	45.0 50.0 62.0 67.0 68.0	(9, 1, 2) all	(3, 1, 2) fieldIterable | (9, 1, 2) local localObject localIterable static staticObject staticIterable field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.listSort	static	45.0 50.0 62.0 67.0 68.0	(1, 2, 3) all	(1, 2, 3) local localObject localIterable static staticObject staticIterable | (3, 1, 2) field fieldObject fieldIterable property mapValue mapObject nested listObject innerField innerObject
+HolT.setAdd	static	45.0 50.0 62.0 67.0 68.0	{1, 2, 3, 9} all	{1, 2, 3, 9} local localObject static staticObject | {1, 2, 3} field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.setAddAll	static	45.0 50.0 62.0 67.0 68.0	{1, 2, 3, 8, 9} all	{1, 2, 3, 8, 9} local localObject static staticObject | {1, 2, 3} field fieldObject property mapValue mapObject nested listObject innerField innerObject
+HolT.setClear	static	45.0 50.0 62.0 67.0 68.0	{} all	{1, 2, 3} field fieldObject property mapValue mapObject nested listObject innerField innerObject | {} local localObject static staticObject
+HolT.setRemove	static	45.0 50.0 62.0 67.0 68.0	{1, 2} all	{1, 2, 3} field fieldObject property mapValue mapObject nested listObject innerField innerObject | {1, 2} local localObject static staticObject
+HolT.setRetainAll	static	45.0 50.0 62.0 67.0 68.0	{3} all	{1, 2, 3} field fieldObject property mapValue mapObject nested listObject innerField innerObject | {3} local localObject static staticObject
+HolWishT.run	ListAccount viaObject	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+HolWishT.run	ListAccount viaStatic	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+HolWishT.run	ListHolWish viaObject	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+HolWishT.run	ListHolWish viaStatic	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+HolWishT.run	SetString viaObject	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+HolWishT.run	SetString viaStatic	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+HolWishT.run	field below	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	field viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	field viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	fieldInList below	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	fieldInList viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	fieldInList viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	listOfObjects below	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	listOfObjects viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	listOfObjects viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	nextField below	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	nextField viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	nextField viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	object below	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	object viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	object viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	property below	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	property viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+HolWishT.run	property viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+wish	ListAccount viaObject	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+wish	ListAccount viaStatic	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+wish	ListHolWish viaObject	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+wish	ListHolWish viaStatic	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+wish	SetString viaObject	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+wish	SetString viaStatic	45.0 50.0 62.0 67.0 68.0	2 2	1 1
+wish	field below	45.0 50.0 62.0 67.0 68.0	2	1
+wish	field viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+wish	field viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+wish	fieldInList below	45.0 50.0 62.0 67.0 68.0	2	1
+wish	fieldInList viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+wish	fieldInList viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+wish	listOfObjects below	45.0 50.0 62.0 67.0 68.0	2	1
+wish	listOfObjects viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+wish	listOfObjects viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+wish	nextField below	45.0 50.0 62.0 67.0 68.0	2	1
+wish	nextField viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+wish	nextField viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+wish	object below	45.0 50.0 62.0 67.0 68.0	2	1
+wish	object viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+wish	object viaStatic	45.0 50.0 62.0 67.0 68.0	2	1
+wish	property below	45.0 50.0 62.0 67.0 68.0	2	1
+wish	property viaObject	45.0 50.0 62.0 67.0 68.0	2	1
+wish	property viaStatic	45.0 50.0 62.0 67.0 68.0	2	1

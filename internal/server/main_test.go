@@ -6,6 +6,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 func TestMain(m *testing.M) {
@@ -20,9 +21,17 @@ func TestMain(m *testing.M) {
 		}
 	}
 	restoreDiskCache := apextest.DisableDiskCacheForTesting()
+	vm.SetTypeContextVerification(true)
+	vm.SetKeptDescribeVerification(true)
+	vm.SetRecordPathVerification(true)
+	vm.SetMemberRouteVerification(true)
 	code := m.Run()
 	if stale := storage.StaleSharedDefinition(); stale != "" {
 		_, _ = os.Stderr.WriteString("server: a test changed the shared definition " + stale + "\n")
+		code = 1
+	}
+	for _, fault := range storage.TakeRecordsTokenFaults() {
+		_, _ = os.Stderr.WriteString("server: " + fault + "\n")
 		code = 1
 	}
 	restoreDiskCache()

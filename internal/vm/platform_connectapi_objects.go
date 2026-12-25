@@ -29,7 +29,7 @@ func connectAPIObjectType(typeName string) bool {
 	if !hasTypePrefixFold(typeName, "ConnectApi") || !typesys.ConnectAPICapturedType(typeName) {
 		return false
 	}
-	generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName))
+	generated, ok := lookupGeneratedPlatformTypeNamed(typeName)
 	if !ok || generated.Kind != apexast.DeclarationClass {
 		return false
 	}

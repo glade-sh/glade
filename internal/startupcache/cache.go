@@ -34,7 +34,7 @@ import (
 // TrimmedLines). It drops Record.ReadOnlyChildLookup. Version 27 adds
 // MetadataRegistry.SharingSets and SharingRules: a snapshot without them would
 // read as a project that has neither.
-const Version = 27
+const Version = 28
 
 const manifestSchemaVersion = 1
 

@@ -1281,11 +1281,11 @@ except KeyboardInterrupt:
             calls = self.capture_plan(root)
             env = calls['apextest-dispatch'][1]['env']
             self.assertEqual(env.get('CI_APEXTEST_HISTORY_COMPLETE'), '1')
-            self.assertEqual(env['CI_APEXTEST_SHARDS'], '16')
+            self.assertEqual(env['CI_APEXTEST_SHARDS'], '24')
 
     def test_apex_ci_history_collects_deferred_union(self):
         package = 'github.com/glade-sh/glade/internal/apextest'
-        names = ['TestA%02d' % i for i in range(15)] + ['TestRunDataWeaveTypedAdmitted']
+        names = ['TestA%02d' % i for i in range(runner.SHARDS['apextest'] - 1)] + ['TestRunDataWeaveTypedAdmitted']
         shards = [dict(index=i, tests=[name], estimatedDurationMillis=0, regex='^(?:' + name + ')$') for i, name in enumerate(names)]
         plan = dict(version=1, package=package, historyUsed=False, shards=shards)
         with tempfile.TemporaryDirectory() as directory:
@@ -1298,7 +1298,7 @@ except KeyboardInterrupt:
                 (fixture / 'discovery.txt').write_text('\n'.join(names) + '\n')
                 (fixture / 'plan.json').write_text(json.dumps(plan))
                 (fixture / 'selected-shard.json').write_text(json.dumps(shards[i]))
-                deferred = i == 15
+                deferred = i == len(names) - 1
                 (fixture / 'validation-summary.json').write_text(json.dumps(dict(valid=True, expected=[name], passed=[] if deferred else [name], errors=[], deferred=[name] if deferred else [])))
                 events = []
                 if deferred:
@@ -1321,6 +1321,15 @@ except KeyboardInterrupt:
             self.assertTrue(history['complete'])
             self.assertEqual([item['name'] for item in history['tests']], names)
             self.assertEqual(history['tests'][-1]['durationMillis'], 0)
+
+    def test_browser_shards_use_the_workflow_count(self):
+        with tempfile.TemporaryDirectory() as directory:
+            calls = self.capture_plan(pathlib.Path(directory))
+            for group, setting in (('lwc-compile', 'CI_LWC_COMPILE_SHARDS'), ('visualforce', 'CI_VISUALFORCE_SHARDS')):
+                count = runner.SHARDS[group]
+                for index in range(count):
+                    self.assertEqual(calls[f'{group}-{index}'][1]['env'][setting], str(count))
+                self.assertNotIn(f'{group}-{count}', calls)
 
     def test_new_shards_and_history_use_workflow_routes(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1432,7 +1441,7 @@ except KeyboardInterrupt:
                 self.assertFalse(r.browser_available('lwcruntime'))
 
     def test_shard_inventory_matches_workflow(self):
-        self.assertEqual(runner.SHARDS, {'apextest': 16, 'sema': 2, 'lwc-compile': 12, 'visualforce': 8, 'gladecli': 2, 'vm': 3})
+        self.assertEqual(runner.SHARDS, {'apextest': 24, 'sema': 2, 'lwc-compile': 4, 'visualforce': 2, 'gladecli': 2, 'vm': 3})
 
 
 if __name__ == '__main__':

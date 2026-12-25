@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"bytes"
 	"os"
 	"sort"
 	"strings"
@@ -298,6 +299,9 @@ func (o *heapOpaqueSection) setGetter(receiver Value) {
 // it.
 func heapShallowSig(v Value) uint64 {
 	h := uint64(len(v.Fields))*0x9e3779b97f4a7c15 ^ uint64(heapMapAddr(v.Fields))
+	if sharedDescribeResult(v) {
+		return h // A write moves the object to a map of its own.
+	}
 	for key, item := range v.Fields {
 		sig := heapRootSigOf(item)
 		e := uint64(len(key))<<32 ^ item.Ref ^ uint64(sig.ptr) ^ uint64(sig.n)<<40 ^ uint64(len(item.Text))<<16
@@ -316,15 +320,16 @@ func heapShallowSig(v Value) uint64 {
 // its arguments: String, Math and JSON serialization. An Apex toString or
 // serializer callback still reports its own writes.
 func heapPureStaticCall(callee string) bool {
-	owner, member, ok := strings.Cut(strings.ToLower(callee), ".")
-	if !ok || strings.Contains(member, ".") {
+	var buf asciiLowerBuffer
+	owner, member, ok := bytes.Cut(buf.lower(callee), []byte("."))
+	if !ok || bytes.IndexByte(member, '.') >= 0 {
 		return false
 	}
-	switch owner {
+	switch string(owner) {
 	case "string", "math":
 		return true
 	case "json":
-		return strings.HasPrefix(member, "serialize")
+		return bytes.HasPrefix(member, []byte("serialize"))
 	}
 	return false
 }

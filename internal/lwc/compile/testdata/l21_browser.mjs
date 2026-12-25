@@ -12,17 +12,16 @@ const browser = await chromium.launch({
   timeout: 15000,
 });
 try {
-  const context = await browser.newContext({ locale: "en-US", timezoneId: "America/Los_Angeles" });
   const values = {}, errors = {};
   // Each ?c__case navigation rebuilds page/module/component caches and fixture state.
-  // Shared context cookies/storage/service workers are unused; the server serves
+  // Cookies, storage and service workers are unused; the server serves
   // immutable assets and CurrentPageReference, with no record/LDS mutation calls.
   // Clicks, focus, rich-text assignments and tab removal affect only that row's DOM;
   // all within-row steps stay serial. Every page shares the captured locale/timezone.
-  const count = pageCount(1, 4, config.rows.length);
-  const pages = [];
-  // L21 startup failures abort the driver; navigation failures stay row-local.
-  for (let index = 0; index < count; index++) pages.push(await context.newPage());
+  const count = pageCount(1, 8, config.rows.length);
+  // A page has started when its row is ready. That takes longer while eight pages
+  // load the modules of a new version for the first time; the other drivers wait
+  // as long for theirs.
   async function waitForStage(page, id, stage) {
     await page.waitForFunction(({ id, stage }) => {
       if (window.__l21Error) return true;
@@ -40,12 +39,16 @@ try {
         return false;
       }
       return find(document);
-    }, { id, stage }, { timeout: 5000 });
+    }, { id, stage }, { timeout: stage === "ready" ? 30000 : 5000 });
     const error = await page.evaluate(() => window.__l21Error);
     if (error) throw new Error(error.name + ": " + error.message);
   }
-  async function runRows(page, rows) {
+  async function runRows(rows) {
     for (const row of rows) {
+      // One context per page and row: see browser_pages.mjs. L21 startup
+      // failures abort the driver; navigation failures stay row-local.
+      const context = await browser.newContext({ locale: "en-US", timezoneId: "America/Los_Angeles" });
+      const page = await context.newPage();
       let stage = "navigate";
       try {
         // Each full navigation resets component, event, module and fixture state.
@@ -83,11 +86,13 @@ try {
         };
       } catch (error) {
         errors[row.id] = stage + ": " + error.message;
+      } finally {
+        await context.close();
       }
     }
   }
-  await Promise.all(pages.map((page, index) =>
-    runRows(page, config.rows.filter((_, rowIndex) => rowIndex % count === index))));
+  await Promise.all(Array.from({ length: count }, (_, index) =>
+    runRows(config.rows.filter((_, rowIndex) => rowIndex % count === index))));
   process.stdout.write(JSON.stringify({ values, errors }));
 } finally {
   await browser.close();

@@ -48,7 +48,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 	if locals := vm.currentMethod.triggerLocalMethods; len(locals) != 0 {
 		if method, declared := locals[strings.ToLower(callee)]; declared {
 			if method.Name == "" || !vm.triggerGlobals["Trigger.isBefore"].Bool || !vm.triggerGlobals["Trigger.isInsert"].Bool ||
-				len(namedArgs) != 0 || !vm.methodApplicable(method, args) {
+				len(namedArgs) != 0 || !vm.methodApplicable(&method, args) {
 				return Null, unsupportedCallError("trigger-local method " + callee)
 			}
 			vm.markRootCollectionRefsEscaped(args...)
@@ -87,7 +87,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 		// Native rows call.CredentialPrincipalType.valueOf.null (APIs 62/67).
 		if className, methodName, ok := vm.splitClassMember(strings.TrimPrefix(callee, "System.")); ok && strings.EqualFold(methodName, "valueOf") &&
 			len(args) == 1 && args[0].Kind == ValueNull {
-			if generated, found := lookupGeneratedPlatformType(strings.ToLower(className)); found && generated.Kind == apexast.DeclarationEnum {
+			if generated, found := lookupGeneratedPlatformTypeNamed(className); found && generated.Kind == apexast.DeclarationEnum {
 				return Null, newExceptionError("System.NoSuchElementException", "No enum value found called null")
 			}
 		}
@@ -109,7 +109,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 	if callContextClass == "" {
 		callContextClass = vm.currentMethod.ClassName
 	}
-	if strings.HasPrefix(strings.ToLower(callee), "schema.sobjecttype.") {
+	if hasLowerPrefix(callee, "schema.sobjecttype.") {
 		if value, handled, err := vm.callSchemaSObjectTypePath(callee, args, result); handled || err != nil {
 			return value, err
 		}
@@ -421,78 +421,13 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 platformStaticCall:
 	callee = normalizeStaticCallCasing(callee)
 	vm.loadHeapLibraryCall(callee)
-	if className, methodName, ok := vm.splitClassMember(callee); ok {
-		if value, handled, err := vm.callConnectAPICommunitiesStatic(className, methodName, args); handled || err != nil {
+	if early := earlyPlatformStatic(callee); early || memberRouteVerify {
+		if value, handled, err := vm.callEarlyPlatformStatic(callee, args); handled || err != nil {
+			if !early {
+				panic(verificationFault("member route: an early family answers " + callee))
+			}
 			return value, err
 		}
-	}
-	if value, handled, err := vm.callConnectAPIPrimaryUsageStaticOutcome(callee, args); handled || err != nil {
-		return value, err
-	}
-	if value, handled, err := vm.callConnectAPITestFixtureStatic(callee, args); handled || err != nil {
-		return value, err
-	}
-	if value, handled, err := vm.callProjectConnectAPIFixture(callee, args, nil); handled {
-		return value, err
-	}
-	if value, handled, err := vm.callConnectAPILocalStatic(callee, args); handled || err != nil {
-		return value, err
-	}
-	if value, handled := vm.callConnectAPIReadOnlyStaticDefault(callee, args); handled {
-		return value, nil
-	}
-	if value, handled, err := vm.callPushUpgradeCustomizationRepository(callee, args); handled || err != nil {
-		return value, err
-	}
-	if strings.EqualFold(callee, "WebStoreContext.getCommerceContext") {
-		return Null, unsupportedCallError("WebStoreContext.getCommerceContext local commerce context service")
-	}
-	if value, handled, err := vm.callAppLauncherControllerStatic(callee, args); handled || err != nil {
-		return value, err
-	}
-	if value, handled, err := vm.callIndustryControllerStatic(callee, args); handled || err != nil {
-		return value, err
-	}
-	if value, handled, err := vm.callPackagedControllerStatic(callee, args); handled || err != nil {
-		return value, err
-	}
-	if strings.EqualFold(callee, "Approval.process") {
-		return vm.executeApprovalProcess(args)
-	}
-	// Validate local Auth inputs before the hosted integration boundary.
-	switch {
-	case strings.EqualFold(callee, "Auth.OauthToken.revokeToken"):
-		if len(args) != 2 {
-			return Null, fmt.Errorf("%s expects token and token type", callee)
-		}
-		if args[0].Kind == ValueNull || args[1].Kind == ValueNull {
-			return Null, newExceptionError("NullPointerException", "Attempt to de-reference a null object")
-		}
-		return Null, newExceptionError("UnsupportedOperationException", "Auth.OauthToken.revokeToken hosted token revocation is unavailable offline")
-	case strings.EqualFold(callee, "Auth.SessionManagement.getRequiredSessionLevelForProfile"):
-		if len(args) != 1 {
-			return Null, fmt.Errorf("%s expects profile Id", callee)
-		}
-		// typed_null_platform_returns rows (anonymous, 62.0 and 67.0): a null profile Id and a
-		// profile without a session-level policy both return a typed null.
-		if args[0].Kind == ValueNull || (args[0].Kind == ValueString && strings.HasPrefix(args[0].Text, "00e")) {
-			return typedNull("Auth.SessionLevel"), nil
-		}
-		return Null, unsupportedCallError(callee + " hosted session policy")
-	case strings.EqualFold(callee, "Auth.SessionManagement.inOrgNetworkRange"):
-		if len(args) != 1 {
-			return Null, fmt.Errorf("%s expects IP address", callee)
-		}
-		if args[0].Kind == ValueNull || (args[0].Kind == ValueString && args[0].Text == "") {
-			return Null, newExceptionError("System.InvalidParameterValueException", "IP address expected")
-		}
-		return Null, unsupportedCallError(callee + " hosted network policy")
-	}
-	if reason, ok := unsupportedIntegrationSurface(callee); ok {
-		return Null, unsupportedCallError(callee + " " + reason)
-	}
-	if reason, ok := unsupportedCoreStaticSurface(callee); ok {
-		return Null, unsupportedCallError(callee + " " + reason)
 	}
 	if strings.HasPrefix(callee, "Limits.") && unsupportedLimitGetter(strings.TrimPrefix(callee, "Limits.")) {
 		if len(args) != 0 {
@@ -1045,7 +980,7 @@ platformStaticCall:
 			}
 			restored := cloneRuntimeOrgState(snapshot)
 			restored.IDSequences = maxOrgIDSequences(restored.IDSequences, currentSequences)
-			*vm.Org = restored
+			vm.Org.Replace(restored)
 			vm.capturedEmails = slices.Clone(vm.emailSavepoints[idValue.Text])
 		}
 		vm.rollbackLocalPlatformEventsAfter(vm.flowPathSavepoints[idValue.Text])
@@ -2587,7 +2522,7 @@ platformStaticCall:
 			typeName := jsonDeserializeTypeName(args[1])
 			// From API 63 an Exception type is not a JSON target.
 			// NATIVE JSON.deserialize into an Exception apex_release_gates/org.tsv JxProbe63/JX11 anonymous 62.0 63.0 67.0
-			if isExceptionType(typeName) && apexversion.AtLeast(vm.jsonCallerAPIVersion(), 63) && vm.typeMatches(typeName, "Exception", make(map[string]bool)) {
+			if isExceptionType(typeName) && apexversion.AtLeast(vm.jsonCallerAPIVersion(), 63) && vm.typeMatches(typeName, "Exception", nil) {
 				return Null, newExceptionError("System.JSONException", "Type unsupported in JSON: "+shortTypeName(exceptionTypeName(typeName)))
 			}
 			// A gated platform namespace (ConnectApi, Slack) joins the view.

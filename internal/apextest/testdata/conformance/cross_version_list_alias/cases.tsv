@@ -1,0 +1,3 @@
+id	route	file	api
+WishVersionsTest	istest	WishVersionsTest	68.0
+wishAnonymous	anonymous	wishAnonymous.apex	68.0

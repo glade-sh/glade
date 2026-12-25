@@ -10,7 +10,7 @@ import (
 // CD01/CD02/CASE_*/PRIVATE/ZERO/TWO/FIELDS and CD03, both native routes at
 // 62/67/68. Keep the platform edges separate from declared lookup relationships.
 func (c querySemanticsChecker) contentChildObjectForRelationship(parent schema.Object, child soql.ChildQuery) (schema.Object, bool) {
-	if parent.CustomSettingsType != "" || !strings.HasSuffix(strings.ToLower(parent.Name), "__c") {
+	if parent.CustomSettingsType != "" || !semaHasLowerSuffix(parent.Name, "__c") {
 		return schema.Object{}, false
 	}
 	switch {

@@ -1,0 +1,113 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+JobLaterT.byBatch	50.0	istest	true	Fail	System.LimitException: Too many future calls: 1	50.0	50.0
+JobLaterT.byBatch	62.0	istest	true	Fail	System.LimitException: Too many future calls: 1	62.0	62.0
+JobLaterT.byBatch	67.0	istest	true	Fail	System.LimitException: Too many future calls: 1	67.0	67.0
+JobLaterT.byBatch	68.0	istest	true	Fail	System.LimitException: Too many future calls: 1	68.0	68.0
+JobLaterT.byBatchLoud	50.0	istest	true	Fail	System.LimitException: Too many future calls: 1	50.0	50.0
+JobLaterT.byBatchLoud	62.0	istest	true	Fail	System.LimitException: Too many future calls: 1	62.0	62.0
+JobLaterT.byBatchLoud	67.0	istest	true	Fail	System.LimitException: Too many future calls: 1	67.0	67.0
+JobLaterT.byBatchLoud	68.0	istest	true	Fail	System.LimitException: Too many future calls: 1	68.0	68.0
+JobLaterT.byDirect	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	50.0	50.0
+JobLaterT.byDirect	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	62.0	62.0
+JobLaterT.byDirect	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	67.0	67.0
+JobLaterT.byDirect	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	68.0	68.0
+JobLaterT.byDirectLoud	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	50.0	50.0
+JobLaterT.byDirectLoud	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	62.0	62.0
+JobLaterT.byDirectLoud	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	67.0	67.0
+JobLaterT.byDirectLoud	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	68.0	68.0
+JobLaterT.byOtherUser	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	50.0	50.0
+JobLaterT.byOtherUser	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	62.0	62.0
+JobLaterT.byOtherUser	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	67.0	67.0
+JobLaterT.byOtherUser	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	68.0	68.0
+JobLaterT.byOtherUserLoud	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	50.0	50.0
+JobLaterT.byOtherUserLoud	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	62.0	62.0
+JobLaterT.byOtherUserLoud	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	67.0	67.0
+JobLaterT.byOtherUserLoud	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	68.0	68.0
+JobLaterT.byQueueable	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: after: ab	50.0	50.0
+JobLaterT.byQueueable	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: after: ab	62.0	62.0
+JobLaterT.byQueueable	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: after: ab	67.0	67.0
+JobLaterT.byQueueable	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: after: ab	68.0	68.0
+JobLaterT.byQueueableLoud	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	50.0	50.0
+JobLaterT.byQueueableLoud	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	62.0	62.0
+JobLaterT.byQueueableLoud	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	67.0	67.0
+JobLaterT.byQueueableLoud	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	68.0	68.0
+JobLaterT.bySameUser	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	50.0	50.0
+JobLaterT.bySameUser	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	62.0	62.0
+JobLaterT.bySameUser	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	67.0	67.0
+JobLaterT.bySameUser	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	68.0	68.0
+JobLaterT.bySameUserLoud	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	50.0	50.0
+JobLaterT.bySameUserLoud	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	62.0	62.0
+JobLaterT.bySameUserLoud	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	67.0	67.0
+JobLaterT.bySameUserLoud	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	68.0	68.0
+JobLaterT.bySchedule	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: after: ab	50.0	50.0
+JobLaterT.bySchedule	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: after: ab	62.0	62.0
+JobLaterT.bySchedule	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: after: ab	67.0	67.0
+JobLaterT.bySchedule	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: after: ab	68.0	68.0
+JobLaterT.byScheduleLoud	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	50.0	50.0
+JobLaterT.byScheduleLoud	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	62.0	62.0
+JobLaterT.byScheduleLoud	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	67.0	67.0
+JobLaterT.byScheduleLoud	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	68.0	68.0
+JobLaterT.byTrigger	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	50.0	50.0
+JobLaterT.byTrigger	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	62.0	62.0
+JobLaterT.byTrigger	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	67.0	67.0
+JobLaterT.byTrigger	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job abj abj same true held abj true; after: abj	68.0	68.0
+JobLaterT.byTriggerLoud	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	50.0	50.0
+JobLaterT.byTriggerLoud	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	62.0	62.0
+JobLaterT.byTriggerLoud	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	67.0	67.0
+JobLaterT.byTriggerLoud	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	68.0	68.0
+JobLaterT.noStopTest	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	50.0	50.0
+JobLaterT.noStopTest	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	62.0	62.0
+JobLaterT.noStopTest	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	67.0	67.0
+JobLaterT.noStopTest	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	68.0	68.0
+JobLaterT.noStopTestQueueable	50.0	istest	true	Pass		50.0	50.0
+JobLaterT.noStopTestQueueable	62.0	istest	true	Pass		62.0	62.0
+JobLaterT.noStopTestQueueable	67.0	istest	true	Pass		67.0	67.0
+JobLaterT.noStopTestQueueable	68.0	istest	true	Pass		68.0	68.0
+JobLaterT.noStopTestTrigger	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	50.0	50.0
+JobLaterT.noStopTestTrigger	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	62.0	62.0
+JobLaterT.noStopTestTrigger	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	67.0	67.0
+JobLaterT.noStopTestTrigger	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the job: job abj abj same true held abj true;	68.0	68.0
+JobT.batch	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: start 1 [as as as rs rs same truetruetruetrue static abc false] execute 1 [ae ae ae re re same truetruetruetrue static abc false] finish 1 [af af af rf rf same truetruetruetrue static abc false] \ncaller: abc abc rc	50.0	50.0
+JobT.batch	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: start 1 [as as as rs rs same truetruetruetrue static abc false] execute 1 [ae ae ae re re same truetruetruetrue static abc false] finish 1 [af af af rf rf same truetruetruetrue static abc false] \ncaller: abc abc rc	62.0	62.0
+JobT.batch	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: start 1 [as as as rs rs same truetruetruetrue static abc false] execute 1 [ae ae ae re re same truetruetruetrue static abc false] finish 1 [af af af rf rf same truetruetruetrue static abc false] \ncaller: abc abc rc	67.0	67.0
+JobT.batch	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: start 1 [as as as rs rs same truetruetruetrue static abc false] execute 1 [ae ae ae re re same truetruetruetrue static abc false] finish 1 [af af af rf rf same truetruetruetrue static abc false] \ncaller: abc abc rc	68.0	68.0
+JobT.batchStateful	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: start 1 [as as as rs rs same truetruetruetrue static abc false] execute 2 [ase ase ase rse rse same truetruetruetrue static abc false] finish 3 [asef asef asef rsef rsef same truetruetruetrue static abc false] \ncaller: abc abc rc	50.0	50.0
+JobT.batchStateful	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: start 1 [as as as rs rs same truetruetruetrue static abc false] execute 2 [ase ase ase rse rse same truetruetruetrue static abc false] finish 3 [asef asef asef rsef rsef same truetruetruetrue static abc false] \ncaller: abc abc rc	62.0	62.0
+JobT.batchStateful	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: start 1 [as as as rs rs same truetruetruetrue static abc false] execute 2 [ase ase ase rse rse same truetruetruetrue static abc false] finish 3 [asef asef asef rsef rsef same truetruetruetrue static abc false] \ncaller: abc abc rc	67.0	67.0
+JobT.batchStateful	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: start 1 [as as as rs rs same truetruetruetrue static abc false] execute 2 [ase ase ase rse rse same truetruetruetrue static abc false] finish 3 [asef asef asef rsef rsef same truetruetruetrue static abc false] \ncaller: abc abc rc	68.0	68.0
+JobT.directExecute	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static aj true outside aj] \ncaller: ajbc ajbc rjc	50.0	50.0
+JobT.directExecute	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static aj true outside aj] \ncaller: ajbc ajbc rjc	62.0	62.0
+JobT.directExecute	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static aj true outside aj] \ncaller: ajbc ajbc rjc	67.0	67.0
+JobT.directExecute	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static aj true outside aj] \ncaller: ajbc ajbc rjc	68.0	68.0
+JobT.future	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [abcj abcj same true static abcj true] \ncaller: abcj abcj rc	50.0	50.0
+JobT.future	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [abcj abcj same true static abcj true] \ncaller: abcj abcj rc	62.0	62.0
+JobT.future	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [abcj abcj same true static abcj true] \ncaller: abcj abcj rc	67.0	67.0
+JobT.future	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [abcj abcj same true static abcj true] \ncaller: abcj abcj rc	68.0	68.0
+JobT.queueable	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static abc false outside aj] \ncaller: abc abc rc	50.0	50.0
+JobT.queueable	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static abc false outside aj] \ncaller: abc abc rc	62.0	62.0
+JobT.queueable	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static abc false outside aj] \ncaller: abc abc rc	67.0	67.0
+JobT.queueable	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static abc false outside aj] \ncaller: abc abc rc	68.0	68.0
+JobT.queueableTwice	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static axbc false outside aj] job [axj axj axj rxj rxj same truetruetruetrue static axbc false outside axj] \ncaller: axbc axbc rxc	50.0	50.0
+JobT.queueableTwice	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static axbc false outside aj] job [axj axj axj rxj rxj same truetruetruetrue static axbc false outside axj] \ncaller: axbc axbc rxc	62.0	62.0
+JobT.queueableTwice	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static axbc false outside aj] job [axj axj axj rxj rxj same truetruetruetrue static axbc false outside axj] \ncaller: axbc axbc rxc	67.0	67.0
+JobT.queueableTwice	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static axbc false outside aj] job [axj axj axj rxj rxj same truetruetruetrue static axbc false outside axj] \ncaller: axbc axbc rxc	68.0	68.0
+JobT.realBatch	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nbatch execute: ae ae same true\nbatch finish: af af same true\nbatch start: as as same true	50.0	50.0
+JobT.realBatch	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nbatch execute: ae ae same true\nbatch finish: af af same true\nbatch start: as as same true	62.0	62.0
+JobT.realBatch	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nbatch execute: ae ae same true\nbatch finish: af af same true\nbatch start: as as same true	67.0	67.0
+JobT.realBatch	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nbatch execute: ae ae same true\nbatch finish: af af same true\nbatch start: as as same true	68.0	68.0
+JobT.realFuture	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: abj\nfuture: abj abj same true	50.0	50.0
+JobT.realFuture	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: abj\nfuture: abj abj same true	62.0	62.0
+JobT.realFuture	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: abj\nfuture: abj abj same true	67.0	67.0
+JobT.realFuture	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: abj\nfuture: abj abj same true	68.0	68.0
+JobT.realQueueable	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nqueueable: aj aj same true	50.0	50.0
+JobT.realQueueable	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nqueueable: aj aj same true	62.0	62.0
+JobT.realQueueable	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nqueueable: aj aj same true	67.0	67.0
+JobT.realQueueable	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nqueueable: aj aj same true	68.0	68.0
+JobT.realSchedule	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nschedule: aj aj same true	50.0	50.0
+JobT.realSchedule	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nschedule: aj aj same true	62.0	62.0
+JobT.realSchedule	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nschedule: aj aj same true	67.0	67.0
+JobT.realSchedule	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncaller: ab\nschedule: aj aj same true	68.0	68.0
+JobT.schedule	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static abc false] \ncaller: abc abc rc	50.0	50.0
+JobT.schedule	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static abc false] \ncaller: abc abc rc	62.0	62.0
+JobT.schedule	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static abc false] \ncaller: abc abc rc	67.0	67.0
+JobT.schedule	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nseen: job [aj aj aj rj rj same truetruetruetrue static abc false] \ncaller: abc abc rc	68.0	68.0

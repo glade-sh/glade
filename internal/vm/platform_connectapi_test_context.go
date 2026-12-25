@@ -32,7 +32,7 @@ func (vm *VM) connectAPIServiceClass(className string) bool {
 	if !hasTypePrefixFold(className, "ConnectApi") {
 		return false
 	}
-	generated, ok := lookupGeneratedPlatformType(strings.ToLower(className))
+	generated, ok := lookupGeneratedPlatformTypeNamed(className)
 	return ok && generated.Kind != apexast.DeclarationEnum
 }
 

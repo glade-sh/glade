@@ -1,0 +1,13 @@
+id	route	file	api
+WishLexicalTest	istest	WishLexicalTest	50.0 62.0 67.0 68.0
+WishLexPrivateTest	istest	WishLexPrivateTest	50.0 62.0 67.0 68.0
+WishLexStaticPrivateTest	istest	WishLexStaticPrivateTest	50.0 62.0 67.0 68.0
+WishLexPropertyTest	istest	WishLexPropertyTest	50.0 62.0 67.0 68.0
+WishLexPropertyOuterTest	istest	WishLexPropertyOuterTest	50.0 62.0 67.0 68.0
+WishLexMethodTest	istest	WishLexMethodTest	50.0 62.0 67.0 68.0
+WishLexMethodPrivateTest	istest	WishLexMethodPrivateTest	50.0 62.0 67.0 68.0
+WishLexOwnTest	istest	WishLexOwnTest	50.0 62.0 67.0 68.0
+WishLexWriteTest	istest	WishLexWriteTest	50.0 62.0 67.0 68.0
+WishLexHeldTest	istest	WishLexHeldTest	50.0 62.0 67.0 68.0
+WishLexTopTest	istest	WishLexTopTest	50.0 62.0 67.0 68.0
+wishAnonymous	anonymous	wishAnonymous.apex	50.0 62.0 67.0 68.0

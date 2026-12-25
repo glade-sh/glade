@@ -1,0 +1,1 @@
+public class OvStaticRowsSub extends OvStaticRowsBase { public static String rows(List<SObject> what) { return 'sub records'; } public static String two(String a, Object b) { return 'sub text,object'; } }

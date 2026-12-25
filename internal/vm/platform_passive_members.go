@@ -3,8 +3,10 @@ package vm
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"math/big"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -352,12 +354,21 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 			declared[strings.ToLower(strings.TrimSpace(variable.Name))] = variable
 		}
 	}
-	for rawKey, value := range variables.Map {
+	for _, rawKey := range orderedValueMapKeys(variables) {
+		value := variables.Map[rawKey]
 		name := rawKey
 		if key, ok := variables.MapKeys[rawKey]; ok && key.Kind == ValueString {
 			name = key.Text
 		}
 		variable, hasDeclaration := declared[strings.ToLower(strings.TrimSpace(name))]
+		// The key of an input is the exact name of the variable. Another spelling
+		// is ignored without an error, for variables of every type.
+		//
+		// NATIVE flow_inputs_by_case/org.tsv FloT.inputs and
+		// flow_inputs_by_case_types/org.tsv EchoT, at 50.0, 62.0, 67.0 and 68.0.
+		if hasDeclaration && name != strings.TrimSpace(variable.Name) {
+			continue
+		}
 		if hasDeclaration && strings.EqualFold(variable.DataType, "String") && !variable.IsCollection && (value.Kind == ValueNull || value.Kind == ValueString || value.Kind == ValueInt || value.Kind == ValueBool || value.Kind == ValueList) {
 			// Scalar inputs convert to declared String;
 			// a collection is not a String input and leaves the variable null.
@@ -491,6 +502,18 @@ func flowInterviewNumberOutputValue(value Value) Value {
 	return converted
 }
 
+// flowInterviewNamedValue finds a variable by a name in another case. A result
+// can stand there twice: under the folded name of the flow's frame and, set after
+// it, as the object that the caller handed in. That object answers.
+func flowInterviewNamedValue(values Value, name string) (Value, bool) {
+	for _, key := range slices.Backward(orderedValueMapKeys(values)) {
+		if stored := values.MapKeys[key]; stored.Kind == ValueString && strings.EqualFold(stored.Text, name) {
+			return values.Map[key], true
+		}
+	}
+	return Null, false
+}
+
 func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput) Value {
 	values := Map()
 	set := func(name string, value Value) {
@@ -505,8 +528,8 @@ func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput) Value {
 		values.Map[key] = value
 		values.MapKeys[key] = String(name)
 	}
-	for name, value := range output.Scalars {
-		set(name, vmValueFromStorage(value))
+	for _, name := range slices.Sorted(maps.Keys(output.Scalars)) {
+		set(name, vmValueFromStorage(output.Scalars[name]))
 	}
 	convertRecord := vm.recordConverterForOrg(vm.Org)
 	convertOutputRecord := func(record storage.Record) Value {
@@ -518,10 +541,16 @@ func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput) Value {
 		}
 		return value
 	}
-	for name, record := range output.Records {
-		set(name, convertOutputRecord(record))
+	recordNames := make([]string, 0, len(output.Records))
+	for name := range output.Records {
+		recordNames = append(recordNames, name)
 	}
-	for name, records := range output.Collections {
+	slices.Sort(recordNames)
+	for _, name := range recordNames {
+		set(name, convertOutputRecord(output.Records[name]))
+	}
+	for _, name := range slices.Sorted(maps.Keys(output.Collections)) {
+		records := output.Collections[name]
 		items := make([]Value, 0, len(records))
 		for _, record := range records {
 			items = append(items, convertOutputRecord(record))
@@ -541,6 +570,12 @@ func (vm *VM) setExceptionField(exception Value, name string, value Value) {
 }
 
 func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Value, result *Result) (value Value, updated Value, mutated bool, handled bool, err error) {
+	if describeReceiver(receiver) {
+		// Nothing below but the switch at the end answers for these types.
+		if value, handled, err := vm.callDescribeMember(receiver, method, args, result); handled || err != nil {
+			return value, receiver, false, true, err
+		}
+	}
 	if receiver.datetimeWeekTerm != 0 && receiver.Kind == ValueObject {
 		// A Datetime produced from a Datetime (addDays and the like) keeps the
 		// source's term. No native row covers arithmetic; this is the choice.
@@ -555,7 +590,28 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			vm.advanceAliasContainmentMutation()
 		}
 	}()
-	method = canonicalPlatformObjectMemberName(receiver.Type, method)
+	route := platformMemberRouteOf(receiver.Type, method)
+	if route.method != "" {
+		method = route.method
+	}
+	if route.early || memberRouteVerify {
+		decided := true
+		value, updated, mutated, handled, err := vm.callEarlyPlatformObjectMember(route, receiver, method, args, result, &decided)
+		if decided {
+			if !route.early {
+				panic(verificationFault("member route: an early family answers " + receiver.Type + "." + method))
+			}
+			return value, updated, mutated, handled, err
+		}
+	}
+	return vm.callPlatformObjectMemberOfType(route.platformType, receiver, method, args, result)
+}
+
+// callEarlyPlatformObjectMember asks the families that come before the switch
+// on the type name, in order, and clears decided when none of them has decided
+// about the call. What a family decides by has to be in one of the lists of
+// findPlatformMemberRoute.
+func (vm *VM) callEarlyPlatformObjectMember(route platformMemberRoute, receiver Value, method string, args []Value, result *Result, decided *bool) (Value, Value, bool, bool, error) {
 	if value, ok := vm.callConnectAPIObjectMember(receiver, method, args); ok {
 		return value, receiver, false, true, nil
 	}
@@ -645,7 +701,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			return value, receiver, false, true, nil
 		}
 	}
-	if value, updated, mutated, handled, err := vm.callRegisteredPlatformObjectMemberPhase("early", receiver, method, args, result); handled || err != nil {
+	if value, updated, mutated, handled, err := vm.callRegisteredPlatformObjectMemberPhase(route, "early", receiver, method, args, result); handled || err != nil {
 		return value, updated, mutated, true, err
 	}
 	if strings.EqualFold(receiver.Type, "Site.UrlRewriter") {
@@ -732,7 +788,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 		}
 		return Null, receiver, false, true, nil
 	}
-	if value, updated, mutated, handled, err := vm.callRegisteredPlatformObjectMemberPhase("commerce", receiver, method, args, result); handled || err != nil {
+	if value, updated, mutated, handled, err := vm.callRegisteredPlatformObjectMemberPhase(route, "commerce", receiver, method, args, result); handled || err != nil {
 		return value, updated, mutated, true, err
 	}
 	if strings.HasPrefix(receiver.Type, "RichMessaging.") {
@@ -795,10 +851,10 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			return Null, receiver, false, true, nil
 		}
 	}
-	if value, updated, mutated, handled, err := vm.callRegisteredPlatformObjectMemberPhase("user-provisioning", receiver, method, args, result); handled || err != nil {
+	if value, updated, mutated, handled, err := vm.callRegisteredPlatformObjectMemberPhase(route, "user-provisioning", receiver, method, args, result); handled || err != nil {
 		return value, updated, mutated, true, err
 	}
-	if vm.typeMatches(runtimeObjectType(receiver), "UserProvisioning.FlowProvisionBase", make(map[string]bool)) {
+	if route.provisioning && vm.typeMatches(runtimeObjectType(receiver), "UserProvisioning.FlowProvisionBase", nil) {
 		switch strings.ToLower(method) {
 		case "getflowname", "getflownamespace":
 			if len(args) != 0 {
@@ -812,7 +868,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			return Bool(false), receiver, false, true, nil
 		}
 	}
-	if vm.typeMatches(runtimeObjectType(receiver), "UserProvisioning.UserProvisioningPlugin", make(map[string]bool)) {
+	if route.provisioning && vm.typeMatches(runtimeObjectType(receiver), "UserProvisioning.UserProvisioningPlugin", nil) {
 		switch strings.ToLower(method) {
 		case "builddescribecall", "describe":
 			if len(args) != 0 {
@@ -835,7 +891,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			return Object("UserProvisioning.ProvisioningProcessHandlerOutput"), receiver, false, true, nil
 		}
 	}
-	if value, updated, mutated, handled, err := vm.callRegisteredPlatformObjectMemberPhase("controller", receiver, method, args, result); handled || err != nil {
+	if value, updated, mutated, handled, err := vm.callRegisteredPlatformObjectMemberPhase(route, "controller", receiver, method, args, result); handled || err != nil {
 		return value, updated, mutated, true, err
 	}
 	if strings.EqualFold(receiver.Type, "Slack.UserSession") || strings.EqualFold(receiver.Type, "Slack.TestHarness.UserSession") {
@@ -1185,10 +1241,11 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			return value, updated, mutated, handled, err
 		}
 	}
-	platformType := receiver.Type
-	if strings.HasPrefix(strings.ToLower(platformType), "flow.interview.") {
-		platformType = "Flow.Interview"
-	}
+	*decided = false
+	return Null, receiver, false, false, nil
+}
+
+func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value, method string, args []Value, result *Result) (Value, Value, bool, bool, error) {
 	switch platformType {
 	case "eventbus.TriggerContext", "EventBus.TriggerContext":
 		switch strings.ToLower(method) {
@@ -2007,377 +2064,9 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			}
 			return receiver.Fields["sObjectField"], receiver, false, true, nil
 		}
-	case "Schema.SObjectField":
-		if method == "getDescribe" {
-			return vm.callSObjectFieldDescribe(receiver, args, result, false)
-		}
-		switch method {
-		case "getSObjectField", "getName", "getLabel", "getType", "getSoapType", "getSObjectType", "getLength", "getByteLength", "getPrecision", "getScale", "getDigits", "getCalculatedFormula", "isHtmlFormatted", "isNillable", "isExternalId", "isUnique", "isEncrypted", "isCalculated", "isAutoNumber", "isCaseSensitive", "isNameField", "isCustom", "getReferenceTo", "getRelationshipName", "getPicklistValues", "getController", "getControllerValues", "isAccessible", "isCreateable", "isUpdateable", "isSortable":
-			describe, _, _, handled, err := vm.callPlatformObjectMember(receiver, "getDescribe", nil, result)
-			if err != nil || !handled {
-				return describe, receiver, false, true, err
-			}
-			value, _, _, handled, err := vm.callPlatformObjectMember(describe, method, args, result)
-			if err != nil || !handled {
-				return value, receiver, false, true, err
-			}
-			return value, receiver, false, true, nil
-		}
-	case "Schema.DescribeFieldResult", "DescribeFieldResult":
-		switch method {
-		case "getName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getName expects 0 arguments")
-			}
-			return receiver.Fields["name"], receiver, false, true, nil
-		case "getSObjectField":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getSObjectField expects 0 arguments")
-			}
-			objectName := ""
-			if value, ok := receiver.Fields["sObjectName"]; ok && value.Kind == ValueString {
-				objectName = value.Text
-			}
-			fieldName := ""
-			if value, ok := receiver.Fields["name"]; ok && value.Kind == ValueString {
-				fieldName = value.Text
-			}
-			if objectName == "" || fieldName == "" {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult token missing object or field")
-			}
-			if _, field, ok := vm.sObjectFieldDefinition(objectName, fieldName); ok {
-				return vm.sObjectFieldTokenFromField(objectName, field), receiver, false, true, nil
-			}
-			return vm.sObjectFieldToken(objectName, fieldName), receiver, false, true, nil
-		case "getSObjectType":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getSObjectType expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["sObjectName"]; ok && value.Kind == ValueString {
-				return sObjectTypeToken(value.Text), receiver, false, true, nil
-			}
-			return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult token missing object")
-		case "getLabel":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getLabel expects 0 arguments")
-			}
-			return receiver.Fields["label"], receiver, false, true, nil
-		case "getInlineHelpText":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getInlineHelpText expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["inlineHelpText"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return String(""), receiver, false, true, nil
-		case "getLocalName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getLocalName expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["localName"]; ok {
-				return value, receiver, false, true, nil
-			}
-			if value, ok := receiver.Fields["name"]; ok && value.Kind == ValueString {
-				return String(vm.localSchemaName(value.Text)), receiver, false, true, nil
-			}
-			return Null, receiver, false, true, nil
-		case "getCompoundFieldName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getCompoundFieldName expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["compoundFieldName"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Null, receiver, false, true, nil
-		case "getType":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getType expects 0 arguments")
-			}
-			return receiver.Fields["type"], receiver, false, true, nil
-		case "getSoapType":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.%s expects 0 arguments", method)
-			}
-			if name, ok := receiver.Fields["name"]; ok && name.Kind == ValueString {
-				if systemField, systemOK := syntheticSObjectSystemField(name.Text); systemOK {
-					return schemaSOAPTypeValue(soapTypeForStorageField(systemField)), receiver, false, true, nil
-				}
-			}
-			return receiver.Fields["soapType"], receiver, false, true, nil
-		case "isNillable":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isNillable expects 0 arguments")
-			}
-			return receiver.Fields["nillable"], receiver, false, true, nil
-		case "isExternalId":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isExternalId expects 0 arguments")
-			}
-			return receiver.Fields["externalId"], receiver, false, true, nil
-		case "isUnique":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isUnique expects 0 arguments")
-			}
-			return receiver.Fields["unique"], receiver, false, true, nil
-		case "isEncrypted":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isEncrypted expects 0 arguments")
-			}
-			return receiver.Fields["encrypted"], receiver, false, true, nil
-		case "isCalculated":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isCalculated expects 0 arguments")
-			}
-			return receiver.Fields["calculated"], receiver, false, true, nil
-		case "getCalculatedFormula":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getCalculatedFormula expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["calculatedFormula"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Null, receiver, false, true, nil
-		case "isAutoNumber":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isAutoNumber expects 0 arguments")
-			}
-			return receiver.Fields["autoNumber"], receiver, false, true, nil
-		case "isNameField":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isNameField expects 0 arguments")
-			}
-			return receiver.Fields["nameField"], receiver, false, true, nil
-		case "isCustom":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isCustom expects 0 arguments")
-			}
-			return receiver.Fields["custom"], receiver, false, true, nil
-		case "getLength":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getLength expects 0 arguments")
-			}
-			return receiver.Fields["length"], receiver, false, true, nil
-		case "getByteLength":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getByteLength expects 0 arguments")
-			}
-			return receiver.Fields["byteLength"], receiver, false, true, nil
-		case "getPrecision":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getPrecision expects 0 arguments")
-			}
-			return receiver.Fields["precision"], receiver, false, true, nil
-		case "getScale":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getScale expects 0 arguments")
-			}
-			return receiver.Fields["scale"], receiver, false, true, nil
-		case "getDigits":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getDigits expects 0 arguments")
-			}
-			return receiver.Fields["digits"], receiver, false, true, nil
-		case "isHtmlFormatted":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isHtmlFormatted expects 0 arguments")
-			}
-			return receiver.Fields["htmlFormatted"], receiver, false, true, nil
-		case "getDataTranslationEnabled":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getDataTranslationEnabled expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["dataTranslationEnabled"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Null, receiver, false, true, nil
-		case "isSortable":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isSortable expects 0 arguments")
-			}
-			if sortable, ok := receiver.Fields["sortable"]; ok {
-				return sortable, receiver, false, true, nil
-			}
-			if fieldType, ok := receiver.Fields["type"]; ok {
-				switch strings.ToUpper(typeValueText(fieldType)) {
-				case "MULTIPICKLIST", "TEXTAREA", "ENCRYPTEDSTRING", "BASE64", "ADDRESS", "LOCATION":
-					return Bool(false), receiver, false, true, nil
-				}
-			}
-			return Bool(true), receiver, false, true, nil
-		case "getDefaultValue":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getDefaultValue expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["defaultValue"]; ok && value.Kind != ValueNull {
-				return value, receiver, false, true, nil
-			}
-			return typedNull("Object"), receiver, false, true, nil
-		case "getDefaultValueFormula":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getDefaultValueFormula expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["defaultValueFormula"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Null, receiver, false, true, nil
-		case "isDefaultedOnCreate":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.isDefaultedOnCreate expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["defaultedOnCreate"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Bool(false), receiver, false, true, nil
-		case "getReferenceTo":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getReferenceTo expects 0 arguments")
-			}
-			if references, ok := receiver.Fields["referenceTo"]; ok && references.Kind == ValueList && len(references.List) > 0 {
-				return privateDescribeCollection(references), receiver, false, true, nil
-			}
-			if fieldName, ok := receiver.Fields["name"]; ok && fieldName.Kind == ValueString && isSObjectSystemUserReferenceField(fieldName.Text) {
-				return List(sObjectTypeToken("User")), receiver, false, true, nil
-			}
-			return privateDescribeCollection(receiver.Fields["referenceTo"]), receiver, false, true, nil
-		case "getRelationshipName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getRelationshipName expects 0 arguments")
-			}
-			hasReferenceTarget := false
-			if references, ok := receiver.Fields["referenceTo"]; ok && references.Kind == ValueList && len(references.List) > 0 {
-				hasReferenceTarget = true
-			}
-			fieldName, hasFieldName := receiver.Fields["name"]
-			if !hasReferenceTarget && hasFieldName && fieldName.Kind == ValueString && isSObjectSystemUserReferenceField(fieldName.Text) {
-				hasReferenceTarget = true
-			}
-			// Captured field details can name a relationship with no visible targets.
-			if !hasReferenceTarget && !receiver.Fields[savedDeveloperFieldDetailField].Bool {
-				return Null, receiver, false, true, nil
-			}
-			if relationshipName, ok := receiver.Fields["relationshipName"]; ok {
-				// A describe payload that explicitly contains null is authoritative.
-				// Do not derive a relationship from an Id suffix: Salesforce has
-				// standard reference fields (for example Opportunity.ContactId)
-				// whose relationship name is intentionally absent.
-				if relationshipName.Kind != ValueNull {
-					return relationshipName, receiver, false, true, nil
-				}
-				return Null, receiver, false, true, nil
-			}
-			if hasFieldName && fieldName.Kind == ValueString {
-				if derived := lookupFieldRelationshipName(fieldName.Text); derived != "" {
-					return String(derived), receiver, false, true, nil
-				}
-			}
-			return Null, receiver, false, true, nil
-		case "getReferenceTargetField":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getReferenceTargetField expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["referenceTargetField"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Null, receiver, false, true, nil
-		case "getRelationshipOrder":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getRelationshipOrder expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["relationshipOrder"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Int(0), receiver, false, true, nil
-		case "getPicklistValues":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.getPicklistValues expects 0 arguments")
-			}
-			return privateDescribeCollection(receiver.Fields["picklistValues"]), receiver, false, true, nil
-		case "getController":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.%s expects 0 arguments", method)
-			}
-			if value, ok := receiver.Fields["controller"]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Null, receiver, false, true, nil
-		case "getControllerValues":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.%s expects 0 arguments", method)
-			}
-			if value, ok := receiver.Fields["controllerValues"]; ok {
-				return privateDescribeCollection(value), receiver, false, true, nil
-			}
-			return typedMap("Map<String,Integer>"), receiver, false, true, nil
-		case "isAccessible", "isCreateable", "isUpdateable":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.%s expects 0 arguments", method)
-			}
-			fieldFlagName := describeFieldPermissionFlagName(method)
-			fieldAllowed := true
-			if value, ok := receiver.Fields[fieldFlagName]; ok && value.Kind == ValueBool {
-				fieldAllowed = value.Bool
-			}
-			objectName := ""
-			if value, ok := receiver.Fields["sObjectName"]; ok && value.Kind == ValueString {
-				objectName = value.Text
-			}
-			fieldName := ""
-			if value, ok := receiver.Fields["name"]; ok && value.Kind == ValueString {
-				fieldName = value.Text
-			}
-			if objectName == "" || fieldName == "" {
-				return Bool(fieldAllowed), receiver, false, true, nil
-			}
-			// Like the object's flags, those of a custom object's field are the
-			// ones of the user who took the describe (contextSplit).
-			if vm.Org != nil {
-				if resolved, ok := storage.ResolveObjectName(*vm.Org, objectName); ok && hasSuffixFold(resolved, "__c") && !storage.IsCustomSettingDefinition(vm.Org.Objects[resolved].Definition) {
-					return Bool(fieldAllowed), receiver, false, true, nil
-				}
-			}
-			return Bool(fieldAllowed && vm.currentUserDescribeFieldPermission(objectName, fieldName, method)), receiver, false, true, nil
-		case "isAggregatable", "isFilterable", "isGroupable", "isPermissionable":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.%s expects 0 arguments", method)
-			}
-			if value, ok := receiver.Fields[describeFieldBooleanFlagName(method)]; ok && value.Kind == ValueBool {
-				return value, receiver, false, true, nil
-			}
-			return Bool(true), receiver, false, true, nil
-		case "isAiPredictionField", "isCascadeDelete", "isCaseSensitive", "isDependentPicklist",
-			"isDeprecatedAndHidden", "isDisplayLocationInDecimal", "isFormulaTreatNullNumberAsZero",
-			"isHighScaleNumber", "isIdLookup", "isNamePointing", "isQueryByDistance",
-			"isRestrictedDelete", "isRestrictedPicklist", "isSearchPrefilterable", "isWriteRequiresMasterRead":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeFieldResult.%s expects 0 arguments", method)
-			}
-			if value, ok := receiver.Fields[describeFieldBooleanFlagName(method)]; ok && value.Kind == ValueBool {
-				return value, receiver, false, true, nil
-			}
-			return Bool(false), receiver, false, true, nil
-		}
-	case "Schema.PicklistEntry", "PicklistEntry":
-		switch method {
-		case "getValue":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.PicklistEntry.getValue expects 0 arguments")
-			}
-			return receiver.Fields["value"], receiver, false, true, nil
-		case "getLabel":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.PicklistEntry.getLabel expects 0 arguments")
-			}
-			return receiver.Fields["label"], receiver, false, true, nil
-		case "isDefaultValue":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.PicklistEntry.isDefaultValue expects 0 arguments")
-			}
-			return receiver.Fields["default"], receiver, false, true, nil
-		case "isActive":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.PicklistEntry.isActive expects 0 arguments")
-			}
-			return receiver.Fields["active"], receiver, false, true, nil
+	case "Schema.SObjectField", "Schema.DescribeFieldResult", "DescribeFieldResult", "Schema.PicklistEntry", "PicklistEntry", "Schema.DescribeSObjectResult", "DescribeSObjectResult", "Schema.RecordTypeInfo", "RecordTypeInfo", "Schema.ChildRelationship", "ChildRelationship":
+		if value, handled, err := vm.callDescribeMember(receiver, method, args, result); handled || err != nil {
+			return value, receiver, false, true, err
 		}
 	case "Schema.FilteredLookupInfo", "FilteredLookupInfo":
 		switch method {
@@ -3347,230 +3036,6 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			}
 			return String(receiver.String()), receiver, false, true, nil
 		}
-	case "Schema.DescribeSObjectResult", "DescribeSObjectResult":
-		switch method {
-		case "getName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getName expects 0 arguments")
-			}
-			return receiver.Fields["name"], receiver, false, true, nil
-		case "getLocalName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getLocalName expects 0 arguments")
-			}
-			name := receiver.Fields["name"]
-			if name.Kind != ValueString {
-				return name, receiver, false, true, nil
-			}
-			return String(vm.localSchemaName(name.Text)), receiver, false, true, nil
-		case "getLabel":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getLabel expects 0 arguments")
-			}
-			return receiver.Fields["label"], receiver, false, true, nil
-		case "getLabelPlural":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getLabelPlural expects 0 arguments")
-			}
-			return receiver.Fields["labelPlural"], receiver, false, true, nil
-		case "getKeyPrefix":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getKeyPrefix expects 0 arguments")
-			}
-			return receiver.Fields["keyPrefix"], receiver, false, true, nil
-		case "getFields":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getFields expects 0 arguments")
-			}
-			return receiver.Fields["fields"], receiver, false, true, nil
-		case "getFieldSets":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getFieldSets expects 0 arguments")
-			}
-			return receiver.Fields["fieldSets"], receiver, false, true, nil
-		case "getRecordTypeInfos":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfos expects 0 arguments")
-			}
-			return privateDescribeCollection(receiver.Fields["recordTypeInfos"]), receiver, false, true, nil
-		case "getRecordTypeInfosByName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfosByName expects 0 arguments")
-			}
-			return privateDescribeCollection(receiver.Fields["recordTypeInfosByName"]), receiver, false, true, nil
-		case "getRecordTypeInfosByDeveloperName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfosByDeveloperName expects 0 arguments")
-			}
-			return privateDescribeCollection(receiver.Fields["recordTypeInfosByDeveloperName"]), receiver, false, true, nil
-		case "getRecordTypeInfosById":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfosById expects 0 arguments")
-			}
-			return privateDescribeCollection(receiver.Fields["recordTypeInfosById"]), receiver, false, true, nil
-		case "getChildRelationships":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getChildRelationships expects 0 arguments")
-			}
-			value, err := vm.describeChildRelationshipsForDescribe(&receiver)
-			return privateDescribeCollection(value), receiver, false, true, err
-		case "getSObjectType", "getSobjectType":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.%s expects 0 arguments", method)
-			}
-			name, ok := receiver.Fields["name"]
-			if !ok || name.Kind != ValueString {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult token missing object")
-			}
-			token := receiver.Fields["sObjectType"]
-			if marker := token.Fields[plainTestInventoryTokenField]; marker.Kind == ValueString && strings.EqualFold(marker.Text, name.Text) {
-				return plainTestInventoryTypeToken(name.Text), receiver, false, true, nil
-			}
-			if marker := token.Fields[measuredGlobalInventoryField]; marker.Kind == ValueString && strings.EqualFold(marker.Text, name.Text) {
-				return measuredInventoryTypeToken(name.Text), receiver, false, true, nil
-			}
-			return sObjectTypeToken(name.Text), receiver, false, true, nil
-		case "getSObjectDescribeOption":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.getSObjectDescribeOption expects 0 arguments")
-			}
-			return receiver.Fields["sObjectDescribeOption"], receiver, false, true, nil
-		case "getDataTranslationEnabled", "getHasSubtypes", "getIsInterface":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.%s expects 0 arguments", method)
-			}
-			field := methodDescribeBoolField(method)
-			if value, ok := receiver.Fields[field]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Bool(false), receiver, false, true, nil
-		case "getAssociateEntityType", "getAssociateParentEntity", "getDefaultImplementation", "getImplementedBy", "getImplementsInterfaces":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.%s expects 0 arguments", method)
-			}
-			field := methodDescribeStringField(method)
-			if value, ok := receiver.Fields[field]; ok {
-				return value, receiver, false, true, nil
-			}
-			return Null, receiver, false, true, nil
-		case "isAccessible", "isCreateable", "isUpdateable", "isDeletable", "isQueryable", "isSearchable":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.%s expects 0 arguments", method)
-			}
-			name, _ := receiver.Fields["name"]
-			if name.Kind != ValueString {
-				return Bool(true), receiver, false, true, nil
-			}
-			if receiver.Fields["sObjectType"].Fields[plainTestInventoryTokenField].Text == agentHealthAlertEvent {
-				return Bool(false), receiver, false, true, nil
-			}
-			if method == "isAccessible" && hasSuffixFold(name.Text, "__mdt") {
-				// Metadata DescribeSObjectResult values retain their acquisition
-				// decision across saved Apex versions.
-				if captured, ok := receiver.Fields["accessible"]; ok {
-					return captured, receiver, false, true, nil
-				}
-			}
-			if vm.Org != nil {
-				// The flags are those of the user who took the describe, also
-				// when another user reads them (contextSplit, contextSplitDynamic
-				// object_permission_rows_taken/org.tsv:2-6 istest 50.0-68.0).
-				if resolved, ok := storage.ResolveObjectName(*vm.Org, name.Text); ok && hasSuffixFold(resolved, "__c") && !storage.IsCustomSettingDefinition(vm.Org.Objects[resolved].Definition) {
-					if captured, ok := receiver.Fields[methodDescribeBoolField(method)]; ok && captured.Kind == ValueBool {
-						return captured, receiver, false, true, nil
-					}
-				}
-			}
-			if method == "isCreateable" || method == "isUpdateable" || method == "isDeletable" {
-				if vm.Org != nil {
-					if resolved, ok := storage.ResolveObjectName(*vm.Org, name.Text); ok && (storage.IsGeneratedHistoryObject(vm.Org.Objects[resolved].Definition) || method != "isDeletable" && storage.IsGeneratedFeedObject(vm.Org.Objects[resolved].Definition) || storage.IsCustomMetadataDefinition(vm.Org.Objects[resolved].Definition)) {
-						return Bool(false), receiver, false, true, nil
-					}
-				}
-				if method == "isCreateable" && vm.replayDescribeStandardEvent(name.Text) {
-					// share_mdt_event_runas rows (API 62.0 and 67.0).
-					return Bool(false), receiver, false, true, nil
-				}
-				return Bool(vm.describeObjectWritePermission(name.Text, method)), receiver, false, true, nil
-			}
-			if method == "isAccessible" && vm.pre54SettingDescribeAccessible(name.Text) {
-				return Bool(true), receiver, false, true, nil
-			}
-			return Bool(vm.currentUserObjectPermission(name.Text, method)), receiver, false, true, nil
-		case "isCustom":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.isCustom expects 0 arguments")
-			}
-			name, _ := receiver.Fields["name"]
-			return Bool(name.Kind == ValueString && isCustomObjectLikeName(name.Text)), receiver, false, true, nil
-		case "isCustomSetting":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.isCustomSetting expects 0 arguments")
-			}
-			return receiver.Fields["customSetting"], receiver, false, true, nil
-		case "isDeprecatedAndHidden", "isFeedEnabled", "isMergeable", "isMruEnabled", "isUndeletable":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.DescribeSObjectResult.%s expects 0 arguments", method)
-			}
-			if method == "isUndeletable" {
-				user := vm.executionUser
-				if vm.testContext != nil && vm.testContext.CurrentUser.Kind != "" {
-					user = vm.testContext.CurrentUser
-				}
-				if name := receiver.Fields["name"]; name.Kind == ValueString && vm.ordinaryCustomEvent(name.Text) {
-					return Bool(false), receiver, false, true, nil
-				} else if name.Kind == ValueString &&
-					(vm.profileHasCapturedAccountLicenseRestriction(stringField(user, "ProfileId"), name.Text) ||
-						vm.undeletableFollowsDeletable(user)) {
-					if !vm.currentUserObjectPermission(name.Text, "isDeletable") {
-						return Bool(false), receiver, false, true, nil
-					}
-				}
-			}
-			field := methodDescribeBoolField(method)
-			if value, ok := receiver.Fields[field]; ok && value.Kind == ValueBool {
-				return value, receiver, false, true, nil
-			}
-			return Bool(false), receiver, false, true, nil
-		}
-	case "Schema.RecordTypeInfo", "RecordTypeInfo":
-		switch method {
-		case "getName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.RecordTypeInfo.getName expects 0 arguments")
-			}
-			return receiver.Fields["name"], receiver, false, true, nil
-		case "getDeveloperName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.RecordTypeInfo.getDeveloperName expects 0 arguments")
-			}
-			return receiver.Fields["developerName"], receiver, false, true, nil
-		case "getRecordTypeId":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.RecordTypeInfo.getRecordTypeId expects 0 arguments")
-			}
-			return receiver.Fields["recordTypeId"], receiver, false, true, nil
-		case "isAvailable":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.RecordTypeInfo.isAvailable expects 0 arguments")
-			}
-			return receiver.Fields["available"], receiver, false, true, nil
-		case "isDefaultRecordTypeMapping":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.RecordTypeInfo.isDefaultRecordTypeMapping expects 0 arguments")
-			}
-			return receiver.Fields["default"], receiver, false, true, nil
-		case "isMaster":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.RecordTypeInfo.isMaster expects 0 arguments")
-			}
-			return receiver.Fields["master"], receiver, false, true, nil
-		case "isActive":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.RecordTypeInfo.isActive expects 0 arguments")
-			}
-			return receiver.Fields["active"], receiver, false, true, nil
-		}
 	case "SObjectAccessDecision":
 		switch method {
 		case "getRecords":
@@ -3592,57 +3057,8 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			}
 			return typedSet("Set<Integer>"), receiver, false, true, nil
 		}
-	case "Schema.ChildRelationship", "ChildRelationship":
-		switch method {
-		case "getRelationshipName":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.ChildRelationship.getRelationshipName expects 0 arguments")
-			}
-			return receiver.Fields["relationshipName"], receiver, false, true, nil
-		case "getField":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.ChildRelationship.getField expects 0 arguments")
-			}
-			return receiver.Fields["field"], receiver, false, true, nil
-		case "getChildSObject":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.ChildRelationship.getChildSObject expects 0 arguments")
-			}
-			return receiver.Fields["childSObject"], receiver, false, true, nil
-		case "isCascadeDelete":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.ChildRelationship.isCascadeDelete expects 0 arguments")
-			}
-			return receiver.Fields["cascadeDelete"], receiver, false, true, nil
-		case "isRestrictedDelete":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.ChildRelationship.isRestrictedDelete expects 0 arguments")
-			}
-			return receiver.Fields["restrictedDelete"], receiver, false, true, nil
-		case "isDeprecatedAndHidden":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.ChildRelationship.isDeprecatedAndHidden expects 0 arguments")
-			}
-			return receiver.Fields["deprecatedAndHidden"], receiver, false, true, nil
-		case "getJunctionIdListNames":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.ChildRelationship.getJunctionIdListNames expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["junctionIdListNames"]; ok {
-				return privateDescribeCollection(value), receiver, false, true, nil
-			}
-			return typedList("List<String>"), receiver, false, true, nil
-		case "getJunctionReferenceTo":
-			if len(args) != 0 {
-				return Null, receiver, false, true, fmt.Errorf("Schema.ChildRelationship.getJunctionReferenceTo expects 0 arguments")
-			}
-			if value, ok := receiver.Fields["junctionReferenceTo"]; ok {
-				return privateDescribeCollection(value), receiver, false, true, nil
-			}
-			return typedList("List<Schema.SObjectType>"), receiver, false, true, nil
-		}
 	case "HttpRequest":
-		method = canonicalStdlibMemberName(method, "setEndpoint", "getEndpoint", "setMethod", "getMethod", "setBody", "setBodyAsBlob", "setBodyDocument", "getBodyDocument", "setClientCertificateName", "setClientCertificate", "setHeader", "getHeaderKeys", "getHeader", "setCompressed", "getCompressed", "setTimeout", "getTimeout", "getBody", "getBodyAsBlob", "toString")
+		method = httpRequestMemberNames.canonical(method)
 		switch method {
 		case "setEndpoint", "setMethod", "setTimeout", "setCompressed", "setClientCertificateName", "setHeader", "getHeader":
 			if err := httpNullArgument(args); err != nil {
@@ -3802,7 +3218,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			return httpBodyBlob(receiver), receiver, false, true, nil
 		}
 	case "HttpResponse":
-		method = canonicalStdlibMemberName(method, "setBody", "setBodyAsBlob", "getBody", "getBodyAsBlob", "getBodyDocument", "getXmlStreamReader", "setStatusCode", "setStatus", "getStatus", "setHeader", "getHeaderKeys", "getHeader", "getStatusCode", "toString")
+		method = httpResponseMemberNames.canonical(method)
 		switch method {
 		case "setStatusCode", "setStatus", "setHeader":
 			if err := httpNullArgument(args); err != nil {
@@ -4235,7 +3651,8 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 					}
 				}
 			}
-			for name, value := range opaqueInputs {
+			for _, name := range slices.Sorted(maps.Keys(opaqueInputs)) {
+				value := opaqueInputs[name]
 				// The storage-backed Flow frame cannot mutate Apex-defined values.
 				// Preserve the exact input object so Apex callers observe the same
 				// round-trip behavior as Salesforce for unchanged input variables.
@@ -4283,20 +3700,16 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 				if value, ok := outputs.Map[mapKey(args[0])]; ok {
 					return value, receiver, false, true, nil
 				}
-				for key, stored := range outputs.MapKeys {
-					if stored.Kind == ValueString && strings.EqualFold(stored.Text, args[0].Text) {
-						return outputs.Map[key], receiver, false, true, nil
-					}
+				if value, ok := flowInterviewNamedValue(outputs, args[0].Text); ok {
+					return value, receiver, false, true, nil
 				}
 			}
 			if variables, ok := receiver.Fields["variables"]; ok && variables.Kind == ValueMap {
 				if value, ok := variables.Map[mapKey(args[0])]; ok {
 					return value, receiver, false, true, nil
 				}
-				for key, stored := range variables.MapKeys {
-					if stored.Kind == ValueString && strings.EqualFold(stored.Text, args[0].Text) {
-						return variables.Map[key], receiver, false, true, nil
-					}
+				if value, ok := flowInterviewNamedValue(variables, args[0].Text); ok {
+					return value, receiver, false, true, nil
 				}
 			}
 			return Null, receiver, false, true, nil
@@ -4376,7 +3789,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 		}
 		return callMultiStaticResourceCalloutMockMember(receiver, method, args)
 	case "PageReference":
-		method = canonicalStdlibMemberName(method, "getContent", "getContentAsPDF", "getUrl", "getAnchor", "setAnchor", "setRedirect", "getRedirect", "getRedirectCode", "setRedirectCode", "getParameters", "getHeaders", "getCookies", "setCookies")
+		method = pageReferenceMemberNames.canonical(method)
 		switch method {
 		case "getContent", "getContentAsPDF":
 			if len(args) != 0 {
@@ -5495,7 +4908,7 @@ func (vm *VM) callTypeObjectMember(receiver Value, method string, args []Value, 
 		if strings.EqualFold(canonicalRuntimePlatformType(target), "Object") || vm.rawListReflectionCandidate(source, target) {
 			return Bool(true), true, nil
 		}
-		return Bool(vm.typeMatches(source, target, make(map[string]bool))), true, nil
+		return Bool(vm.typeMatches(source, target, nil)), true, nil
 	}
 	return Null, false, nil
 }
@@ -5562,7 +4975,7 @@ func (vm *VM) isPassivePlatformDTOType(typeName string) bool {
 	if typeName == "" || !strings.Contains(typeName, ".") {
 		return false
 	}
-	if generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName)); ok {
+	if generated, ok := lookupGeneratedPlatformTypeNamed(typeName); ok {
 		if safeSchemaPassiveDTOTypeName(generated.Name) {
 			return true
 		}
@@ -6355,6 +5768,38 @@ func (vm *VM) sObjectTypeDescribeShouldUseLocalName(typeName string) bool {
 	return strings.EqualFold(namespace, strings.TrimSpace(vm.Org.Namespace))
 }
 
+func (vm *VM) traceObjectDescribe(result *Result, object string) {
+	appendTraceLazy(result, "apex.describe.sobject", "apex.describe", func() map[string]any {
+		return vm.traceDescribeArgs("SObjectType.getDescribe", map[string]any{
+			trace.ArgObject: object,
+		})
+	})
+}
+
+// namedObjectDescribe returns the describe of an object, and its local name when
+// the calling context reads that one.
+func (vm *VM) namedObjectDescribe(object string, definition storage.ObjectDefinition) (describe Value, nameOverride string) {
+	describe = vm.describeSObjectValue(object, definition)
+	if vm.sObjectTypeDescribeShouldUseLocalName(object) {
+		if name, ok := describe.Fields["name"]; ok && name.Kind == ValueString {
+			nameOverride = localSchemaName(name.Text)
+		}
+	}
+	return describe, nameOverride
+}
+
+func (vm *VM) verifyKeptObjectDescribe(token Value, name string, kept describedObject) {
+	object, definition, ok := vm.describeInventoryTokenDefinition(token, name)
+	if !ok || object != kept.name {
+		panic(verificationFault("kept describe of " + name + " is of " + kept.name + ", again " + object))
+	}
+	again, nameOverride := vm.namedObjectDescribe(object, definition)
+	if nameOverride != "" {
+		again = overlaySObjectDescribe(again, nameOverride, "")
+	}
+	verifyKeptDescribe(name, kept.describe, again, nil)
+}
+
 func (vm *VM) callSObjectTypeDescribe(receiver Value, args []Value, result *Result, borrow bool) (Value, Value, bool, bool, error) {
 	if len(args) > 1 {
 		return Null, receiver, false, true, fmt.Errorf("Schema.SObjectType.getDescribe expects 0 or 1 arguments")
@@ -6366,6 +5811,26 @@ func (vm *VM) callSObjectTypeDescribe(receiver Value, args []Value, result *Resu
 	if !ok || objectValue.Kind != ValueString {
 		return Null, receiver, false, true, fmt.Errorf("Schema.SObjectType token missing object")
 	}
+	optionOverride := ""
+	if len(args) == 1 && args[0].Text != "" {
+		optionOverride = strings.ToUpper(args[0].Text)
+	}
+	answers := vm.describeAnswersNow()
+	if answers != nil && optionOverride == "" {
+		if kept, ok := answers.objects[objectValue.Text]; ok {
+			if verifyKeptDescribes {
+				vm.verifyKeptObjectDescribe(receiver, objectValue.Text, kept)
+			}
+			vm.traceObjectDescribe(result, kept.name)
+			describe := kept.describe
+			if borrow {
+				describe.Ref = newValueRef()
+			} else {
+				describe = overlaySObjectDescribe(describe, "", "")
+			}
+			return describe, receiver, false, true, nil
+		}
+	}
 	objectName, definition, ok := vm.describeInventoryTokenDefinition(receiver, objectValue.Text)
 	if !ok {
 		if !receiver.Fields[platformChildDescribeToken].Bool {
@@ -6376,21 +5841,14 @@ func (vm *VM) callSObjectTypeDescribe(receiver Value, args []Value, result *Resu
 		objectName = objectValue.Text
 		definition = storage.ObjectDefinition{APIName: objectName}
 	}
-	appendTraceLazy(result, "apex.describe.sobject", "apex.describe", func() map[string]any {
-		return vm.traceDescribeArgs("SObjectType.getDescribe", map[string]any{
-			trace.ArgObject: objectName,
-		})
-	})
-	describe := vm.describeSObjectValue(objectName, definition)
-	optionOverride := ""
-	if len(args) == 1 && args[0].Text != "" {
-		optionOverride = strings.ToUpper(args[0].Text)
-	}
-	nameOverride := ""
-	if vm.sObjectTypeDescribeShouldUseLocalName(objectName) {
-		if name, ok := describe.Fields["name"]; ok && name.Kind == ValueString {
-			nameOverride = localSchemaName(name.Text)
+	vm.traceObjectDescribe(result, objectName)
+	describe, nameOverride := vm.namedObjectDescribe(objectName, definition)
+	if ok && answers != nil && keepsObjectDescribe(objectName, definition) && keepsObjectDescribe(objectValue.Text, definition) {
+		kept := describedObject{name: objectName, describe: describe}
+		if nameOverride != "" && nameOverride != describe.Fields["name"].Text {
+			kept.describe = overlaySObjectDescribe(describe, nameOverride, "")
 		}
+		answers.objects[objectValue.Text] = kept
 	}
 	if borrow && ok && optionOverride == "" && (nameOverride == "" || nameOverride == describe.Fields["name"].Text) {
 		describe.Ref = newValueRef()
@@ -6404,9 +5862,9 @@ func (vm *VM) callSObjectTypeDescribe(receiver Value, args []Value, result *Resu
 }
 
 // callSObjectFieldDescribe keeps eager and temporary reads on the same validation,
-// correction and tracing path. borrow is only for the proven built-in scalar
-// chain in eval; no caller may publish the borrowed describe itself.
-func (vm *VM) callSObjectFieldDescribe(receiver Value, args []Value, result *Result, borrow bool) (Value, Value, bool, bool, error) {
+// correction and tracing path. Every caller shares the fields of the result, so
+// a temporary read has nothing to save by saying so.
+func (vm *VM) callSObjectFieldDescribe(receiver Value, args []Value, result *Result, _ bool) (Value, Value, bool, bool, error) {
 	if len(args) > 1 {
 		return Null, receiver, false, true, fmt.Errorf("Schema.SObjectField.getDescribe expects 0 or 1 arguments")
 	}
@@ -6421,11 +5879,46 @@ func (vm *VM) callSObjectFieldDescribe(receiver Value, args []Value, result *Res
 	if !ok || fieldValue.Kind != ValueString {
 		return Null, receiver, false, true, fmt.Errorf("Schema.SObjectField token missing field")
 	}
+	key := describedField{objectValue.Text, fieldValue.Text}
+	var answers *describeAnswers
+	// Two marked tokens get answers of their own.
+	if !receiver.Fields["__plainDeveloperTier"].Bool && !receiver.Fields[platformChildDescribeToken].Bool {
+		answers = vm.describeAnswersNow()
+	}
+	describe, kept := Null, false
+	if answers != nil {
+		describe, kept = answers.fields[key]
+	}
+	if !kept || verifyKeptDescribes {
+		again, err := vm.describeFieldToken(receiver, objectValue, fieldValue)
+		if kept {
+			verifyKeptDescribe(key.object+"."+key.field, describe, again, err)
+		} else if err != nil {
+			return Null, receiver, false, true, err
+		} else if describe = again; answers != nil && keepsFieldDescribe(vm.Org.Namespace, key.object, key.field) {
+			answers.fields[key] = describe
+		}
+	}
+	// Callers share the fields of one result. Nothing in Apex writes them; code
+	// of this package that does takes a copy first (detachSharedFields).
+	describe.Ref, describe.fieldsShared = newValueRef(), true
+	appendTraceLazy(result, "apex.describe.field", "apex.describe", func() map[string]any {
+		return vm.traceDescribeArgs("SObjectField.getDescribe", map[string]any{
+			trace.ArgObject: objectValue.Text,
+			trace.ArgField:  fieldValue.Text,
+		})
+	})
+	return describe, receiver, false, true, nil
+}
+
+// describeFieldToken works out the describe of a field token, with corrections
+// for system fields and names the result lacks.
+func (vm *VM) describeFieldToken(receiver, objectValue, fieldValue Value) (Value, error) {
 	var describe Value
 	var err error
 	if receiver.Fields["__plainDeveloperTier"].Bool {
 		if (apexversion.Range{Since: 50, Until: 53}).Allows(vm.currentSourceExecutionPolicy().APIVersion) {
-			return Null, receiver, false, true, newExceptionError("SObjectException", "Field "+objectValue.Text+"."+fieldValue.Text+" is inaccessible in this context")
+			return Null, newExceptionError("SObjectException", "Field "+objectValue.Text+"."+fieldValue.Text+" is inaccessible in this context")
 		}
 		describe, err = vm.describePlainDeveloperTier(objectValue.Text)
 	} else {
@@ -6440,12 +5933,10 @@ func (vm *VM) callSObjectFieldDescribe(receiver Value, args []Value, result *Res
 		}
 	}
 	if err != nil {
-		return Null, receiver, false, true, err
+		return Null, err
 	}
-	// A nonescaping scalar chain borrows the template until a correction writes.
-	// Preserve the header identity allocation even when no Fields copy is needed.
+	// The result shares the fields of the template until a correction writes.
 	templateFields := describe.Fields
-	describe.Ref = newValueRef()
 	private := false
 	ensurePrivate := func() {
 		if !private {
@@ -6459,9 +5950,6 @@ func (vm *VM) callSObjectFieldDescribe(receiver Value, args []Value, result *Res
 			}
 			private = true
 		}
-	}
-	if !borrow {
-		ensurePrivate()
 	}
 	if systemField, ok := syntheticSObjectSystemField(fieldValue.Text); ok {
 		if _, ok := describe.Fields["type"]; !ok {
@@ -6499,13 +5987,7 @@ func (vm *VM) callSObjectFieldDescribe(receiver Value, args []Value, result *Res
 			describe.Fields["soapType"] = schemaSOAPTypeValue(displayType)
 		}
 	}
-	appendTraceLazy(result, "apex.describe.field", "apex.describe", func() map[string]any {
-		return vm.traceDescribeArgs("SObjectField.getDescribe", map[string]any{
-			trace.ArgObject: objectValue.Text,
-			trace.ArgField:  fieldValue.Text,
-		})
-	})
-	return describe, receiver, false, true, nil
+	return describe, nil
 }
 
 // missingCertificateMessage is the stable prefix of the native message; the

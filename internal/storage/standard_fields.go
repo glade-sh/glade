@@ -1169,8 +1169,9 @@ func isKnownStandardObjectExact(objectName string) bool {
 }
 
 // knownStandardObjectMemo remembers ResolveKnownStandardObjectName answers by
-// trimmed spelling. Everything the lookup reads is embedded, generated or
-// built once per process, so a remembered answer equals a fresh one. The VM
+// trimmed spelling. The key is all the answer depends on: everything else the
+// lookup reads is embedded, generated or built once per process, so a
+// remembered answer equals a fresh one. The VM
 // asks the same handful of class names on every static call, and since the
 // feature-describe catalog joined the name resolution (v0.3.5 b5b9features)
 // each miss walks several catalogs; the memo keeps that walk to one per
@@ -1178,11 +1179,7 @@ func isKnownStandardObjectExact(objectName string) bool {
 // object once, which would fill a fixed-size memo before the first Apex call,
 // so a full memo is cleared and the names in use are retained again. Memory
 // stays bounded by the limit; a spelling asked twice in a row is served once.
-var knownStandardObjectMemo struct {
-	names sync.Map
-	mu    sync.Mutex
-	count int
-}
+var knownStandardObjectMemo nameCache[string, knownStandardObjectResult]
 
 // Published after catalog initialization; entries refer only to embedded names.
 var knownStandardObjectExactNames atomic.Pointer[map[string]string]
@@ -1196,33 +1193,32 @@ type knownStandardObjectResult struct {
 
 func ResolveKnownStandardObjectName(objectName string) (string, bool) {
 	objectName = strings.TrimSpace(objectName)
+	// The exact catalog names are in the published map, so most lookups are
+	// this one.
+	if result, ok := knownStandardObjectMemo.load(objectName); ok {
+		if verifyNameCaches {
+			if canonical, found := resolveKnownStandardObjectName(objectName); canonical != result.canonical || found != result.ok {
+				panic("storage: the remembered standard object of " + objectName + " differs")
+			}
+		}
+		return result.canonical, result.ok
+	}
 	if exact := knownStandardObjectExactNames.Load(); exact != nil {
 		if canonical, ok := (*exact)[objectName]; ok {
 			return canonical, true
 		}
 	}
-	if cached, ok := knownStandardObjectMemo.names.Load(objectName); ok {
-		result := cached.(knownStandardObjectResult)
-		return result.canonical, result.ok
-	}
 	canonical, ok := resolveKnownStandardObjectNameUncached(objectName)
-	knownStandardObjectMemo.mu.Lock()
-	if knownStandardObjectMemo.count >= knownStandardObjectMemoLimit {
-		knownStandardObjectMemo.names.Clear()
-		knownStandardObjectMemo.count = 0
+	key, result := strings.Clone(objectName), knownStandardObjectResult{canonical: canonical, ok: ok}
+	if !knownStandardObjectMemo.store(key, result, knownStandardObjectMemoLimit) {
+		knownStandardObjectMemo.clear()
+		knownStandardObjectMemo.store(key, result, knownStandardObjectMemoLimit)
 	}
-	if _, loaded := knownStandardObjectMemo.names.LoadOrStore(strings.Clone(objectName), knownStandardObjectResult{canonical: canonical, ok: ok}); !loaded {
-		knownStandardObjectMemo.count++
-	}
-	knownStandardObjectMemo.mu.Unlock()
 	return canonical, ok
 }
 
 func resetKnownStandardObjectMemo() {
-	knownStandardObjectMemo.mu.Lock()
-	knownStandardObjectMemo.names.Clear()
-	knownStandardObjectMemo.count = 0
-	knownStandardObjectMemo.mu.Unlock()
+	knownStandardObjectMemo.clear()
 }
 
 // knownStandardObjectResolves counts uncached resolutions; a test bounds it.
@@ -1230,6 +1226,10 @@ var knownStandardObjectResolves atomic.Uint64
 
 func resolveKnownStandardObjectNameUncached(objectName string) (string, bool) {
 	knownStandardObjectResolves.Add(1)
+	return resolveKnownStandardObjectName(objectName)
+}
+
+func resolveKnownStandardObjectName(objectName string) (string, bool) {
 	objectName = strings.TrimSpace(objectName)
 	if isKnownStandardObjectExact(objectName) {
 		return objectName, true
@@ -1261,12 +1261,15 @@ func initKnownStandardObjectCache() {
 		knownStandardObjectCache.names = out
 		knownStandardObjectCache.canonicalByLC = canonicalByLC
 		exact := make(map[string]string, len(out))
+		seed := make(map[string]knownStandardObjectResult, len(out))
 		for _, name := range out {
 			if name != "" && canonicalByLC[standardObjectLookupKey(name)] == name {
 				exact[name] = name
+				seed[name] = knownStandardObjectResult{canonical: name, ok: true}
 			}
 		}
 		knownStandardObjectExactNames.Store(&exact)
+		knownStandardObjectMemo.setSeed(seed)
 	})
 }
 

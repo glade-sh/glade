@@ -881,8 +881,10 @@ func (vm *VM) clearMetadataCaches() {
 // holders keep their values; old shared field wrappers still need the first-exit
 // privatization registry until those holders are no longer reachable.
 func (vm *VM) discardMetadataCaches() {
+	vm.dropTypeContexts()
 	vm.describeCache = make(map[describeCacheKey]Value)
 	vm.fieldDescribeCache = make(map[describeCacheKey]Value)
+	vm.dropKeptDescribes()
 	vm.userLocaleDescribePinned = false
 	vm.describeDefCache = make(map[string]storage.ObjectDefinition)
 	vm.describeShare = nil
@@ -900,6 +902,7 @@ func (vm *VM) discardMetadataCaches() {
 	vm.plainGlobalProjection = nil
 	vm.globalDescribeProjectionKeys = nil
 	vm.globalDescribeKeysVerified = globalDescribeKeysVerifiedMemo{}
+	vm.globalDescribeKeySize = globalDescribeKeySizeMemo{}
 	vm.describeTabsCache = nil
 	vm.childDescribePlan = nil
 	vm.preparedChildTargets = nil

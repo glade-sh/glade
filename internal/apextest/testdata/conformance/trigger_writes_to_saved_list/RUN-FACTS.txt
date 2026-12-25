@@ -1,0 +1,11 @@
+capture: trigger_writes_to_saved_list, 2026-12-24
+apis: 50.0 62.0 67.0 68.0; classes, triggers and tests saved at the version in org.tsv, read back from ApexClass and ApexTrigger; anonymous sent with that version
+orgs: two; each test and anonymous run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest, anonymous where listed, deploy for a class the org refused (line:column and message)
+outcome: the message of the failed assertion, one labelled line per case
+wish: W35
+names: statement, records in the list, t the record the trigger writes to, c the trigger call that writes; Partial allOrNone false, Refused the trigger refuses row 0, After the after-trigger writes; Replace, Add, Remove, Clear change the list, not the record
+has: what Trigger.new or Trigger.old shows of that record; null null: Description and Phone
+TwOwnT: the trigger assigns another list or record to the static, field or property that the statement saves
+gaps.tsv: the answers of Glade 0.5.1 that differ; (rows): the test ended before its rows were there; by chance: they change from run to run, the texts are those seen

@@ -38,7 +38,7 @@ func (a *Analyzer) dependencyGateMissingSObjectTypeDiagnostic(typ typesys.TypeSy
 			}, true
 		}
 	}
-	customSuffix := strings.HasSuffix(strings.ToLower(root), "__c")
+	customSuffix := semaHasLowerSuffix(root, "__c")
 	if !dotted || !strings.EqualFold(field, "SObjectType") || !customSuffix || strings.Count(root, "__") != 1 {
 		return diagnostic.Diagnostic{}, false
 	}
@@ -46,7 +46,7 @@ func (a *Analyzer) dependencyGateMissingSObjectTypeDiagnostic(typ typesys.TypeSy
 		return diagnostic.Diagnostic{}, false
 	}
 	resolved := resolveNestedTypeName(model, typ.Name, root)
-	if _, known := model.lookup(normalizeName(resolved)); known || a.hasKnown(root) {
+	if known := model.has(normalizeName(resolved)); known || a.hasKnown(root) {
 		return diagnostic.Diagnostic{}, false
 	}
 	at, end, found := semaIRNameSpan(source, start, name)

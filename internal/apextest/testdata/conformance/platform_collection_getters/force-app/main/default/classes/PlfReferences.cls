@@ -1,0 +1,3 @@
+public class PlfReferences {
+    public static String run() { List<String> t = new List<String>(); List<Schema.SObjectType> one = Contact.AccountId.getDescribe().getReferenceTo(); Integer n = one.size(); try { one.clear(); t.add('changed=' + (one.size() != n)); } catch (Exception e) { t.add('change=' + e.getTypeName() + ' ' + e.getMessage()); } t.add('secondUnchanged=' + (Contact.AccountId.getDescribe().getReferenceTo().size() == n)); t.add('same=' + ((Object) Contact.AccountId.getDescribe().getReferenceTo() === (Object) Contact.AccountId.getDescribe().getReferenceTo())); return String.join(t, ' '); }
+}

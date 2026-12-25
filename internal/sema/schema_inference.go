@@ -1,6 +1,8 @@
 package sema
 
 import (
+	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -29,6 +31,7 @@ func enrichIndexWithProjectReferencedSchemaFieldsWithSources(index typesys.Index
 	ctx.orgShapeFeatures = index.OrgShapeFeatures
 	ctx.customSchemaClosed = index.CustomSchemaClosed
 	seenSources := make(map[string]bool)
+	var first []typesys.TypeSymbol // one type of each source
 	for _, typ := range index.Types {
 		if skipProjectDiagnosticType(typ) || typ.File == "" {
 			continue
@@ -38,11 +41,20 @@ func enrichIndexWithProjectReferencedSchemaFieldsWithSources(index typesys.Index
 			continue
 		}
 		seenSources[sourceKey] = true
-		facts, ok := sources.factsForType(typ)
-		if !ok {
-			continue
+		first = append(first, typ)
+	}
+	if ctx.inferObjectReferences {
+		for _, typ := range first {
+			if facts, ok := sources.factsForType(typ); ok {
+				semaProjectReferencedSchemaFieldsFromFacts(ctx, facts)
+			}
 		}
-		semaProjectReferencedSchemaFieldsFromFacts(ctx, facts)
+	} else {
+		for _, mentions := range semaSchemaMentionsOf(ctx, first, sources) {
+			if mentions != nil {
+				semaReplaySchemaMentions(ctx, mentions)
+			}
+		}
 	}
 	for _, mask := range index.Objects {
 		if !mask.WithheldFieldsOnly {
@@ -267,6 +279,10 @@ type semaProjectReferencedSchemaContext struct {
 	// lookups remembers what a name found, until an object is added. The
 	// variable scan asks for the word in front of every variable.
 	lookups map[string]semaProjectReferencedSchemaLookup
+	// settled holds the references that changed nothing, with the number of
+	// objects at that time. A context only ever adds objects, behind the ones
+	// it has, so a number stands for one list.
+	settled map[semaProjectReferencedSchemaFieldReference]int
 	// ownedFields marks objects whose Fields slice this context has copied.
 	// The incoming index is shared, so the first write to an object clones it.
 	ownedFields map[int]bool
@@ -952,6 +968,15 @@ func semaRecordProjectReferencedSchemaField(ctx *semaProjectReferencedSchemaCont
 
 func semaRecordProjectReferencedSchemaFieldWithType(ctx *semaProjectReferencedSchemaContext, objectName, fieldName, fieldType string) {
 	fieldName = strings.TrimSpace(fieldName)
+	// Most references repeat one that found its field. The field stays, and a
+	// type it was given stays, so the repetition finds and changes nothing.
+	reference := semaProjectReferencedSchemaFieldReference{objectName, fieldName, fieldType}
+	if objects, ok := ctx.settled[reference]; ok && objects == len(ctx.objects) {
+		if semaRepeatNameAnswers {
+			ctx.repeatSettled(reference)
+		}
+		return
+	}
 	if semaSkipProjectReferencedSchemaField(fieldName) {
 		return
 	}
@@ -973,8 +998,16 @@ func semaRecordProjectReferencedSchemaFieldWithType(ctx *semaProjectReferencedSc
 	for _, field := range ctx.objects[idx].Fields {
 		if semaProjectReferencedSchemaAPINamesMatch(ctx.namespace, field.Name, fieldName) || semaProjectReferencedSchemaAPINamesMatch(ctx.namespace, field.RelationshipName, fieldName) {
 			if fieldType != "" {
+				before := len(ctx.objects[idx].Fields)
 				ctx.objects[idx].Fields = semaProjectReferencedUpsertSchemaField(ctx.ownFields(idx), schema.Field{Name: fieldName, Type: fieldType, TypeGuessed: guessed})
+				if len(ctx.objects[idx].Fields) != before {
+					return
+				}
 			}
+			if ctx.settled == nil {
+				ctx.settled = make(map[semaProjectReferencedSchemaFieldReference]int)
+			}
+			ctx.settled[reference] = len(ctx.objects)
 			return
 		}
 	}
@@ -988,6 +1021,21 @@ func semaRecordProjectReferencedSchemaFieldWithType(ctx *semaProjectReferencedSc
 		fieldType = "Any"
 	}
 	ctx.objects[idx].Fields = semaProjectReferencedUpsertSchemaField(ctx.ownFields(idx), schema.Field{Name: fieldName, Type: fieldType, TypeGuessed: guessed})
+}
+
+// repeatSettled records a settled reference again and panics if that changes
+// something. The tests of this package do it for every one.
+func (ctx *semaProjectReferencedSchemaContext) repeatSettled(reference semaProjectReferencedSchemaFieldReference) {
+	idx, found := ctx.schemaObjectIndex(reference.objectName, false)
+	if !found {
+		panic(fmt.Sprintf("the object of the settled field %+v is unknown", reference))
+	}
+	objects, fields := len(ctx.objects), slices.Clone(ctx.objects[idx].Fields)
+	delete(ctx.settled, reference)
+	semaRecordProjectReferencedSchemaFieldWithType(ctx, reference.objectName, reference.fieldName, reference.fieldType)
+	if len(ctx.objects) != objects || !reflect.DeepEqual(ctx.objects[idx].Fields, fields) {
+		panic(fmt.Sprintf("the settled field %+v changes its object", reference))
+	}
 }
 
 func semaRecordProjectReferencedLookupSchemaField(ctx *semaProjectReferencedSchemaContext, objectName, fieldName, parentObjectName string) {
@@ -1067,7 +1115,7 @@ func semaProjectReferencedSchemaFieldTypeFromValue(value string) string {
 		return "Text"
 	case strings.EqualFold(value, "true"), strings.EqualFold(value, "false"):
 		return "Checkbox"
-	case decimalLiteralPattern.MatchString(value), intLiteralPattern.MatchString(value):
+	case semaDecimalLiteral(value), semaIntLiteral(value):
 		return "Number"
 	case !strings.Contains(value, "("):
 		return ""

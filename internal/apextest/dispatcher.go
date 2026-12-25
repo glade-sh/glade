@@ -29,6 +29,10 @@ type classDispatcher struct {
 	heap      classScoreHeap
 	closed    bool
 	remaining int
+	// workers counts the method workers of all running classes, one of them for
+	// each class. changed is closed when one of them stops or the queue empties.
+	workers int
+	changed chan struct{}
 }
 
 func newClassDispatcher(classOrder []string, costHints, durationHints map[string]int64) *classDispatcher {
@@ -120,7 +124,61 @@ func (d *classDispatcher) next() (string, bool) {
 		return "", false
 	}
 	top := heap.Pop(&d.heap).(*classScore)
+	d.workers++
+	if d.heap.Len() == 0 {
+		d.notifyLocked()
+	}
 	return top.name, true
+}
+
+// takeWorker lets a class start one more method worker of its own share when
+// fewer than capacity are at work. Another class may have taken that share
+// while this one was in its setup.
+func (d *classDispatcher) takeWorker(capacity int) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.workers >= capacity {
+		return false
+	}
+	d.workers++
+	return true
+}
+
+// takeIdleWorker lets a running class start one more method worker when fewer
+// than capacity are at work and no class is waiting for one.
+func (d *classDispatcher) takeIdleWorker(capacity int) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.heap.Len() != 0 || d.workers >= capacity {
+		return false
+	}
+	d.workers++
+	return true
+}
+
+func (d *classDispatcher) releaseWorker() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.workers--
+	d.notifyLocked()
+}
+
+// workerChange returns a channel that closes when takeIdleWorker may answer
+// differently. Get it before asking.
+func (d *classDispatcher) workerChange() <-chan struct{} {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.changed == nil {
+		d.changed = make(chan struct{})
+	}
+	return d.changed
+}
+
+func (d *classDispatcher) notifyLocked() {
+	if d.changed != nil {
+		close(d.changed)
+		d.changed = nil
+	}
 }
 
 // recordObserved is informational; the class has already been dispatched.
@@ -131,6 +189,8 @@ func (d *classDispatcher) recordObserved(name string, durationMS int64) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.remaining--
+	d.workers--
+	d.notifyLocked()
 	if d.remaining <= 0 {
 		d.closed = true
 		d.cond.Broadcast()

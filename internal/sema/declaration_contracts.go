@@ -35,7 +35,7 @@ func declarationFromParsedSource(typ typesys.TypeSymbol) bool {
 		return false
 	}
 	// Flow interview symbols are synthesized from metadata, not Apex declarations.
-	return !strings.HasSuffix(strings.ToLower(typ.File), ".flow-meta.xml")
+	return !semaHasLowerSuffix(typ.File, ".flow-meta.xml")
 }
 
 func declarationIdentityDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnostic {

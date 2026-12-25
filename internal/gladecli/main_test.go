@@ -9,6 +9,7 @@ import (
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testutil/testshard"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // GLADE_GLADECLI_SHARD=i/n runs shard i of n of this package's top-level tests
@@ -34,9 +35,17 @@ func TestMain(m *testing.M) {
 	}
 	cleanupPrivateTemp := preparePrivateTestTemp()
 	restoreDiskCache := apextest.DisableDiskCacheForTesting()
+	vm.SetTypeContextVerification(true)
+	vm.SetKeptDescribeVerification(true)
+	vm.SetRecordPathVerification(true)
+	vm.SetMemberRouteVerification(true)
 	code := m.Run()
 	if stale := storage.StaleSharedDefinition(); stale != "" {
 		fmt.Fprintf(os.Stderr, "gladecli: a test changed the shared definition %s\n", stale)
+		code = 1
+	}
+	for _, fault := range storage.TakeRecordsTokenFaults() {
+		fmt.Fprintf(os.Stderr, "gladecli: %s\n", fault)
 		code = 1
 	}
 	restoreDiskCache()

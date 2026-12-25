@@ -1,0 +1,125 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	runs
+CrnNotesNewTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTouchedTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTouchedTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTouchedTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTouchedTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTouchedTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTouchedTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTouchedTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTouchedTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesListedTest	50.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesListedTest	62.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesListedTest	67.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesListedTest	68.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	68.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersNewTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	50.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersNewTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	62.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersNewTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	67.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersNewTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	68.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersReadTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	50.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersReadTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	62.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersReadTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	67.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersReadTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	68.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersNewTouchedTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	50.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersNewTouchedTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	62.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersNewTouchedTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	67.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersNewTouchedTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	68.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersReadTouchedTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	50.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersReadTouchedTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	62.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersReadTouchedTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	67.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersReadTouchedTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AssessmentQuestionResponses for Contact	68.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersListedTest	50.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	50.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersListedTest	62.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	62.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersListedTest	67.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	67.0	n/a	n/a	a1 a2 b1 b2
+CrnAnswersListedTest	68.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTouchedTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTouchedTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTouchedTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTouchedTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTouchedTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTouchedTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTouchedTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTouchedTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsListedTest	50.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CaseComments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsListedTest	62.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CaseComments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsListedTest	67.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CaseComments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsListedTest	68.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CaseComments	68.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesNewTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesNewTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesNewTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesNewTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesReadTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.CombinedAttachments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesReadTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.CombinedAttachments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesReadTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.CombinedAttachments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesReadTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.CombinedAttachments	68.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesNewTouchedTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesNewTouchedTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesNewTouchedTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesNewTouchedTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesReadTouchedTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.CombinedAttachments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesReadTouchedTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.CombinedAttachments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesReadTouchedTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.CombinedAttachments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesReadTouchedTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.CombinedAttachments	68.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesListedTest	50.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CombinedAttachments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesListedTest	62.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CombinedAttachments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesListedTest	67.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CombinedAttachments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnFilesListedTest	68.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CombinedAttachments	68.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsNewTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsNewTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsNewTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsNewTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsReadTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	50.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsReadTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	62.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsReadTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	67.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsReadTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	68.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsNewTouchedTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsNewTouchedTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsNewTouchedTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsNewTouchedTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsReadTouchedTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	50.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsReadTouchedTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	62.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsReadTouchedTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	67.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsReadTouchedTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	68.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsListedTest	50.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true AccountId=Contacts	50.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsListedTest	62.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true AccountId=Contacts	62.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsListedTest	67.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true AccountId=Contacts	67.0	n/a	n/a	a1 a2 b1 b2
+CrnContactsListedTest	68.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true AccountId=Contacts	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingNewTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingNewTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingNewTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingNewTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingReadTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingReadTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingReadTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingReadTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingNewTouchedTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingNewTouchedTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingNewTouchedTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingNewTouchedTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingReadTouchedTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingReadTouchedTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingReadTouchedTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingReadTouchedTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship NoSuchRows for Case	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingListedTest	50.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingListedTest	62.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingListedTest	67.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNothingListedTest	68.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object false	68.0	n/a	n/a	a1 a2 b1 b2
+caseNotesNew	50.0	anonymous	True	True	got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	n/a	n/a	0	a1 a2 b1 b2
+caseNotesNew	62.0	anonymous	True	True	got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	n/a	n/a	0	a1 a2 b1 b2
+caseNotesNew	67.0	anonymous	True	True	got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	n/a	n/a	0	a1 a2 b1 b2
+caseNotesNew	68.0	anonymous	True	True	got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case	n/a	n/a	0	a1 a2 b1 b2

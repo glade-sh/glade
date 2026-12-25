@@ -1,0 +1,10 @@
+id	route	file	api
+WishVaultTest	istest	WishVaultTest	50.0 62.0 67.0 68.0
+WishVaultToldTest	istest	WishVaultToldTest	50.0 62.0 67.0 68.0
+WishVaultQualTest	istest	WishVaultQualTest	50.0 62.0 67.0 68.0
+WishVaultFieldTest	istest	WishVaultFieldTest	50.0 62.0 67.0 68.0
+WishVaultBothTest	istest	WishVaultBothTest	50.0 62.0 67.0 68.0
+WishVaultPlainTest	istest	WishVaultPlainTest	50.0 62.0 67.0 68.0
+WishVaultUserTest	istest	WishVaultUserTest	50.0 62.0 67.0 68.0
+WishVaultStatTest	istest	WishVaultStatTest	50.0 62.0 67.0 68.0
+wishAnonymous	anonymous	wishAnonymous.apex	50.0 62.0 67.0 68.0

@@ -347,7 +347,9 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		fieldAddErrorReceiver := ""
 		callee := expr.Callee
 		queryLocatorCallee := ""
-		if hasReceiver {
+		if !hasReceiver {
+			callee = vm.boundCallee(callee)
+		} else {
 			if receiverName := exprReceiverName(*expr.Left); receiverName != "" {
 				member := strings.TrimPrefix(expr.Callee, "__safe_call:")
 				staticCallee := receiverName + "." + member
@@ -391,6 +393,13 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			if err != nil {
 				return Null, err
 			}
+			if receiver.Kind == ValueObject && expr.Left.Kind == ir.ExprCall && (expr.Left.Callee == "__ternary" || expr.Left.Callee == "__coalesce") {
+				// member_receiver_ternary: the whole expression has one type,
+				// whichever branch gave the object.
+				if typ := vm.declaredType(expr.Left, runningLocals{vm}); typ != "" && typ != "null" {
+					receiver.Static = typ
+				}
+			}
 		}
 		if hasReceiver && expr.Operator == "[]" && receiver.Kind == ValueMap {
 			receiverType := receiver.Static
@@ -421,6 +430,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			}
 		}
 		inlineQueryLocator := queryLocatorCallee != "" && vm.shouldUseBuiltinStaticPrecedence(queryLocatorCallee, callee) && len(expr.Args) > 0 && expr.Args[0].Kind == ir.ExprSOQL
+		boundSeeds := vm.hb.seeds
 		args := make([]Value, 0, len(expr.Args))
 		var literal *heapMapLiteral
 		if len(expr.Args) != 0 && expr.Args[0].Callee == "__mapEntry" && strings.HasPrefix(callee, "newlit:") &&
@@ -465,6 +475,9 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			}
 		}
 		vm.heapPending = vm.heapPending[:held]
+		if len(args) != 0 {
+			vm.callSite = callSite{args: expr.Args, first: &args[0]}
+		}
 		var namedArgs map[string]Value
 		if len(expr.NamedArgs) != 0 {
 			namedArgs = make(map[string]Value, len(expr.NamedArgs))
@@ -521,6 +534,9 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			}
 			value, handled, err := vm.callValueMember(receiverName, receiver, callee, args, result)
 			vm.heapBoundResult(section, value)
+			if vm.hb.seeds != boundSeeds && mutableCollectionKind(receiver.Kind) {
+				vm.heapBoundStored(receiver, boundSeeds)
+			}
 			if handled || err != nil {
 				// Bracket assignment is an expression. The shared List.set path
 				// performs its mutation, but its explicit-method Void result is

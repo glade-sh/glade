@@ -70,6 +70,8 @@ func TestStandardObjectExactCatalogMemoReset(t *testing.T) {
 
 func BenchmarkStandardObjectExactCatalogSweep(b *testing.B) {
 	names := KnownStandardObjectNames()
+	verifyNameCaches = false
+	defer func() { verifyNameCaches = true }()
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

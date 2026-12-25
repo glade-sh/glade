@@ -53,6 +53,11 @@ type frozenClassLookup struct {
 	// see concreteOverrideCandidateKey.
 	overrideCandidates sync.Map
 
+	// siteAnswers keeps for the clones of this generation what a call site
+	// binds to; see sharedSiteKey.
+	siteAnswers     sync.Map
+	siteAnswerCount atomic.Int64
+
 	// namespaceAliases is built lazily, once per namespace, by the first clone
 	// that queries it and then shared by every clone of this generation.
 	namespaceMu      sync.RWMutex
@@ -121,7 +126,7 @@ func (vm *VM) classNamespace(className string) string {
 	}
 	return class.Namespace
 }
-func (vm *VM) currentCallerNamespace() string {
+func (vm *VM) currentCallerNamespaceUncached() string {
 	if vm.currentTrigger && len(vm.activeTriggerNamespaces) > 0 {
 		return strings.TrimSpace(vm.activeTriggerNamespaces[len(vm.activeTriggerNamespaces)-1])
 	}
@@ -404,7 +409,7 @@ func (vm *VM) buildFrozenNamespaceClassAliases(frozen *frozenClassLookup, nsKey 
 	return aliases
 }
 
-func (vm *VM) isSubclass(child, parent string) bool {
+func (vm *VM) isSubclassUncached(child, parent string) bool {
 	if resolved, ok := vm.resolveClassName(child); ok {
 		child = resolved
 	}
@@ -440,32 +445,33 @@ func (vm *VM) splitStaticFieldMember(name string) (string, string, bool) {
 	return vm.splitClassMemberPath(name, false)
 }
 
-func (vm *VM) splitClassMemberPath(name string, call bool) (string, string, bool) {
+// splitClassMemberPathUncached cuts a dotted path behind the longest class. itself
+// says that class is a part of name, not a text of the registry.
+func (vm *VM) splitClassMemberPathUncached(name string, call bool) (class, member string, itself, ok bool) {
 	eventBusPublish := call && strings.EqualFold(name, "EventBus.publish")
 	if eventBusPublish {
 		if resolved, ok := vm.resolveScopedEventBusPublisher(); ok {
-			return resolved, "publish", true
+			return resolved, "publish", false, true
 		}
 	}
-	parts := strings.Split(name, ".")
-	for i := len(parts) - 1; i > 0; i-- {
-		className := strings.Join(parts[:i], ".")
+	for dot := strings.LastIndexByte(name, '.'); dot >= 0; dot = strings.LastIndexByte(name[:dot], '.') {
+		className, member := name[:dot], name[dot+1:]
 		if !eventBusPublish && !strings.Contains(className, ".") && vm.currentClass != "" {
 			if resolved, ok := vm.resolveNestedTypeInClassHierarchy(vm.currentClass, className); ok {
-				return resolved, strings.Join(parts[i:], "."), true
+				return resolved, member, false, true
 			}
 		}
-		if resolved, ok := vm.resolveClassNameWithNestedScope(className, !eventBusPublish); ok {
-			return resolved, strings.Join(parts[i:], "."), true
+		if resolved, itself, ok := vm.resolveClassNameWithNestedScope(className, !eventBusPublish); ok {
+			return resolved, member, itself, true
 		}
-		if generated, ok := lookupGeneratedPlatformType(strings.ToLower(className)); ok {
-			return generated.Name, strings.Join(parts[i:], "."), true
+		if generated, ok := lookupGeneratedPlatformTypeNamed(className); ok {
+			return generated.Name, member, false, true
 		}
 		if class, ok := vm.resolveEnumClass(className); ok {
-			return class.Name, strings.Join(parts[i:], "."), true
+			return class.Name, member, false, true
 		}
 	}
-	return "", "", false
+	return "", "", false, false
 }
 func apexIdentifierStartsUpper(name string) bool {
 	if name == "" {
@@ -849,7 +855,7 @@ func generatedPlatformTypeForName(namespace, name string) (string, bool) {
 		candidates = []string{qualifiedName}
 	}
 	for _, candidate := range candidates {
-		if generated, ok := lookupGeneratedPlatformType(strings.ToLower(candidate)); ok {
+		if generated, ok := lookupGeneratedPlatformTypeNamed(candidate); ok {
 			return generated.Name, true
 		}
 		if alias, ok := platformShortTypeAlias(candidate); ok {
@@ -1127,13 +1133,11 @@ func (vm *VM) explicitSchemaRecordType(typeName string) (string, bool) {
 	return "", false
 }
 
-func (vm *VM) resolveClassName(typeName string) (string, bool) {
-	return vm.resolveClassNameWithNestedScope(typeName, true)
-}
-
-func (vm *VM) resolveClassNameWithNestedScope(typeName string, nestedScope bool) (string, bool) {
+// resolveClassNameWithNestedScope finds what a class name means here. itself
+// says that name is typeName, not a text of the registry.
+func (vm *VM) resolveClassNameWithNestedScope(typeName string, nestedScope bool) (name string, itself, ok bool) {
 	if record, ok := vm.explicitSchemaRecordType(typeName); ok {
-		return "Schema." + record, true
+		return "Schema." + record, false, true
 	}
 	if isCommonSObjectTypeName(typeName) {
 		// A nested class named like a standard object the org lacks is the
@@ -1142,49 +1146,49 @@ func (vm *VM) resolveClassNameWithNestedScope(typeName string, nestedScope bool)
 		if !strings.Contains(typeName, ".") && vm.currentClass != "" && vm.Org != nil {
 			if record, known := storage.ResolveKnownStandardObjectName(typeName); known && !vm.Org.AllowsStandardObject(record) {
 				if resolved, ok := vm.resolveNestedTypeInClassHierarchy(vm.currentClass, typeName); ok {
-					return resolved, true
+					return resolved, false, true
 				}
 			}
 		}
-		return typeName, true
+		return typeName, true, true
 	}
 	if !strings.Contains(typeName, ".") && vm.currentClass != "" {
 		if nestedScope {
 			if resolved, ok := vm.resolveNestedTypeInClassHierarchy(vm.currentClass, typeName); ok {
 				if namespace := strings.TrimSpace(vm.currentExecutionNamespace()); namespace != "" {
 					if class, found := vm.lookupClassInNamespaceRaw(namespace, typeName); found && strings.EqualFold(resolved, class.Name) {
-						return runtimeClassName(class), true
+						return class.runtimeName(), false, true
 					}
 				}
-				return resolved, true
+				return resolved, false, true
 			}
 		}
 		if namespace := strings.TrimSpace(vm.currentExecutionNamespace()); namespace != "" {
 			if class, ok := vm.lookupClassInNamespaceRaw(namespace, typeName); ok {
-				return runtimeClassName(class), true
+				return class.runtimeName(), false, true
 			}
 		}
 	}
 	if strings.Contains(typeName, ".") && vm.currentClass != "" {
 		if namespace := strings.TrimSpace(vm.currentExecutionNamespace()); namespace != "" {
-			if class, ok := vm.lookupClassRaw(namespace + "." + typeName); ok {
-				return runtimeClassName(class), true
+			if class, ok := vm.lookupDottedClassRaw(namespace, typeName); ok {
+				return class.runtimeName(), false, true
 			}
 		}
 	}
 	if class, ok := vm.lookupClassRaw(typeName); ok {
 		if vm.cacheUnrelatedPlatformRootAlias(typeName, class) {
 			if platform, found := vm.lookupClassRaw("System." + typeName); found && platform.PlatformType {
-				return runtimeClassName(platform), true
+				return platform.runtimeName(), false, true
 			}
-			return "", false
+			return "", false, false
 		}
 		if strings.Contains(typeName, ".") && class.Namespace != "" {
-			return runtimeClassName(class), true
+			return class.runtimeName(), false, true
 		}
-		return class.Name, true
+		return class.Name, false, true
 	}
-	return "", false
+	return "", false, false
 }
 
 // lookupClass returns the class registered under typeName with its members
@@ -1273,8 +1277,26 @@ func (vm *VM) lookupClassRaw(typeName string) (Class, bool) {
 	return vm.gatedPlatformClassMiss(typeName)
 }
 
+// lookupDottedClassRaw is lookupClassRaw(owner + "." + name). It builds that
+// text only for a name that was not asked before.
+func (vm *VM) lookupDottedClassRaw(owner, name string) (Class, bool) {
+	var storage [128]byte
+	key := append(append(append(storage[:0], owner...), '.'), name...)
+	if cached, ok := vm.classLookupNameCache[string(key)]; ok && cached.Generation == vm.classLookupGeneration && !cached.Gated {
+		if !cached.OK {
+			vm.recordClassLookupHit()
+			return Class{}, false
+		}
+		if class, ok := vm.classEntryRaw(cached.Alias); ok {
+			vm.recordClassLookupHit()
+			return class, true
+		}
+	}
+	return vm.lookupClassRaw(owner + "." + name)
+}
+
 func (vm *VM) liveClassAlias(class Class) string {
-	for _, alias := range []string{runtimeClassName(class), class.Name} {
+	for _, alias := range []string{class.runtimeName(), class.Name} {
 		candidate, ok := vm.classEntryRaw(alias)
 		if !ok {
 			continue
@@ -1325,6 +1347,7 @@ func (vm *VM) storeClassLookupNameCache(typeName, alias string, ok bool) {
 		Alias:      alias,
 		Generation: vm.classLookupGeneration,
 		OK:         ok,
+		Gated:      !ok && typesys.IsGatedPlatformTypeName(typeName),
 	}
 	vm.classLookupNameBytes += retainedBytes
 	vm.updateClassLookupNameCacheGauges()
@@ -1505,7 +1528,7 @@ func (vm *VM) storeClassAliases(class Class) {
 	vm.enumSuffixBuilt = false
 	vm.storeRegisteredClassLookupAlias(overlay, class.Name, class)
 	if class.Namespace != "" {
-		qualified := runtimeClassName(class)
+		qualified := class.runtimeName()
 		vm.writeRegisteredClass(overlay, qualified, class)
 		vm.storeRegisteredClassLookupAlias(overlay, qualified, class)
 	}
@@ -1598,7 +1621,7 @@ func (vm *VM) storeClassValueChecked(class Class, checkStructure bool) {
 	if existing, exists := vm.Classes[class.Name]; !exists || shouldReplaceShortClassAlias(existing, class) {
 		vm.writeClassValue(class.Name, class)
 	}
-	vm.writeClassValue(runtimeClassName(class), class)
+	vm.writeClassValue(class.runtimeName(), class)
 	if class.Namespace != "" && !strings.Contains(class.Name, ".") {
 		vm.writeClassValue(class.Namespace+"."+class.Name, class)
 	}
@@ -1634,7 +1657,7 @@ func (vm *VM) updateExistingClassValue(class Class) bool {
 	if !exists {
 		return false
 	}
-	runtimeName := runtimeClassName(class)
+	runtimeName := class.runtimeName()
 	if _, ok := vm.classEntryRaw(runtimeName); !ok {
 		return false
 	}
@@ -1698,7 +1721,7 @@ func (vm *VM) rebuildTopLevelClassLookup() map[string]topLevelClassLookup {
 		}
 		nameKey := canonicalClassLookupKey(name)
 		namespaceKey := canonicalClassLookupKey(class.Namespace)
-		candidate := runtimeClassName(class)
+		candidate := class.runtimeName()
 		entry := index[nameKey]
 		if entry.ByNamespace == nil {
 			entry.ByNamespace = make(map[string]string)
@@ -1765,6 +1788,7 @@ func (vm *VM) rebuildClassLookup() {
 func (vm *VM) resetClassAccessCaches() {
 	vm.namespaceClassLookup = make(map[string]map[string]namespaceClassLookup)
 	vm.namespaceClassRawLookup = nil
+	vm.dropTypeContexts()
 	vm.classNamespaceCache = make(map[string]string)
 	vm.execNamespaceMemo = execNamespaceMemo{}
 	vm.classForAccessCache = make(map[classForAccessKey]classForAccessLookup)

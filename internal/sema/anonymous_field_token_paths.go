@@ -42,7 +42,7 @@ func semaAnonymousMissingCustomFieldTokenPath(a *Analyzer, typ typesys.TypeSymbo
 	default:
 		return "", false
 	}
-	if !semaIsCustomAPIName(object) || !strings.HasSuffix(strings.ToLower(object), "__c") || !semaIsCustomAPIName(field) ||
+	if !semaIsCustomAPIName(object) || !semaHasLowerSuffix(object, "__c") || !semaIsCustomAPIName(field) ||
 		semaQualifierNamesKnownNamespace(a, object) || semaProjectTypeShadowsPlatform(model, object) ||
 		!semaSObjectExistsInModel(object, model) || !semaSObjectIdentityEstablished(a, object, model) {
 		return "", false

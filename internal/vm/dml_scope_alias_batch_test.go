@@ -109,6 +109,9 @@ func TestDMLScopeAliasBatchRecordsTraversalCounter(t *testing.T) {
 	_ = scope
 }
 
+// A save writes its results into the caller's own records, whose fields all
+// holders share. It walks through no variable for that, neither once for a chunk
+// nor once for a record.
 func TestExecBulkDMLScopeAliasBatchProjectRoute(t *testing.T) {
 	const rowCount = 210
 	var builder strings.Builder
@@ -120,6 +123,8 @@ func TestExecBulkDMLScopeAliasBatchProjectRoute(t *testing.T) {
 	builder.WriteString("System.assertEquals(")
 	builder.WriteString(fmt.Sprint(rowCount))
 	builder.WriteString(", [SELECT COUNT() FROM Account]);\n")
+	builder.WriteString("Map<Id, Account> stored = new Map<Id, Account>([SELECT Id, Name FROM Account]);\n")
+	builder.WriteString("for (Account row : rows) { System.assertEquals(row.Name, stored.get(row.Id).Name); }\n")
 	program, err := CompileAnonymous(builder.String())
 	if err != nil {
 		t.Fatal(err)
@@ -145,12 +150,9 @@ func TestExecBulkDMLScopeAliasBatchProjectRoute(t *testing.T) {
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
 	}
-	stats := recorder.Snapshot().DML
-	if stats.ScopeAliasBatchCalls == 0 {
-		t.Fatalf("chunked insert did not record DML scope-alias batch traversal: %#v", stats)
-	}
-	if stats.ScopeAliasBatchRows < 200 {
-		t.Fatalf("batch row counter = %d, want at least one full 200-row chunk", stats.ScopeAliasBatchRows)
+	stats := recorder.Snapshot()
+	if stats.DML.ScopeAliasBatchCalls != 0 || stats.DML.ScopeAliasBatchFallback != 0 || stats.ScopeAlias.Calls >= rowCount {
+		t.Fatalf("the save searched for the holders of its records: %#v, %#v", stats.DML, stats.ScopeAlias)
 	}
 }
 

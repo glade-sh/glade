@@ -91,6 +91,7 @@ func (s *LazyClassSet) Add(header Class, build func() Class) (Class, bool) {
 		Nested:          header.Nested,
 		Dependency:      header.Dependency,
 		lazy:            lc,
+		names:           &classNames{name: name, namespace: header.Namespace, runtime: name},
 	}, true
 }
 
@@ -257,6 +258,7 @@ func (vm *VM) registerLazyShell(class Class) {
 		vm.Classes = make(map[string]Class)
 	}
 	vm.methodResolveCache = nil
+	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics = nil, nil, nil
 	vm.uniqueNestedTypeCache = nil
 	vm.onlyNestedTypeCache = nil
 	vm.topLevelTypeCache = nil
@@ -287,8 +289,7 @@ func (vm *VM) releaseReplacedLazy(previous Class, existed bool, next Class) {
 	if !existed || previous.lazy == nil || previous.lazy == next.lazy {
 		return
 	}
-	vm.methodResolveCache = nil
-	vm.methodCandidates = nil
+	vm.forgetMethodAnswers()
 	for _, method := range previous.lazy.builtClass().registrations {
 		_ = vm.RegisterMethod(method)
 	}

@@ -16,7 +16,7 @@ func (a *Analyzer) pageReferenceDiagnostic(typ typesys.TypeSymbol, path string, 
 		return diagnostic.Diagnostic{}, false
 	}
 	root, name, ok := strings.Cut(path, ".")
-	if !ok || !strings.EqualFold(root, "Page") || !simpleIdentifierPattern.MatchString(name) || strings.EqualFold(name, "class") {
+	if !ok || !strings.EqualFold(root, "Page") || !semaSimpleIdentifier(name) || strings.EqualFold(name, "class") {
 		return diagnostic.Diagnostic{}, false
 	}
 	if _, bound := scope.lookup(root); bound {

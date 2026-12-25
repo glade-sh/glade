@@ -224,15 +224,7 @@ func (vm *VM) callJSONGeneratorMember(receiver Value, method string, args []Valu
 }
 
 func canonicalJSONGeneratorMethod(method string) string {
-	return canonicalStdlibMemberName(method,
-		"writeStartObject", "writeEndObject", "writeStartArray", "writeEndArray", "writeFieldName",
-		"writeString", "writeStringField", "writeObject", "writeObjectField",
-		"writeNumber", "writeNumberField", "writeBoolean", "writeBooleanField",
-		"writeNull", "writeNullField", "writeRaw", "writeRawValue", "writeRawField",
-		"writeDate", "writeDateField", "writeDateTime", "writeDatetime", "writeDateTimeField", "writeDatetimeField",
-		"writeTime", "writeTimeField", "writeId", "writeIdField", "writeBlob", "writeBlobField",
-		"getAsString", "close", "isClosed",
-	)
+	return jsonGeneratorMemberNames.canonical(method)
 }
 
 func jsonGeneratorWriteContainer(receiver Value, kind string) (Value, Value, bool, bool, error) {

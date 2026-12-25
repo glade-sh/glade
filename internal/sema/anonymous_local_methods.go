@@ -50,7 +50,7 @@ func installAnonymousLocalMethods(model *semaTypeMemberView, typ typesys.TypeSym
 		model.current = map[string]typeMembers{}
 	}
 	model.current[model.canonicalName(typ.Name)] = members
-	model.answers = nil
+	model.answers, model.inference = nil, nil
 	model.changedHydration()
 	return diagnostics
 }

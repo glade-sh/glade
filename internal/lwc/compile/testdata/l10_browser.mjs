@@ -13,14 +13,14 @@ const browser = await chromium.launch({
 try {
   const values = {}, errors = {};
   // Every ?c__case=ID navigation recreates the component (including wireLast)
-  // and document-local LDS caches keyed by endpoint/body. The shared context's
-  // cookies/storage/service workers are unused by these routes and components.
+  // and document-local LDS caches keyed by endpoint/body. These routes and
+  // components use no cookies, storage or service workers.
   // Metadata reads are server-locked; the five projected CRM definitions are
   // prepared up front, so lazy hydration adds no observed history prerequisites.
   const pages = pageCount(3, 18, config.specs.length);
-  const context = await browser.newContext();
   let next = 0;
   async function worker() {
+    const context = await browser.newContext(); // one per page: see browser_pages.mjs
     const page = await context.newPage();
     let pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.name + ": " + error.message));
@@ -73,7 +73,7 @@ try {
           (pageErrors.length ? "; " + pageErrors.slice(0, 4).join("; ") : "");
       }
     }
-    await page.close();
+    await context.close();
   }
   await Promise.all(Array.from({ length: pages }, worker));
   process.stdout.write(JSON.stringify({ values, errors }));

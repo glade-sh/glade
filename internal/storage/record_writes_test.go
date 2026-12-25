@@ -219,8 +219,13 @@ func TestTokenDoesNotCoverSharedRowContents(t *testing.T) {
 	row := a.Records["a"]
 	row.Fields["Name"] = StringValue("two")
 	a.PutRecord("a", row)
-	if after, _ := b.RecordsToken(); after != before {
+	var after RecordsToken
+	faults := RecordsTokenFaultsIn(func() { after, _ = b.RecordsToken() })
+	if after != before {
 		t.Fatal("contract changed: token now follows shared row contents")
+	}
+	if len(faults) != 1 {
+		t.Fatalf("the content check noted %q, want the shared row", faults)
 	}
 	if b.Records["a"].Fields["Name"].String != "two" {
 		t.Fatal("test setup: rows should share Fields")

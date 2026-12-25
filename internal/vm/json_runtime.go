@@ -146,7 +146,7 @@ func (w *jsonValueWalker) convert(value Value, suppressObjectNulls bool) any {
 	case ValueObject:
 		if w.connectAPIFixtureDTOs && hasTypePrefixFold(value.Type, "ConnectApi") {
 			if value.Text != "" {
-				if typ, ok := lookupGeneratedPlatformType(strings.ToLower(value.Type)); ok && typ.Kind == apexast.DeclarationEnum {
+				if typ, ok := lookupGeneratedPlatformTypeNamed(value.Type); ok && typ.Kind == apexast.DeclarationEnum {
 					return value.Text
 				}
 			}
@@ -754,7 +754,7 @@ func (vm *VM) isEnumObjectValue(value Value) bool {
 		strings.EqualFold(value.Type, "Metadata.MetadataType"):
 		return true
 	}
-	if generated, ok := lookupGeneratedPlatformType(strings.ToLower(value.Type)); ok && generated.Kind == apexast.DeclarationEnum {
+	if generated, ok := lookupGeneratedPlatformTypeNamed(value.Type); ok && generated.Kind == apexast.DeclarationEnum {
 		return true
 	}
 	if _, ok := vm.resolveEnumClass(value.Type); ok {
@@ -2295,7 +2295,7 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 		// From API 63 an exception class is no JSON target inside another value
 		// and for a JSONParser either.
 		// NATIVE dwrap, parse, JqGenF, JqGenG internal/apextest/testdata/conformance/exception-own-message-json/org.tsv
-		if vm.apexJSONRead && isExceptionType(typeName) && !isBuiltinExceptionType(typeName) && apexversion.AtLeast(vm.jsonCallerAPIVersion(), 63) && vm.typeMatches(typeName, "Exception", make(map[string]bool)) {
+		if vm.apexJSONRead && isExceptionType(typeName) && !isBuiltinExceptionType(typeName) && apexversion.AtLeast(vm.jsonCallerAPIVersion(), 63) && vm.typeMatches(typeName, "Exception", nil) {
 			return Null, newExceptionError("System.JSONException", "Type unsupported in JSON: "+shortTypeName(exceptionTypeName(typeName)))
 		}
 		obj, err = vm.jsonObjectBaseValue(typeName)
@@ -3347,7 +3347,7 @@ func (vm *VM) jsonAbstractObjectFieldError(fieldType string, raw any, strict boo
 		}
 		return nil
 	}
-	if platform, known := lookupGeneratedPlatformType(strings.ToLower(typeName)); known && platform.Kind == apexast.DeclarationInterface {
+	if platform, known := lookupGeneratedPlatformTypeNamed(typeName); known && platform.Kind == apexast.DeclarationInterface {
 		name := platform.Name
 		if qualified, system := typeExceptionSystemTypeName(name); system {
 			name = qualified
@@ -3547,7 +3547,7 @@ func (vm *VM) parentRelationshipValueAliases(typeName, relationshipName string) 
 	if !ok {
 		return uniqueNonEmptyStrings(aliases)
 	}
-	for _, relation := range definition.Relations {
+	for _, relation := range definition.Relations[vm.firstParentRelation(&definition, relationshipName):] {
 		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
 			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
 			continue
@@ -3877,7 +3877,7 @@ func (vm *VM) jsonSObjectParentRelationshipType(typeName, relationshipName strin
 	if !ok {
 		return "", false
 	}
-	for _, relation := range definition.Relations {
+	for _, relation := range definition.Relations[vm.firstParentRelation(&definition, relationshipName):] {
 		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
 			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
 			continue
@@ -5236,7 +5236,7 @@ func (vm *VM) fillDuplicateFieldSlots(obj Value, owner string, field Field, fiel
 
 // jsonExceptionValue reports an Exception instance, built in or declared.
 func (vm *VM) jsonExceptionValue(value Value) bool {
-	return value.Kind == ValueObject && isExceptionType(value.Type) && vm.typeMatches(value.Type, "Exception", make(map[string]bool))
+	return value.Kind == ValueObject && isExceptionType(value.Type) && vm.typeMatches(value.Type, "Exception", nil)
 }
 
 // emptyJSONExceptionType reports the two platform exceptions that Salesforce

@@ -44,10 +44,6 @@ func TestGlobalDescribeMapsSharedBetweenClones(t *testing.T) {
 			if !sameMapBacking(first.schemaGlobalDescribe().Map, second.schemaGlobalDescribe().Map) {
 				t.Fatal("clones hold private copies of the base global describe map")
 			}
-			if namespaced {
-				// A namespaced result is a per-call projection; only the base is shared.
-				return
-			}
 			left, right := globalDescribeMapBacking(t, first), globalDescribeMapBacking(t, second)
 			if len(left.Map) <= len(first.schemaGlobalDescribe().Map) {
 				t.Fatal("extension layers were not applied")

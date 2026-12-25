@@ -1,0 +1,3 @@
+Map<String, SObject> given = new Map<String, SObject>();
+Map<String, Account> taken = given;
+System.debug('got compiled');

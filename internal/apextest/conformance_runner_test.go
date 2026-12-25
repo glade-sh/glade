@@ -190,6 +190,18 @@ func newConformanceRunner(t *testing.T, index typesys.Index, options conformance
 	return runner
 }
 
+// requestRunner runs anonymous Apex with the classes and triggers of a project.
+func requestRunner(t *testing.T, index typesys.Index, api string) *conformanceRunner {
+	t.Helper()
+	runtime, err := CompileProjectRuntimeForRequestWithSourceDigests(index, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	org := orgFromIndex(index)
+	org.APIVersion = api
+	return newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
+}
+
 func (r *conformanceRunner) newMachine() *vm.VM {
 	// Frozen artifacts are shared; static fields detach on first access. Each
 	// clone starts with fresh globals, limits, logs, request and async state.

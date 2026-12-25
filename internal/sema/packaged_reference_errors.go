@@ -38,7 +38,7 @@ func (a *Analyzer) semaAbsentQualifierSourceType(typ typesys.TypeSymbol, member 
 		semaQualifierNamesKnownNamespace(a, root) || semaQualifierNamesProjectSource(a, root) {
 		return false
 	}
-	if _, known := model.lookupName(root); known {
+	if model.hasName(root) {
 		return false
 	}
 	target, known := model.lookupName(strings.Join(parts[1:], "."))

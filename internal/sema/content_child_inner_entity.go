@@ -12,7 +12,7 @@ import (
 // cannot use ContentDocumentLink as its inner entity. Other entities, operands,
 // anti-joins and query shapes retain their existing compile path.
 func contentChildInnerEntityDiagnostics(parent schema.Object, query soql.Query, ctx queryTextContext, cursor int) []diagnostic.Diagnostic {
-	if parent.CustomSettingsType != "" || !strings.HasSuffix(strings.ToLower(parent.Name), "__c") ||
+	if parent.CustomSettingsType != "" || !semaHasLowerSuffix(parent.Name, "__c") ||
 		!contentChildInnerEntityPlainQuery(query, "Id") || query.Where == nil ||
 		query.Where.Not || len(query.Where.Or) != 0 || len(query.Where.And) != 2 {
 		return nil

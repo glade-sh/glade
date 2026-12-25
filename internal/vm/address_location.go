@@ -16,8 +16,9 @@ func newSystemAddress() Value {
 // Native API 62/67: ../apextest/testdata/conformance/address_location_review/org.tsv.
 func (vm *VM) addressLocationTypesMatch(from, to string) (matched, handled bool) {
 	platform := func(name string) (root string, system bool) {
-		for _, short := range []string{"Address", "Location"} {
-			if strings.EqualFold(name, "System."+short) {
+		for _, qualified := range [...]string{"System.Address", "System.Location"} {
+			short := qualified[len("System."):]
+			if strings.EqualFold(name, qualified) {
 				return short, true
 			}
 			if strings.EqualFold(name, short) {

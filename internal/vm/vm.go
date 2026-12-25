@@ -353,7 +353,7 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 		return Null, fmt.Errorf("%s expects %d arguments", method.Name, len(method.Params))
 	}
 	coercedArgs := make([]Value, len(args))
-	resolutionClass := vm.methodTypeResolutionClass(method)
+	resolutionClass := vm.methodTypeResolutionClass(&method)
 	for i, param := range method.Params {
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
 		coerced, err := vm.coerceAssignable(paramType, vm.valueWithTypesResolvedInClass(resolutionClass, args[i]))
@@ -536,11 +536,6 @@ func (vm *VM) calleeStartsWithRuntimeReceiver(callee string, args []Value) bool 
 			return true
 		}
 	}
-	if className, methodName, ok := vm.splitClassMember(callee); ok {
-		if _, ok, ambiguous := vm.resolveStaticMethodForArgs(className, methodName, args); ok || ambiguous {
-			return false
-		}
-	}
 	return false
 }
 
@@ -597,7 +592,7 @@ func (vm *VM) hasExactRuntimeClass(name string) bool {
 	if _, ok := vm.classEntryRaw(name); ok {
 		return true
 	}
-	if _, ok := lookupGeneratedPlatformType(strings.ToLower(name)); ok {
+	if _, ok := lookupGeneratedPlatformTypeNamed(name); ok {
 		return true
 	}
 	if class, ok := vm.resolveEnumClass(name); ok && class.Name == name {
@@ -924,7 +919,7 @@ func ensureObject(org *storage.OrgState, definition storage.ObjectDefinition) {
 		return
 	}
 	org.ClearRuntimeSchemaStamp()
-	org.Objects[definition.APIName] = storage.ObjectState{Definition: definition.Clone(), Records: make(map[storage.ID]storage.Record)}
+	org.Objects[definition.APIName] = storage.NewObjectState(definition.Clone())
 }
 
 func (vm *VM) recordApexClass(className string) storage.ID {
@@ -5123,12 +5118,12 @@ func (vm *VM) resolveOnlyNestedTypeName(typeName string) (string, bool) {
 		return "", false
 	}
 	vm.bindGatedPlatformClassesNamed(typeName)
+	var buf asciiLowerBuffer
+	if cached, ok := vm.onlyNestedTypeCache[string(buf.lower(typeName))]; ok {
+		return cached.Name, cached.OK
+	}
 	typeKey := strings.ToLower(typeName)
-	if vm.onlyNestedTypeCache != nil {
-		if cached, ok := vm.onlyNestedTypeCache[typeKey]; ok {
-			return cached.Name, cached.OK
-		}
-	} else {
+	if vm.onlyNestedTypeCache == nil {
 		vm.onlyNestedTypeCache = make(map[string]uniqueNestedTypeLookup)
 	}
 	suffix := "." + typeKey
@@ -5183,13 +5178,13 @@ func (vm *VM) resolveEnumClass(typeName string) (Class, bool) {
 	if len(vm.Classes) == 0 {
 		return Class{}, false
 	}
-	cacheKey := vm.currentClass + "|" + typeName
+	cacheKey := typeInClass{vm.currentClass, typeName}
 	if vm.enumLookup != nil {
 		if cached, ok := vm.enumLookup[cacheKey]; ok {
 			return cached.Class, cached.OK
 		}
 	} else {
-		vm.enumLookup = make(map[string]enumClassLookup)
+		vm.enumLookup = make(map[typeInClass]enumClassLookup)
 	}
 	if enumType, ok := vm.resolveClassName(typeName); ok {
 		if class, ok := vm.lookupClass(enumType); ok && len(class.EnumValues) > 0 {

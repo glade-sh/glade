@@ -1,0 +1,9 @@
+capture: collection_conversions
+question: which collections convert to which without a cast, and in which positions (after W18 and W19 of the 0.5.2 capture wishes)
+org a, org b: Developer scratch orgs of campaign Dev Hubs, 2026-12-24, one pair for the pairs of types and most positions, one pair for return, field initializer and three arguments, one pair for casts and for Object to something narrower; all deleted after the run
+apis: 50.0 62.0 67.0 68.0, the body and the classes at the same version (project files say 67.0)
+per-version copies: the capture deployed one copy of each class per version (Name_50 and so on); that suffix is taken out of org.tsv
+runs: every case once in each org (a1, b1)
+rows: 720, the same in both orgs: 720
+ids: declare<Set|List|Key|Value|SetIterable|ListIterable><From><To> declares a variable from another one; Key is Map<From, String>, Value is Map<String, From>; cast<...> is the same with an explicit cast, castObject<...> casts a variable declared as Object; the other ids name the position, for Set<Id> to Set<String> and Map<Id, String> to Map<String, String>
+positions.tsv: line and column of the compile message

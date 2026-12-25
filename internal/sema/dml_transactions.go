@@ -150,7 +150,7 @@ func semaDMLLocalAssignmentDiagnostics(diagnostics []diagnostic.Diagnostic, curr
 				continue
 			}
 			targetType := resolveNestedTypeReference(model, currentType, strings.TrimSpace(body[match[2]:match[3]]))
-			valueType := semaResolveConstructedExpressionType(model, currentType, value.text, scopes.flatAtCopy(value.start))
+			valueType := semaResolveConstructedExpressionType(model, currentType, value.text, model.frozen(scopes.flatAt(value.start)))
 			if message := semaDMLAssignmentMessage(targetType, valueType, "", model); message != "" {
 				item.Message = message
 			}

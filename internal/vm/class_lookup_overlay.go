@@ -413,7 +413,7 @@ func (vm *VM) patchTopLevelClassLookup(base map[string]topLevelClassLookup, cont
 				return
 			}
 			namespaceKey := canonicalClassLookupKey(class.Namespace)
-			candidate := runtimeClassName(class)
+			candidate := class.runtimeName()
 			if entry.ByNamespace == nil {
 				entry.ByNamespace = make(map[string]string)
 			}

@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"context"
 	"errors"
 	"slices"
 )
@@ -55,6 +56,33 @@ func (vm *VM) staticFailed(err error) bool {
 		}
 	}
 	return false
+}
+
+// failedInApex tells whether err ends the evaluation of a name or an operand for
+// good: Apex code that ran for it failed, or a getter ran for it and what
+// followed threw, as the null that the getter returned. Another way to read the
+// same name would run that code again, so the caller must return err. Any other
+// error only says that this way does not know the name. accessorRuns is the
+// count of the machine before the evaluation.
+//
+// Apex Developer Guide, Exceptions in Apex, What Happens When an Exception Occurs.
+func (vm *VM) failedInApex(err error, accessorRuns uint64) bool {
+	if err == nil {
+		return false
+	}
+	var thrown *apexThrowError
+	if errors.As(err, &thrown) {
+		// An exception has its frames once it left a method.
+		return len(thrown.stack) != 0 || vm.accessorRuns != accessorRuns || vm.staticFailed(err)
+	}
+	var fault *RuntimeError
+	if errors.As(err, &fault) {
+		return len(fault.Stack) != 0 || vm.staticFailed(err)
+	}
+	var page *StandardControllerPageError
+	var unwind *triggerDepthUnwind
+	return errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) ||
+		errors.As(err, &page) || errors.As(err, &unwind) || vm.staticFailed(err)
 }
 
 // copyThrown gives an exception its own list of frames, which grows on its way.

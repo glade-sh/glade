@@ -1,0 +1,32 @@
+id	api	glade
+WishVersionsTest.runShelfFrom45	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfFrom45	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfFrom49	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfFrom49	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfFrom50	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfFrom50	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfFrom60	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfFrom60	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfFrom68	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfFrom68	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfOldFrom45	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfOldFrom45	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfOldFrom49	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfOldFrom49	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfOldFrom50	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfOldFrom50	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfOldFrom60	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfOldFrom60	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.runShelfOldFrom68	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.runShelfOldFrom68	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2, 9) (1, 2, 9);to60=(1, 2, 9) (1, 2, 9);to68=(1, 2, 9) (1, 2, 9)
+WishVersionsTest.typedShelfFrom45	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.typedShelfFrom45	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2) (1, 2, 9);to60=(1, 2) (1, 2, 9);to68=(1, 2) (1, 2, 9)
+WishVersionsTest.typedShelfFrom49	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.typedShelfFrom49	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2) (1, 2, 9);to60=(1, 2) (1, 2, 9);to68=(1, 2) (1, 2, 9)
+WishVersionsTest.typedShelfFrom50	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.typedShelfFrom50	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2) (1, 2, 9);to60=(1, 2) (1, 2, 9);to68=(1, 2) (1, 2, 9)
+WishVersionsTest.typedShelfFrom60	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.typedShelfFrom60	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2) (1, 2, 9);to60=(1, 2) (1, 2, 9);to68=(1, 2) (1, 2, 9)
+WishVersionsTest.typedShelfFrom68	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
+WishVersionsTest.typedShelfFrom68	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2) (1, 2, 9);to60=(1, 2) (1, 2, 9);to68=(1, 2) (1, 2, 9)
+wishAnonymous	68.0	got (1, 2, 9) (1, 2, 9);(1, 2) (1, 2, 9);(1, 2) (1, 2, 9);(1, 2, 9) (1, 2, 9)

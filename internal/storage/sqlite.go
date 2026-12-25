@@ -399,15 +399,9 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 			}
 		}
 		refreshAssignmentStateFields(&definition)
-		switch definition.APIName {
-		case "OrderItem", "OpportunityLineItem", "PricebookEntry", "Product2", "EmailMessage", "EmailMessageRelation":
-			// DML numbering, product reference and email recipient indexes use these write tokens.
-			object := ObjectState{Definition: definition, OccupiedIDSequence: occupiedSequences[name], PurgedIDs: purgedIDs[name]}
-			object.adoptRecords(make(map[ID]Record))
-			org.Objects[name] = object
-		default:
-			org.Objects[name] = ObjectState{Definition: definition, Records: make(map[ID]Record), OccupiedIDSequence: occupiedSequences[name], PurgedIDs: purgedIDs[name]}
-		}
+		object := NewObjectState(definition)
+		object.OccupiedIDSequence, object.PurgedIDs = occupiedSequences[name], purgedIDs[name]
+		org.Objects[name] = object
 	}
 	if err := defRows.Err(); err != nil {
 		return OrgState{}, err

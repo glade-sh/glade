@@ -361,7 +361,8 @@ jobs:
       - name: Bootstrap validated LWC duration history
         if: steps.lwc_predecessor.outputs.run_id != ''
         run: |
-          shards=(/tmp/lwc-compile-predecessor/go-test-lwc-compile-shard-{0..7})
+          shards=(/tmp/lwc-compile-predecessor/go-test-lwc-compile-shard-{0..3})
+          if [[ -d /tmp/lwc-compile-predecessor/go-test-lwc-compile-shard-7 ]]; then shards=(/tmp/lwc-compile-predecessor/go-test-lwc-compile-shard-{0..7}); fi
           if [[ -d /tmp/lwc-compile-predecessor/go-test-lwc-compile-shard-11 ]]; then shards=(/tmp/lwc-compile-predecessor/go-test-lwc-compile-shard-{0..11}); fi
           if ! scripts/ci-go-test.sh lwc-compile-history-refresh "$CI_LWC_COMPILE_HISTORY_PATH" "${shards[@]}"; then
             rm -f "$CI_LWC_COMPILE_HISTORY_PATH"
@@ -411,7 +412,7 @@ jobs:
             exit 0
           fi
           complete=true
-          for index in {0..3}; do
+          for index in 0 1; do
             if ! grep -Fxq "go-test-visualforce-shard-$index" <<<"$artifacts"; then complete=false; fi
           done
           if [[ "$complete" == true ]]; then
@@ -446,7 +447,8 @@ jobs:
         if: steps.vf_predecessor.outputs.run_id != ''
         run: |
           if [[ "${{ steps.vf_predecessor.outputs.format }}" == shards ]]; then
-            shards=(/tmp/visualforce-predecessor/go-test-visualforce-shard-{0..3})
+            shards=(/tmp/visualforce-predecessor/go-test-visualforce-shard-{0..1})
+            if [[ -d /tmp/visualforce-predecessor/go-test-visualforce-shard-3 ]]; then shards=(/tmp/visualforce-predecessor/go-test-visualforce-shard-{0..3}); fi
             if [[ -d /tmp/visualforce-predecessor/go-test-visualforce-shard-7 ]]; then shards=(/tmp/visualforce-predecessor/go-test-visualforce-shard-{0..7}); fi
             command=(scripts/ci-go-test.sh visualforce-history-refresh "$CI_VISUALFORCE_HISTORY_PATH" "${shards[@]}")
           else
@@ -514,6 +516,8 @@ jobs:
         shard: [0, 1]
     env:
       GOMAXPROCS: "2"
+      # One process keeps about 1.3 of the runner's four CPUs busy.
+      CI_TEST_PROCESSES: "4"
       CI_GLADECLI_SHARDS: "2"
       CI_GLADECLI_HISTORY_PATH: /tmp/glade-gladecli-duration-history/gladecli-duration-history.json
       CI_GLADECLI_ARTIFACT_DIR: ci-artifacts/gladecli-${{ matrix.shard }}
@@ -586,6 +590,8 @@ jobs:
         shard: [0, 1, 2]
     env:
       GOMAXPROCS: "2"
+      # One process keeps about 1.3 of the runner's four CPUs busy.
+      CI_TEST_PROCESSES: "4"
       CI_VM_SHARDS: "3"
       CI_VM_HISTORY_PATH: /tmp/glade-vm-duration-history/vm-duration-history.json
       CI_VM_ARTIFACT_DIR: ci-artifacts/vm-${{ matrix.shard }}
@@ -757,6 +763,8 @@ jobs:
       CGO_ENABLED: "1"
       CI_TEST_BIN_DIR: /tmp/glade-test-binaries
       GOMAXPROCS: "2"
+      # One process keeps about 1.3 of the runner's four CPUs busy.
+      CI_TEST_PROCESSES: "4"
       CI_SEMA_ARTIFACT_DIR: ci-artifacts/sema-${{ matrix.shard }}
       CI_SEMA_HISTORY_PATH: /tmp/glade-sema-duration-history/sema-duration-history.json
       CI_DURATION_HISTORY_CACHE_REF: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
@@ -882,6 +890,9 @@ jobs:
     timeout-minutes: 30
     env:
       GLADE_ROOT: ${{ github.workspace }}
+      # One process keeps about 1.4 of the runner's four CPUs busy.
+      CI_TEST_PROCESSES: "4"
+      CI_TESTS_PER_PROCESS: "40"
       GOMAXPROCS: "2"
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -1353,6 +1364,7 @@ jobs:
             ci-artifacts/go-test/test-remaining-go.json
             ci-artifacts/go-test/resource-repoguard.json
             ci-artifacts/go-test/resource-remaining-go.json
+            ci-artifacts/go-test/test-remaining-go-others.*
           if-no-files-found: error
   lwc-vf:
     name: ${{ matrix.name }}
@@ -1376,61 +1388,21 @@ jobs:
           - lane: lwc-compile-3
             name: LWC compile (3)
             shard: 3
-          - lane: lwc-compile-4
-            name: LWC compile (4)
-            shard: 4
-          - lane: lwc-compile-5
-            name: LWC compile (5)
-            shard: 5
-          - lane: lwc-compile-6
-            name: LWC compile (6)
-            shard: 6
-          - lane: lwc-compile-7
-            name: LWC compile (7)
-            shard: 7
-          - lane: lwc-compile-8
-            name: LWC compile (8)
-            shard: 8
-          - lane: lwc-compile-9
-            name: LWC compile (9)
-            shard: 9
-          - lane: lwc-compile-10
-            name: LWC compile (10)
-            shard: 10
-          - lane: lwc-compile-11
-            name: LWC compile (11)
-            shard: 11
           - lane: visualforce-0
             name: Visualforce (0)
             shard: 0
           - lane: visualforce-1
             name: Visualforce (1)
             shard: 1
-          - lane: visualforce-2
-            name: Visualforce (2)
-            shard: 2
-          - lane: visualforce-3
-            name: Visualforce (3)
-            shard: 3
-          - lane: visualforce-4
-            name: Visualforce (4)
-            shard: 4
-          - lane: visualforce-5
-            name: Visualforce (5)
-            shard: 5
-          - lane: visualforce-6
-            name: Visualforce (6)
-            shard: 6
-          - lane: visualforce-7
-            name: Visualforce (7)
-            shard: 7
     env:
       GLADE_ROOT: ${{ github.workspace }}
       CGO_ENABLED: "1"
       CI_TEST_BIN_DIR: /tmp/glade-test-binaries
-      # The LWC browser tests wait for pages most of the time: their shards
-      # used a quarter of one CPU. The Visualforce tests keep one CPU busy.
-      CI_TEST_PROCESSES: "4"
+      # The browser tests wait for pages most of the time: with four processes
+      # an LWC shard used a third of one CPU, a Visualforce shard one and a half.
+      CI_TEST_PROCESSES: "8"
+      CI_LWC_COMPILE_SHARDS: "4"
+      CI_VISUALFORCE_SHARDS: "2"
       GOMAXPROCS: "2"
       CI_LWC_COMPILE_HISTORY_PATH: /tmp/glade-lwc-compile-duration-history/lwc-compile-duration-history.json
       CI_VISUALFORCE_HISTORY_PATH: /tmp/glade-visualforce-duration-history/visualforce-duration-history.json
@@ -1668,7 +1640,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
     env:
       CGO_ENABLED: "1"
       CI_TEST_BIN_DIR: /tmp/glade-test-binaries
@@ -1686,7 +1658,7 @@ jobs:
       GOGC: "400"
       GOMEMLIMIT: "3GiB"
       CI_APEXTEST_ARTIFACT_DIR: ci-artifacts/apextest-${{ matrix.shard }}
-      CI_APEXTEST_SHARDS: "16"
+      CI_APEXTEST_SHARDS: "24"
       CI_APEXTEST_HISTORY_PATH: /tmp/glade-apextest-duration-history/apextest-duration-history.json
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -1857,7 +1829,7 @@ jobs:
         env:
           CI_APEXTEST_HISTORY_COMPLETE: "1"
           CI_APEXTEST_SCHEDULING_PROFILE: /tmp/apextest-scheduling-profile/profile.json
-        run: scripts/ci-go-test.sh apex-history-refresh /tmp/glade-apextest-duration-history/apextest-duration-history.json /tmp/apextest-history-input/apex-shard-0 /tmp/apextest-history-input/apex-shard-1 /tmp/apextest-history-input/apex-shard-2 /tmp/apextest-history-input/apex-shard-3 /tmp/apextest-history-input/apex-shard-4 /tmp/apextest-history-input/apex-shard-5 /tmp/apextest-history-input/apex-shard-6 /tmp/apextest-history-input/apex-shard-7 /tmp/apextest-history-input/apex-shard-8 /tmp/apextest-history-input/apex-shard-9 /tmp/apextest-history-input/apex-shard-10 /tmp/apextest-history-input/apex-shard-11 /tmp/apextest-history-input/apex-shard-12 /tmp/apextest-history-input/apex-shard-13 /tmp/apextest-history-input/apex-shard-14 /tmp/apextest-history-input/apex-shard-15
+        run: scripts/ci-go-test.sh apex-history-refresh /tmp/glade-apextest-duration-history/apextest-duration-history.json /tmp/apextest-history-input/apex-shard-0 /tmp/apextest-history-input/apex-shard-1 /tmp/apextest-history-input/apex-shard-2 /tmp/apextest-history-input/apex-shard-3 /tmp/apextest-history-input/apex-shard-4 /tmp/apextest-history-input/apex-shard-5 /tmp/apextest-history-input/apex-shard-6 /tmp/apextest-history-input/apex-shard-7 /tmp/apextest-history-input/apex-shard-8 /tmp/apextest-history-input/apex-shard-9 /tmp/apextest-history-input/apex-shard-10 /tmp/apextest-history-input/apex-shard-11 /tmp/apextest-history-input/apex-shard-12 /tmp/apextest-history-input/apex-shard-13 /tmp/apextest-history-input/apex-shard-14 /tmp/apextest-history-input/apex-shard-15 /tmp/apextest-history-input/apex-shard-16 /tmp/apextest-history-input/apex-shard-17 /tmp/apextest-history-input/apex-shard-18 /tmp/apextest-history-input/apex-shard-19 /tmp/apextest-history-input/apex-shard-20 /tmp/apextest-history-input/apex-shard-21 /tmp/apextest-history-input/apex-shard-22 /tmp/apextest-history-input/apex-shard-23
       - name: Cache Apex scheduling profile after balance failure
         if: ${{ failure() && steps.apextest_refresh.outcome == 'failure' }}
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -1897,7 +1869,7 @@ jobs:
       - name: Refresh and guard LWC compile duration history
         id: lwc_refresh
         if: ${{ !cancelled() && steps.reuse-history.outcome != 'success' && needs.lwc-vf.result == 'success' }}
-        run: scripts/ci-go-test.sh lwc-compile-history-refresh /tmp/glade-lwc-compile-duration-history/lwc-compile-duration-history.json /tmp/lwc-compile-history-input/go-test-lwc-compile-shard-{0..11}
+        run: scripts/ci-go-test.sh lwc-compile-history-refresh /tmp/glade-lwc-compile-duration-history/lwc-compile-duration-history.json /tmp/lwc-compile-history-input/go-test-lwc-compile-shard-{0..3}
       - name: Save LWC compile duration history
         if: ${{ !cancelled() && (needs.lwc-vf.result == 'success' || steps.reuse-history.outcome == 'success') && (steps.lwc_refresh.outcome == 'success' || steps.reuse-history.outcome == 'success') }}
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -1922,7 +1894,7 @@ jobs:
       - name: Refresh and guard Visualforce duration history
         id: vf_refresh
         if: ${{ !cancelled() && steps.reuse-history.outcome != 'success' && needs.lwc-vf.result == 'success' }}
-        run: scripts/ci-go-test.sh visualforce-history-refresh /tmp/glade-visualforce-duration-history/visualforce-duration-history.json /tmp/visualforce-history-input/go-test-visualforce-shard-{0..7}
+        run: scripts/ci-go-test.sh visualforce-history-refresh /tmp/glade-visualforce-duration-history/visualforce-duration-history.json /tmp/visualforce-history-input/go-test-visualforce-shard-{0..1}
       - name: Save Visualforce duration history
         if: ${{ !cancelled() && (needs.lwc-vf.result == 'success' || steps.reuse-history.outcome == 'success') && (steps.vf_refresh.outcome == 'success' || steps.reuse-history.outcome == 'success') }}
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0

@@ -11,9 +11,9 @@ const browser = await chromium.launch({
 });
 try {
   const values = {}, errors = {};
-  const context = await browser.newContext();
   let next = 0;
   async function observePage() {
+    const context = await browser.newContext(); // one per page: see browser_pages.mjs
     const page = await context.newPage();
     let pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.name + ": " + error.message));
@@ -74,12 +74,11 @@ try {
         if (!initialized) startupFailure = "local page initialization: " + failure;
       }
     }
-    await page.close();
+    await context.close();
   }
   // Each row owns a page navigation and its full observation window.
   const pageCount = config.parallel ? Math.min(config.ids.length, 4) : 1;
   await Promise.all(Array.from({ length: pageCount }, () => observePage()));
-  await context.close();
   const orderedValues = {}, orderedErrors = {};
   for (const id of config.ids) {
     if (Object.hasOwn(values, id)) orderedValues[id] = values[id];

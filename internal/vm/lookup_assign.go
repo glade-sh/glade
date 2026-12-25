@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
@@ -15,7 +16,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 			// The caller's receiver view is not the type of this expression.
 			// Use the enclosing method's class, retaining the runtime identity
 			// for virtual dispatch and leaving stored aliases unchanged.
-			className := vm.methodTypeResolutionClass(vm.currentMethod)
+			className := vm.methodTypeResolutionClass(&vm.currentMethod)
 			if className == "" {
 				className = vm.currentClass
 			}
@@ -154,7 +155,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 		if strings.EqualFold(parts[0], "super") {
 			if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
 				if field, owner, ok := vm.lookupSuperField(parts[1]); ok {
-					if err := vm.checkMemberAccess(owner, field.Access, owner+"."+parts[1], field.Modifiers); err != nil {
+					if err := vm.checkFieldAccess(owner, field.Access, parts[1], field.Modifiers); err != nil {
 						return Null, err
 					}
 					_, value, _ := vm.instanceFieldValue(this, owner, field)
@@ -194,9 +195,9 @@ func (vm *VM) lookup(name string) (Value, error) {
 				}
 			}
 		}
-		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
+		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(parts[0]) {
 			if root, field, owner, ok := vm.lookupNestedInstanceFieldRoot(this, parts); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+field.Name, field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, field.Name, field.Modifiers); err != nil {
 					return Null, err
 				}
 				if field.Getter != nil {
@@ -212,7 +213,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 				return vm.lookupPath(root, parts[2:])
 			}
 			if root, field, owner, ok := vm.lookupThisFieldRoot(this, parts[0]); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+field.Name, field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, field.Name, field.Modifiers); err != nil {
 					return Null, err
 				}
 				if field.Getter != nil && !(!field.HasSetter && root.Kind != ValueNull) {
@@ -227,7 +228,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 		}
 		if vm.currentClass != "" {
 			if field, owner, ok := vm.lookupStaticFieldForReceiver(vm.currentClass, parts[0], vm.currentMethod.Dependency); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+parts[0], field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, parts[0], field.Modifiers); err != nil {
 					return Null, err
 				}
 				if err := vm.ensureClassInitialized(owner); err != nil {
@@ -290,7 +291,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 			}
 			preferDependency := vm.classMemberReferenceUsesExplicitNamespace(name, className)
 			if field, owner, ok := vm.lookupStaticFieldForReceiver(className, memberName, preferDependency); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+memberName, field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, memberName, field.Modifiers); err != nil {
 					return Null, err
 				}
 				if err := vm.ensureClassInitialized(owner); err != nil {
@@ -364,7 +365,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 		if len(parts) > 2 {
 			preferDependency := vm.currentMethod.Dependency || vm.classMemberReferenceUsesExplicitNamespace(strings.Join(parts[:2], "."), parts[0])
 			if field, owner, ok := vm.lookupStaticFieldForReceiver(parts[0], parts[1], preferDependency); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+parts[1], field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, parts[1], field.Modifiers); err != nil {
 					return Null, err
 				}
 				if err := vm.ensureClassInitialized(owner); err != nil {
@@ -444,7 +445,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 			if !ok {
 				continue
 			}
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+fieldName, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, fieldName, field.Modifiers); err != nil {
 				return Null, err
 			}
 			if err := vm.ensureClassInitialized(owner); err != nil {
@@ -478,19 +479,19 @@ func (vm *VM) lookup(name string) (Value, error) {
 	if value, ok, err := vm.lookupCurrentClassStaticField(name); ok || err != nil {
 		return value, err
 	}
-	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
+	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(name) {
 		if value, ok := selectorBindParamValue(this, name); ok {
 			return value, nil
 		}
 		if key, value, field, owner, ok := vm.lookupDeclaredThisFieldValue(this, name); ok && isLexicalInstanceFieldStorage(key) {
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+name, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, name, field.Modifiers); err != nil {
 				return Null, err
 			}
 			return value, nil
 		}
 		if actualName, value, ok := objectFieldValue(this, name); ok {
 			if field, owner, ok := vm.lookupReceiverField(this.Type, actualName); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+actualName, field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, actualName, field.Modifiers); err != nil {
 					return Null, err
 				}
 				if field.Getter != nil {
@@ -507,7 +508,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 			return value, nil
 		}
 		if field, owner, ok := vm.lookupReceiverField(this.Type, name); ok {
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+name, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, name, field.Modifiers); err != nil {
 				return Null, err
 			}
 			if field.Getter != nil {
@@ -526,7 +527,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 	}
 	for _, contextClass := range vm.lookupContextClasses() {
 		if field, owner, ok := vm.lookupStaticFieldForReceiver(contextClass, name, vm.currentMethod.Dependency); ok {
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+name, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, name, field.Modifiers); err != nil {
 				return Null, err
 			}
 			if err := vm.ensureClassInitialized(owner); err != nil {
@@ -550,12 +551,12 @@ func (vm *VM) lookupCurrentClassStaticField(name string) (Value, bool, error) {
 	if !ok {
 		return Null, false, nil
 	}
-	directField, ok := vm.lookupFieldInMapWithOptions(class.StaticFields, name, vm.currentMethod.Dependency)
+	directField, ok := vm.lookupClassStaticField(&class, name, vm.currentMethod.Dependency)
 	if !ok {
 		return Null, false, nil
 	}
-	owner := runtimeClassName(class)
-	if err := vm.checkMemberAccess(owner, directField.Access, owner+"."+name, directField.Modifiers); err != nil {
+	owner := class.runtimeName()
+	if err := vm.checkFieldAccess(owner, directField.Access, name, directField.Modifiers); err != nil {
 		return Null, true, err
 	}
 	if err := vm.ensureClassInitialized(owner); err != nil {
@@ -629,6 +630,9 @@ func (vm *VM) classMemberReferenceUsesExplicitNamespace(name, className string) 
 }
 
 func systemLabelName(name string) (string, bool) {
+	if root, _, _ := strings.Cut(name, "."); !strings.EqualFold(root, "Label") && !strings.EqualFold(root, "System") {
+		return "", false
+	}
 	parts := strings.Split(name, ".")
 	if len(parts) == 2 && strings.EqualFold(parts[0], "Label") {
 		return "Label." + parts[1], true
@@ -650,9 +654,8 @@ func (vm *VM) systemLabelLookupName(name string) (string, bool) {
 		return labelName, true
 	}
 	namespace := strings.TrimSpace(vm.currentNamespace)
-	prefix := namespace + "."
-	if namespace != "" && len(name) > len(prefix) && hasPrefixFold(name, prefix) {
-		return systemLabelName(name[len(prefix):])
+	if len(name) > len(namespace)+1 && hasTypePrefixFold(name, namespace) {
+		return systemLabelName(name[len(namespace)+1:])
 	}
 	return "", false
 }
@@ -703,7 +706,7 @@ func (vm *VM) lookupThisPath(this Value, parts []string) (Value, error) {
 	if !ok {
 		return vm.lookupPath(this, parts)
 	}
-	if err := vm.checkMemberAccess(owner, field.Access, owner+"."+actualName, field.Modifiers); err != nil {
+	if err := vm.checkFieldAccess(owner, field.Access, actualName, field.Modifiers); err != nil {
 		return Null, err
 	}
 	if field.Getter != nil {
@@ -769,7 +772,7 @@ func (vm *VM) lookupNestedInstanceFieldRoot(this Value, parts []string) (Value, 
 	}
 	// An explicitly qualified outer static member must use normal static lookup.
 	if class, ok := vm.lookupClass(outer); ok {
-		if _, ok := vm.lookupFieldInMapWithOptions(class.StaticFields, parts[1], vm.currentMethod.Dependency); ok {
+		if _, ok := vm.lookupClassStaticField(&class, parts[1], vm.currentMethod.Dependency); ok {
 			return Null, Field{}, "", false
 		}
 	}
@@ -792,47 +795,74 @@ func objectFieldValue(object Value, name string) (string, Value, bool) {
 				return name, value, true
 			}
 			stripped := storage.StripAnyNamespaceToken(name)
-			for candidate, alternate := range object.Fields {
-				if candidate != name && strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped) && alternate.Kind != ValueNull {
-					return candidate, alternate, true
+			first := ""
+			for candidate := range object.Fields {
+				if candidate != name && (first == "" || candidate < first) && mayHaveTail(candidate, stripped) &&
+					strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped) && object.Fields[candidate].Kind != ValueNull {
+					first = candidate
 				}
+			}
+			if first != "" {
+				return first, object.Fields[first], true
 			}
 			if isExplicitSObjectField(object, name) {
 				return name, value, true
 			}
-			for candidate, alternate := range object.Fields {
-				if candidate != name && strings.EqualFold(candidate, name) && alternate.Kind != ValueNull {
-					return candidate, alternate, true
+			for candidate := range object.Fields {
+				if candidate != name && (first == "" || candidate < first) && mayHaveTail(candidate, stripped) &&
+					strings.EqualFold(candidate, name) && object.Fields[candidate].Kind != ValueNull {
+					first = candidate
 				}
+			}
+			if first != "" {
+				return first, object.Fields[first], true
 			}
 		}
 		return name, value, true
 	}
-	for candidate, value := range object.Fields {
-		if strings.EqualFold(candidate, name) {
-			value = coerceRawRecordTypeDefaultTokenRuntimeValue(candidate, value)
-			return candidate, value, true
-		}
-	}
+	// The name in another case wins; if there are several, the first in the
+	// order of the names. That order is Glade's: no captured row shows one. Next
+	// is the only field that is the name without a namespace.
 	stripped := storage.StripAnyNamespaceToken(name)
-	var matchedName string
-	var matchedValue Value
-	matched := false
-	for candidate, value := range object.Fields {
-		if !strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped) {
+	otherCase, matchedName, matches := "", "", 0
+	for candidate := range object.Fields {
+		if !mayHaveTail(candidate, stripped) {
 			continue
 		}
-		if matched {
-			return "", Null, false
+		if strings.EqualFold(candidate, name) {
+			if otherCase == "" || candidate < otherCase {
+				otherCase = candidate
+			}
+			continue
 		}
-		matchedName = candidate
-		matchedValue = coerceRawRecordTypeDefaultTokenRuntimeValue(candidate, value)
-		matched = true
+		if matches < 2 && strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped) {
+			matchedName = candidate
+			matches++
+		}
 	}
-	if matched {
-		return matchedName, matchedValue, true
+	if otherCase != "" {
+		return otherCase, coerceRawRecordTypeDefaultTokenRuntimeValue(otherCase, object.Fields[otherCase]), true
+	}
+	if matches == 1 {
+		return matchedName, coerceRawRecordTypeDefaultTokenRuntimeValue(matchedName, object.Fields[matchedName]), true
 	}
 	return "", Null, false
+}
+
+// mayHaveTail reports false when no end of name can equal tail under
+// strings.EqualFold. A name is compared with every field of a record, and
+// nearly all of them differ in one of the last letters.
+func mayHaveTail(name, tail string) bool {
+	for i := 1; i <= 8 && i <= len(name) && i <= len(tail); i++ {
+		a, b := name[len(name)-i], tail[len(tail)-i]
+		if a >= utf8.RuneSelf || b >= utf8.RuneSelf {
+			return true // It can equal a letter of another length.
+		}
+		if a|0x20 != b|0x20 {
+			return false
+		}
+	}
+	return true
 }
 
 func (vm *VM) setObjectFieldValue(object *Value, name string, value Value) {
@@ -1101,7 +1131,7 @@ func (vm *VM) lookupExactReceiverField(typeName, fieldName string) (Field, strin
 				field.Name = candidate
 			}
 			field.StorageName = candidate
-			return field, runtimeClassName(class), true
+			return field, class.runtimeName(), true
 		}
 		typeName = vm.resolvedSuperClassName(class)
 	}
@@ -1114,15 +1144,19 @@ func explicitAliasObjectFieldValue(object Value, name string) (string, Value, bo
 		return "", Null, false
 	}
 	stripped := storage.StripAnyNamespaceToken(name)
-	for candidate, value := range object.Fields {
-		if candidate == name {
+	first := ""
+	for candidate := range object.Fields {
+		if candidate == name || first != "" && candidate > first || !mayHaveTail(candidate, stripped) {
 			continue
 		}
 		if (strings.EqualFold(candidate, name) || strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped)) && isExplicitSObjectField(object, candidate) {
-			return candidate, value, true
+			first = candidate
 		}
 	}
-	return "", Null, false
+	if first == "" {
+		return "", Null, false
+	}
+	return first, object.Fields[first], true
 }
 
 const (
@@ -1198,7 +1232,7 @@ func (vm *VM) lookupThisSimpleField(name string) (Value, bool, error) {
 		return Null, false, nil
 	}
 	if actualName, value, field, owner, ok := vm.lookupDeclaredThisFieldValue(this, name); ok {
-		if err := vm.checkMemberAccess(owner, field.Access, owner+"."+actualName, field.Modifiers); err != nil {
+		if err := vm.checkFieldAccess(owner, field.Access, actualName, field.Modifiers); err != nil {
 			return Null, true, err
 		}
 		if field.Getter != nil {
@@ -1215,7 +1249,7 @@ func (vm *VM) lookupThisSimpleField(name string) (Value, bool, error) {
 			return relationship, true, nil
 		}
 		if field, owner, ok := vm.lookupReceiverField(this.Type, actualName); ok {
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+actualName, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, actualName, field.Modifiers); err != nil {
 				return Null, true, err
 			}
 			if field.Getter != nil {
@@ -1232,7 +1266,7 @@ func (vm *VM) lookupThisSimpleField(name string) (Value, bool, error) {
 	if !ok {
 		return Null, false, nil
 	}
-	if err := vm.checkMemberAccess(owner, field.Access, owner+"."+name, field.Modifiers); err != nil {
+	if err := vm.checkFieldAccess(owner, field.Access, name, field.Modifiers); err != nil {
 		return Null, true, err
 	}
 	if field.Getter != nil {
@@ -1293,6 +1327,7 @@ func (vm *VM) callGetter(owner string, field Field, receiver Value) (Value, erro
 			delete(vm.activeGetters, key)
 		}
 	}()
+	vm.accessorRuns++
 	value, err := vm.callMethodWithReceiver(*field.Getter, receiver, nil, resultForLookup())
 	if err != nil {
 		var systemFault *systemMethodFault
@@ -1310,7 +1345,13 @@ func (vm *VM) callGetter(owner string, field Field, receiver Value) (Value, erro
 	fieldType := vm.resolveTypeNameInClass(owner, field.Type)
 	if value.Kind == ValueNull && vm.isSObjectLikeType(fieldType) {
 		value.Type = fieldType
-		value.Runtime = relationshipNullRuntime
+		if receiver.Kind == ValueObject {
+			// A null record behind a member of an object reads as null. Behind a
+			// static property a field of it throws, as behind a variable.
+			//
+			// NATIVE OneT.nullRecords OneT.nullRecordsInInstance internal/apextest/testdata/conformance/getter_that_throws/org.tsv istest 50.0, 62.0, 67.0, 68.0
+			value.Runtime = relationshipNullRuntime
+		}
 	}
 	return value, nil
 }
@@ -1407,7 +1448,7 @@ func (vm *VM) lookupGlobalName(name string) (string, bool) {
 	if _, ok := vm.Globals[name]; ok {
 		return name, true
 	}
-	normalized := strings.ToLower(name)
+	normalized := lowerForFold(name)
 	for candidate := range vm.Globals {
 		if strings.EqualFold(candidate, normalized) {
 			return candidate, true
@@ -1425,7 +1466,7 @@ func (vm *VM) lookupTriggerGlobal(name string) (Value, bool) {
 	if value, ok := vm.triggerGlobals[name]; ok {
 		return value, true
 	}
-	normalized := strings.ToLower(name)
+	normalized := lowerForFold(name)
 	for candidate, value := range vm.triggerGlobals {
 		if strings.EqualFold(candidate, normalized) {
 			return value, true
@@ -1438,7 +1479,8 @@ func (vm *VM) lookupTriggerGlobal(name string) (Value, bool) {
 }
 
 func defaultTriggerGlobal(name string) (Value, bool) {
-	switch strings.ToLower(name) {
+	var buf asciiLowerBuffer
+	switch string(buf.lower(name)) {
 	case "trigger.new", "trigger.old", "trigger.newmap", "trigger.oldmap":
 		return Null, true
 	case "trigger.isexecuting":
@@ -1476,7 +1518,7 @@ func (vm *VM) assignmentTargetType(name string) string {
 	if rootName, ok := vm.lookupGlobalName(parts[0]); ok {
 		return vm.fieldPathTargetType(vm.VarTypes[rootName], parts[1:])
 	}
-	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
+	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(parts[0]) {
 		if _, field, _, ok := vm.lookupThisFieldRoot(this, parts[0]); ok {
 			return vm.fieldPathTargetType(field.Type, parts[1:])
 		}
@@ -2244,8 +2286,9 @@ func (vm *VM) callDottedReceiverMember(callee string, args []Value, result *Resu
 			return vm.callValueMember(receiverName, receiver, method, args, result)
 		}
 	}
+	accessorRuns := vm.accessorRuns
 	receiver, err := vm.lookup(receiverName)
-	if vm.staticFailed(err) {
+	if vm.failedInApex(err, accessorRuns) {
 		return Null, true, err
 	}
 	if err != nil {
@@ -2549,7 +2592,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 		}
 		if field, owner, ok := vm.lookupReceiverField(currentType, part); ok {
 			field.Name = vm.lexicalInstanceFieldStorageName(current, owner, field, field.Name)
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+part, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, part, field.Modifiers); err != nil {
 				return Null, err
 			}
 			if field.Getter != nil && vm.isCurrentGetter(field.Getter) {
@@ -3035,7 +3078,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 						if actualName == "" {
 							actualName = parts[1]
 						}
-						if err := vm.checkMemberAccess(owner, field.Access, owner+"."+actualName, field.Modifiers); err != nil {
+						if err := vm.checkFieldAccess(owner, field.Access, actualName, field.Modifiers); err != nil {
 							return err
 						}
 						fieldType := vm.resolveTypeNameInClass(owner, field.Type)
@@ -3064,9 +3107,9 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 		if frame, _, actual, ok := vm.outerLocal(parts[0]); ok {
 			return vm.assignPath(frame[actual], parts[1:], value)
 		}
-		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
+		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(parts[0]) {
 			if root, field, owner, ok := vm.lookupThisFieldRoot(this, parts[0]); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+field.Name, field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, field.Name, field.Modifiers); err != nil {
 					return err
 				}
 				if field.Getter != nil {
@@ -3081,7 +3124,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 		}
 		if vm.currentClass != "" {
 			if field, owner, ok := vm.lookupStaticField(vm.currentClass, parts[0]); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+parts[0], field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, parts[0], field.Modifiers); err != nil {
 					return err
 				}
 				if err := vm.ensureClassInitialized(owner); err != nil {
@@ -3102,7 +3145,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 		if len(parts) > 2 {
 			preferDependency := vm.currentMethod.Dependency || vm.classMemberReferenceUsesExplicitNamespace(strings.Join(parts[:2], "."), parts[0])
 			if field, owner, ok := vm.lookupStaticFieldForReceiver(parts[0], parts[1], preferDependency); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+parts[1], field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, parts[1], field.Modifiers); err != nil {
 					return err
 				}
 				if err := vm.ensureClassInitialized(owner); err != nil {
@@ -3123,7 +3166,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 		if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 			preferDependency := vm.classMemberReferenceUsesExplicitNamespace(name, className)
 			if field, owner, ok := vm.lookupStaticFieldForReceiver(className, memberName, preferDependency); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+memberName, field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, memberName, field.Modifiers); err != nil {
 					return err
 				}
 				if err := vm.ensureClassInitialized(owner); err != nil {
@@ -3170,7 +3213,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 			}
 		}
 	}
-	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
+	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(name) {
 		if this.Fields == nil {
 			this.Fields = make(map[string]Value)
 		}
@@ -3181,7 +3224,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 				}
 				actualName = sourcePropertyStorageName(def, actualName)
 				actualName = vm.lexicalInstanceFieldStorageName(this, owner, def, actualName)
-				if err := vm.checkMemberAccess(owner, def.Access, owner+"."+name, def.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, def.Access, name, def.Modifiers); err != nil {
 					return err
 				}
 				if err := vm.finalFieldWrite(def, owner, this, vm.storedOwnField(this, owner, def, actualName), value, rebind); err != nil {
@@ -3241,7 +3284,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 				actualName = name
 			}
 			actualName = sourcePropertyStorageName(def, actualName)
-			if err := vm.checkMemberAccess(owner, def.Access, owner+"."+name, def.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, def.Access, name, def.Modifiers); err != nil {
 				return err
 			}
 			if err := vm.finalFieldWrite(def, owner, this, vm.storedOwnField(this, owner, def, actualName), value, rebind); err != nil {
@@ -3295,7 +3338,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 	}
 	if vm.currentClass != "" {
 		if field, owner, ok := vm.lookupStaticFieldForReceiver(vm.currentClass, name, vm.currentMethod.Dependency); ok {
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+name, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, name, field.Modifiers); err != nil {
 				return err
 			}
 			if err := vm.ensureClassInitialized(owner); err != nil {
@@ -3352,7 +3395,7 @@ func (vm *VM) writeStaticFieldAfterInsertion(owner, memberName string, class Cla
 	if vm.sharedStaticClasses {
 		if mutable, ok := vm.ensureMutableClass(owner); ok {
 			class = mutable
-			if current, found := vm.lookupFieldInMap(class.StaticFields, memberName); found {
+			if current, found := vm.lookupClassStaticField(&class, memberName, false); found {
 				field = current
 			}
 		}
@@ -3372,6 +3415,7 @@ func (vm *VM) writeStaticFieldAfterInsertion(owner, memberName string, class Cla
 	class.StaticFields[fieldKey] = field
 	if !existed {
 		vm.noteStaticFieldNames(class)
+		vm.dropTypeContexts() // They may say that no class has this field.
 	}
 	vm.storeStaticClassValue(class)
 	if existed && oldField.Static && field.Static {
@@ -3448,7 +3492,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 			return fmt.Errorf("cannot assign field %s on %s", part, current.Kind)
 		}
 		if field, owner, ok := vm.lookupReceiverField(current.Type, part); ok {
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+part, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, part, field.Modifiers); err != nil {
 				return err
 			}
 			if field.Getter != nil {
@@ -3621,7 +3665,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 				}
 			}
 		}
-		if err := vm.checkMemberAccess(owner, def.Access, owner+"."+actualName, def.Modifiers); err != nil {
+		if err := vm.checkFieldAccess(owner, def.Access, actualName, def.Modifiers); err != nil {
 			return err
 		}
 		if len(parts) == 1 && current.Kind == ValueObject && !vm.isSObjectLikeType(current.Type) {

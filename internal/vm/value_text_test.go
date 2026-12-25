@@ -251,6 +251,12 @@ func TestBoundedStringBoundsWork(t *testing.T) {
 	for i := 0; i < 10000; i++ {
 		deep = List(deep)
 	}
+	// The first text of an object asks whether its type is a standard object,
+	// and the names of those are read once per process, for about 14 MB. Without
+	// this the test fails when no other test has asked before.
+	small := Object("Huge")
+	small.Fields["k"] = Int(1)
+	small.BoundedString(256)
 	for name, value := range map[string]Value{
 		"shared large strings": List(shared...),
 		"many integers":        List(ints...),

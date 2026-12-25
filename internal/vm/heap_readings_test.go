@@ -31,3 +31,20 @@ func TestHeapReadingsOverRecordsKeepTheBound(t *testing.T) {
 		t.Errorf("%d methods: %d statement checks skipped, %d exact, live heap measured %d times", len(lines), skipped, exact, measured)
 	}
 }
+
+// Fields, rights, copies, records and a rollback change between two readings.
+// Each reading is walked again without any kept size, and both have to agree.
+func TestHeapReadingsKeepNoStaleSize(t *testing.T) {
+	defer vm.SetHeapFullWalkVerification(true, false)()
+	index := heapBoundIndex(t)
+	lines := heapBoundProjectRun(index, "HeapKeptReadingsTest")
+	if len(lines) != 10 {
+		t.Fatalf("ran %d methods, want 10: %s", len(lines), lines)
+	}
+	for _, line := range lines {
+		if !strings.Contains(line, "readings (") {
+			t.Error(line)
+		}
+		t.Log(line)
+	}
+}

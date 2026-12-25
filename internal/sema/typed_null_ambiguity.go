@@ -2,11 +2,16 @@ package sema
 
 import "strings"
 
-// The captured rows reject one untyped null against the captured three
-// String/Object/Id collection overloads even when their return types agree.
-// Other generic signatures and unknown argument types keep their deferral.
-func capturedBareNullCollectionAmbiguity(candidates []resolvedMember, argTypes []string) bool {
-	return len(argTypes) == 1 && strings.EqualFold(argTypes[0], "null") && capturedCollectionOverloadBase(candidates) != ""
+// onlyUntypedNulls reports a call with the literal null alone. The captured
+// rows (overload_declared_type, nullList to nullIter) reject it against any two
+// signatures, collections and equal return types included.
+func onlyUntypedNulls(argTypes []string) bool {
+	for _, argType := range argTypes {
+		if !strings.EqualFold(argType, "null") {
+			return false
+		}
+	}
+	return len(argTypes) != 0
 }
 
 func capturedCollectionOverloadBase(candidates []resolvedMember) string {

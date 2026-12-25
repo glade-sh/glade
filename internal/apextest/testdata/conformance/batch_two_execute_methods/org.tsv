@@ -1,0 +1,252 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+BatAccountContact	50.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatAccountContact	62.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatAccountContact	67.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatAccountContact	68.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatAccountContactT	50.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatAccountContact : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatAccountContactT	62.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatAccountContact : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatAccountContactT	67.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatAccountContact : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatAccountContactT	68.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatAccountContact : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatAccountsACST.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsACS: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatAccountsACST.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsACS: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatAccountsACST.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsACS: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatAccountsACST.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsACS: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatAccountsASCT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsASC: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatAccountsASCT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsASC: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatAccountsASCT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsASC: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatAccountsASCT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsASC: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatAccountsCAST.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsCAS: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatAccountsCAST.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsCAS: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatAccountsCAST.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsCAS: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatAccountsCAST.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsCAS: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatAccountsCSAT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsCSA: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatAccountsCSAT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsCSA: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatAccountsCSAT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsCSA: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatAccountsCSAT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsCSA: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatAccountsSACT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsSAC: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatAccountsSACT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsSAC: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatAccountsSACT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsSAC: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatAccountsSACT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsSAC: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatAccountsSCAT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsSCA: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatAccountsSCAT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsSCA: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatAccountsSCAT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsSCA: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatAccountsSCAT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatAccountsSCA: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactAccount	50.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatContactAccount	62.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatContactAccount	67.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatContactAccount	68.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatContactAccountT	50.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatContactAccount : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatContactAccountT	62.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatContactAccount : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatContactAccountT	67.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatContactAccount : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatContactAccountT	68.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatContactAccount : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatContactsACST.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsACS: contact 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsACST.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsACS: contact 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsACST.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsACS: contact 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsACST.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsACS: contact 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsASCT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsASC: contact 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsASCT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsASC: contact 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsASCT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsASC: contact 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsASCT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsASC: contact 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsAccountFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsAccountFirst: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsAccountFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsAccountFirst: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsAccountFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsAccountFirst: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsAccountFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsAccountFirst: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsCAST.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsCAS: contact 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsCAST.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsCAS: contact 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsCAST.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsCAS: contact 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsCAST.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsCAS: contact 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsCSAT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsCSA: contact 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsCSAT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsCSA: contact 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsCSAT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsCSA: contact 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsCSAT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsCSA: contact 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsOnlyAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsOnlyAccount: nothing ran\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsOnlyAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsOnlyAccount: nothing ran\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsOnlyAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsOnlyAccount: nothing ran\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsOnlyAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsOnlyAccount: nothing ran\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsOnlySObjectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsOnlySObject: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsOnlySObjectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsOnlySObject: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsOnlySObjectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsOnlySObject: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsOnlySObjectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsOnlySObject: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsSACT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSAC: contact 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsSACT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSAC: contact 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsSACT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSAC: contact 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsSACT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSAC: contact 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsSCAT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSCA: contact 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsSCAT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSCA: contact 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsSCAT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSCA: contact 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsSCAT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSCA: contact 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatContactsSObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSObjectFirst: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatContactsSObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSObjectFirst: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatContactsSObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSObjectFirst: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatContactsSObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatContactsSObjectFirst: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatDirectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncalls: account; sobject; sobject; sobject;	50.0	n/a
+BatDirectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncalls: account; sobject; sobject; sobject;	62.0	n/a
+BatDirectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncalls: account; sobject; sobject; sobject;	67.0	n/a
+BatDirectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncalls: account; sobject; sobject; sobject;	68.0	n/a
+BatFromAbstractT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatFromAbstract: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatFromAbstractT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatFromAbstract: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatFromAbstractT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatFromAbstract: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatFromAbstractT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatFromAbstract: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatIterAccountFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterAccountFirst: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatIterAccountFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterAccountFirst: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatIterAccountFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterAccountFirst: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatIterAccountFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterAccountFirst: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatIterOnlyAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterOnlyAccount: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatIterOnlyAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterOnlyAccount: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatIterOnlyAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterOnlyAccount: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatIterOnlyAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterOnlyAccount: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatIterSObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterSObjectFirst: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatIterSObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterSObjectFirst: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatIterSObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterSObjectFirst: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatIterSObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterSObjectFirst: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatIterableFirst	62.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatIterableFirst	67.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatIterableFirst	68.0	deploy	false	false	1:14 Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatIterableFirstT	62.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatIterableFirst : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatIterableFirstT	67.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatIterableFirst : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatIterableFirstT	68.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatIterableFirst : Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatIterableFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterableFirst: iterable 0\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatIterableOnlyT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterableOnly: iterable 0\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatIterableOnlyT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterableOnly: iterable 0\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatIterableOnlyT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterableOnly: iterable 0\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatIterableOnlyT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatIterableOnly: iterable 0\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatListAccountFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatListAccountFirst: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatListAccountFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatListAccountFirst: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatListAccountFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatListAccountFirst: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatListAccountFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatListAccountFirst: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatListSObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatListSObjectFirst: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatListSObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatListSObjectFirst: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatListSObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatListSObjectFirst: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatListSObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatListSObjectFirst: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatMixedAccountFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedAccountFirst: sobject 3\njobs: Completed errors 0; ended	50.0	n/a
+BatMixedAccountFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedAccountFirst: sobject 3\njobs: Completed errors 0; ended	62.0	n/a
+BatMixedAccountFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedAccountFirst: sobject 3\njobs: Completed errors 0; ended	67.0	n/a
+BatMixedAccountFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedAccountFirst: sobject 3\njobs: Completed errors 0; ended	68.0	n/a
+BatMixedAllT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedAll: sobject 3\njobs: Completed errors 0; ended	50.0	n/a
+BatMixedAllT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedAll: sobject 3\njobs: Completed errors 0; ended	62.0	n/a
+BatMixedAllT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedAll: sobject 3\njobs: Completed errors 0; ended	67.0	n/a
+BatMixedAllT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedAll: sobject 3\njobs: Completed errors 0; ended	68.0	n/a
+BatMixedContactRowFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedContactRowFirst: sobject 3\njobs: Completed errors 0; ended	50.0	n/a
+BatMixedContactRowFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedContactRowFirst: sobject 3\njobs: Completed errors 0; ended	62.0	n/a
+BatMixedContactRowFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedContactRowFirst: sobject 3\njobs: Completed errors 0; ended	67.0	n/a
+BatMixedContactRowFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedContactRowFirst: sobject 3\njobs: Completed errors 0; ended	68.0	n/a
+BatMixedOnlyAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedOnlyAccount: account 3\njobs: Completed errors 0; ended	50.0	n/a
+BatMixedOnlyAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedOnlyAccount: account 3\njobs: Completed errors 0; ended	62.0	n/a
+BatMixedOnlyAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedOnlyAccount: account 3\njobs: Completed errors 0; ended	67.0	n/a
+BatMixedOnlyAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedOnlyAccount: account 3\njobs: Completed errors 0; ended	68.0	n/a
+BatMixedSObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedSObjectFirst: sobject 3\njobs: Completed errors 0; ended	50.0	n/a
+BatMixedSObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedSObjectFirst: sobject 3\njobs: Completed errors 0; ended	62.0	n/a
+BatMixedSObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedSObjectFirst: sobject 3\njobs: Completed errors 0; ended	67.0	n/a
+BatMixedSObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatMixedSObjectFirst: sobject 3\njobs: Completed errors 0; ended	68.0	n/a
+BatObjectObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatObjectObjectFirst: object 1\njobs: Completed errors 0; ended	50.0	n/a
+BatObjectObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatObjectObjectFirst: object 1\njobs: Completed errors 0; ended	62.0	n/a
+BatObjectObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatObjectObjectFirst: object 1\njobs: Completed errors 0; ended	67.0	n/a
+BatObjectObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatObjectObjectFirst: object 1\njobs: Completed errors 0; ended	68.0	n/a
+BatObjectStringFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatObjectStringFirst: object 1\njobs: Completed errors 0; ended	50.0	n/a
+BatObjectStringFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatObjectStringFirst: object 1\njobs: Completed errors 0; ended	62.0	n/a
+BatObjectStringFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatObjectStringFirst: object 1\njobs: Completed errors 0; ended	67.0	n/a
+BatObjectStringFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatObjectStringFirst: object 1\njobs: Completed errors 0; ended	68.0	n/a
+BatOnlyAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlyAccount: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatOnlyAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlyAccount: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatOnlyAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlyAccount: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatOnlyAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlyAccount: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatOnlyContactT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlyContact: nothing ran\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatOnlyContactT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlyContact: nothing ran\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatOnlyContactT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlyContact: nothing ran\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatOnlyContactT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlyContact: nothing ran\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatOnlySObjectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlySObject: sobject 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatOnlySObjectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlySObject: sobject 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatOnlySObjectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlySObject: sobject 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatOnlySObjectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatOnlySObject: sobject 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatPlainAccountFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainAccountFirst: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatPlainAccountFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainAccountFirst: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatPlainAccountFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainAccountFirst: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatPlainAccountFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainAccountFirst: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatPlainOnlyAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainOnlyAccount: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatPlainOnlyAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainOnlyAccount: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatPlainOnlyAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainOnlyAccount: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatPlainOnlyAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainOnlyAccount: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatPlainSObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainSObjectFirst: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatPlainSObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainSObjectFirst: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatPlainSObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainSObjectFirst: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatPlainSObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatPlainSObjectFirst: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatQueryAccountFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatQueryAccountFirst: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatQueryAccountFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatQueryAccountFirst: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatQueryAccountFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatQueryAccountFirst: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatQueryAccountFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatQueryAccountFirst: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatQuerySObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatQuerySObjectFirst: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatQuerySObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatQuerySObjectFirst: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatQuerySObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatQuerySObjectFirst: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatQuerySObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatQuerySObjectFirst: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatSingleAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleAccount: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatSingleAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleAccount: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatSingleAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleAccount: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatSingleAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleAccount: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatSingleFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleFirst: single 0\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatSingleFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleFirst: single 0\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatSingleFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleFirst: single 0\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatSingleFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleFirst: single 0\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatSingleLastT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleLast: single 0\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatSingleLastT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleLast: single 0\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatSingleLastT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleLast: single 0\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatSingleLastT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSingleLast: single 0\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatSingleOnly	50.0	deploy	false	false	1:14 Class BatSingleOnly must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatSingleOnly	62.0	deploy	false	false	1:14 Class BatSingleOnly must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatSingleOnly	67.0	deploy	false	false	1:14 Class BatSingleOnly must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatSingleOnly	68.0	deploy	false	false	1:14 Class BatSingleOnly must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatSingleOnlyT	50.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatSingleOnly : Class BatSingleOnly must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatSingleOnlyT	62.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatSingleOnly : Class BatSingleOnly must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatSingleOnlyT	67.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatSingleOnly : Class BatSingleOnly must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatSingleOnlyT	68.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatSingleOnly : Class BatSingleOnly must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)	n/a	n/a
+BatStringObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatStringObjectFirst: string 1\njobs: Completed errors 0; ended	50.0	n/a
+BatStringObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatStringObjectFirst: string 1\njobs: Completed errors 0; ended	62.0	n/a
+BatStringObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatStringObjectFirst: string 1\njobs: Completed errors 0; ended	67.0	n/a
+BatStringObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatStringObjectFirst: string 1\njobs: Completed errors 0; ended	68.0	n/a
+BatStringStringFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatStringStringFirst: string 1\njobs: Completed errors 0; ended	50.0	n/a
+BatStringStringFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatStringStringFirst: string 1\njobs: Completed errors 0; ended	62.0	n/a
+BatStringStringFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatStringStringFirst: string 1\njobs: Completed errors 0; ended	67.0	n/a
+BatStringStringFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatStringStringFirst: string 1\njobs: Completed errors 0; ended	68.0	n/a
+BatSubContactsT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSubContacts: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatSubContactsT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSubContacts: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatSubContactsT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSubContacts: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatSubContactsT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSubContacts: sobject 1\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatSubSObjectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSubSObject: sobject 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatSubSObjectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSubSObject: sobject 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatSubSObjectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSubSObject: sobject 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatSubSObjectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSubSObject: sobject 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatSubT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSub: account 2\njobs: Completed errors 0, Completed errors 0; ended	50.0	n/a
+BatSubT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSub: account 2\njobs: Completed errors 0, Completed errors 0; ended	62.0	n/a
+BatSubT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSub: account 2\njobs: Completed errors 0, Completed errors 0; ended	67.0	n/a
+BatSubT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatSub: account 2\njobs: Completed errors 0, Completed errors 0; ended	68.0	n/a
+BatTypedAccountFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedAccountFirst: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatTypedAccountFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedAccountFirst: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatTypedAccountFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedAccountFirst: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatTypedAccountFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedAccountFirst: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatTypedOnlyAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedOnlyAccount: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatTypedOnlyAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedOnlyAccount: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatTypedOnlyAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedOnlyAccount: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatTypedOnlyAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedOnlyAccount: account 2\njobs: Completed errors 0; ended	68.0	n/a
+BatTypedOnlySObjectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedOnlySObject: sobject 2\njobs: Completed errors 0; ended	50.0	n/a
+BatTypedOnlySObjectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedOnlySObject: sobject 2\njobs: Completed errors 0; ended	62.0	n/a
+BatTypedOnlySObjectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedOnlySObject: sobject 2\njobs: Completed errors 0; ended	67.0	n/a
+BatTypedOnlySObjectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedOnlySObject: sobject 2\njobs: Completed errors 0; ended	68.0	n/a
+BatTypedQueryAccountFirst	50.0	deploy	false	false	1:14 Class BatTypedQueryAccountFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQueryAccountFirst	62.0	deploy	false	false	1:14 Class BatTypedQueryAccountFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQueryAccountFirst	67.0	deploy	false	false	1:14 Class BatTypedQueryAccountFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQueryAccountFirst	68.0	deploy	false	false	1:14 Class BatTypedQueryAccountFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQueryAccountFirstT	50.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatTypedQueryAccountFirst : Class BatTypedQueryAccountFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQueryAccountFirstT	62.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatTypedQueryAccountFirst : Class BatTypedQueryAccountFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQueryAccountFirstT	67.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatTypedQueryAccountFirst : Class BatTypedQueryAccountFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQueryAccountFirstT	68.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatTypedQueryAccountFirst : Class BatTypedQueryAccountFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQuerySObjectFirst	50.0	deploy	false	false	1:14 Class BatTypedQuerySObjectFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQuerySObjectFirst	62.0	deploy	false	false	1:14 Class BatTypedQuerySObjectFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQuerySObjectFirst	67.0	deploy	false	false	1:14 Class BatTypedQuerySObjectFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQuerySObjectFirst	68.0	deploy	false	false	1:14 Class BatTypedQuerySObjectFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQuerySObjectFirstT	50.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatTypedQuerySObjectFirst : Class BatTypedQuerySObjectFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQuerySObjectFirstT	62.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatTypedQuerySObjectFirst : Class BatTypedQuerySObjectFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQuerySObjectFirstT	67.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatTypedQuerySObjectFirst : Class BatTypedQuerySObjectFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedQuerySObjectFirstT	68.0	deploy	false	false	1:14 Dependent class is invalid and needs recompilation:\n Class BatTypedQuerySObjectFirst : Class BatTypedQuerySObjectFirst must implement the method: System.Iterable<Account> Database.Batchable<Account>.start(Database.BatchableContext)	n/a	n/a
+BatTypedSObjectFirstT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedSObjectFirst: account 2\njobs: Completed errors 0; ended	50.0	n/a
+BatTypedSObjectFirstT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedSObjectFirst: account 2\njobs: Completed errors 0; ended	62.0	n/a
+BatTypedSObjectFirstT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedSObjectFirst: account 2\njobs: Completed errors 0; ended	67.0	n/a
+BatTypedSObjectFirstT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nBatTypedSObjectFirst: account 2\njobs: Completed errors 0; ended	68.0	n/a

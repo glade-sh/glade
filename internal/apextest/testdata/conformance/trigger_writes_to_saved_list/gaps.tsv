@@ -1,0 +1,5 @@
+id	line	apis	native	glade
+TwPartialT.insert201t200c1Refused	triggers	50.0 62.0 67.0 68.0	before1(200) writes; after1(199); before2(1) has made null; after2(1) has made null	before1(200) writes
+TwPartialT.insert2t1c1Refused	triggers	50.0 62.0 67.0 68.0	before1(2) writes has made null; after1(1) has made null	before1(2) writes has made null
+TwPartialT.update201t200c1Refused	triggers	50.0 62.0 67.0 68.0	before1(200) writes; after1(199); before2(1) has changed null; after2(1) has changed null	before1(200) writes
+TwPartialT.update2t1c1Refused	triggers	50.0 62.0 67.0 68.0	before1(2) writes has changed null; after1(1) has changed null	before1(2) writes has changed null

@@ -1,0 +1,3 @@
+public class PlfRecordTypesByName {
+    public static String run() { List<String> t = new List<String>(); Map<String, Schema.RecordTypeInfo> one = Account.SObjectType.getDescribe().getRecordTypeInfosByName(); Integer n = one.size(); try { one.clear(); t.add('changed=' + (one.size() != n)); } catch (Exception e) { t.add('change=' + e.getTypeName() + ' ' + e.getMessage()); } t.add('secondUnchanged=' + (Account.SObjectType.getDescribe().getRecordTypeInfosByName().size() == n)); t.add('same=' + ((Object) Account.SObjectType.getDescribe().getRecordTypeInfosByName() === (Object) Account.SObjectType.getDescribe().getRecordTypeInfosByName())); return String.join(t, ' '); }
+}

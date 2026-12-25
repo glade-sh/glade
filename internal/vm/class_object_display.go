@@ -143,7 +143,7 @@ func (vm *VM) displaysDeclaredFields(value Value) bool {
 			break
 		}
 	}
-	return vm.hasDeclaredOrdinaryClassFields(value) && !vm.typeMatches(value.Type, "StubProvider", make(map[string]bool))
+	return vm.hasDeclaredOrdinaryClassFields(value) && !vm.typeMatches(value.Type, "StubProvider", nil)
 }
 
 // object prints the fields of every class in the chain, static ones included,

@@ -44,12 +44,14 @@ var openInheritedNameRows = map[string]string{
 	"sPubS":        "an inherited static variable before a farther instance variable",
 	"sPubSArg":     "an inherited static variable before a farther instance variable",
 	"dMidStatCall": "an inherited static variable before a farther instance variable",
+	// In an inner class; v0.5.1 had none of these right either.
+	"rPrivate":         "the receiver of a call is the hidden inherited instance variable",
+	"rInit":            "an initializer calls a method of the inherited instance variable",
+	"rStaticBetween":   "the static of the outer class before an inherited static variable",
+	"rInheritedStatic": "the static of the outer class before an inherited static variable",
 	// The VM takes another variable of the name; its change waits until after 0.5.
 	"writeInst":       "the VM takes another variable than Salesforce",
 	"compound":        "the VM takes another variable than Salesforce",
-	"innerExtends":    "the VM takes another variable than Salesforce",
-	"innerSuper":      "the VM takes another variable than Salesforce",
-	"innerExtendsPri": "the VM takes another variable than Salesforce",
 	"dInstCall":       "the VM takes another variable than Salesforce",
 	"dInstListCall":   "the VM takes another variable than Salesforce",
 	"dInstField":      "the VM takes another variable than Salesforce",
@@ -61,9 +63,6 @@ var openInheritedNameRows = map[string]string{
 	"dInstProp":       "the VM takes another variable than Salesforce",
 	"dInstIndexWrite": "the VM takes another variable than Salesforce",
 	"dThisArg":        "the VM takes another variable than Salesforce",
-	"nInstField":      "the VM takes another variable than Salesforce",
-	"nInstWhole":      "the VM takes another variable than Salesforce",
-	"nInstWrite":      "the VM takes another variable than Salesforce",
 }
 
 // TestInheritedNameShadowingMatchesNative saves a class that declares a

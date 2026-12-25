@@ -180,7 +180,9 @@ func matchSQLiteSeedBefore(tx *sql.Tx, before, after *OrgState, meta map[string]
 		return err
 	}
 	// Load the feature profile that produced the row's current edition.
-	current := OrgState{OrgID: before.OrgID, Objects: map[string]ObjectState{"Organization": {Records: map[ID]Record{id: raw}}}}
+	organization := NewObjectState(ObjectDefinition{})
+	organization.PutRecord(id, raw)
+	current := OrgState{OrgID: before.OrgID, Objects: map[string]ObjectState{"Organization": organization}}
 	if value, ok := meta[metaOrgFeatures]; ok {
 		if err := json.Unmarshal([]byte(value), &current.Features); err != nil {
 			return fmt.Errorf("storage: decode org features: %w", err)

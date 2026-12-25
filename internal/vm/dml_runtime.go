@@ -1449,13 +1449,13 @@ func (vm *VM) executeDatabaseTreeSave(args []Value, result *Result) (Value, erro
 	for i := range roots {
 		value, err := vm.treeSaveOne(roots[i], result)
 		if err != nil {
-			*vm.Org = backup
+			vm.Org.Replace(backup)
 			creationBackup.restore()
 			return Null, err
 		}
 		values = append(values, value)
 		if !databaseNestedSaveSuccess(value) {
-			*vm.Org = backup
+			vm.Org.Replace(backup)
 			creationBackup.restore()
 			if listInput {
 				return List(values...), nil
@@ -1706,7 +1706,7 @@ func (vm *VM) executeDatabaseConvertLead(args []Value, result *Result) (Value, e
 		row, err := vm.convertLeadOne(convert, result)
 		if err != nil {
 			if allOrNone {
-				*vm.Org = backup
+				vm.Org.Replace(backup)
 				creationBackup.restore()
 				return Null, err
 			}
@@ -1726,7 +1726,7 @@ func (vm *VM) executeDatabaseConvertLead(args []Value, result *Result) (Value, e
 		}
 		values = append(values, row)
 		if allOrNone && !databaseLeadConvertSuccess(row) {
-			*vm.Org = backup
+			vm.Org.Replace(backup)
 			creationBackup.restore()
 			break
 		}
@@ -2085,7 +2085,7 @@ func (vm *VM) applyDatabaseRecordAction(op string, value Value, allOrNone bool, 
 		return nil, fmt.Errorf("unsupported Database.%s operation", op)
 	}
 	if allOrNone && hasDMLFailures(results) {
-		*vm.Org = backup
+		vm.Org.Replace(backup)
 		creationBackup.restore()
 	}
 	if hasDMLSuccess(results) {
@@ -2612,11 +2612,11 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	originalMaster := master
 	master = vm.hydrateUpdateTriggerRecords(master, masterBefore)
 	if beforeUpdateFailures, err := vm.runTriggers(triggerTimingBefore, "update", master, masterBefore, result); err != nil {
-		*vm.Org = backup
+		vm.Org.Replace(backup)
 		creationBackup.restore()
 		return Null, err
 	} else if hasDMLFailures(beforeUpdateFailures) {
-		*vm.Org = backup
+		vm.Org.Replace(backup)
 		creationBackup.restore()
 		results := make([]dml.Result, len(duplicates))
 		failure := beforeUpdateFailures[0]
@@ -2632,14 +2632,14 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	removeUnchangedHydratedDMLFields(master, originalMaster, masterBefore)
 	beforeDeleteFailures, err := vm.runTriggers(triggerTimingBefore, "delete", duplicates, duplicateBefore, result)
 	if err != nil {
-		*vm.Org = backup
+		vm.Org.Replace(backup)
 		creationBackup.restore()
 		return Null, err
 	}
 	mergeDuplicates := duplicates
 	mergeDuplicateBefore := duplicateBefore
 	if hasDMLFailures(beforeDeleteFailures) {
-		*vm.Org = backup
+		vm.Org.Replace(backup)
 		creationBackup.restore()
 		if allOrNone {
 			return Null, databaseDMLException("merge", beforeDeleteFailures, vm.dmlExceptionObjectTypes(duplicateInput))
@@ -2656,7 +2656,7 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	}
 	engineRolledBack := len(results) == 0 || hasDMLFailures(results)
 	if engineRolledBack {
-		*vm.Org = backup
+		vm.Org.Replace(backup)
 		creationBackup.restore()
 	}
 	if allOrNone && hasDMLFailures(results) {
@@ -2681,18 +2681,18 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	}
 	if len(successfulDuplicates) > 0 {
 		if _, err := vm.runTriggers(triggerTimingAfter, "delete", successfulDuplicates, successfulDuplicateBefore, result); err != nil {
-			*vm.Org = backup
+			vm.Org.Replace(backup)
 			creationBackup.restore()
 			return Null, err
 		}
 		afterMaster, err := vm.afterRecords("update", master, []dml.Result{{ID: master[0].ID, Success: true}})
 		if err != nil {
-			*vm.Org = backup
+			vm.Org.Replace(backup)
 			creationBackup.restore()
 			return Null, err
 		}
 		if _, err := vm.runTriggers(triggerTimingAfter, "update", afterMaster, masterBefore, result); err != nil {
-			*vm.Org = backup
+			vm.Org.Replace(backup)
 			creationBackup.restore()
 			return Null, err
 		}
@@ -3185,7 +3185,7 @@ func (vm *VM) restoreDMLRollbackPoint(point vmDMLRollbackPoint) error {
 			return err
 		}
 	} else {
-		*vm.Org = point.org
+		vm.Org.Replace(point.org)
 	}
 	if point.sideEffects != nil {
 		vm.restoreSideEffects(*point.sideEffects, journalRollback)
@@ -3247,11 +3247,6 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 	if op == "upsert" && value.Kind == ValueList {
 		options.PreserveCustomKeyUpsertList = true
 	}
-	bulkPrevious := aliasSnapshot{}
-	bulkPropagate := value.Kind == ValueList && value.Ref != 0
-	if bulkPropagate {
-		bulkPrevious = snapshotAlias(value)
-	}
 	var records []storage.Record
 	var targets []*Value
 	var err error
@@ -3260,7 +3255,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 	if nestedPass {
 		pass = triggerPasses[0]
 	}
-	if pass.attempt > 0 {
+	if pass.attempt > 0 || pass.callers != nil {
 		records, targets, err = vm.recordsFromTriggerRetryInput(value)
 	} else {
 		records, targets, err = vm.recordsFromValue(value)
@@ -3888,7 +3883,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 	// A parent whose roll-up changes can refuse its rows.
 	parentsRefuse := vm.summaryParentsMayRefuse(op, records)
 	contactRelations := (op == "insert" || op == "update") && vm.managesDirectContactRelations(records)
-	triggerInput := Null
+	var triggerInput dmlInputCopy
 	partialTriggers := !allOrNone && (vm.hasTriggerForDML(triggerTimingBefore, op, records) || vm.hasAfterTriggerForDML(op, records) || assignmentUpdateTriggers || parentsRefuse || contactRelations)
 	// An after-save Flow or process can fail single rows of a partial save
 	// (processFailureDMLResults); the survivors are then retried from this
@@ -3896,7 +3891,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 	if partialTriggers || (!allOrNone && (op == "insert" || op == "update" || op == "upsert") && vm.hasAutomationForDML(records)) {
 		// Access-denied rows have already been removed; identity and trigger
 		// failures below retain positions within this private input snapshot.
-		triggerInput = vm.snapshotTriggerDMLInput(value, targets)
+		triggerInput = copyDMLInput(value, targets, pass)
 	}
 	appendTraceLazy(result, "apex.dml."+op, "apex.dml", func() map[string]any {
 		return vm.traceDMLArgs(op, records, len(records))
@@ -4362,27 +4357,9 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 			vm.installContextDepth == 0 && vm.hasAfterTriggerForDML(op, afterInputRecords))
 	// The retry publishes its own results. Keep this attempt's provisional
 	// IDs on the stored and trigger records until its writes are rolled back.
+	var written map[*Value]*Value
 	if !retryEngineFailures {
-		if bulkPropagate || value.Kind != ValueList || len(targets) < 2 || !vm.tryPublishDMLScopeAliasBatch(targets, engineResults, op) {
-			var direct *dmlListAliases
-			if !bulkPropagate && len(targets) >= 2 {
-				direct = prepareDMLListAliases(vm.Globals, targets)
-			}
-			for i, dmlResult := range engineResults {
-				if dmlResult.Success && i < len(targets) && targets[i] != nil {
-					previous := snapshotAlias(*targets[i])
-					vm.populateDMLResultFields(targets[i], engineResults[i:i+1], op)
-					if !bulkPropagate {
-						vm.propagateScopeAlias(vm.Globals, previous, *targets[i], nil, direct)
-						vm.propagateAliasSnapshotToStatics(previous, *targets[i])
-					}
-				}
-			}
-		}
-		if bulkPropagate {
-			vm.propagateAliasSnapshotToScope(vm.Globals, bulkPrevious, value)
-			vm.propagateAliasSnapshotToStatics(bulkPrevious, value)
-		}
+		written = vm.writeSavedRows(targets, engineResults, op, pass)
 	}
 	// refuse ends the statement when its parents refuse rows of it or one of
 	// their triggers throws.
@@ -4390,6 +4367,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 		if err != nil {
 			if thrown := summaryTriggerException(err); thrown != nil {
 				vm.clearRefusedDMLResults(targets, op)
+				vm.clearRefusedDMLResults(savedCallers(targets, written), op)
 				failures, err := vm.triggerDMLFailure(op, allOrNone && !options.GeneratedContactRelation, afterInputRecords, results, value, pass.rowOffset, thrown)
 				for i := range failures {
 					failures[i].RefusedByParent = true
@@ -4402,7 +4380,13 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 		if hasDMLFailures(beforeFailures) {
 			refused = mergeDMLResults(beforeFailures, refused)
 		}
+		giveBack := func() {}
+		if !allOrNone {
+			giveBack = triggerInput.queriedFields(refused)
+		}
 		vm.clearRefusedDMLResults(targets, op)
+		vm.clearRefusedDMLResults(savedCallers(targets, written), op)
+		giveBack()
 		if !allOrNone {
 			// The rows that run again get their Ids then.
 			return vm.retryPartialTriggerDML(op, triggerInput, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, refused, rollback, pass)
@@ -4458,6 +4442,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 					return nil, rollbackErr
 				}
 				vm.clearDMLResultFieldsForFailures(targets, results, []string{op})
+				vm.clearDMLResultFieldsForFailures(savedCallers(targets, written), results, []string{op})
 				return results, nil
 			}
 			ensurePartialAfterTriggerBackup()
@@ -4486,6 +4471,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 					return nil, rollbackErr
 				}
 				vm.clearDMLResultFieldsForFailures(targets, engineResults, []string{op})
+				vm.clearDMLResultFieldsForFailures(savedCallers(targets, written), engineResults, []string{op})
 				return results, nil
 			}
 		}
@@ -4518,11 +4504,13 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 					}
 				}
 				vm.clearDMLResultFieldsForFailures(targets, failures, []string{op})
+				vm.clearDMLResultFieldsForFailures(savedCallers(targets, written), failures, []string{op})
 				return failures, nil
 			}
 			if failures, ok := processFailureDMLResults(op, results, afterRecords, err); ok {
 				if allOrNone {
 					vm.clearDMLResultFieldsForFailures(targets, failures, []string{op})
+					vm.clearDMLResultFieldsForFailures(savedCallers(targets, written), failures, []string{op})
 					return failures, nil
 				}
 				return vm.retryPartialTriggerDML(op, triggerInput, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, failures, rollback, pass)
@@ -4535,6 +4523,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 					return nil, rollbackErr
 				}
 				vm.clearDMLResultFieldsForFailures(targets, failures, []string{op})
+				vm.clearDMLResultFieldsForFailures(savedCallers(targets, written), failures, []string{op})
 				return failures, nil
 			}
 			return nil, vm.failPartialAutomation(allOrNone, rollback, err)
@@ -6471,7 +6460,7 @@ func (vm *VM) convertSObjectRecord(value *Value, forDML bool) (storage.Record, e
 		}
 		if fieldValue.Kind == ValueObject && !strings.EqualFold(fieldValue.Type, "Id") && vm.isParentRelationshipField(definition, field) {
 			if lookupField, ok := vm.parentRelationshipField(objectType, field); ok {
-				if parentRecord, ok, err := vm.parentRelationshipRecordFromValue(fieldValue); err != nil {
+				if parentRecord, ok, err := vm.parentRelationshipRecordFromValue(fieldValue, []uint64{value.Ref}); err != nil {
 					return storage.Record{}, err
 				} else if ok {
 					vm.storeParentRelationshipRecord(&record, definition, lookupField, field, parentRecord)
@@ -6599,9 +6588,17 @@ func (vm *VM) convertSObjectRecord(value *Value, forDML bool) (storage.Record, e
 	return record, nil
 }
 
-func (vm *VM) parentRelationshipRecordFromValue(value Value) (storage.Record, bool, error) {
+// within holds the records that value was reached through. Records can name each
+// other: a parent that is met again is left out of the record that names it.
+func (vm *VM) parentRelationshipRecordFromValue(value Value, within []uint64) (storage.Record, bool, error) {
 	if value.Kind != ValueObject || strings.EqualFold(value.Type, "Id") {
 		return storage.Record{}, false, nil
+	}
+	if value.Ref != 0 {
+		if slices.Contains(within, value.Ref) {
+			return storage.Record{}, false, nil
+		}
+		within = append(within, value.Ref)
 	}
 	objectType := value.Type
 	var definition storage.ObjectDefinition
@@ -6637,7 +6634,7 @@ func (vm *VM) parentRelationshipRecordFromValue(value Value) (storage.Record, bo
 		}
 		if fieldValue.Kind == ValueObject && !strings.EqualFold(fieldValue.Type, "Id") && vm.isParentRelationshipField(definition, field) {
 			if lookupField, ok := vm.parentRelationshipField(objectType, field); ok {
-				if parentRecord, ok, err := vm.parentRelationshipRecordFromValue(fieldValue); err != nil {
+				if parentRecord, ok, err := vm.parentRelationshipRecordFromValue(fieldValue, within); err != nil {
 					return storage.Record{}, false, err
 				} else if ok {
 					vm.storeParentRelationshipRecord(&record, definition, lookupField, field, parentRecord)
@@ -7005,25 +7002,7 @@ func (vm *VM) isParentRelationshipField(definition storage.ObjectDefinition, fie
 	if strings.EqualFold(field, "UserRecordAccess") && storage.SupportsUserRecordAccessRelationship(definition.APIName) {
 		return true
 	}
-	for _, relation := range definition.Relations {
-		if vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, field) ||
-			vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, field) {
-			return true
-		}
-	}
-	for name, fieldDef := range definition.Fields {
-		if !vmFieldIsReference(fieldDef) {
-			continue
-		}
-		apiName := fieldDef.APIName
-		if apiName == "" {
-			apiName = name
-		}
-		if vmParentRelationshipNameMatches(vm.Org.Namespace, apiName, field) {
-			return true
-		}
-	}
-	return false
+	return vm.namesParent(&definition, field)
 }
 
 func vmFieldIsReference(field storage.Field) bool {
@@ -7234,6 +7213,10 @@ func (vm *VM) hydrateParentLookupFieldsWithStoredValues(value Value, loadStored 
 		if _, exists := value.Fields[relation.Field]; exists {
 			continue
 		}
+		relationshipValue, ok := value.Fields[relation.ParentRelationship]
+		if !ok || relationshipValue.Kind != ValueObject {
+			continue
+		}
 		loadedAliases := 0
 		for _, alias := range vm.parentRelationshipValueAliases(value.Type, relation.ParentRelationship) {
 			if _, ok := value.Fields[alias]; ok {
@@ -7241,10 +7224,6 @@ func (vm *VM) hydrateParentLookupFieldsWithStoredValues(value Value, loadStored 
 			}
 		}
 		if loadedAliases > 1 {
-			continue
-		}
-		relationshipValue, ok := value.Fields[relation.ParentRelationship]
-		if !ok || relationshipValue.Kind != ValueObject {
 			continue
 		}
 		if _, idValue, ok := objectFieldValue(relationshipValue, "Id"); ok && idValue.Kind != ValueNull {
@@ -7580,7 +7559,8 @@ func (vm *VM) childRelationshipLookup(parentObject, relationship string) childRe
 }
 
 func isSObjectSystemField(field string) bool {
-	switch strings.ToLower(field) {
+	var buf asciiLowerBuffer
+	switch string(buf.lower(field)) {
 	case "id", "createddate", "createdbyid", "lastmodifieddate", "lastmodifiedbyid", "systemmodstamp", "ownerid", "isdeleted":
 		return true
 	default:
@@ -7729,7 +7709,7 @@ func (vm *VM) parentRelationshipObjectType(objectName, relationshipName string) 
 	if !ok {
 		return "", false
 	}
-	for _, relation := range object.Definition.Relations {
+	for _, relation := range object.Definition.Relations[vm.firstParentRelation(&object.Definition, relationshipName):] {
 		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
 			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
 			continue
@@ -9273,6 +9253,10 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 		}
 	}
 	traceStart, traceStartedAt = traceSpanStart(result)
+	var given []Value
+	if expr.Kind == ir.ExprVariable {
+		given = statementRows(value)
+	}
 	var results []dml.Result
 	dmlOptions := dml.Options{
 		AllowTestHistoryInsert: op == "insert" && vm.allowTestHistoryInsert(),
@@ -9356,10 +9340,11 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 			return err
 		}
 	}
-	if expr.Kind == ir.ExprVariable {
-		vm.populateDMLResultFields(&value, results, op)
-		if err := vm.assignValue(expr.Name, value, false); err != nil {
-			return err
+	// An after trigger can clear a record of the caller or give it another Id.
+	// The statement has the last word on its results.
+	for i := range given {
+		if given[i].Fields != nil {
+			vm.populateDMLResultFields(&given[i], results[min(i, len(results)):], op)
 		}
 	}
 	return nil
@@ -9512,28 +9497,38 @@ func (vm *VM) recordsFromValueForTrace(value Value) ([]storage.Record, []*Value,
 
 func (vm *VM) recordsFromValueUnchecked(value Value) ([]storage.Record, []*Value, error) {
 	if value.Kind == ValueList {
-		records := make([]storage.Record, 0, len(value.List))
-		targets := make([]*Value, 0, len(value.List))
+		rows := savedRows(value)
+		records := make([]storage.Record, 0, len(rows))
+		targets := make([]*Value, 0, len(rows))
 		var aliases map[uint64]Value
-		if len(value.List) > 1 {
+		shared := vm.recordsShareFields(value.List)
+		if len(value.List) > 1 && !shared {
 			aliases = vm.sObjectAliasMergeIndexForRefs(vm.sObjectAliasRefsForDMLList(value.List))
 		}
-		for i := range value.List {
-			merged := value.List[i]
-			if aliases != nil && merged.Kind == ValueObject && merged.Ref != 0 && vm.isSObjectLikeType(merged.Type) {
+		for i := range rows {
+			merged := rows[i]
+			if shared {
+				// No copy of the record holds a field that it lacks.
+			} else if aliases != nil && merged.Kind == ValueObject && merged.Ref != 0 && vm.isSObjectLikeType(merged.Type) {
 				if alias, ok := aliases[merged.Ref]; ok {
 					mergeSObjectFieldsInto(&merged, alias)
+					vm.forgetRecordViews()
 				}
 			} else {
 				merged = vm.mergeSObjectAliasFields(merged)
+				vm.forgetRecordViews()
 			}
-			vm.setListElement(value, i, merged)
-			record, err := vm.convertSObjectRecord(&value.List[i], true)
+			if rows[i].Fields == nil && merged.Fields != nil {
+				vm.setListElement(value, i, merged)
+				vm.markSplitBackingRef(merged.Ref)
+			}
+			rows[i] = merged
+			record, err := vm.convertSObjectRecord(&rows[i], true)
 			if err != nil {
 				return nil, nil, err
 			}
 			records = append(records, record)
-			targets = append(targets, &value.List[i])
+			targets = append(targets, &rows[i])
 		}
 		return records, targets, nil
 	}
@@ -9545,9 +9540,13 @@ func (vm *VM) recordsFromValueUnchecked(value Value) ([]storage.Record, []*Value
 	return []storage.Record{record}, []*Value{&value}, nil
 }
 func (vm *VM) mergeSObjectAliasFields(value Value) Value {
-	if value.Kind != ValueObject || value.Ref == 0 || !vm.isSObjectLikeType(value.Type) {
+	if value.Kind != ValueObject || value.Ref == 0 || !vm.isSObjectLikeType(value.Type) || vm.recordsShareFields([]Value{value}) {
 		return value
 	}
+	return vm.mergeSObjectAliasFieldsByPath(value)
+}
+
+func (vm *VM) mergeSObjectAliasFieldsByPath(value Value) Value {
 	merged := value
 	for _, root := range vm.Globals {
 		mergeSObjectAliasFieldsFromValue(root, value.Ref, &merged, make(map[uint64]bool))

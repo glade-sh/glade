@@ -10,6 +10,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/ir"
+	"github.com/glade-sh/glade/internal/overload"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 )
@@ -20,7 +21,7 @@ func (vm *VM) allowsReflectionClassConstruction(target, typeName string, class C
 	}
 	return strings.EqualFold(target, typeName) ||
 		strings.EqualFold(target, class.Name) ||
-		strings.EqualFold(target, runtimeClassName(class)) ||
+		strings.EqualFold(target, class.runtimeName()) ||
 		strings.EqualFold(target, vm.classTypeToken(class))
 }
 
@@ -324,7 +325,7 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 		isCanonicalRuntimeTypeName(typeName[len("System."):])
 	typeName = vm.resolveConstructorTypeName(typeName, args, namedArgs)
 	if hasTypePrefixFold(typeName, "ConnectApi") {
-		if generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName)); ok {
+		if generated, ok := lookupGeneratedPlatformTypeNamed(typeName); ok {
 			if class, registered := vm.classEntry(generated.Name); !registered || class.PlatformType {
 				if value, handled, err := vm.constructConnectAPIValue(generated, args, namedArgs); handled || err != nil {
 					return value, err
@@ -462,13 +463,13 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 	if value, handled, err := constructProcessPluginDescribeResultParameter(typeName, args, namedArgs); handled || err != nil {
 		return value, err
 	}
-	if generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName)); ok {
+	if generated, ok := lookupGeneratedPlatformTypeNamed(typeName); ok {
 		if value, handled, err := vm.constructGeneratedMetadataDTO(generated, args, namedArgs); handled || err != nil {
 			return value, err
 		}
 	}
 	if class, ok := vm.lookupClass(typeName); ok && (!vm.isSObjectType(typeName) || vm.classConstructorCanAccept(typeName, args, namedArgs)) && !platformVersionTypeName(typeName) && !explicitSystemRuntimeType {
-		typeName = runtimeClassName(class)
+		typeName = class.runtimeName()
 		if class.IsInterface {
 			return Null, fmt.Errorf("cannot instantiate interface %s", typeName)
 		}
@@ -1513,10 +1514,30 @@ func (vm *VM) classConstructorCanAccept(typeName string, args []Value, namedArgs
 	if ok && !ambiguous {
 		return true
 	}
-	return !ambiguous && isExceptionType(runtimeClassName(class)) && exceptionConstructorArgsCanApply(runtimeClassName(class), args)
+	return !ambiguous && isExceptionType(class.runtimeName()) && exceptionConstructorArgsCanApply(class.runtimeName(), args)
 }
 
+// resolveCurrentNamespaceTopLevelClassName is asked for every "new". Its
+// owners include the class in the method's name, so the method's own context
+// keeps the answers.
 func (vm *VM) resolveCurrentNamespaceTopLevelClassName(typeName string) (string, bool) {
+	ctx := vm.typeContextHere()
+	if ctx == nil {
+		return vm.resolveCurrentNamespaceTopLevelClassNameUncached(typeName)
+	}
+	held, known := ctx.topLevel[typeName]
+	if known && !typeContextVerify {
+		return held.text, held.ok
+	}
+	name, ok := vm.resolveCurrentNamespaceTopLevelClassNameUncached(typeName)
+	if known {
+		held.checkBytes(typeName, name)
+	}
+	remember(vm, ctx, &ctx.topLevel, typeName, keptName{text: name, ok: ok})
+	return name, ok
+}
+
+func (vm *VM) resolveCurrentNamespaceTopLevelClassNameUncached(typeName string) (string, bool) {
 	typeName = strings.TrimSpace(typeName)
 	if typeName == "" || strings.Contains(typeName, ".") {
 		return "", false
@@ -1528,7 +1549,7 @@ func (vm *VM) resolveCurrentNamespaceTopLevelClassName(typeName string) (string,
 			namespace := strings.TrimSpace(class.Namespace)
 			if namespace != "" {
 				if candidate, found := vm.lookupClassInNamespace(namespace, typeName); found && !strings.Contains(candidate.Name, ".") {
-					return runtimeClassName(candidate), true
+					return candidate.runtimeName(), true
 				}
 				continue
 			}
@@ -1803,7 +1824,7 @@ func (class Class) usesLegacyHierarchyOrgDefaults() bool {
 
 func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result, legacyCaller bool) error {
 	if vm.coverage != nil {
-		vm.coverage.CoverClassInit(runtimeClassName(class), false)
+		vm.coverage.CoverClassInit(class.runtimeName(), false)
 	}
 	// Derived fields run
 	// before base fields; inherited fields still have their null defaults.
@@ -1838,8 +1859,8 @@ func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result,
 		for _, literal := range literals[i] {
 			field := literal.field
 			field.StorageName = literal.name
-			storageName := vm.instanceFieldStorageName(runtimeObjectType(object), runtimeClassName(class), field)
-			lexicalName := vm.lexicalInstanceFieldStorageName(object, runtimeClassName(class), literal.field, literal.name)
+			storageName := vm.instanceFieldStorageName(runtimeObjectType(object), class.runtimeName(), field)
+			lexicalName := vm.lexicalInstanceFieldStorageName(object, class.runtimeName(), literal.field, literal.name)
 			if isLexicalInstanceFieldStorage(lexicalName) {
 				storageName = lexicalName
 			}
@@ -1848,7 +1869,7 @@ func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result,
 			}
 			value := defaultValue(field.Type, field.InitialValue)
 			if methodHasModifier(field.Modifiers, "final") {
-				if err := vm.finalFieldWrite(field, runtimeClassName(class), object, object.Fields[storageName], value, true); err != nil {
+				if err := vm.finalFieldWrite(field, class.runtimeName(), object, object.Fields[storageName], value, true); err != nil {
 					return err
 				}
 			}
@@ -1867,7 +1888,7 @@ func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result,
 		if initializer.Name == "" {
 			initializer.Name = class.Name + ".<init_block>"
 		}
-		if owner := runtimeClassName(class); owner != "" {
+		if owner := class.runtimeName(); owner != "" {
 			initializer.ClassName = owner
 		}
 		// Through API 24 an initializer resolves the missing-row lookup in
@@ -1987,15 +2008,15 @@ func (vm *VM) initializeFields(object *Value, typeName string) {
 		}
 		value := defaultValue(field.Type, initialValue)
 		if value.Kind == ValueObject && !strings.EqualFold(value.Type, field.Type) &&
-			(vm.typeAssignableTo(value.Type, field.Type) || vm.typeMatches(value.Type, field.Type, make(map[string]bool))) {
+			(vm.typeAssignableTo(value.Type, field.Type) || vm.typeMatches(value.Type, field.Type, nil)) {
 			if value.Runtime == "" {
 				value.Runtime = value.Type
 			}
 			value.Static = field.Type
 		}
 		field.StorageName = name
-		storageName := vm.instanceFieldStorageName(runtimeObjectType(*object), runtimeClassName(class), field)
-		lexicalName := vm.lexicalInstanceFieldStorageName(*object, runtimeClassName(class), field, name)
+		storageName := vm.instanceFieldStorageName(runtimeObjectType(*object), class.runtimeName(), field)
+		lexicalName := vm.lexicalInstanceFieldStorageName(*object, class.runtimeName(), field, name)
 		if isLexicalInstanceFieldStorage(lexicalName) {
 			storageName = lexicalName
 		}
@@ -2097,7 +2118,26 @@ func (vm *VM) initializePassiveCollectionFields(object *Value, typeName string) 
 }
 
 func (vm *VM) matchConstructor(class Class, args []Value) (Method, bool, bool) {
+	if target, ok := vm.declaredConstructor(class, args); ok {
+		return target, true, false
+	}
 	return vm.matchMethodByArgs(class.Constructors, args)
+}
+
+func (vm *VM) declaredConstructor(class Class, args []Value) (Method, bool) {
+	if len(class.Constructors) < 2 || len(args) == 0 {
+		return Method{}, false
+	}
+	name := runtimeClassName(class)
+	// A package class of the same name has constructors of its own.
+	if found, ok := vm.lookupClass(name); !ok || found.Dependency != class.Dependency || found.SourceUnit != class.SourceUnit {
+		return Method{}, false
+	}
+	choice := vm.declaredChoice(overloadCall{Kind: overload.Constructor, Type: name}, args)
+	if choice == nil {
+		return Method{}, false
+	}
+	return *choice.Method, true
 }
 
 func (vm *VM) matchConstructorWithNamedArgs(class Class, args []Value, namedArgs map[string]Value) (Method, []Value, bool, bool) {
@@ -2387,7 +2427,11 @@ func (vm *VM) callChainedConstructor(callee string, args []Value, result *Result
 		}
 	}
 	matchArgs := preferStaticArgumentTypes(args)
-	target, found, ambiguous := vm.matchConstructor(targetClass, matchArgs)
+	target, found := vm.declaredConstructor(targetClass, args)
+	ambiguous := false
+	if !found {
+		target, found, ambiguous = vm.matchConstructor(targetClass, matchArgs)
+	}
 	if ambiguous {
 		return Null, fmt.Errorf("ambiguous %s constructor with %d argument(s)", targetClass.Name, len(args))
 	}
@@ -2453,7 +2497,7 @@ func (vm *VM) callConstructorWithReceiver(class Class, target Method, receiver V
 	}
 	current := receiver
 	for _, ctor := range constructors {
-		if owner := runtimeClassName(class); owner != "" {
+		if owner := class.runtimeName(); owner != "" {
 			ctor.ClassName = owner
 		}
 		constructed, err := vm.callMethodWithReceiver(ctor, current, args, result)
@@ -2471,7 +2515,7 @@ func (vm *VM) sameSignatureConstructors(class Class, target Method, args []Value
 	out := make([]Method, 0, len(class.Constructors))
 	projectAdded := false
 	for _, candidate := range class.Constructors {
-		if !sameConstructorSignature(candidate, target) || !vm.methodApplicable(candidate, args) {
+		if !sameConstructorSignature(candidate, target) || !vm.methodApplicable(&candidate, args) {
 			continue
 		}
 		if !candidate.Dependency {
@@ -2547,6 +2591,9 @@ func (vm *VM) resolveInstanceMethodSeen(typeName, method string, seen map[string
 }
 
 func (vm *VM) resolveInstanceMethodForArgs(typeName, method string, args []Value) (Method, bool, bool) {
+	if choice := vm.declaredChoice(overloadCall{Kind: overload.Instance, Type: typeName, Name: method}, args); choice != nil {
+		return *choice.Method, true, false
+	}
 	typeName = vm.resolveRuntimeTypeName(typeName)
 	var keyStorage [128]byte
 	cacheKey := vm.appendMethodResolveCacheKey(keyStorage[:0], 'i', []string{typeName}, method, args)
@@ -2813,12 +2860,12 @@ func (vm *VM) firstInstanceMethodByArity(name string, arity int) (Method, bool) 
 func (vm *VM) firstApplicableInstanceMethodByArity(name string, args []Value) (Method, bool) {
 	candidates := vm.registeredMethodCandidates(name)
 	for _, candidate := range candidates {
-		if candidate.IsStatic || len(candidate.Params) != len(args) || !vm.methodApplicable(candidate, args) {
+		if candidate.IsStatic || len(candidate.Params) != len(args) || !vm.methodApplicable(&candidate, args) {
 			continue
 		}
 		return candidate, true
 	}
-	if method, ok := vm.registeredMethod(name); ok && !method.IsStatic && len(method.Params) == len(args) && vm.methodApplicable(method, args) {
+	if method, ok := vm.registeredMethod(name); ok && !method.IsStatic && len(method.Params) == len(args) && vm.methodApplicable(&method, args) {
 		return method, true
 	}
 	return Method{}, false
@@ -2897,6 +2944,24 @@ func (vm *VM) resolveValueInstanceMethodForArgs(receiverName string, receiver Va
 	}
 	// R010/R013 retain override and inherited-body dispatch for the selected
 	// signature. Do not re-run overload applicability on the runtime surface.
+	if target, found := vm.implementationOf(surface, method, runtimeType, func(candidate Method) bool {
+		return class.IsInterface && vm.observedStaticInterfaceImplementation(receiver, surface, candidate)
+	}); found {
+		return target, true, false
+	}
+	if class.IsInterface && methodHasModifier(surface.Modifiers, "abstract") {
+		if target, found, ambiguous := vm.abstractRecordListImplementation(receiver, surface, method, args); found || ambiguous {
+			return target, found, ambiguous
+		}
+	}
+	return surface, ok, false
+}
+
+// implementationOf finds the body of a chosen declaration for an object of
+// class runtimeType: the nearest class with the same signature, up to the class
+// of the declaration. acceptStatic admits a static that stands in for an
+// interface method.
+func (vm *VM) implementationOf(surface Method, method, runtimeType string, acceptStatic func(Method) bool) (Method, bool) {
 	seen := make(map[string]bool)
 	for runtimeType != "" && !seen[strings.ToLower(runtimeType)] {
 		seen[strings.ToLower(runtimeType)] = true
@@ -2904,7 +2969,7 @@ func (vm *VM) resolveValueInstanceMethodForArgs(receiverName string, receiver Va
 		// registry scan can replace it with a generated alias of the same
 		// signature. Only subclasses need an implementation lookup.
 		if strings.EqualFold(runtimeType, surface.ClassName) && !methodHasModifier(surface.Modifiers, "abstract") {
-			return surface, ok, false
+			return surface, true
 		}
 		var target Method
 		found := false
@@ -2913,7 +2978,7 @@ func (vm *VM) resolveValueInstanceMethodForArgs(receiverName string, receiver Va
 			if knownRuntimeClass && vm.receiverDependencyOverrideAlias(runtimeClass, candidate, surface) {
 				continue
 			}
-			if candidate.IsStatic && !(class.IsInterface && vm.observedStaticInterfaceImplementation(receiver, surface, candidate)) || methodHasModifier(candidate.Modifiers, "abstract") || !vm.sameResolvedMethodParams(candidate, surface) {
+			if candidate.IsStatic && (acceptStatic == nil || !acceptStatic(candidate)) || methodHasModifier(candidate.Modifiers, "abstract") || !vm.sameResolvedMethodParams(candidate, surface) {
 				continue
 			}
 			if !found || vm.preferMethodCandidate(candidate, target) {
@@ -2921,19 +2986,14 @@ func (vm *VM) resolveValueInstanceMethodForArgs(receiverName string, receiver Va
 			}
 		}
 		if found {
-			return target, true, false
+			return target, true
 		}
 		if !knownRuntimeClass {
 			break
 		}
 		runtimeType = vm.resolvedSuperClassName(runtimeClass)
 	}
-	if class.IsInterface && methodHasModifier(surface.Modifiers, "abstract") {
-		if target, found, ambiguous := vm.abstractRecordListImplementation(receiver, surface, method, args); found || ambiguous {
-			return target, found, ambiguous
-		}
-	}
-	return surface, ok, false
+	return Method{}, false
 }
 
 func (vm *VM) sameResolvedMethodParams(left, right Method) bool {
@@ -2952,7 +3012,7 @@ func (vm *VM) sameResolvedMethodParams(left, right Method) bool {
 }
 
 func (vm *VM) methodParamSignatureType(method Method, typeName string) string {
-	typeName = vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(method), typeName)
+	typeName = vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&method), typeName)
 	// Owned iterator_enum_native.json API62/67/68 observations identify these
 	// two spellings in interface and concrete signatures. A project enum with the short name retains its
 	// declared identity; only the unshadowed platform enum gains its namespace.
@@ -3105,6 +3165,9 @@ func (vm *VM) resolveStaticMethodForArgs(typeName, method string, args []Value) 
 
 // resolveStaticMethodForArgsWithOrigin records whether resolution used the lexical enclosing-class fallback.
 func (vm *VM) resolveStaticMethodForArgsWithOrigin(typeName, method string, args []Value) (Method, bool, bool, bool) {
+	if choice := vm.declaredChoice(overloadCall{Kind: overload.Static, Type: typeName, Name: method}, args); choice != nil {
+		return *choice.Method, true, false, choice.Enclosing
+	}
 	candidates := vm.staticTypeNameCandidates(typeName)
 	var keyStorage [128]byte
 	cacheKey := vm.appendMethodResolveCacheKey(keyStorage[:0], 's', candidates, method, args)
@@ -3156,7 +3219,7 @@ func (vm *VM) resolveStaticMethodForArgsWithOrigin(typeName, method string, args
 		if !ok || !class.Nested {
 			continue
 		}
-		qualified := runtimeClassName(class)
+		qualified := class.runtimeName()
 		dot := strings.LastIndexByte(qualified, '.')
 		if dot <= 0 {
 			continue
@@ -3281,7 +3344,7 @@ func (vm *VM) matchRegisteredStaticMethod(name string, args []Value) (Method, bo
 	if !ok || !method.IsStatic || len(method.Params) != len(args) {
 		return Method{}, false, false
 	}
-	resolutionClass := vm.methodTypeResolutionClass(method)
+	resolutionClass := vm.methodTypeResolutionClass(&method)
 	for i, param := range method.Params {
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
 		if paramType == "" {
@@ -3312,7 +3375,7 @@ func (vm *VM) matchRegisteredMethod(name string, args []Value) (Method, bool, bo
 	if len(method.Params) != len(args) {
 		return Method{}, false, false
 	}
-	resolutionClass := vm.methodTypeResolutionClass(method)
+	resolutionClass := vm.methodTypeResolutionClass(&method)
 	for i, param := range method.Params {
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
 		if err := vm.ensureAssignable(paramType, vm.valueWithTypesResolvedInClass(resolutionClass, args[i])); err != nil {
@@ -3339,7 +3402,7 @@ func (vm *VM) matchRegisteredMethodInNamespace(namespace, name string, args []Va
 	if len(method.Params) != len(args) {
 		return Method{}, false, false
 	}
-	resolutionClass := vm.methodTypeResolutionClass(method)
+	resolutionClass := vm.methodTypeResolutionClass(&method)
 	for i, param := range method.Params {
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
 		if err := vm.ensureAssignable(paramType, vm.valueWithTypesResolvedInClass(resolutionClass, args[i])); err != nil {
@@ -3374,7 +3437,7 @@ func (vm *VM) matchRegisteredInstanceMethod(name string, args []Value) (Method, 
 	if len(method.Params) != len(args) {
 		return Method{}, false, false
 	}
-	resolutionClass := vm.methodTypeResolutionClass(method)
+	resolutionClass := vm.methodTypeResolutionClass(&method)
 	for i, param := range method.Params {
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
 		if err := vm.ensureAssignable(paramType, vm.valueWithTypesResolvedInClass(resolutionClass, args[i])); err != nil {
@@ -3450,10 +3513,10 @@ func (vm *VM) appendMethodResolveCacheKey(key []byte, kind byte, types []string,
 		if i > 0 {
 			key = append(key, '|')
 		}
-		key = append(key, strings.ToLower(typeName)...)
+		key = appendLower(key, typeName)
 	}
 	key = append(key, '|')
-	key = append(key, strings.ToLower(method)...)
+	key = appendLower(key, method)
 	// Keep the argument encoding consistent with valueShape.
 	for i := range args {
 		arg := &args[i]
@@ -3497,7 +3560,7 @@ func (vm *VM) testSourceCaller() *testExecutionEntry {
 func (vm *VM) matchMethodByArgs(candidates []Method, args []Value) (Method, bool, bool) {
 	if entry := vm.testSourceEntry(); entry != nil {
 		for _, method := range candidates {
-			if strings.EqualFold(method.ClassName, entry.className) && sameMethodFile(method.File, entry.file) && vm.methodApplicable(method, args) {
+			if strings.EqualFold(method.ClassName, entry.className) && sameMethodFile(method.File, entry.file) && vm.methodApplicable(&method, args) {
 				vm.lastAmbiguous = nil
 				return method, true, false
 			}
@@ -3515,18 +3578,21 @@ func (vm *VM) matchMethodByArgs(candidates []Method, args []Value) (Method, bool
 		vm.lastAmbiguous = nil
 		return target, true, false
 	}
-	applicable := make([]Method, 0, len(candidates))
+	// Most calls have one applicable candidate, and it is the target.
+	first := -1
+	var applicable []Method
 	// seen maps a source alias key to its slot in applicable. Keys only
-	// matter once a second candidate applies, so the first applicable
-	// candidate is keyed when that happens. Most calls have one.
+	// matter once a second candidate applies.
 	var seen map[string]int
-	for _, candidate := range candidates {
-		if vm.methodApplicable(candidate, args) {
-			if len(applicable) == 0 {
-				applicable = append(applicable, candidate)
+	for i := range candidates {
+		if vm.methodApplicable(&candidates[i], args) {
+			if first < 0 {
+				first = i
 				continue
 			}
+			candidate := candidates[i]
 			if seen == nil {
+				applicable = append(make([]Method, 0, len(candidates)-i+1), candidates[first])
 				seen = make(map[string]int, len(candidates))
 				seen[registeredMethodSourceAliasKey(applicable[0])] = 0
 			}
@@ -3540,6 +3606,13 @@ func (vm *VM) matchMethodByArgs(candidates []Method, args []Value) (Method, bool
 			seen[signature] = len(applicable)
 			applicable = append(applicable, candidate)
 		}
+	}
+	if seen == nil {
+		vm.lastAmbiguous = nil
+		if first < 0 {
+			return Method{}, false, false
+		}
+		return candidates[first], true, false
 	}
 	vm.sortMethodCandidatesForCaller(applicable)
 	target, ok, ambiguous := vm.bestMethodBySpecificity(applicable, args)
@@ -3593,12 +3666,15 @@ func (vm *VM) methodCandidateRank(method Method) int {
 	return rank
 }
 
-func (vm *VM) methodApplicable(candidate Method, args []Value) bool {
+func (vm *VM) methodApplicable(candidate *Method, args []Value) bool {
 	if len(candidate.Params) != len(args) {
 		return false
 	}
+	resolutionClass := ""
 	for i, param := range candidate.Params {
-		resolutionClass := vm.methodTypeResolutionClass(candidate)
+		if i == 0 {
+			resolutionClass = vm.methodTypeResolutionClass(candidate)
+		}
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
 		value := vm.valueWithTypesResolvedInClass(resolutionClass, args[i])
 		// Method applicability follows the declared class/interface type.
@@ -3622,7 +3698,7 @@ func (vm *VM) methodApplicable(candidate Method, args []Value) bool {
 	return true
 }
 
-func (vm *VM) methodTypeResolutionClass(method Method) string {
+func (vm *VM) methodTypeResolutionClass(method *Method) string {
 	className := strings.TrimSpace(method.ClassName)
 	if className == "" {
 		return classNameFromMethod(method.Name)
@@ -3777,9 +3853,9 @@ func (vm *VM) ambiguousUntypedNullMethods(applicable []Method, args []Value) boo
 	}
 	first := applicable[0]
 	for i, param := range first.Params {
-		firstType := nullOverloadParameterIdentity(vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(first), param.Type))
+		firstType := nullOverloadParameterIdentity(vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&first), param.Type))
 		for _, method := range applicable[1:] {
-			otherType := nullOverloadParameterIdentity(vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(method), method.Params[i].Type))
+			otherType := nullOverloadParameterIdentity(vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&method), method.Params[i].Type))
 			if firstType != otherType {
 				return true
 			}
@@ -3815,8 +3891,8 @@ func (vm *VM) compareMethodSpecificityForArgs(left, right Method, args []Value) 
 	bareNullLeftBetter := false
 	bareNullRightBetter := false
 	for i, arg := range args {
-		leftResolutionClass := vm.methodTypeResolutionClass(left)
-		rightResolutionClass := vm.methodTypeResolutionClass(right)
+		leftResolutionClass := vm.methodTypeResolutionClass(&left)
+		rightResolutionClass := vm.methodTypeResolutionClass(&right)
 		leftType := vm.resolveTypeNameInClass(leftResolutionClass, left.Params[i].Type)
 		rightType := vm.resolveTypeNameInClass(rightResolutionClass, right.Params[i].Type)
 		leftScore := vm.conversionScore(leftType, vm.valueWithTypesResolvedInClass(leftResolutionClass, arg))
@@ -3890,7 +3966,7 @@ func (vm *VM) resolveExactNestedTypeInClassHierarchy(className, typeName string)
 			ownerCandidate := ownerBuf[oi]
 			candidate := ownerCandidate + "." + typeName
 			if class, ok := vm.classEntry(candidate); ok && strings.Contains(class.Name, ".") {
-				return runtimeClassName(class), true
+				return class.runtimeName(), true
 			}
 		}
 		seenSupers := map[string]bool{}
@@ -3906,7 +3982,7 @@ func (vm *VM) resolveExactNestedTypeInClassHierarchy(className, typeName string)
 				ownerCandidate := ownerBuf[oi]
 				candidate := ownerCandidate + "." + typeName
 				if class, ok := vm.classEntry(candidate); ok && strings.Contains(class.Name, ".") {
-					return runtimeClassName(class), true
+					return class.runtimeName(), true
 				}
 			}
 		}
@@ -3926,7 +4002,7 @@ func isNamespaceClassAlias(candidate string, class Class) bool {
 }
 
 func namespacedRuntimeClassMatch(candidate string, class Class) bool {
-	return class.Namespace != "" && strings.EqualFold(candidate, runtimeClassName(class))
+	return class.Namespace != "" && strings.EqualFold(candidate, class.runtimeName())
 }
 
 func fillLexicalOwnerCandidates(owner string, buf *[2]string) int {
@@ -3945,7 +4021,11 @@ func fillLexicalOwnerCandidates(owner string, buf *[2]string) int {
 }
 
 func (vm *VM) superClassName(className string) string {
-	return vm.superClassNameDuringResolution(className, nil)
+	class, ok := vm.lookupClassRaw(className)
+	if !ok {
+		return ""
+	}
+	return vm.resolvedSuperClassName(class)
 }
 
 func (vm *VM) superClassNameDuringResolution(className string, resolving map[string]bool) string {
@@ -3954,10 +4034,6 @@ func (vm *VM) superClassNameDuringResolution(className string, resolving map[str
 		return ""
 	}
 	return vm.resolveSuperClass(class, resolving)
-}
-
-func (vm *VM) resolvedSuperClassName(class Class) string {
-	return vm.resolveSuperClass(class, nil)
 }
 
 type superCycleEntry struct {
@@ -4036,7 +4112,7 @@ func (vm *VM) resolvedSuperClassNameUnchecked(class Class, resolving map[string]
 	}
 	if namespace := strings.TrimSpace(class.Namespace); namespace != "" && strings.Contains(superName, ".") && !hasPrefixFold(superName, strings.ToLower(namespace)+".") {
 		if superClass, ok := vm.lookupClass(namespace + "." + superName); ok {
-			return runtimeClassName(superClass)
+			return superClass.runtimeName()
 		}
 	}
 	if strings.Contains(superName, ".") {
@@ -4050,7 +4126,7 @@ func (vm *VM) resolvedSuperClassNameUnchecked(class Class, resolving map[string]
 	}
 	if namespace := strings.TrimSpace(class.Namespace); namespace != "" {
 		if superClass, ok := vm.lookupClassInNamespace(namespace, superName); ok {
-			return runtimeClassName(superClass)
+			return superClass.runtimeName()
 		}
 	}
 	// An inner class may extend a type inherited by its enclosing class.
@@ -4078,7 +4154,7 @@ func (vm *VM) resolvedInterfaceName(class Class, interfaceName string) string {
 	}
 	if namespace := strings.TrimSpace(class.Namespace); namespace != "" && strings.Contains(interfaceName, ".") && !hasPrefixFold(interfaceName, strings.ToLower(namespace)+".") {
 		if iface, ok := vm.lookupClass(namespace + "." + interfaceName); ok {
-			return runtimeClassName(iface)
+			return iface.runtimeName()
 		}
 	}
 	if strings.Contains(interfaceName, ".") {
@@ -4092,7 +4168,7 @@ func (vm *VM) resolvedInterfaceName(class Class, interfaceName string) string {
 	}
 	if namespace := strings.TrimSpace(class.Namespace); namespace != "" {
 		if iface, ok := vm.lookupClassInNamespace(namespace, interfaceName); ok {
-			return runtimeClassName(iface)
+			return iface.runtimeName()
 		}
 	}
 	return interfaceName
@@ -4141,6 +4217,9 @@ func (vm *VM) typeHasShortAncestor(typeName, target string, seen map[string]bool
 	if vm.assignableShortTypeMatch(typeName, target) {
 		return true
 	}
+	if seen == nil {
+		seen = make(map[string]bool)
+	}
 	seen[typeName] = true
 	class, ok := vm.lookupClass(typeName)
 	if !ok {
@@ -4166,10 +4245,10 @@ func namespaceQualifiedTypeEquivalent(left, right string) bool {
 	// Apex treats the System namespace as an alias for its built-in types.
 	// Keep this explicit so ordinary top-level package namespaces do not
 	// collapse into one another during value equality.
-	if strings.HasPrefix(strings.ToLower(left), "system.") {
+	if hasLowerPrefix(left, "system.") {
 		left = left[len("System."):]
 	}
-	if strings.HasPrefix(strings.ToLower(right), "system.") {
+	if hasLowerPrefix(right, "system.") {
 		right = right[len("System."):]
 	}
 	return strings.EqualFold(stripLeadingTypeNamespace(left), right) ||
@@ -4473,7 +4552,7 @@ func (vm *VM) exceptionMatches(catchType string, thrown Value) bool {
 		if resolved, ok := vm.catchSourceClass(catchType); ok {
 			return vm.sourceCatchMatches(thrown.Type, resolved)
 		}
-		if vm.typeMatches(thrown.Type, catchType, make(map[string]bool)) {
+		if vm.typeMatches(thrown.Type, catchType, nil) {
 			return true
 		}
 		return strings.EqualFold(lastTypeSegment(exceptionTypeName(thrown.Type)), lastTypeSegment(exceptionTypeName(catchType)))
@@ -4523,7 +4602,7 @@ func (vm *VM) sourceCatchMatches(thrownType, resolved string) bool {
 		}
 	}
 	if strings.Contains(resolved, ".") {
-		return vm.typeMatches(thrownType, resolved, make(map[string]bool))
+		return vm.typeMatches(thrownType, resolved, nil)
 	}
 	seen := make(map[string]bool)
 	for current := thrownType; current != "" && !seen[current]; {
@@ -4740,7 +4819,7 @@ func (vm *VM) evalInstanceOf(value Value, target string) Value {
 		}
 		concreteType := runtimeObjectType(value)
 		return Bool(vm.paymentGatewayInterfaceInstanceOf(concreteType, target) ||
-			vm.typeMatches(concreteType, target, make(map[string]bool)))
+			vm.typeMatches(concreteType, target, nil))
 	}
 	if vm.source37RecordListScalarInstance(value, target) {
 		return Bool(true)
@@ -4866,7 +4945,7 @@ func (vm *VM) collectionElementInstanceOf(from, to string) bool {
 	if vm.isSObjectLikeType(from) && vm.isSObjectLikeType(to) && sObjectTypeNamespaceEquivalent(from, to) {
 		return true
 	}
-	return vm.typeMatches(from, to, make(map[string]bool))
+	return vm.typeMatches(from, to, nil)
 }
 
 func (vm *VM) currentMethodUsesLegacyNullInstanceOf() bool {

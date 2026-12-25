@@ -22,10 +22,10 @@ import (
 func (vm *VM) callStdlibMember(receiver Value, method string, args []Value, capturedAPI bool) (Value, Value, bool, bool, error) {
 	switch receiver.Kind {
 	case ValueInt:
-		method = canonicalStdlibMemberName(method, "format", "intValue", "longValue", "decimalValue")
+		method = integerStdlibNames.canonical(method)
 		return callIntegerMember(receiver, method, args)
 	case ValueString:
-		method = canonicalStdlibMemberName(method, stringStdlibMethodNames...)
+		method = stringStdlibNames.canonical(method)
 		value, handled, err := callStringMemberWithPolicy(receiver, method, args, false, capturedAPI)
 		if err == nil && method == "repeat" && len(args) == 1 && len(value.Text) != 0 &&
 			vm.limitMode == LimitModeStrict && vm.limitCaps.nativeDefaults && vm.inUnsampledSavedHeapHelper() {
@@ -40,16 +40,16 @@ func (vm *VM) callStdlibMember(receiver Value, method string, args []Value, capt
 		}
 		return value, receiver, false, handled, err
 	case ValueDecimal:
-		method = canonicalStdlibMemberName(method, "abs", "setScale", "round", "intValue", "longValue", "doubleValue", "format", "toPlainString", "divide", "pow", "scale", "precision", "stripTrailingZeros")
+		method = decimalStdlibNames.canonical(method)
 		return callDecimalMember(receiver, method, args)
 	case ValueList:
-		method = canonicalStdlibMemberName(method, "add", "addAll", "clear", "clone", "contains", "deepClone", "get", "getSObjectType", "isEmpty", "iterator", "remove", "set", "size", "sort")
+		method = listStdlibNames.canonical(method)
 		return callListStdlibMember(receiver, method, args)
 	case ValueSet:
-		method = canonicalStdlibMemberName(method, "add", "addAll", "clear", "clone", "contains", "containsAll", "deepClone", "isEmpty", "iterator", "remove", "removeAll", "retainAll", "size")
+		method = setStdlibNames.canonical(method)
 		return callSetStdlibMember(receiver, method, args)
 	case ValueMap:
-		method = canonicalStdlibMemberName(method, "clear", "clone", "containsKey", "containsValue", "deepClone", "get", "getSObjectType", "isEmpty", "keySet", "put", "putAll", "remove", "size", "values")
+		method = mapStdlibNames.canonical(method)
 		return vm.callMapStdlibMember(receiver, method, args)
 	case ValueObject:
 		if isIteratorValue(receiver) {

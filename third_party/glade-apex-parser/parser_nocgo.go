@@ -10,6 +10,9 @@ type IncrementalTree struct{}
 
 func (t *IncrementalTree) Close() {}
 
+// Nodes returns nothing without the native parser.
+func (t *IncrementalTree) Nodes(string) []ASTNode { return nil }
+
 func (p *Parser) ParseSourceIncremental(path, source string, previous *IncrementalTree) (File, *IncrementalTree) {
 	return p.ParseSource(path, source), nil
 }

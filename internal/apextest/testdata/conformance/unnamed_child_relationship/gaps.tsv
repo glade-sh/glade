@@ -1,0 +1,39 @@
+id	api	glade
+UchAccountTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchAccountTest.freshTouched	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchAccountTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true 3 CreatedById= LastModifiedById= OwnerId=
+UchAccountTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: User.Accounts
+UchAccountTest.strictJson	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got {"attributes":{"type":"User"},"Accounts":{"totalSize":0,"done":true,"records":[]}}
+UchAccountTest.subquery	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got rows 1
+UchCaseTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchCaseTest.freshTouched	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchCaseTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true 3 CreatedById= LastModifiedById= OwnerId=
+UchCaseTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: User.Cases
+UchCaseTest.strictJson	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got {"attributes":{"type":"User"},"Cases":{"totalSize":0,"done":true,"records":[]}}
+UchCaseTest.subquery	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got rows 1
+UchContactTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchContactTest.freshTouched	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchContactTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true 3 CreatedById= LastModifiedById= OwnerId=
+UchContactTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: User.Contacts
+UchContactTest.strictJson	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got {"attributes":{"type":"User"},"Contacts":{"totalSize":0,"done":true,"records":[]}}
+UchContactTest.subquery	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got rows 1
+UchInsightTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchInsightTest.freshTouched	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchInsightTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true 1 SobjectLookupValueId=AIInsightValues
+UchInsightTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Account.AIInsightValues
+UchInsightTest.strictJson	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got {"attributes":{"type":"Account"},"AIInsightValues":{"totalSize":0,"done":true,"records":[]}}
+UchInsightTest.subquery	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got rows 1
+UchNamedUserTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true 5 CreatedById= DelegatedApproverId=DelegatedUsers LastModifiedById= ManagerId=ManagedUsers OwnerId=
+UchOpportunityTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchOpportunityTest.freshTouched	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchOpportunityTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true 3 CreatedById= LastModifiedById= OwnerId=
+UchOpportunityTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: User.Opportunities
+UchOpportunityTest.strictJson	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got {"attributes":{"type":"User"},"Opportunities":{"totalSize":0,"done":true,"records":[]}}
+UchOpportunityTest.subquery	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got rows 1
+UchWorkTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchWorkTest.freshTouched	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+UchWorkTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true 3 CreatedById= LastModifiedById= OwnerId=
+UchWorkTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: User.WorkOrders
+UchWorkTest.strictJson	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got {"attributes":{"type":"User"},"WorkOrders":{"totalSize":0,"done":true,"records":[]}}
+UchWorkTest.subquery	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got rows 1
+userContacts	50.0 62.0 67.0 68.0	got rows 1

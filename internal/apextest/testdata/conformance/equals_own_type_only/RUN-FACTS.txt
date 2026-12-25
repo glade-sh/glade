@@ -1,0 +1,11 @@
+capture: equals_own_type_only
+question: W9 of the 0.5.2 capture wishes
+org a: Developer scratch org of a campaign Dev Hub, 2026-12-24T19:24:50Z to 2026-12-24T19:33:51Z, deleted after the run
+org b: Developer scratch org of a campaign Dev Hub, 2026-12-24T19:34:32Z to 2026-12-24T19:45:49Z, deleted after the run
+apis: 50.0 62.0 67.0 68.0, test class and classes at the same version (project files say 67.0)
+per-version copies: the capture deployed one copy of each class per version (Name_50 and so on); that suffix is taken out of org.tsv and positions.tsv
+runs: every case twice in each org; the column runs lists the runs with that answer (a1 = org a, first run)
+rows: 48, of them the same in all four runs: 48
+settled: the istest cases were repeated at 67.0 in a third scratch org more than an hour old, with the same answers
+istest rows: every test method ends with a failing assertion whose message is the answer ("got ...")
+positions.tsv: line and column of the compile message

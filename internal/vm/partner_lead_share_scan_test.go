@@ -232,6 +232,9 @@ func TestPartnerLeadManualReadAcrossSourceVersions(t *testing.T) {
 	check(true)
 }
 
+// A row can be written through a map that another table shares. The counter of
+// the first table does not see that, and the content check notes it. The scan is
+// right because it keeps its index for one pass and never asks for the counter.
 func TestPartnerLeadShareScanTracksAliasedRecordMutation(t *testing.T) {
 	org := storage.NewOrgState()
 	storage.EnsureStandardObject(&org, "LeadShare")
@@ -255,7 +258,10 @@ func TestPartnerLeadShareScanTracksAliasedRecordMutation(t *testing.T) {
 	row := clone.Records[id]
 	row.Fields["RowCause"] = storage.StringValue("Manual")
 	clone.PutRecord(id, row)
-	after, _ := shares.RecordsToken()
+	var after storage.RecordsToken
+	if faults := storage.RecordsTokenFaultsIn(func() { after, _ = shares.RecordsToken() }); len(faults) != 1 {
+		t.Fatalf("the content check noted %q, want the row written through another table", faults)
+	}
 	if before != after {
 		t.Fatal("mutation unexpectedly advanced original token")
 	}

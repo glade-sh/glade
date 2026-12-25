@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 var diagnosticRangeType = reflect.TypeOf(diagnostic.Range{})
@@ -19,11 +21,71 @@ var diagnosticRangeType = reflect.TypeOf(diagnostic.Range{})
 // the same, which is what a body-only edit produces. Unexported fields are
 // not hashed; they carry capture identity, which the caller hashes itself.
 func positionBlindDigest(value any) [sha256.Size]byte {
-	h := &blindHasher{h: sha256.New(), seen: make(map[uintptr]bool)}
+	h := &blindHasher{h: newGatheringHash(), seen: make(map[uintptr]bool)}
 	h.value(reflect.ValueOf(value))
 	var out [sha256.Size]byte
 	h.h.Sum(out[:0])
 	return out
+}
+
+// semaIndexDigest is positionBlindDigest of everything the member model is
+// built from. The types and objects are hashed on all processors.
+func semaIndexDigest(index typesys.Index, declaredObjects []schema.Object) [sha256.Size]byte {
+	markers := anonymousProjectMarkers(index)
+	types, objects := index.Types, index.Objects
+	index.Types, index.Objects = nil, nil
+	const chunk = 32
+	var parts []any
+	for from := 0; from < len(types); from += chunk {
+		parts = append(parts, types[from:min(from+chunk, len(types))])
+	}
+	for _, list := range [][]schema.Object{objects, declaredObjects} {
+		for from := 0; from < len(list); from += chunk {
+			parts = append(parts, list[from:min(from+chunk, len(list))])
+		}
+	}
+	parts = append(parts, struct {
+		Index                    typesys.Index
+		Types, Objects, Declared int
+		Markers                  map[string]bool
+	}{index, len(types), len(objects), len(declaredObjects), markers})
+	digests := make([][sha256.Size]byte, len(parts))
+	semaOnAllProcessors(len(parts), func(i int) { digests[i] = positionBlindDigest(parts[i]) })
+	h := sha256.New()
+	for i := range digests {
+		h.Write(digests[i][:])
+	}
+	var out [sha256.Size]byte
+	h.Sum(out[:0])
+	return out
+}
+
+// gatheringHash hands many small writes to the hash as one.
+type gatheringHash struct {
+	hash.Hash
+	pending []byte
+}
+
+func newGatheringHash() *gatheringHash {
+	return &gatheringHash{Hash: sha256.New(), pending: make([]byte, 0, 1024)}
+}
+
+func (g *gatheringHash) Write(p []byte) (int, error) {
+	if len(g.pending)+len(p) > cap(g.pending) {
+		_, _ = g.Hash.Write(g.pending)
+		g.pending = g.pending[:0]
+		if len(p) > cap(g.pending) {
+			return g.Hash.Write(p)
+		}
+	}
+	g.pending = append(g.pending, p...)
+	return len(p), nil
+}
+
+func (g *gatheringHash) Sum(b []byte) []byte {
+	_, _ = g.Hash.Write(g.pending)
+	g.pending = g.pending[:0]
+	return g.Hash.Sum(b)
 }
 
 type blindHasher struct {
@@ -144,8 +206,10 @@ func (b *blindHasher) mapEntries(v reflect.Value) {
 	}
 	entries := make([]entry, 0, v.Len())
 	iter := v.MapRange()
+	gathered := newGatheringHash()
 	for iter.Next() {
-		sub := &blindHasher{h: sha256.New(), seen: b.seen}
+		gathered.Reset()
+		sub := &blindHasher{h: gathered, seen: b.seen}
 		sub.value(iter.Key())
 		sub.value(iter.Value())
 		var e entry

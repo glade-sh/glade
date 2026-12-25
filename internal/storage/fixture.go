@@ -232,14 +232,11 @@ func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bo
 		objectNames[objectIndex] = objectName
 		object, ok := org.Objects[objectName]
 		if !ok {
-			object = ObjectState{
-				Definition: ObjectDefinition{
-					APIName:   objectName,
-					KeyPrefix: generator.Prefixes[objectName],
-					Fields:    make(map[string]Field),
-				},
-				Records: make(map[ID]Record),
-			}
+			object = NewObjectState(ObjectDefinition{
+				APIName:   objectName,
+				KeyPrefix: generator.Prefixes[objectName],
+				Fields:    make(map[string]Field),
+			})
 			org.Objects[objectName] = object
 		}
 		if object.Records == nil {

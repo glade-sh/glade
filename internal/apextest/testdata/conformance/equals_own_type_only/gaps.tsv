@@ -1,0 +1,22 @@
+id	api	glade
+WishEqualsTest.assertEquals	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got passed
+WishEqualsTest.both	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object=false;declared=true;operator=true;operatorObject=false;set=1
+WishEqualsTest.inherited	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got declared=true;operator=true;set=1
+WishEqualsTest.lists	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got contains=true;index=0;equal=true
+WishEqualsTest.maps	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got size=1;get=b
+WishEqualsTest.noHash	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got declared=true;operator=true;set=1
+WishEqualsTest.operator	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got equal=true;unequal=false;not=false
+WishEqualsTest.operatorObjects	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got both=true;left=true;right=true
+WishEqualsTest.sets	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got size=2;contains=true;objects=1
+WishEqualsTest.throughObject	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got true
+WishEqualsTest_inheritedObject	50.0 62.0 67.0 68.0	got true
+WishEqualsTest_noHashObject	50.0 62.0 67.0 68.0	got true
+WishEqualsTest_objectEqual	50.0 62.0 67.0 68.0	got true
+WishEqualsTest_objectNull	50.0 62.0 67.0 68.0	System.NullPointerException: Attempt to de-reference a null object
+WishEqualsTest_objectOther	50.0 62.0 67.0 68.0	got false
+WishEqualsTest_objectSame	50.0 62.0 67.0 68.0	got true
+WishEqualsTest_objectText	50.0 62.0 67.0 68.0	got false
+WishEqualsTest_objectUnequal	50.0 62.0 67.0 68.0	got false
+WishEqualsTest_otherDirect	50.0 62.0 67.0 68.0	got false
+WishEqualsTest_textDirect	50.0 62.0 67.0 68.0	got false
+wishAnonymous	50.0 62.0 67.0 68.0	got true,true

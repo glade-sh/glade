@@ -1,0 +1,45 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	runs
+CrnNotesNewTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTouchedTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTouchedTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTouchedTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesNewTouchedTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTouchedTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTouchedTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTouchedTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesReadTouchedTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes	68.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesListedTest	50.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true LinkedEntityId=AttachedContentNotes	50.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesListedTest	62.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true LinkedEntityId=AttachedContentNotes	62.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesListedTest	67.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true LinkedEntityId=AttachedContentNotes	67.0	n/a	n/a	a1 a2 b1 b2
+CrnNotesListedTest	68.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true LinkedEntityId=AttachedContentNotes	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTouchedTest	50.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTouchedTest	62.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTouchedTest	67.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsNewTouchedTest	68.0	istest	true	Failed	fresh=Fail System.AssertException: Assertion Failed: got null	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTouchedTest	50.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTouchedTest	62.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTouchedTest	67.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsReadTouchedTest	68.0	istest	true	Failed	queried=Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.CaseComments	68.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsListedTest	50.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CaseComments	50.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsListedTest	62.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CaseComments	62.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsListedTest	67.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CaseComments	67.0	n/a	n/a	a1 a2 b1 b2
+CrnCommentsListedTest	68.0	istest	true	Failed	listed=Fail System.AssertException: Assertion Failed: got object true ParentId=CaseComments	68.0	n/a	n/a	a1 a2 b1 b2
+caseNotesNew	50.0	anonymous	True	True	got null	n/a	n/a	0	a1 a2 b1 b2
+caseNotesNew	62.0	anonymous	True	True	got null	n/a	n/a	0	a1 a2 b1 b2
+caseNotesNew	67.0	anonymous	True	True	got null	n/a	n/a	0	a1 a2 b1 b2
+caseNotesNew	68.0	anonymous	True	True	got null	n/a	n/a	0	a1 a2 b1 b2

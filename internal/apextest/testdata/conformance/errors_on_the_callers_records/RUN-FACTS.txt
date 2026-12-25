@@ -1,0 +1,10 @@
+capture: errors_on_the_callers_records, 2026-12-24
+apis: 50.0 67.0; classes, triggers and tests saved at the version in org.tsv, read back from ApexClass and ApexTrigger
+orgs: two; each test run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest
+outcome: the message of the failed assertion, one labelled line per case
+wish: W56, point 1
+201 accounts in a static list; Later: an error on record 200 in the first chunk, Own: on record 0 in the first chunk, Saved: on record 0 in the second chunk; TriggerNew: on Trigger.new[0]
+each line: a trigger call, then the records 0 and 200 of the caller: Id, hasErrors(), number of errors and message
+gaps.tsv: the answers of Glade 0.5.1 that differ

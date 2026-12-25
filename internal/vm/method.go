@@ -53,6 +53,8 @@ type Method struct {
 	hasTestStatementTable  bool
 	// isTrigger identifies the executing trigger body, not a caller of a helper.
 	isTrigger bool
+	// triggerObject is the object of that trigger: Trigger.new is a list of it.
+	triggerObject string
 	// Instance initializers saved before API 25 use the constructing frame's version.
 	isInstanceInitializer                bool
 	instanceInitializerLegacyOrgDefaults bool
@@ -96,8 +98,7 @@ func (vm *VM) RegisterMethod(method Method) error {
 	}
 	if vm.runtimeArtifactsShared.Load() {
 		vm.registerSharedMethod(method)
-		vm.methodCandidates = nil
-		vm.methodResolveCache = nil
+		vm.forgetMethodAnswers()
 		return nil
 	}
 	if vm.Methods == nil {
@@ -113,9 +114,16 @@ func (vm *VM) RegisterMethod(method Method) error {
 	vm.MethodOverloads[method.Name] = append(vm.MethodOverloads[method.Name], method)
 	foldedName := strings.ToLower(method.Name)
 	vm.MethodFolded[foldedName] = append(vm.MethodFolded[foldedName], method)
+	vm.forgetMethodAnswers()
+	return nil
+}
+
+// forgetMethodAnswers drops what was found out about the registered methods.
+func (vm *VM) forgetMethodAnswers() {
 	vm.methodCandidates = nil
 	vm.methodResolveCache = nil
-	return nil
+	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics = nil, nil, nil
+	vm.dropTypeContexts()
 }
 
 func (vm *VM) unregisterMethod(method Method) {
@@ -146,8 +154,7 @@ func (vm *VM) unregisterMethod(method Method) {
 	} else {
 		delete(vm.MethodFolded, foldedName)
 	}
-	vm.methodCandidates = nil
-	vm.methodResolveCache = nil
+	vm.forgetMethodAnswers()
 }
 
 func sameRegisteredMethod(left, right Method) bool {
@@ -223,6 +230,8 @@ type Class struct {
 	// lazy marks a header-only shell whose members are built on first use; see
 	// LazyClassSet.
 	lazy *lazyClass
+	// names is set by registration; see classNames.
+	names *classNames
 }
 
 // SavedHeapLineBytes returns the size of the saved class's source line lists.
@@ -245,12 +254,13 @@ func (vm *VM) RegisterClass(class Class) error {
 		class = class.FreshClass()
 	}
 	initializeReportsRuntimeClass(&class)
-	ownerName := runtimeClassName(class)
+	ownerName := class.runtimeName()
 	prepareRegisteredClass(&class)
 	if vm.Classes == nil {
 		vm.Classes = make(map[string]Class)
 	}
 	vm.methodResolveCache = nil
+	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics = nil, nil, nil
 	vm.uniqueNestedTypeCache = nil
 	vm.onlyNestedTypeCache = nil
 	vm.topLevelTypeCache = nil
@@ -267,6 +277,7 @@ func (vm *VM) RegisterClass(class Class) error {
 	if mergeWithExisting {
 		vm.unregisterClassMethods(existingClass)
 		class = mergeDuplicateClass(existingClass, class)
+		class.names = newClassNames(&class)
 	}
 	// Duplicate definitions can share a method name under distinct source
 	// keys. Materializing the same merge on a fresh or cloned VM must not
@@ -285,7 +296,7 @@ func (vm *VM) RegisterClass(class Class) error {
 // static defaults and source provenance RegisterClass stamps before it
 // registers anything. initializeReportsRuntimeClass runs first.
 func prepareRegisteredClass(class *Class) {
-	ownerName := runtimeClassName(*class)
+	ownerName := class.runtimeName()
 	if class.Fields == nil {
 		class.Fields = make(map[string]Field)
 	}
@@ -310,6 +321,7 @@ func prepareRegisteredClass(class *Class) {
 		class.Methods = make(map[string]Method)
 	}
 	stampClassProvenance(class)
+	class.names = newClassNames(class)
 }
 
 // stampRegisteredMethods stamps the owner onto the class's methods and
@@ -693,7 +705,7 @@ func orderedFieldNames(fields map[string]Field, order []string) []string {
 //
 // NATIVE Plain TypeInt BlockReads AssignLate Trace internal/apextest/testdata/conformance/static-initializer-order/org.tsv saved 50.0, 62.0, 67.0, 68.0
 func (vm *VM) runStaticInitializers(class Class) error {
-	owner := runtimeClassName(class)
+	owner := class.runtimeName()
 	literals := vm.unsetStaticLiterals(class)
 	for i, initializer := range class.StaticInitializers {
 		vm.writeStaticLiterals(owner, literals[i], true)
@@ -792,11 +804,14 @@ func (vm *VM) writeStaticLiterals(owner string, names []string, fill bool) {
 }
 
 func (vm *VM) ensureClassInitialized(className string) error {
+	if vm.staticInitSettled(className) {
+		return nil
+	}
 	class, ok := vm.lookupClass(className)
 	if !ok {
 		return nil
 	}
-	canonical := runtimeClassName(class)
+	canonical := class.runtimeName()
 	if vm.staticInitState == nil {
 		vm.staticInitState = make(map[string]staticInitState)
 	}

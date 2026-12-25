@@ -155,7 +155,8 @@ func (p *pendingFieldMap) build() Value {
 		method, trigger := vm.currentMethod, vm.currentTrigger
 		vm.currentMethod = Method{SourceContextBound: true, Namespace: p.plan.callerNamespace, APIVersion: p.plan.apiVersion}
 		vm.currentTrigger = false
-		defer func() { vm.currentMethod, vm.currentTrigger = method, trigger }()
+		vm.typeContextNow = nil
+		defer func() { vm.currentMethod, vm.currentTrigger, vm.typeContextNow = method, trigger, nil }()
 	}
 	shared := false
 	if p.share != nil {

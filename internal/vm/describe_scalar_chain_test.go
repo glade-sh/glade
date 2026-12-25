@@ -266,6 +266,8 @@ func TestFieldDescribeScalarChainMemberlessShadowClass(t *testing.T) {
 	}
 	chainAllocations := func(t *testing.T, shadow Class) (float64, float64) {
 		t.Helper()
+		// The check of the kept describes scans the rows again in both ways.
+		defer SetKeptDescribeVerification(false)()
 		machine := describeShareUnprimed()
 		if err := machine.RegisterClass(shadow); err != nil {
 			t.Fatal(err)

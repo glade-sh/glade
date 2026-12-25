@@ -245,7 +245,7 @@ func (vm *VM) defaultObjectDisplayString(value Value) string {
 	switch {
 	case !vm.hasDeclaredOrdinaryClassFields(value):
 		text = value.String()
-	case vm.typeMatches(value.Type, "StubProvider", make(map[string]bool)):
+	case vm.typeMatches(value.Type, "StubProvider", nil):
 		text = vm.stubProviderDisplayString(value, make(map[uint64]bool))
 	default:
 		fields := make([]string, 0, len(value.Fields))
@@ -347,7 +347,7 @@ func (vm *VM) nestedDisplayString(value Value, seen map[uint64]bool) string {
 		if _, ok := stubProxyTypeName(value); ok {
 			return vm.stubProxyDisplayString(value, seen)
 		}
-		if vm.hasDeclaredOrdinaryClassFields(value) && vm.typeMatches(value.Type, "StubProvider", make(map[string]bool)) {
+		if vm.hasDeclaredOrdinaryClassFields(value) && vm.typeMatches(value.Type, "StubProvider", nil) {
 			text := vm.stubProviderDisplayString(value, seen)
 			if strings.HasPrefix(text, value.Type+":") {
 				return vm.stubObjectDisplayName(value.Type) + strings.TrimPrefix(text, value.Type)
@@ -2557,15 +2557,7 @@ func (vm *VM) emptyParentRelationshipShell(receiver Value, field string, relatio
 	if !ok {
 		return false
 	}
-	isParentRelationship := false
-	for _, relation := range object.Definition.Relations {
-		if vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, field) ||
-			vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, field) {
-			isParentRelationship = true
-			break
-		}
-	}
-	if !isParentRelationship {
+	if vm.firstParentRelation(&object.Definition, field) == len(object.Definition.Relations) {
 		return false
 	}
 	for fieldName, value := range relationship.Fields {
@@ -2682,7 +2674,7 @@ func (vm *VM) parentRelationshipValue(receiver Value, relationshipName string) (
 	if !ok {
 		return Null, false
 	}
-	for _, relation := range definition.Relations {
+	for _, relation := range definition.Relations[vm.firstParentRelation(&definition, relationshipName):] {
 		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
 			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
 			continue
@@ -2889,17 +2881,9 @@ func (vm *VM) syntheticParentRelationship(definition storage.ObjectDefinition, r
 			return storage.Relationship{Field: "FieldId", ParentObjects: []string{"FieldDefinition"}, ParentRelationship: "Field"}, true
 		}
 	}
-	for name, field := range definition.Fields {
-		apiName := field.APIName
-		if apiName == "" {
-			apiName = name
-		}
-		if field.Type != storage.FieldReference || len(field.ReferenceTo) == 0 {
-			continue
-		}
-		if !vmParentRelationshipNameMatches(vm.Org.Namespace, apiName, relationshipName) {
-			continue
-		}
+	if key, ok := vm.referenceFieldFor(&definition, relationshipName); ok {
+		field := definition.Fields[key]
+		apiName := fieldAPIName(key, &field)
 		parentRelationship := vm.parentRelationshipNameForReferenceField(definition, field)
 		return storage.Relationship{Field: apiName, ParentObjects: append([]string(nil), field.ReferenceTo...), ParentRelationship: parentRelationship, Polymorphic: len(field.ReferenceTo) > 1}, true
 	}
@@ -2933,7 +2917,7 @@ func (vm *VM) parentRelationshipValueFromLookupID(receiver Value, relationshipNa
 	if !ok {
 		return Null, false
 	}
-	for _, relation := range object.Definition.Relations {
+	for _, relation := range object.Definition.Relations[vm.firstParentRelation(&object.Definition, relationshipName):] {
 		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
 			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
 			continue
@@ -3051,7 +3035,7 @@ func (vm *VM) parentRelationshipShell(receiver Value, relationshipName string) (
 	if !ok {
 		return Null, false
 	}
-	for _, relation := range definition.Relations {
+	for _, relation := range definition.Relations[vm.firstParentRelation(&definition, relationshipName):] {
 		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
 			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
 			continue

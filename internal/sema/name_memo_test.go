@@ -4,6 +4,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 func semaNameMemoInputs() []string {
@@ -188,5 +189,33 @@ func TestSemaNameMemosRepeatedLookupDoesNotAllocate(t *testing.T) {
 		if allocations := testing.AllocsPerRun(100, tc.lookup); allocations != 0 {
 			t.Errorf("cached %s allocations = %.2f, want 0", tc.name, allocations)
 		}
+	}
+}
+
+// A name that the memos hold is read without their lock.
+func TestSemaNameMemosReadKeptNamesWithoutTheLock(t *testing.T) {
+	names := newSemaCanonicalNames(8)
+	platform := &semaPlatformNameMemo{limit: 8}
+	const input = "System.HttpRequest"
+	for range 3 {
+		names.canonical(input)
+		platform.canonicalAlias(input)
+		platform.knownReceiver(input)
+	}
+	names.mu.Lock()
+	defer names.mu.Unlock()
+	platform.mu.Lock()
+	defer platform.mu.Unlock()
+	read := make(chan bool)
+	go func() {
+		read <- names.canonical(input) == "system.httprequest" && platform.canonicalAlias(input) == "HttpRequest" && platform.knownReceiver(input)
+	}()
+	select {
+	case ok := <-read:
+		if !ok {
+			t.Fatal("a kept name gave another answer")
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("a lookup of a kept name waits for the lock")
 	}
 }

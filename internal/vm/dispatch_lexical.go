@@ -1,9 +1,11 @@
 package vm
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/overload"
 )
 
 // An implicit receiver belongs to the enclosing declaration. Do not resolve
@@ -20,13 +22,19 @@ func (vm *VM) callLexicalMember(owner, member string, args []Value, result *Resu
 	// A local class and a dependency class can share one runtime name. The
 	// executing declaration, not the name lookup, says which one encloses us.
 	dependency := class.Dependency
-	if current := vm.currentMethod.ClassName; strings.EqualFold(current, owner) || strings.EqualFold(current, runtimeClassName(class)) {
+	if current := vm.currentMethod.ClassName; strings.EqualFold(current, owner) || strings.EqualFold(current, class.runtimeName()) {
 		dependency = vm.currentMethod.Dependency
 	}
-	owner = runtimeClassName(class)
+	owner = class.runtimeName()
 	receiver := vm.Globals["this"]
 	allowInstance := receiver.Kind == ValueObject
-	method, found, ambiguous := vm.resolveLexicalMember(owner, member, args, allowInstance, dependency)
+	var method Method
+	var found, ambiguous bool
+	if choice := vm.declaredChoice(overloadCall{Kind: overload.Plain, Type: owner, Name: member, InStatic: !allowInstance}, args); choice != nil {
+		method, found = *choice.Method, true
+	} else {
+		method, found, ambiguous = vm.resolveLexicalMember(owner, member, args, allowInstance, dependency)
+	}
 	if !found && !ambiguous {
 		for _, outer := range lexicalOuterClasses(owner) {
 			method, found, ambiguous = vm.resolveLexicalMember(outer, member, args, false, dependency)
@@ -70,56 +78,118 @@ func (vm *VM) callLexicalMember(owner, member string, args []Value, result *Resu
 // A dependency class never extends a local class, so dependency provenance
 // carries up the hierarchy; a local class may extend a dependency base.
 func (vm *VM) resolveLexicalMember(owner, member string, args []Value, allowInstance, dependency bool) (Method, bool, bool) {
-	seen := make(map[string]bool)
-	for owner != "" && !seen[strings.ToLower(owner)] {
-		seen[strings.ToLower(owner)] = true
-		class, ok := vm.lookupClass(owner)
-		if !ok {
+	var searched [8]string
+	for seen := searched[:0]; owner != "" && !holdsFold(seen, owner); {
+		seen = append(seen, owner)
+		surface := vm.lexicalSurfaceOf(owner, member, dependency)
+		if surface == nil {
 			break
 		}
-		owner = runtimeClassName(class)
-		dependency = dependency || class.Dependency
-		var static, instance []Method
-		for _, candidate := range vm.registeredMethodCandidates(owner + "." + member) {
-			if !lexicalDeclarationMember(candidate, owner, dependency) {
-				continue
-			}
-			if candidate.IsStatic {
-				static = append(static, candidate)
-			} else if allowInstance {
-				instance = append(instance, candidate)
-			}
-		}
-		if target, ok, ambiguous := vm.matchMethodByArgs(static, args); ok || ambiguous {
+		if target, ok, ambiguous := vm.matchMethodByArgs(surface.static, args); ok || ambiguous {
 			return target, ok, ambiguous
 		}
-		if target, ok, ambiguous := vm.matchMethodByArgs(instance, args); ok || ambiguous {
-			return target, ok, ambiguous
+		if allowInstance {
+			if target, ok, ambiguous := vm.matchMethodByArgs(surface.instance, args); ok || ambiguous {
+				return target, ok, ambiguous
+			}
 		}
-		owner = vm.resolvedSuperClassName(class)
+		owner, dependency = surface.super, surface.dependency
 	}
 	return Method{}, false, false
+}
+
+func holdsFold(names []string, name string) bool {
+	for _, held := range names {
+		if strings.EqualFold(held, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// lexicalSurface is what a class itself declares under a member name: its
+// methods as registered for exactly that owner and provenance.
+type lexicalSurface struct {
+	owner, super     string
+	dependency       bool
+	static, instance []Method
+}
+
+type lexicalQuestion struct {
+	owner, member string
+	dependency    bool
+}
+
+// lexicalSurfaceOf returns nil for a name that means no class. The lists are
+// shared; callers must not write them.
+func (vm *VM) lexicalSurfaceOf(owner, member string, dependency bool) *lexicalSurface {
+	ctx := vm.typeContextHere()
+	if ctx == nil {
+		return vm.newLexicalSurface(owner, member, dependency)
+	}
+	question := lexicalQuestion{owner, member, dependency}
+	held, known := ctx.scope.surfaces[question]
+	if known && !typeContextVerify {
+		return held
+	}
+	fresh := vm.newLexicalSurface(owner, member, dependency)
+	if known && !held.same(fresh) {
+		panic(verificationFault("type context: " + owner + "." + member + " has other methods than before"))
+	}
+	if vm.typeContextNow == ctx {
+		if ctx.scope.surfaces == nil || len(ctx.scope.surfaces) >= maxAccessMemoEntries {
+			ctx.scope.surfaces = make(map[lexicalQuestion]*lexicalSurface)
+		}
+		ctx.scope.surfaces[question] = fresh
+	}
+	return fresh
+}
+
+func (vm *VM) newLexicalSurface(owner, member string, dependency bool) *lexicalSurface {
+	class, ok := vm.lookupClass(owner)
+	if !ok {
+		return nil
+	}
+	surface := &lexicalSurface{owner: class.runtimeName(), dependency: dependency || class.Dependency}
+	for _, candidate := range vm.registeredMethodCandidates(surface.owner + "." + member) {
+		if !lexicalDeclarationMember(candidate, surface.owner, surface.dependency) {
+			continue
+		}
+		if candidate.IsStatic {
+			surface.static = append(surface.static, candidate)
+		} else {
+			surface.instance = append(surface.instance, candidate)
+		}
+	}
+	surface.super = vm.resolvedSuperClassName(class)
+	return surface
+}
+
+func (surface *lexicalSurface) same(other *lexicalSurface) bool {
+	if surface == nil || other == nil {
+		return surface == other
+	}
+	return surface.owner == other.owner && surface.super == other.super && surface.dependency == other.dependency &&
+		slices.EqualFunc(surface.static, other.static, sameRegisteredMethod) && slices.EqualFunc(surface.instance, other.instance, sameRegisteredMethod)
 }
 
 func (vm *VM) resolveLexicalOverride(surface Method, runtimeType, member string) Method {
 	target := surface
 	found := false
 	dependency := false
-	seen := make(map[string]bool)
-	for runtimeType != "" && !seen[strings.ToLower(runtimeType)] {
-		seen[strings.ToLower(runtimeType)] = true
-		class, ok := vm.lookupClass(runtimeType)
-		if !ok {
+	var searched [8]string
+	for seen := searched[:0]; runtimeType != "" && !holdsFold(seen, runtimeType); {
+		seen = append(seen, runtimeType)
+		level := vm.lexicalSurfaceOf(runtimeType, member, dependency)
+		if level == nil {
 			break
 		}
-		owner := runtimeClassName(class)
-		dependency = dependency || class.Dependency
-		if strings.EqualFold(owner, surface.ClassName) {
+		if strings.EqualFold(level.owner, surface.ClassName) {
 			return target
 		}
 		if !found {
-			for _, candidate := range vm.registeredMethodCandidates(owner + "." + member) {
-				if !lexicalDeclarationMember(candidate, owner, dependency) || candidate.IsStatic || methodHasModifier(candidate.Modifiers, "abstract") || !vm.sameResolvedMethodParams(candidate, surface) {
+			for _, candidate := range level.instance {
+				if methodHasModifier(candidate.Modifiers, "abstract") || !vm.sameResolvedMethodParams(candidate, surface) {
 					continue
 				}
 				if !found || vm.preferMethodCandidate(candidate, target) {
@@ -127,7 +197,7 @@ func (vm *VM) resolveLexicalOverride(surface Method, runtimeType, member string)
 				}
 			}
 		}
-		runtimeType = vm.resolvedSuperClassName(class)
+		runtimeType, dependency = level.super, level.dependency
 	}
 	// A passive type or unrelated same-name class is not an implementation of
 	// the selected lexical member.

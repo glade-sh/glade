@@ -69,6 +69,10 @@ func HeapStaticListsForTest() int {
 	return s.events["statics-listed"]
 }
 
+// HeapBoundSettledForTest reports how often the exact figure of the last
+// statement was worked out after its check had been skipped.
+func HeapBoundSettledForTest() int64 { return heapBoundStats.settled.Load() }
+
 // HeapBoundExactForTest reports the statement checks left to the exact path.
 func HeapBoundExactForTest() int64 { return heapBoundStats.idle.Load() }
 

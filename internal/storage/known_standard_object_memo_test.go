@@ -31,6 +31,9 @@ func TestResolveKnownStandardObjectNameRepeatsAreFreeAndIdentical(t *testing.T) 
 	if resolves := knownStandardObjectResolves.Load() - before; resolves != 0 {
 		t.Fatalf("%d uncached resolutions for repeated spellings, want 0", resolves)
 	}
+	// The check of the kept answers resolves them again, which allocates.
+	verifyNameCaches = false
+	defer func() { verifyNameCaches = true }()
 	allocs := testing.AllocsPerRun(50, func() {
 		for _, name := range names {
 			ResolveKnownStandardObjectName(name)
