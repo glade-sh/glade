@@ -11,7 +11,7 @@ const baseCss = (await Promise.all(["styles/base.css", "custom.css"].map(path =>
 const css = baseCss;
 const docsCss = await readFile(new URL("../.vitepress/theme/styles/docs.css", import.meta.url), "utf8");
 const tokensCss = await readFile(new URL("../.vitepress/theme/styles/tokens.css", import.meta.url), "utf8");
-const index = await readFile(new URL("../.vitepress/theme/home/GladeHome.vue", import.meta.url), "utf8");
+const index = (await Promise.all(["GladeHome", "sections/ScopeSection", "sections/HomeFooter"].map(name => readFile(new URL(`../.vitepress/theme/home/${name}.vue`, import.meta.url), "utf8")))).join("\n");
 const theme = await readFile(new URL("../.vitepress/theme/index.ts", import.meta.url), "utf8");
 const docsEnhancer = await readFile(new URL("../.vitepress/theme/DocsEnhancer.vue", import.meta.url), "utf8");
 const commandSearch = await readFile(new URL("../.vitepress/theme/commandSearch.ts", import.meta.url), "utf8");
@@ -498,7 +498,7 @@ test("home page keeps marketing icons out of the first proof", () => {
 test('homepage states the Salesforce boundary', () => {
   assert.equal((index.match(/<h1(?: [^>]*)?>/g) || []).length, 1);
   assert.match(index, /Glade is not a full copy of Salesforce\. Run your final tests in an org before you release\./);
-  assert.match(index, /Some features still need an org\./);
+  assert.match(index, /<dt>Needs an org<\/dt>/);
 });
 
 test("navigation exposes six top-level tasks and route-scoped sidebars", () => {

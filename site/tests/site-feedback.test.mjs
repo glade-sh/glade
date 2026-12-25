@@ -32,7 +32,7 @@ const [
   source('../package.json'),
   source('../scripts/sync-release-manifest.mjs'),
   source('../.gitignore'),
-  source('../.vitepress/theme/home/GladeHome.vue'),
+  Promise.all(['GladeHome', 'sections/HomeFooter'].map(name => source(`../.vitepress/theme/home/${name}.vue`))).then(parts => parts.join('\n')),
   source('../.vitepress/config.ts'),
   source('../docs-src/get-started.md'),
   source('../docs-src/guide/index.md'),
@@ -134,6 +134,6 @@ test('the anonymous Apex page shows the command, a real product view and reset',
 test('built content and narrow layouts guard copy integrity and reflow', () => {
   assert.match(builtSiteCheck, /malformed angle-bracket placeholder/)
   assert.match(builtSiteCheck, /duplicate id/)
-  assert.match(homeCSS, /@media \(max-width: 360px\)/)
+  assert.match(homeCSS, /@media \(max-width:359px\)/)
   assert.match(themeCSS, /support-explorer/)
 })
