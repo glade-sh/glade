@@ -2,7 +2,9 @@ package compile_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -149,5 +151,68 @@ exports.chromium = {launch: () => ({
 				t.Fatalf("%d windows for %d rows", contexts, len(rows))
 			}
 		})
+	}
+}
+
+// Eight pages that load the modules of a version for the first time take longer
+// than a step inside a row. L21 waits for the start of a page as the other
+// drivers do. A page that never starts, one that shows an error, and a step that
+// does not end still fail their row.
+func TestL21WaitsForAPageToStart(t *testing.T) {
+	mock := filepath.Join(t.TempDir(), "playwright.cjs")
+	const source = `// How long a row needs for a stage, in milliseconds. Nothing waits here.
+const needs = {
+  slow: {ready: 12000}, never: {ready: Infinity}, stuck: {assigned: 6000}, unfinished: {done: 6000},
+};
+exports.chromium = {launch: () => ({
+  newContext: async () => ({
+    close: async () => {},
+    newPage: async () => {
+      let id = "";
+      const element = {
+        click: async () => {}, evaluate: async () => ({}),
+        textContent: async () => JSON.stringify({id, stage: "done"}),
+      };
+      return {
+        goto: async url => { id = new URL(url).searchParams.get("c__case"); },
+        waitForFunction: async (_, {stage}, {timeout}) => {
+          if (((needs[id] || {})[stage] || 0) > timeout) throw Error("Timeout " + timeout + "ms exceeded.");
+        },
+        evaluate: async () => id === "broken" ? {name: "TypeError", message: "no module"} : null,
+        locator: () => ({...element, locator: () => element}),
+      };
+    },
+  }),
+  close: async () => {},
+})};`
+	if err := os.WriteFile(mock, []byte(source), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.CommandContext(t.Context(), "node", "testdata/l21_browser.mjs")
+	cmd.Stdin = strings.NewReader(fmt.Sprintf(`{"url":"http://localhost/","playwrightModule":%q,"rows":[{"id":"quick"},{"id":"slow"},{"id":"never"},{"id":"broken"},{"id":"stuck"},{"id":"unfinished"}]}`, mock))
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("driver: %v: %s", err, stderr.String())
+	}
+	var got struct {
+		Values map[string]any
+		Errors map[string]string
+	}
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	if len(got.Values) != 2 || got.Values["quick"] == nil || got.Values["slow"] == nil {
+		t.Errorf("rows with an answer: %v, want quick and slow", got.Values)
+	}
+	want := map[string]string{
+		"never":      "ready: Timeout 30000ms exceeded.",
+		"broken":     "ready: TypeError: no module",
+		"stuck":      "assigned: Timeout 5000ms exceeded.",
+		"unfinished": "done: Timeout 5000ms exceeded.",
+	}
+	if !maps.Equal(got.Errors, want) {
+		t.Errorf("rows without an answer: %v, want %v", got.Errors, want)
 	}
 }

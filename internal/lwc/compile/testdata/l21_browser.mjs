@@ -19,6 +19,9 @@ try {
   // Clicks, focus, rich-text assignments and tab removal affect only that row's DOM;
   // all within-row steps stay serial. Every page shares the captured locale/timezone.
   const count = pageCount(1, 8, config.rows.length);
+  // A page has started when its row is ready. That takes longer while eight pages
+  // load the modules of a new version for the first time; the other drivers wait
+  // as long for theirs.
   async function waitForStage(page, id, stage) {
     await page.waitForFunction(({ id, stage }) => {
       if (window.__l21Error) return true;
@@ -36,7 +39,7 @@ try {
         return false;
       }
       return find(document);
-    }, { id, stage }, { timeout: 5000 });
+    }, { id, stage }, { timeout: stage === "ready" ? 30000 : 5000 });
     const error = await page.evaluate(() => window.__l21Error);
     if (error) throw new Error(error.name + ": " + error.message);
   }
