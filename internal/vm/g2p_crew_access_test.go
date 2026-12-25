@@ -74,14 +74,15 @@ System.debug(rights.HasDeleteAccess);
 		check(t, "false", "false")
 		permissions[grantID] = grant
 	})
-	assignments := org.Objects["PermissionSetAssignment"].Records
-	delete(assignments, direct)
-	assignments["0Pa000000000C02"] = storage.Record{
+	assignments := org.Objects["PermissionSetAssignment"]
+	assignments.DeleteRecord(direct)
+	assignments.PutRecord("0Pa000000000C02", storage.Record{
 		ID: "0Pa000000000C02", Object: "PermissionSetAssignment",
 		Fields: map[string]storage.Value{
 			"AssigneeId": storage.IDValue("005000000000998"), "PermissionSetGroupId": storage.IDValue(group),
 		},
-	}
+	})
+	org.Objects["PermissionSetAssignment"] = assignments
 	org.Objects["MutingPermissionSet"].Records[muteSet] = storage.Record{ID: muteSet, Object: "MutingPermissionSet"}
 	components := org.Objects["PermissionSetGroupComponent"].Records
 	for id, set := range map[storage.ID]storage.ID{"0PS000000000101": grantSet, "0PS000000000102": muteSet} {

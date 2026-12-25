@@ -1,0 +1,1 @@
+Integer before = Limits.getHeapSize(); List<String> a = new List<String>{ 'same text of forty characters, number one', 'same text of forty characters, number two' }; Integer after = Limits.getHeapSize(); String held = a[0] + a[1]; System.assert(false, 'ROWS\nbytes: ' + (after - before) + ' held ' + held.length());

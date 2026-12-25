@@ -77,11 +77,9 @@ func EnsureChangeEventObject(org *OrgState, objectName string) bool {
 	if org.Objects == nil {
 		org.Objects = make(map[string]ObjectState)
 	}
-	org.Objects[objectName] = ObjectState{
-		Definition: ObjectDefinition{APIName: objectName, Label: objectName, PluralLabel: objectName, Fields: fields, Metadata: map[string]string{"kind": changeEventKind, "parentObject": base.APIName}},
-		Records:    make(map[ID]Record),
-		Indexes:    make(map[string]IndexSet),
-	}
+	event := NewObjectState(ObjectDefinition{APIName: objectName, Label: objectName, PluralLabel: objectName, Fields: fields, Metadata: map[string]string{"kind": changeEventKind, "parentObject": base.APIName}})
+	event.Indexes = make(map[string]IndexSet)
+	org.Objects[objectName] = event
 	org.ClearRuntimeSchemaStamp()
 	return true
 }

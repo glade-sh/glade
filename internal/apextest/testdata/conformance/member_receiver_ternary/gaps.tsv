@@ -1,0 +1,13 @@
+id	api	glade
+WishCoalesce.assignedLong	62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got integer=true;long=true
+WishCoalesce_accountContact	62.0 67.0 68.0	method "execute" has invalid expression: coalesce operands do not share a compatible type
+WishCoalesce_integerText	62.0 67.0 68.0	method "execute" has invalid expression: coalesce operands do not share a compatible type
+WishCoalesce_subLone	62.0 67.0 68.0	method "execute" has invalid expression: coalesce operands do not share a compatible type
+WishCoalesce_subText	62.0 67.0 68.0	method "execute" has invalid expression: coalesce operands do not share a compatible type
+WishCoalesce_subTwin	62.0 67.0 68.0	method "execute" has invalid expression: coalesce operands do not share a compatible type
+WishTernary.assignedLong	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got integer=true;long=true
+WishTernary_accountContact	50.0 62.0 67.0 68.0	got yes=account;no=record
+WishTernary_integerText	50.0 62.0 67.0 68.0	got yes=integer;no=text
+WishTernary_subLone	50.0 62.0 67.0 68.0	got yes=sub;no=face
+WishTernary_subText	50.0 62.0 67.0 68.0	got yes=sub;no=text
+WishTernary_subTwin	50.0 62.0 67.0 68.0	got yes=sub;no=base

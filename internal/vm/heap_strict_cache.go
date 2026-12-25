@@ -446,12 +446,12 @@ func (vm *VM) heapPlainStatic(name string) (Field, bool) {
 		return Field{}, false
 	}
 	class, ok := vm.classEntryRaw(vm.currentClass)
-	if !ok || class.lazy != nil || vm.staticInitState[runtimeClassName(class)] != staticInitDone {
+	if !ok || class.lazy != nil || vm.staticInitState[class.runtimeName()] != staticInitDone {
 		return Field{}, false
 	}
 	// Inspect the stored field without running the lookup's copy-on-write
 	// and coverage hooks (the operand may later be short-circuited).
-	field, ok := vm.lookupFieldInMapWithOptions(class.StaticFields, name, vm.currentMethod.Dependency)
+	field, ok := vm.lookupClassStaticField(&class, name, vm.currentMethod.Dependency)
 	return field, ok && field.Static && !field.Property && field.Getter == nil && field.Setter == nil
 }
 

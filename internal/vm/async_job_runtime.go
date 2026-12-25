@@ -61,7 +61,7 @@ func (vm *VM) testStart() (Value, error) {
 	vm.testContext.ChainEnqueued = false
 	vm.calloutPendingWork = calloutPendingWork{}
 	vm.testContext.parentCPUBudget = vm.cpuBudgetUsed
-	vm.heapBoundSettle()
+	vm.heapBoundLeave()
 	vm.testContext.ParentLimits = vm.limits
 	describes, loop := vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed
 	vm.testContext.ParentViolations = append([]LimitViolation(nil), vm.limitViolations...)
@@ -2199,7 +2199,7 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		// Native as04 (surf_async_options, API 62 and 67): a Queueable body that
 		// does not implement Database.AllowsCallouts cannot call out.
 		previousCalloutDisabled := vm.futureCalloutDisabled
-		vm.futureCalloutDisabled = !vm.typeMatches(job.Object.Type, "Database.AllowsCallouts", make(map[string]bool))
+		vm.futureCalloutDisabled = !vm.typeMatches(job.Object.Type, "Database.AllowsCallouts", nil)
 		defer func() { vm.futureCalloutDisabled = previousCalloutDisabled }()
 		classBytes := vm.limits.heapTestClassBytes
 		_, err := vm.withAsyncLimitWindow(func() (Value, error) {
@@ -2724,6 +2724,10 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 	runExecute := resume == nil || !resume.finishOnly
 	executeArgs := []Value{asyncContext("Database.BatchableContext", job.ID), List()}
 	execute, ok, ambiguous := vm.resolveAsyncCallbackForArgs(job.Object.Type, "execute", executeArgs)
+	choices := vm.batchExecuteChoices(job.Object.Type, itemType, chunks)
+	if choices != nil {
+		ok, ambiguous = true, false
+	}
 	if ambiguous {
 		return vm.ambiguousOverloadError(job.Object.Type+".execute", executeArgs)
 	}
@@ -2750,7 +2754,14 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 			}
 			rollbackExecute, phaseMark := vm.beginBatchPhaseTransaction(committed)
 			receiver := batchTransactionReceiver(baseObject, stateful, &statefulObject)
+			execute, runs := execute, true
+			if choices != nil {
+				execute, runs = choices[chunkIndex].method, choices[chunkIndex].runs
+			}
 			_, err := vm.withAsyncLimitWindow(func() (Value, error) {
+				if !runs {
+					return Null, nil
+				}
 				restoreMixedDML := vm.beginMixedDMLTransaction()
 				defer restoreMixedDML()
 				args := batchExecuteArgs(execute, chunk, job.ID, batchChunkType(itemType, locatorStart, execute))
@@ -3242,6 +3253,11 @@ func (vm *VM) runtimeBatchableScopeTypeCompatible(itemType, scopeType string) bo
 	if vm.runtimeBatchableItemAssignable(element, itemType) {
 		return true
 	}
+	// Batchable<Account> runs an execute that takes List<SObject>
+	// (batch_two_execute_methods BatTypedOnlySObjectT).
+	if _, record := vm.resolveObjectName(itemType); record && runtimeBatchableSameType(element, "SObject") {
+		return true
+	}
 	return runtimeBatchableSameType(itemType, "SObject") && runtimeBatchableSameType(element, "Object")
 }
 
@@ -3382,7 +3398,7 @@ func (vm *VM) withAsyncLimitWindow(run func() (Value, error)) (Value, error) {
 	parentSingleReserved, parentMassReserved := vm.singleEmailReserved, vm.massEmailReserved
 	vm.singleEmailReserved, vm.massEmailReserved = 0, 0
 	parentCPUBudget := vm.cpuBudgetUsed
-	vm.heapBoundSettle()
+	vm.heapBoundLeave()
 	parentLimits := vm.limits
 	parentCaps := vm.limitCaps
 	parentViolations := append([]LimitViolation(nil), vm.limitViolations...)
@@ -3729,6 +3745,126 @@ func batchArgs(method Method, contextType, jobID string) []Value {
 		return nil
 	}
 	return []Value{asyncContext(contextType, jobID)}
+}
+
+// batchExecuteChoice is the execute method that one chunk runs. No method runs
+// for a chunk that fits none.
+type batchExecuteChoice struct {
+	method Method
+	runs   bool
+}
+
+// batchExecuteChoices picks the execute method of every chunk by its rows. A
+// chunk whose records all have one type is a list of that type, any other chunk
+// of records a list of SObject. The closest execute runs, looked up from the
+// class upwards: the list of the very type before List<SObject>. A list of
+// another object does not fit, and without a fit the chunk runs nothing and the
+// job reports no error. A chunk that holds no records takes the list of the type
+// that Database.Batchable names.
+//
+// It returns nil where the captured rows give no rule, for example for a scope
+// that is no List. Then the overload is resolved as before.
+//
+// NATIVE batch_two_execute_methods/org.tsv, @IsTest at 50.0, 62.0, 67.0 and 68.0.
+func (vm *VM) batchExecuteChoices(typeName, itemType string, chunks [][]Value) []batchExecuteChoice {
+	if itemType == "" || len(chunks) == 0 {
+		return nil
+	}
+	var executes []Method
+	var elements []string
+	for _, method := range vm.batchableConcreteMethodsByName(typeName, "execute") {
+		if len(method.Params) != 2 || !runtimeBatchableSameType(method.Params[0].Type, "Database.BatchableContext") {
+			continue // For example the execute of Schedulable.
+		}
+		scope := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&method), method.Params[1].Type)
+		element, ok := collectionElementType(scope)
+		if !ok || !strings.EqualFold(collectionBase(scope), "List") || method.IsStatic {
+			return nil
+		}
+		if object, ok := vm.resolveObjectName(element); ok {
+			element = object
+		}
+		executes, elements = append(executes, method), append(elements, element)
+	}
+	_, records := vm.resolveObjectName(itemType)
+	records = records || runtimeBatchableSameType(itemType, "SObject")
+	choices := make([]batchExecuteChoice, 0, len(chunks))
+	for _, chunk := range chunks {
+		object := vm.batchChunkObject(chunk)
+		if object == "" && records {
+			return nil // For example rows of AggregateResult.
+		}
+		choice, ok := vm.batchExecuteChoice(executes, elements, itemType, object)
+		if !ok {
+			return nil
+		}
+		choices = append(choices, choice)
+	}
+	return choices
+}
+
+// batchExecuteChoice picks among the execute methods of a class and its base
+// classes, listed class by class from the class itself. object is the type of
+// the records of the chunk, or "" when it holds none.
+func (vm *VM) batchExecuteChoice(executes []Method, elements []string, itemType, object string) (batchExecuteChoice, bool) {
+	best, bestFit, tied := 0, 0, false
+	for i, method := range executes {
+		if bestFit > 0 && !strings.EqualFold(method.ClassName, executes[best].ClassName) {
+			break
+		}
+		_, isObject := vm.resolveObjectName(elements[i])
+		generic := runtimeBatchableSameType(elements[i], "SObject")
+		fit := 0
+		switch {
+		case object == "":
+			if runtimeBatchableSameType(elements[i], itemType) {
+				fit = 2
+			}
+		case !generic && !isObject:
+			return batchExecuteChoice{}, false
+		case strings.EqualFold(object, "SObject") && generic, !generic && strings.EqualFold(elements[i], object):
+			fit = 2
+		case strings.EqualFold(object, "SObject"), generic:
+			fit = 1
+		}
+		if fit > bestFit {
+			best, bestFit, tied = i, fit, false
+		} else if fit > 0 && fit == bestFit {
+			tied = true
+		}
+	}
+	if tied || bestFit == 0 && (object == "" || len(executes) == 0) {
+		return batchExecuteChoice{}, false
+	}
+	if bestFit == 0 {
+		return batchExecuteChoice{}, true
+	}
+	return batchExecuteChoice{method: executes[best], runs: true}, true
+}
+
+// batchChunkObject is the one object that all records of a chunk belong to,
+// SObject for records of several objects, or "" when a row is no record.
+func (vm *VM) batchChunkObject(chunk []Value) string {
+	object, last := "", ""
+	for _, row := range chunk {
+		if row.Kind != ValueObject || row.classInstance {
+			return ""
+		}
+		if last != "" && row.Type == last {
+			continue
+		}
+		name, ok := vm.resolveObjectName(row.Type)
+		if !ok {
+			return ""
+		}
+		switch last = row.Type; {
+		case object == "":
+			object = name
+		case !strings.EqualFold(object, name):
+			object = "SObject"
+		}
+	}
+	return object
 }
 
 // batchChunkType is the runtime list type of one execute chunk, or "" to let

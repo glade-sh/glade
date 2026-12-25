@@ -124,6 +124,36 @@ func sObjectLiteralMatches(source string) [][]int {
 	return out
 }
 
+// explicitParentRelationshipMatches is
+// apexExplicitParentChildRelationshipFromPattern.FindAllStringSubmatchIndex.
+func explicitParentRelationshipMatches(source string) [][]int {
+	if !strings.Contains(source, "__r") {
+		return nil
+	}
+	var out [][]int
+	eachApexWord(source, func(start, end int) int {
+		if end-start != len("from") || !strings.EqualFold(source[start:end], "from") {
+			return end
+		}
+		parentStart, parentEnd, ok := identifierAfterSpace(source, end)
+		if !ok {
+			return end
+		}
+		dot := skipApexSpace(source, parentEnd)
+		if dot >= len(source) || source[dot] != '.' {
+			return end
+		}
+		childStart := skipApexSpace(source, dot+1)
+		childEnd := apexWordEnd(source, childStart)
+		if childEnd-childStart <= len("__r") || !isApexIdentifierStart(source[childStart]) || !strings.HasSuffix(source[childStart:childEnd], "__r") {
+			return end
+		}
+		out = append(out, []int{start, childEnd, parentStart, parentEnd, childStart, childEnd})
+		return childEnd
+	})
+	return out
+}
+
 // newSObjectLiteralMatches is apexNewSObjectLiteralPattern.FindAllStringSubmatchIndex.
 func newSObjectLiteralMatches(source string) [][]int {
 	var out [][]int

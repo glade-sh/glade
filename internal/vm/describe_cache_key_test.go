@@ -150,6 +150,7 @@ func describeKeyMachine() *VM {
 // Lowercase identifiers isolate cache-key construction from name folding,
 // which has its own implementation and allocation tests.
 func TestDescribeCacheKeyWarmAllocations(t *testing.T) {
+	defer withoutPermissionSourceChecks()()
 	for _, withUser := range []bool{false, true} {
 		machine := describeKeyMachine()
 		maxAllocs := float64(2)
@@ -301,6 +302,7 @@ func BenchmarkDescribeCacheKey(b *testing.B) {
 }
 
 func TestDescribeCacheKeyWarmFieldLookupAllocations(t *testing.T) {
+	defer withoutPermissionSourceChecks()()
 	machine := describeKeyMachine()
 	machine.fieldDescribeCache[machine.fieldDescribeCacheKey("account", "name")] = Int(7)
 	allocs := testing.AllocsPerRun(100, func() {

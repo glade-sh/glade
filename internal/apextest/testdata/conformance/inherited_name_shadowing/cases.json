@@ -434,5 +434,97 @@
  "nOuterInstanceWhole": {
   "name": "ShwNOuterInstanceWhole",
   "class": "public class ShwNOuterInstanceWhole {\n  ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { String rd() { ShwBox b = box; return b.v; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "rInit": {
+  "name": "NrInit",
+  "class": "public class NrInit { private static NrBox box = new NrBox('own'); class Nest extends NrBase { String a = box.v; String b = box.get(); String rd() { return a + '|' + b; } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rConstructor": {
+  "name": "NrConstructor",
+  "class": "public class NrConstructor { private static NrBox box = new NrBox('own'); class Nest extends NrBase { String a; Nest() { super(); a = box.v + '|' + box.get(); } String rd() { return a; } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rListAdd": {
+  "name": "NrListAdd",
+  "class": "public class NrListAdd { private static List<String> many = new List<String>{ 'own' }; class Nest extends NrBase { String rd() { many.add('x'); return NrListAdd.many + '|' + this.many; } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rSameOuter": {
+  "name": "NrSameOuter",
+  "class": "public class NrSameOuter { private static NrBox box = new NrBox('own'); virtual class Low { public NrBox box = new NrBox('low'); } class Nest extends Low { String rd() { return box.v + '|' + box.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rSameOuterPrivate": {
+  "name": "NrSameOuterPrivate",
+  "class": "public class NrSameOuterPrivate { private static NrBox box = new NrBox('own'); virtual class Low { private NrBox box = new NrBox('low'); } class Nest extends Low { String rd() { return box.v + '|' + box.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rProperty": {
+  "name": "NrProperty",
+  "class": "public class NrProperty { private static NrBox prop = new NrBox('own'); class Nest extends NrBase { String rd() { return prop.v + '|' + prop.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rProtected": {
+  "name": "NrProtected",
+  "class": "public class NrProtected { private static NrBox pro = new NrBox('own'); class Nest extends NrBase { String rd() { return pro.v + '|' + pro.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rPrivate": {
+  "name": "NrPrivate",
+  "class": "public class NrPrivate { private static NrBox pri = new NrBox('own'); class Nest extends NrBase { String rd() { return pri.v + '|' + pri.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rSafeAndParen": {
+  "name": "NrSafeAndParen",
+  "class": "public class NrSafeAndParen { private static NrBox box = new NrBox('own'); class Nest extends NrBase { String rd() { return box?.get() + '|' + (box).get() + '|' + box.get().toUpperCase(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rTwoUp": {
+  "name": "NrTwoUp",
+  "class": "public class NrTwoUp { private static NrBox box = new NrBox('own'); virtual class Mid extends NrBase { } class Nest extends Mid { String rd() { return box.v + '|' + box.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rStaticBetween": {
+  "name": "NrStaticBetween",
+  "class": "public class NrStaticBetween { private static NrBox box = new NrBox('own'); class Nest extends NrMid { String rd() { return box.v + '|' + box.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rInheritedStatic": {
+  "name": "NrInheritedStatic",
+  "class": "public class NrInheritedStatic { private static NrBox st = new NrBox('own'); class Nest extends NrBase { String rd() { return st.v + '|' + st.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rSubField": {
+  "name": "NrSubField",
+  "class": "public class NrSubField { private static NrBox box = new NrBox('own'); virtual class Nest { String rd() { return box.v + '|' + box.get(); } } class Low extends Nest { NrBox box = new NrBox('low'); } public static String out() { return new Low().rd(); } }"
+ },
+ "rStaticType": {
+  "name": "NrStaticType",
+  "class": "public class NrStaticType { private static List<String> box = new List<String>{ 'own' }; class Nest extends NrBase { String rd() { return box.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rArgument": {
+  "name": "NrArgument",
+  "class": "public class NrArgument { private static NrBox box = new NrBox('own'); static String told(Object o) { return 'object'; } static String told(String o) { return 'string'; } class Nest extends NrBase { String rd() { return told(box.get()) + '|' + told(box); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rTwoUpOutside": {
+  "name": "NrTwoUpOutside",
+  "class": "public class NrTwoUpOutside { private static NrBox box = new NrBox('own'); class Nest extends NrPlain { String rd() { return box.v + '|' + box.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rThreeUpOutside": {
+  "name": "NrThreeUpOutside",
+  "class": "public class NrThreeUpOutside { private static NrBox box = new NrBox('own'); class Nest extends NrPlainLow { String rd() { return box.v + '|' + box.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rPathCall": {
+  "name": "NrPathCall",
+  "class": "public class NrPathCall { private static NrBox box = new NrBox('own'); class Nest extends NrBase { String rd() { NrPathCall.box.next = new NrBox('ownnext'); return box.v.toUpperCase() + '|' + box.next.get(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rIndexCall": {
+  "name": "NrIndexCall",
+  "class": "public class NrIndexCall { private static List<String> many = new List<String>{ 'own' }; class Nest extends NrBase { String rd() { return many[0].toUpperCase() + '|' + many.get(0) + '|' + many.size(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rMapGet": {
+  "name": "NrMapGet",
+  "class": "public class NrMapGet { private static Map<String, String> byKey = new Map<String, String>{ 'k' => 'own' }; class Nest extends NrBase { String rd() { byKey.put('n', 'new'); return byKey.get('k') + '|' + NrMapGet.byKey.size() + '|' + this.byKey.size(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rRecordCall": {
+  "name": "NrRecordCall",
+  "class": "public class NrRecordCall { private static Account rec = new Account(Name = 'own'); class Nest extends NrBase { String rd() { rec.put('Name', 'put'); return NrRecordCall.rec.Name + '|' + this.rec.Name + '|' + rec.get('Name'); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rRecordError": {
+  "name": "NrRecordError",
+  "class": "public class NrRecordError { private static Account rec = new Account(Name = 'own'); class Nest extends NrBase { String rd() { rec.addError('whole'); rec.Name.addError('field'); return NrRecordError.rec.getErrors().size() + '|' + this.rec.getErrors().size(); } } public static String out() { return new Nest().rd(); } }"
+ },
+ "rChain": {
+  "name": "NrChain",
+  "class": "public class NrChain { private static NrBox box = new NrBox('own'); class Nest extends NrBase { String rd() { return box.self().get() + '|' + box.self().v; } } public static String out() { return new Nest().rd(); } }"
  }
 }

@@ -41,6 +41,38 @@ func TestSetupEvidenceScanMatchesOriginal(t *testing.T) {
 	}
 }
 
+// originalTypedSetupFieldEvidence is typedSetupFieldEvidence as released in
+// 0.5.0, word for word.
+func originalTypedSetupFieldEvidence(source, code, object, fields string) bool {
+	receivers := []string{object}
+	variableRE := regexp.MustCompile(`(?i)\b` + object + `\s+([A-Za-z_][A-Za-z0-9_]*)\b`)
+	for _, match := range variableRE.FindAllStringSubmatch(code, -1) {
+		name := regexp.QuoteMeta(match[1])
+		declarations := regexp.MustCompile(`(?i)\b([A-Za-z_][A-Za-z0-9_.]*(?:\s*<[^;(){}=]+>)?(?:\s*\[\s*\])?)\s+` + name + `\b`)
+		ambiguous := false
+		for _, declaration := range declarations.FindAllStringSubmatch(code, -1) {
+			if strings.EqualFold(declaration[1], "return") || strings.EqualFold(declaration[1], "throw") {
+				continue
+			}
+			if !strings.EqualFold(declaration[1], object) {
+				ambiguous = true
+			}
+		}
+		// The scanner is deliberately conservative when methods reuse a name with
+		// different types; a Map key must not inherit another method's User type.
+		if !ambiguous {
+			receivers = append(receivers, name)
+		}
+	}
+	spaceDot := `\s*\.\s*`
+	fieldMap := `(?:` + spaceDot + `fields(?:` + spaceDot + `getMap\s*\(\s*\))?)?`
+	describe := `(?:` + spaceDot + `SObjectType)?(?:` + spaceDot + `getDescribe\s*\(\s*\))?`
+	dynamicSchema := `\bSchema` + spaceDot + `getGlobalDescribe\s*\(\s*\)` + spaceDot + `get\s*\(\s*'` + object + `'\s*\)` + describe + fieldMap
+	receiver := `(?:\b(?:` + strings.Join(receivers, "|") + `)` + describe + fieldMap + `|\bnew\s+` + object + `\s*\([^)]*\)|` + dynamicSchema + `)` + spaceDot
+	field := regexp.MustCompile(`(?i)` + receiver + `(?:` + fields + `)`)
+	return setupMatchOutsideString(field, source, code)
+}
+
 func originalMatchesSetupFeature(rule featureEvidence, source string, metadata bool) bool {
 	if rule.feature == "PersonAccounts" || rule.feature == "MultiCurrency" {
 		return originalMatchesPlatformFieldFeature(rule, source, metadata)
@@ -69,12 +101,12 @@ func originalMatchesSetupFeature(rule featureEvidence, source string, metadata b
 	// NetworksEnabled needs no pattern here: only queries and schema references
 	// of the objects count, and the Network class calls are Communities evidence.
 	if rule.feature == "Communities" {
-		if networkCallRE.get().MatchString(code) || typedSetupFieldEvidence(source, code, "User", `IsPortalEnabled\b|UserType\s*={1,2}\s*'(?:CustomerSuccess|PowerCustomerSuccess|PowerPartner|CspLitePortal)'|(?:get|put)\s*\(\s*'IsPortalEnabled'`) || setupConstructorEvidence(source, code, "User", portalAssignmentRE.get()) {
+		if networkCallRE.get().MatchString(code) || originalTypedSetupFieldEvidence(source, code, "User", `IsPortalEnabled\b|UserType\s*={1,2}\s*'(?:CustomerSuccess|PowerCustomerSuccess|PowerPartner|CspLitePortal)'|(?:get|put)\s*\(\s*'IsPortalEnabled'`) || setupConstructorEvidence(source, code, "User", portalAssignmentRE.get()) {
 			return true
 		}
 	} else if rule.feature == "NetworksEnabled" && (networkSchemaTokenRE.get().MatchString(code) || setupMatchOutsideString(networkSchemaLookupRE.get(), source, code)) {
 		return true
-	} else if rule.feature == "Territory2" && (territoryUseRE.get().MatchString(code) || territoryNewRE.get().MatchString(code) || setupMatchOutsideString(territorySchemaRE.get(), source, code) || typedSetupFieldEvidence(source, code, "Opportunity", `Territory2Id\b|(?:get|put)\s*\(\s*'Territory2Id'`) || setupConstructorEvidence(source, code, "Opportunity", territoryAssignmentRE.get())) {
+	} else if rule.feature == "Territory2" && (territoryUseRE.get().MatchString(code) || territoryNewRE.get().MatchString(code) || setupMatchOutsideString(territorySchemaRE.get(), source, code) || originalTypedSetupFieldEvidence(source, code, "Opportunity", `Territory2Id\b|(?:get|put)\s*\(\s*'Territory2Id'`) || setupConstructorEvidence(source, code, "Opportunity", territoryAssignmentRE.get())) {
 		return true
 	}
 	for _, query := range setupExecutedQueries(source, code) {
@@ -131,7 +163,7 @@ func originalMatchesPlatformFieldFeature(rule featureEvidence, source string, me
 		}
 		fields := objectField + `\b|(?:get|put)\s*\(\s*'` + objectField + `'`
 		assignment := regexp.MustCompile(`(?i)\b` + objectField + `\s*=`)
-		if typedSetupFieldEvidence(source, code, regexp.QuoteMeta(object), fields) || setupConstructorEvidence(source, code, regexp.QuoteMeta(object), assignment) {
+		if originalTypedSetupFieldEvidence(source, code, regexp.QuoteMeta(object), fields) || setupConstructorEvidence(source, code, regexp.QuoteMeta(object), assignment) {
 			return true
 		}
 	}

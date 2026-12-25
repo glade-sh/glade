@@ -12,9 +12,10 @@ func normalizeStaticCallCasing(callee string) string {
 	}
 	typeName := callee[:dot]
 	member := callee[dot+1:]
-	switch strings.ToLower(typeName) {
+	var typeBuf, memberBuf asciiLowerBuffer
+	switch string(typeBuf.lower(typeName)) {
 	case "system":
-		switch strings.ToLower(member) {
+		switch string(memberBuf.lower(member)) {
 		case "assert":
 			return "System.assert"
 		case "assertequals":
@@ -29,7 +30,7 @@ func normalizeStaticCallCasing(callee string) string {
 			return "Database.setSavepoint"
 		}
 	case "pattern":
-		switch strings.ToLower(member) {
+		switch string(memberBuf.lower(member)) {
 		case "compile":
 			return "Pattern.compile"
 		case "matches":
@@ -163,7 +164,7 @@ func (vm *VM) resolveScopedEventBusPublisher() (string, bool) {
 	if !ok {
 		return "", false
 	}
-	owner := runtimeClassName(caller)
+	owner := caller.runtimeName()
 	if resolved, ok := findLexicalNestedType(owner, "EventBus", vm.lookupDeclaredNestedType, vm.declaredOuterName); ok {
 		return resolved, true
 	}
@@ -183,7 +184,7 @@ func (vm *VM) resolveScopedEventBusPublisher() (string, bool) {
 // A package qualifier alone does not identify an enclosing class.
 func (vm *VM) declaredOuterName(name string) string {
 	class, ok := vm.lookupClassRaw(name)
-	if !ok || !class.Nested || !strings.EqualFold(runtimeClassName(class), name) {
+	if !ok || !class.Nested || !strings.EqualFold(class.runtimeName(), name) {
 		return ""
 	}
 	return dottedOuterName(name)
@@ -192,8 +193,8 @@ func (vm *VM) declaredOuterName(name string) string {
 func (vm *VM) lookupDeclaredNestedType(owner, name string) (string, bool) {
 	candidate := owner + "." + name
 	class, ok := vm.lookupClassRaw(candidate)
-	if ok && class.Nested && strings.EqualFold(runtimeClassName(class), candidate) {
-		return runtimeClassName(class), true
+	if ok && class.Nested && strings.EqualFold(class.runtimeName(), candidate) {
+		return class.runtimeName(), true
 	}
 	return "", false
 }
@@ -510,17 +511,18 @@ func canonicalBuiltinStaticCall(callee string) (string, bool) {
 	if canonical, ok := exactBuiltinStaticCalls[callee]; ok {
 		return canonical, true
 	}
-	if canonical, ok := canonicalBuiltinStaticCalls[strings.ToLower(callee)]; ok {
+	var buf asciiLowerBuffer
+	if canonical, ok := canonicalBuiltinStaticCalls[string(buf.lower(callee))]; ok {
 		return canonical, true
 	}
 	if rest, ok := stripLeadingSystemNamespace(callee); ok {
-		if canonical, ok := canonicalBuiltinStaticCalls[strings.ToLower(rest)]; ok {
+		if canonical, ok := canonicalBuiltinStaticCalls[string(buf.lower(rest))]; ok {
 			return canonical, true
 		}
 		if typeName, member, ok := splitDottedTypeMember(rest); ok {
 			if canonicalType, typeOK := canonicalSystemNamespaceType(typeName); typeOK {
 				callee := canonicalType + "." + member
-				if canonical, ok := canonicalBuiltinStaticCalls[strings.ToLower(callee)]; ok {
+				if canonical, ok := canonicalBuiltinStaticCalls[string(buf.lower(callee))]; ok {
 					return canonical, true
 				}
 				return callee, true

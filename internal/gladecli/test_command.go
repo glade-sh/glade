@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/cliui"
 	"github.com/glade-sh/glade/internal/cpurisk"
@@ -1024,6 +1025,10 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 		perfRunStarted = time.Now()
 	}
 	perfExecution.ExecutionMode = "local"
+	// The index, the line sizes and the Visualforce declarations read the same
+	// classes. One parse of each serves them; the runtime releases it.
+	apexast.ShareParses()
+	defer apexast.ReleaseSharedParses()
 	generation, err := loadTestIndexWithPerfPhasesContext(ctx, root, perfEnabled, !noCache)
 	if err != nil {
 		return testreport.Run{}, err

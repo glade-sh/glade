@@ -67,7 +67,7 @@ func (vm *VM) runtimeClassConcreteOverride(receiver Value, baseType, method stri
 	if !ok {
 		return Method{}, false
 	}
-	if !vm.typeMatches(className, baseType, make(map[string]bool)) && !classExtendsType(class, baseType) {
+	if !vm.typeMatches(className, baseType, nil) && !classExtendsType(class, baseType) {
 		return Method{}, false
 	}
 	target, ok, ambiguous := vm.resolveInstanceMethodForArgs(className, method, args)
@@ -191,7 +191,7 @@ func (vm *VM) bestMethodByConversionScore(applicable []Method, args []Value) (Me
 		}
 		score := 0
 		for j, param := range candidate.Params {
-			resolutionClass := vm.methodTypeResolutionClass(candidate)
+			resolutionClass := vm.methodTypeResolutionClass(&candidate)
 			paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
 			part := vm.conversionScore(paramType, vm.valueWithTypesResolvedInClass(resolutionClass, args[j]))
 			if part < 0 {
@@ -213,26 +213,29 @@ func (vm *VM) bestMethodByConversionScore(applicable []Method, args []Value) (Me
 	}
 	return applicable[bestIndex], true
 }
-func (vm *VM) resolveTypeNameInClass(className, typeName string) string {
+
+// resolveTypeNameInClassUncached says with itself that the answer is typeName
+// without the blanks around it.
+func (vm *VM) resolveTypeNameInClassUncached(className, typeName string) (name string, itself bool) {
 	typeName = strings.TrimSpace(typeName)
 	if typeName == "" {
-		return typeName
+		return typeName, true
 	}
 	if strings.EqualFold(typeName, "Type") {
-		return "Type"
+		return "Type", false
 	}
 	if record, ok := vm.explicitSchemaRecordType(typeName); ok {
-		return "Schema." + record
+		return "Schema." + record, false
 	}
 	if base := collectionBase(typeName); base != "" {
 		element, ok := collectionElementType(typeName)
 		if !ok {
-			return typeName
+			return typeName, true
 		}
-		return base + "<" + vm.resolveTypeNameInClass(className, element) + ">"
+		return base + "<" + vm.resolveTypeNameInClass(className, element) + ">", false
 	}
 	if keyType, valueType, ok := mapTypeArgs(typeName); ok {
-		return "Map<" + vm.resolveTypeNameInClass(className, keyType) + "," + vm.resolveTypeNameInClass(className, valueType) + ">"
+		return "Map<" + vm.resolveTypeNameInClass(className, keyType) + "," + vm.resolveTypeNameInClass(className, valueType) + ">", false
 	}
 	if strings.Contains(typeName, ".") && className != "" {
 		// Outer.Inner and a lexical Inner must resolve to the same runtime
@@ -241,55 +244,55 @@ func (vm *VM) resolveTypeNameInClass(className, typeName string) string {
 		if class, ok := vm.lookupClass(className); ok && class.Namespace != "" {
 			qualified := class.Namespace + "." + typeName
 			if nested, ok := vm.lookupClass(qualified); ok && strings.Contains(nested.Name, ".") && namespacedRuntimeClassMatch(qualified, nested) {
-				return runtimeClassName(nested)
+				return nested.runtimeName(), false
 			}
 		}
 		if nested, ok := vm.lookupClass(typeName); ok && strings.Contains(nested.Name, ".") {
-			return runtimeClassName(nested)
+			return nested.runtimeName(), false
 		}
 		if owner, member, ok := strings.Cut(typeName, "."); ok && strings.EqualFold(owner, shortTypeName(className)) {
 			if class, classOK := vm.lookupClass(className); classOK {
 				if namespace := strings.TrimSpace(class.Namespace); namespace != "" {
 					if topLevel, topLevelOK := vm.lookupClassInNamespace(namespace, member); topLevelOK && !strings.Contains(topLevel.Name, ".") {
-						return runtimeClassName(topLevel)
+						return topLevel.runtimeName(), false
 					}
 				}
 			}
 		}
 	}
 	if strings.Contains(typeName, ".") || className == "" {
-		return typeName
+		return typeName, true
 	}
 	if platformType, ok := platformShortTypeAlias(typeName); ok {
 		if nested, nestedOK := vm.resolveExactNestedTypeInClassHierarchy(className, typeName); nestedOK {
-			return nested
+			return nested, false
 		}
-		return platformType
+		return platformType, false
 	}
 	if resolved, ok := vm.resolveNestedTypeInClassHierarchy(className, typeName); ok {
-		return resolved
+		return resolved, false
 	}
 	if class, ok := vm.lookupClass(className); ok {
 		if namespace := strings.TrimSpace(class.Namespace); namespace != "" {
 			if sameNamespaceClass, ok := vm.lookupClassInNamespace(namespace, typeName); ok {
 				if !strings.Contains(sameNamespaceClass.Name, ".") {
-					return runtimeClassName(sameNamespaceClass)
+					return sameNamespaceClass.runtimeName(), false
 				}
 			}
 			// Provider-local record parameters and subscriber-qualified spellings
 			// identify the same declared schema object, not a prefix-stripped type.
 			if objectName, ok := vm.localNamespaceSObjectTypeForName(namespace, typeName); ok {
-				return objectName
+				return objectName, false
 			}
 		}
 	} else if namespace := strings.TrimSpace(vm.currentCallerNamespace()); namespace != "" {
 		if sameNamespaceClass, ok := vm.lookupClassInNamespace(namespace, typeName); ok {
 			if !strings.Contains(sameNamespaceClass.Name, ".") {
-				return runtimeClassName(sameNamespaceClass)
+				return sameNamespaceClass.runtimeName(), false
 			}
 		}
 	}
-	return typeName
+	return typeName, true
 }
 func (vm *VM) resolveNestedTypeInClassHierarchy(className, typeName string) (string, bool) {
 	key := nestedTypeKey{ClassName: className, TypeName: typeName}
@@ -368,10 +371,10 @@ func (vm *VM) lookupNestedTypeByOwner(owner, typeName string) (string, bool) {
 	var ownerBuf [2]string
 	ownerN := fillLexicalOwnerCandidates(owner, &ownerBuf)
 	for _, candidateOwner := range ownerBuf[:ownerN] {
-		candidate := candidateOwner + "." + typeName
-		if class, ok := vm.lookupClass(candidate); ok {
+		if class, ok := vm.lookupDottedClassRaw(candidateOwner, typeName); ok {
+			candidate := candidateOwner + "." + typeName
 			if namespacedRuntimeClassMatch(candidate, class) {
-				return runtimeClassName(class), true
+				return class.runtimeName(), true
 			}
 			if isNamespaceClassAlias(candidate, class) {
 				return class.Name, true
@@ -446,7 +449,7 @@ func (vm *VM) schemaRecordValueMatches(value Value, target string) (bool, bool) 
 	return false, false
 }
 
-func (vm *VM) typeAssignableTo(from, to string) bool {
+func (vm *VM) typeAssignableToUncached(from, to string) bool {
 	if matched, handled := vm.addressLocationTypesMatch(from, to); handled {
 		return matched
 	}
@@ -458,7 +461,7 @@ func (vm *VM) typeAssignableTo(from, to string) bool {
 	if strings.EqualFold(from, to) || strings.EqualFold(to, "Object") {
 		return true
 	}
-	if _, ok := vm.generatedPlatformTypeDistance(from, to, make(map[string]bool)); ok {
+	if _, ok := vm.generatedPlatformTypeDistance(from, to, nil); ok {
 		return true
 	}
 	if vm.namespaceAliasEquivalent(from, to) {
@@ -525,7 +528,7 @@ func (vm *VM) typeAssignableTo(from, to string) bool {
 			return vm.typeAssignableTo(fromKey, toKey) && vm.typeAssignableTo(fromValue, toValue)
 		}
 	}
-	if !strings.Contains(to, ".") && vm.typeHasShortAncestor(from, to, make(map[string]bool)) {
+	if !strings.Contains(to, ".") && vm.typeHasShortAncestor(from, to, nil) {
 		return true
 	}
 	// A dot in a generic argument does not qualify its outer collection.
@@ -535,13 +538,13 @@ func (vm *VM) typeAssignableTo(from, to string) bool {
 	if base, ok := genericBaseName(to); ok {
 		qualifiedTarget = base
 	}
-	if strings.Contains(qualifiedTarget, ".") && !hasPrefixFold(to, "System.") && vm.typeHasShortAncestor(from, to, make(map[string]bool)) {
+	if strings.Contains(qualifiedTarget, ".") && !hasPrefixFold(to, "System.") && vm.typeHasShortAncestor(from, to, nil) {
 		return true
 	}
 	if numericConversionScore(to, from) >= 0 {
 		return true
 	}
-	if _, ok := vm.typeDistance(from, to, make(map[string]bool)); ok {
+	if _, ok := vm.typeDistance(from, to, nil); ok {
 		return true
 	}
 	return false
@@ -570,15 +573,18 @@ func (vm *VM) generatedPlatformTypeDistance(typeName, target string, seen map[st
 			return 1, true
 		}
 	}
+	generation, ok := lookupGeneratedPlatformTypeNamed(strings.TrimSpace(typeName))
+	if !ok || strings.TrimSpace(generation.SuperClass) == "" {
+		return 0, false
+	}
 	key := strings.ToLower(strings.TrimSpace(typeName))
 	if key == "" || seen[key] {
 		return 0, false
 	}
-	seen[key] = true
-	generation, ok := lookupGeneratedPlatformType(key)
-	if !ok || strings.TrimSpace(generation.SuperClass) == "" {
-		return 0, false
+	if seen == nil {
+		seen = make(map[string]bool)
 	}
+	seen[key] = true
 	distance, ok := vm.generatedPlatformTypeDistance(generation.SuperClass, target, seen)
 	if !ok {
 		return 0, false
@@ -751,7 +757,7 @@ func (vm *VM) conversionScore(paramType string, value Value) int {
 		return 10
 	}
 	if value.Kind == ValueObject {
-		if distance, ok := vm.typeDistance(value.Type, paramType, make(map[string]bool)); ok {
+		if distance, ok := vm.typeDistance(value.Type, paramType, nil); ok {
 			return 800 - distance
 		}
 	}
@@ -810,7 +816,7 @@ func (vm *VM) inlineSOQLListAssignableTo(paramType string, value Value) bool {
 		return false
 	}
 	if elementType := vm.inlineSOQLListElementType(value); elementType != "" {
-		return vm.typeAssignableTo(elementType, paramType) || vm.typeMatches(elementType, paramType, make(map[string]bool))
+		return vm.typeAssignableTo(elementType, paramType) || vm.typeMatches(elementType, paramType, nil)
 	}
 	return false
 }
@@ -949,7 +955,7 @@ func numericConversionScore(paramType, valueType string) int {
 	}
 	return -1
 }
-func (vm *VM) typeDistance(typeName, target string, seen map[string]bool) (int, bool) {
+func (vm *VM) typeDistanceUncached(typeName, target string, seen map[string]bool) (int, bool) {
 	typeName = systemInterfaceAlias(typeName)
 	target = systemInterfaceAlias(target)
 	if resolved, ok := vm.resolveClassName(typeName); ok {
@@ -966,6 +972,9 @@ func (vm *VM) typeDistance(typeName, target string, seen map[string]bool) (int, 
 	}
 	if !strings.Contains(target, ".") && vm.assignableShortTypeMatch(typeName, target) {
 		return 0, true
+	}
+	if seen == nil {
+		seen = make(map[string]bool)
 	}
 	seen[typeName] = true
 	class, ok := vm.lookupClass(typeName)
@@ -1189,7 +1198,7 @@ func runtimeValueTypeName(value Value) string {
 	}
 	return valueTypeName(value)
 }
-func (vm *VM) typeMatches(typeName, target string, seen map[string]bool) bool {
+func (vm *VM) typeMatchesUncached(typeName, target string, seen map[string]bool) bool {
 	if matched, handled := vm.addressLocationTypesMatch(typeName, target); handled {
 		return matched
 	}
@@ -1224,7 +1233,7 @@ func (vm *VM) typeMatches(typeName, target string, seen map[string]bool) bool {
 	if collectionBase(typeName) != "" && strings.EqualFold(collectionBase(typeName), collectionBase(target)) {
 		fromElement, fromOK := collectionElementType(typeName)
 		toElement, toOK := collectionElementType(target)
-		if fromOK && toOK && (vm.typeAssignableTo(fromElement, toElement) || vm.typeMatches(fromElement, toElement, make(map[string]bool))) {
+		if fromOK && toOK && (vm.typeAssignableTo(fromElement, toElement) || vm.typeMatches(fromElement, toElement, nil)) {
 			return true
 		}
 	}
@@ -1239,6 +1248,9 @@ func (vm *VM) typeMatches(typeName, target string, seen map[string]bool) bool {
 	}
 	if builtinExceptionTypeMatches(typeName, target) {
 		return true
+	}
+	if seen == nil {
+		seen = make(map[string]bool)
 	}
 	seen[typeName] = true
 	class, ok := vm.lookupClassRaw(typeName)
@@ -1274,7 +1286,7 @@ func (vm *VM) typeMatches(typeName, target string, seen map[string]bool) bool {
 // catalog superclass and interfaces give the same hierarchy that linked
 // platform classes carry.
 func (vm *VM) generatedPlatformTypeMatches(typeName, target string, seen map[string]bool) bool {
-	generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName))
+	generated, ok := lookupGeneratedPlatformTypeNamed(typeName)
 	if !ok {
 		return false
 	}
@@ -1299,7 +1311,7 @@ func (vm *VM) runtimeTypeKnown(typeName string) bool {
 	if _, ok := vm.lookupClassRaw(typeName); ok {
 		return true
 	}
-	_, ok := lookupGeneratedPlatformType(strings.ToLower(strings.TrimSpace(typeName)))
+	_, ok := lookupGeneratedPlatformTypeNamed(strings.TrimSpace(typeName))
 	return ok
 }
 
@@ -1377,6 +1389,16 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 			return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
 		}
 	}
+	if vm.storesUnchanged(typeName, &value) {
+		if typeContextVerify {
+			vm.verifyStoredUnchanged(typeName, value)
+		}
+		return value, nil
+	}
+	return vm.coerceToDeclared(typeName, value, literal)
+}
+
+func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Value, error) {
 	if coerced, handled, err := vm.coerceNumericSlot(typeName, value); handled {
 		return coerced, err
 	}
@@ -1554,7 +1576,7 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 		}
 	}
 	if value.Kind == ValueObject {
-		if isStubProxy(value) && vm.typeMatches(value.Type, typeName, make(map[string]bool)) {
+		if isStubProxy(value) && vm.typeMatches(value.Type, typeName, nil) {
 			if !strings.EqualFold(typeName, "Object") && !strings.EqualFold(value.Type, typeName) {
 				if value.Runtime == "" {
 					value.Runtime = value.Type
@@ -1616,7 +1638,7 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 			}
 			return vm.queryLocatorIterable(typeName, value)
 		}
-		if strings.EqualFold(typeName, "Object") || vm.typeAssignableTo(value.Type, typeName) || vm.typeMatches(value.Type, typeName, make(map[string]bool)) {
+		if strings.EqualFold(typeName, "Object") || vm.typeAssignableTo(value.Type, typeName) || vm.typeMatches(value.Type, typeName, nil) {
 			if !strings.EqualFold(typeName, "Object") && !strings.EqualFold(value.Type, typeName) {
 				if value.Runtime == "" {
 					value.Runtime = value.Type
@@ -1629,7 +1651,7 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 			if strings.TrimSpace(valueType) == "" || strings.EqualFold(valueType, value.Type) {
 				continue
 			}
-			if vm.typeAssignableTo(valueType, typeName) || vm.typeMatches(valueType, typeName, make(map[string]bool)) {
+			if vm.typeAssignableTo(valueType, typeName) || vm.typeMatches(valueType, typeName, nil) {
 				if !strings.EqualFold(typeName, "Object") && !strings.EqualFold(valueType, typeName) {
 					if value.Runtime == "" {
 						value.Runtime = valueType
@@ -2138,7 +2160,7 @@ func (vm *VM) typedJSONMapKey(typeName, key string, input jsonTypedInput) (Value
 	}
 	return typedJSONMapKey(typeName, key, input)
 }
-func (vm *VM) resolveAssignableTargetType(typeName string) string {
+func (vm *VM) resolveAssignableTargetTypeUncached(typeName string) string {
 	base := collectionBase(typeName)
 	element, ok := collectionElementType(typeName)
 	if base == "" || !ok || strings.Contains(element, ".") {

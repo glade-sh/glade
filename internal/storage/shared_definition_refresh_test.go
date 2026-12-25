@@ -12,9 +12,14 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	SetRecordsTokenVerification(true)
 	code := m.Run()
 	if stale := StaleSharedDefinition(); stale != "" {
 		fmt.Fprintf(os.Stderr, "storage: a test changed the shared definition %s\n", stale)
+		code = 1
+	}
+	for _, fault := range TakeRecordsTokenFaults() {
+		fmt.Fprintf(os.Stderr, "storage: %s\n", fault)
 		code = 1
 	}
 	os.Exit(code)

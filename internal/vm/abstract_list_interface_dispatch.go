@@ -11,7 +11,7 @@ func (vm *VM) abstractRecordListImplementation(receiver Value, surface Method, m
 		return Method{}, false, false
 	}
 	runtimeType := runtimeObjectType(receiver)
-	if !vm.typeMatches(runtimeType, surface.ClassName, make(map[string]bool)) {
+	if !vm.typeMatches(runtimeType, surface.ClassName, nil) {
 		return Method{}, false, false
 	}
 	seen := make(map[string]bool)
@@ -46,15 +46,15 @@ func (vm *VM) abstractRecordListParamsMatch(candidate, surface Method, args []Va
 	if candidate.IsStatic || candidate.IsConstructor || methodHasModifier(candidate.Modifiers, "abstract") || len(candidate.Params) != len(surface.Params) || len(args) != len(surface.Params) {
 		return false
 	}
-	selectedReturn := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(surface), surface.ReturnType)
-	implementationReturn := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(candidate), candidate.ReturnType)
+	selectedReturn := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&surface), surface.ReturnType)
+	implementationReturn := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&candidate), candidate.ReturnType)
 	if !strings.EqualFold(selectedReturn, "void") || !strings.EqualFold(selectedReturn, implementationReturn) {
 		return false
 	}
 	narrowed := false
 	for i := range surface.Params {
-		selected := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(surface), surface.Params[i].Type)
-		implementation := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(candidate), candidate.Params[i].Type)
+		selected := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&surface), surface.Params[i].Type)
+		implementation := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&candidate), candidate.Params[i].Type)
 		if strings.EqualFold(canonicalRuntimePlatformType(selected), canonicalRuntimePlatformType(implementation)) {
 			continue
 		}

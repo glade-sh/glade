@@ -20,14 +20,20 @@ type aliasShadowVisitKey struct {
 	capacity         int
 }
 
-func (vm *VM) shadowCheckOccurrences(updated Value) bool {
-	if vm == nil || updated.Kind != ValueObject || updated.Ref == 0 {
+func (vm *VM) shadowCheckOccurrences(updated ...Value) bool {
+	want := make(map[uint64]map[string]Value, len(updated))
+	for _, value := range updated {
+		if value.Kind == ValueObject && value.Ref != 0 {
+			want[value.Ref] = value.Fields
+		}
+	}
+	if vm == nil || len(want) == 0 {
 		return true
 	}
 	seen := make(map[aliasShadowVisitKey]struct{})
 	var walk func(Value, string) bool
 	walk = func(value Value, path string) bool {
-		if value.Kind == ValueObject && value.Ref == updated.Ref && !sameMapIdentity(value.Fields, updated.Fields) {
+		if fields, watched := want[value.Ref]; watched && value.Kind == ValueObject && !sameMapIdentity(value.Fields, fields) {
 			fmt.Fprintf(os.Stderr, "SHADOW-DIVERGE %s %s\n", aliasShadowTestName(), path)
 			return false
 		}

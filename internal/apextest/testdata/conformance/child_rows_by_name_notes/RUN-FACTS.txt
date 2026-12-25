@@ -1,0 +1,9 @@
+capture: child_rows_by_name_notes
+question: W22 of the 0.5.2 capture wishes
+org a: Developer scratch org with enhanced notes switched on (project/config) of a campaign Dev Hub, 2026-12-24T21:17:08Z to 2026-12-24T21:37:46Z, deleted after the run
+org b: Developer scratch org with enhanced notes switched on (project/config) of a campaign Dev Hub, 2026-12-24T21:17:09Z to 2026-12-24T21:37:16Z, deleted after the run
+apis: 50.0 62.0 67.0 68.0, test class and classes at the same version (project files say 67.0)
+per-version copies: the capture deployed one copy of each class per version (Name_50 and so on); that suffix is taken out of org.tsv and positions.tsv
+runs: every case twice in each org; the column runs lists the runs with that answer (a1 = org a, first run)
+rows: 44, of them the same in all four runs: 44
+istest rows: every test method ends with a failing assertion whose message is the answer ("got ...")

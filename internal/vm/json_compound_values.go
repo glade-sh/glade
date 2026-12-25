@@ -96,12 +96,8 @@ func (vm *VM) jsonCompoundSObjectValue(value Value) Value {
 	return value
 }
 
-func (vm *VM) materializeJSONQueryLocations(value *Value, record storage.Record, fields map[string]bool) {
-	for name := range fields {
-		_, field, ok := vm.sObjectFieldDefinition(record.Object, name)
-		if !ok || field.Type != storage.FieldLocation {
-			continue
-		}
+func (vm *VM) materializeJSONQueryLocations(value *Value, record storage.Record, fields []storage.Field) {
+	for _, field := range fields {
 		full, ok := vm.findOrgRecord(record.Object, record.ID)
 		if !ok {
 			continue

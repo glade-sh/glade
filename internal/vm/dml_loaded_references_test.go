@@ -3,6 +3,7 @@ package vm
 import (
 	"testing"
 
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -19,7 +20,12 @@ func TestLoadedReferenceOriginAndAssignmentGuards(t *testing.T) {
 	original := storage.Record{ID: childID, Object: "Contact", Fields: map[string]storage.Value{"ParentId": storage.IDValue(parentID)}}
 	query := vmValueFromRecord(original)
 	query.Fields[sobjectQueriedFieldsField] = queriedSObjectFieldsValue("Contact", map[string]bool{"id": true, "parentid": true})
-	machine.markSOQLLoadedReferences(&query, original)
+	plan, _ := machine.newSOQLRowPlan(&query, original, soql.Query{Object: "Contact", Fields: []string{"Id", "ParentId"}}, &org)
+	loaded := plan.loaded
+	if len(loaded) != 1 || loaded[0].field != "ParentId" {
+		t.Fatalf("loaded references = %#v", loaded)
+	}
+	machine.markSOQLLoadedReferences(&query, original, loaded)
 	check := func(value Value, want bool) {
 		t.Helper()
 		record := original.Clone()
@@ -48,15 +54,15 @@ func TestLoadedReferenceOriginAndAssignmentGuards(t *testing.T) {
 	visibleOnly := vmValueFromRecord(original)
 	markDMLAccessibleFields(&visibleOnly)
 	check(visibleOnly, false)
-	loaded := original.Clone()
-	loaded.LoadedReferences = map[string]storage.ID{"ParentId": parentID}
+	withInput := original.Clone()
+	withInput.LoadedReferences = map[string]storage.ID{"ParentId": parentID}
 	result := original.Clone()
-	preserveLoadedReferenceInput(&result, loaded, vmValueFromRecord(original))
+	preserveLoadedReferenceInput(&result, withInput, vmValueFromRecord(original))
 	if len(result.LoadedReferences) != 1 {
 		t.Fatal("unchanged before-trigger value lost input provenance")
 	}
 	result = original.Clone()
-	preserveLoadedReferenceInput(&result, loaded, assigned)
+	preserveLoadedReferenceInput(&result, withInput, assigned)
 	if len(result.LoadedReferences) != 0 {
 		t.Fatal("explicit trigger assignment retained input provenance")
 	}
@@ -65,7 +71,7 @@ func TestLoadedReferenceOriginAndAssignmentGuards(t *testing.T) {
 	org.Objects["Account"].Records[parentID] = deleted
 	lateQuery := vmValueFromRecord(original)
 	lateQuery.Fields[sobjectQueriedFieldsField] = queriedSObjectFieldsValue("Contact", map[string]bool{"id": true, "parentid": true})
-	machine.markSOQLLoadedReferences(&lateQuery, original)
+	machine.markSOQLLoadedReferences(&lateQuery, original, loaded)
 	check(lateQuery, false)
 }
 

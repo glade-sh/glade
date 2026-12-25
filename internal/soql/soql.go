@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math/big"
 	"slices"
 	"sort"
@@ -2300,6 +2301,7 @@ type predicateScratch struct {
 	cacheFields   bool
 	scanFields    scanFieldCache
 	literalFields map[predicateFieldKey]*literalFieldBinding
+	operands      map[inOperandKey]*inOperandList
 	// captureLike asks the LIKE case to keep the operand it read in like. It
 	// is set only for the default-order shape (a lone prefix LIKE).
 	captureLike bool
@@ -2539,12 +2541,10 @@ func matchesWithScratch(org storage.OrgState, definition storage.ObjectDefinitio
 			found := condition.semiJoinIDs.contains(left.ID)
 			return found
 		}
-		for _, v := range condition.Values {
-			if equalFieldValuesInOrgWithScratch(org, definition, condition.Field, left, v, context.Locale, scratch) {
-				return true
-			}
+		if found, ok := scratch.inOperands(org, definition, condition, left, context.Locale); ok {
+			return found
 		}
-		return false
+		return equalsAnyOperand(org, definition, condition, left, context.Locale, scratch)
 	case "NOT IN":
 		if condition.Subquery != nil {
 			return false
@@ -2553,12 +2553,10 @@ func matchesWithScratch(org storage.OrgState, definition storage.ObjectDefinitio
 			found := condition.semiJoinIDs.contains(left.ID)
 			return !found
 		}
-		for _, v := range condition.Values {
-			if equalFieldValuesInOrgWithScratch(org, definition, condition.Field, left, v, context.Locale, scratch) {
-				return false
-			}
+		if found, ok := scratch.inOperands(org, definition, condition, left, context.Locale); ok {
+			return !found
 		}
-		return true
+		return !equalsAnyOperand(org, definition, condition, left, context.Locale, scratch)
 	default:
 		return false
 	}
@@ -3506,7 +3504,16 @@ func resolveChildRelationship(org storage.OrgState, parentDefinition storage.Obj
 }
 
 func loadedChildRelationship(org storage.OrgState, parentDefinition storage.ObjectDefinition, relationship string) (string, storage.Relationship, bool) {
-	return loadedChildRelationshipAmong(org, parentDefinition, relationship, standardChildrenNaming(org.Namespace, relationship))
+	word := queriedChildWord(org.Namespace, relationship)
+	readsCatalog := standardChildrenNaming(org.Namespace, relationship, word)
+	child, relation, ok := loadedChildRelationshipAmong(org, parentDefinition, relationship, word, readsCatalog)
+	if storage.VerifiesNames() {
+		if slowChild, slow, slowOK := loadedChildRelationshipAmong(org, parentDefinition, relationship, "", readsCatalog); slowChild != child || slowOK != ok ||
+			slow.Field != relation.Field || slow.ChildRelationship != relation.ChildRelationship {
+			panic("soql: the words of the objects hide a child relationship")
+		}
+	}
+	return child, relation, ok
 }
 
 // standardChildrenNaming returns a test for the standard objects whose catalog
@@ -3514,11 +3521,14 @@ func loadedChildRelationship(org storage.OrgState, parentDefinition storage.Obje
 // name or by the name derived from its child object. The generated table lists
 // every relationship name of the catalog, so the other entries, thousands in a
 // full org, are not decoded to find that nothing in them matches.
-func standardChildrenNaming(namespace, queryName string) func(storage.ObjectDefinition) bool {
+// word is queriedChildWord(namespace, queryName).
+func standardChildrenNaming(namespace, queryName, word string) func(storage.ObjectDefinition) bool {
 	named := make(map[string]bool)
-	for _, edge := range storage.StandardChildRelationships() {
-		if childRelationshipNameMatches(namespace, edge.Name, queryName) {
-			named[edge.Child] = true
+	for _, edges := range standardEdgesLike(word) {
+		for _, edge := range edges {
+			if childRelationshipNameMatches(namespace, edge.Name, queryName) {
+				named[edge.Child] = true
+			}
 		}
 	}
 	return func(child storage.ObjectDefinition) bool {
@@ -3527,7 +3537,9 @@ func standardChildrenNaming(namespace, queryName string) func(storage.ObjectDefi
 	}
 }
 
-func loadedChildRelationshipAmong(org storage.OrgState, parentDefinition storage.ObjectDefinition, relationship string, readsCatalog func(storage.ObjectDefinition) bool) (string, storage.Relationship, bool) {
+// loadedChildRelationshipAmong looks at the relationships of every object, or
+// with a word (see queriedChildWord) of those that may have one of that name.
+func loadedChildRelationshipAmong(org storage.OrgState, parentDefinition storage.ObjectDefinition, relationship, word string, readsCatalog func(storage.ObjectDefinition) bool) (string, storage.Relationship, bool) {
 	parentName := parentDefinition.APIName
 	bestRank := 99
 	var bestObject string
@@ -3566,13 +3578,15 @@ func loadedChildRelationshipAmong(org storage.OrgState, parentDefinition storage
 				}
 			}
 		}
-		for _, relation := range childDefinition.Relations {
-			consider(relation)
+		if word == "" || mayNameChild(&childDefinition, word) {
+			for _, relation := range childDefinition.Relations {
+				consider(relation)
+			}
+			if readsCatalog(childDefinition) {
+				storage.VisitStandardObjectRelationships(childDefinition.APIName, nil, consider)
+			}
+			visitSyntheticFieldChildRelationships(childDefinition, consider)
 		}
-		if readsCatalog(childDefinition) {
-			storage.VisitStandardObjectRelationships(childDefinition.APIName, nil, consider)
-		}
-		visitSyntheticFieldChildRelationships(childDefinition, consider)
 		if relation, ok := syntheticPrefixedCustomChildRelationship(org, parentDefinition, childDefinition, relationship); ok {
 			consider(relation)
 		}
@@ -4519,7 +4533,7 @@ func orgWithLazyChildObject(org storage.OrgState, objectName string) (storage.Or
 	for name, state := range org.Objects {
 		next.Objects[name] = state
 	}
-	next.Objects[definition.APIName] = storage.ObjectState{Definition: definition, Records: make(map[storage.ID]storage.Record)}
+	next.Objects[definition.APIName] = storage.NewObjectState(definition)
 	return next, definition.APIName, true
 }
 
@@ -5688,7 +5702,15 @@ func parentRelationshipNameMatches(namespace string, relation storage.Relationsh
 	}
 }
 
+// matchingParentRelations returns the relationships that candidate can follow
+// to a parent. Callers must not change them.
 func matchingParentRelations(namespace string, definition storage.ObjectDefinition, candidate string) []storage.Relationship {
+	return storage.ParentRelationships(&definition, namespace, candidate, func() []storage.Relationship {
+		return findParentRelations(namespace, definition, candidate)
+	})
+}
+
+func findParentRelations(namespace string, definition storage.ObjectDefinition, candidate string) []storage.Relationship {
 	var matches []storage.Relationship
 	for _, relation := range definition.Relations {
 		if parentRelationshipNameMatches(namespace, relation, candidate) {
@@ -5698,6 +5720,8 @@ func matchingParentRelations(namespace string, definition storage.ObjectDefiniti
 	if len(matches) > 0 {
 		return matches
 	}
+	// Several lookups can match; they come in the order of their names.
+	var lookups map[string]storage.Relationship
 	for name, field := range definition.Fields {
 		apiName := field.APIName
 		if apiName == "" {
@@ -5717,8 +5741,14 @@ func matchingParentRelations(namespace string, definition storage.ObjectDefiniti
 			Polymorphic:        len(field.ReferenceTo) > 1,
 		}
 		if parentRelationshipNameMatches(namespace, relation, candidate) {
-			matches = append(matches, relation)
+			if lookups == nil {
+				lookups = make(map[string]storage.Relationship)
+			}
+			lookups[name] = relation
 		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(lookups)) {
+		matches = append(matches, lookups[name])
 	}
 	if len(matches) > 0 {
 		return matches
@@ -5769,10 +5799,14 @@ func fieldDefinitionsForReferenceField(definition storage.ObjectDefinition, fiel
 	if field, ok := definition.Fields[fieldName]; ok {
 		return field, true
 	}
+	first := ""
 	for candidate, field := range definition.Fields {
-		if strings.EqualFold(candidate, fieldName) || strings.EqualFold(field.APIName, fieldName) {
-			return field, true
+		if (first == "" || candidate < first) && (strings.EqualFold(candidate, fieldName) || strings.EqualFold(field.APIName, fieldName)) {
+			first = candidate
 		}
+	}
+	if first != "" {
+		return definition.Fields[first], true
 	}
 	if canonical, ok := canonicalSystemFieldName(fieldName); ok {
 		switch canonical {

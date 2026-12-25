@@ -88,7 +88,7 @@ func semaTriggerLocalAssignmentDiagnostics(diagnostics []diagnostic.Diagnostic, 
 				continue
 			}
 			targetType := resolveNestedTypeReference(model, currentType, strings.TrimSpace(body[match[2]:match[3]]))
-			flat := scopes.flatAtCopy(value.start)
+			flat := model.frozen(scopes.flatAt(value.start))
 			valueType := semaResolveConstructedExpressionType(model, currentType, value.text, flat)
 			scope := newIRSemaScope(flat)
 			if message := semaTriggerAssignmentMessage(targetType, valueType, ir.Expr{Kind: ir.ExprVariable, Name: value.text}, scope, model); message != "" {

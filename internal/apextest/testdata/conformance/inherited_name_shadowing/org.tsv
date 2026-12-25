@@ -439,3 +439,95 @@ nOuterInstanceWhole	50.0	saved	True	True	top	50.0	n/a	0
 nOuterInstanceWhole	62.0	saved	True	True	top	62.0	n/a	0
 nOuterInstanceWhole	67.0	saved	True	True	top	67.0	n/a	0
 nOuterInstanceWhole	68.0	saved	True	True	top	68.0	n/a	0
+rInit	50.0	saved	True	True	own&#124;top	50.0	n/a	0
+rInit	62.0	saved	True	True	own&#124;top	62.0	n/a	0
+rInit	67.0	saved	True	True	own&#124;top	67.0	n/a	0
+rInit	68.0	saved	True	True	own&#124;top	68.0	n/a	0
+rConstructor	50.0	saved	True	True	own&#124;top	50.0	n/a	0
+rConstructor	62.0	saved	True	True	own&#124;top	62.0	n/a	0
+rConstructor	67.0	saved	True	True	own&#124;top	67.0	n/a	0
+rConstructor	68.0	saved	True	True	own&#124;top	68.0	n/a	0
+rListAdd	50.0	saved	True	True	(own)&#124;(top, x)	50.0	n/a	0
+rListAdd	62.0	saved	True	True	(own)&#124;(top, x)	62.0	n/a	0
+rListAdd	67.0	saved	True	True	(own)&#124;(top, x)	67.0	n/a	0
+rListAdd	68.0	saved	True	True	(own)&#124;(top, x)	68.0	n/a	0
+rSameOuter	50.0	saved	True	True	own&#124;low	50.0	n/a	0
+rSameOuter	62.0	saved	True	True	own&#124;low	62.0	n/a	0
+rSameOuter	67.0	saved	True	True	own&#124;low	67.0	n/a	0
+rSameOuter	68.0	saved	True	True	own&#124;low	68.0	n/a	0
+rSameOuterPrivate	50.0	saved	True	True	own&#124;low	50.0	n/a	0
+rSameOuterPrivate	62.0	saved	True	True	own&#124;low	62.0	n/a	0
+rSameOuterPrivate	67.0	saved	True	True	own&#124;low	67.0	n/a	0
+rSameOuterPrivate	68.0	saved	True	True	own&#124;low	68.0	n/a	0
+rProperty	50.0	saved	True	True	own&#124;top	50.0	n/a	0
+rProperty	62.0	saved	True	True	own&#124;top	62.0	n/a	0
+rProperty	67.0	saved	True	True	own&#124;top	67.0	n/a	0
+rProperty	68.0	saved	True	True	own&#124;top	68.0	n/a	0
+rProtected	50.0	saved	True	True	own&#124;top	50.0	n/a	0
+rProtected	62.0	saved	True	True	own&#124;top	62.0	n/a	0
+rProtected	67.0	saved	True	True	own&#124;top	67.0	n/a	0
+rProtected	68.0	saved	True	True	own&#124;top	68.0	n/a	0
+rPrivate	50.0	saved	false	false	NrPrivate: Variable is not visible: NrBase.pri	50.0	n/a	n/a
+rPrivate	62.0	saved	false	false	NrPrivate: Variable is not visible: NrBase.pri	62.0	n/a	n/a
+rPrivate	67.0	saved	false	false	NrPrivate: Variable is not visible: NrBase.pri	67.0	n/a	n/a
+rPrivate	68.0	saved	false	false	NrPrivate: Variable is not visible: NrBase.pri	68.0	n/a	n/a
+rSafeAndParen	50.0	saved	True	True	own&#124;own&#124;TOP	50.0	n/a	0
+rSafeAndParen	62.0	saved	True	True	own&#124;own&#124;TOP	62.0	n/a	0
+rSafeAndParen	67.0	saved	True	True	own&#124;own&#124;TOP	67.0	n/a	0
+rSafeAndParen	68.0	saved	True	True	own&#124;own&#124;TOP	68.0	n/a	0
+rTwoUp	50.0	saved	True	True	own&#124;own	50.0	n/a	0
+rTwoUp	62.0	saved	True	True	own&#124;own	62.0	n/a	0
+rTwoUp	67.0	saved	True	True	own&#124;own	67.0	n/a	0
+rTwoUp	68.0	saved	True	True	own&#124;own	68.0	n/a	0
+rStaticBetween	50.0	saved	True	True	own&#124;mid	50.0	n/a	0
+rStaticBetween	62.0	saved	True	True	own&#124;mid	62.0	n/a	0
+rStaticBetween	67.0	saved	True	True	own&#124;mid	67.0	n/a	0
+rStaticBetween	68.0	saved	True	True	own&#124;mid	68.0	n/a	0
+rInheritedStatic	50.0	saved	True	True	own&#124;topst	50.0	n/a	0
+rInheritedStatic	62.0	saved	True	True	own&#124;topst	62.0	n/a	0
+rInheritedStatic	67.0	saved	True	True	own&#124;topst	67.0	n/a	0
+rInheritedStatic	68.0	saved	True	True	own&#124;topst	68.0	n/a	0
+rSubField	50.0	saved	True	True	own&#124;own	50.0	n/a	0
+rSubField	62.0	saved	True	True	own&#124;own	62.0	n/a	0
+rSubField	67.0	saved	True	True	own&#124;own	67.0	n/a	0
+rSubField	68.0	saved	True	True	own&#124;own	68.0	n/a	0
+rStaticType	50.0	saved	True	True	top	50.0	n/a	0
+rStaticType	62.0	saved	True	True	top	62.0	n/a	0
+rStaticType	67.0	saved	True	True	top	67.0	n/a	0
+rStaticType	68.0	saved	True	True	top	68.0	n/a	0
+rArgument	50.0	saved	True	True	string&#124;object	50.0	n/a	0
+rArgument	62.0	saved	True	True	string&#124;object	62.0	n/a	0
+rArgument	67.0	saved	True	True	string&#124;object	67.0	n/a	0
+rArgument	68.0	saved	True	True	string&#124;object	68.0	n/a	0
+rTwoUpOutside	50.0	saved	True	True	own&#124;top	50.0	n/a	0
+rTwoUpOutside	62.0	saved	True	True	own&#124;top	62.0	n/a	0
+rTwoUpOutside	67.0	saved	True	True	own&#124;top	67.0	n/a	0
+rTwoUpOutside	68.0	saved	True	True	own&#124;top	68.0	n/a	0
+rThreeUpOutside	50.0	saved	True	True	own&#124;top	50.0	n/a	0
+rThreeUpOutside	62.0	saved	True	True	own&#124;top	62.0	n/a	0
+rThreeUpOutside	67.0	saved	True	True	own&#124;top	67.0	n/a	0
+rThreeUpOutside	68.0	saved	True	True	own&#124;top	68.0	n/a	0
+rPathCall	50.0	saved	True	True	TOP&#124;topnext	50.0	n/a	0
+rPathCall	62.0	saved	True	True	TOP&#124;topnext	62.0	n/a	0
+rPathCall	67.0	saved	True	True	TOP&#124;topnext	67.0	n/a	0
+rPathCall	68.0	saved	True	True	TOP&#124;topnext	68.0	n/a	0
+rIndexCall	50.0	saved	True	True	OWN&#124;top&#124;1	50.0	n/a	0
+rIndexCall	62.0	saved	True	True	OWN&#124;top&#124;1	62.0	n/a	0
+rIndexCall	67.0	saved	True	True	OWN&#124;top&#124;1	67.0	n/a	0
+rIndexCall	68.0	saved	True	True	OWN&#124;top&#124;1	68.0	n/a	0
+rMapGet	50.0	saved	True	True	top&#124;1&#124;2	50.0	n/a	0
+rMapGet	62.0	saved	True	True	top&#124;1&#124;2	62.0	n/a	0
+rMapGet	67.0	saved	True	True	top&#124;1&#124;2	67.0	n/a	0
+rMapGet	68.0	saved	True	True	top&#124;1&#124;2	68.0	n/a	0
+rRecordCall	50.0	saved	True	True	own&#124;put&#124;put	50.0	n/a	0
+rRecordCall	62.0	saved	True	True	own&#124;put&#124;put	62.0	n/a	0
+rRecordCall	67.0	saved	True	True	own&#124;put&#124;put	67.0	n/a	0
+rRecordCall	68.0	saved	True	True	own&#124;put&#124;put	68.0	n/a	0
+rRecordError	50.0	saved	True	True	0&#124;2	50.0	n/a	0
+rRecordError	62.0	saved	True	True	0&#124;2	62.0	n/a	0
+rRecordError	67.0	saved	True	True	0&#124;2	67.0	n/a	0
+rRecordError	68.0	saved	True	True	0&#124;2	68.0	n/a	0
+rChain	50.0	saved	True	True	top&#124;top	50.0	n/a	0
+rChain	62.0	saved	True	True	top&#124;top	62.0	n/a	0
+rChain	67.0	saved	True	True	top&#124;top	67.0	n/a	0
+rChain	68.0	saved	True	True	top&#124;top	68.0	n/a	0

@@ -1,0 +1,173 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+CstIdAccountAsIdRecordT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsIdRecord: 2 2 same true	50.0	n/a
+CstIdAccountAsIdRecordT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsIdRecord: 2 2 same true	62.0	n/a
+CstIdAccountAsIdRecordT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsIdRecord: 2 2 same true	67.0	n/a
+CstIdAccountAsIdRecordT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsIdRecord: 2 2 same true	68.0	n/a
+CstIdAccountAsIdRecordWrongT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsIdRecordWrong: System.TypeException Collection store exception putting Contact into Map<Id,Account>	50.0	n/a
+CstIdAccountAsIdRecordWrongT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsIdRecordWrong: System.TypeException Collection store exception putting Contact into Map<Id,Account>	62.0	n/a
+CstIdAccountAsIdRecordWrongT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsIdRecordWrong: System.TypeException Collection store exception putting Contact into Map<Id,Account>	67.0	n/a
+CstIdAccountAsIdRecordWrongT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsIdRecordWrong: System.TypeException Collection store exception putting Contact into Map<Id,Account>	68.0	n/a
+CstIdAccountAsTextAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextAccount: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,Account>	50.0	n/a
+CstIdAccountAsTextAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextAccount: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,Account>	62.0	n/a
+CstIdAccountAsTextAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextAccount: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,Account>	67.0	n/a
+CstIdAccountAsTextAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextAccount: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,Account>	68.0	n/a
+CstIdAccountAsTextRecordT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextRecord: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,SObject>	50.0	n/a
+CstIdAccountAsTextRecordT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextRecord: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,SObject>	62.0	n/a
+CstIdAccountAsTextRecordT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextRecord: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,SObject>	67.0	n/a
+CstIdAccountAsTextRecordT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextRecord: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,SObject>	68.0	n/a
+CstIdRecordAsIdAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdRecordAsIdAccount: System.TypeException Invalid conversion from runtime type Map<Id,SObject> to Map<Id,Account>	50.0	n/a
+CstIdRecordAsIdAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdRecordAsIdAccount: System.TypeException Invalid conversion from runtime type Map<Id,SObject> to Map<Id,Account>	62.0	n/a
+CstIdRecordAsIdAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdRecordAsIdAccount: System.TypeException Invalid conversion from runtime type Map<Id,SObject> to Map<Id,Account>	67.0	n/a
+CstIdRecordAsIdAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdRecordAsIdAccount: System.TypeException Invalid conversion from runtime type Map<Id,SObject> to Map<Id,Account>	68.0	n/a
+CstIdRecordAsIdAccountWrongT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdRecordAsIdAccountWrong: System.TypeException Invalid conversion from runtime type Map<Id,SObject> to Map<Id,Account>	50.0	n/a
+CstIdRecordAsIdAccountWrongT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdRecordAsIdAccountWrong: System.TypeException Invalid conversion from runtime type Map<Id,SObject> to Map<Id,Account>	62.0	n/a
+CstIdRecordAsIdAccountWrongT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdRecordAsIdAccountWrong: System.TypeException Invalid conversion from runtime type Map<Id,SObject> to Map<Id,Account>	67.0	n/a
+CstIdRecordAsIdAccountWrongT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdRecordAsIdAccountWrong: System.TypeException Invalid conversion from runtime type Map<Id,SObject> to Map<Id,Account>	68.0	n/a
+CstIdTextAsTextTextT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdTextAsTextText: System.TypeException Invalid conversion from runtime type Map<Id,String> to Map<String,String>	50.0	n/a
+CstIdTextAsTextTextT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdTextAsTextText: System.TypeException Invalid conversion from runtime type Map<Id,String> to Map<String,String>	62.0	n/a
+CstIdTextAsTextTextT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdTextAsTextText: System.TypeException Invalid conversion from runtime type Map<Id,String> to Map<String,String>	67.0	n/a
+CstIdTextAsTextTextT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIdTextAsTextText: System.TypeException Invalid conversion from runtime type Map<Id,String> to Map<String,String>	68.0	n/a
+CstIntegerAsLongValueT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsLongValue: System.TypeException Collection store exception putting Long into Map<String,Integer>	50.0	n/a
+CstIntegerAsLongValueT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsLongValue: System.TypeException Collection store exception putting Long into Map<String,Integer>	62.0	n/a
+CstIntegerAsLongValueT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsLongValue: System.TypeException Collection store exception putting Long into Map<String,Integer>	67.0	n/a
+CstIntegerAsLongValueT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsLongValue: System.TypeException Collection store exception putting Long into Map<String,Integer>	68.0	n/a
+CstIntegerAsObjectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsObject: 2 2 same true	50.0	n/a
+CstIntegerAsObjectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsObject: 2 2 same true	62.0	n/a
+CstIntegerAsObjectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsObject: 2 2 same true	67.0	n/a
+CstIntegerAsObjectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsObject: 2 2 same true	68.0	n/a
+CstIntegerAsObjectWrongT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsObjectWrong: System.TypeException Collection store exception putting String into Map<String,Integer>	50.0	n/a
+CstIntegerAsObjectWrongT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsObjectWrong: System.TypeException Collection store exception putting String into Map<String,Integer>	62.0	n/a
+CstIntegerAsObjectWrongT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsObjectWrong: System.TypeException Collection store exception putting String into Map<String,Integer>	67.0	n/a
+CstIntegerAsObjectWrongT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerAsObjectWrong: System.TypeException Collection store exception putting String into Map<String,Integer>	68.0	n/a
+CstIntegerKeyAsLongT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerKeyAsLong: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<Long,String>	50.0	n/a
+CstIntegerKeyAsLongT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerKeyAsLong: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<Long,String>	62.0	n/a
+CstIntegerKeyAsLongT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerKeyAsLong: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<Long,String>	67.0	n/a
+CstIntegerKeyAsLongT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerKeyAsLong: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<Long,String>	68.0	n/a
+CstIntegerKeyAsObjectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerKeyAsObject: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<ANY,ANY>	50.0	n/a
+CstIntegerKeyAsObjectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerKeyAsObject: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<ANY,ANY>	62.0	n/a
+CstIntegerKeyAsObjectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerKeyAsObject: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<ANY,ANY>	67.0	n/a
+CstIntegerKeyAsObjectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstIntegerKeyAsObject: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<ANY,ANY>	68.0	n/a
+CstListIdAsTextT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIdAsText: 2 2 same true	50.0	n/a
+CstListIdAsTextT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIdAsText: 2 2 same true	62.0	n/a
+CstListIdAsTextT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIdAsText: 2 2 same true	67.0	n/a
+CstListIdAsTextT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIdAsText: 2 2 same true	68.0	n/a
+CstListIntegerAsDecimalT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIntegerAsDecimal: System.TypeException Collection store exception adding Decimal to List<Integer>	50.0	n/a
+CstListIntegerAsDecimalT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIntegerAsDecimal: System.TypeException Collection store exception adding Decimal to List<Integer>	62.0	n/a
+CstListIntegerAsDecimalT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIntegerAsDecimal: System.TypeException Collection store exception adding Decimal to List<Integer>	67.0	n/a
+CstListIntegerAsDecimalT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIntegerAsDecimal: System.TypeException Collection store exception adding Decimal to List<Integer>	68.0	n/a
+CstListIntegerAsLongT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIntegerAsLong: System.TypeException Collection store exception adding Long to List<Integer>	50.0	n/a
+CstListIntegerAsLongT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIntegerAsLong: System.TypeException Collection store exception adding Long to List<Integer>	62.0	n/a
+CstListIntegerAsLongT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIntegerAsLong: System.TypeException Collection store exception adding Long to List<Integer>	67.0	n/a
+CstListIntegerAsLongT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListIntegerAsLong: System.TypeException Collection store exception adding Long to List<Integer>	68.0	n/a
+CstListObjectAsTextT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListObjectAsText: System.TypeException Invalid conversion from runtime type List<ANY> to List<String>	50.0	n/a
+CstListObjectAsTextT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListObjectAsText: System.TypeException Invalid conversion from runtime type List<ANY> to List<String>	62.0	n/a
+CstListObjectAsTextT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListObjectAsText: System.TypeException Invalid conversion from runtime type List<ANY> to List<String>	67.0	n/a
+CstListObjectAsTextT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListObjectAsText: System.TypeException Invalid conversion from runtime type List<ANY> to List<String>	68.0	n/a
+CstListObjectAsTextWrongT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListObjectAsTextWrong: System.TypeException Invalid conversion from runtime type List<ANY> to List<String>	50.0	n/a
+CstListObjectAsTextWrongT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListObjectAsTextWrong: System.TypeException Invalid conversion from runtime type List<ANY> to List<String>	62.0	n/a
+CstListObjectAsTextWrongT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListObjectAsTextWrong: System.TypeException Invalid conversion from runtime type List<ANY> to List<String>	67.0	n/a
+CstListObjectAsTextWrongT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListObjectAsTextWrong: System.TypeException Invalid conversion from runtime type List<ANY> to List<String>	68.0	n/a
+CstListOfListsAsListsT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListOfListsAsLists: 1 1 same true 1	50.0	n/a
+CstListOfListsAsListsT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListOfListsAsLists: 1 1 same true 1	62.0	n/a
+CstListOfListsAsListsT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListOfListsAsLists: 1 1 same true 1	67.0	n/a
+CstListOfListsAsListsT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListOfListsAsLists: 1 1 same true 1	68.0	n/a
+CstListOfListsAsObjectsT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListOfListsAsObjects: 2 2 same true	50.0	n/a
+CstListOfListsAsObjectsT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListOfListsAsObjects: 2 2 same true	62.0	n/a
+CstListOfListsAsObjectsT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListOfListsAsObjects: 2 2 same true	67.0	n/a
+CstListOfListsAsObjectsT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListOfListsAsObjects: 2 2 same true	68.0	n/a
+CstListRecordAsAccountT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListRecordAsAccount: 2 2 same true	50.0	n/a
+CstListRecordAsAccountT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListRecordAsAccount: 2 2 same true	62.0	n/a
+CstListRecordAsAccountT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListRecordAsAccount: 2 2 same true	67.0	n/a
+CstListRecordAsAccountT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListRecordAsAccount: 2 2 same true	68.0	n/a
+CstListRecordAsAccountWrongT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListRecordAsAccountWrong: 2 2 same true	50.0	n/a
+CstListRecordAsAccountWrongT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListRecordAsAccountWrong: 2 2 same true	62.0	n/a
+CstListRecordAsAccountWrongT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListRecordAsAccountWrong: 2 2 same true	67.0	n/a
+CstListRecordAsAccountWrongT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListRecordAsAccountWrong: 2 2 same true	68.0	n/a
+CstListValueAsObjectListT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListValueAsObjectList: 2 2 same true 1	50.0	n/a
+CstListValueAsObjectListT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListValueAsObjectList: 2 2 same true 1	62.0	n/a
+CstListValueAsObjectListT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListValueAsObjectList: 2 2 same true 1	67.0	n/a
+CstListValueAsObjectListT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListValueAsObjectList: 2 2 same true 1	68.0	n/a
+CstListValueAsObjectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListValueAsObject: 2 2 same true 1	50.0	n/a
+CstListValueAsObjectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListValueAsObject: 2 2 same true 1	62.0	n/a
+CstListValueAsObjectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListValueAsObject: 2 2 same true 1	67.0	n/a
+CstListValueAsObjectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstListValueAsObject: 2 2 same true 1	68.0	n/a
+CstMapAsSameT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstMapAsSame: 2 2 same true	50.0	n/a
+CstMapAsSameT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstMapAsSame: 2 2 same true	62.0	n/a
+CstMapAsSameT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstMapAsSame: 2 2 same true	67.0	n/a
+CstMapAsSameT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstMapAsSame: 2 2 same true	68.0	n/a
+CstObjectAsIntegerT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstObjectAsInteger: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>	50.0	n/a
+CstObjectAsIntegerT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstObjectAsInteger: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>	62.0	n/a
+CstObjectAsIntegerT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstObjectAsInteger: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>	67.0	n/a
+CstObjectAsIntegerT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstObjectAsInteger: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>	68.0	n/a
+CstObjectAsTextT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstObjectAsText: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,String>	50.0	n/a
+CstObjectAsTextT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstObjectAsText: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,String>	62.0	n/a
+CstObjectAsTextT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstObjectAsText: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,String>	67.0	n/a
+CstObjectAsTextT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstObjectAsText: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,String>	68.0	n/a
+CstPutIdRecordT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutIdRecord: 2 2	50.0	n/a
+CstPutIdRecordT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutIdRecord: 2 2	62.0	n/a
+CstPutIdRecordT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutIdRecord: 2 2	67.0	n/a
+CstPutIdRecordT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutIdRecord: 2 2	68.0	n/a
+CstPutLongKey	50.0	deploy	false	false	2:115 Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a
+CstPutLongKey	62.0	deploy	false	false	2:115 Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a
+CstPutLongKey	67.0	deploy	false	false	2:115 Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a
+CstPutLongKey	68.0	deploy	false	false	2:115 Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a
+CstPutLongKeyT	50.0	deploy	false	false	2:115 Dependent class is invalid and needs recompilation:\n Class CstPutLongKey : Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a
+CstPutLongKeyT	62.0	deploy	false	false	2:115 Dependent class is invalid and needs recompilation:\n Class CstPutLongKey : Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a
+CstPutLongKeyT	67.0	deploy	false	false	2:115 Dependent class is invalid and needs recompilation:\n Class CstPutLongKey : Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a
+CstPutLongKeyT	68.0	deploy	false	false	2:115 Dependent class is invalid and needs recompilation:\n Class CstPutLongKey : Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a
+CstPutLongListT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutLongList: System.TypeException Collection store exception adding Long to List<Integer>	50.0	n/a
+CstPutLongListT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutLongList: System.TypeException Collection store exception adding Long to List<Integer>	62.0	n/a
+CstPutLongListT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutLongList: System.TypeException Collection store exception adding Long to List<Integer>	67.0	n/a
+CstPutLongListT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutLongList: System.TypeException Collection store exception adding Long to List<Integer>	68.0	n/a
+CstPutObjectT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutObject: 2 2	50.0	n/a
+CstPutObjectT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutObject: 2 2	62.0	n/a
+CstPutObjectT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutObject: 2 2	67.0	n/a
+CstPutObjectT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstPutObject: 2 2	68.0	n/a
+CstPutTextAccount	50.0	deploy	false	false	2:149 Illegal assignment from Map<Id,Account> to Map<String,Account>	n/a	n/a
+CstPutTextAccount	62.0	deploy	false	false	2:149 Illegal assignment from Map<Id,Account> to Map<String,Account>	n/a	n/a
+CstPutTextAccount	67.0	deploy	false	false	2:149 Illegal assignment from Map<Id,Account> to Map<String,Account>	n/a	n/a
+CstPutTextAccount	68.0	deploy	false	false	2:149 Illegal assignment from Map<Id,Account> to Map<String,Account>	n/a	n/a
+CstPutTextAccountT	50.0	deploy	false	false	2:149 Dependent class is invalid and needs recompilation:\n Class CstPutTextAccount : Illegal assignment from Map<Id,Account> to Map<String,Account>	n/a	n/a
+CstPutTextAccountT	62.0	deploy	false	false	2:149 Dependent class is invalid and needs recompilation:\n Class CstPutTextAccount : Illegal assignment from Map<Id,Account> to Map<String,Account>	n/a	n/a
+CstPutTextAccountT	67.0	deploy	false	false	2:149 Dependent class is invalid and needs recompilation:\n Class CstPutTextAccount : Illegal assignment from Map<Id,Account> to Map<String,Account>	n/a	n/a
+CstPutTextAccountT	68.0	deploy	false	false	2:149 Dependent class is invalid and needs recompilation:\n Class CstPutTextAccount : Illegal assignment from Map<Id,Account> to Map<String,Account>	n/a	n/a
+CstPutTextRecord	50.0	deploy	false	false	2:149 Illegal assignment from Map<Id,Account> to Map<String,SObject>	n/a	n/a
+CstPutTextRecord	62.0	deploy	false	false	2:149 Illegal assignment from Map<Id,Account> to Map<String,SObject>	n/a	n/a
+CstPutTextRecord	67.0	deploy	false	false	2:149 Illegal assignment from Map<Id,Account> to Map<String,SObject>	n/a	n/a
+CstPutTextRecord	68.0	deploy	false	false	2:149 Illegal assignment from Map<Id,Account> to Map<String,SObject>	n/a	n/a
+CstPutTextRecordT	50.0	deploy	false	false	2:149 Dependent class is invalid and needs recompilation:\n Class CstPutTextRecord : Illegal assignment from Map<Id,Account> to Map<String,SObject>	n/a	n/a
+CstPutTextRecordT	62.0	deploy	false	false	2:149 Dependent class is invalid and needs recompilation:\n Class CstPutTextRecord : Illegal assignment from Map<Id,Account> to Map<String,SObject>	n/a	n/a
+CstPutTextRecordT	67.0	deploy	false	false	2:149 Dependent class is invalid and needs recompilation:\n Class CstPutTextRecord : Illegal assignment from Map<Id,Account> to Map<String,SObject>	n/a	n/a
+CstPutTextRecordT	68.0	deploy	false	false	2:149 Dependent class is invalid and needs recompilation:\n Class CstPutTextRecord : Illegal assignment from Map<Id,Account> to Map<String,SObject>	n/a	n/a
+CstSetAsSameT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetAsSame: 2 2 same true	50.0	n/a
+CstSetAsSameT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetAsSame: 2 2 same true	62.0	n/a
+CstSetAsSameT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetAsSame: 2 2 same true	67.0	n/a
+CstSetAsSameT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetAsSame: 2 2 same true	68.0	n/a
+CstSetIdAsTextT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetIdAsText: System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>	50.0	n/a
+CstSetIdAsTextT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetIdAsText: System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>	62.0	n/a
+CstSetIdAsTextT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetIdAsText: System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>	67.0	n/a
+CstSetIdAsTextT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetIdAsText: System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>	68.0	n/a
+CstSetIntegerAsLongT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetIntegerAsLong: System.TypeException Invalid conversion from runtime type Set<Integer> to Set<Long>	50.0	n/a
+CstSetIntegerAsLongT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetIntegerAsLong: System.TypeException Invalid conversion from runtime type Set<Integer> to Set<Long>	62.0	n/a
+CstSetIntegerAsLongT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetIntegerAsLong: System.TypeException Invalid conversion from runtime type Set<Integer> to Set<Long>	67.0	n/a
+CstSetIntegerAsLongT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstSetIntegerAsLong: System.TypeException Invalid conversion from runtime type Set<Integer> to Set<Long>	68.0	n/a
+CstTextKeyAsObjectKeyT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextKeyAsObjectKey: System.TypeException Invalid conversion from runtime type Map<String,String> to Map<ANY,String>	50.0	n/a
+CstTextKeyAsObjectKeyT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextKeyAsObjectKey: System.TypeException Invalid conversion from runtime type Map<String,String> to Map<ANY,String>	62.0	n/a
+CstTextKeyAsObjectKeyT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextKeyAsObjectKey: System.TypeException Invalid conversion from runtime type Map<String,String> to Map<ANY,String>	67.0	n/a
+CstTextKeyAsObjectKeyT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextKeyAsObjectKey: System.TypeException Invalid conversion from runtime type Map<String,String> to Map<ANY,String>	68.0	n/a
+CstTextRecordAsIdRecordT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextRecordAsIdRecord: System.TypeException Invalid conversion from runtime type Map<String,SObject> to Map<Id,SObject>	50.0	n/a
+CstTextRecordAsIdRecordT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextRecordAsIdRecord: System.TypeException Invalid conversion from runtime type Map<String,SObject> to Map<Id,SObject>	62.0	n/a
+CstTextRecordAsIdRecordT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextRecordAsIdRecord: System.TypeException Invalid conversion from runtime type Map<String,SObject> to Map<Id,SObject>	67.0	n/a
+CstTextRecordAsIdRecordT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextRecordAsIdRecord: System.TypeException Invalid conversion from runtime type Map<String,SObject> to Map<Id,SObject>	68.0	n/a
+CstTextTextAsIdTextT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextTextAsIdText: System.TypeException Invalid conversion from runtime type Map<String,String> to Map<Id,String>	50.0	n/a
+CstTextTextAsIdTextT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextTextAsIdText: System.TypeException Invalid conversion from runtime type Map<String,String> to Map<Id,String>	62.0	n/a
+CstTextTextAsIdTextT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextTextAsIdText: System.TypeException Invalid conversion from runtime type Map<String,String> to Map<Id,String>	67.0	n/a
+CstTextTextAsIdTextT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTextTextAsIdText: System.TypeException Invalid conversion from runtime type Map<String,String> to Map<Id,String>	68.0	n/a
+CstTypesT.run	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTypes: ids falsetruefalsefalse plain falsefalse numbers truetrue	50.0	n/a
+CstTypesT.run	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTypes: ids falsetruefalsefalse plain falsefalse numbers truetrue	62.0	n/a
+CstTypesT.run	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTypes: ids falsetruefalsefalse plain falsefalse numbers truetrue	67.0	n/a
+CstTypesT.run	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nCstTypes: ids falsetruefalsefalse plain falsefalse numbers truetrue	68.0	n/a
+casts	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextRecord: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,SObject>\nCstObjectAsInteger: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>\nCstIntegerKeyAsLong: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<Long,String>\nCstListIdAsText: 2 2 same true\nCstSetIdAsText: System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>\nCstIdAccountAsIdRecord: 2 2 same true\n	n/a	n/a
+casts	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextRecord: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,SObject>\nCstObjectAsInteger: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>\nCstIntegerKeyAsLong: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<Long,String>\nCstListIdAsText: 2 2 same true\nCstSetIdAsText: System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>\nCstIdAccountAsIdRecord: 2 2 same true\n	n/a	n/a
+casts	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextRecord: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,SObject>\nCstObjectAsInteger: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>\nCstIntegerKeyAsLong: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<Long,String>\nCstListIdAsText: 2 2 same true\nCstSetIdAsText: System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>\nCstIdAccountAsIdRecord: 2 2 same true\n	n/a	n/a
+casts	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nCstIdAccountAsTextRecord: System.TypeException Invalid conversion from runtime type Map<Id,Account> to Map<String,SObject>\nCstObjectAsInteger: System.TypeException Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>\nCstIntegerKeyAsLong: System.TypeException Invalid conversion from runtime type Map<Integer,String> to Map<Long,String>\nCstListIdAsText: 2 2 same true\nCstSetIdAsText: System.TypeException Invalid conversion from runtime type Set<Id> to Set<String>\nCstIdAccountAsIdRecord: 2 2 same true\n	n/a	n/a

@@ -1,0 +1,18 @@
+id	api	glade
+RmGrantedRelStdTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before false/false;same true/false;nested true/false;back true/false;next true/false
+RmGrantedRelTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before false/false;same false/false;nested true/false;back false/false;next true/false
+RmGrantedRelTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before false/false;same true/false;nested true/false;back true/false;next true/false
+RmGrantedStdTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before false/false;same true/false;nested true/false;back true/false;next true/false
+RmGrantedTypeStdTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before false/false;type true;same true/false;nested true/false;back true/false;next true/false
+RmPromotedLateTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got same false/false;nested true/true;back true/true;next true/true
+RmPromotedStdLateTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got same false/false;nested true/true;back true/true;next true/true
+RmPromotedStdTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before false/false;same false/false;nested true/true;back true/true;next true/true
+RmPromotedTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before false/false;same false/false;nested true/true;back true/true;next true/true
+RmPromotedTokenLateTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got same false/false;nested true/true;back true/true;next true/true
+RmPromotedTokenTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before false/false;same false/false;nested true/true;back true/true;next true/true
+RmUnassignedLateTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got same false/false;nested false/false;back false/false;next false/false
+RmUnassignedStdLateTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got same false/false;nested false/false;back false/false;next false/false
+RmUnassignedStdTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before true/false;same false/false;nested false/false;back false/false;next false/false
+RmUnassignedTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before true/false;same false/false;nested false/false;back false/false;next false/false
+RmUnassignedTokenLateTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got same false/false;nested false/false;back false/false;next false/false
+RmUnassignedTokenTest.observe	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got before true/false;same false/false;nested false/false;back false/false;next false/false

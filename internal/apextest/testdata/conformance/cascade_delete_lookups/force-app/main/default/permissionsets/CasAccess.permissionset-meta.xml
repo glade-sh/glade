@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Cas Access</label>
+    <fieldPermissions><editable>true</editable><field>CasA__c.ToA__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasA__c.ToB__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasA__c.ToC__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasA__c.ToG__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasB__c.ToA__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasB__c.ToB__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasB__c.ToC__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasB__c.ToG__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasC__c.ToA__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasC__c.ToB__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasC__c.ToC__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasG__c.ToA__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasG__c.ToB__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasG__c.ToG__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasOut__c.ToA__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasOut__c.ToParent__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>CasR__c.OnlyA__c</field><readable>true</readable></fieldPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>CasParent__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>CasA__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>CasB__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>CasC__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>CasG__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>CasOut__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>CasR__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+</PermissionSet>

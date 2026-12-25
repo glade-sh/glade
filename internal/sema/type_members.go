@@ -203,6 +203,9 @@ type semaTypeMemberView struct {
 	// and is shared by the copies a view makes for one body. A copy with other
 	// current types must not keep it.
 	answers *semaNameAnswers
+	// inference holds the running text inferences and the answers they gave. It
+	// belongs to one body.
+	inference *semaInference
 	// trace, when set, attributes hydration to the type being checked.
 	trace *semaHydrationTrace
 }
@@ -283,31 +286,35 @@ func (v *semaTypeMemberView) changedHydration() {
 	*epoch++
 }
 
-func (v *semaTypeMemberView) lookup(key string) (typeMembers, bool) {
+// lookup finds a type by its normalized name. typeMembers is large, so it is
+// copied once, from the map that has it to the caller.
+func (v *semaTypeMemberView) lookup(key string) (members typeMembers, ok bool) {
 	if v == nil || v.state == nil {
-		return typeMembers{}, false
+		return members, false
 	}
-	if members, ok := v.current[key]; ok {
+	if members, ok = v.current[key]; ok {
 		return members, true
 	}
-	if members, ok := v.hydrated[key]; ok {
+	if members, ok = v.hydrated[key]; ok {
 		return members, true
 	}
-	if v.state.base != nil && v.sourceUnit != "" {
-		if sourceMembers := v.state.base.sourceMembersByUnit[v.sourceUnit]; sourceMembers != nil {
-			if members, ok := sourceMembers[key]; ok {
+	if base := v.state.base; base != nil {
+		if v.sourceUnit != "" {
+			if members, ok = base.sourceMembersByUnit[v.sourceUnit][key]; ok {
+				return members, true
+			}
+		}
+		if members, ok = base.members[key]; ok {
+			return members, true
+		}
+		if base.platform != nil {
+			if members, ok = base.platform.lookup(key); ok {
 				return members, true
 			}
 		}
 	}
-	if v.state.base != nil {
-		if members, ok := v.state.base.lookup(key); ok {
-			return members, true
-		}
-	}
 	if v.state.platform != nil {
-		members, ok := v.state.platform.lookup(key)
-		if ok {
+		if members, ok = v.state.platform.lookup(key); ok {
 			if v.trace != nil {
 				v.trace.store(typeMembers{}, false, members)
 			}
@@ -320,6 +327,35 @@ func (v *semaTypeMemberView) lookup(key string) (typeMembers, bool) {
 		}
 	}
 	return v.namedApexReferenceObjectMembers(key)
+}
+
+// has reports whether lookup finds a type, without copying the type.
+func (v *semaTypeMemberView) has(key string) bool {
+	if v == nil || v.state == nil {
+		return false
+	}
+	if _, ok := v.current[key]; ok {
+		return true
+	}
+	if _, ok := v.hydrated[key]; ok {
+		return true
+	}
+	if base := v.state.base; base != nil {
+		if v.sourceUnit != "" {
+			if _, ok := base.sourceMembersByUnit[v.sourceUnit][key]; ok {
+				return true
+			}
+		}
+		if _, ok := base.members[key]; ok {
+			return true
+		}
+	}
+	_, ok := v.lookup(key)
+	return ok
+}
+
+func (v *semaTypeMemberView) hasName(name string) bool {
+	return v.has(v.canonicalName(name))
 }
 
 func (v *semaTypeMemberView) get(key string) typeMembers {
@@ -336,6 +372,27 @@ func (v *semaTypeMemberView) canonicalName(name string) string {
 		return normalizeName(name)
 	}
 	return v.canonical.canonical(name)
+}
+
+// holdsClass reports whether key is the name of a class of the project or of a
+// package. A platform type gives way to the object of its name.
+func (v *semaTypeMemberView) holdsClass(key string) bool {
+	if v == nil || v.state == nil {
+		return false
+	}
+	members, ok := v.current[key]
+	if !ok {
+		members, ok = v.hydrated[key]
+	}
+	if base := v.state.base; !ok && base != nil {
+		if v.sourceUnit != "" {
+			members, ok = base.sourceMembersByUnit[v.sourceUnit][key]
+		}
+		if !ok {
+			members, ok = base.members[key]
+		}
+	}
+	return ok && !members.sobject && !members.platform
 }
 
 func (v *semaTypeMemberView) storeHydrated(key string, members typeMembers) {
@@ -851,7 +908,7 @@ func (v *semaTypeMemberView) cloneOnto(state *semaTypeMemberState) *semaTypeMemb
 // hydrated entry is the base, so the merged entry also reports its fields as
 // loaded instead of being rebuilt on the next lookup.
 func (v *semaTypeMemberView) mergeHydrated(src *semaTypeMemberView) {
-	v.answers = nil
+	v.answers, v.inference = nil, nil
 	merge := func(dst map[string]typeMembers, from map[string]typeMembers) {
 		for key, members := range from {
 			held, ok := dst[key]
@@ -1852,7 +1909,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 			objectMembers.withheldFields[normalizeName(withheld)] = true
 			delete(objectMembers.fields, normalizeName(withheld))
 		}
-		if object.CustomSettingsType == "" && strings.HasSuffix(strings.ToLower(object.Name), "__c") {
+		if object.CustomSettingsType == "" && semaHasLowerSuffix(object.Name, "__c") {
 			storage.VisitPlatformChildRelationships(storage.ObjectDefinition{APIName: object.Name}, func(child string, relationship storage.Relationship) {
 				if strings.EqualFold(relationship.ChildRelationship, "Shares") {
 					if _, shareable := semaShareObjectForSchemaObject(object); !shareable {
@@ -3081,7 +3138,7 @@ func semaAddSObjectProviderMembers(members *typeMembers, provider semaSObjectFie
 }
 
 func semaObjectSupportsRecordTypeRelationship(object schema.Object) bool {
-	if strings.HasSuffix(strings.ToLower(object.Name), "__c") {
+	if semaHasLowerSuffix(object.Name, "__c") {
 		return true
 	}
 	if len(object.RecordTypes) > 0 {
@@ -3475,22 +3532,22 @@ func findNestedTypeName(model *semaTypeMemberView, owner, typeName string) strin
 		// contains that exact key. Resolve it before trying to qualify it relative
 		// to the owner; otherwise a second member-model pass turns
 		// pkgx.GatewayService into pkgx.pkgx.GatewayService.
-		if _, ok := model.lookupName(typeName); ok {
+		if model.hasName(typeName) {
 			return typeName
 		}
 		if owner != "" {
 			candidate := owner + "." + typeName
-			if _, ok := model.lookupName(candidate); ok {
+			if model.hasName(candidate) {
 				return candidate
 			}
 		}
 		for end := strings.LastIndexByte(owner, '.'); end >= 0; end = strings.LastIndexByte(owner[:end], '.') {
 			candidate := owner[:end] + "." + typeName
-			if _, ok := model.lookupName(candidate); ok {
+			if model.hasName(candidate) {
 				return candidate
 			}
 		}
-		if _, ok := model.lookupName(typeName); ok {
+		if model.hasName(typeName) {
 			return typeName
 		}
 		return semaCanonicalPlatformAlias(typeName)
@@ -3500,26 +3557,26 @@ func findNestedTypeName(model *semaTypeMemberView, owner, typeName string) strin
 		return typeName
 	}
 	if semaIsCustomAPIName(typeName) {
-		if _, ok := model.lookupName(typeName); ok {
+		if model.hasName(typeName) {
 			return typeName
 		}
 	}
 	if namespace := semaOwnerTypeNamespace(model, owner); namespace != "" {
 		if namespaced, ok := semaProjectNamespacedAPIName(namespace, typeName); ok {
-			if _, exists := model.lookupName(namespaced); exists {
+			if model.hasName(namespaced) {
 				return namespaced
 			}
 		}
 	}
 	if owner != "" {
 		candidate := owner + "." + typeName
-		if _, ok := model.lookupName(candidate); ok {
+		if model.hasName(candidate) {
 			return candidate
 		}
 	}
 	for end := strings.LastIndexByte(owner, '.'); end >= 0; end = strings.LastIndexByte(owner[:end], '.') {
 		candidate := owner[:end] + "." + typeName
-		if _, ok := model.lookupName(candidate); ok {
+		if model.hasName(candidate) {
 			return candidate
 		}
 	}

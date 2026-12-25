@@ -66,7 +66,7 @@ func (vm *VM) ReadInstanceProperty(receiver Value, name string) (_ Value, _ bool
 	if typeName != "" {
 		field, owner, ok := vm.lookupReceiverField(typeName, name)
 		if ok {
-			if err := vm.checkMemberAccess(owner, field.Access, owner+"."+name, field.Modifiers); err != nil {
+			if err := vm.checkFieldAccess(owner, field.Access, name, field.Modifiers); err != nil {
 				return Null, true, err
 			}
 			if field.Getter != nil {
@@ -108,7 +108,7 @@ func (vm *VM) InstancePropertyType(receiver Value, name string) (string, bool, e
 		if !field.HasGetter && field.Getter == nil {
 			return "", false, nil
 		}
-		if err := vm.checkMemberAccess(owner, field.Access, owner+"."+name, field.Modifiers); err != nil {
+		if err := vm.checkFieldAccess(owner, field.Access, name, field.Modifiers); err != nil {
 			return "", true, err
 		}
 		if field.Getter != nil {

@@ -42,7 +42,7 @@ func semaDeclaredShapeLacksRecordTypeField(features []string, object string, dec
 	// Accounts, industry features), so only the captured plain Developer shape
 	// closes them. A custom object has record types only from its metadata or
 	// an objectSettings defaultRecordType.
-	needsPlainShape := !strings.HasSuffix(strings.ToLower(object), "__c")
+	needsPlainShape := !semaHasLowerSuffix(object, "__c")
 	defaultRecordType := project.ObjectDefaultRecordTypeFeatureFor(object)
 	for _, feature := range features {
 		if feature == project.UnspecifiedStandardFieldShape || strings.EqualFold(feature, defaultRecordType) {

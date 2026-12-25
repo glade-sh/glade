@@ -3623,37 +3623,11 @@ func (vm *VM) resolvePermissionSources(userID string, activeOnly, liveGroupsOnly
 	if userID == "" || vm.Org == nil {
 		return nil
 	}
-	if activeOnly || vm.testContext != nil || !vm.requestAccess {
-		return vm.scanPermissionSources(userID, activeOnly, liveGroupsOnly)
+	if activeOnly {
+		sources, _ := vm.scanPermissionSources(userID, activeOnly, liveGroupsOnly)
+		return sources
 	}
-	// A describe in a request asks once for every flag of every field, and the
-	// answer holds until a row it reads is written.
-	key := permissionSourcesKey{user: userID, liveGroupsOnly: liveGroupsOnly, job: vm.outsideSession()}
-	for i, name := range permissionSourceObjects {
-		state, exists := vm.Org.Objects[name]
-		token, ok := state.RecordsToken()
-		if exists && !ok {
-			return vm.scanPermissionSources(userID, activeOnly, liveGroupsOnly)
-		}
-		key.tokens[i] = token
-	}
-	if vm.permissionSources == nil || vm.permissionSourcesKey != key {
-		vm.permissionSources = append([]permissionGrantSource{}, vm.scanPermissionSources(userID, activeOnly, liveGroupsOnly)...)
-		vm.permissionSourcesKey = key
-	}
-	return slices.Clip(vm.permissionSources)
-}
-
-// permissionSourceObjects lists the objects scanPermissionSources reads.
-var permissionSourceObjects = [...]string{
-	"PermissionSetAssignment", "PermissionSet", "PermissionSetGroup",
-	"PermissionSetGroupComponent", "MutingPermissionSet", "SessionPermSetActivation",
-}
-
-type permissionSourcesKey struct {
-	user                string
-	liveGroupsOnly, job bool
-	tokens              [len(permissionSourceObjects)]storage.RecordsToken
+	return slices.Clip(vm.permissionSourcesOf(userID, liveGroupsOnly).sources)
 }
 
 // outsideSession reports a job, which runs in no session. The future of a page
@@ -3665,20 +3639,23 @@ func (vm *VM) outsideSession() bool {
 // sessionlessAssignment reports an assignment that waits for a session, asked
 // from a job.
 func (vm *VM) sessionlessAssignment(assignment storage.Record) bool {
-	return vm.outsideSession() && storage.PermissionAssignmentRequiresActivation(vm.Org, assignment)
+	return vm.outsideSession() && vm.permissionAssignmentRequiresActivation(assignment)
 }
 
-func (vm *VM) scanPermissionSources(userID string, activeOnly, liveGroupsOnly bool) []permissionGrantSource {
+// scanPermissionSources reads the assignments. testMade reports one the running
+// test made, for whichever user.
+func (vm *VM) scanPermissionSources(userID string, activeOnly, liveGroupsOnly bool) (out []permissionGrantSource, testMade bool) {
 	state, ok := vm.Org.Objects["PermissionSetAssignment"]
 	if !ok {
-		return nil
+		return nil, false
 	}
-	var out []permissionGrantSource
+	hides := vm.hidesTestAssignments(userID)
 	for _, record := range state.Records {
 		if record.System.IsDeleted {
 			continue
 		}
-		if vm.permissionAssignmentNotYetApplied(record, userID) {
+		testMade = testMade || record.TestAssigned
+		if hides && vm.hidesAssignment(record, userID) {
 			continue
 		}
 		group, _ := record.GetField("PermissionSetGroupId")
@@ -3690,7 +3667,9 @@ func (vm *VM) scanPermissionSources(userID string, activeOnly, liveGroupsOnly bo
 			}
 		}
 		if assigneeValue, ok := record.GetField("AssigneeId"); ok && storage.IDsEqual(storage.ID(storageValueIDText(assigneeValue)), storage.ID(userID)) {
-			if storage.PermissionAssignmentNeedsActivation(vm.Org, record) || vm.sessionlessAssignment(record) {
+			// Most sets lack the flag, which the VM keeps; only the others ask the sessions.
+			if vm.permissionAssignmentRequiresActivation(record) &&
+				(storage.PermissionAssignmentNeedsActivation(vm.Org, record) || vm.sessionlessAssignment(record)) {
 				continue
 			}
 			if permissionSetValue, ok := record.GetField("PermissionSetId"); ok && (!liveGroupsOnly || groupID == "") {
@@ -3711,7 +3690,7 @@ func (vm *VM) scanPermissionSources(userID string, activeOnly, liveGroupsOnly bo
 			}
 		}
 	}
-	return out
+	return out, testMade
 }
 
 // sourceObjectPermission reports an explicit object grant on the source that
@@ -4126,14 +4105,29 @@ func (vm *VM) deployedPermissionSetIDs() []string {
 // keep the immediate grant. An asynchronous job of the user who ran the test
 // reads the grant as the code that drains it does (residuals.tsv A1-A9).
 func (vm *VM) permissionAssignmentNotYetApplied(assignment storage.Record, userID string) bool {
-	if !assignment.TestAssigned || vm == nil || vm.testContext == nil || vm.permAssignAll || userID == "" {
+	return assignment.TestAssigned && vm.hidesTestAssignments(userID) && vm.hidesAssignment(assignment, userID)
+}
+
+// hidesAssignment answers for one assignment where hidesTestAssignments is true.
+func (vm *VM) hidesAssignment(assignment storage.Record, userID string) bool {
+	if !assignment.TestAssigned {
+		return false
+	}
+	if assignee, ok := assignment.GetField("AssigneeId"); !ok || !storage.IDsEqual(storage.ID(storageValueIDText(assignee)), storage.ID(userID)) {
+		return false
+	}
+	_, seen := vm.permAssignVisible[assignment.ID]
+	return !seen
+}
+
+// hidesTestAssignments reports whether assignments the running test made for the
+// user can be out of force: those that permAssignVisible does not name are.
+func (vm *VM) hidesTestAssignments(userID string) bool {
+	if vm == nil || vm.testContext == nil || vm.permAssignAll || userID == "" {
 		return false
 	}
 	principal := vm.currentUserID()
 	if !storage.IDsEqual(storage.ID(userID), storage.ID(principal)) {
-		return false
-	}
-	if assignee, ok := assignment.GetField("AssigneeId"); !ok || !storage.IDsEqual(storage.ID(storageValueIDText(assignee)), storage.ID(principal)) {
 		return false
 	}
 	runner := vm.permRunnerUserID
@@ -4144,14 +4138,9 @@ func (vm *VM) permissionAssignmentNotYetApplied(assignment storage.Record, userI
 		// Inside the block of a user other than the test runner, only an
 		// assignment that block made for itself is hidden from it (native
 		// PsrUraTest.userRecordAccessInsideBlock, API 62.0: permAfter=false).
-		if vm.userRunAsDepth() == 0 || vm.permAssignVisible == nil {
-			return false
-		}
-		_, seen := vm.permAssignVisible[assignment.ID]
-		return !seen
+		return vm.userRunAsDepth() != 0 && vm.permAssignVisible != nil
 	}
-	_, seen := vm.permAssignVisible[assignment.ID]
-	return !seen
+	return true
 }
 
 // userRunAsDepth counts the runAs blocks that run as a user. A System.runAs of a
@@ -4196,6 +4185,7 @@ func (vm *VM) expirePermissionDescribes() {
 	vm.permissionDescribesStale = false
 	vm.describeCache = make(map[describeCacheKey]Value)
 	vm.fieldDescribeCache = make(map[describeCacheKey]Value)
+	vm.dropKeptDescribes()
 }
 
 // beginRunAsDescribeFrame gives a runAs block that starts after a grant changed
@@ -4206,13 +4196,17 @@ func (vm *VM) expirePermissionDescribes() {
 func (vm *VM) beginRunAsDescribeFrame() func() {
 	stale := vm.permissionDescribesStale
 	objects, fields := vm.describeCache, vm.fieldDescribeCache
+	vm.keptDescribesEnterBlock()
 	if stale {
 		vm.describeCache = make(map[describeCacheKey]Value)
 		vm.fieldDescribeCache = make(map[describeCacheKey]Value)
+		vm.dropKeptDescribes()
 	}
 	return func() {
+		vm.keptDescribesEnterBlock()
 		if stale {
 			vm.describeCache, vm.fieldDescribeCache = objects, fields
+			vm.dropKeptDescribes()
 		}
 		if vm.permissionDescribesStale && vm.userRunAsDepth() == 0 {
 			vm.expirePermissionDescribes()

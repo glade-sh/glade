@@ -13,7 +13,7 @@ import (
 )
 
 func callPatternMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
-	method = canonicalStdlibMemberName(method, "matches", "matcher", "pattern", "split")
+	method = patternMemberNames.canonical(method)
 	switch method {
 	case "matches":
 		value, err := patternMatches(args)
@@ -106,12 +106,7 @@ func (vm *VM) callMatcherMemberWithRuntimePolicy(receiver Value, method string, 
 }
 
 func callMatcherMemberWithPolicies(receiver Value, method string, args []Value, cache *preparedMatcherCache, capturedAPI bool, restart replacementRestartPolicy) (Value, Value, bool, bool, error) {
-	method = canonicalStdlibMemberName(method,
-		"matches", "lookingAt", "find", "group", "groupCount", "start", "end",
-		"replaceAll", "replaceFirst", "reset", "region", "regionStart", "regionEnd",
-		"usePattern", "hasAnchoringBounds", "hasTransparentBounds", "useAnchoringBounds",
-		"useTransparentBounds", "hitEnd", "pattern", "requireEnd",
-	)
+	method = matcherMemberNames.canonical(method)
 	_, input, err := matcherSourceInput(receiver)
 	if err != nil {
 		return Null, receiver, false, true, err

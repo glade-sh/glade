@@ -1,0 +1,3 @@
+public class PlfChildren {
+    public static String run() { List<String> t = new List<String>(); List<Schema.ChildRelationship> one = Account.SObjectType.getDescribe().getChildRelationships(); Integer n = one.size(); try { one.clear(); t.add('changed=' + (one.size() != n)); } catch (Exception e) { t.add('change=' + e.getTypeName() + ' ' + e.getMessage()); } t.add('secondUnchanged=' + (Account.SObjectType.getDescribe().getChildRelationships().size() == n)); t.add('same=' + ((Object) Account.SObjectType.getDescribe().getChildRelationships() === (Object) Account.SObjectType.getDescribe().getChildRelationships())); return String.join(t, ' '); }
+}

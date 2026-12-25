@@ -142,7 +142,7 @@ func (a *Analyzer) semaIRPlatformCacheAssignment(typ typesys.TypeSymbol, targetT
 		}
 	}
 	if receiver, _, ok := splitSemaMethodPath(expr.Callee); ok {
-		receiverType := semaTextReceiverType(receiver, scope.flatCopy(), model)
+		receiverType := semaTextReceiverType(receiver, model.frozen(scope.flat()), model)
 		_, ok := semaPlatformCacheTypeName(receiverType, model)
 		return ok
 	}

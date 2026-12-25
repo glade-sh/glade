@@ -840,13 +840,14 @@ func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, e
 	}
 	page.List = nil
 	convertRecord := vm.recordConverterForOrg(querySource)
+	var plans soqlRowPlans
 	for _, id := range ids {
 		_, record, ok := storage.LookupRecordByID(byID, id)
 		if !ok {
 			continue
 		}
 		row := convertRecord(record)
-		vm.applySOQLRecordProjection(&row, record, query, &executionOrg, childParentProjection{})
+		vm.applySOQLRecordProjection(&row, record, query, &executionOrg, childParentProjection{}, &plans)
 		vm.hydrateQueriedRecordTypeRelationships(row)
 		page.List = append(page.List, row)
 	}

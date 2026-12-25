@@ -1,0 +1,6 @@
+id	route	file	api
+WccMapTest	istest	WccMapTest	50.0 62.0 67.0 68.0
+WccMoreTest	istest	WccMoreTest	50.0 62.0 67.0 68.0
+WccListTest	istest	WccListTest	50.0 62.0 67.0 68.0
+WccPrintTest	istest	WccPrintTest	50.0 62.0 67.0 68.0
+wishAnonymous	anonymous	wishAnonymous.apex	50.0 62.0 67.0 68.0

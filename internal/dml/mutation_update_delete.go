@@ -489,6 +489,11 @@ func (e *Engine) deleteOneWithContext(record storage.Record, ctx *deleteContext)
 	if !hasActiveBeforeDeleteFlow(object.Definition) && len(e.cascadeDeleteRelations(objectName, ctx)) == 0 && e.linkedEmailTask(stored) == "" {
 		return e.deleteRecord(objectName, storedID, seen, ctx, nil)
 	}
+	if ctx == nil {
+		// The references as they were before the cascade: a child that is deleted
+		// already still restricts the delete of another.
+		ctx = e.buildDeleteContext()
+	}
 	// A Flow can write records before rejecting the delete, and a child can
 	// reject a cascade after the parent has changed. Roll back the entire row.
 	var publish func(bool)
@@ -541,14 +546,14 @@ func (e *Engine) deleteRecord(objectName string, id storage.ID, seen map[string]
 	if stored.System.IsDeleted {
 		return dmlErrorf("ENTITY_IS_DELETED", nil, "entity is deleted")
 	}
-	if err := e.validateDeleteTarget(objectName, id, storedID, ctx, cascadeParent); err != nil {
+	if err := e.validateDeleteTarget(objectName, id, storedID, seen, ctx, cascadeParent); err != nil {
 		return err
 	}
 	if hasActiveBeforeDeleteFlow(object.Definition) {
 		if err := e.applyBeforeDeleteFlowsWithReferences(objectName, stored, ctx); err != nil {
 			return err
 		}
-		if err := e.validateDeleteTarget(objectName, id, storedID, ctx, cascadeParent); err != nil {
+		if err := e.validateDeleteTarget(objectName, id, storedID, seen, ctx, cascadeParent); err != nil {
 			return err
 		}
 	}
@@ -624,7 +629,7 @@ func hasActiveBeforeDeleteFlow(definition storage.ObjectDefinition) bool {
 	})
 }
 
-func (e *Engine) validateDeleteTarget(objectName string, id, storedID storage.ID, ctx *deleteContext, cascadeParent *cascadeDeleteParent) error {
+func (e *Engine) validateDeleteTarget(objectName string, id, storedID storage.ID, seen map[string]bool, ctx *deleteContext, cascadeParent *cascadeDeleteParent) error {
 	// Line-item diagnostics apply to explicitly deleted products and entries.
 	// Cascade children follow their relationship metadata.
 	if cascadeParent == nil && (objectName == "Product2" || objectName == "PricebookEntry") {
@@ -632,7 +637,7 @@ func (e *Engine) validateDeleteTarget(objectName string, id, storedID storage.ID
 			return err
 		}
 	}
-	return e.validateDeleteReferences(objectName, id, ctx)
+	return e.validateDeleteReferences(objectName, id, seen, ctx, cascadeParent)
 }
 
 func (e *Engine) upsertByExternalID(record storage.Record, externalIDField string, statementStamp *string, singleRecord bool, pricebookConflicts map[storage.ID]struct{}) (storage.ID, bool, error) {

@@ -16,24 +16,13 @@ type soqlProjectionMetadata struct {
 
 // Only an unchanged SOQL view of a live, SetNull lookup contributes this input
 // provenance. Visibility markers alone also occur after DML and on trigger rows.
-func (vm *VM) markSOQLLoadedReferences(value *Value, record storage.Record) {
-	if vm == nil || vm.Org == nil || value == nil || value.Kind != ValueObject || record.ID == "" {
+func (vm *VM) markSOQLLoadedReferences(value *Value, record storage.Record, fields []loadedReferenceField) {
+	if len(fields) == 0 || value == nil || value.Kind != ValueObject || record.ID == "" {
 		return
 	}
-	objectName, ok := vm.resolveObjectName(record.Object)
-	if !ok {
-		return
-	}
-	definition := vm.Org.Objects[objectName].Definition
 	snapshot := &soqlProjectionMetadata{recordID: record.ID, references: make(map[string]storage.ID)}
-	for _, relation := range definition.Relations {
-		if !relation.SetNullOnDelete || !vm.queriedSObjectFieldsIncludes(*value, relation.Field) {
-			continue
-		}
-		field, ok := storage.ResolveFieldName(definition, vm.OrgNamespace(), relation.Field)
-		if !ok {
-			continue
-		}
+	for _, reference := range fields {
+		field := reference.field
 		raw, ok := record.GetField(field)
 		if !ok {
 			continue
@@ -42,7 +31,7 @@ func (vm *VM) markSOQLLoadedReferences(value *Value, record storage.Record) {
 		if id == "" {
 			continue
 		}
-		for _, targetName := range definition.Fields[field].ReferenceTo {
+		for _, targetName := range reference.targets {
 			target, ok := storage.ResolveObjectName(*vm.Org, targetName)
 			if !ok {
 				continue
@@ -57,6 +46,37 @@ func (vm *VM) markSOQLLoadedReferences(value *Value, record storage.Record) {
 	if len(snapshot.references) > 0 {
 		value.soqlProjection = snapshot
 	}
+}
+
+// loadedReferenceFields lists the lookups among the selected fields that the
+// deletion of their target clears.
+func (vm *VM) loadedReferenceFields(object string, plan *soqlRowPlan) []loadedReferenceField {
+	if vm == nil || vm.Org == nil {
+		return nil
+	}
+	objectName, ok := vm.resolveObjectName(object)
+	if !ok {
+		return nil
+	}
+	var fields []loadedReferenceField
+	var row Value // holds the marker only
+	definition := vm.Org.Objects[objectName].Definition
+	for _, relation := range definition.Relations {
+		if !relation.SetNullOnDelete {
+			continue
+		}
+		if row.Fields == nil {
+			row = Object(object)
+			row.Fields[sobjectQueriedFieldsField] = plan.marker(object)
+		}
+		if !vm.queriedSObjectFieldsIncludes(row, relation.Field) {
+			continue
+		}
+		if field, ok := storage.ResolveFieldName(definition, vm.OrgNamespace(), relation.Field); ok {
+			fields = append(fields, loadedReferenceField{field: field, targets: definition.Fields[field].ReferenceTo})
+		}
+	}
+	return fields
 }
 
 func (vm *VM) captureLoadedReferenceInput(value Value, record *storage.Record) {

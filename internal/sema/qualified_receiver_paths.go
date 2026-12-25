@@ -28,7 +28,7 @@ func semaDependencyAliasVisible(model *semaTypeMemberView, owner, spelling strin
 }
 
 func semaCompleteDependencyNestedMiss(a *Analyzer, model *semaTypeMemberView, reference string) bool {
-	if _, known := model.lookupName(reference); known {
+	if model.hasName(reference) {
 		return false
 	}
 	parts := strings.Split(reference, ".")
@@ -482,7 +482,7 @@ func semaShortSObjectFieldsCall(a *Analyzer, receiver, method string, model *sem
 }
 
 func semaKnownClassLiteralReceiver(a *Analyzer, currentType, receiver string, model *semaTypeMemberView) bool {
-	if !strings.HasSuffix(strings.ToLower(receiver), ".class") {
+	if !semaHasLowerSuffix(receiver, ".class") {
 		return false
 	}
 	typeName := strings.TrimSpace(receiver[:len(receiver)-len(".class")])

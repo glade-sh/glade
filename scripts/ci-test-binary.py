@@ -118,15 +118,19 @@ def share_out(flags, directory, processes, limit=0):
     return [[*rest, "-test.run=^(?:" + "|".join(sorted(group, key=order.get)) + ")$"] for _, group in groups]
 
 
-def run_together(path, package, groups, processes):
-    """Run the groups, so many processes at a time, and write one event stream with one package result."""
-    began = time.monotonic()
+def run_together(jobs, processes):
+    """Run the jobs, so many processes at a time, and write one event stream with one result per package.
+
+    A job is (binary, import path, package directory, test flags).
+    """
+    began = {}
     lock = threading.Lock()
-    started = []
+    started = set()
     broken = []
-    waiting = list(reversed(groups))
+    waiting = list(reversed(jobs))
+    left = {package: sum(job[1] == package for job in jobs) for _, package, _, _ in jobs}
     running = []
-    codes = []
+    failed = {}
 
     def work():
         try:
@@ -134,12 +138,20 @@ def run_together(path, package, groups, processes):
                 with lock:
                     if broken or not waiting:
                         return
-                    process = subprocess.Popen(converter(package, path, waiting.pop()), stdout=subprocess.PIPE, start_new_session=True)
+                    path, package, directory, flags = waiting.pop()
+                    began.setdefault(package, time.monotonic())
+                    process = subprocess.Popen(
+                        converter(package, path, flags), stdout=subprocess.PIPE, start_new_session=True,
+                        cwd=directory, env={**os.environ, "PWD": directory})
                     running.append(process)
-                pass_on(process)
-                codes.append(process.wait())
+                pass_on(process, package)
+                code = process.wait()
                 with lock:
                     running.remove(process)
+                    failed[package] = failed.get(package) or code
+                    left[package] -= 1
+                    if not left[package]:
+                        finish(package)
         except Exception as error:
             # Without its reader a process would wait forever to write on.
             broken.append(error)
@@ -148,7 +160,7 @@ def run_together(path, package, groups, processes):
                     # go tool starts test2json, and that the tests.
                     os.killpg(each.pid, signal.SIGKILL)
 
-    def pass_on(process):
+    def pass_on(process, package):
         for line in process.stdout:
             try:
                 event = json.loads(line)
@@ -157,73 +169,110 @@ def run_together(path, package, groups, processes):
             action = event.get("Action")
             with lock:
                 if "Test" not in event:
-                    # The package starts and ends once, whatever the number of processes.
+                    # A package starts and ends once, whatever the number of processes.
                     if action in ("pass", "fail", "skip") or action == "output" and event.get("Output") in ("PASS\n", "FAIL\n"):
                         continue
                     if action == "start":
-                        if started:
+                        if package in started:
                             continue
-                        started.append(True)
-                sys.stdout.buffer.write(line)
-                sys.stdout.buffer.flush()
+                        started.add(package)
+                write(line)
 
-    workers = [threading.Thread(target=work) for _ in range(min(processes, len(groups)))]
+    def finish(package):
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        result = "fail" if failed[package] else "pass"
+        for event in (
+            {"Time": stamp, "Action": "output", "Package": package, "Output": result.upper() + "\n"},
+            {"Time": stamp, "Action": result, "Package": package, "Elapsed": round(time.monotonic() - began[package], 3)},
+        ):
+            write((json.dumps(event, separators=(",", ":")) + "\n").encode())
+
+    def write(line):
+        sys.stdout.buffer.write(line)
+        sys.stdout.buffer.flush()
+
+    workers = [threading.Thread(target=work) for _ in range(min(processes, len(jobs)))]
     for worker in workers:
         worker.start()
     for worker in workers:
         worker.join()
-    failed = next((code for code in codes if code), 0)
     if broken:
         raise OSError(f"the event stream broke off: {broken[0]!r}")
-    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    result = "fail" if failed else "pass"
-    for event in (
-        {"Time": stamp, "Action": "output", "Package": package, "Output": result.upper() + "\n"},
-        {"Time": stamp, "Action": result, "Package": package, "Elapsed": round(time.monotonic() - began, 3)},
-    ):
-        print(json.dumps(event, separators=(",", ":")), flush=True)
-    return failed if failed >= 0 else 1
+    code = next((code for code in failed.values() if code), 0)
+    return code if code >= 0 else 1
+
+
+def exact_selection(path, directory, skip):
+    """Select by name what a plain run of the package would run: all but benchmarks and the skipped tests."""
+    listed = subprocess.run([str(path), "-test.list=."], cwd=directory, stdout=subprocess.PIPE, text=True, check=True).stdout.split()
+    names = [name for name in listed if not name.startswith("Benchmark")]
+    if not names or any(not re.fullmatch(r"(?:Test|Fuzz|Example)[A-Za-z0-9_]*", name) for name in names):
+        raise ValueError("cannot select the tests of the package by name")
+    if skip:
+        # Python and Go read these patterns alike. A slash would select subtests.
+        if not re.fullmatch(r"\^\(\?:[A-Za-z0-9_|.*]+\)\$", skip):
+            raise ValueError(f"unsupported skip pattern: {skip}")
+        names = [name for name in names if not re.search(skip, name)]
+    return "-test.run=^(?:" + "|".join(names) + ")$"
 
 
 def test(args):
     directory = os.environ.get("CI_TEST_BIN_DIR")
     if not directory:
         os.execvp(GO, [GO, "test", *args])
-    # Only the existing single-package shard command contract is admitted.
-    package = args[-1]
+    # Only the existing shard and package lane command contracts are admitted.
+    packages = [args[-1]]
+    args = args[:-1]
+    while args and args[-1].startswith("./"):
+        packages.insert(0, args.pop())
     json_output = False
     race = False
+    skip = ""
     flags = []
     index = 0
-    while index < len(args) - 1:
+    while index < len(args):
         flag = args[index]
         key, sep, value = flag.partition("=")
         if key == "-json":
             json_output = True
         elif key == "-race":
             race = True
-        elif key in ("-count", "-timeout", "-run", "-list"):
+        elif key in ("-count", "-timeout", "-run", "-list", "-skip"):
             if not sep:
                 index += 1
                 value = args[index]
+            if key == "-skip":
+                skip = value
             flags.append(f"-test.{key[1:]}={value}")
         elif flag in ("-trimpath", "-vet=off", "-p=1"):
             pass
         else:
             raise ValueError(f"unsupported shared binary argument: {flag}")
         index += 1
-    path, info = resolve(directory, package, race)
-    os.chdir(info["Dir"])
-    os.environ["PWD"] = info["Dir"]
+    processes = int(os.environ.get("CI_TEST_PROCESSES") or 1)
+    if len(packages) > 1 and (not json_output or processes < 2):
+        raise ValueError("several packages need several processes and an event stream")
+    jobs = []
+    for package in packages:
+        path, info = resolve(directory, package, race)
+        selected = flags
+        if json_output and processes > 1 and not any(flag.startswith("-test.run=") for flag in flags):
+            selected = [flag for flag in flags if not flag.startswith("-test.skip=")]
+            selected.append(exact_selection(path, info["Dir"], skip))
+        groups = [selected]
+        if json_output:
+            groups = share_out(selected, info["Dir"], processes, int(os.environ.get("CI_TESTS_PER_PROCESS") or 0))
+        jobs.extend((path, info["ImportPath"], info["Dir"], group) for group in groups)
+    if len(jobs) > 1:
+        raise SystemExit(run_together(jobs, processes))
+    path, package, directory, flags = jobs[0]
+    os.chdir(directory)
+    os.environ["PWD"] = directory
     if json_output:
-        processes = int(os.environ.get("CI_TEST_PROCESSES") or 1)
-        groups = share_out(flags, info["Dir"], processes, int(os.environ.get("CI_TESTS_PER_PROCESS") or 0))
-        if len(groups) > 1:
-            raise SystemExit(run_together(path, info["ImportPath"], groups, processes))
-        os.execvp(GO, converter(info["ImportPath"], path, flags))
+        os.execvp(GO, converter(package, path, flags))
     result = subprocess.run([str(path), *flags])
     if result.returncode == 0:
-        print(f"ok\t{info['ImportPath']}")
+        print(f"ok\t{package}")
     raise SystemExit(result.returncode)
 
 

@@ -175,6 +175,12 @@ func semaHasLowerPrefix(s, prefix string) bool {
 	return true
 }
 
+// semaHasLowerSuffix reports strings.HasSuffix(strings.ToLower(s), suffix) for an
+// ASCII suffix without k or i, the letters that other runes lower to.
+func semaHasLowerSuffix(s, suffix string) bool {
+	return len(s) >= len(suffix) && semaFoldAt(s, len(s)-len(suffix), suffix)
+}
+
 // semaMergeSpans sorts spans and merges overlapping or touching ones.
 func semaMergeSpans(spans []semaTextSpan) []semaTextSpan {
 	out := spans[:0]

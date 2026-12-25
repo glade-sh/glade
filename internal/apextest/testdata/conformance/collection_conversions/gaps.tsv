@@ -1,0 +1,66 @@
+id	api	glade
+declareSetIterableIdText	50.0	got compiled
+declareListIterableIdText	50.0	got compiled
+declareSetIterableTextId	50.0	got compiled
+declareListIterableTextId	50.0	got compiled
+declareSetIterableIntLong	50.0	got compiled
+declareListIterableIntLong	50.0	got compiled
+declareSetIterableIntDecimal	50.0	got compiled
+declareListIterableIntDecimal	50.0	got compiled
+declareSetIterableIntObject	50.0	got compiled
+declareListIterableIntObject	50.0	got compiled
+declareSetIterableSubBase	50.0	got compiled
+declareListIterableSubBase	50.0	got compiled
+declareSetIterableAccountRecord	50.0	got compiled
+fieldSet	50.0 62.0 67.0 68.0	got compiled
+propertySet	50.0 62.0 67.0 68.0	got compiled
+compareSet	50.0 62.0 67.0 68.0	got true;got compiled
+fieldMap	50.0 62.0 67.0 68.0	got compiled
+propertyMap	50.0 62.0 67.0 68.0	got compiled
+compareMap	50.0 62.0 67.0 68.0	got true;got compiled
+addAllList	50.0 62.0 67.0 68.0	got compiled
+choiceIterable	50.0	got texts;got compiled
+returnSet	50.0 62.0 67.0 68.0	GLADESEMA019: Illegal conversion from Set<Id> to Set<String>
+initializerSet	50.0 62.0 67.0 68.0	GLADESEMA018: Illegal assignment from Set<Id> to Set<String>
+returnMap	50.0 62.0 67.0 68.0	GLADESEMA019: Illegal conversion from Map<Id,String> to Map<String,String>
+initializerMap	50.0 62.0 67.0 68.0	GLADESEMA018: Illegal assignment from Map<Id,String> to Map<String,String>
+returnValue	50.0 62.0 67.0 68.0	GLADESEMA019: Illegal conversion from Map<String,SObject> to Map<String,Account>
+initializerValue	50.0 62.0 67.0 68.0	GLADESEMA018: Illegal assignment from Map<String,SObject> to Map<String,Account>
+castSet	50.0 62.0 67.0 68.0	got compiled
+castMap	50.0 62.0 67.0 68.0	got compiled
+castSetTextId	50.0 62.0 67.0 68.0	got compiled
+castKeyTextId	50.0 62.0 67.0 68.0	got compiled
+castSetIntLong	50.0 62.0 67.0 68.0	got compiled
+castKeyIntLong	50.0 62.0 67.0 68.0	got compiled
+castSetIntObject	50.0 62.0 67.0 68.0	got compiled
+castKeyIntObject	50.0 62.0 67.0 68.0	got compiled
+castSetSubBase	50.0 62.0 67.0 68.0	got compiled
+castKeySubBase	50.0 62.0 67.0 68.0	got compiled
+castSetBaseSub	50.0 62.0 67.0 68.0	got compiled
+castListBaseSub	50.0 62.0 67.0 68.0	got compiled
+castKeyBaseSub	50.0 62.0 67.0 68.0	got compiled
+castValueBaseSub	50.0 62.0 67.0 68.0	got compiled
+castSetAccountRecord	50.0 62.0 67.0 68.0	got compiled
+castKeyAccountRecord	50.0 62.0 67.0 68.0	got compiled
+castSetRecordAccount	50.0 62.0 67.0 68.0	got compiled
+castKeyRecordAccount	50.0 62.0 67.0 68.0	got compiled
+castValueRecordAccount	50.0 62.0 67.0 68.0	got compiled
+castSetObjectText	50.0 62.0 67.0 68.0	got compiled
+castKeyObjectText	50.0 62.0 67.0 68.0	got compiled
+castValueObjectText	50.0 62.0 67.0 68.0	got compiled
+castSetObjectInt	50.0 62.0 67.0 68.0	got compiled
+castKeyObjectInt	50.0 62.0 67.0 68.0	got compiled
+castValueObjectInt	50.0 62.0 67.0 68.0	got compiled
+castSetTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast is incompatible with its operand
+castListTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast is incompatible with its operand
+castKeyTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast is incompatible with its operand
+castValueTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast is incompatible with its operand
+castNestedSet	50.0 62.0 67.0 68.0	got compiled
+castNestedObject	50.0 62.0 67.0 68.0	got compiled
+castObjectSetRecord	50.0 62.0 67.0 68.0	got compiled
+castObjectSetSub	50.0 62.0 67.0 68.0	got compiled
+castObjectListBase	50.0 62.0 67.0 68.0	got compiled
+castObjectValueBase	50.0 62.0 67.0 68.0	got compiled
+castObjectNestedObject	50.0 62.0 67.0 68.0	got compiled
+castObjectNestedSet	50.0 62.0 67.0 68.0	got compiled
+castObjectListTextInt	50.0 62.0 67.0 68.0	got compiled

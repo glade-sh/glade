@@ -116,10 +116,30 @@ func setupConstructorEvidence(source, code, object string, field *regexp.Regexp)
 }
 
 func typedSetupFieldEvidence(source, code, object, fields string) bool {
+	spaceDot := `\s*\.\s*`
+	fieldMap := `(?:` + spaceDot + `fields(?:` + spaceDot + `getMap\s*\(\s*\))?)?`
+	describe := `(?:` + spaceDot + `SObjectType)?(?:` + spaceDot + `getDescribe\s*\(\s*\))?`
+	dynamicSchema := `\bSchema` + spaceDot + `getGlobalDescribe\s*\(\s*\)` + spaceDot + `get\s*\(\s*'` + object + `'\s*\)` + describe + fieldMap
+	use := func(receivers []string) *regexp.Regexp {
+		receiver := `(?:\b(?:` + strings.Join(receivers, "|") + `)` + describe + fieldMap + `|\bnew\s+` + object + `\s*\([^)]*\)|` + dynamicSchema + `)` + spaceDot
+		return regexp.MustCompile(`(?i)` + receiver + `(?:` + fields + `)`)
+	}
 	receivers := []string{object}
 	variableRE := regexp.MustCompile(`(?i)\b` + object + `\s+([A-Za-z_][A-Za-z0-9_]*)\b`)
+	var names []string
+	seen := map[string]bool{}
 	for _, match := range variableRE.FindAllStringSubmatch(code, -1) {
-		name := regexp.QuoteMeta(match[1])
+		if name := regexp.QuoteMeta(match[1]); !seen[name] {
+			seen[name] = true
+			names = append(names, name)
+		}
+	}
+	// Leaving names out below cannot make a use appear. Few files have one, and
+	// looking for the other declarations of each name takes a pass per name.
+	if !use(append(receivers, names...)).MatchString(source) {
+		return false
+	}
+	for _, name := range names {
 		declarations := regexp.MustCompile(`(?i)\b([A-Za-z_][A-Za-z0-9_.]*(?:\s*<[^;(){}=]+>)?(?:\s*\[\s*\])?)\s+` + name + `\b`)
 		ambiguous := false
 		for _, declaration := range declarations.FindAllStringSubmatch(code, -1) {
@@ -136,13 +156,7 @@ func typedSetupFieldEvidence(source, code, object, fields string) bool {
 			receivers = append(receivers, name)
 		}
 	}
-	spaceDot := `\s*\.\s*`
-	fieldMap := `(?:` + spaceDot + `fields(?:` + spaceDot + `getMap\s*\(\s*\))?)?`
-	describe := `(?:` + spaceDot + `SObjectType)?(?:` + spaceDot + `getDescribe\s*\(\s*\))?`
-	dynamicSchema := `\bSchema` + spaceDot + `getGlobalDescribe\s*\(\s*\)` + spaceDot + `get\s*\(\s*'` + object + `'\s*\)` + describe + fieldMap
-	receiver := `(?:\b(?:` + strings.Join(receivers, "|") + `)` + describe + fieldMap + `|\bnew\s+` + object + `\s*\([^)]*\)|` + dynamicSchema + `)` + spaceDot
-	field := regexp.MustCompile(`(?i)` + receiver + `(?:` + fields + `)`)
-	return setupMatchOutsideString(field, source, code)
+	return setupMatchOutsideString(use(receivers), source, code)
 }
 
 type setupMetadataNode struct {

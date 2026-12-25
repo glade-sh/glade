@@ -1,3 +1,11 @@
+// Give every page a browser context of its own. Pages of one context are tabs
+// of one window: Chromium draws only the tab in front, and a click or a wait
+// for a frame in the others takes about a second.
+// Each page load leaves 70 to 140 MB of shared memory files behind, which
+// Chromium frees when the context closes, or only much later. L21 loads its page
+// for hundreds of rows, reached 18 GB, and a full disk ends the browser: it
+// closes the context after every row. The other drivers close it at the end.
+
 // Page count for local browser drivers whose rows are independent. Each page
 // is one LWC app boot, so hosts can bound it:
 //   GLADE_LWC_BROWSER_PAGES        pages per API pass, set explicitly

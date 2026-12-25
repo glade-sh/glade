@@ -18,9 +18,9 @@ func TestCICase319HistoryInputRoute(t *testing.T) {
 	if !strings.Contains(string(workflow), "scripts/ci-apex-history-input.sh") {
 		t.Error("workflow does not call history input entry point")
 	}
-	// Main push runs moved from 12 to 16 Apex shards; the seed must accept
+	// Main push runs moved from 12 over 16 to 24 Apex shards; the seed must accept
 	// whichever layout the predecessor uploaded.
-	for _, count := range []int{12, 16} {
+	for _, count := range []int{12, 16, 24} {
 		t.Run(fmt.Sprintf("shards-%d", count), func(t *testing.T) { testCase319HistoryInputRoute(t, count) })
 	}
 }

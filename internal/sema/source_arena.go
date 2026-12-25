@@ -99,6 +99,39 @@ func (s *semaSources) factsForType(typ typesys.TypeSymbol) (*sourceFacts, bool) 
 	return facts, true
 }
 
+// factsForTypes is factsForType for many types, on all processors. A type
+// without a source gives nil.
+func (s *semaSources) factsForTypes(types []typesys.TypeSymbol) []*sourceFacts {
+	out := make([]*sourceFacts, len(types))
+	texts := make([]string, len(types))
+	keys := make([]typesys.SourceOccurrenceKey, len(types))
+	var missing []int
+	for i := range types {
+		text, key, ok := s.forType(types[i])
+		if !ok {
+			continue
+		}
+		keys[i], texts[i] = key, text.normalized
+		if out[i] = s.facts[key]; out[i] != nil {
+			continue
+		}
+		if kept := s.previousFacts[key]; kept != nil && kept.sourceText() == text.normalized {
+			out[i], s.facts[key] = kept, kept
+			continue
+		}
+		missing = append(missing, i)
+	}
+	semaOnAllProcessors(len(missing), func(n int) { out[missing[n]] = newSourceFacts(texts[missing[n]]) })
+	for _, i := range missing {
+		if first := s.facts[keys[i]]; first != nil {
+			out[i] = first
+		} else {
+			s.facts[keys[i]] = out[i]
+		}
+	}
+	return out
+}
+
 func (s *semaSources) normalizedForTrigger(trigger typesys.TriggerSymbol) (string, bool) {
 	text, ok := s.forOccurrence(trigger.SourceOccurrenceKey(), trigger.File, trigger.Namespace, trigger.SourceNamespaceRemaps)
 	return text.normalized, ok

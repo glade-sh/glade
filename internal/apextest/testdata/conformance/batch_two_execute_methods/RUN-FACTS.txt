@@ -1,0 +1,9 @@
+capture: batch_two_execute_methods, 2026-12-24
+apis: 50.0 62.0 67.0 68.0; classes, triggers and tests saved at the version in org.tsv, read back from ApexClass and ApexTrigger; anonymous sent with that version
+orgs: two; each test run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest, anonymous where listed, deploy for a class the org refused (line:column and message)
+outcome: the message of the failed assertion, one labelled line per case
+the method that ran writes a Lead with its name and the size of its scope; jobs: the rows of AsyncApexJob after Test.stopTest
+class names: Accounts and Contacts name the rows, the letters the order of the declarations (A account, C contact, S sobject)
+gaps.tsv: the answers of Glade that differ

@@ -118,8 +118,8 @@ func (vm *VM) declaredWithoutSharing(className string) (without, decided bool) {
 func (vm *VM) namedApexReferenceStaticQuery(raw string, err error) (Value, error) {
 	// For a user without object access the ordinary path denies a user-mode
 	// count() before it looks for the object.
-	if !isApexException(err, "QueryException") && !isApexException(err, "SecurityException") {
-		return Null, err
+	if !isApexException(err, "QueryException") && !isApexException(err, "SecurityException") || vm.failedInApex(err, vm.accessorRuns) {
+		return Null, err // The second case is an exception of a bind.
 	}
 	query, ok := vm.parseNamedApexReferenceQuery(raw)
 	if !ok {

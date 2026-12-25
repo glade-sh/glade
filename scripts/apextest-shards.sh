@@ -52,7 +52,7 @@ enforce_drain_deadline() {
 }
 
 shard_count="${CI_APEXTEST_SHARDS:-2}"
-case "${shard_count}" in 2|6|12|16) ;; *) echo "CI_APEXTEST_SHARDS must be 2, 6, 12, or 16" >&2; exit 2;; esac
+case "${shard_count}" in 2|6|12|16|24) ;; *) echo "CI_APEXTEST_SHARDS must be 2, 6, 12, 16, or 24" >&2; exit 2;; esac
 jobs="${GLADE_APEXTEST_SHARD_JOBS:-2}"
 if [[ ! "${jobs}" =~ ^[0-9]+$ ]] || [[ "${jobs}" -lt 1 ]]; then
     echo "GLADE_APEXTEST_SHARD_JOBS must be positive" >&2

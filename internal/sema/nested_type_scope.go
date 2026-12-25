@@ -67,7 +67,7 @@ func (a *Analyzer) superClassOf(model *semaTypeMemberView, cls, scope string) st
 	if i := strings.IndexByte(super, '<'); i >= 0 {
 		super = super[:i]
 	}
-	if _, found := model.lookupName(super); found {
+	if model.hasName(super) {
 		return super
 	}
 	for outer := scope; outer != ""; {
@@ -79,7 +79,7 @@ func (a *Analyzer) superClassOf(model *semaTypeMemberView, cls, scope string) st
 		if outer == "" {
 			break
 		}
-		if _, found := model.lookupName(outer + "." + super); found {
+		if model.hasName(outer + "." + super) {
 			return outer + "." + super
 		}
 	}

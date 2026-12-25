@@ -10,6 +10,22 @@ type semaNameAnswers struct {
 	names        map[semaNameQuestion]string
 	hiddenTypes  map[semaNameQuestion]semaHiddenAnswer
 	hiddenFields map[semaNameQuestion]semaHiddenAnswer
+	// literals are the inline queries of literalSource. They follow from its
+	// text alone.
+	literalSource string
+	literals      []semaQueryLiteral
+}
+
+// queryLiterals returns the inline queries of source, which the bodies of one
+// file ask for once for every query.
+func (v *semaTypeMemberView) queryLiterals(source string) []semaQueryLiteral {
+	if v == nil || v.answers == nil {
+		return semaSOQLLiterals(source, newSemaCodeSpans(source))
+	}
+	if v.answers.literalSource != source {
+		v.answers.literalSource, v.answers.literals = source, semaSOQLLiterals(source, newSemaCodeSpans(source))
+	}
+	return v.answers.literals
 }
 
 // semaNameQuestion asks for name in the scope of owner, a type of unit.

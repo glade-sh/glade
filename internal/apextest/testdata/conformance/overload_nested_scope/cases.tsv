@@ -1,0 +1,9 @@
+id	route	file	api
+WishScopeTest	istest	WishScopeTest	50.0 62.0 67.0 68.0
+WishOuterTest	istest	WishOuterTest	50.0 62.0 67.0 68.0
+WishOuterTextTest	istest	WishOuterTextTest	50.0 62.0 67.0 68.0
+WishOuterCountTest	istest	WishOuterCountTest	50.0 62.0 67.0 68.0
+WishOuterOtherTest	istest	WishOuterOtherTest	50.0 62.0 67.0 68.0
+WishOuterInheritsTest	istest	WishOuterInheritsTest	50.0 62.0 67.0 68.0
+WishOuterInstanceTest	istest	WishOuterInstanceTest	50.0 62.0 67.0 68.0
+blockScope	anonymous	blockScope.apex	50.0 62.0 67.0 68.0

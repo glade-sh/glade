@@ -150,7 +150,7 @@ func semaPlatformEventCallMessage(receiver, method, mode string, args []string, 
 			if strings.EqualFold(base, "List") && len(elements) == 1 {
 				recordType = elements[0]
 			}
-			if strings.HasSuffix(strings.ToLower(recordType), "__e") {
+			if semaHasLowerSuffix(recordType, "__e") {
 				if members, _, known := semaLookupTypeMembers(model, recordType); !known || members.partialSObject {
 					return "Invalid type: " + recordType
 				}

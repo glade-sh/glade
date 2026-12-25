@@ -1,0 +1,10 @@
+capture: finally_after_failed_catch, 2026-12-24
+apis: 50.0 62.0 67.0 68.0; classes, triggers and tests saved at the version in org.tsv, read back from ApexClass and ApexTrigger; anonymous sent with that version
+orgs: three; each test and anonymous run twice in a row at each API, in one org again more than an hour after its creation; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest, anonymous where listed, deploy for a class the org refused (line:column and message)
+outcome: the message of the failed assertion, one labelled line per case
+trail: what ran, in order; out: the exception that reached the caller, with its type
+FinLimitT: the message of the failed test is the answer; 'finally ran' or 'catch ran' would show a finally or catch that ran
+anonymous: executeAnonymous; an assertion at the end carries the trail
+gaps.tsv: the answers of Glade that differ; by chance: they change from run to run, the texts are those seen

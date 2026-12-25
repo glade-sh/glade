@@ -2,6 +2,173 @@
 
 ## Unreleased
 
+<a name="v052"></a>
+
+## v0.5.2 - 2026-12-25
+
+Glade 0.5.2 runs tests faster and picks the same method as Salesforce when several
+have the same name.
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v112`, `salesforce-platform-v88` and
+  `apextest-runtime-v75`, up from `sema-v111`, `salesforce-platform-v87` and
+  `apextest-runtime-v74` in v0.5.1.
+- **The declared types of the arguments choose the method**, as in Salesforce,
+  not the values. An `Object` variable that holds a String runs the method for
+  `Object`, also when it is a field, a static or a property; a list declared as
+  `List<SObject>` runs the method for `List<SObject>` whatever it holds. Own and
+  inherited instance methods are compared together and the closest one runs, so
+  an override for `Object` no longer hides a method for `String` in the base
+  class. A static method comes from the nearest class that has one that fits.
+  Tests that relied on the other method change their result.
+- **A name in an inner class means the static of the outer class** when the
+  inner class itself has no field of that name. A field of the same name in a
+  subclass, or one inherited from another class, no longer takes its place. Only
+  directly in front of a method call, as in `box.get()`, an inherited field still
+  comes first, as in Salesforce.
+- **`glade check` and `glade test` refuse calls that do not compile in
+  Salesforce**: the closest method is private or protected in another class, two
+  methods of a class and its base class are equally close, `null` stands for two
+  different collection types, or an inner class calls an instance method of its
+  outer class.
+- They also refuse collections that Salesforce does not convert without a cast:
+  a `Set` with another element type, a `Map` with another key type and a `Map`
+  of `SObject` values for one of a record type, for example `Set<Id>` for
+  `Set<String>` or `Map<Id, Account>` for `Map<String, Account>`. A `List` may
+  still have a compatible element type, but `List<Object>` is no `List<String>`.
+- **`finally` runs when the `catch` body fails.** When a method call, a DML
+  statement or a system exception such as a division by zero ended the `catch`
+  body, Glade left out the `finally` block. Only a `throw` statement written in
+  the `catch` body reached it. The block now runs, and then the exception goes on
+  with its own message, line and stack trace. An exception, `return`, `break` or
+  `continue` in the `finally` block replaces it. Clean-up code in `finally` that
+  a test did not reach before can change that test's result.
+- **A field of a null record behind a static property throws.** When the getter of
+  a static property returns a null record, `Setup.owner.Name` now ends in a
+  `NullPointerException`, as in your org, also in the bind of a query. Glade gave
+  `null`. A null record that is a member of an object still reads as `null`.
+- **A failed assertion in the bind of a query ends the test.** A failed
+  assertion, or a limit, in a getter or method that a SOQL bind calls became a
+  `QueryException` that the test could catch.
+- **A getter that throws runs once.** In a call such as `Config.current.load()`
+  Glade read the property `current` again when its getter, or a constructor that
+  it calls, threw an exception. The `catch` block got the second exception, or
+  none at all if the second try worked. The same holds for a property that
+  returns `null` in the middle of a path, and for a property or method call in a
+  bind of SOQL and SOSL.
+
+### Speed
+
+- Large test suites run faster, with the same results. On a GitHub runner with two
+  processors, four of them take 36 to 62% less time than with v0.5.1. Eleven suites
+  need 26 to 65% fewer processor instructions.
+- Queries, saves and field reads work out once per object what a name means, and
+  once per query what it says about its rows.
+- Names of classes, methods and variables are looked up once per place in the
+  code, and the code behind a built-in method is found once.
+- The heap estimate is worked out only where a test can read it or can reach the
+  limit.
+- The description of a field is built once for all tests of a run that see the
+  same schema and rights.
+- `glade test` parses each class once when it loads a project.
+- A failed test run prints its org setup hint sooner in a large project. With
+  `--json` it writes its report before it searches the project for the hint.
+- `glade check`, and the check `glade test` makes before the first test, need
+  less CPU time in a large project.
+- A run with many workers can need more memory at its peak. One suite needed 3.4
+  instead of 2.4 GB with eight tests at a time on a fast machine. With two at a
+  time, four suites needed between 14% less and 16% more than before. Use a smaller
+  `--parallelism` on a machine with little memory.
+
+### Fixed
+
+- **Records that name each other no longer end the whole test run.** With two
+  accounts that are each other's `Parent`, `update` and the comparison of two
+  lists of them with `==` stopped v0.5.1 with "fatal error: stack overflow", and
+  no test of the run had a result. Both work now.
+- `Database.query(...)` as an argument where one method takes `List<SObject>`
+  and another a list of records no longer stops the check as ambiguous.
+- A save goes on with the records it was given. A trigger that added, removed,
+  replaced or reordered records of the list being saved could leave other records
+  with a wrong Id. In a save of more than 200 records, or with a refused row, the
+  list also lost what the trigger had written to its records, an error that it
+  had added to one of them included.
+- `insert record;`, where `record` is a property with a getter and a setter, reads
+  the property once and no longer calls its setter. The same goes for the other
+  DML statements and for a list.
+- A returned list shows what `finally` did to it. After
+  `try { return rows; } finally { rows.add(last); }` the caller now gets the list
+  with the added row. The same holds for a set and a map.
+- After `Database.rollback`, the field map of a standard object could lack most
+  of its fields. It needed a test class with `@TestSetup` and a single test
+  method, which used the object for the first time after the savepoint, through
+  an Id and a query. The map is complete again.
+- After a delete, a lookup field that pointed to the deleted record is null on every
+  record, also on child records that a master-detail cascade deleted with it, and an
+  undelete brings the value back, as in Salesforce.
+- Deleting a parent record fails with `DELETE_FAILED` when one child record blocks the
+  delete of another through a lookup that restricts deletion; Glade allowed that delete
+  when it reached the blocking child first.
+- A batch class with several `execute` methods runs the one that fits the records of
+  the chunk, as in Salesforce: accounts go to `List<Account>`, records of several
+  objects to `List<SObject>`. Before, chance decided. When none fits, the chunk runs
+  nothing.
+- `Flow.Interview` takes an input only under the exact name of the flow's variable
+  and ignores another spelling, as Salesforce does.
+- A flow element that finds records by its criteria goes through them in the order of
+  their Ids, as in Salesforce, also where a sort finds equal values. A Get Records
+  element for the first record without a sort returned any matching record.
+- A class with the name of a standard object, such as `Order`, is no longer
+  confused with the object after another class has read a child relationship of
+  `Schema.Order`. Glade could report an error in a correct class that it checked
+  later, or miss one.
+
+### The same result in every run
+
+- `Limits.getHeapSize()` gives the same figure when two classes have a static
+  field of the same name.
+- The Id of a published platform event no longer depends on the tests that ran
+  before.
+- An entry added to a `Compression.ZipWriter` without a time has the time that
+  `Datetime.now()` gives. It had the time of the computer.
+- A PDF with an embedded font has the same length in every run.
+- With one worker (`--parallelism 1`), a second `glade test` run, which takes the
+  project from the disk cache, gives the same field access as the first. It
+  refused a custom field of an installed package to four shipped profiles that
+  the first run allowed.
+
+### Known issues
+
+The [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
+describe these and older limits in full.
+
+- The local server answers REST describe and query requests at `v50.0` with
+  `unsupported API version`.
+- Background jobs of a `System.runAs` block, and external users, can see records
+  that Salesforce hides.
+- `glade test` refuses a trigger if one of its methods returns a value or declares
+  a variable with the name of a trigger variable. It lists the trigger under the
+  compile errors, runs the tests without it and ends with exit code 1. The v0.5.1
+  notes said wrongly that it shows no message.
+- A record whose lookup is set can show the parent record without a query.
+  Salesforce gives `null`, or an exception for a queried record.
+- A pending job that needs a service Glade does not have, such as Reports, can make
+  a test fail that passes in Salesforce.
+- After a save that Salesforce refuses, records in memory can keep an Id that does
+  not exist.
+
+### Release validation
+
+- 1,554 recorded Salesforce checks ran at each API version from 50.0 to 68.0.
+  None is open, and none that matched in v0.5.1 differs now.
+- The Apex tests of 11 private projects, about 33,800 tests, were compared with
+  v0.5.1. No test that passed fails now.
+- Eight large public test suites gave the same results as with v0.5.1, and the
+  tests of 103 public projects show no new failure.
+
 <a name="v051"></a>
 
 ## v0.5.1 - 2026-12-24

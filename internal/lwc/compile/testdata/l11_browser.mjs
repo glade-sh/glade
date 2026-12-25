@@ -48,11 +48,11 @@ const browser = await chromium.launch({
 });
 try {
   const values = {}, errors = {};
-  const context = await browser.newContext();
   const mutations = new Set(["createList", "updateList", "deleteList", "updateListPreferences"]);
   const reads = specs.filter(spec => !mutations.has(spec.adapter));
   const writes = specs.filter(spec => mutations.has(spec.adapter));
   async function observe(specs) {
+    const context = await browser.newContext(); // one per page: see browser_pages.mjs
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.name + ": " + error.message));
@@ -129,10 +129,10 @@ try {
         if (!initialized) initializationFailure = "local page initialization: " + failure;
       }
     }
-    await page.close();
+    await context.close();
   }
   // Each ?c__case navigation replaces the component, wireLast and module caches.
-  // The shared context has no cookie/storage/service-worker state used by rows.
+  // Rows use no cookie, storage or service-worker state.
   // Current prepare/list reads are read-only; next-page reads stay within a row.
   // Legacy null/empty prepare seeds under the server lock; its two pages stay two.
   // Org records, views/preferences and disk caches belong to this temp project.

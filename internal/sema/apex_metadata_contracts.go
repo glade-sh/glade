@@ -65,7 +65,7 @@ func (a *Analyzer) apexMetadataAdmissionDiagnostics(typ typesys.TypeSymbol, prog
 		}
 	}
 	checkField := func(name string, pos int) {
-		if _, isType := model.lookupName(name); isType {
+		if model.hasName(name) {
 			return
 		}
 		at := strings.LastIndexByte(name, '.')
@@ -74,7 +74,7 @@ func (a *Analyzer) apexMetadataAdmissionDiagnostics(typ typesys.TypeSymbol, prog
 		}
 		receiver, field := name[:at], name[at+1:]
 		receiverType := semaIRReceiverType(receiver, scope, model, typ.Name)
-		if receiverType == "" && strings.HasPrefix(strings.ToLower(receiver), "metadata.") {
+		if receiverType == "" && semaHasLowerPrefix(receiver, "metadata.") {
 			// C015 (with the valid R154 control): platform members can carry
 			// the local enum name, so the shared spelling gate does not resolve
 			// a fully qualified Metadata enum receiver. Resolve only that exact
@@ -85,7 +85,7 @@ func (a *Analyzer) apexMetadataAdmissionDiagnostics(typ typesys.TypeSymbol, prog
 				receiverType = receiver
 			}
 		}
-		if !strings.HasPrefix(strings.ToLower(receiverType), "metadata.") || strings.EqualFold(field, "class") {
+		if !semaHasLowerPrefix(receiverType, "metadata.") || strings.EqualFold(field, "class") {
 			return
 		}
 		if target, ok := model.lookupName(receiverType); !ok || !target.platform {
@@ -107,7 +107,7 @@ func (a *Analyzer) apexMetadataAdmissionDiagnostics(typ typesys.TypeSymbol, prog
 		if strings.HasPrefix(expr.Callee, "new:") {
 			name := strings.TrimPrefix(expr.Callee, "new:")
 			checkType(name, pos)
-			if target, ok := model.lookupName(name); ok && target.platform && (strings.HasPrefix(strings.ToLower(name), "metadata.") || strings.HasPrefix(strings.ToLower(name), "visualeditor.")) {
+			if target, ok := model.lookupName(name); ok && target.platform && (semaHasLowerPrefix(name, "metadata.") || strings.HasPrefix(strings.ToLower(name), "visualeditor.")) {
 				// C009/C010/C019 retain the platform namespace even when the
 				// lazy member view stores the symbol's local name.
 				displayName := target.name
@@ -148,7 +148,7 @@ func (a *Analyzer) apexMetadataAdmissionDiagnostics(typ typesys.TypeSymbol, prog
 					method = expr.Callee
 				}
 			}
-			if strings.HasPrefix(strings.ToLower(receiverType), "metadata.") && (strings.EqualFold(method, "clone") || strings.EqualFold(method, "addMetadata")) {
+			if semaHasLowerPrefix(receiverType, "metadata.") && (strings.EqualFold(method, "clone") || strings.EqualFold(method, "addMetadata")) {
 				args := irCallArgTypes(a, expr.Args, scope, model, typ.Name)
 				methods := resolveMemberMethods(model, receiverType, method)
 				if _, found, ambiguous := bestResolvedMemberByArgTypes(methods, args, model); !found && !ambiguous && len(methods) > 0 {

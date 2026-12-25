@@ -1,0 +1,313 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+HeapInTest.computedInFieldOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	50.0	n/a
+HeapInTest.computedInFieldOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	62.0	n/a
+HeapInTest.computedInFieldOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	67.0	n/a
+HeapInTest.computedInFieldOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	68.0	n/a
+HeapInTest.computedInFieldSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	50.0	n/a
+HeapInTest.computedInFieldSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	62.0	n/a
+HeapInTest.computedInFieldSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	67.0	n/a
+HeapInTest.computedInFieldSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	68.0	n/a
+HeapInTest.computedVariableInTwoRecordsOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 152 held 120	50.0	n/a
+HeapInTest.computedVariableInTwoRecordsOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 152 held 120	62.0	n/a
+HeapInTest.computedVariableInTwoRecordsOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 152 held 120	67.0	n/a
+HeapInTest.computedVariableInTwoRecordsOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 152 held 120	68.0	n/a
+HeapInTest.computedVariableInTwoRecordsSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 72 held 120	50.0	n/a
+HeapInTest.computedVariableInTwoRecordsSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 72 held 120	62.0	n/a
+HeapInTest.computedVariableInTwoRecordsSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 72 held 120	67.0	n/a
+HeapInTest.computedVariableInTwoRecordsSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 72 held 120	68.0	n/a
+HeapInTest.concatTwiceOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.concatTwiceOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.concatTwiceOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.concatTwiceOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.concatTwiceSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.concatTwiceSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.concatTwiceSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.concatTwiceSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.deserializedOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 159 held 80	50.0	n/a
+HeapInTest.deserializedOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 159 held 80	62.0	n/a
+HeapInTest.deserializedOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 159 held 80	67.0	n/a
+HeapInTest.deserializedOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 159 held 80	68.0	n/a
+HeapInTest.deserializedSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 159 held 80	50.0	n/a
+HeapInTest.deserializedSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 159 held 80	62.0	n/a
+HeapInTest.deserializedSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 159 held 80	67.0	n/a
+HeapInTest.deserializedSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 159 held 80	68.0	n/a
+HeapInTest.escapeTwiceOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 86 held 78	50.0	n/a
+HeapInTest.escapeTwiceOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 86 held 78	62.0	n/a
+HeapInTest.escapeTwiceOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 86 held 78	67.0	n/a
+HeapInTest.escapeTwiceOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 86 held 78	68.0	n/a
+HeapInTest.escapeTwiceSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 47 held 78	50.0	n/a
+HeapInTest.escapeTwiceSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 47 held 78	62.0	n/a
+HeapInTest.escapeTwiceSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 47 held 78	67.0	n/a
+HeapInTest.escapeTwiceSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 47 held 78	68.0	n/a
+HeapInTest.joinedLiteralsOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	50.0	n/a
+HeapInTest.joinedLiteralsOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	62.0	n/a
+HeapInTest.joinedLiteralsOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	67.0	n/a
+HeapInTest.joinedLiteralsOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	68.0	n/a
+HeapInTest.joinedLiteralsSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	50.0	n/a
+HeapInTest.joinedLiteralsSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	62.0	n/a
+HeapInTest.joinedLiteralsSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	67.0	n/a
+HeapInTest.joinedLiteralsSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	68.0	n/a
+HeapInTest.lineBreakTwiceOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	50.0	n/a
+HeapInTest.lineBreakTwiceOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	62.0	n/a
+HeapInTest.lineBreakTwiceOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	67.0	n/a
+HeapInTest.lineBreakTwiceOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	68.0	n/a
+HeapInTest.lineBreakTwiceSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	50.0	n/a
+HeapInTest.lineBreakTwiceSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	62.0	n/a
+HeapInTest.lineBreakTwiceSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	67.0	n/a
+HeapInTest.lineBreakTwiceSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	68.0	n/a
+HeapInTest.listOfComputedOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	50.0	n/a
+HeapInTest.listOfComputedOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	62.0	n/a
+HeapInTest.listOfComputedOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	67.0	n/a
+HeapInTest.listOfComputedOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	68.0	n/a
+HeapInTest.listOfComputedSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	50.0	n/a
+HeapInTest.listOfComputedSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	62.0	n/a
+HeapInTest.listOfComputedSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	67.0	n/a
+HeapInTest.listOfComputedSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 100 held 80	68.0	n/a
+HeapInTest.listOfLiteralsOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	50.0	n/a
+HeapInTest.listOfLiteralsOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	62.0	n/a
+HeapInTest.listOfLiteralsOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	67.0	n/a
+HeapInTest.listOfLiteralsOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	68.0	n/a
+HeapInTest.listOfLiteralsSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	50.0	n/a
+HeapInTest.listOfLiteralsSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	62.0	n/a
+HeapInTest.listOfLiteralsSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	67.0	n/a
+HeapInTest.listOfLiteralsSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	68.0	n/a
+HeapInTest.literalAndComputedOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.literalAndComputedOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.literalAndComputedOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.literalAndComputedOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.literalAndComputedSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.literalAndComputedSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.literalAndComputedSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.literalAndComputedSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.literalFieldAfterOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	50.0	n/a
+HeapInTest.literalFieldAfterOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	62.0	n/a
+HeapInTest.literalFieldAfterOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	67.0	n/a
+HeapInTest.literalFieldAfterOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	68.0	n/a
+HeapInTest.literalFieldAfterSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	50.0	n/a
+HeapInTest.literalFieldAfterSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	62.0	n/a
+HeapInTest.literalFieldAfterSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	67.0	n/a
+HeapInTest.literalFieldAfterSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	68.0	n/a
+HeapInTest.literalFieldBeforeOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	50.0	n/a
+HeapInTest.literalFieldBeforeOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	62.0	n/a
+HeapInTest.literalFieldBeforeOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	67.0	n/a
+HeapInTest.literalFieldBeforeOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	68.0	n/a
+HeapInTest.literalFieldBeforeSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	50.0	n/a
+HeapInTest.literalFieldBeforeSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	62.0	n/a
+HeapInTest.literalFieldBeforeSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	67.0	n/a
+HeapInTest.literalFieldBeforeSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	68.0	n/a
+HeapInTest.literalTwiceOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	50.0	n/a
+HeapInTest.literalTwiceOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	62.0	n/a
+HeapInTest.literalTwiceOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	67.0	n/a
+HeapInTest.literalTwiceOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	68.0	n/a
+HeapInTest.literalTwiceSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	50.0	n/a
+HeapInTest.literalTwiceSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	62.0	n/a
+HeapInTest.literalTwiceSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	67.0	n/a
+HeapInTest.literalTwiceSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	68.0	n/a
+HeapInTest.mapKeysOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 130 held 90	50.0	n/a
+HeapInTest.mapKeysOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 130 held 90	62.0	n/a
+HeapInTest.mapKeysOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 130 held 90	67.0	n/a
+HeapInTest.mapKeysOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 130 held 90	68.0	n/a
+HeapInTest.mapKeysSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 89 held 90	50.0	n/a
+HeapInTest.mapKeysSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 89 held 90	62.0	n/a
+HeapInTest.mapKeysSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 89 held 90	67.0	n/a
+HeapInTest.mapKeysSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 89 held 90	68.0	n/a
+HeapInTest.nothing	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 8	50.0	n/a
+HeapInTest.nothing	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 8	62.0	n/a
+HeapInTest.nothing	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 8	67.0	n/a
+HeapInTest.nothing	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 8	68.0	n/a
+HeapInTest.oneTextTwoVariablesOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	50.0	n/a
+HeapInTest.oneTextTwoVariablesOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	62.0	n/a
+HeapInTest.oneTextTwoVariablesOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	67.0	n/a
+HeapInTest.oneTextTwoVariablesOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	68.0	n/a
+HeapInTest.oneTextTwoVariablesSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	50.0	n/a
+HeapInTest.oneTextTwoVariablesSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	62.0	n/a
+HeapInTest.oneTextTwoVariablesSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	67.0	n/a
+HeapInTest.oneTextTwoVariablesSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	68.0	n/a
+HeapInTest.queriedAndLiteralOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 126 held 82	50.0	n/a
+HeapInTest.queriedAndLiteralOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 126 held 82	62.0	n/a
+HeapInTest.queriedAndLiteralOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 126 held 82	67.0	n/a
+HeapInTest.queriedAndLiteralOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 126 held 82	68.0	n/a
+HeapInTest.queriedAndLiteralSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 126 held 82	50.0	n/a
+HeapInTest.queriedAndLiteralSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 126 held 82	62.0	n/a
+HeapInTest.queriedAndLiteralSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 126 held 82	67.0	n/a
+HeapInTest.queriedAndLiteralSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 126 held 82	68.0	n/a
+HeapInTest.queriedTwoRowsOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 174 held 82	50.0	n/a
+HeapInTest.queriedTwoRowsOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 174 held 82	62.0	n/a
+HeapInTest.queriedTwoRowsOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 174 held 82	67.0	n/a
+HeapInTest.queriedTwoRowsOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 174 held 82	68.0	n/a
+HeapInTest.queriedTwoRowsSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 174 held 82	50.0	n/a
+HeapInTest.queriedTwoRowsSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 174 held 82	62.0	n/a
+HeapInTest.queriedTwoRowsSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 174 held 82	67.0	n/a
+HeapInTest.queriedTwoRowsSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 174 held 82	68.0	n/a
+HeapInTest.repeatTwiceOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.repeatTwiceOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.repeatTwiceOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.repeatTwiceOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.repeatTwiceSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.repeatTwiceSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.repeatTwiceSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.repeatTwiceSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.substringsOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.substringsOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.substringsOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.substringsOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.substringsSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.substringsSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.substringsSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.substringsSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.toUpperOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.toUpperOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.toUpperOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.toUpperOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.toUpperSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	50.0	n/a
+HeapInTest.toUpperSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	62.0	n/a
+HeapInTest.toUpperSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	67.0	n/a
+HeapInTest.toUpperSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	68.0	n/a
+HeapInTest.twoRecordsOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	50.0	n/a
+HeapInTest.twoRecordsOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	62.0	n/a
+HeapInTest.twoRecordsOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	67.0	n/a
+HeapInTest.twoRecordsOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	68.0	n/a
+HeapInTest.twoRecordsSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	50.0	n/a
+HeapInTest.twoRecordsSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	62.0	n/a
+HeapInTest.twoRecordsSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	67.0	n/a
+HeapInTest.twoRecordsSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	68.0	n/a
+HeapInTest.variableAndTwoRecordsOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 155 held 123	50.0	n/a
+HeapInTest.variableAndTwoRecordsOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 155 held 123	62.0	n/a
+HeapInTest.variableAndTwoRecordsOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 155 held 123	67.0	n/a
+HeapInTest.variableAndTwoRecordsOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 155 held 123	68.0	n/a
+HeapInTest.variableAndTwoRecordsSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 73 held 123	50.0	n/a
+HeapInTest.variableAndTwoRecordsSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 73 held 123	62.0	n/a
+HeapInTest.variableAndTwoRecordsSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 73 held 123	67.0	n/a
+HeapInTest.variableAndTwoRecordsSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 73 held 123	68.0	n/a
+HeapInTest.variableInFieldOther	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	50.0	n/a
+HeapInTest.variableInFieldOther	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	62.0	n/a
+HeapInTest.variableInFieldOther	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	67.0	n/a
+HeapInTest.variableInFieldOther	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	68.0	n/a
+HeapInTest.variableInFieldSame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	50.0	n/a
+HeapInTest.variableInFieldSame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	62.0	n/a
+HeapInTest.variableInFieldSame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	67.0	n/a
+HeapInTest.variableInFieldSame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	68.0	n/a
+HeapT.computedTwice	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nfirst: 198\nsecond: 48\nheld: 80	50.0	n/a
+HeapT.computedTwice	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nfirst: 198\nsecond: 48\nheld: 80	62.0	n/a
+HeapT.computedTwice	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nfirst: 198\nsecond: 48\nheld: 80	67.0	n/a
+HeapT.computedTwice	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nfirst: 198\nsecond: 48\nheld: 80	68.0	n/a
+HeapT.inClass1	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nrepeatTwice: same 88 other 88\nconcatTwice: same 88 other 88\nliteralAndComputed: same 88 other 88\nliteralTwice: same 49 other 90\noneTextTwoVariables: same 49 other 90\nescapeTwice: same 47 other 86\nlineBreakTwice: same 49 other 90	50.0	n/a
+HeapT.inClass1	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nrepeatTwice: same 88 other 88\nconcatTwice: same 88 other 88\nliteralAndComputed: same 88 other 88\nliteralTwice: same 49 other 90\noneTextTwoVariables: same 49 other 90\nescapeTwice: same 47 other 86\nlineBreakTwice: same 49 other 90	62.0	n/a
+HeapT.inClass1	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nrepeatTwice: same 88 other 88\nconcatTwice: same 88 other 88\nliteralAndComputed: same 88 other 88\nliteralTwice: same 49 other 90\noneTextTwoVariables: same 49 other 90\nescapeTwice: same 47 other 86\nlineBreakTwice: same 49 other 90	67.0	n/a
+HeapT.inClass1	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nrepeatTwice: same 88 other 88\nconcatTwice: same 88 other 88\nliteralAndComputed: same 88 other 88\nliteralTwice: same 49 other 90\noneTextTwoVariables: same 49 other 90\nescapeTwice: same 47 other 86\nlineBreakTwice: same 49 other 90	68.0	n/a
+HeapT.inClass2	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nliteralFieldAfter: same 61 other 102\nliteralFieldBefore: same 61 other 102\nvariableInField: same 61 other 102\ntwoRecords: same 114 other 114\nvariableAndTwoRecords: same 73 other 155\ncomputedVariableInTwoRecords: same 72 other 152\njoinedLiterals: same 49 other 90	50.0	n/a
+HeapT.inClass2	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nliteralFieldAfter: same 61 other 102\nliteralFieldBefore: same 61 other 102\nvariableInField: same 61 other 102\ntwoRecords: same 114 other 114\nvariableAndTwoRecords: same 73 other 155\ncomputedVariableInTwoRecords: same 72 other 152\njoinedLiterals: same 49 other 90	62.0	n/a
+HeapT.inClass2	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nliteralFieldAfter: same 61 other 102\nliteralFieldBefore: same 61 other 102\nvariableInField: same 61 other 102\ntwoRecords: same 114 other 114\nvariableAndTwoRecords: same 73 other 155\ncomputedVariableInTwoRecords: same 72 other 152\njoinedLiterals: same 49 other 90	67.0	n/a
+HeapT.inClass2	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nliteralFieldAfter: same 61 other 102\nliteralFieldBefore: same 61 other 102\nvariableInField: same 61 other 102\ntwoRecords: same 114 other 114\nvariableAndTwoRecords: same 73 other 155\ncomputedVariableInTwoRecords: same 72 other 152\njoinedLiterals: same 49 other 90	68.0	n/a
+HeapT.inClass3	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncomputedInField: same 100 other 100\nlistOfLiterals: same 61 other 102\nlistOfComputed: same 100 other 100\nmapKeys: same 89 other 130\ntoUpper: same 88 other 88\nsubstrings: same 88 other 88\ndeserialized: same 159 other 96	50.0	n/a
+HeapT.inClass3	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncomputedInField: same 100 other 100\nlistOfLiterals: same 61 other 102\nlistOfComputed: same 100 other 100\nmapKeys: same 89 other 130\ntoUpper: same 88 other 88\nsubstrings: same 88 other 88\ndeserialized: same 159 other 96	62.0	n/a
+HeapT.inClass3	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncomputedInField: same 100 other 100\nlistOfLiterals: same 61 other 102\nlistOfComputed: same 100 other 100\nmapKeys: same 89 other 130\ntoUpper: same 88 other 88\nsubstrings: same 88 other 88\ndeserialized: same 159 other 96	67.0	n/a
+HeapT.inClass3	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ncomputedInField: same 100 other 100\nlistOfLiterals: same 61 other 102\nlistOfComputed: same 100 other 100\nmapKeys: same 89 other 130\ntoUpper: same 88 other 88\nsubstrings: same 88 other 88\ndeserialized: same 159 other 96	68.0	n/a
+HeapT.inClass4	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nqueriedAndLiteral: same 126 other 126\nqueriedTwoRows: same 174 other 174	50.0	n/a
+HeapT.inClass4	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nqueriedAndLiteral: same 126 other 126\nqueriedTwoRows: same 174 other 174	62.0	n/a
+HeapT.inClass4	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nqueriedAndLiteral: same 126 other 126\nqueriedTwoRows: same 174 other 174	67.0	n/a
+HeapT.inClass4	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nqueriedAndLiteral: same 126 other 126\nqueriedTwoRows: same 174 other 174	68.0	n/a
+HeapT.loopComputed1	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 68 held 1	50.0	n/a
+HeapT.loopComputed1	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 68 held 1	62.0	n/a
+HeapT.loopComputed1	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 68 held 1	67.0	n/a
+HeapT.loopComputed1	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 68 held 1	68.0	n/a
+HeapT.loopComputed20	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 904 held 20	50.0	n/a
+HeapT.loopComputed20	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 904 held 20	62.0	n/a
+HeapT.loopComputed20	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 904 held 20	67.0	n/a
+HeapT.loopComputed20	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 904 held 20	68.0	n/a
+HeapT.loopEscaped1	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 67 held 1	50.0	n/a
+HeapT.loopEscaped1	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 67 held 1	62.0	n/a
+HeapT.loopEscaped1	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 67 held 1	67.0	n/a
+HeapT.loopEscaped1	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 67 held 1	68.0	n/a
+HeapT.loopEscaped20	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 143 held 20	50.0	n/a
+HeapT.loopEscaped20	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 143 held 20	62.0	n/a
+HeapT.loopEscaped20	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 143 held 20	67.0	n/a
+HeapT.loopEscaped20	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 143 held 20	68.0	n/a
+HeapT.loopPlain1	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 69 held 1	50.0	n/a
+HeapT.loopPlain1	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 69 held 1	62.0	n/a
+HeapT.loopPlain1	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 69 held 1	67.0	n/a
+HeapT.loopPlain1	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 69 held 1	68.0	n/a
+HeapT.loopPlain20	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 145 held 20	50.0	n/a
+HeapT.loopPlain20	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 145 held 20	62.0	n/a
+HeapT.loopPlain20	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 145 held 20	67.0	n/a
+HeapT.loopPlain20	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nloop: 145 held 20	68.0	n/a
+HeapT.loops	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nescaped: 1 pass 55, 20 passes 131, 40 passes 211\nplain: 1 pass 57, 20 passes 133, 40 passes 213\ncomputed: 1 pass 56, 20 passes 892, 40 passes 1772\nnumber: 1 pass 56, 20 passes 892, 40 passes 1772\nnull: 1 pass 16, 20 passes 92, 40 passes 172	50.0	n/a
+HeapT.loops	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nescaped: 1 pass 55, 20 passes 131, 40 passes 211\nplain: 1 pass 57, 20 passes 133, 40 passes 213\ncomputed: 1 pass 56, 20 passes 892, 40 passes 1772\nnumber: 1 pass 56, 20 passes 892, 40 passes 1772\nnull: 1 pass 16, 20 passes 92, 40 passes 172	62.0	n/a
+HeapT.loops	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nescaped: 1 pass 55, 20 passes 131, 40 passes 211\nplain: 1 pass 57, 20 passes 133, 40 passes 213\ncomputed: 1 pass 56, 20 passes 892, 40 passes 1772\nnumber: 1 pass 56, 20 passes 892, 40 passes 1772\nnull: 1 pass 16, 20 passes 92, 40 passes 172	67.0	n/a
+HeapT.loops	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nescaped: 1 pass 55, 20 passes 131, 40 passes 211\nplain: 1 pass 57, 20 passes 133, 40 passes 213\ncomputed: 1 pass 56, 20 passes 892, 40 passes 1772\nnumber: 1 pass 56, 20 passes 892, 40 passes 1772\nnull: 1 pass 16, 20 passes 92, 40 passes 172	68.0	n/a
+HeapT.staticAndField	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nsame text: 20\nother text: 61\nthe static itself: 20\nheld: 123	50.0	n/a
+HeapT.staticAndField	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nsame text: 20\nother text: 61\nthe static itself: 20\nheld: 123	62.0	n/a
+HeapT.staticAndField	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nsame text: 20\nother text: 61\nthe static itself: 20\nheld: 123	67.0	n/a
+HeapT.staticAndField	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nsame text: 20\nother text: 61\nthe static itself: 20\nheld: 123	68.0	n/a
+HeapT.twoClasses	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none class: 49\nthe other, same text: 8\nother text instead: 49	50.0	n/a
+HeapT.twoClasses	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none class: 49\nthe other, same text: 8\nother text instead: 49	62.0	n/a
+HeapT.twoClasses	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none class: 49\nthe other, same text: 8\nother text instead: 49	67.0	n/a
+HeapT.twoClasses	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none class: 49\nthe other, same text: 8\nother text instead: 49	68.0	n/a
+HeapT.twoMethods	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nfirst: 199\nsecond method, same text: 8\nthird method, other text: 49\nfirst method again: 8\nheld: 164	50.0	n/a
+HeapT.twoMethods	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nfirst: 199\nsecond method, same text: 8\nthird method, other text: 49\nfirst method again: 8\nheld: 164	62.0	n/a
+HeapT.twoMethods	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nfirst: 199\nsecond method, same text: 8\nthird method, other text: 49\nfirst method again: 8\nheld: 164	67.0	n/a
+HeapT.twoMethods	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nfirst: 199\nsecond method, same text: 8\nthird method, other text: 49\nfirst method again: 8\nheld: 164	68.0	n/a
+escapeTwiceOther	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 86 held 78	n/a	n/a
+escapeTwiceOther	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 86 held 78	n/a	n/a
+escapeTwiceOther	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 86 held 78	n/a	n/a
+escapeTwiceOther	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 86 held 78	n/a	n/a
+escapeTwiceSame	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 47 held 78	n/a	n/a
+escapeTwiceSame	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 47 held 78	n/a	n/a
+escapeTwiceSame	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 47 held 78	n/a	n/a
+escapeTwiceSame	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 47 held 78	n/a	n/a
+listOfLiteralsOther	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	n/a	n/a
+listOfLiteralsOther	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	n/a	n/a
+listOfLiteralsOther	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	n/a	n/a
+listOfLiteralsOther	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	n/a	n/a
+listOfLiteralsSame	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	n/a	n/a
+listOfLiteralsSame	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	n/a	n/a
+listOfLiteralsSame	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	n/a	n/a
+listOfLiteralsSame	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	n/a	n/a
+literalAndComputedOther	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+literalAndComputedOther	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+literalAndComputedOther	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+literalAndComputedOther	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+literalAndComputedSame	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+literalAndComputedSame	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+literalAndComputedSame	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+literalAndComputedSame	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+literalFieldAfterOther	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	n/a	n/a
+literalFieldAfterOther	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	n/a	n/a
+literalFieldAfterOther	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	n/a	n/a
+literalFieldAfterOther	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 102 held 82	n/a	n/a
+literalFieldAfterSame	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	n/a	n/a
+literalFieldAfterSame	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	n/a	n/a
+literalFieldAfterSame	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	n/a	n/a
+literalFieldAfterSame	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 61 held 82	n/a	n/a
+literalTwiceOther	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	n/a	n/a
+literalTwiceOther	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	n/a	n/a
+literalTwiceOther	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	n/a	n/a
+literalTwiceOther	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	n/a	n/a
+literalTwiceSame	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	n/a	n/a
+literalTwiceSame	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	n/a	n/a
+literalTwiceSame	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	n/a	n/a
+literalTwiceSame	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	n/a	n/a
+oneTextTwoVariablesOther	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	n/a	n/a
+oneTextTwoVariablesOther	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	n/a	n/a
+oneTextTwoVariablesOther	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	n/a	n/a
+oneTextTwoVariablesOther	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 90 held 82	n/a	n/a
+oneTextTwoVariablesSame	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	n/a	n/a
+oneTextTwoVariablesSame	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	n/a	n/a
+oneTextTwoVariablesSame	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	n/a	n/a
+oneTextTwoVariablesSame	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 49 held 82	n/a	n/a
+repeatTwiceOther	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+repeatTwiceOther	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+repeatTwiceOther	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+repeatTwiceOther	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+repeatTwiceSame	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+repeatTwiceSame	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+repeatTwiceSame	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+repeatTwiceSame	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 88 held 80	n/a	n/a
+twoRecordsOther	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	n/a	n/a
+twoRecordsOther	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	n/a	n/a
+twoRecordsOther	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	n/a	n/a
+twoRecordsOther	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	n/a	n/a
+twoRecordsSame	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	n/a	n/a
+twoRecordsSame	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	n/a	n/a
+twoRecordsSame	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	n/a	n/a
+twoRecordsSame	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nbytes: 114 held 82	n/a	n/a

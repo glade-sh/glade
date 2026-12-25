@@ -891,8 +891,10 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		SavedAPIVersion:     trigger.SavedAPIVersion,
 		triggerLocalMethods: trigger.LocalMethods,
 		isTrigger:           true,
+		triggerObject:       trigger.Object,
 	}
 	vm.currentTrigger = true
+	vm.typeContextNow = nil
 	vm.eventBusTriggerContext = nil
 	if hasSuffixFold(trigger.Object, "__e") {
 		replayIDs := make(map[string]struct{}, len(records))
@@ -912,6 +914,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	if vm.currentNamespace != "" {
 		vm.activeTriggerNamespaces = append(vm.activeTriggerNamespaces, vm.currentNamespace)
 	}
+	vm.typeContextNow = nil
 	vm.callStack = append(vm.callStack, callFrame{Symbol: trigger.Name, File: trigger.File, Line: trigger.Line, Column: trigger.Column, APIVersion: trigger.APIVersion, SharingMode: "without sharing", trigger: true})
 	frameHeap := heapFrameCost(trigger.APIVersion)
 	vm.heapFrameTotal += frameHeap
@@ -932,6 +935,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		vm.currentNamespace = callerNamespace
 		vm.currentMethod = callerMethod
 		vm.currentTrigger = callerTrigger
+		vm.typeContextNow = nil
 		vm.eventBusTriggerContext = callerEventBusContext
 		vm.currentStatement = callerStatement
 		vm.currentSource = callerSource
@@ -1254,11 +1258,13 @@ type dmlTriggerPass struct {
 	operationSize int
 	rowOffset     int
 	mixedInsert   bool
+	// callers has the caller's record for each row of a dmlInputCopy.
+	callers map[*Value]Value
 }
 
 const tooManyPartialRetries = "Too many retries of batch save in the presence of Apex triggers with failures: when triggers are present partial save requires that some subset of rows save without any errors in order to avoid inconsistent side effects from those triggers. Number of retries: 2"
 
-func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, results []dml.Result, rollback vmDMLRollbackPoint, pass dmlTriggerPass) ([]dml.Result, error) {
+func (vm *VM) retryPartialTriggerDML(op string, input dmlInputCopy, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, results []dml.Result, rollback vmDMLRollbackPoint, pass dmlTriggerPass) ([]dml.Result, error) {
 	// Complete the first trigger cycle,
 	// roll back its writes, then rerun both events on the surviving inputs.
 	// Apex static observations remain visible across these storage rollbacks.
@@ -1285,14 +1291,17 @@ func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField str
 	// A partial trigger failure with survivors necessarily has a list input.
 	// Detach its shape while retaining row references, so retry Id writes update
 	// caller aliases without replacing their full list with the survivor list.
-	next := input
+	next := input.value
 	next.Ref = 0
-	next.List = make([]Value, 0, len(input.List))
-	for i, row := range input.List {
+	next.List = make([]Value, 0, len(input.value.List))
+	callers := make([]Value, 0, len(input.callers))
+	for i, row := range input.value.List {
 		if i < len(results) && results[i].Success {
 			next.List = append(next.List, row)
+			callers = append(callers, input.callers[i])
 		}
 	}
+	pass.callers = callersByRow(next.List, callers)
 	pass.attempt++
 	retried, err := vm.applyDMLWithAccessPolicy(op, next, false, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, pass)
 	if err != nil {
@@ -1370,7 +1379,9 @@ func (vm *VM) hasCrossRunInsertParentReference(records []storage.Record, targets
 func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, chunkEnds []int, chunkSize int, allOrNone bool, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, pass dmlTriggerPass) ([]dml.Result, error) {
 	// Only insert/update split here, and each
 	// chunk completes its before/after cycle before the next chunk begins.
-	input := vm.snapshotTriggerDMLInput(value, targets)
+	copied := copyDMLInput(value, targets, pass)
+	input := copied.value
+	pass.callers = callersByRow(input.List, copied.callers)
 	rollback := vm.beginDMLRollbackPoint(true, false)
 	defer vm.finishDMLRollbackPoint(rollback)
 	results := make([]dml.Result, 0, len(input.List))

@@ -176,7 +176,7 @@ func (vm *VM) declaredExpressionType(expr ir.Expr) string {
 			}
 		}
 		if found && !ambiguous {
-			return vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(target), target.ReturnType)
+			return vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&target), target.ReturnType)
 		}
 	}
 	return ""

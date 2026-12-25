@@ -78,7 +78,7 @@ func reportsEnumStringValue(typeName string, value Value) Value {
 	if value.Kind != ValueString {
 		return value
 	}
-	generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName))
+	generated, ok := lookupGeneratedPlatformTypeNamed(typeName)
 	if !ok {
 		return Null
 	}

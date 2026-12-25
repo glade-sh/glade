@@ -1,0 +1,19 @@
+id	line	apis	native	glade
+JobLaterT.byDirect	seen	50.0 62.0 67.0 68.0	job abj abj same true held abj true; after: abj	job aj a same false held ab false; after: ab
+JobLaterT.byDirectLoud	in the job	50.0 62.0 67.0 68.0	job abj abj same true held abj true;	job aj a same false held ab false;
+JobLaterT.byOtherUser	seen	50.0 62.0 67.0 68.0	job abj abj same true held abj true; after: abj	job aj a same false held ab false; after: ab
+JobLaterT.byOtherUserLoud	in the job	50.0 62.0 67.0 68.0	job abj abj same true held abj true;	job aj a same false held ab false;
+JobLaterT.byQueueableLoud	in the job	50.0 62.0 67.0 68.0	job abj abj same true held abj true;	job aj a same false held ab false;
+JobLaterT.bySameUser	seen	50.0 62.0 67.0 68.0	job abj abj same true held abj true; after: abj	job aj a same false held ab false; after: ab
+JobLaterT.bySameUserLoud	in the job	50.0 62.0 67.0 68.0	job abj abj same true held abj true;	job aj a same false held ab false;
+JobLaterT.byScheduleLoud	in the job	50.0 62.0 67.0 68.0	job abj abj same true held abj true;	job aj a same false held ab false;
+JobLaterT.byTrigger	seen	50.0 62.0 67.0 68.0	job abj abj same true held abj true; after: abj	job aj a same false held ab false; after: ab
+JobLaterT.byTriggerLoud	in the job	50.0 62.0 67.0 68.0	job abj abj same true held abj true;	job aj a same false held ab false;
+JobLaterT.noStopTest	in the job	50.0 62.0 67.0 68.0	job abj abj same true held abj true;	job aj a same false held ab false;
+JobLaterT.noStopTestTrigger	in the job	50.0 62.0 67.0 68.0	job abj abj same true held abj true;	job aj a same false held ab false;
+JobT.future	caller	50.0 62.0 67.0 68.0	abcj abcj rc	abc abc rc
+JobT.future	seen	50.0 62.0 67.0 68.0	job [abcj abcj same true static abcj true]	job [aj a same false static abc false]
+JobT.realFuture	caller	50.0 62.0 67.0 68.0	abj	ab
+JobT.realFuture	future	50.0 62.0 67.0 68.0	abj abj same true	aj a same false
+JobT.realSchedule	schedule	50.0 62.0 67.0 68.0	aj aj same true	aj a same false
+JobT.schedule	seen	50.0 62.0 67.0 68.0	job [aj aj aj rj rj same truetruetruetrue static abc false]	job [aj a a rj r same falsefalsefalsefalse static abc false]

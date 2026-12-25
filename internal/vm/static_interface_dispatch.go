@@ -25,7 +25,7 @@ func (vm *VM) observedStaticInterfaceImplementation(receiver Value, surface, can
 	runtimeType := runtimeObjectType(receiver)
 	implementation, ok := vm.lookupClass(runtimeType)
 	if !ok || implementation.IsInterface || implementation.IsAbstract || implementation.PlatformType || implementation.Namespace != "" ||
-		!strings.EqualFold(candidate.ClassName, runtimeType) || !vm.typeMatches(runtimeType, contract.Name, make(map[string]bool)) {
+		!strings.EqualFold(candidate.ClassName, runtimeType) || !vm.typeMatches(runtimeType, contract.Name, nil) {
 		return false
 	}
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)

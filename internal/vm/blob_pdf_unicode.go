@@ -3,6 +3,7 @@ package vm
 import (
 	"crypto/rand"
 	_ "embed"
+	byteorder "encoding/binary"
 	"fmt"
 	"slices"
 	"strings"
@@ -88,6 +89,7 @@ func (subset pdfUnicodeSubset) objects(type0, next int) ([]pdfObject, error) {
 		return nil, err
 	}
 	data := typeface.Write()
+	pdfFontKeepTime(data, typeface.Tables["head"])
 	tag := make([]byte, 6)
 	rand.Read(tag)
 	for i := range tag {
@@ -112,6 +114,31 @@ func (subset pdfUnicodeSubset) objects(type0, next int) ([]pdfObject, error) {
 		pdfFlateObject(program, fmt.Sprintf("/Length1 %d", len(data)), data),
 		pdfFlateObject(unicodeMap, "", subset.toUnicode()),
 	}, nil
+}
+
+// pdfFontKeepTime puts the modification time of the bundled font back into a
+// written subset. The writer replaces it with the time of the computer, which
+// gave one text PDFs of different length from one second to the next.
+func pdfFontKeepTime(data, head []byte) {
+	sum := func(words []byte) (sum uint32) {
+		for i := 0; i < len(words); i += 4 {
+			sum += byteorder.BigEndian.Uint32(words[i:])
+		}
+		return sum
+	}
+	for i := range int(byteorder.BigEndian.Uint16(data[4:])) {
+		record := data[12+i*16:]
+		if string(record[:4]) != "head" {
+			continue
+		}
+		offset, length := byteorder.BigEndian.Uint32(record[8:]), byteorder.BigEndian.Uint32(record[12:])
+		table := data[offset : offset+(length+3)&^3]
+		copy(table[28:36], head[28:36])
+		// Both checksums are taken while the adjustment is zero.
+		clear(table[8:12])
+		byteorder.BigEndian.PutUint32(record[4:], sum(table))
+		byteorder.BigEndian.PutUint32(table[8:], 0xB1B0AFBA-sum(data))
+	}
 }
 
 func (subset pdfUnicodeSubset) toUnicode() []byte {

@@ -1,12 +1,21 @@
 package dml
 
 import (
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, ctx *deleteContext) error {
+// validateDeleteReferences refuses a delete that a restricting lookup forbids.
+// seen holds what this cascade has deleted: a custom lookup between two children
+// of one parent restricts the delete of the parent, whichever child goes first. A
+// record above the target in the cascade does not count. It is deleted first, and
+// no captured row has one that restricts the delete of its own detail.
+//
+// NATIVE cascade_delete_lookups/org.tsv, CasRows.restricted at 50.0, 62.0, 67.0 and 68.0.
+func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, seen map[string]bool, ctx *deleteContext, cascadeParent *cascadeDeleteParent) error {
 	account := strings.EqualFold(objectName, "Account")
 	if account {
 		if err := e.validateAccountDeleteChildren(id); err != nil {
@@ -23,7 +32,8 @@ func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, ctx 
 		for _, childID := range childrenByParent[deleteRelationIndexKey(relation, id)] {
 			childObject := e.Org.Objects[relation.childObject]
 			childRecord, ok := childObject.Records[childID]
-			if !ok || childRecord.System.IsDeleted {
+			if !ok || childRecord.System.IsDeleted && !(customLookup(relation) && seen[relation.childObject+":"+string(childID)] &&
+				!e.aboveInCascade(cascadeParent, relation.childObject, childID)) {
 				continue
 			}
 			if account && accountDeleteCascades(relation.childObject, relation.field, childRecord) {
@@ -35,6 +45,29 @@ func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, ctx 
 		}
 	}
 	return nil
+}
+
+// aboveInCascade reports that the cascade reached the target through this record.
+func (e *Engine) aboveInCascade(parent *cascadeDeleteParent, objectName string, id storage.ID) bool {
+	for parent != nil {
+		if parent.object == objectName && parent.id == id {
+			return true
+		}
+		above := e.Org.Objects[parent.object].Records[parent.id].System
+		if above.CascadeDeletedByID == "" {
+			return false
+		}
+		parent = &cascadeDeleteParent{object: above.CascadeDeletedByObject, id: above.CascadeDeletedByID}
+	}
+	return false
+}
+
+func customLookup(relation deleteRelation) bool {
+	return hasCustomSuffix(relation.childObject) && hasCustomSuffix(relation.field)
+}
+
+func hasCustomSuffix(name string) bool {
+	return len(name) > 3 && strings.EqualFold(name[len(name)-3:], "__c")
 }
 
 // A logged EmailMessage owns its Task through the ActivityId on the message.
@@ -146,7 +179,14 @@ type cascadeParent struct {
 // restoreCascadeDeletedChildren restores what the delete of a record took with
 // it. A child of two parents that come back together waits until both are
 // active, also when they are on different branches (cascade_undelete r1 rows).
+// The lookups to the record and to all of these children have their values again.
 func (e *Engine) restoreCascadeDeletedChildren(objectName string, id storage.ID) {
+	active := map[string]map[storage.ID]bool{objectName: {deleteReferenceID(id): true}}
+	defer func() {
+		for _, restoredObject := range slices.Sorted(maps.Keys(active)) {
+			e.restoreDeletedParentReferences(restoredObject, active[restoredObject])
+		}
+	}()
 	parents := []cascadeParent{{objectName, id}}
 	for restored := true; restored; {
 		restored = false
@@ -154,6 +194,12 @@ func (e *Engine) restoreCascadeDeletedChildren(objectName string, id storage.ID)
 		for i := 0; i < len(parents); i++ {
 			children, waits := e.restoreCascadeDeletedRelations(parents[i].object, parents[i].id)
 			parents = append(parents, children...)
+			for _, child := range children {
+				if active[child.object] == nil {
+					active[child.object] = map[storage.ID]bool{}
+				}
+				active[child.object][deleteReferenceID(child.id)] = true
+			}
 			restored = restored || len(children) > 0
 			if waits {
 				waiting = append(waiting, parents[i])
@@ -189,10 +235,15 @@ func (e *Engine) restoreCascadeDeletedRelations(objectName string, id storage.ID
 			candidates = map[storage.ID]storage.Record{taskID: task}
 		}
 		changed := false
+		var deleted []storage.ID
 		for childID, child := range candidates {
-			if !child.System.IsDeleted || child.System.RecycleBinEmptied || !strings.EqualFold(child.System.CascadeDeletedByObject, objectName) || !storage.IDsEqual(child.System.CascadeDeletedByID, id) {
-				continue
+			if child.System.IsDeleted && !child.System.RecycleBinEmptied && strings.EqualFold(child.System.CascadeDeletedByObject, objectName) && storage.IDsEqual(child.System.CascadeDeletedByID, id) {
+				deleted = append(deleted, childID)
 			}
+		}
+		slices.Sort(deleted)
+		for _, childID := range deleted {
+			child := candidates[childID]
 			if !linkedActivity {
 				value, ok := child.GetField(relation.field)
 				if !ok || !storage.IDsEqual(idFromStorageValue(value), id) {
@@ -301,7 +352,20 @@ func (e *Engine) buildDeleteContext() *deleteContext {
 			}
 		}
 	}
+	for _, byParent := range []map[string][]deleteRelation{ctx.restrictedByParent, ctx.cascadeByParent, ctx.setNullByParent} {
+		for _, relations := range byParent {
+			sortDeleteRelations(relations)
+		}
+	}
 	return ctx
+}
+
+// sortDeleteRelations puts relations that were found by a walk over the org's
+// objects in a fixed order: by child object, and within one object as declared.
+// The order decides which relation an error names.
+func sortDeleteRelations(relations []deleteRelation) []deleteRelation {
+	slices.SortStableFunc(relations, func(a, b deleteRelation) int { return strings.Compare(a.childObject, b.childObject) })
+	return relations
 }
 
 func (e *Engine) restrictedDeleteRelations(objectName string, ctx *deleteContext) []deleteRelation {
@@ -319,7 +383,7 @@ func (e *Engine) restrictedDeleteRelations(objectName string, ctx *deleteContext
 			}
 		}
 	}
-	return out
+	return sortDeleteRelations(out)
 }
 
 func (e *Engine) cascadeDeleteRelations(objectName string, ctx *deleteContext) []deleteRelation {
@@ -337,7 +401,7 @@ func (e *Engine) cascadeDeleteRelations(objectName string, ctx *deleteContext) [
 			}
 		}
 	}
-	return out
+	return sortDeleteRelations(out)
 }
 
 func (e *Engine) referenceIndexForRelation(relation deleteRelation, ctx *deleteContext) map[storage.ID][]storage.ID {
@@ -347,11 +411,13 @@ func (e *Engine) referenceIndexForRelation(relation deleteRelation, ctx *deleteC
 	return e.indexReferences(relation, false)
 }
 
-// indexReferences lists the active or the deleted children by their parent.
+// indexReferences lists the active or the deleted children by their parent, and
+// for a lookup that a delete clears both, ordered by Id. The order of a delete
+// decides which record an error names.
 func (e *Engine) indexReferences(relation deleteRelation, deleted bool) map[storage.ID][]storage.ID {
 	index := make(map[storage.ID][]storage.ID)
 	for childID, child := range e.Org.Objects[relation.childObject].Records {
-		if child.System.IsDeleted != deleted {
+		if child.System.IsDeleted != deleted && !relation.setNull {
 			continue
 		}
 		value, ok := child.GetField(relation.field)
@@ -364,6 +430,9 @@ func (e *Engine) indexReferences(relation deleteRelation, deleted bool) map[stor
 		}
 		key := deleteRelationIndexKey(relation, parentID)
 		index[key] = append(index[key], childID)
+	}
+	for _, children := range index {
+		slices.Sort(children)
 	}
 	return index
 }
@@ -448,9 +517,31 @@ func idFromStorageValue(value storage.Value) storage.ID {
 	}
 }
 
+// putLookupChange stores a row whose lookup was cleared or restored.
+func (e *Engine) putLookupChange(objectName string, object storage.ObjectState, id storage.ID, before, after storage.Record) {
+	if !before.System.IsDeleted {
+		e.removeUniqueIndexRecord(objectName, object.Definition, before)
+	}
+	object.PutRecord(id, after)
+	// Parent DML does not rebuild this indirectly changed child object.
+	// Drop its candidate indexes so queries scan the updated records.
+	object.Indexes = nil
+	e.Org.Objects[objectName] = object
+	if !after.System.IsDeleted {
+		e.addUniqueIndexRecord(objectName, object.Definition, after)
+	}
+}
+
+// A lookup reads null as long as its target is in the recycle bin, on active and
+// on deleted rows alike, so no order of a cascade shows in it. The value is kept
+// in ClearedReferences and comes back with the target, also on a row that has
+// left the recycle bin for good and that ALL ROWS still returns.
+//
 // SetNull is a relationship side effect, not a child DML update. Apply it before
 // the VM dispatches the parent's after-delete triggers, without mutating any
 // previously queried Apex record values.
+//
+// NATIVE cascade_delete_lookups/org.tsv, @IsTest at 50.0, 62.0, 67.0 and 68.0.
 func (e *Engine) clearDeletedParentReferences(objectName string, id storage.ID, ctx *deleteContext) {
 	if ctx == nil {
 		ctx = e.buildDeleteContext()
@@ -460,7 +551,7 @@ func (e *Engine) clearDeletedParentReferences(objectName string, id storage.ID, 
 		for _, childID := range index[deleteReferenceID(id)] {
 			childObject := e.Org.Objects[relation.childObject]
 			child, ok := childObject.Records[childID]
-			if !ok || child.System.IsDeleted {
+			if !ok {
 				continue
 			}
 			value, present := child.GetField(relation.field)
@@ -501,20 +592,15 @@ func (e *Engine) clearDeletedParentReferences(objectName string, id storage.ID, 
 				updated.ExplicitNulls = make(map[string]bool)
 			}
 			updated.ExplicitNulls[field] = true
-			e.removeUniqueIndexRecord(relation.childObject, childObject.Definition, child)
-			childObject.PutRecord(childID, updated)
-			// Parent DML does not rebuild this indirectly changed child object.
-			// Drop its candidate indexes so queries scan the updated records.
-			childObject.Indexes = nil
-			e.Org.Objects[relation.childObject] = childObject
-			e.addUniqueIndexRecord(relation.childObject, childObject.Definition, updated)
+			e.putLookupChange(relation.childObject, childObject, childID, child, updated)
 		}
 	}
 }
 
-// Undeleting a parent restores the optional lookups its deletion cleared,
-// including children updated sparsely or explicitly assigned null meanwhile.
-func (e *Engine) restoreDeletedParentReferences(objectName string, id storage.ID) {
+// Undeleting records restores the optional lookups their deletion cleared, on
+// active and on deleted rows alike, including children updated sparsely or
+// explicitly assigned null meanwhile. ids holds deleteReferenceID of each.
+func (e *Engine) restoreDeletedParentReferences(objectName string, ids map[storage.ID]bool) {
 	var relations []deleteRelation
 	for childName, child := range e.Org.Objects {
 		for _, relation := range child.Definition.Relations {
@@ -536,13 +622,10 @@ func (e *Engine) restoreDeletedParentReferences(objectName string, id storage.ID
 			field = canonical
 		}
 		for childID, child := range childObject.Records {
-			if child.System.IsDeleted {
-				continue
-			}
 			provenanceField := ""
 			var reference storage.ClearedReference
 			for name, saved := range child.ClearedReferences {
-				if strings.EqualFold(name, field) && strings.EqualFold(saved.ParentObject, objectName) && storage.IDsEqual(saved.ParentID, id) {
+				if strings.EqualFold(name, field) && strings.EqualFold(saved.ParentObject, objectName) && ids[deleteReferenceID(saved.ParentID)] {
 					provenanceField, reference = name, saved
 					break
 				}
@@ -567,11 +650,8 @@ func (e *Engine) restoreDeletedParentReferences(objectName string, id storage.ID
 				updated.Fields[field] = storage.IDValue(reference.ParentID)
 				deleteExplicitNull(updated.ExplicitNulls, field)
 			}
-			e.removeUniqueIndexRecord(relation.childObject, childObject.Definition, child)
-			childObject.PutRecord(childID, updated)
-			childObject.Indexes = nil
-			e.Org.Objects[relation.childObject] = childObject
-			e.addUniqueIndexRecord(relation.childObject, childObject.Definition, updated)
+			e.putLookupChange(relation.childObject, childObject, childID, child, updated)
+			childObject = e.Org.Objects[relation.childObject]
 		}
 	}
 }

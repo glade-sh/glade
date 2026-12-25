@@ -917,16 +917,17 @@ func canonicalRuntimePlatformType(typeName string) string {
 		return typeName
 	}
 	if keyType, valueType, ok := mapTypeArgs(typeName); ok {
-		return "Map<" + canonicalRuntimePlatformType(keyType) + "," + canonicalRuntimePlatformType(valueType) + ">"
+		return joined(typeName, "Map<", canonicalRuntimePlatformType(keyType), ",", canonicalRuntimePlatformType(valueType), ">")
 	}
 	if base := collectionBase(typeName); base != "" {
 		if elementType, ok := collectionElementType(typeName); ok {
-			return base + "<" + canonicalRuntimePlatformType(elementType) + ">"
+			return joined(typeName, base, "<", canonicalRuntimePlatformType(elementType), ">")
 		}
 		return base
 	}
 	if rest, ok := stripLeadingSystemNamespace(typeName); ok {
-		switch strings.ToLower(rest) {
+		var buf asciiLowerBuffer
+		switch string(buf.lower(rest)) {
 		case "type", "object", "list", "set", "map", "iterable", "iterator", "stubprovider", "callable", "httpcalloutmock", "statuscode":
 			return rest
 		}
@@ -1020,32 +1021,64 @@ func collectionElementType(typeName string) (string, bool) {
 		element := strings.TrimSpace(strings.TrimSuffix(typeName, "[]"))
 		return element, element != ""
 	}
-	args, ok := genericTypeArgs(typeName)
-	if !ok || len(args) != 1 {
+	inner, ok := genericArgList(typeName)
+	if !ok {
 		return "", false
 	}
-	return args[0], true
+	element, _, more := cutTypeArg(inner)
+	if more || element == "" {
+		return "", false
+	}
+	return element, true
 }
 
 func mapTypeArgs(typeName string) (string, string, bool) {
-	args, ok := genericTypeArgs(typeName)
-	if !ok || len(args) != 2 {
+	inner, ok := genericArgList(typeName)
+	if !ok {
 		return "", "", false
 	}
-	return args[0], args[1], true
+	key, rest, more := cutTypeArg(inner)
+	if !more || key == "" {
+		return "", "", false
+	}
+	value, _, more := cutTypeArg(rest)
+	if more || value == "" {
+		return "", "", false
+	}
+	return key, value, true
 }
 
 func genericTypeArgs(typeName string) ([]string, bool) {
-	open := strings.IndexByte(typeName, '<')
-	if open < 0 || !strings.HasSuffix(typeName, ">") {
+	rest, ok := genericArgList(typeName)
+	if !ok {
 		return nil, false
 	}
-	inner := typeName[open+1 : len(typeName)-1]
 	var args []string
+	for more := true; more; {
+		var arg string
+		if arg, rest, more = cutTypeArg(rest); arg == "" {
+			return nil, false
+		}
+		args = append(args, arg)
+	}
+	return args, true
+}
+
+// genericArgList returns what stands between the outer angle brackets.
+func genericArgList(typeName string) (string, bool) {
+	open := strings.IndexByte(typeName, '<')
+	if open < 0 || !strings.HasSuffix(typeName, ">") {
+		return "", false
+	}
+	return typeName[open+1 : len(typeName)-1], true
+}
+
+// cutTypeArg takes the first argument off a list of type arguments. more says
+// that a comma followed it, and rest is what stands behind that comma.
+func cutTypeArg(list string) (arg, rest string, more bool) {
 	depth := 0
-	start := 0
-	for i, r := range inner {
-		switch r {
+	for i := 0; i < len(list); i++ {
+		switch list[i] {
 		case '<':
 			depth++
 		case '>':
@@ -1054,16 +1087,24 @@ func genericTypeArgs(typeName string) ([]string, bool) {
 			}
 		case ',':
 			if depth == 0 {
-				args = append(args, strings.TrimSpace(inner[start:i]))
-				start = i + 1
+				return strings.TrimSpace(list[:i]), list[i+1:], true
 			}
 		}
 	}
-	args = append(args, strings.TrimSpace(inner[start:]))
-	for _, arg := range args {
-		if arg == "" {
-			return nil, false
+	return strings.TrimSpace(list), "", false
+}
+
+// joined concatenates parts, and returns whole itself when it reads the same.
+func joined(whole string, parts ...string) string {
+	rest := whole
+	for _, part := range parts {
+		var ok bool
+		if rest, ok = strings.CutPrefix(rest, part); !ok {
+			return strings.Join(parts, "")
 		}
 	}
-	return args, true
+	if rest != "" {
+		return strings.Join(parts, "")
+	}
+	return whole
 }

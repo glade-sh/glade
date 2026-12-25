@@ -1018,8 +1018,8 @@ func TestCIApexDurationHistoryWorkflowOwnership(t *testing.T) {
 		t.Errorf("cache save count = %d, want existing DAG and history writers plus the Apex retry profile writer", strings.Count(workflow, "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0"))
 	}
 	// The two-entry matrices are sema and the two-shard gladecli push layout.
-	if strings.Count(workflow, "shard: [0, 1]\n") != 2 || strings.Count(workflow, "shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]") != 1 {
-		t.Error("workflow must contain the sixteen-shard Apex, two-shard sema and two-shard gladecli matrices")
+	if strings.Count(workflow, "shard: [0, 1]\n") != 2 || strings.Count(workflow, "shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]") != 1 {
+		t.Error("workflow must contain the twenty-four-shard Apex, two-shard sema and two-shard gladecli matrices")
 	}
 	if matches, _ := filepath.Glob(filepath.Join("..", "**", "*duration-history*.json")); len(matches) != 0 {
 		t.Fatalf("tracked duration history candidates: %v", matches)
@@ -3228,8 +3228,8 @@ func TestCILWCCompileMatrixRoutesAllShardsAndPreservesFailureEvidence(t *testing
 	if !strings.Contains(job, "      NO_COLOR: \"1\"") {
 		t.Error("conformance diagnostics must stay plain text when CI enables terminal colors")
 	}
-	if strings.Count(job, "          - lane:") != 20 || strings.Contains(job, "remaining-go") {
-		t.Error("lwc-vf matrix must contain twelve compile shards and eight Visualforce shards only")
+	if strings.Count(job, "          - lane:") != 6 || strings.Contains(job, "remaining-go") {
+		t.Error("lwc-vf matrix must contain four compile shards and two Visualforce shards only")
 	}
 	if strings.Count(remaining, "          - lane:") != 1 || !strings.Contains(remaining, "          - lane: remaining-go\n            name: test\n") {
 		t.Error("test job must hold the single remaining-go row")
@@ -3237,7 +3237,7 @@ func TestCILWCCompileMatrixRoutesAllShardsAndPreservesFailureEvidence(t *testing
 	if strings.Count(remaining, "    needs: tree-reuse-gate\n") != 1 {
 		t.Error("remaining-go must wait only on the tree reuse gate")
 	}
-	for index := range 12 {
+	for index := range 4 {
 		row := fmt.Sprintf("          - lane: lwc-compile-%d\n            name: LWC compile (%d)\n            shard: %d\n", index, index, index)
 		if strings.Count(job, row) != 1 {
 			t.Errorf("matrix must contain shard %d exactly once", index)
@@ -3343,13 +3343,14 @@ done
 			if err != nil {
 				t.Fatal(err)
 			}
-			call := strings.Split(strings.TrimSpace(string(data)), "\n")[0]
-			if skip == "" {
-				if strings.Contains(call, "-skip") {
-					t.Fatalf("repoguard unexpectedly skips tests: %s", call)
+			for _, call := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+				if skip == "" {
+					if strings.Contains(call, "-skip") {
+						t.Fatalf("repoguard unexpectedly skips tests: %s", call)
+					}
+				} else if !strings.Contains(call, "-skip "+skip) {
+					t.Fatalf("lane skip mismatch\n got: %s\nwant: %s", call, skip)
 				}
-			} else if !strings.Contains(call, "-skip "+skip) {
-				t.Fatalf("lane skip mismatch\n got: %s\nwant: %s", call, skip)
 			}
 			for _, keep := range []string{
 				"TestUIRecordAPIRecordInputHelpersFilterAndUnwrapFields", "TestUILayoutAPIModuleJSMapsGetLayoutRequest",
@@ -3566,7 +3567,7 @@ func TestCIParallelDAGPreservesApexAndUsesRootCheckout(t *testing.T) {
 	input := jobs["history-input"]
 	history := jobs["history"]
 	for _, marker := range []string{
-		"needs: [history-input, test-binaries-apextest]", "shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]", "timeout-minutes: 100", "scripts/ci-go-test.sh apex-shard \"${{ matrix.shard }}\"",
+		"needs: [history-input, test-binaries-apextest]", "shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]", "timeout-minutes: 100", "scripts/ci-go-test.sh apex-shard \"${{ matrix.shard }}\"",
 		"CI_APEXTEST_HISTORY_PATH", "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0", "name: apextest-history-input",
 		"actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0", "name: apex-shard-${{ matrix.shard }}",
 	} {
@@ -3671,8 +3672,10 @@ func TestCIGoTestLogWrapperIsWired(t *testing.T) {
 		# Remaining toolchain consumers share the user installation directory.
 		args+=(-p=1)
 	fi`, "", 1)
+	// The packages that cannot reach that directory run beside them, two at a time.
+	remainingScript = strings.Replace(remainingScript, `"${others_events}" "${args[@]/#-p=1/-p=2}" "${others[@]}"`, "", 1)
 	if strings.Contains(remainingScript, "-p=") {
-		t.Error("only node integration and CI remaining toolchain consumers may override package concurrency")
+		t.Error("only node integration and the CI remaining packages may override package concurrency")
 	}
 	if strings.Contains(scriptText, `grep '^Test' || true`) {
 		t.Fatal("ci-go-test.sh must not suppress Apex test discovery failures")
@@ -3699,7 +3702,7 @@ func TestCIGoTestLogWrapperIsWired(t *testing.T) {
 		"scripts/ci-go-test.sh lane remaining-go",
 		"apextest:",
 		"matrix:",
-		"shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]",
+		"shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]",
 		"cache: false",
 		"go-mod-cache-v1-${{ runner.os }}-${{ runner.arch }}-1.27.5-ci-apextest-${{ hashFiles('go.sum') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}",
 		"go-build-cache-v1-${{ runner.os }}-${{ runner.arch }}-1.27.5-ci-apextest-${{ hashFiles('go.sum') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}",
@@ -3725,8 +3728,8 @@ func TestCIGoTestLogWrapperIsWired(t *testing.T) {
 	if strings.Count(workflowText, "go test -json") != 0 {
 		t.Fatal("ci.yml must delegate the native Apex run to the tested wrapper")
 	}
-	if strings.Count(workflowText, "shard: [0, 1]\n") != 2 || strings.Count(workflowText, "shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]") != 1 {
-		t.Fatal("ci.yml must define sixteen Apex cells, two sema cells and two gladecli cells")
+	if strings.Count(workflowText, "shard: [0, 1]\n") != 2 || strings.Count(workflowText, "shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]") != 1 {
+		t.Fatal("ci.yml must define twenty-four Apex cells, two sema cells and two gladecli cells")
 	}
 	if strings.Contains(workflowText, ".ci-artifacts") || strings.Contains(scriptText, ".ci-artifacts") {
 		t.Fatal("Apex evidence must use a non-hidden path so upload-artifact includes it by default")
@@ -3863,6 +3866,13 @@ exit 23
 			}
 			lines := strings.Split(strings.TrimSpace(string(callData)), "\n")
 			wantCalls := 1
+			if tc.lane == "remaining-go" {
+				// One call for the packages that share the toolchain folder, one for the rest.
+				wantCalls = 2
+				sort.Slice(lines, func(i, j int) bool {
+					return strings.Contains(lines[i], " -p=1 ") && !strings.Contains(lines[j], " -p=1 ")
+				})
+			}
 			if len(lines) != wantCalls {
 				t.Fatalf("native executions = %d, want %d; calls:\n%s", len(lines), wantCalls, callData)
 			}
@@ -3896,14 +3906,47 @@ exit 23
 			if strings.Contains(lines[0], "-parallel=") || (tc.lane != "remaining-go" && strings.Contains(lines[0], "-p=")) {
 				t.Errorf("lane call overrides environment concurrency limits: %s", lines[0])
 			}
-			if tc.lane == "remaining-go" && !strings.Contains(lines[0], " -p=1 ") {
-				t.Errorf("remaining toolchain consumers must run serially: %s", lines[0])
+			if tc.lane == "remaining-go" {
+				if !strings.Contains(lines[0], " -p=1 ") || !strings.Contains(lines[1], " -p=2 ") || strings.Contains(lines[1], " -p=1 ") {
+					t.Errorf("remaining toolchain consumers must run serially, the others beside them:\n%s", callData)
+				}
+				for _, consumer := range []string{"./internal/gladehome", "./internal/testutil/toolchaininstall", "./internal/lwcbrowser", "./internal/lsp", "./cmd/glade"} {
+					if !strings.Contains(lines[0]+" ", " "+consumer+" ") {
+						t.Errorf("%s can reach the toolchain folder and must run serially", consumer)
+					}
+				}
+				for _, pkg := range strings.Fields(lines[1]) {
+					if strings.HasPrefix(pkg, "./") && testsReachToolchainFolder(t, pkg) {
+						t.Errorf("%s can reach the toolchain folder but runs beside others", pkg)
+					}
+				}
 			}
-			if !strings.Contains(lines[0], tc.wantTimeout) {
-				t.Errorf("lane call missing timeout %s: %s", tc.wantTimeout, lines[0])
+			for _, line := range lines {
+				if !strings.Contains(line, tc.wantTimeout) {
+					t.Errorf("lane call missing timeout %s: %s", tc.wantTimeout, line)
+				}
 			}
 		})
 	}
+}
+
+// testsReachToolchainFolder asks for the dependencies of one package at a time,
+// independent of the listing in the script.
+func testsReachToolchainFolder(t *testing.T, pkg string) bool {
+	t.Helper()
+	cmd := exec.Command(realGoCommand(t), "list", "-test", "-deps", "-f", "{{.ImportPath}}", pkg)
+	cmd.Dir = ".."
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("list %s: %v", pkg, err)
+	}
+	for _, line := range strings.Split(string(out), "\n") {
+		name, _, _ := strings.Cut(line, " ")
+		if strings.HasSuffix(name, "/internal/gladehome") || strings.HasSuffix(name, "/internal/testutil/toolchaininstall") {
+			return true
+		}
+	}
+	return false
 }
 
 func TestCIPackageLaneCommandRejectsInvalidArguments(t *testing.T) {
@@ -4186,7 +4229,7 @@ func TestCILocalReleasePackageSummaryRejectsCoverageGaps(t *testing.T) {
 	}
 }
 
-const fixtureApexTests = "TestApexAlpha TestApexBravo TestApexCharlie TestApexDelta TestApexEcho TestApexFoxtrot TestApexGolf TestApexHotel TestApexIndia TestApexJuliet TestApexKilo TestApexLima TestApexMike TestApexNovember TestApexOscar TestApexPapa TestApexQuebec TestApexRomeo"
+const fixtureApexTests = "TestApexAlpha TestApexBravo TestApexCharlie TestApexDelta TestApexEcho TestApexFoxtrot TestApexGolf TestApexHotel TestApexIndia TestApexJuliet TestApexKilo TestApexLima TestApexMike TestApexNovember TestApexOscar TestApexPapa TestApexQuebec TestApexRomeo TestApexSierra TestApexTango TestApexUniform TestApexVictor TestApexWhiskey TestApexXray"
 
 func runLocalReleaseFixture(t *testing.T, jobs, failPackage string) (string, error, string, string) {
 	t.Helper()
@@ -4373,8 +4416,8 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 	if !reflect.DeepEqual(seen, want) {
 		t.Fatalf("local-release package executions = %#v, want %#v", seen, want)
 	}
-	if apexListed != 16 {
-		t.Fatalf("apex shard discoveries = %d, want 16", apexListed)
+	if apexListed != 24 {
+		t.Fatalf("apex shard discoveries = %d, want 24", apexListed)
 	}
 	wantApex := make(map[string]int)
 	for _, name := range strings.Fields(fixtureApexTests) {
@@ -5424,14 +5467,14 @@ func TestCILocalReleaseApexSizing(t *testing.T) {
 	}
 	defaultCmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)
 	defaultCmd.Env = append(os.Environ(), "CI_LOCAL_RELEASE_APEX_SHARDS=")
-	if out, err := defaultCmd.CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "16" ||
-		!strings.Contains(string(workflow), `CI_APEXTEST_SHARDS: "16"`) {
-		t.Fatalf("default local Apex shards = %q / %v, want the CI count 16", out, err)
+	if out, err := defaultCmd.CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "24" ||
+		!strings.Contains(string(workflow), `CI_APEXTEST_SHARDS: "24"`) {
+		t.Fatalf("default local Apex shards = %q / %v, want the CI count 24", out, err)
 	}
 	for _, shards := range []string{"1", "3", "8", "x"} {
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)
 		cmd.Env = append(os.Environ(), "CI_LOCAL_RELEASE_APEX_SHARDS="+shards)
-		if out, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(out), "must be 2, 6, 12, or 16") {
+		if out, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(out), "must be 2, 6, 12, 16, or 24") {
 			t.Fatalf("shard count %s accepted: %v / %s", shards, err, out)
 		}
 	}

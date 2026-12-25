@@ -163,7 +163,7 @@ func annotationPlacementDiagnostics(typ typesys.TypeSymbol, target string, name,
 					message = "InvocableVariable fields cannot be static"
 				case hasModifier(modifiers, "final"):
 					message = "InvocableVariable fields cannot be final"
-				case strings.HasPrefix(strings.ToLower(strings.ReplaceAll(typeName, " ", "")), "set<"):
+				case semaHasLowerPrefix(strings.ReplaceAll(typeName, " ", ""), "set<"):
 					message = "InvocableVariable fields do not support type of " + strings.ReplaceAll(typeName, " ", "")
 				}
 			case "restresource", "httpget", "httppost", "httpput", "httppatch", "httpdelete":
@@ -298,7 +298,7 @@ func auraEnabledProblem(version, target, name string, modifiers []string, annota
 	switch {
 	case !hasEitherModifier(modifiers, "global", "public") && !hasModifier(modifiers, "webservice"):
 		return "AuraEnabled " + target + " require at least one of the following global, public", annotation.Range
-	case target == "methods" && !hasModifier(modifiers, "static") && !strings.HasPrefix(strings.ToLower(name), "get"):
+	case target == "methods" && !hasModifier(modifiers, "static") && !semaHasLowerPrefix(name, "get"):
 		return "Non static AuraEnabled methods must be named with a prefix 'get'", annotation.Range
 	}
 	cacheable := false

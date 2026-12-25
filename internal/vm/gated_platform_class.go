@@ -90,7 +90,7 @@ func (vm *VM) bindGatedPlatformClass(runtimeName string) bool {
 	// memos and writes to them next; registration drops them, so give them
 	// back empty, as a new VM has them.
 	if vm.enumLookup == nil {
-		vm.enumLookup = make(map[string]enumClassLookup)
+		vm.enumLookup = make(map[typeInClass]enumClassLookup)
 	}
 	if vm.uniqueNestedTypeCache == nil {
 		vm.uniqueNestedTypeCache = make(map[string]uniqueNestedTypeLookup)

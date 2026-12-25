@@ -1445,27 +1445,24 @@ func ensureApexPageObject(in inputs, org *storage.OrgState, pageFiles []string, 
 	if org == nil || len(pageFiles) == 0 {
 		return nil
 	}
-	object := storage.ObjectState{
-		Definition: storage.ObjectDefinition{
-			APIName:   "ApexPage",
-			Label:     "Apex Page",
-			KeyPrefix: "066",
-			Fields: map[string]storage.Field{
-				"Id":                          {APIName: "Id", Label: "Record ID", Type: storage.FieldID},
-				"Name":                        {APIName: "Name", Label: "Name", Type: storage.FieldString},
-				"NamespacePrefix":             {APIName: "NamespacePrefix", Label: "Namespace Prefix", Type: storage.FieldString},
-				"ApiVersion":                  {APIName: "ApiVersion", Label: "API Version", Type: storage.FieldDecimal},
-				"ControllerKey":               {APIName: "ControllerKey", Label: "Controller Key", Type: storage.FieldString},
-				"ControllerType":              {APIName: "ControllerType", Label: "Controller Type", Type: storage.FieldString},
-				"Description":                 {APIName: "Description", Label: "Description", Type: storage.FieldString},
-				"IsAvailableInTouch":          {APIName: "IsAvailableInTouch", Label: "Available in Touch", Type: storage.FieldBoolean},
-				"IsConfirmationTokenRequired": {APIName: "IsConfirmationTokenRequired", Label: "Confirmation Token Required", Type: storage.FieldBoolean},
-				"Markup":                      {APIName: "Markup", Label: "Markup", Type: storage.FieldString},
-				"MasterLabel":                 {APIName: "MasterLabel", Label: "Master Label", Type: storage.FieldString},
-			},
+	object := storage.NewObjectState(storage.ObjectDefinition{
+		APIName:   "ApexPage",
+		Label:     "Apex Page",
+		KeyPrefix: "066",
+		Fields: map[string]storage.Field{
+			"Id":                          {APIName: "Id", Label: "Record ID", Type: storage.FieldID},
+			"Name":                        {APIName: "Name", Label: "Name", Type: storage.FieldString},
+			"NamespacePrefix":             {APIName: "NamespacePrefix", Label: "Namespace Prefix", Type: storage.FieldString},
+			"ApiVersion":                  {APIName: "ApiVersion", Label: "API Version", Type: storage.FieldDecimal},
+			"ControllerKey":               {APIName: "ControllerKey", Label: "Controller Key", Type: storage.FieldString},
+			"ControllerType":              {APIName: "ControllerType", Label: "Controller Type", Type: storage.FieldString},
+			"Description":                 {APIName: "Description", Label: "Description", Type: storage.FieldString},
+			"IsAvailableInTouch":          {APIName: "IsAvailableInTouch", Label: "Available in Touch", Type: storage.FieldBoolean},
+			"IsConfirmationTokenRequired": {APIName: "IsConfirmationTokenRequired", Label: "Confirmation Token Required", Type: storage.FieldBoolean},
+			"Markup":                      {APIName: "Markup", Label: "Markup", Type: storage.FieldString},
+			"MasterLabel":                 {APIName: "MasterLabel", Label: "Master Label", Type: storage.FieldString},
 		},
-		Records: make(map[storage.ID]storage.Record),
-	}
+	})
 	paths := append([]string(nil), pageFiles...)
 	sort.Strings(paths)
 	for i, path := range paths {
@@ -1550,24 +1547,21 @@ func visualforceAPIVersion(in inputs, path, fallback string, normalize func(stri
 }
 
 func ensureStaticResourceObject(org *storage.OrgState) {
-	object := storage.ObjectState{
-		Definition: storage.ObjectDefinition{
-			APIName:   "StaticResource",
-			Label:     "Static Resource",
-			KeyPrefix: "081",
-			Fields: map[string]storage.Field{
-				"Name":            {APIName: "Name", Label: "Name", Type: storage.FieldString},
-				"Body":            {APIName: "Body", Label: "Body", Type: storage.FieldBlob},
-				"BodyLength":      {APIName: "BodyLength", Label: "Size", Type: storage.FieldInteger},
-				"ContentType":     {APIName: "ContentType", Label: "Content Type", Type: storage.FieldString},
-				"CacheControl":    {APIName: "CacheControl", Label: "Cache Control", Type: storage.FieldString},
-				"NamespacePrefix": {APIName: "NamespacePrefix", Label: "Namespace Prefix", Type: storage.FieldString},
-				"SystemModStamp":  {APIName: "SystemModStamp", Label: "System Modstamp", Type: storage.FieldDateTime},
-				"URL":             {APIName: "URL", Label: "URL", Type: storage.FieldString},
-			},
+	object := storage.NewObjectState(storage.ObjectDefinition{
+		APIName:   "StaticResource",
+		Label:     "Static Resource",
+		KeyPrefix: "081",
+		Fields: map[string]storage.Field{
+			"Name":            {APIName: "Name", Label: "Name", Type: storage.FieldString},
+			"Body":            {APIName: "Body", Label: "Body", Type: storage.FieldBlob},
+			"BodyLength":      {APIName: "BodyLength", Label: "Size", Type: storage.FieldInteger},
+			"ContentType":     {APIName: "ContentType", Label: "Content Type", Type: storage.FieldString},
+			"CacheControl":    {APIName: "CacheControl", Label: "Cache Control", Type: storage.FieldString},
+			"NamespacePrefix": {APIName: "NamespacePrefix", Label: "Namespace Prefix", Type: storage.FieldString},
+			"SystemModStamp":  {APIName: "SystemModStamp", Label: "System Modstamp", Type: storage.FieldDateTime},
+			"URL":             {APIName: "URL", Label: "URL", Type: storage.FieldString},
 		},
-		Records: make(map[storage.ID]storage.Record),
-	}
+	})
 	for i, resource := range org.Metadata.StaticResources {
 		id := storage.ID("081" + leftPad(i+1, 12))
 		object.PutRecord(id, staticResourceRecord(id, resource))

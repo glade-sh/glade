@@ -233,12 +233,7 @@ func (vm *VM) callJSONParserMember(receiver Value, method string, args []Value) 
 }
 
 func canonicalJSONParserMethod(method string) string {
-	return canonicalStdlibMemberName(method,
-		"nextToken", "nextValue", "getCurrentToken", "hasCurrentToken", "getLastClearedToken", "getText", "getCurrentName",
-		"getIntegerValue", "getLongValue", "getDecimalValue", "getDoubleValue", "getBooleanValue",
-		"getDateValue", "getDatetimeValue", "getDateTimeValue", "getTimeValue", "getIdValue", "getBlobValue",
-		"skipChildren", "clearCurrentToken", "readValueAs", "readValueAsStrict",
-	)
+	return jsonParserMemberNames.canonical(method)
 }
 
 func (vm *VM) jsonParserReadValueAs(receiver Value, typeArg Value, strict bool) (Value, Value, error) {

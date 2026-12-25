@@ -120,6 +120,9 @@ func (p *Parser) ParseFileAST(path string) (ASTFile, error) {
 
 func (p *Parser) ParseSource(path, source string) File {
 	defer runtime.KeepAlive(p)
+	if share := sharing.Load(); share != nil {
+		return share.parse(p, path, source)
+	}
 	observeSource(source)
 	file := p.parser.ParseSource(path, source)
 	return p.finishSource(path, source, file)

@@ -1,0 +1,193 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+HitT.called1Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 called method: 174\nafter: 219	50.0	50.0
+HitT.called1Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 called method: 174\nafter: 219	62.0	62.0
+HitT.called1Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 called method: 179\nafter: 224	67.0	67.0
+HitT.called1Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 called method: 179\nafter: 224	68.0	68.0
+HitT.called200Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 called method: 27528\nafter: 27573	50.0	50.0
+HitT.called200Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 called method: 27528\nafter: 27573	62.0	62.0
+HitT.called200Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 called method: 27533\nafter: 27578	67.0	67.0
+HitT.called200Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 called method: 27533\nafter: 27578	68.0	68.0
+HitT.handed1Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 method with the list: 174\nafter: 226	50.0	50.0
+HitT.handed1Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 method with the list: 174\nafter: 226	62.0	62.0
+HitT.handed1Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 method with the list: 179\nafter: 231	67.0	67.0
+HitT.handed1Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 method with the list: 179\nafter: 231	68.0	68.0
+HitT.handed200Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 method with the list: 27528\nafter: 27580	50.0	50.0
+HitT.handed200Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 method with the list: 27528\nafter: 27580	62.0	62.0
+HitT.handed200Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 method with the list: 27533\nafter: 27585	67.0	67.0
+HitT.handed200Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 method with the list: 27533\nafter: 27585	68.0	68.0
+HitT.held1Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 286\n2 a1: 332\nafter: 250	50.0	50.0
+HitT.held1Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 286\n2 a1: 332\nafter: 250	62.0	62.0
+HitT.held1Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 276\n2 a1: 322\nafter: 255	67.0	67.0
+HitT.held1Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 276\n2 a1: 322\nafter: 255	68.0	68.0
+HitT.held1Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 226\n2 a1: 272\nafter: 191	50.0	50.0
+HitT.held1Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 226\n2 a1: 272\nafter: 191	62.0	62.0
+HitT.held1Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 216\n2 a1: 262\nafter: 196	67.0	67.0
+HitT.held1Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 216\n2 a1: 262\nafter: 196	68.0	68.0
+HitT.held200Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 29232\n2 a200: 32862\nafter: 32384	50.0	50.0
+HitT.held200Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 29232\n2 a200: 32862\nafter: 32384	62.0	62.0
+HitT.held200Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 29222\n2 a200: 32852\nafter: 32389	67.0	67.0
+HitT.held200Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 29222\n2 a200: 32852\nafter: 32389	68.0	68.0
+HitT.held200Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 17431\n2 a200: 21061\nafter: 20584	50.0	50.0
+HitT.held200Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 17431\n2 a200: 21061\nafter: 20584	62.0	62.0
+HitT.held200Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 17421\n2 a200: 21051\nafter: 20589	67.0	67.0
+HitT.held200Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 17421\n2 a200: 21051\nafter: 20589	68.0	68.0
+HitT.held201Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 29370\n2 a200: 33000\n3 b1: 27818\n4 a1: 27864\nafter: 32582	50.0	50.0
+HitT.held201Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 29370\n2 a200: 33000\n3 b1: 27818\n4 a1: 27864\nafter: 32582	62.0	62.0
+HitT.held201Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 29360\n2 a200: 32990\n3 b1: 27808\n4 a1: 27854\nafter: 32587	67.0	67.0
+HitT.held201Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 29360\n2 a200: 32990\n3 b1: 27808\n4 a1: 27854\nafter: 32587	68.0	68.0
+HitT.held201Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 17510\n2 a200: 21140\n3 b1: 15958\n4 a1: 16004\nafter: 20723	50.0	50.0
+HitT.held201Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 17510\n2 a200: 21140\n3 b1: 15958\n4 a1: 16004\nafter: 20723	62.0	62.0
+HitT.held201Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 17500\n2 a200: 21130\n3 b1: 15948\n4 a1: 15994\nafter: 20728	67.0	67.0
+HitT.held201Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 17500\n2 a200: 21130\n3 b1: 15948\n4 a1: 15994\nafter: 20728	68.0	68.0
+HitT.held401Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 55258\n1 b200: 56970\n2 a200: 60600\n3 b200: 57010\n4 a200: 60640\n5 b1: 55458\n6 a1: 55504\nafter: 65022	50.0	50.0
+HitT.held401Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 55258\n1 b200: 56970\n2 a200: 60600\n3 b200: 57010\n4 a200: 60640\n5 b1: 55458\n6 a1: 55504\nafter: 65022	62.0	62.0
+HitT.held401Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 55258\n1 b200: 56960\n2 a200: 60590\n3 b200: 57000\n4 a200: 60630\n5 b1: 55448\n6 a1: 55494\nafter: 65027	67.0	67.0
+HitT.held401Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 55258\n1 b200: 56960\n2 a200: 60590\n3 b200: 57000\n4 a200: 60630\n5 b1: 55448\n6 a1: 55494\nafter: 65027	68.0	68.0
+HitT.insert1Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 144\n2 a1: 190\nafter: 250	50.0	50.0
+HitT.insert1Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 144\n2 a1: 190\nafter: 250	62.0	62.0
+HitT.insert1Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 134\n2 a1: 180\nafter: 255	67.0	67.0
+HitT.insert1Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 134\n2 a1: 180\nafter: 255	68.0	68.0
+HitT.insert1Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 143\n2 a1: 189\nafter: 191	50.0	50.0
+HitT.insert1Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 143\n2 a1: 189\nafter: 191	62.0	62.0
+HitT.insert1Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 133\n2 a1: 179\nafter: 196	67.0	67.0
+HitT.insert1Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 133\n2 a1: 179\nafter: 196	68.0	68.0
+HitT.insert200Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1736\n2 a200: 5366\nafter: 32384	50.0	50.0
+HitT.insert200Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1736\n2 a200: 5366\nafter: 32384	62.0	62.0
+HitT.insert200Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1726\n2 a200: 5356\nafter: 32389	67.0	67.0
+HitT.insert200Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1726\n2 a200: 5356\nafter: 32389	68.0	68.0
+HitT.insert200Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1735\n2 a200: 5365\nafter: 20584	50.0	50.0
+HitT.insert200Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1735\n2 a200: 5365\nafter: 20584	62.0	62.0
+HitT.insert200Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1725\n2 a200: 5355\nafter: 20589	67.0	67.0
+HitT.insert200Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1725\n2 a200: 5355\nafter: 20589	68.0	68.0
+HitT.insert201None	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 4543\n1 b200: 1735\n2 a200: 5365\n3 b1: 183\n4 a1: 229\nafter: 9467	50.0	50.0
+HitT.insert201None	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 4543\n1 b200: 1735\n2 a200: 5365\n3 b1: 183\n4 a1: 229\nafter: 9467	62.0	62.0
+HitT.insert201None	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 4543\n1 b200: 1725\n2 a200: 5355\n3 b1: 173\n4 a1: 219\nafter: 9472	67.0	67.0
+HitT.insert201None	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 4543\n1 b200: 1725\n2 a200: 5355\n3 b1: 173\n4 a1: 219\nafter: 9472	68.0	68.0
+HitT.insert201Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1736\n2 a200: 5366\n3 b1: 184\n4 a1: 230\nafter: 32582	50.0	50.0
+HitT.insert201Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1736\n2 a200: 5366\n3 b1: 184\n4 a1: 230\nafter: 32582	62.0	62.0
+HitT.insert201Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1726\n2 a200: 5356\n3 b1: 174\n4 a1: 220\nafter: 32587	67.0	67.0
+HitT.insert201Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1726\n2 a200: 5356\n3 b1: 174\n4 a1: 220\nafter: 32587	68.0	68.0
+HitT.insert201Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1735\n2 a200: 5365\n3 b1: 183\n4 a1: 229\nafter: 20723	50.0	50.0
+HitT.insert201Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1735\n2 a200: 5365\n3 b1: 183\n4 a1: 229\nafter: 20723	62.0	62.0
+HitT.insert201Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1725\n2 a200: 5355\n3 b1: 173\n4 a1: 219\nafter: 20728	67.0	67.0
+HitT.insert201Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1725\n2 a200: 5355\n3 b1: 173\n4 a1: 219\nafter: 20728	68.0	68.0
+HitT.insert401Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 55258\n1 b200: 1736\n2 a200: 5366\n3 b200: 1776\n4 a200: 5406\n5 b1: 224\n6 a1: 270\nafter: 65022	50.0	50.0
+HitT.insert401Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 55258\n1 b200: 1736\n2 a200: 5366\n3 b200: 1776\n4 a200: 5406\n5 b1: 224\n6 a1: 270\nafter: 65022	62.0	62.0
+HitT.insert401Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 55258\n1 b200: 1726\n2 a200: 5356\n3 b200: 1766\n4 a200: 5396\n5 b1: 214\n6 a1: 260\nafter: 65027	67.0	67.0
+HitT.insert401Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 55258\n1 b200: 1726\n2 a200: 5356\n3 b200: 1766\n4 a200: 5396\n5 b1: 214\n6 a1: 260\nafter: 65027	68.0	68.0
+HitT.insert401Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 31599\n1 b200: 1735\n2 a200: 5365\n3 b200: 1775\n4 a200: 5405\n5 b1: 223\n6 a1: 269\nafter: 41363	50.0	50.0
+HitT.insert401Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 31599\n1 b200: 1735\n2 a200: 5365\n3 b200: 1775\n4 a200: 5405\n5 b1: 223\n6 a1: 269\nafter: 41363	62.0	62.0
+HitT.insert401Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 31599\n1 b200: 1725\n2 a200: 5355\n3 b200: 1765\n4 a200: 5395\n5 b1: 213\n6 a1: 259\nafter: 41368	67.0	67.0
+HitT.insert401Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 31599\n1 b200: 1725\n2 a200: 5355\n3 b200: 1765\n4 a200: 5395\n5 b1: 213\n6 a1: 259\nafter: 41368	68.0	68.0
+HitT.partial1Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 143\n2 a1: 189\nafter: 250	50.0	50.0
+HitT.partial1Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 143\n2 a1: 189\nafter: 250	62.0	62.0
+HitT.partial1Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 133\n2 a1: 179\nafter: 255	67.0	67.0
+HitT.partial1Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 133\n2 a1: 179\nafter: 255	68.0	68.0
+HitT.partial1Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 142\n2 a1: 188\nafter: 191	50.0	50.0
+HitT.partial1Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 142\n2 a1: 188\nafter: 191	62.0	62.0
+HitT.partial1Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 132\n2 a1: 178\nafter: 196	67.0	67.0
+HitT.partial1Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 132\n2 a1: 178\nafter: 196	68.0	68.0
+HitT.partial200Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1735\n2 a200: 5365\nafter: 32384	50.0	50.0
+HitT.partial200Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1735\n2 a200: 5365\nafter: 32384	62.0	62.0
+HitT.partial200Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1725\n2 a200: 5355\nafter: 32389	67.0	67.0
+HitT.partial200Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1725\n2 a200: 5355\nafter: 32389	68.0	68.0
+HitT.partial200Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1734\n2 a200: 5364\nafter: 20584	50.0	50.0
+HitT.partial200Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1734\n2 a200: 5364\nafter: 20584	62.0	62.0
+HitT.partial200Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1724\n2 a200: 5354\nafter: 20589	67.0	67.0
+HitT.partial200Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1724\n2 a200: 5354\nafter: 20589	68.0	68.0
+HitT.partial201Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1735\n2 a200: 5365\n3 b1: 183\n4 a1: 229\nafter: 32582	50.0	50.0
+HitT.partial201Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1735\n2 a200: 5365\n3 b1: 183\n4 a1: 229\nafter: 32582	62.0	62.0
+HitT.partial201Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1725\n2 a200: 5355\n3 b1: 173\n4 a1: 219\nafter: 32587	67.0	67.0
+HitT.partial201Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1725\n2 a200: 5355\n3 b1: 173\n4 a1: 219\nafter: 32587	68.0	68.0
+HitT.partial201Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1734\n2 a200: 5364\n3 b1: 182\n4 a1: 228\nafter: 20723	50.0	50.0
+HitT.partial201Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1734\n2 a200: 5364\n3 b1: 182\n4 a1: 228\nafter: 20723	62.0	62.0
+HitT.partial201Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1724\n2 a200: 5354\n3 b1: 172\n4 a1: 218\nafter: 20728	67.0	67.0
+HitT.partial201Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1724\n2 a200: 5354\n3 b1: 172\n4 a1: 218\nafter: 20728	68.0	68.0
+HitT.refused1Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 143\nafter: 208	50.0	50.0
+HitT.refused1Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 143\nafter: 208	62.0	62.0
+HitT.refused1Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 133\nafter: 213	67.0	67.0
+HitT.refused1Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 166\n1 b1: 133\nafter: 213	68.0	68.0
+HitT.refused1Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 142\nafter: 149	50.0	50.0
+HitT.refused1Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 142\nafter: 149	62.0	62.0
+HitT.refused1Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 132\nafter: 154	67.0	67.0
+HitT.refused1Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 107\n1 b1: 132\nafter: 154	68.0	68.0
+HitT.refused200Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1735\n2 a199: 5339\n3 b199: 1767\n4 a199: 5379\nafter: 32400	50.0	50.0
+HitT.refused200Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1735\n2 a199: 5339\n3 b199: 1767\n4 a199: 5379\nafter: 32400	62.0	62.0
+HitT.refused200Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1725\n2 a199: 5329\n3 b199: 1757\n4 a199: 5369\nafter: 32405	67.0	67.0
+HitT.refused200Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27520\n1 b200: 1725\n2 a199: 5329\n3 b199: 1757\n4 a199: 5369\nafter: 32405	68.0	68.0
+HitT.refused200Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1734\n2 a199: 5338\n3 b199: 1766\n4 a199: 5378\nafter: 20600	50.0	50.0
+HitT.refused200Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1734\n2 a199: 5338\n3 b199: 1766\n4 a199: 5378\nafter: 20600	62.0	62.0
+HitT.refused200Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1724\n2 a199: 5328\n3 b199: 1756\n4 a199: 5368\nafter: 20605	67.0	67.0
+HitT.refused200Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15720\n1 b200: 1724\n2 a199: 5328\n3 b199: 1756\n4 a199: 5368\nafter: 20605	68.0	68.0
+HitT.refused201Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1735\n2 a199: 5339\n3 b199: 1767\n4 a199: 5379\n5 b1: 223\n6 a1: 269\nafter: 32598	50.0	50.0
+HitT.refused201Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1735\n2 a199: 5339\n3 b199: 1767\n4 a199: 5379\n5 b1: 223\n6 a1: 269\nafter: 32598	62.0	62.0
+HitT.refused201Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1725\n2 a199: 5329\n3 b199: 1757\n4 a199: 5369\n5 b1: 213\n6 a1: 259\nafter: 32603	67.0	67.0
+HitT.refused201Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 27658\n1 b200: 1725\n2 a199: 5329\n3 b199: 1757\n4 a199: 5369\n5 b1: 213\n6 a1: 259\nafter: 32603	68.0	68.0
+HitT.refused201Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1734\n2 a199: 5338\n3 b199: 1766\n4 a199: 5378\n5 b1: 222\n6 a1: 268\nafter: 20739	50.0	50.0
+HitT.refused201Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1734\n2 a199: 5338\n3 b199: 1766\n4 a199: 5378\n5 b1: 222\n6 a1: 268\nafter: 20739	62.0	62.0
+HitT.refused201Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1724\n2 a199: 5328\n3 b199: 1756\n4 a199: 5368\n5 b1: 212\n6 a1: 258\nafter: 20744	67.0	67.0
+HitT.refused201Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 15799\n1 b200: 1724\n2 a199: 5328\n3 b199: 1756\n4 a199: 5368\n5 b1: 212\n6 a1: 258\nafter: 20744	68.0	68.0
+HitT.unheld1Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b1: 150\n2 a1: 196\nafter: 86	50.0	50.0
+HitT.unheld1Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b1: 150\n2 a1: 196\nafter: 86	62.0	62.0
+HitT.unheld1Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b1: 140\n2 a1: 186\nafter: 91	67.0	67.0
+HitT.unheld1Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b1: 140\n2 a1: 186\nafter: 91	68.0	68.0
+HitT.unheld1Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b1: 149\n2 a1: 195\nafter: 86	50.0	50.0
+HitT.unheld1Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b1: 149\n2 a1: 195\nafter: 86	62.0	62.0
+HitT.unheld1Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b1: 139\n2 a1: 185\nafter: 91	67.0	67.0
+HitT.unheld1Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b1: 139\n2 a1: 185\nafter: 91	68.0	68.0
+HitT.unheld200Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1742\n2 a200: 5372\nafter: 90	50.0	50.0
+HitT.unheld200Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1742\n2 a200: 5372\nafter: 90	62.0	62.0
+HitT.unheld200Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1732\n2 a200: 5362\nafter: 95	67.0	67.0
+HitT.unheld200Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1732\n2 a200: 5362\nafter: 95	68.0	68.0
+HitT.unheld200Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1741\n2 a200: 5371\nafter: 90	50.0	50.0
+HitT.unheld200Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1741\n2 a200: 5371\nafter: 90	62.0	62.0
+HitT.unheld200Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1731\n2 a200: 5361\nafter: 95	67.0	67.0
+HitT.unheld200Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1731\n2 a200: 5361\nafter: 95	68.0	68.0
+HitT.unheld201None	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1741\n2 a200: 5371\n3 b1: 189\n4 a1: 235\nafter: 126	50.0	50.0
+HitT.unheld201None	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1741\n2 a200: 5371\n3 b1: 189\n4 a1: 235\nafter: 126	62.0	62.0
+HitT.unheld201None	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1731\n2 a200: 5361\n3 b1: 179\n4 a1: 225\nafter: 131	67.0	67.0
+HitT.unheld201None	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1731\n2 a200: 5361\n3 b1: 179\n4 a1: 225\nafter: 131	68.0	68.0
+HitT.unheld201Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1742\n2 a200: 5372\n3 b1: 190\n4 a1: 236\nafter: 126	50.0	50.0
+HitT.unheld201Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1742\n2 a200: 5372\n3 b1: 190\n4 a1: 236\nafter: 126	62.0	62.0
+HitT.unheld201Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1732\n2 a200: 5362\n3 b1: 180\n4 a1: 226\nafter: 131	67.0	67.0
+HitT.unheld201Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1732\n2 a200: 5362\n3 b1: 180\n4 a1: 226\nafter: 131	68.0	68.0
+HitT.unheld201Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1741\n2 a200: 5371\n3 b1: 189\n4 a1: 235\nafter: 126	50.0	50.0
+HitT.unheld201Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1741\n2 a200: 5371\n3 b1: 189\n4 a1: 235\nafter: 126	62.0	62.0
+HitT.unheld201Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1731\n2 a200: 5361\n3 b1: 179\n4 a1: 225\nafter: 131	67.0	67.0
+HitT.unheld201Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1731\n2 a200: 5361\n3 b1: 179\n4 a1: 225\nafter: 131	68.0	68.0
+HitT.unheld401Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1742\n2 a200: 5372\n3 b200: 1782\n4 a200: 5412\n5 b1: 230\n6 a1: 276\nafter: 166	50.0	50.0
+HitT.unheld401Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1742\n2 a200: 5372\n3 b200: 1782\n4 a200: 5412\n5 b1: 230\n6 a1: 276\nafter: 166	62.0	62.0
+HitT.unheld401Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1732\n2 a200: 5362\n3 b200: 1772\n4 a200: 5402\n5 b1: 220\n6 a1: 266\nafter: 171	67.0	67.0
+HitT.unheld401Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1732\n2 a200: 5362\n3 b200: 1772\n4 a200: 5402\n5 b1: 220\n6 a1: 266\nafter: 171	68.0	68.0
+HitT.unheld401Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1741\n2 a200: 5371\n3 b200: 1781\n4 a200: 5411\n5 b1: 229\n6 a1: 275\nafter: 166	50.0	50.0
+HitT.unheld401Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1741\n2 a200: 5371\n3 b200: 1781\n4 a200: 5411\n5 b1: 229\n6 a1: 275\nafter: 166	62.0	62.0
+HitT.unheld401Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1731\n2 a200: 5361\n3 b200: 1771\n4 a200: 5401\n5 b1: 219\n6 a1: 265\nafter: 171	67.0	67.0
+HitT.unheld401Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 26\n1 b200: 1731\n2 a200: 5361\n3 b200: 1771\n4 a200: 5401\n5 b1: 219\n6 a1: 265\nafter: 171	68.0	68.0
+HitT.update1Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 206\n1 b1: 219\n2 a1: 233\nafter: 266	50.0	50.0
+HitT.update1Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 206\n1 b1: 219\n2 a1: 233\nafter: 266	62.0	62.0
+HitT.update1Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 206\n1 b1: 209\n2 a1: 223\nafter: 271	67.0	67.0
+HitT.update1Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 206\n1 b1: 209\n2 a1: 223\nafter: 271	68.0	68.0
+HitT.update1Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 147\n1 b1: 218\n2 a1: 232\nafter: 207	50.0	50.0
+HitT.update1Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 147\n1 b1: 218\n2 a1: 232\nafter: 207	62.0	62.0
+HitT.update1Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 147\n1 b1: 208\n2 a1: 222\nafter: 212	67.0	67.0
+HitT.update1Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 147\n1 b1: 208\n2 a1: 222\nafter: 212	68.0	68.0
+HitT.update200Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 34724\n1 b200: 11363\n2 a200: 10583\nafter: 34788	50.0	50.0
+HitT.update200Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 34724\n1 b200: 11363\n2 a200: 10583\nafter: 34788	62.0	62.0
+HitT.update200Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 34724\n1 b200: 11353\n2 a200: 10573\nafter: 34793	67.0	67.0
+HitT.update200Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 34724\n1 b200: 11353\n2 a200: 10573\nafter: 34793	68.0	68.0
+HitT.update200Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 22924\n1 b200: 11362\n2 a200: 10582\nafter: 22988	50.0	50.0
+HitT.update200Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 22924\n1 b200: 11362\n2 a200: 10582\nafter: 22988	62.0	62.0
+HitT.update200Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 22924\n1 b200: 11352\n2 a200: 10572\nafter: 22993	67.0	67.0
+HitT.update200Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 22924\n1 b200: 11352\n2 a200: 10572\nafter: 22993	68.0	68.0
+HitT.update201Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 34898\n1 b200: 11363\n2 a200: 10583\n3 b1: 259\n4 a1: 273\nafter: 34998	50.0	50.0
+HitT.update201Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 34898\n1 b200: 11363\n2 a200: 10583\n3 b1: 259\n4 a1: 273\nafter: 34998	62.0	62.0
+HitT.update201Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 34898\n1 b200: 11353\n2 a200: 10573\n3 b1: 249\n4 a1: 263\nafter: 35003	67.0	67.0
+HitT.update201Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 34898\n1 b200: 11353\n2 a200: 10573\n3 b1: 249\n4 a1: 263\nafter: 35003	68.0	68.0
+HitT.update201Same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 23039\n1 b200: 11362\n2 a200: 10582\n3 b1: 258\n4 a1: 272\nafter: 23139	50.0	50.0
+HitT.update201Same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 23039\n1 b200: 11362\n2 a200: 10582\n3 b1: 258\n4 a1: 272\nafter: 23139	62.0	62.0
+HitT.update201Same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 23039\n1 b200: 11352\n2 a200: 10572\n3 b1: 248\n4 a1: 262\nafter: 23144	67.0	67.0
+HitT.update201Same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 23039\n1 b200: 11352\n2 a200: 10572\n3 b1: 248\n4 a1: 262\nafter: 23144	68.0	68.0
+HitT.update401Own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 69698\n1 b200: 11363\n2 a200: 10583\n3 b200: 11403\n4 a200: 10623\n5 b1: 299\n6 a1: 313\nafter: 69838	50.0	50.0
+HitT.update401Own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 69698\n1 b200: 11363\n2 a200: 10583\n3 b200: 11403\n4 a200: 10623\n5 b1: 299\n6 a1: 313\nafter: 69838	62.0	62.0
+HitT.update401Own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 69698\n1 b200: 11353\n2 a200: 10573\n3 b200: 11393\n4 a200: 10613\n5 b1: 289\n6 a1: 303\nafter: 69843	67.0	67.0
+HitT.update401Own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nbefore the save, the list: 69698\n1 b200: 11353\n2 a200: 10573\n3 b200: 11393\n4 a200: 10613\n5 b1: 289\n6 a1: 303\nafter: 69843	68.0	68.0

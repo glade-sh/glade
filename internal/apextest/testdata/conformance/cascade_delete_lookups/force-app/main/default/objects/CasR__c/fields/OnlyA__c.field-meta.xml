@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OnlyA__c</fullName>
+    <label>OnlyA</label>
+    <referenceTo>CasA__c</referenceTo>
+    <relationshipLabel>Holding</relationshipLabel>
+    <relationshipName>Holding</relationshipName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

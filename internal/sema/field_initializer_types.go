@@ -2,7 +2,10 @@ package sema
 
 import (
 	"fmt"
+	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -14,8 +17,72 @@ import (
 )
 
 func (a *Analyzer) checkFieldInitializerTypes(index typesys.Index, model *semaTypeMemberView, sources *semaSources) []diagnostic.Diagnostic {
+	if diagnostics, ok := a.checkFieldInitializerTypesTogether(index, model, sources); ok {
+		return diagnostics
+	}
+	return a.checkFieldInitializerTypesOf(index, index.Types, model, func(i int) string {
+		source, _ := sources.normalizedForType(index.Types[i])
+		return source
+	})
+}
+
+// checkFieldInitializerTypesTogether runs the pass on all processors, each
+// worker with a view of its own. What the check of one type adds to its view
+// can change the answer another type gets only through a field that no type is
+// known to have. So the attempt counts if nobody missed a field that became
+// visible, which is the rule of checkMethodBodiesSpeculative.
+func (a *Analyzer) checkFieldInitializerTypesTogether(index typesys.Index, model *semaTypeMemberView, sources *semaSources) (diagnostics []diagnostic.Diagnostic, ok bool) {
+	workers := semaMethodBodyWorkerCount()
+	if workers <= 1 || model == nil || model.state == nil || model.trace != nil || model.state.unknownHistory != nil || len(index.Types) < 64 {
+		return nil, false
+	}
+	watch := newSemaUnknownHistory()
+	watch.seed(model)
+	probed := &semaTypeMemberState{base: model.state.base, platform: model.state.platform, unknownHistory: watch, anonymousEnclosingMethods: model.state.anonymousEnclosingMethods}
+	texts := make([]string, len(index.Types))
+	for i, typ := range index.Types {
+		if !skipProjectDiagnosticType(typ) && slices.ContainsFunc(typ.Members, func(member typesys.MemberSymbol) bool { return member.Kind == apexast.DeclarationField }) {
+			texts[i], _ = sources.normalizedForType(typ)
+		}
+	}
+	const chunk = 16
+	results := make([][]diagnostic.Diagnostic, (len(index.Types)+chunk-1)/chunk)
+	views := make([]*semaTypeMemberView, workers)
+	var next atomic.Int64
+	var failed atomic.Bool
+	var group sync.WaitGroup
+	for worker := range views {
+		views[worker] = model.cloneOnto(probed)
+		group.Go(func() {
+			defer func() {
+				if recover() != nil {
+					failed.Store(true) // The serial pass finds the panic again.
+				}
+			}()
+			for c := int(next.Add(1)) - 1; c < len(results) && !failed.Load(); c = int(next.Add(1)) - 1 {
+				first := c * chunk
+				results[c] = a.checkFieldInitializerTypesOf(index, index.Types[first:min(first+chunk, len(index.Types))], views[worker], func(i int) string { return texts[first+i] })
+			}
+		})
+	}
+	group.Wait()
+	if failed.Load() || watch.conflict() {
+		return nil, false
+	}
+	for _, view := range views {
+		model.mergeHydrated(view)
+	}
+	for _, rows := range results {
+		diagnostics = append(diagnostics, rows...)
+	}
+	return diagnostics, true
+}
+
+// checkFieldInitializerTypesOf checks some of the index's types in order. text
+// gives the source of the type at a position.
+func (a *Analyzer) checkFieldInitializerTypesOf(index typesys.Index, types []typesys.TypeSymbol, model *semaTypeMemberView, text func(position int) string) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
-	for _, typ := range index.Types {
+	for position, typ := range types {
 		if skipProjectDiagnosticType(typ) {
 			continue
 		}
@@ -27,7 +94,7 @@ func (a *Analyzer) checkFieldInitializerTypes(index typesys.Index, model *semaTy
 				continue
 			}
 			if !loaded {
-				source, _ = sources.normalizedForType(typ)
+				source = text(position)
 				loaded = true
 				if semaSourceUnitHasDuplicate(model, typ) {
 					fieldModel = semaModelWithCurrentType(model, typ)
@@ -131,7 +198,7 @@ func semaForwardReference(typ typesys.TypeSymbol, member typesys.MemberSymbol, n
 	}
 	head, _, _ := strings.Cut(name, ".")
 	head = strings.TrimSpace(strings.TrimSuffix(head, "?"))
-	if scope.hasNonFieldBinding(head) || strings.HasSuffix(strings.ToLower(name), ".class") {
+	if scope.hasNonFieldBinding(head) || semaHasLowerSuffix(name, ".class") {
 		return diagnostic.Diagnostic{}, false
 	}
 	field, ok := semaResolveField(model, typ.Name, head, make(map[string]bool))

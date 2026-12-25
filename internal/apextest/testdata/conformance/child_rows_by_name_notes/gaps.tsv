@@ -1,0 +1,5 @@
+id	api	glade
+CrnNotesNewTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case
+CrnNotesReadTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case
+caseNotesNew	50.0 62.0 67.0 68.0	got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case
+caseNotesNew	50.0 62.0 67.0 68.0	got null

@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -333,19 +334,45 @@ func (vm *VM) storeHeapLocal(name string, value Value) {
 // Anonymous request when code either called reads the heap. Statement checks
 // exclude them.
 func (vm *VM) sampleHeapSize() int {
-	var caller map[string]Value
+	caller := vm.heapSampleCaller()
+	total := vm.readHeapSize(caller)
+	if heapVerifyAgainstFullWalk {
+		vm.verifyHeapReading(total, caller)
+	}
+	return total
+}
+
+// verifyHeapReading walks every root again and uses no size an earlier reading
+// or a running account kept.
+func (vm *VM) verifyHeapReading(total int, caller map[string]Value) {
+	if vm.skipsHeapVerification() {
+		return
+	}
+	vm.heapReadAnew = true
+	defer func() { vm.heapReadAnew = false }()
+	if again, _ := vm.sampleHeapSizeFromRoots(caller, false); again != total {
+		panic(verificationFault(fmt.Sprintf("heap reading %d, walked again %d", total, again)))
+	}
+}
+
+// heapSampleCaller returns the locals of the direct caller a sample counts.
+func (vm *VM) heapSampleCaller() map[string]Value {
 	entry := vm.testExecutionEntry
 	if frames := vm.suspendedHeapFrames(); len(frames) != 0 {
-		caller = frames[len(frames)-1]
+		return frames[len(frames)-1]
 	} else if entry != nil && len(vm.callStack) == entry.depth+1 &&
 		len(vm.scopeStack) >= 2 && vm.currentAsyncKind == "" && !vm.currentTrigger &&
 		vm.currentMethod.IsStatic && strings.EqualFold(vm.currentMethod.ClassName, entry.className) {
 		callerAPI := vm.callStack[entry.depth-1].APIVersion
 		major, ok := apexversion.Major(callerAPI)
 		if ok && major >= 50 && major <= 68 && callerAPI == vm.currentMethod.APIVersion {
-			caller = vm.scopeStack[len(vm.scopeStack)-1]
+			return vm.scopeStack[len(vm.scopeStack)-1]
 		}
 	}
+	return nil
+}
+
+func (vm *VM) readHeapSize(caller map[string]Value) int {
 	// A one-off probe only needs the current size. When Apex samples again,
 	// retain the graph so later reads can take the mutation deltas.
 	if vm.limits.heapPlatformBytes != 0 || vm.limits.heapPlatformObjects != nil || vm.limits.heapPageReferenceUsed || vm.limits.heapEnums != nil ||
@@ -910,11 +937,7 @@ func approxHeapContainer(value Value, seen *heapVisitSet) int {
 			}
 		}
 		if seen.nativeValues && nativeDescribeMap(value) {
-			total := heapHandleSize
-			for _, key := range seen.describeKeys(value) {
-				total += heapDescribeMapSlotSize + len(key.Text)
-			}
-			return total
+			return heapHandleSize + seen.describeSize(value)
 		}
 		total := heapHandleSize
 		first := len(seen.queue)

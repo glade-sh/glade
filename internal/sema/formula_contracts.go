@@ -12,7 +12,7 @@ import (
 // FormulaEval is a platform namespace, not an open namespace whose existence
 // makes every qualified name valid. C016/C017 reject the System exceptions here.
 func semaFormulaEvalQualifiedType(name string) bool {
-	return strings.HasPrefix(strings.ToLower(strings.TrimSpace(name)), "formulaeval.")
+	return semaHasLowerPrefix(strings.TrimSpace(name), "formulaeval.")
 }
 
 // These names use the platform catalog's spelling in native diagnostics. The

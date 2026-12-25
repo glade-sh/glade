@@ -34,7 +34,7 @@ func semaHTTPInvisibleType(typeName string) string {
 }
 
 func semaHTTPReferencedInvisibleType(reference string, model *semaTypeMemberView) string {
-	if strings.HasSuffix(strings.ToLower(reference), ".class") {
+	if semaHasLowerSuffix(reference, ".class") {
 		reference = reference[:len(reference)-len(".class")]
 	}
 	if semaProjectTypeShadowsPlatform(model, reference) {

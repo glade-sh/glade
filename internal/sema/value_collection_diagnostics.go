@@ -111,6 +111,9 @@ func assignmentDiagnosticMessage(target, value string, model *semaTypeMemberView
 		if strings.EqualFold(name, "Type") && !semaProjectTypeShadowsPlatform(model, name) {
 			return "System.Type"
 		}
+		if base, args := semaGenericBaseAndArgs(name); strings.EqualFold(base, "Iterable") && len(args) == 1 {
+			return "System." + name
+		}
 		return name
 	}
 	return "Illegal assignment from " + display(value) + " to " + display(target)

@@ -19,7 +19,7 @@ func TestCIShardCountsBalanceOnCheckedInDurations(t *testing.T) {
 		pkg    string
 		shards int
 	}{
-		{"apextest", 16},
+		{"apextest", 24},
 		{"vm", 3},
 		{"gladecli", 2},
 		{"sema", 2},

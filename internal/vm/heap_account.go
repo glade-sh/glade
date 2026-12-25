@@ -50,6 +50,7 @@ type heapPart struct {
 type heapAllocation struct {
 	objectType             string
 	classInstance          bool
+	sharesStorage          bool // with other allocations; no write reaches it in place
 	backing                unsafe.Pointer
 	items                  []Value
 	part                   heapPart
@@ -108,8 +109,10 @@ func heapStorage(v Value) (unsafe.Pointer, []Value) {
 
 func (a *heapAccount) bindStorage(n *heapAllocation, ptr unsafe.Pointer, items []Value) bool {
 	if n.backing != ptr {
-		delete(a.storage, n.backing)
-		if ptr != nil {
+		if a.storage[n.backing] == n {
+			delete(a.storage, n.backing)
+		}
+		if ptr != nil && !n.sharesStorage {
 			if other := a.storage[ptr]; other != nil && other != n {
 				return false
 			}
@@ -172,7 +175,7 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 		a.charge(owner, p.size)
 		return true
 	}
-	if p.kind != "" && (p.ref == 0 || v.fieldsShared || v.mapEntriesShared || v.mapBackingShared || v.mapKeySetSource != nil ||
+	if p.kind != "" && (p.ref == 0 || v.fieldsShared && !sharedDescribeResult(v) || v.mapEntriesShared || v.mapBackingShared || v.mapKeySetSource != nil ||
 		v.Type == "JSONParser" && v.Fields["tokens"].Type == jsonParserPackedType ||
 		a.entryRecords && v.Kind == ValueObject && !v.classInstance && heapConstructedRecord(v)) {
 		return false
@@ -180,7 +183,7 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 	n := a.nodes[p]
 	fresh := n == nil
 	if fresh {
-		n = &heapAllocation{part: p, objectType: v.Type, classInstance: v.classInstance}
+		n = &heapAllocation{part: p, objectType: v.Type, classInstance: v.classInstance, sharesStorage: v.fieldsShared}
 		a.nodes[p] = n
 		ptr, items := heapStorage(v)
 		if !a.bindStorage(n, ptr, items) {

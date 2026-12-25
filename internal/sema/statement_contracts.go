@@ -294,10 +294,10 @@ func semaResolveSwitchSelectorType(typeName, owner string, model *semaTypeMember
 		return typeName
 	}
 	resolved := resolveNestedTypeName(model, owner, typeName)
-	if _, ok := model.lookup(normalizeName(resolved)); ok {
+	if model.has(normalizeName(resolved)) {
 		return resolved
 	}
-	if _, ok := model.lookup(normalizeName(typeName)); ok {
+	if model.has(normalizeName(typeName)) {
 		return typeName
 	}
 	return typeName

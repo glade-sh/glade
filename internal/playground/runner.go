@@ -532,16 +532,13 @@ func valueType(value vm.Value) string {
 func baselineOrg() storage.OrgState {
 	org := storage.NewOrgState()
 	org.APIVersion = "65.0"
-	org.Objects["Account"] = storage.ObjectState{
-		Definition: storage.ObjectDefinition{
-			APIName:   "Account",
-			KeyPrefix: "001",
-			Fields: map[string]storage.Field{
-				"Name": {APIName: "Name", Type: storage.FieldString},
-			},
+	org.Objects["Account"] = storage.NewObjectState(storage.ObjectDefinition{
+		APIName:   "Account",
+		KeyPrefix: "001",
+		Fields: map[string]storage.Field{
+			"Name": {APIName: "Name", Type: storage.FieldString},
 		},
-		Records: make(map[storage.ID]storage.Record),
-	}
+	})
 	storage.EnsureDeterministicPlatformData(&org)
 	return org
 }

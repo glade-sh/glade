@@ -1,0 +1,9 @@
+id	api	glade
+CrnAnswersListedTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true ReviewerId=AssessmentQuestionResponses
+CrnAnswersNewTouchedTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+CrnAnswersReadTouchedTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Contact.AssessmentQuestionResponses
+CrnNotesListedTest.listed	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got object true LinkedEntityId=AttachedContentNotes
+CrnNotesNewTouchedTest.fresh	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got null
+CrnNotesReadTouchedTest.queried	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: got System.SObjectException: SObject row was retrieved via SOQL without querying the requested field: Case.AttachedContentNotes
+caseNotesNew	50.0 62.0 67.0 68.0	got System.SObjectException: Invalid aggregate relationship AttachedContentNotes for Case
+caseNotesNew	50.0 62.0 67.0 68.0	got null

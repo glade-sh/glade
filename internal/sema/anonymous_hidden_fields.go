@@ -168,7 +168,7 @@ func withheldPlatformFields(hidden map[string][]string, key string, local func(s
 			continue
 		}
 		for _, field := range fields {
-			if strings.HasSuffix(strings.ToLower(field), "__c") {
+			if semaHasLowerSuffix(field, "__c") {
 				continue
 			}
 			out = append(out, field)

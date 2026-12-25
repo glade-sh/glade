@@ -1,0 +1,3 @@
+public class PlfPicklist {
+    public static String run() { List<String> t = new List<String>(); List<Schema.PicklistEntry> one = Account.Industry.getDescribe().getPicklistValues(); Integer n = one.size(); try { one.clear(); t.add('changed=' + (one.size() != n)); } catch (Exception e) { t.add('change=' + e.getTypeName() + ' ' + e.getMessage()); } t.add('secondUnchanged=' + (Account.Industry.getDescribe().getPicklistValues().size() == n)); t.add('same=' + ((Object) Account.Industry.getDescribe().getPicklistValues() === (Object) Account.Industry.getDescribe().getPicklistValues())); return String.join(t, ' '); }
+}

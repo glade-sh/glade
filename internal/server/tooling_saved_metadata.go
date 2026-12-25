@@ -32,7 +32,7 @@ func (s *Server) saveToolingRecords(records ...storage.SavedToolingRecord) error
 	if err := s.persistOrg(next); err != nil {
 		return err
 	}
-	*s.Org = next
+	s.Org.Replace(next)
 	return nil
 }
 

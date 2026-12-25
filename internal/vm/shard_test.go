@@ -7,6 +7,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testutil/testshard"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // GLADE_VM_SHARD=i/n runs shard i of n of this package's top-level tests (see
@@ -29,9 +30,21 @@ func TestMain(m *testing.M) {
 	// not opt in: measured there, the release added work and saved no memory.
 	// gladecli and server drive the same runner and stay off until measured.
 	storage.SetStandardCatalogReleaseEnabled(true)
+	vm.SetTypeContextVerification(true)
+	vm.SetKeptDescribeVerification(true)
+	vm.SetRecordPathVerification(true)
+	vm.SetMemberRouteVerification(true)
 	code := m.Run()
 	if stale := storage.StaleSharedDefinition(); stale != "" {
 		fmt.Fprintf(os.Stderr, "vm: a test changed the shared definition %s\n", stale)
+		code = 1
+	}
+	for _, fault := range storage.TakeRecordsTokenFaults() {
+		fmt.Fprintf(os.Stderr, "vm: %s\n", fault)
+		code = 1
+	}
+	if stale := vm.StaleKeptRoute(); stale != "" {
+		fmt.Fprintf(os.Stderr, "vm: a kept member route depends on more than its names: %s\n", stale)
 		code = 1
 	}
 	os.Exit(code)

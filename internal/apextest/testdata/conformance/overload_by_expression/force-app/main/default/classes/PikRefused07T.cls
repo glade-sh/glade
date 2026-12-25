@@ -1,0 +1,24 @@
+@IsTest
+private class PikRefused07T {
+    @IsTest
+    static void refused() {
+        Account acc = new Account(Name = 'p', NumberOfEmployees = 5, AnnualRevenue = 2);
+        insert acc;
+        acc = [SELECT Id, Name, NumberOfEmployees, AnnualRevenue, CreatedDate, ParentId, Parent.Name, (SELECT Id FROM Contacts) FROM Account WHERE Id = :acc.Id];
+        SObject sob = acc;
+        Object obj = acc;
+        Id k = acc.Id;
+        List<Account> accs = new List<Account>{ acc };
+        List<SObject> sobs = new List<SObject>{ acc };
+        List<Object> objs = new List<Object>{ acc };
+        Map<Id, Account> accById = new Map<Id, Account>(accs);
+        Map<Id, SObject> sobById = new Map<Id, SObject>(accs);
+        Map<String, Object> objByName = new Map<String, Object>{ 'a' => acc };
+        Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
+        String text = JSON.serialize(new Account(Name = 'p'));
+        Boolean yes = true;
+        String rows = 'ROWS';
+        try { rows += '\nnarrow, null: ' + PikNarrow.f(null); } catch (Exception e) { rows += '\nnarrow, null: ' + e.getTypeName() + ' ' + e.getMessage(); }
+        System.assert(false, rows);
+    }
+}

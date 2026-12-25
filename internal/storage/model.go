@@ -9,6 +9,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/config"
 )
@@ -364,6 +365,26 @@ func (o *OrgState) InvalidateRuntimeGeneration() {
 	// change can alter lookup preference without changing any old cache key.
 	if o.objectNameCache != nil {
 		o.objectNameCache = newObjectNameCache(o.Objects)
+	}
+}
+
+// Replace puts another state in place of this one, nearly always an earlier
+// copy that a rollback brings back. The generation and the count of schema
+// changes would go back with it, although this org has stood for other objects
+// since: the next object installed on first use changes neither, and the next
+// change of the schema brings the count to a number it had before. If the two
+// states can differ in their schema, the org therefore starts a generation of
+// its own, as after a deletion, and the count goes on. Everything kept under
+// either number then ends. An org that somebody holds a pointer to must be
+// replaced here and not by an assignment.
+func (o *OrgState) Replace(with OrgState) {
+	changes := max(o.schemaGeneration, with.schemaGeneration)
+	same := len(o.Objects) == len(with.Objects) && o.schemaGeneration == with.schemaGeneration &&
+		o.RuntimeGenerationID() == with.RuntimeGenerationID()
+	*o = with
+	if !same {
+		o.schemaGeneration = changes + 1
+		o.InvalidateRuntimeGeneration()
 	}
 }
 
@@ -1755,14 +1776,39 @@ type ClearedReference struct {
 	ParentID     ID     `json:"parentId"`
 }
 
+// mayEqualFold reports false when a and b cannot be equal under
+// strings.EqualFold: two ASCII first characters that fold to each other differ
+// at most in the case bit. Most names are compared with many others and differ
+// in the first character, which this tells without a call.
+func mayEqualFold(a, b string) bool {
+	if a == "" || b == "" {
+		return a == b
+	}
+	return a[0]|0x20 == b[0]|0x20 || a[0] >= utf8.RuneSelf || b[0] >= utf8.RuneSelf
+}
+
+// foldedKey returns a key of fields that equals name under strings.EqualFold.
+// A record that does not hold a name reads every key, so it reads the keys
+// only: a value is 104 bytes.
+//
+// If several keys differ from the name only in case, the order of the map
+// decides. The first by name, as ResolveFieldName takes it, would need every key
+// also where the first match is enough, and this runs for each field of a row.
+func foldedKey(fields map[string]Value, name string) (string, bool) {
+	for key := range fields {
+		if mayEqualFold(key, name) && strings.EqualFold(key, name) {
+			return key, true
+		}
+	}
+	return "", false
+}
+
 func (r Record) GetField(name string) (Value, bool) {
 	if v, ok := r.Fields[name]; ok {
 		return v, true
 	}
-	for k, v := range r.Fields {
-		if strings.EqualFold(k, name) {
-			return v, true
-		}
+	if key, ok := foldedKey(r.Fields, name); ok {
+		return r.Fields[key], true
 	}
 	// Accounts that have never been activated may omit the flag in storage.
 	if strings.EqualFold(name, "IsPartner") && strings.EqualFold(r.Object, "Account") {
@@ -2243,9 +2289,11 @@ func StripNamespaceToken(namespace, name string) string {
 	if namespace == "" || name == "" {
 		return name
 	}
-	prefix := namespace + "__"
-	if len(name) >= len(prefix) && strings.EqualFold(name[:len(prefix)], prefix) {
-		return name[len(prefix):]
+	// The prefix is namespace+"__", compared without building it: only '_'
+	// folds to '_', so the two underscores are the bytes after len(namespace).
+	n := len(namespace)
+	if len(name) >= n+2 && name[n] == '_' && name[n+1] == '_' && strings.EqualFold(name[:n], namespace) {
+		return name[n+2:]
 	}
 	return name
 }
@@ -2428,6 +2476,13 @@ func ResolveFieldName(definition ObjectDefinition, namespace, name string) (stri
 	if _, ok := definition.Fields[name]; ok {
 		return name, true
 	}
+	return resolveFieldNameKept(&definition, namespace, name)
+}
+
+// resolveInexactFieldName is ResolveFieldName for a name that is no key of
+// the definition's fields, with and without the namespace.
+func resolveInexactFieldName(definition ObjectDefinition, namespace, name string) (string, bool) {
+	prefixed := NamespaceTokenName(namespace, name)
 	stripped := StripNamespaceToken(namespace, name)
 	if resolved, ok := resolveLocationComponentField(definition, namespace, name); ok {
 		return resolved, true
@@ -2454,7 +2509,7 @@ func ResolveFieldName(definition ObjectDefinition, namespace, name string) (stri
 	}
 	for candidate := range definition.Fields {
 		for index, spelling := range spellings[:distinct] {
-			if strings.EqualFold(candidate, spelling) {
+			if mayEqualFold(candidate, spelling) && strings.EqualFold(candidate, spelling) {
 				if matches[index] == "" || candidate < matches[index] {
 					matches[index] = candidate
 				}
@@ -2479,17 +2534,23 @@ func ResolveFieldName(definition ObjectDefinition, namespace, name string) (stri
 			if _, ok := definition.Fields[unqualified]; ok {
 				return unqualified, true
 			}
+			first := ""
 			for candidate := range definition.Fields {
-				if strings.EqualFold(candidate, unqualified) {
-					return candidate, true
+				if (first == "" || candidate < first) && mayEqualFold(candidate, unqualified) && strings.EqualFold(candidate, unqualified) {
+					first = candidate
 				}
+			}
+			if first != "" {
+				return first, true
 			}
 		}
 	}
 	if !namespaced && isCustomAPIName(name) {
 		var match string
 		for candidate := range definition.Fields {
-			if strings.EqualFold(StripAnyNamespaceToken(candidate), name) {
+			// No field equals name here, so only a candidate that loses a
+			// namespace can match, and finding that it has none is cheap.
+			if hasNamespaceToken(candidate) && strings.EqualFold(StripAnyNamespaceToken(candidate), name) {
 				if match != "" {
 					return "", false
 				}
@@ -2520,19 +2581,21 @@ func resolveLocationComponentField(definition ObjectDefinition, namespace, name 
 			}
 			return strings.TrimSuffix(candidateBase, "__c") + suffix, true
 		}
-		for candidate := range definition.Fields {
-			candidateBase := candidate
-			field := definition.Fields[candidateBase]
-			if field.Type != FieldLocation {
+		first, component := "", ""
+		for candidate, field := range definition.Fields {
+			if field.Type != FieldLocation || first != "" && candidate > first {
 				continue
 			}
-			candidateComponent := strings.TrimSuffix(candidateBase, "__c") + suffix
+			candidateComponent := strings.TrimSuffix(candidate, "__c") + suffix
 			if strings.EqualFold(candidateComponent, name) ||
 				strings.EqualFold(candidateComponent, NamespaceTokenName(namespace, name)) ||
 				strings.EqualFold(candidateComponent, StripNamespaceToken(namespace, name)) ||
 				strings.EqualFold(locationComponentLocalName(candidateComponent, suffix), locationComponentLocalName(name, suffix)) {
-				return candidateComponent, true
+				first, component = candidate, candidateComponent
 			}
+		}
+		if first != "" {
+			return component, true
 		}
 	}
 	return "", false
@@ -2575,13 +2638,14 @@ func ResolveLocationComponentField(definition ObjectDefinition, namespace, name 
 	baseName := strings.TrimSuffix(canonical, suffix) + "__c"
 	baseField, ok := definition.Fields[baseName]
 	if !ok {
+		first := ""
 		for candidate, field := range definition.Fields {
-			if strings.EqualFold(candidate, baseName) && field.Type == FieldLocation {
-				baseName = candidate
-				baseField = field
-				ok = true
-				break
+			if (first == "" || candidate < first) && strings.EqualFold(candidate, baseName) && field.Type == FieldLocation {
+				first, baseField, ok = candidate, field, true
 			}
+		}
+		if ok {
+			baseName = first
 		}
 	}
 	if !ok || baseField.Type != FieldLocation {
@@ -2634,35 +2698,25 @@ type namespaceTokenNameCacheKey struct {
 
 const namespaceTokenNameCacheLimit = 8192
 
-var namespaceTokenNameCache = struct {
-	sync.RWMutex
-	names map[namespaceTokenNameCacheKey]string
-}{
-	names: make(map[namespaceTokenNameCacheKey]string),
-}
+// namespaceTokenNameCache keeps namespace+"__"+name, which follows from its
+// key alone, so that resolving a name does not build it again.
+var namespaceTokenNameCache nameCache[namespaceTokenNameCacheKey, string]
 
 func NamespaceTokenName(namespace, name string) string {
 	if namespace == "" || name == "" || !isCustomAPIName(name) || hasNamespaceToken(name) {
 		return name
 	}
 	key := namespaceTokenNameCacheKey{namespace: namespace, name: name}
-	namespaceTokenNameCache.RLock()
-	if token, ok := namespaceTokenNameCache.names[key]; ok {
-		namespaceTokenNameCache.RUnlock()
+	if token, ok := namespaceTokenNameCache.load(key); ok {
+		if verifyNameCaches && token != namespace+"__"+name {
+			panic("storage: the kept token name of " + name + " differs")
+		}
 		return token
 	}
-	namespaceTokenNameCache.RUnlock()
-
 	token := namespace + "__" + name
-	namespaceTokenNameCache.Lock()
-	if cached, ok := namespaceTokenNameCache.names[key]; ok {
-		namespaceTokenNameCache.Unlock()
-		return cached
-	}
-	if len(namespaceTokenNameCache.names) < namespaceTokenNameCacheLimit {
-		namespaceTokenNameCache.names[key] = token
-	}
-	namespaceTokenNameCache.Unlock()
+	// The kept strings must not hold the larger strings they were cut from.
+	key = namespaceTokenNameCacheKey{namespace: strings.Clone(namespace), name: strings.Clone(name)}
+	namespaceTokenNameCache.store(key, token, namespaceTokenNameCacheLimit)
 	return token
 }
 
@@ -2670,9 +2724,10 @@ func StripAnyNamespaceToken(name string) string {
 	if !isCustomAPIName(name) {
 		return name
 	}
+	// A namespace precedes a second "__". This is hasNamespaceToken, which
+	// scans forward: a reverse search costs several times as much.
 	idx := strings.Index(name, "__")
-	suffix := strings.LastIndex(name, "__")
-	if idx <= 0 || idx >= suffix {
+	if idx <= 0 || !strings.Contains(name[idx+1:], "__") {
 		return name
 	}
 	if IsStandardFeedTypeName(name[idx+2:]) {
@@ -2726,7 +2781,13 @@ func IsStandardFeedTypeName(name string) bool {
 }
 
 func hasAPISuffix(name, suffix string) bool {
-	return len(name) >= len(suffix) && strings.EqualFold(name[len(name)-len(suffix):], suffix)
+	start := len(name) - len(suffix)
+	// Only '_' folds to '_', and API suffixes start with it: most names are
+	// refused by this byte.
+	if start < 0 || suffix != "" && suffix[0] == '_' && name[start] != '_' {
+		return false
+	}
+	return strings.EqualFold(name[start:], suffix)
 }
 
 func IsCustomMetadataDefinition(definition ObjectDefinition) bool {

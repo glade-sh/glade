@@ -155,7 +155,7 @@ func (c querySemanticsChecker) queryColumnType(objectName, path string) (object,
 	}
 	name = parts[len(parts)-1]
 	field, ok := c.field(objectName, name)
-	if !ok || !c.customSchemaClosed && strings.HasSuffix(strings.ToLower(name), "__c") && !c.customFieldDeclared(objectName, field.Name) {
+	if !ok || !c.customSchemaClosed && semaHasLowerSuffix(name, "__c") && !c.customFieldDeclared(objectName, field.Name) {
 		return objectName, name, ""
 	}
 	return objectName, name, strings.ToLower(c.certainFieldType(objectName, field))

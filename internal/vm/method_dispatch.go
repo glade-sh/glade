@@ -261,7 +261,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	// Only a valid coerced alias snapshot can read its original on return.
 	var paramOriginals []Value
 	materializedCurrentPageParams := make(map[string]bool)
-	resolutionClass := vm.methodTypeResolutionClass(method)
+	resolutionClass := vm.methodTypeResolutionClass(&method)
 	var finalParams map[string]bool
 	for i, param := range method.Params {
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
@@ -278,6 +278,13 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			materializedCurrentPageParams[param.Name] = true
 		}
 		coerced, err := vm.coerceMethodArgument(paramType, vm.valueWithTypesResolvedInClass(resolutionClass, arg))
+		if err != nil && vm.boundByDeclaredTypes(method, args) {
+			seen, ok := vm.recordListSeenAs(paramType, arg)
+			if !ok {
+				return Null, err
+			}
+			coerced, err = seen, nil
+		}
 		if err != nil {
 			if alternate, ok, ambiguous := vm.resolveInstanceMethodForArgs(method.ClassName, apexMethodMemberName(method.Name), args); ok && !ambiguous && methodSignature(alternate) != methodSignature(method) {
 				return vm.callAccessibleAlternateMethodWithReceiver(alternate, receiver, args, result)
@@ -543,13 +550,14 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		return value, nil
 	}
 	caller := vm.Globals
-	callerTypes := vm.VarTypes
+	callerTypes, callerSite := vm.VarTypes, vm.callSite
 	callerFinals := vm.finalLocals
 	callerClosedLocals, callerBindRoute, callerBindFrame := vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame
 	callerHeapLoops := vm.heapLoops
 	callerClass := vm.currentClass
 	callerMethod := vm.currentMethod
 	callerTrigger := vm.currentTrigger
+	callerContext := vm.typeContextNow
 	callerSharingMode := vm.currentSharingMode()
 	if len(callerSharingOverride) > 0 && callerSharingOverride[0] != "" {
 		callerSharingMode = callerSharingOverride[0]
@@ -590,6 +598,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	vm.currentClass = method.ClassName
 	vm.currentMethod = method
 	vm.currentTrigger = false
+	vm.typeContextNow = nil
 	if vm.coverage != nil {
 		vm.coverMethodEntry(method)
 	}
@@ -597,7 +606,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		vm.currentClass = classNameFromMethod(method.Name)
 	}
 	entryFrame := callFrame{
-		Symbol:      vm.apexMethodFrameSymbol(method),
+		Symbol:      vm.cachedApexMethodFrameSymbol(method),
 		File:        method.File,
 		Line:        method.Line,
 		Column:      method.Column,
@@ -621,6 +630,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		}
 	}
 	vm.callStack = append(vm.callStack, entryFrame)
+	vm.typeContextNow = nil
 	frameHeap := methodHeapFrameCost(&method)
 	vm.heapFrameTotal += frameHeap
 	instanceFrames, constructorFrames := heapInstanceFrameOf(&method, frame["this"])
@@ -665,13 +675,14 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		vm.heapInstanceFrames -= instanceFrames
 		vm.heapConstructorFrames -= constructorFrames
 		vm.Globals = caller
-		vm.VarTypes = callerTypes
+		vm.VarTypes, vm.callSite = callerTypes, callerSite
 		vm.finalLocals = callerFinals
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
 		vm.restoreHeapLoops(callerHeapLoops)
 		vm.currentClass = callerClass
 		vm.currentMethod = callerMethod
 		vm.currentTrigger = callerTrigger
+		vm.typeContextNow = callerContext
 		vm.currentStatement = callerStatement
 		vm.currentSource = callerSource
 		vm.callPos = callerCallPos
@@ -933,10 +944,11 @@ func (vm *VM) startsWithTypeName(path string) bool {
 	return false
 }
 
-// callMember calls a method behind a variable. When the receiver behind a path
-// throws (a null variable on the way, a getter), the path can still name a type:
-// the call stays unhandled and receiverFault keeps the exception for the caller,
-// to be thrown when nothing else answers the call.
+// callMember calls a method behind a variable. An exception of Apex code that
+// ran for the receiver goes on. When a null variable is on the way of a path,
+// the path can still name a type: the call stays unhandled and receiverFault
+// keeps the exception for the caller, to be thrown when nothing else answers
+// the call.
 func (vm *VM) callMember(callee string, args []Value, result *Result, receiverFault *error) (Value, bool, error) {
 	parts := strings.Split(callee, ".")
 	if len(parts) < 2 {
@@ -999,12 +1011,13 @@ func (vm *VM) callMember(callee string, args []Value, result *Result, receiverFa
 				return value, true, err
 			}
 		}
+		accessorRuns := vm.accessorRuns
 		receiver, err := vm.lookup(receiverName)
 		if err != nil {
 			// A governor limit during lookup aborts the call. Falling back
 			// would evaluate the failing static initializer again.
 			var limit *RuntimeError
-			if errors.As(err, &limit) && limit.Type == "System.LimitException" || vm.staticFailed(err) {
+			if errors.As(err, &limit) && limit.Type == "System.LimitException" || vm.failedInApex(err, accessorRuns) {
 				return Null, true, err
 			}
 			// RestContext is a built-in static receiver, so a null
@@ -1045,9 +1058,10 @@ func (vm *VM) callMember(callee string, args []Value, result *Result, receiverFa
 		}
 		if thisValue, hasThis := vm.Globals["this"]; hasThis && thisValue.Kind == ValueObject {
 			if _, _, hasField := objectFieldValue(thisValue, receiverName); hasField {
+				accessorRuns := vm.accessorRuns
 				receiver, err := vm.lookup(receiverName)
 				if err != nil {
-					if !strings.Contains(err.Error(), "unknown variable") {
+					if vm.failedInApex(err, accessorRuns) || !strings.Contains(err.Error(), "unknown variable") {
 						return Null, true, err
 					}
 					return Null, false, nil
@@ -1056,11 +1070,12 @@ func (vm *VM) callMember(callee string, args []Value, result *Result, receiverFa
 			}
 		}
 		if declared := vm.declaredReceiverType(receiverName); isMapType(declared) || collectionBase(declared) != "" {
+			accessorRuns := vm.accessorRuns
 			receiver, err := vm.lookup(receiverName)
 			if err == nil {
 				return vm.callValueMember(receiverName, receiver, method, args, result)
 			}
-			if !strings.Contains(err.Error(), "unknown variable") {
+			if vm.failedInApex(err, accessorRuns) || !strings.Contains(err.Error(), "unknown variable") {
 				return Null, true, err
 			}
 		}
@@ -1076,7 +1091,7 @@ func (vm *VM) callMember(callee string, args []Value, result *Result, receiverFa
 						owner = strictOwner
 					}
 				}
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+receiverName, field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, receiverName, field.Modifiers); err != nil {
 					return Null, true, err
 				}
 				if err := vm.ensureClassInitialized(owner); err != nil {
@@ -1102,7 +1117,7 @@ func (vm *VM) callMember(callee string, args []Value, result *Result, receiverFa
 		}
 		if vm.currentNamespace != "" {
 			if field, owner, ok := vm.lookupNamespaceStaticField(vm.currentNamespace, receiverName); ok {
-				if err := vm.checkMemberAccess(owner, field.Access, owner+"."+receiverName, field.Modifiers); err != nil {
+				if err := vm.checkFieldAccess(owner, field.Access, receiverName, field.Modifiers); err != nil {
 					return Null, true, err
 				}
 				if err := vm.ensureClassInitialized(owner); err != nil {
@@ -1120,9 +1135,10 @@ func (vm *VM) callMember(callee string, args []Value, result *Result, receiverFa
 				return vm.callValueMember(receiverName, receiver, method, args, result)
 			}
 		}
+		accessorRuns := vm.accessorRuns
 		var err error
 		receiver, err = vm.lookup(receiverName)
-		if vm.staticFailed(err) {
+		if vm.failedInApex(err, accessorRuns) {
 			return Null, true, err
 		}
 		if err != nil {
@@ -1153,7 +1169,7 @@ func (vm *VM) searchNamespaceStaticField(namespace, fieldName string) (Field, st
 		if !strings.EqualFold(class.Namespace, namespace) {
 			continue
 		}
-		field, ok := vm.lookupFieldInMap(class.StaticFields, fieldName)
+		field, ok := vm.lookupClassStaticField(&class, fieldName, false)
 		if !ok {
 			continue
 		}
@@ -1188,7 +1204,7 @@ func (vm *VM) lookupStaticFieldStrict(typeName, fieldName string) (Field, string
 					field.Name = fieldName
 				}
 				field.StorageName = fieldName
-				return field, runtimeClassName(class), true
+				return field, class.runtimeName(), true
 			}
 			for candidate, field := range class.StaticFields {
 				if !strings.EqualFold(candidate, fieldName) {
@@ -1198,7 +1214,7 @@ func (vm *VM) lookupStaticFieldStrict(typeName, fieldName string) (Field, string
 					field.Name = candidate
 				}
 				field.StorageName = candidate
-				return field, runtimeClassName(class), true
+				return field, class.runtimeName(), true
 			}
 			current = class.SuperClass
 		}
@@ -1255,7 +1271,7 @@ func (vm *VM) callStaticPropertyReceiverMember(callee string, args []Value, resu
 		if !ok {
 			continue
 		}
-		if err := vm.checkMemberAccess(owner, field.Access, owner+"."+fieldName, field.Modifiers); err != nil {
+		if err := vm.checkFieldAccess(owner, field.Access, fieldName, field.Modifiers); err != nil {
 			return Null, true, err
 		}
 		if err := vm.ensureClassInitialized(owner); err != nil {
@@ -1284,8 +1300,7 @@ func (vm *VM) callStaticPropertyReceiverMember(callee string, args []Value, resu
 }
 
 func (vm *VM) callClassLiteralReceiverMember(callee string, args []Value, result *Result) (Value, bool, error) {
-	lower := strings.ToLower(callee)
-	index := strings.LastIndex(lower, ".class.")
+	index := lastIndexLower(callee, ".class.")
 	if index < 0 {
 		return Null, false, nil
 	}
@@ -1615,13 +1630,19 @@ func (vm *VM) callObjectValueMember(receiverName string, receiver Value, method 
 			return value, true, err
 		}
 	}
-	if value, handled, err := vm.callCartObjectMember(receiver, method, args); handled || err != nil {
-		return value, true, err
+	special := objectTypeRouteOf(receiver.Type)
+	if special.cart || memberRouteVerify {
+		if value, handled, err := vm.callCartObjectMember(receiver, method, args); handled || err != nil {
+			if !special.cart {
+				panic(verificationFault("member route: a cart answers " + receiver.Type + "." + method))
+			}
+			return value, true, err
+		}
 	}
 	if vm.equalsUserObjectView(receiverName, receiver, method, args) {
 		return vm.callObjectMember(receiver, method, args)
 	}
-	queueablePlatformObject := queueableDuplicateSignaturePlatformObjectType(receiver.Type)
+	queueablePlatformObject := special.queueableSignature
 	if queueablePlatformObject && strings.EqualFold(receiver.Type, "Builder") {
 		_, queueablePlatformObject = vm.lookupClass(receiver.Type)
 		queueablePlatformObject = !queueablePlatformObject
@@ -1675,71 +1696,11 @@ func (vm *VM) callObjectValueMember(receiverName string, receiver Value, method 
 		}
 		return value, true, err
 	}
-	if visualEditorPlatformObjectType(receiver.Type) {
-		if value, updated, mutated, handled, err := vm.callPlatformObjectMember(receiver, method, args, result); handled || err != nil {
-			if mutated {
-				if err := vm.storeReceiver(receiverName, updated); err != nil {
-					return Null, true, err
-				}
-			}
-			return value, true, err
-		}
-	}
-	if cachePartitionPlatformObjectType(receiver.Type) {
-		if value, updated, mutated, handled, err := vm.callPlatformObjectMember(receiver, method, args, result); handled || err != nil {
-			if mutated {
-				if err := vm.storeReceiver(receiverName, updated); err != nil {
-					return Null, true, err
-				}
-			}
-			return value, true, err
-		}
-	}
-	if authConfigurationPlatformObjectType(receiver.Type) {
-		if value, updated, mutated, handled, err := vm.callPlatformObjectMember(receiver, method, args, result); handled || err != nil {
-			if mutated {
-				if err := vm.storeReceiver(receiverName, updated); err != nil {
-					return Null, true, err
-				}
-			}
-			return value, true, err
-		}
-	}
-	if metadataContainerPlatformObjectType(receiver.Type) {
-		if value, updated, mutated, handled, err := vm.callPlatformObjectMember(receiver, method, args, result); handled || err != nil {
-			if mutated {
-				if err := vm.storeReceiver(receiverName, updated); err != nil {
-					return Null, true, err
-				}
-			}
-			return value, true, err
-		}
-	}
-	if localRuntimeHarnessPlatformObjectType(receiver.Type) {
-		if value, updated, mutated, handled, err := vm.callPlatformObjectMember(receiver, method, args, result); handled || err != nil {
-			if mutated {
-				if err := vm.storeReceiver(receiverName, updated); err != nil {
-					return Null, true, err
-				}
-			}
-			return value, true, err
-		}
-	}
-	if componentApexRuntimeType(receiver.Type) {
-		if value, updated, mutated, handled, err := vm.callPlatformObjectMember(receiver, method, args, result); handled || err != nil {
-			if mutated {
-				if err := vm.storeReceiver(receiverName, updated); err != nil {
-					return Null, true, err
-				}
-			}
-			return value, true, err
-		}
-	}
 	// These platform objects also have generated standard-symbol classes. The
 	// platform implementation must win over the generated passive method body;
 	// otherwise project test runs return the passive default (usually null)
 	// while direct VM execution reaches the real local contract.
-	if generatedPlatformRuntimePrecedenceType(receiver.Type) {
+	if special.platformFirst {
 		if value, updated, mutated, handled, err := vm.callPlatformObjectMember(receiver, method, args, result); handled || err != nil {
 			if mutated {
 				if err := vm.storeReceiver(receiverName, updated); err != nil {
@@ -1749,7 +1710,7 @@ func (vm *VM) callObjectValueMember(receiverName string, receiver Value, method 
 			return value, true, err
 		}
 	}
-	exceptionPlatformMember := isExceptionType(receiver.Type)
+	exceptionPlatformMember := special.exception
 	if exceptionPlatformMember && len(args) == 0 && (strings.EqualFold(method, "getMessage") || strings.EqualFold(method, "getStackTraceString")) {
 		// Custom exception accessors participate in normal virtual dispatch.
 		// Generated passive accessors retain the platform implementation below.
@@ -1986,7 +1947,7 @@ func (vm *VM) retrySimpleNameStaticFieldMember(receiverName string, current Valu
 	if !ok {
 		return Null, false, nil
 	}
-	if err := vm.checkMemberAccess(owner, field.Access, owner+"."+receiverName, field.Modifiers); err != nil {
+	if err := vm.checkFieldAccess(owner, field.Access, receiverName, field.Modifiers); err != nil {
 		return Null, true, err
 	}
 	if err := vm.ensureClassInitialized(owner); err != nil {
@@ -2085,19 +2046,13 @@ func runtimeObjectType(value Value) string {
 }
 
 func canonicalCollectionMemberName(collection, method string) string {
-	var known []string
 	switch collection {
 	case "List":
-		known = []string{"add", "addAll", "addToRelationship", "getAddedToRelationship", "getMarkedForDeletion", "markForDelete", "size", "isEmpty", "get", "contains", "indexOf", "clone", "deepClone", "iterator", "sort", "remove", "clear", "set", "getSObjectType"}
+		return listMemberNames.canonical(method)
 	case "Set":
-		known = []string{"add", "addAll", "size", "isEmpty", "contains", "containsAll", "remove", "clear", "removeAll", "retainAll", "clone", "deepClone", "iterator"}
+		return setMemberNames.canonical(method)
 	case "Map":
-		known = []string{"put", "putAll", "get", "containsKey", "containsValue", "keySet", "values", "remove", "clear", "size", "isEmpty", "clone", "deepClone"}
-	}
-	for _, candidate := range known {
-		if strings.EqualFold(method, candidate) {
-			return candidate
-		}
+		return mapMemberNames.canonical(method)
 	}
 	return method
 }
@@ -2114,94 +2069,22 @@ func listRelationshipValues(receiver Value, field string) Value {
 }
 
 func canonicalPlatformObjectMemberName(typeName, method string) string {
-	if strings.EqualFold(typeName, "TimeZone") && strings.EqualFold(method, "getID") {
-		return "getID"
+	if name, ok := platformObjectMemberName(typeName, method); ok {
+		return name
 	}
-	known := []string{
-		"get", "iterator",
-		"getQuery",
-		"getJobId", "getTriggerId",
-		"getAsyncApexJobId", "getRequestId", "getResult", "getException",
-		"getDuplicateSignature", "setDuplicateSignature",
-		"getMaximumQueueableStackDepth", "setMaximumQueueableStackDepth",
-		"getMinimumQueueableDelayInMinutes", "setMinimumQueueableDelayInMinutes",
-		"newSObject", "getDescribe", "getRecordTypeInfosByName", "getRecordTypeInfosById",
-		"getRecordTypeId",
-		"getMap",
-		"getName", "getLabel", "getType", "getSoapType",
-		"isNillable", "isExternalId", "isUnique", "isEncrypted", "isNameField",
-		"getLength", "getPrecision", "getScale", "isHtmlFormatted",
-		"getReferenceTo", "getRelationshipName", "getPicklistValues", "getSObjectField",
-		"getFields", "getFieldPath", "getRequired", "getDbRequired",
-		"getController", "getControllerValues", "isAccessible", "isCreateable", "isUpdateable",
-		"getTabs", "isSelected", "getSObjectName", "isCustom", "getIconUrl", "getIcons",
-		"getContentType", "getHeight", "getTheme", "getWidth",
-		"getColor", "getContext",
-		"to15", "getSObjectType",
-		"toStartOfMonth", "toEndOfMonth", "format", "formatGmt", "toString",
-		"date", "dateGmt", "time", "timeGmt", "year", "month", "day", "getTime",
-		"addDays", "addMonths", "addYears", "addHours", "addMinutes", "addSeconds",
-		"daysBetween", "monthsBetween", "isSameDay", "dayOfYear", "daysInMonth", "isLeapYear",
-		"equals", "hashCode", "newInstance", "isAssignableFrom", "getNamespace", "getPackageName",
-		"send", "toExternalForm", "getProtocol", "getHost", "getAuthority",
-		"getPath", "getQuery", "getRef", "getFile", "getPort", "getDefaultPort",
-		"addHeader", "getHeader", "getHeaderKeys", "addParameter", "addParam",
-		"getParameter", "getParam", "getParameterKeys", "getParamKeys",
-		"setStaticResource", "setStatusCode", "setHeader",
-		"getId", "getRecord", "save", "quickSave", "delete", "view", "edit",
-		"cancel", "reset", "addFields",
-		"getRecords", "getSelected", "setSelected", "getPageSize", "setPageSize",
-		"getPageNumber", "first", "last", "next", "previous", "getHasNext",
-		"getHasPrevious", "getCompleteResult", "getListViewOptions", "setPageNumber", "setFilterId", "getFilterId",
-		"setToAddresses", "setCcAddresses", "setBccAddresses", "setFileAttachments",
-		"setEntityAttachments", "setDocumentAttachments", "setTargetObjectIds",
-		"setBody", "setContentType", "setFileName", "setInline",
-		"getBody", "getContentType", "getFileName", "getId", "getInline",
-		"setSubject", "setPlainTextBody", "setHtmlBody", "setReplyTo",
-		"setSenderDisplayName", "setSaveAsActivity", "setTreatBodiesAsTemplate",
-		"setTreatTargetObjectAsRecipient", "setUseSignature", "setBccSender",
-		"setOneClickPost", "setUnsubscribeComment", "setUnsubscribeUrls",
-		"getToAddresses", "getCcAddresses", "getBccAddresses", "getFileAttachments",
-		"getEntityAttachments", "getDocumentAttachments", "getTargetObjectIds",
-		"setWhatIds", "setTemplateId", "setDescription", "setOptOutPolicy",
-		"setEmailPriority", "setOrgWideEmailAddressId", "setWhatId",
-		"getWhatIds", "getTemplateId", "getDescription", "getOptOutPolicy",
-		"getSaveAsActivity", "getEmailPriority", "getOrgWideEmailAddressId",
-		"getTemplateName", "getUnsubscribeComment", "getUnsubscribeUrls",
-		"getOneClickPost", "isTreatBodiesAsTemplate", "isTreatTargetObjectAsRecipient",
-		"isUserMail",
-		"getActionEnumOrId", "getActionName", "getActionType", "getContextId", "getDefaultValue",
-		"getDefaultValueFormulas", "getDefaultValues", "getErrors", "getField", "getFromAddressList",
-		"getInReplyToId", "getLayout", "getParameters", "getQuickActionName", "getRecord", "getSuccessMessage",
-		"getTargetParentField", "getTargetRecordTypeId", "getTargetSObject", "getTargetSobjectType",
-		"getContextSobjectType", "getIds", "isCreated", "isEditableForNew", "isEditableForUpdate",
-		"isPlaceholder", "isRequired", "isStandard", "isSuccess", "setContextId", "setIgnoreTemplateSubject",
-		"setInsertTemplateBody", "setQuickActionName", "setRecord", "setTemplateId",
+	return method
+}
+
+// platformObjectMemberName is the spelling the handlers of platform objects
+// use for a member, if they name it.
+func platformObjectMemberName(typeName, method string) (string, bool) {
+	if strings.EqualFold(typeName, "TimeZone") && strings.EqualFold(method, "getID") {
+		return "getID", true
 	}
 	if isExceptionType(typeName) {
-		known = append(known,
-			"getMessage",
-			"setMessage",
-			"getNumDml",
-			"getDmlType",
-			"getDmlMessage",
-			"getDmlStatusCode",
-			"getDmlFields",
-			"getDmlId",
-			"getDmlIndex",
-			"getInaccessibleFields",
-			"getCause",
-			"initCause",
-			"getDescription",
-			"getIndex",
-			"getPattern",
-			"getTypeName",
-			"getLineNumber",
-			"getStackTraceString",
-			"toString",
-		)
+		return exceptionObjectMemberNames.find(method)
 	}
-	return canonicalStdlibMemberName(method, known...)
+	return platformObjectMemberNames.find(method)
 }
 
 func (vm *VM) storeReceiver(receiverName string, value Value) error {
@@ -2233,7 +2116,7 @@ func (vm *VM) storeReceiverWithInsertion(receiverName string, value Value, inser
 	if strings.Contains(receiverName, ".") {
 		return vm.assignValueAfterInsertion(receiverName, value, false, insertion)
 	}
-	if _, declared := vm.VarTypes[receiverName]; !declared {
+	if _, declared := vm.VarTypes[receiverName]; !declared && !vm.bindsToEnclosingStatic(receiverName) {
 		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
 			if _, _, _, ok := vm.lookupThisFieldRoot(this, receiverName); ok {
 				return vm.assignValueAfterInsertion(receiverName, value, false, insertion)
@@ -3129,7 +3012,7 @@ func (vm *VM) callManagedPassiveMissingMember(receiver Value, method string, arg
 }
 
 func generatedPlatformTypeName(typeName string) bool {
-	_, ok := lookupGeneratedPlatformType(strings.ToLower(typeName))
+	_, ok := lookupGeneratedPlatformTypeNamed(typeName)
 	return ok
 }
 
@@ -3686,6 +3569,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		}
 		previous := snapshotAlias(receiver)
 		sorted := append([]Value(nil), receiver.List...)
+		boundSeeds := vm.hb.seeds
 		if len(args) == 0 {
 			if err := vm.sortComparableValues(sorted, result); err != nil {
 				return Null, true, err
@@ -3700,6 +3584,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 			return Null, true, err
 		}
 		vm.propagateCollectionMutationFromSnapshot(previous, receiver)
+		vm.heapBoundStored(receiver, boundSeeds)
 		return Null, true, nil
 	case "remove":
 		if len(args) != 1 || args[0].Kind != ValueInt {
@@ -4633,7 +4518,7 @@ func futureMethodSignature(method Method) string {
 // Removing the lower-case key drops the entry even while a mixed-case alias stays.
 func globalDescribeCanonicalSize(receiver Value) int {
 	count := 0
-	for _, key := range orderedValueMapKeys(receiver) {
+	for key := range receiver.Map {
 		if !hasUpperCaseLetter(mapStoredKey(receiver, key).Text) {
 			count++
 		}

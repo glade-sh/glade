@@ -26,7 +26,7 @@ func (vm *VM) generatedRuntimeDisposition(method Method, receiver Value) generat
 		return generatedRuntimeConcrete
 	}
 	className := generatedMethodClassName(method, receiver)
-	if _, generated := lookupGeneratedPlatformType(strings.ToLower(className)); !generated {
+	if _, generated := lookupGeneratedPlatformTypeNamed(className); !generated {
 		if _, local := vm.lookupClass(className); local {
 			return generatedRuntimeConcrete
 		}
@@ -122,8 +122,8 @@ func hasQualifiedPrefixFold(value, prefix string) bool {
 	return strings.EqualFold(value[:len(prefix)], prefix)
 }
 
-func generatedUnsupportedFamilyKey(className, methodName string) string {
-	return strings.ToLower(strings.TrimSpace(className) + "." + strings.TrimSpace(methodName))
+func generatedUnsupportedFamilyKey(buf *asciiLowerBuffer, className, methodName string) []byte {
+	return buf.lowerDotted(strings.TrimSpace(className), strings.TrimSpace(methodName))
 }
 func (vm *VM) generatedUnsupportedFamilyExplicitMethodDefault(method Method, receiver Value, args []Value) (Value, bool) {
 	className := method.ClassName
@@ -138,8 +138,8 @@ func (vm *VM) generatedUnsupportedFamilyExplicitMethodDefault(method Method, rec
 	if strings.EqualFold(className, "CartExtension.CartTestUtil") {
 		return vm.callCartExtensionCartTestUtilStaticDefault(apexMethodMemberName(method.Name), args)
 	}
-	key := generatedUnsupportedFamilyKey(className, apexMethodMemberName(method.Name))
-	switch key {
+	var buf asciiLowerBuffer
+	switch string(generatedUnsupportedFamilyKey(&buf, className, apexMethodMemberName(method.Name))) {
 	case "commercepayments.notificationclient.record":
 		if class, found := vm.lookupClass(className); found && !class.PlatformType {
 			return Null, false
@@ -179,8 +179,8 @@ func (vm *VM) generatedUnsupportedFamilyExplicitMethodError(method Method, recei
 	if className == "" && receiver.Kind == ValueObject {
 		className = receiver.Type
 	}
-	key := generatedUnsupportedFamilyKey(className, apexMethodMemberName(method.Name))
-	switch key {
+	var buf asciiLowerBuffer
+	switch string(generatedUnsupportedFamilyKey(&buf, className, apexMethodMemberName(method.Name))) {
 	case "commercepayments.notificationclient.record":
 		if class, found := vm.lookupClass(className); found && !class.PlatformType {
 			return nil, false
@@ -268,7 +268,8 @@ func (vm *VM) generatedUnsupportedFamilyExplicitStaticDefault(callee string, arg
 	if strings.EqualFold(className, "CartExtension.CartTestUtil") {
 		return vm.callCartExtensionCartTestUtilStaticDefault(methodName, args)
 	}
-	switch generatedUnsupportedFamilyKey(className, methodName) {
+	var buf asciiLowerBuffer
+	switch string(generatedUnsupportedFamilyKey(&buf, className, methodName)) {
 	case "cartextension.placeorderresponse.success":
 		value := Object("CartExtension.PlaceOrderResponse")
 		value.Fields["delegate"] = Null
@@ -430,7 +431,7 @@ func (vm *VM) passiveGeneratedMethodReturn(method Method, frame map[string]Value
 	}
 }
 func (vm *VM) constructGeneratedPlatformValue(typeName string, args []Value, namedArgs map[string]Value) (Value, bool, error) {
-	generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName))
+	generated, ok := lookupGeneratedPlatformTypeNamed(typeName)
 	if !ok || generated.Kind == apexast.DeclarationInterface || generated.Kind == apexast.DeclarationEnum || vm.isSObjectLikeType(generated.Name) {
 		return Null, false, nil
 	}
@@ -619,7 +620,7 @@ func (vm *VM) newGeneratedPlatformObjectSeen(generated generatedPlatformType, se
 	}
 	seen[key] = true
 	if generated.SuperClass != "" {
-		if parent, ok := lookupGeneratedPlatformType(strings.ToLower(generated.SuperClass)); ok {
+		if parent, ok := lookupGeneratedPlatformTypeNamed(generated.SuperClass); ok {
 			for name, field := range parent.Fields {
 				if metadataCapturedDTOType(generated.Name) {
 					object.Fields[name] = metadataDTOFieldDefault(field.Type)
@@ -759,7 +760,7 @@ func (vm *VM) generatedPlatformStaticFieldValue(typeName, fieldName string) (Val
 }
 func (vm *VM) generatedPlatformField(typeName, fieldName string, static bool) (Field, generatedPlatformType, bool) {
 	for search := typeName; search != ""; {
-		generated, ok := lookupGeneratedPlatformType(strings.ToLower(search))
+		generated, ok := lookupGeneratedPlatformTypeNamed(search)
 		if !ok {
 			break
 		}
@@ -791,7 +792,7 @@ func (vm *VM) generatedPlatformDefaultValue(typeName string, explicit Value) Val
 }
 func (vm *VM) generatedPlatformDefaultValueSeen(typeName string, explicit Value, seen map[string]bool) Value {
 	typeName = vm.resolveTypeNameInClass(vm.currentClass, typeName)
-	if generated, ok := lookupGeneratedPlatformType(strings.ToLower(typeName)); ok &&
+	if generated, ok := lookupGeneratedPlatformTypeNamed(typeName); ok &&
 		generated.Kind == apexast.DeclarationClass &&
 		vm.isPassivePlatformDTOType(generated.Name) {
 		if seen[strings.ToLower(generated.Name)] {

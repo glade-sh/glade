@@ -1,0 +1,721 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	runs
+declareSetIdText	50.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+declareSetIdText	62.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+declareSetIdText	67.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+declareSetIdText	68.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+declareListIdText	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIdText	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIdText	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIdText	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareKeyIdText	50.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+declareKeyIdText	62.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+declareKeyIdText	67.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+declareKeyIdText	68.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+declareValueIdText	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIdText	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIdText	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIdText	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIdText	50.0	anonymous	False	False	Illegal assignment from Set<Id> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareSetIterableIdText	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIdText	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIdText	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIdText	50.0	anonymous	False	False	Illegal assignment from List<Id> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareListIterableIdText	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIdText	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIdText	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetTextId	50.0	anonymous	False	False	Illegal assignment from Set<String> to Set<Id>	n/a	n/a	0	a1 b1
+declareSetTextId	62.0	anonymous	False	False	Illegal assignment from Set<String> to Set<Id>	n/a	n/a	0	a1 b1
+declareSetTextId	67.0	anonymous	False	False	Illegal assignment from Set<String> to Set<Id>	n/a	n/a	0	a1 b1
+declareSetTextId	68.0	anonymous	False	False	Illegal assignment from Set<String> to Set<Id>	n/a	n/a	0	a1 b1
+declareListTextId	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListTextId	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListTextId	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListTextId	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareKeyTextId	50.0	anonymous	False	False	Illegal assignment from Map<String,String> to Map<Id,String>	n/a	n/a	0	a1 b1
+declareKeyTextId	62.0	anonymous	False	False	Illegal assignment from Map<String,String> to Map<Id,String>	n/a	n/a	0	a1 b1
+declareKeyTextId	67.0	anonymous	False	False	Illegal assignment from Map<String,String> to Map<Id,String>	n/a	n/a	0	a1 b1
+declareKeyTextId	68.0	anonymous	False	False	Illegal assignment from Map<String,String> to Map<Id,String>	n/a	n/a	0	a1 b1
+declareValueTextId	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueTextId	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueTextId	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueTextId	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableTextId	50.0	anonymous	False	False	Illegal assignment from Set<String> to System.Iterable<Id>	n/a	n/a	0	a1 b1
+declareSetIterableTextId	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableTextId	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableTextId	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableTextId	50.0	anonymous	False	False	Illegal assignment from List<String> to System.Iterable<Id>	n/a	n/a	0	a1 b1
+declareListIterableTextId	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableTextId	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableTextId	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIntLong	50.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Long>	n/a	n/a	0	a1 b1
+declareSetIntLong	62.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Long>	n/a	n/a	0	a1 b1
+declareSetIntLong	67.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Long>	n/a	n/a	0	a1 b1
+declareSetIntLong	68.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Long>	n/a	n/a	0	a1 b1
+declareListIntLong	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntLong	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntLong	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntLong	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareKeyIntLong	50.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a	0	a1 b1
+declareKeyIntLong	62.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a	0	a1 b1
+declareKeyIntLong	67.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a	0	a1 b1
+declareKeyIntLong	68.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Long,String>	n/a	n/a	0	a1 b1
+declareValueIntLong	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntLong	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntLong	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntLong	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntLong	50.0	anonymous	False	False	Illegal assignment from Set<Integer> to System.Iterable<Long>	n/a	n/a	0	a1 b1
+declareSetIterableIntLong	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntLong	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntLong	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntLong	50.0	anonymous	False	False	Illegal assignment from List<Integer> to System.Iterable<Long>	n/a	n/a	0	a1 b1
+declareListIterableIntLong	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntLong	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntLong	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIntDecimal	50.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Decimal>	n/a	n/a	0	a1 b1
+declareSetIntDecimal	62.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Decimal>	n/a	n/a	0	a1 b1
+declareSetIntDecimal	67.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Decimal>	n/a	n/a	0	a1 b1
+declareSetIntDecimal	68.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Decimal>	n/a	n/a	0	a1 b1
+declareListIntDecimal	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntDecimal	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntDecimal	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntDecimal	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareKeyIntDecimal	50.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Decimal,String>	n/a	n/a	0	a1 b1
+declareKeyIntDecimal	62.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Decimal,String>	n/a	n/a	0	a1 b1
+declareKeyIntDecimal	67.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Decimal,String>	n/a	n/a	0	a1 b1
+declareKeyIntDecimal	68.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Decimal,String>	n/a	n/a	0	a1 b1
+declareValueIntDecimal	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntDecimal	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntDecimal	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntDecimal	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntDecimal	50.0	anonymous	False	False	Illegal assignment from Set<Integer> to System.Iterable<Decimal>	n/a	n/a	0	a1 b1
+declareSetIterableIntDecimal	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntDecimal	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntDecimal	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntDecimal	50.0	anonymous	False	False	Illegal assignment from List<Integer> to System.Iterable<Decimal>	n/a	n/a	0	a1 b1
+declareListIterableIntDecimal	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntDecimal	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntDecimal	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIntObject	50.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+declareSetIntObject	62.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+declareSetIntObject	67.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+declareSetIntObject	68.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+declareListIntObject	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntObject	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntObject	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIntObject	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareKeyIntObject	50.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+declareKeyIntObject	62.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+declareKeyIntObject	67.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+declareKeyIntObject	68.0	anonymous	False	False	Illegal assignment from Map<Integer,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+declareValueIntObject	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntObject	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntObject	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueIntObject	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntObject	50.0	anonymous	False	False	Illegal assignment from Set<Integer> to System.Iterable<Object>	n/a	n/a	0	a1 b1
+declareSetIterableIntObject	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntObject	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableIntObject	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntObject	50.0	anonymous	False	False	Illegal assignment from List<Integer> to System.Iterable<Object>	n/a	n/a	0	a1 b1
+declareListIterableIntObject	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntObject	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableIntObject	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetSubBase	50.0	anonymous	False	False	Illegal assignment from Set<CnvSub> to Set<CnvBase>	50.0	n/a	0	a1 b1
+declareSetSubBase	62.0	anonymous	False	False	Illegal assignment from Set<CnvSub> to Set<CnvBase>	62.0	n/a	0	a1 b1
+declareSetSubBase	67.0	anonymous	False	False	Illegal assignment from Set<CnvSub> to Set<CnvBase>	67.0	n/a	0	a1 b1
+declareSetSubBase	68.0	anonymous	False	False	Illegal assignment from Set<CnvSub> to Set<CnvBase>	68.0	n/a	0	a1 b1
+declareListSubBase	50.0	anonymous	True	True	got compiled	50.0	n/a	0	a1 b1
+declareListSubBase	62.0	anonymous	True	True	got compiled	62.0	n/a	0	a1 b1
+declareListSubBase	67.0	anonymous	True	True	got compiled	67.0	n/a	0	a1 b1
+declareListSubBase	68.0	anonymous	True	True	got compiled	68.0	n/a	0	a1 b1
+declareKeySubBase	50.0	anonymous	False	False	Illegal assignment from Map<CnvSub,String> to Map<CnvBase,String>	50.0	n/a	0	a1 b1
+declareKeySubBase	62.0	anonymous	False	False	Illegal assignment from Map<CnvSub,String> to Map<CnvBase,String>	62.0	n/a	0	a1 b1
+declareKeySubBase	67.0	anonymous	False	False	Illegal assignment from Map<CnvSub,String> to Map<CnvBase,String>	67.0	n/a	0	a1 b1
+declareKeySubBase	68.0	anonymous	False	False	Illegal assignment from Map<CnvSub,String> to Map<CnvBase,String>	68.0	n/a	0	a1 b1
+declareValueSubBase	50.0	anonymous	True	True	got compiled	50.0	n/a	0	a1 b1
+declareValueSubBase	62.0	anonymous	True	True	got compiled	62.0	n/a	0	a1 b1
+declareValueSubBase	67.0	anonymous	True	True	got compiled	67.0	n/a	0	a1 b1
+declareValueSubBase	68.0	anonymous	True	True	got compiled	68.0	n/a	0	a1 b1
+declareSetIterableSubBase	50.0	anonymous	False	False	Illegal assignment from Set<CnvSub> to System.Iterable<CnvBase>	50.0	n/a	0	a1 b1
+declareSetIterableSubBase	62.0	anonymous	True	True	got compiled	62.0	n/a	0	a1 b1
+declareSetIterableSubBase	67.0	anonymous	True	True	got compiled	67.0	n/a	0	a1 b1
+declareSetIterableSubBase	68.0	anonymous	True	True	got compiled	68.0	n/a	0	a1 b1
+declareListIterableSubBase	50.0	anonymous	False	False	Illegal assignment from List<CnvSub> to System.Iterable<CnvBase>	50.0	n/a	0	a1 b1
+declareListIterableSubBase	62.0	anonymous	True	True	got compiled	62.0	n/a	0	a1 b1
+declareListIterableSubBase	67.0	anonymous	True	True	got compiled	67.0	n/a	0	a1 b1
+declareListIterableSubBase	68.0	anonymous	True	True	got compiled	68.0	n/a	0	a1 b1
+declareSetBaseSub	50.0	anonymous	False	False	Illegal assignment from Set<CnvBase> to Set<CnvSub>	50.0	n/a	0	a1 b1
+declareSetBaseSub	62.0	anonymous	False	False	Illegal assignment from Set<CnvBase> to Set<CnvSub>	62.0	n/a	0	a1 b1
+declareSetBaseSub	67.0	anonymous	False	False	Illegal assignment from Set<CnvBase> to Set<CnvSub>	67.0	n/a	0	a1 b1
+declareSetBaseSub	68.0	anonymous	False	False	Illegal assignment from Set<CnvBase> to Set<CnvSub>	68.0	n/a	0	a1 b1
+declareListBaseSub	50.0	anonymous	False	False	Illegal assignment from List<CnvBase> to List<CnvSub>	50.0	n/a	0	a1 b1
+declareListBaseSub	62.0	anonymous	False	False	Illegal assignment from List<CnvBase> to List<CnvSub>	62.0	n/a	0	a1 b1
+declareListBaseSub	67.0	anonymous	False	False	Illegal assignment from List<CnvBase> to List<CnvSub>	67.0	n/a	0	a1 b1
+declareListBaseSub	68.0	anonymous	False	False	Illegal assignment from List<CnvBase> to List<CnvSub>	68.0	n/a	0	a1 b1
+declareKeyBaseSub	50.0	anonymous	False	False	Illegal assignment from Map<CnvBase,String> to Map<CnvSub,String>	50.0	n/a	0	a1 b1
+declareKeyBaseSub	62.0	anonymous	False	False	Illegal assignment from Map<CnvBase,String> to Map<CnvSub,String>	62.0	n/a	0	a1 b1
+declareKeyBaseSub	67.0	anonymous	False	False	Illegal assignment from Map<CnvBase,String> to Map<CnvSub,String>	67.0	n/a	0	a1 b1
+declareKeyBaseSub	68.0	anonymous	False	False	Illegal assignment from Map<CnvBase,String> to Map<CnvSub,String>	68.0	n/a	0	a1 b1
+declareValueBaseSub	50.0	anonymous	False	False	Illegal assignment from Map<String,CnvBase> to Map<String,CnvSub>	50.0	n/a	0	a1 b1
+declareValueBaseSub	62.0	anonymous	False	False	Illegal assignment from Map<String,CnvBase> to Map<String,CnvSub>	62.0	n/a	0	a1 b1
+declareValueBaseSub	67.0	anonymous	False	False	Illegal assignment from Map<String,CnvBase> to Map<String,CnvSub>	67.0	n/a	0	a1 b1
+declareValueBaseSub	68.0	anonymous	False	False	Illegal assignment from Map<String,CnvBase> to Map<String,CnvSub>	68.0	n/a	0	a1 b1
+declareSetIterableBaseSub	50.0	anonymous	False	False	Illegal assignment from Set<CnvBase> to System.Iterable<CnvSub>	50.0	n/a	0	a1 b1
+declareSetIterableBaseSub	62.0	anonymous	False	False	Illegal assignment from Set<CnvBase> to System.Iterable<CnvSub>	62.0	n/a	0	a1 b1
+declareSetIterableBaseSub	67.0	anonymous	False	False	Illegal assignment from Set<CnvBase> to System.Iterable<CnvSub>	67.0	n/a	0	a1 b1
+declareSetIterableBaseSub	68.0	anonymous	False	False	Illegal assignment from Set<CnvBase> to System.Iterable<CnvSub>	68.0	n/a	0	a1 b1
+declareListIterableBaseSub	50.0	anonymous	False	False	Illegal assignment from List<CnvBase> to System.Iterable<CnvSub>	50.0	n/a	0	a1 b1
+declareListIterableBaseSub	62.0	anonymous	False	False	Illegal assignment from List<CnvBase> to System.Iterable<CnvSub>	62.0	n/a	0	a1 b1
+declareListIterableBaseSub	67.0	anonymous	False	False	Illegal assignment from List<CnvBase> to System.Iterable<CnvSub>	67.0	n/a	0	a1 b1
+declareListIterableBaseSub	68.0	anonymous	False	False	Illegal assignment from List<CnvBase> to System.Iterable<CnvSub>	68.0	n/a	0	a1 b1
+declareSetAccountRecord	50.0	anonymous	False	False	Illegal assignment from Set<Account> to Set<SObject>	n/a	n/a	0	a1 b1
+declareSetAccountRecord	62.0	anonymous	False	False	Illegal assignment from Set<Account> to Set<SObject>	n/a	n/a	0	a1 b1
+declareSetAccountRecord	67.0	anonymous	False	False	Illegal assignment from Set<Account> to Set<SObject>	n/a	n/a	0	a1 b1
+declareSetAccountRecord	68.0	anonymous	False	False	Illegal assignment from Set<Account> to Set<SObject>	n/a	n/a	0	a1 b1
+declareListAccountRecord	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListAccountRecord	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListAccountRecord	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListAccountRecord	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareKeyAccountRecord	50.0	anonymous	False	False	Illegal assignment from Map<Account,String> to Map<SObject,String>	n/a	n/a	0	a1 b1
+declareKeyAccountRecord	62.0	anonymous	False	False	Illegal assignment from Map<Account,String> to Map<SObject,String>	n/a	n/a	0	a1 b1
+declareKeyAccountRecord	67.0	anonymous	False	False	Illegal assignment from Map<Account,String> to Map<SObject,String>	n/a	n/a	0	a1 b1
+declareKeyAccountRecord	68.0	anonymous	False	False	Illegal assignment from Map<Account,String> to Map<SObject,String>	n/a	n/a	0	a1 b1
+declareValueAccountRecord	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueAccountRecord	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueAccountRecord	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueAccountRecord	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableAccountRecord	50.0	anonymous	False	False	Illegal assignment from Set<Account> to System.Iterable<SObject>	n/a	n/a	0	a1 b1
+declareSetIterableAccountRecord	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableAccountRecord	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetIterableAccountRecord	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableAccountRecord	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableAccountRecord	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableAccountRecord	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListIterableAccountRecord	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetRecordAccount	50.0	anonymous	False	False	Illegal assignment from Set<SObject> to Set<Account>	n/a	n/a	0	a1 b1
+declareSetRecordAccount	62.0	anonymous	False	False	Illegal assignment from Set<SObject> to Set<Account>	n/a	n/a	0	a1 b1
+declareSetRecordAccount	67.0	anonymous	False	False	Illegal assignment from Set<SObject> to Set<Account>	n/a	n/a	0	a1 b1
+declareSetRecordAccount	68.0	anonymous	False	False	Illegal assignment from Set<SObject> to Set<Account>	n/a	n/a	0	a1 b1
+declareListRecordAccount	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListRecordAccount	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListRecordAccount	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareListRecordAccount	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareKeyRecordAccount	50.0	anonymous	False	False	Illegal assignment from Map<SObject,String> to Map<Account,String>	n/a	n/a	0	a1 b1
+declareKeyRecordAccount	62.0	anonymous	False	False	Illegal assignment from Map<SObject,String> to Map<Account,String>	n/a	n/a	0	a1 b1
+declareKeyRecordAccount	67.0	anonymous	False	False	Illegal assignment from Map<SObject,String> to Map<Account,String>	n/a	n/a	0	a1 b1
+declareKeyRecordAccount	68.0	anonymous	False	False	Illegal assignment from Map<SObject,String> to Map<Account,String>	n/a	n/a	0	a1 b1
+declareValueRecordAccount	50.0	anonymous	False	False	Illegal assignment from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+declareValueRecordAccount	62.0	anonymous	False	False	Illegal assignment from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+declareValueRecordAccount	67.0	anonymous	False	False	Illegal assignment from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+declareValueRecordAccount	68.0	anonymous	False	False	Illegal assignment from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+declareSetIterableRecordAccount	50.0	anonymous	False	False	Illegal assignment from Set<SObject> to System.Iterable<Account>	n/a	n/a	0	a1 b1
+declareSetIterableRecordAccount	62.0	anonymous	False	False	Illegal assignment from Set<SObject> to System.Iterable<Account>	n/a	n/a	0	a1 b1
+declareSetIterableRecordAccount	67.0	anonymous	False	False	Illegal assignment from Set<SObject> to System.Iterable<Account>	n/a	n/a	0	a1 b1
+declareSetIterableRecordAccount	68.0	anonymous	False	False	Illegal assignment from Set<SObject> to System.Iterable<Account>	n/a	n/a	0	a1 b1
+declareListIterableRecordAccount	50.0	anonymous	False	False	Illegal assignment from List<SObject> to System.Iterable<Account>	n/a	n/a	0	a1 b1
+declareListIterableRecordAccount	62.0	anonymous	False	False	Illegal assignment from List<SObject> to System.Iterable<Account>	n/a	n/a	0	a1 b1
+declareListIterableRecordAccount	67.0	anonymous	False	False	Illegal assignment from List<SObject> to System.Iterable<Account>	n/a	n/a	0	a1 b1
+declareListIterableRecordAccount	68.0	anonymous	False	False	Illegal assignment from List<SObject> to System.Iterable<Account>	n/a	n/a	0	a1 b1
+declareListOfSet	50.0	anonymous	False	False	Illegal assignment from List<Set<Id>> to List<Set<String>>	n/a	n/a	0	a1 b1
+declareListOfSet	62.0	anonymous	False	False	Illegal assignment from List<Set<Id>> to List<Set<String>>	n/a	n/a	0	a1 b1
+declareListOfSet	67.0	anonymous	False	False	Illegal assignment from List<Set<Id>> to List<Set<String>>	n/a	n/a	0	a1 b1
+declareListOfSet	68.0	anonymous	False	False	Illegal assignment from List<Set<Id>> to List<Set<String>>	n/a	n/a	0	a1 b1
+declareValueSet	50.0	anonymous	False	False	Illegal assignment from Map<String,Set<Id>> to Map<String,Set<String>>	n/a	n/a	0	a1 b1
+declareValueSet	62.0	anonymous	False	False	Illegal assignment from Map<String,Set<Id>> to Map<String,Set<String>>	n/a	n/a	0	a1 b1
+declareValueSet	67.0	anonymous	False	False	Illegal assignment from Map<String,Set<Id>> to Map<String,Set<String>>	n/a	n/a	0	a1 b1
+declareValueSet	68.0	anonymous	False	False	Illegal assignment from Map<String,Set<Id>> to Map<String,Set<String>>	n/a	n/a	0	a1 b1
+declareValueList	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueList	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueList	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareValueList	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+assignSet	50.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+assignSet	62.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+assignSet	67.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+assignSet	68.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+staticSet	50.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	50.0	n/a	0	a1 b1
+staticSet	62.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	62.0	n/a	0	a1 b1
+staticSet	67.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	67.0	n/a	0	a1 b1
+staticSet	68.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	68.0	n/a	0	a1 b1
+fieldSet	50.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	50.0	n/a	0	a1 b1
+fieldSet	62.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	62.0	n/a	0	a1 b1
+fieldSet	67.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	67.0	n/a	0	a1 b1
+fieldSet	68.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	68.0	n/a	0	a1 b1
+propertySet	50.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	50.0	n/a	0	a1 b1
+propertySet	62.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	62.0	n/a	0	a1 b1
+propertySet	67.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	67.0	n/a	0	a1 b1
+propertySet	68.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	68.0	n/a	0	a1 b1
+argumentSet	50.0	anonymous	False	False	Method does not exist or incorrect signature: void one(Set<Id>) from the type CnvTake	50.0	n/a	0	a1 b1
+argumentSet	62.0	anonymous	False	False	Method does not exist or incorrect signature: void one(Set<Id>) from the type CnvTake	62.0	n/a	0	a1 b1
+argumentSet	67.0	anonymous	False	False	Method does not exist or incorrect signature: void one(Set<Id>) from the type CnvTake	67.0	n/a	0	a1 b1
+argumentSet	68.0	anonymous	False	False	Method does not exist or incorrect signature: void one(Set<Id>) from the type CnvTake	68.0	n/a	0	a1 b1
+argumentOrObjectSet	50.0	anonymous	True	True	got object;got compiled	50.0	n/a	0	a1 b1
+argumentOrObjectSet	62.0	anonymous	True	True	got object;got compiled	62.0	n/a	0	a1 b1
+argumentOrObjectSet	67.0	anonymous	True	True	got object;got compiled	67.0	n/a	0	a1 b1
+argumentOrObjectSet	68.0	anonymous	True	True	got object;got compiled	68.0	n/a	0	a1 b1
+constructorSet	50.0	anonymous	False	False	Constructor not defined: [CnvTake].<Constructor>(Set<Id>)	50.0	n/a	0	a1 b1
+constructorSet	62.0	anonymous	False	False	Constructor not defined: [CnvTake].<Constructor>(Set<Id>)	62.0	n/a	0	a1 b1
+constructorSet	67.0	anonymous	False	False	Constructor not defined: [CnvTake].<Constructor>(Set<Id>)	67.0	n/a	0	a1 b1
+constructorSet	68.0	anonymous	False	False	Constructor not defined: [CnvTake].<Constructor>(Set<Id>)	68.0	n/a	0	a1 b1
+loopSet	50.0	anonymous	False	False	Invalid loop variable type expected Set<Id> was Set<String>	n/a	n/a	0	a1 b1
+loopSet	62.0	anonymous	False	False	Invalid loop variable type expected Set<Id> was Set<String>	n/a	n/a	0	a1 b1
+loopSet	67.0	anonymous	False	False	Invalid loop variable type expected Set<Id> was Set<String>	n/a	n/a	0	a1 b1
+loopSet	68.0	anonymous	False	False	Invalid loop variable type expected Set<Id> was Set<String>	n/a	n/a	0	a1 b1
+ternarySet	50.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+ternarySet	62.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+ternarySet	67.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+ternarySet	68.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+literalSet	50.0	anonymous	False	False	Initial expression is of incorrect type, expected: Set<String> but was: Set<Id>	n/a	n/a	0	a1 b1
+literalSet	62.0	anonymous	False	False	Initial expression is of incorrect type, expected: Set<String> but was: Set<Id>	n/a	n/a	0	a1 b1
+literalSet	67.0	anonymous	False	False	Initial expression is of incorrect type, expected: Set<String> but was: Set<Id>	n/a	n/a	0	a1 b1
+literalSet	68.0	anonymous	False	False	Initial expression is of incorrect type, expected: Set<String> but was: Set<Id>	n/a	n/a	0	a1 b1
+addSet	50.0	anonymous	False	False	Method does not exist or incorrect signature: void add(Set<Id>) from the type List<Set<String>>	n/a	n/a	0	a1 b1
+addSet	62.0	anonymous	False	False	Method does not exist or incorrect signature: void add(Set<Id>) from the type List<Set<String>>	n/a	n/a	0	a1 b1
+addSet	67.0	anonymous	False	False	Method does not exist or incorrect signature: void add(Set<Id>) from the type List<Set<String>>	n/a	n/a	0	a1 b1
+addSet	68.0	anonymous	False	False	Method does not exist or incorrect signature: void add(Set<Id>) from the type List<Set<String>>	n/a	n/a	0	a1 b1
+castSet	50.0	anonymous	False	False	Incompatible types since an instance of Set<Id> is never an instance of Set<String>	n/a	n/a	0	a1 b1
+castSet	62.0	anonymous	False	False	Incompatible types since an instance of Set<Id> is never an instance of Set<String>	n/a	n/a	0	a1 b1
+castSet	67.0	anonymous	False	False	Incompatible types since an instance of Set<Id> is never an instance of Set<String>	n/a	n/a	0	a1 b1
+castSet	68.0	anonymous	False	False	Incompatible types since an instance of Set<Id> is never an instance of Set<String>	n/a	n/a	0	a1 b1
+copySet	50.0	anonymous	False	False	Invalid initializer type Set<Id> found for Set<String>: expected a List or a Set of type: String	n/a	n/a	0	a1 b1
+copySet	62.0	anonymous	False	False	Invalid initializer type Set<Id> found for Set<String>: expected a List or a Set of type: String	n/a	n/a	0	a1 b1
+copySet	67.0	anonymous	False	False	Invalid initializer type Set<Id> found for Set<String>: expected a List or a Set of type: String	n/a	n/a	0	a1 b1
+copySet	68.0	anonymous	False	False	Invalid initializer type Set<Id> found for Set<String>: expected a List or a Set of type: String	n/a	n/a	0	a1 b1
+compareSet	50.0	anonymous	False	False	Comparison arguments must be compatible types: Set<Id>, Set<String>	n/a	n/a	0	a1 b1
+compareSet	62.0	anonymous	False	False	Comparison arguments must be compatible types: Set<Id>, Set<String>	n/a	n/a	0	a1 b1
+compareSet	67.0	anonymous	False	False	Comparison arguments must be compatible types: Set<Id>, Set<String>	n/a	n/a	0	a1 b1
+compareSet	68.0	anonymous	False	False	Comparison arguments must be compatible types: Set<Id>, Set<String>	n/a	n/a	0	a1 b1
+assignMap	50.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+assignMap	62.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+assignMap	67.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+assignMap	68.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+staticMap	50.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	50.0	n/a	0	a1 b1
+staticMap	62.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	62.0	n/a	0	a1 b1
+staticMap	67.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	67.0	n/a	0	a1 b1
+staticMap	68.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	68.0	n/a	0	a1 b1
+fieldMap	50.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	50.0	n/a	0	a1 b1
+fieldMap	62.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	62.0	n/a	0	a1 b1
+fieldMap	67.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	67.0	n/a	0	a1 b1
+fieldMap	68.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	68.0	n/a	0	a1 b1
+propertyMap	50.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	50.0	n/a	0	a1 b1
+propertyMap	62.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	62.0	n/a	0	a1 b1
+propertyMap	67.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	67.0	n/a	0	a1 b1
+propertyMap	68.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	68.0	n/a	0	a1 b1
+argumentMap	50.0	anonymous	False	False	Method does not exist or incorrect signature: void oneMap(Map<Id,String>) from the type CnvTake	50.0	n/a	0	a1 b1
+argumentMap	62.0	anonymous	False	False	Method does not exist or incorrect signature: void oneMap(Map<Id,String>) from the type CnvTake	62.0	n/a	0	a1 b1
+argumentMap	67.0	anonymous	False	False	Method does not exist or incorrect signature: void oneMap(Map<Id,String>) from the type CnvTake	67.0	n/a	0	a1 b1
+argumentMap	68.0	anonymous	False	False	Method does not exist or incorrect signature: void oneMap(Map<Id,String>) from the type CnvTake	68.0	n/a	0	a1 b1
+argumentOrObjectMap	50.0	anonymous	True	True	got object;got compiled	50.0	n/a	0	a1 b1
+argumentOrObjectMap	62.0	anonymous	True	True	got object;got compiled	62.0	n/a	0	a1 b1
+argumentOrObjectMap	67.0	anonymous	True	True	got object;got compiled	67.0	n/a	0	a1 b1
+argumentOrObjectMap	68.0	anonymous	True	True	got object;got compiled	68.0	n/a	0	a1 b1
+constructorMap	50.0	anonymous	False	False	Constructor not defined: [CnvTake].<Constructor>(Map<Id,String>)	50.0	n/a	0	a1 b1
+constructorMap	62.0	anonymous	False	False	Constructor not defined: [CnvTake].<Constructor>(Map<Id,String>)	62.0	n/a	0	a1 b1
+constructorMap	67.0	anonymous	False	False	Constructor not defined: [CnvTake].<Constructor>(Map<Id,String>)	67.0	n/a	0	a1 b1
+constructorMap	68.0	anonymous	False	False	Constructor not defined: [CnvTake].<Constructor>(Map<Id,String>)	68.0	n/a	0	a1 b1
+loopMap	50.0	anonymous	False	False	Invalid loop variable type expected Map<Id,String> was Map<String,String>	n/a	n/a	0	a1 b1
+loopMap	62.0	anonymous	False	False	Invalid loop variable type expected Map<Id,String> was Map<String,String>	n/a	n/a	0	a1 b1
+loopMap	67.0	anonymous	False	False	Invalid loop variable type expected Map<Id,String> was Map<String,String>	n/a	n/a	0	a1 b1
+loopMap	68.0	anonymous	False	False	Invalid loop variable type expected Map<Id,String> was Map<String,String>	n/a	n/a	0	a1 b1
+ternaryMap	50.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+ternaryMap	62.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+ternaryMap	67.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+ternaryMap	68.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+literalMap	50.0	anonymous	False	False	Initial expression is of incorrect type, expected: Map<String,String> but was: Map<Id,String>	n/a	n/a	0	a1 b1
+literalMap	62.0	anonymous	False	False	Initial expression is of incorrect type, expected: Map<String,String> but was: Map<Id,String>	n/a	n/a	0	a1 b1
+literalMap	67.0	anonymous	False	False	Initial expression is of incorrect type, expected: Map<String,String> but was: Map<Id,String>	n/a	n/a	0	a1 b1
+literalMap	68.0	anonymous	False	False	Initial expression is of incorrect type, expected: Map<String,String> but was: Map<Id,String>	n/a	n/a	0	a1 b1
+addMap	50.0	anonymous	False	False	Method does not exist or incorrect signature: void add(Map<Id,String>) from the type List<Map<String,String>>	n/a	n/a	0	a1 b1
+addMap	62.0	anonymous	False	False	Method does not exist or incorrect signature: void add(Map<Id,String>) from the type List<Map<String,String>>	n/a	n/a	0	a1 b1
+addMap	67.0	anonymous	False	False	Method does not exist or incorrect signature: void add(Map<Id,String>) from the type List<Map<String,String>>	n/a	n/a	0	a1 b1
+addMap	68.0	anonymous	False	False	Method does not exist or incorrect signature: void add(Map<Id,String>) from the type List<Map<String,String>>	n/a	n/a	0	a1 b1
+castMap	50.0	anonymous	False	False	Incompatible types since an instance of Map<Id,String> is never an instance of Map<String,String>	n/a	n/a	0	a1 b1
+castMap	62.0	anonymous	False	False	Incompatible types since an instance of Map<Id,String> is never an instance of Map<String,String>	n/a	n/a	0	a1 b1
+castMap	67.0	anonymous	False	False	Incompatible types since an instance of Map<Id,String> is never an instance of Map<String,String>	n/a	n/a	0	a1 b1
+castMap	68.0	anonymous	False	False	Incompatible types since an instance of Map<Id,String> is never an instance of Map<String,String>	n/a	n/a	0	a1 b1
+copyMap	50.0	anonymous	False	False	Invalid initializer type Map<Id,String> found for Map<String,String>: expected a Map with the same key and value types, or a valid SObject List	n/a	n/a	0	a1 b1
+copyMap	62.0	anonymous	False	False	Invalid initializer type Map<Id,String> found for Map<String,String>: expected a Map with the same key and value types, or a valid SObject List	n/a	n/a	0	a1 b1
+copyMap	67.0	anonymous	False	False	Invalid initializer type Map<Id,String> found for Map<String,String>: expected a Map with the same key and value types, or a valid SObject List	n/a	n/a	0	a1 b1
+copyMap	68.0	anonymous	False	False	Invalid initializer type Map<Id,String> found for Map<String,String>: expected a Map with the same key and value types, or a valid SObject List	n/a	n/a	0	a1 b1
+compareMap	50.0	anonymous	False	False	Comparison arguments must be compatible types: Map<Id,String>, Map<String,String>	n/a	n/a	0	a1 b1
+compareMap	62.0	anonymous	False	False	Comparison arguments must be compatible types: Map<Id,String>, Map<String,String>	n/a	n/a	0	a1 b1
+compareMap	67.0	anonymous	False	False	Comparison arguments must be compatible types: Map<Id,String>, Map<String,String>	n/a	n/a	0	a1 b1
+compareMap	68.0	anonymous	False	False	Comparison arguments must be compatible types: Map<Id,String>, Map<String,String>	n/a	n/a	0	a1 b1
+addAllSet	50.0	anonymous	False	False	Method does not exist or incorrect signature: void addAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+addAllSet	62.0	anonymous	False	False	Method does not exist or incorrect signature: void addAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+addAllSet	67.0	anonymous	False	False	Method does not exist or incorrect signature: void addAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+addAllSet	68.0	anonymous	False	False	Method does not exist or incorrect signature: void addAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+addAllList	50.0	anonymous	False	False	Method does not exist or incorrect signature: void addAll(Set<Id>) from the type List<String>	n/a	n/a	0	a1 b1
+addAllList	62.0	anonymous	False	False	Method does not exist or incorrect signature: void addAll(Set<Id>) from the type List<String>	n/a	n/a	0	a1 b1
+addAllList	67.0	anonymous	False	False	Method does not exist or incorrect signature: void addAll(Set<Id>) from the type List<String>	n/a	n/a	0	a1 b1
+addAllList	68.0	anonymous	False	False	Method does not exist or incorrect signature: void addAll(Set<Id>) from the type List<String>	n/a	n/a	0	a1 b1
+listOfSet	50.0	anonymous	False	False	Invalid initializer type Set<Id> found for List<String>: expected an Integer or a List of type String	n/a	n/a	0	a1 b1
+listOfSet	62.0	anonymous	False	False	Invalid initializer type Set<Id> found for List<String>: expected an Integer or a List of type String	n/a	n/a	0	a1 b1
+listOfSet	67.0	anonymous	False	False	Invalid initializer type Set<Id> found for List<String>: expected an Integer or a List of type String	n/a	n/a	0	a1 b1
+listOfSet	68.0	anonymous	False	False	Invalid initializer type Set<Id> found for List<String>: expected an Integer or a List of type String	n/a	n/a	0	a1 b1
+setOfList	50.0	anonymous	False	False	Invalid initializer type List<Id> found for Set<String>: expected a List or a Set of type: String	n/a	n/a	0	a1 b1
+setOfList	62.0	anonymous	False	False	Invalid initializer type List<Id> found for Set<String>: expected a List or a Set of type: String	n/a	n/a	0	a1 b1
+setOfList	67.0	anonymous	False	False	Invalid initializer type List<Id> found for Set<String>: expected a List or a Set of type: String	n/a	n/a	0	a1 b1
+setOfList	68.0	anonymous	False	False	Invalid initializer type List<Id> found for Set<String>: expected a List or a Set of type: String	n/a	n/a	0	a1 b1
+containsAll	50.0	anonymous	False	False	Method does not exist or incorrect signature: void containsAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+containsAll	62.0	anonymous	False	False	Method does not exist or incorrect signature: void containsAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+containsAll	67.0	anonymous	False	False	Method does not exist or incorrect signature: void containsAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+containsAll	68.0	anonymous	False	False	Method does not exist or incorrect signature: void containsAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+retainAll	50.0	anonymous	False	False	Method does not exist or incorrect signature: void retainAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+retainAll	62.0	anonymous	False	False	Method does not exist or incorrect signature: void retainAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+retainAll	67.0	anonymous	False	False	Method does not exist or incorrect signature: void retainAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+retainAll	68.0	anonymous	False	False	Method does not exist or incorrect signature: void retainAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+removeAll	50.0	anonymous	False	False	Method does not exist or incorrect signature: void removeAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+removeAll	62.0	anonymous	False	False	Method does not exist or incorrect signature: void removeAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+removeAll	67.0	anonymous	False	False	Method does not exist or incorrect signature: void removeAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+removeAll	68.0	anonymous	False	False	Method does not exist or incorrect signature: void removeAll(Set<Id>) from the type Set<String>	n/a	n/a	0	a1 b1
+putAll	50.0	anonymous	False	False	Method does not exist or incorrect signature: void putAll(Map<Id,String>) from the type Map<String,String>	n/a	n/a	0	a1 b1
+putAll	62.0	anonymous	False	False	Method does not exist or incorrect signature: void putAll(Map<Id,String>) from the type Map<String,String>	n/a	n/a	0	a1 b1
+putAll	67.0	anonymous	False	False	Method does not exist or incorrect signature: void putAll(Map<Id,String>) from the type Map<String,String>	n/a	n/a	0	a1 b1
+putAll	68.0	anonymous	False	False	Method does not exist or incorrect signature: void putAll(Map<Id,String>) from the type Map<String,String>	n/a	n/a	0	a1 b1
+keySetText	50.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+keySetText	62.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+keySetText	67.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+keySetText	68.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+joinSet	50.0	anonymous	False	False	Method does not exist or incorrect signature: void join(Set<Id>, String) from the type String	n/a	n/a	0	a1 b1
+joinSet	62.0	anonymous	True	True	got ;got compiled	n/a	n/a	0	a1 b1
+joinSet	67.0	anonymous	True	True	got ;got compiled	n/a	n/a	0	a1 b1
+joinSet	68.0	anonymous	True	True	got ;got compiled	n/a	n/a	0	a1 b1
+bindSet	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+bindSet	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+bindSet	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+bindSet	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+choiceIterable	50.0	anonymous	True	True	got object;got compiled	50.0	n/a	0	a1 b1
+choiceIterable	62.0	anonymous	True	True	got texts;got compiled	62.0	n/a	0	a1 b1
+choiceIterable	67.0	anonymous	True	True	got texts;got compiled	67.0	n/a	0	a1 b1
+choiceIterable	68.0	anonymous	True	True	got texts;got compiled	68.0	n/a	0	a1 b1
+choiceLongs	50.0	anonymous	True	True	got object;got compiled	50.0	n/a	0	a1 b1
+choiceLongs	62.0	anonymous	True	True	got object;got compiled	62.0	n/a	0	a1 b1
+choiceLongs	67.0	anonymous	True	True	got object;got compiled	67.0	n/a	0	a1 b1
+choiceLongs	68.0	anonymous	True	True	got object;got compiled	68.0	n/a	0	a1 b1
+choiceBases	50.0	anonymous	True	True	got object;got compiled	50.0	n/a	0	a1 b1
+choiceBases	62.0	anonymous	True	True	got object;got compiled	62.0	n/a	0	a1 b1
+choiceBases	67.0	anonymous	True	True	got object;got compiled	67.0	n/a	0	a1 b1
+choiceBases	68.0	anonymous	True	True	got object;got compiled	68.0	n/a	0	a1 b1
+choiceLongList	50.0	anonymous	True	True	got longs;got compiled	50.0	n/a	0	a1 b1
+choiceLongList	62.0	anonymous	True	True	got longs;got compiled	62.0	n/a	0	a1 b1
+choiceLongList	67.0	anonymous	True	True	got longs;got compiled	67.0	n/a	0	a1 b1
+choiceLongList	68.0	anonymous	True	True	got longs;got compiled	68.0	n/a	0	a1 b1
+choiceLongKeys	50.0	anonymous	True	True	got object;got compiled	50.0	n/a	0	a1 b1
+choiceLongKeys	62.0	anonymous	True	True	got object;got compiled	62.0	n/a	0	a1 b1
+choiceLongKeys	67.0	anonymous	True	True	got object;got compiled	67.0	n/a	0	a1 b1
+choiceLongKeys	68.0	anonymous	True	True	got object;got compiled	68.0	n/a	0	a1 b1
+choiceLongValues	50.0	anonymous	True	True	got longs;got compiled	50.0	n/a	0	a1 b1
+choiceLongValues	62.0	anonymous	True	True	got longs;got compiled	62.0	n/a	0	a1 b1
+choiceLongValues	67.0	anonymous	True	True	got longs;got compiled	67.0	n/a	0	a1 b1
+choiceLongValues	68.0	anonymous	True	True	got longs;got compiled	68.0	n/a	0	a1 b1
+returnSet	50.0	anonymous	False	False	Illegal conversion from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+returnSet	62.0	anonymous	False	False	Illegal conversion from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+returnSet	67.0	anonymous	False	False	Illegal conversion from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+returnSet	68.0	anonymous	False	False	Illegal conversion from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+initializerSet	50.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+initializerSet	62.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+initializerSet	67.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+initializerSet	68.0	anonymous	False	False	Illegal assignment from Set<Id> to Set<String>	n/a	n/a	0	a1 b1
+returnMap	50.0	anonymous	False	False	Illegal conversion from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+returnMap	62.0	anonymous	False	False	Illegal conversion from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+returnMap	67.0	anonymous	False	False	Illegal conversion from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+returnMap	68.0	anonymous	False	False	Illegal conversion from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+initializerMap	50.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+initializerMap	62.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+initializerMap	67.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+initializerMap	68.0	anonymous	False	False	Illegal assignment from Map<Id,String> to Map<String,String>	n/a	n/a	0	a1 b1
+returnValue	50.0	anonymous	False	False	Illegal conversion from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+returnValue	62.0	anonymous	False	False	Illegal conversion from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+returnValue	67.0	anonymous	False	False	Illegal conversion from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+returnValue	68.0	anonymous	False	False	Illegal conversion from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+initializerValue	50.0	anonymous	False	False	Illegal assignment from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+initializerValue	62.0	anonymous	False	False	Illegal assignment from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+initializerValue	67.0	anonymous	False	False	Illegal assignment from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+initializerValue	68.0	anonymous	False	False	Illegal assignment from Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+argumentValue	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<String,SObject>) from the type Holding	n/a	n/a	0	a1 b1
+argumentValue	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<String,SObject>) from the type Holding	n/a	n/a	0	a1 b1
+argumentValue	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<String,SObject>) from the type Holding	n/a	n/a	0	a1 b1
+argumentValue	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<String,SObject>) from the type Holding	n/a	n/a	0	a1 b1
+queriedValue	50.0	anonymous	False	False	Illegal assignment from Map<Id,SObject> to Map<Id,Account>	n/a	n/a	0	a1 b1
+queriedValue	62.0	anonymous	False	False	Illegal assignment from Map<Id,SObject> to Map<Id,Account>	n/a	n/a	0	a1 b1
+queriedValue	67.0	anonymous	False	False	Illegal assignment from Map<Id,SObject> to Map<Id,Account>	n/a	n/a	0	a1 b1
+queriedValue	68.0	anonymous	False	False	Illegal assignment from Map<Id,SObject> to Map<Id,Account>	n/a	n/a	0	a1 b1
+listArgument	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+listArgument	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+listArgument	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+listArgument	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+declareSetObjectText	50.0	anonymous	False	False	Illegal assignment from Set<Object> to Set<String>	n/a	n/a	0	a1 b1
+declareSetObjectText	62.0	anonymous	False	False	Illegal assignment from Set<Object> to Set<String>	n/a	n/a	0	a1 b1
+declareSetObjectText	67.0	anonymous	False	False	Illegal assignment from Set<Object> to Set<String>	n/a	n/a	0	a1 b1
+declareSetObjectText	68.0	anonymous	False	False	Illegal assignment from Set<Object> to Set<String>	n/a	n/a	0	a1 b1
+declareListObjectText	50.0	anonymous	False	False	Illegal assignment from List<Object> to List<String>	n/a	n/a	0	a1 b1
+declareListObjectText	62.0	anonymous	False	False	Illegal assignment from List<Object> to List<String>	n/a	n/a	0	a1 b1
+declareListObjectText	67.0	anonymous	False	False	Illegal assignment from List<Object> to List<String>	n/a	n/a	0	a1 b1
+declareListObjectText	68.0	anonymous	False	False	Illegal assignment from List<Object> to List<String>	n/a	n/a	0	a1 b1
+declareKeyObjectText	50.0	anonymous	False	False	Illegal assignment from Map<Object,String> to Map<String,String>	n/a	n/a	0	a1 b1
+declareKeyObjectText	62.0	anonymous	False	False	Illegal assignment from Map<Object,String> to Map<String,String>	n/a	n/a	0	a1 b1
+declareKeyObjectText	67.0	anonymous	False	False	Illegal assignment from Map<Object,String> to Map<String,String>	n/a	n/a	0	a1 b1
+declareKeyObjectText	68.0	anonymous	False	False	Illegal assignment from Map<Object,String> to Map<String,String>	n/a	n/a	0	a1 b1
+declareValueObjectText	50.0	anonymous	False	False	Illegal assignment from Map<String,Object> to Map<String,String>	n/a	n/a	0	a1 b1
+declareValueObjectText	62.0	anonymous	False	False	Illegal assignment from Map<String,Object> to Map<String,String>	n/a	n/a	0	a1 b1
+declareValueObjectText	67.0	anonymous	False	False	Illegal assignment from Map<String,Object> to Map<String,String>	n/a	n/a	0	a1 b1
+declareValueObjectText	68.0	anonymous	False	False	Illegal assignment from Map<String,Object> to Map<String,String>	n/a	n/a	0	a1 b1
+declareSetIterableObjectText	50.0	anonymous	False	False	Illegal assignment from Set<Object> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareSetIterableObjectText	62.0	anonymous	False	False	Illegal assignment from Set<Object> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareSetIterableObjectText	67.0	anonymous	False	False	Illegal assignment from Set<Object> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareSetIterableObjectText	68.0	anonymous	False	False	Illegal assignment from Set<Object> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareListIterableObjectText	50.0	anonymous	False	False	Illegal assignment from List<Object> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareListIterableObjectText	62.0	anonymous	False	False	Illegal assignment from List<Object> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareListIterableObjectText	67.0	anonymous	False	False	Illegal assignment from List<Object> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareListIterableObjectText	68.0	anonymous	False	False	Illegal assignment from List<Object> to System.Iterable<String>	n/a	n/a	0	a1 b1
+declareSetObjectInt	50.0	anonymous	False	False	Illegal assignment from Set<Object> to Set<Integer>	n/a	n/a	0	a1 b1
+declareSetObjectInt	62.0	anonymous	False	False	Illegal assignment from Set<Object> to Set<Integer>	n/a	n/a	0	a1 b1
+declareSetObjectInt	67.0	anonymous	False	False	Illegal assignment from Set<Object> to Set<Integer>	n/a	n/a	0	a1 b1
+declareSetObjectInt	68.0	anonymous	False	False	Illegal assignment from Set<Object> to Set<Integer>	n/a	n/a	0	a1 b1
+declareListObjectInt	50.0	anonymous	False	False	Illegal assignment from List<Object> to List<Integer>	n/a	n/a	0	a1 b1
+declareListObjectInt	62.0	anonymous	False	False	Illegal assignment from List<Object> to List<Integer>	n/a	n/a	0	a1 b1
+declareListObjectInt	67.0	anonymous	False	False	Illegal assignment from List<Object> to List<Integer>	n/a	n/a	0	a1 b1
+declareListObjectInt	68.0	anonymous	False	False	Illegal assignment from List<Object> to List<Integer>	n/a	n/a	0	a1 b1
+declareKeyObjectInt	50.0	anonymous	False	False	Illegal assignment from Map<Object,String> to Map<Integer,String>	n/a	n/a	0	a1 b1
+declareKeyObjectInt	62.0	anonymous	False	False	Illegal assignment from Map<Object,String> to Map<Integer,String>	n/a	n/a	0	a1 b1
+declareKeyObjectInt	67.0	anonymous	False	False	Illegal assignment from Map<Object,String> to Map<Integer,String>	n/a	n/a	0	a1 b1
+declareKeyObjectInt	68.0	anonymous	False	False	Illegal assignment from Map<Object,String> to Map<Integer,String>	n/a	n/a	0	a1 b1
+declareValueObjectInt	50.0	anonymous	False	False	Illegal assignment from Map<String,Object> to Map<String,Integer>	n/a	n/a	0	a1 b1
+declareValueObjectInt	62.0	anonymous	False	False	Illegal assignment from Map<String,Object> to Map<String,Integer>	n/a	n/a	0	a1 b1
+declareValueObjectInt	67.0	anonymous	False	False	Illegal assignment from Map<String,Object> to Map<String,Integer>	n/a	n/a	0	a1 b1
+declareValueObjectInt	68.0	anonymous	False	False	Illegal assignment from Map<String,Object> to Map<String,Integer>	n/a	n/a	0	a1 b1
+declareSetIterableObjectInt	50.0	anonymous	False	False	Illegal assignment from Set<Object> to System.Iterable<Integer>	n/a	n/a	0	a1 b1
+declareSetIterableObjectInt	62.0	anonymous	False	False	Illegal assignment from Set<Object> to System.Iterable<Integer>	n/a	n/a	0	a1 b1
+declareSetIterableObjectInt	67.0	anonymous	False	False	Illegal assignment from Set<Object> to System.Iterable<Integer>	n/a	n/a	0	a1 b1
+declareSetIterableObjectInt	68.0	anonymous	False	False	Illegal assignment from Set<Object> to System.Iterable<Integer>	n/a	n/a	0	a1 b1
+declareListIterableObjectInt	50.0	anonymous	False	False	Illegal assignment from List<Object> to System.Iterable<Integer>	n/a	n/a	0	a1 b1
+declareListIterableObjectInt	62.0	anonymous	False	False	Illegal assignment from List<Object> to System.Iterable<Integer>	n/a	n/a	0	a1 b1
+declareListIterableObjectInt	67.0	anonymous	False	False	Illegal assignment from List<Object> to System.Iterable<Integer>	n/a	n/a	0	a1 b1
+declareListIterableObjectInt	68.0	anonymous	False	False	Illegal assignment from List<Object> to System.Iterable<Integer>	n/a	n/a	0	a1 b1
+argumentListObjectText	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(List<Object>) from the type Holding	n/a	n/a	0	a1 b1
+argumentListObjectText	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(List<Object>) from the type Holding	n/a	n/a	0	a1 b1
+argumentListObjectText	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(List<Object>) from the type Holding	n/a	n/a	0	a1 b1
+argumentListObjectText	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(List<Object>) from the type Holding	n/a	n/a	0	a1 b1
+choiceListNarrower	50.0	anonymous	True	True	got object;got compiled	n/a	n/a	0	a1 b1
+choiceListNarrower	62.0	anonymous	True	True	got object;got compiled	n/a	n/a	0	a1 b1
+choiceListNarrower	67.0	anonymous	True	True	got object;got compiled	n/a	n/a	0	a1 b1
+choiceListNarrower	68.0	anonymous	True	True	got object;got compiled	n/a	n/a	0	a1 b1
+argumentValueObjectInt	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<String,Object>) from the type Holding	n/a	n/a	0	a1 b1
+argumentValueObjectInt	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<String,Object>) from the type Holding	n/a	n/a	0	a1 b1
+argumentValueObjectInt	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<String,Object>) from the type Holding	n/a	n/a	0	a1 b1
+argumentValueObjectInt	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<String,Object>) from the type Holding	n/a	n/a	0	a1 b1
+choiceValueNarrower	50.0	anonymous	True	True	got object;got compiled	n/a	n/a	0	a1 b1
+choiceValueNarrower	62.0	anonymous	True	True	got object;got compiled	n/a	n/a	0	a1 b1
+choiceValueNarrower	67.0	anonymous	True	True	got object;got compiled	n/a	n/a	0	a1 b1
+choiceValueNarrower	68.0	anonymous	True	True	got object;got compiled	n/a	n/a	0	a1 b1
+castListIdText	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIdText	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIdText	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIdText	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIdText	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIdText	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIdText	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIdText	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castSetTextId	50.0	anonymous	False	False	Incompatible types since an instance of Set<String> is never an instance of Set<Id>	n/a	n/a	0	a1 b1
+castSetTextId	62.0	anonymous	False	False	Incompatible types since an instance of Set<String> is never an instance of Set<Id>	n/a	n/a	0	a1 b1
+castSetTextId	67.0	anonymous	False	False	Incompatible types since an instance of Set<String> is never an instance of Set<Id>	n/a	n/a	0	a1 b1
+castSetTextId	68.0	anonymous	False	False	Incompatible types since an instance of Set<String> is never an instance of Set<Id>	n/a	n/a	0	a1 b1
+castListTextId	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListTextId	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListTextId	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListTextId	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castKeyTextId	50.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<Id,String>	n/a	n/a	0	a1 b1
+castKeyTextId	62.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<Id,String>	n/a	n/a	0	a1 b1
+castKeyTextId	67.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<Id,String>	n/a	n/a	0	a1 b1
+castKeyTextId	68.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<Id,String>	n/a	n/a	0	a1 b1
+castValueTextId	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueTextId	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueTextId	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueTextId	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castSetIntLong	50.0	anonymous	False	False	Incompatible types since an instance of Set<Integer> is never an instance of Set<Long>	n/a	n/a	0	a1 b1
+castSetIntLong	62.0	anonymous	False	False	Incompatible types since an instance of Set<Integer> is never an instance of Set<Long>	n/a	n/a	0	a1 b1
+castSetIntLong	67.0	anonymous	False	False	Incompatible types since an instance of Set<Integer> is never an instance of Set<Long>	n/a	n/a	0	a1 b1
+castSetIntLong	68.0	anonymous	False	False	Incompatible types since an instance of Set<Integer> is never an instance of Set<Long>	n/a	n/a	0	a1 b1
+castListIntLong	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIntLong	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIntLong	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIntLong	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castKeyIntLong	50.0	anonymous	False	False	Incompatible types since an instance of Map<Integer,String> is never an instance of Map<Long,String>	n/a	n/a	0	a1 b1
+castKeyIntLong	62.0	anonymous	False	False	Incompatible types since an instance of Map<Integer,String> is never an instance of Map<Long,String>	n/a	n/a	0	a1 b1
+castKeyIntLong	67.0	anonymous	False	False	Incompatible types since an instance of Map<Integer,String> is never an instance of Map<Long,String>	n/a	n/a	0	a1 b1
+castKeyIntLong	68.0	anonymous	False	False	Incompatible types since an instance of Map<Integer,String> is never an instance of Map<Long,String>	n/a	n/a	0	a1 b1
+castValueIntLong	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIntLong	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIntLong	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIntLong	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castSetIntObject	50.0	anonymous	False	False	Incompatible types since an instance of Set<Integer> is never an instance of Set<Object>	n/a	n/a	0	a1 b1
+castSetIntObject	62.0	anonymous	False	False	Incompatible types since an instance of Set<Integer> is never an instance of Set<Object>	n/a	n/a	0	a1 b1
+castSetIntObject	67.0	anonymous	False	False	Incompatible types since an instance of Set<Integer> is never an instance of Set<Object>	n/a	n/a	0	a1 b1
+castSetIntObject	68.0	anonymous	False	False	Incompatible types since an instance of Set<Integer> is never an instance of Set<Object>	n/a	n/a	0	a1 b1
+castListIntObject	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIntObject	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIntObject	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListIntObject	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castKeyIntObject	50.0	anonymous	False	False	Incompatible types since an instance of Map<Integer,String> is never an instance of Map<Object,String>	n/a	n/a	0	a1 b1
+castKeyIntObject	62.0	anonymous	False	False	Incompatible types since an instance of Map<Integer,String> is never an instance of Map<Object,String>	n/a	n/a	0	a1 b1
+castKeyIntObject	67.0	anonymous	False	False	Incompatible types since an instance of Map<Integer,String> is never an instance of Map<Object,String>	n/a	n/a	0	a1 b1
+castKeyIntObject	68.0	anonymous	False	False	Incompatible types since an instance of Map<Integer,String> is never an instance of Map<Object,String>	n/a	n/a	0	a1 b1
+castValueIntObject	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIntObject	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIntObject	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueIntObject	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castSetSubBase	50.0	anonymous	False	False	Incompatible types since an instance of Set<CnvSub> is never an instance of Set<CnvBase>	50.0	n/a	0	a1 b1
+castSetSubBase	62.0	anonymous	False	False	Incompatible types since an instance of Set<CnvSub> is never an instance of Set<CnvBase>	62.0	n/a	0	a1 b1
+castSetSubBase	67.0	anonymous	False	False	Incompatible types since an instance of Set<CnvSub> is never an instance of Set<CnvBase>	67.0	n/a	0	a1 b1
+castSetSubBase	68.0	anonymous	False	False	Incompatible types since an instance of Set<CnvSub> is never an instance of Set<CnvBase>	68.0	n/a	0	a1 b1
+castListSubBase	50.0	anonymous	True	True	got compiled	50.0	n/a	0	a1 b1
+castListSubBase	62.0	anonymous	True	True	got compiled	62.0	n/a	0	a1 b1
+castListSubBase	67.0	anonymous	True	True	got compiled	67.0	n/a	0	a1 b1
+castListSubBase	68.0	anonymous	True	True	got compiled	68.0	n/a	0	a1 b1
+castKeySubBase	50.0	anonymous	False	False	Incompatible types since an instance of Map<CnvSub,String> is never an instance of Map<CnvBase,String>	50.0	n/a	0	a1 b1
+castKeySubBase	62.0	anonymous	False	False	Incompatible types since an instance of Map<CnvSub,String> is never an instance of Map<CnvBase,String>	62.0	n/a	0	a1 b1
+castKeySubBase	67.0	anonymous	False	False	Incompatible types since an instance of Map<CnvSub,String> is never an instance of Map<CnvBase,String>	67.0	n/a	0	a1 b1
+castKeySubBase	68.0	anonymous	False	False	Incompatible types since an instance of Map<CnvSub,String> is never an instance of Map<CnvBase,String>	68.0	n/a	0	a1 b1
+castValueSubBase	50.0	anonymous	True	True	got compiled	50.0	n/a	0	a1 b1
+castValueSubBase	62.0	anonymous	True	True	got compiled	62.0	n/a	0	a1 b1
+castValueSubBase	67.0	anonymous	True	True	got compiled	67.0	n/a	0	a1 b1
+castValueSubBase	68.0	anonymous	True	True	got compiled	68.0	n/a	0	a1 b1
+castSetBaseSub	50.0	anonymous	False	False	Incompatible types since an instance of Set<CnvBase> is never an instance of Set<CnvSub>	50.0	n/a	0	a1 b1
+castSetBaseSub	62.0	anonymous	False	False	Incompatible types since an instance of Set<CnvBase> is never an instance of Set<CnvSub>	62.0	n/a	0	a1 b1
+castSetBaseSub	67.0	anonymous	False	False	Incompatible types since an instance of Set<CnvBase> is never an instance of Set<CnvSub>	67.0	n/a	0	a1 b1
+castSetBaseSub	68.0	anonymous	False	False	Incompatible types since an instance of Set<CnvBase> is never an instance of Set<CnvSub>	68.0	n/a	0	a1 b1
+castListBaseSub	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<CnvBase> to List<CnvSub>	50.0	n/a	0	a1 b1
+castListBaseSub	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<CnvBase> to List<CnvSub>	62.0	n/a	0	a1 b1
+castListBaseSub	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<CnvBase> to List<CnvSub>	67.0	n/a	0	a1 b1
+castListBaseSub	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<CnvBase> to List<CnvSub>	68.0	n/a	0	a1 b1
+castKeyBaseSub	50.0	anonymous	False	False	Incompatible types since an instance of Map<CnvBase,String> is never an instance of Map<CnvSub,String>	50.0	n/a	0	a1 b1
+castKeyBaseSub	62.0	anonymous	False	False	Incompatible types since an instance of Map<CnvBase,String> is never an instance of Map<CnvSub,String>	62.0	n/a	0	a1 b1
+castKeyBaseSub	67.0	anonymous	False	False	Incompatible types since an instance of Map<CnvBase,String> is never an instance of Map<CnvSub,String>	67.0	n/a	0	a1 b1
+castKeyBaseSub	68.0	anonymous	False	False	Incompatible types since an instance of Map<CnvBase,String> is never an instance of Map<CnvSub,String>	68.0	n/a	0	a1 b1
+castValueBaseSub	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,CnvBase> to Map<String,CnvSub>	50.0	n/a	0	a1 b1
+castValueBaseSub	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,CnvBase> to Map<String,CnvSub>	62.0	n/a	0	a1 b1
+castValueBaseSub	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,CnvBase> to Map<String,CnvSub>	67.0	n/a	0	a1 b1
+castValueBaseSub	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,CnvBase> to Map<String,CnvSub>	68.0	n/a	0	a1 b1
+castSetAccountRecord	50.0	anonymous	False	False	Incompatible types since an instance of Set<Account> is never an instance of Set<SObject>	n/a	n/a	0	a1 b1
+castSetAccountRecord	62.0	anonymous	False	False	Incompatible types since an instance of Set<Account> is never an instance of Set<SObject>	n/a	n/a	0	a1 b1
+castSetAccountRecord	67.0	anonymous	False	False	Incompatible types since an instance of Set<Account> is never an instance of Set<SObject>	n/a	n/a	0	a1 b1
+castSetAccountRecord	68.0	anonymous	False	False	Incompatible types since an instance of Set<Account> is never an instance of Set<SObject>	n/a	n/a	0	a1 b1
+castListAccountRecord	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListAccountRecord	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListAccountRecord	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListAccountRecord	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castKeyAccountRecord	50.0	anonymous	False	False	Incompatible types since an instance of Map<Account,String> is never an instance of Map<SObject,String>	n/a	n/a	0	a1 b1
+castKeyAccountRecord	62.0	anonymous	False	False	Incompatible types since an instance of Map<Account,String> is never an instance of Map<SObject,String>	n/a	n/a	0	a1 b1
+castKeyAccountRecord	67.0	anonymous	False	False	Incompatible types since an instance of Map<Account,String> is never an instance of Map<SObject,String>	n/a	n/a	0	a1 b1
+castKeyAccountRecord	68.0	anonymous	False	False	Incompatible types since an instance of Map<Account,String> is never an instance of Map<SObject,String>	n/a	n/a	0	a1 b1
+castValueAccountRecord	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueAccountRecord	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueAccountRecord	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castValueAccountRecord	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castSetRecordAccount	50.0	anonymous	False	False	Incompatible types since an instance of Set<SObject> is never an instance of Set<Account>	n/a	n/a	0	a1 b1
+castSetRecordAccount	62.0	anonymous	False	False	Incompatible types since an instance of Set<SObject> is never an instance of Set<Account>	n/a	n/a	0	a1 b1
+castSetRecordAccount	67.0	anonymous	False	False	Incompatible types since an instance of Set<SObject> is never an instance of Set<Account>	n/a	n/a	0	a1 b1
+castSetRecordAccount	68.0	anonymous	False	False	Incompatible types since an instance of Set<SObject> is never an instance of Set<Account>	n/a	n/a	0	a1 b1
+castListRecordAccount	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListRecordAccount	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListRecordAccount	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castListRecordAccount	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castKeyRecordAccount	50.0	anonymous	False	False	Incompatible types since an instance of Map<SObject,String> is never an instance of Map<Account,String>	n/a	n/a	0	a1 b1
+castKeyRecordAccount	62.0	anonymous	False	False	Incompatible types since an instance of Map<SObject,String> is never an instance of Map<Account,String>	n/a	n/a	0	a1 b1
+castKeyRecordAccount	67.0	anonymous	False	False	Incompatible types since an instance of Map<SObject,String> is never an instance of Map<Account,String>	n/a	n/a	0	a1 b1
+castKeyRecordAccount	68.0	anonymous	False	False	Incompatible types since an instance of Map<SObject,String> is never an instance of Map<Account,String>	n/a	n/a	0	a1 b1
+castValueRecordAccount	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+castValueRecordAccount	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+castValueRecordAccount	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+castValueRecordAccount	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,SObject> to Map<String,Account>	n/a	n/a	0	a1 b1
+castSetObjectText	50.0	anonymous	False	False	Incompatible types since an instance of Set<Object> is never an instance of Set<String>	n/a	n/a	0	a1 b1
+castSetObjectText	62.0	anonymous	False	False	Incompatible types since an instance of Set<Object> is never an instance of Set<String>	n/a	n/a	0	a1 b1
+castSetObjectText	67.0	anonymous	False	False	Incompatible types since an instance of Set<Object> is never an instance of Set<String>	n/a	n/a	0	a1 b1
+castSetObjectText	68.0	anonymous	False	False	Incompatible types since an instance of Set<Object> is never an instance of Set<String>	n/a	n/a	0	a1 b1
+castListObjectText	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<ANY> to List<String>	n/a	n/a	0	a1 b1
+castListObjectText	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<ANY> to List<String>	n/a	n/a	0	a1 b1
+castListObjectText	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<ANY> to List<String>	n/a	n/a	0	a1 b1
+castListObjectText	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<ANY> to List<String>	n/a	n/a	0	a1 b1
+castKeyObjectText	50.0	anonymous	False	False	Incompatible types since an instance of Map<Object,String> is never an instance of Map<String,String>	n/a	n/a	0	a1 b1
+castKeyObjectText	62.0	anonymous	False	False	Incompatible types since an instance of Map<Object,String> is never an instance of Map<String,String>	n/a	n/a	0	a1 b1
+castKeyObjectText	67.0	anonymous	False	False	Incompatible types since an instance of Map<Object,String> is never an instance of Map<String,String>	n/a	n/a	0	a1 b1
+castKeyObjectText	68.0	anonymous	False	False	Incompatible types since an instance of Map<Object,String> is never an instance of Map<String,String>	n/a	n/a	0	a1 b1
+castValueObjectText	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,ANY> to Map<String,String>	n/a	n/a	0	a1 b1
+castValueObjectText	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,ANY> to Map<String,String>	n/a	n/a	0	a1 b1
+castValueObjectText	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,ANY> to Map<String,String>	n/a	n/a	0	a1 b1
+castValueObjectText	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,ANY> to Map<String,String>	n/a	n/a	0	a1 b1
+castSetObjectInt	50.0	anonymous	False	False	Incompatible types since an instance of Set<Object> is never an instance of Set<Integer>	n/a	n/a	0	a1 b1
+castSetObjectInt	62.0	anonymous	False	False	Incompatible types since an instance of Set<Object> is never an instance of Set<Integer>	n/a	n/a	0	a1 b1
+castSetObjectInt	67.0	anonymous	False	False	Incompatible types since an instance of Set<Object> is never an instance of Set<Integer>	n/a	n/a	0	a1 b1
+castSetObjectInt	68.0	anonymous	False	False	Incompatible types since an instance of Set<Object> is never an instance of Set<Integer>	n/a	n/a	0	a1 b1
+castListObjectInt	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<ANY> to List<Integer>	n/a	n/a	0	a1 b1
+castListObjectInt	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<ANY> to List<Integer>	n/a	n/a	0	a1 b1
+castListObjectInt	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<ANY> to List<Integer>	n/a	n/a	0	a1 b1
+castListObjectInt	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<ANY> to List<Integer>	n/a	n/a	0	a1 b1
+castKeyObjectInt	50.0	anonymous	False	False	Incompatible types since an instance of Map<Object,String> is never an instance of Map<Integer,String>	n/a	n/a	0	a1 b1
+castKeyObjectInt	62.0	anonymous	False	False	Incompatible types since an instance of Map<Object,String> is never an instance of Map<Integer,String>	n/a	n/a	0	a1 b1
+castKeyObjectInt	67.0	anonymous	False	False	Incompatible types since an instance of Map<Object,String> is never an instance of Map<Integer,String>	n/a	n/a	0	a1 b1
+castKeyObjectInt	68.0	anonymous	False	False	Incompatible types since an instance of Map<Object,String> is never an instance of Map<Integer,String>	n/a	n/a	0	a1 b1
+castValueObjectInt	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>	n/a	n/a	0	a1 b1
+castValueObjectInt	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>	n/a	n/a	0	a1 b1
+castValueObjectInt	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>	n/a	n/a	0	a1 b1
+castValueObjectInt	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,ANY> to Map<String,Integer>	n/a	n/a	0	a1 b1
+castSetTextInt	50.0	anonymous	False	False	Incompatible types since an instance of Set<String> is never an instance of Set<Integer>	n/a	n/a	0	a1 b1
+castSetTextInt	62.0	anonymous	False	False	Incompatible types since an instance of Set<String> is never an instance of Set<Integer>	n/a	n/a	0	a1 b1
+castSetTextInt	67.0	anonymous	False	False	Incompatible types since an instance of Set<String> is never an instance of Set<Integer>	n/a	n/a	0	a1 b1
+castSetTextInt	68.0	anonymous	False	False	Incompatible types since an instance of Set<String> is never an instance of Set<Integer>	n/a	n/a	0	a1 b1
+castListTextInt	50.0	anonymous	False	False	Incompatible types since an instance of List<String> is never an instance of List<Integer>	n/a	n/a	0	a1 b1
+castListTextInt	62.0	anonymous	False	False	Incompatible types since an instance of List<String> is never an instance of List<Integer>	n/a	n/a	0	a1 b1
+castListTextInt	67.0	anonymous	False	False	Incompatible types since an instance of List<String> is never an instance of List<Integer>	n/a	n/a	0	a1 b1
+castListTextInt	68.0	anonymous	False	False	Incompatible types since an instance of List<String> is never an instance of List<Integer>	n/a	n/a	0	a1 b1
+castKeyTextInt	50.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<Integer,String>	n/a	n/a	0	a1 b1
+castKeyTextInt	62.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<Integer,String>	n/a	n/a	0	a1 b1
+castKeyTextInt	67.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<Integer,String>	n/a	n/a	0	a1 b1
+castKeyTextInt	68.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<Integer,String>	n/a	n/a	0	a1 b1
+castValueTextInt	50.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<String,Integer>	n/a	n/a	0	a1 b1
+castValueTextInt	62.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<String,Integer>	n/a	n/a	0	a1 b1
+castValueTextInt	67.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<String,Integer>	n/a	n/a	0	a1 b1
+castValueTextInt	68.0	anonymous	False	False	Incompatible types since an instance of Map<String,String> is never an instance of Map<String,Integer>	n/a	n/a	0	a1 b1
+castNestedSet	50.0	anonymous	False	False	Incompatible types since an instance of List<Set<Id>> is never an instance of List<Set<String>>	n/a	n/a	0	a1 b1
+castNestedSet	62.0	anonymous	False	False	Incompatible types since an instance of List<Set<Id>> is never an instance of List<Set<String>>	n/a	n/a	0	a1 b1
+castNestedSet	67.0	anonymous	False	False	Incompatible types since an instance of List<Set<Id>> is never an instance of List<Set<String>>	n/a	n/a	0	a1 b1
+castNestedSet	68.0	anonymous	False	False	Incompatible types since an instance of List<Set<Id>> is never an instance of List<Set<String>>	n/a	n/a	0	a1 b1
+castNestedObject	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,List<ANY>> to Map<String,List<String>>	n/a	n/a	0	a1 b1
+castNestedObject	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,List<ANY>> to Map<String,List<String>>	n/a	n/a	0	a1 b1
+castNestedObject	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,List<ANY>> to Map<String,List<String>>	n/a	n/a	0	a1 b1
+castNestedObject	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,List<ANY>> to Map<String,List<String>>	n/a	n/a	0	a1 b1
+castSetIterable	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castSetIterable	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castSetIterable	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castSetIterable	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castObjectSetRecord	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Set<Account> to Set<SObject>	n/a	n/a	0	a1 b1
+castObjectSetRecord	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Set<Account> to Set<SObject>	n/a	n/a	0	a1 b1
+castObjectSetRecord	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Set<Account> to Set<SObject>	n/a	n/a	0	a1 b1
+castObjectSetRecord	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Set<Account> to Set<SObject>	n/a	n/a	0	a1 b1
+castObjectSetSub	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Set<CnvSub> to Set<CnvBase>	50.0	n/a	0	a1 b1
+castObjectSetSub	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Set<CnvSub> to Set<CnvBase>	62.0	n/a	0	a1 b1
+castObjectSetSub	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Set<CnvSub> to Set<CnvBase>	67.0	n/a	0	a1 b1
+castObjectSetSub	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Set<CnvSub> to Set<CnvBase>	68.0	n/a	0	a1 b1
+castObjectListBase	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<CnvBase> to List<CnvSub>	50.0	n/a	0	a1 b1
+castObjectListBase	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<CnvBase> to List<CnvSub>	62.0	n/a	0	a1 b1
+castObjectListBase	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<CnvBase> to List<CnvSub>	67.0	n/a	0	a1 b1
+castObjectListBase	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<CnvBase> to List<CnvSub>	68.0	n/a	0	a1 b1
+castObjectValueBase	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,CnvBase> to Map<String,CnvSub>	50.0	n/a	0	a1 b1
+castObjectValueBase	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,CnvBase> to Map<String,CnvSub>	62.0	n/a	0	a1 b1
+castObjectValueBase	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,CnvBase> to Map<String,CnvSub>	67.0	n/a	0	a1 b1
+castObjectValueBase	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,CnvBase> to Map<String,CnvSub>	68.0	n/a	0	a1 b1
+castObjectNestedObject	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,List<ANY>> to Map<String,List<String>>	n/a	n/a	0	a1 b1
+castObjectNestedObject	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,List<ANY>> to Map<String,List<String>>	n/a	n/a	0	a1 b1
+castObjectNestedObject	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,List<ANY>> to Map<String,List<String>>	n/a	n/a	0	a1 b1
+castObjectNestedObject	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type Map<String,List<ANY>> to Map<String,List<String>>	n/a	n/a	0	a1 b1
+castObjectNestedSet	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<Set<Id>> to List<Set<String>>	n/a	n/a	0	a1 b1
+castObjectNestedSet	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<Set<Id>> to List<Set<String>>	n/a	n/a	0	a1 b1
+castObjectNestedSet	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<Set<Id>> to List<Set<String>>	n/a	n/a	0	a1 b1
+castObjectNestedSet	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<Set<Id>> to List<Set<String>>	n/a	n/a	0	a1 b1
+castObjectListTextInt	50.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<String> to List<Integer>	n/a	n/a	0	a1 b1
+castObjectListTextInt	62.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<String> to List<Integer>	n/a	n/a	0	a1 b1
+castObjectListTextInt	67.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<String> to List<Integer>	n/a	n/a	0	a1 b1
+castObjectListTextInt	68.0	anonymous	True	False	System.TypeException: Invalid conversion from runtime type List<String> to List<Integer>	n/a	n/a	0	a1 b1
+castObjectIterable	50.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castObjectIterable	62.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castObjectIterable	67.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1
+castObjectIterable	68.0	anonymous	True	True	got compiled	n/a	n/a	0	a1 b1

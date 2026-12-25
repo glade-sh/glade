@@ -83,7 +83,7 @@ func TestObjectStateRecordsWritesUseFunnel(t *testing.T) {
 	}
 	sort.Strings(findings)
 	if len(findings) > 0 {
-		t.Fatalf("ObjectState.Records written outside the storage funnel; use PutRecord, DeleteRecord, SetRecords, ClearRecords or TouchRecords:\n%s", strings.Join(findings, "\n"))
+		t.Fatalf("ObjectState.Records written outside the storage funnel; build a table with NewObjectState and write it with PutRecord, DeleteRecord, SetRecords, ClearRecords or TouchRecords:\n%s", strings.Join(findings, "\n"))
 	}
 }
 
@@ -283,6 +283,14 @@ func scanRecordWritesIn(fset *token.FileSet, body *ast.BlockStmt) []recordWriteF
 	}
 	ast.Inspect(body, func(n ast.Node) bool {
 		switch x := n.(type) {
+		case *ast.CompositeLit:
+			for _, table := range objectStateLiterals(x) {
+				for _, element := range table.Elts {
+					if field, ok := element.(*ast.KeyValueExpr); ok && exprText(fset, field.Key) == "Records" && exprText(fset, field.Value) != "nil" {
+						out = append(out, recordWriteFinding{line(field), "table built with a record map", "ObjectState"})
+					}
+				}
+			}
 		case *ast.AssignStmt:
 			for _, lhs := range x.Lhs {
 				if ix, ok := lhs.(*ast.IndexExpr); ok {
@@ -323,6 +331,73 @@ func scanRecordWritesIn(fset *token.FileSet, body *ast.BlockStmt) []recordWriteF
 		return true
 	})
 	return out
+}
+
+// objectStateLiterals returns lit if it is an ObjectState, or the elements of a
+// map or list literal of them that leave their type out.
+func objectStateLiterals(lit *ast.CompositeLit) []*ast.CompositeLit {
+	named := func(expr ast.Expr) bool {
+		switch x := expr.(type) {
+		case *ast.Ident:
+			return x.Name == "ObjectState"
+		case *ast.SelectorExpr:
+			return x.Sel.Name == "ObjectState"
+		}
+		return false
+	}
+	if named(lit.Type) {
+		return []*ast.CompositeLit{lit}
+	}
+	var element ast.Expr
+	switch x := lit.Type.(type) {
+	case *ast.MapType:
+		element = x.Value
+	case *ast.ArrayType:
+		element = x.Elt
+	}
+	if !named(element) {
+		return nil
+	}
+	var out []*ast.CompositeLit
+	for _, item := range lit.Elts {
+		if pair, ok := item.(*ast.KeyValueExpr); ok {
+			item = pair.Value
+		}
+		if table, ok := item.(*ast.CompositeLit); ok && table.Type == nil {
+			out = append(out, table)
+		}
+	}
+	return out
+}
+
+// A table built with a record map has no write counter, and neither has any
+// clone of it, so nothing that is kept by a token works for its object.
+func TestScanRecordWritesFlagsHandBuiltTables(t *testing.T) {
+	const src = `package p
+func f(definition Definition, rows map[ID]Record) {
+	_ = storage.ObjectState{Definition: definition, Records: make(map[ID]Record)}
+	_ = ObjectState{Records: rows}
+	_ = &storage.ObjectState{Records: map[ID]Record{}}
+	_ = map[string]storage.ObjectState{"A": {Records: rows}, "B": {Definition: definition}}
+	_ = []ObjectState{{Records: rows}}
+	_ = storage.ObjectState{Definition: definition}
+	_ = storage.ObjectState{Definition: definition, Records: nil}
+	_ = soql.Result{Records: list}
+	_ = map[string]soql.Result{"A": {Records: list}}
+}
+`
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, "p.go", src, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines []int
+	for _, finding := range scanRecordWrites(fset, file) {
+		lines = append(lines, finding.line)
+	}
+	if want := []int{3, 4, 5, 6, 7}; !slices.Equal(lines, want) {
+		t.Fatalf("hand-built tables on lines %v, want %v", lines, want)
+	}
 }
 
 func TestScanRecordWritesFlagsDirectWrites(t *testing.T) {

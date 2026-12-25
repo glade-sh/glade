@@ -1,0 +1,11 @@
+id	route	file	api
+UchInsightTest	istest	UchInsightTest	50.0 62.0 67.0 68.0
+UchWorkTest	istest	UchWorkTest	50.0 62.0 67.0 68.0
+UchContactTest	istest	UchContactTest	50.0 62.0 67.0 68.0
+UchCaseTest	istest	UchCaseTest	50.0 62.0 67.0 68.0
+UchOpportunityTest	istest	UchOpportunityTest	50.0 62.0 67.0 68.0
+UchAccountTest	istest	UchAccountTest	50.0 62.0 67.0 68.0
+UchNamedTest	istest	UchNamedTest	50.0 62.0 67.0 68.0
+UchNamedUserTest	istest	UchNamedUserTest	50.0 62.0 67.0 68.0
+UchNothingTest	istest	UchNothingTest	50.0 62.0 67.0 68.0
+userContacts	anonymous	userContacts.apex	50.0 62.0 67.0 68.0

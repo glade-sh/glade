@@ -71,7 +71,7 @@ func (a *Analyzer) securityAccessCallMessage(expr ir.Expr, scope irSemaScope, mo
 	} else if qualified {
 		if valueType, ok := scope.lookup(receiver); ok {
 			receiver = valueType
-		} else if fieldType := inferSemaArgTypeWithModel(receiver, scope.flatCopy(), model); fieldType != "" &&
+		} else if fieldType := inferSemaArgTypeWithModel(receiver, model.frozen(scope.flat()), model); fieldType != "" &&
 			!semaDMLPlatformType(model, receiver) {
 			receiver = fieldType
 		}

@@ -18,6 +18,10 @@ func TestCIRelease2ApexSixteenShardRoutesAndHistory(t *testing.T) {
 	testCIRelease2ApexShardRoutesAndHistory(t, 16)
 }
 
+func TestCIRelease2ApexTwentyFourShardRoutesAndHistory(t *testing.T) {
+	testCIRelease2ApexShardRoutesAndHistory(t, 24)
+}
+
 func testCIRelease2ApexShardRoutesAndHistory(t *testing.T, count int) {
 	t.Helper()
 	t.Setenv("CI_APEXTEST_SHARDS", fmt.Sprint(count))

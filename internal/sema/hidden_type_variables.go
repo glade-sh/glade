@@ -459,7 +459,7 @@ func (a *Analyzer) hiddenQueryBindReferences(typ typesys.TypeSymbol, member type
 			continue
 		}
 		if literal == nil {
-			if literal = hiddenQueryLiteral(source, bodyOffset+max(pos, int(query.TokenPos)), query.Value); literal == nil {
+			if literal = model.hiddenQueryLiteral(source, bodyOffset+max(pos, int(query.TokenPos)), query.Value); literal == nil {
 				return nil
 			}
 			// The offsets of the written query, not of the lowered one.
@@ -477,10 +477,10 @@ func (a *Analyzer) hiddenQueryBindReferences(typ typesys.TypeSymbol, member type
 }
 
 // hiddenQueryLiteral finds the inline query with the given text at or after from.
-func hiddenQueryLiteral(source string, from int, text string) *semaQueryLiteral {
+func (v *semaTypeMemberView) hiddenQueryLiteral(source string, from int, text string) *semaQueryLiteral {
 	squeeze := func(text string) string { return strings.Join(strings.Fields(text), "") }
 	var first *semaQueryLiteral
-	for _, literal := range semaSOQLLiterals(source, newSemaCodeSpans(source)) {
+	for _, literal := range v.queryLiterals(source) {
 		if literal.openingBracket < from {
 			continue
 		}
@@ -762,7 +762,7 @@ func (a *Analyzer) resolvedSourceCall(typ typesys.TypeSymbol, expr ir.Expr, scop
 	default:
 		receiver, method, dotted := splitSemaMethodPath(callee)
 		if dotted {
-			receiverType := resolveNestedTypeReference(model, typ.Name, semaTextCallReceiverType(receiver, method, scope.flatCopy(), model))
+			receiverType := resolveNestedTypeReference(model, typ.Name, semaTextCallReceiverType(receiver, method, model.frozen(scope.flat()), model))
 			candidates = preferResolvedMethodsByReceiverMode(resolveMemberMethods(model, receiverType, method), semaTextCallReceiverMode(receiver, scope.flat(), model))
 		} else {
 			candidates = resolveImplicitMemberMethods(model, typ.Name, callee)

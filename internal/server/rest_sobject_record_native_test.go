@@ -198,7 +198,9 @@ func TestRESTTaskLeadFullGetPreservesStoredFields(t *testing.T) {
 			id := storage.ID(fmt.Sprintf("0FP%012d", len(org.Objects["FieldPermissions"].Records)+1))
 			grant := visualforceLookupPermission(string(id), set, tc.object, tc.field, true)
 			grant.Fields["PermissionsEdit"] = storage.BooleanValue(true)
-			org.Objects["FieldPermissions"].Records[id] = grant
+			grants := org.Objects["FieldPermissions"]
+			grants.PutRecord(id, grant)
+			org.Objects["FieldPermissions"] = grants
 		}
 		seen := map[string]bool{}
 		for _, row := range rows {

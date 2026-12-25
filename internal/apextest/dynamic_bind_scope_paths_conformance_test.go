@@ -41,28 +41,34 @@ func TestDynamicBindScopePathsNativeConformance(t *testing.T) {
 	if len(rows) != 1902 {
 		t.Fatalf("native rows: %d", len(rows))
 	}
+	entries, err := os.ReadDir(classDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sources := map[string]string{}
+	for _, e := range entries {
+		if !strings.HasSuffix(e.Name(), ".cls") {
+			continue
+		}
+		src, err := os.ReadFile(filepath.Join(classDir, e.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sources["force-app/main/default/classes/"+e.Name()] = string(src)
+	}
+	// Every row of one API version runs against the same source. Each row gets
+	// its own org, statics and limits from the runner.
+	projects := newConformanceProjectCache(t)
+	runners := map[string]*conformanceRunner{}
 	for _, row := range rows {
 		id, api, route, outcome := row[0], row[1], row[2], row[5]
 		t.Run(id+"/"+api, func(t *testing.T) {
-			root := t.TempDir()
-			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
-			classes := filepath.Join(root, "force-app", "main", "default", "classes")
-			entries, err := os.ReadDir(classDir)
-			if err != nil {
-				t.Fatal(err)
+			project := map[string]string{}
+			for path, source := range sources {
+				project[path] = source
+				project[path+"-meta.xml"] = "<ApexClass><apiVersion>" + api + "</apiVersion></ApexClass>"
 			}
-			for _, e := range entries {
-				if !strings.HasSuffix(e.Name(), ".cls") {
-					continue
-				}
-				src, err := os.ReadFile(filepath.Join(classDir, e.Name()))
-				if err != nil {
-					t.Fatal(err)
-				}
-				writeFile(t, filepath.Join(classes, e.Name()), string(src))
-				writeFile(t, filepath.Join(classes, e.Name()+"-meta.xml"), "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
-			}
-			index := loadTestIndex(t, root)
+			index := projects.index(t, api, project)
 			if index.HasErrors() {
 				t.Fatal(index.Diagnostics)
 			}
@@ -87,10 +93,10 @@ func TestDynamicBindScopePathsNativeConformance(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				org := orgFromIndex(index)
-				org.APIVersion = api
-				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-				result, err := runner.execute(program)
+				if runners[api] == nil {
+					runners[api] = conformanceSchemaBase(t, index, api)
+				}
+				result, err := runners[api].execute(program)
 				if err != nil {
 					t.Fatal(err)
 				}

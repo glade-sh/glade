@@ -252,7 +252,7 @@ func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Reques
 				if machine.HasPendingAsyncWork() {
 					s.drainAndPersistApexCallWork(machine)
 				} else {
-					*machine.Org = s.Org.Clone()
+					machine.Org.Replace(s.Org.Clone())
 				}
 			}()
 		}

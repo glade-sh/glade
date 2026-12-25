@@ -289,6 +289,26 @@ type setupNameReference struct {
 	name   string
 }
 
+// setupReferences returns the record types and roles one Apex source names.
+// Each pattern that looks for them needs the word in the source, and most
+// sources hold neither, so the word is looked for first: the patterns took most
+// of a failed run's search for missing setup.
+func setupReferences(data string) (recordTypes []setupNameReference, roles []string) {
+	scan := setupEvidenceScan{raw: data}
+	namesRecordTypes, namesRoles := scan.mayContain("recordtype"), scan.mayContain("userrole")
+	if !namesRecordTypes && !namesRoles {
+		return nil, nil
+	}
+	source := stripApexComments(data)
+	if namesRecordTypes {
+		recordTypes = recordTypeReferences(source)
+	}
+	if namesRoles {
+		roles = roleReferences(source)
+	}
+	return recordTypes, roles
+}
+
 func missingMetadataSuggestions(root string, p Project) []OrgSetupSuggestion {
 	if p.Root != "" {
 		root = p.Root
@@ -305,9 +325,12 @@ func missingMetadataSuggestions(root string, p Project) []OrgSetupSuggestion {
 		if err != nil {
 			continue
 		}
-		source := stripApexComments(string(data))
+		recordTypes, roles := setupReferences(string(data))
+		if len(recordTypes) == 0 && len(roles) == 0 {
+			continue
+		}
 		rel := suggestRelativePath(root, sourcePath)
-		for _, ref := range recordTypeReferences(source) {
+		for _, ref := range recordTypes {
 			if ref.object == "" || strings.EqualFold(ref.name, "Master") || hasMetadataName(recordTypeMetadata[normalizedSetupName(ref.object)], ref.name) {
 				continue
 			}
@@ -318,7 +341,7 @@ func missingMetadataSuggestions(root string, p Project) []OrgSetupSuggestion {
 				recordTypeDisplay[key] = label
 			}
 		}
-		for _, name := range roleReferences(source) {
+		for _, name := range roles {
 			if hasMetadataName(roleMetadata, name) {
 				continue
 			}

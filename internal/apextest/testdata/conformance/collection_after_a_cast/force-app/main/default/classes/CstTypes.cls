@@ -1,0 +1,3 @@
+public class CstTypes {
+    public static String run() { Object ids = new Map<Id, Account>{ '001000000000001AAA' => new Account(Name = 'a') }; Object plain = new Map<String, Object>{ 'a' => 1 }; Object numbers = new Map<String, Integer>{ 'a' => 1 }; return 'ids ' + (ids instanceof Map<String, SObject>) + (ids instanceof Map<Id, SObject>) + (ids instanceof Map<String, Account>) + (ids instanceof Map<String, Object>) + ' plain ' + (plain instanceof Map<String, Integer>) + (plain instanceof Map<String, String>) + ' numbers ' + (numbers instanceof Map<String, Object>) + (numbers instanceof Map<String, Long>); }
+}

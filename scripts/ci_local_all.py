@@ -15,7 +15,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-SHARDS = {'apextest': 16, 'sema': 2, 'lwc-compile': 12, 'visualforce': 8, 'gladecli': 2, 'vm': 3}
+SHARDS = {'apextest': 24, 'sema': 2, 'lwc-compile': 4, 'visualforce': 2, 'gladecli': 2, 'vm': 3}
 # CodeQL runs from Security, not Required CI; the local codeql step below stays as an extra check.
 MAPPING = {
     # Local runs always execute the full suite; scripts tests exercise receipt decisions.
@@ -354,6 +354,7 @@ class Runner:
             env = {variable:str(self.root/name), 'GLADE_HOME':str(self.root/name/'glade-home'), 'CI_APEXTEST_SHARDS':str(SHARDS['apextest'])}
             if group == 'gladecli': env['CI_GLADECLI_SHARDS'] = str(SHARDS['gladecli']); env['GLADE_SOAK'] = '1'
             if group == 'vm': env['CI_VM_SHARDS'] = str(SHARDS['vm'])
+            if group in ('lwc-compile', 'visualforce'): env[f"CI_{group.upper().replace('-', '_')}_SHARDS"] = str(SHARDS[group])
             if shared_binary:
                 env['CI_TEST_BIN_DIR'] = str(self.root/'binaries'/group)
             self.command(name,[g,command+'-shard',str(i)],env=env,prerequisites=prereq)

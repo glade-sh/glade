@@ -6,9 +6,15 @@ import (
 	"strings"
 )
 
-const semaBindingDeclarationPrefix = `(?im)(?:^|[;({,}])\s*(?:@[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?\s*)*(?:(?:public|private|protected|global|static|final|transient|virtual|abstract|override|webservice)\s+)*`
+const (
+	semaBindingDeclarationBegin     = `(?im)(?:^|[;({,}])\s*`
+	semaBindingDeclarationModifiers = `(?:@[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?\s*)*(?:(?:public|private|protected|global|static|final|transient|virtual|abstract|override|webservice)\s+)*`
+	semaBindingDeclarationPrefix    = semaBindingDeclarationBegin + semaBindingDeclarationModifiers
+	semaSpacedBindingNames          = `([A-Za-z_][A-Za-z0-9_]*(?:\s*\.\s*[A-Za-z_][A-Za-z0-9_]*)*(?:\s*<[^;=(){}]+?>)?(?:\[\])?)\s+([A-Za-z_][A-Za-z0-9_]*)\b`
+	semaCompactBindingNames         = `([A-Za-z_][A-Za-z0-9_]*(?:\s*\.\s*[A-Za-z_][A-Za-z0-9_]*)*\s*<[^;=(){}]+?>(?:\[\])?)\s*([A-Za-z_][A-Za-z0-9_]*)\b`
+)
 
-var semaCompactGenericBindingDeclaration = regexp.MustCompile(semaBindingDeclarationPrefix + `([A-Za-z_][A-Za-z0-9_]*(?:\s*\.\s*[A-Za-z_][A-Za-z0-9_]*)*\s*<[^;=(){}]+?>(?:\[\])?)\s*([A-Za-z_][A-Za-z0-9_]*)\b`)
+var semaCompactGenericBindingDeclaration = regexp.MustCompile(semaBindingDeclarationPrefix + semaCompactBindingNames)
 
 var semaBindingStaticModifier = regexp.MustCompile(`(?i)\bstatic\b`)
 
@@ -32,8 +38,16 @@ func maskSemaBindingText(source string, spans semaCodeSpans) string {
 // existing resolver. A declaration's later comma-separated names share its
 // type, but each retains its own visibility offset.
 func semaBindingDeclarationMatches(source string) [][]int {
-	matches := semaBindingDeclaration.FindAllStringSubmatchIndex(source, -1)
-	matches = append(matches, semaCompactGenericBindingDeclaration.FindAllStringSubmatchIndex(source, -1)...)
+	var matches [][]int
+	if semaOddFold(source) {
+		matches = semaBindingDeclaration.FindAllStringSubmatchIndex(source, -1)
+		matches = append(matches, semaCompactGenericBindingDeclaration.FindAllStringSubmatchIndex(source, -1)...)
+	} else {
+		matches = semaBindingDeclarations(source, true)
+		if semaHasByte(source, '<') {
+			matches = append(matches, semaBindingDeclarations(source, false)...)
+		}
+	}
 	sort.SliceStable(matches, func(i, j int) bool { return matches[i][4] < matches[j][4] })
 	seen := make(map[int]bool)
 	var out [][]int

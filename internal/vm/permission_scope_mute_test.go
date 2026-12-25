@@ -48,10 +48,12 @@ func grantAccountRows(org *storage.OrgState, parent string, edit bool) {
 }
 
 func assignSet(org *storage.OrgState, id, set string) {
-	org.Objects["PermissionSetAssignment"].Records[storage.ID(id)] = storage.Record{
+	assignments := org.Objects["PermissionSetAssignment"]
+	assignments.PutRecord(storage.ID(id), storage.Record{
 		ID: storage.ID(id), Object: "PermissionSetAssignment",
 		Fields: map[string]storage.Value{"AssigneeId": storage.IDValue("005000000000998"), "PermissionSetId": storage.IDValue(storage.ID(set))},
-	}
+	})
+	org.Objects["PermissionSetAssignment"] = assignments
 }
 
 func runScopedUpdate(t *testing.T, org storage.OrgState, user Value, scopeID string) error {

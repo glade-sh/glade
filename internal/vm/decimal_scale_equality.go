@@ -1,6 +1,9 @@
 package vm
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // decimalScalesDiffer reports two Decimals of equal value but different scale.
 // Native dec_DecHashColl_S09 and dec_a03 (surf_collections_strings, API 62.0
@@ -23,11 +26,24 @@ func decimalScalesDiffer(left, right Value) bool {
 // and 67.0): List ==, equals, contains and indexOf, nested lists, a List<Object>
 // and a Set of Decimals all compare scale (1.5 versus 1.50 and 3 versus 3.0).
 func valueScaleDiffers(left, right Value) bool {
+	return valueScaleDiffersWithin(left, right, nil)
+}
+
+// within holds the pairs that left and right were reached through. Records can
+// name each other: a pair that is met again has nothing new to compare.
+func valueScaleDiffersWithin(left, right Value, within [][2]uint64) bool {
 	if left.Kind == ValueDecimal && right.Kind == ValueDecimal {
 		return decimalScalesDiffer(left, right)
 	}
 	if left.Kind != right.Kind {
 		return false
+	}
+	if left.Ref != 0 && right.Ref != 0 {
+		pair := [2]uint64{left.Ref, right.Ref}
+		if slices.Contains(within, pair) {
+			return false
+		}
+		within = append(within, pair)
 	}
 	switch left.Kind {
 	case ValueList:
@@ -35,7 +51,7 @@ func valueScaleDiffers(left, right Value) bool {
 			return false
 		}
 		for i := range left.List {
-			if valueScaleDiffers(left.List[i], right.List[i]) {
+			if valueScaleDiffersWithin(left.List[i], right.List[i], within) {
 				return true
 			}
 		}
@@ -43,7 +59,7 @@ func valueScaleDiffers(left, right Value) bool {
 		return setDecimalScalesDiffer(left.Set, right.Set)
 	case ValueMap:
 		for key, l := range left.Map {
-			if r, ok := right.Map[key]; ok && valueScaleDiffers(l, r) {
+			if r, ok := right.Map[key]; ok && valueScaleDiffersWithin(l, r, within) {
 				return true
 			}
 		}
@@ -57,7 +73,7 @@ func valueScaleDiffers(left, right Value) bool {
 			return false
 		}
 		for key, l := range left.Fields {
-			if r, ok := right.Fields[key]; ok && valueScaleDiffers(l, r) {
+			if r, ok := right.Fields[key]; ok && valueScaleDiffersWithin(l, r, within) {
 				return true
 			}
 		}

@@ -20,6 +20,10 @@ func TestMain(m *testing.M) {
 	// GLADE_VM_HEAP_VERIFY_ALL=1 checks every one.
 	vm.SetHeapFullWalkVerification(os.Getenv("GLADE_VM_HEAP_NO_VERIFY") == "",
 		os.Getenv("GLADE_VM_HEAP_VERIFY_ALL") == "")
+	vm.SetTypeContextVerification(true)
+	vm.SetKeptDescribeVerification(true)
+	vm.SetRecordPathVerification(true)
+	vm.SetMemberRouteVerification(true)
 	if err := applyShardSelection(); err != nil {
 		fmt.Fprintf(os.Stderr, "apextest: %v\n", err)
 		os.Exit(2)
@@ -27,6 +31,10 @@ func TestMain(m *testing.M) {
 	code := m.Run()
 	if stale := storage.StaleSharedDefinition(); stale != "" {
 		fmt.Fprintf(os.Stderr, "apextest: a test changed the shared definition %s\n", stale)
+		code = 1
+	}
+	for _, fault := range storage.TakeRecordsTokenFaults() {
+		fmt.Fprintf(os.Stderr, "apextest: %s\n", fault)
 		code = 1
 	}
 	removeSharedDiskRuntimeIsolation()

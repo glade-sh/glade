@@ -24,12 +24,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v111"
+const SemanticABI = "sema-v112"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v87"
+const PlatformABI = "salesforce-platform-v88"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`
@@ -714,7 +714,7 @@ func semaClosedSourceStaticReceiverMiss(index typesys.Index, a *Analyzer, model 
 		if !known || owner.platform || owner.dependency || !model.state.base.completeSourceNestedTypes[normalizeName(owner.name)] || !semaSourceTypeInCallingScope(model, typ.Name, owner) {
 			continue
 		}
-		_, nested := model.lookupName(reference)
+		nested := model.hasName(reference)
 		_, field := semaResolveFieldPath(model, owner.name, member)
 		if !nested && !field {
 			return true
@@ -744,7 +744,7 @@ func semaBareSameNamespaceDependencyNestedMiss(index typesys.Index, a *Analyzer,
 	if index.Subset || reference == "" || strings.Contains(reference, ".") || a.hasKnown(reference) {
 		return false
 	}
-	if _, known := model.lookupName(reference); known {
+	if model.hasName(reference) {
 		return false
 	}
 	for _, typ := range index.Types {
@@ -1381,7 +1381,7 @@ func (a *Analyzer) collectAdditionalSemaLocalDecls(typ typesys.TypeSymbol, membe
 	if end <= statementStart || end > len(body) {
 		return nil
 	}
-	scopeStart, scopeEnd := blockBoundsAt(body, match[2])
+	scopeStart, scopeEnd := scopes.blockBoundsAt(body, match[2])
 	var diagnostics []diagnostic.Diagnostic
 	segment := body[statementStart:end]
 	depth := 0
@@ -1494,7 +1494,7 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 	if isSemaKeyword(typeName) {
 		return nil
 	}
-	scopeStart, scopeEnd := blockBoundsAt(body, match[2])
+	scopeStart, scopeEnd := scopes.blockBoundsAt(body, match[2])
 	visibleStart := semaLocalVisibleStart(body, match[1]-1, match[5])
 	visibility := ""
 	if member.IsTest && body[match[1]-1] == ';' {
@@ -1525,7 +1525,7 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 	resolvedTypeName := resolveNestedTypeReference(model, typ.Name, typeName)
 	if match[1] > 0 && body[match[1]-1] == '=' {
 		value := trimSemaArg(body, match[1], semaLocalInitializerEnd(body, match[1]))
-		bindings := scopes.flatAtCopy(value.start)
+		bindings := model.frozen(scopes.flatAt(value.start))
 		valueType := scopes.visibleType(semaResolveConstructedExpressionType(model, typ.Name, value.text, bindings))
 		if base, _ := semaGenericBaseAndArgs(resolvedTypeName); valueType == "Object" && strings.EqualFold(base, "List") && strings.Contains(value.text, "?") {
 			if expr, err := vm.CompileSOQLBindExpression(value.text); err == nil && a.semaConditionalDatabaseQuery(resolvedTypeName, expr, newIRSemaScope(bindings), model, typ) {
@@ -1533,7 +1533,7 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 			}
 		}
 		paymentAssignment := semaPaymentFlowInterfaceAssignment(typ, member, model, resolvedTypeName, valueType) &&
-			(simpleIdentifierPattern.MatchString(strings.TrimSpace(value.text)) || strings.EqualFold(resolvedTypeName, "commercepayments.GatewayResponse") && semaReceiverExprResolvesFieldPath(value.text, bindings, model))
+			(semaSimpleIdentifier(strings.TrimSpace(value.text)) || strings.EqualFold(resolvedTypeName, "commercepayments.GatewayResponse") && semaReceiverExprResolvesFieldPath(value.text, bindings, model))
 		if valueType != "" && valueType != "null" && !paymentAssignment && !semaAssignableToType(resolvedTypeName, valueType, model) && !semaSOQLSingletonAssignable(resolvedTypeName, valueType, value.text, model) && !semaChildRelationshipSingletonAssignable(resolvedTypeName, valueType, value.text, bindings, model) {
 			message := fmt.Sprintf("%s %q initializes %s local %q with %s", member.Kind, member.Name, typeName, name, valueType)
 			code := "GLADESEMA018"
@@ -1642,7 +1642,7 @@ func semaDeclaratorName(text string) string {
 	if idx := strings.IndexByte(text, '='); idx >= 0 {
 		text = strings.TrimSpace(text[:idx])
 	}
-	if !simpleIdentifierPattern.MatchString(text) {
+	if !semaSimpleIdentifier(text) {
 		return ""
 	}
 	return text
@@ -1769,7 +1769,7 @@ func semaAssignmentLooksLikeLocalDeclaration(body string, targetStart int) bool 
 	start = 0
 done:
 	prefix := strings.TrimSpace(body[start:targetStart])
-	return prefix != "" && typeReferencePattern.MatchString(prefix)
+	return prefix != "" && semaTypeReference(prefix)
 }
 
 func semaAssignmentLooksLikeNamedArg(body string, targetStart int) bool {
@@ -1886,8 +1886,12 @@ func findSemaLocalDeclMatches(body string) [][]int {
 	ignored := newSemaIgnoredText(body)
 	values := semaAssignmentValueSpans(body, ignored)
 	valueIndex := 0
+	find := semaFirstLocalDecl
+	if semaOddFold(body) {
+		find = localDeclPattern.FindStringSubmatchIndex
+	}
 	for searchStart := 0; searchStart <= len(body); {
-		relative := localDeclPattern.FindStringSubmatchIndex(body[searchStart:])
+		relative := find(body[searchStart:])
 		if relative == nil {
 			break
 		}
@@ -2181,14 +2185,14 @@ func semaExplicitPlatformStaticFieldPathMember(root, fieldPath string) (resolved
 }
 
 func semaModelHasType(model *semaTypeMemberView, typeName string) bool {
-	if _, ok := model.lookup(normalizeName(typeName)); ok {
+	if model.has(normalizeName(typeName)) {
 		return true
 	}
 	canonical := semaCanonicalPlatformAlias(typeName)
 	if strings.EqualFold(canonical, typeName) {
 		return false
 	}
-	_, ok := model.lookup(normalizeName(canonical))
+	ok := model.has(normalizeName(canonical))
 	return ok
 }
 
@@ -2429,7 +2433,7 @@ func semaStandardObjectHasSObjectTypeField(objectName string) bool {
 }
 
 func semaFieldTokenPart(part string) bool {
-	return simpleIdentifierPattern.MatchString(strings.TrimSpace(part))
+	return semaSimpleIdentifier(strings.TrimSpace(part))
 }
 
 func semaLooksLikeSObjectTypeToken(expr string) bool {
@@ -2572,7 +2576,7 @@ func semaTextReceiverType(receiver string, scope map[string]string, model *semaT
 		}
 		return ""
 	}
-	if strings.HasPrefix(strings.ToLower(receiver), "super.") {
+	if semaHasLowerPrefix(receiver, "super.") {
 		if currentType := scope[semaCurrentTypeScopeKey]; currentType != "" {
 			if members, ok := model.lookup(normalizeName(currentType)); ok && members.superClass != "" {
 				if target, ok := semaResolveFieldPath(model, members.superClass, strings.TrimPrefix(receiver, "super.")); ok {
@@ -2593,7 +2597,7 @@ func semaTextReceiverType(receiver string, scope map[string]string, model *semaT
 	}
 	if currentType := scope[semaCurrentTypeScopeKey]; currentType != "" {
 		if resolved := resolveNestedTypeName(model, currentType, receiver); resolved != "" {
-			if _, ok := model.lookup(normalizeName(resolved)); ok {
+			if model.has(normalizeName(resolved)) {
 				return resolved
 			}
 		}
@@ -2675,7 +2679,7 @@ func semaTestCreateStubCall(receiverType, method string) bool {
 
 func semaClassLiteralStubbedType(model *semaTypeMemberView, currentType, expr string) string {
 	expr = strings.TrimSpace(expr)
-	if !strings.HasSuffix(strings.ToLower(expr), ".class") {
+	if !semaHasLowerSuffix(expr, ".class") {
 		return ""
 	}
 	typeName := strings.TrimSpace(expr[:len(expr)-len(".class")])
@@ -2850,6 +2854,8 @@ func semaCommonType(leftType, rightType string, model *semaTypeMemberView) strin
 		return rightType
 	case strings.EqualFold(rightType, "null"):
 		return leftType
+	case strings.EqualFold(rightType, "SObject") && isSemaSObjectLike(leftType, model):
+		return rightType // the checker assigns an SObject to a record variable, too
 	case semaAssignableToType(leftType, rightType, model):
 		return leftType
 	case semaAssignableToType(rightType, leftType, model):
@@ -3566,7 +3572,7 @@ func semaTrimLeadingCast(expr string) string {
 
 func semaConstructorReceiverType(expr string) string {
 	expr = strings.TrimSpace(expr)
-	if !strings.HasPrefix(strings.ToLower(expr), "new ") {
+	if !semaHasLowerPrefix(expr, "new ") {
 		return ""
 	}
 	typ := strings.TrimSpace(expr[len("new "):])
@@ -4276,7 +4282,7 @@ func inferSemaArgType(arg string, scope map[string]string) string {
 	if _, _, ok := splitSemaInstanceOf(arg); ok {
 		return "Boolean"
 	}
-	if match := newExprPattern.FindStringSubmatch(arg); len(match) == 2 {
+	if match := semaNewExpr(arg); len(match) == 2 {
 		return match[1]
 	}
 	if strings.HasSuffix(arg, ".class") {
@@ -4288,13 +4294,13 @@ func inferSemaArgType(arg string, scope map[string]string) string {
 	if literalType := semaKeywordLiteralType(arg); literalType != "" {
 		return literalType
 	}
-	if decimalLiteralPattern.MatchString(arg) {
+	if semaDecimalLiteral(arg) {
 		return "Decimal"
 	}
-	if intLiteralPattern.MatchString(arg) {
+	if semaIntLiteral(arg) {
 		return "Integer"
 	}
-	if len(arg) > 1 && strings.EqualFold(arg[len(arg)-1:], "l") && intLiteralPattern.MatchString(arg[:len(arg)-1]) {
+	if len(arg) > 1 && strings.EqualFold(arg[len(arg)-1:], "l") && semaIntLiteral(arg[:len(arg)-1]) {
 		return "Long"
 	}
 	if typ := inferSemaBinaryType(arg, scope); typ != "" {
@@ -4408,15 +4414,15 @@ func isSemaIdentifierChar(ch byte) bool {
 
 func isLikelyTypeReference(text string) bool {
 	text = strings.TrimSpace(text)
-	if strings.HasSuffix(strings.ToLower(text), ".class") {
+	if semaHasLowerSuffix(text, ".class") {
 		text = strings.TrimSpace(text[:len(text)-len(".class")])
 	}
 	base, _ := semaGenericBaseAndArgs(text)
 	switch normalizeName(base) {
 	case "list", "set", "map", "iterable", "iterator":
-		return typeReferencePattern.MatchString(text)
+		return semaTypeReference(text)
 	}
-	return text != "" && text[0] >= 'A' && text[0] <= 'Z' && typeReferencePattern.MatchString(text)
+	return text != "" && text[0] >= 'A' && text[0] <= 'Z' && semaTypeReference(text)
 }
 
 func isSemaKeyword(text string) bool {
@@ -4496,12 +4502,17 @@ func semaPlatformReceiverSpellingMatches(receiver string, members typeMembers) b
 }
 
 func isCollectionType(name string) bool {
-	switch normalizeName(name) {
-	case "list", "set", "map":
+	name = strings.TrimSpace(name)
+	if len(name) == 3 && (semaFoldAt(name, 0, "map") || semaFoldAt(name, 0, "set")) || len(name) == 4 && semaFoldAt(name, 0, "list") {
 		return true
-	default:
-		return false
 	}
+	for i := 0; i < len(name); i++ {
+		if name[i] >= utf8.RuneSelf {
+			lower := normalizeName(name)
+			return lower == "list" || lower == "set" || lower == "map"
+		}
+	}
+	return false
 }
 
 func normalizeName(name string) string {

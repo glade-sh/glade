@@ -118,10 +118,10 @@ func unboundQualifiedSourceLiteral(a *Analyzer, model *semaTypeMemberView, liter
 	if !qualified || semaQualifierNamesKnownNamespace(a, root) || semaQualifierNamesProjectSource(a, root) {
 		return false
 	}
-	if _, known := model.lookupName(root); known {
+	if model.hasName(root) {
 		return false
 	}
-	if _, known := model.lookupName(literal); known {
+	if model.hasName(literal) {
 		return false
 	}
 	member, found := model.lookupName(suffix)

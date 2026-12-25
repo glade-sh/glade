@@ -997,7 +997,7 @@ func (c querySemanticsChecker) soslFieldBindDiagnostics(query sosl.Query, ctx qu
 
 var (
 	semaInlineBindPattern  = regexp.MustCompile(`:\s*([A-Za-z_][A-Za-z0-9_]*)`)
-	semaBindingDeclaration = regexp.MustCompile(semaBindingDeclarationPrefix + `([A-Za-z_][A-Za-z0-9_]*(?:\s*\.\s*[A-Za-z_][A-Za-z0-9_]*)*(?:\s*<[^;=(){}]+?>)?(?:\[\])?)\s+([A-Za-z_][A-Za-z0-9_]*)\b`)
+	semaBindingDeclaration = regexp.MustCompile(semaBindingDeclarationPrefix + semaSpacedBindingNames)
 	semaTypeHeader         = regexp.MustCompile(`(?i)\b(?:class|interface|enum|trigger)\s+[A-Za-z_][A-Za-z0-9_]*`)
 	semaSOSLAssignmentType = regexp.MustCompile(`(?s)([A-Za-z_][A-Za-z0-9_.]*(?:\s*<[^;=(){}]+>)?(?:\s*\[\s*\])*)\s+[A-Za-z_][A-Za-z0-9_]*\s*=\s*$`)
 )
@@ -2834,7 +2834,7 @@ func (c querySemanticsChecker) checkQueryField(objectName, fieldPath string, ctx
 	// projections even when a loaded org object contributes a partial schema.
 	entityDefinitionCustomProjection := c.anonymousRoute && ctx.selectProjection &&
 		c.apiVersion >= 50 && c.apiVersion <= 68 && strings.EqualFold(objectName, "EntityDefinition") &&
-		!strings.Contains(fieldPath, ".") && strings.HasSuffix(strings.ToLower(fieldPath), "__c")
+		!strings.Contains(fieldPath, ".") && semaHasLowerSuffix(fieldPath, "__c")
 	if item, missing := c.withheldPathProblem(objectName, fieldPath, ctx, cursor); missing {
 		return []diagnostic.Diagnostic{item}
 	}
@@ -3379,7 +3379,7 @@ func (c querySemanticsChecker) relationshipField(objectName, relationshipName st
 
 func (c querySemanticsChecker) standardTargetForPackageRelationship(relationshipName, target string) (string, bool) {
 	relationshipName = strings.TrimSpace(relationshipName)
-	if !strings.HasSuffix(strings.ToLower(relationshipName), "__r") {
+	if !semaHasLowerSuffix(relationshipName, "__r") {
 		return "", false
 	}
 	hasNamespace := semaHasNamespaceToken(relationshipName)
@@ -3414,7 +3414,7 @@ func (c querySemanticsChecker) standardTargetForPackageRelationship(relationship
 
 func (c querySemanticsChecker) inferredPackageParentRelationshipField(relationshipName string) (schema.Field, string, bool) {
 	relationshipName = strings.TrimSpace(relationshipName)
-	if !strings.HasSuffix(strings.ToLower(relationshipName), "__r") {
+	if !semaHasLowerSuffix(relationshipName, "__r") {
 		return schema.Field{}, "", false
 	}
 	candidates := []string{}
@@ -3529,7 +3529,7 @@ func (c querySemanticsChecker) objectAbsentFromOrg(name string) bool {
 
 func (c querySemanticsChecker) inferredPackageChildRelationshipObject(relationship string) (schema.Object, bool) {
 	relationship = strings.TrimSpace(relationship)
-	if !strings.HasSuffix(strings.ToLower(relationship), "__r") {
+	if !semaHasLowerSuffix(relationship, "__r") {
 		return schema.Object{}, false
 	}
 	candidates := []string{}
@@ -5094,7 +5094,7 @@ func semaTypeMissingSuperclass(model *semaTypeMemberView, typ typesys.TypeSymbol
 	if resolved == "" {
 		resolved = superClass
 	}
-	_, ok := model.lookup(normalizeName(resolved))
+	ok := model.has(normalizeName(resolved))
 	return !ok
 }
 
@@ -5697,7 +5697,7 @@ func (a *Analyzer) checkBodyAssignments(typ typesys.TypeSymbol, member typesys.M
 		targetType, ok := scopes.visibleAt(target, match[2])
 		if ok {
 			value := trimSemaArg(body, match[1], semaStatementEnd(body, match[1]))
-			valueType := scopes.visibleType(semaResolveConstructedExpressionType(model, typ.Name, value.text, scopes.flatAtCopy(match[1])))
+			valueType := scopes.visibleType(semaResolveConstructedExpressionType(model, typ.Name, value.text, model.frozen(scopes.flatAt(match[1]))))
 			if targetType == "" {
 				continue
 			}
@@ -5834,13 +5834,13 @@ func (a *Analyzer) checkBodyReturns(typ typesys.TypeSymbol, member typesys.Membe
 			continue
 		}
 		value := trimSemaArg(body, valueStart, valueEnd)
-		if hasModifier(member.Modifiers, "static") && simpleIdentifierPattern.MatchString(value.text) && !scopes.localVisibleAt(value.text, value.start) {
+		if hasModifier(member.Modifiers, "static") && semaSimpleIdentifier(value.text) && !scopes.localVisibleAt(value.text, value.start) {
 			if field, found := semaResolveField(model, typ.Name, value.text, make(map[string]bool)); found && !hasModifier(field.member.Modifiers, "static") {
 				diagnostics = append(diagnostics, semaFieldAccessDiagnostic(typ, member, value.text, "instance fields cannot be accessed from a static method", bodyOffset+value.start, bodyOffset+value.end, source))
 				continue
 			}
 		}
-		valueType := scopes.visibleType(semaResolveConstructedExpressionType(model, typ.Name, value.text, scopes.flatAtCopy(value.start)))
+		valueType := scopes.visibleType(semaResolveConstructedExpressionType(model, typ.Name, value.text, model.frozen(scopes.flatAt(value.start))))
 		if strings.EqualFold(returnType, "Boolean") && semaExprContainsComparison(value.text) {
 			valueType = "Boolean"
 		}
@@ -5899,7 +5899,7 @@ func (a *Analyzer) checkBodyTernaryConditions(typ typesys.TypeSymbol, member typ
 			continue
 		}
 		seen[expr.start] = true
-		diagnostics = append(diagnostics, checkSemaTernaryCondition(typ, member, expr.text, bodyOffset+expr.start, source, scopes.flatCopy(), model)...)
+		diagnostics = append(diagnostics, checkSemaTernaryCondition(typ, member, expr.text, bodyOffset+expr.start, source, model.frozen(scopes.flat()), model)...)
 	}
 	return diagnostics
 }
@@ -6226,7 +6226,7 @@ func checkUnknownCallArgs(typ typesys.TypeSymbol, member typesys.MemberSymbol, a
 	unboundSObject := false
 	for _, arg := range args {
 		name := strings.TrimSpace(arg.text)
-		if !simpleIdentifierPattern.MatchString(name) || strings.EqualFold(name, "this") || strings.EqualFold(name, "super") {
+		if !semaSimpleIdentifier(name) || strings.EqualFold(name, "this") || strings.EqualFold(name, "super") {
 			continue
 		}
 		members, known := model.lookupName(name)

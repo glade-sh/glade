@@ -2419,6 +2419,7 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 		}
 		updates = append(updates, record)
 	}
+	sortFlowRecords(updates)
 	defer beginBatch(updates)()
 	for i, record := range updates {
 		if err := e.updateInvocableFlowRecord(record, len(updates)); err != nil {
@@ -3899,6 +3900,7 @@ func (e *Engine) executeFlowRecordDelete(del storage.FlowRecordDelete, source st
 		}
 		ids = append(ids, candidate.ID)
 	}
+	slices.Sort(ids)
 	if len(ids) == 0 && flowCoreDeleteCriteriaShape(del, target.Definition, e.Org.Namespace) {
 		return 0, &flowCoreDeleteCriteriaError{}
 	}
@@ -4439,6 +4441,15 @@ func (e *Engine) flowRecordVisible(frame *flowFrame, objectName string, record s
 	return frame == nil || !frame.userMode || e.UserModeRecordVisible == nil || e.UserModeRecordVisible(objectName, record)
 }
 
+// sortFlowRecords puts the records that a flow element found by its criteria in
+// the order of their Ids. They come out of a Go map, and the flow takes the first
+// of them, or goes through all, in this order. A sort keeps it for equal values.
+//
+// NATIVE flow_record_order/org.tsv, OrdT at 50.0, 62.0, 67.0 and 68.0.
+func sortFlowRecords(records []storage.Record) {
+	slices.SortFunc(records, func(a, b storage.Record) int { return strings.Compare(string(a.ID), string(b.ID)) })
+}
+
 func (e *Engine) flowRecordLookupRecords(lookup storage.FlowRecordLookup, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) ([]storage.Record, storage.ObjectDefinition, error) {
 	target, targetName, err := e.object(lookup.ObjectName)
 	if err != nil {
@@ -4466,7 +4477,16 @@ func (e *Engine) flowRecordLookupRecords(lookup storage.FlowRecordLookup, source
 		flowCapturedReferenceIDLookup(lookup, sourceDefinition, targetName, e.Org.Namespace) ||
 		strings.EqualFold(frame.afterSaveTrigger, "Create") && flowCapturedPricebookNameLookup(lookup, targetName))
 	var records []storage.Record
+	firstOnly := lookup.GetFirstRecordOnly && lookup.SortField == ""
+	// A criterion that Glade does not support fails for the records that reach
+	// it. The record with the lowest Id decides, not the walk over the map.
+	var failure error
+	var failed storage.ID
+candidates:
 	for _, candidate := range target.Records {
+		if firstOnly && len(records) != 0 && candidate.ID > records[0].ID || failure != nil && candidate.ID > failed {
+			continue
+		}
 		if candidate.System.IsDeleted || !e.flowRecordVisible(frame, targetName, candidate) ||
 			frame != nil && frame.lookupSharing.enforced && !frame.lookupSharing.visible(targetName, candidate) {
 			continue
@@ -4483,10 +4503,12 @@ func (e *Engine) flowRecordLookupRecords(lookup storage.FlowRecordLookup, source
 					field, fieldOK := storage.ResolveFieldName(target.Definition, e.Org.Namespace, item.Field)
 					value, valueOK := e.flowRecordUpdateSourceValue(item.SourceField, source, sourceDefinition, frame)
 					if fieldOK && valueOK && flowLookupCollectionHasCapturedFault(target.Definition.Fields[field], value) {
-						return nil, storage.ObjectDefinition{}, &flowLookupCollectionFault{cause: err}
+						failure, failed = &flowLookupCollectionFault{cause: err}, candidate.ID
+						continue candidates
 					}
 				}
-				return nil, storage.ObjectDefinition{}, err
+				failure, failed = err, candidate.ID
+				continue candidates
 			}
 			if disjunction && match {
 				matches = true
@@ -4503,11 +4525,19 @@ func (e *Engine) flowRecordLookupRecords(lookup storage.FlowRecordLookup, source
 		if hideTestBaseline && !lookupVisible(candidate.ID) {
 			continue
 		}
-		records = append(records, candidate.Clone())
-		if lookup.GetFirstRecordOnly && lookup.SortField == "" {
-			break
+		if firstOnly {
+			records = append(records[:0], candidate) // Copied below, once.
+			continue
 		}
+		records = append(records, candidate.Clone())
 	}
+	if failure != nil && (!firstOnly || len(records) == 0 || failed < records[0].ID) {
+		return nil, storage.ObjectDefinition{}, failure
+	}
+	if firstOnly && len(records) != 0 {
+		records[0] = records[0].Clone()
+	}
+	sortFlowRecords(records)
 	if lookup.SortField != "" {
 		field, ok := storage.ResolveFieldName(target.Definition, e.Org.Namespace, lookup.SortField)
 		if !ok {

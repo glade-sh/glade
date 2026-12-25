@@ -251,7 +251,7 @@ func semaVisualforcePlatformType(model *semaTypeMemberView, typeName string) boo
 		return false
 	}
 	canonical := semaCanonicalPlatformAlias(typeName)
-	if strings.HasPrefix(strings.ToLower(canonical), "apexpages.") && semaProjectTypeShadowsPlatform(model, "ApexPages") {
+	if semaHasLowerPrefix(canonical, "apexpages.") && semaProjectTypeShadowsPlatform(model, "ApexPages") {
 		return false
 	}
 	members, ok := model.lookup(normalizeName(canonical))
@@ -454,7 +454,7 @@ func semaVisualforceLocalAssignmentDiagnostics(diagnostics []diagnostic.Diagnost
 			if !ok || len(calls) != 1 {
 				break
 			}
-			bindings := scopes.flatAtCopy(value.start)
+			bindings := model.frozen(scopes.flatAt(value.start))
 			receiverType := semaTextReceiverType(base, bindings, model)
 			targetType := resolveNestedTypeReference(model, currentType, strings.TrimSpace(body[match[2]:match[3]]))
 			valueType := semaResolveConstructedExpressionType(model, currentType, value.text, bindings)

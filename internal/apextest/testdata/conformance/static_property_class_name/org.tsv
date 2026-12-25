@@ -1,0 +1,37 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	runs
+WishVaultTest	50.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	50.0	n/a	n/a	a1 a2 b1 b2
+WishVaultTest	62.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	62.0	n/a	n/a	a1 a2 b1 b2
+WishVaultTest	67.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	67.0	n/a	n/a	a1 a2 b1 b2
+WishVaultTest	68.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	68.0	n/a	n/a	a1 a2 b1 b2
+WishVaultToldTest	50.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got told 1 told 2 told 3	50.0	n/a	n/a	a1 a2 b1 b2
+WishVaultToldTest	62.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got told 1 told 2 told 3	62.0	n/a	n/a	a1 a2 b1 b2
+WishVaultToldTest	67.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got told 1 told 2 told 3	67.0	n/a	n/a	a1 a2 b1 b2
+WishVaultToldTest	68.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got told 1 told 2 told 3	68.0	n/a	n/a	a1 a2 b1 b2
+WishVaultQualTest	50.0	istest	false	false	WishVaultQual: Static field cannot be referenced from a non static context: wishVaultQual from the type WishVaultQual	50.0	n/a	n/a	a1 a2 b1 b2
+WishVaultQualTest	62.0	istest	false	false	WishVaultQual: Static field cannot be referenced from a non static context: wishVaultQual from the type WishVaultQual	62.0	n/a	n/a	a1 a2 b1 b2
+WishVaultQualTest	67.0	istest	false	false	WishVaultQual: Static field cannot be referenced from a non static context: wishVaultQual from the type WishVaultQual	67.0	n/a	n/a	a1 a2 b1 b2
+WishVaultQualTest	68.0	istest	false	false	WishVaultQual: Static field cannot be referenced from a non static context: wishVaultQual from the type WishVaultQual	68.0	n/a	n/a	a1 a2 b1 b2
+WishVaultFieldTest	50.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	50.0	n/a	n/a	a1 a2 b1 b2
+WishVaultFieldTest	62.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	62.0	n/a	n/a	a1 a2 b1 b2
+WishVaultFieldTest	67.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	67.0	n/a	n/a	a1 a2 b1 b2
+WishVaultFieldTest	68.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	68.0	n/a	n/a	a1 a2 b1 b2
+WishVaultBothTest	50.0	istest	false	false	WishVaultBoth: Static method cannot be referenced from a non static context: String WishVaultBoth.pick()	50.0	n/a	n/a	a1 a2 b1 b2
+WishVaultBothTest	62.0	istest	false	false	WishVaultBoth: Static method cannot be referenced from a non static context: String WishVaultBoth.pick()	62.0	n/a	n/a	a1 a2 b1 b2
+WishVaultBothTest	67.0	istest	false	false	WishVaultBoth: Static method cannot be referenced from a non static context: String WishVaultBoth.pick()	67.0	n/a	n/a	a1 a2 b1 b2
+WishVaultBothTest	68.0	istest	false	false	WishVaultBoth: Static method cannot be referenced from a non static context: String WishVaultBoth.pick()	68.0	n/a	n/a	a1 a2 b1 b2
+WishVaultPlainTest	50.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	50.0	n/a	n/a	a1 a2 b1 b2
+WishVaultPlainTest	62.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	62.0	n/a	n/a	a1 a2 b1 b2
+WishVaultPlainTest	67.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	67.0	n/a	n/a	a1 a2 b1 b2
+WishVaultPlainTest	68.0	istest	true	Failed	loop=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	68.0	n/a	n/a	a1 a2 b1 b2
+WishVaultUserTest	50.0	istest	true	Failed	field=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; local=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; outside=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; written=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	50.0	n/a	n/a	a1 a2 b1 b2
+WishVaultUserTest	62.0	istest	true	Failed	field=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; local=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; outside=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; written=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	62.0	n/a	n/a	a1 a2 b1 b2
+WishVaultUserTest	67.0	istest	true	Failed	field=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; local=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; outside=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; written=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	67.0	n/a	n/a	a1 a2 b1 b2
+WishVaultUserTest	68.0	istest	true	Failed	field=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; local=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; outside=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3; written=Fail System.AssertException: Assertion Failed: got got 1 got 2 got 3	68.0	n/a	n/a	a1 a2 b1 b2
+WishVaultStatTest	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: got method of the value	50.0	n/a	n/a	a1 a2 b1 b2
+WishVaultStatTest	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: got method of the value	62.0	n/a	n/a	a1 a2 b1 b2
+WishVaultStatTest	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: got method of the value	67.0	n/a	n/a	a1 a2 b1 b2
+WishVaultStatTest	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: got method of the value	68.0	n/a	n/a	a1 a2 b1 b2
+wishAnonymous	50.0	anonymous	True	True	got got 1 got 2 got 3 ,got 1 got 2 got 3 	50.0	n/a	0	a1 a2 b1 b2
+wishAnonymous	62.0	anonymous	True	True	got got 1 got 2 got 3 ,got 1 got 2 got 3 	62.0	n/a	0	a1 a2 b1 b2
+wishAnonymous	67.0	anonymous	True	True	got got 1 got 2 got 3 ,got 1 got 2 got 3 	67.0	n/a	0	a1 a2 b1 b2
+wishAnonymous	68.0	anonymous	True	True	got got 1 got 2 got 3 ,got 1 got 2 got 3 	68.0	n/a	0	a1 a2 b1 b2

@@ -34,15 +34,15 @@ func TestStandardProfileAccountFallbackIdentityAndGrants(t *testing.T) {
 			actor.Fields["Id"] = String("005000000000091")
 			actor.Fields["ProfileId"] = String(string(profileID))
 			machine.executionUser = actor
-			profile := org.Objects["Profile"].Records[profileID]
+			profile := org.Objects["Profile"].Records[profileID].Clone()
 			profile.Fields["Name"] = storage.StringValue("Renamed seeded profile")
-			org.Objects["Profile"].Records[profileID] = profile
+			putAccountGrant(&org, profile)
 			if machine.currentUserObjectPermission("Account", "isAccessible") {
 				t.Error("ungranted seeded profile must deny Account after rename")
 			}
 			const setID storage.ID = "0PS000000000091"
-			org.Objects["PermissionSet"].Records[setID] = storage.Record{ID: setID, Object: "PermissionSet", Fields: map[string]storage.Value{"IsCustom": storage.BooleanValue(true)}}
-			org.Objects["PermissionSetAssignment"].Records["0Pa000000000091"] = storage.Record{ID: "0Pa000000000091", Object: "PermissionSetAssignment", Fields: map[string]storage.Value{"AssigneeId": storage.IDValue("005000000000091"), "PermissionSetId": storage.IDValue(setID)}}
+			putAccountGrant(&org, storage.Record{ID: setID, Object: "PermissionSet", Fields: map[string]storage.Value{"IsCustom": storage.BooleanValue(true)}})
+			putAccountGrant(&org, storage.Record{ID: "0Pa000000000091", Object: "PermissionSetAssignment", Fields: map[string]storage.Value{"AssigneeId": storage.IDValue("005000000000091"), "PermissionSetId": storage.IDValue(setID)}})
 			putAccountGrant(&org, storage.Record{ID: "110000000000091", Object: "ObjectPermissions", Fields: map[string]storage.Value{"ParentId": storage.IDValue(setID), "SObjectType": storage.StringValue("Account"), "PermissionsRead": storage.BooleanValue(true)}})
 			if !machine.currentUserObjectPermission("Account", "isAccessible") {
 				t.Error("assigned grant must allow Account")
@@ -54,8 +54,8 @@ func TestStandardProfileAccountFallbackIdentityAndGrants(t *testing.T) {
 		storage.EnsureDeterministicPlatformData(&org)
 		const profileID storage.ID = "00e000000000091"
 		const setID storage.ID = "0PS000000000091"
-		org.Objects["Profile"].Records[profileID] = storage.Record{ID: profileID, Object: "Profile", Fields: map[string]storage.Value{"Name": storage.StringValue("Work.com Only User")}}
-		org.Objects["PermissionSet"].Records[setID] = storage.Record{ID: setID, Object: "PermissionSet", Fields: map[string]storage.Value{"ProfileId": storage.IDValue(profileID), "IsOwnedByProfile": storage.BooleanValue(true), "IsCustom": storage.BooleanValue(true)}}
+		putAccountGrant(&org, storage.Record{ID: profileID, Object: "Profile", Fields: map[string]storage.Value{"Name": storage.StringValue("Work.com Only User")}})
+		putAccountGrant(&org, storage.Record{ID: setID, Object: "PermissionSet", Fields: map[string]storage.Value{"ProfileId": storage.IDValue(profileID), "IsOwnedByProfile": storage.BooleanValue(true), "IsCustom": storage.BooleanValue(true)}})
 		machine := New(nil)
 		machine.SetOrg(&org)
 		actor := Object("User")

@@ -14,7 +14,7 @@ func (vm *VM) capturedUserClassSetOverloadRejection(candidates []Method, args []
 		if candidate.IsConstructor || len(candidate.Params) != 1 {
 			return false
 		}
-		param := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(candidate), candidate.Params[0].Type)
+		param := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&candidate), candidate.Params[0].Type)
 		element, ok := collectionElementType(param)
 		if collectionBase(param) != "Set" || !ok {
 			return false

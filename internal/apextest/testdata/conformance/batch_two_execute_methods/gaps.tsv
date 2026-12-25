@@ -1,0 +1,30 @@
+id	line	apis	native	glade
+BatAccountContact		50.0 62.0 67.0 68.0	refused	class saved
+BatContactAccount		50.0 62.0 67.0 68.0	refused	class saved
+BatIterAccountFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatIterOnlyAccountT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatIterSObjectFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatIterableFirst		62.0 67.0 68.0	refused	class saved
+BatIterableFirstT.run	BatIterableFirst	50.0	iterable 0	sobject 2
+BatListAccountFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatListSObjectFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatMixedAccountFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatMixedAllT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatMixedContactRowFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatMixedOnlyAccountT.run		50.0 62.0 67.0 68.0	(no answer)	RuntimeError: BatMixedOnlyAccount.execute parameter scope: cannot assign Contact to Account
+BatMixedOnlyAccountT.run	BatMixedOnlyAccount	50.0 62.0 67.0 68.0	account 3	(no answer)
+BatMixedOnlyAccountT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	(no answer)
+BatMixedSObjectFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatObjectObjectFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatObjectStringFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatPlainAccountFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatPlainOnlyAccountT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatPlainSObjectFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatSingleFirstT.run	BatSingleFirst	50.0 62.0 67.0 68.0	single 0	sobject 2
+BatSingleLastT.run	BatSingleLast	50.0 62.0 67.0 68.0	single 0	sobject 2
+BatStringObjectFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatStringStringFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatTypedAccountFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatTypedOnlyAccountT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatTypedOnlySObjectT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended
+BatTypedSObjectFirstT.run	jobs	50.0 62.0 67.0 68.0	Completed errors 0; ended	Completed errors 0, Completed errors 0; ended

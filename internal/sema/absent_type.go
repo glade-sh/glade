@@ -325,7 +325,7 @@ func (p *absentTypePass) findAbsentNamespaces() {
 					semaQualifierNamesKnownNamespace(p.analyzer, root) || semaQualifierNamesProjectSource(p.analyzer, root) {
 					continue
 				}
-				if _, known := p.model.lookupName(resolveNestedTypeReference(p.model, typ.Name, root)); known {
+				if p.model.hasName(resolveNestedTypeReference(p.model, typ.Name, root)) {
 					continue
 				}
 				p.namespaces[normalizeName(root)] = true
@@ -385,7 +385,7 @@ func (p *absentTypePass) absentName(owner typesys.TypeSymbol, ref string) bool {
 	if p.analyzer.standardObjectAbsentFromDeclaredShape(p.model, owner.Name, ref) {
 		return true
 	}
-	if _, known := p.model.lookupName(resolveNestedTypeReference(p.model, owner.Name, ref)); known {
+	if p.model.hasName(resolveNestedTypeReference(p.model, owner.Name, ref)) {
 		return false
 	}
 	if semaTypePositionKnownAtVersion(p.analyzer, p.model, owner.Name, ref, owner.EffectiveAPIVersion) {
@@ -1395,7 +1395,7 @@ func (w *absentTypeWalk) delegate(expr ir.Expr, hint int) absentValue {
 		}
 		at := w.start(expr, hint)
 		for i := at; i < len(w.code) && w.code[i] != ';'; i++ {
-			if w.code[i] == '[' && strings.HasPrefix(strings.ToLower(w.source[semaQueryStart(w.source, i+1):]), "select") {
+			if w.code[i] == '[' && semaHasLowerPrefix(w.source[semaQueryStart(w.source, i+1):], "select") {
 				at = i
 				break
 			}

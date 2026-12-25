@@ -16,6 +16,9 @@ var sourceScannerPairs = []struct {
 	{"typed variables", func(s string) any { return typedVariableOffsets(s) }, func(s string) any { return apexTypedVariablePattern.FindAllStringSubmatchIndex(s, -1) }},
 	{"literals", func(s string) any { return sObjectLiteralMatches(s) }, func(s string) any { return apexSObjectLiteralPattern.FindAllStringSubmatchIndex(s, -1) }},
 	{"new literals", func(s string) any { return newSObjectLiteralMatches(s) }, func(s string) any { return apexNewSObjectLiteralPattern.FindAllStringSubmatchIndex(s, -1) }},
+	{"parent relationships", func(s string) any { return explicitParentRelationshipMatches(s) }, func(s string) any {
+		return apexExplicitParentChildRelationshipFromPattern.FindAllStringSubmatchIndex(s, -1)
+	}},
 	{"getAll", func(s string) any { return getAllMatches(s) }, func(s string) any { return apexCustomSettingGetAllPattern.FindAllStringSubmatchIndex(s, -1) }},
 	{"boolean right", func(s string) any { return booleanRightMatches(s) }, func(s string) any {
 		return apexVariableFieldBooleanRightLiteralPattern.FindAllStringSubmatchIndex(s, -1)
@@ -53,6 +56,7 @@ func TestSourceScannersMatchPatterns(t *testing.T) {
 	tokens := []string{
 		"public", "PRIVATE", "static", "final", "with", "sharing", "testVisible", "statics", "Integer", "String", "acc", "Name", "_x", "f_", "x1", "1x", "__c", "Foo__c", "a.b", "a._b", "a.b.c", "a.1b",
 		"new", "NEW", "news", "getAll", "GETALL", "getAllx", "Schema", "SObjectType", "fields", "getDescribe", "getRecordTypeInfosByName", "getSObjectType", "return", "MY_FIELD_SET", "myFieldSet",
+		"FROM", "from", "from", "fromX", "Kids__r", "_a__r", "__r", "a__rx", "Account.Kids__r",
 		"true", "FALSE", "false", "truex", "0", "1", "10", "1.5", ".5", "1.5x", "10L", "-", "-3", "==", "!=", "===", "!==", "=", "<=", ">=", "<", ">", "!", "!!",
 		"(", ")", "()", "(a)", ".", ",", ";", "{", "}", "'", "\"", "'text'", "+", "\n", "\t", "\r\n", "\v", "\f", "é", "\u00a0", "\u017f", "\u212a", "fal\u017fe", "\xff",
 	}

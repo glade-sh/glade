@@ -75,7 +75,7 @@ func (s *Server) commitOrgWithPersistence(org storage.OrgState, persist func(sto
 	} else if hasIssuedTokens() {
 		revokeChangedUsers(s, s.Org.Objects["User"].Records, org.Objects["User"].Records)
 	}
-	*s.Org = org
+	s.Org.Replace(org)
 	return nil
 }
 

@@ -218,10 +218,11 @@ func (vm *VM) newCompressionZipReader(archive Value) (Value, error) {
 	return reader, nil
 }
 
-func callCompressionZipMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+// now is the time of an entry that is added without one.
+func callCompressionZipMember(now time.Time, receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
 	switch receiver.Type {
 	case "compression.ZipWriter":
-		return callCompressionZipWriterMember(receiver, method, args)
+		return callCompressionZipWriterMember(now, receiver, method, args)
 	case "compression.ZipReader":
 		return callCompressionZipReaderMember(receiver, method, args)
 	case "compression.ZipEntry":
@@ -231,11 +232,11 @@ func callCompressionZipMember(receiver Value, method string, args []Value) (Valu
 	}
 }
 
-func callCompressionZipWriterMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+func callCompressionZipWriterMember(now time.Time, receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
 	entries := compressionZipEntries(receiver)
 	switch strings.ToLower(method) {
 	case "addentry":
-		entry, err := compressionZipEntryFromAddArgs(args, receiver.Fields["method"])
+		entry, err := compressionZipEntryFromAddArgs(now, args, receiver.Fields["method"])
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
@@ -507,7 +508,7 @@ func compressionZipEntriesMap(entries Value) Value {
 	return out
 }
 
-func compressionZipEntryFromAddArgs(args []Value, writerMethod Value) (Value, error) {
+func compressionZipEntryFromAddArgs(now time.Time, args []Value, writerMethod Value) (Value, error) {
 	if len(args) == 1 && args[0].Kind == ValueNull {
 		return Null, compressionNullPointerError()
 	}
@@ -522,21 +523,21 @@ func compressionZipEntryFromAddArgs(args []Value, writerMethod Value) (Value, er
 		if content.Kind == ValueNull {
 			content = platformScalar("Blob", "")
 		}
-		return newCompressionZipEntry(args[0].Text, String(""), content, writerMethod), nil
+		return newCompressionZipEntry(args[0].Text, String(""), content, writerMethod, now), nil
 	}
 	if len(args) == 5 && args[0].Kind == ValueString && args[1].Kind == ValueString && args[4].Kind == ValueObject && strings.EqualFold(args[4].Type, "Blob") {
 		method := args[3]
 		if !strings.EqualFold(method.Type, "compression.Method") {
 			method = compressionEnumValue("compression.Method", "DEFLATED")
 		}
-		entry := newCompressionZipEntry(args[0].Text, args[1], args[4], method)
+		entry := newCompressionZipEntry(args[0].Text, args[1], args[4], method, now)
 		entry.Fields["lastModifiedTime"] = args[2]
 		return entry, nil
 	}
 	return Null, fmt.Errorf("compression.ZipWriter.addEntry expects entry or name/data arguments")
 }
 
-func newCompressionZipEntry(name string, comment Value, content Value, method Value) Value {
+func newCompressionZipEntry(name string, comment, content, method Value, modified time.Time) Value {
 	entry := Object("compression.ZipEntry")
 	// C025 displays the entry name. Keep it in the string display carrier:
 	// Text on qualified objects triggers enum dispatch and enum equality.
@@ -545,7 +546,7 @@ func newCompressionZipEntry(name string, comment Value, content Value, method Va
 	entry.Fields["comment"] = comment
 	entry.Fields["content"] = content
 	entry.Fields["method"] = method
-	entry.Fields["lastModifiedTime"] = platformScalar("Datetime", formatPlatformDatetime(time.Now().UTC()))
+	entry.Fields["lastModifiedTime"] = platformScalar("Datetime", formatPlatformDatetime(modified.UTC()))
 	return entry
 }
 
@@ -938,11 +939,10 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 		if file.Flags&0x800 != 0 {
 			comment = strings.ToValidUTF8(comment, "?") // K006: split UTF-8 character.
 		}
-		entry := newCompressionZipEntry(entryName, String(comment), platformScalar("Blob", string(content)), compressionEnumValue("compression.Method", method))
+		entry := newCompressionZipEntry(entryName, String(comment), platformScalar("Blob", string(content)), compressionEnumValue("compression.Method", method), file.Modified)
 		entry.Fields["compressedSize"] = Int(int64(file.CompressedSize64))
 		entry.Fields["uncompressedSize"] = Int(int64(file.UncompressedSize64))
 		entry.Fields["crc"] = Int(int64(file.CRC32))
-		entry.Fields["lastModifiedTime"] = platformScalar("Datetime", formatPlatformDatetime(file.Modified.UTC()))
 		entry.Fields["readOnly"] = Bool(true)
 		if unsupported {
 			entry.Fields["extractNull"] = Bool(true) // R187/R188.

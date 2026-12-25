@@ -1,0 +1,5 @@
+public virtual class BatBaseContacts implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return Database.getQueryLocator('SELECT Id FROM Contact'); }
+    public void execute(Database.BatchableContext c, List<SObject> scope) { BatRun.mark(scope, 'sobject'); }
+    public void finish(Database.BatchableContext c) { }
+}

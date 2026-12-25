@@ -11,14 +11,12 @@ const browser = await chromium.launch({
   timeout: 15000,
 });
 try {
-  const observed = {}, contexts = new Map();
-  for (const fixture of config.fixtures) {
-    observed[fixture.api] = { values: {}, errors: {} };
-    contexts.set(fixture.api, await browser.newContext());
-  }
+  const observed = {};
+  for (const fixture of config.fixtures) observed[fixture.api] = { values: {}, errors: {} };
   await runL07PageGroups(createL07PageGroups(config.fixtures), async group => {
     const { values, errors } = observed[group.api];
-    const page = await contexts.get(group.api).newPage();
+    const context = await browser.newContext(); // one per page: see browser_pages.mjs
+    const page = await context.newPage();
     try {
       const pageErrors = [];
       page.on("pageerror", error => pageErrors.push(error.name + ": " + error.message));
@@ -75,7 +73,7 @@ try {
         }
       }
     } finally {
-      await page.close();
+      await context.close();
     }
   });
   process.stdout.write(JSON.stringify(observed));

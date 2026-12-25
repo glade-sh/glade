@@ -38,12 +38,16 @@ type describeShareCache struct {
 	tokenFields map[uintptr]struct{}
 	// sharedMaps holds the backing of every map in globalMaps and extensions.
 	sharedMaps map[uintptr]*describeMapHeap
+	// layerKeys holds the key texts and order of maps in sharedMaps.
+	layerKeys map[uintptr]globalDescribeKeyMetadata
 	// extensions holds the named-reference and change-event layers over a shared base map.
 	extensions  map[globalDescribeExtensionKey]map[string]Value
 	stamp       string
 	mu          sync.Mutex
 	definitions map[string]weak.Pointer[describeShareDefinition]
 	fieldMaps   map[describeShareFieldMapKey]weak.Pointer[describeShareFieldMap]
+	// describes holds the field describes of tests that agree in what decides them.
+	describes map[describeShareFrameKey]*describeShareFrame
 }
 
 // Entries are built under their own lock by the first VM that needs them. A
@@ -132,6 +136,7 @@ func (vm *VM) sharedPreparedDefinition(c *describeShareCache, name string, sourc
 	defer entry.mu.Unlock()
 	if !entry.built {
 		entry.definition = build()
+		storage.KeepDefinitionNames(entry, entry.definition)
 		entry.built = true
 	}
 	return entry.definition, true

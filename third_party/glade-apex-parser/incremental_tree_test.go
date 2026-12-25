@@ -151,3 +151,20 @@ func TestIncrementalTreeMatchesFresh(t *testing.T) {
 		t.Fatal("closed tree did not fall back to a fresh parse")
 	}
 }
+
+// The nodes of a kept tree are those a parse of the same text returns.
+func TestIncrementalTreeNodesAreTheASTNodes(t *testing.T) {
+	parser := NewParser()
+	defer parser.Close()
+	for _, source := range []string{
+		"public class Kept { @IsTest static void run() { Integer n = 1; System.assertEquals(1, n); } }",
+		"public class Query { void run() { List<Account> a = [SELECT Id FROM Account WHERE Name = 'x']; } }",
+		"public class Broken {",
+	} {
+		_, tree := parser.ParseSourceIncremental("Kept.cls", source, nil)
+		if got, want := tree.Nodes(source), parser.ParseSourceAST("Kept.cls", source).Nodes; !reflect.DeepEqual(got, want) {
+			t.Errorf("%q:\ngot  %#v\nwant %#v", source, got, want)
+		}
+		tree.Close()
+	}
+}

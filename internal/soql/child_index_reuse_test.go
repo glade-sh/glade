@@ -11,6 +11,8 @@ import (
 )
 
 // Record tokens cover map writes, but not edits to a row shared by other maps.
+// The index therefore looks at the rows again. The content check of this package
+// notes such an edit, which is the subject here and no fault of the test.
 func TestChildRelationshipIndexReuseValidation(t *testing.T) {
 	org := childIndexBenchOrg(2, 1)
 	child := org.Objects["Contact"]
@@ -36,7 +38,10 @@ func TestChildRelationshipIndexReuseValidation(t *testing.T) {
 	}
 	row.Fields["AccountId"] = storage.IDValue("001000000000001")
 	alias.PutRecord(id, row)
-	after, _ := owner.RecordsToken()
+	var after storage.RecordsToken
+	if faults := storage.RecordsTokenFaultsIn(func() { after, _ = owner.RecordsToken() }); len(faults) != 1 {
+		t.Fatalf("the content check noted %q, want the row changed through another table", faults)
+	}
 	if before != after {
 		t.Fatal("test setup: alias edit moved owner token")
 	}
@@ -242,7 +247,7 @@ func TestChildRelationshipIndexCacheScope(t *testing.T) {
 	row := child.Records["003000000000000"].Clone()
 	row.Fields["accountid"] = row.Fields["AccountId"]
 	delete(row.Fields, "AccountId")
-	child.Records[row.ID] = row
+	child.PutRecord(row.ID, row)
 	first = index("Contact", "AccountId")
 	if got := index("Contact", "AccountId"); reflect.ValueOf(first).UnsafePointer() == reflect.ValueOf(got).UnsafePointer() {
 		t.Fatal("case-folded field lookup must build a fresh index")

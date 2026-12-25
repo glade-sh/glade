@@ -28,7 +28,7 @@ func (vm *VM) checkReceiverMethodAccess(receiverName string, method Method) erro
 	return vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers)
 }
 
-func (vm *VM) checkMemberAccess(ownerClass, access, member string, modifierSets ...[]string) error {
+func (vm *VM) checkMemberAccessUncached(ownerClass, access, member string, modifierSets ...[]string) error {
 	if err := vm.checkClassAccess(ownerClass, member, modifierSets...); err != nil {
 		return err
 	}
@@ -167,7 +167,7 @@ func (vm *VM) fillAccessScopeNames(name string, buf *[3]string) int {
 		buf[n] = class.Name
 		n++
 		if class.Namespace != "" {
-			buf[n] = runtimeClassName(class)
+			buf[n] = class.runtimeName()
 			n++
 		}
 	}
@@ -294,7 +294,7 @@ func (vm *VM) hasAccessibleInheritedMember(ownerClass, member string) bool {
 	return vm.hasAccessibleInheritedMemberFromClass(class, memberName, make(map[string]bool))
 }
 func (vm *VM) hasAccessibleInheritedMemberFromClass(class Class, memberName string, seen map[string]bool) bool {
-	className := runtimeClassName(class)
+	className := class.runtimeName()
 	if className == "" || seen[strings.ToLower(className)] {
 		return false
 	}
@@ -324,7 +324,7 @@ func (vm *VM) classHasAccessibleMember(className, memberName string) bool {
 	}
 	names := []string{className}
 	if class, ok := vm.classForAccess(className); ok {
-		names = append(names, class.Name, runtimeClassName(class), shortTypeName(class.Name))
+		names = append(names, class.Name, class.runtimeName(), shortTypeName(class.Name))
 	}
 	seen := make(map[string]bool, len(names))
 	for _, name := range names {
@@ -376,7 +376,7 @@ func (vm *VM) methodClassMatchesAccessOwner(methodClass, ownerClass string) bool
 	methodOwner, methodOK := vm.classForAccess(methodClass)
 	accessOwner, ownerOK := vm.classForAccess(ownerClass)
 	if methodOK && ownerOK {
-		return strings.EqualFold(runtimeClassName(methodOwner), runtimeClassName(accessOwner))
+		return strings.EqualFold(methodOwner.runtimeName(), accessOwner.runtimeName())
 	}
 	return false
 }

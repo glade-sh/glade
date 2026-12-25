@@ -1,0 +1,50 @@
+id	line	apis	native	glade
+OwnT.insertLaterInAfter	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0], added: [0 no Id false 0] [200 no Id true 1 refused] Trigger.new[0] false	[0 Id false 0] [200 no Id false 0], added: [0 Id false 0] [200 no Id true 1 refused] Trigger.new[0] false
+OwnT.insertLaterInAfter	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 no Id true 1 refused]
+OwnT.insertLaterInAfter	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 Id true 1 refused]
+OwnT.insertLaterInBefore	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 no Id true 1 refused]
+OwnT.insertLaterInBefore	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 no Id true 1 refused]
+OwnT.insertLaterInBefore	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 Id true 1 refused]
+OwnT.insertNothing	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertNothing	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertNothing	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 Id false 0]
+OwnT.insertOwnInAfter	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0], added: [0 no Id true 1 refused] [200 no Id false 0] Trigger.new[0] false	[0 Id false 0] [200 no Id false 0], added: [0 Id true 1 refused] [200 no Id false 0] Trigger.new[0] false
+OwnT.insertOwnInAfter	3 before 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 no Id false 0]
+OwnT.insertOwnInAfter	4 after 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 Id false 0]
+OwnT.insertOwnInBefore	2 after 200 from row 0	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 no Id false 0]
+OwnT.insertOwnInBefore	3 before 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 no Id false 0]
+OwnT.insertOwnInBefore	4 after 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 Id false 0]
+OwnT.insertOwnTriggerNew	2 after 199 from row 1	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	(no answer)
+OwnT.insertOwnTriggerNew	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	(no answer)
+OwnT.insertOwnTriggerNew	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	(no answer)
+OwnT.insertPartialLaterInAfter	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0], added: [0 no Id false 0] [200 no Id true 1 refused] Trigger.new[0] false	[0 Id false 0] [200 no Id false 0], added: [0 Id false 0] [200 no Id true 1 refused] Trigger.new[0] false
+OwnT.insertPartialLaterInAfter	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 no Id true 1 refused]
+OwnT.insertPartialLaterInAfter	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 Id true 1 refused]
+OwnT.insertPartialLaterInBefore	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 no Id true 1 refused]
+OwnT.insertPartialLaterInBefore	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 no Id true 1 refused]
+OwnT.insertPartialLaterInBefore	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id true 1 refused]	[0 Id false 0] [200 Id true 1 refused]
+OwnT.insertPartialNothing	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertPartialNothing	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertPartialNothing	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 Id false 0]
+OwnT.insertPartialOwnInAfter	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0], added: [0 no Id true 1 refused] [200 no Id false 0] Trigger.new[0] false	[0 Id false 0] [200 no Id false 0], added: [0 Id true 1 refused] [200 no Id false 0] Trigger.new[0] false
+OwnT.insertPartialOwnInAfter	3 before 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 no Id false 0]
+OwnT.insertPartialOwnInAfter	4 after 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 Id false 0]
+OwnT.insertPartialOwnInBefore	2 after 200 from row 0	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 no Id false 0]
+OwnT.insertPartialOwnInBefore	3 before 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 no Id false 0]
+OwnT.insertPartialOwnInBefore	4 after 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 Id false 0]
+OwnT.insertPartialOwnTriggerNew	6 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 no Id false 0] [200 Id false 0]
+OwnT.insertPartialSavedInAfter	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertPartialSavedInAfter	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertPartialSavedInAfter	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0], added: [0 no Id true 1 refused] [200 no Id false 0] Trigger.new[0] false	[0 Id false 0] [200 Id false 0], added: [0 Id true 1 refused] [200 Id false 0] Trigger.new[0] false
+OwnT.insertPartialSavedInBefore	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertPartialSavedInBefore	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0], added: [0 no Id true 1 refused] [200 no Id false 0] Trigger.new[0] false	[0 Id false 0] [200 no Id false 0], added: [0 Id true 1 refused] [200 no Id false 0] Trigger.new[0] false
+OwnT.insertPartialSavedInBefore	4 after 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 Id false 0]
+OwnT.insertSavedInAfter	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertSavedInAfter	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertSavedInAfter	4 after 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0], added: [0 no Id true 1 refused] [200 no Id false 0] Trigger.new[0] false	[0 Id false 0] [200 Id false 0], added: [0 Id true 1 refused] [200 Id false 0] Trigger.new[0] false
+OwnT.insertSavedInBefore	2 after 200 from row 0	50.0 67.0	[0 no Id false 0] [200 no Id false 0]	[0 Id false 0] [200 no Id false 0]
+OwnT.insertSavedInBefore	3 before 1 from row 200	50.0 67.0	[0 no Id false 0] [200 no Id false 0], added: [0 no Id true 1 refused] [200 no Id false 0] Trigger.new[0] false	[0 Id false 0] [200 no Id false 0], added: [0 Id true 1 refused] [200 no Id false 0] Trigger.new[0] false
+OwnT.insertSavedInBefore	4 after 1 from row 200	50.0 67.0	[0 no Id true 1 refused] [200 no Id false 0]	[0 Id true 1 refused] [200 Id false 0]
+OwnT.updateOwnTriggerNew	2 after 199 from row 1	50.0 67.0	[0 Id false 0] [200 Id false 0]	(no answer)
+OwnT.updateOwnTriggerNew	3 before 1 from row 200	50.0 67.0	[0 Id false 0] [200 Id false 0]	(no answer)
+OwnT.updateOwnTriggerNew	4 after 1 from row 200	50.0 67.0	[0 Id false 0] [200 Id false 0]	(no answer)

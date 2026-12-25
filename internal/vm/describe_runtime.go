@@ -20,8 +20,8 @@ import (
 )
 
 // Keep target and permission identities separate so warm describe lookups do
-// not allocate concatenated keys. Permission assignments are still read anew
-// for each lookup, including updates that leave the record count unchanged.
+// not allocate concatenated keys. The permission sets of the user are those of
+// the rows at that moment (permissionSourcesOf).
 const describeFieldResultKeyHint = 64
 
 type describeCacheKey struct {
@@ -1274,26 +1274,39 @@ func (vm *VM) globalDescribeMapValue() Value {
 		}
 		return vm.projectPlainDeveloperGlobalInventory(vm.projectGlobalDescribeObjectAvailability(value))
 	}
-	// Only keys are immutable preparation. The raw app/module map and its
-	// token payloads remain writable in the local compatibility baseline, and
-	// synthesized change-event tokens belong to one call. Rebuild the values
-	// from the current raw map; share verified key metadata and typed bindings.
+	// What a caller's namespace changes is another layer over the map, as named
+	// references and change events are. VMs of one schema generation share it
+	// and detach it before a write. A VM with a map of its own, after a write to
+	// the raw app/module map or outside a frozen generation, builds the layer
+	// for each call: that map and its tokens stay writable.
 	caller := vm.currentCallerNamespace()
-	value.Map = maps.Clone(value.Map)
-	value.mapEntriesShared = false
-	for key, token := range value.Map {
-		objectName := token.Fields["object"].Text
-		if vm.ownedGlobalDescribeLocalKeyForCaller(mapStoredKey(value, key).Text, objectName, caller) {
-			delete(value.Map, key)
+	source := value
+	build := func() map[string]Value {
+		entries := maps.Clone(source.Map)
+		for key, token := range source.Map {
+			objectName := token.Fields["object"].Text
+			if vm.ownedGlobalDescribeLocalKeyForCaller(mapStoredKey(source, key).Text, objectName, caller) {
+				delete(entries, key)
+			}
 		}
-	}
-	for name := range vm.Org.Objects {
-		if vm.ownedNamespacedCustomGlobalDescribeForCaller(name, caller) {
-			event := name[:len(name)-len("__c")] + "__ChangeEvent"
-			value.Map[mapKey(String(strings.ToLower(event)))] = sObjectTypeToken(event)
+		for name := range vm.Org.Objects {
+			if vm.ownedNamespacedCustomGlobalDescribeForCaller(name, caller) {
+				event := name[:len(name)-len("__c")] + "__ChangeEvent"
+				entries[mapKey(String(strings.ToLower(event)))] = sObjectTypeToken(event)
+			}
 		}
+		return entries
 	}
-	vm.fillGlobalDescribeProjectionKeys(&value, caller)
+	layer, shared := vm.sharedGlobalDescribeExtension(source.Map, "namespace", caller, build)
+	if !shared {
+		layer = build()
+	} else if verifyKeptDescribes && !maps.EqualFunc(layer, build(), sameDescribeValue) {
+		panic(verificationFault("shared global describe for the namespace " + caller + " differs"))
+	}
+	value.Map, value.mapEntriesShared, value.mapBackingShared = layer, shared, shared
+	if !shared || !vm.sharedLayerKeys(&value) {
+		vm.fillGlobalDescribeProjectionKeys(&value, caller)
+	}
 	value.mapBackingShared = true
 	return value
 }
@@ -1883,6 +1896,24 @@ func (vm *VM) defaultValueForNewSObjectField(definition storage.ObjectDefinition
 			return value, true
 		}
 	}
+	if !defaultValueReadsRecord(definition, field) {
+		return storage.DefaultValueForField(field)
+	}
+	return vm.defaultValueFromRecord(definition, record, field, loadDefaults)
+}
+
+// defaultValueReadsRecord reports a default that can depend on the record: a
+// formula, the name of a record type, or a picklist default of a record type.
+// Any other is the text of the field. The record is converted only for the
+// first kind, since a new record asks for the default of every field it has.
+func defaultValueReadsRecord(definition storage.ObjectDefinition, field storage.Field) bool {
+	if len(definition.RecordTypes) != 0 && (field.Type == storage.FieldPicklist || field.Type == storage.FieldMultiPicklist) {
+		return true
+	}
+	return strings.ContainsAny(field.DefaultValue, "$()+-*/&<>=")
+}
+
+func (vm *VM) defaultValueFromRecord(definition storage.ObjectDefinition, record Value, field storage.Field, loadDefaults bool) (storage.Value, bool) {
 	stored, err := vm.recordFromValue(&record)
 	if err != nil {
 		return storage.DefaultValueForField(field)
@@ -2258,8 +2289,7 @@ func (vm *VM) lookupFilterTargetAvailable(field storage.Field) bool {
 }
 
 func isCustomObjectLikeName(name string) bool {
-	name = strings.ToLower(name)
-	return strings.HasSuffix(name, "__b") || strings.HasSuffix(name, "__c") || strings.HasSuffix(name, "__e") || strings.HasSuffix(name, "__mdt") || strings.HasSuffix(name, "__share")
+	return hasLowerSuffix(name, "__b") || hasLowerSuffix(name, "__c") || hasLowerSuffix(name, "__e") || hasLowerSuffix(name, "__mdt") || hasLowerSuffix(name, "__share")
 }
 
 func isCustomFieldOrRelationshipType(name string) bool {
@@ -2995,6 +3025,15 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 			field.Length = length
 		}
 	}
+	rights := vm.fieldDescribeRightsNow(&cacheKey, objectName, definition, field)
+	shared, found, publish := vm.sharedFieldDescribe(describeShareFieldKey{key: cacheKey, object: objectName, field: fieldName, requested: requestedFieldName, rights: rights}, orgDefinition)
+	if found && !verifyKeptDescribes {
+		shared = ownDescribeCollections(shared)
+		vm.fieldDescribeCache[cacheKey] = shared
+		vm.storeFieldDescribeCacheAliases(objectName, requestedFieldName, fieldName, shared)
+		return shared, nil
+	}
+	fieldDescribeBuilds.Add(1)
 	desc := Object("Schema.DescribeFieldResult")
 	// A field describe ends with about 60 keys; size once so the map does not
 	// grow and rehash while it is built.
@@ -3154,34 +3193,7 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 		referenceTo = nil
 	}
 	desc.Fields["referenceTo"] = describeReferenceTokens(referenceTo, cacheKey.SavedFieldInventoryAPI != "")
-	desc.Fields["accessible"] = Bool(storage.FieldFlagValue(field.Accessible, true) && vm.currentUserDescribeFieldPermission(objectName, field.APIName, "isAccessible"))
-	desc.Fields["createable"] = Bool(!cacheKey.LegacyProfileFieldCreateDenied && storage.FieldFlagValue(field.Createable, !calculated && !field.AutoNumber) && vm.currentUserDescribeFieldPermission(objectName, field.APIName, "isCreateable"))
-	desc.Fields["updateable"] = Bool(storage.FieldFlagValue(field.Updateable, !calculated && !field.AutoNumber) && vm.currentUserDescribeFieldPermission(objectName, field.APIName, "isUpdateable"))
-	if strings.EqualFold(field.APIName, "Id") && storage.IsCustomSettingDefinition(definition) {
-		// NATIVE custom_profile_access L2Desc p6, L2Vad v5 (50.0-68.0).
-		desc.Fields["createable"], desc.Fields["updateable"] = Bool(false), Bool(false)
-	}
-	if profile, major, named, known := vm.standardAPI68Context(); known && major == 68 && named {
-		switch storage.StandardAPI68DescribeAccessRule(profile, objectName, field.APIName) {
-		case "inaccessible":
-			desc.Fields["accessible"], desc.Fields["createable"], desc.Fields["updateable"] = Bool(false), Bool(false), Bool(false)
-		case "explicit_read":
-			read := vm.standardAPI68ExplicitFieldRead(objectName, field.APIName)
-			desc.Fields["accessible"] = Bool(read)
-			desc.Fields["createable"] = Bool(read && storage.FieldFlagValue(field.Createable, false))
-			desc.Fields["updateable"] = Bool(read && storage.FieldFlagValue(field.Updateable, false))
-		}
-	}
-	if cacheKey.QuoteReferenceReadDenied && !storage.StandardFieldPolicyPreservesConfiguredField(definition, field.APIName) {
-		desc.Fields["accessible"] = Bool(false)
-	}
-	if cacheKey.DeveloperLeadDescribeGrant {
-		user := vm.fieldPermissionPrincipal()
-		profileID := stringField(user, "ProfileId")
-		desc.Fields["accessible"] = Bool(desc.Fields["accessible"].Bool && vm.adminExplicitFieldGrant(user, profileID, objectName, field.APIName, "isAccessible"))
-		desc.Fields["createable"] = Bool(desc.Fields["createable"].Bool && vm.adminExplicitFieldGrant(user, profileID, objectName, field.APIName, "isCreateable"))
-		desc.Fields["updateable"] = Bool(desc.Fields["updateable"].Bool && vm.adminExplicitFieldGrant(user, profileID, objectName, field.APIName, "isUpdateable"))
-	}
+	desc.Fields["accessible"], desc.Fields["createable"], desc.Fields["updateable"] = Bool(rights.accessible), Bool(rights.createable), Bool(rights.updateable)
 	desc.Fields["filterable"] = Bool(storage.FieldFlagValue(field.Filterable, describeFieldFilterable(field)))
 	desc.Fields["groupable"] = Bool(storage.FieldFlagValue(field.Groupable, describeFieldGroupable(field)))
 	desc.Fields["sortable"] = Bool(storage.FieldFlagValue(field.Sortable, describeFieldSortable(field)))
@@ -3248,7 +3260,7 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 	case "knowledge-test":
 		values = storage.StandardFeaturePicklistTestDescribeValues(definition, field, values)
 	}
-	if profile, major, named, known := vm.standardAPI68Context(); known && major == 68 && named && storage.StandardAPI68DescribeAccessRule(profile, objectName, field.APIName) == "explicit_read" && !vm.standardAPI68ExplicitFieldRead(objectName, field.APIName) {
+	if rights.missesExplicitRead {
 		// The added picklist was observed only after an explicit field grant.
 		values = nil
 	}
@@ -3279,6 +3291,14 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 		picklistValues = append(picklistValues, entry)
 	}
 	desc.Fields["picklistValues"] = List(picklistValues...)
+	shareDescribeFields(desc)
+	if found {
+		verifySharedFieldDescribe(objectName, fieldName, shared, desc)
+		desc = ownDescribeCollections(shared)
+	} else if publish != nil {
+		publish(desc)
+		desc = ownDescribeCollections(desc)
+	}
 	vm.fieldDescribeCache[cacheKey] = desc
 	vm.storeFieldDescribeCacheAliases(objectName, requestedFieldName, fieldName, desc)
 	return desc, nil
@@ -3354,6 +3374,9 @@ func (vm *VM) storeFieldDescribeCacheAliases(objectName, requestedFieldName, res
 			continue
 		}
 		seen[key] = struct{}{}
+		if held, ok := vm.fieldDescribeCache[key]; ok && heapMapAddr(held.Fields) != heapMapAddr(value.Fields) {
+			vm.dropKeptDescribes()
+		}
 		vm.fieldDescribeCache[key] = value
 	}
 }
@@ -3850,14 +3873,9 @@ func (vm *VM) describePermissionCacheKey(objectName, fieldName string) describeC
 	}
 	userID := strings.TrimSpace(stringField(user, "Id"))
 	profileID := strings.ToLower(strings.TrimSpace(stringField(user, "ProfileId")))
-	permissionSetIDs := vm.assignedPermissionSetIDs(userID)
-	sort.Strings(permissionSetIDs)
-	for i := range permissionSetIDs {
-		permissionSetIDs[i] = strings.ToLower(strings.TrimSpace(permissionSetIDs[i]))
-	}
 	key.ProfileID = profileID
 	key.UserID = strings.ToLower(userID)
-	key.PermissionSets = strings.Join(permissionSetIDs, ",")
+	key.PermissionSets = vm.assignedPermissionSetNames(userID)
 	// One VM runs a request and the work it queued, which can differ in access.
 	key.RequestAccess = vm.restrictedRequestUser()
 	return key
@@ -4574,7 +4592,8 @@ type heapVisitSet struct {
 	heapQuery     int
 	parents       map[heapParentKey]bool
 	queue         []heapQueued
-	describeKeys  func(Value) []Value // the keys a platform describe map shows
+	sortAll       bool            // orders every queue, to verify orderFree
+	describeSize  func(Value) int // the size of the keys a platform describe map shows
 	nativeSample  bool
 	enumTypes     map[string]struct{}
 }
@@ -4604,10 +4623,10 @@ func (s *heapVisitSet) clear() {
 	s.long = false
 	s.sampleStrings = false
 	s.entryRecords = false
-	s.nativeValues, s.describeReads, s.heapQuery = false, nil, 0
+	s.nativeValues, s.describeReads, s.heapQuery, s.sortAll = false, nil, 0, false
 	clear(s.parents)
 	clear(s.queue)
-	s.queue, s.describeKeys = s.queue[:0], nil
+	s.queue, s.describeSize = s.queue[:0], nil
 	s.nativeSample = false
 }
 

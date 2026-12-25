@@ -87,7 +87,7 @@ func (vm *VM) concreteOverrideCandidates(baseType string) []string {
 func (vm *VM) concreteOverrideCandidatesDirect(baseType string) []string {
 	var names []string
 	for className, class := range vm.classEntriesRaw() {
-		if strings.EqualFold(className, baseType) || (!vm.typeMatches(className, baseType, make(map[string]bool)) && !classExtendsType(class, baseType)) {
+		if strings.EqualFold(className, baseType) || (!vm.typeMatches(className, baseType, nil) && !classExtendsType(class, baseType)) {
 			continue
 		}
 		names = append(names, className)

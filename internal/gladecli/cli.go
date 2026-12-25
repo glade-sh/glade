@@ -421,7 +421,14 @@ func runCommand(ctx context.Context, args []string, stdout, stderr io.Writer, fa
 		}
 		code := testCommandExitCode(result, nil)
 		if code != 0 {
-			writeTestOrgSetupHint(stderr, args[1:], result)
+			hint := func() { writeTestOrgSetupHint(stderr, args[1:], result) }
+			// The hint searches the whole project. A staged report is written
+			// when the command returns, so the search follows it.
+			if output, ok := stagedJSONOutput(stdout); ok {
+				output.followUp = hint
+			} else {
+				hint()
+			}
 		}
 		return code
 	case "dev":
@@ -3514,7 +3521,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			if err != nil && committedOrg != nil {
 				// Discard rejected callback effects before saving job failures.
 				// The next SaveDelta preserves independent SQLite commits.
-				*machine.Org = committedOrg.CloneRuntimeFrozenDefinition()
+				machine.Org.Replace(committedOrg.CloneRuntimeFrozenDefinition())
 			}
 			return err
 		})
@@ -3853,16 +3860,13 @@ func runProfile(ctx context.Context, args []string, w io.Writer) error {
 func storageBaseline() storage.OrgState {
 	org := storage.NewOrgState()
 	org.APIVersion = "61.0"
-	org.Objects["Account"] = storage.ObjectState{
-		Definition: storage.ObjectDefinition{
-			APIName:   "Account",
-			KeyPrefix: "001",
-			Fields: map[string]storage.Field{
-				"Name": {APIName: "Name", Type: storage.FieldString},
-			},
+	org.Objects["Account"] = storage.NewObjectState(storage.ObjectDefinition{
+		APIName:   "Account",
+		KeyPrefix: "001",
+		Fields: map[string]storage.Field{
+			"Name": {APIName: "Name", Type: storage.FieldString},
 		},
-		Records: make(map[storage.ID]storage.Record),
-	}
+	})
 	storage.EnsureDeterministicPlatformData(&org)
 	return org
 }

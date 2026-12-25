@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -141,6 +142,13 @@ type heapBound struct {
 	estimate int
 	// violationsUnread is set by IgnoreLimitViolations.
 	violationsUnread bool
+	// finalUnread is set by IgnoreFinalHeapSize.
+	finalUnread bool
+	// repeatClass is the test class that repeats answers for, see
+	// testClassRepeats.
+	repeatClass string
+	repeats     bool
+	testMethods []Method
 	// pending: limits.HeapSize is older than the last statement. The frame of
 	// that statement is kept, because it can have returned when the figure is
 	// asked for. Whoever sets limits.HeapSize to a newer figure clears it.
@@ -312,6 +320,19 @@ func (vm *VM) heapBoundIdle() bool {
 // the reported cap and the point where Salesforce throws need no measuring.
 func (vm *VM) IgnoreLimitViolations() { vm.hb.violationsUnread = true }
 
+// IgnoreFinalHeapSize says that the caller does not read
+// Result.Limits.HeapSize. A test run without a trace does not. That figure is
+// then not worked out when a run ends, which visited all that the statics hold.
+// It decides about no limit: it is wanted only after the bound has shown the
+// heap to be under the point where the check throws. A program that reads its
+// heap has it measured there.
+//
+// methods are the test methods registered for the running class. They are not
+// among the members of the class, and one can call another.
+func (vm *VM) IgnoreFinalHeapSize(methods ...Method) {
+	vm.hb.finalUnread, vm.hb.testMethods, vm.hb.repeatClass = true, methods, ""
+}
+
 // heapBoundCeiling is the highest bound under which a statement check can be
 // skipped for a heap cap that is set.
 func (vm *VM) heapBoundCeiling() int {
@@ -418,7 +439,7 @@ func (vm *VM) heapBoundExit(signal controlSignal, failed bool) {
 	b.depth--
 	if b.pending && (b.depth == 0 || failed || signal == signalThrow ||
 		signal == signalReturn && len(vm.callStack) == b.entry) {
-		vm.heapBoundSettle()
+		vm.heapBoundLeave()
 	}
 }
 
@@ -459,6 +480,76 @@ func (vm *VM) heapBoundProbed() {
 	b.hold = max(b.hold, heapBoundProbeHold)
 	b.valid = false
 	b.probeHeld, b.probeSince = true, vm.heapWalks()
+}
+
+// heapFarBelowEdge leaves room for any text below every threshold of
+// checkHeapStringAllocation: ten million characters take at most 30 MB, and the
+// lowest threshold is above 52 MB.
+const heapFarBelowEdge = 20_000_000
+
+// heapBoundLeave settles a skipped figure before the state it stands for is
+// gone, or before vm.limits is put aside for a transaction of its own. After
+// IgnoreFinalHeapSize only checkHeapStringAllocation still compares the figure.
+// Far below its threshold the bound gives the same answer, except for
+// String.repeat in the code of the test class: that check adds the repeated
+// text to its result, and both can take 60 MB.
+func (vm *VM) heapBoundLeave() {
+	b := &vm.hb
+	if b.pending && b.finalUnread &&
+		(!vm.limitCaps.nativeDefaults || b.estimate <= heapFarBelowEdge && !vm.testClassRepeats()) {
+		vm.limits.HeapSize, b.pending, b.scope = b.estimate, false, nil
+		return
+	}
+	vm.heapBoundSettle()
+}
+
+// testClassRepeats reports a saved test whose class names repeat anywhere in its
+// code. A class that cannot be read counts as one that does.
+func (vm *VM) testClassRepeats() bool {
+	entry := vm.testExecutionEntry
+	if entry == nil || entry.heapClass == "" {
+		return false
+	}
+	if b := &vm.hb; b.repeatClass != entry.className {
+		class, ok := vm.lookupClass(entry.className)
+		b.repeatClass = entry.className
+		b.repeats = !ok || classNamesRepeat(class) || slices.ContainsFunc(b.testMethods, methodNamesRepeat)
+	}
+	return vm.hb.repeats
+}
+
+func methodNamesRepeat(method Method) bool { return namesRepeat(method.Program.Source) }
+
+// namesRepeat looks for repeat in any case without copying the source.
+func namesRepeat(source string) bool {
+	const name = "repeat"
+	for i := 0; i+len(name) <= len(source); i++ {
+		if source[i]|0x20 == name[0] && strings.EqualFold(source[i:i+len(name)], name) {
+			return true
+		}
+	}
+	return false
+}
+
+func classNamesRepeat(class Class) bool {
+	for _, method := range class.Methods {
+		if methodNamesRepeat(method) {
+			return true
+		}
+	}
+	for _, methods := range [][]Method{class.Constructors, class.StaticInitializers, class.InstanceInitializers} {
+		if slices.ContainsFunc(methods, methodNamesRepeat) {
+			return true
+		}
+	}
+	for _, fields := range []map[string]Field{class.Fields, class.StaticFields} {
+		for _, field := range fields {
+			if field.Getter != nil && methodNamesRepeat(*field.Getter) || field.Setter != nil && methodNamesRepeat(*field.Setter) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // heapBoundSettle replaces a skipped figure with the exact one. Callers that
@@ -559,7 +650,20 @@ func (s *heapVisitSet) hasRef(ref uint64, bit uint8) bool {
 // heapBoundFixed reports a value no call can change.
 func heapBoundFixed(v Value) bool {
 	return v.Kind == ValueObject && !v.classInstance &&
-		(platformScalarObject(v.Type) || v.Type == "Schema.SObjectType" || v.Type == "Schema.SObjectField")
+		(platformScalarObject(v.Type) || v.Type == "Schema.SObjectType" || v.Type == "Schema.SObjectField" || sharedDescribeResult(v))
+}
+
+// sharedDescribeResult reports a field describe, or a token or entry one holds,
+// whose fields others share. Nothing writes them in place.
+func sharedDescribeResult(v Value) bool {
+	if !v.fieldsShared || v.Kind != ValueObject || v.classInstance {
+		return false
+	}
+	switch v.Type {
+	case "Schema.DescribeFieldResult", "Schema.SObjectField", "Schema.SObjectType", "Schema.PicklistEntry", "Schema.FilteredLookupInfo":
+		return true
+	}
+	return false
 }
 
 // heapBoundReach prices again everything native code could have written
@@ -899,7 +1003,9 @@ func (vm *VM) heapBoundWatched(watch heapBoundWatch, items []Value, appended boo
 // heapBoundStored runs after a mutator stored its receiver. The hooks reported
 // the write before that. The path can lead through a property getter, and a
 // statement in there that seeds the bound still finds the receiver as it was,
-// so the receiver is priced again as it is now.
+// so the receiver is priced again as it is now. The same goes for an argument
+// or a comparator that takes something out of the receiver: the call holds the
+// receiver from before and stores it with all it had.
 func (vm *VM) heapBoundStored(receiver Value, seeds int) {
 	if vm.hb.seeds != seeds {
 		vm.heapBoundReach([]Value{receiver})

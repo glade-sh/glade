@@ -87,16 +87,20 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 	if program.APIVersion != "" || program.Trigger {
 		callerMethod := vm.currentMethod
 		callerTrigger := vm.currentTrigger
-		if program.APIVersion != "" {
+		context := vm.typeContextNow
+		if program.APIVersion != "" && vm.currentMethod.APIVersion != program.APIVersion {
 			vm.currentMethod.APIVersion = program.APIVersion
+			vm.typeContextNow = nil
 		}
 		if program.Trigger {
 			vm.currentMethod.isTrigger = true
 			vm.currentTrigger = true
+			vm.typeContextNow = nil
 		}
 		defer func() {
 			vm.currentMethod = callerMethod
 			vm.currentTrigger = callerTrigger
+			vm.typeContextNow = context
 		}()
 	}
 	// Settle the figure while this program's API version is still in force.
@@ -389,9 +393,15 @@ const (
 	heapVerifyThinEvery  = 64
 )
 
-func (vm *VM) verifyHeapSize(total int) {
+// skipsHeapVerification counts a figure to compare and reports one that sampled
+// verification leaves out.
+func (vm *VM) skipsHeapVerification() bool {
 	vm.heapVerified++
-	if heapVerifySampled && !vm.hb.compare && vm.heapVerified > heapVerifyFullBudget && vm.heapVerified%heapVerifyThinEvery != 0 {
+	return heapVerifySampled && !vm.hb.compare && vm.heapVerified > heapVerifyFullBudget && vm.heapVerified%heapVerifyThinEvery != 0
+}
+
+func (vm *VM) verifyHeapSize(total int) {
+	if vm.skipsHeapVerification() {
 		return
 	}
 	if want := vm.currentHeapSizeFullWalk(); want != total {
@@ -604,8 +614,16 @@ func (vm *VM) buildHeapStaticRootMaps() []map[string]Field {
 
 // When publishing roots to a frozen generation, require all aliases of an
 // owner to agree. Keep the original first-entry behavior for divergent aliases.
+//
+// The roots stand in the order of their classes. A reading meets statics of one
+// name in this order, and a record's text is free when something else counted it
+// before, so the order of the class map showed in the figure.
 func (vm *VM) collectHeapStaticRootMaps(aliases map[string]map[string]Field) ([]map[string]Field, bool) {
-	var roots []map[string]Field
+	type classRoot struct {
+		owner  string
+		fields map[string]Field
+	}
+	var found []classRoot
 	var seenClasses map[string]struct{}
 	if aliases == nil {
 		seenClasses = heapStaticRootOwnersPool.Get().(map[string]struct{})
@@ -631,7 +649,7 @@ func (vm *VM) collectHeapStaticRootMaps(aliases map[string]map[string]Field) ([]
 		if class.lazy != nil || class.PlatformType {
 			continue
 		}
-		owner := runtimeClassName(class)
+		owner := class.runtimeName()
 		if owner == "" {
 			owner = name
 		}
@@ -649,8 +667,13 @@ func (vm *VM) collectHeapStaticRootMaps(aliases map[string]map[string]Field) ([]
 			aliases[owner] = class.StaticFields
 		}
 		if class.StaticFields != nil {
-			roots = append(roots, class.StaticFields)
+			found = append(found, classRoot{owner, class.StaticFields})
 		}
+	}
+	slices.SortFunc(found, func(a, b classRoot) int { return strings.Compare(a.owner, b.owner) })
+	roots := make([]map[string]Field, len(found))
+	for i := range found {
+		roots[i] = found[i].fields
 	}
 	// Keep ordinary project sizes reusable without retaining arbitrarily large maps.
 	if aliases == nil && len(seenClasses) <= 4096 {
@@ -1400,16 +1423,16 @@ func (vm *VM) apexMethodFrameSymbol(method Method) string {
 	if !strings.Contains(className, ".") {
 		if namespace := strings.TrimSpace(vm.currentExecutionNamespace()); namespace != "" {
 			if class, ok := vm.lookupClassInNamespace(namespace, className); ok {
-				className = runtimeClassName(class)
+				className = class.runtimeName()
 			} else if class, ok := vm.lookupClass(namespace + "." + className); ok {
-				className = runtimeClassName(class)
+				className = class.runtimeName()
 			}
 		} else if vm.Org != nil && strings.TrimSpace(vm.Org.Namespace) != "" {
 			namespace := strings.TrimSpace(vm.Org.Namespace)
 			if class, ok := vm.lookupClassInNamespace(namespace, className); ok {
-				className = runtimeClassName(class)
+				className = class.runtimeName()
 			} else if class, ok := vm.lookupClass(namespace + "." + className); ok {
-				className = runtimeClassName(class)
+				className = class.runtimeName()
 			}
 		}
 	}
@@ -2032,6 +2055,7 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 		thrown.value = annotateException(thrown.value, thrown.stack)
 		out = execOutcome{signal: signalThrow, thrown: thrown.value, thrownStack: thrown.stack}
 	}
+	var escaped error // the exception that left the catch body by an error
 	if out.signal == signalThrow {
 		for _, catchClause := range vmCatchClauses(inst) {
 			if !vm.exceptionMatchesAny(catchClause.Types, out.thrown) {
@@ -2070,7 +2094,10 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 			}
 			ended.clause, ended.value, ended.ran = catchClause, caught, true
 			if err != nil {
-				return execOutcome{}, err
+				if len(inst.Finally) == 0 || !vm.holdForFinally(err) {
+					return execOutcome{}, err
+				}
+				escaped = err
 			}
 			break
 		}
@@ -2079,6 +2106,11 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 		if vm.keepsDepartedLocals(vm.currentSource) {
 			vm.keepDeparted(inst.Pos, "finally", Null, heapFinallySlotSize)
 		}
+		returned := out.signal == signalReturn && mutableCollectionKind(out.value.Kind)
+		if returned {
+			vm.markRootCollectionRefsEscaped(out.value)
+		}
+		changes := vm.collectionMutationSeq
 		finallyOut, err := vm.executeProgram(ir.Program{Instructions: inst.Finally, Source: source}, result)
 		if err != nil {
 			return execOutcome{}, err
@@ -2086,8 +2118,39 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 		if finallyOut.signal != signalNone {
 			return finallyOut, nil
 		}
+		if returned {
+			// The value of a return is fixed, but a collection is a reference
+			// and shows what the finally block did to it.
+			//
+			// NATIVE FinT.returns internal/apextest/testdata/conformance/finally_after_failed_catch/org.tsv istest 50.0, 62.0, 67.0, 68.0
+			waiting := map[string]Value{"": out.value}
+			vm.refreshCallerEscapedCollectionAliases(waiting, changes)
+			static := out.value.Static
+			out.value = waiting[""]
+			out.value.Static = static
+		}
+	}
+	if escaped != nil {
+		return execOutcome{}, escaped
 	}
 	return out, nil
+}
+
+// holdForFinally tells whether err is an exception that Apex can catch, so that
+// the finally block runs before it goes on, as after a throw statement. The
+// frames are taken now: the statements of the finally block move the place.
+// Everything else ends the run where it is, without the finally block.
+//
+// NATIVE FinT FinLimitT internal/apextest/testdata/conformance/finally_after_failed_catch/org.tsv istest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) holdForFinally(err error) bool {
+	var thrown *apexThrowError
+	if !errors.As(err, &thrown) || !vm.exceptionMatches("Exception", thrown.value) {
+		return false
+	}
+	if len(thrown.stack) == 0 {
+		thrown.stack = vm.rawStackFrames()
+	}
+	return true
 }
 
 func (vm *VM) catchVariableType(catchClause ir.CatchClause) string {

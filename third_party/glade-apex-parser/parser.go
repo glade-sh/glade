@@ -103,6 +103,25 @@ func (t *IncrementalTree) Close() {
 	}
 }
 
+// Nodes returns the nodes of the tree, as ParseSourceAST returns them for
+// source, the text the tree was parsed from.
+func (t *IncrementalTree) Nodes(source string) []ASTNode {
+	if t == nil || t.tree == nil {
+		return nil
+	}
+	root := t.tree.RootNode()
+	if root == nil {
+		return nil
+	}
+	lineMap := NewLineMap(source)
+	kinds := make(map[uint16]string)
+	var out []ASTNode
+	for i, count := uint(0), root.NamedChildCount(); i < count; i++ {
+		out = append(out, treeSitterASTNode(root.NamedChild(i), source, lineMap, kinds))
+	}
+	return out
+}
+
 // ParseSourceIncremental parses source using a copy of previous when possible.
 // The caller retains ownership of previous and must close the returned tree.
 func (p *Parser) ParseSourceIncremental(path, source string, previous *IncrementalTree) (File, *IncrementalTree) {

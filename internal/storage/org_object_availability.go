@@ -257,7 +257,7 @@ func ProjectObjectState(definition ObjectDefinition) ObjectState {
 	if definition.APIName == businessLicenseApplicationObject {
 		definition, _ = definition.withProjectSchemaDeclaration(true)
 	}
-	return ObjectState{Definition: definition, Records: make(map[ID]Record)}
+	return NewObjectState(definition)
 }
 
 // WithProjectSchemaProvenance reconciles an installed definition's explicit

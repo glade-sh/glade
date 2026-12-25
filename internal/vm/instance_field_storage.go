@@ -62,13 +62,27 @@ func (vm *VM) instanceFieldStorageName(receiverType, owner string, field Field) 
 	if !plainInstanceField(field) || owner == "" || name == "" || strings.EqualFold(receiverType, owner) {
 		return name
 	}
+	ctx := vm.typeContextHere()
+	if ctx == nil {
+		return vm.instanceFieldSlot(receiverType, owner, name)
+	}
+	slot := fieldSlot{receiverType, owner, name}
+	if held, ok := ctx.scope.slots[slot]; ok && !typeContextVerify {
+		return held
+	}
+	return remember(vm, ctx, &ctx.scope.slots, slot, vm.instanceFieldSlot(receiverType, owner, name))
+}
+
+// instanceFieldSlot walks from the receiver's class to the owner. A plain field
+// of the same name on the way hides the owner's, which then has its own slot.
+func (vm *VM) instanceFieldSlot(receiverType, owner, name string) string {
 	hidden := false
 	for receiverType != "" {
 		class, ok := vm.lookupClass(receiverType)
 		if !ok {
 			break
 		}
-		if strings.EqualFold(runtimeClassName(class), owner) {
+		if strings.EqualFold(class.runtimeName(), owner) {
 			if hidden {
 				return inheritedInstanceFieldStoragePrefix + owner + ":" + name
 			}

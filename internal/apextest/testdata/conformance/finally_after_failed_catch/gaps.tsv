@@ -1,0 +1,2 @@
+id	line	apis	native	glade
+FinAsyncT.triggers	before error	50.0 62.0 67.0 68.0	finally; out System.DmlException CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY second rows 1; saved 0	finally; out System.DmlException FIELD_CUSTOM_VALIDATION_EXCEPTION refused rows 1; saved 0

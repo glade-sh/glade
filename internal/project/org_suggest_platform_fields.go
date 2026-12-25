@@ -17,6 +17,12 @@ var (
 	setupDatabaseQueryRE = newSetupRegexp(`(?i)\bDatabase\s*\.\s*(?:query|queryWithBinds|getQueryLocator|getQueryLocatorWithBinds|countQuery|countQueryWithBinds)\s*\(\s*('(?:\\.|[^'\\])*')`)
 )
 
+// setupFieldUse is what a file holds of a field, whatever object it belongs to.
+type setupFieldUse struct {
+	assignment       *regexp.Regexp
+	dotted, assigned bool
+}
+
 // Labels and local declarations are not field usage. Require a typed platform
 // receiver, a schema reference, a constructor field, or an executed query.
 func matchesPlatformFieldFeature(rule featureEvidence, source string, metadata bool) bool {
@@ -43,20 +49,31 @@ func (scan *setupEvidenceScan) platform(rule featureEvidence) bool {
 			// Include type names in schema lookups, which are string arguments.
 			for _, object := range setupIdentifierRE.get().FindAllString(source, -1) {
 				key := strings.ToLower(object)
-				if currencyObjectRE.get().MatchString(object) && !seen[key] {
-					objects = append(objects, object)
-					seen[key] = true
+				if _, known := seen[key]; !known {
+					if seen[key] = currencyObjectRE.get().MatchString(object); seen[key] {
+						objects = append(objects, object)
+					}
 				}
 			}
 		}
+		uses := map[string]setupFieldUse{}
 		for _, object := range objects {
 			objectField := field
 			if rule.feature == "PersonAccounts" && strings.EqualFold(object, "Contact") {
 				objectField = `IsPersonAccount`
 			}
 			fields := objectField + `\b|(?:get|put)\s*\(\s*'` + objectField + `'`
-			assignment := regexp.MustCompile(`(?i)\b` + objectField + `\s*=`)
-			if typedSetupFieldEvidence(source, code, regexp.QuoteMeta(object), fields) || setupConstructorEvidence(source, code, regexp.QuoteMeta(object), assignment) {
+			// A use needs the field behind a dot, a constructor needs it in front
+			// of an equals sign, whatever the object is. Look for that once.
+			seenField, looked := uses[objectField]
+			if !looked {
+				seenField = setupFieldUse{assignment: regexp.MustCompile(`(?i)\b` + objectField + `\s*=`)}
+				seenField.dotted = regexp.MustCompile(`(?i)\.\s*(?:` + fields + `)`).MatchString(source)
+				seenField.assigned = seenField.assignment.MatchString(code)
+				uses[objectField] = seenField
+			}
+			if seenField.dotted && typedSetupFieldEvidence(source, code, regexp.QuoteMeta(object), fields) ||
+				seenField.assigned && setupConstructorEvidence(source, code, regexp.QuoteMeta(object), seenField.assignment) {
 				return true
 			}
 		}

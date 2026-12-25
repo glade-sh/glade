@@ -65,12 +65,14 @@ func (t RecordsToken) Valid() bool { return t.clock != nil }
 
 // RecordsToken returns the current token of the record map. It reports false
 // when the object has no clock, as a struct literal or a decoded snapshot does
-// until it is cloned or its map is replaced through SetRecords. An unversioned
-// object must not be cached.
+// until TrackRecords gives it one. An unversioned object must not be cached.
 func (o ObjectState) RecordsToken() (RecordsToken, bool) {
 	clock := clockOf(o.recordsClock)
 	if clock == nil {
 		return RecordsToken{}, false
+	}
+	if verifyRecordsTokens {
+		o.verifyRecords(clock)
 	}
 	return RecordsToken{clock: o.recordsClock, version: clock.version.Load()}, true
 }
@@ -82,6 +84,34 @@ func (o ObjectState) RecordsVersion() uint64 {
 		return clock.version.Load()
 	}
 	return 0
+}
+
+// NewObjectState returns a table without rows for a definition. Its writes are
+// counted from the first one on. Code outside the tests builds every table with
+// rows through it; a repoguard test rejects a literal with a record map.
+func NewObjectState(definition ObjectDefinition) ObjectState {
+	state := ObjectState{Definition: definition}
+	state.adoptRecords(make(map[ID]Record))
+	return state
+}
+
+// TrackRecords starts to count the writes of a table that has rows and no
+// counter, such as one read from a snapshot. The caller holds the only copy of
+// the object state: a write through another copy would not be counted.
+func (o *ObjectState) TrackRecords() {
+	if o.Records != nil && o.recordsClock == nil {
+		o.recordsClock = newRecordsClock()
+	}
+}
+
+// TrackOrgRecords does so for every table of an org.
+func TrackOrgRecords(org *OrgState) {
+	for name, state := range org.Objects {
+		if state.Records != nil && state.recordsClock == nil {
+			state.TrackRecords()
+			org.Objects[name] = state
+		}
+	}
 }
 
 // The methods below are the only code that may write ObjectState.Records.

@@ -1,0 +1,445 @@
+id	line	apis	native	glade
+HitT.called1Own	1 called method	50.0 62.0	174	164
+HitT.called1Own	1 called method	67.0 68.0	179	169
+HitT.called1Own	after	50.0 62.0	219	209
+HitT.called1Own	after	67.0 68.0	224	214
+HitT.called1Own	before the save, the list	50.0 62.0 67.0 68.0	166	156
+HitT.called200Own	1 called method	50.0 62.0	27528	27518
+HitT.called200Own	1 called method	67.0 68.0	27533	27523
+HitT.called200Own	after	50.0 62.0	27573	27563
+HitT.called200Own	after	67.0 68.0	27578	27568
+HitT.called200Own	before the save, the list	50.0 62.0 67.0 68.0	27520	27510
+HitT.handed1Own	1 method with the list	50.0 62.0	174	164
+HitT.handed1Own	1 method with the list	67.0 68.0	179	169
+HitT.handed1Own	after	50.0 62.0	226	216
+HitT.handed1Own	after	67.0 68.0	231	221
+HitT.handed1Own	before the save, the list	50.0 62.0 67.0 68.0	166	156
+HitT.handed200Own	1 method with the list	50.0 62.0	27528	27518
+HitT.handed200Own	1 method with the list	67.0 68.0	27533	27523
+HitT.handed200Own	after	50.0 62.0	27580	27570
+HitT.handed200Own	after	67.0 68.0	27585	27575
+HitT.handed200Own	before the save, the list	50.0 62.0 67.0 68.0	27520	27510
+HitT.held1Own	1 b1	67.0 68.0	276	237
+HitT.held1Own	1 b1	50.0 62.0	286	232
+HitT.held1Own	2 a1	67.0 68.0	322	958
+HitT.held1Own	2 a1	50.0 62.0	332	953
+HitT.held1Own	after	50.0 62.0	250	240
+HitT.held1Own	after	67.0 68.0	255	245
+HitT.held1Own	before the save, the list	50.0 62.0 67.0 68.0	166	156
+HitT.held1Same	1 b1	67.0 68.0	216	177
+HitT.held1Same	1 b1	50.0 62.0	226	172
+HitT.held1Same	2 a1	67.0 68.0	262	898
+HitT.held1Same	2 a1	50.0 62.0	272	893
+HitT.held1Same	after	50.0 62.0	191	181
+HitT.held1Same	after	67.0 68.0	196	186
+HitT.held1Same	before the save, the list	50.0 62.0 67.0 68.0	107	97
+HitT.held200Own	1 b200	67.0 68.0	29222	103211
+HitT.held200Own	1 b200	50.0 62.0	29232	103206
+HitT.held200Own	2 a200	67.0 68.0	32852	233881
+HitT.held200Own	2 a200	50.0 62.0	32862	233876
+HitT.held200Own	after	50.0 62.0	32384	32374
+HitT.held200Own	after	67.0 68.0	32389	32379
+HitT.held200Own	before the save, the list	50.0 62.0 67.0 68.0	27520	27510
+HitT.held200Same	1 b200	67.0 68.0	17421	83251
+HitT.held200Same	1 b200	50.0 62.0	17431	83246
+HitT.held200Same	2 a200	67.0 68.0	21051	213921
+HitT.held200Same	2 a200	50.0 62.0	21061	213916
+HitT.held200Same	after	50.0 62.0	20584	20574
+HitT.held200Same	after	67.0 68.0	20589	20579
+HitT.held200Same	before the save, the list	50.0 62.0 67.0 68.0	15720	15710
+HitT.held201Own	1 b200	67.0 68.0	29360	103612
+HitT.held201Own	1 b200	50.0 62.0	29370	103607
+HitT.held201Own	2 a200	67.0 68.0	32990	234282
+HitT.held201Own	2 a200	50.0 62.0	33000	234277
+HitT.held201Own	3 b1	67.0 68.0	27808	139594
+HitT.held201Own	3 b1	50.0 62.0	27818	139589
+HitT.held201Own	4 a1	67.0 68.0	27854	140290
+HitT.held201Own	4 a1	50.0 62.0	27864	140285
+HitT.held201Own	after	50.0 62.0	32582	32572
+HitT.held201Own	after	67.0 68.0	32587	32577
+HitT.held201Own	before the save, the list	50.0 62.0 67.0 68.0	27658	27648
+HitT.held201Same	1 b200	67.0 68.0	17500	83552
+HitT.held201Same	1 b200	50.0 62.0	17510	83547
+HitT.held201Same	2 a200	67.0 68.0	21130	214222
+HitT.held201Same	2 a200	50.0 62.0	21140	214217
+HitT.held201Same	3 b1	67.0 68.0	15948	119534
+HitT.held201Same	3 b1	50.0 62.0	15958	119529
+HitT.held201Same	4 a1	67.0 68.0	15994	120230
+HitT.held201Same	4 a1	50.0 62.0	16004	120225
+HitT.held201Same	after	50.0 62.0	20723	20713
+HitT.held201Same	after	67.0 68.0	20728	20718
+HitT.held201Same	before the save, the list	50.0 62.0 67.0 68.0	15799	15789
+HitT.held401Own	1 b200	67.0 68.0	56960	183812
+HitT.held401Own	1 b200	50.0 62.0	56970	183807
+HitT.held401Own	2 a200	67.0 68.0	60590	314482
+HitT.held401Own	2 a200	50.0 62.0	60600	314477
+HitT.held401Own	3 b200	67.0 68.0	57000	243077
+HitT.held401Own	3 b200	50.0 62.0	57010	243072
+HitT.held401Own	4 a200	67.0 68.0	60630	373722
+HitT.held401Own	4 a200	50.0 62.0	60640	373717
+HitT.held401Own	5 b1	67.0 68.0	55448	279034
+HitT.held401Own	5 b1	50.0 62.0	55458	279029
+HitT.held401Own	6 a1	67.0 68.0	55494	279730
+HitT.held401Own	6 a1	50.0 62.0	55504	279725
+HitT.held401Own	after	50.0 62.0	65022	65012
+HitT.held401Own	after	67.0 68.0	65027	65017
+HitT.held401Own	before the save, the list	50.0 62.0 67.0 68.0	55258	55248
+HitT.insert1Own	1 b1	67.0 68.0	134	-63
+HitT.insert1Own	1 b1	50.0 62.0	144	-68
+HitT.insert1Own	2 a1	67.0 68.0	180	370
+HitT.insert1Own	2 a1	50.0 62.0	190	365
+HitT.insert1Own	after	50.0 62.0	250	240
+HitT.insert1Own	after	67.0 68.0	255	245
+HitT.insert1Own	before the save, the list	50.0 62.0 67.0 68.0	166	156
+HitT.insert1Same	1 b1	67.0 68.0	133	-123
+HitT.insert1Same	1 b1	50.0 62.0	143	-128
+HitT.insert1Same	2 a1	67.0 68.0	179	310
+HitT.insert1Same	2 a1	50.0 62.0	189	305
+HitT.insert1Same	after	50.0 62.0	191	181
+HitT.insert1Same	after	67.0 68.0	196	186
+HitT.insert1Same	before the save, the list	50.0 62.0 67.0 68.0	107	97
+HitT.insert200Own	1 b200	67.0 68.0	1726	44405
+HitT.insert200Own	1 b200	50.0 62.0	1736	44400
+HitT.insert200Own	2 a200	67.0 68.0	5356	118868
+HitT.insert200Own	2 a200	50.0 62.0	5366	118863
+HitT.insert200Own	after	50.0 62.0	32384	32374
+HitT.insert200Own	after	67.0 68.0	32389	32379
+HitT.insert200Own	before the save, the list	50.0 62.0 67.0 68.0	27520	27510
+HitT.insert200Same	1 b200	67.0 68.0	1725	24445
+HitT.insert200Same	1 b200	50.0 62.0	1735	24440
+HitT.insert200Same	2 a200	67.0 68.0	5355	98908
+HitT.insert200Same	2 a200	50.0 62.0	5365	98903
+HitT.insert200Same	after	50.0 62.0	20584	20574
+HitT.insert200Same	after	67.0 68.0	20589	20579
+HitT.insert200Same	before the save, the list	50.0 62.0 67.0 68.0	15720	15710
+HitT.insert201None	1 b200	67.0 68.0	1725	21404
+HitT.insert201None	1 b200	50.0 62.0	1735	21399
+HitT.insert201None	2 a200	67.0 68.0	5355	95867
+HitT.insert201None	2 a200	50.0 62.0	5365	95862
+HitT.insert201None	3 b1	67.0 68.0	173	-137
+HitT.insert201None	3 b1	50.0 62.0	183	-142
+HitT.insert201None	4 a1	67.0 68.0	219	296
+HitT.insert201None	4 a1	50.0 62.0	229	291
+HitT.insert201None	after	50.0 62.0	9467	9457
+HitT.insert201None	after	67.0 68.0	9472	9462
+HitT.insert201None	before the save, the list	50.0 62.0 67.0 68.0	4543	4533
+HitT.insert201Own	1 b200	67.0 68.0	1726	44405
+HitT.insert201Own	1 b200	50.0 62.0	1736	44400
+HitT.insert201Own	2 a200	67.0 68.0	5356	118868
+HitT.insert201Own	2 a200	50.0 62.0	5366	118863
+HitT.insert201Own	3 b1	67.0 68.0	174	-21
+HitT.insert201Own	3 b1	50.0 62.0	184	-26
+HitT.insert201Own	4 a1	67.0 68.0	220	412
+HitT.insert201Own	4 a1	50.0 62.0	230	407
+HitT.insert201Own	after	50.0 62.0	32582	32572
+HitT.insert201Own	after	67.0 68.0	32587	32577
+HitT.insert201Own	before the save, the list	50.0 62.0 67.0 68.0	27658	27648
+HitT.insert201Same	1 b200	67.0 68.0	1725	24445
+HitT.insert201Same	1 b200	50.0 62.0	1735	24440
+HitT.insert201Same	2 a200	67.0 68.0	5355	98908
+HitT.insert201Same	2 a200	50.0 62.0	5365	98903
+HitT.insert201Same	3 b1	67.0 68.0	173	-81
+HitT.insert201Same	3 b1	50.0 62.0	183	-86
+HitT.insert201Same	4 a1	67.0 68.0	219	352
+HitT.insert201Same	4 a1	50.0 62.0	229	347
+HitT.insert201Same	after	50.0 62.0	20723	20713
+HitT.insert201Same	after	67.0 68.0	20728	20718
+HitT.insert201Same	before the save, the list	50.0 62.0 67.0 68.0	15799	15789
+HitT.insert401Own	1 b200	67.0 68.0	1726	44405
+HitT.insert401Own	1 b200	50.0 62.0	1736	44400
+HitT.insert401Own	2 a200	67.0 68.0	5356	118868
+HitT.insert401Own	2 a200	50.0 62.0	5366	118863
+HitT.insert401Own	3 b200	67.0 68.0	1766	44555
+HitT.insert401Own	3 b200	50.0 62.0	1776	44550
+HitT.insert401Own	4 a200	67.0 68.0	5396	119018
+HitT.insert401Own	4 a200	50.0 62.0	5406	119013
+HitT.insert401Own	5 b1	67.0 68.0	214	19
+HitT.insert401Own	5 b1	50.0 62.0	224	14
+HitT.insert401Own	6 a1	67.0 68.0	260	452
+HitT.insert401Own	6 a1	50.0 62.0	270	447
+HitT.insert401Own	after	50.0 62.0	65022	65012
+HitT.insert401Own	after	67.0 68.0	65027	65017
+HitT.insert401Own	before the save, the list	50.0 62.0 67.0 68.0	55258	55248
+HitT.insert401Same	1 b200	67.0 68.0	1725	24445
+HitT.insert401Same	1 b200	50.0 62.0	1735	24440
+HitT.insert401Same	2 a200	67.0 68.0	5355	98908
+HitT.insert401Same	2 a200	50.0 62.0	5365	98903
+HitT.insert401Same	3 b200	67.0 68.0	1765	24595
+HitT.insert401Same	3 b200	50.0 62.0	1775	24590
+HitT.insert401Same	4 a200	67.0 68.0	5395	99058
+HitT.insert401Same	4 a200	50.0 62.0	5405	99053
+HitT.insert401Same	5 b1	67.0 68.0	213	-41
+HitT.insert401Same	5 b1	50.0 62.0	223	-46
+HitT.insert401Same	6 a1	67.0 68.0	259	392
+HitT.insert401Same	6 a1	50.0 62.0	269	387
+HitT.insert401Same	after	50.0 62.0	41363	41353
+HitT.insert401Same	after	67.0 68.0	41368	41358
+HitT.insert401Same	before the save, the list	50.0 62.0 67.0 68.0	31599	31589
+HitT.partial1Own	1 b1	67.0 68.0	133	-64
+HitT.partial1Own	1 b1	50.0 62.0	143	-69
+HitT.partial1Own	2 a1	67.0 68.0	179	369
+HitT.partial1Own	2 a1	50.0 62.0	189	364
+HitT.partial1Own	after	50.0 62.0	250	240
+HitT.partial1Own	after	67.0 68.0	255	245
+HitT.partial1Own	before the save, the list	50.0 62.0 67.0 68.0	166	156
+HitT.partial1Same	1 b1	67.0 68.0	132	-124
+HitT.partial1Same	1 b1	50.0 62.0	142	-129
+HitT.partial1Same	2 a1	67.0 68.0	178	309
+HitT.partial1Same	2 a1	50.0 62.0	188	304
+HitT.partial1Same	after	50.0 62.0	191	181
+HitT.partial1Same	after	67.0 68.0	196	186
+HitT.partial1Same	before the save, the list	50.0 62.0 67.0 68.0	107	97
+HitT.partial200Own	1 b200	67.0 68.0	1725	44404
+HitT.partial200Own	1 b200	50.0 62.0	1735	44399
+HitT.partial200Own	2 a200	67.0 68.0	5355	118867
+HitT.partial200Own	2 a200	50.0 62.0	5365	118862
+HitT.partial200Own	after	50.0 62.0	32384	32374
+HitT.partial200Own	after	67.0 68.0	32389	32379
+HitT.partial200Own	before the save, the list	50.0 62.0 67.0 68.0	27520	27510
+HitT.partial200Same	1 b200	67.0 68.0	1724	24444
+HitT.partial200Same	1 b200	50.0 62.0	1734	24439
+HitT.partial200Same	2 a200	67.0 68.0	5354	98907
+HitT.partial200Same	2 a200	50.0 62.0	5364	98902
+HitT.partial200Same	after	50.0 62.0	20584	20574
+HitT.partial200Same	after	67.0 68.0	20589	20579
+HitT.partial200Same	before the save, the list	50.0 62.0 67.0 68.0	15720	15710
+HitT.partial201Own	1 b200	67.0 68.0	1725	44404
+HitT.partial201Own	1 b200	50.0 62.0	1735	44399
+HitT.partial201Own	2 a200	67.0 68.0	5355	118867
+HitT.partial201Own	2 a200	50.0 62.0	5365	118862
+HitT.partial201Own	3 b1	67.0 68.0	173	-22
+HitT.partial201Own	3 b1	50.0 62.0	183	-27
+HitT.partial201Own	4 a1	67.0 68.0	219	411
+HitT.partial201Own	4 a1	50.0 62.0	229	406
+HitT.partial201Own	after	50.0 62.0	32582	32572
+HitT.partial201Own	after	67.0 68.0	32587	32577
+HitT.partial201Own	before the save, the list	50.0 62.0 67.0 68.0	27658	27648
+HitT.partial201Same	1 b200	67.0 68.0	1724	24444
+HitT.partial201Same	1 b200	50.0 62.0	1734	24439
+HitT.partial201Same	2 a200	67.0 68.0	5354	98907
+HitT.partial201Same	2 a200	50.0 62.0	5364	98902
+HitT.partial201Same	3 b1	67.0 68.0	172	-82
+HitT.partial201Same	3 b1	50.0 62.0	182	-87
+HitT.partial201Same	4 a1	67.0 68.0	218	351
+HitT.partial201Same	4 a1	50.0 62.0	228	346
+HitT.partial201Same	after	50.0 62.0	20723	20713
+HitT.partial201Same	after	67.0 68.0	20728	20718
+HitT.partial201Same	before the save, the list	50.0 62.0 67.0 68.0	15799	15789
+HitT.refused1Own	1 b1	67.0 68.0	133	-64
+HitT.refused1Own	1 b1	50.0 62.0	143	-69
+HitT.refused1Own	after	50.0 62.0	208	198
+HitT.refused1Own	after	67.0 68.0	213	203
+HitT.refused1Own	before the save, the list	50.0 62.0 67.0 68.0	166	156
+HitT.refused1Same	1 b1	67.0 68.0	132	-124
+HitT.refused1Same	1 b1	50.0 62.0	142	-129
+HitT.refused1Same	after	50.0 62.0	149	139
+HitT.refused1Same	after	67.0 68.0	154	144
+HitT.refused1Same	before the save, the list	50.0 62.0 67.0 68.0	107	97
+HitT.refused200Own	1 b200	67.0 68.0	1725	44404
+HitT.refused200Own	1 b200	50.0 62.0	1735	44399
+HitT.refused200Own	2 a199	67.0 68.0	5329	118273
+HitT.refused200Own	2 a199	50.0 62.0	5339	118268
+HitT.refused200Own	3 b199	67.0 68.0	1757	44222
+HitT.refused200Own	3 b199	50.0 62.0	1767	44217
+HitT.refused200Own	4 a199	67.0 68.0	5369	118313
+HitT.refused200Own	4 a199	50.0 62.0	5379	118308
+HitT.refused200Own	after	50.0 62.0	32400	32390
+HitT.refused200Own	after	67.0 68.0	32405	32395
+HitT.refused200Own	before the save, the list	50.0 62.0 67.0 68.0	27520	27510
+HitT.refused200Same	1 b200	67.0 68.0	1724	24444
+HitT.refused200Same	1 b200	50.0 62.0	1734	24439
+HitT.refused200Same	2 a199	67.0 68.0	5328	98413
+HitT.refused200Same	2 a199	50.0 62.0	5338	98408
+HitT.refused200Same	3 b199	67.0 68.0	1756	24362
+HitT.refused200Same	3 b199	50.0 62.0	1766	24357
+HitT.refused200Same	4 a199	67.0 68.0	5368	98453
+HitT.refused200Same	4 a199	50.0 62.0	5378	98448
+HitT.refused200Same	after	50.0 62.0	20600	20590
+HitT.refused200Same	after	67.0 68.0	20605	20595
+HitT.refused200Same	before the save, the list	50.0 62.0 67.0 68.0	15720	15710
+HitT.refused201Own	1 b200	67.0 68.0	1725	44404
+HitT.refused201Own	1 b200	50.0 62.0	1735	44399
+HitT.refused201Own	2 a199	67.0 68.0	5329	118273
+HitT.refused201Own	2 a199	50.0 62.0	5339	118268
+HitT.refused201Own	3 b199	67.0 68.0	1757	44222
+HitT.refused201Own	3 b199	50.0 62.0	1767	44217
+HitT.refused201Own	4 a199	67.0 68.0	5369	118313
+HitT.refused201Own	4 a199	50.0 62.0	5379	118308
+HitT.refused201Own	5 b1	67.0 68.0	213	18
+HitT.refused201Own	5 b1	50.0 62.0	223	13
+HitT.refused201Own	6 a1	67.0 68.0	259	451
+HitT.refused201Own	6 a1	50.0 62.0	269	446
+HitT.refused201Own	after	50.0 62.0	32598	32588
+HitT.refused201Own	after	67.0 68.0	32603	32593
+HitT.refused201Own	before the save, the list	50.0 62.0 67.0 68.0	27658	27648
+HitT.refused201Same	1 b200	67.0 68.0	1724	24444
+HitT.refused201Same	1 b200	50.0 62.0	1734	24439
+HitT.refused201Same	2 a199	67.0 68.0	5328	98413
+HitT.refused201Same	2 a199	50.0 62.0	5338	98408
+HitT.refused201Same	3 b199	67.0 68.0	1756	24362
+HitT.refused201Same	3 b199	50.0 62.0	1766	24357
+HitT.refused201Same	4 a199	67.0 68.0	5368	98453
+HitT.refused201Same	4 a199	50.0 62.0	5378	98448
+HitT.refused201Same	5 b1	67.0 68.0	212	-42
+HitT.refused201Same	5 b1	50.0 62.0	222	-47
+HitT.refused201Same	6 a1	67.0 68.0	258	391
+HitT.refused201Same	6 a1	50.0 62.0	268	386
+HitT.refused201Same	after	50.0 62.0	20739	20729
+HitT.refused201Same	after	67.0 68.0	20744	20734
+HitT.refused201Same	before the save, the list	50.0 62.0 67.0 68.0	15799	15789
+HitT.unheld1Own	1 b1	67.0 68.0	140	-57
+HitT.unheld1Own	1 b1	50.0 62.0	150	-62
+HitT.unheld1Own	2 a1	67.0 68.0	186	376
+HitT.unheld1Own	2 a1	50.0 62.0	196	371
+HitT.unheld1Own	after	50.0 62.0	86	76
+HitT.unheld1Own	after	67.0 68.0	91	81
+HitT.unheld1Own	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.unheld1Same	1 b1	67.0 68.0	139	-117
+HitT.unheld1Same	1 b1	50.0 62.0	149	-122
+HitT.unheld1Same	2 a1	67.0 68.0	185	316
+HitT.unheld1Same	2 a1	50.0 62.0	195	311
+HitT.unheld1Same	after	50.0 62.0	86	76
+HitT.unheld1Same	after	67.0 68.0	91	81
+HitT.unheld1Same	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.unheld200Own	1 b200	67.0 68.0	1732	44411
+HitT.unheld200Own	1 b200	50.0 62.0	1742	44406
+HitT.unheld200Own	2 a200	67.0 68.0	5362	118874
+HitT.unheld200Own	2 a200	50.0 62.0	5372	118869
+HitT.unheld200Own	after	50.0 62.0	90	80
+HitT.unheld200Own	after	67.0 68.0	95	85
+HitT.unheld200Own	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.unheld200Same	1 b200	67.0 68.0	1731	24451
+HitT.unheld200Same	1 b200	50.0 62.0	1741	24446
+HitT.unheld200Same	2 a200	67.0 68.0	5361	98914
+HitT.unheld200Same	2 a200	50.0 62.0	5371	98909
+HitT.unheld200Same	after	50.0 62.0	90	80
+HitT.unheld200Same	after	67.0 68.0	95	85
+HitT.unheld200Same	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.unheld201None	1 b200	67.0 68.0	1731	21410
+HitT.unheld201None	1 b200	50.0 62.0	1741	21405
+HitT.unheld201None	2 a200	67.0 68.0	5361	95873
+HitT.unheld201None	2 a200	50.0 62.0	5371	95868
+HitT.unheld201None	3 b1	67.0 68.0	179	-131
+HitT.unheld201None	3 b1	50.0 62.0	189	-136
+HitT.unheld201None	4 a1	67.0 68.0	225	302
+HitT.unheld201None	4 a1	50.0 62.0	235	297
+HitT.unheld201None	after	50.0 62.0	126	116
+HitT.unheld201None	after	67.0 68.0	131	121
+HitT.unheld201None	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.unheld201Own	1 b200	67.0 68.0	1732	44411
+HitT.unheld201Own	1 b200	50.0 62.0	1742	44406
+HitT.unheld201Own	2 a200	67.0 68.0	5362	118874
+HitT.unheld201Own	2 a200	50.0 62.0	5372	118869
+HitT.unheld201Own	3 b1	67.0 68.0	180	-15
+HitT.unheld201Own	3 b1	50.0 62.0	190	-20
+HitT.unheld201Own	4 a1	67.0 68.0	226	418
+HitT.unheld201Own	4 a1	50.0 62.0	236	413
+HitT.unheld201Own	after	50.0 62.0	126	116
+HitT.unheld201Own	after	67.0 68.0	131	121
+HitT.unheld201Own	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.unheld201Same	1 b200	67.0 68.0	1731	24451
+HitT.unheld201Same	1 b200	50.0 62.0	1741	24446
+HitT.unheld201Same	2 a200	67.0 68.0	5361	98914
+HitT.unheld201Same	2 a200	50.0 62.0	5371	98909
+HitT.unheld201Same	3 b1	67.0 68.0	179	-75
+HitT.unheld201Same	3 b1	50.0 62.0	189	-80
+HitT.unheld201Same	4 a1	67.0 68.0	225	358
+HitT.unheld201Same	4 a1	50.0 62.0	235	353
+HitT.unheld201Same	after	50.0 62.0	126	116
+HitT.unheld201Same	after	67.0 68.0	131	121
+HitT.unheld201Same	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.unheld401Own	1 b200	67.0 68.0	1732	44411
+HitT.unheld401Own	1 b200	50.0 62.0	1742	44406
+HitT.unheld401Own	2 a200	67.0 68.0	5362	118874
+HitT.unheld401Own	2 a200	50.0 62.0	5372	118869
+HitT.unheld401Own	3 b200	67.0 68.0	1772	44561
+HitT.unheld401Own	3 b200	50.0 62.0	1782	44556
+HitT.unheld401Own	4 a200	67.0 68.0	5402	119024
+HitT.unheld401Own	4 a200	50.0 62.0	5412	119019
+HitT.unheld401Own	5 b1	67.0 68.0	220	25
+HitT.unheld401Own	5 b1	50.0 62.0	230	20
+HitT.unheld401Own	6 a1	67.0 68.0	266	458
+HitT.unheld401Own	6 a1	50.0 62.0	276	453
+HitT.unheld401Own	after	50.0 62.0	166	156
+HitT.unheld401Own	after	67.0 68.0	171	161
+HitT.unheld401Own	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.unheld401Same	1 b200	67.0 68.0	1731	24451
+HitT.unheld401Same	1 b200	50.0 62.0	1741	24446
+HitT.unheld401Same	2 a200	67.0 68.0	5361	98914
+HitT.unheld401Same	2 a200	50.0 62.0	5371	98909
+HitT.unheld401Same	3 b200	67.0 68.0	1771	24601
+HitT.unheld401Same	3 b200	50.0 62.0	1781	24596
+HitT.unheld401Same	4 a200	67.0 68.0	5401	99064
+HitT.unheld401Same	4 a200	50.0 62.0	5411	99059
+HitT.unheld401Same	5 b1	67.0 68.0	219	-35
+HitT.unheld401Same	5 b1	50.0 62.0	229	-40
+HitT.unheld401Same	6 a1	67.0 68.0	265	398
+HitT.unheld401Same	6 a1	50.0 62.0	275	393
+HitT.unheld401Same	after	50.0 62.0	166	156
+HitT.unheld401Same	after	67.0 68.0	171	161
+HitT.unheld401Same	before the save, the list	50.0 62.0 67.0 68.0	26	16
+HitT.update1Own	1 b1	67.0 68.0	209	830
+HitT.update1Own	1 b1	50.0 62.0	219	825
+HitT.update1Own	2 a1	67.0 68.0	223	868
+HitT.update1Own	2 a1	50.0 62.0	233	863
+HitT.update1Own	after	50.0 62.0	266	256
+HitT.update1Own	after	67.0 68.0	271	261
+HitT.update1Own	before the save, the list	50.0 62.0 67.0 68.0	206	196
+HitT.update1Same	1 b1	67.0 68.0	208	770
+HitT.update1Same	1 b1	50.0 62.0	218	765
+HitT.update1Same	2 a1	67.0 68.0	222	808
+HitT.update1Same	2 a1	50.0 62.0	232	803
+HitT.update1Same	after	50.0 62.0	207	197
+HitT.update1Same	after	67.0 68.0	212	202
+HitT.update1Same	before the save, the list	50.0 62.0 67.0 68.0	147	137
+HitT.update200Own	1 b200	67.0 68.0	11353	211264
+HitT.update200Own	1 b200	50.0 62.0	11363	211259
+HitT.update200Own	2 a200	67.0 68.0	10573	215284
+HitT.update200Own	2 a200	50.0 62.0	10583	215279
+HitT.update200Own	after	50.0 62.0	34788	34778
+HitT.update200Own	after	67.0 68.0	34793	34783
+HitT.update200Own	before the save, the list	50.0 62.0 67.0 68.0	34724	34714
+HitT.update200Same	1 b200	67.0 68.0	11352	191304
+HitT.update200Same	1 b200	50.0 62.0	11362	191299
+HitT.update200Same	2 a200	67.0 68.0	10572	195324
+HitT.update200Same	2 a200	50.0 62.0	10582	195319
+HitT.update200Same	after	50.0 62.0	22988	22978
+HitT.update200Same	after	67.0 68.0	22993	22983
+HitT.update200Same	before the save, the list	50.0 62.0 67.0 68.0	22924	22914
+HitT.update201Own	1 b200	67.0 68.0	11353	211264
+HitT.update201Own	1 b200	50.0 62.0	11363	211259
+HitT.update201Own	2 a200	67.0 68.0	10573	215284
+HitT.update201Own	2 a200	50.0 62.0	10583	215279
+HitT.update201Own	3 b1	67.0 68.0	249	872
+HitT.update201Own	3 b1	50.0 62.0	259	867
+HitT.update201Own	4 a1	67.0 68.0	263	910
+HitT.update201Own	4 a1	50.0 62.0	273	905
+HitT.update201Own	after	50.0 62.0	34998	34988
+HitT.update201Own	after	67.0 68.0	35003	34993
+HitT.update201Own	before the save, the list	50.0 62.0 67.0 68.0	34898	34888
+HitT.update201Same	1 b200	67.0 68.0	11352	191304
+HitT.update201Same	1 b200	50.0 62.0	11362	191299
+HitT.update201Same	2 a200	67.0 68.0	10572	195324
+HitT.update201Same	2 a200	50.0 62.0	10582	195319
+HitT.update201Same	3 b1	67.0 68.0	248	812
+HitT.update201Same	3 b1	50.0 62.0	258	807
+HitT.update201Same	4 a1	67.0 68.0	262	850
+HitT.update201Same	4 a1	50.0 62.0	272	845
+HitT.update201Same	after	50.0 62.0	23139	23129
+HitT.update201Same	after	67.0 68.0	23144	23134
+HitT.update201Same	before the save, the list	50.0 62.0 67.0 68.0	23039	23029
+HitT.update401Own	1 b200	67.0 68.0	11353	211264
+HitT.update401Own	1 b200	50.0 62.0	11363	211259
+HitT.update401Own	2 a200	67.0 68.0	10573	215284
+HitT.update401Own	2 a200	50.0 62.0	10583	215279
+HitT.update401Own	3 b200	67.0 68.0	11393	211414
+HitT.update401Own	3 b200	50.0 62.0	11403	211409
+HitT.update401Own	4 a200	67.0 68.0	10613	215434
+HitT.update401Own	4 a200	50.0 62.0	10623	215429
+HitT.update401Own	5 b1	67.0 68.0	289	912
+HitT.update401Own	5 b1	50.0 62.0	299	907
+HitT.update401Own	6 a1	67.0 68.0	303	950
+HitT.update401Own	6 a1	50.0 62.0	313	945
+HitT.update401Own	after	50.0 62.0	69838	69828
+HitT.update401Own	after	67.0 68.0	69843	69833
+HitT.update401Own	before the save, the list	50.0 62.0 67.0 68.0	69698	69688

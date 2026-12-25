@@ -45,7 +45,7 @@ func (vm *VM) webServiceCalloutBeginInvoke(args []Value, result *Result) (Value,
 		return Null, unsupportedCallError("WebServiceCallout.beginInvoke future type token")
 	}
 	futureType := typeValueText(args[2])
-	if !vm.typeMatches(futureType, "System.WebServiceCalloutFuture", make(map[string]bool)) {
+	if !vm.typeMatches(futureType, "System.WebServiceCalloutFuture", nil) {
 		if strings.EqualFold(strings.TrimPrefix(futureType, "System."), "String") {
 			return Null, newExceptionError("CalloutException", " Incompatible return type specified.")
 		}

@@ -26,7 +26,7 @@ func (vm *VM) enclosingClassLiteral(name string) (Value, bool, error) {
 				return Null, false, nil
 			}
 			next, _, _ := strings.Cut(name[dot+1:], ".")
-			if _, found := vm.lookupFieldInMap(class.StaticFields, next); found {
+			if _, found := vm.lookupClassStaticField(&class, next, false); found {
 				return Null, true, fmt.Errorf("Invalid type: %s", name)
 			}
 			for _, constant := range class.EnumValues {

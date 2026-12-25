@@ -1,0 +1,3 @@
+public class PlfMailFiles {
+    public static String run() { List<String> t = new List<String>(); Messaging.SingleEmailMessage m = new Messaging.SingleEmailMessage(); List<Messaging.EmailFileAttachment> files = new List<Messaging.EmailFileAttachment>{ new Messaging.EmailFileAttachment() }; m.setFileAttachments(files); files.add(new Messaging.EmailFileAttachment()); t.add('setThenChanged=' + (m.getFileAttachments().size())); m.getFileAttachments().add(new Messaging.EmailFileAttachment()); t.add('gotThenChanged=' + (m.getFileAttachments().size())); t.add('given=' + (files.size())); return String.join(t, ' '); }
+}

@@ -1433,15 +1433,32 @@ func PermissionAssignmentRequiresActivation(org *OrgState, assignment Record) bo
 // assignmentActivation returns the object and Id a session activates for an
 // assignment, and whether its grants need that.
 func assignmentActivation(org *OrgState, assignment Record) (object string, set ID, required bool) {
-	object = "PermissionSet"
+	object, _, row, ok := PermissionAssignmentActivationRow(org, assignment)
+	if !ok {
+		return object, "", false
+	}
+	flag, ok := row.GetField(ActivationRequiredField)
+	return object, row.ID, ok && ActivationRequired(flag)
+}
+
+// ActivationRequiredField marks a permission set or group whose grants apply
+// only in a session that activated it.
+const ActivationRequiredField = "HasActivationRequired"
+
+// ActivationRequired reads the value of ActivationRequiredField.
+func ActivationRequired(value Value) bool {
+	return value.Kind == ValueBoolean && value.Boolean
+}
+
+// PermissionAssignmentActivationRow returns the permission set or group row
+// whose ActivationRequiredField decides PermissionAssignmentRequiresActivation,
+// with the name of its object and the ID it is stored under.
+func PermissionAssignmentActivationRow(org *OrgState, assignment Record) (string, ID, Record, bool) {
+	object := "PermissionSet"
 	value, _ := assignment.GetField("PermissionSetId")
 	if group, ok := assignment.GetField("PermissionSetGroupId"); ok && permissionID(group) != "" {
 		object, value = "PermissionSetGroup", group
 	}
-	_, record, ok := LookupRecordByID(org.Objects[object].Records, permissionID(value))
-	if !ok {
-		return object, "", false
-	}
-	flag, ok := record.GetField("HasActivationRequired")
-	return object, record.ID, ok && flag.Kind == ValueBoolean && flag.Boolean
+	id, row, ok := LookupRecordByID(org.Objects[object].Records, permissionID(value))
+	return object, id, row, ok
 }

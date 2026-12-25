@@ -385,12 +385,13 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 	}
 	priorRecordBindType := vm.soqlRecordBindType
 	vm.soqlRecordBindType = ""
+	accessorRuns := vm.accessorRuns
 	queryText, err := expand(raw)
 	recordBindType := vm.soqlRecordBindType
 	vm.soqlRecordBindType = priorRecordBindType
 	if err != nil {
 		var thrown *apexThrowError
-		if errors.As(err, &thrown) {
+		if errors.As(err, &thrown) || vm.failedInApex(err, accessorRuns) {
 			return nil, err
 		}
 		return nil, newExceptionError("QueryException", fmt.Sprintf("%s in query %q", err.Error(), raw))
@@ -1174,6 +1175,7 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 	}
 	values := make([]Value, 0, len(result.Records))
 	convertRecord := vm.recordConverterForOrg(executeOrg)
+	var plans soqlRowPlans
 	for _, record := range result.Records {
 		if record.Object == dml.FlowOrchestrationStepInstanceObject {
 			defaultInline := ordinaryQuery && options.queryRoute == soqlInlineQuery && explicitMode == ""
@@ -1191,7 +1193,7 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 			value = vm.aggregateResultFromRecord(record, query)
 		}
 		if value.Kind == ValueObject {
-			vm.applySOQLRecordProjection(&value, record, query, executeOrg, childParents)
+			vm.applySOQLRecordProjection(&value, record, query, executeOrg, childParents, &plans)
 			if typeofOrder.object != "" {
 				typeofOrder.apply(value)
 			}
@@ -1368,65 +1370,12 @@ func orgWithoutQueryRecords(source *storage.OrgState, objectName string, hiddenI
 // A query view includes only its projection. Record conversion also serves DML
 // and may hydrate lookups; those stored fields are not selected by SOQL.
 // Expand FIELDS(STANDARD) against the schema used to execute the query.
-func (vm *VM) applySOQLRecordProjection(value *Value, record storage.Record, query soql.Query, queryOrg *storage.OrgState, childParents childParentProjection) {
+func (vm *VM) applySOQLRecordProjection(value *Value, record storage.Record, query soql.Query, queryOrg *storage.OrgState, childParents childParentProjection, plans *soqlRowPlans) {
 	if value == nil || value.Kind != ValueObject || query.Count || len(query.Aggregates) > 0 || len(query.GroupBy) > 0 {
 		return
 	}
-	fields := map[string]bool{"id": true}
-	var paths []string
-	for _, field := range query.Fields {
-		if strings.EqualFold(strings.TrimSpace(field), "FIELDS(STANDARD)") {
-			if queryOrg != nil {
-				if object, known := queryOrg.Objects[record.Object]; known {
-					if selected, err := query.ExpandFieldsFunctions(object.Definition, []string{field}); err == nil {
-						paths = storage.AppendOrderedStandardFields(paths, record.Object, selected)
-						continue
-					}
-				}
-			}
-			for selected := range record.Fields {
-				paths = append(paths, selected)
-			}
-		} else if strings.Contains(field, "(") {
-			paths = append(paths, selectedSOQLFunctionFields(field)...)
-		} else {
-			paths = append(paths, field)
-		}
-	}
-	for _, spec := range query.Typeofs {
-		fields[strings.ToLower(spec.Relationship)] = true
-		if lookup, ok := vm.parentRelationshipField(record.Object, spec.Relationship); ok {
-			fields[strings.ToLower(lookup)] = true
-		}
-		actual, parent, ok := objectFieldValue(*value, spec.Relationship)
-		if !ok || parent.Kind != ValueObject {
-			continue
-		}
-		vm.resolveSOQLParentRuntimeType(&parent, record.Object, spec.Relationship)
-		value.Fields[actual] = parent
-		selected := spec.Else
-		for name, branch := range spec.When {
-			if strings.EqualFold(name, parent.Type) {
-				selected = branch
-				break
-			}
-		}
-		paths = append(paths, spec.Relationship+".Id")
-		for _, field := range selected {
-			paths = append(paths, spec.Relationship+"."+field)
-		}
-	}
-	for _, field := range paths {
-		if strings.Contains(field, "(") {
-			for _, selected := range selectedSOQLFunctionFields(field) {
-				vm.addQueriedSObjectField(fields, record.Object, selected)
-			}
-			continue
-		}
-		vm.addQueriedSObjectField(fields, record.Object, field)
-	}
-	for _, child := range query.ChildQueries {
-		fields[strings.ToLower(child.Relationship)] = true
+	plan := plans.forRow(vm, value, record, query, queryOrg)
+	for index, child := range query.ChildQueries {
 		actual, rows, ok := objectFieldValue(*value, child.Relationship)
 		if !ok || rows.Kind != ValueList {
 			continue
@@ -1434,7 +1383,7 @@ func (vm *VM) applySOQLRecordProjection(value *Value, record storage.Record, que
 		for i := range rows.List {
 			for relationship, records := range record.Children {
 				if strings.EqualFold(relationship, child.Relationship) && i < len(records) {
-					vm.applySOQLRecordProjection(&rows.List[i], records[i], child.Query, queryOrg, childParentProjection{})
+					vm.applySOQLRecordProjection(&rows.List[i], records[i], child.Query, queryOrg, childParentProjection{}, plans.child(index))
 					// Reference fields supplied by the child projection include
 					// the native implicit parent lookup. The generic projection
 					// cleanup above removes unselected hydrated references, so
@@ -1454,110 +1403,32 @@ func (vm *VM) applySOQLRecordProjection(value *Value, record storage.Record, que
 		}
 		value.Fields[actual] = rows
 	}
-	selectedFields := queriedSObjectFieldsValue(record.Object, fields)
-	// Preserve the projection order for the record's Apex text, including
-	// the identity implicitly returned when it was not selected explicitly.
-	for _, path := range paths {
-		parts := splitSOQLRelationshipFieldPath(path)
-		if len(parts) == 0 {
+	value.Fields[sobjectQueriedFieldsField] = plan.marker(record.Object)
+	for _, field := range plan.addresses {
+		if _, existing, ok := objectFieldValue(*value, field.APIName); ok && existing.Kind != ValueNull {
 			continue
 		}
-		if len(parts) > 1 && vm.soqlFieldQualifierMatchesObject(record.Object, parts[0]) {
-			parts = parts[1:]
-		}
-		key := mapKey(String(strings.ToLower(parts[0])))
-		if !containsString(selectedFields.MapOrder, key) {
-			selectedFields.MapOrder = append(selectedFields.MapOrder, key)
-		}
-		if len(parts) > 1 {
-			// The lookup behind a parent path prints in the path's place
-			// (class-object-display UyDirect, UyCont).
-			lookup := strings.ToLower(parts[0])
-			if custom, ok := strings.CutSuffix(lookup, "__r"); ok {
-				lookup = custom + "__c"
-			} else {
-				lookup += "id"
-			}
-			if key := mapKey(String(lookup)); !containsString(selectedFields.MapOrder, key) {
-				selectedFields.MapOrder = append(selectedFields.MapOrder, key)
-			}
+		if address, ok := vm.sObjectCompoundAddressValue(*value, field.APIName); ok {
+			value.Fields[field.APIName] = address
 		}
 	}
-	for _, child := range query.ChildQueries {
-		selectedFields.MapOrder = append(selectedFields.MapOrder, mapKey(String(strings.ToLower(child.Relationship))))
-	}
-	idKey := mapKey(String("id"))
-	if !containsString(selectedFields.MapOrder, idKey) {
-		selectedFields.MapOrder = append(selectedFields.MapOrder, idKey)
-	}
-	value.Fields[sobjectQueriedFieldsField] = selectedFields
-	// Compound getters synthesize values from their components. Materialize
-	// selected addresses so serialization and populated maps see that same view.
-	for field := range fields {
-		_, definition, ok := vm.sObjectFieldDefinition(record.Object, field)
-		if !ok || definition.Type != storage.FieldAddress {
-			continue
-		}
-		if _, existing, ok := objectFieldValue(*value, definition.APIName); ok && existing.Kind != ValueNull {
-			continue
-		}
-		if address, ok := vm.sObjectCompoundAddressValue(*value, definition.APIName); ok {
-			value.Fields[definition.APIName] = address
-		}
-	}
-	vm.materializeJSONQueryLocations(value, record, fields)
+	vm.materializeJSONQueryLocations(value, record, plan.locations)
 	vm.applyJSONQueryFunctions(value, query.Fields)
 	for field := range value.Fields {
-		if isInternalSObjectField(field) || vm.queriedSObjectFieldsIncludes(*value, field) {
-			continue
-		}
-		// Restrict cleanup to lookup hydration; ordinary fields already come
-		// from the executor's projection, including FIELDS and function aliases.
-		if _, definition, ok := vm.sObjectFieldDefinition(record.Object, field); ok && definition.Type == storage.FieldReference {
+		if !isInternalSObjectField(field) && plan.leavesOut(vm, *value, record.Object, field) {
 			delete(value.Fields, field)
 		}
 	}
-	vm.markSOQLLoadedReferences(value, record)
-	for _, field := range paths {
-		if strings.Contains(field, "(") {
-			continue
-		}
-		parts := splitSOQLRelationshipFieldPath(field)
-		if len(parts) > 1 && !vm.soqlFieldQualifierMatchesObject(record.Object, parts[0]) {
-			vm.markQueriedParentRelationshipPath(value, record.Object, parts)
-		}
+	vm.markSOQLLoadedReferences(value, record, plan.loaded)
+	for _, parts := range plan.parents {
+		vm.markQueriedParentRelationshipPath(value, record.Object, parts)
 	}
-	jsonPaths := append([]string(nil), paths...)
 	typedParents := make(map[string]bool, len(query.Typeofs))
 	for _, spec := range query.Typeofs {
 		typedParents[strings.ToLower(spec.Relationship)] = true
 	}
-	// Expression aliases have slots after the implicit identity.
-	var aliases []string
-	for _, field := range query.Fields {
-		if alias, ok := parseSelectedFunctionAlias(field); ok {
-			aliases = append(aliases, alias.Alias)
-		}
-	}
-	if len(aliases) > 0 {
-		filtered := jsonPaths[:0]
-		for _, path := range jsonPaths {
-			isAlias := false
-			for _, alias := range aliases {
-				if strings.EqualFold(path, alias) {
-					isAlias = true
-					break
-				}
-			}
-			if !isAlias {
-				filtered = append(filtered, path)
-			}
-		}
-		jsonPaths = append(filtered, "Id")
-		jsonPaths = append(jsonPaths, aliases...)
-	}
-	vm.markJSONQueryProjection(value, jsonPaths, query.ChildQueries, typedParents)
-	vm.applyTestTaskOwnerProjection(value, jsonPaths, typedParents)
+	vm.markJSONQueryProjection(value, plan.jsonPaths, query.ChildQueries, typedParents)
+	vm.applyTestTaskOwnerProjection(value, plan.jsonPaths, typedParents)
 	vm.rememberHeapQueryRow(value, record, query)
 }
 
@@ -4501,13 +4372,18 @@ func (vm *VM) parseSOSLQuerySource(raw string, inline bool) (string, sosl.Query,
 		return "", sosl.Query{}, vm.soslParseError(originalErr)
 	}
 	if originalErr == nil && original.SearchBind != "" {
+		accessorRuns := vm.accessorRuns
 		value, lookupErr := vm.lookup(original.SearchBind)
+		if vm.failedInApex(lookupErr, accessorRuns) {
+			return "", sosl.Query{}, lookupErr
+		}
 		if lookupErr == nil && value.Kind == ValueNull {
 			return "", sosl.Query{}, newExceptionError("NullPointerException", "Attempt to de-reference a null object")
 		}
 	}
+	accessorRuns := vm.accessorRuns
 	queryText, err := vm.expandSOSLBinds(raw)
-	if vm.staticFailed(err) {
+	if vm.failedInApex(err, accessorRuns) {
 		return "", sosl.Query{}, err
 	}
 	if err != nil {
@@ -5979,17 +5855,22 @@ func (vm *VM) queriedSObjectFields(queryText string) map[string]bool {
 }
 
 func (vm *VM) addQueriedSObjectField(fields map[string]bool, objectName, field string) {
+	vm.visitQueriedSObjectField(objectName, field, func(name string) { fields[strings.ToLower(name)] = true })
+}
+
+// visitQueriedSObjectField names what the selection of a field makes readable.
+func (vm *VM) visitQueriedSObjectField(objectName, field string, add func(name string)) {
 	originalField := field
 	if dot := strings.IndexByte(field, '.'); dot >= 0 {
 		relationship := field[:dot]
 		qualifiedField := strings.TrimSpace(field[dot+1:])
 		if vm.soqlFieldQualifierMatchesObject(objectName, relationship) {
-			fields[strings.ToLower(originalField)] = true
+			add(originalField)
 			field = qualifiedField
 		} else {
-			fields[strings.ToLower(originalField)] = true
+			add(originalField)
 			if lookupField, ok := vm.parentRelationshipField(objectName, relationship); ok {
-				fields[strings.ToLower(lookupField)] = true
+				add(lookupField)
 			}
 			field = relationship
 		}
@@ -6001,7 +5882,7 @@ func (vm *VM) addQueriedSObjectField(fields map[string]bool, objectName, field s
 			}
 		}
 	}
-	fields[strings.ToLower(field)] = true
+	add(field)
 }
 
 func selectedSOQLFunctionFields(field string) []string {
@@ -6260,24 +6141,7 @@ func (vm *VM) parentRelationshipField(objectName, relationshipName string) (stri
 	if !ok {
 		return "", false
 	}
-	for _, relation := range object.Definition.Relations {
-		if vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) && strings.TrimSpace(relation.Field) != "" {
-			return relation.Field, true
-		}
-	}
-	for name, field := range object.Definition.Fields {
-		apiName := field.APIName
-		if apiName == "" {
-			apiName = name
-		}
-		if !vmFieldIsReference(field) {
-			continue
-		}
-		if vmParentRelationshipNameMatches(vm.Org.Namespace, apiName, relationshipName) {
-			return apiName, true
-		}
-	}
-	return "", false
+	return vm.lookupFieldFor(&object.Definition, relationshipName)
 }
 
 func vmParentRelationshipNameMatches(namespace, fieldName, relationshipName string) bool {
@@ -7020,11 +6884,8 @@ func (vm *VM) parentRelationshipMetadata(objectName, relationshipName string) (s
 	if !ok {
 		return storage.Relationship{}, false
 	}
-	for _, relation := range object.Definition.Relations {
-		if vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) ||
-			vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
-			return relation, true
-		}
+	if i := vm.firstParentRelation(&object.Definition, relationshipName); i < len(object.Definition.Relations) {
+		return object.Definition.Relations[i], true
 	}
 	if relation, ok := vm.syntheticParentRelationship(object.Definition, relationshipName); ok {
 		return relation, true
@@ -8371,6 +8232,7 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 			i = valueStart + end
 			continue
 		}
+		accessorRuns := vm.accessorRuns
 		if isCall && call != nil {
 			value, err := call(nameString)
 			if err == nil {
@@ -8384,15 +8246,18 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 				i = callEnd
 				continue
 			}
-			if vm.staticFailed(err) {
+			if vm.failedInApex(err, accessorRuns) {
 				return "", err
 			}
 		}
+		accessorRuns = vm.accessorRuns
 		value, err := lookup(nameString)
-		if err != nil && isCall && call != nil && !vm.staticFailed(err) {
+		if err != nil && isCall && call != nil && !vm.failedInApex(err, accessorRuns) {
+			accessorRuns = vm.accessorRuns
 			value, err = call(nameString)
 		}
-		if err != nil && call != nil && !vm.staticFailed(err) {
+		if err != nil && call != nil && !vm.failedInApex(err, accessorRuns) {
+			accessorRuns = vm.accessorRuns
 			value, end, evalErr := vm.evalSOQLBindExpression(raw[valueStart:], resultForLookup())
 			if evalErr == nil {
 				if value.Kind == ValueList || value.Kind == ValueSet {
@@ -8405,7 +8270,7 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 				i = valueStart + end
 				continue
 			}
-			if vm.staticFailed(evalErr) {
+			if vm.failedInApex(evalErr, accessorRuns) {
 				return "", evalErr
 			}
 		}
@@ -8585,6 +8450,10 @@ func (vm *VM) executeInlineSOQL(raw string, execResult *Result) (Value, error) {
 }
 func (vm *VM) inlineSOQLMayReturnScalarCount(raw string) bool {
 	query, err := vm.parseSOQLAt(raw)
+	if err != nil {
+		// Only the shape of the query matters here, and its binds have run.
+		query, err = vm.parseSOQLAt(soqlLiteralValidationQueryText(raw))
+	}
 	if err != nil {
 		// R006: indexed binds are Apex expressions and become ordinary
 		// SOQL literals before the query parser identifies scalar COUNT().

@@ -98,7 +98,7 @@ func (c querySemanticsChecker) soqlBindExpressionProblem(expr ir.Expr, bindings 
 	}
 	if expr.Kind == ir.ExprCall && expr.Operator == "[]" && expr.Left != nil && len(expr.Args) == 1 {
 		receiver := c.soqlBindExpressionType(*expr.Left, bindings)
-		if strings.HasPrefix(strings.ToLower(strings.ReplaceAll(receiver, " ", "")), "map<") {
+		if semaHasLowerPrefix(strings.ReplaceAll(receiver, " ", ""), "map<") {
 			return "Expression must be a list type: " + receiver
 		}
 		if _, list := queryBindCollectionElementType(receiver); list {

@@ -1,0 +1,17 @@
+id	route	file	api
+WishViewTest	istest	WishViewTest	50.0 62.0 67.0 68.0
+WishViewNullTest	istest	WishViewNullTest	50.0 62.0 67.0 68.0
+WishTernary_subTwin	anonymous	WishTernary_subTwin.apex	50.0 62.0 67.0 68.0
+WishTernary_subLone	anonymous	WishTernary_subLone.apex	50.0 62.0 67.0 68.0
+WishTernary_subText	anonymous	WishTernary_subText.apex	50.0 62.0 67.0 68.0
+WishTernary_integerText	anonymous	WishTernary_integerText.apex	50.0 62.0 67.0 68.0
+WishTernary_accountContact	anonymous	WishTernary_accountContact.apex	50.0 62.0 67.0 68.0
+WishTernary_twoNulls	anonymous	WishTernary_twoNulls.apex	50.0 62.0 67.0 68.0
+WishTernary	istest	WishTernary	50.0 62.0 67.0 68.0
+WishCoalesce_subTwin	anonymous	WishCoalesce_subTwin.apex	62.0 67.0 68.0
+WishCoalesce_subLone	anonymous	WishCoalesce_subLone.apex	62.0 67.0 68.0
+WishCoalesce_subText	anonymous	WishCoalesce_subText.apex	62.0 67.0 68.0
+WishCoalesce_integerText	anonymous	WishCoalesce_integerText.apex	62.0 67.0 68.0
+WishCoalesce_accountContact	anonymous	WishCoalesce_accountContact.apex	62.0 67.0 68.0
+WishCoalesce	istest	WishCoalesce	62.0 67.0 68.0
+coalesceOld	anonymous	coalesceOld.apex	50.0

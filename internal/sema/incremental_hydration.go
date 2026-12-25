@@ -134,7 +134,7 @@ func (v *semaTypeMemberView) resetBodyMemos() {
 	v.methodFamilies = nil
 	v.lastMethodFamilyValid = false
 	v.lexicalShadows = nil
-	v.answers = nil
+	v.answers, v.inference = nil, nil
 }
 
 // semaHydrationCheck is the outcome of one validation walk.

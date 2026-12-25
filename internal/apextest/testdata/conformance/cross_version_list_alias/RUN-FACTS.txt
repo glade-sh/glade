@@ -1,0 +1,9 @@
+capture: cross_version_list_alias
+question: W12 of the 0.5.2 capture wishes
+org a: Developer scratch org of a campaign Dev Hub, 2026-12-24T19:25:11Z to 2026-12-24T19:25:57Z, deleted after the run
+org b: Developer scratch org of a campaign Dev Hub, 2026-12-24T19:26:07Z to 2026-12-24T19:26:46Z, deleted after the run
+versions: every class keeps the version of its -meta.xml file (45.0, 49.0, 50.0, 60.0, 68.0); anonymous Apex at 68.0
+runs: every case twice in each org; the column runs lists the runs with that answer (a1 = org a, first run)
+rows: 2, of them the same in all four runs: 2
+settled: the istest cases were repeated at 68.0 in a third scratch org more than an hour old, with the same answers
+istest rows: every test method ends with a failing assertion whose message is the answer ("got ...")

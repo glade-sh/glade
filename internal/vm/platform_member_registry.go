@@ -16,7 +16,8 @@ type platformObjectMemberSurface struct {
 // every call. The cache lives behind a function rather than a package var
 // because the handlers transitively reference this function, which would create
 // a package-initialization cycle. To add a Salesforce surface, register a
-// handler here and add its dispatch phase.
+// handler here, add its dispatch phase and name its types in
+// surfaceNamespaces or surfaceTypes.
 var (
 	platformObjectMemberSurfacesOnce  sync.Once
 	platformObjectMemberSurfacesCache []platformObjectMemberSurface
@@ -52,8 +53,8 @@ func platformObjectMemberSurfaces() []platformObjectMemberSurface {
 			{name: "wave-query", phase: "controller", call: func(_ *VM, receiver Value, method string, args []Value, _ *Result) (Value, Value, bool, bool, error) {
 				return callWaveQueryMember(receiver, method, args)
 			}},
-			{name: "compression-zip", phase: "controller", call: func(_ *VM, receiver Value, method string, args []Value, _ *Result) (Value, Value, bool, bool, error) {
-				return callCompressionZipMember(receiver, method, args)
+			{name: "compression-zip", phase: "controller", call: func(vm *VM, receiver Value, method string, args []Value, _ *Result) (Value, Value, bool, bool, error) {
+				return callCompressionZipMember(vm.fakeNow, receiver, method, args)
 			}},
 			{name: "generated-optional-wrapper", phase: "controller", call: func(vm *VM, receiver Value, method string, args []Value, _ *Result) (Value, Value, bool, bool, error) {
 				value, handled, err := vm.callGeneratedOptionalWrapperMember(receiver, method, args)
@@ -86,13 +87,19 @@ func callOrgInstrumentationMember(_ *VM, receiver Value, method string, args []V
 	return callOrgInstrumentationServiceMember(receiver, method, args)
 }
 
-func (vm *VM) callRegisteredPlatformObjectMemberPhase(phase string, receiver Value, method string, args []Value, result *Result) (Value, Value, bool, bool, error) {
+func (vm *VM) callRegisteredPlatformObjectMemberPhase(route platformMemberRoute, phase string, receiver Value, method string, args []Value, result *Result) (Value, Value, bool, bool, error) {
+	if !route.surfaces && !memberRouteVerify {
+		return Null, receiver, false, false, nil
+	}
 	for _, surface := range platformObjectMemberSurfaces() {
 		if surface.phase != phase {
 			continue
 		}
 		value, updated, mutated, handled, err := surface.call(vm, receiver, method, args, result)
 		if handled || err != nil {
+			if !route.surfaces {
+				panic(verificationFault("member route: surface " + surface.name + " answers " + receiver.Type + "." + method))
+			}
 			return value, updated, mutated, true, err
 		}
 	}

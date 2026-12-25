@@ -102,8 +102,19 @@ type generatedPlatformTypeSlot struct {
 // lower-cased runtime name. The result is shared and must not be mutated.
 func lookupGeneratedPlatformType(key string) (generatedPlatformType, bool) {
 	index := generatedPlatformTypeIndexCache.Get(buildGeneratedPlatformTypeIndex)
-	slot, ok := index.slots[key]
-	if !ok {
+	return index.typeAt(index.slots[key])
+}
+
+// lookupGeneratedPlatformTypeNamed is lookupGeneratedPlatformType for a name
+// in any case.
+func lookupGeneratedPlatformTypeNamed(name string) (generatedPlatformType, bool) {
+	index := generatedPlatformTypeIndexCache.Get(buildGeneratedPlatformTypeIndex)
+	var buf asciiLowerBuffer
+	return index.typeAt(index.slots[string(buf.lower(name))])
+}
+
+func (index *generatedPlatformTypeIndex) typeAt(slot *generatedPlatformTypeSlot) (generatedPlatformType, bool) {
+	if slot == nil {
 		return generatedPlatformType{}, false
 	}
 	slot.once.Do(func() {

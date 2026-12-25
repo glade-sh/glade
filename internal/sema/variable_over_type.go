@@ -437,7 +437,7 @@ func (a *Analyzer) variableOverTypeInQuery(typ typesys.TypeSymbol, member typesy
 	if !strings.Contains(query.Value, ":") {
 		return diagnostic.Diagnostic{}, false
 	}
-	literal := hiddenQueryLiteral(source, from, query.Value)
+	literal := model.hiddenQueryLiteral(source, from, query.Value)
 	if literal == nil {
 		return diagnostic.Diagnostic{}, false
 	}

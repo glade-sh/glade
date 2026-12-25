@@ -182,11 +182,7 @@ func (r *incrementalRun) begin(index typesys.Index, declaredObjects []schema.Obj
 	// Body checks use the original schema to establish object identity because
 	// enrichment can fill in an identical partial object. Project markers also
 	// affect the member model by determining each file's source unit.
-	r.indexDigest = positionBlindDigest(struct {
-		Index           typesys.Index
-		DeclaredObjects []schema.Object
-		Markers         map[string]bool
-	}{index, declaredObjects, anonymousProjectMarkers(index)})
+	r.indexDigest = semaIndexDigest(index, declaredObjects)
 	r.typeDigests = make([][sha256.Size]byte, len(index.Types))
 	r.digestsOK = true
 	for i, typ := range index.Types {
