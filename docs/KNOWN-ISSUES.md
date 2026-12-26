@@ -1,8 +1,8 @@
-# Glade v0.5.3 known issues
+# Glade v0.5.4 known issues
 
 ## DataWeave
 
-v0.5.3 runs DataWeave scripts locally. Execution requires the
+Glade runs DataWeave scripts locally. Execution requires the
 [native Go helper](INSTALL.md), installed with
 `glade toolchain install dataweave`; no JDK is required. The local engine
 supports a subset of DataWeave modules and formats. Confirm scripts that rely
@@ -30,8 +30,8 @@ against the target org.
 
 Readings in batch, scheduled, queueable and future jobs follow the captured
 Salesforce readings in most cases at Apex APIs 50–68, but not in all. Glade
-does not count, for example, the `Pattern` and `Matcher` objects, the block of a
-`finally` clause or the size of a child query on a query row. Verify
+can undercount `Pattern` and `Matcher` objects, storage used by a `finally`
+block and child query results on a row. Verify
 heap-sensitive callbacks on Salesforce with the same job order and call depth.
 
 ## Jobs at the end of a test
@@ -44,7 +44,7 @@ Salesforce.
 ## Delayed jobs in a local database
 
 A scheduled job, or a Queueable that is enqueued with a delay, never runs once the
-command or server request that submitted it has ended: its row stays `Queued` in
+command or server request that submitted it has ended. Its row stays `Queued` in
 the database. Run the work without a delay to see its result locally.
 
 ## Local server and other processes
@@ -55,29 +55,17 @@ If another process writes to the database of a running `glade server`,
 Visualforce page writes in its page action, or that Lightning Data Service
 creates, updates or deletes, can be gone after a restart of the server.
 
-The playground does not notice such a write: its next saved run removes what
-another process added to the playground's database. Use a database of its own for
-each process.
+The playground does not read such a write. Its next saved run, seed or reset is
+refused, and it asks you to restart it. `glade playground --reset-on-start`
+removes the database also when another process uses it. Use a database of its own
+for each process.
 
 ## Types declared in a trigger
 
-Salesforce accepts a class, enum, interface or property that is declared in a
-trigger. Glade refuses it: `glade test` lists the trigger under the compile errors,
-runs the tests without it and ends with exit code 1, also when every test passes.
+Salesforce accepts a class, enum, interface or property declared in a trigger.
+Glade lists the trigger under compile errors. `glade test` runs the tests
+without it and ends with exit code 1 even when every test passes.
 Declare the type in a class.
-
-## Scheduled batches of a `System.runAs` block
-
-A batch that a `System.runAs` block submits with `System.scheduleBatch` runs as the
-user of the test in Glade, not as the user of the block. It can read records there
-that the user of the block may not see.
-
-## Parent records that no query read
-
-When a lookup is set, Glade can show the parent record without a query, for example
-`contact.Account` in a trigger after the insert. Salesforce gives `null` there, or
-an exception for a queried record. A test can pass in Glade and fail in Salesforce.
-Query the fields of the parent that the code reads.
 
 ## Roll-up summary fields
 
@@ -106,6 +94,15 @@ Salesforce passes the rows of a plain `update` or `delete` to triggers in the
 order of their Ids, for each 200 rows. Glade keeps the order of the list. Do not
 rely on the order of `Trigger.new` or `Trigger.old` in a test.
 
+## Compound assignments
+
+- **`record.Parent.Name += value` can change the previous parent.** If the
+  value itself gives the record another parent, as in
+  `rows[0].Parent.Name += move()` where `move()` sets `rows[0].Parent`,
+  Salesforce changes the new parent and Glade the previous one.
+  Workaround: put the value into a variable first, then add it:
+  `String text = move(); rows[0].Parent.Name += text;`.
+
 ## Variables with the name of a type
 
 - If a superclass has a static field with the name of a type, Salesforce usually
@@ -129,8 +126,9 @@ a record. Salesforce refuses these with
 `INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY`. A subquery in a `WHERE` clause
 (`Id IN (SELECT ...)`) also reads records that the user cannot see.
 
-A project cannot share a record with a role in a test, because the role's row in
-`Group` does not exist in Glade. Sharing rules for roles work.
+A role loaded from project metadata can lack its `Group` row, so a test that
+queries the group to share a record can fail. Inserting a `UserRole` in Apex
+creates the `Role` and `RoleAndSubordinatesInternal` groups.
 
 ## Labels of package artifacts
 
@@ -152,7 +150,17 @@ out images with its own PDF library. The file size, the font name and the
 producer differ. The page count and page size are the same in the captured
 documents.
 
-## Flow triggers and saved User queries
+## Flows and saved User queries
+
+- A user-mode subflow can read and change records the user cannot see.
+  Updates and deletes by criteria also skip Apex triggers. Start that Flow
+  directly from Apex with `Flow.Interview` when testing it.
+- If a Flow changes a field on an item in an Apex-defined collection, Apex
+  gets the original field value back. For a single text value, copy the
+  edited field to a separate Text output and read that output in Apex.
+- When you insert several object types together without Apex triggers or
+  roll-ups, an after-save Flow on the first type can already see records of
+  later types. Use separate `insert` statements in the order you need.
 
 - A logged Send Email action can report an EmailMessage trigger's
   `addError()` rejection on the triggering row. If the trigger throws,
@@ -165,13 +173,13 @@ documents.
 - Outside Apex tests, `User` describe lists the same field names at every API
   version, while Salesforce's list differs by version. SOQL reads the
   per-version list.
-- A query without `ALL ROWS` still returns a revoked or expired
-  `PermissionSetAssignment`; Salesforce hides it. Both still block a second
-  assignment of the same user and set, as on Salesforce.
-- The REST describe and query resources of the local server answer every user
-  as an administrator; Salesforce leaves out what the user cannot read. So does
-  anonymous Apex there, and a block that names such an object or field does not
-  compile. Glade reports the right describe flags instead.
+- A query without `ALL ROWS` can still return a revoked or expired
+  `PermissionSetAssignment`. An inline query by Id in anonymous Apex already
+  hides revoked assignments in default mode from API 57. Both revoked and
+  expired assignments block a second assignment of the same user and set.
+- REST describe and query responses can include fields the current user
+  cannot read. Anonymous Apex on the local server can also compile a reference
+  to a field even when its describe flags report that access is denied.
 - Requests to the local server and the jobs they queue refuse what the user has
   no grant for. No capture covers a project with a namespace, remoting,
   Lightning controllers, flows, event subscribers or the jobs of anonymous
@@ -204,9 +212,9 @@ ApexClass, User, custom object and metadata queries. The
 
 ## Windows
 
-v0.5.3 ships native archives for macOS and Linux on amd64 and arm64. There is
+Glade ships native archives for macOS and Linux on amd64 and arm64. There is
 no native Windows archive or Windows installer. A source checkout can also
 fail on a Windows filesystem because an Apex test fixture has a directory
 named `aux`, a reserved Windows device name. For a source trial under WSL,
-keep the checkout on the Linux filesystem. The v0.5.3 walkthrough has not
+keep the checkout on the Linux filesystem. The walkthrough has not
 been verified on Windows or WSL.

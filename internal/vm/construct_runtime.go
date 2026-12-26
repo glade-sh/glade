@@ -364,7 +364,10 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 	if value, handled, err := vm.constructCollectionValue(typeName, args, namedArgs, opts.literalArgs); handled || err != nil {
 		if err == nil && value.Kind == ValueList {
 			element, _ := collectionElementType(typeName)
-			value.genericSObjectList = strings.EqualFold(element, "SObject")
+			value.listOrigin = ordinaryList
+			if strings.EqualFold(element, "SObject") {
+				value.listOrigin = allocatedSObjectList
+			}
 		}
 		return value, err
 	}
@@ -1418,9 +1421,18 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 			value = coerceSObjectFieldRuntimeValue(value, fieldDefinition)
 			vm.setExplicitSObjectFieldValue(&object, field, value)
 		} else {
+			_, relationship := vm.parentRelationshipMetadata(objectType, field)
+			// NATIVE internal/apextest/testdata/conformance/insert_with_whole_parent/org.tsv WprTV62.insertQueriedParent istest 68.0
+			if relationship && value.Kind == ValueList {
+				row, err := vm.onlyQueriedRow(value)
+				if err != nil {
+					return Null, err
+				}
+				value = row
+			}
 			object.Fields[field] = value
 			if definition.APIName != "" {
-				if _, relationship := vm.parentRelationshipMetadata(objectType, field); relationship {
+				if relationship {
 					// A named parent relationship keeps its constructor position
 					// alongside scalar fields (sobject_json/org.tsv:20,300).
 					markExplicitSObjectField(&object, field)
@@ -4783,17 +4795,20 @@ func systemInterfaceAlias(typeName string) string {
 
 // Id/String List compatibility validates String values without converting them.
 func (vm *VM) evalInstanceOfChecked(value Value, target string) (Value, error) {
-	// A record list held as Object tests true against SObject, empty or not.
-	// The cast (SObject)o still rejects it.
-	if value.Kind == ValueList && strings.EqualFold(canonicalRuntimePlatformType(strings.TrimSpace(target)), "SObject") {
-		for _, candidate := range instanceOfCollectionTypeCandidates(value) {
-			if collectionBase(candidate) != "List" {
-				continue
-			}
-			element, ok := collectionElementType(candidate)
-			element = canonicalRuntimePlatformType(element)
-			if ok && !strings.EqualFold(element, "AggregateResult") && vm.isSObjectLikeType(element) {
-				return Bool(true), nil
+	// A boxed record list passes the type test even when the cast fails.
+	if value.Kind == ValueList {
+		record := canonicalRuntimePlatformType(strings.TrimSpace(target))
+		if vm.isSObjectLikeType(record) && !strings.EqualFold(record, "AggregateResult") {
+			for _, candidate := range instanceOfCollectionTypeCandidates(value) {
+				if collectionBase(candidate) != "List" {
+					continue
+				}
+				element, ok := collectionElementType(candidate)
+				element = canonicalRuntimePlatformType(element)
+				if ok && !strings.EqualFold(element, "AggregateResult") && vm.isSObjectLikeType(element) &&
+					(strings.EqualFold(record, "SObject") || strings.EqualFold(element, "SObject") || sObjectTypeNamespaceEquivalent(element, record)) {
+					return Bool(true), nil
+				}
 			}
 		}
 	}

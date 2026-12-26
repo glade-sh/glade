@@ -17,6 +17,9 @@ private class PikRefused04T {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nother, new List<SObject>(accs): ' + PikOther.f(new List<SObject>(accs)); } catch (Exception e) { rows += '\nother, new List<SObject>(accs): ' + e.getTypeName() + ' ' + e.getMessage(); }
         System.assert(false, rows);

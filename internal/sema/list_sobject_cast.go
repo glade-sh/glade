@@ -8,11 +8,15 @@ import (
 
 // A direct query keeps singleton assignment compatibility. A stored list or
 // Object bridge has a different operand form and retains ordinary cast checks.
-func semaListSObjectDirectQueryCast(target, value string, expr ir.Expr, model *semaTypeMemberView) bool {
-	if !expr.CastQueryOperand || len(expr.Args) != 1 || !isSemaSObjectLike(target, model) || semaProjectTypeShadowsPlatform(model, target) {
+func semaListSObjectDirectQueryCast(target, value string, expr ir.Expr, scope irSemaScope, model *semaTypeMemberView) bool {
+	if len(expr.Args) != 1 || !isSemaSObjectLike(target, model) || semaProjectTypeShadowsPlatform(model, target) {
 		return false
 	}
 	operand := expr.Args[0]
+	if !expr.CastQueryOperand {
+		return operand.Kind == ir.ExprVariable && strings.Contains(operand.Name, ".") &&
+			semaChildRelationshipSingletonAssignable(target, value, operand.Name, scope.flat(), model)
+	}
 	if operand.Kind == ir.ExprSOQL {
 		return semaSOQLSingletonAssignable(target, value, "["+operand.Value+"]", model)
 	}

@@ -72,7 +72,7 @@ func TestGenericAllocationCandidateExcludesClassInstances(t *testing.T) {
 		record.Fields["Id"] = String("001000000000001")
 		record.classInstance, record.projectClass = !project, project
 		rows := List(record)
-		rows.Type, rows.Runtime, rows.genericSObjectList = "List<SObject>", "List<SObject>", true
+		rows.Type, rows.Runtime, rows.listOrigin = "List<SObject>", "List<SObject>", allocatedSObjectList
 		if allocatedGenericSObjectList(rows) {
 			t.Fatal("class instance acquired schema-record allocation behavior")
 		}

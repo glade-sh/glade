@@ -506,9 +506,11 @@ const (
 	sobjectDMLAccessibleField                = "__glade_dml_accessible"
 	sobjectTriggerField                      = "__glade_trigger_record"
 	sobjectParentProjectionField             = "__glade_parent_projection"
+	sobjectFlowParentField                   = "__glade_flow_parent"
 	sobjectStrippedChildRelationshipsField   = "__glade_stripped_child_relationships"
 	sobjectPopulatedFieldsAliasContainsField = "__glade_populated_fields_alias_contains"
 	sobjectPopulatedFieldsOrderField         = "__glade_populated_fields_order"
+	sobjectClonedParentsField                = "__glade_cloned_parents"
 	sobjectCloneMarkerField                  = "__glade_clone"
 	sobjectCloneSourceIDField                = "__glade_clone_source_id"
 	sobjectClearedLoadedField                = "__glade_cleared_loaded"         // loaded record emptied by clear()
@@ -522,10 +524,10 @@ const (
 )
 
 func isInternalSObjectField(field string) bool {
-	if field == sobjectSavedReferenceFields || field == sobjectChildLookupAliasField || field == sobjectRejectChildLookupAliasField || field == sobjectPopulatedFieldsOrderField || field == sobjectEventSubscriberStorageIDField || field == sobjectQuerySourceIDField || field == sobjectPublishedEventIDField || field == jsonCapturedOwnerProjectionField || field == jsonSObjectQueryProjectionField || field == databaseAsyncLocatorField || isLexicalInstanceFieldStorage(field) {
+	if field == sobjectClonedParentsField || field == sobjectSavedReferenceFields || field == sobjectChildLookupAliasField || field == sobjectRejectChildLookupAliasField || field == sobjectPopulatedFieldsOrderField || field == sobjectEventSubscriberStorageIDField || field == sobjectQuerySourceIDField || field == sobjectPublishedEventIDField || field == jsonCapturedOwnerProjectionField || field == jsonSObjectQueryProjectionField || field == databaseAsyncLocatorField || isLexicalInstanceFieldStorage(field) {
 		return true
 	}
-	return field == sobjectLoadedReferencesField || field == sobjectErrorsField || field == sobjectReadOnlyField || field == sobjectQueriedFieldsField || field == sobjectModifiedSinceQueryField || field == sobjectSubqueryProjectionField || field == sobjectExplicitFieldsField || field == sobjectSetFieldsField || field == sobjectUserSetFieldsField || field == sobjectDefaultedFieldsField || field == sobjectLoadedDefaultsField || field == sobjectDMLOptionsField || field == sobjectDMLAccessibleField || field == sobjectTriggerField || field == sobjectParentProjectionField || field == sobjectStrippedChildRelationshipsField || field == sobjectCloneMarkerField || field == sobjectCloneSourceIDField || field == sobjectLoadedClearedField || field == sobjectLoadedDeepCloneField || field == sobjectLoadedPutField || field == sobjectClearedLoadedField || field == sobjectClearedCopyField || field == sobjectLoadedDeepCopyChainField || field == sobjectEventOperationIDField
+	return field == sobjectLoadedReferencesField || field == sobjectErrorsField || field == sobjectReadOnlyField || field == sobjectQueriedFieldsField || field == sobjectModifiedSinceQueryField || field == sobjectSubqueryProjectionField || field == sobjectExplicitFieldsField || field == sobjectSetFieldsField || field == sobjectUserSetFieldsField || field == sobjectDefaultedFieldsField || field == sobjectLoadedDefaultsField || field == sobjectDMLOptionsField || field == sobjectDMLAccessibleField || field == sobjectTriggerField || field == sobjectParentProjectionField || field == sobjectFlowParentField || field == sobjectStrippedChildRelationshipsField || field == sobjectCloneMarkerField || field == sobjectCloneSourceIDField || field == sobjectLoadedClearedField || field == sobjectLoadedDeepCloneField || field == sobjectLoadedPutField || field == sobjectClearedLoadedField || field == sobjectClearedCopyField || field == sobjectLoadedDeepCopyChainField || field == sobjectEventOperationIDField
 }
 
 func markLoadedSObjectDefault(value *Value, field string) {
@@ -886,6 +888,9 @@ func setExplicitSObjectFieldKeeping(value *Value, field string, fieldValue Value
 		value.Fields = make(map[string]Value)
 	}
 	clearScaleZeroNumberDynamicInput(value, field)
+	if _, ok := value.Fields[sobjectClonedParentsField]; ok {
+		vm.unmarkSObjectFieldMarker(value, sobjectClonedParentsField, field)
+	}
 	if _, ok := value.Fields[sobjectSavedReferenceFields]; ok {
 		vm.unmarkSObjectFieldMarker(value, sobjectSavedReferenceFields, field)
 	}
@@ -1165,6 +1170,9 @@ func (vm *VM) unqueriedSObjectFieldError(receiver Value, field string, enforceDM
 	}
 	// Omitted lookups and parents remain unavailable even when the stored
 	// relationship is null. DML and trigger views retain their separate rules.
+	// A Flow hands over the parents of its records whole; no query left out what
+	// they do not hold.
+	fromFlow := receiver.Fields[sobjectFlowParentField].Bool
 	if !isTriggerSObject(receiver) {
 		if relation, exists := vm.parentRelationshipForName(receiver, field); exists {
 			// Queried custom metadata and FieldDefinition rows must select their
@@ -1173,13 +1181,20 @@ func (vm *VM) unqueriedSObjectFieldError(receiver Value, field string, enforceDM
 			_, reference, known := vm.sObjectFieldDefinition(receiver.Type, relation.Field)
 			_, _, kind, custom := vm.customDataObject(receiver.Type)
 			requiresSelectedParent := (custom && kind == "custom metadata") || strings.EqualFold(receiver.Type, "FieldDefinition")
-			if requiresSelectedParent || (!known || !fieldReferencesNamedMetadata(reference)) && !isParentProjectionSObject(receiver) {
+			// NATIVE internal/apextest/testdata/conformance/write_through_missing_parent/org.tsv MisT.queriedParentNameParentSet "read two up" istest 50.0, 62.0, 67.0, 68.0
+			if requiresSelectedParent || !fromFlow && (!known || !fieldReferencesNamedMetadata(reference)) {
 				return newExceptionError("SObjectException", fmt.Sprintf("SObject row was retrieved via SOQL without querying the requested field: %s.%s", receiver.Type, field))
 			}
 		}
 	}
-	if !isTriggerSObject(receiver) && !isParentProjectionSObject(receiver) {
+	// A queried parent misses its lookups as the root record does.
+	//
+	// NATIVE internal/apextest/testdata/conformance/parents_and_totals_rows/org.tsv TprReadContactT istest 50.0, 62.0, 67.0, 68.0
+	if !isTriggerSObject(receiver) && !fromFlow {
 		if _, definition, exists := vm.sObjectFieldDefinition(receiver.Type, field); exists && definition.Type == storage.FieldReference {
+			if vm.queriedThroughLookup(receiver, definition.APIName) {
+				return nil
+			}
 			return newExceptionError("SObjectException", fmt.Sprintf("SObject row was retrieved via SOQL without querying the requested field: %s.%s", receiver.Type, field))
 		}
 	}
@@ -1195,15 +1210,32 @@ func (vm *VM) unqueriedSObjectFieldError(receiver Value, field string, enforceDM
 	if vm.unqueriedParentRelationshipCanDefaultNull(receiver, field) {
 		return nil
 	}
-	if vm.unqueriedChildRelationshipOnParentProjectionCanDefaultEmpty(receiver, field) {
-		return nil
-	}
 	if !enforceDML {
 		if _, ok := vm.jsonSObjectChildRelationshipType(receiver.Type, field); ok {
 			return nil
 		}
 	}
 	return newExceptionError("SObjectException", fmt.Sprintf("SObject row was retrieved via SOQL without querying the requested field: %s.%s", receiver.Type, field))
+}
+
+// queriedThroughLookup tells whether the query of a queried parent selected a
+// field through this lookup. Then the lookup is known, also when it is empty.
+//
+// NATIVE internal/apextest/testdata/conformance/queried_parent_projection/org.tsv nested, nullParent istest 62.0
+func (vm *VM) queriedThroughLookup(receiver Value, lookup string) bool {
+	if !isParentProjectionSObject(receiver) {
+		return false
+	}
+	_, definition, ok := vm.sObjectDefinitionForRead(receiver.Type)
+	if !ok {
+		return false
+	}
+	for _, relation := range definition.Relations {
+		if strings.EqualFold(relation.Field, lookup) && vm.queriedSObjectFieldsIncludes(receiver, relation.ParentRelationship) {
+			return true
+		}
+	}
+	return false
 }
 
 func (vm *VM) unqueriedStoredDefaultFieldValue(receiver Value, field string) (Value, bool) {
@@ -1327,48 +1359,6 @@ func (vm *VM) unqueriedStoredMissingFieldCanDefaultNull(receiver Value, field st
 	return !hasStored
 }
 
-func (vm *VM) unqueriedChildRelationshipOnParentProjectionCanDefaultEmpty(receiver Value, field string) bool {
-	if receiver.Kind != ValueObject || receiver.Fields == nil {
-		return false
-	}
-	marker, ok := receiver.Fields[sobjectParentProjectionField]
-	if !ok || marker.Kind != ValueBool || !marker.Bool {
-		return false
-	}
-	_, ok = vm.jsonSObjectChildRelationshipType(receiver.Type, field)
-	return ok
-}
-
-func (vm *VM) lazyChildRelationshipValue(receiver Value, field string) (Value, bool) {
-	if vm == nil || vm.Org == nil || receiver.Kind != ValueObject || receiver.Fields == nil || strings.TrimSpace(receiver.Type) == "" || strings.TrimSpace(field) == "" {
-		return Null, false
-	}
-	parentID := sObjectIDFromFields(receiver.Fields)
-	if parentID == "" {
-		return Null, false
-	}
-	parentObject, ok := vm.resolveObjectName(receiver.Type)
-	if !ok {
-		parentObject = receiver.Type
-	}
-	lookup := vm.lazyChildRelationshipLookup(parentObject, field)
-	if !lookup.OK {
-		return Null, false
-	}
-	children := []Value(nil)
-	seen := map[storage.ID]bool{}
-	for _, target := range lookup.Targets {
-		childState, ok := vm.Org.Objects[target.ChildName]
-		if !ok {
-			continue
-		}
-		children = vm.appendLazyChildRelationshipRecords(children, seen, target.ChildName, childState, target.LookupField, parentID)
-	}
-	list := List(children...)
-	list.Type = "List<" + lookup.ChildType + ">"
-	return list, true
-}
-
 func (vm *VM) lazyChildRelationshipLookup(parentObject, field string) lazyChildRelationshipLookup {
 	vm.ensureMetadataCacheGeneration()
 	api := vm.currentSourceAPIVersion()
@@ -1451,45 +1441,6 @@ func (vm *VM) clearLazyChildRelationshipCache() {
 	if vm.lazyChildRelCache != nil {
 		vm.lazyChildRelCache = newLazyChildRelationshipLookupCache()
 	}
-}
-
-func (vm *VM) appendLazyChildRelationshipRecords(out []Value, seen map[storage.ID]bool, childName string, childState storage.ObjectState, lookupField string, parentID storage.ID) []Value {
-	if parentID == "" {
-		return out
-	}
-	ids := make([]string, 0, len(childState.Records))
-	if indexed, ok := storage.LookupIndex(childState, lookupField, storage.IDValue(parentID)); ok && len(indexed) > 0 {
-		for _, id := range indexed {
-			ids = append(ids, string(id))
-		}
-	} else {
-		for id, record := range childState.Records {
-			if record.System.IsDeleted {
-				continue
-			}
-			value, ok := record.GetField(lookupField)
-			if !ok || !storage.IDsEqual(storageIDFromValue(value), parentID) {
-				continue
-			}
-			ids = append(ids, string(id))
-		}
-	}
-	sort.Strings(ids)
-	convertRecord := vm.recordConverterForOrg(vm.Org)
-	for _, idText := range ids {
-		id := storage.ID(idText)
-		if seen[id] {
-			continue
-		}
-		record, ok := childState.Records[id]
-		if !ok || record.System.IsDeleted {
-			continue
-		}
-		record.Object = childName
-		out = append(out, convertRecord(record))
-		seen[id] = true
-	}
-	return out
 }
 
 func (vm *VM) loadedChildRelationshipForField(receiver Value, field string) bool {
@@ -2113,19 +2064,11 @@ func (vm *VM) missingSObjectFieldValue(receiver Value, field string) (Value, boo
 	if value, ok := vm.parentRelationshipValue(receiver, field); ok {
 		return value, true
 	}
-	if value, ok := vm.parentRelationshipValueFromLookupID(receiver, field); ok {
-		return value, true
-	}
 	_, hasQueriedFields := receiver.Fields[sobjectQueriedFieldsField]
 	if relationshipType, ok := vm.jsonSObjectChildRelationshipType(receiver.Type, field); ok {
 		children := List()
 		children.Type = relationshipType
-		return vm.childRowsRead(children), true
-	}
-	if !hasQueriedFields {
-		if value, ok := vm.lazyChildRelationshipValue(receiver, field); ok {
-			return vm.childRowsRead(value), true
-		}
+		return vm.childFieldRows(children), true
 	}
 	definition, fieldDef, ok := vm.sObjectFieldDefinition(receiver.Type, field)
 	if !ok {
@@ -2905,78 +2848,6 @@ func (vm *VM) syntheticParentRelationship(definition storage.ObjectDefinition, r
 	return storage.Relationship{}, false
 }
 
-func (vm *VM) parentRelationshipValueFromLookupID(receiver Value, relationshipName string) (Value, bool) {
-	if vm == nil || vm.Org == nil || receiver.Kind != ValueObject {
-		return Null, false
-	}
-	objectName, ok := vm.resolveObjectName(receiver.Type)
-	if !ok {
-		objectName = receiver.Type
-	}
-	object, ok := vm.Org.Objects[objectName]
-	if !ok {
-		return Null, false
-	}
-	for _, relation := range object.Definition.Relations[vm.firstParentRelation(&object.Definition, relationshipName):] {
-		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
-			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
-			continue
-		}
-		if marker, ok := receiver.Fields[sobjectDMLAccessibleField]; ok && marker.Kind == ValueBool && marker.Bool {
-			return vm.parentRelationshipTypedNull(relation), true
-		}
-		_, lookupValue, ok := objectFieldValue(receiver, relation.Field)
-		if (!ok || lookupValue.Kind == ValueNull) && receiver.Kind == ValueObject {
-			if storedValue, storedOK := vm.storedSObjectFieldValueIgnoringProjection(receiver, relation.Field); storedOK {
-				lookupValue = storedValue
-				ok = true
-			}
-		}
-		if !ok || lookupValue.Kind == ValueNull {
-			return Null, false
-		}
-		if sObjectIDFromFields(receiver.Fields) == "" {
-			return Null, false
-		}
-		return vm.parentRelationshipShellFromLookupID(relation, lookupValue)
-	}
-	if relation, ok := vm.syntheticParentRelationship(object.Definition, relationshipName); ok {
-		_, lookupValue, ok := objectFieldValue(receiver, relation.Field)
-		if !ok || lookupValue.Kind == ValueNull {
-			return Null, false
-		}
-		return vm.parentRelationshipShellFromLookupID(relation, lookupValue)
-	}
-	return Null, false
-}
-
-func (vm *VM) parentRelationshipShellFromLookupID(relation storage.Relationship, lookupValue Value) (Value, bool) {
-	if vm == nil || vm.Org == nil {
-		return Null, false
-	}
-	lookupID, ok := sObjectIDFromValue(lookupValue)
-	if !ok || lookupID == "" {
-		return Null, false
-	}
-	for _, parentName := range relation.ParentObjects {
-		parentObject, ok := vm.resolveObjectName(parentName)
-		if !ok {
-			parentObject = parentName
-		}
-		if strings.TrimSpace(parentObject) == "" {
-			continue
-		}
-		if _, ok := vm.findOrgRecord(parentObject, lookupID); !ok {
-			continue
-		}
-		parent := Object(parentObject)
-		parent.Fields["Id"] = platformScalar("Id", string(lookupID))
-		vm.applyCurrentUserRelationshipFields(&parent, parentObject, lookupID)
-		return parent, true
-	}
-	return Null, false
-}
-
 func (vm *VM) recordTypeRelationshipValue(definition storage.ObjectDefinition, id storage.ID) (Value, bool) {
 	if id == "" {
 		return Null, false
@@ -3025,6 +2896,32 @@ func (vm *VM) parentRelationshipTypedShell(relation storage.Relationship) Value 
 		return Null
 	}
 	return Object(parentObject)
+}
+
+// missingParentShell stands for a parent that a record does not have, for the
+// read of its member next. A lookup to several objects takes the first of them
+// that has the member; Case.Owner can be a Group, which has no FirstName. Without
+// one the null stays, which reads null for every member.
+//
+// NATIVE internal/apextest/testdata/conformance/parent_of_unqueried_record/org.tsv ParTriggerT.lifeOfCase istest 50.0, 62.0, 67.0, 68.0
+// NATIVE internal/apextest/testdata/conformance/queue_owner_shape/org.tsv istest 62.0
+func (vm *VM) missingParentShell(receiver Value, relationshipName, next string) (Value, bool) {
+	relation, ok := vm.parentRelationshipForName(receiver, relationshipName)
+	if !ok || len(relation.ParentObjects) < 2 {
+		return vm.parentRelationshipShell(receiver, relationshipName)
+	}
+	for _, name := range relation.ParentObjects {
+		if resolved, ok := vm.resolveObjectName(name); ok {
+			name = resolved
+		}
+		if _, _, ok := vm.sObjectFieldDefinition(name, next); ok {
+			return Object(name), true
+		}
+		if _, ok := vm.parentRelationshipForName(Object(name), next); ok {
+			return Object(name), true
+		}
+	}
+	return Null, false
 }
 
 func (vm *VM) parentRelationshipShell(receiver Value, relationshipName string) (Value, bool) {

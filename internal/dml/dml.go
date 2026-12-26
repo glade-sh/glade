@@ -65,6 +65,8 @@ type Engine struct {
 	DeleteSideEffectCheckpoint func() func()
 	// SnapshotSideEffects saves host effects that must be restored with a full org snapshot.
 	SnapshotSideEffects func() func()
+	// FlowCriteriaDML saves the ordered matches of an Update or Delete Records element.
+	FlowCriteriaDML func(string, []storage.Record, Options) ([]Result, error)
 	// BeginFlowRecordUpdate supplies the target's before-update trigger and a
 	// checkpoint for host effects, including jobs submitted by nested automation.
 	BeginFlowRecordUpdate func(object string) (FlowBeforeUpdateTrigger, func())
@@ -172,6 +174,7 @@ type Engine struct {
 	flowCreateRule       *storage.FlowRule
 	flowCreateNames      map[string]bool
 	summaryOrder         []string
+	summaryScan          func(string, int) // Number of rows visited by a roll-up scan.
 	summaryUpdates       map[string]SummaryUpdate
 	summaryHold          *storage.SummaryHold
 	summaryHoldRelations []heldSummaryRelation
@@ -183,7 +186,6 @@ type Engine struct {
 	summaryLandedFields  map[string][]string
 	summaryChanged       map[string][]string
 	summaryLandedAbove   map[string]bool
-	summaryTouched       map[string]bool
 	summaryObjects       map[string]int
 	automationRoll       map[string]bool
 	uniqueBatch          *uniqueBatchContext
@@ -294,6 +296,10 @@ func (c *SummaryRelationCache) store(childObjectName string, relations []summary
 }
 
 type Options struct {
+	// A criteria write opens a new Apex save inside the running flow.
+	parentFlowDepth int
+	flowSource      storage.ID
+	nestedFlowBatch bool
 	// Starting at source API 60 an immediate scalar insert does not
 	// consume a DML statement or row. Work performed by triggers still does.
 	UnmeteredImmediateInsert bool
@@ -449,7 +455,16 @@ type SummaryUpdate struct {
 	Object string
 	Before storage.Record
 	After  storage.Record
+	// causes are the child rows that asked for the update of a roll-up summary
+	// field, each as it was before the statement and as it is now.
+	causes map[storage.ID]summaryCause
+	// changed names the roll-ups that had another value at some time.
+	changed []string
 }
+
+// Changed reports whether the statement gave a roll-up of the parent another value.
+// Without that its child rows only asked for the update.
+func (u SummaryUpdate) Changed() bool { return len(u.changed) > 0 }
 
 type Result struct {
 	occupiedSlot      *occupiedEmailSlot
@@ -478,7 +493,9 @@ type Result struct {
 	// TriggerException identifies a row failed by an exception its trigger
 	// left unhandled.
 	TriggerException bool `json:"-"`
-	// RefusedByParent identifies a row whose parent could not take its roll-up.
+	// RefusedByParent identifies a row whose parent could not take its roll-up,
+	// or that an insert refuses for the parent record it was given. The rows
+	// after it still run.
 	RefusedByParent bool `json:"-"`
 	// A late validation failure can require replaying a partial Apex trigger batch.
 	RetryPartialTriggers bool `json:"-"`
@@ -504,9 +521,10 @@ type Error struct {
 }
 
 type deleteRelation struct {
-	childObject string
-	field       string
-	setNull     bool
+	childObject  string
+	field        string
+	setNull      bool
+	siblingsOnly bool
 }
 
 type deleteContext struct {
@@ -628,6 +646,15 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 				if strings.EqualFold(variable.DataType, "SObject") && !scalarInput && !collectionInput {
 					frame.nullRecordDefaults[key] = true
 				}
+			}
+			continue
+		}
+		if input.InterviewStart && variable.IsInput && flowCorePrimitiveCollection(variable) {
+			// An omitted input is null. A supplied null list is empty.
+			if value, supplied := frame.scalars[key]; !supplied {
+				frame.scalars[key] = storage.NullValue()
+			} else if value.Kind == storage.ValueNull {
+				frame.scalars[key] = storage.ListValue()
 			}
 			continue
 		}
@@ -1052,7 +1079,7 @@ func (e *Engine) Undelete(records []storage.Record) []Result {
 		e.addUniqueIndexRecord(objectName, object.Definition, stored)
 		e.emptySummaries(objectName, storedID)
 		e.restoreCascadeDeletedChildren(objectName, storedID)
-		e.recalculateSummaryFieldsForChildren(objectName, stored)
+		e.rollUp(objectName, storage.Record{}, stored, true)
 		e.orderSummaryObjectsLast(objectName)
 		if e.ChangeObserver != nil {
 			e.ChangeObserver("UNDELETE", storage.Record{}, stored)
@@ -1343,6 +1370,8 @@ func (e *Engine) restoreRollbackPoint(point rollbackPoint) error {
 	if e == nil || !point.enabled {
 		return nil
 	}
+	// The engine can go on with the other rows of a partial save.
+	defer e.settleSummaryUpdates(true)
 	if point.restoreChanges != nil {
 		defer point.restoreChanges()
 	}
@@ -1372,6 +1401,7 @@ func (e *Engine) TakeSummaryUpdates() []SummaryUpdate {
 	if e == nil || len(e.summaryOrder) == 0 || len(e.summaryUpdates) == 0 {
 		return nil
 	}
+	e.settleSummaryUpdates(false)
 	updates := make([]SummaryUpdate, 0, len(e.summaryOrder))
 	var kept []string
 	for _, key := range e.summaryOrder {
@@ -1988,7 +2018,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		e.duplicates.insertMatched = false
 	}
 	e.indexInsertedRecord(objectName, object.Definition, record)
-	e.recalculateSummaryFieldsForChildren(objectName, record)
+	e.rollUp(objectName, storage.Record{}, record, false)
 	if err := e.reconcilePrivateOwnerShares(objectName, record.ID); err != nil {
 		if rollbackErr := e.restoreRollbackPoint(rollback); rollbackErr != nil {
 			return "", rollbackErr

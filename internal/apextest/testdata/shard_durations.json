@@ -1,7 +1,7 @@
 {
   "version": 1,
   "package": "github.com/glade-sh/glade/internal/apextest",
-  "source": "v0.5.2 (d327aef3b8), hosted CI run 51798928993 of 2026-12-25, attempt 2: the validated duration history of all 24 shards; linux/amd64, Go 1.27.5, four test processes per four-CPU runner, GOMAXPROCS=2; scheduling hints measured under that load, not single-test timings",
+  "source": "v0.5.2 (d327aef3b8), hosted CI run 51798928993 of 2026-12-25, attempt 2: the validated duration history of all 24 shards; linux/amd64, Go 1.27.5, four test processes per four-CPU runner, GOMAXPROCS=2; scheduling hints measured under that load, not single-test timings. Added 47 new tests taking at least one second in the 2de6d38765 package run using reported top-level elapsed times.",
   "tests": [
     {
       "name": "TestAGrantWrittenAfterADescribeStaysInTheTest",
@@ -126,6 +126,10 @@
     {
       "name": "TestATriggerChangesTheListThatIsBeingSaved",
       "durationMillis": 18054
+    },
+    {
+      "name": "TestATriggersListsAndMapsAreOfItsObject",
+      "durationMillis": 1530
     },
     {
       "name": "TestAbsentNamespaceQualifiedTypeMatrixNativeRoutes",
@@ -1752,6 +1756,42 @@
       "durationMillis": 2153
     },
     {
+      "name": "TestBoundBodiesFollowTheSavedVersionOfTheirClass",
+      "durationMillis": 2840
+    },
+    {
+      "name": "TestBoundBodiesKeepRightAnswers",
+      "durationMillis": 71870
+    },
+    {
+      "name": "TestBoundBodiesLeaveTheSameTraces",
+      "durationMillis": 1720
+    },
+    {
+      "name": "TestBoundBodiesSayTheSame",
+      "durationMillis": 43300
+    },
+    {
+      "name": "TestBoundBodiesSayTheSameAtOldVersions",
+      "durationMillis": 66620
+    },
+    {
+      "name": "TestBoundPlacesServeSeveralMachines",
+      "durationMillis": 3770
+    },
+    {
+      "name": "TestBoundProgramsKeepRightAnswers",
+      "durationMillis": 38430
+    },
+    {
+      "name": "TestBoundProgramsRunAlike",
+      "durationMillis": 41200
+    },
+    {
+      "name": "TestBoundTierAnswersTheCaptures",
+      "durationMillis": 168580
+    },
+    {
       "name": "TestBoundaryChecksCapturedAbsence",
       "durationMillis": 0
     },
@@ -1790,6 +1830,10 @@
     {
       "name": "TestBuiltinPricebookIDNativeFixture",
       "durationMillis": 3
+    },
+    {
+      "name": "TestBuiltinTotalsStayAsTheyWere",
+      "durationMillis": 2160
     },
     {
       "name": "TestBulkChildSelectionNativeControls",
@@ -2536,6 +2580,14 @@
       "durationMillis": 7870
     },
     {
+      "name": "TestChildListCastToRecordNativeConformance",
+      "durationMillis": 8010
+    },
+    {
+      "name": "TestChildListChangesNativeConformance",
+      "durationMillis": 49670
+    },
+    {
       "name": "TestChildLookupAPI68RouteBoundaries",
       "durationMillis": 7921
     },
@@ -2648,6 +2700,10 @@
       "durationMillis": 36600
     },
     {
+      "name": "TestChildrenNotQueriedNativeConformance",
+      "durationMillis": 4470
+    },
+    {
       "name": "TestChunkedTriggerDiagnosticNativeConformance",
       "durationMillis": 13730
     },
@@ -2686,6 +2742,10 @@
     {
       "name": "TestClassLiteralPrefixNativeRejections",
       "durationMillis": 264
+    },
+    {
+      "name": "TestClassNameAndSubclassMemberNativeConformance",
+      "durationMillis": 4540
     },
     {
       "name": "TestClassWorkersRespectExecutionWidth",
@@ -2766,6 +2826,10 @@
     {
       "name": "TestCollectionCastReflectionConformance",
       "durationMillis": 8301
+    },
+    {
+      "name": "TestCollectionChangedByItsOwnComparison",
+      "durationMillis": 6410
     },
     {
       "name": "TestCollectionCloneWritableNativeConformance",
@@ -3978,6 +4042,10 @@
     {
       "name": "TestDeclaredPrivateCaseStatementUpdateNativeConformance",
       "durationMillis": 4440
+    },
+    {
+      "name": "TestDeclaredTypeAfterAWriteNativeConformance",
+      "durationMillis": 22910
     },
     {
       "name": "TestDeclaredTypeCapturesKeepExactGaps",
@@ -5196,6 +5264,10 @@
       "durationMillis": 360
     },
     {
+      "name": "TestExternalSharingMatchesNative",
+      "durationMillis": 203930
+    },
+    {
       "name": "TestExternalUserAsyncDependentColumns",
       "durationMillis": 201
     },
@@ -5230,6 +5302,10 @@
     {
       "name": "TestFabricatedSequentialUserIdMatchesNoSeededPlatformUser",
       "durationMillis": 520
+    },
+    {
+      "name": "TestFailedJobsNativeConformance",
+      "durationMillis": 380890
     },
     {
       "name": "TestFailedStaticInitializerRunsOnce",
@@ -5896,6 +5972,10 @@
       "durationMillis": 98613
     },
     {
+      "name": "TestFlowCriteriaUpdateReentry",
+      "durationMillis": 1000
+    },
+    {
       "name": "TestFlowCurrentDateNativeConformance",
       "durationMillis": 537
     },
@@ -5950,6 +6030,10 @@
     {
       "name": "TestFlowEntryMatrixNativeConformance",
       "durationMillis": 222462
+    },
+    {
+      "name": "TestFlowEventStaticsNativeConformance",
+      "durationMillis": 2020
     },
     {
       "name": "TestFlowExplicitRecordOutputsNativeConformance",
@@ -6614,6 +6698,14 @@
     {
       "name": "TestFlowValueBoundariesTestRunnerNativeConformance",
       "durationMillis": 58171
+    },
+    {
+      "name": "TestFlowWorkEventsNativeConformance",
+      "durationMillis": 2770
+    },
+    {
+      "name": "TestFlowWorkLeftNativeConformance",
+      "durationMillis": 17400
     },
     {
       "name": "TestFoldedSchemaNamesAnonymousAndIsTestNativeConformance",
@@ -7552,6 +7644,10 @@
       "durationMillis": 1400
     },
     {
+      "name": "TestHoldersOfOneCollectionFollowTheModel",
+      "durationMillis": 15530
+    },
+    {
       "name": "TestHostedBoundaryContentProjectIsTestRoutes",
       "durationMillis": 3340
     },
@@ -7614,6 +7710,10 @@
     {
       "name": "TestIDStringCollectionAPI63Proof",
       "durationMillis": 420
+    },
+    {
+      "name": "TestIDsDuringALargeSaveNativeConformance",
+      "durationMillis": 74340
     },
     {
       "name": "TestIPv4ConstructorProjectAnonymousAndIsTestAfterSuspension",
@@ -7806,6 +7906,10 @@
     {
       "name": "TestInheritedNameRuntimeKeptFromV043",
       "durationMillis": 170
+    },
+    {
+      "name": "TestInheritedNameShadowingInTheInterpreter",
+      "durationMillis": 59790
     },
     {
       "name": "TestInheritedNameShadowingMatchesNative",
@@ -8358,6 +8462,14 @@
     {
       "name": "TestJWTConstructorNativeConformance",
       "durationMillis": 422
+    },
+    {
+      "name": "TestJobInterfacesNativeConformance",
+      "durationMillis": 6060
+    },
+    {
+      "name": "TestJobSharingNativeConformance",
+      "durationMillis": 313080
     },
     {
       "name": "TestJobStateAtEnqueueNativeConformance",
@@ -8952,6 +9064,14 @@
       "durationMillis": 180
     },
     {
+      "name": "TestLocalNameOfACatchBodyRows",
+      "durationMillis": 2560
+    },
+    {
+      "name": "TestLocalOfCatchBodyEndsWithTheBody",
+      "durationMillis": 2010
+    },
+    {
       "name": "TestLocaleCollationNamedRunAsRoutes",
       "durationMillis": 320
     },
@@ -9162,6 +9282,10 @@
     {
       "name": "TestManualReadLifecycleNativeConformance",
       "durationMillis": 6933
+    },
+    {
+      "name": "TestMapKeyInstanceofNativeConformance",
+      "durationMillis": 4580
     },
     {
       "name": "TestMapListAliasNativeConformance",
@@ -9798,6 +9922,14 @@
     {
       "name": "TestNativeConformanceTriggerMethodScope",
       "durationMillis": 1194
+    },
+    {
+      "name": "TestNativeConformanceTriggerMethods",
+      "durationMillis": 63130
+    },
+    {
+      "name": "TestNativeConformanceTriggerMethodsCompile",
+      "durationMillis": 102810
     },
     {
       "name": "TestNativeFormulaPermissionContextConformance",
@@ -10696,10 +10828,6 @@
       "durationMillis": 900
     },
     {
-      "name": "TestOrdinaryMixedPartialInsertParentLinkMatchesBase",
-      "durationMillis": 222
-    },
-    {
       "name": "TestOrdinaryPartialInsertMatchesBase",
       "durationMillis": 1342
     },
@@ -11298,6 +11426,14 @@
     {
       "name": "TestParentRefusalMatchesNative",
       "durationMillis": 618206
+    },
+    {
+      "name": "TestParentSelfUpdateMatchesNative",
+      "durationMillis": 70430
+    },
+    {
+      "name": "TestParentsAndTotalsRowsNativeConformance",
+      "durationMillis": 24750
     },
     {
       "name": "TestParseParamsIgnoresHeaderCommentsAndStringDelimiters",
@@ -13636,6 +13772,10 @@
       "durationMillis": 260
     },
     {
+      "name": "TestRecordCycleClonesNativeConformance",
+      "durationMillis": 8250
+    },
+    {
       "name": "TestRecordDefaultAndListTypeNativeConformance",
       "durationMillis": 1070
     },
@@ -13926,6 +14066,10 @@
     {
       "name": "TestRelatedFieldRequeryNativeConformance",
       "durationMillis": 1770
+    },
+    {
+      "name": "TestReleaseReviewNativeConformance",
+      "durationMillis": 15810
     },
     {
       "name": "TestReleaseStandardSeedMemoryKeepsSeeds",
@@ -14302,6 +14446,10 @@
     {
       "name": "TestRollupTriggerTimingNativeConformance",
       "durationMillis": 4710
+    },
+    {
+      "name": "TestRollupUnchangedMatchesNative",
+      "durationMillis": 643730
     },
     {
       "name": "TestRootSemiJoinNativeConformance",
@@ -17996,6 +18144,10 @@
       "durationMillis": 753
     },
     {
+      "name": "TestSessionActivationInTestNativeConformance",
+      "durationMillis": 1610
+    },
+    {
       "name": "TestSetCreatedDateEligibilityNativeConformance",
       "durationMillis": 250920
     },
@@ -18288,6 +18440,10 @@
       "durationMillis": 231
     },
     {
+      "name": "TestSharedParentRecordsNativeConformance",
+      "durationMillis": 6850
+    },
+    {
       "name": "TestSharedReleaseGateRows",
       "durationMillis": 4
     },
@@ -18344,6 +18500,10 @@
       "durationMillis": 72030
     },
     {
+      "name": "TestSharingGrantsNativeConformance",
+      "durationMillis": 58390
+    },
+    {
       "name": "TestSharingInheritancePreservesClassAPIVersions",
       "durationMillis": 10
     },
@@ -18370,6 +18530,10 @@
     {
       "name": "TestShippedProfileObjectRowsMatchNative",
       "durationMillis": 23
+    },
+    {
+      "name": "TestSideEffectsOfASharedCollection",
+      "durationMillis": 1060
     },
     {
       "name": "TestSignedDoubleZeroMembershipNative",
@@ -18490,6 +18654,10 @@
     {
       "name": "TestSortMethodIndexesUsesDurationHistory",
       "durationMillis": 0
+    },
+    {
+      "name": "TestSortThatChangesTheListNativeConformance",
+      "durationMillis": 24530
     },
     {
       "name": "TestSourceCacheConcurrentRead",
@@ -19444,6 +19612,14 @@
       "durationMillis": 441
     },
     {
+      "name": "TestStaticSuperclassOrderNativeConformance",
+      "durationMillis": 111320
+    },
+    {
+      "name": "TestStaticsOfTwoSourceUnitsStayApart",
+      "durationMillis": 13020
+    },
+    {
       "name": "TestStatusAutomationInsertNative",
       "durationMillis": 17090
     },
@@ -19774,6 +19950,10 @@
     {
       "name": "TestSummaryFirstChildMatchesNative",
       "durationMillis": 34090
+    },
+    {
+      "name": "TestSummaryRepairs",
+      "durationMillis": 8520
     },
     {
       "name": "TestSuperFieldNativeConformance",
@@ -20142,6 +20322,10 @@
     {
       "name": "TestTriggerListTypeThroughHandler",
       "durationMillis": 1032
+    },
+    {
+      "name": "TestTriggerMethodsFromCaches",
+      "durationMillis": 1370
     },
     {
       "name": "TestTriggerNamespaceProjectCacheMutationReview",

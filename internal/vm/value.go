@@ -139,9 +139,7 @@ type Value struct {
 	ExplicitScale bool `json:"-"`
 	// Native list membership retains backing values until materialized in an ordinary list.
 	nativeListMembership bool
-	// Explicit List<SObject> allocations are distinct from framework lists
-	// whose Runtime is also generic.
-	genericSObjectList bool
+	listOrigin           listOrigin
 	// JSON-deserialized PluginBatchable subclasses skip the platform
 	// constructor (platform_batch_runtime org.tsv:4-8,13-17).
 	pluginBatchableDetached bool
@@ -175,6 +173,26 @@ func (v *Value) detachSharedFields() {
 	if v.fieldsShared {
 		v.Fields = maps.Clone(v.Fields)
 		v.fieldsShared = false
+	}
+}
+
+// listOrigin belongs to the expression's view, never the shared backing list.
+type listOrigin uint8
+
+const (
+	ordinaryList         listOrigin = iota
+	allocatedSObjectList            // explicit new List<SObject>()
+	queryExpression
+	childFieldExpression
+)
+
+func (v Value) singletonExpression() bool {
+	return v.listOrigin == queryExpression || v.listOrigin == childFieldExpression
+}
+
+func (v *Value) keepList() {
+	if v.singletonExpression() {
+		v.listOrigin = ordinaryList
 	}
 }
 
@@ -370,6 +388,14 @@ func (v Value) writeText(w *textWriter) {
 		return
 	}
 	v = jsonParserMaterializedView(v)
+	if v.Ref != 0 && mutableCollectionKind(v.Kind) {
+		if slices.Contains(w.within, v.Ref) {
+			w.WriteString("(already output)")
+			return
+		}
+		w.within = append(w.within, v.Ref)
+		defer func() { w.within = w.within[:len(w.within)-1] }()
+	}
 	switch v.Kind {
 	case ValueDecimal:
 		if w.bounded {
@@ -1192,7 +1218,7 @@ func sObjectFieldValueKey(value Value) (string, bool) {
 // that share its ref (equal treats those as equal at once) and the unkeyed
 // right elements; an unkeyed left element scans as before. equal is pure, so
 // the result is the scan's.
-func setMembersContained(left, right []Value) bool {
+func setMembersContained(left, right []Value, seen map[[2]uint64]bool) bool {
 	keyer := newSetEqualityKeyer(left, right)
 	// Key the left side first: when no left element has a key (Sets of Ids,
 	// Datetimes, user objects), the indexes cannot help and are not built.
@@ -1209,7 +1235,7 @@ func setMembersContained(left, right []Value) bool {
 	}
 	if !anyKeyed {
 		for _, value := range left {
-			if !containsValue(right, value) {
+			if !containsValueWithin(right, value, seen) {
 				return false
 			}
 		}
@@ -1233,28 +1259,28 @@ func setMembersContained(left, right []Value) bool {
 	}
 	for li, value := range left {
 		if !leftKeyed[li] {
-			if !containsValue(right, value) {
+			if !containsValueWithin(right, value, seen) {
 				return false
 			}
 			continue
 		}
 		found := false
 		for _, i := range buckets[leftKeys[li]] {
-			if right[i].Equal(value) {
+			if equalWithin(right[i], value, seen) {
 				found = true
 				break
 			}
 		}
 		if !found && value.Kind == ValueObject && value.Ref != 0 {
 			for _, i := range byRef[value.Ref] {
-				if right[i].Equal(value) {
+				if equalWithin(right[i], value, seen) {
 					found = true
 					break
 				}
 			}
 		}
 		for j := 0; !found && j < len(unkeyed); j++ {
-			found = right[unkeyed[j]].Equal(value)
+			found = equalWithin(right[unkeyed[j]], value, seen)
 		}
 		if !found {
 			return false
@@ -1331,10 +1357,10 @@ func (v Value) equal(other Value, seen map[[2]uint64]bool) bool {
 			return false
 		}
 		if len(v.Coll.GetSet()) >= setEqualityIndexMin {
-			return setMembersContained(v.Coll.GetSet(), other.Coll.GetSet())
+			return setMembersContained(v.Coll.GetSet(), other.Coll.GetSet(), seen)
 		}
 		for _, value := range v.Coll.GetSet() {
-			if !containsValue(other.Coll.GetSet(), value) {
+			if !containsValueWithin(other.Coll.GetSet(), value, seen) {
 				return false
 			}
 		}
@@ -1855,7 +1881,11 @@ func platformScalarObject(typeName string) bool {
 	}
 }
 
-func mapKey(v Value) string {
+func mapKey(v Value) string { return mapKeyWithin(v, nil) }
+
+// mapKeyWithin is mapKey for a value that was reached through the collections of
+// within. One that holds itself has no end to write into its key.
+func mapKeyWithin(v Value, within []uint64) string {
 	if v.Kind == ValueNull && v.sobjectListNullMapKey {
 		return "null:sobject-list-id"
 	}
@@ -1930,22 +1960,28 @@ func mapKey(v Value) string {
 	if isFloatBackedDecimal(v) {
 		return "double:" + v.String()
 	}
+	if v.Ref != 0 && (v.Kind == ValueList || v.Kind == ValueSet) {
+		if slices.Contains(within, v.Ref) {
+			return string(v.Kind) + ":cycle"
+		}
+		within = append(within, v.Ref)
+	}
 	switch v.Kind {
 	case ValueList:
 		// Display text is ambiguous: ['a, b'] and ['a', 'b'] print alike (native listKeys).
-		return string(v.Kind) + ":" + collectionElementKeys(v.Coll.GetList(), false)
+		return string(v.Kind) + ":" + collectionElementKeys(v.Coll.GetList(), false, within)
 	case ValueSet:
 		// Set equality ignores insertion order (native setKeys).
-		return string(v.Kind) + ":" + collectionElementKeys(v.Coll.GetSet(), true)
+		return string(v.Kind) + ":" + collectionElementKeys(v.Coll.GetSet(), true, within)
 	}
 	return string(v.Kind) + ":" + v.String()
 }
 
 // collectionElementKeys joins length-prefixed element keys, sorted when order does not matter.
-func collectionElementKeys(items []Value, sorted bool) string {
+func collectionElementKeys(items []Value, sorted bool, within []uint64) string {
 	keys := make([]string, 0, len(items))
 	for _, item := range items {
-		keys = append(keys, mapKey(item))
+		keys = append(keys, mapKeyWithin(item, within))
 	}
 	if sorted {
 		sort.Strings(keys)

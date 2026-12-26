@@ -7,4 +7,4 @@ outcome: the message of the failed assertion, one labelled line per case
 wish: W60
 narrow: the variable with the type the collection was made with; wide: the same collection as a Map<String, Object> or List<Object>
 ANY: the text of Salesforce, not a mask
-gaps.tsv: the answers of Glade 0.5.1 that differ; (rows): the test ended before its rows were there
+gaps.tsv: the answers of Glade that differ; (rows): the test ended before its rows were there

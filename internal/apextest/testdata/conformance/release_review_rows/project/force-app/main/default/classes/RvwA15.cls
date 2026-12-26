@@ -1,0 +1,11 @@
+@IsTest
+public class RvwA15 {
+    @IsTest static void run() {
+        Id a = UserInfo.getUserId();
+        User u = RvwWho.setup();
+        String inside;
+        Test.startTest();
+        System.runAs(u) { Database.executeBatch(new RvwBatch(u.Id, a, false)); Test.stopTest(); inside = 'inBlockAfterStop ' + RvwLog.dump(); }
+        System.assert(false, 'OBS ' + inside + ' || afterBlock ' + RvwState.dump(u.Id, a));
+    }
+}

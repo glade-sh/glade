@@ -1,0 +1,326 @@
+capture	class	method	apis	glade	reason
+difference	KnHeap	eParents	50.0,62.0,67.0,68.0	195,195,195,195	eParents minus fLabels is 82 bytes high
+query	KnMeasure	Labels1Distinct0Loop	62.0,67.0,68.0	207,207,207	Query growth is 40 bytes low
+query	KnMeasure	Labels1Distinct0Rows	62.0,67.0,68.0	139,139,139	Query growth is 66 bytes low
+query	KnMeasure	Labels1Distinct100Loop	62.0,67.0,68.0	333,333,333	Query growth is 31 bytes low
+query	KnMeasure	Labels1Distinct100Rows	62.0,67.0,68.0	252,252,252	Query growth is 66 bytes low
+query	KnMeasure	Labels1Distinct4Loop	62.0,67.0,68.0	237,237,237	Query growth is 31 bytes low
+query	KnMeasure	Labels1Distinct4Rows	62.0,67.0,68.0	156,156,156	Query growth is 66 bytes low
+query	KnMeasure	Labels1Shared0Loop	62.0,67.0,68.0	207,207,207	Query growth is 40 bytes low
+query	KnMeasure	Labels1Shared0Rows	62.0,67.0,68.0	139,139,139	Query growth is 66 bytes low
+query	KnMeasure	Labels1Shared100Loop	62.0,67.0,68.0	333,333,333	Query growth is 31 bytes low
+query	KnMeasure	Labels1Shared100Rows	62.0,67.0,68.0	252,252,252	Query growth is 66 bytes low
+query	KnMeasure	Labels1Shared4Loop	62.0,67.0,68.0	237,237,237	Query growth is 31 bytes low
+query	KnMeasure	Labels1Shared4Rows	62.0,67.0,68.0	156,156,156	Query growth is 66 bytes low
+query	KnMeasure	Labels20Distinct0Loop	62.0,67.0,68.0	3532,3532,3532	Query growth is 321 bytes high
+query	KnMeasure	Labels20Distinct0Rows	62.0,67.0,68.0	2552,2552,2552	Query growth is 66 bytes low
+query	KnMeasure	Labels20Distinct100Loop	62.0,67.0,68.0	5881,5881,5881	Query growth is 330 bytes high
+query	KnMeasure	Labels20Distinct100Rows	62.0,67.0,68.0	4812,4812,4812	Query growth is 66 bytes low
+query	KnMeasure	Labels20Distinct4Loop	62.0,67.0,68.0	3961,3961,3961	Query growth is 330 bytes high
+query	KnMeasure	Labels20Distinct4Rows	62.0,67.0,68.0	2892,2892,2892	Query growth is 66 bytes low
+query	KnMeasure	Labels20Shared0Loop	62.0,67.0,68.0	2411,2411,2411	Query growth is 131 bytes high
+query	KnMeasure	Labels20Shared0Rows	62.0,67.0,68.0	1507,1507,1507	Query growth is 66 bytes low
+query	KnMeasure	Labels20Shared100Loop	62.0,67.0,68.0	2613,2613,2613	Query growth is 140 bytes high
+query	KnMeasure	Labels20Shared100Rows	62.0,67.0,68.0	1620,1620,1620	Query growth is 66 bytes low
+query	KnMeasure	Labels20Shared4Loop	62.0,67.0,68.0	2517,2517,2517	Query growth is 140 bytes high
+query	KnMeasure	Labels20Shared4Rows	62.0,67.0,68.0	1524,1524,1524	Query growth is 66 bytes low
+query	KnMeasure	Labels3Distinct0Loop	62.0,67.0,68.0	557,557,557	Query growth is 2 bytes low
+query	KnMeasure	Labels3Distinct0Rows	62.0,67.0,68.0	393,393,393	Query growth is 66 bytes low
+query	KnMeasure	Labels3Distinct100Loop	62.0,67.0,68.0	917,917,917	Query growth is 7 bytes high
+query	KnMeasure	Labels3Distinct100Rows	62.0,67.0,68.0	732,732,732	Query growth is 66 bytes low
+query	KnMeasure	Labels3Distinct4Loop	62.0,67.0,68.0	629,629,629	Query growth is 7 bytes high
+query	KnMeasure	Labels3Distinct4Rows	62.0,67.0,68.0	444,444,444	Query growth is 66 bytes low
+query	KnMeasure	Labels3Shared0Loop	62.0,67.0,68.0	439,439,439	Query growth is 22 bytes low
+query	KnMeasure	Labels3Shared0Rows	62.0,67.0,68.0	283,283,283	Query growth is 66 bytes low
+query	KnMeasure	Labels3Shared100Loop	62.0,67.0,68.0	573,573,573	Query growth is 13 bytes low
+query	KnMeasure	Labels3Shared100Rows	62.0,67.0,68.0	396,396,396	Query growth is 66 bytes low
+query	KnMeasure	Labels3Shared4Loop	62.0,67.0,68.0	477,477,477	Query growth is 13 bytes low
+query	KnMeasure	Labels3Shared4Rows	62.0,67.0,68.0	300,300,300	Query growth is 66 bytes low
+query	KnMeasure	Parents1Distinct0List	62.0,67.0,68.0	242,242,242	Query growth is 56 bytes high
+query	KnMeasure	Parents1Distinct0Loop	62.0,67.0,68.0	318,318,318	Query growth is 24 bytes high
+query	KnMeasure	Parents1Distinct0Rows	62.0,67.0,68.0	238,238,238	Query growth is 10 bytes low
+query	KnMeasure	Parents1Distinct100List	62.0,67.0,68.0	355,355,355	Query growth is 56 bytes high
+query	KnMeasure	Parents1Distinct100Loop	62.0,67.0,68.0	444,444,444	Query growth is 33 bytes high
+query	KnMeasure	Parents1Distinct100Rows	62.0,67.0,68.0	351,351,351	Query growth is 10 bytes low
+query	KnMeasure	Parents1Distinct4List	62.0,67.0,68.0	259,259,259	Query growth is 56 bytes high
+query	KnMeasure	Parents1Distinct4Loop	62.0,67.0,68.0	348,348,348	Query growth is 33 bytes high
+query	KnMeasure	Parents1Distinct4Rows	62.0,67.0,68.0	255,255,255	Query growth is 10 bytes low
+query	KnMeasure	Parents1Shared0List	62.0,67.0,68.0	242,242,242	Query growth is 56 bytes high
+query	KnMeasure	Parents1Shared0Loop	62.0,67.0,68.0	318,318,318	Query growth is 24 bytes high
+query	KnMeasure	Parents1Shared0Rows	62.0,67.0,68.0	238,238,238	Query growth is 10 bytes low
+query	KnMeasure	Parents1Shared100List	62.0,67.0,68.0	355,355,355	Query growth is 56 bytes high
+query	KnMeasure	Parents1Shared100Loop	62.0,67.0,68.0	444,444,444	Query growth is 33 bytes high
+query	KnMeasure	Parents1Shared100Rows	62.0,67.0,68.0	351,351,351	Query growth is 10 bytes low
+query	KnMeasure	Parents1Shared4List	62.0,67.0,68.0	259,259,259	Query growth is 56 bytes high
+query	KnMeasure	Parents1Shared4Loop	62.0,67.0,68.0	348,348,348	Query growth is 33 bytes high
+query	KnMeasure	Parents1Shared4Rows	62.0,67.0,68.0	255,255,255	Query growth is 10 bytes low
+query	KnMeasure	Parents20Distinct0List	62.0,67.0,68.0	3643,3643,3643	Query growth is 227 bytes high
+query	KnMeasure	Parents20Distinct0Loop	62.0,67.0,68.0	4631,4631,4631	Query growth is 480 bytes high
+query	KnMeasure	Parents20Distinct0Rows	62.0,67.0,68.0	3639,3639,3639	Query growth is 161 bytes high
+query	KnMeasure	Parents20Distinct100List	62.0,67.0,68.0	5903,5903,5903	Query growth is 227 bytes high
+query	KnMeasure	Parents20Distinct100Loop	62.0,67.0,68.0	6980,6980,6980	Query growth is 489 bytes high
+query	KnMeasure	Parents20Distinct100Rows	62.0,67.0,68.0	5899,5899,5899	Query growth is 161 bytes high
+query	KnMeasure	Parents20Distinct4List	62.0,67.0,68.0	3983,3983,3983	Query growth is 227 bytes high
+query	KnMeasure	Parents20Distinct4Loop	62.0,67.0,68.0	5060,5060,5060	Query growth is 489 bytes high
+query	KnMeasure	Parents20Distinct4Rows	62.0,67.0,68.0	3979,3979,3979	Query growth is 161 bytes high
+query	KnMeasure	Parents20Shared0List	62.0,67.0,68.0	2332,2332,2332	Query growth is 227 bytes high
+query	KnMeasure	Parents20Shared0Loop	62.0,67.0,68.0	3320,3320,3320	Query growth is 366 bytes high
+query	KnMeasure	Parents20Shared0Rows	62.0,67.0,68.0	2328,2328,2328	Query growth is 161 bytes high
+query	KnMeasure	Parents20Shared100List	62.0,67.0,68.0	2445,2445,2445	Query growth is 227 bytes high
+query	KnMeasure	Parents20Shared100Loop	62.0,67.0,68.0	3522,3522,3522	Query growth is 375 bytes high
+query	KnMeasure	Parents20Shared100Rows	62.0,67.0,68.0	2441,2441,2441	Query growth is 161 bytes high
+query	KnMeasure	Parents20Shared4List	62.0,67.0,68.0	2349,2349,2349	Query growth is 227 bytes high
+query	KnMeasure	Parents20Shared4Loop	62.0,67.0,68.0	3426,3426,3426	Query growth is 375 bytes high
+query	KnMeasure	Parents20Shared4Rows	62.0,67.0,68.0	2345,2345,2345	Query growth is 161 bytes high
+query	KnMeasure	Parents3Distinct0List	62.0,67.0,68.0	600,600,600	Query growth is 74 bytes high
+query	KnMeasure	Parents3Distinct0Loop	62.0,67.0,68.0	772,772,772	Query growth is 72 bytes high
+query	KnMeasure	Parents3Distinct0Rows	62.0,67.0,68.0	596,596,596	Query growth is 8 bytes high
+query	KnMeasure	Parents3Distinct100List	62.0,67.0,68.0	939,939,939	Query growth is 74 bytes high
+query	KnMeasure	Parents3Distinct100Loop	62.0,67.0,68.0	1132,1132,1132	Query growth is 81 bytes high
+query	KnMeasure	Parents3Distinct100Rows	62.0,67.0,68.0	935,935,935	Query growth is 8 bytes high
+query	KnMeasure	Parents3Distinct4List	62.0,67.0,68.0	651,651,651	Query growth is 74 bytes high
+query	KnMeasure	Parents3Distinct4Loop	62.0,67.0,68.0	844,844,844	Query growth is 81 bytes high
+query	KnMeasure	Parents3Distinct4Rows	62.0,67.0,68.0	647,647,647	Query growth is 8 bytes high
+query	KnMeasure	Parents3Shared0List	62.0,67.0,68.0	462,462,462	Query growth is 74 bytes high
+query	KnMeasure	Parents3Shared0Loop	62.0,67.0,68.0	634,634,634	Query growth is 60 bytes high
+query	KnMeasure	Parents3Shared0Rows	62.0,67.0,68.0	458,458,458	Query growth is 8 bytes high
+query	KnMeasure	Parents3Shared100List	62.0,67.0,68.0	575,575,575	Query growth is 74 bytes high
+query	KnMeasure	Parents3Shared100Loop	62.0,67.0,68.0	768,768,768	Query growth is 69 bytes high
+query	KnMeasure	Parents3Shared100Rows	62.0,67.0,68.0	571,571,571	Query growth is 8 bytes high
+query	KnMeasure	Parents3Shared4List	62.0,67.0,68.0	479,479,479	Query growth is 74 bytes high
+query	KnMeasure	Parents3Shared4Loop	62.0,67.0,68.0	672,672,672	Query growth is 69 bytes high
+query	KnMeasure	Parents3Shared4Rows	62.0,67.0,68.0	475,475,475	Query growth is 8 bytes high
+query	KnPlain	Labels1Distinct0Loop	50.0	207	Query growth is 46 bytes low
+query	KnPlain	Labels1Distinct0Rows	50.0	139	Query growth is 72 bytes low
+query	KnPlain	Labels1Distinct100Loop	50.0	333	Query growth is 37 bytes low
+query	KnPlain	Labels1Distinct100Rows	50.0	252	Query growth is 72 bytes low
+query	KnPlain	Labels1Distinct4Loop	50.0	237	Query growth is 37 bytes low
+query	KnPlain	Labels1Distinct4Rows	50.0	156	Query growth is 72 bytes low
+query	KnPlain	Labels1Shared0Loop	50.0	207	Query growth is 46 bytes low
+query	KnPlain	Labels1Shared0Rows	50.0	139	Query growth is 72 bytes low
+query	KnPlain	Labels1Shared100Loop	50.0	333	Query growth is 37 bytes low
+query	KnPlain	Labels1Shared100Rows	50.0	252	Query growth is 72 bytes low
+query	KnPlain	Labels1Shared4Loop	50.0	237	Query growth is 37 bytes low
+query	KnPlain	Labels1Shared4Rows	50.0	156	Query growth is 72 bytes low
+query	KnPlain	Labels20Distinct0Loop	50.0	3532	Query growth is 315 bytes high
+query	KnPlain	Labels20Distinct0Rows	50.0	2552	Query growth is 72 bytes low
+query	KnPlain	Labels20Distinct100Loop	50.0	5881	Query growth is 324 bytes high
+query	KnPlain	Labels20Distinct100Rows	50.0	4812	Query growth is 72 bytes low
+query	KnPlain	Labels20Distinct4Loop	50.0	3961	Query growth is 324 bytes high
+query	KnPlain	Labels20Distinct4Rows	50.0	2892	Query growth is 72 bytes low
+query	KnPlain	Labels20Shared0Loop	50.0	2411	Query growth is 125 bytes high
+query	KnPlain	Labels20Shared0Rows	50.0	1507	Query growth is 72 bytes low
+query	KnPlain	Labels20Shared100Loop	50.0	2613	Query growth is 134 bytes high
+query	KnPlain	Labels20Shared100Rows	50.0	1620	Query growth is 72 bytes low
+query	KnPlain	Labels20Shared4Loop	50.0	2517	Query growth is 134 bytes high
+query	KnPlain	Labels20Shared4Rows	50.0	1524	Query growth is 72 bytes low
+query	KnPlain	Labels3Distinct0Loop	50.0	557	Query growth is 8 bytes low
+query	KnPlain	Labels3Distinct0Rows	50.0	393	Query growth is 72 bytes low
+query	KnPlain	Labels3Distinct100Loop	50.0	917	Query growth is 1 byte high
+query	KnPlain	Labels3Distinct100Rows	50.0	732	Query growth is 72 bytes low
+query	KnPlain	Labels3Distinct4Loop	50.0	629	Query growth is 1 byte high
+query	KnPlain	Labels3Distinct4Rows	50.0	444	Query growth is 72 bytes low
+query	KnPlain	Labels3Shared0Loop	50.0	439	Query growth is 28 bytes low
+query	KnPlain	Labels3Shared0Rows	50.0	283	Query growth is 72 bytes low
+query	KnPlain	Labels3Shared100Loop	50.0	573	Query growth is 19 bytes low
+query	KnPlain	Labels3Shared100Rows	50.0	396	Query growth is 72 bytes low
+query	KnPlain	Labels3Shared4Loop	50.0	477	Query growth is 19 bytes low
+query	KnPlain	Labels3Shared4Rows	50.0	300	Query growth is 72 bytes low
+query	KnPlain	Parents1Distinct0List	50.0	242	Query growth is 56 bytes high
+query	KnPlain	Parents1Distinct0Loop	50.0	318	Query growth is 18 bytes high
+query	KnPlain	Parents1Distinct0Rows	50.0	238	Query growth is 16 bytes low
+query	KnPlain	Parents1Distinct100List	50.0	355	Query growth is 56 bytes high
+query	KnPlain	Parents1Distinct100Loop	50.0	444	Query growth is 27 bytes high
+query	KnPlain	Parents1Distinct100Rows	50.0	351	Query growth is 16 bytes low
+query	KnPlain	Parents1Distinct4List	50.0	259	Query growth is 56 bytes high
+query	KnPlain	Parents1Distinct4Loop	50.0	348	Query growth is 27 bytes high
+query	KnPlain	Parents1Distinct4Rows	50.0	255	Query growth is 16 bytes low
+query	KnPlain	Parents1Shared0List	50.0	242	Query growth is 56 bytes high
+query	KnPlain	Parents1Shared0Loop	50.0	318	Query growth is 18 bytes high
+query	KnPlain	Parents1Shared0Rows	50.0	238	Query growth is 16 bytes low
+query	KnPlain	Parents1Shared100List	50.0	355	Query growth is 56 bytes high
+query	KnPlain	Parents1Shared100Loop	50.0	444	Query growth is 27 bytes high
+query	KnPlain	Parents1Shared100Rows	50.0	351	Query growth is 16 bytes low
+query	KnPlain	Parents1Shared4List	50.0	259	Query growth is 56 bytes high
+query	KnPlain	Parents1Shared4Loop	50.0	348	Query growth is 27 bytes high
+query	KnPlain	Parents1Shared4Rows	50.0	255	Query growth is 16 bytes low
+query	KnPlain	Parents20Distinct0List	50.0	3643	Query growth is 227 bytes high
+query	KnPlain	Parents20Distinct0Loop	50.0	4631	Query growth is 474 bytes high
+query	KnPlain	Parents20Distinct0Rows	50.0	3639	Query growth is 155 bytes high
+query	KnPlain	Parents20Distinct100List	50.0	5903	Query growth is 227 bytes high
+query	KnPlain	Parents20Distinct100Loop	50.0	6980	Query growth is 483 bytes high
+query	KnPlain	Parents20Distinct100Rows	50.0	5899	Query growth is 155 bytes high
+query	KnPlain	Parents20Distinct4List	50.0	3983	Query growth is 227 bytes high
+query	KnPlain	Parents20Distinct4Loop	50.0	5060	Query growth is 483 bytes high
+query	KnPlain	Parents20Distinct4Rows	50.0	3979	Query growth is 155 bytes high
+query	KnPlain	Parents20Shared0List	50.0	2332	Query growth is 227 bytes high
+query	KnPlain	Parents20Shared0Loop	50.0	3320	Query growth is 360 bytes high
+query	KnPlain	Parents20Shared0Rows	50.0	2328	Query growth is 155 bytes high
+query	KnPlain	Parents20Shared100List	50.0	2445	Query growth is 227 bytes high
+query	KnPlain	Parents20Shared100Loop	50.0	3522	Query growth is 369 bytes high
+query	KnPlain	Parents20Shared100Rows	50.0	2441	Query growth is 155 bytes high
+query	KnPlain	Parents20Shared4List	50.0	2349	Query growth is 227 bytes high
+query	KnPlain	Parents20Shared4Loop	50.0	3426	Query growth is 369 bytes high
+query	KnPlain	Parents20Shared4Rows	50.0	2345	Query growth is 155 bytes high
+query	KnPlain	Parents3Distinct0List	50.0	600	Query growth is 74 bytes high
+query	KnPlain	Parents3Distinct0Loop	50.0	772	Query growth is 66 bytes high
+query	KnPlain	Parents3Distinct0Rows	50.0	596	Query growth is 2 bytes high
+query	KnPlain	Parents3Distinct100List	50.0	939	Query growth is 74 bytes high
+query	KnPlain	Parents3Distinct100Loop	50.0	1132	Query growth is 75 bytes high
+query	KnPlain	Parents3Distinct100Rows	50.0	935	Query growth is 2 bytes high
+query	KnPlain	Parents3Distinct4List	50.0	651	Query growth is 74 bytes high
+query	KnPlain	Parents3Distinct4Loop	50.0	844	Query growth is 75 bytes high
+query	KnPlain	Parents3Distinct4Rows	50.0	647	Query growth is 2 bytes high
+query	KnPlain	Parents3Shared0List	50.0	462	Query growth is 74 bytes high
+query	KnPlain	Parents3Shared0Loop	50.0	634	Query growth is 54 bytes high
+query	KnPlain	Parents3Shared0Rows	50.0	458	Query growth is 2 bytes high
+query	KnPlain	Parents3Shared100List	50.0	575	Query growth is 74 bytes high
+query	KnPlain	Parents3Shared100Loop	50.0	768	Query growth is 63 bytes high
+query	KnPlain	Parents3Shared100Rows	50.0	571	Query growth is 2 bytes high
+query	KnPlain	Parents3Shared4List	50.0	479	Query growth is 74 bytes high
+query	KnPlain	Parents3Shared4Loop	50.0	672	Query growth is 63 bytes high
+query	KnPlain	Parents3Shared4Rows	50.0	475	Query growth is 2 bytes high
+return	KnMeasure	Labels1Distinct0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Distinct0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Distinct100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Distinct100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Distinct4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Distinct4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Shared0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Shared0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Shared100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Shared100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Shared4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels1Shared4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Distinct0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Distinct0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Distinct100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Distinct100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Distinct4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Distinct4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Shared0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Shared0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Shared100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Shared100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Shared4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels20Shared4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Distinct0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Distinct0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Distinct100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Distinct100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Distinct4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Distinct4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Shared0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Shared0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Shared100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Shared100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Shared4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Labels3Shared4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Distinct0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Distinct0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Distinct100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Distinct100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Distinct4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Distinct4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Shared0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Shared0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Shared100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Shared100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Shared4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents1Shared4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Distinct0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Distinct0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Distinct100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Distinct100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Distinct4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Distinct4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Shared0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Shared0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Shared100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Shared100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Shared4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents20Shared4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Distinct0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Distinct0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Distinct100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Distinct100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Distinct4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Distinct4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Shared0Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Shared0Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Shared100Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Shared100Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Shared4Loop	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnMeasure	Parents3Shared4Rows	62.0,67.0,68.0	2,-3,-3	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Distinct0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Distinct0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Distinct100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Distinct100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Distinct4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Distinct4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Shared0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Shared0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Shared100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Shared100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Shared4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels1Shared4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Distinct0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Distinct0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Distinct100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Distinct100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Distinct4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Distinct4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Shared0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Shared0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Shared100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Shared100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Shared4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels20Shared4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Distinct0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Distinct0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Distinct100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Distinct100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Distinct4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Distinct4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Shared0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Shared0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Shared100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Shared100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Shared4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Labels3Shared4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Distinct0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Distinct0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Distinct100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Distinct100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Distinct4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Distinct4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Shared0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Shared0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Shared100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Shared100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Shared4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents1Shared4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Distinct0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Distinct0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Distinct100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Distinct100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Distinct4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Distinct4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Shared0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Shared0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Shared100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Shared100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Shared4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents20Shared4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Distinct0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Distinct0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Distinct100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Distinct100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Distinct4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Distinct4Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Shared0Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Shared0Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Shared100Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Shared100Rows	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Shared4Loop	50.0	2	Change on return from readRows is 4 bytes high
+return	KnPlain	Parents3Shared4Rows	50.0	2	Change on return from readRows is 4 bytes high

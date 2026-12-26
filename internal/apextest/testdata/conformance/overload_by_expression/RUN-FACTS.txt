@@ -7,4 +7,3 @@ outcome: the message of the failed assertion, one labelled line per case
 wish: W50
 each line: the set of overloads, the argument, then the parameter type that was chosen; all, wide, narrow and other are the classes PikAll, PikWide, PikNarrow and PikOther
 quotes are left out of the argument
-gaps.tsv: the answers of Glade 0.5.1 that differ; (rows): the test ended before its rows were there; class saved, refused: Glade refuses a class that Salesforce saves; by chance: they change from run to run, the texts are those seen

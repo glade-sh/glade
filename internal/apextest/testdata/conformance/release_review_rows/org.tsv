@@ -1,0 +1,71 @@
+id	api	route	outcome
+RvwA5.run	50.0,58.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 sched:who=CREATOR cron[WAITING/fired=0/by=U/type=7] jobs[BatchApex/Queued/err=0/by=CREATOR; ScheduledApex/Queued/err=0/by=U]
+RvwA5.run	59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 sched:who=U cron[WAITING/fired=0/by=U/type=7] jobs[BatchApex/Queued/err=0/by=U; ScheduledApex/Queued/err=0/by=U]
+RvwA6.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS inBlockAfterStop notes=1 sched:who=U || afterBlock notes=1 sched:who=U cron[WAITING/fired=0/by=U/type=7] jobs[BatchApex/Queued/err=0/by=U; ScheduledApex/Queued/err=0/by=U]
+RvwA7.run	50.0,58.0	istest	Fail RvwLog.BoomException: RVWRAN sched:who=CREATOR
+RvwA7.run	59.0,62.0,67.0,68.0	istest	Fail RvwLog.BoomException: RVWRAN sched:who=U
+RvwA8.run	50.0,58.0	istest	Fail RvwLog.BoomException: RVWRAN sched:who=CREATOR
+RvwA8.run	59.0,62.0,67.0,68.0	istest	Fail RvwLog.BoomException: RVWRAN sched:who=U
+RvwA9.run	50.0,58.0	istest	Fail RvwLog.BoomException: RVWRAN execute:who=CREATOR sees=ofCreator,ofU,ofV
+RvwA9.run	59.0,62.0,67.0,68.0	istest	Fail RvwLog.BoomException: RVWRAN execute:who=U sees=ofU
+RvwA10.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail RvwLog.BoomException: RVWRAN queueable
+RvwA12.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=0  cron[WAITING/fired=0/by=CREATOR/type=7] jobs[BatchApex/Queued/err=0/by=CREATOR]
+RvwA13.run	50.0,58.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=0  cron[WAITING/fired=0/by=U/type=7] jobs[BatchApex/Queued/err=0/by=CREATOR]
+RvwA13.run	59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=0  cron[WAITING/fired=0/by=U/type=7] jobs[BatchApex/Queued/err=0/by=U]
+RvwA14.run	50.0,58.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=4 ctor:who=U | execute:who=CREATOR sees=ofCreator,ofU,ofV | finish:who=CREATOR sees=ofCreator,ofU,ofV | start:who=CREATOR sees=ofCreator,ofU,ofV cron[] jobs[BatchApex/Completed/err=0/by=U]
+RvwA14.run	59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=4 ctor:who=U | execute:who=U sees=ofU | finish:who=U sees=ofU | start:who=U sees=ofU cron[] jobs[BatchApex/Completed/err=0/by=U]
+RvwA15.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS inBlockAfterStop notes=4 ctor:who=U | execute:who=U sees=ofU | finish:who=U sees=ofU | start:who=U sees=ofU || afterBlock notes=4 ctor:who=U | execute:who=U sees=ofU | finish:who=U sees=ofU | start:who=U sees=ofU cron[] jobs[BatchApex/Completed/err=0/by=U]
+RvwA16.run	50.0,58.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 queueable:who=CREATOR cron[] jobs[Queueable/Completed/err=0/by=U]
+RvwA16.run	59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 queueable:who=U cron[] jobs[Queueable/Completed/err=0/by=U]
+RvwA17.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 sched:who=CREATOR cron[WAITING/fired=0/by=CREATOR/type=7] jobs[BatchApex/Queued/err=0/by=CREATOR; ScheduledApex/Queued/err=0/by=CREATOR]
+RvwA18.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=0  cron[WAITING/fired=0/by=CREATOR/type=7] jobs[ScheduledApex/Queued/err=0/by=CREATOR]
+RvwA19.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=0  cron[WAITING/fired=0/by=U/type=7] jobs[]
+RvwC1a.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS ex System.TypeException: Collection store exception putting all Map<Id,SObject> into Map<Id,Account> size=0 content={}
+RvwC1b.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS ex System.TypeException: Collection store exception putting all Map<Id,SObject> into Map<Id,Account> size=0 content={}
+RvwC2a.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS ex System.TypeException: Collection store exception putting all Map<String,ANY> into Map<String,Account> size=0 content={}
+RvwC2b.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS ex System.TypeException: Collection store exception putting String into Map<String,Account> size=0 content={}
+RvwC3a.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS ex System.TypeException: Collection store exception adding Contact to List<Account> size=1 content=(Account:{})
+RvwC3b.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS ex System.TypeException: Collection store exception adding Contact to List<Account> size=1 content=(Account:{})
+RvwC3c.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS ex System.TypeException: Collection store exception adding Contact to List<Account> size=1 content=(Account:{})
+RvwD1a.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS result=true xs=0 ys=2
+RvwD1b.run	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: Index 1 out of bounds for length 0
+RvwD2.run	50.0	istest	Fail System.AssertException: Assertion Failed: OBS inside[creator=false null=false stdProfile=true type=Standard idIsNull=false] job[RvwLog.BoomException: RAN creator=true null=false stdProfile=false type=Standard]
+RvwD2.run	62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS inside[creator=false null=false stdProfile=true type=Standard idIsNull=false] job[RvwLog.BoomException: RAN creator=false null=false stdProfile=true type=Standard]
+RvwD3.run	50.0	istest	Fail System.AssertException: Assertion Failed: OBS inside[creator=false null=false stdProfile=true type=Standard idIsNull=false] job[RvwLog.BoomException: RAN creator=true null=false stdProfile=false type=Standard]
+RvwD3.run	62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS inside[creator=false null=false stdProfile=true type=Standard idIsNull=false] job[RvwLog.BoomException: RAN creator=false null=false stdProfile=true type=Standard]
+RvwE1.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS description=outer
+RvwE2.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS description=outer
+RvwE3.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS description=outer
+RvwK1Q.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=2 put:job keys={a} size=1 | remove:job keys={a} size=1
+RvwK1S.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=2 put:job keys={a} size=1 | remove:job keys={a} size=1
+RvwK1T.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=2 put:job keys={a} size=1 | remove:job keys={a} size=1
+RvwK2Q.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job before={a} after={a} mkeys={a, c} has=false
+RvwK2S.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job before={a} after={a} mkeys={a, c} has=false
+RvwK2T.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job before={a} after={a} mkeys={a, c} has=false
+RvwK3cQ.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job ex System.TypeException: Collection store exception adding Long to List<Integer> a=1 b=1
+RvwK3cS.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job ex System.TypeException: Collection store exception adding Long to List<Integer> a=1 b=1
+RvwK3cSync.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS sync ex System.TypeException: Collection store exception adding Long to List<Integer> a=1 b=1
+RvwK3cT.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job ex System.TypeException: Collection store exception adding Long to List<Integer> a=1 b=1
+RvwK3dQ.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job ex System.TypeException: Collection store exception adding Long to List<Integer> a=1 b=1
+RvwK3dS.run	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job ex System.TypeException: Collection store exception adding Long to List<Integer> a=1 b=1
+RvwK3dSync.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS sync ex System.TypeException: Collection store exception adding Long to List<Integer> a=1 b=1
+RvwK3dT.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: OBS notes=1 job ex System.TypeException: Collection store exception adding Long to List<Integer> a=1 b=1
+RvwLateTest.execNoStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Pass
+RvwLateTest.execPlainStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail SeenException: as runner
+RvwLateTest.execStartOnly	50.0,58.0,59.0,62.0,67.0,68.0	istest	Pass
+RvwLateTest.execStopAfter	50.0,58.0	istest	Fail SeenException: as runner
+RvwLateTest.execStopAfter	59.0,62.0,67.0,68.0	istest	Fail SeenException: as user
+RvwLateTest.execStopInside	50.0,58.0	istest	Fail SeenException: as runner
+RvwLateTest.execStopInside	59.0,62.0,67.0,68.0	istest	Fail SeenException: as user
+RvwLateTest.schedNoStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Pass
+RvwLateTest.schedStopAfter	50.0,58.0	istest	Fail SeenException: as runner
+RvwLateTest.schedStopAfter	59.0,62.0,67.0,68.0	istest	Fail SeenException: as user
+RvwLateTest.schedStopInside	50.0,58.0	istest	Fail SeenException: as runner
+RvwLateTest.schedStopInside	59.0,62.0,67.0,68.0	istest	Fail SeenException: as user
+RvwLateTest.startNoStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Pass
+RvwLateTest.startPlainStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail SeenException: as runner
+RvwLateTest.startStartOnly	50.0,58.0,59.0,62.0,67.0,68.0	istest	Pass
+RvwLateTest.startStopAfter	50.0,58.0	istest	Fail SeenException: as runner
+RvwLateTest.startStopAfter	59.0,62.0,67.0,68.0	istest	Fail SeenException: as user
+RvwLateTest.startStopInside	50.0,58.0	istest	Fail SeenException: as runner
+RvwLateTest.startStopInside	59.0,62.0,67.0,68.0	istest	Fail SeenException: as user

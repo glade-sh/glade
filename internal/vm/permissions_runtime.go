@@ -628,6 +628,24 @@ func automatedProcessPrincipal(user Value) bool {
 }
 
 func (vm *VM) currentUserDescribeFieldPermission(objectName, fieldName, method string) bool {
+	if frame := vm.runAsFieldReads; frame != nil && method == "isAccessible" {
+		object := strings.ToLower(objectName)
+		index := frame.objects[object]
+		if index == nil {
+			state := vm.Org.Objects["FieldPermissions"]
+			index = vm.fieldPermissionIndexFor(state)
+			if index == nil {
+				index = newFieldPermissionIndex(state, storage.RecordsToken{}, vm.Org.Namespace)
+			}
+			frame.objects[object] = index
+		}
+		if frame.denied[object] {
+			return false
+		}
+		previous := frame.reading
+		frame.reading = index
+		defer func() { frame.reading = previous }()
+	}
 	return vm.currentUserFieldPermissionForRoute(objectName, fieldName, method, true)
 }
 
@@ -3419,6 +3437,10 @@ func (vm *VM) explicitFieldPermission(parentID, objectName, fieldName, method st
 	if method == "isCreateable" || method == "isUpdateable" {
 		field = "PermissionsEdit"
 	}
+	if frame := vm.runAsFieldReads; frame != nil && frame.reading != nil && method == "isAccessible" {
+		allowed, listed, _ := frame.reading.permission(vm, parentID, objectName, fieldName, false)
+		return allowed, listed
+	}
 	records := state.Records
 	if index := vm.fieldPermissionIndexFor(state); index != nil {
 		allowed, listed, found := index.permission(vm, parentID, objectName, fieldName, field == "PermissionsEdit")
@@ -3615,6 +3637,9 @@ func (vm *VM) assignedPermissionSetIDsFiltered(userID string, activeOnly bool) [
 }
 
 func (vm *VM) assignedPermissionSources(userID string, activeOnly bool) []permissionGrantSource {
+	if frame := vm.runAsFieldReads; frame != nil && frame.reading != nil && !activeOnly && frame.user == userID {
+		return frame.sources
+	}
 	return vm.resolvePermissionSources(userID, activeOnly, false)
 }
 
@@ -4193,6 +4218,25 @@ func (vm *VM) expirePermissionDescribes() {
 	vm.dropKeptDescribes()
 }
 
+// Assignments belong to the block. The first field describe of each object
+// fixes its field grants. Only describe reads use these immutable indexes.
+// NATIVE runas_field_describes/org.tsv:2-33 istest 50.0 62.0
+type runAsFieldReads struct {
+	user    string
+	sources []permissionGrantSource
+	objects map[string]*fieldPermissionIndex
+	denied  map[string]bool
+	reading *fieldPermissionIndex
+}
+
+func (vm *VM) newRunAsFieldReads() *runAsFieldReads {
+	if vm.Org == nil || vm.testContext == nil || !(apexversion.Range{Since: 50, Until: 67}).Allows(vm.currentMethod.APIVersion) {
+		return nil
+	}
+	id := stringField(vm.testContext.CurrentUser, "Id")
+	return &runAsFieldReads{user: id, sources: vm.assignedPermissionSources(id, false), objects: make(map[string]*fieldPermissionIndex)}
+}
+
 // beginRunAsDescribeFrame gives a runAs block that starts after a grant changed
 // inside an outer block describes of its own. The returned function, called
 // when the block has ended, restores those of the outer block.
@@ -4201,16 +4245,25 @@ func (vm *VM) expirePermissionDescribes() {
 func (vm *VM) beginRunAsDescribeFrame() func() {
 	stale := vm.permissionDescribesStale
 	objects, fields := vm.describeCache, vm.fieldDescribeCache
+	previous := vm.runAsFieldReads
+	vm.runAsFieldReads = vm.newRunAsFieldReads()
+	separateFields := stale || previous != nil || vm.runAsFieldReads != nil
 	vm.keptDescribesEnterBlock()
 	if stale {
 		vm.describeCache = make(map[describeCacheKey]Value)
+	}
+	if separateFields {
 		vm.fieldDescribeCache = make(map[describeCacheKey]Value)
 		vm.dropKeptDescribes()
 	}
 	return func() {
+		vm.runAsFieldReads = previous
 		vm.keptDescribesEnterBlock()
 		if stale {
-			vm.describeCache, vm.fieldDescribeCache = objects, fields
+			vm.describeCache = objects
+		}
+		if separateFields {
+			vm.fieldDescribeCache = fields
 			vm.dropKeptDescribes()
 		}
 		if vm.permissionDescribesStale && vm.userRunAsDepth() == 0 {

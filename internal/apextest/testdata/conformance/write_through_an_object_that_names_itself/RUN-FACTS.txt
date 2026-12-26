@@ -1,0 +1,7 @@
+capture: write_through_an_object_that_names_itself, 2026-12-25
+apis: 50.0 67.0; classes and tests saved at the version in org.tsv, read back from ApexClass; anonymous sent with that version
+orgs: two; each test and anonymous run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest, anonymous
+outcome: the message of the failed assertion, one labelled line per form
+wish: W62

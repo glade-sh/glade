@@ -34,6 +34,7 @@ type fieldPermissionRow struct {
 	object     string
 	field      storage.Value
 	read, edit fieldPermissionFlag
+	deleted    bool
 }
 
 // fieldPermissionFlag is a Boolean column. A row without a Boolean there
@@ -115,7 +116,7 @@ func newFieldPermissionIndex(state storage.ObjectState, token storage.RecordsTok
 			group = &fieldPermissionGroup{byField: make(map[string][]int)}
 			index.groups[key] = group
 		}
-		row := fieldPermissionRow{object: object.String, read: flag(record, "PermissionsRead"), edit: flag(record, "PermissionsEdit")}
+		row := fieldPermissionRow{object: object.String, deleted: record.System.IsDeleted, read: flag(record, "PermissionsRead"), edit: flag(record, "PermissionsEdit")}
 		if field, ok := record.GetField("Field"); ok && field.Kind == storage.ValueString {
 			row.field = field
 			name := fieldPermissionNameKey(namespace, field.String[strings.LastIndexByte(field.String, '.')+1:])
@@ -135,6 +136,9 @@ func (index *fieldPermissionIndex) permission(vm *VM, parentID, objectName, fiel
 		return false, false, false
 	}
 	matches := func(row fieldPermissionRow) bool {
+		if row.deleted && vm.runAsFieldReads != nil && vm.runAsFieldReads.reading != nil {
+			return false
+		}
 		return vm.permissionMetadataNameMatches(objectName, row.object) && vm.fieldPermissionFieldMatches(row.field, objectName, fieldName)
 	}
 	answer := func(row fieldPermissionRow) (bool, bool, bool) {

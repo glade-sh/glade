@@ -200,6 +200,7 @@ func (vm *VM) namedApexReferenceQuery(raw string, query soql.Query, canonical, a
 		row.Fields["expr0"] = count
 		out := List(row)
 		out.Type = "List<AggregateResult>"
+		out.listOrigin = queryExpression
 		tagSOQLQueryList(&out, raw)
 		return out, nil
 	}
@@ -211,6 +212,7 @@ func (vm *VM) namedApexReferenceQuery(raw string, query soql.Query, canonical, a
 		// An ungrouped aggregate returns one row, which has no capture here.
 		return Null, err
 	}
+	out.listOrigin = queryExpression
 	tagSOQLQueryList(&out, raw)
 	return out, nil
 }

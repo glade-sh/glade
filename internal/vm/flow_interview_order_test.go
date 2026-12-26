@@ -27,7 +27,7 @@ func TestFlowInterviewResultsKeepOneOrder(t *testing.T) {
 		}
 	}
 	for range 30 {
-		values := machine.flowInterviewOutputValue(output)
+		values := machine.flowInterviewOutputValue(output, nil)
 		var got []string
 		for _, key := range orderedValueMapKeys(values) {
 			got = append(got, values.Coll.GetMapKeys()[key].Text)

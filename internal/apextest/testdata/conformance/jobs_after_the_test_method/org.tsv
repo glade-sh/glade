@@ -1,0 +1,157 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+AftT.batchFailNoFrame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	50.0	50.0
+AftT.batchFailNoFrame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	62.0	62.0
+AftT.batchFailNoFrame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	67.0	67.0
+AftT.batchFailNoFrame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	68.0	68.0
+AftT.batchFailStartOnly	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	50.0	50.0
+AftT.batchFailStartOnly	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	62.0	62.0
+AftT.batchFailStartOnly	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	67.0	67.0
+AftT.batchFailStartOnly	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	68.0	68.0
+AftT.batchFailStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	50.0	50.0
+AftT.batchFailStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	62.0	62.0
+AftT.batchFailStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	67.0	67.0
+AftT.batchFailStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the batch: ran	68.0	68.0
+AftT.batchQueueableNoFrame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	50.0	50.0
+AftT.batchQueueableNoFrame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	62.0	62.0
+AftT.batchQueueableNoFrame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	67.0	67.0
+AftT.batchQueueableNoFrame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	68.0	68.0
+AftT.batchQueueableStartOnly	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	50.0	50.0
+AftT.batchQueueableStartOnly	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	62.0	62.0
+AftT.batchQueueableStartOnly	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	67.0	67.0
+AftT.batchQueueableStartOnly	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	68.0	68.0
+AftT.batchQueueableStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	50.0	50.0
+AftT.batchQueueableStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	62.0	62.0
+AftT.batchQueueableStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	67.0	67.0
+AftT.batchQueueableStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	68.0	68.0
+AftT.directAsUserNoFrame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.directAsUserNoFrame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.directAsUserNoFrame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.directAsUserNoFrame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.directAsUserStartOnly	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.directAsUserStartOnly	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.directAsUserStartOnly	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.directAsUserStartOnly	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.directAsUserStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.directAsUserStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.directAsUserStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.directAsUserStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.directNoFrame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.directNoFrame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.directNoFrame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.directNoFrame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.directStartOnly	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.directStartOnly	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.directStartOnly	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.directStartOnly	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.directStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.directStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.directStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.directStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.queueableFailNoFrame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	50.0	50.0
+AftT.queueableFailNoFrame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	62.0	62.0
+AftT.queueableFailNoFrame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	67.0	67.0
+AftT.queueableFailNoFrame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	68.0	68.0
+AftT.queueableFailStartOnly	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	50.0	50.0
+AftT.queueableFailStartOnly	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	62.0	62.0
+AftT.queueableFailStartOnly	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	67.0	67.0
+AftT.queueableFailStartOnly	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	68.0	68.0
+AftT.queueableFailStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	50.0	50.0
+AftT.queueableFailStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	62.0	62.0
+AftT.queueableFailStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	67.0	67.0
+AftT.queueableFailStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	68.0	68.0
+AftT.queueableFutureNoFrame	50.0	istest	true	Pass		50.0	50.0
+AftT.queueableFutureNoFrame	62.0	istest	true	Pass		62.0	62.0
+AftT.queueableFutureNoFrame	67.0	istest	true	Pass		67.0	67.0
+AftT.queueableFutureNoFrame	68.0	istest	true	Pass		68.0	68.0
+AftT.queueableFutureStartOnly	50.0	istest	true	Pass		50.0	50.0
+AftT.queueableFutureStartOnly	62.0	istest	true	Pass		62.0	62.0
+AftT.queueableFutureStartOnly	67.0	istest	true	Pass		67.0	67.0
+AftT.queueableFutureStartOnly	68.0	istest	true	Pass		68.0	68.0
+AftT.queueableFutureStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.queueableFutureStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.queueableFutureStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.queueableFutureStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.queueableQueueableNoFrame	50.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	50.0	50.0
+AftT.queueableQueueableNoFrame	62.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	62.0	62.0
+AftT.queueableQueueableNoFrame	67.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	67.0	67.0
+AftT.queueableQueueableNoFrame	68.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	68.0	68.0
+AftT.queueableQueueableStartOnly	50.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	50.0	50.0
+AftT.queueableQueueableStartOnly	62.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	62.0	62.0
+AftT.queueableQueueableStartOnly	67.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	67.0	67.0
+AftT.queueableQueueableStartOnly	68.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	68.0	68.0
+AftT.queueableQueueableStop	50.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	50.0	50.0
+AftT.queueableQueueableStop	62.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	62.0	62.0
+AftT.queueableQueueableStop	67.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	67.0	67.0
+AftT.queueableQueueableStop	68.0	istest	true	Fail	System.AsyncException: Maximum stack depth has been reached.	68.0	68.0
+AftT.queueableTriggerNoFrame	50.0	istest	true	Pass		50.0	50.0
+AftT.queueableTriggerNoFrame	62.0	istest	true	Pass		62.0	62.0
+AftT.queueableTriggerNoFrame	67.0	istest	true	Pass		67.0	67.0
+AftT.queueableTriggerNoFrame	68.0	istest	true	Pass		68.0	68.0
+AftT.queueableTriggerStartOnly	50.0	istest	true	Pass		50.0	50.0
+AftT.queueableTriggerStartOnly	62.0	istest	true	Pass		62.0	62.0
+AftT.queueableTriggerStartOnly	67.0	istest	true	Pass		67.0	67.0
+AftT.queueableTriggerStartOnly	68.0	istest	true	Pass		68.0	68.0
+AftT.queueableTriggerStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.queueableTriggerStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.queueableTriggerStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.queueableTriggerStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.schedulableFailNoFrame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	50.0	50.0
+AftT.schedulableFailNoFrame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	62.0	62.0
+AftT.schedulableFailNoFrame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	67.0	67.0
+AftT.schedulableFailNoFrame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	68.0	68.0
+AftT.schedulableFailStartOnly	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	50.0	50.0
+AftT.schedulableFailStartOnly	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	62.0	62.0
+AftT.schedulableFailStartOnly	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	67.0	67.0
+AftT.schedulableFailStartOnly	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	68.0	68.0
+AftT.schedulableFailStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	50.0	50.0
+AftT.schedulableFailStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	62.0	62.0
+AftT.schedulableFailStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	67.0	67.0
+AftT.schedulableFailStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the schedulable: ran	68.0	68.0
+AftT.schedulableFutureNoFrame	50.0	istest	true	Pass		50.0	50.0
+AftT.schedulableFutureNoFrame	62.0	istest	true	Pass		62.0	62.0
+AftT.schedulableFutureNoFrame	67.0	istest	true	Pass		67.0	67.0
+AftT.schedulableFutureNoFrame	68.0	istest	true	Pass		68.0	68.0
+AftT.schedulableFutureStartOnly	50.0	istest	true	Pass		50.0	50.0
+AftT.schedulableFutureStartOnly	62.0	istest	true	Pass		62.0	62.0
+AftT.schedulableFutureStartOnly	67.0	istest	true	Pass		67.0	67.0
+AftT.schedulableFutureStartOnly	68.0	istest	true	Pass		68.0	68.0
+AftT.schedulableFutureStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.schedulableFutureStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.schedulableFutureStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.schedulableFutureStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.schedulableQueueableNoFrame	50.0	istest	true	Pass		50.0	50.0
+AftT.schedulableQueueableNoFrame	62.0	istest	true	Pass		62.0	62.0
+AftT.schedulableQueueableNoFrame	67.0	istest	true	Pass		67.0	67.0
+AftT.schedulableQueueableNoFrame	68.0	istest	true	Pass		68.0	68.0
+AftT.schedulableQueueableStartOnly	50.0	istest	true	Pass		50.0	50.0
+AftT.schedulableQueueableStartOnly	62.0	istest	true	Pass		62.0	62.0
+AftT.schedulableQueueableStartOnly	67.0	istest	true	Pass		67.0	67.0
+AftT.schedulableQueueableStartOnly	68.0	istest	true	Pass		68.0	68.0
+AftT.schedulableQueueableStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	50.0	50.0
+AftT.schedulableQueueableStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	62.0	62.0
+AftT.schedulableQueueableStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	67.0	67.0
+AftT.schedulableQueueableStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	68.0	68.0
+AftT.schedulableTriggerNoFrame	50.0	istest	true	Pass		50.0	50.0
+AftT.schedulableTriggerNoFrame	62.0	istest	true	Pass		62.0	62.0
+AftT.schedulableTriggerNoFrame	67.0	istest	true	Pass		67.0	67.0
+AftT.schedulableTriggerNoFrame	68.0	istest	true	Pass		68.0	68.0
+AftT.schedulableTriggerStartOnly	50.0	istest	true	Pass		50.0	50.0
+AftT.schedulableTriggerStartOnly	62.0	istest	true	Pass		62.0	62.0
+AftT.schedulableTriggerStartOnly	67.0	istest	true	Pass		67.0	67.0
+AftT.schedulableTriggerStartOnly	68.0	istest	true	Pass		68.0	68.0
+AftT.schedulableTriggerStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.schedulableTriggerStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.schedulableTriggerStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.schedulableTriggerStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.triggerNoFrame	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.triggerNoFrame	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.triggerNoFrame	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.triggerNoFrame	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.triggerStartOnly	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.triggerStartOnly	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.triggerStartOnly	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.triggerStartOnly	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0
+AftT.triggerStop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	50.0	50.0
+AftT.triggerStop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	62.0	62.0
+AftT.triggerStop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	67.0	67.0
+AftT.triggerStop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	68.0	68.0

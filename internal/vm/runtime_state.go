@@ -582,6 +582,8 @@ type VM struct {
 	triggerTypes    map[string]string // declared types of the variables in triggerGlobals
 	triggerHidden   triggerHidden
 	cryptoRandomSeq uint64
+	// comparing has the pairs of collections that == is inside of.
+	comparing map[[2]uint64]bool
 	// uuidRandomReader is a per-VM test seam; nil selects crypto/rand.Reader.
 	uuidRandomReader io.Reader
 	staticInitState  map[string]staticInitState
@@ -614,7 +616,9 @@ type VM struct {
 	// --- Describe caches ---
 	describeCache               map[describeCacheKey]Value
 	fieldDescribeCache          map[describeCacheKey]Value
+	describeLists               describeListViews
 	keptDescribes               *keptDescribes
+	runAsFieldReads             *runAsFieldReads
 	permissionDescribesStale    bool // see beginRunAsDescribeFrame
 	standardAPI68Memo           *standardAPI68ProfileMemo
 	globalDescribeOmission      *globalDescribeOmission
@@ -3172,6 +3176,9 @@ func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 		snapshot := vm.snapshotSideEffects()
 		return func() { vm.restoreSideEffects(snapshot, true) }
 	}
+	engine.FlowCriteriaDML = func(op string, rows []storage.Record, options dml.Options) ([]dml.Result, error) {
+		return vm.saveFlowCriteriaRows(op, rows, options, result)
+	}
 	engine.BeginFlowRecordUpdate = func(object string) (dml.FlowBeforeUpdateTrigger, func()) {
 		snapshot := vm.snapshotSideEffects()
 		journalRollback := vm.isolationJournal != nil
@@ -3203,6 +3210,32 @@ func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 		appendTrace(result, name, "apex.flow", args)
 	}
 	return engine
+}
+
+// NATIVE flow_record_order/org.tsv: 201 matches use two statements.
+// A fault in a later batch must also undo the earlier batch.
+func (vm *VM) saveFlowCriteriaRows(op string, rows []storage.Record, options dml.Options, result *Result) ([]dml.Result, error) {
+	const batchSize = 200
+	point := vm.beginDMLRollbackPoint(len(rows) > batchSize, false)
+	defer vm.finishDMLRollbackPoint(point)
+	for batch := range slices.Chunk(rows, batchSize) {
+		list := typedList("List<SObject>")
+		items := make([]Value, len(batch))
+		for i, row := range batch {
+			items[i] = flowRecordDMLValue(row)
+		}
+		list.SetList(items)
+		saved, err := vm.applyDML(op, list, true, "", options, result)
+		if err != nil || hasDMLFailures(saved) {
+			if point.enabled {
+				if rollbackErr := vm.restoreDMLRollbackPoint(point); rollbackErr != nil {
+					return nil, rollbackErr
+				}
+			}
+			return saved, err
+		}
+	}
+	return nil, nil
 }
 
 func (vm *VM) newDeferredAutomationDMLEngine(result *Result) dml.Engine {
@@ -3531,6 +3564,7 @@ func (vm *VM) markFlowActionParentProjection(value *Value) {
 		value.Fields = make(map[string]Value)
 	}
 	value.Fields[sobjectParentProjectionField] = Bool(true)
+	value.Fields[sobjectFlowParentField] = Bool(true)
 	vm.ensureQueriedSObjectFieldMarker(value, value.Type)
 	for field := range value.Fields {
 		if !isInternalSObjectField(field) {
@@ -3560,7 +3594,7 @@ func (vm *VM) flowActionParentRelationshipFromLookupID(relation storage.Relation
 			return vmValueFromRecord(stored), true
 		}
 	}
-	return vm.parentRelationshipShellFromLookupID(relation, lookupValue)
+	return Null, false
 }
 
 func (vm *VM) flowActionRecordField(record Value, reference string) (Value, bool) {
@@ -4839,6 +4873,7 @@ func (vm *VM) execute(program ir.Program, className string) (result Result, err 
 	defer vm.matcherInputCache.release()
 	vm.invalidateHeapCheckCache()
 	defer vm.beginUserLocaleDescribeTransaction()()
+	defer vm.beginDescribeLists()()
 	defer vm.BeginReportTransaction()()
 	// String == reads the running user's locale once, at transaction start:
 	// a DML update of the user's own LocaleSidKey before the first comparison

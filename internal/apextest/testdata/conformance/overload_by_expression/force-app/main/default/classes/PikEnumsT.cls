@@ -17,6 +17,9 @@ private class PikEnumsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nall, PikBase.Color.RED: ' + PikAll.f(PikBase.Color.RED); } catch (Exception e) { rows += '\nall, PikBase.Color.RED: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nall, PikBase.Color.values(): ' + PikAll.f(PikBase.Color.values()); } catch (Exception e) { rows += '\nall, PikBase.Color.values(): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -64,6 +67,9 @@ private class PikEnumsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nwide, PikBase.Color.RED: ' + PikWide.f(PikBase.Color.RED); } catch (Exception e) { rows += '\nwide, PikBase.Color.RED: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nwide, PikBase.Color.values(): ' + PikWide.f(PikBase.Color.values()); } catch (Exception e) { rows += '\nwide, PikBase.Color.values(): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -111,6 +117,9 @@ private class PikEnumsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nnarrow, PikBase.Color.RED: ' + PikNarrow.f(PikBase.Color.RED); } catch (Exception e) { rows += '\nnarrow, PikBase.Color.RED: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nnarrow, PikBase.Color.values(): ' + PikNarrow.f(PikBase.Color.values()); } catch (Exception e) { rows += '\nnarrow, PikBase.Color.values(): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -158,6 +167,9 @@ private class PikEnumsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nother, PikBase.Color.RED: ' + PikOther.f(PikBase.Color.RED); } catch (Exception e) { rows += '\nother, PikBase.Color.RED: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nother, PikBase.Color.values(): ' + PikOther.f(PikBase.Color.values()); } catch (Exception e) { rows += '\nother, PikBase.Color.values(): ' + e.getTypeName() + ' ' + e.getMessage(); }

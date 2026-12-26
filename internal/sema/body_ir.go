@@ -3294,6 +3294,12 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 				}
 				return []diagnostic.Diagnostic{item}
 			}
+			if child, ok := a.assignedChildRelationship(receiverType, field, typ.EffectiveAPIVersion, model); ok {
+				message := "Field is not writeable: " + child.owner + "." + child.member.Name
+				item := semaFieldAccessDiagnostic(typ, member, name, message, bodyOffset+pos, bodyOffset+pos+len(name), source)
+				item.NativeMessage = message
+				return []diagnostic.Diagnostic{atAssignedMember(typ, item, source, bodyOffset+pos, name)}
+			}
 			featureObject, featureField, featureReadOnly := storage.StandardFeatureReadOnlyField(receiverType, field)
 			if captured && visible && featureReadOnly && !semaProjectTypeShadowsPlatform(model, receiverType) && !a.explicitFeatureFieldDeclared(receiverType, field) {
 				item := semaFieldAccessDiagnostic(typ, member, name, "field is not writeable", bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)

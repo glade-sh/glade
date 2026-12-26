@@ -125,7 +125,7 @@ exit 97
 	calls := filepath.Join(dir, "calls")
 	plannerArgs := filepath.Join(dir, "planner-args")
 	cmd := exec.Command("bash", "ci-go-test.sh", "sema-shard", index)
-	cmd.Env = append(os.Environ(), "PATH="+binDir+":"+os.Getenv("PATH"), "CI_SHARD_PLANNER="+filepath.Join(binDir, "planner"), "CI_SEMA_ARTIFACT_DIR="+artifacts, "FIXTURE_DISCOVERY="+filepath.Join(dir, "discovery"), "FIXTURE_EVENTS="+filepath.Join(dir, "events"), "FIXTURE_CALLS="+calls, "FIXTURE_PLANNER_ARGS="+plannerArgs, fmt.Sprintf("FIXTURE_NATIVE_RC=%d", nativeRC))
+	cmd.Env = append(ciFixtureEnv(t), "PATH="+binDir+":"+os.Getenv("PATH"), "CI_SHARD_PLANNER="+filepath.Join(binDir, "planner"), "CI_SEMA_ARTIFACT_DIR="+artifacts, "FIXTURE_DISCOVERY="+filepath.Join(dir, "discovery"), "FIXTURE_EVENTS="+filepath.Join(dir, "events"), "FIXTURE_CALLS="+calls, "FIXTURE_PLANNER_ARGS="+plannerArgs, fmt.Sprintf("FIXTURE_NATIVE_RC=%d", nativeRC))
 	out, err := cmd.CombinedOutput()
 	return string(out), err, artifacts, plannerArgs
 }
@@ -195,7 +195,7 @@ cat "$FIXTURE_ROOT/plan"
 `)
 	writeApexFixtureExecutable(t, filepath.Join(dir, "renderer"), "#!/usr/bin/env bash\ncat >/dev/null\n")
 	cmd := exec.Command("bash", "ci-go-test.sh", "lwc-compile-shard", index)
-	cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "FIXTURE_ROOT="+dir,
+	cmd.Env = append(ciFixtureEnv(t), "PATH="+dir+":"+os.Getenv("PATH"), "FIXTURE_ROOT="+dir,
 		"CI_SHARD_PLANNER="+filepath.Join(dir, "planner"), "CI_TESTLOG_RENDERER="+filepath.Join(dir, "renderer"),
 		"CI_LWC_COMPILE_ARTIFACT_DIR="+artifacts, fmt.Sprintf("FIXTURE_NATIVE_RC=%d", nativeRC))
 	out, err := cmd.CombinedOutput()
@@ -2946,7 +2946,7 @@ exit "$FIXTURE_NATIVE_RC"
 		}
 	}
 	cmd := exec.Command("bash", "ci-go-test.sh", "node-integration")
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(ciFixtureEnv(t),
 		"PATH="+binDir+":"+os.Getenv("PATH"),
 		"FIXTURE_CALLS="+callsPath,
 		"FIXTURE_EVENTS="+eventsPath,
@@ -3331,7 +3331,7 @@ done
 				}
 			}
 			cmd := exec.Command("bash", "ci-go-test.sh", "lane", lane)
-			cmd.Env = append(os.Environ(),
+			cmd.Env = append(ciFixtureEnv(t),
 				"PATH="+dir+":"+os.Getenv("PATH"), "FIXTURE_CALLS="+calls,
 				"CI_GO_COMMAND="+realGoCommand(t), "CI_TESTLOG_RENDERER="+filepath.Join(dir, "testlog"),
 				"CI_GO_TEST_ARTIFACT_DIR="+filepath.Join(dir, "artifacts"),
@@ -3847,7 +3847,7 @@ exit 23
 				t.Fatal(err)
 			}
 			cmd := exec.Command("bash", "ci-go-test.sh", "lane", tc.lane)
-			cmd.Env = append(os.Environ(),
+			cmd.Env = append(ciFixtureEnv(t),
 				"PATH="+dir+":"+os.Getenv("PATH"),
 				"FIXTURE_CALLS="+calls,
 				"CI_GO_COMMAND="+realGoCommand(t),
@@ -3962,6 +3962,7 @@ func TestCIPackageLaneCommandRejectsInvalidArguments(t *testing.T) {
 	for _, args := range cases {
 		t.Run(strings.Join(args, "_"), func(t *testing.T) {
 			cmd := exec.Command("bash", append([]string{"ci-go-test.sh"}, args...)...)
+			cmd.Env = ciFixtureEnv(t)
 			out, err := cmd.CombinedOutput()
 			exitErr, ok := err.(*exec.ExitError)
 			if !ok || exitErr.ExitCode() != 2 {
@@ -4034,7 +4035,7 @@ tee "$output"
 				t.Fatal(err)
 			}
 			cmd := exec.Command("bash", append([]string{"ci-go-test.sh"}, tc.args...)...)
-			cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "FIXTURE_CALLS="+calls, "CI_GO_COMMAND="+realGoCommand(t), "CI_TESTLOG_RENDERER="+fakeRenderer, "CI_GO_TEST_ARTIFACT_DIR="+filepath.Join(dir, "artifacts"), "CI_GO_TEST_HEARTBEAT_SECONDS=1")
+			cmd.Env = append(ciFixtureEnv(t), "PATH="+dir+":"+os.Getenv("PATH"), "FIXTURE_CALLS="+calls, "CI_GO_COMMAND="+realGoCommand(t), "CI_TESTLOG_RENDERER="+fakeRenderer, "CI_GO_TEST_ARTIFACT_DIR="+filepath.Join(dir, "artifacts"), "CI_GO_TEST_HEARTBEAT_SECONDS=1")
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("mode failed: %v\n%s", err, out)
 			}
@@ -4199,6 +4200,7 @@ func TestCILocalReleasePackageSummaryRejectsCoverageGaps(t *testing.T) {
 				t.Fatal(err)
 			}
 			cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; validate_local_release_package_summary lane fixture "$1" "$2" "$3" ./internal/one ./internal/two`, "summary-fixture", events, summaryPath, metadataPath)
+			cmd.Env = ciFixtureEnv(t)
 			output, err := cmd.CombinedOutput()
 			if tc.wantError == "" && err != nil {
 				t.Fatalf("summary failed: %v\n%s", err, output)
@@ -4230,6 +4232,22 @@ func TestCILocalReleasePackageSummaryRejectsCoverageGaps(t *testing.T) {
 }
 
 const fixtureApexTests = "TestApexAlpha TestApexBravo TestApexCharlie TestApexDelta TestApexEcho TestApexFoxtrot TestApexGolf TestApexHotel TestApexIndia TestApexJuliet TestApexKilo TestApexLima TestApexMike TestApexNovember TestApexOscar TestApexPapa TestApexQuebec TestApexRomeo TestApexSierra TestApexTango TestApexUniform TestApexVictor TestApexWhiskey TestApexXray"
+
+func ciFixtureEnv(t *testing.T) []string {
+	t.Helper()
+	return append(os.Environ(), "TMPDIR="+t.TempDir())
+}
+
+func TestCILocalReleaseCleanupLeavesParentFiles(t *testing.T) {
+	cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh
+vet_diagnostics_temp="$(mktemp "$TMPDIR/glade-ci-vet.XXXXXX")"
+( cleanup_testlog_renderer )
+test -f "$vet_diagnostics_temp"`)
+	cmd.Env = ciFixtureEnv(t)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("subshell cleanup removed the wrapper's diagnostics: %v\n%s", err, out)
+	}
+}
 
 func runLocalReleaseFixture(t *testing.T, jobs, failPackage string) (string, error, string, string) {
 	t.Helper()
@@ -4305,7 +4323,7 @@ exec "$FIXTURE_REAL_GO" "$@"
 		t.Fatal(err)
 	}
 	cmd := exec.Command("bash", "ci-go-test.sh", "local-release")
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(ciFixtureEnv(t),
 		"PATH="+dir+":"+os.Getenv("PATH"),
 		"FIXTURE_CALLS="+calls,
 		"FIXTURE_LIST_QUERIES="+filepath.Join(dir, "list-queries"),
@@ -4480,14 +4498,14 @@ func TestCILocalReleasePropagatesLaneFailureAndValidatesJobs(t *testing.T) {
 		want  string
 	}{{"1", "1"}, {"auto", "1"}, {"3", "3"}} {
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_jobs`)
-		cmd.Env = append(os.Environ(), "LOCAL_GO_TEST_JOBS="+tc.value)
+		cmd.Env = append(ciFixtureEnv(t), "LOCAL_GO_TEST_JOBS="+tc.value)
 		output, cmdErr := cmd.CombinedOutput()
 		if cmdErr != nil || strings.TrimSpace(string(output)) != tc.want {
 			t.Fatalf("jobs %q = %q / %v, want %q", tc.value, output, cmdErr, tc.want)
 		}
 	}
 	cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_jobs`)
-	cmd.Env = append(os.Environ(), "LOCAL_GO_TEST_JOBS=0")
+	cmd.Env = append(ciFixtureEnv(t), "LOCAL_GO_TEST_JOBS=0")
 	if output, cmdErr := cmd.CombinedOutput(); cmdErr == nil || !strings.Contains(string(output), "positive integer") {
 		t.Fatalf("invalid jobs accepted: %v / %s", cmdErr, output)
 	}
@@ -4502,7 +4520,7 @@ func signalFixturePackageCommand(t *testing.T, dir string) string {
 load_package_lanes
 cp "${package_test_metadata_temp}" "$1/packages"
 printf '%s\n' "${package_lane_rows}" > "$1/lanes"`, "signal-fixture", dir)
-	cmd.Env = append(os.Environ(), "CI_GO_COMMAND="+realGoCommand(t))
+	cmd.Env = append(ciFixtureEnv(t), "CI_GO_COMMAND="+realGoCommand(t))
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("prepare signal fixture packages: %v\n%s", err, out)
 	}
@@ -4538,7 +4556,7 @@ fi
 		t.Fatal(err)
 	}
 	cmd := exec.Command("bash", "ci-go-test.sh", "local-release")
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(ciFixtureEnv(t),
 		"PATH="+dir+":"+os.Getenv("PATH"),
 		"FIXTURE_STARTED="+started,
 		"CI_GO_COMMAND="+signalFixturePackageCommand(t, dir),
@@ -4648,7 +4666,7 @@ exit "$FIXTURE_RENDERER_RC"
 				t.Fatal(err)
 			}
 			cmd := exec.Command("bash", "ci-go-test.sh", "core")
-			cmd.Env = append(os.Environ(),
+			cmd.Env = append(ciFixtureEnv(t),
 				"PATH="+dir+":"+os.Getenv("PATH"),
 				"FIXTURE_CALLS="+calls,
 				fmt.Sprintf("FIXTURE_NATIVE_RC=%d", tc.nativeRC),
@@ -4711,7 +4729,7 @@ printf '%s\n' '{"Action":"output","Package":"example.test/pkg","Output":"ok  exa
 		t.Fatal(err)
 	}
 	cmd := exec.Command("bash", "ci-go-test.sh", "core")
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(ciFixtureEnv(t),
 		"PATH="+dir+":"+os.Getenv("PATH"),
 		"FIXTURE_CALLS="+calls,
 		"CI_TESTLOG_RENDERER="+fakeRenderer,
@@ -4795,7 +4813,7 @@ exit "${FIXTURE_RENDERER_RC:-0}"
 		t.Fatal(err)
 	}
 	cmd := exec.Command("bash", "ci-go-test.sh", "core")
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(ciFixtureEnv(t),
 		"PATH="+dir+":"+os.Getenv("PATH"),
 		"FIXTURE_CALLS="+calls,
 		"FIXTURE_RENDERER_ARGS="+rendererArgs,
@@ -4873,10 +4891,10 @@ func TestCIGoTestLogSignalsTerminateOwnedChildren(t *testing.T) {
 			var cmd *exec.Cmd
 			if tc.jsonRunner {
 				cmd = exec.Command("bash", "ci-go-test.sh", "core")
-				cmd.Env = append(os.Environ(), "CI_GO_COMMAND="+signalFixturePackageCommand(t, dir))
+				cmd.Env = append(ciFixtureEnv(t), "CI_GO_COMMAND="+signalFixturePackageCommand(t, dir))
 			} else {
 				cmd = exec.Command("bash", "-c", `source ./ci-go-test.sh; run_with_heartbeat "fixture heartbeat" "$1"`, "signal-fixture", worker)
-				cmd.Env = os.Environ()
+				cmd.Env = ciFixtureEnv(t)
 			}
 			cmd.Env = append(cmd.Env,
 				"PATH="+dir+":"+os.Getenv("PATH"),
@@ -4961,7 +4979,7 @@ printf '%s\n' "$children"
 		}
 	}
 	cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; run_with_heartbeat "replacement fixture" python3 "$1"`, "signal-fixture", worker)
-	cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "FIXTURE_REAL_PGREP="+realPgrep, "CI_GO_TEST_HEARTBEAT_SECONDS=30")
+	cmd.Env = append(ciFixtureEnv(t), "PATH="+dir+":"+os.Getenv("PATH"), "FIXTURE_REAL_PGREP="+realPgrep, "CI_GO_TEST_HEARTBEAT_SECONDS=30")
 	var output bytes.Buffer
 	cmd.Stdout = &output
 	cmd.Stderr = &output
@@ -5120,7 +5138,7 @@ func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 			t.Fatal(err)
 		}
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; validate_local_release_package_summary lane fixture "$1" "$2" "$3" "$4"`, "fixture", events, summaryPath, metadata, "./"+identity[0])
-		cmd.Env = os.Environ()
+		cmd.Env = ciFixtureEnv(t)
 		for _, name := range inputs {
 			value := ""
 			if configured {
@@ -5300,7 +5318,7 @@ exit "$FIXTURE_REMAINING_RC"
 				writeApexFixtureExecutable(t, filepath.Join(dir, name), body)
 			}
 			cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; package_lane_rows=$'remaining-go\t./internal/soql\nremaining-go\t./internal/visualforce'; run_package_lane remaining-go test 20m`)
-			cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"),
+			cmd.Env = append(ciFixtureEnv(t), "PATH="+dir+":"+os.Getenv("PATH"),
 				"CI_TESTLOG_RENDERER="+filepath.Join(dir, "testlog"), "CI_GO_TEST_ARTIFACT_DIR="+dir,
 				"FIXTURE_CALLS="+filepath.Join(dir, "calls"),
 				fmt.Sprintf("FIXTURE_REMAINING_RC=%d", tc.remaining), fmt.Sprintf("FIXTURE_VISUALFORCE_RC=%d", tc.visualforce))
@@ -5367,6 +5385,7 @@ func TestCILocalReleaseApexCoverageRejectsMissingAndDuplicateTests(t *testing.T)
 	}
 	check := func(root string, count int) error {
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; validate_local_release_apex_coverage "$1" "$2" "$1/apex/package-summary.json"`, "check", root, fmt.Sprint(count))
+		cmd.Env = ciFixtureEnv(t)
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			return fmt.Errorf("%w: %s", err, out)
@@ -5395,7 +5414,7 @@ func TestCILocalReleaseApexSizing(t *testing.T) {
 	sizing := func(shards string, env ...string) (string, error) {
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_sizing "$1"`, "check", shards)
 		clean := []string{}
-		for _, kv := range os.Environ() {
+		for _, kv := range ciFixtureEnv(t) {
 			switch strings.SplitN(kv, "=", 2)[0] {
 			case "GOMAXPROCS", "LOCAL_GO_TEST_JOBS", "LOCAL_RELEASE_CPUS", "LOCAL_RELEASE_CORES_PER_SHARD", "CI_LOCAL_RELEASE_APEX_TIMEOUT":
 				continue
@@ -5466,14 +5485,14 @@ func TestCILocalReleaseApexSizing(t *testing.T) {
 		t.Fatal(err)
 	}
 	defaultCmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)
-	defaultCmd.Env = append(os.Environ(), "CI_LOCAL_RELEASE_APEX_SHARDS=")
+	defaultCmd.Env = append(ciFixtureEnv(t), "CI_LOCAL_RELEASE_APEX_SHARDS=")
 	if out, err := defaultCmd.CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "24" ||
 		!strings.Contains(string(workflow), `CI_APEXTEST_SHARDS: "24"`) {
 		t.Fatalf("default local Apex shards = %q / %v, want the CI count 24", out, err)
 	}
 	for _, shards := range []string{"1", "3", "8", "x"} {
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)
-		cmd.Env = append(os.Environ(), "CI_LOCAL_RELEASE_APEX_SHARDS="+shards)
+		cmd.Env = append(ciFixtureEnv(t), "CI_LOCAL_RELEASE_APEX_SHARDS="+shards)
 		if out, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(out), "must be 2, 6, 12, 16, or 24") {
 			t.Fatalf("shard count %s accepted: %v / %s", shards, err, out)
 		}

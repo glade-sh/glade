@@ -361,6 +361,15 @@ func (vm *VM) sharedObject(v *Value) *Coll {
 // when its other holders still have to be searched for. A member uses them for
 // a change that can no longer fail.
 
+// Detach the slots in place so all aliases keep the same list.
+func (vm *VM) detachDescribeList(v *Value) {
+	c := v.Coll.root()
+	if c != nil && len(c.List) != 0 && vm.describeLists.backing[&c.List[0]] {
+		c.List = append([]Value(nil), c.List...)
+		vm.heapUntrack()
+	}
+}
+
 func (vm *VM) setList(v *Value, items []Value) {
 	if c := vm.sharedObject(v); c != nil {
 		c.List = items
@@ -500,16 +509,31 @@ func (vm *VM) verifyHolders(v *Value) {
 	defer aliasRefSetPool.Put(held)
 	check := holderCheck{ref: v.Ref, kind: v.Kind, content: v.Coll.root(), budget: 2000, seen: *held}
 	way, found := check.inMap(vm.Globals)
-	for name, class := range vm.Classes {
+	statics := func(name string, fields map[string]Field) {
+		for field := range fields {
+			value := fields[field].Value
+			if way, found = check.in(&value); found {
+				way = name + "." + field + way
+				return
+			}
+		}
+	}
+	// A static variable gets its value when its class starts. A machine that has
+	// started none, like the clone for a job, can have taken values over.
+	for name := range vm.staticInitState {
 		if found {
 			break
 		}
-		for field := range class.StaticFields {
-			value := class.StaticFields[field].Value
-			if way, found = check.in(&value); found {
-				way = name + "." + field + way
+		if class, ok := vm.Classes[name]; ok {
+			statics(name, class.StaticFields)
+		}
+	}
+	if len(vm.staticInitState) == 0 {
+		for name, class := range vm.Classes {
+			if found {
 				break
 			}
+			statics(name, class.StaticFields)
 		}
 	}
 	if found {
@@ -543,7 +567,7 @@ var cacheFields, liveFields = namesOfFields(`
 	frozenClassLookup classOverlay lastAmbiguous mapKeySetBackings localeCase
 	heapStaticRoots heapStaticContainers heapSeen heapAccount heapPending heapCheck heapLoops heapMapLiteral heapQueueableRoots hb anonymousHeap
 	callSite siteChoices boundFrames boundTop boundLearn boundMade
-	escapedCollectionLatest nestedReceiverCache flatAliasIndex rowAliases mapPutParentContainment staticAliasDirectChildren`)
+	describeLists escapedCollectionLatest nestedReceiverCache flatAliasIndex rowAliases mapPutParentContainment staticAliasDirectChildren`)
 
 func namesOfFields(text string) map[string]bool {
 	out := map[string]bool{}
@@ -559,11 +583,40 @@ func (vm *VM) verifyNotCached(v *Value) {
 	c := v.Coll.root()
 	machine := reflect.ValueOf(vm).Elem()
 	look := cacheLook{target: reflect.ValueOf(c).Pointer(), budget: 4000, seen: map[uintptr]bool{}}
-	for i := range machine.NumField() {
-		if field := machine.Type().Field(i); cacheFields[field.Name] && look.in(machine.Field(i), 0) {
-			noteSharedCollectionFault("vm." + field.Name + " keeps a " + v.Type + " that Apex has changed; use keepInCache")
+	for _, i := range cacheFieldsOfVM() {
+		if look.in(machine.Field(i), 0) {
+			noteSharedCollectionFault("vm." + machine.Type().Field(i).Name + " keeps a " + v.Type + " that Apex has changed; use keepInCache")
 		}
 	}
+}
+
+// cacheFieldsOfVM are the numbers of the cacheFields. Asking a type for its
+// fields is slow, and the check runs after every change of a collection.
+var cacheFieldsOfVM = sync.OnceValue(func() (numbers []int) {
+	machine := reflect.TypeFor[VM]()
+	for i := range machine.NumField() {
+		if cacheFields[machine.Field(i).Name] {
+			numbers = append(numbers, i)
+		}
+	}
+	return numbers
+})
+
+var fieldsWithValues sync.Map // reflect.Type -> []int
+
+// valueFields are the numbers of the fields of a struct that lead to a Value.
+func valueFields(t reflect.Type) []int {
+	if known, ok := fieldsWithValues.Load(t); ok {
+		return known.([]int)
+	}
+	var numbers []int
+	for i := range t.NumField() {
+		if holdsValues(t.Field(i).Type) {
+			numbers = append(numbers, i)
+		}
+	}
+	fieldsWithValues.Store(t, numbers)
+	return numbers
 }
 
 var valueHolders sync.Map // reflect.Type -> bool
@@ -650,8 +703,8 @@ func (l *cacheLook) in(v reflect.Value, depth int) bool {
 			return false
 		}
 		defer unlock()
-		for i := range v.NumField() {
-			if holdsValues(v.Type().Field(i).Type) && l.in(v.Field(i), depth+1) {
+		for _, i := range valueFields(v.Type()) {
+			if l.in(v.Field(i), depth+1) {
 				return true
 			}
 		}

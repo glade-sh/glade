@@ -72,6 +72,9 @@ func (e *Engine) flowCorePrimitiveLoop(flowName, objectName string, record *stor
 		return false, false, nil
 	}
 	collection := frame.scalars[flowFrameKey(loop.CollectionReference)]
+	if frame.interviewStart && variable.IsInput && collection.Kind == storage.ValueNull {
+		return true, false, nil
+	}
 	if collection.Kind != storage.ValueList {
 		return false, false, nil
 	}

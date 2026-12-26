@@ -481,7 +481,7 @@ func caseInsensitiveStringMap(receiver Value) bool {
 	return ok && flag.Kind == ValueBool && flag.Bool
 }
 func (vm *VM) putAllSObjectList(receiver Value, list Value) (Value, error) {
-	value, err := vm.copySObjectListToMap(receiver.Type, list, true)
+	value, err := vm.copySObjectListToMap(madeCollectionType(receiver), list, true)
 	if err != nil {
 		return receiver, err
 	}
@@ -822,6 +822,10 @@ func callIteratorMember(receiver Value, method string, args []Value) (Value, Val
 	}
 }
 func (vm *VM) sortComparableValues(values []Value, result *Result) error {
+	return vm.sortListValues(&Coll{List: append([]Value(nil), values...)}, values, result)
+}
+
+func (vm *VM) sortListValues(list *Coll, values []Value, result *Result) error {
 	for _, value := range values {
 		switch value.Kind {
 		case ValueNull, ValueInt, ValueDecimal, ValueString, ValueBool:
@@ -831,7 +835,7 @@ func (vm *VM) sortComparableValues(values []Value, result *Result) error {
 		}
 	}
 	if listSortHasObjects(values) {
-		return vm.sortApexComparableValues(values, result)
+		return vm.sortApexComparableValues(list, values, result)
 	}
 	sort.SliceStable(values, func(i, j int) bool {
 		return primitiveSortLess(values[i], values[j])
@@ -877,7 +881,7 @@ func apexStringLess(left, right string) bool {
 	}
 	return len(left) < len(right)
 }
-func (vm *VM) sortValuesWithComparator(listType string, values []Value, comparator Value, result *Result) error {
+func (vm *VM) sortValuesWithComparator(list *Coll, listType string, values []Value, comparator Value, result *Result) error {
 	if comparator.Kind != ValueObject {
 		return fmt.Errorf("List.sort comparator must be an object")
 	}
@@ -889,23 +893,13 @@ func (vm *VM) sortValuesWithComparator(listType string, values []Value, comparat
 		return unsupportedCallError("List.sort comparator without Comparator interface")
 	}
 	useCollator := vm.capturedSavedTestCollatorSort(listType, comparator, comparatorType)
-	var sortErr error
-	sort.SliceStable(values, func(i, j int) bool {
-		if sortErr != nil {
-			return false
-		}
-		left, right := values[i], values[j]
+	var compare listCompare = func(left, right Value) (int64, error) {
 		if useCollator && left.Kind == ValueString && right.Kind == ValueString {
-			return collatorCompare(left.Text, right.Text) < 0
+			return collatorCompare(left.Text, right.Text), nil
 		}
-		compare, err := vm.compareValuesWithComparator(comparator, comparatorType, left, right, result)
-		if err != nil {
-			sortErr = err
-			return false
-		}
-		return compare < 0
-	})
-	return sortErr
+		return vm.compareValuesWithComparator(comparator, comparatorType, left, right, result)
+	}
+	return compare.sort(list, &Coll{List: values}, 0, len(values))
 }
 
 // collator_uuid_versions/org.tsv:2–3 observes List<String> in saved tests.
@@ -1030,7 +1024,7 @@ func listSortHasObjects(values []Value) bool {
 	}
 	return false
 }
-func (vm *VM) sortApexComparableValues(values []Value, result *Result) error {
+func (vm *VM) sortApexComparableValues(list *Coll, values []Value, result *Result) error {
 	const notComparable = "One or more of the items in this list is not Comparable."
 
 	hasSObject := false
@@ -1118,38 +1112,25 @@ func (vm *VM) sortApexComparableValues(values []Value, result *Result) error {
 	if kinds > 1 {
 		return unsupportedCallError("List.sort for mixed object comparable values")
 	}
-	var sortErr error
-	sort.SliceStable(values, func(i, j int) bool {
-		if sortErr != nil {
-			return false
+	if hasComparable {
+		var compare listCompare = func(left, right Value) (int64, error) {
+			if order, ok := compareNullSortValues(left, right); ok {
+				return int64(order), nil
+			}
+			return vm.compareApexComparableValues(left, right, result)
 		}
+		return compare.sort(list, &Coll{List: values}, 0, len(values))
+	}
+	sort.SliceStable(values, func(i, j int) bool {
 		if compare, ok := compareNullSortValues(values[i], values[j]); ok {
 			return compare < 0
 		}
 		if hasSObject {
 			return compareSObjectSortValues(values[i], values[j]) < 0
 		}
-		if hasPlatformComparable {
-			return comparePlatformSortValues(values[i], values[j]) < 0
-		}
-		compare, err := vm.compareApexComparableValues(values[i], values[j], result)
-		if err != nil {
-			sortErr = err
-			return false
-		}
-		if compare < 0 {
-			reverse, err := vm.compareApexComparableValues(values[j], values[i], result)
-			if err != nil {
-				sortErr = err
-				return false
-			}
-			if reverse < 0 {
-				return false
-			}
-		}
-		return compare < 0
+		return comparePlatformSortValues(values[i], values[j]) < 0
 	})
-	return sortErr
+	return nil
 }
 func sortIDValues(values []Value) bool {
 	for _, value := range values {

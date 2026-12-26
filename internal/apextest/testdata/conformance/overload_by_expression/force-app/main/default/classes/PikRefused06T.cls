@@ -17,6 +17,9 @@ private class PikRefused06T {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nwide, null: ' + PikWide.f(null); } catch (Exception e) { rows += '\nwide, null: ' + e.getTypeName() + ' ' + e.getMessage(); }
         System.assert(false, rows);

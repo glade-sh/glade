@@ -21,7 +21,8 @@ func TestLocalNameOfACatchBodyRows(t *testing.T) {
 func inBothTiers(t *testing.T, check func(t *testing.T)) {
 	for _, bound := range []bool{true, false} {
 		t.Run(map[bool]string{true: "bound", false: "interpreter"}[bound], func(t *testing.T) {
-			defer vm.SetBoundTier(bound)()
+			// Parallel API subtests run after check returns.
+			t.Cleanup(vm.SetBoundTier(bound))
 			check(t)
 		})
 	}

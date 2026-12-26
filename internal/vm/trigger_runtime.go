@@ -283,40 +283,6 @@ func filterAfterTriggerRecords(records []storage.Record, failures []dml.Result) 
 	}
 	return out
 }
-func (vm *VM) rollbackAfterTriggerFailures(op string, records []storage.Record, failures []dml.Result, backup storage.OrgState) {
-	if vm == nil || vm.Org == nil {
-		return
-	}
-	for i, record := range records {
-		if i >= len(failures) || failures[i].Success || failures[i].Error == "" || record.ID == "" {
-			continue
-		}
-		objectName := record.Object
-		if canonical, ok := vm.resolveObjectName(objectName); ok {
-			objectName = canonical
-		}
-		storage.EnsureMutableObjectRecords(vm.Org, objectName)
-		current, ok := vm.Org.Objects[objectName]
-		if !ok {
-			continue
-		}
-		backupObject, hasBackupObject := backup.Objects[objectName]
-		if hasBackupObject {
-			if storedID, previous, found := storage.LookupRecordByID(backupObject.Records, record.ID); found {
-				current.PutRecord(storedID, previous.Clone())
-				vm.Org.Objects[objectName] = current
-				continue
-			}
-		}
-		if strings.EqualFold(op, "insert") || strings.EqualFold(op, "upsert") {
-			if storedID, _, found := storage.LookupRecordByID(current.Records, record.ID); found {
-				vm.recordCreations.Forget(storedID)
-				current.DeleteRecord(storedID)
-				vm.Org.Objects[objectName] = current
-			}
-		}
-	}
-}
 func (vm *VM) hasAfterTriggerForDML(op string, records []storage.Record) bool {
 	return vm.hasTriggerForDML(triggerTimingAfter, op, records)
 }
@@ -1262,14 +1228,12 @@ type dmlTriggerPass struct {
 	attempt       int
 	operationSize int
 	rowOffset     int
-	mixedInsert   bool
-	// callers has the caller's record for each row of a dmlInputCopy.
-	callers map[*Value]Value
+	refusedBefore *bool
 }
 
 const tooManyPartialRetries = "Too many retries of batch save in the presence of Apex triggers with failures: when triggers are present partial save requires that some subset of rows save without any errors in order to avoid inconsistent side effects from those triggers. Number of retries: 2"
 
-func (vm *VM) retryPartialTriggerDML(op string, input dmlInputCopy, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, results []dml.Result, rollback vmDMLRollbackPoint, pass dmlTriggerPass) ([]dml.Result, error) {
+func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, results []dml.Result, rollback vmDMLRollbackPoint, pass dmlTriggerPass) ([]dml.Result, error) {
 	// Complete the first trigger cycle,
 	// roll back its writes, then rerun both events on the surviving inputs.
 	// Apex static observations remain visible across these storage rollbacks.
@@ -1294,40 +1258,21 @@ func (vm *VM) retryPartialTriggerDML(op string, input dmlInputCopy, externalIDFi
 		return results, nil
 	}
 	// A partial trigger failure with survivors necessarily has a list input.
-	// Detach its shape while retaining row references, so retry Id writes update
-	// caller aliases without replacing their full list with the survivor list.
-	next := input.value
+	// A retry returns its results in survivor order.
+	next := input
 	next.Ref = 0
-	next.SetList(make([]Value, 0, len(input.value.Coll.GetList())))
-	callers := make([]Value, 0, len(input.callers))
-	for i, row := range input.value.Coll.GetList() {
+	next.SetList(make([]Value, 0, len(input.Coll.GetList())))
+	for i, row := range input.Coll.GetList() {
 		if i < len(results) && results[i].Success {
 			next.SetList(append(next.Coll.GetList(), row))
-			callers = append(callers, input.callers[i])
 		}
 	}
-	pass.callers = callersByRow(next.Coll.GetList(), callers)
 	pass.attempt++
 	retried, err := vm.applyDMLWithAccessPolicy(op, next, false, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, pass)
 	if err != nil {
 		return nil, err
 	}
 	return mergeDMLResults(results, retried), nil
-}
-
-func (vm *VM) snapshotTriggerDMLInput(value Value, targets []*Value) Value {
-	if value.Kind != ValueList {
-		return vm.cloneValuePreserveRefs(value)
-	}
-	out := value
-	rows := make([]Value, 0, len(targets))
-	for _, target := range targets {
-		if target != nil {
-			rows = append(rows, vm.cloneValuePreserveRefs(*target))
-		}
-	}
-	out.Coll = NewColl(Coll{List: rows}) // Nobody holds it.
-	return out
 }
 
 func insertTypeChunkEnds(records []storage.Record) []int {
@@ -1343,7 +1288,9 @@ func insertTypeChunkEnds(records []storage.Record) []int {
 	return append(ends, len(records))
 }
 
-func (vm *VM) hasCrossRunInsertParentReference(records []storage.Record, targets []*Value, chunkEnds []int) bool {
+// hasCrossRunInsertParentReference tells whether a row names a parent of an
+// object that another run holds, by an external Id or by another field.
+func (vm *VM) hasCrossRunInsertParentReference(records []storage.Record, targets []*Value, chunkEnds []int, byExternalID bool) bool {
 	type runSpan struct{ first, last int }
 	runs := make(map[string]runSpan)
 	start := 0
@@ -1372,6 +1319,12 @@ func (vm *VM) hasCrossRunInsertParentReference(records []storage.Record, targets
 				if !ok {
 					continue
 				}
+				if key, _ := vm.onlyExternalID(parent); (key != "") != byExternalID {
+					continue
+				}
+				if vm.parentRecordInsertError(records[i].Object, relationship, *targets[i], false) != "" {
+					continue // The row is refused and names nobody.
+				}
 				if span, exists := runs[object]; exists && (span.first != run || span.last != run) {
 					return true
 				}
@@ -1385,9 +1338,7 @@ func (vm *VM) hasCrossRunInsertParentReference(records []storage.Record, targets
 func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, chunkEnds []int, chunkSize int, allOrNone bool, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, pass dmlTriggerPass) ([]dml.Result, error) {
 	// Only insert/update split here, and each
 	// chunk completes its before/after cycle before the next chunk begins.
-	copied := copyDMLInput(value, targets, pass)
-	input := copied.value
-	pass.callers = callersByRow(input.Coll.GetList(), copied.callers)
+	input := copyDMLInput(value, targets)
 	rollback := vm.beginDMLRollbackPoint(true, false)
 	defer vm.finishDMLRollbackPoint(rollback)
 	results := make([]dml.Result, 0, len(input.Coll.GetList()))
@@ -1411,6 +1362,10 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, ch
 		// gives this chunk its own native two-retry budget without recounting it.
 		chunkPass := pass
 		chunkPass.rowOffset += start
+		var refusedBefore bool
+		if allOrNone && len(chunkEnds) == 0 {
+			chunkPass.refusedBefore = &refusedBefore
+		}
 		saved, err := vm.applyDMLWithAccessPolicy(op, chunk, allOrNone, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, chunkPass)
 		if err != nil {
 			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
@@ -1419,7 +1374,7 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, ch
 			return nil, err
 		}
 		results = append(results, saved...)
-		if allOrNone && slices.ContainsFunc(saved, func(row dml.Result) bool { return row.RefusedByParent }) {
+		if allOrNone && (refusedBefore || slices.ContainsFunc(saved, func(row dml.Result) bool { return row.RefusedByParent })) {
 			// The next rows still run and report their errors too.
 			//
 			// NATIVE parent_refusal/org.tsv sumFirst and sumBoth, @IsTest at 50.0, 62.0, 67.0 and 68.0
@@ -1439,7 +1394,6 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, ch
 		if err := vm.restoreDMLRollbackPoint(rollback); err != nil {
 			return nil, err
 		}
-		vm.clearRefusedDMLResults(targets, op)
 	}
 	return results, nil
 }

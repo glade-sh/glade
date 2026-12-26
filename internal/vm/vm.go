@@ -552,50 +552,53 @@ func (vm *VM) calleeStartsWithRuntimeReceiver(callee string, args []Value) bool 
 	return false
 }
 
-// A field introduced by a subclass does not hide a lexical static factory in
-// an inherited method. Native H09 rows also cover public/protected collisions
-// at source API62/67/68; other shapes retain the existing private-field rule.
-func (vm *VM) runtimeOnlyDerivedField(receiver Value, name, callee string, args []Value) bool {
-	context := vm.currentClass
-	if context == "" {
-		context = vm.currentMethod.ClassName
-	}
+// A subclass field cannot change a class reference in an inherited method.
+// NATIVE class_name_and_subclass_member/org.tsv and static_factory_receiver.json.
+func (vm *VM) derivedFieldBehindClass(receiver Value, name string) (Field, bool) {
+	context := vm.codeClass()
 	if context == "" || strings.EqualFold(receiver.Type, context) || !vm.isSubclass(receiver.Type, context) {
-		return false
+		return Field{}, false
 	}
 	if _, _, found := vm.lookupFieldForReceiver(context, name, vm.currentMethod.Dependency); found {
-		return false
+		return Field{}, false
 	}
 	field, owner, found := vm.lookupFieldForReceiver(receiver.Type, name, vm.currentMethod.Dependency)
 	if !found || strings.EqualFold(owner, context) || !vm.isSubclass(owner, context) {
+		return Field{}, false
+	}
+	return field, true
+}
+
+func (vm *VM) lexicalSourceClass(name string) bool {
+	class, ok := vm.lookupClass(name)
+	return ok && !class.PlatformType
+}
+
+func (vm *VM) runtimeOnlyDerivedField(receiver Value, name, callee string, args []Value) bool {
+	field, derived := vm.derivedFieldBehindClass(receiver, name)
+	if !derived {
 		return false
 	}
 	if field.Access == "" || strings.EqualFold(field.Access, "private") {
 		return true
 	}
-	if vm.currentMethod.Dependency || vm.currentExecutionNamespace() != "" || !strings.EqualFold(field.Type, "String") ||
-		(!strings.EqualFold(field.Access, "public") && !strings.EqualFold(field.Access, "protected")) {
-		return false
-	}
-	derived, ok := vm.lookupClass(owner)
-	if !ok || !strings.EqualFold(owner, receiver.Type) || derived.Dependency || derived.Namespace != "" || derived.APIVersion != vm.currentMethod.APIVersion {
-		return false
-	}
-	switch vm.currentMethod.APIVersion {
-	case "62.0", "67.0", "68.0":
-	default:
-		return false
-	}
 	className, methodName, ok := vm.splitClassMember(callee)
-	if !ok || !vm.hasExactRuntimeClass(name) {
+	if !ok || !vm.lexicalSourceClass(className) {
 		return false
 	}
-	class, ok := vm.lookupClass(className)
-	if !ok || class.Dependency || class.PlatformType || class.Namespace != "" || class.APIVersion != vm.currentMethod.APIVersion {
+	_, found, _ := vm.resolveStaticMethodForArgs(className, methodName, args)
+	return found
+}
+
+func (vm *VM) readsClassStatic(receiver Value, parts []string) bool {
+	if len(parts) < 2 || strings.EqualFold(receiver.Type, vm.codeClass()) || !vm.lexicalSourceClass(parts[0]) {
 		return false
 	}
-	method, found, _ := vm.resolveStaticMethodForArgs(className, methodName, args)
-	return found && !method.Dependency && method.Namespace == ""
+	if _, derived := vm.derivedFieldBehindClass(receiver, parts[0]); !derived {
+		return false
+	}
+	_, _, found := vm.lookupStaticField(parts[0], parts[1])
+	return found
 }
 
 func (vm *VM) hasExactRuntimeClass(name string) bool {

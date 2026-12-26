@@ -221,9 +221,15 @@ func TestBoundedStringMatchesString(t *testing.T) {
 func TestBoundedStringStopsCyclicList(t *testing.T) {
 	list := List(Null)
 	list.Coll.GetList()[0] = list
-	got, truncated := list.BoundedString(64)
-	if !truncated || got != strings.Repeat("List[", 13)[:64] {
-		t.Fatalf("got %q truncated=%v", got, truncated)
+	const want = "List[(already output)]"
+	if got := list.String(); got != want {
+		t.Fatalf("String = %q, want %q", got, want)
+	}
+	for _, limit := range []int{0, 5, len(want) - 1, len(want), 64} {
+		got, truncated := list.BoundedString(limit)
+		if got != want[:min(limit, len(want))] || truncated != (limit < len(want)) {
+			t.Fatalf("limit %d: got %q truncated=%v", limit, got, truncated)
+		}
 	}
 }
 

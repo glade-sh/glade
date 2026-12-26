@@ -8,17 +8,15 @@ import (
 )
 
 // parentRefusalGaps are the cases with a difference, by method. None saves a row
-// that native refuses, or refuses one that native saves, except loneFil.
+// that native refuses, or refuses one that native saves.
 //   - all bad: a row with an error of its own ends the statement here before the
 //     others reach their parents, native reports both errors.
 //   - part undelete of two masters: native gives the first refused row also the
 //     error of the other refused master.
-//   - loneFil zero: a new row that adds 0 to a SUM updates the parent natively.
 //   - itemsUpdate: an opportunity whose products change does not update its account.
 var parentRefusalGaps = map[string][]string{
 	"afterBad":               {"all bad"},
 	"itemsUpdate":            {"all update", "part update"},
-	"loneFil":                {"zero insert"},
 	"oldBad":                 {"all bad"},
 	"pairAfterAfterUndelete": {"part undelete"},
 	"pairAfterRuleUndelete":  {"part undelete"},

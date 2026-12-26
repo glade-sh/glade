@@ -14,6 +14,9 @@ Map<String, Object> objByName = new Map<String, Object>{ 'a' => acc };
 Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
 String text = JSON.serialize(new Account(Name = 'p'));
 Boolean yes = true;
+Account none1;
+String none2;
+List<Account> none3;
 try { rows += '\nall, [SELECT COUNT() FROM Account]: ' + PikAll.f([SELECT COUNT() FROM Account]); } catch (Exception e) { rows += '\nall, [SELECT COUNT() FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
 try { rows += '\nall, [SELECT COUNT(Id) c FROM Account]: ' + PikAll.f([SELECT COUNT(Id) c FROM Account]); } catch (Exception e) { rows += '\nall, [SELECT COUNT(Id) c FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
 try { rows += '\nall, [SELECT COUNT(Id) c FROM Account][0]: ' + PikAll.f([SELECT COUNT(Id) c FROM Account][0]); } catch (Exception e) { rows += '\nall, [SELECT COUNT(Id) c FROM Account][0]: ' + e.getTypeName() + ' ' + e.getMessage(); }

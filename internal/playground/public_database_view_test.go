@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -31,9 +32,9 @@ func openPublicViewSession(t *testing.T) publicViewSession {
 		t.Fatal(err)
 	}
 	opts := ServerOptions{Public: true, RatePerMinute: 1000}
-	if case339RaceRunBudget > 0 {
-		opts.RunTimeout = case339RaceRunBudget
-	}
+	// These tests are about the data. The 5s of the product are too short for the
+	// first run on a slow machine.
+	opts.RunTimeout = 30 * time.Second
 	s := NewServer(ws, opts)
 	t.Cleanup(s.Close)
 	rec := httptest.NewRecorder()

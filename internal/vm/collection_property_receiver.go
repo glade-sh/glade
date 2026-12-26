@@ -29,7 +29,7 @@ func (vm *VM) sourceCollectionPropertyReceiver(name string) bool {
 		parent = vm.Globals[actual]
 	} else {
 		field, owner, found := Field{}, "", false
-		if receiver, ok := vm.Globals["this"]; ok && receiver.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) {
+		if receiver, ok := vm.Globals["this"]; ok && receiver.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) && !vm.readsClassStatic(receiver, parts) {
 			field, owner, found = vm.lookupReceiverField(runtimeObjectType(receiver), parts[0])
 			if found && field.Getter == nil {
 				_, parent, _ = vm.instanceFieldValue(receiver, owner, field)

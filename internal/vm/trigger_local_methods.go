@@ -91,6 +91,7 @@ func (vm *VM) declareTriggerVariables(instructions []ir.Instruction) {
 type triggerHidden struct {
 	values map[string]Value
 	types  map[string]string
+	finals map[string]bool // of finalLocals
 }
 
 // hideTriggerVariable is called when a block, a loop or a catch clause starts
@@ -108,6 +109,63 @@ func (vm *VM) hideTriggerVariable(name string, value Value) {
 		vm.triggerHidden = triggerHidden{values: make(map[string]Value), types: make(map[string]string)}
 	}
 	vm.triggerHidden.values[name], vm.triggerHidden.types[name] = value, vm.VarTypes[name]
+}
+
+// hideRespelledVariable is called where a local of a trigger is declared. A
+// variable of the trigger that differs only in upper and lower case is the same
+// name, so it leaves the frame until showRespelledVariable: the frame never has
+// two spellings of one name, and the local hides the variable however the trigger
+// writes it. Statements in front of the declaration still use the variable.
+//
+// NATIVE internal/apextest/testdata/conformance/release_review_rows/org.tsv RvwE1, RvwE2 istest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) hideRespelledVariable(name string) {
+	if !vm.currentMethod.isTrigger {
+		return
+	}
+	if _, same := vm.Globals[name]; same {
+		return
+	}
+	for spelling, value := range vm.Globals {
+		if len(spelling) != len(name) || !strings.EqualFold(spelling, name) {
+			continue
+		}
+		hidden := &vm.triggerHidden
+		if hidden.values == nil {
+			*hidden = triggerHidden{values: make(map[string]Value), types: make(map[string]string)}
+		}
+		hidden.values[spelling], hidden.types[spelling] = value, vm.VarTypes[spelling]
+		if final, declared := vm.finalLocals[spelling]; declared {
+			if hidden.finals == nil {
+				hidden.finals = make(map[string]bool)
+			}
+			hidden.finals[spelling] = final
+			delete(vm.finalLocals, spelling)
+		}
+		delete(vm.Globals, spelling)
+		delete(vm.VarTypes, spelling)
+		return
+	}
+}
+
+// showRespelledVariable ends hideRespelledVariable, after the local has gone.
+func (vm *VM) showRespelledVariable(name string) {
+	hidden := &vm.triggerHidden
+	if len(hidden.values) == 0 || !vm.currentMethod.isTrigger {
+		return
+	}
+	for spelling, value := range hidden.values {
+		if spelling == name || !strings.EqualFold(spelling, name) {
+			continue
+		}
+		vm.Globals[spelling], vm.VarTypes[spelling] = value, hidden.types[spelling]
+		if final, declared := hidden.finals[spelling]; declared {
+			vm.finalLocals[spelling] = final
+			delete(hidden.finals, spelling)
+		}
+		delete(hidden.values, spelling)
+		delete(hidden.types, spelling)
+		return
+	}
 }
 
 // shownTriggerVariable ends hideTriggerVariable. It returns the value the

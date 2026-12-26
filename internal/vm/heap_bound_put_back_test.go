@@ -23,8 +23,14 @@ func TestHeapBoundAfterAHelperTookSomethingAway(t *testing.T) {
 		restore := vm.SetHeapBoundForTest("", false, 0)
 		want := heapBoundRun(t, fixture, source, 5000000)
 		restore()
-		if !strings.HasPrefix(want, `err=""`) {
-			t.Errorf("%s: %s", name, want)
+		// Clearing the live list can leave the sort without its next pair.
+		// NATIVE sort_that_changes_the_list/org.tsv:222-229 (32 and 33 items).
+		prefix := `err="" `
+		if name == "sort" {
+			prefix = `err="System.UnexpectedException: Index 1 out of bounds for length 0" `
+		}
+		if !strings.HasPrefix(want, prefix) {
+			t.Errorf("%s: %s, want %s", name, want, prefix)
 		}
 		restore = vm.SetHeapBoundForTest("fast", false, 0)
 		if got := heapBoundRun(t, fixture, source, 5000000); got != want {

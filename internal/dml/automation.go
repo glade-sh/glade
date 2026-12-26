@@ -594,10 +594,11 @@ func (e *Engine) applyAfterSaveFlowRule(rule storage.FlowRule, objectName string
 func (e *Engine) applyFlowFieldUpdates(objectName string, id storage.ID) (bool, error) {
 	// A running after-save Flow's write to its own source record does not run
 	// record-triggered Flows again.
-	if slices.ContainsFunc(e.flowReentryGuard, func(guarded storage.ID) bool { return storage.IDsEqual(guarded, id) }) {
+	if (e.Options.flowSource != "" && storage.IDsEqual(e.Options.flowSource, id)) ||
+		slices.ContainsFunc(e.flowReentryGuard, func(guarded storage.ID) bool { return storage.IDsEqual(guarded, id) }) {
 		return false, nil
 	}
-	if e.flowDepth > 8 {
+	if e.flowDepth+e.Options.parentFlowDepth > 8 {
 		return false, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow field update recursion limit exceeded")
 	}
 	e.flowDepth++
@@ -1404,8 +1405,12 @@ func (e *Engine) applyFlowStep(flowName, objectName string, record *storage.Reco
 		previous, hadPrevious := frame.records[key]
 		previousDefault := frame.nullRecordDefaults[key]
 		changed := false
-		for _, item := range collection {
-			frame.records[key] = item.Clone()
+		desc := strings.EqualFold(step.Loop.IterationOrder, "Desc")
+		for i := range collection {
+			if desc {
+				i = len(collection) - 1 - i
+			}
+			frame.records[key] = collection[i].Clone()
 			delete(frame.nullRecordDefaults, key)
 			stepChanged, err := e.applyFlowLoopBody(flowName, objectName, record, definition, step.Loop.Steps, frame)
 			if err != nil {
@@ -1566,7 +1571,7 @@ func (e *Engine) applyFlowAssignmentStep(assignment storage.FlowAssignment, fram
 	case "assign", "equalto":
 		dot := strings.LastIndex(target, ".")
 		if dot <= 0 || dot == len(target)-1 {
-			if variable, declared := frame.variables[flowFrameKey(target)]; declared && !variable.IsCollection && strings.EqualFold(variable.DataType, "SObject") {
+			if variable, declared := frame.variables[flowFrameKey(target)]; declared && !variable.IsCollection && flowVariableRecordCollection(variable) {
 				delete(frame.subflowInputs, flowFrameKey(target))
 				if flowClearedLookupOutputCopied(assignment, variable, frame) {
 					return nil
@@ -2362,48 +2367,29 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 	if err != nil {
 		return 0, err
 	}
-	if ids, ok, err := e.flowRecordUpdateTargetIDs(update, source, sourceDefinition, frame); err != nil {
+	// An Id narrows the candidates, not the save. All criteria use the
+	// same visibility, trigger and statement accounting paths.
+	ids, byID, err := e.flowRecordUpdateTargetIDs(update, source, sourceDefinition, frame)
+	if err != nil {
 		return 0, err
-	} else if ok {
-		var updates []storage.Record
-		for _, id := range ids {
-			candidate, found := target.Records[id]
-			if !found {
-				candidate, found = target.Records[flowAlternateRecordID(id)]
-			}
-			if !found || candidate.System.IsDeleted {
-				continue
-			}
-			// apextest api68_native flow FLOW-USERMODE-68: a UserMode Flow run
-			// by a user who cannot see the record updates nothing and raises
-			// no fault.
-			if !e.flowRecordVisible(frame, targetName, candidate) {
-				continue
-			}
-			matches, ok := e.evaluateFlowRecordUpdateCriteria(update, candidate, target.Definition, source, sourceDefinition, frame)
-			if !ok {
-				return 0, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s has unsupported criteria", update.Name)
-			}
-			if !matches {
-				continue
-			}
-			record, ok := e.flowRecordUpdateRecord(update, candidate.ID, targetName, target.Definition, source, sourceDefinition, frame, false)
-			if !ok {
-				return 0, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s has unsupported assignment", update.Name)
-			}
-			updates = append(updates, record)
+	}
+	if !byID {
+		ids = make([]storage.ID, 0, len(target.Records))
+		for id := range target.Records {
+			ids = append(ids, id)
 		}
-		defer beginBatch(updates)()
-		for i, record := range updates {
-			if err := e.updateInvocableFlowRecord(record, len(updates)); err != nil {
-				return i, e.flowUpdateError(dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s failed: %v", update.Name, err), err, flowRecordIDs(updates))
-			}
-		}
-		return len(updates), nil
+		slices.Sort(ids)
 	}
 	var updates []storage.Record
-	for _, candidate := range target.Records {
-		if candidate.System.IsDeleted {
+	for _, id := range ids {
+		candidate, found := target.Records[id]
+		if !found {
+			candidate, found = target.Records[flowAlternateRecordID(id)]
+		}
+		if !found {
+			continue
+		}
+		if candidate.System.IsDeleted || !e.flowRecordVisible(frame, targetName, candidate) {
 			continue
 		}
 		matches, ok := e.evaluateFlowRecordUpdateCriteria(update, candidate, target.Definition, source, sourceDefinition, frame)
@@ -2420,6 +2406,18 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 		updates = append(updates, record)
 	}
 	sortFlowRecords(updates)
+	if len(update.Criteria) > 0 && e.hostCriteriaWrite(frame, updates) {
+		if err := e.saveFlowMatches("update", updates); err != nil {
+			if _, rowFailure := err.(dmlError); !rowFailure {
+				return 0, err
+			}
+			return 0, e.flowUpdateError(dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s failed: %v", update.Name, err), err, flowRecordIDs(updates))
+		}
+		for _, record := range updates {
+			frame.recordBatchUpdateFields(source, record)
+		}
+		return len(updates), nil
+	}
 	defer beginBatch(updates)()
 	for i, record := range updates {
 		if err := e.updateInvocableFlowRecord(record, len(updates)); err != nil {
@@ -3888,7 +3886,7 @@ func (e *Engine) executeFlowRecordDelete(del storage.FlowRecordDelete, source st
 	}
 	var ids []storage.ID
 	for _, candidate := range target.Records {
-		if candidate.System.IsDeleted {
+		if candidate.System.IsDeleted || !e.flowRecordVisible(frame, targetName, candidate) {
 			continue
 		}
 		matches, ok := e.evaluateFlowRecordDeleteCriteria(del, candidate, target.Definition, sourceDefinition, source, frame)
@@ -3903,6 +3901,19 @@ func (e *Engine) executeFlowRecordDelete(del storage.FlowRecordDelete, source st
 	slices.Sort(ids)
 	if len(ids) == 0 && flowCoreDeleteCriteriaShape(del, target.Definition, e.Org.Namespace) {
 		return 0, &flowCoreDeleteCriteriaError{}
+	}
+	if len(del.Criteria) > 0 && len(ids) > 0 && e.FlowCriteriaDML != nil && (frame.interviewStart || e.recordTriggeredFlow > 0) {
+		records := make([]storage.Record, len(ids))
+		for i, id := range ids {
+			records[i] = storage.Record{Object: targetName, ID: id}
+		}
+		if err := e.saveFlowMatches("delete", records); err != nil {
+			if _, rowFailure := err.(dmlError); !rowFailure {
+				return 0, err
+			}
+			return 0, e.flowDeleteErrorOf(dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record delete %s failed: %v", del.Name, err), err, targetName, ids[0], len(ids))
+		}
+		return len(ids), nil
 	}
 	for _, id := range ids {
 		if err := e.deleteOne(storage.Record{Object: targetName, ID: id}); err != nil {

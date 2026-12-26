@@ -40,6 +40,75 @@ type loadedReferenceField struct {
 type soqlRowPlans struct {
 	byObject map[string]*soqlRowPlan
 	children map[int]*soqlRowPlans
+	parents  map[soqlParentKey]Value
+}
+
+// Rows of a query share parents reached along the same path. A subquery
+// has its own plans, so a child cannot alias the outer record.
+type soqlParentKey struct {
+	path, object string
+	id           storage.ID
+	selection    int
+}
+
+func (p *soqlRowPlans) shareParents(row Value, path string, parts []string) {
+	if len(parts) < 2 {
+		return
+	}
+	name, parent, ok := objectFieldValue(row, parts[0])
+	if !ok || !isParentProjectionSObject(parent) {
+		return
+	}
+	path += "." + name
+	key := soqlParentKey{path: path, object: parent.Type, id: sObjectIDFromFields(parent.Fields)}
+	if key.id == "" {
+		return
+	}
+	if p.parents == nil {
+		p.parents = make(map[soqlParentKey]Value)
+	}
+	for {
+		previous, found := p.parents[key]
+		if !found {
+			p.parents[key] = parent
+			break
+		}
+		if sameParentSelection(previous, parent) {
+			row.Fields[name] = previous
+			parent = previous
+			break
+		}
+		key.selection++
+	}
+	p.shareParents(parent, path, parts[1:])
+}
+
+// A TYPEOF branch can select different fields along the same path.
+// Compare the selection, including null fields, before sharing a parent.
+func sameParentSelection(a, b Value) bool {
+	if a.Ref != 0 && a.Ref == b.Ref {
+		return true
+	}
+	left := a.Fields[sobjectQueriedFieldsField].Coll.GetMap()
+	right := b.Fields[sobjectQueriedFieldsField].Coll.GetMap()
+	if len(left) != len(right) {
+		return false
+	}
+	for key := range left {
+		if _, ok := right[key]; !ok {
+			return false
+		}
+	}
+	// The immediate fields can agree while the next hop differs.
+	for name, child := range a.Fields {
+		if isParentProjectionSObject(child) {
+			other := b.Fields[name]
+			if !isParentProjectionSObject(other) || other.Type != child.Type || !sameParentSelection(child, other) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func (p *soqlRowPlans) child(index int) *soqlRowPlans {

@@ -458,12 +458,16 @@ func (vm *VM) approvalApplyWorkitemAction(workitemID storage.ID, action string, 
 	if status == "Removed" && (!definitionExists || storageStringField(definition, "GladeApprovalRecall") != "true" || !storage.IDsEqual(storage.ID(storageStringField(instance, "SubmittedById")), storage.ID(vm.currentUserID()))) {
 		return Null, unsupportedCallError("Approval.process hosted approval engine routing")
 	}
-	instanceBefore := instance.Clone()
+	// The stored rows can be shared with the org this one was cloned from.
+	// Change copies and leave the originals to the rollback journal.
+	instanceBefore := instance
+	instance = instance.Clone()
 	instance.Fields["Status"] = storage.StringValue(status)
 	instance.Fields["LastActorId"] = storage.IDValue(actorID)
 	vm.approvalUpdateRecord(instance, instanceBefore)
 
-	workitemBefore := workitem.Clone()
+	workitemBefore := workitem
+	workitem = workitem.Clone()
 	workitem.System.IsDeleted = true
 	workitem.Fields["IsDeleted"] = storage.BooleanValue(true)
 	vm.approvalUpdateRecord(workitem, workitemBefore)
@@ -471,7 +475,8 @@ func (vm *VM) approvalApplyWorkitemAction(workitemID storage.ID, action string, 
 	// workitems. A recall turns the workitem entry into Removed and adds no
 	// ProcessInstanceStep; approve and reject replace it with a step.
 	if history, ok := vm.approvalRecordByID("ProcessInstanceHistory", workitemID); ok {
-		historyBefore := history.Clone()
+		historyBefore := history
+		history = history.Clone()
 		if status == "Removed" {
 			history.Fields["StepStatus"] = storage.StringValue("Removed")
 			history.Fields["IsPending"] = storage.BooleanValue(false)
@@ -572,6 +577,7 @@ func (vm *VM) approvalStoreRecord(record storage.Record) {
 		return
 	}
 	storage.EnsureStandardObject(vm.Org, record.Object)
+	storage.EnsureMutableObjectRecords(vm.Org, record.Object)
 	object := vm.Org.Objects[record.Object]
 	if object.Records == nil {
 		object.SetRecords(make(map[storage.ID]storage.Record))
@@ -607,6 +613,7 @@ func (vm *VM) approvalUpdateRecord(record storage.Record, before storage.Record)
 		return
 	}
 	storage.EnsureStandardObject(vm.Org, record.Object)
+	storage.EnsureMutableObjectRecords(vm.Org, record.Object)
 	object := vm.Org.Objects[record.Object]
 	if object.Records == nil {
 		object.SetRecords(make(map[storage.ID]storage.Record))

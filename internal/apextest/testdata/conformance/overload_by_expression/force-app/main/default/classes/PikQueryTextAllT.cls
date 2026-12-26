@@ -17,6 +17,9 @@ private class PikQueryTextAllT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nall, Database.query(SELECT Id FROM Account): ' + PikAll.f(Database.query('SELECT Id FROM Account')); } catch (Exception e) { rows += '\nall, Database.query(SELECT Id FROM Account): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nall, Database.query(SELECT COUNT(Id) c FROM Account): ' + PikAll.f(Database.query('SELECT COUNT(Id) c FROM Account')); } catch (Exception e) { rows += '\nall, Database.query(SELECT COUNT(Id) c FROM Account): ' + e.getTypeName() + ' ' + e.getMessage(); }

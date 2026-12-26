@@ -1,0 +1,33 @@
+api	test	outcome	message	printed
+50.0	queueableFutureNoFrame	Pass		SEEN end of the test method ; SEEN queueable future
+50.0	queueableFutureStartOnly	Pass		SEEN end of the test method ; SEEN queueable future
+50.0	queueableFutureStop	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN queueable future ; SEEN end of the test method ; SEEN future abj abj same true held true
+50.0	queueableTriggerNoFrame	Pass		SEEN end of the test method ; SEEN queueable trigger
+50.0	queueableQueueableNoFrame	Fail	System.AsyncException: Maximum stack depth has been reached.	SEEN end of the test method ; SEEN queueable queueable
+50.0	queueableQueueableStop	Fail	System.AsyncException: Maximum stack depth has been reached.	SEEN queueable queueable
+50.0	queueableFailNoFrame	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	SEEN end of the test method ; SEEN queueable fail
+50.0	schedulableFutureNoFrame	Pass		SEEN end of the test method ; SEEN schedulable future
+50.0	schedulableFutureStartOnly	Pass		SEEN end of the test method ; SEEN schedulable future
+50.0	schedulableFutureStop	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN schedulable future ; SEEN end of the test method ; SEEN future abj abj same true held true
+50.0	schedulableTriggerNoFrame	Pass		SEEN end of the test method ; SEEN schedulable trigger
+50.0	schedulableQueueableNoFrame	Pass		SEEN end of the test method ; SEEN schedulable queueable
+50.0	batchQueueableNoFrame	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	SEEN end of the test method ; SEEN batch queueable ; SEEN queueable fail
+50.0	directNoFrame	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN end of the test method ; SEEN future abj abj same true held true
+50.0	directStop	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN future abj abj same true held true
+50.0	triggerNoFrame	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN end of the test method ; SEEN future abj abj same true held true
+68.0	queueableFutureNoFrame	Pass		SEEN end of the test method ; SEEN queueable future
+68.0	queueableFutureStartOnly	Pass		SEEN end of the test method ; SEEN queueable future
+68.0	queueableFutureStop	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN queueable future ; SEEN end of the test method ; SEEN future abj abj same true held true
+68.0	queueableTriggerNoFrame	Pass		SEEN end of the test method ; SEEN queueable trigger
+68.0	queueableQueueableNoFrame	Fail	System.AsyncException: Maximum stack depth has been reached.	SEEN end of the test method ; SEEN queueable queueable
+68.0	queueableQueueableStop	Fail	System.AsyncException: Maximum stack depth has been reached.	SEEN queueable queueable
+68.0	queueableFailNoFrame	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	SEEN end of the test method ; SEEN queueable fail
+68.0	schedulableFutureNoFrame	Pass		SEEN end of the test method ; SEEN schedulable future
+68.0	schedulableFutureStartOnly	Pass		SEEN end of the test method ; SEEN schedulable future
+68.0	schedulableFutureStop	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN schedulable future ; SEEN end of the test method ; SEEN future abj abj same true held true
+68.0	schedulableTriggerNoFrame	Pass		SEEN end of the test method ; SEEN schedulable trigger
+68.0	schedulableQueueableNoFrame	Pass		SEEN end of the test method ; SEEN schedulable queueable
+68.0	batchQueueableNoFrame	Fail	System.AssertException: Assertion Failed: ROWS\nin the queueable: ran	SEEN end of the test method ; SEEN batch queueable ; SEEN queueable fail
+68.0	directNoFrame	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN end of the test method ; SEEN future abj abj same true held true
+68.0	directStop	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN future abj abj same true held true
+68.0	triggerNoFrame	Fail	System.AssertException: Assertion Failed: ROWS\nin the future method: future abj abj same true held true	SEEN end of the test method ; SEEN future abj abj same true held true

@@ -1,0 +1,17 @@
+id	line	apis	native	glade
+IncLiteralNullT		50.0 62.0 67.0 68.0	refused	class saved
+IncT.autoNull		50.0 62.0 67.0 68.0	(rows)	RuntimeError: __postfix:++ requires List integer index target
+IncT.mapGetNothing		50.0 62.0 67.0 68.0	(rows)	RuntimeError: __postfix:++ requires List integer index target
+IncT.none		50.0 62.0 67.0 68.0	(rows)	RuntimeError: __postfix:++ requires List integer index target
+IncT.nullIndex		50.0 62.0 67.0 68.0	(rows)	RuntimeError: __postfix:++ requires List integer index target
+IncT.stepOfALoopGetterAssigned		50.0 62.0 67.0 68.0	(rows)	RuntimeError: expected ) at byte 4312, got "+="
+IncT.stepOfALoopIndexAssigned		50.0 62.0 67.0 68.0	(rows)	RuntimeError: expected ) at byte 4407, got "+="
+IncT.stepOfALoopLocalAssigned		50.0 62.0 67.0 68.0	(rows)	RuntimeError: expected ) at byte 4632, got "+="
+IncT.stepOfALoopMapGetAssigned		50.0 62.0 67.0 68.0	(rows)	RuntimeError: expected ) at byte 4494, got "+="
+IncT.stepOfALoopPlainAssigned		50.0 62.0 67.0 68.0	(rows)	RuntimeError: expected ) at byte 4223, got "+="
+getterPrefix		50.0 62.0 67.0 68.0	(rows)	expected ; at byte 96, got "["
+indexPrefix		50.0 62.0 67.0 68.0	(rows)	expected ; at byte 95, got "["
+mapGetPrefix		50.0 62.0 67.0 68.0	(rows)	expected ; at byte 99, got "("
+none		50.0 62.0 67.0 68.0	(rows)	error: __postfix:++ requires List integer index target
+nonePrefix		50.0 62.0 67.0 68.0	(rows)	expected ; at byte 94, got "["
+plainPrefix		50.0 62.0 67.0 68.0	(rows)	expected ; at byte 95, got "["

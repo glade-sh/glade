@@ -1,6 +1,10 @@
 package vm
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/glade-sh/glade/internal/ir"
+)
 
 // Owned native twins in apextest/testdata/conformance/static_factory_receiver.json
 // cover source API62/67, named/anonymous, including explicit this-field controls.
@@ -48,5 +52,48 @@ func TestStaticFactoryIgnoresPrivateDerivedField(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+// A method binds class names at its declaration, across class versions.
+func TestInheritedStaticReferencesAcrossVersions(t *testing.T) {
+	for _, api := range []string{"51.0", "62.0", "66.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			m := New(nil)
+			for _, class := range []Class{
+				{Name: "Scale", APIVersion: "58.0", StaticFields: map[string]Field{
+					"step": {Name: "step", Type: "Integer", Access: "public", Value: Int(3), InitialValue: Int(3)},
+				}},
+				{Name: "Drawing", APIVersion: api},
+				{Name: "Sketch", APIVersion: "64.0", SuperClass: "Drawing", Fields: map[string]Field{
+					"scale": {Name: "scale", Type: "Integer", Access: "public", InitialValue: Int(5)},
+				}, FieldOrder: []string{"scale"}},
+			} {
+				if err := m.RegisterClass(class); err != nil {
+					t.Fatal(err)
+				}
+			}
+			compile := func(source, version string) ir.Program {
+				program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: version})
+				if err != nil {
+					t.Fatal(err)
+				}
+				return program
+			}
+			for _, method := range []Method{
+				{Name: "Scale.factor", ClassName: "Scale", APIVersion: "58.0", IsStatic: true, Program: compile("return 2;", "58.0")},
+				{Name: "Drawing.size", ClassName: "Drawing", APIVersion: api, Program: compile("return Scale.factor() * Scale.step;", api)},
+				{Name: "Sketch.local", ClassName: "Sketch", APIVersion: "64.0", Program: compile("return this.scale;", "64.0")},
+			} {
+				method.Access, method.ReturnType = "public", "Integer"
+				if err := m.RegisterMethod(method); err != nil {
+					t.Fatal(err)
+				}
+			}
+			_, err := m.Execute(compile("Sketch s = new Sketch(); System.assertEquals(5, s.local()); System.assertEquals(6, s.size());", "68.0"))
+			if err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }

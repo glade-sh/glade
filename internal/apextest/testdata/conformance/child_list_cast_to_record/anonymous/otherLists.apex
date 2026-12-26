@@ -1,0 +1,14 @@
+ChcRun.stored(2);
+String rows = 'ROWS';
+rows += '\nmade one: ' + ChcRun.cast1(new List<Contact>{ new Contact(LastName = 'a') });
+rows += '\nmade two: ' + ChcRun.cast1(new List<Contact>{ new Contact(LastName = 'a'), new Contact(LastName = 'a') });
+rows += '\nmade none: ' + ChcRun.cast1(new List<Contact>());
+rows += '\nmade as SObject: ' + ChcRun.cast1(new List<SObject>{ new Contact(LastName = 'a') });
+rows += '\nmade as SObject of two types: ' + ChcRun.cast1(new List<SObject>{ new Contact(LastName = 'a'), new Account(Name = 'b') });
+rows += '\nqueried one: ' + ChcRun.cast1([SELECT LastName FROM Contact WHERE LastName = 'c0']);
+rows += '\nqueried two: ' + ChcRun.cast1([SELECT LastName FROM Contact]);
+rows += '\nqueried none: ' + ChcRun.cast1([SELECT LastName FROM Contact WHERE LastName = 'x']);
+rows += '\nqueried by text: ' + ChcRun.cast1(Database.query('SELECT LastName FROM Contact WHERE LastName = \'c0\''));
+rows += '\nqueried, then a clone: ' + ChcRun.cast1([SELECT LastName FROM Contact WHERE LastName = 'c0'].clone());
+rows += '\nqueried, then deepClone: ' + ChcRun.cast1([SELECT LastName FROM Contact WHERE LastName = 'c0'].deepClone());
+System.assert(false, rows);

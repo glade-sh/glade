@@ -1,0 +1,7 @@
+capture: static_list_saved_through_a_wider_parameter, 2026-12-24
+apis: 50.0 67.0; classes and tests saved at the version in org.tsv, read back from ApexClass
+orgs: two; each test run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest
+outcome: the message of the failed assertion, one labelled line per case
+wish: W59

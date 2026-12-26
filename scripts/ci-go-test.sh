@@ -19,7 +19,10 @@ package_test_metadata_temp=""
 package_lane_rows=""
 own_binaries_temp=""
 
+wrapper_subshell="${BASH_SUBSHELL}"
 cleanup_testlog_renderer() {
+	# Background jobs inherit the wrapper's paths.
+	[[ "${BASH_SUBSHELL}" == "${wrapper_subshell}" ]] || return 0
 	local status_file
 	for status_file in ${testlog_status_files[@]+"${testlog_status_files[@]}"}; do
 		rm -f "${status_file}"

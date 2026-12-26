@@ -2900,6 +2900,8 @@ func ProjectParentFields(org storage.OrgState, record storage.Record, fields []s
 
 func projectParentField(org storage.OrgState, record storage.Record, field string, actor storage.ID, projected map[string]storage.Value) {
 	if relationship, missing := relationshipLookupMissing(org, record, field); missing {
+		// Keep the parents reached before the missing hop.
+		projectRelationshipIDs(org, record, relationship, projected)
 		projected[relationship] = storage.NullValue()
 		return
 	}
@@ -2940,6 +2942,11 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 						qualifier, qualified := storage.ResolveObjectName(org, source[:dot])
 						if !qualified || qualifier != definition.APIName {
 							if relationship, missing := relationshipLookupMissing(org, record, source); missing {
+								if context.SeparateRelationshipIDs {
+									projectQueryRelationshipIDs(org, record, relationship, &out)
+								} else {
+									projectRelationshipIDs(org, record, relationship, out.Fields)
+								}
 								out.Fields[relationship] = storage.NullValue()
 								continue
 							}
@@ -2994,14 +3001,7 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 				projectRESTParentField(org, record, &out, field, value, false)
 				continue
 			}
-			if relationship, missing := relationshipLookupMissing(org, record, field); missing {
-				out.Fields[relationship] = storage.NullValue()
-				continue
-			}
-			if value, ok := relationshipValue(org, record, field, context.formulaActor()); ok {
-				out.Fields[field] = value
-				projectRelationshipIDs(org, record, field, out.Fields)
-			}
+			projectParentField(org, record, field, context.formulaActor(), out.Fields)
 			continue
 		}
 		if !ok {

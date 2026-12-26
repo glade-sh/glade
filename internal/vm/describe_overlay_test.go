@@ -193,7 +193,8 @@ System.assertEquals(junctionTargetCount, firstChild.getJunctionReferenceTo().siz
 List<Schema.SObjectType> firstReferences = Widget__c.Lookup__c.getDescribe().getReferenceTo();
 String firstReferenceName = firstReferences[0].getDescribe().getName();
 firstReferences[0] = Account.SObjectType;
-System.assertEquals(firstReferenceName, Widget__c.Lookup__c.getDescribe().getReferenceTo()[0].getDescribe().getName());
+System.assertNotEquals('Account', firstReferenceName);
+System.assertEquals('Account', Widget__c.Lookup__c.getDescribe().getReferenceTo()[0].getDescribe().getName());
 
 List<Schema.PicklistEntry> firstPicklist = Widget__c.Status__c.getDescribe().getPicklistValues();
 String firstPicklistValue = firstPicklist[0].getValue();

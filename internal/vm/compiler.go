@@ -1261,6 +1261,7 @@ func (p *parser) parseComplexAssignmentLike(requireSemicolon bool) (ir.Instructi
 	}
 	if op != "=" {
 		value = binary(strings.TrimSuffix(op, "="), left, value)
+		value.Value = compoundMark
 	}
 	if requireSemicolon {
 		if _, err := p.expect(tokenSymbol, ";"); err != nil {

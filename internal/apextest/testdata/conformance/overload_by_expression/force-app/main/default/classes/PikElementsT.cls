@@ -17,6 +17,9 @@ private class PikElementsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nall, accById.get(k): ' + PikAll.f(accById.get(k)); } catch (Exception e) { rows += '\nall, accById.get(k): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nall, sobById.get(k): ' + PikAll.f(sobById.get(k)); } catch (Exception e) { rows += '\nall, sobById.get(k): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -63,6 +66,9 @@ private class PikElementsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nwide, accById.get(k): ' + PikWide.f(accById.get(k)); } catch (Exception e) { rows += '\nwide, accById.get(k): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nwide, sobById.get(k): ' + PikWide.f(sobById.get(k)); } catch (Exception e) { rows += '\nwide, sobById.get(k): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -109,6 +115,9 @@ private class PikElementsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nnarrow, accById.get(k): ' + PikNarrow.f(accById.get(k)); } catch (Exception e) { rows += '\nnarrow, accById.get(k): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nnarrow, sobById.get(k): ' + PikNarrow.f(sobById.get(k)); } catch (Exception e) { rows += '\nnarrow, sobById.get(k): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -155,6 +164,9 @@ private class PikElementsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nother, accById.get(k): ' + PikOther.f(accById.get(k)); } catch (Exception e) { rows += '\nother, accById.get(k): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nother, sobById.get(k): ' + PikOther.f(sobById.get(k)); } catch (Exception e) { rows += '\nother, sobById.get(k): ' + e.getTypeName() + ' ' + e.getMessage(); }

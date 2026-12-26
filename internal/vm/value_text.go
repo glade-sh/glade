@@ -22,6 +22,9 @@ type textWriter struct {
 	// Apex collection display sorts and abbreviates scalar members. The VM's
 	// internal text (also used for map-valued keys) must retain the full value.
 	apexCollectionDisplay bool
+
+	// within has the collections that the text is inside of.
+	within []uint64
 }
 
 func (w *textWriter) WriteString(s string) {

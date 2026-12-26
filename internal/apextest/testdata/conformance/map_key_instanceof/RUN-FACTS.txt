@@ -1,0 +1,7 @@
+capture: map_key_instanceof, 2026-12-25
+apis: 50.0 65.0 67.0 68.0; test classes saved at the version in org.tsv, read back from ApexClass; anonymous sent with that version
+orgs: two; each test and anonymous run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest, anonymous
+outcome: the message of the failed assertion, one labelled line per pair (made with > asked; full: one entry, empty: none)
+every form compiled

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -164,6 +165,7 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 			}
 			value = coerced
 			value.Static = inst.Type
+			vm.hideRespelledVariable(inst.Name)
 			vm.storeHeapLocal(inst.Name, value)
 			vm.noteHeapDeclaration(inst.Pos, inst.Name)
 			vm.VarTypes[inst.Name] = inst.Type
@@ -1271,6 +1273,7 @@ func (vm *VM) executeBlockScopeKeeping(program ir.Program, inst ir.Instruction, 
 			} else {
 				delete(vm.finalLocals, name)
 			}
+			vm.showRespelledVariable(name)
 		}
 		if large != nil {
 			for name, binding := range large {
@@ -1616,6 +1619,7 @@ func (vm *VM) executeFor(source string, inst ir.Instruction, result *Result) (ex
 			} else {
 				delete(vm.VarTypes, name)
 			}
+			vm.showRespelledVariable(name)
 		}()
 	}
 	if len(inits) > 0 {
@@ -1902,6 +1906,8 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 			values = chunkValuesForEnhancedFor(inst.Type, values, 200)
 		}
 	}
+	vm.hideRespelledVariable(inst.Name)
+	defer vm.showRespelledVariable(inst.Name)
 	_, existed := vm.Globals[inst.Name]
 	previous := vm.Globals[inst.Name]
 	previousType, hadType := vm.VarTypes[inst.Name]
@@ -2087,6 +2093,7 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 			if vm.coverage != nil {
 				vm.coverSourcePos(source, catchClause.Pos)
 			}
+			vm.hideRespelledVariable(catchClause.Name)
 			previous, existed := vm.Globals[catchClause.Name]
 			previousType, typeExisted := vm.VarTypes[catchClause.Name]
 			if existed {
@@ -2116,6 +2123,7 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 			} else {
 				delete(vm.VarTypes, catchClause.Name)
 			}
+			vm.showRespelledVariable(catchClause.Name)
 			ended.clause, ended.value, ended.ran = catchClause, caught, true
 			if err != nil {
 				if len(inst.Finally) == 0 || !vm.holdForFinally(err) {
@@ -2305,6 +2313,8 @@ func (vm *VM) switchTypeCaseMatches(value Value, typeName string) bool {
 }
 
 func (vm *VM) executeSwitchBodyWithBinding(source string, body []ir.Instruction, binding, typeName string, value Value, result *Result) (execOutcome, error) {
+	vm.hideRespelledVariable(binding)
+	defer vm.showRespelledVariable(binding)
 	previousValue, hadValue := vm.Globals[binding]
 	previousType, hadType := vm.VarTypes[binding]
 	bound := value
@@ -2441,6 +2451,12 @@ func (vm *VM) executeRunAs(source string, inst ir.Instruction, result *Result) (
 	var previousLocaleCase localeCaseCache
 	var endDescribeFrame func()
 	if changesUser {
+		// The block and its jobs run as the user it was opened with, whatever the
+		// test assigns to the variable afterwards.
+		// NATIVE apextest/testdata/conformance/release_review_rows/org.tsv RvwD2 isTest 50.0, 62.0, 67.0, 68.0
+		user.Fields = maps.Clone(user.Fields)
+		vm.testContext.CurrentUser = user
+		defer vm.beginRunAsPermissionFrame(runnerBefore)()
 		endDescribeFrame = vm.beginRunAsDescribeFrame()
 		if vm.Org != nil {
 			runAsUserID = strings.TrimSpace(stringField(user, "Id"))
@@ -2453,16 +2469,12 @@ func (vm *VM) executeRunAs(source string, inst ir.Instruction, result *Result) (
 				}
 			}
 		}
-		vm.testContext.CurrentUser = user
 		previousLocaleCase = vm.localeCase
 		vm.snapshotLocaleCase()
 	}
 	// The administrator capture has no runAs boundary. Stop using its
 	// transaction-local assignment marker after entering one.
 	vm.mixedDML.newAdminPermissionSetID = ""
-	if changesUser {
-		defer vm.beginRunAsPermissionFrame(runnerBefore)()
-	}
 	previousEventParentPublishes := vm.testContext.eventParentPublishedIDs
 	vm.testContext.eventParentPublishedIDs = nil
 	vm.testContext.RunAsDepth++

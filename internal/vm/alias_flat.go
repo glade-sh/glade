@@ -198,6 +198,9 @@ func (vm *VM) invalidateFlatObjectAliasIndexes(_ uint64) {
 }
 
 func (vm *VM) setListElement(list Value, index int, child Value) {
+	if vm.describeLists.backing != nil {
+		vm.detachDescribeList(&list)
+	}
 	if a := vm.heapAccount; a != nil && a.storage[unsafe.Pointer(&list.Coll.GetList()[index])] != a.nodes[heapPartOf(list)] {
 		vm.heapUntrack()
 	}

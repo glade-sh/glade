@@ -145,6 +145,8 @@ func TestTypeofPopulatedProjection(t *testing.T) {
 				System.assert(row.getPopulatedFieldsAsMap().containsKey('Id'));
 				try { update row; System.assert(false, 'expected rejection'); }
 				catch (DmlException e) { System.assert(e.getMessage().contains('rejected task update'), e.getMessage()); }
+				System.assertEquals(tid, row.Id);
+				System.assertEquals(tid, row.getPopulatedFieldsAsMap().get('Id'));
 				System.assert(false, 'projection=' + charge + ',' + row.getPopulatedFieldsAsMap().containsKey('Id'));
 			}
 		}}`)
@@ -160,7 +162,8 @@ func TestTypeofPopulatedProjection(t *testing.T) {
 			t.Errorf("changing populated-field order changed heap from %d to %d", heap, got)
 		}
 		heap = got
-		if idPresent != "false" {
+		// A rejected update leaves the caller's query projection intact.
+		if idPresent != "true" {
 			t.Errorf("Id after rejected update for %s: %s", fields, idPresent)
 		}
 	}

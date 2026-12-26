@@ -1022,7 +1022,7 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.Ref == after.Ref &&
 		before.ExplicitScale == after.ExplicitScale &&
 		before.nativeListMembership == after.nativeListMembership &&
-		before.genericSObjectList == after.genericSObjectList &&
+		before.listOrigin == after.listOrigin &&
 		before.schemaIDConstructor == after.schemaIDConstructor &&
 		before.schemaBlankConstructor == after.schemaBlankConstructor &&
 		before.schemaLoadedConstructor == after.schemaLoadedConstructor &&

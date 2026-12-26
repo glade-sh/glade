@@ -725,12 +725,6 @@ func (vm *VM) generatedPlatformInstanceField(receiver Value, fieldName string) (
 	}
 	if vm.isSObjectLikeType(receiver.Type) {
 		canonical := vm.resolveSObjectFieldName(receiver.Type, fieldName)
-		if value, ok := vm.parentRelationshipValueFromLookupID(receiver, canonical); ok {
-			if value.Kind == ValueNull && vm.isSObjectLikeType(value.Type) {
-				return Null, false
-			}
-			return value, true
-		}
 		if value, ok := vm.parentRelationshipValue(receiver, canonical); ok {
 			if value.Kind == ValueNull && vm.isSObjectLikeType(value.Type) {
 				return Null, false

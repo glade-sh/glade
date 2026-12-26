@@ -287,6 +287,80 @@ func (s *SQLiteStore) LoadWithProjectBinding() (OrgState, ProjectBinding, bool, 
 	return org, binding, bound, nil
 }
 
+// OpenSQLiteUnchanged opens a database and loads its org without committing
+// schema changes or backfills. PrepareSave does that before the first save.
+func OpenSQLiteUnchanged(path string) (*SQLiteStore, OrgState, error) {
+	var org OrgState
+	store, err := openSQLite(path, &org)
+	if err != nil {
+		return nil, OrgState{}, err
+	}
+	if err := store.trackUnchanged(&org); err != nil {
+		return nil, OrgState{}, errors.Join(err, store.Close())
+	}
+	return store, org, nil
+}
+
+// trackUnchanged reads the org together with the revision that guards saves.
+func (s *SQLiteStore) trackUnchanged(org *OrgState) error {
+	conn, tx, stamp, err := s.beginSQLiteSnapshot(nil)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	defer tx.Rollback()
+	if err := stamp.readDataVersion(tx); err != nil {
+		return err
+	}
+	var created bool
+	if err := tx.QueryRow(`select exists(select 1 from sqlite_schema where type = 'table' and name = 'org_meta')`).Scan(&created); err != nil {
+		return err
+	}
+	if created {
+		if *org, err = loadSQLiteOrgState(tx); err != nil {
+			return err
+		}
+	}
+	s.saveBase = &stamp
+	return nil
+}
+
+// PrepareSave commits the schema changes that OpenSQLiteUnchanged left out,
+// unless another connection has committed since.
+func (s *SQLiteStore) PrepareSave() error {
+	changed, err := s.changedSinceLoad()
+	if err != nil {
+		return err
+	}
+	if changed {
+		return ErrSQLiteSnapshotStale
+	}
+	return s.init(nil)
+}
+
+// changedSinceLoad reports whether another connection has committed since the
+// load that guards saves. Commits of this store do not count.
+func (s *SQLiteStore) changedSinceLoad() (bool, error) {
+	ctx := context.Background()
+	conn, err := s.db.Conn(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer conn.Close()
+	base := s.saveBase
+	if base == nil {
+		return false, nil
+	}
+	stamp, err := sqliteConnectionStamp(conn)
+	if err != nil {
+		return false, err
+	}
+	if err := conn.QueryRowContext(ctx, `pragma main.data_version`).Scan(&stamp.data); err != nil {
+		return false, err
+	}
+	return stamp.connection == nil || stamp.connection != base.connection || stamp.data != base.data, nil
+}
+
 type sqliteQuerier interface {
 	Query(string, ...any) (*sql.Rows, error)
 }
@@ -468,6 +542,10 @@ func loadSQLiteIDSequences(db sqliteQuerier, sequences map[string]uint64) error 
 	return rows.Err()
 }
 
+// ErrSQLiteSnapshotStale means that another connection has committed since the
+// org was loaded. A full save would remove that commit.
+var ErrSQLiteSnapshotStale = errors.New("storage: database changed since it was loaded; retry the command")
+
 func (s *SQLiteStore) Save(org OrgState) error {
 	domainURL, err := NormalizeOrgDomainURL(org.DomainURL)
 	if err != nil {
@@ -493,7 +571,7 @@ func (s *SQLiteStore) Save(org OrgState) error {
 			return err
 		}
 		if stamp.connection == nil || stamp.connection != base.connection || stamp.data != base.data {
-			return errors.New("storage: database changed since it was loaded; retry the command")
+			return ErrSQLiteSnapshotStale
 		}
 	}
 	if err := saveSQLiteOrg(tx, org, meta); err != nil {

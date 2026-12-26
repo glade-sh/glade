@@ -295,7 +295,7 @@ func TestSetEqualityIndexMatchesScanRandom(t *testing.T) {
 				break
 			}
 		}
-		if got := setMembersContained(left, right); got != want {
+		if got := setMembersContained(left, right, nil); got != want {
 			t.Fatalf("round %d: setMembersContained = %v, scan %v\nleft %v\nright %v", round, got, want, left, right)
 		}
 		if records {
@@ -384,7 +384,7 @@ func TestSetEqualityKeyEdges(t *testing.T) {
 		}
 		for _, order := range [][2]Value{{a, b}, {b, a}} {
 			left, right := []Value{order[0]}, []Value{order[1]}
-			if got, want := setMembersContained(left, right), containsValue(right, order[0]); got != want {
+			if got, want := setMembersContained(left, right, nil), containsValue(right, order[0]); got != want {
 				t.Errorf("setMembersContained(%v, %v) = %v, scan %v", order[0], order[1], got, want)
 			}
 			keep := make([]Value, setEqualityIndexMin)
