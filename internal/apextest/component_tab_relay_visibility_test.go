@@ -332,7 +332,8 @@ func TestComponentTabGrantViewBoundaries(t *testing.T) {
 		{"68.0", "60.0", "5"},
 		{"60.0", "68.0", "5"},
 		{"50.0", "60.0", "5"},
-		{"49.0", "49.0", "5"},
+		{"50.0", "50.0", "0"}, // same-API control (native)
+		{"49.0", "49.0", "0"}, // both run at 50.0 (docs/RELEASE_POLICY.md)
 	} {
 		t.Run("test"+chain.test+"-helper"+chain.helper, func(t *testing.T) {
 			setComponentTabRelayAPI(t, root, base, chain.test)

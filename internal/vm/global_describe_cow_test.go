@@ -60,7 +60,7 @@ func TestGlobalDescribeViewKeepsCanonicalStorageUntilWrite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if view.Ref == raw.Ref || !sameMapBacking(raw.Map, view.Map) {
+	if view.Ref == raw.Ref || !sameMapBacking(raw.Coll.GetMap(), view.Coll.GetMap()) {
 		t.Fatal("read-only binding rebuilt the map or lost private identity")
 	}
 	order := append([]string(nil), orderedValueMapKeys(raw)...)
@@ -70,10 +70,10 @@ func TestGlobalDescribeViewKeepsCanonicalStorageUntilWrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	updated := machine.Globals["holder"]
-	if sameMapBacking(updated.Map, raw.Map) || updated.Ref != view.Ref {
+	if sameMapBacking(updated.Coll.GetMap(), raw.Coll.GetMap()) || updated.Ref != view.Ref {
 		t.Fatal("write did not detach the view while preserving its identity")
 	}
-	if _, ok := raw.Map[mapKey(String("account"))]; !ok || !reflect.DeepEqual(order, orderedValueMapKeys(raw)) {
+	if _, ok := raw.Coll.GetMap()[mapKey(String("account"))]; !ok || !reflect.DeepEqual(order, orderedValueMapKeys(raw)) {
 		t.Fatal("write changed canonical entries or order")
 	}
 }
@@ -87,11 +87,11 @@ func TestGlobalDescribeClonesShareBaseMap(t *testing.T) {
 			left, right := first.schemaGlobalDescribe(), second.schemaGlobalDescribe()
 			// Clones share the entries read-only (global_describe_map_share_test.go);
 			// each keeps its own identity and detaches on its first write.
-			if left.Ref == right.Ref || !sameMapBacking(left.Map, right.Map) || !sameMapBacking(left.MapKeys, right.MapKeys) {
+			if left.Ref == right.Ref || !sameMapBacking(left.Coll.GetMap(), right.Coll.GetMap()) || !sameMapBacking(left.Coll.GetMapKeys(), right.Coll.GetMapKeys()) {
 				t.Fatal("clone rebuilt immutable global describe keys or entries, or shares a map identity")
 			}
 			projectedLeft, projectedRight := first.globalDescribeMapValue(), second.globalDescribeMapValue()
-			if !sameMapBacking(projectedLeft.MapKeys, projectedRight.MapKeys) {
+			if !sameMapBacking(projectedLeft.Coll.GetMapKeys(), projectedRight.Coll.GetMapKeys()) {
 				t.Fatal("clone rebuilt the namespace projection's immutable stored keys")
 			}
 			// Token properties are writable in the existing local baseline.

@@ -1,0 +1,22 @@
+id	line	apis	native	glade
+ShrQueriedT.batch	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.childList	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.dynamic	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.dynamicSObjects	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.fieldsMap	other row	50.0 62.0 67.0 68.0	changed	acc
+ShrQueriedT.forLoop	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.forLoopChunks	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.grandParent	a and b one top	50.0 62.0 67.0 68.0	true	false
+ShrQueriedT.grandParent	b and c one top	50.0 62.0 67.0 68.0	true	false
+ShrQueriedT.grandParent	tops	50.0 62.0 67.0 68.0	changed b / changed b / changed b	changed / changed b / top
+ShrQueriedT.inTrigger	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.locatorIterator	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.mapOfRows	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.owner	one	50.0 62.0 67.0 68.0	true	false
+ShrQueriedT.owner	other row	50.0 62.0 67.0 68.0	changed	not set
+ShrQueriedT.queueable	two in the job	50.0 62.0 67.0 68.0	field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	field and row one parent true; one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.soql	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+ShrQueriedT.updateOfShared	stored	50.0 62.0 67.0 68.0	by row	acc
+childList	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b
+fieldsMap	other row	50.0 62.0 67.0 68.0	changed	acc
+soql	two	50.0 62.0 67.0 68.0	one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b

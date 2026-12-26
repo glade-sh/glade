@@ -40,6 +40,7 @@ func TestDocumentedApexExamples(t *testing.T) {
 	special := map[example]func(*testing.T, string){
 		{"docs/APEX_LANGUAGE_COMPATIBILITY.md", 1}: checkDocumentedApexRejection,
 		{"docs/CONFIG.md", 1}:                      runDocumentedHeapCalibration,
+		{"docs/RELEASE_NOTES.md", 1}:               runDocumentedInAProject,
 		{localTestingDoc, 1}: func(t *testing.T, source string) {
 			runDocumentedPermissionCheck(t, source, fixturePath)
 		},
@@ -219,6 +220,18 @@ func runDocumentedPermissionCheck(t *testing.T, source, fixturePath string) {
 	writeTestFile(t, filepath.Join(metadata, "classes", className+".cls"),
 		"@IsTest private class "+className+" {\n @IsTest static void permitsConfiguredUser() {\n"+source+"\n }\n}\n")
 	runDocumentedPassingTest(t, []string{"test", "--project", root, "--class", className, "--json", "--no-progress", "--no-cache", "--no-serve"})
+}
+
+// runDocumentedInAProject runs an example that saves records: without a project
+// there is no org to save them in.
+func runDocumentedInAProject(t *testing.T, source string) {
+	t.Helper()
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	var stdout, stderr bytes.Buffer
+	if exit := Run(t.Context(), []string{"exec", "--project", root, "--json", "--", source}, &stdout, &stderr); exit != 0 {
+		t.Fatalf("example with records exited %d: %s%s", exit, stdout.String(), stderr.String())
+	}
 }
 
 func checkDocumentedAccountCount(t *testing.T, source string) {

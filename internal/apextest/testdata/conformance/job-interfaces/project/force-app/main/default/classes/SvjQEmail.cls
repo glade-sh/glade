@@ -1,0 +1,1 @@
+public virtual class SvjQEmail implements Queueable, Messaging.InboundEmailHandler { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual Messaging.InboundEmailResult handleInboundEmail(Messaging.InboundEmail a, Messaging.InboundEnvelope b) { return null; }  }

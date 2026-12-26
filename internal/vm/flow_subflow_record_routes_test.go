@@ -39,7 +39,7 @@ func TestInvocableFlowSubflowRouteValidation(t *testing.T) {
 			output, success, err := machine.invokeInvocableFlowAction(action, Map(), &Result{})
 			if shape == "local-child" {
 				// The project-level native route matrix pins this child result.
-				if err != nil || !success || output.Map[mapKey(String("result"))].Text != "Cedar first" {
+				if err != nil || !success || output.Coll.GetMap()[mapKey(String("result"))].Text != "Cedar first" {
 					t.Fatalf("local invocable subflow: success=%v output=%v error=%v", success, output, err)
 				}
 			} else if err == nil || success {
@@ -61,8 +61,8 @@ func TestFlowInterviewAfterTriggerScalarInputSnapshot(t *testing.T) {
 	row.Fields[sobjectReadOnlyField] = String("trigger record")
 	variables := Map()
 	key := mapKey(String("target"))
-	variables.Map[key] = row
-	variables.MapKeys[key] = String("target")
+	variables.Coll.GetMap()[key] = row
+	variables.Coll.GetMapKeys()[key] = String("target")
 	interview := Object("Flow.Interview")
 	interview.Fields["flowName"] = String("CedarParent")
 	interview.Fields["variables"] = variables

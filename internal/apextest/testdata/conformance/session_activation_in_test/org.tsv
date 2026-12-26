@@ -1,0 +1,19 @@
+class	api	methods	outcome
+JnT	50.0,62.0	adminBlock	JnKit.JsException: JSROWS\nins=ok\nins2=UNKNOWN_EXCEPTION\nnext=false,false,!QueryException:sObject type '
+JnT	50.0,62.0	adminFakeSession	JnKit.JsException: JSROWS\nins=FIELD_INTEGRITY_EXCEPTION\nnext=false,false,!QueryException:sObject type '\nrows=0
+JnT	50.0,62.0	adminNoSession	JnKit.JsException: JSROWS\nins=UNKNOWN_EXCEPTION\nnext=false,false,!QueryException:sObject type '\nrows=0
+JnT	50.0,62.0	adminOwnSession	JnKit.JsException: JSROWS\nins=ok\nnext=false,false,!QueryException:sObject type '\nrows=1
+JnT	50.0,62.0	selfNone	JnKit.JsException: JSROWS\nins=UNKNOWN_EXCEPTION\nnow=true,false,1\nblock=true,false,1
+JnT	50.0,62.0	selfOwn	JnKit.JsException: JSROWS\nins=ok\nnow=true,false,1\nblock=true,false,1\nrows=1
+JnT	50.0,62.0	statement	JnKit.JsException: JSROWS\nins=ok\nnext=false,false,!QueryException:sObject type '
+JnT	50.0,62.0	userFakeSession	JnKit.JsException: JSROWS\nins=FIELD_INTEGRITY_EXCEPTION\nin=false,false,!QueryException:sObject type '\nnext=false,false,!QueryException:sObject type '
+JnT	50.0,62.0	userNoSession	JnKit.JsException: JSROWS\nins=UNKNOWN_EXCEPTION\nin=false,false,!QueryException:sObject type '\nnext=false,false,!QueryException:sObject type '\nrows=0
+JnT	50.0,62.0,67.0,68.0	none	JnKit.JsException: JSROWS\nself=true,false,1\nselfs=1,2,false\nuser=false,false,!QueryException:sObject type '\nusers=0,0,false
+JnT	50.0,62.0,67.0,68.0	putUser	JnKit.JsException: JSROWS\nput=!SObjectException:Field UserId is not editable
+JnT	67.0,68.0	adminBlock	JnKit.JsException: JSROWS\nins=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY\nins2=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY\nnext=false,false,!QueryException:sObject type '
+JnT	67.0,68.0	adminFakeSession,adminNoSession,adminOwnSession	JnKit.JsException: JSROWS\nins=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY\nnext=false,false,!QueryException:sObject type '\nrows=0
+JnT	67.0,68.0	selfNone	JnKit.JsException: JSROWS\nins=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY\nnow=true,false,1\nblock=true,false,1
+JnT	67.0,68.0	selfOwn	JnKit.JsException: JSROWS\nins=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY\nnow=true,false,1\nblock=true,false,1\nrows=0
+JnT	67.0,68.0	statement	JnKit.JsException: JSROWS\nins=!TypeException:DML operation INSERT not allowed on SessionPermSetActivation\nnext=false,false,!QueryException:sObject type '
+JnT	67.0,68.0	userFakeSession	JnKit.JsException: JSROWS\nins=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY\nin=false,false,!QueryException:sObject type '\nnext=false,false,!QueryException:sObject type '
+JnT	67.0,68.0	userNoSession	JnKit.JsException: JSROWS\nins=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY\nin=false,false,!QueryException:sObject type '\nnext=false,false,!QueryException:sObject type '\nrows=0

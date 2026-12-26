@@ -142,7 +142,7 @@ func waveAppendStep(receiver *Value, method string, args []Value) {
 	} else {
 		step += "()"
 	}
-	steps.List = append(steps.List, String(step))
+	steps.SetList(append(steps.Coll.GetList(), String(step)))
 	receiver.Fields["steps"] = steps
 }
 
@@ -157,7 +157,7 @@ func waveQueryNodeBuild(node Value, streamName string) string {
 		parts = append(parts, value.Text)
 	}
 	if _, steps, ok := objectFieldValue(node, "steps"); ok && steps.Kind == ValueList {
-		for _, step := range steps.List {
+		for _, step := range steps.Coll.GetList() {
 			if step.Kind == ValueString {
 				parts = append(parts, step.Text)
 			}
@@ -463,7 +463,7 @@ func pluginBatchableSuperConstructorError(superName string, args []Value) error 
 		len(args) != 1 || args[0].Kind != ValueList {
 		return nil
 	}
-	rows := args[0].List
+	rows := args[0].Coll.GetList()
 	if len(rows) == 0 {
 		return listIndexException(0)
 	}

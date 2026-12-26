@@ -92,19 +92,19 @@ func (vm *VM) callCartObjectMember(receiver Value, method string, args []Value) 
 	switch strings.ToLower(method) {
 	case "size":
 		if len(args) == 0 {
-			return Int(int64(len(items.List))), true, nil
+			return Int(int64(len(items.Coll.GetList()))), true, nil
 		}
 	case "isempty":
 		if len(args) == 0 {
-			return Bool(len(items.List) == 0), true, nil
+			return Bool(len(items.Coll.GetList()) == 0), true, nil
 		}
 	case "get":
 		if len(args) == 1 && args[0].Kind == ValueInt {
 			index := int(args[0].Int)
-			if index < 0 || index >= len(items.List) {
+			if index < 0 || index >= len(items.Coll.GetList()) {
 				return Null, true, newExceptionError("ListException", "List index out of bounds: "+strconv.Itoa(index))
 			}
-			return items.List[index], true, nil
+			return items.Coll.GetList()[index], true, nil
 		}
 	case "iterator":
 		if len(args) == 0 {
@@ -116,21 +116,21 @@ func (vm *VM) callCartObjectMember(receiver Value, method string, args []Value) 
 		}
 	case "add":
 		if len(args) == 1 {
-			items.List = append(items.List, args[0])
+			items.SetList(append(items.Coll.GetList(), args[0]))
 			receiver.Fields[cartListItemsField] = items
 			return Null, true, nil
 		}
 	case "remove":
 		if len(args) == 1 {
 			if index := cartListIndex(items, args[0]); index >= 0 {
-				items.List = append(append([]Value(nil), items.List[:index]...), items.List[index+1:]...)
+				items.SetList(append(append([]Value(nil), items.Coll.GetList()[:index]...), items.Coll.GetList()[index+1:]...))
 				receiver.Fields[cartListItemsField] = items
 			}
 			return Null, true, nil
 		}
 	case "clear":
 		if len(args) == 0 {
-			items.List = nil
+			items.SetList(nil)
 			receiver.Fields[cartListItemsField] = items
 			return Null, true, nil
 		}
@@ -146,7 +146,7 @@ func (vm *VM) checkoutCreateOrderError(request Value) error {
 		return newExceptionError("System.NullPointerException", "Attempt to de-reference a null object")
 	}
 	cart := request.Fields["cart"]
-	groups := cart.Fields["__cartList_getcartdeliverygroups"].Fields[cartListItemsField].List
+	groups := cart.Fields["__cartList_getcartdeliverygroups"].Fields[cartListItemsField].Coll.GetList()
 	if len(groups) != 1 {
 		return nil
 	}
@@ -159,7 +159,7 @@ func (vm *VM) checkoutCreateOrderError(request Value) error {
 	if items.Kind != ValueList {
 		return nil
 	}
-	if len(items.List) == 0 {
+	if len(items.Coll.GetList()) == 0 {
 		return &RuntimeError{Type: "System.UnexpectedException", Message: "Looks like your cart is empty. Add an item to your cart and try again."}
 	}
 	selected := group.Fields["selectedCartDeliveryGroupMethod"]
@@ -180,7 +180,7 @@ func (vm *VM) checkoutCreateOrderError(request Value) error {
 
 // cartListIndex finds an element by identity: native lists hold references.
 func cartListIndex(items Value, wanted Value) int {
-	for i, item := range items.List {
+	for i, item := range items.Coll.GetList() {
 		if item.Kind == ValueObject && wanted.Kind == ValueObject && item.Ref == wanted.Ref {
 			return i
 		}
@@ -191,7 +191,7 @@ func cartListIndex(items Value, wanted Value) int {
 func newCartList(listType string, elements []Value) Value {
 	list := Object(listType)
 	items := typedList("List<" + cartListElementTypes[strings.ToLower(listType)] + ">")
-	items.List = elements
+	items.SetList(elements)
 	list.Fields[cartListItemsField] = items
 	return list
 }

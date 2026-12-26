@@ -133,12 +133,12 @@ func (vm *VM) orderChildRowLookup(row *Value, parent, relationship string) {
 		}
 		selected := row.Fields[sobjectQueriedFieldsField]
 		order := []string{mapKey(String(lookup)), mapKey(String("id"))}
-		for _, key := range selected.MapOrder {
+		for _, key := range selected.Coll.GetMapOrder() {
 			if name := mapStoredKey(selected, key).String(); !strings.EqualFold(name, lookup) && !strings.EqualFold(name, "id") {
 				order = append(order, key)
 			}
 		}
-		selected.MapOrder = order
+		selected.SetMapOrder(order)
 		row.Fields[sobjectQueriedFieldsField] = selected
 		return
 	}
@@ -164,10 +164,10 @@ func (p childParentProjection) markChildAlias(row *Value, query soql.ChildQuery)
 				fields := row.Fields[sobjectQueriedFieldsField]
 				normalizedAlias := mapKey(String(strings.ToLower(alias)))
 				aliasKey := mapKey(String(alias))
-				if i := slices.Index(fields.MapOrder, normalizedAlias); i >= 0 {
+				if i := slices.Index(fields.Coll.GetMapOrder(), normalizedAlias); i >= 0 {
 					// R5G3-33: native text puts the implicit lookup and Id before
 					// the exact alias whatever the SELECT order.
-					fields.MapOrder = []string{mapKey(String("AccountId")), mapKey(String("id")), aliasKey}
+					fields.SetMapOrder([]string{mapKey(String("AccountId")), mapKey(String("id")), aliasKey})
 				}
 				row.Fields[sobjectQueriedFieldsField] = fields
 				// Native populated maps visit the lookup and Id before the alias

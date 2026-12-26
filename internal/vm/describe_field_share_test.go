@@ -106,7 +106,7 @@ func TestTestsOfOneRunShareFieldDescribes(t *testing.T) {
 func TestADescribeAfterASavedGrantHasEntriesOfItsOwn(t *testing.T) {
 	defer SetKeptDescribeVerification(false)()
 	start := describeRunTemplate(t)
-	entry := func(describe Value) Value { return describe.Fields["picklistValues"].List[0] }
+	entry := func(describe Value) Value { return describe.Fields["picklistValues"].Coll.GetList()[0] }
 	built, took := start(), start()
 	shared := describeKeptField(t, built, "Widget__c", "Status__c")
 	for name, machine := range map[string]*VM{"the test that built it": built, "a test that took it": took} {
@@ -258,27 +258,27 @@ func TestWritesToASharedDescribeStayInTheTest(t *testing.T) {
 	first, second := start(), start()
 	describe := describeKeptField(t, first, "Widget__c", "Status__c")
 	token := describe.Fields["sObjectField"]
-	entry := describe.Fields["picklistValues"].List[0]
+	entry := describe.Fields["picklistValues"].Coll.GetList()[0]
 	first.setGraphFieldValue(&token, "label", String("changed"))
 	first.setGraphFieldValue(&entry, "label", String("changed"))
 	first.setGraphFieldValue(&describe, "label", String("changed"))
 	// Apex can name a collection of the result and change it in place.
 	changed := describeKeptField(t, first, "Widget__c", "Status__c")
-	changed.Fields["picklistValues"].List[0] = Null
-	changed.Fields["controllerValues"].Map["x"] = Int(1)
+	changed.Fields["picklistValues"].Coll.GetList()[0] = Null
+	changed.Fields["controllerValues"].Coll.GetMap()["x"] = Int(1)
 	// The test itself sees its change, as when it had built the describe.
-	if again := describeKeptField(t, first, "Widget__c", "Status__c"); len(again.Fields["controllerValues"].Map) != 1 || again.Fields["picklistValues"].List[0].Kind != ValueNull {
+	if again := describeKeptField(t, first, "Widget__c", "Status__c"); len(again.Fields["controllerValues"].Coll.GetMap()) != 1 || again.Fields["picklistValues"].Coll.GetList()[0].Kind != ValueNull {
 		t.Fatalf("the test lost its own change: %v", again)
 	}
-	describeKeptField(t, first, "Widget__c", "Owner__c").Fields["referenceTo"].List[0] = Null
-	if target := describeKeptField(t, second, "Widget__c", "Owner__c").Fields["referenceTo"].List[0]; target.Kind != ValueObject {
+	describeKeptField(t, first, "Widget__c", "Owner__c").Fields["referenceTo"].Coll.GetList()[0] = Null
+	if target := describeKeptField(t, second, "Widget__c", "Owner__c").Fields["referenceTo"].Coll.GetList()[0]; target.Kind != ValueObject {
 		t.Fatalf("a changed list reached another test: %v", target)
 	}
 	other := describeKeptField(t, second, "Widget__c", "Status__c")
-	if other.Fields["picklistValues"].List[0].Kind != ValueObject || len(other.Fields["controllerValues"].Map) != 0 {
+	if other.Fields["picklistValues"].Coll.GetList()[0].Kind != ValueObject || len(other.Fields["controllerValues"].Coll.GetMap()) != 0 {
 		t.Fatalf("a changed collection reached another test: %v", other)
 	}
-	if other.Fields["label"].Text != "Status" || other.Fields["sObjectField"].Fields["label"].Text != "Status" || other.Fields["picklistValues"].List[0].Fields["label"].Text != "Open" {
+	if other.Fields["label"].Text != "Status" || other.Fields["sObjectField"].Fields["label"].Text != "Status" || other.Fields["picklistValues"].Coll.GetList()[0].Fields["label"].Text != "Open" {
 		t.Fatalf("a write reached another test: %v", other)
 	}
 }
@@ -305,8 +305,8 @@ func TestTestsAtTheSameTimeShareFieldDescribes(t *testing.T) {
 						return
 					}
 					list, _, _, _, _ := machine.callPlatformObjectMember(describe, "getReferenceTo", nil, nil)
-					for j := range list.List {
-						machine.setGraphFieldValue(&list.List[j], "label", String("mine"))
+					for j := range list.Coll.GetList() {
+						machine.setGraphFieldValue(&list.Coll.GetList()[j], "label", String("mine"))
 					}
 					labels[i] = describe.Fields["name"].Text
 				}

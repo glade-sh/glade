@@ -28,7 +28,7 @@ func TestDescribeSharePrivateTokensRegisterStaticReferences(t *testing.T) {
 		t.Fatalf("getMap: handled=%t error=%v", handled, err)
 	}
 	private := fields.Fields["map"]
-	token := private.Map[mapKey(String("name"))]
+	token := private.Coll.GetMap()[mapKey(String("name"))]
 	if clone.staticValueRefFields[private.Ref].len() == 0 || clone.staticValueRefFields[token.Ref].len() == 0 {
 		t.Fatal("private describe map and tokens were not published to the static reference index")
 	}

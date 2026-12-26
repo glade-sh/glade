@@ -20,9 +20,14 @@ type saveAnswerKey struct{ id, label string }
 
 var saveRowsMessage = regexp.MustCompile(`(?s)^System\.AssertException: Assertion Failed: ROWS\n(.*)$`)
 
+// saveErrorNumber is the changing number of an internal error; org.tsv leaves
+// it out.
+var saveErrorNumber = regexp.MustCompile(`(Internal Salesforce Error): [\d-]+(?: \([-\d]+\))+`)
+
 // saveAnswers splits an outcome into its labelled lines. An outcome that
 // is not a list of lines is one answer without a label.
 func saveAnswers(id, outcome string, into map[saveAnswerKey]string) {
+	outcome = saveErrorNumber.ReplaceAllString(outcome, "$1")
 	m := saveRowsMessage.FindStringSubmatch(outcome)
 	if m == nil {
 		into[saveAnswerKey{id, ""}] = strings.TrimSpace(outcome)
@@ -67,7 +72,10 @@ func compareSaveAnswers(t *testing.T, name string) {
 	// The package compares every heap reading with a full walk and ends the
 	// Apex test where they differ, so the gaps are read without that check.
 	// No other test runs beside this one, as it is not parallel itself.
-	t.Cleanup(vm.SetHeapFullWalkVerification(false, false))
+	// The rows on clones and parents hold with the check.
+	if name != "record_cycle_clones" && name != "write_through_missing_parent" && name != "shared_parent_records" {
+		t.Cleanup(vm.SetHeapFullWalkVerification(false, false))
+	}
 	type gapKey struct {
 		saveAnswerKey
 		api string
@@ -207,4 +215,23 @@ func compareSaveAnswers(t *testing.T, name string) {
 // and is not saved.
 func TestTriggerWritesToSavedListNativeConformance(t *testing.T) {
 	compareSaveAnswers(t, "trigger_writes_to_saved_list")
+}
+
+// A deep clone copies every record it reaches once and keeps who names whom, so
+// a ring closes at the copy. A list or map copies each element for itself.
+func TestRecordCycleClonesNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "record_cycle_clones")
+}
+
+// A parent that a record does not have reads as null and throws a null pointer
+// on a write. A queried record that did not select it throws the exception for
+// a field that was not queried, for both.
+func TestWriteThroughMissingParentNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "write_through_missing_parent")
+}
+
+// Rows of one query that name the same parent share one record of it, and a
+// shallow clone shares the parent of the original.
+func TestSharedParentRecordsNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "shared_parent_records")
 }

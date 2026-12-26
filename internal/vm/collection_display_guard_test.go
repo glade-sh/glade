@@ -9,11 +9,11 @@ import (
 // collection fails there instead of overflowing the stack.
 func selfReferencingCollections() map[string]Value {
 	selfMap := Map()
-	selfMap.Map["self"] = selfMap
+	selfMap.Coll.GetMap()["self"] = selfMap
 	selfList := List(Null)
-	selfList.List[0] = selfList
+	selfList.Coll.GetList()[0] = selfList
 	selfSet := Set(Null)
-	selfSet.Set[0] = selfSet
+	selfSet.Coll.GetSet()[0] = selfSet
 	return map[string]Value{"Map": selfMap, "List": selfList, "Set": selfSet}
 }
 
@@ -58,7 +58,7 @@ func TestSelfReferencingCollectionConcatenation(t *testing.T) {
 func TestNestedCollectionDisplay(t *testing.T) {
 	inner := List(Int(1), String("a"))
 	outer := Map()
-	outer.Map["inner"] = List(Int(1))
+	outer.Coll.GetMap()["inner"] = List(Int(1))
 	for name, test := range map[string]struct {
 		value Value
 		want  string

@@ -155,8 +155,8 @@ func (vm *VM) connectAPINestedDisplay(value Value, seen map[uint64]bool) string 
 	case vm.connectAPIObjectValue(value):
 		return vm.connectAPIDisplayString(value, seen)
 	case value.Kind == ValueList:
-		parts := make([]string, 0, len(value.List))
-		for _, item := range value.List {
+		parts := make([]string, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			parts = append(parts, vm.connectAPINestedDisplay(item, seen))
 		}
 		return "(" + strings.Join(parts, ", ") + ")"

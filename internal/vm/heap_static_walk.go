@@ -154,7 +154,7 @@ func (vm *VM) heapStaticReadExpr(e ir.Expr, target string) bool {
 		if keyType, _, typed := mapTypeArgs(m.Type); typed && !strings.EqualFold(keyType, valueTypeName(key)) {
 			return false
 		}
-		item, found := m.Map[mapKey(key)]
+		item, found := m.Coll.GetMap()[mapKey(key)]
 		return found && heapReadBinding(item, target)
 	}
 	return false
@@ -234,6 +234,9 @@ func (vm *VM) enterHeapStaticCall(callee string, args []Value) func() {
 }
 
 func (vm *VM) executeMethodHeapBody(method Method, callerClass string, result *Result) (execOutcome, error) {
+	if out, ran, err := vm.runBoundBody(&method, result); ran {
+		return out, err
+	}
 	c := &vm.heapCheck
 	call := c.staticCall
 	if call == nil || c.statics == nil || !method.IsStatic || call.owner != callerClass || !call.matches(method) ||

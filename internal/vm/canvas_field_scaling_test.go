@@ -164,6 +164,9 @@ func measureCanvas(tb testing.TB, template *vm.VM, shape canvasShape, n int) can
 }
 
 func TestCanvasFieldScaling(t *testing.T) {
+	// The bound is for the product. The check that the package tests run looks at
+	// the whole canvas after a change.
+	defer vm.SetSharedCollectionVerification(false)()
 	shapes := canvasShapes()
 	template := canvasRuntime(t, shapes)
 	for _, shape := range shapes {

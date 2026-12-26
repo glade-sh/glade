@@ -187,8 +187,8 @@ func TestCartTestUtilLoadsStoredItemDeliveryGroup(t *testing.T) {
 			if !ok {
 				t.Fatal("cart fixture was not loaded")
 			}
-			groups := loaded.Fields["__cartList_getcartdeliverygroups"].Fields[cartListItemsField].List
-			items := loaded.Fields["__cartList_getcartitems"].Fields[cartListItemsField].List
+			groups := loaded.Fields["__cartList_getcartdeliverygroups"].Fields[cartListItemsField].Coll.GetList()
+			items := loaded.Fields["__cartList_getcartitems"].Fields[cartListItemsField].Coll.GetList()
 			if len(groups) != 1 || len(items) != 1 {
 				t.Fatalf("got %d groups and %d items, want one of each", len(groups), len(items))
 			}
@@ -235,7 +235,7 @@ func TestCartTestUtilLoadsChildrenWithEquivalentCartID(t *testing.T) {
 				t.Fatal("cart fixture was not loaded")
 			}
 			for _, accessor := range []string{"getcartdeliverygroups", "getcartitems", "getcartadjustmentbases", "getcartvalidationoutputs"} {
-				items := cart.Fields["__cartList_"+accessor].Fields[cartListItemsField].List
+				items := cart.Fields["__cartList_"+accessor].Fields[cartListItemsField].Coll.GetList()
 				if len(items) != 1 {
 					t.Errorf("%s loaded %d children, want 1", accessor, len(items))
 					continue
@@ -287,11 +287,11 @@ func TestCartTestUtilLoadsChildrenWithLowercaseStoredKeys(t *testing.T) {
 		t.Fatal("cart fixture was not loaded")
 	}
 	for _, accessor := range []string{"getcartdeliverygroups", "getcartitems", "getcartadjustmentbases", "getcartvalidationoutputs"} {
-		if items := cart.Fields["__cartList_"+accessor].Fields[cartListItemsField].List; len(items) != 1 {
+		if items := cart.Fields["__cartList_"+accessor].Fields[cartListItemsField].Coll.GetList(); len(items) != 1 {
 			t.Errorf("%s loaded %d children, want 1", accessor, len(items))
 		}
 	}
-	if items := cart.Fields["__cartList_getcartitems"].Fields[cartListItemsField].List; len(items) == 1 {
+	if items := cart.Fields["__cartList_getcartitems"].Fields[cartListItemsField].Coll.GetList(); len(items) == 1 {
 		if kind := items[0].Fields["type"]; kind.Text != "CHARGE" {
 			t.Errorf("stored type=Charge loaded as %q, want CHARGE", kind.Text)
 		}
@@ -346,7 +346,7 @@ func TestCartTestUtilKeepsImportedDeliveryGroupLinks(t *testing.T) {
 			if !ok {
 				t.Fatal("cart fixture was not loaded")
 			}
-			items := cart.Fields["__cartList_getcartitems"].Fields[cartListItemsField].List
+			items := cart.Fields["__cartList_getcartitems"].Fields[cartListItemsField].Coll.GetList()
 			if len(items) != 1 {
 				t.Fatalf("loaded %d items, want 1", len(items))
 			}

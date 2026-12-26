@@ -1,0 +1,185 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+ShrMadeT.asSObject	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.asSObject	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.asSObject	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.asSObject	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.cloneFalseFalse	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.cloneFalseFalse	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.cloneFalseFalse	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.cloneFalseFalse	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.cloneFalseTrue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	50.0	50.0
+ShrMadeT.cloneFalseTrue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	62.0	62.0
+ShrMadeT.cloneFalseTrue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	67.0	67.0
+ShrMadeT.cloneFalseTrue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	68.0	68.0
+ShrMadeT.cloneOfClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.cloneOfClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.cloneOfClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.cloneOfClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.clonePlain	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.clonePlain	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.clonePlain	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.clonePlain	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.cloneTrueFalse	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.cloneTrueFalse	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.cloneTrueFalse	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.cloneTrueFalse	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.cloneTrueTrue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	50.0	50.0
+ShrMadeT.cloneTrueTrue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	62.0	62.0
+ShrMadeT.cloneTrueTrue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	67.0	67.0
+ShrMadeT.cloneTrueTrue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	68.0	68.0
+ShrMadeT.fieldsMap	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nrecord: changed	50.0	50.0
+ShrMadeT.fieldsMap	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nrecord: changed	62.0	62.0
+ShrMadeT.fieldsMap	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nrecord: changed	67.0	67.0
+ShrMadeT.fieldsMap	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nrecord: changed	68.0	68.0
+ShrMadeT.fieldsMapOfClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noriginal: changed\nclone: changed	50.0	50.0
+ShrMadeT.fieldsMapOfClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noriginal: changed\nclone: changed	62.0	62.0
+ShrMadeT.fieldsMapOfClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noriginal: changed\nclone: changed	67.0	67.0
+ShrMadeT.fieldsMapOfClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noriginal: changed\nclone: changed	68.0	68.0
+ShrMadeT.listClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.listClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.listClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.listClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.listDeep	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	50.0	50.0
+ShrMadeT.listDeep	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	62.0	62.0
+ShrMadeT.listDeep	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	67.0	67.0
+ShrMadeT.listDeep	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	68.0	68.0
+ShrMadeT.listDeepFlags	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	50.0	50.0
+ShrMadeT.listDeepFlags	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	62.0	62.0
+ShrMadeT.listDeepFlags	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	67.0	67.0
+ShrMadeT.listDeepFlags	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	68.0	68.0
+ShrMadeT.listNew	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.listNew	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.listNew	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.listNew	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.mapClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.mapClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.mapClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.mapClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.mapDeep	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	50.0	50.0
+ShrMadeT.mapDeep	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	62.0	62.0
+ShrMadeT.mapDeep	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	67.0	67.0
+ShrMadeT.mapDeep	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	68.0	68.0
+ShrMadeT.parentGiven	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nthe record that was given: true\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\nparent: by a	50.0	50.0
+ShrMadeT.parentGiven	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nthe record that was given: true\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\nparent: by a	62.0	62.0
+ShrMadeT.parentGiven	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nthe record that was given: true\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\nparent: by a	67.0	67.0
+ShrMadeT.parentGiven	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nthe record that was given: true\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\nparent: by a	68.0	68.0
+ShrMadeT.parentReplaced	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nparents: acc / other	50.0	50.0
+ShrMadeT.parentReplaced	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nparents: acc / other	62.0	62.0
+ShrMadeT.parentReplaced	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nparents: acc / other	67.0	67.0
+ShrMadeT.parentReplaced	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nparents: acc / other	68.0	68.0
+ShrMadeT.same	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.same	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.same	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.same	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrMadeT.setClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrMadeT.setClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrMadeT.setClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrMadeT.setClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact true, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.batch	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.batch	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.batch	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.batch	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.childAndOuter	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: false\nchild: acc\nread twice one: true false	50.0	50.0
+ShrQueriedT.childAndOuter	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: false\nchild: acc\nread twice one: true false	62.0	62.0
+ShrQueriedT.childAndOuter	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: false\nchild: acc\nread twice one: true false	67.0	67.0
+ShrQueriedT.childAndOuter	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: false\nchild: acc\nread twice one: true false	68.0	68.0
+ShrQueriedT.childList	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.childList	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.childList	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.childList	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.childOfClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nshallow: size 2\ndeep: size 2, one true, one true\noriginal: by deep	50.0	50.0
+ShrQueriedT.childOfClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nshallow: size 2\ndeep: size 2, one true, one true\noriginal: by deep	62.0	62.0
+ShrQueriedT.childOfClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nshallow: size 2\ndeep: size 2, one true, one true\noriginal: by deep	67.0	67.0
+ShrQueriedT.childOfClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nshallow: size 2\ndeep: size 2, one true, one true\noriginal: by deep	68.0	68.0
+ShrQueriedT.dynamic	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.dynamic	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.dynamic	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.dynamic	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.dynamicSObjects	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.dynamicSObjects	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.dynamicSObjects	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.dynamicSObjects	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.fieldsMap	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nrow: changed\nother row: changed	50.0	50.0
+ShrQueriedT.fieldsMap	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nrow: changed\nother row: changed	62.0	62.0
+ShrQueriedT.fieldsMap	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nrow: changed\nother row: changed	67.0	67.0
+ShrQueriedT.fieldsMap	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nrow: changed\nother row: changed	68.0	68.0
+ShrQueriedT.forLoop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.forLoop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.forLoop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.forLoop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.forLoopChunks	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.forLoopChunks	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.forLoopChunks	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.forLoopChunks	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.grandParent	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\na and b one top: true\nb and c one top: true\ntops: changed b / changed b / changed b	50.0	50.0
+ShrQueriedT.grandParent	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\na and b one top: true\nb and c one top: true\ntops: changed b / changed b / changed b	62.0	62.0
+ShrQueriedT.grandParent	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\na and b one top: true\nb and c one top: true\ntops: changed b / changed b / changed b	67.0	67.0
+ShrQueriedT.grandParent	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\na and b one top: true\nb and c one top: true\ntops: changed b / changed b / changed b	68.0	68.0
+ShrQueriedT.inTrigger	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.inTrigger	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.inTrigger	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.inTrigger	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.listDeepClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	50.0	50.0
+ShrQueriedT.listDeepClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	62.0	62.0
+ShrQueriedT.listDeepClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	67.0	67.0
+ShrQueriedT.listDeepClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	68.0	68.0
+ShrQueriedT.locatorIterator	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.locatorIterator	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.locatorIterator	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.locatorIterator	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.mapOfRows	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.mapOfRows	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.mapOfRows	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.mapOfRows	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.owner	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nother row: changed\nown row: changed	50.0	50.0
+ShrQueriedT.owner	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nother row: changed\nown row: changed	62.0	62.0
+ShrQueriedT.owner	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nother row: changed\nown row: changed	67.0	67.0
+ShrQueriedT.owner	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\none: true\nother row: changed\nown row: changed	68.0	68.0
+ShrQueriedT.queueable	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo in the job: field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\ncaller: acc / acc	50.0	50.0
+ShrQueriedT.queueable	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo in the job: field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\ncaller: acc / acc	62.0	62.0
+ShrQueriedT.queueable	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo in the job: field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\ncaller: acc / acc	67.0	67.0
+ShrQueriedT.queueable	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo in the job: field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\ncaller: acc / acc	68.0	68.0
+ShrQueriedT.queueableOneParent	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo in the job: field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\ncaller: acc	50.0	50.0
+ShrQueriedT.queueableOneParent	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo in the job: field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\ncaller: acc	62.0	62.0
+ShrQueriedT.queueableOneParent	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo in the job: field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\ncaller: acc	67.0	67.0
+ShrQueriedT.queueableOneParent	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo in the job: field and row one parent true; one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a\ncaller: acc	68.0	68.0
+ShrQueriedT.rowClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.rowClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.rowClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.rowClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.rowDeepClone	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	50.0	50.0
+ShrQueriedT.rowDeepClone	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	62.0	62.0
+ShrQueriedT.rowDeepClone	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	67.0	67.0
+ShrQueriedT.rowDeepClone	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	68.0	68.0
+ShrQueriedT.soql	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	50.0	50.0
+ShrQueriedT.soql	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	62.0	62.0
+ShrQueriedT.soql	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	67.0	67.0
+ShrQueriedT.soql	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	68.0	68.0
+ShrQueriedT.twoQueries	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	50.0	50.0
+ShrQueriedT.twoQueries	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	62.0	62.0
+ShrQueriedT.twoQueries	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	67.0	67.0
+ShrQueriedT.twoQueries	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	68.0	68.0
+ShrQueriedT.updateOfShared	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nstored: by row	50.0	50.0
+ShrQueriedT.updateOfShared	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nstored: by row	62.0	62.0
+ShrQueriedT.updateOfShared	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nstored: by row	67.0	67.0
+ShrQueriedT.updateOfShared	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nstored: by row	68.0	68.0
+childList	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	50.0
+childList	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	62.0
+childList	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	67.0
+childList	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	68.0
+cloneFalseFalse	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	50.0
+cloneFalseFalse	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	62.0
+cloneFalseFalse	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	67.0
+cloneFalseFalse	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	68.0
+fieldsMap	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\none: true\nrow: changed\nother row: changed	n/a	50.0
+fieldsMap	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\none: true\nrow: changed\nother row: changed	n/a	62.0
+fieldsMap	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\none: true\nrow: changed\nother row: changed	n/a	67.0
+fieldsMap	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\none: true\nrow: changed\nother row: changed	n/a	68.0
+listDeep	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	n/a	50.0
+listDeep	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	n/a	62.0
+listDeep	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	n/a	67.0
+listDeep	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent false, read twice one true; by b: acc / by b; by a: by a / by b	n/a	68.0
+soql	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	50.0
+soql	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	62.0
+soql	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	67.0
+soql	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\ntwo: one contact false, one parent true, read twice one true; by b: by b / by b; by a: by a / by a	n/a	68.0

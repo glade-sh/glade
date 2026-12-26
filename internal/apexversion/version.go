@@ -120,6 +120,25 @@ func PreserveSource(raw string) (string, error) {
 	return normalized, nil
 }
 
+// Execution returns the version that source saved at raw runs as: the saved
+// version, or the floor for a well-formed version below it. The type index and
+// every runtime entrance use it, so the checker and the VM agree on a class.
+// Text that is not a whole version keeps its number; the checker refuses it.
+// Rules about the saved number itself read the saved version instead.
+func Execution(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if version, err := PreserveSource(raw); err == nil {
+		return version
+	}
+	if _, ok := Major(raw); ok {
+		return raw
+	}
+	return ""
+}
+
 // SourceFloorNotice returns the advisory for a historical source version, and ""
 // when the request is at or above the floor (or malformed, which
 // PreserveSource rejects separately).

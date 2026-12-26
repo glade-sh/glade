@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"cmp"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -51,7 +52,8 @@ func applyApexTriggerRecords(org *storage.OrgState, index typesys.Index, caches 
 		if trigger.Dependency && !strings.EqualFold(index.Project.Namespace, trigger.Namespace) {
 			source = ""
 		}
-		version := trigger.EffectiveAPIVersion
+		// A query reads the saved version, not the one the trigger runs as.
+		version := cmp.Or(trigger.RequestedAPIVersion, trigger.EffectiveAPIVersion)
 		if version == "" {
 			version = index.Project.SourceAPIVersion
 		}

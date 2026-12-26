@@ -19,6 +19,10 @@ type runtimeClassNameCacheKey struct {
 
 type frozenClassLookup struct {
 	generation uint64
+	// units holds the method bodies bound for this generation; see bound.go.
+	units   sync.Map // bunitKey -> *bunit
+	schemas bfew[uint64]
+	pool    bpool
 	// keys maps canonical class names to live Classes keys. On a root
 	// generation (base == nil) it is complete. On a layer it holds only the
 	// keys whose result differs from base, where "" hides the base entry.
@@ -27,6 +31,8 @@ type frozenClassLookup struct {
 	// the Classes keys a layer's runtime wrote since base, cumulatively.
 	base    *frozenClassLookup
 	written map[string]struct{}
+	// platformOver is the generation this layer adds only platform classes to.
+	platformOver *frozenClassLookup
 
 	// Derived artifacts of this generation, shared like keys. A nil
 	// searchEntries or copyPlan disables layering on this generation.
@@ -950,7 +956,7 @@ func (vm *VM) unregisteredTypeLookupNamespace(namespace string) bool {
 }
 
 func (vm *VM) callerBeforeAPI(minimum int) bool {
-	return apexversion.Before(vm.currentMethod.APIVersion, minimum)
+	return apexversion.Before(vm.currentMethod.savedAPIVersion(), minimum)
 }
 
 func typeForNameClassVisible(class Class) bool {

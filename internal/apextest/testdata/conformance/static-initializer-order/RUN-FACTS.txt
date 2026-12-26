@@ -4,4 +4,3 @@ apis: 50.0, 62.0, 67.0, 68.0
 route: saved, one class per case; a class that compiled ran System.debug(<class>.out())
 org: disposable scratch orgs; every case ran in at least two of them with the same answers; all deleted after the run
 org.tsv: outcomes as returned, once per case and API; the class of case X is FosX. FoAccountTrig is a trigger
-gaps.tsv: cases where Glade answers differently, with what Glade reports. All are about a superclass: Salesforce runs its static code at its own first use, Glade before that of the subclass

@@ -93,10 +93,10 @@ func TestDispatchCollectionReadViewPreservesAliases(t *testing.T) {
 					item.Fields["count"] = Int(1)
 					values := typedList("List<DispatchContextProbe.Detail>")
 					if kind == "List" {
-						values.List = []Value{item}
+						values.SetList([]Value{item})
 					} else {
 						values = typedMap("Map<Integer,DispatchContextProbe.Detail>")
-						values.Map[mapKey(Int(0))] = item
+						values.Coll.GetMap()[mapKey(Int(0))] = item
 					}
 					machine.Globals["values"] = values
 					machine.VarTypes["values"] = values.Type
@@ -130,12 +130,12 @@ func TestDispatchCollectionReadViewPreservesAliases(t *testing.T) {
 					if machine.Globals["alias"].Static != item.Static {
 						t.Fatal("read retyped another alias")
 					}
-					stored := machine.Globals["values"].List
+					stored := machine.Globals["values"].Coll.GetList()
 					storedItem := item
 					if kind == "List" {
 						storedItem = stored[0]
 					} else {
-						storedItem = machine.Globals["values"].Map[mapKey(Int(0))]
+						storedItem = machine.Globals["values"].Coll.GetMap()[mapKey(Int(0))]
 					}
 					if storedItem.Static != item.Static || storedItem.Ref != item.Ref {
 						t.Fatal("read retyped stored element")

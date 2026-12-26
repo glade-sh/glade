@@ -366,7 +366,7 @@ func (vm *VM) heapSampleCaller() map[string]Value {
 		callerAPI := vm.callStack[entry.depth-1].APIVersion
 		major, ok := apexversion.Major(callerAPI)
 		if ok && major >= 50 && major <= 68 && callerAPI == vm.currentMethod.APIVersion {
-			return vm.scopeStack[len(vm.scopeStack)-1]
+			return vm.suspendedScopes()[len(vm.scopeStack)-1]
 		}
 	}
 	return nil
@@ -910,18 +910,18 @@ func approxHeapContainer(value Value, seen *heapVisitSet) int {
 		if seen.visited(value, heapListBit) {
 			return 0
 		}
-		total := heapHandleSize + heapSlotSize*len(value.List)
-		for i := range value.List {
-			total += approxValueSizeSeen(value.List[i], seen)
+		total := heapHandleSize + heapSlotSize*len(value.Coll.GetList())
+		for i := range value.Coll.GetList() {
+			total += approxValueSizeSeen(value.Coll.GetList()[i], seen)
 		}
 		return total
 	case ValueSet:
 		if seen.visited(value, heapSetBit) {
 			return 0
 		}
-		total := heapHandleSize + heapSlotSize*len(value.Set)
-		for i := range value.Set {
-			total += approxValueSizeSeen(value.Set[i], seen)
+		total := heapHandleSize + heapSlotSize*len(value.Coll.GetSet())
+		for i := range value.Coll.GetSet() {
+			total += approxValueSizeSeen(value.Coll.GetSet()[i], seen)
 		}
 		return total
 	case ValueMap:
@@ -930,7 +930,7 @@ func approxHeapContainer(value Value, seen *heapVisitSet) int {
 		}
 		// An immutable token map can also supply the first static root's
 		// object views. Mixed static graphs retain the ordinary walk.
-		if len(value.Map) >= 32 && len(seen.describeShares) != 0 && !seen.sampleStrings && !seen.nativeSample &&
+		if len(value.Coll.GetMap()) >= 32 && len(seen.describeShares) != 0 && !seen.sampleStrings && !seen.nativeSample &&
 			(seen.staticWalk == nil || seen.canCaptureDescribeMap(value)) {
 			if size, ok := seen.sharedDescribeMapSize(value); ok {
 				return size
@@ -941,7 +941,7 @@ func approxHeapContainer(value Value, seen *heapVisitSet) int {
 		}
 		total := heapHandleSize
 		first := len(seen.queue)
-		for key, item := range value.Map {
+		for key, item := range value.Coll.GetMap() {
 			total += heapMapEntrySize + seen.mapKeySize(value, key) + approxValueSizeSeen(item, seen)
 			seen.nameQueued(key)
 		}
@@ -1089,12 +1089,12 @@ func indexDescribeMapHeap(entries map[string]Value) *describeMapHeap {
 }
 
 func (s *heapVisitSet) sharedDescribeMapSize(value Value) (int, bool) {
-	key := heapMapAddr(value.Map)
+	key := heapMapAddr(value.Coll.GetMap())
 	for _, share := range s.describeShares {
 		share.mu.Lock()
 		price, registered := share.sharedMaps[key]
 		if registered && price == nil {
-			price = indexDescribeMapHeap(value.Map)
+			price = indexDescribeMapHeap(value.Coll.GetMap())
 			share.sharedMaps[key] = price
 		}
 		share.mu.Unlock()

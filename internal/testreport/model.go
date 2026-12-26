@@ -47,6 +47,8 @@ type Run struct {
 	// from running: classes with compile errors and the classes that depend on
 	// them. Their selected test methods also appear as compile_error cases.
 	ExcludedClasses []CompileExclusion `json:"excludedClasses,omitempty"`
+	// NotRun lists the files that Glade itself could not run, whole or in part.
+	NotRun []NotRunSource `json:"notRun,omitempty"`
 	// Coverage is set only when the run recorded code coverage.
 	Coverage *Coverage `json:"coverage,omitempty"`
 }
@@ -176,6 +178,8 @@ type Summary struct {
 	// ExcludedClasses counts Run.ExcludedClasses. An excluded class fails the
 	// run even when it has no selected test method.
 	ExcludedClasses int `json:"excludedClasses,omitempty"`
+	// NotRun counts Run.NotRun. It does not fail the run.
+	NotRun int `json:"notRun,omitempty"`
 	// CoverageGateFailed reports a --coverage-gate rule the run's coverage
 	// did not meet. It fails the run.
 	CoverageGateFailed bool `json:"coverageGateFailed,omitempty"`
@@ -207,6 +211,7 @@ func (r Run) Summary() Summary {
 		}
 	}
 	summary.ExcludedClasses = len(r.ExcludedClasses)
+	summary.NotRun = len(r.NotRun)
 	summary.CoverageGateFailed = r.Coverage != nil && r.Coverage.Gate != nil && !r.Coverage.Gate.Passed
 	return summary
 }
@@ -255,6 +260,7 @@ func (r Run) MarshalJSON() ([]byte, error) {
 		Summary               Summary                  `json:"summary"`
 		Suites                []Suite                  `json:"suites"`
 		ExcludedClasses       []CompileExclusion       `json:"excludedClasses,omitempty"`
+		NotRun                []NotRunSource           `json:"notRun,omitempty"`
 		Coverage              *Coverage                `json:"coverage,omitempty"`
 	}
 	suites := r.Suites
@@ -270,6 +276,7 @@ func (r Run) MarshalJSON() ([]byte, error) {
 		Summary:               r.Summary(),
 		Suites:                suites,
 		ExcludedClasses:       r.ExcludedClasses,
+		NotRun:                r.NotRun,
 		Coverage:              r.Coverage,
 	})
 }

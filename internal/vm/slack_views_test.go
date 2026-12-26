@@ -55,14 +55,14 @@ func TestSlackViewIterationAndOptionGroups(t *testing.T) {
 		t.Fatalf("iteration produced %v", components)
 	}
 	selectInput := components[2]
-	if options := selectInput.Fields["options"]; len(options.List) != 0 {
+	if options := selectInput.Fields["options"]; len(options.Coll.GetList()) != 0 {
 		t.Fatalf("expected separate option groups, got %v", options)
 	}
-	groups := selectInput.Fields["optionGroups"].List
+	groups := selectInput.Fields["optionGroups"].Coll.GetList()
 	if len(groups) != 1 || groups[0].Fields["label"].Text != "Available" {
 		t.Fatalf("option groups = %v", groups)
 	}
-	options := groups[0].Fields["options"].List
+	options := groups[0].Fields["options"].Coll.GetList()
 	if len(options) != 1 || options[0].Fields["identifier"].Text != "one" || options[0].Fields["label"].Text != "One" {
 		t.Fatalf("group options = %v", options)
 	}
@@ -89,7 +89,7 @@ func TestSlackModalKeepsInputsWhenPushingAndClosing(t *testing.T) {
 	if _, _, _, _, err := machine.callSlackComponents(input, "setValue", []Value{String("Paris")}, &Result{}); err != nil {
 		t.Fatal(err)
 	}
-	if errors := slackRequiredInputErrors(modal); len(errors.Map) != 0 {
+	if errors := slackRequiredInputErrors(modal); len(errors.Coll.GetMap()) != 0 {
 		t.Fatalf("unexpected required input error: %v", errors)
 	}
 

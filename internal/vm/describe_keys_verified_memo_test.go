@@ -16,15 +16,15 @@ func TestGlobalDescribeKeysVerifiedMemo(t *testing.T) {
 		t.Fatal("route does not extend the global map; memo not applicable")
 	}
 	second := machine.globalDescribeMapValue()
-	if !sameMapBacking(first.Map, second.Map) || !sameMapBacking(first.MapKeys, second.MapKeys) {
+	if !sameMapBacking(first.Coll.GetMap(), second.Coll.GetMap()) || !sameMapBacking(first.Coll.GetMapKeys(), second.Coll.GetMapKeys()) {
 		t.Fatal("repeated call rebuilt shared key metadata")
 	}
-	fresh := Value{Map: second.Map}
+	fresh := Value{Coll: NewColl(Coll{Map: second.Coll.GetMap()})}
 	fillDescribeMapStoredKeys(&fresh)
-	if !reflect.DeepEqual(second.MapKeys, fresh.MapKeys) || !reflect.DeepEqual(second.MapOrder, fresh.MapOrder) {
+	if !reflect.DeepEqual(second.Coll.GetMapKeys(), fresh.Coll.GetMapKeys()) || !reflect.DeepEqual(second.Coll.GetMapOrder(), fresh.Coll.GetMapOrder()) {
 		t.Fatal("memoized keys differ from a fresh derivation")
 	}
-	size := len(second.Map)
+	size := len(second.Coll.GetMap())
 	// The global view refuses put (review_round11 gw_put); the raw app/module
 	// cache it extends stays writable.
 	if _, _, err := machine.callValueMember("", machine.schemaGlobalDescribe(), "put", []Value{String("private"), sObjectTypeToken("Account")}, &Result{}); err != nil {
@@ -33,13 +33,13 @@ func TestGlobalDescribeKeysVerifiedMemo(t *testing.T) {
 	// The write persists in the VM's raw map (compatibility baseline); the
 	// next call must see it in its keys, never the memoized older key set.
 	next := machine.globalDescribeMapValue()
-	if len(next.Map) != len(next.MapKeys) || len(next.MapOrder) != len(next.Map) {
-		t.Fatalf("stale keys after write: map=%d keys=%d order=%d", len(next.Map), len(next.MapKeys), len(next.MapOrder))
+	if len(next.Coll.GetMap()) != len(next.Coll.GetMapKeys()) || len(next.Coll.GetMapOrder()) != len(next.Coll.GetMap()) {
+		t.Fatalf("stale keys after write: map=%d keys=%d order=%d", len(next.Coll.GetMap()), len(next.Coll.GetMapKeys()), len(next.Coll.GetMapOrder()))
 	}
-	if _, ok := next.MapKeys[mapKey(String("private"))]; !ok {
+	if _, ok := next.Coll.GetMapKeys()[mapKey(String("private"))]; !ok {
 		t.Fatal("memoized keys hid a written entry")
 	}
-	if len(second.MapKeys) != size {
+	if len(second.Coll.GetMapKeys()) != size {
 		t.Fatal("new key set changed a retained holder")
 	}
 	machine.clearMetadataCaches()

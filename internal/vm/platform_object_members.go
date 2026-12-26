@@ -156,8 +156,8 @@ func (vm *VM) callAppLauncherControllerStatic(callee string, args []Value) (Valu
 				return Null, true, fmt.Errorf("%s expects 0 arguments", callee)
 			}
 			out := typedMap("Map<String,Boolean>")
-			out.Map[mapKey(String("usernamePasswordEnabled"))] = Bool(true)
-			out.Map[mapKey(String("selfRegistrationEnabled"))] = Bool(true)
+			out.Coll.GetMap()[mapKey(String("usernamePasswordEnabled"))] = Bool(true)
+			out.Coll.GetMap()[mapKey(String("selfRegistrationEnabled"))] = Bool(true)
 			return out, true, nil
 		case "login", "logingetpagerefurl":
 			if len(args) != 3 {
@@ -845,9 +845,9 @@ func (vm *VM) initializeSfsqlqueryHarnessObject(object *Value, args []Value) {
 	switch object.Type {
 	case "sfsqlquery.SqlRowIterator":
 		rows := typedList("List<ConnectApi.QuerySqlRow>")
-		rows.List = append(rows.List, cloneValueSlice(vm.sfsqlqueryRows)...)
+		rows.SetList(append(rows.Coll.GetList(), cloneValueSlice(vm.sfsqlqueryRows)...))
 		metadata := typedList("List<ConnectApi.QuerySqlMetadataItem>")
-		metadata.List = append(metadata.List, cloneValueSlice(vm.sfsqlqueryMetadata)...)
+		metadata.SetList(append(metadata.Coll.GetList(), cloneValueSlice(vm.sfsqlqueryMetadata)...))
 		object.Fields["rows"] = rows
 		object.Fields["metadata"] = metadata
 		object.Fields["index"] = Int(0)
@@ -1037,7 +1037,7 @@ func callSfsqlquerySqlRowIteratorMember(receiver Value, method string, args []Va
 		_, indexValue, _ := objectFieldValue(receiver, "index")
 		index := int(indexValue.Int)
 		row := Object("sfsqlquery.Row")
-		row.Fields["rawRow"] = cloneValue(rows.List[index])
+		row.Fields["rawRow"] = cloneValue(rows.Coll.GetList()[index])
 		if _, metadata, ok := objectFieldValue(receiver, "metadata"); ok {
 			row.Fields["metadata"] = cloneValue(metadata)
 		}
@@ -1066,9 +1066,9 @@ func sfsqlqueryIteratorHasNext(receiver Value) bool {
 	}
 	_, index, ok := objectFieldValue(receiver, "index")
 	if !ok || index.Kind != ValueInt {
-		return len(rows.List) > 0
+		return len(rows.Coll.GetList()) > 0
 	}
-	return int(index.Int) < len(rows.List)
+	return int(index.Int) < len(rows.Coll.GetList())
 }
 
 func sfsqlqueryColumnNames(receiver Value) Value {
@@ -1077,12 +1077,12 @@ func sfsqlqueryColumnNames(receiver Value) Value {
 	if !ok || metadata.Kind != ValueList {
 		return out
 	}
-	for _, item := range metadata.List {
+	for _, item := range metadata.Coll.GetList() {
 		if item.Kind != ValueObject {
 			continue
 		}
 		if _, name, ok := objectFieldValue(item, "name"); ok {
-			out.List = append(out.List, String(name.String()))
+			out.SetList(append(out.Coll.GetList(), String(name.String())))
 		}
 	}
 	return out
@@ -1101,7 +1101,7 @@ func sfsqlqueryRowObject(receiver Value, args []Value) (Value, error) {
 	case ValueString:
 		_, metadata, _ := objectFieldValue(receiver, "metadata")
 		index = -1
-		for position, item := range metadata.List {
+		for position, item := range metadata.Coll.GetList() {
 			if _, name, ok := objectFieldValue(item, "name"); !ok || name.Kind != ValueString || name.Text != column.Text {
 				continue
 			}
@@ -1119,10 +1119,10 @@ func sfsqlqueryRowObject(receiver Value, args []Value) (Value, error) {
 
 	_, raw, _ := objectFieldValue(receiver, "rawRow")
 	_, cells, _ := objectFieldValue(raw, "row")
-	if index < 0 || index >= int64(len(cells.List)) {
+	if index < 0 || index >= int64(len(cells.Coll.GetList())) {
 		return Null, newExceptionError("System.IllegalArgumentException", fmt.Sprintf("Column index out of bounds: %d", index))
 	}
-	return cells.List[index], nil
+	return cells.Coll.GetList()[index], nil
 }
 
 func (vm *VM) callGeneratedOptionalWrapperMember(receiver Value, method string, args []Value) (Value, bool, error) {
@@ -1229,7 +1229,7 @@ func (vm *VM) callInvocableActionMember(receiver Value, methodName string, args 
 			return Null, false
 		}
 		invocations := invocableActionInvocations(receiver)
-		invocations.List = append(invocations.List, typedMap("Map<String,Object>"))
+		invocations.SetList(append(invocations.Coll.GetList(), typedMap("Map<String,Object>")))
 		receiver.Fields["invocations"] = invocations
 		return receiver, true
 	case strings.EqualFold(methodName, "clearInvocations"):
@@ -1243,22 +1243,22 @@ func (vm *VM) callInvocableActionMember(receiver Value, methodName string, args 
 			return Null, false
 		}
 		invocations := invocableActionInvocations(receiver)
-		if len(invocations.List) == 0 {
-			invocations.List = append(invocations.List, typedMap("Map<String,Object>"))
+		if len(invocations.Coll.GetList()) == 0 {
+			invocations.SetList(append(invocations.Coll.GetList(), typedMap("Map<String,Object>")))
 		}
-		current := invocations.List[len(invocations.List)-1]
+		current := invocations.Coll.GetList()[len(invocations.Coll.GetList())-1]
 		if current.Kind != ValueMap {
 			current = typedMap("Map<String,Object>")
 		}
 		key := String(args[0].Text)
 		encoded := mapKey(key)
-		_, hadKey := current.Map[encoded]
-		current.Map[encoded] = args[1]
-		current.MapKeys[encoded] = key
+		_, hadKey := current.Coll.GetMap()[encoded]
+		current.Coll.GetMap()[encoded] = args[1]
+		current.Coll.GetMapKeys()[encoded] = key
 		if !hadKey {
-			current.MapOrder = append(current.MapOrder, encoded)
+			current.AddMapOrder(encoded)
 		}
-		vm.setListElement(invocations, len(invocations.List)-1, current)
+		vm.setListElement(invocations, len(invocations.Coll.GetList())-1, current)
 		receiver.Fields["invocations"] = invocations
 		return receiver, true
 	case strings.EqualFold(methodName, "setInvocations"):
@@ -1313,12 +1313,12 @@ func (vm *VM) callInvocableActionMember(receiver Value, methodName string, args 
 			return Null, false
 		}
 		invocations := invocableActionInvocations(receiver)
-		if len(invocations.List) == 0 {
+		if len(invocations.Coll.GetList()) == 0 {
 			invocations = List(typedMap("Map<String,Object>"))
 			receiver.Fields["invocations"] = invocations
 		}
 		results := typedList("List<Invocable.Action.Result>")
-		for _, invocation := range invocations.List {
+		for _, invocation := range invocations.Coll.GetList() {
 			if invocation.Kind != ValueMap {
 				invocation = typedMap("Map<String,Object>")
 			}
@@ -1343,10 +1343,10 @@ func (vm *VM) callInvocableActionMember(receiver Value, methodName string, args 
 				}
 				result.Fields["errors"] = invocableActionErrors(err)
 				if _, missing := err.(*invocableMissingActionError); missing {
-					result.Fields["errors"].List[0].Fields["code"] = String("MISSING_RECORD")
+					result.Fields["errors"].Coll.GetList()[0].Fields["code"] = String("MISSING_RECORD")
 				}
 			}
-			results.List = append(results.List, result)
+			results.SetList(append(results.Coll.GetList(), result))
 		}
 		return results, true
 	default:
@@ -1396,12 +1396,12 @@ func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Res
 	if invocablePrimitiveElement(elementType) {
 		request = Null
 		if invocation.Kind == ValueMap {
-			for _, key := range invocation.MapOrder {
-				parameter := invocation.MapKeys[key]
+			for _, key := range invocation.Coll.GetMapOrder() {
+				parameter := invocation.Coll.GetMapKeys()[key]
 				if parameter.Kind != ValueString || parameter.Text != method.Params[0].Name {
 					return Null, false, fmt.Errorf("Unknown invocation parameter: %s", parameter.String())
 				}
-				request = invocation.Map[key]
+				request = invocation.Coll.GetMap()[key]
 			}
 		}
 	} else {
@@ -1414,13 +1414,13 @@ func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Res
 				return Null, false, err
 			}
 		}
-		for _, encoded := range invocation.MapOrder {
-			keyValue, found := invocation.MapKeys[encoded]
+		for _, encoded := range invocation.Coll.GetMapOrder() {
+			keyValue, found := invocation.Coll.GetMapKeys()[encoded]
 			if !found || keyValue.Kind != ValueString {
 				continue
 			}
-			value := invocation.Map[encoded]
-			if len(invocation.Map) == 1 {
+			value := invocation.Coll.GetMap()[encoded]
+			if len(invocation.Coll.GetMap()) == 1 {
 				if recordInput, ok := vm.invocableRecordInput(elementType, method.Params[0].Name, keyValue.Text, value); ok {
 					request = recordInput
 					break
@@ -1440,7 +1440,7 @@ func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Res
 		}
 	}
 	input := typedList(method.Params[0].Type)
-	input.List = append(input.List, request)
+	input.SetList(append(input.Coll.GetList(), request))
 	output, err := vm.callMethod(method, []Value{input}, result)
 	if err != nil {
 		return typedMap("Map<String,Object>"), false, err
@@ -1451,16 +1451,16 @@ func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Res
 	}
 	if outputElement, ok := collectionElementType(method.ReturnType); ok && invocablePrimitiveElement(outputElement) {
 		value := Null
-		if len(output.List) > 0 {
-			value = output.List[0]
+		if len(output.Coll.GetList()) > 0 {
+			value = output.Coll.GetList()[0]
 		}
 		key := String("output")
-		outputs.Map[mapKey(key)] = value
-		outputs.MapKeys[mapKey(key)] = key
-		outputs.MapOrder = append(outputs.MapOrder, mapKey(key))
+		outputs.Coll.GetMap()[mapKey(key)] = value
+		outputs.Coll.GetMapKeys()[mapKey(key)] = key
+		outputs.AddMapOrder(mapKey(key))
 		return outputs, true, nil
 	}
-	for _, item := range output.List {
+	for _, item := range output.Coll.GetList() {
 		if item.Kind != ValueObject {
 			continue
 		}
@@ -1469,9 +1469,9 @@ func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Res
 				continue
 			}
 			encoded := mapKey(String(field))
-			outputs.Map[encoded] = value
-			outputs.MapKeys[encoded] = String(field)
-			outputs.MapOrder = append(outputs.MapOrder, encoded)
+			outputs.Coll.GetMap()[encoded] = value
+			outputs.Coll.GetMapKeys()[encoded] = String(field)
+			outputs.AddMapOrder(encoded)
 		}
 	}
 	return outputs, true, nil
@@ -1487,7 +1487,7 @@ func invocableActionErrors(err error) Value {
 	case *invocableFlowActionParameterError:
 		errorValue.Fields["code"] = String("UNKNOWN_EXCEPTION")
 	}
-	errors.List = append(errors.List, errorValue)
+	errors.SetList(append(errors.Coll.GetList(), errorValue))
 	return errors
 }
 
@@ -1611,26 +1611,26 @@ func invocableActionDescribeResults(action Value) Value {
 	describe.Fields["targetEntityName"] = String("")
 	describe.Fields["type"] = String(invocableActionType(action))
 	results := typedList("List<Invocable.Action.DescribeResult>")
-	results.List = append(results.List, describe)
+	results.SetList(append(results.Coll.GetList(), describe))
 	return results
 }
 
 func invocableActionInputParameters(action Value) Value {
 	inputs := typedList("List<Invocable.Action.InputParameter>")
 	invocations := invocableActionInvocations(action)
-	if len(invocations.List) == 0 {
+	if len(invocations.Coll.GetList()) == 0 {
 		return inputs
 	}
-	invocation := invocations.List[0]
+	invocation := invocations.Coll.GetList()[0]
 	if invocation.Kind != ValueMap {
 		return inputs
 	}
-	for _, encoded := range invocation.MapOrder {
-		key, ok := invocation.MapKeys[encoded]
+	for _, encoded := range invocation.Coll.GetMapOrder() {
+		key, ok := invocation.Coll.GetMapKeys()[encoded]
 		if !ok || key.Kind != ValueString {
 			continue
 		}
-		value := invocation.Map[encoded]
+		value := invocation.Coll.GetMap()[encoded]
 		valueType := invocableActionParameterType(value)
 		input := Object("Invocable.Action.InputParameter")
 		input.Fields["additionalAttributes"] = typedList("List<Invocable.Action.AdditionalAttribute>")
@@ -1649,7 +1649,7 @@ func invocableActionInputParameters(action Value) Value {
 		input.Fields["setupReferenceType"] = typedList("List<String>")
 		input.Fields["toolingType"] = String(valueType)
 		input.Fields["type"] = String(valueType)
-		inputs.List = append(inputs.List, input)
+		inputs.SetList(append(inputs.Coll.GetList(), input))
 	}
 	return inputs
 }
@@ -2135,8 +2135,8 @@ func (vm *VM) generatedSlackTestHarnessDefaultReturn(method Method, receiver Val
 			return Null, true
 		case "closemodal":
 			if receiver.Kind == ValueObject {
-				if stack, ok := receiver.Fields["modalStack"]; ok && stack.Kind == ValueList && len(stack.List) > 0 {
-					stack.List = stack.List[:len(stack.List)-1]
+				if stack, ok := receiver.Fields["modalStack"]; ok && stack.Kind == ValueList && len(stack.Coll.GetList()) > 0 {
+					stack.SetList(stack.Coll.GetList()[:len(stack.Coll.GetList())-1])
 					receiver.Fields["modalStack"] = stack
 				}
 			}
@@ -2148,8 +2148,8 @@ func (vm *VM) generatedSlackTestHarnessDefaultReturn(method Method, receiver Val
 					return value, true
 				}
 				if name == "gettopmodal" {
-					if stack, ok := receiver.Fields["modalStack"]; ok && stack.Kind == ValueList && len(stack.List) > 0 {
-						return stack.List[len(stack.List)-1], true
+					if stack, ok := receiver.Fields["modalStack"]; ok && stack.Kind == ValueList && len(stack.Coll.GetList()) > 0 {
+						return stack.Coll.GetList()[len(stack.Coll.GetList())-1], true
 					}
 					return Null, true
 				}
@@ -2158,7 +2158,7 @@ func (vm *VM) generatedSlackTestHarnessDefaultReturn(method Method, receiver Val
 		case "getmessagecount":
 			if receiver.Kind == ValueObject {
 				if messages, ok := receiver.Fields["messages"]; ok && messages.Kind == ValueList {
-					return Int(int64(len(messages.List))), true
+					return Int(int64(len(messages.Coll.GetList()))), true
 				}
 			}
 			return Int(0), true
@@ -2187,7 +2187,7 @@ func (vm *VM) generatedSlackTestHarnessDefaultReturn(method Method, receiver Val
 						if existing, ok := receiver.Fields["messages"]; ok && existing.Kind == ValueList {
 							messages = existing
 						}
-						messages.List = append(messages.List, value)
+						messages.SetList(append(messages.Coll.GetList(), value))
 						receiver.Fields["messages"] = messages
 					}
 				}

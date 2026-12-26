@@ -39,10 +39,10 @@ func TestCreatedDateJSONAssignmentPayloadBoundaries(t *testing.T) {
 		}},
 		{name: "emptyAssignments", op: "insert", modify: func(row *Value, _ *storage.Record) { row.Fields[sobjectUserSetFieldsField] = Map() }},
 		{name: "falseAssignment", op: "insert", modify: func(row *Value, _ *storage.Record) {
-			row.Fields[sobjectUserSetFieldsField].Map[mapKey(String("name"))] = Bool(false)
+			row.Fields[sobjectUserSetFieldsField].Coll.GetMap()[mapKey(String("name"))] = Bool(false)
 		}},
 		{name: "missingAssignmentKey", op: "insert", modify: func(row *Value, _ *storage.Record) {
-			delete(row.Fields[sobjectUserSetFieldsField].MapKeys, mapKey(String("name")))
+			delete(row.Fields[sobjectUserSetFieldsField].Coll.GetMapKeys(), mapKey(String("name")))
 		}},
 		{name: "manualCreatedDate", op: "update", modify: func(row *Value, _ *storage.Record) { markUserSetSObjectField(row, "CreatedDate") }},
 		{name: "manualId", op: "insert", modify: func(row *Value, _ *storage.Record) { markUserSetSObjectField(row, "Id") }},
@@ -63,10 +63,10 @@ func TestCreatedDateJSONAssignmentPayloadBoundaries(t *testing.T) {
 		}},
 		{name: "emptyQueryMarker", op: "update", modify: func(row *Value, _ *storage.Record) { row.Fields[sobjectQueriedFieldsField] = Map() }},
 		{name: "wrongQueryObject", op: "update", modify: func(row *Value, _ *storage.Record) {
-			row.Fields[sobjectQueriedFieldsField].Map[mapKey(String("object"))] = String("Contact")
+			row.Fields[sobjectQueriedFieldsField].Coll.GetMap()[mapKey(String("object"))] = String("Contact")
 		}},
 		{name: "malformedQueryFlag", op: "update", modify: func(row *Value, _ *storage.Record) {
-			row.Fields[sobjectQueriedFieldsField].Map[mapKey(String("name"))] = String("true")
+			row.Fields[sobjectQueriedFieldsField].Coll.GetMap()[mapKey(String("name"))] = String("true")
 		}},
 		{name: "upsertUnchanged", op: "upsert"},
 		{name: "legacyContactNullInsert", op: "insert", object: "Contact", filter: true, modify: func(row *Value, record *storage.Record) {

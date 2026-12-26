@@ -186,8 +186,8 @@ func projectReportExtendedMetadata(report storage.ProjectReportMetadata) Value {
 		}
 		column.Fields["dataType"] = reportsEnumStringValue("reports.ColumnDataType", String(dataType))
 		key := mapKey(String(name))
-		details.Map[key] = column
-		details.MapKeys[key] = String(name)
+		details.Coll.GetMap()[key] = column
+		details.Coll.GetMapKeys()[key] = String(name)
 	}
 	extended.Fields["detailColumnInfo"] = details
 	aggregates := typedMap("Map<String,reports.AggregateColumn>")
@@ -196,8 +196,8 @@ func projectReportExtendedMetadata(report storage.ProjectReportMetadata) Value {
 	aggregate.Fields["label"] = String("Record Count")
 	aggregate.Fields["dataType"] = reportsEnumStringValue("reports.ColumnDataType", String("INT_DATA"))
 	key := mapKey(String("RowCount"))
-	aggregates.Map[key] = aggregate
-	aggregates.MapKeys[key] = String("RowCount")
+	aggregates.Coll.GetMap()[key] = aggregate
+	aggregates.Coll.GetMapKeys()[key] = String("RowCount")
 	extended.Fields["aggregateColumnInfo"] = aggregates
 	if len(report.GroupingsDown) > 0 {
 		groupings := typedMap("Map<String,reports.GroupingColumn>")
@@ -208,8 +208,8 @@ func projectReportExtendedMetadata(report storage.ProjectReportMetadata) Value {
 			group.Fields["dataType"] = reportsEnumStringValue("reports.ColumnDataType", String("STRING_DATA"))
 			group.Fields["groupingLevel"] = Int(int64(i))
 			key := mapKey(String(name))
-			groupings.Map[key] = group
-			groupings.MapKeys[key] = String(name)
+			groupings.Coll.GetMap()[key] = group
+			groupings.Coll.GetMapKeys()[key] = String(name)
 		}
 		extended.Fields["groupingColumnInfo"] = groupings
 	}

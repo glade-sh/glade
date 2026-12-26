@@ -80,7 +80,7 @@ System.assertNotEquals(missing.hashCode(),explicitNull.hashCode());
 					if text := machine.Globals["serialized"].Text; strings.Contains(text, "__glade_") {
 						t.Fatalf("equality marker leaked into JSON: %s", text)
 					}
-					for _, key := range machine.Globals["populated"].MapKeys {
+					for _, key := range machine.Globals["populated"].Coll.GetMapKeys() {
 						if strings.HasPrefix(key.Text, "__glade_") {
 							t.Fatalf("equality marker became a field: %#v", key)
 						}

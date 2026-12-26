@@ -77,10 +77,10 @@ System.assertEquals(true,genericMap.containsKey('a02000000000001'));
 			}
 			for _, name := range []string{"records"} {
 				keyed := machine.Globals[name]
-				if keyed.Kind != ValueMap || len(keyed.Map) != 1 {
+				if keyed.Kind != ValueMap || len(keyed.Coll.GetMap()) != 1 {
 					t.Fatalf("%s missing stored record: %#v", name, keyed)
 				}
-				for _, value := range keyed.Map {
+				for _, value := range keyed.Coll.GetMap() {
 					if runtimeObjectType(value) != "oak__AtlasCard__c" {
 						t.Fatalf("%s changed the stored record's runtime identity: %#v", name, value)
 					}

@@ -3,6 +3,7 @@ package vm
 import (
 	encodingbinary "encoding/binary"
 	"fmt"
+	"maps"
 	"path/filepath"
 	"strings"
 
@@ -195,34 +196,119 @@ func cloneValue(value Value) Value {
 	// per field across static-field and value clones). The defensive guard
 	// keeps the slow path for any non-container value that unexpectedly holds
 	// nested collections.
-	if value.Fields == nil && value.Map == nil && value.MapKeys == nil &&
-		value.List == nil && value.Set == nil && value.MapOrder == nil {
+	if value.Fields == nil && value.Coll.GetMap() == nil && value.Coll.GetMapKeys() == nil &&
+		value.Coll.GetList() == nil && value.Coll.GetSet() == nil && value.Coll.GetMapOrder() == nil {
 		return value
 	}
 	return cloneValueWithSeen(value, make(map[uint64]bool))
 }
 
 func cloneValueWithSeen(value Value, seen map[uint64]bool) Value {
+	return cloneValueOnce(value, seen, nil)
+}
+
+// deepCloneRecords is cloneValue for SObject.clone(..., true), List.deepClone
+// and Map.deepClone. It copies each record that a record leads to once, and the
+// copies name each other as the originals do. The elements of a List or Map are
+// copied each for itself: a record that two of them lead to becomes two.
+//
+// NATIVE internal/apextest/testdata/conformance/record_cycle_clones/org.tsv istest and anonymous 50.0, 62.0, 67.0, 68.0
+func deepCloneRecords(value Value) Value {
+	return deepCloneElements(value, make(map[uint64]bool))
+}
+
+// deepCloneRecord is deepCloneRecords for SObject.clone(..., true). The clone has
+// a list of its own of the child rows, and the rows are those of the original.
+// No row asks for the child rows of a parent, or for those of an element of a
+// List or Map; they are copied.
+//
+// NATIVE internal/apextest/testdata/conformance/shared_parent_records/org.tsv ShrQueriedT.childOfClone istest 50.0, 62.0, 67.0, 68.0
+func deepCloneRecord(record Value) Value {
+	var childRows map[string]Value
+	for name, field := range record.Fields {
+		if field.Kind == ValueList && !isInternalSObjectField(name) {
+			if childRows == nil {
+				childRows = make(map[string]Value)
+			}
+			childRows[name] = field
+		}
+	}
+	if childRows == nil {
+		return deepCloneRecords(record)
+	}
+	record.Fields = maps.Clone(record.Fields)
+	for name := range childRows {
+		delete(record.Fields, name)
+	}
+	cloned := deepCloneRecords(record)
+	for name, rows := range childRows {
+		cloned.Fields[name] = shallowCopyListValue(rows)
+	}
+	return cloned
+}
+
+// seen holds the lists and maps that value is in. One that holds itself is cut
+// off where it is met again, as in every other deep copy.
+func deepCloneElements(value Value, seen map[uint64]bool) Value {
+	value.jsonGeneratorBuffer = nil
+	isList, isMap := value.Kind == ValueList && value.Coll.GetList() != nil, value.Kind == ValueMap && value.Coll.GetMap() != nil
+	if !isList && !isMap || seen[value.Ref] {
+		return cloneValueOnce(value, seen, make(map[uint64]Value))
+	}
+	if value.Ref != 0 {
+		seen[value.Ref] = true
+		defer delete(seen, value.Ref)
+	}
+	bare := value
+	if isList {
+		bare.SetList(make([]Value, len(value.Coll.GetList())))
+		out := cloneValue(bare)
+		for i, element := range value.Coll.GetList() {
+			out.Coll.GetList()[i] = deepCloneElements(element, seen)
+		}
+		return out
+	}
+	bare.SetMap(make(map[string]Value, len(value.Coll.GetMap())))
+	out := cloneValue(bare)
+	for key, element := range value.Coll.GetMap() {
+		out.Coll.GetMap()[key] = deepCloneElements(element, seen)
+	}
+	return out
+}
+
+// cloneValueOnce keeps in copies the copy of each object by the Ref of the
+// original. Without copies an object held twice becomes two, and one that holds
+// itself is cut off where it is met again.
+func cloneValueOnce(value Value, seen map[uint64]bool, copies map[uint64]Value) Value {
 	value = value.currentMapKeySet()
 	out := value
 	out.detachOptionalCheck()
 	out.jsonGeneratorBuffer = nil
-	out.primitiveSetState = clonePrimitiveSetState(value.primitiveSetState)
+	out.setPrimitive(clonePrimitiveSetState(value.Coll.getPrimitive()))
 	out.mapKeySetSource = nil
-	out.mapKeySetHashes = nil
+	out.setKeyHashes(nil)
 	switch value.Kind {
 	case ValueObject, ValueList, ValueSet, ValueMap:
 		if value.Ref != 0 {
+			if copied, ok := copies[value.Ref]; ok {
+				copied.Static, copied.Runtime = value.Static, value.Runtime
+				return copied
+			}
 			if seen[value.Ref] {
 				if preserveRepeatedCloneReference(value) {
 					return value
 				}
-				out.Fields = nil
-				out.Map = nil
-				out.MapKeys = nil
-				out.List = nil
-				out.Set = nil
-				out.setInsertionHashes = nil
+				// A new identity: a write to the cut off holder must not reach
+				// the original.
+				out.Ref = newValueRef()
+				if out.Fields = nil; value.Kind == ValueObject {
+					out.Fields = make(map[string]Value)
+				}
+				out.SetMap(nil)
+				out.SetMapKeys(nil)
+				out.SetList(nil)
+				out.SetSet(nil)
+				out.setHashes(nil)
 				return out
 			}
 			seen[value.Ref] = true
@@ -232,36 +318,32 @@ func cloneValueWithSeen(value Value, seen map[uint64]bool) Value {
 	}
 	if value.Fields != nil {
 		out.Fields = make(map[string]Value, len(value.Fields))
+		if copies != nil && value.Kind == ValueObject && value.Ref != 0 {
+			copies[value.Ref] = out
+		}
 		for name, child := range value.Fields {
-			out.Fields[name] = cloneValueWithSeen(child, seen)
+			out.Fields[name] = cloneValueOnce(child, seen, copies)
 		}
 	}
-	if value.Map != nil {
-		out.Map = make(map[string]Value, len(value.Map))
-		for name, child := range value.Map {
-			out.Map[name] = cloneValueWithSeen(child, seen)
+	out.Coll = out.emptied(value.Coll)
+	if value.Coll.GetMap() != nil {
+		for name, child := range value.Coll.GetMap() {
+			out.Coll.GetMap()[name] = cloneValueOnce(child, seen, copies)
 		}
 	}
-	if value.MapKeys != nil {
-		out.MapKeys = make(map[string]Value, len(value.MapKeys))
-		for name, child := range value.MapKeys {
-			out.MapKeys[name] = cloneValueWithSeen(child, seen)
+	if value.Coll.GetMapKeys() != nil {
+		for name, child := range value.Coll.GetMapKeys() {
+			out.Coll.GetMapKeys()[name] = cloneValueOnce(child, seen, copies)
 		}
 	}
-	if value.MapOrder != nil {
-		out.MapOrder = append([]string(nil), value.MapOrder...)
-	}
-	if value.List != nil {
-		out.List = make([]Value, len(value.List))
-		for i, child := range value.List {
-			out.List[i] = cloneValueWithSeen(child, seen)
+	if value.Coll.GetList() != nil {
+		for i, child := range value.Coll.GetList() {
+			out.Coll.GetList()[i] = cloneValueOnce(child, seen, copies)
 		}
 	}
-	if value.Set != nil {
-		out.Set = make([]Value, len(value.Set))
-		out.setInsertionHashes = cloneSetInsertionHashes(value)
-		for i, child := range value.Set {
-			out.Set[i] = cloneValueWithSeen(child, seen)
+	if value.Coll.GetSet() != nil {
+		for i, child := range value.Coll.GetSet() {
+			out.Coll.GetSet()[i] = cloneValueOnce(child, seen, copies)
 		}
 	}
 	if out.Type == "JSONParser" && out.Fields["tokens"].Type == jsonParserPackedType {

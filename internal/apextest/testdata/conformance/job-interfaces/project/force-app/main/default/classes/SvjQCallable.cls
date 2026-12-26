@@ -1,0 +1,1 @@
+public virtual class SvjQCallable implements Queueable, Callable { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual Object call(String a, Map<String, Object> m) { return null; }  }

@@ -47,7 +47,7 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 		"SOQL projection":            func(value *Value) { value.soqlProjection = &soqlProjectionMetadata{} },
 		"optional check":             func(value *Value) { value.optionalChecked = new(bool) },
 		"list map null key flag":     func(value *Value) { value.sobjectListNullMapKey = true },
-		"set ownership token":        func(value *Value) { value.primitiveSetState = &primitiveSetState{} },
+		"set ownership token":        func(value *Value) { value.setPrimitive(&primitiveSetState{}) },
 		"report empty dimension":     func(value *Value) { value.reportEmptyDimension = true },
 		"datetime week term":         func(value *Value) { value.datetimeWeekTerm = 18 },
 		"describe key-set text":      func(value *Value) { value.describeKeySetText = true },
@@ -73,8 +73,14 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 }
 
 func TestValueSameHeaderAndBackingGuardsValueFieldCount(t *testing.T) {
-	if got, want := reflect.TypeOf(Value{}).NumField(), 56; got != want {
+	if got, want := reflect.TypeOf(Value{}).NumField(), 49; got != want {
 		t.Fatalf("valueSameHeaderAndBacking must be updated for Value fields: got %d, want %d", got, want)
+	}
+}
+
+func TestSameContentHeadersGuardsCollFieldCount(t *testing.T) {
+	if got, want := reflect.TypeOf(Coll{}).NumField(), 15; got != want {
+		t.Fatalf("sameContentHeaders must be updated for Coll fields: got %d, want %d", got, want)
 	}
 }
 

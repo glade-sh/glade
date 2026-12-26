@@ -13,7 +13,7 @@ func statementInsertAllocationInput(size int, element string) Value {
 	for i := 0; i < size; i++ {
 		record := Object("Account")
 		record.Fields["Name"] = String("Synthetic account")
-		value.List = append(value.List, record)
+		value.SetList(append(value.Coll.GetList(), record))
 	}
 	return value
 }

@@ -51,8 +51,8 @@ func TestRuntimePatchFingerprintIgnoresMapInsertionOrder(t *testing.T) {
 		second.Classes[i].Methods = reverseRuntimeFingerprintMethods(second.Classes[i].Methods)
 		for name, field := range second.Classes[i].Fields {
 			field.Value.Fields = reverseRuntimeFingerprintValues(field.Value.Fields)
-			field.Value.Map = reverseRuntimeFingerprintValues(field.Value.Map)
-			field.Value.MapKeys = reverseRuntimeFingerprintValues(field.Value.MapKeys)
+			field.Value.SetMap(reverseRuntimeFingerprintValues(field.Value.Coll.GetMap()))
+			field.Value.SetMapKeys(reverseRuntimeFingerprintValues(field.Value.Coll.GetMapKeys()))
 			second.Classes[i].Fields[name] = field
 		}
 	}
@@ -80,27 +80,27 @@ func TestRuntimePatchFingerprintPreservesNilEmptyAndOrderingSemantics(t *testing
 		{
 			"value list nil empty",
 			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueList}),
-			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueList, List: []vm.Value{}}),
+			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueList, Coll: vm.NewColl(vm.Coll{List: []vm.Value{}})}),
 		},
 		{
 			"value set nil empty",
 			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueSet}),
-			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueSet, Set: []vm.Value{}}),
+			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueSet, Coll: vm.NewColl(vm.Coll{Set: []vm.Value{}})}),
 		},
 		{
 			"value map nil empty",
 			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap}),
-			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap, Map: map[string]vm.Value{}}),
+			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap, Coll: vm.NewColl(vm.Coll{Map: map[string]vm.Value{}})}),
 		},
 		{
 			"value map keys nil empty",
 			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap}),
-			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap, MapKeys: map[string]vm.Value{}}),
+			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap, Coll: vm.NewColl(vm.Coll{MapKeys: map[string]vm.Value{}})}),
 		},
 		{
 			"value map order nil empty",
 			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap}),
-			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap, MapOrder: []string{}}),
+			runtimeFingerprintValueEntry(vm.Value{Kind: vm.ValueMap, Coll: vm.NewColl(vm.Coll{MapOrder: []string{}})}),
 		},
 	}
 	for _, test := range tests {
@@ -222,11 +222,7 @@ func TestRuntimePatchFingerprintBindsNestedValuesAndReferences(t *testing.T) {
 		Fields: map[string]vm.Value{
 			"name": vm.String("first"),
 		},
-		List:     []vm.Value{vm.Int(1), vm.Bool(true)},
-		Set:      []vm.Value{vm.String("a"), vm.String("b")},
-		Map:      map[string]vm.Value{"first": vm.Decimal(1.25)},
-		MapKeys:  map[string]vm.Value{"first": vm.String("logical key")},
-		MapOrder: []string{"first"},
+		Coll: vm.NewColl(vm.Coll{List: []vm.Value{vm.Int(1), vm.Bool(true)}, Set: []vm.Value{vm.String("a"), vm.String("b")}, Map: map[string]vm.Value{"first": vm.Decimal(1.25)}, MapKeys: map[string]vm.Value{"first": vm.String("logical key")}, MapOrder: []string{"first"}}),
 	}
 	base := runtimeFingerprintValueEntry(baseValue)
 	mutations := []struct {
@@ -243,11 +239,13 @@ func TestRuntimePatchFingerprintBindsNestedValuesAndReferences(t *testing.T) {
 		{"runtime", func(value *vm.Value) { value.Runtime = "changed" }},
 		{"reference", func(value *vm.Value) { value.Ref++ }},
 		{"field", func(value *vm.Value) { value.Fields["name"] = vm.String("changed") }},
-		{"list", func(value *vm.Value) { value.List[0] = vm.Int(2) }},
-		{"set", func(value *vm.Value) { value.Set[0], value.Set[1] = value.Set[1], value.Set[0] }},
-		{"map", func(value *vm.Value) { value.Map["first"] = vm.Decimal(2.5) }},
-		{"map key", func(value *vm.Value) { value.MapKeys["first"] = vm.String("changed") }},
-		{"map order", func(value *vm.Value) { value.MapOrder = []string{"changed"} }},
+		{"list", func(value *vm.Value) { value.Coll.GetList()[0] = vm.Int(2) }},
+		{"set", func(value *vm.Value) {
+			value.Coll.GetSet()[0], value.Coll.GetSet()[1] = value.Coll.GetSet()[1], value.Coll.GetSet()[0]
+		}},
+		{"map", func(value *vm.Value) { value.Coll.GetMap()["first"] = vm.Decimal(2.5) }},
+		{"map key", func(value *vm.Value) { value.Coll.GetMapKeys()["first"] = vm.String("changed") }},
+		{"map order", func(value *vm.Value) { value.SetMapOrder([]string{"changed"}) }},
 	}
 	for _, mutation := range mutations {
 		t.Run(mutation.name, func(t *testing.T) {
@@ -275,7 +273,7 @@ func TestRuntimePatchFingerprintBindsNestedValuesAndReferences(t *testing.T) {
 
 func TestRuntimePatchFingerprintRejectsCyclesAndExcessiveDepth(t *testing.T) {
 	cycleMap := make(map[string]vm.Value)
-	cycle := vm.Value{Kind: vm.ValueMap, Map: cycleMap}
+	cycle := vm.Value{Kind: vm.ValueMap, Coll: vm.NewColl(vm.Coll{Map: cycleMap})}
 	cycleMap["self"] = cycle
 	if fingerprint, ok := runtimePatchCompiledPayloadFingerprint(runtimeFingerprintValueEntry(cycle)); ok || fingerprint != "" {
 		t.Fatalf("cyclic payload fingerprint = %q, ok %t", fingerprint, ok)
@@ -283,7 +281,7 @@ func TestRuntimePatchFingerprintRejectsCyclesAndExcessiveDepth(t *testing.T) {
 
 	deep := vm.Int(1)
 	for i := 0; i < 258; i++ {
-		deep = vm.Value{Kind: vm.ValueList, List: []vm.Value{deep}}
+		deep = vm.Value{Kind: vm.ValueList, Coll: vm.NewColl(vm.Coll{List: []vm.Value{deep}})}
 	}
 	if fingerprint, ok := runtimePatchCompiledPayloadFingerprint(runtimeFingerprintValueEntry(deep)); ok || fingerprint != "" {
 		t.Fatalf("excessively deep payload fingerprint = %q, ok %t", fingerprint, ok)
@@ -336,26 +334,22 @@ func BenchmarkRuntimePatchCompiledPayloadFingerprint(b *testing.B) {
 
 func runtimeFingerprintFixture(size int) runtimeCacheEntry {
 	payload := vm.Value{
-		Kind:     vm.ValueObject,
-		Type:     "Payload",
-		Static:   "Example.State",
-		Runtime:  "fixture",
-		Ref:      42,
-		Fields:   make(map[string]vm.Value, size),
-		List:     make([]vm.Value, 0, size),
-		Set:      make([]vm.Value, 0, size),
-		Map:      make(map[string]vm.Value, size),
-		MapKeys:  make(map[string]vm.Value, size),
-		MapOrder: make([]string, 0, size),
+		Kind:    vm.ValueObject,
+		Type:    "Payload",
+		Static:  "Example.State",
+		Runtime: "fixture",
+		Ref:     42,
+		Fields:  make(map[string]vm.Value, size),
+		Coll:    vm.NewColl(vm.Coll{List: make([]vm.Value, 0, size), Set: make([]vm.Value, 0, size), Map: make(map[string]vm.Value, size), MapKeys: make(map[string]vm.Value, size), MapOrder: make([]string, 0, size)}),
 	}
 	for i := 0; i < size; i++ {
 		key := fmt.Sprintf("item-%04d", i)
 		payload.Fields[key] = vm.String(key)
-		payload.List = append(payload.List, vm.Int(int64(i)))
-		payload.Set = append(payload.Set, vm.String(key))
-		payload.Map[key] = vm.Decimal(float64(i) + 0.25)
-		payload.MapKeys[key] = vm.String("key-" + key)
-		payload.MapOrder = append(payload.MapOrder, key)
+		payload.SetList(append(payload.Coll.GetList(), vm.Int(int64(i))))
+		payload.SetSet(append(payload.Coll.GetSet(), vm.String(key)))
+		payload.Coll.GetMap()[key] = vm.Decimal(float64(i) + 0.25)
+		payload.Coll.GetMapKeys()[key] = vm.String("key-" + key)
+		payload.SetMapOrder(append(payload.Coll.GetMapOrder(), key))
 	}
 	program := ir.Program{
 		Source: "return 1;",

@@ -48,7 +48,7 @@ func TestPaginationCursorPurgedSnapshotLookupBudget(t *testing.T) {
 	if got := page.Fields["numDeletedRecords"].Int; got != 1 {
 		t.Fatalf("got %d deleted rows, want 1", got)
 	}
-	if got := len(page.Fields["records"].List); got != count+1 {
+	if got := len(page.Fields["records"].Coll.GetList()); got != count+1 {
 		t.Fatalf("got %d snapshot rows, want %d", got, count+1)
 	}
 }

@@ -16,7 +16,7 @@ func TestSObjectListHashPreservesUncapturedBoundaries(t *testing.T) {
 				machine := New(nil)
 				machine.currentMethod = Method{APIVersion: api}
 				list := typedList("List<Object>")
-				list.List = []Value{Object("Account"), tc.other}
+				list.SetList([]Value{Object("Account"), tc.other})
 				got, err := machine.systemCustomHashCode(list, &Result{})
 				want := int64(valueHashCode(list))
 				if err != nil || got.Kind != ValueInt || got.Int != want {

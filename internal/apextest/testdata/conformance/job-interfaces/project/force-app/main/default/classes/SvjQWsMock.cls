@@ -1,0 +1,1 @@
+public virtual class SvjQWsMock implements Queueable, WebServiceMock { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual void doInvoke(Object a, Object b, Map<String, Object> m, String c, String d, String e, String f, String g, String h) { }  }

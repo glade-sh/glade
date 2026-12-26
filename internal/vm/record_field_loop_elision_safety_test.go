@@ -19,7 +19,7 @@ func TestRecordFieldLoopElisionFallsBackForSplitAliases(t *testing.T) {
 	if err := machine.assignPath(target, []string{"Value"}, String("after")); err != nil {
 		t.Fatal(err)
 	}
-	if got := machine.Globals["rows"].List[0].Fields["Value"]; got.Kind != ValueString || got.Text != "after" {
+	if got := machine.Globals["rows"].Coll.GetList()[0].Fields["Value"]; got.Kind != ValueString || got.Text != "after" {
 		t.Fatalf("split alias Value = %#v, want after", got)
 	}
 	if got := recorder.Snapshot().ScopeAlias.ElisionFallbackWalks; got != 1 {

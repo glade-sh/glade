@@ -62,27 +62,31 @@ type BuildCapturedOptions struct {
 }
 
 type Artifact struct {
-	SchemaVersion           int                           `json:"schemaVersion,omitempty"`
-	Namespace               string                        `json:"namespace"`
-	PackageName             string                        `json:"packageName,omitempty"`
-	Version                 string                        `json:"version,omitempty"`
-	SourceRoot              string                        `json:"sourceRoot,omitempty"`
-	SourceHash              string                        `json:"sourceHash,omitempty"`
-	SourceAPIVersion        string                        `json:"sourceApiVersion,omitempty"`
-	BuiltAt                 time.Time                     `json:"builtAt"`
-	Capture                 CaptureProvenance             `json:"capture,omitempty"`
-	ApexTypes               []ApexType                    `json:"apexTypes,omitempty"`
-	Objects                 []schema.Object               `json:"objects,omitempty"`
-	CustomMetadataRecords   []schema.CustomMetadataRecord `json:"customMetadataRecords,omitempty"`
-	LabelNames              []string                      `json:"labelNames,omitempty"`
-	StaticResourceNames     []string                      `json:"staticResourceNames,omitempty"`
-	LightningBundles        []LightningBundle             `json:"lightningBundles,omitempty"`
-	Labels                  int                           `json:"labels"`
-	StaticResources         int                           `json:"staticResources"`
-	CodeIntelSymbolsVersion int                           `json:"codeIntelSymbolsVersion,omitempty"`
-	CodeIntelSymbols        []CodeIntelSymbol             `json:"codeIntelSymbols,omitempty"`
-	CodeIntelUsesVersion    int                           `json:"codeIntelUsesVersion,omitempty"`
-	CodeIntelUses           []CodeIntelUse                `json:"codeIntelUses,omitempty"`
+	SchemaVersion         int                           `json:"schemaVersion,omitempty"`
+	Namespace             string                        `json:"namespace"`
+	PackageName           string                        `json:"packageName,omitempty"`
+	Version               string                        `json:"version,omitempty"`
+	SourceRoot            string                        `json:"sourceRoot,omitempty"`
+	SourceHash            string                        `json:"sourceHash,omitempty"`
+	SourceAPIVersion      string                        `json:"sourceApiVersion,omitempty"`
+	BuiltAt               time.Time                     `json:"builtAt"`
+	Capture               CaptureProvenance             `json:"capture,omitempty"`
+	ApexTypes             []ApexType                    `json:"apexTypes,omitempty"`
+	Objects               []schema.Object               `json:"objects,omitempty"`
+	CustomMetadataRecords []schema.CustomMetadataRecord `json:"customMetadataRecords,omitempty"`
+	LabelNames            []string                      `json:"labelNames,omitempty"`
+	StaticResourceNames   []string                      `json:"staticResourceNames,omitempty"`
+	LightningBundles      []LightningBundle             `json:"lightningBundles,omitempty"`
+	// Triggers and Flows name what the package runs when a record is saved. An
+	// artifact has no bodies, so Glade cannot run them.
+	Triggers                []string          `json:"triggers,omitempty"`
+	Flows                   []string          `json:"flows,omitempty"`
+	Labels                  int               `json:"labels"`
+	StaticResources         int               `json:"staticResources"`
+	CodeIntelSymbolsVersion int               `json:"codeIntelSymbolsVersion,omitempty"`
+	CodeIntelSymbols        []CodeIntelSymbol `json:"codeIntelSymbols,omitempty"`
+	CodeIntelUsesVersion    int               `json:"codeIntelUsesVersion,omitempty"`
+	CodeIntelUses           []CodeIntelUse    `json:"codeIntelUses,omitempty"`
 }
 
 type ApexType struct {
@@ -216,6 +220,7 @@ func Build(namespace, version string, p project.Project, s schema.Schema, apexTy
 		Labels:                len(labels),
 		StaticResources:       len(resources),
 	}
+	artifact.Triggers, artifact.Flows = saveAutomation(p)
 	artifact.CodeIntelSymbols = codeIntelSymbols(artifact, p)
 	artifact.CodeIntelUses = codeIntelDeclarationUses(artifact.CodeIntelSymbols)
 	if len(artifact.CodeIntelSymbols) > 0 {
@@ -225,6 +230,39 @@ func Build(namespace, version string, p project.Project, s schema.Schema, apexTy
 		artifact.CodeIntelUsesVersion = 1
 	}
 	return artifact, nil
+}
+
+// saveAutomation names the triggers and the active record-triggered flows of p.
+func saveAutomation(p project.Project) (triggers, flows []string) {
+	for _, path := range p.SelectedApexFiles() {
+		if !strings.EqualFold(filepath.Ext(path), ".trigger") {
+			continue
+		}
+		source, err := p.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		for _, declaration := range apexast.ParseSource(path, string(source)).Declarations {
+			if declaration.Kind == apexast.DeclarationTrigger {
+				triggers = append(triggers, declaration.Name)
+			}
+		}
+	}
+	for _, path := range p.FlowFiles {
+		source, err := p.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		var flow struct {
+			Status      string `xml:"status"`
+			TriggerType string `xml:"start>triggerType"`
+		}
+		if xml.Unmarshal(source, &flow) == nil && strings.EqualFold(strings.TrimSpace(flow.Status), "Active") && strings.HasPrefix(strings.TrimSpace(flow.TriggerType), "Record") {
+			name, _, _ := strings.Cut(filepath.Base(path), ".flow")
+			flows = append(flows, name)
+		}
+	}
+	return sortedUniqueStrings(triggers), sortedUniqueStrings(flows)
 }
 
 func BuildCaptured(opts BuildCapturedOptions) (Artifact, error) {

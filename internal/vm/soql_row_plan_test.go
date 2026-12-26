@@ -68,22 +68,22 @@ func describeRow(value Value) string {
 		return out.String() + "}"
 	case ValueList:
 		var out strings.Builder
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			out.WriteString(describeRow(item) + ",")
 		}
 		return value.Type + "[" + out.String() + "]"
 	case ValueMap:
 		var out strings.Builder
 		for _, key := range slices.Sorted(func(yield func(string) bool) {
-			for key := range value.Map {
+			for key := range value.Coll.GetMap() {
 				if !yield(key) {
 					return
 				}
 			}
 		}) {
-			out.WriteString(key + "=" + describeRow(value.Map[key]) + "/" + describeRow(value.MapKeys[key]) + ",")
+			out.WriteString(key + "=" + describeRow(value.Coll.GetMap()[key]) + "/" + describeRow(value.Coll.GetMapKeys()[key]) + ",")
 		}
-		return fmt.Sprint("map ", value.Type, value.MapOrder, out.String())
+		return fmt.Sprint("map ", value.Type, value.Coll.GetMapOrder(), out.String())
 	}
 	return fmt.Sprint(value.Kind, value.Type, value.Runtime, value.Text, value.Int, value.Bool, value.Decimal)
 }
@@ -148,8 +148,8 @@ func TestRowsDoNotShareTheirMarkers(t *testing.T) {
 		t.Fatal("two rows have one marker")
 	}
 	machine.markQueriedSObjectField(&rows[0], "Notes__c")
-	first.MapOrder[0] = "changed"
-	if machine.queriedSObjectFieldsIncludes(rows[1], "Notes__c") || rows[1].Fields[sobjectQueriedFieldsField].MapOrder[0] == "changed" {
+	first.Coll.GetMapOrder()[0] = "changed"
+	if machine.queriedSObjectFieldsIncludes(rows[1], "Notes__c") || rows[1].Fields[sobjectQueriedFieldsField].Coll.GetMapOrder()[0] == "changed" {
 		t.Fatal("a change of one row shows in the next")
 	}
 }
@@ -169,10 +169,10 @@ func TestRowsDoNotShareTheTextsOfTheirMarkers(t *testing.T) {
 	// texts lists the bytes of a marker's names, keys and order by content.
 	texts := func(marker Value) map[string]heapStringKey {
 		out := map[string]heapStringKey{}
-		for key, name := range marker.MapKeys {
+		for key, name := range marker.Coll.GetMapKeys() {
 			out["key "+key], out["name "+name.Text] = heapStringKeyOf(key), heapStringKeyOf(name.Text)
 		}
-		for _, key := range marker.MapOrder {
+		for _, key := range marker.Coll.GetMapOrder() {
 			out["order "+key] = heapStringKeyOf(key)
 		}
 		return out

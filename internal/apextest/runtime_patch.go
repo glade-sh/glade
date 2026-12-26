@@ -1668,19 +1668,31 @@ func runtimePatchCloneValue(in vm.Value, active map[runtimePatchValueContainerId
 	if out.Fields, ok = runtimePatchCloneValueMap('f', in.Fields, active, depth+1); !ok {
 		return vm.Value{}, false
 	}
-	if out.List, ok = runtimePatchCloneValueSlice('l', in.List, active, depth+1); !ok {
+	var newList []vm.Value
+	newList, ok = runtimePatchCloneValueSlice('l', in.Coll.GetList(), active, depth+1)
+	out.SetList(newList)
+	if !ok {
 		return vm.Value{}, false
 	}
-	if out.Set, ok = runtimePatchCloneValueSlice('s', in.Set, active, depth+1); !ok {
+	var newSet []vm.Value
+	newSet, ok = runtimePatchCloneValueSlice('s', in.Coll.GetSet(), active, depth+1)
+	out.SetSet(newSet)
+	if !ok {
 		return vm.Value{}, false
 	}
-	if out.Map, ok = runtimePatchCloneValueMap('m', in.Map, active, depth+1); !ok {
+	var newMap map[string]vm.Value
+	newMap, ok = runtimePatchCloneValueMap('m', in.Coll.GetMap(), active, depth+1)
+	out.SetMap(newMap)
+	if !ok {
 		return vm.Value{}, false
 	}
-	if out.MapKeys, ok = runtimePatchCloneValueMap('k', in.MapKeys, active, depth+1); !ok {
+	var newMapKeys map[string]vm.Value
+	newMapKeys, ok = runtimePatchCloneValueMap('k', in.Coll.GetMapKeys(), active, depth+1)
+	out.SetMapKeys(newMapKeys)
+	if !ok {
 		return vm.Value{}, false
 	}
-	out.MapOrder = runtimePatchCloneSlice(in.MapOrder)
+	out.SetMapOrder(runtimePatchCloneSlice(in.Coll.GetMapOrder()))
 	return out, true
 }
 

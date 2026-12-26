@@ -41,10 +41,10 @@ func TestEventPublishEntityAccessProbe(t *testing.T) {
 							t.Fatalf("publish threw: %v", err)
 						}
 						if shape != "scalar" {
-							if len(got.List) != 1 {
+							if len(got.Coll.GetList()) != 1 {
 								t.Fatalf("unexpected list result: %+v", got)
 							}
-							got = got.List[0]
+							got = got.Coll.GetList()[0]
 						}
 						wantSuccess := api == "62.0" || api == "66.0" || access == "create"
 						if got.Fields["success"].Bool != wantSuccess {
@@ -57,7 +57,7 @@ func TestEventPublishEntityAccessProbe(t *testing.T) {
 						if access == "read" {
 							message = fmt.Sprintf("DML operation INSERT not allowed on %s", name)
 						}
-						errors := got.Fields["errors"].List
+						errors := got.Fields["errors"].Coll.GetList()
 						if len(errors) != 1 || errors[0].Fields["statusCode"].String() != "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY" || errors[0].Fields["message"].String() != message {
 							t.Fatalf("errors=%+v, want %q", errors, message)
 						}

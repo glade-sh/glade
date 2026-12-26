@@ -23,7 +23,7 @@ func TestAccessLevelCloneAndDetachedEnvelopeDirectVMNative(t *testing.T) {
 			envelope.Fields["nested"] = List(original, original)
 			detached := cloneValueDetachedPreserveRefs(envelope)
 			direct := detached.Fields["direct"]
-			nested := detached.Fields["nested"].List
+			nested := detached.Fields["nested"].Coll.GetList()
 			if original.Equal(direct) || valueIdentityEqual(original, direct) {
 				t.Error("native Queueable transport has a distinct identity from the constant")
 			}
@@ -159,7 +159,7 @@ func TestAccessLevelDistinctCustomScopesDetachedEnvelopeControl(t *testing.T) {
 			}
 			envelope := Object("AccessEnvelope")
 			envelope.Fields["levels"] = List(first, second, first)
-			detached := cloneValueDetachedPreserveRefs(envelope).Fields["levels"].List
+			detached := cloneValueDetachedPreserveRefs(envelope).Fields["levels"].Coll.GetList()
 			if detached[0].Fields["permissionSetId"].Text != "0PS000000000001" || detached[1].Fields["permissionSetId"].Text != "0PS000000000002" {
 				t.Fatal("transport collapsed distinct permission-set payloads")
 			}

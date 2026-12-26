@@ -19,19 +19,19 @@ func TestPrivacyGlobalDescribeReusesProjection(t *testing.T) {
 	first := machine.globalDescribeMapValue()
 	second := machine.globalDescribeMapValue()
 	hidden := mapKey(String("privacyrtbfrequest"))
-	if _, found := first.Map[hidden]; found {
+	if _, found := first.Coll.GetMap()[hidden]; found {
 		t.Fatal("API 58 projection included PrivacyRTBFRequest")
 	}
 	if first.Ref == second.Ref {
 		t.Fatal("separate calls returned the same map identity")
 	}
-	if !sameMapBacking(first.Map, second.Map) || !sameMapBacking(first.MapKeys, second.MapKeys) {
+	if !sameMapBacking(first.Coll.GetMap(), second.Coll.GetMap()) || !sameMapBacking(first.Coll.GetMapKeys(), second.Coll.GetMapKeys()) {
 		t.Fatal("repeated lookup rebuilt the projected map or its key metadata")
 	}
 
 	machine.prepareSharedMapMutation(&first)
-	clear(first.Map)
-	if len(second.Map) == 0 || len(machine.globalDescribeMapValue().Map) != len(second.Map) {
+	clear(first.Coll.GetMap())
+	if len(second.Coll.GetMap()) == 0 || len(machine.globalDescribeMapValue().Coll.GetMap()) != len(second.Coll.GetMap()) {
 		t.Fatal("clearing one view changed another")
 	}
 
@@ -40,19 +40,19 @@ func TestPrivacyGlobalDescribeReusesProjection(t *testing.T) {
 		t.Fatal(err)
 	}
 	afterInsert := machine.globalDescribeMapValue()
-	if _, found := afterInsert.Map[mapKey(key)]; !found {
+	if _, found := afterInsert.Coll.GetMap()[mapKey(key)]; !found {
 		t.Fatal("a raw map write was missing from the next projected view")
 	}
 	if _, _, err := machine.callValueMember("", machine.schemaGlobalDescribe(), "put", []Value{key, sObjectTypeToken("Contact")}, &Result{}); err != nil {
 		t.Fatal(err)
 	}
-	if got := machine.globalDescribeMapValue().Map[mapKey(key)].Fields["object"].Text; got != "Contact" {
+	if got := machine.globalDescribeMapValue().Coll.GetMap()[mapKey(key)].Fields["object"].Text; got != "Contact" {
 		t.Fatalf("after raw overwrite, view has %q, want Contact", got)
 	}
-	if got := afterInsert.Map[mapKey(key)].Fields["object"].Text; got != "Account" {
+	if got := afterInsert.Coll.GetMap()[mapKey(key)].Fields["object"].Text; got != "Account" {
 		t.Fatalf("raw overwrite changed retained view to %q", got)
 	}
-	if _, found := second.Map[mapKey(key)]; found {
+	if _, found := second.Coll.GetMap()[mapKey(key)]; found {
 		t.Fatal("a raw map write changed a retained view")
 	}
 	// App/module holders can add an alias that named Apex must still omit.
@@ -60,7 +60,7 @@ func TestPrivacyGlobalDescribeReusesProjection(t *testing.T) {
 	if _, _, err := machine.callValueMember("", machine.schemaGlobalDescribe(), "put", []Value{alias, sObjectTypeToken("Account")}, &Result{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, found := machine.globalDescribeMapValue().Map[mapKey(alias)]; found {
+	if _, found := machine.globalDescribeMapValue().Coll.GetMap()[mapKey(alias)]; found {
 		t.Fatal("projected view exposed a hidden alias from the raw map")
 	}
 	if _, _, err := machine.callValueMember("", machine.schemaGlobalDescribe(), "clear", nil, &Result{}); err != nil {
@@ -70,7 +70,7 @@ func TestPrivacyGlobalDescribeReusesProjection(t *testing.T) {
 	if _, _, err := machine.callValueMember("", machine.schemaGlobalDescribe(), "put", []Value{key, sObjectTypeToken("Account")}, &Result{}); err != nil {
 		t.Fatal(err)
 	}
-	if len(empty.Map) != 0 || len(empty.MapKeys) != 0 {
+	if len(empty.Coll.GetMap()) != 0 || len(empty.Coll.GetMapKeys()) != 0 {
 		t.Fatal("a later raw write reached a retained empty projection")
 	}
 }
@@ -84,8 +84,8 @@ func TestPaginationCursorAllocatesOnePageBuffer(t *testing.T) {
 	runtime.ReadMemStats(&before)
 	page, _, _, _, err := machine.databaseCursorFetch(cursor, "fetchPage", []Value{Int(0), Int(count)}, false)
 	runtime.ReadMemStats(&after)
-	if err != nil || len(page.Fields["records"].List) != count {
-		t.Fatalf("fetchPage returned %d rows, err = %v", len(page.Fields["records"].List), err)
+	if err != nil || len(page.Fields["records"].Coll.GetList()) != count {
+		t.Fatalf("fetchPage returned %d rows, err = %v", len(page.Fields["records"].Coll.GetList()), err)
 	}
 	// Leave half a page of slack for the result fields and limit counters.
 	pageBytes := uint64(count * reflect.TypeFor[Value]().Size())

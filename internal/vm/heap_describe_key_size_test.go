@@ -20,8 +20,8 @@ func TestGlobalDescribeKeySizeIsKeptUntilAWrite(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(held.Map) < 100 || !isGlobalDescribeMap(held) || !held.mapBackingShared {
-				t.Fatalf("not a held global describe: %d entries, shared %t", len(held.Map), held.mapBackingShared)
+			if len(held.Coll.GetMap()) < 100 || !isGlobalDescribeMap(held) || !held.mapBackingShared {
+				t.Fatalf("not a held global describe: %d entries, shared %t", len(held.Coll.GetMap()), held.mapBackingShared)
 			}
 			full := func(value Value) int {
 				size := 0
@@ -45,10 +45,10 @@ func TestGlobalDescribeKeySizeIsKeptUntilAWrite(t *testing.T) {
 			written := held
 			machine.prepareSharedMapMutation(&written)
 			key := mapKey(String("account"))
-			if _, ok := written.Map[key]; !ok {
+			if _, ok := written.Coll.GetMap()[key]; !ok {
 				t.Fatal("no Account in the global describe")
 			}
-			delete(written.Map, key)
+			delete(written.Coll.GetMap(), key)
 			if got, want := machine.describeMapKeySize(written), full(written); got != want {
 				t.Errorf("written copy %d bytes, want %d", got, want)
 			}
@@ -57,9 +57,9 @@ func TestGlobalDescribeKeySizeIsKeptUntilAWrite(t *testing.T) {
 			}
 
 			renamed := held
-			renamed.MapKeys = map[string]Value{}
-			for raw := range held.Map {
-				renamed.MapKeys[raw] = String("one")
+			renamed.SetMapKeys(map[string]Value{})
+			for raw := range held.Coll.GetMap() {
+				renamed.Coll.GetMapKeys()[raw] = String("one")
 			}
 			if got, want := machine.describeMapKeySize(renamed), heapDescribeMapSlotSize+len("one"); got != want {
 				t.Errorf("the same entries under one key text %d bytes, want %d", got, want)

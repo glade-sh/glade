@@ -174,8 +174,8 @@ func componentAttributeDisplay(value vm.Value, typeName string, machine *vm.VM) 
 	}
 	if value.Kind == vm.ValueList {
 		elementType := strings.TrimSuffix(typeName, "[]")
-		items := make([]string, len(value.List))
-		for i, item := range value.List {
+		items := make([]string, len(value.Coll.GetList()))
+		for i, item := range value.Coll.GetList() {
 			items[i] = componentAttributeDisplay(item, elementType, machine)
 		}
 		return "[" + strings.Join(items, ", ") + "]"

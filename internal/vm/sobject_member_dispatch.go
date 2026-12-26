@@ -72,10 +72,12 @@ func listAppendSObjects(receiver Value, field string, args []Value, context stri
 	}
 	values := []Value{args[0]}
 	if args[0].Kind == ValueList {
-		values = args[0].List
+		values = args[0].Coll.GetList()
 	}
 	if receiver.Fields == nil {
 		receiver.Fields = make(map[string]Value)
+		// Only this holder has the mark yet, so the store must not be skipped.
+		receiver.searchNextTime()
 	}
 	list := receiver.Fields[field]
 	if list.Kind != ValueList {
@@ -86,7 +88,7 @@ func listAppendSObjects(receiver Value, field string, args []Value, context stri
 		if value.Kind != ValueObject || !listRelationshipSObjectValue(value) {
 			return Null, fmt.Errorf("%s expects SObject or List<SObject>", context)
 		}
-		list.List = append(list.List, value)
+		list.SetList(append(list.Coll.GetList(), value))
 	}
 	receiver.Fields[field] = list
 	return receiver, nil
@@ -184,7 +186,7 @@ func (vm *VM) sObjectFieldMapKeyIsChildRelationship(objectName, fieldName string
 	return false
 }
 func (vm *VM) sObjectFieldMapDirectValueMatchesKey(receiver Value, encodedKey, fieldName string) bool {
-	value, ok := receiver.Map[encodedKey]
+	value, ok := receiver.Coll.GetMap()[encodedKey]
 	if !ok {
 		return false
 	}
@@ -244,7 +246,7 @@ func (vm *VM) sObjectFieldMapCanonicalKeySet(value Value) (Value, bool) {
 	out.describeKeySetReadOnly = true
 	seen := map[string]bool{}
 	for _, rawKey := range orderedValueMapKeys(value) {
-		fieldName, ok := sObjectFieldMapCanonicalFieldName(value.Map[rawKey])
+		fieldName, ok := sObjectFieldMapCanonicalFieldName(value.Coll.GetMap()[rawKey])
 		if !ok {
 			continue
 		}
@@ -257,7 +259,7 @@ func (vm *VM) sObjectFieldMapCanonicalKeySet(value Value) (Value, bool) {
 			objectName, _ := sObjectFieldMapObjectName(value)
 			fieldName = vm.describeFieldNameOn(objectName, fieldName)
 		}
-		out.Set = append(out.Set, String(strings.ToLower(fieldName)))
+		out.SetSet(append(out.Coll.GetSet(), String(strings.ToLower(fieldName))))
 	}
 	// Writes through the key set reach the field map it came from
 	// (review_round9 ks_remove_effect, ks_clear_effect).
@@ -274,7 +276,7 @@ func sObjectFieldMapCanonicalValues(value Value) (Value, bool) {
 	out.Type = "List<Schema.SObjectField>"
 	seen := map[string]bool{}
 	for _, rawKey := range orderedValueMapKeys(value) {
-		item := value.Map[rawKey]
+		item := value.Coll.GetMap()[rawKey]
 		fieldName, ok := sObjectFieldMapCanonicalFieldName(item)
 		if !ok {
 			continue
@@ -284,7 +286,7 @@ func sObjectFieldMapCanonicalValues(value Value) (Value, bool) {
 			continue
 		}
 		seen[key] = true
-		out.List = append(out.List, item)
+		out.SetList(append(out.Coll.GetList(), item))
 	}
 	return out, true
 }
@@ -293,7 +295,7 @@ func sObjectFieldMapCanonicalSize(value Value) (int, bool) {
 		return 0, false
 	}
 	seen := map[string]bool{}
-	for _, item := range value.Map {
+	for _, item := range value.Coll.GetMap() {
 		fieldName, ok := sObjectFieldMapCanonicalFieldName(item)
 		if !ok {
 			continue
@@ -317,7 +319,7 @@ func fieldSetMapCanonicalKeySet(value Value) (Value, bool) {
 	out.Type = "Set<String>"
 	seen := map[string]bool{}
 	for _, rawKey := range orderedValueMapKeys(value) {
-		item := value.Map[rawKey]
+		item := value.Coll.GetMap()[rawKey]
 		name, ok := fieldSetMapQualifiedName(item)
 		if !ok {
 			continue
@@ -327,7 +329,7 @@ func fieldSetMapCanonicalKeySet(value Value) (Value, bool) {
 			continue
 		}
 		seen[name] = true
-		out.Set = append(out.Set, String(name))
+		out.SetSet(append(out.Coll.GetSet(), String(name)))
 	}
 	return out, true
 }
@@ -340,13 +342,13 @@ func fieldSetMapCanonicalValues(value Value) (Value, bool) {
 	out.Type = "List<Schema.FieldSet>"
 	seen := map[string]bool{}
 	for _, rawKey := range orderedValueMapKeys(value) {
-		item := value.Map[rawKey]
+		item := value.Coll.GetMap()[rawKey]
 		name, ok := fieldSetMapQualifiedName(item)
 		if !ok || seen[strings.ToLower(name)] {
 			continue
 		}
 		seen[strings.ToLower(name)] = true
-		out.List = append(out.List, item)
+		out.SetList(append(out.Coll.GetList(), item))
 	}
 	return out, true
 }
@@ -356,7 +358,7 @@ func fieldSetMapCanonicalSize(value Value) (int, bool) {
 		return 0, false
 	}
 	seen := map[string]bool{}
-	for _, item := range value.Map {
+	for _, item := range value.Coll.GetMap() {
 		name, ok := fieldSetMapQualifiedName(item)
 		if ok {
 			seen[strings.ToLower(name)] = true
@@ -463,7 +465,7 @@ func withConcreteSObjectListRuntime(records Value) Value {
 		objectName = elementType
 	}
 	if objectName == "" {
-		for _, item := range records.List {
+		for _, item := range records.Coll.GetList() {
 			if item.Kind != ValueObject {
 				continue
 			}
@@ -1103,7 +1105,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		added := make(map[string]struct{}, len(receiver.Fields))
 		omitNullCurrency := func(field string, value Value) bool {
 			if _, queried := receiver.Fields[sobjectQueriedFieldsField]; queried && !isTriggerSObject(receiver) {
-				if _, dmlView := receiver.Fields[sobjectDMLAccessibleField]; !dmlView && (value.Kind == ValueNull || value.Kind == ValueList && len(value.List) == 0) {
+				if _, dmlView := receiver.Fields[sobjectDMLAccessibleField]; !dmlView && (value.Kind == ValueNull || value.Kind == ValueList && len(value.Coll.GetList()) == 0) {
 					// An explicitly cleared nullable lookup remains populated on
 					// the queried caller. A selected null without a write does not.
 					if value.Kind == ValueNull && !isParentProjectionSObject(receiver) && isExplicitSObjectField(receiver, field) {
@@ -1135,16 +1137,17 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 				return
 			}
 			encoded := mapKey(String(field))
-			if _, exists := out.Map[encoded]; exists {
+			if _, exists := out.Coll.GetMap()[encoded]; exists {
 				return
 			}
 			if value.Kind == ValueList && value.Fields[jsonQueriedChildRelationshipField].Bool {
 				value.Fields = maps.Clone(value.Fields)
 				value.Fields[boxedChildProjectionCastField] = Bool(true)
+				value.searchNextTime()
 			}
-			out.Map[encoded] = value
-			out.MapKeys[encoded] = String(field)
-			out.MapOrder = append(out.MapOrder, encoded)
+			out.Coll.GetMap()[encoded] = value
+			out.Coll.GetMapKeys()[encoded] = String(field)
+			out.AddMapOrder(encoded)
 			added[strings.ToLower(field)] = struct{}{}
 		}
 		if projection := receiver.Fields[jsonSObjectQueryProjectionField]; projection.Bool {
@@ -1154,7 +1157,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 				}
 			}
 		}
-		for _, key := range receiver.Fields[sobjectPopulatedFieldsOrderField].List {
+		for _, key := range receiver.Fields[sobjectPopulatedFieldsOrderField].Coll.GetList() {
 			if value, ok := receiver.Fields[key.Text]; ok {
 				addField(key.Text, value, true)
 			}
@@ -1162,7 +1165,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		// Queried fields follow SELECT order; explicit writes and residual
 		// populated fields are appended by the existing paths below.
 		if selected, ok := receiver.Fields[sobjectQueriedFieldsField]; ok {
-			for _, key := range selected.MapOrder {
+			for _, key := range selected.Coll.GetMapOrder() {
 				if actual, value, ok := objectFieldValue(receiver, mapStoredKey(selected, key).String()); ok {
 					addField(actual, value, true)
 				}
@@ -1195,10 +1198,10 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if selected, ok := receiver.Fields[sobjectQueriedFieldsField]; ok && selected.Kind == ValueMap {
 			out.Fields = map[string]Value{sobjectPopulatedFieldsAliasContainsField: Bool(true)}
 			objectName := receiver.Type
-			if rawObject, ok := selected.Map[mapKey(String("object"))]; ok && rawObject.Kind == ValueString {
+			if rawObject, ok := selected.Coll.GetMap()[mapKey(String("object"))]; ok && rawObject.Kind == ValueString {
 				objectName = rawObject.Text
 			}
-			for _, key := range selected.MapKeys {
+			for _, key := range selected.Coll.GetMapKeys() {
 				if key.Kind != ValueString {
 					continue
 				}
@@ -1231,10 +1234,10 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 					continue
 				}
 				encoded := mapKey(String(field))
-				if _, exists := out.Map[encoded]; !exists {
-					out.Map[encoded] = value
-					out.MapKeys[encoded] = String(field)
-					out.MapOrder = append(out.MapOrder, encoded)
+				if _, exists := out.Coll.GetMap()[encoded]; !exists {
+					out.Coll.GetMap()[encoded] = value
+					out.Coll.GetMapKeys()[encoded] = String(field)
+					out.AddMapOrder(encoded)
 				}
 			}
 		}
@@ -1350,7 +1353,10 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			return cloned, true, nil
 		}
 		deep := len(args) > 1 && args[1].Bool
-		cloned := cloneSObjectValue(receiver, deep)
+		_, originalID, hasID := objectFieldValue(receiver, "Id")
+		source := receiver
+		source.sobjectClonedFromIdentifiedRecord = hasID && originalID.Kind != ValueNull
+		cloned := cloneSObjectValue(source, deep)
 		vm.markSObjectModifiedSinceQuery(&cloned)
 		if cloned.Fields == nil {
 			cloned.Fields = make(map[string]Value)
@@ -1362,8 +1368,6 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if !preserveID || !queried || dmlAccessibleSObject(receiver) {
 			vm.hydrateCloneRecordTypeID(receiver, &cloned)
 		}
-		_, originalID, hasID := objectFieldValue(receiver, "Id")
-		cloned.sobjectClonedFromIdentifiedRecord = hasID && originalID.Kind != ValueNull
 		sourceID := Null
 		if cloned.sobjectClonedFromIdentifiedRecord && !preserveID {
 			sourceID = cloneValue(originalID)
@@ -1519,10 +1523,10 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			if value.Kind != ValueList {
 				return Null, true, fmt.Errorf("SObject.getSObjects field %s is not a List", field)
 			}
-			if _, queried := receiver.Fields[sobjectQueriedFieldsField]; len(value.List) == 0 && (fieldTokenArg || queried) {
+			if _, queried := receiver.Fields[sobjectQueriedFieldsField]; len(value.Coll.GetList()) == 0 && (fieldTokenArg || queried) {
 				return Null, true, nil
 			}
-			return value, true, nil
+			return vm.childRowsRead(value), true, nil
 		}
 		_, value, ok := objectFieldValue(receiver, field)
 		if !ok || value.Kind == ValueNull {
@@ -1534,10 +1538,10 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if value.Kind != ValueList {
 			return Null, true, fmt.Errorf("SObject.getSObjects field %s is not a List", field)
 		}
-		if fieldTokenArg && len(value.List) == 0 {
+		if fieldTokenArg && len(value.Coll.GetList()) == 0 {
 			return Null, true, nil
 		}
-		return value, true, nil
+		return vm.childRowsRead(value), true, nil
 	default:
 		return Null, false, nil
 	}
@@ -1596,7 +1600,7 @@ func systemFieldDynamicPutReadOnly(field string) bool {
 // shallow clone is a new record whose relationship values retain their identity.
 func cloneSObjectValue(receiver Value, deep bool) Value {
 	if deep {
-		return cloneValue(receiver)
+		return deepCloneRecord(receiver)
 	}
 	cloned := receiver
 	cloned.Ref = newValueRef()

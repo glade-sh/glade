@@ -165,14 +165,14 @@ func datacloudDuplicateResultValue(result dml.DuplicateResult, find bool) Value 
 					item := Object("Datacloud.FieldDiff")
 					item.Fields["name"] = String(diff.Name)
 					item.Fields["difference"] = String(diff.Difference)
-					diffs.List = append(diffs.List, item)
+					diffs.SetList(append(diffs.Coll.GetList(), item))
 				}
 			}
 			matchRecord.Fields["fieldDiffs"] = diffs
-			records.List = append(records.List, matchRecord)
+			records.SetList(append(records.Coll.GetList(), matchRecord))
 		}
 		item.Fields["matchRecords"] = records
-		matches.List = append(matches.List, item)
+		matches.SetList(append(matches.Coll.GetList(), item))
 	}
 	value.Fields["matchResults"] = matches
 	return value
@@ -260,7 +260,7 @@ func (vm *VM) duplicateResultsForRecord(record storage.Record, object string, by
 func newDatacloudFindDuplicatesResultWith(duplicates []Value) Value {
 	result := newDatacloudFindDuplicatesResult()
 	list := result.Fields["duplicateResults"]
-	list.List = append(list.List, duplicates...)
+	list.SetList(append(list.Coll.GetList(), duplicates...))
 	result.Fields["duplicateResults"] = list
 	return result
 }
@@ -268,18 +268,18 @@ func newDatacloudFindDuplicatesResultWith(duplicates []Value) Value {
 // findDuplicates evaluates every row with the first row's object rules
 // (native ST05 evaluates a mixed list against the leading Lead rules).
 func (vm *VM) findDuplicates(args []Value) (Value, error) {
-	if len(args) == 1 && (args[0].Kind == ValueNull || args[0].Kind == ValueList && len(args[0].List) == 0) {
+	if len(args) == 1 && (args[0].Kind == ValueNull || args[0].Kind == ValueList && len(args[0].Coll.GetList()) == 0) {
 		return Null, newExceptionError("System.HandledException", findDuplicatesEmptyMessage)
 	}
 	if len(args) != 1 || args[0].Kind != ValueList {
 		return Null, fmt.Errorf("Datacloud.FindDuplicates.findDuplicates expects List<SObject>")
 	}
-	if len(args[0].List) > findDuplicatesBatchSize {
+	if len(args[0].Coll.GetList()) > findDuplicatesBatchSize {
 		return Null, newExceptionError("System.HandledException", findDuplicatesBatchMessage)
 	}
 	object := ""
-	records := make([]storage.Record, 0, len(args[0].List))
-	for _, row := range args[0].List {
+	records := make([]storage.Record, 0, len(args[0].Coll.GetList()))
+	for _, row := range args[0].Coll.GetList() {
 		if row.Kind == ValueNull {
 			return Null, newExceptionError("System.HandledException", findDuplicatesNullRowMessage)
 		}
@@ -313,7 +313,7 @@ func (vm *VM) findDuplicates(args []Value) (Value, error) {
 }
 
 func (vm *VM) findDuplicatesByIDs(args []Value) (Value, error) {
-	if len(args) == 1 && args[0].Kind == ValueList && len(args[0].List) > findDuplicatesBatchSize {
+	if len(args) == 1 && args[0].Kind == ValueList && len(args[0].Coll.GetList()) > findDuplicatesBatchSize {
 		return Null, newExceptionError("System.HandledException", findDuplicatesBatchMessage)
 	}
 	if len(args) != 1 || args[0].Kind != ValueList {
@@ -323,9 +323,9 @@ func (vm *VM) findDuplicatesByIDs(args []Value) (Value, error) {
 		record storage.Record
 		found  bool
 	}
-	rows := make([]stored, 0, len(args[0].List))
+	rows := make([]stored, 0, len(args[0].Coll.GetList()))
 	object := ""
-	for _, raw := range args[0].List {
+	for _, raw := range args[0].Coll.GetList() {
 		text, ok := idValueText(raw)
 		if !ok {
 			return Null, fmt.Errorf("Datacloud.FindDuplicatesByIds.findDuplicatesByIds expects List<Id>")

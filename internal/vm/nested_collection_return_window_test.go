@@ -36,7 +36,7 @@ func TestNestedCollectionReturnSkipsUnchangedReceiver(t *testing.T) {
 			if _, err := machine.callMethodWithReceiver(method, receiver, []Value{other}, &Result{}); err != nil {
 				t.Fatal(err)
 			}
-			if got := len(machine.Globals["other"].List); got != 2 {
+			if got := len(machine.Globals["other"].Coll.GetList()); got != 2 {
 				t.Fatalf("unrelated mutation lost: size=%d", got)
 			}
 			t.Logf("width=%d return precheck visits=%d", width, observer.visits)

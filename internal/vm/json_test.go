@@ -1592,13 +1592,13 @@ func TestTypedValueFromJSONResolvesNestedFieldTypes(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := value.Fields["rows"]
-	if rows.Kind != ValueList || len(rows.List) != 1 {
+	if rows.Kind != ValueList || len(rows.Coll.GetList()) != 1 {
 		t.Fatalf("rows = %#v", rows)
 	}
-	if got := rows.List[0].Type; got != "SampleDataMapping.Rows" {
+	if got := rows.Coll.GetList()[0].Type; got != "SampleDataMapping.Rows" {
 		t.Fatalf("row type = %q", got)
 	}
-	if got := rows.List[0].Fields["sfField"].Text; got != "Name" {
+	if got := rows.Coll.GetList()[0].Fields["sfField"].Text; got != "Name" {
 		t.Fatalf("sfField = %q", got)
 	}
 }
@@ -1647,10 +1647,10 @@ func TestTypedValueFromJSONResolvesNamespacedInnerSObjectWrapperFields(t *testin
 		t.Fatal(err)
 	}
 	items := value.Fields["CartItems"]
-	if items.Kind != ValueList || len(items.List) != 1 {
+	if items.Kind != ValueList || len(items.Coll.GetList()) != 1 {
 		t.Fatalf("CartItems = %#v", items)
 	}
-	wrapper := items.List[0]
+	wrapper := items.Coll.GetList()[0]
 	cartItem := wrapper.Fields["CartItem"]
 	if cartItem.Kind != ValueObject || cartItem.Type != "CartItem__c" {
 		t.Fatalf("CartItem = %#v", cartItem)

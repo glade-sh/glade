@@ -30,7 +30,7 @@ func TestFlowInterviewResultsKeepOneOrder(t *testing.T) {
 		values := machine.flowInterviewOutputValue(output)
 		var got []string
 		for _, key := range orderedValueMapKeys(values) {
-			got = append(got, values.MapKeys[key].Text)
+			got = append(got, values.Coll.GetMapKeys()[key].Text)
 		}
 		if !slices.Equal(got, want) {
 			t.Fatalf("results = %v, want %v", got, want)
@@ -111,7 +111,9 @@ func TestFlowInterviewFindsTheVariableSetLast(t *testing.T) {
 			values := Map()
 			for _, name := range []string{"result", "Result", "resulT"} {
 				key := mapKey(String(name))
-				values.Map[key], values.MapKeys[key], values.MapOrder = String(name), String(name), append(values.MapOrder, key)
+				values.Coll.GetMap()[key] = String(name)
+				values.Coll.GetMapKeys()[key] = String(name)
+				values.SetMapOrder(append(values.Coll.GetMapOrder(), key))
 			}
 			interview.Fields[field] = values
 			value, _, _, handled, err := machine.callPlatformObjectMember(interview, "getVariableValue", []Value{String("RESULT")}, &Result{})

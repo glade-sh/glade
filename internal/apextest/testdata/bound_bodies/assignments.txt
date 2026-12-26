@@ -1,0 +1,80 @@
+### compound_local
+Integer i = 10; i += 5; i -= 3; i *= 4; i /= 5; i <<= 2; i >>= 1; i |= 8; i &= 13; i ^= 3; Long l = 10L; l += 5; l *= 3; l /= 4; l -= 1; l <<= 3; Decimal d = 1.5; d += 1; d *= 2; d /= 4; d -= 0.25; Double f = 1; f += 0.5; f *= 3; String s = 'a'; s += 'b'; s += 1; s += null; s += 2.50; s += true; Boolean b = true; b &= false; b |= true; b ^= true;
+return i + ' ' + l + ' ' + d + ' ' + f + ' ' + s + ' ' + b;
+### compound_int_long
+Integer i = 5; Long l = 7; l += i; l++; i += 1; Long m = l + i; i = i + 1; l = l + 1; i++; i--; ++i; --i;
+return '' + i + l + m + K.k(l) + K.k(m) + K.k(i);
+### compound_field
+Box h = Box.full(); h.i += 5; h.i++; ++h.i; h.i--; h.l += 2; h.l++; h.d += 1; h.d *= 1.5; h.f += 1; h.s += 'x'; h.s += 1; h.next.i -= 5; h.next.i++; h.set5++; h.set5 *= 3; h.auto += 1; h.auto++;
+return '' + h.i + h.l + h.d + h.f + h.s + h.next.i + h.set5 + h.auto + K.k(h.l);
+### compound_static
+Box h = Box.full(); Box.si += 5; Box.si++; ++Box.si; Box.sl += 1; Box.sl++; Box.sd += 0.5; Box.ss += 'x'; Box.ss += 1; Box.sints[0] += 1; Box.sints[1]++; Box.sprop += 1; Box.sprop++;
+return '' + Box.si + Box.sl + Box.sd + Box.ss + Box.sints + Box.sprop + Env.said();
+### compound_property
+Box h = Box.full(); h.half += 1; h.half++; Integer x = h.half++; Integer y = ++h.half; h.text += 'x'; h.text = 'set'; h.text += 'y';
+return '' + x + y + h.half + h.text + Env.said();
+### compound_elements
+List<Integer> a = new List<Integer>{ 1, 2, 3 }; a[0] += 5; a[1]++; ++a[2]; a[a[0] - 6] *= 2; Integer i = 0; a[i++] += 100; a[i] -= 1; List<String> s = new List<String>{ 'x' }; s[0] += 'y'; s[0] += 1; Integer[][] g = new Integer[][]{ new Integer[]{ 1, 2 }, new Integer[]{ 3 } }; g[0][1] += 5; g[1][0]++; Map<String, List<Integer>> m = new Map<String, List<Integer>>{ 'k' => a }; m.get('k')[2] += 7; m.get('k')[2]++; List<Box> b = new List<Box>{ new Box() }; b[0].i = 3; b[0].i += 4; b[0].i++; Decimal[] d = new Decimal[]{ 1.5 }; d[0] += 1; d[0]++;
+return '' + a + i + s + g + m + b[0].i + d;
+### compound_record
+Account a = new Account(Name = 'n', NumberOfEmployees = 5, AnnualRevenue = 10.5); a.Name += 'x'; a.NumberOfEmployees += 2; a.NumberOfEmployees++; a.AnnualRevenue += 1; a.AnnualRevenue *= 2; Account b = a; b.Name += 'y'; a.Description = a.Name + 1;
+return a.Name + a.NumberOfEmployees + a.AnnualRevenue + b.Description + K.k(a.NumberOfEmployees) + K.k(a.AnnualRevenue) + K.k(a.Description) + K.k(a.Website);
+### consumed_increment
+Integer i = 5; Integer a = i++; Integer b = ++i; Integer c = i-- - --i; Integer d = i++ + i++; Integer e = -i++; Long l = 5L; Long m = l++; Long n = --l; Box h = Box.full(); Integer p = h.i++; Integer q = ++h.i; Integer r = h.next.i--; Integer s = Box.si++; Integer t = --Box.si; Decimal u = 1.5; Decimal v = u++; Decimal w = ++u;
+return a + ' ' + b + ' ' + c + ' ' + d + ' ' + e + ' ' + i + ' ' + m + ' ' + n + ' ' + l + ' ' + p + ' ' + q + ' ' + r + ' ' + s + ' ' + t + ' ' + v + ' ' + w;
+### self_increment
+Integer i = 3; i = i++; Integer j = 3; j = ++j + j++; Integer k = 2; k += k++ + k; Integer m = 1; m = m + (m = 5) + m; Integer n = 1; n += (n = 7);
+return i + ' ' + j + ' ' + k + ' ' + m + ' ' + n;
+### chained_assign
+Integer a; Integer b; Integer c = 1; a = b = c = 9; Box x = new Box(); Box y; y = x; x.next = y = new Box(); x.i = y.i = 4; Long l; Decimal d; d = l = 5; String s; if ((s = 'q') != null) { s += '!'; } Integer t = (a = 3) + a;
+return '' + a + b + c + (x.next === y) + x.i + y.i + d + l + s + t + K.k(d);
+### assign_in_condition
+Integer i = 0; Integer x; String out = ''; while ((x = Env.tick()) < 4) { out += x; } Boolean f; if (f = true) { out += f; } do { i++; } while ((x = i * 2) < 7); for (Integer k = 0; (x = k) < 3; k++) { out += x; }
+return out + x + i + Env.said();
+### array_shift
+Integer[] a = new Integer[]{ 1, 2, 3, 4 }; Integer i = 0; a[i++] = a[i++]; a[i] = i = 3; a[Env.tick() - 1] = Env.tick(); 
+return '' + a + i + Env.said();
+### eval_order_calls
+Box h = Box.full(); Env.said(); Integer x = Env.tick('a') + Env.tick('b') * Env.tick('c'); h.i = Env.tick('d'); Env.same(h).i = Env.tick('e'); h.ints[Env.tick('f') - 6] = Env.tick('g'); Boolean b = Env.no('h') && Env.yes('i') || Env.yes('j') || Env.no('k'); Boolean c = Env.yes('l') & Env.no('m') | Env.yes('n'); String s = Env.yes('o') ? 'y' + Env.tick('p') : 'n' + Env.tick('q');
+return x + ' ' + h.i + h.ints + b + c + s + Env.said();
+### eval_order_null_receiver
+Box n; Env.said(); try { n.i = Env.tick('v'); } catch (Exception e) { Env.log.add(e.getMessage()); } try { Env.none().i = Env.tick('w'); } catch (Exception e) { Env.log.add(e.getMessage()); } try { n.name().substring(Env.tick('x')); } catch (Exception e) { Env.log.add(e.getMessage()); } List<Integer> l; try { l.add(Env.tick('y')); } catch (Exception e) { Env.log.add(e.getMessage()); } try { l[Env.tick('z')] = Env.tick('zz'); } catch (Exception e) { Env.log.add(e.getMessage()); } String s; try { s.substring(Env.tick('s')); } catch (Exception e) { Env.log.add(e.getMessage()); } try { Env.none().next.i = 5; } catch (Exception e) { Env.log.add(e.getMessage()); }
+return Env.said();
+### short_circuit_null
+Boolean n; String out = ''; Env.said(); try { if (n && Env.yes('a')) { out += 1; } } catch (Exception e) { out += Env.fault(e); } try { if (Env.no('b') && n) { out += 2; } else { out += 3; } } catch (Exception e) { out += Env.fault(e); } try { if (Env.yes('c') || n) { out += 4; } } catch (Exception e) { out += Env.fault(e); } try { if (Env.no('d') || n) { out += 5; } } catch (Exception e) { out += Env.fault(e); } try { Boolean r = Env.yes('e') && n; out += r; } catch (Exception e) { out += Env.fault(e); } try { Boolean r = !n; } catch (Exception e) { out += Env.fault(e); } try { out += n ? 'a' : 'b'; } catch (Exception e) { out += Env.fault(e); } try { while (n) { out += 6; } } catch (Exception e) { out += Env.fault(e); } try { out += (n & true); } catch (Exception e) { out += Env.fault(e); }
+return out + Env.said();
+### lane_fallback_once
+List<Integer> l = new List<Integer>{ 1, null, 3 }; Integer x = 2; Integer n; String out = ''; Env.said();
+if (l.size() > 2 && l[0] == Env.tick()) { out += 'a'; } if (l[1] == null && l[Env.tick()] == 3) { out += 'b'; } if (x > 1 && (n == null || n > Env.tick())) { out += 'c'; } Integer y = l[0] + l[2] + Env.tick(); Integer z = (l[1] == null ? Env.tick() : l[1]) + x;
+return out + y + z + Env.said();
+### lane_null_arith
+List<Integer> l = new List<Integer>{ 1, null }; Integer n; String out = ''; for (Integer i = 0; i < 2; i++) { try { Integer v = l[i] + 1; out += v; } catch (Exception e) { out += Env.fault(e); } try { Integer v = i * n; } catch (Exception e) { out += Env.fault(e); } try { n++; } catch (Exception e) { out += Env.fault(e); } try { Integer v = -l[1]; } catch (Exception e) { out += Env.fault(e); } try { n += 1; } catch (Exception e) { out += Env.fault(e); } try { Long q; q += 1; } catch (Exception e) { out += Env.fault(e); } try { Decimal q; q = q + 1; } catch (Exception e) { out += Env.fault(e); } try { Integer q = 5 / i; out += q; } catch (Exception e) { out += Env.fault(e); } try { Decimal q = 5.0 / i; out += q; } catch (Exception e) { out += Env.fault(e); } try { Integer q = Math.mod(5, i); out += q; } catch (Exception e) { out += Env.fault(e); } }
+return out;
+### uninitialized
+Integer x; String s; List<Integer> l; Boolean c = false; if (c) { x = 1; } String out = '' + x + s + l; for (Integer i = 0; i < 2; i++) { Integer y; out += y; y = i; out += y; String t; t += 'x'; out += t; } Integer a, b = 2, d; out += '' + a + b + d; a = b; out += a;
+return out;
+### loop_var_write
+String out = ''; for (Integer i = 0; i < 10; i++) { i += 2; out += i; } for (String s : new List<String>{ 'a', 'b' }) { s += 'x'; out += s; } List<Box> bs = new List<Box>{ new Box(), new Box() }; for (Box b : bs) { b.i = 1; b = new Box(); b.i = 2; } for (Box b : bs) { out += b.i; } List<Integer> ns = new List<Integer>{ 1, 2 }; for (Integer n : ns) { n = n * 5; out += n; } for (Integer i = 0, j = 10; i < j; i++) { j--; out += i + j; }
+return out + ns;
+### null_assign
+Box h = Box.full(); h.i = null; h.s = null; h.strs = null; h.next = null; h.o = null; Box.si = null; Box.sints = null; h.acc.Name = null; h.half = null; h.set5 = null; Integer q = h.set5;
+return '' + h.i + h.s + h.strs + h.next + h.o + Box.si + Box.sints + h.acc.Name + h.half + h.set5 + q + (h.i == null) + (h.strs == null) + Env.said();
+### missing_slots
+members:
+	Integer a; Integer b = 4; String c; List<String> d; Integer e { get; set; } Boolean f = false; Boolean g; Object z;
+	String show() { return '' + a + b + c + d + e + f + g + z + (a == null) + K.k(a) + K.k(c) + K.k(d) + K.k(e) + K.k(z) + K.k(this.c) + K.k(this.z); }
+---
+SELF q = new SELF(); String out = q.show(); q.a = 1; q.c = 'c'; q.d = new List<String>(); q.e = 2; q.g = true; q.z = 'z'; return out + q.show() + q.a + q.e + q.b;
+### final_values
+members:
+	static final Integer LIMIT_A = 5; static final List<String> NAMES = new List<String>{ 'a' }; final Integer own; static final Integer BLOCK; static { BLOCK = 9; } final String later;
+	SELF(Integer v) { own = v; if (v > 1) { later = 'l' + v; } else { this.later = null; } }
+	SELF() { this(3); }
+---
+SELF q = new SELF(); SELF r = new SELF(1); final Integer loc = 4; final List<Integer> fl = new List<Integer>(); fl.add(loc); NAMES.add('b');
+return '' + LIMIT_A + NAMES + q.own + BLOCK + q.later + r.own + r.later + loc + fl + (LIMIT_A * 2) + SELF.LIMIT_A;
+### final_twice
+members:
+	final Integer own; SELF() { own = 1; } void again() { try { twice(); } catch (Exception e) { Env.log.add('caught'); } } void twice() { SELF.touch(this); } static void touch(SELF s) { Env.log.add('' + s.own); }
+---
+SELF q = new SELF(); q.again(); return '' + q.own + Env.said();

@@ -55,7 +55,10 @@ func WriteGitHubAnnotations(w io.Writer, run Run) error {
 			}
 		}
 	}
-	return writeExcludedClassAnnotations(w, run.ExcludedClasses)
+	if err := writeExcludedClassAnnotations(w, run.ExcludedClasses); err != nil {
+		return err
+	}
+	return writeNotRunAnnotations(w, run.NotRun)
 }
 
 // writeExcludedClassAnnotations annotates each class the compile gate
@@ -102,6 +105,9 @@ func WriteHTML(w io.Writer, run Run, opts HTMLReportOptions) error {
 		excludedSummary = fmt.Sprintf("<span>%d excluded</span>", summary.ExcludedClasses)
 	}
 	if _, err := fmt.Fprintf(w, "<main><h1>%s</h1><section class=\"summary\"><span>%d total</span><span>%d passed</span><span>%d failed</span><span>%d errors</span><span>%d unsupported</span>%s</section>\n", html.EscapeString(title), summary.Total, summary.Passed, summary.Failed, summary.Errors, summary.Unsupported, excludedSummary); err != nil {
+		return err
+	}
+	if err := writeHTMLNotRun(w, run.NotRun); err != nil {
 		return err
 	}
 	if err := writeHTMLExcludedClasses(w, run.ExcludedClasses); err != nil {

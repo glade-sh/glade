@@ -35,15 +35,20 @@ func TestHeapBoundKeepsItsRunAcrossNativeWrites(t *testing.T) {
 func TestHeapStaticFieldsAreListedOnce(t *testing.T) {
 	defer vm.SetHeapFullWalkVerification(false, false)()
 	index := heapBoundIndex(t)
-	defer vm.SetHeapBoundForTest("fast", false, 0)()
-	lines := heapBoundProjectRun(index, "HeapStaticFieldsTest")
-	for _, line := range lines {
-		if !strings.HasSuffix(line, " pass") {
-			t.Error(line)
+	for _, bound := range []bool{false, true} {
+		restoreTier, restoreBound := vm.SetBoundTier(bound), vm.SetHeapBoundForTest("fast", false, 0)
+		lines := heapBoundProjectRun(index, "HeapStaticFieldsTest")
+		for _, line := range lines {
+			if !strings.HasSuffix(line, " pass") {
+				t.Error(line)
+			}
 		}
-	}
-	skipped, _, _ := vm.HeapBoundCountsForTest()
-	if lists := vm.HeapStaticListsForTest(); skipped < 1000 || lists > 3*len(lines) {
-		t.Errorf("%d methods: %d statement checks skipped, static fields listed %d times", len(lines), skipped, lists)
+		skipped, _, _ := vm.HeapBoundCountsForTest()
+		// A bound body has no check after a statement that cannot grow the heap.
+		if lists := vm.HeapStaticListsForTest(); skipped < 1000 && !bound || lists > 3*len(lines) {
+			t.Errorf("bound %t, %d methods: %d statement checks skipped, static fields listed %d times", bound, len(lines), skipped, lists)
+		}
+		restoreBound()
+		restoreTier()
 	}
 }

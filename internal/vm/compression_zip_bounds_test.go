@@ -119,17 +119,17 @@ func TestCompressionZipReaderPreservesZIP64Archive(t *testing.T) {
 
 func assertCompressionZipReadFixture(t *testing.T, entries, names Value) {
 	t.Helper()
-	if len(entries.List) != 2 || len(names.List) != 2 {
-		t.Fatalf("entries = %d, names = %d, want two entries and names", len(entries.List), len(names.List))
+	if len(entries.Coll.GetList()) != 2 || len(names.Coll.GetList()) != 2 {
+		t.Fatalf("entries = %d, names = %d, want two entries and names", len(entries.Coll.GetList()), len(names.Coll.GetList()))
 	}
 	for i, want := range []struct{ name, content string }{
 		{"stored.txt", "alpha"},
 		{"deflated.txt", "bravo"},
 	} {
-		if got := names.List[i].String(); got != want.name {
+		if got := names.Coll.GetList()[i].String(); got != want.name {
 			t.Fatalf("entry %d name = %q, want %q", i, got, want.name)
 		}
-		if got := blobText(compressionZipEntryContent(entries.List[i])); got != want.content {
+		if got := blobText(compressionZipEntryContent(entries.Coll.GetList()[i])); got != want.content {
 			t.Fatalf("entry %d content = %q, want %q", i, got, want.content)
 		}
 	}
@@ -294,7 +294,7 @@ func TestCompressionZipExactHeapLimitBoundary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("entry of exactly the heap threshold: %v", err)
 	}
-	if got := len(blobText(compressionZipEntryContent(entries.List[0]))); got != nativeHeapThreshold {
+	if got := len(blobText(compressionZipEntryContent(entries.Coll.GetList()[0]))); got != nativeHeapThreshold {
 		t.Fatalf("content = %d bytes, want %d", got, nativeHeapThreshold)
 	}
 	zipLimitException(t, deflateZerosArchive(t, nativeHeapThreshold+1))
@@ -326,8 +326,8 @@ func TestCompressionZipProductionAllowsClassicEntryCount(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, _, err := readCompressionZipEntries(archive)
-	if err != nil || len(got.List) != len(entries) {
-		t.Fatalf("read %d entries, %v; want %d", len(got.List), err, len(entries))
+	if err != nil || len(got.Coll.GetList()) != len(entries) {
+		t.Fatalf("read %d entries, %v; want %d", len(got.Coll.GetList()), err, len(entries))
 	}
 }
 
@@ -379,13 +379,13 @@ func TestCompressionZipReaderHonorsZIP64ExtraField(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(names.List) != 1 || blobText(compressionZipEntryContent(entries.List[0])) != "bravo" {
-		t.Fatalf("ZIP64 extra entry read as %v", names.List)
+	if len(names.Coll.GetList()) != 1 || blobText(compressionZipEntryContent(entries.Coll.GetList()[0])) != "bravo" {
+		t.Fatalf("ZIP64 extra entry read as %v", names.Coll.GetList())
 	}
-	if got := entries.List[0].Fields["compressedSize"].Int; uint64(got) != realCompressed {
+	if got := entries.Coll.GetList()[0].Fields["compressedSize"].Int; uint64(got) != realCompressed {
 		t.Fatalf("compressedSize = %d, want %d", got, realCompressed)
 	}
-	if got := entries.List[0].Fields["uncompressedSize"].Int; uint64(got) != realUncompressed {
+	if got := entries.Coll.GetList()[0].Fields["uncompressedSize"].Int; uint64(got) != realUncompressed {
 		t.Fatalf("uncompressedSize = %d, want %d", got, realUncompressed)
 	}
 }
@@ -398,7 +398,7 @@ func TestCompressionZipReaderToleratesOversizedDeclaredCompressedSize(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := blobText(compressionZipEntryContent(entries.List[0])); got != "bravo" {
+	if got := blobText(compressionZipEntryContent(entries.Coll.GetList()[0])); got != "bravo" {
 		t.Fatalf("content = %q, want bravo", got)
 	}
 }
@@ -488,10 +488,10 @@ func TestCompressionZipOverlappingDeflateInputIsBounded(t *testing.T) {
 		archiveBytes: members * len(payload), metadataBytes: 8 << 10, entries: members, entryBytes: 5, expandedBytes: 5,
 	}
 	entries, _, err := readCompressionZipEntriesWithLimits(archive, limits)
-	if err != nil || len(entries.List) != members {
-		t.Fatalf("input at the bound: %d entries, %v", len(entries.List), err)
+	if err != nil || len(entries.Coll.GetList()) != members {
+		t.Fatalf("input at the bound: %d entries, %v", len(entries.Coll.GetList()), err)
 	}
-	for _, entry := range entries.List {
+	for _, entry := range entries.Coll.GetList() {
 		if content, err := compressionZipReadContent(entry); err != nil || blobText(content) != "" {
 			t.Fatalf("content = %q, %v; want empty", blobText(content), err)
 		}
@@ -525,8 +525,8 @@ func TestCompressionZipMetadataHeavyArchiveAtCapOpens(t *testing.T) {
 	entries, _, err := readCompressionZipEntriesWithLimits(archive, compressionZipReadLimits{
 		archiveBytes: len(archive), metadataBytes: len(archive), entries: members, entryBytes: 1, expandedBytes: 1,
 	})
-	if err != nil || len(entries.List) != members {
-		t.Fatalf("read %d entries, %v; want %d", len(entries.List), err, members)
+	if err != nil || len(entries.Coll.GetList()) != members {
+		t.Fatalf("read %d entries, %v; want %d", len(entries.Coll.GetList()), err, members)
 	}
 }
 
@@ -772,7 +772,7 @@ func TestCompressionZipAllowsMaximalClassicDirectoryWithLongMetadata(t *testing.
 		t.Fatalf("fixture directory = %d bytes, archive = %d bytes", directory.Len(), len(archive))
 	}
 	got, names, err := readCompressionZipEntries(archive)
-	if err != nil || len(got.List) != count || len(names.List) != count {
-		t.Fatalf("read %d entries, %v; want %d", len(got.List), err, count)
+	if err != nil || len(got.Coll.GetList()) != count || len(names.Coll.GetList()) != count {
+		t.Fatalf("read %d entries, %v; want %d", len(got.Coll.GetList()), err, count)
 	}
 }

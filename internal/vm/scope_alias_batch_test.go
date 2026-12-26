@@ -265,46 +265,46 @@ func assertTask31MethodReturnFixture(tb testing.TB, prepared task31PreparedMetho
 	assertTask31Control(tb, objectRoot.Fields["Control"], "object-control")
 
 	listRoot := fixture.scope["list"]
-	if len(listRoot.List) != 3 {
+	if len(listRoot.Coll.GetList()) != 3 {
 		tb.Fatalf("list root = %#v, want receiver, parameter, and control", listRoot)
 	}
-	assertTask31Alias(tb, listRoot.List[0], fixture.receiverRef, "pkg.AliasReceiver", "receiver-updated")
-	assertTask31Alias(tb, listRoot.List[1], fixture.parameterRef, "pkg.AliasParameter", "parameter-updated")
-	assertTask31Control(tb, listRoot.List[2], "list-control")
+	assertTask31Alias(tb, listRoot.Coll.GetList()[0], fixture.receiverRef, "pkg.AliasReceiver", "receiver-updated")
+	assertTask31Alias(tb, listRoot.Coll.GetList()[1], fixture.parameterRef, "pkg.AliasParameter", "parameter-updated")
+	assertTask31Control(tb, listRoot.Coll.GetList()[2], "list-control")
 
 	setRoot := fixture.scope["set"]
-	if len(setRoot.Set) != 3 {
+	if len(setRoot.Coll.GetSet()) != 3 {
 		tb.Fatalf("set root = %#v, want exactly receiver, parameter, and control", setRoot)
 	}
-	assertTask31AliasByRef(tb, setRoot.Set, fixture.receiverRef, "pkg.AliasReceiver", "receiver-updated")
-	assertTask31AliasByRef(tb, setRoot.Set, fixture.parameterRef, "pkg.AliasParameter", "parameter-updated")
-	assertTask31ControlInSet(tb, setRoot.Set, "set-control")
+	assertTask31AliasByRef(tb, setRoot.Coll.GetSet(), fixture.receiverRef, "pkg.AliasReceiver", "receiver-updated")
+	assertTask31AliasByRef(tb, setRoot.Coll.GetSet(), fixture.parameterRef, "pkg.AliasParameter", "parameter-updated")
+	assertTask31ControlInSet(tb, setRoot.Coll.GetSet(), "set-control")
 
 	mapValues := fixture.scope["mapValues"]
-	if len(mapValues.Map) != 3 || len(mapValues.MapKeys) != 3 {
-		tb.Fatalf("map-value entries = values:%#v keys:%#v, want exactly three", mapValues.Map, mapValues.MapKeys)
+	if len(mapValues.Coll.GetMap()) != 3 || len(mapValues.Coll.GetMapKeys()) != 3 {
+		tb.Fatalf("map-value entries = values:%#v keys:%#v, want exactly three", mapValues.Coll.GetMap(), mapValues.Coll.GetMapKeys())
 	}
-	assertTask31Alias(tb, mapValues.Map[mapKey(String("receiver"))], fixture.receiverRef, "pkg.AliasReceiver", "receiver-updated")
-	assertTask31Alias(tb, mapValues.Map[mapKey(String("parameter"))], fixture.parameterRef, "pkg.AliasParameter", "parameter-updated")
-	assertTask31Control(tb, mapValues.Map[mapKey(String("control"))], "map-value-control")
-	if !reflect.DeepEqual(mapValues.MapOrder, fixture.mapValueOrder) {
-		tb.Fatalf("map-value order = %#v, want %#v", mapValues.MapOrder, fixture.mapValueOrder)
+	assertTask31Alias(tb, mapValues.Coll.GetMap()[mapKey(String("receiver"))], fixture.receiverRef, "pkg.AliasReceiver", "receiver-updated")
+	assertTask31Alias(tb, mapValues.Coll.GetMap()[mapKey(String("parameter"))], fixture.parameterRef, "pkg.AliasParameter", "parameter-updated")
+	assertTask31Control(tb, mapValues.Coll.GetMap()[mapKey(String("control"))], "map-value-control")
+	if !reflect.DeepEqual(mapValues.Coll.GetMapOrder(), fixture.mapValueOrder) {
+		tb.Fatalf("map-value order = %#v, want %#v", mapValues.Coll.GetMapOrder(), fixture.mapValueOrder)
 	}
 
 	mapKeys := fixture.scope["mapKeys"]
-	if len(mapKeys.Map) != 3 || len(mapKeys.MapKeys) != 3 {
-		tb.Fatalf("map-key entries = values:%#v keys:%#v, want exactly three", mapKeys.Map, mapKeys.MapKeys)
+	if len(mapKeys.Coll.GetMap()) != 3 || len(mapKeys.Coll.GetMapKeys()) != 3 {
+		tb.Fatalf("map-key entries = values:%#v keys:%#v, want exactly three", mapKeys.Coll.GetMap(), mapKeys.Coll.GetMapKeys())
 	}
-	assertTask31Alias(tb, mapKeys.MapKeys[fixture.receiverMapKey], fixture.receiverRef, "pkg.AliasReceiver", "receiver-updated")
-	assertTask31Alias(tb, mapKeys.MapKeys[fixture.parameterMapKey], fixture.parameterRef, "pkg.AliasParameter", "parameter-updated")
-	if mapKeys.Map[fixture.receiverMapKey].Text != "receiver-value" || mapKeys.Map[fixture.parameterMapKey].Text != "parameter-value" {
-		tb.Fatalf("map values changed while propagating key aliases: %#v", mapKeys.Map)
+	assertTask31Alias(tb, mapKeys.Coll.GetMapKeys()[fixture.receiverMapKey], fixture.receiverRef, "pkg.AliasReceiver", "receiver-updated")
+	assertTask31Alias(tb, mapKeys.Coll.GetMapKeys()[fixture.parameterMapKey], fixture.parameterRef, "pkg.AliasParameter", "parameter-updated")
+	if mapKeys.Coll.GetMap()[fixture.receiverMapKey].Text != "receiver-value" || mapKeys.Coll.GetMap()[fixture.parameterMapKey].Text != "parameter-value" {
+		tb.Fatalf("map values changed while propagating key aliases: %#v", mapKeys.Coll.GetMap())
 	}
 	controlMapKey := mapKey(String("control-key"))
-	assertTask31Control(tb, mapKeys.Map[controlMapKey], "map-key-control")
-	assertTask31Control(tb, mapKeys.MapKeys[controlMapKey], "control-key")
-	if !reflect.DeepEqual(mapKeys.MapOrder, fixture.mapKeyOrder) {
-		tb.Fatalf("map-key order = %#v, want %#v", mapKeys.MapOrder, fixture.mapKeyOrder)
+	assertTask31Control(tb, mapKeys.Coll.GetMap()[controlMapKey], "map-key-control")
+	assertTask31Control(tb, mapKeys.Coll.GetMapKeys()[controlMapKey], "control-key")
+	if !reflect.DeepEqual(mapKeys.Coll.GetMapOrder(), fixture.mapKeyOrder) {
+		tb.Fatalf("map-key order = %#v, want %#v", mapKeys.Coll.GetMapOrder(), fixture.mapKeyOrder)
 	}
 
 	sharedLeft := fixture.scope["sharedLeft"]
@@ -432,27 +432,27 @@ func newTask31CallerScope(receiver, parameter Value) task31MethodReturnFixture {
 	mapValues.Type = "Map<String,Object>"
 	receiverValueKey := mapKey(String("receiver"))
 	parameterValueKey := mapKey(String("parameter"))
-	mapValues.Map[receiverValueKey] = receiver
-	mapValues.MapKeys[receiverValueKey] = String("receiver")
-	mapValues.Map[parameterValueKey] = parameter
-	mapValues.MapKeys[parameterValueKey] = String("parameter")
+	mapValues.Coll.GetMap()[receiverValueKey] = receiver
+	mapValues.Coll.GetMapKeys()[receiverValueKey] = String("receiver")
+	mapValues.Coll.GetMap()[parameterValueKey] = parameter
+	mapValues.Coll.GetMapKeys()[parameterValueKey] = String("parameter")
 	controlValueKey := mapKey(String("control"))
-	mapValues.Map[controlValueKey] = String("map-value-control")
-	mapValues.MapKeys[controlValueKey] = String("control")
-	mapValues.MapOrder = []string{receiverValueKey, parameterValueKey, controlValueKey}
+	mapValues.Coll.GetMap()[controlValueKey] = String("map-value-control")
+	mapValues.Coll.GetMapKeys()[controlValueKey] = String("control")
+	mapValues.SetMapOrder([]string{receiverValueKey, parameterValueKey, controlValueKey})
 
 	mapKeys := Map()
 	mapKeys.Type = "Map<Object,String>"
 	receiverMapKey := mapKey(receiver)
 	parameterMapKey := mapKey(parameter)
-	mapKeys.Map[receiverMapKey] = String("receiver-value")
-	mapKeys.MapKeys[receiverMapKey] = receiver
-	mapKeys.Map[parameterMapKey] = String("parameter-value")
-	mapKeys.MapKeys[parameterMapKey] = parameter
+	mapKeys.Coll.GetMap()[receiverMapKey] = String("receiver-value")
+	mapKeys.Coll.GetMapKeys()[receiverMapKey] = receiver
+	mapKeys.Coll.GetMap()[parameterMapKey] = String("parameter-value")
+	mapKeys.Coll.GetMapKeys()[parameterMapKey] = parameter
 	controlMapKey := mapKey(String("control-key"))
-	mapKeys.Map[controlMapKey] = String("map-key-control")
-	mapKeys.MapKeys[controlMapKey] = String("control-key")
-	mapKeys.MapOrder = []string{receiverMapKey, parameterMapKey, controlMapKey}
+	mapKeys.Coll.GetMap()[controlMapKey] = String("map-key-control")
+	mapKeys.Coll.GetMapKeys()[controlMapKey] = String("control-key")
+	mapKeys.SetMapOrder([]string{receiverMapKey, parameterMapKey, controlMapKey})
 
 	shared := Object("pkg.SharedAliasEnvelope")
 	shared.Fields["Receiver"] = receiver
@@ -473,8 +473,8 @@ func newTask31CallerScope(receiver, parameter Value) task31MethodReturnFixture {
 		parameterRef:    parameter.Ref,
 		receiverMapKey:  receiverMapKey,
 		parameterMapKey: parameterMapKey,
-		mapValueOrder:   append([]string(nil), mapValues.MapOrder...),
-		mapKeyOrder:     append([]string(nil), mapKeys.MapOrder...),
+		mapValueOrder:   append([]string(nil), mapValues.Coll.GetMapOrder()...),
+		mapKeyOrder:     append([]string(nil), mapKeys.Coll.GetMapOrder()...),
 		receiverSource:  cloneValuePreserveRefs(receiver),
 		parameterSource: cloneValuePreserveRefs(parameter),
 	}

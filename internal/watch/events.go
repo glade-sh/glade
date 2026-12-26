@@ -1,6 +1,10 @@
 package watch
 
-import "time"
+import (
+	"time"
+
+	"github.com/glade-sh/glade/internal/testreport"
+)
 
 type EventType string
 
@@ -89,6 +93,10 @@ type RunSummary struct {
 	CompileErrors int  `json:"compileErrors"`
 	Unsupported   int  `json:"unsupported"`
 	PassedAll     bool `json:"passedAll"`
+	// ExcludedClasses and NotRun name what the run left out: classes and
+	// triggers that do not compile, and files that Glade itself cannot run.
+	ExcludedClasses []testreport.CompileExclusion `json:"excludedClasses,omitempty"`
+	NotRun          []testreport.NotRunSource     `json:"notRun,omitempty"`
 }
 
 type ErrorEvent struct {

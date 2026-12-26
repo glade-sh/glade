@@ -333,12 +333,12 @@ func (vm *VM) passiveGeneratedMethodReturn(method Method, frame map[string]Value
 		if len(method.Params) == 1 {
 			if name, found := frame[method.Params[0].Name]; found && name.Kind == ValueString {
 				if variables, ok := receiver.Fields["variables"]; ok && variables.Kind == ValueMap {
-					if value, ok := variables.Map[mapKey(name)]; ok {
+					if value, ok := variables.Coll.GetMap()[mapKey(name)]; ok {
 						return value
 					}
-					for key, stored := range variables.MapKeys {
+					for key, stored := range variables.Coll.GetMapKeys() {
 						if stored.Kind == ValueString && strings.EqualFold(stored.Text, name.Text) {
-							return variables.Map[key]
+							return variables.Coll.GetMap()[key]
 						}
 					}
 				}

@@ -191,7 +191,7 @@ var objectPermissionRowsStatus = regexp.MustCompile(`(?:^|; )(\w+)=(?:Pass|Fail 
 // replayObjectPermissionStatusRows runs an assertEquals probe class at each
 // row's API. A method the org passed must pass; a method the org failed must
 // fail with the same assert message.
-func replayObjectPermissionStatusRows(t *testing.T, fixture, class string, methodCount int, skip ...string) {
+func replayObjectPermissionStatusRows(t *testing.T, fixture, class string, methodCount int) {
 	t.Helper()
 	rows := readObjectPermissionRows(t, fixture, []string{"id", "api", "route", "compiled", "success", "outcome", "class_api", "trigger_api", "residue"})
 	if len(rows) != 5 {
@@ -232,9 +232,6 @@ func replayObjectPermissionStatusRows(t *testing.T, fixture, class string, metho
 				}
 			}
 			for method, want := range native {
-				if slices.Contains(skip, method) {
-					continue
-				}
 				if have, ok := got[method]; !ok || have != want {
 					t.Errorf("org.tsv:%d %s native=%q\nGlade=%q (ran=%v)", i+2, method, want, have, ok)
 				}
@@ -259,13 +256,12 @@ func TestObjectPermissionRowsTakenNative(t *testing.T) {
 // pairs and triples, omitted object flags, @future and Batch origin, flow
 // origin, other describe routes, explicit and inherited sharing, an AutoNumber
 // Name, a set created by DML, describe context split and a session set.
-// relayHelperApi only reports ApexClass.ApiVersion rows, another behavior,
-// and is not compared.
+// relayHelperApi reads the saved version of two classes from ApexClass.
 // NATIVE describe-flags-widen testdata/conformance/object_permission_rows_widen/org.tsv:2 istest 50.0
 // NATIVE describe-flags-widen testdata/conformance/object_permission_rows_widen/org.tsv:3 istest 60.0
 // NATIVE describe-flags-widen testdata/conformance/object_permission_rows_widen/org.tsv:4 istest 62.0
 // NATIVE describe-flags-widen testdata/conformance/object_permission_rows_widen/org.tsv:5 istest 67.0
 // NATIVE describe-flags-widen testdata/conformance/object_permission_rows_widen/org.tsv:6 istest 68.0
 func TestObjectPermissionRowsWidenNative(t *testing.T) {
-	replayObjectPermissionStatusRows(t, objectPermissionRowsWiden, "GridWideningProbeTest", 11, "relayHelperApi")
+	replayObjectPermissionStatusRows(t, objectPermissionRowsWiden, "GridWideningProbeTest", 11)
 }

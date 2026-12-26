@@ -1,0 +1,1 @@
+public virtual class SvjDUninstall implements Schedulable, UninstallHandler { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual void onUninstall(UninstallContext c) { }  }

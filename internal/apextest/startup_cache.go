@@ -20,7 +20,7 @@ var disableDiskCache atomic.Bool
 
 // This version identifies the compiled Apex runtime stored in the startup cache.
 // Change it when a cached runtime can no longer be reused safely.
-const testRuntimeCacheABI = "apextest-runtime-v75"
+const testRuntimeCacheABI = "apextest-runtime-v76"
 
 // TestRuntimeCacheABI is the runtime version used by the test runner and cache status.
 const TestRuntimeCacheABI = testRuntimeCacheABI

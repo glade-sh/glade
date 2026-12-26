@@ -36,7 +36,7 @@ func TestHeapUserBlobAndPlatformBlobRootRoutes(t *testing.T) {
 						held = Set(held)
 					case "map":
 						envelope := Map()
-						envelope.Map["held"] = held
+						envelope.Coll.GetMap()["held"] = held
 						held = envelope
 					case "object":
 						envelope := Object("Envelope")

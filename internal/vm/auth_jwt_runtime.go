@@ -30,7 +30,7 @@ func validateJWTWithKey(args []Value) (Value, error) {
 	if err != nil || header.Kind != ValueMap {
 		return Null, unsupportedCallError(callee + " unproved token header")
 	}
-	algorithm := header.Map[mapKey(String("alg"))]
+	algorithm := header.Coll.GetMap()[mapKey(String("alg"))]
 	if algorithm.Kind == ValueString && algorithm.Text == "HS256" {
 		key, err := base64.StdEncoding.DecodeString(args[1].Text)
 		var publicKey any
@@ -146,8 +146,8 @@ func (vm *VM) callAuthJWTMember(receiver Value, method string, args []Value) (Va
 			jwtPutClaim(&claims, "jti", String(vm.nextDeterministicUUID()))
 		}
 		if additional, ok := receiver.Fields["additionalClaims"]; ok && additional.Kind == ValueMap {
-			for key, value := range additional.Map {
-				claimKey := additional.MapKeys[key]
+			for key, value := range additional.Coll.GetMap() {
+				claimKey := additional.Coll.GetMapKeys()[key]
 				if claimKey.Kind != ValueString {
 					claimKey = valueFromMapKey(key)
 				}
@@ -169,8 +169,8 @@ func (vm *VM) callAuthJWTMember(receiver Value, method string, args []Value) (Va
 func jwtPutClaim(claims *Value, name string, value Value) {
 	key := String(name)
 	encoded := mapKey(key)
-	claims.Map[encoded] = value
-	claims.MapKeys[encoded] = key
+	claims.Coll.GetMap()[encoded] = value
+	claims.Coll.GetMapKeys()[encoded] = key
 }
 
 func jwtIntegerField(jwt Value, field string, fallback int64) int64 {
@@ -209,7 +209,7 @@ func parseJWTFromStringWithoutValidation(value string) (Value, error) {
 	if err != nil || header.Kind != ValueMap {
 		return Null, jwtValidationError()
 	}
-	algorithm := header.Map[mapKey(String("alg"))]
+	algorithm := header.Coll.GetMap()[mapKey(String("alg"))]
 	if algorithm.Kind != ValueString || strings.TrimSpace(algorithm.Text) == "" || strings.EqualFold(algorithm.Text, "none") {
 		return Null, jwtValidationError()
 	}
@@ -226,8 +226,8 @@ func parseJWTFromStringWithoutValidation(value string) (Value, error) {
 	}
 	jwt := newAuthJWT()
 	additional := typedMap("Map<String,Object>")
-	for key, claim := range decoded.Map {
-		claimName := decoded.MapKeys[key]
+	for key, claim := range decoded.Coll.GetMap() {
+		claimName := decoded.Coll.GetMapKeys()[key]
 		if claimName.Kind != ValueString {
 			claimName = valueFromMapKey(key)
 		}
@@ -251,8 +251,8 @@ func parseJWTFromStringWithoutValidation(value string) (Value, error) {
 				}
 			}
 			encoded := mapKey(claimName)
-			additional.Map[encoded] = claim
-			additional.MapKeys[encoded] = claimName
+			additional.Coll.GetMap()[encoded] = claim
+			additional.Coll.GetMapKeys()[encoded] = claimName
 		}
 	}
 	jwt.Fields["additionalClaims"] = additional

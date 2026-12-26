@@ -1,0 +1,9 @@
+observation	api	tests	glade
+ins	62.0	JnT:adminBlock,adminFakeSession,adminNoSession,adminOwnSession,selfNone,selfOwn,userFakeSession,userNoSession	INVALID_FIELD_FOR_INSERT_UPDATE
+ins	62.0	JnT:statement	!DmlException:Insert failed. First exception on row 0; first error: INVALID_FIELD_FO
+ins	67.0	JnT:adminBlock,adminFakeSession,adminNoSession,adminOwnSession,selfNone,selfOwn,statement,userFakeSession,userNoSession	!SecurityException:Access to entity 'SessionPermSetActivation' denied
+ins2	62.0	JnT:adminBlock	INVALID_FIELD_FOR_INSERT_UPDATE
+ins2	67.0	JnT:adminBlock	!SecurityException:Access to entity 'SessionPermSetActivation' denied
+put	62.0,67.0	JnT:putUser	ok
+rows	62.0	JnT:adminOwnSession,selfOwn	0
+selfs	62.0,67.0	JnT:none	0,0,false

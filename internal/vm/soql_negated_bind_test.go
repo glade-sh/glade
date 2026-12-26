@@ -32,7 +32,7 @@ func TestSOQLNegatedBooleanBind(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", where, err)
 		}
-		if got.Kind != ValueList || len(got.List) != 1 {
+		if got.Kind != ValueList || len(got.Coll.GetList()) != 1 {
 			t.Fatalf("%s: rows = %#v, want the single inactive record", where, got)
 		}
 	}

@@ -70,7 +70,7 @@ func (vm *VM) convertLeadOne(convert Value, result *Result) (Value, error) {
 			err.(*apexThrowError).value.Fields["message"] = String("ConvertLead failed. First exception on row 0; first error: INVALID_FIELD, " + message + ": [Id]")
 			// LeadConvert option errors expose field names but no SObject tokens.
 			details := err.(*apexThrowError).value.Fields["__dmlErrors"]
-			details.List[0].Fields["fieldTokens"] = Null
+			details.Coll.GetList()[0].Fields["fieldTokens"] = Null
 			return Null, err
 		}
 	}

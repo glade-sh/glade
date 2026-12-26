@@ -79,7 +79,7 @@ type plainGlobalProjection struct {
 // queries and DML continue to use their original catalogs.
 func (vm *VM) withPlainGlobalInventory(raw, base Value) (Value, bool) {
 	// Preserve a raw alias clear.
-	if len(raw.Map) == 0 || raw.Fields[rawGlobalDescribeClearedField].Bool {
+	if len(raw.Coll.GetMap()) == 0 || raw.Fields[rawGlobalDescribeClearedField].Bool {
 		return base, false
 	}
 	edition := vm.plainGlobalInventoryEdition()
@@ -98,7 +98,7 @@ func (vm *VM) withPlainGlobalInventory(raw, base Value) (Value, bool) {
 	// belong to this schema generation. Reuse the last projection so token
 	// writes and the existing copy-on-write machinery see the same identities.
 	memo := vm.plainGlobalProjection
-	if memo == nil || memo.api != major || memo.edition != edition || memo.baseLen != len(base.Map) || !sameMapBacking(memo.base, base.Map) {
+	if memo == nil || memo.api != major || memo.edition != edition || memo.baseLen != len(base.Coll.GetMap()) || !sameMapBacking(memo.base, base.Coll.GetMap()) {
 		inventory := plainGlobalInventory()
 		build := func() map[string]Value {
 			entries := make(map[string]Value, len(inventory))
@@ -108,7 +108,7 @@ func (vm *VM) withPlainGlobalInventory(raw, base Value) (Value, bool) {
 				}
 				name := row.name
 				key := mapKey(String(strings.ToLower(name)))
-				token, exists := base.Map[key]
+				token, exists := base.Coll.GetMap()[key]
 				if !exists {
 					token = measuredInventoryTypeToken(name)
 				} else if current := token.Fields["object"].Text; current != name && strings.EqualFold(current, name) {
@@ -117,7 +117,7 @@ func (vm *VM) withPlainGlobalInventory(raw, base Value) (Value, bool) {
 				}
 				entries[key] = token
 			}
-			for key, token := range base.Map {
+			for key, token := range base.Coll.GetMap() {
 				// Source-owned custom objects and their generated share, history,
 				// feed and change-event names have the custom schema separator.
 				name := mapStoredKey(base, key).Text
@@ -131,7 +131,7 @@ func (vm *VM) withPlainGlobalInventory(raw, base Value) (Value, bool) {
 			// to the undeployed inventory (global_describe_changeevent_full).
 			profile, _ := vm.standardAPI68Profile()
 			metricKey := mapKey(String("collabtemplatemetricchangeevent"))
-			if token, exists := base.Map[metricKey]; exists && profile == "P0" && major >= 62 {
+			if token, exists := base.Coll.GetMap()[metricKey]; exists && profile == "P0" && major >= 62 {
 				for name := range vm.Org.Objects {
 					if strings.Contains(name, "__") && !storage.IsKnownStandardObject(name) {
 						entries[metricKey] = token
@@ -141,13 +141,13 @@ func (vm *VM) withPlainGlobalInventory(raw, base Value) (Value, bool) {
 			}
 			if !raw.globalDescribeEntriesCanonical {
 				// Apply only changes to the writable app/module catalog.
-				pristine := vm.buildSchemaGlobalDescribe().Map
+				pristine := vm.buildSchemaGlobalDescribe().Coll.GetMap()
 				for key := range pristine {
-					if _, present := raw.Map[key]; !present {
+					if _, present := raw.Coll.GetMap()[key]; !present {
 						delete(entries, key)
 					}
 				}
-				for key, token := range raw.Map {
+				for key, token := range raw.Coll.GetMap() {
 					if original, existed := pristine[key]; !existed || !original.Equal(token) {
 						entries[key] = token
 					}
@@ -155,16 +155,16 @@ func (vm *VM) withPlainGlobalInventory(raw, base Value) (Value, bool) {
 			}
 			return entries
 		}
-		entries, shared := vm.sharedGlobalDescribeExtension(base.Map, "plain-inventory", edition+version, build)
+		entries, shared := vm.sharedGlobalDescribeExtension(base.Coll.GetMap(), "plain-inventory", edition+version, build)
 		if !shared {
 			entries = build()
 		}
-		memo = &plainGlobalProjection{base: base.Map, edition: edition, api: major, baseLen: len(base.Map), entries: entries, shared: shared}
+		memo = &plainGlobalProjection{base: base.Coll.GetMap(), edition: edition, api: major, baseLen: len(base.Coll.GetMap()), entries: entries, shared: shared}
 		vm.plainGlobalProjection = memo
 	}
 	projected := base
 	projected.Ref = newValueRef()
-	projected.Map = memo.entries
+	projected.SetMap(memo.entries)
 	projected.Fields = map[string]Value{measuredGlobalInventoryField: Bool(true)}
 	projected.mapEntriesShared = memo.shared
 	projected.mapBackingShared = true

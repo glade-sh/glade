@@ -850,8 +850,8 @@ func (vm *VM) inlineSOQLListElementType(value Value) string {
 			return elementType
 		}
 	}
-	if len(value.List) == 1 {
-		for _, typeName := range []string{value.List[0].Static, value.List[0].Runtime, value.List[0].Type} {
+	if len(value.Coll.GetList()) == 1 {
+		for _, typeName := range []string{value.Coll.GetList()[0].Static, value.Coll.GetList()[0].Runtime, value.Coll.GetList()[0].Type} {
 			if strings.TrimSpace(typeName) != "" {
 				return typeName
 			}
@@ -885,10 +885,10 @@ func (vm *VM) collectionElementsAssignable(paramType string, value Value) bool {
 		if paramBase != "List" && paramBase != "Iterable" {
 			return false
 		}
-		if len(value.List) == 0 {
+		if len(value.Coll.GetList()) == 0 {
 			return false
 		}
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			if err := vm.ensureAssignable(elementType, item); err != nil {
 				return false
 			}
@@ -898,10 +898,10 @@ func (vm *VM) collectionElementsAssignable(paramType string, value Value) bool {
 		if paramBase != "Set" && paramBase != "Iterable" {
 			return false
 		}
-		if len(value.Set) == 0 {
+		if len(value.Coll.GetSet()) == 0 {
 			return false
 		}
-		for _, item := range value.Set {
+		for _, item := range value.Coll.GetSet() {
 			if err := vm.ensureAssignable(elementType, item); err != nil {
 				return false
 			}
@@ -916,11 +916,11 @@ func (vm *VM) mapEntriesAssignable(paramType string, value Value) bool {
 	if !ok || value.Kind != ValueMap {
 		return false
 	}
-	if len(value.Map) == 0 {
+	if len(value.Coll.GetMap()) == 0 {
 		// Local DTO JSON fields can carry untyped empty maps; overload specificity still picks the surface method.
 		return true
 	}
-	for rawKey, item := range value.Map {
+	for rawKey, item := range value.Coll.GetMap() {
 		if err := vm.ensureAssignable(keyType, valueFromMapKey(rawKey)); err != nil {
 			return false
 		}
@@ -1183,7 +1183,7 @@ func runtimeValueTypeName(value Value) string {
 		}
 		if value.Kind == ValueMap {
 			keyType := "ANY"
-			for _, key := range value.MapKeys {
+			for _, key := range value.Coll.GetMapKeys() {
 				if key.Kind == ValueString {
 					keyType = "String"
 					break
@@ -1671,13 +1671,13 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		return Null, fmt.Errorf("cannot assign %s to %s", value.Type, typeName)
 	}
 	if value.Kind == ValueList && vm.isSObjectLikeType(typeName) {
-		if len(value.List) == 0 {
+		if len(value.Coll.GetList()) == 0 {
 			return Null, vm.emptySObjectQueryError(value)
 		}
-		if len(value.List) > 1 {
+		if len(value.Coll.GetList()) > 1 {
 			return Null, newExceptionError("QueryException", "List has more than 1 row for assignment to SObject")
 		}
-		return vm.coerceAssignable(typeName, value.List[0])
+		return vm.coerceAssignable(typeName, value.Coll.GetList()[0])
 	}
 	if (strings.EqualFold(typeName, "Integer") || strings.EqualFold(typeName, "Long")) && value.Kind == ValueInt {
 		return integerValueForType(value, typeName), nil
@@ -1725,7 +1725,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			}
 		}
 		if strings.EqualFold(elementType, "SObject") {
-			if len(value.List) == 0 {
+			if len(value.Coll.GetList()) == 0 {
 				for _, sourceType := range sourceTypes {
 					sourceElementType, ok := collectionElementType(sourceType)
 					if !ok || strings.EqualFold(sourceElementType, "SObject") || strings.EqualFold(sourceElementType, "Object") {
@@ -1743,9 +1743,9 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			}
 			return value, nil
 		}
-		recordRows := len(value.List) > 0
+		recordRows := len(value.Coll.GetList()) > 0
 		queriedRows := recordRows
-		for _, row := range value.List {
+		for _, row := range value.Coll.GetList() {
 			if row.Kind == ValueNull {
 				queriedRows = false
 				continue
@@ -1764,13 +1764,13 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				recordRows = false
 			}
 		}
-		if (len(value.List) == 0 || queriedRows || recordRows && vm.concreteRecordElement(elementType)) && vm.isSObjectLikeType(elementType) {
+		if (len(value.Coll.GetList()) == 0 || queriedRows || recordRows && vm.concreteRecordElement(elementType)) && vm.isSObjectLikeType(elementType) {
 			queryRecord := ""
 			if _, qualified := vm.explicitSchemaRecordType(elementType); qualified {
 				if query := inlineSOQLQueryText(value); query != "" {
 					queryRecord = vm.soqlResultObjectNameWithExpander(query, vm.expandSOQLBinds)
 				}
-				for _, row := range value.List {
+				for _, row := range value.Coll.GetList() {
 					matches, _ := vm.schemaRecordValueMatches(row, elementType)
 					if row.classInstance || !matches {
 						queryRecord = ""
@@ -1786,7 +1786,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				// Native assignment also checks nonempty concrete record lists.
 				// Generic and class lists retain their existing conversion paths;
 				// method returns are handled by coerceMethodReturn.
-				if len(value.List) > 0 && !queriedRows &&
+				if len(value.Coll.GetList()) > 0 && !queriedRows &&
 					(collectionBase(sourceType) != "List" || !vm.concreteRecordElement(sourceElementType)) {
 					continue
 				}
@@ -1804,7 +1804,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				}
 				if queriedRows && sObjectTypeNamespaceEquivalent(sourceElementType, elementType) {
 					matchingRecords := true
-					for _, row := range value.List {
+					for _, row := range value.Coll.GetList() {
 						matched, handled := vm.schemaRecordValueMatches(row, elementType)
 						if row.classInstance || !handled || !matched {
 							matchingRecords = false
@@ -1824,7 +1824,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				return value, nil
 			}
 		}
-		for i, item := range value.List {
+		for i, item := range value.Coll.GetList() {
 			if strings.EqualFold(elementType, "Id") && item.Kind == ValueString && item.Text == "" {
 				continue
 			}
@@ -1852,11 +1852,14 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		if !ok {
 			return value, nil
 		}
+		before := value.Coll
 		value, err := coerceSetEntries(value, elementType, vm.coerceAssignable)
 		if err != nil {
 			return Null, err
 		}
-		value.primitiveSetState = &primitiveSetState{items: value.Set, hashes: value.setInsertionHashes}
+		// A conversion does not make another Set: every holder gets the members.
+		vm.publishConverted(&value, before)
+		vm.indexSet(&value)
 		return value, nil
 	}
 	if collectionBase(typeName) == "Iterable" && (value.Kind == ValueList || value.Kind == ValueSet) {
@@ -1879,11 +1882,16 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			}
 			out = append(out, coerced)
 		}
-		if value.Kind == ValueSet {
-			value.Set = out
-		} else {
-			value.List = out
+		if sameMembers(items, out) {
+			return value, nil // The view shares the content of the collection.
 		}
+		before := value.Coll
+		if value.Kind == ValueSet {
+			value.SetSet(out)
+		} else {
+			value.SetList(out)
+		}
+		vm.publishConverted(&value, before)
 		return value, nil
 	}
 	if collectionBase(typeName) == "Iterable" && value.Kind == ValueObject && value.Type == "Database.QueryLocator" {
@@ -1939,13 +1947,13 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				vm.dropHeapStaticSnapshot()
 			}
 		}
-		canonicalRepresentation := value.Type != globalDescribeMapType && value.MapKeys != nil &&
-			len(value.MapKeys) == len(value.Map) &&
-			(len(value.Map) == 0 ||
-				(value.MapOrder != nil && slices.Equal(value.MapOrder, rawKeys)))
+		canonicalRepresentation := value.Type != globalDescribeMapType && value.Coll.GetMapKeys() != nil &&
+			len(value.Coll.GetMapKeys()) == len(value.Coll.GetMap()) &&
+			(len(value.Coll.GetMap()) == 0 ||
+				(value.Coll.GetMapOrder() != nil && slices.Equal(value.Coll.GetMapOrder(), rawKeys)))
 		if canonicalRepresentation {
 			for _, rawKey := range rawKeys {
-				if _, ok := value.MapKeys[rawKey]; !ok {
+				if _, ok := value.Coll.GetMapKeys()[rawKey]; !ok {
 					canonicalRepresentation = false
 					break
 				}
@@ -1953,11 +1961,11 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		}
 		var entries []coercedEntry
 		if !canonicalRepresentation && !readOnly {
-			entries = make([]coercedEntry, 0, len(value.Map))
+			entries = make([]coercedEntry, 0, len(value.Coll.GetMap()))
 		}
 		var objectKeys Value
 		for index, rawKey := range rawKeys {
-			item := value.Map[rawKey]
+			item := value.Coll.GetMap()[rawKey]
 			keyValue := mapStoredKey(value, rawKey)
 			if keyValue.classInstance {
 				// Its hashCode or equals runs Apex between the rewrites.
@@ -1983,23 +1991,23 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 					restoreBranches()
 					return Null, err
 				}
-				if _, exists := objectKeys.Map[encodedKey]; !exists {
-					objectKeys.MapOrder = append(objectKeys.MapOrder, encodedKey)
+				if _, exists := objectKeys.Coll.GetMap()[encodedKey]; !exists {
+					objectKeys.AddMapOrder(encodedKey)
 				}
-				objectKeys.Map[encodedKey] = Null
-				objectKeys.MapKeys[encodedKey] = coercedKey
+				objectKeys.Coll.GetMap()[encodedKey] = Null
+				objectKeys.Coll.GetMapKeys()[encodedKey] = coercedKey
 			}
 			entry := coercedEntry{key: encodedKey, keyValue: coercedKey, value: coercedValue}
 			if entries == nil &&
 				(entry.key != rawKey ||
 					!sameCoercionRepresentation(entry.keyValue, keyValue) ||
 					!sameCoercionRepresentation(entry.value, item)) {
-				entries = make([]coercedEntry, 0, len(value.Map))
+				entries = make([]coercedEntry, 0, len(value.Coll.GetMap()))
 				for _, previousKey := range rawKeys[:index] {
 					entries = append(entries, coercedEntry{
 						key:      previousKey,
 						keyValue: mapStoredKey(value, previousKey),
-						value:    value.Map[previousKey],
+						value:    value.Coll.GetMap()[previousKey],
 					})
 				}
 			}
@@ -2007,6 +2015,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				entries = append(entries, entry)
 			}
 		}
+		value.keepMadeMapType(keyType, valueType)
 		value.Type = resultType
 		if entries == nil {
 			if !canonicalRepresentation {
@@ -2016,13 +2025,13 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				values := make(map[string]Value, len(rawKeys))
 				keys := make(map[string]Value, len(rawKeys))
 				for _, rawKey := range rawKeys {
-					values[rawKey] = value.Map[rawKey]
+					values[rawKey] = value.Coll.GetMap()[rawKey]
 					keys[rawKey] = mapStoredKey(value, rawKey)
 				}
 				value.Ref = newValueRef()
-				value.Map = values
-				value.MapKeys = keys
-				value.MapOrder = rawKeys
+				value.SetMap(values)
+				value.SetMapKeys(keys)
+				value.SetMapOrder(rawKeys)
 			}
 			return value, nil
 		}
@@ -2035,7 +2044,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			}
 		}
 		published := value
-		preserveAliasRepresentation := canonicalRepresentation && uniqueEntryCount == len(value.MapOrder)
+		preserveAliasRepresentation := canonicalRepresentation && uniqueEntryCount == len(value.Coll.GetMapOrder())
 		// Shared backing is never rewritten in place: frozen field-map storage
 		// belongs to every holder of this VM, and a global describe view's keys
 		// and order belong to every runtime clone of the primed template, so
@@ -2048,34 +2057,34 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		if detachSharedBacking {
 			// Frozen field-map storage: this holder and its true aliases get
 			// a private tuple with the same identity; siblings keep theirs.
-			published.Map = make(map[string]Value, uniqueEntryCount)
-			published.MapKeys = make(map[string]Value, uniqueEntryCount)
-			published.MapOrder = make([]string, 0, uniqueEntryCount)
+			published.SetMap(make(map[string]Value, uniqueEntryCount))
+			published.SetMapKeys(make(map[string]Value, uniqueEntryCount))
+			published.SetMapOrder(make([]string, 0, uniqueEntryCount))
 			published.mapBackingShared = false
 			published.mapEntriesShared = false
 			published.globalDescribeEntriesCanonical = false
 		} else if preserveAliasRepresentation {
 			vm.heapClear(published)
-			clear(published.Map)
-			clear(published.MapKeys)
-			published.MapOrder = published.MapOrder[:0]
+			clear(published.Coll.GetMap())
+			clear(published.Coll.GetMapKeys())
+			published.SetMapOrder(published.Coll.GetMapOrder()[:0])
 		} else {
 			published.Ref = newValueRef()
 			published.mapEntriesShared = false
-			published.Map = make(map[string]Value, uniqueEntryCount)
-			published.MapKeys = make(map[string]Value, uniqueEntryCount)
-			published.MapOrder = make([]string, 0, uniqueEntryCount)
+			published.SetMap(make(map[string]Value, uniqueEntryCount))
+			published.SetMapKeys(make(map[string]Value, uniqueEntryCount))
+			published.SetMapOrder(make([]string, 0, uniqueEntryCount))
 		}
 		for _, entry := range entries {
-			if _, exists := published.Map[entry.key]; !exists {
-				published.MapOrder = append(published.MapOrder, entry.key)
+			if _, exists := published.Coll.GetMap()[entry.key]; !exists {
+				published.AddMapOrder(entry.key)
 			}
 			if preserveAliasRepresentation && !detachSharedBacking {
 				vm.setHeapMapEntry(published, entry.key, entry.value)
 			} else {
-				published.Map[entry.key] = entry.value
+				published.Coll.GetMap()[entry.key] = entry.value
 			}
-			published.MapKeys[entry.key] = entry.keyValue
+			published.Coll.GetMapKeys()[entry.key] = entry.keyValue
 		}
 		if detachFieldMapHolder {
 			recordFieldMapHolderDetach(published)
@@ -2084,6 +2093,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			// The same identity on storage of its own.
 			vm.heapBoundReach([]Value{published})
 		}
+		vm.publishConverted(&published, value.Coll) // Its key order was rewritten with it.
 		return published, nil
 	}
 	return coerceAssignable(typeName, value)
@@ -2100,7 +2110,7 @@ func (vm *VM) mapCoercionBranchesReadOnly(value Value, rawKeys []string, keyType
 		if mapStoredKey(value, rawKey).Kind != ValueString {
 			return false
 		}
-		item := value.Map[rawKey]
+		item := value.Coll.GetMap()[rawKey]
 		switch item.Kind {
 		case ValueNull, ValueInt, ValueDecimal, ValueBool, ValueString:
 			// Scalar conversions replace the value header, never shared backing.
@@ -2138,11 +2148,11 @@ func sameCoercionRepresentation(left, right Value) bool {
 	switch left.Kind {
 	case ValueNull, ValueInt, ValueDecimal, ValueBool, ValueString:
 		if left.Fields == nil && right.Fields == nil &&
-			left.List == nil && right.List == nil &&
-			left.Set == nil && right.Set == nil &&
-			left.Map == nil && right.Map == nil &&
-			left.MapKeys == nil && right.MapKeys == nil &&
-			left.MapOrder == nil && right.MapOrder == nil {
+			left.Coll.GetList() == nil && right.Coll.GetList() == nil &&
+			left.Coll.GetSet() == nil && right.Coll.GetSet() == nil &&
+			left.Coll.GetMap() == nil && right.Coll.GetMap() == nil &&
+			left.Coll.GetMapKeys() == nil && right.Coll.GetMapKeys() == nil &&
+			left.Coll.GetMapOrder() == nil && right.Coll.GetMapOrder() == nil {
 			return true
 		}
 	}
@@ -2195,6 +2205,9 @@ func (vm *VM) convertIDText(text string) (string, error) {
 		return text, validateApexIDConversionShape(text)
 	}
 	major, _ := apexversion.Major(api)
+	if saved := vm.currentMethod.savedAPIVersion(); apexversion.Before(saved, 50) && apexversion.AtLeast(saved, 49) && vm.inTopLevelAnonymousSource() {
+		major, api = 49, saved
+	}
 	if major == 49 && vm.inTopLevelAnonymousSource() || major >= 50 && vm.currentClassIsTest() {
 		if converted, err := legacyUnicodeID(text); converted != "" || err != nil {
 			return converted, err

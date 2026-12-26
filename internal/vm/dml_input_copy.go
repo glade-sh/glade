@@ -28,8 +28,7 @@ func copyDMLInput(value Value, targets []*Value, pass dmlTriggerPass) dmlInputCo
 		return dmlInputCopy{value: cloneValuePreserveRefs(value)}
 	}
 	input := dmlInputCopy{value: value, callers: make([]Value, 0, len(targets))}
-	input.value.Ref = 0 // It is not the caller's list.
-	input.value.List = make([]Value, 0, len(targets))
+	rows := make([]Value, 0, len(targets))
 	for _, target := range targets {
 		if target == nil {
 			continue
@@ -38,9 +37,11 @@ func copyDMLInput(value Value, targets []*Value, pass dmlTriggerPass) dmlInputCo
 		if !nested {
 			caller = *target
 		}
-		input.value.List = append(input.value.List, cloneValuePreserveRefs(*target))
+		rows = append(rows, cloneValuePreserveRefs(*target))
 		input.callers = append(input.callers, caller)
 	}
+	// It is not the caller's list.
+	input.value.Ref, input.value.Coll = 0, NewColl(Coll{List: rows})
 	return input
 }
 
@@ -54,7 +55,7 @@ func (input dmlInputCopy) queriedFields(results []dml.Result) func() {
 		if i >= len(results) || !results[i].Success || caller.Kind != ValueObject {
 			continue
 		}
-		had[i] = dmlResultFields(input.value.List[i])
+		had[i] = dmlResultFields(input.value.Coll.GetList()[i])
 		for name := range had[i] {
 			if _, still := caller.Fields[name]; !still {
 				delete(had[i], name) // A trigger has taken it out.
@@ -141,7 +142,7 @@ func savedCallers(targets []*Value, written map[*Value]*Value) []*Value {
 
 // savedRows takes the records of a list out of it, so that the save goes on with
 // them whatever Apex does to the list.
-func savedRows(value Value) []Value { return slices.Clone(value.List) }
+func savedRows(value Value) []Value { return slices.Clone(value.Coll.GetList()) }
 
 // statementRows has the records that a statement saves, whatever becomes of the
 // list meanwhile.

@@ -88,7 +88,7 @@ func TestHierarchyQueryBoundaryDirectVMNativeRows(t *testing.T) {
 					if message, denied := want[route.key+"Error"]; denied {
 						var thrown *apexThrowError
 						if !errors.As(err, &thrown) || exceptionQualifiedTypeName(thrown.value.Type) != message {
-							t.Fatalf("native=%s; Glade rows=%d error=%v", message, len(result.List), err)
+							t.Fatalf("native=%s; Glade rows=%d error=%v", message, len(result.Coll.GetList()), err)
 						}
 						if route.key == "static" && thrown.value.Fields["message"].Text != want["staticMessage"] {
 							t.Fatalf("native message=%v; Glade=%s", want["staticMessage"], thrown.value.Fields["message"].Text)
@@ -97,8 +97,8 @@ func TestHierarchyQueryBoundaryDirectVMNativeRows(t *testing.T) {
 						if err != nil || result.String() != fmt.Sprint(want["countRows"]) {
 							t.Fatalf("native count=%v; Glade=%s error=%v", want["countRows"], result.String(), err)
 						}
-					} else if err != nil || len(result.List) != int(want[route.key+"Rows"].(float64)) {
-						t.Fatalf("native rows=%v; Glade rows=%d error=%v", want[route.key+"Rows"], len(result.List), err)
+					} else if err != nil || len(result.Coll.GetList()) != int(want[route.key+"Rows"].(float64)) {
+						t.Fatalf("native rows=%v; Glade rows=%d error=%v", want[route.key+"Rows"], len(result.Coll.GetList()), err)
 					}
 				})
 			}

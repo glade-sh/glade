@@ -45,7 +45,7 @@ func TestNestedCollectionRefreshSkipsCurrentCallerGraph(t *testing.T) {
 			if work.Calls != 0 || work.RecursiveVisits != 0 {
 				t.Fatalf("already-current nested collections triggered repeated scope scans: calls=%d recursive=%d; want 0", work.Calls, work.RecursiveVisits)
 			}
-			if got := scope["caller"].Fields["ledger"].Fields["buckets"]; got.Ref != ledger.Fields["buckets"].Ref || len(got.List) != width {
+			if got := scope["caller"].Fields["ledger"].Fields["buckets"]; got.Ref != ledger.Fields["buckets"].Ref || len(got.Coll.GetList()) != width {
 				t.Fatal("unchanged ledger was altered")
 			}
 		})
@@ -55,13 +55,13 @@ func TestNestedCollectionRefreshSkipsCurrentCallerGraph(t *testing.T) {
 func TestNestedCollectionRefreshPreservesStaleAliases(t *testing.T) {
 	list := List(String("before"))
 	listAfter := list
-	listAfter.List = []Value{String("after")}
+	listAfter.SetList([]Value{String("after")})
 	set := Set(String("before"))
 	setAfter := set
-	setAfter.Set = []Value{String("after")}
-	mapping := Value{Kind: ValueMap, Ref: newValueRef(), Map: map[string]Value{"key": String("before")}}
+	setAfter.SetSet([]Value{String("after")})
+	mapping := Value{Kind: ValueMap, Ref: newValueRef(), Coll: NewColl(Coll{Map: map[string]Value{"key": String("before")}})}
 	mapAfter := mapping
-	mapAfter.Map = map[string]Value{"key": String("after")}
+	mapAfter.SetMap(map[string]Value{"key": String("after")})
 	for _, tc := range []struct {
 		name          string
 		before, after Value

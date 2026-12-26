@@ -10,8 +10,8 @@ import (
 func TestDescribeGettersOnlyRead(t *testing.T) {
 	machine := keptDescribeMachine(t, false)
 	field, object := describeKeptField(t, machine, "Widget__c", "Status__c"), describeKeptObject(t, machine, "Widget__c")
-	entry := field.Fields["picklistValues"].List[0]
-	recordType := object.Fields["recordTypeInfos"].List[0]
+	entry := field.Fields["picklistValues"].Coll.GetList()[0]
+	recordType := object.Fields["recordTypeInfos"].Coll.GetList()[0]
 	child := machine.describeChildRelationships("Account")[0]
 	for _, read := range []struct {
 		receiver Value
@@ -50,8 +50,8 @@ func TestGlobalDescribeSizeOrdersNoKeys(t *testing.T) {
 	if allocations := testing.AllocsPerRun(5, func() { got = globalDescribeCanonicalSize(describe) }); allocations != 0 {
 		t.Errorf("counting allocates %.0f times", allocations)
 	}
-	if got != want || want == 0 || want == len(describe.Map) {
-		t.Fatalf("size %d, want %d of %d keys", got, want, len(describe.Map))
+	if got != want || want == 0 || want == len(describe.Coll.GetMap()) {
+		t.Fatalf("size %d, want %d of %d keys", got, want, len(describe.Coll.GetMap()))
 	}
 }
 

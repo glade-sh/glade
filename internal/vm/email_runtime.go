@@ -131,11 +131,7 @@ func setSingleEmailRecipientField(receiver *Value, name string, value Value) boo
 	default:
 		return false
 	}
-	if value.Kind == ValueList {
-		copied := List(append([]Value(nil), value.List...)...)
-		copied.Type = value.Type
-		value = copied
-	}
+	value = copiedListArgument(value)
 	if receiver.Fields == nil {
 		receiver.Fields = make(map[string]Value)
 	}
@@ -146,6 +142,19 @@ func setSingleEmailRecipientField(receiver *Value, name string, value Value) boo
 	}
 	receiver.Fields[name] = value
 	return true
+}
+
+// copiedListArgument is the list that a setter keeps when the caller's own list
+// stays apart from it. The getter then gives the kept one.
+//
+// NATIVE internal/apextest/testdata/conformance/platform_collection_getters/org.tsv PlfMailFilesT, PlfMailFileIdsT, PlfApprovalT istest 50.0, 62.0, 67.0, 68.0
+func copiedListArgument(value Value) Value {
+	if value.Kind != ValueList {
+		return value
+	}
+	copied := List(append([]Value(nil), value.Coll.GetList()...)...)
+	copied.Type = value.Type
+	return copied
 }
 
 func (vm *VM) assignSingleEmailRecipientField(receiver *Value, name string, value Value) bool {
@@ -243,7 +252,7 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 	} else if len(args) == 2 {
 		sendOptions = args[1]
 	}
-	for i, message := range args[0].List {
+	for i, message := range args[0].Coll.GetList() {
 		if message.Kind == ValueNull {
 			return Null, newExceptionError("ListException", fmt.Sprintf("DML statement found null SObject at position %d", i))
 		}
@@ -252,14 +261,14 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 		}
 	}
 	validateOrgWideSender := len(args) == 2 && args[1].Kind == ValueBool && !args[1].Bool
-	singlePartialSend := validateOrgWideSender && len(args[0].List) == 1
-	validationErrors := make([][]Value, len(args[0].List))
-	for i, message := range args[0].List {
+	singlePartialSend := validateOrgWideSender && len(args[0].Coll.GetList()) == 1
+	validationErrors := make([][]Value, len(args[0].Coll.GetList()))
+	for i, message := range args[0].Coll.GetList() {
 		validationErrors[i] = vm.localSendEmailValidationErrors(message, requireRecipient, validateOrgWideSender, singlePartialSend)
 		if len(validationErrors[i]) > 0 && allOrNothing {
 			validation := validationErrors[i][0]
-			fields := make([]string, 0, len(validation.Fields["fields"].List))
-			for _, field := range validation.Fields["fields"].List {
+			fields := make([]string, 0, len(validation.Fields["fields"].Coll.GetList()))
+			for _, field := range validation.Fields["fields"].Coll.GetList() {
 				fields = append(fields, field.String())
 			}
 			exception := sendEmailException(i, validation.Fields["statusCode"].Text, validation.Fields["message"].Text, fields)
@@ -276,7 +285,7 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 			}
 			detail.Fields["id"] = Null
 			detail.Fields["index"] = Int(int64(i))
-			exception.value.Fields["__dmlErrors"] = Value{Kind: ValueList, List: []Value{detail}}
+			exception.value.Fields["__dmlErrors"] = Value{Kind: ValueList, Coll: NewColl(Coll{List: []Value{detail}})}
 			return Null, exception
 		}
 	}
@@ -286,11 +295,11 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 	if len(args) == 1 && singleEmailMessageList(args[0]) {
 		vm.markCalloutPendingWork()
 	}
-	appendTrace(result, "apex.email.send", "apex.email", map[string]any{"messages": len(args[0].List)})
+	appendTrace(result, "apex.email.send", "apex.email", map[string]any{"messages": len(args[0].Coll.GetList())})
 	rollback := vm.beginDMLRollbackPoint(allOrNothing && vm.Org != nil, false)
 	defer vm.finishDMLRollbackPoint(rollback)
-	results := make([]Value, 0, len(args[0].List))
-	for i, message := range args[0].List {
+	results := make([]Value, 0, len(args[0].Coll.GetList()))
+	for i, message := range args[0].Coll.GetList() {
 		if len(validationErrors[i]) > 0 {
 			results = append(results, newFailedSendEmailResult(validationErrors[i]...))
 			continue
@@ -372,10 +381,10 @@ func (vm *VM) sendEmailMessage(args []Value, result *Result) (Value, error) {
 	}
 	// The INT6 anonymous, saved, and trigger captures also reach the Draft
 	// Email prerequisite with a List<Id> containing only one null element.
-	if strings.EqualFold(args[0].Type, "List<Id>") && len(args[0].List) == 1 && args[0].List[0].Kind == ValueNull {
+	if strings.EqualFold(args[0].Type, "List<Id>") && len(args[0].Coll.GetList()) == 1 && args[0].Coll.GetList()[0].Kind == ValueNull {
 		return Null, newExceptionError("System.UnexpectedException", "Draft Email not enabled.")
 	}
-	for _, id := range args[0].List {
+	for _, id := range args[0].Coll.GetList() {
 		if _, ok := idValueText(id); !ok {
 			return Null, fmt.Errorf("Messaging.sendEmailMessage expects List<Id>")
 		}
@@ -383,9 +392,9 @@ func (vm *VM) sendEmailMessage(args []Value, result *Result) (Value, error) {
 	if err := vm.incrementLimit("emailInvocations", 1); err != nil {
 		return Null, err
 	}
-	appendTrace(result, "apex.email.message.send", "apex.email", map[string]any{"messages": len(args[0].List)})
-	results := make([]Value, 0, len(args[0].List))
-	for range args[0].List {
+	appendTrace(result, "apex.email.message.send", "apex.email", map[string]any{"messages": len(args[0].Coll.GetList())})
+	results := make([]Value, 0, len(args[0].Coll.GetList()))
+	for range args[0].Coll.GetList() {
 		results = append(results, newSendEmailResult())
 	}
 	return List(results...), nil
@@ -409,8 +418,8 @@ func (vm *VM) renderEmailTemplate(args []Value) (Value, error) {
 	if args[2].Kind != ValueList {
 		return Null, fmt.Errorf("Messaging.renderEmailTemplate expects List<String> bodies")
 	}
-	results := make([]Value, 0, len(args[2].List))
-	for _, body := range args[2].List {
+	results := make([]Value, 0, len(args[2].Coll.GetList()))
+	for _, body := range args[2].Coll.GetList() {
 		if body.Kind == ValueNull {
 			merged := newRenderEmailTemplateBodyResult("")
 			merged.Fields["mergedBody"] = Null
@@ -510,10 +519,10 @@ func parseInboundEmailPart(email Value, part *multipart.Part, includeForwardedAt
 			nestedEmail := newInboundEmail()
 			parseInboundEmailBody(nestedEmail, nested.Body, nested.Header.Get("Content-Type"), nested.Header.Get("Content-Transfer-Encoding"), true)
 			textAttachments := email.Fields["textAttachments"]
-			textAttachments.List = append(textAttachments.List, nestedEmail.Fields["textAttachments"].List...)
+			textAttachments.SetList(append(textAttachments.Coll.GetList(), nestedEmail.Fields["textAttachments"].Coll.GetList()...))
 			email.Fields["textAttachments"] = textAttachments
 			binaryAttachments := email.Fields["binaryAttachments"]
-			binaryAttachments.List = append(binaryAttachments.List, nestedEmail.Fields["binaryAttachments"].List...)
+			binaryAttachments.SetList(append(binaryAttachments.Coll.GetList(), nestedEmail.Fields["binaryAttachments"].Coll.GetList()...))
 			email.Fields["binaryAttachments"] = binaryAttachments
 		}
 		return
@@ -535,7 +544,7 @@ func parseInboundEmailPart(email Value, part *multipart.Part, includeForwardedAt
 			attachment.Fields["headers"] = List(headers...)
 			attachment.Fields["mimeTypeSubType"] = String(mediaType)
 			attachments := email.Fields["textAttachments"]
-			attachments.List = append(attachments.List, attachment)
+			attachments.SetList(append(attachments.Coll.GetList(), attachment))
 			email.Fields["textAttachments"] = attachments
 		} else {
 			attachment := newInboundEmailBinaryAttachment()
@@ -544,7 +553,7 @@ func parseInboundEmailPart(email Value, part *multipart.Part, includeForwardedAt
 			attachment.Fields["headers"] = List(headers...)
 			attachment.Fields["mimeTypeSubType"] = String(mediaType)
 			attachments := email.Fields["binaryAttachments"]
-			attachments.List = append(attachments.List, attachment)
+			attachments.SetList(append(attachments.Coll.GetList(), attachment))
 			email.Fields["binaryAttachments"] = attachments
 		}
 		return
@@ -711,7 +720,7 @@ func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, va
 		if emailFieldString(message, "templateId") == "" {
 			return []Value{newSendEmailValidationError("Missing template id.", "REQUIRED_FIELD_MISSING", "")}
 		}
-		if len(message.Fields["targetObjectIds"].List) == 0 {
+		if len(message.Fields["targetObjectIds"].Coll.GetList()) == 0 {
 			return []Value{newSendEmailValidationError("Missing target object ids (contact, lead or user)", "REQUIRED_FIELD_MISSING", "")}
 		}
 	}
@@ -737,7 +746,7 @@ func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, va
 		for _, field := range []string{"toAddresses", "ccAddresses", "bccAddresses"} {
 			var nonNullErrors []Value
 			nullReported := false
-			for _, address := range message.Fields[field].List {
+			for _, address := range message.Fields[field].Coll.GetList() {
 				// Native reports null entries before malformed addresses,
 				// and only the first null of each list. NATIVE
 				// g2p_email_recipients/org.tsv:296 anonymous 51.0
@@ -1068,9 +1077,9 @@ func localEmailValidationError(message Value, requireRecipient bool) string {
 	if message.Type != "Messaging.SingleEmailMessage" {
 		return ""
 	}
-	if requireRecipient && len(message.Fields["toAddresses"].List) == 0 &&
-		len(message.Fields["ccAddresses"].List) == 0 &&
-		len(message.Fields["bccAddresses"].List) == 0 &&
+	if requireRecipient && len(message.Fields["toAddresses"].Coll.GetList()) == 0 &&
+		len(message.Fields["ccAddresses"].Coll.GetList()) == 0 &&
+		len(message.Fields["bccAddresses"].Coll.GetList()) == 0 &&
 		emailFieldString(message, "targetObjectId") == "" &&
 		len(emailFieldStrings(message, "targetObjectIds")) == 0 {
 		return "Add a recipient (To, CC, or BCC) to send an email."
@@ -1134,9 +1143,9 @@ func emailFieldStringMap(message Value, field string) map[string]string {
 	if value.Kind != ValueMap {
 		return nil
 	}
-	out := make(map[string]string, len(value.Map))
-	for key, item := range value.Map {
-		name := value.MapKeys[key]
+	out := make(map[string]string, len(value.Coll.GetMap()))
+	for key, item := range value.Coll.GetMap() {
+		name := value.Coll.GetMapKeys()[key]
 		if name.Kind != ValueString {
 			name = valueFromMapKey(key)
 		}
@@ -1206,8 +1215,8 @@ func emailAttachmentNames(message Value, field string) []string {
 	if value.Kind != ValueList {
 		return nil
 	}
-	out := make([]string, 0, len(value.List))
-	for _, item := range value.List {
+	out := make([]string, 0, len(value.Coll.GetList()))
+	for _, item := range value.Coll.GetList() {
 		if text := stringValue(item); text != "" {
 			out = append(out, text)
 			continue
@@ -2040,12 +2049,12 @@ func visualforceEmailContentMapValue(content Value, key string) (string, bool) {
 		return "", false
 	}
 	encoded := mapKey(String(key))
-	if value, ok := content.Map[encoded]; ok {
+	if value, ok := content.Coll.GetMap()[encoded]; ok {
 		return stringValue(value), true
 	}
-	for _, candidate := range content.MapKeys {
+	for _, candidate := range content.Coll.GetMapKeys() {
 		if candidate.Kind == ValueString && strings.EqualFold(candidate.Text, key) {
-			return stringValue(content.Map[mapKey(candidate)]), true
+			return stringValue(content.Coll.GetMap()[mapKey(candidate)]), true
 		}
 	}
 	return "", false
@@ -2126,7 +2135,11 @@ func (vm *VM) callSingleEmailMessageMember(receiver Value, method string, args [
 		}
 		field := emailMessageFieldName(method)
 		if !setSingleEmailRecipientField(&receiver, field, args[0]) {
-			receiver.Fields[field] = args[0]
+			value := args[0]
+			if method == "setFileAttachments" || method == "setEntityAttachments" {
+				value = copiedListArgument(value)
+			}
+			receiver.Fields[field] = value
 		}
 		return Null, receiver, true, true, nil
 	case "setSubject", "setPlainTextBody", "setHtmlBody", "setReplyTo", "setSenderDisplayName",

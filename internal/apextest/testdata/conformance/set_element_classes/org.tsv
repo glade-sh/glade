@@ -15,3 +15,347 @@ helpersLexicalObject	50.0	anonymous	True	True	got lexical	n/a	n/a	0	a1 b1
 helpersLexicalObject	62.0	anonymous	True	True	got lexical	n/a	n/a	0	a1 b1
 helpersLexicalObject	67.0	anonymous	True	True	got lexical	n/a	n/a	0	a1 b1
 helpersLexicalObject	68.0	anonymous	True	True	got lexical	n/a	n/a	0	a1 b1
+argumentSetCallerObject	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Caller>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetCallerObject	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Caller>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetCallerObject	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Caller>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetCallerObject	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Caller>) from the type Asks	n/a	n/a	0	a1 b1
+ElmArgumentSetCallerObject	50.0	saved	false	false	ElmArgumentSetCallerObject: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetCallerObject.Caller>) from the type ElmArgumentSetCallerObject	50.0	n/a	n/a	a1 b1
+ElmArgumentSetCallerObject	62.0	saved	false	false	ElmArgumentSetCallerObject: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetCallerObject.Caller>) from the type ElmArgumentSetCallerObject	62.0	n/a	n/a	a1 b1
+ElmArgumentSetCallerObject	67.0	saved	false	false	ElmArgumentSetCallerObject: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetCallerObject.Caller>) from the type ElmArgumentSetCallerObject	67.0	n/a	n/a	a1 b1
+ElmArgumentSetCallerObject	68.0	saved	false	false	ElmArgumentSetCallerObject: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetCallerObject.Caller>) from the type ElmArgumentSetCallerObject	68.0	n/a	n/a	a1 b1
+assignSetCallerObject	50.0	anonymous	False	False	Illegal assignment from Set<Caller> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetCallerObject	62.0	anonymous	False	False	Illegal assignment from Set<Caller> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetCallerObject	67.0	anonymous	False	False	Illegal assignment from Set<Caller> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetCallerObject	68.0	anonymous	False	False	Illegal assignment from Set<Caller> to Set<Object>	n/a	n/a	0	a1 b1
+ElmAssignSetCallerObject	50.0	saved	false	false	ElmAssignSetCallerObject: Illegal assignment from Set<ElmAssignSetCallerObject.Caller> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmAssignSetCallerObject	62.0	saved	false	false	ElmAssignSetCallerObject: Illegal assignment from Set<ElmAssignSetCallerObject.Caller> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmAssignSetCallerObject	67.0	saved	false	false	ElmAssignSetCallerObject: Illegal assignment from Set<ElmAssignSetCallerObject.Caller> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmAssignSetCallerObject	68.0	saved	false	false	ElmAssignSetCallerObject: Illegal assignment from Set<ElmAssignSetCallerObject.Caller> to Set<Object>	68.0	n/a	n/a	a1 b1
+returnSetCallerObject	50.0	anonymous	False	False	Illegal conversion from Set<Caller> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetCallerObject	62.0	anonymous	False	False	Illegal conversion from Set<Caller> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetCallerObject	67.0	anonymous	False	False	Illegal conversion from Set<Caller> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetCallerObject	68.0	anonymous	False	False	Illegal conversion from Set<Caller> to Set<Object>	n/a	n/a	0	a1 b1
+ElmReturnSetCallerObject	50.0	saved	false	false	ElmReturnSetCallerObject: Illegal conversion from Set<ElmReturnSetCallerObject.Caller> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmReturnSetCallerObject	62.0	saved	false	false	ElmReturnSetCallerObject: Illegal conversion from Set<ElmReturnSetCallerObject.Caller> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmReturnSetCallerObject	67.0	saved	false	false	ElmReturnSetCallerObject: Illegal conversion from Set<ElmReturnSetCallerObject.Caller> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmReturnSetCallerObject	68.0	saved	false	false	ElmReturnSetCallerObject: Illegal conversion from Set<ElmReturnSetCallerObject.Caller> to Set<Object>	68.0	n/a	n/a	a1 b1
+eitherSetCallerObject	50.0	anonymous	True	True	got object	n/a	n/a	0	a1 b1
+eitherSetCallerObject	62.0	anonymous	True	True	got object	n/a	n/a	0	a1 b1
+eitherSetCallerObject	67.0	anonymous	True	True	got object	n/a	n/a	0	a1 b1
+eitherSetCallerObject	68.0	anonymous	True	True	got object	n/a	n/a	0	a1 b1
+ElmEitherSetCallerObject	50.0	saved	True	True	got object	50.0	n/a	0	a1 b1
+ElmEitherSetCallerObject	62.0	saved	True	True	got object	62.0	n/a	0	a1 b1
+ElmEitherSetCallerObject	67.0	saved	True	True	got object	67.0	n/a	0	a1 b1
+ElmEitherSetCallerObject	68.0	saved	True	True	got object	68.0	n/a	0	a1 b1
+argumentSetStringObject	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<String>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetStringObject	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<String>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetStringObject	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<String>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetStringObject	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<String>) from the type Asks	n/a	n/a	0	a1 b1
+ElmArgumentSetStringObject	50.0	saved	false	false	ElmArgumentSetStringObject: Method does not exist or incorrect signature: void take(Set<String>) from the type ElmArgumentSetStringObject	50.0	n/a	n/a	a1 b1
+ElmArgumentSetStringObject	62.0	saved	false	false	ElmArgumentSetStringObject: Method does not exist or incorrect signature: void take(Set<String>) from the type ElmArgumentSetStringObject	62.0	n/a	n/a	a1 b1
+ElmArgumentSetStringObject	67.0	saved	false	false	ElmArgumentSetStringObject: Method does not exist or incorrect signature: void take(Set<String>) from the type ElmArgumentSetStringObject	67.0	n/a	n/a	a1 b1
+ElmArgumentSetStringObject	68.0	saved	false	false	ElmArgumentSetStringObject: Method does not exist or incorrect signature: void take(Set<String>) from the type ElmArgumentSetStringObject	68.0	n/a	n/a	a1 b1
+assignSetStringObject	50.0	anonymous	False	False	Illegal assignment from Set<String> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetStringObject	62.0	anonymous	False	False	Illegal assignment from Set<String> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetStringObject	67.0	anonymous	False	False	Illegal assignment from Set<String> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetStringObject	68.0	anonymous	False	False	Illegal assignment from Set<String> to Set<Object>	n/a	n/a	0	a1 b1
+ElmAssignSetStringObject	50.0	saved	false	false	ElmAssignSetStringObject: Illegal assignment from Set<String> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmAssignSetStringObject	62.0	saved	false	false	ElmAssignSetStringObject: Illegal assignment from Set<String> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmAssignSetStringObject	67.0	saved	false	false	ElmAssignSetStringObject: Illegal assignment from Set<String> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmAssignSetStringObject	68.0	saved	false	false	ElmAssignSetStringObject: Illegal assignment from Set<String> to Set<Object>	68.0	n/a	n/a	a1 b1
+returnSetStringObject	50.0	anonymous	False	False	Illegal conversion from Set<String> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetStringObject	62.0	anonymous	False	False	Illegal conversion from Set<String> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetStringObject	67.0	anonymous	False	False	Illegal conversion from Set<String> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetStringObject	68.0	anonymous	False	False	Illegal conversion from Set<String> to Set<Object>	n/a	n/a	0	a1 b1
+ElmReturnSetStringObject	50.0	saved	false	false	ElmReturnSetStringObject: Illegal conversion from Set<String> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmReturnSetStringObject	62.0	saved	false	false	ElmReturnSetStringObject: Illegal conversion from Set<String> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmReturnSetStringObject	67.0	saved	false	false	ElmReturnSetStringObject: Illegal conversion from Set<String> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmReturnSetStringObject	68.0	saved	false	false	ElmReturnSetStringObject: Illegal conversion from Set<String> to Set<Object>	68.0	n/a	n/a	a1 b1
+argumentSetAccountObject	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Account>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetAccountObject	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Account>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetAccountObject	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Account>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetAccountObject	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Account>) from the type Asks	n/a	n/a	0	a1 b1
+ElmArgumentSetAccountObject	50.0	saved	false	false	ElmArgumentSetAccountObject: Method does not exist or incorrect signature: void take(Set<Account>) from the type ElmArgumentSetAccountObject	50.0	n/a	n/a	a1 b1
+ElmArgumentSetAccountObject	62.0	saved	false	false	ElmArgumentSetAccountObject: Method does not exist or incorrect signature: void take(Set<Account>) from the type ElmArgumentSetAccountObject	62.0	n/a	n/a	a1 b1
+ElmArgumentSetAccountObject	67.0	saved	false	false	ElmArgumentSetAccountObject: Method does not exist or incorrect signature: void take(Set<Account>) from the type ElmArgumentSetAccountObject	67.0	n/a	n/a	a1 b1
+ElmArgumentSetAccountObject	68.0	saved	false	false	ElmArgumentSetAccountObject: Method does not exist or incorrect signature: void take(Set<Account>) from the type ElmArgumentSetAccountObject	68.0	n/a	n/a	a1 b1
+assignSetAccountObject	50.0	anonymous	False	False	Illegal assignment from Set<Account> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetAccountObject	62.0	anonymous	False	False	Illegal assignment from Set<Account> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetAccountObject	67.0	anonymous	False	False	Illegal assignment from Set<Account> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetAccountObject	68.0	anonymous	False	False	Illegal assignment from Set<Account> to Set<Object>	n/a	n/a	0	a1 b1
+ElmAssignSetAccountObject	50.0	saved	false	false	ElmAssignSetAccountObject: Illegal assignment from Set<Account> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmAssignSetAccountObject	62.0	saved	false	false	ElmAssignSetAccountObject: Illegal assignment from Set<Account> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmAssignSetAccountObject	67.0	saved	false	false	ElmAssignSetAccountObject: Illegal assignment from Set<Account> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmAssignSetAccountObject	68.0	saved	false	false	ElmAssignSetAccountObject: Illegal assignment from Set<Account> to Set<Object>	68.0	n/a	n/a	a1 b1
+returnSetAccountObject	50.0	anonymous	False	False	Illegal conversion from Set<Account> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetAccountObject	62.0	anonymous	False	False	Illegal conversion from Set<Account> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetAccountObject	67.0	anonymous	False	False	Illegal conversion from Set<Account> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetAccountObject	68.0	anonymous	False	False	Illegal conversion from Set<Account> to Set<Object>	n/a	n/a	0	a1 b1
+ElmReturnSetAccountObject	50.0	saved	false	false	ElmReturnSetAccountObject: Illegal conversion from Set<Account> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmReturnSetAccountObject	62.0	saved	false	false	ElmReturnSetAccountObject: Illegal conversion from Set<Account> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmReturnSetAccountObject	67.0	saved	false	false	ElmReturnSetAccountObject: Illegal conversion from Set<Account> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmReturnSetAccountObject	68.0	saved	false	false	ElmReturnSetAccountObject: Illegal conversion from Set<Account> to Set<Object>	68.0	n/a	n/a	a1 b1
+argumentSetIntegerObject	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Integer>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetIntegerObject	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Integer>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetIntegerObject	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Integer>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetIntegerObject	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Integer>) from the type Asks	n/a	n/a	0	a1 b1
+ElmArgumentSetIntegerObject	50.0	saved	false	false	ElmArgumentSetIntegerObject: Method does not exist or incorrect signature: void take(Set<Integer>) from the type ElmArgumentSetIntegerObject	50.0	n/a	n/a	a1 b1
+ElmArgumentSetIntegerObject	62.0	saved	false	false	ElmArgumentSetIntegerObject: Method does not exist or incorrect signature: void take(Set<Integer>) from the type ElmArgumentSetIntegerObject	62.0	n/a	n/a	a1 b1
+ElmArgumentSetIntegerObject	67.0	saved	false	false	ElmArgumentSetIntegerObject: Method does not exist or incorrect signature: void take(Set<Integer>) from the type ElmArgumentSetIntegerObject	67.0	n/a	n/a	a1 b1
+ElmArgumentSetIntegerObject	68.0	saved	false	false	ElmArgumentSetIntegerObject: Method does not exist or incorrect signature: void take(Set<Integer>) from the type ElmArgumentSetIntegerObject	68.0	n/a	n/a	a1 b1
+assignSetIntegerObject	50.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetIntegerObject	62.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetIntegerObject	67.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetIntegerObject	68.0	anonymous	False	False	Illegal assignment from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+ElmAssignSetIntegerObject	50.0	saved	false	false	ElmAssignSetIntegerObject: Illegal assignment from Set<Integer> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmAssignSetIntegerObject	62.0	saved	false	false	ElmAssignSetIntegerObject: Illegal assignment from Set<Integer> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmAssignSetIntegerObject	67.0	saved	false	false	ElmAssignSetIntegerObject: Illegal assignment from Set<Integer> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmAssignSetIntegerObject	68.0	saved	false	false	ElmAssignSetIntegerObject: Illegal assignment from Set<Integer> to Set<Object>	68.0	n/a	n/a	a1 b1
+returnSetIntegerObject	50.0	anonymous	False	False	Illegal conversion from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetIntegerObject	62.0	anonymous	False	False	Illegal conversion from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetIntegerObject	67.0	anonymous	False	False	Illegal conversion from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetIntegerObject	68.0	anonymous	False	False	Illegal conversion from Set<Integer> to Set<Object>	n/a	n/a	0	a1 b1
+ElmReturnSetIntegerObject	50.0	saved	false	false	ElmReturnSetIntegerObject: Illegal conversion from Set<Integer> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmReturnSetIntegerObject	62.0	saved	false	false	ElmReturnSetIntegerObject: Illegal conversion from Set<Integer> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmReturnSetIntegerObject	67.0	saved	false	false	ElmReturnSetIntegerObject: Illegal conversion from Set<Integer> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmReturnSetIntegerObject	68.0	saved	false	false	ElmReturnSetIntegerObject: Illegal conversion from Set<Integer> to Set<Object>	68.0	n/a	n/a	a1 b1
+ElmArgumentSetChildBase	50.0	saved	false	false	ElmArgumentSetChildBase: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetChildBase.Child>) from the type ElmArgumentSetChildBase	50.0	n/a	n/a	a1 b1
+ElmArgumentSetChildBase	62.0	saved	false	false	ElmArgumentSetChildBase: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetChildBase.Child>) from the type ElmArgumentSetChildBase	62.0	n/a	n/a	a1 b1
+ElmArgumentSetChildBase	67.0	saved	false	false	ElmArgumentSetChildBase: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetChildBase.Child>) from the type ElmArgumentSetChildBase	67.0	n/a	n/a	a1 b1
+ElmArgumentSetChildBase	68.0	saved	false	false	ElmArgumentSetChildBase: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetChildBase.Child>) from the type ElmArgumentSetChildBase	68.0	n/a	n/a	a1 b1
+ElmAssignSetChildBase	50.0	saved	false	false	ElmAssignSetChildBase: Illegal assignment from Set<ElmAssignSetChildBase.Child> to Set<ElmAssignSetChildBase.Base>	50.0	n/a	n/a	a1 b1
+ElmAssignSetChildBase	62.0	saved	false	false	ElmAssignSetChildBase: Illegal assignment from Set<ElmAssignSetChildBase.Child> to Set<ElmAssignSetChildBase.Base>	62.0	n/a	n/a	a1 b1
+ElmAssignSetChildBase	67.0	saved	false	false	ElmAssignSetChildBase: Illegal assignment from Set<ElmAssignSetChildBase.Child> to Set<ElmAssignSetChildBase.Base>	67.0	n/a	n/a	a1 b1
+ElmAssignSetChildBase	68.0	saved	false	false	ElmAssignSetChildBase: Illegal assignment from Set<ElmAssignSetChildBase.Child> to Set<ElmAssignSetChildBase.Base>	68.0	n/a	n/a	a1 b1
+ElmReturnSetChildBase	50.0	saved	false	false	ElmReturnSetChildBase: Illegal conversion from Set<ElmReturnSetChildBase.Child> to Set<ElmReturnSetChildBase.Base>	50.0	n/a	n/a	a1 b1
+ElmReturnSetChildBase	62.0	saved	false	false	ElmReturnSetChildBase: Illegal conversion from Set<ElmReturnSetChildBase.Child> to Set<ElmReturnSetChildBase.Base>	62.0	n/a	n/a	a1 b1
+ElmReturnSetChildBase	67.0	saved	false	false	ElmReturnSetChildBase: Illegal conversion from Set<ElmReturnSetChildBase.Child> to Set<ElmReturnSetChildBase.Base>	67.0	n/a	n/a	a1 b1
+ElmReturnSetChildBase	68.0	saved	false	false	ElmReturnSetChildBase: Illegal conversion from Set<ElmReturnSetChildBase.Child> to Set<ElmReturnSetChildBase.Base>	68.0	n/a	n/a	a1 b1
+ElmEitherSetChildBase	50.0	saved	True	True	got object	50.0	n/a	0	a1 b1
+ElmEitherSetChildBase	62.0	saved	True	True	got object	62.0	n/a	0	a1 b1
+ElmEitherSetChildBase	67.0	saved	True	True	got object	67.0	n/a	0	a1 b1
+ElmEitherSetChildBase	68.0	saved	True	True	got object	68.0	n/a	0	a1 b1
+argumentSetLeafFace	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Leaf>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetLeafFace	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Leaf>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetLeafFace	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Leaf>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetLeafFace	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Leaf>) from the type Asks	n/a	n/a	0	a1 b1
+ElmArgumentSetLeafFace	50.0	saved	false	false	ElmArgumentSetLeafFace: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetLeafFace.Leaf>) from the type ElmArgumentSetLeafFace	50.0	n/a	n/a	a1 b1
+ElmArgumentSetLeafFace	62.0	saved	false	false	ElmArgumentSetLeafFace: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetLeafFace.Leaf>) from the type ElmArgumentSetLeafFace	62.0	n/a	n/a	a1 b1
+ElmArgumentSetLeafFace	67.0	saved	false	false	ElmArgumentSetLeafFace: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetLeafFace.Leaf>) from the type ElmArgumentSetLeafFace	67.0	n/a	n/a	a1 b1
+ElmArgumentSetLeafFace	68.0	saved	false	false	ElmArgumentSetLeafFace: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetLeafFace.Leaf>) from the type ElmArgumentSetLeafFace	68.0	n/a	n/a	a1 b1
+assignSetLeafFace	50.0	anonymous	False	False	Illegal assignment from Set<Leaf> to Set<Face>	n/a	n/a	0	a1 b1
+assignSetLeafFace	62.0	anonymous	False	False	Illegal assignment from Set<Leaf> to Set<Face>	n/a	n/a	0	a1 b1
+assignSetLeafFace	67.0	anonymous	False	False	Illegal assignment from Set<Leaf> to Set<Face>	n/a	n/a	0	a1 b1
+assignSetLeafFace	68.0	anonymous	False	False	Illegal assignment from Set<Leaf> to Set<Face>	n/a	n/a	0	a1 b1
+ElmAssignSetLeafFace	50.0	saved	false	false	ElmAssignSetLeafFace: Illegal assignment from Set<ElmAssignSetLeafFace.Leaf> to Set<ElmAssignSetLeafFace.Face>	50.0	n/a	n/a	a1 b1
+ElmAssignSetLeafFace	62.0	saved	false	false	ElmAssignSetLeafFace: Illegal assignment from Set<ElmAssignSetLeafFace.Leaf> to Set<ElmAssignSetLeafFace.Face>	62.0	n/a	n/a	a1 b1
+ElmAssignSetLeafFace	67.0	saved	false	false	ElmAssignSetLeafFace: Illegal assignment from Set<ElmAssignSetLeafFace.Leaf> to Set<ElmAssignSetLeafFace.Face>	67.0	n/a	n/a	a1 b1
+ElmAssignSetLeafFace	68.0	saved	false	false	ElmAssignSetLeafFace: Illegal assignment from Set<ElmAssignSetLeafFace.Leaf> to Set<ElmAssignSetLeafFace.Face>	68.0	n/a	n/a	a1 b1
+returnSetLeafFace	50.0	anonymous	False	False	Illegal conversion from Set<Leaf> to Set<Face>	n/a	n/a	0	a1 b1
+returnSetLeafFace	62.0	anonymous	False	False	Illegal conversion from Set<Leaf> to Set<Face>	n/a	n/a	0	a1 b1
+returnSetLeafFace	67.0	anonymous	False	False	Illegal conversion from Set<Leaf> to Set<Face>	n/a	n/a	0	a1 b1
+returnSetLeafFace	68.0	anonymous	False	False	Illegal conversion from Set<Leaf> to Set<Face>	n/a	n/a	0	a1 b1
+ElmReturnSetLeafFace	50.0	saved	false	false	ElmReturnSetLeafFace: Illegal conversion from Set<ElmReturnSetLeafFace.Leaf> to Set<ElmReturnSetLeafFace.Face>	50.0	n/a	n/a	a1 b1
+ElmReturnSetLeafFace	62.0	saved	false	false	ElmReturnSetLeafFace: Illegal conversion from Set<ElmReturnSetLeafFace.Leaf> to Set<ElmReturnSetLeafFace.Face>	62.0	n/a	n/a	a1 b1
+ElmReturnSetLeafFace	67.0	saved	false	false	ElmReturnSetLeafFace: Illegal conversion from Set<ElmReturnSetLeafFace.Leaf> to Set<ElmReturnSetLeafFace.Face>	67.0	n/a	n/a	a1 b1
+ElmReturnSetLeafFace	68.0	saved	false	false	ElmReturnSetLeafFace: Illegal conversion from Set<ElmReturnSetLeafFace.Leaf> to Set<ElmReturnSetLeafFace.Face>	68.0	n/a	n/a	a1 b1
+eitherSetLeafFace	50.0	anonymous	True	True	got object	n/a	n/a	0	a1 b1
+eitherSetLeafFace	62.0	anonymous	True	True	got object	n/a	n/a	0	a1 b1
+eitherSetLeafFace	67.0	anonymous	True	True	got object	n/a	n/a	0	a1 b1
+eitherSetLeafFace	68.0	anonymous	True	True	got object	n/a	n/a	0	a1 b1
+ElmEitherSetLeafFace	50.0	saved	True	True	got object	50.0	n/a	0	a1 b1
+ElmEitherSetLeafFace	62.0	saved	True	True	got object	62.0	n/a	0	a1 b1
+ElmEitherSetLeafFace	67.0	saved	True	True	got object	67.0	n/a	0	a1 b1
+ElmEitherSetLeafFace	68.0	saved	True	True	got object	68.0	n/a	0	a1 b1
+argumentSetFaceObject	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Face>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetFaceObject	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Face>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetFaceObject	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Face>) from the type Asks	n/a	n/a	0	a1 b1
+argumentSetFaceObject	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Set<Face>) from the type Asks	n/a	n/a	0	a1 b1
+ElmArgumentSetFaceObject	50.0	saved	false	false	ElmArgumentSetFaceObject: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetFaceObject.Face>) from the type ElmArgumentSetFaceObject	50.0	n/a	n/a	a1 b1
+ElmArgumentSetFaceObject	62.0	saved	false	false	ElmArgumentSetFaceObject: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetFaceObject.Face>) from the type ElmArgumentSetFaceObject	62.0	n/a	n/a	a1 b1
+ElmArgumentSetFaceObject	67.0	saved	false	false	ElmArgumentSetFaceObject: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetFaceObject.Face>) from the type ElmArgumentSetFaceObject	67.0	n/a	n/a	a1 b1
+ElmArgumentSetFaceObject	68.0	saved	false	false	ElmArgumentSetFaceObject: Method does not exist or incorrect signature: void take(Set<ElmArgumentSetFaceObject.Face>) from the type ElmArgumentSetFaceObject	68.0	n/a	n/a	a1 b1
+assignSetFaceObject	50.0	anonymous	False	False	Illegal assignment from Set<Face> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetFaceObject	62.0	anonymous	False	False	Illegal assignment from Set<Face> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetFaceObject	67.0	anonymous	False	False	Illegal assignment from Set<Face> to Set<Object>	n/a	n/a	0	a1 b1
+assignSetFaceObject	68.0	anonymous	False	False	Illegal assignment from Set<Face> to Set<Object>	n/a	n/a	0	a1 b1
+ElmAssignSetFaceObject	50.0	saved	false	false	ElmAssignSetFaceObject: Illegal assignment from Set<ElmAssignSetFaceObject.Face> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmAssignSetFaceObject	62.0	saved	false	false	ElmAssignSetFaceObject: Illegal assignment from Set<ElmAssignSetFaceObject.Face> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmAssignSetFaceObject	67.0	saved	false	false	ElmAssignSetFaceObject: Illegal assignment from Set<ElmAssignSetFaceObject.Face> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmAssignSetFaceObject	68.0	saved	false	false	ElmAssignSetFaceObject: Illegal assignment from Set<ElmAssignSetFaceObject.Face> to Set<Object>	68.0	n/a	n/a	a1 b1
+returnSetFaceObject	50.0	anonymous	False	False	Illegal conversion from Set<Face> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetFaceObject	62.0	anonymous	False	False	Illegal conversion from Set<Face> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetFaceObject	67.0	anonymous	False	False	Illegal conversion from Set<Face> to Set<Object>	n/a	n/a	0	a1 b1
+returnSetFaceObject	68.0	anonymous	False	False	Illegal conversion from Set<Face> to Set<Object>	n/a	n/a	0	a1 b1
+ElmReturnSetFaceObject	50.0	saved	false	false	ElmReturnSetFaceObject: Illegal conversion from Set<ElmReturnSetFaceObject.Face> to Set<Object>	50.0	n/a	n/a	a1 b1
+ElmReturnSetFaceObject	62.0	saved	false	false	ElmReturnSetFaceObject: Illegal conversion from Set<ElmReturnSetFaceObject.Face> to Set<Object>	62.0	n/a	n/a	a1 b1
+ElmReturnSetFaceObject	67.0	saved	false	false	ElmReturnSetFaceObject: Illegal conversion from Set<ElmReturnSetFaceObject.Face> to Set<Object>	67.0	n/a	n/a	a1 b1
+ElmReturnSetFaceObject	68.0	saved	false	false	ElmReturnSetFaceObject: Illegal conversion from Set<ElmReturnSetFaceObject.Face> to Set<Object>	68.0	n/a	n/a	a1 b1
+argumentListCallerObject	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentListCallerObject	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentListCallerObject	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentListCallerObject	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmArgumentListCallerObject	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmArgumentListCallerObject	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmArgumentListCallerObject	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmArgumentListCallerObject	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+assignListCallerObject	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignListCallerObject	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignListCallerObject	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignListCallerObject	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmAssignListCallerObject	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmAssignListCallerObject	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmAssignListCallerObject	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmAssignListCallerObject	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+returnListCallerObject	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnListCallerObject	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnListCallerObject	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnListCallerObject	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmReturnListCallerObject	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmReturnListCallerObject	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmReturnListCallerObject	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmReturnListCallerObject	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+eitherListCallerObject	50.0	anonymous	True	True	got collection	n/a	n/a	0	a1 b1
+eitherListCallerObject	62.0	anonymous	True	True	got collection	n/a	n/a	0	a1 b1
+eitherListCallerObject	67.0	anonymous	True	True	got collection	n/a	n/a	0	a1 b1
+eitherListCallerObject	68.0	anonymous	True	True	got collection	n/a	n/a	0	a1 b1
+ElmEitherListCallerObject	50.0	saved	True	True	got collection	50.0	n/a	0	a1 b1
+ElmEitherListCallerObject	62.0	saved	True	True	got collection	62.0	n/a	0	a1 b1
+ElmEitherListCallerObject	67.0	saved	True	True	got collection	67.0	n/a	0	a1 b1
+ElmEitherListCallerObject	68.0	saved	True	True	got collection	68.0	n/a	0	a1 b1
+ElmArgumentListChildBase	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmArgumentListChildBase	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmArgumentListChildBase	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmArgumentListChildBase	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+ElmAssignListChildBase	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmAssignListChildBase	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmAssignListChildBase	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmAssignListChildBase	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+ElmReturnListChildBase	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmReturnListChildBase	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmReturnListChildBase	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmReturnListChildBase	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+argumentListLeafFace	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentListLeafFace	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentListLeafFace	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentListLeafFace	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmArgumentListLeafFace	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmArgumentListLeafFace	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmArgumentListLeafFace	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmArgumentListLeafFace	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+assignListLeafFace	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignListLeafFace	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignListLeafFace	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignListLeafFace	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmAssignListLeafFace	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmAssignListLeafFace	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmAssignListLeafFace	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmAssignListLeafFace	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+returnListLeafFace	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnListLeafFace	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnListLeafFace	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnListLeafFace	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmReturnListLeafFace	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmReturnListLeafFace	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmReturnListLeafFace	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmReturnListLeafFace	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+argumentValueCallerObject	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentValueCallerObject	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentValueCallerObject	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentValueCallerObject	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmArgumentValueCallerObject	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmArgumentValueCallerObject	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmArgumentValueCallerObject	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmArgumentValueCallerObject	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+assignValueCallerObject	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignValueCallerObject	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignValueCallerObject	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignValueCallerObject	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmAssignValueCallerObject	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmAssignValueCallerObject	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmAssignValueCallerObject	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmAssignValueCallerObject	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+returnValueCallerObject	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnValueCallerObject	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnValueCallerObject	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnValueCallerObject	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmReturnValueCallerObject	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmReturnValueCallerObject	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmReturnValueCallerObject	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmReturnValueCallerObject	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+eitherValueCallerObject	50.0	anonymous	True	True	got collection	n/a	n/a	0	a1 b1
+eitherValueCallerObject	62.0	anonymous	True	True	got collection	n/a	n/a	0	a1 b1
+eitherValueCallerObject	67.0	anonymous	True	True	got collection	n/a	n/a	0	a1 b1
+eitherValueCallerObject	68.0	anonymous	True	True	got collection	n/a	n/a	0	a1 b1
+ElmEitherValueCallerObject	50.0	saved	True	True	got collection	50.0	n/a	0	a1 b1
+ElmEitherValueCallerObject	62.0	saved	True	True	got collection	62.0	n/a	0	a1 b1
+ElmEitherValueCallerObject	67.0	saved	True	True	got collection	67.0	n/a	0	a1 b1
+ElmEitherValueCallerObject	68.0	saved	True	True	got collection	68.0	n/a	0	a1 b1
+ElmArgumentValueChildBase	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmArgumentValueChildBase	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmArgumentValueChildBase	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmArgumentValueChildBase	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+ElmAssignValueChildBase	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmAssignValueChildBase	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmAssignValueChildBase	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmAssignValueChildBase	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+ElmReturnValueChildBase	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmReturnValueChildBase	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmReturnValueChildBase	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmReturnValueChildBase	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+argumentValueLeafFace	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentValueLeafFace	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentValueLeafFace	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+argumentValueLeafFace	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmArgumentValueLeafFace	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmArgumentValueLeafFace	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmArgumentValueLeafFace	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmArgumentValueLeafFace	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+assignValueLeafFace	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignValueLeafFace	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignValueLeafFace	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+assignValueLeafFace	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmAssignValueLeafFace	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmAssignValueLeafFace	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmAssignValueLeafFace	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmAssignValueLeafFace	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+returnValueLeafFace	50.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnValueLeafFace	62.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnValueLeafFace	67.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+returnValueLeafFace	68.0	anonymous	True	True	got taken	n/a	n/a	0	a1 b1
+ElmReturnValueLeafFace	50.0	saved	True	True	got taken	50.0	n/a	0	a1 b1
+ElmReturnValueLeafFace	62.0	saved	True	True	got taken	62.0	n/a	0	a1 b1
+ElmReturnValueLeafFace	67.0	saved	True	True	got taken	67.0	n/a	0	a1 b1
+ElmReturnValueLeafFace	68.0	saved	True	True	got taken	68.0	n/a	0	a1 b1
+argumentKeyCallerObject	50.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<Caller,String>) from the type Asks	n/a	n/a	0	a1 b1
+argumentKeyCallerObject	62.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<Caller,String>) from the type Asks	n/a	n/a	0	a1 b1
+argumentKeyCallerObject	67.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<Caller,String>) from the type Asks	n/a	n/a	0	a1 b1
+argumentKeyCallerObject	68.0	anonymous	False	False	Method does not exist or incorrect signature: void take(Map<Caller,String>) from the type Asks	n/a	n/a	0	a1 b1
+ElmArgumentKeyCallerObject	50.0	saved	false	false	ElmArgumentKeyCallerObject: Method does not exist or incorrect signature: void take(Map<ElmArgumentKeyCallerObject.Caller,String>) from the type ElmArgumentKeyCallerObject	50.0	n/a	n/a	a1 b1
+ElmArgumentKeyCallerObject	62.0	saved	false	false	ElmArgumentKeyCallerObject: Method does not exist or incorrect signature: void take(Map<ElmArgumentKeyCallerObject.Caller,String>) from the type ElmArgumentKeyCallerObject	62.0	n/a	n/a	a1 b1
+ElmArgumentKeyCallerObject	67.0	saved	false	false	ElmArgumentKeyCallerObject: Method does not exist or incorrect signature: void take(Map<ElmArgumentKeyCallerObject.Caller,String>) from the type ElmArgumentKeyCallerObject	67.0	n/a	n/a	a1 b1
+ElmArgumentKeyCallerObject	68.0	saved	false	false	ElmArgumentKeyCallerObject: Method does not exist or incorrect signature: void take(Map<ElmArgumentKeyCallerObject.Caller,String>) from the type ElmArgumentKeyCallerObject	68.0	n/a	n/a	a1 b1
+assignKeyCallerObject	50.0	anonymous	False	False	Illegal assignment from Map<Caller,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+assignKeyCallerObject	62.0	anonymous	False	False	Illegal assignment from Map<Caller,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+assignKeyCallerObject	67.0	anonymous	False	False	Illegal assignment from Map<Caller,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+assignKeyCallerObject	68.0	anonymous	False	False	Illegal assignment from Map<Caller,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+ElmAssignKeyCallerObject	50.0	saved	false	false	ElmAssignKeyCallerObject: Illegal assignment from Map<ElmAssignKeyCallerObject.Caller,String> to Map<Object,String>	50.0	n/a	n/a	a1 b1
+ElmAssignKeyCallerObject	62.0	saved	false	false	ElmAssignKeyCallerObject: Illegal assignment from Map<ElmAssignKeyCallerObject.Caller,String> to Map<Object,String>	62.0	n/a	n/a	a1 b1
+ElmAssignKeyCallerObject	67.0	saved	false	false	ElmAssignKeyCallerObject: Illegal assignment from Map<ElmAssignKeyCallerObject.Caller,String> to Map<Object,String>	67.0	n/a	n/a	a1 b1
+ElmAssignKeyCallerObject	68.0	saved	false	false	ElmAssignKeyCallerObject: Illegal assignment from Map<ElmAssignKeyCallerObject.Caller,String> to Map<Object,String>	68.0	n/a	n/a	a1 b1
+returnKeyCallerObject	50.0	anonymous	False	False	Illegal conversion from Map<Caller,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+returnKeyCallerObject	62.0	anonymous	False	False	Illegal conversion from Map<Caller,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+returnKeyCallerObject	67.0	anonymous	False	False	Illegal conversion from Map<Caller,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+returnKeyCallerObject	68.0	anonymous	False	False	Illegal conversion from Map<Caller,String> to Map<Object,String>	n/a	n/a	0	a1 b1
+ElmReturnKeyCallerObject	50.0	saved	false	false	ElmReturnKeyCallerObject: Illegal conversion from Map<ElmReturnKeyCallerObject.Caller,String> to Map<Object,String>	50.0	n/a	n/a	a1 b1
+ElmReturnKeyCallerObject	62.0	saved	false	false	ElmReturnKeyCallerObject: Illegal conversion from Map<ElmReturnKeyCallerObject.Caller,String> to Map<Object,String>	62.0	n/a	n/a	a1 b1
+ElmReturnKeyCallerObject	67.0	saved	false	false	ElmReturnKeyCallerObject: Illegal conversion from Map<ElmReturnKeyCallerObject.Caller,String> to Map<Object,String>	67.0	n/a	n/a	a1 b1
+ElmReturnKeyCallerObject	68.0	saved	false	false	ElmReturnKeyCallerObject: Illegal conversion from Map<ElmReturnKeyCallerObject.Caller,String> to Map<Object,String>	68.0	n/a	n/a	a1 b1
+ElmLexicalCaller	50.0	saved	false	false	ElmLexicalCaller: Method does not exist or incorrect signature: void pick(Set<ElmLexicalCaller.Caller>) from the type ElmLexicalCaller.Caller	50.0	n/a	n/a	a1 b1
+ElmLexicalCaller	62.0	saved	false	false	ElmLexicalCaller: Method does not exist or incorrect signature: void pick(Set<ElmLexicalCaller.Caller>) from the type ElmLexicalCaller.Caller	62.0	n/a	n/a	a1 b1
+ElmLexicalCaller	67.0	saved	false	false	ElmLexicalCaller: Method does not exist or incorrect signature: void pick(Set<ElmLexicalCaller.Caller>) from the type ElmLexicalCaller.Caller	67.0	n/a	n/a	a1 b1
+ElmLexicalCaller	68.0	saved	false	false	ElmLexicalCaller: Method does not exist or incorrect signature: void pick(Set<ElmLexicalCaller.Caller>) from the type ElmLexicalCaller.Caller	68.0	n/a	n/a	a1 b1
+ElmLexicalObject	50.0	saved	True	True	got lexical	50.0	n/a	0	a1 b1
+ElmLexicalObject	62.0	saved	True	True	got lexical	62.0	n/a	0	a1 b1
+ElmLexicalObject	67.0	saved	True	True	got lexical	67.0	n/a	0	a1 b1
+ElmLexicalObject	68.0	saved	True	True	got lexical	68.0	n/a	0	a1 b1

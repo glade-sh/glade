@@ -85,7 +85,7 @@ Boolean restricted = d.isRestrictedPicklist();`, CompileOptions{APIVersion: api}
 				t.Fatal(err)
 			}
 			var got []localeNativeEntry
-			for _, e := range result.Vars["entries"].List {
+			for _, e := range result.Vars["entries"].Coll.GetList() {
 				got = append(got, localeNativeEntry{Value: e.Fields["value"].Text, Label: e.Fields["label"].Text, Active: e.Fields["active"].Bool, Default: e.Fields["defaultValue"].Bool})
 			}
 			if gotRestricted := result.Vars["restricted"].Bool; gotRestricted != native.Restricted {
@@ -119,8 +119,8 @@ func TestNativeLocaleDescribeFirstVersionRetained(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(firstDesc.Fields["picklistValues"].List) != len(want[first].Entries) || len(secondDesc.Fields["picklistValues"].List) != len(want[first].Entries) {
-				t.Fatalf("first source %s: first=%d second=%d native=%d", first, len(firstDesc.Fields["picklistValues"].List), len(secondDesc.Fields["picklistValues"].List), len(want[first].Entries))
+			if len(firstDesc.Fields["picklistValues"].Coll.GetList()) != len(want[first].Entries) || len(secondDesc.Fields["picklistValues"].Coll.GetList()) != len(want[first].Entries) {
+				t.Fatalf("first source %s: first=%d second=%d native=%d", first, len(firstDesc.Fields["picklistValues"].Coll.GetList()), len(secondDesc.Fields["picklistValues"].Coll.GetList()), len(want[first].Entries))
 			}
 		})
 	}
@@ -142,7 +142,7 @@ func TestNativeLocaleDescribePreservesExplicitPicklist(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	values := desc.Fields["picklistValues"].List
+	values := desc.Fields["picklistValues"].Coll.GetList()
 	if len(values) != 1 || values[0].Fields["value"].Text != "custom" {
 		t.Fatalf("explicit User locale list changed: %#v", values)
 	}

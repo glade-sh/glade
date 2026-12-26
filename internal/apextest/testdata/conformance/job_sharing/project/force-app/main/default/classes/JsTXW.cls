@@ -1,0 +1,7 @@
+@IsTest private class JsTXW {
+    @TestSetup static void setup() { JsKit.setup(); }
+    @IsTest static void readSync() { User u = JsKit.u(); String r = ''; System.runAs(u) { r = JsQW.probe('read'); } throw new JsKit.JsException('JSROWS' + r); }
+    @IsTest static void dmlSync() { User u = JsKit.u(); String r = ''; System.runAs(u) { r = JsQW.probe('dml'); } throw new JsKit.JsException('JSROWS' + r); }
+    @IsTest static void readOut() { User u = JsKit.u(); JsSub.go('QW', 'read'); }
+    @IsTest static void dmlOut() { User u = JsKit.u(); JsSub.go('QW', 'dml'); }
+}

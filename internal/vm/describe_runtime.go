@@ -182,25 +182,28 @@ func privateDescribeCollection(value Value) Value {
 	case ValueList:
 		out := value
 		out.Ref = newValueRef()
-		out.List = append([]Value(nil), value.List...)
+		out.SetList(append([]Value(nil), value.Coll.GetList()...))
+		out.partFrom(value)
 		return out
 	case ValueSet:
 		out := value
 		out.Ref = newValueRef()
-		out.Set = append([]Value(nil), value.Set...)
+		out.SetSet(append([]Value(nil), value.Coll.GetSet()...))
+		out.partFrom(value)
 		return out
 	case ValueMap:
 		out := value
 		out.Ref = newValueRef()
-		out.Map = make(map[string]Value, len(value.Map))
-		for key, item := range value.Map {
-			out.Map[key] = item
+		out.SetMap(make(map[string]Value, len(value.Coll.GetMap())))
+		for key, item := range value.Coll.GetMap() {
+			out.Coll.GetMap()[key] = item
 		}
-		out.MapKeys = make(map[string]Value, len(value.MapKeys))
-		for key, item := range value.MapKeys {
-			out.MapKeys[key] = item
+		out.SetMapKeys(make(map[string]Value, len(value.Coll.GetMapKeys())))
+		for key, item := range value.Coll.GetMapKeys() {
+			out.Coll.GetMapKeys()[key] = item
 		}
-		out.MapOrder = append([]string(nil), value.MapOrder...)
+		out.SetMapOrder(append([]string(nil), value.Coll.GetMapOrder()...))
+		out.partFrom(value)
 		return out
 	default:
 		return value
@@ -230,6 +233,9 @@ func (c *childRelationshipCache) store(key string, value []Value) []Value {
 		return value
 	}
 	markChildRelationshipValuesShared(value)
+	for i := range value {
+		keepInCache(value[i])
+	}
 	c.mu.Lock()
 	c.entries[key] = value
 	c.mu.Unlock()
@@ -516,31 +522,31 @@ func (vm *VM) describeSObjectValue(name string, definition storage.ObjectDefinit
 		if name := recordTypeName(recordType); name != "" {
 			key := String(name)
 			encodedKey := mapKey(key)
-			byName.Map[encodedKey] = value
-			byName.MapKeys[encodedKey] = key
+			byName.Coll.GetMap()[encodedKey] = value
+			byName.Coll.GetMapKeys()[encodedKey] = key
 		}
 		if recordType.DeveloperName != "" {
 			key := String(recordType.DeveloperName)
 			encodedKey := mapKey(key)
-			byDeveloperName.Map[encodedKey] = value
-			byDeveloperName.MapKeys[encodedKey] = key
+			byDeveloperName.Coll.GetMap()[encodedKey] = value
+			byDeveloperName.Coll.GetMapKeys()[encodedKey] = key
 		}
 		if recordType.ID != "" {
 			key := platformScalar("Id", recordType.ID.String())
 			encodedKey := mapKey(key)
-			byID.MapOrder = append(byID.MapOrder, encodedKey)
-			byID.Map[encodedKey] = value
-			byID.MapKeys[encodedKey] = key
+			byID.AddMapOrder(encodedKey)
+			byID.Coll.GetMap()[encodedKey] = value
+			byID.Coll.GetMapKeys()[encodedKey] = key
 		}
 	}
 	// For a local custom object the by-name map visits labels in order, then
 	// Master. The record_types capture varies both label and deployment order.
-	if len(byName.Map) > 1 && strings.HasSuffix(name, "__c") && strings.Count(name, "__") == 1 {
+	if len(byName.Coll.GetMap()) > 1 && strings.HasSuffix(name, "__c") && strings.Count(name, "__") == 1 {
 		master := mapKey(String("Master"))
-		if byName.Map[master].Fields["master"].Bool {
-			keys := sortedMapKeys(byName.Map)
+		if byName.Coll.GetMap()[master].Fields["master"].Bool {
+			keys := sortedMapKeys(byName.Coll.GetMap())
 			i := slices.Index(keys, master)
-			byName.MapOrder = append(slices.Delete(keys, i, i+1), master)
+			byName.SetMapOrder(append(slices.Delete(keys, i, i+1), master))
 		}
 	}
 	desc.Fields["recordTypeInfos"] = List(recordTypes...)
@@ -548,7 +554,7 @@ func (vm *VM) describeSObjectValue(name string, definition storage.ObjectDefinit
 	desc.Fields["recordTypeInfosByDeveloperName"] = byDeveloperName
 	desc.Fields["recordTypeInfosById"] = byID
 	if cacheKey != (describeCacheKey{}) {
-		vm.describeCache[cacheKey] = desc
+		vm.describeCache[cacheKey] = keepInCache(desc)
 	}
 	return desc
 }
@@ -696,7 +702,7 @@ func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
 				if !ok {
 					continue
 				}
-				if _, exists := fieldsMap.Map[mapKey(String(component.APIName))]; exists {
+				if _, exists := fieldsMap.Coll.GetMap()[mapKey(String(component.APIName))]; exists {
 					continue
 				}
 				vm.addSObjectFieldMapFieldEntry(&fieldsMap, name, definition, component, vm.sObjectFieldTokenFromField(name, component))
@@ -735,7 +741,7 @@ func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
 		if catalogMembers != nil && !catalogMembers[strings.ToLower(fieldName)] {
 			continue
 		}
-		if _, ok := fieldsMap.Map[mapKey(String(fieldName))]; ok {
+		if _, ok := fieldsMap.Coll.GetMap()[mapKey(String(fieldName))]; ok {
 			continue
 		}
 		if storage.StandardObjectOmitsAuditField(definition.APIName, fieldName) {
@@ -753,7 +759,7 @@ func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
 		}
 	}
 	for _, fieldName := range sortedApexSchemaSupplementFields(capturedFields) {
-		if _, exists := fieldsMap.Map[mapKey(String(fieldName))]; exists {
+		if _, exists := fieldsMap.Coll.GetMap()[mapKey(String(fieldName))]; exists {
 			continue
 		}
 		if field, found := storage.StandardApexSchemaDescribeField(name, fieldName, capturedFields[fieldName]); found {
@@ -771,7 +777,7 @@ func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
 			}
 		}
 		for _, fieldName := range slices.Sorted(maps.Keys(supplements)) {
-			if _, found := fieldsMap.Map[mapKey(String(strings.ToLower(fieldName)))]; found {
+			if _, found := fieldsMap.Coll.GetMap()[mapKey(String(strings.ToLower(fieldName)))]; found {
 				continue
 			}
 			field, found := storage.CapturedApexDescribeField(name, fieldName)
@@ -1007,11 +1013,11 @@ func clonePicklistSettings(values []storage.PicklistSetting) []storage.PicklistS
 func (vm *VM) addSObjectFieldMapEntry(fieldsMap *Value, objectName, fieldName string, token Value) {
 	for _, alias := range vm.sObjectFieldMapAliases(objectName, fieldName) {
 		key := mapKey(String(alias))
-		if _, exists := fieldsMap.Map[key]; !exists {
-			fieldsMap.MapOrder = append(fieldsMap.MapOrder, key)
+		if _, exists := fieldsMap.Coll.GetMap()[key]; !exists {
+			fieldsMap.AddMapOrder(key)
 		}
-		fieldsMap.Map[key] = token
-		fieldsMap.MapKeys[key] = String(alias)
+		fieldsMap.Coll.GetMap()[key] = token
+		fieldsMap.Coll.GetMapKeys()[key] = String(alias)
 	}
 }
 
@@ -1282,8 +1288,8 @@ func (vm *VM) globalDescribeMapValue() Value {
 	caller := vm.currentCallerNamespace()
 	source := value
 	build := func() map[string]Value {
-		entries := maps.Clone(source.Map)
-		for key, token := range source.Map {
+		entries := maps.Clone(source.Coll.GetMap())
+		for key, token := range source.Coll.GetMap() {
 			objectName := token.Fields["object"].Text
 			if vm.ownedGlobalDescribeLocalKeyForCaller(mapStoredKey(source, key).Text, objectName, caller) {
 				delete(entries, key)
@@ -1297,13 +1303,15 @@ func (vm *VM) globalDescribeMapValue() Value {
 		}
 		return entries
 	}
-	layer, shared := vm.sharedGlobalDescribeExtension(source.Map, "namespace", caller, build)
+	layer, shared := vm.sharedGlobalDescribeExtension(source.Coll.GetMap(), "namespace", caller, build)
 	if !shared {
 		layer = build()
 	} else if verifyKeptDescribes && !maps.EqualFunc(layer, build(), sameDescribeValue) {
 		panic(verificationFault("shared global describe for the namespace " + caller + " differs"))
 	}
-	value.Map, value.mapEntriesShared, value.mapBackingShared = layer, shared, shared
+	value.SetMap(layer)
+	value.mapEntriesShared = shared
+	value.mapBackingShared = shared
 	if !shared || !vm.sharedLayerKeys(&value) {
 		vm.fillGlobalDescribeProjectionKeys(&value, caller)
 	}
@@ -1385,21 +1393,23 @@ func (vm *VM) projectGlobalDescribeObjectAvailability(value Value) Value {
 		return value
 	}
 	memo := vm.globalDescribeOmission
-	if memo == nil || !slices.Equal(memo.omitted, omitted) || !sameMapBacking(memo.source, value.Map) {
-		source := value.Map
-		value.Map = maps.Clone(source)
+	if memo == nil || !slices.Equal(memo.omitted, omitted) || !sameMapBacking(memo.source, value.Coll.GetMap()) {
+		source := value.Coll.GetMap()
+		value.SetMap(maps.Clone(source))
 		for _, name := range omitted {
 			for _, alias := range vm.schemaDescribeMapAliases(name) {
-				delete(value.Map, mapKey(String(alias)))
+				delete(value.Coll.GetMap(), mapKey(String(alias)))
 			}
 		}
 		fillDescribeMapStoredKeys(&value)
 		vm.globalDescribeOmission = &globalDescribeOmission{
-			source: source, omitted: omitted, entries: value.Map,
-			keys: value.MapKeys, order: value.MapOrder,
+			source: source, omitted: omitted, entries: value.Coll.GetMap(),
+			keys: value.Coll.GetMapKeys(), order: value.Coll.GetMapOrder(),
 		}
 	} else {
-		value.Map, value.MapKeys, value.MapOrder = memo.entries, memo.keys, memo.order
+		value.SetMap(memo.entries)
+		value.SetMapKeys(memo.keys)
+		value.SetMapOrder(memo.order)
 	}
 	value.Ref = newValueRef()
 	value.mapBackingShared = true
@@ -1470,12 +1480,12 @@ func typedGlobalDescribeViewType(typeName string) bool {
 // identity without copying its entries. Typed aliases keep their existing
 // identity via coerceAssignable; raw app/module maps never use this shortcut.
 func (vm *VM) sharedGlobalDescribeView(value Value, typeName string) (Value, bool) {
-	if vm == nil || !isGlobalDescribeMap(value) || value.Type != globalDescribeMapType || value.Ref == 0 || !value.globalDescribeEntriesCanonical || len(value.MapKeys) != len(value.Map) {
+	if vm == nil || !isGlobalDescribeMap(value) || value.Type != globalDescribeMapType || value.Ref == 0 || !value.globalDescribeEntriesCanonical || len(value.Coll.GetMapKeys()) != len(value.Coll.GetMap()) {
 		return Value{}, false
 	}
 	if !value.mapBackingShared {
 		entry, ok := vm.globalDescribeCacheEntry(value.Ref)
-		if !ok || !sameMapBacking(entry.Map, value.Map) {
+		if !ok || !sameMapBacking(entry.Coll.GetMap(), value.Coll.GetMap()) {
 			return Value{}, false
 		}
 		entry.mapBackingShared = true
@@ -1520,22 +1530,25 @@ func (vm *VM) storeGlobalDescribeCacheEntry(entry Value) {
 			if vm.plainTestGlobalRawBases == nil {
 				vm.plainTestGlobalRawBases = make(map[uint64]map[string]Value)
 			}
-			vm.plainTestGlobalRawBases[entry.Ref] = cached.Map
+			vm.plainTestGlobalRawBases[entry.Ref] = cached.Coll.GetMap()
 		}
 		// The base cache also backs app/module describe. The global-only
 		// lookup marker belongs to the returned view, never to that base.
 		entry.Runtime = ""
-		vm.refreshGlobalDescribeExtensions(cached.Map, entry.Map)
+		vm.refreshGlobalDescribeExtensions(cached.Coll.GetMap(), entry.Coll.GetMap())
 		vm.globalDescribeOmission = nil
 
 		if !entry.globalDescribeEntriesCanonical {
-			if len(entry.Map) == 0 || cached.Fields[rawGlobalDescribeClearedField].Bool {
+			if len(entry.Coll.GetMap()) == 0 || cached.Fields[rawGlobalDescribeClearedField].Bool {
 				// A later put into this cleared raw map starts from the empty catalog.
 				entry.Fields = map[string]Value{rawGlobalDescribeClearedField: Bool(true)}
 			}
 			vm.plainGlobalProjection = nil
 		}
-		*cached = entry
+		// The written map and the one that is kept are two: the next write finds
+		// what the extensions were made from.
+		entry.forkIndex().from = nil
+		*cached = keepMapInCache(entry)
 		return
 	}
 }
@@ -1593,10 +1606,10 @@ func (vm *VM) prepareSharedMapMutation(receiver *Value) {
 	if !receiver.mapBackingShared && !receiver.mapEntriesShared && !cached {
 		return
 	}
-	receiver.Map = maps.Clone(receiver.Map)
+	receiver.SetMap(maps.Clone(receiver.Coll.GetMap()))
 	receiver.mapEntriesShared = false
-	receiver.MapKeys = maps.Clone(receiver.MapKeys)
-	receiver.MapOrder = slices.Clone(receiver.MapOrder)
+	receiver.SetMapKeys(maps.Clone(receiver.Coll.GetMapKeys()))
+	receiver.SetMapOrder(slices.Clone(receiver.Coll.GetMapOrder()))
 	receiver.mapBackingShared = false
 	receiver.globalDescribeEntriesCanonical = false
 	recordFieldMapHolderDetach(*receiver)
@@ -2135,17 +2148,17 @@ func privateDescribeFieldSetMap(value Value) Value {
 	out.Fields["__caseInsensitiveStringKeys"] = Bool(true)
 	out.Fields["__collection_readonly"] = Bool(true)
 	byRef := map[uint64]Value{}
-	for key, fieldSet := range out.Map {
+	for key, fieldSet := range out.Coll.GetMap() {
 		name, ok := fieldSetMapQualifiedName(fieldSet)
 		if !ok {
-			delete(out.Map, key)
-			delete(out.MapKeys, key)
+			delete(out.Coll.GetMap(), key)
+			delete(out.Coll.GetMapKeys(), key)
 			continue
 		}
 		storedKey := mapStoredKey(out, key)
 		if storedKey.Kind != ValueString || !strings.EqualFold(storedKey.Text, name) {
-			delete(out.Map, key)
-			delete(out.MapKeys, key)
+			delete(out.Coll.GetMap(), key)
+			delete(out.Coll.GetMapKeys(), key)
 			continue
 		}
 		private, ok := byRef[fieldSet.Ref]
@@ -2153,7 +2166,7 @@ func privateDescribeFieldSetMap(value Value) Value {
 			private = privateDescribeFieldSet(fieldSet)
 			byRef[fieldSet.Ref] = private
 		}
-		out.Map[key] = private
+		out.Coll.GetMap()[key] = private
 	}
 	return out
 }
@@ -2266,9 +2279,9 @@ func (vm *VM) filteredLookupInfoValue(definition storage.ObjectDefinition, looku
 	}
 	value := Object("Schema.FilteredLookupInfo")
 	fields := typedList("List<String>")
-	fields.List = make([]Value, 0, len(controllingFields))
+	fields.SetList(make([]Value, 0, len(controllingFields)))
 	for _, field := range controllingFields {
-		fields.List = append(fields.List, String(field))
+		fields.SetList(append(fields.Coll.GetList(), String(field)))
 	}
 	value.Fields["controllingFields"] = fields
 	value.Fields["dependent"] = Bool(info.Dependent && len(controllingFields) > 0)
@@ -2390,7 +2403,7 @@ func (vm *VM) childRelationshipValue(childObject string, relationship storage.Re
 		}
 	}
 	junctionNameList := typedList("List<String>")
-	junctionNameList.List = junctionNames
+	junctionNameList.SetList(junctionNames)
 	value.Fields["junctionIdListNames"] = junctionNameList
 	junctionTargets := make([]Value, 0, len(relationship.JunctionReferenceTo))
 	for _, target := range relationship.JunctionReferenceTo {
@@ -2399,7 +2412,7 @@ func (vm *VM) childRelationshipValue(childObject string, relationship storage.Re
 		}
 	}
 	junctionTargetList := typedList("List<Schema.SObjectType>")
-	junctionTargetList.List = junctionTargets
+	junctionTargetList.SetList(junctionTargets)
 	value.Fields["junctionReferenceTo"] = junctionTargetList
 	return value
 }
@@ -2478,7 +2491,7 @@ func (vm *VM) fieldSetMapValue(objectName string, definition storage.ObjectDefin
 		}
 		value := vm.fieldSetValue(objectName, definition, fieldSet)
 		for _, alias := range fieldSetMapAliases(namespace, fieldSet.Name) {
-			m.Map[mapKey(String(alias))] = value
+			m.Coll.GetMap()[mapKey(String(alias))] = value
 		}
 	}
 	fieldSets.Fields["map"] = m
@@ -3029,7 +3042,7 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 	shared, found, publish := vm.sharedFieldDescribe(describeShareFieldKey{key: cacheKey, object: objectName, field: fieldName, requested: requestedFieldName, rights: rights}, orgDefinition)
 	if found && !verifyKeptDescribes {
 		shared = ownDescribeCollections(shared)
-		vm.fieldDescribeCache[cacheKey] = shared
+		vm.fieldDescribeCache[cacheKey] = keepInCache(shared)
 		vm.storeFieldDescribeCacheAliases(objectName, requestedFieldName, fieldName, shared)
 		return shared, nil
 	}
@@ -3291,7 +3304,9 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 		picklistValues = append(picklistValues, entry)
 	}
 	desc.Fields["picklistValues"] = List(picklistValues...)
-	shareDescribeFields(desc)
+	// Marked before another test can get it: what Apex changes takes a content of
+	// its own, and no test writes to what the others read.
+	shareDescribeFields(keepInCache(desc))
 	if found {
 		verifySharedFieldDescribe(objectName, fieldName, shared, desc)
 		desc = ownDescribeCollections(shared)
@@ -3299,7 +3314,7 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 		publish(desc)
 		desc = ownDescribeCollections(desc)
 	}
-	vm.fieldDescribeCache[cacheKey] = desc
+	vm.fieldDescribeCache[cacheKey] = keepInCache(desc)
 	vm.storeFieldDescribeCacheAliases(objectName, requestedFieldName, fieldName, desc)
 	return desc, nil
 }
@@ -3339,8 +3354,8 @@ func describeFieldControllerValues(definition storage.ObjectDefinition, controll
 		}
 		keyValue := String(name)
 		key := mapKey(keyValue)
-		out.Map[key] = Int(int64(i))
-		out.MapKeys[key] = keyValue
+		out.Coll.GetMap()[key] = Int(int64(i))
+		out.Coll.GetMapKeys()[key] = keyValue
 	}
 	return out
 }
@@ -3377,7 +3392,7 @@ func (vm *VM) storeFieldDescribeCacheAliases(objectName, requestedFieldName, res
 		if held, ok := vm.fieldDescribeCache[key]; ok && heapMapAddr(held.Fields) != heapMapAddr(value.Fields) {
 			vm.dropKeptDescribes()
 		}
-		vm.fieldDescribeCache[key] = value
+		vm.fieldDescribeCache[key] = keepInCache(value)
 	}
 }
 
@@ -4027,7 +4042,7 @@ func (vm *VM) globalReferenceTargets(targets []string, api string) []string {
 	if len(targets) == 0 {
 		return targets
 	}
-	globals := vm.globalDescribeMapValue().Map
+	globals := vm.globalDescribeMapValue().Coll.GetMap()
 	out := make([]string, 0, len(targets))
 	post, feed := false, false
 	for _, target := range targets {
@@ -4229,7 +4244,7 @@ func (vm *VM) describeSyntheticFieldValue(objectName, fieldName string, field st
 			targets := capturedReferenceTargets(field.ReferenceTo, observed.ReferenceTo)
 			desc.Fields["referenceTo"] = describeReferenceTokens(targets, cacheKey.SavedFieldInventoryAPI != "")
 		}
-		vm.fieldDescribeCache[cacheKey] = desc
+		vm.fieldDescribeCache[cacheKey] = keepInCache(desc)
 	}
 	return desc, err
 }
@@ -4713,14 +4728,14 @@ func heapBackingPointer(v Value, bit uint8) uintptr {
 	case heapObjectBit:
 		return heapMapAddr(v.Fields)
 	case heapMapBit:
-		return heapMapAddr(v.Map)
+		return heapMapAddr(v.Coll.GetMap())
 	case heapListBit:
-		if len(v.List) > 0 {
-			return reflect.ValueOf(v.List).Pointer()
+		if len(v.Coll.GetList()) > 0 {
+			return reflect.ValueOf(v.Coll.GetList()).Pointer()
 		}
 	case heapSetBit:
-		if len(v.Set) > 0 {
-			return reflect.ValueOf(v.Set).Pointer()
+		if len(v.Coll.GetSet()) > 0 {
+			return reflect.ValueOf(v.Coll.GetSet()).Pointer()
 		}
 	}
 	return 0

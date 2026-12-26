@@ -140,12 +140,12 @@ func (vm *VM) projectStandardAPI68Global(value Value) Value {
 		visible := major == 68 || (showAnomalyEvent && name == anomalyEvent)
 		for _, alias := range vm.schemaDescribeMapAliases(name) {
 			key := mapKey(String(alias))
-			_, exists := projected.Map[key]
+			_, exists := projected.Coll.GetMap()[key]
 			if visible == exists {
 				continue
 			}
 			if !changed {
-				projected.Map = maps.Clone(value.Map)
+				projected.SetMap(maps.Clone(value.Coll.GetMap()))
 				projected.mapEntriesShared = false
 				projected.Ref = newValueRef()
 				changed = true
@@ -153,7 +153,7 @@ func (vm *VM) projectStandardAPI68Global(value Value) Value {
 			if visible {
 				vm.putSchemaGlobalDescribeAlias(&projected, alias, name, sObjectTypeToken(name))
 			} else {
-				delete(projected.Map, key)
+				delete(projected.Coll.GetMap(), key)
 			}
 		}
 	}

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><eventType>HighVolume</eventType><fields><fullName>T__c</fullName><label>T__c</label><type>Text</type><length>50</length></fields><label>JsE</label><pluralLabel>JsEs</pluralLabel><publishBehavior>PublishImmediately</publishBehavior></CustomObject>

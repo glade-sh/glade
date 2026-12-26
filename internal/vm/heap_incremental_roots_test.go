@@ -58,7 +58,7 @@ func TestHeapCachedStaticRootsMatchFullWalkAcrossMutations(t *testing.T) {
 			_, fields := current()
 			list := fields["items"].Value
 			for i := 0; i < 50; i++ {
-				list.List = append(list.List, String(strings.Repeat("x", i+1)))
+				list.SetList(append(list.Coll.GetList(), String(strings.Repeat("x", i+1))))
 				field := fields["items"]
 				field.Value = list
 				fields["items"] = field
@@ -68,7 +68,7 @@ func TestHeapCachedStaticRootsMatchFullWalkAcrossMutations(t *testing.T) {
 			if grown <= base {
 				t.Fatalf("heap did not grow: %d <= %d", grown, base)
 			}
-			list.List = list.List[:3]
+			list.SetList(list.Coll.GetList()[:3])
 			field := fields["items"]
 			field.Value = list
 			fields["items"] = field
@@ -79,11 +79,11 @@ func TestHeapCachedStaticRootsMatchFullWalkAcrossMutations(t *testing.T) {
 			// Grow and shrink a map.
 			m := fields["mapped"].Value
 			for i := 0; i < 20; i++ {
-				m.Map[strings.Repeat("k", i+1)] = String("v")
+				m.Coll.GetMap()[strings.Repeat("k", i+1)] = String("v")
 			}
 			assertHeapMatchesFullWalk(t, machine, "map grow")
-			for key := range m.Map {
-				delete(m.Map, key)
+			for key := range m.Coll.GetMap() {
+				delete(m.Coll.GetMap(), key)
 			}
 			assertHeapMatchesFullWalk(t, machine, "map shrink")
 

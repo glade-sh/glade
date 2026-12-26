@@ -257,14 +257,14 @@ func (vm *VM) batchScopeHeap(seen *heapVisitSet) int {
 			break
 		}
 	}
-	if !sameScopeElements(scope.List, current.List) {
+	if !sameScopeElements(scope.Coll.GetList(), current.Coll.GetList()) {
 		return approxValueSizeSeen(current, seen)
 	}
 	if seen.visited(current, heapListBit) {
 		return 0
 	}
 	total := heapHandleSize
-	for _, item := range current.List {
+	for _, item := range current.Coll.GetList() {
 		total += batchScopeElementSize(item, seen)
 	}
 	return total

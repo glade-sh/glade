@@ -129,7 +129,7 @@ func TestFlowValueBoundaryInvocableAssignedBooleanRoutes(t *testing.T) {
 				if err != nil || !success {
 					t.Fatalf("native permits an omitted Boolean assigned before use: success=%v err=%v", success, err)
 				}
-				if flag := output.Map[mapKey(String("Ready"))]; flag.Kind != ValueBool || !flag.Bool {
+				if flag := output.Coll.GetMap()[mapKey(String("Ready"))]; flag.Kind != ValueBool || !flag.Bool {
 					t.Fatalf("native assigned flag=true; Glade=%v", flag)
 				}
 			})

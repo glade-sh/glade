@@ -54,8 +54,8 @@ func TestQueriedCustomDatetimeListConcatNativeConformance(t *testing.T) {
 			rows, err := machine.executeSOQLForType(
 				"SELECT Usr__c, CB__c, CD__c FROM LogRec__c", "List<LogRec__c>", result,
 			)
-			if err != nil || len(rows.List) != 1 {
-				t.Fatalf("fixture returned %d rows, err = %v", len(rows.List), err)
+			if err != nil || len(rows.Coll.GetList()) != 1 {
+				t.Fatalf("fixture returned %d rows, err = %v", len(rows.Coll.GetList()), err)
 			}
 
 			got, err := machine.evalBinary("+", String("ROW0="), rows, result)
@@ -65,7 +65,7 @@ func TestQueriedCustomDatetimeListConcatNativeConformance(t *testing.T) {
 			if text := normalizeIDs.Replace(got.Text); text != want {
 				t.Fatalf("rendered row = %q, want %q", text, want)
 			}
-			stored := rows.List[0].Fields["CD__c"]
+			stored := rows.Coll.GetList()[0].Fields["CD__c"]
 			instant, err := parsePlatformDatetime(stored)
 			if err != nil || instant.Format("2006-01-02T15:04:05Z07:00") != capturedInstant {
 				t.Fatalf("query row Datetime changed after concatenation: %v, %v", instant, err)

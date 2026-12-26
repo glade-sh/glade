@@ -151,7 +151,7 @@ func entityDefinitionSearchNames(t *testing.T, machine *VM, queryText string) []
 		t.Fatalf("got %d groups, want 1", len(groups))
 	}
 	var names []string
-	for _, row := range groups[0].Rows.List {
+	for _, row := range groups[0].Rows.Coll.GetList() {
 		names = append(names, row.Fields["QualifiedApiName"].Text)
 	}
 	return names

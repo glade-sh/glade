@@ -171,7 +171,7 @@ func TestExecApprovalProcessLocalEngineListProcessesRequestsInOrder(t *testing.T
 	second.Fields["SkipEntryCriteria"] = Bool(true)
 	second.Fields["NextApproverIds"] = List(platformScalar("Id", "005000000000002"))
 	requests := typedList("List<Approval.ProcessRequest>")
-	requests.List = append(requests.List, first, second)
+	requests.SetList(append(requests.Coll.GetList(), first, second))
 
 	result, err := machine.executeApprovalProcess([]Value{requests})
 	if err != nil {
@@ -180,13 +180,13 @@ func TestExecApprovalProcessLocalEngineListProcessesRequestsInOrder(t *testing.T
 	if result.Kind != ValueList || !strings.EqualFold(result.Type, "List<Approval.ProcessResult>") {
 		t.Fatalf("result = %#v, want typed List<Approval.ProcessResult>", result)
 	}
-	if len(result.List) != 2 {
-		t.Fatalf("result size = %d, want 2", len(result.List))
+	if len(result.Coll.GetList()) != 2 {
+		t.Fatalf("result size = %d, want 2", len(result.Coll.GetList()))
 	}
-	if got := testApprovalResultID(t, result.List[0], "entityId"); got != "001000000000101AAA" {
+	if got := testApprovalResultID(t, result.Coll.GetList()[0], "entityId"); got != "001000000000101AAA" {
 		t.Fatalf("first entityId = %q, want first account", got)
 	}
-	if got := testApprovalResultID(t, result.List[1], "entityId"); got != "001000000000102AAA" {
+	if got := testApprovalResultID(t, result.Coll.GetList()[1], "entityId"); got != "001000000000102AAA" {
 		t.Fatalf("second entityId = %q, want second account", got)
 	}
 }
@@ -204,7 +204,7 @@ func TestExecApprovalProcessLocalEngineListAllOrNoneFalseReturnsPerRequestResult
 	good.Fields["NextApproverIds"] = List(platformScalar("Id", "005000000000002"))
 	bad := Object("Approval.ProcessSubmitRequest")
 	requests := typedList("List<Approval.ProcessRequest>")
-	requests.List = append(requests.List, good, bad)
+	requests.SetList(append(requests.Coll.GetList(), good, bad))
 
 	result, err := machine.executeApprovalProcess([]Value{requests, Bool(false)})
 	if err != nil {
@@ -213,16 +213,16 @@ func TestExecApprovalProcessLocalEngineListAllOrNoneFalseReturnsPerRequestResult
 	if result.Kind != ValueList || !strings.EqualFold(result.Type, "List<Approval.ProcessResult>") {
 		t.Fatalf("result = %#v, want typed List<Approval.ProcessResult>", result)
 	}
-	if len(result.List) != 2 {
-		t.Fatalf("result size = %d, want 2", len(result.List))
+	if len(result.Coll.GetList()) != 2 {
+		t.Fatalf("result size = %d, want 2", len(result.Coll.GetList()))
 	}
-	if success := result.List[0].Fields["success"].Bool; !success {
+	if success := result.Coll.GetList()[0].Fields["success"].Bool; !success {
 		t.Fatalf("first success = false, want true")
 	}
-	if success := result.List[1].Fields["success"].Bool; success {
+	if success := result.Coll.GetList()[1].Fields["success"].Bool; success {
 		t.Fatalf("second success = true, want false")
 	}
-	if got := len(result.List[1].Fields["errors"].List); got != 1 {
+	if got := len(result.Coll.GetList()[1].Fields["errors"].Coll.GetList()); got != 1 {
 		t.Fatalf("second errors = %d, want 1", got)
 	}
 }
@@ -240,7 +240,7 @@ func TestExecApprovalProcessLocalEngineListAllOrNoneTrueRollsBackEarlierRequests
 	good.Fields["NextApproverIds"] = List(platformScalar("Id", "005000000000002"))
 	bad := Object("Approval.ProcessSubmitRequest")
 	requests := typedList("List<Approval.ProcessRequest>")
-	requests.List = append(requests.List, good, bad)
+	requests.SetList(append(requests.Coll.GetList(), good, bad))
 
 	_, err := machine.executeApprovalProcess([]Value{requests})
 	if err == nil {

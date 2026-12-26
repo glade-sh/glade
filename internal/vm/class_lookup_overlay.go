@@ -30,6 +30,19 @@ type classLookupOverlay struct {
 	affectedTop map[string]struct{}
 	prior       map[string]Class
 	overrides   map[string]Class
+	// project reports a registered class that is not one of the platform.
+	project bool
+}
+
+// home is the generation that keeps the bodies bound for this one. A layer that
+// adds platform classes alone changes nothing that a class of the project means.
+// Every other layer has its own: a class it adds or replaces can stand in a body
+// that both layers share.
+func (f *frozenClassLookup) home() *frozenClassLookup {
+	if f.platformOver != nil {
+		return f.platformOver
+	}
+	return f
 }
 
 func (f *frozenClassLookup) rootGeneration() *frozenClassLookup {
@@ -132,6 +145,7 @@ func (o *classLookupOverlay) recordWrite(classes map[string]Class, alias string,
 		o.added = append(o.added, alias)
 	}
 	o.written[alias] = struct{}{}
+	o.project = o.project || !next.PlatformType
 	o.markAffected(alias, next)
 }
 
@@ -228,6 +242,9 @@ func (vm *VM) freezeClassLookupOverlay(o *classLookupOverlay) bool {
 		topLevel:          vm.patchTopLevelClassLookup(from.topLevel, root.contributors, writtenByTop, o.affectedTop),
 		copyPlan:          plan,
 		heapStaticClasses: vm.Classes,
+	}
+	if !o.project {
+		layer.platformOver = from.home()
 	}
 	vm.frozenClassLookup = layer
 	vm.resetStaticFieldNames()

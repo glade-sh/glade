@@ -26,8 +26,8 @@ func slackParameters(fields map[string]Value) Value {
 	for name, entry := range fields {
 		key := String(name)
 		encoded := mapKey(key)
-		value.Map[encoded] = entry
-		value.MapKeys[encoded] = key
+		value.Coll.GetMap()[encoded] = entry
+		value.Coll.GetMapKeys()[encoded] = key
 	}
 	return value
 }
@@ -184,10 +184,10 @@ func (vm *VM) slackInvoke(session Value, action string, parameters Value, result
 			return fmt.Errorf("Slack modal handler %s did not return a modal view", class)
 		}
 		stack := session.Fields["modalStack"]
-		if mode == "updatemodal" && len(stack.List) > 0 {
-			stack.List[len(stack.List)-1] = modal
+		if mode == "updatemodal" && len(stack.Coll.GetList()) > 0 {
+			stack.Coll.GetList()[len(stack.Coll.GetList())-1] = modal
 		} else {
-			stack.List = append(stack.List, modal)
+			stack.SetList(append(stack.Coll.GetList(), modal))
 		}
 		session.Fields["modalStack"] = stack
 		return nil

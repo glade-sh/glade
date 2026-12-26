@@ -37,9 +37,9 @@ func (vm *VM) SetCurrentPageRequestHeaders(input map[string]string) {
 	for _, name := range names {
 		key := String(name)
 		raw := mapKey(key)
-		headers.Map[raw] = String(input[name])
-		headers.MapKeys[raw] = key
-		headers.MapOrder = append(headers.MapOrder, raw)
+		headers.Coll.GetMap()[raw] = String(input[name])
+		headers.Coll.GetMapKeys()[raw] = key
+		headers.AddMapOrder(raw)
 	}
 	vm.currentPage.Fields["headers"] = headers
 	vm.currentPageHeaderWrites = nil
@@ -86,7 +86,7 @@ func (vm *VM) CurrentPageHeaders() map[string]string {
 	}
 	headers := vm.currentPage.Fields["headers"]
 	for _, raw := range orderedValueMapKeys(headers) {
-		key, value := mapStoredKey(headers, raw), headers.Map[raw]
+		key, value := mapStoredKey(headers, raw), headers.Coll.GetMap()[raw]
 		if key.Kind == ValueString && value.Kind == ValueString {
 			result[key.Text] = value.Text
 		}
@@ -113,7 +113,7 @@ func (vm *VM) CurrentPageResponseCookies() []VisualforceResponseCookie {
 	}
 	cookies := vm.currentPage.Fields["responseCookies"]
 	for _, raw := range orderedValueMapKeys(cookies) {
-		cookie := cookies.Map[raw]
+		cookie := cookies.Coll.GetMap()[raw]
 		if cookie.Kind != ValueObject || !strings.EqualFold(cookie.Type, "Cookie") {
 			continue
 		}

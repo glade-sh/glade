@@ -62,7 +62,7 @@ func (vm *VM) DispatchLocalSlack(state *slacklocal.Session, appName string, acti
 		return err
 	}
 	state.Runtime = session
-	state.Messages = projectSlackMessages(channel.Fields["messages"].List)
+	state.Messages = projectSlackMessages(channel.Fields["messages"].Coll.GetList())
 	state.Modal = projectSlackView(slackTopModal(session))
 	state.Home = projectSlackView(session.Fields["appHome"])
 	return nil
@@ -106,7 +106,7 @@ func (vm *VM) slackPreviewComponentAction(session, modal, message Value, action 
 	case "button", "lookup":
 		control := surface
 		for _, index := range action.Component {
-			children := control.Fields["components"].List
+			children := control.Fields["components"].Coll.GetList()
 			if index < 0 || index >= len(children) {
 				return fmt.Errorf("Slack component index is outside the view")
 			}
@@ -130,7 +130,7 @@ func (vm *VM) slackPreviewComponentAction(session, modal, message Value, action 
 }
 
 func slackPreviewControls(parent Value, result map[string]Value) {
-	for _, child := range parent.Fields["components"].List {
+	for _, child := range parent.Fields["components"].Coll.GetList() {
 		if name := child.Fields["name"].Text; name != "" && slackValueComponent(child.Fields["kind"].Text) {
 			result[name] = child
 		}
@@ -150,20 +150,20 @@ func (vm *VM) slackToggleReaction(session, message Value, name string, app *slac
 	reactions := message.Fields["reactions"]
 	eventName, eventClass := "reaction_added", "Slack.ReactionAddedEvent"
 	index := -1
-	for i, reaction := range reactions.List {
+	for i, reaction := range reactions.Coll.GetList() {
 		if reaction.Fields["name"].Text == name {
 			index = i
 			break
 		}
 	}
 	if index >= 0 {
-		reactions.List = append(reactions.List[:index], reactions.List[index+1:]...)
+		reactions.SetList(append(reactions.Coll.GetList()[:index], reactions.Coll.GetList()[index+1:]...))
 		eventName, eventClass = "reaction_removed", "Slack.ReactionRemovedEvent"
 	} else {
 		users := typedList("List<String>")
-		users.List = append(users.List, userID)
+		users.SetList(append(users.Coll.GetList(), userID))
 		reaction := slackObject("Slack.Reaction", map[string]Value{"name": String(name), "count": Int(1), "users": users})
-		reactions.List = append(reactions.List, reaction)
+		reactions.SetList(append(reactions.Coll.GetList(), reaction))
 	}
 	message.Fields["reactions"] = reactions
 	if _, found := app.Events[eventName]; found {
@@ -184,7 +184,7 @@ func projectSlackView(value Value) *slacklocal.PreviewView {
 		Title:       value.Fields["title"].Text,
 		SubmitLabel: value.Fields["submitLabel"].Text,
 		CloseLabel:  value.Fields["closeLabel"].Text,
-		Components:  projectSlackComponents(value.Fields["components"].List),
+		Components:  projectSlackComponents(value.Fields["components"].Coll.GetList()),
 	}
 }
 
@@ -192,15 +192,15 @@ func projectSlackComponents(values []Value) []slacklocal.PreviewComponent {
 	components := make([]slacklocal.PreviewComponent, 0, len(values))
 	for _, v := range values {
 		var options []slacklocal.PreviewOption
-		options = projectSlackOptions(options, v.Fields["options"].List, "")
-		for _, group := range v.Fields["optionGroups"].List {
-			options = projectSlackOptions(options, group.Fields["options"].List, group.Fields["label"].Text)
+		options = projectSlackOptions(options, v.Fields["options"].Coll.GetList(), "")
+		for _, group := range v.Fields["optionGroups"].Coll.GetList() {
+			options = projectSlackOptions(options, group.Fields["options"].Coll.GetList(), group.Fields["label"].Text)
 		}
 		components = append(components, slacklocal.PreviewComponent{
 			Kind: v.Fields["kind"].Text, Name: v.Fields["name"].Text, Label: v.Fields["label"].Text,
 			Text: v.Fields["text"].Text, Placeholder: v.Fields["placeholder"].Text,
 			Value: slackViewText(v.Fields["value"]), Required: v.Fields["required"].Bool,
-			Options: options, Components: projectSlackComponents(v.Fields["components"].List),
+			Options: options, Components: projectSlackComponents(v.Fields["components"].Coll.GetList()),
 		})
 	}
 	return components
@@ -219,12 +219,12 @@ func projectSlackMessages(values []Value) []slacklocal.PreviewMessage {
 	messages := make([]slacklocal.PreviewMessage, 0, len(values))
 	for _, v := range values {
 		reactions := make(map[string]int)
-		for _, reaction := range v.Fields["reactions"].List {
+		for _, reaction := range v.Fields["reactions"].Coll.GetList() {
 			reactions[reaction.Fields["name"].Text] = int(reaction.Fields["count"].Int)
 		}
 		messages = append(messages, slacklocal.PreviewMessage{
 			ID: v.Fields["ts"].Text, Text: v.Fields["text"].Text, Reactions: reactions,
-			Components: projectSlackComponents(v.Fields["components"].List),
+			Components: projectSlackComponents(v.Fields["components"].Coll.GetList()),
 		})
 	}
 	return messages

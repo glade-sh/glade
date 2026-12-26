@@ -21,7 +21,7 @@ func TestDefaultPermissionsCapturePreservesUncapturedRoutes(t *testing.T) {
 				row.Fields[sobjectQueriedFieldsField] = queriedSObjectFieldsValue(row.Type, map[string]bool{"name": true})
 				removed := Map()
 				modified, err := machine.stripInaccessibleRecord("CREATABLE", &row, false, removed, "")
-				if err != nil || modified || len(removed.Map) != 0 || !machine.queriedSObjectFieldsIncludes(row, "Name") {
+				if err != nil || modified || len(removed.Coll.GetMap()) != 0 || !machine.queriedSObjectFieldsIncludes(row, "Name") {
 					t.Fatalf("absent Name release control: modified=%v removed=%v error=%v", modified, removed, err)
 				}
 			})

@@ -10,8 +10,8 @@ import (
 	"github.com/glade-sh/glade/internal/apextest"
 )
 
-// A test runtime populated before DAP must retain the baseline cache behavior
-// for an Apex class whose metadata sidecar is absent.
+// A class that declares no version runs at the project's, in the debugger as in
+// a test run, also after a test run filled the caches.
 func TestDAPDiskCacheWithoutClassSidecar(t *testing.T) {
 	testDAPDiskCacheClassVersion(t, "")
 }
@@ -56,8 +56,8 @@ func testDAPDiskCacheClassVersion(t *testing.T, sidecar string) {
 	}
 	for _, class := range runtime.Classes {
 		if class.Name == "NeighborTest" {
-			if class.APIVersion != "" {
-				t.Fatalf("cached class API version = %q, want baseline empty version", class.APIVersion)
+			if class.APIVersion != "62.0" || class.SavedAPIVersion != "" {
+				t.Fatalf("class runs at API %q, saved %q, want the project's 62.0 and no saved version", class.APIVersion, class.SavedAPIVersion)
 			}
 			return
 		}

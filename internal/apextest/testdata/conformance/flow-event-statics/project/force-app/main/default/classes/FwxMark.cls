@@ -1,0 +1,1 @@
+public class FwxMark { public class Ask { @InvocableVariable public String note; } @InvocableMethod public static void mark(List<Ask> asks) { FwxState.seen.add(asks[0].note + ' sees ' + FwxState.word); FwxState.word = 'flow'; } }

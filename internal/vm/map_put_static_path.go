@@ -17,10 +17,10 @@ func mapPutProofBackingOf(value Value) mapPutProofBacking {
 	return mapPutProofBacking{
 		kind: value.Kind, ref: value.Ref,
 		fields:  reflect.ValueOf(value.Fields).Pointer(),
-		entries: reflect.ValueOf(value.Map).Pointer(),
-		keys:    reflect.ValueOf(value.MapKeys).Pointer(),
-		list:    reflect.ValueOf(value.List).Pointer(), listLen: len(value.List),
-		set: reflect.ValueOf(value.Set).Pointer(), setLen: len(value.Set),
+		entries: reflect.ValueOf(value.Coll.GetMap()).Pointer(),
+		keys:    reflect.ValueOf(value.Coll.GetMapKeys()).Pointer(),
+		list:    reflect.ValueOf(value.Coll.GetList()).Pointer(), listLen: len(value.Coll.GetList()),
+		set: reflect.ValueOf(value.Coll.GetSet()).Pointer(), setLen: len(value.Coll.GetSet()),
 	}
 }
 
@@ -40,22 +40,22 @@ func walkMapPutProofValues(value Value, seen map[mapPutProofBacking]bool, visit 
 			return true
 		}
 	}
-	for _, child := range value.Map {
+	for _, child := range value.Coll.GetMap() {
 		if walkMapPutProofValues(child, seen, visit) {
 			return true
 		}
 	}
-	for _, child := range value.MapKeys {
+	for _, child := range value.Coll.GetMapKeys() {
 		if walkMapPutProofValues(child, seen, visit) {
 			return true
 		}
 	}
-	for _, child := range value.List {
+	for _, child := range value.Coll.GetList() {
 		if walkMapPutProofValues(child, seen, visit) {
 			return true
 		}
 	}
-	for _, child := range value.Set {
+	for _, child := range value.Coll.GetSet() {
 		if walkMapPutProofValues(child, seen, visit) {
 			return true
 		}
@@ -161,7 +161,7 @@ func mapPutPathParent(value Value, hint staticAliasChildHint) (Value, bool) {
 		if value.Kind != ValueMap || value.Runtime != "" || len(value.Fields) != 0 {
 			return Value{}, false
 		}
-		parent, found := value.Map[hint.Key]
+		parent, found := value.Coll.GetMap()[hint.Key]
 		return parent, found && parent.Kind == ValueObject && parent.Ref == hint.ParentRef
 	default:
 		return Value{}, false
@@ -184,7 +184,7 @@ func (vm *VM) replaceStaticAliasUsingMapPutPath(value Value, location staticFiel
 		if valid && found && hint.ParentRef == delta.parentRef && hint.Name == delta.fieldName && field.Kind == ValueMap && field.Ref == previous.ref {
 			parent.Fields[hint.Name] = updated
 			if hint.Kind == staticAliasChildHintMapValueMapField {
-				value.Map[hint.Key] = parent
+				value.Coll.GetMap()[hint.Key] = parent
 			} else {
 				value = parent
 			}
@@ -210,7 +210,7 @@ func (vm *VM) replaceStaticAliasUsingMapPutPath(value Value, location staticFiel
 		}
 		hint.Kind = staticAliasChildHintMapValueMapField
 		found := false
-		for entry, candidate := range value.Map {
+		for entry, candidate := range value.Coll.GetMap() {
 			if candidate.Kind == ValueObject && candidate.Ref == delta.parentRef {
 				if found {
 					return value, false
@@ -235,12 +235,12 @@ func (vm *VM) replaceStaticAliasUsingMapPutPath(value Value, location staticFiel
 		}
 	}
 	if value.Kind == ValueMap {
-		for entry, sibling := range value.Map {
+		for entry, sibling := range value.Coll.GetMap() {
 			if entry != hint.Key && mapPutProofContainsAliasRef(sibling, previous.ref, previous.kind, seen) {
 				return value, false
 			}
 		}
-		for _, mapKey := range value.MapKeys {
+		for _, mapKey := range value.Coll.GetMapKeys() {
 			if mapPutProofContainsAliasRef(mapKey, previous.ref, previous.kind, seen) {
 				return value, false
 			}
@@ -248,7 +248,7 @@ func (vm *VM) replaceStaticAliasUsingMapPutPath(value Value, location staticFiel
 	}
 	parent.Fields[delta.fieldName] = updated
 	if value.Kind == ValueMap {
-		value.Map[hint.Key] = parent
+		value.Coll.GetMap()[hint.Key] = parent
 	} else {
 		value = parent
 	}

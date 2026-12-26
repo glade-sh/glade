@@ -1,0 +1,1 @@
+public virtual class SvjDInstall implements Schedulable, InstallHandler { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual void onInstall(InstallContext c) { }  }

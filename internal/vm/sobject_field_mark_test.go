@@ -13,7 +13,7 @@ func TestSObjectFieldMarkFindsStoredNames(t *testing.T) {
 		record := Value{Kind: ValueObject, Type: "Account"}
 		markDefaultedSObjectField(&record, name)
 		for _, spelling := range []string{name, strings.ToLower(name), strings.ToUpper(name)} {
-			stored := record.Fields[sobjectDefaultedFieldsField].Map
+			stored := record.Fields[sobjectDefaultedFieldsField].Coll.GetMap()
 			_, want := stored[mapKey(String(strings.ToLower(spelling)))]
 			if _, got := sobjectFieldMark(stored, spelling); got != want {
 				t.Errorf("%q stored as %q: found %t, want %t", spelling, name, got, want)

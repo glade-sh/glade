@@ -92,6 +92,9 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 			vm.currentMethod.APIVersion = program.APIVersion
 			vm.typeContextNow = nil
 		}
+		if program.APIVersion != "" && vm.AnonymousSavedAPIVersion != "" && vm.inTopLevelAnonymousSource() {
+			vm.currentMethod.SavedAPIVersion = vm.AnonymousSavedAPIVersion
+		}
 		if program.Trigger {
 			vm.currentMethod.isTrigger = true
 			vm.currentTrigger = true
@@ -110,6 +113,9 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 	}
 	for seq, inst := range program.Instructions {
 		vm.work.instructions++
+		if boundStatsOn {
+			vm.countInterpreted()
+		}
 		if err := vm.incrementCPUBudget(1); err != nil {
 			return execOutcome{}, err
 		}
@@ -1186,6 +1192,7 @@ func (vm *VM) executeBlockScopeKeeping(program ir.Program, inst ir.Instruction, 
 					}
 					binding := outerBinding{name: name, value: value, typ: typ, existed: existed, hadType: hadType, final: final, hadFinal: hadFinal, site: child.Pos}
 					if existed {
+						vm.hideTriggerVariable(name, value)
 						binding.declStart = vm.bindFrame.watchDecl(name)
 					}
 					if useMap {
@@ -1250,7 +1257,7 @@ func (vm *VM) executeBlockScopeKeeping(program ir.Program, inst ir.Instruction, 
 				return
 			}
 			if binding.existed {
-				vm.Globals[name] = binding.value
+				vm.Globals[name] = vm.shownTriggerVariable(name, binding.value)
 			} else {
 				delete(vm.Globals, name)
 			}
@@ -1372,11 +1379,12 @@ func (vm *VM) setCurrentStatement(inst ir.Instruction, source string) {
 	line, column := vm.currentMethod.sourcePosition(vm.sourceLineColumnCached(source, inst.Pos))
 	symbol := string(inst.Op)
 	file := ""
+	triggerMethod := vm.currentMethod.isTriggerLocal()
 	if vm.currentMethod.Name != "" {
 		symbol = vm.cachedApexMethodFrameSymbol(vm.currentMethod)
 		file = vm.currentMethod.File
 	}
-	vm.currentStatement = callFrame{Symbol: symbol, File: file, Line: line, Column: column, trimmedLines: vm.currentMethod.Program.TrimmedLines, statement: true}
+	vm.currentStatement = callFrame{Symbol: symbol, File: file, Line: line, Column: column, trimmedLines: vm.currentMethod.Program.TrimmedLines, statement: true, triggerMethod: triggerMethod}
 	vm.currentSource = source
 	vm.hasStatement = true
 	if vm.coverage != nil {
@@ -1390,6 +1398,9 @@ func (vm *VM) setCurrentStatement(inst ir.Instruction, source string) {
 // lookupClass follows classLookupGeneration, which a freeze advances without
 // the access-cache reset, so the generation is part of the key.
 func (vm *VM) cachedApexMethodFrameSymbol(method Method) string {
+	if method.isTriggerLocal() {
+		return method.ClassName // A class may have the name of the trigger.
+	}
 	key := frameSymbolKey{MethodName: method.Name, MethodClassName: method.ClassName, ExecutionNamespace: vm.currentExecutionNamespace(), Generation: vm.classLookupGeneration}
 	if vm.Org != nil {
 		key.OrgNamespace = vm.Org.Namespace
@@ -1415,6 +1426,11 @@ func (vm *VM) cachedApexMethodFrameSymbol(method Method) string {
 }
 
 func (vm *VM) apexMethodFrameSymbol(method Method) string {
+	if method.isTriggerLocal() {
+		// Native names the trigger, not the method.
+		// NATIVE caughtDeep, uncaught internal/apextest/testdata/conformance/trigger-methods/org.tsv istest 50.0, 62.0, 67.0, 68.0
+		return method.ClassName
+	}
 	symbol := strings.TrimSpace(method.Name)
 	className := strings.TrimSpace(method.ClassName)
 	if className == "" {
@@ -1564,6 +1580,7 @@ func (vm *VM) executeFor(source string, inst ir.Instruction, result *Result) (ex
 		previousType, hadType := vm.VarTypes[name]
 		declStart := 0
 		if existed {
+			vm.hideTriggerVariable(name, previous)
 			declStart = vm.bindFrame.watchDecl(name)
 		}
 		retainInteger := strings.EqualFold(canonicalRuntimePlatformType(initializer.Type), "Integer") &&
@@ -1590,7 +1607,7 @@ func (vm *VM) executeFor(source string, inst ir.Instruction, result *Result) (ex
 				vm.rememberDepartedString(name, site, value)
 			}
 			if existed {
-				vm.Globals[name] = previous
+				vm.Globals[name] = vm.shownTriggerVariable(name, previous)
 			} else {
 				delete(vm.Globals, name)
 			}
@@ -1763,10 +1780,10 @@ func (vm *VM) beginLegacySetTraversal(inst ir.Instruction, iterable Value, epoch
 	savedTest := vm.testContext != nil && vm.currentMethod.ClassName != "" && !vm.currentMethod.isTrigger &&
 		!vm.testContext.Draining && vm.currentAsyncKind == ""
 	stringSet := strings.EqualFold(element, "String")
-	add := len(iterable.Set) == 1
-	switch len(iterable.Set) {
+	add := len(iterable.Coll.GetSet()) == 1
+	switch len(iterable.Coll.GetSet()) {
 	case 1:
-		if api < 50 || !stringSet || iterable.Set[0].Kind != ValueString || iterable.mapKeySetSource != nil {
+		if api < 50 || !stringSet || iterable.Coll.GetSet()[0].Kind != ValueString || iterable.mapKeySetSource != nil {
 			return nil
 		}
 	case 2:
@@ -1851,14 +1868,14 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 		return vm.executeObjectForEach(source, inst, result, iterable)
 	}
 	iterable = iterable.currentMapKeySet()
-	values := iterable.List
+	values := iterable.Coll.GetList()
 	if iterable.Kind == ValueSet {
-		values = iterable.Set
+		values = iterable.Coll.GetSet()
 	}
 	if iterable.Kind == ValueNull {
 		if children, ok := vm.emptyChildRelationshipForEach(inst.Expr); ok {
 			iterable = children
-			values = iterable.List
+			values = iterable.Coll.GetList()
 		} else {
 			return execOutcome{}, newNullDereferenceError("enhanced for over null collection" + forEachExprContext(inst.Expr))
 		}
@@ -1888,6 +1905,9 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 	_, existed := vm.Globals[inst.Name]
 	previous := vm.Globals[inst.Name]
 	previousType, hadType := vm.VarTypes[inst.Name]
+	if existed {
+		vm.hideTriggerVariable(inst.Name, previous)
+	}
 	iterated := false
 	defer func() {
 		delete(vm.heapCheck.loopVars, inst.Name)
@@ -1901,7 +1921,7 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 			vm.rememberEndedBindValue(inst.Name, inst.Pos, Null)
 		}
 		if existed {
-			vm.Globals[inst.Name] = previous
+			vm.Globals[inst.Name] = vm.shownTriggerVariable(inst.Name, previous)
 		} else {
 			delete(vm.Globals, inst.Name)
 		}
@@ -2007,7 +2027,7 @@ func chunkValuesForEnhancedFor(loopType string, values []Value, size int) []Valu
 			end = len(values)
 		}
 		chunk := typedList(loopType)
-		chunk.List = append(chunk.List, values[start:end]...)
+		chunk.SetList(append(chunk.Coll.GetList(), values[start:end]...))
 		chunks = append(chunks, chunk)
 	}
 	return chunks
@@ -2069,6 +2089,9 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 			}
 			previous, existed := vm.Globals[catchClause.Name]
 			previousType, typeExisted := vm.VarTypes[catchClause.Name]
+			if existed {
+				vm.hideTriggerVariable(catchClause.Name, previous)
+			}
 			caught := out.thrown
 			catchType := vm.catchVariableType(catchClause)
 			if catchType != "" {
@@ -2080,10 +2103,11 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 				vm.dropEndedBindSite(catchClause.Name, catchClause.Pos)
 			}
 			vm.activeExceptions = append(vm.activeExceptions, activeException{value: out.thrown, stack: out.thrownStack})
-			out, err = vm.executeProgram(ir.Program{Instructions: catchClause.Body, Source: source}, result)
+			// The body is a block: a local that it declares ends with it.
+			out, err = vm.executeBlockScope(ir.Program{Source: source}, ir.Instruction{Op: ir.OpBlock, Then: catchClause.Body}, result)
 			vm.activeExceptions = vm.activeExceptions[:len(vm.activeExceptions)-1]
 			if existed {
-				vm.Globals[catchClause.Name] = previous
+				vm.Globals[catchClause.Name] = vm.shownTriggerVariable(catchClause.Name, previous)
 			} else {
 				delete(vm.Globals, catchClause.Name)
 			}
@@ -2111,7 +2135,7 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 			vm.markRootCollectionRefsEscaped(out.value)
 		}
 		changes := vm.collectionMutationSeq
-		finallyOut, err := vm.executeProgram(ir.Program{Instructions: inst.Finally, Source: source}, result)
+		finallyOut, err := vm.executeBlockScope(ir.Program{Source: source}, ir.Instruction{Op: ir.OpBlock, Then: inst.Finally}, result)
 		if err != nil {
 			return execOutcome{}, err
 		}
@@ -2288,11 +2312,14 @@ func (vm *VM) executeSwitchBodyWithBinding(source string, body []ir.Instruction,
 		bound = coerced
 	}
 	bound.Static = typeName
+	if hadValue {
+		vm.hideTriggerVariable(binding, previousValue)
+	}
 	vm.Globals[binding] = bound
 	vm.VarTypes[binding] = typeName
 	defer func() {
 		if hadValue {
-			vm.Globals[binding] = previousValue
+			vm.Globals[binding] = vm.shownTriggerVariable(binding, previousValue)
 		} else {
 			delete(vm.Globals, binding)
 		}

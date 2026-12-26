@@ -58,27 +58,27 @@ func (vm *VM) shadowCheckOccurrences(updated ...Value) bool {
 			}
 		case ValueMap:
 			index := 0
-			for _, child := range value.Map {
+			for _, child := range value.Coll.GetMap() {
 				if !walk(child, fmt.Sprintf("%s.map[%d]", path, index)) {
 					return false
 				}
 				index++
 			}
 			index = 0
-			for _, child := range value.MapKeys {
+			for _, child := range value.Coll.GetMapKeys() {
 				if !walk(child, fmt.Sprintf("%s.mapKey[%d]", path, index)) {
 					return false
 				}
 				index++
 			}
 		case ValueList:
-			for index, child := range value.List {
+			for index, child := range value.Coll.GetList() {
 				if !walk(child, fmt.Sprintf("%s.list[%d]", path, index)) {
 					return false
 				}
 			}
 		case ValueSet:
-			for index, child := range value.Set {
+			for index, child := range value.Coll.GetSet() {
 				if !walk(child, fmt.Sprintf("%s.set[%d]", path, index)) {
 					return false
 				}
@@ -113,9 +113,9 @@ func (vm *VM) shadowCheckOccurrences(updated ...Value) bool {
 func valueLength(value Value) int {
 	switch value.Kind {
 	case ValueList:
-		return len(value.List)
+		return len(value.Coll.GetList())
 	case ValueSet:
-		return len(value.Set)
+		return len(value.Coll.GetSet())
 	default:
 		return 0
 	}
@@ -124,9 +124,9 @@ func valueLength(value Value) int {
 func valueCapacity(value Value) int {
 	switch value.Kind {
 	case ValueList:
-		return cap(value.List)
+		return cap(value.Coll.GetList())
 	case ValueSet:
-		return cap(value.Set)
+		return cap(value.Coll.GetSet())
 	default:
 		return 0
 	}
@@ -137,11 +137,11 @@ func aliasShadowBackings(value Value) (uintptr, uintptr, uintptr) {
 	case ValueObject:
 		return mapIdentityPointer(value.Fields), 0, 0
 	case ValueMap:
-		return mapIdentityPointer(value.Map), mapIdentityPointer(value.MapKeys), aliasShadowSlicePointer(value.MapOrder)
+		return mapIdentityPointer(value.Coll.GetMap()), mapIdentityPointer(value.Coll.GetMapKeys()), aliasShadowSlicePointer(value.Coll.GetMapOrder())
 	case ValueList:
-		return aliasShadowSlicePointer(value.List), 0, 0
+		return aliasShadowSlicePointer(value.Coll.GetList()), 0, 0
 	case ValueSet:
-		return aliasShadowSlicePointer(value.Set), aliasShadowSlicePointer(value.setInsertionHashes), 0
+		return aliasShadowSlicePointer(value.Coll.GetSet()), aliasShadowSlicePointer(value.Coll.getHashes()), 0
 	}
 	return 0, 0, 0
 }

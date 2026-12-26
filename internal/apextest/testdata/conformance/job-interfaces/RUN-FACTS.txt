@@ -1,0 +1,9 @@
+capture: System.enqueueJob, Database.executeBatch, System.schedule, System.scheduleBatch and System.attachFinalizer with classes that implement several system interfaces, one, or none of the wanted ones
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0; class versions read back
+routes: istest (org.tsv) and anonymous (anonymous.tsv with the statement in the last column)
+org: two disposable scratch orgs with the same answers; both deleted after the run
+classes: Svj<letters>: Q Queueable, B Database.Batchable, D Schedulable in the order of the implements clause; SvjSub* inherit one part; SvjViaOwn* through interfaces of the project; SvjHold.* nested
+Svc<call><type>Test submit a variable of a type: those that compile are in classes.txt and org.tsv, the refused ones with their error in compile.tsv
+org.tsv: calls in order, what the test sees of them, and the callbacks that ran at Test.stopTest. A batch of SvjViaOwn or SvjViaOwnB ends in an internal error of Salesforce and is left out
+gaps.tsv: what Glade answers where it still differs: a class that is Queueable and Batchable through two interfaces of the project

@@ -57,9 +57,9 @@ func TestDuplicateImmediateEventPairPreservesUncapturedBoundaries(t *testing.T) 
 			case "generic":
 				list.Type, list.Runtime = "List<SObject>", "List<SignalPulse__e>"
 			case "populated":
-				list.List[0].Fields["PulseCode__c"] = String("a")
+				list.Coll.GetList()[0].Fields["PulseCode__c"] = String("a")
 			case "triple":
-				list.List = append(list.List, list.List[0])
+				list.SetList(append(list.Coll.GetList(), list.Coll.GetList()[0]))
 			case "namespace":
 				machine.Org.Namespace = "pkg"
 			case "api66":
@@ -67,11 +67,11 @@ func TestDuplicateImmediateEventPairPreservesUncapturedBoundaries(t *testing.T) 
 			case "api69":
 				machine.currentMethod.APIVersion = "69.0"
 			case "id":
-				list.List[0].Fields["Id"] = String("e01000000000001")
+				list.Coll.GetList()[0].Fields["Id"] = String("e01000000000001")
 			case "afterCommit":
 				machine.Org.Objects["SignalPulse__e"].Definition.Metadata["publishBehavior"] = "PublishAfterCommit"
 			case "class":
-				list.List[0].classInstance = true
+				list.Coll.GetList()[0].classInstance = true
 			}
 			if machine.capturedDuplicateImmediateEventPair(list) {
 				t.Fatal("uncaptured duplicate shape acquired counter projection")

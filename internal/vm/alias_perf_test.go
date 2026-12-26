@@ -44,15 +44,15 @@ func TestScopeAliasPerfCapturesCallsRootsVisitsCacheOutcomesAndReplacementTime(t
 	machine := New(nil)
 	target := List(String("before"))
 	updated := target
-	updated.List = append(updated.List, String("after"))
+	updated.SetList(append(updated.Coll.GetList(), String("after")))
 	containing := List(target)
 	containing.Type = "List<List<String>>"
 	// A List of Lists has to be searched; a List<String> could not hold target.
 	absent := List(List(String("absent")))
 	absent.Type = "List<List<String>>"
 	for range 11 {
-		containing.List = append(containing.List, target)
-		absent.List = append(absent.List, List(String("absent")))
+		containing.SetList(append(containing.Coll.GetList(), target))
+		absent.SetList(append(absent.Coll.GetList(), List(String("absent"))))
 	}
 
 	scope := map[string]Value{"containing": containing, "absent": absent}
@@ -115,7 +115,7 @@ func TestScopeAliasPerfDisabledLeavesCountersZero(t *testing.T) {
 	machine := New(nil)
 	target := List(String("before"))
 	updated := target
-	updated.List = append(updated.List, String("after"))
+	updated.SetList(append(updated.Coll.GetList(), String("after")))
 	machine.propagateAliasSnapshotToScope(map[string]Value{"target": target}, snapshotAlias(target), updated)
 	machine.collectionMutationSeq = 1
 	machine.recordCollectionMutation(target.Ref)
@@ -135,7 +135,7 @@ func TestConstructedObjectMutationSkipsNestedScopeUntilEscape(t *testing.T) {
 	records := List()
 	records.Type = "List<Account>"
 	for range 5_000 {
-		records.List = append(records.List, Object("Account"))
+		records.SetList(append(records.Coll.GetList(), Object("Account")))
 	}
 	machine.Globals["records"] = records
 	machine.rememberLocalOnlyCollection(records)
@@ -162,7 +162,7 @@ func TestConstructedObjectMutationSkipsNestedScopeUntilEscape(t *testing.T) {
 		t.Fatalf("same-backing escaped object mutation performed scope work: %#v", stats)
 	}
 	got := machine.Globals["records"]
-	if name := got.List[len(got.List)-1].Fields["Name"]; name.Kind != ValueString || name.Text != "after" {
+	if name := got.Coll.GetList()[len(got.Coll.GetList())-1].Fields["Name"]; name.Kind != ValueString || name.Text != "after" {
 		t.Fatalf("escaped nested alias Name = %#v, want after", name)
 	}
 }
@@ -176,7 +176,7 @@ func TestStaticAndScopeAliasDurationsRemainSeparate(t *testing.T) {
 	machine := New(nil)
 	target := List(String("before"))
 	updated := target
-	updated.List = append(updated.List, String("after"))
+	updated.SetList(append(updated.Coll.GetList(), String("after")))
 	machine.propagateAliasSnapshotToScope(map[string]Value{"target": List(target)}, snapshotAlias(target), updated)
 
 	stats := SnapshotPerfCounters()
@@ -196,7 +196,7 @@ func TestCloneRuntimeCarriesPerfRecorder(t *testing.T) {
 
 	target := List(String("before"))
 	updated := target
-	updated.List = append(updated.List, String("after"))
+	updated.SetList(append(updated.Coll.GetList(), String("after")))
 	clone.propagateAliasSnapshotToScope(map[string]Value{"target": List(target)}, snapshotAlias(target), updated)
 
 	if stats := recorder.Snapshot().ScopeAlias; stats.Calls != 1 || stats.ReplacedRoots != 1 {
@@ -219,7 +219,7 @@ func TestPerfRecordersRemainIndependentDuringConcurrentActivity(t *testing.T) {
 		for i := 0; i < calls; i++ {
 			target := List(String("before"))
 			updated := target
-			updated.List = append(updated.List, String("after"))
+			updated.SetList(append(updated.Coll.GetList(), String("after")))
 			machine.propagateAliasSnapshotToScope(map[string]Value{"target": List(target)}, snapshotAlias(target), updated)
 		}
 	}
@@ -252,7 +252,7 @@ func TestDMLStaticAndScopePerfCountersRemainIndependent(t *testing.T) {
 	recorder.recordStaticAliasPerf(time.Millisecond, false, 1, true)
 	target := List(String("before"))
 	updated := target
-	updated.List = append(updated.List, String("after"))
+	updated.SetList(append(updated.Coll.GetList(), String("after")))
 	machine.propagateAliasSnapshotToScope(map[string]Value{"target": List(target)}, snapshotAlias(target), updated)
 	afterAliases := recorder.Snapshot()
 	if afterAliases.StaticAlias.Calls != 1 || afterAliases.ScopeAlias.Calls != 1 {

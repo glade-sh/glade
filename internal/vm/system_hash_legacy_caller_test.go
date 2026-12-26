@@ -28,7 +28,7 @@ func TestSystemHashLegacySourceCaller(t *testing.T) {
 				want := int64(7)
 				if list {
 					input = typedList("List<LegacyHashKey>")
-					input.List = append(input.List, key)
+					input.SetList(append(input.Coll.GetList(), key))
 					want = 38
 				}
 				got, err := machine.systemCustomHashCode(input, &Result{})

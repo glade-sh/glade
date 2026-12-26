@@ -33,18 +33,18 @@ func captureCoercionMapBranches(value Value, rawKeys []string) coercionGraphRoll
 	var rollback coercionGraphRollback
 	for _, rawKey := range rawKeys {
 		rollback.captureValue(mapStoredKey(value, rawKey))
-		rollback.captureValue(value.Map[rawKey])
+		rollback.captureValue(value.Coll.GetMap()[rawKey])
 	}
 	return rollback
 }
 
 func (rollback *coercionGraphRollback) captureValue(value Value) {
 	rollback.captureMap(value.Fields)
-	rollback.captureSlice(value.List)
-	rollback.captureSlice(value.Set)
-	rollback.captureMap(value.Map)
-	rollback.captureMap(value.MapKeys)
-	rollback.captureStringSlice(value.MapOrder)
+	rollback.captureSlice(value.Coll.GetList())
+	rollback.captureSlice(value.Coll.GetSet())
+	rollback.captureMap(value.Coll.GetMap())
+	rollback.captureMap(value.Coll.GetMapKeys())
+	rollback.captureStringSlice(value.Coll.GetMapOrder())
 }
 
 func (rollback *coercionGraphRollback) captureMap(target map[string]Value) {

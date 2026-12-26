@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"unsafe"
+
+	"github.com/glade-sh/glade/internal/ir"
 )
 
 // typeContext holds what names mean inside one executing method: the declared
@@ -30,6 +32,9 @@ type typeContext struct {
 	// scope is shared with the other methods of the calling class.
 	scope           *typeScope
 	callerNamespace string
+	// units finds the bound bodies of this context without the long key.
+	units map[*ir.Instruction]*bunit
+	key   typeContextKey
 }
 
 type typeInClass struct{ class, typ string }
@@ -109,7 +114,7 @@ func (vm *VM) typeContextHere() *typeContext {
 			scope = new(typeScope)
 			vm.typeScopes[key.typeScopeKey] = scope
 		}
-		ctx = &typeContext{epoch: vm.typeContextEpoch, scope: scope, callerNamespace: callerNamespace}
+		ctx = &typeContext{epoch: vm.typeContextEpoch, scope: scope, callerNamespace: callerNamespace, key: key}
 		vm.typeContexts[key] = ctx
 	}
 	vm.typeContextNow, vm.typeContextOrg, vm.typeContextSchema = ctx, unsafe.Pointer(vm.Org), vm.Org.RuntimeGenerationID()
@@ -342,18 +347,25 @@ func (vm *VM) verifyStoredUnchanged(typeName string, value Value) {
 // loop adds.
 func (vm *VM) verifyStoredUnchangedBy(coerce func(string, Value, bool) (Value, error), typeName string, value Value) {
 	before := value
-	whole := vm.copiesContents(value.Ref, len(value.List)+len(value.Set)+len(value.Map))
+	whole := vm.copiesContents(value.Ref, len(value.Coll.GetList())+len(value.Coll.GetSet())+len(value.Coll.GetMap()))
+	if c := value.Coll.root(); c != nil {
+		// Not with the setters: one that changes nothing leaves the value its Coll.
+		kept := *c
+		if whole {
+			kept.List, kept.Set, kept.Map = slices.Clone(c.List), slices.Clone(c.Set), maps.Clone(c.Map)
+			kept.MapKeys, kept.MapOrder = maps.Clone(c.MapKeys), slices.Clone(c.MapOrder)
+		}
+		before.Coll = &kept
+	}
 	var last []Value
-	if whole {
-		before.List, before.Set = slices.Clone(value.List), slices.Clone(value.Set)
-		before.Map, before.MapKeys, before.MapOrder = maps.Clone(value.Map), maps.Clone(value.MapKeys), slices.Clone(value.MapOrder)
-	} else {
+	if !whole {
 		last = lastContents(value)
 	}
 	before.Fields = maps.Clone(value.Fields)
 	again, err := coerce(typeName, value, false)
-	if err != nil || again.primitiveSetState != before.primitiveSetState || !reflect.DeepEqual(markNaN(again), markNaN(before)) ||
-		!whole && !reflect.DeepEqual(markNaN(Value{List: lastContents(value)}), markNaN(Value{List: last})) {
+	again.Coll = again.Coll.root()
+	if err != nil || again.Coll.getPrimitive() != before.Coll.getPrimitive() || !reflect.DeepEqual(markNaN(again), markNaN(before)) ||
+		!whole && !reflect.DeepEqual(markNaN(Value{Coll: NewColl(Coll{List: lastContents(value)})}), markNaN(Value{Coll: NewColl(Coll{List: last})})) {
 		panic(verificationFault("type context: a " + string(before.Kind) + " " + before.Type + " does not fit " + typeName + " unchanged"))
 	}
 }
@@ -369,26 +381,35 @@ func markNaN(value Value) Value {
 		}
 		return v
 	}
-	for _, contents := range []*[]Value{&value.List, &value.Set} {
-		if slices.ContainsFunc(*contents, isNaN) {
-			*contents = slices.Clone(*contents)
-			for i, v := range *contents {
-				(*contents)[i] = mark(v)
+	members := func(contents []Value) []Value {
+		if slices.ContainsFunc(contents, isNaN) {
+			contents = slices.Clone(contents)
+			for i, v := range contents {
+				contents[i] = mark(v)
 			}
 		}
+		return contents
 	}
-	for _, contents := range []*map[string]Value{&value.Map, &value.MapKeys, &value.Fields} {
+	entries := func(contents map[string]Value) map[string]Value {
 		cloned := false
-		for key, v := range *contents {
+		for key, v := range contents {
 			if !isNaN(v) {
 				continue
 			}
 			if !cloned {
-				*contents, cloned = maps.Clone(*contents), true
+				contents, cloned = maps.Clone(contents), true
 			}
-			(*contents)[key] = mark(v)
+			contents[key] = mark(v)
 		}
+		return contents
 	}
+	if c := value.Coll.root(); c != nil {
+		// Not with the setters: they keep the books of a collection that is in use.
+		kept := *c
+		kept.List, kept.Set, kept.Map, kept.MapKeys = members(c.List), members(c.Set), entries(c.Map), entries(c.MapKeys)
+		value.Coll = &kept
+	}
+	value.Fields = entries(value.Fields)
 	return mark(value)
 }
 
@@ -416,9 +437,9 @@ func (vm *VM) copiesContents(ref uint64, size int) bool {
 // lastContents copies up to eight elements from the end of a collection.
 func lastContents(value Value) []Value {
 	tail := func(values []Value) []Value { return values[max(0, len(values)-8):] }
-	last := slices.Concat(tail(value.List), tail(value.Set))
-	for _, key := range value.MapOrder[max(0, len(value.MapOrder)-8):] {
-		last = append(last, value.Map[key], value.MapKeys[key])
+	last := slices.Concat(tail(value.Coll.GetList()), tail(value.Coll.GetSet()))
+	for _, key := range value.Coll.GetMapOrder()[max(0, len(value.Coll.GetMapOrder())-8):] {
+		last = append(last, value.Coll.GetMap()[key], value.Coll.GetMapKeys()[key])
 	}
 	return last
 }

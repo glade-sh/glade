@@ -269,7 +269,7 @@ func numericSlotStaticCall(callee string, args []Value) (bool, error) {
 				args[i].numericOrigin = 0
 			}
 		}
-		if callee == "String.format" && arg.Kind == ValueList && containsBrokenDecimal(arg.List) {
+		if callee == "String.format" && arg.Kind == ValueList && containsBrokenDecimal(arg.Coll.GetList()) {
 			return true, brokenDecimalCastError()
 		}
 		slot := numericSlotType(arg)
@@ -392,7 +392,7 @@ func (vm *VM) numericSlotCollectionCall(receiver Value, method string, args []Va
 				return vm.numericSlotStore(elementType, last, func() error { return vm.collectionStoreException(receiver.Type, last) })
 			}
 		case "contains", "indexOf":
-			if brokenDecimal(last) || containsBrokenDecimal(receiver.List) {
+			if brokenDecimal(last) || containsBrokenDecimal(receiver.Coll.GetList()) {
 				return brokenDecimalCastError()
 			}
 		}
@@ -553,23 +553,23 @@ func (vm *VM) brokenDecimalDisplayError(value Value) error {
 	case ValueObject:
 		return holder(value, 377946704, 876787160)
 	case ValueList:
-		if element, ok := collectionElementType(value.Type); ok && strings.EqualFold(element, "Object") && containsBrokenDecimal(value.List) {
+		if element, ok := collectionElementType(value.Type); ok && strings.EqualFold(element, "Object") && containsBrokenDecimal(value.Coll.GetList()) {
 			return brokenDecimalCastError()
 		}
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			if err := holder(item, 1050820554, 1438013171); err != nil {
 				return err
 			}
 		}
 	case ValueSet:
-		for _, item := range value.Set {
+		for _, item := range value.Coll.GetSet() {
 			if err := holder(item, -1605372483, 591112708); err != nil {
 				return err
 			}
 		}
 	case ValueMap:
-		for _, key := range slices.Sorted(maps.Keys(value.Map)) {
-			item := value.Map[key]
+		for _, key := range slices.Sorted(maps.Keys(value.Coll.GetMap())) {
+			item := value.Coll.GetMap()[key]
 			for _, entry := range []Value{mapStoredKey(value, key), item} {
 				if err := holder(entry, 431221466, -1361408369); err != nil {
 					return err

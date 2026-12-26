@@ -153,25 +153,18 @@ type Value struct {
 	nativeListElement              bool
 	sobjectFieldMapPolicy          sobjectFieldMapPolicy
 
-	// Set history belongs to this collection, not to its mutable elements.
-	setInsertionHashes []setInsertionHash
-	primitiveSetState  *primitiveSetState
-	mapKeySetSource    *mapKeySetBacking
-	mapKeySetHashes    *mapKeySetHashCache
+	mapKeySetSource *mapKeySetBacking
 
-	Fields   map[string]Value `json:"fields,omitempty"`
-	List     []Value          `json:"list,omitempty"`
-	Set      []Value          `json:"set,omitempty"`
-	Map      map[string]Value `json:"map,omitempty"`
-	MapKeys  map[string]Value `json:"-"`
-	MapOrder []string         `json:"-"`
+	Fields map[string]Value `json:"fields,omitempty"`
+	// Coll holds what a List, Set or Map contains. See shared_collection.go.
+	Coll *Coll `json:"-"`
 }
 
 // detachSharedEntries gives the value a private copy of Map before an in-place
 // entry write, when other VMs share the entries.
 func (v *Value) detachSharedEntries() {
 	if v.mapEntriesShared {
-		v.Map = maps.Clone(v.Map)
+		v.SetMap(maps.Clone(v.Coll.GetMap()))
 		v.mapEntriesShared = false
 	}
 }
@@ -210,11 +203,10 @@ func (v Value) JSONBudgetSnapshot() Value {
 func (v Value) MarshalJSON() ([]byte, error) {
 	v = v.currentMapKeySet()
 	v = jsonParserMaterializedView(v)
-	type jsonValue Value
+	out := wireValue(v)
 	if !strings.EqualFold(v.Type, "AccessLevel") {
-		return json.Marshal(jsonValue(v))
+		return json.Marshal(out)
 	}
-	out := jsonValue(v)
 	out.Fields = make(map[string]Value, len(v.Fields))
 	for name, value := range v.Fields {
 		if strings.EqualFold(name, "SYSTEM_MODE") || strings.EqualFold(name, "USER_MODE") {
@@ -332,29 +324,29 @@ func List(values ...Value) Value {
 	if values == nil {
 		values = []Value{}
 	}
-	return Value{Kind: ValueList, List: values, Ref: newValueRef()}
+	return Value{Kind: ValueList, Coll: NewColl(Coll{List: values}), Ref: newValueRef()}
 }
 
 func Set(values ...Value) Value {
 	out := Value{Kind: ValueSet, Ref: newValueRef()}
 	for _, value := range values {
 		found := false
-		for _, stored := range out.Set {
+		for _, stored := range out.Coll.GetSet() {
 			if setPrimitiveValuesEqual(stored, value) {
 				found = true
 				break
 			}
 		}
 		if !found {
-			out.Set = append(out.Set, value)
+			out.SetSet(append(out.Coll.GetSet(), value))
 		}
 	}
-	out.primitiveSetState = &primitiveSetState{items: out.Set}
+	out.setPrimitive(&primitiveSetState{items: out.Coll.GetSet()})
 	return out
 }
 
 func Map() Value {
-	return Value{Kind: ValueMap, Map: make(map[string]Value), MapKeys: make(map[string]Value), Ref: newValueRef()}
+	return Value{Kind: ValueMap, Coll: NewColl(Coll{Map: make(map[string]Value), MapKeys: make(map[string]Value)}), Ref: newValueRef()}
 }
 
 func Object(typeName string) Value {
@@ -389,10 +381,10 @@ func (v Value) writeText(w *textWriter) {
 		w.WriteString(v.String())
 	case ValueList:
 		w.WriteString("List")
-		writeValuesText(w, v.List)
+		writeValuesText(w, v.Coll.GetList())
 	case ValueSet:
 		w.WriteString("Set")
-		writeValuesText(w, v.Set)
+		writeValuesText(w, v.Coll.GetSet())
 	case ValueMap:
 		if v.mapKeySetSource != nil {
 			v = v.currentFieldMapHolder()
@@ -683,7 +675,7 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 		}
 	}
 	var less func(a, b string) bool
-	if selected, queried := v.Fields[sobjectQueriedFieldsField]; isSObject && queried && len(selected.MapOrder) > 0 {
+	if selected, queried := v.Fields[sobjectQueriedFieldsField]; isSObject && queried && len(selected.Coll.GetMapOrder()) > 0 {
 		// Queried fields come first in query order, then the rest in byte
 		// order; equal positions keep byte order. Exact names distinguish
 		// selected aliases from fields with a different casing.
@@ -715,9 +707,9 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 		// indexes only that many leading query names. Their fields are the
 		// first of the full order. A name repeated later takes its last
 		// position, as in the full index.
-		if k := textKeyBudget(w); w.bounded && k < len(selected.MapOrder) {
-			leading, leadingLess := queryOrder(selected.MapOrder[:k])
-			for _, encoded := range selected.MapOrder[k:] {
+		if k := textKeyBudget(w); w.bounded && k < len(selected.Coll.GetMapOrder()) {
+			leading, leadingLess := queryOrder(selected.Coll.GetMapOrder()[:k])
+			for _, encoded := range selected.Coll.GetMapOrder()[k:] {
 				if len(leading) == 0 {
 					break
 				}
@@ -734,7 +726,7 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 			visible := keep
 			keep = func(key string) bool { return !isLeading(key) && visible(key) }
 		}
-		_, less = queryOrder(selected.MapOrder)
+		_, less = queryOrder(selected.Coll.GetMapOrder())
 	}
 	forEachTextKey(w, v.Fields, keep, less, write)
 	if w.full {
@@ -920,9 +912,9 @@ func writeValueTextWithSeen(w *textWriter, v Value, seen map[uint64]bool) {
 	v = v.currentMapKeySet()
 	switch v.Kind {
 	case ValueList, ValueSet:
-		items := v.List
+		items := v.Coll.GetList()
 		if v.Kind == ValueSet {
-			items = v.Set
+			items = v.Coll.GetSet()
 			w.WriteString("Set[")
 		} else {
 			w.WriteString("List[")
@@ -939,18 +931,18 @@ func writeValueTextWithSeen(w *textWriter, v Value, seen map[uint64]bool) {
 		w.WriteString("]")
 		return
 	case ValueMap:
-		if len(v.Map) == 0 {
+		if len(v.Coll.GetMap()) == 0 {
 			w.WriteString("{}")
 			return
 		}
 		w.WriteString("Map{")
-		forEachTextKey(w, v.Map, nil, nil, func(i int, key string) {
+		forEachTextKey(w, v.Coll.GetMap(), nil, nil, func(i int, key string) {
 			if i > 0 {
 				w.WriteString(", ")
 			}
 			writeValueTextWithSeen(w, mapStoredKey(v, key), seen)
 			w.WriteString("=")
-			writeValueTextWithSeen(w, v.Map[key], seen)
+			writeValueTextWithSeen(w, v.Coll.GetMap()[key], seen)
 		})
 		w.WriteString("}")
 		return
@@ -1325,34 +1317,34 @@ func (v Value) equal(other Value, seen map[[2]uint64]bool) bool {
 		// case-insensitive in internal/soql to match query semantics.
 		return v.Text == other.Text
 	case ValueList:
-		if len(v.List) != len(other.List) {
+		if len(v.Coll.GetList()) != len(other.Coll.GetList()) {
 			return false
 		}
-		for i := range v.List {
-			if !listElementValuesEqual(v.List[i], other.List[i], seen) {
+		for i := range v.Coll.GetList() {
+			if !listElementValuesEqual(v.Coll.GetList()[i], other.Coll.GetList()[i], seen) {
 				return false
 			}
 		}
 		return true
 	case ValueSet:
-		if len(v.Set) != len(other.Set) {
+		if len(v.Coll.GetSet()) != len(other.Coll.GetSet()) {
 			return false
 		}
-		if len(v.Set) >= setEqualityIndexMin {
-			return setMembersContained(v.Set, other.Set)
+		if len(v.Coll.GetSet()) >= setEqualityIndexMin {
+			return setMembersContained(v.Coll.GetSet(), other.Coll.GetSet())
 		}
-		for _, value := range v.Set {
-			if !containsValue(other.Set, value) {
+		for _, value := range v.Coll.GetSet() {
+			if !containsValue(other.Coll.GetSet(), value) {
 				return false
 			}
 		}
 		return true
 	case ValueMap:
-		if len(v.Map) != len(other.Map) {
+		if len(v.Coll.GetMap()) != len(other.Coll.GetMap()) {
 			return false
 		}
-		for key, value := range v.Map {
-			otherValue, ok := other.Map[key]
+		for key, value := range v.Coll.GetMap() {
+			otherValue, ok := other.Coll.GetMap()[key]
 			if !ok || !mapStoredKey(v, key).equal(mapStoredKey(other, key), seen) || !value.equal(otherValue, seen) {
 				return false
 			}
@@ -1543,7 +1535,7 @@ func sObjectValuesEqual(left, right Value, seen map[[2]uint64]bool) bool {
 // Checkbox presence is separate from assignment; explicit nulls remain present.
 func sObjectEqualityFieldIncluded(owner Value, field string, value Value) bool {
 	// Native cs20: a child relationship list with no rows equals an absent one.
-	if value.Kind == ValueList && len(value.List) == 0 {
+	if value.Kind == ValueList && len(value.Coll.GetList()) == 0 {
 		return false
 	}
 	// Captured standard records distinguish an explicitly cleared identity
@@ -1581,7 +1573,7 @@ func sObjectEqualityFieldVisible(owner Value, field string) bool {
 	if dmlAccessibleSObject(owner) {
 		return false
 	}
-	value, ok := selected.Map[mapKey(String(strings.ToLower(field)))]
+	value, ok := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	return ok && value.Kind == ValueBool && value.Bool
 }
 
@@ -1634,7 +1626,7 @@ func sObjectMissingFieldEqualsImplicitDefault(owner Value, field string, value V
 	// A queried null stays absent until the caller explicitly assigns it.
 	if value.Kind != ValueNull {
 		if selected, queried := owner.Fields[sobjectQueriedFieldsField]; queried && selected.Kind == ValueMap {
-			selectedValue, ok := selected.Map[mapKey(String(strings.ToLower(field)))]
+			selectedValue, ok := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 			if ok && selectedValue.Kind == ValueBool && selectedValue.Bool {
 				return false
 			}
@@ -1773,7 +1765,7 @@ func queryResultRecordsList(value Value) (Value, bool) {
 	if value.Kind != ValueMap {
 		return Null, false
 	}
-	records, ok := value.Map[mapKey(String("records"))]
+	records, ok := value.Coll.GetMap()[mapKey(String("records"))]
 	if !ok {
 		return Null, false
 	}
@@ -1941,10 +1933,10 @@ func mapKey(v Value) string {
 	switch v.Kind {
 	case ValueList:
 		// Display text is ambiguous: ['a, b'] and ['a', 'b'] print alike (native listKeys).
-		return string(v.Kind) + ":" + collectionElementKeys(v.List, false)
+		return string(v.Kind) + ":" + collectionElementKeys(v.Coll.GetList(), false)
 	case ValueSet:
 		// Set equality ignores insertion order (native setKeys).
-		return string(v.Kind) + ":" + collectionElementKeys(v.Set, true)
+		return string(v.Kind) + ":" + collectionElementKeys(v.Coll.GetSet(), true)
 	}
 	return string(v.Kind) + ":" + v.String()
 }
@@ -2158,7 +2150,7 @@ func writeApexCollectionText(w *textWriter, value Value, limit int) {
 	value = value.currentMapKeySet()
 	switch value.Kind {
 	case ValueList, ValueSet:
-		items := value.List
+		items := value.Coll.GetList()
 		opening, closing := "(", ")"
 		var idSet bool
 		if value.Kind == ValueSet {
@@ -2219,7 +2211,7 @@ func writeApexCollectionText(w *textWriter, value Value, limit int) {
 			}
 			mapStoredKey(value, key).writeText(w)
 			w.WriteString("=")
-			writeApexCollectionText(w, value.Map[key], 0)
+			writeApexCollectionText(w, value.Coll.GetMap()[key], 0)
 		}
 		if truncated {
 			w.WriteString(", ...")
@@ -2247,7 +2239,7 @@ func mapString(value Value) string {
 }
 
 func writeMapText(w *textWriter, value Value) {
-	values := value.Map
+	values := value.Coll.GetMap()
 	if len(values) == 0 {
 		w.WriteString("{}")
 		return
@@ -2276,19 +2268,19 @@ func sortedMapKeys(values map[string]Value) []string {
 }
 
 func orderedValueMapKeys(value Value) []string {
-	if len(value.MapOrder) == 0 {
-		return sortedMapKeys(value.Map)
+	if len(value.Coll.GetMapOrder()) == 0 {
+		return sortedMapKeys(value.Coll.GetMap())
 	}
-	keys := make([]string, 0, len(value.Map))
-	seen := make(map[string]bool, len(value.Map))
-	for _, key := range value.MapOrder {
-		if _, ok := value.Map[key]; !ok || seen[key] {
+	keys := make([]string, 0, len(value.Coll.GetMap()))
+	seen := make(map[string]bool, len(value.Coll.GetMap()))
+	for _, key := range value.Coll.GetMapOrder() {
+		if _, ok := value.Coll.GetMap()[key]; !ok || seen[key] {
 			continue
 		}
 		keys = append(keys, key)
 		seen[key] = true
 	}
-	for _, key := range sortedMapKeys(value.Map) {
+	for _, key := range sortedMapKeys(value.Coll.GetMap()) {
 		if !seen[key] {
 			keys = append(keys, key)
 		}
@@ -2380,7 +2372,7 @@ func scalarTextOrder[T any](items []T, key func(T) Value) ([]T, bool) {
 }
 
 func setTextOrder(set Value) ([]Value, bool) {
-	items, scalar := scalarTextOrder(set.Set, func(v Value) Value { return v })
+	items, scalar := scalarTextOrder(set.Coll.GetSet(), func(v Value) Value { return v })
 	if !scalar {
 		return describeKeySetTextOrder(set), false
 	}
@@ -2389,18 +2381,18 @@ func setTextOrder(set Value) ([]Value, bool) {
 
 func describeKeySetTextOrder(set Value) []Value {
 	if !set.describeKeySetText {
-		return set.Set
+		return set.Coll.GetSet()
 	}
-	items := slices.Clone(set.Set)
+	items := slices.Clone(set.Coll.GetSet())
 	sort.SliceStable(items, func(i, j int) bool { return items[i].Text < items[j].Text })
 	return items
 }
 
 func mapTextKeys(value Value) ([]string, bool) {
-	keys := sortedMapKeys(value.Map)
+	keys := sortedMapKeys(value.Coll.GetMap())
 	// The map display matrix measures scalar entries. Schema describe maps
 	// expose a separate, full token representation even above ten entries.
-	for _, item := range value.Map {
+	for _, item := range value.Coll.GetMap() {
 		switch item.Kind {
 		case ValueNull, ValueString, ValueInt, ValueDecimal, ValueBool:
 		default:

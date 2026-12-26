@@ -1,0 +1,1 @@
+public virtual class SvjDMock implements Schedulable, HttpCalloutMock { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual HttpResponse respond(HttpRequest r) { return null; }  }

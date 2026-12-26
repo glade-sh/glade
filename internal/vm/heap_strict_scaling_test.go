@@ -40,7 +40,7 @@ func runStrictListSource(tb testing.TB, source string, n int) time.Duration {
 	if err != nil {
 		tb.Fatal(err)
 	}
-	if got := len(result.Vars["l"].List); got != n {
+	if got := len(result.Vars["l"].Coll.GetList()); got != n {
 		tb.Fatalf("list size %d, want %d", got, n)
 	}
 	return elapsed

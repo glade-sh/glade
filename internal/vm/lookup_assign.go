@@ -195,7 +195,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 				}
 			}
 		}
-		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(parts[0]) {
+		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) {
 			if root, field, owner, ok := vm.lookupNestedInstanceFieldRoot(this, parts); ok {
 				if err := vm.checkFieldAccess(owner, field.Access, field.Name, field.Modifiers); err != nil {
 					return Null, err
@@ -665,12 +665,12 @@ func selectorBindParamValue(this Value, name string) (Value, bool) {
 	if !ok || params.Kind != ValueMap {
 		return Null, false
 	}
-	if value, ok := params.Map[mapKey(String(name))]; ok {
+	if value, ok := params.Coll.GetMap()[mapKey(String(name))]; ok {
 		return value, true
 	}
-	for _, key := range params.MapKeys {
+	for _, key := range params.Coll.GetMapKeys() {
 		if key.Kind == ValueString && strings.EqualFold(key.Text, name) {
-			return params.Map[mapKey(key)], true
+			return params.Coll.GetMap()[mapKey(key)], true
 		}
 	}
 	return Null, false
@@ -1140,7 +1140,7 @@ func (vm *VM) lookupExactReceiverField(typeName, fieldName string) (Field, strin
 
 func explicitAliasObjectFieldValue(object Value, name string) (string, Value, bool) {
 	selected, ok := object.Fields[sobjectExplicitFieldsField]
-	if !ok || selected.Kind != ValueMap || len(selected.Map) == 0 {
+	if !ok || selected.Kind != ValueMap || len(selected.Coll.GetMap()) == 0 {
 		return "", Null, false
 	}
 	stripped := storage.StripAnyNamespaceToken(name)
@@ -1285,6 +1285,9 @@ func (vm *VM) callGetter(owner string, field Field, receiver Value) (Value, erro
 			return value, nil
 		}
 		return field.Value, nil
+	}
+	if vm.boundWatch != nil {
+		vm.boundWatch.note(owner, &field, receiver)
 	}
 	fieldName := field.Name
 	if fieldName == "" {
@@ -1518,7 +1521,7 @@ func (vm *VM) assignmentTargetType(name string) string {
 	if rootName, ok := vm.lookupGlobalName(parts[0]); ok {
 		return vm.fieldPathTargetType(vm.VarTypes[rootName], parts[1:])
 	}
-	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(parts[0]) {
+	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) {
 		if _, field, _, ok := vm.lookupThisFieldRoot(this, parts[0]); ok {
 			return vm.fieldPathTargetType(field.Type, parts[1:])
 		}
@@ -2438,16 +2441,16 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 			}
 		}
 		if current.Kind == ValueList {
-			if len(current.List) == 0 {
+			if len(current.Coll.GetList()) == 0 {
 				return Null, vm.emptySObjectQueryError(current)
 			}
-			if len(current.List) > 1 {
+			if len(current.Coll.GetList()) > 1 {
 				if element, ok := collectionElementType(current.Type); ok && vm.isSObjectLikeType(element) {
 					return Null, newExceptionError("QueryException", "List has more than 1 row for assignment to SObject")
 				}
 				return Null, fmt.Errorf("cannot access %s on list", part)
 			}
-			current = current.List[0]
+			current = current.Coll.GetList()[0]
 		}
 		if current.Kind != ValueObject {
 			if current.Kind == ValueMap {
@@ -2455,7 +2458,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				case "values":
 					out := List()
 					for _, key := range orderedValueMapKeys(current) {
-						out.List = append(out.List, current.Map[key])
+						out.SetList(append(out.Coll.GetList(), current.Coll.GetMap()[key]))
 					}
 					if _, valueType, ok := mapTypeArgs(current.Type); ok {
 						out.Type = "List<" + valueType + ">"
@@ -2465,7 +2468,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				case "keySet":
 					out := Set()
 					for _, rawKey := range orderedValueMapKeys(current) {
-						out.Set = append(out.Set, mapStoredKey(current, rawKey))
+						out.SetSet(append(out.Coll.GetSet(), mapStoredKey(current, rawKey)))
 					}
 					if keyType, _, ok := mapTypeArgs(current.Type); ok {
 						out.Type = "Set<" + keyType + ">"
@@ -2525,11 +2528,11 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 			if !ok || mapValue.Kind != ValueMap {
 				return Null, fmt.Errorf("Schema.SObjectFieldMap is missing map")
 			}
-			if value, ok := mapValue.Map[mapKey(String(part))]; ok {
+			if value, ok := mapValue.Coll.GetMap()[mapKey(String(part))]; ok {
 				current = value
 				continue
 			}
-			if value, ok := mapValue.Map[mapKey(String(strings.ToLower(part)))]; ok {
+			if value, ok := mapValue.Coll.GetMap()[mapKey(String(strings.ToLower(part)))]; ok {
 				current = value
 				continue
 			}
@@ -2546,11 +2549,11 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 			if !ok || mapValue.Kind != ValueMap {
 				return Null, fmt.Errorf("Schema.FieldSetMap is missing map")
 			}
-			if value, ok := mapValue.Map[mapKey(String(part))]; ok {
+			if value, ok := mapValue.Coll.GetMap()[mapKey(String(part))]; ok {
 				current = privateDescribeFieldSet(value)
 				continue
 			}
-			if value, ok := mapValue.Map[mapKey(String(strings.ToLower(part)))]; ok {
+			if value, ok := mapValue.Coll.GetMap()[mapKey(String(strings.ToLower(part)))]; ok {
 				current = privateDescribeFieldSet(value)
 				continue
 			}
@@ -2723,12 +2726,12 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				if relationshipType, hasChildRelationship := vm.jsonSObjectChildRelationshipType(current.Type, canonicalPart); hasChildRelationship && !vm.sObjectParentRelationshipField(current.Type, canonicalPart) {
 					children := List()
 					children.Type = relationshipType
-					current = children
+					current = vm.childRowsRead(children)
 					continue
 				}
 			}
 			if value.Kind == ValueList && vm.sObjectChildRelationshipField(current.Type, canonicalPart) {
-				value = shallowCopyListValue(value)
+				value = vm.childRowsRead(value)
 			}
 			// A queried custom compound is a snapshot: later component edits do
 			// not change it (address_location_review DML_COMPONENT_AFTER_COMPOUND).
@@ -2854,12 +2857,26 @@ func componentApexExpressionValue(value Value, field string) (Value, bool) {
 	return out, ok
 }
 
+// childRowsRead gives a program the child rows of a record: for each read, also
+// through getSObjects, a new list of the same rows, whatever made the record. A
+// member that changes the list or an element of it leaves the record as it was; a
+// field of a row changes for every list that has the row. The list belongs to
+// the program from the start, so no change of it is carried back to the record.
+//
+// NATIVE internal/apextest/testdata/conformance/platform_collection_getters/org.tsv PlfChildRowsT.run istest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) childRowsRead(rows Value) Value {
+	rows = shallowCopyListValue(rows)
+	vm.ownCollection(&rows)
+	return rows
+}
+
 func shallowCopyListValue(value Value) Value {
 	out := value
 	out.Ref = newValueRef()
-	if value.List != nil {
-		out.List = append([]Value(nil), value.List...)
+	if value.Coll.GetList() != nil {
+		out.SetList(append([]Value(nil), value.Coll.GetList()...))
 	}
+	out.partFrom(value)
 	return out
 }
 
@@ -2932,7 +2949,7 @@ func (vm *VM) addQueriedRelationshipFieldToPopulatedMap(out *Value, receiver Val
 	}
 	encodedRelationship := mapKey(String(relationshipName))
 	relationshipValue := Null
-	if existing, ok := out.Map[encodedRelationship]; ok && existing.Kind == ValueObject {
+	if existing, ok := out.Coll.GetMap()[encodedRelationship]; ok && existing.Kind == ValueObject {
 		relationshipValue = existing
 	} else if _, loaded, ok := objectFieldValue(receiver, relationshipName); ok && loaded.Kind == ValueObject {
 		relationshipValue = loaded
@@ -2963,13 +2980,13 @@ func (vm *VM) addQueriedRelationshipFieldToPopulatedMap(out *Value, receiver Val
 		}
 		current = child
 	}
-	out.Map[encodedRelationship] = relationshipValue
-	if out.MapKeys == nil {
-		out.MapKeys = make(map[string]Value)
+	out.Coll.GetMap()[encodedRelationship] = relationshipValue
+	if out.Coll.GetMapKeys() == nil {
+		out.SetMapKeys(make(map[string]Value))
 	}
-	out.MapKeys[encodedRelationship] = String(relationshipName)
-	if !containsString(out.MapOrder, encodedRelationship) {
-		out.MapOrder = append(out.MapOrder, encodedRelationship)
+	out.Coll.GetMapKeys()[encodedRelationship] = String(relationshipName)
+	if !containsString(out.Coll.GetMapOrder(), encodedRelationship) {
+		out.AddMapOrder(encodedRelationship)
 	}
 }
 
@@ -3107,7 +3124,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 		if frame, _, actual, ok := vm.outerLocal(parts[0]); ok {
 			return vm.assignPath(frame[actual], parts[1:], value)
 		}
-		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(parts[0]) {
+		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) {
 			if root, field, owner, ok := vm.lookupThisFieldRoot(this, parts[0]); ok {
 				if err := vm.checkFieldAccess(owner, field.Access, field.Name, field.Modifiers); err != nil {
 					return err
@@ -3213,7 +3230,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 			}
 		}
 	}
-	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.bindsToEnclosingStatic(name) {
+	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, name) {
 		if this.Fields == nil {
 			this.Fields = make(map[string]Value)
 		}
@@ -3437,6 +3454,22 @@ func (vm *VM) writeStaticFieldAfterInsertion(owner, memberName string, class Cla
 	}
 }
 
+// missingParentError is what a write through a parent throws when the record has
+// no value for it. A queried record throws for a parent that the query did not
+// ask for. Every other record, also one with only the Id of the parent and one of
+// a trigger, has null there. Nothing is written and no parent is made.
+//
+// NATIVE internal/apextest/testdata/conformance/record_cycle_clones/org.tsv CycT.writeThroughNullParent, CycT.writeThroughNullGrandParent istest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) missingParentError(record Value, name string, parts []string) error {
+	if record.classInstance || !vm.isSObjectLikeType(record.Type) || !vm.sObjectParentRelationshipField(record.Type, name) {
+		return nil
+	}
+	if _, queried := record.Fields[sobjectQueriedFieldsField]; queried && !dmlAccessibleSObject(record) && !isTriggerSObject(record) && !vm.queriedSObjectFieldsIncludes(record, name) {
+		return newExceptionError("SObjectException", fmt.Sprintf("SObject row was retrieved via SOQL without querying the requested field: %s.%s", record.Type, vm.resolveSObjectFieldName(record.Type, name)))
+	}
+	return newNullDereferenceError("while assigning " + strings.Join(parts, "."))
+}
+
 func (vm *VM) assignPath(root Value, parts []string, value Value) error {
 	return vm.assignPathWithStaticIndexDelta(root, parts, value, nil)
 }
@@ -3475,7 +3508,10 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 		}
 		for i := len(parents) - 1; i >= 0; i-- {
 			parent := parents[i]
-			if parent.object.Kind == ValueObject && parent.object.Fields != nil {
+			// In a ring the written object can be one of its own parents, and the
+			// written field the one the path went through. It names another now.
+			passed := parent.object.classInstance && parent.object.Ref == previousLeaf.ref && parent.object.Fields[parent.field].Ref != updated.Ref
+			if parent.object.Kind == ValueObject && parent.object.Fields != nil && !passed {
 				vm.setGraphFieldValue(&parent.object, parent.field, updated)
 			}
 			updated = parent.object
@@ -3543,6 +3579,11 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 				parents = append(parents, pathParent{object: current, field: part})
 				current = generated
 				continue
+			}
+			if !ok {
+				if err := vm.missingParentError(current, part, parts); err != nil {
+					return err
+				}
 			}
 			return fmt.Errorf("unknown field %q on %s", part, current.Type)
 		}

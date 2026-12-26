@@ -24,7 +24,7 @@ func TestEmptySOQLResultIsNonNullList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Kind != ValueList || got.List == nil || len(got.List) != 0 {
+	if got.Kind != ValueList || got.Coll.GetList() == nil || len(got.Coll.GetList()) != 0 {
 		t.Fatalf("empty SOQL result = %#v, want non-nil empty List", got)
 	}
 }
@@ -50,7 +50,7 @@ func TestSOQLIDSetBindFiltersNonMatchingRecord(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Kind != ValueList || len(got.List) != 0 {
+	if got.Kind != ValueList || len(got.Coll.GetList()) != 0 {
 		t.Fatalf("non-matching bind result = %#v, want empty List", got)
 	}
 }
@@ -75,7 +75,7 @@ func TestSOQLTypedIDBindKeepsCaseSensitivePrefix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Kind != ValueList || len(got.List) != 0 {
+	if got.Kind != ValueList || len(got.Coll.GetList()) != 0 {
 		t.Fatalf("case-distinct typed Id bind result = %#v, want empty list", got)
 	}
 
@@ -85,7 +85,7 @@ func TestSOQLTypedIDBindKeepsCaseSensitivePrefix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Kind != ValueList || len(got.List) != 1 {
+	if got.Kind != ValueList || len(got.Coll.GetList()) != 1 {
 		t.Fatalf("exact typed Id bind result = %#v, want one row", got)
 	}
 }

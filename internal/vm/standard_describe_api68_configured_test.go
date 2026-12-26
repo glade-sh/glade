@@ -20,7 +20,7 @@ func TestStandardAPI68NewObjectKeepsConfiguredField(t *testing.T) {
 	machine.SetOrg(&org)
 	machine.currentMethod = Method{APIVersion: "68.0", SourceContextBound: true}
 	value := fieldMapGet(t, machine, fieldMapAPI68Wrapper(t, machine, "AssociatedLocationHistory"))
-	if _, ok := value.Map[mapKey(String(strings.ToLower("SyntheticExtra__c")))]; !ok {
+	if _, ok := value.Coll.GetMap()[mapKey(String(strings.ToLower("SyntheticExtra__c")))]; !ok {
 		t.Fatal("configured field was removed")
 	}
 }

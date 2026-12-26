@@ -114,30 +114,30 @@ func TestSetSnapshotSharesInPlaceRefreshLikeList(t *testing.T) {
 	a, b, c := account("a"), account("b"), account("c")
 	live := Set()
 	live.Type = "Set<Account>"
-	live.Set = make([]Value, 0, 8)
-	live.setInsertionHashes = make([]setInsertionHash, 0, 8)
-	live.primitiveSetState = &primitiveSetState{items: live.Set, hashes: live.setInsertionHashes}
+	live.SetSet(make([]Value, 0, 8))
+	live.setHashes(make([]setInsertionHash, 0, 8))
+	live.setPrimitive(&primitiveSetState{items: live.Coll.GetSet(), hashes: live.Coll.getHashes()})
 	list := List()
-	list.List = make([]Value, 0, 8)
+	list.SetList(make([]Value, 0, 8))
 	for _, item := range []Value{a, b} {
 		live = appendSetEntry(live, item, setInsertionHash{key: mapKey(item), tracked: true})
-		list.List = append(list.List, item)
+		list.SetList(append(list.Coll.GetList(), item))
 	}
 	setHolder, listHolder := live, list
 	live = appendSetEntry(live, c, setInsertionHash{key: mapKey(c), tracked: true})
-	list.List = append(list.List, c)
+	list.SetList(append(list.Coll.GetList(), c))
 
 	refreshed := a
 	refreshed.Fields = map[string]Value{"Name": String("refreshed")}
-	live.Set[0] = refreshed
-	list.List[0] = refreshed
-	if got := setHolder.Set[0].Fields["Name"].Text; got != "refreshed" {
+	live.Coll.GetSet()[0] = refreshed
+	list.Coll.GetList()[0] = refreshed
+	if got := setHolder.Coll.GetSet()[0].Fields["Name"].Text; got != "refreshed" {
 		t.Fatalf("Set holder element 0 = %q, want the refreshed element as for a List", got)
 	}
-	if got := listHolder.List[0].Fields["Name"].Text; got != "refreshed" {
+	if got := listHolder.Coll.GetList()[0].Fields["Name"].Text; got != "refreshed" {
 		t.Fatalf("List holder element 0 = %q, want refreshed", got)
 	}
-	if len(setHolder.Set) != 2 || len(listHolder.List) != 2 {
+	if len(setHolder.Coll.GetSet()) != 2 || len(listHolder.Coll.GetList()) != 2 {
 		t.Fatal("a holder must keep its own length")
 	}
 
@@ -145,7 +145,7 @@ func TestSetSnapshotSharesInPlaceRefreshLikeList(t *testing.T) {
 	// Set keeps its third element.
 	d := account("d")
 	setHolder = appendSetEntry(setHolder, d, setInsertionHash{key: mapKey(d), tracked: true})
-	if live.Set[2].Fields["Name"].Text != "c" || setHolder.Set[2].Fields["Name"].Text != "d" || &setHolder.Set[0] == &live.Set[0] {
+	if live.Coll.GetSet()[2].Fields["Name"].Text != "c" || setHolder.Coll.GetSet()[2].Fields["Name"].Text != "d" || &setHolder.Coll.GetSet()[0] == &live.Coll.GetSet()[0] {
 		t.Fatal("a stale holder's add wrote into the live Set's backing")
 	}
 }

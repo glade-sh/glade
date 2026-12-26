@@ -115,8 +115,8 @@ func TestTaskDescribeOrderCacheSourceScope(t *testing.T) {
 				desc := machine.describeSObjectValue("Task", org.Objects["Task"].Definition)
 				fields := desc.Fields["fields"].Fields["map"]
 				names := []string{}
-				for _, key := range fields.MapOrder {
-					name := fields.MapKeys[key].Text
+				for _, key := range fields.Coll.GetMapOrder() {
+					name := fields.Coll.GetMapKeys()[key].Text
 					for _, expected := range captured {
 						if name == expected {
 							names = append(names, name)

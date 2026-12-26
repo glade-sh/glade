@@ -37,7 +37,7 @@ func TestRecordArgumentResolutionPreservesSchemaProvenance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	record := rows.List[0]
+	record := rows.Coll.GetList()[0]
 	record.Static = "Object"
 	resolved := machine.valueWithTypesResolvedInClass("sample.SchemaNameProbe", record)
 	if resolved.Type != "EmailTemplate" || resolved.Runtime != record.Runtime || resolved.Static != "Object" {

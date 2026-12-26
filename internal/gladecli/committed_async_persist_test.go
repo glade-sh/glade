@@ -23,13 +23,17 @@ func rejectAsyncRecordInsert(t *testing.T, path, condition string) *sql.DB {
 }
 
 func TestExecCommittedAsyncPersistFailureLeavesNoQueuedJob(t *testing.T) {
-	root := ownedOverloadSourceProject(t, `public class PersistQueue implements Queueable, Schedulable, Database.Batchable<Account> {
+	root := ownedOverloadSourceProject(t, `public class PersistQueue implements Queueable, Database.Batchable<Account> {
 		public List<Account> start(Database.BatchableContext c) { return new List<Account>{new Account(Name=name)}; }
 		public void execute(Database.BatchableContext c, List<Account> rows) { insert rows; }
 		public void finish(Database.BatchableContext c) {}
 		private String name;
 		public PersistQueue(String name) { this.name = name; }
-		public void execute(SchedulableContext c) { insert new Account(Name=name); }
+		public class Timer implements Schedulable {
+			private String name;
+			public Timer(String name) { this.name = name; }
+			public void execute(SchedulableContext c) { insert new Account(Name=name); }
+		}
 		public void execute(QueueableContext c) {
 			if (name == 'Failed callback') System.assert(false, 'callback failed');
 			insert new Account(Name=name, Description=c.getJobId());
@@ -39,7 +43,7 @@ func TestExecCommittedAsyncPersistFailureLeavesNoQueuedJob(t *testing.T) {
 	enqueue := func(name string) string { return fmt.Sprintf("System.enqueueJob(new PersistQueue('%s'));", name) }
 	rejected := enqueue("Rejected callback")
 	failed := enqueue("Failed callback")
-	const reuse = `System.schedule('Due', '0 0 0 1 1 ? 2099', new PersistQueue('Reserved'));
+	const reuse = `System.schedule('Due', '0 0 0 1 1 ? 2099', new PersistQueue.Timer('Reserved'));
 		System.assertEquals(1, [SELECT COUNT() FROM CronTrigger WHERE State='WAITING']);`
 	const checkpoint = `Id failedJob = [SELECT Description FROM Account WHERE Name='Committed caller'].Description;
 		System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE Id=:failedJob AND Status='Failed']);
@@ -54,7 +58,7 @@ func TestExecCommittedAsyncPersistFailureLeavesNoQueuedJob(t *testing.T) {
 		{"failure checkpoint", rejected + failed, "", 0, false},
 		{"later save", enqueue("Settled callback") + "caller.Description = " + failed + rejected, checkpoint, 1, false},
 		{"scheduled batch", "System.scheduleBatch(new PersistQueue('Rejected callback'), 'Due', 1, 1);", reuse, 0, false},
-		{"due schedule", "System.schedule('Due', '0 0 0 * * ?', new PersistQueue('Rejected callback'));", reuse, 0, false},
+		{"due schedule", "System.schedule('Due', '0 0 0 * * ?', new PersistQueue.Timer('Rejected callback'));", reuse, 0, false},
 		{"rejected submission", rejected, "", 0, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

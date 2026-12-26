@@ -99,7 +99,8 @@ func TestBackgroundOrchestrationNativeShapes(t *testing.T) {
 		{name: "start filter", file: "SyntheticOrchestration", old: "<start>", replacement: "<start><filterLogic>and</filterLogic><filters><field>Id</field><operator>IsNull</operator><value><booleanValue>false</booleanValue></value></filters>", want: backgroundOrchestrationUnavailable},
 		{name: "start formula", file: "SyntheticOrchestration", old: "<start>", replacement: "<start><filterFormula>false</filterFormula>", want: backgroundOrchestrationUnavailable},
 		{name: "interactive step", file: "SyntheticOrchestration", old: ">stepBackground<", replacement: ">stepInteractive<", want: backgroundOrchestrationUnavailable},
-		{name: "API 49", api: "49.0", want: backgroundOrchestrationUnavailable},
+		// A class below 50.0 runs at 50.0 (docs/RELEASE_POLICY.md).
+		{name: "API 49", api: "49.0"},
 		{name: "future method", body: "Test.startTest();startAsync();Test.stopTest();System.debug('STARTED');",
 			helper: "@future private static void startAsync() { Flow.Interview f=Flow.Interview.createInterview(" + call + ");f.start(); }",
 			want:   backgroundOrchestrationUnavailable},

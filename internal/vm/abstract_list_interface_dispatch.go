@@ -74,17 +74,17 @@ func (vm *VM) abstractRecordListParamsMatch(candidate, surface Method, args []Va
 			view = value.Type
 		}
 		viewElement, typed := collectionElementType(view)
-		if collectionBase(view) != "List" || !typed || (!strings.EqualFold(viewElement, element) && !strings.EqualFold(viewElement, "SObject")) || (len(value.List) == 0 && !strings.EqualFold(viewElement, element)) {
+		if collectionBase(view) != "List" || !typed || (!strings.EqualFold(viewElement, element) && !strings.EqualFold(viewElement, "SObject")) || (len(value.Coll.GetList()) == 0 && !strings.EqualFold(viewElement, element)) {
 			return false
 		}
-		for _, row := range value.List {
+		for _, row := range value.Coll.GetList() {
 			if row.Kind != ValueObject || row.classInstance || !strings.EqualFold(runtimeObjectType(row), element) {
 				return false
 			}
 		}
 		// Coercion can retype list entries. Test a detached slice so checking a
 		// candidate cannot change the caller's list or another overload's input.
-		value.List = append([]Value(nil), value.List...)
+		value.SetList(append([]Value(nil), value.Coll.GetList()...))
 		if _, err := vm.coerceAssignable(implementation, value); err != nil {
 			return false
 		}

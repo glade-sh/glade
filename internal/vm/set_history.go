@@ -10,18 +10,22 @@ type setInsertionHash struct {
 }
 
 func (value Value) setInsertionHashAt(index int) setInsertionHash {
-	if index < len(value.setInsertionHashes) {
-		return value.setInsertionHashes[index]
+	return insertionHashAt(value.Coll.getHashes(), index)
+}
+
+func insertionHashAt(hashes []setInsertionHash, index int) setInsertionHash {
+	if index < len(hashes) {
+		return hashes[index]
 	}
 	return setInsertionHash{}
 }
 
 func cloneSetInsertionHashes(value Value) []setInsertionHash {
-	if value.setInsertionHashes == nil {
+	if value.Coll.getHashes() == nil {
 		return nil
 	}
-	out := make([]setInsertionHash, len(value.Set))
-	copy(out, value.setInsertionHashes)
+	out := make([]setInsertionHash, len(value.Coll.GetSet()))
+	copy(out, value.Coll.getHashes())
 	return out
 }
 
@@ -115,9 +119,10 @@ func (vm *VM) setIndexOfValueWithHash(set Value, needle Value, hash setInsertion
 		}
 	} else if candidates, ok := trackedSetCandidates(set, hash); ok {
 		// Every entry is tracked, so the scan below compares exactly the
-		// entries with this key, in this order.
+		// entries with this key, in this order. An equals() can change the set.
+		members := set.Coll.GetSet()
 		for _, index := range candidates {
-			equal, err := vm.equalsUserSetKey(set.Set[index], needle, result)
+			equal, err := vm.equalsUserSetKey(members[index], needle, result)
 			if err != nil {
 				return -1, err
 			}
@@ -127,7 +132,7 @@ func (vm *VM) setIndexOfValueWithHash(set Value, needle Value, hash setInsertion
 		}
 		return -1, nil
 	}
-	for index, value := range set.Set {
+	for index, value := range set.Coll.GetSet() {
 		stored := set.setInsertionHashAt(index)
 		if stored.tracked && (!hash.tracked || stored.key != hash.key) {
 			// Untracked inputs retain the baseline equality scan
@@ -153,7 +158,7 @@ func (vm *VM) setIndexOfValue(set Value, needle Value, result *Result) (int, err
 	if index, ok := primitiveSetIndex(set, needle); ok {
 		return index, nil
 	}
-	for index := range set.Set {
+	for index := range set.Coll.GetSet() {
 		if set.setInsertionHashAt(index).tracked {
 			hash, err := vm.captureTypedSetInsertionHash(set.Type, needle)
 			if err != nil {
@@ -162,7 +167,7 @@ func (vm *VM) setIndexOfValue(set Value, needle Value, result *Result) (int, err
 			return vm.setIndexOfValueWithHash(set, needle, hash, result)
 		}
 	}
-	for i, value := range set.Set {
+	for i, value := range set.Coll.GetSet() {
 		if value.Kind == ValueInt || value.Kind == ValueDecimal || needle.Kind == ValueInt || needle.Kind == ValueDecimal {
 			if setPrimitiveValuesEqual(value, needle) {
 				return i, nil
@@ -198,7 +203,11 @@ func (vm *VM) setContainsValue(set Value, needle Value, result *Result) (bool, e
 // whose state token matches appends in place, any other view copies both
 // slices before mutation.
 func appendSetEntry(set Value, value Value, hash setInsertionHash) Value {
-	if updated, ok := appendPrimitiveSetEntry(set, value, hash); ok {
+	return appendSetEntryTo(nil, set, value, hash)
+}
+
+func appendSetEntryTo(object *Coll, set Value, value Value, hash setInsertionHash) Value {
+	if updated, ok := appendPrimitiveSetEntry(object, set, value, hash); ok {
 		return updated
 	}
 	// The copy has the final length; later owned appends grow by append. The
@@ -208,50 +217,47 @@ func appendSetEntry(set Value, value Value, hash setInsertionHash) Value {
 	// owned append copies once more. That keeps a diverging view at exactly
 	// two final-length buffers (TestSetAppendEntryAllocatesOneBufferPerSlice);
 	// a run of owned appends is still amortized by append's own growth.
-	state := set.primitiveSetState
+	state := set.Coll.getPrimitive()
+	values, hashes := set.Coll.GetSet(), set.Coll.getHashes()
 	if !state.matches(set) {
-		values := make([]Value, len(set.Set), len(set.Set)+1)
-		copy(values, set.Set)
-		hashes := make([]setInsertionHash, len(set.Set), len(set.Set)+1)
-		copy(hashes, set.setInsertionHashes)
-		set.Set, set.setInsertionHashes = values, hashes
+		values = make([]Value, len(set.Coll.GetSet()), len(set.Coll.GetSet())+1)
+		copy(values, set.Coll.GetSet())
+		hashes = make([]setInsertionHash, len(values), len(values)+1)
+		copy(hashes, set.Coll.getHashes())
 		if state == nil {
 			state = &primitiveSetState{}
 		}
 		state.trackedKeys, state.untracked, state.trackedReady = nil, 0, false
-	} else if len(set.setInsertionHashes) < len(set.Set) {
-		hashes := make([]setInsertionHash, len(set.Set), cap(set.Set))
-		copy(hashes, set.setInsertionHashes)
-		set.setInsertionHashes = hashes
+	} else if len(hashes) < len(values) {
+		hashes = make([]setInsertionHash, len(values), cap(values))
+		copy(hashes, set.Coll.getHashes())
 	}
-	set.Set = append(set.Set, value)
-	set.setInsertionHashes = append(set.setInsertionHashes, hash)
+	values = append(values, value)
+	hashes = append(hashes, hash)
 	// The primitive String/Id positions do not follow this append.
 	state.element, state.positions = "", nil
 	if state.trackedReady {
 		if hash.tracked {
-			state.trackedKeys[hash.key] = append(state.trackedKeys[hash.key], len(set.Set)-1)
+			state.trackedKeys[hash.key] = append(state.trackedKeys[hash.key], len(values)-1)
 		} else {
 			state.untracked++
 		}
 	}
-	state.items, state.hashes = set.Set, set.setInsertionHashes
-	set.primitiveSetState = state
+	state.items, state.hashes = values, hashes
+	set.setSetPartsOf(object, values, hashes, state)
 	return set
 }
 
 func removeSetEntry(set Value, index int) Value {
-	values := make([]Value, 0, len(set.Set)-1)
-	hashes := make([]setInsertionHash, 0, len(set.Set)-1)
-	for i, value := range set.Set {
+	values := make([]Value, 0, len(set.Coll.GetSet())-1)
+	hashes := make([]setInsertionHash, 0, len(set.Coll.GetSet())-1)
+	for i, value := range set.Coll.GetSet() {
 		if i != index {
 			values = append(values, value)
 			hashes = append(hashes, set.setInsertionHashAt(i))
 		}
 	}
-	set.Set = values
-	set.setInsertionHashes = hashes
-	set.primitiveSetState = &primitiveSetState{items: set.Set, hashes: hashes}
+	set.setSetParts(values, hashes, &primitiveSetState{items: values, hashes: hashes})
 	return set
 }
 
@@ -288,13 +294,13 @@ func (vm *VM) constructTrackedSet(typeName string, values []Value, literal bool,
 // Once a value needs the wider transport equality rules, scan the full prefix
 // for it and every subsequent value.
 func coerceSetEntries(value Value, elementType string, coerce func(string, Value) (Value, error)) (Value, error) {
-	out := make([]Value, 0, len(value.Set))
-	hashes := make([]setInsertionHash, 0, len(value.Set))
+	out := make([]Value, 0, len(value.Coll.GetSet()))
+	hashes := make([]setInsertionHash, 0, len(value.Coll.GetSet()))
 	var texts map[string]struct{}
-	if len(value.Set) >= 32 && strings.EqualFold(elementType, "String") {
-		texts = make(map[string]struct{}, len(value.Set))
+	if len(value.Coll.GetSet()) >= 32 && strings.EqualFold(elementType, "String") {
+		texts = make(map[string]struct{}, len(value.Coll.GetSet()))
 	}
-	for index, item := range value.Set {
+	for index, item := range value.Coll.GetSet() {
 		coerced, err := coerce(elementType, item)
 		if err != nil {
 			return Null, err
@@ -314,9 +320,23 @@ func coerceSetEntries(value Value, elementType string, coerce func(string, Value
 		out = append(out, coerced)
 		hashes = append(hashes, hash)
 	}
-	value.Set = out
-	value.setInsertionHashes = hashes
+	if sameMembers(value.Coll.GetSet(), out) {
+		return value, nil // Nothing was converted: the holders keep one content.
+	}
+	value.setSetParts(out, hashes, &primitiveSetState{items: out, hashes: hashes})
 	return value, nil
+}
+
+func sameMembers(before, after []Value) bool {
+	if len(before) != len(after) {
+		return false
+	}
+	for i := range before {
+		if !valueSameHeaderAndBacking(before[i], after[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 // Coercion transports history by surviving index without invoking callbacks or
@@ -334,10 +354,10 @@ var setTransportContains = func(values []Value, hashes []setInsertionHash, needl
 }
 
 func sameSetInsertionHistory(left, right Value) bool {
-	if len(left.Set) != len(right.Set) {
+	if len(left.Coll.GetSet()) != len(right.Coll.GetSet()) {
 		return false
 	}
-	for index := range left.Set {
+	for index := range left.Coll.GetSet() {
 		if left.setInsertionHashAt(index) != right.setInsertionHashAt(index) {
 			return false
 		}

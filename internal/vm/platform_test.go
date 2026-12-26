@@ -2529,7 +2529,8 @@ Test.stopTest();
 	}
 }
 
-func TestExecEventBusPublishBeforeStartTestRequiresExplicitDeliver(t *testing.T) {
+// NATIVE ../apextest/testdata/conformance/test-failed-jobs/org.tsv FjbEventTest.nowBefore laterBefore isTest 50.0, 62.0, 67.0, 68.0
+func TestExecEventBusPublishBeforeStartTestIsDeliveredAtStopTest(t *testing.T) {
 	triggerProgram, err := CompileAnonymous(`insert new Account(Name = 'pre-start event delivered');`)
 	if err != nil {
 		t.Fatal(err)
@@ -2539,7 +2540,7 @@ EventBus.publish(new Local_Event__e(Name__c = 'Trail'));
 System.assertEquals(0, [SELECT Id FROM Account WHERE Name = 'pre-start event delivered'].size());
 Test.startTest();
 Test.stopTest();
-System.assertEquals(0, [SELECT Id FROM Account WHERE Name = 'pre-start event delivered'].size());
+System.assertEquals(1, [SELECT Id FROM Account WHERE Name = 'pre-start event delivered'].size());
 Test.getEventBus().deliver();
 System.assertEquals(1, [SELECT Id FROM Account WHERE Name = 'pre-start event delivered'].size());
 `)
@@ -2620,7 +2621,8 @@ System.assertEquals(0, [SELECT Id FROM Account WHERE Name = 'platform event queu
 		t.Fatal(err)
 	}
 	if err := machine.RegisterClass(Class{
-		Name: "QueueWorker",
+		Name:       "QueueWorker",
+		Interfaces: []string{"Queueable"},
 		Methods: map[string]Method{
 			"execute": {Name: "QueueWorker.execute", ClassName: "QueueWorker", ReturnType: "void", Params: []Param{{Name: "context", Type: "QueueableContext"}}, Program: queueProgram},
 		},
@@ -2739,7 +2741,8 @@ System.assertEquals(1, [SELECT Id FROM Account WHERE Name = 'explicit platform e
 		t.Fatal(err)
 	}
 	if err := machine.RegisterClass(Class{
-		Name: "QueueWorker",
+		Name:       "QueueWorker",
+		Interfaces: []string{"Queueable"},
 		Methods: map[string]Method{
 			"execute": {Name: "QueueWorker.execute", ClassName: "QueueWorker", ReturnType: "void", Params: []Param{{Name: "context", Type: "QueueableContext"}}, Program: queueProgram},
 		},
@@ -4494,7 +4497,8 @@ System.assertEquals(0, beforeDrain);
 	org := testDataOrg()
 	machine.SetOrg(&org)
 	if err := machine.RegisterClass(Class{
-		Name: "MarkJob",
+		Name:       "MarkJob",
+		Interfaces: []string{"Queueable"},
 		Methods: map[string]Method{
 			"execute": {Name: "MarkJob.execute", ClassName: "MarkJob", ReturnType: "void", Program: jobProgram},
 		},
@@ -4630,7 +4634,7 @@ System.assert(afterQuery > afterDml);
 		rows[i].Fields["Name"] = String("CPU row")
 	}
 	rowList := typedList("List<Account>")
-	rowList.List = rows
+	rowList.SetList(rows)
 	machine.Globals["rows"] = rowList
 	machine.VarTypes["rows"] = "List<Account>"
 	org := testDataOrg()
@@ -5415,7 +5419,7 @@ func TestRemoteObjectControllerRetrieveRejectsNonStringField(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if value.Kind != ValueMap || value.Map[mapKey(String("error"))].Kind != ValueString {
+	if value.Kind != ValueMap || value.Coll.GetMap()[mapKey(String("error"))].Kind != ValueString {
 		t.Fatalf("malformed field list response = %#v", value)
 	}
 }
@@ -7732,12 +7736,12 @@ System.assert(rendered.getHtmlBody().contains('href="http://example.com/reset"')
 	machine.SetOrg(&org)
 	content := Map()
 	content.Type = "Map<String,String>"
-	content.Map[mapKey(String("Logo"))] = String("http://example.com/logo.png")
-	content.MapKeys[mapKey(String("Logo"))] = String("Logo")
-	content.MapOrder = append(content.MapOrder, mapKey(String("Logo")))
-	content.Map[mapKey(String("Link"))] = String("http://example.com/reset")
-	content.MapKeys[mapKey(String("Link"))] = String("Link")
-	content.MapOrder = append(content.MapOrder, mapKey(String("Link")))
+	content.Coll.GetMap()[mapKey(String("Logo"))] = String("http://example.com/logo.png")
+	content.Coll.GetMapKeys()[mapKey(String("Logo"))] = String("Logo")
+	content.SetMapOrder(append(content.Coll.GetMapOrder(), mapKey(String("Logo"))))
+	content.Coll.GetMap()[mapKey(String("Link"))] = String("http://example.com/reset")
+	content.Coll.GetMapKeys()[mapKey(String("Link"))] = String("Link")
+	content.SetMapOrder(append(content.Coll.GetMapOrder(), mapKey(String("Link"))))
 	machine.Classes["EmailContent"] = Class{
 		Name: "EmailContent",
 		StaticFields: map[string]Field{
@@ -10636,7 +10640,8 @@ System.assertEquals(1, [SELECT Id FROM Account WHERE Name = 'batch finish'].size
 	machine.SetOrg(&org)
 	machine.EnableTestContext()
 	if err := machine.RegisterClass(Class{
-		Name: "QueueWorker",
+		Name:       "QueueWorker",
+		Interfaces: []string{"Queueable"},
 		Methods: map[string]Method{
 			"execute": {Name: "QueueWorker.execute", ClassName: "QueueWorker", ReturnType: "void", Params: []Param{{Name: "context", Type: "QueueableContext"}}, Program: queueProgram},
 		},
@@ -10840,7 +10845,7 @@ System.assertEquals(3, [SELECT COUNT() FROM Account WHERE Name = 'chunk']);
 	}
 }
 
-func TestExecBatchRecordsWorkerJobsForChunks(t *testing.T) {
+func TestExecIterableBatchShowsNoWorkerJobsInTest(t *testing.T) {
 	startProgram, err := CompileAnonymous(`return new List<SObject>{ new Account(Id = '001000000000001', Name = 'one'), new Account(Id = '001000000000002', Name = 'two'), new Account(Id = '001000000000003', Name = 'three') };`)
 	if err != nil {
 		t.Fatal(err)
@@ -10854,9 +10859,8 @@ Test.startTest();
 String jobId = Database.executeBatch(new BatchWorker(), 2);
 Test.stopTest();
 System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE Id = :jobId AND JobType = 'BatchApex' AND Status = 'Completed']);
-System.assertEquals(2, [SELECT COUNT() FROM AsyncApexJob WHERE ParentJobId = :jobId AND JobType = 'BatchApexWorker' AND Status = 'Completed']);
-System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE ParentJobId = :jobId AND LastProcessed = '001000000000003' AND LastProcessedOffset = 3]);
-System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE ParentJobId = :jobId AND LastProcessed = '001000000000002' AND LastProcessedOffset = 2]);
+// A test sees no worker of a batch over an Iterable (test-failed-jobs/org.tsv FjbMoreTest.*Fine).
+System.assertEquals(0, [SELECT COUNT() FROM AsyncApexJob WHERE ParentJobId = :jobId]);
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -10922,7 +10926,8 @@ System.assertEquals(0, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchA
 	}
 }
 
-func TestExecFailedBatchChunkRollsBackChunkDML(t *testing.T) {
+// NATIVE a failed batch keeps its records in a test apextest/testdata/conformance/test-failed-jobs/org.tsv FjbOpBatchExecuteTest.save isTest 50.0, 62.0, 67.0, 68.0
+func TestExecFailedBatchChunkKeepsChunkDMLInTest(t *testing.T) {
 	startProgram, err := CompileAnonymous(`return new List<Integer>{1, 2};`)
 	if err != nil {
 		t.Fatal(err)
@@ -10945,7 +10950,7 @@ try {
 } catch (Exception e) {
 }
 System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'chunk-1']);
-System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name = 'chunk-2']);
+System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'chunk-2']);
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -11287,7 +11292,8 @@ System.assertEquals(1, [SELECT Id FROM Account WHERE Name = 'queue async'].size(
 		t.Fatal(err)
 	}
 	if err := machine.RegisterClass(Class{
-		Name: "QueueWorker",
+		Name:       "QueueWorker",
+		Interfaces: []string{"Queueable"},
 		Fields: map[string]Field{
 			"Marker": {Name: "Marker", Type: "String"},
 		},
@@ -11332,7 +11338,8 @@ func TestExecStopTestDrainsQueueablesEnqueuedBeforeAndAfterStartTest(t *testing.
 	machine.SetOrg(&org)
 	machine.EnableTestContext()
 	if err := machine.RegisterClass(Class{
-		Name: "PreStartWorker",
+		Name:       "PreStartWorker",
+		Interfaces: []string{"Queueable"},
 		Methods: map[string]Method{
 			"execute": {Name: "PreStartWorker.execute", ClassName: "PreStartWorker", ReturnType: "void", Params: []Param{{Name: "context", Type: "QueueableContext"}}, Program: preStartProgram},
 		},
@@ -11340,7 +11347,8 @@ func TestExecStopTestDrainsQueueablesEnqueuedBeforeAndAfterStartTest(t *testing.
 		t.Fatal(err)
 	}
 	if err := machine.RegisterClass(Class{
-		Name: "InsideWorker",
+		Name:       "InsideWorker",
+		Interfaces: []string{"Queueable"},
 		Methods: map[string]Method{
 			"execute": {Name: "InsideWorker.execute", ClassName: "InsideWorker", ReturnType: "void", Params: []Param{{Name: "context", Type: "QueueableContext"}}, Program: insideProgram},
 		},
@@ -11620,7 +11628,7 @@ System.assertEquals(1, scheduledBatches.size());
 	org := storage.NewOrgState()
 	machine.SetOrg(&org)
 	machine.EnableTestContext()
-	for _, class := range []Class{{Name: "FutureWorker"}, {Name: "QueueWorker"}, {Name: "BatchWorker", Interfaces: []string{"Database.Batchable<SObject>"}}, {Name: "ScheduledWorker"}} {
+	for _, class := range []Class{{Name: "FutureWorker"}, {Name: "QueueWorker", Interfaces: []string{"Queueable"}}, {Name: "BatchWorker", Interfaces: []string{"Database.Batchable<SObject>"}}, {Name: "ScheduledWorker"}} {
 		if err := machine.RegisterClass(class); err != nil {
 			t.Fatal(err)
 		}
@@ -12356,7 +12364,7 @@ Test.stopTest();
 	org := storage.NewOrgState()
 	machine.SetOrg(&org)
 	machine.EnableTestContext()
-	for _, class := range []Class{{Name: "QueueWorker"}, {Name: "ScheduledWorker"}} {
+	for _, class := range []Class{{Name: "QueueWorker", Interfaces: []string{"Queueable"}}, {Name: "ScheduledWorker"}} {
 		if err := machine.RegisterClass(class); err != nil {
 			t.Fatal(err)
 		}
@@ -12511,7 +12519,7 @@ func TestExecAbortJobCompletedRecordsAreIdempotent(t *testing.T) {
 	org := storage.NewOrgState()
 	machine.SetOrg(&org)
 	machine.EnableTestContext()
-	if err := machine.RegisterClass(Class{Name: "QueueWorker"}); err != nil {
+	if err := machine.RegisterClass(Class{Name: "QueueWorker", Interfaces: []string{"Queueable"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := machine.RegisterMethod(Method{Name: "QueueWorker.execute", ClassName: "QueueWorker", Params: []Param{{Name: "context", Type: "QueueableContext"}}}); err != nil {
@@ -12645,12 +12653,13 @@ AsyncApexJob job = [
 	FROM AsyncApexJob
 	WHERE Id = :jobId
 ];
-System.assertEquals('Failed', job.Status);
+// test-failed-jobs/org.tsv: the row stays as the failed callback found it.
+System.assertEquals('Processing', job.Status);
 System.assertEquals(2, job.TotalJobItems);
 System.assertEquals(1, job.JobItemsProcessed);
-System.assertEquals(1, job.NumberOfErrors);
-System.assert(job.ExtendedStatus.contains('second chunk failed'));
-System.assertNotEquals(null, job.CompletedDate);
+System.assertEquals(0, job.NumberOfErrors);
+System.assertEquals(null, job.ExtendedStatus);
+System.assertEquals(null, job.CompletedDate);
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -12775,14 +12784,15 @@ AsyncApexJob job = [
 	FROM AsyncApexJob
 	WHERE Id = :jobId
 ];
-System.assertEquals('Failed', job.Status);
+// test-failed-jobs/org.tsv FjbOpBatchFinishTest: Completed, and finish keeps its work.
+System.assertEquals('Completed', job.Status);
 System.assertEquals(2, job.TotalJobItems);
 System.assertEquals(2, job.JobItemsProcessed);
-System.assertEquals(1, job.NumberOfErrors);
-System.assert(job.ExtendedStatus.contains('finish failed'));
+System.assertEquals(0, job.NumberOfErrors);
+System.assertEquals(null, job.ExtendedStatus);
 System.assertNotEquals(null, job.CompletedDate);
 System.assertEquals(2, [SELECT COUNT() FROM Account WHERE Name = 'finish failure chunk']);
-System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name = 'finish before failure']);
+System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'finish before failure']);
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -12864,7 +12874,7 @@ System.assertNotEquals('', job.CreatedDate.format());
 	org := storage.NewOrgState()
 	machine.SetOrg(&org)
 	machine.EnableTestContext()
-	if err := machine.RegisterClass(Class{Name: "QueueWorker"}); err != nil {
+	if err := machine.RegisterClass(Class{Name: "QueueWorker", Interfaces: []string{"Queueable"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := machine.RegisterMethod(Method{Name: "QueueWorker.execute", ClassName: "QueueWorker", Params: []Param{{Name: "context", Type: "QueueableContext"}}}); err != nil {
@@ -13170,7 +13180,7 @@ func TestExecAbortJobUnknownRecordsRaiseStringException(t *testing.T) {
 			org := storage.NewOrgState()
 			machine.SetOrg(&org)
 			machine.EnableTestContext()
-			if err := machine.RegisterClass(Class{Name: "QueueWorker"}); err != nil {
+			if err := machine.RegisterClass(Class{Name: "QueueWorker", Interfaces: []string{"Queueable"}}); err != nil {
 				t.Fatal(err)
 			}
 			if err := machine.RegisterMethod(Method{Name: "QueueWorker.execute", ClassName: "QueueWorker", Params: []Param{{Name: "context", Type: "QueueableContext"}}}); err != nil {
@@ -13201,7 +13211,7 @@ System.assert(jobId.startsWith('707'));
 	}
 	machine := New(nil)
 	machine.EnableTestContext()
-	if err := machine.RegisterClass(Class{Name: "QueueWorker"}); err != nil {
+	if err := machine.RegisterClass(Class{Name: "QueueWorker", Interfaces: []string{"Queueable"}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := machine.Execute(program); err != nil {
@@ -13348,7 +13358,7 @@ func TestExecSystemAttachFinalizerRejectsOutsideQueueable(t *testing.T) {
 	}
 	machine := New(nil)
 	machine.EnableTestContext()
-	if err := machine.RegisterClass(Class{Name: "QueueWorker"}); err != nil {
+	if err := machine.RegisterClass(Class{Name: "QueueWorker", Interfaces: []string{"Queueable"}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := machine.Execute(program); err == nil || !strings.Contains(err.Error(), "System.attachFinalizer(Finalizer) is not allowed in this context") {
@@ -13801,7 +13811,7 @@ func TestSiteUrlRewriterRuntimeMethodsRemainAvailableForProvidedReceiver(t *test
 	if err != nil || !handled {
 		t.Fatalf("generateUrlFor handled=%v err=%v", handled, err)
 	}
-	if generated.Kind != ValueList || len(generated.List) != 1 || pageReferenceURL(generated.List[0]).String() != "/tail" {
+	if generated.Kind != ValueList || len(generated.Coll.GetList()) != 1 || pageReferenceURL(generated.Coll.GetList()[0]).String() != "/tail" {
 		t.Fatalf("generateUrlFor = %#v, want one /tail PageReference", generated)
 	}
 	mapped, _, _, handled, err := machine.callPlatformObjectMember(rewriter, "mapRequestUrl", []Value{page}, &Result{})

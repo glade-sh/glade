@@ -43,14 +43,14 @@ func clonePrimitiveSetState(state *primitiveSetState) *primitiveSetState {
 func bindPrimitiveSetCloneState(original Value, cloned *Value) {
 	// Only a valid primitive index can follow a copied payload. Rebinding an
 	// absent or stale token would change structural snapshot contents.
-	if original.Kind == ValueSet && original.primitiveSetState.matches(original) && primitiveSetElement(original) != "" {
-		cloned.primitiveSetState.items = cloned.Set
-		cloned.primitiveSetState.hashes = cloned.setInsertionHashes
+	if original.Kind == ValueSet && original.Coll.getPrimitive().matches(original) && primitiveSetElement(original) != "" {
+		cloned.Coll.getPrimitive().items = cloned.Coll.GetSet()
+		cloned.Coll.getPrimitive().hashes = cloned.Coll.getHashes()
 	}
 }
 
 func (state *primitiveSetState) matches(set Value) bool {
-	return state != nil && sameSliceBacking(state.items, set.Set) && sameSliceBacking(state.hashes, set.setInsertionHashes)
+	return state != nil && sameSliceBacking(state.items, set.Coll.GetSet()) && sameSliceBacking(state.hashes, set.Coll.getHashes())
 }
 
 func primitiveSetElement(set Value) string {
@@ -86,8 +86,8 @@ func preparePrimitiveSetState(set Value, state *primitiveSetState, element strin
 	if state.positions != nil && state.element == element {
 		return true
 	}
-	positions := make(map[string]int, len(set.Set))
-	for i, value := range set.Set {
+	positions := make(map[string]int, len(set.Coll.GetSet()))
+	for i, value := range set.Coll.GetSet() {
 		key, ok := primitiveSetKey(element, value)
 		if !ok || set.setInsertionHashAt(i).tracked {
 			return false
@@ -109,7 +109,7 @@ func primitiveSetIndex(set Value, needle Value) (int, bool) {
 	if !ok {
 		return -1, false
 	}
-	state := set.primitiveSetState
+	state := set.Coll.getPrimitive()
 	if !state.matches(set) || !preparePrimitiveSetState(set, state, element) {
 		return -1, false
 	}
@@ -119,44 +119,44 @@ func primitiveSetIndex(set Value, needle Value) (int, bool) {
 	return -1, true
 }
 
-func appendPrimitiveSetEntry(set Value, value Value, hash setInsertionHash) (Value, bool) {
+func appendPrimitiveSetEntry(object *Coll, set Value, value Value, hash setInsertionHash) (Value, bool) {
 	element := primitiveSetElement(set)
 	key, ok := primitiveSetKey(element, value)
 	if element == "" || !ok || hash.tracked {
 		return set, false
 	}
-	state := set.primitiveSetState
+	state := set.Coll.getPrimitive()
 	owned := state.matches(set)
 	if !owned {
-		state = &primitiveSetState{items: set.Set, hashes: set.setInsertionHashes}
+		state = &primitiveSetState{items: set.Coll.GetSet(), hashes: set.Coll.getHashes()}
 	}
 	if !preparePrimitiveSetState(set, state, element) {
 		return set, false
 	}
+	values, hashes := set.Coll.GetSet(), set.Coll.getHashes()
 	if !owned {
-		values := make([]Value, len(set.Set), max(4, 2*(len(set.Set)+1)))
-		copy(values, set.Set)
-		hashes := make([]setInsertionHash, len(set.Set), cap(values))
-		copy(hashes, set.setInsertionHashes)
-		set.Set, set.setInsertionHashes = values, hashes
+		values = make([]Value, len(set.Coll.GetSet()), max(4, 2*(len(set.Coll.GetSet())+1)))
+		copy(values, set.Coll.GetSet())
+		hashes = make([]setInsertionHash, len(values), cap(values))
+		copy(hashes, set.Coll.getHashes())
 	}
-	set.Set = append(set.Set, value)
+	values = append(values, value)
 	// History can be absent on an untracked producer. Materialize its old slots
 	// before appending so history and elements always have corresponding indices.
-	if len(set.setInsertionHashes) < len(set.Set)-1 {
-		hashes := make([]setInsertionHash, len(set.Set)-1, cap(set.Set))
-		copy(hashes, set.setInsertionHashes)
-		set.setInsertionHashes = hashes
+	if len(hashes) < len(values)-1 {
+		known := hashes
+		hashes = make([]setInsertionHash, len(values)-1, cap(values))
+		copy(hashes, known)
 	}
-	set.setInsertionHashes = append(set.setInsertionHashes, hash)
+	hashes = append(hashes, hash)
 	if _, exists := state.positions[key]; !exists {
-		state.positions[key] = len(set.Set) - 1
+		state.positions[key] = len(values) - 1
 	}
-	state.items, state.hashes = set.Set, set.setInsertionHashes
+	state.items, state.hashes = values, hashes
 	if state.trackedReady {
 		state.untracked++
 	}
-	set.primitiveSetState = state
+	set.setSetPartsOf(object, values, hashes, state)
 	return set, true
 }
 
@@ -168,7 +168,7 @@ func prepareTrackedIndex(set Value, state *primitiveSetState) {
 	}
 	state.trackedKeys = make(map[string][]int)
 	state.untracked = 0
-	for i := range set.Set {
+	for i := range set.Coll.GetSet() {
 		hash := set.setInsertionHashAt(i)
 		if !hash.tracked {
 			state.untracked++
@@ -184,10 +184,10 @@ func prepareTrackedIndex(set Value, state *primitiveSetState) {
 // when the Set has untracked entries (they must be compared too), when its
 // state is not current, or when it is too small to index.
 func trackedSetCandidates(set Value, hash setInsertionHash) ([]int, bool) {
-	if !hash.tracked || len(set.Set) < trackedIndexMinSize {
+	if !hash.tracked || len(set.Coll.GetSet()) < trackedIndexMinSize {
 		return nil, false
 	}
-	state := set.primitiveSetState
+	state := set.Coll.getPrimitive()
 	if !state.matches(set) {
 		return nil, false
 	}

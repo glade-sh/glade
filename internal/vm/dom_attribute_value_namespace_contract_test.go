@@ -54,8 +54,8 @@ Dom.Document doc=new Dom.Document();doc.load('<root xmlns:n="urn:n"><n:item>name
 func TestDomAttributeValuePartsMatchesNativeMalformedQNameText(t *testing.T) {
 	node := newDomXmlNode("ELEMENT", "square", "", "")
 	namespaces := typedMap("Map<String,String>")
-	namespaces.Map[mapKey(String("ns2"))] = String("http://ns2")
-	namespaces.Map[mapKey(String("1ns"))] = String("urn:invalid-prefix")
+	namespaces.Coll.GetMap()[mapKey(String("ns2"))] = String("http://ns2")
+	namespaces.Coll.GetMap()[mapKey(String("1ns"))] = String("urn:invalid-prefix")
 	node.Fields["namespaces"] = namespaces
 	for _, tc := range []struct {
 		rows, text, value string

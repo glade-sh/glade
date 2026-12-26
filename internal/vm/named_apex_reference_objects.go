@@ -266,7 +266,7 @@ func (vm *VM) withNamedApexReferenceGlobalEntries(base Value) (Value, bool) {
 	var names []string
 	for _, name := range storage.NamedApexReferenceObjectNames() {
 		if canonical, ok := vm.namedApexReferenceObjectName(name); ok {
-			if _, present := base.Map[mapKey(String(strings.ToLower(canonical)))]; !present {
+			if _, present := base.Coll.GetMap()[mapKey(String(strings.ToLower(canonical)))]; !present {
 				names = append(names, canonical)
 			}
 		}
@@ -277,26 +277,26 @@ func (vm *VM) withNamedApexReferenceGlobalEntries(base Value) (Value, bool) {
 	joined := strings.Join(names, ",")
 	extended := base
 	extended.mapBackingShared = true
-	if cached := vm.namedGlobalDescribe; cached != nil && sameMapBacking(cached.base, base.Map) &&
-		len(base.Map) == cached.baseLen && cached.names == joined {
-		extended.Map = cached.extended
+	if cached := vm.namedGlobalDescribe; cached != nil && sameMapBacking(cached.base, base.Coll.GetMap()) &&
+		len(base.Coll.GetMap()) == cached.baseLen && cached.names == joined {
+		extended.SetMap(cached.extended)
 		extended.mapEntriesShared = cached.shared
 		return extended, true
 	}
 	build := func() map[string]Value {
-		built := maps.Clone(base.Map)
+		built := maps.Clone(base.Coll.GetMap())
 		for _, name := range names {
 			built[mapKey(String(strings.ToLower(name)))] = sObjectTypeToken(name)
 		}
 		return built
 	}
-	shared, ok := vm.sharedGlobalDescribeExtension(base.Map, "named", joined, build)
+	shared, ok := vm.sharedGlobalDescribeExtension(base.Coll.GetMap(), "named", joined, build)
 	if !ok {
 		shared = build()
 	}
-	extended.Map = shared
+	extended.SetMap(shared)
 	extended.mapEntriesShared = ok
-	vm.namedGlobalDescribe = &namedGlobalDescribeExtension{base: base.Map, baseLen: len(base.Map), names: joined, extended: extended.Map, shared: ok}
+	vm.namedGlobalDescribe = &namedGlobalDescribeExtension{base: base.Coll.GetMap(), baseLen: len(base.Coll.GetMap()), names: joined, extended: extended.Coll.GetMap(), shared: ok}
 	return extended, true
 }
 

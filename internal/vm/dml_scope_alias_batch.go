@@ -144,7 +144,7 @@ func (vm *VM) prepareDMLScopeAliasPlan(scope map[string]Value, mutations []dmlSc
 	if !sameMapBacking(scope, vm.Globals) && !checkScope(vm.Globals) {
 		return reject("external caller sharing")
 	}
-	for _, owner := range vm.scopeStack {
+	for _, owner := range vm.suspendedScopes() {
 		if !sameMapBacking(scope, owner) && !checkScope(owner) {
 			return reject("external caller sharing")
 		}
@@ -172,7 +172,7 @@ func dmlScopeAliasMaps(value Value) []map[string]Value {
 	case ValueObject:
 		return []map[string]Value{value.Fields}
 	case ValueMap:
-		return []map[string]Value{value.Map, value.MapKeys}
+		return []map[string]Value{value.Coll.GetMap(), value.Coll.GetMapKeys()}
 	}
 	return nil
 }
@@ -180,9 +180,9 @@ func dmlScopeAliasMaps(value Value) []map[string]Value {
 func dmlScopeAliasSequence(value Value) []Value {
 	switch value.Kind {
 	case ValueList:
-		return value.List
+		return value.Coll.GetList()
 	case ValueSet:
-		return value.Set
+		return value.Coll.GetSet()
 	}
 	return nil
 }
@@ -462,14 +462,14 @@ func dmlFieldsIndependent(fields map[string]Value, writes map[methodReturnAliasT
 func prepareDMLListAliases(scope map[string]Value, targets []*Value) *dmlListAliases {
 	var list Value
 	for _, root := range scope {
-		if root.Kind == ValueList && len(root.List) >= 32 {
+		if root.Kind == ValueList && len(root.Coll.GetList()) >= 32 {
 			if list.Kind == ValueList && heapRootSigOf(root) != heapRootSigOf(list) {
 				return nil
 			}
 			list = root
 		}
 	}
-	if list.Ref == 0 || len(list.List) > flatObjectAliasIndexMaxListSize || len(targets) > dmlScopeAliasBatchMaxTargets {
+	if list.Ref == 0 || len(list.Coll.GetList()) > flatObjectAliasIndexMaxListSize || len(targets) > dmlScopeAliasBatchMaxTargets {
 		return nil
 	}
 	writes := make(map[methodReturnAliasTargetKey]int, len(targets))
@@ -486,7 +486,7 @@ func prepareDMLListAliases(scope map[string]Value, targets []*Value) *dmlListAli
 		}
 	}
 	index.positions = make(map[uint64]int, len(targets))
-	for i, row := range list.List {
+	for i, row := range list.Coll.GetList() {
 		if !index.independent(row, writes) {
 			return nil
 		}
@@ -508,7 +508,7 @@ func (index *dmlListAliases) replace(list Value, previous aliasSnapshot, updated
 	if !ok {
 		return true, false
 	}
-	slot := &list.List[i]
+	slot := &list.Coll.GetList()[i]
 	if slot.Kind != ValueObject || slot.Ref != previous.ref || slot.Static != "" && slot.Static != updated.Static {
 		return false, false
 	}

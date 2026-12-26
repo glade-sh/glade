@@ -37,7 +37,7 @@ func TestVariablesLargeListIsBounded(t *testing.T) {
 func TestPreviewValueKeepsSmallValues(t *testing.T) {
 	object := vm.Object("Example")
 	object.Fields["name"] = vm.String("sample")
-	values := []vm.Value{vm.Int(7), vm.String("hello"), vm.List(vm.Int(1), vm.Int(2), vm.Int(3)), {Kind: vm.ValueMap, Map: map[string]vm.Value{"one": vm.Int(1)}}, object}
+	values := []vm.Value{vm.Int(7), vm.String("hello"), vm.List(vm.Int(1), vm.Int(2), vm.Int(3)), {Kind: vm.ValueMap, Coll: vm.NewColl(vm.Coll{Map: map[string]vm.Value{"one": vm.Int(1)}})}, object}
 	for _, value := range values {
 		if got, want := previewValue(value), value.String(); got != want {
 			t.Errorf("preview = %q, want %q", got, want)
@@ -61,8 +61,8 @@ func TestPreviewValueEveryKind(t *testing.T) {
 		"boolean":               {Kind: vm.ValueBool, Bool: true},
 		"string":                vm.String("hello"),
 		"list":                  vm.List(vm.Int(1), vm.Null),
-		"set":                   {Kind: vm.ValueSet, Set: []vm.Value{vm.String("a"), vm.Int(2)}},
-		"map":                   {Kind: vm.ValueMap, Map: map[string]vm.Value{"a": vm.Int(1)}},
+		"set":                   {Kind: vm.ValueSet, Coll: vm.NewColl(vm.Coll{Set: []vm.Value{vm.String("a"), vm.Int(2)}})},
+		"map":                   {Kind: vm.ValueMap, Coll: vm.NewColl(vm.Coll{Map: map[string]vm.Value{"a": vm.Int(1)}})},
 		"sobject":               record,
 		"object omitted fields": object,
 		"page omitted fields":   page,
@@ -83,7 +83,7 @@ func TestPreviewValueEveryKind(t *testing.T) {
 
 func TestPreviewValueRenderedBoundary(t *testing.T) {
 	cyclic := vm.List(vm.Null)
-	cyclic.List[0] = cyclic
+	cyclic.Coll.GetList()[0] = cyclic
 	items := make([]vm.Value, 65)
 	for i := range items {
 		items[i] = vm.Int(1)
@@ -155,7 +155,7 @@ func TestVariablesConcurrentPauses(t *testing.T) {
 
 func TestPreviewBoundsLargeMapKey(t *testing.T) {
 	key := vm.List(make([]vm.Value, 200000)...)
-	value := vm.Value{Kind: vm.ValueMap, Map: map[string]vm.Value{"key": vm.Int(1)}, MapKeys: map[string]vm.Value{"key": key}}
+	value := vm.Value{Kind: vm.ValueMap, Coll: vm.NewColl(vm.Coll{Map: map[string]vm.Value{"key": vm.Int(1)}, MapKeys: map[string]vm.Value{"key": key}})}
 	done := make(chan string, 1)
 	go func() { done <- previewValue(value) }()
 	select {

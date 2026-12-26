@@ -78,7 +78,7 @@ String expected;
 		check("firstEnvelope.item.record", globals["firstEnvelope"].Fields["item"].Fields["record"])
 		check("secondEnvelope.item.record", globals["secondEnvelope"].Fields["item"].Fields["record"])
 		for _, name := range []string{"holders", "interfaces", "envelopes"} {
-			items := globals[name].List
+			items := globals[name].Coll.GetList()
 			if len(items) != 2 || items[0].Ref == 0 || items[0].Ref == items[1].Ref {
 				t.Fatalf("%s must contain two distinct instances: %#v", name, items)
 			}

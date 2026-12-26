@@ -29,9 +29,15 @@ func TestAsyncJobIdentitySharedOrgRoutes(t *testing.T) {
 				}
 				for _, clone := range []bool{false, true} {
 					t.Run(fmt.Sprintf("api%s/%s/%s/clone=%v", api, mode, route.name, clone), func(t *testing.T) {
+						// System.enqueueJob refuses a Queueable that is Schedulable too.
+						// NATIVE ../apextest/testdata/conformance/job-interfaces/org.tsv SvjFormsATest.qdQueue isTest 50.0, 62.0, 67.0, 68.0
+						interfaces := []string{"Queueable", "Database.Batchable<SObject>"}
+						if route.scheduled {
+							interfaces = append(interfaces, "Schedulable")
+						}
 						org := storage.NewOrgState()
 						base := New(nil)
-						if err := base.RegisterClass(Class{Name: "CedarWorker", Interfaces: []string{"Schedulable", "Queueable", "Database.Batchable<SObject>"}}); err != nil {
+						if err := base.RegisterClass(Class{Name: "CedarWorker", Interfaces: interfaces}); err != nil {
 							t.Fatal(err)
 						}
 						if err := base.RegisterMethod(Method{Name: "CedarWorker.later", ClassName: "CedarWorker", IsStatic: true, Modifiers: []string{"future"}}); err != nil {
@@ -43,7 +49,7 @@ func TestAsyncJobIdentitySharedOrgRoutes(t *testing.T) {
 							machine := base.CloneRuntime(nil)
 							if !clone {
 								machine = New(nil)
-								if err := machine.RegisterClass(Class{Name: "CedarWorker", Interfaces: []string{"Schedulable", "Queueable", "Database.Batchable<SObject>"}}); err != nil {
+								if err := machine.RegisterClass(Class{Name: "CedarWorker", Interfaces: interfaces}); err != nil {
 									t.Fatal(err)
 								}
 								if err := machine.RegisterMethod(Method{Name: "CedarWorker.later", ClassName: "CedarWorker", IsStatic: true, Modifiers: []string{"future"}}); err != nil {

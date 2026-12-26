@@ -508,7 +508,7 @@ return Database.query(query, AccessLevel.SYSTEM_MODE);
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(rows.List) != 1 || rows.List[0].Fields["Id"].String() != "001000000000123" {
+			if len(rows.Coll.GetList()) != 1 || rows.Coll.GetList()[0].Fields["Id"].String() != "001000000000123" {
 				t.Fatalf("stubbed query rows = %v, want provider row", rows)
 			}
 		})
@@ -2390,7 +2390,7 @@ func TestStringRegexReplacementSplitAndUnsupportedEdges(t *testing.T) {
 		t.Fatalf("replaceAll quoted lookaround = %#v handled=%v err=%v", quotedLookaround, handled, err)
 	}
 	split, handled, err := callStringMember(String(":boo:"), "split", []Value{String(":"), Int(-1)})
-	if err != nil || !handled || split.Kind != ValueList || len(split.List) != 3 || split.List[0].Text != "" || split.List[1].Text != "boo" || split.List[2].Text != "" {
+	if err != nil || !handled || split.Kind != ValueList || len(split.Coll.GetList()) != 3 || split.Coll.GetList()[0].Text != "" || split.Coll.GetList()[1].Text != "boo" || split.Coll.GetList()[2].Text != "" {
 		t.Fatalf("split = %#v handled=%v err=%v", split, handled, err)
 	}
 	lookahead, handled, err := callStringMember(String("abc"), "replaceAll", []Value{String("(?=a)"), String("x")})
@@ -2410,7 +2410,7 @@ func TestStringRegexReplacementSplitAndUnsupportedEdges(t *testing.T) {
 		t.Fatalf("replaceAll missing named group err = %v", err)
 	}
 	backrefSplit, handled, err := callStringMember(String("axa axb bxb"), "split", []Value{String(`([ab])x\1`), Int(-1)})
-	if err != nil || !handled || backrefSplit.Kind != ValueList || len(backrefSplit.List) != 3 || backrefSplit.List[0].Text != "" || backrefSplit.List[1].Text != " axb " || backrefSplit.List[2].Text != "" {
+	if err != nil || !handled || backrefSplit.Kind != ValueList || len(backrefSplit.Coll.GetList()) != 3 || backrefSplit.Coll.GetList()[0].Text != "" || backrefSplit.Coll.GetList()[1].Text != " axb " || backrefSplit.Coll.GetList()[2].Text != "" {
 		t.Fatalf("split backreference = %#v handled=%v err=%v", backrefSplit, handled, err)
 	}
 }
@@ -2509,31 +2509,31 @@ func TestExecPatternMatchesSupportsVariablePossessiveQuantifier(t *testing.T) {
 
 func TestStringRegexSplitRejectsNullableEdges(t *testing.T) {
 	split, handled, err := callStringMember(String("axa axb bxb"), "split", []Value{String(`([ab])x\1`), Int(-1)})
-	if err != nil || !handled || split.Kind != ValueList || len(split.List) != 3 || split.List[0].Text != "" || split.List[1].Text != " axb " || split.List[2].Text != "" {
+	if err != nil || !handled || split.Kind != ValueList || len(split.Coll.GetList()) != 3 || split.Coll.GetList()[0].Text != "" || split.Coll.GetList()[1].Text != " axb " || split.Coll.GetList()[2].Text != "" {
 		t.Fatalf("backreference split = %#v handled=%v err=%v", split, handled, err)
 	}
 	defaultSplit, handled, err := callStringMember(String("axa axb bxb"), "split", []Value{String(`([ab])x\1`)})
-	if err != nil || !handled || defaultSplit.Kind != ValueList || len(defaultSplit.List) != 2 || defaultSplit.List[0].Text != "" || defaultSplit.List[1].Text != " axb " {
+	if err != nil || !handled || defaultSplit.Kind != ValueList || len(defaultSplit.Coll.GetList()) != 2 || defaultSplit.Coll.GetList()[0].Text != "" || defaultSplit.Coll.GetList()[1].Text != " axb " {
 		t.Fatalf("default backreference split = %#v handled=%v err=%v", defaultSplit, handled, err)
 	}
 	nullable, handled, err := callStringMember(String("ab cd"), "split", []Value{String("a*"), Int(-1)})
-	if err != nil || !handled || nullable.Kind != ValueList || len(nullable.List) != 7 || nullable.List[0].Text != "" || nullable.List[1].Text != "" || nullable.List[2].Text != "b" || nullable.List[6].Text != "" {
+	if err != nil || !handled || nullable.Kind != ValueList || len(nullable.Coll.GetList()) != 7 || nullable.Coll.GetList()[0].Text != "" || nullable.Coll.GetList()[1].Text != "" || nullable.Coll.GetList()[2].Text != "b" || nullable.Coll.GetList()[6].Text != "" {
 		t.Fatalf("nullable split = %#v handled=%v err=%v", nullable, handled, err)
 	}
 	anchorStart, handled, err := callStringMember(String("abc"), "split", []Value{String("^"), Int(-1)})
-	if err != nil || !handled || anchorStart.Kind != ValueList || len(anchorStart.List) != 1 || anchorStart.List[0].Text != "abc" {
+	if err != nil || !handled || anchorStart.Kind != ValueList || len(anchorStart.Coll.GetList()) != 1 || anchorStart.Coll.GetList()[0].Text != "abc" {
 		t.Fatalf("anchor start split = %#v handled=%v err=%v", anchorStart, handled, err)
 	}
 	anchorEnd, handled, err := callStringMember(String("abc"), "split", []Value{String("$"), Int(-1)})
-	if err != nil || !handled || anchorEnd.Kind != ValueList || len(anchorEnd.List) != 2 || anchorEnd.List[0].Text != "abc" || anchorEnd.List[1].Text != "" {
+	if err != nil || !handled || anchorEnd.Kind != ValueList || len(anchorEnd.Coll.GetList()) != 2 || anchorEnd.Coll.GetList()[0].Text != "abc" || anchorEnd.Coll.GetList()[1].Text != "" {
 		t.Fatalf("anchor end split = %#v handled=%v err=%v", anchorEnd, handled, err)
 	}
 	charSplit, handled, err := callStringMember(String("abc"), "split", []Value{String(""), Int(-1)})
-	if err != nil || !handled || charSplit.Kind != ValueList || len(charSplit.List) != 4 || charSplit.List[0].Text != "a" || charSplit.List[3].Text != "" {
+	if err != nil || !handled || charSplit.Kind != ValueList || len(charSplit.Coll.GetList()) != 4 || charSplit.Coll.GetList()[0].Text != "a" || charSplit.Coll.GetList()[3].Text != "" {
 		t.Fatalf("empty regex split = %#v handled=%v err=%v", charSplit, handled, err)
 	}
 	split, handled, err = callStringMember(String(""), "split", []Value{String("x")})
-	if err != nil || !handled || split.Kind != ValueList || len(split.List) != 1 || split.List[0].Text != "" {
+	if err != nil || !handled || split.Kind != ValueList || len(split.Coll.GetList()) != 1 || split.Coll.GetList()[0].Text != "" {
 		t.Fatalf("empty no-match split = %#v handled=%v err=%v", split, handled, err)
 	}
 	parts, err := splitRegex("Pattern.split", "", "Ωb", -1)
@@ -5960,15 +5960,15 @@ func TestCollectionStdlibCloneValueNestedCollections(t *testing.T) {
 	account := Object("Account")
 	account.Fields["Name"] = String("Acme")
 	nested := List(Map())
-	nested.List[0].Map["accounts"] = List(account)
+	nested.Coll.GetList()[0].Coll.GetMap()["accounts"] = List(account)
 
 	cloned := cloneValue(nested)
-	cloned.List[0].Map["accounts"].List[0].Fields["Name"] = String("Clone")
+	cloned.Coll.GetList()[0].Coll.GetMap()["accounts"].Coll.GetList()[0].Fields["Name"] = String("Clone")
 
-	if got := nested.List[0].Map["accounts"].List[0].Fields["Name"].Text; got != "Acme" {
+	if got := nested.Coll.GetList()[0].Coll.GetMap()["accounts"].Coll.GetList()[0].Fields["Name"].Text; got != "Acme" {
 		t.Fatalf("original nested SObject name = %q, want Acme", got)
 	}
-	if got := cloned.List[0].Map["accounts"].List[0].Fields["Name"].Text; got != "Clone" {
+	if got := cloned.Coll.GetList()[0].Coll.GetMap()["accounts"].Coll.GetList()[0].Fields["Name"].Text; got != "Clone" {
 		t.Fatalf("cloned nested SObject name = %q, want Clone", got)
 	}
 }
@@ -5980,8 +5980,11 @@ func TestCollectionStdlibCloneValueBreaksCycles(t *testing.T) {
 	child.Fields["Parent"] = parent
 
 	cloned := cloneValue(parent)
-	if cloned.Fields["Child"].Fields["Parent"].Fields != nil {
+	if len(cloned.Fields["Child"].Fields["Parent"].Fields) != 0 {
 		t.Fatalf("cycle clone should stop at repeated reference")
+	}
+	if cloned.Fields["Child"].Fields["Parent"].Ref == parent.Ref {
+		t.Fatalf("the record where the clone stops is the original one")
 	}
 	if cloned.Fields["Child"].Fields["Parent"].Type != "Node" {
 		t.Fatalf("cycle placeholder type = %q, want Node", cloned.Fields["Child"].Fields["Parent"].Type)
@@ -6070,7 +6073,8 @@ try {
     byId.getSObjectType();
     System.assert(false, 'expected TypeException');
 } catch (System.TypeException e) {
-    System.assert(e.getMessage().contains('concrete SObject value type'));
+    // NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccPrintTest.objectType istest 50.0, 62.0, 67.0, 68.0
+    System.assertEquals('Operation only applies to concrete SObject value map types: SObject', e.getMessage());
 }
 `)
 	if err != nil {

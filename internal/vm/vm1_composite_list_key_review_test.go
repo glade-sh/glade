@@ -28,9 +28,9 @@ func TestVM1CompositeListKeyInsertionWorkBudget(t *testing.T) {
 		if err != nil || raw != hash {
 			t.Fatalf("distinct hash %q resolved to %q, %v", hash, raw, err)
 		}
-		receiver.Map[raw] = Int(int64(i))
-		receiver.MapKeys[raw] = key
-		receiver.MapOrder = append(receiver.MapOrder, raw)
+		receiver.Coll.GetMap()[raw] = Int(int64(i))
+		receiver.Coll.GetMapKeys()[raw] = key
+		receiver.SetMapOrder(append(receiver.Coll.GetMapOrder(), raw))
 	}
 	if elapsed := time.Since(started); elapsed > budget {
 		t.Fatalf("inserting %d distinct list hashes took %v, budget %v", entries, elapsed, budget)
@@ -50,9 +50,9 @@ func TestVM1CompositeListKeyCollisionAfterRemoval(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		receiver.Map[raw] = Int(i)
-		receiver.MapKeys[raw] = key(i)
-		receiver.MapOrder = append(receiver.MapOrder, raw)
+		receiver.Coll.GetMap()[raw] = Int(i)
+		receiver.Coll.GetMapKeys()[raw] = key(i)
+		receiver.SetMapOrder(append(receiver.Coll.GetMapOrder(), raw))
 	}
 	keys := Set(key(2))
 	machine.bindMapKeySet(receiver, &keys)
@@ -61,7 +61,7 @@ func TestVM1CompositeListKeyCollisionAfterRemoval(t *testing.T) {
 	}
 	receiver = keys.mapKeySetSource.value
 	raw, err := machine.mapEntryKeyWithHash(receiver, key(2), base)
-	if err != nil || receiver.Map[raw].Kind != ValueInt || receiver.Map[raw].Int != 2 || len(receiver.Map) != 1 {
+	if err != nil || receiver.Coll.GetMap()[raw].Kind != ValueInt || receiver.Coll.GetMap()[raw].Int != 2 || len(receiver.Coll.GetMap()) != 1 {
 		t.Fatalf("remaining colliding key resolved to %q, %v; map %v", raw, err, receiver)
 	}
 }
@@ -177,9 +177,9 @@ func TestCompositeAliasRemovalWorkBudget(t *testing.T) {
 		element := "object:CustomKey:hash:" + strconv.Itoa(i)
 		raw := customListHashPrefix + strconv.Itoa(len(element)) + ":" + element
 		hashes[i] = raw
-		receiver.Map[raw] = Int(int64(i))
-		receiver.MapKeys[raw] = List(Int(int64(i)))
-		receiver.MapOrder = append(receiver.MapOrder, raw)
+		receiver.Coll.GetMap()[raw] = Int(int64(i))
+		receiver.Coll.GetMapKeys()[raw] = List(Int(int64(i)))
+		receiver.SetMapOrder(append(receiver.Coll.GetMapOrder(), raw))
 	}
 	// Measure the deletion after string-alias resolution. This isolates
 	// bucket maintenance from the existing linear alias search.
@@ -190,7 +190,7 @@ func TestCompositeAliasRemovalWorkBudget(t *testing.T) {
 			t.Fatalf("removed %d of %d single-entry buckets in %v, budget %v", i+1, entries, elapsed, budget)
 		}
 	}
-	if len(receiver.Map) != 0 || len(receiver.MapOrder) != 0 || len(receiver.MapKeys) != 0 {
+	if len(receiver.Coll.GetMap()) != 0 || len(receiver.Coll.GetMapOrder()) != 0 || len(receiver.Coll.GetMapKeys()) != 0 {
 		t.Fatal("composite entries survived removal")
 	}
 }

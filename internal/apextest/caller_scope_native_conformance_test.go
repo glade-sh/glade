@@ -114,6 +114,7 @@ func TestNativeConformanceCallerScope(t *testing.T) {
 // A method declared in a trigger reads and writes the variables of the trigger.
 func TestNativeConformanceTriggerMethodScope(t *testing.T) {
 	checkCallerScopeRequest(t, "trigger-methods", map[string]string{"TsgsTest": "mhelper"})
+	checkCallerScopeRequest(t, "trigger-methods-more", map[string]string{"TsgmTest": "methods"})
 }
 
 func TestNativeConformanceCallerScopeAnonymous(t *testing.T) {

@@ -56,14 +56,14 @@ func (vm *VM) staticSOQLForLoopBindDenial(expr ir.Expr, err error) error {
 		return err
 	}
 	inaccessible, ok := thrown.value.Fields["__inaccessibleFields"]
-	if !ok || inaccessible.Kind != ValueMap || len(inaccessible.MapKeys) != 1 {
+	if !ok || inaccessible.Kind != ValueMap || len(inaccessible.Coll.GetMapKeys()) != 1 {
 		return err
 	}
 	var object string
 	var fields []Value
-	for key, name := range inaccessible.MapKeys {
+	for key, name := range inaccessible.Coll.GetMapKeys() {
 		object = name.Text
-		fields = inaccessible.Map[key].Set
+		fields = inaccessible.Coll.GetMap()[key].Coll.GetSet()
 	}
 	message := thrown.value.Fields["message"].Text
 	named := false

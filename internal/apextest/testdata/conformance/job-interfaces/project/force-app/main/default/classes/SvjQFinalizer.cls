@@ -1,0 +1,1 @@
+public virtual class SvjQFinalizer implements Queueable, Finalizer { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual void execute(FinalizerContext c) { SvjLog.ran('final'); }  }

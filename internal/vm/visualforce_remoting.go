@@ -108,8 +108,8 @@ func (vm *VM) RemotingJSONResult(value Value) (any, bool) {
 		if !ok || !strings.EqualFold(elementType, "String") {
 			return nil, false
 		}
-		out := make([]any, 0, len(value.List))
-		for _, item := range value.List {
+		out := make([]any, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			if item.Kind != ValueNull {
 				out = append(out, vm.jsonFromValueForSerialize(item, true))
 			}

@@ -22,7 +22,7 @@ func TestJSONSerializeCycleTerminatesForAliasedSObject(t *testing.T) {
 
 func TestJSONSerializeCycleTerminatesForAliasedMap(t *testing.T) {
 	value := Map()
-	value.Map["self"] = value
+	value.Coll.GetMap()["self"] = value
 
 	got, err := jsonMarshalNoEscape((&VM{}).jsonFromValueForSerialize(value, false))
 	if err != nil {
@@ -54,7 +54,7 @@ func TestJSONSerializeCycleTerminatesForSharedBackingWithDifferentMapRefs(t *tes
 	value := Map()
 	alias := value
 	alias.Ref = newValueRef()
-	value.Map["self"] = alias
+	value.Coll.GetMap()["self"] = alias
 
 	got, err := jsonMarshalNoEscape((&VM{}).jsonFromValueForSerialize(value, false))
 	if err != nil {
@@ -94,7 +94,7 @@ func BenchmarkJSONSerializeCycleGuard(b *testing.B) {
 		item := Object("Item")
 		item.Fields["Index"] = Int(int64(i))
 		item.Fields["Value"] = String("value")
-		items.List = append(items.List, item)
+		items.SetList(append(items.Coll.GetList(), item))
 	}
 	value.Fields["Items"] = items
 
@@ -124,7 +124,7 @@ func TestJSONFromValueCycleRaisesExceptionForParentChildGraph(t *testing.T) {
 	child.Fields["parent"] = parent
 	parent.Fields["children"] = List(child)
 	nodes := Map()
-	nodes.Map["root"] = parent
+	nodes.Coll.GetMap()["root"] = parent
 
 	assertJSONCycleGuardBounded(t)
 	raw, err := jsonFromValueChecked(nodes, false)

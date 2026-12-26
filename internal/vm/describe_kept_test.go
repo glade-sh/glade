@@ -122,9 +122,9 @@ func TestDescribesOfOneFieldAreSeparateObjects(t *testing.T) {
 		}
 	}
 	list, _, _, _, _ := machine.callPlatformObjectMember(first, "getPicklistValues", nil, &Result{})
-	list.List[0] = Null
+	list.Coll.GetList()[0] = Null
 	again, _, _, _, _ := machine.callPlatformObjectMember(first, "getPicklistValues", nil, &Result{})
-	if again.List[0].Fields["value"].Text != "Open" {
+	if again.Coll.GetList()[0].Fields["value"].Text != "Open" {
 		t.Fatal("a write into one list reached the describe")
 	}
 	// Code that sets a field of the object takes its own copy.

@@ -28,7 +28,7 @@ func globalDescribeMapDigest(entries map[string]Value) map[string]string {
 func globalDescribeMapBacking(t *testing.T, machine *VM) Value {
 	t.Helper()
 	value := machine.globalDescribeMapValue()
-	if len(value.Map) == 0 {
+	if len(value.Coll.GetMap()) == 0 {
 		t.Fatal("empty global describe map")
 	}
 	return value
@@ -41,18 +41,18 @@ func TestGlobalDescribeMapsSharedBetweenClones(t *testing.T) {
 			base, template := describeSharePrimedBaseFor(t, namespaced)
 			first := describeShareClone(base, template)
 			second := describeShareClone(base, template)
-			if !sameMapBacking(first.schemaGlobalDescribe().Map, second.schemaGlobalDescribe().Map) {
+			if !sameMapBacking(first.schemaGlobalDescribe().Coll.GetMap(), second.schemaGlobalDescribe().Coll.GetMap()) {
 				t.Fatal("clones hold private copies of the base global describe map")
 			}
 			left, right := globalDescribeMapBacking(t, first), globalDescribeMapBacking(t, second)
-			if len(left.Map) <= len(first.schemaGlobalDescribe().Map) {
+			if len(left.Coll.GetMap()) <= len(first.schemaGlobalDescribe().Coll.GetMap()) {
 				t.Fatal("extension layers were not applied")
 			}
-			if !sameMapBacking(left.Map, right.Map) {
+			if !sameMapBacking(left.Coll.GetMap(), right.Coll.GetMap()) {
 				t.Fatal("clones hold private copies of the extended global describe map")
 			}
 			again := globalDescribeMapBacking(t, first)
-			if !sameMapBacking(again.Map, left.Map) {
+			if !sameMapBacking(again.Coll.GetMap(), left.Coll.GetMap()) {
 				t.Fatal("a second call rebuilt the extended map")
 			}
 		})
@@ -68,16 +68,16 @@ func TestGlobalDescribeMapsEqualPrivateBuild(t *testing.T) {
 			base, template := describeSharePrimedBaseFor(t, namespaced)
 			for range 2 {
 				got := globalDescribeMapBacking(t, describeShareClone(base, template))
-				if len(got.Map) != len(want.Map) || len(got.MapKeys) != len(want.MapKeys) {
-					t.Fatalf("size = %d/%d, want %d/%d", len(got.Map), len(got.MapKeys), len(want.Map), len(want.MapKeys))
+				if len(got.Coll.GetMap()) != len(want.Coll.GetMap()) || len(got.Coll.GetMapKeys()) != len(want.Coll.GetMapKeys()) {
+					t.Fatalf("size = %d/%d, want %d/%d", len(got.Coll.GetMap()), len(got.Coll.GetMapKeys()), len(want.Coll.GetMap()), len(want.Coll.GetMapKeys()))
 				}
-				for key, token := range want.Map {
-					other, ok := got.Map[key]
+				for key, token := range want.Coll.GetMap() {
+					other, ok := got.Coll.GetMap()[key]
 					if !ok || other.Fields["object"].Text != token.Fields["object"].Text || other.Type != token.Type {
 						t.Fatalf("token %q differs", key)
 					}
 				}
-				if !reflect.DeepEqual(got.MapOrder, want.MapOrder) {
+				if !reflect.DeepEqual(got.Coll.GetMapOrder(), want.Coll.GetMapOrder()) {
 					t.Fatal("key order differs")
 				}
 			}
@@ -127,8 +127,8 @@ func TestGlobalDescribeSharedMapsSurviveWrites(t *testing.T) {
 			t.Run(fmt.Sprintf("namespace=%v/%s", namespaced, route.name), func(t *testing.T) {
 				base, template := describeSharePrimedBaseFor(t, namespaced)
 				early := describeShareClone(base, template)
-				pristineBase := globalDescribeMapDigest(early.schemaGlobalDescribe().Map)
-				pristineExtended := globalDescribeMapDigest(globalDescribeMapBacking(t, early).Map)
+				pristineBase := globalDescribeMapDigest(early.schemaGlobalDescribe().Coll.GetMap())
+				pristineExtended := globalDescribeMapDigest(globalDescribeMapBacking(t, early).Coll.GetMap())
 				writer := describeShareClone(base, template)
 				readOnly := map[string]bool{"put": true, "put over existing": true, "remove": true, "putAll": true, "unchained put": true}[route.name]
 				run := func() {
@@ -143,10 +143,10 @@ func TestGlobalDescribeSharedMapsSurviveWrites(t *testing.T) {
 				run()
 				late := describeShareClone(base, template)
 				for name, machine := range map[string]*VM{"early": early, "late": late} {
-					if got := globalDescribeMapDigest(machine.schemaGlobalDescribe().Map); !reflect.DeepEqual(got, pristineBase) {
+					if got := globalDescribeMapDigest(machine.schemaGlobalDescribe().Coll.GetMap()); !reflect.DeepEqual(got, pristineBase) {
 						t.Fatalf("%s VM sees a changed base map", name)
 					}
-					if got := globalDescribeMapDigest(globalDescribeMapBacking(t, machine).Map); !reflect.DeepEqual(got, pristineExtended) {
+					if got := globalDescribeMapDigest(globalDescribeMapBacking(t, machine).Coll.GetMap()); !reflect.DeepEqual(got, pristineExtended) {
 						t.Fatalf("%s VM sees a changed extended map", name)
 					}
 					describeShareRunApex(t, machine, `
@@ -193,7 +193,7 @@ func TestGlobalDescribeStaticHoldersSurviveCloneWrites(t *testing.T) {
 				if _, err := origin.ExecuteInClass(seed, "DescribeOwner"); err != nil {
 					t.Fatal(err)
 				}
-				pristine := globalDescribeMapDigest(origin.schemaGlobalDescribe().Map)
+				pristine := globalDescribeMapDigest(origin.schemaGlobalDescribe().Coll.GetMap())
 				clone := origin.CloneRuntime(nil)
 				org := template.CloneRuntimeOrg()
 				clone.SetRuntimeTemplateOrg(&org)
@@ -217,11 +217,11 @@ System.assertEquals('Account', String.valueOf(Schema.getGlobalDescribe().get('ac
 				if _, err := origin.ExecuteInClass(check, "DescribeOwner"); err != nil {
 					t.Fatalf("origin VM changed by its clone: %v", err)
 				}
-				if got := globalDescribeMapDigest(origin.schemaGlobalDescribe().Map); !reflect.DeepEqual(got, pristine) {
+				if got := globalDescribeMapDigest(origin.schemaGlobalDescribe().Coll.GetMap()); !reflect.DeepEqual(got, pristine) {
 					t.Fatal("origin base map changed by its clone")
 				}
 				later := describeShareClone(base, template)
-				if got := globalDescribeMapDigest(later.schemaGlobalDescribe().Map); !reflect.DeepEqual(got, pristine) {
+				if got := globalDescribeMapDigest(later.schemaGlobalDescribe().Coll.GetMap()); !reflect.DeepEqual(got, pristine) {
 					t.Fatal("shared base map changed by a clone's static write")
 				}
 			})
@@ -235,19 +235,19 @@ func TestGlobalDescribeWriterDetachesOnlyItself(t *testing.T) {
 	base, template := describeSharePrimedBaseFor(t, false)
 	reader := describeShareClone(base, template)
 	writer := describeShareClone(base, template)
-	shared := reader.schemaGlobalDescribe().Map
+	shared := reader.schemaGlobalDescribe().Coll.GetMap()
 	// The global view refuses put (review_round11 gw_chained_put); the raw
 	// app/module cache it extends stays writable.
 	describeShareRunApex(t, writer, `Schema.getAppDescribe('app').put('private', Account.SObjectType);`)
-	if sameMapBacking(writer.schemaGlobalDescribe().Map, shared) {
+	if sameMapBacking(writer.schemaGlobalDescribe().Coll.GetMap(), shared) {
 		t.Fatal("writer still holds the shared map")
 	}
-	if !sameMapBacking(reader.schemaGlobalDescribe().Map, shared) {
+	if !sameMapBacking(reader.schemaGlobalDescribe().Coll.GetMap(), shared) {
 		t.Fatal("reader lost the shared map")
 	}
 	describeShareRunApex(t, writer, `System.assert(Schema.getGlobalDescribe().containsKey('private'));`)
 	describeShareRunApex(t, reader, `System.assert(!Schema.getGlobalDescribe().containsKey('private'));`)
-	if !sameMapBacking(describeShareClone(base, template).schemaGlobalDescribe().Map, shared) {
+	if !sameMapBacking(describeShareClone(base, template).schemaGlobalDescribe().Coll.GetMap(), shared) {
 		t.Fatal("a new clone did not receive the shared map")
 	}
 }
@@ -306,7 +306,7 @@ System.assertEquals('Account', String.valueOf(h.get('account')));`)
 func globalDescribeMapAtAPI(t *testing.T, machine *VM, api string) map[string]string {
 	t.Helper()
 	machine.currentMethod.APIVersion = api
-	return globalDescribeMapDigest(globalDescribeMapBacking(t, machine).Map)
+	return globalDescribeMapDigest(globalDescribeMapBacking(t, machine).Coll.GetMap())
 }
 
 // The change-event layer depends on the API version. One VM switching versions,

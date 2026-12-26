@@ -120,8 +120,8 @@ func TestSavedTerritoryMemberStandardUserNative(t *testing.T) {
 // Every API from 50 to 68 applies the whole rule in runAs and in a non-test
 // writer at the test's API, as the administrator. A Standard User gets it at
 // every API from 50 to 66. Each captured cell cites its row. A writer at
-// another API, APIs below 50, and a Standard User at 67 or 68 have no row that
-// Glade models and keep the merge-base missing resource.
+// another API and a Standard User at 67 or 68 have no row that Glade models and
+// keep the merge-base missing resource. Source below 50.0 runs at 50.0.
 // NATIVE territory-member-route-far internal/apextest/testdata/conformance/saved_territory_member_route_grid/org.tsv:5-7 istest 60,64,65
 // NATIVE territory-member-standard-adjacent internal/apextest/testdata/conformance/saved_territory_member_route_grid/org.tsv:9-11 istest 61,63,66
 // NATIVE territory-member-standard-far internal/apextest/testdata/conformance/saved_territory_member_route_grid/org.tsv:18-20 istest 60,64,65
@@ -176,11 +176,12 @@ func TestSavedTerritoryMemberInputRouteBoundaries(t *testing.T) {
 		// Uncaptured cells keep the merge base.
 		{"non-test class at another API", "68.0", "62.0", `System.assertEquals(` + missing + `, MemberWriter.direct(typed(zone)));`},
 		{"plain row in a non-test class at another API", "68.0", "62.0", `System.assertEquals(` + missing + `, MemberWriter.direct(plain(zone)));`},
+		// Source below 50.0 runs at 50.0 (docs/RELEASE_POLICY.md).
 		{"runAs below the captured APIs", "49.0", "49.0", `System.runAs(new User(Id=UserInfo.getUserId())) { observed = attempt(typed(zone)); }
-			System.assertEquals(` + missing + `, observed);`},
-		{"non-test class below the captured APIs", "49.0", "49.0", `System.assertEquals(` + missing + `, MemberWriter.direct(plain(zone)));`},
+			System.assertEquals(` + typeErr + `, observed);`},
+		{"non-test class below the captured APIs", "49.0", "49.0", `System.assertEquals(` + inactive + `, MemberWriter.direct(plain(zone)));`},
 		{"standard user below the captured APIs", "49.0", "49.0", standard + `System.runAs(other) { observed = attempt(typed(zone)); }
-			System.assertEquals(` + missing + `, observed);`},
+			System.assertEquals(` + typeErr + `, observed);`},
 		{"standard user in a without sharing writer at 67", "67.0", "67.0", standard + `System.runAs(other) { observed = MemberWriter.direct(typed(zone)); }
 			System.assertEquals(` + missing + `, observed);`},
 		{"minimum access user in a without sharing writer at 62", "62.0", "62.0", strings.Replace(standard, "'Standard User'", "'Minimum Access - Salesforce'", 1) +

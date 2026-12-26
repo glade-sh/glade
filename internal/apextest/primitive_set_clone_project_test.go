@@ -42,10 +42,10 @@ func TestPrimitiveSetEmptyCloneProjectRoutes(t *testing.T) {
 				// transport cannot rebuild an index and mask shared clone ownership.
 				for _, clone := range clones {
 					value, err := template.CallStatic("CollectionCloneProbe.copies", nil)
-					if err != nil || len(value.List) != 2 {
+					if err != nil || len(value.Coll.GetList()) != 2 {
 						t.Fatalf("project clone: %v, %v", value, err)
 					}
-					clone.Globals["words"], clone.Globals["ids"] = value.List[0], value.List[1]
+					clone.Globals["words"], clone.Globals["ids"] = value.Coll.GetList()[0], value.Coll.GetList()[1]
 				}
 				var group sync.WaitGroup
 				start := make(chan struct{})

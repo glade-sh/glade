@@ -34,8 +34,8 @@ func (vm *VM) stubRecorderFieldDisplayString(value Value, seen map[uint64]bool) 
 		}
 	}
 	if value.Kind == ValueList {
-		parts := make([]string, 0, len(value.List))
-		for _, item := range value.List {
+		parts := make([]string, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			parts = append(parts, vm.stubRecorderFieldDisplayString(item, seen))
 		}
 		return "(" + strings.Join(parts, ", ") + ")"

@@ -1,7 +1,9 @@
 capture: set_element_classes
-question: does a Set of a class go to a parameter Set<Object>, a variable or a return value of that type, and to a Set of its base class or interface
-org a, org b: Developer scratch orgs of two campaign Dev Hubs, 2026-12-25, deleted after the run
-apis: 50.0 62.0 67.0 68.0, anonymous Apex sent with that version; it declares its classes itself
+question: does a Set of a class, a String, an Integer or a record go to Set<Object>, and to a Set of its base class or interface; the same for List elements, Map values and Map keys
+org a, org b: Developer scratch orgs of two campaign Dev Hubs, 2026-12-25 (UTC), deleted after the run
+apis: 50.0 62.0 67.0 68.0; anonymous Apex sent with that version, saved classes saved at it and read back
+routes: anonymous, the Apex declares its classes itself; saved, saved/<id>.cls is saved and anonymous/<id>.apex calls it, a refused class has the message of the deployment
 runs: every case once in each org (a1, b1)
-rows: 16, the same in both orgs: 16
-positions.tsv: line and column of the compile message
+rows: 360, the same in both orgs: 360
+ids: argument, assign and return name the position; either has an overload for Object beside the collection; then the kind (Key and Value of a Map) and the types: Leaf implements Face, Child extends Base, Caller is a class of its own
+positions.tsv: line and column of the compile message, anonymous only

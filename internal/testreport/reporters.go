@@ -55,6 +55,9 @@ func WriteConsoleWithOptions(w io.Writer, run Run, opts ConsoleOptions) error {
 	if summary.ExcludedClasses > 0 {
 		fmt.Fprintf(&out, "Excluded: %d\n", summary.ExcludedClasses)
 	}
+	if summary.NotRun > 0 {
+		fmt.Fprintf(&out, "Not run:  %d\n", summary.NotRun)
+	}
 	fmt.Fprintf(&out, "Runtime:  %s\n", cliui.FormatDurationMS(summary.DurationMS))
 	out.WriteString("\n")
 
@@ -77,6 +80,7 @@ func WriteConsoleWithOptions(w io.Writer, run Run, opts ConsoleOptions) error {
 		}
 	}
 	writeConsoleExcludedClasses(&out, run.ExcludedClasses)
+	writeConsoleNotRun(&out, run.NotRun)
 	writeConsoleCoverage(&out, run.Coverage)
 	if problemCase, ok := firstProblemCase(run); ok {
 		writeStyledConsoleProblem(&out, problemCase.suiteName, problemCase.testCase)
@@ -104,11 +108,7 @@ func writeConsoleExcludedClasses(out *strings.Builder, excluded []CompileExclusi
 	if len(excluded) == 0 {
 		return
 	}
-	noun := "classes"
-	if len(excluded) == 1 {
-		noun = "class"
-	}
-	fmt.Fprintf(out, "\nCompile errors excluded %d %s:\n", len(excluded), noun)
+	fmt.Fprintf(out, "\nCompile errors excluded %s:\n", excludedNoun(excluded))
 	width := 0
 	for _, entry := range excluded {
 		width = max(width, len(entry.ClassName))
@@ -136,6 +136,31 @@ func writeConsoleExcludedClasses(out *strings.Builder, excluded []CompileExclusi
 			}
 		}
 	}
+}
+
+// excludedNoun counts the excluded classes and triggers.
+func excludedNoun(excluded []CompileExclusion) string {
+	classes, triggers := 0, 0
+	for _, entry := range excluded {
+		if strings.HasSuffix(strings.ToLower(entry.File), ".trigger") {
+			triggers++
+		} else {
+			classes++
+		}
+	}
+	count := func(n int, one, many string) string {
+		if n == 1 {
+			return "1 " + one
+		}
+		return fmt.Sprintf("%d %s", n, many)
+	}
+	switch {
+	case triggers == 0:
+		return count(classes, "class", "classes")
+	case classes == 0:
+		return count(triggers, "trigger", "triggers")
+	}
+	return count(classes, "class", "classes") + " and " + count(triggers, "trigger", "triggers")
 }
 
 // rootProblems returns every problem of a root entry: Problems when it lists

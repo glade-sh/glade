@@ -922,7 +922,7 @@ func inputFieldDatalistOptions(raw string, ctx *RenderContext) ([]string, error)
 	}
 	values := []vm.Value{value}
 	if value.Kind == vm.ValueList {
-		values = value.List
+		values = value.Coll.GetList()
 	}
 	options := make([]string, 0, len(values))
 	for _, item := range values {
@@ -2760,7 +2760,7 @@ func evaluateListExpression(raw string, ctx *RenderContext) ([]vm.Value, error) 
 		return nil, nil
 	}
 	if value.Kind == vm.ValueList {
-		return value.List, nil
+		return value.Coll.GetList(), nil
 	}
 	return []vm.Value{value}, nil
 }
@@ -2870,14 +2870,14 @@ func evaluateRenderExpressionValue(raw string, ctx *RenderContext) (vm.Value, bo
 func selectOptionsFromValue(value vm.Value) []selectOptionRender {
 	switch value.Kind {
 	case vm.ValueList:
-		options := make([]selectOptionRender, 0, len(value.List))
-		for _, item := range value.List {
+		options := make([]selectOptionRender, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			options = append(options, selectOptionsFromValue(item)...)
 		}
 		return options
 	case vm.ValueSet:
-		options := make([]selectOptionRender, 0, len(value.Set))
-		for _, item := range value.Set {
+		options := make([]selectOptionRender, 0, len(value.Coll.GetSet()))
+		for _, item := range value.Coll.GetSet() {
 			options = append(options, selectOptionsFromValue(item)...)
 		}
 		return options
@@ -2980,11 +2980,11 @@ func selectedValueSet(raw string, ctx *RenderContext) (map[string]bool, error) {
 func addSelectedValue(selected map[string]bool, value vm.Value) {
 	switch value.Kind {
 	case vm.ValueList:
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			addSelectedValue(selected, item)
 		}
 	case vm.ValueSet:
-		for _, item := range value.Set {
+		for _, item := range value.Coll.GetSet() {
 			addSelectedValue(selected, item)
 		}
 	case vm.ValueNull:

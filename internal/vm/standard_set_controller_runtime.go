@@ -24,7 +24,7 @@ func newStandardSetController(input Value) (Value, error) {
 		}
 	}
 	objectType := ""
-	for _, record := range records.List {
+	for _, record := range records.Coll.GetList() {
 		if record.Kind != ValueObject {
 			continue
 		}
@@ -43,10 +43,10 @@ func newStandardSetController(input Value) (Value, error) {
 		// The controller owns list membership while retaining the supplied
 		// SObject identities.
 		records = standardSetCopyList(records)
-		if len(records.List) > visualforceSetRecordLimit {
+		if len(records.Coll.GetList()) > visualforceSetRecordLimit {
 			// List construction returns the first 10,000 records and reports
 			// an incomplete result.
-			records.List = records.List[:visualforceSetRecordLimit]
+			records.SetList(records.Coll.GetList()[:visualforceSetRecordLimit])
 			complete = false
 		}
 	}
@@ -76,7 +76,7 @@ func NewVisualforceStandardSetController(records Value, objectType string, filte
 	controller.Fields["__glade_native_page"] = Bool(true)
 	fields := List()
 	for _, field := range filterFields {
-		fields.List = append(fields.List, String(field))
+		fields.SetList(append(fields.Coll.GetList(), String(field)))
 	}
 	controller.Fields["__glade_page_projection"] = fields
 	return controller
@@ -199,11 +199,11 @@ func standardSetListViewQuery(view storage.Record, records, pageProjection Value
 	kind, _ := view.GetField("SobjectType")
 	fields := map[string]bool{"Id": true}
 	if pageProjection.Kind == ValueList {
-		for _, field := range pageProjection.List {
+		for _, field := range pageProjection.Coll.GetList() {
 			fields[field.Text] = true
 		}
-	} else if len(records.List) != 0 {
-		for field := range records.List[0].Fields {
+	} else if len(records.Coll.GetList()) != 0 {
+		for field := range records.Coll.GetList()[0].Fields {
 			if !strings.HasPrefix(field, "__") {
 				fields[field] = true
 			}
@@ -262,17 +262,17 @@ func standardSetListViewQuery(view storage.Record, records, pageProjection Value
 
 func (vm *VM) standardSetDefaultFilter(receiver Value) Value {
 	options := vm.standardSetListViewOptions(receiver)
-	if len(options.List) == 0 {
+	if len(options.Coll.GetList()) == 0 {
 		return Null
 	}
-	return options.List[0].Fields["value"]
+	return options.Coll.GetList()[0].Fields["value"]
 }
 
 func (vm *VM) setStandardSetFilter(receiver Value, filter Value, result *Result) (Value, Value, bool, bool, error) {
 	if receiver.Fields["__glade_caller_provided"].Bool {
 		receiver.Fields["filterId"] = filter
 		// Supplied rows prevent an ID-based filter change from reloading the collection.
-		if len(receiver.Fields["records"].List) != 0 && storage.ValidateID(storage.ID(filter.Text)) == nil {
+		if len(receiver.Fields["records"].Coll.GetList()) != 0 && storage.ValidateID(storage.ID(filter.Text)) == nil {
 			return Null, receiver, true, true, newExceptionError("VisualforceException", "Modified rows exist in the records collection!")
 		}
 		return Null, receiver, true, true, nil
@@ -291,7 +291,7 @@ func (vm *VM) setStandardSetFilter(receiver Value, filter Value, result *Result)
 	// The new identity is observable even when dirty rows prevent reloading.
 	receiver.Fields["filterId"] = filter
 	records := standardSetCopyList(receiver.Fields["records"])
-	for i, record := range records.List {
+	for i, record := range records.Coll.GetList() {
 		vm.setListElement(records, i, vm.mergeSObjectAliasFields(record))
 	}
 	if standardSetRecordSnapshot(records) != receiver.Fields["__glade_record_snapshot"].Text {
@@ -367,9 +367,11 @@ func (vm *VM) standardSetListViewKey(receiver Value, text string) (storage.ID, b
 }
 
 func standardSetCopyList(value Value) Value {
-	value.Ref = newValueRef()
-	value.List = append([]Value{}, value.List...)
-	return value
+	out := value
+	out.Ref = newValueRef()
+	out.SetList(append([]Value{}, value.Coll.GetList()...))
+	out.partFrom(value)
+	return out
 }
 
 func (vm *VM) standardSetListViewOptions(receiver Value) Value {
@@ -389,7 +391,7 @@ func (vm *VM) standardSetListViewOptions(receiver Value) Value {
 	sort.Strings(ids)
 	for _, id := range ids {
 		label, _ := views.Records[storage.ID(id)].GetField("Name")
-		options.List = append(options.List, newSelectOption(String(id), String(storageValueText(label)), Bool(false), Bool(true)))
+		options.SetList(append(options.Coll.GetList(), newSelectOption(String(id), String(storageValueText(label)), Bool(false), Bool(true))))
 	}
 	return options
 }
@@ -402,7 +404,7 @@ func (vm *VM) saveStandardSetController(receiver Value, result *Result) (Value, 
 	// Native save does not assign insert IDs to the caller's SObjects. Keep
 	// their current field values while detaching the DML write-back identities.
 	current := standardSetCopyList(records)
-	for i, record := range current.List {
+	for i, record := range current.Coll.GetList() {
 		vm.setListElement(current, i, vm.mergeSObjectAliasFields(record))
 	}
 	saved := cloneValue(current)
@@ -425,10 +427,10 @@ func (vm *VM) saveStandardSetController(receiver Value, result *Result) (Value, 
 		return Null, receiver, false, true, nil
 	}
 	page := newPageReference("/home/home.jsp")
-	if len(records.List) != 0 && records.List[0].Kind == ValueObject && sObjectIDFromFields(records.List[0].Fields) == "" {
+	if len(records.Coll.GetList()) != 0 && records.Coll.GetList()[0].Kind == ValueObject && sObjectIDFromFields(records.Coll.GetList()[0].Fields) == "" {
 		// New-record save navigates to the created record; persisted and empty
 		// controllers retain the captured home navigation contract.
-		page = standardControllerPage(saved.List[0])
+		page = standardControllerPage(saved.Coll.GetList()[0])
 	}
 	page.Fields["redirect"] = Bool(true)
 	return page, receiver, false, true, nil

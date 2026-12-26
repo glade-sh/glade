@@ -1,0 +1,7 @@
+id	api	glade
+FwjEventTest.signalInJobStop	50.0,62.0,67.0	Fail hear flow Standard/event/stopped | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalInSchedStop	50.0,62.0,67.0	Fail hear flow Standard/event/stopped | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalNoneDeliver	50.0,62.0,67.0	Fail hear flow Standard/event | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalStop	50.0,62.0,67.0	Fail hear flow Standard/event/stopped | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalStopFail	50.0,62.0,67.0	Fail hear flow Standard/event/stopped | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalStopQueue	50.0,62.0,67.0	Fail hear flow Standard/event/stopped | jobs 0 interviews 0 parcels 0

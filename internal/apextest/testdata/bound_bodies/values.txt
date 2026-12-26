@@ -1,0 +1,219 @@
+### kind_null_fields
+Box h = new Box();
+return K.k(h.o) + K.k(h.s) + K.k(h.i) + K.k(h.l) + K.k(h.d) + K.k(h.f) + K.k(h.b) + K.k(h.x) + K.k(h.day) + K.k(h.at) + K.k(h.acc) + K.k(h.rec) + K.k(h.objs) + K.k(h.strs) + K.k(h.next);
+### kind_full_fields
+Box h = Box.full();
+return K.k(h.o) + K.k(h.s) + K.k(h.i) + K.k(h.l) + K.k(h.d) + K.k(h.f) + K.k(h.b) + K.k(h.x) + K.k(h.day) + K.k(h.at) + K.k(h.acc) + K.k(h.rec) + K.k(h.objs) + K.k(h.strs) + K.k(h.next);
+### kind_object_field_values
+Box h = Box.full();
+String out = '';
+for (Object v : new List<Object>{ h.at, h.day, 'x', 1, 2L, 2.5, true, h.acc, h.strs, h, null }) {
+	h.o = v;
+	out += K.k(h.o) + K.k(v);
+	Object w = v;
+	out += K.k(w);
+	Box.so = v;
+	out += K.k(Box.so) + ';';
+}
+return out;
+### kind_static_null
+Box.so = null; Box.ss = null; Box.si = null; Box.sl = null; Box.sd = null; Box.sat = null;
+return K.k(Box.so) + K.k(Box.ss) + K.k(Box.si) + K.k(Box.sl) + K.k(Box.sd) + K.k(Box.sat);
+### kind_static_full
+Box h = Box.full();
+return K.k(Box.so) + K.k(Box.ss) + K.k(Box.si) + K.k(Box.sl) + K.k(Box.sd) + K.k(Box.sat) + K.k(Box.sprop);
+### kind_nested_paths
+Box h = Box.full();
+h.next.o = h.at;
+h.next.next = h;
+return K.k(h.next.o) + K.k(h.next.next.o) + K.k(h.next.s) + K.k(h.next.next.s) + K.k(h.next.next.day) + K.k(h.next?.s) + K.k(h?.next?.next?.o) + K.k(h.next.next.acc.Name) + K.k(h.acc?.Name) + K.k(h.acc.Id);
+### kind_locals_null
+Object o; String s; Integer i; Long l; Decimal d; Double f; Boolean b; Id x; Date day; Datetime at; Account a; SObject r; List<Object> lo; List<String> ls; Box bx;
+return K.k(o) + K.k(s) + K.k(i) + K.k(l) + K.k(d) + K.k(f) + K.k(b) + K.k(x) + K.k(day) + K.k(at) + K.k(a) + K.k(r) + K.k(lo) + K.k(ls) + K.k(bx);
+### kind_elements
+Box h = Box.full();
+return K.k(h.objs[0]) + K.k(h.objs.get(1)) + K.k(h.objs[4]) + K.k(h.objs[6]) + K.k(h.strs[0]) + K.k(h.strs[2]) + K.k(h.ints[3]) + K.k(h.bag.get('at')) + K.k(h.bag.get('null')) + K.k(h.bag.get('none')) + K.k(h.nums.get('one')) + K.k(h.nums.get('null')) + K.k(h.nums.get('none'));
+### kind_local_elements
+List<Object> objs = Box.full().objs;
+List<SObject> recs = new List<SObject>{ new Account(Name = 'a'), null };
+List<Account> accs = new List<Account>{ new Account(Name = 'a'), null };
+Map<String, Object> bag = Box.full().bag;
+Map<Id, Account> byId = new Map<Id, Account>();
+Map<String, List<Object>> deep = new Map<String, List<Object>>{ 'a' => objs };
+return K.k(objs[0]) + K.k(objs.get(4)) + K.k(objs[6]) + K.k(recs[0]) + K.k(recs[1]) + K.k(accs[0]) + K.k(accs[1]) + K.k(accs[0].Name) + K.k(bag.get('at')) + K.k(byId.get(null)) + K.k(deep.get('a')) + K.k(deep.get('a')[4]) + K.k(deep.get('b'));
+### kind_ternary
+Box h = Box.full();
+Boolean yes = true;
+Boolean no = false;
+return K.k(yes ? null : h.s) + K.k(no ? h.i : null) + K.k(yes ? h.i : 0) + K.k(yes ? h.l : 0L) + K.k(yes ? h.d : 0) + K.k(yes ? h.at : null) + K.k(yes ? h.o : 'x') + K.k(h.i == 7 ? h.s : null);
+### kind_ternary_numbers
+Boolean yes = true;
+Decimal d = yes ? 1 : 2.5;
+Long l = yes ? 1 : 2L;
+Double f = yes ? 1 : 2;
+Object o = yes ? 1 : 2L;
+return K.k(d) + d + K.k(l) + l + K.k(f) + f + K.k(o) + o;
+### kind_coalesce
+Box h = new Box();
+return K.k(h.s ?? 'x') + K.k(h.i ?? 5) + K.k(h.i ?? 5L) + K.k(h.d ?? 1.5) + K.k(h.o ?? 'x') + (h.i ?? 5) + (h.s ?? 'd');
+### kind_casts
+Object o = 5; Object s = 's'; Object l = 5L; Object at = Datetime.newInstanceGmt(2020, 1, 1); Object n = null; Object d = 2.5;
+return K.k((Integer) o) + K.k((String) s) + K.k((Long) l) + K.k((Datetime) at) + K.k((String) n) + K.k((Decimal) d) + K.k((Object) 'x') + K.k((Object) null) + K.k((Decimal) 5) + K.k((Long) 5) + K.k((Integer) 5L);
+### kind_arithmetic
+Integer i = 7; Long l = 8L; Decimal d = 1.5; Double f = 2.5;
+return K.k(i + i) + K.k(i + l) + K.k(l * l) + K.k(i / 2) + K.k(i / 2.0) + K.k(d + i) + K.k(f + i) + K.k(f * d) + K.k(-i) + K.k(-l) + K.k(-d) + K.k(i + 'a') + K.k('a' + l) + K.k(i << 2) + K.k(l >> 1) + K.k(i & 3) + K.k(i > 3) + K.k(~i) + K.k(i >>> 1);
+### kind_assign_expression
+Integer a; Long l; Object o; Decimal d; String s;
+String out = K.k(a = 5) + K.k(l = 5L) + K.k(o = 5) + K.k(d = 5) + K.k(s = 'x');
+out += K.k(a++) + K.k(++a) + K.k(l++) + K.k(--l) + K.k(d++) + a + l + d + o;
+return out;
+### kind_loop_vars
+String out = '';
+for (Object v : Box.full().objs) { out += K.k(v); }
+for (String v : new List<String>{ 'a', null }) { out += K.k(v); }
+for (SObject v : new List<SObject>{ new Account(), new Contact() }) { out += K.k(v); }
+for (Id v : new Set<Id>{ '001000000000001AAA' }) { out += K.k(v); }
+for (Decimal v : new List<Decimal>{ 1, 2.5 }) { out += K.k(v) + v; }
+for (Object v : new Set<String>{ 'z' }) { out += K.k(v); }
+return out;
+### kind_catch
+try { throw new OddException('odd'); } catch (Exception e) { Object o = e; return K.k(o) + e.getMessage() + ((OddException) e).code + (e instanceof OddException); }
+### kind_switch_binding
+String out = '';
+for (SObject r : new List<SObject>{ new Account(Name = 'a'), new Contact(LastName = 'c'), null, new Lead() }) {
+	switch on r {
+		when Account a { out += K.k(a) + a.Name; }
+		when Contact c { out += K.k(c) + c.LastName; }
+		when null { out += 'null '; }
+		when else { out += 'else '; }
+	}
+}
+return out;
+### stored_view
+Box h = new Box();
+Object o = 'text';
+h.o = o;
+List<Object> held = new List<Object>{ h.o };
+Object again = held[0];
+String s = (String) again;
+h.s = s;
+return K.k(h.o) + K.k(h.s) + K.k(again) + K.k(held[0]) + (h.o == h.s) + (h.o == 'TEXT') + (h.s == 'TEXT') + (again == 'TEXT') + (held[0] == 'TEXT');
+### equals_object_case
+Object a = 'Abc'; Object b = 'aBC'; String c = 'ABC'; Box h = new Box(); h.o = 'abc';
+return '' + (a == b) + (a == c) + (c == b) + (h.o == c) + (h.o == a) + ('ABC' == h.o) + a.equals(b) + (c == 'abc') + (c != 'abc');
+### equals_numbers
+Integer i = 1; Long l = 1L; Decimal d = 1.0; Decimal e = 1.00; Double f = 1.0; Object o = 1; Object p = 1L;
+return '' + (i == l) + (i == d) + (l == d) + (d == e) + (f == d) + (f == i) + (o == p) + (o == 1) + (p == 1) + (d == 1) + (i != l) + (d != e);
+### equals_ids
+Id a = '001000000000001'; Id b = '001000000000001AAA'; String s = '001000000000001'; String t = '001000000000001aaa'; Object o = a;
+return '' + (a == b) + (a == s) + (s == a) + (a == t) + (s == t) + (o == b) + (o == s) + a + b + ('' + a).length();
+### equals_dates
+Date a = Date.newInstance(2020, 1, 1); Date b = Date.newInstance(2020, 1, 1); Datetime c = Datetime.newInstanceGmt(2020, 1, 1); Object o = a;
+Date none;
+return '' + (a == b) + (o == b) + (a < b) + (a <= b) + (none == null) + (none == a) + (a + 1) + (c + 1).getTime() + (a.addDays(1) > a) + (a != b);
+### equals_null
+Box h = new Box(); String s; Integer i; Boolean b; List<String> l; Map<String, String> m; Set<String> t; Account a; Shade g; Date d;
+return '' + (h.o == null) + (h.next == null) + (null == h.s) + (s == null) + (i == null) + (b == null) + (l == null) + (m == null) + (t == null) + (a == null) + (g == null) + (d == null) + (h != null) + (s == '') + (s != 'x') + (i == 0) + (i != 0) + (b == false) + (b != true) + (h == h.next);
+### null_compare
+Integer i; Long l; Decimal d; String s; Date day; Integer five = 5;
+return '' + (i < 5) + (i > 5) + (i <= 5) + (i >= 5) + (five < i) + (five > i) + (l < 5) + (d > 1.5) + (s < 'a') + (s > 'a') + ('a' > s) + ('a' < s) + (day < Date.newInstance(2020, 1, 1)) + (i < i);
+### string_compare
+String a = 'a'; String b = 'B'; String z = 'Z'; String e = 'é';
+return '' + (a < b) + (b < a) + (z > a) + (a < 'A') + (a <= 'A') + (a >= 'A') + (e > z) + a.compareTo(b) + (a + b < 'AC');
+### scale
+Decimal a = 1.10; Decimal b = 2; Decimal c = a * b; Decimal d = a / 3; Decimal e = 10 / 4; Decimal f = 10.0 / 4; Double g = 10 / 4; Decimal h = a + b; Decimal i = 1; i += 0.25; i -= 0.05; i *= 3; i /= 7;
+return '' + a + ' ' + c + ' ' + d + ' ' + e + ' ' + f + ' ' + g + ' ' + h + ' ' + i + ' ' + c.scale() + (a - 1.10) + (-a) + (a == 1.1) + a.setScale(5) + d.scale();
+### int_overflow
+Integer m = 2147483647; Integer w = -2147483647 - 1; Integer o = m + 1; Integer p = w - 1; Integer q = m * m; Integer r = -w; Integer s = w / -1; Long t = m + 1; Long u = m + 1L; Long v = m * 2; Long x = 1L * m * 2;
+return o + ' ' + p + ' ' + q + ' ' + r + ' ' + s + ' ' + t + ' ' + u + ' ' + v + ' ' + x + ' ' + Math.abs(w) + ' ' + (m + m) + ' ' + (w >> 31) + ' ' + (w >>> 31) + ' ' + (1 << 33) + ' ' + (1L << 33) + ' ' + (~m) + ' ' + (m ^ w) + ' ' + (5 << -1);
+### long_overflow
+Long m = 9223372036854775807L; Long w = -9223372036854775807L - 1; Long a = m + 1; Long b = w - 1; Long c = m * 3;
+return a + ' ' + b + ' ' + c + ' ' + (-w) + ' ' + (w >> 63) + ' ' + (w >>> 1) + ' ' + (m == a) + ' ' + (m & 255) + ' ' + Math.mod(m, 10);
+### division
+Integer a = 7; Integer b = -7; Long l = -7L; Decimal d = 7;
+return (a / 2) + ' ' + (b / 2) + ' ' + (l / 2) + ' ' + Math.mod(b, 3) + ' ' + Math.mod(a, -3) + ' ' + (d / 2) + ' ' + (a / 2 * 2.0) + ' ' + (1 / 3 * 3) + ' ' + (1.0 / 3 * 3);
+### concat
+Integer i; String s; Box h = Box.full(); Boolean b = true; Id x = '001000000000001AAA'; Object o = 5; Double f = 100; Decimal d = 1.0;
+return 'a' + i + s + b + 1 + 2L + 1.50 + f + d + x + o + (1 + 2 + 'x' + 1 + 2) + h.day + h.strs + h.nums.size() + Shade.DARK + h.o + null;
+### concat_order
+Integer i = 1;
+String s = 'a' + i++ + i + ++i + (i + i) + i-- + i;
+s += i + 1;
+s += 'x' + i + 1;
+s = i + s;
+return s;
+### implicit_long
+Integer i = 5; Long l = i; l += i; l = l * 2; l = i; Decimal d = l; d = i; Double f = i; f = l; f += 0.5; Long m = 5; m = 7; m++; Object o = l; Object p = f;
+return '' + l + K.k(l) + d + K.k(d) + f + K.k(f) + m + K.k(m) + (o instanceof Long) + (o instanceof Integer) + (p instanceof Double) + (p instanceof Decimal);
+### implicit_params
+members:
+	static Long wide(Long v) { return v; }
+	static Decimal dec(Decimal v) { return v; }
+	static Double dou(Double v) { return v; }
+	static Object obj(Object v) { return v; }
+	static Long ret() { return 5; }
+	static Decimal retd() { return 5; }
+	static Double retf() { return 5; }
+	static Id reti(String s) { return s; }
+	static String rets(Id s) { return s; }
+	static SObject rec() { return new Account(Name = 'r'); }
+---
+Integer i = 4;
+Long l = wide(i); Object o = wide(i); Object p = dec(i); Object q = dou(i); Object r = ret(); Object s = retd(); Object t = retf(); Object u = reti('001000000000001'); Object v = rets('001000000000001'); Object w = obj(3);
+return '' + l + (o instanceof Long) + (p instanceof Integer) + p + (q instanceof Double) + q + (r instanceof Long) + (s instanceof Decimal) + s + (t instanceof Double) + t + u + (u instanceof Id) + v + (v instanceof String) + (w instanceof Long) + K.k(ret()) + K.k(retd()) + K.k(reti('001000000000001')) + K.k(rets('001000000000001')) + K.k(rec()) + K.k(obj('x'));
+### instance_of
+Object n = null; Object i = 1; Object l = 1L; Object d = 1.5; Object s = 's'; Object a = new Account(); Object b = new Box.Deep(); Object ls = new List<String>(); Object m = new Map<String, Object>(); Object e = Shade.DARK; Object at = Datetime.now(); Object day = Date.today(); Object x = Id.valueOf('001000000000001AAA');
+return '' + (n instanceof String) + (i instanceof Integer) + (i instanceof Long) + (i instanceof Decimal) + (l instanceof Integer) + (d instanceof Decimal) + (d instanceof Double) + (s instanceof String) + (s instanceof Id) + (a instanceof SObject) + (a instanceof Account) + (a instanceof Contact) + (b instanceof Box) + (b instanceof Box.Deep) + (ls instanceof List<String>) + (ls instanceof List<Object>) + (ls instanceof List<Integer>) + (m instanceof Map<String, Object>) + (e instanceof Shade) + (at instanceof Datetime) + (at instanceof Date) + (day instanceof Date) + (day instanceof Datetime) + (x instanceof Id) + (x instanceof String) + !(s instanceof Integer);
+### cast_fail_string
+Object o = 5; String s = (String) o; return s;
+### cast_fail_box
+Box b = new Box(); Box.Deep d = (Box.Deep) b; return d.name();
+### cast_fail_account
+SObject r = new Contact(); Account a = (Account) r; return a.Name;
+### cast_fail_int
+Object o = 5L; Integer i = (Integer) o; return '' + i;
+### cast_long_int
+Long l = 4294967301L; Integer i = (Integer) l; Decimal d = 5.9; return '' + i + d.intValue() + ((Long) i) + ((Integer) 3);
+### cast_null
+Object o = null; String s = (String) o; Account a = (Account) o; Box b = (Box) o; Integer i = (Integer) o; List<String> l = (List<String>) o; return s + a + b + i + l;
+### id_assign_bad
+String s = 'not an id'; Id x = s; return x;
+### id_string
+Id x = '001000000000001'; String s = x; Object o = x; String t = (String) o; List<Id> l = new List<Id>{ s }; Map<Id, String> m = new Map<Id, String>{ s => 'v' };
+return s + s.length() + x + t + l[0] + m.get(x) + m.get('001000000000001AAA') + x.getSobjectType() + (s == x) + (l.contains(x));
+### boolean_ops
+Boolean t = true; Boolean f = false;
+return '' + (t & f) + (t | f) + (t ^ f) + (t && !f) + (t == f) + (t != f) + !t + (t ? 1 : 0) + (t == true) + (t && f || t);
+### enum_values
+Shade a = Shade.DARK; Shade b = Shade.valueOf('LIGHT'); Shade n; Object o = a;
+return '' + a + b + n + (a == Shade.DARK) + (a == b) + (n == a) + a.ordinal() + a.name() + Shade.values() + (o == a) + (a != null) + Color.Kind.RED + (Color.Kind.RED == Color.Kind.valueOf('RED')) + K.k(a) + K.k(Color.Kind.BLUE);
+### char_strings
+String s = 'héllo wörld'; String t = '𝄞x'; String a = 'abc';
+return s.length() + s.substring(1, 4) + s.charAt(1) + t.length() + a.charAt(1) + a.substring(3) + a.indexOf('c') + s.indexOf('w') + s.toUpperCase() + a.substring(1, 1) + '|' + ''.length() + a.contains('b') + a.startsWith('') + a.endsWith('c') + a.equals('ABC') + a.left(2) + a.repeat(2);
+### object_collections
+List<Object> lo = new List<Object>{ 1, 'a', 2.5 }; List<Object> ls = new List<String>{ 'a' }; Map<String, Object> m = new Map<String, Object>{ 'k' => new List<Object>{ 1 } };
+List<Object> deep = (List<Object>) m.get('k'); deep.add(2);
+return '' + lo + ls + m + K.k(ls) + K.k(ls[0]) + deep.size() + ((List<Object>) m.get('k')).size() + (ls instanceof List<String>);
+### covariant_rows
+List<List<Object>> rows = new List<List<Object>>(); List<String> a = new List<String>{ 'a' }; rows.add(a);
+List<Object> first = rows[0]; Object v = first[0]; String out = K.k(rows[0]) + K.k(rows[0][0]) + K.k(first[0]) + K.k(first.get(0)) + K.k(v);
+for (List<Object> row : rows) { out += K.k(row[0]) + K.k(row.get(0)); }
+return out;
+### nested_types
+members:
+	class Leaf { Integer v = 1; Leaf next; List<Leaf> kids = new List<Leaf>(); Map<String, Leaf> named = new Map<String, Leaf>(); }
+---
+Leaf a = new Leaf(); a.next = new Leaf(); a.next.v = 5; a.kids.add(a.next); a.named.put('x', a.next); a.kids[0].v += 2; a.named.get('x').v++; List<Leaf> all = a.kids; all.add(a);
+Integer sum = 0; for (Leaf i : all) { sum += i.v; } a.kids[1].next.v = 100;
+return '' + sum + a.next.v + a.kids[0].v + a.named.get('x').v + a.kids.size() + (a.named.get('y') == null);
+### datetime_values
+Datetime a = Datetime.newInstanceGmt(2020, 1, 31, 1, 2, 3); Date d = a.dateGmt(); Time t = a.timeGmt(); Datetime n; Date e = Date.newInstance(2020, 2, 29);
+return '' + d + t + a.getTime() + n + e.addYears(1) + e.daysBetween(d) + a.addMonths(1).getTime() + (a > n) + (a == a.addDays(0)) + e.month() + K.k(a.addDays(1)) + K.k(e.addDays(1)) + K.k(t == null ? null : 'x');
+### big_literals
+Long l = 3000000000L; Integer i = -2147483647; Decimal d = 12345678901234567890.123; Double f = 1500.5;
+return '' + l + i + d + f + (-i) + (l - 1) + (i - 1);
+### dates_in_statics
+members:
+	static Date day; static Datetime at; static Time clock; static Object any1;
+---
+String out = ''; for (Integer i = 0; i < 4; i++) { Date d = Date.newInstance(2020, 1, 1 + i); day = d; at = Datetime.newInstanceGmt(2020, 1, 1 + i, 2, 3, 4); clock = Time.newInstance(1, 2, 3, i); any1 = d; out += '' + day + at.getTime() + clock + any1 + (day == d) + (any1 === d) + (day === d); } return out;

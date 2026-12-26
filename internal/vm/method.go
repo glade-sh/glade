@@ -122,7 +122,7 @@ func (vm *VM) RegisterMethod(method Method) error {
 func (vm *VM) forgetMethodAnswers() {
 	vm.methodCandidates = nil
 	vm.methodResolveCache = nil
-	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics = nil, nil, nil
+	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics, vm.receiverTypes = nil, nil, nil, nil
 	vm.dropTypeContexts()
 }
 
@@ -260,7 +260,7 @@ func (vm *VM) RegisterClass(class Class) error {
 		vm.Classes = make(map[string]Class)
 	}
 	vm.methodResolveCache = nil
-	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics = nil, nil, nil
+	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics, vm.receiverTypes = nil, nil, nil, nil
 	vm.uniqueNestedTypeCache = nil
 	vm.onlyNestedTypeCache = nil
 	vm.topLevelTypeCache = nil
@@ -726,8 +726,7 @@ func (vm *VM) runStaticInitializers(class Class) error {
 
 // unsetStaticLiterals clears the static variables whose literal stands behind
 // executable static code. It returns their names by the index of the code they
-// stand before. Glade runs the static code of the superclass first and
-// Salesforce runs it later, so a value that this code has stored stays.
+// stand before. A value stored from outside before the class runs stays.
 //
 // NATIVE WrMade WoWord WoInt WoFlag internal/apextest/testdata/conformance/static-initializer-order/org.tsv saved 50.0, 62.0, 67.0, 68.0
 func (vm *VM) unsetStaticLiterals(class Class) map[int][]string {
@@ -803,6 +802,10 @@ func (vm *VM) writeStaticLiterals(owner string, names []string, fill bool) {
 	}
 }
 
+// ensureClassInitialized runs the static code of a class at its first use. The
+// static code of the superclass waits for the first use of the superclass: its
+// own member, or its constructor when an object of the subclass is made.
+// NATIVE apextest/testdata/conformance/static-superclass-order/org.tsv isTest 50.0, 62.0, 67.0, 68.0
 func (vm *VM) ensureClassInitialized(className string) error {
 	if vm.staticInitSettled(className) {
 		return nil
@@ -828,12 +831,6 @@ func (vm *VM) ensureClassInitialized(className string) error {
 	vm.staticInitState[canonical] = staticInitRunning
 	if vm.coverage != nil {
 		vm.coverage.CoverClassInit(canonical, true)
-	}
-	if superClass := vm.resolvedSuperClassName(class); superClass != "" {
-		if err := vm.ensureClassInitialized(superClass); err != nil {
-			delete(vm.staticInitState, canonical)
-			return err
-		}
 	}
 	vm.unsetFinalStatics(class)
 	if err := vm.runStaticInitializers(class); err != nil {

@@ -31,7 +31,7 @@ func TestExecListRemoveTraversalCandidateExit(t *testing.T) {
 			if _, err := machine.Execute(program); err != nil {
 				t.Fatal(err)
 			}
-			values := machine.Globals["values"].List
+			values := machine.Globals["values"].Coll.GetList()
 			if len(values) != 2 || values[0].Int != 2 || values[1].Int != 3 {
 				t.Fatalf("removal did not reach caller: %v", values)
 			}

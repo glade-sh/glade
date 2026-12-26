@@ -14,13 +14,13 @@ func BenchmarkEscapeLargeRasterWriteback(b *testing.B) {
 	}
 	previous := List(values...)
 	updated := previous
-	updated.List = append(updated.List, Int(0))
+	updated.SetList(append(updated.Coll.GetList(), Int(0)))
 	machine := New(nil)
 	local := Object("Pending")
 	machine.rememberLocalOnlyObject(local)
 	check := func() {
-		data := make([]byte, len(updated.List))
-		for i, value := range updated.List {
+		data := make([]byte, len(updated.Coll.GetList()))
+		for i, value := range updated.Coll.GetList() {
 			if value.Kind != ValueInt || value.Int < 0 || value.Int > 255 {
 				b.Fatalf("pixel %d is not a byte", i)
 			}

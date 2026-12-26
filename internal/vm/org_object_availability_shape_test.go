@@ -33,7 +33,7 @@ func TestOrgObjectAvailabilityShapeCertaintyRoutes(t *testing.T) {
 				for _, object := range objects {
 					storage.EnsureStandardObject(&org, object)
 					for i := 0; i < 2; i++ {
-						if _, ok := machine.schemaGlobalDescribe().Map[mapKey(String(strings.ToLower(object)))]; !ok {
+						if _, ok := machine.schemaGlobalDescribe().Coll.GetMap()[mapKey(String(strings.ToLower(object)))]; !ok {
 							t.Errorf("%s missing from describe", object)
 						}
 						if got := machine.typeForName("", "Schema."+object, false); got.Kind == ValueNull {

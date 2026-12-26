@@ -22,7 +22,7 @@ func runForBodyScopeProgram(t *testing.T, source string) []string {
 
 // TestForBodyDeclarationsAvoidPerIterationAllocation guards the loop-body
 // binding churn: a body that declares locals must not allocate per iteration
-// for the Globals entries (each fresh key allocates one 312-byte Value).
+// for the Globals entries (each fresh key allocates one Value).
 func TestForBodyDeclarationsAvoidPerIterationAllocation(t *testing.T) {
 	allocs := func(iterations int) float64 {
 		program, err := CompileAnonymous(fmt.Sprintf(`Integer sum=0; for(Integer i=0;i<%d;i++){Integer a=i&3; Integer b=a+1; sum=sum+b;}`, iterations))

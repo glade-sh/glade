@@ -14,7 +14,7 @@ import (
 func tokenFieldsBacking(t *testing.T, machine *VM, key string) Value {
 	t.Helper()
 	value := machine.schemaGlobalDescribe()
-	token, ok := value.Map[mapKey(String(key))]
+	token, ok := value.Coll.GetMap()[mapKey(String(key))]
 	if !ok {
 		t.Fatalf("no %q token", key)
 	}
@@ -183,7 +183,7 @@ func TestGlobalDescribeMapPutRemoveIsolationWithSharedTokens(t *testing.T) {
 				writer := describeShareClone(base, template)
 				reader := describeShareClone(base, template)
 				readerSize := reader.schemaGlobalDescribe()
-				size := len(readerSize.Map)
+				size := len(readerSize.Coll.GetMap())
 				describeShareRunApex(t, writer, `Map<String,Schema.SObjectType> holder = Schema.getGlobalDescribe();
 `+mutation+`
 holder.keySet().remove('user');
@@ -195,7 +195,7 @@ System.assert(holder.containsKey('account'));
 System.assert(holder.containsKey('user'));
 System.assertEquals(Account.SObjectType, holder.get('account'));`)
 				}
-				if got := len(again.schemaGlobalDescribe().Map); got != size {
+				if got := len(again.schemaGlobalDescribe().Coll.GetMap()); got != size {
 					t.Fatalf("shared set size changed: %d != %d", got, size)
 				}
 			})

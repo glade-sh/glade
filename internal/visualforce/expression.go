@@ -463,7 +463,7 @@ func isTruthy(raw *vm.Value) bool {
 		return false
 	default:
 		if value.Kind == vm.ValueObject {
-			return value.Text != "" || len(value.Fields) > 0 || len(value.List) > 0
+			return value.Text != "" || len(value.Fields) > 0 || len(value.Coll.GetList()) > 0
 		}
 	}
 	return false
@@ -904,8 +904,8 @@ func mapMemberIgnoreCase(value vm.Value, field string) (vm.Value, bool) {
 	if value.Kind != vm.ValueMap {
 		return vm.Null, false
 	}
-	for rawKey, candidate := range value.Map {
-		if key, ok := value.MapKeys[rawKey]; ok && key.Kind == vm.ValueString && strings.EqualFold(key.Text, field) {
+	for rawKey, candidate := range value.Coll.GetMap() {
+		if key, ok := value.Coll.GetMapKeys()[rawKey]; ok && key.Kind == vm.ValueString && strings.EqualFold(key.Text, field) {
 			return candidate, true
 		}
 		if strings.EqualFold(rawKey, "string:"+field) {

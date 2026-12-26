@@ -41,8 +41,8 @@ func industryMapResult() Value {
 		"errors":  typedList("List<Object>"),
 	} {
 		encoded := mapKey(String(key))
-		result.Map[encoded] = value
-		result.MapKeys[encoded] = String(key)
+		result.Coll.GetMap()[encoded] = value
+		result.Coll.GetMapKeys()[encoded] = String(key)
 	}
 	return result
 }
@@ -354,6 +354,14 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 	}
 	coercedArgs := make([]Value, len(args))
 	resolutionClass := vm.methodTypeResolutionClass(&method)
+	// In a test a future runs with the collections of its caller, whether the
+	// test, a trigger or another job calls it: each side sees what the other
+	// changes. Outside of a test it gets a copy, in which two arguments that are
+	// one list are still one.
+	// NATIVE apextest/testdata/conformance/job_state_at_enqueue/org.tsv JobT.future, JobT.realFuture, JobLaterT istest 50.0, 62.0, 67.0, 68.0
+	// NATIVE apextest/testdata/conformance/job_state_at_enqueue/real.tsv future 50.0, 68.0
+	callersOwn := vm.testContext != nil
+	copied := make(map[uint64]Value)
 	for i, param := range method.Params {
 		paramType := vm.resolveTypeNameInClass(resolutionClass, param.Type)
 		coerced, err := vm.coerceAssignable(paramType, vm.valueWithTypesResolvedInClass(resolutionClass, args[i]))
@@ -361,7 +369,12 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 			return Null, fmt.Errorf("%s parameter %s: %w", method.Name, param.Name, err)
 		}
 		coerced.Static = paramType
-		coercedArgs[i] = cloneValue(coerced)
+		if callersOwn {
+			vm.adoptCollection(&coerced)
+		} else {
+			coerced = cloneValueDetachedPreserveRefsSeen(coerced, copied)
+		}
+		coercedArgs[i] = coerced
 	}
 	job := AsyncJob{
 		ID:     vm.nextAsyncJobID(),
@@ -409,8 +422,8 @@ func (vm *VM) assertError(message string) error {
 
 func (vm *VM) apexPagesMessagesFromValue(value Value, result *Result) ([]Value, error) {
 	if value.Kind == ValueList {
-		messages := make([]Value, 0, len(value.List))
-		for _, item := range value.List {
+		messages := make([]Value, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			nested, err := vm.apexPagesMessagesFromValue(item, result)
 			if err != nil {
 				return nil, err
@@ -617,10 +630,10 @@ func (vm *VM) webServiceCalloutInvoke(args []Value, result *Result) (Value, erro
 	if args[3].Kind != ValueList {
 		return Null, fmt.Errorf("WebServiceCallout.invoke expects 7 option strings")
 	}
-	if len(args[3].List) != 7 {
-		return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid info with length %d", len(args[3].List)))
+	if len(args[3].Coll.GetList()) != 7 {
+		return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid info with length %d", len(args[3].Coll.GetList())))
 	}
-	for _, option := range args[3].List {
+	for _, option := range args[3].Coll.GetList() {
 		if option.Kind != ValueString && option.Kind != ValueNull {
 			return Null, fmt.Errorf("WebServiceCallout.invoke expects 7 option strings")
 		}
@@ -647,22 +660,22 @@ func (vm *VM) webServiceCalloutInvoke(args []Value, result *Result) (Value, erro
 	appendTrace(result, "apex.callout.webservice", "apex.callout", map[string]any{"operation": "WebServiceCallout.invoke"})
 	// The mock receives the caller's response map unchanged. Generated WSDL
 	// methods seed response_x with null and require the mock to supply a result.
-	if args[2].Map == nil {
-		args[2].Map = make(map[string]Value)
+	if args[2].Coll.GetMap() == nil {
+		args[2].SetMap(make(map[string]Value))
 	}
-	if args[2].MapKeys == nil {
-		args[2].MapKeys = make(map[string]Value)
+	if args[2].Coll.GetMapKeys() == nil {
+		args[2].SetMapKeys(make(map[string]Value))
 	}
 	mockArgs := []Value{
 		args[0],
 		args[1],
 		args[2],
-		args[3].List[0],
-		args[3].List[1],
-		args[3].List[3],
-		args[3].List[4],
-		args[3].List[5],
-		args[3].List[6],
+		args[3].Coll.GetList()[0],
+		args[3].Coll.GetList()[1],
+		args[3].Coll.GetList()[3],
+		args[3].Coll.GetList()[4],
+		args[3].Coll.GetList()[5],
+		args[3].Coll.GetList()[6],
 	}
 	mock := vm.testContext.WebServiceMock
 	target, ok, ambiguous := vm.resolveInstanceMethodForArgs(mock.Type, "doInvoke", mockArgs)
@@ -2681,11 +2694,11 @@ func httpSetHeader(receiver Value, name string, value Value) {
 		keyName = name
 	}
 	key := mapKey(String(keyName))
-	headers.Map[key] = value
-	if headers.MapKeys == nil {
-		headers.MapKeys = make(map[string]Value)
+	headers.Coll.GetMap()[key] = value
+	if headers.Coll.GetMapKeys() == nil {
+		headers.SetMapKeys(make(map[string]Value))
 	}
-	headers.MapKeys[key] = String(name)
+	headers.Coll.GetMapKeys()[key] = String(name)
 	receiver.Fields["headers"] = headers
 }
 
@@ -2694,9 +2707,9 @@ func httpGetHeader(receiver Value, name string) Value {
 	if !ok || headers.Kind != ValueMap {
 		return Null
 	}
-	for rawKey, original := range headers.MapKeys {
+	for rawKey, original := range headers.Coll.GetMapKeys() {
 		if original.Kind == ValueString && original.Text == name {
-			if value, ok := headers.Map[rawKey]; ok {
+			if value, ok := headers.Coll.GetMap()[rawKey]; ok {
 				return value
 			}
 		}
@@ -2709,11 +2722,11 @@ func httpHeaderKeys(receiver Value) Value {
 	if !ok || headers.Kind != ValueMap {
 		return List()
 	}
-	keys := make([]string, 0, len(headers.Map))
-	for rawKey := range headers.Map {
+	keys := make([]string, 0, len(headers.Coll.GetMap()))
+	for rawKey := range headers.Coll.GetMap() {
 		decoded := valueFromMapKey(rawKey)
 		if decoded.Kind == ValueString {
-			if original, ok := headers.MapKeys[rawKey]; ok && original.Kind == ValueString {
+			if original, ok := headers.Coll.GetMapKeys()[rawKey]; ok && original.Kind == ValueString {
 				keys = append(keys, original.Text)
 				continue
 			}
@@ -3795,28 +3808,30 @@ func (vm *VM) buildSchemaGlobalDescribe() Value {
 		}
 	}
 	fillDescribeMapStoredKeys(&out)
-	return out
+	// It is the VM's own, also where no share holds it: what Apex does to the map
+	// it gets never reaches the next Schema.getGlobalDescribe().
+	return keepMapInCache(out)
 }
 
 // fillDescribeMapStoredKeys stores each key's value on a describe map, exactly
 // as readers derive it from the encoded key, so a typed view can share the
 // storage instead of rebuilding it. Enumeration order is left to the readers.
 func fillDescribeMapStoredKeys(out *Value) {
-	stored := make(map[string]Value, len(out.Map))
-	for key := range out.Map {
+	stored := make(map[string]Value, len(out.Coll.GetMap()))
+	for key := range out.Coll.GetMap() {
 		stored[key] = valueFromMapKey(key)
 	}
-	out.MapKeys = stored
-	out.MapOrder = sortedMapKeys(out.Map)
+	out.SetMapKeys(stored)
+	out.SetMapOrder(sortedMapKeys(out.Coll.GetMap()))
 	out.mapBackingShared = true
 }
 
 func (vm *VM) putSchemaGlobalDescribeAlias(out *Value, alias, objectName string, token Value) {
 	key := mapKey(String(alias))
-	if existing, ok := out.Map[key]; ok && !vm.schemaGlobalDescribeAliasShouldReplace(alias, objectName, existing) {
+	if existing, ok := out.Coll.GetMap()[key]; ok && !vm.schemaGlobalDescribeAliasShouldReplace(alias, objectName, existing) {
 		return
 	}
-	out.Map[key] = token
+	out.Coll.GetMap()[key] = token
 }
 
 // foldClassKeyBuf is the max identifier length handled allocation-free by the
@@ -4323,8 +4338,8 @@ func pageReferenceParameters(rawURL string) Value {
 			continue
 		}
 		encodedKey := mapKey(String(key))
-		params.Map[encodedKey] = String(values[len(values)-1])
-		params.MapKeys[encodedKey] = String(key)
+		params.Coll.GetMap()[encodedKey] = String(values[len(values)-1])
+		params.Coll.GetMapKeys()[encodedKey] = String(key)
 	}
 	return params
 }
@@ -4353,7 +4368,7 @@ func pageReferenceURL(page Value) Value {
 		return String(parsed.String())
 	}
 	query := url.Values{}
-	for rawKey, value := range params.Map {
+	for rawKey, value := range params.Coll.GetMap() {
 		key := mapStoredKey(params, rawKey)
 		if key.Kind != ValueString || key.Text == "" || value.Kind == ValueNull {
 			continue
@@ -4584,8 +4599,8 @@ func stringsFromList(value Value) []string {
 	if value.Kind != ValueList {
 		return nil
 	}
-	out := make([]string, 0, len(value.List))
-	for _, item := range value.List {
+	out := make([]string, 0, len(value.Coll.GetList()))
+	for _, item := range value.Coll.GetList() {
 		if item.Kind == ValueString {
 			out = append(out, item.Text)
 		}
@@ -5155,14 +5170,14 @@ func (vm *VM) queryLocatorIterable(typeName string, value Value) (Value, error) 
 	if !ok || records.Kind != ValueList {
 		return Null, fmt.Errorf("Database.QueryLocator missing records")
 	}
-	iterable := List(append([]Value(nil), records.List...)...)
+	iterable := List(append([]Value(nil), records.Coll.GetList()...)...)
 	iterable.Type = typeName
 	iterable.Fields = map[string]Value{"__queryLocator": value}
 	elementType, ok := collectionElementType(typeName)
 	if !ok {
 		return iterable, nil
 	}
-	for i, item := range iterable.List {
+	for i, item := range iterable.Coll.GetList() {
 		coerced, err := vm.coerceAssignable(elementType, item)
 		if err != nil {
 			return Null, err
@@ -5296,6 +5311,12 @@ func (vm *VM) describeFromSObjectFieldToken(value Value) (Value, error) {
 }
 
 func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery bool) (Value, error) {
+	return vm.coerceCastOf(nil, typeName, value, directQuery)
+}
+
+// coerceCastOf casts the value of operand, which is nil when no expression
+// stands behind the value.
+func (vm *VM) coerceCastOf(operand *ir.Expr, typeName string, value Value, directQuery bool) (Value, error) {
 	// Saved-test captures reject these direct List<Object> casts even when empty.
 	if value.Kind == ValueList {
 		major, known := apexversion.Major(vm.currentMethod.APIVersion)
@@ -5341,6 +5362,9 @@ func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery boo
 			return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid conversion from runtime type String to %s", enum.Name))
 		}
 	}
+	if err := vm.collectionCastError(typeName, value, operand); err != nil {
+		return Null, err
+	}
 	// R042: an empty map still has runtime generic arguments. Checking only
 	// its entries would accept an unrelated generic cast vacuously.
 	if value.Kind == ValueMap && isMapType(typeName) {
@@ -5349,7 +5373,7 @@ func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery boo
 			sourceType = value.Type
 		}
 		if isMapType(sourceType) && !vm.typeAssignableTo(sourceType, typeName) && !vm.typeAssignableTo(typeName, sourceType) {
-			return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", vm.typeExceptionSourceName(sourceType), vm.typeExceptionDisplayName(typeName)))
+			return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", vm.madeTypeName(sourceType), vm.typeExceptionDisplayName(typeName)))
 		}
 	}
 	if strings.EqualFold(value.Static, "Object") && strings.EqualFold(typeName, "Integer") && ((value.Kind == ValueInt && isLongIntValue(value)) || value.Kind == ValueDecimal) {
@@ -5387,6 +5411,9 @@ func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery boo
 		}
 	}
 	coerced, err := vm.coerceAssignable(typeName, value)
+	if err != nil && vm.textListSeenAsIDs(typeName, value) {
+		coerced, err = seenAs(typeName, value), nil
+	}
 	if err == nil {
 		// Named and anonymous API 62/67 observations narrow an explicit
 		// scalar Long cast to its signed low 32-bit word. Assignment and
@@ -5410,6 +5437,11 @@ func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery boo
 		if _, generic := collectionElementType(typeName); generic {
 			targetType = "System.Iterator"
 		}
+	}
+	// So does a failed cast to a batch.
+	// NATIVE apextest/testdata/conformance/job-interfaces/org.tsv *Batch isTest 50.0, 62.0, 67.0, 68.0
+	if base, generic := genericBaseName(typeName); generic && batchableInterfaceName(base) {
+		targetType = "Database.Batchable"
 	}
 	if value.Kind == ValueDecimal && strings.EqualFold(typeName, "Integer") {
 		converted, conversionErr := int32FromDecimalValue("Integer cast", value)
@@ -5564,8 +5596,8 @@ func (vm *VM) coerceMapEntry(mapType string, key, value Value) (Value, Value, er
 }
 
 func mapStoredKey(value Value, rawKey string) Value {
-	if value.MapKeys != nil {
-		if key, ok := value.MapKeys[rawKey]; ok {
+	if value.Coll.GetMapKeys() != nil {
+		if key, ok := value.Coll.GetMapKeys()[rawKey]; ok {
 			return key
 		}
 	}
@@ -5739,7 +5771,8 @@ func stackFrames(frames []callFrame) []StackFrame {
 			Line:   frame.Line,
 			Column: frame.Column,
 
-			trimmedLines: frame.trimmedLines,
+			trimmedLines:  frame.trimmedLines,
+			triggerMethod: frame.triggerMethod,
 		})
 	}
 	return out
@@ -5777,7 +5810,7 @@ func (vm *VM) synchronizeFabricatedSObjectRelationships(value Value) Value {
 	}
 
 	var childNodeType string
-	for _, node := range nodes.List {
+	for _, node := range nodes.Coll.GetList() {
 		if node.Kind == ValueObject && objectHasFields(node, "fieldName", "children") {
 			childNodeType = node.Type
 			break
@@ -5790,22 +5823,22 @@ func (vm *VM) synchronizeFabricatedSObjectRelationships(value Value) Value {
 		childNodeType = "sfab_ChildRelationshipNode"
 	}
 
-	relationships := make(map[string]Value, len(childrenByRelation.Map))
-	relationshipOrder := make([]string, 0, len(childrenByRelation.Map))
-	for rawKey, childList := range childrenByRelation.Map {
+	relationships := make(map[string]Value, len(childrenByRelation.Coll.GetMap()))
+	relationshipOrder := make([]string, 0, len(childrenByRelation.Coll.GetMap()))
+	for rawKey, childList := range childrenByRelation.Coll.GetMap() {
 		relation := mapStoredKey(childrenByRelation, rawKey).String()
 		if relation == "" || childList.Kind != ValueList {
 			continue
 		}
 		fabricatedChildren := List()
-		for i, child := range childList.List {
+		for i, child := range childList.Coll.GetList() {
 			child = vm.synchronizeFabricatedSObjectRelationships(child)
 			vm.setListElement(childList, i, child)
 			if _, childFabricated, ok := objectFieldValue(child, "fabricatedSObject"); ok && childFabricated.Kind == ValueObject {
-				fabricatedChildren.List = append(fabricatedChildren.List, childFabricated)
+				fabricatedChildren.SetList(append(fabricatedChildren.Coll.GetList(), childFabricated))
 			}
 		}
-		childrenByRelation.Map[rawKey] = childList
+		childrenByRelation.Coll.GetMap()[rawKey] = childList
 		relationships[relation] = fabricatedChildren
 		relationshipOrder = append(relationshipOrder, relation)
 	}
@@ -5813,8 +5846,8 @@ func (vm *VM) synchronizeFabricatedSObjectRelationships(value Value) Value {
 		return value
 	}
 
-	filtered := make([]Value, 0, len(nodes.List)+len(relationships))
-	for _, node := range nodes.List {
+	filtered := make([]Value, 0, len(nodes.Coll.GetList())+len(relationships))
+	for _, node := range nodes.Coll.GetList() {
 		if node.Kind == ValueObject {
 			if _, fieldName, ok := objectFieldValue(node, "fieldName"); ok && fieldName.Kind == ValueString {
 				if _, replace := relationships[fieldName.Text]; replace && objectHasFields(node, "children") {
@@ -5830,7 +5863,7 @@ func (vm *VM) synchronizeFabricatedSObjectRelationships(value Value) Value {
 		node.Fields["children"] = relationships[relation]
 		filtered = append(filtered, node)
 	}
-	nodes.List = filtered
+	nodes.SetList(filtered)
 	fabricated.Fields[nodesName] = nodes
 	value.Fields[fabricatedName] = fabricated
 	value.Fields[childrenName] = childrenByRelation
@@ -5850,7 +5883,7 @@ func objectHasFields(value Value, names ...string) bool {
 }
 
 func (vm *VM) inferEmptySObjectListRuntimeType(returnType string, value Value, args []Value) string {
-	if value.Kind != ValueList || len(value.List) != 0 || value.Runtime != "" {
+	if value.Kind != ValueList || len(value.Coll.GetList()) != 0 || value.Runtime != "" {
 		return ""
 	}
 	elementType, ok := collectionElementType(returnType)
@@ -5874,7 +5907,7 @@ func (vm *VM) sObjectNameFromIDSetValue(value Value) string {
 		return ""
 	}
 	objectName := ""
-	for _, item := range value.Set {
+	for _, item := range value.Coll.GetSet() {
 		idText, ok := idValueText(item)
 		if !ok || idText == "" {
 			return ""
@@ -5958,25 +5991,25 @@ func standardSetCurrentPage(controller, records Value) Value {
 		pageNumber = 1
 	}
 	start := (pageNumber - 1) * pageSize
-	if start >= len(records.List) {
+	if start >= len(records.Coll.GetList()) {
 		return List()
 	}
 	end := start + pageSize
-	if end > len(records.List) {
-		end = len(records.List)
+	if end > len(records.Coll.GetList()) {
+		end = len(records.Coll.GetList())
 	}
-	return List(records.List[start:end]...)
+	return List(records.Coll.GetList()[start:end]...)
 }
 
 func standardSetPageCount(controller, records Value) int {
-	if records.Kind != ValueList || len(records.List) == 0 {
+	if records.Kind != ValueList || len(records.Coll.GetList()) == 0 {
 		return 1
 	}
 	pageSize := int(controller.Fields["pageSize"].Int)
 	if pageSize <= 0 {
 		pageSize = 20
 	}
-	pages := (len(records.List) + pageSize - 1) / pageSize
+	pages := (len(records.Coll.GetList()) + pageSize - 1) / pageSize
 	if pages < 1 {
 		return 1
 	}
@@ -6055,7 +6088,7 @@ func (vm *VM) callPushNotificationMember(receiver Value, method string, args []V
 		if len(args) != 2 || args[0].Kind != ValueString || args[1].Kind != ValueSet {
 			return Null, receiver, false, true, fmt.Errorf("Messaging.PushNotification.send expects application String and Set<String>")
 		}
-		appendTrace(result, "apex.notification.push.send", "apex.notification", map[string]any{"application": args[0].Text, "recipients": len(args[1].Set)})
+		appendTrace(result, "apex.notification.push.send", "apex.notification", map[string]any{"application": args[0].Text, "recipients": len(args[1].Coll.GetSet())})
 		return Null, receiver, false, true, nil
 	default:
 		return Null, receiver, false, false, nil
@@ -6073,12 +6106,12 @@ func messagingPushPayloadApple(args []Value) (Value, error) {
 		if args[0].Kind != ValueString || args[1].Kind != ValueString || args[2].Kind != ValueInt || args[3].Kind != ValueMap {
 			return Null, fmt.Errorf("Messaging.PushNotificationPayload.apple expects alert, sound, badgeCount, userData")
 		}
-		aps.Map[mapKey(String("alert"))] = args[0]
-		aps.MapKeys[mapKey(String("alert"))] = String("alert")
-		aps.Map[mapKey(String("sound"))] = args[1]
-		aps.MapKeys[mapKey(String("sound"))] = String("sound")
-		aps.Map[mapKey(String("badge"))] = args[2]
-		aps.MapKeys[mapKey(String("badge"))] = String("badge")
+		aps.Coll.GetMap()[mapKey(String("alert"))] = args[0]
+		aps.Coll.GetMapKeys()[mapKey(String("alert"))] = String("alert")
+		aps.Coll.GetMap()[mapKey(String("sound"))] = args[1]
+		aps.Coll.GetMapKeys()[mapKey(String("sound"))] = String("sound")
+		aps.Coll.GetMap()[mapKey(String("badge"))] = args[2]
+		aps.Coll.GetMapKeys()[mapKey(String("badge"))] = String("badge")
 	case 8:
 		if args[0].Kind != ValueString || args[1].Kind != ValueString || args[2].Kind != ValueString || args[3].Kind != ValueList ||
 			args[4].Kind != ValueString || args[5].Kind != ValueString || args[6].Kind != ValueInt || args[7].Kind != ValueMap {
@@ -6092,24 +6125,24 @@ func messagingPushPayloadApple(args []Value) (Value, error) {
 			"loc-args":       args[3],
 			"launch-image":   args[4],
 		} {
-			alert.Map[mapKey(String(key))] = value
-			alert.MapKeys[mapKey(String(key))] = String(key)
+			alert.Coll.GetMap()[mapKey(String(key))] = value
+			alert.Coll.GetMapKeys()[mapKey(String(key))] = String(key)
 		}
-		aps.Map[mapKey(String("alert"))] = alert
-		aps.MapKeys[mapKey(String("alert"))] = String("alert")
-		aps.Map[mapKey(String("sound"))] = args[5]
-		aps.MapKeys[mapKey(String("sound"))] = String("sound")
-		aps.Map[mapKey(String("badge"))] = args[6]
-		aps.MapKeys[mapKey(String("badge"))] = String("badge")
+		aps.Coll.GetMap()[mapKey(String("alert"))] = alert
+		aps.Coll.GetMapKeys()[mapKey(String("alert"))] = String("alert")
+		aps.Coll.GetMap()[mapKey(String("sound"))] = args[5]
+		aps.Coll.GetMapKeys()[mapKey(String("sound"))] = String("sound")
+		aps.Coll.GetMap()[mapKey(String("badge"))] = args[6]
+		aps.Coll.GetMapKeys()[mapKey(String("badge"))] = String("badge")
 	}
-	payload.Map[mapKey(String("aps"))] = aps
-	payload.MapKeys[mapKey(String("aps"))] = String("aps")
+	payload.Coll.GetMap()[mapKey(String("aps"))] = aps
+	payload.Coll.GetMapKeys()[mapKey(String("aps"))] = String("aps")
 	userData := args[len(args)-1]
-	for key, value := range userData.Map {
-		if decoded, ok := userData.MapKeys[key]; ok {
-			payload.MapKeys[key] = decoded
+	for key, value := range userData.Coll.GetMap() {
+		if decoded, ok := userData.Coll.GetMapKeys()[key]; ok {
+			payload.Coll.GetMapKeys()[key] = decoded
 		}
-		payload.Map[key] = value
+		payload.Coll.GetMap()[key] = value
 	}
 	return payload, nil
 }
@@ -6136,15 +6169,15 @@ func restMapPut(receiver *Value, field, key string, value Value, caseInsensitive
 		current = typedMap("Map<String,String>")
 	}
 	if caseInsensitive {
-		for rawKey := range current.Map {
+		for rawKey := range current.Coll.GetMap() {
 			decoded := valueFromMapKey(rawKey)
 			if decoded.Kind == ValueString && strings.EqualFold(decoded.Text, key) {
-				delete(current.Map, rawKey)
+				delete(current.Coll.GetMap(), rawKey)
 				break
 			}
 		}
 	}
-	current.Map[mapKey(String(key))] = value
+	current.Coll.GetMap()[mapKey(String(key))] = value
 	receiver.Fields[field] = current
 }
 
@@ -6153,10 +6186,10 @@ func restMapGet(receiver Value, field, key string) Value {
 	if current.Kind != ValueMap {
 		return Null
 	}
-	if value, ok := current.Map[mapKey(String(key))]; ok {
+	if value, ok := current.Coll.GetMap()[mapKey(String(key))]; ok {
 		return value
 	}
-	for rawKey, value := range current.Map {
+	for rawKey, value := range current.Coll.GetMap() {
 		decoded := valueFromMapKey(rawKey)
 		if decoded.Kind == ValueString && strings.EqualFold(decoded.Text, key) {
 			return value
@@ -6170,8 +6203,8 @@ func restMapKeys(receiver Value, field string) Value {
 	if current.Kind != ValueMap {
 		return List()
 	}
-	keys := make([]string, 0, len(current.Map))
-	for rawKey := range current.Map {
+	keys := make([]string, 0, len(current.Coll.GetMap()))
+	for rawKey := range current.Coll.GetMap() {
 		decoded := valueFromMapKey(rawKey)
 		if decoded.Kind == ValueString {
 			keys = append(keys, decoded.Text)

@@ -26,7 +26,7 @@ func TestJSONCycleMapCastsRejectBeforeConversion(t *testing.T) {
 				if cyclic {
 					record.Fields["Parent"] = record
 				}
-				value.Map["root"] = record
+				value.Coll.GetMap()["root"] = record
 			}
 			value.Static = "Object"
 			_, err := machine.coerceCast(target, value)

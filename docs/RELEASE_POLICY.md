@@ -82,7 +82,10 @@ This has limits:
 
 Apex source API below 50.0, including legacy 24.0, 29.0, 36.0, 39.0, and 40.0
 behavior, is unsupported. The loader preserves well-formed historical declarations
-from 50.0 onward. Earlier declarations receive an advisory and run at 50.0.
+from 50.0 onward. Earlier declarations receive an advisory and run at 50.0, with a
+few captured exceptions in which a saved class keeps the behavior of its own
+version, such as reading a field that was not queried below 44.0. They are listed
+in the release notes and do not make those versions supported.
 Malformed and future source versions fail explicitly.
 
 The ordinary REST versions are 60.0, 65.0, 66.0, 67.0, and 68.0. The project

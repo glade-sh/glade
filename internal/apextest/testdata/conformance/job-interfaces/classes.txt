@@ -1,0 +1,104 @@
+=== SvcBatchBTest
+@IsTest private class SvcBatchBTest { @IsTest static void run() { SvjB v = new SvjB(); String out = 'ok'; try { Database.executeBatch(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcBatchFaceBTest
+@IsTest private class SvcBatchFaceBTest { @IsTest static void run() { Database.Batchable<SObject> v = new SvjQB(); String out = 'ok'; try { Database.executeBatch(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcBatchNullTest
+@IsTest private class SvcBatchNullTest { @IsTest static void run() { SvjB v = null; String out = 'ok'; try { Database.executeBatch(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcBatchQBTest
+@IsTest private class SvcBatchQBTest { @IsTest static void run() { SvjQB v = new SvjQB(); String out = 'ok'; try { Database.executeBatch(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcBatchSubTest
+@IsTest private class SvcBatchSubTest { @IsTest static void run() { SvjSubQthenB v = new SvjSubQthenB(); String out = 'ok'; try { Database.executeBatch(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcBatchTenBTest
+@IsTest private class SvcBatchTenBTest { @IsTest static void run() { SvjB v = new SvjB(); String out = 'ok'; try { Database.executeBatch(v, 10); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcBatchTenFaceBTest
+@IsTest private class SvcBatchTenFaceBTest { @IsTest static void run() { Database.Batchable<SObject> v = new SvjQB(); String out = 'ok'; try { Database.executeBatch(v, 10); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinBTest
+@IsTest private class SvcFinBTest { @IsTest static void run() { SvjB v = new SvjB(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinDTest
+@IsTest private class SvcFinDTest { @IsTest static void run() { SvjD v = new SvjD(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinFaceBTest
+@IsTest private class SvcFinFaceBTest { @IsTest static void run() { Database.Batchable<SObject> v = new SvjQB(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinFaceDTest
+@IsTest private class SvcFinFaceDTest { @IsTest static void run() { Schedulable v = new SvjD(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinFaceOtherTest
+@IsTest private class SvcFinFaceOtherTest { @IsTest static void run() { Comparable v = null; String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinFaceQTest
+@IsTest private class SvcFinFaceQTest { @IsTest static void run() { Queueable v = new SvjQB(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinListTest
+@IsTest private class SvcFinListTest { @IsTest static void run() { List<SvjB> v = new List<SvjB>(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinNullTest
+@IsTest private class SvcFinNullTest { @IsTest static void run() { SvjB v = null; String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinNumberTest
+@IsTest private class SvcFinNumberTest { @IsTest static void run() { Integer v = 1; String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinObjectTest
+@IsTest private class SvcFinObjectTest { @IsTest static void run() { Object v = new SvjQB(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinPlainTest
+@IsTest private class SvcFinPlainTest { @IsTest static void run() { SvjPlain v = new SvjPlain(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinQBTest
+@IsTest private class SvcFinQBTest { @IsTest static void run() { SvjQB v = new SvjQB(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinQTest
+@IsTest private class SvcFinQTest { @IsTest static void run() { SvjQ v = new SvjQ(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinRecordTest
+@IsTest private class SvcFinRecordTest { @IsTest static void run() { Account v = new Account(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinSobjectTest
+@IsTest private class SvcFinSobjectTest { @IsTest static void run() { SObject v = new Account(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinSubTest
+@IsTest private class SvcFinSubTest { @IsTest static void run() { SvjSubQthenB v = new SvjSubQthenB(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinTextTest
+@IsTest private class SvcFinTextTest { @IsTest static void run() { String v = 'x'; String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcFinUpTest
+@IsTest private class SvcFinUpTest { @IsTest static void run() { SvjQ v = new SvjSubQthenB(); String out = 'ok'; try { System.attachFinalizer(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcLaterBTest
+@IsTest private class SvcLaterBTest { @IsTest static void run() { SvjB v = new SvjB(); String out = 'ok'; try { System.scheduleBatch(v, 'svj', 5); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcLaterFaceBTest
+@IsTest private class SvcLaterFaceBTest { @IsTest static void run() { Database.Batchable<SObject> v = new SvjQB(); String out = 'ok'; try { System.scheduleBatch(v, 'svj', 5); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcLaterNullTest
+@IsTest private class SvcLaterNullTest { @IsTest static void run() { SvjB v = null; String out = 'ok'; try { System.scheduleBatch(v, 'svj', 5); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcLaterQBTest
+@IsTest private class SvcLaterQBTest { @IsTest static void run() { SvjQB v = new SvjQB(); String out = 'ok'; try { System.scheduleBatch(v, 'svj', 5); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcLaterSubTest
+@IsTest private class SvcLaterSubTest { @IsTest static void run() { SvjSubQthenB v = new SvjSubQthenB(); String out = 'ok'; try { System.scheduleBatch(v, 'svj', 5); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcLaterTenBTest
+@IsTest private class SvcLaterTenBTest { @IsTest static void run() { SvjB v = new SvjB(); String out = 'ok'; try { System.scheduleBatch(v, 'svj', 5, 10); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcLaterTenFaceBTest
+@IsTest private class SvcLaterTenFaceBTest { @IsTest static void run() { Database.Batchable<SObject> v = new SvjQB(); String out = 'ok'; try { System.scheduleBatch(v, 'svj', 5, 10); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueBTest
+@IsTest private class SvcQueueBTest { @IsTest static void run() { SvjB v = new SvjB(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueDTest
+@IsTest private class SvcQueueDTest { @IsTest static void run() { SvjD v = new SvjD(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueFaceBTest
+@IsTest private class SvcQueueFaceBTest { @IsTest static void run() { Database.Batchable<SObject> v = new SvjQB(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueFaceDTest
+@IsTest private class SvcQueueFaceDTest { @IsTest static void run() { Schedulable v = new SvjD(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueFaceOtherTest
+@IsTest private class SvcQueueFaceOtherTest { @IsTest static void run() { Comparable v = null; String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueFaceQTest
+@IsTest private class SvcQueueFaceQTest { @IsTest static void run() { Queueable v = new SvjQB(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueListTest
+@IsTest private class SvcQueueListTest { @IsTest static void run() { List<SvjB> v = new List<SvjB>(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueNullTest
+@IsTest private class SvcQueueNullTest { @IsTest static void run() { SvjB v = null; String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueNumberTest
+@IsTest private class SvcQueueNumberTest { @IsTest static void run() { Integer v = 1; String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueObjectTest
+@IsTest private class SvcQueueObjectTest { @IsTest static void run() { Object v = new SvjQB(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueuePlainTest
+@IsTest private class SvcQueuePlainTest { @IsTest static void run() { SvjPlain v = new SvjPlain(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueQBTest
+@IsTest private class SvcQueueQBTest { @IsTest static void run() { SvjQB v = new SvjQB(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueQTest
+@IsTest private class SvcQueueQTest { @IsTest static void run() { SvjQ v = new SvjQ(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueRecordTest
+@IsTest private class SvcQueueRecordTest { @IsTest static void run() { Account v = new Account(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueSobjectTest
+@IsTest private class SvcQueueSobjectTest { @IsTest static void run() { SObject v = new Account(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueSubTest
+@IsTest private class SvcQueueSubTest { @IsTest static void run() { SvjSubQthenB v = new SvjSubQthenB(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueTextTest
+@IsTest private class SvcQueueTextTest { @IsTest static void run() { String v = 'x'; String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcQueueUpTest
+@IsTest private class SvcQueueUpTest { @IsTest static void run() { SvjQ v = new SvjSubQthenB(); String out = 'ok'; try { System.enqueueJob(v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcSchedDTest
+@IsTest private class SvcSchedDTest { @IsTest static void run() { SvjD v = new SvjD(); String out = 'ok'; try { System.schedule('svj', '0 0 0 1 1 ? 2050', v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }
+=== SvcSchedFaceDTest
+@IsTest private class SvcSchedFaceDTest { @IsTest static void run() { Schedulable v = new SvjD(); String out = 'ok'; try { System.schedule('svj', '0 0 0 1 1 ? 2050', v); } catch (Exception e) { out = e.getTypeName() + ': ' + e.getMessage(); } System.assert(false, out); } }

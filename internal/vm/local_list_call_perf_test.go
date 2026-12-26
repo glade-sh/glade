@@ -56,7 +56,7 @@ func TestLocalListCallMatchesSharedDispatch(t *testing.T) {
 					makeVM := func() *VM {
 						machine := New(nil)
 						copyItems := items
-						copyItems.List = append([]Value(nil), items.List...)
+						copyItems.SetList(append([]Value(nil), items.Coll.GetList()...))
 						machine.Globals["items"] = copyItems
 						machine.Globals["alias"] = copyItems
 						machine.Globals["at"] = index
@@ -76,7 +76,7 @@ func TestLocalListCallMatchesSharedDispatch(t *testing.T) {
 						t.Fatal("shared dispatcher did not handle list call")
 					}
 					if wantErr == nil && expr.Operator == "[]=" {
-						want = shared.Globals["items"].List[int(index.Int)]
+						want = shared.Globals["items"].Coll.GetList()[int(index.Int)]
 					}
 					if errorText(gotErr) != errorText(wantErr) || !reflect.DeepEqual(got, want) || !reflect.DeepEqual(fast.Globals, shared.Globals) {
 						t.Fatalf("%s index=%v value=%v flag=%q: eval=%#v/%v shared=%#v/%v globals equal=%v", source, index, value, flag, got, gotErr, want, wantErr, reflect.DeepEqual(fast.Globals, shared.Globals))
@@ -88,6 +88,8 @@ func TestLocalListCallMatchesSharedDispatch(t *testing.T) {
 }
 
 func TestLocalListCallArgumentAllocation(t *testing.T) {
+	// The budgets are for the product, not for the check that the package tests run.
+	defer SetSharedCollectionVerification(false)()
 	for _, test := range []struct {
 		source string
 		budget float64
@@ -125,7 +127,7 @@ func TestLocalListCallArgumentAllocation(t *testing.T) {
 				} else if got.Kind != ValueInt || got.Int != 4 {
 					t.Fatalf("result = %v; want 4", got)
 				}
-				if machine.Globals["items"].List[3].Int != 4 {
+				if machine.Globals["items"].Coll.GetList()[3].Int != 4 {
 					t.Fatal("lost list contents")
 				}
 			})

@@ -603,6 +603,11 @@ func (w *walker) statement(n apexast.ASTNode) {
 		return
 	case "line_comment", "block_comment":
 		return
+	case "method_declaration":
+		// A method that a trigger declares counts like a method of a class.
+		// NATIVE cov1, cov3, cov4 internal/apextest/testdata/conformance/trigger-methods/coverage.tsv tooling 50.0, 62.0, 67.0, 68.0
+		w.method(n)
+		return
 	}
 	defer w.enter(regionIn(w.at, startOf(n)))()
 	switch n.Kind {

@@ -1047,9 +1047,6 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 			progressReporter.warn("startup cache: " + testStartupCacheStatus(index.Project.Root))
 		}
 		progressReporter.warn("one-shot cache: " + testOneShotCacheStatus(index.Project.Root, testOpts))
-		for _, message := range automationWarningMessages(index.Project.Root, projectAutomationDiagnostics(loadedProject)) {
-			progressReporter.warn(message)
-		}
 		if root != index.Project.Root && root == "." {
 			root = "."
 		}

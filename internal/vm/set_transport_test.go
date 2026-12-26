@@ -22,25 +22,27 @@ func TestStringSetTransportMatchesScan(t *testing.T) {
 	for _, length := range []int{0, 31, 32, 96} {
 		for _, variant := range []string{"plain", "tracked", "Id", "null", "error"} {
 			t.Run(fmt.Sprintf("%s/%d", variant, length), func(t *testing.T) {
+				// An empty set comes back as it is, so it starts with the empty slices.
 				input := Set()
+				input.setSetParts([]Value{}, []setInsertionHash{}, nil)
 				for i := range length {
 					item := String(fmt.Sprintf("Abc%d", i%27))
 					if i%7 == 0 {
 						item = String("abc0")
 					}
-					input.Set = append(input.Set, item)
-					input.setInsertionHashes = append(input.setInsertionHashes, setInsertionHash{})
+					input.SetSet(append(input.Coll.GetSet(), item))
+					input.setHashes(append(input.Coll.getHashes(), setInsertionHash{}))
 				}
 				if length > 0 {
 					switch variant {
 					case "tracked":
-						input.Set[length/2] = input.Set[0]
-						input.setInsertionHashes[0] = setInsertionHash{key: "first", tracked: true}
-						input.setInsertionHashes[length/2] = setInsertionHash{key: "second", tracked: true}
+						input.Coll.GetSet()[length/2] = input.Coll.GetSet()[0]
+						input.Coll.getHashes()[0] = setInsertionHash{key: "first", tracked: true}
+						input.Coll.getHashes()[length/2] = setInsertionHash{key: "second", tracked: true}
 					case "Id":
-						input.Set[length/2].Type = "Id"
+						input.Coll.GetSet()[length/2].Type = "Id"
 					case "null":
-						input.Set[length/2] = Null
+						input.Coll.GetSet()[length/2] = Null
 					}
 				}
 				failure := errors.New("coercion failed")
@@ -61,15 +63,15 @@ func TestStringSetTransportMatchesScan(t *testing.T) {
 				}
 				values := make([]Value, 0, length)
 				hashes := make([]setInsertionHash, 0, length)
-				for i, item := range input.Set {
+				for i, item := range input.Coll.GetSet() {
 					hash := input.setInsertionHashAt(i)
 					if !scan(values, hashes, item, hash) {
 						values = append(values, item)
 						hashes = append(hashes, hash)
 					}
 				}
-				if err != nil || calls != length || !reflect.DeepEqual(got.Set, values) || !reflect.DeepEqual(got.setInsertionHashes, hashes) {
-					t.Fatalf("transport differs from scan: error=%v calls=%d survivors=%d/%d", err, calls, len(got.Set), len(values))
+				if err != nil || calls != length || !reflect.DeepEqual(got.Coll.GetSet(), values) || !reflect.DeepEqual(got.Coll.getHashes(), hashes) {
+					t.Fatalf("transport differs from scan: error=%v calls=%d survivors=%d/%d", err, calls, len(got.Coll.GetSet()), len(values))
 				}
 				if variant == "plain" {
 					wantScans := 0
@@ -79,8 +81,8 @@ func TestStringSetTransportMatchesScan(t *testing.T) {
 					for _, assign := range []func(string, Value) (Value, error){coerceAssignable, machine.coerceAssignable} {
 						scans = 0
 						got, err := assign("Set<String>", input)
-						if err != nil || !reflect.DeepEqual(got.Set, values) || scans != wantScans {
-							t.Fatalf("Set<String> assignment: error=%v, survivors=%d/%d, duplicate scans=%d, want %d", err, len(got.Set), len(values), scans, wantScans)
+						if err != nil || !reflect.DeepEqual(got.Coll.GetSet(), values) || scans != wantScans {
+							t.Fatalf("Set<String> assignment: error=%v, survivors=%d/%d, duplicate scans=%d, want %d", err, len(got.Coll.GetSet()), len(values), scans, wantScans)
 						}
 					}
 				}

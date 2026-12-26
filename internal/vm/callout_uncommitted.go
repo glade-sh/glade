@@ -89,7 +89,7 @@ func (vm *VM) markCalloutPendingWork() {
 }
 
 func singleEmailMessageList(messages Value) bool {
-	for _, message := range messages.List {
+	for _, message := range messages.Coll.GetList() {
 		if message.Type != "Messaging.SingleEmailMessage" {
 			return false
 		}

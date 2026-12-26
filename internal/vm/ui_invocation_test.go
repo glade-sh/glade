@@ -89,7 +89,7 @@ return page.getUrl() + ':' + page.getParameters().get('mode') + ':' + page.getPa
 	if result.ReturnValue != "/apex/Host?mode=local&wire=001XX0000000001:local:001XX0000000001" {
 		t.Fatalf("returnValue = %#v", result.ReturnValue)
 	}
-	if got := machine.CurrentPage().Fields["parameters"].Map[mapKey(String("wire"))]; got.Kind != ValueString || got.Text != "001XX0000000001" {
+	if got := machine.CurrentPage().Fields["parameters"].Coll.GetMap()[mapKey(String("wire"))]; got.Kind != ValueString || got.Text != "001XX0000000001" {
 		t.Fatalf("current page params = %#v", machine.CurrentPage().Fields["parameters"])
 	}
 }

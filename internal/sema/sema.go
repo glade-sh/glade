@@ -24,12 +24,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v112"
+const SemanticABI = "sema-v113"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v88"
+const PlatformABI = "salesforce-platform-v89"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`

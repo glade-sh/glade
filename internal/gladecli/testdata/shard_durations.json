@@ -44,10 +44,6 @@
    "durationMillis": 0
   },
   {
-   "name": "TestAutomationWarningMessagesNameAllDiagnostics",
-   "durationMillis": 0
-  },
-  {
    "name": "TestCLIOutputContractDBSeedJSONProgressSplit",
    "durationMillis": 160
   },

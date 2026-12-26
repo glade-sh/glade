@@ -242,7 +242,7 @@ func bindCanvasContextMap(target *Value, source Value) {
 	if target == nil || source.Kind != ValueMap {
 		return
 	}
-	for encoded, value := range source.Map {
+	for encoded, value := range source.Coll.GetMap() {
 		keyValue := mapStoredKey(source, encoded)
 		if keyValue.Kind != ValueString {
 			continue
@@ -397,7 +397,7 @@ func (vm *VM) testCreateStubQueryRows(args []Value) (Value, error) {
 		return Null, err
 	}
 	rows := typedList("List<" + objectName + ">")
-	for _, item := range args[1].List {
+	for _, item := range args[1].Coll.GetList() {
 		if item.Kind != ValueMap {
 			return Null, fmt.Errorf("Test.createStubQueryRows expects List<Map<String,Object>>")
 		}
@@ -405,13 +405,13 @@ func (vm *VM) testCreateStubQueryRows(args []Value) (Value, error) {
 		if err != nil {
 			return Null, err
 		}
-		rows.List = append(rows.List, row)
+		rows.SetList(append(rows.Coll.GetList(), row))
 	}
 	return rows, nil
 }
 func (vm *VM) stubQueryRowFromMap(objectName string, fields Value) (Value, error) {
 	row := Object(objectName)
-	for rawKey, fieldValue := range fields.Map {
+	for rawKey, fieldValue := range fields.Coll.GetMap() {
 		key := mapStoredKey(fields, rawKey)
 		if key.Kind != ValueString || strings.TrimSpace(key.Text) == "" {
 			return Null, fmt.Errorf("Test.createStubQueryRow field names must be strings")
@@ -502,9 +502,9 @@ func (vm *VM) testLoadData(args []Value, result *Result) (Value, error) {
 			}
 			vm.setExplicitSObjectFieldValue(&record, fieldName, value)
 		}
-		out.List = append(out.List, record)
+		out.SetList(append(out.Coll.GetList(), record))
 	}
-	if len(out.List) == 0 {
+	if len(out.Coll.GetList()) == 0 {
 		return Null, newExceptionError("System.StringException", "Static Resource has no content: "+args[1].Text)
 	}
 	// Apex triggers run once with every record of the file, and the insert is one
@@ -518,15 +518,15 @@ func (vm *VM) testLoadData(args []Value, result *Result) (Value, error) {
 	loadDataChunkSize := 200
 	options := dml.Options{}
 	if vm.hasTriggersForDML("insert", []storage.Record{{Object: objectName}}) {
-		loadDataChunkSize = len(out.List)
+		loadDataChunkSize = len(out.Coll.GetList())
 		options.ApexLoadData = true
 	}
-	rollback := vm.beginDMLRollbackPoint(len(out.List) > loadDataChunkSize, false)
+	rollback := vm.beginDMLRollbackPoint(len(out.Coll.GetList()) > loadDataChunkSize, false)
 	defer vm.finishDMLRollbackPoint(rollback)
-	for start := 0; start < len(out.List); start += loadDataChunkSize {
+	for start := 0; start < len(out.Coll.GetList()); start += loadDataChunkSize {
 		chunk := out
 		chunk.Ref = 0
-		chunk.List = out.List[start:min(start+loadDataChunkSize, len(out.List))]
+		chunk.SetList(out.Coll.GetList()[start:min(start+loadDataChunkSize, len(out.Coll.GetList()))])
 		inserted, err := vm.applyDML("insert", chunk, true, "", options, result)
 		if err == nil {
 			for _, row := range inserted {
@@ -548,7 +548,7 @@ func (vm *VM) testLoadData(args []Value, result *Result) (Value, error) {
 			return Null, err
 		}
 	}
-	vm.refreshLoadedRecords(objectName, out.List)
+	vm.refreshLoadedRecords(objectName, out.Coll.GetList())
 	return out, nil
 }
 

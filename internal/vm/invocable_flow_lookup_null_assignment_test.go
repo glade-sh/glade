@@ -26,9 +26,9 @@ func invocableFlowLookupNullInvocation(values map[string]Value) Value {
 	for name, value := range values {
 		key := String(name)
 		encoded := mapKey(key)
-		invocation.Map[encoded] = value
-		invocation.MapKeys[encoded] = key
-		invocation.MapOrder = append(invocation.MapOrder, encoded)
+		invocation.Coll.GetMap()[encoded] = value
+		invocation.Coll.GetMapKeys()[encoded] = key
+		invocation.SetMapOrder(append(invocation.Coll.GetMapOrder(), encoded))
 	}
 	return invocation
 }

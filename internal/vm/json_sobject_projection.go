@@ -57,7 +57,7 @@ func jsonSerializedSObjectFieldNames(value Value) []string {
 	for _, field := range explicitSObjectFieldNamesInInsertionOrder(value) {
 		appendField(field)
 	}
-	for _, alias := range projection.List {
+	for _, alias := range projection.Coll.GetList() {
 		delete(available, strings.ToLower(alias.Text))
 	}
 	for _, field := range fields {
@@ -123,7 +123,7 @@ func (vm *VM) markJSONQueryProjection(value *Value, paths []string, children []s
 			lookup := vm.sObjectChildRelationshipLookup(value.Type, name)
 			if lookup.OK && !vm.jsonAcceptsStandardChildName(value.Type, name, lookup) &&
 				vm.jsonAcceptsStandardChildName(value.Type, canonical, lookup) {
-				projection.List = append(projection.List, String(name))
+				projection.SetList(append(projection.Coll.GetList(), String(name)))
 				name = canonical
 			}
 		}

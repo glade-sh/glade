@@ -25,7 +25,7 @@ func TestQueryHandlesRetainCreationNamespace(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if count := len(handle.Fields["Records"].List); count != 1 {
+			if count := len(handle.Fields["Records"].Coll.GetList()); count != 1 {
 				t.Fatalf("construction got %d records, want 1", count)
 			}
 
@@ -43,10 +43,10 @@ func TestQueryHandlesRetainCreationNamespace(t *testing.T) {
 			var row Value
 			if cursor {
 				page, _, _, _, err := machine.databaseCursorFetch(handle, "fetch", []Value{Int(0), Int(1)}, false)
-				if err != nil || len(page.List) != 1 {
+				if err != nil || len(page.Coll.GetList()) != 1 {
 					t.Fatalf("cursor fetch got %v, %v", page, err)
 				}
-				row = page.List[0]
+				row = page.Coll.GetList()[0]
 			} else {
 				iterator, _, _, _, err := machine.databaseQueryLocatorIterator(handle)
 				if err != nil {

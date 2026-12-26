@@ -188,7 +188,7 @@ func (vm *VM) isolatedLetterheadInsertAPI(input Value) string {
 		!vm.letterheadFramesShareAPI() {
 		return ""
 	}
-	if input.Kind == ValueObject && letterheadRowAcrossAPIs(input) || slices.ContainsFunc(input.List, letterheadRowAcrossAPIs) {
+	if input.Kind == ValueObject && letterheadRowAcrossAPIs(input) || slices.ContainsFunc(input.Coll.GetList(), letterheadRowAcrossAPIs) {
 		return ""
 	}
 	return vm.plainDeveloperApexInventoryAPI()
@@ -232,7 +232,7 @@ const (
 )
 
 func (vm *VM) letterheadClearMark(row Value) Value {
-	explicit := row.Fields[sobjectExplicitFieldsField].Map
+	explicit := row.Fields[sobjectExplicitFieldsField].Coll.GetMap()
 	if !vm.letterheadFramesShareAPI() {
 		return String(clearedAcrossAPIs)
 	}
@@ -281,7 +281,7 @@ const savedLetterheadListDeepCloneMessage = `Cannot invoke "common.apex.spi.RowP
 // System.UnexpectedException from the clone itself. savedLetterheadDeepCloneAPI
 // scopes the call chain.
 func (vm *VM) savedLetterheadDeepCloneFault(list Value, args []Value) error {
-	for i, element := range list.List {
+	for i, element := range list.Coll.GetList() {
 		if element.Kind != ValueObject || !element.schemaLoadedConstructor ||
 			!strings.EqualFold(vm.canonicalSObjectValueType(element), "EnhancedLetterhead") {
 			continue
@@ -360,17 +360,17 @@ func letterheadRowAcrossAPIs(row Value) bool {
 // index is the first cleared, name-only letterhead. The multi-entry
 // interviews repeated one instance or prefixed it with a single Account.
 func (vm *VM) letterheadInterviewCopy(list Value, args []Value, index int) bool {
-	row := list.List[index]
+	row := list.Coll.GetList()[index]
 	ordinary := len(args) == 3 && !args[0].Bool && !args[1].Bool && !args[2].Bool
 	header := row.Fields[sobjectClearedLoadedField].Text == clearedWithHeader
-	explicit := row.Fields[sobjectExplicitFieldsField].Map
+	explicit := row.Fields[sobjectExplicitFieldsField].Coll.GetMap()
 	if !header && row.Fields[sobjectLoadedClearedField].Text != loadedClearUnwritten {
 		return false
 	}
 	if !explicit["string:name"].Bool || len(explicit) != 1 && !(len(explicit) == 2 && explicit["string:letterheadheader"].Bool) {
 		return false
 	}
-	if len(list.List) == 1 {
+	if len(list.Coll.GetList()) == 1 {
 		if !header || len(explicit) == 2 {
 			return list.genericSObjectList && ordinary && len(vm.callStack) == 2
 		}
@@ -385,14 +385,14 @@ func (vm *VM) letterheadInterviewCopy(list Value, args []Value, index int) bool 
 	if !list.genericSObjectList || !ordinary || !header || len(explicit) != 1 || len(vm.callStack) != 2 {
 		return false
 	}
-	if len(list.List) == 2 && index == 1 {
-		account := list.List[0]
+	if len(list.Coll.GetList()) == 2 && index == 1 {
+		account := list.Coll.GetList()[0]
 		return strings.EqualFold(account.Type, "Account") && !account.schemaLoadedConstructor && letterheadNameOnly(account)
 	}
-	if index != 0 || len(list.List) != 2 && len(list.List) != 4 {
+	if index != 0 || len(list.Coll.GetList()) != 2 && len(list.Coll.GetList()) != 4 {
 		return false
 	}
-	for _, other := range list.List[1:] {
+	for _, other := range list.Coll.GetList()[1:] {
 		if row.Ref == 0 || row.Ref != other.Ref {
 			return false
 		}
@@ -417,14 +417,14 @@ func letterheadNameOnly(record Value) bool {
 // other cleared row, and lists that mix copies and originals keep ordinary
 // DML.
 func (vm *VM) isolatedLoadedInsertAPI(list Value) (api string, cleared, deepCloned bool) {
-	if vm.testContext == nil || !list.genericSObjectList || len(list.List) == 0 || len(vm.callStack) == 0 || vm.triggerDepth != 0 {
+	if vm.testContext == nil || !list.genericSObjectList || len(list.Coll.GetList()) == 0 || len(vm.callStack) == 0 || vm.triggerDepth != 0 {
 		return "", false, false
 	}
-	object := list.List[0].Type
+	object := list.Coll.GetList()[0].Type
 	clearedRows, copiedRows := 0, 0
-	for i := range list.List {
-		row := &list.List[i]
-		if !row.schemaLoadedConstructor || row.Type != object || len(row.Fields[sobjectExplicitFieldsField].Map) != 0 {
+	for i := range list.Coll.GetList() {
+		row := &list.Coll.GetList()[i]
+		if !row.schemaLoadedConstructor || row.Type != object || len(row.Fields[sobjectExplicitFieldsField].Coll.GetMap()) != 0 {
 			return "", false, false
 		}
 		if _, cloned := row.Fields[sobjectCloneMarkerField]; cloned {
@@ -440,7 +440,7 @@ func (vm *VM) isolatedLoadedInsertAPI(list Value) (api string, cleared, deepClon
 		if route, copied := row.Fields[sobjectLoadedDeepCloneField]; copied {
 			// Only the captured copy: one row, written by put('OrgMetricId',
 			// null), in the list a no-argument List.deepClone() returned.
-			if route.Text != loadedDeepCloneList || shape.Text != loadedClearPutNullMetric || len(list.List) != 1 {
+			if route.Text != loadedDeepCloneList || shape.Text != loadedClearPutNullMetric || len(list.Coll.GetList()) != 1 {
 				return "", false, false
 			}
 			if _, whole := list.Fields[listLoadedDeepCloneField]; !whole {
@@ -449,7 +449,7 @@ func (vm *VM) isolatedLoadedInsertAPI(list Value) (api string, cleared, deepClon
 			copiedRows++
 		}
 	}
-	if clearedRows != 0 && clearedRows != len(list.List) || copiedRows != 0 && copiedRows != len(list.List) {
+	if clearedRows != 0 && clearedRows != len(list.Coll.GetList()) || copiedRows != 0 && copiedRows != len(list.Coll.GetList()) {
 		return "", false, false
 	}
 	// A relay can change the source API even when both endpoints match.
@@ -523,7 +523,7 @@ func (vm *VM) setLoadedMarkField(row *Value, key string, value Value) {
 // loadedClearShape classifies the writes a record had before clear(). The
 // captured deep-copy row had exactly put('OrgMetricId', null).
 func loadedClearShape(row Value) string {
-	explicit := row.Fields[sobjectExplicitFieldsField].Map
+	explicit := row.Fields[sobjectExplicitFieldsField].Coll.GetMap()
 	if len(explicit) == 0 {
 		return loadedClearUnwritten
 	}
@@ -557,8 +557,8 @@ func markLoadedDeepCloneList(list *Value, args int) {
 	if args != 0 {
 		return
 	}
-	for i := range list.List {
-		if _, copied := list.List[i].Fields[sobjectLoadedDeepCloneField]; copied {
+	for i := range list.Coll.GetList() {
+		if _, copied := list.Coll.GetList()[i].Fields[sobjectLoadedDeepCloneField]; copied {
 			if list.Fields == nil {
 				list.Fields = make(map[string]Value)
 			}

@@ -29,8 +29,8 @@ System.assertEquals(1, pair.size());
 		t.Fatalf("incremental heap size %d != full walk %d", out.heap, out.fullWalk)
 	}
 	// Both paths to the source Set must see the removal, whichever root the walk visits first.
-	if held := machine.Globals["it"].Fields["__collection"]; len(held.Set) != 1 {
-		t.Fatalf("iterator retains %d source Set elements after removal, want 1", len(held.Set))
+	if held := machine.Globals["it"].Fields["__collection"]; len(held.Coll.GetSet()) != 1 {
+		t.Fatalf("iterator retains %d source Set elements after removal, want 1", len(held.Coll.GetSet()))
 	}
 }
 

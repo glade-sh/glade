@@ -59,7 +59,7 @@ func TestPrimitiveSetAppendRejectedStoreSnapshotRoute(t *testing.T) {
 	// remain usable, including a later successful append to that snapshot.
 	discarded := appendSetEntry(original, String("discarded"), setInsertionHash{})
 	recovered := appendSetEntry(original, String("recovered"), setInsertionHash{})
-	if len(original.Set) != 3 || discarded.Set[3].Text != "discarded" || recovered.Set[3].Text != "recovered" {
+	if len(original.Coll.GetSet()) != 3 || discarded.Coll.GetSet()[3].Text != "discarded" || recovered.Coll.GetSet()[3].Text != "recovered" {
 		t.Fatal("discarded append corrupted a surviving prefix")
 	}
 }
@@ -88,10 +88,10 @@ func TestNestedReceiverCacheFieldReplacementAndMapKeyRoutes(t *testing.T) {
 				container = Set(added)
 			case "map-value":
 				container = Map()
-				container.Map["child"] = added
+				container.Coll.GetMap()["child"] = added
 			case "map-key":
 				container = Map()
-				container.MapKeys["child"] = added
+				container.Coll.GetMapKeys()["child"] = added
 			}
 			machine.setGraphFieldValue(&receiver, "added", container)
 			since := machine.collectionMutationSeq
@@ -155,14 +155,14 @@ func TestNestedReceiverCacheSharedBackingDifferentIdentityRoutes(t *testing.T) {
 			nested := List(String("new"))
 			if route == "map" {
 				container := Map()
-				container.Map["old"] = Null
+				container.Coll.GetMap()["old"] = Null
 				receiver.Fields["container"] = container
 				if !machine.nestedCollectionsUnchangedSince(receiver, 0, nil) {
 					t.Fatal("unexpected mutation")
 				}
 				alias := container
 				alias.Ref = newValueRef()
-				alias.Map["new"] = nested
+				alias.Coll.GetMap()["new"] = nested
 				machine.propagateCollectionMutation(container, alias)
 			} else {
 				container := List(Null)
@@ -236,7 +236,7 @@ func TestNestedReceiverCacheUntrackedContainerRoute(t *testing.T) {
 	machine.collectionMutationSeq++
 	machine.recordCollectionMutation(other.Ref)
 	receiver := Object("UntrackedReader")
-	container := Value{Kind: ValueMap, Map: map[string]Value{}}
+	container := Value{Kind: ValueMap, Coll: NewColl(Coll{Map: map[string]Value{}})}
 	receiver.Fields["container"] = container
 	if !machine.nestedCollectionsUnchangedSince(receiver, 0, nil) {
 		t.Fatal("unexpected mutation")

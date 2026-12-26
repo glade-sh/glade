@@ -1,0 +1,131 @@
+id	glade	why
+clsAfter	refused	a type declared in a trigger
+clsEnum	refused	a type declared in a trigger
+clsException	refused	a type declared in a trigger
+clsExtends	refused	a type declared in a trigger
+clsHides	refused	a type declared in a trigger
+clsInterface	refused	a type declared in a trigger
+clsJson	refused	a type declared in a trigger
+clsMap	refused	a type declared in a trigger
+clsName	refused	a type declared in a trigger
+clsParam	refused	a type declared in a trigger
+clsPlain	refused	a type declared in a trigger
+clsProp	refused	a type declared in a trigger
+clsQueue	refused	a type declared in a trigger
+clsShared	refused	a type declared in a trigger
+clsSharedTwo	refused	a type declared in a trigger
+clsSort	refused	a type declared in a trigger
+clsStack	refused	a type declared in a trigger
+clsTrigger	refused	a type declared in a trigger
+clsUncaught	refused	a type declared in a trigger
+clsVirtual	refused	a type declared in a trigger
+cov2	refused	a type declared in a trigger
+propAuto	refused	a property declared in a trigger
+propGet	refused	a property declared in a trigger
+propLazy	refused	a property declared in a trigger
+propMethod	refused	a property declared in a trigger
+propSet	refused	a property declared in a trigger
+propShadow	refused	a property declared in a trigger
+propStatic	refused	a property declared in a trigger
+TmcAnnUnknown.trigger	accepted	native: 2:3 Annotation does not exist: Foo
+TmcAssignCall.trigger	text	project: TmcAssignCall.trigger:2:33: APEXPARSE001: syntax error
+TmcBatchable.trigger	text	2:120 Trigger bodies must not return a value
+TmcCallSuper.trigger	text	2:0 method "f" calls unknown method "super.toString"
+TmcCallThis.trigger	text	2:0 This cannot be referenced in a static context
+TmcCallTrigger.trigger	accepted	native: 2:16 Variable does not exist: Trigger
+TmcCallVoidValue.trigger	accepted	native: 2:27 Arithmetic expressions are not allowed on void types
+TmcClassAbstract.trigger	refused	a type declared in a trigger
+TmcClassAbstractPublic.trigger	refused	a type declared in a trigger
+TmcClassBadBody.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 13, got "{"
+TmcClassBadBodyAndTrigger.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 13, got "{"
+TmcClassCallsMethod.trigger	refused	a type declared in a trigger
+TmcClassCallsStatic.trigger	refused	a type declared in a trigger
+TmcClassDup.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 13, got "{"
+TmcClassExceptionName.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 14, got "extends"
+TmcClassExisting.trigger	refused	a type declared in a trigger
+TmcClassExtendsFinal.trigger	refused	a type declared in a trigger
+TmcClassFinal.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 19, got "{"
+TmcClassImplMissing.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 13, got "implements"
+TmcClassImplPrivate.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 17, got "{"
+TmcClassInBlock.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 25, got "{"
+TmcClassInMethod.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 11, got "{"
+TmcClassJson.trigger	refused	a type declared in a trigger
+TmcClassNested.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 13, got "{"
+TmcClassPrivate.trigger	refused	a type declared in a trigger
+TmcClassPrivateMember.trigger	refused	a type declared in a trigger
+TmcClassProtected.trigger	text	not run: local VM cannot lower this Apex body: identifier name is reserved: class at byte 13
+TmcClassReadsStatic.trigger	refused	a type declared in a trigger
+TmcClassReadsTop.trigger	refused	a type declared in a trigger
+TmcClassReadsTrigger.trigger	refused	a type declared in a trigger
+TmcClassReadsTriggerTyped.trigger	refused	a type declared in a trigger
+TmcClassSelf.trigger	refused	a type declared in a trigger
+TmcClassSemicolon.trigger	text	2:0 Unexpected token ';'.
+TmcClassSharing.trigger	refused	a type declared in a trigger
+TmcClassStatic.trigger	text	not run: local VM cannot lower this Apex body: identifier name is reserved: class at byte 10
+TmcClassStaticMethod.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 13, got "{"
+TmcClassStaticVar.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 13, got "{"
+TmcClassTest.trigger	text	2:0 IsTest is not allowed on locals
+TmcClassVarName.trigger	refused	a type declared in a trigger
+TmcClassVirtual.trigger	refused	a type declared in a trigger
+TmcClassVisible.trigger	refused	a type declared in a trigger
+TmcClassWritesTop.trigger	refused	a type declared in a trigger
+TmcConstructor.trigger	text	project: TmcConstructor.trigger:2:19: APEXPARSE001: syntax error
+TmcConstructorPublic.trigger	text	project: TmcConstructorPublic.trigger:2:3: APEXPARSE001: syntax error
+TmcDefaultParam.trigger	text	project: TmcDefaultParam.trigger:2:19: APEXPARSE001: syntax error
+TmcEnumPublic.trigger	refused	a type declared in a trigger
+TmcEnumUse.trigger	refused	a type declared in a trigger
+TmcExprStatement.trigger	accepted	native: 2:29 Expression cannot be a statement.
+TmcFieldUnknown.trigger	accepted	native: 2:25 Variable does not exist: Nope__c
+TmcFwdBind.trigger	text	2:59 Variable does not exist: b
+TmcFwdLoop.trigger	text	2:0 trigger "TmcFwdLoop" reads unknown variable "n"
+TmcFwdSelf.trigger	text	2:11 Variable does not exist: a
+TmcGeneric.trigger	accepted	native: 2:3 Expecting '}' but was: '<'
+TmcInnerClass.trigger	refused	a type declared in a trigger
+TmcInnerClassPublic.trigger	refused	a type declared in a trigger
+TmcInnerEnum.trigger	refused	a type declared in a trigger
+TmcInnerEnumUse.trigger	text	2:0 Invalid type: X
+TmcInnerException.trigger	refused	a type declared in a trigger
+TmcInnerInterface.trigger	refused	a type declared in a trigger
+TmcInstanceofVoid.trigger	accepted	native: 2:28 Operation instanceof is not allowed on type: void
+TmcNameNew.trigger	text	2:0 Identifier name is reserved: new
+TmcNameReserved.trigger	text	2:0 Identifier name is reserved: insert
+TmcNameTrigger.trigger	text	2:0 Identifier name is reserved: trigger
+TmcNameVarTrigger.trigger	text	2:0 Identifier name is reserved: Trigger
+TmcNestedBlock.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 21, got "("
+TmcNestedLoop.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 43, got "("
+TmcNestedMethod.trigger	text	2:19 Method does not exist or incorrect signature: void g() from the type TmcNestedMethod
+TmcNewInMethod.trigger	accepted	native: 2:29 Variable does not exist: Nope__c
+TmcNoTypeMethod.trigger	text	project: TmcNoTypeMethod.trigger:2:3: APEXPARSE001: syntax error
+TmcOutsideHost.trigger	refused	a type declared in a trigger
+TmcPropBadReturn.trigger	text	project: TmcPropBadReturn.trigger:2:11: APEXPARSE001: syntax error
+TmcPropBlock.trigger	text	project: TmcPropBlock.trigger:2:23: APEXPARSE001: syntax error
+TmcPropDupMethodVar.trigger	refused	a property declared in a trigger
+TmcPropDupVar.trigger	text	project: TmcPropDupVar.trigger:2:21: APEXPARSE001: syntax error
+TmcPropEmpty.trigger	text	project: TmcPropEmpty.trigger:2:11: APEXPARSE001: syntax error
+TmcPropFinal.trigger	refused	a property declared in a trigger
+TmcPropGetOnly.trigger	refused	a property declared in a trigger
+TmcPropInit.trigger	text	project: TmcPropInit.trigger:2:11: APEXPARSE001: syntax error
+TmcPropNoReturn.trigger	text	project: TmcPropNoReturn.trigger:2:11: APEXPARSE001: syntax error
+TmcPropPrivateSet.trigger	refused	a property declared in a trigger
+TmcPropReadBefore.trigger	text	project: TmcPropReadBefore.trigger:2:25: APEXPARSE001: syntax error
+TmcPropSetOnly.trigger	text	project: TmcPropSetOnly.trigger:2:11: APEXPARSE001: syntax error
+TmcProperty.trigger	refused	a property declared in a trigger
+TmcPropertyBody.trigger	refused	a property declared in a trigger
+TmcPropertyPublic.trigger	refused	a property declared in a trigger
+TmcPropertyStatic.trigger	refused	a property declared in a trigger
+TmcSemicolon.trigger	text	2:0 Unexpected token ';'.
+TmcSemicolons.trigger	text	2:0 Unexpected token ';'.
+TmcSharingWord.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 19, got "String"
+TmcStaticBlock.trigger	text	project: TmcStaticBlock.trigger:2:3: APEXPARSE001: syntax error
+TmcThisField.trigger	refused	this at the outermost level
+TmcThisTop.trigger	refused	this at the outermost level
+TmcThrowsClause.trigger	text	project: TmcThrowsClause.trigger:2:11: APEXPARSE001: syntax error TmcThrowsClause.trigger:2:19: APEXPARSE002: Id
+TmcVarBlockPublic.trigger	text	not run: local VM cannot lower this Apex body: identifier name is reserved: String at byte 22
+TmcVarBlockStatic.trigger	text	not run: local VM cannot lower this Apex body: identifier name is reserved: String at byte 22
+TmcVarGlobal.trigger	text	not run: local VM cannot lower this Apex body: identifier name is reserved: String at byte 10
+TmcVarMethodPublic.trigger	text	not run: local VM cannot lower this Apex body: identifier name is reserved: String at byte 9
+TmcVarMethodStatic.trigger	text	not run: local VM cannot lower this Apex body: identifier name is reserved: String at byte 8
+TmcVarProtected.trigger	text	not run: local VM cannot lower this Apex body: identifier name is reserved: String at byte 13
+TmcVarWebservice.trigger	text	2:0 webService is not allowed on locals
+TmcVarargs.trigger	text	project: TmcVarargs.trigger:2:17: APEXPARSE001: syntax error TmcVarargs.trigger:2:21: APEXPARSE003: Invalid char
+TmkVar.cls	accepted	an unknown name in a field initializer of a class

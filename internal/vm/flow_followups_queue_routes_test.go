@@ -77,8 +77,8 @@ func TestPrivateQueueMemberQueryRoutes(t *testing.T) {
 					if value.Kind != ValueInt || value.Int != 1 {
 						t.Fatalf("visible count=%v, native=1", value)
 					}
-				} else if len(value.List) != 1 {
-					t.Fatalf("visible records=%d, native=1", len(value.List))
+				} else if len(value.Coll.GetList()) != 1 {
+					t.Fatalf("visible records=%d, native=1", len(value.Coll.GetList()))
 				}
 			})
 		}

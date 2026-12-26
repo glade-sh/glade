@@ -1131,7 +1131,7 @@ func exposeStandardSetControllerFields(controller *vm.Value, recordSetVar string
 	if name := strings.TrimSpace(recordSetVar); name != "" {
 		controller.Fields[name] = currentPage
 	}
-	controller.Fields["resultSize"] = vm.Int(int64(len(records.List)))
+	controller.Fields["resultSize"] = vm.Int(int64(len(records.Coll.GetList())))
 	controller.Fields["hasNext"] = vm.Bool(standardSetPageNumber(*controller) < standardSetPageCount(*controller, records))
 	controller.Fields["hasPrevious"] = vm.Bool(standardSetPageNumber(*controller) > 1)
 }
@@ -1150,14 +1150,14 @@ func standardSetCurrentPageRecords(controller, records vm.Value) vm.Value {
 	pageSize := standardSetPageSize(controller)
 	pageNumber := standardSetPageNumber(controller)
 	start := (pageNumber - 1) * pageSize
-	if start >= len(records.List) {
+	if start >= len(records.Coll.GetList()) {
 		return vm.List()
 	}
 	end := start + pageSize
-	if end > len(records.List) {
-		end = len(records.List)
+	if end > len(records.Coll.GetList()) {
+		end = len(records.Coll.GetList())
 	}
-	return vm.List(records.List[start:end]...)
+	return vm.List(records.Coll.GetList()[start:end]...)
 }
 
 func standardSetPageSize(controller vm.Value) int {
@@ -1175,10 +1175,10 @@ func standardSetPageNumber(controller vm.Value) int {
 }
 
 func standardSetPageCount(controller, records vm.Value) int {
-	if records.Kind != vm.ValueList || len(records.List) == 0 {
+	if records.Kind != vm.ValueList || len(records.Coll.GetList()) == 0 {
 		return 1
 	}
-	pages := (len(records.List) + standardSetPageSize(controller) - 1) / standardSetPageSize(controller)
+	pages := (len(records.Coll.GetList()) + standardSetPageSize(controller) - 1) / standardSetPageSize(controller)
 	if pages < 1 {
 		return 1
 	}
@@ -1725,17 +1725,17 @@ func filterViewStateValue(machine *vm.VM, value vm.Value, seen map[uint64]vm.Val
 	if value.Fields != nil {
 		out.Fields = make(map[string]vm.Value, len(value.Fields))
 	}
-	if value.List != nil {
-		out.List = make([]vm.Value, len(value.List))
+	if value.Coll.GetList() != nil {
+		out.SetList(make([]vm.Value, len(value.Coll.GetList())))
 	}
-	if value.Set != nil {
-		out.Set = make([]vm.Value, len(value.Set))
+	if value.Coll.GetSet() != nil {
+		out.SetSet(make([]vm.Value, len(value.Coll.GetSet())))
 	}
-	if value.Map != nil {
-		out.Map = make(map[string]vm.Value, len(value.Map))
+	if value.Coll.GetMap() != nil {
+		out.SetMap(make(map[string]vm.Value, len(value.Coll.GetMap())))
 	}
-	if value.MapKeys != nil {
-		out.MapKeys = make(map[string]vm.Value, len(value.MapKeys))
+	if value.Coll.GetMapKeys() != nil {
+		out.SetMapKeys(make(map[string]vm.Value, len(value.Coll.GetMapKeys())))
 	}
 	if value.Ref != 0 {
 		seen[value.Ref] = out
@@ -1745,17 +1745,17 @@ func filterViewStateValue(machine *vm.VM, value vm.Value, seen map[uint64]vm.Val
 			out.Fields[key] = filterViewStateValue(machine, field, seen)
 		}
 	}
-	for i, field := range value.List {
-		out.List[i] = filterViewStateValue(machine, field, seen)
+	for i, field := range value.Coll.GetList() {
+		out.Coll.GetList()[i] = filterViewStateValue(machine, field, seen)
 	}
-	for i, field := range value.Set {
-		out.Set[i] = filterViewStateValue(machine, field, seen)
+	for i, field := range value.Coll.GetSet() {
+		out.Coll.GetSet()[i] = filterViewStateValue(machine, field, seen)
 	}
-	for key, field := range value.Map {
-		out.Map[key] = filterViewStateValue(machine, field, seen)
+	for key, field := range value.Coll.GetMap() {
+		out.Coll.GetMap()[key] = filterViewStateValue(machine, field, seen)
 	}
-	for key, field := range value.MapKeys {
-		out.MapKeys[key] = filterViewStateValue(machine, field, seen)
+	for key, field := range value.Coll.GetMapKeys() {
+		out.Coll.GetMapKeys()[key] = filterViewStateValue(machine, field, seen)
 	}
 	return out
 }

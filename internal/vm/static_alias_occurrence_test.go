@@ -16,7 +16,7 @@ func staticRecordAliasFixture(t testing.TB, count int) (*VM, Value) {
 		row.Fields["Name"] = String("Synthetic")
 		duplicate := row
 		duplicate.Fields = cloneAliasOccurrenceFields(row.Fields)
-		rows.List = append(rows.List, row, duplicate)
+		rows.SetList(append(rows.Coll.GetList(), row, duplicate))
 	}
 	class := Class{Name: "StaticRows", Namespace: "sample", StaticFields: map[string]Field{
 		"Rows": {Name: "Rows", Type: rows.Type, Static: true, Access: "public"},
@@ -46,7 +46,7 @@ func TestStaticRecordAliasOccurrenceLinearWork(t *testing.T) {
 					if order == "shuffled" {
 						position = (step * 137) % count
 					}
-					previous := rows.List[2*position]
+					previous := rows.Coll.GetList()[2*position]
 					updated := previous
 					updated.Fields = cloneAliasOccurrenceFields(previous.Fields)
 					updated.Fields["Description"] = String(fmt.Sprintf("step-%d", position))
@@ -54,13 +54,13 @@ func TestStaticRecordAliasOccurrenceLinearWork(t *testing.T) {
 					for _, className := range []string{"StaticRows", "sample.StaticRows"} {
 						stored := machine.Classes[className].StaticFields["Rows"].Value
 						for _, slot := range []int{2 * position, 2*position + 1} {
-							if got := stored.List[slot]; got.Ref != previous.Ref || got.Fields["Description"].Text != updated.Fields["Description"].Text {
+							if got := stored.Coll.GetList()[slot]; got.Ref != previous.Ref || got.Fields["Description"].Text != updated.Fields["Description"].Text {
 								t.Fatalf("%s/%d position %d: duplicate static alias lost update", order, count, slot)
 							}
 						}
 					}
 				}
-				for i, row := range rows.List {
+				for i, row := range rows.Coll.GetList() {
 					if got, want := row.Fields["Description"].Text, fmt.Sprintf("step-%d", i/2); got != want {
 						t.Fatalf("row %d Description=%q, want %q", i, got, want)
 					}
@@ -95,7 +95,7 @@ func TestStaticRecordAliasOccurrenceLinearWork(t *testing.T) {
 
 func TestStaticRecordAliasOccurrenceFallbackAndCloneRoutes(t *testing.T) {
 	machine, rows := staticRecordAliasFixture(t, 2)
-	first := rows.List[0]
+	first := rows.Coll.GetList()[0]
 	changed := first
 	changed.Fields = cloneAliasOccurrenceFields(first.Fields)
 	changed.Fields["Description"] = String("warm")
@@ -104,13 +104,13 @@ func TestStaticRecordAliasOccurrenceFallbackAndCloneRoutes(t *testing.T) {
 	sibling := machine.CloneRuntime(nil)
 	clone := machine.CloneRuntime(nil)
 	cloneRows := clone.Classes["StaticRows"].StaticFields["Rows"].Value
-	target := cloneRows.List[0]
+	target := cloneRows.Coll.GetList()[0]
 	updated := target
 	updated.Fields = cloneAliasOccurrenceFields(target.Fields)
 	updated.Fields["Description"] = String("clone")
 	clone.propagateAliasSnapshotToStatics(snapshotAlias(target), updated)
 	for name, other := range map[string]*VM{"template": machine, "sibling": sibling} {
-		for _, row := range other.Classes["StaticRows"].StaticFields["Rows"].Value.List[:2] {
+		for _, row := range other.Classes["StaticRows"].StaticFields["Rows"].Value.Coll.GetList()[:2] {
 			if row.Fields["Description"].Text != "warm" {
 				t.Fatalf("%s changed through clone", name)
 			}
@@ -118,13 +118,13 @@ func TestStaticRecordAliasOccurrenceFallbackAndCloneRoutes(t *testing.T) {
 	}
 	// Publish a nested target after warming the flat index; both nested and
 	// direct aliases must be refreshed by the unsupported-graph fallback.
-	clone.setGraphFieldValue(&cloneRows.List[2], "Parent", cloneRows.List[0])
-	target = cloneRows.List[0]
+	clone.setGraphFieldValue(&cloneRows.Coll.GetList()[2], "Parent", cloneRows.Coll.GetList()[0])
+	target = cloneRows.Coll.GetList()[0]
 	updated = target
 	updated.Fields = cloneAliasOccurrenceFields(target.Fields)
 	updated.Fields["Description"] = String("nested")
 	clone.propagateAliasSnapshotToStatics(snapshotAlias(target), updated)
-	if got := cloneRows.List[2].Fields["Parent"].Fields["Description"].Text; got != "nested" {
+	if got := cloneRows.Coll.GetList()[2].Fields["Parent"].Fields["Description"].Text; got != "nested" {
 		t.Fatalf("nested alias=%q", got)
 	}
 }
@@ -138,7 +138,7 @@ func BenchmarkStaticRecordAliasOccurrence(b *testing.B) {
 				machine, rows := staticRecordAliasFixture(b, count)
 				b.StartTimer()
 				for i := range count {
-					previous := rows.List[2*i]
+					previous := rows.Coll.GetList()[2*i]
 					updated := previous
 					updated.Fields = cloneAliasOccurrenceFields(previous.Fields)
 					updated.Fields["Description"] = String("processed")

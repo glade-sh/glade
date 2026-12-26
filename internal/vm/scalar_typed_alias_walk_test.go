@@ -7,7 +7,7 @@ func scalarTypedWalkFixture(elementType string, n int) (root, nested Value, refs
 	nested.Ref = newValueRef()
 	refs = map[uint64]aliasRuntimeBacking{nested.Ref: aliasBackingOf(nested)}
 	grown := nested
-	grown.List = append(append([]Value(nil), nested.List...), Int(2))
+	grown.SetList(append(append([]Value(nil), nested.Coll.GetList()...), Int(2)))
 	pixels := make([]Value, n)
 	for i := range pixels {
 		pixels[i] = Int(int64(i % 256))
@@ -42,7 +42,7 @@ func TestStaleNestedAliasWalkKeepsObjectTypedList(t *testing.T) {
 		nested.Ref = newValueRef()
 		refs := map[uint64]aliasRuntimeBacking{nested.Ref: aliasBackingOf(nested)}
 		grown := nested
-		grown.List = []Value{Int(1), Int(2)}
+		grown.SetList([]Value{Int(1), Int(2)})
 		holder := List(Int(0), grown)
 		holder.Ref = newValueRef()
 		if elementType != "" {

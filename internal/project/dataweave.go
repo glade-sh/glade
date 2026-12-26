@@ -1,12 +1,14 @@
 package project
 
 import (
+	"cmp"
 	"encoding/xml"
 	"fmt"
 	"path/filepath"
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/namespaceremap"
 )
 
@@ -78,7 +80,7 @@ func (p Project) DataWeaveSources() ([]DataWeaveSource, error) {
 		script.MetadataPath = path
 		script.IsGlobal = metadata.IsGlobal
 		if version := strings.TrimSpace(metadata.APIVersion); version != "" {
-			script.APIVersion = version
+			script.APIVersion = cmp.Or(apexversion.Execution(version), version)
 		}
 	}
 	out := make([]DataWeaveSource, 0, len(scripts))

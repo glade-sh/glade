@@ -514,20 +514,20 @@ func TestCoerceAssignablePreservesUserObjectMapKeys(t *testing.T) {
 	values.Type = "Map<Probe,String>"
 	firstKey := machine.mapKey(first)
 	secondKey := machine.mapKey(second)
-	values.Map[firstKey] = String("first")
-	values.Map[secondKey] = String("second")
-	values.MapKeys[firstKey] = first
-	values.MapKeys[secondKey] = second
-	values.MapOrder = []string{firstKey, secondKey}
+	values.Coll.GetMap()[firstKey] = String("first")
+	values.Coll.GetMap()[secondKey] = String("second")
+	values.Coll.GetMapKeys()[firstKey] = first
+	values.Coll.GetMapKeys()[secondKey] = second
+	values.SetMapOrder([]string{firstKey, secondKey})
 
 	coerced, err := machine.coerceAssignable("Map<ns.Probe,String>", values)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := coerced.Map[machine.mapKey(first)]; got.Kind != ValueString || got.Text != "first" {
+	if got := coerced.Coll.GetMap()[machine.mapKey(first)]; got.Kind != ValueString || got.Text != "first" {
 		t.Fatalf("first map value = %#v", got)
 	}
-	if got := coerced.Map[machine.mapKey(second)]; got.Kind != ValueString || got.Text != "second" {
+	if got := coerced.Coll.GetMap()[machine.mapKey(second)]; got.Kind != ValueString || got.Text != "second" {
 		t.Fatalf("second map value = %#v", got)
 	}
 }
@@ -538,9 +538,9 @@ func TestMapPutAllPreservesSourceOrder(t *testing.T) {
 	source.Type = "Map<String,String>"
 	for _, text := range []string{"b", "a"} {
 		key := mapKey(String(text))
-		source.Map[key] = String(text)
-		source.MapKeys[key] = String(text)
-		source.MapOrder = append(source.MapOrder, key)
+		source.Coll.GetMap()[key] = String(text)
+		source.Coll.GetMapKeys()[key] = String(text)
+		source.SetMapOrder(append(source.Coll.GetMapOrder(), key))
 	}
 	target := Map()
 	target.Type = "Map<String,String>"
@@ -550,7 +550,7 @@ func TestMapPutAllPreservesSourceOrder(t *testing.T) {
 	}
 	got := machine.Globals["target"]
 	keys := orderedValueMapKeys(got)
-	if len(keys) != 2 || got.Map[keys[0]].Text != "b" || got.Map[keys[1]].Text != "a" {
+	if len(keys) != 2 || got.Coll.GetMap()[keys[0]].Text != "b" || got.Coll.GetMap()[keys[1]].Text != "a" {
 		t.Fatalf("Map.putAll order = %#v from keys %#v", got, keys)
 	}
 }
@@ -2240,7 +2240,7 @@ func TestResetStaticsClonesExplicitCollectionInitializers(t *testing.T) {
 	}
 	class := machine.Classes["Registry"]
 	first := class.StaticFields["values"].Value
-	first.List = append(first.List, String("leaked"))
+	first.SetList(append(first.Coll.GetList(), String("leaked")))
 	field := class.StaticFields["values"]
 	field.Value = first
 	class.StaticFields["values"] = field
@@ -2250,7 +2250,7 @@ func TestResetStaticsClonesExplicitCollectionInitializers(t *testing.T) {
 		t.Fatal(err)
 	}
 	reset := machine.Classes["Registry"].StaticFields["values"].Value
-	if reset.Kind != ValueList || len(reset.List) != 0 {
+	if reset.Kind != ValueList || len(reset.Coll.GetList()) != 0 {
 		t.Fatalf("reset static list = %#v, want empty cloned initializer", reset)
 	}
 	if reset.Ref == first.Ref {
@@ -2335,8 +2335,8 @@ func TestStaticValueRefIndexTracksContainingFields(t *testing.T) {
 func TestDeclaredSchemaMapCannotContainCollectionAliasRef(t *testing.T) {
 	describes := Map()
 	describes.Type = "Schema.GlobalDescribeMap"
-	describes.Map[mapKey(String("Account"))] = Object("Schema.SObjectType")
-	describes.MapKeys[mapKey(String("Account"))] = String("Account")
+	describes.Coll.GetMap()[mapKey(String("Account"))] = Object("Schema.SObjectType")
+	describes.Coll.GetMapKeys()[mapKey(String("Account"))] = String("Account")
 	target := Map()
 
 	if !valueCannotContainAliasRef(describes, target.Ref, target.Kind) {
@@ -2360,13 +2360,13 @@ func TestAliasContainmentCacheDoesNotHideObjectFieldMutation(t *testing.T) {
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(target), target)
 
 	machine.setObjectFieldValue(&holder, "Nested", target)
-	wrappers.List[0] = holder
+	wrappers.Coll.GetList()[0] = holder
 	updated := target
-	updated.List = append(updated.List, String("added"))
+	updated.SetList(append(updated.Coll.GetList(), String("added")))
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(target), updated)
 
-	got := scope["wrappers"].List[0].Fields["Nested"]
-	if len(got.List) != 1 || got.List[0].Text != "added" {
+	got := scope["wrappers"].Coll.GetList()[0].Fields["Nested"]
+	if len(got.Coll.GetList()) != 1 || got.Coll.GetList()[0].Text != "added" {
 		t.Fatalf("nested list alias = %#v, want updated list", got)
 	}
 }
@@ -2388,8 +2388,8 @@ func TestPropagateAliasSnapshotToStaticsUsesLearnedChildHint(t *testing.T) {
 	wrapper := Object("Wrapper")
 	wrapper.Fields["Provider"] = target
 	holder := Map()
-	holder.Map[key] = wrapper
-	holder.MapKeys[key] = String("provider")
+	holder.Coll.GetMap()[key] = wrapper
+	holder.Coll.GetMapKeys()[key] = String("provider")
 	machine.Classes["Registry"] = Class{
 		Name: "Registry",
 		StaticFields: map[string]Field{
@@ -2404,7 +2404,7 @@ func TestPropagateAliasSnapshotToStaticsUsesLearnedChildHint(t *testing.T) {
 	}
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(firstUpdate), secondUpdate)
 
-	got := machine.Classes["Registry"].StaticFields["values"].Value.Map[key].Fields["Provider"]
+	got := machine.Classes["Registry"].StaticFields["values"].Value.Coll.GetMap()[key].Fields["Provider"]
 	if got.Fields["Name"].Text != "second" {
 		t.Fatalf("provider name = %q, want second", got.Fields["Name"].Text)
 	}
@@ -2426,8 +2426,8 @@ func TestPropagateAliasSnapshotToStaticsUsesDirectMapChildIndex(t *testing.T) {
 		keyValue := String("provider-" + strconv.Itoa(i))
 		key := mapKey(keyValue)
 		provider := Object("Provider")
-		holder.Map[key] = provider
-		holder.MapKeys[key] = keyValue
+		holder.Coll.GetMap()[key] = provider
+		holder.Coll.GetMapKeys()[key] = keyValue
 		if i == 57 {
 			target = provider
 			targetKey = key
@@ -2447,7 +2447,7 @@ func TestPropagateAliasSnapshotToStaticsUsesDirectMapChildIndex(t *testing.T) {
 
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(target), updated)
 
-	got := machine.Classes["Registry"].StaticFields["values"].Value.Map[targetKey]
+	got := machine.Classes["Registry"].StaticFields["values"].Value.Coll.GetMap()[targetKey]
 	if got.Fields["Name"].Text != "updated" {
 		t.Fatalf("provider name = %q, want updated", got.Fields["Name"].Text)
 	}
@@ -2472,7 +2472,7 @@ func TestPropagateAliasSnapshotToStaticsUsesDirectListChildIndex(t *testing.T) {
 		tag := Object("LogEntryTag")
 		tag.Fields["Name"] = String("tag-" + strconv.Itoa(i))
 		entry.Fields["tags"] = List(tag)
-		holder.List = append(holder.List, entry)
+		holder.SetList(append(holder.Coll.GetList(), entry))
 		if i == staticAliasDirectListChildIndexMinChildren+1 {
 			target = entry
 		}
@@ -2491,7 +2491,7 @@ func TestPropagateAliasSnapshotToStaticsUsesDirectListChildIndex(t *testing.T) {
 
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(target), updated)
 
-	got := machine.Classes["Logger"].StaticFields["buffer"].Value.List[staticAliasDirectListChildIndexMinChildren+1]
+	got := machine.Classes["Logger"].StaticFields["buffer"].Value.Coll.GetList()[staticAliasDirectListChildIndexMinChildren+1]
 	if got.Fields["Name"].Text != "updated" {
 		t.Fatalf("buffer element name = %q, want updated", got.Fields["Name"].Text)
 	}
@@ -2518,11 +2518,11 @@ func TestDirectListChildIndexFallsBackForDuplicateRefs(t *testing.T) {
 		tag := Object("LogEntryTag")
 		tag.Fields["Name"] = String("tag-" + strconv.Itoa(i))
 		entry.Fields["tags"] = List(tag)
-		holder.List = append(holder.List, entry)
+		holder.SetList(append(holder.Coll.GetList(), entry))
 	}
 	// The same object appears at two list indexes; the direct index must not
 	// replace only one occurrence.
-	holder.List = append(holder.List, target, target)
+	holder.SetList(append(holder.Coll.GetList(), target, target))
 	machine.Classes["Logger"] = Class{
 		Name: "Logger",
 		StaticFields: map[string]Field{
@@ -2537,7 +2537,7 @@ func TestDirectListChildIndexFallsBackForDuplicateRefs(t *testing.T) {
 
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(target), updated)
 
-	buffer := machine.Classes["Logger"].StaticFields["buffer"].Value.List
+	buffer := machine.Classes["Logger"].StaticFields["buffer"].Value.Coll.GetList()
 	last := len(buffer) - 1
 	if got := buffer[last].Fields["Name"].Text; got != "updated" {
 		t.Fatalf("buffer[last] name = %q, want updated", got)
@@ -3125,8 +3125,8 @@ func TestDirectMapChildIndexRespectsPrimitiveMapKeyType(t *testing.T) {
 		keyObject := Object("Provider")
 		keyObject.Fields["Name"] = String("provider-" + strconv.Itoa(i))
 		key := mapKey(keyObject)
-		holder.Map[key] = String("value-" + strconv.Itoa(i))
-		holder.MapKeys[key] = keyObject
+		holder.Coll.GetMap()[key] = String("value-" + strconv.Itoa(i))
+		holder.Coll.GetMapKeys()[key] = keyObject
 		if i == 25 {
 			target = keyObject
 			targetKey = key
@@ -3146,7 +3146,7 @@ func TestDirectMapChildIndexRespectsPrimitiveMapKeyType(t *testing.T) {
 
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(target), updated)
 
-	got := machine.Classes["Registry"].StaticFields["values"].Value.MapKeys[targetKey]
+	got := machine.Classes["Registry"].StaticFields["values"].Value.Coll.GetMapKeys()[targetKey]
 	if got.Fields["Name"].Text != "provider-25" {
 		t.Fatalf("primitive typed map key changed to %q", got.Fields["Name"].Text)
 	}
@@ -3164,8 +3164,8 @@ func TestPropagateAliasSnapshotToStaticsRemembersNestedRefsFromSameRefUpdate(t *
 	updated.Fields["Nested"] = nested
 	key := mapKey(String("provider"))
 	holder := Map()
-	holder.Map[key] = target
-	holder.MapKeys[key] = String("provider")
+	holder.Coll.GetMap()[key] = target
+	holder.Coll.GetMapKeys()[key] = String("provider")
 	machine.Classes["Registry"] = Class{
 		Name: "Registry",
 		StaticFields: map[string]Field{
@@ -3191,7 +3191,7 @@ func TestPropagateAliasSnapshotToStaticsIndexesSameLengthCollectionReplacement(t
 	replacement := Object("Provider")
 	replacement.Fields["Name"] = String("replacement")
 	updated := root
-	updated.List = []Value{replacement}
+	updated.SetList([]Value{replacement})
 	machine.Classes["Registry"] = Class{
 		Name: "Registry",
 		StaticFields: map[string]Field{
@@ -3205,7 +3205,7 @@ func TestPropagateAliasSnapshotToStaticsIndexesSameLengthCollectionReplacement(t
 	if !machine.staticValueRefs[replacement.Ref] {
 		t.Fatalf("replacement ref %d was not indexed", replacement.Ref)
 	}
-	got := machine.Classes["Registry"].StaticFields["values"].Value.List[0]
+	got := machine.Classes["Registry"].StaticFields["values"].Value.Coll.GetList()[0]
 	if got.Fields["Name"].Text != "replacement" {
 		t.Fatalf("static list replacement name = %q, want replacement", got.Fields["Name"].Text)
 	}
@@ -3272,8 +3272,8 @@ func TestStaticValueRefCacheReplaceInvalidatesChildHints(t *testing.T) {
 	wrapper := Object("Wrapper")
 	wrapper.Fields["Provider"] = target
 	holder := Map()
-	holder.Map[key] = wrapper
-	holder.MapKeys[key] = String("provider")
+	holder.Coll.GetMap()[key] = wrapper
+	holder.Coll.GetMapKeys()[key] = String("provider")
 	machine.Classes["Registry"] = Class{
 		Name: "Registry",
 		StaticFields: map[string]Field{
@@ -3305,8 +3305,8 @@ func TestStaticCollectionWritebackInvalidatesDirectMapChildIndex(t *testing.T) {
 		keyValue := String("provider-" + strconv.Itoa(i))
 		key := mapKey(keyValue)
 		provider := Object("Provider")
-		holder.Map[key] = provider
-		holder.MapKeys[key] = keyValue
+		holder.Coll.GetMap()[key] = provider
+		holder.Coll.GetMapKeys()[key] = keyValue
 		if i == 12 {
 			target = provider
 		}
@@ -3359,8 +3359,8 @@ func TestFindValueByRefFallsBackWhenStaticRefIndexIsStale(t *testing.T) {
 	machine := New(nil)
 	target := Object("Provider")
 	holder := Map()
-	holder.Map[mapKey(String("provider"))] = target
-	holder.MapKeys[mapKey(String("provider"))] = String("provider")
+	holder.Coll.GetMap()[mapKey(String("provider"))] = target
+	holder.Coll.GetMapKeys()[mapKey(String("provider"))] = String("provider")
 	machine.Classes["Registry"] = Class{
 		Name: "Registry",
 		StaticFields: map[string]Field{
@@ -3666,7 +3666,7 @@ func TestStaticClassValueWritePreservesLookupCaches(t *testing.T) {
 	if _, ok := machine.namespaceClassLookup["trailns"]["sentinel"]; !ok {
 		t.Fatalf("namespace lookup cache was reset")
 	}
-	if got := machine.Classes["trailns.TrailRegistry"].StaticFields["values"].Value; got.Kind != ValueList || len(got.List) != 1 || got.List[0].Text != "new" {
+	if got := machine.Classes["trailns.TrailRegistry"].StaticFields["values"].Value; got.Kind != ValueList || len(got.Coll.GetList()) != 1 || got.Coll.GetList()[0].Text != "new" {
 		t.Fatalf("qualified class static field = %#v", got)
 	}
 }
@@ -13583,7 +13583,7 @@ System.assertEquals(1, holder.run());
 		t.Fatal(err)
 	}
 	values := typedMap("Map<String,Object>")
-	values.Map[mapKey(String("name"))] = String("value")
+	values.Coll.GetMap()[mapKey(String("name"))] = String("value")
 	machine := New(nil)
 	if err := machine.RegisterClass(Class{
 		Name: "Holder",
@@ -14259,7 +14259,7 @@ func TestStaticAliasChildHintSurvivesParentUpdateAtSameSlot(t *testing.T) {
 		record := Object("LogEntryEvent")
 		record.Fields["Message"] = String("message-" + strconv.Itoa(i))
 		entry.Fields["event"] = record
-		holder.List = append(holder.List, entry)
+		holder.SetList(append(holder.Coll.GetList(), entry))
 		if i == 3 {
 			builder = entry
 			event = record
@@ -14300,7 +14300,7 @@ func TestStaticAliasChildHintSurvivesParentUpdateAtSameSlot(t *testing.T) {
 	secondEvent.Fields["Message"] = String("second")
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(firstEvent), secondEvent)
 
-	got := machine.Classes["Logger"].StaticFields["buffer"].Value.List[3]
+	got := machine.Classes["Logger"].StaticFields["buffer"].Value.Coll.GetList()[3]
 	if got.Fields["Saved"].Kind != ValueBool || !got.Fields["Saved"].Bool {
 		t.Fatalf("builder Saved = %+v, want true", got.Fields["Saved"])
 	}
@@ -14318,7 +14318,7 @@ func TestStaticAliasChildHintForgottenWhenRecordMovesToAnotherSlot(t *testing.T)
 	var first, second, event Value
 	for i := 0; i < staticAliasDirectListChildIndexMinChildren+4; i++ {
 		entry := Object("LogEntryBuilder")
-		holder.List = append(holder.List, entry)
+		holder.SetList(append(holder.Coll.GetList(), entry))
 		switch i {
 		case 2:
 			first = entry
@@ -14354,7 +14354,7 @@ func TestStaticAliasChildHintForgottenWhenRecordMovesToAnotherSlot(t *testing.T)
 	secondEvent.Fields["Message"] = String("second")
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(firstEvent), secondEvent)
 
-	buffer := machine.Classes["Logger"].StaticFields["buffer"].Value.List
+	buffer := machine.Classes["Logger"].StaticFields["buffer"].Value.Coll.GetList()
 	for _, index := range []int{2, 9} {
 		if text := buffer[index].Fields["event"].Fields["Message"].Text; text != "second" {
 			t.Fatalf("buffer[%d] event message = %q, want second", index, text)

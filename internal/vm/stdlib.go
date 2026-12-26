@@ -525,7 +525,7 @@ func stringStatic(callee string, args []Value) (Value, error) {
 		if args[0].Kind != ValueString || args[1].Kind != ValueList {
 			return Null, fmt.Errorf("String.format expects format String and List arguments")
 		}
-		formatted, err := formatString(args[0].Text, args[1].List, func(value Value) (string, error) {
+		formatted, err := formatString(args[0].Text, args[1].Coll.GetList(), func(value Value) (string, error) {
 			return value.String(), nil
 		})
 		if err != nil {
@@ -536,8 +536,8 @@ func stringStatic(callee string, args []Value) (Value, error) {
 		if len(args) != 1 || args[0].Kind != ValueList {
 			return Null, fmt.Errorf("String.getCommonPrefix expects List argument")
 		}
-		texts := make([]string, 0, len(args[0].List))
-		for _, item := range args[0].List {
+		texts := make([]string, 0, len(args[0].Coll.GetList()))
+		for _, item := range args[0].Coll.GetList() {
 			if item.Kind == ValueNull {
 				return String(""), nil
 			}
@@ -563,7 +563,7 @@ func stringStatic(callee string, args []Value) (Value, error) {
 		if len(args) != 1 || args[0].Kind != ValueList {
 			return Null, fmt.Errorf("String.fromCharArray expects List<Integer>")
 		}
-		text, err := apexStringFromCharArray(args[0].List)
+		text, err := apexStringFromCharArray(args[0].Coll.GetList())
 		if err != nil {
 			return Null, err
 		}
@@ -1544,11 +1544,11 @@ func matcherGroupByteBounds(matcher Value, groupIndex int) (int, int, error) {
 		return 0, 0, newExceptionError("System.StringException", "No match found")
 	}
 	offset := groupIndex * 2
-	if groupIndex < 0 || groupIndex >= len(groups.List)/2 {
+	if groupIndex < 0 || groupIndex >= len(groups.Coll.GetList())/2 {
 		return 0, 0, newExceptionError("System.StringException", fmt.Sprintf("Group index out of bounds (parameter 1): No group %d", groupIndex))
 	}
-	startValue := groups.List[offset]
-	endValue := groups.List[offset+1]
+	startValue := groups.Coll.GetList()[offset]
+	endValue := groups.Coll.GetList()[offset+1]
 	if startValue.Kind != ValueInt || endValue.Kind != ValueInt {
 		return 0, 0, fmt.Errorf("Matcher stored invalid group state")
 	}
@@ -1783,7 +1783,7 @@ func listSObjectTypeName(receiver Value) string {
 			}
 		}
 	}
-	for _, item := range receiver.List {
+	for _, item := range receiver.Coll.GetList() {
 		if item.Kind != ValueObject {
 			continue
 		}
@@ -1838,8 +1838,8 @@ func allocatedGenericSObjectList(receiver Value) bool {
 	// singleton case to collections built with newSObject(Id). Ordinary
 	// constructor twins retain their prior behavior pending exact observations.
 	// Populated lists, AggregateResult and events keep their own paths.
-	schemaIDs := len(receiver.List) > 0
-	for _, item := range receiver.List {
+	schemaIDs := len(receiver.Coll.GetList()) > 0
+	for _, item := range receiver.Coll.GetList() {
 		if !item.schemaIDConstructor || sObjectIDFromFields(item.Fields) == "" {
 			schemaIDs = false
 		}
@@ -1871,10 +1871,10 @@ func allocatedGenericSObjectList(receiver Value) bool {
 	if typedView {
 		return true
 	}
-	if len(receiver.List) >= 1 && len(receiver.List) <= 2 && receiver.List[0].Kind == ValueNull {
+	if len(receiver.Coll.GetList()) >= 1 && len(receiver.Coll.GetList()) <= 2 && receiver.Coll.GetList()[0].Kind == ValueNull {
 		return true
 	}
-	return schemaIDs || len(receiver.List) == 1 && receiver.List[0].Kind == ValueObject && sObjectIDFromFields(receiver.List[0].Fields) != ""
+	return schemaIDs || len(receiver.Coll.GetList()) == 1 && receiver.Coll.GetList()[0].Kind == ValueObject && sObjectIDFromFields(receiver.Coll.GetList()[0].Fields) != ""
 }
 
 func isListSObjectElementType(typeName string) bool {
@@ -2574,8 +2574,8 @@ func stringStaticStripAll(args []Value) (Value, error) {
 	if len(args) == 2 {
 		stripArgs = []Value{args[1]}
 	}
-	out := make([]Value, 0, len(args[0].List))
-	for _, item := range args[0].List {
+	out := make([]Value, 0, len(args[0].Coll.GetList()))
+	for _, item := range args[0].Coll.GetList() {
 		if item.Kind == ValueNull {
 			out = append(out, Null)
 			continue
@@ -4328,13 +4328,13 @@ func valueHashCodeEnv(env hashEnv, value Value) int32 {
 		return javaStringHashCode(value.Text)
 	case ValueList:
 		hash := int32(1)
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			hash = 31*hash + valueHashCodeEnv(env, item)
 		}
 		return hash
 	case ValueSet:
-		parts := make([]int, 0, len(value.Set))
-		for _, item := range value.Set {
+		parts := make([]int, 0, len(value.Coll.GetSet()))
+		for _, item := range value.Coll.GetSet() {
 			parts = append(parts, int(valueHashCodeEnv(env, item)))
 		}
 		sort.Ints(parts)
@@ -4344,14 +4344,14 @@ func valueHashCodeEnv(env hashEnv, value Value) int32 {
 		}
 		return hash
 	case ValueMap:
-		keys := make([]string, 0, len(value.Map))
-		for key := range value.Map {
+		keys := make([]string, 0, len(value.Coll.GetMap()))
+		for key := range value.Coll.GetMap() {
 			keys = append(keys, key)
 		}
 		sort.Strings(keys)
 		hash := int32(1)
 		for _, key := range keys {
-			hash += valueHashCodeEnv(env, mapStoredKey(value, key)) ^ valueHashCodeEnv(env, value.Map[key])
+			hash += valueHashCodeEnv(env, mapStoredKey(value, key)) ^ valueHashCodeEnv(env, value.Coll.GetMap()[key])
 		}
 		return hash
 	case ValueObject:

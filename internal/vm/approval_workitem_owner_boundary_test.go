@@ -31,7 +31,7 @@ func TestApprovalOwnerWorkitemActorBoundary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	workIDText, ok := idValueText(result.Fields["newWorkitemIds"].List[0])
+	workIDText, ok := idValueText(result.Fields["newWorkitemIds"].Coll.GetList()[0])
 	if !ok {
 		t.Fatal("missing workitem id")
 	}

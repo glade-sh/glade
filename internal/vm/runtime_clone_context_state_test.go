@@ -86,14 +86,14 @@ func TestCloneRuntimeDeepCopiesNestedPlatformCacheValues(t *testing.T) {
 	payload.Fields["Status"] = String("source")
 	items := List(payload)
 	nested := Map()
-	nested.Map["items"] = items
+	nested.Coll.GetMap()["items"] = items
 	template.cachePut("local.session", "nested", nested, 0)
 
 	clone := template.CloneRuntime(nil)
 	clonedEntry := clone.platformCache["local.session"]["nested"]
-	clonedEntry.Value.Map["items"].List[0].Fields["Status"] = String("clone")
+	clonedEntry.Value.Coll.GetMap()["items"].Coll.GetList()[0].Fields["Status"] = String("clone")
 
-	got := template.platformCache["local.session"]["nested"].Value.Map["items"].List[0].Fields["Status"]
+	got := template.platformCache["local.session"]["nested"].Value.Coll.GetMap()["items"].Coll.GetList()[0].Fields["Status"]
 	if got.Text != "source" {
 		t.Fatalf("clone nested cache mutation changed template status to %q", got.Text)
 	}

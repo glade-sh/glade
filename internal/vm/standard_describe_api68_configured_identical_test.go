@@ -32,7 +32,7 @@ func TestStandardAPI68NewObjectKeepsIdenticalConfiguredField(t *testing.T) {
 	machine.SetOrg(&org)
 	machine.currentMethod = Method{APIVersion: "68.0", SourceContextBound: true}
 	fields := fieldMapGet(t, machine, fieldMapAPI68Wrapper(t, machine, object))
-	if _, ok := fields.Map[mapKey(String(strings.ToLower(oldName)))]; !ok {
+	if _, ok := fields.Coll.GetMap()[mapKey(String(strings.ToLower(oldName)))]; !ok {
 		t.Fatal("explicitly configured baseline-equal field was removed")
 	}
 }

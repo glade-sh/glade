@@ -1,0 +1,8 @@
+capture: static_with_the_name_of_a_subclass_field, 2026-12-24
+apis: 50.0 67.0; classes and tests saved at the version in org.tsv, read back from ApexClass
+orgs: two; the test run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest
+outcome: the message of the failed assertion, one labelled line
+wish: W61
+result: the three answers of asked(), then the static after more(), then the field of the subclass

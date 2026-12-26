@@ -64,12 +64,12 @@ func (vm *VM) connectAPIManagedContentByContentKeys(args []Value) (Value, error)
 	collectionNodes := typedMap("Map<String,ConnectApi.ManagedContentNodeValue>")
 	for _, key := range keys {
 		item := vm.connectAPIManagedContentVersion(key)
-		items.List = append(items.List, item)
+		items.SetList(append(items.Coll.GetList(), item))
 		if nodes, ok := item.Fields["contentNodes"]; ok && nodes.Kind == ValueMap {
-			for mapKeyValue, node := range nodes.Map {
-				collectionNodes.Map[mapKeyValue] = node
-				if nodes.MapKeys != nil {
-					collectionNodes.MapKeys[mapKeyValue] = nodes.MapKeys[mapKeyValue]
+			for mapKeyValue, node := range nodes.Coll.GetMap() {
+				collectionNodes.Coll.GetMap()[mapKeyValue] = node
+				if nodes.Coll.GetMapKeys() != nil {
+					collectionNodes.Coll.GetMapKeys()[mapKeyValue] = nodes.Coll.GetMapKeys()[mapKeyValue]
 				}
 			}
 		}
@@ -87,9 +87,9 @@ func connectAPIManagedContentKeys(value Value) []string {
 		}
 		return nil
 	}
-	values := value.List
+	values := value.Coll.GetList()
 	if value.Kind == ValueSet {
-		values = value.Set
+		values = value.Coll.GetSet()
 	}
 	out := make([]string, 0, len(values))
 	for _, item := range values {
@@ -107,10 +107,10 @@ func (vm *VM) connectAPIManagedContentVersion(key string) Value {
 	keyNode := Object("ConnectApi.ManagedContentNodeValue")
 	keyNode.Fields["value"] = String(key)
 	nodes := typedMap("Map<String,ConnectApi.ManagedContentNodeValue>")
-	nodes.Map[mapKey(String("title"))] = titleNode
-	nodes.MapKeys[mapKey(String("title"))] = String("title")
-	nodes.Map[mapKey(String(key))] = keyNode
-	nodes.MapKeys[mapKey(String(key))] = String(key)
+	nodes.Coll.GetMap()[mapKey(String("title"))] = titleNode
+	nodes.Coll.GetMapKeys()[mapKey(String("title"))] = String("title")
+	nodes.Coll.GetMap()[mapKey(String(key))] = keyNode
+	nodes.Coll.GetMapKeys()[mapKey(String(key))] = String(key)
 
 	item := Object("ConnectApi.ManagedContentVersion")
 	item.Fields["contentKey"] = String(key)
@@ -130,7 +130,7 @@ func (vm *VM) connectAPIEinsteinGenerateMessagesForPromptTemplate(args []Value) 
 	generation := Object("ConnectApi.EinsteinLLMGenerationItemOutput")
 	generation.Fields["text"] = String("Local generation for " + promptName)
 	generations := typedList("List<ConnectApi.EinsteinLLMGenerationItemOutput>")
-	generations.List = append(generations.List, generation)
+	generations.SetList(append(generations.Coll.GetList(), generation))
 
 	result := Object("ConnectApi.EinsteinPromptTemplateGenerationsRepresentation")
 	result.Fields["generations"] = generations
@@ -147,7 +147,7 @@ func (vm *VM) connectApiNBAExecuteStrategy(args []Value) (Value, error) {
 	result.Fields["trace"] = typedList("List<Object>")
 	recommendations := typedList("List<ConnectApi.NBARecommendation>")
 	for i := 0; i < connectApiRecommendationLimit(args[1]); i++ {
-		recommendations.List = append(recommendations.List, vm.connectApiNBARecommendation(i+1, args[0], args[2]))
+		recommendations.SetList(append(recommendations.Coll.GetList(), vm.connectApiNBARecommendation(i+1, args[0], args[2])))
 	}
 	result.Fields["recommendations"] = recommendations
 	return result, nil
@@ -185,7 +185,7 @@ func (vm *VM) connectApiNBARecommendation(index int, strategy, contextRecord Val
 	action.Fields["flowLabel"] = String("Local Recommendation Flow")
 	action.Fields["flowType"] = vm.connectApiEnumValue("ConnectApi.NBAFlowType", "AutoLaunchedFlow")
 	parameters := typedList("List<ConnectApi.NBAActionParameter>")
-	parameters.List = append(parameters.List, parameter)
+	parameters.SetList(append(parameters.Coll.GetList(), parameter))
 	action.Fields["parameters"] = parameters
 
 	rec := Object("ConnectApi.NBARecommendation")

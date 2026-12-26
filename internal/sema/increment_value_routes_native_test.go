@@ -95,7 +95,7 @@ func runIncrementValueRoutesNativeSema(t *testing.T, comments bool) {
 			}
 			var problems []string
 			for _, d := range append(index.Diagnostics, result.Diagnostics...) {
-				if d.Severity == diagnostic.Error || d.Code == runtimeLoweringDiagnosticCode {
+				if d.Severity == diagnostic.Error || d.Code == RuntimeLoweringCode {
 					message := d.NativeMessage
 					if message == "" {
 						message = d.Message

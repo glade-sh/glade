@@ -24,10 +24,10 @@ type flatObjectAliasIndex struct {
 }
 
 func flatObjectAliasKey(value Value) (flatObjectAliasIndexKey, bool) {
-	if value.Kind != ValueList || value.Ref == 0 || len(value.List) == 0 || len(value.List) > flatObjectAliasIndexMaxListSize || len(value.Type) > flatObjectAliasIndexMaxTypeBytes {
+	if value.Kind != ValueList || value.Ref == 0 || len(value.Coll.GetList()) == 0 || len(value.Coll.GetList()) > flatObjectAliasIndexMaxListSize || len(value.Type) > flatObjectAliasIndexMaxTypeBytes {
 		return flatObjectAliasIndexKey{}, false
 	}
-	return flatObjectAliasIndexKey{ref: value.Ref, first: &value.List[0], length: len(value.List), typeName: value.Type}, true
+	return flatObjectAliasIndexKey{ref: value.Ref, first: &value.Coll.GetList()[0], length: len(value.Coll.GetList()), typeName: value.Type}, true
 }
 
 func (vm *VM) tryIndexedFlatObjectAliasRoot(value Value, previous aliasSnapshot, updated Value, probe *scopeAliasProbe) (handled bool, changed bool) {
@@ -76,7 +76,7 @@ func (vm *VM) tryIndexedFlatObjectAliasRoot(value Value, previous aliasSnapshot,
 		if probe != nil {
 			probe.shortcutVisits++
 		}
-		if position < 0 || position >= len(value.List) || value.List[position].Kind != ValueObject || value.List[position].Ref != previous.ref {
+		if position < 0 || position >= len(value.Coll.GetList()) || value.Coll.GetList()[position].Kind != ValueObject || value.Coll.GetList()[position].Ref != previous.ref {
 			vm.deleteFlatObjectAliasIndex(key)
 			return false, false
 		}
@@ -86,7 +86,7 @@ func (vm *VM) tryIndexedFlatObjectAliasRoot(value Value, previous aliasSnapshot,
 		if n > 0 {
 			position = other[n-1]
 		}
-		value.List[position] = updated
+		value.Coll.GetList()[position] = updated
 		if probe != nil {
 			probe.shortcutVisits++
 		}
@@ -122,16 +122,16 @@ func buildFlatObjectAliasIndex(value Value, probe *scopeAliasProbe) (*flatObject
 	// Nested/otherwise ineligible roots are common on fallback paths. Prove
 	// eligibility before allocating an index that would immediately be dropped.
 	unknownTarget := aliasSnapshot{ref: newValueRef(), kind: ValueObject}
-	for position := range value.List {
-		child := &value.List[position]
+	for position := range value.Coll.GetList() {
+		child := &value.Coll.GetList()[position]
 		safe, _ := flatObjectAliasChild(child, unknownTarget, probe)
 		if !safe {
 			return nil, false
 		}
 	}
-	index := &flatObjectAliasIndex{positionsByRef: make(map[uint64]int, len(value.List)), slots: len(value.List)}
-	for position := range value.List {
-		child := &value.List[position]
+	index := &flatObjectAliasIndex{positionsByRef: make(map[uint64]int, len(value.Coll.GetList())), slots: len(value.Coll.GetList())}
+	for position := range value.Coll.GetList() {
+		child := &value.Coll.GetList()[position]
 		if child.Kind == ValueObject && child.Ref != 0 {
 			if _, exists := index.positionsByRef[child.Ref]; !exists {
 				index.positionsByRef[child.Ref] = position
@@ -198,17 +198,17 @@ func (vm *VM) invalidateFlatObjectAliasIndexes(_ uint64) {
 }
 
 func (vm *VM) setListElement(list Value, index int, child Value) {
-	if a := vm.heapAccount; a != nil && a.storage[unsafe.Pointer(&list.List[index])] != a.nodes[heapPartOf(list)] {
+	if a := vm.heapAccount; a != nil && a.storage[unsafe.Pointer(&list.Coll.GetList()[index])] != a.nodes[heapPartOf(list)] {
 		vm.heapUntrack()
 	}
-	vm.heapChange(list, 0, list.List[index], child)
+	vm.heapChange(list, 0, list.Coll.GetList()[index], child)
 	vm.writeListSlot(list, index, child)
 }
 
 func (vm *VM) writeListSlot(list Value, index int, child Value) {
 	vm.clearFlatObjectAliasIndexes()
 	vm.clearNestedReceiverCache()
-	list.List[index] = child
+	list.Coll.GetList()[index] = child
 }
 
 func (vm *VM) prepareFlatObjectAliasReplacement(previous aliasSnapshot, updated Value) {
@@ -271,9 +271,9 @@ func tryFlatObjectAliasRoot(value Value, previous aliasSnapshot, updated Value, 
 	var elements []Value
 	switch value.Kind {
 	case ValueList:
-		elements = value.List
+		elements = value.Coll.GetList()
 	case ValueSet:
-		elements = value.Set
+		elements = value.Coll.GetSet()
 	default:
 		return false, false
 	}
@@ -350,24 +350,24 @@ func aliasScalarField(value Value, probe *scopeAliasProbe) bool {
 	case ValueNull, ValueInt, ValueDecimal, ValueBool, ValueString:
 		return true
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if !aliasPrimitiveLeaf(child, probe) {
 				return false
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if !aliasPrimitiveLeaf(child, probe) {
 				return false
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if !aliasPrimitiveLeaf(child, probe) {
 				return false
 			}
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if !aliasPrimitiveLeaf(child, probe) {
 				return false
 			}

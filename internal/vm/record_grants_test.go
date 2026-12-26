@@ -175,8 +175,10 @@ func recordGrantRoles(machine *VM) {
 	}
 }
 
-// A private Account opens to the owner of a record in it, which has rows. To
-// others who have access to such a record it may open as well: not followed.
+// A private Account opens to the owner of a record in it, to the queue that
+// owns it, to the roles above its owner and to a group that a Case is shared
+// with (sharing_grants/org.tsv JgTAccounts). A sharing rule on the record may
+// open it as well: not followed.
 func TestRecordGrantsAccountChildren(t *testing.T) {
 	user, other := storage.ID(junctionMatrixUsers["U1"]), storage.ID(junctionMatrixUsers["U2"])
 	const account, child, group = storage.ID("001000000000001"), storage.ID("500000000000001"), storage.ID("00G000000000001")
@@ -207,11 +209,11 @@ func TestRecordGrantsAccountChildren(t *testing.T) {
 		{"no child", func(*VM) {}, false, true},
 		{"Case of the user", func(m *VM) { caseOf(m, user) }, true, true},
 		{"Case of another user", func(m *VM) { caseOf(m, other) }, false, true},
-		{"Case of the user's queue", func(m *VM) { groupOf(m, "Queue", user); caseOf(m, group) }, false, false},
+		{"Case of the user's queue", func(m *VM) { groupOf(m, "Queue", user); caseOf(m, group) }, true, true},
 		{"Case of another queue", func(m *VM) { groupOf(m, "Queue", other); caseOf(m, group) }, false, true},
-		{"Case shared with the user's group", func(m *VM) { groupOf(m, "Regular", user); caseOf(m, other); share(m, group) }, false, false},
+		{"Case shared with the user's group", func(m *VM) { groupOf(m, "Regular", user); caseOf(m, other); share(m, group) }, true, true},
 		{"Case shared with another group", func(m *VM) { groupOf(m, "Regular", other); caseOf(m, other); share(m, group) }, false, true},
-		{"Case of a user below", func(m *VM) { recordGrantRoles(m); caseOf(m, other) }, false, false},
+		{"Case of a user below", func(m *VM) { recordGrantRoles(m); caseOf(m, other) }, true, true},
 		{"rule on Case", func(m *VM) {
 			caseOf(m, other)
 			m.Org.Metadata.SharingRules = []storage.SharingRuleTarget{{Object: "Case", Kind: "allInternalUsers"}}

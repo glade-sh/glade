@@ -45,7 +45,7 @@ func (vm *VM) returnListNarrowing(typeName string, value Value) (Value, bool) {
 	if inlineSOQLQueryText(value) != "" {
 		return Null, false
 	}
-	for _, row := range value.List {
+	for _, row := range value.Coll.GetList() {
 		if _, queried := row.Fields[sobjectQueriedFieldsField]; queried {
 			return Null, false
 		}

@@ -10,7 +10,7 @@ func TestScalarListWritebackWithoutTraversalAllocation(t *testing.T) {
 	machine.rememberLocalOnlyObject(Object("Pending"))
 	previous := List(Int(1), Int(2), Int(3))
 	updated := previous
-	updated.List = append(updated.List, Int(4))
+	updated.SetList(append(updated.Coll.GetList(), Int(4)))
 	for range 3 {
 		// Empty the traversal pool before counting only the writeback itself.
 		runtime.GC()
@@ -35,7 +35,7 @@ func TestListWritebackVisitsUnreferencedContainer(t *testing.T) {
 	machine.rememberLocalOnlyObject(child)
 	previous := List(Int(1))
 	updated := previous
-	updated.List = append(updated.List, Value{Kind: ValueList, List: []Value{child}})
+	updated.SetList(append(updated.Coll.GetList(), Value{Kind: ValueList, Coll: NewColl(Coll{List: []Value{child}})}))
 	machine.markCollectionRefsEscapedSince(previous, updated)
 	if machine.localOnlyAlias(snapshotAlias(child)) {
 		t.Fatal("nested child remained local-only after writeback")
@@ -48,7 +48,7 @@ func TestListWritebackRetainsSeenScalarReferences(t *testing.T) {
 	machine.rememberLocalOnlyObject(child)
 	previous := List()
 	updated := previous
-	updated.List = append(updated.List, Value{Kind: ValueInt, Ref: child.Ref}, child)
+	updated.SetList(append(updated.Coll.GetList(), Value{Kind: ValueInt, Ref: child.Ref}, child))
 	machine.markCollectionRefsEscapedSince(previous, updated)
 	if !machine.localOnlyAlias(snapshotAlias(child)) {
 		t.Fatal("a scalar reference must participate in the visited set")
@@ -61,7 +61,7 @@ func TestListWritebackMarksReplacedPrefixSlot(t *testing.T) {
 	machine.rememberLocalOnlyObject(child)
 	previous := List(Int(1), Int(2))
 	updated := previous
-	updated.List = []Value{Int(1), child}
+	updated.SetList([]Value{Int(1), child})
 	machine.markCollectionRefsEscapedSince(previous, updated)
 	if machine.localOnlyAlias(snapshotAlias(child)) {
 		t.Fatal("object stored over a scalar slot remained local-only")
@@ -74,10 +74,10 @@ func TestSetAndMapWritebackMarkNewNestedObjects(t *testing.T) {
 	machine.rememberLocalOnlyObject(a)
 	machine.rememberLocalOnlyObject(b)
 	set := Value{Kind: ValueSet, Ref: 9001}
-	set.Set = []Value{a}
-	m := Value{Kind: ValueMap, Ref: 9002, Map: map[string]Value{"k": b}}
+	set.SetSet([]Value{a})
+	m := Value{Kind: ValueMap, Ref: 9002, Coll: NewColl(Coll{Map: map[string]Value{"k": b}})}
 	machine.markCollectionRefsEscapedSince(Value{Kind: ValueSet, Ref: 9001}, set)
-	machine.markCollectionRefsEscapedSince(Value{Kind: ValueMap, Ref: 9002, Map: map[string]Value{}}, m)
+	machine.markCollectionRefsEscapedSince(Value{Kind: ValueMap, Ref: 9002, Coll: NewColl(Coll{Map: map[string]Value{}})}, m)
 	if machine.localOnlyAlias(snapshotAlias(a)) || machine.localOnlyAlias(snapshotAlias(b)) {
 		t.Fatal("nested set or map element remained local-only")
 	}
@@ -88,9 +88,9 @@ func TestListWritebackSharedBackingScansOnlyTail(t *testing.T) {
 	child := Object("Child")
 	machine.rememberLocalOnlyObject(child)
 	previous := List(Int(1), Int(2))
-	previous.List = append(make([]Value, 0, 8), previous.List...)
+	previous.SetList(append(make([]Value, 0, 8), previous.Coll.GetList()...))
 	updated := previous
-	updated.List = append(updated.List, Value{Kind: ValueList, List: []Value{child}})
+	updated.SetList(append(updated.Coll.GetList(), Value{Kind: ValueList, Coll: NewColl(Coll{List: []Value{child}})}))
 	machine.markCollectionRefsEscapedSince(previous, updated)
 	if machine.localOnlyAlias(snapshotAlias(child)) {
 		t.Fatal("nested child in appended tail remained local-only")
@@ -131,7 +131,7 @@ func TestScalarInsertionWritebackRequiresMatchingBackings(t *testing.T) {
 					return Set(child)
 				}
 				m := Map()
-				m.Map["k"] = child
+				m.Coll.GetMap()["k"] = child
 				return m
 			}
 			old := root(Int(1))
@@ -148,16 +148,16 @@ func TestScalarInsertionWritebackRequiresMatchingBackings(t *testing.T) {
 					child := Object("Child")
 					machine.rememberLocalOnlyObject(child)
 					// Even an anonymous container without a Ref can publish a child.
-					nested := Value{Kind: ValueList, List: []Value{child}}
+					nested := Value{Kind: ValueList, Coll: NewColl(Coll{List: []Value{child}})}
 					field, result := old, updated
 					if changed == "stored" {
 						field = root(Int(3))
 						field.Ref = old.Ref
 						// A different field backing previously saw none of this subtree.
 						if kind == ValueSet {
-							result.Set[0] = nested
+							result.Coll.GetSet()[0] = nested
 						} else {
-							result.Map["k"] = nested
+							result.Coll.GetMap()["k"] = nested
 						}
 					} else {
 						result = root(nested)

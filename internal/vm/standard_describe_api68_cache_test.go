@@ -34,17 +34,17 @@ func TestStandardAPI68DescribeWarmVersionAndRoute(t *testing.T) {
 			machine.currentClass = "CapturedNamedClass"
 		}
 		global := machine.globalDescribeMapValue()
-		_, object := global.Map[mapKey(String(strings.ToLower("AssociatedLocationHistory")))]
+		_, object := global.Coll.GetMap()[mapKey(String(strings.ToLower("AssociatedLocationHistory")))]
 		if object != row.object {
 			t.Fatalf("api=%s named=%t: global object=%t, want %t", row.api, row.named, object, row.object)
 		}
 		asset := fieldMapGet(t, machine, fieldMapWrapper(t, machine, "AssetStatePeriod"))
-		_, field := asset.Map[mapKey(String(strings.ToLower("RampUpliftType")))]
+		_, field := asset.Coll.GetMap()[mapKey(String(strings.ToLower("RampUpliftType")))]
 		if field != row.field {
 			t.Fatalf("api=%s named=%t: field=%t, want %t", row.api, row.named, field, row.field)
 		}
 		work := fieldMapGet(t, machine, fieldMapWrapper(t, machine, "WorkloadUnit"))
-		_, namedOnly := work.Map[mapKey(String(strings.ToLower("IntradayActualVolume")))]
+		_, namedOnly := work.Coll.GetMap()[mapKey(String(strings.ToLower("IntradayActualVolume")))]
 		if namedOnly != row.namedOnly {
 			t.Fatalf("api=%s named=%t: named-only field=%t, want %t", row.api, row.named, namedOnly, row.namedOnly)
 		}

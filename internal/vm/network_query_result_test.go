@@ -24,9 +24,9 @@ func TestEmptyNetworkQuerySingletonNativeBoundary(t *testing.T) {
 		records := List()
 		records.Type = "List<Network>"
 		if populated {
-			records.List = []Value{Object("Network")}
+			records.SetList([]Value{Object("Network")})
 			tagSOQLQueryList(&records, "SELECT Id FROM Network")
-			records.List = nil
+			records.SetList(nil)
 		}
 		if _, err := machine.coerceAssignable("SObject", records); err == nil || !strings.Contains(err.Error(), "List has no rows for assignment to SObject") {
 			t.Fatalf("ordinary/cleared list must retain its query exception: %v", err)

@@ -27,28 +27,31 @@ func readRecordTypeRouteFile(t *testing.T, name string) string {
 
 // Boundary: API 49.0 is below the captured range (the earliest NATIVE row is
 // toplevel_bla_rt standard_recordtype_routes/org.tsv:2 anonymous 50.0), so the
-// record type stays available for top-level anonymous, class and @IsTest
-// code.
+// record type stays available for top-level anonymous code sent at 49.0. A
+// class or test saved at 49.0 runs at 50.0 (docs/RELEASE_POLICY.md) and gets no
+// Category default from it.
 func TestStandardRecordTypeBoundaryAPI49(t *testing.T) {
 	const api = "49.0"
 	index := loadTestIndex(t, recordTypeRouteProject(t, api))
 	for name, c := range map[string]struct{ source, want string }{
 		"topExplicit":  {readRecordTypeRouteFile(t, "toplevel_bla_rt.apex"), "R5|bla_rt|Category=License"},
 		"topOmitted":   {readRecordTypeRouteFile(t, "toplevel_bla_nort.apex"), "R5|bla_nort|Category=License"},
-		"savedOmitted": {"System.debug(BlaRtProbe.bla_nort());", "R5|bla_nort|Category=License"},
+		"savedOmitted": {"System.debug(BlaRtProbe.bla_nort());", "R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]"},
 		"describe":     {recordTypeBoundaryDescribe, "available=true"},
 		"update":       {readRecordTypeRouteFile(t, "toplevel_update.apex"), "R5|update|insertedRtIsNull=false|update=OK|rtIsRT=true|Category=License|formula=[RT]"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if got := scrubRecordTypeRouteOutcome(runAnonymousRouteProbe(t, index, api, c.source)); got != c.want {
-				t.Errorf("API 49.0 %s = %q, want merge-base %q", name, got, c.want)
+				t.Errorf("API 49.0 %s = %q, want %q", name, got, c.want)
 			}
 		})
 	}
-	for _, method := range []string{"istest_bla_rt", "istest_bla_nort"} {
-		want := "R5|" + strings.TrimPrefix(method, "istest_") + "|Category=License"
+	for method, want := range map[string]string{
+		"istest_bla_rt":   "R5|bla_rt|Category=License",
+		"istest_bla_nort": "R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]",
+	} {
 		if got := scrubRecordTypeRouteOutcome(runIsTestRouteProbe(t, index, "BlaRtRouteTest", method)); got != want {
-			t.Errorf("API 49.0 %s = %q, want merge-base %q", method, got, want)
+			t.Errorf("API 49.0 %s = %q, want %q", method, got, want)
 		}
 	}
 }

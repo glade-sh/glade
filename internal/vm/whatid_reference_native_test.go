@@ -57,7 +57,7 @@ func TestSavedWhatIDReferenceTargetsNativeConformance(t *testing.T) {
 					t.Fatal(err)
 				}
 				var got []string
-				for _, target := range desc.Fields["referenceTo"].List {
+				for _, target := range desc.Fields["referenceTo"].Coll.GetList() {
 					got = append(got, target.Fields["object"].Text)
 				}
 				if !slices.Equal(got, expected) {
@@ -155,7 +155,7 @@ func TestSavedActivityWhatIDDescribeCacheAcrossAPI59(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					present := slices.ContainsFunc(desc.Fields["referenceTo"].List, func(target Value) bool {
+					present := slices.ContainsFunc(desc.Fields["referenceTo"].Coll.GetList(), func(target Value) bool {
 						return target.Fields["object"].Text == "PrivacyRTBFRequest"
 					})
 					if want := api == "59.0"; present != want {

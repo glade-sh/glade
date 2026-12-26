@@ -33,7 +33,7 @@ func TestEmptyReferenceDateAggregateLocatorInputShape(t *testing.T) {
 				t.Fatalf("unexpected bind AST: %+v", membership)
 			}
 			value := machine.Globals["parents"]
-			if machine.VarTypes["parents"] != "Set<Id>" || value.Kind != ValueSet || len(value.Set) != 0 {
+			if machine.VarTypes["parents"] != "Set<Id>" || value.Kind != ValueSet || len(value.Coll.GetSet()) != 0 {
 				t.Fatalf("cloned bind lost declared view: %q, %v", machine.VarTypes["parents"], value)
 			}
 			definition := machine.Org.Objects["Opportunity"].Definition

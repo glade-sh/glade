@@ -78,7 +78,7 @@ func TestRestoredRuntimeTemplateClonesOwnedRuntime(t *testing.T) {
 	if got := secondClass.StaticFields["value"].Value; got.Kind != ValueNull {
 		t.Fatalf("second CloneMachine() static value = %#v, want null", got)
 	}
-	if got := secondClass.StaticFields["values"].Value.List[0].Text; got != "base" {
+	if got := secondClass.StaticFields["values"].Value.Coll.GetList()[0].Text; got != "base" {
 		t.Fatalf("second CloneMachine() nested static value = %q, want base", got)
 	}
 }

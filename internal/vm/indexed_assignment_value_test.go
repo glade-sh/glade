@@ -74,7 +74,7 @@ func TestIndexedAssignmentKeepsExplicitSetVoid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !handled || value.Kind != ValueNull || machine.Globals["slots"].List[0].Int != 7 {
+	if !handled || value.Kind != ValueNull || machine.Globals["slots"].Coll.GetList()[0].Int != 7 {
 		t.Fatalf("explicit set changed: %#v", value)
 	}
 }
@@ -96,7 +96,7 @@ func TestIndexedAssignmentReturnsStoredType(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	stored := machine.Globals["slots"].List[0]
+	stored := machine.Globals["slots"].Coll.GetList()[0]
 	if value.Kind != ValueNull || value.Type != "Account" || value.Type != stored.Type {
 		t.Fatalf("assignment lost stored type: %#v / %#v", value, stored)
 	}

@@ -194,13 +194,13 @@ func TestSetInsertionHistoryInternalTransports(t *testing.T) {
 		if !sameSetInsertionHistory(original, copied) {
 			t.Fatal("clone lost insertion history")
 		}
-		copied.setInsertionHashes[0] = setInsertionHash{key: "owned:2", tracked: true}
+		copied.Coll.getHashes()[0] = setInsertionHash{key: "owned:2", tracked: true}
 		if original.setInsertionHashAt(0).key != "owned:1" {
 			t.Fatal("clone shares insertion history storage")
 		}
 	}
 	changed := original
-	changed.setInsertionHashes = []setInsertionHash{{key: "owned:2", tracked: true}}
+	changed.setHashes([]setInsertionHash{{key: "owned:2", tracked: true}})
 	if !original.Equal(changed) {
 		t.Fatal("internal history changed public Set equality")
 	}
@@ -212,7 +212,7 @@ func TestSetInsertionHistoryInternalTransports(t *testing.T) {
 		t.Fatal("backing transfer lost history")
 	}
 	truncated := cloneValueWithSeen(original, map[uint64]bool{original.Ref: true})
-	if len(truncated.Set) != 0 || len(truncated.setInsertionHashes) != 0 {
+	if len(truncated.Coll.GetSet()) != 0 || len(truncated.Coll.getHashes()) != 0 {
 		t.Fatal("cycle truncation retained orphaned history")
 	}
 	raw, err := json.Marshal(original)

@@ -1,0 +1,55 @@
+observation	api	tests	glade
+noBoss	62.0,67.0	JgTShares:inside	Organization+R noboss+R
+noRole	62.0,67.0	JgTShares:cc,ccp,inside,pc	!System.QueryException:List has no rows for assignment to SObject
+noRoleAndSubordinates	62.0,67.0	JgTShares:cc,ccp,inside,pc	!System.QueryException:List has no rows for assignment to SObject
+noRoleAndSubordinatesInternal	62.0,67.0	JgTShares:cc,ccp,inside,pc	!System.QueryException:List has no rows for assignment to SObject
+plain	62.0,67.0	JgTShares:inside	AllCustomerPortal+A Organization+A PRMOrganization+A group+A inner+A low+A noboss+A tgtLow+A
+portal	62.0,67.0	JgTShares:ccp	AllCustomerPortal+R
+portal	62.0,67.0	JgTShares:pc	PRMOrganization+R
+see	62.0,67.0	JgTAccounts:pc	caseGroup.null caseLow.null caseQueue+null conLow.null none.null oppLow.null own.null shGroup.null shRole.null team+null teamEdit+null teamLow.null
+see	62.0,67.0	JgTAccounts:plain	caseGroup+null caseLow+null caseQueue+null conLow+null none+null oppLow+null own.null shGroup+null shRole+null team+null teamEdit+null teamLow+null
+see	62.0,67.0	JgTAccounts:tgt,tgtLow,uOther,uOtherTop	caseGroup+null caseLow.null caseQueue+null conLow.null none.null oppLow.null own.null shGroup+null shRole.null team+null teamEdit+null teamLow.null
+see	62.0,67.0	JgTAccounts:uMid,uTop	caseGroup.null caseLow+null caseQueue+null conLow+null none.null oppLow+null own+null shGroup.null shRole.null team+null teamEdit+null teamLow+null
+share	62.0,67.0	JgTAccounts:cc,ccp,pc,plain,tgt,tgtLow,uMid,uOther,uOtherTop,uTop	!System.QueryException:List has no rows for assignment to SObject
+team	62.0,67.0	JgTAccounts:cc	
+teamEdit	62.0,67.0	JgTAccounts:cc	
+tgtLow	62.0,67.0	JgTShares:cc,ccp,inside,pc	Organization+R group+R tgtLow+R
+uMid.GE	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.GG	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.GI	62.0,67.0	JgTRules:inside0	src+R srcIn+R uLow+R uMid+A
+uMid.IC	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.IG	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.IP	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.NO	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.RE	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.RR	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.RS	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.SI	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uMid.SR	62.0,67.0	JgTRules:inside0	uLow+R uMid+A
+uOther	62.0,67.0	JgTShares:cc,ccp,inside,pc	Organization+R group+R tgtLow+R
+uOtherSub	62.0,67.0	JgTShares:inside	Organization+R
+uOtherTop	62.0,67.0	JgTShares:inside	Organization+R group+R tgtLow+R
+uOtherTop.GE	62.0,67.0	JgTRules:inside1	src+E srcIn+E uOther+R
+uOtherTop.GG	62.0,67.0	JgTRules:inside1	src+R srcIn+R uOther+R
+uOtherTop.GI	62.0,67.0	JgTRules:inside1	src+R srcIn+R uOther+R
+uOtherTop.IC	62.0,67.0	JgTRules:inside1	uOther+R
+uOtherTop.IG	62.0,67.0	JgTRules:inside1	plain+R src+R srcIn+R uLow+R uMid+R uOther+R uTop+R
+uOtherTop.IP	62.0,67.0	JgTRules:inside1	uOther+R
+uOtherTop.NO	62.0,67.0	JgTRules:inside1	uOther+R
+uOtherTop.RE	62.0,67.0	JgTRules:inside1	uLow+E uOther+R
+uOtherTop.RR	62.0,67.0	JgTRules:inside1	uLow+R uOther+R
+uOtherTop.RS	62.0,67.0	JgTRules:inside1	uLow+R uOther+R
+uOtherTop.SI	62.0,67.0	JgTRules:inside1	uLow+R uMid+R uOther+R
+uOtherTop.SR	62.0,67.0	JgTRules:inside1	uLow+R uMid+R uOther+R
+uTop.GE	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.GG	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.GI	62.0,67.0	JgTRules:inside0	src+R srcIn+R uLow+R uMid+R uTop+A
+uTop.IC	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.IG	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.IP	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.NO	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.RE	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.RR	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.RS	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.SI	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A
+uTop.SR	62.0,67.0	JgTRules:inside0	uLow+R uMid+R uTop+A

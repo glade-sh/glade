@@ -189,8 +189,8 @@ func implicitCheckboxField(namespace, name string) string {
 }
 
 func implicitCheckboxRemoved(removed Value, object, field string) bool {
-	fields := removed.Map[mapKey(String(object))]
-	for _, value := range fields.Set {
+	fields := removed.Coll.GetMap()[mapKey(String(object))]
+	for _, value := range fields.Coll.GetSet() {
 		if value.Kind == ValueString && strings.EqualFold(value.Text, field) {
 			return true
 		}

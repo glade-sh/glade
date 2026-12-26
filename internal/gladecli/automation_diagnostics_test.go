@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
 func TestRunCheckReportsUnparsableFlowFileAsWarning(t *testing.T) {
@@ -58,31 +56,5 @@ func TestRunCheckAllValidFlowsAddNoAutomationDiagnostics(t *testing.T) {
 	}
 	if strings.Contains(stdout.String(), "GLADEAUTO") {
 		t.Fatalf("stdout = %s", stdout.String())
-	}
-}
-
-func TestAutomationWarningMessagesNameAllDiagnostics(t *testing.T) {
-	root := filepath.Join(string(filepath.Separator), "project")
-	got := automationWarningMessages(root, []diagnostic.Diagnostic{
-		{Severity: diagnostic.Warning, Code: "GLADEAUTO003", Message: "Broken_Flow: flow file could not be loaded and will not run: XML syntax error on line 1: unexpected EOF", File: filepath.Join(root, "flows", "Broken_Flow.flow-meta.xml")},
-		{Severity: diagnostic.Warning, Code: "GLADEAUTO002", Message: "Other: screen node \"S\" is not supported", File: filepath.Join(root, "flows", "Other.flow-meta.xml")},
-		{Severity: diagnostic.Warning, Code: "GLADEAUTO004", Message: "Invalid: unsupported entry condition", File: filepath.Join(root, "flows", "Invalid.flow-meta.xml")},
-	})
-	if len(got) != 3 {
-		t.Fatalf("messages = %#v", got)
-	}
-	if !strings.Contains(got[0], filepath.Join("flows", "Broken_Flow.flow-meta.xml")) || strings.Contains(got[0], root+string(filepath.Separator)) || !strings.Contains(got[0], "XML syntax error") {
-		t.Fatalf("load failure message = %q", got[0])
-	}
-	for i, want := range []string{
-		"GLADEAUTO002: Other: screen node \"S\" is not supported",
-		"GLADEAUTO004: Invalid: unsupported entry condition",
-	} {
-		if !strings.Contains(got[i+1], want) || !strings.Contains(got[i+1], filepath.Join("flows", []string{"Other.flow-meta.xml", "Invalid.flow-meta.xml"}[i])) {
-			t.Fatalf("diagnostic message = %q, want details %q", got[i+1], want)
-		}
-	}
-	if msgs := automationWarningMessages(root, nil); len(msgs) != 0 {
-		t.Fatalf("messages for no diagnostics = %#v", msgs)
 	}
 }

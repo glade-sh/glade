@@ -39,7 +39,7 @@ func TestStandardAPI68PermissionInventoryDescribeCacheIsolation(t *testing.T) {
 	machine.currentMethod = Method{APIVersion: "68.0", SourceContextBound: true}
 	hasField := func() bool {
 		fields := fieldMapGet(t, machine, fieldMapAPI68Wrapper(t, machine, object))
-		_, present := fields.Map[mapKey(String("permissionsworkcalibrationuser"))]
+		_, present := fields.Coll.GetMap()[mapKey(String("permissionsworkcalibrationuser"))]
 		return present
 	}
 

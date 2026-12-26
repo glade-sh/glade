@@ -9,7 +9,7 @@ func TestFlatObjectAliasIndexDistinctPositionsHaveBoundedAllocations(t *testing.
 	for range 256 {
 		row := Object("OwnedFlatRow")
 		row.Fields["name"] = String("owned")
-		root.List = append(root.List, row)
+		root.SetList(append(root.Coll.GetList(), row))
 	}
 	allocations := testing.AllocsPerRun(10, func() {
 		if _, ok := buildFlatObjectAliasIndex(root, nil); !ok {

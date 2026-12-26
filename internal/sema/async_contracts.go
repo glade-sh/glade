@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -72,6 +74,82 @@ func semaAsyncCallMessage(receiverType, method string, argTypes []string) string
 		}
 	}
 	return fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type %s", method, strings.Join(args, ", "), receiver)
+}
+
+// semaJobArgumentMessage refuses a batch or a schedule call whose argument has a
+// type that is known not to be one. System.enqueueJob and
+// System.attachFinalizer take any object and fail when they run.
+// NATIVE the type of a submitted job internal/apextest/testdata/conformance/job-interfaces/compile.tsv, anonymous.tsv isTest, anonymous 50.0, 62.0, 67.0, 68.0
+func semaJobArgumentMessage(receiver, method string, args []ir.Expr, argTypes []string, model *semaTypeMemberView) string {
+	receiver = strings.TrimPrefix(strings.ToLower(receiver), "system.")
+	at, owner, wanted := 0, "System", "Database.Batchable"
+	switch count := len(argTypes); {
+	case receiver == "database" && strings.EqualFold(method, "executeBatch") && (count == 1 || count == 2):
+		owner = "Database"
+	case receiver == "system" && strings.EqualFold(method, "scheduleBatch") && (count == 3 || count == 4):
+	case receiver == "system" && strings.EqualFold(method, "schedule") && count == 3:
+		at, wanted = 2, "Schedulable"
+	default:
+		return ""
+	}
+	if len(args) != len(argTypes) || !semaNeverJob(model, argTypes[at], wanted, args[at].Kind == ir.ExprVariable && !strings.Contains(args[at].Name, ".")) {
+		return ""
+	}
+	return missingMethodText(model, method, argTypes, owner)
+}
+
+// semaNeverJob reports a type whose whole hierarchy is known and does not have
+// the interface. The type of a variable is the declared one; other expressions
+// count only when they give a class of the project.
+func semaNeverJob(model *semaTypeMemberView, typeName, wanted string, variable bool) bool {
+	if typeName == "" || strings.EqualFold(typeName, "null") {
+		return false
+	}
+	switch base, _ := semaGenericBaseAndArgs(typeName); strings.ToLower(base) {
+	case "object", "string", "integer", "sobject", "list", "queueable", "comparable":
+		return variable && !semaProjectTypeShadowsPlatform(model, typeName)
+	case "schedulable":
+		return variable && wanted != "Schedulable" && !semaProjectTypeShadowsPlatform(model, typeName)
+	case "database.batchable":
+		return variable && wanted == "Schedulable"
+	}
+	seen := map[string]bool{}
+	pending := []string{typeName}
+	for len(pending) != 0 {
+		name := pending[0]
+		pending = pending[1:]
+		if seen[normalizeName(name)] {
+			continue
+		}
+		seen[normalizeName(name)] = true
+		if strings.EqualFold(semaCanonicalPlatformAlias(name), wanted) || wanted == "Database.Batchable" && semaDatabaseBatchableInterface(name) {
+			return false
+		}
+		members, _, ok := semaLookupTypeMembers(model, name)
+		if ok && members.sobject {
+			return variable && name == typeName
+		}
+		if !ok || members.platform && name == typeName {
+			return false
+		}
+		if members.platform {
+			// A platform interface beside the wanted one; a platform class
+			// can bring more than its symbol shows.
+			if members.kind != apexast.DeclarationInterface {
+				return false
+			}
+			continue
+		}
+		for _, parent := range append([]string{members.superClass}, members.interfaces...) {
+			if parent != "" && !semaDatabaseBatchableInterface(parent) {
+				parent = resolveNestedTypeName(model, members.name, parent)
+			}
+			if parent != "" {
+				pending = append(pending, parent)
+			}
+		}
+	}
+	return true
 }
 
 func semaFinalizerCallMessage(receiver, method string, argTypes []string, model *semaTypeMemberView) string {

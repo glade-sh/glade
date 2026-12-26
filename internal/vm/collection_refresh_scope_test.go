@@ -9,7 +9,7 @@ func TestCollectionRefreshSkipsUnsharedDescendants(t *testing.T) {
 	rows := List()
 	rows.Type = "List<List<Integer>>"
 	for i := range 32 {
-		rows.List = append(rows.List, List(Int(int64(i))))
+		rows.SetList(append(rows.Coll.GetList(), List(Int(int64(i)))))
 	}
 	owner := Object("Basket")
 	owner.Fields["rows"] = rows
@@ -27,14 +27,14 @@ func TestCollectionRefreshRetainsEscapedDescendant(t *testing.T) {
 	machine := New(nil)
 	before := List(Int(0))
 	after := before
-	after.List = append(append([]Value(nil), before.List...), Int(100))
+	after.SetList(append(append([]Value(nil), before.Coll.GetList()...), Int(100)))
 	owner := Object("Basket")
 	owner.Fields["rows"] = List(after)
 	holder := Object("Holder")
 	holder.Fields["values"] = before
 	scope := map[string]Value{"basket": owner, "holder": holder}
 	machine.propagateUpdatedValueAliases(scope, owner)
-	if got := scope["holder"].Fields["values"].List; len(got) != 2 || got[1].Int != 100 {
+	if got := scope["holder"].Fields["values"].Coll.GetList(); len(got) != 2 || got[1].Int != 100 {
 		t.Fatalf("escaped descendant = %#v; want [0,100]", got)
 	}
 }

@@ -699,6 +699,12 @@ func runReportShowLatest(runsDir string, jsonOut bool, w io.Writer) error {
 	if summary.Errors > 0 {
 		fmt.Fprintf(w, ", %d errors", summary.Errors)
 	}
+	if summary.ExcludedClasses > 0 {
+		fmt.Fprintf(w, ", %d classes or triggers excluded", summary.ExcludedClasses)
+	}
+	if summary.NotRun > 0 {
+		fmt.Fprintf(w, ", %d files not run by Glade", summary.NotRun)
+	}
 	fmt.Fprintln(w)
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Artifacts:")
@@ -2251,6 +2257,9 @@ func watchSummary(result testreport.Run) watch.RunSummary {
 		CompileErrors: s.Errors,
 		Unsupported:   s.Unsupported,
 		PassedAll:     s.OK() && s.Unsupported == 0,
+
+		ExcludedClasses: result.ExcludedClasses,
+		NotRun:          result.NotRun,
 	}
 }
 

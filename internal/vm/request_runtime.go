@@ -109,8 +109,8 @@ func (vm *VM) currentRequestValue() Value {
 func (vm *VM) currentUIRequestValue() Value {
 	request := Object("UIRequest")
 	headers := typedMap("Map<String,String>")
-	headers.Map[mapKey(String("host"))] = String(strings.TrimPrefix(strings.TrimPrefix(vm.salesforceBaseURL(), "https://"), "http://"))
-	headers.MapKeys[mapKey(String("host"))] = String("host")
+	headers.Coll.GetMap()[mapKey(String("host"))] = String(strings.TrimPrefix(strings.TrimPrefix(vm.salesforceBaseURL(), "https://"), "http://"))
+	headers.Coll.GetMapKeys()[mapKey(String("host"))] = String("host")
 	request.Fields["headers"] = headers
 	return request
 }
@@ -591,7 +591,7 @@ func (vm *VM) quickActionDescribeAvailable(args []Value) (Value, error) {
 		result.Fields["label"] = String(firstNonEmptyString(action.Label, action.Name))
 		result.Fields["type"] = String(firstNonEmptyString(action.Type, "Action"))
 		result.Fields["actionenumorid"] = String(action.Name)
-		out.List = append(out.List, result)
+		out.SetList(append(out.Coll.GetList(), result))
 	}
 	return out, nil
 }
@@ -601,7 +601,7 @@ func (vm *VM) quickActionDescribe(args []Value) (Value, error) {
 		return Null, fmt.Errorf("QuickAction.describeQuickActions expects List<String>")
 	}
 	out := typedList("List<QuickAction.DescribeQuickActionResult>")
-	for _, name := range args[0].List {
+	for _, name := range args[0].Coll.GetList() {
 		if name.Kind != ValueString {
 			return Null, fmt.Errorf("QuickAction.describeQuickActions expects List<String>")
 		}
@@ -622,7 +622,7 @@ func (vm *VM) quickActionDescribe(args []Value) (Value, error) {
 		result.Fields["icons"] = typedList("List<Schema.DescribeIconResult>")
 		result.Fields["showquickactionlcheader"] = Bool(false)
 		result.Fields["showquickactionvfheader"] = Bool(false)
-		out.List = append(out.List, result)
+		out.SetList(append(out.Coll.GetList(), result))
 	}
 	return out, nil
 }
@@ -639,11 +639,11 @@ func (vm *VM) quickActionRetrieveTemplates(args []Value) (Value, error) {
 		return Null, fmt.Errorf("QuickAction.retrieveQuickActionTemplates expects List<String> and contextId Id")
 	}
 	out := typedList("List<QuickAction.QuickActionTemplateResult>")
-	for _, name := range args[0].List {
+	for _, name := range args[0].Coll.GetList() {
 		if name.Kind != ValueString {
 			return Null, fmt.Errorf("QuickAction.retrieveQuickActionTemplates expects List<String> and contextId Id")
 		}
-		out.List = append(out.List, vm.quickActionTemplateResult(name.Text, args[1]))
+		out.SetList(append(out.Coll.GetList(), vm.quickActionTemplateResult(name.Text, args[1])))
 	}
 	return out, nil
 }
@@ -675,7 +675,7 @@ func (vm *VM) quickActionPerformMany(args []Value, executionResult *Result) (Val
 		return Null, fmt.Errorf("QuickAction.performQuickActions expects optional Boolean")
 	}
 	out := typedList("List<QuickAction.QuickActionResult>")
-	for _, request := range args[0].List {
+	for _, request := range args[0].Coll.GetList() {
 		if request.Kind != ValueObject {
 			return Null, fmt.Errorf("QuickAction.performQuickActions expects List<QuickActionRequest>")
 		}
@@ -683,7 +683,7 @@ func (vm *VM) quickActionPerformMany(args []Value, executionResult *Result) (Val
 		if err != nil {
 			return Null, err
 		}
-		out.List = append(out.List, value)
+		out.SetList(append(out.Coll.GetList(), value))
 	}
 	return out, nil
 }
@@ -714,7 +714,7 @@ func (vm *VM) quickActionResult(request Value, executionResult *Result) (Value, 
 	result.Fields["errors"] = typedList("List<Database.Error>")
 	ids := typedList("List<Id>")
 	for _, row := range rows {
-		ids.List = append(ids.List, databaseResultIDValue(row.ID))
+		ids.SetList(append(ids.Coll.GetList(), databaseResultIDValue(row.ID)))
 	}
 	result.Fields["ids"] = ids
 	result.Fields["successmessage"] = String("")
@@ -785,7 +785,7 @@ func quickActionDescribeDefaultValues(action storage.QuickActionMetadata) Value 
 		item := Object("QuickAction.DescribeQuickActionDefaultValue")
 		item.Fields["field"] = String(field)
 		item.Fields["defaultvalue"] = String(fieldValue.Value)
-		out.List = append(out.List, item)
+		out.SetList(append(out.Coll.GetList(), item))
 	}
 	return out
 }
@@ -921,8 +921,8 @@ func remoteObjectControllerResult(callee string, args []Value) (Value, error) {
 		"errors":  List(),
 	} {
 		encoded := mapKey(String(key))
-		result.Map[encoded] = value
-		result.MapKeys[encoded] = String(key)
+		result.Coll.GetMap()[encoded] = value
+		result.Coll.GetMapKeys()[encoded] = String(key)
 	}
 	return result, nil
 }
@@ -955,11 +955,11 @@ func (vm *VM) remoteObjectControllerResult(callee string, args []Value, result *
 			values = args[2]
 		}
 		ids := args[1]
-		if len(ids.List) == 0 {
+		if len(ids.Coll.GetList()) == 0 {
 			return remoteObjectControllerFailure(fmt.Sprintf("%s requires at least one Id", callee)), nil
 		}
-		records := make([]Value, 0, len(ids.List))
-		for _, id := range ids.List {
+		records := make([]Value, 0, len(ids.Coll.GetList()))
+		for _, id := range ids.Coll.GetList() {
 			if id.Kind != ValueString {
 				return remoteObjectControllerFailure(fmt.Sprintf("%s expects string Ids", callee)), nil
 			}
@@ -980,8 +980,8 @@ func (vm *VM) remoteObjectControllerResult(callee string, args []Value, result *
 		}
 		return remoteObjectControllerMutationResult(callee, dmlResults), nil
 	case "RemoteObjectController.retrieve":
-		fields := make([]string, 0, len(args[1].List))
-		for _, field := range args[1].List {
+		fields := make([]string, 0, len(args[1].Coll.GetList()))
+		for _, field := range args[1].Coll.GetList() {
 			if field.Kind != ValueString {
 				return remoteObjectControllerFailure("RemoteObjectController.retrieve expects String field names"), nil
 			}
@@ -1033,7 +1033,7 @@ func (vm *VM) remoteObjectControllerResult(callee string, args []Value, result *
 
 func remoteObjectControllerSObject(objectName string, values Value) Value {
 	value := Object(objectName)
-	for key, field := range values.Map {
+	for key, field := range values.Coll.GetMap() {
 		fieldName := mapStoredKey(values, key)
 		value.Fields[fieldName.Text] = field
 		markExplicitSObjectField(&value, fieldName.Text)
@@ -1043,7 +1043,7 @@ func remoteObjectControllerSObject(objectName string, values Value) Value {
 
 func remoteObjectControllerIDs(criteria Value) ([]string, error) {
 	var ids []string
-	for key, value := range criteria.Map {
+	for key, value := range criteria.Coll.GetMap() {
 		name := mapStoredKey(criteria, key)
 		if name.Kind != ValueString {
 			return nil, fmt.Errorf("RemoteObjectController.retrieve criteria only supports Id or ids")
@@ -1058,7 +1058,7 @@ func remoteObjectControllerIDs(criteria Value) ([]string, error) {
 			if value.Kind != ValueList {
 				return nil, fmt.Errorf("RemoteObjectController.retrieve ids criteria requires List<String>")
 			}
-			for _, id := range value.List {
+			for _, id := range value.Coll.GetList() {
 				if id.Kind != ValueString {
 					return nil, fmt.Errorf("RemoteObjectController.retrieve ids criteria requires List<String>")
 				}
@@ -1079,8 +1079,8 @@ func remoteObjectControllerResponse(fields map[string]Value) Value {
 	result := Map()
 	for key, value := range fields {
 		encoded := mapKey(String(key))
-		result.Map[encoded] = value
-		result.MapKeys[encoded] = String(key)
+		result.Coll.GetMap()[encoded] = value
+		result.Coll.GetMapKeys()[encoded] = String(key)
 	}
 	return result
 }

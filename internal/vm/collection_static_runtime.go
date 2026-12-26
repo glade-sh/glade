@@ -17,7 +17,7 @@ func findSObjectInListByID(idValue, records Value) Value {
 	if !ok || id == "" || records.Kind != ValueList {
 		return Null
 	}
-	for _, record := range records.List {
+	for _, record := range records.Coll.GetList() {
 		if record.Kind != ValueObject {
 			continue
 		}

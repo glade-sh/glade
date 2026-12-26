@@ -35,7 +35,7 @@ System.assertEquals('Invalid field Parent for Account', message);
 					// No Apex getter or assertion may receive the record before this check.
 					requireAliasEscaped(t, machine, machine.Globals["original"])
 					checkAliasEscapeMutations(t, machine, func() map[string]Value {
-						return map[string]Value{"Parent": machine.Globals["holders"].List[0].Fields["Parent"]}
+						return map[string]Value{"Parent": machine.Globals["holders"].Coll.GetList()[0].Fields["Parent"]}
 					}, `System.assertEquals(expected, holders[0].Parent.Name);`)
 				})
 			}
@@ -74,7 +74,7 @@ func TestAliasEscapePlatformCacheSharedReferences(t *testing.T) {
 					machine.staticValueRefs, machine.staticValueRefFields = machine.collectStaticValueRefs()
 					executeAliasEscapeProgram(t, machine, tc.mutation)
 					stored = machine.platformCache["cache."+strings.ToLower(scope)+"partition:local.default"]["row"].Value
-					if original.Kind == ValueList && len(stored.List) != 2 {
+					if original.Kind == ValueList && len(stored.Coll.GetList()) != 2 {
 						t.Fatal("cache root kept a stale slice header")
 					}
 					executeAliasEscapeProgram(t, machine, "Object returned="+cache+".get('row'); System.assert(original === returned); "+tc.check)
@@ -148,7 +148,7 @@ System.assertEquals('[1,2,3]',JSON.serialize(((Map<String,Object>)%[1]s.get(new 
 			if err != nil {
 				t.Fatal(err)
 			}
-			if values.List[0].Ref != machine.Globals["original"].Ref {
+			if values.Coll.GetList()[0].Ref != machine.Globals["original"].Ref {
 				t.Fatal("multi-get changed Ref")
 			}
 		})
@@ -193,19 +193,19 @@ func TestAliasEscapePlatformCacheScanSharedReferences(t *testing.T) {
 	partition := cacheSecondaryKeyPartition("feature")
 	machine.cachePutSecondary(partition, "row", original, "secondary")
 	scan := machine.cacheScanResult(machine.cacheSecondaryScan(partition, "", ""), 1)
-	returned := scan.Fields["result"].Map[mapKey(String("row"))]
+	returned := scan.Fields["result"].Coll.GetMap()[mapKey(String("row"))]
 	if returned.Ref != original.Ref {
 		t.Fatal("scan changed Ref")
 	}
 	machine.Globals["returned"] = returned
 	executeAliasEscapeProgram(t, machine, "returned.add(2);")
 	stored, ok := machine.cacheGet(partition, "row")
-	if !ok || len(stored.List) != 2 || stored.Ref != original.Ref {
+	if !ok || len(stored.Coll.GetList()) != 2 || stored.Ref != original.Ref {
 		t.Fatal("scan mutation did not reach the secondary cache root")
 	}
 	executeAliasEscapeProgram(t, machine, "original.add(3);")
 	scan = machine.cacheScanResult(machine.cacheSecondaryScan(partition, "", ""), 1)
-	if got := scan.Fields["result"].Map[mapKey(String("row"))]; len(got.List) != 3 || got.Ref != original.Ref {
+	if got := scan.Fields["result"].Coll.GetMap()[mapKey(String("row"))]; len(got.Coll.GetList()) != 3 || got.Ref != original.Ref {
 		t.Fatal("original mutation did not reach scan")
 	}
 }
@@ -217,7 +217,7 @@ func TestAliasEscapePlatformCacheRootLifecycle(t *testing.T) {
 	machine.staticValueRefs, machine.staticValueRefFields = machine.collectStaticValueRefs()
 	executeAliasEscapeProgram(t, machine, "Cache.Org.put('row',original); child.add(2);")
 	value, ok := machine.cacheGet("cache.orgpartition:local.default", "row")
-	if !ok || len(value.List[0].List) != 2 {
+	if !ok || len(value.Coll.GetList()[0].Coll.GetList()) != 2 {
 		t.Fatal("nested list mutation did not reach cache after warm empty index")
 	}
 	executeAliasEscapeProgram(t, machine, "Cache.Org.put('row',new List<Integer>{3}); child.add(4);")
@@ -232,11 +232,11 @@ func TestAliasEscapePlatformCacheRootLifecycle(t *testing.T) {
 	clone.Globals["copied"] = cloneEntry
 	executeAliasEscapeProgram(t, clone, "copied.add(5);")
 	updated, _ := clone.cacheGet("cache.orgpartition:local.default", "row")
-	if len(updated.List) != 2 {
+	if len(updated.Coll.GetList()) != 2 {
 		t.Fatal("clone reused source cache root index")
 	}
 	value, _ = machine.cacheGet("cache.orgpartition:local.default", "row")
-	if len(value.List) != 1 {
+	if len(value.Coll.GetList()) != 1 {
 		t.Fatal("clone mutated source cache")
 	}
 	executeAliasEscapeProgram(t, machine, "Cache.Org.remove('row');")
@@ -251,7 +251,7 @@ func TestAliasEscapePlatformCacheRootLifecycle(t *testing.T) {
 	machine.Globals["mapChild"] = child
 	executeAliasEscapeProgram(t, machine, "mapChild.put('a',1);")
 	value, _ = machine.cacheGet("cache.orgpartition:local.default", "record")
-	if len(value.Fields["Retained"].Map) != 1 {
+	if len(value.Fields["Retained"].Coll.GetMap()) != 1 {
 		t.Fatal("registry hid cached nested map alias")
 	}
 	machine.fakeNow = machine.fakeNow.Add(2 * 1000000000)
@@ -278,7 +278,7 @@ Cache.Org.put('row',root);
 	machine.Globals = map[string]Value{"leaf": leaf}
 	executeAliasEscapeProgram(t, machine, `leaf.add(2);`)
 	cached, _ := machine.cacheGet(location.ClassName, location.FieldName)
-	if len(cached.List[0].List[0].List) != 2 {
+	if len(cached.Coll.GetList()[0].Coll.GetList()[0].Coll.GetList()) != 2 {
 		t.Fatal("new nested leaf mutation left a stale cached slice header")
 	}
 }
@@ -295,17 +295,17 @@ func TestAliasEscapeJSONConstructorChildren(t *testing.T) {
 		{
 			"list", "List<AliasEscapeChild>", `[{}]`, "AliasEscapeChild original = holder[0];",
 			`System.assertEquals(1, holder.size()); System.assertEquals(expected, holder[0].Name);`,
-			func(v Value) Value { return v.List[0] },
+			func(v Value) Value { return v.Coll.GetList()[0] },
 		},
 		{
 			"set", "Set<AliasEscapeChild>", `[{}]`, "AliasEscapeChild original; for (AliasEscapeChild item : holder) { original = item; }",
 			`System.assertEquals(1, holder.size()); for (AliasEscapeChild item : holder) { System.assertEquals(expected, item.Name); }`,
-			func(v Value) Value { return v.Set[0] },
+			func(v Value) Value { return v.Coll.GetSet()[0] },
 		},
 		{
 			"map", "Map<String,AliasEscapeChild>", `{"row":{}}`, "AliasEscapeChild original = holder.get('row');",
 			`System.assertEquals(1, holder.size()); System.assertEquals(expected, holder.get('row').Name);`,
-			func(v Value) Value { return v.Map[mapKey(String("row"))] },
+			func(v Value) Value { return v.Coll.GetMap()[mapKey(String("row"))] },
 		},
 		{
 			"field", "AliasEscapeEnvelope", `{"Child":{}}`, "AliasEscapeChild original = holder.Child;",

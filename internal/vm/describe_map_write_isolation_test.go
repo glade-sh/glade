@@ -43,8 +43,8 @@ func TestSharedMapKeySetMutationDetachesEveryRemoval(t *testing.T) {
 		t.Run(mutation, func(t *testing.T) {
 			machine := New(nil)
 			original := Map()
-			original.Map[mapKey(String("Account"))] = String("one")
-			original.Map[mapKey(String("Contact"))] = String("two")
+			original.Coll.GetMap()[mapKey(String("Account"))] = String("one")
+			original.Coll.GetMap()[mapKey(String("Contact"))] = String("two")
 			fillDescribeMapStoredKeys(&original)
 			holder := original
 			holder.Ref = newValueRef()
@@ -59,10 +59,10 @@ System.assert(!holder.containsKey('Account'));
 System.assertEquals(holder.size(), alias.size());
 System.assertEquals(holder.size(), keys.size());
 System.assertEquals(holder.size(), keysAlias.size());`)
-			if len(original.Map) != 2 {
+			if len(original.Coll.GetMap()) != 2 {
 				t.Fatal("key-set write changed shared backing")
 			}
-			if got := machine.Globals["holder"]; got.Ref != holder.Ref || sameMapBacking(got.Map, original.Map) {
+			if got := machine.Globals["holder"]; got.Ref != holder.Ref || sameMapBacking(got.Coll.GetMap(), original.Coll.GetMap()) {
 				t.Fatal("key-set write lost holder identity or retained shared backing")
 			}
 		})
@@ -105,15 +105,15 @@ System.assertEquals(Account.SObjectType, Schema.getGlobalDescribe().get('account
 func TestNamespacedDescribeRawHolderWritePreservesNextCall(t *testing.T) {
 	machine := describeShareUnprimedFor(true)
 	first := machine.globalDescribeMapValue()
-	sizeBefore := len(first.Map)
+	sizeBefore := len(first.Coll.GetMap())
 	machine.Globals["first"] = first
 	if _, _, err := machine.callValueMember("first", first, "clear", nil, &Result{}); err != nil {
 		t.Fatal(err)
 	}
-	if len(machine.Globals["first"].Map) != 0 {
+	if len(machine.Globals["first"].Coll.GetMap()) != 0 {
 		t.Fatal("write did not reach its holder")
 	}
-	if len(machine.globalDescribeMapValue().Map) != sizeBefore {
+	if len(machine.globalDescribeMapValue().Coll.GetMap()) != sizeBefore {
 		t.Fatal("raw holder write reached a following call")
 	}
 }

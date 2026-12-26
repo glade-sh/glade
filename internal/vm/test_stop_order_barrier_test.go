@@ -17,8 +17,10 @@ func TestStopOrderBarriersPreserveSubmissionOrder(t *testing.T) {
 	const q, f, b, fault = "System.enqueueJob(new BarrierQ());", "BarrierFuture.go();", "Database.executeBatch(new BarrierBatch());", "Database.executeBatch(new BarrierBatch(), 1);"
 	const sched = "System.schedule('job', '0 0 0 1 1 ? 2099', new BarrierSched());"
 	for _, tc := range []struct{ name, source, want string }{
+		// A batch with a scope of one takes its turn like any other.
+		// NATIVE ../apextest/testdata/conformance/test-failed-jobs/org.tsv FjbMixETest.mix014 mix038 isTest 50.0, 62.0, 67.0, 68.0
+		{"scope of one", s + q + fault + f + e, "f,q,bs,bx,bf"},
 		// Barriers: work no row covers. A Future or a batch phase does not pass one.
-		{"fault batch", s + q + fault + f + e, "q,bs,bx,bf,f"},
 		{"delayed queueable", s + "System.enqueueJob(new BarrierQ(), 1);" + f + e, "f,q"},
 		{"scheduled batch between", s + q + "System.scheduleBatch(new BarrierBatch(), 'batch', 1);" + f + e, "q,f"},
 		{"pre schedulable between", q + sched + s + f + e, "f,q,s"},

@@ -42,7 +42,7 @@ func TestHeapBlobHandleListAndMapRoutes(t *testing.T) {
 			root := List(blob)
 			if route == "map" {
 				root = Map()
-				root.Map["item"] = blob
+				root.Coll.GetMap()["item"] = blob
 			}
 			machine := New(nil)
 			machine.Globals["held"] = root

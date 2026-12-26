@@ -123,7 +123,7 @@ func (vm *VM) samplesOwnFrame(source string) bool {
 // NATIVE suspended frames internal/apextest/testdata/conformance/heap_anonymous_classes/org.tsv:137-181 anonymous 50.0,62.0,66.0-68.0
 func (vm *VM) suspendedHeapFrames() []map[string]Value {
 	if vm.samplesAnonymousHeap() {
-		return vm.scopeStack
+		return vm.suspendedScopes()
 	}
 	if !vm.limitCaps.nativeDefaults || !vm.tracksSavedTestHeapOperands() {
 		return nil
@@ -132,7 +132,7 @@ func (vm *VM) suspendedHeapFrames() []map[string]Value {
 	if n <= 0 || n > len(vm.scopeStack) {
 		return nil
 	}
-	return vm.scopeStack[len(vm.scopeStack)-n:]
+	return vm.suspendedScopes()[len(vm.scopeStack)-n:]
 }
 
 // suspendedHeapSize prices the direct caller a sample counts and the frames below
@@ -525,7 +525,7 @@ func (s *heapVisitSet) countedString(text string) bool {
 // however many maps hold it.
 func (s *heapVisitSet) mapKeySize(owner Value, key string) int {
 	if s != nil && s.nativeValues {
-		if k, ok := owner.MapKeys[key]; ok && k.Kind == ValueString && k.Text != "" && s.visitString(k.Text) {
+		if k, ok := owner.Coll.GetMapKeys()[key]; ok && k.Kind == ValueString && k.Text != "" && s.visitString(k.Text) {
 			return 0
 		}
 	}
@@ -554,11 +554,11 @@ type globalDescribeKeySizeMemo struct {
 // any write, so the same backing with the same key texts keeps its size.
 func (vm *VM) describeMapKeySize(value Value) int {
 	memo := &vm.globalDescribeKeySize
-	keep := isGlobalDescribeMap(value) && value.mapBackingShared && len(value.Map) != 0
+	keep := isGlobalDescribeMap(value) && value.mapBackingShared && len(value.Coll.GetMap()) != 0
 	if vm.heapReadAnew {
 		keep = false
 	}
-	if keep && sameMapBacking(memo.backing, value.Map) && sameMapBacking(memo.keys, value.MapKeys) {
+	if keep && sameMapBacking(memo.backing, value.Coll.GetMap()) && sameMapBacking(memo.keys, value.Coll.GetMapKeys()) {
 		return memo.size
 	}
 	size := 0
@@ -566,7 +566,7 @@ func (vm *VM) describeMapKeySize(value Value) int {
 		size += heapDescribeMapSlotSize + len(key.Text)
 	}
 	if keep {
-		*memo = globalDescribeKeySizeMemo{backing: value.Map, keys: value.MapKeys, size: size}
+		*memo = globalDescribeKeySizeMemo{backing: value.Coll.GetMap(), keys: value.Coll.GetMapKeys(), size: size}
 	}
 	return size
 }
@@ -577,10 +577,10 @@ func (vm *VM) describeMapKeys(value Value) []Value {
 		return globalDescribeKeySetMembers(value, nil)
 	}
 	if keys, ok := vm.sObjectFieldMapCanonicalKeySet(value); ok {
-		return keys.Set
+		return keys.Coll.GetSet()
 	}
-	keys := make([]Value, 0, len(value.Map))
-	for key := range value.Map {
+	keys := make([]Value, 0, len(value.Coll.GetMap()))
+	for key := range value.Coll.GetMap() {
 		keys = append(keys, mapStoredKey(value, key))
 	}
 	return keys

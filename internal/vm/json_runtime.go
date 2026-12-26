@@ -107,39 +107,39 @@ func (w *jsonValueWalker) convert(value Value, suppressObjectNulls bool) any {
 	case ValueString:
 		return jsonStringFromText(value.Text)
 	case ValueList:
-		out := make([]any, 0, len(value.List))
-		for _, item := range value.List {
+		out := make([]any, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			out = append(out, w.convert(item, suppressObjectNulls))
 		}
 		return out
 	case ValueSet:
-		out := make([]any, 0, len(value.Set))
-		for _, item := range value.Set {
+		out := make([]any, 0, len(value.Coll.GetSet()))
+		for _, item := range value.Coll.GetSet() {
 			out = append(out, w.convert(item, suppressObjectNulls))
 		}
 		return out
 	case ValueMap:
-		if len(value.MapOrder) > 0 {
+		if len(value.Coll.GetMapOrder()) > 0 {
 			out := orderedJSONObject{}
 			seen := map[string]bool{}
 			for _, key := range orderedJSONMapKeys(value) {
-				item, ok := value.Map[key]
+				item, ok := value.Coll.GetMap()[key]
 				if !ok || seen[key] {
 					continue
 				}
 				out = append(out, orderedJSONField{name: jsonMapKeyText(mapStoredKey(value, key)), value: w.convert(item, suppressObjectNulls)})
 				seen[key] = true
 			}
-			for _, key := range sortedMapKeys(value.Map) {
+			for _, key := range sortedMapKeys(value.Coll.GetMap()) {
 				if seen[key] {
 					continue
 				}
-				out = append(out, orderedJSONField{name: jsonMapKeyText(mapStoredKey(value, key)), value: w.convert(value.Map[key], suppressObjectNulls)})
+				out = append(out, orderedJSONField{name: jsonMapKeyText(mapStoredKey(value, key)), value: w.convert(value.Coll.GetMap()[key], suppressObjectNulls)})
 			}
 			return out
 		}
-		out := make(map[string]any, len(value.Map))
-		for key, item := range value.Map {
+		out := make(map[string]any, len(value.Coll.GetMap()))
+		for key, item := range value.Coll.GetMap() {
 			out[jsonMapKeyText(mapStoredKey(value, key))] = w.convert(item, suppressObjectNulls)
 		}
 		return out
@@ -183,11 +183,11 @@ func jsonStringFromText(text string) any {
 func jsonValueMayRecurse(value Value) bool {
 	switch value.Kind {
 	case ValueList:
-		return len(value.List) > 0
+		return len(value.Coll.GetList()) > 0
 	case ValueSet:
-		return len(value.Set) > 0
+		return len(value.Coll.GetSet()) > 0
 	case ValueMap:
-		return len(value.Map) > 0
+		return len(value.Coll.GetMap()) > 0
 	case ValueObject:
 		return len(value.Fields) > 0
 	default:
@@ -212,14 +212,14 @@ func jsonSerializationToken(value Value) (jsonSerializationIdentity, bool) {
 	var pointer uintptr
 	switch value.Kind {
 	case ValueList, ValueSet:
-		if value.List != nil {
-			pointer = reflect.ValueOf(value.List).Pointer()
-		} else if value.Set != nil {
-			pointer = reflect.ValueOf(value.Set).Pointer()
+		if value.Coll.GetList() != nil {
+			pointer = reflect.ValueOf(value.Coll.GetList()).Pointer()
+		} else if value.Coll.GetSet() != nil {
+			pointer = reflect.ValueOf(value.Coll.GetSet()).Pointer()
 		}
 	case ValueMap:
-		if value.Map != nil {
-			pointer = reflect.ValueOf(value.Map).Pointer()
+		if value.Coll.GetMap() != nil {
+			pointer = reflect.ValueOf(value.Coll.GetMap()).Pointer()
 		}
 	case ValueObject:
 		if value.Fields != nil {
@@ -243,7 +243,7 @@ func jsonRootMapHasNullKey(value Value) bool {
 	}
 	value = value.currentMapKeySet()
 	for _, key := range [...]string{mapKey(Null), "null:sobject-list-id"} {
-		if _, ok := value.Map[key]; ok && mapStoredKey(value, key).Kind == ValueNull {
+		if _, ok := value.Coll.GetMap()[key]; ok && mapStoredKey(value, key).Kind == ValueNull {
 			return true
 		}
 	}
@@ -337,7 +337,7 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 		if state.active[identity] {
 			panic(jsonConversionFailure{err: vm.jsonCircularReferenceError(value, state)})
 		}
-		if len(value.List) > 0 {
+		if len(value.Coll.GetList()) > 0 {
 			if state.active == nil {
 				state.active = make(map[jsonSerializationIdentity]bool)
 			}
@@ -355,16 +355,16 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 	// reflection and active-table work for these common no-op values.
 	switch value.Kind {
 	case ValueList:
-		if len(value.List) == 0 {
+		if len(value.Coll.GetList()) == 0 {
 			return []any{}
 		}
 	case ValueSet:
-		if len(value.Set) == 0 {
+		if len(value.Coll.GetSet()) == 0 {
 			return []any{}
 		}
 	case ValueMap:
-		if len(value.Map) == 0 {
-			if len(value.MapOrder) > 0 {
+		if len(value.Coll.GetMap()) == 0 {
+			if len(value.Coll.GetMapOrder()) > 0 {
 				return orderedJSONObject{}
 			}
 			return map[string]any{}
@@ -388,8 +388,8 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 	}
 	switch value.Kind {
 	case ValueList:
-		out := make([]any, 0, len(value.List))
-		for index, item := range value.List {
+		out := make([]any, 0, len(value.Coll.GetList()))
+		for index, item := range value.Coll.GetList() {
 			if root {
 				state.rootIndex = index
 			}
@@ -397,8 +397,8 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 		}
 		return out
 	case ValueSet:
-		out := make([]any, 0, len(value.Set))
-		for index, item := range value.Set {
+		out := make([]any, 0, len(value.Coll.GetSet()))
+		for index, item := range value.Coll.GetSet() {
 			if root {
 				state.rootIndex = index
 			}
@@ -406,11 +406,11 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 		}
 		return out
 	case ValueMap:
-		if len(value.MapOrder) > 0 {
+		if len(value.Coll.GetMapOrder()) > 0 {
 			out := orderedJSONObject{}
 			seen := map[string]bool{}
 			for _, key := range orderedJSONMapKeys(value) {
-				item, ok := value.Map[key]
+				item, ok := value.Coll.GetMap()[key]
 				if !ok || seen[key] {
 					continue
 				}
@@ -421,19 +421,19 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 				out = append(out, orderedJSONField{name: name, value: vm.jsonFromValueForSerializeWithState(item, suppressObjectNulls, state)})
 				seen[key] = true
 			}
-			for _, key := range sortedMapKeys(value.Map) {
+			for _, key := range sortedMapKeys(value.Coll.GetMap()) {
 				if seen[key] {
 					continue
 				}
 				if root {
 					state.rootKey = vm.jsonMapKeyText(mapStoredKey(value, key))
 				}
-				out = append(out, orderedJSONField{name: vm.jsonMapKeyText(mapStoredKey(value, key)), value: vm.jsonFromValueForSerializeWithState(value.Map[key], suppressObjectNulls, state)})
+				out = append(out, orderedJSONField{name: vm.jsonMapKeyText(mapStoredKey(value, key)), value: vm.jsonFromValueForSerializeWithState(value.Coll.GetMap()[key], suppressObjectNulls, state)})
 			}
 			return out
 		}
-		out := make(map[string]any, len(value.Map))
-		for key, item := range value.Map {
+		out := make(map[string]any, len(value.Coll.GetMap()))
+		for key, item := range value.Coll.GetMap() {
 			if root {
 				state.rootKey = vm.jsonMapKeyText(mapStoredKey(value, key))
 			}
@@ -448,10 +448,10 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 				status, message, fields := value.Fields["statusCode"], value.Fields["message"], value.Fields["fields"]
 				details := value.Fields["extendedErrorDetails"]
 				if state.rootValue.Kind == ValueList && len(value.Fields) == 4 &&
-					details.Kind == ValueList && len(details.List) == 0 &&
+					details.Kind == ValueList && len(details.Coll.GetList()) == 0 &&
 					status.Text == "FIELD_INTEGRITY_EXCEPTION" &&
-					message.Text == "Every asset needs an account, a contact, or both." && len(fields.List) == 2 &&
-					fields.List[0].Text == "AccountId" && fields.List[1].Text == "ContactId" {
+					message.Text == "Every asset needs an account, a contact, or both." && len(fields.Coll.GetList()) == 2 &&
+					fields.Coll.GetList()[0].Text == "AccountId" && fields.Coll.GetList()[1].Text == "ContactId" {
 					switch vm.jsonCallerAPIVersion() {
 					case "62.0", "67.0", "68.0":
 						return orderedJSONObject{
@@ -870,7 +870,7 @@ type orderedJSONField struct {
 type orderedJSONObject []orderedJSONField
 
 func jsonListKeyIsPrimitive(key Value) bool {
-	for _, item := range key.List {
+	for _, item := range key.Coll.GetList() {
 		switch item.Kind {
 		case ValueNull, ValueString, ValueInt, ValueDecimal, ValueBool:
 		default:
@@ -1060,7 +1060,7 @@ func jsonSObjectFromValue(value Value, suppressObjectNulls bool, convert func(Va
 		if envelope := item.Fields[jsonChildQueryResultField]; item.Kind == ValueList && envelope.Kind == ValueObject {
 			// Queried empty relationships are absent from the serialized
 			// SObject. An explicitly deserialized empty envelope is retained.
-			if item.Fields[jsonQueriedChildRelationshipField].Bool && len(item.List) == 0 {
+			if item.Fields[jsonQueriedChildRelationshipField].Bool && len(item.Coll.GetList()) == 0 {
 				continue
 			}
 			children := orderedJSONObject{}
@@ -1196,7 +1196,7 @@ func jsonSObjectSelectedField(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	flag := selected.Map[mapKey(String(strings.ToLower(field)))]
+	flag := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	return flag.Kind == ValueBool && flag.Bool
 }
 
@@ -1208,7 +1208,7 @@ func isImplicitFalseIsDeleted(value Value, field string, item Value) bool {
 }
 
 func orderedJSONMapKeys(value Value) []string {
-	return reverseMapOrder(value.MapOrder)
+	return reverseMapOrder(value.Coll.GetMapOrder())
 }
 
 func jsonObjectMap(raw any) (map[string]any, bool) {
@@ -1485,11 +1485,11 @@ func decodeJSONUntypedToken(decoder *apexJSONDecoder, source string) (Value, err
 				}
 				completeValueAtEnd, scalarAtEnd = jsonValueAtInputEnd(item, decoder, source)
 				encoded := mapKey(String(key))
-				if _, exists := out.Map[encoded]; !exists {
-					out.MapOrder = append(out.MapOrder, encoded)
+				if _, exists := out.Coll.GetMap()[encoded]; !exists {
+					out.AddMapOrder(encoded)
 				}
-				out.Map[encoded] = item
-				out.MapKeys[encoded] = String(key)
+				out.Coll.GetMap()[encoded] = item
+				out.Coll.GetMapKeys()[encoded] = String(key)
 			}
 			if end, err := decoder.Token(); err != nil {
 				return Null, jsonContainerEOFError(jsonTokenEOFAtInput(err, source, int(decoder.InputOffset())), source, "OBJECT", sawEntry && !completeValueAtEnd, scalarAtEnd)
@@ -1510,7 +1510,7 @@ func decodeJSONUntypedToken(decoder *apexJSONDecoder, source string) (Value, err
 				}
 				sawEntry = true
 				completeValueAtEnd, scalarAtEnd = jsonValueAtInputEnd(item, decoder, source)
-				out.List = append(out.List, item)
+				out.SetList(append(out.Coll.GetList(), item))
 			}
 			if end, err := decoder.Token(); err != nil {
 				return Null, jsonContainerEOFError(jsonTokenEOFAtInput(err, source, int(decoder.InputOffset())), source, "ARRAY", sawEntry && !completeValueAtEnd, scalarAtEnd)
@@ -2047,18 +2047,18 @@ func valueFromJSON(raw any) Value {
 	case map[string]any:
 		out := Map()
 		for key, item := range v {
-			out.Map[mapKey(String(key))] = valueFromJSON(item)
+			out.Coll.GetMap()[mapKey(String(key))] = valueFromJSON(item)
 		}
 		return out
 	case orderedJSONObject:
 		out := Map()
 		for _, field := range v {
 			encoded := mapKey(String(field.name))
-			if _, exists := out.Map[encoded]; !exists {
-				out.MapOrder = append(out.MapOrder, encoded)
+			if _, exists := out.Coll.GetMap()[encoded]; !exists {
+				out.AddMapOrder(encoded)
 			}
-			out.Map[encoded] = valueFromJSON(field.value)
-			out.MapKeys[encoded] = String(field.name)
+			out.Coll.GetMap()[encoded] = valueFromJSON(field.value)
+			out.Coll.GetMapKeys()[encoded] = String(field.name)
 		}
 		return out
 	default:
@@ -2201,7 +2201,7 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 				return Null, err
 			}
 			vm.markCollectionRefsEscaped(value)
-			out.List = append(out.List, value)
+			out.SetList(append(out.Coll.GetList(), value))
 		}
 		return out, nil
 	}
@@ -2222,9 +2222,9 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 			if err != nil {
 				return Null, err
 			}
-			if !containsValue(out.Set, value) {
+			if !containsValue(out.Coll.GetSet(), value) {
 				vm.markCollectionRefsEscaped(value)
-				out.Set = append(out.Set, value)
+				out.SetSet(append(out.Coll.GetSet(), value))
 			}
 		}
 		return out, nil
@@ -2257,12 +2257,12 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 				return Null, err
 			}
 			encodedKey := vm.mapKey(keyValue)
-			if _, exists := out.Map[encodedKey]; !exists {
-				out.MapOrder = append(out.MapOrder, encodedKey)
+			if _, exists := out.Coll.GetMap()[encodedKey]; !exists {
+				out.AddMapOrder(encodedKey)
 			}
 			vm.markCollectionRefsEscaped(keyValue, value)
-			out.Map[encodedKey] = value
-			out.MapKeys[encodedKey] = keyValue
+			out.Coll.GetMap()[encodedKey] = value
+			out.Coll.GetMapKeys()[encodedKey] = keyValue
 		}
 		return out, nil
 	}
@@ -2347,8 +2347,19 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 			objectFields = append(objectFields, byName[key])
 		}
 	}
+	jsonClass, _ := vm.lookupClass(typeName)
+	inheritsFields := obj.classInstance && jsonClass.SuperClass != ""
 	for _, inputField := range objectFields {
 		key, item := inputField.name, inputField.value
+		if inheritsFields {
+			// Setting an inherited field is the first use of its superclass.
+			// NATIVE apextest/testdata/conformance/static-superclass-order/org.tsv StoFormsTest.json jsonWho isTest 50.0, 62.0, 67.0, 68.0
+			if _, owner, declared := vm.lookupField(typeName, key); declared {
+				if err := vm.ensureClassInitialized(owner); err != nil {
+					return Null, err
+				}
+			}
+		}
 		if input.root {
 			if handled, err := vm.skipJSONHeaderNullField(typeName, key, item); handled || err != nil {
 				if err != nil {

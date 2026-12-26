@@ -422,7 +422,7 @@ func (vm *VM) customDataGetInstance(objectName string, definition storage.Object
 		if kind == "custom setting" && strings.EqualFold(definition.Metadata["customSettingsType"], "List") {
 			// A null name selects the first record through API 41. Beginning
 			// with API 42 the same lookup returns null, even with seeded rows.
-			major, known := apexversion.Major(storage.NormalizeRESTAPIVersion(vm.currentMethod.APIVersion))
+			major, known := apexversion.Major(storage.NormalizeRESTAPIVersion(vm.currentMethod.savedAPIVersion()))
 			if !known || major >= 42 {
 				return storage.Record{}, false, nil
 			}

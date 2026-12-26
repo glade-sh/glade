@@ -233,18 +233,18 @@ func soqlJSONPaths(paths, selected []string) []string {
 func (p *soqlRowPlan) marker(object string) Value {
 	value := Map()
 	value.Type = "Map<String,Boolean>"
-	value.Map[mapKey(String("object"))] = String(object)
-	value.MapKeys[mapKey(String("object"))] = String("object")
-	value.Map[mapKey(String("id"))] = Bool(true)
-	value.MapKeys[mapKey(String("id"))] = String("id")
+	value.Coll.GetMap()[mapKey(String("object"))] = String(object)
+	value.Coll.GetMapKeys()[mapKey(String("object"))] = String("object")
+	value.Coll.GetMap()[mapKey(String("id"))] = Bool(true)
+	value.Coll.GetMapKeys()[mapKey(String("id"))] = String("id")
 	for _, name := range p.fields {
 		name = strings.ToLower(name)
-		value.Map[mapKey(String(name))] = Bool(true)
-		value.MapKeys[mapKey(String(name))] = String(name)
+		value.Coll.GetMap()[mapKey(String(name))] = Bool(true)
+		value.Coll.GetMapKeys()[mapKey(String(name))] = String(name)
 	}
-	value.MapOrder = make([]string, len(p.markerOrder))
+	value.SetMapOrder(make([]string, len(p.markerOrder)))
 	for i, key := range p.markerOrder {
-		value.MapOrder[i] = strings.Clone(key)
+		value.Coll.GetMapOrder()[i] = strings.Clone(key)
 	}
 	return value
 }

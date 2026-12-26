@@ -10,7 +10,7 @@ import (
 // as SObject, including empty and null-placeholder lists. The value remains a
 // whole list; no element matching, stub-provider or assignment behavior changes.
 func (vm *VM) source37RecordListScalarInstance(value Value, target string) bool {
-	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
+	major, known := apexversion.Major(vm.currentMethod.savedAPIVersion())
 	if !known || major != 37 || value.Kind != ValueList || !strings.EqualFold(value.Static, "Object") || !strings.EqualFold(target, "SObject") {
 		return false
 	}

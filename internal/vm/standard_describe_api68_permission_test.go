@@ -44,7 +44,7 @@ func TestStandardAPI68NamedFieldPermissionTransition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	values := desc.Fields["picklistValues"].List
+	values := desc.Fields["picklistValues"].Coll.GetList()
 	if len(values) != 1 || values[0].Fields["value"].Text != "Pickup" || values[0].Fields["label"].Text != "Pick Up" || !values[0].Fields["active"].Bool || values[0].Fields["defaultValue"].Bool {
 		t.Fatalf("RequestType picklist = %v, want active non-default Pickup / Pick Up", values)
 	}

@@ -36,9 +36,17 @@ func TestLookupOverflowCandidateProject(t *testing.T) {
 					writeFile(t, filepath.Join(base, "objects/Account/fields", file.Name()), string(body))
 				}
 				run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"LookupOverflowRegression"}, NoDiskCache: true})
-				if summary := run.Summary(); summary.Total != 6 || summary.Passed != 6 {
+				if summary := run.Summary(); summary.Total != 6 || summary.Passed != 5 {
 					data, _ := json.Marshal(run)
 					t.Fatalf("synthetic candidate regression: %s", data)
+				}
+				// The class is saved at 46.0 and runs at 50.0. The describe order from
+				// 50.0 on puts Zeta among the first four, so the candidate fails, as it
+				// does for a class saved at any version of the window.
+				for _, c := range run.Suites[0].Cases {
+					if (c.Problem != nil) != (c.MethodName == "declaredTraversalCandidate") {
+						t.Errorf("%s: %+v", c.MethodName, c.Problem)
+					}
 				}
 			})
 		}

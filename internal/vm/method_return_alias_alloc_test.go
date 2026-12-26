@@ -5,6 +5,8 @@ package vm
 import "testing"
 
 func TestMethodReturnAliasBookkeepingAvoidsEagerSliceAllocation(t *testing.T) {
+	// The budgets are for the product, not for the check that the package tests run.
+	defer SetSharedCollectionVerification(false)()
 	noTargetProgram, err := CompileAnonymous(`Integer localValue = 1;`)
 	if err != nil {
 		t.Fatal(err)
@@ -43,10 +45,10 @@ func TestMethodReturnAliasBookkeepingAvoidsEagerSliceAllocation(t *testing.T) {
 		if alias.Ref != value.Ref || alias.Kind != ValueMap || alias.Type != value.Type {
 			t.Fatal("method return lost the caller's map alias identity or type")
 		}
-		if item := alias.Map[resultKey]; item.Kind != ValueString || item.Text != "same-reference" {
+		if item := alias.Coll.GetMap()[resultKey]; item.Kind != ValueString || item.Text != "same-reference" {
 			t.Fatal("method return lost the caller's map mutation")
 		}
-		if len(alias.MapOrder) != 1 || alias.MapOrder[0] != resultKey {
+		if len(alias.Coll.GetMapOrder()) != 1 || alias.Coll.GetMapOrder()[0] != resultKey {
 			t.Fatal("method return did not refresh the caller's map insertion order")
 		}
 	})

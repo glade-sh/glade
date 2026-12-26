@@ -951,19 +951,19 @@ func coerceCollectionValue(typeName string, value Value) (Value, error) {
 		if !ok {
 			return value, nil
 		}
-		if strings.EqualFold(elementType, "SObject") && len(value.List) == 0 {
+		if strings.EqualFold(elementType, "SObject") && len(value.Coll.GetList()) == 0 {
 			if runtimeElementType, ok := collectionElementType(value.Runtime); ok && !collectionElementCarriesSObjectType(runtimeElementType) {
 				value.Runtime = ""
 			}
 			value.Static = typeName
 			return value, nil
 		}
-		for i, item := range value.List {
+		for i, item := range value.Coll.GetList() {
 			coerced, err := coerceAssignable(elementType, item)
 			if err != nil {
 				return Null, err
 			}
-			value.List[i] = coerced
+			value.Coll.GetList()[i] = coerced
 		}
 	case ValueSet:
 		elementType, ok := collectionElementType(typeName)

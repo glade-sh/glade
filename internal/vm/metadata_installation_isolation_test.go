@@ -19,7 +19,7 @@ func TestMetadataInstallationDiscardsOwnedDescribeValues(t *testing.T) {
 					machine := describeShareClone(base, template)
 					raw := machine.schemaGlobalDescribe()
 					key := mapKey(String("Account"))
-					token := raw.Map[key]
+					token := raw.Coll.GetMap()[key]
 					if token.Fields == nil {
 						t.Fatal("missing control token")
 					}
@@ -33,7 +33,7 @@ func TestMetadataInstallationDiscardsOwnedDescribeValues(t *testing.T) {
 					if !ok {
 						t.Fatal("missing field map")
 					}
-					field := fields.Map[mapKey(String("name"))]
+					field := fields.Coll.GetMap()[mapKey(String("name"))]
 					field.Fields["field"] = String("Id")
 					org := template.CloneRuntimeOrg()
 					switch route {

@@ -81,7 +81,7 @@ func TestOrderManagementHistoricalObjectAvailability(t *testing.T) {
 					"PendingOrderSummary":    tc.pendingOrder,
 					"UserLocationAssignment": tc.userLocation,
 				} {
-					_, described := machine.schemaGlobalDescribe().Map[mapKey(String(strings.ToLower(name)))]
+					_, described := machine.schemaGlobalDescribe().Coll.GetMap()[mapKey(String(strings.ToLower(name)))]
 					typed := machine.typeForName("", "Schema."+name, false).Kind != ValueNull
 					if described != want || typed != want {
 						t.Errorf("API %s %s describe=%t type=%t want=%t", tc.api, name, described, typed, want)

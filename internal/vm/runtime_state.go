@@ -68,6 +68,25 @@ type VM struct {
 	typeContextEpoch   uint64
 	storesSinceCopy    map[uint64]int // verify mode, see copiesContents
 	recordCopies       recordCopyWalk // scratch space of recordsShareFields
+	// boundFrames holds one frame per depth of bound bodies; see bound.go.
+	// boundOwn keeps the bodies bound for a registry that is not frozen.
+	boundFrames []*bframe
+	// boundTop is the innermost running bound frame.
+	boundTop *bframe
+	// boundLearn watches which Apex method the dispatch of a bound call reaches.
+	boundLearn *blearn
+	// boundMade watches how the interpreter constructs an object, boundWatch
+	// which accessor it runs for a read (verify mode only).
+	boundMade  *bmade
+	boundWatch *bwatch
+	boundDepth int
+	boundOwn   map[bunitKey]*bunit
+	boundPool  bpool // for boundOwn
+	// callees keeps what a direct entry needs of a method; see bound_direct.go.
+	callees           map[bcalleeKey]*bcallee
+	scratchCallerMemo scratchCallerMemo
+	// boundVerified counts the kept answers a verify mode has looked at.
+	boundVerified int
 	// collectionHashDepth counts active nested collectionHashCode calls.
 	collectionHashDepth int
 	// collectionHashActive records the first depth of each active collection.
@@ -104,6 +123,9 @@ type VM struct {
 	// OrderedGroupFields enables describe-order grouping diagnostics for value
 	// queries in the API 68.0 Tooling GET anonymous body.
 	OrderedGroupFields bool
+	// AnonymousSavedAPIVersion is the endpoint version of an anonymous body
+	// below the execution floor, for the rules that read a saved version.
+	AnonymousSavedAPIVersion string
 	// userModeSingleRecord marks the field check of single-record user-mode DML.
 	userModeSingleRecord bool
 	// userModeGenericList marks the field check of a List<SObject> input.
@@ -135,6 +157,7 @@ type VM struct {
 	callSite               callSite
 	siteChoices            map[*ir.Expr]*siteChoice
 	enclosingStatics       map[enclosingStaticKey]enclosingStatic
+	receiverTypes          map[receiverKey]string
 	Classes                map[string]Class
 	classLookup            map[string]Class
 	frozenClassLookup      *frozenClassLookup
@@ -425,9 +448,6 @@ type VM struct {
 	currentQueueableDelaySet     bool
 	queueableDuplicateSignatures map[string]string
 	currentFinalizer             Value
-	// queueableBodyFailureRetained marks a Queueable body error with no
-	// finalizer, for the native post-stopTest status projection.
-	queueableBodyFailureRetained bool
 	// success callbacks expose SYSTEM_MODE reads as their captured user.
 	// The dispatch scope restores this ID; nested runAs users do not inherit it.
 	eventPublishReadUserID string
@@ -560,6 +580,7 @@ type VM struct {
 	apexJSONRead    bool
 	triggerGlobals  map[string]Value
 	triggerTypes    map[string]string // declared types of the variables in triggerGlobals
+	triggerHidden   triggerHidden
 	cryptoRandomSeq uint64
 	// uuidRandomReader is a per-VM test seam; nil selects crypto/rand.Reader.
 	uuidRandomReader io.Reader
@@ -580,6 +601,8 @@ type VM struct {
 	// partnerLeadShares is present only during a read-only record pass.
 	partnerLeadShares *partnerLeadShareIndex
 	caseShares        *caseShareLookup
+	// grantingShareRows keeps the shares of a table until it is written.
+	grantingShareRows map[string]grantingShareRows
 	// recordAccess is present only during a read-only record pass.
 	recordAccess *recordAccessPass
 	// The first User.LocaleSidKey describe in a transaction fixes its source API.
@@ -688,6 +711,7 @@ type VM struct {
 	collectionMutationRefSeq   map[uint64]uint64
 	collectionMutationRefFloor uint64
 	collectionMutationSeq      uint64
+	publishedChanges           uint64
 	escapedCollectionLatest    map[uint64]escapedCollectionMutation
 	// escapedCollectionLatestSeq is the newest sequence in escapedCollectionLatest.
 	escapedCollectionLatestSeq  uint64
@@ -993,6 +1017,9 @@ type StackFrame struct {
 	Column int
 	// trimmedLines counts the blank lines before the first text of File.
 	trimmedLines int
+	// triggerMethod marks a method that a trigger declares. The frame of the
+	// trigger itself follows it.
+	triggerMethod bool
 }
 
 type RuntimeError struct {
@@ -1278,6 +1305,7 @@ type callFrame struct {
 	APIVersion          string
 	SharingMode         string
 	trigger             bool // The frame is a trigger body.
+	triggerMethod       bool // The frame is a method that a trigger declares.
 
 	invocableFlowOutput *invocableFlowOutputObservation
 }
@@ -1310,7 +1338,6 @@ type TestContext struct {
 	FlowPublishedEvents      []storage.Record
 	PlatformEventRetries     map[string]int
 	PlatformEventPublishes   int
-	PlatformEventStartIndex  int
 	ChangeDataCaptureEnabled bool
 	changeJournal            []changeDataCaptureEntry
 	changeSavepoints         map[string][]changeDataCaptureEntry
@@ -1341,6 +1368,9 @@ type TestContext struct {
 
 	// jobRunAsUser is the runAs user of the job that runs now.
 	jobRunAsUser Value
+	// jobRunAsDepth is the part of RunAsDepth that such a job adds after its
+	// block has closed (enterRunAsJob).
+	jobRunAsDepth int
 	// asyncCallbacks counts the callbacks of jobs that the test has run.
 	asyncCallbacks int
 	// settingUp marks the end of @TestSetup, which runs its jobs.
@@ -1443,6 +1473,7 @@ type batchResumeState struct {
 	scope          []Value
 	locatorStart   bool
 	statefulObject Value
+	workerIDs      []string
 	finishOnly     bool
 }
 
@@ -1469,7 +1500,7 @@ type Trigger struct {
 	SavedAPIVersion string `json:",omitempty"`
 	Program         ir.Program
 	// LocalMethods are declarations separated from the executable trigger body.
-	// Keys are case-folded. An empty method reserves an unsupported declaration.
+	// TriggerMethodKey gives the key of each overload.
 	LocalMethods map[string]Method
 	File         string
 	Line         int
@@ -2343,11 +2374,11 @@ func staticFieldValueMayMutate(field Field) bool {
 		return true
 	}
 	return field.Value.Fields != nil ||
-		field.Value.Map != nil ||
-		field.Value.MapKeys != nil ||
-		field.Value.MapOrder != nil ||
-		field.Value.List != nil ||
-		field.Value.Set != nil
+		field.Value.Coll.GetMap() != nil ||
+		field.Value.Coll.GetMapKeys() != nil ||
+		field.Value.Coll.GetMapOrder() != nil ||
+		field.Value.Coll.GetList() != nil ||
+		field.Value.Coll.GetSet() != nil
 }
 
 func copyClass(class Class) Class {
@@ -3261,8 +3292,8 @@ func (vm *VM) invokeFlowActionBatch(action storage.FlowAction, requests []dml.Fl
 				continue
 			}
 			value := Null
-			if returned.Kind == ValueList && i < len(returned.List) {
-				value = returned.List[i]
+			if returned.Kind == ValueList && i < len(returned.Coll.GetList()) {
+				value = returned.Coll.GetList()[i]
 			}
 			if output, convertErr := storageValueFromVM(value); convertErr == nil {
 				request.Context.Output(output)
@@ -3271,11 +3302,11 @@ func (vm *VM) invokeFlowActionBatch(action storage.FlowAction, requests []dml.Fl
 	}
 	if err == nil && (returned.Kind == ValueList || returned.Kind == ValueNull) {
 		for i, request := range requests {
-			if request.Context.OutputFields == nil || returned.Kind != ValueList || i >= len(returned.List) || returned.List[i].Kind != ValueObject {
+			if request.Context.OutputFields == nil || returned.Kind != ValueList || i >= len(returned.Coll.GetList()) || returned.Coll.GetList()[i].Kind != ValueObject {
 				continue
 			}
-			fields := make(map[string]storage.Value, len(returned.List[i].Fields))
-			for name, field := range returned.List[i].Fields {
+			fields := make(map[string]storage.Value, len(returned.Coll.GetList()[i].Fields))
+			for name, field := range returned.Coll.GetList()[i].Fields {
 				if converted, convertErr := storageValueFromVM(field); convertErr == nil {
 					fields[strings.ToLower(name)] = converted
 				}
@@ -3793,7 +3824,7 @@ func (vm *VM) applySaveAutomation(insertSize int, engine *dml.Engine, records, o
 	engine.InvocableFlowRecordsCreator = func(records []storage.Record) ([]dml.Result, error) {
 		list := typedList("List<SObject>")
 		for _, record := range records {
-			list.List = append(list.List, flowRecordDMLValue(record))
+			list.SetList(append(list.Coll.GetList(), flowRecordDMLValue(record)))
 		}
 		return vm.applyDML("insert", list, false, "", options, result)
 	}
@@ -3845,7 +3876,7 @@ func (vm *VM) saveFlowCreates(engine *dml.Engine, batches [][]dml.FlowCreateRow,
 		}
 		list := typedList("List<SObject>")
 		for _, row := range batch {
-			list.List = append(list.List, flowRecordDMLValue(row.Record))
+			list.SetList(append(list.Coll.GetList(), flowRecordDMLValue(row.Record)))
 		}
 		var results []dml.Result
 		err := engine.WithSharedIDSequences(func() (err error) {
@@ -4416,7 +4447,7 @@ func flowRefireCapturedTriggerFailure(completeInsert bool, failures []dml.Result
 	err := rowDMLException("insert", results, nil)
 	if thrown, ok := err.(*apexThrowError); ok {
 		values := thrown.value.Fields["__dmlErrors"]
-		for _, row := range values.List {
+		for _, row := range values.Coll.GetList() {
 			row.Fields["fieldTokens"] = Null
 		}
 	}
@@ -4715,6 +4746,15 @@ func (vm *VM) defaultOrgUserRecord() (storage.Record, bool) {
 }
 
 func (vm *VM) ResetStatics() error {
+	vm.resetStaticVariables()
+	vm.ResetApexPageState()
+	// Each drained callback is a new transaction with its own first describe.
+	vm.userLocaleDescribePinned = false
+	return nil
+}
+
+// resetStaticVariables makes the next use of every class run its static code.
+func (vm *VM) resetStaticVariables() {
 	for className, class := range vm.classEntriesNoLazy() {
 		if len(class.StaticFields) == 0 {
 			continue
@@ -4730,10 +4770,6 @@ func (vm *VM) ResetStatics() error {
 	vm.staticInitState = nil
 	vm.staticFailures = nil
 	vm.rerunFinalStatics = nil
-	vm.ResetApexPageState()
-	// Each drained callback is a new transaction with its own first describe.
-	vm.userLocaleDescribePinned = false
-	return nil
 }
 
 func (vm *VM) markStaticInitializationUninitialized(class Class) {

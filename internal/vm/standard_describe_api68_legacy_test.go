@@ -21,7 +21,7 @@ func TestStandardAPI68NewObjectPreservesLegacyFieldWithoutProvenance(t *testing.
 	machine.SetOrg(&org)
 	machine.currentMethod = Method{APIVersion: "68.0", SourceContextBound: true}
 	fields := fieldMapGet(t, machine, fieldMapAPI68Wrapper(t, machine, "AssociatedLocationHistory"))
-	if _, ok := fields.Map[mapKey(String(strings.ToLower("Division")))]; !ok {
+	if _, ok := fields.Coll.GetMap()[mapKey(String(strings.ToLower("Division")))]; !ok {
 		t.Fatal("legacy field was dropped without provenance")
 	}
 }

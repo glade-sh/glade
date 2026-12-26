@@ -27,10 +27,10 @@ func (vm *VM) webServiceCalloutBeginInvoke(args []Value, result *Result) (Value,
 	if args[4].Kind != ValueList {
 		return Null, unsupportedCallError("WebServiceCallout.beginInvoke option type")
 	}
-	if len(args[4].List) != 7 {
-		return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid info with length %d", len(args[4].List)))
+	if len(args[4].Coll.GetList()) != 7 {
+		return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid info with length %d", len(args[4].Coll.GetList())))
 	}
-	for _, option := range args[4].List {
+	for _, option := range args[4].Coll.GetList() {
 		if option.Kind != ValueString {
 			return Null, unsupportedCallError("WebServiceCallout.beginInvoke non-String option")
 		}
@@ -84,9 +84,9 @@ func (vm *VM) webServiceCalloutBeginInvoke(args []Value, result *Result) (Value,
 		return Null, unsupportedCallError("WebServiceCallout.beginInvoke future construction")
 	}
 	future.Fields[webServiceFutureLabelField] = label
-	future.Fields[webServiceFutureResponseType] = args[4].List[6]
-	future.Fields[webServiceFutureResponseNamespace] = args[4].List[4]
-	future.Fields[webServiceFutureResponseName] = args[4].List[5]
+	future.Fields[webServiceFutureResponseType] = args[4].Coll.GetList()[6]
+	future.Fields[webServiceFutureResponseNamespace] = args[4].Coll.GetList()[4]
+	future.Fields[webServiceFutureResponseName] = args[4].Coll.GetList()[5]
 	return future, nil
 }
 
@@ -169,16 +169,16 @@ func (vm *VM) webServiceStringResponseFields(response Value, namespace string) (
 		return value, found
 	}
 	schema, found := read("apex_schema_type_info")
-	if !found || schema.Kind != ValueList || len(schema.List) != 3 || schema.List[0].Kind != ValueString || schema.List[0].Text != namespace ||
-		schema.List[1].Kind != ValueString || schema.List[1].Text != "true" || schema.List[2].Kind != ValueString || schema.List[2].Text != "false" {
+	if !found || schema.Kind != ValueList || len(schema.Coll.GetList()) != 3 || schema.Coll.GetList()[0].Kind != ValueString || schema.Coll.GetList()[0].Text != namespace ||
+		schema.Coll.GetList()[1].Kind != ValueString || schema.Coll.GetList()[1].Text != "true" || schema.Coll.GetList()[2].Kind != ValueString || schema.Coll.GetList()[2].Text != "false" {
 		return unsupported()
 	}
 	order, found := read("field_order_type_info")
-	if !found || order.Kind != ValueList || len(order.List) == 0 {
+	if !found || order.Kind != ValueList || len(order.Coll.GetList()) == 0 {
 		return unsupported()
 	}
-	fields := make(map[xml.Name]string, len(order.List))
-	for _, item := range order.List {
+	fields := make(map[xml.Name]string, len(order.Coll.GetList()))
+	for _, item := range order.Coll.GetList() {
 		if item.Kind != ValueString || item.Text == "" {
 			return unsupported()
 		}
@@ -192,19 +192,19 @@ func (vm *VM) webServiceStringResponseFields(response Value, namespace string) (
 			return unsupported()
 		}
 		info, found := read(item.Text + "_type_info")
-		if !found || info.Kind != ValueList || len(info.List) != 6 {
+		if !found || info.Kind != ValueList || len(info.Coll.GetList()) != 6 {
 			return unsupported()
 		}
-		for _, part := range info.List {
+		for _, part := range info.Coll.GetList() {
 			if part.Kind != ValueString {
 				return unsupported()
 			}
 		}
-		if info.List[0].Text == "" || info.List[1].Text != namespace || info.List[2].Text != "xsd:string" ||
-			info.List[3].Text != "0" || info.List[4].Text != "1" || info.List[5].Text != "false" {
+		if info.Coll.GetList()[0].Text == "" || info.Coll.GetList()[1].Text != namespace || info.Coll.GetList()[2].Text != "xsd:string" ||
+			info.Coll.GetList()[3].Text != "0" || info.Coll.GetList()[4].Text != "1" || info.Coll.GetList()[5].Text != "false" {
 			return unsupported()
 		}
-		name := xml.Name{Space: info.List[1].Text, Local: info.List[0].Text}
+		name := xml.Name{Space: info.Coll.GetList()[1].Text, Local: info.Coll.GetList()[0].Text}
 		if _, duplicate := fields[name]; duplicate {
 			return unsupported()
 		}

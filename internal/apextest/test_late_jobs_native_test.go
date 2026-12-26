@@ -1,10 +1,13 @@
 package apextest
 
 import (
+	"errors"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -15,7 +18,29 @@ import (
 //
 // NATIVE jobs at the end of a test testdata/conformance/test-late-jobs/org.tsv isTest 50.0, 57.0-60.0, 62.0, 67.0, 68.0
 func TestLateJobsNativeConformance(t *testing.T) {
-	dir := filepath.Join("testdata", "conformance", "test-late-jobs")
+	// The answers of LjeAutoTest are the same in an org with Sites.
+	nativeJobRows{set: "test-late-jobs", versions: 8, sites: "LjeAutoTest."}.check(t)
+}
+
+// nativeJobRows is a capture whose tests report through their outcome.
+type nativeJobRows struct {
+	set      string
+	versions int    // how many API versions org.tsv has
+	sites    string // tests that run in an org with Sites too
+	ends     string // random forms that run at the first and the last version only
+	same     func(outcome string) string
+}
+
+// check runs the project of the capture at each version of its org.tsv and
+// compares what every test reports. Answers that differ in what same drops
+// count as equal. gaps.tsv lists what Glade answers elsewhere.
+func (rows nativeJobRows) check(t *testing.T) {
+	t.Helper()
+	dir := filepath.Join("testdata", "conformance", rows.set)
+	same := rows.same
+	if same == nil {
+		same = func(outcome string) string { return outcome }
+	}
 	lines := func(name string) []string {
 		raw, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil {
@@ -40,18 +65,25 @@ func TestLateJobsNativeConformance(t *testing.T) {
 			gaps[cells[0]+"@"+api] = cells[2]
 		}
 	}
-	if len(native) != 8 {
+	if len(native) != rows.versions {
 		t.Fatalf("org.tsv has %d API versions", len(native))
 	}
 	exception := regexp.MustCompile(`^Fail (?:System\.\w+|(?:\w+\.)?\w*Exception): `)
-	// The answers of LjeAutoTest are the same in an org with Sites.
-	sites := map[string]string{}
-	for id, message := range native["67.0"] {
-		if strings.HasPrefix(id, "LjeAutoTest.") {
-			sites[id] = message
+	if rows.sites != "" {
+		sites := map[string]string{}
+		for id, message := range native["67.0"] {
+			if strings.HasPrefix(id, rows.sites) {
+				sites[id] = message
+			}
+		}
+		native["sites"] = sites
+	}
+	if rows.ends != "" {
+		apis := slices.Sorted(maps.Keys(native))
+		for _, api := range apis[1 : len(apis)-1] {
+			maps.DeleteFunc(native[api], func(id, _ string) bool { return strings.HasPrefix(id, rows.ends) })
 		}
 	}
-	native["sites"] = sites
 	for name, want := range native {
 		t.Run(name, func(t *testing.T) {
 			api := name
@@ -65,8 +97,23 @@ func TestLateJobsNativeConformance(t *testing.T) {
 				writeFile(t, filepath.Join(root, "config", "project-scratch-def.json"), `{"edition":"Developer","features":["EnableSetPasswordInApi","Sites"]}`)
 			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
+			// classes.txt holds many small classes in place of a project.
+			if raw, err := os.ReadFile(filepath.Join(dir, "classes.txt")); err == nil {
+				for _, class := range strings.Split(string(raw), "=== ")[1:] {
+					name, text, _ := strings.Cut(class, "\n")
+					if strings.HasSuffix(name, "Test") && !classes[name] {
+						continue
+					}
+					path := filepath.Join(root, "force-app", "main", "default", "classes", name+".cls")
+					writeFile(t, path, text)
+					writeFile(t, path+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
+				}
+			}
 			source := filepath.Join(dir, "project")
 			if err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
+				if errors.Is(err, fs.ErrNotExist) && path == source {
+					return nil
+				}
 				if err != nil || entry.IsDir() {
 					return err
 				}
@@ -105,11 +152,12 @@ func TestLateJobsNativeConformance(t *testing.T) {
 					if c.Problem != nil {
 						got = "Fail " + strings.ReplaceAll(c.Problem.Message, "\n", `\n`)
 					}
+					message, got = same(message), same(got)
 					gap, declared := gaps[id+"@"+name]
 					if declared && got == message {
 						t.Errorf("%s: Glade now matches the native answer; remove it from gaps.tsv", id)
 					}
-					if got != message && !(declared && got == gap) {
+					if got != message && !(declared && got == same(gap)) {
 						t.Errorf("%s: native %q; Glade %q", id, message, got)
 					}
 				}

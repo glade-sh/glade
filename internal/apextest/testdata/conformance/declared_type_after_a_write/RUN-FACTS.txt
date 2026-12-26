@@ -1,0 +1,10 @@
+capture: declared_type_after_a_write, 2026-12-24
+apis: 50.0 62.0 67.0 68.0; classes and tests saved at the version in org.tsv, read back from ApexClass
+orgs: two; each test run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest
+outcome: the message of the failed assertion, one labelled line per case
+wish: W57
+VOrderTest, HolderTest: every word or letter is the parameter type that was chosen for an object read from one place
+VTest: 43 calls, each with an object made in the holder (Fresh), in a local (Local) or in an Object variable (Object); before the call and after each of three turns
+gaps.tsv: the answers of Glade 0.5.1 that differ; (rows): the test ended before its rows were there

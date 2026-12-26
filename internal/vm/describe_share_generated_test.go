@@ -51,7 +51,7 @@ func (g *generatedDescribeTest) keeps(machine int, field string, describe Value)
 	var refs []uint64
 	for _, name := range slices.Sorted(maps.Keys(describe.Fields)) {
 		refs = append(refs, describe.Fields[name].Ref)
-		for _, item := range describe.Fields[name].List {
+		for _, item := range describe.Fields[name].Coll.GetList() {
 			refs = append(refs, item.Ref)
 		}
 	}
@@ -186,7 +186,7 @@ func (g *generatedDescribeTest) step(r *rand.Rand) string {
 			field, collection = "Owner__c", "referenceTo"
 		}
 		g.both("change "+collection+" of "+field, func(machine *VM) {
-			if list := generatedDescribe(machine, "Widget__c", field).Fields[collection].List; len(list) > 0 {
+			if list := generatedDescribe(machine, "Widget__c", field).Fields[collection].Coll.GetList(); len(list) > 0 {
 				list[0] = Null
 			}
 		})

@@ -107,7 +107,7 @@ func TestVersionedPermissionQueryReplacesInferredField(t *testing.T) {
 					}
 
 					rows, err := machine.executeSOQLQuery("SELECT "+field+" FROM PermissionSet WHERE Id = '"+sample+"' AND "+field+" = false", &Result{})
-					if err != nil || len(rows.List) != 1 || rows.List[0].Fields[field].Kind != ValueBool || rows.List[0].Fields[field].Bool {
+					if err != nil || len(rows.Coll.GetList()) != 1 || rows.Coll.GetList()[0].Fields[field].Kind != ValueBool || rows.Coll.GetList()[0].Fields[field].Bool {
 						t.Errorf("filtered unset checkbox: rows = %v, err = %v", rows, err)
 					}
 					ordering := []string{inferred}

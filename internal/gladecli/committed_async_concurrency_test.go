@@ -22,8 +22,8 @@ func testExecConcurrentCallback(t *testing.T, reject bool) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"68.0","packageDirectories":[{"path":"force-app","default":true}]}`)
 	class := filepath.Join(root, "force-app/main/default/classes/ConcurrentQueue.cls")
-	writeTestFile(t, class, `public class ConcurrentQueue implements Queueable, Schedulable {
-		public void execute(SchedulableContext c) {}
+	writeTestFile(t, class, `public class ConcurrentQueue implements Queueable {
+		public class Timer implements Schedulable { public void execute(SchedulableContext c) {} }
 		public void execute(QueueableContext c) {
 			System.debug('Queueable reached barrier');
 			insert new Account(Name='Concurrent callback');
@@ -43,7 +43,7 @@ func testExecConcurrentCallback(t *testing.T, reject bool) {
 	go func() {
 		defer close(done)
 		callbackErr = runExecWithProjectLoader(ctx, args(`
-			System.schedule('Reserved', '0 0 0 1 1 ? 2099', new ConcurrentQueue());
+			System.schedule('Reserved', '0 0 0 1 1 ? 2099', new ConcurrentQueue.Timer());
 			Id submitted = System.enqueueJob(new ConcurrentQueue());
 			insert new Account(Name='Concurrent submission', Description=submitted);
 		`), io.Discard, io.Discard, loadExecProject, func(event vm.DebugEvent) {
@@ -68,7 +68,7 @@ func testExecConcurrentCallback(t *testing.T, reject bool) {
 	const assertReserved = `
 		System.assertEquals(1, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name='Reserved' AND State='WAITING']);
 		try {
-			System.schedule('Reserved', '0 0 0 1 1 ? 2099', new ConcurrentQueue());
+			System.schedule('Reserved', '0 0 0 1 1 ? 2099', new ConcurrentQueue.Timer());
 			System.assert(false, 'duplicate schedule accepted');
 		} catch (System.AsyncException e) {
 			System.assert(e.getMessage().contains('already scheduled for execution'));

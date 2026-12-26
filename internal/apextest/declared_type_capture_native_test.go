@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -61,6 +62,9 @@ func TestChildRowsRunAsAndCopiesKeepExactGaps(t *testing.T) {
 
 func compareWithExactGaps(t *testing.T, captures []string) {
 	t.Helper()
+	// The gaps are the interpreter's. TestBoundTierAnswersTheCaptures has the
+	// answers of the bound tier.
+	defer vm.SetBoundTier(false)()
 	for _, behavior := range captures {
 		t.Run(behavior, func(capture *testing.T) {
 			t := capture
@@ -104,6 +108,10 @@ func compareWithExactGaps(t *testing.T, captures []string) {
 						check(t, cite, id, api, declaredTypeRefusal(t, dir, api, id), native)
 						return
 					}
+					if row.fields["route"] == "saved" {
+						check(t, cite, id, api, declaredTypeSaved(t, dir, api, id, files[id]), native)
+						return
+					}
 					f := fixtures[api]
 					if f == nil {
 						// The project outlives the row that loads it.
@@ -141,6 +149,9 @@ func declaredTypeMethods(t *testing.T, f *routeRowsFixture, cite, id, api, nativ
 func declaredTypeAnonymous(f *routeRowsFixture, file string) string {
 	f.t.Helper()
 	prepared, err := PrepareAnonymousSource(f.anonymousSource(file), f.index, f.api)
+	if refusal := (*AnonymousDeclarationAnalysisError)(nil); errors.As(err, &refusal) {
+		return routeRowsDiagnosticText(refusal.Diagnostic)
+	}
 	if err != nil {
 		return err.Error()
 	}
@@ -165,6 +176,25 @@ func declaredTypeAnonymous(f *routeRowsFixture, file string) string {
 		return api68RuntimeErrorText(err)
 	}
 	return strings.Join(result.Debug, ";")
+}
+
+// declaredTypeSaved saves saved/<id>.cls and answers "Class: message", or
+// what the anonymous file prints that uses the class.
+func declaredTypeSaved(t *testing.T, dir, api, id, file string) string {
+	t.Helper()
+	body, err := os.ReadFile(filepath.Join(dir, "saved", id+".cls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := newRouteRowsFixture(t, dir, api, func(root string) {
+		path := filepath.Join(root, "force-app", "main", "default", "classes", id+".cls")
+		writeFile(t, path, string(body))
+		writeFile(t, path+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
+	})
+	if errs := f.projectErrors(); len(errs) > 0 {
+		return id + ": " + routeRowsDiagnosticText(errs[0])
+	}
+	return declaredTypeAnonymous(f, file)
 }
 
 // declaredTypeAdd puts one refused test class and the class it is named after

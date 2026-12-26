@@ -1,0 +1,7 @@
+capture: work that flows leave in a test: asynchronous path, scheduled path in the past, soon, in the future and without a date, a paused interview, an interview that waits for an event
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0 of the classes; flows at 62.0
+route: istest. None: no startTest. Start: after startTest. Pre: before startTest. Left: after stopTest. Stop: stopTest runs. A schedule reports at the end of the test, after every other job
+org: two disposable scratch orgs with the same answers; both deleted after the run
+org.tsv: steps in order | jobs, interviews and records that the last step sees
+gaps.tsv: what Glade answers where it still differs: it stores no FlowInterview row for a paused interview

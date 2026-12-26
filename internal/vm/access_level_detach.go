@@ -42,15 +42,15 @@ func detachAccessLevelsShared(value *Value, seen map[uint64]bool, copies map[uin
 		detachAccessLevelsShared(&field, seen, copies)
 		value.Fields[name] = field
 	}
-	for i := range value.List {
-		detachAccessLevelsShared(&value.List[i], seen, copies)
+	for i := range value.Coll.GetList() {
+		detachAccessLevelsShared(&value.Coll.GetList()[i], seen, copies)
 	}
-	for i := range value.Set {
-		detachAccessLevelsShared(&value.Set[i], seen, copies)
+	for i := range value.Coll.GetSet() {
+		detachAccessLevelsShared(&value.Coll.GetSet()[i], seen, copies)
 	}
-	for key, item := range value.Map {
+	for key, item := range value.Coll.GetMap() {
 		detachAccessLevelsShared(&item, seen, copies)
-		value.Map[key] = item
+		value.Coll.GetMap()[key] = item
 	}
 }
 

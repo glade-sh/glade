@@ -97,9 +97,7 @@ func (vm *VM) deliverPublishedEventGroup(records []storage.Record, result *Resul
 			return err
 		}
 	}
-	hasFlow := slices.ContainsFunc(definition.FlowRules, func(rule storage.FlowRule) bool {
-		return rule.Active && strings.EqualFold(strings.TrimSpace(rule.TriggerType), "PlatformEvent")
-	})
+	hasFlow := hasPlatformEventFlow(definition)
 	if !hasFlow && (!afterCommit || len(triggers) == 0) {
 		return nil
 	}
@@ -223,6 +221,13 @@ func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *
 	return nil
 }
 
+// hasPlatformEventFlow reports an active Flow that starts with the event.
+func hasPlatformEventFlow(definition storage.ObjectDefinition) bool {
+	return slices.ContainsFunc(definition.FlowRules, func(rule storage.FlowRule) bool {
+		return rule.Active && strings.EqualFold(strings.TrimSpace(rule.TriggerType), "PlatformEvent")
+	})
+}
+
 func platformEventTestFlowFirstVersion(apiVersion string) bool {
 	switch apiVersion {
 	case "50.0", "52.0", "53.0", "54.0", "56.0", "58.0", "62.0", "66.0", "67.0":
@@ -240,6 +245,14 @@ func (vm *VM) applyTestPlatformEventFlows(records []storage.Record, result *Resu
 		previousRoute := vm.platformEventSubscriberRoute
 		vm.platformEventSubscriberRoute = testPlatformEventCompanion
 		defer func() { vm.platformEventSubscriberRoute = previousRoute }()
+	}
+	if len(records) > 0 && vm.Org != nil {
+		if name, ok := storage.ResolveObjectName(*vm.Org, records[0].Object); ok && hasPlatformEventFlow(vm.Org.Objects[name].Definition) {
+			// The Flow starts with fresh static variables, and the test goes on
+			// with what the Flow has left. A trigger shares those of the test.
+			// NATIVE apextest/testdata/conformance/flow-event-statics/org.tsv isTest 50.0, 62.0, 67.0, 68.0
+			vm.resetStaticVariables()
+		}
 	}
 	defer vm.withInterviewJournal()()
 	engine := vm.newDeferredAutomationDMLEngine(result)
@@ -491,7 +504,7 @@ func (vm *VM) setEventSubscriberJobContext(job *AsyncJob) {
 	// test method enqueues Batch Apex as the test runner through API 58.
 	// The batch still uses the explicit delivery field permissions.
 	events := vm.triggerGlobals["Trigger.new"]
-	customChangeEvent := events.Kind == ValueList && len(events.List) > 0 && hasSuffixFold(events.List[0].Type, "__ChangeEvent")
+	customChangeEvent := events.Kind == ValueList && len(events.Coll.GetList()) > 0 && hasSuffixFold(events.Coll.GetList()[0].Type, "__ChangeEvent")
 	legacyBatch := job.Kind == "BatchApex" && test != nil && test.Started && !test.Stopped &&
 		test.RunAsDepth == 0 && vm.currentAsyncKind == "" && (vm.eventBusTriggerContext != nil || customChangeEvent) &&
 		vm.platformEventSubscriberRoute == explicitTestPlatformEventSubscriber &&

@@ -15,7 +15,7 @@ func (vm *VM) caseLeadEmailHeaderInsert(records, options Value) (dml.Options, bo
 	}
 	items := []Value{records}
 	if records.Kind == ValueList {
-		items = records.List
+		items = records.Coll.GetList()
 	}
 	if len(items) == 0 {
 		return dml.Options{}, false, nil

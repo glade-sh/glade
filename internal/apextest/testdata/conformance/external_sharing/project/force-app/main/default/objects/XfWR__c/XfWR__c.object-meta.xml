@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>XfWR</label><pluralLabel>XfWRs</pluralLabel><nameField><label>Name</label><type>Text</type></nameField><deploymentStatus>Deployed</deploymentStatus><enableSearch>true</enableSearch><externalSharingModel>Read</externalSharingModel><sharingModel>ReadWrite</sharingModel></CustomObject>

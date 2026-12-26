@@ -9,12 +9,12 @@ import (
 func dataWeaveContactResultRows(n int) (Value, dataweave.TypedValue) {
 	rows := List(make([]Value, n)...)
 	source := dataweave.TypedValue{Kind: "list", Elements: make([]dataweave.TypedValue, n)}
-	for i := range rows.List {
+	for i := range rows.Coll.GetList() {
 		row := Object("Contact")
 		row.Fields["Email"] = Null
 		row.Fields["FirstName"] = String("River")
 		row.Fields["LastName"] = String("Jones")
-		rows.List[i] = row
+		rows.Coll.GetList()[i] = row
 		source.Elements[i] = dataweave.TypedValue{Kind: "object", Type: "Contact", Fields: []dataweave.TypedField{
 			{Name: "FirstName"}, {Name: "LastName"}, {Name: "Email"},
 		}}

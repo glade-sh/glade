@@ -5,4 +5,4 @@ routes: istest (trg: called from a trigger, top: from the top level of a trigger
 org: two disposable scratch orgs per request with the same answers; all deleted after the run
 org.tsv: outcomes as returned; the id of a created record is replaced by "created"
 gaps.tsv: rows that Glade does not match yet, with the reason
-callers, trigger-methods, trigger-methods-more, compile-sources.tsv: the sources of the rows. The rows "methods" (trigger-methods-more) use shapes of trigger methods that Glade refuses as unsupported; they have no test yet.
+callers, trigger-methods, trigger-methods-more, compile-sources.tsv: the sources of the rows.

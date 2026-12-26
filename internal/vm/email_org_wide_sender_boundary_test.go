@@ -100,10 +100,10 @@ func TestSendEmailOrgWideSenderUncapturedOverloadsMatchMain(t *testing.T) {
 			if err != nil {
 				t.Fatalf("missing sender differs from main: %v", err)
 			}
-			if len(want.List) != 1 || !want.List[0].Fields["success"].Bool || len(want.List[0].Fields["errors"].List) != 0 {
+			if len(want.Coll.GetList()) != 1 || !want.Coll.GetList()[0].Fields["success"].Bool || len(want.Coll.GetList()[0].Fields["errors"].Coll.GetList()) != 0 {
 				t.Fatal("main control did not succeed without errors")
 			}
-			if len(got.List) != 1 || !got.List[0].Fields["success"].Bool || len(got.List[0].Fields["errors"].List) != 0 {
+			if len(got.Coll.GetList()) != 1 || !got.Coll.GetList()[0].Fields["success"].Bool || len(got.Coll.GetList()[0].Fields["errors"].Coll.GetList()) != 0 {
 				t.Fatal("missing sender differs from main control")
 			}
 		})
@@ -198,11 +198,11 @@ func TestSendEmailSenderCatalogNeighbors(t *testing.T) {
 			}
 			message.Fields["orgWideEmailAddressId"] = String("0D2000000000001")
 			got, err := machine.sendEmail([]Value{List(message), Bool(false)}, &Result{})
-			if err != nil || len(got.List) != 1 {
+			if err != nil || len(got.Coll.GetList()) != 1 {
 				t.Fatalf("unexpected send result: %v (%v)", got, err)
 			}
-			result := got.List[0]
-			errors := result.Fields["errors"].List
+			result := got.Coll.GetList()[0]
+			errors := result.Fields["errors"].Coll.GetList()
 			if tc.api == "68.0" {
 				if result.Fields["success"].Bool || len(errors) != 1 || errors[0].Fields["statusCode"].Text != "INVALID_CROSS_REFERENCE_KEY" {
 					t.Fatalf("expected missing sender error: %v", result)

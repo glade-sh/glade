@@ -28,7 +28,7 @@ func validProjectCMSTopicArgs(args []Value) bool {
 			if arg.Type != "" && !strings.EqualFold(elementType, "String") && !strings.EqualFold(elementType, "System.String") {
 				return false
 			}
-			for _, topic := range arg.List {
+			for _, topic := range arg.Coll.GetList() {
 				if topic.Kind != ValueString && topic.Kind != ValueNull {
 					return false
 				}

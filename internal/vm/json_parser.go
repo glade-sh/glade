@@ -800,7 +800,7 @@ func (tokens jsonParserTokenList) len() int {
 	if tokens.value.Type == jsonParserPackedType {
 		return int(tokens.value.Int)
 	}
-	return len(tokens.value.List)
+	return len(tokens.value.Coll.GetList())
 }
 
 func (tokens jsonParserTokenList) kindAt(index int64) string {
@@ -816,7 +816,7 @@ func (tokens jsonParserTokenList) kindAt(index int64) string {
 
 func (tokens jsonParserTokenList) at(index int64) Value {
 	if tokens.value.Type != jsonParserPackedType {
-		return tokens.value.List[index]
+		return tokens.value.Coll.GetList()[index]
 	}
 	var token jsonParserCompactToken
 	if tokens.value.Text == "" {
@@ -867,7 +867,7 @@ func jsonParserMaterializedTokens(receiver Value) Value {
 			values[i] = tokens.at(int64(i))
 		}
 	}
-	return Value{Kind: ValueList, List: values, Ref: tokens.value.Ref}
+	return Value{Kind: ValueList, Coll: NewColl(Coll{List: values}), Ref: tokens.value.Ref}
 }
 
 func jsonParserMaterializedView(value Value) Value {

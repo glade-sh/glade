@@ -47,7 +47,7 @@ func TestPermissionTokenDescribeCacheIsolatesSavedRoutes(t *testing.T) {
 			machine := savedPermissionTestMachine(t, "50.0")
 			machine.SetOrg(&org)
 			fields := machine.describeSObjectValue(tc.object, object.Definition).Fields["fields"].Fields["map"].currentMapKeySet()
-			if _, present := fields.Map[mapKey(String(field))]; present != tc.configured {
+			if _, present := fields.Coll.GetMap()[mapKey(String(field))]; present != tc.configured {
 				t.Errorf("describe map contains %s = %t, want %t", field, present, tc.configured)
 			}
 			for _, class := range tc.classes {
@@ -116,10 +116,10 @@ func TestDeveloperPermissionInventoryWithLegacyMetadata(t *testing.T) {
 				machine := savedPermissionTestMachine(t, "67.0")
 				machine.SetOrg(&org)
 				fields := machine.describeSObjectValue(name, object.Definition).Fields["fields"].Fields["map"].currentMapKeySet()
-				if _, present := fields.Map[mapKey(String(headless))]; present != (variant == "configured") {
+				if _, present := fields.Coll.GetMap()[mapKey(String(headless))]; present != (variant == "configured") {
 					t.Errorf("%s membership = %t for %s metadata", headless, present, variant)
 				}
-				if _, present := fields.Map[mapKey(String(bundlingPermissionField))]; !present {
+				if _, present := fields.Coll.GetMap()[mapKey(String(bundlingPermissionField))]; !present {
 					t.Errorf("API 67 inventory omits %s", bundlingPermissionField)
 				}
 			})

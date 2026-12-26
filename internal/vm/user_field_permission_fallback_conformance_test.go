@@ -89,11 +89,11 @@ func TestUserFieldPermissionFallbackConformance(t *testing.T) {
 			}
 			compare := func(label string, value Value, want []bool) {
 				t.Helper()
-				if value.Kind != ValueList || len(value.List) != len(want) {
+				if value.Kind != ValueList || len(value.Coll.GetList()) != len(want) {
 					t.Fatalf("%s result is not the captured boolean list", label)
 				}
 				for i, expected := range want {
-					if got := value.List[i]; got.Kind != ValueBool || got.Bool != expected {
+					if got := value.Coll.GetList()[i]; got.Kind != ValueBool || got.Bool != expected {
 						t.Errorf("%s facet %d = %v; native %v", label, i, got, expected)
 					}
 				}

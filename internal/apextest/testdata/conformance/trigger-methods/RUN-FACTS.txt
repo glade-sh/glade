@@ -1,0 +1,12 @@
+capture: which members a trigger may declare, what its methods, blocks, nested types and properties do, and which lines count for coverage
+captured: 2026-12-24 UTC
+apis: 50.0, 62.0, 67.0, 68.0; class and trigger versions read back
+routes: istest (org.tsv), metadata deploy (compile.tsv, first error of each file with line and column), Tooling API runTestsSynchronous (coverage.tsv)
+org: two disposable Developer scratch orgs per request with the same answers at every version; all deleted after the run
+org.tsv: the message of the assertion in TmdTest.go; every form is a trigger on Account in run/
+compile.tsv: "compiled", or line:column and the text; compile-sources.tsv holds the files, with \n for a line end
+compile.tsv, Tmk*.cls: classes that name the trigger TmcOutsideHost from outside
+coverage.tsv: at 50.0, 62.0 and 67.0 the response has no line numbers, so only their count is known where a line is not covered
+gaps.tsv: rows that Glade does not match yet: accepted (Glade compiles what native refuses), refused (Glade refuses what native compiles), text (both refuse, another text or position)
+left out: the form retId, whose source holds a record id; a global class in a trigger, which ends in an internal error of the compiler
+hidden-types.tsv: the triggers EsT* (statements) and EsU* (the same in a method) of errorSetCases in error_sets_test.go; T is the hidden type, NAME the trigger; two orgs with the same answers, 2026-12-25 UTC

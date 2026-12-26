@@ -45,17 +45,8 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 		defer vm.enterHeapStaticCall(callee, args)()
 		heapCall = vm.heapCheck.staticCall
 	}
-	if locals := vm.currentMethod.triggerLocalMethods; len(locals) != 0 {
-		if method, declared := locals[strings.ToLower(callee)]; declared {
-			if method.Name == "" || !vm.triggerGlobals["Trigger.isBefore"].Bool || !vm.triggerGlobals["Trigger.isInsert"].Bool ||
-				len(namedArgs) != 0 || !vm.methodApplicable(&method, args) {
-				return Null, unsupportedCallError("trigger-local method " + callee)
-			}
-			vm.markRootCollectionRefsEscaped(args...)
-			method.SavedAPIVersion = vm.currentMethod.SavedAPIVersion
-			method.triggerLocalMethods = locals
-			return vm.callMethod(method, args, result)
-		}
+	if value, handled, err := vm.callTriggerLocalMethod(callee, args, namedArgs, result); handled {
+		return value, err
 	}
 	if local, ok := vm.anonymousLocalCallee(callee); ok {
 		callee = local
@@ -463,6 +454,12 @@ platformStaticCall:
 		vm.dynamicSOQLBindRoute = callee
 		defer func() { vm.dynamicSOQLBindRoute = previousBindRoute }()
 	}
+	return vm.platformStaticMember(callee, args, namedArgs, iterationType, result, receiverFault)
+}
+
+// platformStaticMember runs a platform static under its canonical name.
+// receiverFault is thrown when there is none: see callMember.
+func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[string]Value, iterationType string, result *Result, receiverFault error) (Value, error) {
 	if handled, err := numericSlotStaticCall(callee, args); handled {
 		return Null, err
 	}
@@ -679,7 +676,7 @@ platformStaticCall:
 		if count, ok := aggregateCount(value); ok {
 			return count, nil
 		}
-		return Int(int64(len(value.List))), nil
+		return Int(int64(len(value.Coll.GetList()))), nil
 	case "Database.countQueryWithBinds":
 		if len(args) != 3 {
 			return Null, fmt.Errorf("Database.countQueryWithBinds expects query String, bind Map, and AccessLevel")
@@ -710,7 +707,7 @@ platformStaticCall:
 		if count, ok := aggregateCount(value); ok {
 			return count, nil
 		}
-		return Int(int64(len(value.List))), nil
+		return Int(int64(len(value.Coll.GetList()))), nil
 	case "Database.getQueryLocator":
 		if len(args) != 1 && len(args) != 2 {
 			return Null, fmt.Errorf("Database.getQueryLocator expects query String or inline SOQL and optional AccessLevel")
@@ -1158,8 +1155,8 @@ platformStaticCall:
 			if !vm.versionedOrgLimitVisible(name.Text) {
 				continue
 			}
-			out.Map[mapKey(name)] = limit
-			out.MapKeys[mapKey(name)] = name
+			out.Coll.GetMap()[mapKey(name)] = limit
+			out.Coll.GetMapKeys()[mapKey(name)] = name
 		}
 		return out, nil
 	case "String.valueOf":
@@ -1269,7 +1266,7 @@ platformStaticCall:
 			return Null, fmt.Errorf("String.format expects format String and List arguments")
 		}
 		pattern := vm.resolveLabelMergeExpressions(args[0].Text)
-		formatted, err := formatStringWithQuoteMode(pattern, args[1].List, func(value Value) (string, error) {
+		formatted, err := formatStringWithQuoteMode(pattern, args[1].Coll.GetList(), func(value Value) (string, error) {
 			return vm.stubNamespaceExpressionText(value, result)
 		}, legacyQuoteSpans)
 		if err != nil {
@@ -2557,8 +2554,8 @@ platformStaticCall:
 		if vm.Org == nil {
 			return Null, fmt.Errorf("Schema.describeSObjects requires org state")
 		}
-		describes := make([]Value, 0, len(args[0].List))
-		for _, item := range args[0].List {
+		describes := make([]Value, 0, len(args[0].Coll.GetList()))
+		for _, item := range args[0].Coll.GetList() {
 			objectName, err := vm.schemaDescribeObjectName(item)
 			if err != nil {
 				return Null, err
@@ -2640,7 +2637,7 @@ platformStaticCall:
 		if len(args) != 1 || args[0].Kind != ValueList {
 			return Null, fmt.Errorf("Schema.describeDataCategoryGroups expects List<String>")
 		}
-		for _, item := range args[0].List {
+		for _, item := range args[0].Coll.GetList() {
 			if err := vm.validateDataCategorySObject(item); err != nil {
 				return Null, err
 			}
@@ -2648,7 +2645,7 @@ platformStaticCall:
 		describes := vm.schemaDescribeDataCategoryGroups(args[0])
 		appendTraceLazy(result, "apex.describe.dataCategoryGroups", "apex.describe", func() map[string]any {
 			return vm.traceDescribeArgs("describeDataCategoryGroups", map[string]any{
-				"count": len(describes.List),
+				"count": len(describes.Coll.GetList()),
 			})
 		})
 		return describes, nil
@@ -2659,7 +2656,7 @@ platformStaticCall:
 		if len(args) != 2 || args[0].Kind != ValueList || args[1].Kind != ValueBool {
 			return Null, fmt.Errorf("Schema.describeDataCategoryGroupStructures expects List<Schema.DataCategoryGroupSobjectTypePair> and Boolean")
 		}
-		for _, pair := range args[0].List {
+		for _, pair := range args[0].Coll.GetList() {
 			if pair.Kind == ValueNull {
 				// Salesforce fails this request at its SOAP boundary.
 				return Null, newExceptionError("System.NullPointerException", "Data category pair cannot be null")
@@ -2671,7 +2668,7 @@ platformStaticCall:
 		describes := vm.schemaDescribeDataCategoryGroupStructures(args[0], args[1].Bool)
 		appendTraceLazy(result, "apex.describe.dataCategoryGroupStructures", "apex.describe", func() map[string]any {
 			return vm.traceDescribeArgs("describeDataCategoryGroupStructures", map[string]any{
-				"count": len(describes.List),
+				"count": len(describes.Coll.GetList()),
 			})
 		})
 		return describes, nil
@@ -2999,9 +2996,9 @@ platformStaticCall:
 			"SessionSecurityLevel", "SourceIp", "LoginSubType", "LoginType", "UserType",
 			"SessionType", "Username", "UsersId",
 		} {
-			session.Map[mapKey(String(key))] = Null
+			session.Coll.GetMap()[mapKey(String(key))] = Null
 		}
-		session.Map[mapKey(String("SessionId"))] = String("local-session")
+		session.Coll.GetMap()[mapKey(String("SessionId"))] = String("local-session")
 		return session, nil
 	case "Auth.AuthConfiguration.getAuthProviderSsoUrl":
 		if len(args) != 3 {
@@ -3183,11 +3180,11 @@ platformStaticCall:
 		}
 		record := storage.Record{Object: eventName, Fields: make(map[string]storage.Value)}
 		for _, rawKey := range orderedValueMapKeys(args[1]) {
-			keyValue := args[1].MapKeys[rawKey]
+			keyValue := args[1].Coll.GetMapKeys()[rawKey]
 			if keyValue.Kind != ValueString {
 				return Null, fmt.Errorf("eventbus.TestEventService.publishEvent expects string payload keys")
 			}
-			value, err := storageValueFromVM(args[1].Map[rawKey])
+			value, err := storageValueFromVM(args[1].Coll.GetMap()[rawKey])
 			if err != nil {
 				return Null, fmt.Errorf("%s.%s: %w", eventName, keyValue.Text, err)
 			}
@@ -3403,13 +3400,13 @@ platformStaticCall:
 		if strings.HasSuffix(callee, ".setMockRows") {
 			vm.sfsqlqueryRows = nil
 		}
-		vm.sfsqlqueryRows = append(vm.sfsqlqueryRows, cloneValue(args[0]).List...)
+		vm.sfsqlqueryRows = append(vm.sfsqlqueryRows, cloneValue(args[0]).Coll.GetList()...)
 		return Null, nil
 	case "sfsqlquery.SqlTester.setMockMetadata":
 		if len(args) != 1 || args[0].Kind != ValueList {
 			return Null, fmt.Errorf("sfsqlquery.SqlTester.setMockMetadata expects List<ConnectApi.QuerySqlMetadataItem>")
 		}
-		vm.sfsqlqueryMetadata = append([]Value(nil), cloneValue(args[0]).List...)
+		vm.sfsqlqueryMetadata = append([]Value(nil), cloneValue(args[0]).Coll.GetList()...)
 		return Null, nil
 	case "sfsqlquery.SqlTester.isRunningTest":
 		if len(args) != 0 {
@@ -3429,7 +3426,7 @@ platformStaticCall:
 		}
 		order := typedList("List<Id>")
 		order.nativeListMembership = true
-		order.List = append(order.List, vm.testContext.FlexQueueJobs...)
+		order.SetList(append(order.Coll.GetList(), vm.testContext.FlexQueueJobs...))
 		return order, nil
 	case "FlexQueue.moveAfterJob", "FlexQueue.moveBeforeJob":
 		return vm.moveFlexQueueJob(callee, args)
@@ -3639,7 +3636,7 @@ platformStaticCall:
 		if len(args) != 1 || args[0].Kind != ValueList {
 			return Null, fmt.Errorf("Cases.getCaseIdFromEmailHeaders expects List<Messaging.InboundEmail.Header>")
 		}
-		for _, header := range args[0].List {
+		for _, header := range args[0].Coll.GetList() {
 			if header.Kind != ValueObject {
 				continue
 			}
@@ -4235,10 +4232,14 @@ func (vm *VM) callConstructorWithNamedArgOrder(callee string, args []Value, name
 		vm.markCollectionRefsEscaped(value)
 	}
 	if strings.HasPrefix(callee, "new:") {
-		return vm.constructValueWithOptions(strings.TrimPrefix(callee, "new:"), args, namedArgs, result, constructionOptions{namedArgOrder: namedArgOrder})
+		value, err := vm.constructValueWithOptions(strings.TrimPrefix(callee, "new:"), args, namedArgs, result, constructionOptions{namedArgOrder: namedArgOrder})
+		vm.ownConstructed(&value)
+		return value, err
 	}
 	if strings.HasPrefix(callee, "newlit:") {
-		return vm.constructValueWithOptions(strings.TrimPrefix(callee, "newlit:"), args, namedArgs, result, constructionOptions{namedArgOrder: namedArgOrder, literalArgs: true})
+		value, err := vm.constructValueWithOptions(strings.TrimPrefix(callee, "newlit:"), args, namedArgs, result, constructionOptions{namedArgOrder: namedArgOrder, literalArgs: true})
+		vm.ownConstructed(&value)
+		return value, err
 	}
 	return vm.call(callee, args, namedArgs, result)
 }
@@ -4269,15 +4270,15 @@ func (vm *VM) subMgmtTestModify(id string, attributes Value) error {
 	if current.Kind != ValueMap {
 		current = typedMap("Map<String,Object>")
 	}
-	for key, value := range attributes.Map {
-		current.Map[key] = cloneValue(value)
+	for key, value := range attributes.Coll.GetMap() {
+		current.Coll.GetMap()[key] = cloneValue(value)
 	}
-	for key, value := range attributes.MapKeys {
-		current.MapKeys[key] = cloneValue(value)
+	for key, value := range attributes.Coll.GetMapKeys() {
+		current.Coll.GetMapKeys()[key] = cloneValue(value)
 	}
-	for _, key := range attributes.MapOrder {
-		if !containsString(current.MapOrder, key) {
-			current.MapOrder = append(current.MapOrder, key)
+	for _, key := range attributes.Coll.GetMapOrder() {
+		if !containsString(current.Coll.GetMapOrder(), key) {
+			current.AddMapOrder(key)
 		}
 	}
 	record.Fields["attributes"] = current

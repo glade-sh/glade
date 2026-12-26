@@ -24,14 +24,14 @@ func TestApexUTF16IndexHelpers(t *testing.T) {
 }
 
 func TestApexStringFromCharArrayUsesUTF16Units(t *testing.T) {
-	got, err := apexStringFromCharArray(List(Int(55357), Int(56832)).List)
+	got, err := apexStringFromCharArray(List(Int(55357), Int(56832)).Coll.GetList())
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got != "😀" || apexStringLength(got) != 2 {
 		t.Fatalf("surrogate pair produced %q length %d, want emoji length 2", got, apexStringLength(got))
 	}
-	truncated, err := apexStringFromCharArray(List(Int(128512)).List)
+	truncated, err := apexStringFromCharArray(List(Int(128512)).Coll.GetList())
 	if err != nil {
 		t.Fatal(err)
 	}

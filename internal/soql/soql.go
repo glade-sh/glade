@@ -232,6 +232,8 @@ func ExecuteWithCache(org storage.OrgState, query Query, cache *ExecutionCache) 
 func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *ExecutionCache, context ExecutionContext) (Result, error) {
 	sourceRecordIDs := context.SourceRecordIDs
 	context.SourceRecordIDs = nil
+	recordVisible, ownerVisible := context.RecordVisible, context.OwnerVisible
+	context.RecordVisible, context.OwnerVisible = nil, nil
 	org = org.WithFormulaContext(context.formulaUserID(), context.PermissionUserFields).WithFormulaScratchUngrantedRecordTypes(context.ScratchUngrantedRecordTypes)
 	if context.APIVersion != "" {
 		org.APIVersion = context.APIVersion
@@ -427,6 +429,18 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 			predicateScratch.like = storage.Value{}
 		}
 		if matchesWithScratch(org, object.Definition, record, query.Where, context, predicateScratch) {
+			if recordVisible != nil {
+				visible, known := false, false
+				if ownerVisible != nil {
+					visible, known = ownerVisible(record.System.OwnerID, record.ID)
+				}
+				if !known {
+					visible = recordVisible(record)
+				}
+				if !visible {
+					continue
+				}
+			}
 			if context.WindowRecordVisible != nil && (query.HasLimit || query.HasOffset) && !queryHasAggregates(query) && !context.WindowRecordVisible(objectName, callbackRecord(objectName, record)) {
 				continue
 			}

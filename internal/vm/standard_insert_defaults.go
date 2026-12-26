@@ -647,7 +647,7 @@ func (vm *VM) scalarLoadedInsertShape(objectName string, record Value, defaultAl
 		return false
 	}
 	explicit := false
-	for _, flag := range record.Fields[sobjectExplicitFieldsField].Map {
+	for _, flag := range record.Fields[sobjectExplicitFieldsField].Coll.GetMap() {
 		if flag.Kind == ValueBool && flag.Bool {
 			explicit = true
 			break
@@ -682,7 +682,7 @@ func (vm *VM) loadedListComplete(objectName string) bool {
 	}
 	for _, row := range rows {
 		loaded := row.Fields[sobjectLoadedDefaultsField]
-		if _, cloned := row.Fields[sobjectCloneMarkerField]; cloned || loaded.Kind != ValueMap || len(loaded.Map) == 0 ||
+		if _, cloned := row.Fields[sobjectCloneMarkerField]; cloned || loaded.Kind != ValueMap || len(loaded.Coll.GetMap()) == 0 ||
 			!strings.EqualFold(vm.canonicalSObjectValueType(row), objectName) ||
 			!vm.inputsWritten(objectName, row, loadedListRequiredInputs[materializedDMLObject(objectName)], true) {
 			return false
@@ -821,7 +821,7 @@ func (vm *VM) catalogInsertDefaultDenied(record Value, objectName, field string)
 	if catalogSuppliedInsertDefaults[materializedDMLObject(objectName)] != field || isExplicitSObjectField(record, field) {
 		return false
 	}
-	source := record.Fields[sobjectLoadedDefaultsField].Map[mapKey(String(strings.ToLower(field)))]
+	source := record.Fields[sobjectLoadedDefaultsField].Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	if source.Kind != ValueString || source.Text != capturedCatalogInsertDefaultSource {
 		return false
 	}

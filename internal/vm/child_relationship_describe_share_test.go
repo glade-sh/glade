@@ -17,7 +17,7 @@ func childRelationshipDigest(values []Value) []string {
 		field, child := value.Fields["field"], value.Fields["childSObject"]
 		out[i] = fmt.Sprintf("%s|%s.%s|%s|%v|%v|%v", value.Fields["relationshipName"].Text,
 			field.Fields["object"].Text, field.Fields["field"].Text, child.Fields["object"].Text,
-			value.Fields["cascadeDelete"].Bool, value.Fields["restrictedDelete"].Bool, len(value.Fields["junctionIdListNames"].List))
+			value.Fields["cascadeDelete"].Bool, value.Fields["restrictedDelete"].Bool, len(value.Fields["junctionIdListNames"].Coll.GetList()))
 	}
 	return out
 }

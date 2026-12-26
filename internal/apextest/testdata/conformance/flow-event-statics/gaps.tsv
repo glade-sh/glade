@@ -1,0 +1,13 @@
+id	api	glade
+FwxStaticTest.apexPair	50.0,62.0,67.0,68.0	Fail Assertion Failed: flow sees start/flow sees flow | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.bothDeliver	68.0	Fail Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.bothLate	68.0	Fail Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.bothPair	50.0,62.0,67.0	Fail Assertion Failed: flow sees start/flow sees flow/trigger sees flow | word trigger runs 1 other start mine start accounts 0
+FwxStaticTest.bothPair	68.0	Fail Assertion Failed: flow sees start/flow sees flow | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.bothStop	68.0	Fail Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.bothTwice	68.0	Fail Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.touchDeliver	50.0,62.0,67.0,68.0	Fail Assertion Failed:  | word start runs 1 other start mine start accounts 1
+FwxStaticTest.touchLate	50.0,62.0,67.0,68.0	Fail Assertion Failed:  | word start runs 1 other start mine start accounts 1
+FwxStaticTest.touchPair	50.0,62.0,67.0,68.0	Fail Assertion Failed:  | word start runs 1 other start mine start accounts 2
+FwxStaticTest.touchStop	50.0,62.0,67.0,68.0	Fail Assertion Failed:  | word start runs 1 other start mine start accounts 1
+FwxStaticTest.touchTwice	50.0,62.0,67.0,68.0	Fail Assertion Failed:  | word start runs 1 other start mine start accounts 2

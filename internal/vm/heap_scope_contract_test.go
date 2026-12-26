@@ -12,7 +12,7 @@ func TestHeapSizeCountsAliasesOnceAcrossGlobalAndStaticRoots(t *testing.T) {
 	object := Object("HeapValue")
 	object.Fields["text"] = String("payload")
 	mapping := Map()
-	mapping.Map["text"] = String("payload")
+	mapping.Coll.GetMap()["text"] = String("payload")
 	for _, value := range []Value{List(String("payload")), Set(String("payload")), mapping, object} {
 		for _, referenced := range []bool{true, false} {
 			t.Run(string(value.Kind)+"/referenced="+Bool(referenced).String(), func(t *testing.T) {
@@ -38,7 +38,7 @@ func TestHeapSizeHandlesMutableCyclesAcrossGlobalAndStaticRoots(t *testing.T) {
 			if !referenced {
 				value.Ref = 0
 			}
-			value.Map["self"] = value
+			value.Coll.GetMap()["self"] = value
 			machine := New(nil)
 			machine.Globals = map[string]Value{"active": value}
 			machine.Classes["HeapRegistry"] = Class{Name: "HeapRegistry", StaticFields: map[string]Field{"held": {Name: "held", Static: true, Value: value}}}

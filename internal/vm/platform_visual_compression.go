@@ -137,21 +137,21 @@ func callVisualEditorDynamicPickListRowsMember(receiver Value, method string, ar
 		if len(args) != 1 || (args[0].Kind != ValueNull && (args[0].Kind != ValueObject || !strings.EqualFold(args[0].Type, "VisualEditor.DataRow"))) {
 			return Null, receiver, false, true, fmt.Errorf("VisualEditor.DynamicPickListRows.addRow expects VisualEditor.DataRow")
 		}
-		rows.List = append(rows.List, args[0])
+		rows.SetList(append(rows.Coll.GetList(), args[0]))
 		receiver.Fields["rows"] = rows
 		return Null, receiver, true, true, nil
 	case strings.EqualFold(method, "addAllRows"):
 		if len(args) != 1 || args[0].Kind != ValueList {
 			return Null, receiver, false, true, fmt.Errorf("VisualEditor.DynamicPickListRows.addAllRows expects List<VisualEditor.DataRow>")
 		}
-		rows.List = append(rows.List, args[0].List...)
+		rows.SetList(append(rows.Coll.GetList(), args[0].Coll.GetList()...))
 		receiver.Fields["rows"] = rows
 		return Null, receiver, true, true, nil
 	case strings.EqualFold(method, "size"):
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("VisualEditor.DynamicPickListRows.size expects 0 arguments")
 		}
-		return Int(int64(len(rows.List))), receiver, false, true, nil
+		return Int(int64(len(rows.Coll.GetList()))), receiver, false, true, nil
 	case strings.EqualFold(method, "containsAllRows"):
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("VisualEditor.DynamicPickListRows.containsAllRows expects 0 arguments")
@@ -165,10 +165,10 @@ func callVisualEditorDynamicPickListRowsMember(receiver Value, method string, ar
 			return Null, receiver, false, true, fmt.Errorf("VisualEditor.DynamicPickListRows.get expects Integer index")
 		}
 		index := int(args[0].Int)
-		if index < 0 || index >= len(rows.List) {
+		if index < 0 || index >= len(rows.Coll.GetList()) {
 			return Null, receiver, false, true, listIndexException(index)
 		}
-		return rows.List[index], receiver, false, true, nil
+		return rows.Coll.GetList()[index], receiver, false, true, nil
 	case strings.EqualFold(method, "getRows"), strings.EqualFold(method, "getDataRows"):
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("VisualEditor.DynamicPickListRows.getRows expects 0 arguments")
@@ -240,22 +240,22 @@ func callCompressionZipWriterMember(now time.Time, receiver Value, method string
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
-		for _, existing := range entries.List {
+		for _, existing := range entries.Coll.GetList() {
 			if compressionZipEntryName(existing) == compressionZipEntryName(entry) {
 				return Null, receiver, false, true, newExceptionError("compression.ZipException", fmt.Sprintf("Duplicate entry %q specified", compressionZipEntryName(entry)))
 			}
 		}
-		entries.List = append(entries.List, entry)
+		entries.SetList(append(entries.Coll.GetList(), entry))
 		receiver.Fields["entries"] = entries
 		names := receiver.Fields["entryNames"]
-		names.Set = append(names.Set, String(compressionZipEntryName(entry)))
+		names.SetSet(append(names.Coll.GetSet(), String(compressionZipEntryName(entry))))
 		receiver.Fields["entryNames"] = names
 		return entry, receiver, true, true, nil
 	case "getarchive":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("compression.ZipWriter.getArchive expects 0 arguments")
 		}
-		archive, err := writeCompressionZipArchive(entries.List, receiver.Fields["level"])
+		archive, err := writeCompressionZipArchive(entries.Coll.GetList(), receiver.Fields["level"])
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
@@ -286,23 +286,23 @@ func callCompressionZipWriterMember(now time.Time, receiver Value, method string
 			return Null, receiver, false, true, fmt.Errorf("compression.ZipWriter.removeEntry expects String name")
 		}
 		filtered := typedList("List<compression.ZipEntry>")
-		for _, entry := range entries.List {
+		for _, entry := range entries.Coll.GetList() {
 			if compressionZipEntryName(entry) != args[0].Text {
-				filtered.List = append(filtered.List, entry)
+				filtered.SetList(append(filtered.Coll.GetList(), entry))
 			}
 		}
-		if len(filtered.List) == len(entries.List) {
+		if len(filtered.Coll.GetList()) == len(entries.Coll.GetList()) {
 			return Null, receiver, false, true, newExceptionError("compression.ZipException", fmt.Sprintf("Entry %q not found", args[0].Text))
 		}
 		receiver.Fields["entries"] = filtered
 		names := receiver.Fields["entryNames"]
-		kept := make([]Value, 0, len(names.Set))
-		for _, name := range names.Set {
+		kept := make([]Value, 0, len(names.Coll.GetSet()))
+		for _, name := range names.Coll.GetSet() {
 			if name.Text != args[0].Text {
 				kept = append(kept, name)
 			}
 		}
-		names.Set = kept
+		names.SetSet(kept)
 		receiver.Fields["entryNames"] = names
 		return Null, receiver, true, true, nil
 	case "getlevel":
@@ -493,17 +493,17 @@ func compressionZipEntries(receiver Value) Value {
 // R143/R145 return a new list container while retaining the entry identities.
 func compressionZipEntriesCopy(entries Value) Value {
 	out := typedList("List<compression.ZipEntry>")
-	out.List = append(out.List, entries.List...)
+	out.SetList(append(out.Coll.GetList(), entries.Coll.GetList()...))
 	return out
 }
 
 func compressionZipEntriesMap(entries Value) Value {
 	out := typedMap("Map<String,compression.ZipEntry>")
-	for _, entry := range entries.List {
+	for _, entry := range entries.Coll.GetList() {
 		name := String(compressionZipEntryName(entry))
 		key := mapKey(name)
-		out.Map[key] = entry
-		out.MapKeys[key] = name
+		out.Coll.GetMap()[key] = entry
+		out.Coll.GetMapKeys()[key] = name
 	}
 	return out
 }
@@ -553,7 +553,7 @@ func newCompressionZipEntry(name string, comment, content, method Value, modifie
 // Reader lookup uses the surviving entry's exact spelling. Case folding is
 // only used to select the first central-directory entry for duplicate names.
 func compressionZipFindEntryExact(entries Value, name string) Value {
-	for _, entry := range entries.List {
+	for _, entry := range entries.Coll.GetList() {
 		if compressionZipEntryName(entry) == name {
 			return entry
 		}
@@ -896,7 +896,7 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 		}
 		name := String(entryName)
 		name.nativeListElement = true
-		names.List = append(names.List, name)
+		names.SetList(append(names.Coll.GetList(), name))
 		// R187/R193 permit directory metadata before extraction, and R194
 		// ignores the advertised uncompressed size. OpenRaw also avoids the
 		// checksum enforcement rejected by the native CRC fixture contracts.
@@ -953,7 +953,7 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 		key := compressionZipFoldName(entryName) // K012: normalized aliases share an entry.
 		if _, seen := seenNames[key]; !seen {
 			seenNames[key] = struct{}{}
-			entries.List = append(entries.List, entry)
+			entries.SetList(append(entries.Coll.GetList(), entry))
 		}
 	}
 	return entries, names, nil

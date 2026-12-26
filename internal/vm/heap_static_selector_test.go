@@ -55,11 +55,11 @@ return indexed.Name == expected;
 	class, _ := m.classEntryRaw("AccountSelector")
 	field := class.StaticFields["byIndex"]
 	index := field.Value
-	for i, row := range class.StaticFields["accounts"].Value.List {
+	for i, row := range class.StaticFields["accounts"].Value.Coll.GetList() {
 		key := Int(int64(i))
 		encoded := mapKey(key)
-		index.Map[encoded], index.MapKeys[encoded] = row, key
-		index.MapOrder = append(index.MapOrder, encoded)
+		index.Coll.GetMap()[encoded], index.Coll.GetMapKeys()[encoded] = row, key
+		index.SetMapOrder(append(index.Coll.GetMapOrder(), encoded))
 	}
 	m.writeStaticFieldValue("AccountSelector", "byIndex", class, field, index)
 	return m, compileHeapSelector(tb, fmt.Sprintf(`
@@ -207,7 +207,7 @@ func TestStrictHeapStaticWalkOverlappingViews(t *testing.T) {
 	}
 	class, _ := m.classEntryRaw("Holder")
 	list = class.StaticFields["items"].Value
-	text = list.List[1]
+	text = list.Coll.GetList()[1]
 	m.heapCheck.staticActive = true
 	m.Globals["disjoint"] = Object("Account")
 	check := func(fullWalk bool) {
@@ -224,7 +224,7 @@ func TestStrictHeapStaticWalkOverlappingViews(t *testing.T) {
 	m.Globals["alias"], m.Globals["text"] = list, text
 	check(false)
 	stale := list
-	stale.List = list.List[:1]
+	stale.SetList(list.Coll.GetList()[:1])
 	m.Globals["alias"] = stale
 	check(true) // The local claims the shorter view before the static.
 	m.heapCheck.statics = nil

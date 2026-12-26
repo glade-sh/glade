@@ -163,7 +163,7 @@ func TestPreparedMatcherTimeoutRetry(t *testing.T) {
 			t.Fatalf("mode %d: %v %v", mode, result, err)
 		}
 		groups := updated.Fields["groups"]
-		for _, group := range groups.List {
+		for _, group := range groups.Coll.GetList() {
 			outputs[mode] = append(outputs[mode], int(group.Int))
 		}
 	}

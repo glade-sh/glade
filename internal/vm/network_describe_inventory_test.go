@@ -36,14 +36,14 @@ func TestNetworkDescribeFieldInventoryBySourceVersion(t *testing.T) {
 		desc := machine.describeSObjectValue("Network", definition)
 		fields := desc.Fields["fields"].Fields["map"]
 		keys, _ := machine.sObjectFieldMapCanonicalKeySet(fields)
-		if len(keys.Set) != tc.count {
-			t.Errorf("API %s: got %d Network fields, want %d", tc.api, len(keys.Set), tc.count)
+		if len(keys.Coll.GetSet()) != tc.count {
+			t.Errorf("API %s: got %d Network fields, want %d", tc.api, len(keys.Coll.GetSet()), tc.count)
 		}
-		if _, found := fields.Map[mapKey(String(tc.present))]; !found {
+		if _, found := fields.Coll.GetMap()[mapKey(String(tc.present))]; !found {
 			t.Errorf("API %s: missing %s", tc.api, tc.present)
 		}
 		if tc.absent != "" {
-			if _, found := fields.Map[mapKey(String(tc.absent))]; found {
+			if _, found := fields.Coll.GetMap()[mapKey(String(tc.absent))]; found {
 				t.Errorf("API %s: unexpected %s", tc.api, tc.absent)
 			}
 		}
@@ -74,7 +74,7 @@ func TestNetworkTokenDescribeConfiguredLabel(t *testing.T) {
 			machine.currentMethod.ClassName = machine.currentClass
 			machine.currentMethod.APIVersion = "68.0"
 			fields := machine.describeSObjectValue("Network", *definition).Fields["fields"].Fields["map"]
-			token := fields.Map[mapKey(String(field))]
+			token := fields.Coll.GetMap()[mapKey(String(field))]
 
 			machine.currentClass = "NetworkConsumer"
 			machine.currentMethod.ClassName = machine.currentClass
@@ -97,7 +97,7 @@ func TestNetworkTokenDescribeConfiguredLabel(t *testing.T) {
 				}
 			}
 			older := machine.describeSObjectValue("Network", *definition).Fields["fields"].Fields["map"]
-			if _, found := older.Map[mapKey(String(field))]; found {
+			if _, found := older.Coll.GetMap()[mapKey(String(field))]; found {
 				t.Fatalf("API 50 Network map contains %s", field)
 			}
 		}

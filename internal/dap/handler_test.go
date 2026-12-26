@@ -74,9 +74,9 @@ func TestHandlerBreakpointsTraceScopesAndVariables(t *testing.T) {
 		Vars: map[string]vm.Value{
 			"account": {
 				Kind: vm.ValueMap,
-				Map: map[string]vm.Value{
+				Coll: vm.NewColl(vm.Coll{Map: map[string]vm.Value{
 					"Name": vm.String("Acme"),
-				},
+				}}),
 			},
 			"count": vm.Int(2),
 			"names": vm.List(vm.String("Acme"), vm.String("Global Media")),
@@ -326,7 +326,7 @@ func TestHandlerEvaluateWatchExpressions(t *testing.T) {
 			"Settings": settings,
 		},
 	})
-	h.snapshot.Vars["scores"].Map["north"] = vm.Int(7)
+	h.snapshot.Vars["scores"].Coll.GetMap()["north"] = vm.Int(7)
 
 	cases := []struct {
 		expression string

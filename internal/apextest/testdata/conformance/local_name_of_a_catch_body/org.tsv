@@ -1,0 +1,237 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+HidReadFirstT.readBeforeTheDeclaration	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static	50.0	n/a
+HidReadFirstT.readBeforeTheDeclaration	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static	62.0	n/a
+HidReadFirstT.readBeforeTheDeclaration	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static	67.0	n/a
+HidReadFirstT.readBeforeTheDeclaration	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static	68.0	n/a
+HidT.afterwards	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property	50.0	n/a
+HidT.afterwards	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property	62.0	n/a
+HidT.afterwards	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property	67.0	n/a
+HidT.afterwards	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property	68.0	n/a
+HidT.bodyFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static b static static | tag static, count 100, prop property	50.0	n/a
+HidT.bodyFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static b static static | tag static, count 100, prop property	62.0	n/a
+HidT.bodyFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static b static static | tag static, count 100, prop property	67.0	n/a
+HidT.bodyFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static b static static | tag static, count 100, prop property	68.0	n/a
+HidT.bodyThrows	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static b static static | tag static, count 100, prop property	50.0	n/a
+HidT.bodyThrows	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static b static static | tag static, count 100, prop property	62.0	n/a
+HidT.bodyThrows	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static b static static | tag static, count 100, prop property	67.0	n/a
+HidT.bodyThrows	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static b static static | tag static, count 100, prop property	68.0	n/a
+HidT.bodyThrowsNoFinally	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: b static static | tag static, count 100, prop property	50.0	n/a
+HidT.bodyThrowsNoFinally	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: b static static | tag static, count 100, prop property	62.0	n/a
+HidT.bodyThrowsNoFinally	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: b static static | tag static, count 100, prop property	67.0	n/a
+HidT.bodyThrowsNoFinally	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: b static static | tag static, count 100, prop property	68.0	n/a
+HidT.bodyThrowsNumber	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 102 103 | tag static, count 103, prop property	50.0	n/a
+HidT.bodyThrowsNumber	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 102 103 | tag static, count 103, prop property	62.0	n/a
+HidT.bodyThrowsNumber	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 102 103 | tag static, count 103, prop property	67.0	n/a
+HidT.bodyThrowsNumber	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 102 103 | tag static, count 103, prop property	68.0	n/a
+HidT.broken	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	50.0	n/a
+HidT.broken	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	62.0	n/a
+HidT.broken	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	67.0	n/a
+HidT.broken	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	68.0	n/a
+HidT.calledMethod	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	50.0	n/a
+HidT.calledMethod	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	62.0	n/a
+HidT.calledMethod	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	67.0	n/a
+HidT.calledMethod	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	68.0	n/a
+HidT.continued	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	50.0	n/a
+HidT.continued	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	62.0	n/a
+HidT.continued	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	67.0	n/a
+HidT.continued	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	68.0	n/a
+HidT.doBodyFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.doBodyFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.doBodyFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.doBodyFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.doCondition	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 3 100 | tag static, count 100, prop property	50.0	n/a
+HidT.doCondition	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 3 100 | tag static, count 100, prop property	62.0	n/a
+HidT.doCondition	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 3 100 | tag static, count 100, prop property	67.0	n/a
+HidT.doCondition	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 3 100 | tag static, count 100, prop property	68.0	n/a
+HidT.field	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local field field cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	50.0	n/a
+HidT.field	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local field field cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	62.0	n/a
+HidT.field	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local field field cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	67.0	n/a
+HidT.field	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local field field cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	68.0	n/a
+HidT.fieldAfter	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: field after | tag static, count 100, prop property | own after, ownProp own property, rows (field)	50.0	n/a
+HidT.fieldAfter	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: field after | tag static, count 100, prop property | own after, ownProp own property, rows (field)	62.0	n/a
+HidT.fieldAfter	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: field after | tag static, count 100, prop property | own after, ownProp own property, rows (field)	67.0	n/a
+HidT.fieldAfter	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: field after | tag static, count 100, prop property | own after, ownProp own property, rows (field)	68.0	n/a
+HidT.fieldBodyThrows	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: field cleaned cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	50.0	n/a
+HidT.fieldBodyThrows	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: field cleaned cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	62.0	n/a
+HidT.fieldBodyThrows	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: field cleaned cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	67.0	n/a
+HidT.fieldBodyThrows	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: field cleaned cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	68.0	n/a
+HidT.fieldList	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: (field, y) | tag static, count 100, prop property | own field, ownProp own property, rows (field, y)	50.0	n/a
+HidT.fieldList	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: (field, y) | tag static, count 100, prop property | own field, ownProp own property, rows (field, y)	62.0	n/a
+HidT.fieldList	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: (field, y) | tag static, count 100, prop property | own field, ownProp own property, rows (field, y)	67.0	n/a
+HidT.fieldList	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: (field, y) | tag static, count 100, prop property | own field, ownProp own property, rows (field, y)	68.0	n/a
+HidT.finallyBodyFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	50.0	n/a
+HidT.finallyBodyFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	62.0	n/a
+HidT.finallyBodyFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	67.0	n/a
+HidT.finallyBodyFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	68.0	n/a
+HidT.forBody	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	50.0	n/a
+HidT.forBody	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	62.0	n/a
+HidT.forBody	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	67.0	n/a
+HidT.forBody	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	68.0	n/a
+HidT.forEachBreak	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	50.0	n/a
+HidT.forEachBreak	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	62.0	n/a
+HidT.forEachBreak	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	67.0	n/a
+HidT.forEachBreak	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	68.0	n/a
+HidT.forEachVariable	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: x y static | tag static, count 100, prop property	50.0	n/a
+HidT.forEachVariable	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: x y static | tag static, count 100, prop property	62.0	n/a
+HidT.forEachVariable	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: x y static | tag static, count 100, prop property	67.0	n/a
+HidT.forEachVariable	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: x y static | tag static, count 100, prop property	68.0	n/a
+HidT.forEachVariableFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.forEachVariableFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.forEachVariableFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.forEachVariableFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.forVariable	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 0 1 100 | tag static, count 100, prop property	50.0	n/a
+HidT.forVariable	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 0 1 100 | tag static, count 100, prop property	62.0	n/a
+HidT.forVariable	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 0 1 100 | tag static, count 100, prop property	67.0	n/a
+HidT.forVariable	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 0 1 100 | tag static, count 100, prop property	68.0	n/a
+HidT.forVariableFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 100 101 | tag static, count 101, prop property	50.0	n/a
+HidT.forVariableFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 100 101 | tag static, count 101, prop property	62.0	n/a
+HidT.forVariableFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 100 101 | tag static, count 101, prop property	67.0	n/a
+HidT.forVariableFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 100 101 | tag static, count 101, prop property	68.0	n/a
+HidT.ifBlock	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	50.0	n/a
+HidT.ifBlock	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	62.0	n/a
+HidT.ifBlock	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	67.0	n/a
+HidT.ifBlock	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	68.0	n/a
+HidT.ifBlockFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.ifBlockFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.ifBlockFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.ifBlockFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.ifBlockInTheBody	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	50.0	n/a
+HidT.ifBlockInTheBody	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	62.0	n/a
+HidT.ifBlockInTheBody	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	67.0	n/a
+HidT.ifBlockInTheBody	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	68.0	n/a
+HidT.inALoop	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static static | tag static, count 100, prop property	50.0	n/a
+HidT.inALoop	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static static | tag static, count 100, prop property	62.0	n/a
+HidT.inALoop	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static static | tag static, count 100, prop property	67.0	n/a
+HidT.inALoop	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static static | tag static, count 100, prop property	68.0	n/a
+HidT.inBothBodies	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: catch finally static | tag static, count 100, prop property	50.0	n/a
+HidT.inBothBodies	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: catch finally static | tag static, count 100, prop property	62.0	n/a
+HidT.inBothBodies	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: catch finally static | tag static, count 100, prop property	67.0	n/a
+HidT.inBothBodies	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: catch finally static | tag static, count 100, prop property	68.0	n/a
+HidT.inherited	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local field field cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	50.0	n/a
+HidT.inherited	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local field field cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	62.0	n/a
+HidT.inherited	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local field field cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	67.0	n/a
+HidT.inherited	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local field field cleaned | tag static, count 100, prop property | own cleaned, ownProp own property, rows (field)	68.0	n/a
+HidT.inheritedStatic	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property | own field, ownProp own property, rows (field)	50.0	n/a
+HidT.inheritedStatic	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property | own field, ownProp own property, rows (field)	62.0	n/a
+HidT.inheritedStatic	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property | own field, ownProp own property, rows (field)	67.0	n/a
+HidT.inheritedStatic	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property | own field, ownProp own property, rows (field)	68.0	n/a
+HidT.localInFinally	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static | tag static, count 100, prop property	50.0	n/a
+HidT.localInFinally	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static | tag static, count 100, prop property	62.0	n/a
+HidT.localInFinally	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static | tag static, count 100, prop property	67.0	n/a
+HidT.localInFinally	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static | tag static, count 100, prop property	68.0	n/a
+HidT.loopBodyFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.loopBodyFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.loopBodyFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.loopBodyFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.nameOfTheException	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: a static static | tag static, count 100, prop property	50.0	n/a
+HidT.nameOfTheException	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: a static static | tag static, count 100, prop property	62.0	n/a
+HidT.nameOfTheException	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: a static static | tag static, count 100, prop property	67.0	n/a
+HidT.nameOfTheException	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: a static static | tag static, count 100, prop property	68.0	n/a
+HidT.nestedCatch	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.nestedCatch	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.nestedCatch	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.nestedCatch	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.newLocalAfter	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: second | tag static, count 100, prop property	50.0	n/a
+HidT.newLocalAfter	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: second | tag static, count 100, prop property	62.0	n/a
+HidT.newLocalAfter	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: second | tag static, count 100, prop property	67.0	n/a
+HidT.newLocalAfter	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: second | tag static, count 100, prop property	68.0	n/a
+HidT.noException	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: fine static static | tag static, count 100, prop property	50.0	n/a
+HidT.noException	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: fine static static | tag static, count 100, prop property	62.0	n/a
+HidT.noException	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: fine static static | tag static, count 100, prop property	67.0	n/a
+HidT.noException	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: fine static static | tag static, count 100, prop property	68.0	n/a
+HidT.number	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 6 101 102 | tag static, count 102, prop property	50.0	n/a
+HidT.number	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 6 101 102 | tag static, count 102, prop property	62.0	n/a
+HidT.number	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 6 101 102 | tag static, count 102, prop property	67.0	n/a
+HidT.number	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 6 101 102 | tag static, count 102, prop property	68.0	n/a
+HidT.numberInAllBlocks	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 101 | tag static, count 101, prop property	50.0	n/a
+HidT.numberInAllBlocks	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 101 | tag static, count 101, prop property	62.0	n/a
+HidT.numberInAllBlocks	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 101 | tag static, count 101, prop property	67.0	n/a
+HidT.numberInAllBlocks	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: 101 | tag static, count 101, prop property	68.0	n/a
+HidT.ofTheOuterClass	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property	50.0	n/a
+HidT.ofTheOuterClass	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property	62.0	n/a
+HidT.ofTheOuterClass	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property	67.0	n/a
+HidT.ofTheOuterClass	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static static | tag static, count 100, prop property	68.0	n/a
+HidT.ownProperty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: own property cleaned | tag static, count 100, prop property | own field, ownProp cleaned, rows (field)	50.0	n/a
+HidT.ownProperty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: own property cleaned | tag static, count 100, prop property | own field, ownProp cleaned, rows (field)	62.0	n/a
+HidT.ownProperty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: own property cleaned | tag static, count 100, prop property | own field, ownProp cleaned, rows (field)	67.0	n/a
+HidT.ownProperty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: own property cleaned | tag static, count 100, prop property | own field, ownProp cleaned, rows (field)	68.0	n/a
+HidT.parameter	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: changed static | tag static, count 100, prop property	50.0	n/a
+HidT.parameter	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: changed static | tag static, count 100, prop property	62.0	n/a
+HidT.parameter	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: changed static | tag static, count 100, prop property	67.0	n/a
+HidT.parameter	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: changed static | tag static, count 100, prop property	68.0	n/a
+HidT.parameterInAFailingMethod	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.parameterInAFailingMethod	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.parameterInAFailingMethod	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.parameterInAFailingMethod	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.plainBlock	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	50.0	n/a
+HidT.plainBlock	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	62.0	n/a
+HidT.plainBlock	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	67.0	n/a
+HidT.plainBlock	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	68.0	n/a
+HidT.qualified	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static static | tag static, count 100, prop property	50.0	n/a
+HidT.qualified	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static static | tag static, count 100, prop property	62.0	n/a
+HidT.qualified	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static static | tag static, count 100, prop property	67.0	n/a
+HidT.qualified	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static local static static | tag static, count 100, prop property	68.0	n/a
+HidT.returnInTheBody	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	50.0	n/a
+HidT.returnInTheBody	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	62.0	n/a
+HidT.returnInTheBody	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	67.0	n/a
+HidT.returnInTheBody	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	68.0	n/a
+HidT.secondCatch	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.secondCatch	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.secondCatch	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.secondCatch	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.staticFromInstance	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property | own field, ownProp own property, rows (field)	50.0	n/a
+HidT.staticFromInstance	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property | own field, ownProp own property, rows (field)	62.0	n/a
+HidT.staticFromInstance	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property | own field, ownProp own property, rows (field)	67.0	n/a
+HidT.staticFromInstance	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property | own field, ownProp own property, rows (field)	68.0	n/a
+HidT.staticProperty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: property finally | tag static, count 100, prop finally	50.0	n/a
+HidT.staticProperty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: property finally | tag static, count 100, prop finally	62.0	n/a
+HidT.staticProperty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: property finally | tag static, count 100, prop finally	67.0	n/a
+HidT.staticProperty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: property finally | tag static, count 100, prop finally	68.0	n/a
+HidT.switchBlock	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	50.0	n/a
+HidT.switchBlock	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	62.0	n/a
+HidT.switchBlock	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	67.0	n/a
+HidT.switchBlock	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	68.0	n/a
+HidT.switchBlockFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.switchBlockFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.switchBlockFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.switchBlockFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.switchElse	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	50.0	n/a
+HidT.switchElse	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	62.0	n/a
+HidT.switchElse	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	67.0	n/a
+HidT.switchElse	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: local static | tag static, count 100, prop property	68.0	n/a
+HidT.switchRecordVariable	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: named static record | tag static, count 100, prop property	50.0	n/a
+HidT.switchRecordVariable	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: named static record | tag static, count 100, prop property	62.0	n/a
+HidT.switchRecordVariable	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: named static record | tag static, count 100, prop property	67.0	n/a
+HidT.switchRecordVariable	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: named static record | tag static, count 100, prop property	68.0	n/a
+HidT.tryBody	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	50.0	n/a
+HidT.tryBody	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	62.0	n/a
+HidT.tryBody	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	67.0	n/a
+HidT.tryBody	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static static | tag static, count 100, prop property	68.0	n/a
+HidT.twoStatements	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.twoStatements	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.twoStatements	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.twoStatements	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.whileBody	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	50.0	n/a
+HidT.whileBody	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	62.0	n/a
+HidT.whileBody	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	67.0	n/a
+HidT.whileBody	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static | tag static, count 100, prop property	68.0	n/a
+HidT.whileBodyFails	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	50.0	n/a
+HidT.whileBodyFails	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	62.0	n/a
+HidT.whileBodyFails	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	67.0	n/a
+HidT.whileBodyFails	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: static static | tag static, count 100, prop property	68.0	n/a
+HidT.written	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: finally finally after | tag finally after, count 100, prop property	50.0	n/a
+HidT.written	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: finally finally after | tag finally after, count 100, prop property	62.0	n/a
+HidT.written	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: finally finally after | tag finally after, count 100, prop property	67.0	n/a
+HidT.written	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: finally finally after | tag finally after, count 100, prop property	68.0	n/a
+HidT.writtenAfter	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: after | tag after, count 100, prop property	50.0	n/a
+HidT.writtenAfter	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: after | tag after, count 100, prop property	62.0	n/a
+HidT.writtenAfter	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: after | tag after, count 100, prop property	67.0	n/a
+HidT.writtenAfter	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: after | tag after, count 100, prop property	68.0	n/a
+HidT.writtenInTheBody	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: changed static | tag static, count 100, prop property	50.0	n/a
+HidT.writtenInTheBody	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: changed static | tag static, count 100, prop property	62.0	n/a
+HidT.writtenInTheBody	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: changed static | tag static, count 100, prop property	67.0	n/a
+HidT.writtenInTheBody	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\nresult: changed static | tag static, count 100, prop property	68.0	n/a
+nextStatement	50.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nresult: local second 7	n/a	n/a
+nextStatement	62.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nresult: local second 7	n/a	n/a
+nextStatement	67.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nresult: local second 7	n/a	n/a
+nextStatement	68.0	anonymous	true	false	System.AssertException: Assertion Failed: ROWS\nresult: local second 7	n/a	n/a

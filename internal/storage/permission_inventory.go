@@ -1401,7 +1401,8 @@ func PermissionableStandardObject(objectName string) bool {
 // cannot activate one. A set that needs activation still grants through a group
 // that does not. Outside tests a SessionPermSetActivation of the user and the set
 // is such a session; the local server does not tell the sessions of a user apart.
-// A job runs in no session: ask PermissionAssignmentRequiresActivation there.
+// A job and a test run in no session: ask PermissionAssignmentRequiresActivation
+// there.
 //
 // NATIVE on-activated restricted_user_routes/org.tsv apexrest visualforce anonymous 50.0 62.0 67.0 68.0
 // NATIVE L2Ses.setOn L2Ses.dmlSet L2Ses.groupOn L2Ses.groupAct permission_session_activation/org.tsv istest 50.0-68.0

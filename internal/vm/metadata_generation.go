@@ -25,6 +25,12 @@ func metadataLifetimeForOrg(org *storage.OrgState) metadataCacheLifetime {
 	}
 }
 
+// metadataCachesCurrent reports that ensureMetadataCacheGeneration has nothing
+// to do: what a type context holds was found out for the org as it is.
+func (vm *VM) metadataCachesCurrent() bool {
+	return vm.Org != nil && vm.metadataCacheLifetime == metadataLifetimeForOrg(vm.Org)
+}
+
 func (vm *VM) ensureMetadataCacheGeneration() {
 	// An uninstalled template may resolve built-in names while cloning. It
 	// owns preparation for a future installation, not an active org lifetime.

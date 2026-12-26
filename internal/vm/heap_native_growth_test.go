@@ -81,8 +81,8 @@ func TestHeapModelValueSizes(t *testing.T) {
 	record := Object("Account")
 	record.Fields["Name"] = String("abc")
 	keyed := Map()
-	keyed.Map[mapKey(Int(5))] = Int(1)
-	keyed.Map[mapKey(String("ab"))] = String("xyz")
+	keyed.Coll.GetMap()[mapKey(Int(5))] = Int(1)
+	keyed.Coll.GetMap()[mapKey(String("ab"))] = String("xyz")
 	for name, tc := range map[string]struct {
 		value Value
 		want  int

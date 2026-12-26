@@ -53,7 +53,7 @@ func (vm *VM) startHeapRecordLoop(inst ir.Instruction, list Value) *heapRecordLo
 func (loop *heapRecordLoop) claimRows(vm *VM) bool {
 	loop.refs = make(map[uint64]heapRowVisit)
 	loop.maps = make(map[uintptr]heapRowVisit)
-	for i, row := range loop.list.List {
+	for i, row := range loop.list.Coll.GetList() {
 		if row.Kind != ValueObject || row.classInstance || !vm.isSObjectLikeType(row.Type) || !loop.claim(row, i, 0, 0) {
 			return false
 		}
@@ -103,11 +103,11 @@ func (loop *heapRecordLoop) claim(v Value, slot, depth int, mark uint64) bool {
 		}
 		entries = v.Fields
 	case ValueMap:
-		entries = v.Map
+		entries = v.Coll.GetMap()
 	default:
 		return false
 	}
-	for _, m := range [...]map[string]Value{entries, v.MapKeys} {
+	for _, m := range [...]map[string]Value{entries, v.Coll.GetMapKeys()} {
 		if m == nil {
 			continue
 		}
@@ -117,7 +117,7 @@ func (loop *heapRecordLoop) claim(v Value, slot, depth int, mark uint64) bool {
 		}
 		loop.maps[ptr] = visit
 	}
-	for _, child := range v.MapKeys {
+	for _, child := range v.Coll.GetMapKeys() {
 		if !heapScalarKind(child.Kind) {
 			return false
 		}
@@ -136,7 +136,7 @@ func (vm *VM) planLoopRow(plan *heapStatementPlan, name string) bool {
 		return false
 	}
 	row := vm.Globals[name]
-	if !sameRecordHeapView(row, loop.list.List[loop.index]) {
+	if !sameRecordHeapView(row, loop.list.Coll.GetList()[loop.index]) {
 		return false
 	}
 	if loop.refs == nil && !loop.claimRows(vm) {

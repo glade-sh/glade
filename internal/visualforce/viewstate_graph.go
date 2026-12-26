@@ -73,13 +73,17 @@ func marshalViewStateGraph(payload ViewStatePayload) ([]byte, error) {
 		if value.Ref != 0 {
 			seen[value.Ref] = id
 		}
-		node := viewStateNode{Value: value, Static: value.Static, Runtime: value.Runtime, ExplicitScale: value.ExplicitScale, MapOrder: value.MapOrder}
-		node.Value.Fields, node.Value.List, node.Value.Set, node.Value.Map, node.Value.MapKeys = nil, nil, nil, nil, nil
+		node := viewStateNode{Value: value, Static: value.Static, Runtime: value.Runtime, ExplicitScale: value.ExplicitScale, MapOrder: value.Coll.GetMapOrder()}
+		node.Value.Fields = nil
+		node.Value.SetList(nil)
+		node.Value.SetSet(nil)
+		node.Value.SetMap(nil)
+		node.Value.SetMapKeys(nil)
 		node.Fields = fields(value.Fields)
-		node.List, node.Set = items(value.List), items(value.Set)
-		node.Map, node.MapKeys = fields(value.Map), fields(value.MapKeys)
-		for name, key := range value.MapKeys {
-			if _, present := value.Map[name]; present && key.Kind == vm.ValueObject && key.Ref != 0 && name == viewStateIdentityMapKey(key) {
+		node.List, node.Set = items(value.Coll.GetList()), items(value.Coll.GetSet())
+		node.Map, node.MapKeys = fields(value.Coll.GetMap()), fields(value.Coll.GetMapKeys())
+		for name, key := range value.Coll.GetMapKeys() {
+			if _, present := value.Coll.GetMap()[name]; present && key.Kind == vm.ValueObject && key.Ref != 0 && name == viewStateIdentityMapKey(key) {
 				node.MapIdentityKeys = append(node.MapIdentityKeys, name)
 			}
 		}
@@ -158,14 +162,14 @@ func unmarshalViewStateGraph(data []byte) (ViewStatePayload, error) {
 			value.Fields = make(map[string]vm.Value, len(node.Fields))
 		case vm.ValueList:
 			value.Ref = vm.List().Ref
-			value.List = make([]vm.Value, len(node.List))
+			value.SetList(make([]vm.Value, len(node.List)))
 		case vm.ValueSet:
 			value.Ref = vm.Set().Ref
-			value.Set = make([]vm.Value, len(node.Set))
+			value.SetSet(make([]vm.Value, len(node.Set)))
 		case vm.ValueMap:
 			value.Ref = vm.Map().Ref
-			value.Map = make(map[string]vm.Value, len(node.Map))
-			value.MapKeys = make(map[string]vm.Value, len(node.MapKeys))
+			value.SetMap(make(map[string]vm.Value, len(node.Map)))
+			value.SetMapKeys(make(map[string]vm.Value, len(node.MapKeys)))
 		case vm.ValueNull, vm.ValueInt, vm.ValueDecimal, vm.ValueBool, vm.ValueString:
 		default:
 			return ViewStatePayload{}, fmt.Errorf("invalid state value kind %q", value.Kind)
@@ -178,7 +182,10 @@ func unmarshalViewStateGraph(data []byte) (ViewStatePayload, error) {
 				value.Fields = make(map[string]vm.Value, len(node.Fields))
 			}
 		}
-		value.Static, value.Runtime, value.ExplicitScale, value.MapOrder = node.Static, node.Runtime, node.ExplicitScale, node.MapOrder
+		value.Static = node.Static
+		value.Runtime = node.Runtime
+		value.ExplicitScale = node.ExplicitScale
+		value.SetMapOrder(node.MapOrder)
 		values[i] = value
 	}
 	resolve := func(id int) (vm.Value, error) {
@@ -222,9 +229,9 @@ func unmarshalViewStateGraph(data []byte) (ViewStatePayload, error) {
 				}
 				mapNames[name] = viewStateIdentityMapKey(key)
 			}
-			for j, name := range value.MapOrder {
+			for j, name := range value.Coll.GetMapOrder() {
 				if replacement, ok := mapNames[name]; ok {
-					value.MapOrder[j] = replacement
+					value.Coll.GetMapOrder()[j] = replacement
 				}
 			}
 		}
@@ -232,7 +239,7 @@ func unmarshalViewStateGraph(data []byte) (ViewStatePayload, error) {
 			dst   map[string]vm.Value
 			src   map[string]int
 			names map[string]string
-		}{{value.Fields, node.Fields, nil}, {value.Map, node.Map, mapNames}, {value.MapKeys, node.MapKeys, mapNames}} {
+		}{{value.Fields, node.Fields, nil}, {value.Coll.GetMap(), node.Map, mapNames}, {value.Coll.GetMapKeys(), node.MapKeys, mapNames}} {
 			if len(pair.src) != 0 && pair.dst == nil {
 				return ViewStatePayload{}, fmt.Errorf("invalid state graph container")
 			}
@@ -243,7 +250,7 @@ func unmarshalViewStateGraph(data []byte) (ViewStatePayload, error) {
 		for _, pair := range []struct {
 			dst []vm.Value
 			src []int
-		}{{value.List, node.List}, {value.Set, node.Set}} {
+		}{{value.Coll.GetList(), node.List}, {value.Coll.GetSet(), node.Set}} {
 			if len(pair.dst) != len(pair.src) {
 				return ViewStatePayload{}, fmt.Errorf("invalid state graph collection")
 			}

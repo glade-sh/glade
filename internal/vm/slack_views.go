@@ -114,7 +114,7 @@ func (r slackViewRenderer) renderIteration(definition slacklocal.Component, fiel
 	for key, value := range env {
 		iterationEnv[key] = value
 	}
-	for _, item := range values.List {
+	for _, item := range values.Coll.GetList() {
 		iterationEnv[itemName.Text] = item
 		children, err := r.render(definition.Components, iterationEnv)
 		if err != nil {
@@ -139,8 +139,8 @@ func (r slackViewRenderer) renderComponent(definition slacklocal.Component, fiel
 		return Null, fmt.Errorf("unsupported Slack component %q", definition.Definition)
 	}
 	node := Object("Slack.TestHarness." + typeName)
-	for key, value := range fields.Map {
-		node.Fields[fields.MapKeys[key].Text] = value
+	for key, value := range fields.Coll.GetMap() {
+		node.Fields[fields.Coll.GetMapKeys()[key].Text] = value
 	}
 	node.Fields["kind"] = String(kind)
 	if definition.Name != "" {
@@ -207,7 +207,7 @@ func (vm *VM) slackExecuteDataProvider(definition string, parameters Value, resu
 	}
 	for _, candidate := range vm.staticTypeNameCandidates(className) {
 		for _, method := range vm.registeredMethodCandidates(candidate + "." + methodName) {
-			if !method.IsStatic || len(method.Params) != len(parameters.Map) {
+			if !method.IsStatic || len(method.Params) != len(parameters.Coll.GetMap()) {
 				continue
 			}
 			args := make([]Value, len(method.Params))
@@ -261,7 +261,7 @@ func slackEncodeViewLiteral(raw any) Value {
 	case []any:
 		out := List()
 		for _, element := range raw {
-			out.List = append(out.List, slackEncodeViewLiteral(element))
+			out.SetList(append(out.Coll.GetList(), slackEncodeViewLiteral(element)))
 		}
 		return out
 	case int:
@@ -279,9 +279,9 @@ func slackResolveDeferredViewValue(value Value, env map[string]Value) (Value, er
 		return slackBindViewString(value.Text, env)
 	case ValueMap:
 		out := slackViewMap()
-		for _, key := range value.MapOrder {
-			name := value.MapKeys[key].Text
-			field, err := slackResolveDeferredViewValue(value.Map[key], env)
+		for _, key := range value.Coll.GetMapOrder() {
+			name := value.Coll.GetMapKeys()[key].Text
+			field, err := slackResolveDeferredViewValue(value.Coll.GetMap()[key], env)
 			if err != nil {
 				return Null, fmt.Errorf("property %q: %w", name, err)
 			}
@@ -290,12 +290,12 @@ func slackResolveDeferredViewValue(value Value, env map[string]Value) (Value, er
 		return out, nil
 	case ValueList:
 		out := List()
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			field, err := slackResolveDeferredViewValue(item, env)
 			if err != nil {
 				return Null, err
 			}
-			out.List = append(out.List, field)
+			out.SetList(append(out.Coll.GetList(), field))
 		}
 		return out, nil
 	default:
@@ -364,18 +364,18 @@ func slackViewMap() Value {
 }
 
 func slackViewMapLookup(value Value, name string) (Value, bool) {
-	found, ok := value.Map[mapKey(String(name))]
+	found, ok := value.Coll.GetMap()[mapKey(String(name))]
 	return found, ok
 }
 
 func slackViewMapPut(value *Value, name string, item Value) {
 	key := String(name)
 	encoded := mapKey(key)
-	if _, exists := value.Map[encoded]; !exists {
-		value.MapOrder = append(value.MapOrder, encoded)
+	if _, exists := value.Coll.GetMap()[encoded]; !exists {
+		value.AddMapOrder(encoded)
 	}
-	value.Map[encoded] = item
-	value.MapKeys[encoded] = key
+	value.Coll.GetMap()[encoded] = item
+	value.Coll.GetMapKeys()[encoded] = key
 }
 
 func slackSortedKeys[T any](values map[string]T) []string {

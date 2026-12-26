@@ -43,7 +43,7 @@ func TestMatcherAssertionReplacementNative(t *testing.T) {
 			if _, err := vm.Execute(program); err != nil {
 				t.Fatal(err)
 			}
-			values := vm.Globals["observations"].List
+			values := vm.Globals["observations"].Coll.GetList()
 			if len(values) != perAPI {
 				t.Fatalf("got %d observations, want %d", len(values), perAPI)
 			}

@@ -252,13 +252,15 @@ func (p *missingTypePass) run(existing []diagnostic.Diagnostic) []diagnostic.Dia
 	failedTriggers := make(map[string]bool)
 	for _, item := range buildSemaTriggerBodyWorkItems(p.index, p.a.sources) {
 		trigger := p.index.Triggers[item.triggerIndex]
-		typ, member := semaTriggerBodyDeclaration(trigger)
 		if p.rejectedObject(trigger.ObjectName, p.model) {
 			failedTriggers[trigger.File] = true
 			p.out = append(p.out, missingTypeDiagnostic(trigger.File, item.source, trigger.Range.Start.Offset+len("trigger "), "Invalid type: Schema."+missingTypeUnqualified(trigger.ObjectName)))
 			continue
 		}
-		p.checkBody(typ, member, item.body, item.bodyOffset, item.source, semaModelWithTriggerScope(p.model, trigger), constructability)
+		units, _ := semaTriggerUnits(trigger, item.body, item.bodyOffset, item.source, p.model)
+		for _, unit := range units {
+			p.checkBody(unit.typ, unit.member, unit.body, unit.bodyOffset, item.source, unit.model, constructability)
+		}
 	}
 	p.keepCodes(existing)
 	kept := slices.DeleteFunc(existing, func(d diagnostic.Diagnostic) bool {

@@ -315,7 +315,10 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	if s.Org != nil {
 		index.OrgShapeFeatures = append([]string(nil), s.Org.Features...)
 	}
-	index.Project.SourceAPIVersion = apiVersion
+	// The endpoint keeps its own number for the response and the log. The body
+	// runs as every other source does, at the floor when its version is below.
+	sourceVersion := apexversion.Execution(apiVersion)
+	index.Project.SourceAPIVersion = sourceVersion
 	prepared, err := apextest.PrepareToolingAnonymousSource(source, index)
 	if err != nil {
 		failure := executeAnonymousFailure(false, err.Error(), nil)
@@ -342,7 +345,7 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	probe.SetCurrentUser(currentUser)
 	communityCaseDeleteDenied := false
 	if userString(currentUser, "UserType", "") == "CspLitePortal" && strings.Contains(strings.ToLower(source), "delete") {
-		communityCaseDeleteDenied = probe.AnonymousCommunityCaseDeleteCompileDenied(apiVersion)
+		communityCaseDeleteDenied = probe.AnonymousCommunityCaseDeleteCompileDenied(sourceVersion)
 	}
 	// Native SOAP captures include custom-field constructor visibility.
 	// Tooling GET captures exercise the Developer Contact preference fields.
@@ -356,7 +359,7 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		}
 		visibleIndex = sema.WithoutAnonymousHiddenFields(index, hidden)
 	}
-	analysis := sema.AnalyzeAnonymousWithAccess(visibleIndex, source, apiVersion, communityCaseDeleteDenied, probe.AnonymousConstructorFieldHidden)
+	analysis := sema.AnalyzeAnonymousWithAccess(visibleIndex, source, sourceVersion, communityCaseDeleteDenied, probe.AnonymousConstructorFieldHidden)
 	if len(analysis.Diagnostics) > 0 {
 		first := analysis.Diagnostics[0]
 		// The API 50 Tooling GET response starts the FIELDS query excerpt on its own line.
@@ -380,8 +383,8 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 			return
 		}
 	}
-	approved := sema.ApprovedAnonymousPrefixStatements(index, source, apiVersion)
-	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: apiVersion, ApprovedPrefixStatements: approved})
+	approved := sema.ApprovedAnonymousPrefixStatements(index, source, sourceVersion)
+	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: sourceVersion, ApprovedPrefixStatements: approved})
 	if err != nil {
 		writeResult(executeAnonymousFailure(false, err.Error(), nil))
 		return
@@ -426,6 +429,9 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	machine.SetToolingExecuteAnonymous(true)
 	machine.EnableDeferredFutures()
 	machine.SetSOAPExecuteAnonymous(nativeSOAP)
+	if sourceVersion != apiVersion {
+		machine.AnonymousSavedAPIVersion = apiVersion
+	}
 	machine.OrderedGroupFields = toolingGET && apexversion.AtLeast(apiVersion, 51)
 	next := s.Org.Clone()
 	machine.SetOrg(&next)

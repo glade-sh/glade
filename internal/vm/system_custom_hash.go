@@ -48,12 +48,12 @@ func (vm *VM) systemCustomHashCode(value Value, result *Result) (Value, error) {
 	if !apexversion.AtLeast(version, 52) || apexversion.AtLeast(version, 69) {
 		return vm.collectionHashValue(value, result)
 	}
-	if value.Kind == ValueList && len(value.List) == 1 {
-		method, owner, custom := vm.systemDirectSourceHashMethod(value.List[0])
+	if value.Kind == ValueList && len(value.Coll.GetList()) == 1 {
+		method, owner, custom := vm.systemDirectSourceHashMethod(value.Coll.GetList()[0])
 		elementType, typed := collectionElementType(value.Type)
 		elementClass, declared := vm.lookupClass(elementType)
 		if custom && typed && declared && strings.EqualFold(runtimeClassName(elementClass), runtimeClassName(owner)) {
-			hash, err := vm.callMethodWithReceiver(method, value.List[0], nil, result)
+			hash, err := vm.callMethodWithReceiver(method, value.Coll.GetList()[0], nil, result)
 			if err != nil {
 				return Null, err
 			}
@@ -118,7 +118,7 @@ func (vm *VM) collectionHashCode(value Value, result *Result) (int32, error) {
 	switch value.Kind {
 	case ValueList:
 		hash := int32(1)
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			part, err := vm.collectionElementHash(item, result)
 			if err != nil {
 				return 0, err
@@ -128,7 +128,7 @@ func (vm *VM) collectionHashCode(value Value, result *Result) (int32, error) {
 		return hash, nil
 	case ValueSet:
 		hash := int32(1)
-		for _, item := range value.Set {
+		for _, item := range value.Coll.GetSet() {
 			part, err := vm.collectionElementHash(item, result)
 			if err != nil {
 				return 0, err
@@ -138,7 +138,7 @@ func (vm *VM) collectionHashCode(value Value, result *Result) (int32, error) {
 		return hash, nil
 	case ValueMap:
 		hash := int32(1)
-		for key, item := range value.Map {
+		for key, item := range value.Coll.GetMap() {
 			keyHash, err := vm.collectionElementHash(mapStoredKey(value, key), result)
 			if err != nil {
 				return 0, err
@@ -284,10 +284,10 @@ func (vm *VM) capturedSystemListHash(value Value, version string, legacy bool) (
 	defer func() { vm.collectionHashDepth-- }()
 	if legacy {
 		// The API 50–61 capture covers one SObject and one nested singleton.
-		if len(value.List) != 1 {
+		if len(value.Coll.GetList()) != 1 {
 			return 0, false
 		}
-		item := value.List[0]
+		item := value.Coll.GetList()[0]
 		recordList := strings.EqualFold(value.Type, "List<SObject>") && item.Kind == ValueObject
 		nestedList := strings.EqualFold(value.Type, "List<List<SObject>>") &&
 			item.Kind == ValueList && strings.EqualFold(item.Type, "List<SObject>")
@@ -297,7 +297,7 @@ func (vm *VM) capturedSystemListHash(value Value, version string, legacy bool) (
 	}
 	hash := int32(1)
 	matched := false
-	for _, item := range value.List {
+	for _, item := range value.Coll.GetList() {
 		if item.Kind == ValueNull {
 			hash *= 31
 			continue

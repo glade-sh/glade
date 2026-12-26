@@ -297,9 +297,9 @@ func mergeCurrentPageStringParams(page Value, params map[string]string) {
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		pageParams.Map[mapKey(String(name))] = String(params[name])
-		if pageParams.MapKeys != nil {
-			pageParams.MapKeys[mapKey(String(name))] = String(name)
+		pageParams.Coll.GetMap()[mapKey(String(name))] = String(params[name])
+		if pageParams.Coll.GetMapKeys() != nil {
+			pageParams.Coll.GetMapKeys()[mapKey(String(name))] = String(name)
 		}
 	}
 	page.Fields["parameters"] = pageParams
@@ -698,9 +698,9 @@ func (vm *VM) lwcJSONFromValue(value Value) any {
 		}
 		return jsonFromValue(value, false)
 	case ValueList, ValueSet:
-		items := value.List
+		items := value.Coll.GetList()
 		if value.Kind == ValueSet {
-			items = value.Set
+			items = value.Coll.GetSet()
 		}
 		out := make([]any, 0, len(items))
 		for _, item := range items {
@@ -710,8 +710,8 @@ func (vm *VM) lwcJSONFromValue(value Value) any {
 		}
 		return out
 	case ValueMap:
-		out := make(map[string]any, len(value.Map))
-		for key, item := range value.Map {
+		out := make(map[string]any, len(value.Coll.GetMap()))
+		for key, item := range value.Coll.GetMap() {
 			if item.Kind != ValueNull {
 				out[mapStoredKey(value, key).String()] = vm.lwcJSONFromValue(item)
 			}
@@ -943,7 +943,7 @@ func tracePageReference(value Value) map[string]any {
 	if params, ok := value.Fields["parameters"]; ok && params.Kind == ValueMap {
 		out["parameters"] = jsonFromValue(params, false)
 	}
-	if headers, ok := value.Fields["headers"]; ok && headers.Kind == ValueMap && len(headers.Map) > 0 {
+	if headers, ok := value.Fields["headers"]; ok && headers.Kind == ValueMap && len(headers.Coll.GetMap()) > 0 {
 		out["headers"] = jsonFromValue(headers, false)
 	}
 	return out

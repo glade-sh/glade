@@ -1,0 +1,22 @@
+id	api	route	compiled	outcome	source
+cQueueBatch	50.0,62.0,67.0,68.0	anonymous	true	System.AsyncException: Class SvjB must implement the Queueable interface.	System.enqueueJob(new SvjB());
+cQueueSched	50.0,62.0,67.0,68.0	anonymous	true	System.AsyncException: Class SvjD must implement the Queueable interface.	System.enqueueJob(new SvjD());
+cQueueOwn	50.0,62.0,67.0,68.0	anonymous	true	System.AsyncException: Class SvjPlain must implement the Queueable interface.	System.enqueueJob(new SvjPlain());
+cQueueNull	50.0,62.0,67.0,68.0	anonymous	true	System.NullPointerException: Argument cannot be null.	System.enqueueJob(null);
+cBatchQueue	50.0,62.0,67.0,68.0	anonymous	false	Method does not exist or incorrect signature: void executeBatch(SvjQ) from the type Database	Database.executeBatch(new SvjQ());
+cBatchSched	50.0,62.0,67.0,68.0	anonymous	false	Method does not exist or incorrect signature: void executeBatch(SvjD) from the type Database	Database.executeBatch(new SvjD());
+cBatchNull	50.0,62.0,67.0,68.0	anonymous	true	System.NullPointerException: Argument 'batchable' cannot be null	Database.executeBatch(null);
+cSchedBatch	50.0,62.0,67.0,68.0	anonymous	false	Method does not exist or incorrect signature: void schedule(String, String, SvjB) from the type System	System.schedule('svj', '0 0 0 1 1 ? 2050', new SvjB());
+cSchedQueue	50.0,62.0,67.0,68.0	anonymous	false	Method does not exist or incorrect signature: void schedule(String, String, SvjQ) from the type System	System.schedule('svj', '0 0 0 1 1 ? 2050', new SvjQ());
+cSchedNull	50.0,62.0,67.0,68.0	anonymous	true	System.NullPointerException: schedulable object cannot be null	System.schedule('svj', '0 0 0 1 1 ? 2050', null);
+cLaterQueue	50.0,62.0,67.0,68.0	anonymous	false	Method does not exist or incorrect signature: void scheduleBatch(SvjQ, String, Integer) from the type System	System.scheduleBatch(new SvjQ(), 'svj', 5);
+cFinQueue	50.0,62.0,67.0,68.0	anonymous	true	System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context	System.attachFinalizer(new SvjQ());
+cAbstract	50.0,62.0,67.0,68.0	anonymous	false	Abstract classes cannot be constructed: SvjAbs	System.enqueueJob(new SvjAbs());
+cObject	50.0,62.0,67.0,68.0	anonymous	true	OUT ok	Object o = new SvjQ(); System.enqueueJob(o);
+cBatchObject	50.0,62.0,67.0,68.0	anonymous	false	Method does not exist or incorrect signature: void executeBatch(Object) from the type Database	Object o = new SvjB(); Database.executeBatch(o);
+cSchedObject	50.0,62.0,67.0,68.0	anonymous	false	Method does not exist or incorrect signature: void schedule(String, String, Object) from the type System	Object o = new SvjD(); System.schedule('svj', '0 0 0 1 1 ? 2050', o);
+rQueueBoth	50.0,62.0,67.0,68.0	anonymous	true	OUT ok	System.enqueueJob(new SvjQB());
+rQueueSched	50.0,62.0,67.0,68.0	anonymous	true	System.AsyncException: Queueable cannot be implemented with other system interfaces.	System.enqueueJob(new SvjQD());
+rQueueCompare	50.0,62.0,67.0,68.0	anonymous	true	OUT ok	System.enqueueJob(new SvjQComparable());
+rBatchBoth	50.0,62.0,67.0,68.0	anonymous	true	OUT ok	Database.executeBatch(new SvjQB());
+rQueueInner	50.0,62.0,67.0,68.0	anonymous	true	System.AsyncException: Queueable cannot be implemented with other system interfaces.	System.enqueueJob(new SvjHold.InBoth());

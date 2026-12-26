@@ -37,7 +37,7 @@ func TestSavedFeedParentTargetsNative(t *testing.T) {
 			t.Fatal(err)
 		}
 		var observed []string
-		for _, target := range desc.Fields["referenceTo"].List {
+		for _, target := range desc.Fields["referenceTo"].Coll.GetList() {
 			name := target.Fields["object"].Text
 			create, query := "0", "0"
 			if machine.describeObjectWritePermission(name, "isCreateable") {

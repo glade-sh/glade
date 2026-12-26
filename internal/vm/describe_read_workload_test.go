@@ -83,13 +83,13 @@ func testTypedGlobalDescribeAllocation(t *testing.T) {
 			keys := orderedValueMapKeys(raw)
 			bind := func() {
 				view, err := machine.coerceAssignable("Map<String,Schema.SObjectType>", machine.globalDescribeMapValue())
-				if err != nil || len(view.Map) != len(raw.Map) || !isGlobalDescribeMap(view) {
-					t.Fatalf("typed describe changed shape: type=%s size=%d error=%v", view.Type, len(view.Map), err)
+				if err != nil || len(view.Coll.GetMap()) != len(raw.Coll.GetMap()) || !isGlobalDescribeMap(view) {
+					t.Fatalf("typed describe changed shape: type=%s size=%d error=%v", view.Type, len(view.Coll.GetMap()), err)
 				}
 				if view.Ref == raw.Ref {
 					t.Fatal("typed describe exposed cached map storage")
 				}
-				if !reflect.DeepEqual(view.MapOrder, keys) || len(view.MapKeys) != len(keys) {
+				if !reflect.DeepEqual(view.Coll.GetMapOrder(), keys) || len(view.Coll.GetMapKeys()) != len(keys) {
 					t.Fatal("typed describe changed key representation")
 				}
 			}
@@ -119,21 +119,21 @@ func TestMapCoercionReadOnlyRepairPreservesPayloadAndEmptyMap(t *testing.T) {
 		key := mapKey(String("items"))
 		value := Map()
 		value.Type = "Map<Object,Object>"
-		value.Map[key] = child
-		value.MapKeys = nil
+		value.Coll.GetMap()[key] = child
+		value.SetMapKeys(nil)
 		coerced, err := machine.coerceAssignable("Map<String,List<String>>", value)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if coerced.Ref == value.Ref || sameMapBacking(coerced.Map, value.Map) {
+		if coerced.Ref == value.Ref || sameMapBacking(coerced.Coll.GetMap(), value.Coll.GetMap()) {
 			t.Fatal("repair retained the noncanonical parent representation")
 		}
-		got := coerced.Map[key]
-		if got.Ref != child.Ref || !sameSliceBacking(got.List, child.List) {
+		got := coerced.Coll.GetMap()[key]
+		if got.Ref != child.Ref || !sameSliceBacking(got.Coll.GetList(), child.Coll.GetList()) {
 			t.Fatal("repair detached the unchanged nested list")
 		}
-		got.List[0] = String("after")
-		if child.List[0].Text != "after" || value.MapKeys != nil || value.MapOrder != nil {
+		got.Coll.GetList()[0] = String("after")
+		if child.Coll.GetList()[0].Text != "after" || value.Coll.GetMapKeys() != nil || value.Coll.GetMapOrder() != nil {
 			t.Fatal("repair lost the child alias or changed the original metadata")
 		}
 	})
@@ -143,10 +143,10 @@ func TestMapCoercionReadOnlyRepairPreservesPayloadAndEmptyMap(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if coerced.Ref == value.Ref || coerced.Map == nil || coerced.MapKeys == nil || coerced.MapOrder == nil {
+		if coerced.Ref == value.Ref || coerced.Coll.GetMap() == nil || coerced.Coll.GetMapKeys() == nil || coerced.Coll.GetMapOrder() == nil {
 			t.Fatal("repair must detach and materialize an empty map")
 		}
 		key := mapKey(String("added"))
-		coerced.Map[key] = String("usable")
+		coerced.Coll.GetMap()[key] = String("usable")
 	})
 }

@@ -1,8 +1,8 @@
-# Glade v0.5.2 known issues
+# Glade v0.5.3 known issues
 
 ## DataWeave
 
-v0.5.2 runs DataWeave scripts locally. Execution requires the
+v0.5.3 runs DataWeave scripts locally. Execution requires the
 [native Go helper](INSTALL.md), installed with
 `glade toolchain install dataweave`; no JDK is required. The local engine
 supports a subset of DataWeave modules and formats. Confirm scripts that rely
@@ -41,22 +41,43 @@ needs a service Glade does not have, such as Reports, can then fail a test that
 passes in Salesforce. Do not submit that job in the test, or check the test on
 Salesforce.
 
-If a test catches the exception of `Test.stopTest()`, Salesforce rolls back what
-a failed future or scheduled job wrote and keeps what a failed batch wrote. Glade
-does the opposite.
+## Delayed jobs in a local database
 
-A job that a `System.runAs` block submits runs as that user, but its queries
-return records that the sharing of the user hides, also in a `with sharing`
-class. A test that counts records in such a job can pass in Glade and fail in
-Salesforce. Call the code directly in the `System.runAs` block to test sharing.
+A scheduled job, or a Queueable that is enqueued with a delay, never runs once the
+command or server request that submitted it has ended: its row stays `Queued` in
+the database. Run the work without a delay to see its result locally.
 
-## Triggers that `glade test` skips
+## Local server and other processes
 
-`glade test` refuses a trigger if one of its methods returns a value or declares
-a variable with the name of a trigger variable. It lists the
-trigger under the compile errors, runs the tests without it and ends with exit
-code 1, also when every test passes. Salesforce accepts both. Move the method to
-a class, or rename the variable.
+If another process writes to the database of a running `glade server`,
+`glade db ui` or `glade dev lwc`, the server refuses its next writes with
+"database changed since it was loaded". Restart it to go on. Records that a
+Visualforce page writes in its page action, or that Lightning Data Service
+creates, updates or deletes, can be gone after a restart of the server.
+
+The playground does not notice such a write: its next saved run removes what
+another process added to the playground's database. Use a database of its own for
+each process.
+
+## Types declared in a trigger
+
+Salesforce accepts a class, enum, interface or property that is declared in a
+trigger. Glade refuses it: `glade test` lists the trigger under the compile errors,
+runs the tests without it and ends with exit code 1, also when every test passes.
+Declare the type in a class.
+
+## Scheduled batches of a `System.runAs` block
+
+A batch that a `System.runAs` block submits with `System.scheduleBatch` runs as the
+user of the test in Glade, not as the user of the block. It can read records there
+that the user of the block may not see.
+
+## Parent records that no query read
+
+When a lookup is set, Glade can show the parent record without a query, for example
+`contact.Account` in a trigger after the insert. Salesforce gives `null` there, or
+an exception for a queried record. A test can pass in Glade and fail in Salesforce.
+Query the fields of the parent that the code reads.
 
 ## Roll-up summary fields
 
@@ -85,12 +106,6 @@ Salesforce passes the rows of a plain `update` or `delete` to triggers in the
 order of their Ids, for each 200 rows. Glade keeps the order of the list. Do not
 rely on the order of `Trigger.new` or `Trigger.old` in a test.
 
-## Static fields of a superclass
-
-Salesforce runs the static code of a superclass at its own first use. Glade runs
-it before the static code of the subclass. A static initializer that reads or
-changes static fields of the other class can give a different result.
-
 ## Variables with the name of a type
 
 - If a superclass has a static field with the name of a type, Salesforce usually
@@ -101,18 +116,21 @@ changes static fields of the other class can give a different result.
   as `other.getInstance()`. Glade refuses it only when the variable has the name of
   a type. Use the name of the class.
 
-## Records of external users
+## Records that sharing opens or hides
 
-In `System.runAs`, a Customer Community, Customer Community Plus, Partner
-Community or guest user can see records that Salesforce hides. Salesforce uses
-the external sharing model of the object, which is Private when the object file
-has no `externalSharingModel`. Glade uses the internal one. Check on Salesforce
-which records such a user sees.
+Glade does not know every way that Salesforce shares a record. Where a sharing
+set follows a path of fields, a rule names a portal role, or a rule is on a
+standard object, an external user can still see records in `System.runAs` that
+Salesforce hides. Check on Salesforce which records such a user sees.
 
-Glade accepts Customer Community users as members of groups and queues.
-Salesforce refuses them. For a record whose sharing is controlled by its parent,
-Glade does not follow every way to share the parent, for example some sharing
-rules and account teams.
+In `System.runAs`, a user can insert a detail record under a parent that he
+cannot see or edit, a lookup to a record that he cannot see, and a share of such
+a record. Salesforce refuses these with
+`INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY`. A subquery in a `WHERE` clause
+(`Id IN (SELECT ...)`) also reads records that the user cannot see.
+
+A project cannot share a record with a role in a test, because the role's row in
+`Group` does not exist in Glade. Sharing rules for roles work.
 
 ## Labels of package artifacts
 
@@ -186,9 +204,9 @@ ApexClass, User, custom object and metadata queries. The
 
 ## Windows
 
-v0.5.2 ships native archives for macOS and Linux on amd64 and arm64. There is
+v0.5.3 ships native archives for macOS and Linux on amd64 and arm64. There is
 no native Windows archive or Windows installer. A source checkout can also
 fail on a Windows filesystem because an Apex test fixture has a directory
 named `aux`, a reserved Windows device name. For a source trial under WSL,
-keep the checkout on the Linux filesystem. The v0.5.2 walkthrough has not
+keep the checkout on the Linux filesystem. The v0.5.3 walkthrough has not
 been verified on Windows or WSL.

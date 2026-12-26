@@ -135,7 +135,7 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 			for field := range record.Fields {
 				markExplicitSObjectField(&value, field)
 			}
-			list.List = append(list.List, value)
+			list.SetList(append(list.Coll.GetList(), value))
 		}
 		return vm.applyDML("insert", list, true, "", dml.Options{}, result)
 	}
@@ -276,7 +276,7 @@ func (vm *VM) updateProcessRecords(records []storage.Record, result *Result) ([]
 					markExplicitSObjectField(&value, field)
 				}
 			}
-			list.List = append(list.List, value)
+			list.SetList(append(list.Coll.GetList(), value))
 		}
 		point := vm.beginDMLRollbackPoint(true, true)
 		saved, err := vm.applyDML("update", list, false, "", dml.Options{}, result)
@@ -381,10 +381,10 @@ func (vm *VM) retryProcessUpsert(input Value, results []dml.Result, externalIDFi
 	}
 	next := input
 	next.Ref = 0
-	next.List = make([]Value, 0, len(input.List))
-	for i, row := range input.List {
+	next.SetList(make([]Value, 0, len(input.Coll.GetList())))
+	for i, row := range input.Coll.GetList() {
 		if i < len(results) && results[i].Success {
-			next.List = append(next.List, row)
+			next.SetList(append(next.Coll.GetList(), row))
 		}
 	}
 	retried, err := vm.applyDMLWithAccessPolicy("upsert", next, false, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, dmlTriggerPass{attempt: attempt + 1})

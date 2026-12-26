@@ -1,8 +1,10 @@
 package vm
 
 import (
+	"slices"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -38,7 +40,7 @@ func (vm *VM) controlledDetailAccessAt(objectName string, record storage.Record,
 			return false, false, false
 		}
 		master, found := vm.resolveObjectName(field.ReferenceTo[0])
-		if !found || !vm.customObject(master) && master != "Account" {
+		if !found || !vm.customObject(master) && master != "Account" && !(master == "Contact" && vm.externalReaderOf(master, userID).covered) {
 			return false, false, false
 		}
 		key, found := record.GetField(name)
@@ -81,25 +83,19 @@ func (vm *VM) masterAccess(master string, parent storage.Record, userID string, 
 		read = read || vm.userModeUnrestrictedObject(master, userID)
 		return read, read && (write || vm.currentUserWritesEveryRecord(master)), true
 	}
-	model, external, known := vm.externalUserSharingModel(master)
-	if !known {
+	if read, write, ok = vm.externalRecordAccess(master, parent, userID); ok {
+		return read, write, true
+	}
+	if _, external, known := vm.externalUserSharingModel(master); external || !known {
 		return false, false, false
 	}
-	everyRecord := vm.currentUserWritesEveryRecord(master)
-	owner := parent.System.OwnerID != "" && storage.IDsEqual(parent.System.OwnerID, storage.ID(userID)) && !vm.guestWithoutOwnerShare(master)
-	switch {
-	case external:
-		read = everyRecord || owner || sharingModelHasPublicRead(model) || vm.currentUserBypassesRecordSharing() ||
-			vm.currentUserObjectRecordGrant(master, "PermissionsViewAllRecords") || vm.currentUserCanSeeSharedRecord(master, parent, userID)
-		write = everyRecord || owner || strings.EqualFold(model, "ReadWrite") || vm.currentUserHasDirectCustomShare(master, parent.ID, userID, true)
-	case parent.System.OwnerID == "" && !vm.userModeUnrestrictedObject(master, userID):
+	if parent.System.OwnerID == "" && !vm.userModeUnrestrictedObject(master, userID) {
 		// Salesforce always has an owner here; who reads the details of a
 		// private master without one is not known.
 		return false, false, false
-	default:
-		read = vm.userModeRecordVisible(master, parent, userID)
-		write = vm.currentUserCanWriteRecord(master, parent, userID, "update")
 	}
+	read = vm.userModeRecordVisible(master, parent, userID)
+	write = vm.currentUserCanWriteRecord(master, parent, userID, "update")
 	write = write || vm.currentUserAboveCustomOwner(master, parent, userID) ||
 		master == "Account" && vm.accountShareAccessLevel(parent.ID, userID, "AccountAccessLevel", true) == "Edit"
 	if !read || !write {
@@ -113,19 +109,15 @@ func (vm *VM) masterAccess(master string, parent storage.Record, userID string, 
 }
 
 // externalUserSharingModel is the sharing model that an external user meets on
-// a master, for Customer Community, Customer Community Plus and Partner
-// Community users the external model, which is Private unless the object
-// declares one, and for a guest user always Private
-// (portal_detail_access/declared/org.tsv and undeclared/org.tsv, APIs 50.0,
-// 62.0, 67.0 and 68.0). external is false for an internal user, known is false
-// for an external user without a native row.
+// an object (portal_detail_access and external_sharing, APIs 50.0, 62.0, 67.0
+// and 68.0): for Customer Community, Customer Community Plus and Partner
+// Community users the external model, and for a guest user always Private.
+// external is false for an internal user, known is false for an external user
+// without a native row.
 func (vm *VM) externalUserSharingModel(canonical string) (model string, external, known bool) {
 	switch strings.ToLower(vm.currentUserInfoField("UserType", "")) {
 	case "cspliteportal", "powercustomersuccess", "powerpartner":
-		if model = strings.TrimSpace(vm.Org.Objects[canonical].Definition.ExternalSharingModel); model == "" {
-			model = "Private"
-		}
-		return model, true, true
+		return vm.externalSharingModel(canonical), true, true
 	case "guest":
 		return "Private", true, true
 	case "customersuccess", "selfservice":
@@ -134,14 +126,29 @@ func (vm *VM) externalUserSharingModel(canonical string) (model string, external
 	return "", false, true
 }
 
+// externalSharingModel is the external organization-wide default of an object.
+// Salesforce sets Private when the object declares none, for custom and
+// standard objects, at every metadata version and whatever the internal model
+// is. An org that turns external sharing models off keeps the internal model of
+// its standard objects (external_sharing/org.tsv XfModelsTest, shapes N and F).
+func (vm *VM) externalSharingModel(canonical string) string {
+	definition := vm.Org.Objects[canonical].Definition
+	if model := strings.TrimSpace(definition.ExternalSharingModel); model != "" {
+		return model
+	}
+	if !hasSuffixFold(canonical, "__c") && (vm.Org.Metadata.ExternalSharingModelOff || slices.Contains(vm.Org.Features, project.ExternalSharingModelOffFeature)) {
+		return vm.objectSharingModel(canonical)
+	}
+	return "Private"
+}
+
 // guestWithoutOwnerShare reports a guest user on an object that is public
 // read/write inside and outside. Such an object has no share table, so the
 // guest user has no owner share either and does not see even the records he
 // owns (portal_detail_access/declared/org.tsv XeGuATest xeWW, xeWWdE, xeWWdR).
 func (vm *VM) guestWithoutOwnerShare(canonical string) bool {
-	definition := vm.Org.Objects[canonical].Definition
 	return strings.EqualFold(vm.currentUserInfoField("UserType", ""), "Guest") &&
-		strings.EqualFold(strings.TrimSpace(definition.SharingModel), "ReadWrite") && strings.EqualFold(strings.TrimSpace(definition.ExternalSharingModel), "ReadWrite")
+		strings.EqualFold(vm.objectSharingModel(canonical), "ReadWrite") && strings.EqualFold(vm.externalSharingModel(canonical), "ReadWrite")
 }
 
 func (vm *VM) currentUserWritesEveryRecord(objectName string) bool {

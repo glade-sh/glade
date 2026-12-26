@@ -136,11 +136,11 @@ func searchWindowGroups(machine *VM, entry, query string) (Value, error) {
 		groups := List()
 		for _, spec := range parsed.Returning {
 			rows := List()
-			hits := results.Fields["results"].Map[mapKey(String(spec.Object))]
-			for _, hit := range hits.List {
-				rows.List = append(rows.List, hit.Fields["sObject"])
+			hits := results.Fields["results"].Coll.GetMap()[mapKey(String(spec.Object))]
+			for _, hit := range hits.Coll.GetList() {
+				rows.SetList(append(rows.Coll.GetList(), hit.Fields["sObject"]))
 			}
-			groups.List = append(groups.List, rows)
+			groups.SetList(append(groups.Coll.GetList(), rows))
 		}
 		return groups, nil
 	default:
@@ -158,13 +158,13 @@ func searchWindowObservation(t *testing.T, groups Value, err error, bulk, dense 
 		return "System." + strings.TrimPrefix(thrown.value.Type, "System.") + "|" + thrown.value.Fields["message"].Text
 	}
 	var result strings.Builder
-	for _, bucket := range groups.List {
+	for _, bucket := range groups.Coll.GetList() {
 		if dense {
-			fmt.Fprintf(&result, "[%d]", len(bucket.List))
+			fmt.Fprintf(&result, "[%d]", len(bucket.Coll.GetList()))
 			continue
 		}
 		var labels []string
-		for _, record := range bucket.List {
+		for _, record := range bucket.Coll.GetList() {
 			field := "LastName"
 			if record.Type == "Account" {
 				field = "Name"
@@ -227,7 +227,7 @@ func searchWindowMachine(t *testing.T, api string, named bool, repeat string, bu
 		machine.EnableTestContext()
 		list := List()
 		for _, label := range fixed {
-			list.List = append(list.List, ids[label])
+			list.SetList(append(list.Coll.GetList(), ids[label]))
 		}
 		if _, err := machine.testSetFixedSearchResults([]Value{list}); err != nil {
 			t.Fatal(err)

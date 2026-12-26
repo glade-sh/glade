@@ -113,7 +113,7 @@ func (vm *VM) connectAPIProjectFixtureResult(typeName string, raw any, topics bo
 			if err != nil {
 				return Null, err
 			}
-			result.List = append(result.List, value)
+			result.SetList(append(result.Coll.GetList(), value))
 		}
 		return result, nil
 	}
@@ -133,9 +133,9 @@ func (vm *VM) connectAPIProjectFixtureResult(typeName string, raw any, topics bo
 				return Null, err
 			}
 			encoded := vm.mapKey(key)
-			result.MapOrder = append(result.MapOrder, encoded)
-			result.Map[encoded] = value
-			result.MapKeys[encoded] = key
+			result.AddMapOrder(encoded)
+			result.Coll.GetMap()[encoded] = value
+			result.Coll.GetMapKeys()[encoded] = key
 		}
 		return result, nil
 	}

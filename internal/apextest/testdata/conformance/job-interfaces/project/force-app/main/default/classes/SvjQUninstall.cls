@@ -1,0 +1,1 @@
+public virtual class SvjQUninstall implements Queueable, UninstallHandler { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual void onUninstall(UninstallContext c) { }  }

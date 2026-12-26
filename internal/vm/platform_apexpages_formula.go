@@ -218,7 +218,7 @@ func (vm *VM) callStandardControllerMember(receiver Value, method string, args [
 			return Null, receiver, false, true, fmt.Errorf("ApexPages.StandardController.addFields expects List")
 		}
 		if vm.vfStandardControllerReset != nil {
-			for _, field := range args[0].List {
+			for _, field := range args[0].Coll.GetList() {
 				if field.Kind == ValueNull {
 					return Null, receiver, false, true, &StandardControllerPageError{}
 				}
@@ -229,22 +229,22 @@ func (vm *VM) callStandardControllerMember(receiver Value, method string, args [
 			return Null, receiver, false, true, err
 		}
 		_, definition, known := vm.describeObjectDefinition(record.Type)
-		for _, field := range fields.List {
+		for _, field := range fields.Coll.GetList() {
 			if known && !vm.standardControllerFieldPathExists(definition, strings.Split(strings.TrimSpace(field.Text), ".")) {
 				return Null, receiver, false, true, newExceptionError("SObjectException", field.Text+" does not belong to SObject type "+record.Type)
 			}
 		}
 		if existing, ok := receiver.Fields["fields"]; ok && existing.Kind == ValueList {
-			for _, field := range fields.List {
+			for _, field := range fields.Coll.GetList() {
 				found := false
-				for _, prior := range existing.List {
+				for _, prior := range existing.Coll.GetList() {
 					if strings.EqualFold(strings.TrimSpace(prior.Text), strings.TrimSpace(field.Text)) {
 						found = true
 						break
 					}
 				}
 				if !found {
-					existing.List = append(existing.List, field)
+					existing.SetList(append(existing.Coll.GetList(), field))
 				}
 			}
 			fields = existing
@@ -288,7 +288,7 @@ func (vm *VM) standardControllerID(record Value) Value {
 	// request ID for controller identity without assigning it to the record.
 	params := vm.CurrentPage().Fields["parameters"]
 	if params.Kind == ValueMap {
-		if id, ok := params.Map[mapKey(String("id"))]; ok {
+		if id, ok := params.Coll.GetMap()[mapKey(String("id"))]; ok {
 			if text, ok := idValueText(id); ok && text != "" {
 				return platformScalar("Id", text)
 			}
@@ -331,7 +331,7 @@ func (vm *VM) standardControllerDeletePage() (Value, bool, error) {
 		return Null, false, nil
 	}
 	parameters := vm.CurrentPage().Fields["parameters"]
-	id, ok := parameters.Map[mapKey(String("id"))]
+	id, ok := parameters.Coll.GetMap()[mapKey(String("id"))]
 	idText, valid := idValueText(id)
 	if !ok || !valid || len(idText) < 3 {
 		return Null, false, nil
@@ -357,7 +357,7 @@ func (vm *VM) standardControllerFieldProjection(record Value, fields Value) (Val
 		return Null, nil
 	}
 	id := sObjectIDFromFields(record.Fields)
-	if id == "" || len(fields.List) == 0 {
+	if id == "" || len(fields.Coll.GetList()) == 0 {
 		return Null, nil
 	}
 	objectName, ok := vm.resolveObjectName(record.Type)
@@ -368,7 +368,7 @@ func (vm *VM) standardControllerFieldProjection(record Value, fields Value) (Val
 	// deduplicated. A field the caller lists twice stays twice, so SOQL
 	// reports its native duplicate-field error.
 	var explicit []string
-	for _, field := range fields.List {
+	for _, field := range fields.Coll.GetList() {
 		if name := strings.TrimSpace(field.Text); name != "" {
 			explicit = append(explicit, name)
 		}
@@ -430,7 +430,7 @@ func (vm *VM) standardControllerFieldProjection(record Value, fields Value) (Val
 		return Null, newExceptionError("QueryException", "List has no rows for assignment to SObject")
 	}
 	projection := vm.vmValueFromRecord(rows.Records[0])
-	for _, field := range fields.List {
+	for _, field := range fields.Coll.GetList() {
 		name := strings.TrimSpace(field.Text)
 		if name == "" {
 			continue
@@ -539,8 +539,8 @@ func (vm *VM) mergeStandardControllerProjection(record *Value, projection Value,
 	if record == nil || record.Kind != ValueObject || projection.Kind != ValueObject {
 		return
 	}
-	visiblePaths := make([]string, 0, len(fields.List))
-	for _, field := range fields.List {
+	visiblePaths := make([]string, 0, len(fields.Coll.GetList()))
+	for _, field := range fields.Coll.GetList() {
 		name := strings.TrimSpace(field.Text)
 		if name == "" {
 			continue
@@ -728,11 +728,11 @@ func ensureStandardControllerOriginalRecord(receiver Value, record Value) Value 
 func apexPagesControllerFieldList(value Value, surface string) (Value, error) {
 	fields := List()
 	fields.Type = value.Type
-	for _, field := range value.List {
+	for _, field := range value.Coll.GetList() {
 		if field.Kind != ValueString {
 			return Null, fmt.Errorf("%s expects field name Strings", surface)
 		}
-		fields.List = append(fields.List, field)
+		fields.SetList(append(fields.Coll.GetList(), field))
 	}
 	return fields, nil
 }
@@ -748,31 +748,31 @@ func callApexStackMember(receiver Value, method string, args []Value) (Value, Va
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Apex.Stack.empty expects 0 arguments")
 		}
-		return Bool(len(values.List) == 0), receiver, false, true, nil
+		return Bool(len(values.Coll.GetList()) == 0), receiver, false, true, nil
 	case "peek":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Apex.Stack.peek expects 0 arguments")
 		}
-		if len(values.List) == 0 {
+		if len(values.Coll.GetList()) == 0 {
 			return Null, receiver, false, true, newExceptionError("Apex.EmptyStackException", "Stack is empty")
 		}
-		return values.List[len(values.List)-1], receiver, false, true, nil
+		return values.Coll.GetList()[len(values.Coll.GetList())-1], receiver, false, true, nil
 	case "pop":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Apex.Stack.pop expects 0 arguments")
 		}
-		if len(values.List) == 0 {
+		if len(values.Coll.GetList()) == 0 {
 			return Null, receiver, false, true, newExceptionError("Apex.EmptyStackException", "Stack is empty")
 		}
-		value := values.List[len(values.List)-1]
-		values.List = values.List[:len(values.List)-1]
+		value := values.Coll.GetList()[len(values.Coll.GetList())-1]
+		values.SetList(values.Coll.GetList()[:len(values.Coll.GetList())-1])
 		receiver.Fields["values"] = values
 		return value, receiver, true, true, nil
 	case "push":
 		if len(args) != 1 {
 			return Null, receiver, false, true, fmt.Errorf("Apex.Stack.push expects 1 argument")
 		}
-		values.List = append(values.List, args[0])
+		values.SetList(append(values.Coll.GetList(), args[0]))
 		receiver.Fields["values"] = values
 		return args[0], receiver, true, true, nil
 	default:
@@ -849,7 +849,7 @@ func (vm *VM) callFormulaBuilderMember(receiver Value, method string, args []Val
 		if len(args) != 1 || args[0].Kind != ValueList {
 			return Null, receiver, false, true, fmt.Errorf("formulaeval.FormulaBuilder.withGlobalVariables expects FormulaGlobal list")
 		}
-		if len(args[0].List) == 0 {
+		if len(args[0].Coll.GetList()) == 0 {
 			return Null, receiver, false, true, newExceptionError("IllegalArgumentException", "Formula globals list cannot be null or empty")
 		}
 		receiver.Fields["globalVariables"] = args[0]
@@ -915,7 +915,7 @@ func formulaInstanceGlobals(builder Value) map[string]bool {
 		return nil
 	}
 	var globals map[string]bool
-	for _, item := range list.List {
+	for _, item := range list.Coll.GetList() {
 		if item.Kind != ValueObject || item.Text == "" || !strings.EqualFold(item.Type, "formulaeval.FormulaGlobal") {
 			continue
 		}
@@ -957,7 +957,7 @@ func (vm *VM) callFormulaInstanceMember(receiver Value, method string, args []Va
 		out := Set()
 		out.Type = "Set<String>"
 		for _, field := range dml.FormulaReferencedFields(formula, receiver.Fields["templateMode"].Bool) {
-			out.Set = append(out.Set, String(field))
+			out.SetSet(append(out.Coll.GetSet(), String(field)))
 		}
 		return out, receiver, false, true, nil
 	default:
@@ -1020,7 +1020,7 @@ func (vm *VM) recalculateFormulaList(args []Value) (Value, error) {
 		return Null, fmt.Errorf("Formula.recalculateFormulas expects SObject list")
 	}
 	out := typedList("List<FormulaRecalcResult>")
-	for _, item := range args[0].List {
+	for _, item := range args[0].Coll.GetList() {
 		if item.Kind == ValueNull {
 			return Null, newExceptionError("IllegalArgumentException", "Cannot recalculate formulas with null in set of entities")
 		}
@@ -1040,7 +1040,7 @@ func (vm *VM) recalculateFormulaList(args []Value) (Value, error) {
 				continue
 			}
 		}
-		out.List = append(out.List, vm.recalculateFormulaSObject(item))
+		out.SetList(append(out.Coll.GetList(), vm.recalculateFormulaSObject(item)))
 	}
 	return out, nil
 }
@@ -1052,14 +1052,14 @@ func (vm *VM) recalculateFormulaSObject(item Value) Value {
 	errors := typedList("List<FormulaRecalcFieldError>")
 	if vm.Org == nil {
 		result.Fields["success"] = Bool(false)
-		errors.List = append(errors.List, formulaRecalcFieldError("", "org metadata is required"))
+		errors.SetList(append(errors.Coll.GetList(), formulaRecalcFieldError("", "org metadata is required")))
 		result.Fields["errors"] = errors
 		return result
 	}
 	objectName, ok := vm.resolveObjectName(item.Type)
 	if !ok {
 		result.Fields["success"] = Bool(false)
-		errors.List = append(errors.List, formulaRecalcFieldError("", "object metadata is required"))
+		errors.SetList(append(errors.Coll.GetList(), formulaRecalcFieldError("", "object metadata is required")))
 		result.Fields["errors"] = errors
 		return result
 	}
@@ -1067,7 +1067,7 @@ func (vm *VM) recalculateFormulaSObject(item Value) Value {
 	record, ok := vm.formulaRecordFromSObject(item)
 	if !ok {
 		result.Fields["success"] = Bool(false)
-		errors.List = append(errors.List, formulaRecalcFieldError("", "SObject value cannot be converted to a formula context"))
+		errors.SetList(append(errors.Coll.GetList(), formulaRecalcFieldError("", "SObject value cannot be converted to a formula context")))
 		result.Fields["errors"] = errors
 		return result
 	}
@@ -1095,7 +1095,7 @@ func (vm *VM) recalculateFormulaSObject(item Value) Value {
 					errorField = field.Label
 				}
 			}
-			errors.List = append(errors.List, formulaRecalcFieldError(errorField, message))
+			errors.SetList(append(errors.Coll.GetList(), formulaRecalcFieldError(errorField, message)))
 			continue
 		}
 		if explicitNull {
@@ -1407,10 +1407,10 @@ func callContinuationMember(receiver Value, method string, args []Value) (Value,
 		if !ok || requests.Kind != ValueMap {
 			requests = typedMap("Map<String,HttpRequest>")
 		}
-		label := fmt.Sprintf("request-%d", len(requests.Map)+1)
+		label := fmt.Sprintf("request-%d", len(requests.Coll.GetMap())+1)
 		key := mapKey(String(label))
-		requests.Map[key] = args[0]
-		requests.MapKeys[key] = String(label)
+		requests.Coll.GetMap()[key] = args[0]
+		requests.Coll.GetMapKeys()[key] = String(label)
 		receiver.Fields["requests"] = requests
 		return String(label), receiver, true, true, nil
 	case "getRequests":
@@ -1502,11 +1502,11 @@ func callApexPagesKnowledgeArticleVersionStandardControllerMember(receiver Value
 			return Null, receiver, false, true, fmt.Errorf("ApexPages.KnowledgeArticleVersionStandardController.addFields expects List")
 		}
 		fields := typedList("List<String>")
-		for _, field := range args[0].List {
+		for _, field := range args[0].Coll.GetList() {
 			if field.Kind != ValueString {
 				return Null, receiver, false, true, fmt.Errorf("ApexPages.KnowledgeArticleVersionStandardController.addFields expects field name Strings")
 			}
-			fields.List = append(fields.List, field)
+			fields.SetList(append(fields.Coll.GetList(), field))
 			if hasRecord && record.Kind == ValueObject {
 				if _, _, ok := objectFieldValue(record, field.Text); !ok {
 					record.Fields[field.Text] = Null
@@ -1609,18 +1609,18 @@ func (vm *VM) callStandardSetControllerMember(receiver Value, method string, arg
 			return Null, receiver, false, true, fmt.Errorf("ApexPages.StandardSetController.getRecord expects 0 arguments")
 		}
 		page := standardSetCurrentPage(receiver, records)
-		if len(page.List) == 0 {
+		if len(page.Coll.GetList()) == 0 {
 			if objectType := receiver.Fields["__glade_record_type"].Text; objectType != "" {
 				return Object(objectType), receiver, false, true, nil
 			}
 			return Null, receiver, false, true, nil
 		}
-		if page.List[0].Kind == ValueObject {
-			record := Object(page.List[0].Type)
+		if page.Coll.GetList()[0].Kind == ValueObject {
+			record := Object(page.Coll.GetList()[0].Type)
 			record.Fields["Id"] = platformScalar("Id", "000000000000000AAA")
 			return record, receiver, false, true, nil
 		}
-		return page.List[0], receiver, false, true, nil
+		return page.Coll.GetList()[0], receiver, false, true, nil
 	case "getResultSize":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("ApexPages.StandardSetController.getResultSize expects 0 arguments")
@@ -1628,7 +1628,7 @@ func (vm *VM) callStandardSetControllerMember(receiver Value, method string, arg
 		if records.Kind != ValueList {
 			return Int(0), receiver, false, true, nil
 		}
-		return Int(int64(len(records.List))), receiver, false, true, nil
+		return Int(int64(len(records.Coll.GetList()))), receiver, false, true, nil
 	case "getSelected":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("ApexPages.StandardSetController.getSelected expects 0 arguments")
@@ -1662,7 +1662,7 @@ func (vm *VM) callStandardSetControllerMember(receiver Value, method string, arg
 		if standardSet && args[0].Int == receiver.Fields["pageSize"].Int {
 			return Null, receiver, false, true, nil
 		}
-		if callerProvided := receiver.Fields["__glade_caller_provided"]; callerProvided.Kind == ValueBool && callerProvided.Bool && (!standardSet || len(records.List) != 0) {
+		if callerProvided := receiver.Fields["__glade_caller_provided"]; callerProvided.Kind == ValueBool && callerProvided.Bool && (!standardSet || len(records.Coll.GetList()) != 0) {
 			return Null, receiver, false, true, newExceptionError("VisualforceException", "Modified rows exist in the records collection!")
 		}
 		if args[0].Int <= 0 {
@@ -1695,12 +1695,12 @@ func (vm *VM) callStandardSetControllerMember(receiver Value, method string, arg
 			return vm.standardSetListViewOptions(receiver), receiver, false, true, nil
 		}
 		options := typedList("List<SelectOption>")
-		options.List = append(options.List, newSelectOption(
+		options.SetList(append(options.Coll.GetList(), newSelectOption(
 			platformScalar("Id", "000000000000000AAA"),
 			String("All"),
 			Bool(false),
 			Bool(true),
-		))
+		)))
 		return options, receiver, false, true, nil
 	case "addFields":
 		if len(args) != 1 || args[0].Kind != ValueList {

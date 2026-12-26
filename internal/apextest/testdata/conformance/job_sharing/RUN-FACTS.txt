@@ -1,0 +1,11 @@
+What the jobs of a System.runAs block read and write. Two disposable native Developer scratch orgs from campaign Dev Hubs, deleted after the runs, 2026-12-24.
+Route istest. APIs 50.0, 59.0, 62.0, 67.0 and 68.0, JsT classes also 58.0; every class exists once for each version and its version was read back. The rows of the two orgs are equal, in new orgs and in orgs more than an hour old.
+project/: the sources; __API__ is the class version. The triggers JsTrL (62.0) and JsTrR (67.0) keep theirs. The user who runs the tests has the permission set JsAll, the Standard User of the tests JsUse.
+A probe ends with an exception that carries its observations, because a job that the end of the test runs can show itself in no other way. Outcomes as returned, record ids as <id>.
+Class names: JsT + kind + sharing of the job. Kinds: Q Queueable, F future, B batch, C scheduled, X no job (the same probe called in the block, "Sync", or a Queueable that the test submits outside a block, "Out"). Sharing: W with, O without, I inherited, N not declared.
+Method names of JsT: read or dml, then who runs the job: In Test.stopTest inside the block, Stop Test.stopTest after the block, Late the end of the test, After submitted after Test.stopTest, Chain submitted by a Queueable of the block.
+JkT + sharing of the test class + kind of job: which class decides for I and N (last letter). stop + class that calls Test.stopTest (x the test itself) + class that submits, in, late, chain, chainlate, fin (a finalizer). None of these classes decides.
+JlT + sharing of the job: std Standard User, adm a second System Administrator; Q queries, triggers, custom metadata and settings, users, events, merge, a runAs in the job; M mixed DML; P a permission set that the job assigns to its user. Fut and Futlate are futures.
+JmT + sharing of the test class: reads in the entry method (direct), in a static and an instance method of the job and in other classes (other: W, N, I). Z is a finalizer, its last letter the sharing of the Queueable.
+Below 59.0 a job runs as the user of the block only inside the block; otherwise as the user who runs the test.
+gaps.tsv: observations where Glade differs. Those of the *Out methods come from the permission set JsAll, which no project file can assign to the user who runs the tests.

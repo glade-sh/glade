@@ -78,6 +78,9 @@ func (vm *VM) appendOverloadKey(key []byte, call overloadCall) []byte {
 	if vm.currentMethod.Dependency {
 		key = append(key, 'd')
 	}
+	if len(vm.currentMethod.triggerLocalMethods) != 0 {
+		key = append(key, 't')
+	}
 	key = strconv.AppendUint(key, vm.schemaNumber(), 10)
 	key = append(key, '|')
 	entry := vm.testSourceEntry()
@@ -244,6 +247,10 @@ func (s *overloadSet) addStatic() {
 // class has and inherits, then the statics of each class around it.
 func (s *overloadSet) addPlain() {
 	vm := s.vm
+	if named := triggerMethodsNamed(vm.currentMethod.triggerLocalMethods, s.call.Name); len(named) != 0 {
+		s.add(named, 0, 0) // They hide every other method of the name.
+		return
+	}
 	class, ok := vm.lookupClass(s.call.Type)
 	if !ok {
 		return

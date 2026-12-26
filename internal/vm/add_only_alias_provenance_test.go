@@ -17,9 +17,9 @@ func TestAddOnlyAliasMutationPreservesUnindexedSharedParentsAndCycle(t *testing.
 	other := Map()
 	other.Type = "Map<String,Object>"
 	otherKey := mapKey(String("shared"))
-	other.Map[otherKey] = shared
-	other.MapKeys[otherKey] = String("shared")
-	other.MapOrder = []string{otherKey}
+	other.Coll.GetMap()[otherKey] = shared
+	other.Coll.GetMapKeys()[otherKey] = String("shared")
+	other.SetMapOrder([]string{otherKey})
 	machine.Globals["caller"] = caller
 	machine.Globals["other"] = other
 	machine.Classes["StaticOwner"] = Class{
@@ -31,11 +31,11 @@ func TestAddOnlyAliasMutationPreservesUnindexedSharedParentsAndCycle(t *testing.
 
 	added := Object("AddedValue")
 	updated := container
-	updated.List = append(append([]Value(nil), container.List...), added)
+	updated.SetList(append(append([]Value(nil), container.Coll.GetList()...), added))
 	machine.propagateCollectionMutationFromSnapshot(snapshotAlias(container), updated)
 
 	callerShared := machine.Globals["caller"].Fields["Shared"]
-	otherShared := machine.Globals["other"].Map[otherKey]
+	otherShared := machine.Globals["other"].Coll.GetMap()[otherKey]
 	staticShared := machine.Classes["StaticOwner"].StaticFields["Shared"].Value
 	for name, got := range map[string]Value{
 		"caller": callerShared,
@@ -43,7 +43,7 @@ func TestAddOnlyAliasMutationPreservesUnindexedSharedParentsAndCycle(t *testing.
 		"static": staticShared,
 	} {
 		items := got.Fields["Items"]
-		if items.Ref != container.Ref || len(items.List) != 2 || items.List[1].Ref != added.Ref {
+		if items.Ref != container.Ref || len(items.Coll.GetList()) != 2 || items.Coll.GetList()[1].Ref != added.Ref {
 			t.Fatalf("%s add-only alias = %#v, want added value through original container ref", name, items)
 		}
 		self := got.Fields["Self"]
@@ -68,7 +68,7 @@ func TestAddOnlyAliasMutationStillVisitsEveryUnindexedCallerRoot(t *testing.T) {
 	}
 
 	updated := container
-	updated.List = append(append([]Value(nil), container.List...), Object("AddedValue"))
+	updated.SetList(append(append([]Value(nil), container.Coll.GetList()...), Object("AddedValue")))
 	machine.propagateCollectionMutationFromSnapshot(snapshotAlias(container), updated)
 
 	if got := SnapshotPerfCounters().ScopeAlias.Roots; got != rootCount {
@@ -90,7 +90,7 @@ func BenchmarkAddOnlyAliasPropagationWithoutParentIndex(b *testing.B) {
 					machine.Globals["root-"+strconv.Itoa(rootIndex)] = root
 				}
 				updated := container
-				updated.List = append(append([]Value(nil), container.List...), Object("AddedValue"))
+				updated.SetList(append(append([]Value(nil), container.Coll.GetList()...), Object("AddedValue")))
 				previous := snapshotAlias(container)
 				b.StartTimer()
 

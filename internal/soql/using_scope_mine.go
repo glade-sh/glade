@@ -51,6 +51,12 @@ type ExecutionContext struct {
 	// AdditionalChildLookup enables implicit lookup projection on other query routes.
 	AdditionalChildLookup func(objectName, field string, hasCasingVariant bool) bool
 	WindowRecordVisible   func(objectName string, record storage.Record) bool
+	// RecordVisible filters the matching records of the queried object itself,
+	// before windows and aggregates; subqueries and child queries keep theirs.
+	RecordVisible func(record storage.Record) bool
+	// OwnerVisible answers for RecordVisible where the owner and the Id are
+	// enough; known is false where they are not.
+	OwnerVisible func(owner, id storage.ID) (visible, known bool)
 	// AttachmentViewSourceVisible applies backing record privacy even to system-mode views.
 	AttachmentViewSourceVisible func(objectName string, record storage.Record) bool
 }

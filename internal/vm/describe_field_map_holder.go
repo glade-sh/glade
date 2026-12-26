@@ -40,13 +40,13 @@ func (value Value) currentFieldMapHolder() Value {
 		return pending.build()
 	}
 	descriptor := fieldMapHolderDescriptor(value)
-	if descriptor == nil || descriptor.value.Map == nil || descriptor.value.Ref != value.Ref ||
-		!sameMapIdentity(value.Map, descriptor.frozen) {
+	if descriptor == nil || descriptor.value.Coll.GetMap() == nil || descriptor.value.Ref != value.Ref ||
+		!sameMapIdentity(value.Coll.GetMap(), descriptor.frozen) {
 		return value
 	}
-	value.Map = descriptor.value.Map
-	value.MapKeys = descriptor.value.MapKeys
-	value.MapOrder = descriptor.value.MapOrder
+	value.SetMap(descriptor.value.Coll.GetMap())
+	value.SetMapKeys(descriptor.value.Coll.GetMapKeys())
+	value.SetMapOrder(descriptor.value.Coll.GetMapOrder())
 	value.mapBackingShared = false
 	value.globalDescribeEntriesCanonical = false
 	return value
@@ -57,7 +57,7 @@ func (value Value) currentFieldMapHolder() Value {
 // keep their own storage and are written in place as before.
 func namesFrozenFieldMap(value Value) bool {
 	descriptor := fieldMapHolderDescriptor(value)
-	return descriptor != nil && sameMapIdentity(value.Map, descriptor.frozen)
+	return descriptor != nil && sameMapIdentity(value.Coll.GetMap(), descriptor.frozen)
 }
 
 // recordFieldMapHolderDetach publishes the private tuple of a detached holder
@@ -65,12 +65,12 @@ func namesFrozenFieldMap(value Value) bool {
 // coercion results with a new identity) never write into a descriptor.
 func recordFieldMapHolderDetach(detached Value) {
 	descriptor := fieldMapHolderDescriptor(detached)
-	if descriptor == nil || descriptor.value.Ref != detached.Ref || descriptor.value.Map != nil {
+	if descriptor == nil || descriptor.value.Ref != detached.Ref || descriptor.value.Coll.GetMap() != nil {
 		return
 	}
-	descriptor.value.Map = detached.Map
-	descriptor.value.MapKeys = detached.MapKeys
-	descriptor.value.MapOrder = detached.MapOrder
+	descriptor.value.SetMap(detached.Coll.GetMap())
+	descriptor.value.SetMapKeys(detached.Coll.GetMapKeys())
+	descriptor.value.SetMapOrder(detached.Coll.GetMapOrder())
 }
 
 // frozenFieldMapParticipant marks value as sharing frozen storage, with its own
@@ -78,7 +78,7 @@ func recordFieldMapHolderDetach(detached Value) {
 func frozenFieldMapParticipant(value Value) Value {
 	value.mapBackingShared = true
 	value.globalDescribeEntriesCanonical = false
-	value.mapKeySetSource = &mapKeySetBacking{value: Value{Kind: ValueMap, Ref: value.Ref}, frozen: value.Map}
+	value.mapKeySetSource = &mapKeySetBacking{value: Value{Kind: ValueMap, Ref: value.Ref}, frozen: value.Coll.GetMap()}
 	return value
 }
 
@@ -87,20 +87,20 @@ func frozenFieldMapParticipant(value Value) Value {
 func fieldMapSourceFrozen(source Value) bool {
 	descriptor := fieldMapHolderDescriptor(source)
 	return descriptor != nil && source.mapBackingShared && descriptor.value.Ref == source.Ref &&
-		descriptor.value.Map == nil && sameMapIdentity(source.Map, descriptor.frozen)
+		descriptor.value.Coll.GetMap() == nil && sameMapIdentity(source.Coll.GetMap(), descriptor.frozen)
 }
 
 // provenSObjectFieldMap reports a wrapper map built by describeSObjectFieldMap:
 // the Schema.SObjectFieldMap wrapper type, the platform map provenance, and a
 // canonical key representation.
 func provenSObjectFieldMap(owner, source Value) bool {
-	if owner.Kind != ValueObject || owner.Type != "Schema.SObjectFieldMap" || source.Kind != ValueMap || source.Ref == 0 || source.Map == nil {
+	if owner.Kind != ValueObject || owner.Type != "Schema.SObjectFieldMap" || source.Kind != ValueMap || source.Ref == 0 || source.Coll.GetMap() == nil {
 		return false
 	}
 	if _, ok := sObjectFieldMapObjectName(source); !ok {
 		return false
 	}
-	return len(source.MapKeys) == len(source.Map) && len(source.MapOrder) == len(source.Map)
+	return len(source.Coll.GetMapKeys()) == len(source.Coll.GetMap()) && len(source.Coll.GetMapOrder()) == len(source.Coll.GetMap())
 }
 
 // sharedSObjectFieldMapHolder returns a new holder identity over the frozen

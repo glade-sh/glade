@@ -35,7 +35,7 @@ func (vm *VM) stubNamespaceRecorderProvider(provider Value, class Class) bool {
 			if value.Kind != ValueNull && value.Kind != ValueList {
 				return false
 			}
-			for _, item := range value.List {
+			for _, item := range value.Coll.GetList() {
 				if item.Kind != ValueObject || !strings.EqualFold(item.Type, "Type") {
 					return false
 				}
@@ -69,17 +69,17 @@ func (vm *VM) stubNamespaceRecordedContainerText(value Value, seen map[uint64]bo
 	}
 	switch value.Kind {
 	case ValueList:
-		if len(value.List) != 1 {
+		if len(value.Coll.GetList()) != 1 {
 			return "", false
 		}
-		if text, captured := vm.stubNamespaceRecordedProxyText(value.List[0], seen); captured {
+		if text, captured := vm.stubNamespaceRecordedProxyText(value.Coll.GetList()[0], seen); captured {
 			return "(" + text + ")", true
 		}
 	case ValueMap:
-		if len(value.Map) != 1 {
+		if len(value.Coll.GetMap()) != 1 {
 			return "", false
 		}
-		for key, item := range value.Map {
+		for key, item := range value.Coll.GetMap() {
 			storedKey := mapStoredKey(value, key)
 			if item.Kind == ValueString {
 				if text, captured := vm.stubNamespaceRecordedProxyText(storedKey, seen); captured {

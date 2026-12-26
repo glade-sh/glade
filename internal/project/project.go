@@ -271,6 +271,10 @@ func ObjectDefaultRecordTypeFeatureFor(object string) string {
 	return ObjectDefaultRecordTypeFeature + strings.ToLower(strings.TrimSpace(object))
 }
 
+// ExternalSharingModelOffFeature marks a scratch definition that turns
+// sharingSettings.enableExternalSharingModel off (external_sharing shape F).
+const ExternalSharingModelOffFeature = "ExternalSharingModelOff"
+
 // ScratchObjectDefaultRecordTypes maps each object whose scratch definition
 // sets objectSettings.<object>.defaultRecordType to that developer name.
 // Scratch creation makes the record type; the running administrator does not
@@ -411,6 +415,10 @@ func scratchDefinitionFeatures(def scratchOrgDefinition) []string {
 	}
 	sort.Strings(objects)
 	configured = append(configured, objects...)
+	sharing, _ := def.Settings["sharingSettings"].(map[string]any)
+	if enabled, specified := sharing["enableExternalSharingModel"].(bool); specified && !enabled {
+		configured = append(configured, ExternalSharingModelOffFeature)
+	}
 	communities, _ := def.Settings["communitiesSettings"].(map[string]any)
 	enabled, specified := communities["enableNetworksEnabled"].(bool)
 	var features []string

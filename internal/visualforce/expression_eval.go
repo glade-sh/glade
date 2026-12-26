@@ -470,10 +470,10 @@ func readIndexValue(ctx *ExpressionContext, target, key vm.Value) (vm.Value, boo
 	switch target.Kind {
 	case vm.ValueList:
 		index, ok := listIndexFromValue(key)
-		if !ok || index < 0 || index >= len(target.List) {
+		if !ok || index < 0 || index >= len(target.Coll.GetList()) {
 			return vm.Null, false
 		}
-		return target.List[index], true
+		return target.Coll.GetList()[index], true
 	case vm.ValueMap:
 		if key.Kind == vm.ValueString {
 			for candidate, value := range vm.StringValueMapEntries(target) {

@@ -153,11 +153,11 @@ func TestFieldMapHolderDetachReachesOnlyTrueAliases(t *testing.T) {
 				if err != nil || converted.Ref != first.Ref {
 					t.Fatalf("coercion: ref preserved=%v err=%v", converted.Ref == first.Ref, err)
 				}
-				want := converted.Map[mapKey(String("Name"))]
+				want := converted.Coll.GetMap()[mapKey(String("Name"))]
 				if reflect.DeepEqual(want, pristine) {
 					t.Fatal("target did not change the entry representation")
 				}
-				for label, alias := range map[string]Value{"local": first, "scope": machine.Globals["alias"], "nested": machine.Globals["nested"].List[0].Fields["fields"]} {
+				for label, alias := range map[string]Value{"local": first, "scope": machine.Globals["alias"], "nested": machine.Globals["nested"].Coll.GetList()[0].Fields["fields"]} {
 					if got := fieldMapEntry(t, machine, alias); !reflect.DeepEqual(got, want) {
 						t.Fatalf("%s alias missed its holder's detach: %+v", label, got)
 					}
@@ -169,10 +169,10 @@ func TestFieldMapHolderDetachReachesOnlyTrueAliases(t *testing.T) {
 						t.Fatalf("detach reached %s storage: %+v", label, got)
 					}
 				}
-				if descriptor := fieldMapHolderDescriptor(second); descriptor == nil || descriptor.value.Map != nil {
+				if descriptor := fieldMapHolderDescriptor(second); descriptor == nil || descriptor.value.Coll.GetMap() != nil {
 					t.Fatal("a sibling descriptor recorded another holder's detach")
 				}
-				if !sameMapBacking(later.Map, source.Map) || !later.mapBackingShared {
+				if !sameMapBacking(later.Coll.GetMap(), source.Coll.GetMap()) || !later.mapBackingShared {
 					t.Fatal("the frozen source stopped serving later holders")
 				}
 			})
@@ -199,7 +199,7 @@ func TestFieldMapSourceDetachKeepsEarlierHolders(t *testing.T) {
 			if err != nil || converted.Ref != escaped.Ref {
 				t.Fatalf("coercion: %v", err)
 			}
-			want := converted.Map[mapKey(String("Name"))]
+			want := converted.Coll.GetMap()[mapKey(String("Name"))]
 			if got := fieldMapEntry(t, machine, earlier); !reflect.DeepEqual(got, pristine) {
 				t.Fatalf("source detach reached an earlier holder: %+v", got)
 			}
@@ -230,7 +230,7 @@ func TestFieldMapFailedCoercionKeepsFrozenStorage(t *testing.T) {
 	}
 	for _, holder := range []Value{first, second} {
 		current := holder.currentMapKeySet()
-		if !reflect.DeepEqual(current.Map, before.Map) || !current.mapBackingShared || fieldMapHolderDescriptor(holder).value.Map != nil {
+		if !reflect.DeepEqual(current.Coll.GetMap(), before.Coll.GetMap()) || !current.mapBackingShared || fieldMapHolderDescriptor(holder).value.Coll.GetMap() != nil {
 			t.Fatal("failed coercion detached or changed a holder")
 		}
 	}

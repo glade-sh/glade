@@ -26,7 +26,7 @@ func (vm *VM) connectAPICommerceCartAddItemsToCart(args []Value) (Value, error) 
 	}
 	results := make([]Value, 0)
 	if len(args) >= 4 && args[3].Kind == ValueList {
-		for i := range len(args[3].List) {
+		for i := range len(args[3].Coll.GetList()) {
 			batchResult := Object("ConnectApi.BatchResult")
 			batchResult.Fields["id"] = String(fmt.Sprintf("0br00000000000%d", i+1))
 			batchResult.Fields["batchedRecordId"] = String(fmt.Sprintf("0ci00000000000%d", i+1))

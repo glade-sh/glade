@@ -21,14 +21,20 @@ func TestMain(m *testing.M) {
 	vm.SetHeapFullWalkVerification(os.Getenv("GLADE_VM_HEAP_NO_VERIFY") == "",
 		os.Getenv("GLADE_VM_HEAP_VERIFY_ALL") == "")
 	vm.SetTypeContextVerification(true)
+	vm.SetBoundFaultsNoted(true)
 	vm.SetKeptDescribeVerification(true)
 	vm.SetRecordPathVerification(true)
 	vm.SetMemberRouteVerification(true)
+	vm.SetSharedCollectionVerification(true)
 	if err := applyShardSelection(); err != nil {
 		fmt.Fprintf(os.Stderr, "apextest: %v\n", err)
 		os.Exit(2)
 	}
 	code := m.Run()
+	for _, fault := range vm.TakeSharedCollectionFaults() {
+		_, _ = os.Stderr.WriteString("apextest: " + fault + "\n")
+		code = 1
+	}
 	if stale := storage.StaleSharedDefinition(); stale != "" {
 		fmt.Fprintf(os.Stderr, "apextest: a test changed the shared definition %s\n", stale)
 		code = 1

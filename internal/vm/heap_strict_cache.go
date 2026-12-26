@@ -131,19 +131,19 @@ func heapRootSigOf(value Value) heapRootSig {
 	sig := heapRootSig{kind: value.Kind, ref: value.Ref}
 	switch value.Kind {
 	case ValueList:
-		sig.n = len(value.List)
-		sig.ptr = uintptr(unsafe.Pointer(unsafe.SliceData(value.List)))
+		sig.n = len(value.Coll.GetList())
+		sig.ptr = uintptr(unsafe.Pointer(unsafe.SliceData(value.Coll.GetList())))
 	case ValueSet:
-		sig.n = len(value.Set)
-		sig.ptr = uintptr(unsafe.Pointer(unsafe.SliceData(value.Set)))
+		sig.n = len(value.Coll.GetSet())
+		sig.ptr = uintptr(unsafe.Pointer(unsafe.SliceData(value.Coll.GetSet())))
 	case ValueMap:
 		if value.mapKeySetSource != nil {
 			// A key-set view's size follows its backing map; never price it
 			// from a cached walk.
 			return heapRootSig{}
 		}
-		sig.n = len(value.Map)
-		sig.ptr = heapMapAddr(value.Map)
+		sig.n = len(value.Coll.GetMap())
+		sig.ptr = heapMapAddr(value.Coll.GetMap())
 	case ValueObject:
 		sig.n = len(value.Fields)
 		sig.ptr = heapMapAddr(value.Fields)
@@ -313,21 +313,21 @@ func (vm *VM) planHeapStatement(inst ir.Instruction) heapStatementPlan {
 			vm.heapCheck.assertionRan = false
 			plan.kind = heapPlanAssertion
 		} else if list, ok := vm.heapStaticAppendList(inst.Expr); ok {
-			plan.kind, plan.ref, plan.oldLen = heapPlanStaticAppend, list.Ref, len(list.List)
+			plan.kind, plan.ref, plan.oldLen = heapPlanStaticAppend, list.Ref, len(list.Coll.GetList())
 			plan.staticBase = vm.heapStaticRootCharge()
 		} else if target, item, ok := vm.heapPutTarget(inst.Expr); ok {
 			m := vm.Globals[target]
 			plan.kind = heapPlanPut
 			plan.target, plan.item = target, item
 			plan.ref = m.Ref
-			plan.oldLen = len(m.Map)
-			plan.oldOrder = len(m.MapOrder)
+			plan.oldLen = len(m.Coll.GetMap())
+			plan.oldOrder = len(m.Coll.GetMapOrder())
 		} else if target, item, ok := vm.heapAppendTarget(inst.Expr); ok {
 			list := vm.Globals[target]
 			plan.kind = heapPlanAppend
 			plan.target, plan.item = target, item
 			plan.ref = list.Ref
-			plan.oldLen = len(list.List)
+			plan.oldLen = len(list.Coll.GetList())
 		}
 	}
 	if plan.kind != heapPlanScalar && plan.kind != heapPlanAssertion && plan.kind != heapPlanLoopRow {
@@ -555,10 +555,10 @@ func (vm *VM) heapListRead(expr ir.Expr) (Value, bool) {
 	default:
 		return Value{}, false
 	}
-	if index < 0 || index >= len(list.List) {
+	if index < 0 || index >= len(list.Coll.GetList()) {
 		return Value{}, false
 	}
-	return list.List[index], true
+	return list.Coll.GetList()[index], true
 }
 
 func (vm *VM) heapLeafRead(expr ir.Expr) bool {
@@ -817,9 +817,9 @@ func (vm *VM) heapPutTarget(expr ir.Expr) (string, string, bool) {
 		return "", "", false
 	}
 	receiver, ok := vm.Globals[receiverName]
-	if !ok || receiver.Kind != ValueMap || receiver.Ref == 0 || receiver.classInstance || receiver.Map == nil ||
+	if !ok || receiver.Kind != ValueMap || receiver.Ref == 0 || receiver.classInstance || receiver.Coll.GetMap() == nil ||
 		receiver.mapKeySetSource != nil || receiver.mapEntriesShared || receiver.mapBackingShared ||
-		len(receiver.MapOrder) != len(receiver.Map) || len(receiver.Fields) != 0 {
+		len(receiver.Coll.GetMapOrder()) != len(receiver.Coll.GetMap()) || len(receiver.Fields) != 0 {
 		return "", "", false
 	}
 	if !vm.heapArgExpr(expr.Args[0]) {
@@ -927,12 +927,12 @@ func (vm *VM) heapChildListField(name string) (Value, Value, bool) {
 // heapSameElements reports whether list holds, slot by slot, the values
 // stored holds: the shallow copy a child relationship read returns.
 func heapSameElements(list, stored Value) bool {
-	if list.Kind != ValueList || len(list.List) != len(stored.List) {
+	if list.Kind != ValueList || len(list.Coll.GetList()) != len(stored.Coll.GetList()) {
 		return false
 	}
-	for i, item := range list.List {
-		if item.Ref != stored.List[i].Ref || item.Kind != stored.List[i].Kind ||
-			heapMapAddr(item.Fields) != heapMapAddr(stored.List[i].Fields) {
+	for i, item := range list.Coll.GetList() {
+		if item.Ref != stored.Coll.GetList()[i].Ref || item.Kind != stored.Coll.GetList()[i].Kind ||
+			heapMapAddr(item.Fields) != heapMapAddr(stored.Coll.GetList()[i].Fields) {
 			return false
 		}
 	}
@@ -996,12 +996,12 @@ func (vm *VM) noteHeapLoopBinding(name string, source ir.Expr, iterable, element
 		}
 	} else {
 		record, stored, ok := vm.heapChildListField(source.Name)
-		if !ok || iterable.Kind != ValueList || iterable.Ref == stored.Ref || index < 0 || index >= len(stored.List) {
+		if !ok || iterable.Kind != ValueList || iterable.Ref == stored.Ref || index < 0 || index >= len(stored.Coll.GetList()) {
 			return
 		}
 		rootName, _, _ := strings.Cut(source.Name, ".")
 		root, had := c.roots[rootName]
-		held := stored.List[index]
+		held := stored.Coll.GetList()[index]
 		// The record is either the unchanged root the cache holds or the
 		// element an enclosing enhanced for bound it to since the check
 		// (heapLoopBound), which its own source holds unchanged.
@@ -1060,7 +1060,7 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 	if plan.kind == heapPlanLoopRow {
 		loop := c.recordLoop
 		row := vm.Globals[plan.target]
-		if loop == nil || row.Ref != plan.ref || !sameRecordHeapView(row, loop.list.List[loop.index]) {
+		if loop == nil || row.Ref != plan.ref || !sameRecordHeapView(row, loop.list.Coll.GetList()[loop.index]) {
 			return 0, false
 		}
 		loop.pass++
@@ -1075,10 +1075,10 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 		}
 		ref := vm.heapStaticContainers[0]
 		list := ref.fields[ref.name].Value
-		if list.Kind != ValueList || list.Ref != plan.ref || len(list.List) != plan.oldLen+1 {
+		if list.Kind != ValueList || list.Ref != plan.ref || len(list.Coll.GetList()) != plan.oldLen+1 {
 			return 0, false
 		}
-		size, ok := vm.heapFreshItemSize(list.List[plan.oldLen], plan.refMark, nil)
+		size, ok := vm.heapFreshItemSize(list.Coll.GetList()[plan.oldLen], plan.refMark, nil)
 		if !ok {
 			return 0, false
 		}
@@ -1096,10 +1096,10 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 		target, ok := vm.Globals[plan.target]
 		old, had := c.roots[plan.target]
 		if !ok || !had || target.Kind != ValueList || target.Ref != plan.ref || old.sig.ref != plan.ref ||
-			old.sig.n != plan.oldLen || len(target.List) != plan.oldLen+1 {
+			old.sig.n != plan.oldLen || len(target.Coll.GetList()) != plan.oldLen+1 {
 			return 0, false
 		}
-		item := target.List[plan.oldLen]
+		item := target.Coll.GetList()[plan.oldLen]
 		delta += heapSlotSize
 		if plan.item != "" {
 			// The record is already counted through its local, which the
@@ -1121,12 +1121,12 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 		target, ok := vm.Globals[plan.target]
 		old, had := c.roots[plan.target]
 		if !ok || !had || target.Kind != ValueMap || target.Ref != plan.ref || old.sig.ref != plan.ref ||
-			old.sig.n != plan.oldLen || len(target.Map) != plan.oldLen+1 || len(target.MapOrder) != plan.oldOrder+1 ||
+			old.sig.n != plan.oldLen || len(target.Coll.GetMap()) != plan.oldLen+1 || len(target.Coll.GetMapOrder()) != plan.oldOrder+1 ||
 			heapRootSigOf(target).ptr != old.sig.ptr {
 			return 0, false
 		}
-		key := target.MapOrder[plan.oldOrder]
-		item, present := target.Map[key]
+		key := target.Coll.GetMapOrder()[plan.oldOrder]
+		item, present := target.Coll.GetMap()[key]
 		if !present {
 			return 0, false
 		}
@@ -1358,19 +1358,19 @@ func heapFreshTreeShared(value Value, refMark uint64, depth int, shared []uint64
 			}
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if !heapFreshTreeShared(child, refMark, depth+1, shared) {
 				return false
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if !heapFreshTreeShared(child, refMark, depth+1, shared) {
 				return false
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if !heapFreshTreeShared(child, refMark, depth+1, shared) {
 				return false
 			}

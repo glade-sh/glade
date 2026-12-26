@@ -70,9 +70,9 @@ func domNodeList(node Value, field string) Value {
 }
 func domChildElements(node Value) Value {
 	out := typedList("List<Dom.XmlNode>")
-	for _, child := range domNodeList(node, "children").List {
+	for _, child := range domNodeList(node, "children").Coll.GetList() {
 		if domNodeType(child) == "ELEMENT" {
-			out.List = append(out.List, child)
+			out.SetList(append(out.Coll.GetList(), child))
 		}
 	}
 	return out
@@ -82,7 +82,7 @@ func domNamespaceFor(node Value, prefix string) Value {
 	if namespaces.Kind != ValueMap {
 		return Null
 	}
-	if namespace, ok := namespaces.Map[mapKey(String(prefix))]; ok {
+	if namespace, ok := namespaces.Coll.GetMap()[mapKey(String(prefix))]; ok {
 		return namespace
 	}
 	if parent := node.Fields["parent"]; parent.Kind == ValueObject {
@@ -95,7 +95,7 @@ func domPrefixFor(node Value, namespace string) Value {
 	if namespaces.Kind != ValueMap {
 		return Null
 	}
-	for rawKey, value := range namespaces.Map {
+	for rawKey, value := range namespaces.Coll.GetMap() {
 		if value.Kind == ValueString && value.Text == namespace {
 			return valueFromMapKey(rawKey)
 		}
@@ -114,7 +114,7 @@ func domSetParent(child, parent Value) Value {
 func domAppendChild(parent, child Value) Value {
 	children := domNodeList(parent, "children")
 	child = domSetParent(child, parent)
-	children.List = append(children.List, child)
+	children.SetList(append(children.Coll.GetList(), child))
 	parent.Fields["children"] = children
 	return child
 }
@@ -201,7 +201,7 @@ func domSerializeNode(node Value, inherited map[string]string, nextPrefix *int) 
 			}
 			declarations = append(declarations, binding{prefix, uri})
 		}
-		for _, declaration := range domNodeList(node, "namespaceDeclarations").List {
+		for _, declaration := range domNodeList(node, "namespaceDeclarations").Coll.GetList() {
 			declare(declaration.Fields["prefix"].Text, declaration.Fields["value"].Text, true)
 		}
 		prefixFor := func(uri string, allowDefault bool) string {
@@ -237,7 +237,7 @@ func domSerializeNode(node Value, inherited map[string]string, nextPrefix *int) 
 		var out strings.Builder
 		out.WriteByte('<')
 		out.WriteString(name)
-		for _, attr := range domNodeList(node, "attributes").List {
+		for _, attr := range domNodeList(node, "attributes").Coll.GetList() {
 			key := domString(attr.Fields["key"])
 			if uri := domString(attr.Fields["keyNamespace"]); uri != "" {
 				key = xmlStreamWriterQualifiedName(prefixFor(uri, false), key)
@@ -262,7 +262,7 @@ func domSerializeNode(node Value, inherited map[string]string, nextPrefix *int) 
 			out.WriteString(escapeXMLAttr(declaration.uri))
 			out.WriteByte('"')
 		}
-		children := domNodeList(node, "children").List
+		children := domNodeList(node, "children").Coll.GetList()
 		if len(children) == 0 {
 			out.WriteString(" />")
 			return out.String()
@@ -302,8 +302,8 @@ func parseDomDocument(source string) (Value, error) {
 			node.Fields["namespaces"] = token.Fields["namespaceScope"]
 			node.Fields["namespaceDeclarations"] = token.Fields["namespaces"]
 			attrs := domNodeList(node, "attributes")
-			for _, attr := range token.Fields["attributes"].List {
-				attrs.List = append(attrs.List, domAttribute(attr.Fields["localName"].Text, attr.Fields["value"].Text, attr.Fields["namespace"].Text, ""))
+			for _, attr := range token.Fields["attributes"].Coll.GetList() {
+				attrs.SetList(append(attrs.Coll.GetList(), domAttribute(attr.Fields["localName"].Text, attr.Fields["value"].Text, attr.Fields["namespace"].Text, "")))
 			}
 			node.Fields["attributes"] = attrs
 			if len(stack) == 0 {
@@ -342,10 +342,10 @@ func domElement(name, namespace, prefix Value) Value {
 
 func domDeclareNamespace(node, prefix, namespace Value) {
 	namespaces := node.Fields["namespaces"]
-	namespaces.Map[mapKey(prefix)] = namespace
+	namespaces.Coll.GetMap()[mapKey(prefix)] = namespace
 	node.Fields["namespaces"] = namespaces
 	declarations := domNodeList(node, "namespaceDeclarations")
-	for _, declaration := range declarations.List {
+	for _, declaration := range declarations.Coll.GetList() {
 		if declaration.Fields["prefix"].Text == prefix.Text {
 			declaration.Fields["value"] = namespace
 			return
@@ -354,7 +354,7 @@ func domDeclareNamespace(node, prefix, namespace Value) {
 	declaration := Object("Dom.Namespace")
 	declaration.Fields["prefix"] = prefix
 	declaration.Fields["value"] = namespace
-	declarations.List = append(declarations.List, declaration)
+	declarations.SetList(append(declarations.Coll.GetList(), declaration))
 	node.Fields["namespaceDeclarations"] = declarations
 }
 
@@ -458,7 +458,7 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 			return receiver.Fields["text"], receiver, false, true, nil
 		}
 		var text strings.Builder
-		for _, child := range domNodeList(receiver, "children").List {
+		for _, child := range domNodeList(receiver, "children").Coll.GetList() {
 			if domNodeType(child) == "TEXT" {
 				text.WriteString(domString(child.Fields["text"]))
 			}
@@ -480,7 +480,7 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		}
 		name := args[0].Text
 		namespace := domString(args[1])
-		for _, child := range domNodeList(receiver, "children").List {
+		for _, child := range domNodeList(receiver, "children").Coll.GetList() {
 			if domNodeType(child) != "ELEMENT" {
 				continue
 			}
@@ -498,7 +498,7 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Dom.XmlNode.getAttributeCount expects 0 arguments")
 		}
-		return Int(int64(len(domNodeList(receiver, "attributes").List))), receiver, false, true, nil
+		return Int(int64(len(domNodeList(receiver, "attributes").Coll.GetList()))), receiver, false, true, nil
 	case "getAttributeKeyAt", "getAttributeKeyNsAt":
 		if len(args) == 1 && args[0].Kind == ValueNull {
 			return Null, receiver, false, true, xmlNullArgument(1)
@@ -506,7 +506,7 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		if len(args) != 1 || args[0].Kind != ValueInt {
 			return Null, receiver, false, true, fmt.Errorf("Dom.XmlNode.%s expects Integer", method)
 		}
-		attrs := domNodeList(receiver, "attributes").List
+		attrs := domNodeList(receiver, "attributes").Coll.GetList()
 		index := int(args[0].Int)
 		if index < 0 {
 			return Null, receiver, false, true, fmt.Errorf("System.UnexpectedException: Got an unexpected error in callout : Index %d out of bounds for length %d.", index, len(attrs))
@@ -528,7 +528,7 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		if args[1].Kind == ValueString {
 			namespace = args[1].Text
 		}
-		for _, attr := range domNodeList(receiver, "attributes").List {
+		for _, attr := range domNodeList(receiver, "attributes").Coll.GetList() {
 			if domString(attr.Fields["key"]) == key && domString(attr.Fields["keyNamespace"]) == namespace {
 				if method == "getAttribute" {
 					return attr.Fields["value"], receiver, false, true, nil
@@ -575,15 +575,15 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		}
 		key := args[0].Text
 		attrs := domNodeList(receiver, "attributes")
-		for i, attr := range attrs.List {
+		for i, attr := range attrs.Coll.GetList() {
 			if domString(attr.Fields["key"]) == key && domString(attr.Fields["keyNamespace"]) == "" {
 				attr.Fields["value"] = args[1]
-				attrs.List[i] = attr
+				attrs.Coll.GetList()[i] = attr
 				receiver.Fields["attributes"] = attrs
 				return Null, receiver, true, true, nil
 			}
 		}
-		attrs.List = append(attrs.List, domAttribute(key, args[1].Text, "", ""))
+		attrs.SetList(append(attrs.Coll.GetList(), domAttribute(key, args[1].Text, "", "")))
 		receiver.Fields["attributes"] = attrs
 		return Null, receiver, true, true, nil
 	case "setAttributeNs":
@@ -600,16 +600,16 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		key := args[0].Text
 		keyNamespace := domString(args[2])
 		attrs := domNodeList(receiver, "attributes")
-		for i, attr := range attrs.List {
+		for i, attr := range attrs.Coll.GetList() {
 			if domString(attr.Fields["key"]) == key && domString(attr.Fields["keyNamespace"]) == keyNamespace {
 				attr.Fields["value"] = args[1]
 				attr.Fields["valueNamespace"] = args[3]
-				attrs.List[i] = attr
+				attrs.Coll.GetList()[i] = attr
 				receiver.Fields["attributes"] = attrs
 				return Null, receiver, true, true, nil
 			}
 		}
-		attrs.List = append(attrs.List, domAttribute(key, args[1].Text, keyNamespace, domString(args[3])))
+		attrs.SetList(append(attrs.Coll.GetList(), domAttribute(key, args[1].Text, keyNamespace, domString(args[3]))))
 		receiver.Fields["attributes"] = attrs
 		return Null, receiver, true, true, nil
 	case "removeAttribute":
@@ -619,16 +619,16 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		key := args[0].Text
 		keyNamespace := domString(args[1])
 		attrs := domNodeList(receiver, "attributes")
-		filtered := attrs.List[:0]
+		filtered := attrs.Coll.GetList()[:0]
 		removed := false
-		for _, attr := range attrs.List {
+		for _, attr := range attrs.Coll.GetList() {
 			if domString(attr.Fields["key"]) == key && domString(attr.Fields["keyNamespace"]) == keyNamespace {
 				removed = true
 				continue
 			}
 			filtered = append(filtered, attr)
 		}
-		attrs.List = filtered
+		attrs.SetList(filtered)
 		receiver.Fields["attributes"] = attrs
 		return Bool(removed), receiver, true, true, nil
 	case "addTextNode", "addCommentNode":
@@ -664,16 +664,16 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 			return Null, receiver, false, true, fmt.Errorf("Dom.XmlNode.removeChild expects XmlNode")
 		}
 		children := domNodeList(receiver, "children")
-		filtered := children.List[:0]
+		filtered := children.Coll.GetList()[:0]
 		removed := false
-		for _, child := range children.List {
+		for _, child := range children.Coll.GetList() {
 			if child.Equal(args[0]) {
 				removed = true
 				continue
 			}
 			filtered = append(filtered, child)
 		}
-		children.List = filtered
+		children.SetList(filtered)
 		receiver.Fields["children"] = children
 		return Bool(removed), receiver, true, true, nil
 	case "insertBefore":
@@ -686,8 +686,8 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		children := domNodeList(receiver, "children")
 		newChild := domSetParent(args[0], receiver)
 		inserted := false
-		out := make([]Value, 0, len(children.List)+1)
-		for _, child := range children.List {
+		out := make([]Value, 0, len(children.Coll.GetList())+1)
+		for _, child := range children.Coll.GetList() {
 			if !inserted && child.Equal(args[1]) {
 				out = append(out, newChild)
 				inserted = true
@@ -697,7 +697,7 @@ func callDomXmlNodeMember(receiver Value, method string, args []Value) (Value, V
 		if !inserted {
 			out = append(out, newChild)
 		}
-		children.List = out
+		children.SetList(out)
 		receiver.Fields["children"] = children
 		return newChild, receiver, true, true, nil
 	}

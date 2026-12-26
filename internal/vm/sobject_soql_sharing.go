@@ -210,6 +210,11 @@ func (vm *VM) userModeRecordVisibleWithFileLinks(objectName string, record stora
 	if vm.guestUserReadsOnlySelf(objectName) {
 		return storage.IDsEqual(record.ID, storage.ID(userID))
 	}
+	if canonical, ok := vm.resolveObjectName(objectName); ok {
+		if reader := vm.externalReaderOf(canonical, userID); reader.covered {
+			return vm.externalReads(reader, canonical, record, userID)
+		}
+	}
 	if vm.publicLeadReadOutsidePartnerPolicy(objectName, record, userID) || vm.userModeUnrestrictedObject(objectName, userID) {
 		return true
 	}
@@ -221,6 +226,11 @@ func (vm *VM) userModeRecordVisibleWithFileLinks(objectName string, record stora
 func (vm *VM) userModeRestrictedRecordVisible(objectName string, record storage.Record, userID string, allowRecordFileLinks bool, links *contentDocumentLinkLookup) bool {
 	if vm.publicLeadReadOutsidePartnerPolicy(objectName, record, userID) {
 		return true
+	}
+	if canonical, ok := vm.resolveObjectName(objectName); ok {
+		if reader := vm.externalReaderOf(canonical, userID); reader.covered {
+			return vm.externalReads(reader, canonical, record, userID)
+		}
 	}
 	// Queue owners and a reader who created another user's Lead have no
 	// captured Partner row. Preserve their prior public-model visibility.
@@ -241,7 +251,13 @@ func (vm *VM) userModeRestrictedRecordVisible(objectName string, record storage.
 	if allowed, applicable := vm.junctionParentsReadable(objectName, record, userID); applicable {
 		return allowed
 	}
-	return vm.controlledParentHasSupportedReadSharing(objectName, record, userID) || record.System.OwnerID == "" || storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) || vm.currentUserCanSeeSharedRecord(objectName, record, userID) || vm.currentUserCanReadDirectQueueMember(objectName, record, userID) || vm.leadCreatorReadsFromEmptyQueue(objectName, record, userID)
+	return vm.earlierRecordVisible(objectName, record, userID)
+}
+
+// earlierRecordVisible is the answer for a record that no rule above decides.
+func (vm *VM) earlierRecordVisible(objectName string, record storage.Record, userID string) bool {
+	return vm.controlledParentHasSupportedReadSharing(objectName, record, userID) || record.System.OwnerID == "" || storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) || vm.currentUserCanSeeSharedRecord(objectName, record, userID) || vm.currentUserCanReadDirectQueueMember(objectName, record, userID) || vm.leadCreatorReadsFromEmptyQueue(objectName, record, userID) ||
+		vm.internalGrant(objectName, record, userID) >= recordRead
 }
 
 // Public Lead reads do not depend on the Partner policy when the reader
@@ -386,7 +402,7 @@ func (vm *VM) controlledParentHasSupportedReadSharing(objectName string, record 
 	if !ok || parent.System.IsDeleted {
 		return false
 	}
-	if vm.objectModelHasPublicRead(parentObject) {
+	if vm.declaredModelHasPublicRead(parentObject, vm.Org.Objects[parentObject].Definition) {
 		return true
 	}
 	// portal_sharing_timing_c4: a portal user reads the Contact on its own
@@ -791,6 +807,16 @@ func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record
 	if vm.currentUserBypassesRecordSharingForWrite() || vm.currentUserObjectRecordGrant(objectName, "PermissionsModifyAllRecords") {
 		return true
 	}
+	if _, write, external := vm.externalRecordAccess(objectName, record, userID); external {
+		if operation == "update" || operation == "upsert" {
+			return write
+		}
+		canonical, _ := vm.resolveObjectName(objectName)
+		if operation == "transfer" && vm.externalReaderOf(canonical, userID).userType == "guest" {
+			return false
+		}
+		return vm.ownsExternally(canonical, record, userID)
+	}
 	if operation == "update" || operation == "upsert" {
 		if allowed, applicable := vm.junctionParentsReadable(objectName, record, userID); applicable {
 			return allowed
@@ -830,7 +856,7 @@ func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record
 				return true
 			}
 		}
-		if vm.currentUserHasDirectCaseManualShare(objectName, record.ID, userID, true) {
+		if vm.currentUserHasDirectCaseManualShare(objectName, record.ID, userID, true) || vm.internalGrant(objectName, record, userID) == recordEdit {
 			return true
 		}
 	}

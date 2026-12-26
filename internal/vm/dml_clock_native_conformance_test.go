@@ -69,7 +69,7 @@ func TestDMLAuditClockNativeConformance(t *testing.T) {
 				t.Fatalf("missing observed map: %#v", observed)
 			}
 			for key, want := range row.Expected {
-				actual, present := observed.Map[mapKey(String(key))]
+				actual, present := observed.Coll.GetMap()[mapKey(String(key))]
 				if !present {
 					t.Fatalf("missing observed cell %s", key)
 				}

@@ -481,6 +481,9 @@ type MetadataRegistry struct {
 	// enableKeepManualSharesOnTransfer value (apextest api68_native
 	// sharing-off and sharing-on).
 	KeepManualSharesOnTransfer bool `json:"keepManualSharesOnTransfer,omitempty"`
+	// ExternalSharingModelOff is a project SharingSettings
+	// enableExternalSharingModel of false.
+	ExternalSharingModelOff bool `json:"externalSharingModelOff,omitempty"`
 	// SharingSets are the access mappings of the project's sharing sets.
 	SharingSets []SharingSetMapping `json:"sharingSets,omitempty"`
 	// SharingRules names the target of every sharing rule of the project,
@@ -493,8 +496,15 @@ type MetadataRegistry struct {
 type SharingRuleTarget struct {
 	Object string `json:"object"`
 	Owner  bool   `json:"owner,omitempty"` // an owner rule
-	Kind   string `json:"kind,omitempty"`
-	Name   string `json:"name,omitempty"`
+	// Criteria is a criteria-based rule or a rule for guest users.
+	Criteria bool   `json:"criteria,omitempty"`
+	Kind     string `json:"kind,omitempty"`
+	Name     string `json:"name,omitempty"`
+	// Level, FromKind and FromName are the access level and the owners of an
+	// owner rule. A rule with several owners has none.
+	Level    string `json:"level,omitempty"`
+	FromKind string `json:"fromKind,omitempty"`
+	FromName string `json:"fromName,omitempty"`
 }
 
 // SharingSetMapping gives the external users of the named profiles access to

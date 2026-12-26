@@ -118,7 +118,7 @@ String observation = String.join(results, '|');`, tc.input, strings.Join(boundar
 						t.Fatal(err)
 					}
 					regions := len(boundaries) * (len(boundaries) + 1) / 2
-					if got, want := len(machine.Globals["results"].List), 13*4*regions; got != want {
+					if got, want := len(machine.Globals["results"].Coll.GetList()), 13*4*regions; got != want {
 						t.Fatalf("got %d observations, want %d", got, want)
 					}
 					got := fmt.Sprintf("%x", sha256.Sum256([]byte(machine.Globals["observation"].Text)))

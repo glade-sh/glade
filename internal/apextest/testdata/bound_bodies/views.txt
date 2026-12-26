@@ -1,0 +1,59 @@
+### object_field_datetime_uses
+Box h = new Box(); Datetime t = Datetime.newInstanceGmt(2020, 1, 2, 3, 4, 5); h.o = t; h.next = new Box(); h.next.o = t; String out = ''; for (Integer i = 0; i < 2; i++) { out += String.valueOf(h.o) + '|' + h.o + '|' + JSON.serialize(h.o) + '|' + (h.o == t) + (t == h.o) + '|' + String.format('{0}', new List<Object>{ h.o }) + '|' + K.k(h.o) + K.k(h.next.o) + '|' + (h.o instanceof Datetime) + '|' + new List<Object>{ h.o } + '|' + new Set<Object>{ h.o } + new Map<String, Object>{ 'k' => h.o } + '|'; Object o = h.o; out += String.valueOf(o) + K.k(o); } return out;
+### object_field_datetime_call
+members:
+	static String pass(Object o) { return String.valueOf(o) + K.k(o); } static Object back(Box b) { return b.o; } static String only(Datetime d) { return 'only'; }
+---
+Box h = new Box(); h.o = Datetime.newInstanceGmt(2020, 1, 2, 3, 4, 5); String out = ''; for (Integer i = 0; i < 3; i++) { out += pass(h.o) + K.k(back(h)) + String.valueOf(back(h)) + only((Datetime) h.o) + ';'; } return out;
+### object_field_first_then_learned
+members:
+	class Cell { public Object value; Cell(Object v) { value = v; } }
+	static String type(Datetime d) { return 'datetime'; } static String type(Object o) { return 'object'; }
+	static String name(Cell c) { return type(c.value); }
+---
+String out = ''; for (Integer i = 0; i < 3; i++) { out += name(new Cell(Datetime.newInstanceGmt(2020, 1, 1))) + ' '; } return out;
+### object_static_datetime
+Box.so = Datetime.newInstanceGmt(2020, 1, 2, 3, 4, 5); String out = ''; for (Integer i = 0; i < 2; i++) { out += K.k(Box.so) + String.valueOf(Box.so); } return out;
+### object_this_datetime
+members:
+	class Cell { Object value = Datetime.newInstanceGmt(2020, 1, 1); String a() { return K.k(value) + K.k(this.value) + String.valueOf(value); } }
+---
+Cell c = new Cell(); return c.a() + c.a() + K.k(c.value) + K.k(c.value);
+### nested_index_overload
+List<List<Object>> rows = new List<List<Object>>{ new List<String>{ 'a' }, new List<Object>{ 'b' } }; Map<String, List<Object>> m = new Map<String, List<Object>>{ 'k' => new List<String>{ 'a' } }; return K.k(rows[0][0]) + K.k(rows[0].get(0)) + K.k(rows.get(0)[0]) + K.k(rows[1][0]) + K.k(m.get('k')[0]) + K.k(m.get('k').get(0));
+### nested_index_cast
+List<List<Object>> rows = new List<List<Object>>{ new List<Long>{ 4294967301L } }; String out = ''; try { Integer i = (Integer) rows[0][0]; out += 'cast ' + i; } catch (Exception e) { out += Env.fault(e); } List<Object> row = rows[0]; try { Integer i = (Integer) row[0]; out += 'cast ' + i; } catch (Exception e) { out += Env.fault(e); } return out;
+### nested_index_ids
+List<List<Object>> rows = new List<List<Object>>{ new List<String>{ '001000000000001' } }; Object other = '001000000000001AAA'; List<List<String>> plain = new List<List<String>>{ new List<String>{ '001000000000001' } }; return '' + (rows[0][0] == other) + (plain[0][0] == '001000000000001AAA') + (rows[0][0] == '001000000000001AAA');
+### nested_index_records
+List<List<SObject>> rows = new List<List<SObject>>{ new List<Account>{ new Account(Name = 'n') } }; List<SObject> one = rows[0]; return K.k(rows[0][0]) + K.k(one[0]) + K.k(rows.get(0).get(0)) + rows[0][0].get('Name') + rows[0].getSObjectType() + rows[0][0].getSObjectType();
+### nested_index_boxes
+members:
+	static String f(Box b) { return 'box '; } static String f(Box.Deep b) { return 'deep '; }
+---
+List<List<Box>> rows = new List<List<Box>>{ new List<Box.Deep>{ new Box.Deep() } }; Map<String, List<Box>> m = new Map<String, List<Box>>{ 'k' => new List<Box.Deep>{ new Box.Deep() } }; List<Box> row = rows[0]; return f(rows[0][0]) + f(rows.get(0).get(0)) + f(m.get('k')[0]) + f(m.get('k').get(0)) + f(row[0]) + f(m.get('k')[0]);
+### field_list_covariant
+members:
+	class Table { List<Object> cells; List<List<Object>> rows = new List<List<Object>>(); Map<String, List<Object>> cols = new Map<String, List<Object>>(); }
+---
+Table t = new Table(); t.cells = new List<String>{ 'x' }; t.rows.add(t.cells); t.rows.add(new List<Integer>{ 5 }); t.cols.put('c', new List<Integer>{ 6 }); String out = ''; for (Integer i = 0; i < 2; i++) { out += K.k(t.cells[0]) + K.k(t.cells.get(0)) + K.k(t.rows[0][0]) + K.k(t.rows[1][0]) + K.k(t.cols.get('c')[0]) + K.k(t.cols.get('c').get(0)) + ';'; } return out;
+### map_values_views
+Map<String, Object> m = new Map<String, Object>{ 'a' => 'x', 'n' => 5, 'd' => Datetime.newInstanceGmt(2020, 1, 1) }; Map<String, Map<String, Object>> mm = new Map<String, Map<String, Object>>{ 'm' => m }; return K.k(m.get('a')) + K.k(mm.get('m').get('a')) + K.k(mm.get('m').get('d')) + K.k(mm.get('m').get('zz')) + String.valueOf(m.get('d')) + String.valueOf(mm.get('m').get('d')) + m.get('d');
+### object_property_datetime
+members:
+	class Cell { public Object value { get; set; } public Object ro { get; private set; } Cell(Object v) { value = v; ro = v; } } class Holder2 { Cell cell; Holder2(Cell c) { cell = c; } String told() { return K.k(cell.value) + K.k(this.cell.value) + K.k(cell.ro); } }
+---
+Cell c = new Cell(Datetime.newInstanceGmt(2020, 1, 1)); Holder2 h = new Holder2(c); return K.k(c.value) + h.told() + K.k(c.ro) + h.told();
+### wide_variable_of_a_narrow_list
+members:
+	static String records(List<SObject> rows) { String out = K.k(rows[0]) + K.k(rows.get(0)); for (SObject row : rows) { out += K.k(row); } return out; }
+	static String objects(List<Object> rows) { String out = K.k(rows[0]) + K.k(rows.get(0)); for (Object row : rows) { out += K.k(row); } return out; }
+	static List<SObject> widened(List<Account> rows) { return rows; }
+---
+List<Account> accs = new List<Account>{ new Account(Name = 'n') }; List<SObject> recs = accs; List<Object> objs = accs; String out = K.k(recs[0]) + K.k(recs.get(0)) + K.k(objs[0]) + K.k(objs.get(0)) + K.k(accs[0]) + K.k(accs.get(0)) + '|' + records(accs) + records(recs) + '|' + objects(accs) + objects(objs) + '|' + K.k(widened(accs)[0]) + K.k(((List<SObject>) accs)[0]) + K.k(((List<Account>) recs)[0]) + K.k(((List<Object>) accs)[0]) + '|'; for (SObject row : accs) { out += K.k(row); } for (SObject row : recs) { out += K.k(row); } for (Object row : objs) { out += K.k(row); } for (Account row : accs) { out += K.k(row); } return out;
+### wide_variable_of_a_narrow_list_of_boxes
+members:
+	static String f(Box b) { return 'box '; } static String f(Box.Deep b) { return 'deep '; }
+	static String given(List<Box> rows) { String out = f(rows[0]) + f(rows.get(0)); for (Box row : rows) { out += f(row); } return out; }
+---
+List<Box.Deep> deep = new List<Box.Deep>{ new Box.Deep() }; List<Box> boxes = deep; String out = f(boxes[0]) + f(boxes.get(0)) + f(deep[0]) + given(deep) + given(boxes) + f(((List<Box>) deep)[0]) + f(((List<Box.Deep>) boxes)[0]); for (Box row : deep) { out += f(row); } for (Box row : boxes) { out += f(row); } for (Box.Deep row : deep) { out += f(row); } return out;

@@ -1,0 +1,1 @@
+public virtual class SvjDCache implements Schedulable, Cache.CacheBuilder { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual Object doLoad(String s) { return null; }  }

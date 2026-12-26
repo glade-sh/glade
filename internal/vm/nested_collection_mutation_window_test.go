@@ -7,21 +7,21 @@ func TestNestedCollectionMutationWindowTracksNestedBackings(t *testing.T) {
 		t.Run(kind, func(t *testing.T) {
 			before := List(String("before"))
 			after := before
-			after.List = []Value{String("before"), String("after")}
+			after.SetList([]Value{String("before"), String("after")})
 			if kind == "set" {
 				before = Set(String("before"))
 				after = before
-				after.Set = []Value{String("before"), String("after")}
+				after.SetSet([]Value{String("before"), String("after")})
 			} else if kind == "map" {
 				before = Map()
 				after = before
-				after.Map = map[string]Value{"added": String("after")}
+				after.SetMap(map[string]Value{"added": String("after")})
 			}
 			receiver := Object("MutationReader")
 			receiver.Fields["value"] = after
 			if kind == "map-list" {
 				container := Map()
-				container.Map["nested"] = after
+				container.Coll.GetMap()["nested"] = after
 				receiver.Fields["value"] = container
 			}
 			caller := Object("MutationHolder")
@@ -83,7 +83,7 @@ func TestNestedCollectionMutationWindowBoundsSharedSetTraversal(t *testing.T) {
 		items[i] = Int(int64(i))
 	}
 	shared := Set(items...)
-	shared.setInsertionHashes = make([]setInsertionHash, width)
+	shared.setHashes(make([]setInsertionHash, width))
 	aliases := make([]Value, width)
 	for i := range aliases {
 		aliases[i] = shared

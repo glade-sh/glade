@@ -65,8 +65,8 @@ func TestFlowInterviewCannotExposeUndeclaredVariable(t *testing.T) {
 	// An extra frame/input value is not a variable in the executed Flow. The
 	// documented absent-variable result is null, independent of stored extras.
 	extras := Map()
-	extras.Map[mapKey(String("absent"))] = Int(42)
-	extras.MapKeys[mapKey(String("absent"))] = String("absent")
+	extras.Coll.GetMap()[mapKey(String("absent"))] = Int(42)
+	extras.Coll.GetMapKeys()[mapKey(String("absent"))] = String("absent")
 	for _, field := range []string{"variables", "outputs"} {
 		interview.Fields[field] = extras
 	}

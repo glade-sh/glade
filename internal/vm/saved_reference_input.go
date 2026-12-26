@@ -69,7 +69,7 @@ func (vm *VM) savedReferenceInsertAPI(args []Value, statement bool) string {
 		if len(args) == 0 || len(args) > 2 || len(args) == 2 && (args[1].Kind != ValueBool || args[1].Bool) {
 			return ""
 		}
-		if args[0].Kind != ValueObject && (args[0].Kind != ValueList || len(args[0].List) != 1) {
+		if args[0].Kind != ValueObject && (args[0].Kind != ValueList || len(args[0].Coll.GetList()) != 1) {
 			return ""
 		}
 	}
@@ -115,5 +115,5 @@ func savedReferenceReadCaptured(row Value, arg Value) bool {
 
 func hasSavedReferenceInput(row Value, field string) bool {
 	marker, ok := row.Fields[sobjectSavedReferenceFields]
-	return ok && marker.Map["string:"+strings.ToLower(field)].Bool
+	return ok && marker.Coll.GetMap()["string:"+strings.ToLower(field)].Bool
 }

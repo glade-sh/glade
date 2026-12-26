@@ -2,6 +2,205 @@
 
 ## Unreleased
 
+<a name="v053"></a>
+
+## v0.5.3 - 2026-12-25
+
+Glade 0.5.3 runs Apex tests faster, runs triggers that declare methods of their own,
+and treats jobs, sharing and collections in tests more like Salesforce.
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v113`, `salesforce-platform-v89` and
+  `apextest-runtime-v76`, up from `sema-v112`, `salesforce-platform-v88` and
+  `apextest-runtime-v75` in v0.5.2.
+- **Triggers with methods of their own run.** Return values, parameters, overloads,
+  recursion and every trigger event work. Before, most of these methods kept the
+  trigger from running and failed the run. A trigger that runs now can turn a test
+  red, as in your org. Some modifiers and annotations that Salesforce refuses on
+  such a method are compile errors now.
+- **Jobs of a `System.runAs` block see only what the user may see.** Queries, SOSL,
+  `UserRecordAccess` and DML in a Queueable, future, batch or scheduled job follow
+  the sharing and the permissions of that user from API 59.0, for jobs that
+  `Test.stopTest()` runs and for jobs left to the end of the test. If a test now
+  finds fewer records in such a job, share the records with the user, make the user
+  the owner, or declare the job `without sharing`. A job declared
+  `inherited sharing` runs without sharing in `Test.stopTest()` and with sharing at
+  the end of the test. A batch that the block submits with `System.scheduleBatch`
+  still runs as the user of the test.
+- **External users see fewer records.** In `System.runAs`, a Customer Community,
+  Customer Community Plus, Partner Community or guest user saw every record of an
+  object that is public inside. Salesforce uses the external sharing model, which
+  is Private when the object file has no `externalSharingModel`. Such a user now
+  finds the records it owns, records shared with it, its own Account with its
+  Contacts, and records that a sharing set opens; a guest user only what it owns.
+  To give access in a test, set `externalSharingModel`, insert a share, make the
+  user the owner, add a sharing set, or read in a class without sharing.
+- **Records shared through groups, roles and owner sharing rules are visible.** A
+  user in `System.runAs` sees the records of Private custom objects that Salesforce
+  opens through a nested public group, a role or an owner sharing rule, and the
+  Accounts that a group, a role or an account team opens. Glade does not follow owner
+  sharing rules on Accounts and other standard objects yet. A test can no longer add
+  a Customer Community user to a public group or queue, or share a record with one:
+  Salesforce answers `FIELD_INTEGRITY_EXCEPTION`. Use a sharing set or a Customer
+  Community Plus user.
+- A permission set that needs a session no longer counts in a test that inserts a
+  `SessionPermSetActivation`.
+- **A failed job in a caught `Test.stopTest()` leaves what Salesforce leaves.** Glade
+  takes back what a failed future or scheduled job did, and keeps what a failed
+  Queueable, finalizer or batch did.
+- **`AsyncApexJob` shows what a test sees in Salesforce**: no rows for futures, batch
+  workers only with a `QueryLocator`, and no failed state. A test that counts these
+  rows or reads `Status = 'Failed'` has to expect what the org shows.
+- `Test.stopTest()` delivers platform events after all jobs, and also those
+  published before `Test.startTest()`. A flow that a platform event starts has fresh
+  static variables.
+- `Database.executeBatch`, `System.schedule` and `System.scheduleBatch` no longer
+  compile with a type that is not a batch or a schedule. `System.enqueueJob` refuses
+  a class that is also `Schedulable` or `Database.Stateful`, and `System.abortJob`
+  refuses the `AsyncApexJob` Id of a scheduled job.
+- **The static code of a superclass runs at its own first use**, not before that of
+  the subclass.
+- **Apex saved below API 50.0 runs as 50.0 on every route.** `glade test` already
+  did this; `glade exec`, the local server and the debugger now agree with it. A
+  class without a version runs at the version of the project. In a test,
+  `ApexClass.ApiVersion` and `ApexTrigger.ApiVersion` return the saved number.
+- **A few rules follow the saved version of an old class, as in Salesforce.** Below
+  44.0, reading a field that was not queried gives `null` after the record was
+  changed, instead of an exception. Below 42.0, `getInstance(null)` and
+  `getValues(null)` of a list custom setting return its first record. Below 28.0,
+  `Type.forName` finds a private inner class. At 25.0 and lower,
+  `System.scheduleBatch` is refused in the `finish` method of a batch. Tests in
+  such classes can change their result.
+- **A static field declared `Object` is passed on as `Object`.** With
+  `keep(Object)` and `keep(Child)`, a call `keep(Holder.any)` could reach
+  `keep(Child)` after the object had been changed through a `Child` variable. It
+  now reaches `keep(Object)`, as in your org.
+- **A plain name in a class means the class's own static, also for a write.** When
+  a base class or a subclass has an instance field of the same name, `total++` or
+  `box.size` in the code of the class used that field of the object. It now uses
+  the static, as in your org. Only in front of a method call, as in `box.method()`
+  or `box.next.method()`, the name is the instance field of the base class, as
+  Salesforce does.
+- **A cast no longer converts a collection.** Casting a `Map<Id, Account>` that an
+  `Object` holds to `Map<String, Account>`, or a `Set<Id>` to `Set<String>`, ends
+  with a `TypeException`, as in your org. For a Map, `instanceof` answers `false` to
+  such a type, so that code which asks first takes the right branch. A value that
+  does not fit the type a collection was made with is refused too, also through a
+  variable of a wider type, in a clone, and by `addAll` and `putAll`. Not every way
+  is covered yet: an assignment by index, such as `rows[0] = contact`, and some
+  `putAll` calls still store it.
+- In a test a `@future` method works on the lists of its caller, as in
+  Salesforce. Glade gave it copies.
+- `setFileAttachments`, `setEntityAttachments` and `setNextApproverIds` keep a
+  copy of the list they get. A call such as `account.Contacts.clear()` leaves a
+  queried record as it was.
+- **Each read of `account.Contacts` is a new list, as in Salesforce.** A change of
+  the list itself no longer reaches the record:
+
+  ```apex
+  Account parent = new Account(Name = 'Parent');
+  insert parent;
+  insert new List<Contact>{
+      new Contact(LastName = 'a', AccountId = parent.Id),
+      new Contact(LastName = 'b', AccountId = parent.Id)
+  };
+  parent = [SELECT Id, (SELECT Id, LastName FROM Contacts) FROM Account WHERE Id = :parent.Id];
+
+  parent.Contacts[0] = new Contact(Id = parent.Contacts[0].Id, LastName = 'x');
+  update parent.Contacts;    // saves the old name
+  System.assertEquals(0, [SELECT COUNT() FROM Contact WHERE LastName = 'x']);
+
+  List<Contact> rows = parent.Contacts;
+  rows[0] = new Contact(Id = rows[0].Id, LastName = 'x');
+  update rows;               // saves the new one
+  System.assertEquals(1, [SELECT COUNT() FROM Contact WHERE LastName = 'x']);
+
+  parent.Contacts.remove(0);
+  delete parent.Contacts;    // deletes both
+  System.assertEquals(0, [SELECT COUNT() FROM Contact WHERE AccountId = :parent.Id]);
+  ```
+
+  Glade changed the record, so code like the first and the last part worked here
+  and not in your org. Keep the list in a variable, change that, and save it. A
+  field of a row, `account.Contacts[0].LastName = 'x'`, still changes everywhere.
+  The same holds for `getSObjects`, clones, records from JSON and records in a
+  list or map.
+
+### Speed
+
+- **Apex in tests runs faster.** `glade test` works out once what the names, types
+  and operators of a method mean, and keeps that for all tests of a run. Lists, sets
+  and maps need less memory and are no longer copied where they are handed on. On
+  the same GitHub runner with two CPUs, the tests of four large public projects took
+  94 seconds instead of 239 with v0.5.2, 308 instead of 451, 52 instead of 69, and
+  21 instead of 24, with the same result for every test. The peak memory differed by
+  up to 9%, in both directions. How much sooner a run ends depends on how much of it
+  is Apex. Runs with coverage, a debugger or a trace, trigger bodies and anonymous
+  Apex do not gain from the first part.
+
+### Fixed
+
+- **`glade test` names what it did not run.** The report lists every flow, workflow
+  rule, class and trigger that Glade itself cannot run, or cannot run completely,
+  with the reason, and JSON has them under `notRun`. They do not fail the run. For
+  the triggers and flows of a package that is loaded from an artifact, build the
+  artifact again.
+- **Every holder of a list, set or map shows each change.** When a called method
+  changed a collection through a static variable, a field of the caller's object
+  could keep the old content.
+- **A write through an object that names itself stays.** After `kept.link = kept;
+  kept.link.link = fresh;` the field `kept.link` still was `kept`. It is `fresh`
+  now, as in your org, also when the ring goes through several objects.
+- **A write to a deep clone no longer reaches the original.** When records name each
+  other, such as two accounts that are each other's `Parent`, a write to
+  `copy.Parent.Parent` after `clone(false, true)`, `deepClone()` or
+  `Security.stripInaccessible` changed the record that was copied and removed its
+  other fields. Now the records of a deep clone name each other as the originals do,
+  as in Salesforce. A list or map that holds itself no longer ends the run.
+- **`clone(true, true)` shares the child records with the original.** The clone has
+  parents of its own, and its own list of the same rows, for example in
+  `account.Contacts`. A write to a row through the clone changes the row of the
+  original, as in Salesforce. Glade copied the rows.
+- **A write through an empty parent throws an exception that Apex can catch.**
+  `account.Parent.Name = 'x'` on a record without a parent ended the test with
+  "unknown field Parent". Now it is a `NullPointerException`, or the
+  `SObjectException` of a parent that the query did not ask for, as in your org.
+- **A local variable of a `catch` or `finally` body ends with the body.** When it
+  has the name of a static variable or a field, the code after the body reads and
+  writes the static variable or the field again. Glade went on with the local.
+
+### Known issues
+
+The [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
+describe these and older limits in full.
+
+- A record whose lookup is set can show the parent record without a query.
+  Salesforce gives `null`, or an exception for a queried record.
+- Triggers get the rows of an `update` or `delete` in the order of the list.
+  Salesforce sorts them by Id. The triggers of roll-up parents do not always run as
+  often as in Salesforce.
+- A class, enum, interface or property that is declared in a trigger is refused;
+  Salesforce accepts it.
+- A running local server refuses to save after another process has written to its
+  database; restart it. The playground removes what another process added to its
+  database.
+- A pending job that needs a service Glade does not have, such as Reports, can make
+  a test fail that passes in Salesforce.
+- After a save that Salesforce refuses, records in memory can keep an Id that does
+  not exist.
+
+### Release validation
+
+- 1,554 recorded Salesforce checks ran at each API version from 50.0 to 68.0.
+  None is open, and none that matched before differs now.
+- The Apex tests of 11 private projects were compared with v0.5.1. No test that
+  passed fails now, and 96 more pass.
+- Eight large public test suites gave the same results as with v0.5.1, and the
+  tests of 103 public projects show no new failure.
+
 <a name="v052"></a>
 
 ## v0.5.2 - 2026-12-25

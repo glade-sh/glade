@@ -12,7 +12,7 @@ import (
 func temporaryMapKeySet(t *testing.T, machine *VM) uint64 {
 	t.Helper()
 	source := Map()
-	source.Map[mapKey(String("first"))] = Int(1)
+	source.Coll.GetMap()[mapKey(String("first"))] = Int(1)
 	keys, handled, err := machine.callMapValueMember("", source, "keySet", nil, &Result{})
 	if err != nil || !handled || keys.mapKeySetSource == nil {
 		t.Fatalf("key set: handled=%t err=%v", handled, err)
@@ -75,7 +75,7 @@ func TestGlobalDescribeKeySetRefreshesOnlyOnRead(t *testing.T) {
 	machine.SetOrg(nil)
 	current := keys.currentMapKeySet()
 	var custom []string
-	for _, key := range current.Set {
+	for _, key := range current.Coll.GetSet() {
 		if key.Text == "zebrareview__c" || key.Text == "alphareview__c" {
 			custom = append(custom, key.Text)
 		}

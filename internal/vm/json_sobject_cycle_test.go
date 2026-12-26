@@ -16,7 +16,7 @@ func syntheticJSONClassGraph() (Value, Value, Value) {
 	parent.Fields["children"] = List(child)
 	nodes := Map()
 	nodes.Type = "Map<String,CycleNode>"
-	nodes.Map["root"] = parent
+	nodes.Coll.GetMap()["root"] = parent
 	return nodes, parent, child
 }
 
@@ -46,10 +46,10 @@ func assertJSONCycleGuardBounded(t *testing.T) {
 		for _, item := range value.Fields {
 			checkDepth(item, depth+1)
 		}
-		for _, item := range value.Map {
+		for _, item := range value.Coll.GetMap() {
 			checkDepth(item, depth+1)
 		}
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			checkDepth(item, depth+1)
 		}
 	}
@@ -203,7 +203,7 @@ func TestJSONMapOverloadReturnsForCyclicArguments(t *testing.T) {
 			if payload.Kind != ValueMap {
 				payload = Map()
 				payload.Type = mapType
-				payload.Map["root"] = tc.value
+				payload.Coll.GetMap()["root"] = tc.value
 			}
 			machine.Globals["payload"] = payload
 			program, err := CompileAnonymous("System.assertEquals('map', CycleOverloads.pick(payload));")

@@ -33,7 +33,7 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 			userID := vm.currentUserID()
 			if vm.currentUserObjectPermissionWithScope(objectName, "isDeletable", scope) &&
 				vm.currentUserCanWriteRecord(objectName, stored, userID, op) {
-				if explicitAllOrNoneIDList && len(value.List) == 1 && scope == "" && vm.foreignRecycleBinUndeleteDenied(stored, userID) {
+				if explicitAllOrNoneIDList && len(value.Coll.GetList()) == 1 && scope == "" && vm.foreignRecycleBinUndeleteDenied(stored, userID) {
 					return vm.runAsUndeleteException([]dml.Result{{
 						ID: stored.ID, Error: runAsObjectIDDenial, StatusCode: "INSUFFICIENT_ACCESS_OR_READONLY",
 					}}, objectName)
@@ -46,7 +46,7 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 			// F5 native userUndelete rows map the denied Case in a singleton
 			// List<SObject> to SecurityException through source API 57.0.
 			if objectName == "Case" && scope == "" && value.Kind == ValueList && strings.EqualFold(value.Type, "List<SObject>") &&
-				len(value.List) == 1 && len(record.Fields) > 1 && vm.explicitRunAsDMLContext() &&
+				len(value.Coll.GetList()) == 1 && len(record.Fields) > 1 && vm.explicitRunAsDMLContext() &&
 				vm.currentUserProfileName(vm.testContext.CurrentUser) == "Minimum Access - Salesforce" &&
 				(apexversion.Range{Since: apexversion.MinSourceMajor, Until: 58}).Allows(vm.currentSourceExecutionPolicy().APIVersion) {
 				return legacyUserModeSecurityException(err, "SecurityException")

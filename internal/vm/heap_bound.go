@@ -559,6 +559,8 @@ func (vm *VM) heapBoundSettle() {
 	if !b.pending {
 		return
 	}
+	// The figure can be of a waiting bound frame whose locals are in slots.
+	vm.suspendedScopes()
 	b.pending = false
 	for range 2 {
 		seen := vm.heapSeenScratch()
@@ -1067,6 +1069,7 @@ func (s *heapBoundCounters) violation(text string) {
 
 // HeapBoundDump prints the counters when GLADE_HEAP_BOUND_STATS is set.
 func HeapBoundDump() {
+	boundDump()
 	if heapBoundMode == heapBoundOff || !heapBoundStatsOn {
 		return
 	}

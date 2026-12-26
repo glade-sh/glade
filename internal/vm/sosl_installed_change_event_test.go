@@ -21,7 +21,7 @@ func TestSOSLInstalledCustomChangeEventKeepsSearchLabel(t *testing.T) {
 	global := machine.globalDescribeMapValue()
 	for _, name := range []string{"FSL__Time_Dependency__ChangeEvent", "Probe__ChangeEvent", "Pkg__Probe__ChangeEvent"} {
 		wantEvent := name != "FSL__Time_Dependency__ChangeEvent"
-		_, listed := global.Map[mapKey(String(strings.ToLower(name)))]
+		_, listed := global.Coll.GetMap()[mapKey(String(strings.ToLower(name)))]
 		_, definition, _ := machine.describeObjectDefinition(name)
 		if listed != wantEvent || (definition.Label == "Change Event: Project Label") != wantEvent {
 			t.Errorf("%s listed=%t, label=%q, want generated event=%t", name, listed, definition.Label, wantEvent)

@@ -148,18 +148,18 @@ func aliasChildren(value Value, visit func(Value)) {
 			each(child)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			each(child)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			each(child)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			each(child)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			each(child)
 		}
 	}
@@ -196,7 +196,7 @@ func (vm *VM) scanStaticAliasIndexDeltaChildren(delta *staticAliasIndexDelta) {
 func staticAliasIndexDeltaMatchesMap(value Value, delta *staticAliasIndexDelta) bool {
 	return delta != nil && delta.root.Ref != 0 && value.Kind == ValueMap && delta.root.Kind == ValueMap &&
 		len(value.Fields) == 0 && value.Runtime == delta.root.Runtime &&
-		value.Ref == delta.root.Ref && sameMapBacking(value.Map, delta.root.Map) && sameMapBacking(value.MapKeys, delta.root.MapKeys)
+		value.Ref == delta.root.Ref && sameMapBacking(value.Coll.GetMap(), delta.root.Coll.GetMap()) && sameMapBacking(value.Coll.GetMapKeys(), delta.root.Coll.GetMapKeys())
 }
 
 // Only a direct Apex backing field has a writeback whose complete mutation is

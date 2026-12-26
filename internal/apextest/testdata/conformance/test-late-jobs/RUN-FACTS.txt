@@ -6,4 +6,4 @@ org: two disposable scratch orgs per request with the same answers; all deleted 
 names: a method ends in how the test leaves its jobs. None: no startTest. Start: after startTest. Left: after stopTest. Pre: before a startTest without stopTest. Stop: stopTest runs. Both: before startTest and stopTest. Caught: the test catches the exception of stopTest
 job names: q Queueable, d with a delay, c with callouts, f future, g with callouts, b batch, m with two scopes, z without rows, l with a locator, k with callouts, r with error events, s Schedulable, n nested class, t scheduleBatch, u with two scopes, e event
 org.tsv: outcomes as returned, one line per answer with its versions
-gaps.tsv: what Glade answers where it still differs. AsyncApexJob rows of futures and batch workers, writes of a job that failed in a caught stopTest, and below 67.0 a Database.query in user mode for a field without a grant
+gaps.tsv: what Glade answers where it still differs. below 67.0 a Database.query in user mode for a field without a grant

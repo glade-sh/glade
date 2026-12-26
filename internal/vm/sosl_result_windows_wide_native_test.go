@@ -47,12 +47,12 @@ func searchWideMachine(t *testing.T, api, term string, labels map[string][]strin
 		mixed := List()
 		for stride := 0; stride < 7; stride++ {
 			for i := stride; i < len(fixed); i += 7 {
-				mixed.List = append(mixed.List, fixed[i])
+				mixed.SetList(append(mixed.Coll.GetList(), fixed[i]))
 			}
 		}
 		if reversed {
-			for i, j := 0, len(mixed.List)-1; i < j; i, j = i+1, j-1 {
-				mixed.List[i], mixed.List[j] = mixed.List[j], mixed.List[i]
+			for i, j := 0, len(mixed.Coll.GetList())-1; i < j; i, j = i+1, j-1 {
+				mixed.Coll.GetList()[i], mixed.Coll.GetList()[j] = mixed.Coll.GetList()[j], mixed.Coll.GetList()[i]
 			}
 		}
 		machine.EnableTestContext()
@@ -87,9 +87,9 @@ func searchWideObservation(t *testing.T, groups Value, err error, endpoints bool
 		fields[spec.object] = spec.field
 	}
 	var result strings.Builder
-	for _, bucket := range groups.List {
+	for _, bucket := range groups.Coll.GetList() {
 		var labels []string
-		for _, record := range bucket.List {
+		for _, record := range bucket.Coll.GetList() {
 			_, label, _ := strings.Cut(record.Fields[fields[record.Type]].Text, " ")
 			labels = append(labels, label)
 		}

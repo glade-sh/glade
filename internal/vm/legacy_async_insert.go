@@ -36,10 +36,10 @@ func (vm *VM) capturedAccountAsyncInsert(op string, args []Value, callback Value
 	input := args[0]
 	element, closed := collectionElementType(runtimeObjectType(input))
 	concreteAccount := strings.EqualFold(element, "Account")
-	if input.Kind != ValueList || len(input.List) != 1 || !closed || (!strings.EqualFold(element, "SObject") && !concreteAccount) {
+	if input.Kind != ValueList || len(input.Coll.GetList()) != 1 || !closed || (!strings.EqualFold(element, "SObject") && !concreteAccount) {
 		return Null, false, nil
 	}
-	record := input.List[0]
+	record := input.Coll.GetList()[0]
 	if record.Kind != ValueObject || record.classInstance || record.projectClass || sObjectIDFromFields(record.Fields) != "" {
 		return Null, false, nil
 	}
@@ -62,12 +62,12 @@ func (vm *VM) capturedAccountAsyncInsert(op string, args []Value, callback Value
 	}
 	failure := dmlFailure("", "Asynchronous DML not allowed on Account", "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil)
 	value := fieldKeyDMLResultsValue("insert", input, []dml.Result{failure})
-	for _, row := range value.List {
+	for _, row := range value.Coll.GetList() {
 		// Native serialization omits absent identity and internal error summaries.
 		delete(row.Fields, "id")
 		delete(row.Fields, "error")
 		errors := row.Fields["errors"]
-		for _, detail := range errors.List {
+		for _, detail := range errors.Coll.GetList() {
 			delete(detail.Fields, "extendedErrorDetails")
 		}
 		row.Fields[databaseAsyncLocatorField] = Null

@@ -19,7 +19,7 @@ func TestMapPutParentContainmentReusesUnrelatedScopeProof(t *testing.T) {
 				owner := Object("Schema.SObjectType")
 				owner.Fields["name"] = String("Catalog__c")
 				field.Fields["owner"] = owner
-				unrelated.List = append(unrelated.List, field)
+				unrelated.SetList(append(unrelated.Coll.GetList(), field))
 			}
 			machine.Globals["unrelated"] = unrelated
 			recorder := NewPerfRecorder()
@@ -34,7 +34,7 @@ func TestMapPutParentContainmentReusesUnrelatedScopeProof(t *testing.T) {
 			if visits == 0 || visits > limit {
 				t.Fatalf("scope recursive visits = %d, want 1..%d for %d puts", visits, limit, puts)
 			}
-			if got := machine.Globals["unrelated"]; got.Ref != unrelated.Ref || len(got.List) != width {
+			if got := machine.Globals["unrelated"]; got.Ref != unrelated.Ref || len(got.Coll.GetList()) != width {
 				t.Fatal("unrelated scope graph changed during map writes")
 			}
 			assertStaticRefsMatchFresh(t, machine)
@@ -47,11 +47,12 @@ func TestMapPutParentContainmentPreservesCyclicReachability(t *testing.T) {
 	parent := machine.cloneValuePreserveRefs(factory)
 	a, b := List(), List()
 	a.Type, b.Type = "List<Object>", "List<Object>"
-	a.List, b.List = make([]Value, 12), make([]Value, 12)
-	for i := range a.List {
-		a.List[i], b.List[i] = Null, Null
+	a.SetList(make([]Value, 12))
+	b.SetList(make([]Value, 12))
+	for i := range a.Coll.GetList() {
+		a.Coll.GetList()[i], b.Coll.GetList()[i] = Null, Null
 	}
-	a.List[0], a.List[1], b.List[0] = b, parent, a
+	a.Coll.GetList()[0], a.Coll.GetList()[1], b.Coll.GetList()[0] = b, parent, a
 	// DFS first reaches B -> A while A is active, then finds A -> parent.
 	// A partial miss below B is not a proof that B cannot reach the parent.
 	if !machine.valueContainsAliasRefCached(a, snapshotAlias(factory), make(map[uint64]bool)) {
@@ -61,8 +62,8 @@ func TestMapPutParentContainmentPreservesCyclicReachability(t *testing.T) {
 	for _, key := range []string{"first", "second", "third"} {
 		item := mapPutStaticIndexNode(key)
 		mapPutStaticIndexPut(t, machine, String(key), item)
-		fromA := machine.Globals["cycleA"].List[1]
-		fromB := machine.Globals["cycleB"].List[0].List[1]
+		fromA := machine.Globals["cycleA"].Coll.GetList()[1]
+		fromB := machine.Globals["cycleB"].Coll.GetList()[0].Coll.GetList()[1]
 		mapPutParentContainmentAssertEntry(t, "cycle A", fromA, key, item.Ref)
 		mapPutParentContainmentAssertEntry(t, "cycle B", fromB, key, item.Ref)
 	}
@@ -120,14 +121,14 @@ func TestMapPutParentContainmentFullMapReplacementIntroducesParent(t *testing.T)
 	mapPutStaticIndexPut(t, machine, String("parent"), machine.cloneValuePreserveRefs(factory))
 	graph := mapPutParentContainmentLargeMap()
 	key := mapKey(String("target"))
-	graph.Map[key], graph.MapKeys[key] = oldMap, String("target")
-	graph.MapOrder = append(graph.MapOrder, key)
+	graph.Coll.GetMap()[key], graph.Coll.GetMapKeys()[key] = oldMap, String("target")
+	graph.SetMapOrder(append(graph.Coll.GetMapOrder(), key))
 	machine.Globals["lateMapAlias"] = graph
 	mapPutStaticIndexPut(t, machine, String("second"), mapPutStaticIndexNode("second"))
 	item := mapPutStaticIndexNode("third")
 	mapPutStaticIndexPut(t, machine, String("third"), item)
-	current := machine.Globals["lateMapAlias"].Map[key]
-	parent := current.Map[mapKey(String("parent"))]
+	current := machine.Globals["lateMapAlias"].Coll.GetMap()[key]
+	parent := current.Coll.GetMap()[mapKey(String("parent"))]
 	if parent.Ref != factory.Ref {
 		t.Fatalf("replacement map parent Ref = %d, want %d", parent.Ref, factory.Ref)
 	}
@@ -183,25 +184,25 @@ func TestMapPutParentContainmentPreservesAliasesAfterThrowingPropertyAssignment(
 	if err := machine.assignValue("this.Alias", receiver, false); err == nil || !strings.Contains(err.Error(), "setter blocked") {
 		t.Fatalf("explicit property assignment = %v, want setter exception", err)
 	}
-	if got := factory.Fields["Items"].Map[mapKey(String("parent"))]; got.Ref != factory.Ref {
+	if got := factory.Fields["Items"].Coll.GetMap()[mapKey(String("parent"))]; got.Ref != factory.Ref {
 		t.Fatal("failed setter fixture must retain the put's earlier shared-backing mutation")
 	}
 	mapPutStaticIndexBind(machine, factory)
 	graph := mapPutParentContainmentLargeMap()
 	key := mapKey(String("target"))
-	graph.Map[key], graph.MapKeys[key] = oldMap, String("target")
-	graph.MapOrder = append(graph.MapOrder, key)
+	graph.Coll.GetMap()[key], graph.Coll.GetMapKeys()[key] = oldMap, String("target")
+	graph.SetMapOrder(append(graph.Coll.GetMapOrder(), key))
 	machine.Globals["afterFailure"] = graph
 	mapPutStaticIndexPut(t, machine, String("after"), mapPutStaticIndexNode("after"))
 	last := mapPutStaticIndexNode("last")
 	mapPutStaticIndexPut(t, machine, String("last"), last)
-	parent := machine.Globals["afterFailure"].Map[key].Map[mapKey(String("parent"))]
+	parent := machine.Globals["afterFailure"].Coll.GetMap()[key].Coll.GetMap()[mapKey(String("parent"))]
 	items := parent.Fields["Items"]
-	if got := items.Map[mapKey(String("last"))]; got.Ref != last.Ref {
+	if got := items.Coll.GetMap()[mapKey(String("last"))]; got.Ref != last.Ref {
 		t.Fatalf("parent after failed setter retained last Ref %d, want %d", got.Ref, last.Ref)
 	}
 	ordered := false
-	for _, encoded := range items.MapOrder {
+	for _, encoded := range items.Coll.GetMapOrder() {
 		ordered = ordered || encoded == mapKey(String("last"))
 	}
 	if !ordered {
@@ -233,7 +234,7 @@ func TestMapPutParentContainmentPreservesNestedZeroRefWrappers(t *testing.T) {
 		graph := List(wrapper)
 		graph.Type = "List<Object>"
 		for range 16 {
-			graph.List = append(graph.List, String("unrelated"))
+			graph.SetList(append(graph.Coll.GetList(), String("unrelated")))
 		}
 		machine.Globals["nestedWrapper"] = graph
 		mapPutStaticIndexPut(t, machine, String("warm"), mapPutStaticIndexNode("warm"))
@@ -244,7 +245,7 @@ func TestMapPutParentContainmentPreservesNestedZeroRefWrappers(t *testing.T) {
 		wrapper.Fields["Child"] = parent
 		item := mapPutStaticIndexNode("visible")
 		mapPutStaticIndexPut(t, machine, String("visible"), item)
-		retained := machine.Globals["nestedWrapper"].List[0].Fields["Child"]
+		retained := machine.Globals["nestedWrapper"].Coll.GetList()[0].Fields["Child"]
 		mapPutParentContainmentAssertEntry(t, "nested zero Ref scope wrapper", retained, "visible", item.Ref)
 	})
 	t.Run("map", func(t *testing.T) {
@@ -260,16 +261,16 @@ func TestMapPutParentContainmentPreservesNestedZeroRefWrappers(t *testing.T) {
 		wrapper.Fields["Child"] = parent
 		graph := mapPutParentContainmentLargeMap()
 		key := mapKey(String("target"))
-		graph.Map[key], graph.MapKeys[key] = oldMap, String("target")
-		graph.MapOrder = append(graph.MapOrder, key)
+		graph.Coll.GetMap()[key], graph.Coll.GetMapKeys()[key] = oldMap, String("target")
+		graph.SetMapOrder(append(graph.Coll.GetMapOrder(), key))
 		machine.Globals["nestedMapWrapper"] = graph
 		// The first replacement exposes the map's newly parent-containing
 		// wrapper through the old snapshot. The next put must see that parent.
 		mapPutStaticIndexPut(t, machine, String("after"), mapPutStaticIndexNode("after"))
 		item := mapPutStaticIndexNode("last")
 		mapPutStaticIndexPut(t, machine, String("last"), item)
-		current := machine.Globals["nestedMapWrapper"].Map[key]
-		retained := current.Map[mapKey(String("wrapper"))].Fields["Child"]
+		current := machine.Globals["nestedMapWrapper"].Coll.GetMap()[key]
+		retained := current.Coll.GetMap()[mapKey(String("wrapper"))].Fields["Child"]
 		mapPutParentContainmentAssertEntry(t, "nested zero Ref map wrapper", retained, "last", item.Ref)
 		mapPutStaticIndexAssertMapEntry(t, "map with nested zero Ref wrapper", current, "last", item.Ref)
 	})
@@ -308,7 +309,7 @@ func TestMapPutParentContainmentKeepsRuntimeClonesIsolated(t *testing.T) {
 	mapPutParentContainmentAssertEntry(t, "cloned holder", clone.Globals["holder"].Fields["Child"], "clone", item.Ref)
 	for label, machine := range map[string]*VM{"template": template, "sibling": sibling} {
 		items := machine.Classes["IndexedMapRegistry"].StaticFields["Factory"].Value.Fields["Items"]
-		if _, exists := items.Map[mapKey(String("clone"))]; exists || len(items.MapOrder) != 1 {
+		if _, exists := items.Coll.GetMap()[mapKey(String("clone"))]; exists || len(items.Coll.GetMapOrder()) != 1 {
 			t.Fatalf("%s received cloned map insertion", label)
 		}
 	}
@@ -320,8 +321,8 @@ func mapPutParentContainmentLargeMap() Value {
 	for i := range 16 {
 		key := String(fmt.Sprintf("padding_%d", i))
 		encoded := mapKey(key)
-		value.Map[encoded], value.MapKeys[encoded] = String("unrelated"), key
-		value.MapOrder = append(value.MapOrder, encoded)
+		value.Coll.GetMap()[encoded], value.Coll.GetMapKeys()[encoded] = String("unrelated"), key
+		value.SetMapOrder(append(value.Coll.GetMapOrder(), encoded))
 	}
 	return value
 }
@@ -335,8 +336,9 @@ func TestMapPutParentContainmentCompleteCycleProof(t *testing.T) {
 	parent := Object("IndexedMapFactory")
 	a, b := List(), List()
 	a.Type, b.Type = "List<Object>", "List<Object>"
-	a.List, b.List = make([]Value, 12), make([]Value, 12)
-	a.List[0], a.List[1], b.List[0] = b, parent, a
+	a.SetList(make([]Value, 12))
+	b.SetList(make([]Value, 12))
+	a.Coll.GetList()[0], a.Coll.GetList()[1], b.Coll.GetList()[0] = b, parent, a
 	cache := &mapPutParentContainmentCache{parentRef: parent.Ref, misses: make(map[mapPutProofBacking]Value)}
 	if !cache.contains(a, nil, false) {
 		t.Fatal("A must reach the parent after traversing its B cycle")

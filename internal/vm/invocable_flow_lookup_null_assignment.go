@@ -171,8 +171,8 @@ func (vm *VM) invocableFlowNullLookupAssignmentAdmitted(rule storage.FlowRule, i
 		}
 	}
 	if invocation.Kind == ValueMap {
-		for encoded, key := range invocation.MapKeys {
-			if key.Kind == ValueString && sources[strings.ToLower(strings.TrimSpace(key.Text))] && invocation.Map[encoded].Kind != ValueNull {
+		for encoded, key := range invocation.Coll.GetMapKeys() {
+			if key.Kind == ValueString && sources[strings.ToLower(strings.TrimSpace(key.Text))] && invocation.Coll.GetMap()[encoded].Kind != ValueNull {
 				return false
 			}
 		}

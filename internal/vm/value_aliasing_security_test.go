@@ -30,9 +30,9 @@ func TestPropagateMethodReturnMapMutationPreservesMapOrder(t *testing.T) {
 
 	updated := original
 	key := mapKey(Int(0))
-	updated.Map[key] = String("value")
-	updated.MapKeys[key] = Int(0)
-	updated.MapOrder = append(updated.MapOrder, key)
+	updated.Coll.GetMap()[key] = String("value")
+	updated.Coll.GetMapKeys()[key] = Int(0)
+	updated.SetMapOrder(append(updated.Coll.GetMapOrder(), key))
 	if sameAliasRuntimeData(original, updated) {
 		t.Fatal("map order mutation must not compare equal")
 	}
@@ -40,7 +40,7 @@ func TestPropagateMethodReturnMapMutationPreservesMapOrder(t *testing.T) {
 	if !machine.propagateMethodReturnAliasSnapshotMutationToScope(machine.Globals, previous, original, updated, true) {
 		t.Fatal("expected method return mutation to update the caller map")
 	}
-	if got := machine.Globals["values"].MapOrder; len(got) != 1 || got[0] != key {
+	if got := machine.Globals["values"].Coll.GetMapOrder(); len(got) != 1 || got[0] != key {
 		t.Fatalf("caller map order = %#v, want %#v", got, []string{key})
 	}
 }

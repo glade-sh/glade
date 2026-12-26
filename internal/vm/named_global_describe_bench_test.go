@@ -14,7 +14,7 @@ func BenchmarkNamedGlobalDescribeGet(b *testing.B) {
 	}
 	machine.currentClass = "NamedDescribeCaller"
 	probe := machine.globalDescribeMapValue()
-	if _, ok := probe.Map[mapKey(String("fieldservicemobileextension"))]; !ok {
+	if _, ok := probe.Coll.GetMap()[mapKey(String("fieldservicemobileextension"))]; !ok {
 		b.Skip("named reference objects are not exposed")
 	}
 	b.ReportAllocs()
@@ -22,7 +22,7 @@ func BenchmarkNamedGlobalDescribeGet(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		for range 1000 {
 			view := machine.globalDescribeMapValue()
-			if _, ok := view.Map[mapKey(String("account"))]; !ok {
+			if _, ok := view.Coll.GetMap()[mapKey(String("account"))]; !ok {
 				b.Fatal("missing account")
 			}
 		}
@@ -37,20 +37,20 @@ func TestNamedGlobalDescribeExtensionTracksBaseWrites(t *testing.T) {
 	machine.currentClass = "NamedDescribeCaller"
 	fsme := mapKey(String("fieldservicemobileextension"))
 	first := machine.globalDescribeMapValue()
-	if _, ok := first.Map[fsme]; !ok {
+	if _, ok := first.Coll.GetMap()[fsme]; !ok {
 		t.Fatal("named view lost the reference object")
 	}
 	// A raw write to the base map is visible in the next named view.
-	size := len(machine.globalDescribeMapValue().Map)
+	size := len(machine.globalDescribeMapValue().Coll.GetMap())
 	if _, _, err := machine.callValueMember("", machine.schemaGlobalDescribe(), "put", []Value{String("private"), sObjectTypeToken("Account")}, &Result{}); err != nil {
 		t.Fatal(err)
 	}
 	after := machine.globalDescribeMapValue()
-	if len(after.Map) != size+1 || len(after.MapKeys) != size+1 {
+	if len(after.Coll.GetMap()) != size+1 || len(after.Coll.GetMapKeys()) != size+1 {
 		t.Fatal("named view is stale after a base write")
 	}
 	machine.currentClass = ""
-	if _, ok := machine.globalDescribeMapValue().Map[fsme]; ok {
+	if _, ok := machine.globalDescribeMapValue().Coll.GetMap()[fsme]; ok {
 		t.Fatal("anonymous view exposes the reference object")
 	}
 }
@@ -65,11 +65,11 @@ func TestNamedGlobalDescribeExtensionTracksSameSizeOverwrite(t *testing.T) {
 	machine.currentClass = "NamedDescribeCaller"
 	account := mapKey(String("account"))
 	first := machine.globalDescribeMapValue()
-	before, ok := first.Map[account]
+	before, ok := first.Coll.GetMap()[account]
 	if !ok {
 		t.Fatal("named view lost account")
 	}
-	size := len(first.Map)
+	size := len(first.Coll.GetMap())
 	replacement := sObjectTypeToken("Contact")
 	if valuesEqualForMemoTest(before, replacement) {
 		t.Fatal("replacement must differ from the original entry")
@@ -78,14 +78,14 @@ func TestNamedGlobalDescribeExtensionTracksSameSizeOverwrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	after := machine.globalDescribeMapValue()
-	if len(after.Map) != size {
-		t.Fatalf("overwrite changed the size: %d -> %d", size, len(after.Map))
+	if len(after.Coll.GetMap()) != size {
+		t.Fatalf("overwrite changed the size: %d -> %d", size, len(after.Coll.GetMap()))
 	}
-	got := after.Map[account]
+	got := after.Coll.GetMap()[account]
 	if !valuesEqualForMemoTest(got, replacement) {
 		t.Fatalf("named view is stale after a same-size overwrite: got %#v", got)
 	}
-	if _, ok := after.Map[mapKey(String("fieldservicemobileextension"))]; !ok {
+	if _, ok := after.Coll.GetMap()[mapKey(String("fieldservicemobileextension"))]; !ok {
 		t.Fatal("named view lost the reference object")
 	}
 }

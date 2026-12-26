@@ -871,18 +871,18 @@ func indexedValue(value vm.Value, index string) (vm.Value, bool) {
 	switch value.Kind {
 	case vm.ValueList:
 		i, err := strconv.Atoi(index)
-		if err != nil || i < 0 || i >= len(value.List) {
+		if err != nil || i < 0 || i >= len(value.Coll.GetList()) {
 			return vm.Null, false
 		}
-		return value.List[i], true
+		return value.Coll.GetList()[i], true
 	case vm.ValueSet:
 		i, err := strconv.Atoi(index)
-		if err != nil || i < 0 || i >= len(value.Set) {
+		if err != nil || i < 0 || i >= len(value.Coll.GetSet()) {
 			return vm.Null, false
 		}
-		return value.Set[i], true
+		return value.Coll.GetSet()[i], true
 	case vm.ValueMap:
-		next, ok := value.Map[index]
+		next, ok := value.Coll.GetMap()[index]
 		if !ok {
 			return vm.Null, false
 		}

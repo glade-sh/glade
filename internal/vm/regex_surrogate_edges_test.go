@@ -46,7 +46,7 @@ func TestRegexSurrogateEdgesNativeConformance(t *testing.T) {
 				if _, err := machine.Execute(program); err != nil {
 					t.Fatal(err)
 				}
-				values := machine.Globals["observations"].List
+				values := machine.Globals["observations"].Coll.GetList()
 				if len(values) != probe.count {
 					t.Fatalf("got %d observations, want %d", len(values), probe.count)
 				}

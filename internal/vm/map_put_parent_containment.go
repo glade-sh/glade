@@ -16,7 +16,7 @@ const (
 )
 
 func mapPutUntrackedBacking(value Value) bool {
-	return value.Ref == 0 && (value.Fields != nil || value.Map != nil || value.MapKeys != nil || value.List != nil || value.Set != nil)
+	return value.Ref == 0 && (value.Fields != nil || value.Coll.GetMap() != nil || value.Coll.GetMapKeys() != nil || value.Coll.GetList() != nil || value.Coll.GetSet() != nil)
 }
 
 func (cache *mapPutParentContainmentCache) contains(value Value, probe *scopeAliasProbe, retainRoot bool) bool {
@@ -50,7 +50,7 @@ func (cache *mapPutParentContainmentCache) contains(value Value, probe *scopeAli
 		}
 		seen[key] = true
 		if current.Ref != 0 && len(pending)+len(cache.misses) < aliasContainmentCacheMaxEntries &&
-			(root && retainRoot || len(current.Fields)+len(current.Map)+len(current.MapKeys)+len(current.List)+len(current.Set) > aliasContainmentCacheMinEntries) {
+			(root && retainRoot || len(current.Fields)+len(current.Coll.GetMap())+len(current.Coll.GetMapKeys())+len(current.Coll.GetList())+len(current.Coll.GetSet()) > aliasContainmentCacheMinEntries) {
 			pending = append(pending, proof{key, current})
 		}
 		for _, child := range current.Fields {
@@ -58,22 +58,22 @@ func (cache *mapPutParentContainmentCache) contains(value Value, probe *scopeAli
 				return true
 			}
 		}
-		for _, child := range current.Map {
+		for _, child := range current.Coll.GetMap() {
 			if walk(child, false) {
 				return true
 			}
 		}
-		for _, child := range current.MapKeys {
+		for _, child := range current.Coll.GetMapKeys() {
 			if walk(child, false) {
 				return true
 			}
 		}
-		for _, child := range current.List {
+		for _, child := range current.Coll.GetList() {
 			if walk(child, false) {
 				return true
 			}
 		}
-		for _, child := range current.Set {
+		for _, child := range current.Coll.GetSet() {
 			if walk(child, false) {
 				return true
 			}
