@@ -8,6 +8,46 @@ version="${GLADE_VERSION:-latest}"
 github_token="${GLADE_GITHUB_TOKEN:-${GH_TOKEN:-${GITHUB_TOKEN:-}}}"
 download_base="${GLADE_DOWNLOAD_BASE:-https://downloads.glade.sh}"
 require_provenance="${GLADE_REQUIRE_PROVENANCE:-}"
+channel="${GLADE_CHANNEL:-}"
+
+usage() {
+  cat <<'USAGE'
+Usage: install.sh [--version vX.Y.Z[-preview.N]] [--channel stable|preview]
+
+  (no flags)           install the latest stable release
+  --version VERSION    install exactly VERSION (stable or preview)
+  --channel preview    install the newest preview release
+  --channel stable     install the latest stable release (the default)
+
+GLADE_VERSION and GLADE_CHANNEL set the same options.
+USAGE
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --version)
+      [ "$#" -ge 2 ] || { echo "glade install: --version needs a value" >&2; exit 2; }
+      version="$2"; shift 2 ;;
+    --version=*) version="${1#--version=}"; shift ;;
+    --channel)
+      [ "$#" -ge 2 ] || { echo "glade install: --channel needs a value" >&2; exit 2; }
+      channel="$2"; shift 2 ;;
+    --channel=*) channel="${1#--channel=}"; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "glade install: unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+case "$channel" in
+  ''|stable) ;;
+  preview)
+    if [ "$version" != latest ]; then
+      echo "glade install: --channel preview cannot be combined with --version; pass --version vX.Y.Z-preview.N alone" >&2
+      exit 2
+    fi
+    ;;
+  *) echo "glade install: unknown channel '$channel'. Use stable or preview." >&2; exit 2 ;;
+esac
 
 case "$require_provenance" in
   1|[Tt][Rr][Uu][Ee]|[Yy][Ee][Ss]) strict_provenance=1 ;;
@@ -489,6 +529,47 @@ fetch_release() {
   curl_github --max-time 120 -fsSL "$api_base/releases/$release_ref" -o "$release_json" 2>"$download_error" ||
     download_failed "could not resolve release $release_ref"
 }
+
+# The newest preview comes from the download index, where each row names its
+# channel. Preview releases never move latest/, so the default install and
+# --channel stable keep resolving the latest stable release.
+resolve_preview_version() {
+  index="$tmpdir/index.json"
+  curl_metadata -fsSL "$download_base/index.json" -o "$index" >/dev/null 2>"$download_error" ||
+    download_failed "could not read $download_base/index.json to find the newest preview"
+  python3 - "$index" <<'PY' || return 1
+import json, re, sys
+
+pattern = re.compile(r"v([0-9]+)\.([0-9]+)\.([0-9]+)(?:-preview\.([1-9][0-9]*))?")
+try:
+    with open(sys.argv[1], encoding="utf-8") as source:
+        index = json.load(source)
+    found = []
+    for row in index.get("versions", []):
+        match = pattern.fullmatch(row.get("version", ""))
+        if match and match.group(4) and row.get("channel") == "preview":
+            found.append((tuple(int(part) for part in match.groups()), row["version"]))
+    if not found:
+        raise ValueError("no preview release is published")
+    newest = max(found)
+    latest = index.get("latest", "")
+    match = pattern.fullmatch(latest) if isinstance(latest, str) else None
+    # A preview sorts below its own release, so a stable at or above the
+    # newest preview's version is newer; follow the stable release then.
+    if match and not match.group(4) and tuple(int(part) for part in match.groups()[:3]) >= newest[0][:3]:
+        print(latest)
+    else:
+        print(newest[1])
+except (OSError, ValueError, AttributeError, TypeError) as error:
+    print(f"glade install: {error}", file=sys.stderr)
+    sys.exit(1)
+PY
+}
+
+if [ "$channel" = preview ]; then
+  version="$(resolve_preview_version)" || exit 1
+  echo "glade install: newest preview-channel release is $version"
+fi
 
 if try_static_release; then
   static_release=1

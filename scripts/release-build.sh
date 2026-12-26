@@ -478,7 +478,14 @@ APEX
 	export RELEASE_LATEST_MANIFEST_PATH="${DIST_DIR}/latest/release-manifest.json"
 	export RELEASE_VERSION_MANIFEST_PATH="${DIST_DIR}/${VERSION}/release-manifest.json"
 	export RELEASE_VERSION="${VERSION}"
-	export RELEASE_CHANNEL="${RELEASE_CHANNEL:-stable}"
+	if [[ -z "${RELEASE_CHANNEL:-}" ]]; then
+		if [[ "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-preview\.[1-9][0-9]*$ ]]; then
+			RELEASE_CHANNEL=preview
+		else
+			RELEASE_CHANNEL=stable
+		fi
+	fi
+	export RELEASE_CHANNEL
 	export RELEASE_GOOS="${goos}"
 	export RELEASE_GOARCH="${goarch}"
 	export RELEASE_ARCHIVE="${archive}"
