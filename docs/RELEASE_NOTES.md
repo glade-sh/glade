@@ -169,8 +169,8 @@ describe these and older limits in full.
   None is open, and none that matched before differs now.
 - The Apex tests of 11 private projects were compared with v0.5.3. No test that
   passed fails now.
-- The tests of 103 public projects show no new failure against v0.5.3, and the
-  tests of EDA and NebulaLogger gave the same results.
+- Two large public test suites gave the same results as with v0.5.3, and the
+  tests of 103 public projects show no new failure.
 
 <a name="v053"></a>
 
