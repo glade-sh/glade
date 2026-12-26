@@ -45,7 +45,7 @@ func TestStandardLookupFieldMembershipNativeConformance(t *testing.T) {
 		t.Helper()
 		machine.currentMethod = Method{APIVersion: api, SourceContextBound: true}
 		fields := fieldMapGet(t, machine, fieldMapWrapper(t, machine, object))
-		if _, got := fields.Map[mapKey(String(strings.ToLower(field)))]; got != present {
+		if _, got := fields.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]; got != present {
 			t.Errorf("%s.%s present=%t, native=%t", object, field, got, present)
 		}
 	}

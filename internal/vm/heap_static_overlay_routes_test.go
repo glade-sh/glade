@@ -38,7 +38,7 @@ func TestHeapStaticPayloadDirectEagerFrozenAndNestedCloneRoutes(t *testing.T) {
 				machine.prepareClassMapWrite()
 			}
 			current, ok := machine.lookupClass("pkg.HeapOverlayRegistry")
-			if !ok || len(current.StaticFields["Held"].Value.List) != 1 {
+			if !ok || len(current.StaticFields["Held"].Value.Coll.GetList()) != 1 {
 				t.Fatal("static write did not reach the runtime class view")
 			}
 			if strings.Contains(route, "frozen") && machine.classValueOverlay == nil {

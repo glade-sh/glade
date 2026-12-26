@@ -31,7 +31,7 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 	// testdata/conformance/throw_reachability/org.tsv.
 	nativeReachability := typeUsesAPIVersionAtLeast(typ, 62) ||
 		nativeReturnReachability && (anonymous || typ.Kind == apexast.DeclarationClass &&
-			(member.Kind == apexast.DeclarationMethod || member.Kind == apexast.DeclarationConstructor))
+			(member.Kind == apexast.DeclarationMethod || member.Kind == apexast.DeclarationConstructor || hasModifier(member.Modifiers, semaTriggerMethodModifier)))
 	// The API 40 and 41 scratch controls accept a direct throw successor.
 	nativeThrowReachability := nativeReachability && apexversion.AtLeast(cmp.Or(typ.RequestedAPIVersion, typ.EffectiveAPIVersion), 50)
 	var getterAPI int
@@ -258,6 +258,10 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 				// The return and conditional-return controls cover API 50 onward.
 				nativeExit = nativeReachability || nativeReturnReachability && (inst.Op == ir.OpReturn || inst.Op == ir.OpIf)
 				terminated = !anonymous || !nativeExit || (inst.Op == ir.OpThrow && context.blockDepth > 1)
+				if semaTriggerStatements(member) && context.blockDepth == 1 && (inst.Op == ir.OpReturn || inst.Op == ir.OpThrow) {
+					// NATIVE returnThen, throwThen internal/apextest/testdata/conformance/trigger-methods/compile.tsv deploy 50.0, 62.0, 67.0, 68.0
+					terminated = false
+				}
 			}
 		}
 	}

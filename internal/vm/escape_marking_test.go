@@ -11,7 +11,7 @@ func TestSetObjectFieldValueWritebackMarksOnlyChangedElements(t *testing.T) {
 	kept := Object("RecordInput")
 	plantedLocal := Object("Planted")
 	kept.Fields["nested"] = plantedLocal
-	holder.List = append(holder.List, kept)
+	holder.SetList(append(holder.Coll.GetList(), kept))
 	owner := Object("TriggerContext")
 	owner.Fields["records"] = holder
 
@@ -26,7 +26,7 @@ func TestSetObjectFieldValueWritebackMarksOnlyChangedElements(t *testing.T) {
 	machine.rememberLocalOnlyCollection(holder)
 
 	written := holder
-	written.List = append(append([]Value(nil), holder.List...), appended)
+	written.SetList(append(append([]Value(nil), holder.Coll.GetList()...), appended))
 	machine.setObjectFieldValue(&owner, "records", written)
 
 	if machine.localOnlyAlias(snapshotAlias(appended)) || machine.localOnlyAlias(snapshotAlias(appendedNested)) {
@@ -38,7 +38,7 @@ func TestSetObjectFieldValueWritebackMarksOnlyChangedElements(t *testing.T) {
 	if !machine.localOnlyAlias(snapshotAlias(plantedLocal)) {
 		t.Fatalf("kept element was walked again on writeback")
 	}
-	if got := len(owner.Fields["records"].List); got != 2 {
+	if got := len(owner.Fields["records"].Coll.GetList()); got != 2 {
 		t.Fatalf("stored list length = %d, want 2", got)
 	}
 }
@@ -46,7 +46,7 @@ func TestSetObjectFieldValueWritebackMarksOnlyChangedElements(t *testing.T) {
 func TestSetObjectFieldValueNewCollectionMarksEveryElement(t *testing.T) {
 	machine := New(nil)
 	stored := List()
-	stored.List = append(stored.List, Object("RecordInput"))
+	stored.SetList(append(stored.Coll.GetList(), Object("RecordInput")))
 	owner := Object("TriggerContext")
 	owner.Fields["records"] = stored
 
@@ -54,7 +54,7 @@ func TestSetObjectFieldValueNewCollectionMarksEveryElement(t *testing.T) {
 	element := Object("RecordInput")
 	nested := Object("Nested")
 	element.Fields["nested"] = nested
-	replacement.List = append(replacement.List, element)
+	replacement.SetList(append(replacement.Coll.GetList(), element))
 	machine.rememberLocalOnlyCollection(replacement)
 	machine.rememberLocalOnlyObject(element)
 	machine.rememberLocalOnlyObject(nested)
@@ -71,7 +71,7 @@ func TestSetObjectFieldValueNewCollectionMarksEveryElement(t *testing.T) {
 func TestSetObjectFieldValueWritebackMarksReplacedSlot(t *testing.T) {
 	machine := New(nil)
 	holder := List()
-	holder.List = append(holder.List, Object("RecordInput"), Object("RecordInput"))
+	holder.SetList(append(holder.Coll.GetList(), Object("RecordInput"), Object("RecordInput")))
 	owner := Object("TriggerContext")
 	owner.Fields["records"] = holder
 
@@ -82,8 +82,8 @@ func TestSetObjectFieldValueWritebackMarksReplacedSlot(t *testing.T) {
 	machine.rememberLocalOnlyObject(nested)
 
 	written := holder
-	written.List = append([]Value(nil), holder.List...)
-	written.List[0] = replacement
+	written.SetList(append([]Value(nil), holder.Coll.GetList()...))
+	written.Coll.GetList()[0] = replacement
 	machine.setObjectFieldValue(&owner, "records", written)
 
 	for _, value := range []Value{replacement, nested} {

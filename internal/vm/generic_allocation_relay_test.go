@@ -29,7 +29,7 @@ System.assertEquals(User.SObjectType,AllocationRelay.classify(concrete));
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
 	}
-	if rows := machine.Globals["rows"]; !allocatedGenericSObjectList(rows) || rows.List[1].classInstance {
+	if rows := machine.Globals["rows"]; !allocatedGenericSObjectList(rows) || rows.Coll.GetList()[1].classInstance {
 		t.Fatal("type lookup changed source allocation provenance")
 	}
 }

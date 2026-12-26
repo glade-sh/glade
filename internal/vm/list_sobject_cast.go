@@ -35,7 +35,7 @@ func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 	if !vm.isSObjectLikeType(targetType) {
 		return false
 	}
-	if value.Kind == ValueList && len(value.List) == 1 && value.Fields[boxedChildProjectionCastField].Bool &&
+	if value.Kind == ValueList && len(value.Coll.GetList()) == 1 && value.Fields[boxedChildProjectionCastField].Bool &&
 		strings.EqualFold(value.Static, "Object") && strings.EqualFold(targetType, "SObject") {
 		return true
 	}
@@ -48,7 +48,7 @@ func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 		// not JSON construction. The singleton twin is captured via Object
 		// at API 62/67/68; retain other cardinalities and views.
 		key, element, ok := mapTypeArgs(sourceType)
-		capturedSize := len(value.Map) == 0 || (len(value.Map) == 1 && strings.EqualFold(value.Static, "Object") && apexversion.AtLeast(vm.currentMethod.APIVersion, 62))
+		capturedSize := len(value.Coll.GetMap()) == 0 || (len(value.Coll.GetMap()) == 1 && strings.EqualFold(value.Static, "Object") && apexversion.AtLeast(vm.currentMethod.APIVersion, 62))
 		return ok && capturedSize && strings.EqualFold(key, "String") && strings.EqualFold(element, "Integer") && strings.EqualFold(targetType, "Account")
 	}
 	element, ok := collectionElementType(sourceType)
@@ -65,7 +65,7 @@ func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 	}
 	// An empty concrete record list retains its runtime type through the
 	// captured List<Object> to Object parameter chain at APIs 50–68.
-	if strings.EqualFold(value.Static, "Object") && len(value.List) == 0 &&
+	if strings.EqualFold(value.Static, "Object") && len(value.Coll.GetList()) == 0 &&
 		strings.EqualFold(element, "Opportunity") && strings.EqualFold(targetType, "Account") &&
 		apexversion.AtLeast(vm.currentMethod.APIVersion, 50) {
 		viewElement, viewOK := collectionElementType(value.Type)
@@ -83,21 +83,21 @@ func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 			if strings.EqualFold(element, "Opportunity") {
 				typedView := strings.EqualFold(viewElement, "Opportunity")
 				if strings.EqualFold(targetType, "Account") {
-					return objectView || (typedView && len(value.List) != 1) ||
-						(strings.EqualFold(viewElement, "SObject") && len(value.List) == 0)
+					return objectView || (typedView && len(value.Coll.GetList()) != 1) ||
+						(strings.EqualFold(viewElement, "SObject") && len(value.Coll.GetList()) == 0)
 				}
 				// HV*_TARGET_0/2 and IL_*_TARGET_0/2: only ordinary
 				// custom-object schema targets, not other custom entity kinds.
 				if vm.Org != nil {
 					objectName, found := vm.resolveObjectName(targetType)
 					if found && strings.HasSuffix(strings.ToLower(objectName), "__c") && !storage.IsCustomSettingDefinition(vm.Org.Objects[objectName].Definition) {
-						return len(value.List) != 1 && (objectView || typedView)
+						return len(value.Coll.GetList()) != 1 && (objectView || typedView)
 					}
 				}
 			}
 			// M*_EMPTY_* captures these additional labels only through the
 			// Object-list helper view, empty, with matching API 62/67/68.
-			if strings.EqualFold(targetType, "Account") && objectView && len(value.List) == 0 && apexversion.AtLeast(vm.currentMethod.APIVersion, 62) {
+			if strings.EqualFold(targetType, "Account") && objectView && len(value.Coll.GetList()) == 0 && apexversion.AtLeast(vm.currentMethod.APIVersion, 62) {
 				for _, captured := range []string{"Contact", "Long", "Decimal", "Double"} {
 					if strings.EqualFold(element, captured) {
 						return true
@@ -108,7 +108,7 @@ func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 	}
 	// CL044 has only the empty wrong-target twin; retain other cardinalities.
 	if strings.EqualFold(element, "Account") && strings.EqualFold(targetType, "Contact") {
-		return len(value.List) == 0
+		return len(value.Coll.GetList()) == 0
 	}
 	for _, pair := range [][2]string{
 		{"String", "Account"}, {"Integer", "Account"}, {"Object", "Account"},

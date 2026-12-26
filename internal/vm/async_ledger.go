@@ -254,19 +254,3 @@ func (vm *VM) putAsyncRow(objectName string, id storage.ID, record storage.Recor
 	object.PutRecord(id, record)
 	vm.Org.Objects[objectName] = object
 }
-
-// removeAsyncRow hard-deletes an async projection row.
-func (vm *VM) removeAsyncRow(objectName string, id storage.ID) {
-	if vm.Org == nil {
-		return
-	}
-	storage.EnsureMutableObjectRecords(vm.Org, objectName)
-	object := vm.Org.Objects[objectName]
-	record, ok := object.Records[id]
-	if !ok {
-		return
-	}
-	vm.recordIsolationJournalMutation(objectName, id, record, true)
-	object.DeleteRecord(id)
-	vm.Org.Objects[objectName] = object
-}

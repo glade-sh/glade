@@ -49,18 +49,18 @@ func TestPrivateSelfLookupSharingUncapturedContextControls(t *testing.T) {
 					}
 				}
 				rows, err := machine.callMethod(machine.Methods["HierarchyEntry.read"], nil, &Result{})
-				if err != nil || len(rows.List) != 1 {
-					t.Fatalf("unchanged query control: rows=%d error=%v", len(rows.List), err)
+				if err != nil || len(rows.Coll.GetList()) != 1 {
+					t.Fatalf("unchanged query control: rows=%d error=%v", len(rows.Coll.GetList()), err)
 				}
-				_, parent, ok := objectFieldValue(rows.List[0], "Parent__r")
+				_, parent, ok := objectFieldValue(rows.Coll.GetList()[0], "Parent__r")
 				if !ok || parent.Kind != ValueObject {
 					t.Fatal("uncaptured context changed its existing projection")
 				}
 				rows, err = machine.callMethod(machine.Methods["HierarchyEntry.read"], nil, &Result{})
-				if err != nil || len(rows.List) != 1 {
-					t.Fatalf("warm query control: rows=%d error=%v", len(rows.List), err)
+				if err != nil || len(rows.Coll.GetList()) != 1 {
+					t.Fatalf("warm query control: rows=%d error=%v", len(rows.Coll.GetList()), err)
 				}
-				_, parent, ok = objectFieldValue(rows.List[0], "Parent__r")
+				_, parent, ok = objectFieldValue(rows.Coll.GetList()[0], "Parent__r")
 				if !ok || parent.Kind != ValueObject {
 					t.Fatal("warm uncaptured context changed its existing projection")
 				}
@@ -105,15 +105,15 @@ func TestPrivateSelfLookupSharingBoundary(t *testing.T) {
 						t.Fatal(err)
 					}
 					if shape == "unshared" {
-						if len(rows.List) != 0 {
-							t.Fatalf("unshared leaf rows=%d, want 0", len(rows.List))
+						if len(rows.Coll.GetList()) != 0 {
+							t.Fatalf("unshared leaf rows=%d, want 0", len(rows.Coll.GetList()))
 						}
 						return
 					}
-					if len(rows.List) != 1 {
-						t.Fatalf("leaf rows=%d, want 1", len(rows.List))
+					if len(rows.Coll.GetList()) != 1 {
+						t.Fatalf("leaf rows=%d, want 1", len(rows.Coll.GetList()))
 					}
-					leaf := rows.List[0]
+					leaf := rows.Coll.GetList()[0]
 					wantParent := "a00000000000002"
 					if got := stringField(leaf, "Parent__c"); !storage.IDsEqual(storage.ID(got), storage.ID(wantParent)) {
 						t.Fatalf("leaf foreign key=%q, want %s", got, wantParent)

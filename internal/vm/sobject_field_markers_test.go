@@ -134,11 +134,11 @@ func assertCompactPhoneFieldMarkers(t *testing.T, route string, record Value) {
 	t.Helper()
 	for _, name := range []string{sobjectExplicitFieldsField, sobjectSetFieldsField} {
 		marker := record.Fields[name]
-		if marker.Kind != ValueMap || marker.Map[mapKey(String("phone"))].Kind != ValueBool {
+		if marker.Kind != ValueMap || marker.Coll.GetMap()[mapKey(String("phone"))].Kind != ValueBool {
 			t.Errorf("%s: missing Phone in marker %s", route, name)
 		}
-		if marker.MapKeys != nil {
-			t.Errorf("%s: marker %s allocated duplicate MapKeys (%d entries)", route, name, len(marker.MapKeys))
+		if marker.Coll.GetMapKeys() != nil {
+			t.Errorf("%s: marker %s allocated duplicate MapKeys (%d entries)", route, name, len(marker.Coll.GetMapKeys()))
 		}
 	}
 }
@@ -168,10 +168,10 @@ func TestSObjectFieldMarkerLegacyLayout(t *testing.T) {
 	}
 	for _, marker := range markers {
 		fresh := current.Fields[marker.name]
-		if fresh.Kind != ValueMap || fresh.MapKeys != nil {
-			t.Errorf("fresh %s: want a map marker with nil MapKeys, got kind %v and %d keys", marker.name, fresh.Kind, len(fresh.MapKeys))
+		if fresh.Kind != ValueMap || fresh.Coll.GetMapKeys() != nil {
+			t.Errorf("fresh %s: want a map marker with nil MapKeys, got kind %v and %d keys", marker.name, fresh.Kind, len(fresh.Coll.GetMapKeys()))
 		}
-		keys := legacy.Fields[marker.name].MapKeys
+		keys := legacy.Fields[marker.name].Coll.GetMapKeys()
 		if len(keys) != len(marker.keys) {
 			t.Errorf("legacy %s: got %d MapKeys, want %d", marker.name, len(keys), len(marker.keys))
 		}

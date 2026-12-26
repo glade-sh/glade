@@ -24,7 +24,7 @@ func TestDefaultValueForRecordFieldResolvesActorOnlyForFormulaDefaults(t *testin
 	plain := Value{Kind: ValueObject, Type: "User", Fields: map[string]Value{"Id": String("005000000000001")}}
 	granted := Value{Kind: ValueObject, Type: "User", Fields: map[string]Value{
 		"Id":          String("005000000000001"),
-		"Permissions": {Kind: ValueList, List: []Value{String("Probe_Grant")}},
+		"Permissions": {Kind: ValueList, Coll: NewColl(Coll{List: []Value{String("Probe_Grant")}})},
 	}}
 
 	machine, definition, record := recordFieldDefaultActorMachine(t, granted)

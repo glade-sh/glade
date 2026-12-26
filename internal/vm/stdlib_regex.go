@@ -241,8 +241,8 @@ func callMatcherMemberWithPolicies(receiver Value, method string, args []Value, 
 			// Java keeps `last` (the end of the previous match) after a failed
 			// search and searches again from it, with whatever pattern is then
 			// current; only `first` is cleared.
-			if groups, ok := receiver.Fields["groups"]; ok && groups.Kind == ValueList && len(groups.List) >= 2 && groups.List[1].Kind == ValueInt && groups.List[1].Int >= 0 {
-				receiver.Fields["index"] = groups.List[1]
+			if groups, ok := receiver.Fields["groups"]; ok && groups.Kind == ValueList && len(groups.Coll.GetList()) >= 2 && groups.Coll.GetList()[1].Kind == ValueInt && groups.Coll.GetList()[1].Int >= 0 {
+				receiver.Fields["index"] = groups.Coll.GetList()[1]
 			}
 			matcherClearMatch(receiver)
 			receiver.Fields["hitEnd"] = Bool(hitEnd)
@@ -732,9 +732,9 @@ func writeRegexObjectText(w *textWriter, v Value) bool {
 			return false
 		}
 		last := ""
-		if groups := v.Fields["groups"]; groups.Kind == ValueList && len(groups.List) >= 2 && groups.List[0].Kind == ValueInt && groups.List[1].Kind == ValueInt {
+		if groups := v.Fields["groups"]; groups.Kind == ValueList && len(groups.Coll.GetList()) >= 2 && groups.Coll.GetList()[0].Kind == ValueInt && groups.Coll.GetList()[1].Kind == ValueInt {
 			units := utf16.Encode([]rune(input.Text))
-			from, to := int(groups.List[0].Int), int(groups.List[1].Int)
+			from, to := int(groups.Coll.GetList()[0].Int), int(groups.Coll.GetList()[1].Int)
 			if from >= 0 && from <= to && to <= len(units) {
 				last = string(utf16.Decode(units[from:to]))
 			}

@@ -20,7 +20,7 @@ func TestRestParameterOrderBookkeeping(t *testing.T) {
 				}
 				request = updated
 			}
-			if got := request.Fields["params"].MapOrder; !reflect.DeepEqual(got, want) {
+			if got := request.Fields["params"].Coll.GetMapOrder(); !reflect.DeepEqual(got, want) {
 				t.Fatalf("new keys order=%v want=%v", got, want)
 			}
 			_, request, _, _, err := callRestRequestMember(request, "addParameter", []Value{String(names[0]), String("updated")})
@@ -28,7 +28,7 @@ func TestRestParameterOrderBookkeeping(t *testing.T) {
 				t.Fatal(err)
 			}
 			params := request.Fields["params"]
-			if !reflect.DeepEqual(params.MapOrder, want) || len(params.Map) != 2 || params.Map[want[0]].Text != "updated" {
+			if !reflect.DeepEqual(params.Coll.GetMapOrder(), want) || len(params.Coll.GetMap()) != 2 || params.Coll.GetMap()[want[0]].Text != "updated" {
 				t.Fatalf("overwrite changed key position or failed to replace value: %#v", params)
 			}
 		})

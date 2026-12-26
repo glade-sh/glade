@@ -57,7 +57,6 @@ func (vm *VM) testStart() (Value, error) {
 	vm.testContext.Stopped = false
 	vm.fakeNow = vm.fakeNow.Add(time.Second)
 	vm.testContext.AsyncStartIndex = len(vm.testContext.AsyncJobs)
-	vm.testContext.PlatformEventStartIndex = len(vm.testContext.PlatformEvents)
 	vm.testContext.ChainEnqueued = false
 	vm.calloutPendingWork = calloutPendingWork{}
 	vm.testContext.parentCPUBudget = vm.cpuBudgetUsed
@@ -87,7 +86,7 @@ func (vm *VM) testStop(result *Result) (Value, error) {
 	// their test-window field permissions through the drain and its reordering.
 	test := vm.testContext
 	if test.RunAsDepth == 0 && vm.currentAsyncKind == "" && !vm.currentTrigger {
-		for _, event := range test.PlatformEvents[min(test.PlatformEventStartIndex, len(test.PlatformEvents)):] {
+		for _, event := range test.PlatformEvents {
 			if vm.hasPlatformEventMetadata(event.Object) {
 				vm.markTestEventCompanionJobs(test.AsyncStartIndex, len(test.AsyncJobs))
 				break
@@ -135,8 +134,9 @@ func (vm *VM) DrainTestMethodAsync(result *Result) error {
 			if job.Deferred && !released {
 				continue
 			}
-		case test.Started:
-			// No row covers Flow work left behind by startTest.
+		default:
+			// The flows of events that nobody delivered do not run.
+			// NATIVE apextest/testdata/conformance/flow-work-events/org.tsv isTest 50.0, 62.0, 67.0, 68.0
 			continue
 		}
 		job.Deferred = false
@@ -191,18 +191,7 @@ func (vm *VM) DrainTestSetupAsync() error {
 	// It delivers no platform event and no change data capture event
 	// (test_runner_coverage_carry Setup*Test and R3*Test rows, API 62.0 and
 	// 67.0). Test.getEventBus().deliver() in setup delivers as it always does.
-	var futures []storage.ID
-	pending := false
-	for _, job := range vm.testContext.AsyncJobs {
-		if !setupDrainedJobKind(job.Kind) {
-			continue
-		}
-		pending = true
-		if job.Kind == "Future" {
-			futures = append(futures, storage.ID(job.ID))
-		}
-	}
-	if !pending {
+	if !slices.ContainsFunc(vm.testContext.AsyncJobs, func(job AsyncJob) bool { return setupDrainedJobKind(job.Kind) }) {
 		return nil
 	}
 	// The end of setup drains like stopTest: a Queueable that chains another
@@ -242,14 +231,6 @@ func (vm *VM) DrainTestSetupAsync() error {
 	vm.testContext.AsyncJobs = append(kept, vm.testContext.AsyncJobs...)
 	vm.testContext.AsyncStartIndex = min(previousStart, len(vm.testContext.AsyncJobs))
 	vm.testContext.Stopped, vm.testContext.StopDraining, vm.testContext.settingUp = previousStopped, previousStopDraining, false
-	// A test method sees no AsyncApexJob row for an @future call its setup
-	// queued, while Queueable and batch rows stay (native SetupFutureTest
-	// and SetupQTest rows, test_runner_coverage_carry).
-	if vm.Org != nil && len(futures) > 0 {
-		for _, id := range futures {
-			vm.removeAsyncRow("AsyncApexJob", id)
-		}
-	}
 	var thrown *apexThrowError
 	if errors.As(err, &thrown) {
 		// A job's uncaught exception fails setup as an Apex exception, the way
@@ -309,17 +290,12 @@ func (vm *VM) prepareTestStopAsyncJobs() {
 	vm.testContext.AsyncStartIndex = len(prior) - len(ready)
 }
 
-// stopSortEligibleBatch identifies direct batches covered by the stopTest
-// observations in async_stop_mix and async_stop_boundary/org.tsv.
-func (vm *VM) stopSortEligibleBatch(job AsyncJob) bool {
-	return job.Kind == "BatchApex" && job.DirectBatchSubmission && !job.SuppressWorkerRecords && !vm.capturedBatchFaultJob(job)
-}
-
-// splitBatchAtStop covers the scope and source shapes in async_stop_shape
-// emptyBQ, multiBQ and locBQ and async_stop_boundary pre, stateful and locator.
-func (vm *VM) splitBatchAtStop(job AsyncJob, projectNative bool) bool {
+// splitBatchAtStop reports a batch whose callbacks take their turns between
+// the other jobs of a test: start in its slot, execute and finish at the tail.
+// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbMix*Test, FjbViewTest.*Late isTest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) splitBatchAtStop(job AsyncJob) bool {
 	return vm.testContext != nil && vm.testContext.Stopped && vm.testContext.Draining && vm.testContext.StopDraining &&
-		vm.stopSortEligibleBatch(job) && !projectNative
+		job.Kind == "BatchApex"
 }
 
 // stopAsyncRank ranks runs of eligible jobs; unobserved shapes are barriers.
@@ -329,10 +305,8 @@ func (vm *VM) stopAsyncRank(job AsyncJob) (int, bool) {
 	switch job.Kind {
 	case "Future":
 		return 0, true
-	case "Queueable":
+	case "Queueable", "BatchApex":
 		return 1, true
-	case "BatchApex":
-		return 1, vm.stopSortEligibleBatch(job)
 	case "ScheduledApex":
 		return 2, true
 	}
@@ -391,13 +365,24 @@ func (vm *VM) drainTestWork(result *Result) error {
 		beforeAsync := len(vm.testContext.AsyncJobs)
 		beforeEvents := len(vm.testContext.PlatformEvents)
 		beforePublishes := len(vm.testContext.EventPublishes)
-		if err := vm.drainTestAsync(result); err != nil {
-			return err
+		// Events wait until every job has run, also the jobs that jobs add. A
+		// job that fails leaves them undelivered.
+		// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbMix*Test isTest 50.0, 62.0, 67.0, 68.0
+		for range maxLoopIterations {
+			processed := vm.asyncJobsProcessed
+			if err := vm.drainTestAsync(result); err != nil {
+				return err
+			}
+			if vm.asyncJobsProcessed == processed {
+				break
+			}
 		}
 		if err := vm.drainChangeDataCapture(result, true); err != nil {
 			return err
 		}
-		if err := vm.drainTestPlatformEventsFrom(result, vm.testContext.PlatformEventStartIndex, true); err != nil {
+		// The events of the whole test, also those from before Test.startTest.
+		// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbEventTest isTest 50.0, 62.0, 67.0, 68.0
+		if err := vm.drainTestPlatformEventsFrom(result, 0, true); err != nil {
 			return err
 		}
 		if err := vm.drainTestEventPublishes(result); err != nil {
@@ -410,14 +395,7 @@ func (vm *VM) drainTestWork(result *Result) error {
 		if startIndex > len(vm.testContext.AsyncJobs) {
 			startIndex = len(vm.testContext.AsyncJobs)
 		}
-		eventStartIndex := vm.testContext.PlatformEventStartIndex
-		if eventStartIndex < 0 {
-			eventStartIndex = 0
-		}
-		if eventStartIndex > len(vm.testContext.PlatformEvents) {
-			eventStartIndex = len(vm.testContext.PlatformEvents)
-		}
-		if len(vm.testContext.AsyncJobs) <= startIndex && len(vm.testContext.PlatformEvents) <= eventStartIndex && len(vm.testContext.EventPublishes) == 0 {
+		if len(vm.testContext.AsyncJobs) <= startIndex && len(vm.testContext.PlatformEvents) == 0 && len(vm.testContext.EventPublishes) == 0 {
 			return nil
 		}
 		if len(vm.testContext.AsyncJobs) == beforeAsync && len(vm.testContext.PlatformEvents) == beforeEvents && len(vm.testContext.EventPublishes) == beforePublishes &&
@@ -453,8 +431,8 @@ func (vm *VM) enqueueJob(args []Value, result *Result) (Value, error) {
 	if args[0].Kind == ValueNull {
 		return Null, newExceptionError("System.NullPointerException", "Argument cannot be null.")
 	}
-	if args[0].Kind != ValueObject {
-		return Null, fmt.Errorf("System.enqueueJob expects Queueable object")
+	if err := vm.queueableClassError(args[0]); err != nil {
+		return Null, err
 	}
 	delayMinutes := 0
 	delaySet := false
@@ -592,6 +570,43 @@ func (vm *VM) enqueueJob(args []Value, result *Result) (Value, error) {
 	id.idOriginalDisplay = true
 	return id, nil
 }
+
+// queueableClassError refuses an object that is no Queueable, or whose class is
+// also Schedulable or Database.Stateful. A Queueable may be a batch, a Finalizer
+// or anything else.
+// NATIVE apextest/testdata/conformance/job-interfaces/org.tsv isTest, anonymous 50.0, 62.0, 67.0, 68.0
+func (vm *VM) queueableClassError(job Value) error {
+	name := job.Type
+	switch job.Kind {
+	case ValueObject:
+	case ValueString, ValueInt:
+		// The message names a String or a number by its value.
+		name = job.String()
+	default:
+		name = vm.typeExceptionSourceName(runtimeValueTypeName(job))
+	}
+	class, ok := vm.lookupClass(name)
+	if job.Kind == ValueObject && (class.PlatformType || !ok && !vm.isSObjectType(name)) {
+		return nil
+	}
+	queueable, mixed := false, false
+	for _, face := range vm.resolvedInterfaceNamesInHierarchy(class) {
+		switch strings.TrimPrefix(strings.ToLower(strings.TrimSpace(face)), "system.") {
+		case "queueable":
+			queueable = true
+		case "schedulable", "database.stateful":
+			mixed = true
+		}
+	}
+	switch {
+	case !queueable:
+		return newExceptionError("System.AsyncException", "Class "+name+" must implement the Queueable interface.")
+	case mixed:
+		return newExceptionError("System.AsyncException", "Queueable cannot be implemented with other system interfaces.")
+	}
+	return nil
+}
+
 func (vm *VM) executeBatch(args []Value, result *Result) (Value, error) {
 	if vm.rejectAsyncActions {
 		// No native row for this kind from a Lightning action: fail closed.
@@ -742,7 +757,10 @@ func (vm *VM) scheduleJob(args []Value, result *Result) (Value, error) {
 	if err := vm.incrementLimit("scheduledJobs", 1); err != nil {
 		return Null, err
 	}
-	job := AsyncJob{ID: vm.nextAsyncJobID(), Kind: "ScheduledApex", Object: cloneValue(args[2]), Name: args[0].Text, Cron: args[1].Text, NotBefore: notBefore}
+	// The copy keeps which fields hold one collection or record, like that of a
+	// Queueable.
+	// NATIVE apextest/testdata/conformance/job_state_at_enqueue/org.tsv JobT.schedule, JobT.realSchedule istest 50.0, 62.0, 67.0, 68.0
+	job := AsyncJob{ID: vm.nextAsyncJobID(), Kind: "ScheduledApex", Object: cloneValueDetachedPreserveRefs(args[2]), Name: args[0].Text, Cron: args[1].Text, NotBefore: notBefore}
 	vm.bindTestScheduledReuse(&job)
 	vm.enqueueAsyncJob(job)
 	vm.recordAsyncJob(job, "Queued", "")
@@ -762,6 +780,10 @@ func (vm *VM) scheduleBatch(args []Value, result *Result) (Value, error) {
 	}
 	if len(args) != 3 && len(args) != 4 {
 		return Null, fmt.Errorf("System.scheduleBatch expects batch instance, name, minutesFromNow[, scopeSize]")
+	}
+	if args[0].Kind == ValueNull {
+		// NATIVE apextest/testdata/conformance/job-interfaces/org.tsv nothingLater isTest 50.0, 62.0, 67.0, 68.0
+		return Null, newExceptionError("System.NullPointerException", "Argument 'batchable' cannot be null")
 	}
 	if args[0].Kind != ValueObject {
 		return Null, fmt.Errorf("System.scheduleBatch expects Batchable object")
@@ -794,7 +816,7 @@ func (vm *VM) scheduleBatch(args []Value, result *Result) (Value, error) {
 	// A future body of a test rejects it too (test-late-jobs futureToScheduleBatch*).
 	if vm.inBatchStartOrExecute() || vm.testContext != nil && vm.futureBodyDepth > 0 || (vm.inBatchFinish && apiVersionAtMost(vm.batchFinishAPIVersion, 25)) {
 		message := "System.scheduleBatch cannot be called from a batch start, batch execute, or future method."
-		if apiVersionAtMost(vm.currentMethod.APIVersion, 25) {
+		if apiVersionAtMost(vm.currentMethod.savedAPIVersion(), 25) {
 			message = "System.scheduleBatch cannot be called from a batch or future method."
 		}
 		return Null, newExceptionError("System.AsyncException", message)
@@ -819,7 +841,9 @@ func (vm *VM) scheduleBatch(args []Value, result *Result) (Value, error) {
 	}
 	vm.bindTestScheduledReuse(&job)
 	vm.enqueueAsyncJob(job)
-	if vm.testContext != nil && vm.testContext.Stopped {
+	if vm.testContext != nil && vm.testContext.StopDraining {
+		// Only for a batch that a job schedules; a test sees no row of its own.
+		// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbViewTest.laterLeft isTest 50.0, 62.0, 67.0, 68.0
 		vm.recordAsyncJob(job, "Queued", "")
 	}
 	vm.recordCronTrigger(job, "WAITING")
@@ -882,6 +906,11 @@ func (vm *VM) abortJob(args []Value) (Value, error) {
 		if !asyncJobIDTextEqual(job.ID, jobID) && !asyncJobIDTextEqual(cronTriggerID(job.ID), jobID) {
 			continue
 		}
+		if job.Kind == "ScheduledApex" && asyncJobIDTextEqual(job.ID, jobID) {
+			// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbAbortTest.textS isTest 50.0, 62.0, 67.0, 68.0
+			return Null, newExceptionError("System.StringException", "You can't abort scheduled Apex jobs by calling System.abortJob with an AsyncApexJob ID. Call System.abortJob with the parent CronTrigger ID.")
+		}
+		detail := ""
 		if job.Kind == "ScheduledApex" || job.Kind == "ScheduledBatch" {
 			// Aborting a scheduled job deletes its CronTrigger: one DML statement.
 			// NATIVE abortJob on a scheduled job apex_release_gates/org.tsv PjProbe67/PJ7 anonymous 62.0 63.0 67.0
@@ -891,9 +920,10 @@ func (vm *VM) abortJob(args []Value) (Value, error) {
 			vm.updateQueuedAsyncJob(&vm.testContext.AsyncJobs[i], func(job *AsyncJob) { job.ScheduledAborted = true })
 		} else {
 			vm.takeAsyncJob(&vm.testContext.AsyncJobs, i)
+			detail = "job " + apexIDTo18(job.ID) + " aborted"
 		}
 		if job.Kind != "ScheduledBatch" || vm.asyncJobRecordStatus(job.ID) != "" {
-			vm.recordAsyncJob(job, "Aborted", "")
+			vm.recordAsyncJob(job, "Aborted", detail)
 		}
 		if job.Kind == "ScheduledApex" || job.Kind == "ScheduledBatch" {
 			vm.releaseScheduledCron(cronTriggerID(job.ID))
@@ -936,7 +966,7 @@ func (vm *VM) enqueueTestBatchJobs(args []Value) (Value, error) {
 		id := vm.nextAsyncJobID()
 		mockID := platformScalar("Id", id)
 		mockID.nativeListElement = true
-		ids.List = append(ids.List, mockID)
+		ids.SetList(append(ids.Coll.GetList(), mockID))
 		if i >= 5 {
 			heldID := platformScalar("Id", apexIDTo18(id))
 			heldID.nativeListElement = true
@@ -1535,7 +1565,7 @@ drain:
 		*chainEnqueued = false
 		// Native test callbacks observe their scheduled job as Queued.
 		if !job.ScheduledAborted && !(vm.testContext != nil && vm.testContext.Stopped && job.Kind == "ScheduledApex") {
-			vm.recordAsyncJob(job, "Processing", "")
+			vm.recordStartedJob(job)
 		}
 		appendTrace(result, "apex.async.run", "apex.async", map[string]any{
 			"kind":  job.Kind,
@@ -1555,16 +1585,17 @@ drain:
 		bodyMark := vm.asyncMark()
 		emailsBefore, eventMark := vm.capturedEmails, vm.flowAsyncSeq
 		isolated := outcome.isolated
+		endStopJob := vm.beginStopJobTransaction(job)
 		// A rolled-back delivery leaves later publications pending.
 		if job.eventApexBatch != 0 {
 			job = vm.takePlatformEventBatch(job, jobs, jobIndex)
 		}
-		vm.queueableBodyFailureRetained = false
 		err := vm.runAsyncJob(job, result, &outcome)
-		bodyFailureRetained := vm.queueableBodyFailureRetained
-		vm.queueableBodyFailureRetained = false
 		if outcome.rollbackFailed {
 			return err
+		}
+		if endErr := endStopJob(err != nil); endErr != nil {
+			return endErr
 		}
 		if err != nil && !outcome.finalizerTransactions && !outcome.batchTransactions {
 			// Queueables with finalizers and committed batches handle their
@@ -1587,10 +1618,11 @@ drain:
 			}
 		}
 		if err != nil {
-			// Failed Queueable bodies observed at stopTest retain the Processing
-			// projection and their body writes while the error propagates.
-			retainProcessing := !isolated && vm.testContext != nil && vm.testContext.StopDraining && job.Kind == "Queueable" && bodyFailureRetained && vm.asyncJobRecordStatus(job.ID) == "Processing"
-			if !job.ScheduledAborted && !outcome.finalizerTransactions && (!outcome.batchProjection || isolated && outcome.committed) && !retainProcessing {
+			// In a test the row stays as the job has left it: Processing after a
+			// failed Queueable, Completed after a failed finalizer, and the state
+			// of the callback that failed for a batch.
+			keepsRow := !isolated && vm.keepsJobRows()
+			if !job.ScheduledAborted && !outcome.finalizerTransactions && (!outcome.batchProjection || isolated && outcome.committed) && !keepsRow {
 				detail := err.Error()
 				if vm.limitCaps.nativeDefaults && (outcome.committed && job.Kind == "Queueable" || isolated && vm.testContext == nil && job.Kind == "Future") {
 					var limitErr *RuntimeError
@@ -1696,9 +1728,6 @@ func (vm *VM) countTestAsyncCallback(job AsyncJob) error {
 		fault = "System.AsyncException" // from the Database.executeBatch that submitted it
 	}
 	test.asyncCallbacks++
-	if job.Kind == "BatchApex" && !vm.stopSortEligibleBatch(job) {
-		test.asyncCallbacks += 2 // its three callbacks run in one step here
-	}
 	if test.asyncCallbacks <= maxTestAsyncCallbacks {
 		return nil
 	}
@@ -1717,10 +1746,68 @@ func (vm *VM) noteStopSchedule(job AsyncJob) {
 	test.stopSchedules = append(test.stopSchedules, job)
 }
 
+// beginStopJobTransaction opens the transaction of a job that Test.stopTest
+// runs and returns what ends it, with its work taken back when the job failed.
+// A future and a schedule each lose their own work, not that of the jobs before
+// them. The events they published stay, and so do the futures of a schedule.
+// Queueables, finalizers and the start, the execute and the finish of a batch
+// keep everything they did before the exception.
+// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv isTest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) beginStopJobTransaction(job AsyncJob) func(failed bool) error {
+	test := vm.testContext
+	if test == nil || !test.StopDraining || job.Kind != "Future" && job.Kind != "ScheduledApex" {
+		return func(bool) error { return nil }
+	}
+	transaction := vm.beginDMLRollbackPoint(true, false)
+	submitted := vm.asyncLedger.nextJob
+	return func(failed bool) error {
+		if !failed || vm.Org == nil {
+			vm.finishDMLRollbackPoint(transaction)
+			return nil
+		}
+		var futures []AsyncJob
+		for _, queued := range test.AsyncJobs {
+			if job.Kind == "ScheduledApex" && queued.Kind == "Future" && queued.ledgerSeq > submitted {
+				futures = append(futures, queued)
+			}
+		}
+		sequences := copyOrgIDSequences(vm.Org.IDSequences)
+		if err := vm.restoreDMLRollbackPoint(transaction); err != nil {
+			return err
+		}
+		vm.applyMaxIDSequencesForJournalRollback(sequences)
+		vm.clearCustomDataCache()
+		for _, future := range futures {
+			vm.submitAsyncJob(&test.AsyncJobs, future)
+		}
+		return nil
+	}
+}
+
+// keepsJobRows reports a drain of a test. The AsyncApexJob rows then show what
+// the last callback reached, also when it failed, and a batch keeps what its
+// callback did before the exception.
+// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv isTest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) keepsJobRows() bool {
+	return vm.testContext != nil && vm.testContext.StopDraining
+}
+
+// recordStartedJob marks the row of a job that begins to run. A batch of a test
+// is Preparing in its start; its other callbacks find the state start has left.
+func (vm *VM) recordStartedJob(job AsyncJob) {
+	switch {
+	case !vm.keepsJobRows() || asyncJobType(job) != "BatchApex":
+		vm.recordAsyncJob(job, "Processing", "")
+	case job.batchResume == nil:
+		vm.recordAsyncJob(job, "Preparing", "")
+		vm.recordAsyncJobTotals(job, 0, 0, 0)
+	}
+}
+
 // settleFailedStopJob leaves the queue for a test that catches the exception of
 // Test.stopTest. Futures leave the queue together, so a failed one takes its
 // siblings with it. The schedules of a drain are one unit: a failed one takes
-// back the jobs they submitted, and all of them fire again.
+// back the jobs they submitted, except futures, and all of them fire again.
 // NATIVE apextest/testdata/conformance/test-late-jobs/org.tsv *Caught, sched*, future* isTest 50.0, 62.0, 67.0, 68.0
 func (vm *VM) settleFailedStopJob(job AsyncJob, jobs *[]AsyncJob) {
 	test := vm.testContext
@@ -1745,7 +1832,7 @@ func (vm *VM) settleFailedStopJob(job AsyncJob, jobs *[]AsyncJob) {
 		for i := len(*jobs) - 1; i >= max(0, test.AsyncStartIndex); i-- {
 			if (*jobs)[i].Kind == "ScheduledApex" {
 				at = i
-			} else if (*jobs)[i].afterStopDrain && (*jobs)[i].ledgerSeq > test.stopScheduleMark {
+			} else if (*jobs)[i].afterStopDrain && (*jobs)[i].Kind != "Future" && (*jobs)[i].ledgerSeq > test.stopScheduleMark {
 				vm.takeAsyncJob(jobs, i)
 				at = min(at, len(*jobs))
 			}
@@ -1973,7 +2060,7 @@ func (vm *VM) bindTestRunAsUser(job *AsyncJob) {
 		return
 	}
 	user, inBlock := test.jobRunAsUser, false
-	if test.RunAsDepth > test.PackageRunAsDepth {
+	if test.RunAsDepth > test.PackageRunAsDepth+test.jobRunAsDepth {
 		user, inBlock = test.CurrentUser, true
 	}
 	if user.Kind == "" {
@@ -1986,6 +2073,29 @@ func (vm *VM) bindTestRunAsUser(job *AsyncJob) {
 	switch job.Kind {
 	case "Queueable", "Future", "BatchApex", "ScheduledApex":
 		job.RunAsUser, job.legacyRunAs, job.keepsRunAs = user, legacy, true
+	}
+}
+
+// enterRunAsJob starts a job of a System.runAs block. The code of the job reads
+// and writes what the code of the block may, also when the block has closed:
+// record sharing, object and field access and the errors for them. A job of the
+// user who runs the test keeps the rules of the test.
+// NATIVE apextest/testdata/conformance/job_sharing/org.tsv JsT, JlT isTest 50.0, 58.0, 59.0, 62.0, 67.0, 68.0
+func (vm *VM) enterRunAsJob(user Value) (leave func()) {
+	test := vm.testContext
+	previousUser, previousDepth, raised := test.jobRunAsUser, test.jobRunAsDepth, 0
+	test.jobRunAsUser = user
+	if vm.userRunAsDepth() == 0 && !storage.IDsEqual(storage.ID(stringField(user, "Id")), storage.ID(stringField(vm.defaultOrgUser(), "Id"))) {
+		raised = 1
+	}
+	test.RunAsDepth += raised
+	test.jobRunAsDepth += raised
+	return func() {
+		test.RunAsDepth -= raised
+		test.jobRunAsUser, test.jobRunAsDepth = previousUser, previousDepth
+		if raised != 0 && vm.permissionDescribesStale {
+			vm.expirePermissionDescribes()
+		}
 	}
 }
 
@@ -2115,9 +2225,7 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 			vm.testContext.CurrentUser = job.RunAsUser
 			defer func() { vm.testContext.CurrentUser = previousTestUser }()
 			if job.keepsRunAs {
-				previousJobUser := vm.testContext.jobRunAsUser
-				vm.testContext.jobRunAsUser = job.RunAsUser
-				defer func() { vm.testContext.jobRunAsUser = previousJobUser }()
+				defer vm.enterRunAsJob(job.RunAsUser)()
 			}
 		}
 	}
@@ -2195,7 +2303,6 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 			outcome != nil && outcome.isolated && !committed
 		var deferred, invalidFinalizerSavepoint bool
 		jobTransaction := vm.beginDMLRollbackPoint(vm.testContext == nil, false)
-		bodyEntered := false
 		// Native as04 (surf_async_options, API 62 and 67): a Queueable body that
 		// does not implement Database.AllowsCallouts cannot call out.
 		previousCalloutDisabled := vm.futureCalloutDisabled
@@ -2209,7 +2316,7 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 				receiver = Null
 			}
 			value, err := vm.withQueueableJob(job, func() (Value, error) {
-				return vm.callAsyncEntry(target, receiver, args, result, true, &bodyEntered)
+				return vm.callAsyncEntry(target, receiver, args, result, true)
 			})
 			finalizer := vm.currentFinalizer
 			deferred = deferredJob && err == nil && finalizer.Kind == ValueObject && finalizer.Ref == job.Object.Ref
@@ -2287,9 +2394,6 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 				// NATIVE apextest/testdata/conformance/test-late-jobs/org.tsv finTell*, finRetry*
 				err = finalizerErr
 			}
-		} else if err != nil && bodyEntered {
-			// Only a body failure with no finalizer matches the native rows.
-			vm.queueableBodyFailureRetained = true
 		}
 		return err
 	case "BatchApex":
@@ -2379,7 +2483,7 @@ func callbackContextRoots(context Value) queueableHeapRoots {
 }
 
 // Override only the callback's caller frame; helpers retain normal dispatch.
-func (vm *VM) callAsyncEntry(method Method, receiver Value, args []Value, result *Result, queueable bool, entered ...*bool) (Value, error) {
+func (vm *VM) callAsyncEntry(method Method, receiver Value, args []Value, result *Result, queueable bool) (Value, error) {
 	if method.IsStatic {
 		receiver = Null
 	}
@@ -2462,11 +2566,29 @@ func (vm *VM) callAsyncEntry(method Method, receiver Value, args []Value, result
 		vm.currentAsyncKind != "Future" && vm.currentAsyncKind != "BatchApex" {
 		sharing = "with sharing"
 	}
-	var bodyEntered *bool
-	if len(entered) > 0 {
-		bodyEntered = entered[0]
+	if vm.testContext != nil && vm.testContext.StopDraining && vm.userRunAsDepth() > 0 {
+		// An inherited-sharing job has no caller to inherit from: Test.stopTest
+		// runs it without sharing, whatever the classes that submitted it or
+		// called stopTest declare, and the end of the test runs it with sharing.
+		// NATIVE apextest/testdata/conformance/job_sharing/org.tsv JkT isTest 50.0, 59.0, 62.0, 67.0, 68.0
+		if mode == "inherited sharing" {
+			sharing = "without sharing"
+			if vm.testContext.completing {
+				sharing = "with sharing"
+			}
+		}
+		// Like a runAs block, a job does not see the grant of a permission set
+		// that it assigns itself (job_sharing/org.tsv JlT stdP).
+		if vm.permAssignAll {
+			vm.permAssignAll = false
+			restoreFrame := vm.beginRunAsPermissionFrame("")
+			defer func() {
+				restoreFrame()
+				vm.permAssignAll = true
+			}()
+		}
 	}
-	return vm.callMethodWithReceiverEntry(method, receiver, args, result, bodyEntered, sharing)
+	return vm.callMethodWithReceiver(method, receiver, args, result, sharing)
 }
 
 func (vm *VM) withQueueableDuplicateSignatureTransaction(run func() (Value, error)) (Value, error) {
@@ -2521,8 +2643,11 @@ func (vm *VM) runQueueableFinalizer(finalizer Value, job AsyncJob, result *Resul
 				}
 				// Native sharing_access_modes d3_fin_Inh rows (APIs 62.0-68.0): an
 				// inherited-sharing finalizer run by Test.stopTest enters with
-				// sharing too.
-				if mode == "" || mode == "inherited sharing" && vm.testContext != nil {
+				// sharing too. That holds for a stopTest inside the runAs block;
+				// after the block a finalizer enters as other jobs do
+				// (job_sharing/org.tsv JmT, Z).
+				outsideBlock := vm.testContext != nil && vm.testContext.jobRunAsDepth > 0
+				if !outsideBlock && (mode == "" || mode == "inherited sharing" && vm.testContext != nil) {
 					return vm.callMethodWithReceiver(target, finalizer, args, result, "with sharing")
 				}
 				return vm.callAsyncEntry(target, finalizer, args, result, false)
@@ -2633,9 +2758,11 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 		}
 	}
 	locatorStart := false
+	var workerIDs []string
 	resume := job.batchResume
 	if resume != nil {
 		scope = resume.scope
+		workerIDs = resume.workerIDs
 		locatorStart = resume.locatorStart
 		statefulObject = resume.statefulObject
 	}
@@ -2655,6 +2782,16 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 				if rollbackErr := rollbackPhase(rollbackStart); rollbackErr != nil {
 					return rollbackErr
 				}
+			}
+			if vm.keepsJobRows() {
+				if projectNative && vm.capturedBatchFaultException(job, "START", err) {
+					err = projectBatchFaultExceptionStack(err, parentStackDepth)
+				}
+				markProjection()
+				if eventErr := vm.emitBatchApexErrorEvent(job, nil, 0, "START", err, result); eventErr != nil {
+					return eventErr
+				}
+				return err
 			}
 			if projectNative && vm.capturedBatchFaultException(job, "START", err) {
 				err = projectBatchFaultExceptionStack(err, parentStackDepth)
@@ -2695,13 +2832,23 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 		}
 		scope = append(scope, scopeValues...)
 		locatorStart = value.Kind == ValueObject && value.Type == "Database.QueryLocator"
+		if vm.keepsJobRows() && len(scope) > 0 {
+			vm.recordAsyncJob(job, "Processing", "")
+			chunks := batchChunks(scope, job.BatchSize)
+			vm.recordAsyncJobTotals(job, len(chunks), 0, 0)
+			if locatorStart {
+				// Its workers wait from now on, and end the job before finish.
+				for _, chunk := range chunks {
+					workerIDs = append(workerIDs, vm.nextAsyncJobID())
+					vm.recordTestBatchWorker(job, workerIDs[len(workerIDs)-1], chunk, "Queued")
+				}
+			}
+		}
 	}
 	projectNative = projectNative && !locatorStart && vm.capturedBatchFaultScope(scope)
 	projectedErrors := 0
 	locatorErrors := 0
 	firstLocatorError := ""
-	namedLocator := locatorStart && job.DirectBatchSubmission && vm.testExecutionEntry != nil &&
-		vm.testContext != nil && vm.testContext.Stopped && vm.testContext.Draining
 	chunks := batchChunks(scope, job.BatchSize)
 	if vm.testContext != nil && (vm.testExecutionEntry != nil || vm.testContext.completing) &&
 		(job.DirectBatchSubmission || job.QueueableBatchSubmission) && len(chunks) > 1 {
@@ -2712,11 +2859,11 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 		vm.recordAsyncJob(job, "Failed", err.Error())
 		return err
 	}
-	if resume == nil && vm.splitBatchAtStop(job, projectNative) {
+	if resume == nil && vm.splitBatchAtStop(job) {
 		// Native stopTest runs batch start in its submission slot, then
 		// execute and finish as separate continuations at the queue tail
 		// (async_stop_order bqf, async_stop_mix bb, bqb, bxq).
-		job.batchResume = &batchResumeState{scope: scope, locatorStart: locatorStart, statefulObject: statefulObject, finishOnly: len(chunks) == 0}
+		job.batchResume = &batchResumeState{scope: scope, locatorStart: locatorStart, statefulObject: statefulObject, workerIDs: workerIDs, finishOnly: len(chunks) == 0}
 		vm.queueStopBatchContinuation(job)
 		markProjection()
 		return nil
@@ -2744,6 +2891,7 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 			return vm.ambiguousOverloadError(job.Object.Type+".execute", nil)
 		}
 	}
+	testRows := vm.keepsJobRows()
 	if ok && runExecute {
 		vm.recordAsyncJobTotals(job, len(chunks), 0, 0)
 		processed := 0
@@ -2778,23 +2926,24 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 				// F06/F07/F09: named stopTest executes this callback in the test
 				// transaction. Catching its error retains preceding DML, including
 				// explicitly delivered immediate events. Real async still rolls back.
-				retainTestEffects := namedLocator || len(scope) == 1 && vm.capturedNamedBatchExecuteEffects(job, chunk, err)
+				retainTestEffects := testRows || len(scope) == 1 && vm.capturedNamedBatchExecuteEffects(job, chunk, err)
 				if !retainTestEffects {
 					if rollbackErr := rollbackPhase(rollbackExecute); rollbackErr != nil {
 						return rollbackErr
 					}
 				}
-				if !job.SuppressWorkerRecords {
-					vm.recordBatchWorkerJob(job, chunkIndex+1, processedItems, chunk, "Failed", err.Error())
-				}
-				if namedLocator {
-					vm.recordAsyncJob(job, "Processing", "")
-					vm.recordAsyncJobTotals(job, len(chunks), processed, 0)
+				if testRows {
+					if projectNative && vm.capturedBatchFaultException(job, "EXECUTE", err) {
+						err = projectBatchFaultExceptionStack(err, parentStackDepth)
+					}
 					markProjection()
-					if eventErr := vm.emitBatchApexErrorEvent(job, chunk, len(scope), "EXECUTE", err, result, batchErrorEventDeferred); eventErr != nil {
+					if eventErr := vm.emitBatchApexErrorEvent(job, chunk, len(scope), "EXECUTE", err, result); eventErr != nil {
 						return eventErr
 					}
 					return err
+				}
+				if !job.SuppressWorkerRecords {
+					vm.recordBatchWorkerJob(job, chunkIndex+1, processedItems, chunk, "Failed", err.Error())
 				}
 				if committed && locatorStart {
 					if locatorErrors == 0 {
@@ -2848,7 +2997,15 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 			}
 			processed++
 			processedItems += len(chunk)
-			if !job.SuppressWorkerRecords {
+			if testRows {
+				if chunkIndex < len(workerIDs) {
+					vm.recordTestBatchWorker(job, workerIDs[chunkIndex], chunk, "Completed")
+					if processed == len(chunks) {
+						vm.recordAsyncJob(job, "Completed", "")
+					}
+				}
+				vm.recordAsyncJobTotals(job, len(chunks), processed, 0)
+			} else if !job.SuppressWorkerRecords {
 				vm.recordBatchWorkerJob(job, chunkIndex+1, processedItems, chunk, "Completed", "")
 			}
 		}
@@ -2872,13 +3029,25 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 			defer restoreMixedDML()
 			previous, previousAPI := vm.inBatchFinish, vm.batchFinishAPIVersion
 			vm.inBatchFinish = true
-			vm.batchFinishAPIVersion = finish.APIVersion
+			vm.batchFinishAPIVersion = finish.savedAPIVersion()
 			defer func() { vm.inBatchFinish, vm.batchFinishAPIVersion = previous, previousAPI }()
 			return vm.callAsyncEntry(finish, receiver, batchArgs(finish, "Database.BatchableContext", job.ID), result, false)
 		})
 		if err != nil {
-			if rollbackErr := rollbackPhase(rollbackFinish); rollbackErr != nil {
-				return rollbackErr
+			if !vm.keepsJobRows() {
+				if rollbackErr := rollbackPhase(rollbackFinish); rollbackErr != nil {
+					return rollbackErr
+				}
+			}
+			if testRows {
+				if projectNative && vm.capturedBatchFaultException(job, "FINISH", err) {
+					err = projectBatchFaultExceptionStack(err, parentStackDepth)
+				}
+				markProjection()
+				if eventErr := vm.emitBatchApexErrorEvent(job, nil, len(scope), "FINISH", err, result); eventErr != nil {
+					return eventErr
+				}
+				return err
 			}
 			if projectNative && projectedErrors == 0 && vm.capturedBatchFaultException(job, "FINISH", err) {
 				err = projectBatchFaultExceptionStack(err, parentStackDepth)
@@ -3442,12 +3611,12 @@ func (vm *VM) batchScopeValues(value Value, result *Result) ([]Value, error) {
 	case value.Kind == ValueNull:
 		return nil, nil
 	case value.Kind == ValueList:
-		return append([]Value(nil), value.List...), nil
+		return append([]Value(nil), value.Coll.GetList()...), nil
 	case value.Kind == ValueSet:
-		return append([]Value(nil), value.Set...), nil
+		return append([]Value(nil), value.Coll.GetSet()...), nil
 	case value.Kind == ValueObject && value.Type == "Database.QueryLocator":
 		if records, ok := value.Fields["Records"]; ok && records.Kind == ValueList {
-			scope := append([]Value(nil), records.List...)
+			scope := append([]Value(nil), records.Coll.GetList()...)
 			if query, ok := value.Fields["Query"]; ok && query.Kind == ValueString {
 				vm.refreshQueryLocatorScopeQueriedFields(scope, query.Text)
 			}
@@ -3540,7 +3709,6 @@ type batchErrorEventMode uint8
 
 const (
 	batchErrorEventNative batchErrorEventMode = iota + 1
-	batchErrorEventDeferred
 )
 
 func (vm *VM) emitBatchApexErrorEvent(job AsyncJob, scope []Value, totalScopeCount int, phase string, cause error, result *Result, mode ...batchErrorEventMode) error {
@@ -3566,9 +3734,16 @@ func (vm *VM) emitBatchApexErrorEvent(job AsyncJob, scope []Value, totalScopeCou
 	vm.ensureAsyncObjects()
 	vm.ensureBatchApexErrorEventObject()
 	exceptionType, message, stack := vm.batchErrorExceptionDetails(cause)
+	if vm.keepsJobRows() {
+		// In a test the event names the innermost frame alone.
+		// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbTraceTest isTest 50.0, 62.0, 67.0, 68.0
+		stack, _, _ = strings.Cut(stack, "\n")
+	}
 	jobScope := storage.StringValue(batchErrorJobScope(scope))
 	jobID := storage.IDValue(storage.ID(job.ID))
-	projectNative := len(mode) != 0 && mode[0] == batchErrorEventNative
+	// The content of the event is the same for every batch of a test.
+	// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbFaultTest isTest 50.0, 62.0, 67.0, 68.0
+	projectNative := len(mode) != 0 && mode[0] == batchErrorEventNative || vm.keepsJobRows()
 	if projectNative || vm.capturedSavedBatchFaultJobID(job, scope, totalScopeCount, phase, cause) {
 		// The event exposes the original 15-character job text to Apex.
 		jobID = storage.StringValue(job.ID)
@@ -3576,7 +3751,7 @@ func (vm *VM) emitBatchApexErrorEvent(job AsyncJob, scope []Value, totalScopeCou
 	if projectNative {
 		if (phase == "START" || phase == "FINISH") && scope == nil {
 			jobScope = storage.NullValue()
-		} else if phase == "EXECUTE" && vm.capturedBatchFaultScope(scope) {
+		} else if phase == "EXECUTE" && (vm.capturedBatchFaultScope(scope) || vm.keepsJobRows() && len(scope) == 1 && scope[0].Kind == ValueObject && !scope[0].projectClass && sObjectIDFromFields(scope[0].Fields) == "") {
 			// The captured Iterable<SObject> yields an unsaved record: the
 			// execute event contains its null Id as text, not the record text.
 			jobScope = storage.StringValue("null")
@@ -3596,9 +3771,10 @@ func (vm *VM) emitBatchApexErrorEvent(job AsyncJob, scope []Value, totalScopeCou
 	// F06/F07: after stopTest rethrows, the error event remains pending until
 	// the test explicitly delivers it. The failed callback's own immediate
 	// events can already have been delivered before its throw. No batch of a
-	// test delivers it by itself.
+	// test delivers it by itself, whether start, execute or finish failed.
 	// NATIVE apextest/testdata/conformance/test-late-jobs/org.tsv LjeFaultTest isTest 50.0, 62.0, 67.0, 68.0
-	if len(mode) != 0 && mode[0] == batchErrorEventDeferred || phase == "EXECUTE" && vm.testContext != nil && vm.testContext.StopDraining ||
+	// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbMoreTest.fault* isTest 50.0, 62.0, 67.0, 68.0
+	if vm.keepsJobRows() ||
 		phase == "EXECUTE" && totalScopeCount == 1 && vm.capturedNamedBatchExecuteEffects(job, scope, cause) {
 		vm.testContext.PlatformEvents = append(vm.testContext.PlatformEvents, record)
 		return nil
@@ -3997,6 +4173,11 @@ func (vm *VM) recordAsyncJob(job AsyncJob, status, detail string) {
 	if vm.Org == nil || job.Kind == "FlowAsyncPath" || job.Kind == platformEventFlowJobKind {
 		return
 	}
+	if job.Kind == "Future" && vm.testContext != nil {
+		// A test sees no row of its futures.
+		// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbPairFutureTest FjbViewTest.future* isTest 50.0, 62.0, 67.0, 68.0
+		return
+	}
 	vm.ensureAsyncObjects()
 	vm.writeAsyncRow("AsyncApexJob", storage.ID(job.ID), func(record *storage.Record, _ bool) bool {
 		vm.projectAsyncJob(record, job, status, detail)
@@ -4022,9 +4203,9 @@ func (vm *VM) projectAsyncJob(record *storage.Record, job AsyncJob, status, deta
 	record.Fields["ApexClassName"] = storage.StringValue(className)
 	record.Fields["MethodName"] = storage.StringValue(asyncMethodName(job))
 	// Queueable dispatch still uses execute; its catalog method facet is a
-	// separate, nullable value. Keep this candidate confined to Queueable
-	// until native method-facet rows establish the other job kinds.
-	if job.Kind == "Queueable" {
+	// separate, nullable value. In a test it is null for every kind of job.
+	// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbViewTest isTest 50.0, 62.0, 67.0, 68.0
+	if job.Kind == "Queueable" || vm.testContext != nil {
 		record.Fields["MethodName"] = storage.NullValue()
 	}
 	if job.Kind == "ScheduledApex" || job.Kind == "ScheduledBatch" {
@@ -4042,7 +4223,7 @@ func (vm *VM) projectAsyncJob(record *storage.Record, job AsyncJob, status, deta
 	} else {
 		delete(record.Fields, "LastProcessed")
 	}
-	if job.LastProcessedOffset > 0 {
+	if job.LastProcessedOffset != 0 {
 		record.Fields["LastProcessedOffset"] = storage.IntegerValue(int64(job.LastProcessedOffset))
 	} else {
 		delete(record.Fields, "LastProcessedOffset")
@@ -4074,6 +4255,9 @@ func (vm *VM) projectAsyncJob(record *storage.Record, job AsyncJob, status, deta
 		record.Fields["ExtendedStatus"] = storage.StringValue(detail)
 		record.Fields["CompletedDate"] = storage.DateTimeValue(vm.fakeNow.Format(time.RFC3339))
 	} else if status == "Aborted" {
+		if detail != "" {
+			record.Fields["ExtendedStatus"] = storage.StringValue(detail)
+		}
 		record.Fields["CompletedDate"] = storage.DateTimeValue(vm.fakeNow.Format(time.RFC3339))
 	} else {
 		delete(record.Fields, "CompletedDate")
@@ -4092,6 +4276,23 @@ func (vm *VM) recordBatchWorkerJob(parent AsyncJob, chunkIndex, processedItems i
 	worker.LastProcessedOffset = processedItems
 	vm.recordAsyncJob(worker, status, detail)
 	vm.recordAsyncJobTotals(worker, len(chunk), batchWorkerProcessedItems(status, len(chunk)), batchWorkerErrorCount(status))
+}
+
+// recordTestBatchWorker shows the worker of a batch with a QueryLocator. A test
+// sees no worker of any other batch.
+// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbMoreTest.locator* isTest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) recordTestBatchWorker(parent AsyncJob, id string, chunk []Value, status string) {
+	worker := parent
+	worker.ID = id
+	worker.Kind = "BatchApexWorker"
+	worker.ParentJobID = parent.ID
+	worker.LastProcessed, worker.LastProcessedOffset = "000000000000000", -1
+	done := 0
+	if status == "Completed" {
+		worker.LastProcessed, worker.LastProcessedOffset, done = batchLastProcessedID(chunk), len(chunk), 1
+	}
+	vm.recordAsyncJob(worker, status, "")
+	vm.recordAsyncJobTotals(worker, 1, done, 0)
 }
 
 func batchWorkerJobID(parentID string, index int) string {

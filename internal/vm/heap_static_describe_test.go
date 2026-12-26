@@ -10,14 +10,14 @@ import (
 func inventoryHeapRoots(n int) (Value, Value, *describeShareCache) {
 	root := Map()
 	token := plainTestInventoryTypeToken("Account")
-	root.Map["string:a"] = token
-	root.Map["string:b"] = token
+	root.Coll.GetMap()["string:a"] = token
+	root.Coll.GetMap()["string:b"] = token
 	for i := range n {
 		name := fmt.Sprintf("Inventory%d", i)
-		root.Map[mapKey(String(name))] = measuredInventoryTypeToken(name)
+		root.Coll.GetMap()[mapKey(String(name))] = measuredInventoryTypeToken(name)
 	}
 	share := &describeShareCache{}
-	share.registerSharedMap(root.Map)
+	share.registerSharedMap(root.Coll.GetMap())
 	return root, token, share
 }
 
@@ -34,8 +34,8 @@ func inventoryHeapCapture(share *describeShareCache) *heapVisitSet {
 func TestStaticDescribeInventoryHeap(t *testing.T) {
 	root, token, share := inventoryHeapRoots(64)
 	detached := root
-	detached.Map = maps.Clone(root.Map)
-	detached.Map["string:a"] = String("new")
+	detached.SetMap(maps.Clone(root.Coll.GetMap()))
+	detached.Coll.GetMap()["string:a"] = String("new")
 	detached.Ref = newValueRef()
 	changed := token
 	changed.Fields = maps.Clone(token.Fields)
@@ -62,7 +62,7 @@ func TestStaticDescribeInventoryHeap(t *testing.T) {
 			}
 		}
 	}
-	price := share.sharedMaps[heapMapAddr(root.Map)]
+	price := share.sharedMaps[heapMapAddr(root.Coll.GetMap())]
 	if price == nil || len(price.tokens) != 65 {
 		t.Fatal("static inventory tokens were not indexed")
 	}
@@ -81,7 +81,7 @@ func TestStaticDescribeInventoryFallback(t *testing.T) {
 			case "identity":
 				other := token
 				other.Fields = maps.Clone(token.Fields)
-				root.Map["string:a"] = other
+				root.Coll.GetMap()["string:a"] = other
 			case "local":
 				slow.visitRef(token.Ref, heapObjectBit)
 				fast.visitRef(token.Ref, heapObjectBit)
@@ -98,11 +98,11 @@ func TestStaticDescribeInventoryFallback(t *testing.T) {
 				root.Ref = token.Ref
 			}
 			share := &describeShareCache{}
-			share.registerSharedMap(root.Map)
+			share.registerSharedMap(root.Coll.GetMap())
 			fast.describeShares = []*describeShareCache{share}
 			if mode == "detached" {
-				root.Map = maps.Clone(root.Map)
-				delete(root.Map, "string:a")
+				root.SetMap(maps.Clone(root.Coll.GetMap()))
+				delete(root.Coll.GetMap(), "string:a")
 			}
 			got, want := approxValueSizeSeen(root, fast), approxValueSizeSeen(root, slow)
 			if want != got || !maps.Equal(slow.refs, fast.refs) || !maps.Equal(slow.strings, fast.strings) || fast.long != slow.long || fast.conflict != slow.conflict {
@@ -111,7 +111,7 @@ func TestStaticDescribeInventoryFallback(t *testing.T) {
 			if mode == "entry" || mode == "local" || mode == "collision" {
 				return
 			}
-			if p := share.sharedMaps[heapMapAddr(root.Map)]; p != nil && p.tokens != nil {
+			if p := share.sharedMaps[heapMapAddr(root.Coll.GetMap())]; p != nil && p.tokens != nil {
 				t.Fatal("expected a recursive walk")
 			}
 		})

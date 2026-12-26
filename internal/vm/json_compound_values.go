@@ -86,7 +86,7 @@ func (vm *VM) jsonCompoundSObjectValue(value Value) Value {
 		if field.Type == storage.FieldLocation {
 			compound := Object("System.Location")
 			for _, key := range []string{"latitude", "longitude"} {
-				if v, ok := item.Map[mapKey(String(key))]; ok {
+				if v, ok := item.Coll.GetMap()[mapKey(String(key))]; ok {
 					compound.Fields[key] = v
 				}
 			}

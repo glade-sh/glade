@@ -58,13 +58,13 @@ for (Integer i = 0; i < %d; i++) {
 				t.Logf("n=%d: Calls=%d Roots=%d RecursiveVisits=%d", size, stats.Calls, stats.Roots, stats.RecursiveVisits)
 				visits[size] = stats.RecursiveVisits
 				got, want := machine.Globals["rows"], expected[size]
-				if got.Kind != ValueList || len(got.List) != size || len(want.List) != size {
-					t.Fatalf("n=%d: dynamic/direct list sizes = %d/%d, dynamic kind = %s", size, len(got.List), len(want.List), got.Kind)
+				if got.Kind != ValueList || len(got.Coll.GetList()) != size || len(want.Coll.GetList()) != size {
+					t.Fatalf("n=%d: dynamic/direct list sizes = %d/%d, dynamic kind = %s", size, len(got.Coll.GetList()), len(want.Coll.GetList()), got.Kind)
 				}
-				for i, row := range got.List {
+				for i, row := range got.Coll.GetList() {
 					for _, field := range []string{"Name", "NumberOfEmployees"} {
-						if !row.Fields[field].Equal(want.List[i].Fields[field]) {
-							t.Fatalf("n=%d: row %d %s = %#v, direct construction = %#v", size, i, field, row.Fields[field], want.List[i].Fields[field])
+						if !row.Fields[field].Equal(want.Coll.GetList()[i].Fields[field]) {
+							t.Fatalf("n=%d: row %d %s = %#v, direct construction = %#v", size, i, field, row.Fields[field], want.Coll.GetList()[i].Fields[field])
 						}
 					}
 					if row.Fields["Name"].Text != "normal" || row.Fields["NumberOfEmployees"].Int != int64(i) {
@@ -236,15 +236,15 @@ System.assertEquals('moving-final', removed.get('Name'));
 						t.Error("preserveId clone lost its source Id")
 					}
 				}
-				if len(globals["listAlias"].List) != 1 || len(globals["mapAlias"].Map) != 1 ||
-					len(globals["keyed"].MapKeys) != 1 || len(globals["members"].Set) != 1 ||
-					len(globals["duplicates"].List) != 2 || len(globals["source"].List) != 0 || len(globals["destination"].List) != 1 {
+				if len(globals["listAlias"].Coll.GetList()) != 1 || len(globals["mapAlias"].Coll.GetMap()) != 1 ||
+					len(globals["keyed"].Coll.GetMapKeys()) != 1 || len(globals["members"].Coll.GetSet()) != 1 ||
+					len(globals["duplicates"].Coll.GetList()) != 2 || len(globals["source"].Coll.GetList()) != 0 || len(globals["destination"].Coll.GetList()) != 1 {
 					t.Fatal("resulting alias containers have unexpected sizes")
 				}
 				var storedKey Value
-				for encoded, key := range globals["keyed"].MapKeys {
+				for encoded, key := range globals["keyed"].Coll.GetMapKeys() {
 					storedKey = key
-					if payload := globals["keyed"].Map[encoded]; !payload.Equal(String("payload")) {
+					if payload := globals["keyed"].Coll.GetMap()[encoded]; !payload.Equal(String("payload")) {
 						t.Fatalf("mutating the key changed its map value: %#v", payload)
 					}
 				}
@@ -255,13 +255,13 @@ System.assertEquals('moving-final', removed.get('Name'));
 					localOnly bool
 				}{
 					{"a", "b-field", []Value{globals["b"]}, true},
-					{"listRow", "list-final", globals["listAlias"].List, false},
-					{"mapRow", "map-final", []Value{globals["mapAlias"].Map[mapKey(String("row"))], globals["mapValue"]}, false},
+					{"listRow", "list-final", globals["listAlias"].Coll.GetList(), false},
+					{"mapRow", "map-final", []Value{globals["mapAlias"].Coll.GetMap()[mapKey(String("row"))], globals["mapValue"]}, false},
 					{"keyRow", "key-final", []Value{storedKey, globals["keyAlias"]}, false},
-					{"setRow", "set-final", append([]Value{globals["setAlias"]}, globals["members"].Set...), false},
+					{"setRow", "set-final", append([]Value{globals["setAlias"]}, globals["members"].Coll.GetSet()...), false},
 					{"fieldRow", "field-final", []Value{globals["holder"].Fields["Parent"], globals["fieldAlias"]}, false},
-					{"duplicateRow", "duplicate-final", globals["duplicates"].List, false},
-					{"movingRow", "moving-final", []Value{globals["destination"].List[0], globals["removed"]}, false},
+					{"duplicateRow", "duplicate-final", globals["duplicates"].Coll.GetList(), false},
+					{"movingRow", "moving-final", []Value{globals["destination"].Coll.GetList()[0], globals["removed"]}, false},
 				} {
 					root := globals[check.root]
 					if root.Kind != ValueObject || root.Ref == 0 {
@@ -298,8 +298,8 @@ Map<String, Account> indexed = (Map<String, Account>)JSON.%[1]s('{"row":{"Name":
 			}
 			children := map[string]Value{
 				"relationship": machine.Globals["root"].Fields["Parent"],
-				"list":         machine.Globals["rows"].List[0],
-				"map":          machine.Globals["indexed"].Map[mapKey(String("row"))],
+				"list":         machine.Globals["rows"].Coll.GetList()[0],
+				"map":          machine.Globals["indexed"].Coll.GetMap()[mapKey(String("row"))],
 			}
 			for name, child := range children {
 				if child.Kind != ValueObject || child.Ref == 0 {
@@ -427,9 +427,9 @@ System.assertEquals(0, original.get('total'));
 			}
 			if escaped {
 				for name, value := range map[string]Value{
-					"list": machine.Globals["listAlias"].List[0],
-					"map":  machine.Globals["mapAlias"].Map[mapKey(String("clone"))],
-					"set":  machine.Globals["setAlias"].Set[0],
+					"list": machine.Globals["listAlias"].Coll.GetList()[0],
+					"map":  machine.Globals["mapAlias"].Coll.GetMap()[mapKey(String("clone"))],
+					"set":  machine.Globals["setAlias"].Coll.GetSet()[0],
 				} {
 					if value.Ref != first.Ref || len(value.Fields) != 0 {
 						t.Errorf("%s lost the empty cloned root: %#v", name, value)
@@ -494,7 +494,7 @@ System.assertEquals(expected, box.Value);
 				if _, err := machine.Execute(checks); err != nil {
 					t.Fatal(err)
 				}
-				if machine.localOnlyObjectRefs[escaped.Ref] || machine.Globals["listAlias"].List[0].Ref != escaped.Ref || !escaped.Equal(root) {
+				if machine.localOnlyObjectRefs[escaped.Ref] || machine.Globals["listAlias"].Coll.GetList()[0].Ref != escaped.Ref || !escaped.Equal(root) {
 					t.Fatal("escaped scalar root lost its value, shared Ref, or escaped status")
 				}
 			})

@@ -1,0 +1,1 @@
+public virtual class SvjQCache implements Queueable, Cache.CacheBuilder { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual Object doLoad(String s) { return null; }  }

@@ -1,0 +1,1 @@
+public class SvjCaller implements Queueable { Object o; String how; public SvjCaller(Object o, String how) { this.o = o; this.how = how; } public void execute(QueueableContext c) { if (how == 'queue') { SvjLog.queue(o); } if (how == 'batch') { SvjLog.batch(o); } if (how == 'sched') { SvjLog.sched(o); } if (how == 'fin') { SvjLog.fin(o); } } }

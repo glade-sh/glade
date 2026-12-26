@@ -51,7 +51,7 @@ func TestReadInstancePropertyResolvesNoArgGetterMethod(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !ok || value.Kind != ValueList || len(value.List) != 3 || value.List[0].Text != "alpha" || value.List[2].Text != "charlie" {
+	if !ok || value.Kind != ValueList || len(value.Coll.GetList()) != 3 || value.Coll.GetList()[0].Text != "alpha" || value.Coll.GetList()[2].Text != "charlie" {
 		t.Fatalf("ReadInstanceProperty(rows) = %#v ok=%v", value, ok)
 	}
 }

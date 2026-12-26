@@ -14,21 +14,21 @@ func TestFlatObjectAliasRepeatedUpdatesScaleLinearly(t *testing.T) {
 			row.Fields["Description"] = String("before")
 			duplicate := row
 			duplicate.Fields = cloneAliasOccurrenceFields(row.Fields)
-			rows.List = append(rows.List, row, duplicate)
+			rows.SetList(append(rows.Coll.GetList(), row, duplicate))
 		}
 		scope := map[string]Value{"rows": rows}
 		recorder := NewPerfRecorder()
 		machine.SetPerfRecorder(recorder)
 
 		for i := range recordCount {
-			previous := scope["rows"].List[2*i]
+			previous := scope["rows"].Coll.GetList()[2*i]
 			updated := previous
 			updated.Fields = cloneAliasOccurrenceFields(previous.Fields)
 			updated.Fields["Description"] = String("processed")
 			machine.propagateAliasSnapshotToScope(scope, snapshotAlias(previous), updated)
 
 			for _, position := range []int{2 * i, 2*i + 1} {
-				got := scope["rows"].List[position]
+				got := scope["rows"].Coll.GetList()[position]
 				if got.Ref != previous.Ref || got.Fields["Description"].Text != "processed" {
 					t.Fatalf("record %d occurrence %d = %#v, want refreshed duplicate alias", i, position, got)
 				}
@@ -38,7 +38,7 @@ func TestFlatObjectAliasRepeatedUpdatesScaleLinearly(t *testing.T) {
 		stats := recorder.Snapshot().ScopeAlias
 		visits := stats.Roots + stats.RecursiveVisits + stats.ShortcutVisits + stats.ElisionFallbackWalks
 		visitsByCount[recordCount] = visits
-		t.Logf("records=%d occurrences=%d visits=%d roots=%d recursive=%d shortcut=%d fallback=%d", recordCount, len(rows.List), visits, stats.Roots, stats.RecursiveVisits, stats.ShortcutVisits, stats.ElisionFallbackWalks)
+		t.Logf("records=%d occurrences=%d visits=%d roots=%d recursive=%d shortcut=%d fallback=%d", recordCount, len(rows.Coll.GetList()), visits, stats.Roots, stats.RecursiveVisits, stats.ShortcutVisits, stats.ElisionFallbackWalks)
 		if limit := uint64(40 * recordCount); visits > limit {
 			t.Errorf("records=%d counted visits=%d, want <= %d", recordCount, visits, limit)
 		}
@@ -71,8 +71,8 @@ func TestFlatObjectAliasIndexRebuildsAfterListMutation(t *testing.T) {
 	rows = scope["rows"]
 	replacement := Object("Account")
 	replacement.Fields["Name"] = String("replacement")
-	rows.List[0], rows.List[2] = rows.List[2], rows.List[0]
-	rows.List[1] = replacement
+	rows.Coll.GetList()[0], rows.Coll.GetList()[2] = rows.Coll.GetList()[2], rows.Coll.GetList()[0]
+	rows.Coll.GetList()[1] = replacement
 	machine.recordCollectionMutation(rows.Ref)
 	scope["rows"] = rows
 
@@ -80,7 +80,7 @@ func TestFlatObjectAliasIndexRebuildsAfterListMutation(t *testing.T) {
 	replacementUpdated.Fields = cloneAliasOccurrenceFields(replacement.Fields)
 	replacementUpdated.Fields["Description"] = String("after mutation")
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(replacement), replacementUpdated)
-	if got := scope["rows"].List[1].Fields["Description"]; got.Kind != ValueString || got.Text != "after mutation" {
+	if got := scope["rows"].Coll.GetList()[1].Fields["Description"]; got.Kind != ValueString || got.Text != "after mutation" {
 		t.Fatalf("replacement row = %#v, want updated value", got)
 	}
 }
@@ -101,19 +101,19 @@ func TestFlatObjectAliasIndexFallsBackForNestedUpdate(t *testing.T) {
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(target), targetUpdated)
 
 	rows = scope["rows"]
-	nested = rows.List[1]
+	nested = rows.Coll.GetList()[1]
 	nestedUpdated := nested
 	nestedUpdated.Fields = cloneAliasOccurrenceFields(nested.Fields)
 	nestedUpdated.Fields["Parent"] = targetUpdated
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(nested), nestedUpdated)
 
 	rows = scope["rows"]
-	target = rows.List[0]
+	target = rows.Coll.GetList()[0]
 	targetUpdated = target
 	targetUpdated.Fields = cloneAliasOccurrenceFields(target.Fields)
 	targetUpdated.Fields["Description"] = String("after nested update")
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(target), targetUpdated)
-	parent := scope["rows"].List[1].Fields["Parent"]
+	parent := scope["rows"].Coll.GetList()[1].Fields["Parent"]
 	if got := parent.Fields["Description"]; parent.Ref != target.Ref || got.Kind != ValueString || got.Text != "after nested update" {
 		t.Fatalf("nested alias = %#v, Description=%#v; want refreshed target %d", parent, got, target.Ref)
 	}
@@ -135,16 +135,16 @@ func TestFlatObjectAliasIndexClearsAfterNestedFieldAssignment(t *testing.T) {
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(target), targetUpdated)
 
 	rows = scope["rows"]
-	machine.setGraphFieldValue(&rows.List[1], "Parent", targetUpdated)
+	machine.setGraphFieldValue(&rows.Coll.GetList()[1], "Parent", targetUpdated)
 	scope["rows"] = rows
 
-	target = rows.List[0]
+	target = rows.Coll.GetList()[0]
 	targetUpdated = target
 	targetUpdated.Fields = cloneAliasOccurrenceFields(target.Fields)
 	targetUpdated.Fields["Description"] = String("after nested assignment")
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(target), targetUpdated)
 
-	parent := scope["rows"].List[1].Fields["Parent"]
+	parent := scope["rows"].Coll.GetList()[1].Fields["Parent"]
 	if got := parent.Fields["Description"]; parent.Ref != target.Ref || got.Kind != ValueString || got.Text != "after nested assignment" {
 		t.Fatalf("nested alias = %#v, Description=%#v; want refreshed target %d", parent, got, target.Ref)
 	}

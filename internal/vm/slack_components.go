@@ -24,7 +24,7 @@ func (vm *VM) slackComponentMethod(node Value, kind, method string, args []Value
 				return slackComponentHasType(child, args[0])
 			}), false, true, nil
 		case len(args) == 2 && args[0].Kind == ValueInt && typeValueText(args[1]) != "":
-			children := node.Fields["components"].List
+			children := node.Fields["components"].Coll.GetList()
 			index := args[0].Int
 			if index >= 0 && index < int64(len(children)) && slackComponentHasType(children[index], args[1]) {
 				return children[index], false, true, nil
@@ -42,7 +42,7 @@ func (vm *VM) slackComponentMethod(node Value, kind, method string, args []Value
 		}), false, true, nil
 	case "getcomponentcount":
 		if len(args) == 0 {
-			return Int(int64(len(node.Fields["components"].List))), false, true, nil
+			return Int(int64(len(node.Fields["components"].Coll.GetList()))), false, true, nil
 		}
 	case "getinputbylabel", "getbuttonbylabel":
 		if len(args) != 1 || args[0].Kind != ValueString {
@@ -128,14 +128,14 @@ func slackViewOptions(value Value) (Value, Value) {
 		_, groups = slackViewOptions(value.Fields["optionGroups"])
 		return options, groups
 	}
-	for _, item := range value.List {
+	for _, item := range value.Coll.GetList() {
 		children := slackOptionField(item, "options")
 		if children.Kind == ValueList {
 			group := Object("Slack.TestHarness.OptionGroup")
 			group.Fields["kind"] = String("optiongroup")
 			group.Fields["label"] = slackOptionField(item, "label")
 			group.Fields["options"], _ = slackViewOptions(children)
-			groups.List = append(groups.List, group)
+			groups.SetList(append(groups.Coll.GetList(), group))
 			continue
 		}
 		option := Object("Slack.TestHarness.Option")
@@ -154,7 +154,7 @@ func slackViewOptions(value Value) (Value, Value) {
 				break
 			}
 		}
-		options.List = append(options.List, option)
+		options.SetList(append(options.Coll.GetList(), option))
 	}
 	return options, groups
 }
@@ -183,9 +183,9 @@ func (vm *VM) slackQueryExternalSelect(node, query Value, result *Result) error 
 		name, _ := slackViewMapLookup(datasource, "definition")
 		definition = name.Text
 		if specified, ok := slackViewMapLookup(datasource, "properties"); ok && specified.Kind == ValueMap {
-			for _, key := range specified.MapOrder {
-				name := specified.MapKeys[key].Text
-				slackViewMapPut(&parameters, name, specified.Map[key])
+			for _, key := range specified.Coll.GetMapOrder() {
+				name := specified.Coll.GetMapKeys()[key].Text
+				slackViewMapPut(&parameters, name, specified.Coll.GetMap()[key])
 			}
 		}
 	}
@@ -203,7 +203,7 @@ func slackComponentHasType(node, token Value) bool {
 }
 
 func slackFindComponent(node Value, recursive bool, matches func(Value) bool) Value {
-	for _, child := range node.Fields["components"].List {
+	for _, child := range node.Fields["components"].Coll.GetList() {
 		if matches(child) {
 			return child
 		}
@@ -235,7 +235,7 @@ func (vm *VM) slackSubmitModal(modal Value, result *Result) (Value, error) {
 	}
 	errors := slackRequiredInputErrors(modal)
 	modal.Fields["inputErrors"] = errors
-	if len(errors.Map) != 0 {
+	if len(errors.Coll.GetMap()) != 0 {
 		return Bool(false), nil
 	}
 	if _, err := vm.slackInvokeComponentEvent(modal, "onsubmit", result); err != nil {
@@ -249,11 +249,11 @@ func slackModalInputErrors(modal Value, method string, args []Value) Value {
 	errors := modal.Fields["inputErrors"]
 	switch method {
 	case "hasinputerrors":
-		return Bool(len(errors.Map) != 0)
+		return Bool(len(errors.Coll.GetMap()) != 0)
 	case "getinputerrorblocks":
 		out := typedList("List<String>")
-		for _, key := range errors.MapOrder {
-			out.List = append(out.List, errors.MapKeys[key])
+		for _, key := range errors.Coll.GetMapOrder() {
+			out.SetList(append(out.Coll.GetList(), errors.Coll.GetMapKeys()[key]))
 		}
 		return out
 	case "getinputerror":
@@ -268,11 +268,11 @@ func slackModalInputErrors(modal Value, method string, args []Value) Value {
 
 func slackRequiredInputErrors(modal Value) Value {
 	errors := slackViewMap()
-	for _, block := range modal.Fields["components"].List {
+	for _, block := range modal.Fields["components"].Coll.GetList() {
 		if block.Fields["kind"].Text != "input" || !block.Fields["required"].Bool {
 			continue
 		}
-		for _, child := range block.Fields["components"].List {
+		for _, child := range block.Fields["components"].Coll.GetList() {
 			value := child.Fields["value"]
 			if slackValueComponent(child.Fields["kind"].Text) && (value.Kind == "" || value.Kind == ValueNull || value.Kind == ValueString && value.Text == "") {
 				name := block.Fields["name"].Text
@@ -287,7 +287,7 @@ func slackRequiredInputErrors(modal Value) Value {
 }
 
 func slackTopModal(session Value) Value {
-	stack := session.Fields["modalStack"].List
+	stack := session.Fields["modalStack"].Coll.GetList()
 	if len(stack) != 0 {
 		return stack[len(stack)-1]
 	}
@@ -296,14 +296,14 @@ func slackTopModal(session Value) Value {
 
 func slackPopModal(session, modal Value) {
 	stack := session.Fields["modalStack"]
-	if children := stack.List; len(children) != 0 && children[len(children)-1].Ref == modal.Ref {
-		stack.List = children[:len(children)-1]
+	if children := stack.Coll.GetList(); len(children) != 0 && children[len(children)-1].Ref == modal.Ref {
+		stack.SetList(children[:len(children)-1])
 		session.Fields["modalStack"] = stack
 	}
 }
 
 func slackCollectModalValues(modal Value, data *Value, env map[string]Value) {
-	for _, child := range modal.Fields["components"].List {
+	for _, child := range modal.Fields["components"].Coll.GetList() {
 		if slackValueComponent(child.Fields["kind"].Text) {
 			name, value := child.Fields["name"].Text, child.Fields["value"]
 			if name != "" && value.Kind != "" && value.Kind != ValueNull {
@@ -327,9 +327,9 @@ func (vm *VM) slackInvokeComponentEvent(node Value, event string, result *Result
 		return false, fmt.Errorf("Slack component session is no longer available")
 	}
 	eventEnv := node.Fields["__slackEnv"]
-	env := make(map[string]Value, len(eventEnv.Map))
-	for key, value := range eventEnv.Map {
-		env[eventEnv.MapKeys[key].Text] = value
+	env := make(map[string]Value, len(eventEnv.Coll.GetMap()))
+	for key, value := range eventEnv.Coll.GetMap() {
+		env[eventEnv.Coll.GetMapKeys()[key].Text] = value
 	}
 	form := slackViewMap()
 	if session.Fields["__slackMessage"].Kind != ValueObject {

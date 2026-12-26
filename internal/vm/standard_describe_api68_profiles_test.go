@@ -84,7 +84,7 @@ func TestStandardAPI68ProfileRouteDeltas(t *testing.T) {
 					machine.currentClass = "CapturedNamedClass"
 				}
 				fields := fieldMapGet(t, machine, fieldMapWrapper(t, machine, row[3]))
-				_, present := fields.Map[mapKey(String(strings.ToLower(row[4])))]
+				_, present := fields.Coll.GetMap()[mapKey(String(strings.ToLower(row[4])))]
 				if present != (row[6] == "true") {
 					t.Errorf("%s %s.%s present=%t, native=%s", row[2], row[3], row[4], present, row[6])
 				}

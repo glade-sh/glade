@@ -47,12 +47,12 @@ func TestSObjectDescribeOverlayCopiesEveryMutableCollectionBranch(t *testing.T) 
 		t.Fatal("immutable overlay eagerly copied the fields map")
 	}
 	overlayFields = privateDescribeCollection(overlayFields)
-	firstFieldKey := templateFields.MapOrder[0]
-	if overlayFields.Map[firstFieldKey].Ref != templateFields.Map[firstFieldKey].Ref {
+	firstFieldKey := templateFields.Coll.GetMapOrder()[0]
+	if overlayFields.Coll.GetMap()[firstFieldKey].Ref != templateFields.Coll.GetMap()[firstFieldKey].Ref {
 		t.Fatal("immutable field token was cloned")
 	}
-	delete(overlayFields.Map, firstFieldKey)
-	if _, ok := templateFields.Map[firstFieldKey]; !ok {
+	delete(overlayFields.Coll.GetMap(), firstFieldKey)
+	if _, ok := templateFields.Coll.GetMap()[firstFieldKey]; !ok {
 		t.Fatal("mutating overlay fields map changed template")
 	}
 
@@ -62,8 +62,8 @@ func TestSObjectDescribeOverlayCopiesEveryMutableCollectionBranch(t *testing.T) 
 		t.Fatal("immutable overlay eagerly copied the record type list")
 	}
 	overlayRecordTypes = privateDescribeCollection(overlayRecordTypes)
-	overlayRecordTypes.List[0] = Null
-	if templateRecordTypes.List[0].Kind == ValueNull {
+	overlayRecordTypes.Coll.GetList()[0] = Null
+	if templateRecordTypes.Coll.GetList()[0].Kind == ValueNull {
 		t.Fatal("mutating overlay record type list changed template")
 	}
 
@@ -78,8 +78,8 @@ func TestSObjectDescribeOverlayCopiesEveryMutableCollectionBranch(t *testing.T) 
 		t.Fatal("immutable overlay eagerly copied the field set member list")
 	}
 	overlayMembers = privateDescribeCollection(overlayMembers)
-	overlayMembers.List[0] = Null
-	if templateMembers.List[0].Kind == ValueNull {
+	overlayMembers.Coll.GetList()[0] = Null
+	if templateMembers.Coll.GetList()[0].Kind == ValueNull {
 		t.Fatal("mutating overlay field set members changed template")
 	}
 
@@ -89,8 +89,8 @@ func TestSObjectDescribeOverlayCopiesEveryMutableCollectionBranch(t *testing.T) 
 		t.Fatal("immutable overlay eagerly copied the child relationship list")
 	}
 	overlayChildren = privateDescribeCollection(overlayChildren)
-	templateChild := templateChildren.List[0]
-	overlayChild := overlayChildren.List[0]
+	templateChild := templateChildren.Coll.GetList()[0]
+	overlayChild := overlayChildren.Coll.GetList()[0]
 	if overlayChild.Ref != templateChild.Ref {
 		t.Fatal("immutable child relationship was cloned")
 	}
@@ -100,8 +100,8 @@ func TestSObjectDescribeOverlayCopiesEveryMutableCollectionBranch(t *testing.T) 
 		t.Fatal("immutable overlay eagerly copied the junction list")
 	}
 	overlayJunctions = privateDescribeCollection(overlayJunctions)
-	overlayJunctions.List[0] = String("changed")
-	if got := templateJunctions.List[0].Text; got != "LinkIds" {
+	overlayJunctions.Coll.GetList()[0] = String("changed")
+	if got := templateJunctions.Coll.GetList()[0].Text; got != "LinkIds" {
 		t.Fatalf("template junction name changed to %q", got)
 	}
 }
@@ -109,8 +109,8 @@ func TestSObjectDescribeOverlayCopiesEveryMutableCollectionBranch(t *testing.T) 
 func TestSObjectDescribeOverlayConcurrentReadersKeepTemplateImmutable(t *testing.T) {
 	template := describeOverlayFixture(t, 128)
 	wantName := template.Fields["name"].Text
-	wantFields := len(template.Fields["fields"].Fields["map"].Map)
-	wantJunction := template.Fields["childRelationships"].List[0].Fields["junctionIdListNames"].List[0].Text
+	wantFields := len(template.Fields["fields"].Fields["map"].Coll.GetMap())
+	wantJunction := template.Fields["childRelationships"].Coll.GetList()[0].Fields["junctionIdListNames"].Coll.GetList()[0].Text
 
 	const workers = 32
 	var wg sync.WaitGroup
@@ -121,12 +121,12 @@ func TestSObjectDescribeOverlayConcurrentReadersKeepTemplateImmutable(t *testing
 			overlay := overlaySObjectDescribe(template, fmt.Sprintf("Local%d__c", i), "DEFERRED")
 			fields := overlay.Fields["fields"]
 			fieldMap := privateDescribeCollection(fields.Fields["map"])
-			delete(fieldMap.Map, fieldMap.MapOrder[i%len(fieldMap.MapOrder)])
+			delete(fieldMap.Coll.GetMap(), fieldMap.Coll.GetMapOrder()[i%len(fieldMap.Coll.GetMapOrder())])
 			children := privateDescribeCollection(overlay.Fields["childRelationships"])
-			child := children.List[0]
+			child := children.Coll.GetList()[0]
 			junctions := privateDescribeCollection(child.Fields["junctionIdListNames"])
-			junctions.List[0] = String("changed")
-			children.List[0] = child
+			junctions.Coll.GetList()[0] = String("changed")
+			children.Coll.GetList()[0] = child
 		}(i)
 	}
 	wg.Wait()
@@ -134,10 +134,10 @@ func TestSObjectDescribeOverlayConcurrentReadersKeepTemplateImmutable(t *testing
 	if got := template.Fields["name"].Text; got != wantName {
 		t.Fatalf("template name = %q, want %q", got, wantName)
 	}
-	if got := len(template.Fields["fields"].Fields["map"].Map); got != wantFields {
+	if got := len(template.Fields["fields"].Fields["map"].Coll.GetMap()); got != wantFields {
 		t.Fatalf("template field count = %d, want %d", got, wantFields)
 	}
-	if got := template.Fields["childRelationships"].List[0].Fields["junctionIdListNames"].List[0].Text; got != wantJunction {
+	if got := template.Fields["childRelationships"].Coll.GetList()[0].Fields["junctionIdListNames"].Coll.GetList()[0].Text; got != wantJunction {
 		t.Fatalf("template junction name = %q, want %q", got, wantJunction)
 	}
 }
@@ -389,7 +389,7 @@ func describeOverlayOrg(fieldCount int) storage.OrgState {
 
 func firstDescribeFieldSet(describe Value) Value {
 	fieldSetMap := describe.Fields["fieldSets"].Fields["map"]
-	for _, fieldSet := range fieldSetMap.Map {
+	for _, fieldSet := range fieldSetMap.Coll.GetMap() {
 		return fieldSet
 	}
 	return Null

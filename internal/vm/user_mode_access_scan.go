@@ -153,8 +153,8 @@ func (s *userModeAccessScan) exception(rootDenied bool, objectName string) error
 		set := Set(values...)
 		set.Type = "Set<String>"
 		key := String(object)
-		inaccessible.Map[mapKey(key)] = set
-		inaccessible.MapKeys[mapKey(key)] = key
+		inaccessible.Coll.GetMap()[mapKey(key)] = set
+		inaccessible.Coll.GetMapKeys()[mapKey(key)] = key
 	}
 	exception := Object("QueryException")
 	exception.Fields["message"] = String(message)

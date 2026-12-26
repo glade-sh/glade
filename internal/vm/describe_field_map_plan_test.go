@@ -66,15 +66,15 @@ func (r fieldMapRoute) enter(machine *VM, api string) {
 // fieldMapText is everything a field map holds, in order.
 func fieldMapText(value Value) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s %s policy %v entries %d keys %d\n", value.Type, value.Runtime, value.sobjectFieldMapPolicy, len(value.Map), len(value.MapKeys))
-	for _, key := range value.MapOrder {
-		token := value.Map[key]
+	fmt.Fprintf(&b, "%s %s policy %v entries %d keys %d\n", value.Type, value.Runtime, value.sobjectFieldMapPolicy, len(value.Coll.GetMap()), len(value.Coll.GetMapKeys()))
+	for _, key := range value.Coll.GetMapOrder() {
+		token := value.Coll.GetMap()[key]
 		names := make([]string, 0, len(token.Fields))
 		for name, item := range token.Fields {
 			names = append(names, name+"="+item.String())
 		}
 		slices.Sort(names)
-		fmt.Fprintf(&b, "%s %s %s %v\n", key, value.MapKeys[key].Text, token.Type, names)
+		fmt.Fprintf(&b, "%s %s %s %v\n", key, value.Coll.GetMapKeys()[key].Text, token.Type, names)
 	}
 	return b.String()
 }
@@ -197,10 +197,10 @@ func TestFieldMapIsBuiltBeforeTheSchemaChanges(t *testing.T) {
 		t.Errorf("%d maps still wait after the schema changed", len(machine.pendingFieldMaps))
 	}
 	added := mapKey(String("added__c"))
-	if old, _ := machine.privateDescribeFieldMap(wrapper); old.Map[added].Kind != "" || len(old.Map) == 0 {
-		t.Errorf("the old result has %d entries and shows the new field: %v", len(old.Map), old.Map[added].Kind != "")
+	if old, _ := machine.privateDescribeFieldMap(wrapper); old.Coll.GetMap()[added].Kind != "" || len(old.Coll.GetMap()) == 0 {
+		t.Errorf("the old result has %d entries and shows the new field: %v", len(old.Coll.GetMap()), old.Coll.GetMap()[added].Kind != "")
 	}
-	if fresh := describeShareFieldMapOf(t, machine, "Widget__c"); fresh.Map[added].Kind == "" {
+	if fresh := describeShareFieldMapOf(t, machine, "Widget__c"); fresh.Coll.GetMap()[added].Kind == "" {
 		t.Error("a new result lacks the new field")
 	}
 }

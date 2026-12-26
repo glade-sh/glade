@@ -32,9 +32,8 @@ func TestVariableOverTypeNativeConformance(t *testing.T) {
 
 // Static variables get their values in the order of their declarations, among
 // the static blocks. Before that a variable is null, except a static final
-// String with a string literal. Static code that throws does not run again.
-// gaps.tsv lists the order between a class and
-// its superclass, which Glade does not follow yet.
+// String with a string literal. Static code that throws does not run again. A
+// superclass runs its static code at its own first use.
 //
 // NATIVE static initializer order testdata/conformance/static-initializer-order/org.tsv
 func TestStaticInitializerOrderNativeConformance(t *testing.T) {

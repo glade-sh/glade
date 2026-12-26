@@ -131,7 +131,7 @@ var savedWorkCapacityFaults = map[string]workCapacityFault{
 // APIs, Database.insert(rows) and every unlisted combination have no native
 // row and keep the ordinary insert.
 func (vm *VM) savedWorkCapacityInsertFault(value Value, records []storage.Record) error {
-	if value.Kind != ValueList || len(value.List) != len(records) || len(records) < 2 || vm.Org == nil {
+	if value.Kind != ValueList || len(value.Coll.GetList()) != len(records) || len(records) < 2 || vm.Org == nil {
 		return nil
 	}
 	object := records[0].Object
@@ -238,7 +238,7 @@ func (vm *VM) workCapacityRowComposition(value Value, records []storage.Record, 
 	var composition strings.Builder
 	var seen []storage.ID
 	for index, record := range records {
-		row := value.List[index]
+		row := value.Coll.GetList()[index]
 		if row.Kind != ValueObject || !row.schemaLoadedConstructor || !strings.EqualFold(record.Object, object) {
 			return "", false
 		}

@@ -317,8 +317,8 @@ func TestTriggerUserModeStillEnforcesRecordVisibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows.List) != 0 {
-		t.Fatalf("trigger user-mode suggestions = %d, want 0", len(rows.List))
+	if len(rows.Coll.GetList()) != 0 {
+		t.Fatalf("trigger user-mode suggestions = %d, want 0", len(rows.Coll.GetList()))
 	}
 }
 

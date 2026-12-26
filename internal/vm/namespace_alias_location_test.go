@@ -16,11 +16,11 @@ func TestNamespaceAliasStaticLocationsUseOneCanonicalOwner(t *testing.T) {
 	}
 
 	updated := target
-	updated.List = append(append([]Value(nil), target.List...), String("updated"))
+	updated.SetList(append(append([]Value(nil), target.Coll.GetList()...), String("updated")))
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(target), updated)
 	for _, alias := range []string{"Registry", "pkg.Registry"} {
 		got := machine.Classes[alias].StaticFields["Items"].Value
-		if got.Ref != target.Ref || len(got.List) != 2 || got.List[1].Text != "updated" {
+		if got.Ref != target.Ref || len(got.Coll.GetList()) != 2 || got.Coll.GetList()[1].Text != "updated" {
 			t.Fatalf("%s static alias = %#v, want current shared value", alias, got)
 		}
 	}

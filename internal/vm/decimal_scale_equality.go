@@ -47,19 +47,19 @@ func valueScaleDiffersWithin(left, right Value, within [][2]uint64) bool {
 	}
 	switch left.Kind {
 	case ValueList:
-		if len(left.List) != len(right.List) {
+		if len(left.Coll.GetList()) != len(right.Coll.GetList()) {
 			return false
 		}
-		for i := range left.List {
-			if valueScaleDiffersWithin(left.List[i], right.List[i], within) {
+		for i := range left.Coll.GetList() {
+			if valueScaleDiffersWithin(left.Coll.GetList()[i], right.Coll.GetList()[i], within) {
 				return true
 			}
 		}
 	case ValueSet:
-		return setDecimalScalesDiffer(left.Set, right.Set)
+		return setDecimalScalesDiffer(left.Coll.GetSet(), right.Coll.GetSet())
 	case ValueMap:
-		for key, l := range left.Map {
-			if r, ok := right.Map[key]; ok && valueScaleDiffersWithin(l, r, within) {
+		for key, l := range left.Coll.GetMap() {
+			if r, ok := right.Coll.GetMap()[key]; ok && valueScaleDiffersWithin(l, r, within) {
 				return true
 			}
 		}

@@ -107,7 +107,7 @@ func TestRuntimeStructuralValidatorMatchesCloneOracle(t *testing.T) {
 	cyclicFields["self"] = cyclicValue
 	deepValue := vm.Value{Text: "leaf"}
 	for range 300 {
-		deepValue = vm.Value{List: []vm.Value{deepValue}}
+		deepValue = vm.Value{Coll: vm.NewColl(vm.Coll{List: []vm.Value{deepValue}})}
 	}
 
 	sharedFields := map[string]vm.Value{"name": {Text: "shared"}}
@@ -221,9 +221,9 @@ func TestRuntimeValueStructuralValidatorMatchesCloneOracleForGeneratedValues(t *
 			case 0:
 				value = vm.Value{Fields: map[string]vm.Value{"nested": value}}
 			case 1:
-				value = vm.Value{List: []vm.Value{value}}
+				value = vm.Value{Coll: vm.NewColl(vm.Coll{List: []vm.Value{value}})}
 			default:
-				value = vm.Value{Map: map[string]vm.Value{"nested": value}, MapOrder: []string{"nested"}}
+				value = vm.Value{Coll: vm.NewColl(vm.Coll{Map: map[string]vm.Value{"nested": value}, MapOrder: []string{"nested"}})}
 			}
 		}
 		if i%97 == 0 {

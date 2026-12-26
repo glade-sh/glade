@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -476,6 +477,8 @@ type runExecution struct {
 	counters           *runPerfCounters
 	vmPerf             *vm.PerfRecorder
 	scratchCountry     *scratchCountrySettings
+	// notRun holds what the outermost run found that Glade cannot run.
+	notRun []diagnostic.Diagnostic
 }
 
 func RunCasesContext(ctx context.Context, index typesys.Index, opts Options, cases []TestCase) testreport.Run {
@@ -520,6 +523,7 @@ func runCasesContextWithSemanticGateHooks(ctx context.Context, index typesys.Ind
 	explanationIndex := index
 	explanationIndex.Triggers = runState.dependencyTriggers
 	explainDependencyRun(explanationIndex, &report)
+	report.NotRun = append(notRunSources(runState.notRun, report.ExcludedClasses), packagedNotRun(index.Dependencies)...)
 	return report
 }
 
@@ -672,6 +676,9 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	generation.controllerCompilation = visualforceControllerCompilationHint(index, diagnostics)
 	if gate != nil {
 		generation.controllerCompilation = gate.controllerCompilation
+	}
+	if gate == nil {
+		runState.notRun = append(bodiesNotRun(diagnostics), sources.automationDiagnostics(index.Project.Root, generation.key)...)
 	}
 	diagnostics = withoutUndeclaredPackageErrors(gate.withoutScopedDependencyErrors(diagnostics))
 	compileErr := indexCompileError(diagnostics)
@@ -4900,9 +4907,9 @@ func compileRequestTestMethod(index typesys.Index, className, methodName string)
 	sources.configureNamespaceRemaps(index.Types, index.Triggers)
 	if typ, _, ok := testCaseSymbols(index, *selected); ok {
 		if metadata, captured := index.ApexMetadataForType(typ); captured {
-			sources.apiVersions[selected.File] = versionsFromSidecar(metadata.SavedAPIVersion)
+			sources.apiVersions[selected.File] = versionsFromSidecar(metadata.SavedAPIVersion, selected.APIVersion)
 		} else if sources.capturedSource != nil {
-			sources.apiVersions[selected.File] = versionsFromSidecar(selected.APIVersion)
+			sources.apiVersions[selected.File] = versionsFromSidecar(selected.APIVersion, "")
 		}
 	}
 	methods, errs := compileTestMethodsForIndex(&index, []TestCase{*selected}, sources)
@@ -5385,6 +5392,7 @@ func (cache *sourceCache) prepareMetadataGeneration(index typesys.Index) (runtim
 
 	inputs := make(map[string]typesys.ApexMetadataInput)
 	apiVersions := make(map[string]apexFileVersions)
+	indexed := indexedAPIVersions(index)
 	for _, file := range sourceBackedRuntimeFiles(index) {
 		path := file + "-meta.xml"
 		data, err := os.ReadFile(path) // #nosec G304 -- fixed companion of an indexed Apex source.
@@ -5393,12 +5401,12 @@ func (cache *sourceCache) prepareMetadataGeneration(index typesys.Index) (runtim
 				return runtimeMetadataGeneration{}, &SourceSnapshotMismatchError{File: path, Cause: err}
 			}
 			inputs[path] = typesys.ApexMetadataInput{}
-			apiVersions[file] = apexFileVersions{}
+			apiVersions[file] = versionsFromSidecar("", indexed[file])
 			continue
 		}
 		saved := project.EffectiveSourceAPIVersionFromMetadata(data, "")
 		inputs[path] = typesys.ApexMetadataInput{Present: true, Digest: sha256.Sum256(data), SavedAPIVersion: saved}
-		apiVersions[file] = versionsFromSidecar(saved)
+		apiVersions[file] = versionsFromSidecar(saved, indexed[file])
 	}
 
 	cache.mu.Lock()
@@ -5616,14 +5624,14 @@ func (cache *sourceCache) apexAPIVersion(file string) string {
 
 func (cache *sourceCache) apexFileVersions(file string) apexFileVersions {
 	if cache == nil {
-		return versionsFromSidecar(apiVersionForApexFile(file))
+		return versionsFromSidecar(apiVersionForApexFile(file), "")
 	}
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 	if version, ok := cache.apiVersions[file]; ok {
 		return version
 	}
-	version := versionsFromSidecar(apiVersionForApexFile(file))
+	version := versionsFromSidecar(apiVersionForApexFile(file), "")
 	if cache.apiVersions == nil {
 		cache.apiVersions = make(map[string]apexFileVersions)
 	}
@@ -8977,7 +8985,7 @@ func applyApexClassRecords(org *storage.OrgState, index typesys.Index, caches ..
 				"Name":                  {Kind: storage.ValueString, String: typ.Name},
 				"NamespacePrefix":       namespace,
 				"Body":                  {Kind: storage.ValueString, String: source},
-				"ApiVersion":            storage.DecimalValue("65.0"),
+				"ApiVersion":            storage.DecimalValue(cmp.Or(typ.RequestedAPIVersion, typ.EffectiveAPIVersion, "65.0")),
 				"LengthWithoutComments": storage.IntegerValue(int64(len(source))),
 			},
 			// Native ApexClass rows carry deployment audit dates (apex_class_modified_dates):

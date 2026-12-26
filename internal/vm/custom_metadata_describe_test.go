@@ -30,7 +30,7 @@ func TestCustomMetadataDescribeInventoryDoesNotChangeOrdinaryObjects(t *testing.
 					"isenabled__c": Bool(true), "isenabled_after__c": Null, "label": String("Test Flag"),
 					"language": Null, "masterlabel": Null, "namespaceprefix": Null, "qualifiedapiname": Null, "systemmodstamp": Null,
 				}
-				if len(keys.Set) != len(expected) {
+				if len(keys.Coll.GetSet()) != len(expected) {
 					t.Fatalf("CMT keys=%v", keys)
 				}
 				row := Object(name)
@@ -38,7 +38,7 @@ func TestCustomMetadataDescribeInventoryDoesNotChangeOrdinaryObjects(t *testing.
 				row.Fields["Label"] = String("Test Flag")
 				row.Fields["Flag_Value__c"] = String("Test Value")
 				row.Fields["isEnabled__c"] = Bool(true)
-				for _, key := range keys.Set {
+				for _, key := range keys.Coll.GetSet() {
 					want, exists := expected[key.Text]
 					if !exists {
 						t.Fatalf("unexpected CMT field %s", key.Text)
@@ -53,7 +53,7 @@ func TestCustomMetadataDescribeInventoryDoesNotChangeOrdinaryObjects(t *testing.
 				}
 			} else {
 				for _, field := range []string{"Name", "OwnerId", "CreatedDate", "CreatedById", "LastModifiedDate", "LastModifiedById", "SystemModstamp"} {
-					if _, ok := fields.Map[mapKey(String(field))]; !ok {
+					if _, ok := fields.Coll.GetMap()[mapKey(String(field))]; !ok {
 						t.Errorf("%s lost %s", name, field)
 					}
 				}
@@ -86,7 +86,7 @@ func TestCustomMetadataDescribeFieldInventoryBySourceAPI(t *testing.T) {
 			t.Fatal("expected a describe field map")
 		}
 		var got []string
-		for _, key := range keys.Set {
+		for _, key := range keys.Coll.GetSet() {
 			got = append(got, key.Text)
 		}
 		slices.Sort(got)
@@ -158,7 +158,7 @@ func TestCustomMetadataTokenDescribePreservesConfiguredStamp(t *testing.T) {
 	machine.SetOrg(&org)
 	machine.currentMethod = Method{ClassName: "StampProducer", APIVersion: "56.0"}
 	fields := describeShareFieldMapOf(t, machine, name)
-	token := fields.Map[mapKey(String("SystemModstamp"))]
+	token := fields.Coll.GetMap()[mapKey(String("SystemModstamp"))]
 
 	machine.currentMethod = Method{ClassName: "StampConsumer", APIVersion: "55.0"}
 	option := Value{Kind: ValueObject, Type: "Schema.FieldDescribeOptions", Text: "DEFAULT"}

@@ -49,10 +49,10 @@ func TestCloneRuntimeSharesStaticTemplatesUntilFirstWrite(t *testing.T) {
 	if got := reflect.ValueOf(classValue(first, "pkg.Registry").StaticFields).Pointer(); got != firstPointer {
 		t.Fatalf("qualified alias pointer = %x, want detached %x", got, firstPointer)
 	}
-	if got := classValue(template, "Registry").StaticFields["Values"].Value.List[0].Text; got != "seed" {
+	if got := classValue(template, "Registry").StaticFields["Values"].Value.Coll.GetList()[0].Text; got != "seed" {
 		t.Fatalf("template value = %q, want seed", got)
 	}
-	if got := classValue(second, "Registry").StaticFields["Values"].Value.List[0].Text; got != "seed" {
+	if got := classValue(second, "Registry").StaticFields["Values"].Value.Coll.GetList()[0].Text; got != "seed" {
 		t.Fatalf("sibling value = %q, want seed", got)
 	}
 }
@@ -86,8 +86,8 @@ func TestCloneRuntimeDetachesStaticCollectionBeforeMemberMutation(t *testing.T) 
 		t.Fatal(err)
 	}
 	initial := typedMap("Map<String,String>")
-	initial.Map[mapKey(String("seed"))] = String("value")
-	initial.MapKeys[mapKey(String("seed"))] = String("seed")
+	initial.Coll.GetMap()[mapKey(String("seed"))] = String("value")
+	initial.Coll.GetMapKeys()[mapKey(String("seed"))] = String("seed")
 	template := New(nil)
 	if err := template.RegisterClass(Class{
 		Name: "MapRegistry",
@@ -118,13 +118,13 @@ func TestCloneRuntimeDetachesStaticCollectionBeforeMemberMutation(t *testing.T) 
 		t.Fatal(err)
 	}
 	changedKey := mapKey(String("changed"))
-	if _, ok := classValue(template, "MapRegistry").StaticFields["Values"].Value.Map[changedKey]; ok {
+	if _, ok := classValue(template, "MapRegistry").StaticFields["Values"].Value.Coll.GetMap()[changedKey]; ok {
 		t.Fatal("member mutation changed template static collection")
 	}
-	if _, ok := classValue(second, "MapRegistry").StaticFields["Values"].Value.Map[changedKey]; ok {
+	if _, ok := classValue(second, "MapRegistry").StaticFields["Values"].Value.Coll.GetMap()[changedKey]; ok {
 		t.Fatal("member mutation changed sibling static collection")
 	}
-	if _, ok := classValue(first, "MapRegistry").StaticFields["Values"].Value.Map[changedKey]; !ok {
+	if _, ok := classValue(first, "MapRegistry").StaticFields["Values"].Value.Coll.GetMap()[changedKey]; !ok {
 		t.Fatal("member mutation missing from owning runtime")
 	}
 }

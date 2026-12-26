@@ -98,7 +98,7 @@ func TestPlainGlobalInventoryAddedFeatures(t *testing.T) {
 	machine := New(nil)
 	machine.SetOrg(&org)
 	containsCapturedToken := func() bool {
-		_, found := machine.globalDescribeMapValue().Map[mapKey(String("customreporttype"))]
+		_, found := machine.globalDescribeMapValue().Coll.GetMap()[mapKey(String("customreporttype"))]
 		return found
 	}
 	if !containsCapturedToken() {

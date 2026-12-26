@@ -80,7 +80,7 @@ func (vm *VM) setManagedFeatureValue(kind string, args []Value) (Value, error) {
 	if vm.managedFeatureValues == nil {
 		vm.managedFeatureValues = make(map[string]Value)
 	}
-	vm.managedFeatureValues[key] = value
+	vm.managedFeatureValues[key] = keepInCache(value)
 	if vm.Org != nil && vm.testContext == nil {
 		for i := range vm.Org.Metadata.FeatureParameters {
 			if managedFeatureValueKey(vm.Org.Metadata.FeatureParameters[i].Type, vm.Org.Metadata.FeatureParameters[i].Name) == key {

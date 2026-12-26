@@ -31,7 +31,7 @@ func (vm *VM) fieldKeyProjectAutoNumberUpsertKey(records []storage.Record, targe
 		return
 	}
 	metadata := definition.Fields[field]
-	queried := selected.Map[mapKey(String(strings.ToLower(field)))]
+	queried := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	if !metadata.ExternalID || !metadata.AutoNumber || metadata.Type != storage.FieldString ||
 		!strings.EqualFold(metadata.DisplayType, "STRING") || queried.Kind != ValueBool || !queried.Bool ||
 		isExplicitSObjectField(target, field) || isUserSetSObjectFieldAlias(target, field) {
@@ -135,7 +135,7 @@ func fieldKeyASCII(value string) bool {
 // record, and a foreign Id or null token. Other overloads and uncaptured source
 // versions retain their existing handling rather than extrapolating the drift.
 func (vm *VM) fieldKeyUpsertTokenPreflight(args []Value) (Value, bool, error) {
-	if vm == nil || vm.Org == nil || len(args) != 3 || args[2].Kind != ValueBool || args[2].Bool || args[0].Kind != ValueList || len(args[0].List) != 1 {
+	if vm == nil || vm.Org == nil || len(args) != 3 || args[2].Kind != ValueBool || args[2].Bool || args[0].Kind != ValueList || len(args[0].Coll.GetList()) != 1 {
 		return Null, false, nil
 	}
 	api, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
@@ -150,10 +150,10 @@ func (vm *VM) fieldKeyUpsertTokenPreflight(args []Value) (Value, bool, error) {
 		return Null, false, nil
 	}
 	owner, ok := vm.describeObjectTokenName(elementType)
-	if !ok || args[0].List[0].Kind != ValueObject {
+	if !ok || args[0].Coll.GetList()[0].Kind != ValueObject {
 		return Null, false, nil
 	}
-	actual, ok := vm.describeObjectTokenName(args[0].List[0].Type)
+	actual, ok := vm.describeObjectTokenName(args[0].Coll.GetList()[0].Type)
 	if !ok || !strings.EqualFold(owner, actual) {
 		return Null, false, nil
 	}

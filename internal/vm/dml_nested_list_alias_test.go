@@ -50,7 +50,7 @@ func TestDMLListAliasesNestedFallback(t *testing.T) {
 			rows, _, targets := nestedDMLRows()
 			root := List(rows...)
 			scope := map[string]Value{"rows": root}
-			leaf := root.List[400].Fields["nested"].Fields["child"]
+			leaf := root.Coll.GetList()[400].Fields["nested"].Fields["child"]
 			switch shape {
 			case "nested target":
 				leaf.Fields["peer"] = rows[0]
@@ -70,7 +70,7 @@ func TestDMLListAliasesNestedFallback(t *testing.T) {
 			case "list":
 				leaf.Fields["children"] = List(rows[1])
 			case "duplicate":
-				root.List[400] = rows[1]
+				root.Coll.GetList()[400] = rows[1]
 			case "second list":
 				scope["other"] = List(rows...)
 			}
@@ -94,7 +94,7 @@ func TestDMLListAliasesNestedSlotView(t *testing.T) {
 	}
 	previous, updated := changes[0].previous, changes[0].updated
 	shifted := list
-	shifted.List = list.List[1:]
+	shifted.SetList(list.Coll.GetList()[1:])
 	if handled, _ := index.replace(shifted, previous, updated); handled {
 		t.Fatal("index reused with a different list slice")
 	}
@@ -123,7 +123,7 @@ func BenchmarkDMLNestedRowPublication(b *testing.B) {
 				for _, change := range mutations {
 					m.propagateScopeAlias(m.Globals, change.previous, change.updated, nil, index)
 				}
-				if m.Globals["rows"].List[199].Fields["Id"].Text != "id-199" {
+				if m.Globals["rows"].Coll.GetList()[199].Fields["Id"].Text != "id-199" {
 					b.Fatal("missing updated row")
 				}
 			}

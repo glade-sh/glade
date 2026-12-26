@@ -1,0 +1,1 @@
+public virtual class SvjDCallable implements Schedulable, Callable { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual Object call(String a, Map<String, Object> m) { return null; }  }

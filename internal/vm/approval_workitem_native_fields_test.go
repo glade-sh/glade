@@ -27,7 +27,7 @@ func TestApprovalWorkitemSingleAndListNativeFields(t *testing.T) {
 							t.Fatal(err)
 						}
 						request := Object("Approval.ProcessWorkitemRequest")
-						request.Fields["WorkitemId"] = pending.Fields["newWorkitemIds"].List[0]
+						request.Fields["WorkitemId"] = pending.Fields["newWorkitemIds"].Coll.GetList()[0]
 						request.Fields["Action"] = String(action)
 						input := request
 						if route != "single_request" {
@@ -35,7 +35,7 @@ func TestApprovalWorkitemSingleAndListNativeFields(t *testing.T) {
 							if route == "typed_workitem_list" {
 								input = typedList("List<Approval.ProcessWorkitemRequest>")
 							}
-							input.List = append(input.List, request)
+							input.SetList(append(input.Coll.GetList(), request))
 						}
 						args := []Value{input}
 						if variant != "default" {
@@ -51,7 +51,7 @@ func TestApprovalWorkitemSingleAndListNativeFields(t *testing.T) {
 							if got := exceptionMessage(thrown.value); got != message {
 								t.Errorf("exception message = %q, want %q", got, message)
 							}
-							details := thrown.value.Fields["__dmlErrors"].List
+							details := thrown.value.Fields["__dmlErrors"].Coll.GetList()
 							if len(details) != 1 {
 								t.Errorf("DML details = %d, want 1", len(details))
 							} else {
@@ -65,15 +65,15 @@ func TestApprovalWorkitemSingleAndListNativeFields(t *testing.T) {
 								t.Fatal(err)
 							}
 							if route != "single_request" {
-								if len(result.List) != 1 {
-									t.Fatalf("result count = %d, want 1", len(result.List))
+								if len(result.Coll.GetList()) != 1 {
+									t.Fatalf("result count = %d, want 1", len(result.Coll.GetList()))
 								}
-								result = result.List[0]
+								result = result.Coll.GetList()[0]
 							}
 							if got, want := result.Fields["success"].Bool, action != "Invalid"; got != want {
 								t.Errorf("success = %v, want %v", got, want)
 							}
-							problems := result.Fields["errors"].List
+							problems := result.Fields["errors"].Coll.GetList()
 							if action == "Invalid" {
 								if len(problems) != 1 {
 									t.Fatalf("error count = %d, want 1", len(problems))
@@ -106,7 +106,7 @@ func assertWorkitemNativeError(t *testing.T, problem Value) {
 	if got := problem.Fields["message"].Text; got != "Illegal transition type" {
 		t.Errorf("message = %q, want Illegal transition type", got)
 	}
-	if got := problem.Fields["fields"]; got.Kind != ValueList || len(got.List) != 0 {
+	if got := problem.Fields["fields"]; got.Kind != ValueList || len(got.Coll.GetList()) != 0 {
 		t.Errorf("fields = %v, want empty list", got)
 	}
 }

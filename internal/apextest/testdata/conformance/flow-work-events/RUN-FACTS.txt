@@ -1,0 +1,7 @@
+capture: platform events with a flow that they start, left in a test or delivered
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0 of the classes; flows at 62.0
+route: istest. signal: published after commit, with a trigger too; quick: published immediately. Names as in flow-work-left
+org: two disposable scratch orgs with the same answers; both deleted after the run
+org.tsv: outcomes as returned. A flow starts with fresh static variables, so the steps before it are gone (flow-event-statics)
+gaps.tsv: what Glade answers where it still differs: whether the flow or the trigger of one event comes first depends on the org

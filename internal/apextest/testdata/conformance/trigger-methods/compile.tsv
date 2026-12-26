@@ -1,0 +1,1009 @@
+file	api	route	outcome
+TmcAmbiguous.trigger	50.0	deploy	2:67 Ambiguous method signature: void f(Integer, Integer)
+TmcAmbiguous.trigger	62.0	deploy	2:67 Ambiguous method signature: void f(Integer, Integer)
+TmcAmbiguous.trigger	67.0	deploy	2:67 Ambiguous method signature: void f(Integer, Integer)
+TmcAmbiguous.trigger	68.0	deploy	2:67 Ambiguous method signature: void f(Integer, Integer)
+TmcAmbiguousNull.trigger	50.0	deploy	2:46 Ambiguous method signature: void f(NULL)
+TmcAmbiguousNull.trigger	62.0	deploy	2:46 Ambiguous method signature: void f(NULL)
+TmcAmbiguousNull.trigger	67.0	deploy	2:46 Ambiguous method signature: void f(NULL)
+TmcAmbiguousNull.trigger	68.0	deploy	2:46 Ambiguous method signature: void f(NULL)
+TmcAnnAura.trigger	50.0	deploy	2:28 AuraEnabled methods require at least one of the following global, public
+TmcAnnAura.trigger	62.0	deploy	2:28 AuraEnabled methods require at least one of the following global, public
+TmcAnnAura.trigger	67.0	deploy	2:28 AuraEnabled methods require at least one of the following global, public
+TmcAnnAura.trigger	68.0	deploy	2:28 AuraEnabled methods require at least one of the following global, public
+TmcAnnDeprecated.trigger	50.0	deploy	compiled
+TmcAnnDeprecated.trigger	62.0	deploy	compiled
+TmcAnnDeprecated.trigger	67.0	deploy	compiled
+TmcAnnDeprecated.trigger	68.0	deploy	compiled
+TmcAnnFuture.trigger	50.0	deploy	compiled
+TmcAnnFuture.trigger	62.0	deploy	compiled
+TmcAnnFuture.trigger	67.0	deploy	compiled
+TmcAnnFuture.trigger	68.0	deploy	compiled
+TmcAnnFutureCallout.trigger	50.0	deploy	compiled
+TmcAnnFutureCallout.trigger	62.0	deploy	compiled
+TmcAnnFutureCallout.trigger	67.0	deploy	compiled
+TmcAnnFutureCallout.trigger	68.0	deploy	compiled
+TmcAnnHttp.trigger	50.0	deploy	2:24 HttpGet methods must be declared as global
+TmcAnnHttp.trigger	62.0	deploy	2:24 HttpGet methods must be declared as global
+TmcAnnHttp.trigger	67.0	deploy	2:24 HttpGet methods must be declared as global
+TmcAnnHttp.trigger	68.0	deploy	2:24 HttpGet methods must be declared as global
+TmcAnnInvocable.trigger	50.0	deploy	2:32 InvocableMethod is not allowed in triggers
+TmcAnnInvocable.trigger	62.0	deploy	2:32 InvocableMethod is not allowed in triggers
+TmcAnnInvocable.trigger	67.0	deploy	2:32 InvocableMethod is not allowed in triggers
+TmcAnnInvocable.trigger	68.0	deploy	2:32 InvocableMethod is not allowed in triggers
+TmcAnnIsTest.trigger	50.0	deploy	2:23 Defining type for IsTest methods must be declared as IsTest
+TmcAnnIsTest.trigger	62.0	deploy	2:23 Defining type for IsTest methods must be declared as IsTest
+TmcAnnIsTest.trigger	67.0	deploy	2:23 Defining type for IsTest methods must be declared as IsTest
+TmcAnnIsTest.trigger	68.0	deploy	2:23 Defining type for IsTest methods must be declared as IsTest
+TmcAnnNamespace.trigger	50.0	deploy	2:29 NamespaceAccessible methods require at least one of the following public, protected
+TmcAnnNamespace.trigger	62.0	deploy	2:29 NamespaceAccessible methods require at least one of the following public, protected
+TmcAnnNamespace.trigger	67.0	deploy	2:29 NamespaceAccessible methods require at least one of the following public, protected
+TmcAnnNamespace.trigger	68.0	deploy	2:29 NamespaceAccessible methods require at least one of the following public, protected
+TmcAnnReadOnly.trigger	50.0	deploy	2:25 ReadOnly methods require at least one of the following webService, RemoteAction, HttpGet, HttpPost, HttpPatch, HttpPut, HttpDelete
+TmcAnnReadOnly.trigger	62.0	deploy	2:25 ReadOnly methods require at least one of the following webService, RemoteAction, HttpGet, HttpPost, HttpPatch, HttpPut, HttpDelete
+TmcAnnReadOnly.trigger	67.0	deploy	2:25 ReadOnly methods require at least one of the following webService, RemoteAction, HttpGet, HttpPost, HttpPatch, HttpPut, HttpDelete
+TmcAnnReadOnly.trigger	68.0	deploy	2:25 ReadOnly methods require at least one of the following webService, RemoteAction, HttpGet, HttpPost, HttpPatch, HttpPut, HttpDelete
+TmcAnnRemote.trigger	50.0	deploy	2:31 RemoteAction methods require at least one of the following global, public
+TmcAnnRemote.trigger	62.0	deploy	2:31 RemoteAction methods require at least one of the following global, public
+TmcAnnRemote.trigger	67.0	deploy	2:31 RemoteAction methods require at least one of the following global, public
+TmcAnnRemote.trigger	68.0	deploy	2:31 RemoteAction methods require at least one of the following global, public
+TmcAnnSetup.trigger	50.0	deploy	2:26 Defining type for TestSetup methods must be declared as IsTest
+TmcAnnSetup.trigger	62.0	deploy	2:26 Defining type for TestSetup methods must be declared as IsTest
+TmcAnnSetup.trigger	67.0	deploy	2:26 Defining type for TestSetup methods must be declared as IsTest
+TmcAnnSetup.trigger	68.0	deploy	2:26 Defining type for TestSetup methods must be declared as IsTest
+TmcAnnSuppress.trigger	50.0	deploy	compiled
+TmcAnnSuppress.trigger	62.0	deploy	compiled
+TmcAnnSuppress.trigger	67.0	deploy	compiled
+TmcAnnSuppress.trigger	68.0	deploy	compiled
+TmcAnnUnknown.trigger	50.0	deploy	2:3 Annotation does not exist: Foo
+TmcAnnUnknown.trigger	62.0	deploy	2:3 Annotation does not exist: Foo
+TmcAnnUnknown.trigger	67.0	deploy	2:3 Annotation does not exist: Foo
+TmcAnnUnknown.trigger	68.0	deploy	2:3 Annotation does not exist: Foo
+TmcAnnVar.trigger	50.0	deploy	compiled
+TmcAnnVar.trigger	62.0	deploy	compiled
+TmcAnnVar.trigger	67.0	deploy	compiled
+TmcAnnVar.trigger	68.0	deploy	compiled
+TmcAnnVarSuppress.trigger	50.0	deploy	compiled
+TmcAnnVarSuppress.trigger	62.0	deploy	compiled
+TmcAnnVarSuppress.trigger	67.0	deploy	compiled
+TmcAnnVarSuppress.trigger	68.0	deploy	compiled
+TmcAnnVisible.trigger	50.0	deploy	compiled
+TmcAnnVisible.trigger	62.0	deploy	compiled
+TmcAnnVisible.trigger	67.0	deploy	compiled
+TmcAnnVisible.trigger	68.0	deploy	compiled
+TmcBindUnknown.trigger	50.0	deploy	2:70 Variable does not exist: nope
+TmcBindUnknown.trigger	62.0	deploy	2:70 Variable does not exist: nope
+TmcBindUnknown.trigger	67.0	deploy	2:70 Variable does not exist: nope
+TmcBindUnknown.trigger	68.0	deploy	2:70 Variable does not exist: nope
+TmcCallArgType.trigger	50.0	deploy	2:25 Method does not exist or incorrect signature: void f(String) from the type TmcCallArgType
+TmcCallArgType.trigger	62.0	deploy	2:25 Method does not exist or incorrect signature: void f(String) from the type TmcCallArgType
+TmcCallArgType.trigger	67.0	deploy	2:25 Method does not exist or incorrect signature: void f(String) from the type TmcCallArgType
+TmcCallArgType.trigger	68.0	deploy	2:25 Method does not exist or incorrect signature: void f(String) from the type TmcCallArgType
+TmcCallArgs.trigger	50.0	deploy	2:16 Method does not exist or incorrect signature: void f(Integer) from the type TmcCallArgs
+TmcCallArgs.trigger	62.0	deploy	2:16 Method does not exist or incorrect signature: void f(Integer) from the type TmcCallArgs
+TmcCallArgs.trigger	67.0	deploy	2:16 Method does not exist or incorrect signature: void f(Integer) from the type TmcCallArgs
+TmcCallArgs.trigger	68.0	deploy	2:16 Method does not exist or incorrect signature: void f(Integer) from the type TmcCallArgs
+TmcCallMissing.trigger	50.0	deploy	2:3 Method does not exist or incorrect signature: void f() from the type TmcCallMissing
+TmcCallMissing.trigger	62.0	deploy	2:3 Method does not exist or incorrect signature: void f() from the type TmcCallMissing
+TmcCallMissing.trigger	67.0	deploy	2:3 Method does not exist or incorrect signature: void f() from the type TmcCallMissing
+TmcCallMissing.trigger	68.0	deploy	2:3 Method does not exist or incorrect signature: void f() from the type TmcCallMissing
+TmcCallName.trigger	50.0	deploy	2:16 Variable does not exist: TmcCallName
+TmcCallName.trigger	62.0	deploy	2:16 Variable does not exist: TmcCallName
+TmcCallName.trigger	67.0	deploy	2:16 Variable does not exist: TmcCallName
+TmcCallName.trigger	68.0	deploy	2:16 Variable does not exist: TmcCallName
+TmcCallStaticFromStatic.trigger	50.0	deploy	compiled
+TmcCallStaticFromStatic.trigger	62.0	deploy	compiled
+TmcCallStaticFromStatic.trigger	67.0	deploy	compiled
+TmcCallStaticFromStatic.trigger	68.0	deploy	compiled
+TmcCallSuper.trigger	50.0	deploy	2:14 Super cannot be referenced in a static context
+TmcCallSuper.trigger	62.0	deploy	2:14 Super cannot be referenced in a static context
+TmcCallSuper.trigger	67.0	deploy	2:14 Super cannot be referenced in a static context
+TmcCallSuper.trigger	68.0	deploy	2:14 Super cannot be referenced in a static context
+TmcCallThis.trigger	50.0	deploy	2:21 Static method cannot be referenced from a non static context: void TmcCallThis.f()
+TmcCallThis.trigger	62.0	deploy	2:21 Static method cannot be referenced from a non static context: void TmcCallThis.f()
+TmcCallThis.trigger	67.0	deploy	2:21 Static method cannot be referenced from a non static context: void TmcCallThis.f()
+TmcCallThis.trigger	68.0	deploy	2:21 Static method cannot be referenced from a non static context: void TmcCallThis.f()
+TmcCallThisIn.trigger	50.0	deploy	2:27 This cannot be referenced in a static context
+TmcCallThisIn.trigger	62.0	deploy	2:27 This cannot be referenced in a static context
+TmcCallThisIn.trigger	67.0	deploy	2:27 This cannot be referenced in a static context
+TmcCallThisIn.trigger	68.0	deploy	2:27 This cannot be referenced in a static context
+TmcCallTrigger.trigger	50.0	deploy	2:16 Variable does not exist: Trigger
+TmcCallTrigger.trigger	62.0	deploy	2:16 Variable does not exist: Trigger
+TmcCallTrigger.trigger	67.0	deploy	2:16 Variable does not exist: Trigger
+TmcCallTrigger.trigger	68.0	deploy	2:16 Variable does not exist: Trigger
+TmcCallVoidAssign.trigger	50.0	deploy	2:23 Illegal assignment from void to Object
+TmcCallVoidAssign.trigger	62.0	deploy	2:23 Illegal assignment from void to Object
+TmcCallVoidAssign.trigger	67.0	deploy	2:23 Illegal assignment from void to Object
+TmcCallVoidAssign.trigger	68.0	deploy	2:23 Illegal assignment from void to Object
+TmcCallVoidValue.trigger	50.0	deploy	2:27 Arithmetic expressions are not allowed on void types
+TmcCallVoidValue.trigger	62.0	deploy	2:27 Arithmetic expressions are not allowed on void types
+TmcCallVoidValue.trigger	67.0	deploy	2:27 Arithmetic expressions are not allowed on void types
+TmcCallVoidValue.trigger	68.0	deploy	2:27 Arithmetic expressions are not allowed on void types
+TmcConstructor.trigger	50.0	deploy	2:17 Unexpected token '('.
+TmcConstructor.trigger	62.0	deploy	2:17 Unexpected token '('.
+TmcConstructor.trigger	67.0	deploy	2:17 Unexpected token '('.
+TmcConstructor.trigger	68.0	deploy	2:17 Unexpected token '('.
+TmcConstructorPublic.trigger	50.0	deploy	2:3 Unexpected token 'public'.
+TmcConstructorPublic.trigger	62.0	deploy	2:3 Unexpected token 'public'.
+TmcConstructorPublic.trigger	67.0	deploy	2:3 Unexpected token 'public'.
+TmcConstructorPublic.trigger	68.0	deploy	2:3 Unexpected token 'public'.
+TmcDefaultParam.trigger	50.0	deploy	2:8 Unexpected token 'f'.
+TmcDefaultParam.trigger	62.0	deploy	2:8 Unexpected token 'f'.
+TmcDefaultParam.trigger	67.0	deploy	2:8 Unexpected token 'f'.
+TmcDefaultParam.trigger	68.0	deploy	2:8 Unexpected token 'f'.
+TmcDupCase.trigger	50.0	deploy	2:21 Method already defined: F void TmcDupCase.F() from the type TmcDupCase
+TmcDupCase.trigger	62.0	deploy	2:21 Method already defined: F void TmcDupCase.F() from the type TmcDupCase
+TmcDupCase.trigger	67.0	deploy	2:21 Method already defined: F void TmcDupCase.F() from the type TmcDupCase
+TmcDupCase.trigger	68.0	deploy	2:21 Method already defined: F void TmcDupCase.F() from the type TmcDupCase
+TmcDupErased.trigger	50.0	deploy	compiled
+TmcDupErased.trigger	62.0	deploy	compiled
+TmcDupErased.trigger	67.0	deploy	compiled
+TmcDupErased.trigger	68.0	deploy	compiled
+TmcDupParamName.trigger	50.0	deploy	2:27 Duplicate variable: A
+TmcDupParamName.trigger	62.0	deploy	2:27 Duplicate variable: A
+TmcDupParamName.trigger	67.0	deploy	2:27 Duplicate variable: A
+TmcDupParamName.trigger	68.0	deploy	2:27 Duplicate variable: A
+TmcDupReturn.trigger	50.0	deploy	2:24 Method already defined: f Integer TmcDupReturn.f() from the type TmcDupReturn
+TmcDupReturn.trigger	62.0	deploy	2:24 Method already defined: f Integer TmcDupReturn.f() from the type TmcDupReturn
+TmcDupReturn.trigger	67.0	deploy	2:24 Method already defined: f Integer TmcDupReturn.f() from the type TmcDupReturn
+TmcDupReturn.trigger	68.0	deploy	2:24 Method already defined: f Integer TmcDupReturn.f() from the type TmcDupReturn
+TmcDupSame.trigger	50.0	deploy	2:21 Method already defined: f void TmcDupSame.f() from the type TmcDupSame
+TmcDupSame.trigger	62.0	deploy	2:21 Method already defined: f void TmcDupSame.f() from the type TmcDupSame
+TmcDupSame.trigger	67.0	deploy	2:21 Method already defined: f void TmcDupSame.f() from the type TmcDupSame
+TmcDupSame.trigger	68.0	deploy	2:21 Method already defined: f void TmcDupSame.f() from the type TmcDupSame
+TmcDupStatic.trigger	50.0	deploy	2:28 Method already defined: f void TmcDupStatic.f() from the type TmcDupStatic
+TmcDupStatic.trigger	62.0	deploy	2:28 Method already defined: f void TmcDupStatic.f() from the type TmcDupStatic
+TmcDupStatic.trigger	67.0	deploy	2:28 Method already defined: f void TmcDupStatic.f() from the type TmcDupStatic
+TmcDupStatic.trigger	68.0	deploy	2:28 Method already defined: f void TmcDupStatic.f() from the type TmcDupStatic
+TmcEmpty.trigger	50.0	deploy	compiled
+TmcEmpty.trigger	62.0	deploy	compiled
+TmcEmpty.trigger	67.0	deploy	compiled
+TmcEmpty.trigger	68.0	deploy	compiled
+TmcErrorOrder.trigger	50.0	deploy	2:22 Illegal conversion from String to Integer
+TmcErrorOrder.trigger	62.0	deploy	2:22 Illegal conversion from String to Integer
+TmcErrorOrder.trigger	67.0	deploy	2:22 Illegal conversion from String to Integer
+TmcErrorOrder.trigger	68.0	deploy	2:22 Illegal conversion from String to Integer
+TmcFieldUnknown.trigger	50.0	deploy	2:25 Variable does not exist: Nope__c
+TmcFieldUnknown.trigger	62.0	deploy	2:25 Variable does not exist: Nope__c
+TmcFieldUnknown.trigger	67.0	deploy	2:25 Variable does not exist: Nope__c
+TmcFieldUnknown.trigger	68.0	deploy	2:25 Variable does not exist: Nope__c
+TmcFinalAssign.trigger	50.0	deploy	2:36 Final members can only be assigned in their declaration, init blocks, or constructors: b
+TmcFinalAssign.trigger	62.0	deploy	2:36 Final members can only be assigned in their declaration, init blocks, or constructors: b
+TmcFinalAssign.trigger	67.0	deploy	2:36 Final members can only be assigned in their declaration, init blocks, or constructors: b
+TmcFinalAssign.trigger	68.0	deploy	2:36 Final members can only be assigned in their declaration, init blocks, or constructors: b
+TmcFinalParam.trigger	50.0	deploy	compiled
+TmcFinalParam.trigger	62.0	deploy	compiled
+TmcFinalParam.trigger	67.0	deploy	compiled
+TmcFinalParam.trigger	68.0	deploy	compiled
+TmcGeneric.trigger	50.0	deploy	2:3 Expecting '}' but was: '<'
+TmcGeneric.trigger	62.0	deploy	2:3 Expecting '}' but was: '<'
+TmcGeneric.trigger	67.0	deploy	2:3 Expecting '}' but was: '<'
+TmcGeneric.trigger	68.0	deploy	2:3 Expecting '}' but was: '<'
+TmcInnerClass.trigger	50.0	deploy	compiled
+TmcInnerClass.trigger	62.0	deploy	compiled
+TmcInnerClass.trigger	67.0	deploy	compiled
+TmcInnerClass.trigger	68.0	deploy	compiled
+TmcInnerClassPublic.trigger	50.0	deploy	compiled
+TmcInnerClassPublic.trigger	62.0	deploy	compiled
+TmcInnerClassPublic.trigger	67.0	deploy	compiled
+TmcInnerClassPublic.trigger	68.0	deploy	compiled
+TmcInnerEnum.trigger	50.0	deploy	compiled
+TmcInnerEnum.trigger	62.0	deploy	compiled
+TmcInnerEnum.trigger	67.0	deploy	compiled
+TmcInnerEnum.trigger	68.0	deploy	compiled
+TmcInnerEnumUse.trigger	50.0	deploy	2:32 Illegal forward reference: x
+TmcInnerEnumUse.trigger	62.0	deploy	2:32 Illegal forward reference: x
+TmcInnerEnumUse.trigger	67.0	deploy	2:32 Illegal forward reference: x
+TmcInnerEnumUse.trigger	68.0	deploy	2:32 Illegal forward reference: x
+TmcInnerException.trigger	50.0	deploy	compiled
+TmcInnerException.trigger	62.0	deploy	compiled
+TmcInnerException.trigger	67.0	deploy	compiled
+TmcInnerException.trigger	68.0	deploy	compiled
+TmcInnerInterface.trigger	50.0	deploy	compiled
+TmcInnerInterface.trigger	62.0	deploy	compiled
+TmcInnerInterface.trigger	67.0	deploy	compiled
+TmcInnerInterface.trigger	68.0	deploy	compiled
+TmcInstanceofVoid.trigger	50.0	deploy	2:28 Operation instanceof is not allowed on type: void
+TmcInstanceofVoid.trigger	62.0	deploy	2:28 Operation instanceof is not allowed on type: void
+TmcInstanceofVoid.trigger	67.0	deploy	2:28 Operation instanceof is not allowed on type: void
+TmcInstanceofVoid.trigger	68.0	deploy	2:28 Operation instanceof is not allowed on type: void
+TmcLocalReadFirst.trigger	50.0	deploy	compiled
+TmcLocalReadFirst.trigger	62.0	deploy	compiled
+TmcLocalReadFirst.trigger	67.0	deploy	compiled
+TmcLocalReadFirst.trigger	68.0	deploy	compiled
+TmcLocalReadFirstType.trigger	50.0	deploy	compiled
+TmcLocalReadFirstType.trigger	62.0	deploy	compiled
+TmcLocalReadFirstType.trigger	67.0	deploy	compiled
+TmcLocalReadFirstType.trigger	68.0	deploy	compiled
+TmcLocalSelf.trigger	50.0	deploy	compiled
+TmcLocalSelf.trigger	62.0	deploy	compiled
+TmcLocalSelf.trigger	67.0	deploy	compiled
+TmcLocalSelf.trigger	68.0	deploy	compiled
+TmcLocalTwice.trigger	50.0	deploy	2:32 Duplicate variable: A
+TmcLocalTwice.trigger	62.0	deploy	2:32 Duplicate variable: A
+TmcLocalTwice.trigger	67.0	deploy	2:32 Duplicate variable: A
+TmcLocalTwice.trigger	68.0	deploy	2:32 Duplicate variable: A
+TmcMethodReadLater.trigger	50.0	deploy	compiled
+TmcMethodReadLater.trigger	62.0	deploy	compiled
+TmcMethodReadLater.trigger	67.0	deploy	compiled
+TmcMethodReadLater.trigger	68.0	deploy	compiled
+TmcMissing.trigger	50.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissing.trigger	62.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissing.trigger	67.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissing.trigger	68.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissingBranch.trigger	50.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissingBranch.trigger	62.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissingBranch.trigger	67.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissingBranch.trigger	68.0	deploy	2:11 Missing return statement required return type: Integer
+TmcModAbstract.trigger	50.0	deploy	2:17 static methods cannot be abstract
+TmcModAbstract.trigger	62.0	deploy	2:17 static methods cannot be abstract
+TmcModAbstract.trigger	67.0	deploy	2:17 abstract methods require at least one of the following global, public, protected
+TmcModAbstract.trigger	68.0	deploy	2:17 abstract methods require at least one of the following global, public, protected
+TmcModAbstractBody.trigger	50.0	deploy	2:17 static methods cannot be abstract
+TmcModAbstractBody.trigger	62.0	deploy	2:17 static methods cannot be abstract
+TmcModAbstractBody.trigger	67.0	deploy	2:17 abstract methods require at least one of the following global, public, protected
+TmcModAbstractBody.trigger	68.0	deploy	2:17 abstract methods require at least one of the following global, public, protected
+TmcModFinal.trigger	50.0	deploy	2:14 methods are by default final
+TmcModFinal.trigger	62.0	deploy	2:14 methods are by default final
+TmcModFinal.trigger	67.0	deploy	2:14 methods are by default final
+TmcModFinal.trigger	68.0	deploy	2:14 methods are by default final
+TmcModGlobal.trigger	50.0	deploy	2:15 Defining type for global methods must be declared as global
+TmcModGlobal.trigger	62.0	deploy	2:15 Defining type for global methods must be declared as global
+TmcModGlobal.trigger	67.0	deploy	2:15 Defining type for global methods must be declared as global
+TmcModGlobal.trigger	68.0	deploy	2:15 Defining type for global methods must be declared as global
+TmcModOverride.trigger	50.0	deploy	2:17 static methods cannot be override
+TmcModOverride.trigger	62.0	deploy	2:17 static methods cannot be override
+TmcModOverride.trigger	67.0	deploy	2:17 override methods require at least one of the following global, public, protected
+TmcModOverride.trigger	68.0	deploy	2:17 override methods require at least one of the following global, public, protected
+TmcModProtected.trigger	50.0	deploy	2:18 protected is not allowed in triggers
+TmcModProtected.trigger	62.0	deploy	2:18 protected is not allowed in triggers
+TmcModProtected.trigger	67.0	deploy	2:18 protected is not allowed in triggers
+TmcModProtected.trigger	68.0	deploy	2:18 protected is not allowed in triggers
+TmcModPublicStatic.trigger	50.0	deploy	compiled
+TmcModPublicStatic.trigger	62.0	deploy	compiled
+TmcModPublicStatic.trigger	67.0	deploy	compiled
+TmcModPublicStatic.trigger	68.0	deploy	compiled
+TmcModSharing.trigger	50.0	deploy	2:21 withSharing is not allowed on methods
+TmcModSharing.trigger	62.0	deploy	2:21 withSharing is not allowed on methods
+TmcModSharing.trigger	67.0	deploy	2:21 withSharing is not allowed on methods
+TmcModSharing.trigger	68.0	deploy	2:21 withSharing is not allowed on methods
+TmcModTestMethod.trigger	50.0	deploy	2:26 Defining type for testMethod methods must be declared as IsTest
+TmcModTestMethod.trigger	62.0	deploy	2:26 Defining type for testMethod methods must be declared as IsTest
+TmcModTestMethod.trigger	67.0	deploy	2:26 Defining type for testMethod methods must be declared as IsTest
+TmcModTestMethod.trigger	68.0	deploy	2:26 Defining type for testMethod methods must be declared as IsTest
+TmcModTransient.trigger	50.0	deploy	2:18 transient is not allowed on methods
+TmcModTransient.trigger	62.0	deploy	2:18 transient is not allowed on methods
+TmcModTransient.trigger	67.0	deploy	2:18 transient is not allowed on methods
+TmcModTransient.trigger	68.0	deploy	2:18 transient is not allowed on methods
+TmcModTwice.trigger	50.0	deploy	2:23 Declarations can only have one scope
+TmcModTwice.trigger	62.0	deploy	2:23 Declarations can only have one scope
+TmcModTwice.trigger	67.0	deploy	2:23 Declarations can only have one scope
+TmcModTwice.trigger	68.0	deploy	2:23 Declarations can only have one scope
+TmcModVirtual.trigger	50.0	deploy	2:16 virtual is not allowed in triggers
+TmcModVirtual.trigger	62.0	deploy	2:16 virtual is not allowed in triggers
+TmcModVirtual.trigger	67.0	deploy	2:16 virtual is not allowed in triggers
+TmcModVirtual.trigger	68.0	deploy	2:16 virtual is not allowed in triggers
+TmcModWebservice.trigger	50.0	deploy	2:26 Defining type for webService methods must be declared as global
+TmcModWebservice.trigger	62.0	deploy	2:26 Defining type for webService methods must be declared as global
+TmcModWebservice.trigger	67.0	deploy	2:26 Defining type for webService methods must be declared as global
+TmcModWebservice.trigger	68.0	deploy	2:26 Defining type for webService methods must be declared as global
+TmcNameEnd.trigger	50.0	deploy	2:8 Invalid character in identifier: f_
+TmcNameEnd.trigger	62.0	deploy	2:8 Invalid character in identifier: f_
+TmcNameEnd.trigger	67.0	deploy	2:8 Invalid character in identifier: f_
+TmcNameEnd.trigger	68.0	deploy	2:8 Invalid character in identifier: f_
+TmcNameLong.trigger	50.0	deploy	2:8 Identifier name is too long: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+TmcNameLong.trigger	62.0	deploy	2:8 Identifier name is too long: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+TmcNameLong.trigger	67.0	deploy	2:8 Identifier name is too long: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+TmcNameLong.trigger	68.0	deploy	2:8 Identifier name is too long: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+TmcNameNew.trigger	50.0	deploy	2:8 Unexpected token 'new'.
+TmcNameNew.trigger	62.0	deploy	2:8 Unexpected token 'new'.
+TmcNameNew.trigger	67.0	deploy	2:8 Unexpected token 'new'.
+TmcNameNew.trigger	68.0	deploy	2:8 Unexpected token 'new'.
+TmcNameReserved.trigger	50.0	deploy	2:8 Unexpected token 'insert'.
+TmcNameReserved.trigger	62.0	deploy	2:8 Unexpected token 'insert'.
+TmcNameReserved.trigger	67.0	deploy	2:8 Unexpected token 'insert'.
+TmcNameReserved.trigger	68.0	deploy	2:8 Unexpected token 'insert'.
+TmcNameSystem.trigger	50.0	deploy	compiled
+TmcNameSystem.trigger	62.0	deploy	compiled
+TmcNameSystem.trigger	67.0	deploy	compiled
+TmcNameSystem.trigger	68.0	deploy	compiled
+TmcNameTrigger.trigger	50.0	deploy	2:8 Unexpected token 'trigger'.
+TmcNameTrigger.trigger	62.0	deploy	2:8 Unexpected token 'trigger'.
+TmcNameTrigger.trigger	67.0	deploy	2:8 Unexpected token 'trigger'.
+TmcNameTrigger.trigger	68.0	deploy	2:8 Unexpected token 'trigger'.
+TmcNameUnderscore.trigger	50.0	deploy	2:8 Invalid character in identifier: _f
+TmcNameUnderscore.trigger	62.0	deploy	2:8 Invalid character in identifier: _f
+TmcNameUnderscore.trigger	67.0	deploy	2:8 Invalid character in identifier: _f
+TmcNameUnderscore.trigger	68.0	deploy	2:8 Invalid character in identifier: _f
+TmcNestedBlock.trigger	50.0	deploy	2:20 Missing ';' at 'f'
+TmcNestedBlock.trigger	62.0	deploy	2:20 Missing ';' at 'f'
+TmcNestedBlock.trigger	67.0	deploy	2:20 Missing ';' at 'f'
+TmcNestedBlock.trigger	68.0	deploy	2:20 Missing ';' at 'f'
+TmcNestedLoop.trigger	50.0	deploy	2:42 Missing ';' at 'f'
+TmcNestedLoop.trigger	62.0	deploy	2:42 Missing ';' at 'f'
+TmcNestedLoop.trigger	67.0	deploy	2:42 Missing ';' at 'f'
+TmcNestedLoop.trigger	68.0	deploy	2:42 Missing ';' at 'f'
+TmcNestedMethod.trigger	50.0	deploy	2:8 Unexpected token 'f'.
+TmcNestedMethod.trigger	62.0	deploy	2:8 Unexpected token 'f'.
+TmcNestedMethod.trigger	67.0	deploy	2:8 Unexpected token 'f'.
+TmcNestedMethod.trigger	68.0	deploy	2:8 Unexpected token 'f'.
+TmcNewInMethod.trigger	50.0	deploy	2:29 Variable does not exist: Nope__c
+TmcNewInMethod.trigger	62.0	deploy	2:29 Variable does not exist: Nope__c
+TmcNewInMethod.trigger	67.0	deploy	2:29 Variable does not exist: Nope__c
+TmcNewInMethod.trigger	68.0	deploy	2:29 Variable does not exist: Nope__c
+TmcNoBody.trigger	50.0	deploy	2:8 Method must have a body
+TmcNoBody.trigger	62.0	deploy	2:8 Method must have a body
+TmcNoBody.trigger	67.0	deploy	2:8 Method must have a body
+TmcNoBody.trigger	68.0	deploy	2:8 Method must have a body
+TmcNoTypeMethod.trigger	50.0	deploy	2:4 Unexpected token '('.
+TmcNoTypeMethod.trigger	62.0	deploy	2:4 Unexpected token '('.
+TmcNoTypeMethod.trigger	67.0	deploy	2:4 Unexpected token '('.
+TmcNoTypeMethod.trigger	68.0	deploy	2:4 Unexpected token '('.
+TmcOnlyMethod.trigger	50.0	deploy	compiled
+TmcOnlyMethod.trigger	62.0	deploy	compiled
+TmcOnlyMethod.trigger	67.0	deploy	compiled
+TmcOnlyMethod.trigger	68.0	deploy	compiled
+TmcOnlyMethodUnused.trigger	50.0	deploy	compiled
+TmcOnlyMethodUnused.trigger	62.0	deploy	compiled
+TmcOnlyMethodUnused.trigger	67.0	deploy	compiled
+TmcOnlyMethodUnused.trigger	68.0	deploy	compiled
+TmcParamLocal.trigger	50.0	deploy	2:29 Duplicate variable: a
+TmcParamLocal.trigger	62.0	deploy	2:29 Duplicate variable: a
+TmcParamLocal.trigger	67.0	deploy	2:29 Duplicate variable: a
+TmcParamLocal.trigger	68.0	deploy	2:29 Duplicate variable: a
+TmcPlainBlock.trigger	50.0	deploy	compiled
+TmcPlainBlock.trigger	62.0	deploy	compiled
+TmcPlainBlock.trigger	67.0	deploy	compiled
+TmcPlainBlock.trigger	68.0	deploy	compiled
+TmcProperty.trigger	50.0	deploy	compiled
+TmcProperty.trigger	62.0	deploy	compiled
+TmcProperty.trigger	67.0	deploy	compiled
+TmcProperty.trigger	68.0	deploy	compiled
+TmcPropertyBody.trigger	50.0	deploy	compiled
+TmcPropertyBody.trigger	62.0	deploy	compiled
+TmcPropertyBody.trigger	67.0	deploy	compiled
+TmcPropertyBody.trigger	68.0	deploy	compiled
+TmcPropertyPublic.trigger	50.0	deploy	compiled
+TmcPropertyPublic.trigger	62.0	deploy	compiled
+TmcPropertyPublic.trigger	67.0	deploy	compiled
+TmcPropertyPublic.trigger	68.0	deploy	compiled
+TmcPropertyStatic.trigger	50.0	deploy	compiled
+TmcPropertyStatic.trigger	62.0	deploy	compiled
+TmcPropertyStatic.trigger	67.0	deploy	compiled
+TmcPropertyStatic.trigger	68.0	deploy	compiled
+TmcReadBlock.trigger	50.0	deploy	2:25 Variable does not exist: b
+TmcReadBlock.trigger	62.0	deploy	2:25 Variable does not exist: b
+TmcReadBlock.trigger	67.0	deploy	2:25 Variable does not exist: b
+TmcReadBlock.trigger	68.0	deploy	2:25 Variable does not exist: b
+TmcReadCatch.trigger	50.0	deploy	2:30 Variable does not exist: e
+TmcReadCatch.trigger	62.0	deploy	2:30 Variable does not exist: e
+TmcReadCatch.trigger	67.0	deploy	2:30 Variable does not exist: e
+TmcReadCatch.trigger	68.0	deploy	2:30 Variable does not exist: e
+TmcReadLater.trigger	50.0	deploy	2:14 Illegal forward reference: b
+TmcReadLater.trigger	62.0	deploy	2:14 Illegal forward reference: b
+TmcReadLater.trigger	67.0	deploy	2:14 Illegal forward reference: b
+TmcReadLater.trigger	68.0	deploy	2:14 Illegal forward reference: b
+TmcReadLocalOther.trigger	50.0	deploy	2:48 Variable does not exist: p
+TmcReadLocalOther.trigger	62.0	deploy	2:48 Variable does not exist: p
+TmcReadLocalOther.trigger	67.0	deploy	2:48 Variable does not exist: p
+TmcReadLocalOther.trigger	68.0	deploy	2:48 Variable does not exist: p
+TmcReadLoop.trigger	50.0	deploy	2:25 Variable does not exist: a
+TmcReadLoop.trigger	62.0	deploy	2:25 Variable does not exist: a
+TmcReadLoop.trigger	67.0	deploy	2:25 Variable does not exist: a
+TmcReadLoop.trigger	68.0	deploy	2:25 Variable does not exist: a
+TmcReadParamOther.trigger	50.0	deploy	2:46 Variable does not exist: p
+TmcReadParamOther.trigger	62.0	deploy	2:46 Variable does not exist: p
+TmcReadParamOther.trigger	67.0	deploy	2:46 Variable does not exist: p
+TmcReadParamOther.trigger	68.0	deploy	2:46 Variable does not exist: p
+TmcReturnTrigger.trigger	50.0	deploy	compiled
+TmcReturnTrigger.trigger	62.0	deploy	compiled
+TmcReturnTrigger.trigger	67.0	deploy	compiled
+TmcReturnTrigger.trigger	68.0	deploy	compiled
+TmcReturnTriggerMap.trigger	50.0	deploy	compiled
+TmcReturnTriggerMap.trigger	62.0	deploy	compiled
+TmcReturnTriggerMap.trigger	67.0	deploy	compiled
+TmcReturnTriggerMap.trigger	68.0	deploy	compiled
+TmcReturnTriggerWrong.trigger	50.0	deploy	2:23 Illegal conversion from List<Campaign> to List<Account>
+TmcReturnTriggerWrong.trigger	62.0	deploy	2:23 Illegal conversion from List<Campaign> to List<Account>
+TmcReturnTriggerWrong.trigger	67.0	deploy	2:23 Illegal conversion from List<Campaign> to List<Account>
+TmcReturnTriggerWrong.trigger	68.0	deploy	2:23 Illegal conversion from List<Campaign> to List<Account>
+TmcReturnsNone.trigger	50.0	deploy	2:17 Missing return statement required return type: Integer
+TmcReturnsNone.trigger	62.0	deploy	2:17 Missing return statement required return type: Integer
+TmcReturnsNone.trigger	67.0	deploy	2:17 Missing return statement required return type: Integer
+TmcReturnsNone.trigger	68.0	deploy	2:17 Missing return statement required return type: Integer
+TmcSemicolon.trigger	50.0	deploy	2:15 Extra '}', at ';'.
+TmcSemicolon.trigger	62.0	deploy	2:15 Extra '}', at ';'.
+TmcSemicolon.trigger	67.0	deploy	2:15 Extra '}', at ';'.
+TmcSemicolon.trigger	68.0	deploy	2:15 Extra '}', at ';'.
+TmcSemicolons.trigger	50.0	deploy	2:3 Expecting '}' but was: ';'
+TmcSemicolons.trigger	62.0	deploy	2:3 Expecting '}' but was: ';'
+TmcSemicolons.trigger	67.0	deploy	2:3 Expecting '}' but was: ';'
+TmcSemicolons.trigger	68.0	deploy	2:3 Expecting '}' but was: ';'
+TmcSharingWord.trigger	50.0	deploy	2:26 withoutSharing is not allowed on fields
+TmcSharingWord.trigger	62.0	deploy	2:26 withoutSharing is not allowed on fields
+TmcSharingWord.trigger	67.0	deploy	2:26 withoutSharing is not allowed on fields
+TmcSharingWord.trigger	68.0	deploy	2:26 withoutSharing is not allowed on fields
+TmcStaticBlock.trigger	50.0	deploy	2:3 Unexpected token 'static'.
+TmcStaticBlock.trigger	62.0	deploy	2:3 Unexpected token 'static'.
+TmcStaticBlock.trigger	67.0	deploy	2:3 Unexpected token 'static'.
+TmcStaticBlock.trigger	68.0	deploy	2:3 Unexpected token 'static'.
+TmcStaticTwice.trigger	50.0	deploy	2:27 Duplicate field: a
+TmcStaticTwice.trigger	62.0	deploy	2:27 Duplicate field: a
+TmcStaticTwice.trigger	67.0	deploy	2:27 Duplicate field: a
+TmcStaticTwice.trigger	68.0	deploy	2:27 Duplicate field: a
+TmcThrowsClause.trigger	50.0	deploy	2:8 Unexpected token 'f'.
+TmcThrowsClause.trigger	62.0	deploy	2:8 Unexpected token 'f'.
+TmcThrowsClause.trigger	67.0	deploy	2:8 Unexpected token 'f'.
+TmcThrowsClause.trigger	68.0	deploy	2:8 Unexpected token 'f'.
+TmcTopBlock.trigger	50.0	deploy	compiled
+TmcTopBlock.trigger	62.0	deploy	compiled
+TmcTopBlock.trigger	67.0	deploy	compiled
+TmcTopBlock.trigger	68.0	deploy	compiled
+TmcTopLoop.trigger	50.0	deploy	compiled
+TmcTopLoop.trigger	62.0	deploy	compiled
+TmcTopLoop.trigger	67.0	deploy	compiled
+TmcTopLoop.trigger	68.0	deploy	compiled
+TmcTopLoopAfter.trigger	50.0	deploy	compiled
+TmcTopLoopAfter.trigger	62.0	deploy	compiled
+TmcTopLoopAfter.trigger	67.0	deploy	compiled
+TmcTopLoopAfter.trigger	68.0	deploy	compiled
+TmcTopReturnValue.trigger	50.0	deploy	2:3 Trigger bodies must not return a value
+TmcTopReturnValue.trigger	62.0	deploy	2:3 Trigger bodies must not return a value
+TmcTopReturnValue.trigger	67.0	deploy	2:3 Trigger bodies must not return a value
+TmcTopReturnValue.trigger	68.0	deploy	2:3 Trigger bodies must not return a value
+TmcTopTwice.trigger	50.0	deploy	2:21 Duplicate field: A
+TmcTopTwice.trigger	62.0	deploy	2:21 Duplicate field: A
+TmcTopTwice.trigger	67.0	deploy	2:21 Duplicate field: A
+TmcTopTwice.trigger	68.0	deploy	2:21 Duplicate field: A
+TmcTwoErrors.trigger	50.0	deploy	2:17 Illegal conversion from String to Integer
+TmcTwoErrors.trigger	62.0	deploy	2:17 Illegal conversion from String to Integer
+TmcTwoErrors.trigger	67.0	deploy	2:17 Illegal conversion from String to Integer
+TmcTwoErrors.trigger	68.0	deploy	2:17 Illegal conversion from String to Integer
+TmcTypeArray.trigger	50.0	deploy	compiled
+TmcTypeArray.trigger	62.0	deploy	compiled
+TmcTypeArray.trigger	67.0	deploy	compiled
+TmcTypeArray.trigger	68.0	deploy	compiled
+TmcTypeInner.trigger	50.0	deploy	compiled
+TmcTypeInner.trigger	62.0	deploy	compiled
+TmcTypeInner.trigger	67.0	deploy	compiled
+TmcTypeInner.trigger	68.0	deploy	compiled
+TmcTypeUnknown.trigger	50.0	deploy	2:7 Invalid type: Foo
+TmcTypeUnknown.trigger	62.0	deploy	2:7 Invalid type: Foo
+TmcTypeUnknown.trigger	67.0	deploy	2:7 Invalid type: Foo
+TmcTypeUnknown.trigger	68.0	deploy	2:7 Invalid type: Foo
+TmcTypeUnknownParam.trigger	50.0	deploy	2:14 Invalid type: Foo
+TmcTypeUnknownParam.trigger	62.0	deploy	2:14 Invalid type: Foo
+TmcTypeUnknownParam.trigger	67.0	deploy	2:14 Invalid type: Foo
+TmcTypeUnknownParam.trigger	68.0	deploy	2:14 Invalid type: Foo
+TmcTypeVoidParam.trigger	50.0	deploy	2:15 Parameters cannot be of type void
+TmcTypeVoidParam.trigger	62.0	deploy	2:15 Parameters cannot be of type void
+TmcTypeVoidParam.trigger	67.0	deploy	2:15 Parameters cannot be of type void
+TmcTypeVoidParam.trigger	68.0	deploy	2:15 Parameters cannot be of type void
+TmcUnreachable.trigger	50.0	deploy	2:27 Unreachable statement
+TmcUnreachable.trigger	62.0	deploy	2:27 Unreachable statement
+TmcUnreachable.trigger	67.0	deploy	2:27 Unreachable statement
+TmcUnreachable.trigger	68.0	deploy	2:27 Unreachable statement
+TmcUnusedBad.trigger	50.0	deploy	2:14 Method does not exist or incorrect signature: void nope() from the type TmcUnusedBad
+TmcUnusedBad.trigger	62.0	deploy	2:14 Method does not exist or incorrect signature: void nope() from the type TmcUnusedBad
+TmcUnusedBad.trigger	67.0	deploy	2:14 Method does not exist or incorrect signature: void nope() from the type TmcUnusedBad
+TmcUnusedBad.trigger	68.0	deploy	2:14 Method does not exist or incorrect signature: void nope() from the type TmcUnusedBad
+TmcVarBlockPublic.trigger	50.0	deploy	2:29 public is not allowed on locals
+TmcVarBlockPublic.trigger	62.0	deploy	2:29 public is not allowed on locals
+TmcVarBlockPublic.trigger	67.0	deploy	2:29 public is not allowed on locals
+TmcVarBlockPublic.trigger	68.0	deploy	2:29 public is not allowed on locals
+TmcVarBlockStatic.trigger	50.0	deploy	2:29 static is not allowed on locals
+TmcVarBlockStatic.trigger	62.0	deploy	2:29 static is not allowed on locals
+TmcVarBlockStatic.trigger	67.0	deploy	2:29 static is not allowed on locals
+TmcVarBlockStatic.trigger	68.0	deploy	2:29 static is not allowed on locals
+TmcVarFinal.trigger	50.0	deploy	compiled
+TmcVarFinal.trigger	62.0	deploy	compiled
+TmcVarFinal.trigger	67.0	deploy	compiled
+TmcVarFinal.trigger	68.0	deploy	compiled
+TmcVarGlobal.trigger	50.0	deploy	2:17 Defining type for global fields must be declared as global
+TmcVarGlobal.trigger	62.0	deploy	2:17 Defining type for global fields must be declared as global
+TmcVarGlobal.trigger	67.0	deploy	2:17 Defining type for global fields must be declared as global
+TmcVarGlobal.trigger	68.0	deploy	2:17 Defining type for global fields must be declared as global
+TmcVarMethodPublic.trigger	50.0	deploy	2:29 private is not allowed on locals
+TmcVarMethodPublic.trigger	62.0	deploy	2:29 private is not allowed on locals
+TmcVarMethodPublic.trigger	67.0	deploy	2:29 private is not allowed on locals
+TmcVarMethodPublic.trigger	68.0	deploy	2:29 private is not allowed on locals
+TmcVarMethodStatic.trigger	50.0	deploy	2:28 static is not allowed on locals
+TmcVarMethodStatic.trigger	62.0	deploy	2:28 static is not allowed on locals
+TmcVarMethodStatic.trigger	67.0	deploy	2:28 static is not allowed on locals
+TmcVarMethodStatic.trigger	68.0	deploy	2:28 static is not allowed on locals
+TmcVarPrivate.trigger	50.0	deploy	compiled
+TmcVarPrivate.trigger	62.0	deploy	compiled
+TmcVarPrivate.trigger	67.0	deploy	compiled
+TmcVarPrivate.trigger	68.0	deploy	compiled
+TmcVarProtected.trigger	50.0	deploy	2:20 protected is not allowed in triggers
+TmcVarProtected.trigger	62.0	deploy	2:20 protected is not allowed in triggers
+TmcVarProtected.trigger	67.0	deploy	2:20 protected is not allowed in triggers
+TmcVarProtected.trigger	68.0	deploy	2:20 protected is not allowed in triggers
+TmcVarPublic.trigger	50.0	deploy	compiled
+TmcVarPublic.trigger	62.0	deploy	compiled
+TmcVarPublic.trigger	67.0	deploy	compiled
+TmcVarPublic.trigger	68.0	deploy	compiled
+TmcVarPublicStaticFinal.trigger	50.0	deploy	compiled
+TmcVarPublicStaticFinal.trigger	62.0	deploy	compiled
+TmcVarPublicStaticFinal.trigger	67.0	deploy	compiled
+TmcVarPublicStaticFinal.trigger	68.0	deploy	compiled
+TmcVarStatic.trigger	50.0	deploy	compiled
+TmcVarStatic.trigger	62.0	deploy	compiled
+TmcVarStatic.trigger	67.0	deploy	compiled
+TmcVarStatic.trigger	68.0	deploy	compiled
+TmcVarTransient.trigger	50.0	deploy	compiled
+TmcVarTransient.trigger	62.0	deploy	compiled
+TmcVarTransient.trigger	67.0	deploy	compiled
+TmcVarTransient.trigger	68.0	deploy	compiled
+TmcVarWebservice.trigger	50.0	deploy	2:21 Defining type for webService fields must be declared as global
+TmcVarWebservice.trigger	62.0	deploy	2:21 Defining type for webService fields must be declared as global
+TmcVarWebservice.trigger	67.0	deploy	2:21 Defining type for webService fields must be declared as global
+TmcVarWebservice.trigger	68.0	deploy	2:21 Defining type for webService fields must be declared as global
+TmcVarargs.trigger	50.0	deploy	2:20 Invalid type: String...
+TmcVarargs.trigger	62.0	deploy	2:20 Invalid type: String...
+TmcVarargs.trigger	67.0	deploy	2:20 Invalid type: String...
+TmcVarargs.trigger	68.0	deploy	2:20 Invalid type: String...
+TmcVoidReturns.trigger	50.0	deploy	2:14 Void method must not return a value
+TmcVoidReturns.trigger	62.0	deploy	2:14 Void method must not return a value
+TmcVoidReturns.trigger	67.0	deploy	2:14 Void method must not return a value
+TmcVoidReturns.trigger	68.0	deploy	2:14 Void method must not return a value
+TmcWrongReturn.trigger	50.0	deploy	2:17 Illegal conversion from String to Integer
+TmcWrongReturn.trigger	62.0	deploy	2:17 Illegal conversion from String to Integer
+TmcWrongReturn.trigger	67.0	deploy	2:17 Illegal conversion from String to Integer
+TmcWrongReturn.trigger	68.0	deploy	2:17 Illegal conversion from String to Integer
+TmcWrongReturnRecord.trigger	50.0	deploy	2:17 Illegal conversion from Campaign to Account
+TmcWrongReturnRecord.trigger	62.0	deploy	2:17 Illegal conversion from Campaign to Account
+TmcWrongReturnRecord.trigger	67.0	deploy	2:17 Illegal conversion from Campaign to Account
+TmcWrongReturnRecord.trigger	68.0	deploy	2:17 Illegal conversion from Campaign to Account
+TmcAssignCall.trigger	50.0	deploy	2:29 Expression cannot be assigned
+TmcAssignCall.trigger	62.0	deploy	2:29 Expression cannot be assigned
+TmcAssignCall.trigger	67.0	deploy	2:29 Expression cannot be assigned
+TmcAssignCall.trigger	68.0	deploy	2:29 Expression cannot be assigned
+TmcAuraPublic.trigger	50.0	deploy	compiled
+TmcAuraPublic.trigger	62.0	deploy	compiled
+TmcAuraPublic.trigger	67.0	deploy	compiled
+TmcAuraPublic.trigger	68.0	deploy	compiled
+TmcBatchable.trigger	50.0	deploy	2:9 Only top-level classes can implement Database.Batchable<SObject>
+TmcBatchable.trigger	62.0	deploy	2:9 Only top-level classes can implement Database.Batchable<SObject>
+TmcBatchable.trigger	67.0	deploy	2:9 Only top-level classes can implement Database.Batchable<SObject>
+TmcBatchable.trigger	68.0	deploy	2:9 Only top-level classes can implement Database.Batchable<SObject>
+TmcClassAbstract.trigger	50.0	deploy	compiled
+TmcClassAbstract.trigger	62.0	deploy	compiled
+TmcClassAbstract.trigger	67.0	deploy	2:38 abstract methods require at least one of the following global, public, protected
+TmcClassAbstract.trigger	68.0	deploy	2:38 abstract methods require at least one of the following global, public, protected
+TmcClassAbstractPublic.trigger	50.0	deploy	compiled
+TmcClassAbstractPublic.trigger	62.0	deploy	compiled
+TmcClassAbstractPublic.trigger	67.0	deploy	compiled
+TmcClassAbstractPublic.trigger	68.0	deploy	compiled
+TmcClassBadBody.trigger	50.0	deploy	2:26 Method does not exist or incorrect signature: void nope() from the type TmcClassBadBody.Box
+TmcClassBadBody.trigger	62.0	deploy	2:26 Method does not exist or incorrect signature: void nope() from the type TmcClassBadBody.Box
+TmcClassBadBody.trigger	67.0	deploy	2:26 Method does not exist or incorrect signature: void nope() from the type TmcClassBadBody.Box
+TmcClassBadBody.trigger	68.0	deploy	2:26 Method does not exist or incorrect signature: void nope() from the type TmcClassBadBody.Box
+TmcClassBadBodyAndTrigger.trigger	50.0	deploy	2:26 Method does not exist or incorrect signature: void nope() from the type TmcClassBadBodyAndTrigger.Box
+TmcClassBadBodyAndTrigger.trigger	62.0	deploy	2:26 Method does not exist or incorrect signature: void nope() from the type TmcClassBadBodyAndTrigger.Box
+TmcClassBadBodyAndTrigger.trigger	67.0	deploy	2:26 Method does not exist or incorrect signature: void nope() from the type TmcClassBadBodyAndTrigger.Box
+TmcClassBadBodyAndTrigger.trigger	68.0	deploy	2:26 Method does not exist or incorrect signature: void nope() from the type TmcClassBadBodyAndTrigger.Box
+TmcClassCallsMethod.trigger	50.0	deploy	compiled
+TmcClassCallsMethod.trigger	62.0	deploy	compiled
+TmcClassCallsMethod.trigger	67.0	deploy	compiled
+TmcClassCallsMethod.trigger	68.0	deploy	compiled
+TmcClassCallsStatic.trigger	50.0	deploy	compiled
+TmcClassCallsStatic.trigger	62.0	deploy	compiled
+TmcClassCallsStatic.trigger	67.0	deploy	compiled
+TmcClassCallsStatic.trigger	68.0	deploy	compiled
+TmcClassDup.trigger	50.0	deploy	2:23 Type name already in use: TmcClassDup.box
+TmcClassDup.trigger	62.0	deploy	2:23 Type name already in use: TmcClassDup.box
+TmcClassDup.trigger	67.0	deploy	2:23 Type name already in use: TmcClassDup.box
+TmcClassDup.trigger	68.0	deploy	2:23 Type name already in use: TmcClassDup.box
+TmcClassExceptionName.trigger	50.0	deploy	2:9 Classes extending Exception must have a name ending in Exception: TmcClassExceptionName.Oops
+TmcClassExceptionName.trigger	62.0	deploy	2:9 Classes extending Exception must have a name ending in Exception: TmcClassExceptionName.Oops
+TmcClassExceptionName.trigger	67.0	deploy	2:9 Classes extending Exception must have a name ending in Exception: TmcClassExceptionName.Oops
+TmcClassExceptionName.trigger	68.0	deploy	2:9 Classes extending Exception must have a name ending in Exception: TmcClassExceptionName.Oops
+TmcClassExisting.trigger	50.0	deploy	compiled
+TmcClassExisting.trigger	62.0	deploy	compiled
+TmcClassExisting.trigger	67.0	deploy	compiled
+TmcClassExisting.trigger	68.0	deploy	compiled
+TmcClassExtendsFinal.trigger	50.0	deploy	compiled
+TmcClassExtendsFinal.trigger	62.0	deploy	compiled
+TmcClassExtendsFinal.trigger	67.0	deploy	compiled
+TmcClassExtendsFinal.trigger	68.0	deploy	compiled
+TmcClassFinal.trigger	50.0	deploy	2:15 classes are by default final
+TmcClassFinal.trigger	62.0	deploy	2:15 classes are by default final
+TmcClassFinal.trigger	67.0	deploy	2:15 classes are by default final
+TmcClassFinal.trigger	68.0	deploy	2:15 classes are by default final
+TmcClassImplMissing.trigger	50.0	deploy	2:9 Class TmcClassImplMissing.Box must implement the method: void System.Queueable.execute(System.QueueableContext)
+TmcClassImplMissing.trigger	62.0	deploy	2:9 Class TmcClassImplMissing.Box must implement the method: void System.Queueable.execute(System.QueueableContext)
+TmcClassImplMissing.trigger	67.0	deploy	2:9 Class TmcClassImplMissing.Box must implement the method: void System.Queueable.execute(System.QueueableContext)
+TmcClassImplMissing.trigger	68.0	deploy	2:9 Class TmcClassImplMissing.Box must implement the method: void System.Queueable.execute(System.QueueableContext)
+TmcClassImplPrivate.trigger	50.0	deploy	2:37 TmcClassImplPrivate.Box: Overriding implementations of global or public interface methods must be global or public: void TmcClassImplPrivate.Say.f()
+TmcClassImplPrivate.trigger	62.0	deploy	2:37 TmcClassImplPrivate.Box: Overriding implementations of global or public interface methods must be global or public: void TmcClassImplPrivate.Say.f()
+TmcClassImplPrivate.trigger	67.0	deploy	2:37 TmcClassImplPrivate.Box: Overriding implementations of global or public interface methods must be global or public: void TmcClassImplPrivate.Say.f()
+TmcClassImplPrivate.trigger	68.0	deploy	2:37 TmcClassImplPrivate.Box: Overriding implementations of global or public interface methods must be global or public: void TmcClassImplPrivate.Say.f()
+TmcClassInBlock.trigger	50.0	deploy	2:15 Missing '}' at 'class'
+TmcClassInBlock.trigger	62.0	deploy	2:15 Missing '}' at 'class'
+TmcClassInBlock.trigger	67.0	deploy	2:15 Missing '}' at 'class'
+TmcClassInBlock.trigger	68.0	deploy	2:15 Missing '}' at 'class'
+TmcClassInMethod.trigger	50.0	deploy	2:8 Unexpected token 'f'.
+TmcClassInMethod.trigger	62.0	deploy	2:8 Unexpected token 'f'.
+TmcClassInMethod.trigger	67.0	deploy	2:8 Unexpected token 'f'.
+TmcClassInMethod.trigger	68.0	deploy	2:8 Unexpected token 'f'.
+TmcClassJson.trigger	50.0	deploy	compiled
+TmcClassJson.trigger	62.0	deploy	compiled
+TmcClassJson.trigger	67.0	deploy	compiled
+TmcClassJson.trigger	68.0	deploy	compiled
+TmcClassNested.trigger	50.0	deploy	2:15 Inner types are not allowed to have inner types
+TmcClassNested.trigger	62.0	deploy	2:15 Inner types are not allowed to have inner types
+TmcClassNested.trigger	67.0	deploy	2:15 Inner types are not allowed to have inner types
+TmcClassNested.trigger	68.0	deploy	2:15 Inner types are not allowed to have inner types
+TmcClassOutside.trigger	50.0	deploy	2:3 Invalid type: TmcEnumUse.Level
+TmcClassOutside.trigger	62.0	deploy	2:3 Invalid type: TmcEnumUse.Level
+TmcClassOutside.trigger	67.0	deploy	2:3 Invalid type: TmcEnumUse.Level
+TmcClassOutside.trigger	68.0	deploy	2:3 Invalid type: TmcEnumUse.Level
+TmcClassPrivate.trigger	50.0	deploy	compiled
+TmcClassPrivate.trigger	62.0	deploy	compiled
+TmcClassPrivate.trigger	67.0	deploy	compiled
+TmcClassPrivate.trigger	68.0	deploy	compiled
+TmcClassPrivateMember.trigger	50.0	deploy	compiled
+TmcClassPrivateMember.trigger	62.0	deploy	compiled
+TmcClassPrivateMember.trigger	67.0	deploy	compiled
+TmcClassPrivateMember.trigger	68.0	deploy	compiled
+TmcClassProtected.trigger	50.0	deploy	2:19 protected is not allowed on classes
+TmcClassProtected.trigger	62.0	deploy	2:19 protected is not allowed on classes
+TmcClassProtected.trigger	67.0	deploy	2:19 protected is not allowed on classes
+TmcClassProtected.trigger	68.0	deploy	2:19 protected is not allowed on classes
+TmcClassReadsStatic.trigger	50.0	deploy	compiled
+TmcClassReadsStatic.trigger	62.0	deploy	compiled
+TmcClassReadsStatic.trigger	67.0	deploy	compiled
+TmcClassReadsStatic.trigger	68.0	deploy	compiled
+TmcClassReadsTop.trigger	50.0	deploy	compiled
+TmcClassReadsTop.trigger	62.0	deploy	compiled
+TmcClassReadsTop.trigger	67.0	deploy	compiled
+TmcClassReadsTop.trigger	68.0	deploy	compiled
+TmcClassReadsTrigger.trigger	50.0	deploy	compiled
+TmcClassReadsTrigger.trigger	62.0	deploy	compiled
+TmcClassReadsTrigger.trigger	67.0	deploy	compiled
+TmcClassReadsTrigger.trigger	68.0	deploy	compiled
+TmcClassReadsTriggerTyped.trigger	50.0	deploy	compiled
+TmcClassReadsTriggerTyped.trigger	62.0	deploy	compiled
+TmcClassReadsTriggerTyped.trigger	67.0	deploy	compiled
+TmcClassReadsTriggerTyped.trigger	68.0	deploy	compiled
+TmcClassSelf.trigger	50.0	deploy	compiled
+TmcClassSelf.trigger	62.0	deploy	compiled
+TmcClassSelf.trigger	67.0	deploy	compiled
+TmcClassSelf.trigger	68.0	deploy	compiled
+TmcClassSelfNew.trigger	50.0	deploy	2:14 Invalid type: TmcClassSelfNew
+TmcClassSelfNew.trigger	62.0	deploy	2:14 Invalid type: TmcClassSelfNew
+TmcClassSelfNew.trigger	67.0	deploy	2:14 Invalid type: TmcClassSelfNew
+TmcClassSelfNew.trigger	68.0	deploy	2:14 Invalid type: TmcClassSelfNew
+TmcClassSelfQual.trigger	50.0	deploy	2:17 Invalid type: TmcClassSelfQual.Box
+TmcClassSelfQual.trigger	62.0	deploy	2:17 Invalid type: TmcClassSelfQual.Box
+TmcClassSelfQual.trigger	67.0	deploy	2:17 Invalid type: TmcClassSelfQual.Box
+TmcClassSelfQual.trigger	68.0	deploy	2:17 Invalid type: TmcClassSelfQual.Box
+TmcClassSelfType.trigger	50.0	deploy	2:3 Invalid type: TmcClassSelfType
+TmcClassSelfType.trigger	62.0	deploy	2:3 Invalid type: TmcClassSelfType
+TmcClassSelfType.trigger	67.0	deploy	2:3 Invalid type: TmcClassSelfType
+TmcClassSelfType.trigger	68.0	deploy	2:3 Invalid type: TmcClassSelfType
+TmcClassSemicolon.trigger	50.0	deploy	2:16 Extra '}', at ';'.
+TmcClassSemicolon.trigger	62.0	deploy	2:16 Extra '}', at ';'.
+TmcClassSemicolon.trigger	67.0	deploy	2:16 Extra '}', at ';'.
+TmcClassSemicolon.trigger	68.0	deploy	2:16 Extra '}', at ';'.
+TmcClassSharing.trigger	50.0	deploy	compiled
+TmcClassSharing.trigger	62.0	deploy	compiled
+TmcClassSharing.trigger	67.0	deploy	compiled
+TmcClassSharing.trigger	68.0	deploy	compiled
+TmcClassStatic.trigger	50.0	deploy	2:16 static is not allowed on classes
+TmcClassStatic.trigger	62.0	deploy	2:16 static is not allowed on classes
+TmcClassStatic.trigger	67.0	deploy	2:16 static is not allowed on classes
+TmcClassStatic.trigger	68.0	deploy	2:16 static is not allowed on classes
+TmcClassStaticMethod.trigger	50.0	deploy	2:27 static can only be used on methods of a top level type
+TmcClassStaticMethod.trigger	62.0	deploy	2:27 static can only be used on methods of a top level type
+TmcClassStaticMethod.trigger	67.0	deploy	2:27 static can only be used on methods of a top level type
+TmcClassStaticMethod.trigger	68.0	deploy	2:27 static can only be used on methods of a top level type
+TmcClassStaticVar.trigger	50.0	deploy	2:30 static can only be used on fields of a top level type
+TmcClassStaticVar.trigger	62.0	deploy	2:30 static can only be used on fields of a top level type
+TmcClassStaticVar.trigger	67.0	deploy	2:30 static can only be used on fields of a top level type
+TmcClassStaticVar.trigger	68.0	deploy	2:30 static can only be used on fields of a top level type
+TmcClassTest.trigger	50.0	deploy	2:17 IsTest can only be used on a top level type
+TmcClassTest.trigger	62.0	deploy	2:17 IsTest can only be used on a top level type
+TmcClassTest.trigger	67.0	deploy	2:17 IsTest can only be used on a top level type
+TmcClassTest.trigger	68.0	deploy	2:17 IsTest can only be used on a top level type
+TmcClassVarName.trigger	50.0	deploy	compiled
+TmcClassVarName.trigger	62.0	deploy	compiled
+TmcClassVarName.trigger	67.0	deploy	compiled
+TmcClassVarName.trigger	68.0	deploy	compiled
+TmcClassVirtual.trigger	50.0	deploy	compiled
+TmcClassVirtual.trigger	62.0	deploy	compiled
+TmcClassVirtual.trigger	67.0	deploy	compiled
+TmcClassVirtual.trigger	68.0	deploy	compiled
+TmcClassVisible.trigger	50.0	deploy	compiled
+TmcClassVisible.trigger	62.0	deploy	compiled
+TmcClassVisible.trigger	67.0	deploy	compiled
+TmcClassVisible.trigger	68.0	deploy	compiled
+TmcClassWritesTop.trigger	50.0	deploy	compiled
+TmcClassWritesTop.trigger	62.0	deploy	compiled
+TmcClassWritesTop.trigger	67.0	deploy	compiled
+TmcClassWritesTop.trigger	68.0	deploy	compiled
+TmcComments.trigger	50.0	deploy	compiled
+TmcComments.trigger	62.0	deploy	compiled
+TmcComments.trigger	67.0	deploy	compiled
+TmcComments.trigger	68.0	deploy	compiled
+TmcConstLocal.trigger	50.0	deploy	compiled
+TmcConstLocal.trigger	62.0	deploy	compiled
+TmcConstLocal.trigger	67.0	deploy	compiled
+TmcConstLocal.trigger	68.0	deploy	compiled
+TmcConstMethod.trigger	50.0	deploy	2:30 Final members can only be assigned in their declaration, init blocks, or constructors: a
+TmcConstMethod.trigger	62.0	deploy	2:30 Final members can only be assigned in their declaration, init blocks, or constructors: a
+TmcConstMethod.trigger	67.0	deploy	2:30 Final members can only be assigned in their declaration, init blocks, or constructors: a
+TmcConstMethod.trigger	68.0	deploy	2:30 Final members can only be assigned in their declaration, init blocks, or constructors: a
+TmcConstMissing.trigger	50.0	deploy	compiled
+TmcConstMissing.trigger	62.0	deploy	compiled
+TmcConstMissing.trigger	67.0	deploy	compiled
+TmcConstMissing.trigger	68.0	deploy	compiled
+TmcEnumPublic.trigger	50.0	deploy	compiled
+TmcEnumPublic.trigger	62.0	deploy	compiled
+TmcEnumPublic.trigger	67.0	deploy	compiled
+TmcEnumPublic.trigger	68.0	deploy	compiled
+TmcEnumUse.trigger	50.0	deploy	compiled
+TmcEnumUse.trigger	62.0	deploy	compiled
+TmcEnumUse.trigger	67.0	deploy	compiled
+TmcEnumUse.trigger	68.0	deploy	compiled
+TmcExprStatement.trigger	50.0	deploy	2:29 Expression cannot be a statement.
+TmcExprStatement.trigger	62.0	deploy	2:29 Expression cannot be a statement.
+TmcExprStatement.trigger	67.0	deploy	2:29 Expression cannot be a statement.
+TmcExprStatement.trigger	68.0	deploy	2:29 Expression cannot be a statement.
+TmcFutureNonStatic.trigger	50.0	deploy	compiled
+TmcFutureNonStatic.trigger	62.0	deploy	compiled
+TmcFutureNonStatic.trigger	67.0	deploy	compiled
+TmcFutureNonStatic.trigger	68.0	deploy	compiled
+TmcFutureParam.trigger	50.0	deploy	2:23 Future methods do not support parameter type of Account
+TmcFutureParam.trigger	62.0	deploy	2:23 Future methods do not support parameter type of Account
+TmcFutureParam.trigger	67.0	deploy	2:23 Future methods do not support parameter type of Account
+TmcFutureParam.trigger	68.0	deploy	2:23 Future methods do not support parameter type of Account
+TmcFutureReturns.trigger	50.0	deploy	2:26 Future methods do not support return type of Integer
+TmcFutureReturns.trigger	62.0	deploy	2:26 Future methods do not support return type of Integer
+TmcFutureReturns.trigger	67.0	deploy	2:26 Future methods do not support return type of Integer
+TmcFutureReturns.trigger	68.0	deploy	2:26 Future methods do not support return type of Integer
+TmcFwdBind.trigger	50.0	deploy	2:59 Illegal forward reference: b
+TmcFwdBind.trigger	62.0	deploy	2:59 Illegal forward reference: b
+TmcFwdBind.trigger	67.0	deploy	2:59 Illegal forward reference: b
+TmcFwdBind.trigger	68.0	deploy	2:59 Illegal forward reference: b
+TmcFwdBlock.trigger	50.0	deploy	2:26 Illegal forward reference: b
+TmcFwdBlock.trigger	62.0	deploy	2:26 Illegal forward reference: b
+TmcFwdBlock.trigger	67.0	deploy	2:26 Illegal forward reference: b
+TmcFwdBlock.trigger	68.0	deploy	2:26 Illegal forward reference: b
+TmcFwdCallArg.trigger	50.0	deploy	2:16 Illegal forward reference: b
+TmcFwdCallArg.trigger	62.0	deploy	2:16 Illegal forward reference: b
+TmcFwdCallArg.trigger	67.0	deploy	2:16 Illegal forward reference: b
+TmcFwdCallArg.trigger	68.0	deploy	2:16 Illegal forward reference: b
+TmcFwdField.trigger	50.0	deploy	2:14 Illegal forward reference: r
+TmcFwdField.trigger	62.0	deploy	2:14 Illegal forward reference: r
+TmcFwdField.trigger	67.0	deploy	2:14 Illegal forward reference: r
+TmcFwdField.trigger	68.0	deploy	2:14 Illegal forward reference: r
+TmcFwdLoop.trigger	50.0	deploy	2:27 Illegal forward reference: n
+TmcFwdLoop.trigger	62.0	deploy	2:27 Illegal forward reference: n
+TmcFwdLoop.trigger	67.0	deploy	2:27 Illegal forward reference: n
+TmcFwdLoop.trigger	68.0	deploy	2:27 Illegal forward reference: n
+TmcFwdMethodStatic.trigger	50.0	deploy	compiled
+TmcFwdMethodStatic.trigger	62.0	deploy	compiled
+TmcFwdMethodStatic.trigger	67.0	deploy	compiled
+TmcFwdMethodStatic.trigger	68.0	deploy	compiled
+TmcFwdSelf.trigger	50.0	deploy	2:15 Illegal forward reference: a
+TmcFwdSelf.trigger	62.0	deploy	2:15 Illegal forward reference: a
+TmcFwdSelf.trigger	67.0	deploy	2:15 Illegal forward reference: a
+TmcFwdSelf.trigger	68.0	deploy	2:15 Illegal forward reference: a
+TmcFwdStatic.trigger	50.0	deploy	2:14 Illegal forward reference: b
+TmcFwdStatic.trigger	62.0	deploy	2:14 Illegal forward reference: b
+TmcFwdStatic.trigger	67.0	deploy	2:14 Illegal forward reference: b
+TmcFwdStatic.trigger	68.0	deploy	2:14 Illegal forward reference: b
+TmcFwdWrite.trigger	50.0	deploy	2:3 Illegal forward reference: b
+TmcFwdWrite.trigger	62.0	deploy	2:3 Illegal forward reference: b
+TmcFwdWrite.trigger	67.0	deploy	2:3 Illegal forward reference: b
+TmcFwdWrite.trigger	68.0	deploy	2:3 Illegal forward reference: b
+TmcMissingLoop.trigger	50.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissingLoop.trigger	62.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissingLoop.trigger	67.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissingLoop.trigger	68.0	deploy	2:11 Missing return statement required return type: Integer
+TmcMissingSwitch.trigger	50.0	deploy	compiled
+TmcMissingSwitch.trigger	62.0	deploy	compiled
+TmcMissingSwitch.trigger	67.0	deploy	compiled
+TmcMissingSwitch.trigger	68.0	deploy	compiled
+TmcMissingTry.trigger	50.0	deploy	compiled
+TmcMissingTry.trigger	62.0	deploy	compiled
+TmcMissingTry.trigger	67.0	deploy	compiled
+TmcMissingTry.trigger	68.0	deploy	compiled
+TmcMissingTryThrow.trigger	50.0	deploy	compiled
+TmcMissingTryThrow.trigger	62.0	deploy	compiled
+TmcMissingTryThrow.trigger	67.0	deploy	compiled
+TmcMissingTryThrow.trigger	68.0	deploy	compiled
+TmcModAbstractPublic.trigger	50.0	deploy	2:24 static methods cannot be abstract
+TmcModAbstractPublic.trigger	62.0	deploy	2:24 static methods cannot be abstract
+TmcModAbstractPublic.trigger	67.0	deploy	2:24 static methods cannot be abstract
+TmcModAbstractPublic.trigger	68.0	deploy	2:24 static methods cannot be abstract
+TmcModOverridePublic.trigger	50.0	deploy	2:26 static methods cannot be override
+TmcModOverridePublic.trigger	62.0	deploy	2:26 static methods cannot be override
+TmcModOverridePublic.trigger	67.0	deploy	2:26 static methods cannot be override
+TmcModOverridePublic.trigger	68.0	deploy	2:26 static methods cannot be override
+TmcModVirtualPublic.trigger	50.0	deploy	2:23 virtual is not allowed in triggers
+TmcModVirtualPublic.trigger	62.0	deploy	2:23 virtual is not allowed in triggers
+TmcModVirtualPublic.trigger	67.0	deploy	2:23 virtual is not allowed in triggers
+TmcModVirtualPublic.trigger	68.0	deploy	2:23 virtual is not allowed in triggers
+TmcNameEquals.trigger	50.0	deploy	compiled
+TmcNameEquals.trigger	62.0	deploy	compiled
+TmcNameEquals.trigger	67.0	deploy	compiled
+TmcNameEquals.trigger	68.0	deploy	compiled
+TmcNameToString.trigger	50.0	deploy	compiled
+TmcNameToString.trigger	62.0	deploy	compiled
+TmcNameToString.trigger	67.0	deploy	compiled
+TmcNameToString.trigger	68.0	deploy	compiled
+TmcNameTypeMethod.trigger	50.0	deploy	compiled
+TmcNameTypeMethod.trigger	62.0	deploy	compiled
+TmcNameTypeMethod.trigger	67.0	deploy	compiled
+TmcNameTypeMethod.trigger	68.0	deploy	compiled
+TmcNameVarSystem.trigger	50.0	deploy	2:10 Identifier name is reserved: System
+TmcNameVarSystem.trigger	62.0	deploy	2:10 Identifier name is reserved: System
+TmcNameVarSystem.trigger	67.0	deploy	2:10 Identifier name is reserved: System
+TmcNameVarSystem.trigger	68.0	deploy	2:10 Identifier name is reserved: System
+TmcNameVarTrigger.trigger	50.0	deploy	2:10 Unexpected token 'Trigger'.
+TmcNameVarTrigger.trigger	62.0	deploy	2:10 Unexpected token 'Trigger'.
+TmcNameVarTrigger.trigger	67.0	deploy	2:10 Unexpected token 'Trigger'.
+TmcNameVarTrigger.trigger	68.0	deploy	2:10 Unexpected token 'Trigger'.
+TmcNestCatch.trigger	50.0	deploy	compiled
+TmcNestCatch.trigger	62.0	deploy	compiled
+TmcNestCatch.trigger	67.0	deploy	compiled
+TmcNestCatch.trigger	68.0	deploy	compiled
+TmcNestCatchMethod.trigger	50.0	deploy	2:67 Duplicate variable: e
+TmcNestCatchMethod.trigger	62.0	deploy	2:67 Duplicate variable: e
+TmcNestCatchMethod.trigger	67.0	deploy	2:67 Duplicate variable: e
+TmcNestCatchMethod.trigger	68.0	deploy	2:67 Duplicate variable: e
+TmcNestDup.trigger	50.0	deploy	2:44 Duplicate variable: a
+TmcNestDup.trigger	62.0	deploy	2:44 Duplicate variable: a
+TmcNestDup.trigger	67.0	deploy	2:44 Duplicate variable: a
+TmcNestDup.trigger	68.0	deploy	2:44 Duplicate variable: a
+TmcNestEach.trigger	50.0	deploy	compiled
+TmcNestEach.trigger	62.0	deploy	compiled
+TmcNestEach.trigger	67.0	deploy	compiled
+TmcNestEach.trigger	68.0	deploy	compiled
+TmcNestLoopAfterInMethod.trigger	50.0	deploy	compiled
+TmcNestLoopAfterInMethod.trigger	62.0	deploy	compiled
+TmcNestLoopAfterInMethod.trigger	67.0	deploy	compiled
+TmcNestLoopAfterInMethod.trigger	68.0	deploy	compiled
+TmcNestLoopDup.trigger	50.0	deploy	2:45 Duplicate variable: i
+TmcNestLoopDup.trigger	62.0	deploy	2:45 Duplicate variable: i
+TmcNestLoopDup.trigger	67.0	deploy	2:45 Duplicate variable: i
+TmcNestLoopDup.trigger	68.0	deploy	2:45 Duplicate variable: i
+TmcNestLoopInMethod.trigger	50.0	deploy	2:38 Duplicate variable: i
+TmcNestLoopInMethod.trigger	62.0	deploy	2:38 Duplicate variable: i
+TmcNestLoopInMethod.trigger	67.0	deploy	2:38 Duplicate variable: i
+TmcNestLoopInMethod.trigger	68.0	deploy	2:38 Duplicate variable: i
+TmcNestSiblings.trigger	50.0	deploy	compiled
+TmcNestSiblings.trigger	62.0	deploy	compiled
+TmcNestSiblings.trigger	67.0	deploy	compiled
+TmcNestSiblings.trigger	68.0	deploy	compiled
+TmcNestSwitch.trigger	50.0	deploy	compiled
+TmcNestSwitch.trigger	62.0	deploy	compiled
+TmcNestSwitch.trigger	67.0	deploy	compiled
+TmcNestSwitch.trigger	68.0	deploy	compiled
+TmcNewLines.trigger	50.0	deploy	compiled
+TmcNewLines.trigger	62.0	deploy	compiled
+TmcNewLines.trigger	67.0	deploy	compiled
+TmcNewLines.trigger	68.0	deploy	compiled
+TmcOutsideHost.trigger	50.0	deploy	compiled
+TmcOutsideHost.trigger	62.0	deploy	compiled
+TmcOutsideHost.trigger	67.0	deploy	compiled
+TmcOutsideHost.trigger	68.0	deploy	compiled
+TmcOverStaticInst.trigger	50.0	deploy	compiled
+TmcOverStaticInst.trigger	62.0	deploy	compiled
+TmcOverStaticInst.trigger	67.0	deploy	compiled
+TmcOverStaticInst.trigger	68.0	deploy	compiled
+TmcPropBadReturn.trigger	50.0	deploy	2:20 Illegal conversion from Integer to String
+TmcPropBadReturn.trigger	62.0	deploy	2:20 Illegal conversion from Integer to String
+TmcPropBadReturn.trigger	67.0	deploy	2:20 Illegal conversion from Integer to String
+TmcPropBadReturn.trigger	68.0	deploy	2:20 Illegal conversion from Integer to String
+TmcPropBlock.trigger	50.0	deploy	2:22 Missing ';' at 'p'
+TmcPropBlock.trigger	62.0	deploy	2:22 Missing ';' at 'p'
+TmcPropBlock.trigger	67.0	deploy	2:22 Missing ';' at 'p'
+TmcPropBlock.trigger	68.0	deploy	2:22 Missing ';' at 'p'
+TmcPropDupMethodVar.trigger	50.0	deploy	compiled
+TmcPropDupMethodVar.trigger	62.0	deploy	compiled
+TmcPropDupMethodVar.trigger	67.0	deploy	compiled
+TmcPropDupMethodVar.trigger	68.0	deploy	compiled
+TmcPropDupVar.trigger	50.0	deploy	2:20 Duplicate field: p
+TmcPropDupVar.trigger	62.0	deploy	2:20 Duplicate field: p
+TmcPropDupVar.trigger	67.0	deploy	2:20 Duplicate field: p
+TmcPropDupVar.trigger	68.0	deploy	2:20 Duplicate field: p
+TmcPropEmpty.trigger	50.0	deploy	2:10 Unexpected token 'p'.
+TmcPropEmpty.trigger	62.0	deploy	2:10 Unexpected token 'p'.
+TmcPropEmpty.trigger	67.0	deploy	2:10 Unexpected token 'p'.
+TmcPropEmpty.trigger	68.0	deploy	2:10 Unexpected token 'p'.
+TmcPropFinal.trigger	50.0	deploy	compiled
+TmcPropFinal.trigger	62.0	deploy	compiled
+TmcPropFinal.trigger	67.0	deploy	compiled
+TmcPropFinal.trigger	68.0	deploy	compiled
+TmcPropGetOnly.trigger	50.0	deploy	compiled
+TmcPropGetOnly.trigger	62.0	deploy	compiled
+TmcPropGetOnly.trigger	67.0	deploy	compiled
+TmcPropGetOnly.trigger	68.0	deploy	compiled
+TmcPropInit.trigger	50.0	deploy	2:26 Expecting '}' but was: '='
+TmcPropInit.trigger	62.0	deploy	2:26 Expecting '}' but was: '='
+TmcPropInit.trigger	67.0	deploy	2:26 Expecting '}' but was: '='
+TmcPropInit.trigger	68.0	deploy	2:26 Expecting '}' but was: '='
+TmcPropNoReturn.trigger	50.0	deploy	2:10 Missing return statement required return type: String
+TmcPropNoReturn.trigger	62.0	deploy	2:10 Missing return statement required return type: String
+TmcPropNoReturn.trigger	67.0	deploy	2:10 Missing return statement required return type: String
+TmcPropNoReturn.trigger	68.0	deploy	2:10 Missing return statement required return type: String
+TmcPropPrivateSet.trigger	50.0	deploy	compiled
+TmcPropPrivateSet.trigger	62.0	deploy	compiled
+TmcPropPrivateSet.trigger	67.0	deploy	compiled
+TmcPropPrivateSet.trigger	68.0	deploy	compiled
+TmcPropReadBefore.trigger	50.0	deploy	2:14 Illegal forward reference: p
+TmcPropReadBefore.trigger	62.0	deploy	2:14 Illegal forward reference: p
+TmcPropReadBefore.trigger	67.0	deploy	2:14 Illegal forward reference: p
+TmcPropReadBefore.trigger	68.0	deploy	2:14 Illegal forward reference: p
+TmcPropSetOnly.trigger	50.0	deploy	2:32 Variable is not visible: TmcPropSetOnly.p
+TmcPropSetOnly.trigger	62.0	deploy	2:32 Variable is not visible: TmcPropSetOnly.p
+TmcPropSetOnly.trigger	67.0	deploy	2:32 Variable is not visible: TmcPropSetOnly.p
+TmcPropSetOnly.trigger	68.0	deploy	2:32 Variable is not visible: TmcPropSetOnly.p
+TmcRemotePublic.trigger	50.0	deploy	compiled
+TmcRemotePublic.trigger	62.0	deploy	compiled
+TmcRemotePublic.trigger	67.0	deploy	compiled
+TmcRemotePublic.trigger	68.0	deploy	compiled
+TmcReturnMethodAfter.trigger	50.0	deploy	compiled
+TmcReturnMethodAfter.trigger	62.0	deploy	compiled
+TmcReturnMethodAfter.trigger	67.0	deploy	compiled
+TmcReturnMethodAfter.trigger	68.0	deploy	compiled
+TmcReturnThen.trigger	50.0	deploy	compiled
+TmcReturnThen.trigger	62.0	deploy	compiled
+TmcReturnThen.trigger	67.0	deploy	compiled
+TmcReturnThen.trigger	68.0	deploy	compiled
+TmcSelfVar.trigger	50.0	deploy	2:37 Variable does not exist: TmcSelfVar
+TmcSelfVar.trigger	62.0	deploy	2:37 Variable does not exist: TmcSelfVar
+TmcSelfVar.trigger	67.0	deploy	2:37 Variable does not exist: TmcSelfVar
+TmcSelfVar.trigger	68.0	deploy	2:37 Variable does not exist: TmcSelfVar
+TmcThisField.trigger	50.0	deploy	compiled
+TmcThisField.trigger	62.0	deploy	compiled
+TmcThisField.trigger	67.0	deploy	compiled
+TmcThisField.trigger	68.0	deploy	compiled
+TmcThisFieldMethod.trigger	50.0	deploy	2:24 This cannot be referenced in a static context
+TmcThisFieldMethod.trigger	62.0	deploy	2:24 This cannot be referenced in a static context
+TmcThisFieldMethod.trigger	67.0	deploy	2:24 This cannot be referenced in a static context
+TmcThisFieldMethod.trigger	68.0	deploy	2:24 This cannot be referenced in a static context
+TmcThisTop.trigger	50.0	deploy	compiled
+TmcThisTop.trigger	62.0	deploy	compiled
+TmcThisTop.trigger	67.0	deploy	compiled
+TmcThisTop.trigger	68.0	deploy	compiled
+TmcThrowThen.trigger	50.0	deploy	compiled
+TmcThrowThen.trigger	62.0	deploy	compiled
+TmcThrowThen.trigger	67.0	deploy	compiled
+TmcThrowThen.trigger	68.0	deploy	compiled
+TmcUnusedTrigger.trigger	50.0	deploy	compiled
+TmcUnusedTrigger.trigger	62.0	deploy	compiled
+TmcUnusedTrigger.trigger	67.0	deploy	compiled
+TmcUnusedTrigger.trigger	68.0	deploy	compiled
+TmcVoidReturnCall.trigger	50.0	deploy	2:27 Void method must not return a value
+TmcVoidReturnCall.trigger	62.0	deploy	2:27 Void method must not return a value
+TmcVoidReturnCall.trigger	67.0	deploy	2:27 Void method must not return a value
+TmcVoidReturnCall.trigger	68.0	deploy	2:27 Void method must not return a value
+TmkMethod.cls	50.0	deploy	1:37 Variable does not exist: TmcOutsideHost
+TmkMethod.cls	62.0	deploy	1:37 Variable does not exist: TmcOutsideHost
+TmkMethod.cls	67.0	deploy	1:37 Variable does not exist: TmcOutsideHost
+TmkMethod.cls	68.0	deploy	1:37 Variable does not exist: TmcOutsideHost
+TmkPlain.cls	50.0	deploy	1:25 Invalid type: Box
+TmkPlain.cls	62.0	deploy	1:25 Invalid type: Box
+TmkPlain.cls	67.0	deploy	1:25 Invalid type: Box
+TmkPlain.cls	68.0	deploy	1:25 Invalid type: Box
+TmkTest.cls	50.0	deploy	1:59 Variable does not exist: TmcOutsideHost
+TmkTest.cls	62.0	deploy	1:59 Variable does not exist: TmcOutsideHost
+TmkTest.cls	67.0	deploy	1:59 Variable does not exist: TmcOutsideHost
+TmkTest.cls	68.0	deploy	1:59 Variable does not exist: TmcOutsideHost
+TmkTrig.cls	50.0	deploy	1:24 Invalid type: TmcOutsideHost
+TmkTrig.cls	62.0	deploy	1:24 Invalid type: TmcOutsideHost
+TmkTrig.cls	67.0	deploy	1:24 Invalid type: TmcOutsideHost
+TmkTrig.cls	68.0	deploy	1:24 Invalid type: TmcOutsideHost
+TmkType.cls	50.0	deploy	1:24 Invalid type: TmcOutsideHost.Box
+TmkType.cls	62.0	deploy	1:24 Invalid type: TmcOutsideHost.Box
+TmkType.cls	67.0	deploy	1:24 Invalid type: TmcOutsideHost.Box
+TmkType.cls	68.0	deploy	1:24 Invalid type: TmcOutsideHost.Box
+TmkVar.cls	50.0	deploy	1:34 Variable does not exist: TmcOutsideHost
+TmkVar.cls	62.0	deploy	1:34 Variable does not exist: TmcOutsideHost
+TmkVar.cls	67.0	deploy	1:34 Variable does not exist: TmcOutsideHost
+TmkVar.cls	68.0	deploy	1:34 Variable does not exist: TmcOutsideHost

@@ -175,7 +175,7 @@ func TestApexCursorFetchQueryAccounting(t *testing.T) {
 	machine.limits.ApexCursorRows = 1 // Already charged at creation.
 	for i := 1; i <= 2; i++ {
 		page, _, _, handled, err := machine.databaseCursorFetch(cursor, "fetch", []Value{Int(0), Int(1)}, false)
-		if err != nil || !handled || len(page.List) != 1 {
+		if err != nil || !handled || len(page.Coll.GetList()) != 1 {
 			t.Fatalf("fetch %d: %v", i, err)
 		}
 		if machine.limits.Queries != i || machine.limits.QueryRows != i || machine.limits.ApexCursorRows != 1 || machine.limits.FetchCallsOnApexCursor != i {
@@ -209,7 +209,7 @@ func TestApexCursorFetchEnforcesQueryBudgets(t *testing.T) {
 					if !errors.As(err, &runtimeErr) || runtimeErr.Type != "System.LimitException" || page.Kind != ValueNull {
 						t.Fatalf("strict budget: %v, %+v", err, page)
 					}
-				} else if err != nil || len(page.List) != 1 {
+				} else if err != nil || len(page.Coll.GetList()) != 1 {
 					t.Fatalf("permissive budget: %v, %+v", err, page)
 				}
 				if len(machine.limitViolations) != 1 || machine.limitViolations[0] != (LimitViolation{Name: budget, Used: 1, Limit: 0}) {

@@ -228,8 +228,8 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 		accessLevel = args[3]
 	}
 	idListInput := false
-	if args[0].Kind == ValueList && len(args[0].List) > 0 {
-		first := args[0].List[0]
+	if args[0].Kind == ValueList && len(args[0].Coll.GetList()) > 0 {
+		first := args[0].Coll.GetList()[0]
 		idListInput = first.Kind == ValueString || first.Kind == ValueObject && strings.EqualFold(first.Type, "Id")
 	}
 	explicitAllOrNoneIDList := idListInput && len(args) == 3 && args[1].Kind == ValueBool
@@ -270,7 +270,7 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 	refusals, remaining := vm.setupInsertRowRefusals(op, args[0], allOrNone, idListInput, dmlMode)
 	if refusals != nil {
 		if err := validateDMLListEntries(args[0]); err != nil {
-			if chargeErr := vm.chargeDMLStatement(len(args[0].List)); chargeErr != nil {
+			if chargeErr := vm.chargeDMLStatement(len(args[0].Coll.GetList())); chargeErr != nil {
 				return Null, chargeErr
 			}
 			return Null, err
@@ -313,10 +313,10 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 		vm.outboundTemplateStockInsertReferences(&dmlOptions)
 	}
 	if refusals != nil {
-		if err := vm.chargeDMLStatement(len(args[0].List)); err != nil {
+		if err := vm.chargeDMLStatement(len(args[0].Coll.GetList())); err != nil {
 			return Null, err
 		}
-		if err := vm.incrementLimit("cpuTime", len(args[0].List)); err != nil {
+		if err := vm.incrementLimit("cpuTime", len(args[0].Coll.GetList())); err != nil {
 			return Null, err
 		}
 		if remaining == 0 {
@@ -610,6 +610,8 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 	if !allOrNone && !isUserModeAccessLevel(accessLevel) {
 		vm.dmlEntryKind = dmlEntryDatabasePartial
 	}
+	args = slices.Clone(args)
+	args[0] = args[0].asOfNow() // The results follow the rows of the call.
 	results, err := vm.applyDMLWithRecordAccess(op, args[0], allOrNone, externalIDField, dmlOptions, result, dmlMode, accessLevelPermissionSetID(accessLevel), 0)
 	vm.runAsRecordAccessCaptured, vm.explicitUserModeDML, vm.dmlEntryKind = savedCaptured, savedExplicit, savedEntry
 	appendDurationTraceLazy(result, "apex.dml."+op, "apex.dml", traceStart, traceDurationSince(traceStartedAt), func() map[string]any {
@@ -743,7 +745,7 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 	if op == "upsert" && ordinaryDatabaseCall && (externalIDField == "" || strings.EqualFold(externalIDField, "Id") || args[0].Kind == ValueList) &&
 		apexversion.AtLeast(vm.currentMethod.APIVersion, 53) && vm.Org != nil && hasDMLFailures(results) {
 		objectTypes := vm.dmlExceptionObjectTypes(args[0])
-		rows := value.List
+		rows := value.Coll.GetList()
 		if value.Kind != ValueList {
 			rows = []Value{value}
 		}
@@ -864,7 +866,7 @@ func (vm *VM) invokeAsyncDMLCallback(op string, callback Value, value Value, res
 	}
 	values := []Value{value}
 	if value.Kind == ValueList {
-		values = value.List
+		values = value.Coll.GetList()
 	}
 	for _, item := range values {
 		if _, err := vm.callMethodWithReceiver(method, callback, []Value{item}, result); err != nil {
@@ -922,7 +924,7 @@ func databaseAsyncLocatorValue(value Value) Value {
 		}
 		return String("local-result:" + strings.ToLower(value.Type))
 	case ValueList:
-		return String(fmt.Sprintf("local-list:%d", len(value.List)))
+		return String(fmt.Sprintf("local-list:%d", len(value.Coll.GetList())))
 	default:
 		return String("local-result")
 	}
@@ -1019,7 +1021,7 @@ func (vm *VM) databaseDMLOptionsForRecords(op string, records, value Value, ordi
 func (vm *VM) accountEmailHeaderInsert(records, options Value) bool {
 	items := []Value{records}
 	if records.Kind == ValueList {
-		items = records.List
+		items = records.Coll.GetList()
 	}
 	if len(items) == 0 {
 		return false
@@ -1052,10 +1054,10 @@ func (vm *VM) accountEmailHeaderInsert(records, options Value) bool {
 // or without the false auto-response flag.
 func (vm *VM) userEmailHeaderInsert(records, options Value) bool {
 	element, _ := collectionElementType(records.Type)
-	if records.Kind != ValueList || !strings.EqualFold(element, "User") || len(records.List) == 0 {
+	if records.Kind != ValueList || !strings.EqualFold(element, "User") || len(records.Coll.GetList()) == 0 {
 		return false
 	}
-	for _, item := range records.List {
+	for _, item := range records.Coll.GetList() {
 		if !vm.isEmailSuppressionUser(item) {
 			return false
 		}
@@ -1106,7 +1108,7 @@ func (vm *VM) taskEmailDMLOptions(records, value Value, allowEnabled bool) (dml.
 	}
 	items := []Value{records}
 	if records.Kind == ValueList {
-		items = records.List
+		items = records.Coll.GetList()
 	}
 	if len(items) == 0 {
 		return unsupported()
@@ -1331,17 +1333,17 @@ func (vm *VM) deleteIDsToSObjects(value Value) (Value, bool) {
 			return record, ok
 		}
 	case ValueList:
-		if len(value.List) == 0 {
+		if len(value.Coll.GetList()) == 0 {
 			return value, false
 		}
 		out := List()
 		out.Type = "List<sObject>"
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			record, ok := vm.deleteIDsToSObjects(item)
 			if !ok || record.Kind != ValueObject {
 				return value, false
 			}
-			out.List = append(out.List, record)
+			out.SetList(append(out.Coll.GetList(), record))
 		}
 		return out, true
 	}
@@ -1441,7 +1443,7 @@ func (vm *VM) executeDatabaseTreeSave(args []Value, result *Result) (Value, erro
 	listInput := args[0].Kind == ValueList
 	roots := []Value{args[0]}
 	if listInput {
-		roots = args[0].List
+		roots = args[0].Coll.GetList()
 	}
 	backup := snapshotRuntimeOrgState(vm.Org)
 	creationBackup := vm.creationCheckpoint()
@@ -1516,7 +1518,7 @@ func (vm *VM) treeSaveOne(root Value, result *Result) (Value, error) {
 		relationship := Object("Database.RelationshipSaveResult")
 		relationship.Fields["relationshipName"] = String(group.relationshipName)
 		relationship.Fields["saveResults"] = List(databaseNestedSaveResults(childResults, nil)...)
-		relationshipResults.List = append(relationshipResults.List, relationship)
+		relationshipResults.SetList(append(relationshipResults.Coll.GetList(), relationship))
 		if hasDMLFailures(childResults) {
 			parent.Fields["success"] = Bool(false)
 		}
@@ -1552,8 +1554,8 @@ func (vm *VM) treeSaveChildGroups(root Value) ([]treeSaveChildGroup, error) {
 		if !ok {
 			continue
 		}
-		children := make([]Value, 0, len(value.List))
-		for _, child := range value.List {
+		children := make([]Value, 0, len(value.Coll.GetList()))
+		for _, child := range value.Coll.GetList() {
 			if child.Kind != ValueObject {
 				return nil, fmt.Errorf("Database.treeSave relationship %s expects sObject children", relationshipName)
 			}
@@ -1656,7 +1658,7 @@ func databaseNestedSaveSuccess(value Value) bool {
 	if !ok || relationships.Kind != ValueList {
 		return true
 	}
-	for _, relationship := range relationships.List {
+	for _, relationship := range relationships.Coll.GetList() {
 		if relationship.Kind != ValueObject {
 			return false
 		}
@@ -1664,7 +1666,7 @@ func databaseNestedSaveSuccess(value Value) bool {
 		if !ok || saveResults.Kind != ValueList {
 			continue
 		}
-		for _, child := range saveResults.List {
+		for _, child := range saveResults.Coll.GetList() {
 			if !databaseNestedSaveSuccess(child) {
 				return false
 			}
@@ -1694,7 +1696,7 @@ func (vm *VM) executeDatabaseConvertLead(args []Value, result *Result) (Value, e
 	listInput := args[0].Kind == ValueList
 	converts := []Value{args[0]}
 	if listInput {
-		converts = args[0].List
+		converts = args[0].Coll.GetList()
 	}
 	var backup storage.OrgState
 	creationBackup := vm.creationCheckpoint()
@@ -1765,15 +1767,15 @@ func (vm *VM) executeApprovalIsLocked(args []Value) (Value, error) {
 	}
 	if value.Kind == ValueList {
 		out := typedMap("Map<Id,Boolean>")
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			record, err := vm.recordFromValue(&item)
 			if err != nil {
 				return Null, err
 			}
 			key := databaseResultIDValue(record.ID)
 			encodedKey := vm.mapKey(key)
-			out.Map[encodedKey] = Bool(vm.isRecordLocked(record.ID))
-			out.MapKeys[encodedKey] = key
+			out.Coll.GetMap()[encodedKey] = Bool(vm.isRecordLocked(record.ID))
+			out.Coll.GetMapKeys()[encodedKey] = key
 		}
 		return out, nil
 	}
@@ -1801,7 +1803,7 @@ func databaseCursorNumRecords(receiver Value, method string, args []Value) (Valu
 	if !ok || records.Kind != ValueList {
 		return Int(0), receiver, false, true, nil
 	}
-	return Int(int64(len(records.List))), receiver, false, true, nil
+	return Int(int64(len(records.Coll.GetList()))), receiver, false, true, nil
 }
 
 func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, deleted bool) (Value, Value, bool, bool, error) {
@@ -1830,12 +1832,12 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 			return Null, receiver, false, true, newExceptionError("InvalidParameterValueException", fmt.Sprintf("Fetch size cannot be a negative value: %d", size))
 		}
 		bound := int(int32(start) + int32(size))
-		if bound > len(records.List) {
+		if bound > len(records.Coll.GetList()) {
 			return Null, receiver, false, true, newExceptionError("InvalidParameterValueException", fmt.Sprintf("Fetch beyond bound detected: %d", bound))
 		}
 		var snapshots []Value
 		if bound >= start {
-			snapshots = records.List[start:bound]
+			snapshots = records.Coll.GetList()[start:bound]
 		}
 		page, err := vm.databaseQueryHandlePage(receiver, snapshots)
 		if err != nil {
@@ -1847,7 +1849,7 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 		if err := vm.incrementLimit("queries", 1); err != nil {
 			return Null, receiver, false, true, err
 		}
-		if err := vm.incrementLimit("queryRows", len(page.List)); err != nil {
+		if err := vm.incrementLimit("queryRows", len(page.Coll.GetList())); err != nil {
 			return Null, receiver, false, true, err
 		}
 		return page, receiver, false, true, nil
@@ -1858,15 +1860,15 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 	if size < 0 {
 		size = 0
 	}
-	if (strings.EqualFold(receiver.Type, "Database.Cursor") || strings.EqualFold(receiver.Type, "Database.PaginationCursor")) && size > 0 && start+size > len(records.List) {
+	if (strings.EqualFold(receiver.Type, "Database.Cursor") || strings.EqualFold(receiver.Type, "Database.PaginationCursor")) && size > 0 && start+size > len(records.Coll.GetList()) {
 		return Null, receiver, false, true, newExceptionError("System.InvalidParameterValueException", fmt.Sprintf("Fetch beyond bound detected: %d", start+size))
 	}
-	if start > len(records.List) {
-		start = len(records.List)
+	if start > len(records.Coll.GetList()) {
+		start = len(records.Coll.GetList())
 	}
 	end := start + size
-	if end > len(records.List) {
-		end = len(records.List)
+	if end > len(records.Coll.GetList()) {
+		end = len(records.Coll.GetList())
 	}
 	var rows []Value
 	deletedRecords := 0
@@ -1882,8 +1884,8 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 		live := make([]Value, 0, size)
 		walkEnd := start
 		var aliases paginationCursorRecordAliases
-		for pos := start; pos < len(records.List); pos++ {
-			if vm.paginationCursorRowDeleted(records.List[pos], &aliases) {
+		for pos := start; pos < len(records.Coll.GetList()); pos++ {
+			if vm.paginationCursorRowDeleted(records.Coll.GetList()[pos], &aliases) {
 				deletedRecords++
 				walkEnd = pos + 1
 				continue
@@ -1891,13 +1893,13 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 			if len(live) >= size {
 				break
 			}
-			live = append(live, records.List[pos])
+			live = append(live, records.Coll.GetList()[pos])
 			walkEnd = pos + 1
 		}
 		rows = live
 		end = walkEnd
 	} else {
-		rows = append([]Value(nil), records.List[start:end]...)
+		rows = append([]Value(nil), records.Coll.GetList()[start:end]...)
 	}
 	page := List(rows...)
 	page.Type = "List<SObject>"
@@ -1914,7 +1916,7 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 		if err := vm.incrementLimit("queries", 1); err != nil {
 			return Null, receiver, false, true, err
 		}
-		if err := vm.incrementLimit("queryRows", len(page.List)); err != nil {
+		if err := vm.incrementLimit("queryRows", len(page.Coll.GetList())); err != nil {
 			return Null, receiver, false, true, err
 		}
 	}
@@ -1925,7 +1927,7 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 		if err := vm.incrementLimit("queries", 1); err != nil {
 			return Null, receiver, false, true, err
 		}
-		if err := vm.incrementLimit("queryRows", len(page.List)); err != nil {
+		if err := vm.incrementLimit("queryRows", len(page.Coll.GetList())); err != nil {
 			return Null, receiver, false, true, err
 		}
 		return page, receiver, false, true, nil
@@ -1933,14 +1935,14 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 	out := Object("Database.CursorFetchResult")
 	out.Fields["records"] = page
 	nextIndex := end
-	if end >= len(records.List) {
+	if end >= len(records.Coll.GetList()) {
 		nextIndex = 0
 	}
 	out.Fields["nextIndex"] = Int(int64(nextIndex))
 	out.Fields["numDeletedRecords"] = Int(int64(deletedRecords))
 	// A completed nonempty page can still have a continuation index
 	// (pagination_cursor_deleted_page/org.tsv).
-	out.Fields["done"] = Bool(len(page.List) > 0 || end >= len(records.List))
+	out.Fields["done"] = Bool(len(page.Coll.GetList()) > 0 || end >= len(records.Coll.GetList()))
 	return out, receiver, false, true, nil
 }
 
@@ -2398,7 +2400,7 @@ func rowDMLException(op string, results []dml.Result, objectTypes []string) erro
 func rowDMLExceptionAt(op string, results []dml.Result, objectTypes []string, rowOffset int) error {
 	err := databaseDMLException(op, results, objectTypes).(*apexThrowError)
 	if rowOffset != 0 {
-		for _, detail := range err.value.Fields["__dmlErrors"].List {
+		for _, detail := range err.value.Fields["__dmlErrors"].Coll.GetList() {
 			detail.Fields["index"] = Int(detail.Fields["index"].Int + int64(rowOffset))
 		}
 	}
@@ -2463,15 +2465,15 @@ func dmlExceptionErrorDetailsForOperation(op string, results []dml.Result, objec
 		}
 		detail.Fields["id"] = databaseResultIDValue(result.ID)
 		detail.Fields["index"] = Int(int64(index))
-		details.List = append(details.List, detail)
+		details.SetList(append(details.Coll.GetList(), detail))
 	}
 	return details
 }
 
 func (vm *VM) dmlExceptionObjectTypes(value Value) []string {
 	if value.Kind == ValueList {
-		objectTypes := make([]string, 0, len(value.List))
-		for _, item := range value.List {
+		objectTypes := make([]string, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			if item.Kind == ValueObject {
 				objectTypes = append(objectTypes, vm.canonicalSObjectValueType(item))
 			} else {
@@ -2548,6 +2550,7 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	if records, ok := vm.deleteIDsToSObjects(duplicateInput); ok {
 		duplicateInput = records
 	}
+	duplicateInput = duplicateInput.asOfNow()
 	duplicates, _, err := vm.recordsFromValue(duplicateInput)
 	if err != nil {
 		return Null, err
@@ -2739,12 +2742,12 @@ func (vm *VM) mergeResultValue(masterID storage.ID, listInput bool, results []dm
 		row.Fields["error"] = String(dmlResult.Error)
 		mergedIDs := List()
 		for _, id := range dmlResult.MergedRecordIDs {
-			mergedIDs.List = append(mergedIDs.List, String(string(id)))
+			mergedIDs.SetList(append(mergedIDs.Coll.GetList(), String(string(id))))
 		}
 		row.Fields["mergedRecordIds"] = mergedIDs
 		updatedRelatedIDs := List()
 		for _, id := range dmlResult.UpdatedRelatedIDs {
-			updatedRelatedIDs.List = append(updatedRelatedIDs.List, String(string(id)))
+			updatedRelatedIDs.SetList(append(updatedRelatedIDs.Coll.GetList(), String(string(id))))
 		}
 		row.Fields["updatedRelatedIds"] = updatedRelatedIDs
 		row.Fields["errors"] = databaseErrorsList(dmlResult, "Database.MergeResult")
@@ -2777,11 +2780,11 @@ func (vm *VM) externalIDFieldName(value Value) (string, error) {
 
 func (vm *VM) populateDMLResultFields(value *Value, results []dml.Result, operation string) {
 	if value.Kind == ValueList {
-		for i := range value.List {
+		for i := range value.Coll.GetList() {
 			if i >= len(results) || !results[i].Success {
 				continue
 			}
-			vm.populateDMLResultFields(&value.List[i], results[i:i+1], operation)
+			vm.populateDMLResultFields(&value.Coll.GetList()[i], results[i:i+1], operation)
 		}
 		return
 	}
@@ -2852,8 +2855,8 @@ func clearDMLResultFields(value *Value, preserveID bool) {
 		return
 	}
 	if value.Kind == ValueList {
-		for i := range value.List {
-			clearDMLResultFields(&value.List[i], preserveID)
+		for i := range value.Coll.GetList() {
+			clearDMLResultFields(&value.Coll.GetList()[i], preserveID)
 		}
 		return
 	}
@@ -3032,7 +3035,7 @@ func (vm *VM) queriedChildInsertFailure(record storage.Record, target *Value) dm
 	}
 	var fields []string
 	for field, value := range target.Fields {
-		if value.Kind == ValueList && len(value.List) != 0 && queriedSObjectFieldsMapIncludes(selected, field) &&
+		if value.Kind == ValueList && len(value.Coll.GetList()) != 0 && queriedSObjectFieldsMapIncludes(selected, field) &&
 			vm.isChildRelationshipField(vm.Org.Objects[record.Object].Definition, field) {
 			fields = append(fields, field)
 		}
@@ -3236,10 +3239,11 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 	}
 	vm.dmlDepth++
 	defer func() { vm.dmlDepth-- }()
+	value = value.asOfNow()
 	if err := validateDMLListEntries(value); err != nil {
 		return nil, err
 	}
-	if value.Kind == ValueList && len(value.List) > 1 {
+	if value.Kind == ValueList && len(value.Coll.GetList()) > 1 {
 		options.ApexMultirowInput = true
 	}
 	// The captured custom-key duplicate behavior is scalar. Keep the list
@@ -3591,7 +3595,8 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 		}
 	}
 	if checkRecordAccess && (op == "update" || op == "delete" || op == "undelete" || op == "upsert") {
-		endShareLookup := vm.beginCaseShareLookup()
+		endCaseShares, endRecordAccess := vm.beginCaseShareLookup(), vm.beginRecordAccessPass()
+		endShareLookup := func() { endCaseShares(); endRecordAccess() }
 		failures := make([]dml.Result, len(records))
 		userID := vm.currentUserID()
 		for i, record := range records {
@@ -6316,13 +6321,13 @@ func (vm *VM) checkMixedDML(operation string, records []storage.Record) error {
 					failures = append(failures, dml.Result{Error: message, StatusCode: "MIXED_DML_OPERATION"})
 				}
 				details := dmlExceptionErrorDetails(failures, nil)
-				for i := range details.List {
-					details.List[i].Fields["index"] = Int(int64(index + i))
+				for i := range details.Coll.GetList() {
+					details.Coll.GetList()[i].Fields["index"] = Int(int64(index + i))
 				}
 				exception.Fields["__dmlErrors"] = details
 			} else if len(records) == 1 || messagingSetupInsert || strings.EqualFold(original, "MessagingChannel") {
 				details := dmlExceptionErrorDetails([]dml.Result{{Error: message, StatusCode: "MIXED_DML_OPERATION"}}, nil)
-				details.List[0].Fields["index"] = Int(int64(index))
+				details.Coll.GetList()[0].Fields["index"] = Int(int64(index))
 				exception.Fields["__dmlErrors"] = details
 			}
 		}
@@ -6821,7 +6826,7 @@ func isUserSetSObjectFieldAlias(value Value, field string) bool {
 		return false
 	}
 	wanted := sObjectRecordFieldAliasKey(field)
-	for _, key := range selected.MapKeys {
+	for _, key := range selected.Coll.GetMapKeys() {
 		if key.Kind == ValueString && sObjectRecordFieldAliasKey(key.Text) == wanted {
 			return true
 		}
@@ -7779,8 +7784,8 @@ func storageValueFromVM(value Value) (storage.Value, error) {
 	case ValueBool:
 		return storage.BooleanValue(value.Bool), nil
 	case ValueList:
-		values := make([]storage.Value, 0, len(value.List))
-		for _, item := range value.List {
+		values := make([]storage.Value, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			converted, err := storageValueFromVM(item)
 			if err != nil {
 				return storage.Value{}, err
@@ -8072,8 +8077,8 @@ func coerceReadSObjectFieldRuntimeValue(receiver, value Value, field storage.Fie
 		// Compound JSON payloads retain their stored map representation. A
 		// schema Address read exposes the platform value and its accessors.
 		address := newSystemAddress()
-		for encoded, component := range value.Map {
-			key, ok := value.MapKeys[encoded]
+		for encoded, component := range value.Coll.GetMap() {
+			key, ok := value.Coll.GetMapKeys()[encoded]
 			if !ok || key.Kind != ValueString {
 				return value
 			}
@@ -8241,14 +8246,14 @@ func soqlLiteral(value Value) string {
 		}
 		return "false"
 	case ValueList:
-		items := make([]string, 0, len(value.List))
-		for _, item := range value.List {
+		items := make([]string, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			items = append(items, soqlLiteral(item))
 		}
 		return "(" + strings.Join(items, ", ") + ")"
 	case ValueSet:
-		items := make([]string, 0, len(value.Set))
-		for _, item := range value.Set {
+		items := make([]string, 0, len(value.Coll.GetSet()))
+		for _, item := range value.Coll.GetSet() {
 			items = append(items, soqlLiteral(item))
 		}
 		return "(" + strings.Join(items, ", ") + ")"
@@ -8924,8 +8929,8 @@ func (vm *VM) defaultAnonymousReadLeadUpdate(op string, value Value) bool {
 		}
 	}
 	selected, queried := value.Fields[sobjectQueriedFieldsField]
-	if !permissionSetFound || !queried || selected.Kind != ValueMap || len(selected.Map) != 3 ||
-		selected.Map[mapKey(String("company"))].Kind != ValueBool || !vm.capturedReadSharingUpdate(op, value, "Lead", "Company", true) {
+	if !permissionSetFound || !queried || selected.Kind != ValueMap || len(selected.Coll.GetMap()) != 3 ||
+		selected.Coll.GetMap()[mapKey(String("company"))].Kind != ValueBool || !vm.capturedReadSharingUpdate(op, value, "Lead", "Company", true) {
 		return false
 	}
 	for _, name := range explicitSObjectFieldNamesInInsertionOrder(value) {
@@ -9018,7 +9023,7 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 		}
 		results := []Value{value}
 		if value.Kind == ValueList {
-			results = value.List
+			results = value.Coll.GetList()
 		}
 		for _, mergeResult := range results {
 			if mergeResult.Kind != ValueObject {
@@ -9166,8 +9171,8 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 		}
 		// The enabled-feature capture also covers a singleton Account list
 		// whose upsert takes the create branch under the read/create profile.
-		if mode == ir.DMLModeDefault && op == "upsert" && externalIDField == "" && value.Kind == ValueList && len(value.List) == 1 && vm.runAsSecureDefaults() && vm.accountPersonAccountsEnabled() && vm.currentUserObjectPermission("Account", "isAccessible") && vm.currentUserObjectPermission("Account", "isCreateable") && !vm.currentUserObjectPermission("Account", "isUpdateable") {
-			record := value.List[0]
+		if mode == ir.DMLModeDefault && op == "upsert" && externalIDField == "" && value.Kind == ValueList && len(value.Coll.GetList()) == 1 && vm.runAsSecureDefaults() && vm.accountPersonAccountsEnabled() && vm.currentUserObjectPermission("Account", "isAccessible") && vm.currentUserObjectPermission("Account", "isCreateable") && !vm.currentUserObjectPermission("Account", "isUpdateable") {
+			record := value.Coll.GetList()[0]
 			if record.Kind == ValueObject && strings.EqualFold(vm.canonicalSObjectValueType(record), "Account") {
 				_, id, hasID := objectFieldValue(record, "Id")
 				if !hasID || id.Kind == ValueNull {
@@ -9223,7 +9228,7 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 		if op == "update" && mode == ir.DMLModeDefault && value.Kind == ValueObject &&
 			(apexversion.Range{Since: 67, Until: 69}).Allows(vm.currentSourceExecutionPolicy().APIVersion) &&
 			strings.EqualFold(vm.canonicalSObjectValueType(value), "ContentVersion") &&
-			containsString(value.Fields[sobjectQueriedFieldsField].MapOrder, mapKey(String("contentdocumentid"))) {
+			containsString(value.Fields[sobjectQueriedFieldsField].Coll.GetMapOrder(), mapKey(String("contentdocumentid"))) {
 			return newExceptionError("DmlException", "Operation failed due to fields being inaccessible on Sobject ContentVersion, check errors on Exception or Result! ")
 		}
 		if op == "insert" && mode == ir.DMLModeDefault && value.Kind == ValueList {
@@ -9258,10 +9263,11 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 		given = statementRows(value)
 	}
 	var results []dml.Result
+	value = value.asOfNow() // The results follow the rows of the statement.
 	dmlOptions := dml.Options{
 		AllowTestHistoryInsert: op == "insert" && vm.allowTestHistoryInsert(),
 		ExplicitUserMode:       mode == ir.DMLModeUser,
-		UpdateSharingReadOnly:  mode == ir.DMLModeDefault && op == "update" && value.Kind == ValueList && len(value.List) == 1,
+		UpdateSharingReadOnly:  mode == ir.DMLModeDefault && op == "update" && value.Kind == ValueList && len(value.Coll.GetList()) == 1,
 	}
 	dmlOptions.ApexRejectNullPersonRecordType = op == "insert" || op == "upsert"
 	if op == "insert" && value.Kind == ValueList && mode == ir.DMLModeDefault {
@@ -9329,7 +9335,8 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 				return legacyUserModeSecurityException(statementDMLException(op, results, objectTypes), "System.SecurityException")
 			}
 			legacyCaseSharing := privateCaseStatement && !dmlResult.TriggerAddError &&
-				!apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 58) && updateRecordSharingDenied(dmlResult)
+				!apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 58) &&
+				(updateRecordSharingDenied(dmlResult) || strings.HasPrefix(dmlResult.Error, runAsCrossReferenceDenial))
 			if legacyCaseSharing || mode == ir.DMLModeUser && vm.legacyUserModeStatementFailure(op, value, dmlResult) {
 				return legacyUserModeSecurityException(statementDMLException(op, results, objectTypes), "SecurityException")
 			}
@@ -9354,10 +9361,10 @@ func (vm *VM) objectPermissionsDeleteInput(value Value) bool {
 	if value.Kind == ValueObject {
 		return strings.EqualFold(vm.canonicalSObjectValueType(value), "ObjectPermissions")
 	}
-	if value.Kind != ValueList || len(value.List) == 0 {
+	if value.Kind != ValueList || len(value.Coll.GetList()) == 0 {
 		return false
 	}
-	for _, item := range value.List {
+	for _, item := range value.Coll.GetList() {
 		if item.Kind != ValueObject || !strings.EqualFold(vm.canonicalSObjectValueType(item), "ObjectPermissions") {
 			return false
 		}
@@ -9415,7 +9422,7 @@ func (vm *VM) validateDeleteStatementIDs(value Value) error {
 	var validate func(Value) error
 	validate = func(candidate Value) error {
 		if candidate.Kind == ValueList {
-			for _, item := range candidate.List {
+			for _, item := range candidate.Coll.GetList() {
 				if err := validate(item); err != nil {
 					return err
 				}
@@ -9476,7 +9483,7 @@ func maxOrgIDSequences(left, right map[string]uint64) map[string]uint64 {
 // before tracing or record conversion; scalar null retains its NPE.
 func validateDMLListEntries(value Value) error {
 	if value.Kind == ValueList {
-		for index, item := range value.List {
+		for index, item := range value.Coll.GetList() {
 			if item.Kind == ValueNull {
 				return newExceptionError("System.ListException", "DML statement found null SObject at position "+strconv.Itoa(index))
 			}
@@ -9501,9 +9508,9 @@ func (vm *VM) recordsFromValueUnchecked(value Value) ([]storage.Record, []*Value
 		records := make([]storage.Record, 0, len(rows))
 		targets := make([]*Value, 0, len(rows))
 		var aliases map[uint64]Value
-		shared := vm.recordsShareFields(value.List)
-		if len(value.List) > 1 && !shared {
-			aliases = vm.sObjectAliasMergeIndexForRefs(vm.sObjectAliasRefsForDMLList(value.List))
+		shared := vm.recordsShareFields(value.Coll.GetList())
+		if len(value.Coll.GetList()) > 1 && !shared {
+			aliases = vm.sObjectAliasMergeIndexForRefs(vm.sObjectAliasRefsForDMLList(value.Coll.GetList()))
 		}
 		for i := range rows {
 			merged := rows[i]
@@ -9551,7 +9558,7 @@ func (vm *VM) mergeSObjectAliasFieldsByPath(value Value) Value {
 	for _, root := range vm.Globals {
 		mergeSObjectAliasFieldsFromValue(root, value.Ref, &merged, make(map[uint64]bool))
 	}
-	for _, scope := range vm.scopeStack {
+	for _, scope := range vm.suspendedScopes() {
 		for _, root := range scope {
 			mergeSObjectAliasFieldsFromValue(root, value.Ref, &merged, make(map[uint64]bool))
 		}
@@ -9589,7 +9596,7 @@ func (vm *VM) sObjectAliasMergeIndexForRefs(refs map[uint64]struct{}) map[uint64
 			sawSObjectAlias = true
 		}
 	}
-	for _, scope := range vm.scopeStack {
+	for _, scope := range vm.suspendedScopes() {
 		for _, root := range scope {
 			if vm.collectSObjectAliasMergeIndex(root, index, seen, refs) {
 				sawSObjectAlias = true
@@ -9637,24 +9644,24 @@ func (vm *VM) collectSObjectAliasMergeIndex(value Value, index map[uint64]Value,
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if vm.collectSObjectAliasMergeIndex(child, index, seen, refs) {
 				sawSObjectAlias = true
 			}
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if vm.collectSObjectAliasMergeIndex(child, index, seen, refs) {
 				sawSObjectAlias = true
 			}
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if vm.collectSObjectAliasMergeIndex(child, index, seen, refs) {
 				sawSObjectAlias = true
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if vm.collectSObjectAliasMergeIndex(child, index, seen, refs) {
 				sawSObjectAlias = true
 			}
@@ -9709,18 +9716,18 @@ func mergeSObjectAliasFieldsFromValue(value Value, ref uint64, merged *Value, se
 			mergeSObjectAliasFieldsFromValue(child, ref, merged, seen)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			mergeSObjectAliasFieldsFromValue(child, ref, merged, seen)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			mergeSObjectAliasFieldsFromValue(child, ref, merged, seen)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			mergeSObjectAliasFieldsFromValue(child, ref, merged, seen)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			mergeSObjectAliasFieldsFromValue(child, ref, merged, seen)
 		}
 	}

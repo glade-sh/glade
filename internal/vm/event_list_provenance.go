@@ -11,7 +11,7 @@ import (
 // forwarded concrete empty/populated singletons and populated pairs from
 // freshly allocated List<SObject> values. Preserve that allocation provenance.
 func (vm *VM) capturedImmediateEventList(list Value) bool {
-	if vm.Org == nil || vm.Org.Namespace != "" || list.Kind != ValueList || (len(list.List) < 1 || len(list.List) > 2) {
+	if vm.Org == nil || vm.Org.Namespace != "" || list.Kind != ValueList || (len(list.Coll.GetList()) < 1 || len(list.Coll.GetList()) > 2) {
 		return false
 	}
 	version := vm.currentMethod.APIVersion
@@ -30,7 +30,7 @@ func (vm *VM) capturedImmediateEventList(list Value) bool {
 	if !found || !vm.hasPlatformEventMetadata(name) || !strings.EqualFold(vm.Org.Objects[name].Definition.Metadata["publishBehavior"], "PublishImmediately") {
 		return false
 	}
-	for _, record := range list.List {
+	for _, record := range list.Coll.GetList() {
 		if record.Kind != ValueObject || record.projectClass || record.classInstance {
 			return false
 		}
@@ -49,7 +49,7 @@ func (vm *VM) capturedImmediateEventList(list Value) bool {
 // before rejecting a direct concrete pair containing the same empty event.
 // Other duplicate shapes retain their existing rejection/accounting boundary.
 func (vm *VM) capturedDuplicateImmediateEventPair(list Value) bool {
-	if vm.Org == nil || vm.Org.Namespace != "" || list.Kind != ValueList || len(list.List) != 2 {
+	if vm.Org == nil || vm.Org.Namespace != "" || list.Kind != ValueList || len(list.Coll.GetList()) != 2 {
 		return false
 	}
 	version := vm.currentMethod.APIVersion
@@ -69,10 +69,10 @@ func (vm *VM) capturedDuplicateImmediateEventPair(list Value) bool {
 		!strings.EqualFold(vm.Org.Objects[name].Definition.Metadata["publishBehavior"], "PublishImmediately") {
 		return false
 	}
-	if list.List[0].Ref == 0 || list.List[0].Ref != list.List[1].Ref {
+	if list.Coll.GetList()[0].Ref == 0 || list.Coll.GetList()[0].Ref != list.Coll.GetList()[1].Ref {
 		return false
 	}
-	for _, record := range list.List {
+	for _, record := range list.Coll.GetList() {
 		if record.Kind != ValueObject || record.projectClass || record.classInstance {
 			return false
 		}

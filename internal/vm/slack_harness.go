@@ -49,8 +49,8 @@ func newSlackChannel(state, team Value, name string, private bool) Value {
 		"messages": typedList("List<Slack.TestHarness.Message>"),
 	})
 	channels := state.Fields["channels"]
-	channels.Map[mapKey(id)] = channel
-	channels.MapKeys[mapKey(id)] = id
+	channels.Coll.GetMap()[mapKey(id)] = channel
+	channels.Coll.GetMapKeys()[mapKey(id)] = id
 	return channel
 }
 
@@ -62,7 +62,7 @@ func newSlackSession(state, user, channel Value) Value {
 }
 
 func slackChannel(state, id Value) Value {
-	if channel, found := state.Fields["channels"].Map[mapKey(id)]; found {
+	if channel, found := state.Fields["channels"].Coll.GetMap()[mapKey(id)]; found {
 		return channel
 	}
 	return Null
@@ -83,13 +83,13 @@ func slackStoreMessage(session, channel, message Value) Value {
 	message.Fields["userId"] = session.Fields["user"].Fields["id"]
 	message.Fields["reactions"] = typedList("List<Slack.Reaction>")
 	messages := channel.Fields["messages"]
-	messages.List = append(messages.List, message)
+	messages.SetList(append(messages.Coll.GetList(), message))
 	channel.Fields["messages"] = messages
 	return message
 }
 
 func slackFindMessage(channel Value, ts string) Value {
-	for _, message := range channel.Fields["messages"].List {
+	for _, message := range channel.Fields["messages"].Coll.GetList() {
 		if message.Fields["ts"].Text == ts {
 			return message
 		}
@@ -144,11 +144,11 @@ func (vm *VM) slackSDKMember(receiver Value, method string, args []Value, result
 		switch {
 		case method == "setparameter" && len(args) == 2 && arg.Kind == ValueString && properties.Kind == ValueMap:
 			key := mapKey(arg)
-			properties.Map[key] = args[1]
-			properties.MapKeys[key] = arg
+			properties.Coll.GetMap()[key] = args[1]
+			properties.Coll.GetMapKeys()[key] = arg
 			return Null, true, nil
 		case method == "getparameter" && len(args) == 1 && arg.Kind == ValueString:
-			if value, found := properties.Map[mapKey(arg)]; found {
+			if value, found := properties.Coll.GetMap()[mapKey(arg)]; found {
 				return value, true, nil
 			}
 			return Null, true, nil
@@ -274,7 +274,7 @@ func (vm *VM) slackSessionMember(session Value, method string, args []Value, res
 	case "getmessages":
 		return channel.Fields["messages"], true, nil
 	case "getmessagecount":
-		return Int(int64(len(channel.Fields["messages"].List))), true, nil
+		return Int(int64(len(channel.Fields["messages"].Coll.GetList()))), true, nil
 	case "openchannel":
 		if len(args) == 1 {
 			channel = slackChannel(session.Fields["state"], args[0])
@@ -291,9 +291,9 @@ func (vm *VM) slackSessionMember(session Value, method string, args []Value, res
 	case "closemodal", "closeallmodals":
 		stack := session.Fields["modalStack"]
 		if method == "closeallmodals" {
-			stack.List = nil
-		} else if len(stack.List) > 0 {
-			stack.List = stack.List[:len(stack.List)-1]
+			stack.SetList(nil)
+		} else if len(stack.Coll.GetList()) > 0 {
+			stack.SetList(stack.Coll.GetList()[:len(stack.Coll.GetList())-1])
 		}
 		session.Fields["modalStack"] = stack
 		return Null, true, nil
@@ -482,9 +482,9 @@ func (vm *VM) slackChangeBotMessage(client, session Value, method string, reques
 	response.Fields["ts"] = timestamp
 	if method == "chatdelete" {
 		messages := channel.Fields["messages"]
-		messages.List = slices.DeleteFunc(messages.List, func(candidate Value) bool {
+		messages.SetList(slices.DeleteFunc(messages.Coll.GetList(), func(candidate Value) bool {
 			return candidate.Fields["ts"].Text == timestamp.Text
-		})
+		}))
 		channel.Fields["messages"] = messages
 		return response, nil
 	}

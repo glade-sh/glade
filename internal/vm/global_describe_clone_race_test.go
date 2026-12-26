@@ -25,10 +25,10 @@ func TestGlobalDescribeTypedRebindDoesNotWriteSharedKeys(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !sameMapBacking(writerView.MapKeys, readerView.MapKeys) {
+			if !sameMapBacking(writerView.Coll.GetMapKeys(), readerView.Coll.GetMapKeys()) {
 				t.Fatal("clones no longer share global describe keys")
 			}
-			wantKeys := len(readerView.MapKeys)
+			wantKeys := len(readerView.Coll.GetMapKeys())
 			start := make(chan struct{})
 			var wg sync.WaitGroup
 			var rebindErr error
@@ -42,8 +42,8 @@ func TestGlobalDescribeTypedRebindDoesNotWriteSharedKeys(t *testing.T) {
 						rebindErr = err
 						return
 					}
-					if len(rebound.MapKeys) != wantKeys {
-						rebindErr = fmt.Errorf("rebound keys = %d, want %d", len(rebound.MapKeys), wantKeys)
+					if len(rebound.Coll.GetMapKeys()) != wantKeys {
+						rebindErr = fmt.Errorf("rebound keys = %d, want %d", len(rebound.Coll.GetMapKeys()), wantKeys)
 						return
 					}
 				}
@@ -53,11 +53,11 @@ func TestGlobalDescribeTypedRebindDoesNotWriteSharedKeys(t *testing.T) {
 				defer wg.Done()
 				<-start
 				for range 200 {
-					for range readerView.MapKeys {
+					for range readerView.Coll.GetMapKeys() {
 						counted++
 					}
-					for _, key := range readerView.MapOrder {
-						if _, ok := readerView.Map[key]; !ok {
+					for _, key := range readerView.Coll.GetMapOrder() {
+						if _, ok := readerView.Coll.GetMap()[key]; !ok {
 							counted = -1 << 30
 						}
 					}

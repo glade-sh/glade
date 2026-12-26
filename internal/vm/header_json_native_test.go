@@ -170,7 +170,7 @@ func TestHeaderJSONDefaultsWithLinkedPlatformStub(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if value.Fields["sequenceNumber"].Kind != ValueInt || value.Fields["sequenceNumber"].Int != 0 || value.Fields["commitTimestamp"].Kind != ValueInt || value.Fields["commitTimestamp"].Int != 0 || value.Fields["recordIds"].Kind != ValueList || len(value.Fields["recordIds"].List) != 0 {
+			if value.Fields["sequenceNumber"].Kind != ValueInt || value.Fields["sequenceNumber"].Int != 0 || value.Fields["commitTimestamp"].Kind != ValueInt || value.Fields["commitTimestamp"].Int != 0 || value.Fields["recordIds"].Kind != ValueList || len(value.Fields["recordIds"].Coll.GetList()) != 0 {
 				t.Fatalf("linked platform defaults differ: %#v", value.Fields)
 			}
 		})

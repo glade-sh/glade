@@ -27,7 +27,7 @@ func userHasPermission(user Value, permission string) bool {
 			return true
 		}
 		if value.Kind == ValueList {
-			for _, item := range value.List {
+			for _, item := range value.Coll.GetList() {
 				if item.Kind == ValueString && strings.EqualFold(item.Text, permission) {
 					return true
 				}
@@ -61,8 +61,8 @@ func (vm *VM) currentUserPermissionFields() map[string]storage.Value {
 // cannot hide another grant. Matching remains in the shared storage lookup.
 func permissionFixtureStorageValue(value Value) (storage.Value, bool) {
 	if value.Kind == ValueList {
-		items := make([]storage.Value, 0, len(value.List))
-		for _, item := range value.List {
+		items := make([]storage.Value, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			if converted, ok := permissionFixtureStorageValue(item); ok {
 				items = append(items, converted)
 			}
@@ -1070,7 +1070,7 @@ func fieldPermissionObjectMethod(method string) string {
 	}
 }
 func (vm *VM) stripInaccessibleRecords(accessType string, records Value, enforceRootObjectCRUD bool, scopedPermissionSetID string) (Value, Value, Value, error) {
-	for _, record := range records.List {
+	for _, record := range records.Coll.GetList() {
 		if record.Kind == ValueNull {
 			return Null, Null, Null, newExceptionError("NullPointerException", "Argument cannot be null.")
 		}
@@ -1088,7 +1088,7 @@ func (vm *VM) stripInaccessibleRecords(accessType string, records Value, enforce
 	}
 	// Native u1_05 rows (APIs 62.0-68.0): a List<AggregateResult> argument
 	// raises InvalidParameterValueException. Other list types keep their path.
-	if elementType, ok := collectionElementType(records.Type); ok && strings.EqualFold(elementType, "AggregateResult") && len(records.List) > 0 {
+	if elementType, ok := collectionElementType(records.Type); ok && strings.EqualFold(elementType, "AggregateResult") && len(records.Coll.GetList()) > 0 {
 		return Null, Null, Null, newExceptionError("InvalidParameterValueException", "AggregateResult SObject types are not supported")
 	}
 	defer vm.beginPermissionCheckMemo()()
@@ -1098,13 +1098,13 @@ func (vm *VM) stripInaccessibleRecords(accessType string, records Value, enforce
 	removedFields.Type = "Map<String,Set<String>>"
 	modifiedIndexes := Set()
 	modifiedIndexes.Type = "Set<Integer>"
-	for i := range out.List {
-		modified, err := vm.stripInaccessibleRecord(accessType, &out.List[i], enforceRootObjectCRUD, removedFields, scopedPermissionSetID)
+	for i := range out.Coll.GetList() {
+		modified, err := vm.stripInaccessibleRecord(accessType, &out.Coll.GetList()[i], enforceRootObjectCRUD, removedFields, scopedPermissionSetID)
 		if err != nil {
 			return Null, Null, Null, err
 		}
 		if modified {
-			modifiedIndexes.Set = append(modifiedIndexes.Set, Int(int64(i)))
+			modifiedIndexes.SetSet(append(modifiedIndexes.Coll.GetSet(), Int(int64(i))))
 		}
 	}
 	return out, removedFields, modifiedIndexes, nil
@@ -1125,7 +1125,7 @@ func (vm *VM) enforceContactListInsertFieldAccess(value Value) error {
 		return nil
 	}
 	user := vm.fieldPermissionPrincipal()
-	for index, record := range value.List {
+	for index, record := range value.Coll.GetList() {
 		names := explicitSObjectFieldNamesInInsertionOrder(record)
 		expectedFields := 2 // LastName and the custom field
 		if isExplicitSObjectField(record, "AccountId") {
@@ -2623,6 +2623,7 @@ func (vm *VM) enforceDMLRecordAccess(op string, value Value, externalIDField str
 		privateCaseRowFailureAPI.Since = 58
 	}
 	defer vm.beginCaseShareLookup()()
+	defer vm.beginRecordAccessPass()()
 	for _, item := range dmlAccessRecords(value) {
 		record, err := vm.recordFromValue(&item)
 		if err != nil {
@@ -2665,7 +2666,7 @@ func (vm *VM) enforceDMLRecordAccess(op string, value Value, externalIDField str
 			// object grant, Private custom object, APIs 50.0-68.0): explicit
 			// USER_MODE update and delete preserve the sharing failure for each
 			// row. The caller selects the exception type by source API.
-			if userMode && (vm.explicitRunAsSharingRowFailure(op, record.Object) || checksRowAccess && vm.runAsReadCaseUpdate(op, record.Object)) {
+			if userMode && (vm.explicitRunAsSharingRowFailure(op, record.Object) || apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 62) && vm.externalStandardUpdate(op, record.Object) || checksRowAccess && vm.runAsReadCaseUpdate(op, record.Object)) {
 				continue
 			}
 			// The private Case update captures at APIs 58.0–61.0 use
@@ -2803,7 +2804,7 @@ func (vm *VM) currentUserFieldPermissionWithScope(objectName, fieldName, method,
 }
 func dmlAccessRecords(value Value) []Value {
 	if value.Kind == ValueList {
-		return value.List
+		return value.Coll.GetList()
 	}
 	return []Value{value}
 }
@@ -2907,7 +2908,7 @@ func (vm *VM) userModeAllOrNoneInsertObjectDenial(value, accessLevel Value) (err
 		accessLevelPermissionSetID(accessLevel) != "" || vm.testContext == nil || vm.testContext.RunAsDepth == 0 {
 		return nil, false
 	}
-	if value.Kind != ValueList || len(value.List) != 2 {
+	if value.Kind != ValueList || len(value.Coll.GetList()) != 2 {
 		return nil, false
 	}
 	exceptionType, message, denied := vm.userModeInsertObjectDenial(value, false)
@@ -3106,8 +3107,8 @@ func (vm *VM) stripInaccessibleRecord(accessType string, record *Value, enforceR
 				}
 			}
 			childModified := false
-			for i := range value.List {
-				modifiedChild, err := vm.stripInaccessibleRecord(accessType, &value.List[i], enforceRootObjectCRUD, removedFields, scopedPermissionSetID)
+			for i := range value.Coll.GetList() {
+				modifiedChild, err := vm.stripInaccessibleRecord(accessType, &value.Coll.GetList()[i], enforceRootObjectCRUD, removedFields, scopedPermissionSetID)
 				if err != nil {
 					return false, err
 				}
@@ -3161,7 +3162,7 @@ func (vm *VM) stripInaccessibleRecord(accessType string, record *Value, enforceR
 		// JSON subquery projections can carry an implicit join value without
 		// making it a queried Apex field. The legacy administrator's READABLE
 		// pass keeps that value; explicitly selected fields still use FLS.
-		selectedFields := selected.MapKeys
+		selectedFields := selected.Coll.GetMapKeys()
 		if supplemental := record.Fields[jsonSObjectQueryProjectionField].Fields; len(supplemental) > 0 &&
 			!vm.stripKeepsImplicitChildLookup(accessType, objectName, scopedPermissionSetID, readableObject) {
 			selectedFields = maps.Clone(selectedFields)
@@ -3233,7 +3234,7 @@ func stripInaccessibleChildRelationshipHasPayload(value Value) bool {
 	if value.Kind != ValueList {
 		return false
 	}
-	for _, child := range value.List {
+	for _, child := range value.Coll.GetList() {
 		if child.Kind != ValueObject {
 			continue
 		}
@@ -3302,7 +3303,7 @@ func sObjectListObjectName(value Value) string {
 	if value.Kind != ValueList {
 		return ""
 	}
-	for _, item := range value.List {
+	for _, item := range value.Coll.GetList() {
 		if item.Kind == ValueObject && strings.TrimSpace(item.Type) != "" {
 			return item.Type
 		}
@@ -3365,19 +3366,19 @@ func addStripInaccessibleRemovedField(removedFields Value, objectName, fieldName
 		return
 	}
 	key := mapKey(String(objectName))
-	fields, ok := removedFields.Map[key]
+	fields, ok := removedFields.Coll.GetMap()[key]
 	if !ok || fields.Kind != ValueSet {
 		fields = Set()
 		fields.Type = "Set<String>"
 	}
-	if !containsValue(fields.Set, String(fieldName)) {
-		fields.Set = append(fields.Set, String(fieldName))
+	if !containsValue(fields.Coll.GetSet(), String(fieldName)) {
+		fields.SetSet(append(fields.Coll.GetSet(), String(fieldName)))
 	}
-	removedFields.Map[key] = fields
-	if removedFields.MapKeys == nil {
-		removedFields.MapKeys = make(map[string]Value)
+	removedFields.Coll.GetMap()[key] = fields
+	if removedFields.Coll.GetMapKeys() == nil {
+		removedFields.SetMapKeys(make(map[string]Value))
 	}
-	removedFields.MapKeys[key] = String(objectName)
+	removedFields.Coll.GetMapKeys()[key] = String(objectName)
 }
 func (vm *VM) explicitObjectPermission(parentID, objectName, method string) (bool, bool) {
 	skipDeleted := method == "isAccessible" && vm.testContext != nil && vm.testContext.RunAsDepth > 0
@@ -3630,14 +3631,18 @@ func (vm *VM) resolvePermissionSources(userID string, activeOnly, liveGroupsOnly
 	return slices.Clip(vm.permissionSourcesOf(userID, liveGroupsOnly).sources)
 }
 
-// outsideSession reports a job, which runs in no session. The future of a page
-// runs inline here, in the body of its caller.
+// outsideSession reports a job, which runs in no session, and a test: a
+// SessionPermSetActivation that a test inserts activates nothing, for the user
+// who runs it as for others, in the block or in the next one. The future of a
+// page runs inline here, in the body of its caller.
+//
+// NATIVE session activation in a test apextest/testdata/conformance/session_activation_in_test/org.tsv istest 50.0 62.0 67.0 68.0
 func (vm *VM) outsideSession() bool {
-	return vm.currentAsyncKind != "" || vm.futureBodyDepth > 0
+	return vm.testContext != nil || vm.currentAsyncKind != "" || vm.futureBodyDepth > 0
 }
 
 // sessionlessAssignment reports an assignment that waits for a session, asked
-// from a job.
+// from a job or a test.
 func (vm *VM) sessionlessAssignment(assignment storage.Record) bool {
 	return vm.outsideSession() && vm.permissionAssignmentRequiresActivation(assignment)
 }

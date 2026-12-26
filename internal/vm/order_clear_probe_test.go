@@ -75,7 +75,7 @@ func TestOrderClearProbeSellerDescribeCache(t *testing.T) {
 	machine := newFinanceOrderProbeVM("68.0")
 	for _, api := range []string{"53.0", "52.0", "53.0"} {
 		machine.currentMethod.APIVersion = api
-		_, present := machine.globalDescribeMapValue().Map[mapKey(String("seller"))]
+		_, present := machine.globalDescribeMapValue().Coll.GetMap()[mapKey(String("seller"))]
 		if present != (api == "53.0") {
 			t.Errorf("Seller was present at %s: %v", api, present)
 		}

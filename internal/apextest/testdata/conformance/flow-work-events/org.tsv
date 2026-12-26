@@ -1,0 +1,45 @@
+id	api	route	outcome
+FwjEventTest.quickInJobLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjEventTest.quickInJobStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard/stopped | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickInSchedStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard/stopped | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickLeftDeliver	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard | jobs 0 interviews 0 parcels 0
+FwjEventTest.quickLeftQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickLeftQuiet	50.0,62.0,67.0,68.0	istest	Pass
+FwjEventTest.quickNone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickNoneDeliver	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard | jobs 0 interviews 0 parcels 0
+FwjEventTest.quickNoneQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickNoneQuiet	50.0,62.0,67.0,68.0	istest	Pass
+FwjEventTest.quickPre	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickPreDeliver	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard | jobs 0 interviews 0 parcels 0
+FwjEventTest.quickPreQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickPreQuiet	50.0,62.0,67.0,68.0	istest	Pass
+FwjEventTest.quickStart	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickStartDeliver	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard | jobs 0 interviews 0 parcels 0
+FwjEventTest.quickStartQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.quickStartQuiet	50.0,62.0,67.0,68.0	istest	Pass
+FwjEventTest.quickStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjEventTest.quickStopFail	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjEventTest.quickStopQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: quick flow Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalInJobLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjEventTest.signalInJobStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard/stopped | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalInSchedStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard/stopped | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalLeftDeliver	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalLeftQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalLeftQuiet	50.0,62.0,67.0,68.0	istest	Pass
+FwjEventTest.signalNone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalNoneDeliver	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalNoneQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalNoneQuiet	50.0,62.0,67.0,68.0	istest	Pass
+FwjEventTest.signalPre	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalPreDeliver	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalPreQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalPreQuiet	50.0,62.0,67.0,68.0	istest	Pass
+FwjEventTest.signalStart	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalStartDeliver	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalStartQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjEventTest.signalStartQuiet	50.0,62.0,67.0,68.0	istest	Pass
+FwjEventTest.signalStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalStopFail	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjEventTest.signalStopQueue	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: hear flow Standard/stopped | jobs 0 interviews 0 parcels 0

@@ -236,6 +236,7 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndelet
 		return nil
 	}
 	defer vm.beginCaseShareLookup()()
+	defer vm.beginRecordAccessPass()()
 	objectName := ""
 	for _, record := range records {
 		name, denied := vm.explicitRunAsMissingGrant(op, record)
@@ -300,6 +301,7 @@ func (vm *VM) explicitRunAsPartialFailures(op string, value Value, explicitAllOr
 		return nil, false
 	}
 	defer vm.beginCaseShareLookup()()
+	defer vm.beginRecordAccessPass()()
 	results := make([]dml.Result, len(records))
 	objectName := ""
 	for i, record := range records {
@@ -352,12 +354,12 @@ func (vm *VM) explicitRunAsPartialFailures(op string, value Value, explicitAllOr
 // unreadable or readonly lists: each row is a failed SaveResult without writes.
 // Mixed permission lists and partially writable objects retain their old path.
 func (vm *VM) defaultRunAsInsertFailures(value Value) ([]dml.Result, bool) {
-	if !vm.runAsSecureDefaults() || value.Kind != ValueList || len(value.List) == 0 {
+	if !vm.runAsSecureDefaults() || value.Kind != ValueList || len(value.Coll.GetList()) == 0 {
 		return nil, false
 	}
-	results := make([]dml.Result, len(value.List))
+	results := make([]dml.Result, len(value.Coll.GetList()))
 	objectName := ""
-	for i, record := range value.List {
+	for i, record := range value.Coll.GetList() {
 		if record.Kind != ValueObject {
 			return nil, false
 		}
@@ -440,11 +442,11 @@ func (vm *VM) defaultRunAsSOQLDenial(query soql.Query) error {
 // on a readable object that lacks the delete grant returns a DELETE_FAILED row
 // for each record, with the statement TypeException's message.
 func (vm *VM) defaultRunAsDeleteFailures(value Value) ([]dml.Result, bool) {
-	if !vm.runAsSecureDefaults() || value.Kind != ValueList || len(value.List) == 0 {
+	if !vm.runAsSecureDefaults() || value.Kind != ValueList || len(value.Coll.GetList()) == 0 {
 		return nil, false
 	}
-	results := make([]dml.Result, len(value.List))
-	for i, record := range value.List {
+	results := make([]dml.Result, len(value.Coll.GetList()))
+	for i, record := range value.Coll.GetList() {
 		if record.Kind != ValueObject {
 			return nil, false
 		}
@@ -473,7 +475,7 @@ func (vm *VM) runAsReadCaseUpdate(op, objectName string) bool {
 // (runAs, Account and a custom object, APIs 59.0-68.0): update reports the
 // cross-reference id, delete the object id. Other contexts keep their text.
 func (vm *VM) runAsSharingDenialText(op, objectName string, id storage.ID) (string, bool) {
-	if !vm.runAsReadCaseUpdate(op, objectName) {
+	if !vm.runAsReadCaseUpdate(op, objectName) && !vm.externalStandardUpdate(op, objectName) {
 		if !vm.explicitRunAsDMLContext() ||
 			!(hasSuffixFold(objectName, "__c") || strings.EqualFold(objectName, "Account")) ||
 			!vm.runAsObjectDenialAtVersion(vm.currentSourceExecutionPolicy().APIVersion, objectName) {

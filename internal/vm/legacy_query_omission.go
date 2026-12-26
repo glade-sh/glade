@@ -21,7 +21,7 @@ func (vm *VM) legacyModifiedQueryCanReadNull(row Value, field string) bool {
 		return false
 	}
 	policy := vm.currentSourceExecutionPolicy()
-	if !apexversion.Before(policy.APIVersion, 44) ||
+	if !apexversion.Before(vm.currentMethod.savedAPIVersion(), 44) ||
 		policy.Trigger || dmlAccessibleSObject(row) || isTriggerSObject(row) || isParentProjectionSObject(row) ||
 		row.Fields[sobjectSubqueryProjectionField].Bool {
 		return false

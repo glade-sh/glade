@@ -1,0 +1,228 @@
+id	api	route	outcome
+SvjFormsATest.bBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bCallableBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bCalloutBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bComparableBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bEmailBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjB to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.bFinalizerBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bInstallBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bIterableBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bIteratorBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 0 crons 1
+SvjFormsATest.bMockBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bPluginBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjB to System.Queueable / used 0 0 jobs 0 crons 0
+SvjFormsATest.bRaisesBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjB to System.Schedulable / used 0 0 jobs 0 crons 0
+SvjFormsATest.bStatefulBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bStubBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bUninstallBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bWsMockBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bdBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bdFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjBD to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.bdLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 0 crons 1
+SvjFormsATest.bdQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjBD to System.Queueable / used 0 0 jobs 0 crons 0
+SvjFormsATest.bdSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.bqBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.bqFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjBQ to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.bqLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 0 crons 1
+SvjFormsATest.bqQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.bqSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjBQ to System.Schedulable / used 0 0 jobs 0 crons 0
+SvjFormsATest.dBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjD to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsATest.dCallableSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dCalloutSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dComparableSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dEmailSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjD to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.dFinalizerSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dInstallSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dIterableSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dIteratorSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjD to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsATest.dMockSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjD to System.Queueable / used 0 0 jobs 0 crons 0
+SvjFormsATest.dRaisesSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dStatefulSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dStubSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dUninstallSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dWsMockSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.dqBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjDQ to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsATest.dqFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjDQ to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.dqLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjDQ to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsATest.dqQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Queueable cannot be implemented with other system interfaces. / used 0 0 jobs 0 crons 0
+SvjFormsATest.dqSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.qBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQ to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsATest.qCallableQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qCalloutQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qComparableQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qEmailQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQ to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.qFinalizerFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context / used 0 0 jobs 0 crons 0
+SvjFormsATest.qFinalizerQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qInstallQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qIterableQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qIteratorQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQ to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsATest.qMockQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qPluginQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qRaisesQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQ to System.Schedulable / used 0 0 jobs 0 crons 0
+SvjFormsATest.qStatefulQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Queueable cannot be implemented with other system interfaces. / used 0 0 jobs 0 crons 0
+SvjFormsATest.qStubQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qUninstallQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qWsMockQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qbBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.qbFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQB to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.qbLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 0 crons 1
+SvjFormsATest.qbQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsATest.qbSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQB to System.Schedulable / used 0 0 jobs 0 crons 0
+SvjFormsATest.qbdBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsATest.qbdFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQBD to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.qbdLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 0 crons 1
+SvjFormsATest.qbdQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Queueable cannot be implemented with other system interfaces. / used 0 0 jobs 0 crons 0
+SvjFormsATest.qbdSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsATest.qdBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQD to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsATest.qdFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQD to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsATest.qdLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjQD to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsATest.qdQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Queueable cannot be implemented with other system interfaces. / used 0 0 jobs 0 crons 0
+SvjFormsATest.qdSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsBTest.bCacheBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsBTest.bOwnBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsBTest.dCacheSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsBTest.dOwnSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsBTest.dPluginSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1 / sched
+SvjFormsBTest.delayQB	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.fiftyOne	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many queueable jobs added to the queue: 51
+SvjFormsBTest.inBothBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.InBoth to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inBothLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.InBoth to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inBothQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Queueable cannot be implemented with other system interfaces. / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inBothSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1
+SvjFormsBTest.inCompareBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.InCompare to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inCompareLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.InCompare to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inCompareQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.inCompareSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.InCompare to System.Schedulable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inSchedBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.InSched to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inSchedLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.InSched to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inSchedQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.InSched to System.Queueable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.inSchedSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 1
+SvjFormsBTest.jobBBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / sent true / start / execute / finish
+SvjFormsBTest.jobBFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjB to System.Finalizer
+SvjFormsBTest.jobBQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjB to System.Queueable
+SvjFormsBTest.jobBSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjB to System.Schedulable
+SvjFormsBTest.jobDBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjD to Database.Batchable
+SvjFormsBTest.jobDFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjD to System.Finalizer
+SvjFormsBTest.jobDQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjD to System.Queueable
+SvjFormsBTest.jobDSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / sent true / sched
+SvjFormsBTest.jobQBBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / sent true / start / execute / finish
+SvjFormsBTest.jobQBFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQB to System.Finalizer
+SvjFormsBTest.jobQBQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.AsyncException: Maximum stack depth has been reached.
+SvjFormsBTest.jobQBSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQB to System.Schedulable
+SvjFormsBTest.jobQComparableBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQComparable to Database.Batchable
+SvjFormsBTest.jobQComparableFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQComparable to System.Finalizer
+SvjFormsBTest.jobQComparableQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.AsyncException: Maximum stack depth has been reached.
+SvjFormsBTest.jobQComparableSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQComparable to System.Schedulable
+SvjFormsBTest.jobQDBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQD to Database.Batchable
+SvjFormsBTest.jobQDFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQD to System.Finalizer
+SvjFormsBTest.jobQDQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.AsyncException: Queueable cannot be implemented with other system interfaces.
+SvjFormsBTest.jobQDSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / sent true / sched
+SvjFormsBTest.jobQFinalizerBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQFinalizer to Database.Batchable
+SvjFormsBTest.jobQFinalizerFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / attached / final
+SvjFormsBTest.jobQFinalizerQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.AsyncException: Maximum stack depth has been reached.
+SvjFormsBTest.jobQFinalizerSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / System.TypeException: Invalid conversion from runtime type SvjQFinalizer to System.Schedulable
+SvjFormsBTest.noStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true
+SvjFormsBTest.nothingBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.NullPointerException: Argument 'batchable' cannot be null / used 0 0 jobs 0 crons 0
+SvjFormsBTest.nothingFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context / used 0 0 jobs 0 crons 0
+SvjFormsBTest.nothingLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.NullPointerException: Argument 'batchable' cannot be null / used 0 0 jobs 0 crons 0
+SvjFormsBTest.nothingQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.NullPointerException: Argument cannot be null. / used 0 0 jobs 0 crons 0
+SvjFormsBTest.nothingSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.NullPointerException: schedulable object cannot be null / used 0 0 jobs 0 crons 0
+SvjFormsBTest.oneBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.One to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.oneLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.One to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.oneQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.oneSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjHold.One to System.Schedulable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.optionsQB	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.plainClassBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjPlain to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.plainClassFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjPlain to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsBTest.plainClassLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjPlain to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.plainClassQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjPlain to System.Queueable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.plainClassSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjPlain to System.Schedulable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.qCacheQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.qOwnQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.subAbsBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsBTest.subAbsQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.subBthenQBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsBTest.subBthenQQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.subComparableBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjSubComparable to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.subComparableQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.subPlainBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsBTest.subPlainQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.subQthenBBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsBTest.subQthenBQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.subQthenDBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjSubQthenD to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.subQthenDQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Queueable cannot be implemented with other system interfaces. / used 0 0 jobs 0 crons 0
+SvjFormsBTest.textBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type String to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.textFin	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type String to System.Finalizer / used 0 0 jobs 0 crons 0
+SvjFormsBTest.textLater	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type String to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.textQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type String to System.Queueable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.textSched	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type String to System.Schedulable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.typeQB	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.viaOwnBQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjViaOwnB to System.Queueable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.viaOwnQBBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 0 0 jobs 1 crons 0 / start / execute / finish
+SvjFormsBTest.viaOwnQBQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.viaOwnQBatch	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type SvjViaOwnQ to Database.Batchable / used 0 0 jobs 0 crons 0
+SvjFormsBTest.viaOwnQQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: sent true / used 1 0 jobs 1 crons 0 / queue
+SvjFormsBTest.viaOwnQueue	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Queueable cannot be implemented with other system interfaces. / used 0 0 jobs 0 crons 0
+SvcBatchBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcBatchFaceBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcBatchNullTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.NullPointerException: Argument 'batchable' cannot be null
+SvcBatchQBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcBatchSubTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcBatchTenBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcBatchTenFaceBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcFinBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinDTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinFaceBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinFaceDTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinFaceOtherTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinFaceQTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinListTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinNullTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinNumberTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinObjectTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinPlainTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinQBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinQTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinRecordTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinSobjectTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinSubTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinTextTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcFinUpTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.HandledException: System.attachFinalizer(Finalizer) is not allowed in this context
+SvcLaterBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcLaterFaceBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcLaterNullTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.NullPointerException: Argument 'batchable' cannot be null
+SvcLaterQBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcLaterSubTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcLaterTenBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcLaterTenFaceBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcQueueBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class SvjB must implement the Queueable interface.
+SvcQueueDTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class SvjD must implement the Queueable interface.
+SvcQueueFaceBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcQueueFaceDTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class SvjD must implement the Queueable interface.
+SvcQueueFaceOtherTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.NullPointerException: Argument cannot be null.
+SvcQueueFaceQTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcQueueListTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class List<SvjB> must implement the Queueable interface.
+SvcQueueNullTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.NullPointerException: Argument cannot be null.
+SvcQueueNumberTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class 1 must implement the Queueable interface.
+SvcQueueObjectTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcQueuePlainTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class SvjPlain must implement the Queueable interface.
+SvcQueueQBTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcQueueQTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcQueueRecordTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class Account must implement the Queueable interface.
+SvcQueueSobjectTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class Account must implement the Queueable interface.
+SvcQueueSubTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcQueueTextTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: System.AsyncException: Class x must implement the Queueable interface.
+SvcQueueUpTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcSchedDTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok
+SvcSchedFaceDTest.run	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: ok

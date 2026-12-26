@@ -210,8 +210,8 @@ func shareDescribeFields(describe Value) {
 		return false
 	}
 	for name, value := range describe.Fields {
-		for i := range value.List {
-			mark(&value.List[i])
+		for i := range value.Coll.GetList() {
+			mark(&value.Coll.GetList()[i])
 		}
 		if mark(&value) {
 			describe.Fields[name] = value
@@ -227,18 +227,20 @@ func shareDescribeFields(describe Value) {
 func ownDescribeCollections(describe Value) Value {
 	describe.Fields = maps.Clone(describe.Fields)
 	for _, name := range [...]string{"picklistValues", "referenceTo"} {
-		if value := describe.Fields[name]; len(value.List) != 0 {
-			value.List = slices.Clone(value.List)
+		if value := describe.Fields[name]; len(value.Coll.GetList()) != 0 {
+			value.SetList(slices.Clone(value.Coll.GetList()))
 			describe.Fields[name] = value
 		}
 	}
 	if value := describe.Fields["controllerValues"]; value.Kind == ValueMap {
-		value.Map, value.MapKeys, value.MapOrder = maps.Clone(value.Map), maps.Clone(value.MapKeys), slices.Clone(value.MapOrder)
+		value.SetMap(maps.Clone(value.Coll.GetMap()))
+		value.SetMapKeys(maps.Clone(value.Coll.GetMapKeys()))
+		value.SetMapOrder(slices.Clone(value.Coll.GetMapOrder()))
 		describe.Fields["controllerValues"] = value
 	}
 	if info := describe.Fields["filteredLookupInfo"]; info.Kind == ValueObject {
-		if names := info.Fields["controllingFields"]; len(names.List) != 0 {
-			names.List = slices.Clone(names.List)
+		if names := info.Fields["controllingFields"]; len(names.Coll.GetList()) != 0 {
+			names.SetList(slices.Clone(names.Coll.GetList()))
 			info.Fields = maps.Clone(info.Fields)
 			info.Fields["controllingFields"] = names
 			describe.Fields["filteredLookupInfo"] = info

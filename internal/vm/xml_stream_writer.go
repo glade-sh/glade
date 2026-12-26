@@ -239,28 +239,28 @@ func xmlStreamWriterPushElement(receiver Value, name string) Value {
 	if stack.Kind != ValueList {
 		stack = List()
 	}
-	stack.List = append(stack.List, String(name))
+	stack.SetList(append(stack.Coll.GetList(), String(name)))
 	receiver.Fields["stack"] = stack
 	namespaceStack := receiver.Fields["namespaceStack"]
 	if namespaceStack.Kind != ValueList {
 		namespaceStack = List()
 	}
-	namespaceStack.List = append(namespaceStack.List, Map())
+	namespaceStack.SetList(append(namespaceStack.Coll.GetList(), Map()))
 	receiver.Fields["namespaceStack"] = namespaceStack
 	return receiver
 }
 
 func xmlStreamWriterPopElement(receiver Value) (string, Value, bool) {
 	stack := receiver.Fields["stack"]
-	if stack.Kind != ValueList || len(stack.List) == 0 {
+	if stack.Kind != ValueList || len(stack.Coll.GetList()) == 0 {
 		return "", receiver, false
 	}
-	last := stack.List[len(stack.List)-1]
-	stack.List = stack.List[:len(stack.List)-1]
+	last := stack.Coll.GetList()[len(stack.Coll.GetList())-1]
+	stack.SetList(stack.Coll.GetList()[:len(stack.Coll.GetList())-1])
 	receiver.Fields["stack"] = stack
 	namespaceStack := receiver.Fields["namespaceStack"]
-	if namespaceStack.Kind == ValueList && len(namespaceStack.List) > 0 {
-		namespaceStack.List = namespaceStack.List[:len(namespaceStack.List)-1]
+	if namespaceStack.Kind == ValueList && len(namespaceStack.Coll.GetList()) > 0 {
+		namespaceStack.SetList(namespaceStack.Coll.GetList()[:len(namespaceStack.Coll.GetList())-1])
 		receiver.Fields["namespaceStack"] = namespaceStack
 	}
 	if last.Kind != ValueString {
@@ -271,11 +271,11 @@ func xmlStreamWriterPopElement(receiver Value) (string, Value, bool) {
 
 func xmlStreamWriterDeclareNamespace(receiver Value, prefix, uri string) Value {
 	namespaceStack := receiver.Fields["namespaceStack"]
-	for i := len(namespaceStack.List) - 1; i >= 0; i-- {
-		if namespaceStack.List[i].Kind != ValueMap {
+	for i := len(namespaceStack.Coll.GetList()) - 1; i >= 0; i-- {
+		if namespaceStack.Coll.GetList()[i].Kind != ValueMap {
 			continue
 		}
-		if current, ok := namespaceStack.List[i].Map[prefix]; ok && current.Kind == ValueString {
+		if current, ok := namespaceStack.Coll.GetList()[i].Coll.GetMap()[prefix]; ok && current.Kind == ValueString {
 			if current.Text == uri {
 				return receiver
 			}
@@ -287,9 +287,9 @@ func xmlStreamWriterDeclareNamespace(receiver Value, prefix, uri string) Value {
 		name += ":" + prefix
 	}
 	receiver = xmlStreamWriterAppend(receiver, " "+name+`="`+xmlStreamWriterEscapeAttr(uri)+`"`)
-	if namespaceStack.Kind == ValueList && len(namespaceStack.List) > 0 {
-		last := len(namespaceStack.List) - 1
-		namespaceStack.List[last].Map[prefix] = String(uri)
+	if namespaceStack.Kind == ValueList && len(namespaceStack.Coll.GetList()) > 0 {
+		last := len(namespaceStack.Coll.GetList()) - 1
+		namespaceStack.Coll.GetList()[last].Coll.GetMap()[prefix] = String(uri)
 		receiver.Fields["namespaceStack"] = namespaceStack
 	}
 	return receiver

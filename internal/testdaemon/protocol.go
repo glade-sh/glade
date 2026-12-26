@@ -159,6 +159,7 @@ type testReportRunV1Wire struct {
 	Summary               testreport.Summary            `json:"summary"`
 	Suites                []testreport.Suite            `json:"suites"`
 	ExcludedClasses       []testreport.CompileExclusion `json:"excludedClasses,omitempty"`
+	NotRun                []testreport.NotRunSource     `json:"notRun,omitempty"`
 	Coverage              *testreport.Coverage          `json:"coverage,omitempty"`
 }
 
@@ -266,6 +267,7 @@ func DecodeResponseV1(r io.Reader) (ResponseV1, error) {
 			Suites:                wire.Run.Suites,
 			SetupResults:          wire.SetupResults,
 			ExcludedClasses:       wire.Run.ExcludedClasses,
+			NotRun:                wire.Run.NotRun,
 			Coverage:              wire.Run.Coverage,
 		}
 		if reconstructed := response.Run.Summary(); wire.Run.Summary != reconstructed {

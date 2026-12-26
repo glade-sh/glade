@@ -1,0 +1,32 @@
+### heap_static_string
+Box.ss = 'q'; for (Integer i = 0; i < 40; i++) { Box.ss += Box.ss; Env.n = i; } return 'none';
+### heap_callee
+members:
+	static String wide(String s, Integer n) { String t = s + s; if (n == 0) { return t; } return wide(t, n - 1); }
+---
+return '' + wide('abcdefgh', 30).length();
+### heap_locals
+String a = 'a'.repeat(1000000); String b = a + 'b'; String c = b + 'c'; String d = c + 'd'; String e = d + 'e'; Integer i = 5; i++; String f = e + 'f'; i++; String g = f + 'g'; return '' + i + g.length();
+### heap_caught
+try { String s = 'abcdefgh'; while (true) { s += s; } } catch (Exception e) { return 'caught ' + e.getMessage(); } finally { Env.log.add('fin'); } return 'end';
+### cpu_callee
+members:
+	static Integer spin(Integer n) { Integer t = 0; for (Integer i = 0; i < n; i++) { t += i; if (t > 1000000) { t = 0; } } return t; }
+---
+Integer x = 0; while (x >= 0) { x += spin(5000); Env.n++; } return 'end';
+### cpu_after_starttest
+Integer t = 0; for (Integer i = 0; i < 40000; i++) { t++; } Integer a = Limits.getCpuTime(); Test.startTest(); Integer b = Limits.getCpuTime(); for (Integer i = 0; i < 40000; i++) { t++; } Integer c = Limits.getCpuTime(); Test.stopTest(); Integer d = Limits.getCpuTime(); return '' + a + ' ' + b + ' ' + c + ' ' + d;
+### heap_left_over_locals
+User me = new User(Id = UserInfo.getUserId()); Integer before = Heap.read(); System.runAs(me) { String left = 'left over by the block'; List<Integer> kept = new List<Integer>{ 1, 2, 3 }; Env.n = kept.size() + left.length(); } return 'grew ' + (Heap.read() - before);
+### heap_escaped_literal
+Integer before = Heap.read(); List<String> rows = new List<String>(); for (Integer i = 0; i < 10; i++) { rows.add('it\'s a literal'); } return 'grew ' + (Heap.read() - before) + ' ' + rows.size();
+### heap_shared_list
+List<String> rows = new List<String>{ 'a', 'b' }; Box b = new Box(); b.strs = rows; Map<String, List<String>> m = new Map<String, List<String>>{ 'k' => rows }; Integer before = Heap.read(); rows.add('third'); m.get('k').add('fourth'); b.strs.add('fifth'); return 'grew ' + (Heap.read() - before) + ' ' + rows.size() + b.strs.size();
+### heap_left_by_catch
+Integer before = Heap.read(); String out = ''; for (Integer i = 0; i < 4; i++) { out += ' ' + (Heap.read() - before); try { if (i != 1) { throw new OddException('odd'); } } catch (Exception e) { String left = 'left over by the catch block ' + i; List<Integer> kept = new List<Integer>{ i, 2, 3 }; if (i > 1) { kept.add(i); } Env.n = kept.size() + left.length(); } out += ' ' + (Heap.read() - before); } return out + ' ' + (Heap.read() - before);
+### heap_left_by_finally
+Integer before = Heap.read(); String out = ''; try { Env.n++; } finally { String a = 'left by the finally block', b = 'the second name'; } out += ' ' + (Heap.read() - before); try { throw new OddException('odd'); } catch (Exception e) { out += ' ' + (Heap.read() - before); String a = 'left by a catch block'; out += ' ' + (Heap.read() - before); } out += ' ' + (Heap.read() - before); for (Integer i = 0; i < 2; i++) { String a = 'a local of the loop itself'; out += ' ' + (Heap.read() - before); } out += ' ' + (Heap.read() - before); try { try { throw new OddException('odd'); } catch (Exception e) { String a = 'never ' + Env.none().i; } } catch (NullPointerException e) { out += ' null' + ' ' + (Heap.read() - before); } if (out.length() > 3) { Integer b = 1; out += ' ' + (Heap.read() - before); } return out + ' ' + (Heap.read() - before);
+### heap_left_by_escape
+Integer before = Heap.read(); String out = ''; for (Integer i = 0; i < 3; i++) { try { try { throw new OddException('odd'); } catch (OddException e) { List<String> rows = new List<String>{ 'left', 'by', 'escape' }; throw new IllegalArgumentException('next'); } finally { Map<String, Integer> seen = new Map<String, Integer>{ 'round' => i }; } } catch (IllegalArgumentException e) { out += ' ' + (Heap.read() - before); continue; } finally { Long last = 7L; } } return out + ' ' + (Heap.read() - before);
+### heap_left_in_a_query_loop
+Integer before = Heap.read(); String out = ''; for (User u : [SELECT Id FROM User LIMIT 1]) { try { throw new OddException('odd'); } catch (Exception e) { String left = 'left in the loop of a query'; } } out += ' ' + (Heap.read() - before); try { throw new OddException('odd'); } catch (Exception e) { String left = 'left again, a longer one than before'; } return out + ' ' + (Heap.read() - before);

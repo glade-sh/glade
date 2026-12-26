@@ -46,7 +46,7 @@ func TestLookupSchemaNativeConformance(t *testing.T) {
 					}
 				}
 				fields := fieldMapGet(t, machine, fieldMapWrapper(t, machine, object))
-				_, present := fields.Map[mapKey(String(strings.ToLower(field)))]
+				_, present := fields.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 				if want := observation.ReferenceTo != nil; present != want {
 					t.Fatalf("lookup present = %t, native %t", present, want)
 				}
@@ -61,7 +61,7 @@ func TestLookupSchemaNativeConformance(t *testing.T) {
 					t.Fatal(err)
 				}
 				var targets []string
-				for _, target := range describe.Fields["referenceTo"].List {
+				for _, target := range describe.Fields["referenceTo"].Coll.GetList() {
 					targets = append(targets, target.Fields["object"].Text)
 				}
 				if !slices.Equal(targets, observation.ReferenceTo) {

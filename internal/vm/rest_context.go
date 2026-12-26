@@ -25,7 +25,7 @@ func NewBlobValue(value string) Value {
 func NewStringMapValue(values map[string]string) Value {
 	out := typedMap("Map<String,String>")
 	for key, value := range values {
-		out.Map[mapKey(String(key))] = String(value)
+		out.Coll.GetMap()[mapKey(String(key))] = String(value)
 	}
 	return out
 }
@@ -48,7 +48,7 @@ func StringValueMapEntries(value Value) map[string]Value {
 	if value.Kind != ValueMap {
 		return out
 	}
-	for rawKey, rawValue := range value.Map {
+	for rawKey, rawValue := range value.Coll.GetMap() {
 		key := valueFromMapKey(rawKey)
 		if key.Kind != ValueString {
 			continue

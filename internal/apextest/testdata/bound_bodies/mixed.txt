@@ -1,0 +1,112 @@
+### sort_compare
+List<Ranked> l = new List<Ranked>{ new Ranked(3, 'c'), new Ranked(1, 'a'), new Ranked(2, 'b'), new Ranked(1, 'z') }; List<Ranked> o = l; l.sort(); String out = '' + l + o; for (Ranked r : l) { r.rank = 10 - r.rank; } o.sort(); return out + l + (l[0] === o[0]);
+### iterable_loop
+String out = ''; Integer sum = 0; for (Integer i : new Numbers(4)) { if (i == 1) { continue; } sum += i; Integer twice = i * 2; out += twice; if (i == 3) { break; } } try { for (Integer i : new Numbers(9)) { sum += i; } } catch (OddException e) { out += Env.fault(e); } Iterator<Integer> it = new Numbers(2); while (it.hasNext()) { out += it.next(); } Iterator<String> si = new List<String>{ 'p', 'q' }.iterator(); while (si.hasNext()) { out += si.next(); } return out + sum;
+### iterable_return
+members:
+	static Integer first(Integer min) { for (Integer i : new Numbers(9)) { if (i > min) { return i; } } return -1; }
+---
+return '' + first(3) + first(0) + first(-5);
+### trigger_flow
+Handler.seen.clear(); String out = ''; List<Account> l = new List<Account>{ new Account(Name = 't1'), new Account(Name = 't2', Description = 'own') }; insert l; for (Account a : [SELECT Name, Site, Description, (SELECT LastName FROM Contacts) FROM Account ORDER BY Name]) { out += a.Name + a.Site + a.Description + a.Contacts.size(); } l[0].Name = 't9'; update l; try { insert new List<Account>{ new Account(Name = 'good'), new Account(Name = 'bad') }; } catch (DmlException e) { out += e.getMessage(); } delete l; return out + Handler.seen + l[0].Description;
+### queueable
+Job.said.clear(); String out = ''; Test.startTest(); System.enqueueJob(new Job('one')); Test.stopTest(); return out + Job.said;
+### batch_run
+insert new List<Account>{ new Account(Name = 'b1'), new Account(Name = 'b2') }; Job j = new Job('batch'); Test.startTest(); Database.executeBatch(j, 200); Test.stopTest(); String out = '' + j.count + Job.said; for (Account a : [SELECT Name, Description FROM Account ORDER BY Name]) { out += a.Name + a.Description; } return out;
+### future_run
+Test.startTest(); Job.later(new List<String>{ 'f', 'g' }, 3); Test.stopTest(); String out = ''; for (Account a : [SELECT Name FROM Account ORDER BY Name]) { out += a.Name; } return out;
+### stub_calls
+Box b = Stub.box(); Env.said(); String out = b.name(); Box real = new Box(); for (Box x : new List<Box>{ real, b, real }) { out += x.name(); } out += b.i; out += b.auto; b.i = 5; out += b.i; return out + Env.said();
+### type_new
+Type t = Type.forName('Box'); Box b = (Box) t.newInstance(); b.i = 1; b.i++; Object o = Type.forName('Box.Deep').newInstance(); return '' + b.i + b.name() + ((Box) o).name() + (o instanceof Box.Deep) + t + Box.class + Box.Deep.class.getName() + (t == Box.class);
+### savepoint
+Savepoint s = Database.setSavepoint(); Account a = new Account(Name = 'sp'); insert a; String out = '' + (a.Id == null) + [SELECT COUNT() FROM Account]; Database.rollback(s); out += '' + (a.Id == null) + [SELECT COUNT() FROM Account]; a.Id = null; insert a; out += [SELECT COUNT() FROM Account]; return out;
+### grouping
+insert new Account(Name = 'g'); Id owner = [SELECT Id FROM Account WHERE Name = 'g'].Id; List<Contact> cs = new List<Contact>(); for (Integer i = 0; i < 5; i++) { cs.add(new Contact(LastName = 'c' + i, FirstName = Math.mod(i, 2) == 0 ? 'even' : 'odd', AccountId = owner)); } insert cs; Map<String, List<Contact>> groups = new Map<String, List<Contact>>(); for (Contact c : [SELECT Id, FirstName, LastName, Account.Name FROM Contact ORDER BY LastName]) { if (!groups.containsKey(c.FirstName)) { groups.put(c.FirstName, new List<Contact>()); } groups.get(c.FirstName).add(c); } String out = ''; for (String k : groups.keySet()) { out += k + groups.get(k).size(); for (Contact c : groups.get(k)) { out += c.LastName + c.Account.Name; } } Set<Id> ids = new Map<Id, Contact>(cs).keySet(); out += ids.size() + '' + ids.contains(cs[0].Id) + ids.contains(owner); return out;
+### record_numbers_std
+Account a = new Account(NumberOfEmployees = 5, AnnualRevenue = 10); Integer i = a.NumberOfEmployees + 1; Decimal d = a.AnnualRevenue / 3; a.AnnualRevenue = i; a.NumberOfEmployees = i * 2; Object o = a.AnnualRevenue; if (a.NumberOfEmployees > 10 && a.AnnualRevenue == 6) { i++; } if (a.Website == null || a.Website == '') { i++; } a.Website = 'W'; if (a.Website == 'w') { i++; } return '' + i + d + (o instanceof Decimal) + (o instanceof Integer) + a.AnnualRevenue + a.NumberOfEmployees + K.k(o) + (a.AnnualRevenue + 1) + a.get('AnnualRevenue') + K.k(a.get('Website'));
+### record_booleans
+Contact c = new Contact(LastName = 'x'); Task t = new Task(); String out = ''; try { out += t.IsReminderSet; if (t.IsReminderSet) { out += 'y'; } else { out += 'n'; } } catch (Exception e) { out += Env.fault(e); } t.IsReminderSet = true; if (t.IsReminderSet && c.LastName == 'X') { out += 'set'; } Boolean b = t.IsReminderSet == true; return out + b + c.DoNotCall;
+### for_empty_parts
+Integer i = 0; for (;;) { i++; if (i > 5) { break; } } for (; i < 9;) { i++; } Integer j; for (j = 0; j < 3; j++) { } for (Integer k = 0, m = 5; k < m; k++) { m--; i += k * m; } return '' + i + j;
+### do_continue
+Integer i = 0; String out = ''; do { i++; if (i == 2) { continue; } out += i; } while (i < 4); do { out += 'once'; } while (false); return out;
+### else_chain
+String out = ''; for (Integer i = 0; i < 6; i++) if (i == 0) out += 'z'; else if (i == 1) out += 'o'; else if (i > 3) { out += 'b'; } else out += '-'; Integer n = 0; while (n < 3) n++; if (n == 3) { } else { out += 'x'; } return out + n;
+### void_paths
+members:
+	static void f(Integer i) { Env.log.add('in' + i); if (i > 1) { return; } Env.log.add('end' + i); } static void g() { new Box(); new List<Integer>{ Env.tick() }; Env.tick('free'); }
+---
+f(1); f(2); g(); return Env.said();
+### ctor_throws
+members:
+	virtual class Bad { Integer v = 1; Bad(Integer x) { v = 10 / x; Env.log.add('made' + v); } } class Worse extends Bad { Worse(Integer x) { super(x); Env.log.add('worse'); } }
+---
+String out = ''; Bad b = new Bad(5); try { b = new Bad(0); } catch (Exception e) { out += Env.fault(e); } try { b = new Worse(0); } catch (Exception e) { out += Env.fault(e); } return out + b.v + Env.said();
+### cause_chain
+String out = ''; try { try { Integer x = 1 / 0; } catch (Exception e) { OddException o = new OddException('wrap', e); o.code = 9; throw o; } } catch (OddException e) { out += e.getMessage() + e.code + e.getCause().getMessage() + e.getCause().getTypeName() + e.getLineNumber(); Exception c = e.getCause(); out += c.getLineNumber() + K.k(c); } Exception p = new OddException(); p.setMessage('late'); out += p.getMessage() + p; return out;
+### switch_try_break
+String out = ''; Integer n = 0; while (n < 6) { n++; try { switch on n { when 2 { continue; } when 4 { if (n == 4) { throw new OddException('four'); } } when 5 { break; } when else { out += n; } } out += 's'; } catch (OddException e) { out += e.getMessage(); continue; } finally { out += 'f'; } out += 'e'; } return out;
+### switch_nested
+String out = ''; for (Integer i = 0; i < 3; i++) { for (Shade s : Shade.values()) { switch on i { when 0 { switch on s { when DARK { out += 'd0'; } when else { out += 'e0'; } } } when 1 { out += s == Shade.DARK ? 'd1' : 'l1'; } when else { out += '.'; } } } } return out;
+### switch_local_named_like_label
+Integer red = 5; Color.Kind k = Color.Kind.GREEN; String out = ''; String green = 'x'; switch on k { when RED { out += 'r'; } when GREEN { out += 'g' + green; } when else { out += 'e'; } } switch on red { when 5 { red = 6; out += red; } when 6 { out += 'no'; } } return out;
+### switch_binding_reassign
+SObject r = new Account(Name = 'a'); String out = ''; switch on r { when Contact c { out += 'c'; } when Account a { a.Name = 'b'; a = new Account(Name = 'z'); out += a.Name; } } out += r.get('Name'); switch on r { when Account b { b.put('Name', 'q'); } } return out + ((Account) r).Name;
+### mixed_null_ternary
+Box h; Integer i = h == null ? 0 : h.i; String s = h != null && h.s != null ? h.s : 'none'; Decimal d = i == 0 ? null : 1.5; Object o = i > 0 ? (Object) 'x' : 5; List<Integer> l = i == 0 ? new List<Integer>() : null; l.add(i == 0 ? 4 : 5); return '' + i + s + d + o + l + (i == 0 ? (s == 'none' ? 'nn' : 'xx') : null);
+### lists_of_objects_contains
+List<Object> l = new List<Object>{ 'a', 1, 2.0, null }; Set<Object> s = new Set<Object>{ 'a', 1 }; List<String> t = new List<String>{ 'A', 'b' }; return '' + l.contains('a') + l.contains('A') + l.contains(1) + l.contains(2) + l.indexOf(null) + s.contains(1) + s.contains('A') + t.contains('a') + t.indexOf('b') + new Set<String>(t).contains('a');
+### mapkeys
+Map<String, Integer> m = new Map<String, Integer>(); m.put('a', 1); m.put('A', 2); m.put(null, 3); String k = 'a'; String n; Map<Integer, String> i = new Map<Integer, String>{ 1 => 'x' }; Map<Object, Object> o = new Map<Object, Object>{ 1 => 'i', 'a' => 2, 1L => 'l' }; Map<Decimal, String> d = new Map<Decimal, String>{ 1.0 => 'd' }; return '' + m.get(k) + m.get('A') + m.get(n) + m.containsKey(n) + m.containsKey('b') + m.size() + i.get(1) + i.get(2) + o.get(1) + o.get('a') + o.get(1L) + d.get(1) + d.get(1.0) + d.containsKey(1.00) + m.remove('a') + m.put('A', 9) + m.isEmpty();
+### map_of_maps
+Map<String, Map<String, Integer>> m = new Map<String, Map<String, Integer>>(); for (String a : new List<String>{ 'x', 'y', 'x' }) { if (m.get(a) == null) { m.put(a, new Map<String, Integer>()); } Map<String, Integer> in1 = m.get(a); in1.put(a + in1.size(), in1.size()); } return '' + m + m.get('x').get('x1') + (m.get('z') == null) + (m.get('x').get('none') == null);
+### sharing_calls
+members:
+	without sharing class Wide { Integer count() { return [SELECT COUNT() FROM Account]; } Integer via() { return new Tight().count() + count(); } } with sharing class Tight { Integer count() { return [SELECT COUNT() FROM Account]; } Integer via() { return new Wide().count() * 10 + count(); } } inherited sharing class Inh { Integer count() { return [SELECT COUNT() FROM Account]; } } without sharing class W2 { Integer via() { return new Inh().count(); } }
+---
+insert new Account(Name = 'shr'); Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User']; User u = new User(Alias = 'rev', Email = 'rev@example.invalid', EmailEncodingKey = 'UTF-8', LastName = 'Rev', LanguageLocaleKey = 'en_US', LocaleSidKey = 'en_US', ProfileId = p.Id, TimeZoneSidKey = 'GMT', UserName = 'rev' + Env.n + '@example.invalid'); String out = ''; for (Integer i = 0; i < 2; i++) { out += new Tight().via(); System.runAs(u) { out += ' ' + new Tight().via() + ' ' + new Wide().via() + ' ' + new W2().via() + ' ' + new Inh().count() + ' ' + new Tight().count(); } } delete [SELECT Id FROM Account]; return out;
+### prop_of_subclass
+members:
+	virtual class P { protected Integer v = 1; public Integer val { get { return shown(); } set { v = value * 2; } } Integer own { get; set; } protected virtual Integer shown() { return v; } public Integer read() { return val + this.val + (own == null ? 0 : own); } } class Q extends P { protected override Integer shown() { return v + 100; } }
+---
+P a = new P(); P b = new Q(); String out = ''; for (P x : new List<P>{ a, b, a }) { x.val = 5; out += x.val + ' ' + x.read() + ' '; x.val++; x.val += 1; out += x.val + ' '; x.own = 7; out += x.read() + ';'; } return out;
+### static_in_instance
+members:
+	static Integer s = 0; Integer i = 0; static List<String> l = new List<String>(); void go() { s++; i++; s += i; l.add('x' + s); SELF.s++; SELF other = new SELF(); other.i = s; l.add('o' + other.i + SELF.l.size()); } static String show() { return '' + s + l; }
+---
+s = 0; l = new List<String>(); SELF a = new SELF(); a.go(); a.go(); SELF b = a; b.go(); return show() + a.i;
+### recursion_state
+members:
+	static String walk(Box b, Integer d) { if (b == null) { return '-'; } Integer mine = d * 2; String out = '' + mine; List<Integer> l = new List<Integer>{ d }; for (Integer i = 0; i < 2; i++) { Integer x = i + d; out += walk(i == 0 ? b.next : null, d + 1) + x; l.add(x); } return out + mine + l.size() + b.i; }
+---
+Box a = new Box(); a.i = 1; a.next = new Box(); a.next.i = 2; a.next.next = new Box(); return walk(a, 0);
+### overload_nulls
+members:
+	static String f(String s) { return 'S'; } static String f(List<String> s) { return 'L'; } static String g(Object o) { return 'O'; } static String g(Integer i) { return 'I'; } static String g(Long i) { return 'J'; }
+---
+String s; List<String> l; Object o = 1; Integer i; Long j = 5; return f(s) + f(l) + f((String) null) + g(o) + g(i) + g(j) + g(1) + g(1L) + g(i ?? 5) + g((Object) 5) + g(o == null ? null : o);
+### dates_in_fields
+Box h = Box.full(); Date d = h.day; h.day = h.day.addDays(1); Datetime t = h.at; h.at = h.at.addHours(1); Boolean b = h.day > d && h.at > t; h.x = '001000000000001'; Id x = h.x; if (h.x == '001000000000001AAA') { b = !b; } Date q = h.at.date(); return '' + d + h.day + b + x + K.k(h.x) + K.k(h.day) + (h.day == d.addDays(1)) + (h.at.getTime() - t.getTime());
+### string_building
+String s = ''; List<String> parts = new List<String>(); for (Integer i = 0; i < 5; i++) { s += i + ','; parts.add('p' + i); if (s.endsWith('3,')) { s = s.removeEnd(','); } } String j = String.join(parts, '-'); String f = String.format('{0} and {1}', new List<Object>{ s, j }); return f + s.replace(',', ';') + s.split(',').size() + j.toUpperCase().substringAfter('P2') + ' x '.trim() + 'aXb'.toLowerCase().indexOf('x') + 'abc'.reverse() + s.countMatches(',') + (s.length() > 3 ? s.left(3) : s) + 'a'.compareTo('b');
+### callout_mock
+members:
+	class Mock implements HttpCalloutMock { public HttpResponse respond(HttpRequest q) { HttpResponse r = new HttpResponse(); r.setBody(q.getMethod() + q.getBody()); r.setStatusCode(201); Env.log.add('called'); return r; } }
+---
+Test.setMock(HttpCalloutMock.class, new Mock()); HttpRequest q = new HttpRequest(); q.setEndpoint('https://example.invalid/x'); q.setMethod('POST'); q.setBody('{}'); HttpResponse r = new Http().send(q); if (r.getStatusCode() == 201) { return r.getBody() + Env.said() + Limits.getCallouts(); } return 'no';
+### final_loop
+String out = ''; for (Integer i = 0; i < 3; i++) { final Integer f = i * 2; final String g; if (f > 1) { g = 'a'; } else { g = 'b'; } out += f + g; } return out;
+### id_strings_same
+String a = '001000000000001'; String b = '001000000000001AAA'; Box h = new Box(); h.s = a; Object o = b; h.o = b; List<String> l = new List<String>{ a }; Map<String, String> m = new Map<String, String>{ 'k' => a }; return '' + (a == b) + (h.s == b) + (h.o == a) + (o == a) + (l[0] == b) + (m.get('k') == b) + ((String) o == a) + (h.s == (String) h.o) + l.contains(b) + a.equals(b);
+### deserialized_views
+Box g = (Box) JSON.deserialize('{"s":"001000000000001","i":5,"d":1.50,"l":6,"strs":["b"],"acc":{"Name":"n"},"next":{"i":3}}', Box.class); g.next.i++; g.i += 1; Map<String, Object> u = (Map<String, Object>) JSON.deserializeUntyped('{"n":1,"d":1.5,"s":"x","t":true}'); return K.k(g.s) + K.k(g.o) + K.k(g.i) + K.k(g.d) + K.k(g.l) + K.k(g.strs[0]) + g.acc.Name + g.next.i + g.i + (g.s == '001000000000001AAA') + K.k(u.get('n')) + K.k(u.get('d')) + ((Integer) u.get('n') + 1) + ((Decimal) u.get('d') + 1) + ((Boolean) u.get('t') ? 'T' : 'F') + g.auto + K.k(g.auto);
+### getter_reads_self
+members:
+	Integer raw { get { if (raw == null) { raw = Env.tick('init'); } return raw; } set; } public Integer twice { get { return raw * 2; } private set; } static Map<String, Integer> cache { get { if (cache == null) { cache = new Map<String, Integer>(); Env.log.add('cache'); } return cache; } set; }
+---
+SELF q = new SELF(); Integer a = q.raw + q.raw; q.raw = 10; cache = null; cache.put('a', 1); cache.put('b', cache.get('a') + 1); return '' + a + q.raw + q.twice + cache + Env.said();
+### list_in_condition_changes
+List<Integer> q = new List<Integer>{ 1, 2, 3 }; String out = ''; while (!q.isEmpty()) { Integer h = q.remove(0); out += h; if (h == 2) { q.add(9); } if (q.size() > 5) { break; } } for (Integer i = 0; i < q.size() + 2; i++) { q.add(i); if (i > 3) { break; } } for (Integer i = q.size() - 1; i >= 0; i--) { if (Math.mod(q[i], 2) == 0) { q.remove(i); } } return out + q;
+### trigger_readonly
+insert new Account(Name = 'ro'); Account a = [SELECT Id, Name FROM Account WHERE Name = 'ro']; Handler.depth = 5; a.Name = 'ro2'; update a; String out = '' + Handler.seen + Handler.depth; Handler.seen.clear(); delete a; return out;

@@ -36,21 +36,20 @@ func TestSystemTypeofNativeProjectionOrder(t *testing.T) {
 		{"NATIVE org.tsv:228 LastModifiedDate", "68.0", "formatFunction", "FORMAT(CreatedDate)", "FORMAT(LastModifiedDate)", "Phone", true},
 		{"NATIVE org.tsv:173 default mode at 50", "50.0", "valid", "WHERE Id=:tid WITH SYSTEM_MODE'))", "WHERE Id=:tid'))", "Phone", true},
 		{"NATIVE org.tsv:189 default mode at 66", "66.0", "valid", "WHERE Id=:tid WITH SYSTEM_MODE'))", "WHERE Id=:tid'))", "Phone", true},
+		// Saved at 49.0, the class runs at 50.0 (docs/RELEASE_POLICY.md).
+		{"org.tsv:40 at 49", "49.0", "valid", "", "", "Phone", true},
 		// Boundaries: no native row shows these shapes, so merge-base order stays.
 		{"default mode at 67", "67.0", "valid", "WHERE Id=:tid WITH SYSTEM_MODE'))", "WHERE Id=:tid'))", "Phone", false},
 		{"default mode at 68", "68.0", "valid", "WHERE Id=:tid WITH SYSTEM_MODE'))", "WHERE Id=:tid'))", "Phone", false},
 		{"inline SOQL", "68.0", "valid", query, "[SELECT Id,TYPEOF What WHEN Account THEN Phone END FROM Task WHERE Id=:tid WITH SYSTEM_MODE]", "Phone", false},
 		{"task bind list", "68.0", "valid", "WHERE Id=:tid WITH SYSTEM_MODE'))", "WHERE Id IN (:tid, null) WITH SYSTEM_MODE'))", "Phone", false},
-		{"nested convertTimezone at 49", "49.0", "formatFunction", "FORMAT(CreatedDate)", "FORMAT(convertTimezone(CreatedDate))", "Phone", false},
 		{"nested convertTimezone inline", "68.0", "valid", query, "[SELECT Id,FORMAT(convertTimezone(CreatedDate)),TYPEOF What WHEN Account THEN Phone END FROM Task WHERE Id=:tid WITH SYSTEM_MODE]", "Phone", false},
 		{"Account owned by another user", "68.0", "valid", "Account a=new Account(Name='Q7',Phone='555');", otherTypeofOwner + "Account a=new Account(Name='Q7',Phone='555',OwnerId=other.Id);", "Phone", false},
-		{"API 49", "49.0", "valid", "", "", "Phone", false},
 		{"non-PHONE Account field", "68.0", "valid", "THEN Phone END", "THEN Name END", "Name", false},
 		// org.tsv:135 records only the row count of the direct AccessLevel
 		// overload; its populated map was not captured.
 		{"direct AccessLevel overload", "68.0", "valid", "WHERE Id=:tid WITH SYSTEM_MODE'))", "WHERE Id=:tid',AccessLevel.SYSTEM_MODE))", "Phone", false},
 		{"direct AccessLevel overload at 50", "50.0", "valid", "WHERE Id=:tid WITH SYSTEM_MODE'))", "WHERE Id=:tid',AccessLevel.SYSTEM_MODE))", "Phone", false},
-		{"Task record bind at 49", "49.0", "valid", "WHERE Id=:tid WITH SYSTEM_MODE'))", "WHERE Id=:t WITH SYSTEM_MODE'))", "Phone", false},
 		{"Task record bind default mode", "66.0", "valid", query, "Database.query('SELECT Id,TYPEOF What WHEN Account THEN Phone END FROM Task WHERE Id=:t')", "Phone", false},
 		{"Task record bind direct AccessLevel", "68.0", "valid", query, "Database.query('SELECT Id,TYPEOF What WHEN Account THEN Phone END FROM Task WHERE Id=:t',AccessLevel.SYSTEM_MODE)", "Phone", false},
 		{"Task record bind non-PHONE", "68.0", "valid", query, "Database.query('SELECT Id,TYPEOF What WHEN Account THEN Name END FROM Task WHERE Id=:t WITH SYSTEM_MODE')", "Name", false},
@@ -143,6 +142,12 @@ func TestSystemTypeofQueryRejections(t *testing.T) {
 					const old = "Database.query('SELECT Id,TYPEOF What WHEN Account THEN Phone END FROM Task WHERE Id=:tid WITH SYSTEM_MODE')"
 					const replacement = "Database.queryWithBinds('SELECT Id,TYPEOF What WHEN Account THEN Phone END FROM Task WHERE Id=:t',new Map<String,Object>{'t'=>t},AccessLevel.SYSTEM_MODE)"
 					raw := systemTypeofCapture(t, api, tc.method, old, replacement, "")
+					assertTypeofRejection(t, raw, row["outcome"])
+				})
+			}
+			if api == "50.0" {
+				t.Run(tc.behavior+"/saved at 49.0 runs at 50.0", func(t *testing.T) {
+					raw := systemTypeofCapture(t, "49.0", tc.method, tc.old, tc.replacement, "")
 					assertTypeofRejection(t, raw, row["outcome"])
 				})
 			}

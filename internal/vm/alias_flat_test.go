@@ -20,7 +20,7 @@ func TestAliasFlatObjectRootsMatchDetachedLegacy(t *testing.T) {
 	setRoot.Type = "Set<Object>"
 	// Construct duplicate refs explicitly: the alias walk must handle every
 	// backing slot even where a Set's normal insertion path would deduplicate.
-	setRoot.Set = []Value{target, cloneValuePreserveRefs(target), other, scalarSameRef}
+	setRoot.SetSet([]Value{target, cloneValuePreserveRefs(target), other, scalarSameRef})
 	targetWithRelationship := cloneValuePreserveRefs(target)
 	targetWithRelationship.Fields["Parent"] = other
 	cases := []struct {
@@ -39,7 +39,7 @@ func TestAliasFlatObjectRootsMatchDetachedLegacy(t *testing.T) {
 			fast := cloneValuePreserveRefs(tc.root)
 			legacy := cloneValuePreserveRefs(tc.root)
 			before := cloneValuePreserveRefs(tc.root)
-			if fast.Kind == ValueList && len(fast.List) > 0 && sameSliceBacking(fast.List, legacy.List) {
+			if fast.Kind == ValueList && len(fast.Coll.GetList()) > 0 && sameSliceBacking(fast.Coll.GetList(), legacy.Coll.GetList()) {
 				t.Fatal("test requires detached list backings")
 			}
 			var probe scopeAliasProbe
@@ -69,8 +69,8 @@ func TestAliasFlatObjectFallbackDoesNotPartiallyWrite(t *testing.T) {
 	cycle := aliasFlatTestObject("Cycle", map[string]Value{})
 	cycle.Fields["self"] = cycle
 	mapWithNestedKey := Map()
-	mapWithNestedKey.Map["key"] = target
-	mapWithNestedKey.MapKeys["key"] = holder
+	mapWithNestedKey.Coll.GetMap()["key"] = target
+	mapWithNestedKey.Coll.GetMapKeys()["key"] = holder
 	cases := []struct {
 		name string
 		root Value
@@ -106,8 +106,8 @@ func TestAliasFlatObjectRechecksSameRefDivergentBackings(t *testing.T) {
 	other := aliasFlatTestObject("Account", map[string]Value{"Name": String("other")})
 	first := List(other)
 	second := cloneValuePreserveRefs(first)
-	second.List[0] = cloneValuePreserveRefs(target)
-	if first.Ref != second.Ref || sameSliceBacking(first.List, second.List) {
+	second.Coll.GetList()[0] = cloneValuePreserveRefs(target)
+	if first.Ref != second.Ref || sameSliceBacking(first.Coll.GetList(), second.Coll.GetList()) {
 		t.Fatal("test needs matching refs and different backing")
 	}
 	updated := cloneValuePreserveRefs(target)
@@ -120,7 +120,7 @@ func TestAliasFlatObjectRechecksSameRefDivergentBackings(t *testing.T) {
 			t.Fatal("a previous same-ref backing affected this root's result")
 		}
 	}
-	if first.List[0].Ref != other.Ref || second.List[0].Fields["Name"].Text != "after" {
+	if first.Coll.GetList()[0].Ref != other.Ref || second.Coll.GetList()[0].Fields["Name"].Text != "after" {
 		t.Fatal("wrong divergent backing was changed")
 	}
 }
@@ -147,8 +147,8 @@ func TestAliasFlatObjectScalarMarkerMaps(t *testing.T) {
 			marker := Map()
 			// Match legacy field pruning even for malformed scalar-typed maps.
 			marker.Type = "Map<String,Boolean>"
-			marker.Map["marker"] = Bool(true)
-			marker.MapKeys["marker"] = String("marker")
+			marker.Coll.GetMap()["marker"] = Bool(true)
+			marker.Coll.GetMapKeys()["marker"] = String("marker")
 			accepted := false
 			switch mode {
 			case "scalar map":
@@ -160,23 +160,23 @@ func TestAliasFlatObjectScalarMarkerMaps(t *testing.T) {
 				marker = Set(Bool(true), Null, String("scalar"))
 				accepted = true
 			case "typed object value":
-				marker.Map["marker"] = cloneValuePreserveRefs(target)
+				marker.Coll.GetMap()["marker"] = cloneValuePreserveRefs(target)
 				accepted = valueCannotContainAliasRef(marker, target.Ref, ValueObject)
 			case "typed object key":
-				marker.MapKeys["marker"] = cloneValuePreserveRefs(target)
+				marker.Coll.GetMapKeys()["marker"] = cloneValuePreserveRefs(target)
 				accepted = valueCannotContainAliasRef(marker, target.Ref, ValueObject)
 			case "generic object value":
 				marker.Type = "Map<String,Object>"
-				marker.Map["marker"] = cloneValuePreserveRefs(target)
+				marker.Coll.GetMap()["marker"] = cloneValuePreserveRefs(target)
 			case "generic object key":
 				marker.Type = "Map<Object,Object>"
-				marker.MapKeys["marker"] = cloneValuePreserveRefs(target)
+				marker.Coll.GetMapKeys()["marker"] = cloneValuePreserveRefs(target)
 			case "nested collection":
 				marker.Type = "Map<String,Object>"
-				marker.Map["marker"] = List(Bool(true))
+				marker.Coll.GetMap()["marker"] = List(Bool(true))
 			case "cyclic map":
 				marker.Type = "Map<String,Object>"
-				marker.Map["marker"] = marker
+				marker.Coll.GetMap()["marker"] = marker
 			}
 			holder := aliasFlatTestObject("Account", map[string]Value{"arbitrary": marker})
 			root := List(cloneValuePreserveRefs(target), holder)
@@ -195,10 +195,10 @@ func TestAliasFlatObjectScalarMarkerMaps(t *testing.T) {
 			if !legacyChanged || !reflect.DeepEqual(root, want) {
 				t.Fatal("accepted scalar marker differs from legacy replacement")
 			}
-			if mode == "typed object value" && root.List[1].Fields["arbitrary"].Map["marker"].Fields["Name"].Text != "before" {
+			if mode == "typed object value" && root.Coll.GetList()[1].Fields["arbitrary"].Coll.GetMap()["marker"].Fields["Name"].Text != "before" {
 				t.Fatal("legacy-pruned value alias was changed")
 			}
-			if mode == "typed object key" && root.List[1].Fields["arbitrary"].MapKeys["marker"].Fields["Name"].Text != "before" {
+			if mode == "typed object key" && root.Coll.GetList()[1].Fields["arbitrary"].Coll.GetMapKeys()["marker"].Fields["Name"].Text != "before" {
 				t.Fatal("legacy-pruned key alias was changed")
 			}
 		})
@@ -215,8 +215,8 @@ func TestAliasFlatObjectPreservesLegacyFieldTypePruning(t *testing.T) {
 	set.Type = "Set<Integer>"
 	mapped := Map()
 	mapped.Type = "Map<String,Boolean>"
-	mapped.Map["target"] = cloneValuePreserveRefs(target)
-	mapped.MapKeys["target"] = cloneValuePreserveRefs(target)
+	mapped.Coll.GetMap()["target"] = cloneValuePreserveRefs(target)
+	mapped.Coll.GetMapKeys()["target"] = cloneValuePreserveRefs(target)
 	for _, field := range []Value{list, set, mapped} {
 		t.Run(field.Type, func(t *testing.T) {
 			if !valueCannotContainAliasRef(field, target.Ref, ValueObject) {
@@ -225,14 +225,14 @@ func TestAliasFlatObjectPreservesLegacyFieldTypePruning(t *testing.T) {
 			holder := aliasFlatTestObject("Holder", map[string]Value{"field": cloneValuePreserveRefs(field)})
 			root := List(cloneValuePreserveRefs(target), holder)
 			legacy := cloneValuePreserveRefs(root)
-			beforeField := cloneValuePreserveRefs(root.List[1].Fields["field"])
+			beforeField := cloneValuePreserveRefs(root.Coll.GetList()[1].Fields["field"])
 			var probe scopeAliasProbe
 			handled, changed := tryFlatObjectAliasRoot(root, snapshotAlias(target), updated, &probe)
 			want, legacyChanged := replaceValueAliasRef(legacy, snapshotAlias(target), updated, make(map[uint64]bool))
 			if !handled || !changed || !legacyChanged || !reflect.DeepEqual(root, want) {
 				t.Fatal("field-pruning shortcut differs from detached legacy replacement")
 			}
-			if root.List[0].Fields["Name"].Text != "after" || !reflect.DeepEqual(root.List[1].Fields["field"], beforeField) {
+			if root.Coll.GetList()[0].Fields["Name"].Text != "after" || !reflect.DeepEqual(root.Coll.GetList()[1].Fields["field"], beforeField) {
 				t.Fatal("direct update or preserved hidden field contents differ from legacy")
 			}
 			// Root, two preflight slots, one pruned field, two replacement
@@ -254,8 +254,8 @@ func TestAliasFlatObjectPreservesLegacyRootPruning(t *testing.T) {
 	set.Type = "Set<Integer>"
 	mapped := Map()
 	mapped.Type = "Map<String,Boolean>"
-	mapped.Map["target"] = cloneValuePreserveRefs(target)
-	mapped.MapKeys["target"] = String("target")
+	mapped.Coll.GetMap()["target"] = cloneValuePreserveRefs(target)
+	mapped.Coll.GetMapKeys()["target"] = String("target")
 	for _, root := range []Value{list, set, mapped, List(), Map()} {
 		before := cloneValuePreserveRefs(root)
 		if !valueCannotContainAliasRef(root, target.Ref, ValueObject) {
@@ -274,8 +274,8 @@ func TestAliasFlatObjectPreservesLegacyMapKeyPruning(t *testing.T) {
 	updated.Fields["Name"] = String("after")
 	root := Map()
 	root.Type = "Map<String,Object>"
-	root.Map["target"] = cloneValuePreserveRefs(target)
-	root.MapKeys["target"] = cloneValuePreserveRefs(target)
+	root.Coll.GetMap()["target"] = cloneValuePreserveRefs(target)
+	root.Coll.GetMapKeys()["target"] = cloneValuePreserveRefs(target)
 	before := cloneValuePreserveRefs(root)
 	if valueCannotContainAliasRef(root, target.Ref, ValueObject) || !mapKeyTypeCannotContainAlias(root.Type, snapshotAlias(target)) {
 		t.Fatal("test needs eligible root with legacy key pruning")
@@ -289,7 +289,7 @@ func TestAliasFlatObjectPreservesLegacyMapKeyPruning(t *testing.T) {
 	if !gotChanged || !wantChanged || !reflect.DeepEqual(got, want) {
 		t.Fatal("fallback differs from legacy replacement")
 	}
-	if got.Map["target"].Fields["Name"].Text != "after" || got.MapKeys["target"].Fields["Name"].Text != "before" {
+	if got.Coll.GetMap()["target"].Fields["Name"].Text != "after" || got.Coll.GetMapKeys()["target"].Fields["Name"].Text != "before" {
 		t.Fatal("legacy value replacement and key pruning were not preserved")
 	}
 }
@@ -305,8 +305,8 @@ func TestAliasFlatObjectScopeMapRetainsLegacy(t *testing.T) {
 	target := aliasFlatTestObject("Account", map[string]Value{"Name": String("before")})
 	root := Map()
 	root.Type = "Map<String,Object>"
-	root.Map["target"] = cloneValuePreserveRefs(target)
-	root.MapKeys["target"] = String("target")
+	root.Coll.GetMap()["target"] = cloneValuePreserveRefs(target)
+	root.Coll.GetMapKeys()["target"] = String("target")
 	scope := map[string]Value{"map": root}
 	updated := cloneValuePreserveRefs(target)
 	updated.Fields["Name"] = String("after")
@@ -317,7 +317,7 @@ func TestAliasFlatObjectScopeMapRetainsLegacy(t *testing.T) {
 	if stats.RecursiveVisits == 0 || stats.ShortcutVisits != 0 {
 		t.Fatalf("map did not retain legacy traversal: %#v", stats)
 	}
-	if got := scope["map"].Map["target"].Fields["Name"]; got.Text != "after" {
+	if got := scope["map"].Coll.GetMap()["target"].Fields["Name"]; got.Text != "after" {
 		t.Fatalf("map alias stale: %v", got)
 	}
 }
@@ -360,11 +360,11 @@ func TestAliasFlatDetachedShapes(t *testing.T) {
 					scope["other"] = List(others...)
 				}
 				if shape == "E" {
-					m := Value{Kind: ValueMap, Type: "Map<Integer,Account>", Ref: newValueRef(), Map: map[string]Value{}, MapKeys: map[string]Value{}}
+					m := Value{Kind: ValueMap, Type: "Map<Integer,Account>", Ref: newValueRef(), Coll: NewColl(Coll{Map: map[string]Value{}, MapKeys: map[string]Value{}})}
 					for i, v := range rows {
 						k := mapKey(Int(int64(i)))
-						m.Map[k] = cloneValuePreserveRefs(v)
-						m.MapKeys[k] = Int(int64(i))
+						m.Coll.GetMap()[k] = cloneValuePreserveRefs(v)
+						m.Coll.GetMapKeys()[k] = Int(int64(i))
 					}
 					scope["m"] = m
 				}
@@ -374,15 +374,15 @@ func TestAliasFlatDetachedShapes(t *testing.T) {
 					for i := range rows {
 						rows[i].Fields["Parent"] = cloneValuePreserveRefs(parent)
 					}
-					list.List = rows
+					list.SetList(rows)
 					scope["es"] = cloneValuePreserveRefs(list)
 					scope["copy"] = cloneValuePreserveRefs(list)
 					for i := range rows {
 						rows[i] = parent
 					}
 				}
-				if sameSliceBacking(scope["es"].List, scope["copy"].List) ||
-					sameMapBacking(scope["es"].List[0].Fields, scope["copy"].List[0].Fields) {
+				if sameSliceBacking(scope["es"].Coll.GetList(), scope["copy"].Coll.GetList()) ||
+					sameMapBacking(scope["es"].Coll.GetList()[0].Fields, scope["copy"].Coll.GetList()[0].Fields) {
 					t.Fatal("shape requires detached root and field backings")
 				}
 				recorder := NewPerfRecorder()
@@ -401,7 +401,7 @@ func TestAliasFlatDetachedShapes(t *testing.T) {
 					// Check every occurrence immediately. In F this catches a dropped
 					// duplicate before its own later iteration could conceal the loss.
 					for _, name := range []string{"es", "copy"} {
-						for slot, v := range scope[name].List {
+						for slot, v := range scope[name].Coll.GetList() {
 							if shape == "G" {
 								v = v.Fields["Parent"]
 							}
@@ -411,7 +411,7 @@ func TestAliasFlatDetachedShapes(t *testing.T) {
 						}
 					}
 					if shape == "E" {
-						for key, v := range scope["m"].Map {
+						for key, v := range scope["m"].Coll.GetMap() {
 							if v.Ref == original.Ref && v.Fields["Name"].Text != expected[original.Ref] {
 								t.Fatalf("iteration %d: map[%s] matching ref not propagated", j, key)
 							}
@@ -419,7 +419,7 @@ func TestAliasFlatDetachedShapes(t *testing.T) {
 					}
 				}
 				for _, name := range []string{"es", "copy"} {
-					for i, v := range scope[name].List {
+					for i, v := range scope[name].Coll.GetList() {
 						if shape == "G" {
 							v = v.Fields["Parent"]
 						}
@@ -429,14 +429,14 @@ func TestAliasFlatDetachedShapes(t *testing.T) {
 					}
 				}
 				if shape == "D" {
-					for _, v := range scope["other"].List {
+					for _, v := range scope["other"].Coll.GetList() {
 						if v.Fields["Name"].Text != "other" {
 							t.Fatal("unrelated changed")
 						}
 					}
 				}
 				if shape == "E" {
-					for _, v := range scope["m"].Map {
+					for _, v := range scope["m"].Coll.GetMap() {
 						if v.Fields["Name"].Text != expected[v.Ref] {
 							t.Fatal("map alias stale")
 						}
@@ -470,13 +470,13 @@ func TestAliasFlatMapRootsAlwaysFallBack(t *testing.T) {
 		t.Run(position, func(t *testing.T) {
 			root := Map()
 			root.Type = "Map<Object,Object>"
-			root.Map["entry"] = String("value")
-			root.MapKeys["entry"] = String("key")
+			root.Coll.GetMap()["entry"] = String("value")
+			root.Coll.GetMapKeys()["entry"] = String("key")
 			if position == "value" || position == "both" {
-				root.Map["entry"] = cloneValuePreserveRefs(target)
+				root.Coll.GetMap()["entry"] = cloneValuePreserveRefs(target)
 			}
 			if position == "key" || position == "both" {
-				root.MapKeys["entry"] = cloneValuePreserveRefs(target)
+				root.Coll.GetMapKeys()["entry"] = cloneValuePreserveRefs(target)
 			}
 			before := cloneValuePreserveRefs(root)
 			var probe scopeAliasProbe
@@ -488,10 +488,10 @@ func TestAliasFlatMapRootsAlwaysFallBack(t *testing.T) {
 			if !changed {
 				t.Fatal("legacy fallback missed map occurrence")
 			}
-			if position != "key" && got.Map["entry"].Fields["Name"].Text != "after" {
+			if position != "key" && got.Coll.GetMap()["entry"].Fields["Name"].Text != "after" {
 				t.Fatal("legacy fallback missed value")
 			}
-			if position != "value" && got.MapKeys["entry"].Fields["Name"].Text != "after" {
+			if position != "value" && got.Coll.GetMapKeys()["entry"].Fields["Name"].Text != "after" {
 				t.Fatal("legacy fallback missed key")
 			}
 		})
@@ -505,7 +505,7 @@ func TestAliasFlatSetScopeUsesShortcut(t *testing.T) {
 	root.Type = "Set<Account>"
 	first := cloneValuePreserveRefs(root)
 	second := cloneValuePreserveRefs(root)
-	if sameSliceBacking(first.Set, second.Set) || sameMapBacking(first.Set[0].Fields, second.Set[0].Fields) {
+	if sameSliceBacking(first.Coll.GetSet(), second.Coll.GetSet()) || sameMapBacking(first.Coll.GetSet()[0].Fields, second.Coll.GetSet()[0].Fields) {
 		t.Fatal("test requires separate set and field backing")
 	}
 	scope := map[string]Value{"first": first, "second": second}
@@ -559,9 +559,9 @@ func TestAliasFlatRechecksRootAfterNestedHolderInsertion(t *testing.T) {
 			}
 			root = scope["root"]
 			if kind == ValueList {
-				root.List[0] = holder
+				root.Coll.GetList()[0] = holder
 			} else {
-				root.Set[0] = holder
+				root.Coll.GetSet()[0] = holder
 			}
 			scope["root"] = root
 			if root.Ref != rootRef {
@@ -579,9 +579,9 @@ func TestAliasFlatRechecksRootAfterNestedHolderInsertion(t *testing.T) {
 			if secondStats.RecursiveVisits <= firstStats.RecursiveVisits || secondStats.ReplacedRoots != 2 {
 				t.Fatalf("nested root did not fall back to legacy propagation: %#v", secondStats)
 			}
-			got := scope["root"].List
+			got := scope["root"].Coll.GetList()
 			if kind == ValueSet {
-				got = scope["root"].Set
+				got = scope["root"].Coll.GetSet()
 			}
 			if got[0].Fields["record"].Fields["Name"].Text != "second" || got[1].Fields["Name"].Text != "other" {
 				t.Fatal("nested target or unrelated sibling has the wrong value")

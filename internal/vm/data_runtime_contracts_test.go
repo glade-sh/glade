@@ -23,7 +23,7 @@ func TestDataRuntimeSObjectAddErrorAcceptsSObjectFieldTokenAlias(t *testing.T) {
 		t.Fatalf("error count = %d, want 1", len(errors))
 	}
 	fields := errors[0].Fields["fields"]
-	if fields.Kind != ValueList || len(fields.List) != 1 || fields.List[0].Text != "Name" {
+	if fields.Kind != ValueList || len(fields.Coll.GetList()) != 1 || fields.Coll.GetList()[0].Text != "Name" {
 		t.Fatalf("error fields = %#v, want one Name token", fields)
 	}
 }

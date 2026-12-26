@@ -23,7 +23,7 @@ func TestListSObjectTypeNameCanonicalizesSchemaElements(t *testing.T) {
 					case "type":
 						records.Type = "List<" + qualified + ">"
 					case "item":
-						records.List = []Value{Object(qualified)}
+						records.SetList([]Value{Object(qualified)})
 					}
 					if got := listSObjectTypeName(records); got != objectName {
 						t.Fatalf("object type = %q, want %q", got, objectName)

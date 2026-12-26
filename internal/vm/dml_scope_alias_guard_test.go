@@ -61,7 +61,7 @@ func TestDMLScopeAliasIndependentUpdates(t *testing.T) {
 				t.Fatal("prepared publication differs from independent legacy propagation")
 			}
 			for _, root := range []string{"rows", "alias"} {
-				for i, row := range machine.Globals[root].List {
+				for i, row := range machine.Globals[root].Coll.GetList() {
 					if row.Ref != mutations[i].updated.Ref || row.Fields["Id"].Text != fmt.Sprintf("id-%d", i) {
 						t.Fatalf("%s[%d] did not receive exact update", root, i)
 					}
@@ -90,7 +90,7 @@ func TestDMLScopeAliasRejectsUnsafeBackingBeforePublication(t *testing.T) {
 				machine.Globals["overlap"] = other
 			case "same-ref-view":
 				other := root
-				other.List = rows[1:]
+				other.SetList(rows[1:])
 				machine.Globals["view"] = other
 			case "cycle":
 				cycle := Object("Envelope")
@@ -298,27 +298,30 @@ func dmlContainerFixture(shape string, n int) (*VM, []dmlScopeAliasMutation, Val
 			root.Fields[fmt.Sprint(i)] = row
 		}
 	case "list":
-		root.Kind, root.List = ValueList, rows
+		root.Kind = ValueList
+		root.SetList(rows)
 	case "set":
-		root.Kind, root.Set = ValueSet, rows
+		root.Kind = ValueSet
+		root.SetSet(rows)
 	case "map-values", "map-keys":
 		root.Kind, root.Type = ValueMap, "Map<Account,Account>"
-		root.Map, root.MapKeys = map[string]Value{}, map[string]Value{}
+		root.SetMap(map[string]Value{})
+		root.SetMapKeys(map[string]Value{})
 		for i, row := range rows {
 			key := fmt.Sprint(i)
-			root.MapOrder = append(root.MapOrder, key)
+			root.SetMapOrder(append(root.Coll.GetMapOrder(), key))
 			if shape == "map-values" {
-				root.Map[key], root.MapKeys[key] = row, String(key)
+				root.Coll.GetMap()[key], root.Coll.GetMapKeys()[key] = row, String(key)
 			} else {
-				root.Map[key], root.MapKeys[key] = String(key), row
+				root.Coll.GetMap()[key], root.Coll.GetMapKeys()[key] = String(key), row
 			}
 		}
 	case "nested":
 		root.Kind, root.Type, root.Fields = ValueObject, "Envelope", map[string]Value{}
 		for i, row := range rows {
-			leaf := Value{Kind: ValueSet, Ref: uint64(20000 + i), Set: []Value{row, row}}
-			m := Value{Kind: ValueMap, Type: "Map<Account,Object>", Ref: uint64(30000 + i), Map: map[string]Value{"k": leaf}, MapKeys: map[string]Value{"k": row}, MapOrder: []string{"k"}}
-			root.Fields[fmt.Sprint(i)] = Value{Kind: ValueList, Ref: uint64(40000 + i), List: []Value{m, m}}
+			leaf := Value{Kind: ValueSet, Ref: uint64(20000 + i), Coll: NewColl(Coll{Set: []Value{row, row}})}
+			m := Value{Kind: ValueMap, Type: "Map<Account,Object>", Ref: uint64(30000 + i), Coll: NewColl(Coll{Map: map[string]Value{"k": leaf}, MapKeys: map[string]Value{"k": row}, MapOrder: []string{"k"}})}
+			root.Fields[fmt.Sprint(i)] = Value{Kind: ValueList, Ref: uint64(40000 + i), Coll: NewColl(Coll{List: []Value{m, m}})}
 		}
 	}
 	machine := New(nil)
@@ -525,7 +528,7 @@ func TestDMLScopePerRowListSlotsMatchLegacy(t *testing.T) {
 		t.Fatal("per-row publication changed caller views")
 	}
 	// A second, nested occurrence must reach the ordinary recursive walk.
-	list.List[0].Fields["Child"] = *target
+	list.Coll.GetList()[0].Fields["Child"] = *target
 	if prepareDMLListAliases(scope, []*Value{target, &rows[18]}) != nil {
 		t.Fatal("nested occurrence was indexed as direct-only")
 	}

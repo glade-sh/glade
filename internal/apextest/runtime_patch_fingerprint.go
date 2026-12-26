@@ -464,11 +464,11 @@ func (writer *runtimePatchFingerprintWriter) value(tag byte, value vm.Value, dep
 	writer.string(0x08, value.Runtime)
 	writer.fixed(0x09, value.Ref)
 	writer.valueMap(0x0a, 'f', value.Fields, depth+1)
-	writer.valueSlice(0x0b, 'l', value.List, depth+1)
-	writer.valueSlice(0x0c, 's', value.Set, depth+1)
-	writer.valueMap(0x0d, 'm', value.Map, depth+1)
-	writer.valueMap(0x0e, 'k', value.MapKeys, depth+1)
-	writer.strings(0x0f, value.MapOrder, true)
+	writer.valueSlice(0x0b, 'l', value.Coll.GetList(), depth+1)
+	writer.valueSlice(0x0c, 's', value.Coll.GetSet(), depth+1)
+	writer.valueMap(0x0d, 'm', value.Coll.GetMap(), depth+1)
+	writer.valueMap(0x0e, 'k', value.Coll.GetMapKeys(), depth+1)
+	writer.strings(0x0f, value.Coll.GetMapOrder(), true)
 }
 
 func (writer *runtimePatchFingerprintWriter) valueMap(tag, kind byte, values map[string]vm.Value, depth int) {

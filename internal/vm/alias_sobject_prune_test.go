@@ -109,16 +109,16 @@ List<Object> objects = new List<Object>{children};
 		for name, alias := range map[string]Value{
 			"local":         machine.Globals["children"],
 			"record":        machine.Globals["account"].Fields["Contacts"],
-			"List<Account>": machine.Globals["records"].List[0].Fields["Contacts"],
-			"List<Object>":  machine.Globals["objects"].List[0],
+			"List<Account>": machine.Globals["records"].Coll.GetList()[0].Fields["Contacts"],
+			"List<Object>":  machine.Globals["objects"].Coll.GetList()[0],
 		} {
-			if alias.Ref != machine.Globals["children"].Ref || len(alias.List) != len(stage.names) {
-				t.Errorf("%s: %s Ref=%d size=%d, want Ref=%d size=%d", stage.source, name, alias.Ref, len(alias.List), machine.Globals["children"].Ref, len(stage.names))
+			if alias.Ref != machine.Globals["children"].Ref || len(alias.Coll.GetList()) != len(stage.names) {
+				t.Errorf("%s: %s Ref=%d size=%d, want Ref=%d size=%d", stage.source, name, alias.Ref, len(alias.Coll.GetList()), machine.Globals["children"].Ref, len(stage.names))
 				continue
 			}
 			for i, want := range stage.names {
-				if !alias.List[i].Fields["LastName"].Equal(String(want)) {
-					t.Errorf("%s: %s[%d].LastName=%v, want %s", stage.source, name, i, alias.List[i].Fields["LastName"], want)
+				if !alias.Coll.GetList()[i].Fields["LastName"].Equal(String(want)) {
+					t.Errorf("%s: %s[%d].LastName=%v, want %s", stage.source, name, i, alias.Coll.GetList()[i].Fields["LastName"], want)
 				}
 			}
 		}
@@ -154,9 +154,9 @@ Map<Id,Account> byId = new Map<Id,Account>{'001000000000001AAA' => record};
 			aliasSObjectPruneExecute(t, machine, mutation)
 			aliases := map[string]Value{
 				"record":        machine.Globals["record"].Fields["Name"],
-				"List<Account>": machine.Globals["records"].List[0].Fields["Name"],
+				"List<Account>": machine.Globals["records"].Coll.GetList()[0].Fields["Name"],
 			}
-			for _, record := range machine.Globals["byId"].Map {
+			for _, record := range machine.Globals["byId"].Coll.GetMap() {
 				aliases["Map<Id,Account>"] = record.Fields["Name"]
 			}
 			if len(aliases) != 3 {
@@ -167,11 +167,11 @@ Map<Id,Account> byId = new Map<Id,Account>{'001000000000001AAA' => record};
 					t.Errorf("%s lost collection identity: kind=%s Ref=%d", name, alias.Kind, alias.Ref)
 				}
 				if kind == ValueMap {
-					if len(alias.Map) != 1 || !alias.Map[mapKey(String("key"))].Equal(String("after")) {
-						t.Errorf("%s lost map mutation: %#v", name, alias.Map)
+					if len(alias.Coll.GetMap()) != 1 || !alias.Coll.GetMap()[mapKey(String("key"))].Equal(String("after")) {
+						t.Errorf("%s lost map mutation: %#v", name, alias.Coll.GetMap())
 					}
-				} else if len(alias.Set) != 1 || !alias.Set[0].Equal(String("after")) {
-					t.Errorf("%s lost set mutation: %#v", name, alias.Set)
+				} else if len(alias.Coll.GetSet()) != 1 || !alias.Coll.GetSet()[0].Equal(String("after")) {
+					t.Errorf("%s lost set mutation: %#v", name, alias.Coll.GetSet())
 				}
 			}
 		})
@@ -233,7 +233,7 @@ Account record = new Account();
 			}
 			aliasSObjectPruneExecute(t, machine, "target.put('key', 'after');")
 			for name, record := range map[string]Value{
-				"record": machine.Globals["record"], "typed list": machine.Globals["records"].List[0],
+				"record": machine.Globals["record"], "typed list": machine.Globals["records"].Coll.GetList()[0],
 			} {
 				alias := record.Fields["Name"]
 				if nestedClass {
@@ -273,11 +273,11 @@ List<Object> children = new List<Object>{target};
 				}
 				aliasSObjectPruneExecute(t, machine, mutation)
 				for name, record := range map[string]Value{
-					"record": machine.Globals["record"], "typed list": machine.Globals["records"].List[0],
+					"record": machine.Globals["record"], "typed list": machine.Globals["records"].Coll.GetList()[0],
 				} {
 					alias := record.Fields["Parent"].Fields["Name"]
 					if path == "list" {
-						alias = record.Fields["Name"].List[0]
+						alias = record.Fields["Name"].Coll.GetList()[0]
 					}
 					aliasSObjectPruneCheckExceptionalAlias(t, name, alias, machine.Globals["target"])
 				}
@@ -318,7 +318,7 @@ List<Account> records = new List<Account>{copied};
 				}
 				aliasSObjectPruneExecute(t, machine, mutation)
 				aliasSObjectPruneCheckExceptionalAlias(t, "clone", machine.Globals["copied"].Fields["Name"], machine.Globals["target"])
-				aliasSObjectPruneCheckExceptionalAlias(t, "typed list clone", machine.Globals["records"].List[0].Fields["Name"], machine.Globals["target"])
+				aliasSObjectPruneCheckExceptionalAlias(t, "typed list clone", machine.Globals["records"].Coll.GetList()[0].Fields["Name"], machine.Globals["target"])
 			})
 		}
 	}
@@ -344,7 +344,7 @@ Map<String,Object> target = new Map<String,Object>();
 	for name, alias := range map[string]Value{
 		"parent":            machine.Globals["account"].Fields["Unknown"],
 		"child parent":      machine.Globals["contact"].Fields["Account"].Fields["Unknown"],
-		"typed list parent": machine.Globals["records"].List[0].Fields["Account"].Fields["Unknown"],
+		"typed list parent": machine.Globals["records"].Coll.GetList()[0].Fields["Account"].Fields["Unknown"],
 	} {
 		aliasSObjectPruneCheckExceptionalAlias(t, name, alias, machine.Globals["target"])
 	}
@@ -405,14 +405,14 @@ Map<String,Object> values = new Map<String,Object>{'target' => target};
 					"local":     machine.Globals["target"],
 					"static":    machine.Classes[class.Name].StaticFields["Shared"].Value,
 					"field":     machine.Globals["holder"].Fields["Items"],
-					"list":      machine.Globals["objects"].List[0],
-					"map value": machine.Globals["values"].Map[mapKey(String("target"))],
+					"list":      machine.Globals["objects"].Coll.GetList()[0],
+					"map value": machine.Globals["values"].Coll.GetMap()[mapKey(String("target"))],
 				} {
-					if alias.Kind != ValueMap || alias.Ref != machine.Globals["target"].Ref || len(alias.Map) != len(want) {
+					if alias.Kind != ValueMap || alias.Ref != machine.Globals["target"].Ref || len(alias.Coll.GetMap()) != len(want) {
 						t.Errorf("%s: populated map identity/size changed: %#v", name, alias)
 					}
 					for key, value := range want {
-						if got, ok := alias.Map[mapKey(String(key))]; !ok || !got.Equal(value) {
+						if got, ok := alias.Coll.GetMap()[mapKey(String(key))]; !ok || !got.Equal(value) {
 							t.Errorf("%s[%s]=%v, present=%v, want %v", name, key, got, ok, value)
 						}
 					}
@@ -420,8 +420,8 @@ Map<String,Object> values = new Map<String,Object>{'target' => target};
 				for name, record := range map[string]Value{
 					"record":       machine.Globals["record"],
 					"record alias": machine.Globals["recordAlias"],
-					"record list":  machine.Globals["records"].List[0],
-					"record map":   machine.Globals["recordValues"].Map[mapKey(String("record"))],
+					"record list":  machine.Globals["records"].Coll.GetList()[0],
+					"record map":   machine.Globals["recordValues"].Coll.GetMap()[mapKey(String("record"))],
 				} {
 					if !record.Fields["Name"].Equal(String("later")) || !record.Fields["NumberOfEmployees"].Equal(Int(23)) {
 						t.Errorf("%s changed with populated map: %#v", name, record.Fields)
@@ -476,7 +476,7 @@ Account record = new Account();
 			}
 			aliasSObjectPruneExecute(t, clone, "target.put('key', 'after');")
 			aliasSObjectPruneCheckExceptionalAlias(t, "cloned runtime record", clone.Globals["record"].Fields["Name"], clone.Globals["target"])
-			aliasSObjectPruneCheckExceptionalAlias(t, "cloned runtime typed list", clone.Globals["records"].List[0].Fields["Name"], clone.Globals["target"])
+			aliasSObjectPruneCheckExceptionalAlias(t, "cloned runtime typed list", clone.Globals["records"].Coll.GetList()[0].Fields["Name"], clone.Globals["target"])
 			aliasSObjectPruneExecute(t, clone, `
 Account cloneOnly = new Account();
 Set<String> cloneTarget = new Set<String>{'clone'};
@@ -491,6 +491,9 @@ Set<String> cloneTarget = new Set<String>{'clone'};
 }
 
 func TestAliasSObjectPruneStaticMapVisits(t *testing.T) {
+	// A map that Apex owns is no longer searched for. The search still serves the
+	// other ones, so measure it without sharing.
+	searchForHolders(t)
 	visits := make(map[int]uint64)
 	for _, size := range []int{200, 800} {
 		machine, _ := runDynamicObjectAliasProgram(t, fmt.Sprintf(`
@@ -516,7 +519,7 @@ for (Integer i = 0; i < rows.size(); i++) {
 		if stats.Calls == 0 || stats.Roots == 0 {
 			t.Fatalf("n=%d: escaped-map fill did not run scope propagation: %#v", size, stats)
 		}
-		if got := len(machine.Classes["AliasSObjectPruneState"].StaticFields["Shared"].Value.Map); got != size {
+		if got := len(machine.Classes["AliasSObjectPruneState"].StaticFields["Shared"].Value.Coll.GetMap()); got != size {
 			t.Fatalf("n=%d: map size=%d", size, got)
 		}
 		// Allow 32 constant-size scope/root visits per put and 64 for setup.
@@ -711,7 +714,7 @@ func TestAliasSObjectPruneRestoredInstanceProperty(t *testing.T) {
 	controller := Object("RestoredController")
 	controller.Fields["rows"] = testTypedList("List<Account>", record)
 	rows, ok, err := machine.ReadInstanceProperty(controller, "rows")
-	if err != nil || !ok || len(rows.List) != 1 {
+	if err != nil || !ok || len(rows.Coll.GetList()) != 1 {
 		t.Fatalf("restored rows: ok=%v err=%v value=%#v", ok, err, rows)
 	}
 	if !machine.sObjectCollectionAliasRefs[record.Ref] {
@@ -720,7 +723,7 @@ func TestAliasSObjectPruneRestoredInstanceProperty(t *testing.T) {
 	machine.Globals["rows"] = machine.cloneValuePreserveRefs(rows)
 	machine.Globals["target"] = target
 	aliasSObjectPruneExecute(t, machine, "target.put('key', 'after');")
-	aliasSObjectPruneCheckExceptionalAlias(t, "restored graph", machine.Globals["rows"].List[0].Fields["Name"], machine.Globals["target"])
+	aliasSObjectPruneCheckExceptionalAlias(t, "restored graph", machine.Globals["rows"].Coll.GetList()[0].Fields["Name"], machine.Globals["target"])
 }
 
 func aliasSObjectPruneClass(t *testing.T, kind ValueKind) Class {
@@ -781,8 +784,8 @@ func aliasSObjectPruneCheckCollections(t *testing.T, machine *VM, kind ValueKind
 		"local":     machine.Globals["target"],
 		"static":    machine.Classes["AliasSObjectPruneState"].StaticFields["Shared"].Value,
 		"field":     machine.Globals["holder"].Fields["Items"],
-		"list":      machine.Globals["objects"].List[0],
-		"map value": machine.Globals["values"].Map[mapKey(String("target"))],
+		"list":      machine.Globals["objects"].Coll.GetList()[0],
+		"map value": machine.Globals["values"].Coll.GetMap()[mapKey(String("target"))],
 	} {
 		if alias.Kind != kind || alias.Ref != machine.Globals["target"].Ref {
 			t.Errorf("%s lost collection identity: kind=%s Ref=%d", name, alias.Kind, alias.Ref)
@@ -791,20 +794,20 @@ func aliasSObjectPruneCheckCollections(t *testing.T, machine *VM, kind ValueKind
 		if removed {
 			wantSize--
 		}
-		if (kind == ValueMap && len(alias.Map) != wantSize) || (kind == ValueSet && len(alias.Set) != wantSize) {
-			t.Errorf("%s: map size=%d set size=%d, want %s size=%d", name, len(alias.Map), len(alias.Set), kind, wantSize)
+		if (kind == ValueMap && len(alias.Coll.GetMap()) != wantSize) || (kind == ValueSet && len(alias.Coll.GetSet()) != wantSize) {
+			t.Errorf("%s: map size=%d set size=%d, want %s size=%d", name, len(alias.Coll.GetMap()), len(alias.Coll.GetSet()), kind, wantSize)
 		}
 		for i := range 6 {
 			want := String("row-" + strconv.Itoa(i))
 			present := false
 			if kind == ValueMap {
-				got, found := alias.Map[mapKey(Int(int64(i)))]
+				got, found := alias.Coll.GetMap()[mapKey(Int(int64(i)))]
 				present = found
 				if found && !got.Equal(want) {
 					t.Errorf("%s[%d]=%v, want %v", name, i, got, want)
 				}
 			} else {
-				for _, got := range alias.Set {
+				for _, got := range alias.Coll.GetSet() {
 					present = present || got.Equal(want)
 				}
 			}
@@ -813,7 +816,7 @@ func aliasSObjectPruneCheckCollections(t *testing.T, machine *VM, kind ValueKind
 			}
 		}
 	}
-	for i, record := range machine.Globals["rows"].List {
+	for i, record := range machine.Globals["rows"].Coll.GetList() {
 		if !record.Fields["Name"].Equal(String("row-"+strconv.Itoa(i))) || !record.Fields["NumberOfEmployees"].Equal(Int(int64(i))) {
 			t.Errorf("record %d changed: %#v", i, record.Fields)
 		}
@@ -826,11 +829,11 @@ func aliasSObjectPruneCheckExceptionalAlias(t *testing.T, name string, alias, ta
 		t.Errorf("%s lost collection identity: kind=%s Ref=%d, want kind=%s Ref=%d", name, alias.Kind, alias.Ref, target.Kind, target.Ref)
 	}
 	if target.Kind == ValueMap {
-		if len(alias.Map) != 1 || !alias.Map[mapKey(String("key"))].Equal(String("after")) {
-			t.Errorf("%s lost map mutation: %#v", name, alias.Map)
+		if len(alias.Coll.GetMap()) != 1 || !alias.Coll.GetMap()[mapKey(String("key"))].Equal(String("after")) {
+			t.Errorf("%s lost map mutation: %#v", name, alias.Coll.GetMap())
 		}
-	} else if len(alias.Set) != 1 || !alias.Set[0].Equal(String("after")) {
-		t.Errorf("%s lost set mutation: %#v", name, alias.Set)
+	} else if len(alias.Coll.GetSet()) != 1 || !alias.Coll.GetSet()[0].Equal(String("after")) {
+		t.Errorf("%s lost set mutation: %#v", name, alias.Coll.GetSet())
 	}
 }
 

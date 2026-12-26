@@ -1,0 +1,7 @@
+capture: static variables of the test, of its classes and of triggers before and after a platform event starts a flow
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0 of the classes; flows at 62.0
+route: istest. apex: the flow calls an Apex action; plain: it creates a record; touch: the record has a trigger; both: a flow and a trigger; only: a trigger; record: a record-triggered flow
+org: two disposable scratch orgs with the same answers; both deleted after the run
+org.tsv: outcomes as returned
+gaps.tsv: what Glade answers where it still differs: the order of the flow and the trigger of one event at 68.0

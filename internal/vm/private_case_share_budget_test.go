@@ -39,8 +39,8 @@ func TestBulkPrivateCaseShareBudget(t *testing.T) {
 	t.Run("query", func(t *testing.T) {
 		start := time.Now()
 		result, err := machine.executeSOQLQuery("SELECT Id FROM Case WITH USER_MODE", &Result{})
-		if err != nil || len(result.List) != 1 {
-			t.Fatalf("visible Cases = %d, error = %v, want only the shared Case", len(result.List), err)
+		if err != nil || len(result.Coll.GetList()) != 1 {
+			t.Fatalf("visible Cases = %d, error = %v, want only the shared Case", len(result.Coll.GetList()), err)
 		}
 		if elapsed := time.Since(start); elapsed > time.Second {
 			t.Fatalf("filtered %d Cases over %d shares in %s, budget 1s", rows, rows, elapsed)

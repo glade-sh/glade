@@ -29,7 +29,7 @@ func TestImmediateEventListKeepsAllocatedGenericBoundary(t *testing.T) {
 	}
 	// Populating/adding generic elements cannot change allocation provenance.
 	event.Fields["PulseCode__c"] = String("a")
-	generic.List = append(generic.List, Object("SignalPulse__e"))
+	generic.SetList(append(generic.Coll.GetList(), Object("SignalPulse__e")))
 	if machine.capturedImmediateEventList(generic) {
 		t.Fatal("populated generic list acquired concrete allocation provenance")
 	}

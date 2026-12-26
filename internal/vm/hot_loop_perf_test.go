@@ -83,15 +83,15 @@ func TestHotLoopProfileO3DomLoad(t *testing.T) {
 		t.Fatal(err)
 	}
 	children := domChildElements(doc.Fields["root"])
-	if len(children.List) != 10000 {
-		t.Fatal(len(children.List))
+	if len(children.Coll.GetList()) != 10000 {
+		t.Fatal(len(children.Coll.GetList()))
 	}
-	for _, child := range children.List {
-		if domNodeList(child, "children").List[0].Fields["text"].Text != "abcdefghijklmnopqrst" {
+	for _, child := range children.Coll.GetList() {
+		if domNodeList(child, "children").Coll.GetList()[0].Fields["text"].Text != "abcdefghijklmnopqrst" {
 			t.Fatal("lost text")
 		}
 	}
-	t.Logf("ROW O3 children=%d first=%s last=%s", len(children.List), children.List[0].Fields["name"].Text, children.List[9999].Fields["name"].Text)
+	t.Logf("ROW O3 children=%d first=%s last=%s", len(children.Coll.GetList()), children.Coll.GetList()[0].Fields["name"].Text, children.Coll.GetList()[9999].Fields["name"].Text)
 }
 
 func TestHotLoopProfileO2ListArithmetic(t *testing.T)         { hotLoopListArithmetic(t, true) }

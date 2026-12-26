@@ -6,10 +6,45 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+// userWithoutSharingRole reports a user whom no group, queue or share can name:
+// one of the high volume licenses (Customer Community, External Identity).
+func (e *Engine) userWithoutSharingRole(id storage.ID) bool {
+	_, user, found := storage.LookupRecordByID(e.Org.Objects["User"].Records, id)
+	return found && strings.EqualFold(e.userTypeOf(user), "CspLitePortal")
+}
+
+func (e *Engine) userTypeOf(user storage.Record) string {
+	userType, _ := user.GetField("UserType")
+	if strings.TrimSpace(userType.String) == "" {
+		profileID, _ := user.GetField("ProfileId")
+		_, profile, _ := storage.LookupRecordByID(e.Org.Objects["Profile"].Records, idFromStorageValue(profileID))
+		userType, _ = profile.GetField("UserType")
+	}
+	return userType.String
+}
+
+// validateSharedUser refuses such a user in a public group, in a queue and in
+// the share of a custom object.
+//
+// NATIVE high volume members sharing_grants/org.tsv JgTMembers cc ccl hv ext istest 50.0 62.0 67.0 68.0
+func (e *Engine) validateSharedUser(record storage.Record) error {
+	if e.Org == nil || record.Object != "GroupMember" && e.Org.Objects[record.Object].Definition.Metadata["kind"] != "generatedShare" {
+		return nil
+	}
+	value, _ := record.GetField("UserOrGroupId")
+	if id := idFromStorageValue(value); id != "" && e.userWithoutSharingRole(id) {
+		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"unknown"}, "field integrity exception: unknown (invalid user or group: %.15s)", id)
+	}
+	return nil
+}
+
 // Share rows have insertion constraints beyond the ordinary field checks.
 func (e *Engine) validateShareInsert(record storage.Record) error {
 	if e.Org == nil {
 		return nil
+	}
+	if err := e.validateSharedUser(record); err != nil {
+		return err
 	}
 	if record.Object == "CaseShare" {
 		if !storage.IsManualShare(record) {
@@ -18,6 +53,9 @@ func (e *Engine) validateShareInsert(record storage.Record) error {
 		model := strings.TrimSpace(e.Org.Objects["Case"].Definition.SharingModel)
 		if model == "" {
 			model = storage.StandardObjectDefaultSharingModel("Case")
+		}
+		if external, ok := e.externalRecipientCaseModel(record); ok {
+			model = external
 		}
 		access, _ := record.GetField("CaseAccessLevel")
 		var defaultLevel string
@@ -91,4 +129,23 @@ func (e *Engine) validateShareInsert(record storage.Record) error {
 // unspecified. A nonempty message preserves the existing DML failure path.
 func managedShareStatusError(code string) error {
 	return dmlErrorf(code, nil, "%s", code)
+}
+
+// externalRecipientCaseModel is the default that a Case share to a Customer
+// Community Plus or Partner user has to exceed: the external one, Private when
+// the project declares none (apextest external_sharing/org.tsv, Case read, edit).
+func (e *Engine) externalRecipientCaseModel(share storage.Record) (string, bool) {
+	recipient, _ := share.GetField("UserOrGroupId")
+	_, user, found := storage.LookupRecordByID(e.Org.Objects["User"].Records, idFromStorageValue(recipient))
+	if !found {
+		return "", false
+	}
+	userType := e.userTypeOf(user)
+	if !strings.EqualFold(userType, "PowerCustomerSuccess") && !strings.EqualFold(userType, "PowerPartner") {
+		return "", false
+	}
+	if model := strings.TrimSpace(e.Org.Objects["Case"].Definition.ExternalSharingModel); model != "" {
+		return model, true
+	}
+	return "Private", !e.Org.Metadata.ExternalSharingModelOff
 }

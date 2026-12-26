@@ -39,7 +39,7 @@ func (vm *VM) copySObjectListToMap(mapType string, list Value, validateRecords b
 			}
 		}
 	}
-	for i, item := range list.List {
+	for i, item := range list.Coll.GetList() {
 		if item.Kind == ValueNull {
 			return Null, newExceptionError("System.TypeException", fmt.Sprintf("Map constructor from SObject list requires non-null SObject at index %d", i))
 		}
@@ -95,11 +95,11 @@ func (vm *VM) copySObjectListToMap(mapType string, list Value, validateRecords b
 			return Null, newExceptionError("System.TypeException", fmt.Sprintf("Map constructor from SObject list: key at index %d: %v", i, err))
 		}
 		encodedKey := mapKey(key)
-		if _, exists := out.Map[encodedKey]; !exists {
-			out.MapOrder = append(out.MapOrder, encodedKey)
+		if _, exists := out.Coll.GetMap()[encodedKey]; !exists {
+			out.AddMapOrder(encodedKey)
 		}
-		out.Map[encodedKey] = coerced
-		out.MapKeys[encodedKey] = key
+		out.Coll.GetMap()[encodedKey] = coerced
+		out.Coll.GetMapKeys()[encodedKey] = key
 	}
 	return out, nil
 }
@@ -203,7 +203,7 @@ func (vm *VM) listMapKey(list Value, active map[uint64]bool) (string, bool, erro
 	}
 	var encoded strings.Builder
 	custom := false
-	for _, item := range list.List {
+	for _, item := range list.Coll.GetList() {
 		var key string
 		var itemCustom bool
 		var err error
@@ -258,7 +258,7 @@ func (vm *VM) mapEntryKeyWithHash(receiver Value, key Value, base string) (strin
 }
 
 func (vm *VM) listMapEntryKeyWithHash(receiver Value, key Value, base string) (string, error) {
-	if _, exists := receiver.Map[base]; !exists {
+	if _, exists := receiver.Coll.GetMap()[base]; !exists {
 		return base, nil
 	}
 	// A reentrant removal can move a surviving list to an earlier slot.
@@ -269,19 +269,19 @@ func (vm *VM) listMapEntryKeyWithHash(receiver Value, key Value, base string) (s
 	}
 	var bucket []candidate
 	for slot, raw := 0, base; ; {
-		if _, exists := receiver.Map[raw]; !exists {
+		if _, exists := receiver.Coll.GetMap()[raw]; !exists {
 			break
 		}
-		bucket = append(bucket, candidate{raw, receiver.MapKeys[raw].Ref})
+		bucket = append(bucket, candidate{raw, receiver.Coll.GetMapKeys()[raw].Ref})
 		slot++
 		raw = base + mapHashCollisionSuffix + strconv.Itoa(slot)
 	}
 	locate := func(entry candidate) string {
-		if stored, ok := receiver.MapKeys[entry.raw]; ok && stored.Ref == entry.ref {
+		if stored, ok := receiver.Coll.GetMapKeys()[entry.raw]; ok && stored.Ref == entry.ref {
 			return entry.raw
 		}
 		for _, slot := range bucket {
-			if stored, ok := receiver.MapKeys[slot.raw]; ok && stored.Ref == entry.ref {
+			if stored, ok := receiver.Coll.GetMapKeys()[slot.raw]; ok && stored.Ref == entry.ref {
 				return slot.raw
 			}
 		}
@@ -292,7 +292,7 @@ func (vm *VM) listMapEntryKeyWithHash(receiver Value, key Value, base string) (s
 		if raw == "" {
 			continue
 		}
-		equal, err := vm.apexCollectionElementEquals(receiver.MapKeys[raw], key, &Result{})
+		equal, err := vm.apexCollectionElementEquals(receiver.Coll.GetMapKeys()[raw], key, &Result{})
 		if err != nil {
 			return base, err
 		}
@@ -338,9 +338,9 @@ func (vm *VM) compactCustomListMapBuckets(receiver *Value, orderedKeys []string,
 		hasKey bool
 	}
 	var moved []movedEntry
-	order := make([]string, 0, len(receiver.Map))
+	order := make([]string, 0, len(receiver.Coll.GetMap()))
 	for _, raw := range orderedKeys {
-		item, exists := receiver.Map[raw]
+		item, exists := receiver.Coll.GetMap()[raw]
 		if !exists {
 			continue
 		}
@@ -354,34 +354,34 @@ func (vm *VM) compactCustomListMapBuckets(receiver *Value, orderedKeys []string,
 			slots[base]++
 			if next != raw {
 				vm.heapChange(*receiver, heapMapKeySize(next)-heapMapKeySize(raw), Value{}, Value{})
-				key, hasKey := receiver.MapKeys[raw]
+				key, hasKey := receiver.Coll.GetMapKeys()[raw]
 				moved = append(moved, movedEntry{slot: next, key: key, item: item, hasKey: hasKey})
-				delete(receiver.Map, raw)
-				delete(receiver.MapKeys, raw)
+				delete(receiver.Coll.GetMap(), raw)
+				delete(receiver.Coll.GetMapKeys(), raw)
 				raw = next
 			}
 		}
 		order = append(order, raw)
 	}
 	for _, entry := range moved {
-		receiver.Map[entry.slot] = entry.item
+		receiver.Coll.GetMap()[entry.slot] = entry.item
 		if entry.hasKey {
-			receiver.MapKeys[entry.slot] = entry.key
+			receiver.Coll.GetMapKeys()[entry.slot] = entry.key
 		}
 	}
-	receiver.MapOrder = order
+	receiver.SetMapOrder(order)
 }
 
 const unhashedMapEntryPrefix = "\x00unhashed:"
 
 func vacantMapEntryKey(receiver Value, base string) string {
-	if _, exists := receiver.Map[base]; !exists {
+	if _, exists := receiver.Coll.GetMap()[base]; !exists {
 		return base
 	}
 	prefix := base + mapHashCollisionSuffix
 	for i := 1; ; i++ {
 		candidate := fmt.Sprintf("%s%d", prefix, i)
-		if _, exists := receiver.Map[candidate]; !exists {
+		if _, exists := receiver.Coll.GetMap()[candidate]; !exists {
 			return candidate
 		}
 	}
@@ -396,7 +396,7 @@ func (vm *VM) resolvedMapLookupKey(receiver Value, key Value) (string, error) {
 	if err != nil {
 		return encoded, err
 	}
-	if _, exists := receiver.Map[encoded]; exists && vm.schemaDefaultMapPresenceCollision(mapStoredKey(receiver, encoded), key) {
+	if _, exists := receiver.Coll.GetMap()[encoded]; exists && vm.schemaDefaultMapPresenceCollision(mapStoredKey(receiver, encoded), key) {
 		// The physical payload can match while explicit default presence makes
 		// these records unequal. Preserve insertion and the ordinary fallback.
 		return vacantMapEntryKey(receiver, encoded), nil
@@ -407,10 +407,10 @@ func (vm *VM) resolvedMapLookupKey(receiver Value, key Value) (string, error) {
 // enumMapMutationKey finds an existing project enum key when equivalent enum
 // values have different encodings, such as a literal and a values() element.
 func (vm *VM) enumMapMutationKey(receiver, key Value, encoded string) string {
-	if key.Kind != ValueObject || key.Text == "" || len(receiver.MapKeys) == 0 {
+	if key.Kind != ValueObject || key.Text == "" || len(receiver.Coll.GetMapKeys()) == 0 {
 		return encoded
 	}
-	if _, exists := receiver.Map[encoded]; exists {
+	if _, exists := receiver.Coll.GetMap()[encoded]; exists {
 		return encoded
 	}
 	keyType, _, typed := mapTypeArgs(receiver.Type)
@@ -426,7 +426,7 @@ func (vm *VM) enumMapMutationKey(receiver, key Value, encoded string) string {
 		return encoded
 	}
 	for _, rawKey := range orderedValueMapKeys(receiver) {
-		stored := receiver.MapKeys[rawKey]
+		stored := receiver.Coll.GetMapKeys()[rawKey]
 		if stored.Kind != ValueObject || stored.Text != key.Text {
 			continue
 		}
@@ -446,7 +446,7 @@ func caseInsensitiveStringMapStoredKey(receiver Value, key Value) (string, bool)
 		return "", false
 	}
 	fold := caseInsensitiveStringMap(receiver)
-	for rawKey, storedKey := range receiver.MapKeys {
+	for rawKey, storedKey := range receiver.Coll.GetMapKeys() {
 		if storedKey.Kind == ValueString && (storedKey.Text == key.Text || fold && strings.EqualFold(storedKey.Text, key.Text)) {
 			return rawKey, true
 		}
@@ -454,7 +454,7 @@ func caseInsensitiveStringMapStoredKey(receiver Value, key Value) (string, bool)
 			return rawKey, true
 		}
 	}
-	for rawKey := range receiver.Map {
+	for rawKey := range receiver.Coll.GetMap() {
 		storedKey := mapStoredKey(receiver, rawKey)
 		if storedKey.Kind == ValueString && (storedKey.Text == key.Text || fold && strings.EqualFold(storedKey.Text, key.Text)) {
 			return rawKey, true
@@ -469,8 +469,8 @@ func caseInsensitiveStringMap(receiver Value) bool {
 	if receiver.Runtime == "pagereference-parameters" || receiver.Runtime == "pagereference-headers" {
 		return true
 	}
-	if receiver.MapKeys != nil {
-		if flag, ok := receiver.MapKeys["__glade_case_insensitive_string_keys"]; ok && flag.Kind == ValueBool && flag.Bool {
+	if receiver.Coll.GetMapKeys() != nil {
+		if flag, ok := receiver.Coll.GetMapKeys()["__glade_case_insensitive_string_keys"]; ok && flag.Kind == ValueBool && flag.Bool {
 			return true
 		}
 	}
@@ -485,19 +485,19 @@ func (vm *VM) putAllSObjectList(receiver Value, list Value) (Value, error) {
 	if err != nil {
 		return receiver, err
 	}
-	for key, item := range value.Map {
-		if keyValue, ok := value.MapKeys[key]; ok {
+	for key, item := range value.Coll.GetMap() {
+		if keyValue, ok := value.Coll.GetMapKeys()[key]; ok {
 			vm.markCollectionRefsEscaped(keyValue, item)
 		} else {
 			vm.markCollectionRefsEscaped(item)
 		}
 		vm.setHeapMapEntry(receiver, key, item)
 	}
-	if receiver.MapKeys == nil {
-		receiver.MapKeys = make(map[string]Value)
+	if receiver.Coll.GetMapKeys() == nil {
+		receiver.SetMapKeys(make(map[string]Value))
 	}
-	for key, item := range value.MapKeys {
-		receiver.MapKeys[key] = item
+	for key, item := range value.Coll.GetMapKeys() {
+		receiver.Coll.GetMapKeys()[key] = item
 	}
 	return receiver, nil
 }
@@ -505,9 +505,9 @@ func collectionMembers(value Value) []Value {
 	value = value.currentMapKeySet()
 	switch value.Kind {
 	case ValueList:
-		return value.List
+		return value.Coll.GetList()
 	case ValueSet:
-		return value.Set
+		return value.Coll.GetSet()
 	default:
 		return nil
 	}
@@ -799,19 +799,19 @@ func callIteratorMember(receiver Value, method string, args []Value) (Value, Val
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Iterator.hasNext expects 0 arguments")
 		}
-		return Bool(index < len(values.List)), receiver, false, true, nil
+		return Bool(index < len(values.Coll.GetList())), receiver, false, true, nil
 	case "next":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Iterator.next expects 0 arguments")
 		}
-		if index >= len(values.List) {
+		if index >= len(values.Coll.GetList()) {
 			return Null, receiver, false, true, newExceptionError("NoSuchElementException", "Iterator has no more elements")
 		}
-		if err := iteratorStringElementError(receiver.Type, values.List[index]); err != nil {
+		if err := iteratorStringElementError(receiver.Type, values.Coll.GetList()[index]); err != nil {
 			return Null, receiver, false, true, err
 		}
 		receiver.Fields["__index"] = Int(int64(index + 1))
-		return values.List[index], receiver, true, true, nil
+		return values.Coll.GetList()[index], receiver, true, true, nil
 	case "remove":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Iterator.remove expects 0 arguments")

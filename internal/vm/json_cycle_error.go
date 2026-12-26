@@ -9,7 +9,7 @@ import (
 // It uses backing identity plus logical list references, rather than invoking
 // user toString methods or the legacy collection display path.
 func (vm *VM) jsonCircularReferenceError(value Value, state *jsonSerializationState) error {
-	if value.Kind == ValueList && len(value.List) == 0 && value.Ref != 0 {
+	if value.Kind == ValueList && len(value.Coll.GetList()) == 0 && value.Ref != 0 {
 		if current, ok := jsonCycleListSnapshot(state.rootValue, value.Ref, make(map[jsonSerializationIdentity]bool)); ok {
 			value = current
 		}
@@ -34,7 +34,7 @@ func (state *jsonSerializationState) referenceChain() string {
 }
 
 func jsonCycleListSnapshot(value Value, ref uint64, seen map[jsonSerializationIdentity]bool) (Value, bool) {
-	if value.Kind == ValueList && value.Ref == ref && len(value.List) > 0 {
+	if value.Kind == ValueList && value.Ref == ref && len(value.Coll.GetList()) > 0 {
 		return value, true
 	}
 	if identity, ok := jsonSerializationToken(value); ok {
@@ -43,17 +43,17 @@ func jsonCycleListSnapshot(value Value, ref uint64, seen map[jsonSerializationId
 		}
 		seen[identity] = true
 	}
-	for _, child := range value.List {
+	for _, child := range value.Coll.GetList() {
 		if found, ok := jsonCycleListSnapshot(child, ref, seen); ok {
 			return found, true
 		}
 	}
-	for _, child := range value.Set {
+	for _, child := range value.Coll.GetSet() {
 		if found, ok := jsonCycleListSnapshot(child, ref, seen); ok {
 			return found, true
 		}
 	}
-	for _, child := range value.Map {
+	for _, child := range value.Coll.GetMap() {
 		if found, ok := jsonCycleListSnapshot(child, ref, seen); ok {
 			return found, true
 		}
@@ -88,10 +88,10 @@ func (vm *VM) jsonCycleDiagnostic(value Value, active map[jsonSerializationIdent
 	switch value.Kind {
 	case ValueList, ValueSet:
 		open, close = "(", ")"
-		children := value.List
+		children := value.Coll.GetList()
 		if value.Kind == ValueSet {
 			open, close = "{", "}"
-			children = value.Set
+			children = value.Coll.GetSet()
 		}
 		for _, child := range children {
 			parts = append(parts, vm.jsonCycleDiagnostic(child, active, budget))
@@ -101,8 +101,8 @@ func (vm *VM) jsonCycleDiagnostic(value Value, active map[jsonSerializationIdent
 		}
 	case ValueMap:
 		open, close = "{", "}"
-		for _, key := range sortedMapKeys(value.Map) {
-			parts = append(parts, mapStoredKey(value, key).String()+"="+vm.jsonCycleDiagnostic(value.Map[key], active, budget))
+		for _, key := range sortedMapKeys(value.Coll.GetMap()) {
+			parts = append(parts, mapStoredKey(value, key).String()+"="+vm.jsonCycleDiagnostic(value.Coll.GetMap()[key], active, budget))
 			if *budget <= 0 {
 				break
 			}

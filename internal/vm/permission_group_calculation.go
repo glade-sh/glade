@@ -8,7 +8,7 @@ func (vm *VM) calculatePermissionSetGroup(value Value) (Value, error) {
 	}
 	values := []Value{value}
 	if value.Kind == ValueList {
-		values = value.List
+		values = value.Coll.GetList()
 	}
 	ids := make([]storage.ID, 0, len(values))
 	for _, item := range values {

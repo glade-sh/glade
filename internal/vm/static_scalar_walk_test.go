@@ -26,11 +26,12 @@ func TestStaticScalarCollectionWalkMatchesFullWalk(t *testing.T) {
 			var fullVisits, shortVisits uint64
 			collectAdditionalStaticFieldValueRefsWithVisits(value, &full, location, map[uint64]bool{}, true, &fullVisits, nil)
 			scalars, ok := scalarOnlyCollectionChildren(value)
-			if !ok || scalars != len(value.List)+len(value.Set) {
+			if !ok || scalars != len(value.Coll.GetList())+len(value.Coll.GetSet()) {
 				t.Fatalf("%s: scalarOnlyCollectionChildren = %d %v", value.Kind, scalars, ok)
 			}
 			root := value
-			root.List, root.Set = nil, nil
+			root.SetList(nil)
+			root.SetSet(nil)
 			shortVisits = uint64(scalars)
 			collectAdditionalStaticFieldValueRefsWithVisits(root, &short, location, map[uint64]bool{}, true, &shortVisits, nil)
 			if !reflect.DeepEqual(full, short) || fullVisits != shortVisits {
@@ -56,7 +57,7 @@ func TestStaticListScalarAppendIndexesDetachedAlias(t *testing.T) {
 	current := List(child)
 	current.Type = "List<Object>"
 	detached := current
-	detached.List = []Value{Int(1)}
+	detached.SetList([]Value{Int(1)})
 	class := Class{Name: "Buffers", StaticFields: map[string]Field{
 		"primary": {Name: "primary", Type: current.Type, Value: current, Static: true},
 		"other":   {Name: "other", Type: current.Type, Value: detached, Static: true},
@@ -69,7 +70,7 @@ func TestStaticListScalarAppendIndexesDetachedAlias(t *testing.T) {
 	}
 
 	updated := current
-	updated.List = append(updated.List, Int(2))
+	updated.SetList(append(updated.Coll.GetList(), Int(2)))
 	insertion := scalarInsertionWriteback{before: insertionBackingOf(current), after: insertionBackingOf(updated)}
 	machine.writeStaticFieldAfterInsertion(class.Name, "primary", class, class.StaticFields["primary"], updated, &insertion)
 	if insertion.staticListField.FieldName != "primary" {

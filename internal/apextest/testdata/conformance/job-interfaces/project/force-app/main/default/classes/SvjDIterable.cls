@@ -1,0 +1,1 @@
+public virtual class SvjDIterable implements Schedulable, Iterable<String> { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual Iterator<String> iterator() { return new List<String>().iterator(); }  }

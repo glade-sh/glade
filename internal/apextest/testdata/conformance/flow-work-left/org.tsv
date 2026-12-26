@@ -1,0 +1,202 @@
+id	api	route	outcome
+FwjFailTest.asyncLeft	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.asyncLeftSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.asyncNone	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.asyncNoneSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.asyncPre	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.asyncPreSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.asyncStart	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.asyncStartSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.asyncStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjFailTest.bothLeft	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.bothLeftSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.bothNone	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.bothNoneSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.bothPre	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.bothPreSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.bothStart	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.bothStartSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.bothStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/stopped | jobs 0 interviews 0 parcels 1
+FwjFailTest.pastLeft	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.pastLeftSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.pastNone	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.pastNoneSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.pastPre	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.pastPreSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.pastStart	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.pastStartSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjFailTest.pastStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjFailTest.pausePastLeft	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.pausePastLeftSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjFailTest.pausePastNone	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.pausePastNoneSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjFailTest.pausePastPre	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.pausePastPreSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjFailTest.pausePastStart	50.0,62.0,67.0,68.0	istest	Pass
+FwjFailTest.pausePastStartSee	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjFailTest.pausePastStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/stopped | jobs 0 interviews 1 parcels 0
+FwjInJobTest.asyncLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjInJobTest.asyncStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/stopped | jobs 1 interviews 0 parcels 1
+FwjInJobTest.bothLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/both now Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjInJobTest.bothStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/both now Standard queueable/stopped | jobs 1 interviews 0 parcels 1
+FwjInJobTest.changeLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjInJobTest.changeStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/stopped | jobs 1 interviews 0 parcels 1
+FwjInJobTest.farLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjInJobTest.farStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/stopped | jobs 1 interviews 0 parcels 1
+FwjInJobTest.goneLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjInJobTest.goneStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/stopped | jobs 1 interviews 0 parcels 0
+FwjInJobTest.heardLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/listen before Standard queueable/s1 Standard | jobs 2 interviews 1 parcels 0
+FwjInJobTest.heardStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/listen before Standard queueable/event/stopped | jobs 1 interviews 1 parcels 0
+FwjInJobTest.listenLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/listen before Standard queueable/s1 Standard | jobs 2 interviews 1 parcels 0
+FwjInJobTest.listenStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/listen before Standard queueable/stopped | jobs 1 interviews 1 parcels 0
+FwjInJobTest.neverLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjInJobTest.neverStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/stopped | jobs 1 interviews 0 parcels 1
+FwjInJobTest.pastLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjInJobTest.pastStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/stopped | jobs 1 interviews 0 parcels 1
+FwjInJobTest.pauseFarLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/pause before Standard queueable/s1 Standard | jobs 2 interviews 1 parcels 0
+FwjInJobTest.pauseFarStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/pause before Standard queueable/stopped | jobs 1 interviews 1 parcels 0
+FwjInJobTest.pausePastLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/pause before Standard queueable/s1 Standard | jobs 2 interviews 1 parcels 0
+FwjInJobTest.pausePastStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/pause before Standard queueable/stopped | jobs 1 interviews 1 parcels 0
+FwjInJobTest.soonLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjInJobTest.soonStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/stopped | jobs 1 interviews 0 parcels 1
+FwjInJobTest.twoLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 2
+FwjInJobTest.twoStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/stopped | jobs 1 interviews 0 parcels 2
+FwjInSchedTest.asyncStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/stopped | jobs 1 interviews 0 parcels 1
+FwjInSchedTest.bothStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/both now Standard/stopped | jobs 1 interviews 0 parcels 1
+FwjInSchedTest.changeStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/stopped | jobs 1 interviews 0 parcels 1
+FwjInSchedTest.farStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/stopped | jobs 1 interviews 0 parcels 1
+FwjInSchedTest.goneStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/stopped | jobs 1 interviews 0 parcels 0
+FwjInSchedTest.heardStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/listen before Standard/event/stopped | jobs 1 interviews 1 parcels 0
+FwjInSchedTest.listenStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/listen before Standard/stopped | jobs 1 interviews 1 parcels 0
+FwjInSchedTest.neverStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/stopped | jobs 1 interviews 0 parcels 1
+FwjInSchedTest.pastStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/stopped | jobs 1 interviews 0 parcels 1
+FwjInSchedTest.pauseFarStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/pause before Standard/stopped | jobs 1 interviews 1 parcels 0
+FwjInSchedTest.pausePastStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/pause before Standard/stopped | jobs 1 interviews 1 parcels 0
+FwjInSchedTest.soonStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/stopped | jobs 1 interviews 0 parcels 1
+FwjInSchedTest.twoStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s2 Standard/stopped | jobs 1 interviews 0 parcels 2
+FwjLeftTest.async	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjLeftTest.both	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/s1 Standard | jobs 1 interviews 0 parcels 1
+FwjLeftTest.change	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjLeftTest.far	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjLeftTest.gone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjLeftTest.heard	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjLeftTest.listen	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjLeftTest.never	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjLeftTest.past	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjLeftTest.pauseFar	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjLeftTest.pausePast	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjLeftTest.soon	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjLeftTest.two	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 2
+FwjNoneTest.async	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjNoneTest.both	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/s1 Standard | jobs 1 interviews 0 parcels 1
+FwjNoneTest.change	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjNoneTest.far	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjNoneTest.gone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjNoneTest.heard	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjNoneTest.listen	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjNoneTest.never	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjNoneTest.past	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjNoneTest.pauseFar	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjNoneTest.pausePast	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjNoneTest.soon	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjNoneTest.two	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 2
+FwjOrderTest.asyncLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/f3 Standard future/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.asyncLeftChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.asyncNone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.asyncNoneChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.asyncPre	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.asyncPreChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.asyncStart	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.asyncStartChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.asyncStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: f3 Standard future/q1 Standard queueable/q4 Standard queueable/s5 Standard/stopped | jobs 3 interviews 0 parcels 1
+FwjOrderTest.bothLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/both now Standard/f3 Standard future/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.bothLeftChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.bothNone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.bothNoneChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.bothPre	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.bothPreChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.bothStart	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.bothStartChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.bothStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s5 Standard/stopped | jobs 3 interviews 0 parcels 1
+FwjOrderTest.pastLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/f3 Standard future/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.pastLeftChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.pastNone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.pastNoneChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.pastPre	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.pastPreChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.pastStart	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 1
+FwjOrderTest.pastStartChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 1
+FwjOrderTest.pastStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: f3 Standard future/q1 Standard queueable/q4 Standard queueable/s5 Standard/stopped | jobs 3 interviews 0 parcels 1
+FwjOrderTest.pausePastLeft	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: q1 Standard queueable/pause before Standard/f3 Standard future/q4 Standard queueable/s1 Standard | jobs 3 interviews 1 parcels 0
+FwjOrderTest.pausePastLeftChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 1 parcels 0
+FwjOrderTest.pausePastNone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 1 parcels 0
+FwjOrderTest.pausePastNoneChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 1 parcels 0
+FwjOrderTest.pausePastPre	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 1 parcels 0
+FwjOrderTest.pausePastPreChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 1 parcels 0
+FwjOrderTest.pausePastStart	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 1 parcels 0
+FwjOrderTest.pausePastStartChild	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 1 parcels 0
+FwjOrderTest.pausePastStop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s5 Standard/stopped | jobs 3 interviews 1 parcels 0
+FwjPreTest.async	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjPreTest.both	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/s1 Standard | jobs 1 interviews 0 parcels 1
+FwjPreTest.change	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjPreTest.far	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjPreTest.gone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjPreTest.heard	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjPreTest.listen	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjPreTest.never	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjPreTest.past	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjPreTest.pauseFar	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjPreTest.pausePast	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjPreTest.soon	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjPreTest.two	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 2
+FwjSetupAsyncTest.late	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjSetupAsyncTest.look	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException:  | jobs 0 interviews 0 parcels 1
+FwjSetupAsyncTest.stop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjSetupBothTest.late	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjSetupBothTest.look	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException:  | jobs 0 interviews 0 parcels 1
+FwjSetupBothTest.stop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjSetupPastTest.late	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjSetupPastTest.look	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException:  | jobs 0 interviews 0 parcels 1
+FwjSetupPastTest.stop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjSetupPausePastTest.late	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 1 parcels 0
+FwjSetupPausePastTest.look	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException:  | jobs 0 interviews 1 parcels 0
+FwjSetupPausePastTest.stop	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 1 parcels 0
+FwjStartTest.async	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjStartTest.both	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/s1 Standard | jobs 1 interviews 0 parcels 1
+FwjStartTest.change	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjStartTest.far	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjStartTest.gone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 0
+FwjStartTest.heard	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjStartTest.listen	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjStartTest.never	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjStartTest.past	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjStartTest.pauseFar	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjStartTest.pausePast	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/s1 Standard | jobs 1 interviews 1 parcels 0
+FwjStartTest.soon	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 1
+FwjStartTest.two	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: s1 Standard | jobs 1 interviews 0 parcels 2
+FwjStopTest.async	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.asyncBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.both	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.bothBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: both now Standard/stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.change	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.changeBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.far	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.farBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.gone	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.goneBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.heard	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/event/stopped | jobs 0 interviews 1 parcels 0
+FwjStopTest.heardBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/event/stopped | jobs 0 interviews 1 parcels 0
+FwjStopTest.listen	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/stopped | jobs 0 interviews 1 parcels 0
+FwjStopTest.listenBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: listen before Standard/stopped | jobs 0 interviews 1 parcels 0
+FwjStopTest.never	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.neverBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.past	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.pastBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.pauseFar	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/stopped | jobs 0 interviews 1 parcels 0
+FwjStopTest.pauseFarBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/stopped | jobs 0 interviews 1 parcels 0
+FwjStopTest.pausePast	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/stopped | jobs 0 interviews 1 parcels 0
+FwjStopTest.pausePastBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: pause before Standard/stopped | jobs 0 interviews 1 parcels 0
+FwjStopTest.soon	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.soonBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 1
+FwjStopTest.two	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 2
+FwjStopTest.twoBefore	50.0,62.0,67.0,68.0	istest	Fail FwjSeenException: stopped | jobs 0 interviews 0 parcels 2

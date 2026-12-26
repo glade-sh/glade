@@ -244,10 +244,10 @@ func runtimePatchValueStructurallyValid(value vm.Value) bool {
 func runtimePatchValueStructurallyValidAtDepth(value vm.Value, state *runtimeValueValidationState, depth int) bool {
 	if depth > runtimeStructuralMaxDepth ||
 		!runtimePatchValueMapStructurallyValid('f', value.Fields, state, depth+1) ||
-		!runtimePatchValueSliceStructurallyValid('l', value.List, state, depth+1) ||
-		!runtimePatchValueSliceStructurallyValid('s', value.Set, state, depth+1) ||
-		!runtimePatchValueMapStructurallyValid('m', value.Map, state, depth+1) ||
-		!runtimePatchValueMapStructurallyValid('k', value.MapKeys, state, depth+1) {
+		!runtimePatchValueSliceStructurallyValid('l', value.Coll.GetList(), state, depth+1) ||
+		!runtimePatchValueSliceStructurallyValid('s', value.Coll.GetSet(), state, depth+1) ||
+		!runtimePatchValueMapStructurallyValid('m', value.Coll.GetMap(), state, depth+1) ||
+		!runtimePatchValueMapStructurallyValid('k', value.Coll.GetMapKeys(), state, depth+1) {
 		return false
 	}
 	return true

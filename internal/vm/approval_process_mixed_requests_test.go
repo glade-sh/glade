@@ -31,7 +31,7 @@ func TestApprovalProcessMixedListSubmissionAndWorkitemRoutes(t *testing.T) {
 								t.Fatal(err)
 							}
 							request = Object("Approval.ProcessWorkitemRequest")
-							request.Fields["WorkitemId"] = pending.Fields["newWorkitemIds"].List[0]
+							request.Fields["WorkitemId"] = pending.Fields["newWorkitemIds"].Coll.GetList()[0]
 							request.Fields["Action"] = String("Approve")
 							if bad {
 								request.Fields["Action"] = String("Invalid")
@@ -39,7 +39,7 @@ func TestApprovalProcessMixedListSubmissionAndWorkitemRoutes(t *testing.T) {
 						} else if bad {
 							request.Fields["ProcessDefinitionNameOrId"] = String("No_Such_Process")
 						}
-						requests.List = append(requests.List, request)
+						requests.SetList(append(requests.Coll.GetList(), request))
 					}
 					journal := machine.isolationJournal
 					args := []Value{requests}
@@ -52,7 +52,7 @@ func TestApprovalProcessMixedListSubmissionAndWorkitemRoutes(t *testing.T) {
 						if !errors.As(err, &thrown) {
 							t.Fatalf("error = %v, want DmlException", err)
 						}
-						details := thrown.value.Fields["__dmlErrors"].List
+						details := thrown.value.Fields["__dmlErrors"].Coll.GetList()
 						if len(details) != 2 {
 							t.Fatalf("DML failure count = %d, want 2 (request indices %d and %d)", len(details), firstFailure, firstFailure+2)
 						}
@@ -65,10 +65,10 @@ func TestApprovalProcessMixedListSubmissionAndWorkitemRoutes(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
-						if len(result.List) != 4 {
-							t.Fatalf("result count = %d, want 4", len(result.List))
+						if len(result.Coll.GetList()) != 4 {
+							t.Fatalf("result count = %d, want 4", len(result.Coll.GetList()))
 						}
-						for i, item := range result.List {
+						for i, item := range result.Coll.GetList() {
 							want := variant == "success" || i%2 != firstFailure
 							if got := item.Fields["success"].Bool; got != want {
 								t.Errorf("request %d success = %v, want %v", i, got, want)
@@ -123,7 +123,7 @@ func TestApprovalProcessListPreservesCallerRollbackJournal(t *testing.T) {
 	request.Fields["ObjectId"] = platformScalar("Id", "001000000000101AAA")
 	request.Fields["SkipEntryCriteria"] = Bool(true)
 	requests := typedList("List<Approval.ProcessRequest>")
-	requests.List = append(requests.List, request)
+	requests.SetList(append(requests.Coll.GetList(), request))
 	if _, err := machine.executeApprovalProcess([]Value{requests, Bool(true)}); err != nil {
 		t.Fatal(err)
 	}

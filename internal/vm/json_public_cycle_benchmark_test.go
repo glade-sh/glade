@@ -4,7 +4,7 @@ import "testing"
 
 func BenchmarkJSONPublicCycleGuard(b *testing.B) {
 	small := Map()
-	small.Map["value"] = Int(1)
+	small.Coll.GetMap()["value"] = Int(1)
 	leaf := List(Int(1), String("ok"))
 	for _, tc := range []struct {
 		name  string

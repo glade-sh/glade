@@ -3803,14 +3803,15 @@ private class CacheExactTest {
 		{
 			name: "delete Apex metadata sidecar",
 			setup: func(t *testing.T, _ string, helperPath string) {
-				writeFile(t, helperPath+"-meta.xml", apexMeta("65.0"))
+				writeFile(t, helperPath+"-meta.xml", apexMeta("66.0"))
 			},
 			mutate: func(t *testing.T, _ string, helperPath string) {
 				if err := os.Remove(helperPath + "-meta.xml"); err != nil {
 					t.Fatalf("Remove(Apex metadata sidecar) error = %v", err)
 				}
 			},
-			assert: assertAPIVersion(""),
+			// A source without a version runs at the project's.
+			assert: assertAPIVersion("65.0"),
 		},
 		{
 			name: "add notification type",
@@ -4190,8 +4191,10 @@ func TestRunPerfCountersOwnVMRecordersAcrossOverlapAndPostRunActivity(t *testing
 		index := loadTestIndex(t, root)
 		return index, Discover(index, Options{})
 	}
-	indexA, casesA := makeRun("OwnedRecorderATest", "values.add(1);")
-	indexB, casesB := makeRun("OwnedRecorderBTest", "values.add(1); values.add(2);")
+	// A number added to a list changes nothing that the VM remembers about which
+	// value contains which. A list added to a list does.
+	indexA, casesA := makeRun("OwnedRecorderATest", "values.add(1); roots.add(values);")
+	indexB, casesB := makeRun("OwnedRecorderBTest", "values.add(1); roots.add(values); roots.add(values);")
 	normalize := func(stats vm.ScopeAliasPerfCounters) vm.ScopeAliasPerfCounters {
 		stats.ContainmentNS = 0
 		stats.ReplacementNS = 0
@@ -8640,16 +8643,16 @@ public class ChildObjectCountingBatch extends ObjectCountingBatch {
 }
 `)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/ScheduledWorker.cls"), `
-public class ScheduledWorker {
-  public void execute(Object sc) {
+public class ScheduledWorker implements Schedulable {
+  public void execute(SchedulableContext sc) {
     AsyncState.scheduledRan = 1;
     insert new Account(Name = 'scheduled');
   }
 }
 `)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/FirstQueue.cls"), `
-public class FirstQueue {
-  public void execute(Object qc) {
+public class FirstQueue implements Queueable {
+  public void execute(QueueableContext qc) {
     AsyncState.queueRan = AsyncState.queueRan + 1;
     insert new Account(Name = 'queue-1');
     try {
@@ -8662,8 +8665,8 @@ public class FirstQueue {
 }
 `)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/SecondQueue.cls"), `
-public class SecondQueue {
-  public void execute(Object qc) {
+public class SecondQueue implements Queueable {
+  public void execute(QueueableContext qc) {
     AsyncState.queueRan = AsyncState.queueRan + 1;
     insert new Account(Name = 'queue-2');
   }
@@ -8697,8 +8700,10 @@ private class AsyncSemanticsTest {
     // (test-late-jobs scheduleBatchStop, scheduleManyStop).
     System.assertEquals(6, afterRows);
     List<AsyncApexJob> jobs = [SELECT Id, Status, JobType FROM AsyncApexJob];
-    System.assertEquals(6, jobs.size());
-    System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApexWorker']);
+    // No row for the future, and none for the worker of a batch without a locator
+    // (test-failed-jobs/org.tsv FjbViewTest.allStop, laterStop).
+    System.assertEquals(4, jobs.size());
+    System.assertEquals(0, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApexWorker']);
     List<CronTrigger> crons = [SELECT Id, State FROM CronTrigger];
     System.assertEquals(2, crons.size());
     // A38 T047 (API62/67): scheduled batch and recurring schedule crons remain WAITING.
@@ -9027,7 +9032,7 @@ func TestRunAsyncContextIdsAndJobFields(t *testing.T) {
 	writeFile(t, filepath.Join(root, "force-app/main/default/objects/Account/Account.object-meta.xml"), `<CustomObject><label>Account</label><pluralLabel>Accounts</pluralLabel><sharingModel>ReadWrite</sharingModel></CustomObject>`)
 	writeFile(t, filepath.Join(root, "force-app/main/default/objects/Account/fields/Name.field-meta.xml"), `<CustomField><fullName>Name</fullName><label>Name</label><type>Text</type></CustomField>`)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/ContextQueue.cls"), `
-public class ContextQueue {
+public class ContextQueue implements Queueable {
   public void execute(QueueableContext qc) {
     insert new Account(Name = qc.getJobId());
   }
@@ -9046,7 +9051,7 @@ public class ContextBatch implements Database.Batchable<Integer> {
 }
 `)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/ContextSchedule.cls"), `
-public class ContextSchedule {
+public class ContextSchedule implements Schedulable {
   public void execute(SchedulableContext sc) {
     insert new Account(Name = sc.getTriggerId());
   }
@@ -9116,13 +9121,13 @@ func TestRunScheduledApexExposesPendingJobWithCronTriggerRelationship(t *testing
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/QueuedWorker.cls"), `
-public class QueuedWorker {
+public class QueuedWorker implements Queueable {
   public void execute(QueueableContext qc) {
   }
 }
 `)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/ScheduledWorker.cls"), `
-public class ScheduledWorker {
+public class ScheduledWorker implements Schedulable {
   public static Integer Ran = 0;
   public void execute(SchedulableContext sc) {
     Ran = Ran + 1;
@@ -9187,7 +9192,7 @@ public class FlagFuture {
 }
 `)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/FlagQueue.cls"), `
-public class FlagQueue {
+public class FlagQueue implements Queueable {
   public void execute(QueueableContext qc) {
     System.assertEquals(false, System.isFuture());
     System.assertEquals(false, System.isBatch());
@@ -9216,7 +9221,7 @@ public class FlagBatch implements Database.Batchable<Integer> {
 }
 `)
 	writeFile(t, filepath.Join(root, "force-app/main/classes/FlagSchedule.cls"), `
-public class FlagSchedule {
+public class FlagSchedule implements Schedulable {
   public void execute(SchedulableContext sc) {
     System.assertEquals(false, System.isFuture());
     System.assertEquals(false, System.isBatch());

@@ -240,7 +240,7 @@ System.assertEquals('nsx__TypeTextItem__ChangeEvent',allTypes.get('nsx__TypeText
 				}
 				// Keep the separate app/module map contract out of global-only filtering.
 				raw := machine.schemaGlobalDescribe()
-				if _, ok := raw.Map[mapKey(String("typetextitem__share"))]; !ok {
+				if _, ok := raw.Coll.GetMap()[mapKey(String("typetextitem__share"))]; !ok {
 					t.Fatal("global projection mutated raw app/module share aliases")
 				}
 				for _, operation := range []string{"Schema.getAppDescribe('app')", "Schema.getModuleDescribe('module')"} {
@@ -276,8 +276,8 @@ func TestNamespacedGlobalDescribeWarmRawCacheNativeRoutes(t *testing.T) {
 					machine.EnableTestContext()
 				}
 				raw := machine.schemaGlobalDescribe()
-				rawSize := len(raw.Map)
-				if _, ok := raw.Map[mapKey(String("TypeTextItem__c"))]; !ok {
+				rawSize := len(raw.Coll.GetMap())
+				if _, ok := raw.Coll.GetMap()[mapKey(String("TypeTextItem__c"))]; !ok {
 					t.Fatal("unbound app/module cache lost its local custom-object alias")
 				}
 				machine.SetCurrentNamespace("nsx")
@@ -308,10 +308,10 @@ System.assertEquals('nsx__TypeTextItem__ChangeEvent', types.get('nsx__TypeTextIt
 				if err != nil {
 					t.Fatal(err)
 				}
-				if got := machine.schemaGlobalDescribe(); len(got.Map) != rawSize {
-					t.Fatalf("global projection changed raw cache size: %d -> %d", rawSize, len(got.Map))
+				if got := machine.schemaGlobalDescribe(); len(got.Coll.GetMap()) != rawSize {
+					t.Fatalf("global projection changed raw cache size: %d -> %d", rawSize, len(got.Coll.GetMap()))
 				}
-				if _, ok := raw.Map[mapKey(String("TypeTextItem__Share"))]; !ok {
+				if _, ok := raw.Coll.GetMap()[mapKey(String("TypeTextItem__Share"))]; !ok {
 					t.Fatal("global projection removed the cached app/module alias")
 				}
 			})

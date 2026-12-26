@@ -152,10 +152,14 @@ func TestExecCommittedCallbackFailureDoesNotStrandSibling(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"68.0","packageDirectories":[{"path":"force-app","default":true}]}`)
 	class := filepath.Join(root, "force-app/main/default/classes/SiblingQueue.cls")
-	writeTestFile(t, class, `public class SiblingQueue implements Queueable, Schedulable {
+	writeTestFile(t, class, `public class SiblingQueue implements Queueable {
 		private Boolean fail;
 		public SiblingQueue(Boolean fail) { this.fail = fail; }
-		public void execute(SchedulableContext c) { run(); }
+		public class Timer implements Schedulable {
+			private Boolean fail;
+			public Timer(Boolean fail) { this.fail = fail; }
+			public void execute(SchedulableContext c) { new SiblingQueue(fail).run(); }
+		}
 		public void execute(QueueableContext c) { run(); }
 		private void run() {
 			insert new Account(Name=fail ? 'Failed callback' : 'Sibling callback');
@@ -169,7 +173,7 @@ func TestExecCommittedCallbackFailureDoesNotStrandSibling(t *testing.T) {
 
 	for _, tc := range []struct{ kind, submit string }{
 		{"Queueable", "System.enqueueJob(new SiblingQueue(true));"},
-		{"ScheduledApex", "System.schedule('Failing schedule', '0 0 0 * * ?', new SiblingQueue(true));"},
+		{"ScheduledApex", "System.schedule('Failing schedule', '0 0 0 * * ?', new SiblingQueue.Timer(true));"},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
 			db := filepath.Join(t.TempDir(), "state.sqlite")

@@ -140,8 +140,8 @@ func applyCapturedApexDescribeOrder(fields *Value, projection storage.ApexDescri
 	// Allocate positions for field tokens, then expand their aliases.
 	aliases := make(map[string][]string)
 	var original []string
-	for _, key := range fields.MapOrder {
-		field, _ := sObjectFieldMapCanonicalFieldName(fields.Map[key])
+	for _, key := range fields.Coll.GetMapOrder() {
+		field, _ := sObjectFieldMapCanonicalFieldName(fields.Coll.GetMap()[key])
 		field = strings.ToLower(field)
 		if len(aliases[field]) == 0 {
 			original = append(original, field)
@@ -195,11 +195,11 @@ func applyCapturedApexDescribeOrder(fields *Value, projection storage.ApexDescri
 		}
 		slots[next] = name
 	}
-	order := make([]string, 0, len(fields.MapOrder))
+	order := make([]string, 0, len(fields.Coll.GetMapOrder()))
 	for _, name := range slots {
 		if name != "" {
 			order = append(order, aliases[name]...)
 		}
 	}
-	fields.MapOrder = append(order, aliases[""]...)
+	fields.SetMapOrder(append(order, aliases[""]...))
 }

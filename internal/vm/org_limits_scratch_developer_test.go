@@ -81,7 +81,7 @@ func TestOrgLimitsScratchDeveloperMap(t *testing.T) {
 				t.Fatal(err)
 			}
 			var values []Value
-			for _, value := range mapped.Map {
+			for _, value := range mapped.Coll.GetMap() {
 				values = append(values, value)
 			}
 			checkOrgLimitCaps(t, values, want)
@@ -92,7 +92,7 @@ func TestOrgLimitsScratchDeveloperMap(t *testing.T) {
 					t.Fatal(err)
 				}
 				var permissions []Value
-				for _, limit := range all.List {
+				for _, limit := range all.Coll.GetList() {
 					if limit.Fields["name"].String() == "PermissionSets" {
 						permissions = append(permissions, limit)
 					}

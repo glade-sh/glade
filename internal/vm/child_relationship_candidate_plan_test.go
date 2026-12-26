@@ -659,7 +659,7 @@ func TestChildRelationshipCandidateSemantics(t *testing.T) {
 		}
 		row := Object("Parent__c")
 		row.Fields["Items__r"] = List(Object("Item__c"))
-		if _, value, ok := machine.loadedChildRelationshipValue(row, "Items__r"); !ok || value.Kind != ValueList || len(value.List) != 1 {
+		if _, value, ok := machine.loadedChildRelationshipValue(row, "Items__r"); !ok || value.Kind != ValueList || len(value.Coll.GetList()) != 1 {
 			t.Fatalf("projected child = %+v, %v", value, ok)
 		}
 		row.Fields["Items__r"] = Null
@@ -678,7 +678,7 @@ func TestChildRelationshipCandidateSemantics(t *testing.T) {
 		row.Fields[sobjectQueriedFieldsField] = List(String("Children__r"))
 		row.Fields["Children__r"] = List(Object("Child__c"))
 		name, value, ok := machine.loadedChildRelationshipValue(row, "Children__r")
-		if !ok || name != "Children__r" || value.Kind != ValueList || len(value.List) != 1 {
+		if !ok || name != "Children__r" || value.Kind != ValueList || len(value.Coll.GetList()) != 1 {
 			t.Fatalf("projected value = %q %+v %v", name, value, ok)
 		}
 		delete(row.Fields, "Children__r")

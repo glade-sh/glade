@@ -61,12 +61,18 @@ func (vm *VM) evalExpression(expr ir.Expr, opts evalOptions, result *Result) (Va
 			}
 		}
 		vm.callPos = previous
+		if mutableCollectionKind(value.Kind) {
+			vm.adoptCollection(&value)
+		}
 		if value.Kind == ValueObject && value.datetimeWeekTerm == 0 && value.Type == "Datetime" {
 			value = vm.stampDatetimeWeekTerm(value)
 		}
 		return value, err
 	}
 	value, err := vm.evalExpr(expr, opts, result)
+	if mutableCollectionKind(value.Kind) {
+		vm.adoptCollection(&value)
+	}
 	if value.Kind == ValueObject && value.datetimeWeekTerm == 0 && value.Type == "Datetime" {
 		value = vm.stampDatetimeWeekTerm(value)
 	}
@@ -201,7 +207,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 				return Null, err
 			}
 			typeName := strings.TrimPrefix(expr.Callee, "__cast:")
-			return vm.coerceCastForOperand(typeName, value, expr.CastQueryOperand)
+			return vm.coerceCastOf(&expr.Args[0], typeName, value, expr.CastQueryOperand)
 		}
 		if expr.Callee == "__ternary" {
 			if len(expr.Args) != 3 {
@@ -236,7 +242,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			if err != nil {
 				return Null, err
 			}
-			emptyInlineQuery := expr.Args[0].Kind == ir.ExprSOQL && left.Kind == ValueList && len(left.List) == 0
+			emptyInlineQuery := expr.Args[0].Kind == ir.ExprSOQL && left.Kind == ValueList && len(left.Coll.GetList()) == 0
 			if left.Kind != ValueNull && !emptyInlineQuery {
 				return left, nil
 			}
@@ -291,7 +297,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			fieldName := strings.TrimPrefix(strings.TrimPrefix(expr.Callee, "__safe_field:"), "__field:")
 			// Apex's safe navigation operator treats an empty immediate inline
 			// SOQL receiver as null, while ordinary singleton reads still throw.
-			if strings.HasPrefix(expr.Callee, "__safe_field:") && expr.Left.Kind == ir.ExprSOQL && receiver.Kind == ValueList && len(receiver.List) == 0 {
+			if strings.HasPrefix(expr.Callee, "__safe_field:") && expr.Left.Kind == ir.ExprSOQL && receiver.Kind == ValueList && len(receiver.Coll.GetList()) == 0 {
 				elementType, _ := collectionElementType(receiver.Type)
 				receiver = typedNull(elementType)
 			}
@@ -312,7 +318,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 				// Apex Developer Guide, Safe Navigation Operator (p46): an
 				// empty immediate SOQL query followed by ?.field yields null.
 				// Stored lists and ordinary singleton reads keep their rules.
-				emptyInlineQuery := expr.Left.Kind == ir.ExprSOQL && receiver.Kind == ValueList && len(receiver.List) == 0
+				emptyInlineQuery := expr.Left.Kind == ir.ExprSOQL && receiver.Kind == ValueList && len(receiver.Coll.GetList()) == 0
 				if emptyInlineQuery {
 					if elementType, ok := collectionElementType(receiverType); ok {
 						fieldType = vm.fieldPathTargetType(elementType, splitFieldPath(fieldName))
@@ -393,10 +399,10 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			if err != nil {
 				return Null, err
 			}
-			if receiver.Kind == ValueObject && expr.Left.Kind == ir.ExprCall && (expr.Left.Callee == "__ternary" || expr.Left.Callee == "__coalesce") {
+			if receiver.classInstance || receiver.Kind == ValueObject && expr.Left.Kind == ir.ExprCall && (expr.Left.Callee == "__ternary" || expr.Left.Callee == "__coalesce") {
 				// member_receiver_ternary: the whole expression has one type,
 				// whichever branch gave the object.
-				if typ := vm.declaredType(expr.Left, runningLocals{vm}); typ != "" && typ != "null" {
+				if typ := vm.receiverType(expr.Left); typ != "" && typ != "null" {
 					receiver.Static = typ
 				}
 			}
@@ -542,7 +548,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 				// performs its mutation, but its explicit-method Void result is
 				// not the value of the assignment. Operands were evaluated once.
 				if handled && err == nil && expr.Operator == "[]=" && receiver.Kind == ValueList && len(args) == 2 {
-					return receiver.List[int(args[0].Int)], nil
+					return receiver.Coll.GetList()[int(args[0].Int)], nil
 				}
 				return value, err
 			}
@@ -677,7 +683,7 @@ func (vm *VM) evalLocalListCall(expr ir.Expr, result *Result) (Value, bool, erro
 	}
 	value, _, err := vm.callListValueMember(receiverName, receiver, method, args, result)
 	if err == nil && expr.Operator == "[]=" {
-		return receiver.List[int(args[0].Int)], true, nil
+		return receiver.Coll.GetList()[int(args[0].Int)], true, nil
 	}
 	return value, true, err
 }
@@ -896,20 +902,23 @@ func (vm *VM) apexEquals(left, right Value, result *Result) (bool, error) {
 		return vm.apexStringEqualFold(left.Text, right.Text), nil
 	}
 	if left.Kind == ValueList && right.Kind == ValueList {
-		if len(left.List) != len(right.List) {
+		// An equals() of the program can change the lists. The comparison goes on
+		// with the elements it began with.
+		lefts, rights := left.Coll.GetList(), right.Coll.GetList()
+		if len(lefts) != len(rights) {
 			return false, nil
 		}
 		if valueScaleDiffers(left, right) {
 			return false, nil
 		}
-		for i := range left.List {
-			if listElementValuesEqual(left.List[i], right.List[i], make(map[[2]uint64]bool)) {
+		for i := range lefts {
+			if listElementValuesEqual(lefts[i], rights[i], make(map[[2]uint64]bool)) {
 				continue
 			}
-			if isNumeric(left.List[i]) && isNumeric(right.List[i]) {
+			if isNumeric(lefts[i]) && isNumeric(rights[i]) {
 				return false, nil
 			}
-			equal, err := vm.apexCollectionElementEquals(left.List[i], right.List[i], result)
+			equal, err := vm.apexCollectionElementEquals(lefts[i], rights[i], result)
 			if err != nil || !equal {
 				return equal, err
 			}
@@ -1099,10 +1108,10 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 			return Null, fmt.Errorf("%s requires List integer index target", expr.Callee)
 		}
 		i := int(index.Int)
-		if i < 0 || i >= len(receiver.List) {
+		if i < 0 || i >= len(receiver.Coll.GetList()) {
 			return Null, listIndexException(i)
 		}
-		current := receiver.List[i]
+		current := receiver.Coll.GetList()[i]
 		operator := "+"
 		if strings.HasSuffix(expr.Callee, "--") {
 			operator = "-"
@@ -1136,10 +1145,10 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 		return Null, fmt.Errorf("%s requires List integer index target", expr.Callee)
 	}
 	i := int(index.Int)
-	if i < 0 || i >= len(receiver.List) {
+	if i < 0 || i >= len(receiver.Coll.GetList()) {
 		return Null, listIndexException(i)
 	}
-	current := receiver.List[i]
+	current := receiver.Coll.GetList()[i]
 	operator := "+"
 	if strings.HasSuffix(expr.Callee, "--") {
 		operator = "-"
@@ -1184,12 +1193,12 @@ func (vm *VM) apexSetsEqual(left, right Value, result *Result) (bool, error) {
 	if left.Equal(right) {
 		return true, nil
 	}
-	if len(left.Set) != len(right.Set) || len(left.Set) == 0 {
+	if len(left.Coll.GetSet()) != len(right.Coll.GetSet()) || len(left.Coll.GetSet()) == 0 {
 		return false, nil
 	}
-	typeName := runtimeObjectType(left.Set[0])
+	typeName := runtimeObjectType(left.Coll.GetSet()[0])
 	for _, set := range []Value{left, right} {
-		for index, element := range set.Set {
+		for index, element := range set.Coll.GetSet() {
 			method, admitted := vm.equalsUserCollectionDeclaration(element, element)
 			if !admitted || !strings.EqualFold(method.ReturnType, "Boolean") ||
 				!strings.EqualFold(runtimeObjectType(element), typeName) {
@@ -1202,7 +1211,7 @@ func (vm *VM) apexSetsEqual(left, right Value, result *Result) (bool, error) {
 		}
 	}
 	for _, set := range []Value{left, right} {
-		for index, element := range set.Set {
+		for index, element := range set.Coll.GetSet() {
 			stored := set.setInsertionHashAt(index)
 			current, err := vm.captureSetInsertionHash(element)
 			if err != nil {
@@ -1213,7 +1222,7 @@ func (vm *VM) apexSetsEqual(left, right Value, result *Result) (bool, error) {
 			}
 		}
 	}
-	for _, element := range left.Set {
+	for _, element := range left.Coll.GetSet() {
 		found, err := vm.setContainsValue(right, element, result)
 		if err != nil || !found {
 			return false, err
@@ -1226,15 +1235,15 @@ func (vm *VM) apexSetsEqual(left, right Value, result *Result) (bool, error) {
 // stored keys. String values keep exact collection equality; the operator
 // retains its existing fallback for other value kinds.
 func (vm *VM) apexMapsEqual(left, right Value, result *Result, operator bool) (bool, error) {
-	if right.Kind != ValueMap || len(left.Map) != len(right.Map) {
+	if right.Kind != ValueMap || len(left.Coll.GetMap()) != len(right.Coll.GetMap()) {
 		return false, nil
 	}
-	for raw, leftValue := range left.Map {
+	for raw, leftValue := range left.Coll.GetMap() {
 		key, err := vm.resolvedMapLookupKey(right, mapStoredKey(left, raw))
 		if err != nil {
 			return false, err
 		}
-		rightValue, ok := right.Map[key]
+		rightValue, ok := right.Coll.GetMap()[key]
 		if !ok {
 			return false, nil
 		}

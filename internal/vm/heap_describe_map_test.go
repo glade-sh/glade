@@ -13,12 +13,12 @@ func TestSharedDescribeHeapMatchesFullWalk(t *testing.T) {
 	describe := Map()
 	for i := range 64 {
 		name := strings.Repeat("a", i+1)
-		describe.Map["string:"+name] = sObjectTypeToken(name)
+		describe.Coll.GetMap()["string:"+name] = sObjectTypeToken(name)
 	}
-	describe.Map["string:account"] = token
-	describe.Map["string:Account"] = token
+	describe.Coll.GetMap()["string:account"] = token
+	describe.Coll.GetMap()["string:Account"] = token
 	share := &describeShareCache{}
-	share.registerSharedMap(describe.Map)
+	share.registerSharedMap(describe.Coll.GetMap())
 	compare := func(t *testing.T, share *describeShareCache, roots ...Value) {
 		t.Helper()
 		for _, sample := range []bool{false, true} {
@@ -35,7 +35,7 @@ func TestSharedDescribeHeapMatchesFullWalk(t *testing.T) {
 	}
 	compare(t, share, token, describe, describe)
 	compare(t, share, describe, token)
-	if price := share.sharedMaps[heapMapAddr(describe.Map)]; price == nil || len(price.tokens) != 65 {
+	if price := share.sharedMaps[heapMapAddr(describe.Coll.GetMap())]; price == nil || len(price.tokens) != 65 {
 		t.Fatal("expected frozen token map to be indexed")
 	}
 	for _, tc := range []struct {
@@ -61,8 +61,8 @@ func TestSharedDescribeHeapMatchesFullWalk(t *testing.T) {
 		})
 	}
 	detached := describe
-	detached.Map = maps.Clone(describe.Map)
-	detached.Map["string:account"] = String("updated")
+	detached.SetMap(maps.Clone(describe.Coll.GetMap()))
+	detached.Coll.GetMap()["string:account"] = String("updated")
 	compare(t, share, detached, token)
 	for _, update := range []func(*Value){
 		func(v *Value) {
@@ -73,17 +73,17 @@ func TestSharedDescribeHeapMatchesFullWalk(t *testing.T) {
 		func(v *Value) { v.Fields = map[string]Value{"object": String("different charge")} },
 	} {
 		mixed := describe
-		mixed.Map = maps.Clone(describe.Map)
+		mixed.SetMap(maps.Clone(describe.Coll.GetMap()))
 		other := token
 		update(&other)
 		// Give each entry its own key for the ambiguous-identity case.
-		mixed.Map["string:extra"] = other
+		mixed.Coll.GetMap()["string:extra"] = other
 		otherShare := &describeShareCache{}
-		otherShare.registerSharedMap(mixed.Map)
+		otherShare.registerSharedMap(mixed.Coll.GetMap())
 		// Previsit the token so even deliberately conflicting aliases have
 		// the same charge regardless of Go map iteration order.
 		compare(t, otherShare, token, mixed)
-		if price := otherShare.sharedMaps[heapMapAddr(mixed.Map)]; price == nil || price.tokens != nil {
+		if price := otherShare.sharedMaps[heapMapAddr(mixed.Coll.GetMap())]; price == nil || price.tokens != nil {
 			t.Fatal("unsupported backing did not use the full walk")
 		}
 	}
@@ -100,7 +100,7 @@ func TestStrictHeapSharedDescribeAliases(t *testing.T) {
 			m := describeShareClone(base, template)
 			m.SetLimitMode(LimitModeStrict)
 			describe := globalDescribeMapBacking(t, m)
-			token, ok := describe.Map[mapKey(String("account"))]
+			token, ok := describe.Coll.GetMap()[mapKey(String("account"))]
 			if !ok {
 				t.Fatal("Account missing from global describe")
 			}

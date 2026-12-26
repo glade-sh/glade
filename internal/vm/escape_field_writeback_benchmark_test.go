@@ -35,7 +35,7 @@ func runEscapeFieldWriteback(tb testing.TB, program ir.Program) {
 	if _, err := machine.Execute(program); err != nil {
 		tb.Fatal(err)
 	}
-	pixels := machine.Globals["buffer"].Fields["pixels"].List
+	pixels := machine.Globals["buffer"].Fields["pixels"].Coll.GetList()
 	bytes := make([]byte, len(pixels))
 	for i, pixel := range pixels {
 		if pixel.Kind != ValueInt || pixel.Int < 0 || pixel.Int > 255 {

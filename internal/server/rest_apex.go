@@ -549,14 +549,14 @@ func (s *Server) apexRestJSONValue(value vm.Value) any {
 	case vm.ValueString:
 		return value.Text
 	case vm.ValueList:
-		out := make([]any, 0, len(value.List))
-		for _, item := range value.List {
+		out := make([]any, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			out = append(out, s.apexRestJSONValue(item))
 		}
 		return out
 	case vm.ValueSet:
-		out := make([]any, 0, len(value.Set))
-		for _, item := range value.Set {
+		out := make([]any, 0, len(value.Coll.GetSet()))
+		for _, item := range value.Coll.GetSet() {
 			out = append(out, s.apexRestJSONValue(item))
 		}
 		return out

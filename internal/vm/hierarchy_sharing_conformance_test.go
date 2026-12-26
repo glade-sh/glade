@@ -218,9 +218,9 @@ func hierarchyNativeValue(t *testing.T, value Value) any {
 	t.Helper()
 	switch value.Kind {
 	case ValueMap:
-		observed := make(map[string]any, len(value.Map))
-		for key, item := range value.Map {
-			observed[value.MapKeys[key].Text] = hierarchyNativeValue(t, item)
+		observed := make(map[string]any, len(value.Coll.GetMap()))
+		for key, item := range value.Coll.GetMap() {
+			observed[value.Coll.GetMapKeys()[key].Text] = hierarchyNativeValue(t, item)
 		}
 		return observed
 	case ValueInt:

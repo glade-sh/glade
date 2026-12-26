@@ -1277,7 +1277,7 @@ func TestDescribeSObjectValueDefersChildRelationships(t *testing.T) {
 		t.Fatalf("getChildRelationships returned %s, want list", value.Kind)
 	}
 	found := false
-	for _, relationship := range value.List {
+	for _, relationship := range value.Coll.GetList() {
 		if relationship.Kind != ValueObject {
 			continue
 		}
@@ -1594,7 +1594,7 @@ func TestSetOrgSamePointerClearsDescribeCacheAfterSameLengthRecordTypeMutation(t
 	}
 	firstDescribe := machine.describeSObjectValue(name, definition)
 	firstByName := firstDescribe.Fields["recordTypeInfosByName"]
-	if _, ok := firstByName.Map[mapKey(String("Old Type"))]; !ok {
+	if _, ok := firstByName.Coll.GetMap()[mapKey(String("Old Type"))]; !ok {
 		t.Fatal("initial record type name Old Type not found")
 	}
 
@@ -1610,10 +1610,10 @@ func TestSetOrgSamePointerClearsDescribeCacheAfterSameLengthRecordTypeMutation(t
 	}
 	secondDescribe := machine.describeSObjectValue(name, definition)
 	secondByName := secondDescribe.Fields["recordTypeInfosByName"]
-	if _, ok := secondByName.Map[mapKey(String("Old Type"))]; ok {
+	if _, ok := secondByName.Coll.GetMap()[mapKey(String("Old Type"))]; ok {
 		t.Fatal("stale record type name Old Type survived same-length mutation")
 	}
-	recordType, ok := secondByName.Map[mapKey(String("New Type"))]
+	recordType, ok := secondByName.Coll.GetMap()[mapKey(String("New Type"))]
 	if !ok {
 		t.Fatal("updated record type name New Type not found")
 	}
@@ -1686,7 +1686,7 @@ func TestSetOrgDifferentPointerClearsDescribeCacheWithEqualRecordTypeCount(t *te
 		t.Fatal("first Thing__c definition not found")
 	}
 	firstDescribe := machine.describeSObjectValue(name, definition)
-	if _, ok := firstDescribe.Fields["recordTypeInfosByName"].Map[mapKey(String("Old Type"))]; !ok {
+	if _, ok := firstDescribe.Fields["recordTypeInfosByName"].Coll.GetMap()[mapKey(String("Old Type"))]; !ok {
 		t.Fatal("initial record type name Old Type not found")
 	}
 
@@ -1697,10 +1697,10 @@ func TestSetOrgDifferentPointerClearsDescribeCacheWithEqualRecordTypeCount(t *te
 	}
 	secondDescribe := machine.describeSObjectValue(name, definition)
 	secondByName := secondDescribe.Fields["recordTypeInfosByName"]
-	if _, ok := secondByName.Map[mapKey(String("Old Type"))]; ok {
+	if _, ok := secondByName.Coll.GetMap()[mapKey(String("Old Type"))]; ok {
 		t.Fatal("stale record type name Old Type survived different-pointer switch")
 	}
-	recordType, ok := secondByName.Map[mapKey(String("New Type"))]
+	recordType, ok := secondByName.Coll.GetMap()[mapKey(String("New Type"))]
 	if !ok {
 		t.Fatal("updated record type name New Type not found")
 	}
@@ -5570,10 +5570,10 @@ func TestLookupChildRelationshipPrefersNamespacedLoadedList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Kind != ValueList || len(got.List) != 1 {
+	if got.Kind != ValueList || len(got.Coll.GetList()) != 1 {
 		t.Fatalf("Children__r lookup = %#v, want one child list", got)
 	}
-	if name := got.List[0].Fields["Name"]; name.Kind != ValueString || name.Text != "Jones" {
+	if name := got.Coll.GetList()[0].Fields["Name"]; name.Kind != ValueString || name.Text != "Jones" {
 		t.Fatalf("child name = %#v, want Jones", name)
 	}
 }
@@ -5589,7 +5589,7 @@ func TestLookupChildRelationshipDecimalPlaceholderDefaultsToEmptyList(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Kind != ValueList || len(got.List) != 0 {
+	if got.Kind != ValueList || len(got.Coll.GetList()) != 0 {
 		t.Fatalf("Children__r lookup = %#v, want empty child list", got)
 	}
 }
@@ -5684,8 +5684,8 @@ func TestSynchronizeFabricatedSObjectRelationshipsClearsStaleChildren(t *testing
 
 	childrenByRelation := Map()
 	relationKey := mapKey(String("Lines__r"))
-	childrenByRelation.Map[relationKey] = List()
-	childrenByRelation.MapKeys[relationKey] = String("Lines__r")
+	childrenByRelation.Coll.GetMap()[relationKey] = List()
+	childrenByRelation.Coll.GetMapKeys()[relationKey] = String("Lines__r")
 
 	wrapper := Object("AnyFabricator")
 	wrapper.Fields["childrenByRelation"] = childrenByRelation
@@ -5700,15 +5700,15 @@ func TestSynchronizeFabricatedSObjectRelationshipsClearsStaleChildren(t *testing
 	if !ok || syncedNodes.Kind != ValueList {
 		t.Fatal("expected synchronized nodes")
 	}
-	if len(syncedNodes.List) != 2 {
-		t.Fatalf("expected stale child node replaced, got %d nodes", len(syncedNodes.List))
+	if len(syncedNodes.Coll.GetList()) != 2 {
+		t.Fatalf("expected stale child node replaced, got %d nodes", len(syncedNodes.Coll.GetList()))
 	}
-	_, children, ok := objectFieldValue(syncedNodes.List[1], "children")
+	_, children, ok := objectFieldValue(syncedNodes.Coll.GetList()[1], "children")
 	if !ok || children.Kind != ValueList {
 		t.Fatal("expected child relationship node children")
 	}
-	if len(children.List) != 0 {
-		t.Fatalf("expected empty current relationship children, got %d", len(children.List))
+	if len(children.Coll.GetList()) != 0 {
+		t.Fatalf("expected empty current relationship children, got %d", len(children.Coll.GetList()))
 	}
 }
 
@@ -6776,7 +6776,7 @@ System.assert(targets.contains(User.SObjectType));
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := len(field.Fields["referenceTo"].List); got != 2 {
+	if got := len(field.Fields["referenceTo"].Coll.GetList()); got != 2 {
 		t.Fatalf("Provider__c reference targets = %d", got)
 	}
 }

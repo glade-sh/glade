@@ -241,7 +241,7 @@ func callLocationMember(receiver Value, method string, args []Value) (Value, Val
 // independently of the quoted/underscore-separated display representation.
 func queueableDuplicateSignatureSize(parts Value) int64 {
 	var size int64
-	for _, part := range parts.List {
+	for _, part := range parts.Coll.GetList() {
 		kind, text, _ := strings.Cut(scalarText(part), ":")
 		switch kind {
 		case "Integer":
@@ -279,7 +279,7 @@ func callQueueableDuplicateSignatureBuilderMember(receiver Value, method string,
 		}
 		kind := strings.TrimPrefix(method, "add")
 		// Copy before appending so a rejected addition cannot modify an aliased list.
-		parts.List = append(append([]Value(nil), parts.List...), String(kind+":"+text))
+		parts.SetList(append(append([]Value(nil), parts.Coll.GetList()...), String(kind+":"+text)))
 		// T016/T017/T028/T034/T035: the addition, not build(), enforces capacity.
 		if queueableDuplicateSignatureSize(parts) > 32 {
 			return Null, receiver, false, true, newExceptionError("DuplicateMessageException", "Deduplication signature exceeds the maximum length of 32 bytes")
@@ -291,8 +291,8 @@ func callQueueableDuplicateSignatureBuilderMember(receiver Value, method string,
 			return Null, receiver, false, true, fmt.Errorf("QueueableDuplicateSignature.Builder.build expects 0 arguments")
 		}
 		parts, _ := receiver.Fields["parts"]
-		textParts := make([]string, 0, len(parts.List))
-		for _, part := range parts.List {
+		textParts := make([]string, 0, len(parts.Coll.GetList()))
+		for _, part := range parts.Coll.GetList() {
 			kind, text, _ := strings.Cut(scalarText(part), ":")
 			if kind == "String" {
 				// T007/T012/T024-T027: only string components are quoted and escaped.
@@ -340,9 +340,9 @@ func callSearchSuggestionFilterMember(receiver Value, method string, args []Valu
 			list = typedList("List<Object>")
 		}
 		if len(args) == 1 {
-			list.List = append(list.List, args[0])
+			list.SetList(append(list.Coll.GetList(), args[0]))
 		} else {
-			list.List = append(list.List, List(args...))
+			list.SetList(append(list.Coll.GetList(), List(args...)))
 		}
 		receiver.Fields[field] = list
 		return Null, receiver, true, true, nil
@@ -584,7 +584,7 @@ func callSearchResultMember(receiver Value, method string, args []Value) (Value,
 				return Null, receiver, false, true, fmt.Errorf("Search.SearchResult.getSnippet field expects String")
 			}
 			if _, snippets, ok := objectFieldValue(receiver, "snippets"); ok && snippets.Kind == ValueMap {
-				if value, ok := snippets.Map[mapKey(args[0])]; ok {
+				if value, ok := snippets.Coll.GetMap()[mapKey(args[0])]; ok {
 					return value, receiver, false, true, nil
 				}
 			}
@@ -606,8 +606,8 @@ func callSearchResultsMember(receiver Value, method string, args []Value) (Value
 		return Null, receiver, false, true, fmt.Errorf("Search.SearchResults.get expects sObjectType String")
 	}
 	if _, results, ok := objectFieldValue(receiver, "results"); ok && results.Kind == ValueMap {
-		for key, value := range results.Map {
-			if name, ok := results.MapKeys[key]; ok && strings.EqualFold(name.Text, args[0].Text) && value.Kind == ValueList {
+		for key, value := range results.Coll.GetMap() {
+			if name, ok := results.Coll.GetMapKeys()[key]; ok && strings.EqualFold(name.Text, args[0].Text) && value.Kind == ValueList {
 				return value, receiver, false, true, nil
 			}
 		}
@@ -676,11 +676,11 @@ func callRestRequestMember(receiver Value, method string, args []Value) (Value, 
 			params = typedMap("Map<String,String>")
 		}
 		key := mapKey(args[0])
-		if _, exists := params.Map[key]; !exists {
-			params.MapOrder = append(params.MapOrder, key)
+		if _, exists := params.Coll.GetMap()[key]; !exists {
+			params.AddMapOrder(key)
 		}
-		params.Map[key] = args[1]
-		params.MapKeys[key] = args[0]
+		params.Coll.GetMap()[key] = args[1]
+		params.Coll.GetMapKeys()[key] = args[0]
 		receiver.Fields["params"] = params
 		return Null, receiver, true, true, nil
 	case "getParameter", "getParam":
@@ -741,7 +741,7 @@ func callMultiStaticResourceCalloutMockMember(receiver Value, method string, arg
 		if !ok || resources.Kind != ValueMap {
 			resources = typedMap("Map<String,String>")
 		}
-		resources.Map[mapKey(args[0])] = args[1]
+		resources.Coll.GetMap()[mapKey(args[0])] = args[1]
 		receiver.Fields["staticResources"] = resources
 		return Null, receiver, true, true, nil
 	case "setStatusCode":
@@ -864,10 +864,10 @@ func (vm *VM) localHTTPMockResponse(mock Value, request Value) (Value, error) {
 			// throws a catchable NullPointerException.
 			return Null, newExceptionError("System.NullPointerException", "Static Resource not found: <null>")
 		}
-		resource, ok := resources.Map[mapKey(endpoint)]
+		resource, ok := resources.Coll.GetMap()[mapKey(endpoint)]
 		if !ok {
 			if resolved, hasResolved := request.Fields["resolvedEndpoint"]; hasResolved && resolved.Kind == ValueString {
-				resource, ok = resources.Map[mapKey(resolved)]
+				resource, ok = resources.Coll.GetMap()[mapKey(resolved)]
 			}
 		}
 		if !ok || resource.Kind != ValueString || strings.TrimSpace(resource.Text) == "" {
@@ -918,14 +918,14 @@ func (vm *VM) callCachePartitionMember(receiver Value, method string, args []Val
 		}
 		if len(args) == 1 && args[0].Kind == ValueSet {
 			out := typedMap("Map<String,Object>")
-			for _, key := range args[0].Set {
+			for _, key := range args[0].Coll.GetSet() {
 				partition, text, err := vm.cacheOperationKey(scope+".get", key, name.Text)
 				if err != nil {
 					return Null, receiver, err
 				}
 				if value, found := vm.cacheGet(partition, text); found {
-					out.Map[mapKey(key)] = value
-					out.MapKeys[mapKey(key)] = key
+					out.Coll.GetMap()[mapKey(key)] = value
+					out.Coll.GetMapKeys()[mapKey(key)] = key
 				}
 			}
 			return out, receiver, nil
@@ -958,14 +958,14 @@ func (vm *VM) callCachePartitionMember(receiver Value, method string, args []Val
 		}
 		if args[0].Kind == ValueSet {
 			out := typedMap("Map<String,Boolean>")
-			for _, key := range args[0].Set {
+			for _, key := range args[0].Coll.GetSet() {
 				partition, text, err := vm.cacheOperationKey(scope+".contains", key, name.Text)
 				if err != nil {
 					return Null, receiver, err
 				}
 				_, found := vm.cacheGet(partition, text)
-				out.Map[mapKey(key)] = Bool(found)
-				out.MapKeys[mapKey(key)] = key
+				out.Coll.GetMap()[mapKey(key)] = Bool(found)
+				out.Coll.GetMapKeys()[mapKey(key)] = key
 			}
 			return out, receiver, nil
 		}
@@ -982,7 +982,7 @@ func (vm *VM) callCachePartitionMember(receiver Value, method string, args []Val
 		out := Set()
 		out.Type = "Set<String>"
 		for _, key := range vm.cacheKeys(partitionName) {
-			out.Set = append(out.Set, String(key))
+			out.SetSet(append(out.Coll.GetSet(), String(key)))
 		}
 		return out, receiver, nil
 	case "getnumkeys":
@@ -1148,29 +1148,29 @@ func (vm *VM) cacheStaticDefaultGet(callee string, args []Value) (Value, error) 
 	if len(args) == 1 && args[0].Kind == ValueList {
 		out := List()
 		out.Type = "List<Object>"
-		for _, key := range args[0].List {
+		for _, key := range args[0].Coll.GetList() {
 			if key.Kind != ValueString {
 				return Null, fmt.Errorf("%s keys expects List<String>", callee)
 			}
 			if value, ok := vm.cacheGet(cacheDefaultPartitionKey(callee), key.Text); ok {
-				out.List = append(out.List, value)
+				out.SetList(append(out.Coll.GetList(), value))
 			} else {
-				out.List = append(out.List, Null)
+				out.SetList(append(out.Coll.GetList(), Null))
 			}
 		}
 		return out, nil
 	}
 	if len(args) == 1 && args[0].Kind == ValueSet {
 		out := typedMap("Map<String,Object>")
-		for _, key := range args[0].Set {
+		for _, key := range args[0].Coll.GetSet() {
 			partition, text, err := vm.cacheOperationKey(callee, key, "")
 			if err != nil {
 				return Null, err
 			}
 			if value, found := vm.cacheGet(partition, text); found {
 				encoded := mapKey(key)
-				out.Map[encoded], out.MapKeys[encoded] = value, key
-				out.MapOrder = append(out.MapOrder, encoded)
+				out.Coll.GetMap()[encoded], out.Coll.GetMapKeys()[encoded] = value, key
+				out.AddMapOrder(encoded)
 			}
 		}
 		return out, nil
@@ -1246,12 +1246,12 @@ func (vm *VM) cacheStaticDefaultRemove(callee string, args []Value) (Value, erro
 	if len(args) == 1 && args[0].Kind == ValueList {
 		out := List()
 		out.Type = "List<Boolean>"
-		for _, key := range args[0].List {
+		for _, key := range args[0].Coll.GetList() {
 			if key.Kind != ValueString {
 				return Null, fmt.Errorf("%s keys expects List<String>", callee)
 			}
 			_, removed := vm.cacheRemove(cacheDefaultPartitionKey(callee), key.Text)
-			out.List = append(out.List, Bool(removed))
+			out.SetList(append(out.Coll.GetList(), Bool(removed)))
 		}
 		return out, nil
 	}
@@ -1279,24 +1279,24 @@ func (vm *VM) cacheStaticDefaultContains(callee string, args []Value) (Value, er
 	case ValueList:
 		out := List()
 		out.Type = "List<Boolean>"
-		for _, key := range args[0].List {
+		for _, key := range args[0].Coll.GetList() {
 			if key.Kind != ValueString {
 				return Null, fmt.Errorf("%s keys expects List<String>", callee)
 			}
 			_, ok := vm.cacheGet(cacheDefaultPartitionKey(callee), key.Text)
-			out.List = append(out.List, Bool(ok))
+			out.SetList(append(out.Coll.GetList(), Bool(ok)))
 		}
 		return out, nil
 	case ValueSet:
 		out := typedMap("Map<String,Boolean>")
-		for _, key := range args[0].Set {
+		for _, key := range args[0].Coll.GetSet() {
 			value, err := contains(key)
 			if err != nil {
 				return Null, err
 			}
 			encoded := mapKey(key)
-			out.Map[encoded], out.MapKeys[encoded] = value, key
-			out.MapOrder = append(out.MapOrder, encoded)
+			out.Coll.GetMap()[encoded], out.Coll.GetMapKeys()[encoded] = value, key
+			out.AddMapOrder(encoded)
 		}
 		return out, nil
 	default:
@@ -1316,7 +1316,7 @@ func (vm *VM) cacheStaticDefaultKeys(callee string, args []Value) (Value, error)
 	out := Set()
 	out.Type = "Set<String>"
 	for _, key := range vm.cacheKeys(cachePartitionKey(cachePartitionTypeFromCallee(callee), vm.cacheDefaultName())) {
-		out.Set = append(out.Set, String(key))
+		out.SetSet(append(out.Coll.GetSet(), String(key)))
 	}
 	return out, nil
 }
@@ -1532,8 +1532,8 @@ func (vm *VM) cacheScanResult(items []cacheScanItem, batchSize int) Value {
 	result := typedMap("Map<String,Object>")
 	for _, item := range items[:batchSize] {
 		key := String(item.Key)
-		result.Map[mapKey(key)] = item.Value
-		result.MapKeys[mapKey(key)] = key
+		result.Coll.GetMap()[mapKey(key)] = item.Value
+		result.Coll.GetMapKeys()[mapKey(key)] = key
 	}
 	scan := Object("Cache.ScanResult")
 	scan.Fields["result"] = result
@@ -1762,7 +1762,7 @@ func replaceCacheAliasSnapshot(value Value, previous aliasSnapshot, updated Valu
 		seen[value.Ref] = true
 	}
 	changed := false
-	for _, children := range []map[string]Value{value.Fields, value.Map, value.MapKeys} {
+	for _, children := range []map[string]Value{value.Fields, value.Coll.GetMap(), value.Coll.GetMapKeys()} {
 		for key, child := range children {
 			replaced, ok := replaceCacheAliasSnapshot(child, previous, updated, seen)
 			if ok {
@@ -1771,7 +1771,7 @@ func replaceCacheAliasSnapshot(value Value, previous aliasSnapshot, updated Valu
 			}
 		}
 	}
-	for _, children := range [][]Value{value.List, value.Set} {
+	for _, children := range [][]Value{value.Coll.GetList(), value.Coll.GetSet()} {
 		for i, child := range children {
 			replaced, ok := replaceCacheAliasSnapshot(child, previous, updated, seen)
 			if ok {

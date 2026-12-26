@@ -83,10 +83,10 @@ func TestSOSLUserModeParentProjection(t *testing.T) {
 			readParent := func(mode string) Value {
 				t.Helper()
 				groups, err := machine.executeSOSLQuery(query, accessLevelValue(mode))
-				if err != nil || len(groups) != 1 || len(groups[0].Rows.List) != 1 {
+				if err != nil || len(groups) != 1 || len(groups[0].Rows.Coll.GetList()) != 1 {
 					t.Fatalf("%s search lost its Contact result: %v, %v", mode, groups, err)
 				}
-				return groups[0].Rows.List[0].Fields["Account"]
+				return groups[0].Rows.Coll.GetList()[0].Fields["Account"]
 			}
 			systemParent := readParent("SYSTEM_MODE")
 			if systemParent.Fields["Name"].Text != "Acme" || systemParent.Fields["Industry"].Text != "Technology" {

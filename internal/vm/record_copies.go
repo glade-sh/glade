@@ -91,7 +91,7 @@ func (vm *VM) recordsShareFieldsOnce(values []Value) bool {
 	if walk.foundInMap(vm.Globals) {
 		return false
 	}
-	for _, scope := range vm.scopeStack {
+	for _, scope := range vm.suspendedScopes() {
 		if walk.foundInMap(scope) {
 			return false
 		}
@@ -171,11 +171,11 @@ func (w *recordCopyWalk) found(value *Value) bool {
 		}
 		return w.foundInMap(value.Fields)
 	case ValueList:
-		return w.foundInList(value.List)
+		return w.foundInList(value.Coll.GetList())
 	case ValueSet:
-		return w.foundInList(value.Set)
+		return w.foundInList(value.Coll.GetSet())
 	case ValueMap:
-		return w.foundInMap(value.Map) || w.foundInMap(value.MapKeys)
+		return w.foundInMap(value.Coll.GetMap()) || w.foundInMap(value.Coll.GetMapKeys())
 	}
 	return false
 }

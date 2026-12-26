@@ -182,9 +182,9 @@ func (vm *VM) runProjectReport(report storage.ProjectReportMetadata, override Va
 	facts := typedMap("Map<String,reports.ReportFactWithSummaries>")
 	put := func(key string, value Value) {
 		k := mapKey(String(key))
-		facts.Map[k] = value
-		facts.MapKeys[k] = String(key)
-		facts.MapOrder = append(facts.MapOrder, k)
+		facts.Coll.GetMap()[k] = value
+		facts.Coll.GetMapKeys()[k] = String(key)
+		facts.AddMapOrder(k)
 	}
 	if len(report.GroupingsDown) == 0 {
 		put("T!T", reportFact(report, records, details))
@@ -292,11 +292,11 @@ func reportFact(report storage.ProjectReportMetadata, records []storage.Record, 
 
 // Fail closed for metadata modifications instead of silently ignoring overrides.
 func reportMetadataMatches(a, b Value) bool {
-	if a.Kind != b.Kind || !strings.EqualFold(a.Type, b.Type) || a.Text != b.Text || a.Bool != b.Bool || a.Int != b.Int || len(a.List) != len(b.List) {
+	if a.Kind != b.Kind || !strings.EqualFold(a.Type, b.Type) || a.Text != b.Text || a.Bool != b.Bool || a.Int != b.Int || len(a.Coll.GetList()) != len(b.Coll.GetList()) {
 		return false
 	}
-	for i := range a.List {
-		if !reportMetadataMatches(a.List[i], b.List[i]) {
+	for i := range a.Coll.GetList() {
+		if !reportMetadataMatches(a.Coll.GetList()[i], b.Coll.GetList()[i]) {
 			return false
 		}
 	}
@@ -408,16 +408,16 @@ func (vm *VM) reportInvalidAccountDateColumn(report storage.ProjectReportMetadat
 	if standardAccountCatalog && admin {
 		if catalog, ok := vm.projectReportTypeMetadata(report); ok {
 			categories := catalog.Fields["categories"]
-			if categories.Kind == ValueList && len(categories.List) > 0 {
+			if categories.Kind == ValueList && len(categories.Coll.GetList()) > 0 {
 				known := false
 				complete := true
-				for _, category := range categories.List {
+				for _, category := range categories.Coll.GetList() {
 					columns := category.Fields["columns"]
 					if columns.Kind != ValueMap {
 						complete = false
 						break
 					}
-					if _, exists := columns.Map[mapKey(String(column.Text))]; exists {
+					if _, exists := columns.Coll.GetMap()[mapKey(String(column.Text))]; exists {
 						known = true
 					}
 				}
@@ -433,22 +433,22 @@ func (vm *VM) reportInvalidAccountDateColumn(report storage.ProjectReportMetadat
 // The override allowlist must not ignore values in maps, sets, or decimals
 // when deciding whether any metadata besides the date filter changed.
 func reportMetadataStrictMatches(a, b Value) bool {
-	if !reportMetadataMatches(a, b) || a.Decimal != b.Decimal || len(a.Map) != len(b.Map) || len(a.Set) != len(b.Set) {
+	if !reportMetadataMatches(a, b) || a.Decimal != b.Decimal || len(a.Coll.GetMap()) != len(b.Coll.GetMap()) || len(a.Coll.GetSet()) != len(b.Coll.GetSet()) {
 		return false
 	}
-	for key, value := range a.Map {
-		other, ok := b.Map[key]
+	for key, value := range a.Coll.GetMap() {
+		other, ok := b.Coll.GetMap()[key]
 		if !ok || !reportMetadataStrictMatches(value, other) {
 			return false
 		}
 	}
-	for i := range a.Set {
-		if !reportMetadataStrictMatches(a.Set[i], b.Set[i]) {
+	for i := range a.Coll.GetSet() {
+		if !reportMetadataStrictMatches(a.Coll.GetSet()[i], b.Coll.GetSet()[i]) {
 			return false
 		}
 	}
-	for i := range a.List {
-		if !reportMetadataStrictMatches(a.List[i], b.List[i]) {
+	for i := range a.Coll.GetList() {
+		if !reportMetadataStrictMatches(a.Coll.GetList()[i], b.Coll.GetList()[i]) {
 			return false
 		}
 	}

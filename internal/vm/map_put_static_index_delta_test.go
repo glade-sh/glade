@@ -24,7 +24,7 @@ func TestMapPutStaticIndexDeltaAvoidsRescanningDescriptorGraph(t *testing.T) {
 			if work == 0 || work > puts*64 {
 				t.Fatalf("index reference scans = %d, want positive work bounded by %d for %d small insertions (descriptor width %d)", work, puts*64, puts, width)
 			}
-			if got := len(factory.Fields["Items"].Map); got != puts {
+			if got := len(factory.Fields["Items"].Coll.GetMap()); got != puts {
 				t.Fatalf("factory entries = %d, want %d", got, puts)
 			}
 			assertStaticRefsMatchFresh(t, machine)
@@ -45,7 +45,7 @@ func TestMapPutStaticIndexDeltaScansKnownItemSubtree(t *testing.T) {
 	added := List(mapPutStaticIndexNode("new descendant"))
 	item.Fields["Child"] = added
 	mapPutStaticIndexPut(t, machine, String("second"), item)
-	if !machine.staticValueRefs[added.Ref] || !machine.staticValueRefs[added.List[0].Ref] {
+	if !machine.staticValueRefs[added.Ref] || !machine.staticValueRefs[added.Coll.GetList()[0].Ref] {
 		t.Fatal("put of an already indexed item omitted its new descendants")
 	}
 	assertStaticRefsMatchFresh(t, machine)
@@ -61,7 +61,7 @@ func TestMapPutStaticIndexDeltaScansInsertedMapBackReference(t *testing.T) {
 	item := mapPutStaticIndexNode("back reference")
 	item.Fields["Child"] = machine.Globals["this"].Fields["Items"]
 	mapPutStaticIndexPut(t, machine, String("back"), item)
-	for _, ref := range []uint64{added.Ref, added.List[0].Ref} {
+	for _, ref := range []uint64{added.Ref, added.Coll.GetList()[0].Ref} {
 		if !machine.staticValueRefs[ref] {
 			t.Fatalf("inserted map back-reference omitted newly reachable reference %d", ref)
 		}
@@ -125,9 +125,9 @@ func TestMapPutStaticIndexSmallRegistryReusesValidatedPath(t *testing.T) {
 	if hits := recorder.Snapshot().StaticAlias.ChildHintHits; hits < puts-1 {
 		t.Fatalf("cached path hits = %d, want at least %d", hits, puts-1)
 	}
-	retained := machine.Classes["IndexedMapRegistry"].StaticFields["Registry"].Value.Map[mapKey(String("factory"))].Fields["Items"]
-	if len(retained.MapOrder) != puts || len(retained.Map) != puts {
-		t.Fatalf("small registry retained %d ordered keys and %d entries, want %d", len(retained.MapOrder), len(retained.Map), puts)
+	retained := machine.Classes["IndexedMapRegistry"].StaticFields["Registry"].Value.Coll.GetMap()[mapKey(String("factory"))].Fields["Items"]
+	if len(retained.Coll.GetMapOrder()) != puts || len(retained.Coll.GetMap()) != puts {
+		t.Fatalf("small registry retained %d ordered keys and %d entries, want %d", len(retained.Coll.GetMapOrder()), len(retained.Coll.GetMap()), puts)
 	}
 	assertStaticRefsMatchFresh(t, machine)
 }
@@ -195,7 +195,7 @@ func TestMapPutStaticIndexSmallRegistrySameRefDifferentBackingSiblings(t *testin
 		}
 	}
 	registry := machine.Classes["IndexedMapRegistry"].StaticFields["Registry"].Value
-	selected := registry.Map[mapKey(String("factory"))]
+	selected := registry.Coll.GetMap()[mapKey(String("factory"))]
 	selected.Fields["Published"] = empty
 	second.Fields["Published"] = divergent
 	machine.staticValueRefs, machine.staticValueRefFields = machine.collectStaticValueRefs()
@@ -224,7 +224,7 @@ func TestMapPutStaticIndexDeltaRetainsCyclesAndDetachedAliases(t *testing.T) {
 			}
 			mapPutStaticIndexCheckAliases(t, machine, "cycle", item.Ref)
 			for label, factory := range mapPutStaticIndexFactories(machine) {
-				if got := factory.Fields["Items"].Map[mapKey(String("cycle"))].Fields["Value"].Text; got != "after" {
+				if got := factory.Fields["Items"].Coll.GetMap()[mapKey(String("cycle"))].Fields["Value"].Text; got != "after" {
 					t.Fatalf("%s retained item Value = %q, want after", label, got)
 				}
 			}
@@ -276,7 +276,7 @@ func TestMapPutStaticIndexDeltaKeepsFrozenClonesIsolated(t *testing.T) {
 		t.Fatal("cloned insertion changed the template reference index")
 	}
 	for label, machine := range map[string]*VM{"template": template, "sibling": sibling} {
-		if got := len(machine.Classes["IndexedMapRegistry"].StaticFields["Factory"].Value.Fields["Items"].Map); got != 0 {
+		if got := len(machine.Classes["IndexedMapRegistry"].StaticFields["Factory"].Value.Fields["Items"].Coll.GetMap()); got != 0 {
 			t.Fatalf("%s inherited %d clone entries", label, got)
 		}
 	}
@@ -289,7 +289,7 @@ func TestStaticIndexPublishesUnqualifiedFieldSubtree(t *testing.T) {
 	// qualified assignPath propagation. Its new subtree still needs locations.
 	machine.setObjectFieldValue(&factory, "Published", child)
 	assertStaticRefsMatchFresh(t, machine)
-	if !machine.staticValueRefs[child.Ref] || !machine.staticValueRefs[child.List[0].Ref] {
+	if !machine.staticValueRefs[child.Ref] || !machine.staticValueRefs[child.Coll.GetList()[0].Ref] {
 		t.Fatal("new field subtree was not published to the warmed static index")
 	}
 	machine.Globals["published"] = child
@@ -297,7 +297,7 @@ func TestStaticIndexPublishesUnqualifiedFieldSubtree(t *testing.T) {
 		t.Fatalf("published list mutation: handled=%v err=%v", handled, err)
 	}
 	for label, retained := range mapPutStaticIndexFactories(machine) {
-		if got := len(retained.Fields["Published"].List); got != 2 {
+		if got := len(retained.Fields["Published"].Coll.GetList()); got != 2 {
 			t.Fatalf("%s retained published list length = %d, want 2", label, got)
 		}
 	}
@@ -321,7 +321,7 @@ func TestStaticIndexPublishesLazyDescribeChildList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(children.List) != 1 || children.List[0].Ref != child.Ref {
+	if len(children.Coll.GetList()) != 1 || children.Coll.GetList()[0].Ref != child.Ref {
 		t.Fatalf("lazy child list = %#v, want the prepared cached relationship", children)
 	}
 	for _, ref := range []uint64{children.Ref, child.Ref, child.Fields["junctionIdListNames"].Ref} {
@@ -365,8 +365,8 @@ func mapPutStaticIndexFixture(t *testing.T, width int, detached, cached bool) (*
 		field.Fields["owner"] = shared
 		field.Fields["referenceTo"] = List(shared)
 		encoded := mapKey(name)
-		fields.Map[encoded], fields.MapKeys[encoded] = field, name
-		fields.MapOrder = append(fields.MapOrder, encoded)
+		fields.Coll.GetMap()[encoded], fields.Coll.GetMapKeys()[encoded] = field, name
+		fields.SetMapOrder(append(fields.Coll.GetMapOrder(), encoded))
 	}
 	descriptor.Fields["fields"] = fields
 	items := Map()
@@ -375,9 +375,9 @@ func mapPutStaticIndexFixture(t *testing.T, width int, detached, cached bool) (*
 	factory.Fields["Descriptor"], factory.Fields["Items"] = descriptor, items
 	registry := Map()
 	registry.Type = "Map<String,IndexedMapFactory>"
-	registry.Map[mapKey(String("factory"))] = factory
-	registry.MapKeys[mapKey(String("factory"))] = String("factory")
-	registry.MapOrder = []string{mapKey(String("factory"))}
+	registry.Coll.GetMap()[mapKey(String("factory"))] = factory
+	registry.Coll.GetMapKeys()[mapKey(String("factory"))] = String("factory")
+	registry.SetMapOrder([]string{mapKey(String("factory"))})
 	copyAlias := func(value Value) Value {
 		if detached {
 			return machine.cloneValuePreserveRefs(value)
@@ -423,8 +423,8 @@ func mapPutStaticIndexAddSecondFactory(machine *VM, shareItems bool) Value {
 	second.Fields["Items"] = items
 	registry := machine.Classes["IndexedMapRegistry"].StaticFields["Registry"].Value
 	key := mapKey(String("second"))
-	registry.Map[key], registry.MapKeys[key] = second, String("second")
-	registry.MapOrder = append(registry.MapOrder, key)
+	registry.Coll.GetMap()[key], registry.Coll.GetMapKeys()[key] = second, String("second")
+	registry.SetMapOrder(append(registry.Coll.GetMapOrder(), key))
 	class := machine.Classes["IndexedMapRegistry"]
 	field := class.StaticFields["Registry"]
 	field.Value = registry
@@ -435,16 +435,16 @@ func mapPutStaticIndexAddSecondFactory(machine *VM, shareItems bool) Value {
 }
 
 func mapPutStaticIndexSecondFactory(machine *VM) Value {
-	return machine.Classes["IndexedMapRegistry"].StaticFields["Registry"].Value.Map[mapKey(String("second"))]
+	return machine.Classes["IndexedMapRegistry"].StaticFields["Registry"].Value.Coll.GetMap()[mapKey(String("second"))]
 }
 
 func mapPutStaticIndexAssertMapEntry(t *testing.T, label string, items Value, key string, ref uint64) {
 	t.Helper()
-	if got := items.Map[mapKey(String(key))]; got.Ref != ref {
+	if got := items.Coll.GetMap()[mapKey(String(key))]; got.Ref != ref {
 		t.Fatalf("%s item Ref = %d, want %d", label, got.Ref, ref)
 	}
-	if len(items.MapOrder) != len(items.Map) {
-		t.Fatalf("%s map order has %d keys for %d entries", label, len(items.MapOrder), len(items.Map))
+	if len(items.Coll.GetMapOrder()) != len(items.Coll.GetMap()) {
+		t.Fatalf("%s map order has %d keys for %d entries", label, len(items.Coll.GetMapOrder()), len(items.Coll.GetMap()))
 	}
 }
 
@@ -460,7 +460,7 @@ func mapPutStaticIndexFactories(machine *VM) map[string]Value {
 	class := machine.Classes["IndexedMapRegistry"]
 	factories := map[string]Value{
 		"direct static":   class.StaticFields["Factory"].Value,
-		"registry static": class.StaticFields["Registry"].Value.Map[mapKey(String("factory"))],
+		"registry static": class.StaticFields["Registry"].Value.Coll.GetMap()[mapKey(String("factory"))],
 	}
 	if value, ok := machine.Globals["factoryAlias"]; ok {
 		factories["global alias"] = value
@@ -475,11 +475,11 @@ func mapPutStaticIndexCheckAliases(t *testing.T, machine *VM, key string, ref ui
 	t.Helper()
 	for label, factory := range mapPutStaticIndexFactories(machine) {
 		items := factory.Fields["Items"]
-		if got := items.Map[mapKey(String(key))]; got.Ref != ref {
+		if got := items.Coll.GetMap()[mapKey(String(key))]; got.Ref != ref {
 			t.Fatalf("%s item Ref = %d, want %d", label, got.Ref, ref)
 		}
-		if len(items.MapOrder) != len(items.Map) {
-			t.Fatalf("%s map order has %d keys for %d entries", label, len(items.MapOrder), len(items.Map))
+		if len(items.Coll.GetMapOrder()) != len(items.Coll.GetMap()) {
+			t.Fatalf("%s map order has %d keys for %d entries", label, len(items.Coll.GetMapOrder()), len(items.Coll.GetMap()))
 		}
 	}
 }

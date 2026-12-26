@@ -45,8 +45,8 @@ func TestFieldMapReadHoldersPreserveOwnership(t *testing.T) {
 				}
 				// Holders share the wrapper's frozen storage copy-on-write; every
 				// participant is marked and owns a descriptor for its own Ref.
-				if !sameMapBacking(first.Map, source.Map) || !sameMapBacking(second.MapKeys, source.MapKeys) ||
-					&first.MapOrder[0] != &source.MapOrder[0] {
+				if !sameMapBacking(first.Coll.GetMap(), source.Coll.GetMap()) || !sameMapBacking(second.Coll.GetMapKeys(), source.Coll.GetMapKeys()) ||
+					&first.Coll.GetMapOrder()[0] != &source.Coll.GetMapOrder()[0] {
 					t.Fatal("independent holders did not share the frozen storage")
 				}
 				for _, participant := range []Value{first, second, source} {
@@ -59,14 +59,14 @@ func TestFieldMapReadHoldersPreserveOwnership(t *testing.T) {
 					t.Fatal("independent holders share one ownership descriptor")
 				}
 				private := privateDescribeCollection(first)
-				if sameMapBacking(private.Map, first.Map) || sameMapBacking(private.MapKeys, first.MapKeys) ||
-					&private.MapOrder[0] == &first.MapOrder[0] {
+				if sameMapBacking(private.Coll.GetMap(), first.Coll.GetMap()) || sameMapBacking(private.Coll.GetMapKeys(), first.Coll.GetMapKeys()) ||
+					&private.Coll.GetMapOrder()[0] == &first.Coll.GetMapOrder()[0] {
 					t.Fatal("direct collection helper lost its eager-copy contract")
 				}
 				// Field tokens retain their intentional within-VM shallow aliases.
 				key := mapKey(String("Name"))
-				first.Map[key].Fields["label"] = String("private label")
-				if second.Map[key].Fields["label"].Text != "private label" || source.Map[key].Fields["label"].Text != "private label" {
+				first.Coll.GetMap()[key].Fields["label"] = String("private label")
+				if second.Coll.GetMap()[key].Fields["label"].Text != "private label" || source.Coll.GetMap()[key].Fields["label"].Text != "private label" {
 					t.Fatal("independent map holders deep-copied field tokens")
 				}
 			})
@@ -86,12 +86,12 @@ func TestFieldMapReadCoercionLeavesSourceUntouched(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(converted.Map) != len(first.Map) || converted.Type != target {
-				t.Fatalf("conversion changed shape: %s, %d entries", converted.Type, len(converted.Map))
+			if len(converted.Coll.GetMap()) != len(first.Coll.GetMap()) || converted.Type != target {
+				t.Fatalf("conversion changed shape: %s, %d entries", converted.Type, len(converted.Coll.GetMap()))
 			}
 			for _, untouched := range []Value{second, wrapper.Fields["map"]} {
-				if !reflect.DeepEqual(before.Map, untouched.Map) || !reflect.DeepEqual(before.MapKeys, untouched.MapKeys) ||
-					!reflect.DeepEqual(before.MapOrder, untouched.MapOrder) {
+				if !reflect.DeepEqual(before.Coll.GetMap(), untouched.Coll.GetMap()) || !reflect.DeepEqual(before.Coll.GetMapKeys(), untouched.Coll.GetMapKeys()) ||
+					!reflect.DeepEqual(before.Coll.GetMapOrder(), untouched.Coll.GetMapOrder()) {
 					t.Fatal("coercion rewrote a sibling or the wrapper's frozen container")
 				}
 			}
@@ -123,15 +123,15 @@ func TestFieldMapReadCoercionPreservesStoredAliases(t *testing.T) {
 			// later arguments are coerced, before the callee frame is installed.
 			// Publishing only to VM scope roots cannot update this alias; it
 			// observes the detached storage at the collection read boundary.
-			for _, alias := range []Value{first, machine.Globals["first"], machine.Globals["alias"], machine.Globals["nested"].List[0].Fields["fields"]} {
+			for _, alias := range []Value{first, machine.Globals["first"], machine.Globals["alias"], machine.Globals["nested"].Coll.GetList()[0].Fields["fields"]} {
 				alias = alias.currentMapKeySet()
-				if alias.Ref != first.Ref || alias.Type != first.Type || !reflect.DeepEqual(alias.Map[key], converted.Map[key]) {
-					t.Fatalf("coercion lost an existing holder alias: type=%s ref preserved=%v entry=%+v converted=%+v", alias.Type, alias.Ref == first.Ref, alias.Map[key], converted.Map[key])
+				if alias.Ref != first.Ref || alias.Type != first.Type || !reflect.DeepEqual(alias.Coll.GetMap()[key], converted.Coll.GetMap()[key]) {
+					t.Fatalf("coercion lost an existing holder alias: type=%s ref preserved=%v entry=%+v converted=%+v", alias.Type, alias.Ref == first.Ref, alias.Coll.GetMap()[key], converted.Coll.GetMap()[key])
 				}
 			}
 			for _, independent := range []Value{second, wrapper.Fields["map"]} {
-				if independent.Map[key].Type != "Schema.SObjectField" || independent.Map[key].Static != "" {
-					t.Fatalf("coercion reached independent storage: %+v", independent.Map[key])
+				if independent.Coll.GetMap()[key].Type != "Schema.SObjectField" || independent.Coll.GetMap()[key].Static != "" {
+					t.Fatalf("coercion reached independent storage: %+v", independent.Coll.GetMap()[key])
 				}
 			}
 		})
@@ -141,7 +141,7 @@ func TestFieldMapReadCoercionPreservesStoredAliases(t *testing.T) {
 func TestFieldMapReadUnknownBackingStaysEager(t *testing.T) {
 	machine := New(nil)
 	ordinary := Map()
-	ordinary.Map[mapKey(String("entry"))] = Int(1)
+	ordinary.Coll.GetMap()[mapKey(String("entry"))] = Int(1)
 	for _, input := range []Value{ordinary, List(Int(1)), Null} {
 		wrapper := Object("Schema.SObjectFieldMap")
 		wrapper.Fields["map"] = input
@@ -149,7 +149,7 @@ func TestFieldMapReadUnknownBackingStaysEager(t *testing.T) {
 		if err != nil || got.Kind != input.Kind {
 			t.Fatalf("fallback changed: %v %v", got.Kind, err)
 		}
-		if input.Kind == ValueMap && (sameMapBacking(input.Map, got.Map) || got.Ref == input.Ref) {
+		if input.Kind == ValueMap && (sameMapBacking(input.Coll.GetMap(), got.Coll.GetMap()) || got.Ref == input.Ref) {
 			t.Fatal("unproven wrapper storage escaped without an eager copy")
 		}
 	}

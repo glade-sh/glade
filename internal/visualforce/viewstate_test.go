@@ -101,8 +101,8 @@ func TestViewStateRestoresAliasesWithoutMergingIndependentCollections(t *testing
 		t.Fatal("explicit persisted null was lost")
 	}
 	// Mutations to the shared backing collection must reach both aliases.
-	fields["alias"].List[0] = vm.String("RESTORED")
-	if fields["value"].List[0].Text != "RESTORED" || fields["independent"].List[0].Text != "PREPARED" {
+	fields["alias"].Coll.GetList()[0] = vm.String("RESTORED")
+	if fields["value"].Coll.GetList()[0].Text != "RESTORED" || fields["independent"].Coll.GetList()[0].Text != "PREPARED" {
 		t.Fatal("restored shared and independent backing storage is incorrect")
 	}
 }
@@ -124,9 +124,9 @@ func TestViewStateRoundTripPreservesCollectionFields(t *testing.T) {
 			case vm.ValueMap:
 				collection = vm.Map()
 				key := vm.String("record")
-				collection.Map["string:record"] = record
-				collection.MapKeys["string:record"] = key
-				collection.MapOrder = []string{"string:record"}
+				collection.Coll.GetMap()["string:record"] = record
+				collection.Coll.GetMapKeys()["string:record"] = key
+				collection.SetMapOrder([]string{"string:record"})
 			}
 			collection.Fields = map[string]vm.Value{
 				"record": record,
@@ -161,21 +161,21 @@ func TestViewStateRoundTripPreservesCollectionFields(t *testing.T) {
 			var element vm.Value
 			switch kind {
 			case vm.ValueList:
-				if len(got.List) != 1 {
-					t.Fatalf("list length = %d, want 1", len(got.List))
+				if len(got.Coll.GetList()) != 1 {
+					t.Fatalf("list length = %d, want 1", len(got.Coll.GetList()))
 				}
-				element = got.List[0]
+				element = got.Coll.GetList()[0]
 			case vm.ValueSet:
-				if len(got.Set) != 1 {
-					t.Fatalf("set length = %d, want 1", len(got.Set))
+				if len(got.Coll.GetSet()) != 1 {
+					t.Fatalf("set length = %d, want 1", len(got.Coll.GetSet()))
 				}
-				element = got.Set[0]
+				element = got.Coll.GetSet()[0]
 			case vm.ValueMap:
 				const key = "string:record"
-				if len(got.Map) != 1 || len(got.MapOrder) != 1 || got.MapOrder[0] != key || got.MapKeys[key].Text != "record" {
+				if len(got.Coll.GetMap()) != 1 || len(got.Coll.GetMapOrder()) != 1 || got.Coll.GetMapOrder()[0] != key || got.Coll.GetMapKeys()[key].Text != "record" {
 					t.Fatal("map entries, key or order were not restored")
 				}
-				element = got.Map[key]
+				element = got.Coll.GetMap()[key]
 			}
 			if element.Ref != got.Fields["record"].Ref || element.Ref != decoded.ControllerValues["record"].Ref || element.Fields["Name"].Text != "Acme" {
 				t.Fatal("collection element and metadata no longer share the restored record")
@@ -257,7 +257,7 @@ func TestViewStateRoundTripRekeysIdentityMapEntries(t *testing.T) {
 				t.Fatal(err)
 			}
 			got := decoded.ControllerValues["values"]
-			if len(got.MapOrder) != 2 || got.MapKeys[got.MapOrder[0]].Ref != decoded.ControllerValues["first"].Ref || got.MapKeys[got.MapOrder[1]].Ref != decoded.ControllerValues["second"].Ref {
+			if len(got.Coll.GetMapOrder()) != 2 || got.Coll.GetMapKeys()[got.Coll.GetMapOrder()[0]].Ref != decoded.ControllerValues["first"].Ref || got.Coll.GetMapKeys()[got.Coll.GetMapOrder()[1]].Ref != decoded.ControllerValues["second"].Ref {
 				t.Fatal("identity map storage keys, key values or insertion order diverged")
 			}
 			restored := newMachine()
@@ -290,9 +290,9 @@ func TestViewStateRoundTripRetainsValueMapStorageKeys(t *testing.T) {
 		if i == 2 {
 			key = vm.String("object:Key:ref:123")
 		}
-		values.Map[name] = vm.Int(int64(i))
-		values.MapKeys[name] = key
-		values.MapOrder = append(values.MapOrder, name)
+		values.Coll.GetMap()[name] = vm.Int(int64(i))
+		values.Coll.GetMapKeys()[name] = key
+		values.SetMapOrder(append(values.Coll.GetMapOrder(), name))
 	}
 	encoded, err := EncodeViewState(ViewStatePayload{PageName: "Edit", CSRF: "token", ControllerValues: map[string]vm.Value{"values": values}}, nil)
 	if err != nil {
@@ -303,11 +303,11 @@ func TestViewStateRoundTripRetainsValueMapStorageKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := decoded.ControllerValues["values"]
-	if len(got.Map) != len(values.Map) || len(got.MapOrder) != len(values.MapOrder) {
+	if len(got.Coll.GetMap()) != len(values.Coll.GetMap()) || len(got.Coll.GetMapOrder()) != len(values.Coll.GetMapOrder()) {
 		t.Fatal("value-key map entries or insertion order were lost")
 	}
-	for i, name := range values.MapOrder {
-		if got.MapOrder[i] != name || got.Map[name].Kind != vm.ValueInt || got.Map[name].Int != int64(i) || got.MapKeys[name].Kind != values.MapKeys[name].Kind {
+	for i, name := range values.Coll.GetMapOrder() {
+		if got.Coll.GetMapOrder()[i] != name || got.Coll.GetMap()[name].Kind != vm.ValueInt || got.Coll.GetMap()[name].Int != int64(i) || got.Coll.GetMapKeys()[name].Kind != values.Coll.GetMapKeys()[name].Kind {
 			t.Fatalf("stored value-key entry %q changed", name)
 		}
 	}
@@ -502,7 +502,7 @@ func TestDecodeViewStatePreservesAuthenticatedUncompressedFormats(t *testing.T) 
 		if err != nil {
 			t.Fatal(err)
 		}
-		if null, present := decoded.ControllerValues["null"]; !present || null.Kind != vm.ValueNull || decoded.ControllerValues["list"].List[0].Text != "OWNED" {
+		if null, present := decoded.ControllerValues["null"]; !present || null.Kind != vm.ValueNull || decoded.ControllerValues["list"].Coll.GetList()[0].Text != "OWNED" {
 			t.Fatal("authenticated uncompressed state did not restore its values")
 		}
 	}
@@ -649,13 +649,13 @@ func TestRenderPageRestoresOmittedRootNullFields(t *testing.T) {
 					}
 				}
 				carrier := values["carrier"]
-				if carrier.Kind != vm.ValueList || carrier.Fields["__soqlQuery"].Text != "SELECT Name, Description FROM Account" || len(carrier.List) != 1 {
+				if carrier.Kind != vm.ValueList || carrier.Fields["__soqlQuery"].Text != "SELECT Name, Description FROM Account" || len(carrier.Coll.GetList()) != 1 {
 					t.Fatalf("collection contents or metadata changed: %#v", carrier)
 				}
 				if null, present := carrier.Fields["null"]; !present || null.Kind != vm.ValueNull {
 					t.Error("collection metadata null was omitted")
 				}
-				if null, present := carrier.List[0].Fields["Description"]; !present || null.Kind != vm.ValueNull {
+				if null, present := carrier.Coll.GetList()[0].Fields["Description"]; !present || null.Kind != vm.ValueNull {
 					t.Error("nested object null was omitted")
 				}
 				return values

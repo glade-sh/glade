@@ -13,7 +13,8 @@ import (
 
 // Allow for allocator variation while checking that the eager
 // measurement includes the full declarations.
-const passiveHeapFullFloor = 17 << 20
+// With the 192 bytes of a vm.Value it is 16.8 MiB; with 312 it was above 17.
+const passiveHeapFullFloor = 16 << 20
 
 const passiveHeapChildEnv = "GLADE_PASSIVE_HEAP_CHILD"
 

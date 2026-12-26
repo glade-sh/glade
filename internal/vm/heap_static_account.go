@@ -69,11 +69,11 @@ func (s *heapStaticWalk) record(v Value, bit uint8) {
 	case heapObjectBit:
 		s.addMap(heapMapAddr(v.Fields))
 	case heapMapBit:
-		s.addMap(heapMapAddr(v.Map))
+		s.addMap(heapMapAddr(v.Coll.GetMap()))
 	case heapListBit:
-		s.addSpan(v.List)
+		s.addSpan(v.Coll.GetList())
 	case heapSetBit:
-		s.addSpan(v.Set)
+		s.addSpan(v.Coll.GetSet())
 	}
 }
 
@@ -139,15 +139,15 @@ func (s *heapStaticWalk) holds(v Value) bool {
 		if v.mapKeySetSource != nil {
 			return true
 		}
-		_, ok := s.maps[heapMapAddr(v.Map)]
+		_, ok := s.maps[heapMapAddr(v.Coll.GetMap())]
 		return ok
 	case ValueObject:
 		_, ok := s.maps[heapMapAddr(v.Fields)]
 		return ok
 	case ValueList:
-		return s.overlaps(v.List)
+		return s.overlaps(v.Coll.GetList())
 	case ValueSet:
-		return s.overlaps(v.Set)
+		return s.overlaps(v.Coll.GetSet())
 	}
 	return false
 }
@@ -167,13 +167,13 @@ func (s *heapStaticWalk) reaches(values ...Value) bool {
 		var key uintptr
 		switch v.Kind {
 		case ValueMap:
-			key = heapMapAddr(v.Map)
+			key = heapMapAddr(v.Coll.GetMap())
 		case ValueObject:
 			key = heapMapAddr(v.Fields)
 		case ValueList:
-			key = uintptr(unsafe.Pointer(unsafe.SliceData(v.List)))
+			key = uintptr(unsafe.Pointer(unsafe.SliceData(v.Coll.GetList())))
 		case ValueSet:
-			key = uintptr(unsafe.Pointer(unsafe.SliceData(v.Set)))
+			key = uintptr(unsafe.Pointer(unsafe.SliceData(v.Coll.GetSet())))
 		}
 		if key != 0 {
 			if seen == nil {
@@ -186,24 +186,24 @@ func (s *heapStaticWalk) reaches(values ...Value) bool {
 		}
 		switch v.Kind {
 		case ValueList:
-			for i := range v.List {
-				if walk(v.List[i], depth+1) {
+			for i := range v.Coll.GetList() {
+				if walk(v.Coll.GetList()[i], depth+1) {
 					return true
 				}
 			}
 		case ValueSet:
-			for i := range v.Set {
-				if walk(v.Set[i], depth+1) {
+			for i := range v.Coll.GetSet() {
+				if walk(v.Coll.GetSet()[i], depth+1) {
 					return true
 				}
 			}
 		case ValueMap:
-			for _, item := range v.Map {
+			for _, item := range v.Coll.GetMap() {
 				if walk(item, depth+1) {
 					return true
 				}
 			}
-			for _, item := range v.MapKeys {
+			for _, item := range v.Coll.GetMapKeys() {
 				if walk(item, depth+1) {
 					return true
 				}

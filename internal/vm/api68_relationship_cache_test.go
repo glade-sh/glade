@@ -30,7 +30,7 @@ func TestAPI68PlatformRelationshipWarmVersionBoundary(t *testing.T) {
 			t.Fatal(err)
 		}
 		got = false
-		for _, row := range described.List {
+		for _, row := range described.Coll.GetList() {
 			if row.Fields["relationshipName"].Text == "ContactPointOttSvcs" {
 				got = true
 			}

@@ -21,7 +21,7 @@ func TestUserLocaleDescribeCacheIsTransactionScoped(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := len(desc.Fields["picklistValues"].List); got != want {
+		if got := len(desc.Fields["picklistValues"].Coll.GetList()); got != want {
 			t.Errorf("API %s, %s returned %d entries, want %d", api, field, got, want)
 		}
 	}

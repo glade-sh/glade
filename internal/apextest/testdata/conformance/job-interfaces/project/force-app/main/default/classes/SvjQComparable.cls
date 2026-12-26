@@ -1,0 +1,1 @@
+public virtual class SvjQComparable implements Queueable, Comparable { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual Integer compareTo(Object o) { return 0; }  }

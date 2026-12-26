@@ -1,0 +1,15 @@
+id	line	apis	native	glade
+NqAccountT.inserted	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqAccountT.insertedThenUpdated	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqAccountT.madeCloneWithId	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqAccountT.parentOfAChild	record getSObjects	50.0 62.0 67.0 68.0	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	0
+NqAccountT.parentOfAChildWithName	record getSObjects	50.0 62.0 67.0 68.0	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: Account.Contacts	0
+NqAccountT.upsertedNew	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqAccountT.upsertedStored	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqTopT.inserted	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqTopT.insertedThenUpdated	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqTopT.madeCloneWithId	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqTopT.parentOfAChild	record getSObjects	50.0 62.0 67.0 68.0	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: NqTop__c.Kids__r	0
+NqTopT.parentOfAChildWithName	record getSObjects	50.0 62.0 67.0 68.0	System.SObjectException SObject row was retrieved via SOQL without querying the requested field: NqTop__c.Kids__r	0
+NqTopT.upsertedNew	record getSObjects	50.0 62.0 67.0 68.0	null	0
+NqTopT.upsertedStored	record getSObjects	50.0 62.0 67.0 68.0	null	0

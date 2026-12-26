@@ -19,7 +19,7 @@ func (vm *VM) approvalLockInput(value Value, omitNullIDs bool) (Value, error) {
 	}
 	if value.Kind == ValueList {
 		filtered := typedList(value.Type)
-		for i, item := range value.List {
+		for i, item := range value.Coll.GetList() {
 			if item.Kind == ValueNull && omitNullIDs {
 				continue
 			}
@@ -29,7 +29,7 @@ func (vm *VM) approvalLockInput(value Value, omitNullIDs bool) (Value, error) {
 					return Null, newExceptionError("System.StringException", fmt.Sprintf("Invalid id at index %d: null", i))
 				}
 			}
-			filtered.List = append(filtered.List, item)
+			filtered.SetList(append(filtered.Coll.GetList(), item))
 		}
 		return filtered, nil
 	}
@@ -181,7 +181,11 @@ func callApprovalRequestMember(receiver Value, method string, args []Value) (Val
 			return Null, receiver, false, true, nil
 		}
 		if strings.EqualFold(method, "set"+field) && len(args) == 1 {
-			receiver.Fields[passiveAccessorFieldName(receiver, field)] = args[0]
+			value := args[0]
+			if field == "NextApproverIds" && strings.EqualFold(receiver.Type, "Approval.ProcessSubmitRequest") {
+				value = copiedListArgument(value)
+			}
+			receiver.Fields[passiveAccessorFieldName(receiver, field)] = value
 			return Null, receiver, true, true, nil
 		}
 	}
@@ -291,7 +295,7 @@ func writeAutomationDTOValueText(w *textWriter, value Value, seen map[uint64]boo
 	}
 	if value.Kind == ValueList {
 		w.WriteString("(")
-		for i, item := range value.List {
+		for i, item := range value.Coll.GetList() {
 			if w.full {
 				return
 			}
@@ -305,13 +309,13 @@ func writeAutomationDTOValueText(w *textWriter, value Value, seen map[uint64]boo
 	}
 	if value.Kind == ValueMap {
 		w.WriteString("{")
-		forEachTextKey(w, value.Map, nil, nil, func(i int, key string) {
+		forEachTextKey(w, value.Coll.GetMap(), nil, nil, func(i int, key string) {
 			if i > 0 {
 				w.WriteString(", ")
 			}
 			writeAutomationDTOValueText(w, mapStoredKey(value, key), seen)
 			w.WriteString("=")
-			writeAutomationDTOValueText(w, value.Map[key], seen)
+			writeAutomationDTOValueText(w, value.Coll.GetMap()[key], seen)
 		})
 		w.WriteString("}")
 		return

@@ -34,7 +34,9 @@ import (
 // TrimmedLines). It drops Record.ReadOnlyChildLookup. Version 27 adds
 // MetadataRegistry.SharingSets and SharingRules: a snapshot without them would
 // read as a project that has neither.
-const Version = 28
+// Version 29 adds Level, FromKind and FromName to SharingRuleTarget, without
+// which an owner sharing rule is not followed.
+const Version = 29
 
 const manifestSchemaVersion = 1
 
@@ -49,7 +51,8 @@ const manifestSchemaVersion = 1
 // fields that the seeded org gained.
 // Generation 46 rebuilds snapshots with the sharing sets and sharing rules of
 // the project.
-const DAPCacheVersion = Version + 19
+// Generation 47 rebuilds snapshots whose Apex ran below the version floor.
+const DAPCacheVersion = Version + 20
 
 // SubdirTest is the on-disk cache directory used by glade test.
 const SubdirTest = ".glade/test"

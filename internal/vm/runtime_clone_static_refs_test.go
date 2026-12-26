@@ -53,7 +53,7 @@ func TestCloneRuntimeCopiedStaticsCollectOwnRefs(t *testing.T) {
 			if clone.staticValueRefs != nil || clone.staticValueRefFields != nil {
 				t.Fatal("deep-copied statics must collect their newly allocated refs")
 			}
-			if got := classValue(clone, "ListRegistry").StaticFields["Items"].Value.List[0].Ref; got == target.Ref {
+			if got := classValue(clone, "ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Ref; got == target.Ref {
 				t.Fatal("copied static record retained the template ref")
 			}
 			if err := mutateStaticRefsCloneRecord(clone, "copied"); err != nil {
@@ -90,10 +90,10 @@ func TestCloneRuntimeFrozenSharedStaticRefsDivergentAliases(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertStaticRefsMatchFresh(t, clone)
-	if got := classValue(template, "ListRegistry").StaticFields["Items"].Value.List[0].Fields["Name"].Text; got != "divergent" {
+	if got := classValue(template, "ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Fields["Name"].Text; got != "divergent" {
 		t.Fatalf("short source alias record = %q, want divergent", got)
 	}
-	if got := classValue(template, "pkg.ListRegistry").StaticFields["Items"].Value.List[0].Fields["Name"].Text; got != "seed" {
+	if got := classValue(template, "pkg.ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Fields["Name"].Text; got != "seed" {
 		t.Fatalf("qualified source alias record = %q, want seed", got)
 	}
 }
@@ -121,7 +121,7 @@ func TestCloneRuntimeSharedStaticRefsWriteIsolation(t *testing.T) {
 				t.Fatal("static write changed the other runtime's index")
 			}
 			assertStaticRefsMatchFresh(t, observer)
-			if got := classValue(observer, "ListRegistry").StaticFields["Items"].Value.List[0].Fields["Name"].Text; got != "seed" {
+			if got := classValue(observer, "ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Fields["Name"].Text; got != "seed" {
 				t.Fatalf("other runtime's static record = %q, want seed", got)
 			}
 		})
@@ -248,14 +248,14 @@ func TestCloneRuntimeSharedStaticRefsCloneChain(t *testing.T) {
 	if err := mutateStaticRefsCloneRecord(second, "second-again"); err != nil {
 		t.Fatal(err)
 	}
-	if got := classValue(afterWrite, "ListRegistry").StaticFields["Items"].Value.List[0].Fields["Name"].Text; got != "second" {
+	if got := classValue(afterWrite, "ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Fields["Name"].Text; got != "second" {
 		t.Fatalf("source write after cloning changed descendant record: %q", got)
 	}
 	for _, clone := range []*VM{template, first, second, third, afterWrite} {
 		assertStaticRefsMatchFresh(t, clone)
 	}
 	for _, clone := range []*VM{template, first, third} {
-		if got := classValue(clone, "ListRegistry").StaticFields["Items"].Value.List[0].Fields["Name"].Text; got != "seed" {
+		if got := classValue(clone, "ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Fields["Name"].Text; got != "seed" {
 			t.Fatalf("clone chain leaked static record update: %q", got)
 		}
 	}
@@ -390,12 +390,12 @@ func TestCloneRuntimeSharedStaticRefsConcurrentClones(t *testing.T) {
 			t.Fatal(errs[i])
 		}
 		assertStaticRefsMatchFresh(t, clone)
-		if got, want := classValue(clone, "ListRegistry").StaticFields["Items"].Value.List[0].Fields["Name"].Text, fmt.Sprintf("worker-%d", i); got != want {
+		if got, want := classValue(clone, "ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Fields["Name"].Text, fmt.Sprintf("worker-%d", i); got != want {
 			t.Fatalf("clone %d record = %q, want %q", i, got, want)
 		}
 	}
 	assertStaticRefsMatchFresh(t, template)
-	if got := classValue(template, "ListRegistry").StaticFields["Items"].Value.List[0].Fields["Name"].Text; got != "seed" {
+	if got := classValue(template, "ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Fields["Name"].Text; got != "seed" {
 		t.Fatalf("template record = %q, want seed", got)
 	}
 }
@@ -407,9 +407,9 @@ func staticRefsCloneFixture(t *testing.T) (*VM, Value) {
 	record.Fields["Name"] = String("seed")
 	values := typedMap("Map<String,Account>")
 	key := mapKey(String("record"))
-	values.Map[key] = record
-	values.MapKeys[key] = String("record")
-	values.MapOrder = append(values.MapOrder, key)
+	values.Coll.GetMap()[key] = record
+	values.Coll.GetMapKeys()[key] = String("record")
+	values.SetMapOrder(append(values.Coll.GetMapOrder(), key))
 	for _, entry := range []struct {
 		name   string
 		fields map[string]Value
@@ -442,12 +442,12 @@ func mutateStaticRefsCloneRecord(machine *VM, name string) error {
 	if !ok {
 		return fmt.Errorf("list registry missing")
 	}
-	previous := class.StaticFields["Items"].Value.List[0]
+	previous := class.StaticFields["Items"].Value.Coll.GetList()[0]
 	updated := Object("Account")
 	updated.Ref = previous.Ref
 	updated.Fields["Name"] = String(name)
 	machine.propagateAliasSnapshotToStatics(snapshotAlias(previous), updated)
-	if got := classValue(machine, "ListRegistry").StaticFields["Items"].Value.List[0].Fields["Name"].Text; got != name {
+	if got := classValue(machine, "ListRegistry").StaticFields["Items"].Value.Coll.GetList()[0].Fields["Name"].Text; got != name {
 		return fmt.Errorf("static record Name = %q, want %q", got, name)
 	}
 	return nil

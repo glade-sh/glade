@@ -19,11 +19,11 @@ func isolateSnapshotValue(value vm.Value, seen map[uint64]bool) vm.Value {
 	if value.Ref != 0 {
 		if seen[value.Ref] {
 			value.Fields = nil
-			value.Map = nil
-			value.MapKeys = nil
-			value.List = nil
-			value.Set = nil
-			value.MapOrder = nil
+			value.SetMap(nil)
+			value.SetMapKeys(nil)
+			value.SetList(nil)
+			value.SetSet(nil)
+			value.SetMapOrder(nil)
 			return value
 		}
 		seen[value.Ref] = true
@@ -50,10 +50,10 @@ func isolateSnapshotValue(value vm.Value, seen map[uint64]bool) vm.Value {
 		return out
 	}
 	value.Fields = cloneMap(value.Fields)
-	value.Map = cloneMap(value.Map)
-	value.MapKeys = cloneMap(value.MapKeys)
-	value.List = cloneSlice(value.List)
-	value.Set = cloneSlice(value.Set)
-	value.MapOrder = append([]string(nil), value.MapOrder...)
+	value.SetMap(cloneMap(value.Coll.GetMap()))
+	value.SetMapKeys(cloneMap(value.Coll.GetMapKeys()))
+	value.SetList(cloneSlice(value.Coll.GetList()))
+	value.SetSet(cloneSlice(value.Coll.GetSet()))
+	value.SetMapOrder(append([]string(nil), value.Coll.GetMapOrder()...))
 	return value
 }

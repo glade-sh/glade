@@ -77,15 +77,15 @@ func TestDescribeShareSchemaMutationDoesNotLeak(t *testing.T) {
 			definition.Fields["Private__c"] = storage.Field{APIName: "Private__c", Type: storage.FieldString}
 			writer.clearMetadataCaches()
 			changed := describeShareFieldMapOf(t, writer, objectName)
-			if _, ok := changed.Map[mapKey(String("private__c"))]; !ok {
+			if _, ok := changed.Coll.GetMap()[mapKey(String("private__c"))]; !ok {
 				t.Fatal("writer lost schema overlay")
 			}
 			reader := describeShareClone(base, &template)
 			pristine := describeShareFieldMapOf(t, reader, objectName)
-			if _, ok := pristine.Map[mapKey(String("private__c"))]; ok {
+			if _, ok := pristine.Coll.GetMap()[mapKey(String("private__c"))]; ok {
 				t.Fatal("schema overlay leaked into sibling")
 			}
-			if !reflect.DeepEqual(original.MapOrder, pristine.MapOrder) {
+			if !reflect.DeepEqual(original.Coll.GetMapOrder(), pristine.Coll.GetMapOrder()) {
 				t.Fatal("sibling field order changed")
 			}
 		})
@@ -108,7 +108,7 @@ func describeShareFieldMapOf(t *testing.T, machine *VM, objectName string) Value
 }
 
 func mapIdentity(value Value) uintptr {
-	return reflect.ValueOf(value.Map).Pointer()
+	return reflect.ValueOf(value.Coll.GetMap()).Pointer()
 }
 
 // describeShareRunApexReadOnly runs source and requires the uncatchable
@@ -147,7 +147,7 @@ func TestDescribeShareClonesShareSchemaParts(t *testing.T) {
 	if mapIdentity(firstMap) != mapIdentity(secondMap) {
 		t.Fatal("second clone rebuilt the Account field map")
 	}
-	if !reflect.DeepEqual(firstMap.MapOrder, secondMap.MapOrder) || len(firstMap.Map) != len(secondMap.Map) {
+	if !reflect.DeepEqual(firstMap.Coll.GetMapOrder(), secondMap.Coll.GetMapOrder()) || len(firstMap.Coll.GetMap()) != len(secondMap.Coll.GetMap()) {
 		t.Fatal("shared field map differs between clones")
 	}
 	firstDefinition := first.describeDefCache["account"]
@@ -209,7 +209,7 @@ func TestDescribeShareFailsClosed(t *testing.T) {
 		if mapIdentity(fields) == shared {
 			t.Fatal("clone with a replaced definition read the shared field map")
 		}
-		if _, ok := fields.Map[mapKey(String("extra__c"))]; !ok {
+		if _, ok := fields.Coll.GetMap()[mapKey(String("extra__c"))]; !ok {
 			t.Fatal("clone with a replaced definition lost its own field")
 		}
 		runtime.GC()
@@ -218,7 +218,7 @@ func TestDescribeShareFailsClosed(t *testing.T) {
 		if mapIdentity(siblingFields) != shared {
 			t.Fatal("sibling stopped sharing after another clone changed its schema")
 		}
-		if _, ok := siblingFields.Map[mapKey(String("extra__c"))]; ok {
+		if _, ok := siblingFields.Coll.GetMap()[mapKey(String("extra__c"))]; ok {
 			t.Fatal("another clone's field reached the shared field map")
 		}
 	})
@@ -232,7 +232,7 @@ func TestDescribeShareFailsClosed(t *testing.T) {
 		if mapIdentity(fields) == shared {
 			t.Fatal("clone with a replaced definition read the shared field map")
 		}
-		if _, ok := fields.Map[mapKey(String("quiet__c"))]; !ok {
+		if _, ok := fields.Coll.GetMap()[mapKey(String("quiet__c"))]; !ok {
 			t.Fatal("clone with a replaced definition lost its own field")
 		}
 	})
@@ -253,8 +253,8 @@ func TestDescribeShareFirstExitPrivatizesFieldMap(t *testing.T) {
 	base, template := describeSharePrimedBase(t)
 	clone := describeShareClone(base, template)
 	sharedMap := describeShareFieldMapOf(t, clone, "Account")
-	sharedTokens := len(sharedMap.Map)
-	sharedName := sharedMap.Map[mapKey(String("name"))]
+	sharedTokens := len(sharedMap.Coll.GetMap())
+	sharedName := sharedMap.Coll.GetMap()[mapKey(String("name"))]
 
 	describeShareRunApex(t, clone, `Schema.SObjectField t = Schema.SObjectType.Account.fields.getMap().get('name');
 t.label = 'zz';
@@ -268,14 +268,14 @@ System.assertEquals('zz', Schema.SObjectType.Account.fields.Name.label);`)
 	if private.Ref == sharedMap.Ref {
 		t.Fatal("private field map kept the shared map's identity")
 	}
-	lower, upper := private.Map[mapKey(String("name"))], private.Map[mapKey(String("Name"))]
+	lower, upper := private.Coll.GetMap()[mapKey(String("name"))], private.Coll.GetMap()[mapKey(String("Name"))]
 	if reflect.ValueOf(lower.Fields).Pointer() != reflect.ValueOf(upper.Fields).Pointer() {
 		t.Fatal("aliases of one field no longer share one token")
 	}
 	if lower.Fields["label"].Text != "zz" {
 		t.Fatalf("private token label = %q, want zz", lower.Fields["label"].Text)
 	}
-	if sharedName.Fields["label"].Text != "Account Name" || len(sharedMap.Map) != sharedTokens {
+	if sharedName.Fields["label"].Text != "Account Name" || len(sharedMap.Coll.GetMap()) != sharedTokens {
 		t.Fatal("token write reached the shared field map")
 	}
 

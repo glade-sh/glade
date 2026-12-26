@@ -246,20 +246,20 @@ func jsonGeneratorWriteContainer(receiver Value, kind string) (Value, Value, boo
 	frame.Fields["count"] = Int(0)
 	frame.Fields["expectingField"] = Bool(kind == "object")
 	frame.Fields["pendingField"] = String("")
-	stack.List = append(stack.List, frame)
+	stack.SetList(append(stack.Coll.GetList(), frame))
 	updated.Fields["stack"] = stack
 	return Null, updated, true, true, nil
 }
 
 func jsonGeneratorEndContainer(receiver Value, kind string) (Value, Value, bool, bool, error) {
 	stack := jsonGeneratorStack(receiver)
-	if len(stack.List) == 0 {
+	if len(stack.Coll.GetList()) == 0 {
 		if kind == "object" {
 			return Null, receiver, false, true, jsonGeneratorException("Current context not an object but ROOT")
 		}
 		return Null, receiver, false, true, jsonGeneratorException("Current context not an ARRAY but ROOT")
 	}
-	frame := stack.List[len(stack.List)-1]
+	frame := stack.Coll.GetList()[len(stack.Coll.GetList())-1]
 	openKind := jsonGeneratorStringField(frame, "kind").Text
 	if openKind != kind {
 		if kind == "object" && openKind == "array" {
@@ -286,7 +286,7 @@ func jsonGeneratorEndContainer(receiver Value, kind string) (Value, Value, bool,
 	} else {
 		jsonGeneratorAppend(&updated, "]")
 	}
-	stack.List = stack.List[:len(stack.List)-1]
+	stack.SetList(stack.Coll.GetList()[:len(stack.Coll.GetList())-1])
 	updated.Fields["stack"] = stack
 	return Null, updated, true, true, nil
 }
@@ -294,7 +294,7 @@ func jsonGeneratorEndContainer(receiver Value, kind string) (Value, Value, bool,
 // Pretty arrays remain inline; only object frames increase indentation.
 func jsonGeneratorObjectDepth(stack Value) int {
 	depth := 0
-	for _, frame := range stack.List {
+	for _, frame := range stack.Coll.GetList() {
 		if jsonGeneratorStringField(frame, "kind").Text == "object" {
 			depth++
 		}
@@ -331,10 +331,10 @@ func (vm *VM) jsonGeneratorWriteAnyField(receiver Value, name string, value Valu
 
 func jsonGeneratorWriteFieldName(receiver Value, name string) (Value, error) {
 	stack := jsonGeneratorStack(receiver)
-	if len(stack.List) == 0 {
+	if len(stack.Coll.GetList()) == 0 {
 		return receiver, jsonGeneratorException("Can not write a field name, expecting a value")
 	}
-	frame := stack.List[len(stack.List)-1]
+	frame := stack.Coll.GetList()[len(stack.Coll.GetList())-1]
 	if jsonGeneratorStringField(frame, "kind").Text != "object" {
 		return receiver, jsonGeneratorException("Can not write a field name, expecting a value")
 	}
@@ -357,7 +357,7 @@ func jsonGeneratorWriteFieldName(receiver Value, name string) (Value, error) {
 	}
 	frame.Fields["expectingField"] = Bool(false)
 	frame.Fields["pendingField"] = String(name)
-	stack.List[len(stack.List)-1] = frame
+	stack.Coll.GetList()[len(stack.Coll.GetList())-1] = frame
 	updated.Fields["stack"] = stack
 	return updated, nil
 }
@@ -368,8 +368,8 @@ func jsonGeneratorWriteScalar(receiver Value, value Value) (Value, Value, bool, 
 	}
 	if value.Kind == ValueString {
 		stack := jsonGeneratorStack(receiver)
-		if len(stack.List) > 0 {
-			frame := stack.List[len(stack.List)-1]
+		if len(stack.Coll.GetList()) > 0 {
+			frame := stack.Coll.GetList()[len(stack.Coll.GetList())-1]
 			if jsonGeneratorStringField(frame, "kind").Text == "object" && jsonGeneratorBoolField(frame, "expectingField").Bool {
 				return Null, receiver, false, true, jsonGeneratorException("Can not write text value, expecting field name")
 			}
@@ -458,14 +458,14 @@ func jsonGeneratorValidateRawValue(raw, method string) (string, error) {
 func jsonGeneratorBeforeValue(receiver Value) (Value, error) {
 	updated := receiver
 	stack := jsonGeneratorStack(updated)
-	if len(stack.List) == 0 {
+	if len(stack.Coll.GetList()) == 0 {
 		if jsonGeneratorBoolField(updated, "rootWritten").Bool {
 			jsonGeneratorAppend(&updated, " ")
 		}
 		updated.Fields["rootWritten"] = Bool(true)
 		return updated, nil
 	}
-	frame := stack.List[len(stack.List)-1]
+	frame := stack.Coll.GetList()[len(stack.Coll.GetList())-1]
 	switch jsonGeneratorStringField(frame, "kind").Text {
 	case "array":
 		count := jsonGeneratorIntField(frame, "count").Int
@@ -476,7 +476,7 @@ func jsonGeneratorBeforeValue(receiver Value) (Value, error) {
 			jsonGeneratorAppend(&updated, " ")
 		}
 		frame.Fields["count"] = Int(count + 1)
-		stack.List[len(stack.List)-1] = frame
+		stack.Coll.GetList()[len(stack.Coll.GetList())-1] = frame
 		updated.Fields["stack"] = stack
 		return updated, nil
 	case "object":
@@ -486,7 +486,7 @@ func jsonGeneratorBeforeValue(receiver Value) (Value, error) {
 		frame.Fields["count"] = Int(jsonGeneratorIntField(frame, "count").Int + 1)
 		frame.Fields["expectingField"] = Bool(true)
 		frame.Fields["pendingField"] = String("")
-		stack.List[len(stack.List)-1] = frame
+		stack.Coll.GetList()[len(stack.Coll.GetList())-1] = frame
 		updated.Fields["stack"] = stack
 		return updated, nil
 	default:
@@ -501,10 +501,10 @@ func jsonGeneratorClose(receiver Value) (Value, error) {
 	}
 	for {
 		stack := jsonGeneratorStack(updated)
-		if len(stack.List) == 0 {
+		if len(stack.Coll.GetList()) == 0 {
 			break
 		}
-		frame := stack.List[len(stack.List)-1]
+		frame := stack.Coll.GetList()[len(stack.Coll.GetList())-1]
 		kind := jsonGeneratorStringField(frame, "kind").Text
 		if kind == "object" && !jsonGeneratorBoolField(frame, "expectingField").Bool {
 			// Closing retains a pending field name without inventing a value.
@@ -517,7 +517,7 @@ func jsonGeneratorClose(receiver Value) (Value, error) {
 			updated.Fields["out"] = String(strings.TrimSuffix(out, separator))
 			frame.Fields["expectingField"] = Bool(true)
 			frame.Fields["pendingField"] = String("")
-			stack.List[len(stack.List)-1] = frame
+			stack.Coll.GetList()[len(stack.Coll.GetList())-1] = frame
 			updated.Fields["stack"] = stack
 		}
 		_, next, _, _, err := jsonGeneratorEndContainer(updated, kind)

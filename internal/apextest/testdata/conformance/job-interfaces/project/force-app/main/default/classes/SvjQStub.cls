@@ -1,0 +1,1 @@
+public virtual class SvjQStub implements Queueable, System.StubProvider { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual Object handleMethodCall(Object a, String b, Type c, List<Type> d, List<String> e, List<Object> f) { return null; }  }

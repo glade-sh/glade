@@ -27,14 +27,15 @@ func TestStandardSetRecordCopiesPreserveReadOnlySource(t *testing.T) {
 			if _, handled, err := machine.callListValueMember("copied", copied, "clear", nil, &Result{}); err != nil || !handled {
 				t.Fatalf("clear copy: handled=%v error=%v", handled, err)
 			}
-			if got := len(machine.Globals["copied"].List); got != 0 {
+			if got := len(machine.Globals["copied"].Coll.GetList()); got != 0 {
 				t.Fatalf("copy size=%d, want 0", got)
 			}
 			original := machine.Globals["source"]
-			if got := len(original.List); got != 2 {
+			if got := len(original.Coll.GetList()); got != 2 {
 				t.Fatalf("source size=%d, want 2", got)
 			}
-			if _, handled, err := machine.callListValueMember("source", original, "clear", nil, &Result{}); !handled || err == nil || err.Error() != "Collection is read-only" {
+			// NATIVE internal/apextest/testdata/conformance/platform_collection_getters/org.tsv PlfSetControllerClearT.run istest 50.0, 62.0, 67.0, 68.0
+			if _, handled, err := machine.callListValueMember("source", original, "clear", nil, &Result{}); !handled || err == nil || err.Error() != "System.FinalException: Collection is read-only" {
 				t.Fatalf("clear source: handled=%v error=%v", handled, err)
 			}
 		})

@@ -23,16 +23,16 @@ func TestScalarAliasContainmentCachedProbeAndReplacementRoutes(t *testing.T) {
 					root = List(children...)
 				case "set":
 					root = Set()
-					root.Set = children
+					root.SetSet(children)
 				case "object":
 					root.Fields["item"] = target
 				case "map_value":
 					root = Map()
-					root.Map["item"] = target
+					root.Coll.GetMap()["item"] = target
 				case "map_key":
 					root = Map()
-					root.MapKeys["item"] = target
-					root.Map["item"] = Int(1)
+					root.Coll.GetMapKeys()["item"] = target
+					root.Coll.GetMap()["item"] = Int(1)
 				}
 				machine := New(nil)
 				switch route {
@@ -54,15 +54,15 @@ func TestScalarAliasContainmentCachedProbeAndReplacementRoutes(t *testing.T) {
 					var value Value
 					switch container {
 					case "list":
-						value = got.List[200]
+						value = got.Coll.GetList()[200]
 					case "set":
-						value = got.Set[200]
+						value = got.Coll.GetSet()[200]
 					case "object":
 						value = got.Fields["item"]
 					case "map_value":
-						value = got.Map["item"]
+						value = got.Coll.GetMap()["item"]
 					case "map_key":
-						value = got.MapKeys["item"]
+						value = got.Coll.GetMapKeys()["item"]
 					}
 					if value.Text != "after" {
 						t.Fatalf("replacement = %v", value)
@@ -87,7 +87,7 @@ func TestScalarAliasPrefixListSetCachedAndProbeRoutesBoundVisits(t *testing.T) {
 					root := List(values...)
 					if container == "set" {
 						root = Set()
-						root.Set = values
+						root.SetSet(values)
 					}
 					machine := New(nil)
 					recorder := NewPerfRecorder()

@@ -1160,9 +1160,7 @@ func (a *Analyzer) checkTriggerBodiesWithView(index typesys.Index, model *semaTy
 		constructability := buildConstructability(index)
 		for _, item := range workItems {
 			trigger := index.Triggers[item.triggerIndex]
-			typ, member := semaTriggerBodyDeclaration(trigger)
-			bodyModel := semaModelWithTriggerScope(model, trigger)
-			diagnostics = append(diagnostics, a.checkBodyText(&index, typ, member, item.body, item.bodyOffset, item.source, bodyModel, constructability)...)
+			diagnostics = append(diagnostics, a.checkTriggerUnits(&index, trigger, item.body, item.bodyOffset, item.source, model, constructability)...)
 		}
 	}
 	if recorder != nil {

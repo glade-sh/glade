@@ -39,7 +39,7 @@ func collectionDisplayRecurses(value Value) bool {
 				return true
 			}
 		}
-		for _, child := range item.Map {
+		for _, child := range item.Coll.GetMap() {
 			if visit(child) {
 				return true
 			}
@@ -55,7 +55,7 @@ func hasNestedNonEmptyCollection(value Value) bool {
 			return true
 		}
 	}
-	for _, child := range value.Map {
+	for _, child := range value.Coll.GetMap() {
 		if isNonEmptyCollection(child) {
 			return true
 		}
@@ -68,9 +68,9 @@ func hasNestedNonEmptyCollection(value Value) bool {
 func collectionDisplayChildren(value Value) []Value {
 	switch value.Kind {
 	case ValueList:
-		return value.List
+		return value.Coll.GetList()
 	case ValueSet:
-		return value.Set
+		return value.Coll.GetSet()
 	}
 	return nil
 }
@@ -78,11 +78,11 @@ func collectionDisplayChildren(value Value) []Value {
 func isNonEmptyCollection(value Value) bool {
 	switch value.Kind {
 	case ValueList:
-		return len(value.List) > 0
+		return len(value.Coll.GetList()) > 0
 	case ValueSet:
-		return len(value.Set) > 0
+		return len(value.Coll.GetSet()) > 0
 	case ValueMap:
-		return len(value.Map) > 0
+		return len(value.Coll.GetMap()) > 0
 	}
 	return false
 }

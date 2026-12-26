@@ -146,18 +146,20 @@ func TestStoreCheckFindsAChangedElement(t *testing.T) {
 		return func(_ string, value Value, _ bool) (Value, error) {
 			switch value.Kind {
 			case ValueList:
-				value.List[at] = String("changed")
+				value.Coll.GetList()[at] = String("changed")
 			case ValueSet:
-				value.Set[at] = String("changed")
+				value.Coll.GetSet()[at] = String("changed")
 			default:
-				value.Map[value.MapOrder[at]] = String("changed")
+				value.Coll.GetMap()[value.Coll.GetMapOrder()[at]] = String("changed")
 			}
 			return value, nil
 		}
 	}
 	elsewhere := func(at int) longWay {
 		return func(typ string, value Value, literal bool) (Value, error) {
-			value.List, value.Set, value.Map = slices.Clone(value.List), slices.Clone(value.Set), maps.Clone(value.Map)
+			value.SetList(slices.Clone(value.Coll.GetList()))
+			value.SetSet(slices.Clone(value.Coll.GetSet()))
+			value.SetMap(maps.Clone(value.Coll.GetMap()))
 			return inPlace(at)(typ, value, literal)
 		}
 	}
@@ -171,18 +173,18 @@ func TestStoreCheckFindsAChangedElement(t *testing.T) {
 		key := strconv.Itoa(at)
 		switch {
 		case value.Kind == ValueMap:
-			if _, known := value.Map[key]; !known {
-				value.MapOrder = append(value.MapOrder, key)
+			if _, known := value.Coll.GetMap()[key]; !known {
+				value.SetMapOrder(append(value.Coll.GetMapOrder(), key))
 			}
-			value.Map[key], value.MapKeys[key] = Int(int64(at)), String(key)
-		case value.Kind == ValueList && at < len(value.List):
-			value.List[at] = Int(int64(at))
+			value.Coll.GetMap()[key], value.Coll.GetMapKeys()[key] = Int(int64(at)), String(key)
+		case value.Kind == ValueList && at < len(value.Coll.GetList()):
+			value.Coll.GetList()[at] = Int(int64(at))
 		case value.Kind == ValueList:
-			value.List = append(value.List, Int(int64(at)))
-		case at < len(value.Set):
-			value.Set[at] = Int(int64(at))
+			value.SetList(append(value.Coll.GetList(), Int(int64(at))))
+		case at < len(value.Coll.GetSet()):
+			value.Coll.GetSet()[at] = Int(int64(at))
 		default:
-			value.Set = append(value.Set, Int(int64(at)))
+			value.SetSet(append(value.Coll.GetSet(), Int(int64(at))))
 		}
 	}
 	for _, empty := range []func() Value{func() Value { return List() }, func() Value { return Set() }, Map} {
@@ -233,9 +235,10 @@ func TestStoreCheckTakesANaNForUnchanged(t *testing.T) {
 	nan := decimalAsDouble(Decimal(math.NaN()))
 	entries := func(second Value) Value {
 		value := Map()
-		value.Type, value.MapOrder = "Map<String,Object>", []string{"v", "w"}
-		value.Map = map[string]Value{"v": nan, "w": second}
-		value.MapKeys = map[string]Value{"v": String("v"), "w": String("w")}
+		value.Type = "Map<String,Object>"
+		value.SetMapOrder([]string{"v", "w"})
+		value.SetMap(map[string]Value{"v": nan, "w": second})
+		value.SetMapKeys(map[string]Value{"v": String("v"), "w": String("w")})
 		return value
 	}
 	list := func(second Value) Value { return List(nan, second) }
@@ -248,7 +251,9 @@ func TestStoreCheckTakesANaNForUnchanged(t *testing.T) {
 	for name, with := range map[string]func(Value) Value{"map": entries, "list": list, "set": set, "value": func(Value) Value { return nan }} {
 		// The long way hands out contents of its own, so that no address is equal.
 		copied := func(_ string, value Value, _ bool) (Value, error) {
-			value.List, value.Set, value.Map = slices.Clone(value.List), slices.Clone(value.Set), maps.Clone(value.Map)
+			value.SetList(slices.Clone(value.Coll.GetList()))
+			value.SetSet(slices.Clone(value.Coll.GetSet()))
+			value.SetMap(maps.Clone(value.Coll.GetMap()))
 			return value, nil
 		}
 		if stops(copied, with(Int(1))) {

@@ -108,16 +108,16 @@ func (vm *VM) capturedInventoryTokenDefinition(token Value, name string) (string
 // sharing entities. The native inventory covers built-in names in a clean org.
 func (vm *VM) withPlainDeveloperTestInventory(base, raw Value) (Value, bool) {
 	api, captured := vm.plainDeveloperTestInventoryAPI()
-	if !captured || len(raw.Map) == 0 {
+	if !captured || len(raw.Coll.GetMap()) == 0 {
 		return base, false
 	}
 	memo := vm.plainTestGlobals[api]
-	if memo == nil || !sameMapBacking(base.Map, memo.base) {
+	if memo == nil || !sameMapBacking(base.Coll.GetMap(), memo.base) {
 		private := memo != nil && !memo.shared
 		build := func() map[string]Value {
 			native := plainTestGlobalInventory()[api-50]
-			entries := maps.Clone(base.Map)
-			for key := range base.Map {
+			entries := maps.Clone(base.Coll.GetMap())
+			for key := range base.Coll.GetMap() {
 				// A token payload can be written in the local runtime. The map
 				// key still identifies the schema entry when a write changes it.
 				name := mapStoredKey(base, key).Text
@@ -154,12 +154,12 @@ func (vm *VM) withPlainDeveloperTestInventory(base, raw Value) (Value, bool) {
 			// can drop an inserted key or restore a removed one.
 			if original := vm.plainTestGlobalRawBases[raw.Ref]; original != nil {
 				for key := range original {
-					if _, present := raw.Map[key]; !present {
+					if _, present := raw.Coll.GetMap()[key]; !present {
 						delete(entries, key)
 					}
 				}
 				omitted := vm.globalDescribeOmittedObjects()
-				for key, value := range raw.Map {
+				for key, value := range raw.Coll.GetMap() {
 					name := mapStoredKey(raw, key).Text
 					if slices.ContainsFunc(omitted, func(hidden string) bool { return strings.EqualFold(hidden, name) }) {
 						continue
@@ -175,18 +175,18 @@ func (vm *VM) withPlainDeveloperTestInventory(base, raw Value) (Value, bool) {
 		var projected map[string]Value
 		var shared bool
 		if !private && raw.globalDescribeEntriesCanonical {
-			projected, shared = vm.sharedGlobalDescribeExtension(base.Map, "plain-developer-test", strconv.Itoa(api), build)
+			projected, shared = vm.sharedGlobalDescribeExtension(base.Coll.GetMap(), "plain-developer-test", strconv.Itoa(api), build)
 		}
 		if !shared {
 			projected = build()
 		}
-		memo = &versionedGlobalDescribeExtension{base: base.Map, extended: projected, shared: shared}
+		memo = &versionedGlobalDescribeExtension{base: base.Coll.GetMap(), extended: projected, shared: shared}
 		if vm.plainTestGlobals == nil {
 			vm.plainTestGlobals = make(map[int]*versionedGlobalDescribeExtension)
 		}
 		vm.plainTestGlobals[api] = memo
 	}
-	base.Map = memo.extended
+	base.SetMap(memo.extended)
 	base.Ref = newValueRef()
 	base.mapBackingShared = true
 	base.mapEntriesShared = memo.shared
@@ -195,10 +195,10 @@ func (vm *VM) withPlainDeveloperTestInventory(base, raw Value) (Value, bool) {
 	base.Fields = fields
 	vm.fillGlobalDescribeProjectionKeys(&base, "")
 	if !raw.globalDescribeEntriesCanonical {
-		base.MapKeys = maps.Clone(base.MapKeys)
-		for key := range raw.MapKeys {
-			if _, present := base.Map[key]; present {
-				base.MapKeys[key] = raw.MapKeys[key]
+		base.SetMapKeys(maps.Clone(base.Coll.GetMapKeys()))
+		for key := range raw.Coll.GetMapKeys() {
+			if _, present := base.Coll.GetMap()[key]; present {
+				base.Coll.GetMapKeys()[key] = raw.Coll.GetMapKeys()[key]
 			}
 		}
 	}

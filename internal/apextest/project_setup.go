@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/xml"
 	"fmt"
@@ -477,10 +478,6 @@ func compileProjectMethodsWhere(index typesys.Index, include func(typesys.TypeSy
 
 func runtimeTypeAPIVersion(typ typesys.TypeSymbol, sources *sourceCache) string {
 	if sources.hasArtifactCapturedSource(typ.File) {
-		// The debugger executes at the companion version without project fallback.
-		if sources.privateRuntime && !hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
-			return versionsFromSidecar(sources.apexFileVersions(typ.File).saved).execution
-		}
 		return typ.EffectiveAPIVersion
 	}
 	version := sources.apexAPIVersion(typ.File)
@@ -570,15 +567,25 @@ type apexFileVersions struct {
 	execution string
 }
 
-// Sidecar-only runtime paths execute historical numeric versions without the
-// project floor. Keep the declaration for saved-version checks even when the
-// execution context must fall back to the org.
-func versionsFromSidecar(saved string) apexFileVersions {
-	versions := apexFileVersions{saved: saved}
-	if _, ok := apexversion.Major(saved); ok {
-		versions.execution = saved
-	} else if strings.HasPrefix(saved, "v") {
-		versions.execution, _ = apexversion.NormalizeSource(saved)
+// versionsFromSidecar keeps the declaration for saved-version rules and takes
+// the execution version from the type index's floor. A source that declares no
+// version runs at indexed, the version the checker gave it.
+func versionsFromSidecar(saved, indexed string) apexFileVersions {
+	return apexFileVersions{saved: saved, execution: cmp.Or(apexversion.Execution(saved), indexed)}
+}
+
+// indexedAPIVersions holds the version the type index gave each source file.
+func indexedAPIVersions(index typesys.Index) map[string]string {
+	versions := make(map[string]string, len(index.Types)+len(index.Triggers))
+	for _, typ := range index.Types {
+		if typ.HasSourceSnapshot() {
+			versions[typ.File] = typ.EffectiveAPIVersion
+		}
+	}
+	for _, trigger := range index.Triggers {
+		if trigger.HasSourceSnapshot() {
+			versions[trigger.File] = trigger.EffectiveAPIVersion
+		}
 	}
 	return versions
 }
@@ -639,7 +646,7 @@ func compileProjectTriggers(index typesys.Index, caches ...*sourceCache) ([]vm.T
 		}
 		program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: trigger.EffectiveAPIVersion, Trigger: true, PrefixStatementCandidates: true, TrimmedLines: trimmedBodyLines(source)})
 		if err != nil {
-			errs = append(errs, err)
+			errs = append(errs, fmt.Errorf("Glade cannot run trigger %s (%s): %w", trigger.Name, filepath.Base(trigger.File), err))
 			continue
 		}
 		savedAPIVersion := sources.apexFileVersions(trigger.File).saved

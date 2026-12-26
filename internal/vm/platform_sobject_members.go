@@ -39,13 +39,13 @@ func apexDatetimeDisplayText(instant time.Time) string {
 // custom record as a typed list. Render its selected Datetime fields as Apex
 // scalar text while retaining the query's field order and the original row.
 func (vm *VM) queriedCustomDatetimeListForConcat(list Value) Value {
-	if len(list.List) != 1 || vm.testContext == nil || vm.currentTrigger ||
+	if len(list.Coll.GetList()) != 1 || vm.testContext == nil || vm.currentTrigger ||
 		!methodHasModifier(vm.currentMethod.Modifiers, "IsTest") ||
 		!(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) ||
 		!list.Fields[soqlTypedInlineResultField].Bool {
 		return list
 	}
-	row := list.List[0]
+	row := list.Coll.GetList()[0]
 	element, listTyped := collectionElementType(list.Type)
 	if !listTyped || !strings.EqualFold(element, row.Type) || !vm.customObject(row.Type) {
 		return list
@@ -78,7 +78,7 @@ func (vm *VM) queriedCustomDatetimeListForConcat(list Value) Value {
 	}
 	if fields != nil {
 		row.Fields = fields
-		list.List = []Value{row}
+		list.SetList([]Value{row})
 	}
 	return list
 }
@@ -355,8 +355,8 @@ func (vm *VM) nestedDisplayString(value Value, seen map[uint64]bool) string {
 			return text
 		}
 	case ValueList:
-		parts := make([]string, 0, len(value.List))
-		for _, item := range value.List {
+		parts := make([]string, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			parts = append(parts, vm.nestedDisplayString(item, seen))
 		}
 		return "(" + strings.Join(parts, ", ") + ")"
@@ -540,7 +540,7 @@ func markLoadedSObjectDefaultSource(value *Value, field string, source Value) {
 		selected = Map()
 	}
 	key := String(strings.ToLower(field))
-	selected.Map[mapKey(key)] = source
+	selected.Coll.GetMap()[mapKey(key)] = source
 	value.Fields[sobjectLoadedDefaultsField] = selected
 }
 
@@ -549,12 +549,12 @@ func isLoadedSObjectDefault(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	_, loaded := selected.Map[mapKey(String(strings.ToLower(field)))]
+	_, loaded := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	return loaded
 }
 
 func isImplicitCapturedInsertDefault(record Value, field string) bool {
-	source := record.Fields[sobjectLoadedDefaultsField].Map[mapKey(String(strings.ToLower(field)))]
+	source := record.Fields[sobjectLoadedDefaultsField].Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	return source.Kind == ValueString && source.Text == capturedInsertDefaultSource && !isExplicitSObjectField(record, field)
 }
 
@@ -617,7 +617,7 @@ func vmImplicitGeneratedFieldValue(field string, value Value) bool {
 // markers whose readers use MapKeys (such as the user-set and queried markers)
 // need a second map. Retain the ValueMap and its Ref for heap accounting.
 func newSObjectFieldMarker() Value {
-	return Value{Kind: ValueMap, Type: "Map<String,Boolean>", Map: make(map[string]Value), Ref: newValueRef()}
+	return Value{Kind: ValueMap, Type: "Map<String,Boolean>", Coll: NewColl(Coll{Map: make(map[string]Value)}), Ref: newValueRef()}
 }
 
 func markExplicitSObjectField(value *Value, field string) {
@@ -637,14 +637,14 @@ func (vm *VM) markExplicitSObjectField(value *Value, field string) {
 	}
 	name := strings.ToLower(field)
 	encoded := "string:" + name
-	_, alreadyExplicit := selected.Map[encoded]
+	_, alreadyExplicit := selected.Coll.GetMap()[encoded]
 	vm.setSObjectMarkerEntry(value, sobjectExplicitFieldsField, &selected, encoded)
-	if selected.MapKeys != nil {
-		selected.MapKeys[encoded] = String(name)
+	if selected.Coll.GetMapKeys() != nil {
+		selected.Coll.GetMapKeys()[encoded] = String(name)
 	}
 	// JSON preserves the first assignment position on update.
 	if !alreadyExplicit {
-		selected.MapOrder = append(selected.MapOrder, encoded)
+		selected.AddMapOrder(encoded)
 	}
 	value.Fields[sobjectExplicitFieldsField] = selected
 }
@@ -658,7 +658,7 @@ func isExplicitSObjectField(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	flag, ok := selected.Map["string:"+strings.ToLower(field)]
+	flag, ok := selected.Coll.GetMap()["string:"+strings.ToLower(field)]
 	return ok && flag.Kind == ValueBool && flag.Bool
 }
 
@@ -670,9 +670,9 @@ func explicitSObjectFieldNames(value Value) []string {
 	if !ok || selected.Kind != ValueMap {
 		return nil
 	}
-	fields := make([]string, 0, len(selected.Map))
+	fields := make([]string, 0, len(selected.Coll.GetMap()))
 	for _, key := range orderedValueMapKeys(selected) {
-		flag := selected.Map[key]
+		flag := selected.Coll.GetMap()[key]
 		if flag.Kind != ValueBool || !flag.Bool {
 			continue
 		}
@@ -694,9 +694,9 @@ func explicitSObjectFieldNamesInInsertionOrder(value Value) []string {
 	if !ok || selected.Kind != ValueMap {
 		return nil
 	}
-	fields := make([]string, 0, len(selected.Map))
-	for _, key := range selected.MapOrder {
-		flag := selected.Map[key]
+	fields := make([]string, 0, len(selected.Coll.GetMap()))
+	for _, key := range selected.Coll.GetMapOrder() {
+		flag := selected.Coll.GetMap()[key]
 		if flag.Kind != ValueBool || !flag.Bool || !strings.HasPrefix(key, "string:") {
 			continue
 		}
@@ -713,8 +713,8 @@ func unmarkExplicitSObjectField(value *Value, field string) {
 	if !ok || selected.Kind != ValueMap {
 		return
 	}
-	delete(selected.Map, mapKey(String(strings.ToLower(field))))
-	if len(selected.Map) == 0 && len(selected.Fields) == 0 {
+	delete(selected.Coll.GetMap(), mapKey(String(strings.ToLower(field))))
+	if len(selected.Coll.GetMap()) == 0 && len(selected.Fields) == 0 {
 		delete(value.Fields, sobjectExplicitFieldsField)
 		return
 	}
@@ -733,11 +733,11 @@ func (vm *VM) setSObjectMarkerEntry(owner *Value, name string, marker *Value, ke
 			if old := owner.Fields[name]; old.Kind != ValueMap || old.Ref != marker.Ref {
 				vm.heapBoundGrow(*owner, heapSlotSize+len(name), Value{}, *marker)
 			}
-			if _, exists := marker.Map[key]; !exists {
+			if _, exists := marker.Coll.GetMap()[key]; !exists {
 				vm.heapBoundGrow(*marker, heapMapEntrySize+heapMapKeySize(key), Value{}, Bool(true))
 			}
 		}
-		marker.Map[key] = Bool(true)
+		marker.Coll.GetMap()[key] = Bool(true)
 		return
 	}
 	if old := owner.Fields[name]; old.Kind != ValueMap || old.Ref != marker.Ref {
@@ -770,8 +770,8 @@ func (vm *VM) markUnorderedSObjectField(value *Value, marker, field string) {
 	name := strings.ToLower(field)
 	encoded := "string:" + name
 	vm.setSObjectMarkerEntry(value, marker, &selected, encoded)
-	if selected.MapKeys != nil {
-		selected.MapKeys[encoded] = String(name)
+	if selected.Coll.GetMapKeys() != nil {
+		selected.Coll.GetMapKeys()[encoded] = String(name)
 	}
 	value.Fields[marker] = selected
 }
@@ -795,10 +795,10 @@ func (vm *VM) markUserSetSObjectField(value *Value, field string) {
 	keyValue := String(strings.ToLower(field))
 	encoded := mapKey(keyValue)
 	vm.setSObjectMarkerEntry(value, sobjectUserSetFieldsField, &selected, encoded)
-	if selected.MapKeys == nil {
-		selected.MapKeys = make(map[string]Value)
+	if selected.Coll.GetMapKeys() == nil {
+		selected.SetMapKeys(make(map[string]Value))
 	}
-	selected.MapKeys[encoded] = keyValue
+	selected.Coll.GetMapKeys()[encoded] = keyValue
 	value.Fields[sobjectUserSetFieldsField] = selected
 	vm.markSObjectModifiedSinceQuery(value)
 }
@@ -815,7 +815,7 @@ func isDefaultedSObjectField(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	flag, ok := sobjectFieldMark(selected.Map, field)
+	flag, ok := sobjectFieldMark(selected.Coll.GetMap(), field)
 	return ok && flag.Kind == ValueBool && flag.Bool
 }
 
@@ -856,7 +856,7 @@ func isUserSetSObjectField(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	flag, ok := selected.Map[mapKey(String(strings.ToLower(field)))]
+	flag, ok := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	return ok && flag.Kind == ValueBool && flag.Bool
 }
 
@@ -868,7 +868,7 @@ func isSetSObjectField(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	flag, ok := selected.Map[mapKey(String(strings.ToLower(field)))]
+	flag, ok := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	return ok && flag.Kind == ValueBool && flag.Bool
 }
 
@@ -968,10 +968,10 @@ func (vm *VM) unmarkSObjectFieldMarker(value *Value, marker, field string) {
 	if vm != nil {
 		vm.deleteHeapMapEntry(selected, key)
 	} else {
-		delete(selected.Map, key)
+		delete(selected.Coll.GetMap(), key)
 	}
-	delete(selected.MapKeys, key)
-	if len(selected.Map) == 0 && len(selected.Fields) == 0 {
+	delete(selected.Coll.GetMapKeys(), key)
+	if len(selected.Coll.GetMap()) == 0 && len(selected.Fields) == 0 {
 		if vm != nil {
 			vm.heapFieldChange(*value, marker, Value{})
 		}
@@ -1040,13 +1040,13 @@ func isParentProjectionSObject(value Value) bool {
 func queriedSObjectFieldsValue(objectName string, fields map[string]bool) Value {
 	value := Map()
 	value.Type = "Map<String,Boolean>"
-	value.Map[mapKey(String("object"))] = String(objectName)
-	value.MapKeys[mapKey(String("object"))] = String("object")
-	value.Map[mapKey(String("id"))] = Bool(true)
-	value.MapKeys[mapKey(String("id"))] = String("id")
+	value.Coll.GetMap()[mapKey(String("object"))] = String(objectName)
+	value.Coll.GetMapKeys()[mapKey(String("object"))] = String("object")
+	value.Coll.GetMap()[mapKey(String("id"))] = Bool(true)
+	value.Coll.GetMapKeys()[mapKey(String("id"))] = String("id")
 	for field := range fields {
-		value.Map[mapKey(String(field))] = Bool(true)
-		value.MapKeys[mapKey(String(field))] = String(field)
+		value.Coll.GetMap()[mapKey(String(field))] = Bool(true)
+		value.Coll.GetMapKeys()[mapKey(String(field))] = String(field)
 	}
 	return value
 }
@@ -1076,7 +1076,7 @@ func unmarkQueriedSObjectField(value *Value, field string) {
 	if !ok || selected.Kind != ValueMap {
 		return
 	}
-	delete(selected.Map, mapKey(String(strings.ToLower(field))))
+	delete(selected.Coll.GetMap(), mapKey(String(strings.ToLower(field))))
 	value.Fields[sobjectQueriedFieldsField] = selected
 }
 
@@ -1093,8 +1093,8 @@ func markStrippedChildRelationship(value *Value, field string) {
 		selected.Type = "Map<String,Boolean>"
 	}
 	key := strings.ToLower(field)
-	selected.Map[mapKey(String(key))] = Bool(true)
-	selected.MapKeys[mapKey(String(key))] = String(key)
+	selected.Coll.GetMap()[mapKey(String(key))] = Bool(true)
+	selected.Coll.GetMapKeys()[mapKey(String(key))] = String(key)
 	value.Fields[sobjectStrippedChildRelationshipsField] = selected
 }
 
@@ -1103,7 +1103,7 @@ func strippedChildRelationship(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	got, ok := selected.Map[mapKey(String(strings.ToLower(field)))]
+	got, ok := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	return ok && got.Kind == ValueBool && got.Bool
 }
 
@@ -1701,7 +1701,7 @@ func addSObjectError(value *Value, message string, fields []string, replaceExist
 	errorValue.Fields["statusCode"] = String("FIELD_CUSTOM_VALIDATION_EXCEPTION")
 	fieldsList := List()
 	for _, field := range fields {
-		fieldsList.List = append(fieldsList.List, String(field))
+		fieldsList.SetList(append(fieldsList.Coll.GetList(), String(field)))
 	}
 	errorValue.Fields["fields"] = fieldsList
 	errorsList, ok := value.Fields[sobjectErrorsField]
@@ -1709,29 +1709,29 @@ func addSObjectError(value *Value, message string, fields []string, replaceExist
 		errorsList = List()
 	}
 	if replaceExisting {
-		for i, existing := range errorsList.List {
+		for i, existing := range errorsList.Coll.GetList() {
 			if existing.Kind != ValueObject {
 				continue
 			}
 			existingFields, ok := existing.Fields["fields"]
-			if !ok || existingFields.Kind != ValueList || len(existingFields.List) != len(fields) {
+			if !ok || existingFields.Kind != ValueList || len(existingFields.Coll.GetList()) != len(fields) {
 				continue
 			}
 			matches := true
 			for j, field := range fields {
-				if existingFields.List[j].String() != field {
+				if existingFields.Coll.GetList()[j].String() != field {
 					matches = false
 					break
 				}
 			}
 			if matches {
-				errorsList.List[i] = errorValue
+				errorsList.Coll.GetList()[i] = errorValue
 				value.Fields[sobjectErrorsField] = errorsList
 				return
 			}
 		}
 	}
-	errorsList.List = append(errorsList.List, errorValue)
+	errorsList.SetList(append(errorsList.Coll.GetList(), errorValue))
 	value.Fields[sobjectErrorsField] = errorsList
 }
 
@@ -1740,7 +1740,7 @@ func sobjectErrors(value Value) []Value {
 	if !ok || errorsList.Kind != ValueList {
 		return nil
 	}
-	return append([]Value(nil), errorsList.List...)
+	return append([]Value(nil), errorsList.Coll.GetList()...)
 }
 
 func dmlResultsFromSObjectErrors(records []storage.Record, values []Value) []dml.Result {
@@ -1769,7 +1769,7 @@ func dmlResultsFromSObjectErrors(records []storage.Record, values []Value) []dml
 					dmlError.StatusCode = value.String()
 				}
 				if value, ok := errValue.Fields["fields"]; ok && value.Kind == ValueList {
-					for _, field := range value.List {
+					for _, field := range value.Coll.GetList() {
 						dmlError.Fields = append(dmlError.Fields, field.String())
 					}
 				}
@@ -1843,7 +1843,7 @@ func databaseErrorValue(err dml.Error) Value {
 	value.Fields["statusCode"] = String(code)
 	fields := List()
 	for _, field := range err.Fields {
-		fields.List = append(fields.List, String(field))
+		fields.SetList(append(fields.Coll.GetList(), String(field)))
 	}
 	value.Fields["fields"] = fields
 	value.Fields["extendedErrorDetails"] = List()
@@ -1859,10 +1859,10 @@ func dmlExceptionDetail(receiver Value, method string, args []Value) (Value, err
 		return Null, fmt.Errorf("%s.%s index out of bounds: %d", receiver.Type, method, args[0].Int)
 	}
 	index := int(args[0].Int)
-	if index < 0 || index >= len(details.List) {
+	if index < 0 || index >= len(details.Coll.GetList()) {
 		return Null, fmt.Errorf("%s.%s index out of bounds: %d", receiver.Type, method, args[0].Int)
 	}
-	detail := details.List[index]
+	detail := details.Coll.GetList()[index]
 	if detail.Kind != ValueObject {
 		return Null, fmt.Errorf("%s.%s detail is not available: %d", receiver.Type, method, args[0].Int)
 	}
@@ -2120,11 +2120,11 @@ func (vm *VM) missingSObjectFieldValue(receiver Value, field string) (Value, boo
 	if relationshipType, ok := vm.jsonSObjectChildRelationshipType(receiver.Type, field); ok {
 		children := List()
 		children.Type = relationshipType
-		return children, true
+		return vm.childRowsRead(children), true
 	}
 	if !hasQueriedFields {
 		if value, ok := vm.lazyChildRelationshipValue(receiver, field); ok {
-			return value, true
+			return vm.childRowsRead(value), true
 		}
 	}
 	definition, fieldDef, ok := vm.sObjectFieldDefinition(receiver.Type, field)
@@ -2619,7 +2619,7 @@ func (vm *VM) queriedSObjectFieldsIncludes(receiver Value, field string) bool {
 		return true
 	}
 	objectName := receiver.Type
-	if rawObject, ok := selected.Map[mapKey(String("object"))]; ok && rawObject.Kind == ValueString {
+	if rawObject, ok := selected.Coll.GetMap()[mapKey(String("object"))]; ok && rawObject.Kind == ValueString {
 		objectName = rawObject.Text
 	}
 	if vm == nil || vm.Org == nil || strings.TrimSpace(objectName) == "" {
@@ -2662,7 +2662,7 @@ func customMetadataSyntheticFieldCanDefaultNull(field string) bool {
 }
 
 func queriedSObjectFieldsMapIncludes(selected Value, field string) bool {
-	_, ok := selected.Map[mapKey(String(strings.ToLower(field)))]
+	_, ok := selected.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 	return ok
 }
 
@@ -3428,10 +3428,10 @@ func sObjectHashCodeEnv(env hashEnv, value Value, seen map[uint64]bool) int32 {
 		if child.Kind == ValueList {
 			// Native hs5 (surf_collections_strings cs20-cs21): a child
 			// relationship list contributes its size, and nothing when empty.
-			if len(child.List) == 0 {
+			if len(child.Coll.GetList()) == 0 {
 				continue
 			}
-			hash += javaStringHashCode(field) ^ int32(len(child.List))
+			hash += javaStringHashCode(field) ^ int32(len(child.Coll.GetList()))
 			continue
 		}
 		hash += javaStringHashCode(field) ^ sObjectFieldHashCode(env, env.readField(value, field, child), seen)
@@ -3463,15 +3463,15 @@ func sObjectFieldHashCode(env hashEnv, value Value, seen map[uint64]bool) int32 
 	switch value.Kind {
 	case ValueList:
 		hash = 1
-		for _, item := range value.List {
+		for _, item := range value.Coll.GetList() {
 			hash = 31*hash + sObjectFieldHashCode(env, item, seen)
 		}
 	case ValueSet:
-		for _, item := range value.Set {
+		for _, item := range value.Coll.GetSet() {
 			hash += sObjectFieldHashCode(env, item, seen)
 		}
 	case ValueMap:
-		for key, item := range value.Map {
+		for key, item := range value.Coll.GetMap() {
 			hash += javaStringHashCode(key) ^ sObjectFieldHashCode(env, item, seen)
 		}
 	}

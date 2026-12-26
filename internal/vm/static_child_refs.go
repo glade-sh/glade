@@ -15,7 +15,7 @@ func (vm *VM) rememberPublishedObjectFieldRefs(parent, previous, value Value) {
 	// the existing entries here repeats that work.
 	if previous.Kind == ValueMap && value.Kind == ValueMap && previous.Ref != 0 && previous.Ref == value.Ref &&
 		len(previous.Fields) == 0 && len(value.Fields) == 0 &&
-		sameMapBacking(previous.Map, value.Map) && sameMapBacking(previous.MapKeys, value.MapKeys) {
+		sameMapBacking(previous.Coll.GetMap(), value.Coll.GetMap()) && sameMapBacking(previous.Coll.GetMapKeys(), value.Coll.GetMapKeys()) {
 		return
 	}
 	if vm.isSObjectLikeType(parent.Type) {

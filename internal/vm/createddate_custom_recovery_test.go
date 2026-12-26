@@ -212,7 +212,7 @@ func TestCreatedDateGeneratedTriggerProjectionBoundaries(t *testing.T) {
 		{name: "undelete", timing: "after", operation: "undelete"},
 		{name: "setting", object: "DateSetting__c", timing: "after", operation: "insert"},
 		{name: "withoutCategory", object: "UnknownBoundary__c", timing: "after", operation: "insert"},
-		{name: "oldReference", timing: "before", operation: "update", modify: func(vm *VM, row *Value) { *row = vm.triggerGlobals["Trigger.old"].List[0] }},
+		{name: "oldReference", timing: "before", operation: "update", modify: func(vm *VM, row *Value) { *row = vm.triggerGlobals["Trigger.old"].Coll.GetList()[0] }},
 		{name: "otherReferenceSameId", timing: "after", operation: "insert", modify: func(_ *VM, row *Value) { row.Ref = newValueRef() }},
 		{name: "zeroReference", timing: "after", operation: "insert", modify: func(_ *VM, row *Value) { row.Ref = 0 }},
 		{name: "callerValue", timing: "after", operation: "insert", modify: func(_ *VM, row *Value) { delete(row.Fields, sobjectTriggerField) }},
@@ -234,12 +234,12 @@ func TestCreatedDateGeneratedTriggerProjectionBoundaries(t *testing.T) {
 			}
 			trigger := Trigger{Object: object, Timing: cell.timing, Operation: cell.operation}
 			machine.triggerGlobals = triggerContext(trigger, []storage.Record{record}, []storage.Record{record})
-			row := machine.triggerGlobals["Trigger.new"].List
+			row := machine.triggerGlobals["Trigger.new"].Coll.GetList()
 			var receiver Value
 			if len(row) > 0 {
 				receiver = row[0]
 			} else {
-				receiver = machine.triggerGlobals["Trigger.old"].List[0]
+				receiver = machine.triggerGlobals["Trigger.old"].Coll.GetList()[0]
 			}
 			if cell.modify != nil {
 				cell.modify(machine, &receiver)
@@ -251,12 +251,12 @@ func TestCreatedDateGeneratedTriggerProjectionBoundaries(t *testing.T) {
 			if err != nil || !handled {
 				t.Fatalf("getPopulatedFieldsAsMap: handled=%v error=%v", handled, err)
 			}
-			_, found := populated.Map[mapKey(String("CreatedDate"))]
+			_, found := populated.Coll.GetMap()[mapKey(String("CreatedDate"))]
 			if found != cell.populated {
 				t.Fatalf("CreatedDate populated=%v, want %v", found, cell.populated)
 			}
 			for _, field := range []string{"LastModifiedDate", "SystemModstamp"} {
-				if _, found := populated.Map[mapKey(String(field))]; found {
+				if _, found := populated.Coll.GetMap()[mapKey(String(field))]; found {
 					t.Fatalf("widened unobserved audit field %s", field)
 				}
 			}

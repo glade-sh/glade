@@ -873,7 +873,7 @@ func stringTemplate(text string, values Value, render func(Value) (string, error
 			}
 			end := i + 2 + close
 			name := text[i+2 : end]
-			value, ok := values.Map[mapKey(String(name))]
+			value, ok := values.Coll.GetMap()[mapKey(String(name))]
 			if !ok {
 				return "", newExceptionError("System.StringException", "No value found for key "+name)
 			}

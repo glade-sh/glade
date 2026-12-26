@@ -174,7 +174,7 @@ func (vm *VM) callCanvasMember(receiver Value, method string, args []Value, resu
 			if fields.Kind != ValueList {
 				fields = typedList("List<String>")
 			}
-			fields.List = append(fields.List, args[0])
+			fields.SetList(append(fields.Coll.GetList(), args[0]))
 			receiver.Fields["entityFields"] = fields
 			return Null, receiver, true, true, nil
 		case "addEntityFields":
@@ -185,7 +185,7 @@ func (vm *VM) callCanvasMember(receiver Value, method string, args []Value, resu
 			if fields.Kind != ValueList {
 				fields = typedList("List<String>")
 			}
-			fields.List = append(fields.List, args[0].Set...)
+			fields.SetList(append(fields.Coll.GetList(), args[0].Coll.GetSet()...))
 			receiver.Fields["entityFields"] = fields
 			return Null, receiver, true, true, nil
 		case "getDisplayLocation", "getLocationUrl", "getSublocation":
@@ -355,9 +355,9 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 		}
 	}
 	for _, rawKey := range orderedValueMapKeys(variables) {
-		value := variables.Map[rawKey]
+		value := variables.Coll.GetMap()[rawKey]
 		name := rawKey
-		if key, ok := variables.MapKeys[rawKey]; ok && key.Kind == ValueString {
+		if key, ok := variables.Coll.GetMapKeys()[rawKey]; ok && key.Kind == ValueString {
 			name = key.Text
 		}
 		variable, hasDeclaration := declared[strings.ToLower(strings.TrimSpace(name))]
@@ -389,7 +389,7 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 			}
 			if !recordShape && !hasDeclaration {
 				recordShape = true
-				for _, item := range value.List {
+				for _, item := range value.Coll.GetList() {
 					if item.Kind != ValueObject || !vm.isSObjectLikeType(item.Type) {
 						recordShape = false
 						break
@@ -404,9 +404,9 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 				input.Scalars[name] = converted
 				continue
 			}
-			records := make([]storage.Record, 0, len(value.List))
-			for index := range value.List {
-				record, err := vm.flowInterviewRecordFromValue(&value.List[index])
+			records := make([]storage.Record, 0, len(value.Coll.GetList()))
+			for index := range value.Coll.GetList() {
+				record, err := vm.flowInterviewRecordFromValue(&value.Coll.GetList()[index])
 				if err != nil {
 					return input, opaque, fmt.Errorf("Flow.Interview input %s[%d]: %w", name, index, err)
 				}
@@ -507,8 +507,8 @@ func flowInterviewNumberOutputValue(value Value) Value {
 // it, as the object that the caller handed in. That object answers.
 func flowInterviewNamedValue(values Value, name string) (Value, bool) {
 	for _, key := range slices.Backward(orderedValueMapKeys(values)) {
-		if stored := values.MapKeys[key]; stored.Kind == ValueString && strings.EqualFold(stored.Text, name) {
-			return values.Map[key], true
+		if stored := values.Coll.GetMapKeys()[key]; stored.Kind == ValueString && strings.EqualFold(stored.Text, name) {
+			return values.Coll.GetMap()[key], true
 		}
 	}
 	return Null, false
@@ -522,11 +522,11 @@ func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput) Value {
 			return
 		}
 		key := mapKey(String(name))
-		if _, exists := values.Map[key]; !exists {
-			values.MapOrder = append(values.MapOrder, key)
+		if _, exists := values.Coll.GetMap()[key]; !exists {
+			values.AddMapOrder(key)
 		}
-		values.Map[key] = value
-		values.MapKeys[key] = String(name)
+		values.Coll.GetMap()[key] = value
+		values.Coll.GetMapKeys()[key] = String(name)
 	}
 	for _, name := range slices.Sorted(maps.Keys(output.Scalars)) {
 		set(name, vmValueFromStorage(output.Scalars[name]))
@@ -997,7 +997,7 @@ func (vm *VM) callEarlyPlatformObjectMember(route platformMemberRoute, receiver 
 			if details.Kind != ValueList {
 				return Int(0), receiver, false, true, nil
 			}
-			return Int(int64(len(details.List))), receiver, false, true, nil
+			return Int(int64(len(details.Coll.GetList()))), receiver, false, true, nil
 		case "getDmlMessage", "getDmlType", "getDmlStatusCode", "getDmlFieldNames", "getDmlFields", "getDmlId", "getDmlIndex":
 			if !exceptionHasDmlDetails(receiver.Type) {
 				break
@@ -1038,7 +1038,7 @@ func (vm *VM) callEarlyPlatformObjectMember(route platformMemberRoute, receiver 
 				value, ok := detail.Fields["fields"]
 				// A sharing denial names no field and returns null (native
 				// user_self_update otherUserTitle rows, API 62.0 and 67.0).
-				if code, coded := detail.Fields["statusCode"]; coded && code.String() == "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY" && (!ok || value.Kind != ValueList || len(value.List) == 0) {
+				if code, coded := detail.Fields["statusCode"]; coded && code.String() == "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY" && (!ok || value.Kind != ValueList || len(value.Coll.GetList()) == 0) {
 					return Null, receiver, false, true, nil
 				}
 				if !ok || value.Kind != ValueList {
@@ -1052,7 +1052,7 @@ func (vm *VM) callEarlyPlatformObjectMember(route platformMemberRoute, receiver 
 					return value, receiver, false, true, nil
 				}
 				fields := typedList("List<Schema.SObjectField>")
-				for _, field := range value.List {
+				for _, field := range value.Coll.GetList() {
 					if field.Kind != ValueString {
 						continue
 					}
@@ -1060,7 +1060,7 @@ func (vm *VM) callEarlyPlatformObjectMember(route platformMemberRoute, receiver 
 					if !found {
 						token = vm.sObjectFieldToken(objectType, field.Text)
 					}
-					fields.List = append(fields.List, token)
+					fields.SetList(append(fields.Coll.GetList(), token))
 				}
 				return fields, receiver, false, true, nil
 			case "getDmlId":
@@ -1383,10 +1383,10 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 				return Null, receiver, false, true, fmt.Errorf("UIRequest.getRequestHeader expects header name String")
 			}
 			if headers, ok := receiver.Fields["headers"]; ok && headers.Kind == ValueMap {
-				if value, ok := headers.Map[mapKey(String(strings.ToLower(args[0].Text)))]; ok {
+				if value, ok := headers.Coll.GetMap()[mapKey(String(strings.ToLower(args[0].Text)))]; ok {
 					return value, receiver, false, true, nil
 				}
-				if value, ok := headers.Map[mapKey(args[0])]; ok {
+				if value, ok := headers.Coll.GetMap()[mapKey(args[0])]; ok {
 					return value, receiver, false, true, nil
 				}
 			}
@@ -1561,10 +1561,10 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			if count < 0 {
 				count = 0
 			}
-			if count > len(records.List) {
-				count = len(records.List)
+			if count > len(records.Coll.GetList()) {
+				count = len(records.Coll.GetList())
 			}
-			return List(append([]Value(nil), records.List[:count]...)...), receiver, false, true, nil
+			return List(append([]Value(nil), records.Coll.GetList()[:count]...)...), receiver, false, true, nil
 		}
 	case "Database.Cursor":
 		switch method {
@@ -1993,7 +1993,7 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			if !ok || m.Kind != ValueMap {
 				return Null, receiver, false, true, fmt.Errorf("Schema.FieldSetMap is missing map")
 			}
-			if value, ok := m.Map[mapKey(args[0])]; ok {
+			if value, ok := m.Coll.GetMap()[mapKey(args[0])]; ok {
 				return privateDescribeFieldSet(value), receiver, false, true, nil
 			}
 			return Null, receiver, false, true, nil
@@ -3464,12 +3464,12 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 				values = List()
 			}
 			// R215 and E007/E008: deduplicate the same instance, not its fields or name.
-			for _, item := range values.List {
+			for _, item := range values.Coll.GetList() {
 				if args[0].Ref != 0 && item.Ref == args[0].Ref {
 					return Null, receiver, false, true, nil
 				}
 			}
-			values.List = append(values.List, args[0])
+			values.SetList(append(values.Coll.GetList(), args[0]))
 			receiver.Fields["components"] = values
 			return Null, receiver, true, true, nil
 		case "getMetadata":
@@ -3484,7 +3484,8 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			// R216: each call returns a distinct list retaining its DTO references.
 			copy := values
 			copy.Ref = newValueRef()
-			copy.List = append([]Value(nil), values.List...)
+			copy.SetList(append([]Value(nil), values.Coll.GetList()...))
+			copy.partFrom(values)
 			return copy, receiver, false, true, nil
 		case "removeMetadata":
 			if len(args) != 1 {
@@ -3496,13 +3497,13 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			}
 			removed := false
 			filtered := values
-			filtered.List = filtered.List[:0]
-			for _, item := range values.List {
+			filtered.SetList(filtered.Coll.GetList()[:0])
+			for _, item := range values.Coll.GetList() {
 				if !removed && item.Equal(args[0]) {
 					removed = true
 					continue
 				}
-				filtered.List = append(filtered.List, item)
+				filtered.SetList(append(filtered.Coll.GetList(), item))
 			}
 			receiver.Fields["components"] = filtered
 			return Bool(removed), receiver, removed, true, nil
@@ -3516,14 +3517,14 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			}
 			removed := false
 			filtered := values
-			filtered.List = filtered.List[:0]
-			for _, item := range values.List {
+			filtered.SetList(filtered.Coll.GetList()[:0])
+			for _, item := range values.Coll.GetList() {
 				fullName, ok := metadataStringField(item, "fullName")
 				if !removed && ok && strings.EqualFold(fullName, args[0].Text) {
 					removed = true
 					continue
 				}
-				filtered.List = append(filtered.List, item)
+				filtered.SetList(append(filtered.Coll.GetList(), item))
 			}
 			receiver.Fields["components"] = filtered
 			return Bool(removed), receiver, removed, true, nil
@@ -3640,14 +3641,14 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 				name := strings.ToLower(strings.TrimSpace(variable.Name))
 				if variable.IsOutput && !variable.IsCollection && strings.EqualFold(variable.DataType, "Number") {
 					key := mapKey(String(name))
-					if value, exists := outputs.Map[key]; exists && value.Kind != ValueNull {
-						outputs.Map[key] = flowInterviewNumberOutputValue(value)
+					if value, exists := outputs.Coll.GetMap()[key]; exists && value.Kind != ValueNull {
+						outputs.Coll.GetMap()[key] = flowInterviewNumberOutputValue(value)
 					}
 				}
 				if !variable.IsInput && variable.IsOutput && variable.IsCollection && strings.EqualFold(variable.DataType, "String") && !output.Assigned[name] {
 					key := mapKey(String(name))
-					if value, exists := outputs.Map[key]; exists && value.Kind == ValueList && len(value.List) == 0 {
-						outputs.Map[key] = Null
+					if value, exists := outputs.Coll.GetMap()[key]; exists && value.Kind == ValueList && len(value.Coll.GetList()) == 0 {
+						outputs.Coll.GetMap()[key] = Null
 					}
 				}
 			}
@@ -3657,17 +3658,17 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 				// Preserve the exact input object so Apex callers observe the same
 				// round-trip behavior as Salesforce for unchanged input variables.
 				key := mapKey(String(name))
-				if outputs.Map == nil {
-					outputs.Map = make(map[string]Value)
+				if outputs.Coll.GetMap() == nil {
+					outputs.SetMap(make(map[string]Value))
 				}
-				if outputs.MapKeys == nil {
-					outputs.MapKeys = make(map[string]Value)
+				if outputs.Coll.GetMapKeys() == nil {
+					outputs.SetMapKeys(make(map[string]Value))
 				}
-				if _, exists := outputs.Map[key]; !exists {
-					outputs.MapOrder = append(outputs.MapOrder, key)
+				if _, exists := outputs.Coll.GetMap()[key]; !exists {
+					outputs.AddMapOrder(key)
 				}
-				outputs.Map[key] = value
-				outputs.MapKeys[key] = String(name)
+				outputs.Coll.GetMap()[key] = value
+				outputs.Coll.GetMapKeys()[key] = String(name)
 			}
 			receiver.Fields["outputs"] = outputs
 			receiver.Fields["started"] = Bool(true)
@@ -3697,7 +3698,7 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 				return Null, receiver, false, true, nil
 			}
 			if outputs, ok := receiver.Fields["outputs"]; ok && outputs.Kind == ValueMap {
-				if value, ok := outputs.Map[mapKey(args[0])]; ok {
+				if value, ok := outputs.Coll.GetMap()[mapKey(args[0])]; ok {
 					return value, receiver, false, true, nil
 				}
 				if value, ok := flowInterviewNamedValue(outputs, args[0].Text); ok {
@@ -3705,7 +3706,7 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 				}
 			}
 			if variables, ok := receiver.Fields["variables"]; ok && variables.Kind == ValueMap {
-				if value, ok := variables.Map[mapKey(args[0])]; ok {
+				if value, ok := variables.Coll.GetMap()[mapKey(args[0])]; ok {
 					return value, receiver, false, true, nil
 				}
 				if value, ok := flowInterviewNamedValue(variables, args[0].Text); ok {
@@ -3910,7 +3911,7 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 					cookies.Type = "Map<String,Cookie>"
 				}
 			}
-			for _, cookie := range args[0].List {
+			for _, cookie := range args[0].Coll.GetList() {
 				if cookie.Kind != ValueObject || !strings.EqualFold(cookie.Type, "Cookie") {
 					return Null, receiver, false, true, fmt.Errorf("PageReference.setCookies expects List<Cookie>")
 				}
@@ -3919,12 +3920,15 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 					continue
 				}
 				key := mapKey(name)
-				if _, exists := cookies.Map[key]; !exists {
-					cookies.MapOrder = append(cookies.MapOrder, key)
+				if _, exists := cookies.Coll.GetMap()[key]; !exists {
+					cookies.AddMapOrder(key)
 				}
-				cookies.Map[key] = cookie
-				cookies.MapKeys[key] = name
+				cookies.Coll.GetMap()[key] = cookie
+				cookies.Coll.GetMapKeys()[key] = name
 			}
+			// A map that getCookies gave before shows the new cookies.
+			// NATIVE internal/apextest/testdata/conformance/platform_collection_getters/org.tsv PlfCookiesT.run istest 50.0, 62.0, 67.0, 68.0
+			vm.publishCollection(&cookies)
 			receiver.Fields["cookies"] = cookies
 			receiver.Fields["responseCookies"] = cookies
 			return Null, receiver, true, true, nil
@@ -4399,8 +4403,8 @@ func (vm *VM) callPassivePlatformDTOObjectMember(receiver Value, method string, 
 				mapValue = typedMap("Map<Object,Object>")
 			}
 			key := mapKey(args[0])
-			mapValue.Map[key] = args[1]
-			mapValue.MapKeys[key] = args[0]
+			mapValue.Coll.GetMap()[key] = args[1]
+			mapValue.Coll.GetMapKeys()[key] = args[0]
 			receiver.Fields[actual] = mapValue
 			return Null, receiver, true, true, nil
 		}
@@ -4413,7 +4417,7 @@ func (vm *VM) callPassivePlatformDTOObjectMember(receiver Value, method string, 
 			listValue = List()
 			listValue.Type = "List<Object>"
 		}
-		listValue.List = append(listValue.List, args[0])
+		listValue.SetList(append(listValue.Coll.GetList(), args[0]))
 		receiver.Fields[actual] = listValue
 		return Null, receiver, true, true, nil
 	}
@@ -4428,16 +4432,16 @@ func (vm *VM) callPassivePlatformDTOObjectMember(receiver Value, method string, 
 			mapField := passiveAccessorFieldName(receiver, suffix)
 			if actualMap, mapValue, mapOK := objectFieldValue(receiver, mapField); mapOK && mapValue.Kind == ValueMap {
 				key := mapKey(args[0])
-				delete(mapValue.Map, key)
-				delete(mapValue.MapKeys, key)
-				if len(mapValue.MapOrder) > 0 {
-					filtered := mapValue.MapOrder[:0]
-					for _, orderedKey := range mapValue.MapOrder {
+				delete(mapValue.Coll.GetMap(), key)
+				delete(mapValue.Coll.GetMapKeys(), key)
+				if len(mapValue.Coll.GetMapOrder()) > 0 {
+					filtered := mapValue.Coll.GetMapOrder()[:0]
+					for _, orderedKey := range mapValue.Coll.GetMapOrder() {
 						if orderedKey != key {
 							filtered = append(filtered, orderedKey)
 						}
 					}
-					mapValue.MapOrder = filtered
+					mapValue.SetMapOrder(filtered)
 				}
 				receiver.Fields[actualMap] = mapValue
 				return Null, receiver, true, true, nil
@@ -4445,10 +4449,10 @@ func (vm *VM) callPassivePlatformDTOObjectMember(receiver Value, method string, 
 		}
 		if ok && listValue.Kind == ValueList {
 			filtered := listValue
-			filtered.List = make([]Value, 0, len(listValue.List))
-			for _, item := range listValue.List {
+			filtered.SetList(make([]Value, 0, len(listValue.Coll.GetList())))
+			for _, item := range listValue.Coll.GetList() {
 				if !item.Equal(args[0]) {
-					filtered.List = append(filtered.List, item)
+					filtered.SetList(append(filtered.Coll.GetList(), item))
 				}
 			}
 			receiver.Fields[actual] = filtered
@@ -4612,13 +4616,13 @@ func appendLoadFormDataListField(receiver *Value, field string, key Value, item 
 		mapValue = typedMap("Map<String,Object>")
 	}
 	mapKeyValue := mapKey(key)
-	listValue, ok := mapValue.Map[mapKeyValue]
+	listValue, ok := mapValue.Coll.GetMap()[mapKeyValue]
 	if !ok || listValue.Kind != ValueList {
 		listValue = typedList(listType)
 	}
-	listValue.List = append(listValue.List, item)
-	mapValue.Map[mapKeyValue] = listValue
-	mapValue.MapKeys[mapKeyValue] = key
+	listValue.SetList(append(listValue.Coll.GetList(), item))
+	mapValue.Coll.GetMap()[mapKeyValue] = listValue
+	mapValue.Coll.GetMapKeys()[mapKeyValue] = key
 	receiver.Fields[actual] = mapValue
 }
 
@@ -4631,8 +4635,8 @@ func setObjectMapValue(receiver *Value, field string, key Value, value Value, ma
 		mapValue = typedMap(mapType)
 	}
 	mapKeyValue := mapKey(key)
-	mapValue.Map[mapKeyValue] = value
-	mapValue.MapKeys[mapKeyValue] = key
+	mapValue.Coll.GetMap()[mapKeyValue] = value
+	mapValue.Coll.GetMapKeys()[mapKeyValue] = key
 	receiver.Fields[actual] = mapValue
 }
 
@@ -4650,26 +4654,26 @@ func (vm *VM) callPassivePlatformDTOCollectionMember(receiver Value, method stri
 		if len(args) != 1 {
 			return Null, receiver, false, true, fmt.Errorf("%s.add expects 1 argument", receiver.Type)
 		}
-		items.List = append(items.List, args[0])
+		items.SetList(append(items.Coll.GetList(), args[0]))
 		receiver.Fields["__items"] = items
 		return Null, receiver, true, true, nil
 	case "clear":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("%s.clear expects 0 arguments", receiver.Type)
 		}
-		items.List = nil
+		items.SetList(nil)
 		receiver.Fields["__items"] = items
 		return Null, receiver, true, true, nil
 	case "size":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("%s.size expects 0 arguments", receiver.Type)
 		}
-		return Int(int64(len(items.List))), receiver, false, true, nil
+		return Int(int64(len(items.Coll.GetList()))), receiver, false, true, nil
 	case "isempty":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("%s.isEmpty expects 0 arguments", receiver.Type)
 		}
-		return Bool(len(items.List) == 0), receiver, false, true, nil
+		return Bool(len(items.Coll.GetList()) == 0), receiver, false, true, nil
 	case "iterator", "getiterator":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("%s.%s expects 0 arguments", receiver.Type, method)
@@ -4680,15 +4684,15 @@ func (vm *VM) callPassivePlatformDTOCollectionMember(receiver Value, method stri
 			return Null, receiver, false, true, fmt.Errorf("%s.%s expects Integer index", receiver.Type, method)
 		}
 		index := int(args[0].Int)
-		if index < 0 || index >= len(items.List) {
+		if index < 0 || index >= len(items.Coll.GetList()) {
 			return Null, receiver, false, true, newExceptionError("ListException", "List index out of bounds: "+strconv.Itoa(index))
 		}
-		return items.List[index], receiver, false, true, nil
+		return items.Coll.GetList()[index], receiver, false, true, nil
 	case "indexof", "getindexof":
 		if len(args) != 1 {
 			return Null, receiver, false, true, fmt.Errorf("%s.%s expects 1 argument", receiver.Type, method)
 		}
-		for i, item := range items.List {
+		for i, item := range items.Coll.GetList() {
 			if item.Equal(args[0]) {
 				return Int(int64(i)), receiver, false, true, nil
 			}
@@ -4698,13 +4702,13 @@ func (vm *VM) callPassivePlatformDTOCollectionMember(receiver Value, method stri
 		if len(args) != 1 {
 			return Null, receiver, false, true, fmt.Errorf("%s.remove expects 1 argument", receiver.Type)
 		}
-		filtered := items.List[:0]
-		for _, item := range items.List {
+		filtered := items.Coll.GetList()[:0]
+		for _, item := range items.Coll.GetList() {
 			if !item.Equal(args[0]) {
 				filtered = append(filtered, item)
 			}
 		}
-		items.List = filtered
+		items.SetList(filtered)
 		receiver.Fields["__items"] = items
 		return Null, receiver, true, true, nil
 	default:
@@ -5260,7 +5264,7 @@ func (vm *VM) callSlackLocalHarnessMember(receiver Value, method string, args []
 			}
 			members := slackStringListField(receiver, "members")
 			if userID := slackUserID(args[0]); userID != "" && !stringListContains(members, userID) {
-				members.List = append(members.List, String(userID))
+				members.SetList(append(members.Coll.GetList(), String(userID)))
 			}
 			receiver.Fields["members"] = members
 			return Null, receiver, true, true, nil
@@ -5271,13 +5275,13 @@ func (vm *VM) callSlackLocalHarnessMember(receiver Value, method string, args []
 			userID := slackUserID(args[0])
 			members := slackStringListField(receiver, "members")
 			if userID != "" {
-				filtered := members.List[:0]
-				for _, item := range members.List {
+				filtered := members.Coll.GetList()[:0]
+				for _, item := range members.Coll.GetList() {
 					if item.Kind != ValueString || item.Text != userID {
 						filtered = append(filtered, item)
 					}
 				}
-				members.List = filtered
+				members.SetList(filtered)
 			}
 			receiver.Fields["members"] = members
 			return Null, receiver, true, true, nil
@@ -5298,7 +5302,7 @@ func (vm *VM) callSlackLocalHarnessMember(receiver Value, method string, args []
 				if existing, ok := session.Fields["messages"]; ok && existing.Kind == ValueList {
 					messages = existing
 				}
-				messages.List = append(messages.List, message)
+				messages.SetList(append(messages.Coll.GetList(), message))
 				session.Fields["messages"] = messages
 			}
 			return message, receiver, false, true, nil
@@ -5333,15 +5337,15 @@ func (vm *VM) callSlackLocalHarnessMember(receiver Value, method string, args []
 			values := slackStringListField(receiver, "value")
 			if id != "" {
 				if stringListContains(values, id) {
-					filtered := values.List[:0]
-					for _, item := range values.List {
+					filtered := values.Coll.GetList()[:0]
+					for _, item := range values.Coll.GetList() {
 						if item.Kind != ValueString || item.Text != id {
 							filtered = append(filtered, item)
 						}
 					}
-					values.List = filtered
+					values.SetList(filtered)
 				} else {
-					values.List = append(values.List, String(id))
+					values.SetList(append(values.Coll.GetList(), String(id)))
 				}
 			}
 			receiver.Fields["value"] = values
@@ -5369,7 +5373,7 @@ func (vm *VM) callSlackLocalHarnessMember(receiver Value, method string, args []
 				return Bool(false), receiver, false, true, nil
 			}
 			members := slackStringListField(channel, "members")
-			if len(members.List) == 0 {
+			if len(members.Coll.GetList()) == 0 {
 				return Bool(true), receiver, false, true, nil
 			}
 			return Bool(stringListContains(members, userID)), receiver, false, true, nil
@@ -5387,7 +5391,7 @@ func (vm *VM) callSlackLocalHarnessMember(receiver Value, method string, args []
 				return Null, receiver, false, true, fmt.Errorf("Slack.Modal.hasInputErrors expects 0 arguments")
 			}
 			if blocks, ok := receiver.Fields["inputErrorBlocks"]; ok && blocks.Kind == ValueList {
-				return Bool(len(blocks.List) > 0), receiver, false, true, nil
+				return Bool(len(blocks.Coll.GetList()) > 0), receiver, false, true, nil
 			}
 			return Bool(false), receiver, false, true, nil
 		case "submit":
@@ -5460,7 +5464,7 @@ func slackUserProvisioningResult(method string, args []Value) Value {
 	if len(args) > 0 {
 		result.Fields["users"] = args[0]
 		if args[0].Kind == ValueList {
-			result.Fields["userCount"] = Int(int64(len(args[0].List)))
+			result.Fields["userCount"] = Int(int64(len(args[0].Coll.GetList())))
 		}
 	}
 	if len(args) > 1 {
@@ -5485,7 +5489,7 @@ func stringListContains(list Value, text string) bool {
 	if list.Kind != ValueList {
 		return false
 	}
-	for _, item := range list.List {
+	for _, item := range list.Coll.GetList() {
 		if item.Kind == ValueString && item.Text == text {
 			return true
 		}
@@ -5619,8 +5623,8 @@ func passiveDTOMapValue(receiver Value) Value {
 		}
 		key := String(field)
 		encodedKey := mapKey(key)
-		values.Map[encodedKey] = value
-		values.MapKeys[encodedKey] = key
+		values.Coll.GetMap()[encodedKey] = value
+		values.Coll.GetMapKeys()[encodedKey] = key
 	}
 	return values
 }
@@ -5964,7 +5968,7 @@ func (vm *VM) describeFieldToken(receiver, objectValue, fieldValue Value) (Value
 			ensurePrivate()
 			describe.Fields["relationshipName"] = String(systemField.RelationshipName)
 		}
-		if existing, ok := describe.Fields["referenceTo"]; !ok || existing.Kind != ValueList || len(existing.List) == 0 {
+		if existing, ok := describe.Fields["referenceTo"]; !ok || existing.Kind != ValueList || len(existing.Coll.GetList()) == 0 {
 			references := make([]Value, 0, len(systemField.ReferenceTo))
 			for _, target := range systemField.ReferenceTo {
 				references = append(references, sObjectTypeToken(target))

@@ -82,6 +82,19 @@ even when every executed test passes. A selected test invalidated by a
 dependency signature returns exit code `100` and retains its compile
 diagnostic. Other compile-only failures return exit code `1`.
 
+`glade test --json` includes a `notRun` array for the files that Glade itself
+cannot run, whole or in part, although Salesforce runs them: flows and workflow
+rules with unsupported elements, files that cannot be loaded, and class or
+trigger bodies that the interpreter does not support. It also names the triggers
+and record-triggered flows of a package that is loaded from an artifact, which
+has no bodies. Entries carry `kind`
+(`class`, `trigger`, `flow`, `workflow` or `metadata`), `name`, `file`, and
+`problems` with `message` and, where known, `code` and `line`.
+`summary.notRun` is the count. These files do not fail the command. The console
+report writes one line for each file; the GitHub annotations are warnings. The
+`watch.run_finished` event of `glade test --watch` carries `excludedClasses` and
+`notRun` in its `summary`.
+
 `glade check` includes automation diagnostics: `GLADEAUTO001` for unsupported
 workflow behavior, `GLADEAUTO002` for unsupported Flow behavior, `GLADEAUTO003`
 for skipped unreadable or malformed automation files, and `GLADEAUTO004` for

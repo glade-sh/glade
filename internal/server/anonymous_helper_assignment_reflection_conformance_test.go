@@ -248,6 +248,11 @@ func anonymousObservationServer(t *testing.T, base, savedClassName string) *Serv
 			putClass(name, fmt.Sprintf("%d.0", i), strings.Replace(string(text), "class ReflectionNamed ", "class "+name+" ", 1))
 		}
 	}
+	return observationProjectServer(t, root)
+}
+
+func observationProjectServer(t *testing.T, root string) *Server {
+	t.Helper()
 	p, err := project.Load(root)
 	if err != nil {
 		t.Fatal(err)

@@ -61,12 +61,12 @@ func TestMixedDMLPartialStatementAndDatabaseRoutes(t *testing.T) {
 							}
 							if strings.HasPrefix(operation, "merge_") {
 								if operation == "merge_list" {
-									if len(merge.List) != 1 {
+									if len(merge.Coll.GetList()) != 1 {
 										t.Fatalf("merge result count: %v", merge)
 									}
-									merge = merge.List[0]
+									merge = merge.Coll.GetList()[0]
 								}
-								errors := merge.Fields["errors"].List
+								errors := merge.Fields["errors"].Coll.GetList()
 								if merge.Fields["success"].Bool || len(errors) != 1 || errors[0].Fields["statusCode"].String() != "MIXED_DML_OPERATION" {
 									t.Fatalf("native merge failure missing: %v", merge)
 								}
@@ -163,7 +163,7 @@ func TestMixedDMLPartialDatabaseScalarResultRoutes(t *testing.T) {
 					if err != nil {
 						t.Fatalf("native scalar result route threw: %v", err)
 					}
-					errors := result.Fields["errors"].List
+					errors := result.Fields["errors"].Coll.GetList()
 					if result.Kind != ValueObject || result.Type != databaseDMLResultType(operation) || result.Fields["success"].Bool || len(errors) != 1 || errors[0].Fields["statusCode"].String() != "MIXED_DML_OPERATION" {
 						t.Fatalf("native typed scalar failure missing: %v", result)
 					}

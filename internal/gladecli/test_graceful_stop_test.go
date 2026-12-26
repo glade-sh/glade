@@ -284,6 +284,10 @@ func TestGracefulStopProjectConsole(t *testing.T) {
 	}
 }
 
+// writeGracefulStopProject has a method that runs until somebody stops it. Each
+// statement counts as one of the ten million that the CPU limit allows, so each
+// has work of its own, which takes as long however fast Apex runs: together
+// minutes, while the stops come after a few seconds at most.
 func writeGracefulStopProject(t *testing.T, api string) string {
 	t.Helper()
 	root := t.TempDir()
@@ -291,8 +295,8 @@ func writeGracefulStopProject(t *testing.T, api string) string {
 	classes := filepath.Join(root, "force-app/main/default/classes")
 	writeTestFile(t, filepath.Join(classes, "StoppableTest.cls"), `@IsTest private class StoppableTest {
  @IsTest static void aPass() { System.assertEquals(2, 1 + 1); }
- @IsTest static void zWait() { Integer work = 0; while (true) {
-`+strings.Repeat("work = work + 1;\n", 64)+` } }
+ @IsTest static void zWait() { String left = 'a'.repeat(100), right = 'b'.repeat(100); Integer work = 0; while (true) {
+`+strings.Repeat("work = left.getLevenshteinDistance(right);\n", 64)+` } }
 }`)
 	writeTestFile(t, filepath.Join(classes, "StoppableTest.cls-meta.xml"), fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
 	return root

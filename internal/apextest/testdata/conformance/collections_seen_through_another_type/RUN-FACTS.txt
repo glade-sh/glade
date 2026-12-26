@@ -1,0 +1,10 @@
+capture: collections_seen_through_another_type, 2026-12-24
+apis: 50.0 62.0 67.0 68.0; the test class saved at the version in org.tsv, read back from ApexClass
+orgs: two; each test run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest
+outcome: the message of the failed assertion, one labelled line per case
+wish: W60
+narrow: the variable with the type the collection was made with; wide: the same collection as a Map<String, Object> or List<Object>
+ANY: the text of Salesforce, not a mask
+gaps.tsv: the answers of Glade 0.5.1 that differ; (rows): the test ended before its rows were there

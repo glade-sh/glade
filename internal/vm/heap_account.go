@@ -98,11 +98,12 @@ func heapStorage(v Value) (unsafe.Pointer, []Value) {
 		}
 		return *(*unsafe.Pointer)(unsafe.Pointer(&v.Fields)), nil
 	case ValueMap:
-		return *(*unsafe.Pointer)(unsafe.Pointer(&v.Map)), nil
+		entries := v.Coll.GetMap()
+		return *(*unsafe.Pointer)(unsafe.Pointer(&entries)), nil
 	case ValueList:
-		return nil, v.List
+		return nil, v.Coll.GetList()
 	case ValueSet:
-		return nil, v.Set
+		return nil, v.Coll.GetSet()
 	}
 	return nil, nil
 }
@@ -235,10 +236,10 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 		}
 	case ValueMap:
 		a.records = a.records || nativeDescribeMap(v)
-		n.slots = len(v.Map)
-		for key, item := range v.Map {
+		n.slots = len(v.Coll.GetMap())
+		for key, item := range v.Coll.GetMap() {
 			a.charge(n, heapMapEntrySize+heapMapKeySize(key))
-			if k, ok := v.MapKeys[key]; ok && k.Kind == ValueString {
+			if k, ok := v.Coll.GetMapKeys()[key]; ok && k.Kind == ValueString {
 				a.noteKeyText(k.Text)
 			}
 			if !a.attach(n, item, heapPartOf(item)) {
@@ -294,11 +295,11 @@ func heapFieldPart(owner, v Value) heapPart {
 func heapSlots(v Value) int {
 	switch v.Kind {
 	case ValueList:
-		return len(v.List)
+		return len(v.Coll.GetList())
 	case ValueSet:
-		return len(v.Set)
+		return len(v.Coll.GetSet())
 	case ValueMap:
-		return len(v.Map)
+		return len(v.Coll.GetMap())
 	case ValueObject:
 		if v.classInstance || !strings.EqualFold(v.Type, "Blob") && v.Type != "Id" {
 			return len(v.Fields)

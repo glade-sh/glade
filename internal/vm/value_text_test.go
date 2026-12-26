@@ -103,11 +103,11 @@ func valueTextCases() []valueTextCase {
 	selfRef.Fields["next"] = selfRef
 
 	numbers := Map()
-	numbers.Map["b"] = Int(2)
-	numbers.Map["a"] = List(Int(1), Int(2))
+	numbers.Coll.GetMap()["b"] = Int(2)
+	numbers.Coll.GetMap()["a"] = List(Int(1), Int(2))
 	keyed := Map()
-	keyed.Map["k"] = String("v")
-	keyed.MapKeys["k"] = plain
+	keyed.Coll.GetMap()["k"] = String("v")
+	keyed.Coll.GetMapKeys()["k"] = plain
 
 	queried := Object("Account")
 	queried.Fields["Id"] = platformScalar("Id", "001000000000001AAA")
@@ -116,9 +116,9 @@ func valueTextCases() []valueTextCase {
 	selection := Map()
 	for _, name := range []string{"name", "industry", "id"} {
 		key := mapKey(String(name))
-		selection.Map[key] = Bool(true)
-		selection.MapKeys[key] = String(name)
-		selection.MapOrder = append(selection.MapOrder, key)
+		selection.Coll.GetMap()[key] = Bool(true)
+		selection.Coll.GetMapKeys()[key] = String(name)
+		selection.SetMapOrder(append(selection.Coll.GetMapOrder(), key))
 	}
 	queried.Fields[sobjectQueriedFieldsField] = selection
 
@@ -127,8 +127,8 @@ func valueTextCases() []valueTextCase {
 	for i := 0; i < 300; i++ {
 		name := fmt.Sprintf("f%03d", i)
 		wideObject.Fields[name] = Int(int64(i))
-		wideMap.Map[mapKey(String(name))] = Int(int64(i))
-		wideMap.MapKeys[mapKey(String(name))] = String(name)
+		wideMap.Coll.GetMap()[mapKey(String(name))] = Int(int64(i))
+		wideMap.Coll.GetMapKeys()[mapKey(String(name))] = String(name)
 		if i > 0 {
 			wideObjectText += ", "
 			wideMapText += ", "
@@ -220,7 +220,7 @@ func TestBoundedStringMatchesString(t *testing.T) {
 
 func TestBoundedStringStopsCyclicList(t *testing.T) {
 	list := List(Null)
-	list.List[0] = list
+	list.Coll.GetList()[0] = list
 	got, truncated := list.BoundedString(64)
 	if !truncated || got != strings.Repeat("List[", 13)[:64] {
 		t.Fatalf("got %q truncated=%v", got, truncated)
@@ -238,13 +238,13 @@ func TestBoundedStringBoundsWork(t *testing.T) {
 		ints[i] = Int(int64(i))
 	}
 	keyed := Map()
-	keyed.Map["k"] = Int(1)
-	keyed.MapKeys["k"] = List(ints...)
+	keyed.Coll.GetMap()["k"] = Int(1)
+	keyed.Coll.GetMapKeys()["k"] = List(ints...)
 	hugeMap := Map()
 	hugeObject := Object("Huge")
 	for i := 0; i < 200000; i++ {
 		name := fmt.Sprintf("k%06d", i)
-		hugeMap.Map[name] = Int(int64(i))
+		hugeMap.Coll.GetMap()[name] = Int(int64(i))
 		hugeObject.Fields[name] = Int(int64(i))
 	}
 	deep := Int(1)
@@ -323,9 +323,9 @@ func queriedRecordForText(fields, names []string) Value {
 	selection := Map()
 	for _, name := range names {
 		key := mapKey(String(name))
-		selection.Map[key] = Bool(true)
-		selection.MapKeys[key] = String(name)
-		selection.MapOrder = append(selection.MapOrder, key)
+		selection.Coll.GetMap()[key] = Bool(true)
+		selection.Coll.GetMapKeys()[key] = String(name)
+		selection.SetMapOrder(append(selection.Coll.GetMapOrder(), key))
 	}
 	record.Fields[sobjectQueriedFieldsField] = selection
 	return record

@@ -19,14 +19,14 @@ func (vm *VM) capturedLegacyStandardEventPublish(args []Value) bool {
 		return false
 	}
 	input := args[0]
-	if input.Kind != ValueList || len(input.List) != 1 {
+	if input.Kind != ValueList || len(input.Coll.GetList()) != 1 {
 		return false
 	}
 	element, ok := collectionElementType(runtimeObjectType(input))
 	if !ok || !strings.EqualFold(element, "SObject") {
 		return false
 	}
-	record := input.List[0]
+	record := input.Coll.GetList()[0]
 	if record.Kind != ValueObject || record.classInstance || record.projectClass || !strings.EqualFold(record.Type, "BatchApexErrorEvent") {
 		return false
 	}

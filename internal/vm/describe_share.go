@@ -159,7 +159,7 @@ func (vm *VM) sharedFieldMap(c *describeShareCache, key describeShareFieldMapKey
 	entry.mu.Lock()
 	defer entry.mu.Unlock()
 	if !entry.built {
-		entry.fields = build()
+		entry.fields = keepMapInCache(build())
 		entry.built = true
 	}
 	if identity := describeFieldMapIdentity(entry.fields); identity != 0 {
@@ -172,10 +172,10 @@ func (vm *VM) sharedFieldMap(c *describeShareCache, key describeShareFieldMapKey
 }
 
 func describeFieldMapIdentity(fields Value) uintptr {
-	if fields.Map == nil {
+	if fields.Coll.GetMap() == nil {
 		return 0
 	}
-	return reflect.ValueOf(fields.Map).Pointer()
+	return reflect.ValueOf(fields.Coll.GetMap()).Pointer()
 }
 
 // privateDescribeFieldMap returns the map behind a describe wrapper (any
@@ -202,7 +202,7 @@ func (vm *VM) privateDescribeFieldMap(owner Value) (Value, bool) {
 		}
 		mapField = built
 	}
-	if current := mapField.currentFieldMapHolder(); !sameMapIdentity(current.Map, mapField.Map) {
+	if current := mapField.currentFieldMapHolder(); !sameMapIdentity(current.Coll.GetMap(), mapField.Coll.GetMap()) {
 		owner.Fields["map"] = current
 		return current, true
 	}
@@ -230,7 +230,7 @@ func (vm *VM) privateDescribeFieldMap(owner Value) (Value, bool) {
 func copySharedDescribeFieldMap(shared Value) Value {
 	out := shared
 	out.Ref = newValueRef()
-	tokens := make(map[uintptr]Value, len(shared.Map)/2+1)
+	tokens := make(map[uintptr]Value, len(shared.Coll.GetMap())/2+1)
 	copyToken := func(token Value) Value {
 		if token.Kind != ValueObject || token.Fields == nil {
 			return token
@@ -245,14 +245,14 @@ func copySharedDescribeFieldMap(shared Value) Value {
 		tokens[identity] = copied
 		return copied
 	}
-	out.Map = make(map[string]Value, len(shared.Map))
-	for key, token := range shared.Map {
-		out.Map[key] = copyToken(token)
+	out.SetMap(make(map[string]Value, len(shared.Coll.GetMap())))
+	for key, token := range shared.Coll.GetMap() {
+		out.Coll.GetMap()[key] = copyToken(token)
 	}
-	out.MapKeys = make(map[string]Value, len(shared.MapKeys))
-	for key, value := range shared.MapKeys {
-		out.MapKeys[key] = value
+	out.SetMapKeys(make(map[string]Value, len(shared.Coll.GetMapKeys())))
+	for key, value := range shared.Coll.GetMapKeys() {
+		out.Coll.GetMapKeys()[key] = value
 	}
-	out.MapOrder = append([]string(nil), shared.MapOrder...)
+	out.SetMapOrder(append([]string(nil), shared.Coll.GetMapOrder()...))
 	return out
 }

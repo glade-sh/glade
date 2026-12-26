@@ -49,22 +49,25 @@ func TestExternalUserCaseSharingUnspecifiedShape(t *testing.T) {
 				root := t.TempDir()
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
 				copyTree(t, filepath.Join(base, "project", "force-app"), filepath.Join(root, "force-app"), api)
-				// With neither a declared scratch shape nor an internal model,
-				// the earlier behavior uses the internal default.
-				want := "11/11/1,1"
-				if variant != "omitted" {
+				// A project that declares neither a scratch shape nor a model
+				// gets the external default of every new org, Private
+				// (external_sharing/org.tsv XfModelsTest).
+				rows := variant
+				if variant == "omitted" {
+					rows = "default"
+				} else {
 					caseMetadata := filepath.Join("objects", "Case", "Case.object-meta.xml")
 					copyTree(t, filepath.Join(base, variant, caseMetadata), filepath.Join(root, "force-app/main/default", caseMetadata), api)
-					want = ""
-					for _, row := range readNativeTSV(t, filepath.Join(base, variant, "org.tsv")) {
-						if row["api"] == api && row["id"] == "PclCcTest" {
-							_, observation, _ := strings.Cut(row["outcome"], "Assertion Failed: ")
-							want = caseVisibility(observation)
-						}
+				}
+				want := ""
+				for _, row := range readNativeTSV(t, filepath.Join(base, rows, "org.tsv")) {
+					if row["api"] == api && row["id"] == "PclCcTest" {
+						_, observation, _ := strings.Cut(row["outcome"], "Assertion Failed: ")
+						want = caseVisibility(observation)
 					}
-					if want == "" {
-						t.Fatalf("missing public Case native row for %s", api)
-					}
+				}
+				if want == "" {
+					t.Fatalf("missing Case native row for %s", api)
 				}
 				run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"PclCcTest"}, SelectedMethod: "run", NoDiskCache: true, Parallelism: 1})
 				if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Problem == nil {

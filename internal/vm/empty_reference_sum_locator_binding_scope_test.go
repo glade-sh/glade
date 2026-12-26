@@ -63,7 +63,7 @@ return new Set<Id>{'001000000000099'};
 				}
 				// Only the first read of the changing getter sees an empty set.
 				value, err := machine.lookup("parents")
-				if err != nil || value.Kind != ValueSet || len(value.Set) != 1 {
+				if err != nil || value.Kind != ValueSet || len(value.Coll.GetSet()) != 1 {
 					t.Fatalf("getter lookup after the refusal: value=%v, err=%v", value, err)
 				}
 			})
@@ -99,7 +99,7 @@ func TestEmptyReferenceSumLocatorRejectsStaticSources(t *testing.T) {
 				_, err := machine.databaseQueryHandle(String(emptyReferenceSumBindingScopeQuery(name)), Null, Null, false, &Result{})
 				assertEmptyReferenceSumBindingScopeRejection(t, err)
 				value, err := machine.lookup(name)
-				if err != nil || value.Kind != ValueSet || len(value.Set) != 0 {
+				if err != nil || value.Kind != ValueSet || len(value.Coll.GetSet()) != 0 {
 					t.Fatalf("ordinary static lookup: value=%v, err=%v", value, err)
 				}
 			})

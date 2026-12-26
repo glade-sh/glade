@@ -44,7 +44,7 @@ func TestAggregateSharingUsesVisibleInputsAndHelperSource(t *testing.T) {
 							t.Fatal(err)
 						}
 						total := float64(0)
-						for _, row := range value.List {
+						for _, row := range value.Coll.GetList() {
 							n := row.Fields["amount"]
 							if shape == "flat" {
 								n = row.Fields["Amount__c"]
@@ -70,8 +70,8 @@ func TestAggregateSharingUsesVisibleInputsAndHelperSource(t *testing.T) {
 							if want == 10 {
 								wantRows = 1
 							}
-							if len(value.List) != wantRows {
-								t.Fatalf("groups=%d want=%d", len(value.List), wantRows)
+							if len(value.Coll.GetList()) != wantRows {
+								t.Fatalf("groups=%d want=%d", len(value.Coll.GetList()), wantRows)
 							}
 						}
 					})
@@ -109,11 +109,11 @@ func TestAggregateSharingWithNoVisibleInputs(t *testing.T) {
 				t.Fatal(err)
 			}
 			if grouped {
-				if len(value.List) != 0 {
-					t.Fatalf("empty groups=%d want=0", len(value.List))
+				if len(value.Coll.GetList()) != 0 {
+					t.Fatalf("empty groups=%d want=0", len(value.Coll.GetList()))
 				}
-			} else if len(value.List) != 1 || value.List[0].Fields["amount"].Kind != ValueNull {
-				t.Fatalf("empty SUM rows=%d want=1 with null amount", len(value.List))
+			} else if len(value.Coll.GetList()) != 1 || value.Coll.GetList()[0].Fields["amount"].Kind != ValueNull {
+				t.Fatalf("empty SUM rows=%d want=1 with null amount", len(value.Coll.GetList()))
 			}
 		})
 	}
@@ -140,8 +140,8 @@ func TestAggregateSharingKeepsSourceAndActorCachesSeparate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(value.List) != 1 || value.List[0].Fields["amount"].Decimal != actor.amount {
-			t.Errorf("actor=%s SUM rows=%d want amount=%g", actor.id, len(value.List), actor.amount)
+		if len(value.Coll.GetList()) != 1 || value.Coll.GetList()[0].Fields["amount"].Decimal != actor.amount {
+			t.Errorf("actor=%s SUM rows=%d want amount=%g", actor.id, len(value.Coll.GetList()), actor.amount)
 		}
 		if len(machine.Org.Objects["Widget__c"].Records) != 2 {
 			t.Fatal("sharing changed the source records")
@@ -174,8 +174,8 @@ func TestAggregateSharingIgnoresHiddenIndexEntries(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(result.List) != 1 || result.List[0].Fields["Name"].Text != "Other" {
-				t.Fatalf("expected only the visible indexed row Other, got %v", result.List)
+			if len(result.Coll.GetList()) != 1 || result.Coll.GetList()[0].Fields["Name"].Text != "Other" {
+				t.Fatalf("expected only the visible indexed row Other, got %v", result.Coll.GetList())
 			}
 		})
 	}

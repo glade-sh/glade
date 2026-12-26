@@ -7,9 +7,9 @@ func TestAliasContainmentCacheInvalidatesAncestorNegativeAfterNestedTypedMutatio
 	target := Map()
 	target.Type = "Map<String,String>"
 	beforeKey := mapKey(String("before"))
-	target.Map[beforeKey] = String("before")
-	target.MapKeys[beforeKey] = String("before")
-	target.MapOrder = []string{beforeKey}
+	target.Coll.GetMap()[beforeKey] = String("before")
+	target.Coll.GetMapKeys()[beforeKey] = String("before")
+	target.SetMapOrder([]string{beforeKey})
 	child := testTypedList("List<Object>", String("before"))
 	root := testTypedList("List<Object>", child)
 	machine.Globals["root"] = root
@@ -19,27 +19,27 @@ func TestAliasContainmentCacheInvalidatesAncestorNegativeAfterNestedTypedMutatio
 	}
 
 	updatedChild := child
-	updatedChild.List = append(append([]Value(nil), child.List...), target)
+	updatedChild.SetList(append(append([]Value(nil), child.Coll.GetList()...), target))
 	machine.propagateCollectionMutation(child, updatedChild)
 	if !machine.valueContainsAliasRefCached(machine.Globals["root"], snapshotAlias(target), make(map[uint64]bool)) {
 		t.Fatal("root did not contain target after nested typed mutation")
 	}
 
 	updatedTarget := target
-	updatedTarget.Map = cloneValueMapForContainmentTest(target.Map)
-	updatedTarget.MapKeys = cloneValueMapForContainmentTest(target.MapKeys)
+	updatedTarget.SetMap(cloneValueMapForContainmentTest(target.Coll.GetMap()))
+	updatedTarget.SetMapKeys(cloneValueMapForContainmentTest(target.Coll.GetMapKeys()))
 	afterKey := mapKey(String("after"))
-	updatedTarget.Map[afterKey] = String("after")
-	updatedTarget.MapKeys[afterKey] = String("after")
-	updatedTarget.MapOrder = append(append([]string(nil), target.MapOrder...), afterKey)
+	updatedTarget.Coll.GetMap()[afterKey] = String("after")
+	updatedTarget.Coll.GetMapKeys()[afterKey] = String("after")
+	updatedTarget.SetMapOrder(append(append([]string(nil), target.Coll.GetMapOrder()...), afterKey))
 	machine.propagateAliasSnapshotToScope(machine.Globals, snapshotAlias(target), updatedTarget)
 
 	gotRoot := machine.Globals["root"]
-	if len(gotRoot.List) != 1 || len(gotRoot.List[0].List) != 2 {
+	if len(gotRoot.Coll.GetList()) != 1 || len(gotRoot.Coll.GetList()[0].Coll.GetList()) != 2 {
 		t.Fatalf("root after propagation = %#v", gotRoot)
 	}
-	got := gotRoot.List[0].List[1]
-	if got.Map[afterKey].Text != "after" {
+	got := gotRoot.Coll.GetList()[0].Coll.GetList()[1]
+	if got.Coll.GetMap()[afterKey].Text != "after" {
 		t.Fatalf("nested target = %#v, want propagated update after cache invalidation", got)
 	}
 }
@@ -50,7 +50,7 @@ func TestAliasContainmentCacheRetainsOneEntryPerStablePairAcrossMutations(t *tes
 	target.Type = "Map<String,String>"
 	root := testTypedList("List<Object>", String("absent"))
 	for range 11 {
-		root.List = append(root.List, String("absent"))
+		root.SetList(append(root.Coll.GetList(), String("absent")))
 	}
 	previous := snapshotAlias(target)
 	seen := make(map[uint64]bool)
@@ -77,9 +77,9 @@ func TestAliasContainmentCacheInvalidatesTypedRootsAfterObjectFieldMutation(t *t
 	mapRoot := Map()
 	mapRoot.Type = "Map<String,Object>"
 	rootKey := mapKey(String("holder"))
-	mapRoot.Map[rootKey] = holder
-	mapRoot.MapKeys[rootKey] = String("holder")
-	mapRoot.MapOrder = []string{rootKey}
+	mapRoot.Coll.GetMap()[rootKey] = holder
+	mapRoot.Coll.GetMapKeys()[rootKey] = String("holder")
+	mapRoot.SetMapOrder([]string{rootKey})
 	machine.Globals["listRoot"] = listRoot
 	machine.Globals["mapRoot"] = mapRoot
 
@@ -92,15 +92,15 @@ func TestAliasContainmentCacheInvalidatesTypedRootsAfterObjectFieldMutation(t *t
 
 	machine.setObjectFieldValue(&holder, "Nested", target)
 	updated := target
-	updated.List = append(append([]Value(nil), target.List...), String("after"))
+	updated.SetList(append(append([]Value(nil), target.Coll.GetList()...), String("after")))
 	machine.propagateAliasSnapshotToScope(machine.Globals, previous, updated)
 
-	gotList := machine.Globals["listRoot"].List[0].Fields["Nested"]
-	if len(gotList.List) != 2 || gotList.List[1].Text != "after" {
+	gotList := machine.Globals["listRoot"].Coll.GetList()[0].Fields["Nested"]
+	if len(gotList.Coll.GetList()) != 2 || gotList.Coll.GetList()[1].Text != "after" {
 		t.Fatalf("List<Object> nested alias = %#v, want propagated update", gotList)
 	}
-	gotMap := machine.Globals["mapRoot"].Map[rootKey].Fields["Nested"]
-	if len(gotMap.List) != 2 || gotMap.List[1].Text != "after" {
+	gotMap := machine.Globals["mapRoot"].Coll.GetMap()[rootKey].Fields["Nested"]
+	if len(gotMap.Coll.GetList()) != 2 || gotMap.Coll.GetList()[1].Text != "after" {
 		t.Fatalf("Map<String,Object> nested alias = %#v, want propagated update", gotMap)
 	}
 }
@@ -118,11 +118,11 @@ func TestAliasContainmentCacheInvalidatesTypedRootAfterSObjectFieldMutation(t *t
 
 	machine.setExplicitSObjectFieldValue(&record, "Contact__r", target)
 	updated := target
-	updated.List = append(append([]Value(nil), target.List...), String("after"))
+	updated.SetList(append(append([]Value(nil), target.Coll.GetList()...), String("after")))
 	machine.propagateAliasSnapshotToScope(machine.Globals, previous, updated)
 
-	got := machine.Globals["root"].List[0].Fields["Contact__r"]
-	if len(got.List) != 2 || got.List[1].Text != "after" {
+	got := machine.Globals["root"].Coll.GetList()[0].Fields["Contact__r"]
+	if len(got.Coll.GetList()) != 2 || got.Coll.GetList()[1].Text != "after" {
 		t.Fatalf("SObject nested alias = %#v, want propagated update", got)
 	}
 }
@@ -134,9 +134,9 @@ func TestAliasContainmentCacheInvalidatesTypedRootAfterGeneratedPlatformFieldMut
 	root := Map()
 	root.Type = "Map<String,Object>"
 	rootKey := mapKey(String("holder"))
-	root.Map[rootKey] = holder
-	root.MapKeys[rootKey] = String("holder")
-	root.MapOrder = []string{rootKey}
+	root.Coll.GetMap()[rootKey] = holder
+	root.Coll.GetMapKeys()[rootKey] = String("holder")
+	root.SetMapOrder([]string{rootKey})
 	machine.Globals["root"] = root
 	previous := snapshotAlias(target)
 	if machine.valueContainsAliasRefCached(root, previous, make(map[uint64]bool)) {
@@ -147,11 +147,11 @@ func TestAliasContainmentCacheInvalidatesTypedRootAfterGeneratedPlatformFieldMut
 		t.Fatal(err)
 	}
 	updated := target
-	updated.List = append(append([]Value(nil), target.List...), String("after"))
+	updated.SetList(append(append([]Value(nil), target.Coll.GetList()...), String("after")))
 	machine.propagateAliasSnapshotToScope(machine.Globals, previous, updated)
 
-	got := machine.Globals["root"].Map[rootKey].Fields["value"]
-	if len(got.List) != 2 || got.List[1].Text != "after" {
+	got := machine.Globals["root"].Coll.GetMap()[rootKey].Fields["value"]
+	if len(got.Coll.GetList()) != 2 || got.Coll.GetList()[1].Text != "after" {
 		t.Fatalf("generated-platform nested alias = %#v, want propagated update", got)
 	}
 }
@@ -176,11 +176,11 @@ func TestAliasContainmentCacheInvalidatesTypedRootAfterGeneratedPlatformSetter(t
 	machine.generatedPlatformMethodDefaultReturn(method, holder, []Value{target})
 
 	updated := target
-	updated.List = append(append([]Value(nil), target.List...), String("after"))
+	updated.SetList(append(append([]Value(nil), target.Coll.GetList()...), String("after")))
 	machine.propagateAliasSnapshotToScope(machine.Globals, previous, updated)
 
-	got := machine.Globals["root"].List[0].Fields["value"]
-	if len(got.List) != 2 || got.List[1].Text != "after" {
+	got := machine.Globals["root"].Coll.GetList()[0].Fields["value"]
+	if len(got.Coll.GetList()) != 2 || got.Coll.GetList()[1].Text != "after" {
 		t.Fatalf("generated setter nested alias = %#v, want propagated update", got)
 	}
 }
@@ -215,17 +215,17 @@ func TestAliasContainmentCacheInvalidatesTypedRootAfterPassivePlatformMutation(t
 			}
 
 			updated := target
-			updated.List = append(append([]Value(nil), target.List...), String("after"))
+			updated.SetList(append(append([]Value(nil), target.Coll.GetList()...), String("after")))
 			machine.propagateAliasSnapshotToScope(machine.Globals, previous, updated)
 
-			got := machine.Globals["root"].List[0].Fields[test.nestedField]
+			got := machine.Globals["root"].Coll.GetList()[0].Fields[test.nestedField]
 			if test.method == "addChild" {
-				if len(got.List) != 1 {
+				if len(got.Coll.GetList()) != 1 {
 					t.Fatalf("passive adder field = %#v, want one nested item", got)
 				}
-				got = got.List[0]
+				got = got.Coll.GetList()[0]
 			}
-			if len(got.List) != 2 || got.List[1].Text != "after" {
+			if len(got.Coll.GetList()) != 2 || got.Coll.GetList()[1].Text != "after" {
 				t.Fatalf("passive %s nested alias = %#v, want propagated update", test.name, got)
 			}
 		})
@@ -266,7 +266,7 @@ func TestAliasContainmentCacheBoundsDistinctPairsWithoutMutation(t *testing.T) {
 	machine := New(nil)
 	root := testTypedList("List<String>", String("absent"))
 	for range 11 {
-		root.List = append(root.List, String("absent"))
+		root.SetList(append(root.Coll.GetList(), String("absent")))
 	}
 	seen := make(map[uint64]bool)
 	for range 20_000 {

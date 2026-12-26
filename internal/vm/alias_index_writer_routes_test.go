@@ -16,14 +16,14 @@ func TestFlatObjectAliasIndexFreeCoercionRoutesPreserveObjects(t *testing.T) {
 		{"FreeAssignableList", coerceAssignable},
 		{"FreeAssignableQueryRecords", func(target string, rows Value) (Value, error) {
 			wrapper := Map()
-			wrapper.Map[mapKey(String("records"))] = rows
+			wrapper.Coll.GetMap()[mapKey(String("records"))] = rows
 			return coerceAssignable(target, wrapper)
 		}},
 		{"EnsureAssignable", func(target string, rows Value) (Value, error) {
 			return rows, ensureAssignable(target, rows)
 		}},
 		{"FreeConstructor", func(target string, rows Value) (Value, error) {
-			return constructValue(target, rows.List)
+			return constructValue(target, rows.Coll.GetList())
 		}},
 		{"InstanceDefault", func(target string, rows Value) (Value, error) {
 			return defaultValue(target, rows), nil
@@ -50,16 +50,16 @@ func TestFlatObjectAliasIndexFreeCoercionRoutesPreserveObjects(t *testing.T) {
 					t.Fatal(err)
 				}
 				for resultIndex, list := range []Value{rows, coerced} {
-					if len(list.List) != len(before.List) {
+					if len(list.Coll.GetList()) != len(before.Coll.GetList()) {
 						t.Fatal("coercion changed list length")
 					}
-					for i, item := range list.List {
+					for i, item := range list.Coll.GetList() {
 						clonedDefault := resultIndex == 1 && (route.name == "InstanceDefault" || route.name == "StaticDefault")
-						identityOK := item.Ref == before.List[i].Ref
+						identityOK := item.Ref == before.Coll.GetList()[i].Ref
 						if clonedDefault {
-							identityOK = item.Ref != 0 && item.Ref != before.List[i].Ref && &list.List[0] != &rows.List[0]
+							identityOK = item.Ref != 0 && item.Ref != before.Coll.GetList()[i].Ref && &list.Coll.GetList()[0] != &rows.Coll.GetList()[0]
 						}
-						if item.Kind != ValueObject || !identityOK || !reflect.DeepEqual(item.Fields, before.List[i].Fields) {
+						if item.Kind != ValueObject || !identityOK || !reflect.DeepEqual(item.Fields, before.Coll.GetList()[i].Fields) {
 							t.Fatalf("slot %d changed object identity or fields", i)
 						}
 					}
@@ -73,7 +73,7 @@ func TestFlatObjectAliasIndexFreeCoercionRoutesPreserveObjects(t *testing.T) {
 				if !handled || !changed {
 					t.Fatal("retained index did not handle the alias update")
 				}
-				for i, item := range rows.List {
+				for i, item := range rows.Coll.GetList() {
 					if item.Fields["Name"].Text != "after" {
 						t.Fatalf("duplicate slot %d missed the alias update", i)
 					}
@@ -93,7 +93,7 @@ func TestFlatObjectAliasIndexFreeCoercionScalarRemovalRoute(t *testing.T) {
 	if _, err := coerceAssignable("List<String>", rows); err != nil {
 		t.Fatal(err)
 	}
-	for _, item := range rows.List {
+	for _, item := range rows.Coll.GetList() {
 		if item.Kind != ValueString || item.Ref != 0 || item.Text != "before" {
 			t.Fatal("scalar coercion introduced an object or lost its value")
 		}
@@ -124,7 +124,7 @@ func TestFlatObjectAliasIndexFreeCoercionNestedRouteFallsBack(t *testing.T) {
 	if _, ok := buildFlatObjectAliasIndex(rows, nil); ok {
 		t.Fatal("nested list unexpectedly eligible after coercion")
 	}
-	if got := rows.List[0].List[0]; got.Ref != row.Ref || !reflect.DeepEqual(got.Fields, row.Fields) {
+	if got := rows.Coll.GetList()[0].Coll.GetList()[0]; got.Ref != row.Ref || !reflect.DeepEqual(got.Fields, row.Fields) {
 		t.Fatal("recursive coercion changed nested object identity or fields")
 	}
 }
@@ -137,7 +137,7 @@ func TestFlatObjectAliasIndexDOMAttributeWriterRoutesPreserveObjects(t *testing.
 				node := newDomXmlNode("ELEMENT", "root", "", "")
 				attr := domAttribute("key", "before", "", "")
 				attrs := typedList("List<Dom.XmlAttribute>")
-				attrs.List = append(attrs.List, attr)
+				attrs.SetList(append(attrs.Coll.GetList(), attr))
 				node.Fields["attributes"] = attrs
 				warmAliasMutationIndex(t, machine, attrs)
 				key, _ := flatObjectAliasKey(attrs)
@@ -150,7 +150,7 @@ func TestFlatObjectAliasIndexDOMAttributeWriterRoutesPreserveObjects(t *testing.
 				if err != nil || !handled || !changed {
 					t.Fatalf("attribute write: handled=%v changed=%v err=%v", handled, changed, err)
 				}
-				got := attrs.List[0]
+				got := attrs.Coll.GetList()[0]
 				if got.Ref != attr.Ref || got.Fields["value"].Text != "after" || !flatObjectAliasValueSafe(got, nil) {
 					t.Fatal("attribute replacement changed identity, missed the slot, or introduced nesting")
 				}
@@ -162,7 +162,7 @@ func TestFlatObjectAliasIndexDOMAttributeWriterRoutesPreserveObjects(t *testing.
 				}
 				updated := cloneValuePreserveRefs(got)
 				updated.Fields["value"] = String("propagated")
-				if handled, changed := machine.tryIndexedFlatObjectAliasRoot(attrs, snapshotAlias(attr), updated, nil); !handled || !changed || attrs.List[0].Fields["value"].Text != "propagated" {
+				if handled, changed := machine.tryIndexedFlatObjectAliasRoot(attrs, snapshotAlias(attr), updated, nil); !handled || !changed || attrs.Coll.GetList()[0].Fields["value"].Text != "propagated" {
 					t.Fatal("retained attribute index missed the alias update")
 				}
 			})
@@ -183,7 +183,7 @@ func TestFlatObjectAliasIndexSObjectErrorWriterRoutesInvalidate(t *testing.T) {
 			}
 			addSObjectError(&row, "before", fields, true)
 			errors := row.Fields[sobjectErrorsField]
-			previousRef := errors.List[0].Ref
+			previousRef := errors.Coll.GetList()[0].Ref
 			warmAliasMutationIndex(t, machine, errors)
 			var handled bool
 			var err error
@@ -195,7 +195,7 @@ func TestFlatObjectAliasIndexSObjectErrorWriterRoutesInvalidate(t *testing.T) {
 			if err != nil || !handled {
 				t.Fatalf("addError: handled=%v err=%v", handled, err)
 			}
-			if len(errors.List) != 1 || errors.List[0].Ref == previousRef || errors.List[0].Fields["message"].Text != "after" {
+			if len(errors.Coll.GetList()) != 1 || errors.Coll.GetList()[0].Ref == previousRef || errors.Coll.GetList()[0].Fields["message"].Text != "after" {
 				t.Fatal("test did not replace an existing error through shared list backing")
 			}
 			if len(machine.flatAliasIndex) != 0 || machine.flatAliasIndexSlots != 0 {

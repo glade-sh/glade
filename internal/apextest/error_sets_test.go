@@ -275,6 +275,24 @@ func TestErrorSetsWithoutPositions(t *testing.T) {
 				captured["deploy.tsv:"+strconv.Itoa(i+1)] = []string{errorSetMethod.ReplaceAllString(errorSetHiddenNested.ReplaceAllString(cells[7], "T"), "for: T")}
 			}
 		}
+		// The texts for triggers and the methods they declare, without positions.
+		// Native gives a method of a trigger the answer of the statements.
+		// NATIVE EsT*, EsU* testdata/conformance/trigger-methods/hidden-types.tsv deploy 50.0, 62.0, 67.0, 68.0
+		native := make(map[string]string)
+		for _, file := range []string{"trigger-methods/compile.tsv", "trigger-methods/hidden-types.tsv"} {
+			for _, line := range read(file)[1:] {
+				cells := strings.Split(line, "\t")
+				name := strings.TrimSuffix(cells[0], ".trigger")
+				_, text, _ := strings.Cut(cells[3], " ")
+				text = strings.ReplaceAll(text, name, "NAME")
+				captured["trigger-methods"] = append(captured["trigger-methods"], text)
+				if id, ok := strings.CutPrefix(name, "EsT"); ok {
+					native[id+" "+cells[1]] = strings.Replace(text, "Trigger bodies must not", "Void method must not", 1)
+				} else if id, ok := strings.CutPrefix(name, "EsU"); ok && native[id+" "+cells[1]] != text {
+					t.Errorf("%s %s: native %q, statements %q", name, cells[1], text, native[id+" "+cells[1]])
+				}
+			}
+		}
 		for _, line := range read("dependent_columns/error_sets.tsv")[1:] {
 			cells := strings.Split(line, "\t")
 			if len(cells) != 6 || cells[2]+cells[3] == "" || (cells[3] == "") != (cells[4] == "") {
@@ -285,6 +303,10 @@ func TestErrorSetsWithoutPositions(t *testing.T) {
 				if cells[2+i] != "" && json.Unmarshal([]byte(cells[2+i]), target) != nil {
 					t.Fatalf("invalid row %q", line)
 				}
+			}
+			if cells[4] == "trigger-statements" {
+				// Compared with the statements below.
+				cells[4], native = "", append(native, now...)
 			}
 			for proof := range strings.FieldsSeq(cells[4]) {
 				if len(captured[proof]) == 0 {
@@ -297,7 +319,7 @@ func TestErrorSetsWithoutPositions(t *testing.T) {
 					t.Errorf("%s: no native row in %s has the error %q", cells[5], cells[4], text)
 				}
 			}
-			if cells[2] == "" && cells[3] != "" && (cells[4] != "Ag11RXClsList" || !slices.Equal(now, captured["Ag11RXClsList"])) {
+			if cells[2] == "" && cells[3] != "" && !strings.HasPrefix(cells[5], "EsU") && (cells[4] != "Ag11RXClsList" || !slices.Equal(now, captured["Ag11RXClsList"])) {
 				t.Errorf("%s: new error %q", cells[5], now)
 			}
 			expected := cells[2]
@@ -312,6 +334,29 @@ func TestErrorSetsWithoutPositions(t *testing.T) {
 				for api := range strings.SplitSeq(cells[1], ",") {
 					for name := range strings.FieldsSeq(cells[5]) {
 						want[project+"/"+api+"/"+name] = &row{errors: errors}
+					}
+				}
+			}
+		}
+		for _, project := range []string{"plain", "shadow", "shadowns"} {
+			for _, api := range []string{"50.0", "53.0", "58.0", "62.0", "63.0", "68.0"} {
+				for _, source := range errorSetCases() {
+					id, ok := strings.CutPrefix(source.name, "EsU")
+					if !ok {
+						continue
+					}
+					var statements, method []string
+					if row := want[project+"/"+api+"/EsT"+id]; row != nil {
+						for _, text := range row.errors {
+							text = strings.ReplaceAll(text, `trigger "NAME"`, `method "go"`)
+							statements = append(statements, strings.Replace(text, "Trigger bodies must not", "Void method must not", 1))
+						}
+					}
+					if row := want[project+"/"+api+"/"+source.name]; row != nil {
+						method = row.errors
+					}
+					if !slices.Equal(statements, method) {
+						t.Errorf("%s/%s/%s: rows %q, statements %q", project, api, source.name, method, statements)
 					}
 				}
 			}

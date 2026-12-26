@@ -83,7 +83,7 @@ func TestRecordFieldLoopRepeatedAliases(t *testing.T) {
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
 	}
-	for index, row := range machine.Globals["rows"].List {
+	for index, row := range machine.Globals["rows"].Coll.GetList() {
 		if got := row.Fields["Value"]; got.Kind != ValueString || got.Text != "after" {
 			t.Fatalf("row %d Value = %#v, want after", index, got)
 		}
@@ -143,7 +143,7 @@ func recordFieldLoopFixtureOrder(t testing.TB, count int, mutation string, rever
 	for range count {
 		row := Object("Account")
 		row.Fields["Name"] = String("Synthetic")
-		rows.List = append(rows.List, row)
+		rows.SetList(append(rows.Coll.GetList(), row))
 	}
 	machine.Globals["rows"] = rows
 	return machine, program
@@ -151,7 +151,7 @@ func recordFieldLoopFixtureOrder(t testing.TB, count int, mutation string, rever
 
 func assertRecordFieldLoopRows(t testing.TB, machine *VM, count int) {
 	t.Helper()
-	rows := machine.Globals["rows"].List
+	rows := machine.Globals["rows"].Coll.GetList()
 	if len(rows) != count {
 		t.Fatalf("got %d rows, want %d", len(rows), count)
 	}

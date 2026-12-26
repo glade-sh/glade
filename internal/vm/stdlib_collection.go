@@ -14,7 +14,7 @@ func callListStdlibMember(receiver Value, method string, args []Value) (Value, V
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("List.isEmpty expects 0 arguments")
 		}
-		return Bool(len(receiver.List) == 0), receiver, false, true, nil
+		return Bool(len(receiver.Coll.GetList()) == 0), receiver, false, true, nil
 	case "iterator":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("List.iterator expects 0 arguments")
@@ -30,7 +30,7 @@ func callListStdlibMember(receiver Value, method string, args []Value) (Value, V
 		if objectName := listSObjectTypeName(receiver); objectName != "" {
 			return sObjectTypeToken(objectName), receiver, false, true, nil
 		}
-		if element, ok := collectionElementType(receiver.Type); ok && strings.EqualFold(element, "SObject") && len(receiver.List) == 0 {
+		if element, ok := collectionElementType(receiver.Type); ok && strings.EqualFold(element, "SObject") && len(receiver.Coll.GetList()) == 0 {
 			return Null, receiver, false, true, nil
 		}
 		return Null, receiver, false, true, unsupportedCallError("List.getSObjectType for non-SObject list")
@@ -53,7 +53,7 @@ func mixedGenericSObjectList(receiver Value) bool {
 	}
 	first := ""
 	mixed := false
-	for _, item := range receiver.List {
+	for _, item := range receiver.Coll.GetList() {
 		if item.Kind != ValueObject {
 			continue
 		}
@@ -78,7 +78,7 @@ func callSetStdlibMember(receiver Value, method string, args []Value) (Value, Va
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Set.isEmpty expects 0 arguments")
 		}
-		return Bool(len(receiver.Set) == 0), receiver, false, true, nil
+		return Bool(len(receiver.Coll.GetSet()) == 0), receiver, false, true, nil
 	case "iterator":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Set.iterator expects 0 arguments")
@@ -119,15 +119,15 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Map.isEmpty expects 0 arguments")
 		}
-		return Bool(len(receiver.Map) == 0), receiver, false, true, nil
+		return Bool(len(receiver.Coll.GetMap()) == 0), receiver, false, true, nil
 	case "clear":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Map.clear expects 0 arguments")
 		}
 		vm.heapClear(receiver)
-		clear(receiver.Map)
-		clear(receiver.MapKeys)
-		receiver.MapOrder = nil
+		clear(receiver.Coll.GetMap())
+		clear(receiver.Coll.GetMapKeys())
+		receiver.SetMapOrder(nil)
 		return Null, receiver, true, true, nil
 	case "remove":
 		if len(args) != 1 {
@@ -141,7 +141,7 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 		if foldedKey, ok := caseInsensitiveStringMapStoredKey(receiver, args[0]); ok {
 			key = foldedKey
 		}
-		value, ok := receiver.Map[key]
+		value, ok := receiver.Coll.GetMap()[key]
 		if ok {
 			removedKey := removeMapEntry(&receiver, key)
 			vm.heapChange(receiver, -heapMapEntrySize-heapMapKeySize(removedKey), value, Value{})
@@ -156,10 +156,10 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 			return Null, receiver, false, true, fmt.Errorf("Map.get expects 1 argument")
 		}
 		key := mapKey(args[0])
-		value, ok := receiver.Map[key]
+		value, ok := receiver.Coll.GetMap()[key]
 		if !ok {
 			if foldedKey, found := caseInsensitiveStringMapStoredKey(receiver, args[0]); found {
-				value, ok = receiver.Map[foldedKey]
+				value, ok = receiver.Coll.GetMap()[foldedKey]
 			}
 		}
 		if !ok || value.Kind == ValueNull && value.Type == "" {
@@ -174,10 +174,10 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 			return Null, receiver, false, true, fmt.Errorf("Map.containsKey expects 1 argument")
 		}
 		key := mapKey(args[0])
-		_, ok := receiver.Map[key]
+		_, ok := receiver.Coll.GetMap()[key]
 		if !ok {
 			if foldedKey, found := caseInsensitiveStringMapStoredKey(receiver, args[0]); found {
-				_, ok = receiver.Map[foldedKey]
+				_, ok = receiver.Coll.GetMap()[foldedKey]
 			}
 		}
 		return Bool(ok), receiver, false, true, nil
@@ -185,7 +185,7 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 		if len(args) != 1 {
 			return Null, receiver, false, true, fmt.Errorf("Map.containsValue expects 1 argument")
 		}
-		for _, value := range receiver.Map {
+		for _, value := range receiver.Coll.GetMap() {
 			if value.Equal(args[0]) {
 				return Bool(true), receiver, false, true, nil
 			}
@@ -197,6 +197,10 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 		}
 		if objectName := mapSObjectTypeName(receiver); objectName != "" {
 			return sObjectTypeToken(objectName), receiver, false, true, nil
+		}
+		if _, valueType, ok := mapTypeArgs(receiver.Type); ok && strings.EqualFold(valueType, "SObject") {
+			// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccPrintTest.objectType istest 50.0, 62.0, 67.0, 68.0
+			return Null, receiver, false, true, newExceptionError("System.TypeException", "Operation only applies to concrete SObject value map types: SObject")
 		}
 		return Null, receiver, false, true, newExceptionError("System.TypeException", "Map.getSObjectType requires a concrete SObject value type")
 	default:
@@ -230,7 +234,7 @@ func (vm *VM) removeHeapSetSlots(owner Value, removed []int) {
 		return
 	}
 	for _, i := range removed {
-		vm.heapChange(owner, -heapSlotSize, owner.Set[i], Value{})
+		vm.heapChange(owner, -heapSlotSize, owner.Coll.GetSet()[i], Value{})
 	}
 }
 
@@ -238,8 +242,8 @@ func (vm *VM) removeHeapSetSlots(owner Value, removed []int) {
 // describe the same Apex entry.
 func (vm *VM) setHeapMapEntry(owner Value, key string, item Value) (Value, bool) {
 	vm.noteHeapStaticWrite(owner)
-	previous, exists := owner.Map[key]
-	owner.Map[key] = item
+	previous, exists := owner.Coll.GetMap()[key]
+	owner.Coll.GetMap()[key] = item
 	if vm.heapAccount == nil {
 		if vm.hb.valid {
 			structural := 0
@@ -260,8 +264,8 @@ func (vm *VM) setHeapMapEntry(owner Value, key string, item Value) (Value, bool)
 }
 
 func (vm *VM) deleteHeapMapEntry(owner Value, key string) {
-	if previous, exists := owner.Map[key]; exists {
-		delete(owner.Map, key)
+	if previous, exists := owner.Coll.GetMap()[key]; exists {
+		delete(owner.Coll.GetMap(), key)
 		vm.heapChange(owner, -heapMapEntrySize-heapMapKeySize(key), previous, Value{})
 	}
 }
@@ -271,8 +275,8 @@ func (vm *VM) deleteHeapMapEntry(owner Value, key string) {
 // that disappears after compaction; its encoded bytes leave the heap.
 func removeMapEntry(receiver *Value, key string) string {
 	removedKey := key
-	delete(receiver.Map, key)
-	delete(receiver.MapKeys, key)
+	delete(receiver.Coll.GetMap(), key)
+	delete(receiver.Coll.GetMapKeys(), key)
 	// Only later entries in this collision bucket can move. Other buckets
 	// retain both their storage slots and their positions in MapOrder.
 	var moved map[string]string
@@ -284,16 +288,16 @@ func removeMapEntry(receiver *Value, key string) string {
 		gap := key
 		for slot++; ; slot++ {
 			next := base + mapHashCollisionSuffix + strconv.Itoa(slot)
-			item, exists := receiver.Map[next]
+			item, exists := receiver.Coll.GetMap()[next]
 			if !exists {
 				break
 			}
-			receiver.Map[gap] = item
-			if stored, ok := receiver.MapKeys[next]; ok {
-				receiver.MapKeys[gap] = stored
+			receiver.Coll.GetMap()[gap] = item
+			if stored, ok := receiver.Coll.GetMapKeys()[next]; ok {
+				receiver.Coll.GetMapKeys()[gap] = stored
 			}
-			delete(receiver.Map, next)
-			delete(receiver.MapKeys, next)
+			delete(receiver.Coll.GetMap(), next)
+			delete(receiver.Coll.GetMapKeys(), next)
 			if moved == nil {
 				moved = make(map[string]string)
 			}
@@ -302,10 +306,10 @@ func removeMapEntry(receiver *Value, key string) string {
 			removedKey = next
 		}
 	}
-	if len(receiver.MapOrder) != 0 {
-		order := make([]string, 0, len(receiver.MapOrder)-1)
+	if len(receiver.Coll.GetMapOrder()) != 0 {
+		order := make([]string, 0, len(receiver.Coll.GetMapOrder())-1)
 		// Copy surviving runs into a fresh slice so aliases keep their order.
-		remaining := receiver.MapOrder
+		remaining := receiver.Coll.GetMapOrder()
 		for {
 			at := slices.Index(remaining, key)
 			if at < 0 {
@@ -322,7 +326,7 @@ func removeMapEntry(receiver *Value, key string) string {
 				}
 			}
 		}
-		receiver.MapOrder = order
+		receiver.SetMapOrder(order)
 	}
 	return removedKey
 }

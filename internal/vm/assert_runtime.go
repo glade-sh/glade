@@ -40,11 +40,12 @@ func (vm *VM) assertionEqualsWithSeen(left, right Value, result *Result, seen ma
 		return leftText == rightText, nil
 	}
 	if left.Kind == ValueList && right.Kind == ValueList {
-		if len(left.List) != len(right.List) {
+		lefts, rights := left.Coll.GetList(), right.Coll.GetList() // See apexEquals.
+		if len(lefts) != len(rights) {
 			return false, nil
 		}
-		for i := range left.List {
-			equal, err := vm.assertionCollectionElementEquals(left.List[i], right.List[i], result, seen)
+		for i := range lefts {
+			equal, err := vm.assertionCollectionElementEquals(lefts[i], rights[i], result, seen)
 			if err != nil || !equal {
 				return equal, err
 			}
@@ -52,16 +53,16 @@ func (vm *VM) assertionEqualsWithSeen(left, right Value, result *Result, seen ma
 		return true, nil
 	}
 	if left.Kind == ValueMap && right.Kind == ValueMap {
-		if len(left.Map) != len(right.Map) {
+		if len(left.Coll.GetMap()) != len(right.Coll.GetMap()) {
 			return false, nil
 		}
 		for _, raw := range orderedValueMapKeys(left) {
-			leftValue := left.Map[raw]
+			leftValue := left.Coll.GetMap()[raw]
 			key, err := vm.resolvedMapLookupKey(right, mapStoredKey(left, raw))
 			if err != nil {
 				return false, err
 			}
-			rightValue, ok := right.Map[key]
+			rightValue, ok := right.Coll.GetMap()[key]
 			if !ok {
 				return false, nil
 			}

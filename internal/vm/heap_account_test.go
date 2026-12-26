@@ -13,8 +13,8 @@ func TestHeapAccountReleasesLastReachableEdge(t *testing.T) {
 	payload := String(strings.Repeat("x", 2048))
 	row, children := Object("Record"), Map()
 	row.Fields["child"] = children
-	children.Map["string:cycle"] = row
-	children.Map["string:payload"] = payload
+	children.Coll.GetMap()["string:cycle"] = row
+	children.Coll.GetMap()["string:payload"] = payload
 	m.Globals["row"] = row
 	m.Globals["another"] = row
 	m.Globals["prefix"] = String(payload.Text[:5])
@@ -131,8 +131,8 @@ Boolean after = true;`)
 			}
 			var fault *RuntimeError
 			if !errors.As(runErr, &fault) || fault.Message != fmt.Sprintf("Too many heapSize: %d out of %d", tc.cap+heapSlotSize, tc.cap) ||
-				len(m.Globals["held"].List) != 2 || m.Globals["after"].Kind != "" {
-				t.Fatalf("first crossing: %v, retained slots %d", runErr, len(m.Globals["held"].List))
+				len(m.Globals["held"].Coll.GetList()) != 2 || m.Globals["after"].Kind != "" {
+				t.Fatalf("first crossing: %v, retained slots %d", runErr, len(m.Globals["held"].Coll.GetList()))
 			}
 		})
 	}
@@ -140,8 +140,8 @@ Boolean after = true;`)
 
 func TestHeapAccountSplitAndOverlappingViews(t *testing.T) {
 	left, right := Map(), Map()
-	left.Map["integer:1"] = Int(2)
-	right.Map = left.Map
+	left.Coll.GetMap()["integer:1"] = Int(2)
+	right.SetMap(left.Coll.GetMap())
 	items := []Value{Int(1), Int(2), Int(3)}
 	first := List(items[:2]...)
 	second := List(items[1:]...)
@@ -178,12 +178,12 @@ func TestHeapAccountWriteThroughUnboundView(t *testing.T) {
 		t.Fatal("could not account for the active list")
 	}
 	finish := m.observeHeapSliceWrite(view)
-	view.List = append(view.List, String("new text from another view"))
+	view.SetList(append(view.Coll.GetList(), String("new text from another view")))
 	want, _ := m.sampleHeapSizeFromRoots(nil, false)
 	if got := m.sampleHeapSize(); got != want {
 		t.Fatalf("sample before receiver writeback = %d, want %d", got, want)
 	}
-	finish(view.List)
+	finish(view.Coll.GetList())
 	if m.heapAccount != nil {
 		t.Fatal("the append through the empty view overwrote an accounted slot")
 	}

@@ -54,7 +54,7 @@ func (vm *VM) invalidateNestedReceiverCache(ref uint64, updated ...Value) {
 		if value.Kind != ValueMap {
 			continue
 		}
-		for _, backing := range []map[string]Value{value.Map, value.MapKeys} {
+		for _, backing := range []map[string]Value{value.Coll.GetMap(), value.Coll.GetMapKeys()} {
 			if backing == nil {
 				continue
 			}

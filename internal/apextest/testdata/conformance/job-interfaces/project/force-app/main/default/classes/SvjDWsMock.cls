@@ -1,0 +1,1 @@
+public virtual class SvjDWsMock implements Schedulable, WebServiceMock { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual void doInvoke(Object a, Object b, Map<String, Object> m, String c, String d, String e, String f, String g, String h) { }  }

@@ -199,8 +199,8 @@ func checkRunHierarchyOrgDefaultsBySourceVersion(t *testing.T, legacyAPI string)
 			t.Fatal(err)
 		}
 		method := machine.Methods[class+"."+name]
-		if method.SavedAPIVersion != legacyAPI || method.APIVersion != "50.0" || method.Program.APIVersion != "20.0" {
-			t.Fatalf("saved API %q, method API %q, program API %q; want %q, 50.0, 20.0",
+		if method.SavedAPIVersion != legacyAPI || method.APIVersion != "50.0" || method.Program.APIVersion != "50.0" {
+			t.Fatalf("saved API %q, method API %q, program API %q; want %q, 50.0, 50.0",
 				method.SavedAPIVersion, method.APIVersion, method.Program.APIVersion, legacyAPI)
 		}
 	})

@@ -37,9 +37,9 @@ func TestInvocableFlowGuardedChildDependenciesPreserveRoutes(t *testing.T) {
 				action.Fields["name"] = String(parent.Name)
 				invocation := Map()
 				key := mapKey(String("executeChild"))
-				invocation.Map[key], invocation.MapKeys[key] = Bool(false), String("executeChild")
+				invocation.Coll.GetMap()[key], invocation.Coll.GetMapKeys()[key] = Bool(false), String("executeChild")
 				output, success, err := machine.invokeInvocableFlowAction(action, invocation, &Result{})
-				if err != nil || !success || output.Map[mapKey(String("outcome"))].Text != "kept" {
+				if err != nil || !success || output.Coll.GetMap()[mapKey(String("outcome"))].Text != "kept" {
 					t.Fatalf("untaken %s child changed the base route: success=%v output=%v error=%v", shape, success, output, err)
 				}
 			})

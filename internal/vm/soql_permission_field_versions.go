@@ -169,7 +169,7 @@ func (vm *VM) describedUserColumn(schema storage.ObjectDefinition, namespace, na
 	definition := vm.describePreparedDefinition("User", schema)
 	if at < 0 {
 		described := vm.describeSObjectFieldMap("User", definition)
-		if _, listed := described.Map[mapKey(String(strings.ToLower(name)))]; !listed {
+		if _, listed := described.Coll.GetMap()[mapKey(String(strings.ToLower(name)))]; !listed {
 			return "", storage.Field{}, false
 		}
 	}

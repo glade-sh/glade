@@ -135,8 +135,8 @@ func threatFeedbackNamePointingIndex(t *testing.T, fixture, scratch, api string)
 	})
 }
 
-// No row covers a call chain that mixes source APIs, a source API outside
-// 50.0 to 68.0, an org with features, or a namespaced project (every capture
+// No row covers a call chain that mixes source APIs, anonymous Apex sent
+// below 50.0, an org with features, or a namespaced project (every capture
 // ran without a namespace). Those keep the merge-base value, false. The
 // uniform cells repeat native rows as controls.
 func TestThreatFeedbackUserNamePointingBoundaryPins(t *testing.T) {
@@ -152,13 +152,14 @@ func TestThreatFeedbackUserNamePointingBoundaryPins(t *testing.T) {
 	}{
 		// NATIVE threat_feedback_user_name_pointing/org.tsv:40,58 istest 50,68 (withoutSharingHelper).
 		{"uniform-50", "direct", "50.0", "50.0", "50.0", threatFeedbackPlainDeveloper, "", "FLAG true"},
+		// Saved at 49.0, they run at 50.0 (docs/RELEASE_POLICY.md).
+		{"uniform-49", "direct", "49.0", "49.0", "49.0", threatFeedbackPlainDeveloper, "", "FLAG true"},
 		{"uniform-68", "direct", "68.0", "68.0", "68.0", threatFeedbackPlainDeveloper, "", "FLAG true"},
 		{"uniform-relay-60", "relay", "60.0", "60.0", "60.0", threatFeedbackPlainDeveloper, "", "FLAG true"},
 		// Merge-base pins.
 		{"test-68-helper-60", "direct", "68.0", "68.0", "60.0", threatFeedbackPlainDeveloper, "", "FLAG false"},
 		{"test-60-helper-68", "direct", "60.0", "60.0", "68.0", threatFeedbackPlainDeveloper, "", "FLAG false"},
 		{"relay-68-60-68", "relay", "68.0", "60.0", "68.0", threatFeedbackPlainDeveloper, "", "FLAG false"},
-		{"uniform-49", "direct", "49.0", "49.0", "49.0", threatFeedbackPlainDeveloper, "", "FLAG false"},
 		{"feature-org-68", "direct", "68.0", "68.0", "68.0", featureOrg, "", "FLAG false"},
 		{"namespace-68", "direct", "68.0", "68.0", "68.0", threatFeedbackPlainDeveloper, "zqns", "FLAG false"},
 		{"namespace-omitted-50", "direct", "50.0", "50.0", "50.0", threatFeedbackPlainDeveloperOmitted, "zqns", "FLAG false"},

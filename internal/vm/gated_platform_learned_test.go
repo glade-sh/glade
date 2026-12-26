@@ -36,17 +36,27 @@ func inGatedProcess(t *testing.T) bool {
 // gatedNamesIndex is a project with a field called like a stub type of the
 // ConnectApi namespace. It never names the namespace itself.
 func gatedNamesIndex(t *testing.T) typesys.Index {
+	return gatedIndex(t, `private List<String> topic = new List<String>{ 'a', 'b', 'c' };
+        Integer size() { return topic.size(); }`, nil)
+}
+
+// gatedIndex is a project of three classes with three tests each. All of them
+// call size, one of the given members, and want 3.
+func gatedIndex(t *testing.T, members string, classes map[string]string) typesys.Index {
 	t.Helper()
 	root := t.TempDir()
 	files := map[string]string{
 		"sfdx-project.json": `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0"}`,
 	}
+	for name, source := range classes {
+		files["force-app/main/default/classes/"+name+".cls"] = source
+		files["force-app/main/default/classes/"+name+".cls-meta.xml"] = `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>62.0</apiVersion><status>Active</status></ApexClass>`
+	}
 	for _, name := range []string{"GatedOneTest", "GatedTwoTest", "GatedThreeTest"} {
 		files["force-app/main/default/classes/"+name+".cls"] = `@IsTest
 private class ` + name + ` {
     private class Holder {
-        private List<String> topic = new List<String>{ 'a', 'b', 'c' };
-        Integer size() { return topic.size(); }
+        ` + members + `
     }
     @IsTest static void first() { System.assertEquals(3, new Holder().size()); }
     @IsTest static void second() { System.assertEquals(3, new Holder().size()); }
@@ -82,27 +92,73 @@ func TestGatedPlatformClassesAreBoundOncePerRun(t *testing.T) {
 	if !inGatedProcess(t) {
 		return
 	}
+	// A bound body knows its locals and does not look for a class of that name.
+	defer vm.SetBoundTier(false)()
 	stubs := typesys.GatedPlatformStubRuntimeNames("topic")
 	if len(stubs) == 0 {
 		t.Fatal("no gated stub type is called Topic")
 	}
-	index := gatedNamesIndex(t)
+	passed, bound := gatedRun(t, gatedNamesIndex(t))
+	// The first method binds, and so do the machine its class shares and the
+	// one the run shares.
+	if passed != 9 || bound == 0 || bound > int64(3*len(stubs)) {
+		t.Errorf("%d methods bound %d stub classes, want at most %d", passed, bound, 3*len(stubs))
+	}
+}
+
+// gatedRun runs all tests and tells how many there were and how many stub classes
+// they had bound.
+func gatedRun(t *testing.T, index typesys.Index) (tests int, bound int64) {
+	t.Helper()
 	before := vm.GatedPlatformBindsForTest()
 	report := apextest.Run(index, apextest.Options{NoDiskCache: true, Parallelism: 1})
-	bound := vm.GatedPlatformBindsForTest() - before
-	passed := 0
+	bound = vm.GatedPlatformBindsForTest() - before
 	for _, suite := range report.Suites {
 		for _, c := range suite.Cases {
 			if c.Status != testreport.StatusPass {
 				t.Errorf("%s.%s: %s %+v", c.ClassName, c.MethodName, c.Status, c.Problem)
 			}
-			passed++
+			tests++
 		}
 	}
-	// The first method binds, and so do the machine its class shares and the
-	// one the run shares.
-	if passed != 9 || bound == 0 || bound > int64(3*len(stubs)) {
-		t.Errorf("%d methods bound %d stub classes, want at most %d", passed, bound, 3*len(stubs))
+	return tests, bound
+}
+
+// In the bound tier a name that a body knows as its local or field needs no stub
+// class; new, instanceof and a static call find the project's class at once. A call
+// on an object of a project class with the name does, once per run and not each
+// time.
+func TestBoundBodiesBindGatedPlatformClassesOncePerRun(t *testing.T) {
+	topic := map[string]string{"Topic": `public virtual class Topic {
+    public Integer n = 3;
+    public Integer three() { return n; }
+    public static Integer made() { return 3; }
+}`}
+	for _, use := range []struct {
+		name, members string
+		classes       map[string]string
+		binds         bool
+	}{
+		{"field", `private List<String> topic = new List<String>{ 'a', 'b', 'c' }; Integer size() { return topic.size(); }`, nil, false},
+		{"local", `Integer size() { List<String> topic = new List<String>{ 'a', 'b', 'c' }; return topic.size(); }`, nil, false},
+		{"parameter", `Integer size() { return of(new List<String>{ 'a', 'b', 'c' }); } Integer of(List<String> topic) { return topic.size(); }`, nil, false},
+		{"call", `Integer size() { Integer sum = 0; for (Integer i = 0; i < 3; i++) { sum += new Topic().three(); } return sum / 3; }`, topic, true},
+		{"static", `Integer size() { Integer sum = 0; for (Integer i = 0; i < 3; i++) { sum += Topic.made(); } return sum / 3; }`, topic, false},
+		{"cast", `Integer size() { Object given = new Topic(); return ((Topic) given).three(); }`, topic, true},
+		{"instanceof", `Integer size() { Object given = new Topic(); return given instanceof Topic ? 3 : 0; }`, topic, false},
+	} {
+		t.Run(use.name, func(t *testing.T) {
+			if !inGatedProcess(t) {
+				return
+			}
+			defer vm.SetBoundTier(true)()
+			stubs := int64(len(typesys.GatedPlatformStubRuntimeNames("topic")))
+			tests, bound := gatedRun(t, gatedIndex(t, use.members, use.classes))
+			t.Logf("%d stub classes bound", bound)
+			if tests != 9 || use.binds != (bound != 0) || bound > 3*stubs {
+				t.Errorf("%d methods bound %d stub classes, want some: %v, at most %d", tests, bound, use.binds, 3*stubs)
+			}
+		})
 	}
 }
 

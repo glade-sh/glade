@@ -18,9 +18,9 @@ func BenchmarkGlobalDescribeSpecialMapLookup(b *testing.B) {
 	}
 	detached := pristine
 	detached.Ref = newValueRef()
-	detached.Map = maps.Clone(pristine.Map)
-	detached.MapKeys = maps.Clone(pristine.MapKeys)
-	detached.MapOrder = slices.Clone(pristine.MapOrder)
+	detached.SetMap(maps.Clone(pristine.Coll.GetMap()))
+	detached.SetMapKeys(maps.Clone(pristine.Coll.GetMapKeys()))
+	detached.SetMapOrder(slices.Clone(pristine.Coll.GetMapOrder()))
 	detached.mapBackingShared, detached.mapEntriesShared, detached.globalDescribeEntriesCanonical = false, false, false
 	key := String("account")
 	for _, view := range []struct {

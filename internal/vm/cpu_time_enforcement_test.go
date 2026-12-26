@@ -203,7 +203,7 @@ func TestCPUTimeEmptyLoopFormsAdvance(t *testing.T) {
 				values[i] = Int(int64(i))
 			}
 			list := typedList("List<Integer>")
-			list.List = values
+			list.SetList(values)
 			machine.Globals["values"] = list
 			machine.VarTypes["values"] = "List<Integer>"
 			program, err := CompileAnonymous(`Integer before = Limits.getCpuTime(); for (Integer value : ` + expression + `) {} Integer after = Limits.getCpuTime();`)

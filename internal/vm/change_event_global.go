@@ -212,7 +212,7 @@ type versionedGlobalDescribeExtension struct {
 // describe lists for standard objects and, outside a namespaced project, for
 // every custom object (project and installed package alike).
 func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
-	if vm == nil || vm.Org == nil || len(base.Map) == 0 {
+	if vm == nil || vm.Org == nil || len(base.Coll.GetMap()) == 0 {
 		// A cleared map keeps its written state in the VM (describe_share_behavior).
 		return base, false
 	}
@@ -221,10 +221,10 @@ func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
 	if !historical {
 		major = min(max(major, 62), 68)
 	}
-	if cached := vm.changeEventGlobal; cached != nil && sameMapBacking(cached.base, base.Map) && len(base.Map) == cached.baseLen && cached.api == major {
+	if cached := vm.changeEventGlobal; cached != nil && sameMapBacking(cached.base, base.Coll.GetMap()) && len(base.Coll.GetMap()) == cached.baseLen && cached.api == major {
 		extended := base
 		extended.mapBackingShared = true
-		extended.Map = cached.extended
+		extended.SetMap(cached.extended)
 		extended.mapEntriesShared = cached.shared
 		return extended, true
 	}
@@ -233,7 +233,7 @@ func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
 		var removals []string
 		add := func(eventName string) {
 			key := mapKey(String(strings.ToLower(eventName)))
-			if _, present := base.Map[key]; present {
+			if _, present := base.Coll.GetMap()[key]; present {
 				return
 			}
 			additions[key] = sObjectTypeToken(eventName)
@@ -243,7 +243,7 @@ func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
 				if historical {
 					for _, alias := range vm.schemaDescribeMapAliases(entry.name + "ChangeEvent") {
 						key := mapKey(String(alias))
-						if _, present := base.Map[key]; present {
+						if _, present := base.Coll.GetMap()[key]; present {
 							removals = append(removals, key)
 						}
 					}
@@ -274,7 +274,7 @@ func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
 		if len(additions) == 0 && len(removals) == 0 {
 			return nil
 		}
-		built := maps.Clone(base.Map)
+		built := maps.Clone(base.Coll.GetMap())
 		for _, key := range removals {
 			delete(built, key)
 		}
@@ -283,7 +283,7 @@ func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
 		}
 		return built
 	}
-	built, shared := vm.sharedGlobalDescribeExtension(base.Map, "changeEvent", strconv.Itoa(major), build)
+	built, shared := vm.sharedGlobalDescribeExtension(base.Coll.GetMap(), "changeEvent", strconv.Itoa(major), build)
 	if !shared {
 		built = build()
 	}
@@ -292,9 +292,9 @@ func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
 	}
 	extended := base
 	extended.mapBackingShared = true
-	extended.Map = built
+	extended.SetMap(built)
 	extended.mapEntriesShared = shared
-	vm.changeEventGlobal = &versionedGlobalDescribeExtension{base: base.Map, baseLen: len(base.Map), api: major, extended: extended.Map, shared: shared}
+	vm.changeEventGlobal = &versionedGlobalDescribeExtension{base: base.Coll.GetMap(), baseLen: len(base.Coll.GetMap()), api: major, extended: extended.Coll.GetMap(), shared: shared}
 	return extended, true
 }
 

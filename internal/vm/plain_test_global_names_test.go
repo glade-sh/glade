@@ -24,7 +24,7 @@ func TestPlainDeveloperSavedGlobalInventoryLookup(t *testing.T) {
 	base.Type = globalDescribeMapType
 	base.Runtime = globalDescribeMapType
 	for _, name := range []string{"Account", "AttributeDefinition", "Owned__c", "Owned__ChangeEvent"} {
-		base.Map[mapKey(String(strings.ToLower(name)))] = sObjectTypeToken(name)
+		base.Coll.GetMap()[mapKey(String(strings.ToLower(name)))] = sObjectTypeToken(name)
 	}
 	base.Fields = map[string]Value{globalDescribeOmittedObjectPrefix + "privacyrtbfrequest": Bool(true)}
 	fillDescribeMapStoredKeys(&base)
@@ -52,7 +52,7 @@ func TestPlainDeveloperSavedGlobalInventoryLookup(t *testing.T) {
 		{old, "Owned__ChangeEvent", true},
 	} {
 		key := String(tc.name)
-		_, present := tc.view.Map[mapKey(String(strings.ToLower(tc.name)))]
+		_, present := tc.view.Coll.GetMap()[mapKey(String(strings.ToLower(tc.name)))]
 		token, found := machine.specialMapLookup(tc.view, key)
 		if present != tc.exists || found != tc.exists || machine.specialMapContainsKey(tc.view, key) != tc.exists {
 			t.Errorf("%s lookup disagrees with membership %t", tc.name, tc.exists)
@@ -61,12 +61,12 @@ func TestPlainDeveloperSavedGlobalInventoryLookup(t *testing.T) {
 		}
 	}
 	machine.SetTestSeeAllData(true)
-	if all := view("50.0"); !sameMapBacking(all.Map, base.Map) {
+	if all := view("50.0"); !sameMapBacking(all.Coll.GetMap(), base.Coll.GetMap()) {
 		t.Fatal("a SeeAllData caller acquired the isolated-test inventory")
 	}
 	machine.SetTestSeeAllData(false)
 	machine.currentMethod = Method{APIVersion: "50.0"}
-	if anon, applied := machine.withPlainDeveloperTestInventory(base, base); applied || !sameMapBacking(anon.Map, base.Map) {
+	if anon, applied := machine.withPlainDeveloperTestInventory(base, base); applied || !sameMapBacking(anon.Coll.GetMap(), base.Coll.GetMap()) {
 		t.Fatal("an anonymous caller acquired the saved-test inventory")
 	}
 }
@@ -104,16 +104,16 @@ func TestPlainDeveloperSavedGlobalInventoryKeySetIsolation(t *testing.T) {
 		t.Fatalf("expected different inventories, both had %d keys", savedSize)
 	}
 	inner := call("keySet")
-	if got := len(inner.currentMapKeySet().Set); got != runAsSize {
+	if got := len(inner.currentMapKeySet().Coll.GetSet()); got != runAsSize {
 		t.Errorf("runAs key set has %d keys, want %d", got, runAsSize)
 	}
 	call("clear")
-	if got := len(outer.currentMapKeySet().Set); got != savedSize {
+	if got := len(outer.currentMapKeySet().Coll.GetSet()); got != savedSize {
 		t.Errorf("clearing the runAs view changed the outer key set to %d keys, want %d", got, savedSize)
 	}
 	machine.testContext.RunAsDepth--
 	call("clear")
-	if got := len(outer.currentMapKeySet().Set); got != savedSize {
+	if got := len(outer.currentMapKeySet().Coll.GetSet()); got != savedSize {
 		t.Errorf("clearing another saved view changed the outer key set to %d keys, want %d", got, savedSize)
 	}
 }
@@ -121,7 +121,7 @@ func TestPlainDeveloperSavedGlobalInventoryKeySetIsolation(t *testing.T) {
 func TestPlainDeveloperSavedGlobalInventoryTokenWriteback(t *testing.T) {
 	machine := plainDeveloperSavedInventoryMachine(t, "59.0")
 	inventoryOnly := "AsyncOperationEvent"
-	if _, present := machine.schemaGlobalDescribe().Map[mapKey(String(strings.ToLower(inventoryOnly)))]; present {
+	if _, present := machine.schemaGlobalDescribe().Coll.GetMap()[mapKey(String(strings.ToLower(inventoryOnly)))]; present {
 		t.Fatalf("%s must be provided by the inventory projection", inventoryOnly)
 	}
 	lookup := func(name string) Value {
@@ -187,11 +187,11 @@ func TestPlainDeveloperSavedGlobalInventoryDescribeEveryToken(t *testing.T) {
 			machine := plainDeveloperSavedInventoryMachine(t, api)
 			view := machine.globalDescribeMapValue()
 			for _, name := range []string{"AsyncOperationEvent", "ActivityRecurrence2", "ActivityRecurrence2Exception"} {
-				if _, present := view.Map[mapKey(String(strings.ToLower(name)))]; !present {
+				if _, present := view.Coll.GetMap()[mapKey(String(strings.ToLower(name)))]; !present {
 					t.Fatalf("inventory missing expected token %s", name)
 				}
 			}
-			for key, token := range view.Map {
+			for key, token := range view.Coll.GetMap() {
 				describe, _, _, _, err := machine.callSObjectTypeDescribe(token, nil, &Result{}, false)
 				if err != nil {
 					t.Errorf("%s: %v", key, err)
@@ -244,12 +244,12 @@ func TestPlainDeveloperSavedGlobalInventoryVerifiedKeyMemo(t *testing.T) {
 			if !first.Fields[globalDescribeTestInventoryField].Bool || !first.mapEntriesShared {
 				t.Fatal("expected a shared saved-test inventory")
 			}
-			if len(first.MapKeys) != len(first.Map) || len(first.MapOrder) != len(first.Map) {
+			if len(first.Coll.GetMapKeys()) != len(first.Coll.GetMap()) || len(first.Coll.GetMapOrder()) != len(first.Coll.GetMap()) {
 				t.Fatal("stored keys do not cover the inventory")
 			}
 			for i := 0; i < 3; i++ {
 				next := machine.globalDescribeMapValue()
-				if !sameMapBacking(first.Map, next.Map) || !sameMapBacking(first.MapKeys, next.MapKeys) {
+				if !sameMapBacking(first.Coll.GetMap(), next.Coll.GetMap()) || !sameMapBacking(first.Coll.GetMapKeys(), next.Coll.GetMapKeys()) {
 					t.Fatalf("warm lookup %d rebuilt the inventory or its verified keys", i+1)
 				}
 			}

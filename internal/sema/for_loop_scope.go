@@ -27,7 +27,7 @@ func (s semaScopeModel) forLoopScopeConflictingLocal(api, key string, start, sco
 		if s.localKey(local) != key || local.scopeStart > scopeStart || local.scopeEnd < scopeEnd {
 			continue
 		}
-		if (local.scopeStart == scopeStart && local.scopeEnd == scopeEnd) || local.start <= start {
+		if (local.scopeStart == scopeStart && local.scopeEnd == scopeEnd) || local.start <= start && !s.hidesRootField(local, scopeStart, scopeEnd) {
 			return local, true
 		}
 	}

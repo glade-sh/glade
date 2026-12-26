@@ -22,8 +22,8 @@ func TestFieldMapCOWStorageAndReadAllocation(t *testing.T) {
 		second := fieldMapGet(t, machine, wrapper)
 		source := wrapper.Fields["map"]
 		if !first.mapBackingShared || !second.mapBackingShared || !source.mapBackingShared ||
-			!sameMapBacking(first.Map, source.Map) || !sameMapBacking(second.MapKeys, source.MapKeys) ||
-			&first.MapOrder[0] != &source.MapOrder[0] {
+			!sameMapBacking(first.Coll.GetMap(), source.Coll.GetMap()) || !sameMapBacking(second.Coll.GetMapKeys(), source.Coll.GetMapKeys()) ||
+			&first.Coll.GetMapOrder()[0] != &source.Coll.GetMapOrder()[0] {
 			t.Errorf("%d fields: independent holders did not share frozen storage", count)
 		}
 		if first.Ref == second.Ref || first.Ref == source.Ref || second.Ref == source.Ref {
@@ -31,7 +31,7 @@ func TestFieldMapCOWStorageAndReadAllocation(t *testing.T) {
 		}
 		allocations = append(allocations, testing.AllocsPerRun(10, func() {
 			got := fieldMapGet(t, machine, wrapper)
-			if len(got.Map) != len(source.Map) {
+			if len(got.Coll.GetMap()) != len(source.Coll.GetMap()) {
 				panic("field map lost entries")
 			}
 		}))
@@ -86,7 +86,7 @@ func TestFieldMapCOWRetainedArgumentObservations(t *testing.T) {
 						t.Fatal("retained argument serialization, display, or logical heap differs")
 					}
 					independentAfter, _ := json.Marshal(second)
-					if string(independentBefore) != string(independentAfter) || !reflect.DeepEqual(second.Map, wrapper.Fields["map"].Map) {
+					if string(independentBefore) != string(independentAfter) || !reflect.DeepEqual(second.Coll.GetMap(), wrapper.Fields["map"].Coll.GetMap()) {
 						t.Fatal("coercion changed an independent holder or source")
 					}
 				})

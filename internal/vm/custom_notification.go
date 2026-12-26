@@ -49,13 +49,13 @@ func (vm *VM) validateCustomNotificationSend(notification Value, args []Value) e
 			return invalid("senderId")
 		}
 	}
-	if len(recipients.Set) == 0 {
+	if len(recipients.Coll.GetSet()) == 0 {
 		return newExceptionError("HandledException", "Missing parameter: recipientIds")
 	}
-	if len(recipients.Set) > 500 {
+	if len(recipients.Coll.GetSet()) > 500 {
 		return newExceptionError("HandledException", "Limit exceeded. Number of recipientIds must be 500 or less.")
 	}
-	for _, recipient := range recipients.Set {
+	for _, recipient := range recipients.Coll.GetSet() {
 		if recipient.Kind != ValueString || validateApexID(recipient.Text) != nil {
 			return invalid("recipientIds")
 		}

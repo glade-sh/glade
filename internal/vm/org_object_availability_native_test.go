@@ -29,7 +29,7 @@ func TestOrgObjectAvailabilityNativeVMRoutes(t *testing.T) {
 					machine.SetOrg(&org)
 					machine.currentMethod = Method{APIVersion: api}
 					for i := 0; i < 2; i++ {
-						_, described := machine.schemaGlobalDescribe().Map[mapKey(String(strings.ToLower(tc.object)))]
+						_, described := machine.schemaGlobalDescribe().Coll.GetMap()[mapKey(String(strings.ToLower(tc.object)))]
 						if described != enabled {
 							t.Errorf("describe=%t, want %t", described, enabled)
 						}

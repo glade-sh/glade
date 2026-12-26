@@ -51,7 +51,7 @@ func TestSchemaAPINativeConformance(t *testing.T) {
 				present := false
 				if _, _, ok := machine.describeAPI68ObjectDefinition(object); ok {
 					fields := fieldMapGet(t, machine, fieldMapWrapper(t, machine, object))
-					_, present = fields.Map[mapKey(String(strings.ToLower(field)))]
+					_, present = fields.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 				}
 				got = strconv.FormatBool(present)
 			case "accessible", "createable", "referenceTo", "namePointing", "relationshipOrder", "searchPrefilterable":
@@ -62,8 +62,8 @@ func TestSchemaAPINativeConformance(t *testing.T) {
 				value := desc.Fields[surface]
 				switch surface {
 				case "referenceTo":
-					targets := make([]string, 0, len(value.List))
-					for _, target := range value.List {
+					targets := make([]string, 0, len(value.Coll.GetList()))
+					for _, target := range value.Coll.GetList() {
 						targets = append(targets, target.Fields["object"].Text)
 					}
 					encoded, err := json.Marshal(targets)

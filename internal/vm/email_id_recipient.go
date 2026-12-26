@@ -13,9 +13,9 @@ import (
 // their existing validation paths.
 func (vm *VM) singleEmailIDRecipientValidation(message, address Value, singlePartialSend bool) (Value, bool) {
 	if vm == nil || vm.Org == nil || address.Kind != ValueString ||
-		len(message.Fields["toAddresses"].List) != 1 ||
-		len(message.Fields["ccAddresses"].List) != 0 ||
-		len(message.Fields["bccAddresses"].List) != 0 ||
+		len(message.Fields["toAddresses"].Coll.GetList()) != 1 ||
+		len(message.Fields["ccAddresses"].Coll.GetList()) != 0 ||
+		len(message.Fields["bccAddresses"].Coll.GetList()) != 0 ||
 		emailFieldString(message, "targetObjectId") != "" {
 		return Null, false
 	}
@@ -95,13 +95,13 @@ func (vm *VM) emailSourceVersion() string {
 func (vm *VM) anonymousPlainEmail(message Value) bool {
 	return vm.inTopLevelAnonymousSource() && vm.currentAsyncKind == "" &&
 		vm.plainSingleEmailValidation(message) &&
-		len(message.Fields["toAddresses"].List) == 1 && orgWideEmailBaseShape(message) && orgWideEmailPlainBody(message)
+		len(message.Fields["toAddresses"].Coll.GetList()) == 1 && orgWideEmailBaseShape(message) && orgWideEmailPlainBody(message)
 }
 
 func (vm *VM) plainSingleEmailValidation(message Value) bool {
 	if vm == nil || vm.Org == nil || message.Type != "Messaging.SingleEmailMessage" ||
 		vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" ||
-		len(message.Fields["ccAddresses"].List) != 0 || len(message.Fields["bccAddresses"].List) != 0 ||
+		len(message.Fields["ccAddresses"].Coll.GetList()) != 0 || len(message.Fields["bccAddresses"].Coll.GetList()) != 0 ||
 		emailFieldString(message, "templateId") != "" || emailFieldString(message, "whatId") != "" {
 		return false
 	}
@@ -112,10 +112,10 @@ func (vm *VM) plainSingleEmailValidation(message Value) bool {
 // A current-User target with the default activity flag has a distinct native
 // error from the accepted current-User ID in toAddresses.
 func (vm *VM) currentUserTargetActivityValidation(message Value, partialSend, singlePartialSend bool) Value {
-	previouslyCovered := vm.plainSingleEmailValidation(message) && len(message.Fields["toAddresses"].List) == 0
+	previouslyCovered := vm.plainSingleEmailValidation(message) && len(message.Fields["toAddresses"].Coll.GetList()) == 0
 	sender := emailFieldString(message, "orgWideEmailAddressId")
 	capturedSenderTarget := partialSend && strings.HasPrefix(sender, "0D2") &&
-		len(message.Fields["toAddresses"].List) == 1 && emailFieldString(message, "templateId") == "" &&
+		len(message.Fields["toAddresses"].Coll.GetList()) == 1 && emailFieldString(message, "templateId") == "" &&
 		vm.capturedOrgWideEmailContext() && validateApexID(sender) == nil && vm.capturedOrgWideEmailShape(message)
 	withoutSender := singlePartialSend && sender == "" && vm.anonymousPlainEmail(message)
 	if !previouslyCovered && !capturedSenderTarget && !withoutSender {
@@ -147,12 +147,12 @@ func (vm *VM) capturedOrgWideEmailContext() bool {
 // user target, and an active-template send to the current user. Other message
 // shapes keep their previous validation behavior.
 func (vm *VM) capturedOrgWideEmailShape(message Value) bool {
-	if len(message.Fields["ccAddresses"].List) != 0 || len(message.Fields["bccAddresses"].List) != 0 || !orgWideEmailBaseShape(message) {
+	if len(message.Fields["ccAddresses"].Coll.GetList()) != 0 || len(message.Fields["bccAddresses"].Coll.GetList()) != 0 || !orgWideEmailBaseShape(message) {
 		return false
 	}
 	target := storage.ID(emailFieldString(message, "targetObjectId"))
 	template := emailFieldString(message, "templateId")
-	toCount := len(message.Fields["toAddresses"].List)
+	toCount := len(message.Fields["toAddresses"].Coll.GetList())
 	if toCount == 1 {
 		if !orgWideEmailPlainBody(message) {
 			return false
@@ -189,12 +189,12 @@ func (vm *VM) capturedEmptyOrgWideEmailShape(message Value) bool {
 		emailFieldString(message, "templateId") != "" {
 		return false
 	}
-	cc := len(message.Fields["ccAddresses"].List)
-	bcc := len(message.Fields["bccAddresses"].List)
+	cc := len(message.Fields["ccAddresses"].Coll.GetList())
+	bcc := len(message.Fields["bccAddresses"].Coll.GetList())
 	anonymousCopy := vm.inTopLevelAnonymousSource() && vm.currentAsyncKind == "" && cc+bcc == 1
 	testFuture := vm.testContext != nil && vm.testContext.StopDraining && vm.currentAsyncKind == "Future" &&
 		methodHasModifier(vm.currentMethod.Modifiers, "future") && !vm.currentTrigger && cc+bcc == 0
-	return (anonymousCopy || testFuture) && len(message.Fields["toAddresses"].List) == 1 && orgWideEmailBaseShape(message) && orgWideEmailPlainBody(message)
+	return (anonymousCopy || testFuture) && len(message.Fields["toAddresses"].Coll.GetList()) == 1 && orgWideEmailBaseShape(message) && orgWideEmailPlainBody(message)
 }
 
 func orgWideEmailBaseShape(message Value) bool {
@@ -207,7 +207,7 @@ func orgWideEmailBaseShape(message Value) bool {
 		}
 	}
 	for _, field := range []string{"fileAttachments", "entityAttachments", "documentAttachments", "targetObjectIds", "unsubscribeUrls"} {
-		if len(message.Fields[field].List) != 0 {
+		if len(message.Fields[field].Coll.GetList()) != 0 {
 			return false
 		}
 	}

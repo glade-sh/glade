@@ -18,7 +18,7 @@ func TestNestedCollectionRefreshFlatReceiverSkipsCallerGraph(t *testing.T) {
 			leaf := Object("FlatReceiver")
 			leaf.Fields["count"] = Int(7)
 			mapping := Map()
-			mapping.Map["count"] = Int(7)
+			mapping.Coll.GetMap()["count"] = Int(7)
 			for _, receiver := range []Value{leaf, List(Int(7)), Set(Int(7)), mapping} {
 				t.Run(fmt.Sprint(receiver.Kind), func(t *testing.T) {
 					machine := New(nil)

@@ -421,6 +421,13 @@ selected test reports `compile_error`. The first test's `problem.message`
 lists each diagnostic once; each later test's message keeps the first
 diagnostic line and names the test that carries the full list.
 
+A file that Salesforce runs but that Glade itself cannot run, or cannot run
+completely, never fails a test on its own. The report lists each one under
+"Glade did not fully run", with the reason, and JSON lists them under `notRun`.
+A test that relies on such a flow or trigger proves nothing until Glade
+supports it. A trigger with a compile error is listed with the excluded
+classes and fails the run.
+
 ## Running user and limits
 
 The default local running user uses `America/Los_Angeles`. Local Datetime

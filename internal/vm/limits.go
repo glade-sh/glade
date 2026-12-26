@@ -564,7 +564,7 @@ func (vm *VM) incrementQueryLocatorRows(value Value) error {
 	if value.Kind != ValueList {
 		return nil
 	}
-	return vm.incrementLimit("queryLocatorRows", len(value.List))
+	return vm.incrementLimit("queryLocatorRows", len(value.Coll.GetList()))
 }
 
 func (vm *VM) limitValue(name string) (Value, bool) {

@@ -34,7 +34,12 @@ func TestMain(m *testing.M) {
 	vm.SetKeptDescribeVerification(true)
 	vm.SetRecordPathVerification(true)
 	vm.SetMemberRouteVerification(true)
+	vm.SetSharedCollectionVerification(true)
 	code := m.Run()
+	for _, fault := range vm.TakeSharedCollectionFaults() {
+		_, _ = os.Stderr.WriteString("vm: " + fault + "\n")
+		code = 1
+	}
 	if stale := storage.StaleSharedDefinition(); stale != "" {
 		fmt.Fprintf(os.Stderr, "vm: a test changed the shared definition %s\n", stale)
 		code = 1

@@ -57,7 +57,7 @@ func runStrictHeapCase(t *testing.T, source string, heapCap int, setup func(*tes
 	for name, value := range machine.Globals {
 		switch {
 		case value.Kind == ValueList:
-			out.lists[name] = len(value.List)
+			out.lists[name] = len(value.Coll.GetList())
 		case heapScalarKind(value.Kind):
 			out.scalars[name] = fmt.Sprintf("%s:%d:%s:%v:%v", value.Kind, value.Int, value.Text, value.Decimal, value.Bool)
 		}
@@ -287,7 +287,7 @@ func TestStrictHeapCacheDoesNotCrossExecute(t *testing.T) {
 		t.Fatal(err)
 	}
 	held := machine.Globals["l"]
-	held.List[0] = String(strings.Repeat("y", 4000))
+	held.Coll.GetList()[0] = String(strings.Repeat("y", 4000))
 	second, err := CompileAnonymous(`l.add('b');`)
 	if err != nil {
 		t.Fatal(err)
@@ -324,11 +324,11 @@ func TestStrictHeapPlanGuards(t *testing.T) {
 	const setup = `List<Account> l = new List<Account>(); List<Integer> other = new List<Integer>{ 1 }; Account a = new Account(Name = 'x'); Integer n = 0;`
 	appendPlan := func(m *VM, item string) heapStatementPlan {
 		list := m.Globals["l"]
-		return heapStatementPlan{kind: heapPlanAppend, target: "l", item: item, ref: list.Ref, oldLen: len(list.List), refMark: nextValueRef.Load(), instructions: m.work.instructions}
+		return heapStatementPlan{kind: heapPlanAppend, target: "l", item: item, ref: list.Ref, oldLen: len(list.Coll.GetList()), refMark: nextValueRef.Load(), instructions: m.work.instructions}
 	}
 	appendValue := func(m *VM, item Value) {
 		list := m.Globals["l"]
-		list.List = append(list.List, item)
+		list.SetList(append(list.Coll.GetList(), item))
 		m.Globals["l"] = list
 	}
 	cases := []struct {
@@ -517,7 +517,7 @@ func TestHeapVisitIdentityDomains(t *testing.T) {
 	obj := Object("Holder")
 	obj.Fields["payload"] = String("abc")
 	m := Map()
-	m.Map = obj.Fields
+	m.SetMap(obj.Fields)
 	// Host values can present the same reference under different kinds, and
 	// different kinds can also share a backing map with no reference.
 	for _, ref := range []uint64{0, 7} {
@@ -536,7 +536,7 @@ func TestStrictHeapRecordLoopRejectsSharedStorage(t *testing.T) {
 		if sameRef {
 			right.Ref = left.Ref
 		} else {
-			right.Map = left.Map
+			right.SetMap(left.Coll.GetMap())
 		}
 		rows[0].Fields["flags"], rows[1].Fields["flags"] = left, right
 		loop := &heapRecordLoop{list: List(rows...), refs: make(map[uint64]heapRowVisit), maps: make(map[uintptr]heapRowVisit)}
@@ -624,7 +624,7 @@ func BenchmarkStrictHeapIndexedStaticAssertions(b *testing.B) {
 func TestStrictHeapFullWalkExpiresLoopBinding(t *testing.T) {
 	m := armedStrictMachine(t, "List<Account> rows = new List<Account>{new Account(Name='first')};")
 	rows := m.Globals["rows"]
-	row := rows.List[0]
+	row := rows.Coll.GetList()[0]
 	m.Globals["row"] = row
 	m.noteHeapLoopBinding("row", ir.Expr{Kind: ir.ExprVariable, Name: "rows"}, rows, row, 0)
 	if !m.heapLoopBound("row", row) {

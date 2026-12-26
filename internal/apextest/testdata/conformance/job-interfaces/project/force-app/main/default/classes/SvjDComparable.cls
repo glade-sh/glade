@@ -1,0 +1,1 @@
+public virtual class SvjDComparable implements Schedulable, Comparable { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual Integer compareTo(Object o) { return 0; }  }

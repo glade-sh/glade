@@ -28,7 +28,7 @@ func (vm *VM) newClassObjectDisplay(result *Result) *classObjectDisplay {
 // repeated reports whether the value was printed before, and records it.
 func (d *classObjectDisplay) repeated(value Value) bool {
 	identity, ok := jsonSerializationIdentity{kind: value.Kind, token: value.Ref}, value.Ref != 0
-	if !ok && len(value.List)+len(value.Set)+len(value.Map)+len(value.Fields) != 0 {
+	if !ok && len(value.Coll.GetList())+len(value.Coll.GetSet())+len(value.Coll.GetMap())+len(value.Fields) != 0 {
 		identity, ok = jsonSerializationToken(value)
 	}
 	if !ok {
@@ -92,7 +92,7 @@ func (d *classObjectDisplay) join(values []Value) (string, error) {
 func (d *classObjectDisplay) collection(value Value) (string, error) {
 	switch value.Kind {
 	case ValueList:
-		text, err := d.join(value.List)
+		text, err := d.join(value.Coll.GetList())
 		return "(" + text + ")", err
 	case ValueSet:
 		items, _ := setTextOrder(value.currentMapKeySet())
@@ -109,7 +109,7 @@ func (d *classObjectDisplay) collection(value Value) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		item, err := d.text(value.Map[key])
+		item, err := d.text(value.Coll.GetMap()[key])
 		if err != nil {
 			return "", err
 		}

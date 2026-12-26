@@ -31,7 +31,7 @@ func TestJSONSparseUserDoesNotLoadStoredForeignKeys(t *testing.T) {
 				t.Fatal(err)
 			}
 			if got.Kind == ValueList {
-				got = got.List[0]
+				got = got.Coll.GetList()[0]
 			}
 			for _, field := range []string{"ProfileId", "UserRoleId"} {
 				if value, exists := got.Fields[field]; exists && value.Kind != ValueNull {

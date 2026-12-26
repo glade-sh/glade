@@ -1,0 +1,1 @@
+public virtual class SvjDPlugin implements Schedulable, Process.Plugin { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual Process.PluginResult invoke(Process.PluginRequest r) { return null; } public virtual Process.PluginDescribeResult describe() { return null; }  }

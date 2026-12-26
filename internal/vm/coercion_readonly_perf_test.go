@@ -12,17 +12,17 @@ func readonlyCoercionFixture(size int, objectView bool) (Value, string) {
 		child := Map()
 		child.Type = "Map<String,String>"
 		key := mapKey(String("name"))
-		child.Map[key] = String("leaf")
-		child.MapKeys[key] = String("name")
-		child.MapOrder = []string{key}
-		items.List = append(items.List, child)
+		child.Coll.GetMap()[key] = String("leaf")
+		child.Coll.GetMapKeys()[key] = String("name")
+		child.SetMapOrder([]string{key})
+		items.SetList(append(items.Coll.GetList(), child))
 	}
 	root := Map()
 	root.Type = "Map<Object,Object>"
 	key := mapKey(String("items"))
-	root.Map[key] = items
-	root.MapKeys[key] = String("items")
-	root.MapOrder = []string{key}
+	root.Coll.GetMap()[key] = items
+	root.Coll.GetMapKeys()[key] = String("items")
+	root.SetMapOrder([]string{key})
 	target := "Map<String,List<Map<String,String>>>"
 	if objectView {
 		target = "Map<String,Object>"
@@ -43,9 +43,9 @@ func TestMapCoercionReadOnlyAllocationDoesNotScaleWithPayload(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					key := value.MapOrder[0]
-					if got.Ref != value.Ref || !sameMapBacking(got.Map, value.Map) ||
-						!sameSliceBacking(got.Map[key].List, value.Map[key].List) {
+					key := value.Coll.GetMapOrder()[0]
+					if got.Ref != value.Ref || !sameMapBacking(got.Coll.GetMap(), value.Coll.GetMap()) ||
+						!sameSliceBacking(got.Coll.GetMap()[key].Coll.GetList(), value.Coll.GetMap()[key].Coll.GetList()) {
 						t.Fatal("read-only coercion replaced collection identity")
 					}
 				})

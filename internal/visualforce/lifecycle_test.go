@@ -938,7 +938,7 @@ return new List<Account>{
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !ok || rowsValue.Kind != vm.ValueList || len(rowsValue.List) != 3 {
+	if !ok || rowsValue.Kind != vm.ValueList || len(rowsValue.Coll.GetList()) != 3 {
 		t.Fatalf("ReadInstanceProperty(rows) = %#v ok=%v", rowsValue, ok)
 	}
 

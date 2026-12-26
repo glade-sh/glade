@@ -1,0 +1,69 @@
+### final_query_then_assign
+insert new Account(Name = 'fq'); String out = ''; if (out == '') { final Account x = [SELECT Name FROM Account WHERE Name = 'fq']; out += x.Name; } if (out != '') { Account x; x = [SELECT Name FROM Account WHERE Name = 'fq']; out += x.Name; } delete [SELECT Id FROM Account]; return out;
+### final_query_then_assign_loop
+insert new Account(Name = 'fq'); String out = ''; for (Integer i = 0; i < 2; i++) { final List<Account> rows = [SELECT Name FROM Account WHERE Name = 'fq']; out += rows.size(); } List<Account> rows = new List<Account>(); rows = [SELECT Name FROM Account WHERE Name = 'none']; out += rows.size(); delete [SELECT Id FROM Account]; return out;
+### final_query_then_runas_assign
+User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()]; String out = ''; { final Integer n = [SELECT COUNT() FROM Account]; out += n; } { Integer n = 1; System.runAs(u) { n = 3; } out += n; } return out;
+### runas_final_then_assign
+User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()]; String out = ''; System.runAs(u) { final Integer n = 5; out += n; } Integer n = 1; System.runAs(u) { n = 3; } out += n; return out;
+### runas_final_then_assign_query
+User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()]; String out = ''; System.runAs(u) { final List<Account> rows = new List<Account>(); out += rows.size(); } List<Account> rows; rows = [SELECT Id FROM Account]; out += rows.size(); return out;
+### runas_leak_read
+members:
+	static Integer total = 1; static String label = 'field';
+---
+User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()]; String out = ''; System.runAs(u) { Integer total = 50; String label = 'local'; out += total + label; } out += total; out += label; return out;
+### runas_leak_write
+members:
+	static Integer total = 1;
+	static void raise() { total++; }
+---
+User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()]; total = 1; String out = ''; System.runAs(u) { Integer total = 50; out += total; } total = 7; raise(); out += total; return out + SELF.total;
+### runas_leak_instance
+members:
+	class Inn { Integer total = 1; String go(User u) { String out = ''; System.runAs(u) { Integer total = 50; out += total; } out += total; total = 9; out += this.total; return out; } }
+---
+User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()]; return new Inn().go(u) + new Inn().go(u);
+### catch_leak_instance
+members:
+	class Inn { Integer total = 1; String go() { String out = ''; try { Integer z = 1 / 0; } catch (Exception e) { Integer total = 50; out += total; } out += total; total = 9; out += this.total; return out; } }
+---
+return new Inn().go() + new Inn().go();
+### finally_leak_instance
+members:
+	class Inn { Integer total = 1; String go() { String out = ''; try { out += 'a'; } finally { Integer total = 50; out += total; } out += total; total = 9; out += this.total; return out; } }
+---
+return new Inn().go() + new Inn().go();
+### for_group_leak
+members:
+	static Integer j = 77;
+---
+String out = ''; for (Integer i = 0, j = 5; i < j; i++) { j--; out += i; } out += j; return out;
+### soql_loop_vars
+members:
+	static String name = 'field';
+---
+insert new List<Account>{ new Account(Name = 'a1'), new Account(Name = 'a2') }; String out = ''; Integer n = 0; for (Account a : [SELECT Name FROM Account ORDER BY Name]) { String name = a.Name; Integer k = n; n++; k += 5; out += name + k; if (n == 1) { continue; } } out += name + n; for (List<Account> page : [SELECT Name FROM Account ORDER BY Name]) { n += page.size(); for (Account a : page) { out += a.Name; } } delete [SELECT Id FROM Account]; return out + n;
+### soql_loop_writes_outer
+insert new List<Account>{ new Account(Name = 'a1'), new Account(Name = 'a2') }; Integer n = 0; String s = ''; Long l = 0; Decimal d = 0; Boolean b = false; Double f = 0; List<String> names = new List<String>(); Box h = new Box(); h.i = 0; Integer[] arr = new Integer[]{ 0 }; for (Account a : [SELECT Name FROM Account ORDER BY Name]) { n++; s += a.Name; l += 2; d += 1.5; b = !b; f += 0.5; names.add(a.Name); h.i++; arr[0]++; h = h; } delete [SELECT Id FROM Account]; return '' + n + s + l + d + b + f + names + h.i + arr;
+### soql_loop_nested_writes
+insert new Account(Name = 'a1'); Integer n = 0; Integer m = 0; Integer k = 0; for (Account a : [SELECT Name FROM Account]) { for (Integer i = 0; i < 3; i++) { n += i; if (i == 1) { m = n * 10; } } try { k = 5; Integer z = 1 / 0; } catch (Exception e) { k++; } finally { k += 10; } switch on n { when 3 { m++; } } do { n--; } while (n > 0); while (m > 5) { m -= 5; } Integer q = (k = k + 1) + k; n = q; } delete [SELECT Id FROM Account]; return n + ' ' + m + ' ' + k;
+### bridged_increment_scalar
+Integer i = 0; Long l = 5; Decimal d = 1.5; String s = 'a'; List<Integer> li = new List<Integer>{ 1, 2, 3 }; li[i]++; li[li[0] - 1]++; Integer r = li[i] + i; List<Box> bs = new List<Box>{ new Box() }; bs[i].i = 5; bs[i].i++; bs[i++].i = 9; bs.add(new Box()); bs[i].i = i; return '' + li + r + bs[0].i + bs[1].i + i;
+### soql_in_expression
+insert new Account(Name = 'x1', Description = 'd1'); Integer i = 1; String s = 'x'; String out = [SELECT Name FROM Account WHERE Name = :(s + i)].Name + i++ + [SELECT COUNT() FROM Account WHERE Name = :(s + (i - 1))] + i; if ([SELECT Id FROM Account WHERE Name = :s].isEmpty() && i == 2) { out += 'empty'; } Account a = [SELECT Name FROM Account WHERE Name LIKE :(s + '%')]; out += a.Name; a = [SELECT Description FROM Account LIMIT :i]; out += a.Description; Map<Id, Account> m = new Map<Id, Account>([SELECT Name FROM Account]); out += m.size() + m.values()[0].Name; delete a; return out;
+### dml_values
+List<Account> l = new List<Account>{ new Account(Name = 'v1') }; List<Account> o = l; Box h = new Box(); h.acc = l[0]; Integer n = l.size(); insert l; n += o[0].Id == null ? 100 : 1; Account up = new Account(Name = 'v2'); upsert up; Account same = up; same.Name = 'v3'; update up; String out = [SELECT Name FROM Account WHERE Id = :up.Id].Name + n + (h.acc.Id == l[0].Id); delete l; undelete l; out += [SELECT COUNT() FROM Account]; merge up l[0]; out += [SELECT COUNT() FROM Account]; delete [SELECT Id FROM Account]; return out;
+### try_multi_types
+String out = ''; for (Integer i = 0; i < 4; i++) { try { if (i == 0) { Integer z = 1 / 0; } if (i == 1) { String n; n.length(); } if (i == 2) { throw new OddException('o'); } out += 'ok'; } catch (MathException e) { out += 'M' + e.getMessage(); } catch (NullPointerException e) { out += 'N'; } catch (Exception e) { out += 'E' + e.getTypeName(); } } return out;
+### leaked_name_new_type
+User u = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()]; String out = ''; System.runAs(u) { String v = 'text'; out += v; } Integer v = 4; v++; System.runAs(u) { v += 2; out += v; } { v = v * 2; } out += v + K.k(v); return out;
+### iterable_leak_read
+members:
+	static Integer total = 1;
+---
+String out = ''; for (Integer i : new Numbers(2)) { Integer total = 50 + i; out += total; } out += total; return out;
+### iterable_leak_heap
+String out = ''; for (Integer i : new Numbers(1)) { String big1 = 'a'.repeat(9000000); } for (Integer i : new Numbers(1)) { String big2 = 'b'.repeat(9000000); } for (Integer i : new Numbers(1)) { String big3 = 'c'.repeat(9000000); } for (Integer i : new Numbers(1)) { String big4 = 'd'.repeat(9000000); } for (Integer i : new Numbers(1)) { String big5 = 'e'.repeat(9000000); } for (Integer i : new Numbers(1)) { String big6 = 'f'.repeat(9000000); } out += 'done'; Integer n = 1; n++; return out + n;
+### iterable_final_then_assign
+String out = ''; for (Integer i : new Numbers(2)) { final Integer n = i; out += n; } Integer n = 1; for (Integer i : new Numbers(2)) { n = n + i; } return out + n;

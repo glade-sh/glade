@@ -26,7 +26,7 @@ func TestDateMapKeyRoundTripAndDatetimeOverload(t *testing.T) {
 			t.Errorf("Date key %q decoded as %q (%v)", key, day, err)
 		}
 		entries := Map()
-		entries.Map[key] = String("value")
+		entries.Coll.GetMap()[key] = String("value")
 		if !machine.mapEntriesAssignable("Map<Datetime,String>", entries) {
 			t.Errorf("Date key %q was rejected by Datetime overload resolution", key)
 		}

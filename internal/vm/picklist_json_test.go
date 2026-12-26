@@ -61,7 +61,7 @@ System.assertEquals(false,mapped.get('defaultValue'));
 			if _, err := machine.Execute(program); err != nil {
 				t.Fatal(err)
 			}
-			for _, entry := range machine.Globals["entries"].List {
+			for _, entry := range machine.Globals["entries"].Coll.GetList() {
 				if _, _, present := objectFieldValue(entry, "validFor"); present {
 					t.Fatal("JSON projection changed a direct entry property")
 				}
@@ -176,11 +176,11 @@ func TestPicklistJSONKeepsEntryTextPrivate(t *testing.T) {
 		t.Fatal("JSON-only carrier leaked into nested entry text")
 	}
 	holder := Object("EntryHolder")
-	holder.Fields["entry"] = entries.List[1]
+	holder.Fields["entry"] = entries.Coll.GetList()[1]
 	if strings.Contains(holder.String(), "__glade") {
 		t.Fatal("JSON-only carrier leaked through an enclosing object")
 	}
-	if got := entries.List[1].String(); got != "First" {
+	if got := entries.Coll.GetList()[1].String(); got != "First" {
 		t.Fatalf("entry text=%q", got)
 	}
 }

@@ -32,10 +32,10 @@ func (vm *VM) namedStandardPublishShape(arg Value) bool {
 		return true
 	}
 	elementType, _ := collectionElementType(runtimeObjectType(arg))
-	if strings.EqualFold(elementType, "SObject") && len(arg.List) == 1 {
+	if strings.EqualFold(elementType, "SObject") && len(arg.Coll.GetList()) == 1 {
 		return true
 	}
-	for _, record := range arg.List {
+	for _, record := range arg.Coll.GetList() {
 		if record.projectClass || !vm.replayDescribeStandardEvent(record.Type) {
 			return false
 		}
@@ -50,7 +50,7 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 	}
 	records := []Value{args[0]}
 	if args[0].Kind == ValueList {
-		records = args[0].List
+		records = args[0].Coll.GetList()
 	}
 	if len(records) == 0 {
 		return List(), nil
@@ -696,7 +696,7 @@ func (vm *VM) connectAPICommunities(args []Value) (Value, error) {
 		ids = []string{"0DB000000000001"}
 	}
 	for _, id := range ids {
-		communities.List = append(communities.List, vm.connectAPICommunityValue(id))
+		communities.SetList(append(communities.Coll.GetList(), vm.connectAPICommunityValue(id)))
 	}
 	page.Fields["communities"] = communities
 	return page, nil
@@ -859,7 +859,7 @@ func (vm *VM) storeCustomDataCachedValue(key string, value Value) Value {
 	if vm.customDataCache == nil {
 		vm.customDataCache = make(map[string]Value)
 	}
-	vm.customDataCache[key] = value
+	vm.customDataCache[key] = keepInCache(value)
 	return value
 }
 
@@ -932,6 +932,21 @@ func (method Method) usesLegacyHierarchyOrgDefaults() bool {
 		return method.instanceInitializerLegacyOrgDefaults
 	}
 	return method.ClassName != "" && apexversion.Before(savedSourceAPIVersion(method.SavedAPIVersion, method.APIVersion), 22)
+}
+
+// savedAPIVersion is the declared version of the running source, for rules that
+// changed below the floor. Source without a declaration has its execution version.
+func (method *Method) savedAPIVersion() string {
+	return savedSourceAPIVersion(method.SavedAPIVersion, method.APIVersion)
+}
+
+// endpointAPIVersion is the version of an anonymous body's endpoint, for rules
+// whose rows below the floor are anonymous, and the execution version elsewhere.
+func (method *Method) endpointAPIVersion() string {
+	if method.Name == "" && method.SavedAPIVersion != "" {
+		return method.SavedAPIVersion
+	}
+	return method.APIVersion
 }
 
 func savedSourceAPIVersion(apiVersion, executionVersion string) string {
@@ -1032,10 +1047,10 @@ dispatchCustomData:
 				continue
 			}
 			encoded := mapKey(String(key))
-			if _, exists := out.Map[encoded]; listSetting && !exists {
-				out.MapOrder = append(out.MapOrder, encoded)
+			if _, exists := out.Coll.GetMap()[encoded]; listSetting && !exists {
+				out.AddMapOrder(encoded)
 			}
-			out.Map[encoded] = vm.readOnlyCustomDataValue(record, kind)
+			out.Coll.GetMap()[encoded] = vm.readOnlyCustomDataValue(record, kind)
 		}
 		return vm.storeCustomDataCachedValue(cacheKey, out), true, nil
 	case "getinstance":
@@ -1050,7 +1065,7 @@ dispatchCustomData:
 		if len(args) == 1 && args[0].Kind == ValueNull {
 			// The retained legacy null-name lookup differs from R263 at the
 			// supported source APIs, so it cannot share the same cache entry.
-			cacheKey += ":" + vm.currentMethod.APIVersion
+			cacheKey += ":" + vm.currentMethod.savedAPIVersion()
 		}
 		if cached, ok := vm.customDataCachedValue(cacheKey); ok {
 			return cached, true, nil
@@ -1124,14 +1139,14 @@ dispatchCustomData:
 			}
 			cacheKey := "getValues:" + strings.ToLower(objectName) + ":" + customDataArgsCacheKey(args)
 			if args[0].Kind == ValueNull {
-				cacheKey += ":" + vm.currentMethod.APIVersion
+				cacheKey += ":" + vm.currentMethod.savedAPIVersion()
 			}
 			if cached, ok := vm.customDataCachedValue(cacheKey); ok {
 				return cached, true, nil
 			}
 			// The captured API 37 route returns the existing row; 62 and 67 return null.
 			if args[0].Kind == ValueNull {
-				major, known := apexversion.Major(vm.currentMethod.APIVersion)
+				major, known := apexversion.Major(vm.currentMethod.savedAPIVersion())
 				if !known || major != 37 {
 					return vm.storeCustomDataCachedValue(cacheKey, typedNull(objectName)), true, nil
 				}

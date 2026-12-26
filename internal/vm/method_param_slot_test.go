@@ -99,10 +99,10 @@ func TestMethodParameterOriginalsPreserveDuplicateBindings(t *testing.T) {
 			}
 			firstAlias, lastAlias := machine.Globals["first"], machine.Globals["last"]
 			key := mapKey(String("key"))
-			if firstAlias.Ref != first.Ref || len(firstAlias.Map) != 0 {
+			if firstAlias.Ref != first.Ref || len(firstAlias.Coll.GetMap()) != 0 {
 				t.Fatalf("shadowed argument changed: %v", firstAlias)
 			}
-			if lastAlias.Ref != last.Ref || len(lastAlias.MapOrder) != 1 || lastAlias.MapOrder[0] != key || lastAlias.Map[key].Text != "value" {
+			if lastAlias.Ref != last.Ref || len(lastAlias.Coll.GetMapOrder()) != 1 || lastAlias.Coll.GetMapOrder()[0] != key || lastAlias.Coll.GetMap()[key].Text != "value" {
 				t.Fatalf("bound argument or its insertion order changed: %v", lastAlias)
 			}
 		})

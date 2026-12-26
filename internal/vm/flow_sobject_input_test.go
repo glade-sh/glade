@@ -35,10 +35,10 @@ System.assertEquals('Selected seed', copies[0].Name);
 				t.Fatal(err)
 			}
 			input, _, ok := machine.lookupStaticField(method.ClassName, "LastInput")
-			if !ok || input.Value.Kind != ValueList || len(input.Value.List) != 1 {
+			if !ok || input.Value.Kind != ValueList || len(input.Value.Coll.GetList()) != 1 {
 				t.Fatalf("invocable input = %#v", input.Value)
 			}
-			item := input.Value.List[0]
+			item := input.Value.Coll.GetList()[0]
 			if item.Type != "Account" || item.Fields["Name"].Text != "Selected seed" {
 				t.Fatalf("record input lost its concrete value: %#v", item)
 			}
@@ -84,7 +84,7 @@ List<Account> copies = records.deepClone(false, false, false);
 insert copies;
 `)
 	input := typedList("List<Account>")
-	input.List = append(input.List, machine.vmValueFromRecord(flowSObjectInputRecord("Selected seed")))
+	input.SetList(append(input.Coll.GetList(), machine.vmValueFromRecord(flowSObjectInputRecord("Selected seed"))))
 	if _, err := machine.callMethod(method, []Value{input}, &Result{}); err != nil {
 		t.Fatal(err)
 	}

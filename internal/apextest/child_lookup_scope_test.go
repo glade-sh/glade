@@ -103,13 +103,14 @@ func TestDeniedChildLookupNativeVariants(t *testing.T) {
 				want = *tc.at68
 			}
 			if api == "49.0" {
+				// A class below 50.0 runs as at 50.0 (docs/RELEASE_POLICY.md).
 				switch {
 				case strings.HasPrefix(tc.name, "NATIVE c11sharing_child_denied"):
-					name, want = "boundary: captured query below the native APIs", base
+					name = "captured query as at 50.0: NATIVE c11sharing_child_denied/org.tsv:5"
 				case strings.HasPrefix(tc.name, "child GROUP BY:"):
-					name, want = "boundary: child GROUP BY below the native APIs", base
+					name = "child GROUP BY as at 50.0: NATIVE child_subquery_clause/org.tsv:2"
 				case strings.HasPrefix(tc.name, "child FOR UPDATE:"):
-					name, want = "boundary: child FOR UPDATE below the native APIs", base
+					name = "child FOR UPDATE as at 50.0: NATIVE child_subquery_clause/org.tsv:2"
 				default:
 					continue
 				}

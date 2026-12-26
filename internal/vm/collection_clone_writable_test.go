@@ -22,9 +22,9 @@ func TestCollectionDeepCloneWritableRecordRoutes(t *testing.T) {
 			case "map":
 				collection := Map()
 				collection.Type = "Map<String,Account>"
-				collection.Map[mapKey(String("record"))] = source
+				collection.Coll.GetMap()[mapKey(String("record"))] = source
 				collection, handled, err = machine.callMapValueMember("", collection, "deepClone", nil, &Result{})
-				copied = collection.Map[mapKey(String("record"))]
+				copied = collection.Coll.GetMap()[mapKey(String("record"))]
 			default:
 				collection := List(source, Null)
 				collection.Type = "List<Account>"
@@ -35,8 +35,8 @@ func TestCollectionDeepCloneWritableRecordRoutes(t *testing.T) {
 					args = []Value{Bool(true), Bool(true), Bool(true)}
 				}
 				collection, handled, err = machine.callListValueMember("", collection, "deepClone", args, &Result{})
-				copied = collection.List[0]
-				if collection.List[1].Kind != ValueNull {
+				copied = collection.Coll.GetList()[0]
+				if collection.Coll.GetList()[1].Kind != ValueNull {
 					t.Fatal("null list element changed")
 				}
 			}
@@ -83,19 +83,19 @@ func TestMapDeepClonePreservesNonRecordValueRoutes(t *testing.T) {
 	// Map.deepClone compiles only on SObject value maps (review_round11
 	// dc_object); a non-record payload can still sit in one at run time.
 	original.Type = "Map<String,SObject>"
-	original.Map["payload"] = payload
-	original.Map["absent"] = Null
-	original.Map["scalar"] = String("Unchanged")
-	original.Map["nested"] = List(String("Nested"))
+	original.Coll.GetMap()["payload"] = payload
+	original.Coll.GetMap()["absent"] = Null
+	original.Coll.GetMap()["scalar"] = String("Unchanged")
+	original.Coll.GetMap()["nested"] = List(String("Nested"))
 	copy, handled, err := machine.callMapValueMember("", original, "deepClone", nil, &Result{})
 	if err != nil || !handled {
 		t.Fatalf("clone: handled=%t, err=%v", handled, err)
 	}
-	if copy.Map["absent"].Kind != ValueNull || copy.Map["scalar"].Text != "Unchanged" || copy.Map["nested"].List[0].Text != "Nested" {
+	if copy.Coll.GetMap()["absent"].Kind != ValueNull || copy.Coll.GetMap()["scalar"].Text != "Unchanged" || copy.Coll.GetMap()["nested"].Coll.GetList()[0].Text != "Nested" {
 		t.Fatal("map clone changed non-record values")
 	}
-	cloned := copy.Map["payload"]
-	if cloned.Fields[sobjectReadOnlyField].Text != "payload state" || len(cloned.Fields[sobjectErrorsField].List) != 1 {
+	cloned := copy.Coll.GetMap()["payload"]
+	if cloned.Fields[sobjectReadOnlyField].Text != "payload state" || len(cloned.Fields[sobjectErrorsField].Coll.GetList()) != 1 {
 		t.Fatal("map clone stripped non-record payload fields")
 	}
 	cloned.Fields["Name"] = String("Changed")

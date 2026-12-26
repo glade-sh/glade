@@ -64,10 +64,34 @@ func (vm *VM) collectionStoreException(collectionType string, value Value) error
 }
 
 func (vm *VM) callMethodWithReceiver(method Method, receiver Value, args []Value, result *Result, callerSharingOverride ...string) (Value, error) {
+	if method.IsConstructor && vm.boundMade != nil {
+		vm.boundMade.note(vm, &method, receiver)
+	}
+	if l := vm.boundLearn; l != nil {
+		reached := vm.learnCall(l, &method, receiver, args)
+		// The calls that this method makes are not the one that is watched. When
+		// a save or a test boundary is, they can be most of a test.
+		vm.boundLearn = nil
+		value, err := vm.callMethodWithReceiverEntry(method, receiver, args, result, nil, callerSharingOverride...)
+		if reached {
+			l.value = value
+		} else {
+			vm.boundLearn = l
+		}
+		return value, err
+	}
 	return vm.callMethodWithReceiverEntry(method, receiver, args, result, nil, callerSharingOverride...)
 }
 
 func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []Value, result *Result, entered *bool, callerSharingOverride ...string) (Value, error) {
+	if value, done, err := vm.callPlain(&method, receiver, args, result, entered, callerSharingOverride); done {
+		return value, err
+	}
+	return vm.callMethodGeneral(method, receiver, args, result, entered, callerSharingOverride...)
+}
+
+func (vm *VM) callMethodGeneral(method Method, receiver Value, args []Value, result *Result, entered *bool, callerSharingOverride ...string) (Value, error) {
+	vm.syncCaller()
 	defer vm.suspendHeapFrame()()
 	if depth := len(vm.callStack); depth >= maxApexCallDepth-4 {
 		// NATIVE call_stack_depth_routes/org.tsv (62.0 and 67.0): static,
@@ -594,7 +618,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	vm.finalLocals = finalParams
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
 	vm.heapLoops = heapLoopFrame{caller: callerHeapLoops.departedChain(), callerOrder: callerHeapLoops.order}
-	defer vm.enterScratchUngrantedCaller(callerMethod.APIVersion)()
+	defer vm.enterScratchUngrantedCaller(callerMethod.endpointAPIVersion())()
 	vm.currentClass = method.ClassName
 	vm.currentMethod = method
 	vm.currentTrigger = false
@@ -612,6 +636,8 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		Column:      method.Column,
 		APIVersion:  method.APIVersion,
 		SharingMode: callerSharingMode,
+
+		triggerMethod: method.isTriggerLocal(),
 	}
 	sameVersionAnonymousCaller := callerClass == "" && callerMethod.Name == "" && !callerTrigger &&
 		len(vm.callStack) == 0 && method.APIVersion == callerMethod.APIVersion &&
@@ -703,6 +729,23 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			return Null, err
 		}
 	}
+	vm.returnMethodAliases(&method, caller, frame, args, receiver.Kind != ValueNull, receiverOriginal, receiverSnapshot,
+		paramSnapshots, paramOriginals, materializedCurrentPageParams, hasDuplicateParams, collectionMutationSeqBefore)
+	if err != nil {
+		return Null, err
+	}
+	if method.IsConstructor {
+		if updated, ok := frame["this"]; ok && updated.Kind == ValueObject {
+			return updated, nil
+		}
+	}
+	return value, nil
+}
+
+// returnMethodAliases shows the caller what a call changed in the collections
+// and objects it was given.
+func (vm *VM) returnMethodAliases(method *Method, caller, frame map[string]Value, args []Value, hasReceiver bool, receiverOriginal Value, receiverSnapshot aliasSnapshot,
+	paramSnapshots []aliasSnapshot, paramOriginals []Value, materializedCurrentPageParams map[string]bool, hasDuplicateParams bool, collectionMutationSeqBefore uint64) {
 	methodReturnAliasMutations := methodReturnAliasMutationCollector{}
 	for i, param := range method.Params {
 		updated, ok := frame[param.Name]
@@ -718,6 +761,9 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		}
 		previous := paramSnapshots[slot]
 		if valueAliasSnapshotMatch(previous, updated) {
+			if vm.callLeftUnchanged(caller, paramOriginals[slot], updated, collectionMutationSeqBefore) {
+				continue
+			}
 			methodReturnAliasMutations.append(methodReturnAliasMutation{
 				previous:                    previous,
 				original:                    paramOriginals[slot],
@@ -737,8 +783,9 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			break
 		}
 	}
-	if receiver.Kind != ValueNull {
-		if updated, ok := frame["this"]; ok && valueAliasSnapshotMatch(receiverSnapshot, updated) {
+	if hasReceiver {
+		if updated, ok := frame["this"]; ok && valueAliasSnapshotMatch(receiverSnapshot, updated) &&
+			!vm.callLeftUnchanged(caller, receiverOriginal, updated, collectionMutationSeqBefore) {
 			methodReturnAliasMutations.append(methodReturnAliasMutation{
 				previous:                    receiverSnapshot,
 				original:                    receiverOriginal,
@@ -782,19 +829,15 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		}
 	}
 	vm.refreshCallerEscapedCollectionAliases(caller, collectionMutationSeqBefore)
-	if err != nil {
-		return Null, err
-	}
-	if method.IsConstructor {
-		if updated, ok := frame["this"]; ok && updated.Kind == ValueObject {
-			return updated, nil
-		}
-	}
-	return value, nil
 }
 
 func (vm *VM) executeMethodBody(method Method, callerClass string, args []Value, result *Result, callLine int, anonymousCaller bool) (Value, error) {
 	out, err := vm.executeMethodHeapBody(method, callerClass, result)
+	return vm.finishMethodBody(&method, args, out, err, callLine, anonymousCaller)
+}
+
+// finishMethodBody turns how a body ended into the call's value or error.
+func (vm *VM) finishMethodBody(method *Method, args []Value, out execOutcome, err error, callLine int, anonymousCaller bool) (Value, error) {
 	if err != nil {
 		var thrown *apexThrowError
 		if errors.As(err, &thrown) {
@@ -1246,13 +1289,16 @@ func (vm *VM) declaredReceiverType(receiverName string) string {
 			}
 		}
 	}
-	className, memberName, ok := vm.splitStaticFieldMember(receiverName)
-	if !ok {
-		return ""
+	if className, memberName, ok := vm.splitStaticFieldMember(receiverName); ok {
+		preferDependency := vm.classMemberReferenceUsesExplicitNamespace(receiverName, className)
+		if field, _, ok := vm.lookupStaticFieldForReceiver(className, memberName, preferDependency); ok {
+			return field.Type
+		}
 	}
-	preferDependency := vm.classMemberReferenceUsesExplicitNamespace(receiverName, className)
-	if field, _, ok := vm.lookupStaticFieldForReceiver(className, memberName, preferDependency); ok {
-		return field.Type
+	if strings.Contains(receiverName, ".") {
+		// A field of an object behind a local or a static. The object in it carries
+		// the view of the variable that it was last written through.
+		return vm.receiverPathType(receiverName)
 	}
 	return ""
 }
@@ -1325,6 +1371,7 @@ func (vm *VM) callClassLiteralReceiverMember(callee string, args []Value, result
 }
 
 func (vm *VM) callValueMember(receiverName string, receiver Value, method string, args []Value, result *Result) (Value, bool, error) {
+	receiver.seal()
 	if handled, err := numericSlotMember(receiver, method); handled {
 		return Null, true, err
 	}
@@ -1365,7 +1412,7 @@ func (vm *VM) callValueMember(receiverName string, receiver Value, method string
 				}
 			}
 			value, updated, mutated, handled, err := callIteratorMember(receiver, method, args)
-			if mutated && updated.Fields["__index"].Int >= int64(len(updated.Fields["__values"].List)) {
+			if mutated && updated.Fields["__index"].Int >= int64(len(updated.Fields["__values"].Coll.GetList())) {
 				vm.releaseCollectionIterator(updated)
 			}
 			if mutated && receiverName != "" {
@@ -2101,6 +2148,9 @@ func (vm *VM) storeReceiverWithInsertion(receiverName string, value Value, inser
 	}
 	// Unsupported writebacks can fail after their collection backing changed.
 	vm.mapPutParentContainment = nil
+	if vm.publishCollection(&value) {
+		return nil // The holder that name reads from shares the object.
+	}
 	if receiverName == "" {
 		return nil
 	}
@@ -2116,7 +2166,7 @@ func (vm *VM) storeReceiverWithInsertion(receiverName string, value Value, inser
 	if strings.Contains(receiverName, ".") {
 		return vm.assignValueAfterInsertion(receiverName, value, false, insertion)
 	}
-	if _, declared := vm.VarTypes[receiverName]; !declared && !vm.bindsToEnclosingStatic(receiverName) {
+	if _, declared := vm.VarTypes[receiverName]; !declared && !vm.hidesInstanceField(vm.currentClass, receiverName) {
 		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
 			if _, _, _, ok := vm.lookupThisFieldRoot(this, receiverName); ok {
 				return vm.assignValueAfterInsertion(receiverName, value, false, insertion)
@@ -2217,11 +2267,11 @@ func (vm *VM) invalidSObjectFieldMapKey(receiver, key Value) bool {
 		if orgNamespace || !storage.IsKnownStandardObject(objectName) {
 			return false
 		}
-		_, declared := receiver.Map[mapKey(String(strings.ToLower(name)))]
+		_, declared := receiver.Coll.GetMap()[mapKey(String(strings.ToLower(name)))]
 		return !declared
 	}
 	for _, alias := range []string{name, strings.ToLower(name)} {
-		token, ok := receiver.Map[mapKey(String(alias))]
+		token, ok := receiver.Coll.GetMap()[mapKey(String(alias))]
 		if !ok {
 			continue
 		}
@@ -2283,7 +2333,7 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 			return Null, true
 		}
 		for _, alias := range vm.sObjectFieldMapLookupAliases(key.Text) {
-			if value, ok := receiver.Map[mapKey(String(alias))]; ok {
+			if value, ok := receiver.Coll.GetMap()[mapKey(String(alias))]; ok {
 				return value, true
 			}
 		}
@@ -2308,7 +2358,7 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 			}
 		}
 		for _, alias := range vm.schemaDescribeMapAliases(key.Text) {
-			if value, ok := receiver.Map[mapKey(String(alias))]; ok {
+			if value, ok := receiver.Coll.GetMap()[mapKey(String(alias))]; ok {
 				return value, true
 			}
 		}
@@ -2316,7 +2366,7 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 	}
 	if isGlobalDescribeMap(receiver) {
 		if receiver.Fields[measuredGlobalInventoryField].Bool {
-			stored, present := receiver.Map[mapKey(String(strings.ToLower(strings.TrimSpace(key.Text))))]
+			stored, present := receiver.Coll.GetMap()[mapKey(String(strings.ToLower(strings.TrimSpace(key.Text))))]
 			return stored, present
 		}
 		if vm != nil && vm.globalDescribeViewLacksKey(receiver, key.Text) {
@@ -2328,7 +2378,7 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 			}
 		}
 		for _, alias := range vm.schemaDescribeLookupAliases(key.Text) {
-			if value, ok := receiver.Map[mapKey(String(alias))]; ok {
+			if value, ok := receiver.Coll.GetMap()[mapKey(String(alias))]; ok {
 				return value, true
 			}
 		}
@@ -2337,7 +2387,7 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 	// Ordinary maps retain exact String keys even when every value is a
 	// field token. Describe maps opt into aliases through their runtime mark
 	// above; value-based inference can select another object's token.
-	for _, value := range receiver.Map {
+	for _, value := range receiver.Coll.GetMap() {
 		if value.Kind != ValueObject || value.Type != "Schema.RecordTypeInfo" {
 			continue
 		}
@@ -2355,7 +2405,7 @@ func (vm *VM) specialMapContainsKey(receiver, key Value) bool {
 	if objectName, ok := sObjectFieldMapObjectName(receiver); ok || receiver.Type == "Schema.SObjectFieldMap" {
 		_ = objectName
 		for _, alias := range vm.sObjectFieldMapLookupAliases(key.Text) {
-			if _, ok := receiver.Map[mapKey(String(alias))]; ok {
+			if _, ok := receiver.Coll.GetMap()[mapKey(String(alias))]; ok {
 				return true
 			}
 		}
@@ -2368,7 +2418,7 @@ func (vm *VM) specialMapContainsKey(receiver, key Value) bool {
 			}
 		}
 		for _, alias := range vm.schemaDescribeMapAliases(key.Text) {
-			if _, ok := receiver.Map[mapKey(String(alias))]; ok {
+			if _, ok := receiver.Coll.GetMap()[mapKey(String(alias))]; ok {
 				return true
 			}
 		}
@@ -2376,7 +2426,7 @@ func (vm *VM) specialMapContainsKey(receiver, key Value) bool {
 	}
 	if isGlobalDescribeMap(receiver) {
 		if receiver.Fields[measuredGlobalInventoryField].Bool {
-			_, present := receiver.Map[mapKey(String(strings.ToLower(strings.TrimSpace(key.Text))))]
+			_, present := receiver.Coll.GetMap()[mapKey(String(strings.ToLower(strings.TrimSpace(key.Text))))]
 			return present
 		}
 		if vm != nil && vm.globalDescribeViewLacksKey(receiver, key.Text) {
@@ -2393,13 +2443,13 @@ func (vm *VM) specialMapContainsKey(receiver, key Value) bool {
 			}
 		}
 		for _, alias := range vm.schemaDescribeLookupAliases(key.Text) {
-			if _, ok := receiver.Map[mapKey(String(alias))]; ok {
+			if _, ok := receiver.Coll.GetMap()[mapKey(String(alias))]; ok {
 				return true
 			}
 		}
 		return false
 	}
-	for _, value := range receiver.Map {
+	for _, value := range receiver.Coll.GetMap() {
 		if value.Kind != ValueObject || value.Type != "Schema.RecordTypeInfo" {
 			continue
 		}
@@ -2486,7 +2536,7 @@ func (vm *VM) populatedFieldsKeySetContains(receiver, key Value) (bool, bool) {
 	if namespace == "" {
 		return false, false
 	}
-	for _, candidate := range receiver.Set {
+	for _, candidate := range receiver.Coll.GetSet() {
 		if candidate.Kind == ValueString && schemaDescribeMapKeyMatches(namespace, candidate.Text, key.Text) {
 			return true, true
 		}
@@ -2572,7 +2622,7 @@ func (vm *VM) resolveGlobalDescribeObjectName(name string) (string, bool) {
 }
 
 func (vm *VM) objectKeyMapLookup(receiver Value, key Value) (Value, bool, error) {
-	if receiver.Kind != ValueMap || len(receiver.Map) == 0 || len(receiver.MapKeys) == 0 {
+	if receiver.Kind != ValueMap || len(receiver.Coll.GetMap()) == 0 || len(receiver.Coll.GetMapKeys()) == 0 {
 		return Null, false, nil
 	}
 	if key.Kind == ValueObject && sObjectValueType(key.Type) && !vm.userClassShadowsSObjectType(key.Type) {
@@ -2586,7 +2636,7 @@ func (vm *VM) objectKeyMapLookup(receiver Value, key Value) (Value, bool, error)
 	}
 	customHash := handled && customObjectHashKey(key, encoded)
 	lookupHash := strings.TrimPrefix(encoded, string(ValueObject)+":"+key.Type+":hash:")
-	for rawKey, storedKey := range receiver.MapKeys {
+	for rawKey, storedKey := range receiver.Coll.GetMapKeys() {
 		if strings.HasPrefix(rawKey, unhashedMapEntryPrefix) {
 			continue
 		}
@@ -2606,7 +2656,7 @@ func (vm *VM) objectKeyMapLookup(receiver Value, key Value) (Value, bool, error)
 			return Null, false, err
 		}
 		if equal {
-			value, ok := receiver.Map[rawKey]
+			value, ok := receiver.Coll.GetMap()[rawKey]
 			return value, ok, nil
 		}
 	}
@@ -2749,24 +2799,24 @@ func findValueByRef(value Value, ref uint64, seen map[uint64]bool) (Value, bool)
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if found, ok := findValueByRef(child, ref, seen); ok {
 				return found, true
 			}
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if found, ok := findValueByRef(child, ref, seen); ok {
 				return found, true
 			}
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if found, ok := findValueByRef(child, ref, seen); ok {
 				return found, true
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if found, ok := findValueByRef(child, ref, seen); ok {
 				return found, true
 			}
@@ -2843,9 +2893,9 @@ func (vm *VM) callStubProxyMember(receiver Value, method string, args []Value, r
 		// J009/J010: case-insensitive lookup passes the declared spelling.
 		String(apexMethodMemberName(target.Name)),
 		vm.reflectionTypeToken(returnType),
-		{Kind: ValueList, Type: "List<Type>", List: paramTypes},
-		{Kind: ValueList, Type: "List<String>", List: paramNames},
-		{Kind: ValueList, Type: "List<Object>", List: callbackArgs},
+		{Kind: ValueList, Type: "List<Type>", Coll: NewColl(Coll{List: paramTypes})},
+		{Kind: ValueList, Type: "List<String>", Coll: NewColl(Coll{List: paramNames})},
+		{Kind: ValueList, Type: "List<Object>", Coll: NewColl(Coll{List: callbackArgs})},
 	}
 	handler, ok, ambiguous := vm.resolveInstanceMethodForArgs(provider.Type, "handleMethodCall", metadataArgs)
 	if ambiguous {
@@ -2886,9 +2936,9 @@ func (vm *VM) callStubProxyDynamicMember(receiver Value, method string, args []V
 		receiver,
 		String(apexMethodMemberName(method)),
 		platformScalar("Type", "Object"),
-		{Kind: ValueList, Type: "List<Type>", List: paramTypes},
-		{Kind: ValueList, Type: "List<String>", List: paramNames},
-		{Kind: ValueList, Type: "List<Object>", List: append([]Value(nil), args...)},
+		{Kind: ValueList, Type: "List<Type>", Coll: NewColl(Coll{List: paramTypes})},
+		{Kind: ValueList, Type: "List<String>", Coll: NewColl(Coll{List: paramNames})},
+		{Kind: ValueList, Type: "List<Object>", Coll: NewColl(Coll{List: append([]Value(nil), args...)})},
 	}
 	handler, ok, ambiguous := vm.resolveInstanceMethodForArgs(provider.Type, "handleMethodCall", metadataArgs)
 	if ambiguous {
@@ -3199,6 +3249,7 @@ func namespaceTokenInSchemaName(name string) string {
 // handled=false when the method is not a List member so callNonObjectValueMember
 // continues with the shared fall-through handling.
 func (vm *VM) callListValueMember(receiverName string, receiver Value, method string, args []Value, result *Result) (Value, bool, error) {
+	receiver.seal()
 	// Save the last row index across the eager invalidation below only for a
 	// scalar store through an expression receiver. Coercion and bounds checks
 	// still precede publication of the update.
@@ -3213,11 +3264,11 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		vm.noteHeapStaticWrite(receiver)
 		if vm.heapAccount != nil {
 			finish := vm.observeHeapSliceWrite(receiver)
-			defer func() { finish(receiver.List) }()
+			defer func() { finish(receiver.Coll.GetList()) }()
 		}
 		if vm.hb.valid {
-			watch := vm.heapBoundWatch(receiver.Ref, len(receiver.List))
-			defer func() { vm.heapBoundWatched(watch, receiver.List, method == "addAll") }()
+			watch := vm.heapBoundWatch(receiver.Ref, len(receiver.Coll.GetList()))
+			defer func() { vm.heapBoundWatched(watch, receiver.Coll.GetList(), method == "addAll") }()
 		}
 	}
 	switch method {
@@ -3225,11 +3276,14 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		vm.mapPutParentContainment = nil
 	}
 	// Captured StandardSetController add/set/clear controls expose a fatal
-	// read-only message, but no Apex exception type. Other mutation routes
+	// read-only message; the type was captured for clear. Other mutation routes
 	// retain their existing behavior until native controls establish it.
 	if flag := receiver.Fields["__collection_readonly"]; flag.Kind == ValueBool && flag.Bool {
 		switch method {
-		case "add", "set", "clear":
+		case "clear":
+			// NATIVE internal/apextest/testdata/conformance/platform_collection_getters/org.tsv PlfSetControllerClearT.run istest 50.0, 62.0, 67.0, 68.0
+			return Null, true, &RuntimeError{Type: "System.FinalException", Message: "Collection is read-only"}
+		case "add", "set":
 			return Null, true, fmt.Errorf("Collection is read-only")
 		}
 	}
@@ -3284,7 +3338,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		// Exact mixed-list reflection outcomes still need native capture.
 		var recordToken Value
 		var recordType string
-		for _, item := range receiver.List {
+		for _, item := range receiver.Coll.GetList() {
 			if item.Kind == ValueObject {
 				for _, typeName := range []string{item.Type, item.Runtime, item.Static} {
 					if strings.EqualFold(typeName, "SObject") || strings.EqualFold(typeName, "Object") {
@@ -3308,7 +3362,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		if elementType, ok := collectionElementType(receiver.Type); ok && strings.EqualFold(elementType, "sObject") {
 			return Null, true, nil
 		}
-		if len(receiver.List) == 0 {
+		if len(receiver.Coll.GetList()) == 0 {
 			return Null, true, nil
 		}
 		if token, ok := vm.sObjectTypeTokenForName("SObject"); ok {
@@ -3327,14 +3381,21 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 				return Null, true, fmt.Errorf("List.add index expects Integer")
 			}
 			insertAt = int(args[0].Int)
-			if insertAt < 0 || insertAt >= len(receiver.List) {
+			if insertAt < 0 || insertAt >= len(receiver.Coll.GetList()) {
 				return Null, true, listIndexException(insertAt)
 			}
 			valueArg = args[1]
 		}
 		mutationType := vm.collectionMutationType(receiver)
+		made, _ := collectionElementType(mutationType)
+		view, _ := collectionElementType(receiver.Type)
 		item, err := vm.coerceCollectionElement(mutationType, valueArg)
-		if err != nil {
+		if err != nil && canonicalApexScalarType(made) == "Id" && canonicalApexScalarType(view) == "String" {
+			// The text is read as an Id, as the list was made for them.
+			// NATIVE internal/apextest/testdata/conformance/one_collection_many_holders/org.tsv HolListIdAsTextWrongT.run istest 45.0, 50.0, 62.0, 67.0, 68.0
+			return Null, true, err
+		}
+		if err != nil || wrongValueForMadeType(made, view, valueArg) {
 			return Null, true, vm.collectionStoreException(mutationType, valueArg)
 		}
 		key := collectionTraversalKey{kind: ValueList, ref: receiver.Ref}
@@ -3352,8 +3413,8 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		vm.markCollectionRefsEscaped(item)
 		var insertion *scalarInsertionWriteback
 		if insertAt >= 0 {
-			receiver.List = append(receiver.List, Null)
-			copy(receiver.List[insertAt+1:], receiver.List[insertAt:])
+			vm.setList(&receiver, append(receiver.Coll.GetList(), Null))
+			copy(receiver.Coll.GetList()[insertAt+1:], receiver.Coll.GetList()[insertAt:])
 			vm.writeListSlot(receiver, insertAt, item)
 		} else {
 			// Appending a native backing String or Id stores its ordinary value.
@@ -3363,7 +3424,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 				item.nativeListElement = false
 			}
 			before := insertionBackingOf(receiver)
-			receiver.List = append(receiver.List, item)
+			vm.setList(&receiver, append(receiver.Coll.GetList(), item))
 			if staticRefWalkSkipsValue(&item) {
 				insertion = &scalarInsertionWriteback{before: before, after: insertionBackingOf(receiver)}
 			}
@@ -3377,7 +3438,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		if insertion == nil {
 			index := insertAt
 			if index < 0 {
-				index = len(receiver.List) - 1
+				index = len(receiver.Coll.GetList()) - 1
 			}
 			delta = vm.insertionIndexDelta(receiver, staticAliasChildHint{Kind: staticAliasChildHintListIndex, Index: index}, item)
 		}
@@ -3393,7 +3454,11 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		}
 		previous := snapshotAlias(receiver)
 		mutationType := vm.listAddAllMutationType(receiver)
-		start := len(receiver.List)
+		if err := vm.addAllError(mutationType, receiver, args[0]); err != nil {
+			return Null, true, err
+		}
+		items := receiver.Coll.GetList()
+		start := len(items)
 		for _, value := range values {
 			item, err := vm.coerceCollectionElement(mutationType, value)
 			if err != nil {
@@ -3403,15 +3468,16 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 				return Null, true, err
 			}
 			vm.markCollectionRefsEscaped(item)
-			receiver.List = append(receiver.List, item)
+			items = append(items, item)
 		}
-		vm.addHeapCollectionSlots(receiver, receiver.List[start:])
+		vm.setList(&receiver, items)
+		vm.addHeapCollectionSlots(receiver, receiver.Coll.GetList()[start:])
 		if err := vm.storeReceiver(receiverName, receiver); err != nil {
 			return Null, true, err
 		}
 		delta := vm.insertedIndexDelta(receiver)
 		if delta != nil {
-			delta.children = receiver.List[start:]
+			delta.children = receiver.Coll.GetList()[start:]
 		}
 		vm.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previous, receiver, delta, nil)
 		return Null, true, nil
@@ -3447,12 +3513,12 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("List.size expects 0 arguments")
 		}
-		return Int(int64(len(receiver.List))), true, nil
+		return Int(int64(len(receiver.Coll.GetList()))), true, nil
 	case "isEmpty":
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("List.isEmpty expects 0 arguments")
 		}
-		return Bool(len(receiver.List) == 0), true, nil
+		return Bool(len(receiver.Coll.GetList()) == 0), true, nil
 	case "get":
 		if len(args) == 1 && args[0].Kind == ValueNull {
 			return Null, true, newNullDereferenceError("")
@@ -3461,10 +3527,10 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 			return Null, true, fmt.Errorf("List.get expects integer index")
 		}
 		i := int(args[0].Int)
-		if i < 0 || i >= len(receiver.List) {
+		if i < 0 || i >= len(receiver.Coll.GetList()) {
 			return Null, true, listIndexException(i)
 		}
-		return vm.collectionReadValue(receiver, receiver.List[i]), true, nil
+		return vm.collectionReadValue(receiver, receiver.Coll.GetList()[i]), true, nil
 	case "contains", "indexOf":
 		if len(args) != 1 {
 			return Null, true, fmt.Errorf("List.%s expects 1 argument", method)
@@ -3472,7 +3538,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		index := -1
 		var err error
 		if receiver.nativeListMembership {
-			for i, item := range receiver.List {
+			for i, item := range receiver.Coll.GetList() {
 				if item.nativeListElement {
 					continue
 				}
@@ -3486,7 +3552,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 				}
 			}
 		} else {
-			index, err = vm.collectionIndexOfValue(receiver.List, args[0], result)
+			index, err = vm.collectionIndexOfValue(receiver.Coll.GetList(), args[0], result)
 		}
 		if err != nil {
 			return Null, true, err
@@ -3501,7 +3567,8 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		}
 		cloned := receiver
 		cloned.Ref = newValueRef()
-		cloned.List = append([]Value(nil), receiver.List...)
+		cloned.SetList(append([]Value(nil), receiver.Coll.GetList()...))
+		cloned.partFrom(receiver)
 		if flag := receiver.Fields["__enum_values_readonly"]; flag.Kind == ValueBool && flag.Bool {
 			cloned.Fields = nil
 		}
@@ -3533,19 +3600,19 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		if err := vm.savedLetterheadDeepCloneFault(receiver, args); err != nil {
 			return Null, true, err
 		}
-		cloned := cloneValue(receiver)
+		cloned := deepCloneRecords(receiver)
 		delete(cloned.Fields, "__collection_readonly")
-		for i := range cloned.List {
-			if cloned.List[i].Kind != ValueObject {
+		for i := range cloned.Coll.GetList() {
+			if cloned.Coll.GetList()[i].Kind != ValueObject {
 				continue
 			}
-			deleteObjectField(cloned.List[i].Fields, sobjectErrorsField)
-			deleteObjectField(cloned.List[i].Fields, sobjectReadOnlyField)
+			deleteObjectField(cloned.Coll.GetList()[i].Fields, sobjectErrorsField)
+			deleteObjectField(cloned.Coll.GetList()[i].Fields, sobjectReadOnlyField)
 			if !preserveID {
-				deleteObjectField(cloned.List[i].Fields, "Id")
+				deleteObjectField(cloned.Coll.GetList()[i].Fields, "Id")
 			}
-			vm.applySObjectCloneFieldOptions(&cloned.List[i], preserveReadonlyTimestamps, preserveAutonumber)
-			if element := cloned.List[i]; element.schemaLoadedConstructor && element.Fields != nil {
+			vm.applySObjectCloneFieldOptions(&cloned.Coll.GetList()[i], preserveReadonlyTimestamps, preserveAutonumber)
+			if element := cloned.Coll.GetList()[i]; element.schemaLoadedConstructor && element.Fields != nil {
 				_, cleared := element.Fields[sobjectClearedLoadedField]
 				delete(element.Fields, sobjectClearedLoadedField)
 				delete(element.Fields, sobjectClearedCopyField)
@@ -3554,7 +3621,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 					element.Fields[sobjectClearedCopyField] = String(clearedListDeepClone)
 				}
 			}
-			markLoadedClearedDeepClone(&cloned.List[i], listDeepCloneRoute(len(args)))
+			markLoadedClearedDeepClone(&cloned.Coll.GetList()[i], listDeepCloneRoute(len(args)))
 		}
 		markLoadedDeepCloneList(&cloned, len(args))
 		return cloned, true, nil
@@ -3568,7 +3635,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 			return Null, true, fmt.Errorf("List.sort expects 0 or 1 arguments")
 		}
 		previous := snapshotAlias(receiver)
-		sorted := append([]Value(nil), receiver.List...)
+		sorted := append([]Value(nil), receiver.Coll.GetList()...)
 		boundSeeds := vm.hb.seeds
 		if len(args) == 0 {
 			if err := vm.sortComparableValues(sorted, result); err != nil {
@@ -3579,7 +3646,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 				return Null, true, err
 			}
 		}
-		receiver.List = sorted
+		vm.setList(&receiver, sorted)
 		if err := vm.storeReceiver(receiverName, receiver); err != nil {
 			return Null, true, err
 		}
@@ -3592,11 +3659,11 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		}
 		previous := snapshotAlias(receiver)
 		i := int(args[0].Int)
-		if i < 0 || i >= len(receiver.List) {
+		if i < 0 || i >= len(receiver.Coll.GetList()) {
 			return Null, true, listIndexException(i)
 		}
-		removed := receiver.List[i]
-		receiver.List = append(receiver.List[:i], receiver.List[i+1:]...)
+		removed := receiver.Coll.GetList()[i]
+		vm.setList(&receiver, append(receiver.Coll.GetList()[:i], receiver.Coll.GetList()[i+1:]...))
 		vm.heapChange(receiver, -heapSlotSize, removed, Value{})
 		if err := vm.storeReceiver(receiverName, receiver); err != nil {
 			return Null, true, err
@@ -3606,7 +3673,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		if vm.allowsEnhancedCollectionMutation(receiver) {
 			// A helper can mutate a static List also retained inside a caller's
 			// observation map. Refresh those suspended collection aliases too.
-			for _, scope := range vm.scopeStack {
+			for _, scope := range vm.suspendedScopes() {
 				vm.propagateAliasSnapshotToScope(scope, previous, receiver)
 			}
 		}
@@ -3615,13 +3682,13 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("List.clear expects 0 arguments")
 		}
-		if len(receiver.List) != 0 && receiver.Ref != 0 && vm.activeCollectionTraversals[collectionTraversalKey{kind: receiver.Kind, ref: receiver.Ref}] > 0 && !vm.allowsEnhancedCollectionMutation(receiver) {
+		if len(receiver.Coll.GetList()) != 0 && receiver.Ref != 0 && vm.activeCollectionTraversals[collectionTraversalKey{kind: receiver.Kind, ref: receiver.Ref}] > 0 && !vm.allowsEnhancedCollectionMutation(receiver) {
 			return Null, true, fmt.Errorf("cannot remove elements during active collection traversal")
 		}
-		hadValues := len(receiver.List) != 0
+		hadValues := len(receiver.Coll.GetList()) != 0
 		previous := snapshotAlias(receiver)
 		vm.heapClear(receiver)
-		receiver.List = nil
+		vm.setList(&receiver, nil)
 		if err := vm.storeReceiver(receiverName, receiver); err != nil {
 			return Null, true, err
 		}
@@ -3636,8 +3703,15 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		}
 		previous := snapshotAlias(receiver)
 		i := int(args[0].Int)
-		if i < 0 || i >= len(receiver.List) {
+		if i < 0 || i >= len(receiver.Coll.GetList()) {
 			return Null, true, listIndexException(i)
+		}
+		mutationType := vm.collectionMutationType(receiver)
+		made, _ := collectionElementType(mutationType)
+		view, _ := collectionElementType(receiver.Type)
+		if wrongValueForMadeType(made, view, args[1]) {
+			// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccListTest.set istest 50.0, 62.0, 67.0, 68.0
+			return Null, true, vm.collectionStoreException(mutationType, args[1])
 		}
 		item, err := vm.coerceCollectionElement(receiver.Type, args[1])
 		if err != nil {
@@ -3645,7 +3719,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		}
 		vm.markCollectionRefsEscaped(item)
 		var insertion *scalarInsertionWriteback
-		if staticRefWalkSkipsValue(&item) && staticRefWalkSkipsValue(&receiver.List[i]) {
+		if staticRefWalkSkipsValue(&item) && staticRefWalkSkipsValue(&receiver.Coll.GetList()[i]) {
 			backing := insertionBackingOf(receiver)
 			insertion = &scalarInsertionWriteback{before: backing, after: backing}
 			if receiverName == "" && (vm.perfRecorder == nil || len(vm.scopeStack) != 0) {
@@ -3671,6 +3745,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 // handled=false when the method is not a Set member so callNonObjectValueMember
 // continues with the shared fall-through handling.
 func (vm *VM) callSetValueMember(receiverName string, receiver Value, method string, args []Value, result *Result) (Value, bool, error) {
+	receiver.seal()
 	var err error
 	receiver, err = vm.refreshMapKeySet(receiver)
 	if err != nil {
@@ -3681,11 +3756,11 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		vm.noteHeapStaticWrite(receiver)
 		if vm.heapAccount != nil {
 			finish := vm.observeHeapSliceWrite(receiver)
-			defer func() { finish(receiver.Set) }()
+			defer func() { finish(receiver.Coll.GetSet()) }()
 		}
 		if vm.hb.valid {
-			watch := vm.heapBoundWatch(receiver.Ref, len(receiver.Set))
-			defer func() { vm.heapBoundWatched(watch, receiver.Set, false) }()
+			watch := vm.heapBoundWatch(receiver.Ref, len(receiver.Coll.GetSet()))
+			defer func() { vm.heapBoundWatched(watch, receiver.Coll.GetSet(), false) }()
 		}
 		vm.mapPutParentContainment = nil
 		if receiver.describeKeySetReadOnly && describeKeySetReadOnlyMethod(method) && !emptyCollectionArgument(method, args) {
@@ -3722,14 +3797,16 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		if err != nil {
 			return Null, true, err
 		}
+		members, begun := receiver.Coll.GetSet(), receiver.Coll.getHashes()
 		index, err := vm.setIndexOfValueWithHash(receiver, item, hash, result)
 		contains := index >= 0
 		if err != nil {
 			return Null, true, err
 		}
 		if !contains {
+			vm.begunWith(&receiver, members, begun)
 			before := insertionBackingOf(receiver)
-			receiver = appendSetEntry(receiver, item, hash)
+			receiver = vm.appendSetEntry(receiver, item, hash)
 			vm.heapChange(receiver, heapSlotSize, Value{}, item)
 			var insertion *scalarInsertionWriteback
 			if staticRefWalkSkipsValue(&item) {
@@ -3741,7 +3818,7 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 			vm.noteSetTraversalMutation(receiver, method, &item)
 			var delta *staticAliasIndexDelta
 			if insertion == nil {
-				delta = vm.insertionIndexDelta(receiver, staticAliasChildHint{Kind: staticAliasChildHintSetIndex, Index: len(receiver.Set) - 1}, item)
+				delta = vm.insertionIndexDelta(receiver, staticAliasChildHint{Kind: staticAliasChildHintSetIndex, Index: len(receiver.Coll.GetSet()) - 1}, item)
 			}
 			vm.propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previous, receiver, delta, nil)
 			return Bool(true), true, nil
@@ -3756,7 +3833,8 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 			return Null, true, err
 		}
 		previous := snapshotAlias(receiver)
-		start := len(receiver.Set)
+		members, begun := receiver.Coll.GetSet(), receiver.Coll.getHashes()
+		start := len(members)
 		changed := false
 		for _, value := range values {
 			item, err := vm.coerceCollectionElement(receiver.Type, value)
@@ -3777,7 +3855,13 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 				if err := vm.rejectActiveCollectionAdd(receiver); err != nil {
 					return Null, true, err
 				}
-				receiver = appendSetEntry(receiver, item, hash)
+				if !changed {
+					// A later element can still fail, so the members go into a content
+					// of this call's own until all of them are in.
+					vm.begunWith(&receiver, members, begun)
+					receiver.fork()
+				}
+				receiver = appendSetEntryTo(receiver.Coll, receiver, item, hash)
 				changed = true
 			}
 		}
@@ -3785,9 +3869,11 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		// (review_round9 ks_u_addall).
 		if changed && args[0].describeKeySetText && !receiver.describeKeySetText {
 			receiver.describeKeySetText = true
+			// The mark is not part of the content, so the search has to carry it.
+			receiver.searchNextTime()
 		}
 		if changed {
-			vm.addHeapCollectionSlots(receiver, receiver.Set[start:])
+			vm.addHeapCollectionSlots(receiver, receiver.Coll.GetSet()[start:])
 			if err := vm.storeReceiver(receiverName, receiver); err != nil {
 				return Null, true, err
 			}
@@ -3798,12 +3884,12 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("Set.size expects 0 arguments")
 		}
-		return Int(int64(len(receiver.Set))), true, nil
+		return Int(int64(len(receiver.Coll.GetSet()))), true, nil
 	case "isEmpty":
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("Set.isEmpty expects 0 arguments")
 		}
-		return Bool(len(receiver.Set) == 0), true, nil
+		return Bool(len(receiver.Coll.GetSet()) == 0), true, nil
 	case "contains":
 		if len(args) != 1 {
 			return Null, true, fmt.Errorf("Set.contains expects 1 argument")
@@ -3849,13 +3935,15 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		if len(args) != 1 {
 			return Null, true, fmt.Errorf("Set.remove expects 1 argument")
 		}
+		members, begun := receiver.Coll.GetSet(), receiver.Coll.getHashes()
 		i, err := vm.setIndexOfValue(receiver, args[0], result)
 		if err != nil {
 			return Null, true, err
 		}
 		if i >= 0 {
+			vm.begunWith(&receiver, members, begun)
 			previous := snapshotAlias(receiver)
-			vm.heapChange(receiver, -heapSlotSize, receiver.Set[i], Value{})
+			vm.heapChange(receiver, -heapSlotSize, receiver.Coll.GetSet()[i], Value{})
 			receiver = removeSetEntry(receiver, i)
 			if err := vm.storeReceiver(receiverName, receiver); err != nil {
 				return Null, true, err
@@ -3869,14 +3957,12 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("Set.clear expects 0 arguments")
 		}
-		if len(receiver.Set) != 0 && receiver.Ref != 0 && vm.activeCollectionTraversals[collectionTraversalKey{kind: receiver.Kind, ref: receiver.Ref}] > 0 {
+		if len(receiver.Coll.GetSet()) != 0 && receiver.Ref != 0 && vm.activeCollectionTraversals[collectionTraversalKey{kind: receiver.Kind, ref: receiver.Ref}] > 0 {
 			return Null, true, fmt.Errorf("cannot remove elements during active collection traversal")
 		}
 		previous := snapshotAlias(receiver)
 		vm.heapClear(receiver)
-		receiver.Set = nil
-		receiver.setInsertionHashes = nil
-		receiver.primitiveSetState = &primitiveSetState{}
+		receiver.setSetParts(nil, nil, &primitiveSetState{})
 		if err := vm.storeReceiver(receiverName, receiver); err != nil {
 			return Null, true, err
 		}
@@ -3888,11 +3974,12 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		}
 		previous := snapshotAlias(receiver)
 		var removed []int
-		out := make([]Value, 0, len(receiver.Set))
-		hashes := make([]setInsertionHash, 0, len(receiver.Set))
+		members, begun := receiver.Coll.GetSet(), receiver.Coll.getHashes()
+		out := make([]Value, 0, len(members))
+		hashes := make([]setInsertionHash, 0, len(members))
 		remove := collectionMembers(args[0])
-		removeKeys := newScalarMembership(remove, receiver.Set)
-		for index, value := range receiver.Set {
+		removeKeys := newScalarMembership(remove, members)
+		for index, value := range members {
 			contains, decided, err := removeKeys.contains(vm, value, result)
 			if err != nil {
 				return Null, true, err
@@ -3908,17 +3995,16 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 				continue
 			}
 			out = append(out, value)
-			hashes = append(hashes, receiver.setInsertionHashAt(index))
+			hashes = append(hashes, insertionHashAt(begun, index))
 		}
 		changed := len(removed) != 0
 		if changed && receiver.Ref != 0 && vm.activeCollectionTraversals[collectionTraversalKey{kind: receiver.Kind, ref: receiver.Ref}] > 0 {
 			return Null, true, fmt.Errorf("cannot remove elements during active collection traversal")
 		}
-		vm.removeHeapSetSlots(receiver, removed)
-		receiver.Set = out
-		receiver.setInsertionHashes = hashes
-		receiver.primitiveSetState = &primitiveSetState{items: out, hashes: hashes}
 		if changed {
+			vm.begunWith(&receiver, members, begun)
+			vm.removeHeapSetSlots(receiver, removed)
+			receiver.setSetParts(out, hashes, &primitiveSetState{items: out, hashes: hashes})
 			if err := vm.storeReceiver(receiverName, receiver); err != nil {
 				return Null, true, err
 			}
@@ -3931,11 +4017,12 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		}
 		previous := snapshotAlias(receiver)
 		var removed []int
+		members, begun := receiver.Coll.GetSet(), receiver.Coll.getHashes()
 		keep := collectionMembers(args[0])
-		keepKeys := newScalarMembership(keep, receiver.Set)
-		out := make([]Value, 0, len(receiver.Set))
-		hashes := make([]setInsertionHash, 0, len(receiver.Set))
-		for index, value := range receiver.Set {
+		keepKeys := newScalarMembership(keep, members)
+		out := make([]Value, 0, len(members))
+		hashes := make([]setInsertionHash, 0, len(members))
+		for index, value := range members {
 			contains, decided, err := keepKeys.contains(vm, value, result)
 			if err != nil {
 				return Null, true, err
@@ -3948,7 +4035,7 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 			}
 			if contains {
 				out = append(out, value)
-				hashes = append(hashes, receiver.setInsertionHashAt(index))
+				hashes = append(hashes, insertionHashAt(begun, index))
 				continue
 			}
 			removed = append(removed, index)
@@ -3957,11 +4044,10 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 		if changed && receiver.Ref != 0 && vm.activeCollectionTraversals[collectionTraversalKey{kind: receiver.Kind, ref: receiver.Ref}] > 0 {
 			return Null, true, fmt.Errorf("cannot remove elements during active collection traversal")
 		}
-		vm.removeHeapSetSlots(receiver, removed)
-		receiver.Set = out
-		receiver.setInsertionHashes = hashes
-		receiver.primitiveSetState = &primitiveSetState{items: out, hashes: hashes}
 		if changed {
+			vm.begunWith(&receiver, members, begun)
+			vm.removeHeapSetSlots(receiver, removed)
+			receiver.setSetParts(out, hashes, &primitiveSetState{items: out, hashes: hashes})
 			if err := vm.storeReceiver(receiverName, receiver); err != nil {
 				return Null, true, err
 			}
@@ -3973,14 +4059,15 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 			return Null, true, fmt.Errorf("Set.clone expects 0 arguments")
 		}
 		cloned := receiver
-		cloned.primitiveSetState = clonePrimitiveSetState(receiver.primitiveSetState)
+		cloned.setPrimitive(clonePrimitiveSetState(receiver.Coll.getPrimitive()))
 		cloned.Ref = newValueRef()
-		cloned.Set = append([]Value(nil), receiver.Set...)
-		cloned.setInsertionHashes = cloneSetInsertionHashes(receiver)
+		cloned.SetSet(append([]Value(nil), receiver.Coll.GetSet()...))
+		cloned.setHashes(cloneSetInsertionHashes(receiver))
 		cloned.mapKeySetSource = nil
-		cloned.mapKeySetHashes = nil
+		cloned.setKeyHashes(nil)
 		// A clone is a copy: only the field map's own key set is read-only.
 		cloned.describeKeySetReadOnly = false
+		cloned.partFrom(receiver)
 		bindPrimitiveSetCloneState(receiver, &cloned)
 		return cloned, true, nil
 	case "deepClone":
@@ -4030,7 +4117,7 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 					return Null, true, err
 				}
 				if i >= 0 {
-					vm.heapChange(receiver, -heapSlotSize, receiver.Set[i], Value{})
+					vm.heapChange(receiver, -heapSlotSize, receiver.Coll.GetSet()[i], Value{})
 					receiver = removeSetEntry(receiver, i)
 					if err := vm.storeReceiver(receiverName, receiver); err != nil {
 						return Null, true, err
@@ -4047,6 +4134,7 @@ func (vm *VM) callSetValueMember(receiverName string, receiver Value, method str
 // handled=false when the method is not a Map member so callNonObjectValueMember
 // continues with the shared fall-through handling.
 func (vm *VM) callMapValueMember(receiverName string, receiver Value, method string, args []Value, result *Result) (Value, bool, error) {
+	receiver.seal()
 	switch method {
 	case "putAll", "remove", "clear":
 		vm.mapPutParentContainment = nil
@@ -4070,6 +4158,9 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			return Null, true, fmt.Errorf("Map.put expects 2 arguments")
 		}
 		previousReceiver := snapshotAlias(receiver)
+		if err := vm.mapStoreError(receiver, args[1]); err != nil {
+			return Null, true, err
+		}
 		key, item, err := vm.coerceMapEntry(receiver.Type, args[0], args[1])
 		if err != nil {
 			return Null, true, fmt.Errorf("Map.put: %w", err)
@@ -4093,11 +4184,11 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			}
 			encodedKey = vacantMapEntryKey(receiver, encodedKey)
 			vm.setHeapMapEntry(receiver, encodedKey, item)
-			if receiver.MapKeys == nil {
-				receiver.MapKeys = make(map[string]Value)
+			if receiver.Coll.GetMapKeys() == nil {
+				receiver.SetMapKeys(make(map[string]Value))
 			}
-			receiver.MapKeys[encodedKey] = key
-			receiver.MapOrder = append(receiver.MapOrder, encodedKey)
+			receiver.Coll.GetMapKeys()[encodedKey] = key
+			vm.addMapOrder(&receiver, encodedKey)
 			if storeErr := vm.storeReceiver(receiverName, receiver); storeErr != nil {
 				return Null, true, storeErr
 			}
@@ -4106,17 +4197,17 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		}
 		before := insertionBackingOf(receiver)
 		if stored := vm.enumMapMutationKey(receiver, key, encodedKey); stored != encodedKey {
-			encodedKey, key = stored, receiver.MapKeys[stored]
+			encodedKey, key = stored, receiver.Coll.GetMapKeys()[stored]
 		}
 		if existing, ok := vm.setHeapMapEntry(receiver, encodedKey, item); ok {
 			previous = existing
 		} else {
-			receiver.MapOrder = append(receiver.MapOrder, encodedKey)
+			vm.addMapOrder(&receiver, encodedKey)
 		}
-		if receiver.MapKeys == nil {
-			receiver.MapKeys = make(map[string]Value)
+		if receiver.Coll.GetMapKeys() == nil {
+			receiver.SetMapKeys(make(map[string]Value))
 		}
-		receiver.MapKeys[encodedKey] = key
+		receiver.Coll.GetMapKeys()[encodedKey] = key
 		var delta *staticAliasIndexDelta
 		if key.Kind == ValueString && args[0].Kind == ValueString {
 			delta, err = vm.storeMapPutReceiverWithStaticIndexDelta(receiverName, receiver, key, item)
@@ -4151,8 +4242,12 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			vm.propagateCollectionMutationFromSnapshot(previousReceiver, updated)
 			return Null, true, nil
 		}
+		if err := vm.putAllError(receiver, args[0]); err != nil {
+			return Null, true, err
+		}
+		order := receiver.Coll.GetMapOrder()
 		for _, rawKey := range orderedValueMapKeys(args[0]) {
-			value := args[0].Map[rawKey]
+			value := args[0].Coll.GetMap()[rawKey]
 			keyValue := mapStoredKey(args[0], rawKey)
 			if err := visualforceHeaderValueError(receiver, keyValue, value); err != nil {
 				return Null, true, err
@@ -4167,15 +4262,16 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 				return Null, true, err
 			}
 			if _, exists := vm.setHeapMapEntry(receiver, encodedKey, item); !exists {
-				receiver.MapOrder = append(receiver.MapOrder, encodedKey)
+				order = append(order, encodedKey)
 			}
-			if receiver.MapKeys == nil {
-				receiver.MapKeys = make(map[string]Value)
+			if receiver.Coll.GetMapKeys() == nil {
+				receiver.SetMapKeys(make(map[string]Value))
 			}
-			receiver.MapKeys[encodedKey] = key
+			receiver.Coll.GetMapKeys()[encodedKey] = key
 			if receiver.Runtime == "pagereference-headers" {
 				// Commit each successful entry before visiting the next one, as
 				// native putAll retains the prefix when a null value throws.
+				receiver.SetMapOrder(order)
 				if err := vm.storeReceiver(receiverName, receiver); err != nil {
 					return Null, true, err
 				}
@@ -4184,6 +4280,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 				previousReceiver = snapshotAlias(receiver)
 			}
 		}
+		receiver.SetMapOrder(order)
 		if err := vm.storeReceiver(receiverName, receiver); err != nil {
 			return Null, true, err
 		}
@@ -4207,7 +4304,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		if objectName, ok := sObjectFieldMapObjectName(receiver); ok && args[0].Kind == ValueString && !vm.sObjectFieldMapDirectValueMatchesKey(receiver, key, args[0].Text) && vm.sObjectFieldMapKeyIsChildRelationship(objectName, args[0].Text) {
 			return vm.collectionReadValue(receiver, missingMapValue(receiver)), true, nil
 		}
-		value, ok := receiver.Map[key]
+		value, ok := receiver.Coll.GetMap()[key]
 		if !ok && receiver.Runtime == copiedSObjectFieldMapRuntime && args[0].Kind == ValueString {
 			return vm.collectionReadValue(receiver, missingMapValue(receiver)), true, nil
 		}
@@ -4262,7 +4359,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		if objectName, ok := sObjectFieldMapObjectName(receiver); ok && args[0].Kind == ValueString && !vm.sObjectFieldMapDirectValueMatchesKey(receiver, key, args[0].Text) && vm.sObjectFieldMapKeyIsChildRelationship(objectName, args[0].Text) {
 			return Bool(false), true, nil
 		}
-		_, ok := receiver.Map[key]
+		_, ok := receiver.Coll.GetMap()[key]
 		if !ok && receiver.Runtime == copiedSObjectFieldMapRuntime && args[0].Kind == ValueString {
 			return Bool(false), true, nil
 		}
@@ -4286,7 +4383,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			return Null, true, fmt.Errorf("Map.containsValue expects 1 argument")
 		}
 		for _, rawKey := range orderedValueMapKeys(receiver) {
-			if receiver.Map[rawKey].Equal(args[0]) {
+			if receiver.Coll.GetMap()[rawKey].Equal(args[0]) {
 				return Bool(true), true, nil
 			}
 		}
@@ -4302,7 +4399,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		}
 		key = vm.enumMapMutationKey(receiver, args[0], key)
 		removed := Null
-		if value, ok := receiver.Map[key]; ok {
+		if value, ok := receiver.Coll.GetMap()[key]; ok {
 			removed = value
 			removedKey := removeMapEntry(&receiver, key)
 			vm.heapChange(receiver, -heapMapEntrySize-heapMapKeySize(removedKey), value, Value{})
@@ -4320,7 +4417,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		// Retain base map entries for the uncaptured size()/values() behavior.
 		if isGlobalDescribeMap(receiver) {
 			out := Set()
-			out.Set = globalDescribeKeySetMembers(receiver, vm.globalDescribeDeploymentOrdinals())
+			out.SetSet(globalDescribeKeySetMembers(receiver, vm.globalDescribeDeploymentOrdinals()))
 			out.Type = "Set<String>"
 			// add and addAll are refused (review_round10 g_gd_add). remove and
 			// clear write through to this map and not to a fresh
@@ -4344,8 +4441,8 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			}
 			// This fresh Set has no aliases yet; keep each key paired with its
 			// captured hash without changing the Map's order or collision entries.
-			out.Set = append(out.Set, key)
-			out.setInsertionHashes = append(out.setInsertionHashes, hash)
+			out.SetSet(append(out.Coll.GetSet(), key))
+			out.setHashes(append(out.Coll.getHashes(), hash))
 		}
 		if strings.HasPrefix(receiver.Runtime, "sobject-populated-fields:") {
 			out.Runtime = receiver.Runtime + ":keyset"
@@ -4380,7 +4477,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			out := List()
 			for _, key := range orderedValueMapKeys(receiver) {
 				if !hasUpperCaseLetter(mapStoredKey(receiver, key).Text) {
-					out.List = append(out.List, receiver.Map[key])
+					out.SetList(append(out.Coll.GetList(), receiver.Coll.GetMap()[key]))
 				}
 			}
 			if _, valueType, ok := mapTypeArgs(receiver.Type); ok {
@@ -4390,7 +4487,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		}
 		out := List()
 		for _, key := range orderedValueMapKeys(receiver) {
-			out.List = append(out.List, receiver.Map[key])
+			out.SetList(append(out.Coll.GetList(), receiver.Coll.GetMap()[key]))
 		}
 		if _, valueType, ok := mapTypeArgs(receiver.Type); ok {
 			out.Type = "List<" + valueType + ">"
@@ -4409,7 +4506,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		if isGlobalDescribeMap(receiver) {
 			return Int(int64(globalDescribeCanonicalSize(receiver))), true, nil
 		}
-		return Int(int64(len(receiver.Map))), true, nil
+		return Int(int64(len(receiver.Coll.GetMap()))), true, nil
 	case "isEmpty":
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("Map.isEmpty expects 0 arguments")
@@ -4420,7 +4517,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		if size, ok := fieldSetMapCanonicalSize(receiver); ok {
 			return Bool(size == 0), true, nil
 		}
-		return Bool(len(receiver.Map) == 0), true, nil
+		return Bool(len(receiver.Coll.GetMap()) == 0), true, nil
 	case "clear":
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("Map.clear expects 0 arguments")
@@ -4429,16 +4526,16 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		if flag := receiver.Fields["__sobject_field_getmap"]; flag.Kind == ValueBool && flag.Bool && isSObjectFieldMapValue(receiver) {
 			// The holder is detached before dispatch. Clear that backing in place
 			// so aliases retain the holder identity and observe the mutation.
-			clear(receiver.Map)
-			clear(receiver.MapKeys)
+			clear(receiver.Coll.GetMap())
+			clear(receiver.Coll.GetMapKeys())
 			if descriptor := fieldMapHolderDescriptor(receiver); descriptor != nil && descriptor.value.Ref == receiver.Ref {
-				descriptor.value.MapOrder = nil
+				descriptor.value.SetMapOrder(nil)
 			}
 		} else {
-			receiver.Map = map[string]Value{}
-			receiver.MapKeys = map[string]Value{}
+			receiver.SetMap(map[string]Value{})
+			receiver.SetMapKeys(map[string]Value{})
 		}
-		receiver.MapOrder = nil
+		receiver.SetMapOrder(nil)
 		if err := vm.storeReceiver(receiverName, receiver); err != nil {
 			return Null, true, err
 		}
@@ -4470,19 +4567,20 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 			// accepted and neither equal nor changed values write a response.
 			cloned.Runtime = ""
 		}
-		cloned.Map = make(map[string]Value, len(receiver.Map))
-		for key, value := range receiver.Map {
-			cloned.Map[key] = value
+		cloned.SetMap(make(map[string]Value, len(receiver.Coll.GetMap())))
+		for key, value := range receiver.Coll.GetMap() {
+			cloned.Coll.GetMap()[key] = value
 		}
-		if receiver.MapKeys != nil {
-			cloned.MapKeys = make(map[string]Value, len(receiver.MapKeys))
-			for key, value := range receiver.MapKeys {
-				cloned.MapKeys[key] = value
+		if receiver.Coll.GetMapKeys() != nil {
+			cloned.SetMapKeys(make(map[string]Value, len(receiver.Coll.GetMapKeys())))
+			for key, value := range receiver.Coll.GetMapKeys() {
+				cloned.Coll.GetMapKeys()[key] = value
 			}
 		}
-		if receiver.MapOrder != nil {
-			cloned.MapOrder = append([]string(nil), receiver.MapOrder...)
+		if receiver.Coll.GetMapOrder() != nil {
+			cloned.SetMapOrder(append([]string(nil), receiver.Coll.GetMapOrder()...))
 		}
+		cloned.partFrom(receiver)
 		return cloned, true, nil
 	case "deepClone":
 		if len(args) != 0 {
@@ -4491,8 +4589,8 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		if err := vm.mapDeepCloneValueTypeError(receiver); err != nil {
 			return Null, true, err
 		}
-		cloned := cloneValue(receiver)
-		for _, value := range cloned.Map {
+		cloned := deepCloneRecords(receiver)
+		for _, value := range cloned.Coll.GetMap() {
 			if value.Kind == ValueObject && vm.isSObjectLikeType(runtimeObjectType(value)) {
 				deleteObjectField(value.Fields, sobjectErrorsField)
 				deleteObjectField(value.Fields, sobjectReadOnlyField)
@@ -4518,7 +4616,7 @@ func futureMethodSignature(method Method) string {
 // Removing the lower-case key drops the entry even while a mixed-case alias stays.
 func globalDescribeCanonicalSize(receiver Value) int {
 	count := 0
-	for key := range receiver.Map {
+	for key := range receiver.Coll.GetMap() {
 		if !hasUpperCaseLetter(mapStoredKey(receiver, key).Text) {
 			count++
 		}
@@ -4555,9 +4653,9 @@ func emptyCollectionArgument(method string, args []Value) bool {
 	}
 	switch args[0].Kind {
 	case ValueList:
-		return len(args[0].List) == 0
+		return len(args[0].Coll.GetList()) == 0
 	case ValueSet:
-		return len(args[0].Set) == 0
+		return len(args[0].Coll.GetSet()) == 0
 	}
 	return false
 }
@@ -4572,7 +4670,7 @@ const readOnlyCollectionFault = "System.FinalException: Collection is read-only"
 func (vm *VM) globalDescribeViewLacksKey(receiver Value, key string) bool {
 	canonical := strings.ToLower(strings.TrimSpace(key))
 	if receiver.Fields[globalDescribeTestInventoryField].Bool || receiver.Fields[plainGlobalInventoryField].Bool || receiver.Fields[globalDescribeOmittedObjectPrefix+canonical].Bool {
-		_, present := receiver.Map[mapKey(String(canonical))]
+		_, present := receiver.Coll.GetMap()[mapKey(String(canonical))]
 		return !present
 	}
 	if receiver.globalDescribeEntriesCanonical || receiver.mapBackingShared || receiver.mapEntriesShared {
@@ -4583,11 +4681,11 @@ func (vm *VM) globalDescribeViewLacksKey(receiver Value, key string) bool {
 	}
 	// Most keys are present under their lower-case spelling; skip building
 	// the alias list for them.
-	if _, ok := receiver.Map[mapKey(String(canonical))]; ok {
+	if _, ok := receiver.Coll.GetMap()[mapKey(String(canonical))]; ok {
 		return false
 	}
 	for _, alias := range vm.schemaDescribeLookupAliases(key) {
-		if _, ok := receiver.Map[mapKey(String(alias))]; ok {
+		if _, ok := receiver.Coll.GetMap()[mapKey(String(alias))]; ok {
 			return false
 		}
 	}

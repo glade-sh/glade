@@ -1,0 +1,1 @@
+public virtual class SvjQIterable implements Queueable, Iterable<String> { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual Iterator<String> iterator() { return new List<String>().iterator(); }  }

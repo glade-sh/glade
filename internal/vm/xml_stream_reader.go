@@ -161,7 +161,7 @@ func (vm *VM) callXmlStreamReaderMember(receiver Value, method string, args []Va
 		if args[0].Kind == ValueString {
 			prefix = args[0].Text
 		}
-		if namespace, ok := xmlStreamReaderCurrent(receiver).Fields["namespaceScope"].Map[mapKey(String(prefix))]; ok {
+		if namespace, ok := xmlStreamReaderCurrent(receiver).Fields["namespaceScope"].Coll.GetMap()[mapKey(String(prefix))]; ok {
 			return namespace, receiver, false, true, nil
 		}
 		return Null, receiver, false, true, nil
@@ -309,16 +309,16 @@ func xmlReadTokens(source string, dom bool) ([]Value, error) {
 			}
 			scope := typedMap("Map<String,String>")
 			if len(stack) > 0 {
-				for key, value := range stack[len(stack)-1].Fields["namespaceScope"].Map {
-					scope.Map[key] = value
+				for key, value := range stack[len(stack)-1].Fields["namespaceScope"].Coll.GetMap() {
+					scope.Coll.GetMap()[key] = value
 				}
 			}
-			scope.Map[mapKey(String("xml"))] = String("http://www.w3.org/XML/1998/namespace")
+			scope.Coll.GetMap()[mapKey(String("xml"))] = String("http://www.w3.org/XML/1998/namespace")
 			attrs, namespaces := xmlStreamReaderAttrs(token.Attr)
-			for _, namespace := range namespaces.List {
-				scope.Map[mapKey(namespace.Fields["prefix"])] = namespace.Fields["value"]
+			for _, namespace := range namespaces.Coll.GetList() {
+				scope.Coll.GetMap()[mapKey(namespace.Fields["prefix"])] = namespace.Fields["value"]
 			}
-			uri := domString(scope.Map[mapKey(String(token.Name.Space))])
+			uri := domString(scope.Coll.GetMap()[mapKey(String(token.Name.Space))])
 			if dom && token.Name.Space != "" && uri == "" {
 				return fail("unbound", end, token.Name.Space, "", 0)
 			}
@@ -326,11 +326,11 @@ func xmlReadTokens(source string, dom bool) ([]Value, error) {
 				uri = token.Name.Space
 			}
 			seen := map[string]bool{}
-			for _, attr := range attrs.List {
+			for _, attr := range attrs.Coll.GetList() {
 				prefix := attr.Fields["namespace"].Text
 				namespace := ""
 				if prefix != "" {
-					namespace = domString(scope.Map[mapKey(String(prefix))])
+					namespace = domString(scope.Coll.GetMap()[mapKey(String(prefix))])
 				}
 				attr.Fields["prefix"] = String(prefix)
 				attr.Fields["namespace"] = String(namespace)
@@ -536,10 +536,10 @@ func xmlStreamReaderAttrs(attrs []xml.Attr) (Value, Value) {
 		item.Fields["value"] = String(attr.Value)
 		if attr.Name.Space == "xmlns" || attr.Name.Local == "xmlns" {
 			item.Fields["prefix"] = String(prefix)
-			namespaces.List = append(namespaces.List, item)
+			namespaces.SetList(append(namespaces.Coll.GetList(), item))
 			continue
 		}
-		out.List = append(out.List, item)
+		out.SetList(append(out.Coll.GetList(), item))
 	}
 	return out, namespaces
 }
@@ -628,7 +628,7 @@ func xmlStreamReaderTokensValue(receiver Value) []Value {
 	if !ok || tokens.Kind != ValueList {
 		return nil
 	}
-	return tokens.List
+	return tokens.Coll.GetList()
 }
 
 func xmlStreamReaderIndex(receiver Value) int {
@@ -695,7 +695,7 @@ func xmlStreamReaderCurrentAttrs(receiver Value) []Value {
 	if !ok || attrs.Kind != ValueList {
 		return nil
 	}
-	return attrs.List
+	return attrs.Coll.GetList()
 }
 
 func xmlStreamReaderCurrentNamespaces(receiver Value) []Value {
@@ -707,7 +707,7 @@ func xmlStreamReaderCurrentNamespaces(receiver Value) []Value {
 	if !ok || namespaces.Kind != ValueList {
 		return nil
 	}
-	return namespaces.List
+	return namespaces.Coll.GetList()
 }
 
 func xmlStreamReaderAttributeAt(receiver Value, index int) (Value, bool) {

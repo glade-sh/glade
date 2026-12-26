@@ -119,7 +119,7 @@ func TestSOSLIndexCapSurvivorsNative(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				records := groups.List[group].List
+				records := groups.Coll.GetList()[group].Coll.GetList()
 				if len(records) != 250 {
 					t.Fatalf("org.tsv:%d returned %d rows, native 250", i+2, len(records))
 				}

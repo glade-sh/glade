@@ -1,0 +1,1 @@
+public virtual class SvjDStub implements Schedulable, System.StubProvider { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual Object handleMethodCall(Object a, String b, Type c, List<Type> d, List<String> e, List<Object> f) { return null; }  }

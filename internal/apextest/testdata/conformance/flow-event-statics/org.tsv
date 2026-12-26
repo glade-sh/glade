@@ -1,0 +1,30 @@
+id	api	route	outcome
+FwxStaticTest.apexDeliver	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.apexLate	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.apexPair	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.apexStop	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.apexThenOnly	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start/trigger sees flow | word trigger runs 1 other start mine start accounts 0
+FwxStaticTest.apexTwice	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start | word flow runs 1 other start mine start accounts 0
+FwxStaticTest.bothDeliver	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start/trigger sees flow | word trigger runs 1 other start mine start accounts 0
+FwxStaticTest.bothLate	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start/trigger sees flow | word trigger runs 1 other start mine start accounts 0
+FwxStaticTest.bothPair	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start/trigger sees flow | word trigger runs 1 other start mine start accounts 0
+FwxStaticTest.bothStop	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start/trigger sees flow | word trigger runs 1 other start mine start accounts 0
+FwxStaticTest.bothTwice	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees start/trigger sees flow | word trigger runs 1 other start mine start accounts 0
+FwxStaticTest.none	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed:  | word test runs 1 other test mine test accounts 0
+FwxStaticTest.onlyDeliver	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: trigger sees test | word trigger runs 1 other test mine test accounts 0
+FwxStaticTest.onlyLate	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: queue sees test/trigger sees queue | word trigger runs 1 other test mine test accounts 0
+FwxStaticTest.onlyPair	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: trigger sees test | word trigger runs 1 other test mine test accounts 0
+FwxStaticTest.onlyStop	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: trigger sees test | word trigger runs 1 other test mine test accounts 0
+FwxStaticTest.onlyTwice	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: trigger sees test/trigger sees trigger | word trigger runs 1 other test mine test accounts 0
+FwxStaticTest.plainDeliver	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed:  | word start runs 1 other start mine start accounts 1
+FwxStaticTest.plainLate	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed:  | word start runs 1 other start mine start accounts 1
+FwxStaticTest.plainPair	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed:  | word start runs 1 other start mine start accounts 2
+FwxStaticTest.plainStop	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed:  | word start runs 1 other start mine start accounts 1
+FwxStaticTest.plainTwice	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed:  | word start runs 1 other start mine start accounts 2
+FwxStaticTest.recordInsert	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees test | word flow runs 1 other test mine test accounts 1
+FwxStaticTest.recordStop	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: flow sees test | word flow runs 1 other test mine test accounts 1
+FwxStaticTest.touchDeliver	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: touch sees start | word touch runs 1 other start mine start accounts 1
+FwxStaticTest.touchLate	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: touch sees start | word touch runs 1 other start mine start accounts 1
+FwxStaticTest.touchPair	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: touch sees start | word touch runs 1 other start mine start accounts 2
+FwxStaticTest.touchStop	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: touch sees start | word touch runs 1 other start mine start accounts 1
+FwxStaticTest.touchTwice	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: touch sees start | word touch runs 1 other start mine start accounts 2

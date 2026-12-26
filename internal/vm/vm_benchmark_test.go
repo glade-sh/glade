@@ -185,9 +185,9 @@ func BenchmarkMapCoercionNoEntryChanges(b *testing.B) {
 	for i := 0; i < 1000; i++ {
 		text := fmt.Sprintf("key-%04d", i)
 		rawKey := mapKey(String(text))
-		value.Map[rawKey] = String(text)
-		value.MapKeys[rawKey] = String(text)
-		value.MapOrder = append(value.MapOrder, rawKey)
+		value.Coll.GetMap()[rawKey] = String(text)
+		value.Coll.GetMapKeys()[rawKey] = String(text)
+		value.SetMapOrder(append(value.Coll.GetMapOrder(), rawKey))
 	}
 	b.Run("copy-on-change", func(b *testing.B) {
 		b.ReportAllocs()
@@ -196,8 +196,8 @@ func BenchmarkMapCoercionNoEntryChanges(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			if !sameMapBacking(coerced.MapKeys, value.MapKeys) ||
-				!sameSliceBacking(coerced.MapOrder, value.MapOrder) {
+			if !sameMapBacking(coerced.Coll.GetMapKeys(), value.Coll.GetMapKeys()) ||
+				!sameSliceBacking(coerced.Coll.GetMapOrder(), value.Coll.GetMapOrder()) {
 				b.Fatal("no-change coercion replaced map representation")
 			}
 		}
@@ -209,8 +209,8 @@ func BenchmarkMapCoercionNoEntryChanges(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			if sameMapBacking(coerced.MapKeys, value.MapKeys) ||
-				sameSliceBacking(coerced.MapOrder, value.MapOrder) {
+			if sameMapBacking(coerced.Coll.GetMapKeys(), value.Coll.GetMapKeys()) ||
+				sameSliceBacking(coerced.Coll.GetMapOrder(), value.Coll.GetMapOrder()) {
 				b.Fatal("eager reference unexpectedly retained map representation")
 			}
 		}
@@ -229,30 +229,30 @@ func benchmarkEagerMapCoercion(machine *VM, typeName string, value Value) (Value
 		keyValue Value
 		value    Value
 	}
-	entries := make([]entry, 0, len(value.Map))
+	entries := make([]entry, 0, len(value.Coll.GetMap()))
 	for _, rawKey := range orderedValueMapKeys(value) {
 		keyValue := mapStoredKey(value, rawKey)
 		coercedKey, err := machine.coerceAssignable(keyType, keyValue)
 		if err != nil {
 			return Null, err
 		}
-		coercedValue, err := machine.coerceAssignable(valueType, value.Map[rawKey])
+		coercedValue, err := machine.coerceAssignable(valueType, value.Coll.GetMap()[rawKey])
 		if err != nil {
 			return Null, err
 		}
 		entries = append(entries, entry{key: machine.mapKey(coercedKey), keyValue: coercedKey, value: coercedValue})
 	}
-	for rawKey := range value.Map {
-		delete(value.Map, rawKey)
+	for rawKey := range value.Coll.GetMap() {
+		delete(value.Coll.GetMap(), rawKey)
 	}
-	value.MapKeys = make(map[string]Value, len(entries))
-	value.MapOrder = make([]string, 0, len(entries))
+	value.SetMapKeys(make(map[string]Value, len(entries)))
+	value.SetMapOrder(make([]string, 0, len(entries)))
 	for _, entry := range entries {
-		if _, exists := value.Map[entry.key]; !exists {
-			value.MapOrder = append(value.MapOrder, entry.key)
+		if _, exists := value.Coll.GetMap()[entry.key]; !exists {
+			value.SetMapOrder(append(value.Coll.GetMapOrder(), entry.key))
 		}
-		value.Map[entry.key] = entry.value
-		value.MapKeys[entry.key] = entry.keyValue
+		value.Coll.GetMap()[entry.key] = entry.value
+		value.Coll.GetMapKeys()[entry.key] = entry.keyValue
 	}
 	if strings.EqualFold(valueType, "sObject") && mapConcreteSObjectValueType(sourceType) != "" {
 		value.Type = sourceType
@@ -270,7 +270,7 @@ func BenchmarkCloneValuePreserveRefsLargeOrderGraph(b *testing.B) {
 		line.Fields["Name"] = String(fmt.Sprintf("line-%d", i))
 		line.Fields["Price"] = Decimal(float64(i))
 		line.Fields["Children"] = List(Object("Adjustment"), Object("Agreement"))
-		lines.List = append(lines.List, line)
+		lines.SetList(append(lines.Coll.GetList(), line))
 	}
 	root.Fields["Lines"] = lines
 
@@ -296,33 +296,33 @@ func BenchmarkReplaceValueAliasLargeOrderGraph(b *testing.B) {
 			line.Fields["Children"] = List(Object("Adjustment"), Object("Agreement"))
 			metadata := Map()
 			priceKey := mapKey(String("price"))
-			metadata.Map[priceKey] = Decimal(float64(i*10 + j))
-			metadata.MapKeys[priceKey] = String("price")
-			metadata.MapOrder = append(metadata.MapOrder, priceKey)
+			metadata.Coll.GetMap()[priceKey] = Decimal(float64(i*10 + j))
+			metadata.Coll.GetMapKeys()[priceKey] = String("price")
+			metadata.SetMapOrder(append(metadata.Coll.GetMapOrder(), priceKey))
 			line.Fields["Metadata"] = metadata
-			lines.List = append(lines.List, line)
+			lines.SetList(append(lines.Coll.GetList(), line))
 		}
 		group.Fields["Lines"] = lines
-		groups.List = append(groups.List, group)
+		groups.SetList(append(groups.Coll.GetList(), group))
 	}
 
 	previous := List()
 	for i := 0; i < 200; i++ {
-		previous.List = append(previous.List, Object("OrderLine"))
+		previous.SetList(append(previous.Coll.GetList(), Object("OrderLine")))
 	}
 	updated := previous
-	updated.List = append(updated.List, Object("OrderLine"))
+	updated.SetList(append(updated.Coll.GetList(), Object("OrderLine")))
 	targetGroup := Object("OrderGroup")
 	targetGroup.Fields["Lines"] = previous
-	groups.List = append(groups.List, targetGroup)
+	groups.SetList(append(groups.Coll.GetList(), targetGroup))
 	root.Fields["Groups"] = groups
 
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
 		seen := make(map[uint64]bool)
 		replaced, changed := replaceValueAlias(root, previous, updated, seen)
-		replacedGroups := replaced.Fields["Groups"].List
-		replacedLines := replacedGroups[len(replacedGroups)-1].Fields["Lines"].List
+		replacedGroups := replaced.Fields["Groups"].Coll.GetList()
+		replacedLines := replacedGroups[len(replacedGroups)-1].Fields["Lines"].Coll.GetList()
 		if !changed || len(replacedLines) != 201 {
 			b.Fatalf("alias was not replaced")
 		}
@@ -342,25 +342,25 @@ func BenchmarkReplaceAliasSnapshotLargeOrderGraph(b *testing.B) {
 			line.Fields["Children"] = List(Object("Adjustment"), Object("Agreement"))
 			metadata := Map()
 			priceKey := mapKey(String("price"))
-			metadata.Map[priceKey] = Decimal(float64(i*10 + j))
-			metadata.MapKeys[priceKey] = String("price")
-			metadata.MapOrder = append(metadata.MapOrder, priceKey)
+			metadata.Coll.GetMap()[priceKey] = Decimal(float64(i*10 + j))
+			metadata.Coll.GetMapKeys()[priceKey] = String("price")
+			metadata.SetMapOrder(append(metadata.Coll.GetMapOrder(), priceKey))
 			line.Fields["Metadata"] = metadata
-			lines.List = append(lines.List, line)
+			lines.SetList(append(lines.Coll.GetList(), line))
 		}
 		group.Fields["Lines"] = lines
-		groups.List = append(groups.List, group)
+		groups.SetList(append(groups.Coll.GetList(), group))
 	}
 
 	previous := List()
 	for i := 0; i < 200; i++ {
-		previous.List = append(previous.List, Object("OrderLine"))
+		previous.SetList(append(previous.Coll.GetList(), Object("OrderLine")))
 	}
 	updated := previous
-	updated.List = append(updated.List, Object("OrderLine"))
+	updated.SetList(append(updated.Coll.GetList(), Object("OrderLine")))
 	targetGroup := Object("OrderGroup")
 	targetGroup.Fields["Lines"] = previous
-	groups.List = append(groups.List, targetGroup)
+	groups.SetList(append(groups.Coll.GetList(), targetGroup))
 	root.Fields["Groups"] = groups
 	snapshot := snapshotAlias(previous)
 
@@ -368,8 +368,8 @@ func BenchmarkReplaceAliasSnapshotLargeOrderGraph(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		seen := make(map[uint64]bool)
 		replaced, changed := replaceAliasSnapshot(root, snapshot, updated, seen)
-		replacedGroups := replaced.Fields["Groups"].List
-		replacedLines := replacedGroups[len(replacedGroups)-1].Fields["Lines"].List
+		replacedGroups := replaced.Fields["Groups"].Coll.GetList()
+		replacedLines := replacedGroups[len(replacedGroups)-1].Fields["Lines"].Coll.GetList()
 		if !changed || len(replacedLines) != 201 {
 			b.Fatalf("alias was not replaced")
 		}
@@ -379,10 +379,10 @@ func BenchmarkReplaceAliasSnapshotLargeOrderGraph(b *testing.B) {
 func BenchmarkReplaceAliasSnapshotWideMixedGraph(b *testing.B) {
 	target := Map()
 	for i := 0; i < 50; i++ {
-		target.Map[mapKey(String(fmt.Sprintf("target-%d", i)))] = Decimal(float64(i))
+		target.Coll.GetMap()[mapKey(String(fmt.Sprintf("target-%d", i)))] = Decimal(float64(i))
 	}
 	updated := target
-	updated.Map[mapKey(String("new"))] = Decimal(99)
+	updated.Coll.GetMap()[mapKey(String("new"))] = Decimal(99)
 
 	root := Object("Root")
 	for i := 0; i < 400; i++ {
@@ -401,7 +401,7 @@ func BenchmarkReplaceAliasSnapshotWideMixedGraph(b *testing.B) {
 		seen := make(map[uint64]bool)
 		replaced, changed := replaceAliasSnapshot(root, snapshot, updated, seen)
 		replacedTarget := replaced.Fields["Target"]
-		if !changed || len(replacedTarget.Map) != len(updated.Map) {
+		if !changed || len(replacedTarget.Coll.GetMap()) != len(updated.Coll.GetMap()) {
 			b.Fatalf("alias was not replaced")
 		}
 	}
@@ -450,10 +450,10 @@ func BenchmarkCollectStaticFieldValueRefsLargeOrderGraph(b *testing.B) {
 func BenchmarkPropagateAliasSnapshotToStaticsTopLevelRefs(b *testing.B) {
 	previous := List()
 	for i := 0; i < 200; i++ {
-		previous.List = append(previous.List, Object("OrderLine"))
+		previous.SetList(append(previous.Coll.GetList(), Object("OrderLine")))
 	}
 	updated := previous
-	updated.List = append(updated.List, Object("OrderLine"))
+	updated.SetList(append(updated.Coll.GetList(), Object("OrderLine")))
 	snapshot := snapshotAlias(previous)
 
 	machine := New(nil)

@@ -258,7 +258,7 @@ func (vm *VM) registerLazyShell(class Class) {
 		vm.Classes = make(map[string]Class)
 	}
 	vm.methodResolveCache = nil
-	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics = nil, nil, nil
+	vm.overloadChoices, vm.siteChoices, vm.enclosingStatics, vm.receiverTypes = nil, nil, nil, nil
 	vm.uniqueNestedTypeCache = nil
 	vm.onlyNestedTypeCache = nil
 	vm.topLevelTypeCache = nil

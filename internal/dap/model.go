@@ -273,11 +273,11 @@ func variableFromValue(name string, value vm.Value, ref int) Variable {
 	}
 	switch value.Kind {
 	case vm.ValueList:
-		out.IndexedVariables = len(value.List)
+		out.IndexedVariables = len(value.Coll.GetList())
 	case vm.ValueSet:
-		out.IndexedVariables = len(value.Set)
+		out.IndexedVariables = len(value.Coll.GetSet())
 	case vm.ValueMap:
-		out.NamedVariables = len(value.Map)
+		out.NamedVariables = len(value.Coll.GetMap())
 	case vm.ValueObject:
 		out.NamedVariables = len(value.Fields)
 	}
@@ -297,11 +297,11 @@ func variableChildren(value vm.Value) []Variable {
 func hasChildValues(value vm.Value) bool {
 	switch value.Kind {
 	case vm.ValueList:
-		return len(value.List) > 0
+		return len(value.Coll.GetList()) > 0
 	case vm.ValueSet:
-		return len(value.Set) > 0
+		return len(value.Coll.GetSet()) > 0
 	case vm.ValueMap:
-		return len(value.Map) > 0
+		return len(value.Coll.GetMap()) > 0
 	case vm.ValueObject:
 		return len(value.Fields) > 0
 	default:
@@ -317,9 +317,9 @@ func pagedChildValues(value vm.Value, start, count int) ([]namedValue, int, int)
 	var items []vm.Value
 	switch value.Kind {
 	case vm.ValueList:
-		items = value.List
+		items = value.Coll.GetList()
 	case vm.ValueSet:
-		items = value.Set
+		items = value.Coll.GetSet()
 	default:
 		return childValues(value), start, count
 	}
@@ -334,26 +334,26 @@ func pagedChildValues(value vm.Value, start, count int) ([]namedValue, int, int)
 func childValues(value vm.Value) []namedValue {
 	switch value.Kind {
 	case vm.ValueList:
-		out := make([]namedValue, 0, len(value.List))
-		for i, child := range value.List {
+		out := make([]namedValue, 0, len(value.Coll.GetList()))
+		for i, child := range value.Coll.GetList() {
 			out = append(out, namedValue{name: strconv.Itoa(i), value: child})
 		}
 		return out
 	case vm.ValueSet:
-		out := make([]namedValue, 0, len(value.Set))
-		for i, child := range value.Set {
+		out := make([]namedValue, 0, len(value.Coll.GetSet()))
+		for i, child := range value.Coll.GetSet() {
 			out = append(out, namedValue{name: strconv.Itoa(i), value: child})
 		}
 		return out
 	case vm.ValueMap:
-		keys := make([]string, 0, len(value.Map))
-		for key := range value.Map {
+		keys := make([]string, 0, len(value.Coll.GetMap()))
+		for key := range value.Coll.GetMap() {
 			keys = append(keys, key)
 		}
 		sort.Strings(keys)
 		out := make([]namedValue, 0, len(keys))
 		for _, key := range keys {
-			out = append(out, namedValue{name: key, value: value.Map[key]})
+			out = append(out, namedValue{name: key, value: value.Coll.GetMap()[key]})
 		}
 		return out
 	case vm.ValueObject:

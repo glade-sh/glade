@@ -52,11 +52,11 @@ func TestSendEmailEmptySenderNeighbors(t *testing.T) {
 				messages[i] = message
 			}
 			result, err := machine.sendEmail([]Value{List(messages...), Bool(tc.allOrNothing)}, &Result{})
-			if err != nil || len(result.List) != len(messages) {
+			if err != nil || len(result.Coll.GetList()) != len(messages) {
 				t.Fatalf("response differs from main: %v (%v)", result, err)
 			}
-			for _, item := range result.List {
-				errors := item.Fields["errors"].List
+			for _, item := range result.Coll.GetList() {
+				errors := item.Fields["errors"].Coll.GetList()
 				if tc.wantError != "" {
 					if item.Fields["success"].Bool || len(errors) != 1 || errors[0].Fields["statusCode"].Text != tc.wantError {
 						t.Fatalf("want sender error %s, got %v", tc.wantError, item)

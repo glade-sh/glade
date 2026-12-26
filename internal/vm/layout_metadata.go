@@ -65,13 +65,13 @@ func declaredMetadataLayout(entry storage.LayoutMetadata) Value {
 					item.Fields["field"] = String(declaration.Field)
 				}
 				item.Fields["behavior"] = layoutMetadataEnum("Metadata.UiBehavior", declaration.Behavior)
-				items.List = append(items.List, item)
+				items.SetList(append(items.Coll.GetList(), item))
 			}
 			column.Fields["layoutItems"] = items
-			columns.List = append(columns.List, column)
+			columns.SetList(append(columns.Coll.GetList(), column))
 		}
 		section.Fields["layoutColumns"] = columns
-		sections.List = append(sections.List, section)
+		sections.SetList(append(sections.Coll.GetList(), section))
 	}
 	layout.Fields["layoutSections"] = sections
 	return layout

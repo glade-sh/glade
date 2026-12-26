@@ -54,10 +54,13 @@ type runningLocals struct{ vm *VM }
 func (f runningLocals) localType(name string) (string, bool) {
 	vm := f.vm
 	actual, ok := vm.lookupGlobalName(name)
+	types := vm.VarTypes
 	if !ok {
-		return "", false
+		if _, types, actual, ok = vm.outerLocal(name); !ok {
+			return "", false
+		}
 	}
-	return vm.resolveTypeNameInClass(vm.currentClass, vm.VarTypes[actual]), true
+	return vm.resolveTypeNameInClass(vm.currentClass, types[actual]), true
 }
 
 func (d *declaredTypes) resolved(typ string) string { return d.vm.resolveTypeNameInClass(d.class, typ) }
@@ -375,7 +378,8 @@ func (d *declaredTypes) callOf(e *ir.Expr) overloadCall {
 	case strings.Contains(callee, "."):
 		dot := strings.LastIndexByte(callee, '.')
 		receiver, member = callee[:dot], callee[dot+1:]
-		if root, _, _ := strings.Cut(receiver, "."); !d.static && callee == e.Callee && d.vm.callsInheritedField(root) {
+		if !d.static && callee == e.Callee && d.vm.startsAtInheritedField(callee) {
+			root, _, _ := strings.Cut(receiver, ".")
 			if _, local := d.locals.localType(root); !local {
 				receiver = "this." + receiver
 			}

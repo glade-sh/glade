@@ -46,8 +46,8 @@ func TestPersonAccountFormulaNativeFlowInputRoutes(t *testing.T) {
 					value = List(record)
 				}
 				key := mapKey(String("Person"))
-				variables.Map[key] = value
-				variables.MapKeys[key] = String("Person")
+				variables.Coll.GetMap()[key] = value
+				variables.Coll.GetMapKeys()[key] = String("Person")
 				receiver := Object("Flow.Interview")
 				inputKey := "variables"
 				if strings.HasPrefix(route, "constructor") {

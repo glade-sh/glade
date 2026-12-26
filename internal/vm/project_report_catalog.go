@@ -209,7 +209,7 @@ func (vm *VM) projectReportTypeMetadata(report storage.ProjectReportMetadata) (V
 	rawInfos, _ := raw["standardFilterInfos"].(map[string]any)
 	for key, value := range rawInfos {
 		encodedKey := mapKey(String(key))
-		entry := infos.Map[encodedKey]
+		entry := infos.Coll.GetMap()[encodedKey]
 		entry.Type = "reports.StandardFilterInfoPicklist"
 		fields := value.(map[string]any)
 		entry.Fields["defaultValue"] = String(fields["defaultValue"].(string))
@@ -220,10 +220,10 @@ func (vm *VM) projectReportTypeMetadata(report storage.ProjectReportMetadata) (V
 			if e != nil {
 				return Null, false
 			}
-			list.List = append(list.List, v)
+			list.SetList(append(list.Coll.GetList(), v))
 		}
 		entry.Fields["filterValues"] = list
-		infos.Map[encodedKey] = entry
+		infos.Coll.GetMap()[encodedKey] = entry
 	}
 	result.Fields["standardFilterInfos"] = infos
 	return result, true

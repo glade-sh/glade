@@ -120,9 +120,9 @@ func assignPathAliasWorkFixture(t *testing.T, width int) (*VM, Value) {
 		key := String(fmt.Sprintf("item_%d", i))
 		child := Object("AliasWorkNode")
 		child.Fields["Value"] = String("unrelated")
-		sibling.Map[mapKey(key)] = child
-		sibling.MapKeys[mapKey(key)] = key
-		sibling.MapOrder = append(sibling.MapOrder, mapKey(key))
+		sibling.Coll.GetMap()[mapKey(key)] = child
+		sibling.Coll.GetMapKeys()[mapKey(key)] = key
+		sibling.SetMapOrder(append(sibling.Coll.GetMapOrder(), mapKey(key)))
 	}
 	machine.Globals["sibling"] = sibling
 	previous := snapshotAlias(target)

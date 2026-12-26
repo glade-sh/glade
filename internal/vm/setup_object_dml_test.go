@@ -121,8 +121,8 @@ func TestSetupInsertRowRefusalClassification(t *testing.T) {
 			}
 			if refusals != nil {
 				kept := setupInsertRowsRemaining(tc.records, refusals)
-				if len(kept.List) != tc.wantRemaining || kept.Ref != 0 {
-					t.Errorf("remaining rows = %d (ref %d), want %d detached rows", len(kept.List), kept.Ref, tc.wantRemaining)
+				if len(kept.Coll.GetList()) != tc.wantRemaining || kept.Ref != 0 {
+					t.Errorf("remaining rows = %d (ref %d), want %d detached rows", len(kept.Coll.GetList()), kept.Ref, tc.wantRemaining)
 				}
 				return
 			}

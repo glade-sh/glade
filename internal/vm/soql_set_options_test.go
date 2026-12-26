@@ -64,7 +64,7 @@ func TestDuplicateFieldSetOptionsCapturedRoute(t *testing.T) {
 	options := Object(queryOptionsType)
 	options.Fields["explicitNamespace"] = Bool(false)
 	binds := Map()
-	binds.Map[mapKey(String("opts"))] = options
+	binds.Coll.GetMap()[mapKey(String("opts"))] = options
 	system := Object("AccessLevel")
 	system.Text = "SYSTEM_MODE"
 	query := "SELECT Pick__c, pkg__Pick__c FROM Thing__c SET OPTIONS :opts"

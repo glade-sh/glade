@@ -163,7 +163,7 @@ func (p *pendingFieldMap) build() Value {
 		p.fields, shared = vm.sharedFieldMap(p.share, p.key, p.source, func() Value { return p.make(&p.plan) })
 	}
 	if !shared {
-		p.fields = p.make(&p.plan)
+		p.fields = keepMapInCache(p.make(&p.plan))
 	}
 	p.built, p.plan, p.share, p.key = true, sObjectFieldMapPlan{}, nil, describeShareFieldMapKey{}
 	return p.fields

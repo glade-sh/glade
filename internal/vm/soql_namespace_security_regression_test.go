@@ -58,7 +58,7 @@ func TestSOQLUserModeAuthorizesExecutionNamespace(t *testing.T) {
 					}
 					return
 				}
-				if err != nil || len(rows.List) != 1 || rows.List[0].Fields["pkg__ReleaseFlag__c"].Text != "packaged" {
+				if err != nil || len(rows.Coll.GetList()) != 1 || rows.Coll.GetList()[0].Fields["pkg__ReleaseFlag__c"].Text != "packaged" {
 					t.Fatalf("packaged grant should permit the packaged field, got %v, %v", rows, err)
 				}
 			})
@@ -114,7 +114,7 @@ func TestSOQLDefaultKeyLookupAuthorizesExecutionNamespace(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows, err := machine.CallStatic("pkg.ReleaseFlagProbe.probe", nil)
-	if err != nil || len(rows.List) != 1 || rows.List[0].Fields["pkg__ReleaseFlag__c"].Text != "packaged" {
+	if err != nil || len(rows.Coll.GetList()) != 1 || rows.Coll.GetList()[0].Fields["pkg__ReleaseFlag__c"].Text != "packaged" {
 		t.Fatalf("packaged grant should permit the keyed lookup, got %v, %v", rows, err)
 	}
 }
@@ -137,7 +137,7 @@ func TestSOQLAnonymousAndTriggerKeepOrgNamespace(t *testing.T) {
 				machine.activeTriggerNamespaces = []string{"dependency"}
 			}
 			rows, err := machine.executeSOQL("SELECT ReleaseFlag__c FROM Account", &Result{})
-			if err != nil || len(rows.List) != 1 || rows.List[0].Fields["orgpkg__ReleaseFlag__c"].Text != "packaged" {
+			if err != nil || len(rows.Coll.GetList()) != 1 || rows.Coll.GetList()[0].Fields["orgpkg__ReleaseFlag__c"].Text != "packaged" {
 				t.Fatalf("expected field from the org namespace, got %v, %v", rows, err)
 			}
 		})

@@ -112,7 +112,7 @@ func TestApplyFormValuesLeavesInvalidTypedPostsAsStrings(t *testing.T) {
 func TestVisualforceTypedFormValueConvertsMultiSelectAndDatetimeLocal(t *testing.T) {
 	existing := vm.List(vm.String("old"))
 	got := visualforceTypedFormValue("Retail; Services ;", existing, nil)
-	if got.Kind != vm.ValueList || len(got.List) != 2 || got.List[0].Text != "Retail" || got.List[1].Text != "Services" {
+	if got.Kind != vm.ValueList || len(got.Coll.GetList()) != 2 || got.Coll.GetList()[0].Text != "Retail" || got.Coll.GetList()[1].Text != "Services" {
 		t.Fatalf("multi-select list = %#v, want Retail and Services", got)
 	}
 

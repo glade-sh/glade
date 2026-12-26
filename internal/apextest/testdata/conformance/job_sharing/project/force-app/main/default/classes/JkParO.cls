@@ -1,0 +1,5 @@
+public without sharing class JkParO implements Queueable {
+    private String what;
+    public JkParO(String what) { this.what = what; }
+    public void execute(QueueableContext c) { if (what == 'QW') { System.enqueueJob(new JkQW()); } if (what == 'QO') { System.enqueueJob(new JkQO()); } if (what == 'QI') { System.enqueueJob(new JkQI()); } if (what == 'QN') { System.enqueueJob(new JkQN()); } if (what == 'FW') { JkFW.go(); } if (what == 'FO') { JkFO.go(); } if (what == 'FI') { JkFI.go(); } if (what == 'FN') { JkFN.go(); } if (what == 'BW') { Database.executeBatch(new JkBW()); } if (what == 'BO') { Database.executeBatch(new JkBO()); } if (what == 'BI') { Database.executeBatch(new JkBI()); } if (what == 'BN') { Database.executeBatch(new JkBN()); } if (what == 'CW') { System.schedule('js' + Crypto.getRandomLong(), '0 0 0 1 1 ? 2050', new JkCW()); } if (what == 'CO') { System.schedule('js' + Crypto.getRandomLong(), '0 0 0 1 1 ? 2050', new JkCO()); } if (what == 'CI') { System.schedule('js' + Crypto.getRandomLong(), '0 0 0 1 1 ? 2050', new JkCI()); } if (what == 'CN') { System.schedule('js' + Crypto.getRandomLong(), '0 0 0 1 1 ? 2050', new JkCN()); } }
+}

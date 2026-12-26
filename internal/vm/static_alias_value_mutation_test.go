@@ -39,21 +39,21 @@ func TestStaticRecordAliasValueMutationNativeTwins(t *testing.T) {
 			org := testDataOrg()
 			org.APIVersion = row[0]
 			machine.SetOrg(&org)
-			for i := range list.List {
-				list.List[i].Fields["Name"] = String(fmt.Sprintf("Synthetic %d", i/2))
+			for i := range list.Coll.GetList() {
+				list.Coll.GetList()[i].Fields["Name"] = String(fmt.Sprintf("Synthetic %d", i/2))
 			}
-			observed := map[string]any{"size": len(list.List)}
+			observed := map[string]any{"size": len(list.Coll.GetList())}
 			if count != 0 {
-				first := list.List[0]
+				first := list.Coll.GetList()[0]
 				if row[2] == "nested" {
-					machine.setGraphFieldValue(&list.List[2], "Parent", first)
+					machine.setGraphFieldValue(&list.Coll.GetList()[2], "Parent", first)
 				}
 				if row[2] == "move" {
 					// Reorder an already indexed backing, just as remove/add does.
 					warmAliasMutationIndex(t, machine, list)
 					machine.invalidateFlatObjectAliasIndexes(list.Ref)
-					copy(list.List, list.List[1:])
-					list.List[len(list.List)-1] = first
+					copy(list.Coll.GetList(), list.Coll.GetList()[1:])
+					list.Coll.GetList()[len(list.Coll.GetList())-1] = first
 				}
 				if row[2] == "rejected" {
 					_, handled, err := machine.callSObjectMember(first, "put", []Value{String("Absent__c"), String("rejected")})
@@ -65,12 +65,12 @@ func TestStaticRecordAliasValueMutationNativeTwins(t *testing.T) {
 						t.Fatalf("invalid field did not throw an Apex exception: %v", err)
 					}
 					observed["exception"] = "System." + exceptionTypeName(thrown.value.Type)
-					observed["unchanged"] = list.List[1].Fields["Name"].Text == "Synthetic 0"
+					observed["unchanged"] = list.Coll.GetList()[1].Fields["Name"].Text == "Synthetic 0"
 				} else {
 					recorder := NewPerfRecorder()
 					machine.SetPerfRecorder(recorder)
-					for i := range list.List {
-						previous := list.List[i]
+					for i := range list.Coll.GetList() {
+						previous := list.Coll.GetList()[i]
 						updated := previous
 						updated.Fields = cloneAliasOccurrenceFields(previous.Fields)
 						updated.Fields["Description"] = String(fmt.Sprintf("step-%d", i))
@@ -79,7 +79,7 @@ func TestStaticRecordAliasValueMutationNativeTwins(t *testing.T) {
 						machine.propagateValueMutationToStatics(previous, updated)
 					}
 					descriptions := []string{}
-					for _, item := range list.List {
+					for _, item := range list.Coll.GetList() {
 						descriptions = append(descriptions, item.Fields["Description"].Text)
 						if item.Ref == first.Ref {
 							observed["first"] = item.Fields["Description"].Text
@@ -87,7 +87,7 @@ func TestStaticRecordAliasValueMutationNativeTwins(t *testing.T) {
 					}
 					observed["descriptions"] = descriptions
 					if row[2] == "nested" {
-						observed["parent"] = list.List[2].Fields["Parent"].Fields["Description"].Text
+						observed["parent"] = list.Coll.GetList()[2].Fields["Parent"].Fields["Description"].Text
 					} else {
 						// Functional equality alone also passes with the quadratic fallback.
 						raw, _ := json.Marshal(recorder.Snapshot().StaticAlias)
@@ -124,7 +124,7 @@ func TestStaticRecordAliasValueMutationBranches(t *testing.T) {
 				if measured {
 					machine.SetPerfRecorder(NewPerfRecorder())
 				}
-				previous := list.List[0]
+				previous := list.Coll.GetList()[0]
 				updated := cloneValuePreserveRefs(previous)
 				updated.Fields["Description"] = String("changed")
 				machine.propagateValueMutationToStatics(previous, updated)
@@ -132,7 +132,7 @@ func TestStaticRecordAliasValueMutationBranches(t *testing.T) {
 					t.Fatal("static value path bypassed occurrence index")
 				}
 				for _, name := range []string{"StaticRows", "sample.StaticRows"} {
-					for _, item := range machine.Classes[name].StaticFields["Rows"].Value.List[:2] {
+					for _, item := range machine.Classes[name].StaticFields["Rows"].Value.Coll.GetList()[:2] {
 						if item.Ref != previous.Ref || item.Fields["Description"].Text != "changed" {
 							t.Fatal("duplicate alias lost mutation")
 						}
@@ -160,7 +160,7 @@ func TestStaticRecordAliasValueMutationBranches(t *testing.T) {
 				if len(machine.flatAliasIndex) == 0 {
 					t.Fatal("miss did not take handled branch")
 				}
-				if _, ok := list.List[0].Fields["Description"]; ok {
+				if _, ok := list.Coll.GetList()[0].Fields["Description"]; ok {
 					t.Fatal("miss changed unrelated record")
 				}
 			})
@@ -172,16 +172,16 @@ func TestStaticRecordAliasValueMutationBranches(t *testing.T) {
 				warmAliasMutationIndex(t, machine, list)
 				// Retain the list backing while publishing a nested alias. Calling with
 				// the same value checks preparation even before the no-change return.
-				list.List[2].Fields["Parent"] = list.List[0]
+				list.Coll.GetList()[2].Fields["Parent"] = list.Coll.GetList()[0]
 				machine.propagateValueMutationToStatics(list, list)
 				if len(machine.flatAliasIndex) != 0 {
 					t.Fatal("value mutation retained an unsafe warmed index")
 				}
-				previous := list.List[0]
+				previous := list.Coll.GetList()[0]
 				updated := cloneValuePreserveRefs(previous)
 				updated.Fields["Description"] = String("nested")
 				machine.propagateValueMutationToStatics(previous, updated)
-				if got := list.List[2].Fields["Parent"].Fields["Description"].Text; got != "nested" {
+				if got := list.Coll.GetList()[2].Fields["Parent"].Fields["Description"].Text; got != "nested" {
 					t.Fatalf("nested fallback=%q", got)
 				}
 			})
@@ -192,7 +192,7 @@ func TestStaticRecordAliasValueMutationBranches(t *testing.T) {
 func TestStaticRecordAliasValueMutationMovedBetweenLists(t *testing.T) {
 	machine, source := staticRecordAliasFixture(t, 1)
 	warmAliasMutationIndex(t, machine, source)
-	first := source.List[0]
+	first := source.Coll.GetList()[0]
 	destination := List(first, cloneValuePreserveRefs(first))
 	destination.Type = source.Type
 	class := machine.Classes["StaticRows"]
@@ -202,16 +202,16 @@ func TestStaticRecordAliasValueMutationMovedBetweenLists(t *testing.T) {
 	// entry with the moved record. The project route captures cross-list movement
 	// in testdata/conformance/static_alias_move/org.tsv in the apextest package.
 	emptied := source
-	emptied.List = nil
+	emptied.SetList(nil)
 	machine.propagateCollectionMutationToStatics(source, emptied)
 	machine.invalidateStaticValueRefs()
 	updated := cloneValuePreserveRefs(first)
 	updated.Fields["Description"] = String("moved")
 	machine.propagateValueMutationToStatics(first, updated)
-	if got := machine.Classes["StaticRows"].StaticFields["Rows"].Value; len(got.List) != 0 {
+	if got := machine.Classes["StaticRows"].StaticFields["Rows"].Value; len(got.Coll.GetList()) != 0 {
 		t.Fatal("source list retained moved records")
 	}
-	for _, item := range destination.List {
+	for _, item := range destination.Coll.GetList() {
 		if item.Fields["Description"].Text != "moved" {
 			t.Fatal("destination alias missed mutation")
 		}
@@ -222,7 +222,7 @@ func TestStaticRecordAliasValueMutationGuards(t *testing.T) {
 	for _, variant := range []string{"zero_ref", "unchanged", "unreferenced", "empty_locations", "missing_class", "missing_field", "empty_list"} {
 		t.Run(variant, func(t *testing.T) {
 			machine, list := staticRecordAliasFixture(t, 1)
-			previous := list.List[0]
+			previous := list.Coll.GetList()[0]
 			updated := cloneValuePreserveRefs(previous)
 			updated.Fields["Description"] = String("ignored")
 			machine.staticValueRefs, machine.staticValueRefFields = machine.collectStaticValueRefs()
@@ -255,7 +255,7 @@ func TestStaticRecordAliasValueMutationGuards(t *testing.T) {
 				}
 			}
 			machine.propagateValueMutationToStatics(previous, updated)
-			for _, item := range list.List {
+			for _, item := range list.Coll.GetList() {
 				if _, ok := item.Fields["Description"]; ok {
 					t.Fatal("guard changed unrelated record")
 				}
@@ -269,9 +269,9 @@ func TestStaticRecordAliasValueMutationCallers(t *testing.T) {
 		machine, list := staticRecordAliasFixture(t, 1)
 		machine.Globals["alias"] = list
 		updated := list
-		updated.List = append(append([]Value(nil), list.List...), Object("Account"))
+		updated.SetList(append(append([]Value(nil), list.Coll.GetList()...), Object("Account")))
 		machine.propagateCollectionMutation(list, updated)
-		if len(machine.Globals["alias"].List) != 3 || len(machine.Classes["StaticRows"].StaticFields["Rows"].Value.List) != 3 {
+		if len(machine.Globals["alias"].Coll.GetList()) != 3 || len(machine.Classes["StaticRows"].StaticFields["Rows"].Value.Coll.GetList()) != 3 {
 			t.Fatal("collection caller failed to publish the new header")
 		}
 	})
@@ -283,10 +283,10 @@ func TestStaticRecordAliasValueMutationCallers(t *testing.T) {
 		}
 		method := Method{Name: "StaticRows.updateAlias", ClassName: "StaticRows", ReturnType: "void", IsStatic: true,
 			Access: "public", Params: []Param{{Name: "first", Type: "Account"}, {Name: "second", Type: "Account"}}, Program: program}
-		if _, err := machine.callMethodWithReceiver(method, Null, []Value{Object("Account"), list.List[0]}, &Result{}); err != nil {
+		if _, err := machine.callMethodWithReceiver(method, Null, []Value{Object("Account"), list.Coll.GetList()[0]}, &Result{}); err != nil {
 			t.Fatal(err)
 		}
-		for _, item := range machine.Classes["StaticRows"].StaticFields["Rows"].Value.List {
+		for _, item := range machine.Classes["StaticRows"].StaticFields["Rows"].Value.Coll.GetList() {
 			if item.Fields["Description"].Text != "method" {
 				t.Fatal("method return lost static alias")
 			}
@@ -296,13 +296,13 @@ func TestStaticRecordAliasValueMutationCallers(t *testing.T) {
 
 func TestStaticRecordAliasPassiveMethodReturn(t *testing.T) {
 	machine, list := staticRecordAliasFixture(t, 1)
-	for i := range list.List {
-		list.List[i].Fields["Description"] = String("initial")
+	for i := range list.Coll.GetList() {
+		list.Coll.GetList()[i].Fields["Description"] = String("initial")
 	}
 	warmAliasMutationIndex(t, machine, list)
 	// Preserve reference identity but detach the receiver backing. The duplicate
 	// static slots can only see the setter through method-return propagation.
-	receiver := cloneValuePreserveRefs(list.List[0])
+	receiver := cloneValuePreserveRefs(list.Coll.GetList()[0])
 	recorder := NewPerfRecorder()
 	machine.SetPerfRecorder(recorder)
 	method := Method{Name: "StaticRows.setDescription", ClassName: "StaticRows", ReturnType: "void",
@@ -323,7 +323,7 @@ func TestStaticRecordAliasPassiveMethodReturn(t *testing.T) {
 		t.Fatalf("passive return never propagated to the static index: %+v", stats)
 	}
 	t.Logf("passive static calls=%d replacement visits=%d", stats.Calls, counters["replacementVisits"])
-	for _, item := range machine.Classes["StaticRows"].StaticFields["Rows"].Value.List {
+	for _, item := range machine.Classes["StaticRows"].StaticFields["Rows"].Value.Coll.GetList() {
 		if got := item.Fields["Description"].Text; got != "passive" {
 			t.Fatalf("passive setter lost static alias: %q", got)
 		}

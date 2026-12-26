@@ -92,13 +92,13 @@ func TestPrivateQueueMemberDerivedQueryRoutes(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					if float64(len(value.List)) != want[route.rowsKey] {
-						t.Fatalf("groups=%d, native=%v", len(value.List), want[route.rowsKey])
+					if float64(len(value.Coll.GetList())) != want[route.rowsKey] {
+						t.Fatalf("groups=%d, native=%v", len(value.Coll.GetList()), want[route.rowsKey])
 					}
-					if len(value.List) != 1 {
-						t.Fatalf("expected one accessible group, got %d", len(value.List))
+					if len(value.Coll.GetList()) != 1 {
+						t.Fatalf("expected one accessible group, got %d", len(value.Coll.GetList()))
 					}
-					_, count, ok := objectFieldValue(value.List[0], "total")
+					_, count, ok := objectFieldValue(value.Coll.GetList()[0], "total")
 					if !ok || count.Kind != ValueInt || float64(count.Int) != want[route.countKey] {
 						t.Fatalf("group count=%v, native=%v", count, want[route.countKey])
 					}
@@ -141,10 +141,10 @@ func TestPrivateQueueMemberDerivedQueryRoutes(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					if len(value.List) != 1 {
-						t.Fatalf("child rows=%d, native=1", len(value.List))
+					if len(value.Coll.GetList()) != 1 {
+						t.Fatalf("child rows=%d, native=1", len(value.Coll.GetList()))
 					}
-					_, parentValue, ok := objectFieldValue(value.List[0], "Parent__r")
+					_, parentValue, ok := objectFieldValue(value.Coll.GetList()[0], "Parent__r")
 					if !ok || parentValue.Kind != ValueObject || stringField(parentValue, "Name") != want["parentProjected"] {
 						t.Fatalf("parent projection=%v, native=%v", parentValue, want["parentProjected"])
 					}

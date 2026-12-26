@@ -31,9 +31,9 @@ func (vm *VM) executeApprovalProcessList(requests Value, allOrNone bool) (Value,
 	rollback := vm.beginDMLRollbackPoint(allOrNone, false)
 	defer vm.finishDMLRollbackPoint(rollback)
 	results := typedList("List<Approval.ProcessResult>")
-	failures := make([]dml.Result, len(requests.List))
+	failures := make([]dml.Result, len(requests.Coll.GetList()))
 	failed := false
-	for index, request := range requests.List {
+	for index, request := range requests.Coll.GetList() {
 		// Collect per-request failures before applying the list's atomic boundary.
 		result, err := vm.executeApprovalProcessRequest(request, false)
 		if err != nil {
@@ -44,15 +44,15 @@ func (vm *VM) executeApprovalProcessList(requests Value, allOrNone bool) (Value,
 			}
 			return Null, err
 		}
-		results.List = append(results.List, result)
+		results.SetList(append(results.Coll.GetList(), result))
 		if !allOrNone || result.Fields["success"].Bool {
 			continue
 		}
 		failed = true
 		failure := dml.Result{}
-		for _, problem := range result.Fields["errors"].List {
+		for _, problem := range result.Fields["errors"].Coll.GetList() {
 			detail := dml.Error{StatusCode: problem.Fields["statusCode"].Text, Message: problem.Fields["message"].Text}
-			for _, field := range problem.Fields["fields"].List {
+			for _, field := range problem.Fields["fields"].Coll.GetList() {
 				detail.Fields = append(detail.Fields, field.Text)
 			}
 			failure.Errors = append(failure.Errors, detail)
@@ -128,10 +128,10 @@ func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone bool) (Value
 	var actorID storage.ID
 	if routing == "adhoc" {
 		_, approvers, _ := objectFieldValue(request, "NextApproverIds")
-		if len(approvers.List) != 1 {
+		if len(approvers.Coll.GetList()) != 1 {
 			return approvalSubmitFailureResult(allOrNone, "REQUIRED_FIELD_MISSING", "missing required field: [nextApproverIds]", []string{"nextApproverIds"})
 		}
-		text, ok := approvalValueIDText(approvers.List[0])
+		text, ok := approvalValueIDText(approvers.Coll.GetList()[0])
 		actorID = storage.ID(text)
 		if !ok || !storage.IDsEqual(actorID, storage.ID(vm.currentUserID())) {
 			if object, known := vm.approvalObjectNameForID(actorID); known && object != "User" {
@@ -342,8 +342,8 @@ func approvalRequestIDList(request Value, field string) []storage.ID {
 	if !ok || value.Kind != ValueList {
 		return nil
 	}
-	out := make([]storage.ID, 0, len(value.List))
-	for _, item := range value.List {
+	out := make([]storage.ID, 0, len(value.Coll.GetList()))
+	for _, item := range value.Coll.GetList() {
 		text, ok := approvalValueIDText(item)
 		if !ok || strings.TrimSpace(text) == "" {
 			continue

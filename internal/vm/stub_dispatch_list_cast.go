@@ -7,7 +7,7 @@ import "strings"
 // accept that view before checking its concrete type. Leave empty, generic,
 // queried and matching-target lists on their existing paths.
 func sObjectListViewCastRejectsUnrelatedConcrete(typeName string, value Value) bool {
-	if value.Kind != ValueList || len(value.List) != 1 || collectionBase(typeName) != "List" {
+	if value.Kind != ValueList || len(value.Coll.GetList()) != 1 || collectionBase(typeName) != "List" {
 		return false
 	}
 	target, targetOK := collectionElementType(typeName)
@@ -20,7 +20,7 @@ func sObjectListViewCastRejectsUnrelatedConcrete(typeName string, value Value) b
 		!strings.EqualFold(view, "SObject") || !strings.EqualFold(staticView, "SObject") {
 		return false
 	}
-	row := value.List[0]
+	row := value.Coll.GetList()[0]
 	if row.Kind != ValueObject || row.classInstance || !strings.EqualFold(row.Type, "Account") {
 		return false
 	}

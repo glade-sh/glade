@@ -50,14 +50,14 @@ func publicResultFitsBudget(result RunResult) bool {
 				return false
 			}
 		}
-		for _, group := range [][]vm.Value{value.List, value.Set} {
+		for _, group := range [][]vm.Value{value.Coll.GetList(), value.Coll.GetSet()} {
 			for _, child := range group {
 				if !valueFits(child, depth+1) {
 					return false
 				}
 			}
 		}
-		for key, child := range value.Map {
+		for key, child := range value.Coll.GetMap() {
 			if !stringFits(key) || !valueFits(child, depth+1) {
 				return false
 			}

@@ -44,7 +44,7 @@ func TestOrgCommerceVersionAvailabilityAndWarmDescribe(t *testing.T) {
 			since int
 		}{{"PaymentCredit", 65}, {"PaymentCreditLinePayment", 65}, {"PaymentCreditTransaction", 65}, {"WebCartCredit", 64}} {
 			want := api.major >= tc.since
-			_, described := machine.schemaGlobalDescribe().Map[mapKey(String(strings.ToLower(tc.name)))]
+			_, described := machine.schemaGlobalDescribe().Coll.GetMap()[mapKey(String(strings.ToLower(tc.name)))]
 			if described != want {
 				t.Errorf("API %s %s describe=%t want=%t", api.version, tc.name, described, want)
 			}
@@ -75,7 +75,7 @@ func TestOrgCommerceVersionSharedDescribe(t *testing.T) {
 		machine.ensureMetadataCacheGeneration()
 		machine.describeShare = share
 		machine.currentMethod = Method{APIVersion: tc.api}
-		_, got := machine.schemaGlobalDescribe().Map[mapKey(String("webcartcredit"))]
+		_, got := machine.schemaGlobalDescribe().Coll.GetMap()[mapKey(String("webcartcredit"))]
 		if got != tc.want {
 			t.Errorf("API %s shared describe=%t want=%t", tc.api, got, tc.want)
 		}
@@ -89,7 +89,7 @@ func TestOrgCommerceVersionUnspecifiedFallback(t *testing.T) {
 	machine := New(nil)
 	machine.SetOrg(&org)
 	machine.currentMethod = Method{APIVersion: "62.0"}
-	if _, ok := machine.schemaGlobalDescribe().Map[mapKey(String("webcartcredit"))]; !ok {
+	if _, ok := machine.schemaGlobalDescribe().Coll.GetMap()[mapKey(String("webcartcredit"))]; !ok {
 		t.Fatal("unspecified project lost compatibility fallback")
 	}
 }
@@ -158,7 +158,7 @@ func TestOrderManagementObjectSourceVersions(t *testing.T) {
 					if row[0] != api || name != rows[i+1][1] || (want != "111" && want != "00Q") {
 						t.Fatalf("invalid commerce observation %v", row)
 					}
-					_, hasDescribe := described.Map[mapKey(String(strings.ToLower(name)))]
+					_, hasDescribe := described.Coll.GetMap()[mapKey(String(strings.ToLower(name)))]
 					hasType := machine.typeForName("", "Schema."+name, false).Kind != ValueNull
 					queryErr := machine.enforceOrgShapeObjectAvailability(soql.Query{Object: name})
 					var thrown *apexThrowError
@@ -189,7 +189,7 @@ func TestOrderManagementWhatIDDescribeCacheAcrossVersions(t *testing.T) {
 						t.Fatal(err)
 					}
 					hasCoupon := false
-					for _, target := range desc.Fields["referenceTo"].List {
+					for _, target := range desc.Fields["referenceTo"].Coll.GetList() {
 						if target.Fields["object"].Text == "Coupon" {
 							hasCoupon = true
 							break

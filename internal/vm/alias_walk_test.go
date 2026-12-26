@@ -161,17 +161,20 @@ func TestAliasWalkContainmentCacheBoundary(t *testing.T) {
 					root := Value{Kind: kind, Ref: newValueRef()}
 					switch kind {
 					case ValueList:
-						root.Type, root.List = "List<Object>", make([]Value, size)
+						root.Type = "List<Object>"
+						root.SetList(make([]Value, size))
 					case ValueSet:
-						root.Type, root.Set = "Set<Object>", make([]Value, size)
+						root.Type = "Set<Object>"
+						root.SetSet(make([]Value, size))
 					case ValueMap:
 						root.Type = "Map<Object,Object>"
-						root.Map, root.MapKeys = make(map[string]Value), make(map[string]Value)
+						root.SetMap(make(map[string]Value))
+						root.SetMapKeys(make(map[string]Value))
 						for i := range size / 2 {
-							root.Map[strconv.Itoa(i)] = Null
+							root.Coll.GetMap()[strconv.Itoa(i)] = Null
 						}
 						for i := range size - size/2 {
-							root.MapKeys[strconv.Itoa(i)] = Null
+							root.Coll.GetMapKeys()[strconv.Itoa(i)] = Null
 						}
 					}
 					probe := scopeAliasProbe{}
@@ -190,14 +193,14 @@ func TestAliasWalkContainmentCacheBoundary(t *testing.T) {
 					machine.rememberAliasContainmentMiss(key)
 					switch kind {
 					case ValueList:
-						root.List[0] = target
+						root.Coll.GetList()[0] = target
 					case ValueSet:
-						root.Set[0] = target
+						root.Coll.GetSet()[0] = target
 					case ValueMap:
 						if targetInKey {
-							root.MapKeys["0"] = target
+							root.Coll.GetMapKeys()["0"] = target
 						} else {
-							root.Map["0"] = target
+							root.Coll.GetMap()["0"] = target
 						}
 					}
 					updated := target
@@ -229,13 +232,13 @@ func TestAliasWalkContainmentCacheBoundary(t *testing.T) {
 					var got Value
 					switch kind {
 					case ValueList:
-						got = replaced.List[0]
+						got = replaced.Coll.GetList()[0]
 					case ValueSet:
-						got = replaced.Set[0]
+						got = replaced.Coll.GetSet()[0]
 					case ValueMap:
-						got = replaced.Map["0"]
+						got = replaced.Coll.GetMap()["0"]
 						if targetInKey {
-							got = replaced.MapKeys["0"]
+							got = replaced.Coll.GetMapKeys()["0"]
 						}
 					}
 					if got.Ref != target.Ref || got.Fields["Name"].Text != "x" {
@@ -324,15 +327,15 @@ for (Object member : members) {
 				// Inspect storage before Apex reads can refresh an alias.
 				globals := machine.Globals
 				for name, alias := range map[string]Value{
-					"typed":     globals["typed"].List[0],
-					"generic":   globals["generic"].List[0],
-					"objects":   globals["objects"].List[0],
-					"values":    globals["values"].Map[mapKey(String("row"))],
+					"typed":     globals["typed"].Coll.GetList()[0],
+					"generic":   globals["generic"].Coll.GetList()[0],
+					"objects":   globals["objects"].Coll.GetList()[0],
+					"values":    globals["values"].Coll.GetMap()[mapKey(String("row"))],
 					"object":    globals["envelope"].Fields["o"],
 					"interface": globals["envelope"].Fields["f"].Fields["o"],
-					"list":      globals["interfaces"].List[0].Fields["o"],
-					"nested":    globals["nested"].Map[mapKey(String("rows"))].List[0],
-					"set":       globals["members"].Set[0].Fields["o"],
+					"list":      globals["interfaces"].Coll.GetList()[0].Fields["o"],
+					"nested":    globals["nested"].Coll.GetMap()[mapKey(String("rows"))].Coll.GetList()[0],
+					"set":       globals["members"].Coll.GetSet()[0].Fields["o"],
 				} {
 					if alias.Ref != globals["original"].Ref || !alias.Fields["Name"].Equal(globals["expected"]) {
 						t.Errorf("%s: %s alias Ref=%d Name=%v, want Ref=%d Name=%v", mutation, name,
@@ -364,7 +367,7 @@ func TestAliasWalkWiderTypeHintsPreserveAliases(t *testing.T) {
 				} else {
 					root = Map()
 					key := mapKey(String("row"))
-					root.Map[key], root.MapKeys[key] = target, String("row")
+					root.Coll.GetMap()[key], root.Coll.GetMapKeys()[key] = target, String("row")
 					narrow, wide = "Map<String,Boolean>", "Map<String,Object>"
 				}
 				root.Type, root.Static, root.Runtime = narrow, narrow, narrow
@@ -397,9 +400,9 @@ func TestAliasWalkWiderTypeHintsPreserveAliases(t *testing.T) {
 				root = scope["holder"].Fields["items"]
 				var got Value
 				if kind == ValueList {
-					got = root.List[0]
+					got = root.Coll.GetList()[0]
 				} else {
-					got = root.Map[mapKey(String("row"))]
+					got = root.Coll.GetMap()[mapKey(String("row"))]
 				}
 				if got.Ref != target.Ref || !got.Fields["Name"].Equal(String("after")) {
 					t.Fatalf("replacement dropped the alias: %#v", got)
@@ -420,7 +423,7 @@ for (Account e : rows) {
     e.Name = 'x';
 }
 `)
-	rows := machine.Globals["rows"].List
+	rows := machine.Globals["rows"].Coll.GetList()
 	if len(rows) != size {
 		t.Fatalf("record count = %d, want %d", len(rows), size)
 	}

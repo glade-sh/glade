@@ -174,7 +174,7 @@ func (vm *VM) standardEventStatementInsertBoundary(value Value) error {
 		// Schema classification is constant for a type during this statement.
 		// Keep record-specific publication policy checks inside the loop.
 		standardEvents := map[string]bool{eventType: standardEvent}
-		for _, record := range value.List {
+		for _, record := range value.Coll.GetList() {
 			if record.projectClass {
 				continue
 			}

@@ -1,3 +1,1 @@
 id	glade
-mhelper.mParam	the analysis refuses the trigger: a method of a trigger declares a local variable with the name of a variable of the trigger
-mhelper.mSeen	the analysis refuses the trigger: a method of a trigger returns a value

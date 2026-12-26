@@ -363,13 +363,13 @@ func prefCenterGenerateTokens(args []Value) (Value, error) {
 		return Null, fmt.Errorf("pref_center.TokenUtility.generateTokens expects List<String>[, TokenType][, DataCloudIdTokenType]")
 	}
 	out := typedMap("Map<String,String>")
-	for _, tokenValue := range args[0].List {
+	for _, tokenValue := range args[0].Coll.GetList() {
 		if tokenValue.Kind != ValueString {
 			return Null, fmt.Errorf("pref_center.TokenUtility.generateTokens expects List<String>")
 		}
 		key := mapKey(tokenValue)
-		out.Map[key] = String(prefCenterLocalToken(tokenValue, args[1:]))
-		out.MapKeys[key] = tokenValue
+		out.Coll.GetMap()[key] = String(prefCenterLocalToken(tokenValue, args[1:]))
+		out.Coll.GetMapKeys()[key] = tokenValue
 	}
 	return out, nil
 }
@@ -426,8 +426,8 @@ func waveTemplatesStaticDefault(callee string, args []Value) (Value, error) {
 		}
 	}
 	out := typedMap("Map<String,Object>")
-	out.Map[mapKey(String("local"))] = Bool(true)
-	out.MapKeys[mapKey(String("local"))] = String("local")
+	out.Coll.GetMap()[mapKey(String("local"))] = Bool(true)
+	out.Coll.GetMapKeys()[mapKey(String("local"))] = String("local")
 	return out, nil
 }
 
@@ -513,7 +513,7 @@ func (vm *VM) metadataEnqueueDeployment(args []Value, result *Result) (Value, er
 	}
 	deploymentID := "0Af000000000001"
 	items := args[0].Fields["components"]
-	if items.Kind == ValueNull || (items.Kind == ValueList && len(items.List) == 0) {
+	if items.Kind == ValueNull || (items.Kind == ValueList && len(items.Coll.GetList()) == 0) {
 		vm.recordMetadataDeployment(deploymentID, nil)
 		appendTrace(result, "apex.metadata.deploy.enqueue", "apex.metadata", map[string]any{
 			"deploymentId": deploymentID,
@@ -534,17 +534,17 @@ func (vm *VM) metadataEnqueueDeployment(args []Value, result *Result) (Value, er
 	originalOrg := vm.Org
 	candidateOrg := originalOrg.Clone()
 	vm.Org = &candidateOrg
-	for _, item := range items.List {
+	for _, item := range items.Coll.GetList() {
 		if err := vm.applyMetadataDeployment(item); err != nil {
 			vm.Org = originalOrg
 			var runtimeErr *RuntimeError
 			if errors.As(err, &runtimeErr) && runtimeErr.Type == "UnsupportedFeature" {
 				return Null, err
 			}
-			vm.recordMetadataDeploymentFailure(deploymentID, items.List, item, err)
+			vm.recordMetadataDeploymentFailure(deploymentID, items.Coll.GetList(), item, err)
 			appendTrace(result, "apex.metadata.deploy.enqueue", "apex.metadata", map[string]any{
 				"deploymentId": deploymentID,
-				"components":   len(items.List),
+				"components":   len(items.Coll.GetList()),
 				"success":      false,
 				"error":        err.Error(),
 			})
@@ -556,10 +556,10 @@ func (vm *VM) metadataEnqueueDeployment(args []Value, result *Result) (Value, er
 	}
 	originalOrg.Replace(candidateOrg)
 	vm.Org = originalOrg
-	vm.recordMetadataDeployment(deploymentID, items.List)
+	vm.recordMetadataDeployment(deploymentID, items.Coll.GetList())
 	appendTrace(result, "apex.metadata.deploy.enqueue", "apex.metadata", map[string]any{
 		"deploymentId": deploymentID,
-		"components":   len(items.List),
+		"components":   len(items.Coll.GetList()),
 		"success":      true,
 	})
 	if err := vm.invokeMetadataDeploymentCallback(args[1], deploymentID, result); err != nil {
@@ -726,7 +726,7 @@ func (vm *VM) applyCustomMetadataDeployment(item Value) error {
 		if values.Kind != ValueList {
 			return fmt.Errorf("Metadata.CustomMetadata.values must be a list")
 		}
-		for _, valueItem := range values.List {
+		for _, valueItem := range values.Coll.GetList() {
 			fieldName, fieldValue, err := vm.metadataCustomMetadataValue(definition, valueItem)
 			if err != nil {
 				return err
@@ -1103,9 +1103,9 @@ func metadataReferenceTo(item Value) []string {
 		}
 		return []string{strings.TrimSpace(raw.Text)}
 	case ValueList, ValueSet:
-		items := raw.List
+		items := raw.Coll.GetList()
 		if raw.Kind == ValueSet {
-			items = raw.Set
+			items = raw.Coll.GetSet()
 		}
 		out := make([]string, 0, len(items))
 		for _, item := range items {
@@ -1123,9 +1123,9 @@ func metadataStringList(value Value) ([]string, error) {
 	if value.Kind != ValueList && value.Kind != ValueSet {
 		return nil, fmt.Errorf("Metadata.Operations.retrieve expects full names list")
 	}
-	items := value.List
+	items := value.Coll.GetList()
 	if value.Kind == ValueSet {
-		items = value.Set
+		items = value.Coll.GetSet()
 	}
 	out := make([]string, 0, len(items))
 	for _, item := range items {

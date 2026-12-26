@@ -100,10 +100,10 @@ func TestAbstractListInterfaceCandidateScope(t *testing.T) {
 				value = Null
 			} else if tc.rowType != "" {
 				if tc.rowType == "String" {
-					value.List = []Value{String("marker")}
+					value.SetList([]Value{String("marker")})
 				} else {
-					value.List = []Value{Object(tc.rowType)}
-					value.List[0].classInstance = tc.classInstance
+					value.SetList([]Value{Object(tc.rowType)})
+					value.Coll.GetList()[0].classInstance = tc.classInstance
 				}
 			}
 			receiver := Object("AccountAction")
@@ -129,7 +129,7 @@ func TestAbstractListInterfaceCandidateExactPrecedesNarrow(t *testing.T) {
 	receiver := Object("AccountAction")
 	receiver.Static = "RecordAction"
 	value := typedList("List<Account>")
-	value.List = []Value{Object("Account")}
+	value.SetList([]Value{Object("Account")})
 	method, found, ambiguous := machine.resolveValueInstanceMethodForArgs("", receiver, "act", []Value{value, Object("ActionContext")})
 	if !found || ambiguous || method.Params[0].Type != "List<SObject>" {
 		t.Fatalf("exact implementation lost: %+v found=%v ambiguous=%v", method, found, ambiguous)
@@ -140,7 +140,7 @@ func TestAbstractListInterfaceCandidateRejectsOtherSignatures(t *testing.T) {
 	machine := abstractListInterfaceMachine(t, "67.0")
 	surface, _ := machine.registeredMethod("RecordAction.act")
 	value := typedList("List<Account>")
-	value.List = []Value{Object("Account")}
+	value.SetList([]Value{Object("Account")})
 	args := []Value{value, Object("ActionContext")}
 	receiver := Object("AccountAction")
 	for name, mutate := range map[string]func(*Method){
@@ -189,7 +189,7 @@ func TestAbstractListInterfaceCandidateRejectsAmbiguity(t *testing.T) {
 		}
 	}
 	value := typedList("List<Account>")
-	value.List = []Value{Object("Account")}
+	value.SetList([]Value{Object("Account")})
 	if _, found, ambiguous := machine.abstractRecordListImplementation(Object("AccountAction"), surface, "choose", []Value{value, value}); found || !ambiguous {
 		t.Fatalf("want ambiguous implementation: found=%v ambiguous=%v", found, ambiguous)
 	}

@@ -22,7 +22,7 @@ func TestFlowRefireCapturedTriggerFailureScope(t *testing.T) {
 	}
 	thrown := err.(*apexThrowError)
 	details := thrown.value.Fields["__dmlErrors"]
-	if len(details.List) != 1 || details.List[0].Fields["index"].Int != 2 {
+	if len(details.Coll.GetList()) != 1 || details.Coll.GetList()[0].Fields["index"].Int != 2 {
 		t.Fatalf("filtered failure lost original position: %+v", details)
 	}
 	positions = []int{0, 1}
@@ -43,10 +43,10 @@ func TestFlowRefireCapturedTriggerFailureScope(t *testing.T) {
 		t.Fatal("missing Flow 61 rejection")
 	}
 	details = err.(*apexThrowError).value.Fields["__dmlErrors"]
-	if len(details.List) != 1 {
-		t.Fatalf("Flow 61 reported %d rejected rows, want 1", len(details.List))
+	if len(details.Coll.GetList()) != 1 {
+		t.Fatalf("Flow 61 reported %d rejected rows, want 1", len(details.Coll.GetList()))
 	}
-	fields := details.List[0].Fields
+	fields := details.Coll.GetList()[0].Fields
 	const want = "We can't save this record because the “Synthetic Fault Flow” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to update records: FIELD_CUSTOM_VALIDATION_EXCEPTION: synthetic trigger rejection. You can look up ExceptionCode values in the SOAP API Developer Guide."
 	if fields["index"].Int != 1 || fields["statusCode"].Text != "FIELD_CUSTOM_VALIDATION_EXCEPTION" ||
 		fields["message"].Text != want || fields["id"].Kind != ValueNull || fields["fieldTokens"].Kind != ValueNull {

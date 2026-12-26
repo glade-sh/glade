@@ -1,0 +1,19 @@
+### added_overload
+List<List<Object>> rows = new List<List<Object>>(); List<String> a = new List<String>{ 'a' }; rows.add(a); Map<String, List<Object>> m = new Map<String, List<Object>>(); m.put('k', a); List<Object> row = rows[0]; return K.k(rows[0][0]) + K.k(rows[0].get(0)) + K.k(rows.get(0)[0]) + K.k(m.get('k')[0]) + K.k(m.get('k').get(0)) + K.k(row[0]);
+### added_cast
+List<List<Object>> rows = new List<List<Object>>(); List<Long> a = new List<Long>{ 4294967301L }; rows.add(a); String out = ''; try { Integer i = (Integer) rows[0][0]; out += 'cast ' + i; } catch (Exception e) { out += e.getMessage(); } List<Object> row = rows[0]; try { Integer i = (Integer) row[0]; out += 'cast ' + i; } catch (Exception e) { out += e.getMessage(); } return out;
+### added_records
+List<Account> accs = new List<Account>{ new Account(Name = 'n') }; List<List<SObject>> groups = new List<List<SObject>>(); groups.add(accs); Map<String, List<SObject>> m = new Map<String, List<SObject>>(); m.put('Account', accs); List<SObject> one = groups[0]; return K.k(groups[0][0]) + K.k(one[0]) + K.k(m.get('Account')[0]) + K.k(m.get('Account').get(0));
+### added_datetimes
+List<List<Object>> rows = new List<List<Object>>(); List<Datetime> a = new List<Datetime>{ Datetime.newInstanceGmt(2020, 1, 2, 3, 4, 5) }; rows.add(a); List<Object> row = rows[0]; return String.valueOf(rows[0][0]) + '|' + String.valueOf(row[0]);
+### added_boxes
+members:
+	static String f(Box b) { return 'box '; } static String f(Box.Deep b) { return 'deep '; }
+---
+List<Box.Deep> deep = new List<Box.Deep>{ new Box.Deep() }; List<List<Box>> rows = new List<List<Box>>(); rows.add(deep); List<Box> row = rows[0]; return f(rows[0][0]) + f(rows.get(0).get(0)) + f(row[0]);
+### criteria_value
+members:
+	class Rule { Object value; String field; Rule(String f, Object v) { field = f; value = v; } }
+	static String clause(Rule r) { return r.field + ' = ' + String.valueOf(r.value); }
+---
+List<Rule> rules = new List<Rule>{ new Rule('A', Datetime.newInstanceGmt(2020, 1, 2, 3, 4, 5)), new Rule('B', Datetime.newInstanceGmt(2020, 1, 2, 3, 4, 5)) }; String out = ''; for (Rule r : rules) { out += clause(r) + ' '; } return out;

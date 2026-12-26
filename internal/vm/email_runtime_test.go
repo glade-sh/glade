@@ -91,10 +91,10 @@ func TestExtractInboundEmailParsesMultipartBodiesAndAttachments(t *testing.T) {
 		t.Fatalf("htmlBody = %q", got)
 	}
 	textAttachments := email.Fields["textAttachments"]
-	if len(textAttachments.List) != 1 {
+	if len(textAttachments.Coll.GetList()) != 1 {
 		t.Fatalf("textAttachments = %#v", textAttachments)
 	}
-	textAttachment := textAttachments.List[0]
+	textAttachment := textAttachments.Coll.GetList()[0]
 	if got := stringValue(textAttachment.Fields["fileName"]); got != "notes.txt" {
 		t.Fatalf("text attachment fileName = %q", got)
 	}
@@ -105,10 +105,10 @@ func TestExtractInboundEmailParsesMultipartBodiesAndAttachments(t *testing.T) {
 		t.Fatalf("text attachment charset = %q", got)
 	}
 	binaryAttachments := email.Fields["binaryAttachments"]
-	if len(binaryAttachments.List) != 1 {
+	if len(binaryAttachments.Coll.GetList()) != 1 {
 		t.Fatalf("binaryAttachments = %#v", binaryAttachments)
 	}
-	binaryBody, err := platformScalarText(binaryAttachments.List[0].Fields["body"], "Blob")
+	binaryBody, err := platformScalarText(binaryAttachments.Coll.GetList()[0].Fields["body"], "Blob")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestExtractInboundEmailIncludesForwardedAttachmentsOnlyWhenRequested(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := len(without.Fields["binaryAttachments"].List); got != 0 {
+	if got := len(without.Fields["binaryAttachments"].Coll.GetList()); got != 0 {
 		t.Fatalf("without forwarded attachments = %d", got)
 	}
 	with, err := machine.extractInboundEmail([]Value{NewBlobValue(raw), Bool(true)})
@@ -148,13 +148,13 @@ func TestExtractInboundEmailIncludesForwardedAttachmentsOnlyWhenRequested(t *tes
 		t.Fatal(err)
 	}
 	attachments := with.Fields["binaryAttachments"]
-	if len(attachments.List) != 1 {
+	if len(attachments.Coll.GetList()) != 1 {
 		t.Fatalf("with forwarded attachments = %#v", attachments)
 	}
 	if got := stringValue(with.Fields["plainTextBody"]); got != "outer body" {
 		t.Fatalf("forwarded message changed plainTextBody = %q", got)
 	}
-	if got := stringValue(attachments.List[0].Fields["fileName"]); got != "inner.bin" {
+	if got := stringValue(attachments.Coll.GetList()[0].Fields["fileName"]); got != "inner.bin" {
 		t.Fatalf("forwarded fileName = %q", got)
 	}
 }
@@ -277,10 +277,10 @@ System.assertEquals(0, none.getFileAttachments().size());
 		t.Fatal(err)
 	}
 	attachments := rendered.Fields["fileAttachments"]
-	if attachments.Kind != ValueList || len(attachments.List) != 2 {
+	if attachments.Kind != ValueList || len(attachments.Coll.GetList()) != 2 {
 		t.Fatalf("BODY attachments = %#v", attachments)
 	}
-	if got := stringValue(attachments.List[0].Fields["body"]); got != "contract body" {
+	if got := stringValue(attachments.Coll.GetList()[0].Fields["body"]); got != "contract body" {
 		t.Fatalf("BODY first attachment body = %q", got)
 	}
 }
@@ -517,7 +517,7 @@ System.assertEquals(0, Limits.getEmailInvocations());
 	if err != nil {
 		t.Fatal(err)
 	}
-	if results.Kind != ValueList || len(results.List) != 2 {
+	if results.Kind != ValueList || len(results.Coll.GetList()) != 2 {
 		t.Fatalf("sendEmail results = %#v", results)
 	}
 	if machine.limits.EmailInvokes != 1 {
@@ -678,10 +678,10 @@ func TestSendEmailTargetValidationPreservesValidPartialCapture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(results.List) != 2 || !results.List[0].Fields["success"].Bool || results.List[1].Fields["success"].Bool {
+	if len(results.Coll.GetList()) != 2 || !results.Coll.GetList()[0].Fields["success"].Bool || results.Coll.GetList()[1].Fields["success"].Bool {
 		t.Fatalf("partial results = %#v", results)
 	}
-	failed := results.List[1].Fields["errors"].List[0]
+	failed := results.Coll.GetList()[1].Fields["errors"].Coll.GetList()[0]
 	if failed.Fields["statusCode"].Text != "INVALID_EMAIL_ADDRESS" || stringValue(failed.Fields["targetObjectId"]) != "003000000000002AAA" {
 		t.Fatalf("target error = %#v", failed)
 	}

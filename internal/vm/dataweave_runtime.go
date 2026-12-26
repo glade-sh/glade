@@ -104,7 +104,7 @@ func (vm *VM) executeDataWeaveSource(receiver, inputs Value) (Value, error) {
 		}
 	}
 
-	for raw, value := range inputs.Map {
+	for raw, value := range inputs.Coll.GetMap() {
 		key := mapStoredKey(inputs, raw)
 		if key.Kind != ValueString {
 			return Null, fmt.Errorf("DataWeave input names must be Strings")

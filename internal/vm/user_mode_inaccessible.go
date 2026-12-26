@@ -268,8 +268,8 @@ func userModeFieldExceptionMessage(objectName string, fields []string, message s
 	inaccessible := Map()
 	inaccessible.Type = "Map<String,Set<String>>"
 	key := String(objectName)
-	inaccessible.Map[mapKey(key)] = set
-	inaccessible.MapKeys[mapKey(key)] = key
+	inaccessible.Coll.GetMap()[mapKey(key)] = set
+	inaccessible.Coll.GetMapKeys()[mapKey(key)] = key
 	exception := Object("QueryException")
 	exception.Fields["message"] = String(message)
 	exception.Fields["__inaccessibleFields"] = inaccessible

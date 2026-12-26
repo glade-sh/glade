@@ -1,0 +1,54 @@
+id	api	glade
+FwjFailTest.pausePastLeftSee	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjFailTest.pausePastNoneSee	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjFailTest.pausePastPreSee	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjFailTest.pausePastStartSee	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjFailTest.pausePastStop	50.0,62.0,67.0,68.0	Fail pause before Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjInJobTest.heardLeft	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/listen before Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjInJobTest.heardStop	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/listen before Standard queueable/event/stopped | jobs 1 interviews 0 parcels 0
+FwjInJobTest.listenLeft	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/listen before Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjInJobTest.listenStop	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/listen before Standard queueable/stopped | jobs 1 interviews 0 parcels 0
+FwjInJobTest.pauseFarLeft	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/pause before Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjInJobTest.pauseFarStop	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/pause before Standard queueable/stopped | jobs 1 interviews 0 parcels 0
+FwjInJobTest.pausePastLeft	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/pause before Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjInJobTest.pausePastStop	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/pause before Standard queueable/stopped | jobs 1 interviews 0 parcels 0
+FwjInSchedTest.heardStop	50.0,62.0,67.0,68.0	Fail s2 Standard/listen before Standard/event/stopped | jobs 1 interviews 0 parcels 0
+FwjInSchedTest.listenStop	50.0,62.0,67.0,68.0	Fail s2 Standard/listen before Standard/stopped | jobs 1 interviews 0 parcels 0
+FwjInSchedTest.pauseFarStop	50.0,62.0,67.0,68.0	Fail s2 Standard/pause before Standard/stopped | jobs 1 interviews 0 parcels 0
+FwjInSchedTest.pausePastStop	50.0,62.0,67.0,68.0	Fail s2 Standard/pause before Standard/stopped | jobs 1 interviews 0 parcels 0
+FwjLeftTest.heard	50.0,62.0,67.0,68.0	Fail listen before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjLeftTest.listen	50.0,62.0,67.0,68.0	Fail listen before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjLeftTest.pauseFar	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjLeftTest.pausePast	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjNoneTest.heard	50.0,62.0,67.0,68.0	Fail listen before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjNoneTest.listen	50.0,62.0,67.0,68.0	Fail listen before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjNoneTest.pauseFar	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjNoneTest.pausePast	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjOrderTest.pausePastLeft	50.0,62.0,67.0,68.0	Fail q1 Standard queueable/pause before Standard/f3 Standard future/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 0
+FwjOrderTest.pausePastLeftChild	50.0,62.0,67.0,68.0	Fail pause before Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjOrderTest.pausePastNone	50.0,62.0,67.0,68.0	Fail pause before Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 0
+FwjOrderTest.pausePastNoneChild	50.0,62.0,67.0,68.0	Fail pause before Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjOrderTest.pausePastPre	50.0,62.0,67.0,68.0	Fail pause before Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 0
+FwjOrderTest.pausePastPreChild	50.0,62.0,67.0,68.0	Fail pause before Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjOrderTest.pausePastStart	50.0,62.0,67.0,68.0	Fail pause before Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s1 Standard | jobs 3 interviews 0 parcels 0
+FwjOrderTest.pausePastStartChild	50.0,62.0,67.0,68.0	Fail pause before Standard/q4 Standard queueable/s1 Standard | jobs 2 interviews 0 parcels 0
+FwjOrderTest.pausePastStop	50.0,62.0,67.0,68.0	Fail pause before Standard/f3 Standard future/q1 Standard queueable/q4 Standard queueable/s5 Standard/stopped | jobs 3 interviews 0 parcels 0
+FwjPreTest.heard	50.0,62.0,67.0,68.0	Fail listen before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjPreTest.listen	50.0,62.0,67.0,68.0	Fail listen before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjPreTest.pauseFar	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjPreTest.pausePast	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjSetupPausePastTest.late	50.0,62.0,67.0,68.0	Fail s1 Standard | jobs 1 interviews 0 parcels 0
+FwjSetupPausePastTest.look	50.0,62.0,67.0,68.0	Fail  | jobs 0 interviews 0 parcels 0
+FwjSetupPausePastTest.stop	50.0,62.0,67.0,68.0	Fail stopped | jobs 0 interviews 0 parcels 0
+FwjStartTest.heard	50.0,62.0,67.0,68.0	Fail listen before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjStartTest.listen	50.0,62.0,67.0,68.0	Fail listen before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjStartTest.pauseFar	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjStartTest.pausePast	50.0,62.0,67.0,68.0	Fail pause before Standard/s1 Standard | jobs 1 interviews 0 parcels 0
+FwjStopTest.heard	50.0,62.0,67.0,68.0	Fail listen before Standard/event/stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.heardBefore	50.0,62.0,67.0,68.0	Fail listen before Standard/event/stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.listen	50.0,62.0,67.0,68.0	Fail listen before Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.listenBefore	50.0,62.0,67.0,68.0	Fail listen before Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.pauseFar	50.0,62.0,67.0,68.0	Fail pause before Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.pauseFarBefore	50.0,62.0,67.0,68.0	Fail pause before Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.pausePast	50.0,62.0,67.0,68.0	Fail pause before Standard/stopped | jobs 0 interviews 0 parcels 0
+FwjStopTest.pausePastBefore	50.0,62.0,67.0,68.0	Fail pause before Standard/stopped | jobs 0 interviews 0 parcels 0

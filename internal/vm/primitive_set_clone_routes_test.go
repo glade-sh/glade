@@ -14,13 +14,13 @@ func TestPrimitiveSetIndependentCloneRoutes(t *testing.T) {
 					original := Set()
 					original.Type = "Set<" + element + ">"
 					if shape == "empty" {
-						original.Set = make([]Value, 0, 4)
+						original.SetSet(make([]Value, 0, 4))
 					}
 					if shape == "populated" {
 						original = appendSetEntry(original, primitiveSetCloneKey(element, "001000000000001"), setInsertionHash{})
 					}
 					left, right := clone(t, original), clone(t, original)
-					if left.primitiveSetState != nil && (left.primitiveSetState == original.primitiveSetState || left.primitiveSetState == right.primitiveSetState) {
+					if left.Coll.getPrimitive() != nil && (left.Coll.getPrimitive() == original.Coll.getPrimitive() || left.Coll.getPrimitive() == right.Coll.getPrimitive()) {
 						t.Fatal("independent clones share mutable Set membership/append state")
 					}
 					left = appendSetEntry(left, primitiveSetCloneKey(element, "001000000000002"), setInsertionHash{})
@@ -154,7 +154,7 @@ func TestPrimitiveSetAliasSnapshotStructuralRoutes(t *testing.T) {
 func TestPrimitiveSetCacheHeaderElisionRoute(t *testing.T) {
 	before := Object("Account")
 	after := before
-	after.primitiveSetState = &primitiveSetState{}
+	after.setPrimitive(&primitiveSetState{})
 	if valueSameHeaderAndBacking(before, after) || New(nil).shouldElideRecordScopeWalk(before, after) {
 		t.Fatal("changed Set ownership token bypasses header audit")
 	}

@@ -52,8 +52,8 @@ func TestApexCursorFetchLimitStrictAndPermissive(t *testing.T) {
 			cursor.Fields["Records"] = List(records...)
 			for i := 0; i < 100; i++ {
 				page, _, _, handled, err := machine.databaseCursorFetch(cursor, "fetch", []Value{Int(int64(i)), Int(1)}, false)
-				if err != nil || !handled || len(page.List) != 1 {
-					t.Fatalf("fetch %d: handled=%t records=%d error=%v", i+1, handled, len(page.List), err)
+				if err != nil || !handled || len(page.Coll.GetList()) != 1 {
+					t.Fatalf("fetch %d: handled=%t records=%d error=%v", i+1, handled, len(page.Coll.GetList()), err)
 				}
 				if machine.limits.FetchCallsOnApexCursor != i+1 {
 					t.Fatalf("fetch %d counter=%d", i+1, machine.limits.FetchCallsOnApexCursor)
@@ -74,8 +74,8 @@ func TestApexCursorFetchLimitStrictAndPermissive(t *testing.T) {
 				if page.Kind != ValueNull {
 					t.Fatalf("strict overflow returned records: %+v", page)
 				}
-			} else if err != nil || len(page.List) != 1 {
-				t.Fatalf("permissive fetch 101: records=%d error=%v", len(page.List), err)
+			} else if err != nil || len(page.Coll.GetList()) != 1 {
+				t.Fatalf("permissive fetch 101: records=%d error=%v", len(page.Coll.GetList()), err)
 			}
 			if machine.limits.FetchCallsOnApexCursor != 101 {
 				t.Fatalf("overflow counter=%d, want 101", machine.limits.FetchCallsOnApexCursor)

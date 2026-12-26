@@ -29,4 +29,3 @@ WishVersionsTest.typedShelfFrom60	68.0	Fail RuntimeError: internal VM panic: inc
 WishVersionsTest.typedShelfFrom60	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2) (1, 2, 9);to60=(1, 2) (1, 2, 9);to68=(1, 2) (1, 2, 9)
 WishVersionsTest.typedShelfFrom68	68.0	Fail RuntimeError: internal VM panic: incremental heap size != full walk
 WishVersionsTest.typedShelfFrom68	68.0	Fail System.AssertException: Assertion Failed: got to45=(1, 2) (1, 2, 9);to49=(1, 2) (1, 2, 9);to50=(1, 2) (1, 2, 9);to60=(1, 2) (1, 2, 9);to68=(1, 2) (1, 2, 9)
-wishAnonymous	68.0	got (1, 2, 9) (1, 2, 9);(1, 2) (1, 2, 9);(1, 2) (1, 2, 9);(1, 2, 9) (1, 2, 9)

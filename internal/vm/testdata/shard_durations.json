@@ -440,6 +440,10 @@
    "durationMillis": 0
   },
   {
+   "name": "TestExecIterableBatchShowsNoWorkerJobsInTest",
+   "durationMillis": 0
+  },
+  {
    "name": "TestFactoryIdentitySetsKeepIdAndStringContracts",
    "durationMillis": 30
   },
@@ -3412,10 +3416,6 @@
    "durationMillis": 0
   },
   {
-   "name": "TestExecBatchRecordsWorkerJobsForChunks",
-   "durationMillis": 0
-  },
-  {
    "name": "TestExecBatchWithEmptyStartSkipsExecuteAndRunsFinish",
    "durationMillis": 0
   },
@@ -5108,7 +5108,7 @@
    "durationMillis": 0
   },
   {
-   "name": "TestExecEventBusPublishBeforeStartTestRequiresExplicitDeliver",
+   "name": "TestExecEventBusPublishBeforeStartTestIsDeliveredAtStopTest",
    "durationMillis": 0
   },
   {
@@ -5260,7 +5260,7 @@
    "durationMillis": 0
   },
   {
-   "name": "TestExecFailedBatchChunkRollsBackChunkDML",
+   "name": "TestExecFailedBatchChunkKeepsChunkDMLInTest",
    "durationMillis": 0
   },
   {

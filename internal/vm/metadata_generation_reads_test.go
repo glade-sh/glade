@@ -33,7 +33,7 @@ func TestMetadataReadersObserveGenerationChanges(t *testing.T) {
 						read := func(vm *VM) string {
 							switch reader {
 							case "global":
-								_, present := vm.schemaGlobalDescribe().Map[mapKey(String("Parcel__c"))]
+								_, present := vm.schemaGlobalDescribe().Coll.GetMap()[mapKey(String("Parcel__c"))]
 								return fmt.Sprint(present)
 							case "object":
 								return vm.describeSObjectValue("Account", vm.Org.Objects["Account"].Definition).Fields["label"].Text

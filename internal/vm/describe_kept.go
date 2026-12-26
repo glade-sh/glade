@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"unsafe"
 
@@ -409,14 +410,20 @@ func sameDescribeValue(a, b Value) bool {
 		}
 		return true
 	}
-	if !entries(a.Fields, b.Fields) || !entries(a.Map, b.Map) || !entries(a.MapKeys, b.MapKeys) || len(a.List) != len(b.List) || len(a.Set) != len(b.Set) {
+	if !entries(a.Fields, b.Fields) || !entries(a.Coll.GetMap(), b.Coll.GetMap()) || !entries(a.Coll.GetMapKeys(), b.Coll.GetMapKeys()) || len(a.Coll.GetList()) != len(b.Coll.GetList()) || len(a.Coll.GetSet()) != len(b.Coll.GetSet()) {
 		return false
 	}
-	for i := range a.List {
-		if !sameDescribeValue(a.List[i], b.List[i]) {
+	for i := range a.Coll.GetList() {
+		if !sameDescribeValue(a.Coll.GetList()[i], b.Coll.GetList()[i]) {
 			return false
 		}
 	}
-	a.Ref, a.Fields, a.Map, a.MapKeys, a.List, a.fieldsShared = b.Ref, b.Fields, b.Map, b.MapKeys, b.List, b.fieldsShared
+	if !slices.Equal(a.Coll.GetMapOrder(), b.Coll.GetMapOrder()) || !reflect.DeepEqual(a.Coll.GetSet(), b.Coll.GetSet()) {
+		return false
+	}
+	a.Ref = b.Ref
+	a.Fields = b.Fields
+	a.Coll = b.Coll // What is left of it says who keeps it.
+	a.fieldsShared = b.fieldsShared
 	return reflect.DeepEqual(a, b)
 }

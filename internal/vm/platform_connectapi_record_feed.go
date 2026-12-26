@@ -96,7 +96,7 @@ func (vm *VM) postConnectAPIRecordFeed(community, input Value) (Value, bool, err
 	body, _ := objectFieldFold(input, "body")
 	segments, _ := objectFieldFold(body, "messageSegments")
 	hasMention := false
-	for _, segment := range segments.List {
+	for _, segment := range segments.Coll.GetList() {
 		if segment.Kind != ValueObject {
 			return Null, false, nil
 		}
@@ -119,7 +119,7 @@ func (vm *VM) postConnectAPIRecordFeed(community, input Value) (Value, bool, err
 	var storedSegments []storage.FeedItemBodySegment
 	var text string
 	if hasMention {
-		text, storedSegments, err = vm.connectAPIRecordFeedMentionBody(segments.List)
+		text, storedSegments, err = vm.connectAPIRecordFeedMentionBody(segments.Coll.GetList())
 		if err != nil {
 			return Null, true, err
 		}
@@ -254,7 +254,7 @@ func (vm *VM) readConnectAPIRecordFeed(args []Value) (Value, bool, error) {
 	elements := typedList("List<ConnectApi.FeedElement>")
 	for _, post := range posts {
 		if item, ok := vm.connectAPIRecordFeedStoredElement(parent.ID, post.record); ok {
-			elements.List = append(elements.List, item)
+			elements.SetList(append(elements.Coll.GetList(), item))
 		}
 	}
 	page := Object("ConnectApi.FeedElementPage")
@@ -284,7 +284,7 @@ func (vm *VM) connectAPIRecordFeedElement(parentID storage.ID, record storage.Re
 	body := Object("ConnectApi.FeedBody")
 	body.Fields["text"] = String(text)
 	segments := typedList("List<ConnectApi.MessageSegment>")
-	segments.List = vm.connectAPIRecordFeedBodySegments(text, record.FeedItemBodySegments)
+	segments.SetList(vm.connectAPIRecordFeedBodySegments(text, record.FeedItemBodySegments))
 	body.Fields["messageSegments"] = segments
 	body.Fields["isRichText"] = Bool(false)
 	summary := Object("ConnectApi.RecordSummary")
@@ -414,7 +414,7 @@ func (vm *VM) connectAPIRecordFeedComment(id storage.ID, text string) Value {
 	body := Object("ConnectApi.FeedBody")
 	body.Fields["text"] = String(text)
 	segments := typedList("List<ConnectApi.MessageSegment>")
-	segments.List = connectAPIChatterOutputTextSegments(text)
+	segments.SetList(connectAPIChatterOutputTextSegments(text))
 	body.Fields["messageSegments"] = segments
 	comment := Object("ConnectApi.Comment")
 	comment.Fields["id"] = String(storage.ID18(string(id)))
@@ -479,7 +479,7 @@ func (vm *VM) readConnectAPIRecordFeedComments(args []Value) (Value, bool, error
 	items := typedList("List<ConnectApi.Comment>")
 	for _, id := range ids {
 		record := records[storage.ID(id)]
-		items.List = append(items.List, vm.connectAPIRecordFeedComment(record.ID, record.Fields["CommentBody"].String))
+		items.SetList(append(items.Coll.GetList(), vm.connectAPIRecordFeedComment(record.ID, record.Fields["CommentBody"].String)))
 	}
 	page := Object("ConnectApi.CommentPage")
 	page.Fields["items"] = items

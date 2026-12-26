@@ -415,9 +415,9 @@ func visualforceRemotingDecodedVMValue(decoded any) (vm.Value, error) {
 				return vm.Null, err
 			}
 			mapKey := visualforceRemotingStringMapKey(key)
-			out.Map[mapKey] = converted
-			out.MapKeys[mapKey] = vm.String(key)
-			out.MapOrder = append(out.MapOrder, mapKey)
+			out.Coll.GetMap()[mapKey] = converted
+			out.Coll.GetMapKeys()[mapKey] = vm.String(key)
+			out.AddMapOrder(mapKey)
 		}
 		return out, nil
 	default:

@@ -62,7 +62,7 @@ func TestNativeListAppendMaterializesOnlyInsertedString(t *testing.T) {
 			needle.nativeListElement = true
 			source := typedList("List<String>")
 			source.nativeListMembership = true
-			source.List = []Value{needle}
+			source.SetList([]Value{needle})
 			clone, handled, err := machine.callListValueMember("", source, "clone", nil, &Result{})
 			if err != nil || !handled {
 				t.Fatalf("clone: %v", err)
@@ -74,10 +74,10 @@ func TestNativeListAppendMaterializesOnlyInsertedString(t *testing.T) {
 				t.Fatalf("add: %v", err)
 			}
 			stored := machine.Globals["names"]
-			if len(stored.List) != 2 || stored.nativeListMembership != nativeReceiver || !stored.List[0].nativeListElement || stored.List[1].nativeListElement {
+			if len(stored.Coll.GetList()) != 2 || stored.nativeListMembership != nativeReceiver || !stored.Coll.GetList()[0].nativeListElement || stored.Coll.GetList()[1].nativeListElement {
 				t.Fatalf("append changed backing membership: %#v", stored)
 			}
-			if !needle.nativeListElement || len(source.List) != 1 || !source.List[0].nativeListElement || !source.nativeListMembership || len(clone.List) != 1 || !clone.List[0].nativeListElement {
+			if !needle.nativeListElement || len(source.Coll.GetList()) != 1 || !source.Coll.GetList()[0].nativeListElement || !source.nativeListMembership || len(clone.Coll.GetList()) != 1 || !clone.Coll.GetList()[0].nativeListElement {
 				t.Fatal("append changed source argument or preexisting clone")
 			}
 			got, _, err := machine.callListValueMember("names", stored, "indexOf", []Value{needle}, &Result{})
@@ -89,7 +89,7 @@ func TestNativeListAppendMaterializesOnlyInsertedString(t *testing.T) {
 				t.Fatalf("indexOf=%#v, want %d: %v", got, want, err)
 			}
 			_, _, err = machine.callListValueMember("names", stored, "add", []Value{Object("NotAString")}, &Result{})
-			if err == nil || len(machine.Globals["names"].List) != 2 || !source.List[0].nativeListElement {
+			if err == nil || len(machine.Globals["names"].Coll.GetList()) != 2 || !source.Coll.GetList()[0].nativeListElement {
 				t.Fatal("invalid append bypassed coercion or mutated source")
 			}
 		})

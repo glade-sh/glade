@@ -19,6 +19,10 @@ type recordAccessPass struct {
 	shares map[string]map[customShareKey]bool
 	// recordGrants holds the further grants of an actor on a master object.
 	recordGrants map[recordGrantsKey]*recordGrants
+	// external holds an external user as the reader of an object.
+	external map[recordGrantsKey]*externalReader
+	// shareRows holds the shares of a table whose writes are not counted.
+	shareRows map[string]grantingShareRows
 }
 
 type recordGrantsKey struct {
@@ -63,6 +67,8 @@ func (vm *VM) beginRecordAccessPass() func() {
 		shares:  make(map[string]map[customShareKey]bool),
 
 		recordGrants: make(map[recordGrantsKey]*recordGrants),
+		external:     make(map[recordGrantsKey]*externalReader),
+		shareRows:    make(map[string]grantingShareRows),
 	}
 	return func() { vm.recordAccess = nil }
 }

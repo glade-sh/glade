@@ -872,7 +872,7 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 		// PsrUraTest, permset_in_test residuals: UserId = :userId).
 		namedText := queryText
 		if binds.Kind == ValueMap {
-			for _, bound := range binds.Map {
+			for _, bound := range binds.Coll.GetMap() {
 				if bound.Kind == ValueString || bound.Kind == ValueObject {
 					namedText += " " + bound.Text
 				}
@@ -977,7 +977,12 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 		executeOrg, sharingCountOrg = readable, readable
 	}
 	var fileLinks contentDocumentLinkLookup
-	if accounting == soqlOrdinaryAccounting && !ordinaryHierarchyQuery {
+	var externalVisible func(storage.Record) bool
+	var externalOwner func(owner, id storage.ID) (visible, known bool)
+	if !ordinaryHierarchyQuery && !emptyLeadCount {
+		externalVisible, externalOwner = vm.externalQueryFilter(query)
+	}
+	if accounting == soqlOrdinaryAccounting && !ordinaryHierarchyQuery && externalVisible == nil {
 		executeOrg = vm.orgWithVisibleAggregateInputs(executeOrg, query, &fileLinks)
 	}
 	accessProjection := strings.TrimSpace(permissionSetID) == "" && vm.capturedOrderAccessProjection(query)
@@ -1088,6 +1093,10 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 			return childVisible(objectName, record)
 		}
 	}
+	if externalVisible != nil {
+		// One pass decides the rows, before LIMIT and COUNT.
+		executeContext.RecordVisible, executeContext.OwnerVisible, executeContext.WindowRecordVisible = externalVisible, externalOwner, nil
+	}
 	if len(executeQuery.ChildQueries) > 0 {
 		// Resolve child relationships in the Apex frame creating the locator.
 		defaultDynamicQuery := options.queryRoute == soqlDynamicQuery && explicitMode == ""
@@ -1135,7 +1144,7 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 			result = vm.filterCapturedPartnerLeadAnonymous(result)
 		} else if defaultMode && options.queryRoute == soqlInlineQuery && vm.anonymousContactParentRead(query) {
 			result = vm.filterSOQLSharingRows(query, result, vm.currentUserID(), &fileLinks)
-		} else {
+		} else if externalVisible == nil {
 			result = vm.applySOQLSharingWithFileLinks(sharingCountOrg, query, result, &fileLinks)
 		}
 	}
@@ -1380,23 +1389,23 @@ func (vm *VM) applySOQLRecordProjection(value *Value, record storage.Record, que
 		if !ok || rows.Kind != ValueList {
 			continue
 		}
-		for i := range rows.List {
+		for i := range rows.Coll.GetList() {
 			for relationship, records := range record.Children {
 				if strings.EqualFold(relationship, child.Relationship) && i < len(records) {
-					vm.applySOQLRecordProjection(&rows.List[i], records[i], child.Query, queryOrg, childParentProjection{}, plans.child(index))
+					vm.applySOQLRecordProjection(&rows.Coll.GetList()[i], records[i], child.Query, queryOrg, childParentProjection{}, plans.child(index))
 					// Reference fields supplied by the child projection include
 					// the native implicit parent lookup. The generic projection
 					// cleanup above removes unselected hydrated references, so
 					// restore only reference fields actually returned by SOQL.
 					for field, projected := range records[i].Fields {
 						if _, definition, known := vm.sObjectFieldDefinition(records[i].Object, field); known && definition.Type == storage.FieldReference {
-							rows.List[i].Fields[field] = vmValueFromStorage(projected)
+							rows.Coll.GetList()[i].Fields[field] = vmValueFromStorage(projected)
 						}
 					}
-					vm.orderChildRowLookup(&rows.List[i], record.Object, child.Relationship)
-					childParents.markChildAlias(&rows.List[i], child)
-					rows.List[i].Fields[sobjectSubqueryProjectionField] = Bool(true)
-					vm.markJSONSubqueryProjection(&rows.List[i], record.Object, child.Relationship, record.ID, strings.EqualFold(query.SecurityMode, "USER_MODE"))
+					vm.orderChildRowLookup(&rows.Coll.GetList()[i], record.Object, child.Relationship)
+					childParents.markChildAlias(&rows.Coll.GetList()[i], child)
+					rows.Coll.GetList()[i].Fields[sobjectSubqueryProjectionField] = Bool(true)
+					vm.markJSONSubqueryProjection(&rows.Coll.GetList()[i], record.Object, child.Relationship, record.ID, strings.EqualFold(query.SecurityMode, "USER_MODE"))
 					break
 				}
 			}
@@ -2070,7 +2079,7 @@ func (vm *VM) validateDynamicSOQLBindsOnly(raw string, lookup func(string) (Valu
 			// containers used with IN. Retain the concrete collection type
 			// behind an erased Iterable/Object view; scalar Object stays valid.
 			if condition.Op == "IN" && fieldType == storage.FieldString &&
-				(value.Kind == ValueList || value.Kind == ValueSet) && (len(value.List) != 0 || len(value.Set) != 0) {
+				(value.Kind == ValueList || value.Kind == ValueSet) && (len(value.Coll.GetList()) != 0 || len(value.Coll.GetSet()) != 0) {
 				bindType := value.Type
 				if base := collectionBase(value.Runtime); base == "List" || base == "Set" {
 					bindType = value.Runtime
@@ -2081,9 +2090,9 @@ func (vm *VM) validateDynamicSOQLBindsOnly(raw string, lookup func(string) (Valu
 			}
 			items := []Value{value}
 			if value.Kind == ValueList {
-				items = value.List
+				items = value.Coll.GetList()
 			} else if value.Kind == ValueSet {
-				items = value.Set
+				items = value.Coll.GetSet()
 			}
 			for _, item := range items {
 				if item.Kind == ValueNull {
@@ -2113,12 +2122,12 @@ func (vm *VM) validateDynamicSOQLBindsOnly(raw string, lookup func(string) (Valu
 }
 
 func soqlBindMapValue(binds Value, name string) (Value, error) {
-	if value, ok := binds.Map[mapKey(String(name))]; ok {
+	if value, ok := binds.Coll.GetMap()[mapKey(String(name))]; ok {
 		return value, nil
 	}
 	for _, key := range orderedValueMapKeys(binds) {
 		if strings.EqualFold(mapStoredKey(binds, key).Text, name) {
-			return binds.Map[key], nil
+			return binds.Coll.GetMap()[key], nil
 		}
 	}
 	return Null, newExceptionError("QueryException", "Key '"+name+"' does not exist in the bindMap")
@@ -2662,6 +2671,9 @@ type namedTransferGrant struct {
 // its own.
 func (vm *VM) sharedRecordAccess(objectName string, record storage.Record, userID string, direct, live, accessible bool, grant namedTransferGrant) (read, edit, remove bool) {
 	read = accessible && vm.userModeRecordVisible(objectName, record, userID)
+	if externalRead, _, external := vm.externalRecordAccess(objectName, record, userID); external {
+		read = accessible && externalRead
+	}
 	// The captured direct projection names another user. Relationship and
 	// runAs self projections retain their earlier public-model result.
 	if accessible && !read && (!direct || vm.testContext != nil && vm.testContext.RunAsDepth > 0) && vm.partnerLeadPrivateExternalDefault(objectName) {
@@ -3554,7 +3566,7 @@ func (vm *VM) executeSoqlStub(query soql.Query, queryText string, binds Value, e
 	if value.Kind != ValueList {
 		return nil, true, fmt.Errorf("SoqlStubProvider %s handleSoqlQuery must return List<SObject>", provider.Type)
 	}
-	rows := append([]Value(nil), value.List...)
+	rows := append([]Value(nil), value.Coll.GetList()...)
 	appendTraceLazy(execResult, "apex.soql.stub", "apex.soql", func() map[string]any {
 		return vm.traceSOQLArgs(queryText, objectName, len(rows))
 	})
@@ -4039,7 +4051,7 @@ func (vm *VM) testSetFixedSearchResults(args []Value) (Value, error) {
 	if len(args) != 1 || args[0].Kind != ValueList && args[0].Kind != ValueNull {
 		return Null, fmt.Errorf("Test.setFixedSearchResults expects List<Id>")
 	}
-	vm.fixedSearchResults = append([]Value(nil), args[0].List...)
+	vm.fixedSearchResults = append([]Value(nil), args[0].Coll.GetList()...)
 	vm.fixedSearchResultsRef = args[0].Ref
 	vm.fixedSearchResultsSet = true
 	return Null, nil
@@ -4180,11 +4192,11 @@ func (vm *VM) searchFind(args []Value) (Value, error) {
 	byObject := typedMap("Map<String,List<Search.SearchResult>>")
 	for _, group := range groups {
 		key := mapKey(String(group.ObjectName))
-		list := byObject.Map[key]
+		list := byObject.Coll.GetMap()[key]
 		if list.Kind != ValueList {
 			list = typedList("List<Search.SearchResult>")
 		}
-		for _, value := range group.Rows.List {
+		for _, value := range group.Rows.Coll.GetList() {
 			record := storage.Record{}
 			var stored bool
 			if value.Kind == ValueObject {
@@ -4206,10 +4218,10 @@ func (vm *VM) searchFind(args []Value) (Value, error) {
 				row.Fields["snippet"] = Null
 			}
 			row.Fields["snippets"] = snippets
-			list.List = append(list.List, row)
+			list.SetList(append(list.Coll.GetList(), row))
 		}
-		byObject.Map[key] = list
-		byObject.MapKeys[key] = String(group.ObjectName)
+		byObject.Coll.GetMap()[key] = list
+		byObject.Coll.GetMapKeys()[key] = String(group.ObjectName)
 	}
 	results.Fields["results"] = byObject
 	return results, nil
@@ -4486,7 +4498,7 @@ func (vm *VM) executeSOSLSource(raw string, execResult *Result, accessLevel Valu
 	rowCount := 0
 	values := make([]Value, 0, len(groups))
 	for _, group := range groups {
-		rowCount += len(group.Rows.List)
+		rowCount += len(group.Rows.Coll.GetList())
 		values = append(values, group.Rows)
 	}
 	appendTraceLazy(execResult, "apex.sosl", "apex.sosl", func() map[string]any {
@@ -4496,7 +4508,7 @@ func (vm *VM) executeSOSLSource(raw string, execResult *Result, accessLevel Valu
 		}
 	})
 	result := typedList("List<List<SObject>>")
-	result.List = values
+	result.SetList(values)
 	return result, nil
 }
 
@@ -4604,10 +4616,10 @@ func (vm *VM) executeSOSLQuery(query sosl.Query, accessLevel Value) ([]soslResul
 						vm.hydrateQueriedRecordTypeRelationships(value)
 					}
 				}
-				rows.List = append(rows.List, value)
+				rows.SetList(append(rows.Coll.GetList(), value))
 			}
 		}
-		if len(rows.List) > 0 && spec.EmptyNegativeOffset {
+		if len(rows.Coll.GetList()) > 0 && spec.EmptyNegativeOffset {
 			return nil, unsupportedCallError("SOSL inline negative OFFSET with nonempty results")
 		}
 		// The entity catalog applies its own order before LIMIT and ignores
@@ -4616,21 +4628,21 @@ func (vm *VM) executeSOSLQuery(query sosl.Query, accessLevel Value) ([]soslResul
 			sortSOSLRows(rows, spec.OrderBy)
 			applySOSLReturningOffset(&rows, spec)
 		}
-		limit := min(len(rows.List), groupLimits[i])
+		limit := min(len(rows.Coll.GetList()), groupLimits[i])
 		if capped {
 			// Fixed results use the full quota. Indexed groups each
 			// returned at most 250 rows.
 			limit = min(limit, soslIndexedGroupLimit)
 		}
-		rows.List = rows.List[:limit]
+		rows.SetList(rows.Coll.GetList()[:limit])
 		if vm.Org != nil && strings.EqualFold(specObjectName, "EntityDefinition") {
 			// Result IDs are assigned after filtering and ordering. Explicit
 			// metadata supplied by the project keeps its stored identity.
-			vm.assignEntitySearchResultIDs(rows.List, specObjectName)
+			vm.assignEntitySearchResultIDs(rows.Coll.GetList(), specObjectName)
 		}
 		// R141/R143/R144/R164 prove empty-result acceptance. Captured rows
 		// do not establish the index's highlight or target-length formatting.
-		if len(rows.List) > 0 && query.WithHighlight {
+		if len(rows.Coll.GetList()) > 0 && query.WithHighlight {
 			return nil, unsupportedCallError("SOSL WITH HIGHLIGHT result formatting")
 		}
 		groups = append(groups, soslResultGroup{ObjectName: specObjectName, Rows: rows, VirtualRecords: virtualRecords})
@@ -5216,6 +5228,7 @@ func (vm *VM) searchSuggestionRows(query, objectName string, option Value, acces
 	if strings.EqualFold(objectName, "Case") {
 		defer vm.beginCaseShareLookup()()
 	}
+	defer vm.beginRecordAccessPass()()
 	state, ok := vm.Org.Objects[objectName]
 	if !ok {
 		return out, nil
@@ -5242,7 +5255,7 @@ func (vm *VM) searchSuggestionRows(query, objectName string, option Value, acces
 	sort.Strings(ids)
 	convertRecord := vm.recordConverterForOrg(vm.Org)
 	for _, id := range ids {
-		if len(out.List) >= limit {
+		if len(out.Coll.GetList()) >= limit {
 			break
 		}
 		record := state.Records[storage.ID(id)]
@@ -5256,7 +5269,7 @@ func (vm *VM) searchSuggestionRows(query, objectName string, option Value, acces
 		value.Fields[sobjectQueriedFieldsField] = queriedSObjectFieldsValue(record.Object, soslFieldSet(spec))
 		row := Object("Search.SuggestionResult")
 		row.Fields["sObject"] = value
-		out.List = append(out.List, row)
+		out.SetList(append(out.Coll.GetList(), row))
 	}
 	return out, nil
 }
@@ -5293,22 +5306,22 @@ func soslSnippetsForRecord(record storage.Record, enabled bool, terms []sosl.Sea
 		}
 		snippet := String(text)
 		key := mapKey(String(field))
-		snippets.Map[key] = snippet
-		snippets.MapKeys[key] = String(field)
+		snippets.Coll.GetMap()[key] = snippet
+		snippets.Coll.GetMapKeys()[key] = String(field)
 	}
 	if strings.EqualFold(record.Object, "Case") {
 		subject, _ := record.GetField("Subject")
 		if marked, ok := soslMarkedSnippet(storageValueText(subject), terms); ok {
 			// The default snippet highlights Subject. The field overload is empty.
 			key := mapKey(String("Subject"))
-			snippets.Map[key] = String("")
-			snippets.MapKeys[key] = String("Subject")
+			snippets.Coll.GetMap()[key] = String("")
+			snippets.Coll.GetMapKeys()[key] = String("Subject")
 			return marked, snippets
 		}
 	}
 	for _, field := range fields {
 		key := mapKey(String(field))
-		if value, ok := snippets.Map[key]; ok && value.Kind == ValueString {
+		if value, ok := snippets.Coll.GetMap()[key]; ok && value.Kind == ValueString {
 			return value.Text, snippets
 		}
 	}
@@ -5646,11 +5659,11 @@ func (vm *VM) soslToLabel(objectName, fieldName string, value storage.Value) str
 }
 
 func sortSOSLRows(rows Value, orderBy []sosl.OrderSpec) {
-	if rows.Kind != ValueList || len(rows.List) < 2 || len(orderBy) == 0 {
+	if rows.Kind != ValueList || len(rows.Coll.GetList()) < 2 || len(orderBy) == 0 {
 		return
 	}
-	sort.SliceStable(rows.List, func(i, j int) bool {
-		return compareSOSLRows(rows.List[i], rows.List[j], orderBy) < 0
+	sort.SliceStable(rows.Coll.GetList(), func(i, j int) bool {
+		return compareSOSLRows(rows.Coll.GetList()[i], rows.Coll.GetList()[j], orderBy) < 0
 	})
 }
 
@@ -5658,11 +5671,11 @@ func applySOSLReturningOffset(rows *Value, spec sosl.ReturningObject) {
 	if rows == nil || rows.Kind != ValueList || !spec.Offset.HasValue || spec.Offset.Value <= 0 {
 		return
 	}
-	if spec.Offset.Value >= len(rows.List) {
-		rows.List = nil
+	if spec.Offset.Value >= len(rows.Coll.GetList()) {
+		rows.SetList(nil)
 		return
 	}
-	rows.List = rows.List[spec.Offset.Value:]
+	rows.SetList(rows.Coll.GetList()[spec.Offset.Value:])
 }
 
 // soslIndexedGroupCapped reports whether the hosted index returned at most
@@ -6059,11 +6072,11 @@ func (vm *VM) markQueriedParentRelationshipPath(value *Value, objectName string,
 	if lookupField, known := vm.parentRelationshipField(objectName, relationship); known {
 		markQueriedSObjectField(value, lookupField)
 		if selected, exists := value.Fields[sobjectQueriedFieldsField]; exists && selected.Kind == ValueMap {
-			if selected.MapKeys == nil {
-				selected.MapKeys = make(map[string]Value)
+			if selected.Coll.GetMapKeys() == nil {
+				selected.SetMapKeys(make(map[string]Value))
 			}
 			key := String(strings.ToLower(lookupField))
-			selected.MapKeys[mapKey(key)] = key
+			selected.Coll.GetMapKeys()[mapKey(key)] = key
 			value.Fields[sobjectQueriedFieldsField] = selected
 		}
 		if _, _, present := objectFieldValue(*value, lookupField); !present {
@@ -6103,14 +6116,14 @@ func (vm *VM) ensureQueriedSObjectFieldMarker(value *Value, objectName string) {
 		value.Fields[sobjectQueriedFieldsField] = queriedSObjectFieldsValue(objectName, map[string]bool{"id": true})
 		return
 	}
-	if _, ok := selected.Map[mapKey(String("object"))]; !ok {
-		selected.Map[mapKey(String("object"))] = String(objectName)
-		if selected.MapKeys == nil {
-			selected.MapKeys = make(map[string]Value)
+	if _, ok := selected.Coll.GetMap()[mapKey(String("object"))]; !ok {
+		selected.Coll.GetMap()[mapKey(String("object"))] = String(objectName)
+		if selected.Coll.GetMapKeys() == nil {
+			selected.SetMapKeys(make(map[string]Value))
 		}
-		selected.MapKeys[mapKey(String("object"))] = String("object")
+		selected.Coll.GetMapKeys()[mapKey(String("object"))] = String("object")
 	}
-	selected.Map[mapKey(String("id"))] = Bool(true)
+	selected.Coll.GetMap()[mapKey(String("id"))] = Bool(true)
 	value.Fields[sobjectQueriedFieldsField] = selected
 }
 
@@ -6980,10 +6993,10 @@ func (vm *VM) capturedEventSubscriberCount(query soql.Query) bool {
 		return false
 	}
 	events := vm.triggerGlobals["Trigger.new"]
-	if events.Kind != ValueList || len(events.List) != 1 {
+	if events.Kind != ValueList || len(events.Coll.GetList()) != 1 {
 		return false
 	}
-	eventID := storage.ID(stringField(events.List[0], "Id"))
+	eventID := storage.ID(stringField(events.Coll.GetList()[0], "Id"))
 	publishedHere := false
 	for _, candidate := range vm.testContext.eventParentPublishedIDs {
 		if eventID != "" && storage.IDsEqual(eventID, candidate.ID) {
@@ -7006,10 +7019,10 @@ func (vm *VM) capturedEventSubscriberCount(query soql.Query) bool {
 // sole event payload. Ambiguous or unrelated references keep ordinary sharing.
 func (vm *VM) capturedEventParent(object string) (storage.ID, bool) {
 	events := vm.triggerGlobals["Trigger.new"]
-	if events.Kind != ValueList || len(events.List) != 1 || !hasSuffixFold(events.List[0].Type, "__e") {
+	if events.Kind != ValueList || len(events.Coll.GetList()) != 1 || !hasSuffixFold(events.Coll.GetList()[0].Type, "__e") {
 		return "", false
 	}
-	event := events.List[0]
+	event := events.Coll.GetList()[0]
 	publisher := stringField(event, "CreatedById")
 	user, ok := vm.findOrgRecord("User", storage.ID(publisher))
 	if publisher == "" || !ok || !strings.EqualFold(vm.currentUserProfileName(vmValueFromRecord(user)), "System Administrator") {
@@ -7054,7 +7067,7 @@ func (vm *VM) capturedEventSubscriberParentCount(query soql.Query) bool {
 	}
 	target := storage.ID(storageValueIDText(where.Value))
 	if !storage.IDsEqual(parent, target) {
-		event := vm.triggerGlobals["Trigger.new"].List[0]
+		event := vm.triggerGlobals["Trigger.new"].Coll.GetList()[0]
 		for _, publication := range vm.testContext.eventParentPublishedIDs {
 			if storage.IDsEqual(publication.ID, storage.ID(stringField(event, "Id"))) && publication.AccessLevelRoute {
 				return false
@@ -7489,6 +7502,16 @@ func (vm *VM) soqlObjectHasPublicReadSharing(objectName string) bool {
 
 func (vm *VM) objectModelHasPublicRead(canonical string) bool {
 	definition := vm.Org.Objects[canonical].Definition
+	if reader := vm.externalReaderOf(canonical, vm.currentUserID()); reader.covered {
+		return reader.model >= recordRead
+	}
+	return vm.declaredModelHasPublicRead(canonical, definition)
+}
+
+// declaredModelHasPublicRead is the answer without the external default of
+// external_user_access.go: for internal users, and where a grant on the record
+// is not followed.
+func (vm *VM) declaredModelHasPublicRead(canonical string, definition storage.ObjectDefinition) bool {
 	if hasSuffixFold(canonical, "__share") && vm.shareTableFollowsParent() && storage.IsGeneratedShareObject(definition) {
 		// A share table is as open as its parent: rows follow the parent
 		// record's visibility (userModeRecordVisible).
@@ -7945,10 +7968,10 @@ func soqlChildQueryCount(query soql.Query) int {
 }
 
 func aggregateCount(value Value) (Value, bool) {
-	if value.Kind != ValueList || len(value.List) != 1 {
+	if value.Kind != ValueList || len(value.Coll.GetList()) != 1 {
 		return Null, false
 	}
-	row := value.List[0]
+	row := value.Coll.GetList()[0]
 	if row.Kind != ValueObject || row.Type != "AggregateResult" {
 		return Null, false
 	}
@@ -8070,14 +8093,14 @@ func soqlTextBindLiteral(value Value) string {
 	}
 	switch value.Kind {
 	case ValueList:
-		items := make([]string, len(value.List))
-		for i, item := range value.List {
+		items := make([]string, len(value.Coll.GetList()))
+		for i, item := range value.Coll.GetList() {
 			items[i] = soqlTextBindLiteral(item)
 		}
 		return "(" + strings.Join(items, ", ") + ")"
 	case ValueSet:
-		items := make([]string, len(value.Set))
-		for i, item := range value.Set {
+		items := make([]string, len(value.Coll.GetSet()))
+		for i, item := range value.Coll.GetSet() {
 			items[i] = soqlTextBindLiteral(item)
 		}
 		return "(" + strings.Join(items, ", ") + ")"
@@ -8529,7 +8552,7 @@ func tagSOQLQueryList(value *Value, raw string) {
 	}
 	value.Fields["__soqlQuery"] = String(raw)
 	emptyType := ""
-	if len(value.List) == 0 {
+	if len(value.Coll.GetList()) == 0 {
 		emptyType, _ = collectionElementType(value.Type)
 	}
 	value.Fields["__soqlEmptyResultType"] = String(emptyType)
@@ -8595,13 +8618,13 @@ func (vm *VM) executeSOQLForType(raw, typeName string, result *Result) (Value, e
 			return count, nil
 		}
 	}
-	if len(value.List) == 0 {
+	if len(value.Coll.GetList()) == 0 {
 		return Null, vm.emptySObjectQueryError(value)
 	}
-	if len(value.List) > 1 {
+	if len(value.Coll.GetList()) > 1 {
 		return Null, newExceptionError("QueryException", "List has more than 1 row for assignment to SObject")
 	}
-	return value.List[0], nil
+	return value.Coll.GetList()[0], nil
 }
 
 // Empty singleton queries have the same catchable error for every object.
@@ -8626,14 +8649,14 @@ func soslLiteral(value Value) string {
 	value = value.currentMapKeySet()
 	switch value.Kind {
 	case ValueList:
-		items := make([]string, 0, len(value.List))
-		for _, item := range value.List {
+		items := make([]string, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			items = append(items, soslLiteral(item))
 		}
 		return "(" + strings.Join(items, ", ") + ")"
 	case ValueSet:
-		items := make([]string, 0, len(value.Set))
-		for _, item := range value.Set {
+		items := make([]string, 0, len(value.Coll.GetSet()))
+		for _, item := range value.Coll.GetSet() {
 			items = append(items, soslLiteral(item))
 		}
 		return "(" + strings.Join(items, ", ") + ")"

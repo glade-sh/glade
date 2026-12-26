@@ -86,7 +86,7 @@ func (vm *VM) projectSavedTestFieldInventory(result *Value, object string, defin
 		lower := strings.ToLower(name)
 		members[lower] = true
 		order = append(order, lower)
-		if _, exists := result.Map[mapKey(String(lower))]; exists {
+		if _, exists := result.Coll.GetMap()[mapKey(String(lower))]; exists {
 			continue
 		}
 		field, found := definition.Fields[name]
@@ -100,19 +100,19 @@ func (vm *VM) projectSavedTestFieldInventory(result *Value, object string, defin
 		token := vm.sObjectFieldTokenFromField(object, field)
 		vm.addSObjectFieldMapFieldEntry(result, object, definition, field, token)
 	}
-	kept := result.MapOrder[:0]
-	for _, key := range result.MapOrder {
-		name, _ := sObjectFieldMapCanonicalFieldName(result.Map[key])
+	kept := result.Coll.GetMapOrder()[:0]
+	for _, key := range result.Coll.GetMapOrder() {
+		name, _ := sObjectFieldMapCanonicalFieldName(result.Coll.GetMap()[key])
 		lower := strings.ToLower(name)
 		if members[lower] || isCustomSchemaName(name) ||
 			strings.HasSuffix(lower, "__s") || storage.SavedLookupFieldIsConfigured(definition, name) {
 			kept = append(kept, key)
 			continue
 		}
-		delete(result.Map, key)
-		delete(result.MapKeys, key)
+		delete(result.Coll.GetMap(), key)
+		delete(result.Coll.GetMapKeys(), key)
 	}
-	result.MapOrder = kept
+	result.SetMapOrder(kept)
 	result.sobjectFieldMapPolicy |= completeFieldInventory
 	applyCapturedApexDescribeOrder(result, storage.ApexDescribeFieldMap{CatalogOrder: order})
 }

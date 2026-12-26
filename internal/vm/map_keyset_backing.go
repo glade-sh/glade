@@ -49,11 +49,11 @@ func (vm *VM) bindMapKeySet(source Value, keys *Value) {
 	vm.mapKeySetBinds++
 	backing := vm.mapKeySetBackings[source.Ref].Value()
 	if backing == nil {
-		backing = &mapKeySetBacking{value: source, members: keys.Set, entries: len(source.Map)}
+		backing = &mapKeySetBacking{value: source, members: keys.Coll.GetSet(), entries: len(source.Coll.GetMap())}
 		vm.mapKeySetBackings[source.Ref] = weak.Make(backing)
 	}
 	keys.mapKeySetSource = backing
-	keys.mapKeySetHashes = &mapKeySetHashCache{version: backing.version, hashes: keys.setInsertionHashes}
+	keys.setKeyHashes(&mapKeySetHashCache{version: backing.version, hashes: keys.Coll.getHashes()})
 }
 
 func (vm *VM) updateMapKeySetBacking(value Value) {
@@ -68,8 +68,8 @@ func (vm *VM) updateMapKeySetBacking(value Value) {
 	backing.version++
 	// A map write can also resize a key set held by another heap root.
 	vm.invalidateHeapCheckLocals()
-	if backing.entries != len(value.Map) {
-		backing.entries = len(value.Map)
+	if backing.entries != len(value.Coll.GetMap()) {
+		backing.entries = len(value.Coll.GetMap())
 		vm.heapBoundInvalidate("keyset-view")
 	}
 	if isGlobalDescribeMap(value) {
@@ -117,22 +117,22 @@ func (keys Value) currentMapKeySet() Value {
 		backing.describeOrdinals = nil
 		backing.membersVersion = backing.version
 	}
-	keys.Set = backing.members
-	if cache := keys.mapKeySetHashes; cache != nil && cache.version == backing.version {
-		keys.setInsertionHashes = cache.hashes
+	keys.SetSet(backing.members)
+	if cache := keys.Coll.getKeyHashes(); cache != nil && cache.version == backing.version {
+		keys.setHashes(cache.hashes)
 	}
 	return keys
 }
 
 func (vm *VM) refreshMapKeySet(keys Value) (Value, error) {
 	keys = keys.currentMapKeySet()
-	backing, cache := keys.mapKeySetSource, keys.mapKeySetHashes
+	backing, cache := keys.mapKeySetSource, keys.Coll.getKeyHashes()
 	if backing == nil || cache == nil || cache.version == backing.version {
 		return keys, nil
 	}
 	version := backing.version
-	hashes := make([]setInsertionHash, 0, len(keys.Set))
-	for _, key := range keys.Set {
+	hashes := make([]setInsertionHash, 0, len(keys.Coll.GetSet()))
+	for _, key := range keys.Coll.GetSet() {
 		hash, err := vm.captureSetInsertionHash(key)
 		if err != nil {
 			return Null, err
@@ -140,7 +140,7 @@ func (vm *VM) refreshMapKeySet(keys Value) (Value, error) {
 		hashes = append(hashes, hash)
 	}
 	cache.hashes, cache.version = hashes, version
-	keys.setInsertionHashes = hashes
+	keys.setHashes(hashes)
 	return keys, nil
 }
 
@@ -182,7 +182,7 @@ func (vm *VM) writeMapKeySetRemovals(keys Value) error {
 				continue
 			}
 			vm.deleteHeapMapEntry(source, raw)
-			delete(source.MapKeys, raw)
+			delete(source.Coll.GetMapKeys(), raw)
 			changed = true
 		}
 	}
@@ -192,7 +192,7 @@ func (vm *VM) writeMapKeySetRemovals(keys Value) error {
 		}
 		for _, raw := range listRemovals {
 			vm.deleteHeapMapEntry(source, raw)
-			delete(source.MapKeys, raw)
+			delete(source.Coll.GetMapKeys(), raw)
 		}
 		vm.compactCustomListMapBuckets(&source, orderedKeys, listBuckets)
 		changed = true

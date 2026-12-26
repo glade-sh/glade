@@ -93,7 +93,7 @@ func TestCustomNotificationTestSendSuppressesPayloadValidation(t *testing.T) {
 		{"emptyRecipients", func(_ *Value, r *Value) { *r = Set() }},
 		{"tooManyRecipients", func(_ *Value, r *Value) {
 			for i := 2; i <= 501; i++ {
-				r.Set = append(r.Set, String(fmt.Sprintf("005%012d", i)))
+				r.SetSet(append(r.Coll.GetSet(), String(fmt.Sprintf("005%012d", i))))
 			}
 		}},
 		{"nullRecipient", func(_ *Value, r *Value) { *r = Set(Null) }},
@@ -127,7 +127,7 @@ func TestCustomNotificationTestSendAcceptsTargetsAndRecipientLimit(t *testing.T)
 			}
 			recipients := Set()
 			for i := 1; i <= 500; i++ {
-				recipients.Set = append(recipients.Set, String(fmt.Sprintf("005%012d", i)))
+				recipients.SetSet(append(recipients.Coll.GetSet(), String(fmt.Sprintf("005%012d", i))))
 			}
 			_, _, _, handled, err := machine.callCustomNotificationMember(n, "send", []Value{recipients}, &Result{})
 			if !handled || err != nil {

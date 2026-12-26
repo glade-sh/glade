@@ -706,7 +706,7 @@ func (vm *VM) emptyReferenceLocatorBind(bound storage.Value) bool {
 		return false
 	}
 	value, err := vm.lookup(name) // Reuse the existing lexical lookup unchanged.
-	return err == nil && value.Kind == ValueSet && len(value.Set) == 0
+	return err == nil && value.Kind == ValueSet && len(value.Coll.GetSet()) == 0
 }
 
 // Admit only a grouped numeric SUM, a reference-field IN bind whose declared
@@ -838,7 +838,7 @@ func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, e
 		}
 		byID[id] = record
 	}
-	page.List = nil
+	page.SetList(nil)
 	convertRecord := vm.recordConverterForOrg(querySource)
 	var plans soqlRowPlans
 	for _, id := range ids {
@@ -849,7 +849,7 @@ func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, e
 		row := convertRecord(record)
 		vm.applySOQLRecordProjection(&row, record, query, &executionOrg, childParentProjection{}, &plans)
 		vm.hydrateQueriedRecordTypeRelationships(row)
-		page.List = append(page.List, row)
+		page.SetList(append(page.Coll.GetList(), row))
 	}
 	return page, nil
 }
@@ -868,7 +868,7 @@ func (vm *VM) databaseQueryLocatorIterator(locator Value) (Value, Value, bool, b
 		records = List()
 	}
 	iterator := Object("Database.QueryLocatorIterator")
-	iterator.Fields["__values"] = List(append([]Value(nil), records.List...)...)
+	iterator.Fields["__values"] = List(append([]Value(nil), records.Coll.GetList()...)...)
 	iterator.Fields["__index"] = Int(0)
 	iterator.Fields["__queryLocator"] = locator
 	locator.Fields["__iteratorOpened"] = Bool(true)
@@ -884,12 +884,12 @@ func (vm *VM) callQueryLocatorIterator(receiver Value, method string, args []Val
 	loaded := receiver.Fields["__loaded"]
 	mutated := false
 	if len(args) == 0 && (!loaded.Bool || loaded.Kind != ValueBool) {
-		page, err := vm.databaseQueryHandlePage(receiver.Fields["__queryLocator"], receiver.Fields["__values"].List)
+		page, err := vm.databaseQueryHandlePage(receiver.Fields["__queryLocator"], receiver.Fields["__values"].Coll.GetList())
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
 		// N007-N010: acquire/charge the first page lazily on hasNext or next.
-		if err := vm.incrementLimit("queryRows", len(page.List)); err != nil {
+		if err := vm.incrementLimit("queryRows", len(page.Coll.GetList())); err != nil {
 			return Null, receiver, false, true, err
 		}
 		written := vm.heapBoundNativeWrite(&receiver)

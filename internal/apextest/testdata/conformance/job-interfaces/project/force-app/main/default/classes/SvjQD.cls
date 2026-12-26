@@ -1,0 +1,1 @@
+public virtual class SvjQD implements Queueable, Schedulable { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); }  }

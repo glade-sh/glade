@@ -1,0 +1,58 @@
+### null_deref_again
+Box h = new Box(); String s; List<String> l; Map<String, String> m; Set<String> t; Account a; Shade g; Date d; Datetime dt; Integer i; Decimal c; Id x; Object o; Blob bl; Boolean b;
+List<String> out = new List<String>();
+try { s.length(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { l.size(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { l.add('x'); } catch (Exception e) { out.add(Env.fault(e)); }
+try { out.add(l[0]); } catch (Exception e) { out.add(Env.fault(e)); }
+try { m.get('x'); } catch (Exception e) { out.add(Env.fault(e)); }
+try { m.put('x', 'y'); } catch (Exception e) { out.add(Env.fault(e)); }
+try { t.contains('x'); } catch (Exception e) { out.add(Env.fault(e)); }
+try { t.isEmpty(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { out.add(a.Name); } catch (Exception e) { out.add(Env.fault(e)); }
+try { a.Name = 'x'; } catch (Exception e) { out.add(Env.fault(e)); }
+try { a.get('Name'); } catch (Exception e) { out.add(Env.fault(e)); }
+try { g.name(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { d.addDays(1); } catch (Exception e) { out.add(Env.fault(e)); }
+try { dt.getTime(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { i.format(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { c.scale(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { x.getSobjectType(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { o.toString(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { bl.toString(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.next.name(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.s.length(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.strs.size(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.nums.get('x'); } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.next.next = h; } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.next.auto = 1; } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.next.half = 1; } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.next.i++; } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.i++; } catch (Exception e) { out.add(Env.fault(e)); }
+try { h.i += 1; } catch (Exception e) { out.add(Env.fault(e)); }
+try { Box.si = null; Box.si++; } catch (Exception e) { out.add(Env.fault(e)); }
+try { Box.sints = null; Box.sints.size(); } catch (Exception e) { out.add(Env.fault(e)); }
+try { if (b) { out.add('x'); } } catch (Exception e) { out.add(Env.fault(e)); }
+try { if (h.b) { out.add('x'); } } catch (Exception e) { out.add(Env.fault(e)); }
+try { throw (Exception) o; } catch (Exception e) { out.add(Env.fault(e)); }
+try { new List<Integer>{ 1 }.get(i); } catch (Exception e) { out.add(Env.fault(e)); }
+return String.join(out, '\n');
+### bounds_again
+List<Integer> l = new List<Integer>{ 1 }; List<String> out = new List<String>(); Integer[] fixed = new Integer[2];
+try { l[1] = 5; } catch (Exception e) { out.add(Env.fault(e)); }
+try { out.add('' + l[1]); } catch (Exception e) { out.add(Env.fault(e)); }
+try { out.add('' + l.get(-1)); } catch (Exception e) { out.add(Env.fault(e)); }
+try { l.set(3, 1); } catch (Exception e) { out.add(Env.fault(e)); }
+try { l.remove(1); } catch (Exception e) { out.add(Env.fault(e)); }
+try { l.add(5, 1); } catch (Exception e) { out.add(Env.fault(e)); }
+try { fixed[2]++; } catch (Exception e) { out.add(Env.fault(e)); }
+try { fixed[0]++; } catch (Exception e) { out.add(Env.fault(e)); }
+try { out.add('abc'.substring(2, 1)); } catch (Exception e) { out.add(Env.fault(e)); }
+try { out.add('abc'.substring(4)); } catch (Exception e) { out.add(Env.fault(e)); }
+try { out.add('' + 'abc'.charAt(3)); } catch (Exception e) { out.add(Env.fault(e)); }
+try { out.add('abc'.substring(-1)); } catch (Exception e) { out.add(Env.fault(e)); }
+return String.join(out, '\n');
+### record_null_parents_again
+Contact c = new Contact(LastName = 'x'); String out = ''; try { out += c.Account.Name; } catch (Exception e) { out += Env.fault(e); } try { out += c.Account; } catch (Exception e) { out += Env.fault(e); } c.Account = new Account(Name = 'p'); out += c.Account.Name + c.AccountId + K.k(c.AccountId) + K.k(c.Account); return out;
+### substring_null
+Integer i; String out = ''; try { out += 'abc'.substring(i); } catch (Exception e) { out += Env.fault(e); } return out;

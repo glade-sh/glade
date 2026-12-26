@@ -52,9 +52,7 @@ func RuntimeSourceBodyDiagnostics(index typesys.Index, artifacts *typesys.BuildA
 			if !ok {
 				continue
 			}
-			typ, member := semaTriggerBodyDeclaration(trigger)
-			bodyModel := semaModelWithTriggerScope(model, trigger)
-			diagnostics = append(diagnostics, analyzer.checkBodyText(&index, typ, member, body, offset, source, bodyModel, constructability)...)
+			diagnostics = append(diagnostics, analyzer.checkTriggerUnits(&index, trigger, body, offset, source, model, constructability)...)
 		}
 		return diagnostics
 	}

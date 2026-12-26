@@ -18,26 +18,26 @@ func TestDescribeProjectionKeysAfterMutableGeneration(t *testing.T) {
 			machine.Org.ClearRuntimeSchemaStamp()
 			first := machine.globalDescribeMapValue()
 			second := machine.globalDescribeMapValue()
-			if sameMapBacking(first.Map, second.Map) {
+			if sameMapBacking(first.Coll.GetMap(), second.Coll.GetMap()) {
 				t.Fatal("projection values escaped their call")
 			}
-			if !sameMapBacking(first.MapKeys, second.MapKeys) {
+			if !sameMapBacking(first.Coll.GetMapKeys(), second.Coll.GetMapKeys()) {
 				t.Fatal("mutable worker rebuilt identical immutable keys")
 			}
-			original := len(second.MapKeys)
+			original := len(second.Coll.GetMapKeys())
 			if _, _, err := machine.callValueMember("", machine.schemaGlobalDescribe(), "put", []Value{String("private"), sObjectTypeToken("Account")}, &Result{}); err != nil {
 				t.Fatal(err)
 			}
 			written := machine.globalDescribeMapValue()
-			if len(written.Map) != original+1 || len(written.MapKeys) != original+1 {
+			if len(written.Coll.GetMap()) != original+1 || len(written.Coll.GetMapKeys()) != original+1 {
 				t.Fatal("raw mutation reused an incomplete key plan")
 			}
-			if len(first.MapKeys) != original {
+			if len(first.Coll.GetMapKeys()) != original {
 				t.Fatal("new key plan changed a retained holder")
 			}
 			machine.clearMetadataCaches()
 			next := machine.globalDescribeMapValue()
-			if sameMapBacking(first.MapKeys, next.MapKeys) {
+			if sameMapBacking(first.Coll.GetMapKeys(), next.Coll.GetMapKeys()) {
 				t.Fatal("metadata reset retained old private key metadata")
 			}
 		})

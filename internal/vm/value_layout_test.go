@@ -18,12 +18,12 @@ func TestValueWireRoundTrips(t *testing.T) {
 			exported = append(exported, field.Name)
 		}
 	}
-	wantOrder := []string{"Kind", "Int", "Decimal", "Bool", "Text", "Type", "Static", "Runtime", "Ref", "ExplicitScale", "Fields", "List", "Set", "Map", "MapKeys", "MapOrder"}
+	wantOrder := []string{"Kind", "Int", "Decimal", "Bool", "Text", "Type", "Static", "Runtime", "Ref", "ExplicitScale", "Fields", "Coll"}
 	if !reflect.DeepEqual(exported, wantOrder) {
 		t.Fatalf("exported field order = %v, want %v", exported, wantOrder)
 	}
 	value := Value{Kind: ValueObject, Int: 42, Decimal: 1.25, Bool: true, Text: "text", Type: "Thing", Static: "static", Runtime: "runtime", Ref: 7, ExplicitScale: true,
-		Fields: map[string]Value{"a": {Kind: ValueString, Text: "field"}}, List: []Value{{Kind: ValueInt, Int: 1}}, Set: []Value{{Kind: ValueBool, Bool: true}}, Map: map[string]Value{"b": {Kind: ValueInt, Int: 2}}, MapKeys: map[string]Value{"b": {Kind: ValueString, Text: "b"}}, MapOrder: []string{"b"}}
+		Fields: map[string]Value{"a": {Kind: ValueString, Text: "field"}}, Coll: NewColl(Coll{List: []Value{{Kind: ValueInt, Int: 1}}, Set: []Value{{Kind: ValueBool, Bool: true}}, Map: map[string]Value{"b": {Kind: ValueInt, Int: 2}}, MapKeys: map[string]Value{"b": {Kind: ValueString, Text: "b"}}, MapOrder: []string{"b"}})}
 	encoded, err := json.Marshal(value)
 	if err != nil {
 		t.Fatal(err)
@@ -38,7 +38,8 @@ func TestValueWireRoundTrips(t *testing.T) {
 	}
 	jsonExpected := value
 	jsonExpected.Static, jsonExpected.Runtime, jsonExpected.Ref, jsonExpected.ExplicitScale = "", "", 0, false
-	jsonExpected.MapKeys, jsonExpected.MapOrder = nil, nil
+	jsonExpected.SetMapKeys(nil)
+	jsonExpected.SetMapOrder(nil)
 	if !reflect.DeepEqual(jsonValue, jsonExpected) {
 		t.Fatalf("JSON round trip mismatch: got %#v, want %#v", jsonValue, jsonExpected)
 	}

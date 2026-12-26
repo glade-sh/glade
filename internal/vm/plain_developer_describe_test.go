@@ -204,7 +204,7 @@ func TestPlainDeveloperDescribePreservesConfiguredMaster(t *testing.T) {
 	master := storage.RecordTypeInfo{ID: "012000000000007AAA", DeveloperName: "Master", Active: true}
 	for _, name := range []string{"Idea", "Solution"} {
 		desc := machine.describeSObjectValue(name, storage.ObjectDefinition{APIName: name, RecordTypes: []storage.RecordTypeInfo{master}})
-		info := desc.Fields["recordTypeInfosByDeveloperName"].Map[mapKey(String("Master"))]
+		info := desc.Fields["recordTypeInfosByDeveloperName"].Coll.GetMap()[mapKey(String("Master"))]
 		if got, _ := idTextFromValue(info.Fields["recordTypeId"]); got != string(master.ID) {
 			t.Errorf("%s Master ID = %q, want %q", name, got, master.ID)
 		}
@@ -282,7 +282,7 @@ func TestSavedDeveloperPicklistMetadata(t *testing.T) {
 						t.Fatal(err)
 					}
 					var got []string
-					for _, entry := range desc.Fields["picklistValues"].List {
+					for _, entry := range desc.Fields["picklistValues"].Coll.GetList() {
 						got = append(got, entry.Fields["value"].Text)
 					}
 					if strings.Join(got, "|") != expected {

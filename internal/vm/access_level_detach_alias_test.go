@@ -19,7 +19,7 @@ func TestDetachAccessLevelsKeepsAliasesWithinTheQueueable(t *testing.T) {
 			queued := cloneValueDetachedPreserveRefs(job)
 			detachAccessLevels(&queued, make(map[uint64]bool))
 			direct := queued.Fields["direct"]
-			levels := queued.Fields["nested"].Fields["levels"].List
+			levels := queued.Fields["nested"].Fields["levels"].Coll.GetList()
 			if valueIdentityEqual(direct, original) || direct.Equal(original) {
 				t.Fatal("a queued AccessLevel must not be the constant (queueSame false)")
 			}

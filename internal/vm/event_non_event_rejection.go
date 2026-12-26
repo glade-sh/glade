@@ -9,7 +9,7 @@ import (
 // A single new Account with one string Name in a genuine List<SObject> is the
 // captured non-event rejection. Its exception escapes Apex catch(Exception).
 func (vm *VM) capturedNonEventAccountList(list Value) bool {
-	if vm.Org == nil || vm.Org.Namespace != "" || list.Kind != ValueList || len(list.List) != 1 {
+	if vm.Org == nil || vm.Org.Namespace != "" || list.Kind != ValueList || len(list.Coll.GetList()) != 1 {
 		return false
 	}
 	version := vm.currentMethod.APIVersion
@@ -23,7 +23,7 @@ func (vm *VM) capturedNonEventAccountList(list Value) bool {
 	if !strings.EqualFold(element, "SObject") {
 		return false
 	}
-	record := list.List[0]
+	record := list.Coll.GetList()[0]
 	if record.Kind != ValueObject || record.projectClass || !strings.EqualFold(runtimeObjectType(record), "Account") {
 		return false
 	}

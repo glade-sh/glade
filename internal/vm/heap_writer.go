@@ -21,7 +21,7 @@ func (vm *VM) repriceWriterFields(owner Value, names ...string) func() {
 		if account.tracks(stack) {
 			return vm.suspendHeapAccount()
 		}
-		for _, item := range stack.List {
+		for _, item := range stack.Coll.GetList() {
 			if (item.Kind == ValueObject || item.Kind == ValueMap) && account.tracks(item) {
 				return vm.suspendHeapAccount()
 			}

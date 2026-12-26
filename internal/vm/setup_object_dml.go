@@ -212,7 +212,7 @@ func (vm *VM) inactiveUserDeleteFailures(value Value) []dml.Result {
 		return nil
 	}
 	var failures []dml.Result
-	for i, row := range value.List {
+	for i, row := range value.Coll.GetList() {
 		if !strings.EqualFold(vm.canonicalSObjectValueType(row), "User") {
 			continue
 		}
@@ -223,7 +223,7 @@ func (vm *VM) inactiveUserDeleteFailures(value Value) []dml.Result {
 			continue
 		}
 		if failures == nil {
-			failures = make([]dml.Result, len(value.List))
+			failures = make([]dml.Result, len(value.Coll.GetList()))
 		}
 		failures[i] = dml.Result{StatusCode: "DELETE_FAILED", Error: userDeleteDMLMessage}
 	}
@@ -243,11 +243,11 @@ func (vm *VM) setupInsertRowRefusals(op string, records Value, allOrNone, idList
 	if vm == nil || op != "insert" || allOrNone || idListInput || records.Kind != ValueList {
 		return nil, 0
 	}
-	for i, record := range records.List {
+	for i, record := range records.Coll.GetList() {
 		if record.Kind == ValueObject {
 			if message, ok := vm.setupInsertRowDMLMessage(vm.canonicalSObjectValueType(record), mode); ok {
 				if refusals == nil {
-					refusals = make([]dml.Result, len(records.List))
+					refusals = make([]dml.Result, len(records.Coll.GetList()))
 				}
 				refusals[i] = dml.Result{StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", Error: message}
 				continue
@@ -268,12 +268,12 @@ func (vm *VM) setupInsertRowRefusals(op string, records Value, allOrNone, idList
 func setupInsertRowsRemaining(records Value, refusals []dml.Result) Value {
 	remaining := records
 	remaining.Ref = 0
-	remaining.List = make([]Value, 0, len(records.List))
-	for i, record := range records.List {
+	remaining.SetList(make([]Value, 0, len(records.Coll.GetList())))
+	for i, record := range records.Coll.GetList() {
 		if i < len(refusals) && refusals[i].Error != "" {
 			continue
 		}
-		remaining.List = append(remaining.List, record)
+		remaining.SetList(append(remaining.Coll.GetList(), record))
 	}
 	return remaining
 }

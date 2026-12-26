@@ -108,17 +108,17 @@ func (vm *VM) postConnectAPIChatterFile(community, input Value) (Value, bool, er
 	}
 	body, _ := objectFieldFold(input, "body")
 	segments, _ := objectFieldFold(body, "messageSegments")
-	for _, segment := range segments.List {
+	for _, segment := range segments.Coll.GetList() {
 		if !strings.EqualFold(segment.Type, "ConnectApi.TextSegmentInput") {
 			return Null, true, unsupported
 		}
 	}
 	bodyText := connectAPIChatterMessageBody(body)
 	items, _ := objectFieldFold(files, "items")
-	if strings.TrimSpace(bodyText) == "" || len(items.List) != 1 || !strings.EqualFold(items.List[0].Type, "ConnectApi.FileIdInput") {
+	if strings.TrimSpace(bodyText) == "" || len(items.Coll.GetList()) != 1 || !strings.EqualFold(items.Coll.GetList()[0].Type, "ConnectApi.FileIdInput") {
 		return Null, true, unsupported
 	}
-	item := items.List[0]
+	item := items.Coll.GetList()[0]
 	operation, _ := objectFieldFold(item, "operationType")
 	if operation.Kind != ValueNull && !enumValuesEqual(operation, Value{Kind: ValueObject, Type: "ConnectApi.OperationType", Text: "Add"}) {
 		return Null, true, unsupported
@@ -224,7 +224,7 @@ func connectAPIChatterFileCapabilities(documentID storage.ID, version storage.Re
 	content.Fields["title"] = String(recordFieldString(version, "Title"))
 	content.Fields["fileExtension"] = String(recordFieldString(version, "FileExtension"))
 	items := typedList("List<ConnectApi.Content>")
-	items.List = append(items.List, content)
+	items.SetList(append(items.Coll.GetList(), content))
 	files := Object("ConnectApi.FilesCapability")
 	files.Fields["items"] = items
 	capabilities := Object("ConnectApi.FeedElementCapabilities")
@@ -252,7 +252,7 @@ func (vm *VM) connectAPIChatterPostCommentToFeedElement(args []Value) (Value, er
 	}
 	bodyText := connectAPIChatterMessageBody(body)
 	segments, hasSegments := objectFieldFold(body, "messageSegments")
-	if !hasSegments || segments.Kind != ValueList || len(segments.List) == 0 {
+	if !hasSegments || segments.Kind != ValueList || len(segments.Coll.GetList()) == 0 {
 		return Null, newExceptionError("ConnectApi.ConnectApiException", "The comment body parameter must be non-empty.")
 	}
 	if bodyText == "" {
@@ -359,7 +359,7 @@ func (vm *VM) insertConnectAPIChatterFeedItem(input Value) (storage.Record, bool
 	}
 	bodyText := connectAPIChatterMessageBody(body)
 	segments, hasSegments := objectFieldFold(body, "messageSegments")
-	if !hasSegments || segments.Kind != ValueList || len(segments.List) == 0 {
+	if !hasSegments || segments.Kind != ValueList || len(segments.Coll.GetList()) == 0 {
 		return storage.Record{}, false, nil
 	}
 	if bodyText == "" {
@@ -412,7 +412,7 @@ func connectAPIChatterInvalidMention(body Value) bool {
 	if !ok || segments.Kind != ValueList {
 		return false
 	}
-	for _, segment := range segments.List {
+	for _, segment := range segments.Coll.GetList() {
 		if segment.Kind != ValueObject || !strings.HasSuffix(strings.ToLower(segment.Type), "mentionsegmentinput") {
 			continue
 		}
@@ -454,7 +454,7 @@ func connectAPIChatterMessageBody(body Value) string {
 		return ""
 	}
 	var rendered strings.Builder
-	for _, segment := range segments.List {
+	for _, segment := range segments.Coll.GetList() {
 		if segment.Kind != ValueObject {
 			continue
 		}
@@ -489,8 +489,8 @@ func connectAPIChatterOutputMessageBody(body Value) Value {
 		return Null
 	}
 	out := Object("ConnectApi.FeedBody")
-	outSegments := make([]Value, 0, len(segments.List))
-	for _, segment := range segments.List {
+	outSegments := make([]Value, 0, len(segments.Coll.GetList()))
+	for _, segment := range segments.Coll.GetList() {
 		if segment.Kind != ValueObject {
 			continue
 		}
@@ -654,7 +654,7 @@ func (vm *VM) connectAPIChatterPostFeedElementBatch(args []Value) (Value, error)
 	result.Fields["url"] = String("/services/data/vXX.X/connect/feed-elements/0D5000000000001")
 	result.Fields["isSuccess"] = Bool(true)
 	result.Fields["statusCode"] = String("CREATED")
-	results.List = append(results.List, result)
+	results.SetList(append(results.Coll.GetList(), result))
 	return results, nil
 }
 

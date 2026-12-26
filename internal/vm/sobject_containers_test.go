@@ -306,10 +306,10 @@ System.assertEquals('Apex Type unsupported in JSON: Object', message);
 						}
 						name := machine.Globals["folder"].Fields["Name"]
 						if strings.Contains(payload, "[") {
-							if name.Kind != ValueList || len(name.List) != 1 || name.List[0].Text != "value" {
+							if name.Kind != ValueList || len(name.Coll.GetList()) != 1 || name.Coll.GetList()[0].Text != "value" {
 								t.Fatalf("user-class JSON list = %#v", name)
 							}
-						} else if name.Kind != ValueMap || name.Map[mapKey(String("key"))].Text != "value" {
+						} else if name.Kind != ValueMap || name.Coll.GetMap()[mapKey(String("key"))].Text != "value" {
 							t.Fatalf("user-class JSON map = %#v", name)
 						}
 					} else {

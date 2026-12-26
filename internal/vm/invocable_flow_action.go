@@ -201,7 +201,7 @@ func (e *invocableFlowActionParameterError) Error() string {
 }
 
 func invocableFlowActionUnknownAccountInput(rule storage.FlowRule, invocation, name, value Value) bool {
-	if name.Kind != ValueString || value.Kind != ValueObject || !strings.EqualFold(value.Type, "Account") || len(invocation.Map) != 1 {
+	if name.Kind != ValueString || value.Kind != ValueObject || !strings.EqualFold(value.Type, "Account") || len(invocation.Coll.GetMap()) != 1 {
 		return false
 	}
 	inputs := 0
@@ -248,13 +248,13 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 	name := rule.Name
 	// Validate before materializing input or executing the Flow. The captured
 	// one-Account unknown-name rejection has its own normal Result error.
-	for encoded, key := range invocation.MapKeys {
+	for encoded, key := range invocation.Coll.GetMapKeys() {
 		declared := false
 		for _, variable := range rule.Variables {
 			if key.Kind != ValueString || key.Text != variable.Name || !variable.IsInput {
 				continue
 			}
-			value := invocation.Map[encoded]
+			value := invocation.Coll.GetMap()[encoded]
 			if strings.EqualFold(variable.DataType, "Boolean") {
 				declared = value.Kind == ValueBool
 			} else if strings.EqualFold(variable.DataType, "Number") {
@@ -268,7 +268,7 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 			break
 		}
 		if !declared {
-			if invocableFlowActionUnknownAccountInput(rule, invocation, key, invocation.Map[encoded]) {
+			if invocableFlowActionUnknownAccountInput(rule, invocation, key, invocation.Coll.GetMap()[encoded]) {
 				return Null, false, &invocableFlowActionParameterError{name: key.Text}
 			}
 			return Null, false, unsupportedCallError("Invocable.Action.invoke hosted Flow action " + name)
@@ -277,7 +277,7 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 	for _, variable := range rule.Variables {
 		// An omitted SObject input is an empty record, as for the Flow interview.
 		if variable.IsInput && !strings.EqualFold(variable.DataType, "String") && !strings.EqualFold(variable.DataType, "SObject") && !(strings.EqualFold(variable.DataType, "Number") && variable.DefaultValue != nil) {
-			if _, supplied := invocation.Map[mapKey(String(variable.Name))]; !supplied && !invocableFlowBooleanAssignedBeforeUse(rule, variable) {
+			if _, supplied := invocation.Coll.GetMap()[mapKey(String(variable.Name))]; !supplied && !invocableFlowBooleanAssignedBeforeUse(rule, variable) {
 				return Null, false, unsupportedCallError("Invocable.Action.invoke hosted Flow action " + name)
 			}
 		}
@@ -310,9 +310,9 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 	set := func(name string, value Value) {
 		key := String(name)
 		encoded := mapKey(key)
-		outputs.Map[encoded] = value
-		outputs.MapKeys[encoded] = key
-		outputs.MapOrder = append(outputs.MapOrder, encoded)
+		outputs.Coll.GetMap()[encoded] = value
+		outputs.Coll.GetMapKeys()[encoded] = key
+		outputs.AddMapOrder(encoded)
 	}
 	// Apex uses the deterministic VM stream. The HTTP route supplies a
 	// random ID because separate requests start with separate VMs.
@@ -425,7 +425,7 @@ func (vm *VM) mutateFlowRecord(operation string, record storage.Record, allOrNon
 func invocableFlowActionInputSnapshot(invocation Value, rule storage.FlowRule) Value {
 	input := invocation
 	copied := false
-	for key, value := range invocation.Map {
+	for key, value := range invocation.Coll.GetMap() {
 		if !invocableFlowActionDeclaresSObjectType(rule, value.Type) {
 			continue
 		}
@@ -437,9 +437,9 @@ func invocableFlowActionInputSnapshot(invocation Value, rule storage.FlowRule) V
 		}
 		if !copied {
 			// Copy only the input map; unrelated values keep their identities.
-			input.Map = make(map[string]Value, len(invocation.Map))
-			for encoded, original := range invocation.Map {
-				input.Map[encoded] = original
+			input.SetMap(make(map[string]Value, len(invocation.Coll.GetMap())))
+			for encoded, original := range invocation.Coll.GetMap() {
+				input.Coll.GetMap()[encoded] = original
 			}
 			copied = true
 		}
@@ -454,7 +454,7 @@ func invocableFlowActionInputSnapshot(invocation Value, rule storage.FlowRule) V
 				}
 			}
 		}
-		input.Map[key] = copy
+		input.Coll.GetMap()[key] = copy
 	}
 	return input
 }

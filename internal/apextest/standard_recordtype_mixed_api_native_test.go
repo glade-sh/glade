@@ -137,9 +137,10 @@ func TestStandardRecordTypeMixedAPINativeConformance(t *testing.T) {
 	}
 }
 
-// Boundary: a chain entirely below 50.0 is not captured and keeps the
-// merge-base outcome. Anonymous 49.0 calling the 49.0 class sees RT available
-// and takes the RT Category default when RecordTypeId is omitted. An explicit
+// Boundary: a chain entirely below 50.0 is not captured. The 49.0 class runs at
+// 50.0 (docs/RELEASE_POLICY.md), so anonymous 49.0 calling it sees what it sees
+// from the captured 68.0 class: RT is unavailable and gives no Category default
+// when RecordTypeId is omitted. An explicit
 // null RecordTypeId keeps the merge-base INVALID_CROSS_REFERENCE_KEY (the
 // pre-existing explicit-null record type rule, unchanged by this behavior).
 // The nearest NATIVE row is bla_mixver_nort
@@ -149,30 +150,27 @@ func TestStandardRecordTypeMixedAPIBoundaryAll49(t *testing.T) {
 	const api = "49.0"
 	index := loadTestIndex(t, recordTypeMixedAPIProject(t, api))
 	for source, want := range map[string]string{
-		"System.debug('OBS avail=' + RtMix49.avail());": "OBS avail=true",
-		"System.debug('OBS ' + RtMix49.nort());":        "OBS Category=License",
+		"System.debug('OBS avail=' + RtMix49.avail());": "OBS avail=false",
+		"System.debug('OBS ' + RtMix49.nort());":        "OBS EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]",
 		"System.debug('OBS ' + RtMix49.nullrt());":      "OBS EXC|Insert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]",
 	} {
 		if got := scrubRecordTypeRouteOutcome(runAnonymousRouteProbe(t, index, api, source)); got != want {
-			t.Errorf("%s = %q, want merge-base %q", source, got, want)
+			t.Errorf("%s = %q, want %q", source, got, want)
 		}
 	}
 }
 
 // Boundary for NATIVE bla_mixapi_desc_anon49
 // standard_recordtype_mixed_api/org.tsv:7 anonymous 49.0, which shows only
-// the order 68.0 class first. With the 49.0 class first, nothing in range has
-// run or described yet, so the 49.0 class keeps the merge-base availability;
-// the 68.0 class then sees RT unavailable. A 68.0 call that does not describe
-// (nort) does not carry over, and a describe does not carry over into the
-// omitted-RecordTypeId default of a later all-49.0 chain (not captured).
+// the order 68.0 class first. The 49.0 class runs at 50.0
+// (docs/RELEASE_POLICY.md), so the other orders give the same answers.
 func TestStandardRecordTypeMixedAPIDescribeOrder(t *testing.T) {
 	const api = "49.0"
 	index := loadTestIndex(t, recordTypeMixedAPIProject(t, api))
 	for source, want := range map[string]string{
-		"System.debug('OBS avail=' + RtMix49.avail() + '|' + RtMix68.avail());":         "OBS avail=true|false",
-		"String n = RtMix68.nort(); System.debug('OBS avail=' + RtMix49.avail());":      "OBS avail=true",
-		"Boolean a = RtMix68.avail(); System.debug('OBS ' + a + '|' + RtMix49.nort());": "OBS false|Category=License",
+		"System.debug('OBS avail=' + RtMix49.avail() + '|' + RtMix68.avail());":         "OBS avail=false|false",
+		"String n = RtMix68.nort(); System.debug('OBS avail=' + RtMix49.avail());":      "OBS avail=false",
+		"Boolean a = RtMix68.avail(); System.debug('OBS ' + a + '|' + RtMix49.nort());": "OBS false|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]",
 	} {
 		if got := scrubRecordTypeRouteOutcome(runAnonymousRouteProbe(t, index, api, source)); got != want {
 			t.Errorf("%s = %q, want %q", source, got, want)

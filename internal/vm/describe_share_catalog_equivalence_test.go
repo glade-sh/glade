@@ -9,7 +9,7 @@ import (
 // This local fixture contract is independent of the native catalog label.
 func TestDescribeShareFrozenFixtureLabel(t *testing.T) {
 	fields := describeShareFieldMapOf(t, describeShareUnprimed(), "Account")
-	token := fields.Map[mapKey(String("DandbCompanyId"))]
+	token := fields.Coll.GetMap()[mapKey(String("DandbCompanyId"))]
 	if got := token.Fields["label"].Text; got != "DandbCompanyId" {
 		t.Fatalf("fixture label = %q; want DandbCompanyId", got)
 	}

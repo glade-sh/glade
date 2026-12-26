@@ -58,15 +58,18 @@ func withoutNamespaceToken(name string) string {
 // sharingRuleTargets lists whom the rules of one object share with. A rule or
 // a file that cannot be read has an empty Kind.
 func sharingRuleTargets(object string, body []byte) []storage.SharingRuleTarget {
+	type selector struct {
+		Targets []struct {
+			XMLName xml.Name
+			Value   string `xml:",chardata"`
+		} `xml:",any"`
+	}
 	var file struct {
 		Rules []struct {
-			XMLName  xml.Name
-			SharedTo struct {
-				Targets []struct {
-					XMLName xml.Name
-					Value   string `xml:",chardata"`
-				} `xml:",any"`
-			} `xml:"sharedTo"`
+			XMLName     xml.Name
+			AccessLevel string   `xml:"accessLevel"`
+			SharedTo    selector `xml:"sharedTo"`
+			SharedFrom  selector `xml:"sharedFrom"`
 		} `xml:",any"`
 	}
 	if err := xml.Unmarshal(body, &file); err != nil {
@@ -74,12 +77,18 @@ func sharingRuleTargets(object string, body []byte) []storage.SharingRuleTarget 
 	}
 	var out []storage.SharingRuleTarget
 	for _, rule := range file.Rules {
-		owner := rule.XMLName.Local == "sharingOwnerRules"
+		shared := storage.SharingRuleTarget{Object: object, Owner: rule.XMLName.Local == "sharingOwnerRules"}
+		shared.Criteria = rule.XMLName.Local == "sharingCriteriaRules" || rule.XMLName.Local == "sharingGuestRules"
+		if from := rule.SharedFrom.Targets; shared.Owner && len(from) == 1 {
+			shared.Level = strings.TrimSpace(rule.AccessLevel)
+			shared.FromKind, shared.FromName = from[0].XMLName.Local, strings.TrimSpace(from[0].Value)
+		}
 		if len(rule.SharedTo.Targets) == 0 {
-			out = append(out, storage.SharingRuleTarget{Object: object, Owner: owner})
+			out = append(out, shared)
 		}
 		for _, target := range rule.SharedTo.Targets {
-			out = append(out, storage.SharingRuleTarget{Object: object, Owner: owner, Kind: target.XMLName.Local, Name: strings.TrimSpace(target.Value)})
+			shared.Kind, shared.Name = target.XMLName.Local, strings.TrimSpace(target.Value)
+			out = append(out, shared)
 		}
 	}
 	return out
@@ -305,6 +314,7 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 			}
 			var settings struct {
 				KeepManualSharesOnTransfer *bool `xml:"enableKeepManualSharesOnTransfer"`
+				ExternalSharingModel       *bool `xml:"enableExternalSharingModel"`
 			}
 			if err := xml.Unmarshal(body, &settings); err != nil {
 				return fmt.Errorf("load SharingSettings metadata %s: %w", path, err)
@@ -312,6 +322,7 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 			if settings.KeepManualSharesOnTransfer != nil {
 				staged.Metadata.KeepManualSharesOnTransfer = *settings.KeepManualSharesOnTransfer
 			}
+			staged.Metadata.ExternalSharingModelOff = settings.ExternalSharingModel != nil && !*settings.ExternalSharingModel
 			continue
 		}
 		if strings.HasSuffix(lower, ".sharingset-meta.xml") || strings.HasSuffix(lower, ".sharingset") {
@@ -410,6 +421,7 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 	}
 	org.Metadata.ChangeEventEntities = staged.Metadata.ChangeEventEntities
 	org.Metadata.KeepManualSharesOnTransfer = staged.Metadata.KeepManualSharesOnTransfer
+	org.Metadata.ExternalSharingModelOff = staged.Metadata.ExternalSharingModelOff
 	org.Metadata.SharingSets = staged.Metadata.SharingSets
 	org.Metadata.SharingRules = staged.Metadata.SharingRules
 	org.IDSequences = generator.Sequences

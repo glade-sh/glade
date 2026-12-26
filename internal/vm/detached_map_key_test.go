@@ -23,13 +23,13 @@ Set<SCWrap> sourceSet = new Set<SCWrap>{first, second};
 				originalMap.Ref, originalSet.Ref = 0, 0
 			}
 			graph := cloneValueDetachedPreserveRefs(List(originalMap, originalSet))
-			copiedMap, copiedSet := graph.List[0], graph.List[1]
-			for i, encoded := range copiedMap.MapOrder {
-				key := copiedMap.MapKeys[encoded]
-				if encoded != machine.mapKey(key) || key.Ref == originalSet.Set[i].Ref {
+			copiedMap, copiedSet := graph.Coll.GetList()[0], graph.Coll.GetList()[1]
+			for i, encoded := range copiedMap.Coll.GetMapOrder() {
+				key := copiedMap.Coll.GetMapKeys()[encoded]
+				if encoded != machine.mapKey(key) || key.Ref == originalSet.Coll.GetSet()[i].Ref {
 					t.Fatalf("key %d has stale encoding or identity: %q Ref=%d", i, encoded, key.Ref)
 				}
-				if key.Ref != copiedSet.Set[i].Ref || copiedSet.setInsertionHashAt(i) != originalSet.setInsertionHashAt(i) {
+				if key.Ref != copiedSet.Coll.GetSet()[i].Ref || copiedSet.setInsertionHashAt(i) != originalSet.setInsertionHashAt(i) {
 					t.Fatal("clone lost shared keys or set insertion history")
 				}
 			}
@@ -81,42 +81,42 @@ func TestDetachedCloneRetainsHashHistoryAndCycles(t *testing.T) {
 	key.Fields["x"] = Int(2) // The retained custom hash was 1 at insertion.
 	source := Map()
 	for _, encoded := range []string{"object:MutableKey:hash:1", "object:MutableKey:hash:1\x00collision:1", unhashedMapEntryPrefix + "0"} {
-		source.Map[encoded], source.MapKeys[encoded] = String(encoded), key
-		source.MapOrder = append(source.MapOrder, encoded)
+		source.Coll.GetMap()[encoded], source.Coll.GetMapKeys()[encoded] = String(encoded), key
+		source.SetMapOrder(append(source.Coll.GetMapOrder(), encoded))
 	}
 	// A changed SObject key must retain its insertion encoding too.
 	record := Object("Account")
 	record.Fields["Name"] = String("before")
 	encoded := mapKey(record)
 	record.Fields["Name"] = String("after")
-	source.Map[encoded], source.MapKeys[encoded] = String("record"), record
-	source.MapOrder = append(source.MapOrder, encoded)
-	source.MapKeys["__glade_case_insensitive_string_keys"] = Bool(true)
+	source.Coll.GetMap()[encoded], source.Coll.GetMapKeys()[encoded] = String("record"), record
+	source.SetMapOrder(append(source.Coll.GetMapOrder(), encoded))
+	source.Coll.GetMapKeys()["__glade_case_insensitive_string_keys"] = Bool(true)
 	set := appendSetEntry(Set(), key, setInsertionHash{key: "1", tracked: true})
-	source.Map[mapKey(String("set"))] = set
+	source.Coll.GetMap()[mapKey(String("set"))] = set
 	identity := Object("SCWrap")
 	identityKey := mapKey(identity)
-	source.Map[identityKey], source.MapKeys[identityKey] = identity, identity
-	source.MapOrder = append(source.MapOrder, identityKey)
-	source.Map[mapKey(String("self"))] = source
+	source.Coll.GetMap()[identityKey], source.Coll.GetMapKeys()[identityKey] = identity, identity
+	source.SetMapOrder(append(source.Coll.GetMapOrder(), identityKey))
+	source.Coll.GetMap()[mapKey(String("self"))] = source
 	copy := cloneValueDetachedPreserveRefs(source)
-	wantOrder := append([]string(nil), source.MapOrder...)
-	clonedIdentity := copy.MapKeys[copy.MapOrder[len(copy.MapOrder)-1]]
+	wantOrder := append([]string(nil), source.Coll.GetMapOrder()...)
+	clonedIdentity := copy.Coll.GetMapKeys()[copy.Coll.GetMapOrder()[len(copy.Coll.GetMapOrder())-1]]
 	wantOrder[len(wantOrder)-1] = mapKey(clonedIdentity)
-	if !reflect.DeepEqual(copy.MapOrder, wantOrder) || !reflect.DeepEqual(copy.Map[mapKey(String("self"))].MapOrder, wantOrder) {
+	if !reflect.DeepEqual(copy.Coll.GetMapOrder(), wantOrder) || !reflect.DeepEqual(copy.Coll.GetMap()[mapKey(String("self"))].Coll.GetMapOrder(), wantOrder) {
 		t.Fatal("clone lost insertion order/history through a cycle")
 	}
-	if !copy.MapKeys["__glade_case_insensitive_string_keys"].Bool {
+	if !copy.Coll.GetMapKeys()["__glade_case_insensitive_string_keys"].Bool {
 		t.Fatal("clone lost map metadata")
 	}
-	if copy.Map[mapKey(clonedIdentity)].Ref != clonedIdentity.Ref || clonedIdentity.Ref == identity.Ref {
+	if copy.Coll.GetMap()[mapKey(clonedIdentity)].Ref != clonedIdentity.Ref || clonedIdentity.Ref == identity.Ref {
 		t.Fatal("clone lost shared key/value identity")
 	}
-	clonedSet := copy.Map[mapKey(String("set"))]
-	if !sameSetInsertionHistory(set, clonedSet) || clonedSet.Set[0].Ref == key.Ref {
+	clonedSet := copy.Coll.GetMap()[mapKey(String("set"))]
+	if !sameSetInsertionHistory(set, clonedSet) || clonedSet.Coll.GetSet()[0].Ref == key.Ref {
 		t.Fatal("clone changed custom set insertion history or retained source refs")
 	}
-	clonedSet.setInsertionHashes[0].key = "changed"
+	clonedSet.Coll.getHashes()[0].key = "changed"
 	if set.setInsertionHashAt(0).key != "1" {
 		t.Fatal("clone shares set hash storage")
 	}

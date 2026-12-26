@@ -20,12 +20,6 @@ propertyMap	50.0 62.0 67.0 68.0	got compiled
 compareMap	50.0 62.0 67.0 68.0	got true;got compiled
 addAllList	50.0 62.0 67.0 68.0	got compiled
 choiceIterable	50.0	got texts;got compiled
-returnSet	50.0 62.0 67.0 68.0	GLADESEMA019: Illegal conversion from Set<Id> to Set<String>
-initializerSet	50.0 62.0 67.0 68.0	GLADESEMA018: Illegal assignment from Set<Id> to Set<String>
-returnMap	50.0 62.0 67.0 68.0	GLADESEMA019: Illegal conversion from Map<Id,String> to Map<String,String>
-initializerMap	50.0 62.0 67.0 68.0	GLADESEMA018: Illegal assignment from Map<Id,String> to Map<String,String>
-returnValue	50.0 62.0 67.0 68.0	GLADESEMA019: Illegal conversion from Map<String,SObject> to Map<String,Account>
-initializerValue	50.0 62.0 67.0 68.0	GLADESEMA018: Illegal assignment from Map<String,SObject> to Map<String,Account>
 castSet	50.0 62.0 67.0 68.0	got compiled
 castMap	50.0 62.0 67.0 68.0	got compiled
 castSetTextId	50.0 62.0 67.0 68.0	got compiled
@@ -44,13 +38,11 @@ castSetAccountRecord	50.0 62.0 67.0 68.0	got compiled
 castKeyAccountRecord	50.0 62.0 67.0 68.0	got compiled
 castSetRecordAccount	50.0 62.0 67.0 68.0	got compiled
 castKeyRecordAccount	50.0 62.0 67.0 68.0	got compiled
-castValueRecordAccount	50.0 62.0 67.0 68.0	got compiled
 castSetObjectText	50.0 62.0 67.0 68.0	got compiled
 castKeyObjectText	50.0 62.0 67.0 68.0	got compiled
 castValueObjectText	50.0 62.0 67.0 68.0	got compiled
 castSetObjectInt	50.0 62.0 67.0 68.0	got compiled
 castKeyObjectInt	50.0 62.0 67.0 68.0	got compiled
-castValueObjectInt	50.0 62.0 67.0 68.0	got compiled
 castSetTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast is incompatible with its operand
 castListTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast is incompatible with its operand
 castKeyTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast is incompatible with its operand

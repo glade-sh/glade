@@ -398,8 +398,8 @@ func visualforceFieldStorageValue(value vm.Value) (storage.Value, bool) {
 			return storage.BlobValue(raw.Text), true
 		}
 	case vm.ValueList:
-		items := make([]storage.Value, 0, len(value.List))
-		for _, item := range value.List {
+		items := make([]storage.Value, 0, len(value.Coll.GetList()))
+		for _, item := range value.Coll.GetList() {
 			converted, ok := visualforceFieldStorageValue(item)
 			if !ok {
 				return storage.Value{}, false
@@ -440,12 +440,12 @@ func pageParameterString(page vm.Value, name string) (string, bool) {
 	if !ok || params.Kind != vm.ValueMap {
 		return "", false
 	}
-	for key, value := range params.Map {
+	for key, value := range params.Coll.GetMap() {
 		if value.Kind != vm.ValueString {
 			continue
 		}
 		rawKey := key
-		if original, ok := params.MapKeys[key]; ok && original.Kind == vm.ValueString {
+		if original, ok := params.Coll.GetMapKeys()[key]; ok && original.Kind == vm.ValueString {
 			rawKey = original.Text
 		}
 		if !strings.EqualFold(rawKey, name) {

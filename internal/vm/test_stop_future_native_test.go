@@ -182,9 +182,10 @@ func TestQueueableFailureNonTestDrainRemainsFailed(t *testing.T) {
 	}
 }
 
-// Outside the captured no-finalizer body failure, post-stop status keeps the
-// Failed projection. Neither route has a native post-stop row.
-func TestQueueableStopStatusOutsideCapturedScopeRemainsFailed(t *testing.T) {
+// The row of a failed Queueable stays Processing after stopTest, with a
+// finalizer too (test-failed-jobs/org.tsv FjbOpQueueFinTest). The other two
+// routes are errors of the local runtime and leave the row the same way.
+func TestQueueableStopStatusStaysProcessing(t *testing.T) {
 	for _, route := range []string{"finalizer", "nobody", "unsupported"} {
 		t.Run(route, func(t *testing.T) {
 			machine := New(nil)
@@ -215,7 +216,7 @@ func TestQueueableStopStatusOutsideCapturedScopeRemainsFailed(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			check := "AsyncApexJob j=[SELECT Status,NumberOfErrors FROM AsyncApexJob LIMIT 1]; System.assertEquals('Failed',j.Status); System.assertEquals(1,j.NumberOfErrors);"
+			check := "AsyncApexJob j=[SELECT Status,NumberOfErrors FROM AsyncApexJob LIMIT 1]; System.assertEquals('Processing',j.Status); System.assertEquals(0,j.NumberOfErrors);"
 			if route == "finalizer" {
 				p := mk(`Test.startTest(); System.enqueueJob(new StopQProbe()); Boolean caught=false; try { Test.stopTest(); } catch(Exception e) { caught=true; } System.assertEquals(true,caught); ` + check)
 				if _, err := machine.Execute(p); err != nil {

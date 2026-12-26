@@ -164,7 +164,7 @@ func (vm *VM) callDatabaseUnitOfWorkMember(receiver Value, method string, args [
 		opValue.Fields["records"] = args[0]
 		opValue.Fields["result"] = placeholder
 		ops := databaseUnitOfWorkQueuedOps(receiver)
-		ops.List = append(ops.List, opValue)
+		ops.SetList(append(ops.Coll.GetList(), opValue))
 		receiver.Fields["__ops"] = ops
 		return placeholder, receiver, true, true, nil
 	case "insertrecords", "updaterecords", "upsertrecords", "deleterecords":
@@ -173,8 +173,8 @@ func (vm *VM) callDatabaseUnitOfWorkMember(receiver Value, method string, args [
 		}
 		op := strings.TrimSuffix(apexMemberKey(method), "records")
 		resultType := databaseUnitOfWorkResultType(op)
-		placeholders := make([]Value, 0, len(args[0].List))
-		for range args[0].List {
+		placeholders := make([]Value, 0, len(args[0].Coll.GetList()))
+		for range args[0].Coll.GetList() {
 			placeholders = append(placeholders, newPendingDatabaseResult(resultType))
 		}
 		resultList := List(placeholders...)
@@ -183,7 +183,7 @@ func (vm *VM) callDatabaseUnitOfWorkMember(receiver Value, method string, args [
 		opValue.Fields["records"] = args[0]
 		opValue.Fields["result"] = resultList
 		ops := databaseUnitOfWorkQueuedOps(receiver)
-		ops.List = append(ops.List, opValue)
+		ops.SetList(append(ops.Coll.GetList(), opValue))
 		receiver.Fields["__ops"] = ops
 		return resultList, receiver, true, true, nil
 	case "discardwork":
@@ -197,7 +197,7 @@ func (vm *VM) callDatabaseUnitOfWorkMember(receiver Value, method string, args [
 			return Null, receiver, false, true, fmt.Errorf("Database.UnitOfWork.commitWork expects 0 arguments")
 		}
 		ops := databaseUnitOfWorkQueuedOps(receiver)
-		for _, queued := range ops.List {
+		for _, queued := range ops.Coll.GetList() {
 			if queued.Kind != ValueObject {
 				continue
 			}
@@ -232,11 +232,11 @@ func copyDatabaseUnitOfWorkResult(target Value, source Value) {
 	if target.Kind != ValueList || source.Kind != ValueList {
 		return
 	}
-	for i := range target.List {
-		if i >= len(source.List) {
+	for i := range target.Coll.GetList() {
+		if i >= len(source.Coll.GetList()) {
 			return
 		}
-		copyDatabaseUnitOfWorkResult(target.List[i], source.List[i])
+		copyDatabaseUnitOfWorkResult(target.Coll.GetList()[i], source.Coll.GetList()[i])
 	}
 }
 func databaseResultIDValue(id storage.ID) Value {

@@ -1,0 +1,1 @@
+public virtual class SvjQPlugin implements Queueable, Process.Plugin { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual Process.PluginResult invoke(Process.PluginRequest r) { return null; } public virtual Process.PluginDescribeResult describe() { return null; }  }

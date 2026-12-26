@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/startupcache"
+	savedclass "github.com/glade-sh/glade/internal/startupcache/savedclass"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -28,10 +29,15 @@ func TestValuePersistedCacheMatchesParent(t *testing.T) {
 	values := []vm.Value{
 		{},
 		{Kind: vm.ValueObject, Type: "Record", Fields: map[string]vm.Value{"Name": {Kind: vm.ValueString, Text: "text"}}},
-		{Kind: vm.ValueList, List: []vm.Value{{Kind: vm.ValueInt, Int: 42}, {Kind: vm.ValueMap, Map: map[string]vm.Value{"key": {Kind: vm.ValueBool, Bool: true}}}}},
+		{Kind: vm.ValueList, Coll: vm.NewColl(vm.Coll{List: []vm.Value{{Kind: vm.ValueInt, Int: 42}, {Kind: vm.ValueMap, Coll: vm.NewColl(vm.Coll{Map: map[string]vm.Value{"key": {Kind: vm.ValueBool, Bool: true}}})}}})},
+	}
+	// The cache writes a value in its saved form, which does not follow vm.Value.
+	saved := make([]savedclass.Value, len(values))
+	for i := range values {
+		saved[i] = savedclass.SaveValue(values[i])
 	}
 	var buffer bytes.Buffer
-	if err := gob.NewEncoder(&buffer).Encode(values); err != nil {
+	if err := gob.NewEncoder(&buffer).Encode(saved); err != nil {
 		t.Fatal(err)
 	}
 	program, err := vm.CompileAnonymous(`List<Object> values = new List<Object>{'text', 42, null}; System.debug(JSON.serialize(values));`)
@@ -56,10 +62,11 @@ func TestValuePersistedCacheMatchesParent(t *testing.T) {
 	// MetadataRegistry.OrdersOutsideProject (version 25), and Param.Final,
 	// the source positions of compiled programs, the removal of
 	// Record.ReadOnlyChildLookup and SystemFields.KnowledgeSchedule (version 26),
-	// and MetadataRegistry.SharingSets and SharingRules (version 27). The type
+	// and MetadataRegistry.SharingSets and SharingRules (version 27, their levels
+	// and owners since version 28). The type
 	// of OrgState.SummaryHolds is described too, although no hold is stored.
 	valueHash, cacheHash := fmt.Sprintf("%x", sha256.Sum256(buffer.Bytes())), fmt.Sprintf("%x", sha256.Sum256(data))
-	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "58153d8fd3b9566e7222f368de9a5d4c6f4b1509885566682f7067a746a4a427" {
+	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "25949b535e2ffeff7a04f59611d5e7ec394091457a778923753fa8ae4474b028" {
 		t.Fatalf("parent byte digests: gob=%s cache=%s", valueHash, cacheHash)
 	}
 }

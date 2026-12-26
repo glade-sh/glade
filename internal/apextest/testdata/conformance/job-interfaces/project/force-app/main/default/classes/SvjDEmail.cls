@@ -1,0 +1,1 @@
+public virtual class SvjDEmail implements Schedulable, Messaging.InboundEmailHandler { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual Messaging.InboundEmailResult handleInboundEmail(Messaging.InboundEmail a, Messaging.InboundEnvelope b) { return null; }  }

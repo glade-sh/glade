@@ -101,6 +101,64 @@ func (vm *VM) declaredChoice(call overloadCall, args []Value) *overloadChoice {
 	return remember(choice)
 }
 
+// siteArgumentFits reports that the declared type of an argument fits a
+// parameter. The object itself carries the view of the variable that it was last
+// written through, which can be a base class.
+func (vm *VM) siteArgumentFits(args []Value, i int, paramType string) bool {
+	if vm.callSite.first != &args[0] || len(vm.callSite.args) != len(args) {
+		return false
+	}
+	typ := vm.declaredType(&vm.callSite.args[i], runningLocals{vm})
+	return typ != "" && typ != overload.Null && vm.typeAssignableTo(typ, paramType)
+}
+
+// receiverKey names what the declared type of a receiver depends on besides the
+// registered classes: the expression, or the path with the type of the local that
+// it starts at.
+type receiverKey struct {
+	expr              *ir.Expr
+	path, root, class string
+	static, dependent bool
+	local             bool // the path starts at one
+	schema            uint64
+}
+
+// receiverType is the declared type of a receiver expression of the running
+// method. An object carries the view of the variable that it was last written
+// through, which can be a base class or a subclass of it.
+func (vm *VM) receiverType(e *ir.Expr) string {
+	key := receiverKey{expr: e, class: vm.currentMethod.ClassName, static: vm.currentMethod.IsStatic, dependent: vm.currentMethod.Dependency, schema: vm.schemaNumber()}
+	return vm.keptReceiverType(key, func(d *declaredTypes) string { return d.of(e) })
+}
+
+// receiverPathType is the class behind a path of names, or "" when the path does
+// not lead to an object of a source class.
+func (vm *VM) receiverPathType(path string) string {
+	root, _, _ := strings.Cut(path, ".")
+	// The local is found as the path finds it, however either is spelled.
+	local, found := runningLocals{vm}.localType(root)
+	key := receiverKey{path: path, root: local, local: found, class: vm.currentMethod.ClassName, static: vm.currentMethod.IsStatic, dependent: vm.currentMethod.Dependency, schema: vm.schemaNumber()}
+	return vm.keptReceiverType(key, func(d *declaredTypes) string {
+		if class, ok := vm.lookupClass(d.declaredName(path)); ok && !class.PlatformType {
+			return class.runtimeName()
+		}
+		return ""
+	})
+}
+
+func (vm *VM) keptReceiverType(key receiverKey, find func(*declaredTypes) string) string {
+	if typ, ok := vm.receiverTypes[key]; ok {
+		return typ
+	}
+	types := vm.declaredTypesOf(runningLocals{vm})
+	typ := find(&types)
+	if vm.receiverTypes == nil {
+		vm.receiverTypes = make(map[receiverKey]string)
+	}
+	vm.receiverTypes[key] = typ
+	return typ
+}
+
 const maxSharedSiteAnswers = 1 << 18
 
 // schemaNumber names the state of the org's schema. A deployment, a rollback

@@ -46,7 +46,7 @@ func TestQuoteOrderAnonymousDescribeGrantTransition(t *testing.T) {
 						t.Fatalf("invalid native %s capture for %s.%s", grant, object, field)
 					}
 					got := fieldMapGet(t, machine, fieldMapWrapper(t, machine, object))
-					if _, present := got.Map[mapKey(String(strings.ToLower(field)))]; present != member {
+					if _, present := got.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]; present != member {
 						t.Fatalf("%s %s.%s visible=%t, native=%t", grant, object, field, present, member)
 					}
 				}
@@ -54,7 +54,7 @@ func TestQuoteOrderAnonymousDescribeGrantTransition(t *testing.T) {
 				machine.currentClass = "QuoteReferenceProbe"
 				for object, field := range fields {
 					named := fieldMapGet(t, machine, fieldMapWrapper(t, machine, object))
-					if _, present := named.Map[mapKey(String(strings.ToLower(field)))]; !present {
+					if _, present := named.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]; !present {
 						t.Fatalf("%s named %s.%s missing", grant, object, field)
 					}
 					desc, err := machine.describeFieldValue(object, field)
@@ -127,7 +127,7 @@ func TestOrderQuoteConfiguredReferenceKeepsAnonymousToken(t *testing.T) {
 	org.Objects["Order"] = storage.ProjectObjectState(definition)
 	machine.SetOrg(&org)
 	got := fieldMapGet(t, machine, fieldMapWrapper(t, machine, "Order"))
-	if _, exists := got.Map[mapKey(String("quoteid"))]; !exists {
+	if _, exists := got.Coll.GetMap()[mapKey(String("quoteid"))]; !exists {
 		t.Fatal("field policy hid the project-configured QuoteId token")
 	}
 }

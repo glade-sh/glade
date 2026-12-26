@@ -23,7 +23,7 @@ func crDump(v Value) string {
 	for _, k := range keys {
 		b.WriteString(";" + k + "=" + crDump(v.Fields[k]))
 	}
-	for _, item := range v.List {
+	for _, item := range v.Coll.GetList() {
 		b.WriteString("," + crDump(item))
 	}
 	b.WriteString(">")

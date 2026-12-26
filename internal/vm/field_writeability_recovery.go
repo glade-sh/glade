@@ -165,11 +165,11 @@ func jsonCreationTimestampMatchesRecord(target Value, record storage.Record, fie
 
 func (vm *VM) creationTimestampWritableAssignments(target Value, op string) bool {
 	marker := target.Fields[sobjectUserSetFieldsField]
-	if marker.Kind != ValueMap || len(marker.Map) == 0 {
+	if marker.Kind != ValueMap || len(marker.Coll.GetMap()) == 0 {
 		return false
 	}
-	for encoded, flag := range marker.Map {
-		key, ok := marker.MapKeys[encoded]
+	for encoded, flag := range marker.Coll.GetMap() {
+		key, ok := marker.Coll.GetMapKeys()[encoded]
 		if !ok || key.Kind != ValueString || encoded != mapKey(key) || flag.Kind != ValueBool || !flag.Bool {
 			return false
 		}
@@ -191,17 +191,17 @@ func (vm *VM) creationTimestampWritableAssignments(target Value, op string) bool
 
 func creationTimestampDMLQuery(target Value, objectName string) bool {
 	marker := target.Fields[sobjectQueriedFieldsField]
-	if !dmlAccessibleSObject(target) || marker.Kind != ValueMap || len(marker.Map) < 2 {
+	if !dmlAccessibleSObject(target) || marker.Kind != ValueMap || len(marker.Coll.GetMap()) < 2 {
 		return false
 	}
 	objectKey := mapKey(String("object"))
-	object := marker.Map[objectKey]
-	id := marker.Map[mapKey(String("id"))]
+	object := marker.Coll.GetMap()[objectKey]
+	id := marker.Coll.GetMap()[mapKey(String("id"))]
 	if object.Kind != ValueString || !strings.EqualFold(object.Text, objectName) || id.Kind != ValueBool || !id.Bool {
 		return false
 	}
 	stringKeyPrefix := mapKey(String(""))
-	for key, flag := range marker.Map {
+	for key, flag := range marker.Coll.GetMap() {
 		if key != objectKey && (!strings.HasPrefix(key, stringKeyPrefix) || key == stringKeyPrefix || flag.Kind != ValueBool || !flag.Bool) {
 			return false
 		}
@@ -238,6 +238,6 @@ func (vm *VM) triggerCreationTimestampPopulated(receiver Value, field string, va
 	if !ok || id.Kind == ValueNull || currentNew.Kind != ValueMap {
 		return false
 	}
-	current, ok := currentNew.Map[mapKey(id)]
+	current, ok := currentNew.Coll.GetMap()[mapKey(id)]
 	return ok && current.Ref == receiver.Ref
 }

@@ -83,7 +83,7 @@ func (vm *VM) projectPlainDeveloperGlobalInventory(value Value) Value {
 	entries := make(map[string]Value, len(names)*2)
 	for _, name := range names {
 		key := mapKey(String(strings.ToLower(name)))
-		token, present := value.Map[key]
+		token, present := value.Coll.GetMap()[key]
 		if !present {
 			token = sObjectTypeToken(name)
 		}
@@ -91,7 +91,7 @@ func (vm *VM) projectPlainDeveloperGlobalInventory(value Value) Value {
 		entries[mapKey(String(name))] = token
 	}
 	value.Ref = newValueRef()
-	value.Map = entries
+	value.SetMap(entries)
 	value.mapEntriesShared = false
 	value.Fields = map[string]Value{plainGlobalInventoryField: Bool(true)}
 	fillDescribeMapStoredKeys(&value)

@@ -424,11 +424,11 @@ func staticAliasPerfValueShape(value Value) (string, int) {
 	case ValueObject:
 		return string(value.Kind), len(value.Fields)
 	case ValueMap:
-		return string(value.Kind), len(value.Map) + len(value.MapKeys)
+		return string(value.Kind), len(value.Coll.GetMap()) + len(value.Coll.GetMapKeys())
 	case ValueList:
-		return string(value.Kind), len(value.List)
+		return string(value.Kind), len(value.Coll.GetList())
 	case ValueSet:
-		return string(value.Kind), len(value.Set)
+		return string(value.Kind), len(value.Coll.GetSet())
 	default:
 		return string(value.Kind), 0
 	}

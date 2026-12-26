@@ -22,8 +22,8 @@ func (vm *VM) sharedGlobalDescribeBuild() (Value, bool) {
 	if !ok {
 		value = vm.buildSchemaGlobalDescribe()
 		share.globalMaps[key] = value
-		share.registerTokenFields(value.Map)
-		share.registerSharedMap(value.Map)
+		share.registerTokenFields(value.Coll.GetMap())
+		share.registerSharedMap(value.Coll.GetMap())
 	}
 	share.mu.Unlock()
 	// Type tokens are writable in the existing local runtime. The token
@@ -83,7 +83,7 @@ func (vm *VM) sharedLayerKeys(value *Value) bool {
 	if share == nil {
 		return false
 	}
-	pointer := reflect.ValueOf(value.Map).Pointer()
+	pointer := reflect.ValueOf(value.Coll.GetMap()).Pointer()
 	share.mu.Lock()
 	defer share.mu.Unlock()
 	if _, shared := share.sharedMaps[pointer]; !shared {
@@ -91,15 +91,16 @@ func (vm *VM) sharedLayerKeys(value *Value) bool {
 	}
 	keys, ok := share.layerKeys[pointer]
 	if !ok {
-		filled := Value{Map: value.Map}
+		filled := Value{Coll: NewColl(Coll{Map: value.Coll.GetMap()})}
 		fillDescribeMapStoredKeys(&filled)
-		keys = globalDescribeKeyMetadata{keys: filled.MapKeys, order: filled.MapOrder}
+		keys = globalDescribeKeyMetadata{keys: filled.Coll.GetMapKeys(), order: filled.Coll.GetMapOrder()}
 		if share.layerKeys == nil {
 			share.layerKeys = make(map[uintptr]globalDescribeKeyMetadata)
 		}
 		share.layerKeys[pointer] = keys
 	}
-	value.MapKeys, value.MapOrder = keys.keys, keys.order
+	value.SetMapKeys(keys.keys)
+	value.SetMapOrder(keys.order)
 	return true
 }
 
@@ -149,13 +150,14 @@ func (vm *VM) fillGlobalDescribeProjectionKeys(value *Value, caller string) {
 	// A shared backing map is detached before any write, so the same backing
 	// with the same caller still holds the key set verified last time.
 	memo := &vm.globalDescribeKeysVerified
-	if value.mapBackingShared && memo.keys != nil && memo.caller == caller && sameMapBacking(memo.backing, value.Map) {
-		value.MapKeys, value.MapOrder = memo.keys, memo.order
+	if value.mapBackingShared && memo.keys != nil && memo.caller == caller && sameMapBacking(memo.backing, value.Coll.GetMap()) {
+		value.SetMapKeys(memo.keys)
+		value.SetMapOrder(memo.order)
 		return
 	}
 	defer func() {
-		if value.mapBackingShared && value.MapKeys != nil && len(value.MapKeys) == len(value.Map) {
-			*memo = globalDescribeKeysVerifiedMemo{backing: value.Map, caller: caller, keys: value.MapKeys, order: value.MapOrder}
+		if value.mapBackingShared && value.Coll.GetMapKeys() != nil && len(value.Coll.GetMapKeys()) == len(value.Coll.GetMap()) {
+			*memo = globalDescribeKeysVerifiedMemo{backing: value.Coll.GetMap(), caller: caller, keys: value.Coll.GetMapKeys(), order: value.Coll.GetMapOrder()}
 		}
 	}()
 	// A mutable worker cannot borrow preparation from its old frozen
@@ -169,9 +171,9 @@ func (vm *VM) fillGlobalDescribeProjectionKeys(value *Value, caller string) {
 		cache = &share.globalProjectionKeys
 	}
 	if cached, ok := (*cache)[caller]; ok {
-		matches := len(cached.keys) == len(value.Map)
+		matches := len(cached.keys) == len(value.Coll.GetMap())
 		if matches {
-			for key := range value.Map {
+			for key := range value.Coll.GetMap() {
 				if _, ok := cached.keys[key]; !ok {
 					matches = false
 					break
@@ -179,7 +181,8 @@ func (vm *VM) fillGlobalDescribeProjectionKeys(value *Value, caller string) {
 			}
 		}
 		if matches {
-			value.MapKeys, value.MapOrder = cached.keys, cached.order
+			value.SetMapKeys(cached.keys)
+			value.SetMapOrder(cached.order)
 			value.mapBackingShared = true
 			return
 		}
@@ -190,7 +193,7 @@ func (vm *VM) fillGlobalDescribeProjectionKeys(value *Value, caller string) {
 	if *cache == nil {
 		*cache = make(map[string]globalDescribeKeyMetadata)
 	}
-	(*cache)[caller] = globalDescribeKeyMetadata{keys: value.MapKeys, order: value.MapOrder}
+	(*cache)[caller] = globalDescribeKeyMetadata{keys: value.Coll.GetMapKeys(), order: value.Coll.GetMapOrder()}
 }
 
 // globalDescribeKeysVerifiedMemo remembers the stored keys of the last shared
@@ -277,7 +280,9 @@ func (vm *VM) privatizeSharedDescribeToken(token *Value) {
 	// them all, so every route reads one private token.
 	replaceEntry := func(entry *Value) {
 		var copied bool
-		entry.Map, copied = replace(entry.Map)
+		var newMap map[string]Value
+		newMap, copied = replace(entry.Coll.GetMap())
+		entry.SetMap(newMap)
 		if copied {
 			entry.mapEntriesShared = false
 		}

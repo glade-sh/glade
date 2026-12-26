@@ -54,7 +54,8 @@ private class TvLoopEdgeTest {
 	}{
 		{"67.0", "loopLimitBind", assertion + "loopLimitBind|" + missing},
 		{"68.0", "loopLimitBind", assertion + "loopLimitBind|" + missing},
-		{"49.0", "loopUserMode", assertion + "loopUserMode|OK|0"},
+		// Saved at 49.0, it runs at 50.0 (docs/RELEASE_POLICY.md): org.tsv:2.
+		{"49.0", "loopUserMode", assertion + "loopUserMode|System.QueryException|Variable does not exist: tmpVar1|{}"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.api+"/"+tc.method, func(t *testing.T) {

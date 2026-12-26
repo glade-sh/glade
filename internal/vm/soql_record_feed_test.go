@@ -385,8 +385,8 @@ func BenchmarkRecordFeedSparseParent(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
 				page, err := machine.databaseQueryHandlePage(handle, []Value{row})
-				if err != nil || len(page.List) != tc.want {
-					b.Fatalf("refresh returned %d rows, want %d, err %v", len(page.List), tc.want, err)
+				if err != nil || len(page.Coll.GetList()) != tc.want {
+					b.Fatalf("refresh returned %d rows, want %d, err %v", len(page.Coll.GetList()), tc.want, err)
 				}
 			}
 		})
@@ -449,7 +449,7 @@ func TestRecordFeedParentScanBound(t *testing.T) {
 		executeRecordFeedProbe(t, machine, `Database.QueryLocator loc = Database.getQueryLocator('`+query+`');`)
 		locator := machine.Globals["loc"]
 		before := storage.RecordIdentityScanCount()
-		page, err := machine.databaseQueryHandlePage(locator, locator.Fields["Records"].List)
+		page, err := machine.databaseQueryHandlePage(locator, locator.Fields["Records"].Coll.GetList())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -460,7 +460,7 @@ func TestRecordFeedParentScanBound(t *testing.T) {
 func checkRecordFeedParentScans(t *testing.T, rows Value, want []storage.ID, scans uint64) {
 	t.Helper()
 	var got []storage.ID
-	for _, row := range rows.List {
+	for _, row := range rows.Coll.GetList() {
 		id, ok := sObjectIDFromValue(row.Fields["Id"])
 		if !ok {
 			t.Fatal("missing feed row Id")

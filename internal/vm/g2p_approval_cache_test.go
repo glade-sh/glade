@@ -22,7 +22,7 @@ func TestB2BApprovalSubmissionWhatIDWarmSourceVersion(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					got := slices.ContainsFunc(desc.Fields["referenceTo"].List, func(target Value) bool {
+					got := slices.ContainsFunc(desc.Fields["referenceTo"].Coll.GetList(), func(target Value) bool {
 						name, _ := sObjectTypeTokenObjectName(target)
 						return name == "ApprovalSubmission"
 					})

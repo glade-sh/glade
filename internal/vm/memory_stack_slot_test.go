@@ -64,7 +64,7 @@ func TestMemoryPoppedSlotsAfterBodyAndPanic(t *testing.T) {
 			if !isTrigger && machine.scopeStack[:2][1] != nil {
 				t.Fatal("popped scope still retained")
 			}
-			if isTrigger && machine.scopeStack[:2][1]["dead"].List[0].Text != "retained graph" {
+			if isTrigger && machine.scopeStack[:2][1]["dead"].Coll.GetList()[0].Text != "retained graph" {
 				t.Fatal("trigger changed a scope slot it never pushed")
 			}
 		}

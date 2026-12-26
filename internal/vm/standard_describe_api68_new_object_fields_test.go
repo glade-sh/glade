@@ -50,7 +50,7 @@ func TestStandardAPI68NewObjectFieldMaps(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			value := fieldMapGet(t, machine, fieldMapAPI68Wrapper(t, machine, name))
 			got := map[string]bool{}
-			for _, token := range value.Map {
+			for _, token := range value.Coll.GetMap() {
 				got[strings.ToLower(token.Fields["field"].Text)] = true
 			}
 			if !maps.Equal(got, expected) {

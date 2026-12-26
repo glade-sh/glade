@@ -48,29 +48,50 @@ func aliasBackingOf(value Value) aliasRuntimeBacking {
 	case ValueObject:
 		backing.fieldsOrMap = value.Fields
 	case ValueMap:
-		backing.fieldsOrMap = value.Map
-		backing.mapKeys = value.MapKeys
-		backing.mapOrder = value.MapOrder
+		backing.fieldsOrMap = value.Coll.GetMap()
+		backing.mapKeys = value.Coll.GetMapKeys()
+		backing.mapOrder = value.Coll.GetMapOrder()
 	case ValueList:
-		backing.items = value.List
+		backing.items = value.Coll.GetList()
 	case ValueSet:
-		backing.items = value.Set
-		backing.setInsertionHashes = value.setInsertionHashes
+		backing.items = value.Coll.GetSet()
+		backing.setInsertionHashes = value.Coll.getHashes()
 	}
 	return backing
 }
 
 func (backing aliasRuntimeBacking) matches(value Value) bool {
-	// The enclosing index already established the identity. Reuse the same
-	// backing comparison, including nil/empty distinctions and set history.
-	previous := Value{
-		Kind: backing.kind, Ref: value.Ref,
-		Fields: backing.fieldsOrMap, Map: backing.fieldsOrMap,
-		MapKeys: backing.mapKeys, MapOrder: backing.mapOrder,
-		List: backing.items, Set: backing.items,
-		setInsertionHashes: backing.setInsertionHashes,
+	// The enclosing index already established the identity. This is the comparison
+	// of sameMethodReturnAliasBatchBacking, including nil/empty distinctions and set history.
+	if value.Ref == 0 || backing.kind != value.Kind {
+		return false
 	}
-	return sameMethodReturnAliasBatchBacking(previous, value)
+	switch value.Kind {
+	case ValueObject:
+		return sameMapBacking(backing.fieldsOrMap, value.Fields)
+	case ValueMap:
+		return sameMapBacking(backing.fieldsOrMap, value.Coll.GetMap()) &&
+			sameMapBacking(backing.mapKeys, value.Coll.GetMapKeys()) &&
+			sameSliceBacking(backing.mapOrder, value.Coll.GetMapOrder())
+	case ValueList:
+		return sameSliceBacking(backing.items, value.Coll.GetList())
+	case ValueSet:
+		if !sameSliceBacking(backing.items, value.Coll.GetSet()) {
+			return false
+		}
+		for index := range backing.items {
+			var hash setInsertionHash
+			if index < len(backing.setInsertionHashes) {
+				hash = backing.setInsertionHashes[index]
+			}
+			if hash != value.setInsertionHashAt(index) {
+				return false
+			}
+		}
+		return true
+	default:
+		return true
+	}
 }
 
 var aliasRefBackingMapPool = sync.Pool{New: func() any { m := make(map[uint64]aliasRuntimeBacking, 16); return &m }}
@@ -219,18 +240,18 @@ func (vm *VM) registerSObjectAliasRecordSeen(value Value, seen map[uint64]bool) 
 			vm.registerSObjectAliasRecordSeen(child, seen)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			vm.registerSObjectAliasRecordSeen(child, seen)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			vm.registerSObjectAliasRecordSeen(child, seen)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			vm.registerSObjectAliasRecordSeen(child, seen)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			vm.registerSObjectAliasRecordSeen(child, seen)
 		}
 	}
@@ -304,7 +325,7 @@ func (vm *VM) populatedFieldsMapAliasLookup(receiver, key Value) (Value, bool) {
 	if namespace == "" {
 		return Null, false
 	}
-	for rawKey, value := range receiver.Map {
+	for rawKey, value := range receiver.Coll.GetMap() {
 		candidate := valueFromMapKey(rawKey)
 		if candidate.Kind == ValueString && schemaDescribeMapKeyMatches(namespace, candidate.Text, key.Text) {
 			return value, true
@@ -370,6 +391,10 @@ func (vm *VM) propagateCollectionMutation(previous, updated Value) {
 	if !sameCollectionType(previous, updated) {
 		return
 	}
+	if previous.Ref == updated.Ref && vm.publishCollection(&updated) {
+		vm.noteSharedMutation(aliasSnapshot{ref: updated.Ref, kind: updated.Kind, typeName: updated.Type}, updated, nil, false)
+		return
+	}
 	vm.collectionMutationSeq++
 	vm.recordCollectionMutation(updated.Ref, updated)
 	vm.propagateValueMutationToScope(vm.Globals, previous, updated)
@@ -386,6 +411,10 @@ func (vm *VM) propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previo
 	switch updated.Kind {
 	case ValueList, ValueSet, ValueMap:
 	default:
+		return
+	}
+	if previous.ref == updated.Ref && vm.publishCollection(&updated) {
+		vm.noteSharedMutation(previous, updated, delta, insertion != nil)
 		return
 	}
 	vm.collectionMutationSeq++
@@ -412,6 +441,31 @@ func (vm *VM) propagateCollectionMutationFromSnapshotWithStaticIndexDelta(previo
 				vm.rowAliases = rows
 			}
 		}
+		// Every holder has this content now. A collection known to be local was only
+		// looked for among the variables, so it stays without an owner. So does one
+		// whose elements were written while a cache holds it too.
+		if c := updated.Coll.root(); c == nil || !c.cached {
+			vm.ownCollection(&updated)
+		}
+	}
+}
+
+// noteSharedMutation follows a change every holder already sees. What is left
+// is what the VM remembers about which values contain which.
+func (vm *VM) noteSharedMutation(previous aliasSnapshot, updated Value, delta *staticAliasIndexDelta, scalar bool) {
+	vm.finishMapPutParentContainment(delta)
+	if scalar {
+		vm.followFixedSearchResults(updated)
+		return
+	}
+	seqBefore := vm.aliasContainmentMutationSeq
+	vm.recordCollectionMutation(updated.Ref, updated)
+	vm.noteListMutationEpoch(previous, updated, seqBefore)
+	if vm.staticValueRefs == nil || vm.staticValueRefFields == nil || vm.localOnlyAlias(previous) {
+		return
+	}
+	if index := vm.staticRefIndex(); index.known(updated.Ref) {
+		vm.propagateAliasSnapshotToStaticsAfterWriteback(previous, updated, delta, nil)
 	}
 }
 func (vm *VM) rememberLocalOnlyCollection(value Value) {
@@ -478,11 +532,11 @@ func (backing insertionBacking) matchesInsertion(value Value) bool {
 	}
 	switch value.Kind {
 	case ValueList:
-		return sameSliceBacking(backing.items, value.List)
+		return sameSliceBacking(backing.items, value.Coll.GetList())
 	case ValueSet:
-		return sameSliceBacking(backing.items, value.Set) && sameSliceBacking(backing.setInsertionHashes, value.setInsertionHashes)
+		return sameSliceBacking(backing.items, value.Coll.GetSet()) && sameSliceBacking(backing.setInsertionHashes, value.Coll.getHashes())
 	case ValueMap:
-		return sameMapBacking(backing.fieldsOrMap, value.Map) && sameMapBacking(backing.mapKeys, value.MapKeys) && sameSliceBacking(backing.mapOrder, value.MapOrder)
+		return sameMapBacking(backing.fieldsOrMap, value.Coll.GetMap()) && sameMapBacking(backing.mapKeys, value.Coll.GetMapKeys()) && sameSliceBacking(backing.mapOrder, value.Coll.GetMapOrder())
 	default:
 		return false
 	}
@@ -507,23 +561,23 @@ func (vm *VM) markCollectionRefsEscapedSince(previous, value Value) {
 		// Non-container values without references and children retained at the same
 		// slot cannot add to the traversal set. Acquire one only when needed.
 		first := 0
-		if n := len(previous.List); n > 0 && n <= len(value.List) && &previous.List[0] == &value.List[0] {
+		if n := len(previous.Coll.GetList()); n > 0 && n <= len(value.Coll.GetList()) && &previous.Coll.GetList()[0] == &value.Coll.GetList()[0] {
 			// One backing array: an append kept every earlier slot, and List.add and
 			// List.set mark each stored element when they store it. Only the tail is new.
 			first = n
 		}
-		for ; first < len(value.List); first++ {
-			child := &value.List[first]
+		for ; first < len(value.Coll.GetList()); first++ {
+			child := &value.Coll.GetList()[first]
 			if child.Ref == 0 {
 				if child.Kind != ValueObject && !mutableCollectionKind(child.Kind) {
 					continue
 				}
-			} else if first < len(previous.List) && previous.List[first].Ref == child.Ref && previous.List[first].Kind == child.Kind {
+			} else if first < len(previous.Coll.GetList()) && previous.Coll.GetList()[first].Ref == child.Ref && previous.Coll.GetList()[first].Kind == child.Kind {
 				continue
 			}
 			break
 		}
-		if first == len(value.List) {
+		if first == len(value.Coll.GetList()) {
 			return
 		}
 		seenPtr := aliasRefSetPool.Get().(*map[uint64]bool)
@@ -531,9 +585,9 @@ func (vm *VM) markCollectionRefsEscapedSince(previous, value Value) {
 		clear(seen)
 		defer aliasRefSetPool.Put(seenPtr)
 		seen[value.Ref] = true
-		for i := first; i < len(value.List); i++ {
-			child := value.List[i]
-			if i < len(previous.List) && sameEscapedCollectionElement(previous.List[i], child) {
+		for i := first; i < len(value.Coll.GetList()); i++ {
+			child := value.Coll.GetList()[i]
+			if i < len(previous.Coll.GetList()) && sameEscapedCollectionElement(previous.Coll.GetList()[i], child) {
 				continue
 			}
 			vm.markCollectionRefsEscapedSeen(child, seen)
@@ -547,21 +601,21 @@ func (vm *VM) markCollectionRefsEscapedSince(previous, value Value) {
 	seen[value.Ref] = true
 	switch value.Kind {
 	case ValueSet:
-		for i, child := range value.Set {
-			if i < len(previous.Set) && sameEscapedCollectionElement(previous.Set[i], child) {
+		for i, child := range value.Coll.GetSet() {
+			if i < len(previous.Coll.GetSet()) && sameEscapedCollectionElement(previous.Coll.GetSet()[i], child) {
 				continue
 			}
 			vm.markCollectionRefsEscapedSeen(child, seen)
 		}
 	case ValueMap:
-		for key, child := range value.Map {
-			if stored, ok := previous.Map[key]; ok && sameEscapedCollectionElement(stored, child) {
+		for key, child := range value.Coll.GetMap() {
+			if stored, ok := previous.Coll.GetMap()[key]; ok && sameEscapedCollectionElement(stored, child) {
 				continue
 			}
 			vm.markCollectionRefsEscapedSeen(child, seen)
 		}
-		for key, child := range value.MapKeys {
-			if stored, ok := previous.MapKeys[key]; ok && sameEscapedCollectionElement(stored, child) {
+		for key, child := range value.Coll.GetMapKeys() {
+			if stored, ok := previous.Coll.GetMapKeys()[key]; ok && sameEscapedCollectionElement(stored, child) {
 				continue
 			}
 			vm.markCollectionRefsEscapedSeen(child, seen)
@@ -609,18 +663,18 @@ func (vm *VM) markCollectionRefsEscapedSeen(value Value, seen map[uint64]bool) {
 			vm.markCollectionRefsEscapedSeen(child, seen)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			vm.markCollectionRefsEscapedSeen(child, seen)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			vm.markCollectionRefsEscapedSeen(child, seen)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			vm.markCollectionRefsEscapedSeen(child, seen)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			vm.markCollectionRefsEscapedSeen(child, seen)
 		}
 	}
@@ -783,18 +837,18 @@ func (vm *VM) propagateUpdatedValueAliases(scope map[string]Value, updated Value
 				walk(child, false)
 			}
 		case ValueMap:
-			for _, child := range value.Map {
+			for _, child := range value.Coll.GetMap() {
 				walk(child, false)
 			}
-			for _, child := range value.MapKeys {
+			for _, child := range value.Coll.GetMapKeys() {
 				walk(child, false)
 			}
 		case ValueList:
-			for _, child := range value.List {
+			for _, child := range value.Coll.GetList() {
 				walk(child, false)
 			}
 		case ValueSet:
-			for _, child := range value.Set {
+			for _, child := range value.Coll.GetSet() {
 				walk(child, false)
 			}
 		}
@@ -833,61 +887,42 @@ func cloneValueDetachedPreserveRefs(value Value) Value {
 }
 
 func cloneValueDetachedPreserveRefsSeen(value Value, memo map[uint64]Value) Value {
+	keySet := value.Kind == ValueSet && value.mapKeySetSource != nil
+	if keySet {
+		value = value.currentMapKeySet()
+	}
 	out := value
 	out.detachOptionalCheck()
-	out.primitiveSetState = clonePrimitiveSetState(value.primitiveSetState)
+	out.setPrimitive(clonePrimitiveSetState(value.Coll.getPrimitive()))
+	if keySet {
+		// The copy holds the keys of now. It must not follow the map of the
+		// original.
+		out.mapKeySetSource = nil
+		out.setKeyHashes(nil)
+	}
 	if value.Ref != 0 && cloneDetachedRefKind(value.Kind) {
 		if existing, ok := memo[value.Ref]; ok {
+			if mutableCollectionKind(value.Kind) {
+				// Each holder keeps the type under which it sees the one
+				// collection, whichever holder was copied first.
+				existing.Type, existing.Static, existing.Runtime = value.Type, value.Static, value.Runtime
+			}
 			return existing
 		}
 		out.Ref = newValueRef()
-		out.Fields = nil
-		out.Map = nil
-		out.MapKeys = nil
-		out.MapOrder = nil
-		out.List = nil
-		out.Set = nil
-		out.setInsertionHashes = nil
 		if value.Fields != nil {
 			out.Fields = make(map[string]Value, len(value.Fields))
 		}
-		if value.Map != nil {
-			out.Map = make(map[string]Value, len(value.Map))
-		}
-		if value.MapKeys != nil {
-			out.MapKeys = make(map[string]Value, len(value.MapKeys))
-		}
-		if value.MapOrder != nil {
-			out.MapOrder = append([]string(nil), value.MapOrder...)
-		}
-		if value.List != nil {
-			out.List = make([]Value, len(value.List))
-		}
-		if value.Set != nil {
-			out.Set = make([]Value, len(value.Set))
-			out.setInsertionHashes = cloneSetInsertionHashes(value)
+		out.Coll = out.emptied(value.Coll)
+		if value.Coll.GetSet() == nil {
+			out.setHashes(nil)
 		}
 		memo[value.Ref] = out
 	} else {
 		if value.Fields != nil {
 			out.Fields = make(map[string]Value, len(value.Fields))
 		}
-		if value.Map != nil {
-			out.Map = make(map[string]Value, len(value.Map))
-		}
-		if value.MapKeys != nil {
-			out.MapKeys = make(map[string]Value, len(value.MapKeys))
-		}
-		if value.MapOrder != nil {
-			out.MapOrder = append([]string(nil), value.MapOrder...)
-		}
-		if value.List != nil {
-			out.List = make([]Value, len(value.List))
-		}
-		if value.Set != nil {
-			out.Set = make([]Value, len(value.Set))
-			out.setInsertionHashes = cloneSetInsertionHashes(value)
-		}
+		out.Coll = out.emptied(value.Coll)
 	}
 	if value.Fields != nil {
 		for key, child := range value.Fields {
@@ -897,8 +932,8 @@ func cloneValueDetachedPreserveRefsSeen(value Value, memo map[uint64]Value) Valu
 	// Identity-key encodings must follow the renewed key Ref. Keep all other
 	// encodings (including custom hash buckets/collisions and mutated SObject
 	// keys) as insertion history; recomputing hashes would change membership.
-	rekeyed := make(map[string]string, len(value.MapKeys))
-	for encoded, key := range value.MapKeys {
+	rekeyed := make(map[string]string, len(value.Coll.GetMapKeys()))
+	for encoded, key := range value.Coll.GetMapKeys() {
 		clonedKey := cloneValueDetachedPreserveRefsSeen(key, memo)
 		clonedEncoding := encoded
 		if key.Kind == ValueObject && key.Ref != 0 {
@@ -908,31 +943,31 @@ func cloneValueDetachedPreserveRefsSeen(value Value, memo map[uint64]Value) Valu
 			}
 		}
 		rekeyed[encoded] = clonedEncoding
-		out.MapKeys[clonedEncoding] = clonedKey
+		out.Coll.GetMapKeys()[clonedEncoding] = clonedKey
 	}
-	for encoded, child := range value.Map {
+	for encoded, child := range value.Coll.GetMap() {
 		clonedEncoding := encoded
 		if replacement, ok := rekeyed[encoded]; ok {
 			clonedEncoding = replacement
 		}
-		out.Map[clonedEncoding] = cloneValueDetachedPreserveRefsSeen(child, memo)
+		out.Coll.GetMap()[clonedEncoding] = cloneValueDetachedPreserveRefsSeen(child, memo)
 	}
 	// Mutate the allocated slice so memoized cycles see the same order.
-	for i, encoded := range value.MapOrder {
+	for i, encoded := range value.Coll.GetMapOrder() {
 		if replacement, ok := rekeyed[encoded]; ok {
-			out.MapOrder[i] = replacement
+			out.Coll.GetMapOrder()[i] = replacement
 		}
 	}
-	if value.List != nil {
-		for i, child := range value.List {
-			out.List[i] = cloneValueDetachedPreserveRefsSeen(child, memo)
+	if value.Coll.GetList() != nil {
+		for i, child := range value.Coll.GetList() {
+			out.Coll.GetList()[i] = cloneValueDetachedPreserveRefsSeen(child, memo)
 		}
 	}
 	// Set history tracks numeric/custom hashes, never identity Refs. Preserve
 	// those insertion-time hashes alongside the cloned elements.
-	if value.Set != nil {
-		for i, child := range value.Set {
-			out.Set[i] = cloneValueDetachedPreserveRefsSeen(child, memo)
+	if value.Coll.GetSet() != nil {
+		for i, child := range value.Coll.GetSet() {
+			out.Coll.GetSet()[i] = cloneValueDetachedPreserveRefsSeen(child, memo)
 		}
 	}
 	bindPrimitiveSetCloneState(value, &out)
@@ -998,19 +1033,24 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.mapEntriesShared == after.mapEntriesShared &&
 		before.fieldsShared == after.fieldsShared &&
 		before.globalDescribeEntriesCanonical == after.globalDescribeEntriesCanonical &&
-		before.primitiveSetState == after.primitiveSetState &&
-		sameSliceHeaderBacking(before.setInsertionHashes, after.setInsertionHashes) &&
 		before.mapKeySetSource == after.mapKeySetSource &&
-		before.mapKeySetHashes == after.mapKeySetHashes &&
 		before.nativeListElement == after.nativeListElement &&
 		before.sobjectFieldMapPolicy == after.sobjectFieldMapPolicy &&
 		sameMapIdentity(before.Fields, after.Fields) &&
 		before.optionalChecked == after.optionalChecked &&
-		sameSliceHeaderBacking(before.List, after.List) &&
-		sameSliceHeaderBacking(before.Set, after.Set) &&
-		sameMapIdentity(before.Map, after.Map) &&
-		sameMapIdentity(before.MapKeys, after.MapKeys) &&
-		sameSliceHeaderBacking(before.MapOrder, after.MapOrder)
+		sameContentHeaders(before.Coll.root(), after.Coll.root())
+}
+
+// sameContentHeaders compares every part of two collections by its header and backing.
+func sameContentHeaders(before, after *Coll) bool {
+	return before == after || before.getPrimitive() == after.getPrimitive() &&
+		sameSliceHeaderBacking(before.getHashes(), after.getHashes()) &&
+		before.getKeyHashes() == after.getKeyHashes() &&
+		sameSliceHeaderBacking(before.GetList(), after.GetList()) &&
+		sameSliceHeaderBacking(before.GetSet(), after.GetSet()) &&
+		sameMapIdentity(before.GetMap(), after.GetMap()) &&
+		sameMapIdentity(before.GetMapKeys(), after.GetMapKeys()) &&
+		sameSliceHeaderBacking(before.GetMapOrder(), after.GetMapOrder())
 }
 
 func sameMapIdentity[K comparable, V any](left, right map[K]V) bool {
@@ -1059,7 +1099,7 @@ func cloneValuePreserveRefsSeen(value Value, seen map[uint64]bool) Value {
 func cloneValuePreserveRefsSeenWithObserver(value Value, seen map[uint64]bool, observeRef func(uint64)) Value {
 	out := value
 	out.detachOptionalCheck()
-	out.primitiveSetState = clonePrimitiveSetState(value.primitiveSetState)
+	out.setPrimitive(clonePrimitiveSetState(value.Coll.getPrimitive()))
 	if value.Ref != 0 {
 		if seen[value.Ref] {
 			return out
@@ -1076,32 +1116,25 @@ func cloneValuePreserveRefsSeenWithObserver(value Value, seen map[uint64]bool, o
 			out.Fields[key] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
 		}
 	}
-	if value.Map != nil {
-		out.Map = make(map[string]Value, len(value.Map))
-		for key, child := range value.Map {
-			out.Map[key] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
+	out.Coll = out.emptied(value.Coll)
+	if value.Coll.GetMap() != nil {
+		for key, child := range value.Coll.GetMap() {
+			out.Coll.GetMap()[key] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
 		}
 	}
-	if value.MapKeys != nil {
-		out.MapKeys = make(map[string]Value, len(value.MapKeys))
-		for key, child := range value.MapKeys {
-			out.MapKeys[key] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
+	if value.Coll.GetMapKeys() != nil {
+		for key, child := range value.Coll.GetMapKeys() {
+			out.Coll.GetMapKeys()[key] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
 		}
 	}
-	if value.MapOrder != nil {
-		out.MapOrder = append([]string(nil), value.MapOrder...)
-	}
-	if value.List != nil {
-		out.List = make([]Value, len(value.List))
-		for i, child := range value.List {
-			out.List[i] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
+	if value.Coll.GetList() != nil {
+		for i, child := range value.Coll.GetList() {
+			out.Coll.GetList()[i] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
 		}
 	}
-	if value.Set != nil {
-		out.Set = make([]Value, len(value.Set))
-		out.setInsertionHashes = cloneSetInsertionHashes(value)
-		for i, child := range value.Set {
-			out.Set[i] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
+	if value.Coll.GetSet() != nil {
+		for i, child := range value.Coll.GetSet() {
+			out.Coll.GetSet()[i] = cloneValuePreserveRefsSeenWithObserver(child, seen, observeRef)
 		}
 	}
 	bindPrimitiveSetCloneState(value, &out)
@@ -1286,9 +1319,9 @@ func (vm *VM) propagateScopeAlias(scope map[string]Value, previous aliasSnapshot
 				if direct != nil {
 					handled, changed = direct.replace(value, previous, updated)
 				} else if loop := vm.heapCheck.recordLoop; loop != nil && previous.kind == ValueObject && sameScope(scope, vm.Globals) &&
-					heapRootSigOf(value) == heapRootSigOf(loop.list) && previous.ref == loop.list.List[loop.index].Ref && vm.heapCheck.rowWrite {
+					heapRootSigOf(value) == heapRootSigOf(loop.list) && previous.ref == loop.list.Coll.GetList()[loop.index].Ref && vm.heapCheck.rowWrite {
 					// The disjoint-tree check found exactly one slot for this row.
-					slot := &value.List[loop.index]
+					slot := &value.Coll.GetList()[loop.index]
 					if slot.Static == "" || slot.Static == updated.Static {
 						*slot = updated
 						handled, changed = true, true
@@ -1674,7 +1707,7 @@ func (vm *VM) methodReturnAliasBatchChangedContainersMayBeExternallyShared(calle
 		if len(vm.Globals) > 0 && !sameMapBacking(caller, vm.Globals) && scopeContains(vm.Globals, key) {
 			return true
 		}
-		for _, owner := range vm.scopeStack {
+		for _, owner := range vm.suspendedScopes() {
 			if len(owner) == 0 || sameMapBacking(caller, owner) {
 				continue
 			}
@@ -1782,7 +1815,7 @@ func replaceMethodReturnAliasBatch(value Value, state *methodReturnAliasBatchSta
 		}
 	case ValueMap:
 		var values map[string]Value
-		for mapKey, child := range value.Map {
+		for mapKey, child := range value.Coll.GetMap() {
 			childReplaced, childChangedMask, childSafe := replaceMethodReturnAliasBatch(child, state, recursiveVisits)
 			if !childSafe {
 				safe = false
@@ -1790,7 +1823,7 @@ func replaceMethodReturnAliasBatch(value Value, state *methodReturnAliasBatchSta
 			}
 			if childChangedMask != 0 {
 				if values == nil {
-					values = cloneMethodReturnAliasBatchMap(value.Map)
+					values = cloneMethodReturnAliasBatchMap(value.Coll.GetMap())
 				}
 				values[mapKey] = childReplaced
 				changedMask |= childChangedMask
@@ -1798,7 +1831,7 @@ func replaceMethodReturnAliasBatch(value Value, state *methodReturnAliasBatchSta
 		}
 		var keys map[string]Value
 		if safe {
-			for mapKey, child := range value.MapKeys {
+			for mapKey, child := range value.Coll.GetMapKeys() {
 				childReplaced, childChangedMask, childSafe := replaceMethodReturnAliasBatch(child, state, recursiveVisits)
 				if !childSafe {
 					safe = false
@@ -1806,7 +1839,7 @@ func replaceMethodReturnAliasBatch(value Value, state *methodReturnAliasBatchSta
 				}
 				if childChangedMask != 0 {
 					if keys == nil {
-						keys = cloneMethodReturnAliasBatchMap(value.MapKeys)
+						keys = cloneMethodReturnAliasBatchMap(value.Coll.GetMapKeys())
 					}
 					keys[mapKey] = childReplaced
 					changedMask |= childChangedMask
@@ -1815,15 +1848,15 @@ func replaceMethodReturnAliasBatch(value Value, state *methodReturnAliasBatchSta
 		}
 		if safe && changedMask != 0 {
 			if values != nil {
-				replaced.Map = values
+				replaced.SetMap(values)
 			}
 			if keys != nil {
-				replaced.MapKeys = keys
+				replaced.SetMapKeys(keys)
 			}
 		}
 	case ValueList:
 		var values []Value
-		for i, child := range value.List {
+		for i, child := range value.Coll.GetList() {
 			childReplaced, childChangedMask, childSafe := replaceMethodReturnAliasBatch(child, state, recursiveVisits)
 			if !childSafe {
 				safe = false
@@ -1831,18 +1864,18 @@ func replaceMethodReturnAliasBatch(value Value, state *methodReturnAliasBatchSta
 			}
 			if childChangedMask != 0 {
 				if values == nil {
-					values = append([]Value(nil), value.List...)
+					values = append([]Value(nil), value.Coll.GetList()...)
 				}
 				values[i] = childReplaced
 				changedMask |= childChangedMask
 			}
 		}
 		if safe && changedMask != 0 {
-			replaced.List = values
+			replaced.SetList(values)
 		}
 	case ValueSet:
 		var values []Value
-		for i, child := range value.Set {
+		for i, child := range value.Coll.GetSet() {
 			childReplaced, childChangedMask, childSafe := replaceMethodReturnAliasBatch(child, state, recursiveVisits)
 			if !childSafe {
 				safe = false
@@ -1850,14 +1883,14 @@ func replaceMethodReturnAliasBatch(value Value, state *methodReturnAliasBatchSta
 			}
 			if childChangedMask != 0 {
 				if values == nil {
-					values = append([]Value(nil), value.Set...)
+					values = append([]Value(nil), value.Coll.GetSet()...)
 				}
 				values[i] = childReplaced
 				changedMask |= childChangedMask
 			}
 		}
 		if safe && changedMask != 0 {
-			replaced.Set = values
+			replaced.SetSet(values)
 		}
 	default:
 		safe = false
@@ -1905,13 +1938,13 @@ func sameMethodReturnAliasBatchBacking(left, right Value) bool {
 	case ValueObject:
 		return sameMapBacking(left.Fields, right.Fields)
 	case ValueMap:
-		return sameMapBacking(left.Map, right.Map) &&
-			sameMapBacking(left.MapKeys, right.MapKeys) &&
-			sameSliceBacking(left.MapOrder, right.MapOrder)
+		return sameMapBacking(left.Coll.GetMap(), right.Coll.GetMap()) &&
+			sameMapBacking(left.Coll.GetMapKeys(), right.Coll.GetMapKeys()) &&
+			sameSliceBacking(left.Coll.GetMapOrder(), right.Coll.GetMapOrder())
 	case ValueList:
-		return sameSliceBacking(left.List, right.List)
+		return sameSliceBacking(left.Coll.GetList(), right.Coll.GetList())
 	case ValueSet:
-		return sameSliceBacking(left.Set, right.Set) && sameSetInsertionHistory(left, right)
+		return sameSliceBacking(left.Coll.GetSet(), right.Coll.GetSet()) && sameSetInsertionHistory(left, right)
 	default:
 		return true
 	}
@@ -1922,15 +1955,15 @@ func methodReturnAliasBatchValueWithBacking(value, backing Value) Value {
 	case ValueObject:
 		value.Fields = backing.Fields
 	case ValueMap:
-		value.Map = backing.Map
-		value.MapKeys = backing.MapKeys
-		value.MapOrder = backing.MapOrder
+		value.SetMap(backing.Coll.GetMap())
+		value.SetMapKeys(backing.Coll.GetMapKeys())
+		value.SetMapOrder(backing.Coll.GetMapOrder())
 	case ValueList:
-		value.List = backing.List
+		value.SetList(backing.Coll.GetList())
 	case ValueSet:
-		value.Set = backing.Set
-		value.setInsertionHashes = backing.setInsertionHashes
-		value.primitiveSetState = backing.primitiveSetState
+		value.SetSet(backing.Coll.GetSet())
+		value.setHashes(backing.Coll.getHashes())
+		value.setPrimitive(backing.Coll.getPrimitive())
 	}
 	return value
 }
@@ -2044,13 +2077,13 @@ func sameAliasRuntimeBacking(original, updated Value) bool {
 	case ValueObject:
 		return sameMapBacking(original.Fields, updated.Fields)
 	case ValueMap:
-		return sameMapBacking(original.Map, updated.Map) &&
-			sameMapBacking(original.MapKeys, updated.MapKeys) &&
-			sameSliceBacking(original.MapOrder, updated.MapOrder)
+		return sameMapBacking(original.Coll.GetMap(), updated.Coll.GetMap()) &&
+			sameMapBacking(original.Coll.GetMapKeys(), updated.Coll.GetMapKeys()) &&
+			sameSliceBacking(original.Coll.GetMapOrder(), updated.Coll.GetMapOrder())
 	case ValueList:
-		return sameSliceBacking(original.List, updated.List)
+		return sameSliceBacking(original.Coll.GetList(), updated.Coll.GetList())
 	case ValueSet:
-		return sameSliceBacking(original.Set, updated.Set) && sameSetInsertionHistory(original, updated)
+		return sameSliceBacking(original.Coll.GetSet(), updated.Coll.GetSet()) && sameSetInsertionHistory(original, updated)
 	default:
 		return false
 	}
@@ -2138,8 +2171,8 @@ func valueHasCollectionMutatedSince(value Value, rootRef uint64, mutated map[uin
 				// Comparing shared Set history contents here could rescan a
 				// large Set for every occurrence. Storage identity is enough
 				// for the fast path; different storage can fall back safely.
-				return !sameSliceBacking(previous.items, value.Set) ||
-					!sameSliceBacking(previous.setInsertionHashes, value.setInsertionHashes)
+				return !sameSliceBacking(previous.items, value.Coll.GetSet()) ||
+					!sameSliceBacking(previous.setInsertionHashes, value.Coll.getHashes())
 			}
 			return !previous.matches(value)
 		}
@@ -2158,24 +2191,24 @@ func valueHasCollectionMutatedSince(value Value, rootRef uint64, mutated map[uin
 			}
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if valueHasCollectionMutatedSince(child, rootRef, mutated, since, seen, visits) {
 				return true
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if valueHasCollectionMutatedSince(child, rootRef, mutated, since, seen, visits) {
 				return true
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if valueHasCollectionMutatedSince(child, rootRef, mutated, since, seen, visits) {
 				return true
 			}
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if valueHasCollectionMutatedSince(child, rootRef, mutated, since, seen, visits) {
 				return true
 			}
@@ -2255,24 +2288,24 @@ func collectAliasBackings(value Value, refs map[uint64]aliasRuntimeBacking, visi
 			}
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if collectAliasBackings(child, refs, visits) {
 				return true
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if collectAliasBackings(child, refs, visits) {
 				return true
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if collectAliasBackings(child, refs, visits) {
 				return true
 			}
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if collectAliasBackings(child, refs, visits) {
 				return true
 			}
@@ -2324,24 +2357,24 @@ func valueContainsStaleNestedCollectionAlias(value Value, rootRef uint64, refs m
 			}
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if valueContainsStaleNestedCollectionAlias(child, rootRef, refs, seen, visits) {
 				return true
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if valueContainsStaleNestedCollectionAlias(child, rootRef, refs, seen, visits) {
 				return true
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if valueContainsStaleNestedCollectionAlias(child, rootRef, refs, seen, visits) {
 				return true
 			}
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if valueContainsStaleNestedCollectionAlias(child, rootRef, refs, seen, visits) {
 				return true
 			}
@@ -2369,13 +2402,13 @@ func sameAliasListCollectionViewOnly(original, updated Value) bool {
 	if strings.EqualFold(original.Type, updated.Type) || collectionBase(original.Type) != "List" || collectionBase(updated.Type) != "List" {
 		return false
 	}
-	if len(original.List) != len(updated.List) {
+	if len(original.Coll.GetList()) != len(updated.Coll.GetList()) {
 		return false
 	}
 	// Widening a list parameter changes its type view without changing the
 	// collection. A mutator such as sort can instead replace the backing slice
 	// while keeping its reference and length, and that update must reach callers.
-	return sameSliceBacking(original.List, updated.List)
+	return sameSliceBacking(original.Coll.GetList(), updated.Coll.GetList())
 }
 func sameAliasRuntimeDataWithCallerCollectionView(original, updated Value) bool {
 	if original.Ref == 0 || original.Ref != updated.Ref || original.Kind != updated.Kind {
@@ -2568,7 +2601,8 @@ func (vm *VM) collectAdditionalStaticFieldValueRefsInFieldWithChildHints(value V
 		// No child can carry a ref: the walk below would only index the
 		// collection itself and visit each child once without effect.
 		root := value
-		root.List, root.Set = nil, nil
+		root.SetList(nil)
+		root.SetSet(nil)
 		seenPtr := aliasRefSetPool.Get().(*map[uint64]bool)
 		seen := *seenPtr
 		clear(seen)
@@ -2607,18 +2641,18 @@ func (vm *VM) collectAdditionalStaticFieldValueRefsInFieldWithChildHints(value V
 	}
 	switch value.Kind {
 	case ValueList:
-		for i, child := range value.List {
+		for i, child := range value.Coll.GetList() {
 			addCandidate(child, staticAliasChildHint{Kind: staticAliasChildHintListIndex, Index: i})
 		}
 	case ValueSet:
-		for i, child := range value.Set {
+		for i, child := range value.Coll.GetSet() {
 			addCandidate(child, staticAliasChildHint{Kind: staticAliasChildHintSetIndex, Index: i})
 		}
 	case ValueMap:
-		for key, child := range value.Map {
+		for key, child := range value.Coll.GetMap() {
 			addCandidate(child, staticAliasChildHint{Kind: staticAliasChildHintMapValue, Key: key})
 		}
-		for key, child := range value.MapKeys {
+		for key, child := range value.Coll.GetMapKeys() {
 			addCandidate(child, staticAliasChildHint{Kind: staticAliasChildHintMapKey, Key: key})
 		}
 	default:
@@ -2651,9 +2685,9 @@ func scalarOnlyCollectionChildren(value Value) (int, bool) {
 	var children []Value
 	switch value.Kind {
 	case ValueList:
-		children = value.List
+		children = value.Coll.GetList()
 	case ValueSet:
-		children = value.Set
+		children = value.Coll.GetSet()
 	default:
 		return 0, false
 	}
@@ -2727,18 +2761,18 @@ func (vm *VM) forgetStaticFieldValueRefs(value Value, location staticFieldRef, s
 			vm.forgetStaticFieldValueRefs(child, location, seen)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			vm.forgetStaticFieldValueRefs(child, location, seen)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			vm.forgetStaticFieldValueRefs(child, location, seen)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			vm.forgetStaticFieldValueRefs(child, location, seen)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			vm.forgetStaticFieldValueRefs(child, location, seen)
 		}
 	}
@@ -2786,24 +2820,24 @@ func valueHasRef(value Value, seen map[uint64]bool) bool {
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if valueHasRef(child, seen) {
 				return true
 			}
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if valueHasRef(child, seen) {
 				return true
 			}
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if valueHasRef(child, seen) {
 				return true
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if valueHasRef(child, seen) {
 				return true
 			}
@@ -2947,6 +2981,14 @@ func (vm *VM) aliasContainmentMissCurrent(key aliasContainmentCacheKey, stamped 
 	return true
 }
 
+// followFixedSearchResults keeps the Ids of Test.setFixedSearchResults in step
+// with the list that the test gave.
+func (vm *VM) followFixedSearchResults(list Value) {
+	if list.Ref != 0 && list.Ref == vm.fixedSearchResultsRef && list.Kind == ValueList {
+		vm.fixedSearchResults = append(vm.fixedSearchResults[:0:0], list.Coll.GetList()...)
+	}
+}
+
 func (vm *VM) recordCollectionMutation(ref uint64, updated ...Value) {
 	if vm == nil {
 		return
@@ -2958,8 +3000,8 @@ func (vm *VM) recordCollectionMutation(ref uint64, updated ...Value) {
 		return
 	}
 	vm.rememberCollectionMutationRef(ref)
-	if ref == vm.fixedSearchResultsRef && len(updated) > 0 && updated[0].Kind == ValueList {
-		vm.fixedSearchResults = append(vm.fixedSearchResults[:0:0], updated[0].List...)
+	if len(updated) > 0 {
+		vm.followFixedSearchResults(updated[0])
 	}
 	recorder := vm.perfRecorder
 	if recorder != nil {
@@ -3054,14 +3096,14 @@ func (vm *VM) valueContainsAliasRefCached(value Value, previous aliasSnapshot, s
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if vm.valueContainsAliasRefCached(child, previous, seen) {
 				found = true
 				break
 			}
 		}
 		if !found {
-			for _, child := range value.MapKeys {
+			for _, child := range value.Coll.GetMapKeys() {
 				if vm.valueContainsAliasRefCached(child, previous, seen) {
 					found = true
 					break
@@ -3069,14 +3111,14 @@ func (vm *VM) valueContainsAliasRefCached(value Value, previous aliasSnapshot, s
 			}
 		}
 	case ValueList:
-		for _, child := range value.List[scalarAliasPrefixLength(value.List, previous):] {
+		for _, child := range value.Coll.GetList()[scalarAliasPrefixLength(value.Coll.GetList(), previous):] {
 			if vm.valueContainsAliasRefCached(child, previous, seen) {
 				found = true
 				break
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set[scalarAliasPrefixLength(value.Set, previous):] {
+		for _, child := range value.Coll.GetSet()[scalarAliasPrefixLength(value.Coll.GetSet(), previous):] {
 			if vm.valueContainsAliasRefCached(child, previous, seen) {
 				found = true
 				break
@@ -3150,14 +3192,14 @@ func (vm *VM) valueContainsAliasRefCachedWithProbe(value Value, previous aliasSn
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if vm.valueContainsAliasRefCachedWithProbe(child, previous, seen, probe) {
 				found = true
 				break
 			}
 		}
 		if !found {
-			for _, child := range value.MapKeys {
+			for _, child := range value.Coll.GetMapKeys() {
 				if vm.valueContainsAliasRefCachedWithProbe(child, previous, seen, probe) {
 					found = true
 					break
@@ -3165,14 +3207,14 @@ func (vm *VM) valueContainsAliasRefCachedWithProbe(value Value, previous aliasSn
 			}
 		}
 	case ValueList:
-		for _, child := range value.List[scalarAliasPrefixLength(value.List, previous):] {
+		for _, child := range value.Coll.GetList()[scalarAliasPrefixLength(value.Coll.GetList(), previous):] {
 			if vm.valueContainsAliasRefCachedWithProbe(child, previous, seen, probe) {
 				found = true
 				break
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set[scalarAliasPrefixLength(value.Set, previous):] {
+		for _, child := range value.Coll.GetSet()[scalarAliasPrefixLength(value.Coll.GetSet(), previous):] {
 			if vm.valueContainsAliasRefCachedWithProbe(child, previous, seen, probe) {
 				found = true
 				break
@@ -3218,11 +3260,11 @@ func (vm *VM) rememberAliasContainmentMiss(key aliasContainmentCacheKey) {
 func cacheableAliasContainmentValue(value Value) bool {
 	switch value.Kind {
 	case ValueList:
-		return len(value.List) > aliasContainmentCacheMinEntries
+		return len(value.Coll.GetList()) > aliasContainmentCacheMinEntries
 	case ValueSet:
-		return len(value.Set) > aliasContainmentCacheMinEntries
+		return len(value.Coll.GetSet()) > aliasContainmentCacheMinEntries
 	case ValueMap:
-		return len(value.Map)+len(value.MapKeys) > aliasContainmentCacheMinEntries
+		return len(value.Coll.GetMap())+len(value.Coll.GetMapKeys()) > aliasContainmentCacheMinEntries
 	default:
 		return false
 	}
@@ -3241,18 +3283,18 @@ func collectValueRefs(value Value, refs, seen map[uint64]bool) {
 			collectValueRefs(child, refs, seen)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			collectValueRefs(child, refs, seen)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			collectValueRefs(child, refs, seen)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			collectValueRefs(child, refs, seen)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			collectValueRefs(child, refs, seen)
 		}
 	}
@@ -3271,18 +3313,18 @@ func collectValueRefsInto(value Value, index *staticRefIdx, seen map[uint64]bool
 			collectValueRefsInto(child, index, seen)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			collectValueRefsInto(child, index, seen)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			collectValueRefsInto(child, index, seen)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			collectValueRefsInto(child, index, seen)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			collectValueRefsInto(child, index, seen)
 		}
 	}
@@ -3311,18 +3353,18 @@ func collectStaticFieldValueRefsIdx(value Value, index *staticRefIdx, location s
 			collectStaticFieldValueRefsIdx(child, index, location, seen, visits)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			collectStaticFieldValueRefsIdx(child, index, location, seen, visits)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			collectStaticFieldValueRefsIdx(child, index, location, seen, visits)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			collectStaticFieldValueRefsIdx(child, index, location, seen, visits)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			collectStaticFieldValueRefsIdx(child, index, location, seen, visits)
 		}
 	}
@@ -3360,18 +3402,18 @@ func collectAdditionalStaticFieldValueRefsWithVisits(value Value, index *staticR
 			collectAdditionalStaticFieldValueRefsWithVisits(child, index, location, seen, false, visits, record)
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			collectAdditionalStaticFieldValueRefsWithVisits(child, index, location, seen, false, visits, record)
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			collectAdditionalStaticFieldValueRefsWithVisits(child, index, location, seen, false, visits, record)
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			collectAdditionalStaticFieldValueRefsWithVisits(child, index, location, seen, false, visits, record)
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			collectAdditionalStaticFieldValueRefsWithVisits(child, index, location, seen, false, visits, record)
 		}
 	}
@@ -3583,18 +3625,18 @@ func (vm *VM) staticAliasDirectChildIndex(value Value, location staticFieldRef) 
 			add(child, staticAliasChildHint{Kind: staticAliasChildHintObjectField, Name: name})
 		}
 	case ValueMap:
-		for key, child := range value.Map {
+		for key, child := range value.Coll.GetMap() {
 			add(child, staticAliasChildHint{Kind: staticAliasChildHintMapValue, Key: key})
 		}
-		for key, child := range value.MapKeys {
+		for key, child := range value.Coll.GetMapKeys() {
 			add(child, staticAliasChildHint{Kind: staticAliasChildHintMapKey, Key: key})
 		}
 	case ValueList:
-		for i, child := range value.List {
+		for i, child := range value.Coll.GetList() {
 			add(child, staticAliasChildHint{Kind: staticAliasChildHintListIndex, Index: i})
 		}
 	case ValueSet:
-		for i, child := range value.Set {
+		for i, child := range value.Coll.GetSet() {
 			add(child, staticAliasChildHint{Kind: staticAliasChildHintSetIndex, Index: i})
 		}
 	default:
@@ -3612,7 +3654,7 @@ func staticAliasDirectChildCount(value Value) int {
 	case ValueObject:
 		return len(value.Fields)
 	case ValueMap:
-		childCount := len(value.Map) + len(value.MapKeys)
+		childCount := len(value.Coll.GetMap()) + len(value.Coll.GetMapKeys())
 		if childCount < staticAliasDirectMapChildIndexMinChildren {
 			return 0
 		}
@@ -3620,15 +3662,15 @@ func staticAliasDirectChildCount(value Value) int {
 	case ValueList:
 		// A growing static list (for example a log-entry buffer) otherwise deep-walks
 		// every element on the first mutation of each appended child: O(N^2).
-		if len(value.List) < staticAliasDirectListChildIndexMinChildren {
+		if len(value.Coll.GetList()) < staticAliasDirectListChildIndexMinChildren {
 			return 0
 		}
-		return len(value.List)
+		return len(value.Coll.GetList())
 	case ValueSet:
-		if len(value.Set) < staticAliasDirectListChildIndexMinChildren {
+		if len(value.Coll.GetSet()) < staticAliasDirectListChildIndexMinChildren {
 			return 0
 		}
-		return len(value.Set)
+		return len(value.Coll.GetSet())
 	default:
 		return 0
 	}
@@ -3749,27 +3791,27 @@ func staticAliasChildHintValue(value Value, hint staticAliasChildHint) (Value, b
 		child, ok := value.Fields[hint.Name]
 		return child, ok
 	case staticAliasChildHintMapValue:
-		if value.Kind != ValueMap || value.Map == nil {
+		if value.Kind != ValueMap || value.Coll.GetMap() == nil {
 			return Value{}, false
 		}
-		child, ok := value.Map[hint.Key]
+		child, ok := value.Coll.GetMap()[hint.Key]
 		return child, ok
 	case staticAliasChildHintMapKey:
-		if value.Kind != ValueMap || value.MapKeys == nil {
+		if value.Kind != ValueMap || value.Coll.GetMapKeys() == nil {
 			return Value{}, false
 		}
-		child, ok := value.MapKeys[hint.Key]
+		child, ok := value.Coll.GetMapKeys()[hint.Key]
 		return child, ok
 	case staticAliasChildHintListIndex:
-		if value.Kind != ValueList || hint.Index < 0 || hint.Index >= len(value.List) {
+		if value.Kind != ValueList || hint.Index < 0 || hint.Index >= len(value.Coll.GetList()) {
 			return Value{}, false
 		}
-		return value.List[hint.Index], true
+		return value.Coll.GetList()[hint.Index], true
 	case staticAliasChildHintSetIndex:
-		if value.Kind != ValueSet || hint.Index < 0 || hint.Index >= len(value.Set) {
+		if value.Kind != ValueSet || hint.Index < 0 || hint.Index >= len(value.Coll.GetSet()) {
 			return Value{}, false
 		}
-		return value.Set[hint.Index], true
+		return value.Coll.GetSet()[hint.Index], true
 	default:
 		return Value{}, false
 	}
@@ -3783,21 +3825,21 @@ func replaceStaticAliasChildHintValue(value Value, hint staticAliasChildHint, ch
 			value.Fields[hint.Name] = child
 		}
 	case staticAliasChildHintMapValue:
-		if value.Map != nil {
+		if value.Coll.GetMap() != nil {
 			value.detachSharedEntries()
-			value.Map[hint.Key] = child
+			value.Coll.GetMap()[hint.Key] = child
 		}
 	case staticAliasChildHintMapKey:
-		if value.MapKeys != nil {
-			value.MapKeys[hint.Key] = child
+		if value.Coll.GetMapKeys() != nil {
+			value.Coll.GetMapKeys()[hint.Key] = child
 		}
 	case staticAliasChildHintListIndex:
-		if hint.Index >= 0 && hint.Index < len(value.List) {
-			value.List[hint.Index] = child
+		if hint.Index >= 0 && hint.Index < len(value.Coll.GetList()) {
+			value.Coll.GetList()[hint.Index] = child
 		}
 	case staticAliasChildHintSetIndex:
-		if hint.Index >= 0 && hint.Index < len(value.Set) {
-			value.Set[hint.Index] = child
+		if hint.Index >= 0 && hint.Index < len(value.Coll.GetSet()) {
+			value.Coll.GetSet()[hint.Index] = child
 		}
 	}
 	return value
@@ -3832,48 +3874,48 @@ func replaceAliasSnapshotWithStaticChildHint(value Value, previous aliasSnapshot
 			}
 		}
 	case ValueMap:
-		for key, child := range value.Map {
+		for key, child := range value.Coll.GetMap() {
 			if valueCannotContainAliasRef(child, previous.ref, previous.kind) {
 				continue
 			}
 			replaced, childChanged := replaceValueAliasRef(child, previous, updated, seen)
 			if childChanged {
 				value.detachSharedEntries()
-				value.Map[key] = replaced
+				value.Coll.GetMap()[key] = replaced
 				recordHint(staticAliasChildHint{Kind: staticAliasChildHintMapValue, Key: key})
 			}
 		}
 		if !mapKeyTypeCannotContainAlias(value.Type, previous) {
-			for key, child := range value.MapKeys {
+			for key, child := range value.Coll.GetMapKeys() {
 				if valueCannotContainAliasRef(child, previous.ref, previous.kind) {
 					continue
 				}
 				replaced, childChanged := replaceValueAliasRef(child, previous, updated, seen)
 				if childChanged {
-					value.MapKeys[key] = replaced
+					value.Coll.GetMapKeys()[key] = replaced
 					recordHint(staticAliasChildHint{Kind: staticAliasChildHintMapKey, Key: key})
 				}
 			}
 		}
 	case ValueList:
-		if listCannotContainAliasRef(value.List, previous.ref, previous.kind) {
+		if listCannotContainAliasRef(value.Coll.GetList(), previous.ref, previous.kind) {
 			return value, false, staticAliasChildHint{}, false
 		}
-		for i, child := range value.List {
+		for i, child := range value.Coll.GetList() {
 			replaced, childChanged := replaceValueAliasRef(child, previous, updated, seen)
 			if childChanged {
-				value.List[i] = replaced
+				value.Coll.GetList()[i] = replaced
 				recordHint(staticAliasChildHint{Kind: staticAliasChildHintListIndex, Index: i})
 			}
 		}
 	case ValueSet:
-		if listCannotContainAliasRef(value.Set, previous.ref, previous.kind) {
+		if listCannotContainAliasRef(value.Coll.GetSet(), previous.ref, previous.kind) {
 			return value, false, staticAliasChildHint{}, false
 		}
-		for i, child := range value.Set {
+		for i, child := range value.Coll.GetSet() {
 			replaced, childChanged := replaceValueAliasRef(child, previous, updated, seen)
 			if childChanged {
-				value.Set[i] = replaced
+				value.Coll.GetSet()[i] = replaced
 				recordHint(staticAliasChildHint{Kind: staticAliasChildHintSetIndex, Index: i})
 			}
 		}
@@ -3899,11 +3941,11 @@ func sameStaticCollectionRefSurface(previous, value Value) bool {
 	}
 	switch value.Kind {
 	case ValueList:
-		if len(previous.List) != len(value.List) {
+		if len(previous.Coll.GetList()) != len(value.Coll.GetList()) {
 			return false
 		}
-		for i := range value.List {
-			if !sameAliasRefKind(previous.List[i], value.List[i]) {
+		for i := range value.Coll.GetList() {
+			if !sameAliasRefKind(previous.Coll.GetList()[i], value.Coll.GetList()[i]) {
 				return false
 			}
 		}
@@ -3912,24 +3954,24 @@ func sameStaticCollectionRefSurface(previous, value Value) bool {
 		if !sameSetInsertionHistory(previous, value) {
 			return false
 		}
-		for i := range value.Set {
-			if !sameAliasRefKind(previous.Set[i], value.Set[i]) {
+		for i := range value.Coll.GetSet() {
+			if !sameAliasRefKind(previous.Coll.GetSet()[i], value.Coll.GetSet()[i]) {
 				return false
 			}
 		}
 		return true
 	case ValueMap:
-		if len(previous.Map) != len(value.Map) || len(previous.MapKeys) != len(value.MapKeys) {
+		if len(previous.Coll.GetMap()) != len(value.Coll.GetMap()) || len(previous.Coll.GetMapKeys()) != len(value.Coll.GetMapKeys()) {
 			return false
 		}
-		for key, child := range value.Map {
-			previousChild, ok := previous.Map[key]
+		for key, child := range value.Coll.GetMap() {
+			previousChild, ok := previous.Coll.GetMap()[key]
 			if !ok || !sameAliasRefKind(previousChild, child) {
 				return false
 			}
 		}
-		for key, child := range value.MapKeys {
-			previousChild, ok := previous.MapKeys[key]
+		for key, child := range value.Coll.GetMapKeys() {
+			previousChild, ok := previous.Coll.GetMapKeys()[key]
 			if !ok || !sameAliasRefKind(previousChild, child) {
 				return false
 			}
@@ -4021,51 +4063,51 @@ func replaceValueAliasRefWithMissCache(vm *VM, value Value, previous aliasSnapsh
 			}
 		}
 	case ValueMap:
-		for key, child := range value.Map {
+		for key, child := range value.Coll.GetMap() {
 			if vm.valueCannotContainAliasRef(child, previous.ref, previous.kind) {
 				continue
 			}
 			replaced, childChanged := replaceValueAliasRefWithMissCache(vm, child, previous, updated, seen, useMissCache)
 			if childChanged {
 				value.detachSharedEntries()
-				value.Map[key] = replaced
+				value.Coll.GetMap()[key] = replaced
 				changed = true
 			}
 		}
 		if mapKeyTypeCannotContainAlias(value.Type, previous) {
 			return value, changed
 		}
-		for key, child := range value.MapKeys {
+		for key, child := range value.Coll.GetMapKeys() {
 			if vm.valueCannotContainAliasRef(child, previous.ref, previous.kind) {
 				continue
 			}
 			replaced, childChanged := replaceValueAliasRefWithMissCache(vm, child, previous, updated, seen, useMissCache)
 			if childChanged {
-				value.MapKeys[key] = replaced
+				value.Coll.GetMapKeys()[key] = replaced
 				changed = true
 			}
 		}
 	case ValueList:
-		if vm.listCannotContainAliasRef(value.List, previous.ref, previous.kind) {
+		if vm.listCannotContainAliasRef(value.Coll.GetList(), previous.ref, previous.kind) {
 			return value, false
 		}
-		for i := scalarAliasPrefixLength(value.List, previous); i < len(value.List); i++ {
-			child := value.List[i]
+		for i := scalarAliasPrefixLength(value.Coll.GetList(), previous); i < len(value.Coll.GetList()); i++ {
+			child := value.Coll.GetList()[i]
 			replaced, childChanged := replaceValueAliasRefWithMissCache(vm, child, previous, updated, seen, useMissCache)
 			if childChanged {
-				value.List[i] = replaced
+				value.Coll.GetList()[i] = replaced
 				changed = true
 			}
 		}
 	case ValueSet:
-		if vm.listCannotContainAliasRef(value.Set, previous.ref, previous.kind) {
+		if vm.listCannotContainAliasRef(value.Coll.GetSet(), previous.ref, previous.kind) {
 			return value, false
 		}
-		for i := scalarAliasPrefixLength(value.Set, previous); i < len(value.Set); i++ {
-			child := value.Set[i]
+		for i := scalarAliasPrefixLength(value.Coll.GetSet(), previous); i < len(value.Coll.GetSet()); i++ {
+			child := value.Coll.GetSet()[i]
 			replaced, childChanged := replaceValueAliasRefWithMissCache(vm, child, previous, updated, seen, useMissCache)
 			if childChanged {
-				value.Set[i] = replaced
+				value.Coll.GetSet()[i] = replaced
 				changed = true
 			}
 		}
@@ -4106,7 +4148,7 @@ func (vm *VM) valueContainsAliasRef(value Value, previousRef uint64, previousKin
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if vm.valueCannotContainAliasRef(child, previousRef, previousKind) {
 				continue
 			}
@@ -4117,7 +4159,7 @@ func (vm *VM) valueContainsAliasRef(value Value, previousRef uint64, previousKin
 		if mapKeyTypeCannotContainAlias(value.Type, aliasSnapshot{ref: previousRef, kind: previousKind}) {
 			return false
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if vm.valueCannotContainAliasRef(child, previousRef, previousKind) {
 				continue
 			}
@@ -4126,19 +4168,19 @@ func (vm *VM) valueContainsAliasRef(value Value, previousRef uint64, previousKin
 			}
 		}
 	case ValueList:
-		if vm.listCannotContainAliasRef(value.List, previousRef, previousKind) {
+		if vm.listCannotContainAliasRef(value.Coll.GetList(), previousRef, previousKind) {
 			return false
 		}
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if vm.valueContainsAliasRef(child, previousRef, previousKind, seen) {
 				return true
 			}
 		}
 	case ValueSet:
-		if vm.listCannotContainAliasRef(value.Set, previousRef, previousKind) {
+		if vm.listCannotContainAliasRef(value.Coll.GetSet(), previousRef, previousKind) {
 			return false
 		}
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if vm.valueContainsAliasRef(child, previousRef, previousKind, seen) {
 				return true
 			}
@@ -4204,15 +4246,15 @@ func mapCannotContainObjectRef(value Value, previousRef uint64) bool {
 	return mapCannotContainAliasRef(value, previousRef, ValueObject)
 }
 func mapCannotContainAliasRef(value Value, previousRef uint64, previousKind ValueKind) bool {
-	if previousRef == 0 || len(value.Map)+len(value.MapKeys) == 0 {
+	if previousRef == 0 || len(value.Coll.GetMap())+len(value.Coll.GetMapKeys()) == 0 {
 		return false
 	}
-	for _, child := range value.Map {
+	for _, child := range value.Coll.GetMap() {
 		if !valueCannotContainAliasRef(child, previousRef, previousKind) {
 			return false
 		}
 	}
-	for _, child := range value.MapKeys {
+	for _, child := range value.Coll.GetMapKeys() {
 		if !valueCannotContainAliasRef(child, previousRef, previousKind) {
 			return false
 		}
@@ -4383,11 +4425,11 @@ func valueCannotContainAliasRef(value Value, previousRef uint64, previousKind Va
 	case ValueObject:
 		return value.Ref != previousRef && (len(value.Fields) == 0 || platformTokenReader(value))
 	case ValueList:
-		return value.Ref != previousRef && len(value.List) == 0
+		return value.Ref != previousRef && len(value.Coll.GetList()) == 0
 	case ValueSet:
-		return value.Ref != previousRef && len(value.Set) == 0
+		return value.Ref != previousRef && len(value.Coll.GetSet()) == 0
 	case ValueMap:
-		return value.Ref != previousRef && len(value.Map)+len(value.MapKeys) == 0
+		return value.Ref != previousRef && len(value.Coll.GetMap())+len(value.Coll.GetMapKeys()) == 0
 	default:
 		return false
 	}
@@ -4566,23 +4608,23 @@ func sameAliasContent(left, right Value, seen map[[2]uint64]bool) bool {
 		}
 		return true
 	case ValueList:
-		if len(left.List) != len(right.List) {
+		if len(left.Coll.GetList()) != len(right.Coll.GetList()) {
 			return false
 		}
-		for i := range left.List {
-			if !sameAliasContent(left.List[i], right.List[i], seen) {
+		for i := range left.Coll.GetList() {
+			if !sameAliasContent(left.Coll.GetList()[i], right.Coll.GetList()[i], seen) {
 				return false
 			}
 		}
 		return true
 	case ValueSet:
-		if len(left.Set) != len(right.Set) {
+		if len(left.Coll.GetSet()) != len(right.Coll.GetSet()) {
 			return false
 		}
-		matched := make([]bool, len(right.Set))
-		for index, leftValue := range left.Set {
+		matched := make([]bool, len(right.Coll.GetSet()))
+		for index, leftValue := range left.Coll.GetSet() {
 			match := -1
-			for i, rightValue := range right.Set {
+			for i, rightValue := range right.Coll.GetSet() {
 				if !matched[i] && left.setInsertionHashAt(index) == right.setInsertionHashAt(i) && sameAliasContent(leftValue, rightValue, seen) {
 					match = i
 					break
@@ -4595,17 +4637,17 @@ func sameAliasContent(left, right Value, seen map[[2]uint64]bool) bool {
 		}
 		return true
 	case ValueMap:
-		if len(left.Map) != len(right.Map) || len(left.MapKeys) != len(right.MapKeys) {
+		if len(left.Coll.GetMap()) != len(right.Coll.GetMap()) || len(left.Coll.GetMapKeys()) != len(right.Coll.GetMapKeys()) {
 			return false
 		}
-		for key, leftValue := range left.Map {
-			rightValue, ok := right.Map[key]
+		for key, leftValue := range left.Coll.GetMap() {
+			rightValue, ok := right.Coll.GetMap()[key]
 			if !ok || !sameAliasContent(leftValue, rightValue, seen) {
 				return false
 			}
 		}
-		for key, leftValue := range left.MapKeys {
-			rightValue, ok := right.MapKeys[key]
+		for key, leftValue := range left.Coll.GetMapKeys() {
+			rightValue, ok := right.Coll.GetMapKeys()[key]
 			if !ok || !sameAliasContent(leftValue, rightValue, seen) {
 				return false
 			}
@@ -4650,23 +4692,23 @@ func sameAliasRuntimeContent(left, right Value, seen map[[2]uint64]bool) bool {
 		}
 		return true
 	case ValueList:
-		if len(left.List) != len(right.List) {
+		if len(left.Coll.GetList()) != len(right.Coll.GetList()) {
 			return false
 		}
-		for i := range left.List {
-			if !sameAliasRuntimeContent(left.List[i], right.List[i], seen) {
+		for i := range left.Coll.GetList() {
+			if !sameAliasRuntimeContent(left.Coll.GetList()[i], right.Coll.GetList()[i], seen) {
 				return false
 			}
 		}
 		return true
 	case ValueSet:
-		if len(left.Set) != len(right.Set) {
+		if len(left.Coll.GetSet()) != len(right.Coll.GetSet()) {
 			return false
 		}
-		matched := make([]bool, len(right.Set))
-		for index, leftValue := range left.Set {
+		matched := make([]bool, len(right.Coll.GetSet()))
+		for index, leftValue := range left.Coll.GetSet() {
 			match := -1
-			for i, rightValue := range right.Set {
+			for i, rightValue := range right.Coll.GetSet() {
 				if !matched[i] && left.setInsertionHashAt(index) == right.setInsertionHashAt(i) && sameAliasRuntimeContent(leftValue, rightValue, seen) {
 					match = i
 					break
@@ -4679,23 +4721,23 @@ func sameAliasRuntimeContent(left, right Value, seen map[[2]uint64]bool) bool {
 		}
 		return true
 	case ValueMap:
-		if len(left.Map) != len(right.Map) || len(left.MapKeys) != len(right.MapKeys) || len(left.MapOrder) != len(right.MapOrder) {
+		if len(left.Coll.GetMap()) != len(right.Coll.GetMap()) || len(left.Coll.GetMapKeys()) != len(right.Coll.GetMapKeys()) || len(left.Coll.GetMapOrder()) != len(right.Coll.GetMapOrder()) {
 			return false
 		}
-		for key, leftValue := range left.Map {
-			rightValue, ok := right.Map[key]
+		for key, leftValue := range left.Coll.GetMap() {
+			rightValue, ok := right.Coll.GetMap()[key]
 			if !ok || !sameAliasRuntimeContent(leftValue, rightValue, seen) {
 				return false
 			}
 		}
-		for key, leftValue := range left.MapKeys {
-			rightValue, ok := right.MapKeys[key]
+		for key, leftValue := range left.Coll.GetMapKeys() {
+			rightValue, ok := right.Coll.GetMapKeys()[key]
 			if !ok || !sameAliasRuntimeContent(leftValue, rightValue, seen) {
 				return false
 			}
 		}
-		for i := range left.MapOrder {
-			if left.MapOrder[i] != right.MapOrder[i] {
+		for i := range left.Coll.GetMapOrder() {
+			if left.Coll.GetMapOrder()[i] != right.Coll.GetMapOrder()[i] {
 				return false
 			}
 		}
@@ -4725,24 +4767,24 @@ func valueHasNestedAliasRef(value Value, rootRef uint64, seen map[uint64]bool) b
 			}
 		}
 	case ValueList:
-		for _, child := range value.List {
+		for _, child := range value.Coll.GetList() {
 			if valueHasNestedAliasRef(child, rootRef, seen) {
 				return true
 			}
 		}
 	case ValueSet:
-		for _, child := range value.Set {
+		for _, child := range value.Coll.GetSet() {
 			if valueHasNestedAliasRef(child, rootRef, seen) {
 				return true
 			}
 		}
 	case ValueMap:
-		for _, child := range value.Map {
+		for _, child := range value.Coll.GetMap() {
 			if valueHasNestedAliasRef(child, rootRef, seen) {
 				return true
 			}
 		}
-		for _, child := range value.MapKeys {
+		for _, child := range value.Coll.GetMapKeys() {
 			if valueHasNestedAliasRef(child, rootRef, seen) {
 				return true
 			}
@@ -4844,10 +4886,11 @@ func (vm *VM) scanStaticFieldValueByRef(ref uint64) (Value, bool) {
 	return Null, false
 }
 func (vm *VM) liveScopes() []map[string]Value {
-	scopes := make([]map[string]Value, 0, len(vm.scopeStack)+1)
+	waiting := vm.suspendedScopes()
+	scopes := make([]map[string]Value, 0, len(waiting)+1)
 	scopes = append(scopes, vm.Globals)
-	for i := len(vm.scopeStack) - 1; i >= 0; i-- {
-		scopes = append(scopes, vm.scopeStack[i])
+	for i := len(waiting) - 1; i >= 0; i-- {
+		scopes = append(scopes, waiting[i])
 	}
 	return scopes
 }
@@ -4940,7 +4983,7 @@ func (vm *VM) refreshCallerEscapedObjectLists(local Value, since uint64) {
 			continue
 		}
 		latest, ok := vm.escapedCollectionLatest[item.Ref]
-		if !ok || latest.seq <= since || latest.value.Kind != ValueList || len(latest.value.List) != len(item.List)+1 {
+		if !ok || latest.seq <= since || latest.value.Kind != ValueList || len(latest.value.Coll.GetList()) != len(item.Coll.GetList())+1 {
 			continue
 		}
 		locations := index.locations(item.Ref)
@@ -4995,22 +5038,22 @@ func (vm *VM) refreshEscapedNestedCollections(container Value, since uint64, bud
 	}
 	switch container.Kind {
 	case ValueMap:
-		for key, item := range container.Map {
+		for key, item := range container.Coll.GetMap() {
 			if *budget <= 0 {
 				return
 			}
 			before := item
 			refresh(&item)
-			if item.Ref != before.Ref || item.Kind != before.Kind || len(item.List) != len(before.List) || len(item.Map) != len(before.Map) {
-				container.Map[key] = item
+			if item.Ref != before.Ref || item.Kind != before.Kind || len(item.Coll.GetList()) != len(before.Coll.GetList()) || len(item.Coll.GetMap()) != len(before.Coll.GetMap()) {
+				container.Coll.GetMap()[key] = item
 			}
 		}
 	case ValueList:
-		for i := range container.List {
+		for i := range container.Coll.GetList() {
 			if *budget <= 0 {
 				return
 			}
-			refresh(&container.List[i])
+			refresh(&container.Coll.GetList()[i])
 		}
 	}
 }

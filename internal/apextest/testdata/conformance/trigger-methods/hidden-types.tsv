@@ -1,0 +1,711 @@
+file	apis	route	outcome
+EsTArcArgument.trigger	50.0,62.0,67.0,68.0	deploy	2:22 Type is not visible: T
+EsTArcArgumentOf.trigger	50.0,62.0,67.0,68.0	deploy	2:22 Type is not visible: T
+EsTArcArray.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTArcArrayOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcCast.trigger	50.0,62.0,67.0,68.0	deploy	2:52 Type is not visible: T
+EsTArcCastList.trigger	50.0,62.0,67.0,68.0	deploy	2:37 Type is not visible: List<T>
+EsTArcCastMap.trigger	50.0,62.0,67.0,68.0	deploy	2:37 Type is not visible: Map<String,T>
+EsTArcCastOwn.trigger	50.0,62.0,67.0,68.0	deploy	2:26 Type is not visible: T
+EsTArcCatch.trigger	50.0,62.0,67.0,68.0	deploy	2:78 Catch block variable must be of type exception: T
+EsTArcDeepOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTArcEmptyOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcFor.trigger	50.0,62.0,67.0,68.0	deploy	2:14 Type is not visible: T
+EsTArcForEach.trigger	50.0,62.0,67.0,68.0	deploy	2:54 Type is not visible: T
+EsTArcForEachObject.trigger	50.0,62.0,67.0,68.0	deploy	2:51 Type is not visible: T
+EsTArcForEachOf.trigger	50.0,62.0,67.0,68.0	deploy	2:25 Type is not visible: T
+EsTArcInstance.trigger	50.0,62.0,67.0,68.0	deploy	2:38 Type is not visible: T
+EsTArcInstanceIf.trigger	50.0,62.0,67.0,68.0	deploy	2:30 Type is not visible: T
+EsTArcInstanceList.trigger	50.0,62.0,67.0,68.0	deploy	2:38 Type is not visible: List<T>
+EsTArcList.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTArcListCopy.trigger	50.0,62.0,67.0,68.0	deploy	2:66 Type is not visible: T
+EsTArcListList.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTArcListListOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTArcListLiteral.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTArcListOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcLiteral.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcLocal.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTArcLocalInit.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTArcLocalUse.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTArcMap.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: Map<String,T>
+EsTArcMapOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcNestedName.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Invalid type: T.Nope
+EsTArcNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Invalid type: T.Nope
+EsTArcNew.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcNewArray.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcNewList.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcNewMap.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcNewOwn.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTArcNewSet.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTArcOrderBefore.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTArcOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTArcOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTArcOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTArcOwnOf.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTArcReturn.trigger	50.0,62.0,67.0,68.0	deploy	2:16 Type is not visible: T
+EsTArcSet.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: Set<T>
+EsTArcSetOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcSizeOf.trigger	50.0,62.0,67.0,68.0	deploy	2:21 Type is not visible: T
+EsTArcStatic.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTArcStaticField.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcStaticUse.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTArcSwitch.trigger	50.0,62.0,67.0,68.0	deploy	2:36 Object is not a valid switch expression type
+EsTArcTernary.trigger	50.0,62.0,67.0,68.0	deploy	2:49 Type is not visible: T
+EsTFnArgument.trigger	50.0,62.0,67.0,68.0	deploy	2:22 Type is not visible: T
+EsTFnArgumentOf.trigger	50.0,62.0,67.0,68.0	deploy	2:22 Type is not visible: T
+EsTFnArray.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTFnArrayOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnCast.trigger	50.0,62.0,67.0,68.0	deploy	2:52 Type is not visible: T
+EsTFnCastList.trigger	50.0,62.0,67.0,68.0	deploy	2:37 Type is not visible: List<T>
+EsTFnCastMap.trigger	50.0,62.0,67.0,68.0	deploy	2:37 Type is not visible: Map<String,T>
+EsTFnCastOwn.trigger	50.0,62.0,67.0,68.0	deploy	2:26 Type is not visible: T
+EsTFnCatch.trigger	50.0,62.0,67.0,68.0	deploy	2:61 Catch block variable must be of type exception: T
+EsTFnDeepOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTFnEmptyOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnFor.trigger	50.0,62.0,67.0,68.0	deploy	2:14 Type is not visible: T
+EsTFnForEach.trigger	50.0,62.0,67.0,68.0	deploy	2:37 Type is not visible: T
+EsTFnForEachObject.trigger	50.0,62.0,67.0,68.0	deploy	2:51 Type is not visible: T
+EsTFnForEachOf.trigger	50.0,62.0,67.0,68.0	deploy	2:25 Type is not visible: T
+EsTFnInstance.trigger	50.0,62.0,67.0,68.0	deploy	2:38 Type is not visible: T
+EsTFnInstanceIf.trigger	50.0,62.0,67.0,68.0	deploy	2:30 Type is not visible: T
+EsTFnInstanceList.trigger	50.0,62.0,67.0,68.0	deploy	2:38 Type is not visible: List<T>
+EsTFnList.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTFnListCopy.trigger	50.0,62.0,67.0,68.0	deploy	2:49 Type is not visible: T
+EsTFnListList.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTFnListListOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTFnListLiteral.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTFnListOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnLiteral.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnLocal.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTFnLocalInit.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTFnLocalUse.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTFnMap.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: Map<String,T>
+EsTFnMapOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnNestedName.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Invalid type: T.Nope
+EsTFnNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Invalid type: T.Nope
+EsTFnNew.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnNewArray.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnNewList.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnNewMap.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnNewOwn.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTFnNewSet.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTFnOrderBefore.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTFnOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTFnOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTFnOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTFnOwnOf.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTFnReturn.trigger	50.0,62.0,67.0,68.0	deploy	2:16 Type is not visible: T
+EsTFnSet.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: Set<T>
+EsTFnSetOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnSizeOf.trigger	50.0,62.0,67.0,68.0	deploy	2:21 Type is not visible: T
+EsTFnStatic.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTFnStaticField.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnStaticUse.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTFnSwitch.trigger	50.0,62.0,67.0,68.0	deploy	2:36 Object is not a valid switch expression type
+EsTFnTernary.trigger	50.0,62.0,67.0,68.0	deploy	2:49 Type is not visible: T
+EsTSaleArgument.trigger	50.0,62.0	deploy	2:22 Type is not visible: T
+EsTSaleArgument.trigger	67.0,68.0	deploy	compiled
+EsTSaleArgumentOf.trigger	50.0,62.0	deploy	2:22 Type is not visible: T
+EsTSaleArgumentOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleArray.trigger	50.0,62.0	deploy	2:9 Type is not visible: List<T>
+EsTSaleArray.trigger	67.0,68.0	deploy	compiled
+EsTSaleArrayOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleArrayOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleCast.trigger	50.0,62.0	deploy	2:52 Type is not visible: T
+EsTSaleCast.trigger	67.0,68.0	deploy	compiled
+EsTSaleCastList.trigger	50.0,62.0	deploy	2:37 Type is not visible: List<T>
+EsTSaleCastList.trigger	67.0,68.0	deploy	compiled
+EsTSaleCastMap.trigger	50.0,62.0	deploy	2:37 Type is not visible: Map<String,T>
+EsTSaleCastMap.trigger	67.0,68.0	deploy	compiled
+EsTSaleCastOwn.trigger	50.0,62.0	deploy	2:26 Type is not visible: T
+EsTSaleCastOwn.trigger	67.0,68.0	deploy	compiled
+EsTSaleCatch.trigger	50.0,62.0,67.0,68.0	deploy	2:76 Catch block variable must be of type exception: T
+EsTSaleDeepOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: List<T>
+EsTSaleDeepOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleEmptyOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleEmptyOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleFor.trigger	50.0,62.0	deploy	2:14 Type is not visible: T
+EsTSaleFor.trigger	67.0,68.0	deploy	compiled
+EsTSaleForEach.trigger	50.0,62.0	deploy	2:52 Type is not visible: T
+EsTSaleForEach.trigger	67.0,68.0	deploy	compiled
+EsTSaleForEachObject.trigger	50.0,62.0	deploy	2:51 Type is not visible: T
+EsTSaleForEachObject.trigger	67.0,68.0	deploy	2:46 Invalid loop variable type expected Object was T
+EsTSaleForEachOf.trigger	50.0,62.0	deploy	2:25 Type is not visible: T
+EsTSaleForEachOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleInstance.trigger	50.0,62.0	deploy	2:38 Type is not visible: T
+EsTSaleInstance.trigger	67.0,68.0	deploy	compiled
+EsTSaleInstanceIf.trigger	50.0,62.0	deploy	2:30 Type is not visible: T
+EsTSaleInstanceIf.trigger	67.0,68.0	deploy	compiled
+EsTSaleInstanceList.trigger	50.0,62.0	deploy	2:38 Type is not visible: List<T>
+EsTSaleInstanceList.trigger	67.0,68.0	deploy	compiled
+EsTSaleList.trigger	50.0,62.0	deploy	2:9 Type is not visible: List<T>
+EsTSaleList.trigger	67.0,68.0	deploy	compiled
+EsTSaleListCopy.trigger	50.0,62.0	deploy	2:64 Type is not visible: T
+EsTSaleListCopy.trigger	67.0,68.0	deploy	compiled
+EsTSaleListList.trigger	50.0,62.0	deploy	2:20 Type is not visible: List<T>
+EsTSaleListList.trigger	67.0,68.0	deploy	compiled
+EsTSaleListListOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: List<T>
+EsTSaleListListOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleListLiteral.trigger	50.0,62.0	deploy	2:20 Type is not visible: List<T>
+EsTSaleListLiteral.trigger	67.0,68.0	deploy	compiled
+EsTSaleListOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleListOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleLiteral.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleLiteral.trigger	67.0,68.0	deploy	compiled
+EsTSaleLocal.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTSaleLocal.trigger	67.0,68.0	deploy	compiled
+EsTSaleLocalInit.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTSaleLocalInit.trigger	67.0,68.0	deploy	compiled
+EsTSaleLocalUse.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTSaleLocalUse.trigger	67.0,68.0	deploy	compiled
+EsTSaleMap.trigger	50.0,62.0	deploy	2:9 Type is not visible: Map<String,T>
+EsTSaleMap.trigger	67.0,68.0	deploy	compiled
+EsTSaleMapOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleMapOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleNestedName.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Invalid type: T.Nope
+EsTSaleNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Invalid type: T.Nope
+EsTSaleNew.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleNew.trigger	67.0,68.0	deploy	compiled
+EsTSaleNewArray.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleNewArray.trigger	67.0,68.0	deploy	compiled
+EsTSaleNewList.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleNewList.trigger	67.0,68.0	deploy	compiled
+EsTSaleNewMap.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleNewMap.trigger	67.0,68.0	deploy	compiled
+EsTSaleNewOwn.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTSaleNewOwn.trigger	67.0,68.0	deploy	compiled
+EsTSaleNewSet.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleNewSet.trigger	67.0,68.0	deploy	compiled
+EsTSaleOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTSaleOrderBefore.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTSaleOrderBefore.trigger	67.0,68.0	deploy	2:61 Illegal assignment from String to Integer
+EsTSaleOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTSaleOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTSaleOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTSaleOwnOf.trigger	50.0,62.0	deploy	2:9 Type is not visible: List<T>
+EsTSaleOwnOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleReturn.trigger	50.0,62.0	deploy	2:16 Type is not visible: T
+EsTSaleReturn.trigger	67.0,68.0	deploy	2:9 Trigger bodies must not return a value
+EsTSaleSet.trigger	50.0,62.0	deploy	2:9 Type is not visible: Set<T>
+EsTSaleSet.trigger	67.0,68.0	deploy	compiled
+EsTSaleSetOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleSetOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleSizeOf.trigger	50.0,62.0	deploy	2:21 Type is not visible: T
+EsTSaleSizeOf.trigger	67.0,68.0	deploy	compiled
+EsTSaleStatic.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTSaleStatic.trigger	67.0,68.0	deploy	2:43 Method does not exist or incorrect signature: void get(String) from the type T
+EsTSaleStaticField.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleStaticField.trigger	67.0,68.0	deploy	2:54 Variable does not exist: NOPE
+EsTSaleStaticUse.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTSaleStaticUse.trigger	67.0,68.0	deploy	2:54 Method does not exist or incorrect signature: void get(String) from the type T
+EsTSaleSwitch.trigger	50.0,62.0,67.0,68.0	deploy	2:36 Object is not a valid switch expression type
+EsTSaleTernary.trigger	50.0,62.0	deploy	2:49 Type is not visible: T
+EsTSaleTernary.trigger	67.0,68.0	deploy	compiled
+EsTTaxArgument.trigger	50.0,62.0,67.0,68.0	deploy	2:22 Type is not visible: T
+EsTTaxArgumentOf.trigger	50.0,62.0,67.0,68.0	deploy	2:22 Type is not visible: T
+EsTTaxArray.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTTaxArrayOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxCast.trigger	50.0,62.0,67.0,68.0	deploy	2:52 Type is not visible: T
+EsTTaxCastList.trigger	50.0,62.0,67.0,68.0	deploy	2:37 Type is not visible: List<T>
+EsTTaxCastMap.trigger	50.0,62.0,67.0,68.0	deploy	2:37 Type is not visible: Map<String,T>
+EsTTaxCastOwn.trigger	50.0,62.0,67.0,68.0	deploy	2:26 Type is not visible: T
+EsTTaxCatch.trigger	50.0,62.0,67.0,68.0	deploy	2:71 Catch block variable must be of type exception: T
+EsTTaxDeepOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTTaxEmptyOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxFor.trigger	50.0,62.0,67.0,68.0	deploy	2:14 Type is not visible: T
+EsTTaxForEach.trigger	50.0,62.0,67.0,68.0	deploy	2:47 Type is not visible: T
+EsTTaxForEachObject.trigger	50.0,62.0,67.0,68.0	deploy	2:51 Type is not visible: T
+EsTTaxForEachOf.trigger	50.0,62.0,67.0,68.0	deploy	2:25 Type is not visible: T
+EsTTaxInstance.trigger	50.0,62.0,67.0,68.0	deploy	2:38 Type is not visible: T
+EsTTaxInstanceIf.trigger	50.0,62.0,67.0,68.0	deploy	2:30 Type is not visible: T
+EsTTaxInstanceList.trigger	50.0,62.0,67.0,68.0	deploy	2:38 Type is not visible: List<T>
+EsTTaxList.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTTaxListCopy.trigger	50.0,62.0,67.0,68.0	deploy	2:59 Type is not visible: T
+EsTTaxListList.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTTaxListListOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTTaxListLiteral.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: List<T>
+EsTTaxListOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxLiteral.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxLocal.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTTaxLocalInit.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTTaxLocalUse.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTTaxMap.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: Map<String,T>
+EsTTaxMapOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxNestedName.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Invalid type: T.Nope
+EsTTaxNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Invalid type: T.Nope
+EsTTaxNew.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxNewArray.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxNewList.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxNewMap.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxNewOwn.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTTaxNewSet.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTTaxOrderBefore.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTTaxOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTTaxOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTTaxOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTTaxOwnOf.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: List<T>
+EsTTaxReturn.trigger	50.0,62.0,67.0,68.0	deploy	2:16 Type is not visible: T
+EsTTaxSet.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: Set<T>
+EsTTaxSetOf.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxSizeOf.trigger	50.0,62.0,67.0,68.0	deploy	2:21 Type is not visible: T
+EsTTaxStatic.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Type is not visible: T
+EsTTaxStaticField.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxStaticUse.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Type is not visible: T
+EsTTaxSwitch.trigger	50.0,62.0,67.0,68.0	deploy	2:36 Object is not a valid switch expression type
+EsTTaxTernary.trigger	50.0,62.0,67.0,68.0	deploy	2:49 Type is not visible: T
+EsTTokArgument.trigger	50.0,62.0	deploy	2:22 Type is not visible: T
+EsTTokArgument.trigger	67.0,68.0	deploy	compiled
+EsTTokArgumentOf.trigger	50.0,62.0	deploy	2:22 Type is not visible: T
+EsTTokArgumentOf.trigger	67.0,68.0	deploy	compiled
+EsTTokArray.trigger	50.0,62.0	deploy	2:9 Type is not visible: List<T>
+EsTTokArray.trigger	67.0,68.0	deploy	compiled
+EsTTokArrayOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokArrayOf.trigger	67.0,68.0	deploy	compiled
+EsTTokCast.trigger	50.0,62.0	deploy	2:52 Type is not visible: T
+EsTTokCast.trigger	67.0,68.0	deploy	compiled
+EsTTokCastList.trigger	50.0,62.0	deploy	2:37 Type is not visible: List<T>
+EsTTokCastList.trigger	67.0,68.0	deploy	compiled
+EsTTokCastMap.trigger	50.0,62.0	deploy	2:37 Type is not visible: Map<String,T>
+EsTTokCastMap.trigger	67.0,68.0	deploy	compiled
+EsTTokCastOwn.trigger	50.0,62.0	deploy	2:26 Type is not visible: T
+EsTTokCastOwn.trigger	67.0,68.0	deploy	compiled
+EsTTokCatch.trigger	50.0,62.0,67.0,68.0	deploy	2:80 Catch block variable must be of type exception: T
+EsTTokDeepOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: List<T>
+EsTTokDeepOf.trigger	67.0,68.0	deploy	compiled
+EsTTokEmptyOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokEmptyOf.trigger	67.0,68.0	deploy	compiled
+EsTTokFor.trigger	50.0,62.0	deploy	2:14 Type is not visible: T
+EsTTokFor.trigger	67.0,68.0	deploy	compiled
+EsTTokForEach.trigger	50.0,62.0	deploy	2:56 Type is not visible: T
+EsTTokForEach.trigger	67.0,68.0	deploy	compiled
+EsTTokForEachObject.trigger	50.0,62.0	deploy	2:51 Type is not visible: T
+EsTTokForEachObject.trigger	67.0,68.0	deploy	2:46 Invalid loop variable type expected Object was T
+EsTTokForEachOf.trigger	50.0,62.0	deploy	2:25 Type is not visible: T
+EsTTokForEachOf.trigger	67.0,68.0	deploy	compiled
+EsTTokInstance.trigger	50.0,62.0	deploy	2:38 Type is not visible: T
+EsTTokInstance.trigger	67.0,68.0	deploy	compiled
+EsTTokInstanceIf.trigger	50.0,62.0	deploy	2:30 Type is not visible: T
+EsTTokInstanceIf.trigger	67.0,68.0	deploy	compiled
+EsTTokInstanceList.trigger	50.0,62.0	deploy	2:38 Type is not visible: List<T>
+EsTTokInstanceList.trigger	67.0,68.0	deploy	compiled
+EsTTokList.trigger	50.0,62.0	deploy	2:9 Type is not visible: List<T>
+EsTTokList.trigger	67.0,68.0	deploy	compiled
+EsTTokListCopy.trigger	50.0,62.0	deploy	2:68 Type is not visible: T
+EsTTokListCopy.trigger	67.0,68.0	deploy	compiled
+EsTTokListList.trigger	50.0,62.0	deploy	2:20 Type is not visible: List<T>
+EsTTokListList.trigger	67.0,68.0	deploy	compiled
+EsTTokListListOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: List<T>
+EsTTokListListOf.trigger	67.0,68.0	deploy	compiled
+EsTTokListLiteral.trigger	50.0,62.0	deploy	2:20 Type is not visible: List<T>
+EsTTokListLiteral.trigger	67.0,68.0	deploy	compiled
+EsTTokListOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokListOf.trigger	67.0,68.0	deploy	compiled
+EsTTokLiteral.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokLiteral.trigger	67.0,68.0	deploy	compiled
+EsTTokLocal.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTTokLocal.trigger	67.0,68.0	deploy	compiled
+EsTTokLocalInit.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTTokLocalInit.trigger	67.0,68.0	deploy	compiled
+EsTTokLocalUse.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTTokLocalUse.trigger	67.0,68.0	deploy	compiled
+EsTTokMap.trigger	50.0,62.0	deploy	2:9 Type is not visible: Map<String,T>
+EsTTokMap.trigger	67.0,68.0	deploy	compiled
+EsTTokMapOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokMapOf.trigger	67.0,68.0	deploy	compiled
+EsTTokNestedName.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Invalid type: T.Nope
+EsTTokNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	2:20 Invalid type: T.Nope
+EsTTokNew.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokNew.trigger	67.0,68.0	deploy	compiled
+EsTTokNewArray.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokNewArray.trigger	67.0,68.0	deploy	compiled
+EsTTokNewList.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokNewList.trigger	67.0,68.0	deploy	compiled
+EsTTokNewMap.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokNewMap.trigger	67.0,68.0	deploy	compiled
+EsTTokNewOwn.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTTokNewOwn.trigger	67.0,68.0	deploy	compiled
+EsTTokNewSet.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokNewSet.trigger	67.0,68.0	deploy	compiled
+EsTTokOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTTokOrderBefore.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTTokOrderBefore.trigger	67.0,68.0	deploy	2:65 Illegal assignment from String to Integer
+EsTTokOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTTokOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	2:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsTTokOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	2:17 Illegal assignment from String to Integer
+EsTTokOwnOf.trigger	50.0,62.0	deploy	2:9 Type is not visible: List<T>
+EsTTokOwnOf.trigger	67.0,68.0	deploy	compiled
+EsTTokReturn.trigger	50.0,62.0	deploy	2:16 Type is not visible: T
+EsTTokReturn.trigger	67.0,68.0	deploy	2:9 Trigger bodies must not return a value
+EsTTokSet.trigger	50.0,62.0	deploy	2:9 Type is not visible: Set<T>
+EsTTokSet.trigger	67.0,68.0	deploy	compiled
+EsTTokSetOf.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokSetOf.trigger	67.0,68.0	deploy	compiled
+EsTTokSizeOf.trigger	50.0,62.0	deploy	2:21 Type is not visible: T
+EsTTokSizeOf.trigger	67.0,68.0	deploy	compiled
+EsTTokStatic.trigger	50.0,62.0	deploy	2:9 Type is not visible: T
+EsTTokStatic.trigger	67.0,68.0	deploy	2:47 Method does not exist or incorrect signature: void get(String) from the type T
+EsTTokStaticField.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokStaticField.trigger	67.0,68.0	deploy	2:58 Variable does not exist: NOPE
+EsTTokStaticUse.trigger	50.0,62.0	deploy	2:20 Type is not visible: T
+EsTTokStaticUse.trigger	67.0,68.0	deploy	2:58 Method does not exist or incorrect signature: void get(String) from the type T
+EsTTokSwitch.trigger	50.0,62.0,67.0,68.0	deploy	2:36 Object is not a valid switch expression type
+EsTTokTernary.trigger	50.0,62.0	deploy	2:49 Type is not visible: T
+EsTTokTernary.trigger	67.0,68.0	deploy	compiled
+EsUArcArgument.trigger	50.0,62.0,67.0,68.0	deploy	3:22 Type is not visible: T
+EsUArcArgumentOf.trigger	50.0,62.0,67.0,68.0	deploy	3:22 Type is not visible: T
+EsUArcArray.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUArcArrayOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcCast.trigger	50.0,62.0,67.0,68.0	deploy	3:52 Type is not visible: T
+EsUArcCastList.trigger	50.0,62.0,67.0,68.0	deploy	3:37 Type is not visible: List<T>
+EsUArcCastMap.trigger	50.0,62.0,67.0,68.0	deploy	3:37 Type is not visible: Map<String,T>
+EsUArcCastOwn.trigger	50.0,62.0,67.0,68.0	deploy	3:26 Type is not visible: T
+EsUArcCatch.trigger	50.0,62.0,67.0,68.0	deploy	3:78 Catch block variable must be of type exception: T
+EsUArcDeepOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUArcEmptyOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcFor.trigger	50.0,62.0,67.0,68.0	deploy	3:14 Type is not visible: T
+EsUArcForEach.trigger	50.0,62.0,67.0,68.0	deploy	3:54 Type is not visible: T
+EsUArcForEachObject.trigger	50.0,62.0,67.0,68.0	deploy	3:51 Type is not visible: T
+EsUArcForEachOf.trigger	50.0,62.0,67.0,68.0	deploy	3:25 Type is not visible: T
+EsUArcInstance.trigger	50.0,62.0,67.0,68.0	deploy	3:38 Type is not visible: T
+EsUArcInstanceIf.trigger	50.0,62.0,67.0,68.0	deploy	3:30 Type is not visible: T
+EsUArcInstanceList.trigger	50.0,62.0,67.0,68.0	deploy	3:38 Type is not visible: List<T>
+EsUArcList.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUArcListCopy.trigger	50.0,62.0,67.0,68.0	deploy	3:66 Type is not visible: T
+EsUArcListList.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUArcListListOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUArcListLiteral.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUArcListOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcLiteral.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcLocal.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUArcLocalInit.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUArcLocalUse.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUArcMap.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: Map<String,T>
+EsUArcMapOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcNestedName.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Invalid type: T.Nope
+EsUArcNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Invalid type: T.Nope
+EsUArcNew.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcNewArray.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcNewList.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcNewMap.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcNewOwn.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUArcNewSet.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUArcOrderBefore.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUArcOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUArcOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUArcOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUArcOwnOf.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUArcReturn.trigger	50.0,62.0,67.0,68.0	deploy	3:16 Type is not visible: T
+EsUArcSet.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: Set<T>
+EsUArcSetOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcSizeOf.trigger	50.0,62.0,67.0,68.0	deploy	3:21 Type is not visible: T
+EsUArcStatic.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUArcStaticField.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcStaticUse.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUArcSwitch.trigger	50.0,62.0,67.0,68.0	deploy	3:36 Object is not a valid switch expression type
+EsUArcTernary.trigger	50.0,62.0,67.0,68.0	deploy	3:49 Type is not visible: T
+EsUFnArgument.trigger	50.0,62.0,67.0,68.0	deploy	3:22 Type is not visible: T
+EsUFnArgumentOf.trigger	50.0,62.0,67.0,68.0	deploy	3:22 Type is not visible: T
+EsUFnArray.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUFnArrayOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnCast.trigger	50.0,62.0,67.0,68.0	deploy	3:52 Type is not visible: T
+EsUFnCastList.trigger	50.0,62.0,67.0,68.0	deploy	3:37 Type is not visible: List<T>
+EsUFnCastMap.trigger	50.0,62.0,67.0,68.0	deploy	3:37 Type is not visible: Map<String,T>
+EsUFnCastOwn.trigger	50.0,62.0,67.0,68.0	deploy	3:26 Type is not visible: T
+EsUFnCatch.trigger	50.0,62.0,67.0,68.0	deploy	3:61 Catch block variable must be of type exception: T
+EsUFnDeepOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUFnEmptyOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnFor.trigger	50.0,62.0,67.0,68.0	deploy	3:14 Type is not visible: T
+EsUFnForEach.trigger	50.0,62.0,67.0,68.0	deploy	3:37 Type is not visible: T
+EsUFnForEachObject.trigger	50.0,62.0,67.0,68.0	deploy	3:51 Type is not visible: T
+EsUFnForEachOf.trigger	50.0,62.0,67.0,68.0	deploy	3:25 Type is not visible: T
+EsUFnInstance.trigger	50.0,62.0,67.0,68.0	deploy	3:38 Type is not visible: T
+EsUFnInstanceIf.trigger	50.0,62.0,67.0,68.0	deploy	3:30 Type is not visible: T
+EsUFnInstanceList.trigger	50.0,62.0,67.0,68.0	deploy	3:38 Type is not visible: List<T>
+EsUFnList.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUFnListCopy.trigger	50.0,62.0,67.0,68.0	deploy	3:49 Type is not visible: T
+EsUFnListList.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUFnListListOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUFnListLiteral.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUFnListOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnLiteral.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnLocal.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUFnLocalInit.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUFnLocalUse.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUFnMap.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: Map<String,T>
+EsUFnMapOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnNestedName.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Invalid type: T.Nope
+EsUFnNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Invalid type: T.Nope
+EsUFnNew.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnNewArray.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnNewList.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnNewMap.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnNewOwn.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUFnNewSet.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUFnOrderBefore.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUFnOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUFnOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUFnOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUFnOwnOf.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUFnReturn.trigger	50.0,62.0,67.0,68.0	deploy	3:16 Type is not visible: T
+EsUFnSet.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: Set<T>
+EsUFnSetOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnSizeOf.trigger	50.0,62.0,67.0,68.0	deploy	3:21 Type is not visible: T
+EsUFnStatic.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUFnStaticField.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnStaticUse.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUFnSwitch.trigger	50.0,62.0,67.0,68.0	deploy	3:36 Object is not a valid switch expression type
+EsUFnTernary.trigger	50.0,62.0,67.0,68.0	deploy	3:49 Type is not visible: T
+EsUSaleArgument.trigger	50.0,62.0	deploy	3:22 Type is not visible: T
+EsUSaleArgument.trigger	67.0,68.0	deploy	compiled
+EsUSaleArgumentOf.trigger	50.0,62.0	deploy	3:22 Type is not visible: T
+EsUSaleArgumentOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleArray.trigger	50.0,62.0	deploy	3:9 Type is not visible: List<T>
+EsUSaleArray.trigger	67.0,68.0	deploy	compiled
+EsUSaleArrayOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleArrayOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleCast.trigger	50.0,62.0	deploy	3:52 Type is not visible: T
+EsUSaleCast.trigger	67.0,68.0	deploy	compiled
+EsUSaleCastList.trigger	50.0,62.0	deploy	3:37 Type is not visible: List<T>
+EsUSaleCastList.trigger	67.0,68.0	deploy	compiled
+EsUSaleCastMap.trigger	50.0,62.0	deploy	3:37 Type is not visible: Map<String,T>
+EsUSaleCastMap.trigger	67.0,68.0	deploy	compiled
+EsUSaleCastOwn.trigger	50.0,62.0	deploy	3:26 Type is not visible: T
+EsUSaleCastOwn.trigger	67.0,68.0	deploy	compiled
+EsUSaleCatch.trigger	50.0,62.0,67.0,68.0	deploy	3:76 Catch block variable must be of type exception: T
+EsUSaleDeepOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: List<T>
+EsUSaleDeepOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleEmptyOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleEmptyOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleFor.trigger	50.0,62.0	deploy	3:14 Type is not visible: T
+EsUSaleFor.trigger	67.0,68.0	deploy	compiled
+EsUSaleForEach.trigger	50.0,62.0	deploy	3:52 Type is not visible: T
+EsUSaleForEach.trigger	67.0,68.0	deploy	compiled
+EsUSaleForEachObject.trigger	50.0,62.0	deploy	3:51 Type is not visible: T
+EsUSaleForEachObject.trigger	67.0,68.0	deploy	3:46 Invalid loop variable type expected Object was T
+EsUSaleForEachOf.trigger	50.0,62.0	deploy	3:25 Type is not visible: T
+EsUSaleForEachOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleInstance.trigger	50.0,62.0	deploy	3:38 Type is not visible: T
+EsUSaleInstance.trigger	67.0,68.0	deploy	compiled
+EsUSaleInstanceIf.trigger	50.0,62.0	deploy	3:30 Type is not visible: T
+EsUSaleInstanceIf.trigger	67.0,68.0	deploy	compiled
+EsUSaleInstanceList.trigger	50.0,62.0	deploy	3:38 Type is not visible: List<T>
+EsUSaleInstanceList.trigger	67.0,68.0	deploy	compiled
+EsUSaleList.trigger	50.0,62.0	deploy	3:9 Type is not visible: List<T>
+EsUSaleList.trigger	67.0,68.0	deploy	compiled
+EsUSaleListCopy.trigger	50.0,62.0	deploy	3:64 Type is not visible: T
+EsUSaleListCopy.trigger	67.0,68.0	deploy	compiled
+EsUSaleListList.trigger	50.0,62.0	deploy	3:20 Type is not visible: List<T>
+EsUSaleListList.trigger	67.0,68.0	deploy	compiled
+EsUSaleListListOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: List<T>
+EsUSaleListListOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleListLiteral.trigger	50.0,62.0	deploy	3:20 Type is not visible: List<T>
+EsUSaleListLiteral.trigger	67.0,68.0	deploy	compiled
+EsUSaleListOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleListOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleLiteral.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleLiteral.trigger	67.0,68.0	deploy	compiled
+EsUSaleLocal.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUSaleLocal.trigger	67.0,68.0	deploy	compiled
+EsUSaleLocalInit.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUSaleLocalInit.trigger	67.0,68.0	deploy	compiled
+EsUSaleLocalUse.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUSaleLocalUse.trigger	67.0,68.0	deploy	compiled
+EsUSaleMap.trigger	50.0,62.0	deploy	3:9 Type is not visible: Map<String,T>
+EsUSaleMap.trigger	67.0,68.0	deploy	compiled
+EsUSaleMapOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleMapOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleNestedName.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Invalid type: T.Nope
+EsUSaleNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Invalid type: T.Nope
+EsUSaleNew.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleNew.trigger	67.0,68.0	deploy	compiled
+EsUSaleNewArray.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleNewArray.trigger	67.0,68.0	deploy	compiled
+EsUSaleNewList.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleNewList.trigger	67.0,68.0	deploy	compiled
+EsUSaleNewMap.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleNewMap.trigger	67.0,68.0	deploy	compiled
+EsUSaleNewOwn.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUSaleNewOwn.trigger	67.0,68.0	deploy	compiled
+EsUSaleNewSet.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleNewSet.trigger	67.0,68.0	deploy	compiled
+EsUSaleOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUSaleOrderBefore.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUSaleOrderBefore.trigger	67.0,68.0	deploy	3:61 Illegal assignment from String to Integer
+EsUSaleOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUSaleOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUSaleOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUSaleOwnOf.trigger	50.0,62.0	deploy	3:9 Type is not visible: List<T>
+EsUSaleOwnOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleReturn.trigger	50.0,62.0	deploy	3:16 Type is not visible: T
+EsUSaleReturn.trigger	67.0,68.0	deploy	3:9 Void method must not return a value
+EsUSaleSet.trigger	50.0,62.0	deploy	3:9 Type is not visible: Set<T>
+EsUSaleSet.trigger	67.0,68.0	deploy	compiled
+EsUSaleSetOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleSetOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleSizeOf.trigger	50.0,62.0	deploy	3:21 Type is not visible: T
+EsUSaleSizeOf.trigger	67.0,68.0	deploy	compiled
+EsUSaleStatic.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUSaleStatic.trigger	67.0,68.0	deploy	3:43 Method does not exist or incorrect signature: void get(String) from the type T
+EsUSaleStaticField.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleStaticField.trigger	67.0,68.0	deploy	3:54 Variable does not exist: NOPE
+EsUSaleStaticUse.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUSaleStaticUse.trigger	67.0,68.0	deploy	3:54 Method does not exist or incorrect signature: void get(String) from the type T
+EsUSaleSwitch.trigger	50.0,62.0,67.0,68.0	deploy	3:36 Object is not a valid switch expression type
+EsUSaleTernary.trigger	50.0,62.0	deploy	3:49 Type is not visible: T
+EsUSaleTernary.trigger	67.0,68.0	deploy	compiled
+EsUTaxArgument.trigger	50.0,62.0,67.0,68.0	deploy	3:22 Type is not visible: T
+EsUTaxArgumentOf.trigger	50.0,62.0,67.0,68.0	deploy	3:22 Type is not visible: T
+EsUTaxArray.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUTaxArrayOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxCast.trigger	50.0,62.0,67.0,68.0	deploy	3:52 Type is not visible: T
+EsUTaxCastList.trigger	50.0,62.0,67.0,68.0	deploy	3:37 Type is not visible: List<T>
+EsUTaxCastMap.trigger	50.0,62.0,67.0,68.0	deploy	3:37 Type is not visible: Map<String,T>
+EsUTaxCastOwn.trigger	50.0,62.0,67.0,68.0	deploy	3:26 Type is not visible: T
+EsUTaxCatch.trigger	50.0,62.0,67.0,68.0	deploy	3:71 Catch block variable must be of type exception: T
+EsUTaxDeepOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUTaxEmptyOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxFor.trigger	50.0,62.0,67.0,68.0	deploy	3:14 Type is not visible: T
+EsUTaxForEach.trigger	50.0,62.0,67.0,68.0	deploy	3:47 Type is not visible: T
+EsUTaxForEachObject.trigger	50.0,62.0,67.0,68.0	deploy	3:51 Type is not visible: T
+EsUTaxForEachOf.trigger	50.0,62.0,67.0,68.0	deploy	3:25 Type is not visible: T
+EsUTaxInstance.trigger	50.0,62.0,67.0,68.0	deploy	3:38 Type is not visible: T
+EsUTaxInstanceIf.trigger	50.0,62.0,67.0,68.0	deploy	3:30 Type is not visible: T
+EsUTaxInstanceList.trigger	50.0,62.0,67.0,68.0	deploy	3:38 Type is not visible: List<T>
+EsUTaxList.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUTaxListCopy.trigger	50.0,62.0,67.0,68.0	deploy	3:59 Type is not visible: T
+EsUTaxListList.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUTaxListListOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUTaxListLiteral.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: List<T>
+EsUTaxListOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxLiteral.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxLocal.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUTaxLocalInit.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUTaxLocalUse.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUTaxMap.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: Map<String,T>
+EsUTaxMapOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxNestedName.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Invalid type: T.Nope
+EsUTaxNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Invalid type: T.Nope
+EsUTaxNew.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxNewArray.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxNewList.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxNewMap.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxNewOwn.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUTaxNewSet.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUTaxOrderBefore.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUTaxOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUTaxOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUTaxOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUTaxOwnOf.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: List<T>
+EsUTaxReturn.trigger	50.0,62.0,67.0,68.0	deploy	3:16 Type is not visible: T
+EsUTaxSet.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: Set<T>
+EsUTaxSetOf.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxSizeOf.trigger	50.0,62.0,67.0,68.0	deploy	3:21 Type is not visible: T
+EsUTaxStatic.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Type is not visible: T
+EsUTaxStaticField.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxStaticUse.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Type is not visible: T
+EsUTaxSwitch.trigger	50.0,62.0,67.0,68.0	deploy	3:36 Object is not a valid switch expression type
+EsUTaxTernary.trigger	50.0,62.0,67.0,68.0	deploy	3:49 Type is not visible: T
+EsUTokArgument.trigger	50.0,62.0	deploy	3:22 Type is not visible: T
+EsUTokArgument.trigger	67.0,68.0	deploy	compiled
+EsUTokArgumentOf.trigger	50.0,62.0	deploy	3:22 Type is not visible: T
+EsUTokArgumentOf.trigger	67.0,68.0	deploy	compiled
+EsUTokArray.trigger	50.0,62.0	deploy	3:9 Type is not visible: List<T>
+EsUTokArray.trigger	67.0,68.0	deploy	compiled
+EsUTokArrayOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokArrayOf.trigger	67.0,68.0	deploy	compiled
+EsUTokCast.trigger	50.0,62.0	deploy	3:52 Type is not visible: T
+EsUTokCast.trigger	67.0,68.0	deploy	compiled
+EsUTokCastList.trigger	50.0,62.0	deploy	3:37 Type is not visible: List<T>
+EsUTokCastList.trigger	67.0,68.0	deploy	compiled
+EsUTokCastMap.trigger	50.0,62.0	deploy	3:37 Type is not visible: Map<String,T>
+EsUTokCastMap.trigger	67.0,68.0	deploy	compiled
+EsUTokCastOwn.trigger	50.0,62.0	deploy	3:26 Type is not visible: T
+EsUTokCastOwn.trigger	67.0,68.0	deploy	compiled
+EsUTokCatch.trigger	50.0,62.0,67.0,68.0	deploy	3:80 Catch block variable must be of type exception: T
+EsUTokDeepOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: List<T>
+EsUTokDeepOf.trigger	67.0,68.0	deploy	compiled
+EsUTokEmptyOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokEmptyOf.trigger	67.0,68.0	deploy	compiled
+EsUTokFor.trigger	50.0,62.0	deploy	3:14 Type is not visible: T
+EsUTokFor.trigger	67.0,68.0	deploy	compiled
+EsUTokForEach.trigger	50.0,62.0	deploy	3:56 Type is not visible: T
+EsUTokForEach.trigger	67.0,68.0	deploy	compiled
+EsUTokForEachObject.trigger	50.0,62.0	deploy	3:51 Type is not visible: T
+EsUTokForEachObject.trigger	67.0,68.0	deploy	3:46 Invalid loop variable type expected Object was T
+EsUTokForEachOf.trigger	50.0,62.0	deploy	3:25 Type is not visible: T
+EsUTokForEachOf.trigger	67.0,68.0	deploy	compiled
+EsUTokInstance.trigger	50.0,62.0	deploy	3:38 Type is not visible: T
+EsUTokInstance.trigger	67.0,68.0	deploy	compiled
+EsUTokInstanceIf.trigger	50.0,62.0	deploy	3:30 Type is not visible: T
+EsUTokInstanceIf.trigger	67.0,68.0	deploy	compiled
+EsUTokInstanceList.trigger	50.0,62.0	deploy	3:38 Type is not visible: List<T>
+EsUTokInstanceList.trigger	67.0,68.0	deploy	compiled
+EsUTokList.trigger	50.0,62.0	deploy	3:9 Type is not visible: List<T>
+EsUTokList.trigger	67.0,68.0	deploy	compiled
+EsUTokListCopy.trigger	50.0,62.0	deploy	3:68 Type is not visible: T
+EsUTokListCopy.trigger	67.0,68.0	deploy	compiled
+EsUTokListList.trigger	50.0,62.0	deploy	3:20 Type is not visible: List<T>
+EsUTokListList.trigger	67.0,68.0	deploy	compiled
+EsUTokListListOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: List<T>
+EsUTokListListOf.trigger	67.0,68.0	deploy	compiled
+EsUTokListLiteral.trigger	50.0,62.0	deploy	3:20 Type is not visible: List<T>
+EsUTokListLiteral.trigger	67.0,68.0	deploy	compiled
+EsUTokListOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokListOf.trigger	67.0,68.0	deploy	compiled
+EsUTokLiteral.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokLiteral.trigger	67.0,68.0	deploy	compiled
+EsUTokLocal.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUTokLocal.trigger	67.0,68.0	deploy	compiled
+EsUTokLocalInit.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUTokLocalInit.trigger	67.0,68.0	deploy	compiled
+EsUTokLocalUse.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUTokLocalUse.trigger	67.0,68.0	deploy	compiled
+EsUTokMap.trigger	50.0,62.0	deploy	3:9 Type is not visible: Map<String,T>
+EsUTokMap.trigger	67.0,68.0	deploy	compiled
+EsUTokMapOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokMapOf.trigger	67.0,68.0	deploy	compiled
+EsUTokNestedName.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Invalid type: T.Nope
+EsUTokNestedNew.trigger	50.0,62.0,67.0,68.0	deploy	3:20 Invalid type: T.Nope
+EsUTokNew.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokNew.trigger	67.0,68.0	deploy	compiled
+EsUTokNewArray.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokNewArray.trigger	67.0,68.0	deploy	compiled
+EsUTokNewList.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokNewList.trigger	67.0,68.0	deploy	compiled
+EsUTokNewMap.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokNewMap.trigger	67.0,68.0	deploy	compiled
+EsUTokNewOwn.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUTokNewOwn.trigger	67.0,68.0	deploy	compiled
+EsUTokNewSet.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokNewSet.trigger	67.0,68.0	deploy	compiled
+EsUTokOrderAfter.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUTokOrderBefore.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUTokOrderBefore.trigger	67.0,68.0	deploy	3:65 Illegal assignment from String to Integer
+EsUTokOrderBlock.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUTokOrderLoop.trigger	50.0,62.0,67.0,68.0	deploy	3:9 Method does not exist or incorrect signature: void nope() from the type NAME
+EsUTokOrderNew.trigger	50.0,62.0,67.0,68.0	deploy	3:17 Illegal assignment from String to Integer
+EsUTokOwnOf.trigger	50.0,62.0	deploy	3:9 Type is not visible: List<T>
+EsUTokOwnOf.trigger	67.0,68.0	deploy	compiled
+EsUTokReturn.trigger	50.0,62.0	deploy	3:16 Type is not visible: T
+EsUTokReturn.trigger	67.0,68.0	deploy	3:9 Void method must not return a value
+EsUTokSet.trigger	50.0,62.0	deploy	3:9 Type is not visible: Set<T>
+EsUTokSet.trigger	67.0,68.0	deploy	compiled
+EsUTokSetOf.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokSetOf.trigger	67.0,68.0	deploy	compiled
+EsUTokSizeOf.trigger	50.0,62.0	deploy	3:21 Type is not visible: T
+EsUTokSizeOf.trigger	67.0,68.0	deploy	compiled
+EsUTokStatic.trigger	50.0,62.0	deploy	3:9 Type is not visible: T
+EsUTokStatic.trigger	67.0,68.0	deploy	3:47 Method does not exist or incorrect signature: void get(String) from the type T
+EsUTokStaticField.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokStaticField.trigger	67.0,68.0	deploy	3:58 Variable does not exist: NOPE
+EsUTokStaticUse.trigger	50.0,62.0	deploy	3:20 Type is not visible: T
+EsUTokStaticUse.trigger	67.0,68.0	deploy	3:58 Method does not exist or incorrect signature: void get(String) from the type T
+EsUTokSwitch.trigger	50.0,62.0,67.0,68.0	deploy	3:36 Object is not a valid switch expression type
+EsUTokTernary.trigger	50.0,62.0	deploy	3:49 Type is not visible: T
+EsUTokTernary.trigger	67.0,68.0	deploy	compiled

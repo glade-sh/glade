@@ -12,10 +12,10 @@ func TestFlatObjectAliasIndexRejectedRootsDoNotAllocatePositions(t *testing.T) {
 		for i := 0; i < 256; i++ {
 			row := Object("OwnedRow")
 			row.Fields["name"] = String("owned")
-			root.List = append(root.List, row)
+			root.SetList(append(root.Coll.GetList(), row))
 		}
-		root.List[position].Fields["nested"] = List(Object("OwnedNested"))
-		before := root.List[position].Fields["nested"].List[0].Ref
+		root.Coll.GetList()[position].Fields["nested"] = List(Object("OwnedNested"))
+		before := root.Coll.GetList()[position].Fields["nested"].Coll.GetList()[0].Ref
 		allocations := testing.AllocsPerRun(10, func() {
 			if _, ok := buildFlatObjectAliasIndex(root, nil); ok {
 				t.Fatal("nested list accepted as flat")
@@ -24,7 +24,7 @@ func TestFlatObjectAliasIndexRejectedRootsDoNotAllocatePositions(t *testing.T) {
 		if allocations > 1 {
 			t.Errorf("unsafe position %d: allocations %.0f, want <=1 before rejection", position, allocations)
 		}
-		if got := root.List[position].Fields["nested"].List[0].Ref; got != before {
+		if got := root.Coll.GetList()[position].Fields["nested"].Coll.GetList()[0].Ref; got != before {
 			t.Fatal("rejection mutated the root")
 		}
 	}

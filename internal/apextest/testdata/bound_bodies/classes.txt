@@ -1,0 +1,208 @@
+=== Env
+public virtual class Env {
+	public static List<String> log = new List<String>();
+	public static Integer n = 0;
+	public static Integer tick() { n++; log.add('t' + n); return n; }
+	public static Integer tick(String s) { n++; log.add(s + n); return n; }
+	public static Boolean yes(String s) { log.add(s); return true; }
+	public static Boolean no(String s) { log.add(s); return false; }
+	public static Boolean nul(String s) { log.add(s); return null; }
+	public static String said() { String out = String.join(log, ','); log.clear(); n = 0; return out; }
+	public static String fault(Exception e) { return e.getTypeName() + '|' + e.getMessage() + '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }
+	public static List<String> grow(List<String> rows) { rows.add('g' + rows.size()); return rows; }
+	public static Integer bump(Box b) { b.i = b.i + 1; return b.i; }
+	public static Box same(Box b) { log.add('same'); return b; }
+	public static Box none() { log.add('none'); return null; }
+}
+=== K
+public class K {
+	public static String k(Object o) { return 'Object '; }
+	public static String k(String o) { return 'String '; }
+	public static String k(Integer o) { return 'Integer '; }
+	public static String k(Long o) { return 'Long '; }
+	public static String k(Decimal o) { return 'Decimal '; }
+	public static String k(Double o) { return 'Double '; }
+	public static String k(Boolean o) { return 'Boolean '; }
+	public static String k(Id o) { return 'Id '; }
+	public static String k(Date o) { return 'Date '; }
+	public static String k(Datetime o) { return 'Datetime '; }
+	public static String k(Account o) { return 'Account '; }
+	public static String k(SObject o) { return 'SObject '; }
+	public static String k(List<Object> o) { return 'List<Object> '; }
+	public static String k(List<String> o) { return 'List<String> '; }
+	public static String k(Box o) { return 'Box '; }
+	public static String k(Box.Deep o) { return 'Deep '; }
+}
+=== Box
+public virtual class Box {
+	public Object o;
+	public String s;
+	public Integer i;
+	public Long l;
+	public Decimal d;
+	public Double f;
+	public Boolean b;
+	public Id x;
+	public Date day;
+	public Datetime at;
+	public Account acc;
+	public SObject rec;
+	public Box next;
+	public List<Object> objs;
+	public List<String> strs;
+	public List<Integer> ints;
+	public Map<String, Object> bag;
+	public Map<String, Integer> nums;
+	public Integer set5 = 5;
+	public Integer auto { get; set; }
+	public Integer half { get { Env.log.add('get half'); return half; } set { Env.log.add('set half ' + value); half = value; } }
+	public Integer readOnly { get { Env.log.add('ro'); return 40 + (i == null ? 0 : i); } }
+	public String text { get { return text == null ? 'unset' : text; } set; }
+	public static Object so;
+	public static String ss;
+	public static Integer si;
+	public static Long sl;
+	public static Decimal sd;
+	public static Datetime sat;
+	public static List<Integer> sints;
+	public static Integer sprop { get { Env.log.add('get sprop'); return sprop; } set { Env.log.add('set sprop'); sprop = value; } }
+	public static Box full() {
+		Box b = new Box();
+		b.o = Datetime.newInstanceGmt(2020, 1, 2, 3, 4, 5); b.s = 'text'; b.i = 7; b.l = 8L; b.d = 1.50; b.f = 2.25; b.b = true;
+		b.day = Date.newInstance(2021, 2, 3); b.at = Datetime.newInstanceGmt(2021, 2, 3, 4, 5, 6); b.acc = new Account(Name = 'acc'); b.rec = new Contact(LastName = 'con');
+		b.next = new Box(); b.next.i = 70;
+		b.objs = new List<Object>{ 'a', 1, 2L, 2.5, b.at, b.day, null, b.acc };
+		b.strs = new List<String>{ 'x', 'y', null };
+		b.ints = new List<Integer>{ 3, 2, 1, null };
+		b.bag = new Map<String, Object>{ 'at' => b.at, 's' => 's', 'i' => 1, 'null' => null };
+		b.nums = new Map<String, Integer>{ 'one' => 1, 'two' => 2, 'null' => null };
+		b.auto = 9; b.half = 4;
+		so = b.at; ss = 'ss'; si = 11; sl = 12L; sd = 13.0; sat = b.at; sints = new List<Integer>{ 5, 6 };
+		sprop = 3;
+		Env.said();
+		return b;
+	}
+	public virtual String name() { return 'box'; }
+	public class Deep extends Box {
+		public Integer extra = 1;
+		public override String name() { return 'deep ' + super.name() + extra; }
+	}
+}
+=== Color
+public class Color {
+	static { System.debug('Color loaded'); }
+	public enum Kind { RED, GREEN, BLUE }
+	public static String told = 'told';
+	public static Integer count = begin();
+	static Integer begin() { System.debug('Color count'); return 1; }
+}
+=== Shade
+public enum Shade { DARK, LIGHT }
+=== Lazy
+public class Lazy {
+	public static Integer count = begin();
+	public static Integer other = 2;
+	static { System.debug('Lazy block ' + other); }
+	static Integer begin() { System.debug('Lazy count'); return 1; }
+	public static Integer get() { return count + other; }
+}
+=== Heap
+public class Heap {
+	public static Integer read() { return Limits.getHeapSize(); }
+	public static Integer add(Integer a, Integer b) { return a + b; }
+}
+=== OddException
+public class OddException extends Exception { public Integer code = 3; }
+=== Shell
+public virtual class Shell {
+	public static String tag = 'outer static';
+	public String field = 'outer field';
+	public static Integer made = 0;
+	public virtual class Core {
+		public String read() { return tag; }
+		public void write() { tag = tag + '!'; made++; }
+	}
+	public class Sub extends Core {
+		public String tag = 'sub field';
+		public Integer made = 100;
+	}
+	public class Plain extends Core {
+	}
+	public String count() { return field + made; }
+}
+=== Hid
+public virtual class Hid {
+	private String secret = 'base';
+	protected Integer depth = 1;
+	public String base() { return secret + depth; }
+	public void set(String v) { secret = v; depth++; }
+	public class Below extends Hid {
+		private String secret = 'below';
+		public String mine() { return secret + depth; }
+		public void setMine(String v) { secret = v; }
+	}
+}
+=== Ranked
+public class Ranked implements Comparable {
+	public Integer rank; public String name;
+	public Ranked(Integer rank, String name) { this.rank = rank; this.name = name; }
+	public Integer compareTo(Object o) { Ranked r = (Ranked) o; Env.n++; if (rank == r.rank) { return 0; } return rank > r.rank ? 1 : -1; }
+	public override String toString() { return name + rank; }
+}
+=== Numbers
+public class Numbers implements Iterable<Integer>, Iterator<Integer> {
+	Integer at = 0; Integer last;
+	public Numbers(Integer last) { this.last = last; }
+	public Iterator<Integer> iterator() { return new Numbers(last); }
+	public Boolean hasNext() { return at < last; }
+	public Integer next() { if (at == 7) { throw new OddException('seven'); } return at++; }
+}
+=== Job
+public class Job implements Queueable, Database.Stateful, Database.Batchable<SObject>, Schedulable {
+	public static List<String> said = new List<String>();
+	public Integer count = 0; public List<String> names = new List<String>(); String how;
+	public Job(String how) { this.how = how; }
+	public void execute(QueueableContext c) { for (Integer i = 0; i < 3; i++) { count += i; names.add('q' + i); } said.add(how + count + names); System.debug(how + count + names); if (how == 'fail') { Integer[] none = new Integer[0]; none[count] = 1; } }
+	public Database.QueryLocator start(Database.BatchableContext c) { return Database.getQueryLocator('SELECT Id, Name FROM Account ORDER BY Name'); }
+	public void execute(Database.BatchableContext c, List<SObject> rows) { for (SObject r : rows) { Account a = (Account) r; names.add(a.Name); count++; a.Description = 'b' + count; } update rows; System.debug('batch ' + count + names); }
+	public void finish(Database.BatchableContext c) { said.add('finish' + count + names); System.debug('finish ' + count + names); }
+	public void execute(SchedulableContext c) { said.add('sched'); count++; System.debug('sched ' + count); }
+	@future public static void later(List<String> names, Integer n) { for (String s : names) { n++; Account a = new Account(Name = s + n); insert a; } System.debug('later ' + n); }
+}
+=== Stub
+@IsTest public class Stub implements System.StubProvider {
+	public Object handleMethodCall(Object stubbed, String name, Type ret, List<Type> types, List<String> names, List<Object> args) { Env.log.add('stub ' + name + args.size()); if (ret == String.class) { return 'stubbed'; } if (ret == Integer.class) { return 42; } return null; }
+	public static Box box() { return (Box) Test.createStub(Box.class, new Stub()); }
+}
+=== Handler
+public class Handler {
+	public static Integer depth = 0; public static List<String> seen = new List<String>();
+	public static void before(List<Account> rows) { depth++; Set<String> names = new Set<String>(); for (Account a : rows) { if (a.Name == 'bad') { a.addError('refused'); continue; } names.add(a.Name); a.Site = 'site' + names.size(); if (String.isBlank(a.Description)) { a.Description = a.Name + depth; } } seen.add('b' + names.size()); depth--; }
+	public static void after(Map<Id, Account> now, Map<Id, Account> old) { depth++; List<Contact> cs = new List<Contact>(); for (Id i : now.keySet()) { Account a = now.get(i); Account o = old == null ? null : old.get(i); if (o != null && o.Name != a.Name) { seen.add(o.Name + '>' + a.Name); } else if (o == null) { cs.add(new Contact(LastName = a.Name, AccountId = i)); } } if (!cs.isEmpty()) { insert cs; } seen.add('a' + now.size() + cs.size()); for (Account a : now.values()) { seen.add(a.Name + a.Site); } depth--; }
+}
+=== Bad
+public class Bad { public static Integer zero = nothing(); public static Integer broken = 1 / zero; static Integer nothing() { return 0; } public static String told() { return 'told ' + broken; } }
+=== Thing
+public class Thing { public Integer v = 7; }
+=== Owner
+public class Owner { public List<Thing> things = new List<Thing>(); public Thing one = new Thing(); public Map<String, Thing> named = new Map<String, Thing>(); public List<Thing> all() { return things; } public static Owner make() { Owner o = new Owner(); o.things.add(o.one); o.named.put('k', o.one); return o; } }
+=== Kind
+public class Kind { public static String of(Object o) { return 'O '; } public static String of(Exception o) { return 'X '; } public static String of(OddException o) { return 'Odd' + o.code + ' '; } public static String of(MathException o) { return 'M '; } public static void fail(Integer i) { if (i == 0) { throw new OddException('odd' + i); } if (i == 1) { Integer z = 1 / 0; } if (i == 2) { String n; n.length(); } if (i == 3) { List<Integer> none = new List<Integer>(); none[4] = 1; } if (i == 4) { insert new Account(); } } }
+=== Above
+public virtual class Above { public static String told = say('Above'); public final Integer kept = 5; public String text = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'; public Above() { Env.log.add('above' + kept); } public Above(Integer x) { Env.log.add('above' + x + kept); } static String say(String s) { Env.log.add('static ' + s); return s; } }
+=== Beneath
+public class Beneath extends Above { public final Integer mine = 6; public String more = 'bbbbbbbbbbbbbbbbbbbb'; public Beneath() { this(Env.tick('this' + Heap.read() + ' ')); Env.log.add('beneath' + mine); } public Beneath(Integer x) { super(Env.tick('super' + Heap.read() + ' ')); Env.log.add('beneath' + x + mine + kept); } public Beneath(String s) { Env.log.add(s + mine + kept); } }
+=== Coded
+public virtual class Coded { public Integer first = Env.tick('first'); public Integer second; { second = Env.tick('block'); } public Coded() { this(1); Env.log.add('coded'); } public Coded(Integer x) { Env.log.add('coded' + x + first + second); } public Coded(String s) { this(Env.tick(s)); } public class Under extends Coded { public Integer third = Env.tick('third'); public Under() { super('up'); Env.log.add('under' + third); } } }
+=== Pick
+public class Pick { public String kind; public Pick() { } public Pick(Id x) { kind = 'Id'; } public Pick(Object x) { kind = 'Object'; } public static String take(Id x) { return 'Id'; } public static String take(Object x) { return 'Object'; } public static String only(Id x) { return 'only'; } public String own(Id x) { return 'own Id'; } public String own(Object x) { return 'own Object'; } public String again(String x) { return own(x) + take(x); } }
+=== Shelf
+public class Shelf { public String kind; public Shelf() { } public Shelf(List<Account> x) { kind = 'accounts' + x.size(); } public Shelf(Object x) { kind = 'object'; } public static String take(List<Account> x) { return 'accounts' + x.size(); } public static String take(Object x) { return 'object'; } public static String only(List<Account> x) { return 'only' + x.size(); } public String own(List<Account> x) { return 'own' + x.size(); } }
+=== EarlyDates
+public class EarlyDates { static List<Date> held; public String seen = JSON.serialize(held); public EarlyDates(List<Datetime> v) { seen += JSON.serialize(held); } public static String run() { held = new List<Date>{ Date.newInstance(2024, 1, 1) }; return new EarlyDates(held).seen + JSON.serialize(held); } }
+=== EarlyNumbers
+public class EarlyNumbers { static List<Integer> held; public String seen = JSON.serialize(held); public EarlyNumbers(List<Decimal> v) { seen += JSON.serialize(held); } public static String run() { held = new List<Integer>{ 1 }; return new EarlyNumbers(held).seen + JSON.serialize(held); } }
+=== EarlyTexts
+public class EarlyTexts { static List<String> held; public String seen = JSON.serialize(held); public EarlyTexts(List<Id> v) { seen += JSON.serialize(held); } public static String run() { held = new List<String>{ '001000000000001' }; return new EarlyTexts(held).seen + JSON.serialize(held); } }
+=== EarlyMembers
+public class EarlyMembers { static List<String> held; public String seen = JSON.serialize(held); public EarlyMembers(Iterable<Id> v) { seen += JSON.serialize(held); } public static String run() { held = new List<String>{ '001000000000001' }; return new EarlyMembers(held).seen + JSON.serialize(held); } }

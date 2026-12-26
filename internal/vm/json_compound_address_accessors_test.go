@@ -31,9 +31,9 @@ System.assertEquals(null, %s.BillingAddress.getCity());
 func TestJSONCompoundAddressPreservesOtherValues(t *testing.T) {
 	addressField := storage.Field{APIName: "BillingAddress", Type: storage.FieldAddress}
 	plainMap := Map()
-	plainMap.Map[mapKey(String("street"))] = String("12 Lake Road")
-	plainMap.MapKeys[mapKey(String("street"))] = String("street")
-	plainMap.MapOrder = []string{mapKey(String("street"))}
+	plainMap.Coll.GetMap()[mapKey(String("street"))] = String("12 Lake Road")
+	plainMap.Coll.GetMapKeys()[mapKey(String("street"))] = String("street")
+	plainMap.SetMapOrder([]string{mapKey(String("street"))})
 	addressObject := Object("System.Address")
 	addressObject.Fields["street"] = String("12 Lake Road")
 	for _, tc := range []struct {
@@ -95,8 +95,8 @@ func TestJSONCompoundAddressPreservesReferenceComponents(t *testing.T) {
 	for _, component := range []Value{Object("Account"), Map(), List(), Set(), Bool(true)} {
 		payload := Map()
 		key := mapKey(String("street"))
-		payload.MapKeys[key] = String("street")
-		payload.Map[key] = component
+		payload.Coll.GetMapKeys()[key] = String("street")
+		payload.Coll.GetMap()[key] = component
 		got := coerceReadSObjectFieldRuntimeValue(Object("Account"), payload, storage.Field{Type: storage.FieldAddress})
 		if got.Kind != ValueMap || got.Ref != payload.Ref || !reflect.DeepEqual(got, payload) {
 			t.Fatal("unobserved compound component changed its reference carrier")
@@ -104,8 +104,8 @@ func TestJSONCompoundAddressPreservesReferenceComponents(t *testing.T) {
 	}
 	payload := Map()
 	key := mapKey(String("street"))
-	payload.MapKeys[key] = String("street")
-	payload.Map[key] = payload
+	payload.Coll.GetMapKeys()[key] = String("street")
+	payload.Coll.GetMap()[key] = payload
 	got := coerceReadSObjectFieldRuntimeValue(Object("Account"), payload, storage.Field{Type: storage.FieldAddress})
 	if got.Kind != ValueMap || got.Ref != payload.Ref {
 		t.Fatal("cyclic compound payload changed its reference carrier")

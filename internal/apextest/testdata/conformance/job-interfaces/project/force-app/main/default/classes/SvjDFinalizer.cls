@@ -1,0 +1,1 @@
+public virtual class SvjDFinalizer implements Schedulable, Finalizer { public virtual void execute(SchedulableContext c) { SvjLog.ran('sched'); } public virtual void execute(FinalizerContext c) { SvjLog.ran('final'); }  }

@@ -491,7 +491,7 @@ func (vm *VM) applyTriggerFormulaSurface(objectName string, ctx map[string]Value
 		if list.Kind != ValueList {
 			continue
 		}
-		for i, value := range list.List {
+		for i, value := range list.Coll.GetList() {
 			if value.Kind != ValueObject {
 				continue
 			}
@@ -862,7 +862,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	callerMethod := vm.currentMethod
 	callerTrigger := vm.currentTrigger
 	callerEventBusContext := vm.eventBusTriggerContext
-	callerTriggerGlobals, callerTriggerTypes := vm.triggerGlobals, vm.triggerTypes
+	callerTriggerGlobals, callerTriggerTypes, callerTriggerHidden := vm.triggerGlobals, vm.triggerTypes, vm.triggerHidden
 	callerTriggerNamespaces := vm.activeTriggerNamespaces
 	callerStatement := vm.currentStatement
 	callerHasStatement := vm.hasStatement
@@ -870,7 +870,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	callerCallPos := vm.callPos
 	vm.callPos = 0
 	frame := triggerContext(trigger, records, oldRecords)
-	vm.applyOrderBeforeInsertTriggerStatusCode(trigger, frame["Trigger.new"].List, records)
+	vm.applyOrderBeforeInsertTriggerStatusCode(trigger, frame["Trigger.new"].Coll.GetList(), records)
 	vm.applyTriggerFormulaSurface(trigger.Object, frame, records)
 	vm.materializePlatformEventTriggerNumbers(trigger.Object, frame)
 	vm.Globals = frame
@@ -878,10 +878,13 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	vm.finalLocals = nil
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
 	vm.heapLoops = heapLoopFrame{}
-	vm.triggerGlobals, vm.triggerTypes = frame, vm.VarTypes
+	vm.triggerGlobals, vm.triggerTypes, vm.triggerHidden = frame, vm.VarTypes, triggerHidden{}
+	if len(trigger.LocalMethods) != 0 {
+		vm.declareTriggerVariables(trigger.Program.Instructions)
+	}
 	vm.currentClass = trigger.Name
 	vm.currentNamespace = strings.TrimSpace(trigger.Namespace)
-	defer vm.enterScratchUngrantedCaller(callerMethod.APIVersion)()
+	defer vm.enterScratchUngrantedCaller(callerMethod.endpointAPIVersion())()
 	vm.currentMethod = Method{
 		Name:                trigger.Name,
 		Program:             ir.Program{TrimmedLines: trigger.Program.TrimmedLines},
@@ -929,7 +932,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		vm.finalLocals = callerFinals
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
 		vm.restoreHeapLoops(callerHeapLoops)
-		vm.triggerGlobals, vm.triggerTypes = callerTriggerGlobals, callerTriggerTypes
+		vm.triggerGlobals, vm.triggerTypes, vm.triggerHidden = callerTriggerGlobals, callerTriggerTypes, callerTriggerHidden
 		vm.activeTriggerNamespaces = callerTriggerNamespaces
 		vm.currentClass = callerClass
 		vm.currentNamespace = callerNamespace
@@ -952,7 +955,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	}
 	if err != nil {
 		if updated.Kind == ValueList {
-			failures := triggerSObjectFailures(trigger, records, updated.List)
+			failures := triggerSObjectFailures(trigger, records, updated.Coll.GetList())
 			if hasDMLFailures(failures) {
 				return failures, nil
 			}
@@ -961,7 +964,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	}
 	if out.signal == signalThrow {
 		if updated.Kind == ValueList {
-			failures := triggerSObjectFailures(trigger, records, updated.List)
+			failures := triggerSObjectFailures(trigger, records, updated.Coll.GetList())
 			if hasDMLFailures(failures) {
 				return failures, nil
 			}
@@ -969,9 +972,9 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		return nil, vm.wrapEventBusTriggerFailure(trigger, records, vm.wrapTriggerExecutionError(trigger, &apexThrowError{value: out.thrown, stack: out.thrownStack}))
 	}
 	if updated.Kind == ValueList {
-		failures := triggerSObjectFailures(trigger, records, updated.List)
+		failures := triggerSObjectFailures(trigger, records, updated.Coll.GetList())
 		if trigger.Timing == triggerTimingBefore && trigger.Operation != "delete" {
-			for i, item := range updated.List {
+			for i, item := range updated.Coll.GetList() {
 				if i >= len(records) {
 					break
 				}
@@ -1089,7 +1092,7 @@ func (vm *VM) materializePlatformEventTriggerNumbers(objectName string, context 
 	if !vm.hasPlatformEventMetadata(objectName) {
 		return
 	}
-	for _, record := range context["Trigger.new"].List {
+	for _, record := range context["Trigger.new"].Coll.GetList() {
 		for name, value := range record.Fields {
 			_, field, known := vm.sObjectFieldDefinition(objectName, name)
 			if !known || field.Type != storage.FieldDecimal || field.Scale != 0 || !strings.EqualFold(field.DisplayType, "DOUBLE") {
@@ -1152,8 +1155,10 @@ func triggerContext(trigger Trigger, records, oldRecords []storage.Record) map[s
 		newListValue.Runtime = "List<SObject>"
 	}
 	if showNewMap {
+		// Made for this object: a handler that gets the map as a Map<Id, SObject>
+		// casts it back.
 		newMap.Type = "Map<Id," + trigger.Object + ">"
-		newMap.Runtime = "Map<Id,SObject>"
+		newMap.Runtime = newMap.Type
 	}
 	oldListValue := Null
 	if showOld {
@@ -1161,7 +1166,7 @@ func triggerContext(trigger Trigger, records, oldRecords []storage.Record) map[s
 		oldListValue.Type = "List<" + trigger.Object + ">"
 		oldListValue.Runtime = "List<SObject>"
 		oldMap.Type = "Map<Id," + trigger.Object + ">"
-		oldMap.Runtime = "Map<Id,SObject>"
+		oldMap.Runtime = oldMap.Type
 	}
 	ctx := map[string]Value{
 		"Trigger.new":           newListValue,
@@ -1199,8 +1204,8 @@ func putTriggerContextRecord(contextMap Value, id storage.ID, value Value) {
 	}
 	key := platformScalar("Id", string(id))
 	encodedKey := mapKey(key)
-	contextMap.Map[encodedKey] = value
-	contextMap.MapKeys[encodedKey] = key
+	contextMap.Coll.GetMap()[encodedKey] = value
+	contextMap.Coll.GetMapKeys()[encodedKey] = key
 }
 
 func (vm *VM) isTriggerContextList(value Value) bool {
@@ -1235,18 +1240,18 @@ func (vm *VM) storeTriggerContextMap(name string, value Value) bool {
 
 func (vm *VM) recordsFromTriggerRetryInput(value Value) ([]storage.Record, []*Value, error) {
 	vm.recordDMLRecordConversion(false)
-	records := make([]storage.Record, 0, len(value.List))
-	targets := make([]*Value, 0, len(value.List))
-	for i := range value.List {
+	records := make([]storage.Record, 0, len(value.Coll.GetList()))
+	targets := make([]*Value, 0, len(value.Coll.GetList()))
+	for i := range value.Coll.GetList() {
 		// This private snapshot predates
 		// the rolled-back insert. Merging live aliases would resurrect its
 		// transient Id and reject a survivor as an existing insert input.
-		record, err := vm.convertSObjectRecord(&value.List[i], true)
+		record, err := vm.convertSObjectRecord(&value.Coll.GetList()[i], true)
 		if err != nil {
 			return nil, nil, err
 		}
 		records = append(records, record)
-		targets = append(targets, &value.List[i])
+		targets = append(targets, &value.Coll.GetList()[i])
 	}
 	return records, targets, nil
 }
@@ -1293,15 +1298,15 @@ func (vm *VM) retryPartialTriggerDML(op string, input dmlInputCopy, externalIDFi
 	// caller aliases without replacing their full list with the survivor list.
 	next := input.value
 	next.Ref = 0
-	next.List = make([]Value, 0, len(input.value.List))
+	next.SetList(make([]Value, 0, len(input.value.Coll.GetList())))
 	callers := make([]Value, 0, len(input.callers))
-	for i, row := range input.value.List {
+	for i, row := range input.value.Coll.GetList() {
 		if i < len(results) && results[i].Success {
-			next.List = append(next.List, row)
+			next.SetList(append(next.Coll.GetList(), row))
 			callers = append(callers, input.callers[i])
 		}
 	}
-	pass.callers = callersByRow(next.List, callers)
+	pass.callers = callersByRow(next.Coll.GetList(), callers)
 	pass.attempt++
 	retried, err := vm.applyDMLWithAccessPolicy(op, next, false, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, pass)
 	if err != nil {
@@ -1315,12 +1320,13 @@ func (vm *VM) snapshotTriggerDMLInput(value Value, targets []*Value) Value {
 		return vm.cloneValuePreserveRefs(value)
 	}
 	out := value
-	out.List = make([]Value, 0, len(targets))
+	rows := make([]Value, 0, len(targets))
 	for _, target := range targets {
 		if target != nil {
-			out.List = append(out.List, vm.cloneValuePreserveRefs(*target))
+			rows = append(rows, vm.cloneValuePreserveRefs(*target))
 		}
 	}
+	out.Coll = NewColl(Coll{List: rows}) // Nobody holds it.
 	return out
 }
 
@@ -1381,26 +1387,26 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, ch
 	// chunk completes its before/after cycle before the next chunk begins.
 	copied := copyDMLInput(value, targets, pass)
 	input := copied.value
-	pass.callers = callersByRow(input.List, copied.callers)
+	pass.callers = callersByRow(input.Coll.GetList(), copied.callers)
 	rollback := vm.beginDMLRollbackPoint(true, false)
 	defer vm.finishDMLRollbackPoint(rollback)
-	results := make([]dml.Result, 0, len(input.List))
+	results := make([]dml.Result, 0, len(input.Coll.GetList()))
 	// A run can end at an object change or a refused setup row. The inner
 	// call still applies the per-object size limit to each run.
 	pass.attempt = 0
 	next := 0
 	refused := false
-	for start := 0; start < len(input.List); {
+	for start := 0; start < len(input.Coll.GetList()); {
 		for next < len(chunkEnds) && chunkEnds[next] <= start {
 			next++
 		}
-		end := min(start+chunkSize, len(input.List))
+		end := min(start+chunkSize, len(input.Coll.GetList()))
 		if next < len(chunkEnds) {
 			end = min(end, chunkEnds[next])
 		}
 		chunk := input
 		chunk.Ref = 0
-		chunk.List = input.List[start:end]
+		chunk.SetList(input.Coll.GetList()[start:end])
 		// The outer call already counted the full DML operation. Attempt zero
 		// gives this chunk its own native two-retry budget without recounting it.
 		chunkPass := pass

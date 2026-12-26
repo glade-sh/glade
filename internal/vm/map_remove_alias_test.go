@@ -42,12 +42,13 @@ List<Object> objects = new List<Object>{target};
 			} {
 				// Separate every holder's Go storage while retaining the Apex map
 				// identity. Shared backing maps must not hide missed propagation.
+				// The VM's own clone says that the holders differ from here on.
 				for name, value := range machine.Globals {
-					machine.Globals[name] = cloneValuePreserveRefs(value)
+					machine.Globals[name] = machine.cloneValuePreserveRefs(value)
 				}
 				class := machine.Classes["MapRemoveAliasState"]
 				field := class.StaticFields["Shared"]
-				field.Value = cloneValuePreserveRefs(field.Value)
+				field.Value = machine.cloneValuePreserveRefs(field.Value)
 				class.StaticFields["Shared"] = field
 				mapRemoveAliasExecute(t, machine, mutation.source)
 
@@ -57,18 +58,18 @@ List<Object> objects = new List<Object>{target};
 					"local":    machine.Globals["local"],
 					"static":   class.StaticFields["Shared"].Value,
 					"field":    machine.Globals["holder"].Fields["Items"],
-					"list":     machine.Globals["objects"].List[0],
+					"list":     machine.Globals["objects"].Coll.GetList()[0],
 				} {
 					if alias.Kind != ValueMap || alias.Ref != ref {
 						t.Errorf("%s: %s has kind=%s Ref=%d, want map Ref=%d", mutation.source, name, alias.Kind, alias.Ref, ref)
 					}
-					if len(alias.Map) != mutation.size {
-						t.Errorf("%s: %s size=%d, want %d", mutation.source, name, len(alias.Map), mutation.size)
+					if len(alias.Coll.GetMap()) != mutation.size {
+						t.Errorf("%s: %s size=%d, want %d", mutation.source, name, len(alias.Coll.GetMap()), mutation.size)
 					}
-					if _, present := alias.Map[mapKey(String("removed"))]; present {
+					if _, present := alias.Coll.GetMap()[mapKey(String("removed"))]; present {
 						t.Errorf("%s: %s retained removed key", mutation.source, name)
 					}
-					if mutation.size == 1 && !alias.Map[mapKey(String("kept"))].Equal(Int(2)) {
+					if mutation.size == 1 && !alias.Coll.GetMap()[mapKey(String("kept"))].Equal(Int(2)) {
 						t.Errorf("%s: %s lost kept value", mutation.source, name)
 					}
 				}

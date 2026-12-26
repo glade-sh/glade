@@ -6,10 +6,15 @@ import (
 	"testing"
 )
 
-func TestFutureArgumentSnapshot(t *testing.T) {
+// The future method of a test works on the list of its caller, also with what the
+// caller changes between the call and Test.stopTest. A future outside of a test
+// gets a copy (TestFutureOutsideATestCopiesItsArgumentsOnce).
+//
+// NATIVE internal/apextest/testdata/conformance/job_state_at_enqueue/org.tsv JobT.future istest 50.0, 62.0, 67.0, 68.0
+func TestFutureOfATestReadsTheListOfItsCaller(t *testing.T) {
 	machine := New(nil)
 	machine.EnableTestContext()
-	body, err := CompileAnonymous("System.assertEquals('before', values[0]); System.debug(values[0]);")
+	body, err := CompileAnonymous("System.assertEquals('after', values[0]); System.debug(values[0]);")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,8 +38,8 @@ func TestFutureArgumentSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(result.Debug, []string{"before"}) {
-		t.Fatalf("future output = %v, want [before]", result.Debug)
+	if !reflect.DeepEqual(result.Debug, []string{"after"}) {
+		t.Fatalf("future output = %v, want [after]", result.Debug)
 	}
 }
 

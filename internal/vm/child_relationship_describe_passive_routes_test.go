@@ -61,9 +61,9 @@ func passiveFindJunction(t *testing.T, m *VM, api string) (string, int, []string
 	sort.Strings(names)
 	for _, o := range names {
 		for i, r := range m.describeChildRelationships(o) {
-			if l := r.Fields["junctionIdListNames"]; len(l.List) > 0 {
+			if l := r.Fields["junctionIdListNames"]; len(l.Coll.GetList()) > 0 {
 				var ns []string
-				for _, v := range l.List {
+				for _, v := range l.Coll.GetList() {
 					ns = append(ns, v.Text)
 				}
 				return o, i, ns
@@ -159,7 +159,7 @@ func TestChildRelationshipDescribeJunctionListsStayShared(t *testing.T) {
 	read := func(machine *VM) []string {
 		machine.currentMethod.APIVersion = "67.0"
 		var out []string
-		for _, item := range machine.describeChildRelationships(object)[index].Fields["junctionIdListNames"].List {
+		for _, item := range machine.describeChildRelationships(object)[index].Fields["junctionIdListNames"].Coll.GetList() {
 			out = append(out, item.Text)
 		}
 		return out

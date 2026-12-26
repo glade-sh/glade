@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><customSettingsType>Hierarchy</customSettingsType><fields><fullName>V__c</fullName><label>V__c</label><type>Text</type><length>50</length></fields><label>JsS</label><visibility>Public</visibility></CustomObject>

@@ -124,7 +124,7 @@ var scratchUngrantedRecordTypeAPIs = apexversion.Range{Since: 50, Until: 69}
 // Queueable run by Test.stopTest() in a 68.0 test sees RT unavailable. A chain
 // entirely below 50.0 is not captured and keeps the baseline.
 func (vm *VM) scratchUngrantedRecordTypesApply() bool {
-	return vm.scratchUngrantedCallers > 0 || scratchUngrantedRecordTypeAPIs.Allows(vm.currentSourceAPIVersion())
+	return vm.scratchUngrantedCallers > 0 || scratchUngrantedRecordTypeAPIs.Allows(vm.currentMethod.endpointAPIVersion())
 }
 
 // scratchUngrantedDescribeApply: describe reports a scratch-ungranted record
@@ -151,11 +151,13 @@ func (vm *VM) scratchUngrantedDescribeApply() bool {
 // keep their checks. An omitted RecordTypeId follows
 // scratchUngrantedRecordTypesApply instead (bla_mixver_nort, org.tsv:4).
 func (vm *VM) scratchUngrantedRecordTypeChecksApply() bool {
-	return vm.scratchGrantedCallers == 0 && scratchUngrantedRecordTypeAPIs.Allows(vm.currentSourceAPIVersion())
+	return vm.scratchGrantedCallers == 0 && scratchUngrantedRecordTypeAPIs.Allows(vm.currentMethod.endpointAPIVersion())
 }
 
 // enterScratchUngrantedCaller counts the code making a call by its own source
-// API: in the captured range, or known and outside it. The returned func
+// API: in the captured range, or known and outside it. Only an anonymous body
+// sent to an endpoint below 50.0 is outside it (org.tsv:6 and :8); a class or
+// trigger counts at the version it runs as. The returned func
 // undoes it.
 func (vm *VM) enterScratchUngrantedCaller(callerAPI string) func() {
 	if scratchUngrantedRecordTypeAPIs.Allows(callerAPI) {

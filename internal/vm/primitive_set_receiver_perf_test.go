@@ -61,7 +61,7 @@ func TestPrimitiveSetAppendDivergentSnapshotRoute(t *testing.T) {
 	old := set
 	current := appendSetEntry(set, String("second"), setInsertionHash{})
 	branch := appendSetEntry(old, String("branch"), setInsertionHash{})
-	if len(old.Set) != 1 || current.Set[1].Text != "second" || branch.Set[1].Text != "branch" {
+	if len(old.Coll.GetSet()) != 1 || current.Coll.GetSet()[1].Text != "second" || branch.Coll.GetSet()[1].Text != "branch" {
 		t.Fatal("divergent append overwrote a surviving snapshot")
 	}
 	machine := New(nil)
@@ -84,7 +84,7 @@ func TestNestedReceiverUnrelatedMutationWarmReturnRoute(t *testing.T) {
 	for i := 0; i < 500; i++ {
 		child := Object("WalkEntry")
 		child.Fields["tags"] = List(String("seed"))
-		entries.Map[fmt.Sprint(i)] = child
+		entries.Coll.GetMap()[fmt.Sprint(i)] = child
 	}
 	receiver.Fields["entries"] = entries
 	other := List()
@@ -106,7 +106,7 @@ func TestNestedReceiverUnrelatedMutationWarmReturnRoute(t *testing.T) {
 	if visits >= 200*10 {
 		t.Fatalf("warm unrelated return visited %d values; want <2000", visits)
 	}
-	nested := entries.Map["0"].Fields["tags"]
+	nested := entries.Coll.GetMap()["0"].Fields["tags"]
 	since := machine.collectionMutationSeq
 	machine.collectionMutationSeq++
 	machine.recordCollectionMutation(nested.Ref)

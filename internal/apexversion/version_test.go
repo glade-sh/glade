@@ -149,3 +149,16 @@ func TestNormalizeSourceKeepsRequestedVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestExecutionRunsHistoricalSourceAtFloor(t *testing.T) {
+	for raw, want := range map[string]string{
+		"": "", " ": "", "1.0": "50.0", "30.0": "50.0", "v20.0": "50.0", "042.00": "50.0", " 49.0 ": "50.0",
+		"50.0": "50.0", "61.0": "61.0", "v67.0": "67.0", "68.0": "68.0",
+		// The checker refuses these. They keep their text.
+		"45": "45", "45.5": "45.5", "69.0": "69.0", "vNext": "",
+	} {
+		if got := Execution(raw); got != want {
+			t.Errorf("Execution(%q) = %q, want %q", raw, got, want)
+		}
+	}
+}

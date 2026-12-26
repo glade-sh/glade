@@ -44,17 +44,17 @@ func TestSaveReadsSharedContainersOnce(t *testing.T) {
 func TestSaveFindsCopiesWithOwnFields(t *testing.T) {
 	inMap := func(value Value) Value {
 		out := Map()
-		out.Map["string:a"], out.MapKeys["string:a"] = value, String("a")
+		out.Coll.GetMap()["string:a"], out.Coll.GetMapKeys()["string:a"] = value, String("a")
 		return out
 	}
 	asKey := func(value Value) Value {
 		out := Map()
-		out.Map["string:a"], out.MapKeys["string:a"] = String("a"), value
+		out.Coll.GetMap()["string:a"], out.Coll.GetMapKeys()["string:a"] = String("a"), value
 		return out
 	}
 	inSet := func(value Value) Value {
 		out := Set()
-		out.Set = append(out.Set, value)
+		out.SetSet(append(out.Coll.GetSet(), value))
 		return out
 	}
 	inObject := func(value Value) Value {
@@ -81,9 +81,9 @@ func TestSaveFindsCopiesWithOwnFields(t *testing.T) {
 				}
 				values := List(record)
 				for range peers {
-					values.List = append(values.List, accountWithRef(43, "Peer"))
+					values.SetList(append(values.Coll.GetList(), accountWithRef(43, "Peer")))
 				}
-				if machine.recordsShareFields(values.List) {
+				if machine.recordsShareFields(values.Coll.GetList()) {
 					t.Fatalf("%s: the other copy was not found", name)
 				}
 				records, _, err := machine.recordsFromValue(values)

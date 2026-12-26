@@ -40,7 +40,7 @@ func (vm *VM) applyPendingContactRelations(engine *dml.Engine, op string, parent
 				change = changes.Former
 			}
 			if change.Operation == phase.operation {
-				children.List = append(children.List, vmValueFromRecord(change.Record))
+				children.SetList(append(children.Coll.GetList(), vmValueFromRecord(change.Record)))
 				indices = append(indices, i)
 			}
 		}

@@ -1,0 +1,253 @@
+file	source
+TmcAmbiguous.trigger	trigger TmcAmbiguous on Campaign (before insert) {\n  void f(Integer a, Object b) { } void f(Object a, Integer b) { } f(1, 1);\n}\n
+TmcAmbiguousNull.trigger	trigger TmcAmbiguousNull on Campaign (before insert) {\n  void f(Integer a) { } void f(String a) { } f(null);\n}\n
+TmcAnnAura.trigger	trigger TmcAnnAura on Campaign (before insert) {\n  @AuraEnabled static void f() { }\n}\n
+TmcAnnDeprecated.trigger	trigger TmcAnnDeprecated on Campaign (before insert) {\n  @Deprecated void f() { }\n}\n
+TmcAnnFuture.trigger	trigger TmcAnnFuture on Campaign (before insert) {\n  @future static void f() { }\n}\n
+TmcAnnFutureCallout.trigger	trigger TmcAnnFutureCallout on Campaign (before insert) {\n  @future(callout=true) static void f() { }\n}\n
+TmcAnnHttp.trigger	trigger TmcAnnHttp on Campaign (before insert) {\n  @HttpGet static void f() { }\n}\n
+TmcAnnInvocable.trigger	trigger TmcAnnInvocable on Campaign (before insert) {\n  @InvocableMethod static void f() { }\n}\n
+TmcAnnIsTest.trigger	trigger TmcAnnIsTest on Campaign (before insert) {\n  @IsTest static void f() { }\n}\n
+TmcAnnNamespace.trigger	trigger TmcAnnNamespace on Campaign (before insert) {\n  @NamespaceAccessible void f() { }\n}\n
+TmcAnnReadOnly.trigger	trigger TmcAnnReadOnly on Campaign (before insert) {\n  @ReadOnly static void f() { }\n}\n
+TmcAnnRemote.trigger	trigger TmcAnnRemote on Campaign (before insert) {\n  @RemoteAction static String f() { return null; }\n}\n
+TmcAnnSetup.trigger	trigger TmcAnnSetup on Campaign (before insert) {\n  @TestSetup static void f() { }\n}\n
+TmcAnnSuppress.trigger	trigger TmcAnnSuppress on Campaign (before insert) {\n  @SuppressWarnings('x') void f() { }\n}\n
+TmcAnnUnknown.trigger	trigger TmcAnnUnknown on Campaign (before insert) {\n  @Foo void f() { }\n}\n
+TmcAnnVar.trigger	trigger TmcAnnVar on Campaign (before insert) {\n  @TestVisible String a;\n}\n
+TmcAnnVarSuppress.trigger	trigger TmcAnnVarSuppress on Campaign (before insert) {\n  @SuppressWarnings('x') String a = 'b';\n}\n
+TmcAnnVisible.trigger	trigger TmcAnnVisible on Campaign (before insert) {\n  @TestVisible private void f() { }\n}\n
+TmcBindUnknown.trigger	trigger TmcBindUnknown on Campaign (before insert) {\n  void f() { List<Account> l = [SELECT Id FROM Account WHERE Name = :nope]; }\n}\n
+TmcCallArgType.trigger	trigger TmcCallArgType on Campaign (before insert) {\n  void f(Integer a) { } f('x');\n}\n
+TmcCallArgs.trigger	trigger TmcCallArgs on Campaign (before insert) {\n  void f() { } f(1);\n}\n
+TmcCallMissing.trigger	trigger TmcCallMissing on Campaign (before insert) {\n  f();\n}\n
+TmcCallName.trigger	trigger TmcCallName on Campaign (before insert) {\n  void f() { } TmcCallName.f();\n}\n
+TmcCallStaticFromStatic.trigger	trigger TmcCallStaticFromStatic on Campaign (before insert) {\n  static void f() { g(); } void g() { }\n}\n
+TmcCallSuper.trigger	trigger TmcCallSuper on Campaign (before insert) {\n  void f() { super.toString(); }\n}\n
+TmcCallThis.trigger	trigger TmcCallThis on Campaign (before insert) {\n  void f() { } this.f();\n}\n
+TmcCallThisIn.trigger	trigger TmcCallThisIn on Campaign (before insert) {\n  void f() { } void g() { this.f(); }\n}\n
+TmcCallTrigger.trigger	trigger TmcCallTrigger on Campaign (before insert) {\n  void f() { } Trigger.f();\n}\n
+TmcCallVoidAssign.trigger	trigger TmcCallVoidAssign on Campaign (before insert) {\n  void f() { } Object s = f();\n}\n
+TmcCallVoidValue.trigger	trigger TmcCallVoidValue on Campaign (before insert) {\n  void f() { } String s = '' + f();\n}\n
+TmcConstructor.trigger	trigger TmcConstructor on Campaign (before insert) {\n  TmcConstructor() { }\n}\n
+TmcConstructorPublic.trigger	trigger TmcConstructorPublic on Campaign (before insert) {\n  public TmcConstructorPublic() { }\n}\n
+TmcDefaultParam.trigger	trigger TmcDefaultParam on Campaign (before insert) {\n  void f(String a = 'x') { }\n}\n
+TmcDupCase.trigger	trigger TmcDupCase on Campaign (before insert) {\n  void f() { } void F() { }\n}\n
+TmcDupErased.trigger	trigger TmcDupErased on Campaign (before insert) {\n  void f(List<String> a) { } void f(List<Integer> a) { }\n}\n
+TmcDupParamName.trigger	trigger TmcDupParamName on Campaign (before insert) {\n  void f(String a, String A) { }\n}\n
+TmcDupReturn.trigger	trigger TmcDupReturn on Campaign (before insert) {\n  void f() { } Integer f() { return 1; }\n}\n
+TmcDupSame.trigger	trigger TmcDupSame on Campaign (before insert) {\n  void f() { } void f() { }\n}\n
+TmcDupStatic.trigger	trigger TmcDupStatic on Campaign (before insert) {\n  void f() { } static void f() { }\n}\n
+TmcEmpty.trigger	trigger TmcEmpty on Campaign (before insert) {\n  \n}\n
+TmcErrorOrder.trigger	trigger TmcErrorOrder on Campaign (before insert) {\n  h(); Integer f() { return 'x'; }\n}\n
+TmcFieldUnknown.trigger	trigger TmcFieldUnknown on Campaign (before insert) {\n  void f(Account a) { a.Nope__c = 1; }\n}\n
+TmcFinalAssign.trigger	trigger TmcFinalAssign on Campaign (before insert) {\n  final String b = 'c'; void f() { b = 'd'; }\n}\n
+TmcFinalParam.trigger	trigger TmcFinalParam on Campaign (before insert) {\n  void f(final String b) { b = 'd'; }\n}\n
+TmcGeneric.trigger	trigger TmcGeneric on Campaign (before insert) {\n  <T> void f(T a) { }\n}\n
+TmcInnerClass.trigger	trigger TmcInnerClass on Campaign (before insert) {\n  class X { }\n}\n
+TmcInnerClassPublic.trigger	trigger TmcInnerClassPublic on Campaign (before insert) {\n  public class X { public Integer n; } X x = new X();\n}\n
+TmcInnerEnum.trigger	trigger TmcInnerEnum on Campaign (before insert) {\n  enum X { A, B }\n}\n
+TmcInnerEnumUse.trigger	trigger TmcInnerEnumUse on Campaign (before insert) {\n  public enum X { A, B } X x = X.A;\n}\n
+TmcInnerException.trigger	trigger TmcInnerException on Campaign (before insert) {\n  class XException extends Exception { }\n}\n
+TmcInnerInterface.trigger	trigger TmcInnerInterface on Campaign (before insert) {\n  interface X { }\n}\n
+TmcInstanceofVoid.trigger	trigger TmcInstanceofVoid on Campaign (before insert) {\n  void f() { } Boolean b = f() instanceof String;\n}\n
+TmcLocalReadFirst.trigger	trigger TmcLocalReadFirst on Campaign (before insert) {\n  String b = 'c'; void f() { String a = b; String b = 'd'; }\n}\n
+TmcLocalReadFirstType.trigger	trigger TmcLocalReadFirstType on Campaign (before insert) {\n  String b = 'c'; void f() { String a = b; Integer b = 1; }\n}\n
+TmcLocalSelf.trigger	trigger TmcLocalSelf on Campaign (before insert) {\n  String b = 'c'; void f() { String b = b; }\n}\n
+TmcLocalTwice.trigger	trigger TmcLocalTwice on Campaign (before insert) {\n  void f() { String a; Integer A; }\n}\n
+TmcMethodReadLater.trigger	trigger TmcMethodReadLater on Campaign (before insert) {\n  void f() { String x = b; } String b = 'c';\n}\n
+TmcMissing.trigger	trigger TmcMissing on Campaign (before insert) {\n  Integer f() { }\n}\n
+TmcMissingBranch.trigger	trigger TmcMissingBranch on Campaign (before insert) {\n  Integer f(Boolean b) { if (b) { return 1; } }\n}\n
+TmcModAbstract.trigger	trigger TmcModAbstract on Campaign (before insert) {\n  abstract void f();\n}\n
+TmcModAbstractBody.trigger	trigger TmcModAbstractBody on Campaign (before insert) {\n  abstract void f() { }\n}\n
+TmcModFinal.trigger	trigger TmcModFinal on Campaign (before insert) {\n  final void f() { }\n}\n
+TmcModGlobal.trigger	trigger TmcModGlobal on Campaign (before insert) {\n  global void f() { }\n}\n
+TmcModOverride.trigger	trigger TmcModOverride on Campaign (before insert) {\n  override void f() { }\n}\n
+TmcModProtected.trigger	trigger TmcModProtected on Campaign (before insert) {\n  protected void f() { }\n}\n
+TmcModPublicStatic.trigger	trigger TmcModPublicStatic on Campaign (before insert) {\n  public static void f() { } f();\n}\n
+TmcModSharing.trigger	trigger TmcModSharing on Campaign (before insert) {\n  with sharing void f() { }\n}\n
+TmcModTestMethod.trigger	trigger TmcModTestMethod on Campaign (before insert) {\n  static testMethod void f() { }\n}\n
+TmcModTransient.trigger	trigger TmcModTransient on Campaign (before insert) {\n  transient void f() { }\n}\n
+TmcModTwice.trigger	trigger TmcModTwice on Campaign (before insert) {\n  public private void f() { }\n}\n
+TmcModVirtual.trigger	trigger TmcModVirtual on Campaign (before insert) {\n  virtual void f() { }\n}\n
+TmcModWebservice.trigger	trigger TmcModWebservice on Campaign (before insert) {\n  webservice static void f() { }\n}\n
+TmcNameEnd.trigger	trigger TmcNameEnd on Campaign (before insert) {\n  void f_() { }\n}\n
+TmcNameLong.trigger	trigger TmcNameLong on Campaign (before insert) {\n  void aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa() { }\n}\n
+TmcNameNew.trigger	trigger TmcNameNew on Campaign (before insert) {\n  void new() { }\n}\n
+TmcNameReserved.trigger	trigger TmcNameReserved on Campaign (before insert) {\n  void insert() { }\n}\n
+TmcNameSystem.trigger	trigger TmcNameSystem on Campaign (before insert) {\n  void System() { } System.debug('x');\n}\n
+TmcNameTrigger.trigger	trigger TmcNameTrigger on Campaign (before insert) {\n  void trigger() { }\n}\n
+TmcNameUnderscore.trigger	trigger TmcNameUnderscore on Campaign (before insert) {\n  void _f() { }\n}\n
+TmcNestedBlock.trigger	trigger TmcNestedBlock on Campaign (before insert) {\n  if (true) { void f() { } }\n}\n
+TmcNestedLoop.trigger	trigger TmcNestedLoop on Campaign (before insert) {\n  for (Integer i = 0; i < 1; i++) { void f() { } }\n}\n
+TmcNestedMethod.trigger	trigger TmcNestedMethod on Campaign (before insert) {\n  void f() { void g() { } }\n}\n
+TmcNewInMethod.trigger	trigger TmcNewInMethod on Campaign (before insert) {\n  void f() { Trigger.new[0].Nope__c = 1; }\n}\n
+TmcNoBody.trigger	trigger TmcNoBody on Campaign (before insert) {\n  void f();\n}\n
+TmcNoTypeMethod.trigger	trigger TmcNoTypeMethod on Campaign (before insert) {\n  f() { }\n}\n
+TmcOnlyMethod.trigger	trigger TmcOnlyMethod on Campaign (before insert) {\n  void f() { }\n}\n
+TmcOnlyMethodUnused.trigger	trigger TmcOnlyMethodUnused on Campaign (before insert) {\n  Integer f(Integer a, String b) { return a; }\n}\n
+TmcParamLocal.trigger	trigger TmcParamLocal on Campaign (before insert) {\n  void f(String a) { String a = 'x'; }\n}\n
+TmcPlainBlock.trigger	trigger TmcPlainBlock on Campaign (before insert) {\n  { Integer i = 0; }\n}\n
+TmcProperty.trigger	trigger TmcProperty on Campaign (before insert) {\n  String p { get; set; }\n}\n
+TmcPropertyBody.trigger	trigger TmcPropertyBody on Campaign (before insert) {\n  public String p { get { return 'x'; } } String y = p;\n}\n
+TmcPropertyPublic.trigger	trigger TmcPropertyPublic on Campaign (before insert) {\n  public String p { get; set; }\n}\n
+TmcPropertyStatic.trigger	trigger TmcPropertyStatic on Campaign (before insert) {\n  static String p { get; set; }\n}\n
+TmcReadBlock.trigger	trigger TmcReadBlock on Campaign (before insert) {\n  void f() { String x = b; } { String b = 'c'; }\n}\n
+TmcReadCatch.trigger	trigger TmcReadCatch on Campaign (before insert) {\n  void f() { String x = '' + e; } try { Integer z = 1; } catch (Exception e) { }\n}\n
+TmcReadLater.trigger	trigger TmcReadLater on Campaign (before insert) {\n  String x = b; String b = 'c';\n}\n
+TmcReadLocalOther.trigger	trigger TmcReadLocalOther on Campaign (before insert) {\n  void f() { String p; } void g() { String x = p; }\n}\n
+TmcReadLoop.trigger	trigger TmcReadLoop on Campaign (before insert) {\n  void f() { String x = a.Name; } for (Campaign a : Trigger.new) { a.Description = 'x'; }\n}\n
+TmcReadParamOther.trigger	trigger TmcReadParamOther on Campaign (before insert) {\n  void f(String p) { } void g() { String x = p; }\n}\n
+TmcReturnTrigger.trigger	trigger TmcReturnTrigger on Campaign (before insert) {\n  List<Campaign> f() { return Trigger.new; } Campaign x = f()[0];\n}\n
+TmcReturnTriggerMap.trigger	trigger TmcReturnTriggerMap on Campaign (before insert) {\n  Map<Id, Campaign> f() { return Trigger.newMap; }\n}\n
+TmcReturnTriggerWrong.trigger	trigger TmcReturnTriggerWrong on Campaign (before insert) {\n  List<Account> f() { return Trigger.new; }\n}\n
+TmcReturnsNone.trigger	trigger TmcReturnsNone on Campaign (before insert) {\n  Integer f() { return; }\n}\n
+TmcSemicolon.trigger	trigger TmcSemicolon on Campaign (before insert) {\n  void f() { };\n}\n
+TmcSemicolons.trigger	trigger TmcSemicolons on Campaign (before insert) {\n  ;;\n}\n
+TmcSharingWord.trigger	trigger TmcSharingWord on Campaign (before insert) {\n  without sharing String a;\n}\n
+TmcStaticBlock.trigger	trigger TmcStaticBlock on Campaign (before insert) {\n  static { Integer i = 0; }\n}\n
+TmcStaticTwice.trigger	trigger TmcStaticTwice on Campaign (before insert) {\n  static String a; String a;\n}\n
+TmcThrowsClause.trigger	trigger TmcThrowsClause on Campaign (before insert) {\n  void f() throws Exception { }\n}\n
+TmcTopBlock.trigger	trigger TmcTopBlock on Campaign (before insert) {\n  String a; if (true) { String a = 'x'; }\n}\n
+TmcTopLoop.trigger	trigger TmcTopLoop on Campaign (before insert) {\n  Integer i; for (Integer i = 0; i < 1; i++) { }\n}\n
+TmcTopLoopAfter.trigger	trigger TmcTopLoopAfter on Campaign (before insert) {\n  for (Integer i = 0; i < 1; i++) { } Integer i;\n}\n
+TmcTopReturnValue.trigger	trigger TmcTopReturnValue on Campaign (before insert) {\n  return 1;\n}\n
+TmcTopTwice.trigger	trigger TmcTopTwice on Campaign (before insert) {\n  String a; Integer A;\n}\n
+TmcTwoErrors.trigger	trigger TmcTwoErrors on Campaign (before insert) {\n  Integer f() { return 'x'; } Integer g() { return 'y'; } h();\n}\n
+TmcTypeArray.trigger	trigger TmcTypeArray on Campaign (before insert) {\n  Integer[] f() { return new Integer[]{ 1 }; } Integer x = f()[0];\n}\n
+TmcTypeInner.trigger	trigger TmcTypeInner on Campaign (before insert) {\n  Campaign f() { return null; } f().Name = 'x';\n}\n
+TmcTypeUnknown.trigger	trigger TmcTypeUnknown on Campaign (before insert) {\n  Foo f() { return null; }\n}\n
+TmcTypeUnknownParam.trigger	trigger TmcTypeUnknownParam on Campaign (before insert) {\n  void f(Foo a) { }\n}\n
+TmcTypeVoidParam.trigger	trigger TmcTypeVoidParam on Campaign (before insert) {\n  void f(void a) { }\n}\n
+TmcUnreachable.trigger	trigger TmcUnreachable on Campaign (before insert) {\n  Integer f() { return 1; Integer x = 2; }\n}\n
+TmcUnusedBad.trigger	trigger TmcUnusedBad on Campaign (before insert) {\n  void f() { nope(); }\n}\n
+TmcVarBlockPublic.trigger	trigger TmcVarBlockPublic on Campaign (before insert) {\n  if (true) { public String a = 'x'; }\n}\n
+TmcVarBlockStatic.trigger	trigger TmcVarBlockStatic on Campaign (before insert) {\n  if (true) { static String a = 'x'; }\n}\n
+TmcVarFinal.trigger	trigger TmcVarFinal on Campaign (before insert) {\n  final String a = 'x';\n}\n
+TmcVarGlobal.trigger	trigger TmcVarGlobal on Campaign (before insert) {\n  global String a = 'x';\n}\n
+TmcVarMethodPublic.trigger	trigger TmcVarMethodPublic on Campaign (before insert) {\n  void f() { private String a = 'x'; }\n}\n
+TmcVarMethodStatic.trigger	trigger TmcVarMethodStatic on Campaign (before insert) {\n  void f() { static String a = 'x'; }\n}\n
+TmcVarPrivate.trigger	trigger TmcVarPrivate on Campaign (before insert) {\n  private String a = 'x';\n}\n
+TmcVarProtected.trigger	trigger TmcVarProtected on Campaign (before insert) {\n  protected String a = 'x';\n}\n
+TmcVarPublic.trigger	trigger TmcVarPublic on Campaign (before insert) {\n  public String a = 'x';\n}\n
+TmcVarPublicStaticFinal.trigger	trigger TmcVarPublicStaticFinal on Campaign (before insert) {\n  public static final String A = 'x';\n}\n
+TmcVarStatic.trigger	trigger TmcVarStatic on Campaign (before insert) {\n  static String a = 'x';\n}\n
+TmcVarTransient.trigger	trigger TmcVarTransient on Campaign (before insert) {\n  transient String a = 'x';\n}\n
+TmcVarWebservice.trigger	trigger TmcVarWebservice on Campaign (before insert) {\n  webservice String a;\n}\n
+TmcVarargs.trigger	trigger TmcVarargs on Campaign (before insert) {\n  void f(String... a) { }\n}\n
+TmcVoidReturns.trigger	trigger TmcVoidReturns on Campaign (before insert) {\n  void f() { return 1; }\n}\n
+TmcWrongReturn.trigger	trigger TmcWrongReturn on Campaign (before insert) {\n  Integer f() { return 'x'; }\n}\n
+TmcWrongReturnRecord.trigger	trigger TmcWrongReturnRecord on Campaign (before insert) {\n  Account f() { return Trigger.new[0]; }\n}\n
+TmcAssignCall.trigger	trigger TmcAssignCall on Campaign (before insert) {\n  Integer f() { return 1; } f() = 2;\n}\n
+TmcAuraPublic.trigger	trigger TmcAuraPublic on Campaign (before insert) {\n  @AuraEnabled public static void f() { }\n}\n
+TmcBatchable.trigger	trigger TmcBatchable on Campaign (before insert) {\n  class Box implements Database.Batchable<SObject> { public Database.QueryLocator start(Database.BatchableContext c) { return null; } public void execute(Database.BatchableContext c, List<SObject> l) { } public void finish(Database.BatchableContext c) { } }\n}\n
+TmcClassAbstract.trigger	trigger TmcClassAbstract on Campaign (before insert) {\n  abstract class Box { abstract void f(); }\n}\n
+TmcClassAbstractPublic.trigger	trigger TmcClassAbstractPublic on Campaign (before insert) {\n  public abstract class Box { public abstract void f(); }\n}\n
+TmcClassBadBody.trigger	trigger TmcClassBadBody on Campaign (before insert) {\n  class Box { void f() { nope(); } }\n}\n
+TmcClassBadBodyAndTrigger.trigger	trigger TmcClassBadBodyAndTrigger on Campaign (before insert) {\n  class Box { void f() { nope(); } } nope2();\n}\n
+TmcClassCallsMethod.trigger	trigger TmcClassCallsMethod on Campaign (before insert) {\n  String f() { return 'x'; } class Box { String g() { return f(); } }\n}\n
+TmcClassCallsStatic.trigger	trigger TmcClassCallsStatic on Campaign (before insert) {\n  static String f() { return 'x'; } class Box { String g() { return f(); } }\n}\n
+TmcClassDup.trigger	trigger TmcClassDup on Campaign (before insert) {\n  class Box { } class box { }\n}\n
+TmcClassExceptionName.trigger	trigger TmcClassExceptionName on Campaign (before insert) {\n  class Oops extends Exception { }\n}\n
+TmcClassExisting.trigger	trigger TmcClassExisting on Campaign (before insert) {\n  class TmcTest { }\n}\n
+TmcClassExtendsFinal.trigger	trigger TmcClassExtendsFinal on Campaign (before insert) {\n  class A1 { } class B1 extends A1 { }\n}\n
+TmcClassFinal.trigger	trigger TmcClassFinal on Campaign (before insert) {\n  final class Box { }\n}\n
+TmcClassImplMissing.trigger	trigger TmcClassImplMissing on Campaign (before insert) {\n  class Box implements Queueable { }\n}\n
+TmcClassImplPrivate.trigger	trigger TmcClassImplPrivate on Campaign (before insert) {\n  interface Say { void f(); } class Box implements Say { void f() { } }\n}\n
+TmcClassInBlock.trigger	trigger TmcClassInBlock on Campaign (before insert) {\n  if (true) { class Box { } }\n}\n
+TmcClassInMethod.trigger	trigger TmcClassInMethod on Campaign (before insert) {\n  void f() { class Box { } }\n}\n
+TmcClassJson.trigger	trigger TmcClassJson on Campaign (before insert) {\n  @JsonAccess(serializable='always') class Box { }\n}\n
+TmcClassNested.trigger	trigger TmcClassNested on Campaign (before insert) {\n  class Box { class Deep { } }\n}\n
+TmcClassOutside.trigger	trigger TmcClassOutside on Campaign (before insert) {\n  TmcEnumUse.Level v;\n}\n
+TmcClassPrivate.trigger	trigger TmcClassPrivate on Campaign (before insert) {\n  private class Box { }\n}\n
+TmcClassPrivateMember.trigger	trigger TmcClassPrivateMember on Campaign (before insert) {\n  class Box { private Integer n; private Integer f() { return n; } } Integer x = new Box().n + new Box().f();\n}\n
+TmcClassProtected.trigger	trigger TmcClassProtected on Campaign (before insert) {\n  protected class Box { }\n}\n
+TmcClassReadsStatic.trigger	trigger TmcClassReadsStatic on Campaign (before insert) {\n  static String lone = 'L'; class Box { String f() { return lone; } }\n}\n
+TmcClassReadsTop.trigger	trigger TmcClassReadsTop on Campaign (before insert) {\n  String lone = 'L'; class Box { String f() { return lone; } }\n}\n
+TmcClassReadsTrigger.trigger	trigger TmcClassReadsTrigger on Campaign (before insert) {\n  class Box { Integer g() { return Trigger.new.size(); } }\n}\n
+TmcClassReadsTriggerTyped.trigger	trigger TmcClassReadsTriggerTyped on Campaign (before insert) {\n  class Box { String g() { return Trigger.new[0].Name; } }\n}\n
+TmcClassSelf.trigger	trigger TmcClassSelf on Campaign (before insert) {\n  class TmcClassSelf { }\n}\n
+TmcClassSelfNew.trigger	trigger TmcClassSelfNew on Campaign (before insert) {\n  Object x = new TmcClassSelfNew();\n}\n
+TmcClassSelfQual.trigger	trigger TmcClassSelfQual on Campaign (before insert) {\n  class Box { } TmcClassSelfQual.Box b = new TmcClassSelfQual.Box();\n}\n
+TmcClassSelfType.trigger	trigger TmcClassSelfType on Campaign (before insert) {\n  TmcClassSelfType x;\n}\n
+TmcClassSemicolon.trigger	trigger TmcClassSemicolon on Campaign (before insert) {\n  class Box { };\n}\n
+TmcClassSharing.trigger	trigger TmcClassSharing on Campaign (before insert) {\n  public with sharing class Box { }\n}\n
+TmcClassStatic.trigger	trigger TmcClassStatic on Campaign (before insert) {\n  static class Box { }\n}\n
+TmcClassStaticMethod.trigger	trigger TmcClassStaticMethod on Campaign (before insert) {\n  class Box { static void f() { } }\n}\n
+TmcClassStaticVar.trigger	trigger TmcClassStaticVar on Campaign (before insert) {\n  class Box { static Integer n; }\n}\n
+TmcClassTest.trigger	trigger TmcClassTest on Campaign (before insert) {\n  @IsTest class Box { }\n}\n
+TmcClassVarName.trigger	trigger TmcClassVarName on Campaign (before insert) {\n  String box; class Box { }\n}\n
+TmcClassVirtual.trigger	trigger TmcClassVirtual on Campaign (before insert) {\n  virtual class Box { }\n}\n
+TmcClassVisible.trigger	trigger TmcClassVisible on Campaign (before insert) {\n  @TestVisible class Box { }\n}\n
+TmcClassWritesTop.trigger	trigger TmcClassWritesTop on Campaign (before insert) {\n  String lone = 'L'; class Box { void f() { lone = 'x'; } }\n}\n
+TmcComments.trigger	trigger TmcComments on Campaign (before insert) {\n  /* a */ Integer /* b */ f /* c */ ( /* d */ ) /* e */ { // f\n return 1; /* } */ } // g\n f();\n}\n
+TmcConstLocal.trigger	trigger TmcConstLocal on Campaign (before insert) {\n  void f() { final String a = 'x'; a = 'y'; }\n}\n
+TmcConstMethod.trigger	trigger TmcConstMethod on Campaign (before insert) {\n  final String a; void f() { a = 'x'; }\n}\n
+TmcConstMissing.trigger	trigger TmcConstMissing on Campaign (before insert) {\n  final String a; a = 'x'; a = 'y';\n}\n
+TmcEnumPublic.trigger	trigger TmcEnumPublic on Campaign (before insert) {\n  public enum Level { A, B } Level v = Level.valueOf('A');\n}\n
+TmcEnumUse.trigger	trigger TmcEnumUse on Campaign (before insert) {\n  enum Level { A, B } Level v = Level.A;\n}\n
+TmcExprStatement.trigger	trigger TmcExprStatement on Campaign (before insert) {\n  Integer f() { return 1; } f() + 1;\n}\n
+TmcFutureNonStatic.trigger	trigger TmcFutureNonStatic on Campaign (before insert) {\n  @future void f() { }\n}\n
+TmcFutureParam.trigger	trigger TmcFutureParam on Campaign (before insert) {\n  @future static void f(Account a) { }\n}\n
+TmcFutureReturns.trigger	trigger TmcFutureReturns on Campaign (before insert) {\n  @future static Integer f() { return 1; }\n}\n
+TmcFwdBind.trigger	trigger TmcFwdBind on Campaign (before insert) {\n  List<Account> l = [SELECT Id FROM Account WHERE Name = :b]; String b;\n}\n
+TmcFwdBlock.trigger	trigger TmcFwdBlock on Campaign (before insert) {\n  if (true) { String x = b; } String b = 'c';\n}\n
+TmcFwdCallArg.trigger	trigger TmcFwdCallArg on Campaign (before insert) {\n  System.debug(b); String b = 'c';\n}\n
+TmcFwdField.trigger	trigger TmcFwdField on Campaign (before insert) {\n  String x = r.Name; Account r = new Account();\n}\n
+TmcFwdLoop.trigger	trigger TmcFwdLoop on Campaign (before insert) {\n  for (Integer i = 0; i < n; i++) { } Integer n = 1;\n}\n
+TmcFwdMethodStatic.trigger	trigger TmcFwdMethodStatic on Campaign (before insert) {\n  static String f() { return b; } String b = 'c';\n}\n
+TmcFwdSelf.trigger	trigger TmcFwdSelf on Campaign (before insert) {\n  Integer a = a + 1;\n}\n
+TmcFwdStatic.trigger	trigger TmcFwdStatic on Campaign (before insert) {\n  String x = b; static String b = 'c';\n}\n
+TmcFwdWrite.trigger	trigger TmcFwdWrite on Campaign (before insert) {\n  b = 'x'; String b;\n}\n
+TmcMissingLoop.trigger	trigger TmcMissingLoop on Campaign (before insert) {\n  Integer f() { while (true) { return 1; } }\n}\n
+TmcMissingSwitch.trigger	trigger TmcMissingSwitch on Campaign (before insert) {\n  Integer f(Integer a) { switch on a { when 1 { return 1; } when else { return 2; } } }\n}\n
+TmcMissingTry.trigger	trigger TmcMissingTry on Campaign (before insert) {\n  Integer f() { try { return 1; } catch (Exception e) { return 2; } }\n}\n
+TmcMissingTryThrow.trigger	trigger TmcMissingTryThrow on Campaign (before insert) {\n  Integer f() { throw new MathException(); }\n}\n
+TmcModAbstractPublic.trigger	trigger TmcModAbstractPublic on Campaign (before insert) {\n  public abstract void f();\n}\n
+TmcModOverridePublic.trigger	trigger TmcModOverridePublic on Campaign (before insert) {\n  public override String toString() { return ''; }\n}\n
+TmcModVirtualPublic.trigger	trigger TmcModVirtualPublic on Campaign (before insert) {\n  public virtual void f() { }\n}\n
+TmcNameEquals.trigger	trigger TmcNameEquals on Campaign (before insert) {\n  Boolean equals(Object o) { return true; } Boolean y = equals(1);\n}\n
+TmcNameToString.trigger	trigger TmcNameToString on Campaign (before insert) {\n  String toString() { return 'x'; } String y = toString();\n}\n
+TmcNameTypeMethod.trigger	trigger TmcNameTypeMethod on Campaign (before insert) {\n  void Account() { }\n}\n
+TmcNameVarSystem.trigger	trigger TmcNameVarSystem on Campaign (before insert) {\n  String System = 'x'; System.debug('y');\n}\n
+TmcNameVarTrigger.trigger	trigger TmcNameVarTrigger on Campaign (before insert) {\n  String Trigger = 'x';\n}\n
+TmcNestCatch.trigger	trigger TmcNestCatch on Campaign (before insert) {\n  Exception e; try { Integer z = 1; } catch (Exception e) { }\n}\n
+TmcNestCatchMethod.trigger	trigger TmcNestCatchMethod on Campaign (before insert) {\n  void f() { Exception e; try { Integer z = 1; } catch (Exception e) { } }\n}\n
+TmcNestDup.trigger	trigger TmcNestDup on Campaign (before insert) {\n  if (true) { String a; if (true) { String a; } }\n}\n
+TmcNestEach.trigger	trigger TmcNestEach on Campaign (before insert) {\n  Campaign a; for (Campaign a : Trigger.new) { }\n}\n
+TmcNestLoopAfterInMethod.trigger	trigger TmcNestLoopAfterInMethod on Campaign (before insert) {\n  void f() { for (Integer i = 0; i < 1; i++) { } Integer i; }\n}\n
+TmcNestLoopDup.trigger	trigger TmcNestLoopDup on Campaign (before insert) {\n  for (Integer i = 0; i < 1; i++) { Integer i; }\n}\n
+TmcNestLoopInMethod.trigger	trigger TmcNestLoopInMethod on Campaign (before insert) {\n  void f() { Integer i; for (Integer i = 0; i < 1; i++) { } }\n}\n
+TmcNestSiblings.trigger	trigger TmcNestSiblings on Campaign (before insert) {\n  if (true) { String a; } if (true) { Integer a; }\n}\n
+TmcNestSwitch.trigger	trigger TmcNestSwitch on Campaign (before insert) {\n  Account a; SObject s; switch on s { when Account a { } }\n}\n
+TmcNewLines.trigger	trigger TmcNewLines on Campaign (before insert) {\n  Integer\n  f(\n    Integer a\n  )\n  {\n    return a;\n  }\n  f(1);\n}\n
+TmcOutsideHost.trigger	trigger TmcOutsideHost on Campaign (before insert) {\n  public static String v = 'x'; public static void f() { } public class Box { }\n}\n
+TmcOverStaticInst.trigger	trigger TmcOverStaticInst on Campaign (before insert) {\n  static void f(Integer a) { } void f(String a) { } f(1); f('x');\n}\n
+TmcPropBadReturn.trigger	trigger TmcPropBadReturn on Campaign (before insert) {\n  String p { get { return 1; } }\n}\n
+TmcPropBlock.trigger	trigger TmcPropBlock on Campaign (before insert) {\n  if (true) { String p { get; set; } }\n}\n
+TmcPropDupMethodVar.trigger	trigger TmcPropDupMethodVar on Campaign (before insert) {\n  String p { get; set; } void f() { Integer p = 1; }\n}\n
+TmcPropDupVar.trigger	trigger TmcPropDupVar on Campaign (before insert) {\n  String p; String p { get; set; }\n}\n
+TmcPropEmpty.trigger	trigger TmcPropEmpty on Campaign (before insert) {\n  String p { }\n}\n
+TmcPropFinal.trigger	trigger TmcPropFinal on Campaign (before insert) {\n  final String p { get; set; }\n}\n
+TmcPropGetOnly.trigger	trigger TmcPropGetOnly on Campaign (before insert) {\n  String p { get; } p = 'x';\n}\n
+TmcPropInit.trigger	trigger TmcPropInit on Campaign (before insert) {\n  String p { get; set; } = 'x';\n}\n
+TmcPropNoReturn.trigger	trigger TmcPropNoReturn on Campaign (before insert) {\n  String p { get { } }\n}\n
+TmcPropPrivateSet.trigger	trigger TmcPropPrivateSet on Campaign (before insert) {\n  public String p { get; private set; } p = 'x';\n}\n
+TmcPropReadBefore.trigger	trigger TmcPropReadBefore on Campaign (before insert) {\n  String x = p; String p { get; set; }\n}\n
+TmcPropSetOnly.trigger	trigger TmcPropSetOnly on Campaign (before insert) {\n  String p { set; } String x = p;\n}\n
+TmcRemotePublic.trigger	trigger TmcRemotePublic on Campaign (before insert) {\n  @RemoteAction public static String f() { return null; }\n}\n
+TmcReturnMethodAfter.trigger	trigger TmcReturnMethodAfter on Campaign (before insert) {\n  return; void f() { }\n}\n
+TmcReturnThen.trigger	trigger TmcReturnThen on Campaign (before insert) {\n  return; Integer x = 1;\n}\n
+TmcSelfVar.trigger	trigger TmcSelfVar on Campaign (before insert) {\n  static String a = 'x'; String b = TmcSelfVar.a;\n}\n
+TmcThisField.trigger	trigger TmcThisField on Campaign (before insert) {\n  String a; this.a = 'x';\n}\n
+TmcThisFieldMethod.trigger	trigger TmcThisFieldMethod on Campaign (before insert) {\n  String a; void f() { this.a = 'x'; }\n}\n
+TmcThisTop.trigger	trigger TmcThisTop on Campaign (before insert) {\n  Object o = this;\n}\n
+TmcThrowThen.trigger	trigger TmcThrowThen on Campaign (before insert) {\n  throw new MathException(); Integer x = 1;\n}\n
+TmcUnusedTrigger.trigger	trigger TmcUnusedTrigger on Campaign (before insert) {\n  List<Campaign> f() { return Trigger.old; } f();\n}\n
+TmcVoidReturnCall.trigger	trigger TmcVoidReturnCall on Campaign (before insert) {\n  void f() { } void g() { return f(); }\n}\n
+TmkMethod.cls	public class TmkMethod { void f() { TmcOutsideHost.f(); } }
+TmkPlain.cls	public class TmkPlain { Box b; }
+TmkTest.cls	@IsTest private class TmkTest { @IsTest static void a() { TmcOutsideHost.f(); } }
+TmkTrig.cls	public class TmkTrig { TmcOutsideHost t; }
+TmkType.cls	public class TmkType { TmcOutsideHost.Box b; }
+TmkVar.cls	public class TmkVar { String s = TmcOutsideHost.v; }

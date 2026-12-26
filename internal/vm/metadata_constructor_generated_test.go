@@ -41,7 +41,7 @@ func TestGeneratedMetadataDTOConstructorsUseCompatibilityDefaults(t *testing.T) 
 				if got := value.Fields["success"]; got.Kind != ValueNull {
 					t.Fatalf("success = %#v, want raw null", got)
 				}
-				if got := value.Fields["messages"]; got.Kind != ValueList || len(got.List) != 0 {
+				if got := value.Fields["messages"]; got.Kind != ValueList || len(got.Coll.GetList()) != 0 {
 					t.Fatalf("messages = %#v, want empty list", got)
 				}
 			},

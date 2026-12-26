@@ -119,7 +119,7 @@ try { Object v=q.get(Account.ParentId); } catch (SObjectException e) { postDMLTo
 							t.Fatalf("%s escaped query projection: %#v", name, value)
 						}
 					}
-					if _, exists := machine.Globals["populated"].Map[mapKey(String("ParentId"))]; exists {
+					if _, exists := machine.Globals["populated"].Coll.GetMap()[mapKey(String("ParentId"))]; exists {
 						t.Fatal("omitted lookup became populated")
 					}
 					if text := machine.Globals["serialized"].Text; strings.Contains(text, "__glade_") || strings.Contains(text, "ParentId") {

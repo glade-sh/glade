@@ -16,7 +16,8 @@ func TestTriggerMethodParametersStayInTheirDeclaringBlock(t *testing.T) {
 		"another method":             {"void other() { System.debug(Contact); }", 6},
 		"trigger body":               {"System.debug(Name);", 6},
 		"call after a later method":  {"void helper(String localValue) { System.debug(localValue); }\n    helper(localValue);", 7},
-		"call in a later method":     {"void helper(String localValue) { helper(localValue); }", 6},
+		// NATIVE recursion, recursionLocal ../apextest/testdata/conformance/trigger-methods/org.tsv istest 50.0, 62.0, 67.0, 68.0
+		"recursion in a later method": {"void helper(String localValue) { helper(localValue); }", 0},
 	} {
 		result := analyzeTriggerProject(t, map[string]string{"LocalScopes.trigger": `trigger LocalScopes on Account (before insert) {
     void first(final String Contact, List<Account> Name) {

@@ -207,11 +207,11 @@ func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs 
 				if err != nil {
 					return Null, true, err
 				}
-				if _, exists := value.Map[encodedKey]; !exists {
-					value.MapOrder = append(value.MapOrder, encodedKey)
+				if _, exists := value.Coll.GetMap()[encodedKey]; !exists {
+					value.AddMapOrder(encodedKey)
 				}
-				value.Map[encodedKey] = coerced
-				value.MapKeys[encodedKey] = key
+				value.Coll.GetMap()[encodedKey] = coerced
+				value.Coll.GetMapKeys()[encodedKey] = key
 			}
 			vm.markCollectionRefsEscaped(value)
 			vm.rememberLocalOnlyCollection(value)
@@ -230,7 +230,7 @@ func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs 
 				value.Runtime = copiedSObjectFieldMapRuntime
 			}
 			for _, rawKey := range orderedValueMapKeys(source) {
-				item := source.Map[rawKey]
+				item := source.Coll.GetMap()[rawKey]
 				keyValue := mapStoredKey(source, rawKey)
 				if isGlobalDescribeMap(source) && keyValue.Kind == ValueString && hasUpperCaseLetter(keyValue.Text) {
 					// The global describe stores case aliases for lookups; a copy holds
@@ -245,11 +245,11 @@ func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs 
 				if err != nil {
 					return Null, true, err
 				}
-				if _, exists := value.Map[encodedKey]; !exists {
-					value.MapOrder = append(value.MapOrder, encodedKey)
+				if _, exists := value.Coll.GetMap()[encodedKey]; !exists {
+					value.AddMapOrder(encodedKey)
 				}
-				value.Map[encodedKey] = coerced
-				value.MapKeys[encodedKey] = key
+				value.Coll.GetMap()[encodedKey] = coerced
+				value.Coll.GetMapKeys()[encodedKey] = key
 			}
 			vm.markCollectionRefsEscaped(value)
 			vm.rememberLocalOnlyCollection(value)
@@ -293,18 +293,18 @@ func (vm *VM) copySObjectFieldMapEntries(source Value) Value {
 	value.Type = "Map<String,Schema.SObjectField>"
 	value.Runtime = copiedSObjectFieldMapRuntime
 	keys, _ := vm.sObjectFieldMapCanonicalKeySet(source)
-	for _, key := range keys.Set {
+	for _, key := range keys.Coll.GetSet() {
 		encoded := mapKey(key)
-		item, ok := source.Map[encoded]
+		item, ok := source.Coll.GetMap()[encoded]
 		if !ok {
 			item, ok = vm.specialMapLookup(source, key)
 		}
 		if !ok {
 			continue
 		}
-		value.Map[encoded] = item
-		value.MapKeys[encoded] = key
-		value.MapOrder = append(value.MapOrder, encoded)
+		value.Coll.GetMap()[encoded] = item
+		value.Coll.GetMapKeys()[encoded] = key
+		value.AddMapOrder(encoded)
 	}
 	return value
 }
@@ -558,8 +558,10 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 			// its own class's initializers.
 			legacyCaller = ctor.usesLegacyHierarchyOrgDefaults()
 		}
-		if err := vm.runInstanceInitializers(class, object, result, legacyCaller); err != nil {
-			return Null, err
+		if !matchedCtor || vm.laterInitializers(class, ctor) != "this" {
+			if err := vm.runInstanceInitializers(class, ctor, object, result, legacyCaller); err != nil {
+				return Null, err
+			}
 		}
 		if _, set := object.Fields["__messageSet"]; set && isExceptionType(typeName) {
 			// The constructor of Exception runs after the initializer blocks and
@@ -1822,7 +1824,36 @@ func (class Class) usesLegacyHierarchyOrgDefaults() bool {
 	return apexversion.Before(savedSourceAPIVersion(class.SavedAPIVersion, class.APIVersion), 22)
 }
 
-func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result, legacyCaller bool) error {
+// laterInitializers names the constructor call of ctor, this or super.
+// Salesforce evaluates its arguments first and initializes the fields of the
+// class that the call reaches afterwards. Only the call knows the constructor
+// it reaches, so it runs these initializers for every argument. Those of an
+// exception run at once.
+// NATIVE apextest/testdata/conformance/static-superclass-order/org.tsv StoFormsTest.makeText makeThis isTest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) laterInitializers(class Class, ctor Method) string {
+	callee := explicitConstructorChain(ctor)
+	if callee == "" ||
+		mixedSourceCopies(class.Constructors) || isExceptionType(runtimeClassName(class)) {
+		return ""
+	}
+	return callee
+}
+
+// implicitSuperConstructor returns the constructor that a superclass runs when
+// the subclass passes no arguments.
+func implicitSuperConstructor(class Class) Method {
+	for _, ctor := range class.Constructors {
+		if len(ctor.Params) == 0 {
+			return ctor
+		}
+	}
+	return Method{}
+}
+
+// runInstanceInitializers initializes the fields of an object that ctor makes,
+// from its class up to the last superclass that laterInitializers allows. The
+// first use of each superclass is its turn here.
+func (vm *VM) runInstanceInitializers(class Class, ctor Method, object Value, result *Result, legacyCaller bool) error {
 	if vm.coverage != nil {
 		vm.coverage.CoverClassInit(class.runtimeName(), false)
 	}
@@ -1900,13 +1931,34 @@ func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result,
 			return err
 		}
 	}
-	if superName := vm.resolvedSuperClassName(class); superName != "" {
-		if superClass, ok := vm.lookupClass(superName); ok {
-			// The derived class is the constructing frame for its base class.
-			return vm.runInstanceInitializers(superClass, object, result, class.usesLegacyHierarchyOrgDefaults())
-		}
+	if vm.laterInitializers(class, ctor) == "super" {
+		return nil
 	}
-	return nil
+	return vm.runSuperInitializers(class, Method{}, object, result)
+}
+
+// runSuperInitializers goes on with the superclass of class. A Method without a
+// name stands for its constructor without arguments.
+func (vm *VM) runSuperInitializers(class Class, superCtor Method, object Value, result *Result) error {
+	superName := vm.resolvedSuperClassName(class)
+	if superName == "" {
+		return nil
+	}
+	superClass, ok := vm.lookupClass(superName)
+	if !ok {
+		return nil
+	}
+	if err := vm.ensureClassInitialized(superName); err != nil {
+		return err
+	}
+	if superCtor.Name == "" {
+		superCtor = implicitSuperConstructor(superClass)
+	}
+	if vm.laterInitializers(superClass, superCtor) == "this" {
+		return nil
+	}
+	// The derived class is the constructing frame for its base class.
+	return vm.runInstanceInitializers(superClass, superCtor, object, result, class.usesLegacyHierarchyOrgDefaults())
 }
 
 // Folded literals do not add executable bodies. Match their source provenance
@@ -2438,6 +2490,11 @@ func (vm *VM) callChainedConstructor(callee string, args []Value, result *Result
 	if !found {
 		if len(args) == 0 {
 			if callee == "super" {
+				if vm.laterInitializers(class, vm.currentMethod) == callee {
+					if err := vm.runSuperInitializers(class, Method{}, receiver, result); err != nil {
+						return Null, err
+					}
+				}
 				if err := vm.callImplicitSuperConstructor(targetClass, Method{}, receiver, result); err != nil {
 					return Null, err
 				}
@@ -2461,6 +2518,17 @@ func (vm *VM) callChainedConstructor(callee string, args []Value, result *Result
 	}
 	if vm.activeConstructors[constructorCallKey(target, receiver)] > 0 {
 		return Null, &RuntimeError{Type: "System.LimitException", Message: "Maximum stack depth reached: 1001"}
+	}
+	if vm.laterInitializers(class, vm.currentMethod) == callee {
+		if callee == "super" {
+			if err := vm.runSuperInitializers(class, target, receiver, result); err != nil {
+				return Null, err
+			}
+		} else if vm.laterInitializers(class, target) != "this" {
+			if err := vm.runInstanceInitializers(class, target, receiver, result, vm.currentMethod.usesLegacyHierarchyOrgDefaults()); err != nil {
+				return Null, err
+			}
+		}
 	}
 	if err := vm.callImplicitSuperConstructor(targetClass, target, receiver, result); err != nil {
 		return Null, err
@@ -3687,7 +3755,7 @@ func (vm *VM) methodApplicable(candidate *Method, args []Value) bool {
 			value = numericSlotStandIn(slot)
 		}
 		if !candidate.IsConstructor && declaredType != "" && !strings.EqualFold(canonicalRuntimePlatformType(declaredType), "Object") {
-			if _, known := vm.lookupClass(declaredType); known && !vm.typeAssignableTo(declaredType, paramType) {
+			if _, known := vm.lookupClass(declaredType); known && !vm.typeAssignableTo(declaredType, paramType) && !vm.siteArgumentFits(args, i, paramType) {
 				return false
 			}
 		}
@@ -4481,7 +4549,7 @@ func apexStackTraceString(frames []StackFrame) string {
 			line := apexStackFrameSymbol(frame.Symbol) + ": line " + strconv.Itoa(frame.Line-frame.trimmedLines)
 			line += ", column 1"
 			lines = append(lines, line)
-			if hasSuffixFold(frame.File, ".trigger") {
+			if hasSuffixFold(frame.File, ".trigger") && !frame.triggerMethod {
 				break
 			}
 			continue
@@ -4753,7 +4821,7 @@ func (vm *VM) evalInstanceOfChecked(value Value, target string) (Value, error) {
 					break
 				}
 				if strings.EqualFold(from, "String") && strings.EqualFold(to, "Id") {
-					for _, item := range value.List {
+					for _, item := range value.Coll.GetList() {
 						if item.Kind == ValueNull {
 							continue
 						}
@@ -4927,7 +4995,13 @@ func (vm *VM) mapDeclaredInstanceOf(valueType, target string) (bool, bool) {
 	if !fromOK || !toOK {
 		return false, false
 	}
-	return vm.collectionElementInstanceOf(fromKey, toKey) && vm.collectionElementInstanceOf(fromValue, toValue), true
+	// A Map whose keys no cast brings together is no instance of the other type.
+	if vm.differentCastKey(fromKey, toKey) {
+		return false, true
+	}
+	// NATIVE internal/apextest/testdata/conformance/collection_after_a_cast/org.tsv CstTypesT.run istest 50.0, 62.0, 67.0, 68.0
+	wider := canonicalApexScalarType(fromValue) == "Integer" && canonicalApexScalarType(toValue) == "Long"
+	return vm.collectionElementInstanceOf(fromKey, toKey) && (wider || vm.collectionElementInstanceOf(fromValue, toValue)), true
 }
 
 func (vm *VM) collectionElementInstanceOf(from, to string) bool {
@@ -4952,15 +5026,7 @@ func (vm *VM) currentMethodUsesLegacyNullInstanceOf() bool {
 	if vm == nil {
 		return false
 	}
-	version := strings.TrimSpace(vm.currentMethod.APIVersion)
-	if version == "" {
-		return false
-	}
-	major, err := strconv.ParseFloat(version, 64)
-	if err != nil {
-		return false
-	}
-	return major < 32
+	return apexversion.Before(vm.currentMethod.APIVersion, 32)
 }
 
 func builtinExceptionParent(typeName string) string {

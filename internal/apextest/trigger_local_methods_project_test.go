@@ -39,7 +39,8 @@ for (Account row : Trigger.new) { row.Description = 'visited'; }
 	}
 }
 
-func TestRunTriggerLocalInvocationRemainsUnsupported(t *testing.T) {
+// NATIVE callBefore, nameCase, uncaughtThrow testdata/conformance/trigger-methods/org.tsv istest 50.0, 62.0, 67.0, 68.0
+func TestRunTriggerLocalInvocationRuns(t *testing.T) {
 	for _, spelling := range []string{"observe", "ObSeRvE"} {
 		t.Run(spelling, func(t *testing.T) {
 			root := t.TempDir()
@@ -51,11 +52,11 @@ private void observe(String text) { throw new IllegalArgumentException(text); }
 @IsTest static void invocation() { insert new Account(Name='Sprout'); }
 }`)
 			run := Run(loadTestIndex(t, root), Options{NoDiskCache: true})
-			if got := run.Summary(); got.Total != 1 || got.Unsupported != 1 || got.Passed != 0 {
+			if got := run.Summary(); got.Total != 1 || got.Failed != 1 || got.Unsupported != 0 {
 				t.Fatalf("summary=%+v, problem=%s", got, firstRunProblem(run))
 			}
-			if got := firstRunProblem(run); !strings.Contains(strings.ToLower(got), "trigger-local method observe") {
-				t.Fatalf("local invocation boundary=%q", got)
+			if got := firstRunProblem(run); !strings.Contains(got, "local invocation") || !strings.Contains(got, "OwnedLocalCall: execution of BeforeInsert") {
+				t.Fatalf("local invocation=%q", got)
 			}
 		})
 	}

@@ -56,7 +56,7 @@ func TestExecTestLoadDataFullLocalNamespaceAndRelationshipExternalID(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rows.Kind != ValueList || len(rows.List) != 1 {
+	if rows.Kind != ValueList || len(rows.Coll.GetList()) != 1 {
 		t.Fatalf("rows = %#v", rows)
 	}
 	childObject := machine.Org.Objects["Child__c"]

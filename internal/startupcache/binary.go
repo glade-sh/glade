@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	savedclass "github.com/glade-sh/glade/internal/startupcache/savedclass"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
@@ -87,17 +88,16 @@ func encodeTestCachePayload(w io.Writer, payload testCachePayload) error {
 // conditional Visualforce registrations, a sampled zero balance or an explicit
 // false Orders capability outside the project. Gob includes
 // all exported fields in the type descriptor, even when their values are empty.
-// Its decoder matches fields by name, so both schemas restore directly into
-// testCachePayload.
+// Its decoder matches fields by name, so decodeRuntimePayload reads both schemas.
 func encodeRuntimePayload(encoder *gob.Encoder, payload testCachePayload) error {
 	if len(payload.Runtime.PageRegistryCandidates) != 0 || payload.ZeroSingleEmailRemaining || payload.FalseOrdersOutsideProject {
-		return encoder.Encode(payload)
+		return encoder.Encode(savePayload(payload))
 	}
 
 	// Gob also records these type names in the stream.
 	type CompiledRuntime struct {
 		Methods              map[string]vm.Method
-		Classes              []vm.Class
+		Classes              []savedclass.Class
 		Triggers             []vm.Trigger
 		PageNames            []string
 		PageSourcesValidated bool
@@ -112,7 +112,7 @@ func encodeRuntimePayload(encoder *gob.Encoder, payload testCachePayload) error 
 		Org: payload.Org,
 		Runtime: CompiledRuntime{
 			Methods:              payload.Runtime.Methods,
-			Classes:              payload.Runtime.Classes,
+			Classes:              savedclass.SaveClasses(payload.Runtime.Classes),
 			Triggers:             payload.Runtime.Triggers,
 			PageNames:            payload.Runtime.PageNames,
 			PageSourcesValidated: payload.Runtime.PageSourcesValidated,
@@ -120,6 +120,76 @@ func encodeRuntimePayload(encoder *gob.Encoder, payload testCachePayload) error 
 		ZeroFieldFlags:    payload.ZeroFieldFlags,
 		EmptyLabelSources: payload.EmptyLabelSources,
 	})
+}
+
+// savedPayload and savedRuntime are testCachePayload and CompiledRuntime with
+// the classes in their saved form.
+type savedRuntime struct {
+	Methods                map[string]vm.Method
+	Classes                []savedclass.Class
+	Triggers               []vm.Trigger
+	PageNames              []string
+	PageSourcesValidated   bool
+	PageRegistryCandidates map[string][]string
+}
+
+type savedPayload struct {
+	Org                       storage.OrgState
+	Runtime                   savedRuntime
+	ZeroFieldFlags            []zeroFieldFlags
+	EmptyLabelSources         []int
+	ZeroSingleEmailRemaining  bool
+	FalseOrdersOutsideProject bool
+}
+
+// savePayload returns the payload under the type names that gob has always written.
+func savePayload(payload testCachePayload) any {
+	type CompiledRuntime savedRuntime
+	type testCachePayload struct {
+		Org                       storage.OrgState
+		Runtime                   CompiledRuntime
+		ZeroFieldFlags            []zeroFieldFlags
+		EmptyLabelSources         []int
+		ZeroSingleEmailRemaining  bool
+		FalseOrdersOutsideProject bool
+	}
+	return testCachePayload{
+		Org: payload.Org,
+		Runtime: CompiledRuntime{
+			Methods:                payload.Runtime.Methods,
+			Classes:                savedclass.SaveClasses(payload.Runtime.Classes),
+			Triggers:               payload.Runtime.Triggers,
+			PageNames:              payload.Runtime.PageNames,
+			PageSourcesValidated:   payload.Runtime.PageSourcesValidated,
+			PageRegistryCandidates: payload.Runtime.PageRegistryCandidates,
+		},
+		ZeroFieldFlags:            payload.ZeroFieldFlags,
+		EmptyLabelSources:         payload.EmptyLabelSources,
+		ZeroSingleEmailRemaining:  payload.ZeroSingleEmailRemaining,
+		FalseOrdersOutsideProject: payload.FalseOrdersOutsideProject,
+	}
+}
+
+func decodeRuntimePayload(decoder *gob.Decoder) (testCachePayload, error) {
+	var saved savedPayload
+	if err := decoder.Decode(&saved); err != nil {
+		return testCachePayload{}, err
+	}
+	return testCachePayload{
+		Org: saved.Org,
+		Runtime: CompiledRuntime{
+			Methods:                saved.Runtime.Methods,
+			Classes:                savedclass.RestoreClasses(saved.Runtime.Classes),
+			Triggers:               saved.Runtime.Triggers,
+			PageNames:              saved.Runtime.PageNames,
+			PageSourcesValidated:   saved.Runtime.PageSourcesValidated,
+			PageRegistryCandidates: saved.Runtime.PageRegistryCandidates,
+		},
+		ZeroFieldFlags:            saved.ZeroFieldFlags,
+		EmptyLabelSources:         saved.EmptyLabelSources,
+		ZeroSingleEmailRemaining:  saved.ZeroSingleEmailRemaining,
+		FalseOrdersOutsideProject: saved.FalseOrdersOutsideProject,
+	}, nil
 }
 
 func Clear(projectRoot, subdir string) error {
@@ -448,9 +518,9 @@ func readTestCachePayload(cacheRoot *os.Root, name, wantHash string, wantSize in
 	}
 	hasher := sha256.New()
 	reader := &hashingReader{reader: file, hash: hasher}
-	var payload testCachePayload
 	decoder := gob.NewDecoder(reader)
-	if err := decoder.Decode(&payload); err != nil {
+	payload, err := decodeRuntimePayload(decoder)
+	if err != nil {
 		return testCachePayload{}, err
 	}
 	var sizes []int

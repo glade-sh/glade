@@ -22,7 +22,7 @@ func TestAuthFlowDefaultDescribeWarmVersionBoundary(t *testing.T) {
 		machine.currentMethod = Method{APIVersion: row.api, SourceContextBound: true}
 		fields := fieldMapGet(t, machine, fieldMapWrapper(t, machine, "AuthProvider"))
 		for _, field := range []string{"FlowDefaultAccountId", "FlowDefaultProfileId"} {
-			_, present := fields.Map[mapKey(String(strings.ToLower(field)))]
+			_, present := fields.Coll.GetMap()[mapKey(String(strings.ToLower(field)))]
 			if present != row.present {
 				t.Errorf("api=%s field=%s present=%t, want %t", row.api, field, present, row.present)
 			}

@@ -71,10 +71,10 @@ func TestSchemaGlobalDescribeIncludesOnlyOrgAvailableObjectShape(t *testing.T) {
 	machine.SetOrg(&org)
 
 	describe := machine.schemaGlobalDescribe()
-	if token, ok := describe.Map[mapKey(String("Account"))]; !ok || token.Type != "Schema.SObjectType" {
+	if token, ok := describe.Coll.GetMap()[mapKey(String("Account"))]; !ok || token.Type != "Schema.SObjectType" {
 		t.Fatalf("Account token = %#v ok=%v", token, ok)
 	}
-	if _, ok := describe.Map[mapKey(String("AIApplication"))]; ok {
+	if _, ok := describe.Coll.GetMap()[mapKey(String("AIApplication"))]; ok {
 		t.Fatalf("global describe should not include unloaded standard object AIApplication")
 	}
 }
@@ -280,15 +280,15 @@ func TestRecordFromValueUsesPreparedDescribeCache(t *testing.T) {
 func TestSameAliasValueIgnoresMapIterationOrder(t *testing.T) {
 	left := typedMap("Map<String,Object>")
 	left.Ref = 10
-	left.Map[mapKey(String("a"))] = String("A")
-	left.Map[mapKey(String("b"))] = String("B")
-	left.MapKeys[mapKey(String("a"))] = String("a")
-	left.MapKeys[mapKey(String("b"))] = String("b")
-	left.MapOrder = []string{mapKey(String("a")), mapKey(String("b"))}
+	left.Coll.GetMap()[mapKey(String("a"))] = String("A")
+	left.Coll.GetMap()[mapKey(String("b"))] = String("B")
+	left.Coll.GetMapKeys()[mapKey(String("a"))] = String("a")
+	left.Coll.GetMapKeys()[mapKey(String("b"))] = String("b")
+	left.SetMapOrder([]string{mapKey(String("a")), mapKey(String("b"))})
 
 	right := cloneValue(left)
 	right.Ref = left.Ref
-	right.MapOrder = []string{mapKey(String("b")), mapKey(String("a"))}
+	right.SetMapOrder([]string{mapKey(String("b")), mapKey(String("a"))})
 	if !sameAliasValue(left, right) {
 		t.Fatalf("sameAliasValue should ignore map iteration order for unchanged alias content")
 	}
@@ -306,7 +306,7 @@ func TestReplaceAliasSnapshotReplacesMatchingRefAndKind(t *testing.T) {
 	if !changed {
 		t.Fatalf("replaceAliasSnapshot changed = false, want true")
 	}
-	if got := replaced.List[0].Fields["Name"].Text; got != "Acme" {
+	if got := replaced.Coll.GetList()[0].Fields["Name"].Text; got != "Acme" {
 		t.Fatalf("replaced alias Name = %q, want Acme", got)
 	}
 }
@@ -365,7 +365,7 @@ func TestPropagateAliasSnapshotToScopeSkipsValuesWithoutAliasRef(t *testing.T) {
 	if got := scope["target"].Fields["Name"].Text; got != "Updated" {
 		t.Fatalf("target Name = %q, want Updated", got)
 	}
-	if got := scope["wide"].List[0].Fields["Name"].Text; got != "Unrelated" {
+	if got := scope["wide"].Coll.GetList()[0].Fields["Name"].Text; got != "Unrelated" {
 		t.Fatalf("unrelated scope value changed to %q", got)
 	}
 }
@@ -590,7 +590,7 @@ func TestAliasSnapshotMutationPropagationSkipsNestedNoopMetadataChange(t *testin
 	if got := scope["account"].Static; got != "Account" {
 		t.Fatalf("account static type = %q, want Account", got)
 	}
-	if got := scope["names"].List[0].Text; got != "Acme" {
+	if got := scope["names"].Coll.GetList()[0].Text; got != "Acme" {
 		t.Fatalf("names[0] = %q, want Acme", got)
 	}
 }
@@ -603,7 +603,7 @@ func TestAliasSnapshotMutationPropagationRefreshesNestedCollectionAlias(t *testi
 	original.Fields["Items"] = items
 	updated := original
 	trimmed := items
-	trimmed.List = trimmed.List[:0]
+	trimmed.SetList(trimmed.Coll.GetList()[:0])
 	updated.Fields["Items"] = trimmed
 
 	machine := New(nil)
@@ -612,7 +612,7 @@ func TestAliasSnapshotMutationPropagationRefreshesNestedCollectionAlias(t *testi
 	if changed {
 		t.Fatal("nested collection alias refresh propagated as a root mutation")
 	}
-	if got := len(scope["items"].List); got != 0 {
+	if got := len(scope["items"].Coll.GetList()); got != 0 {
 		t.Fatalf("items size = %d, want 0", got)
 	}
 }
@@ -3200,7 +3200,7 @@ func TestVMCoerceAssignableAllowsUnqualifiedPicklistEntry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := coerced.List[0].Type; got != "Schema.PicklistEntry" {
+	if got := coerced.Coll.GetList()[0].Type; got != "Schema.PicklistEntry" {
 		t.Fatalf("coerced entry type = %q, want Schema.PicklistEntry", got)
 	}
 }
@@ -4973,7 +4973,7 @@ func TestExpandSOQLBindsKeepsBooleanAndNullLiterals(t *testing.T) {
 		"SELECT Id FROM Account WHERE TaxExempt__c = : true AND IsDeleted = :false AND ParentId = :NULL AND Id IN :ids",
 		func(name string) (Value, error) {
 			if name == "ids" {
-				return Value{Kind: ValueList, List: []Value{{Kind: ValueString, Text: "001000000000001"}}}, nil
+				return Value{Kind: ValueList, Coll: NewColl(Coll{List: []Value{{Kind: ValueString, Text: "001000000000001"}}})}, nil
 			}
 			return Null, errors.New("unexpected lookup")
 		},
@@ -5006,9 +5006,9 @@ func TestExpandSOQLBindsRewritesCollectionNotEqualsToNotIn(t *testing.T) {
 		"SELECT Id FROM Opportunity WHERE AccountToId != :excludedIds",
 		func(name string) (Value, error) {
 			if name == "excludedIds" {
-				return Value{Kind: ValueSet, Set: []Value{
+				return Value{Kind: ValueSet, Coll: NewColl(Coll{Set: []Value{
 					platformScalar("Id", "001000000000001AAA"),
-				}}, nil
+				}})}, nil
 			}
 			return Null, errors.New("unexpected lookup")
 		},
@@ -5731,8 +5731,8 @@ func TestPageTokenReferenceURLIncludesMutatedParameters(t *testing.T) {
 	page := newPageTokenReference("/apex/Order")
 	params := page.Fields["parameters"]
 	key := mapKey(String("id"))
-	params.Map[key] = String("001000000000001")
-	params.MapKeys[key] = String("id")
+	params.Coll.GetMap()[key] = String("001000000000001")
+	params.Coll.GetMapKeys()[key] = String("id")
 	page.Fields["parameters"] = params
 
 	if got := pageReferenceURL(page).String(); got != "/apex/Order?id=001000000000001" {
@@ -6183,13 +6183,13 @@ func TestDeleteIDsToSObjectsUsesIDPrefix(t *testing.T) {
 	if !ok {
 		t.Fatal("delete id list was not converted")
 	}
-	if converted.Kind != ValueList || len(converted.List) != 1 {
+	if converted.Kind != ValueList || len(converted.Coll.GetList()) != 1 {
 		t.Fatalf("converted = %#v", converted)
 	}
-	if converted.List[0].Type != "Account" {
-		t.Fatalf("type = %q, want Account", converted.List[0].Type)
+	if converted.Coll.GetList()[0].Type != "Account" {
+		t.Fatalf("type = %q, want Account", converted.Coll.GetList()[0].Type)
 	}
-	if id, _ := platformScalarText(converted.List[0].Fields["Id"], "Id"); id != "001000000000001AAA" {
+	if id, _ := platformScalarText(converted.Coll.GetList()[0].Fields["Id"], "Id"); id != "001000000000001AAA" {
 		t.Fatalf("id = %#v", id)
 	}
 }

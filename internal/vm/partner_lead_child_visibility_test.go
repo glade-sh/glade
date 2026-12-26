@@ -75,8 +75,8 @@ func TestPartnerLeadSuggestionsPublicNeighbor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(result.List) != 200 {
-		t.Fatalf("visible suggestions = %d, want 200", len(result.List))
+	if len(result.Coll.GetList()) != 200 {
+		t.Fatalf("visible suggestions = %d, want 200", len(result.Coll.GetList()))
 	}
 }
 

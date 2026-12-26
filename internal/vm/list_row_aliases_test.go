@@ -28,10 +28,10 @@ func TestIndexedRowWriteRefreshesDuplicateAfterReplacement(t *testing.T) {
 	// A second slot now holds a stale view with the first row's identity.
 	// Its detached backing needs the normal alias walk on the next write.
 	detached := row
-	detached.List = []Value{Int(3)}
+	detached.SetList([]Value{Int(3)})
 	machine.setListElement(outer, 1, detached)
 	write(4)
-	if outer.List[0].List[0].Int != 4 || outer.List[1].List[0].Int != 4 || !sameSliceBacking(outer.List[1].List, row.List) {
+	if outer.Coll.GetList()[0].Coll.GetList()[0].Int != 4 || outer.Coll.GetList()[1].Coll.GetList()[0].Int != 4 || !sameSliceBacking(outer.Coll.GetList()[1].Coll.GetList(), row.Coll.GetList()) {
 		t.Fatal("duplicate row did not acquire the updated backing")
 	}
 }

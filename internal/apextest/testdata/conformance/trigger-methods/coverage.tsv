@@ -1,0 +1,29 @@
+trigger	api	route	lines	not covered
+TmdCallNested	50.0	tooling	2	
+TmdCallNested	62.0	tooling	2	
+TmdCallNested	67.0	tooling	2	
+TmdCallNested	68.0	tooling	2	
+TmdCaughtDeep	50.0	tooling	13	
+TmdCaughtDeep	62.0	tooling	13	
+TmdCaughtDeep	67.0	tooling	13	
+TmdCaughtDeep	68.0	tooling	13	
+TmdCov1	50.0	tooling	18	6 of them
+TmdCov1	62.0	tooling	18	6 of them
+TmdCov1	67.0	tooling	18	6 of them
+TmdCov1	68.0	tooling	18	10,14,15,16,20,26
+TmdCov3	50.0	tooling	2	1 of them
+TmdCov3	62.0	tooling	2	1 of them
+TmdCov3	67.0	tooling	2	1 of them
+TmdCov3	68.0	tooling	2	4
+TmdCov4	50.0	tooling	30	2 of them
+TmdCov4	62.0	tooling	30	2 of them
+TmdCov4	67.0	tooling	30	2 of them
+TmdCov4	68.0	tooling	30	27,31
+TmdRetEarly	50.0	tooling	2	
+TmdRetEarly	62.0	tooling	2	
+TmdRetEarly	67.0	tooling	2	
+TmdRetEarly	68.0	tooling	2	
+TmdUncaught	50.0	tooling	6	
+TmdUncaught	62.0	tooling	6	
+TmdUncaught	67.0	tooling	6	
+TmdUncaught	68.0	tooling	6	

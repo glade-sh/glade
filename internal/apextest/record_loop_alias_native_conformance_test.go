@@ -131,7 +131,7 @@ func assertRecordFieldLoopLinearWork(t *testing.T, sources map[string]string) {
 				for range count {
 					row := vm.Object("Account")
 					row.Fields["Name"] = vm.String("Synthetic")
-					rows.List = append(rows.List, row)
+					rows.SetList(append(rows.Coll.GetList(), row))
 				}
 				machine.Globals["rows"] = rows
 				recorder := vm.NewPerfRecorder()
@@ -139,7 +139,7 @@ func assertRecordFieldLoopLinearWork(t *testing.T, sources map[string]string) {
 				if _, err := machine.Execute(program); err != nil {
 					t.Fatal(err)
 				}
-				for i, row := range machine.Globals["rows"].List {
+				for i, row := range machine.Globals["rows"].Coll.GetList() {
 					if got := row.Fields["Description"]; got.Kind != vm.ValueString || got.Text != "processed" {
 						t.Fatalf("%s/%s/%d row %d Description=%#v, want processed", mutation, order, count, i, got)
 					}

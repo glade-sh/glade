@@ -16,8 +16,8 @@ func TestCase339JSONBudgetSnapshotReflectsKeySet(t *testing.T) {
 	}
 	value := result.Vars["keys"]
 	snapshot := value.JSONBudgetSnapshot()
-	if len(snapshot.Set) != 2 {
-		t.Fatalf("snapshot has %d keys, want 2", len(snapshot.Set))
+	if len(snapshot.Coll.GetSet()) != 2 {
+		t.Fatalf("snapshot has %d keys, want 2", len(snapshot.Coll.GetSet()))
 	}
 	originalJSON, err := json.Marshal(value)
 	if err != nil {

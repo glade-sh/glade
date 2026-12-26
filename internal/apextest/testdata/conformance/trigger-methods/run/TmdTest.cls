@@ -1,0 +1,146 @@
+@IsTest
+private class TmdTest {
+  static void go(String name) {
+    insert new List<Account>{ new Account(Name = 'Seed1'), new Account(Name = 'Seed2') };
+    Account row = new Account(Name = name);
+    if (name == 'future' || name == 'clsQueue') { Test.startTest(); }
+    String got;
+    try { insert row; } catch (DmlException e) { got = 'DML ' + e.getMessage() + ' STACK ' + e.getStackTraceString(); }
+    if (got == null) { got = [SELECT Description FROM Account WHERE Id = :row.Id].Description; }
+    if (name == 'future' || name == 'clsQueue') { Test.stopTest(); got += [SELECT COUNT() FROM Contact]; }
+    System.assert(false, 'OBS|' + got + '|END');
+  }
+  @IsTest static void retInt() { go('retInt'); }
+  @IsTest static void retDecimal() { go('retDecimal'); }
+  @IsTest static void retLong() { go('retLong'); }
+  @IsTest static void retNull() { go('retNull'); }
+  @IsTest static void retObject() { go('retObject'); }
+  @IsTest static void retRecord() { go('retRecord'); }
+  @IsTest static void retList() { go('retList'); }
+  @IsTest static void retArray() { go('retArray'); }
+  @IsTest static void retMap() { go('retMap'); }
+  @IsTest static void retCustom() { go('retCustom'); }
+  @IsTest static void retInner() { go('retInner'); }
+  @IsTest static void retEnum() { go('retEnum'); }
+  @IsTest static void retDate() { go('retDate'); }
+  // the form that stood here is left out
+  @IsTest static void retIgnored() { go('retIgnored'); }
+  @IsTest static void retEarly() { go('retEarly'); }
+  @IsTest static void retVoidEarly() { go('retVoidEarly'); }
+  @IsTest static void params() { go('params'); }
+  @IsTest static void paramsWiden() { go('paramsWiden'); }
+  @IsTest static void paramsNull() { go('paramsNull'); }
+  @IsTest static void paramRecordNew() { go('paramRecordNew'); }
+  @IsTest static void paramListNew() { go('paramListNew'); }
+  @IsTest static void paramAssigned() { go('paramAssigned'); }
+  @IsTest static void paramFinal() { go('paramFinal'); }
+  @IsTest static void paramCase() { go('paramCase'); }
+  @IsTest static void overCount() { go('overCount'); }
+  @IsTest static void overType() { go('overType'); }
+  @IsTest static void overSobject() { go('overSobject'); }
+  @IsTest static void overList() { go('overList'); }
+  @IsTest static void overNumber() { go('overNumber'); }
+  @IsTest static void recursion() { go('recursion'); }
+  @IsTest static void recursionLocal() { go('recursionLocal'); }
+  @IsTest static void mutual() { go('mutual'); }
+  @IsTest static void callBefore() { go('callBefore'); }
+  @IsTest static void callNested() { go('callNested'); }
+  @IsTest static void argCall() { go('argCall'); }
+  @IsTest static void mixStatic() { go('mixStatic'); }
+  @IsTest static void modPublic() { go('modPublic'); }
+  @IsTest static void modPrivate() { go('modPrivate'); }
+  @IsTest static void nameCase() { go('nameCase'); }
+  @IsTest static void sameNameVar() { go('sameNameVar'); }
+  @IsTest static void sameNameClass() { go('sameNameClass'); }
+  @IsTest static void sameNameStd() { go('sameNameStd'); }
+  @IsTest static void sameNameTrigger() { go('sameNameTrigger'); }
+  @IsTest static void sameNameSize() { go('sameNameSize'); }
+  @IsTest static void localShadow() { go('localShadow'); }
+  @IsTest static void localShadowType() { go('localShadowType'); }
+  @IsTest static void localShadowReadFirst() { go('localShadowReadFirst'); }
+  @IsTest static void localShadowBlock() { go('localShadowBlock'); }
+  @IsTest static void localShadowLoop() { go('localShadowLoop'); }
+  @IsTest static void localShadowCatch() { go('localShadowCatch'); }
+  @IsTest static void localTwoMethods() { go('localTwoMethods'); }
+  @IsTest static void blocks() { go('blocks'); }
+  @IsTest static void switchIn() { go('switchIn'); }
+  @IsTest static void writeTop() { go('writeTop'); }
+  @IsTest static void readLater() { go('readLater'); }
+  @IsTest static void writeLater() { go('writeLater'); }
+  @IsTest static void writeLaterInit() { go('writeLaterInit'); }
+  @IsTest static void finalTop() { go('finalTop'); }
+  @IsTest static void ctxNew() { go('ctxNew'); }
+  @IsTest static void ctxWrite() { go('ctxWrite'); }
+  @IsTest static void ctxAdd() { go('ctxAdd'); }
+  @IsTest static void ctxAddField() { go('ctxAddField'); }
+  @IsTest static void soqlBind() { go('soqlBind'); }
+  @IsTest static void soqlCallBind() { go('soqlCallBind'); }
+  @IsTest static void soqlDyn() { go('soqlDyn'); }
+  @IsTest static void soqlRet() { go('soqlRet'); }
+  @IsTest static void forCall() { go('forCall'); }
+  @IsTest static void condCall() { go('condCall'); }
+  @IsTest static void shortCircuit() { go('shortCircuit'); }
+  @IsTest static void safeNav() { go('safeNav'); }
+  @IsTest static void castCall() { go('castCall'); }
+  @IsTest static void caught() { go('caught'); }
+  @IsTest static void caughtIn() { go('caughtIn'); }
+  @IsTest static void caughtDeep() { go('caughtDeep'); }
+  @IsTest static void uncaught() { go('uncaught'); }
+  @IsTest static void uncaughtThrow() { go('uncaughtThrow'); }
+  @IsTest static void uncaughtClass() { go('uncaughtClass'); }
+  @IsTest static void classBack() { go('classBack'); }
+  @IsTest static void reenter() { go('reenter'); }
+  @IsTest static void staticVar() { go('staticVar'); }
+  @IsTest static void staticTwice() { go('staticTwice'); }
+  @IsTest static void incCall() { go('incCall'); }
+  @IsTest static void assignOrder() { go('assignOrder'); }
+  @IsTest static void stmtAfter() { go('stmtAfter'); }
+  @IsTest static void scopeUser() { go('scopeUser'); }
+  @IsTest static void typeSys() { go('typeSys'); }
+  @IsTest static void assertIn() { go('assertIn'); }
+  @IsTest static void heapStr() { go('heapStr'); }
+  @IsTest static void dmlIn() { go('dmlIn'); }
+  @IsTest static void sobjGeneric() { go('sobjGeneric'); }
+  @IsTest static void annot() { go('annot'); }
+  @IsTest static void annotVisible() { go('annotVisible'); }
+  @IsTest static void clsPlain() { go('clsPlain'); }
+  @IsTest static void clsAfter() { go('clsAfter'); }
+  @IsTest static void clsVirtual() { go('clsVirtual'); }
+  @IsTest static void clsInterface() { go('clsInterface'); }
+  @IsTest static void clsException() { go('clsException'); }
+  @IsTest static void clsUncaught() { go('clsUncaught'); }
+  @IsTest static void clsEnum() { go('clsEnum'); }
+  @IsTest static void clsName() { go('clsName'); }
+  @IsTest static void clsJson() { go('clsJson'); }
+  @IsTest static void clsSort() { go('clsSort'); }
+  @IsTest static void clsMap() { go('clsMap'); }
+  @IsTest static void clsParam() { go('clsParam'); }
+  @IsTest static void clsTrigger() { go('clsTrigger'); }
+  @IsTest static void clsProp() { go('clsProp'); }
+  @IsTest static void clsHides() { go('clsHides'); }
+  @IsTest static void clsShared() { go('clsShared'); }
+  @IsTest static void clsSharedTwo() { go('clsSharedTwo'); }
+  @IsTest static void clsStack() { go('clsStack'); }
+  @IsTest static void clsQueue() { go('clsQueue'); }
+  @IsTest static void clsExtends() { go('clsExtends'); }
+  @IsTest static void propAuto() { go('propAuto'); }
+  @IsTest static void propGet() { go('propGet'); }
+  @IsTest static void propLazy() { go('propLazy'); }
+  @IsTest static void propSet() { go('propSet'); }
+  @IsTest static void propStatic() { go('propStatic'); }
+  @IsTest static void propMethod() { go('propMethod'); }
+  @IsTest static void propShadow() { go('propShadow'); }
+  @IsTest static void future() { go('future'); }
+  @IsTest static void varMods() { go('varMods'); }
+  @IsTest static void topBlockShadow() { go('topBlockShadow'); }
+  @IsTest static void topBlockType() { go('topBlockType'); }
+  @IsTest static void topLoopShadow() { go('topLoopShadow'); }
+  @IsTest static void topLoopMethod() { go('topLoopMethod'); }
+  @IsTest static void topBlockMethod() { go('topBlockMethod'); }
+  @IsTest static void topCatchShadow() { go('topCatchShadow'); }
+  @IsTest static void topReturn() { go('topReturn'); }
+  @IsTest static void cov1() { go('cov1'); }
+  @IsTest static void cov2() { go('cov2'); }
+  @IsTest static void cov3() { go('cov3'); }
+  @IsTest static void cov4() { go('cov4'); }
+}

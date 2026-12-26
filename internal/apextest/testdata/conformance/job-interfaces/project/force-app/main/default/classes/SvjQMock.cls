@@ -1,0 +1,1 @@
+public virtual class SvjQMock implements Queueable, HttpCalloutMock { public virtual void execute(QueueableContext c) { SvjLog.ran('queue'); } public virtual HttpResponse respond(HttpRequest r) { return null; }  }

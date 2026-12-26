@@ -30,8 +30,11 @@ func TestSObjectDescribeScalarChainMatchesEager(t *testing.T) {
 				}
 				got, gotErr := machine.eval(chain, chainTrace)
 				// Collection getters allocate separate outer references; compare their contents.
+				// The owner that a list gets when an expression hands it to Apex is no
+				// content either.
 				if getter == "getRecordTypeInfos" {
 					want.Ref, got.Ref = 0, 0
+					want.Coll, got.Coll = NewColl(Coll{List: want.Coll.GetList()}), NewColl(Coll{List: got.Coll.GetList()})
 				}
 				if !reflect.DeepEqual(want, got) || fmt.Sprint(eagerErr) != fmt.Sprint(gotErr) || !reflect.DeepEqual(eagerTrace.Trace, chainTrace.Trace) {
 					t.Fatalf("namespace=%v %s.%s: eager=%v/%v chain=%v/%v", namespaced, object, getter, want, eagerErr, got, gotErr)

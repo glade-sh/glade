@@ -201,7 +201,7 @@ func TestCaseSnippetPreservesOtherFieldSnippets(t *testing.T) {
 		t.Errorf("default snippet = %q", snippet)
 	}
 	for field, want := range map[string]string{"Subject": "", "Description": "extra copper"} {
-		if value := fields.Map[mapKey(String(field))]; value.Kind != ValueString || value.Text != want {
+		if value := fields.Coll.GetMap()[mapKey(String(field))]; value.Kind != ValueString || value.Text != want {
 			t.Errorf("%s snippet = %#v, want %q", field, value, want)
 		}
 	}

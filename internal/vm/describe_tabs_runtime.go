@@ -131,6 +131,7 @@ func (vm *VM) schemaDescribeTabs() Value {
 	}
 	value := List(tabSets...)
 	if !restrictComponents {
+		value = keepInCache(value)
 		vm.describeTabsCache = &value
 	}
 	return value
@@ -445,12 +446,12 @@ func (vm *VM) schemaDescribeDataCategoryGroups(sobjects Value) Value {
 	if vm.Org == nil {
 		return out
 	}
-	for _, sobject := range sobjects.List {
+	for _, sobject := range sobjects.Coll.GetList() {
 		if sobject.Kind != ValueString {
 			continue
 		}
 		for _, group := range vm.dataCategoryGroupsForSObject(sobject.Text) {
-			out.List = append(out.List, describeDataCategoryGroupValue(group))
+			out.SetList(append(out.Coll.GetList(), describeDataCategoryGroupValue(group)))
 		}
 	}
 	return out
@@ -465,7 +466,7 @@ func (vm *VM) schemaDescribeDataCategoryGroupStructures(pairs Value, topCategori
 	if vm.Org == nil {
 		return out
 	}
-	for _, pair := range pairs.List {
+	for _, pair := range pairs.Coll.GetList() {
 		if pair.Kind != ValueObject {
 			continue
 		}
@@ -475,7 +476,7 @@ func (vm *VM) schemaDescribeDataCategoryGroupStructures(pairs Value, topCategori
 			if !vmMetadataNameMatches(group.Name, groupName) {
 				continue
 			}
-			out.List = append(out.List, describeDataCategoryGroupStructureValue(group, topCategoriesOnly))
+			out.SetList(append(out.Coll.GetList(), describeDataCategoryGroupStructureValue(group, topCategoriesOnly)))
 		}
 	}
 	return out
@@ -511,7 +512,7 @@ func describeDataCategoryGroupStructureValue(group storage.DataCategoryGroup, to
 	value.Fields["sobject"] = String(group.SObjectName)
 	categories := typedList("List<Schema.DataCategory>")
 	for _, category := range group.Categories {
-		categories.List = append(categories.List, describeDataCategoryValue(category, topCategoriesOnly))
+		categories.SetList(append(categories.Coll.GetList(), describeDataCategoryValue(category, topCategoriesOnly)))
 	}
 	value.Fields["topcategories"] = categories
 	return value
@@ -523,7 +524,7 @@ func describeDataCategoryValue(category storage.DataCategory, topCategoriesOnly 
 	children := typedList("List<Schema.DataCategory>")
 	if !topCategoriesOnly {
 		for _, child := range category.Children {
-			children.List = append(children.List, describeDataCategoryValue(child, false))
+			children.SetList(append(children.Coll.GetList(), describeDataCategoryValue(child, false)))
 		}
 	}
 	value.Fields["childcategories"] = children

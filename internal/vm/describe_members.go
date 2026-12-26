@@ -257,7 +257,7 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.getReferenceTo expects 0 arguments")
 			}
-			if references, ok := receiver.Fields["referenceTo"]; ok && references.Kind == ValueList && len(references.List) > 0 {
+			if references, ok := receiver.Fields["referenceTo"]; ok && references.Kind == ValueList && len(references.Coll.GetList()) > 0 {
 				return privateDescribeCollection(references), true, nil
 			}
 			if fieldName, ok := receiver.Fields["name"]; ok && fieldName.Kind == ValueString && isSObjectSystemUserReferenceField(fieldName.Text) {
@@ -269,7 +269,7 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.getRelationshipName expects 0 arguments")
 			}
 			hasReferenceTarget := false
-			if references, ok := receiver.Fields["referenceTo"]; ok && references.Kind == ValueList && len(references.List) > 0 {
+			if references, ok := receiver.Fields["referenceTo"]; ok && references.Kind == ValueList && len(references.Coll.GetList()) > 0 {
 				hasReferenceTarget = true
 			}
 			fieldName, hasFieldName := receiver.Fields["name"]

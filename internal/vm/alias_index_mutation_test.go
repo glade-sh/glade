@@ -4,7 +4,7 @@ import "testing"
 
 func warmAliasMutationIndex(t *testing.T, machine *VM, rows Value) {
 	t.Helper()
-	handled, _ := machine.tryIndexedFlatObjectAliasRoot(rows, snapshotAlias(rows.List[0]), rows.List[0], nil)
+	handled, _ := machine.tryIndexedFlatObjectAliasRoot(rows, snapshotAlias(rows.Coll.GetList()[0]), rows.Coll.GetList()[0], nil)
 	if !handled || len(machine.flatAliasIndex) == 0 {
 		t.Fatal("flat list index was not built")
 	}
@@ -20,7 +20,7 @@ func TestFlatObjectAliasIndexSharedBackingMutation(t *testing.T) {
 			// A different logical list can view the same backing, including a subslice.
 			view := List()
 			view.Type = rows.Type
-			view.List = rows.List[offset:]
+			view.SetList(rows.Coll.GetList()[offset:])
 			replacement := Object("Account")
 			if _, handled, err := machine.callListValueMember("", view, "set", []Value{Int(0), replacement}, &Result{}); err != nil || !handled {
 				t.Fatalf("set: handled=%v err=%v", handled, err)
@@ -29,7 +29,7 @@ func TestFlatObjectAliasIndexSharedBackingMutation(t *testing.T) {
 			updated.Fields["Name"] = String("processed")
 			scope := map[string]Value{"rows": rows}
 			machine.propagateAliasSnapshotToScope(scope, snapshotAlias(replacement), updated)
-			if got := scope["rows"].List[offset].Fields["Name"].Text; got != "processed" {
+			if got := scope["rows"].Coll.GetList()[offset].Fields["Name"].Text; got != "processed" {
 				t.Fatalf("new occurrence through shared backing = %q, want processed", got)
 			}
 		})
@@ -53,14 +53,14 @@ func TestFlatObjectAliasIndexDMLMergeIntroducesNestedAlias(t *testing.T) {
 	if _, _, err := machine.recordsFromValueUnchecked(rows); err != nil {
 		t.Fatal(err)
 	}
-	if rows.List[0].Fields["Parent"].Ref != parent.Ref {
+	if rows.Coll.GetList()[0].Fields["Parent"].Ref != parent.Ref {
 		t.Fatal("DML merge did not introduce the nested alias")
 	}
 	updated := cloneValuePreserveRefs(parent)
 	updated.Fields["Name"] = String("processed")
 	scope := map[string]Value{"rows": rows}
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(parent), updated)
-	if got := scope["rows"].List[0].Fields["Parent"].Fields["Name"].Text; got != "processed" {
+	if got := scope["rows"].Coll.GetList()[0].Fields["Parent"].Fields["Name"].Text; got != "processed" {
 		t.Fatalf("nested alias after DML merge = %q, want processed", got)
 	}
 }
@@ -90,7 +90,7 @@ func TestFlatObjectAliasIndexLegacyReplacementInvalidates(t *testing.T) {
 	updated := cloneValuePreserveRefs(replacement)
 	updated.Fields["Name"] = String("processed")
 	machine.propagateAliasSnapshotToScope(scope, snapshotAlias(replacement), updated)
-	if got := scope["rows"].List[0].Fields["Name"].Text; got != "processed" {
+	if got := scope["rows"].Coll.GetList()[0].Fields["Name"].Text; got != "processed" {
 		t.Fatalf("new occurrence after legacy replacement = %q, want processed", got)
 	}
 }

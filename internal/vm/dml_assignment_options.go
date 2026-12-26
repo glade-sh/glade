@@ -61,7 +61,7 @@ func (vm *VM) validateAssignmentRuleOptionRoute(op string, records, options Valu
 	}
 	items := []Value{records}
 	if records.Kind == ValueList {
-		items = records.List
+		items = records.Coll.GetList()
 	}
 	selection, err := databaseAssignmentRuleOptions(options)
 	if err != nil {
