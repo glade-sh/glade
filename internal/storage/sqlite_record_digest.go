@@ -56,15 +56,8 @@ func (s *SQLiteStore) beginSQLiteSnapshot(opts *sql.TxOptions) (*sql.Conn, *sql.
 	if err != nil {
 		return nil, nil, sqliteRecordStamp{}, err
 	}
-	var stamp sqliteRecordStamp
-	// PRAGMA data_version and total_changes are connection-local. A replaced
-	// driver connection must never inherit a verified generation.
-	if err := conn.Raw(func(driverConn any) error {
-		if reflect.ValueOf(driverConn).Kind() == reflect.Pointer {
-			stamp.connection = driverConn
-		}
-		return nil
-	}); err != nil {
+	stamp, err := sqliteConnectionStamp(conn)
+	if err != nil {
 		conn.Close()
 		return nil, nil, stamp, err
 	}
@@ -74,6 +67,18 @@ func (s *SQLiteStore) beginSQLiteSnapshot(opts *sql.TxOptions) (*sql.Conn, *sql.
 		return nil, nil, stamp, err
 	}
 	return conn, tx, stamp, nil
+}
+
+// PRAGMA data_version and total_changes are connection-local. A replaced
+// driver connection must never inherit a verified generation.
+func sqliteConnectionStamp(conn *sql.Conn) (stamp sqliteRecordStamp, err error) {
+	err = conn.Raw(func(driverConn any) error {
+		if reflect.ValueOf(driverConn).Kind() == reflect.Pointer {
+			stamp.connection = driverConn
+		}
+		return nil
+	})
+	return stamp, err
 }
 
 var sqliteRecordDigestSeeds = [2]maphash.Seed{maphash.MakeSeed(), maphash.MakeSeed()}

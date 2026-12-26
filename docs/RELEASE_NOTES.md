@@ -2,6 +2,176 @@
 
 ## Unreleased
 
+<a name="v054"></a>
+
+## v0.5.4 - 2026-12-26
+
+Glade 0.5.4 treats parent records, roll-up summary fields and new record Ids like
+Salesforce, and fixes a compound assignment that changed the wrong list element.
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v114`, `salesforce-platform-v90` and
+  `apextest-runtime-v77`, up from `sema-v113`, `salesforce-platform-v89` and
+  `apextest-runtime-v76` in v0.5.3.
+- **A trigger reads null for a parent that it did not query.**
+  `contact.Account.Name` on a record of `Trigger.new`, `Trigger.old` or their
+  maps gave the name of the stored account. It is null now, as in Salesforce, for
+  every relationship and also in the classes that the trigger calls. A formula
+  field over the parent still has its value.
+
+  A test that passed because of this fails now, as it would in your org. Query
+  the parents by the Ids in the lookup field.
+- **A record that no query loaded reads null for its parent.** The same goes for
+  a record after its insert or update, one made with its Id and the Id of the
+  parent, a clone, and one from JSON. A record from a query without the parent
+  still throws an `SObjectException`. So does a lookup field that the query left out
+  of a parent: `contact.Account.ParentId` after `SELECT Account.Name FROM Contact`.
+- **Use `AccountId` to link a new contact to a saved account.** Inserting
+  `new Contact(LastName = 'x', Account = acc)` with a saved account used to
+  copy its Id. A system-mode insert now leaves `AccountId` empty. A user-mode
+  insert rejects the saved account with `INVALID_FIELD`.
+- **Insert the parent first when linking by external Id.** For example,
+  inserting a contact with `Account = new Account(Ext__c = 'x')` now gives
+  `INVALID_FIELD` if there is no matching account and the account comes later
+  in the list. Use a unique external Id.
+- **`list[index] += value` changes the right element.** An index that changes
+  something, as in `counts[i++] += 5` or `rows[next()].Amount__c -= 1`, was
+  evaluated twice: Glade took the value of another element and moved `i` by two,
+  without an error. The same held for `-=`, `*=` and the other compound
+  assignments, for a map key from a call and for a list or record from a call.
+  Each part runs once now, so a test can change its result.
+- **A child row updates its parent also when the roll-up stays the same.** A new,
+  changed, moved, deleted or undeleted child row updates the parent when it counts
+  for one of its roll-up summary fields, as in your org: a row that adds 0 to a
+  SUM, two changes that add up to nothing, one of two rows with the same MAX, or
+  any row that comes out of the recycle bin. The triggers, validation rules and
+  record-triggered flows of the parent run then, and a parent that already breaks
+  one of its rules refuses the row. Tests that count trigger runs, or save such
+  rows, can change their result. When another roll-up filters out that parent,
+  the change does not run the grandparent’s triggers.
+- **A child row that would update its parent cannot be saved in the parent's own
+  before update trigger.** It fails with `SELF_REFERENCE_FROM_TRIGGER`, as in your
+  org. Save it in the after update trigger.
+- **New records get their Ids when the insert or upsert finishes.** An after
+  trigger sees the Ids in `Trigger.new`. If it reads your original list, even
+  records in earlier batches still have no new Id. A failed save leaves no
+  new Ids on your records. A partial save gives Ids only to the rows it saves.
+- **Rows from one query share the same parent record.** Changing a parent through
+  one row also changes what you read through another row with that parent
+  on the same relationship path, including queries with `TYPEOF`.
+- **An insert can run the same trigger twice.** If you insert an account,
+  an unrelated contact and another account in one list, the first account's
+  triggers finish before the contact's start. The account triggers run again
+  for the second account.
+- **When Apex starts a Flow directly, updates and deletes by criteria run
+  Apex triggers**, even when the filter specifies a record Id. Each batch of up
+  to 200 matches counts as one DML statement. In user mode, only records the
+  user can see reach the triggers or change. This does not apply to subflows.
+  A descending record loop now visits the last record first.
+- **A batch of `System.scheduleBatch` inside `System.runAs` runs as that user** in
+  tests, from API 59.0. Below that it runs as the user who runs the tests. `glade
+  test` always used the latter, so a batch could see private records that it does
+  not see in your org. The user of a job no longer changes when the test assigns
+  another `Id` to the `User` variable, and `CronTrigger.CreatedById` has a value.
+- At APIs 50 through 66, a nested `System.runAs` sees updated field permissions
+  for any profile. Returning to the outer block restores the field access it
+  saw for that object, even when a helper uses a different API version.
+- **Some casts from Object now throw `System.TypeException`.** For example,
+  if an Object holds a `Set<Id>`, the cast to `Set<Object>` fails and
+  `instanceof Set<Object>` returns false. The same applies to a
+  `Map<Id, String>` cast to `Map<Object, String>`.
+- **A list of Accounts rejects a Contact written through a `List<SObject>`.**
+  With `List<SObject> rows = accounts;`, both `rows[0] = new Contact();`
+  and `rows.set(0, new Contact());` raise a collection store exception.
+  A `Map<Id, Account>` held as a `Map<Id, SObject>` also rejects a Contact
+  supplied through `putAll`.
+- **Casting a list held in an Object to a record throws a TypeException.**
+  A direct query or child field such as `a.Contacts` can still supply one record.
+  You can change the list you read from a child field, but cannot replace the field.
+  After an insert, `getSObjects` returns null for children you did not query.
+- **List sorting can detect changes made during comparisons.** If `compareTo`
+  or a `Comparator` clears a list of more than six items, the sort can now end
+  with an uncatchable `System.UnexpectedException`.
+- `getSObjects('Contacts')` returns null for a record made in Apex, also after its
+  insert. It returned an empty list after a save. `account.Contacts` stays an empty
+  list for every record whose query did not ask for the contacts.
+
+### Fixed
+
+- **You can walk a chain of parents even when it ends early.** Selecting
+  `Parent.Parent.Name` also lets you read `ParentId` at each step. The last
+  lookup is null when there is no next parent. Custom lookups work the same way.
+- When you delete a parent, optional lookups you can set between child
+  records deleted with it clear. Undeleting the parent restores those links.
+  This includes `ReportsToId` between contacts on the same account.
+- **A record without children counts as 0 in a roll-up over its own roll-up.** Its
+  empty SUM or COUNT was left out of a MIN or MAX one level higher.
+- **A MIN or MAX over a formula leaves blank results out** when the formula treats
+  blank fields as blank. They counted as 0.
+- **The playground no longer removes records of another process.** When another
+  process has written to its database, it refuses the next save and asks you to
+  restart it.
+- **A saved playground run always runs.** Running the same code twice with saving
+  on showed the first result again and saved nothing the second time.
+- **`glade dev lwc --db` leaves no hidden folder in the project.** It left a
+  `.glade-apex-` folder when the database held a class saved through the Tooling
+  API.
+- **Apex describe properties and getters return the same list.** Changes to
+  child relationships, record types and picklist values stay on that result,
+  even when you sort the list.
+  Later describes of the same field see changes to its reference targets
+  within the test or request.
+- **Flow interviews distinguish an omitted input from a null list.** An
+  input with the wrong capitalization stays unset. You can assign a collection
+  of Apex objects to an output, count it and loop over it. If the loop edits a
+  field, the object returned to Apex still has the original value.
+- **Inherited methods keep their class references.** A subclass field or
+  property with the same name as a class no longer intercepts a call to its
+  static method or a read or write of its static field.
+- **A method of a trigger keeps the variable of the trigger** when a block, a loop
+  or a `catch` declares the same name with other capitals. With `String token` in
+  the trigger and `String Token` in an `if`, the method could read either one.
+- A list that holds itself no longer ends the whole run when you compare it with
+  another one or bind it in a dynamic query. The comparison gives an answer, the
+  query a `QueryException`.
+- In anonymous Apex, inserting a clone keeps the copied parent available in
+  memory. The lookup on the new row comes from the lookup Id on the clone.
+- `new Contact(Account = [SELECT Id FROM Account LIMIT 1])` holds the queried
+  account. It held a list, and the insert ended the test with an error of Glade.
+
+### Known issues
+
+The [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
+describe these and older limits in full.
+
+- Triggers get the rows of an `update` or `delete` in the order of the list.
+  Salesforce sorts them by Id. The triggers of roll-up parents do not always run as
+  often as in Salesforce.
+- A class, enum, interface or property that is declared in a trigger is refused;
+  Salesforce accepts it.
+- A flow that another flow starts as a subflow can read and change records that the
+  user cannot see, and its updates and deletes by criteria skip Apex triggers.
+- An insert of several objects without triggers and roll-ups saves all rows before
+  the flows of the first object run.
+- `rows[0].Parent.Name += move()` changes the previous parent when `move()` itself
+  gives the record another parent.
+- A running local server refuses to save after another process has written to its
+  database; restart it.
+- A pending job that needs a service Glade does not have, such as Reports, can make
+  a test fail that passes in Salesforce.
+
+### Release validation
+
+- 1,554 recorded Salesforce checks ran at each API version from 50.0 to 68.0.
+  None is open, and none that matched before differs now.
+- The Apex tests of 11 private projects were compared with v0.5.3. No test that
+  passed fails now.
+- Two large public test suites gave the same results as with v0.5.3, and the
+  tests of 103 public projects show no new failure.
+
 <a name="v053"></a>
 
 ## v0.5.3 - 2026-12-25

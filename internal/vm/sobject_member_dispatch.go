@@ -3,7 +3,6 @@ package vm
 import (
 	"errors"
 	"fmt"
-	"maps"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -1141,9 +1140,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 				return
 			}
 			if value.Kind == ValueList && value.Fields[jsonQueriedChildRelationshipField].Bool {
-				value.Fields = maps.Clone(value.Fields)
-				value.Fields[boxedChildProjectionCastField] = Bool(true)
-				value.searchNextTime()
+				value = vm.childRowsRead(value)
 			}
 			out.Coll.GetMap()[encoded] = value
 			out.Coll.GetMapKeys()[encoded] = String(field)
@@ -1530,7 +1527,8 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		}
 		_, value, ok := objectFieldValue(receiver, field)
 		if !ok || value.Kind == ValueNull {
-			if _, queried := receiver.Fields[sobjectQueriedFieldsField]; fieldTokenArg || !queried {
+			// A save marks the fields of a record made in Apex as a query does.
+			if _, queried := receiver.Fields[sobjectQueriedFieldsField]; fieldTokenArg || !queried || dmlAccessibleSObject(receiver) {
 				return Null, true, nil
 			}
 			return List(), true, nil
@@ -1616,6 +1614,12 @@ func cloneSObjectValue(receiver Value, deep bool) Value {
 
 // SystemModstamp remains populated even when preserveReadonlyTimestamps is false.
 func (vm *VM) applySObjectCloneFieldOptions(cloned *Value, preserveReadonlyTimestamps, preserveAutonumber bool) {
+	// A later assignment, including putSObject, clears the mark for that parent.
+	for name, parent := range cloned.Fields {
+		if parent.Kind == ValueObject && !isInternalSObjectField(name) && sObjectIDFromFields(parent.Fields) != "" && vm.sObjectParentRelationshipField(cloned.Type, name) {
+			vm.markUnorderedSObjectField(cloned, sobjectClonedParentsField, name)
+		}
+	}
 	if !preserveReadonlyTimestamps {
 		for _, field := range []string{"CreatedById", "CreatedDate", "LastModifiedById", "LastModifiedDate"} {
 			deleteObjectField(cloned.Fields, field)

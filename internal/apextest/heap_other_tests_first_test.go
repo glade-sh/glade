@@ -118,6 +118,22 @@ private class KnHeap {
 }
 `
 
+func heapVisitObjects(siteFields string) map[string]string {
+	object := func(fields string) string {
+		return `<?xml version="1.0" encoding="UTF-8"?><CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>Kn</label><pluralLabel>Kns</pluralLabel><nameField><label>Name</label><type>Text</type></nameField><deploymentStatus>Deployed</deploymentStatus><sharingModel>ReadWrite</sharingModel>` + fields + `</CustomObject>`
+	}
+	pick := func(name string) string {
+		return `<fields><fullName>` + name + `</fullName><label>` + name + `</label><type>Picklist</type><valueSet><valueSetDefinition><sorted>false</sorted><value><fullName>Word</fullName><default>true</default><label>Word</label></value><value><fullName>Good</fullName><default>false</default><label>So Good</label></value></valueSetDefinition></valueSet></fields>`
+	}
+	return map[string]string{
+		"force-app/main/default/objects/KnSite__c/KnSite__c.object-meta.xml": object(pick("Mood__c") + siteFields),
+		"force-app/main/default/objects/KnVisit__c/KnVisit__c.object-meta.xml": object(
+			`<fields><fullName>Site__c</fullName><label>Site</label><type>Lookup</type><referenceTo>KnSite__c</referenceTo><relationshipName>Visits</relationshipName></fields>` +
+				`<fields><fullName>Place__c</fullName><label>Place</label><type>Location</type><scale>5</scale><displayLocationInDecimal>true</displayLocationInDecimal></fields>` +
+				pick("Kind__c")),
+	}
+}
+
 // What the tests of a run share must not show in Apex. A heap reading counts a
 // text once for all that hold the same one, so a name that another test has
 // asked for has to come with the bytes it would have without that test.
@@ -125,28 +141,15 @@ private class KnHeap {
 // The saves and queries run in system mode: from API 67.0 on the default is user
 // mode, and the fields of this project carry no field access.
 //
-// Glade's own contract, no captured row: Limits.getHeapSize() reads what it read
-// before names were kept, alone and after other tests. The order alone does not
-// show the fault, because rows can share a text within one test. The figures come
-// from Glade without the kept names; a change of the heap model may change them.
+// Keep the local baselines for defaults, inserts and direct fields. The
+// parent queries have different starting heaps across orgs. Their growth
+// is checked separately in TestParentQueryHeapNativeConformance.
 func TestHeapReadingDoesNotDependOnEarlierTests(t *testing.T) {
-	object := func(fields string) string {
-		return `<?xml version="1.0" encoding="UTF-8"?><CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>Kn</label><pluralLabel>Kns</pluralLabel><nameField><label>Name</label><type>Text</type></nameField><deploymentStatus>Deployed</deploymentStatus><sharingModel>ReadWrite</sharingModel>` + fields + `</CustomObject>`
-	}
-	pick := func(name string) string {
-		return `<fields><fullName>` + name + `</fullName><label>` + name + `</label><type>Picklist</type><valueSet><valueSetDefinition><sorted>false</sorted><value><fullName>Word</fullName><default>true</default><label>Word</label></value><value><fullName>Good</fullName><default>false</default><label>So Good</label></value></valueSetDefinition></valueSet></fields>`
-	}
-	files := map[string]string{
-		"force-app/main/default/objects/KnSite__c/KnSite__c.object-meta.xml": object(pick("Mood__c")),
-		"force-app/main/default/objects/KnVisit__c/KnVisit__c.object-meta.xml": object(
-			`<fields><fullName>Site__c</fullName><label>Site</label><type>Lookup</type><referenceTo>KnSite__c</referenceTo><relationshipName>Visits</relationshipName></fields>` +
-				`<fields><fullName>Place__c</fullName><label>Place</label><type>Location</type><scale>5</scale><displayLocationInDecimal>true</displayLocationInDecimal></fields>` +
-				pick("Kind__c")),
-	}
+	files := heapVisitObjects("")
 	methods := []string{"bDefaults", "cInserted", "dQueried", "eParents", "fLabels"}
 	for api, want := range map[string][]string{
-		"62.0": {"1080", "1143", "1516", "1163", "868"},
-		"67.0": {"1085", "1148", "1521", "1168", "873"},
+		"62.0": {"1080", "1143", "1516"},
+		"67.0": {"1085", "1148", "1521"},
 	} {
 		t.Run(api, func(t *testing.T) {
 			// Every run has a project and with it a schema of its own.
@@ -177,8 +180,11 @@ func TestHeapReadingDoesNotDependOnEarlierTests(t *testing.T) {
 				if len(alone) != 1 || alone[method] == "" {
 					t.Fatalf("%s alone: %v", method, alone)
 				}
-				if alone[method] != want[i] || together[method] != want[i] {
-					t.Errorf("%s reads %s bytes alone and %s after other tests, want %s", method, alone[method], together[method], want[i])
+				if alone[method] == "passed" || alone[method] != together[method] {
+					t.Errorf("%s reads %s alone and %s after other tests", method, alone[method], together[method])
+				}
+				if i < len(want) && alone[method] != want[i] {
+					t.Errorf("%s reads %s bytes, want %s", method, alone[method], want[i])
 				}
 			}
 		})

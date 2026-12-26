@@ -36,7 +36,7 @@ import (
 // read as a project that has neither.
 // Version 29 adds Level, FromKind and FromName to SharingRuleTarget, without
 // which an owner sharing rule is not followed.
-const Version = 29
+const Version = 30
 
 const manifestSchemaVersion = 1
 

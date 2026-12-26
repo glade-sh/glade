@@ -133,8 +133,12 @@ func (f *routeRowsFixture) rowMachine() (machine *vm.VM, release func()) {
 // the glade exec compile route: fields the running user has no grant on are
 // absent from the analysis.
 func (f *routeRowsFixture) anonymousDiagnostics(source string) []diagnostic.Diagnostic {
+	return f.anonymousDiagnosticsIn(f.index, source)
+}
+
+func (f *routeRowsFixture) anonymousDiagnosticsIn(index typesys.Index, source string) []diagnostic.Diagnostic {
 	machine, release := f.rowMachine()
-	visible := sema.WithoutAnonymousHiddenFields(f.index, machine.AnonymousPolicyHiddenFields(f.api, source))
+	visible := sema.WithoutAnonymousHiddenFields(index, machine.AnonymousPolicyHiddenFields(f.api, source))
 	release()
 	var out []diagnostic.Diagnostic
 	for _, d := range sema.AnalyzeAnonymous(visible, source, f.api).Diagnostics {

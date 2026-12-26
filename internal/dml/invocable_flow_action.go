@@ -340,3 +340,45 @@ func (e *Engine) invocableFlowRecordPathValue(record storage.Record, path string
 	}
 	return value, true
 }
+
+// A write to the source alone already joins the batch of self updates.
+func (e *Engine) hostCriteriaWrite(frame *flowFrame, rows []storage.Record) bool {
+	if e.FlowCriteriaDML == nil || e.InvocableFlowRecordUpdater != nil || len(rows) == 0 || (!frame.interviewStart && e.recordTriggeredFlow == 0) {
+		return false
+	}
+	n := len(e.flowSourceRecords)
+	return len(rows) != 1 || n == 0 || !storage.IDsEqual(e.flowSourceRecords[n-1], rows[0].ID)
+}
+
+// NestedFlowBatch keeps the multi-target behavior of updateInvocableFlowRecord.
+// Before-save Flows stay out even in a final chunk of one.
+func (o *Options) NestedFlowBatch() bool { return o.nestedFlowBatch }
+
+func (e *Engine) saveFlowMatches(op string, records []storage.Record) error {
+	options := Options{parentFlowDepth: e.flowDepth + e.Options.parentFlowDepth}
+	if n := len(e.flowSourceRecords); n > 0 && op == "update" {
+		options.flowSource = e.flowSourceRecords[n-1]
+		options.nestedFlowBatch = len(records) > 1
+	}
+	var results []Result
+	err := e.WithSharedIDSequences(func() (err error) {
+		results, err = e.FlowCriteriaDML(op, records, options)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	for _, result := range results {
+		if !result.Success {
+			// A trigger's addError belongs to the interview that made the
+			// write, even when the target is another row in the outer save.
+			if result.TriggerAddError && e.flowSourceBase < len(e.flowSourceRecords) {
+				source := e.flowSourceRecords[e.flowSourceBase]
+				result.ID = ""
+				return &ProcessFailure{Result: result, Failed: map[storage.ID]bool{source: true}}
+			}
+			return dmlError{code: result.StatusCode, fields: result.Fields, message: result.Error}
+		}
+	}
+	return nil
+}

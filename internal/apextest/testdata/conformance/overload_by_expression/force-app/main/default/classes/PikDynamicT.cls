@@ -17,6 +17,9 @@ private class PikDynamicT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nall, Database.query(SELECT Id FROM Account)[0]: ' + PikAll.f(Database.query('SELECT Id FROM Account')[0]); } catch (Exception e) { rows += '\nall, Database.query(SELECT Id FROM Account)[0]: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nall, Database.query(SELECT Id FROM Account).get(0): ' + PikAll.f(Database.query('SELECT Id FROM Account').get(0)); } catch (Exception e) { rows += '\nall, Database.query(SELECT Id FROM Account).get(0): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -53,6 +56,9 @@ private class PikDynamicT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nwide, Database.query(SELECT Id FROM Account): ' + PikWide.f(Database.query('SELECT Id FROM Account')); } catch (Exception e) { rows += '\nwide, Database.query(SELECT Id FROM Account): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nwide, Database.query(SELECT Id FROM Account)[0]: ' + PikWide.f(Database.query('SELECT Id FROM Account')[0]); } catch (Exception e) { rows += '\nwide, Database.query(SELECT Id FROM Account)[0]: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -91,6 +97,9 @@ private class PikDynamicT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nnarrow, Database.query(SELECT Id FROM Account): ' + PikNarrow.f(Database.query('SELECT Id FROM Account')); } catch (Exception e) { rows += '\nnarrow, Database.query(SELECT Id FROM Account): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nnarrow, Database.query(SELECT Id FROM Account)[0]: ' + PikNarrow.f(Database.query('SELECT Id FROM Account')[0]); } catch (Exception e) { rows += '\nnarrow, Database.query(SELECT Id FROM Account)[0]: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -129,6 +138,9 @@ private class PikDynamicT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nother, Database.query(SELECT Id FROM Account)[0]: ' + PikOther.f(Database.query('SELECT Id FROM Account')[0]); } catch (Exception e) { rows += '\nother, Database.query(SELECT Id FROM Account)[0]: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nother, Database.query(SELECT Id FROM Account).get(0): ' + PikOther.f(Database.query('SELECT Id FROM Account').get(0)); } catch (Exception e) { rows += '\nother, Database.query(SELECT Id FROM Account).get(0): ' + e.getTypeName() + ' ' + e.getMessage(); }

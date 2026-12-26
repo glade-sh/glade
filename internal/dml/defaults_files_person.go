@@ -22,6 +22,7 @@ func (e *Engine) rollbackInsertedRecord(objectName string, definition storage.Ob
 		e.IDs.Sequences = copySequences(sequences)
 		e.Org.IDSequences = copySequences(sequences)
 	}
+	e.RowsTakenBack(objectName, []storage.Record{record})
 }
 
 func applyCustomSettingInsertDefaults(org *storage.OrgState, definition storage.ObjectDefinition, record *storage.Record) {

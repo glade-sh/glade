@@ -372,9 +372,9 @@ func (vm *VM) letterheadInterviewCopy(list Value, args []Value, index int) bool 
 	}
 	if len(list.Coll.GetList()) == 1 {
 		if !header || len(explicit) == 2 {
-			return list.genericSObjectList && ordinary && len(vm.callStack) == 2
+			return list.listOrigin == allocatedSObjectList && ordinary && len(vm.callStack) == 2
 		}
-		if !list.genericSObjectList {
+		if list.listOrigin != allocatedSObjectList {
 			return strings.EqualFold(listSObjectTypeName(list), "EnhancedLetterhead") && ordinary && len(vm.callStack) == 2
 		}
 		if len(vm.callStack) == 3 || len(vm.callStack) == 4 {
@@ -382,7 +382,7 @@ func (vm *VM) letterheadInterviewCopy(list Value, args []Value, index int) bool 
 		}
 		return len(vm.callStack) == 2 && (ordinary || len(args) == 0 || len(args) == 3 && args[0].Bool && args[1].Bool && args[2].Bool)
 	}
-	if !list.genericSObjectList || !ordinary || !header || len(explicit) != 1 || len(vm.callStack) != 2 {
+	if list.listOrigin != allocatedSObjectList || !ordinary || !header || len(explicit) != 1 || len(vm.callStack) != 2 {
 		return false
 	}
 	if len(list.Coll.GetList()) == 2 && index == 1 {
@@ -417,7 +417,7 @@ func letterheadNameOnly(record Value) bool {
 // other cleared row, and lists that mix copies and originals keep ordinary
 // DML.
 func (vm *VM) isolatedLoadedInsertAPI(list Value) (api string, cleared, deepCloned bool) {
-	if vm.testContext == nil || !list.genericSObjectList || len(list.Coll.GetList()) == 0 || len(vm.callStack) == 0 || vm.triggerDepth != 0 {
+	if vm.testContext == nil || list.listOrigin != allocatedSObjectList || len(list.Coll.GetList()) == 0 || len(vm.callStack) == 0 || vm.triggerDepth != 0 {
 		return "", false, false
 	}
 	object := list.Coll.GetList()[0].Type

@@ -257,13 +257,7 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.getReferenceTo expects 0 arguments")
 			}
-			if references, ok := receiver.Fields["referenceTo"]; ok && references.Kind == ValueList && len(references.Coll.GetList()) > 0 {
-				return privateDescribeCollection(references), true, nil
-			}
-			if fieldName, ok := receiver.Fields["name"]; ok && fieldName.Kind == ValueString && isSObjectSystemUserReferenceField(fieldName.Text) {
-				return List(sObjectTypeToken("User")), true, nil
-			}
-			return privateDescribeCollection(receiver.Fields["referenceTo"]), true, nil
+			return vm.describeList(receiver, "referenceTo"), true, nil
 		case "getRelationshipName":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.getRelationshipName expects 0 arguments")
@@ -316,7 +310,7 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.getPicklistValues expects 0 arguments")
 			}
-			return privateDescribeCollection(receiver.Fields["picklistValues"]), true, nil
+			return vm.describeList(receiver, "picklistValues"), true, nil
 		case "getController":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.%s expects 0 arguments", method)
@@ -449,7 +443,7 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfos expects 0 arguments")
 			}
-			return privateDescribeCollection(receiver.Fields["recordTypeInfos"]), true, nil
+			return vm.describeList(receiver, "recordTypeInfos"), true, nil
 		case "getRecordTypeInfosByName":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfosByName expects 0 arguments")
@@ -470,7 +464,7 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.getChildRelationships expects 0 arguments")
 			}
 			value, err := vm.describeChildRelationshipsForDescribe(&receiver)
-			return privateDescribeCollection(value), true, err
+			return value, true, err
 		case "getSObjectType", "getSobjectType":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.%s expects 0 arguments", method)

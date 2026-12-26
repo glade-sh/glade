@@ -273,7 +273,7 @@ func (e *Engine) restoreCascadeDeletedRelations(objectName string, id storage.ID
 			childObject.PutRecord(childID, child)
 			e.Org.Objects[relation.childObject] = childObject
 			e.addUniqueIndexRecord(relation.childObject, childObject.Definition, child)
-			e.recalculateSummaryFieldsForChildren(relation.childObject, before, child)
+			e.rollUp(relation.childObject, before, child, true)
 			changed = true
 			restored = append(restored, cascadeParent{relation.childObject, childID})
 		}
@@ -316,6 +316,38 @@ func (e *Engine) childHasDeletedCascadeMaster(childObject storage.ObjectState, c
 	return false
 }
 
+// An optional self lookup without a delete policy clears only between
+// children of the same cascade. Explicit delete policies take precedence.
+// NATIVE internal/apextest/testdata/conformance/cascade_delete_lookups/org.tsv:10-13
+func siblingLookup(def storage.ObjectDefinition, relation storage.Relationship) bool {
+	if relation.SetNullOnDelete || relation.RestrictedDelete || relation.CascadeDelete || relation.Polymorphic ||
+		len(relation.ParentObjects) != 1 || !strings.EqualFold(relation.ParentObjects[0], def.APIName) {
+		return false
+	}
+	// A system-managed link has its own delete and restore rules.
+	// NATIVE opportunity_partner/org.tsv:18-22.
+	field, ok := def.Fields[relation.Field]
+	return ok && !field.MasterDetail && !field.Required && storage.FieldFlagValue(field.Nillable, true) &&
+		(storage.FieldFlagValue(field.Createable, true) || storage.FieldFlagValue(field.Updateable, true))
+}
+
+// A sibling can be next in the cascade or already deleted by it.
+func (e *Engine) cascadeSibling(target, child storage.Record, ctx *deleteContext) bool {
+	owner, id := target.System.CascadeDeletedByObject, target.System.CascadeDeletedByID
+	if owner == "" || id == "" {
+		return false
+	}
+	if child.System.IsDeleted {
+		return child.System.CascadeDeletedByObject == owner && child.System.CascadeDeletedByID == id
+	}
+	for _, relation := range ctx.cascadeByParent[owner] {
+		if relation.childObject == child.Object && e.ownsDeleteReference(owner, id, child, relation.field) {
+			return true
+		}
+	}
+	return false
+}
+
 func (e *Engine) buildDeleteContext() *deleteContext {
 	if e == nil || e.Org == nil {
 		return nil
@@ -329,10 +361,11 @@ func (e *Engine) buildDeleteContext() *deleteContext {
 	}
 	for childObjectName, childObject := range e.Org.Objects {
 		for _, relation := range childObject.Definition.Relations {
-			if !relation.RestrictedDelete && !relation.CascadeDelete && !relation.SetNullOnDelete {
+			cascadeOnly := siblingLookup(childObject.Definition, relation)
+			if !relation.RestrictedDelete && !relation.CascadeDelete && !relation.SetNullOnDelete && !cascadeOnly {
 				continue
 			}
-			rel := deleteRelation{childObject: childObjectName, field: relation.Field, setNull: relation.SetNullOnDelete}
+			rel := deleteRelation{childObject: childObjectName, field: relation.Field, setNull: relation.SetNullOnDelete || cascadeOnly, siblingsOnly: cascadeOnly}
 			ctx.referenceIndex[rel] = e.referenceIndexForRelation(rel, nil)
 			if relation.CascadeDelete {
 				ctx.deletedDetails[rel] = e.indexReferences(rel, true)
@@ -344,7 +377,7 @@ func (e *Engine) buildDeleteContext() *deleteContext {
 				if relation.CascadeDelete {
 					ctx.cascadeByParent[parentObject] = append(ctx.cascadeByParent[parentObject], rel)
 				}
-				if relation.SetNullOnDelete {
+				if rel.setNull {
 					if canonical, ok := storage.ResolveObjectName(*e.Org, parentObject); ok {
 						ctx.setNullByParent[canonical] = append(ctx.setNullByParent[canonical], rel)
 					}
@@ -554,6 +587,9 @@ func (e *Engine) clearDeletedParentReferences(objectName string, id storage.ID, 
 			if !ok {
 				continue
 			}
+			if relation.siblingsOnly && !e.cascadeSibling(e.Org.Objects[objectName].Records[id], child, ctx) {
+				continue
+			}
 			value, present := child.GetField(relation.field)
 			if !present || !storage.IDsEqual(idFromStorageValue(value), id) {
 				continue
@@ -604,7 +640,7 @@ func (e *Engine) restoreDeletedParentReferences(objectName string, ids map[stora
 	var relations []deleteRelation
 	for childName, child := range e.Org.Objects {
 		for _, relation := range child.Definition.Relations {
-			if !relation.SetNullOnDelete {
+			if !relation.SetNullOnDelete && !siblingLookup(child.Definition, relation) {
 				continue
 			}
 			for _, parentName := range relation.ParentObjects {

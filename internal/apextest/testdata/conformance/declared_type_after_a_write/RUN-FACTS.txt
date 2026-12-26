@@ -7,4 +7,4 @@ outcome: the message of the failed assertion, one labelled line per case
 wish: W57
 VOrderTest, HolderTest: every word or letter is the parameter type that was chosen for an object read from one place
 VTest: 43 calls, each with an object made in the holder (Fresh), in a local (Local) or in an Object variable (Object); before the call and after each of three turns
-gaps.tsv: the answers of Glade 0.5.1 that differ; (rows): the test ended before its rows were there
+gaps.tsv: the answers of Glade that differ; (rows): the test ended before its rows were there

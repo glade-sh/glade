@@ -1,0 +1,11 @@
+capture: parents_and_totals_rows, 2026-12-26
+apis: 50.0 62.0 67.0 68.0; classes and triggers saved at the version in org.tsv, read back from ApexClass and ApexTrigger
+orgs: two; each class run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest; the capture has one row for a class, org.tsv one for a test method
+outcome: the message of the failed assertion; Ids, the name and the first name of the running user are replaced by the program (TprLog.v)
+wishes: BT1, BT2, BT3 (TprBuiltinT, TprRollT, TprDelT) and PR1, PR2, PR3 (the others) of release-054
+"NullPointerException Attempt to de-reference a null object" after a read such as Owner.Name: the value is null, and TprLog.v calls a method on it
+permission set TprAccess assigned to the running user (glade.yml)
+an answer of 4000 characters is cut there by the org
+gaps.tsv: the answers of Glade that differ. Totals: TprBuiltinT, TprRollT, TprDelT. Not about a parent that was never queried: the place of the Id in the text of a saved record (savedVariable); the owner a new case gets (defaultOwner); Owner is null in a query of Owner.Name on Case and Task (queriedUser, queriedQueue, queriedNames); Who and What have the type Name (queriedNames)

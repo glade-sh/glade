@@ -1,0 +1,9 @@
+capture: insert_with_whole_parent, 2026-12-24
+apis: 50.0 62.0 67.0 68.0; classes, triggers and tests saved at the version in org.tsv, read back from ApexClass and ApexTrigger; anonymous sent with that version
+orgs: two; each test and anonymous run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest, anonymous where listed, deploy for a class the org refused (line:column and message)
+outcome: the message of the failed assertion, one labelled line per case
+wish: W41, the insert with a parent record
+a class whose name ends with V and two digits is saved at that version, so org.tsv has one api; class_api is the version of the test class
+stored parent: Account.Name of the contact afterwards

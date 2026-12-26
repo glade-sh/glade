@@ -220,10 +220,8 @@ func shareDescribeFields(describe Value) {
 }
 
 // ownDescribeCollections gives a VM fields and collections of its own for a
-// describe it shares, as if it had built it. The getters hand out copies, but
-// Apex can name a collection of the result (d.picklistValues) and change it in
-// place, and the test sees the change in its next describe. The tokens and
-// entries stay shared; a write to one takes a copy first.
+// describe it shares. Apex gets list views over these slots. The tokens
+// and entries stay shared until a write takes a copy.
 func ownDescribeCollections(describe Value) Value {
 	describe.Fields = maps.Clone(describe.Fields)
 	for _, name := range [...]string{"picklistValues", "referenceTo"} {

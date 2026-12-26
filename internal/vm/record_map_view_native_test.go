@@ -60,7 +60,7 @@ System.assertEquals(Contact.SObjectType,concrete.getSObjectType());
 				}
 				for _, name := range []string{"view", "matching", "empty"} {
 					view := machine.Globals[name]
-					t.Logf("%s type=%s static=%s runtime=%s generic=%t", name, view.Type, view.Static, view.Runtime, view.genericSObjectList)
+					t.Logf("%s type=%s static=%s runtime=%s generic=%t", name, view.Type, view.Static, view.Runtime, view.listOrigin == allocatedSObjectList)
 					got, _, _, handled, err := callListStdlibMember(view, "getSObjectType", nil)
 					if !handled || err != nil || got.Kind != ValueNull {
 						t.Errorf("%s stdlib token=%s handled=%t err=%v; native null", name, got.String(), handled, err)

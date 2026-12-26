@@ -22,8 +22,7 @@ var upsertOrderDuplicate = regexp.MustCompile(`\w+ duplicates value on record wi
 // All upserts report the same results. What is left:
 //   - Plain inserts and updates, which these rows cover too: they show stored
 //     rows in list order, run no roll-up trigger before a retry or after a
-//     refusal, count the statements of a refused nested upsert, and keep the Id
-//     of a row that a retry refuses.
+//     refusal, and count the statements of a refused nested upsert.
 //   - A plain insert, and before 67.0 a plain update, runs the roll-up triggers
 //     before the workflow update.
 //   - A workflow update of several stored rows runs their triggers row by row.
@@ -43,7 +42,7 @@ var upsertOrderGaps = map[string][]string{
 	"markOrder":           {""},
 	"nestedUncaught":      {"n:vt > s:nob n:noa statement insert"},
 	"oneKindInsert":       {"n n:fx insert", "n n:noa insert", "n n:nob insert"},
-	"oneKindSave":         {"n n:boom save", "n n:noa save", "n n:nob save", "n:noa save", "s s:noa save", "s s:nob save"},
+	"oneKindSave":         {"n n:noa save", "n n:nob save", "s s:noa save", "s s:nob save"},
 	"oneKindUpdate":       {"s s:fx update", "s s:noa update", "s s:nob update"},
 	"savepointThenInsert": {"n:sp n insert", "n:sp n save", "n:spx insert", "n:spx save"},
 	"savepointThenUpdate": {"second n s update"},

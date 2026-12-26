@@ -1,0 +1,42 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T05:55:26Z, 2026-12-26T05:56:16Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components.
+
+one
+started: 2026-12-26T05:55:26Z
+finished: 2026-12-26T05:57:21Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: f9593af4fd1776ed
+mode: live
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+
+two
+started: 2026-12-26T05:56:16Z
+finished: 2026-12-26T05:57:41Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: f9593af4fd1776ed
+mode: live
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+
+KnHeap uses the program in internal/apextest/heap_other_tests_first_test.go.
+eParents and fLabels select one method. together runs the full class including
+aAsksFirst. H|bytes is the absolute reading after the helper returns.
+KnMeasure uses system mode. KnPlain uses plain insert and Database.query at 50.0.
+Both keep the original visit defaults, location, site Name Site and Mood Good.
+The method name gives query, visit count, one shared site or distinct sites,
+extra text width and retention. Width 0 is the original projection. Width 4
+or 100 adds Site__r.Detail__c containing that many x characters. This avoids
+the Name length limit. List retains the result list, Rows keeps each row alone,
+Loop uses the original hold on each row and site including their field names.
+H|before|after|returned gives absolute bytes before the query, after retention
+and in the caller after saving the first two readings in the static list.
+The control checks three visits and the site name.

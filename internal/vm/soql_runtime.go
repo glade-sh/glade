@@ -1438,6 +1438,9 @@ func (vm *VM) applySOQLRecordProjection(value *Value, record storage.Record, que
 	}
 	vm.markJSONQueryProjection(value, plan.jsonPaths, query.ChildQueries, typedParents)
 	vm.applyTestTaskOwnerProjection(value, plan.jsonPaths, typedParents)
+	for _, parts := range plan.parents {
+		plans.shareParents(*value, record.Object, parts)
+	}
 	vm.rememberHeapQueryRow(value, record, query)
 }
 
@@ -6066,9 +6069,7 @@ func (vm *VM) markQueriedParentRelationshipPath(value *Value, objectName string,
 			}
 		}
 	}
-	if !ok || relationshipValue.Kind != ValueObject {
-		return
-	}
+	// The path selects its lookup even when the parent is null.
 	if lookupField, known := vm.parentRelationshipField(objectName, relationship); known {
 		markQueriedSObjectField(value, lookupField)
 		if selected, exists := value.Fields[sobjectQueriedFieldsField]; exists && selected.Kind == ValueMap {
@@ -6079,11 +6080,14 @@ func (vm *VM) markQueriedParentRelationshipPath(value *Value, objectName string,
 			selected.Coll.GetMapKeys()[mapKey(key)] = key
 			value.Fields[sobjectQueriedFieldsField] = selected
 		}
-		if _, _, present := objectFieldValue(*value, lookupField); !present {
+		if _, _, present := objectFieldValue(*value, lookupField); !present && relationshipValue.Kind == ValueObject {
 			if id := sObjectIDFromFields(relationshipValue.Fields); id != "" {
 				value.Fields[lookupField] = String(string(id))
 			}
 		}
+	}
+	if !ok || relationshipValue.Kind != ValueObject {
+		return
 	}
 	vm.resolveSOQLParentRuntimeType(&relationshipValue, objectName, relationship)
 	if vm.isSObjectLikeType(relationshipValue.Type) {
@@ -8156,7 +8160,7 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 			if value.Kind == ValueList || value.Kind == ValueSet {
 				rewriteTrailingSOQLEqualsToIn(&out)
 			}
-			if err := nullListInBindError(out.String(), value); err != nil {
+			if err := bindValueError(out.String(), value); err != nil {
 				return "", err
 			}
 			writeSOQLBindExpansion(&out, value, raw[valueStart:valueStart+end], bindLiteral)
@@ -8176,7 +8180,7 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 			if err != nil {
 				return "", err
 			}
-			if err := nullListInBindError(out.String(), value); err != nil {
+			if err := bindValueError(out.String(), value); err != nil {
 				return "", err
 			}
 			writeSOQLBindExpansion(&out, value, raw[valueStart:valueStart+end], bindLiteral)
@@ -8248,7 +8252,7 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 			if value.Kind == ValueList || value.Kind == ValueSet {
 				rewriteTrailingSOQLEqualsToIn(&out)
 			}
-			if err := nullListInBindError(out.String(), value); err != nil {
+			if err := bindValueError(out.String(), value); err != nil {
 				return "", err
 			}
 			writeSOQLBindExpansion(&out, value, raw[valueStart:valueStart+end], bindLiteral)
@@ -8262,7 +8266,7 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 				if value.Kind == ValueList || value.Kind == ValueSet {
 					rewriteTrailingSOQLEqualsToIn(&out)
 				}
-				if err := nullListInBindError(out.String(), value); err != nil {
+				if err := bindValueError(out.String(), value); err != nil {
 					return "", err
 				}
 				out.WriteString(bindLiteral(value))
@@ -8286,7 +8290,7 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 				if value.Kind == ValueList || value.Kind == ValueSet {
 					rewriteTrailingSOQLEqualsToIn(&out)
 				}
-				if err := nullListInBindError(out.String(), value); err != nil {
+				if err := bindValueError(out.String(), value); err != nil {
 					return "", err
 				}
 				writeSOQLBindExpansion(&out, value, raw[valueStart:valueStart+end], bindLiteral)
@@ -8303,7 +8307,7 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 		if value.Kind == ValueList || value.Kind == ValueSet {
 			rewriteTrailingSOQLEqualsToIn(&out)
 		}
-		if err := nullListInBindError(out.String(), value); err != nil {
+		if err := bindValueError(out.String(), value); err != nil {
 			return "", err
 		}
 		out.WriteString(bindLiteral(value))
@@ -8358,6 +8362,9 @@ func (vm *VM) executeSOQLWithOptions(raw string, execResult *Result, options soq
 		out.Type = "List<" + values[0].Type + ">"
 	} else if objectName := vm.soqlResultObjectNameWithExpander(raw, vm.expandSOQLBinds); objectName != "" {
 		out.Type = "List<" + objectName + ">"
+	}
+	if options.queryRoute == soqlDynamicQuery || options.queryRoute == soqlInlineQuery {
+		out.listOrigin = queryExpression
 	}
 	tagSOQLQueryList(&out, raw)
 	return out, nil
@@ -8446,6 +8453,9 @@ func (vm *VM) executeSOQLWithAccessLevel(raw string, accessLevel Value, execResu
 		out.Type = "List<" + values[0].Type + ">"
 	} else if objectName := vm.soqlResultObjectNameWithExpander(raw, vm.expandSOQLBinds); objectName != "" {
 		out.Type = "List<" + objectName + ">"
+	}
+	if queryRoute == soqlDynamicQuery {
+		out.listOrigin = queryExpression
 	}
 	tagSOQLQueryList(&out, raw)
 	return out, nil
@@ -8539,10 +8549,15 @@ func (vm *VM) executeSOQLWithBindMapAccessLevel(raw string, binds Value, accessL
 	} else if objectName := vm.soqlResultObjectNameWithExpander(raw, expand); objectName != "" {
 		out.Type = "List<" + objectName + ">"
 	}
+	if strings.EqualFold(callee, "Database.queryWithBinds") {
+		out.listOrigin = queryExpression
+	}
 	tagSOQLQueryList(&out, raw)
 	return out, nil
 }
 
+// Query metadata survives storage and also belongs to cursor results.
+// Only a query expression can supply a singleton.
 func tagSOQLQueryList(value *Value, raw string) {
 	if value == nil || value.Kind != ValueList {
 		return
@@ -8596,6 +8611,7 @@ func (vm *VM) executeSOQLForType(raw, typeName string, result *Result) (Value, e
 		}
 	}
 	if collectionBase(typeName) == "List" || typeName == "Object" {
+		value.keepList()
 		if typeName == "Object" && vm.inlineSOQLMayReturnScalarCount(raw) {
 			if count, ok := aggregateCount(value); ok {
 				return count, nil
@@ -8618,13 +8634,19 @@ func (vm *VM) executeSOQLForType(raw, typeName string, result *Result) (Value, e
 			return count, nil
 		}
 	}
-	if len(value.Coll.GetList()) == 0 {
-		return Null, vm.emptySObjectQueryError(value)
+	return vm.onlyQueriedRow(value)
+}
+
+// onlyQueriedRow gives the row of a query that stands where one record is asked for.
+func (vm *VM) onlyQueriedRow(rows Value) (Value, error) {
+	list := rows.Coll.GetList()
+	if len(list) == 0 {
+		return Null, vm.emptySObjectQueryError(rows)
 	}
-	if len(value.Coll.GetList()) > 1 {
+	if len(list) > 1 {
 		return Null, newExceptionError("QueryException", "List has more than 1 row for assignment to SObject")
 	}
-	return value.Coll.GetList()[0], nil
+	return list[0], nil
 }
 
 // Empty singleton queries have the same catchable error for every object.
@@ -8947,7 +8969,11 @@ func isSOQLDateLiteralBind(raw string, colon int) bool {
 // NullPointerException; a null Set binds as an empty collection. Org capture
 // soql_in_null_collection records both, for variables, fields and method
 // results, at API 62 and 67. Dynamic queries are validated separately.
-func nullListInBindError(prefix string, value Value) error {
+// A collection that holds itself has no end to write into the query.
+func bindValueError(prefix string, value Value) error {
+	if holdsItself(value) {
+		return newExceptionError("QueryException", "Invalid bind expression: the "+string(value.Kind)+" holds itself")
+	}
 	if value.Kind != ValueNull || !strings.HasPrefix(strings.ToLower(strings.TrimSpace(value.Type)), "list") {
 		return nil
 	}

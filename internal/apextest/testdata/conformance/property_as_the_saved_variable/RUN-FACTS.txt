@@ -7,4 +7,3 @@ outcome: the message of the failed assertion, one labelled line per case
 wish: W56, point 2
 in square brackets: how often the getter and the setter ran during the statement
 inside: the statement stands in the class of the property
-gaps.tsv: the answers of Glade 0.5.1 that differ

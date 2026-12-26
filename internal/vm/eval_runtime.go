@@ -163,6 +163,9 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		if value, handled, err := vm.evalLocalListCall(expr, result); handled {
 			return value, err
 		}
+		if value, handled, err := vm.evalCompoundOnce(&expr, result); handled {
+			return value, err
+		}
 		if strings.HasPrefix(expr.Callee, "__assign:") {
 			if len(expr.Args) != 1 {
 				return Null, fmt.Errorf("assignment expression requires 1 operand")
@@ -918,7 +921,9 @@ func (vm *VM) apexEquals(left, right Value, result *Result) (bool, error) {
 			if isNumeric(lefts[i]) && isNumeric(rights[i]) {
 				return false, nil
 			}
-			equal, err := vm.apexCollectionElementEquals(lefts[i], rights[i], result)
+			equal, err := vm.membersEqual(left, right, lefts[i], rights[i], func() (bool, error) {
+				return vm.apexCollectionElementEquals(lefts[i], rights[i], result)
+			})
 			if err != nil || !equal {
 				return equal, err
 			}
@@ -945,7 +950,11 @@ func (vm *VM) apexEquals(left, right Value, result *Result) (bool, error) {
 	if !ok || strings.EqualFold(method.ClassName, "Object") {
 		return left.Equal(right), nil
 	}
+	// What the method compares is a comparison of its own.
+	comparing := vm.comparing
+	vm.comparing = nil
 	value, err := vm.callMethodWithReceiver(method, left, []Value{right}, result)
+	vm.comparing = comparing
 	if err != nil {
 		return false, err
 	}
@@ -1258,7 +1267,9 @@ func (vm *VM) apexMapsEqual(left, right Value, result *Result, operator bool) (b
 		if !operator || bothStrings {
 			return false, nil
 		}
-		equal, err := vm.apexEquals(leftValue, rightValue, result)
+		equal, err := vm.membersEqual(left, right, leftValue, rightValue, func() (bool, error) {
+			return vm.apexEquals(leftValue, rightValue, result)
+		})
 		if err != nil || !equal {
 			return equal, err
 		}

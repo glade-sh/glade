@@ -48,9 +48,11 @@ func (rows nativeJobRows) check(t *testing.T) {
 		}
 		return strings.Split(strings.TrimSpace(string(raw)), "\n")[1:]
 	}
-	native := map[string]map[string]string{}
+	native, listed := map[string]map[string]string{}, map[string]bool{}
 	for _, line := range lines("org.tsv") {
 		cells := strings.SplitN(line, "\t", 4)
+		class, _, _ := strings.Cut(cells[0], ".")
+		listed[class] = true
 		for _, api := range strings.Split(cells[1], ",") {
 			if native[api] == nil {
 				native[api] = map[string]string{}
@@ -125,8 +127,9 @@ func (rows nativeJobRows) check(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				// The user rows cover more versions than the other test classes.
-				if class := strings.TrimSuffix(entry.Name(), "-meta.xml"); strings.HasSuffix(class, "Test.cls") && !classes[strings.TrimSuffix(class, ".cls")] {
+				// Some rows cover more versions than the other test classes.
+				class, isClass := strings.CutSuffix(strings.TrimSuffix(entry.Name(), "-meta.xml"), ".cls")
+				if isClass && (listed[class] || strings.HasSuffix(class, "Test")) && !classes[class] {
 					return nil
 				}
 				writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(raw), "__API__", api))

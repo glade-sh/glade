@@ -1,0 +1,72 @@
+id	line	apis	native	glade
+AskErrorT.message	none	50.0 62.0 67.0 68.0	System.NullPointerException Argument cannot be null. asked 1 word;	1 errors asked 1 word;
+AskErrorT.messageField	none	50.0 62.0 67.0 68.0	System.NullPointerException Argument cannot be null. asked 1 word;	1 errors asked 1 word;
+AskErrorT.recordMessage	boom	50.0 62.0 67.0 68.0	System.IllegalArgumentException ask 1 asked 1 record1;	System.IllegalArgumentException ask 1 asked 1 word;
+AskErrorT.recordMessage	good	50.0 62.0 67.0 68.0	went on asked 2 record1;word;	went on asked 2 word;record1;
+AskErrorT.recordMessage	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 2 record1;word;	System.NullPointerException Attempt to de-reference a null object asked 2 word;record1;
+AskErrorT.recordMessage	shy	50.0 62.0 67.0 68.0	System.IllegalArgumentException ask 1 asked 1 record1;	System.IllegalArgumentException ask 1 asked 1 word;
+AskErrorT.recordOfPart	good	50.0 62.0 67.0 68.0	went on asked 1 one;	went on asked 2 one;one;
+AskFieldNullVariableT.field	boom	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 0	System.IllegalArgumentException ask 1 asked 1 word;
+AskFieldNullVariableT.field	good	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 0	System.NullPointerException Attempt to de-reference a null object asked 1 word;
+AskFieldNullVariableT.field	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 0	System.NullPointerException Attempt to de-reference a null object asked 1 word;
+AskFieldNullVariableT.field	shy	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 0	System.IllegalArgumentException ask 1 asked 1 word;
+AskFieldOfOwnT.field	good	50.0 62.0 67.0 68.0	went on asked 1 ownRecord;	System.NullPointerException Attempt to de-reference a null object asked 1 ownRecord;
+AskFieldOfPartT.field	good	50.0 62.0 67.0 68.0	went on asked 1 one;	System.NullPointerException Attempt to de-reference a null object asked 1 one;
+AskFieldSafeT		67.0 68.0	refused	class saved
+AskFieldSafeT.field	good	50.0 62.0	went on asked 1 record1;	System.NullPointerException Attempt to de-reference a null object asked 1 record1;
+AskFieldT.field	good	50.0 62.0 67.0 68.0	went on asked 1 record1;	System.NullPointerException Attempt to de-reference a null object asked 1 record1;
+AskFindT.all	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 4 word;other;few;skip;	System.QueryException expecting a string literal, found 'null' asked 8 word;other;few;skip;word;other;few;skip;
+AskFindT.limitOfObject	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException sosl: expected RETURNING LIMIT value asked 2 few;few;
+AskFindT.limitOfSearch	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException sosl: expected LIMIT value asked 2 few;few;
+AskFindT.offsetOfObject	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 skip;	System.QueryException sosl: expected RETURNING OFFSET value asked 2 skip;skip;
+AskFindT.unqualified	good	50.0 62.0 67.0 68.0	5 asked 1	5 asked 2
+AskFindT.word	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 word;	System.QueryException expecting a string literal, found 'null' asked 2 word;word;
+AskFindT.wordOfMethod	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 getWord;	System.QueryException expecting a string literal, found 'null' asked 2 getWord;getWord;
+AskFindT.wordOfOwnGetter	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 ownWord;	System.QueryException expecting a string literal, found 'null' asked 2 ownWord;ownWord;
+AskLoopBigT.loop401	none	50.0 62.0 67.0 68.0	turns 0  asked 1 word;	turns 0  asked 2 word;word;
+AskLoopBigT.loopOfLists401	none	50.0 62.0 67.0 68.0	turns 1  asked 1 word;	turns 1  asked 2 word;word;
+AskLoopT.loopBreak	none	50.0 62.0 67.0 68.0	turns 0  asked 1 word;	turns 0  asked 2 word;word;
+AskLoopT.loopFind	none	50.0 62.0 67.0 68.0	turns 0 System.NullPointerException Attempt to de-reference a null object asked 1 word;	turns 0 System.QueryException expecting a string literal, found 'null' asked 2 word;word;
+AskLoopT.loopLimit	none	50.0 62.0 67.0 68.0	turns 0 System.NullPointerException Attempt to de-reference a null object asked 1 few;	turns 0 System.QueryException unexpected token: 'null' asked 1 few;
+AskLoopT.loopLimitOffset	none	50.0 62.0 67.0 68.0	turns 0 System.NullPointerException Attempt to de-reference a null object asked 3 word;few;skip;	turns 0 System.QueryException unexpected token: 'null' asked 3 word;few;skip;
+AskLoopT.loopMethod	none	50.0 62.0 67.0 68.0	turns 0  asked 1 getWord;	turns 0  asked 2 getWord;getWord;
+AskLoopT.loopNoRows	good	50.0 62.0 67.0 68.0	turns 0  asked 1 other;	turns 0  asked 2 other;other;
+AskLoopT.loopNoRows	none	50.0 62.0 67.0 68.0	turns 0  asked 1 other;	turns 0  asked 2 other;other;
+AskLoopT.loopOfLists	none	50.0 62.0 67.0 68.0	turns 1  asked 1 word;	turns 1  asked 2 word;word;
+AskLoopT.loopWord	none	50.0 62.0 67.0 68.0	turns 0  asked 1 word;	turns 0  asked 2 word;word;
+AskQueryT.countLimit	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException unexpected token: 'null' asked 1 few;
+AskQueryT.deleted	none	50.0 62.0 67.0 68.0	deleted asked 1 word;	deleted asked 2 word;word;
+AskQueryT.fieldOfQuery	none	50.0 62.0 67.0 68.0	System.QueryException List has no rows for assignment to SObject asked 1 word;	System.QueryException List has no rows for assignment to SObject asked 2 word;word;
+AskQueryT.innerQueryLimit	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException unexpected token: 'null' asked 1 few;
+AskQueryT.limitAndOffset	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 2 few;skip;	System.QueryException unexpected token: 'null' asked 2 few;skip;
+AskQueryT.limitOfMethod	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 getFew;	System.QueryException unexpected token: 'null' asked 1 getFew;
+AskQueryT.limitOfOwnGetter	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 ownFew;	System.QueryException unexpected token: 'null' asked 1 ownFew;
+AskQueryT.limitOnly	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException unexpected token: 'null' asked 1 few;
+AskQueryT.offset	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException unexpected token: 'null' asked 1 few;
+AskQueryT.oneRecord	none	50.0 62.0 67.0 68.0	System.QueryException List has no rows for assignment to SObject asked 1 word;	System.QueryException List has no rows for assignment to SObject asked 2 word;word;
+AskQueryT.ownLimit	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	System.QueryException unexpected token: 'null' asked 1
+AskQueryT.thisLimit	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	System.QueryException unexpected token: 'null' asked 1
+AskQueryT.unqualifiedLimit	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	System.QueryException unexpected token: 'null' asked 1
+AskQueryT.unqualifiedWord	none	50.0 62.0 67.0 68.0	0 asked 1	0 asked 2
+AskQueryT.whereEquals	none	50.0 62.0 67.0 68.0	0 asked 1 word;	0 asked 2 word;word;
+AskQueryT.whereInList	none	50.0 62.0 67.0 68.0	0 asked 2 word;other;	0 asked 4 word;other;word;other;
+AskQueryT.whereLimitOffset	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 4 word;other;few;skip;	System.QueryException unexpected token: 'null' asked 4 word;other;few;skip;
+AskQueryT.whereLimitOffsetOrder	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 4 other;word;few;skip;	System.QueryException unexpected token: 'null' asked 4 other;word;few;skip;
+AskQueryT.whereLimitStatic	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException unexpected token: 'null' asked 1 few;
+AskQueryT.whereSameTwice	none	50.0 62.0 67.0 68.0	0 asked 2 word;word;	0 asked 4 word;word;word;word;
+AskTriggerT.field		50.0 62.0 67.0 68.0	(rows)	UnsupportedFeature: unsupported call "Ask.givenRecord.Name.addError"
+AskTriggerT.message	none	50.0 62.0 67.0 68.0	System.NullPointerException Argument cannot be null., saved true asked 1 word;	nothing thrown, saved false FIELD_CUSTOM_VALIDATION_EXCEPTION null () asked 1 word;
+AskTriggerT.messageField		50.0 62.0 67.0 68.0	(rows)	UnsupportedFeature: unsupported call "Ask.given.Name.addError"
+AskTriggerT.messageRecord	boom	50.0 62.0 67.0 68.0	System.IllegalArgumentException ask 1, saved true asked 1 givenRecord;	System.IllegalArgumentException ask 1, saved true asked 1 word;
+AskTriggerT.messageRecord	good	50.0 62.0 67.0 68.0	nothing thrown, saved false FIELD_CUSTOM_VALIDATION_EXCEPTION abc () asked 2 givenRecord;word;	nothing thrown, saved false FIELD_CUSTOM_VALIDATION_EXCEPTION abc () asked 2 word;givenRecord;
+AskTriggerT.messageRecord	none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object, saved true asked 2 givenRecord;word;	System.NullPointerException Attempt to de-reference a null object, saved true asked 2 word;givenRecord;
+AskTriggerT.messageRecord	shy	50.0 62.0 67.0 68.0	System.IllegalArgumentException ask 1, saved true asked 1 givenRecord;	System.IllegalArgumentException ask 1, saved true asked 1 word;
+forms	find none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 word;	System.QueryException expecting a string literal, found 'null' asked 2 word;word;
+forms	limit good	50.0 62.0 67.0 68.0	0 asked 1 few;	0 asked 2 few;few;
+forms	limit none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException unexpected token: 'null' asked 1 few;
+forms	loopWord good	50.0 62.0 67.0 68.0	turns 0  asked 1 word;	turns 0  asked 2 word;word;
+forms	loopWord none	50.0 62.0 67.0 68.0	turns 0  asked 1 word;	turns 0  asked 2 word;word;
+forms	offset good	50.0 62.0 67.0 68.0	0 asked 1 few;	0 asked 2 few;few;
+forms	offset none	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1 few;	System.QueryException unexpected token: 'null' asked 1 few;
+forms	where good	50.0 62.0 67.0 68.0	0 asked 1 word;	0 asked 2 word;word;
+forms	where none	50.0 62.0 67.0 68.0	0 asked 1 word;	0 asked 2 word;word;

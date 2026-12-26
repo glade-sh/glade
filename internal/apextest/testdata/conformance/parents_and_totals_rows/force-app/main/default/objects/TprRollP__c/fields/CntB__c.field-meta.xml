@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>CntB__c</fullName><label>CntB</label><summaryFilterItems><field>TprRollC__c.Twice__c</field><operation>lessThan</operation><value>100</value></summaryFilterItems><summaryForeignKey>TprRollC__c.Parent__c</summaryForeignKey><summaryOperation>count</summaryOperation><type>Summary</type></CustomField>

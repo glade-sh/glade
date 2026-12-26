@@ -195,7 +195,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 				}
 			}
 		}
-		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) {
+		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) && !vm.readsClassStatic(this, parts) {
 			if root, field, owner, ok := vm.lookupNestedInstanceFieldRoot(this, parts); ok {
 				if err := vm.checkFieldAccess(owner, field.Access, field.Name, field.Modifiers); err != nil {
 					return Null, err
@@ -1521,7 +1521,7 @@ func (vm *VM) assignmentTargetType(name string) string {
 	if rootName, ok := vm.lookupGlobalName(parts[0]); ok {
 		return vm.fieldPathTargetType(vm.VarTypes[rootName], parts[1:])
 	}
-	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) {
+	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) && !vm.readsClassStatic(this, parts) {
 		if _, field, _, ok := vm.lookupThisFieldRoot(this, parts[0]); ok {
 			return vm.fieldPathTargetType(field.Type, parts[1:])
 		}
@@ -2480,6 +2480,30 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 			return Null, fmt.Errorf("cannot access %s on %s", part, current.Kind)
 		}
 		switch current.Type {
+		case "Schema.DescribeSObjectResult", "Schema.DescribeFieldResult":
+			if describeReceiver(current) {
+				if current.Type == "Schema.DescribeSObjectResult" && strings.EqualFold(part, "childRelationships") {
+					children, err := vm.describeChildRelationshipsForDescribe(&current)
+					if err != nil {
+						return Null, err
+					}
+					current = children
+					continue
+				}
+				var list string
+				switch {
+				case strings.EqualFold(part, "recordTypeInfos"):
+					list = "recordTypeInfos"
+				case strings.EqualFold(part, "picklistValues"):
+					list = "picklistValues"
+				case strings.EqualFold(part, "referenceTo"):
+					list = "referenceTo"
+				}
+				if list != "" && current.Fields[list].Kind == ValueList {
+					current = vm.describeList(current, list)
+					continue
+				}
+			}
 		case "Schema.SObjectType":
 			objectValue, ok := current.Fields["object"]
 			if !ok || objectValue.Kind != ValueString {
@@ -2678,9 +2702,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				canonical := vm.resolveSObjectFieldName(current.Type, part)
 				if value, ok := vm.missingSObjectFieldValue(current, canonical); ok {
 					if value.Kind == ValueNull && i < len(parts)-1 {
-						if shell, hasShell := vm.parentRelationshipValueFromLookupID(current, canonical); hasShell && shell.Kind == ValueObject {
-							value = shell
-						} else if shell, hasShell := vm.parentRelationshipShell(current, canonical); hasShell {
+						if shell, hasShell := vm.missingParentShell(current, canonical, parts[i+1]); hasShell {
 							value = shell
 						}
 					}
@@ -2726,12 +2748,12 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				if relationshipType, hasChildRelationship := vm.jsonSObjectChildRelationshipType(current.Type, canonicalPart); hasChildRelationship && !vm.sObjectParentRelationshipField(current.Type, canonicalPart) {
 					children := List()
 					children.Type = relationshipType
-					current = vm.childRowsRead(children)
+					current = vm.childFieldRows(children)
 					continue
 				}
 			}
 			if value.Kind == ValueList && vm.sObjectChildRelationshipField(current.Type, canonicalPart) {
-				value = vm.childRowsRead(value)
+				value = vm.childFieldRows(value)
 			}
 			// A queried custom compound is a snapshot: later component edits do
 			// not change it (address_location_review DML_COMPONENT_AFTER_COMPOUND).
@@ -2764,11 +2786,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 		}
 		if ok && value.Kind == ValueNull {
 			if i < len(parts)-1 {
-				if shell, hasShell := vm.parentRelationshipValueFromLookupID(current, canonicalPart); hasShell && shell.Kind == ValueObject {
-					current = shell
-					continue
-				}
-				if shell, hasShell := vm.parentRelationshipShell(current, canonicalPart); hasShell && shell.Kind == ValueObject {
+				if shell, hasShell := vm.missingParentShell(current, canonicalPart, parts[i+1]); hasShell && shell.Kind == ValueObject {
 					current = shell
 					continue
 				}
@@ -2791,7 +2809,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 			if relationshipValue, hasRelationship := vm.parentRelationshipValue(current, canonicalPart); hasRelationship {
 				value = relationshipValue
 				if value.Kind == ValueNull && i < len(parts)-1 {
-					if shell, ok := vm.parentRelationshipShell(current, canonicalPart); ok {
+					if shell, ok := vm.missingParentShell(current, canonicalPart, parts[i+1]); ok {
 						value = shell
 					}
 				}
@@ -2804,9 +2822,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 			}
 			if value, ok := vm.missingSObjectFieldValue(current, canonicalPart); ok {
 				if value.Kind == ValueNull && i < len(parts)-1 {
-					if shell, hasShell := vm.parentRelationshipValueFromLookupID(current, canonicalPart); hasShell && shell.Kind == ValueObject {
-						value = shell
-					} else if shell, hasShell := vm.parentRelationshipShell(current, canonicalPart); hasShell {
+					if shell, hasShell := vm.missingParentShell(current, canonicalPart, parts[i+1]); hasShell {
 						value = shell
 					}
 				}
@@ -2855,6 +2871,13 @@ func componentApexExpressionValue(value Value, field string) (Value, bool) {
 	}
 	_, out, ok := objectFieldValue(expressions, field)
 	return out, ok
+}
+
+// Only a direct child field can supply a single record. getSObjects returns a list.
+func (vm *VM) childFieldRows(rows Value) Value {
+	rows = vm.childRowsRead(rows)
+	rows.listOrigin = childFieldExpression
+	return rows
 }
 
 // childRowsRead gives a program the child rows of a record: for each read, also
@@ -3124,7 +3147,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 		if frame, _, actual, ok := vm.outerLocal(parts[0]); ok {
 			return vm.assignPath(frame[actual], parts[1:], value)
 		}
-		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) {
+		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.hidesInstanceField(vm.currentClass, parts[0]) && !vm.readsClassStatic(this, parts) {
 			if root, field, owner, ok := vm.lookupThisFieldRoot(this, parts[0]); ok {
 				if err := vm.checkFieldAccess(owner, field.Access, field.Name, field.Modifiers); err != nil {
 					return err

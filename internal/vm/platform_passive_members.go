@@ -328,24 +328,40 @@ func flowInterviewName(receiver Value) string {
 	return ""
 }
 
-func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[string]Value, error) {
+// The frame owns collection membership and order. An element carries a
+// private reference to its Apex instance and the scalar fields a loop reads.
+type flowApexObjects []Value
+
+const flowApexInstance = "\x00apexInstance"
+
+func (objects *flowApexObjects) record(value Value) storage.Record {
+	fields := map[string]storage.Value{flowApexInstance: storage.IntegerValue(int64(len(*objects)))}
+	*objects = append(*objects, value)
+	for name, field := range value.Fields {
+		if field.Kind == ValueList {
+			continue
+		}
+		if scalar, err := storageValueFromVM(field); err == nil {
+			fields[name] = scalar
+		}
+	}
+	return storage.Record{Object: value.Type, Fields: fields}
+}
+
+func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, flowApexObjects, error) {
 	input := dml.FlowInterviewInput{
 		WithSharing: strings.EqualFold(vm.currentSharingMode(), "with sharing"),
 		Scalars:     make(map[string]storage.Value),
 		Records:     make(map[string]storage.Record),
 		Collections: make(map[string][]storage.Record),
 	}
-	// Apex-defined Flow variables are opaque to the storage-backed Flow frame.
-	// Keep their VM values alongside the materialized input so the interview
-	// can still expose an unchanged input through getVariableValue after the
-	// Flow runs. SObject variables continue through the record path below.
-	opaque := make(map[string]Value)
+	var objects flowApexObjects
 	variables, ok := receiver.Fields["variables"]
 	if !ok {
 		variables, ok = receiver.Fields["__arg0"]
 	}
 	if !ok || variables.Kind != ValueMap {
-		return input, opaque, nil
+		return input, objects, nil
 	}
 	flowName := flowInterviewName(receiver)
 	declared := make(map[string]storage.FlowVariable)
@@ -384,7 +400,12 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 		recordShape := hasDeclaration && flowInterviewRecordVariable(variable)
 		if value.Kind == ValueList {
 			if hasDeclaration && strings.EqualFold(strings.TrimSpace(variable.DataType), "Apex") {
-				opaque[name] = vm.cloneValuePreserveRefs(value)
+				items := vm.cloneValuePreserveRefs(value).Coll.GetList()
+				records := make([]storage.Record, len(items))
+				for i, item := range items {
+					records[i] = objects.record(item)
+				}
+				input.Collections[name] = records
 				continue
 			}
 			if !recordShape && !hasDeclaration {
@@ -399,7 +420,7 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 			if !recordShape {
 				converted, err := storageValueFromVM(value)
 				if err != nil {
-					return input, opaque, fmt.Errorf("Flow.Interview input %s: %w", name, err)
+					return input, objects, fmt.Errorf("Flow.Interview input %s: %w", name, err)
 				}
 				input.Scalars[name] = converted
 				continue
@@ -408,7 +429,7 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 			for index := range value.Coll.GetList() {
 				record, err := vm.flowInterviewRecordFromValue(&value.Coll.GetList()[index])
 				if err != nil {
-					return input, opaque, fmt.Errorf("Flow.Interview input %s[%d]: %w", name, index, err)
+					return input, objects, fmt.Errorf("Flow.Interview input %s[%d]: %w", name, index, err)
 				}
 				records = append(records, record)
 			}
@@ -416,7 +437,7 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 			continue
 		}
 		if hasDeclaration && strings.EqualFold(strings.TrimSpace(variable.DataType), "Apex") && value.Kind == ValueObject {
-			opaque[name] = vm.cloneValuePreserveRefs(value)
+			input.Records[name] = objects.record(vm.cloneValuePreserveRefs(value))
 			continue
 		}
 		if value.Kind == ValueObject && (recordShape || vm.isSObjectLikeType(value.Type)) {
@@ -428,18 +449,18 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[st
 			}
 			record, err := vm.flowInterviewRecordFromValue(&value)
 			if err != nil {
-				return input, opaque, fmt.Errorf("Flow.Interview input %s: %w", name, err)
+				return input, objects, fmt.Errorf("Flow.Interview input %s: %w", name, err)
 			}
 			input.Records[name] = record
 			continue
 		}
 		converted, err := storageValueFromVM(value)
 		if err != nil {
-			return input, opaque, fmt.Errorf("Flow.Interview input %s: %w", name, err)
+			return input, objects, fmt.Errorf("Flow.Interview input %s: %w", name, err)
 		}
 		input.Scalars[name] = converted
 	}
-	return input, opaque, nil
+	return input, objects, nil
 }
 
 // Flow inputs carry read projections; DML conversion intentionally omits formulas.
@@ -514,7 +535,7 @@ func flowInterviewNamedValue(values Value, name string) (Value, bool) {
 	return Null, false
 }
 
-func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput) Value {
+func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput, objects flowApexObjects) Value {
 	values := Map()
 	set := func(name string, value Value) {
 		name = strings.TrimSpace(name)
@@ -533,6 +554,9 @@ func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput) Value {
 	}
 	convertRecord := vm.recordConverterForOrg(vm.Org)
 	convertOutputRecord := func(record storage.Record) Value {
+		if ref, ok := record.Fields[flowApexInstance]; ok && ref.Integer >= 0 && ref.Integer < int64(len(objects)) {
+			return objects[ref.Integer]
+		}
 		value := convertRecord(record)
 		for field, explicit := range record.ExplicitNulls {
 			if explicit {
@@ -3617,7 +3641,7 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			if strings.EqualFold(strings.TrimSpace(rule.ProcessType), "RecommendationStrategy") {
 				return Null, receiver, false, true, unsupportedCallError("Flow.Interview.start hosted recommendation strategy engine")
 			}
-			input, opaqueInputs, inputErr := vm.flowInterviewInput(receiver)
+			input, objects, inputErr := vm.flowInterviewInput(receiver)
 			if inputErr != nil {
 				return Null, receiver, false, true, inputErr
 			}
@@ -3636,9 +3660,29 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 				}
 				return Null, receiver, false, true, err
 			}
-			outputs := vm.flowInterviewOutputValue(output)
+			outputs := vm.flowInterviewOutputValue(output, objects)
 			for _, variable := range rule.Variables {
 				name := strings.ToLower(strings.TrimSpace(variable.Name))
+				// The frame uses empty records and collections for execution.
+				// Expose the actual input and the declared record list type to Apex.
+				if flowInterviewRecordVariable(variable) {
+					key := mapKey(String(name))
+					value := outputs.Coll.GetMap()[key]
+					_, scalar := input.Scalars[variable.Name]
+					_, record := input.Records[variable.Name]
+					_, list := input.Collections[variable.Name]
+					stored := output.Records[name]
+					empty := stored.ID == "" && len(stored.Fields) == 0 && len(output.Collections[name]) == 0
+					if empty && !variable.IsCollection && strings.EqualFold(variable.DataType, "Apex") {
+						value = Null
+					} else if variable.IsInput && !output.Assigned[name] && empty && !record && !list && (!scalar || !variable.IsCollection) {
+						value = Null
+					}
+					if value.Kind == ValueList && variable.ObjectType != "" {
+						value.Type = "List<" + variable.ObjectType + ">"
+					}
+					outputs.Coll.GetMap()[key] = value
+				}
 				if variable.IsOutput && !variable.IsCollection && strings.EqualFold(variable.DataType, "Number") {
 					key := mapKey(String(name))
 					if value, exists := outputs.Coll.GetMap()[key]; exists && value.Kind != ValueNull {
@@ -3651,24 +3695,6 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 						outputs.Coll.GetMap()[key] = Null
 					}
 				}
-			}
-			for _, name := range slices.Sorted(maps.Keys(opaqueInputs)) {
-				value := opaqueInputs[name]
-				// The storage-backed Flow frame cannot mutate Apex-defined values.
-				// Preserve the exact input object so Apex callers observe the same
-				// round-trip behavior as Salesforce for unchanged input variables.
-				key := mapKey(String(name))
-				if outputs.Coll.GetMap() == nil {
-					outputs.SetMap(make(map[string]Value))
-				}
-				if outputs.Coll.GetMapKeys() == nil {
-					outputs.SetMapKeys(make(map[string]Value))
-				}
-				if _, exists := outputs.Coll.GetMap()[key]; !exists {
-					outputs.AddMapOrder(key)
-				}
-				outputs.Coll.GetMap()[key] = value
-				outputs.Coll.GetMapKeys()[key] = String(name)
 			}
 			receiver.Fields["outputs"] = outputs
 			receiver.Fields["started"] = Bool(true)

@@ -264,11 +264,20 @@ func TestWritesToASharedDescribeStayInTheTest(t *testing.T) {
 	first.setGraphFieldValue(&describe, "label", String("changed"))
 	// Apex can name a collection of the result and change it in place.
 	changed := describeKeptField(t, first, "Widget__c", "Status__c")
-	changed.Fields["picklistValues"].Coll.GetList()[0] = Null
+	list, err := first.lookupPathFromHop(changed, []string{"picklistValues"}, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, handled, err := first.callListValueMember("", list, "set", []Value{Int(0), Null}, &Result{}); err != nil || !handled {
+		t.Fatalf("set: %v", err)
+	}
 	changed.Fields["controllerValues"].Coll.GetMap()["x"] = Int(1)
-	// The test itself sees its change, as when it had built the describe.
-	if again := describeKeptField(t, first, "Widget__c", "Status__c"); len(again.Fields["controllerValues"].Coll.GetMap()) != 1 || again.Fields["picklistValues"].Coll.GetList()[0].Kind != ValueNull {
-		t.Fatalf("the test lost its own change: %v", again)
+	same, _, _, _, err := first.callPlatformObjectMember(changed, "getPicklistValues", nil, nil)
+	if err != nil || same.Coll.GetList()[0].Kind != ValueNull {
+		t.Fatal("the result lost its own change")
+	}
+	if again := describeKeptField(t, first, "Widget__c", "Status__c"); len(again.Fields["controllerValues"].Coll.GetMap()) != 1 || again.Fields["picklistValues"].Coll.GetList()[0].Kind != ValueObject {
+		t.Fatal("a later describe should keep only the controller change")
 	}
 	describeKeptField(t, first, "Widget__c", "Owner__c").Fields["referenceTo"].Coll.GetList()[0] = Null
 	if target := describeKeptField(t, second, "Widget__c", "Owner__c").Fields["referenceTo"].Coll.GetList()[0]; target.Kind != ValueObject {

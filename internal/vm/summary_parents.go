@@ -97,6 +97,12 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 		update.After.Object = objectName
 		if object, ok := vm.Org.Objects[objectName]; ok {
 			if _, stored, ok := storage.LookupRecordByID(object.Records, update.After.ID); ok {
+				if stored.System.IsDeleted && !update.Changed() {
+					// Deleted by the same statement, after a row of it that left the
+					// roll-up as it was. A changed one still runs its triggers, as
+					// before.
+					continue
+				}
 				update.After = stored.Clone()
 				update.After.Object = objectName
 			}
@@ -315,6 +321,10 @@ func (r *summaryParentRun) save(turn int, group []dml.SummaryUpdate, failures ma
 		}
 		group, before, records = group[:kept], before[:kept], records[:kept]
 	}
+	// A parent whose own before update trigger runs cannot take a new roll-up.
+	//
+	// NATIVE parent_self_update/org.tsv, @IsTest at 50.0, 62.0, 67.0 and 68.0
+	drop(vm.preflightTriggerSelfReferenceFailures("update", records, nil))
 	if vm.hasBeforeSaveFlowForDML(records) {
 		drop(vm.applyParentBeforeSaveFlows(records, r.result))
 	}
@@ -365,7 +375,13 @@ func (r *summaryParentRun) save(turn int, group []dml.SummaryUpdate, failures ma
 			r.order = slices.Insert(r.order, turn+1, update.Object)
 			r.byObject[update.Object] = nil
 		}
-		r.byObject[update.Object] = append(slices.Clone(r.byObject[update.Object]), update)
+		known := func(other dml.SummaryUpdate) bool { return other.After.ID == update.After.ID }
+		if updates := slices.Clone(r.byObject[update.Object]); !slices.ContainsFunc(updates, known) {
+			// Parents run in the order of their Ids, whoever changed them.
+			updates = append(updates, update)
+			slices.SortStableFunc(updates, func(a, b dml.SummaryUpdate) int { return cmp.Compare(a.After.ID, b.After.ID) })
+			r.byObject[update.Object] = updates
+		}
 	}
 	return group, nil
 }

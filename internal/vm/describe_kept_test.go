@@ -122,10 +122,13 @@ func TestDescribesOfOneFieldAreSeparateObjects(t *testing.T) {
 		}
 	}
 	list, _, _, _, _ := machine.callPlatformObjectMember(first, "getPicklistValues", nil, &Result{})
-	list.Coll.GetList()[0] = Null
+	if _, handled, err := machine.callListValueMember("", list, "set", []Value{Int(0), Null}, &Result{}); err != nil || !handled {
+		t.Fatalf("set: %v", err)
+	}
 	again, _, _, _, _ := machine.callPlatformObjectMember(first, "getPicklistValues", nil, &Result{})
-	if again.Coll.GetList()[0].Fields["value"].Text != "Open" {
-		t.Fatal("a write into one list reached the describe")
+	other, _, _, _, _ := machine.callPlatformObjectMember(second, "getPicklistValues", nil, &Result{})
+	if again.Coll.GetList()[0].Kind != ValueNull || other.Coll.GetList()[0].Fields["value"].Text != "Open" {
+		t.Fatal("a picklist write must stay with the first describe")
 	}
 	// Code that sets a field of the object takes its own copy.
 	machine.setGraphFieldValue(&first, "label", String("changed"))

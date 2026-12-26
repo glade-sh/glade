@@ -48,6 +48,7 @@ func (b *belement) read(vm *VM, l, v, out *Value) {
 		elem = b.view.elem(vm, l)
 	}
 	*out = *v
+	out.keepList()
 	if elem != "" {
 		out.Static = elem
 		if out.Kind == ValueNull {

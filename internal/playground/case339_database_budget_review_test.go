@@ -3,8 +3,10 @@ package playground
 import (
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -103,6 +105,10 @@ func TestCase339ReviewDatabaseBudgetRejectsUnknownValueBeforeMaterializing(t *te
 	}
 }
 
+// publicRunMegabytes is the budget of the first run of a visitor. The first one
+// of a process allocates 999 MB, a later one 414 MB.
+const publicRunMegabytes = 1300
+
 // A run loads the whole standard catalog into the visitor org. The public
 // snapshot must still return the visitor's data, omit empty standard objects,
 // and stay bounded.
@@ -112,12 +118,11 @@ func TestCase339PublicDatabaseAfterRunReturnsVisitorData(t *testing.T) {
 		t.Fatal(err)
 	}
 	opts := ServerOptions{Public: true, RatePerMinute: 1000}
-	if case339RaceRunBudget > 0 {
-		// The race detector slows the anonymous compile past the 5s product
-		// limit; give this test's server the race-only run budget instead of
-		// loosening the product default the policy endpoint reports.
-		opts.RunTimeout = case339RaceRunBudget
-	}
+	// The run compiles the whole standard catalog. On a slow or shared machine that
+	// takes longer than the 5s of the product, so this server gets more time and the
+	// test counts what the run allocates, which no other load changes.
+	// TestPublicWorkspaceDescribesEnforcedPolicy has the 5s.
+	opts.RunTimeout = 30 * time.Second
 	s := NewServer(ws, opts)
 	defer s.Close()
 	rec := httptest.NewRecorder()
@@ -127,9 +132,15 @@ func TestCase339PublicDatabaseAfterRunReturnsVisitorData(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/playground/api/run", body)
 	req.AddCookie(cookie)
 	rec = httptest.NewRecorder()
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
 	s.ServeHTTP(case339ResponseWriter{rec}, req)
+	runtime.ReadMemStats(&after)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"status":"pass"`) {
 		t.Fatalf("run: %d %s", rec.Code, rec.Body.String())
+	}
+	if megabytes := (after.TotalAlloc - before.TotalAlloc) >> 20; megabytes > publicRunMegabytes {
+		t.Errorf("the run allocated %d MB, more than %d", megabytes, publicRunMegabytes)
 	}
 	req = httptest.NewRequest(http.MethodGet, "/playground/api/database", nil)
 	req.AddCookie(cookie)

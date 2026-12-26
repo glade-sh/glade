@@ -26,6 +26,8 @@ type vmOrgStore struct {
 	mu  sync.Mutex
 	org storage.OrgState
 	db  string
+
+	store *storage.SQLiteStore // nil without a database
 }
 
 type Runner struct {
@@ -62,9 +64,9 @@ func NewRunner(workspace *Workspace, opts RunnerOptions) *Runner {
 	store := opts.Org
 	var initErr error
 	if store == nil {
-		store = &vmOrgStore{org: baselineOrg(), db: opts.DBPath}
+		store = &vmOrgStore{org: baselineOrg()}
 		if opts.DBPath != "" {
-			store.org, initErr = loadOrCreateDBOrg(opts.DBPath)
+			initErr = store.openDB(opts.DBPath)
 		}
 	}
 	return &Runner{
@@ -103,7 +105,7 @@ func (r *Runner) Reset() error {
 		return r.initErr
 	}
 	org := baselineOrg()
-	if err := saveDBOrg(r.store.db, org); err != nil {
+	if err := r.store.save(org); err != nil {
 		return err
 	}
 	r.store.org = baselineOrg()
@@ -131,10 +133,13 @@ func (r *Runner) Seed(reader io.Reader) error {
 	if err := storage.ApplyFixture(&org, fixture); err != nil {
 		return err
 	}
+	if err := r.store.save(org); err != nil {
+		return err
+	}
 	r.store.org = org
 	r.lastOrg = nil
 	r.lastOrgCacheKey = ""
-	return saveDBOrg(r.store.db, org)
+	return nil
 }
 
 func (r *Runner) InvalidateSourceRuntime() {
@@ -246,7 +251,8 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 		result.CompletedAt = time.Now().UTC()
 		return result, nil
 	}
-	if req.UseCache {
+	// A persist run writes. An earlier result does not tell what is saved now.
+	if req.UseCache && req.Mode != RunModePersist {
 		if cached, ok, err := r.cache.Load(cacheKey); err != nil {
 			return RunResult{}, err
 		} else if ok && r.lastOrg != nil && r.lastOrgCacheKey == cacheKey {
@@ -337,8 +343,10 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 	if req.Mode == RunModePersist {
 		r.store.mu.Lock()
 		persisted := runOrg.Clone()
-		if err := saveDBOrg(r.store.db, persisted); err != nil {
+		if err := r.store.save(persisted); err != nil {
 			r.store.mu.Unlock()
+			// Do not show records that were not saved.
+			r.lastOrg, r.lastOrgCacheKey = nil, ""
 			return RunResult{}, err
 		}
 		r.store.org = persisted
@@ -434,33 +442,61 @@ func mergeObjectDefinition(existing, incoming storage.ObjectDefinition) storage.
 	return merged
 }
 
-func loadOrCreateDBOrg(path string) (storage.OrgState, error) {
-	org, err := storage.LoadSQLite(path)
-	if err != nil {
-		return baselineOrg(), fmt.Errorf("load playground db %s: %w", path, err)
-	}
-	if len(org.Objects) == 0 {
-		org = baselineOrg()
-		if err := saveDBOrg(path, org); err != nil {
-			return baselineOrg(), fmt.Errorf("bootstrap playground db %s: %w", path, err)
+// openDB loads the saved org, or saves the first one. The database stays open:
+// its connection tells the next save whether another process has written.
+// Opening alone leaves a saved database as it is.
+func (s *vmOrgStore) openDB(path string) error {
+	s.db = path
+	for attempt := 0; ; attempt++ {
+		store, org, err := storage.OpenSQLiteUnchanged(path)
+		if err != nil {
+			return fmt.Errorf("load playground db %s: %w", path, err)
 		}
+		s.store, s.org = store, org
+		if len(org.Objects) != 0 {
+			return nil
+		}
+		s.org = baselineOrg()
+		if err = s.save(s.org); err == nil {
+			return nil
+		}
+		s.store = nil
+		err = errors.Join(err, store.Close())
+		if attempt > 0 || !errors.Is(err, storage.ErrSQLiteSnapshotStale) {
+			return fmt.Errorf("bootstrap playground db %s: %w", path, err)
+		}
+		// Another process has just created the org. Load that one.
 	}
-	return org, nil
 }
 
-func saveDBOrg(path string, org storage.OrgState) error {
-	if path == "" {
+// save writes org to the database, if there is one. It refuses when another
+// process has written since the org was loaded, because it replaces every row.
+func (s *vmOrgStore) save(org storage.OrgState) error {
+	if s.store == nil {
+		if s.db != "" {
+			return fmt.Errorf("playground db %s is not open", s.db)
+		}
 		return nil
 	}
-	store, err := storage.OpenSQLite(path)
-	if err != nil {
-		return fmt.Errorf("open playground db %s: %w", path, err)
+	err := s.store.PrepareSave()
+	if err == nil {
+		err = s.store.Save(org)
 	}
-	defer store.Close()
-	if err := store.Save(org); err != nil {
-		return fmt.Errorf("save playground db %s: %w", path, err)
+	if errors.Is(err, storage.ErrSQLiteSnapshotStale) {
+		return fmt.Errorf("another process changed the playground database %s. Nothing was saved. Restart the playground to go on: %w", s.db, err)
+	}
+	if err != nil {
+		return fmt.Errorf("save playground db %s: %w", s.db, err)
 	}
 	return nil
+}
+
+func (s *vmOrgStore) close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.store != nil {
+		_ = s.store.Close()
+	}
 }
 
 func loadWorkspaceIndex(root string) (typesys.Index, []diagnostic.Diagnostic, error) {

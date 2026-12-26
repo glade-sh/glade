@@ -14,6 +14,9 @@ Map<String, Object> objByName = new Map<String, Object>{ 'a' => acc };
 Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
 String text = JSON.serialize(new Account(Name = 'p'));
 Boolean yes = true;
+Account none1;
+String none2;
+List<Account> none3;
 try { rows += '\nall, acc.clone(): ' + PikAll.f(acc.clone()); } catch (Exception e) { rows += '\nall, acc.clone(): ' + e.getTypeName() + ' ' + e.getMessage(); }
 try { rows += '\nall, acc.clone(true): ' + PikAll.f(acc.clone(true)); } catch (Exception e) { rows += '\nall, acc.clone(true): ' + e.getTypeName() + ' ' + e.getMessage(); }
 try { rows += '\nall, acc.clone(true, true, true, true): ' + PikAll.f(acc.clone(true, true, true, true)); } catch (Exception e) { rows += '\nall, acc.clone(true, true, true, true): ' + e.getTypeName() + ' ' + e.getMessage(); }

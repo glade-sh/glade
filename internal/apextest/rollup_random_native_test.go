@@ -18,19 +18,32 @@ import (
 // NATIVE rollup_random/org.tsv, @IsTest at 62.0 and 68.0, some also at 50.0 and 67.0.
 func TestRollupRandomMatchesNative(t *testing.T) {
 	const dir = "testdata/conformance/rollup_random"
-	read := func(name string) []string {
-		data, err := os.ReadFile(dir + "/" + name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return strings.Split(strings.TrimSpace(string(data)), "\n")[1:]
-	}
 	var gaps []string
-	for _, line := range read("gaps.tsv") {
+	for _, line := range capturedRows(t, dir, "gaps.tsv") {
 		gaps = append(gaps, strings.Fields(strings.Split(line+"\t", "\t")[4])...)
 	}
+	replayCapturedMethods(t, dir, gaps)
+}
+
+func capturedRows(t *testing.T, dir, name string) []string {
+	t.Helper()
+	data, err := os.ReadFile(dir + "/" + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Split(strings.TrimSpace(string(data)), "\n")[1:]
+}
+
+// capturedTextLimit is the length from which an org cuts a long message.
+const capturedTextLimit = 3700
+
+// replayCapturedMethods runs a captured project at each of its API versions and
+// compares the text that each test method fails with. A method in gaps must
+// still differ.
+func replayCapturedMethods(t *testing.T, dir string, gaps []string) {
+	t.Helper()
 	native := map[string]map[string]string{}
-	for _, line := range read("org.tsv") {
+	for _, line := range capturedRows(t, dir, "org.tsv") {
 		row := strings.SplitN(line, "\t", 4)
 		for _, api := range strings.Fields(row[0]) {
 			if native[api] == nil {
@@ -54,10 +67,13 @@ func TestRollupRandomMatchesNative(t *testing.T) {
 						t.Errorf("%s passed", result.MethodName)
 						continue
 					}
-					got := strings.TrimPrefix(result.Problem.Message, "Assertion Failed: ")
+					got := strings.TrimSpace(strings.TrimPrefix(result.Problem.Message, "Assertion Failed: "))
+					if len(want) > capturedTextLimit && strings.HasPrefix(got, want) {
+						got = want
+					}
 					gap := slices.Contains(gaps, result.MethodName)
 					if gap && got == want {
-						t.Errorf("%s matches now, take it out of gaps.tsv", result.MethodName)
+						t.Errorf("%s matches now, take it out of the gaps", result.MethodName)
 					}
 					if !gap && got != want {
 						t.Errorf("%s\ngot\n%s\nwant\n%s", result.MethodName, got, want)

@@ -38,6 +38,7 @@ func (vm *VM) collectionMutationType(receiver Value) string {
 // the returned Value: the stored element and other aliases keep their views,
 // and the runtime type and reference remain available for virtual dispatch.
 func (vm *VM) collectionReadValue(receiver, value Value) Value {
+	value.keepList()
 	for _, collectionType := range []string{receiver.Static, receiver.Type} {
 		var elementType string
 		var ok bool
@@ -3260,6 +3261,9 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 	}
 	switch method {
 	case "add", "addAll", "set", "remove", "clear", "sort", "addToRelationship", "markForDelete":
+		if vm.describeLists.backing != nil {
+			vm.detachDescribeList(&receiver)
+		}
 		vm.invalidateFlatObjectAliasIndexes(receiver.Ref)
 		vm.noteHeapStaticWrite(receiver)
 		if vm.heapAccount != nil {
@@ -3387,16 +3391,12 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 			valueArg = args[1]
 		}
 		mutationType := vm.collectionMutationType(receiver)
-		made, _ := collectionElementType(mutationType)
-		view, _ := collectionElementType(receiver.Type)
-		item, err := vm.coerceCollectionElement(mutationType, valueArg)
-		if err != nil && canonicalApexScalarType(made) == "Id" && canonicalApexScalarType(view) == "String" {
-			// The text is read as an Id, as the list was made for them.
-			// NATIVE internal/apextest/testdata/conformance/one_collection_many_holders/org.tsv HolListIdAsTextWrongT.run istest 45.0, 50.0, 62.0, 67.0, 68.0
+		if err := vm.listStoreError(mutationType, receiver, valueArg); err != nil {
 			return Null, true, err
 		}
-		if err != nil || wrongValueForMadeType(made, view, valueArg) {
-			return Null, true, vm.collectionStoreException(mutationType, valueArg)
+		item, err := vm.listMadeItem(mutationType, receiver, valueArg)
+		if err != nil {
+			return Null, true, err
 		}
 		key := collectionTraversalKey{kind: ValueList, ref: receiver.Ref}
 		if active := vm.activeCollectionTraversals[key]; active > 0 {
@@ -3567,6 +3567,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		}
 		cloned := receiver
 		cloned.Ref = newValueRef()
+		cloned.keepList()
 		cloned.SetList(append([]Value(nil), receiver.Coll.GetList()...))
 		cloned.partFrom(receiver)
 		if flag := receiver.Fields["__enum_values_readonly"]; flag.Kind == ValueBool && flag.Bool {
@@ -3601,6 +3602,7 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 			return Null, true, err
 		}
 		cloned := deepCloneRecords(receiver)
+		cloned.keepList()
 		delete(cloned.Fields, "__collection_readonly")
 		for i := range cloned.Coll.GetList() {
 			if cloned.Coll.GetList()[i].Kind != ValueObject {
@@ -3638,11 +3640,11 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		sorted := append([]Value(nil), receiver.Coll.GetList()...)
 		boundSeeds := vm.hb.seeds
 		if len(args) == 0 {
-			if err := vm.sortComparableValues(sorted, result); err != nil {
+			if err := vm.sortListValues(receiver.Coll, sorted, result); err != nil {
 				return Null, true, err
 			}
 		} else {
-			if err := vm.sortValuesWithComparator(receiver.Type, sorted, args[0], result); err != nil {
+			if err := vm.sortValuesWithComparator(receiver.Coll, receiver.Type, sorted, args[0], result); err != nil {
 				return Null, true, err
 			}
 		}
@@ -3706,16 +3708,19 @@ func (vm *VM) callListValueMember(receiverName string, receiver Value, method st
 		if i < 0 || i >= len(receiver.Coll.GetList()) {
 			return Null, true, listIndexException(i)
 		}
+		// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccListTest.set istest 50.0, 62.0, 67.0, 68.0
 		mutationType := vm.collectionMutationType(receiver)
-		made, _ := collectionElementType(mutationType)
-		view, _ := collectionElementType(receiver.Type)
-		if wrongValueForMadeType(made, view, args[1]) {
-			// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccListTest.set istest 50.0, 62.0, 67.0, 68.0
-			return Null, true, vm.collectionStoreException(mutationType, args[1])
+		if err := vm.listStoreError(mutationType, receiver, args[1]); err != nil {
+			return Null, true, err
 		}
 		item, err := vm.coerceCollectionElement(receiver.Type, args[1])
 		if err != nil {
 			return Null, true, fmt.Errorf("List.set: %w", err)
+		}
+		if mutationType != receiver.Type {
+			if item, err = vm.listMadeItem(mutationType, receiver, item); err != nil {
+				return Null, true, err
+			}
 		}
 		vm.markCollectionRefsEscaped(item)
 		var insertion *scalarInsertionWriteback

@@ -3,6 +3,4 @@ PlfDmlFieldsT.run		50.0 62.0 67.0 68.0	System.UnexpectedException: null	(no answ
 PlfDmlFieldsT.run	PlfDmlFields	50.0 62.0 67.0 68.0	(no answer)	names=1 afterClear=0
 PlfMapGlobalT.run	PlfMapGlobal	62.0 67.0 68.0	same=false found=true	same=true found=true
 PlfPageT.run	PlfPage	50.0 62.0 67.0 68.0	takenAndPut=2 url=/apex/none?a=1&b=2 taken=1 urlAfterRemove=/apex/none?b=2 same=false headers=1 sameHeaders=false other=1	takenAndPut=2 url=/apex/none?a=1&b=2 taken=1 urlAfterRemove=/apex/none?b=2 same=true headers=1 sameHeaders=true other=1
-PlfPicklistOneDescribeT.run	PlfPicklistOneDescribe	50.0 62.0 67.0 68.0	secondUnchanged=false	secondUnchanged=true
 PlfRecordTypesOneDescribeT.run	PlfRecordTypesOneDescribe	50.0 62.0 67.0 68.0	secondUnchanged=false	secondUnchanged=true
-PlfReferencesT.run	PlfReferences	50.0 62.0 67.0 68.0	changed=true secondUnchanged=false same=true	changed=true secondUnchanged=true same=false

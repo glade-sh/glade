@@ -37,16 +37,23 @@ func capturedAnswers(id, outcome string, into map[capturedAnswerKey]string) {
 // capturedAnonymousAnswer runs one anonymous file under the limits of the org.
 func capturedAnonymousAnswer(t *testing.T, f *routeRowsFixture, file string) string {
 	t.Helper()
-	source := f.anonymousSource(file)
-	if errs := f.anonymousDiagnostics(source); len(errs) > 0 {
+	prepared, err := PrepareAnonymousSource(f.anonymousSource(file), f.index, f.api)
+	if err != nil {
+		return err.Error()
+	}
+	defer prepared.Close()
+	if errs := f.anonymousDiagnosticsIn(prepared.Index, prepared.Body); len(errs) > 0 {
 		return routeRowsDiagnosticText(errs[0])
 	}
-	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: f.api})
+	program, err := vm.CompileAnonymousWithOptions(prepared.Body, vm.CompileOptions{APIVersion: f.api})
 	if err != nil {
 		return err.Error()
 	}
 	machine, release := f.rowMachine()
 	defer release()
+	if err := prepared.RegisterRuntime(machine); err != nil {
+		t.Fatal(err)
+	}
 	machine.SetSOAPExecuteAnonymous(true)
 	machine.SetLimitMode(vm.LimitModeStrict)
 	if _, err := machine.Execute(program); err != nil {
@@ -224,15 +231,18 @@ func TestFlowInputsByCaseNativeConformance(t *testing.T) {
 
 // The exact name counts for inputs of every type.
 func TestFlowInputsByCaseTypesNativeConformance(t *testing.T) {
-	compareCapturedAnswers(t, "flow_inputs_by_case_types")
+	inBothTiers(t, func(t *testing.T) { compareCapturedAnswers(t, "flow_inputs_by_case_types") })
 }
 
-// A flow takes records without a sort in the order of their Ids, and a sort by
-// equal values changes nothing. gaps.tsv has what Glade does not do yet: a loop
-// that runs backwards, and the triggers and statements of a flow that updates or
-// deletes records by their criteria.
+// A reverse loop starts at the last record. Criteria writes run triggers in Id order.
 func TestFlowRecordOrderNativeConformance(t *testing.T) {
-	compareCapturedAnswers(t, "flow_record_order")
+	inBothTiers(t, func(t *testing.T) { compareCapturedAnswers(t, "flow_record_order") })
+}
+
+// Keys of a Map and members of a Set never widen: no cast and no instanceof
+// takes a Set<Id> for a Set<Object>.
+func TestMapKeyInstanceofNativeConformance(t *testing.T) {
+	inBothTiers(t, func(t *testing.T) { compareCapturedAnswers(t, "map_key_instanceof") })
 }
 
 // The rows of a chunk choose the execute method: List<Account> where all of

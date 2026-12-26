@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>R1__c</fullName><label>R1</label><summarizedField>L2SvSXP__c.R1__c</summarizedField><summaryForeignKey>L2SvSXP__c.G__c</summaryForeignKey><summaryOperation>max</summaryOperation><type>Summary</type></CustomField>

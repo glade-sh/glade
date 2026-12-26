@@ -177,9 +177,13 @@ func TestOrdinaryPartialInsertMatchesBase(t *testing.T) {
 	}
 }
 
-// The base resolves this parent relationship before the after-insert trigger
-// can change the Account name used by the Contact's relationship reference.
-func TestOrdinaryMixedPartialInsertParentLinkMatchesBase(t *testing.T) {
+// The Name of an account names no record for a lookup, whether an account of that
+// name is stored, in the same list, or nowhere. The row fails and the others are
+// saved.
+//
+// NATIVE internal/apextest/testdata/conformance/insert_with_whole_parent/org.tsv WprTV62.insertParentWithoutAnId, WprTV67.insertParentWithoutAnId istest 68.0
+// NATIVE internal/apextest/testdata/conformance/setup_insert_row_refusal/org.tsv PINameKey-test istest 62.0, 67.0
+func TestOrdinaryMixedPartialInsertRefusesAParentNamedByItsName(t *testing.T) {
 	const probe = `
 	@IsTest static void parentLink() {
 		PartialInsertProbeState.renameAccounts = true;
@@ -187,17 +191,15 @@ func TestOrdinaryMixedPartialInsertParentLinkMatchesBase(t *testing.T) {
 		Contact child = new Contact(LastName = 'Child', Account = new Account(Name = parent.Name));
 		List<Database.SaveResult> saves = Database.insert(new List<SObject>{parent, child}, false, AccessLevel.SYSTEM_MODE);
 		Id parentId = saves[0].getId();
-		Id childId = saves[1].getId();
 		Account savedParent = [SELECT Name FROM Account WHERE Id = :parentId];
-		Contact savedChild = [SELECT AccountId FROM Contact WHERE Id = :childId];
 		System.assert(false, 'OBS|parent=' + saves[0].isSuccess()
-			+ '|child=' + saves[1].isSuccess() + '|linked=' + (savedChild.AccountId == parentId)
+			+ '|child=' + saves[1].getErrors()[0].getStatusCode() + '|children=' + [SELECT COUNT() FROM Contact WHERE LastName = 'Child']
 			+ '|renamed=' + (savedParent.Name == 'Renamed'));
 	}
 `
-	const want = "parent=true|child=true|linked=true|renamed=true"
+	const want = "parent=true|child=INVALID_FIELD|children=0|renamed=true"
 	if got := runPartialInsertProbe(t, "67.0", probe, "parentLink"); got != want {
-		t.Fatalf("ordinary mixed partial insert moved from the base\nbase:  %s\nGlade: %s", want, got)
+		t.Fatalf("want %s, got %s", want, got)
 	}
 }
 

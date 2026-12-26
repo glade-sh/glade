@@ -96,12 +96,15 @@ System.assertEquals(null,(Account)absent);
 	}
 }
 
-// These local controls cover cast paths outside the boxed scalar list rule.
+// An explicit cast checks the runtime list type through either view.
+// Only a direct query operand takes the query cardinality path.
+// NATIVE primitive_list_version_boundaries/org.tsv:31,76 covers the boxed view.
 func TestPrimitiveListReflectionKeepsUncapturedCastPaths(t *testing.T) {
 	for _, tc := range []struct {
 		name, api, target, view, static string
 		query                           bool
 	}{
+		{"boxed-list-view", "54.0", "Account", "List<Object>", "Object", false},
 		{"typed-list-view", "54.0", "Account", "List<Id>", "Object", false},
 		{"unboxed-list-view", "54.0", "Account", "List<Object>", "List<Object>", false},
 		{"direct-query-operand", "54.0", "Account", "List<Object>", "Object", true},
@@ -113,8 +116,15 @@ func TestPrimitiveListReflectionKeepsUncapturedCastPaths(t *testing.T) {
 			value.Type, value.Runtime, value.Static = tc.view, "List<Id>", tc.static
 			_, err := machine.coerceCastForOperand(tc.target, value, tc.query)
 			var thrown *apexThrowError
-			if !errors.As(err, &thrown) || exceptionTypeName(thrown.value.Type) != "QueryException" {
-				t.Fatalf("unchanged cardinality path: %v", err)
+			want := "TypeException"
+			if tc.query {
+				want = "QueryException"
+			}
+			if !errors.As(err, &thrown) || exceptionTypeName(thrown.value.Type) != want {
+				t.Fatalf("got %v, want %s", err, want)
+			}
+			if !tc.query && exceptionMessage(thrown.value) != "Invalid conversion from runtime type List<Id> to Account" {
+				t.Fatalf("wrong runtime list type: %v", err)
 			}
 		})
 	}

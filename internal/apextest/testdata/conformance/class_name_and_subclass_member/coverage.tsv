@@ -1,0 +1,49 @@
+test	api	class	covered	uncovered
+CoverRopeConcreteT.onlyTies	50.0	Knot	3 4 5	2 8
+CoverRopeConcreteT.onlyTies	50.0	RopeAbstract	2 3	
+CoverRopeConcreteT.onlyTies	50.0	RopeConcrete		2
+CoverRopePrivateT.onlyTies	50.0	Knot	3 4 5	2 8
+CoverRopePrivateT.onlyTies	50.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePrivateT.onlyTies	50.0	RopePrivate		2
+CoverRopePropertyFullT.onlyTies	50.0	Knot	2 3 4 5	8
+CoverRopePropertyFullT.onlyTies	50.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePropertyFullT.onlyTies	50.0	RopePropertyFull	2 3 4	
+CoverRopePropertyT.onlyTies	50.0	Knot	3 4 5	2 8
+CoverRopePropertyT.onlyTies	50.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePropertyT.onlyTies	50.0	RopeProperty		2
+CoverRopeConcreteT.onlyTies	62.0	Knot	3 4 5	2 8
+CoverRopeConcreteT.onlyTies	62.0	RopeAbstract	2 3	
+CoverRopeConcreteT.onlyTies	62.0	RopeConcrete		2
+CoverRopePrivateT.onlyTies	62.0	Knot	3 4 5	2 8
+CoverRopePrivateT.onlyTies	62.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePrivateT.onlyTies	62.0	RopePrivate		2
+CoverRopePropertyFullT.onlyTies	62.0	Knot	2 3 4 5	8
+CoverRopePropertyFullT.onlyTies	62.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePropertyFullT.onlyTies	62.0	RopePropertyFull	2 3 4	
+CoverRopePropertyT.onlyTies	62.0	Knot	3 4 5	2 8
+CoverRopePropertyT.onlyTies	62.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePropertyT.onlyTies	62.0	RopeProperty		2
+CoverRopeConcreteT.onlyTies	67.0	Knot	3 4 5	2 8
+CoverRopeConcreteT.onlyTies	67.0	RopeAbstract	2 3	
+CoverRopeConcreteT.onlyTies	67.0	RopeConcrete		2
+CoverRopePrivateT.onlyTies	67.0	Knot	3 4 5	2 8
+CoverRopePrivateT.onlyTies	67.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePrivateT.onlyTies	67.0	RopePrivate		2
+CoverRopePropertyFullT.onlyTies	67.0	Knot	2 3 4 5	8
+CoverRopePropertyFullT.onlyTies	67.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePropertyFullT.onlyTies	67.0	RopePropertyFull	2 3 4	
+CoverRopePropertyT.onlyTies	67.0	Knot	3 4 5	2 8
+CoverRopePropertyT.onlyTies	67.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePropertyT.onlyTies	67.0	RopeProperty		2
+CoverRopeConcreteT.onlyTies	68.0	Knot	3 4 5	2 8
+CoverRopeConcreteT.onlyTies	68.0	RopeAbstract	2 3	
+CoverRopeConcreteT.onlyTies	68.0	RopeConcrete		2
+CoverRopePrivateT.onlyTies	68.0	Knot	3 4 5	2 8
+CoverRopePrivateT.onlyTies	68.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePrivateT.onlyTies	68.0	RopePrivate		2
+CoverRopePropertyFullT.onlyTies	68.0	Knot	2 3 4 5	8
+CoverRopePropertyFullT.onlyTies	68.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePropertyFullT.onlyTies	68.0	RopePropertyFull	2 3 4	
+CoverRopePropertyT.onlyTies	68.0	Knot	3 4 5	2 8
+CoverRopePropertyT.onlyTies	68.0	Rope	2 3	5 6 8 9 11 12 14 15 17 18 21 22
+CoverRopePropertyT.onlyTies	68.0	RopeProperty		2

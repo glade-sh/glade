@@ -812,7 +812,7 @@ func (vm *VM) ordinaryRecordType(typeName string) bool {
 }
 
 func (vm *VM) inlineSOQLListAssignableTo(paramType string, value Value) bool {
-	if value.Kind != ValueList || inlineSOQLQueryText(value) == "" || !vm.isSObjectLikeType(paramType) {
+	if value.Kind != ValueList || value.listOrigin != queryExpression || !vm.isSObjectLikeType(paramType) {
 		return false
 	}
 	if elementType := vm.inlineSOQLListElementType(value); elementType != "" {
@@ -1389,6 +1389,9 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 			return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
 		}
 	}
+	if value.singletonExpression() && !vm.isSObjectLikeType(vm.resolveAssignableTargetType(typeName)) {
+		value.keepList()
+	}
 	if vm.storesUnchanged(typeName, &value) {
 		if typeContextVerify {
 			vm.verifyStoredUnchanged(typeName, value)
@@ -1671,13 +1674,20 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		return Null, fmt.Errorf("cannot assign %s to %s", value.Type, typeName)
 	}
 	if value.Kind == ValueList && vm.isSObjectLikeType(typeName) {
-		if len(value.Coll.GetList()) == 0 {
-			return Null, vm.emptySObjectQueryError(value)
+		// An empty assignment to generic SObject retains its no-row error.
+		// Explicit casts have already checked the list type.
+		if !value.singletonExpression() && vm.recordListValue(value) &&
+			(len(value.Coll.GetList()) != 0 || !strings.EqualFold(typeName, "SObject")) {
+			return Null, vm.listSObjectCastError(typeName, value)
 		}
-		if len(value.Coll.GetList()) > 1 {
-			return Null, newExceptionError("QueryException", "List has more than 1 row for assignment to SObject")
+		row, err := vm.onlyQueriedRow(value)
+		if err != nil {
+			return Null, err
 		}
-		return vm.coerceAssignable(typeName, value.Coll.GetList()[0])
+		if holdsItself(value) {
+			return Null, fmt.Errorf("cannot assign %s to %s", value.Type, typeName)
+		}
+		return vm.coerceAssignable(typeName, row)
 	}
 	if (strings.EqualFold(typeName, "Integer") || strings.EqualFold(typeName, "Long")) && value.Kind == ValueInt {
 		return integerValueForType(value, typeName), nil

@@ -372,7 +372,7 @@ func recordIDs(records []storage.Record) []storage.ID {
 }
 
 func (e *Engine) runProcess(rule storage.FlowRule, objectName string, records []storage.Record) error {
-	if e.flowDepth > 8 {
+	if e.flowDepth+e.Options.parentFlowDepth > 8 {
 		return dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow field update recursion limit exceeded")
 	}
 	e.flowDepth++

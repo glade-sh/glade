@@ -17,6 +17,9 @@ private class PikLocalsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nall, acc: ' + PikAll.f(acc); } catch (Exception e) { rows += '\nall, acc: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nall, sob: ' + PikAll.f(sob); } catch (Exception e) { rows += '\nall, sob: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -50,6 +53,9 @@ private class PikLocalsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nwide, acc: ' + PikWide.f(acc); } catch (Exception e) { rows += '\nwide, acc: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nwide, sob: ' + PikWide.f(sob); } catch (Exception e) { rows += '\nwide, sob: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -83,6 +89,9 @@ private class PikLocalsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nnarrow, acc: ' + PikNarrow.f(acc); } catch (Exception e) { rows += '\nnarrow, acc: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nnarrow, sob: ' + PikNarrow.f(sob); } catch (Exception e) { rows += '\nnarrow, sob: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -116,6 +125,9 @@ private class PikLocalsT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nother, acc: ' + PikOther.f(acc); } catch (Exception e) { rows += '\nother, acc: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nother, sob: ' + PikOther.f(sob); } catch (Exception e) { rows += '\nother, sob: ' + e.getTypeName() + ' ' + e.getMessage(); }

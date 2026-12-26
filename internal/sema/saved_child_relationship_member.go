@@ -61,3 +61,21 @@ func (a *Analyzer) declaredChildRelationshipAvailable(parent typeMembers, name, 
 	}
 	return false
 }
+
+// A child list can be changed but not replaced. Require a known relationship
+// on the final receiver, whether the path starts at a local or a field.
+// NATIVE child_list_changes/org.tsv ChgAssignedT
+func (a *Analyzer) assignedChildRelationship(receiver, path, api string, model *semaTypeMemberView) (resolvedMember, bool) {
+	target, found := semaResolveFieldPath(model, receiver, path)
+	if !found || !strings.HasPrefix(strings.ToLower(target.member.Type), "list<") || semaProjectTypeShadowsPlatform(model, target.owner) {
+		return resolvedMember{}, false
+	}
+	parent, _, known := semaLookupTypeMembers(model, target.owner)
+	if !known || !parent.sobject || parent.externalPackageSObject {
+		return resolvedMember{}, false
+	}
+	if child, ok := semaStandardChildRelationshipMemberForKey(parent.name, normalizeName(target.member.Name)); ok && sameSemaSignatureType(target.member.Type, child.Type) {
+		return resolvedMember{owner: parent.name, member: child}, true
+	}
+	return target, a.declaredChildRelationshipAvailable(parent, target.member.Name, api)
+}

@@ -1,0 +1,1 @@
+public class TprDel { public static Boolean active = false, refuse = false; }

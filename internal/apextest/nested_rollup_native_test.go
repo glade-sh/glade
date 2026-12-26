@@ -16,8 +16,6 @@ var nestedRollupCase = regexp.MustCompile(`^(\w+ [\w:+,]*)=`)
 //     (part, caught and insertpart cases).
 //   - An undelete whose after trigger throws still runs the roll-up triggers
 //     natively, before it is undone (guardLessUndelete).
-//   - A child saved by its own parent's before update trigger is refused with
-//     SELF_REFERENCE_FROM_TRIGGER (parent methods, PB cases).
 var nestedRollupGaps = map[string][]string{
 	"afterDelete4":      {"delete AD:caught", "delete AD:part"},
 	"afterInsert4":      {"insert AI:caught", "insert AI:part"},
@@ -25,11 +23,6 @@ var nestedRollupGaps = map[string][]string{
 	"afterUpdate4":      {"update AU:caught", "update AU:part"},
 	"afterUpsert4":      {"upsert AI:caught", "upsert AI:part"},
 	"guardLessUndelete": {"undelete AN:delete", "undelete AN:less"},
-	"parentDelete":      {"delete PB:insert"},
-	"parentInsert":      {"insert PB:insert"},
-	"parentUndelete":    {"undelete PB:insert"},
-	"parentUpdate":      {"update PB:insert"},
-	"parentUpsert":      {"upsert PB:insert"},
 	"partial":           {"insertpart AI:insert", "insertpart AI:update", "insertpart AI:upsert"},
 }
 

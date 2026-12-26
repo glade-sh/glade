@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+KeeperT.notSaved	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noverload: narrow\nemptied, instanceof List<Contact>: false	50.0	n/a
+KeeperT.notSaved	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noverload: narrow\nemptied, instanceof List<Contact>: false	67.0	n/a
+KeeperT.savedByMethod	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noverload: narrow\nemptied, instanceof List<Contact>: false	50.0	n/a
+KeeperT.savedByMethod	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noverload: narrow\nemptied, instanceof List<Contact>: false	67.0	n/a
+KeeperT.savedByStatement	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noverload: narrow\nemptied, instanceof List<Contact>: false	50.0	n/a
+KeeperT.savedByStatement	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noverload: narrow\nemptied, instanceof List<Contact>: false	67.0	n/a
+KeeperT.savedItself	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noverload: narrow\nemptied, instanceof List<Contact>: false	50.0	n/a
+KeeperT.savedItself	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ROWS\noverload: narrow\nemptied, instanceof List<Contact>: false	67.0	n/a

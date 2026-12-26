@@ -17,6 +17,9 @@ private class PikQueriesT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nall, [SELECT COUNT() FROM Account]: ' + PikAll.f([SELECT COUNT() FROM Account]); } catch (Exception e) { rows += '\nall, [SELECT COUNT() FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nall, [SELECT COUNT(Id) c FROM Account]: ' + PikAll.f([SELECT COUNT(Id) c FROM Account]); } catch (Exception e) { rows += '\nall, [SELECT COUNT(Id) c FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -56,6 +59,9 @@ private class PikQueriesT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nwide, [SELECT COUNT() FROM Account]: ' + PikWide.f([SELECT COUNT() FROM Account]); } catch (Exception e) { rows += '\nwide, [SELECT COUNT() FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nwide, [SELECT COUNT(Id) c FROM Account]: ' + PikWide.f([SELECT COUNT(Id) c FROM Account]); } catch (Exception e) { rows += '\nwide, [SELECT COUNT(Id) c FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -95,6 +101,9 @@ private class PikQueriesT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nnarrow, [SELECT COUNT() FROM Account]: ' + PikNarrow.f([SELECT COUNT() FROM Account]); } catch (Exception e) { rows += '\nnarrow, [SELECT COUNT() FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nnarrow, [SELECT COUNT(Id) c FROM Account]: ' + PikNarrow.f([SELECT COUNT(Id) c FROM Account]); } catch (Exception e) { rows += '\nnarrow, [SELECT COUNT(Id) c FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -134,6 +143,9 @@ private class PikQueriesT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nother, [SELECT COUNT() FROM Account]: ' + PikOther.f([SELECT COUNT() FROM Account]); } catch (Exception e) { rows += '\nother, [SELECT COUNT() FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nother, [SELECT COUNT(Id) c FROM Account]: ' + PikOther.f([SELECT COUNT(Id) c FROM Account]); } catch (Exception e) { rows += '\nother, [SELECT COUNT(Id) c FROM Account]: ' + e.getTypeName() + ' ' + e.getMessage(); }

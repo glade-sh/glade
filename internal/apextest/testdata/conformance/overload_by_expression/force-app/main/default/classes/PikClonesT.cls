@@ -17,6 +17,9 @@ private class PikClonesT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nall, acc.clone(): ' + PikAll.f(acc.clone()); } catch (Exception e) { rows += '\nall, acc.clone(): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nall, acc.clone(true): ' + PikAll.f(acc.clone(true)); } catch (Exception e) { rows += '\nall, acc.clone(true): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -61,6 +64,9 @@ private class PikClonesT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nwide, acc.clone(): ' + PikWide.f(acc.clone()); } catch (Exception e) { rows += '\nwide, acc.clone(): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nwide, acc.clone(true): ' + PikWide.f(acc.clone(true)); } catch (Exception e) { rows += '\nwide, acc.clone(true): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -105,6 +111,9 @@ private class PikClonesT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nnarrow, acc.clone(): ' + PikNarrow.f(acc.clone()); } catch (Exception e) { rows += '\nnarrow, acc.clone(): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nnarrow, acc.clone(true): ' + PikNarrow.f(acc.clone(true)); } catch (Exception e) { rows += '\nnarrow, acc.clone(true): ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -149,6 +158,9 @@ private class PikClonesT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nother, acc.clone(): ' + PikOther.f(acc.clone()); } catch (Exception e) { rows += '\nother, acc.clone(): ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nother, acc.clone(true): ' + PikOther.f(acc.clone(true)); } catch (Exception e) { rows += '\nother, acc.clone(true): ' + e.getTypeName() + ' ' + e.getMessage(); }

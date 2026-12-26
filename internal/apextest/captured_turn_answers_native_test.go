@@ -201,6 +201,9 @@ func compareTurnAnswers(t *testing.T, name string) {
 				if c.Problem != nil {
 					outcome = strings.TrimPrefix(c.Problem.Type+": "+c.Problem.ResultMessage(), ": ")
 				}
+				if text := []rune(outcome); len(text) > 4000 {
+					outcome = string(text[:4000]) // So does the test result of an org.
+				}
 				turnAnswers(c.ClassName+"."+c.MethodName, outcome, glade)
 			}
 		}
@@ -253,12 +256,12 @@ func compareTurnAnswers(t *testing.T, name string) {
 // Each read of a child list gives a new list with the same rows. A change to
 // the list stays there, a change to a row is seen in the record.
 func TestChildListChangesNativeConformance(t *testing.T) {
-	compareTurnAnswers(t, "child_list_changes")
+	inBothTiers(t, func(t *testing.T) { compareTurnAnswers(t, "child_list_changes") })
 }
 
 // Salesforce never loads the children of a record that no query asked for.
 func TestChildrenNotQueriedNativeConformance(t *testing.T) {
-	compareTurnAnswers(t, "children_not_queried")
+	inBothTiers(t, func(t *testing.T) { compareTurnAnswers(t, "children_not_queried") })
 }
 
 // A collection refuses what its own type does not hold, also when it is seen
@@ -279,6 +282,68 @@ func TestStaticWithTheNameOfASubclassFieldNativeConformance(t *testing.T) {
 	compareTurnAnswersBothWays(t, "static_with_the_name_of_a_subclass_field")
 }
 
+// What leads to a receiver runs before the arguments, and a null on that way
+// throws before they run. What leads to the target of an assignment runs after
+// the value, and in a compound assignment before it.
+func TestNullOnTheWayNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "null_on_the_way")
+}
+
+// A getter in a query, in a search or before addError runs once, and its
+// exception arrives as it is.
+func TestGetterInAQueryNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "getter_in_a_query")
+}
+
+// A list of up to six elements is sorted as it was at the start. A longer one
+// is sorted in place, and the test ends when the comparator makes it shorter.
+func TestSortThatChangesTheListNativeConformance(t *testing.T) {
+	compareTurnAnswersBothWays(t, "sort_that_changes_the_list")
+}
+
+// ++, -- and a compound assignment read the names that end the target again for
+// the write. What a call, an index, parentheses or a cast gave is kept.
+func TestGetterBeforeAChangedFieldNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "getter_before_a_changed_field")
+}
+
+// ++ and -- change the element of any list, and what leads to it runs once.
+func TestIncrementOfAListElementNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "increment_of_a_list_element")
+}
+
+// An element has the type that its list was declared with where it is read.
+func TestElementThroughAWiderNameNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "element_through_a_wider_name")
+}
+
+// A save never follows the records that a record names, and a ring of them can
+// not be written as JSON.
+func TestSaveOfARecordRingNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "save_of_a_record_ring")
+}
+
+// The records of the caller get their Ids when the whole statement is done.
+func TestIDsDuringALargeSaveNativeConformance(t *testing.T) {
+	inBothTiers(t, func(t *testing.T) { compareTurnAnswers(t, "ids_during_a_large_save") })
+}
+
+// A field of a null record throws, except where the record is read through an
+// object: there every field but its Id is null.
+func TestNullRecordBehindAGetterNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "null_record_behind_a_getter")
+}
+
+// A list keeps its declared type after a save through a wider parameter.
+func TestStaticListSavedThroughAWiderParameterNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "static_list_saved_through_a_wider_parameter")
+}
+
+// A path that comes back to the same object writes that object.
+func TestWriteThroughAnObjectThatNamesItselfNativeConformance(t *testing.T) {
+	compareTurnAnswers(t, "write_through_an_object_that_names_itself")
+}
+
 // The interpreter and bound bodies answer alike.
 func compareTurnAnswersBothWays(t *testing.T, name string) {
 	for _, bound := range []bool{false, true} {
@@ -286,4 +351,11 @@ func compareTurnAnswersBothWays(t *testing.T, name string) {
 		t.Run(map[bool]string{false: "interpreted", true: "bound"}[bound], func(t *testing.T) { compareTurnAnswers(t, name) })
 		restore()
 	}
+}
+
+// A parent that no query loaded is null for every read, a queried one throws for
+// what the query left out, and each run of a mixed insert looks up its external
+// Ids when it starts. The groups about totals stand in gaps.tsv.
+func TestParentsAndTotalsRowsNativeConformance(t *testing.T) {
+	compareTurnAnswersBothWays(t, "parents_and_totals_rows")
 }

@@ -1,0 +1,85 @@
+id	line	apis	native	glade
+NrgInInstanceT.instanceGetterId	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.instanceGetterId	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterId	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterId	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterId	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterId	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterId	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.instanceGetterItemId	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.instanceGetterItemId	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterItemId	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemId	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemId	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterItemId	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemId	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.instanceGetterItemTextc	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.instanceGetterItemTextc	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterItemTextc	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemTextc	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemTextc	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterItemTextc	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemTextc	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.instanceGetterItemUprId	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.instanceGetterItemUprId	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterItemUprId	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemUprId	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemUprId	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterItemUprId	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterItemUprId	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.instanceGetterName	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.instanceGetterName	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterName	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterName	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterName	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterName	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterName	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.instanceGetterNumberOfEmployees	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.instanceGetterNumberOfEmployees	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterNumberOfEmployees	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterNumberOfEmployees	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterNumberOfEmployees	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterNumberOfEmployees	limit	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	System.QueryException unexpected token: 'null' asked 1
+NrgInInstanceT.instanceGetterNumberOfEmployees	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterNumberOfEmployees	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.instanceGetterParentId	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.instanceGetterParentId	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterParentId	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterParentId	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterParentId	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterParentId	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterParentId	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.instanceGetterParentName	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.instanceGetterParentName	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterParentName	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterParentName	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterParentName	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.instanceGetterParentName	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.instanceGetterParentName	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.thisFieldNumberOfEmployees	limit	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 0	System.QueryException unexpected token: 'null' asked 0
+NrgInInstanceT.thisGetterId	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgInInstanceT.thisGetterId	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.thisGetterId	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.thisGetterId	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.thisGetterId	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgInInstanceT.thisGetterId	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgInInstanceT.thisGetterId	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgInInstanceT.thisGetterNumberOfEmployees	limit	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	System.QueryException unexpected token: 'null' asked 1
+NrgOutsideT.goodGetterRecordNumberOfEmployees	limit	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	System.QueryException unexpected token: 'null' asked 1
+NrgOutsideT.instanceAutoNumberOfEmployees	limit	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 0	System.QueryException unexpected token: 'null' asked 0
+NrgOutsideT.instanceFieldNumberOfEmployees	limit	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 0	System.QueryException unexpected token: 'null' asked 0
+NrgOutsideT.instanceGetterId	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgOutsideT.instanceGetterId	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgOutsideT.instanceGetterId	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgOutsideT.instanceGetterId	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgOutsideT.instanceGetterId	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgOutsideT.instanceGetterId	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgOutsideT.instanceGetterId	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgOutsideT.instanceGetterItemId	argument	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	took null asked 1
+NrgOutsideT.instanceGetterItemId	assigned	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgOutsideT.instanceGetterItemId	bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgOutsideT.instanceGetterItemId	bind in a list	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgOutsideT.instanceGetterItemId	if	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	null asked 1
+NrgOutsideT.instanceGetterItemId	local, then a dynamic bind	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	rows 1 asked 1
+NrgOutsideT.instanceGetterItemId	query of a loop	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	turns 1 asked 1
+NrgOutsideT.instanceGetterNumberOfEmployees	limit	50.0 62.0 67.0 68.0	System.NullPointerException Attempt to de-reference a null object asked 1	System.QueryException unexpected token: 'null' asked 1

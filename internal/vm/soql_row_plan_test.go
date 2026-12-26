@@ -202,3 +202,59 @@ func TestRowsDoNotShareTheTextsOfTheirMarkers(t *testing.T) {
 		t.Fatalf("two rows of a plan share %q, two rows with a plan each %q", got, want)
 	}
 }
+
+// The same record can occur under different TYPEOF branches. Sharing a
+// narrower projection would hide fields selected by the wider one.
+func TestSharedParentsKeepDistinctSelections(t *testing.T) {
+	var plans soqlRowPlans
+	row := func(fields map[string]bool) Value {
+		parent := Object("Account")
+		parent.Fields["Id"] = String("001000000000001")
+		parent.Fields[sobjectParentProjectionField] = Bool(true)
+		parent.Fields[sobjectQueriedFieldsField] = queriedSObjectFieldsValue("Account", fields)
+		parent.Fields["Name"] = String("original")
+		child := Object("Contact")
+		child.Fields["Account"] = parent
+		plans.shareParents(child, "Contact", []string{"Account", "Name"})
+		return child.Fields["Account"]
+	}
+	small := row(map[string]bool{"name": true})
+	wide := row(map[string]bool{"name": true, "parentid": true})
+	same := row(map[string]bool{"parentid": true, "name": true})
+	wide.Fields["Name"] = String("changed")
+	if small.Fields["Name"].Text != "original" || !queriedSObjectFieldsMapIncludes(wide.Fields[sobjectQueriedFieldsField], "ParentId") {
+		t.Fatal("two selections became the same parent")
+	}
+	if same.Fields["Name"].Text != "changed" {
+		t.Fatal("identical selections did not share the parent")
+	}
+}
+
+// A common intermediate relationship must not replace different selections
+// below it with the first one seen.
+func TestSharedParentSelectionIncludesDeeperFields(t *testing.T) {
+	var plans soqlRowPlans
+	row := func(leaf string) Value {
+		top := Object("Account")
+		top.Fields["Id"] = String("001000000000002")
+		top.Fields[sobjectParentProjectionField] = Bool(true)
+		top.Fields[sobjectQueriedFieldsField] = queriedSObjectFieldsValue("Account", map[string]bool{leaf: true})
+		parent := Object("Account")
+		parent.Fields["Id"] = String("001000000000001")
+		parent.Fields[sobjectParentProjectionField] = Bool(true)
+		parent.Fields[sobjectQueriedFieldsField] = queriedSObjectFieldsValue("Account", map[string]bool{"parent": true})
+		parent.Fields["Parent"] = top
+		child := Object("Contact")
+		child.Fields["Account"] = parent
+		plans.shareParents(child, "Contact", []string{"Account", "Parent", leaf})
+		return child.Fields["Account"].Fields["Parent"]
+	}
+	first := row("name")
+	second := row("phone")
+	if first.Ref == second.Ref || !queriedSObjectFieldsMapIncludes(second.Fields[sobjectQueriedFieldsField], "phone") {
+		t.Fatal("the first grandparent hid the second selection")
+	}
+	if row("phone").Ref != second.Ref {
+		t.Fatal("the second grandparent was not shared")
+	}
+}

@@ -474,28 +474,23 @@ func TestAConversionLeavesAnUnpublishedCopyApart(t *testing.T) {
 	}
 }
 
-// Glade takes the child list of getPopulatedFieldsAsMap and the record's own for
-// one list, and only the first has the mark that refuses a cast of its single row
-// to SObject. A change through the map carries the mark to the record. A list
-// that getSObjects gave is separate from both.
-//
-// The rows contradict two things that this pins: in Salesforce the list of the
-// map is separate as well, and a list held as an Object is never cast to a record.
-// Whoever repairs that replaces those lines here.
+// The map keeps its own child list. A fresh read from the record gives
+// another list. A cast of either list held as Object always fails.
 //
 // NATIVE internal/apextest/testdata/conformance/child_list_cast_to_record/org.tsv ChcT.removeMap2, removeFromMap2, removeRecord2, removeFromRecord2 istest 50.0, 62.0, 67.0, 68.0
-func TestAChangeCarriesTheMarkOfTheChangedHolder(t *testing.T) {
+func TestChildListsInPopulatedFieldsKeepTheirOwnMembership(t *testing.T) {
 	const start = "Account made = new Account(Name = 'p'); insert made; insert new List<Contact>{ new Contact(LastName = 'c', AccountId = made.Id), new Contact(LastName = 'd', AccountId = made.Id) };\n" +
 		"Account a = [SELECT Id, (SELECT Id, LastName FROM Contacts) FROM Account LIMIT 1]; Map<String, Object> m = a.getPopulatedFieldsAsMap(); Object fromMap = m.get('Contacts'); Object fromRecord = a.getSObjects('Contacts');\n"
-	const look = "\nString said = ''; for (Object held : new List<Object>{ m.get('Contacts'), a.getSObjects('Contacts'), fromMap, fromRecord }) { try { SObject row = (SObject) held; said += 'cast ' + ((List<SObject>) held).size() + '; '; } catch (Exception e) { said += e.getMessage() + ' ' + ((List<SObject>) held).size() + '; '; } } System.debug(said);"
-	const refused, works, both = "Invalid conversion from runtime type List<Contact> to SObject 1; ", "cast 1; ", "List has more than 1 row for assignment to SObject 2; "
+	const look = "\nString said = ''; for (Object held : new List<Object>{ m.get('Contacts'), a.getSObjects('Contacts'), fromMap, fromRecord }) { try { SObject row = (SObject) held; said += 'cast ' + ((List<SObject>) held).size() + '; '; } catch (Exception e) { said += e.getTypeName() + ' ' + e.getMessage() + ' ' + ((List<SObject>) held).size() + '; '; } } System.debug(said);"
+	const refused = "System.TypeException Invalid conversion from runtime type List<Contact> to SObject "
+	const one, both = refused + "1; ", refused + "2; "
 	// Each answer is for the map read again, getSObjects again, and the two lists taken before the change.
 	for _, test := range []struct{ name, change, want string }{
 		{"no change", "", both + both + both + both},
-		{"map's list", "((List<SObject>) m.get('Contacts')).remove(0);", refused + refused + refused + both},
+		{"map's list", "((List<SObject>) m.get('Contacts')).remove(0);", one + both + one + both},
 		{"record's list", "a.getSObjects('Contacts').remove(0);", both + both + both + both},
-		{"map's list, taken before", "((List<SObject>) fromMap).remove(0);", refused + refused + refused + both},
-		{"record's list, taken before", "((List<SObject>) fromRecord).remove(0);", both + both + both + works},
+		{"map's list, taken before", "((List<SObject>) fromMap).remove(0);", one + both + one + both},
+		{"record's list, taken before", "((List<SObject>) fromRecord).remove(0);", both + both + both + one},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			program, err := CompileAnonymous(start + test.change + look)

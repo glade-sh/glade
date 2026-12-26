@@ -32,7 +32,8 @@ func TestDMLScopeAliasActualTestProject(t *testing.T) {
  public static void observe(Boolean beforeEvent, Boolean inserting, List<Account> chunk) {
   if (!inspect) return;
   System.assert(chunk.size() <= 200);
-  for (Integer i = 0; i < seen; i++) System.assertNotEquals(null, rows[i].Id);
+  // NATIVE ids_during_a_large_save/org.tsv insert1, insert200, insert201, insert401.
+  for (Integer i = 0; i < seen + chunk.size(); i++) System.assertEquals(inserting, rows[i].Id == null);
   if (beforeEvent) {
    beforeCalls++;
    for (Account row : chunk) {
@@ -41,7 +42,7 @@ func TestDMLScopeAliasActualTestProject(t *testing.T) {
    }
   } else {
    afterCalls++;
-   for (Integer i = seen; i < seen + chunk.size(); i++) System.assertNotEquals(null, rows[i].Id);
+   for (Account row : chunk) System.assertNotEquals(null, row.Id);
    seen += chunk.size();
   }
  }
@@ -166,6 +167,7 @@ func TestDMLScopeAliasBulkHostRoutes(t *testing.T) {
   List<Account> rows=new List<Account>();
   for(Integer i=0;i<400;i++) rows.add(new Account(Name='Owned '+i));
   List<Account> alias=rows;
+  BulkObserver.submitted=rows;
   insert rows;
   for(Account row:alias) System.assertNotEquals(null,row.Id);
   return BulkObserver.summary();
@@ -189,12 +191,17 @@ func TestDMLScopeAliasBulkHostRoutes(t *testing.T) {
  public static Integer afterCalls=0;
  public static Integer seen=0;
  public static List<Id> priorIds=new List<Id>();
+ public static List<Account> submitted;
  public static void reset() {beforeCalls=0;afterCalls=0;seen=0;priorIds=new List<Id>();}
  public static String summary() {System.assertEquals(400,seen);System.assertEquals(2,beforeCalls);System.assertEquals(2,afterCalls);return seen+':'+beforeCalls+':'+afterCalls;}
  public static void observe() {
   System.assertEquals(200,Trigger.new.size());
   System.assertEquals(afterCalls*200,seen);
   for(Id prior:priorIds) System.assertNotEquals(null,prior);
+  if(Trigger.isInsert) {
+   System.assertEquals(null,submitted[0].Id);
+   System.assertEquals(null,submitted[seen].Id);
+  }
   if(Trigger.isBefore) {
    beforeCalls++; System.assertEquals(afterCalls+1,beforeCalls);
    for(Account row:Trigger.new) {if(Trigger.isInsert) System.assertEquals(null,row.Id);else System.assertNotEquals(null,row.Id);}

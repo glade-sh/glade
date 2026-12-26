@@ -152,9 +152,7 @@ func sObjectDescribeOptionsValue(name string) Value {
 	return Value{Kind: ValueObject, Type: "Schema.SObjectDescribeOptions", Text: name}
 }
 
-// overlaySObjectDescribe returns a request-local describe root. Schema leaf
-// values are immutable. Mutable Apex collections remain shared here and are
-// copied by privateDescribeCollection at their public getter boundary.
+// The result owns its fields. Collections stay shared until Apex uses them.
 func overlaySObjectDescribe(template Value, nameOverride, optionOverride string) Value {
 	out := template
 	out.Ref = newValueRef()
@@ -171,6 +169,62 @@ func overlaySObjectDescribe(template Value, nameOverride, optionOverride string)
 		out.Fields["sObjectDescribeOption"] = sObjectDescribeOptionsValue(optionOverride)
 	}
 	return out
+}
+
+// A field result shares its fields with the cache. Only materialize a list
+// when Apex asks for it. A reference field shares that list across results.
+// NATIVE describe_lists_by_name/org.tsv:2-169, platform_collection_getters/org.tsv:186-209
+type describeListKey struct {
+	owner    uint64
+	property string
+}
+
+type describeListViews struct {
+	lists   map[describeListKey]describeListView
+	backing map[*Value]bool
+}
+
+type describeListView struct {
+	ref     uint64
+	content *Coll
+}
+
+func (vm *VM) beginDescribeLists() func() {
+	previous := vm.describeLists
+	vm.describeLists = describeListViews{}
+	return func() { vm.describeLists = previous }
+}
+
+func (vm *VM) describeList(result Value, property string) Value {
+	source := result.Fields[property]
+	key := describeListKey{result.Ref, property}
+	if property == "referenceTo" && len(source.Coll.GetList()) != 0 {
+		key.owner = source.Ref
+	}
+	views := &vm.describeLists
+	if view, ok := views.lists[key]; ok {
+		source.Kind, source.Ref, source.Coll = ValueList, view.ref, view.content
+		return source
+	}
+	if property == "referenceTo" && len(source.Coll.GetList()) == 0 && isSObjectSystemUserReferenceField(result.Fields["name"].Text) {
+		source = List(sObjectTypeToken("User"))
+	}
+	if source.Kind != ValueList || key.owner == 0 {
+		return privateDescribeCollection(source)
+	}
+	if views.lists == nil {
+		views.lists = make(map[describeListKey]describeListView)
+		views.backing = make(map[*Value]bool)
+	}
+	// Keep shared slots read-only until a list writer detaches them.
+	items := slices.Clip(source.Coll.GetList())
+	if len(items) > 0 {
+		views.backing[&items[0]] = true
+	}
+	source.Ref, source.Coll = newValueRef(), NewColl(Coll{List: items})
+	vm.ownCollection(&source)
+	views.lists[key] = describeListView{source.Ref, source.Coll}
+	return source
 }
 
 // privateDescribeCollection copies collection storage without cloning
@@ -425,6 +479,12 @@ func (vm *VM) describeSObjectValue(name string, definition storage.ObjectDefinit
 	desc.Fields["createable"] = Bool(vm.describeObjectWritePermission(name, "isCreateable"))
 	desc.Fields["updateable"] = Bool(vm.describeObjectWritePermission(name, "isUpdateable"))
 	desc.Fields["deletable"] = Bool(vm.describeObjectWritePermission(name, "isDeletable"))
+	if frame := vm.runAsFieldReads; frame != nil && !desc.Fields["accessible"].Bool {
+		if frame.denied == nil {
+			frame.denied = make(map[string]bool)
+		}
+		frame.denied[strings.ToLower(name)] = true
+	}
 	desc.Fields["queryable"] = Bool(vm.currentUserObjectPermission(name, "isQueryable"))
 	if storage.IsGeneratedHistoryObject(definition) {
 		desc.Fields["createable"] = Bool(false)
@@ -846,6 +906,7 @@ func (vm *VM) describeChildRelationshipsForDescribe(receiver *Value) (Value, err
 	}
 	childRelationships := List(vm.describeChildRelationships(name.Text)...)
 	childRelationships.Type = "List<Schema.ChildRelationship>"
+	vm.ownCollection(&childRelationships)
 	receiver.Fields["childRelationships"] = childRelationships
 	receiver.Fields["__gladeChildRelationshipsAPIVersion"] = String(api)
 	vm.rememberPublishedObjectFieldRefs(*receiver, Null, childRelationships)

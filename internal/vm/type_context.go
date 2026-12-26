@@ -180,7 +180,7 @@ func (vm *VM) resolveAssignableTargetType(typeName string) string {
 
 // storesUnchanged reports a value coerceLiteralDeclaration returns as it is.
 func (vm *VM) storesUnchanged(typeName string, value *Value) bool {
-	if value.numericOrigin != 0 || value.mapKeySetSource != nil {
+	if value.numericOrigin != 0 || value.mapKeySetSource != nil || value.singletonExpression() {
 		return false
 	}
 	ctx := vm.typeContextHere()

@@ -1,0 +1,11 @@
+capture: save_of_a_record_ring, 2026-12-24
+apis: 50.0 62.0 67.0 68.0; classes, triggers and tests saved at the version in org.tsv, read back from ApexClass and ApexTrigger; anonymous sent with that version
+orgs: two of four; each test and anonymous run twice in a row at each API; every answer was the same in all runs
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, Developer edition, no namespace
+routes: istest, anonymous where listed, deploy for a class the org refused (line:column and message)
+outcome: the message of the failed assertion, one labelled line per case
+wish: W51
+one to two: the stored account one has the account two as its parent; trigger: what Trigger.new shows
+RingAsT: insert or update as system, and as user
+the permission set RingAccess was assigned to the user of the tests
+gaps.tsv: the answers of Glade that differ; (rows): the test ended before its rows were there; class saved, refused: Glade refuses a class that Salesforce saves; by chance: they change from run to run, the texts are those seen

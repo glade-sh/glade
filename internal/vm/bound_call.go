@@ -62,6 +62,9 @@ func (c *binder) written(e *ir.Expr) bexpr {
 	if e.Left != nil && e.Left.Kind == ir.ExprCall && strings.HasSuffix(e.Left.Callee, ".getDescribe") {
 		return c.bridgeExpr(e, "describe chain")
 	}
+	if c.runsTarget(e) {
+		return c.bridgeExpr(e, "target that runs once")
+	}
 	prefix, rest, special := strings.Cut(callee, ":")
 	if special {
 		switch prefix {

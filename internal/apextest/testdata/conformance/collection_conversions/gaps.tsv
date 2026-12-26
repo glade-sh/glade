@@ -49,10 +49,6 @@ castKeyTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast
 castValueTextInt	50.0 62.0 67.0 68.0	method "execute" has invalid expression: cast is incompatible with its operand
 castNestedSet	50.0 62.0 67.0 68.0	got compiled
 castNestedObject	50.0 62.0 67.0 68.0	got compiled
-castObjectSetRecord	50.0 62.0 67.0 68.0	got compiled
-castObjectSetSub	50.0 62.0 67.0 68.0	got compiled
 castObjectListBase	50.0 62.0 67.0 68.0	got compiled
 castObjectValueBase	50.0 62.0 67.0 68.0	got compiled
-castObjectNestedObject	50.0 62.0 67.0 68.0	got compiled
-castObjectNestedSet	50.0 62.0 67.0 68.0	got compiled
 castObjectListTextInt	50.0 62.0 67.0 68.0	got compiled

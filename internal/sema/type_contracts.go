@@ -484,7 +484,7 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 				value := a.inferIRExprType(current.Args[0], scope, model, typ.Name)
 				responseUpcast := strings.EqualFold(target, "commercepayments.GatewayResponse") && strings.EqualFold(value, "commercepayments.SaleResponse") &&
 					typ.IsTest && member.IsTest && semaPaymentFlowInterfaceAssignment(typ, member, model, target, value)
-				if value != "" && !runtimeCompatible(target, value) && !semaPaymentAdapterInterface(value, target, model) && !responseUpcast && !semaParameterizedInterfaceCastCompatible(typ.Name, target, value, model) && !semaIteratorCastCompatible(target, value) && !semaListSObjectDirectQueryCast(target, value, current, model) && !semaCollectionCastAllowed(target, value, model) {
+				if value != "" && !runtimeCompatible(target, value) && !semaPaymentAdapterInterface(value, target, model) && !responseUpcast && !semaParameterizedInterfaceCastCompatible(typ.Name, target, value, model) && !semaIteratorCastCompatible(target, value) && !semaListSObjectDirectQueryCast(target, value, current, scope, model) && !semaCollectionCastAllowed(target, value, model) {
 					if message, reports := semaReportsCastMessage(target, value, model); reports {
 						diagnostics = append(diagnostics, semaReportsDiagnostic(typ, "GLADESEMA019", message, bodyOffset+pos, bodyOffset+pos+1, source))
 					} else if message := semaListSObjectCastMessage(target, value, model); message != "" {

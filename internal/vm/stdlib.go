@@ -1815,7 +1815,7 @@ func listSObjectElementTypeName(typeName string) string {
 }
 
 func allocatedGenericSObjectList(receiver Value) bool {
-	if !receiver.genericSObjectList {
+	if receiver.listOrigin != allocatedSObjectList {
 		return false
 	}
 	typeName := receiver.Runtime

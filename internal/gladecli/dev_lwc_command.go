@@ -78,9 +78,13 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 			return err
 		}
 	}
-	handler := server.NewWithSource(&org, state.source)
+	// Creating a server changes the org and stages saved classes in the project,
+	// so create only the one that runs.
+	var handler *server.Server
 	if store != nil {
 		handler = server.NewWithStoreAndSource(&org, store, state.source)
+	} else {
+		handler = server.NewWithSource(&org, state.source)
 	}
 	configurePreviewServer(handler, opts.publicDemo)
 	defer handler.Close()

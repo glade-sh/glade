@@ -20,6 +20,10 @@ type saveAnswerKey struct{ id, label string }
 
 var saveRowsMessage = regexp.MustCompile(`(?s)^System\.AssertException: Assertion Failed: ROWS\n(.*)$`)
 
+// saveOwnVersion marks a class that keeps a version of its own, for example
+// SaveV62.
+var saveOwnVersion = regexp.MustCompile(`V(\d\d)$`)
+
 // saveErrorNumber is the changing number of an internal error; org.tsv leaves
 // it out.
 var saveErrorNumber = regexp.MustCompile(`(Internal Salesforce Error): [\d-]+(?: \([-\d]+\))+`)
@@ -55,7 +59,8 @@ func saveAnonymousAnswer(t *testing.T, f *routeRowsFixture, file string) string 
 	machine.SetSOAPExecuteAnonymous(true)
 	machine.SetLimitMode(vm.LimitModeStrict)
 	if _, err := machine.Execute(program); err != nil {
-		return api68RuntimeErrorText(err)
+		// An error of Glade itself has no namespace in a test result either.
+		return strings.Replace(api68RuntimeErrorText(err), "System.RuntimeError: ", "RuntimeError: ", 1)
 	}
 	return ""
 }
@@ -103,6 +108,12 @@ func compareSaveAnswers(t *testing.T, name string) {
 			}
 			outcome = "refused" // org.tsv holds the message of Salesforce.
 		}
+		// A class that Salesforce saves and Glade refuses is left out of the run.
+		class, _, _ := strings.Cut(id, ".")
+		if gap := gaps[gapKey{saveAnswerKey{class, ""}, api}]; gap[0] == "class saved" {
+			refused[api][class] = true
+			id, outcome = class, gap[0]
+		}
 		saveAnswers(id, outcome, native[api])
 	}
 	runConformanceAPIVersions(t, slices.Sorted(maps.Keys(native)), func(t *testing.T, api string) {
@@ -126,8 +137,12 @@ func compareSaveAnswers(t *testing.T, name string) {
 					return err
 				}
 				writeFile(t, filepath.Join(root, rel), string(body))
+				version := api
+				if m := saveOwnVersion.FindStringSubmatch(base); m != nil {
+					version = m[1] + ".0"
+				}
 				if kind := map[string]string{"cls": "ApexClass", "trigger": "ApexTrigger"}[ext]; kind != "" {
-					writeFile(t, filepath.Join(root, rel+"-meta.xml"), `<`+kind+` xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></`+kind+`>`)
+					writeFile(t, filepath.Join(root, rel+"-meta.xml"), `<`+kind+` xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+version+`</apiVersion><status>Active</status></`+kind+`>`)
 				}
 				return nil
 			})
@@ -214,13 +229,20 @@ func compareSaveAnswers(t *testing.T, name string) {
 // writes meanwhile to a record, a list or a static of the caller stays there
 // and is not saved.
 func TestTriggerWritesToSavedListNativeConformance(t *testing.T) {
-	compareSaveAnswers(t, "trigger_writes_to_saved_list")
+	inBothTiers(t, func(t *testing.T) { compareSaveAnswers(t, "trigger_writes_to_saved_list") })
 }
 
 // A deep clone copies every record it reaches once and keeps who names whom, so
 // a ring closes at the copy. A list or map copies each element for itself.
 func TestRecordCycleClonesNativeConformance(t *testing.T) {
-	compareSaveAnswers(t, "record_cycle_clones")
+	inBothTiers(t, func(t *testing.T) { compareSaveAnswers(t, "record_cycle_clones") })
+}
+
+// The receiver is read before the arguments and checked for null after them.
+// An assignment runs the value before the target, a compound one the target
+// first and once.
+func TestReceiverThenArgumentNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "receiver_then_argument")
 }
 
 // A parent that a record does not have reads as null and throws a null pointer
@@ -233,5 +255,54 @@ func TestWriteThroughMissingParentNativeConformance(t *testing.T) {
 // Rows of one query that name the same parent share one record of it, and a
 // shallow clone shares the parent of the original.
 func TestSharedParentRecordsNativeConformance(t *testing.T) {
-	compareSaveAnswers(t, "shared_parent_records")
+	inBothTiers(t, func(t *testing.T) { compareSaveAnswers(t, "shared_parent_records") })
+}
+
+// Salesforce never loads a parent by itself: on a trigger record and on one that
+// was saved it reads null.
+func TestParentOfUnqueriedRecordNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "parent_of_unqueried_record")
+}
+
+// An insert in user mode, the default from API 67 on, refuses a parent record
+// that is no external reference. One in system mode, an update and an upsert
+// ignore it.
+func TestInsertWithWholeParentNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "insert_with_whole_parent")
+}
+
+// A describe result hands out its own lists. A later describe has new ones, but
+// for referenceTo, which keeps a change while the class runs.
+func TestDescribeListsByNameNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "describe_lists_by_name")
+}
+
+// A runAs block keeps the rights on all fields of an object from the first
+// describe of one of them.
+func TestRunAsFieldDescribesNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "runas_field_describes")
+}
+
+// Delete and undelete call a trigger once. The other statements cut the list
+// into chunks of 200, and an upsert sends the new records of a chunk first.
+func TestTriggerCallsByStatementNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "trigger_calls_by_statement")
+}
+
+// Without Test.stopTest a job that another job sent does not run, unless a batch
+// sent it. logs.tsv holds what ran; no test compares it.
+func TestJobsAfterTheTestMethodNativeConformance(t *testing.T) {
+	compareSaveAnswers(t, "jobs_after_the_test_method")
+}
+
+// A class name in a method means the class, whatever a subclass declares.
+// coverage.tsv holds the covered lines; no test compares it.
+func TestClassNameAndSubclassMemberNativeConformance(t *testing.T) {
+	inBothTiers(t, func(t *testing.T) { compareSaveAnswers(t, "class_name_and_subclass_member") })
+}
+
+// A list held as an Object is never cast to a record. Only a query and a child
+// list by its name become one, where the source says so.
+func TestChildListCastToRecordNativeConformance(t *testing.T) {
+	inBothTiers(t, func(t *testing.T) { compareSaveAnswers(t, "child_list_cast_to_record") })
 }

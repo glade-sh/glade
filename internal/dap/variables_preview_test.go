@@ -84,6 +84,10 @@ func TestPreviewValueEveryKind(t *testing.T) {
 func TestPreviewValueRenderedBoundary(t *testing.T) {
 	cyclic := vm.List(vm.Null)
 	cyclic.Coll.GetList()[0] = cyclic
+	nested := vm.Null
+	for i := 0; i < 52; i++ {
+		nested = vm.List(nested)
+	}
 	items := make([]vm.Value, 65)
 	for i := range items {
 		items[i] = vm.Int(1)
@@ -96,10 +100,17 @@ func TestPreviewValueRenderedBoundary(t *testing.T) {
 		"multibyte at limit":  vm.String(strings.Repeat("é", 128)),
 		"multibyte over":      vm.String("x" + strings.Repeat("é", 128)),
 		"cyclic list":         cyclic,
+		"deep list":           nested,
 	} {
 		t.Run(name, func(t *testing.T) {
 			got := previewValue(value)
 			if name == "cyclic list" {
+				if got != "List[(already output)]" {
+					t.Fatalf("preview = %q", got)
+				}
+				return
+			}
+			if name == "deep list" {
 				if got != strings.Repeat("List[", 52)[:256]+"..." {
 					t.Fatalf("preview = %q", got)
 				}

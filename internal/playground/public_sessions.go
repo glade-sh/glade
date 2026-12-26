@@ -203,7 +203,13 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, parent *S
 // Close prevents new sessions and removes idle session data. Active sessions
 // are removed when their requests finish.
 func (s *Server) Close() {
-	if s == nil || s.sessions == nil {
+	if s == nil {
+		return
+	}
+	if s.runner != nil && s.runner.store != nil {
+		s.runner.store.close()
+	}
+	if s.sessions == nil {
 		return
 	}
 	p := s.sessions

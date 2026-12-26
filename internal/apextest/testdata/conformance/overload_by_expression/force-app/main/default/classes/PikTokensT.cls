@@ -17,6 +17,9 @@ private class PikTokensT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nall, Schema.SObjectType.Account: ' + PikAll.f(Schema.SObjectType.Account); } catch (Exception e) { rows += '\nall, Schema.SObjectType.Account: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nall, Account.SObjectType: ' + PikAll.f(Account.SObjectType); } catch (Exception e) { rows += '\nall, Account.SObjectType: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -52,6 +55,9 @@ private class PikTokensT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nwide, Schema.SObjectType.Account: ' + PikWide.f(Schema.SObjectType.Account); } catch (Exception e) { rows += '\nwide, Schema.SObjectType.Account: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nwide, Account.SObjectType: ' + PikWide.f(Account.SObjectType); } catch (Exception e) { rows += '\nwide, Account.SObjectType: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -87,6 +93,9 @@ private class PikTokensT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nnarrow, Schema.SObjectType.Account: ' + PikNarrow.f(Schema.SObjectType.Account); } catch (Exception e) { rows += '\nnarrow, Schema.SObjectType.Account: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nnarrow, Account.SObjectType: ' + PikNarrow.f(Account.SObjectType); } catch (Exception e) { rows += '\nnarrow, Account.SObjectType: ' + e.getTypeName() + ' ' + e.getMessage(); }
@@ -122,6 +131,9 @@ private class PikTokensT {
         Map<String, Account> accByName = new Map<String, Account>{ 'a' => acc };
         String text = JSON.serialize(new Account(Name = 'p'));
         Boolean yes = true;
+        Account none1;
+        String none2;
+        List<Account> none3;
         String rows = 'ROWS';
         try { rows += '\nother, Schema.SObjectType.Account: ' + PikOther.f(Schema.SObjectType.Account); } catch (Exception e) { rows += '\nother, Schema.SObjectType.Account: ' + e.getTypeName() + ' ' + e.getMessage(); }
         try { rows += '\nother, Account.SObjectType: ' + PikOther.f(Account.SObjectType); } catch (Exception e) { rows += '\nother, Account.SObjectType: ' + e.getTypeName() + ' ' + e.getMessage(); }

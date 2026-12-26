@@ -1,0 +1,3 @@
+# From API 67.0 the user who runs the tests needs the field, as the rows show.
+test:
+  permissionSets: [RvwAccess]

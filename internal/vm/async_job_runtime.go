@@ -2053,7 +2053,9 @@ func (vm *VM) submitAfterStopDrain(job AsyncJob) {
 // bindTestRunAsUser keeps the user of a System.runAs block for the jobs it
 // submits, and for the jobs those submit. Below API 59 only a Queueable of the
 // block itself keeps it, and only until the test ends.
+// A batch that System.scheduleBatch starts later runs as that user as well.
 // NATIVE apextest/testdata/conformance/test-late-jobs/org.tsv LjeUserTest, LjeChildUserTest isTest 50.0, 57.0-60.0, 62.0, 67.0, 68.0
+// NATIVE apextest/testdata/conformance/release_review_rows/org.tsv RvwLateTest isTest 50.0, 58.0, 59.0, 62.0, 67.0, 68.0
 func (vm *VM) bindTestRunAsUser(job *AsyncJob) {
 	test := vm.testContext
 	if job.RunAsUser.Kind != "" {
@@ -2071,7 +2073,7 @@ func (vm *VM) bindTestRunAsUser(job *AsyncJob) {
 		return
 	}
 	switch job.Kind {
-	case "Queueable", "Future", "BatchApex", "ScheduledApex":
+	case "Queueable", "Future", "BatchApex", "ScheduledBatch", "ScheduledApex":
 		job.RunAsUser, job.legacyRunAs, job.keepsRunAs = user, legacy, true
 	}
 }
@@ -2604,6 +2606,7 @@ func (vm *VM) runQueueableFinalizer(finalizer Value, job AsyncJob, result *Resul
 	// Queueable. A live finalizer starts its own transaction.
 	if vm.testContext == nil {
 		defer vm.beginUserLocaleDescribeTransaction()()
+		defer vm.beginDescribeLists()()
 		restoreMixedDML := vm.beginMixedDMLTransaction()
 		defer restoreMixedDML()
 	}
@@ -4191,6 +4194,11 @@ func (vm *VM) projectAsyncJob(record *storage.Record, job AsyncJob, status, deta
 	}
 	if record.System.CreatedByID == "" {
 		record.System.CreatedByID = storage.ID(vm.currentUserInfoField("Id", storage.DefaultUserID))
+		if job.Kind == "ScheduledBatch" && job.RunAsUser.Kind != "" {
+			// Test.stopTest makes the row, as the user of the schedule.
+			// NATIVE apextest/testdata/conformance/release_review_rows/org.tsv RvwA13 isTest 50.0, 58.0, 59.0, 62.0, 67.0, 68.0
+			record.System.CreatedByID = storage.ID(stringField(job.RunAsUser, "Id"))
+		}
 	}
 	record.System.LastModifiedDate = vm.fakeNow.Format(time.RFC3339)
 	record.System.LastModifiedByID = record.System.CreatedByID
@@ -4362,6 +4370,8 @@ func (vm *VM) projectCronTrigger(record *storage.Record, exists bool, job AsyncJ
 	if !exists {
 		if ownerID := vm.currentUserID(); ownerID != "" {
 			record.Fields["OwnerId"] = storage.IDValue(storage.ID(ownerID))
+			// NATIVE apextest/testdata/conformance/release_review_rows/org.tsv RvwA5, RvwA12, RvwA19 isTest 50.0, 58.0, 59.0, 62.0, 67.0, 68.0
+			record.System.CreatedByID = storage.ID(ownerID)
 		}
 		if job.Kind == "ScheduledBatch" {
 			// Native scheduled-batch audit dates have second precision.
