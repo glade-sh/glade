@@ -144,6 +144,26 @@ test('the two preview files work by keyboard, and Create case answers in both', 
   }
 })
 
+test('a press made before a section\'s script arrives still counts, once', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route(/\/assets\/chunks\/PreviewJob\.[\w-]+\.js$/, async route => { await held; await route.continue() })
+  await page.goto('/')
+  const create = page.locator('.preview-scene').getByRole('button', { name: 'Create case' }).first()
+  const asked = page.waitForRequest(/\/PreviewJob\./)
+  await create.scrollIntoViewIfNeeded()
+  await asked
+  await create.click()
+  release()
+  const panel = page.locator('.preview-scene').getByRole('tabpanel')
+  await expect(panel).toHaveCount(1)
+  await expect(panel.locator('.saved')).not.toHaveClass(/off/)
+  await expect(panel.locator('.ln.lit')).toHaveCount(2)
+  // and the next press is an ordinary one
+  await page.locator('.preview-scene').getByRole('tab', { name: 'CaseStatus.page' }).click()
+  await expect(page.locator('.preview-scene').getByRole('tabpanel').locator('.saved')).toHaveClass(/off/)
+})
+
 test('the first screen shows the headline on two lines from 500px and the window below it', async ({ page }) => {
   for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1024, 768], [520, 806], [390, 844]]) {
     await page.setViewportSize({ width, height })
