@@ -10,7 +10,7 @@ import (
 // orgWithRecordFeed projects FeedItem rows into their standard record feed,
 // such as AccountFeed. The view has its own schema and the source post's Id.
 // See Objects Associated with a Feed in the Salesforce Object Reference.
-func (vm *VM) orgWithRecordFeed(org *storage.OrgState, objectName string, sharingQuery *soql.Query) *storage.OrgState {
+func (vm *VM) orgWithRecordFeed(org *storage.OrgState, objectName string, sharing *querySharing) *storage.OrgState {
 	if !strings.HasSuffix(objectName, "Feed") {
 		return org
 	}
@@ -27,10 +27,8 @@ func (vm *VM) orgWithRecordFeed(org *storage.OrgState, objectName string, sharin
 	}
 
 	var userID string
-	if sharingQuery != nil {
-		parentQuery := *sharingQuery
-		parentQuery.Object = parentName
-		userID = vm.soqlSharingUserID(parentQuery)
+	if sharing != nil {
+		userID = sharing.userID(vm, soql.Query{Object: parentName})
 	}
 	var importedIDs map[storage.ID]storage.ID
 	if len(posts) != 0 {
@@ -56,7 +54,13 @@ func (vm *VM) orgWithRecordFeed(org *storage.OrgState, objectName string, sharin
 	}
 	customFeed := strings.HasSuffix(parentName, "__c")
 	project := func(id storage.ID, post, parent storage.Record) {
-		if parent.System.IsDeleted || userID != "" && !vm.userModeRecordVisible(parentName, parent, userID) {
+		// A post deleted with its record stays for ALL ROWS, and whoever could
+		// see the record still sees it there.
+		if parent.System.IsDeleted && !post.System.IsDeleted {
+			return
+		}
+		parent.System.IsDeleted = false
+		if userID != "" && !vm.userModeRecordVisible(parentName, parent, userID) {
 			return
 		}
 		if customFeed {
@@ -134,6 +138,8 @@ func (vm *VM) orgWithChildRecordFeeds(org *storage.OrgState, objectName string, 
 		if !ok {
 			continue
 		}
+		org = vm.orgWithStandardOwnerShares(org, childObject)
+		org = vm.orgWithShareJoins(org, child.Query.Where)
 		org = vm.orgWithRecordFeed(org, childObject, nil)
 		org = vm.orgWithChildRecordFeeds(org, childObject, child.Query.ChildQueries)
 	}
@@ -209,4 +215,24 @@ func recordFeedCustomPost(post storage.Record) storage.Record {
 		}
 	}
 	return out
+}
+
+// deletedFeedRowVisible judges a feed row deleted with its record, which ALL
+// ROWS still returns (custom_feed_object a_rows): whoever could see the record
+// sees the row. The second result is false for every other row.
+func (vm *VM) deletedFeedRowVisible(row storage.Record, userID string) (bool, bool) {
+	if !row.System.IsDeleted || !strings.HasSuffix(row.Object, "Feed") && row.Object != "FeedItem" {
+		return false, false
+	}
+	parentID := storageIDFromValueOrString(row, "ParentId")
+	parentName, ok := vm.sObjectNameForID(string(parentID))
+	if !ok {
+		return false, false
+	}
+	parent, found := vm.findOrgRecord(parentName, parentID)
+	if !found || !parent.System.IsDeleted {
+		return false, false
+	}
+	parent.System.IsDeleted = false
+	return vm.userModeRecordVisible(parentName, parent, userID), true
 }

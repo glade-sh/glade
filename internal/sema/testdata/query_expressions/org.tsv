@@ -1,0 +1,41 @@
+id	api	compiled	outcome
+WriteFmtMax	50.0	true	class deployed
+WriteFmtMax	62.0	true	class deployed
+WriteFmtMax	67.0	true	class deployed
+WriteFmtMax	68.0	true	class deployed
+WriteFmtMoney	50.0	true	class deployed
+WriteFmtMoney	62.0	true	class deployed
+WriteFmtMoney	67.0	true	class deployed
+WriteFmtMoney	68.0	true	class deployed
+WriteFmtText	50.0	true	class deployed
+WriteFmtText	62.0	true	class deployed
+WriteFmtText	67.0	true	class deployed
+WriteFmtText	68.0	true	class deployed
+WriteLabelAlias	50.0	false	WriteLabelAlias: only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation
+WriteLabelAlias	62.0	false	WriteLabelAlias: only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation
+WriteLabelAlias	67.0	false	WriteLabelAlias: only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation
+WriteLabelAlias	68.0	false	WriteLabelAlias: only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation
+WriteLabelBare	50.0	true	class deployed
+WriteLabelBare	62.0	true	class deployed
+WriteLabelBare	67.0	true	class deployed
+WriteLabelBare	68.0	true	class deployed
+WriteLabelPick	50.0	true	class deployed
+WriteLabelPick	62.0	true	class deployed
+WriteLabelPick	67.0	true	class deployed
+WriteLabelPick	68.0	true	class deployed
+WriteLabelWhere	50.0	false	WriteLabelWhere: only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation
+WriteLabelWhere	62.0	false	WriteLabelWhere: only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation
+WriteLabelWhere	67.0	false	WriteLabelWhere: only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation
+WriteLabelWhere	68.0	false	WriteLabelWhere: only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation
+WriteSortLabel	50.0	false	WriteSortLabel: Invalid aggregate function: toLabel
+WriteSortLabel	62.0	false	WriteSortLabel: Invalid aggregate function: toLabel
+WriteSortLabel	67.0	false	WriteSortLabel: Invalid aggregate function: toLabel
+WriteSortLabel	68.0	false	WriteSortLabel: Invalid aggregate function: toLabel
+WriteSortMulti	50.0	true	class deployed
+WriteSortMulti	62.0	true	class deployed
+WriteSortMulti	67.0	true	class deployed
+WriteSortMulti	68.0	true	class deployed
+WriteSortName	50.0	true	class deployed
+WriteSortName	62.0	true	class deployed
+WriteSortName	67.0	true	class deployed
+WriteSortName	68.0	true	class deployed

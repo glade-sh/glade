@@ -45,12 +45,13 @@ type MethodWork struct {
 }
 
 type workState struct {
-	instructions   int
-	loopIterations int
-	triggerRuns    int
-	flowRuns       int
-	tracking       bool
-	methods        map[string]*MethodWork
+	triggerNamespaceVisits int
+	instructions           int
+	loopIterations         int
+	triggerRuns            int
+	flowRuns               int
+	tracking               bool
+	methods                map[string]*MethodWork
 }
 
 func (w *workState) reset() {
@@ -90,7 +91,9 @@ func (vm *VM) WorkCounts() WorkCounts {
 func (vm *VM) MethodWork() []MethodWork {
 	out := make([]MethodWork, 0, len(vm.work.methods))
 	for _, entry := range vm.work.methods {
-		out = append(out, *entry)
+		item := *entry
+		item.Method = triggerDisplayName(item.Method)
+		out = append(out, item)
 	}
 	return out
 }

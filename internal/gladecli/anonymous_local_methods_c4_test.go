@@ -95,3 +95,18 @@ func TestAnonymousLocalMethodsC4OrgRows(t *testing.T) {
 		})
 	}
 }
+
+func TestExecAnonymousPrefixInMethod(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":".","default":true}]}`)
+	t.Chdir(root)
+	for _, source := range []string{
+		"void bump(List<Integer> xs) { ++xs[0]; } List<Integer> vals = new List<Integer>{1}; bump(vals); System.assertEquals(2, vals[0]);",
+		"List<Integer> unused, xs = new List<Integer>{1}; void bump() { ++xs[0]; } bump(); System.assertEquals(2, xs[0]);",
+	} {
+		var stdout, stderr bytes.Buffer
+		if code := Run(t.Context(), []string{"exec", "--project", root, "--json", source}, &stdout, &stderr); code != 0 {
+			t.Fatalf("exec: %d %s %s", code, stdout.String(), stderr.String())
+		}
+	}
+}

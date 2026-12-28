@@ -28,11 +28,6 @@ const (
 	alwaysCheckRows = 32
 )
 
-// seenTables holds a *seenRecords for each *recordsClock that was asked for a
-// token while the check is on. It lives beside the clocks, because an org has
-// thousands of them and every test clones the org.
-var seenTables sync.Map
-
 // seenRecords is what a table held when it was asked for its token.
 type seenRecords struct {
 	mu      sync.Mutex
@@ -45,11 +40,10 @@ func (o ObjectState) verifyRecords(clock *recordsClock) {
 	if len(o.Records) > verifiedRows {
 		return
 	}
-	kept, _ := seenTables.LoadOrStore(clock, &seenRecords{})
-	s := kept.(*seenRecords)
+	s := &o.metadata().seen
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	version := clock.version.Load()
+	version := clock.revision()
 	if s.asked == 0 || s.version != version {
 		s.version, s.asked, s.rows = version, 1, o.recordsSum()
 		return
@@ -129,9 +123,7 @@ func (o ObjectState) recordsSum() uint64 {
 	total := uint64(len(o.Records))
 	for id, record := range o.Records {
 		row := sumText(1, string(id)) + sumText(2, string(record.ID))
-		if record.System.IsDeleted {
-			row += 3
-		}
+		row += maphash.Comparable(recordsSumSeed, record.System)
 		for name, value := range record.Fields {
 			row += sumValue(sumText(4, name), value)
 		}

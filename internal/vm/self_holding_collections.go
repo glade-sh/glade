@@ -41,7 +41,7 @@ func containsValueWithin(values []Value, needle Value, seen map[[2]uint64]bool) 
 // nothing about the next member, so its pairs do not go into seen.
 func equalWithin(left, right Value, seen map[[2]uint64]bool) bool {
 	if seen == nil || !mutableCollectionKind(left.Kind) || !mutableCollectionKind(right.Kind) {
-		return left.Equal(right)
+		return collectionMemberEqual(left, right, nil)
 	}
 	return left.equal(right, maps.Clone(seen))
 }

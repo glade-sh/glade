@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/glade-sh/glade/internal/flagparse"
 	"io"
-	"io/fs"
 	"net"
 	"net/http"
 	"net/url"
@@ -25,7 +24,6 @@ import (
 	"github.com/glade-sh/glade/internal/playground"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/server"
-	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -42,6 +40,7 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 	}
 	addr := "127.0.0.1:8080"
 	publicDemo := false
+	noJobs := false
 	dbPath := ""
 	root := "."
 	projectProvided := false
@@ -61,6 +60,8 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 			continue
 		}
 		switch args[i] {
+		case "--no-jobs":
+			noJobs = true
 		case "--allow-public-demo":
 			publicDemo = true
 		case "--addr":
@@ -119,21 +120,44 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 		renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
 		return err
 	}
-	var org storage.OrgState
-	var handler http.Handler
+	indexing := sync.OnceFunc(func() {
+		renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "server", Label: "Indexing symbols", Current: 2, Total: 3})
+	})
+	configure := func(srv *server.Server) error {
+		srv.PublicDemo = publicDemo
+		if limitMode != "" {
+			srv.LimitMode = limitMode
+		}
+		srv.LimitProfile = limitProfile
+		if limitCapsSet {
+			srv.LimitCaps = limitCaps
+		}
+		indexing()
+		indexRoot := root
+		if dbPath != "" && srv.Source.Project.Root != "" {
+			indexRoot = srv.Source.Project.Root
+		}
+		if index, err := loadIndex(indexRoot); err == nil {
+			srv.SetProjectIndex(index)
+		} else if projectProvided {
+			return err
+		}
+		return nil
+	}
+	var handler interface {
+		http.Handler
+		Close() error
+	}
 	if dbPath != "" {
-		store, loaded, err := openDBStore(w, dbPath, root)
+		handler, err = server.NewRestartingServer(func() (*server.Server, error) {
+			return startDBServer(w, dbPath, root, configure)
+		})
 		if err != nil {
 			renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
 			return err
 		}
-		defer func() { runErr = errors.Join(runErr, store.Close()) }()
-		org = loaded
-		source, _ := serverSourceMetadata(root)
-		handler = server.NewWithStoreAndSource(&org, store, source)
 	} else {
-		var err error
-		org, err = orgForProject(root)
+		org, err := orgForProject(root)
 		if err != nil {
 			var rejected *apextest.PersonRecordTypeReferenceError
 			var parentMissing *apextest.RecordTypeParentObjectError
@@ -144,32 +168,14 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 			org = storageBaseline()
 		}
 		source, _ := serverSourceMetadata(root)
-		handler = server.NewWithSource(&org, source)
-	}
-	if srv, ok := handler.(*server.Server); ok {
-		srv.PublicDemo = publicDemo
-		defer func() { runErr = errors.Join(runErr, srv.Close()) }()
-	}
-	if limitMode != "" {
-		if srv, ok := handler.(*server.Server); ok {
-			srv.LimitMode = limitMode
-		}
-	}
-	if srv, ok := handler.(*server.Server); ok {
-		srv.LimitProfile = limitProfile
-		if limitCapsSet {
-			srv.LimitCaps = limitCaps
-		}
-	}
-	if srv, ok := handler.(*server.Server); ok {
-		renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "server", Label: "Indexing symbols", Current: 2, Total: 3})
-		if index, err := loadIndex(root); err == nil {
-			srv.SetProjectIndex(index)
-		} else if projectProvided {
+		srv := server.NewWithSource(&org, source)
+		if err := configure(srv); err != nil {
 			renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
-			return err
+			return errors.Join(err, srv.Close())
 		}
+		handler = srv
 	}
+	defer func() { runErr = errors.Join(runErr, handler.Close()) }()
 	if err := validateServerBindAllowed(addr); err != nil {
 		renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
 		return err
@@ -229,7 +235,53 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 			fmt.Fprintln(w, "WARNING  Server is network-reachable. Requests require the configured capability or a server-issued token.")
 		}
 	}
+	if db, ok := handler.(*server.RestartingServer); ok {
+		defer startLocalJobs(w, db, noJobs)()
+	}
 	return serveHTTPWithListener(ctx, listener, server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, authorities...))
+}
+
+func startLocalJobs(w io.Writer, h *server.RestartingServer, disabled bool) func() {
+	n, available := h.LocalJobStatus()
+	switch {
+	case disabled:
+		fmt.Fprintf(w, "%d delayed jobs wait in this database. This worker is off (--no-jobs).\n", n)
+		return func() {}
+	case !available:
+		fmt.Fprintf(w, "%d delayed jobs wait in this database. The bound project is unavailable.\n", n)
+	case n == 1:
+		fmt.Fprintln(w, "1 delayed job waits in this database and runs here.")
+	default:
+		fmt.Fprintf(w, "%d delayed jobs wait in this database and run here.\n", n)
+	}
+	return h.StartLocalJobs()
+}
+
+// startDBServer opens the database of a project and creates its server.
+func startDBServer(w io.Writer, dbPath, root string, configure func(*server.Server) error) (*server.Server, error) {
+	store, org, err := openDBStore(w, dbPath, root)
+	if err != nil {
+		return nil, err
+	}
+	binding, bound, err := store.ProjectBinding()
+	if err != nil {
+		return nil, errors.Join(err, store.Close())
+	}
+	if bound && binding.ProjectRoot != "" {
+		root = binding.ProjectRoot
+	}
+	source, _ := serverSourceMetadata(root)
+	srv := server.NewWithStoreAndSource(&org, store, source)
+	srv.OnClose = store.Close
+	if err := configure(srv); err != nil {
+		return nil, errors.Join(err, srv.Close())
+	}
+	if srv.Index == nil || bound && !sameCleanPath(srv.Index.Project.Root, root) {
+		if idx, err := loadIndex(root); err == nil {
+			srv.SetProjectIndex(idx)
+		}
+	}
+	return srv, nil
 }
 
 func publicDemoRequestAddr(boundAddr string) string {
@@ -1034,13 +1086,14 @@ func resetPlaygroundState(dataRoot, workspaceID, dbPath string) error {
 		return err
 	}
 	defer root.Close()
+	var workspace *os.Root
 	workspaces, err := openVerifiedPlaygroundDirectory(root, "workspaces")
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	if err == nil {
 		defer workspaces.Close()
-		workspace, err := openVerifiedPlaygroundDirectory(workspaces, id)
+		workspace, err = openVerifiedPlaygroundDirectory(workspaces, id)
 		if errors.Is(err, os.ErrNotExist) {
 			workspace = nil
 		} else if err != nil {
@@ -1048,26 +1101,10 @@ func resetPlaygroundState(dataRoot, workspaceID, dbPath string) error {
 		}
 		if workspace != nil {
 			defer workspace.Close()
-			entries, err := fs.ReadDir(workspace.FS(), ".")
-			if err != nil {
-				return err
-			}
-			for _, entry := range entries {
-				if err := workspace.RemoveAll(entry.Name()); err != nil {
-					return err
-				}
-			}
 		}
 	}
-	if err := root.RemoveAll("cache"); err != nil {
-		return err
-	}
-	if dbPath != "" {
-		if err := os.Remove(dbPath); err != nil && !errors.Is(err, os.ErrNotExist) {
-			return err
-		}
-	}
-	return nil
+	db := sqliteResetFile(dbPath)
+	return playground.ClearScratch(root, workspace, db)
 }
 
 func openVerifiedPlaygroundDirectory(parent *os.Root, name string) (*os.Root, error) {

@@ -29,6 +29,9 @@ func (e *Engine) evaluateFlowDecisionFormula(expression string, source storage.R
 		if frame == nil {
 			return formulaValue{}, false, false
 		}
+		if value, handled, ok := frame.apexFormulaReference(reference); handled {
+			return value, true, ok
+		}
 		if !nested {
 			// An interview variable is declared in the frame; a record field of
 			// the triggering source never is, so the two cannot be confused.

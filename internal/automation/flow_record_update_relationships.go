@@ -60,6 +60,7 @@ func flowProjectRelationshipDefinitions(p project.Project, schemas *projectSchem
 	if err != nil {
 		return nil
 	}
+	org := newProjectOrg(p)
 	definitions := make(map[string]storage.ObjectDefinition)
 	personAccounts := false
 	for _, feature := range project.EffectiveOrgShapeFeatures(p) {
@@ -69,7 +70,7 @@ func flowProjectRelationshipDefinitions(p project.Project, schemas *projectSchem
 		}
 	}
 	for name, describe := range sobject.BuildDescribeRegistry(s).Objects {
-		definition := sobject.ToObjectDefinition(describe)
+		definition := org.WithDeclaredPrefixes(sobject.ToObjectDefinition(describe))
 		if personAccounts && strings.EqualFold(name, "Account") {
 			if definition.Metadata == nil {
 				definition.Metadata = make(map[string]string)
@@ -79,4 +80,13 @@ func flowProjectRelationshipDefinitions(p project.Project, schemas *projectSchem
 		definitions[name] = definition
 	}
 	return definitions
+}
+
+// newProjectOrg is an empty org that knows the namespaces the project declares.
+func newProjectOrg(p project.Project) storage.OrgState {
+	org := storage.NewOrgState()
+	org.Namespace = p.Namespace
+	org.SetSourceNamespaces(p.SourceNamespaces)
+	org.Metadata.DeclaredPackages = p.DeclaredPackageNamespaces()
+	return org
 }

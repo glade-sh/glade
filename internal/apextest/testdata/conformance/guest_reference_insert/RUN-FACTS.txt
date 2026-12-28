@@ -1,0 +1,31 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs with Communities.
+Saved @IsTest methods at APIs 50.0, 62.0, 67.0 and 68.0. The capture
+driver deployed a copy per API and read the class versions back. Both
+orgs were deleted and deletion verified. An inactive Site in preliminary
+runs could not supply an active runAs user. Those runs are excluded.
+
+Before deploying the Site, deploy only OtherUserTest. Run its five
+methods, then deploy the active Visualforce Site and the objects and run
+the methods again. The unordered query selected Standard before deployment
+in both orgs. After deployment it selected AutomatedProcess in one org and
+Standard in the other. These are observations, not an ordering guarantee.
+
+ReferenceInsertTest runs as the Site guest, a Customer Community user or
+a Standard User. Foreign means inserted by the administrator. Own means
+created inside runAs, which does not prove ownership. OwnedParentTest
+is a separate control deployed in both orgs before teardown. It sets
+OwnerId explicitly as the administrator. A PARENT outcome means setup
+failed before the child operation. Both orgs gave identical DML answers.
+
+Shelf is ReadWrite inside and Private outside. Open is ReadWrite for
+both. Closed is Private for both. Account uses the org defaults.
+Seen counts parent rows with sharing. Each operation reports six answers
+in order, statement then Database with allOrNone false for omitted,
+with and without sharing. Empty omits the lookup. Contact uses AccountId.
+Update first inserts a blank item. A setup prefix reports that insert's
+failure. No added grants. At 67.0 and 68.0 even empty custom inserts
+hit permission checks, so those errors do not prove a sharing rule.
+
+org.tsv contains the assertion payloads by method, stage, run and class
+API. The five OtherUserTest methods report only UserType. Class suffixes
+used to deploy the four versions together are omitted.

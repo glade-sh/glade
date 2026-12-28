@@ -5,4 +5,4 @@ first componentFailures.problem as a JSON string. The .js declares string fields
 Rows d* were captured 2026-12-23 UTC the same way on two more orgs, also deleted and verified gone (120 and 21 bundles).
 Four of those bundles are not in the table: an object with a shorthand property ({{a}} and {({a})}) fails at 67.0 and 68.0 with
 "[Line: 8, Col: 8] LWC1002: Error in module resolution: <bundle>.html (8:8): Error when using sourcemap for reporting an error:
-Can't resolve original location of error."; Glade does not report that error yet.
+Can't resolve original location of error."; Glade reports it (TestTemplateShorthandNativeConformance).

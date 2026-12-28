@@ -1,0 +1,5 @@
+capture: 2026-12-27 UTC
+apis: 50.0 62.0 67.0 68.0
+route: saved ReferenceInventory test class, Developer edition, no extra metadata
+orgs: two fresh scratch orgs, deleted and verified. All 48 methods per API agreed.
+outcome: object and sorted names of fields with nonempty getReferenceTo(). Expanded the abbreviations in ReferenceInventory.cls. A dash means no such field. APIs with identical lists share a row. Grouping the methods by their number modulo eight reproduces all 32 counts in describe_reference_targets/org.tsv at these APIs.

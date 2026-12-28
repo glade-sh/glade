@@ -77,11 +77,9 @@ func (vm *VM) convertLeadOne(convert Value, result *Result) (Value, error) {
 	// Conversion changes read-only Lead fields internally, but still exposes the
 	// update transition to Apex triggers. Preserve the old row before any writes.
 	var oldLead storage.Record
-	var triggerBackup *storage.OrgState
-	if len(vm.triggersForOperation("Lead", triggerTimingAfter, "update")) != 0 {
+	hasAfterTrigger := len(vm.triggersForOperation("Lead", triggerTimingAfter, "update")) != 0
+	if hasAfterTrigger {
 		oldLead = lead.Clone()
-		backup := snapshotRuntimeOrgState(vm.Org)
-		triggerBackup = &backup
 	}
 	accountID, err := vm.convertLeadAccountID(convert, lead, result)
 	if err != nil {
@@ -122,14 +120,12 @@ func (vm *VM) convertLeadOne(convert Value, result *Result) (Value, error) {
 	}
 	updatedLeadState.PutRecord(storedLeadID, updatedLead)
 	vm.Org.Objects["Lead"] = updatedLeadState
-	if triggerBackup != nil {
+	if hasAfterTrigger {
 		failures, triggerErr := vm.runTriggers(triggerTimingAfter, "update", []storage.Record{updatedLead}, []storage.Record{oldLead}, result)
 		if triggerErr != nil {
-			vm.Org.Replace(*triggerBackup)
 			return Null, dmlExceptionFromTriggerError("convertLead", triggerErr)
 		}
 		if hasDMLFailures(failures) {
-			vm.Org.Replace(*triggerBackup)
 			// Lead conversion reports the first trigger error as a Lead
 			// validation error without field names (API 65 native capture).
 			first := dmlResultErrors(failures[0])[0]

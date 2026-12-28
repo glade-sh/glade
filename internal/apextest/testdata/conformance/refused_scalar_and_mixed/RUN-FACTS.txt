@@ -1,0 +1,32 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T13:18:11Z, 2026-12-26T13:19:39Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components. Record IDs and error references are redacted.
+
+one
+started: 2026-12-26T13:18:11Z
+finished: 2026-12-26T13:22:24Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 99680fb313d8f9ce
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 8; deferred from rename: 0
+
+two
+started: 2026-12-26T13:19:39Z
+finished: 2026-12-26T13:23:03Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 99680fb313d8f9ce
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 8; deferred from rename: 0
+
+Counters in order: DML statements/rows, SOQL queries/rows, email, queueable, future, SOSL, callouts. Offer is an upsert without a summary. Entry rolls up to Parent and then Grand. Separate writes create an Account, a sibling entry, a test mail or a queueable marker. B/A before/after, I/U insert/update. For mixed updates the first Account after can refuse once. A guarded parent after inserts a nested entry partially. Grand can reject any increase. Price probes use a standard price book, no line trigger or declared Opportunity summary, and an Opportunity before trigger rejecting amount 5. Flags are result, ID present and created where applicable.
+ObserveFields assigned to the running user for custom fields. Summaries and formulas read only.
+Only AttemptProbe contains test methods. A helper also appeared as a test selector and returned no results. Those empty invocations remain in the private run logs and are excluded from the rows.

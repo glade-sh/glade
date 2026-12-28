@@ -3,6 +3,7 @@ package apexast
 import "github.com/glade-sh/glade/internal/diagnostic"
 
 type File struct {
+	trigger      *TriggerSource
 	Path         string                  `json:"path"`
 	Kind         FileKind                `json:"kind"`
 	Declarations []Declaration           `json:"declarations"`

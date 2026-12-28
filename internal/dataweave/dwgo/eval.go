@@ -142,11 +142,12 @@ func evalIsObject(v value) bool { return v.kind == "map" || v.kind == "object" }
 
 func (e *evaluator) programScope(p *program, inputs map[string]value) (*evalScope, error) {
 	base := &evalScope{bindings: make(map[string]*evalBinding)}
+	var imports importScope
 	for _, imp := range p.imports {
 		if err := e.tick(); err != nil {
 			return nil, err
 		}
-		if err := e.addImport(base, imp); err != nil {
+		if err := e.addImport(base, &imports, imp); err != nil {
 			return nil, err
 		}
 	}
@@ -212,30 +213,39 @@ func (e *evaluator) module(name string) (*evalScope, error) {
 	return scope, nil
 }
 
-func (e *evaluator) addImport(scope *evalScope, imp importDecl) error {
-	moduleName, name, alias := imp.module, imp.name, imp.alias
-	last := moduleName
-	if separator := strings.LastIndex(moduleName, "::"); separator >= 0 {
-		last = moduleName[separator+2:]
+func (imp importDecl) bindingName() string {
+	if imp.alias != "" {
+		return imp.alias
 	}
-	if alias == "" {
-		alias = name
-		if name == "" {
-			alias = last
-		}
+	if imp.name != "" {
+		return imp.name
 	}
+	if n := strings.LastIndex(imp.module, "::"); n >= 0 {
+		return imp.module[n+2:]
+	}
+	return imp.module
+}
+
+func (e *evaluator) addImport(scope *evalScope, imports *importScope, imp importDecl) error {
+	moduleName, name, alias := imp.module, imp.name, imp.bindingName()
 	if isStandardModule(moduleName) {
 		switch name {
 		case "":
 			scope.bindings[alias+"::"] = &evalBinding{value: evalText(moduleName)}
 		case "*":
+			imports.wildcards = append(imports.wildcards, moduleName)
 			scope.bindings["*"+moduleName] = &evalBinding{value: evalText(moduleName)}
 		default:
 			v, ok := e.standard(moduleName, name)
 			if !ok {
+				if slices.Contains(projectBuiltinModules, moduleName) && moduleName != projectRuntimeModule && moduleName != projectStringsModule && moduleName != cryptoModule && moduleName != urlModule {
+					return gapf("unsupported export %s::%s", moduleName, name)
+				}
 				return fmt.Errorf("module %s has no export %s", moduleName, name)
 			}
-			scope.bindings[alias] = &evalBinding{value: v}
+			if imports.claim(imp) {
+				scope.bindings[alias] = &evalBinding{value: v}
+			}
 		}
 		return nil
 	}
@@ -252,6 +262,8 @@ func (e *evaluator) addImport(scope *evalScope, imp importDecl) error {
 			key := exported
 			if name == "" {
 				key = alias + "::" + exported
+			} else if !imports.claim(importDecl{module: moduleName, name: exported}) {
+				continue
 			}
 			scope.bindings[key] = binding
 		}
@@ -260,7 +272,9 @@ func (e *evaluator) addImport(scope *evalScope, imp importDecl) error {
 		if binding == nil {
 			return fmt.Errorf("module %s has no export %s", moduleName, name)
 		}
-		scope.bindings[alias] = binding
+		if imports.claim(imp) {
+			scope.bindings[alias] = binding
+		}
 	}
 	return nil
 }
@@ -272,6 +286,9 @@ func isStandardModule(name string) bool {
 }
 
 func (e *evaluator) standard(module, name string) (value, bool) {
+	if builtin, ok := e.treeBuiltin(module, name); ok {
+		return builtin, true
+	}
 	if builtin, ok := e.infixBuiltin(module, name); ok {
 		return builtin, true
 	}
@@ -358,6 +375,9 @@ func (e *evaluator) lookup(scope *evalScope, name string) (field, error) {
 			return field{value: v}, nil
 		}
 	} else {
+		if _, known := projectBuiltinRegistry[typesModule]["is"+name+"Type"]; known {
+			return field{value: value{kind: "type", text: name}}, nil
+		}
 		if v, ok := e.standard("dw::Core", name); ok {
 			return field{value: v}, nil
 		}

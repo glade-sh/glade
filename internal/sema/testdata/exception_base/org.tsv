@@ -1,0 +1,21 @@
+id	api	compiled	outcome
+WriteBaseBoth	50.0	false	WriteBaseBoth: Method is not visible: void System.ApexBaseException.<init>(String, Exception)
+WriteBaseBoth	62.0	false	WriteBaseBoth: Method is not visible: void System.ApexBaseException.<init>(String, Exception)
+WriteBaseBoth	67.0	false	WriteBaseBoth: Method is not visible: void System.ApexBaseException.<init>(String, Exception)
+WriteBaseBoth	68.0	false	WriteBaseBoth: Method is not visible: void System.ApexBaseException.<init>(String, Exception)
+WriteBaseEmpty	50.0	false	WriteBaseEmpty: Method is not visible: void System.ApexBaseException.<init>()
+WriteBaseEmpty	62.0	false	WriteBaseEmpty: Method is not visible: void System.ApexBaseException.<init>()
+WriteBaseEmpty	67.0	false	WriteBaseEmpty: Method is not visible: void System.ApexBaseException.<init>()
+WriteBaseEmpty	68.0	false	WriteBaseEmpty: Method is not visible: void System.ApexBaseException.<init>()
+WriteBaseNull	50.0	false	WriteBaseNull: Ambiguous method signature: void <init>(NULL)
+WriteBaseNull	62.0	false	WriteBaseNull: Ambiguous method signature: void <init>(NULL)
+WriteBaseNull	67.0	false	WriteBaseNull: Ambiguous method signature: void <init>(NULL)
+WriteBaseNull	68.0	false	WriteBaseNull: Ambiguous method signature: void <init>(NULL)
+WriteBaseString	50.0	false	WriteBaseString: Method is not visible: void System.ApexBaseException.<init>(String)
+WriteBaseString	62.0	false	WriteBaseString: Method is not visible: void System.ApexBaseException.<init>(String)
+WriteBaseString	67.0	false	WriteBaseString: Method is not visible: void System.ApexBaseException.<init>(String)
+WriteBaseString	68.0	false	WriteBaseString: Method is not visible: void System.ApexBaseException.<init>(String)
+WriteUserParent	50.0	true	class deployed
+WriteUserParent	62.0	true	class deployed
+WriteUserParent	67.0	true	class deployed
+WriteUserParent	68.0	true	class deployed

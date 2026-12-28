@@ -175,11 +175,16 @@ func builtinSqrt(args []value) (value, error) {
 		return value{}, err
 	}
 	if n.Sign() < 0 {
-		return value{}, fmt.Errorf("sqrt expects a nonnegative Number")
+		return value{}, gapf("unsettled non-finite result for sqrt")
 	}
 	num, den := new(big.Int).Sqrt(n.Num()), new(big.Int).Sqrt(n.Denom())
 	if new(big.Int).Mul(num, num).Cmp(n.Num()) == 0 && new(big.Int).Mul(den, den).Cmp(n.Denom()) == 0 {
 		return evalFromNumber(new(big.Rat).SetFrac(num, den))
+	}
+	// Core prints the shortest decimal for the floating-point root.
+	// Keep the existing fallback outside the floating-point range.
+	if x, _ := n.Float64(); x != 0 && !math.IsInf(x, 0) {
+		return value{kind: "decimal", text: strconv.FormatFloat(math.Sqrt(x), 'g', -1, 64)}, nil
 	}
 	root := new(big.Float).SetPrec(160).SetRat(n)
 	approx, _ := root.Sqrt(root).Rat(nil)

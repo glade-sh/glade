@@ -1,0 +1,61 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+SaveOrderTest.assignment	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\none: U1 dml 2 marked 1\ntwo: U2 dml 2 marked 2\nmany: U151 dml 2 marked 151	50.0	50.0
+SaveOrderTest.firstChunk	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nfirst: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	50.0	50.0
+SaveOrderTest.mixed	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nmixed: ok ok U2U2 visited 2	50.0	50.0
+SaveOrderTest.overlap	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\noverlap: ok ok U2U2 visited 2	50.0	50.0
+SaveOrderTest.pairedNotices	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\npair: created 2 marked 2	50.0	50.0
+SaveOrderTest.repeated	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nsame: U1 final A\ndifferent: U1U1 final B\nrepeat: U1U1 final B\nlast: U1U1 final B	50.0	50.0
+SaveOrderTest.secondChunk	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nlast: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	50.0	50.0
+SaveOrderTest.singleNotice	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nsingle: created 1 marked 1	50.0	50.0
+SaveOrderTest.twoChunks	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nboth: ok ok visited 201 changed 2	50.0	50.0
+SaveOrderTest.validation	50.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nleft: STRING_TOO_LONG ok null/ok\nright: ok STRING_TOO_LONG ok/null\nlimit: ok ok short/ok	50.0	50.0
+SaveOrderTest.assignment	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\none: U1 dml 2 marked 1\ntwo: U2 dml 2 marked 2\nmany: U151 dml 2 marked 151	62.0	62.0
+SaveOrderTest.firstChunk	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nfirst: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	62.0	62.0
+SaveOrderTest.mixed	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nmixed: ok ok U2U2 visited 2	62.0	62.0
+SaveOrderTest.overlap	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\noverlap: ok ok U2U2 visited 2	62.0	62.0
+SaveOrderTest.pairedNotices	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\npair: created 2 marked 2	62.0	62.0
+SaveOrderTest.repeated	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nsame: U1 final A\ndifferent: U1U1 final B\nrepeat: U1U1 final B\nlast: U1U1 final B	62.0	62.0
+SaveOrderTest.secondChunk	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nlast: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	62.0	62.0
+SaveOrderTest.singleNotice	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nsingle: created 1 marked 1	62.0	62.0
+SaveOrderTest.twoChunks	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nboth: ok ok visited 201 changed 2	62.0	62.0
+SaveOrderTest.validation	62.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nleft: STRING_TOO_LONG ok null/ok\nright: ok STRING_TOO_LONG ok/null\nlimit: ok ok short/ok	62.0	62.0
+SaveOrderTest.assignment	67.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\none: U1 dml 2 marked 1\ntwo: U2 dml 2 marked 2\nmany: U151 dml 2 marked 151	67.0	67.0
+SaveOrderTest.firstChunk	67.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nfirst: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	67.0	67.0
+SaveOrderTest.mixed	67.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nmixed: ok ok U2U2 visited 2	67.0	67.0
+SaveOrderTest.overlap	67.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\noverlap: ok ok U2U2 visited 2	67.0	67.0
+SaveOrderTest.pairedNotices	67.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\npair: created 2 marked 2	67.0	67.0
+SaveOrderTest.repeated	67.0	istest	true	Failed	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	67.0
+SaveOrderTest.secondChunk	67.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nlast: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	67.0	67.0
+SaveOrderTest.singleNotice	67.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nsingle: created 1 marked 1	67.0	67.0
+SaveOrderTest.twoChunks	67.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nboth: ok ok visited 201 changed 2	67.0	67.0
+SaveOrderTest.validation	67.0	istest	true	Failed	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	67.0
+SaveOrderTest.assignment	68.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\none: U1 dml 2 marked 1\ntwo: U2 dml 2 marked 2\nmany: U151 dml 2 marked 151	68.0	68.0
+SaveOrderTest.firstChunk	68.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nfirst: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	68.0	68.0
+SaveOrderTest.mixed	68.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nmixed: ok ok U2U2 visited 2	68.0	68.0
+SaveOrderTest.overlap	68.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\noverlap: ok ok U2U2 visited 2	68.0	68.0
+SaveOrderTest.pairedNotices	68.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\npair: created 2 marked 2	68.0	68.0
+SaveOrderTest.repeated	68.0	istest	true	Failed	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	68.0
+SaveOrderTest.secondChunk	68.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nlast: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	68.0	68.0
+SaveOrderTest.singleNotice	68.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nsingle: created 1 marked 1	68.0	68.0
+SaveOrderTest.twoChunks	68.0	istest	true	Failed	System.AssertException: Assertion Failed: ROWS\nboth: ok ok visited 201 changed 2	68.0	68.0
+SaveOrderTest.validation	68.0	istest	true	Failed	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	68.0
+mixed	50.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nmixed: ok ok U2U2 visited 2	50.0	50.0
+mixed	62.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nmixed: ok ok U2U2 visited 2	62.0	62.0
+mixed	67.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nmixed: ok ok U2U2 visited 2	67.0	67.0
+mixed	68.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nmixed: ok ok U2U2 visited 2	68.0	68.0
+second	50.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nsecond: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	50.0	50.0
+second	62.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nsecond: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	62.0	62.0
+second	67.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nsecond: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	67.0	67.0
+second	68.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nsecond: FIELD_CUSTOM_VALIDATION_EXCEPTION FIELD_CUSTOM_VALIDATION_EXCEPTION visited 0 changed 0	68.0	68.0
+validation	50.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nvalidation: ok STRING_TOO_LONG ok/null	50.0	50.0
+validation	62.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nvalidation: ok STRING_TOO_LONG ok/null	62.0	62.0
+validation	67.0	anonymous	True	False	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	67.0
+validation	68.0	anonymous	True	False	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	68.0
+assignment	50.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nassignment: U151 dml 2 marked 151	50.0	50.0
+assignment	62.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nassignment: U151 dml 2 marked 151	62.0	62.0
+assignment	67.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nassignment: U151 dml 2 marked 151	67.0	67.0
+assignment	68.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nassignment: U151 dml 2 marked 151	68.0	68.0
+repeated	50.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nrepeated: U1U1 final B	50.0	50.0
+repeated	62.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nrepeated: U1U1 final B	62.0	62.0
+repeated	67.0	anonymous	True	False	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	67.0
+repeated	68.0	anonymous	True	False	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	68.0

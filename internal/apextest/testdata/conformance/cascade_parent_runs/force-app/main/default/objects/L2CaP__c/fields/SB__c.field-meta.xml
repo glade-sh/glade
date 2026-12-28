@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>SB__c</fullName><label>SB</label><summarizedField>L2CaB__c.Amount__c</summarizedField><summaryForeignKey>L2CaB__c.F3__c</summaryForeignKey><summaryOperation>sum</summaryOperation><type>Summary</type></CustomField>

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -37,15 +39,31 @@ func TestTemplateExpressionErrorsNativeConformance(t *testing.T) {
 		}
 		rows[i] = [5]string{fields[0], fields[1], template, fields[3], problem}
 	}
-	results := compileConformanceBatch(t, "68.0", len(rows), func(root string, index int) {
-		row := rows[index]
+	write := func(root string, row [5]string) {
 		name := row[0]
 		target := filepath.Join(root, "force-app", "main", "default", "lwc", name, name)
 		class := strings.ToUpper(name[:1]) + name[1:]
 		writeCompileFixtureFile(t, target+".js", "import { LightningElement } from 'lwc';\nexport default class "+class+" extends LightningElement {\n    a = 'a';\n    b = 'b';\n    flag = true;\n    fmt(s) { return s; }\n}\n")
 		writeCompileFixtureFile(t, target+".html", row[2]+"\n")
 		writeCompileFixtureFile(t, target+".js-meta.xml", `<?xml version="1.0" encoding="UTF-8"?><LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+row[1]+`</apiVersion><isExposed>false</isExposed></LightningComponentBundle>`)
-	})
+	}
+	results := compileConformanceBatch(t, "68.0", len(rows), func(root string, index int) { write(root, rows[index]) })
+	// Salesforce deployed each row alone. One row of each version and
+	// diagnostic code is compiled alone too and answers as it did in the batch.
+	compiled := map[string]bool{}
+	code := regexp.MustCompile(`LWC[0-9]+: [^.{]*`)
+	for index, row := range rows {
+		key := row[1] + " " + row[3] + " " + code.FindString(row[4])
+		if compiled[key] {
+			continue
+		}
+		compiled[key] = true
+		alone := compileConformanceBatch(t, "68.0", 1, func(root string, _ int) { write(root, row) })[0]
+		batch := results[index]
+		if (alone.Err == nil) != (batch.Err == nil) || !slices.Equal(alone.DeploymentDiagnostics, batch.DeploymentDiagnostics) {
+			t.Errorf("%s/%s alone %q; in the batch %q", row[0], row[1], alone.DeploymentDiagnostics, batch.DeploymentDiagnostics)
+		}
+	}
 	for index, row := range rows {
 		result := results[index]
 		t.Run(fmt.Sprintf("%s/%s", row[0], row[1]), func(t *testing.T) {

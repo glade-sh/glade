@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <interviewLabel>MakeRows</interviewLabel><label>MakeRows</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates><name>Make</name><label>Make</label><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Done</targetReference></connector><inputReference>chosen</inputReference></recordCreates>
+    <assignments><name>Done</name><label>Done</label><locationX>0</locationX><locationY>0</locationY><assignmentItems><assignToReference>seen</assignToReference><operator>Assign</operator><value><stringValue>done</stringValue></value></assignmentItems></assignments>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Make</targetReference></connector></start>
+    <status>Active</status>
+<variables><name>chosen</name><dataType>SObject</dataType><isCollection>true</isCollection><isInput>true</isInput><isOutput>true</isOutput><objectType>Account</objectType></variables><variables><name>seen</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>true</isOutput></variables>
+</Flow>

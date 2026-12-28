@@ -1,0 +1,9 @@
+UserRecordAccess in a saved test, 2026-12-26.
+Two Developer scratch orgs, capture-v7, class versions verified after deploy.
+APIs 50.0, 62.0, 67.0 and 68.0. Both runs agreed. Both orgs verified deleted.
+The intentional assertion compares the administrator asking for a target
+with that target asking for itself. Targets in order are owner, role superior,
+group member and unrelated user. All have read, create and edit.
+The four private records have no share, a manual group read share, an owner
+rule granting group read and an owner rule granting group edit, in that order.
+Bits are read, edit, delete, transfer and all, followed by MaxAccessLevel.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <interviewLabel>SharedRelay</interviewLabel>
+    <label>SharedRelay</label>
+    <processType>AutoLaunchedFlow</processType>
+    <runInMode>SystemModeWithSharing</runInMode>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Delegate</targetReference></connector></start>
+    <status>Active</status>
+    <subflows><name>Delegate</name><label>Delegate</label><locationX>0</locationX><locationY>0</locationY><flowName>TryUpdate</flowName><inputAssignments><name>needle</name><value><elementReference>needle</elementReference></value></inputAssignments><outputAssignments><assignToReference>detail</assignToReference><name>detail</name></outputAssignments></subflows>
+    <variables><name>needle</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput></variables>
+    <variables><name>detail</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>true</isOutput></variables>
+</Flow>

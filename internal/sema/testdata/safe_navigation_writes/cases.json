@@ -1,0 +1,234 @@
+{
+  "s_hninc": [
+    "SnHninc.cls",
+    "public class SnHninc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.h.n++;\n return 'OUT:' + x.h.n; } }\n"
+  ],
+  "a_hninc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.h.n++;\nSystem.assert(false, 'OUT:' + x.h.n);\n"
+  ],
+  "s_ninc": [
+    "SnNinc.cls",
+    "public class SnNinc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.n++;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_ninc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.n++;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_preinc": [
+    "SnPreinc.cls",
+    "public class SnPreinc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n ++x?.n;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_preinc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n++x?.n;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_hsafe": [
+    "SnHsafe.cls",
+    "public class SnHsafe { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x.h?.n++;\n return 'OUT:' + x.h.n; } }\n"
+  ],
+  "a_hsafe": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx.h?.n++;\nSystem.assert(false, 'OUT:' + x.h.n);\n"
+  ],
+  "s_dec": [
+    "SnDec.cls",
+    "public class SnDec { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.n--;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_dec": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.n--;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_asg": [
+    "SnAsg.cls",
+    "public class SnAsg { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.n = 5;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_asg": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.n = 5;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_hasg": [
+    "SnHasg.cls",
+    "public class SnHasg { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.h.n = 5;\n return 'OUT:' + x.h.n; } }\n"
+  ],
+  "a_hasg": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.h.n = 5;\nSystem.assert(false, 'OUT:' + x.h.n);\n"
+  ],
+  "s_hsafeasg": [
+    "SnHsafeasg.cls",
+    "public class SnHsafeasg { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x.h?.n = 5;\n return 'OUT:' + x.h.n; } }\n"
+  ],
+  "a_hsafeasg": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx.h?.n = 5;\nSystem.assert(false, 'OUT:' + x.h.n);\n"
+  ],
+  "s_cmp": [
+    "SnCmp.cls",
+    "public class SnCmp { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.n += 5;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_cmp": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.n += 5;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_hcmp": [
+    "SnHcmp.cls",
+    "public class SnHcmp { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.h.n += 5;\n return 'OUT:' + x.h.n; } }\n"
+  ],
+  "a_hcmp": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.h.n += 5;\nSystem.assert(false, 'OUT:' + x.h.n);\n"
+  ],
+  "s_scmp": [
+    "SnScmp.cls",
+    "public class SnScmp { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.s += 'b';\n return 'OUT:' + x.s; } }\n"
+  ],
+  "a_scmp": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.s += 'b';\nSystem.assert(false, 'OUT:' + x.s);\n"
+  ],
+  "s_soasg": [
+    "SnSoasg.cls",
+    "public class SnSoasg { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n a?.Name = 'x';\n return 'OUT:' + a.Name; } }\n"
+  ],
+  "a_soasg": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\na?.Name = 'x';\nSystem.assert(false, 'OUT:' + a.Name);\n"
+  ],
+  "s_sorel": [
+    "SnSorel.cls",
+    "public class SnSorel { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n c?.Account.Name = 'x';\n return 'OUT:' + c.Account.Name; } }\n"
+  ],
+  "a_sorel": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nc?.Account.Name = 'x';\nSystem.assert(false, 'OUT:' + c.Account.Name);\n"
+  ],
+  "s_sosaf": [
+    "SnSosaf.cls",
+    "public class SnSosaf { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n c.Account?.Name = 'x';\n return 'OUT:' + c.Account.Name; } }\n"
+  ],
+  "a_sosaf": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nc.Account?.Name = 'x';\nSystem.assert(false, 'OUT:' + c.Account.Name);\n"
+  ],
+  "s_soinc": [
+    "SnSoinc.cls",
+    "public class SnSoinc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n a?.NumberOfEmployees++;\n return 'OUT:' + a.NumberOfEmployees; } }\n"
+  ],
+  "a_soinc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\na?.NumberOfEmployees++;\nSystem.assert(false, 'OUT:' + a.NumberOfEmployees);\n"
+  ],
+  "s_sorinc": [
+    "SnSorinc.cls",
+    "public class SnSorinc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n c?.Account.NumberOfEmployees++;\n return 'OUT:' + c.Account.NumberOfEmployees; } }\n"
+  ],
+  "a_sorinc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nc?.Account.NumberOfEmployees++;\nSystem.assert(false, 'OUT:' + c.Account.NumberOfEmployees);\n"
+  ],
+  "s_socmp": [
+    "SnSocmp.cls",
+    "public class SnSocmp { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n a?.Name += 'x';\n return 'OUT:' + a.Name; } }\n"
+  ],
+  "a_socmp": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\na?.Name += 'x';\nSystem.assert(false, 'OUT:' + a.Name);\n"
+  ],
+  "s_lidx": [
+    "SnLidx.cls",
+    "public class SnLidx { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.l[0] = 5;\n return 'OUT:' + x.l[0]; } }\n"
+  ],
+  "a_lidx": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.l[0] = 5;\nSystem.assert(false, 'OUT:' + x.l[0]);\n"
+  ],
+  "s_lidxinc": [
+    "SnLidxinc.cls",
+    "public class SnLidxinc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.l[0]++;\n return 'OUT:' + x.l[0]; } }\n"
+  ],
+  "a_lidxinc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.l[0]++;\nSystem.assert(false, 'OUT:' + x.l[0]);\n"
+  ],
+  "s_lidxcmp": [
+    "SnLidxcmp.cls",
+    "public class SnLidxcmp { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.l[0] += 2;\n return 'OUT:' + x.l[0]; } }\n"
+  ],
+  "a_lidxcmp": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.l[0] += 2;\nSystem.assert(false, 'OUT:' + x.l[0]);\n"
+  ],
+  "s_getasg": [
+    "SnGetasg.cls",
+    "public class SnGetasg { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.get().n = 5;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_getasg": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.get().n = 5;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_getinc": [
+    "SnGetinc.cls",
+    "public class SnGetinc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x?.get().n++;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_getinc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx?.get().n++;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_xsasg": [
+    "SnXsasg.cls",
+    "public class SnXsasg { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n xs[0]?.n = 5;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_xsasg": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nxs[0]?.n = 5;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_xsinc": [
+    "SnXsinc.cls",
+    "public class SnXsinc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n xs[0]?.n++;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_xsinc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nxs[0]?.n++;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_val": [
+    "SnVal.cls",
+    "public class SnVal { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n Integer z = x?.h.n++;\n return 'OUT:' + x.h.n; } }\n"
+  ],
+  "a_val": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nInteger z = x?.h.n++;\nSystem.assert(false, 'OUT:' + x.h.n);\n"
+  ],
+  "s_valpl": [
+    "SnValpl.cls",
+    "public class SnValpl { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n Integer z = x?.n++;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_valpl": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nInteger z = x?.n++;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_ctlinc": [
+    "SnCtlinc.cls",
+    "public class SnCtlinc { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x.h.n++;\n return 'OUT:' + x.h.n; } }\n"
+  ],
+  "a_ctlinc": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx.h.n++;\nSystem.assert(false, 'OUT:' + x.h.n);\n"
+  ],
+  "s_ctlasg": [
+    "SnCtlasg.cls",
+    "public class SnCtlasg { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n x.get().n = 5;\n return 'OUT:' + x.n; } }\n"
+  ],
+  "a_ctlasg": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nx.get().n = 5;\nSystem.assert(false, 'OUT:' + x.n);\n"
+  ],
+  "s_ctlread": [
+    "SnCtlread.cls",
+    "public class SnCtlread { class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\n public static String f() { H x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\n Integer z = x?.h.n;\n return 'OUT:' + x.h.n; } }\n"
+  ],
+  "a_ctlread": [
+    "",
+    "class H { public Integer n = 1; public H h; public List<Integer> l = new List<Integer>{ 1 }; public String s = 'a'; public H get() { return this; } public Map<String, Integer> m = new Map<String, Integer>(); }\nH x = new H(); x.h = new H(); x.h.h = new H(); List<H> xs = new List<H>{ x }; Account a = new Account(Name = 'q', NumberOfEmployees = 1); Contact c = new Contact(Account = a);\nInteger z = x?.h.n;\nSystem.assert(false, 'OUT:' + x.h.n);\n"
+  ]
+}

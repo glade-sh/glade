@@ -301,6 +301,7 @@ func (vm *VM) findDuplicates(args []Value) (Value, error) {
 		records = append(records, record)
 	}
 	results := make([]Value, 0, len(records))
+	defer vm.beginRecordAccessPass()()
 	matcher := vm.newDuplicateMatcher()
 	for _, record := range records {
 		duplicates, err := vm.duplicateResultsForRecord(record, object, false, matcher)
@@ -346,6 +347,7 @@ func (vm *VM) findDuplicatesByIDs(args []Value) (Value, error) {
 		rows = append(rows, row)
 	}
 	results := make([]Value, 0, len(rows))
+	defer vm.beginRecordAccessPass()()
 	matcher := vm.newDuplicateMatcher()
 	for _, row := range rows {
 		var duplicates []Value
@@ -506,6 +508,8 @@ func (vm *VM) findDuplicateMatches(rule storage.DuplicateRule, record storage.Re
 	if leadScan {
 		defer vm.beginPartnerLeadReadPass()()
 	}
+	defer vm.beginRecordAccessPass()()
+	defer vm.beginCaseShareLookup()()
 	return scan.Find(vm.Org, rule, record, exclude, func(existing storage.Record) (bool, bool) {
 		if leadScan && vm.publicLeadReadOutsidePartnerPolicy(existing.Object, existing, "") {
 			return true, true
@@ -530,9 +534,9 @@ func (vm *VM) findDuplicateMatches(rule storage.DuplicateRule, record storage.Re
 			// A Contact with an Account follows its Account's sharing when its
 			// model is omitted (g2p_runas_filtered_query_visibility/org.tsv
 			// duplicateRows); an orphan Contact keeps the baseline.
-			visible = vm.userModeRestrictedRecordVisible(existing.Object, existing, userID, false, nil)
+			visible = vm.userModeRecordVisible(existing.Object, existing, userID)
 		} else if !visible {
-			visible = vm.userModeRestrictedRecordVisible(existing.Object, existing, userID, false, nil)
+			visible = vm.userModeRecordVisible(existing.Object, existing, userID)
 		}
 		if !bypass {
 			return visible, visible

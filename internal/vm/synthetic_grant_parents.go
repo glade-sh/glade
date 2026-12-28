@@ -20,7 +20,7 @@ func indexSyntheticGrantParents(org *storage.OrgState) syntheticGrantParents {
 			// Preserve that lookup even for conflicting spellings.
 			return nil
 		}
-		parentID := storageValueIDText(parent)
+		parentID := permissionParentKey(storageValueIDText(parent))
 		if parentID == "" {
 			continue
 		}
@@ -45,7 +45,7 @@ func indexSyntheticGrantParents(org *storage.OrgState) syntheticGrantParents {
 		if index[object] == nil {
 			index[object] = make(map[string]bool)
 		}
-		index[object][string(denied.Set)] = true
+		index[object][permissionParentKey(string(denied.Set))] = true
 	}
 	return index
 }
@@ -58,7 +58,7 @@ func (index syntheticGrantParents) mayMatch(object string, parents ...string) bo
 	}
 	candidates := index[strings.ToLower(object)]
 	for _, parent := range parents {
-		if candidates[parent] {
+		if candidates[permissionParentKey(parent)] {
 			return true
 		}
 	}

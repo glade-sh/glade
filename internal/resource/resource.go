@@ -12,7 +12,9 @@ import (
 	"unicode"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/dataweave/dwgo"
 	"github.com/glade-sh/glade/internal/namespaceremap"
+	"github.com/glade-sh/glade/internal/packageartifact"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -226,15 +228,16 @@ func loadProject(p project.Project, readMetadata func(string) ([]byte, error)) (
 		return storage.MetadataRegistry{}, err
 	}
 	registry.DataWeaveResources = scripts
+	resolveNamespace := p.SourceNamespaceResolver()
 	for _, path := range p.LabelFiles {
-		labels, err := loadLabels(p, path, p.Namespace)
+		labels, err := loadLabels(readMetadata, path, resolveNamespace(path, p.Namespace))
 		if err != nil {
 			return storage.MetadataRegistry{}, err
 		}
 		registry.Labels = append(registry.Labels, labels...)
 	}
 	for _, path := range p.TranslationFiles {
-		labels, err := loadTranslations(p, path, p.Namespace)
+		labels, err := loadTranslations(readMetadata, path, resolveNamespace(path, p.Namespace))
 		if err != nil {
 			return storage.MetadataRegistry{}, err
 		}
@@ -292,10 +295,11 @@ func loadProject(p project.Project, readMetadata func(string) ([]byte, error)) (
 		}
 		registry.MessageChannels = append(registry.MessageChannels, channel)
 	}
-	registry.ManagedLabelNamespaces = managedLabelNamespaces(p)
+	registry.ManagedLabelNamespaces = p.ManagedLabelNamespaces()
 	binding := p.PackageNamespaceBinding()
 	registry.PackageFieldsNarrow = binding.Narrow
 	registry.SourcelessPackageNamespaces = binding.Sourceless
+	registry.DeclaredPackages = p.DeclaredPackageNamespaces()
 	for _, path := range p.TabFiles {
 		tab, err := loadTab(p, path, p.Namespace)
 		if err != nil {
@@ -382,6 +386,19 @@ func applyProject(org *storage.OrgState, p project.Project, tolerant bool, metad
 	if err != nil {
 		return nil, err
 	}
+	if !tolerant {
+		var resources dwgo.ResourceSet
+		for _, script := range registry.DataWeaveResources {
+			if script.ContentPath != "" {
+				resources.Add(script.Namespace, script.Name, script.Content, script.APIVersion)
+			}
+		}
+		for _, script := range registry.DataWeaveResources {
+			if err := resources.Check(script.Namespace, script.Name); err != nil {
+				return nil, fmt.Errorf("deploy DataWeave resource %s: %w", script.Name, err)
+			}
+		}
+	}
 	registry.ToolingRecords = org.Metadata.ToolingRecords
 	org.Metadata = registry
 	ApplyHierarchyAccessObjects(org, p.HierarchyAccessObjects)
@@ -448,6 +465,25 @@ func ensureEmailServiceRunAsUser(org *storage.OrgState) {
 	storage.EnsureDeterministicPlatformData(org)
 }
 
+// RefreshProjectPackages gives a retained org the packages that its reloaded
+// project declares, so that a prefix means the same as after a fresh start.
+func RefreshProjectPackages(org *storage.OrgState, p project.Project) {
+	if org == nil || p.Root == "" {
+		return
+	}
+	binding := p.PackageNamespaceBinding()
+	org.Metadata.PackageFieldsNarrow = binding.Narrow
+	if !slices.Equal(org.Metadata.SourcelessPackageNamespaces, binding.Sourceless) {
+		org.Metadata.SourcelessPackageNamespaces = binding.Sourceless
+	}
+	var next storage.OrgState
+	next.SetSourceNamespaces(p.SourceNamespaces)
+	next.Metadata.DeclaredPackages = p.DeclaredPackageNamespaces()
+	if !org.SameSourceNamespaces(next) {
+		org.CopySourceNamespaces(next)
+	}
+}
+
 // ApplyHierarchyAccessObjects applies the explicit org-level hierarchy setting.
 // Hierarchy access is an org setting, not a CustomObject metadata field. Only
 // explicitly configured custom objects receive this grant; an absent setting
@@ -496,6 +532,23 @@ func LayoutMetadataFiles(p project.Project) []string {
 	return files
 }
 
+// LabelMetadataFiles lists the inputs read for local and dependency labels.
+func LabelMetadataFiles(p project.Project) []string {
+	files := append([]string(nil), p.LabelFiles...)
+	files = append(files, p.TranslationFiles...)
+	for _, dep := range p.ManagedPackageDependencies {
+		if dep.Status != "loaded" {
+			continue
+		}
+		if dep.ArtifactPath != "" {
+			files = append(files, dep.ArtifactPath)
+		} else if dep.Project != nil {
+			files = append(files, LabelMetadataFiles(*dep.Project)...)
+		}
+	}
+	return files
+}
+
 // StandardValueSetTranslationMetadataFiles includes loaded dependencies so
 // runtime metadata snapshots capture every value used by the resolver.
 func StandardValueSetTranslationMetadataFiles(p project.Project) []string {
@@ -529,6 +582,26 @@ func loadProjectWithDependencies(p project.Project, readMetadata func(string) ([
 		return storage.MetadataRegistry{}, err
 	}
 	for _, dep := range p.ManagedPackageDependencies {
+		if dep.Status == "loaded" && dep.ArtifactPath != "" {
+			artifact, err := packageartifact.ReadJSONWith(readMetadata, dep.ArtifactPath)
+			if err != nil {
+				return storage.MetadataRegistry{}, err
+			}
+			origin := artifactLabelOrigin + dep.ArtifactPath
+			for _, name := range artifact.LabelNames {
+				label, ok := artifact.LabelValues[name]
+				if !ok {
+					continue
+				}
+				local := storage.StripNamespaceToken(dep.Namespace, name)
+				registry.Labels = append(registry.Labels, storage.LabelMetadata{
+					Name: local, Namespace: dep.Namespace, Language: label.Language,
+					Value: strings.TrimFunc(label.Value, isCustomLabelValueSpace),
+					File:  origin,
+				})
+			}
+			continue
+		}
 		if dep.Status != "loaded" || dep.Project == nil {
 			continue
 		}
@@ -934,26 +1007,35 @@ func metadataNameFromPath(path string, suffixes ...string) string {
 	return strings.TrimSuffix(base, filepath.Ext(base))
 }
 
-func LookupLabel(registry storage.MetadataRegistry, namespace, name string) (string, bool) {
-	namespace = strings.TrimSpace(namespace)
-	name = strings.TrimSpace(name)
-	if namespace == "" {
-		for _, label := range registry.Labels {
-			if labelNameMatches(label.Name, name) {
-				return label.Value, true
-			}
-		}
-		return "", false
+// LabelMatches accepts both a separate owner and a qualified source name.
+func LabelMatches(label storage.LabelMetadata, owner, name string) bool {
+	if strings.EqualFold(label.Namespace, owner) && strings.EqualFold(label.Name, name) {
+		return true
 	}
-	for i := len(registry.Labels) - 1; i >= 0; i-- {
-		label := registry.Labels[i]
-		if !labelNameMatches(label.Name, name) {
-			continue
+	return owner != "" && (label.Namespace == "" || strings.EqualFold(label.Namespace, owner)) &&
+		strings.EqualFold(label.Name, owner+"__"+name)
+}
+
+func LookupLabel(registry storage.MetadataRegistry, namespace, name string) (string, bool) {
+	return lookupLabel(registry, "", strings.TrimSpace(namespace), strings.TrimSpace(name))
+}
+
+func lookupLabel(registry storage.MetadataRegistry, orgNamespace, namespace, name string) (string, bool) {
+	owner := namespace
+	unqualified := namespace == "" || strings.EqualFold(namespace, "c")
+	if unqualified {
+		owner = orgNamespace
+	}
+	labels := LabelsForOwner(registry.Labels, owner, name, true)
+	if namespace == "" && len(labels) != 0 {
+		return labels[0].Value, true
+	}
+	// Qualified lookups prefer the last localization.
+	for i := len(labels) - 1; i >= 0; i-- {
+		label := labels[i]
+		if label.Namespace == "" || strings.EqualFold(label.Namespace, owner) || strings.EqualFold(label.Namespace, namespace) {
+			return label.Value, true
 		}
-		if namespace != "" && label.Namespace != "" && !strings.EqualFold(label.Namespace, namespace) {
-			continue
-		}
-		return label.Value, true
 	}
 	return "", false
 }
@@ -968,19 +1050,13 @@ const (
 )
 
 func ResolveLabel(registry storage.MetadataRegistry, orgNamespace, namespace, name string) (string, LabelLookupStatus) {
-	if value, ok := LookupLabel(registry, namespace, name); ok {
-		return value, LabelLookupResolved
-	}
 	namespace = strings.TrimSpace(namespace)
 	name = strings.TrimSpace(name)
+	if value, ok := lookupLabel(registry, orgNamespace, namespace, name); ok {
+		return value, LabelLookupResolved
+	}
 	if namespace == "" || name == "" {
 		return "", LabelLookupMissing
-	}
-	// Namespaced packages import local labels as @salesforce/label/c.MyLabel.
-	if strings.EqualFold(namespace, "c") && orgNamespace != "" && !strings.EqualFold(orgNamespace, "c") {
-		if value, ok := LookupLabel(registry, orgNamespace, name); ok {
-			return value, LabelLookupResolved
-		}
 	}
 	if isPlatformLabelNamespace(namespace) {
 		return name, LabelLookupPlatformFallback
@@ -1019,69 +1095,6 @@ func labelNameMatches(candidate, requested string) bool {
 	return strippedRequested != requested && strings.EqualFold(candidate, strippedRequested)
 }
 
-func managedLabelNamespaces(p project.Project) []string {
-	aliases := make(map[string]bool)
-	add := func(value string) {
-		token := namespaceToken(value)
-		if token == "" {
-			return
-		}
-		if p.Namespace != "" && strings.EqualFold(token, p.Namespace) {
-			return
-		}
-		aliases[strings.ToLower(token)] = true
-	}
-	for _, paths := range [][]string{
-		p.ObjectFiles,
-		p.FieldFiles,
-		p.FieldSetFiles,
-		p.DataCategoryGroupFiles,
-		p.RecordTypeFiles,
-		p.ValidationRuleFiles,
-		p.CustomMetadataFiles,
-		p.LayoutFiles,
-		p.CompactLayoutFiles,
-		p.TabFiles,
-		p.WebLinkFiles,
-		p.QuickActionFiles,
-		p.ApexFiles,
-		p.VisualforcePageFiles,
-		p.VisualforceComponentFiles,
-		p.AuraFiles,
-		p.LWCFiles,
-	} {
-		for _, path := range paths {
-			add(filepath.Base(path))
-			for _, part := range strings.Split(filepath.ToSlash(path), "/") {
-				add(part)
-			}
-		}
-	}
-	if len(aliases) == 0 {
-		return nil
-	}
-	out := make([]string, 0, len(aliases))
-	for alias := range aliases {
-		out = append(out, alias)
-	}
-	sort.Strings(out)
-	return out
-}
-
-func namespaceToken(name string) string {
-	name = strings.TrimSpace(name)
-	first := strings.Index(name, "__")
-	last := strings.LastIndex(name, "__")
-	if first <= 0 || first >= last {
-		return ""
-	}
-	token := name[:first]
-	if strings.Contains(token, ".") {
-		token = token[strings.LastIndex(token, ".")+1:]
-	}
-	return token
-}
-
 func ResolveEndpoint(registry storage.MetadataRegistry, endpoint string) (string, bool) {
 	if !hasPrefixFold(endpoint, "callout:") {
 		return endpoint, true
@@ -1118,8 +1131,8 @@ func metadataNameMatches(candidate, requested string) bool {
 	return strippedCandidate != candidate && strings.EqualFold(strippedCandidate, requested)
 }
 
-func loadLabels(in inputs, path, namespace string) ([]storage.LabelMetadata, error) {
-	data, err := in.ReadFile(path)
+func loadLabels(read func(string) ([]byte, error), path, namespace string) ([]storage.LabelMetadata, error) {
+	data, err := read(path)
 	if err != nil {
 		return nil, err
 	}
@@ -1157,8 +1170,8 @@ func isCustomLabelValueSpace(r rune) bool {
 	}
 }
 
-func loadTranslations(in inputs, path, namespace string) ([]storage.LabelMetadata, error) {
-	data, err := in.ReadFile(path)
+func loadTranslations(read func(string) ([]byte, error), path, namespace string) ([]storage.LabelMetadata, error) {
+	data, err := read(path)
 	if err != nil {
 		return nil, err
 	}
@@ -1486,7 +1499,7 @@ func ensureApexPageObject(in inputs, org *storage.OrgState, pageFiles []string, 
 			}
 		}
 		id := storage.ID("066" + leftPad(i+1, 12))
-		object.PutRecord(id, storage.Record{ID: id, Object: "ApexPage", Fields: map[string]storage.Value{
+		object.PutRecord(id, storage.Record{ID: id, Object: "ApexPage", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 			"Id":                          storage.IDValue(id),
 			"Name":                        storage.StringValue(name),
 			"NamespacePrefix":             storage.StringValue(namespace),
@@ -1603,7 +1616,7 @@ func ApplySavedStaticResources(org *storage.OrgState, saved []storage.SavedTooli
 }
 
 func staticResourceRecord(id storage.ID, resource storage.StaticResourceMetadata) storage.Record {
-	return storage.Record{ID: id, Object: "StaticResource", Fields: map[string]storage.Value{
+	return storage.Record{ID: id, Object: "StaticResource", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 		"Name":            storage.StringValue(resource.Name),
 		"Body":            storage.BlobValue(resource.Content),
 		"BodyLength":      storage.IntegerValue(int64(len(resource.Content))),
@@ -1631,8 +1644,8 @@ func ensureEmailTemplateObject(org *storage.OrgState) {
 		if folderID, ok := projectFolderID(org, "Email", template.FolderName); ok {
 			folder = storage.IDValue(folderID)
 		}
-		id := storage.ID("00X" + leftPad(i+100001, 12))
-		object.PutRecord(id, storage.Record{ID: id, Object: "EmailTemplate", Fields: map[string]storage.Value{
+		id := storage.ProjectEmailTemplateID(i)
+		object.PutRecord(id, storage.Record{ID: id, Object: "EmailTemplate", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 			"Id":              storage.IDValue(id),
 			"Name":            storage.StringValue(firstNonEmpty(template.Name, template.DeveloperName)),
 			"DeveloperName":   storage.StringValue(firstNonEmpty(template.DeveloperName, developerNameFromFullName(template.Name))),
@@ -1703,7 +1716,7 @@ func ensureFolderObject(in inputs, org *storage.OrgState, folderFiles []string, 
 				org.Metadata.ReportFolderShares = append(org.Metadata.ReportFolderShares, storage.ProjectReportFolderShare{FolderID: id, AccessLevel: strings.TrimSpace(share.AccessLevel), SharedTo: strings.TrimSpace(share.SharedTo), SharedToType: strings.TrimSpace(share.SharedToType)})
 			}
 		}
-		object.PutRecord(id, storage.Record{ID: id, Object: "Folder", Fields: map[string]storage.Value{
+		object.PutRecord(id, storage.Record{ID: id, Object: "Folder", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 			"Id":                 storage.IDValue(id),
 			"Name":               storage.StringValue(name),
 			"DeveloperName":      storage.StringValue(developerName),
@@ -1787,7 +1800,7 @@ func loadFolderDocuments(in inputs, org *storage.OrgState, folderPath, namespace
 		id := metadataRecordIDForIdentity(object, func(record storage.Record) bool {
 			return record.Fields["FolderId"].ID == folderID && strings.EqualFold(record.Fields["DeveloperName"].String, developerName)
 		})
-		object.PutRecord(id, storage.Record{ID: id, Object: "Document", Fields: map[string]storage.Value{
+		object.PutRecord(id, storage.Record{ID: id, Object: "Document", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 			"Id":                storage.IDValue(id),
 			"Name":              storage.StringValue(documentName),
 			"DeveloperName":     storage.StringValue(developerName),
@@ -1859,7 +1872,7 @@ func loadFolderReports(in inputs, org *storage.OrgState, folderPath, namespace s
 		id := metadataRecordIDForIdentity(object, func(record storage.Record) bool {
 			return strings.EqualFold(record.Fields["DeveloperName"].String, developerName) && strings.EqualFold(record.Fields["NamespacePrefix"].String, strings.TrimSpace(namespace))
 		})
-		object.PutRecord(id, storage.Record{ID: id, Object: "Report", Fields: map[string]storage.Value{
+		object.PutRecord(id, storage.Record{ID: id, Object: "Report", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 			"Id":              storage.IDValue(id),
 			"Name":            storage.StringValue(firstNonEmpty(strings.TrimSpace(meta.Name), developerName)),
 			"DeveloperName":   storage.StringValue(developerName),
@@ -1911,7 +1924,7 @@ func loadFolderDashboards(in inputs, org *storage.OrgState, folderPath, namespac
 		id := metadataRecordIDForIdentity(object, func(record storage.Record) bool {
 			return strings.EqualFold(record.Fields["DeveloperName"].String, developerName) && strings.EqualFold(record.Fields["NamespacePrefix"].String, strings.TrimSpace(namespace))
 		})
-		object.PutRecord(id, storage.Record{ID: id, Object: "Dashboard", Fields: map[string]storage.Value{
+		object.PutRecord(id, storage.Record{ID: id, Object: "Dashboard", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 			"Id":              storage.IDValue(id),
 			"DeveloperName":   storage.StringValue(developerName),
 			"Title":           storage.StringValue(firstNonEmpty(strings.TrimSpace(meta.Title), developerName)),

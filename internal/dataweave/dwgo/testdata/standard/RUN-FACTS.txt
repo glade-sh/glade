@@ -1,0 +1,20 @@
+Salesforce Developer scratch captures on 2026-12-26. Caller and
+DataWeaveResource API 50.0, 62.0, 67.0 and 68.0. Anonymous Apex runs
+DataWeave.Script.createScript(name).execute(new Map<String,Object>())
+and reports getValueAsString() through System.assert. Each observation
+is JSON-quoted to retain line endings and whitespace. !! precedes a
+caught exception type and message. The try wrapper records success
+and the result, or an error, for each expression.
+
+For the legacy Mime import, mime-import.txt replaces mime.dwl at 50.0.
+deploy.tsv gives the diagnostic following the source marker in metadata
+deploy failures. The shorter export probes repeat the failures from the
+first function sweep. Mime.fromString was rejected at 50.0 through 61.0
+and compiled at 62.0 through 68.0. The URL control compiled at each API.
+
+The script results in org.tsv were repeated in two fresh Developer
+orgs per group. The capture filter masked a suffix in the decimal
+for pi/2. A separate pair of runs compared the three affected values
+[acos(0),asin(1),asin(-1)] in Apex after removing spaces from the JSON
+against [1.5707963267948966,1.5707963267948966,-1.5707963267948966].
+All eight comparisons were true. All scratch org deletions verified.

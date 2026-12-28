@@ -125,7 +125,7 @@ func (vm *VM) missingCustomReference(objectName, path string, aggregate bool) (j
 		current = target
 	}
 	leaf := parts[len(parts)-1]
-	if _, known := storage.ResolveFieldName(vm.Org.Objects[current].Definition, vm.soqlExecutionNamespace(), leaf); known || strings.EqualFold(leaf, "Id") {
+	if _, known := vm.queryFieldName(vm.Org.Objects[current].Definition, leaf); known || strings.EqualFold(leaf, "Id") {
 		return true, nil
 	}
 	if !strings.HasSuffix(strings.ToLower(leaf), "__c") {
@@ -155,25 +155,36 @@ func (vm *VM) unlabeledColumn(objectName, path string) bool {
 		current = target
 	}
 	definition := vm.Org.Objects[current].Definition
-	name, known := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), parts[len(parts)-1])
+	name, known := vm.queryFieldName(definition, parts[len(parts)-1])
 	if !known {
 		return false
 	}
+	// The type's name and description, and the values of a history, have labels.
+	if strings.EqualFold(current, "RecordType") || strings.HasSuffix(strings.ToLower(current), "history") {
+		return false
+	}
+	// Below API 50 a standard field answers as in Glade 0.5.4: no row is there.
+	if !isCustomSchemaName(name) && !vm.newRefusals() &&
+		!(strings.HasSuffix(strings.ToLower(current), "__mdt") && (strings.EqualFold(name, "DeveloperName") || strings.EqualFold(name, "MasterLabel"))) &&
+		!(strings.EqualFold(name, "Name") && isCustomSchemaName(current)) {
+		return false
+	}
 	if strings.EqualFold(name, "Name") {
-		return isCustomSchemaName(current)
+		return true
 	}
 	if strings.HasSuffix(strings.ToLower(current), "__mdt") &&
 		(strings.EqualFold(name, "DeveloperName") || strings.EqualFold(name, "MasterLabel")) {
 		return true
 	}
-	if !isCustomSchemaName(name) {
-		return false
-	}
+	custom := isCustomSchemaName(name)
 	switch field := definition.Fields[name]; field.Type {
 	case storage.FieldString:
 		switch strings.ToUpper(field.DisplayType) {
-		case "STRING", "TEXTAREA", "EMAIL", "PHONE", "URL":
+		case "TEXTAREA", "EMAIL", "PHONE", "URL":
 			return true
+		case "STRING":
+			// Some standard picklists are declared as text.
+			return custom
 		}
 	case storage.FieldDecimal, storage.FieldInteger, storage.FieldDate, storage.FieldDateTime, storage.FieldTime, storage.FieldBoolean, storage.FieldReference, storage.FieldCalculated:
 		return true

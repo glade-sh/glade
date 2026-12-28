@@ -5,6 +5,9 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+
+	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 // sourceScanMemoEnabled turns on the per-source scan memos. A long-lived
@@ -148,21 +151,22 @@ func (m *sourceScanMemo[T]) len() int {
 // scan takes from one source. It depends on the source alone; the scan
 // replays it against the org on each call.
 type standardFieldSourceMatches struct {
-	childRefs     []projectChildRelationshipSourceReference
-	scanSource    string
-	typed         [][]string
-	booleanRight  [][]int
-	booleanLeft   [][]int
-	booleanNot    [][]int
-	numericRight  [][]int
-	numericLeft   [][]int
-	getAll        [][]int
-	schemaFields  [][]int
-	sobjectFields [][]int
-	newLiterals   [][]int
-	literals      [][]int
-	staticFields  [][]int
-	variableField [][]int
+	childRefs      []projectChildRelationshipSourceReference
+	scanSource     string
+	typed          [][]string
+	packageObjects []string
+	booleanRight   [][]int
+	booleanLeft    [][]int
+	booleanNot     [][]int
+	numericRight   [][]int
+	numericLeft    [][]int
+	getAll         [][]int
+	schemaFields   [][]int
+	sobjectFields  [][]int
+	newLiterals    [][]int
+	literals       [][]int
+	staticFields   [][]int
+	variableField  [][]int
 }
 
 var (
@@ -173,9 +177,10 @@ var (
 func standardFieldMatchesFromSource(source string) *standardFieldSourceMatches {
 	scanSource := apexReferenceScanSource(source)
 	matches := &standardFieldSourceMatches{
-		childRefs:  projectChildRelationshipSourceReferences(source),
-		scanSource: scanSource,
-		typed:      typedVariableMatches(scanSource),
+		childRefs:      projectChildRelationshipSourceReferences(source),
+		scanSource:     scanSource,
+		typed:          typedVariableMatches(scanSource),
+		packageObjects: sema.PackageObjectDeclarations(scanSource),
 	}
 	hasCall := strings.Contains(scanSource, "(")
 	if hasCall && strings.Contains(scanSource, ")") {
@@ -232,7 +237,7 @@ func typedVariableMatches(source string) [][]string {
 			}
 			next++
 		}
-		if typeStart < queryEnd && !queryNamesObjectAt(source, typeStart) {
+		if typeStart < queryEnd && (!queryNamesObjectAt(source, typeStart) || storage.StripAnyNamespaceToken(source[typeStart:offsets[3]]) != source[typeStart:offsets[3]]) {
 			continue
 		}
 		matches = append(matches, []string{

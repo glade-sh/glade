@@ -1,0 +1,8 @@
+Setup and share access in a saved test, 2026-12-26.
+Two Developer scratch orgs, capture-v7, class versions verified after deploy.
+APIs 50.0, 62.0, 67.0 and 68.0. Both runs agreed. Both orgs verified deleted.
+The intentional assertions compare Minimum Access without and with an
+Account read grant, and Standard User. Each object reports read, create,
+update, delete and undelete. Each field reports read, create, update and
+permissionable. The last two results are queries in USER_MODE and with
+SECURITY_ENFORCED. Exceptions report type and the first 58 message characters.

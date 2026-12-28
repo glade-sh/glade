@@ -10,6 +10,19 @@ import (
 
 const savedDeveloperFieldDetailField = "__saved_developer_field_detail"
 
+// User describes use the same source-version inventory as SOQL, including
+// when anonymous Apex calls a saved class. Keep write permissions separate.
+// NATIVE user_describe_field_soql/org.tsv:132-141 and user_describe_locale/org.tsv:2-9
+func (vm *VM) describeFieldInventory(object string) ([]string, string) {
+	if vm != nil && vm.testContext == nil && strings.EqualFold(object, "User") && vm.currentAsyncKind == "" && vm.defaultDeveloperAdministrator() {
+		api := vm.currentSourceAPIVersion()
+		if names, ok := storage.PlainDeveloperApexFieldInventory(object, api); ok && names != nil {
+			return names, api
+		}
+	}
+	return vm.savedTestFieldInventory(object)
+}
+
 // Check the measured object and source API before resolving the principal.
 func (vm *VM) savedTestFieldInventory(object string) ([]string, string) {
 	if vm == nil || vm.testContext == nil {
@@ -170,6 +183,15 @@ func savedUserField(name, api string) (storage.Field, bool) {
 // field definition that dynamic get used for the untouched checkbox.
 func (vm *VM) resolveDynamicField(definition storage.ObjectDefinition, namespace, name string) (storage.ObjectDefinition, string, bool) {
 	canonical, ok := storage.ResolveFieldName(definition, namespace, name)
+	if !ok && vm.Org != nil {
+		canonical, ok = storage.ResolveQueryFieldName(vm.Org, definition, name)
+	}
+	// Source stubs can infer a short column from a dotted assignment.
+	if !ok && definition.DeploymentOrdinal == 0 && !definition.CompleteFieldSnapshot && storage.IsNamespacedCustomFieldName(name) {
+		if owner, qualified := namespaceTokenPrefix(definition.APIName); qualified && storage.StripNamespaceToken(owner, name) != name {
+			canonical, ok = storage.ResolveFieldName(definition, owner, name)
+		}
+	}
 	if ok || (definition.APIName != "PermissionSet" && definition.APIName != "User") {
 		return definition, canonical, ok
 	}
@@ -182,4 +204,83 @@ func (vm *VM) resolveDynamicField(definition storage.ObjectDefinition, namespace
 		}
 	}
 	return definition, canonical, false
+}
+
+// NATIVE required_picklists/org.tsv. Preserve configured fields and the
+// definition shared by other describe contexts.
+func withRequiredPicklists(definition storage.ObjectDefinition, names []string) storage.ObjectDefinition {
+	cloned := false
+	for _, name := range names {
+		if _, exists := storage.ResolveFieldName(definition, "", name); exists {
+			continue
+		}
+		if !cloned {
+			definition.Fields = maps.Clone(definition.Fields)
+			if definition.Fields == nil {
+				definition.Fields = make(map[string]storage.Field)
+			}
+			cloned = true
+		}
+		field, ok := storage.CapturedApexDescribeField(definition.APIName, name)
+		if !ok {
+			field = storage.Field{APIName: name, Type: storage.FieldPicklist}
+		}
+		definition.Fields[name] = field
+	}
+	return definition
+}
+
+// NATIVE standard_catalog_additions/org.tsv. Event field membership is
+// versioned separately from the source object. Event fields are read-only.
+func changeEventInventory(object, api string) ([]string, string) {
+	identity, found := storage.StandardObjectDescribeIdentityFor(object)
+	if !found || identity.AssociateEntityType != "ChangeEvent" {
+		return nil, ""
+	}
+	names, _ := storage.PlainDeveloperApexFieldInventory(object, api)
+	return names, identity.AssociateParentEntity
+}
+
+func changeEventSourceField(object, name, api string) (storage.Field, string, bool) {
+	names, parent := changeEventInventory(object, api)
+	for _, member := range names {
+		if !strings.EqualFold(member, name) {
+			continue
+		}
+		field, ok := storage.CapturedApexDescribeField(parent, member)
+		if !ok {
+			break
+		}
+		field.Createable, field.Updateable = storage.BoolFlag(false), storage.BoolFlag(false)
+		field.Filterable, field.Sortable = storage.BoolFlag(false), storage.BoolFlag(false)
+		field.Groupable, field.Aggregatable = storage.BoolFlag(false), storage.BoolFlag(false)
+		field.Permissionable = storage.BoolFlag(false)
+		field.RelationshipName, field.ChildRelationshipName = "", ""
+		return field, parent, true
+	}
+	return storage.Field{}, "", false
+}
+
+// NATIVE field_visibility/org.tsv:2-9, required_picklists/org.tsv.
+// Field createability is independent of object createability. A zero
+// introduction version means the field is missing in the plain edition.
+type developerInputShape struct {
+	denyCreate bool
+	field      string
+	since      int
+}
+
+var developerInputs = map[string]developerInputShape{
+	"digitalsignature":          {field: "CurrencyIsoCode"},
+	"orgwideemailaddress":       {denyCreate: true, field: "Purpose", since: 51},
+	"livechatsensitivedatarule": {denyCreate: true},
+	"skill":                     {denyCreate: true},
+}
+
+func (vm *VM) developerInputShape(object string) developerInputShape {
+	shape, found := developerInputs[strings.ToLower(object)]
+	if !found || !vm.defaultDeveloperAdministrator() {
+		return developerInputShape{}
+	}
+	return shape
 }

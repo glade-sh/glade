@@ -20,12 +20,16 @@ func (s *Server) serveRESTUserRecord(w http.ResponseWriter, r *http.Request, ver
 		writeSalesforceError(w, errUnknownRecord, "The requested resource does not exist")
 		return
 	}
-	definition := users.Definition
+	definition := s.restRecordDefinition(users.Definition)
 	if developer {
 		definition = restUserDefinition(definition, version)
 	}
 	names, projected, ok := recordFieldProjectionFromRequest(w, r, definition, s.Org.Namespace)
 	if !ok {
+		return
+	}
+	a := s.dataAccess(r)
+	if !allowRecord(w, a, "User", record, names) {
 		return
 	}
 	if !projected && developer {
@@ -42,7 +46,7 @@ func (s *Server) serveRESTUserRecord(w http.ResponseWriter, r *http.Request, ver
 		}
 	}
 	s.noteRecentUser(s.currentUser(r, "").ID, stored)
-	writeJSON(w, http.StatusOK, payload)
+	writeJSON(w, http.StatusOK, readablePayload(a, "User", payload))
 }
 
 // The collection resource lists User records retrieved by this caller, most
@@ -70,7 +74,8 @@ func (s *Server) clearRecentUsers() {
 	s.recentUserIDs = nil
 }
 
-func (s *Server) recentUsers(actor storage.ID, version string) []map[string]any {
+func (s *Server) recentUsers(r *http.Request, actor storage.ID, version string) []map[string]any {
+	a := s.dataAccess(r)
 	s.userRecentMu.Lock()
 	ids := slices.Clone(s.recentUserIDs[actor])
 	s.userRecentMu.Unlock()
@@ -78,7 +83,7 @@ func (s *Server) recentUsers(actor storage.ID, version string) []map[string]any 
 	records := view.Objects["User"].Records
 	rows := make([]map[string]any, 0, len(ids))
 	for _, id := range ids {
-		if record, ok := records[id]; ok && !record.System.IsDeleted {
+		if record, ok := records[id]; ok && !record.System.IsDeleted && (a == nil || a.Visible("User", record) && a.ReadField("User", "Name")) {
 			rows = append(rows, recordPayloadWithProjection(record, version, "User", id, []string{"Name"}, true))
 		}
 	}

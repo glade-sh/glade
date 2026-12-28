@@ -3,7 +3,9 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -69,6 +71,67 @@ func TestDevServersAllowPublicBindOptInBeforeProjectLoading(t *testing.T) {
 			err := run(t.Context(), []string{"--project", missingProject, "--addr", "0.0.0.0:0"}, io.Discard, io.Discard)
 			if err == nil || strings.Contains(err.Error(), "GLADE_SERVER_PUBLIC=1") {
 				t.Fatalf("opt-in error = %v, want later project loading error", err)
+			}
+		})
+	}
+}
+
+func TestLocalHTTPListenerDrainsAdmittedWrite(t *testing.T) {
+	for _, long := range []bool{false, true} {
+		t.Run(fmt.Sprintf("long=%t", long), func(t *testing.T) {
+			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer listener.Close()
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			entered, stopping, release := make(chan struct{}), make(chan struct{}), make(chan struct{})
+			handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				close(entered)
+				<-r.Context().Done()
+				close(stopping)
+				<-release
+				w.WriteHeader(http.StatusCreated)
+			})
+			done := make(chan error, 1)
+			go func() { done <- serveHTTPWithListener(ctx, listener, handler) }()
+			client := make(chan error, 1)
+			go func() {
+				response, err := http.Post("http://"+listener.Addr().String(), "application/json", nil)
+				if err == nil {
+					response.Body.Close()
+					if response.StatusCode != http.StatusCreated {
+						err = fmt.Errorf("write returned HTTP %d", response.StatusCode)
+					}
+				}
+				client <- err
+			}()
+			select {
+			case <-entered:
+			case err := <-client:
+				close(release)
+				t.Fatalf("client returned before admission: %v", err)
+			}
+			cancel()
+			wait := 50 * time.Millisecond
+			if long {
+				wait = 4500 * time.Millisecond
+			}
+			<-stopping
+			select {
+			case err := <-done:
+				close(release)
+				t.Fatalf("listener returned before write: %v", err)
+			case <-time.After(wait):
+			}
+			close(release)
+			// A long write outlives the connection closed by HTTP shutdown.
+			if err := <-client; !long && err != nil {
+				t.Fatal(err)
+			}
+			if err := <-done; err != nil {
+				t.Fatal(err)
 			}
 		})
 	}

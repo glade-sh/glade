@@ -1,0 +1,1 @@
+<apex:page showHeader="false" sidebar="false" applyHtmlTag="false" applyBodyTag="false" contentType="text/plain">BEGIN[{!$Label[$CurrentPage.parameters.key]}]END</apex:page>

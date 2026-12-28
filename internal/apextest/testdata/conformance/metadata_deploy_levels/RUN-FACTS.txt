@@ -1,0 +1,10 @@
+Metadata REST multipart POST to metadata/deployRequest and GET with includeDetails=true.
+Two fresh Developer scratch orgs, 2026-12-26 UTC.
+APIs 50.0, 62.0, 67.0 and 68.0 on the route, manifest and sidecars.
+Both orgs were deleted and the deletions verified.
+The org starts with no project classes. Replay rows in order. The seed installs
+the control test. The named deploy installs a class, a trigger and their test.
+Test sources and request bodies are in internal/server/metadata_deploy_levels_test.go
+and metadata_deploy_tests_native_test.go. All 52 rows agree in both orgs.
+tests = total/completed/errors. coverage = name:locationsNotCovered/numLocations.
+None denotes a warning without a component name. Newlines are escaped as \n.

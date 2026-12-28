@@ -1,0 +1,5 @@
+capture: 2026-12-27 UTC
+apis: 50.0 62.0 67.0 68.0
+routes: anonymous and saved test methods. Two fresh Developer scratch orgs, deleted and verified. Both agreed on all observations.
+The probe checked the union of the known Developer global inventories in sorted blocks of 160 lowercase object keys. Each assertion reports the position of the block and the field masks in key order. The test replays read.apex with representative objects in one block.
+org.tsv records every present standard object associated as Feed, History or Share plus ordinary controls. API versions with equal answers share a row. Each y or n is containsKey for Id, CreatedById, CreatedDate, LastModifiedById, LastModifiedDate and SystemModstamp in that order.

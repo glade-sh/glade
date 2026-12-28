@@ -104,6 +104,9 @@ func (x *bexpr) lanesFirst(exact bval) bval {
 	first := exact
 	if s := x.s; s != nil {
 		first = func(f *bframe, out *Value) error {
+			if f.vm.heapMaySample {
+				return exact(f, out) // The text lane cannot carry literal provenance.
+			}
 			if v, ok := s(f); ok {
 				*out = Value{Kind: ValueString, Text: v}
 				return nil
@@ -157,6 +160,10 @@ func (c *binder) kindOf(typ string) bkind {
 	if isMapType(typ) {
 		return bkMap
 	}
+	return c.vm.scalarTypeKind(c.class, typ)
+}
+
+func (vm *VM) scalarTypeKind(class, typ string) bkind {
 	kind := bkOther
 	switch strings.ToLower(typ) {
 	case "integer":
@@ -174,7 +181,7 @@ func (c *binder) kindOf(typ string) bkind {
 	default:
 		return bkOther
 	}
-	if !strings.EqualFold(c.vm.resolveTypeNameInClass(c.class, typ), typ) {
+	if !strings.EqualFold(vm.resolveTypeNameInClass(class, typ), typ) {
 		return bkOther
 	}
 	return kind
@@ -236,7 +243,7 @@ func (c *binder) lanes(e *bexpr) {
 		e.long = true
 		e.i = func(f *bframe) (int64, bool) {
 			v := ref(f)
-			if v == nil || v.Kind != ValueInt || v.numericOrigin != 0 || v.Type != "Long" {
+			if v == nil || v.numericOrigin != 0 || !isLongIntValue(*v) {
 				return 0, false
 			}
 			return v.Int, true
@@ -348,7 +355,7 @@ func (c *binder) literal(e *ir.Expr) bexpr {
 	}
 	switch value.Kind {
 	case ValueInt:
-		v, long := value.Int, value.Type == "Long"
+		v, long := value.Int, isLongIntValue(value)
 		return bexpr{long: long, i: func(*bframe) (int64, bool) { return v, true },
 			val: func(f *bframe, out *Value) error { setInt(out, v, long); return nil }}
 	case ValueBool:
@@ -361,10 +368,10 @@ func (c *binder) literal(e *ir.Expr) bexpr {
 			// The heap counts a text by its bytes, and the interpreter makes a new
 			// one of a literal with an escape each time.
 			return bexpr{s: func(*bframe) (string, bool) { return strings.Clone(v), true },
-				val: func(f *bframe, out *Value) error { *out = String(strings.Clone(v)); return nil }}
+				val: func(f *bframe, out *Value) error { *out = f.vm.literalString(strings.Clone(v)); return nil }}
 		}
 		return bexpr{s: func(*bframe) (string, bool) { return v, true },
-			val: func(f *bframe, out *Value) error { *out = String(v); return nil }}
+			val: func(f *bframe, out *Value) error { *out = f.vm.literalString(v); return nil }}
 	}
 	keep := &value
 	return bexpr{val: func(f *bframe, out *Value) error { *out = *keep; return nil }, ref: func(f *bframe) *Value { return keep }}
@@ -383,7 +390,7 @@ func (c *binder) readLocal(i int32) bexpr {
 		if out.Kind == ValueNull && out.Type == "" {
 			out.Type = typ
 		}
-		f.stamp(out)
+		f.vm.stampExpression(out, nil)
 		return nil
 	}
 	x.ref = func(f *bframe) *Value { return &f.s[i] }
@@ -445,7 +452,7 @@ func (c *binder) path(e *ir.Expr, root int32, parts []string) bexpr {
 	x.val = func(f *bframe, out *Value) error {
 		if v := read(f); v != nil {
 			*out = *v
-			f.stamp(out)
+			f.vm.stampExpression(out, nil)
 			return nil
 		}
 		if len(parts) == 1 {
@@ -463,10 +470,10 @@ func (c *binder) path(e *ir.Expr, root int32, parts []string) bexpr {
 		}
 		f.flushExact(site.scope)
 		// The first missing link is learned from what the interpreter resolves.
-		v, err := f.vm.lookupPath(f.s[root], parts)
+		v, err := f.vm.lookupPath(fieldReceiver(f.s[root], f.unit.slots[root].static), parts)
 		f.load(site)
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		if err == nil {
 			at := &f.s[root]
 			for i, part := range parts {
@@ -517,7 +524,7 @@ func (l *blink) at(v *Value) *bfield {
 		return nil
 	}
 	for _, at := range l.learned.all() {
-		if at.class == v.Type {
+		if strings.EqualFold(at.class, v.Type) {
 			return at
 		}
 	}
@@ -537,7 +544,7 @@ type bfield struct {
 
 func (l *blink) read(f *bframe, v *Value, part string) *Value {
 	at := l.at(v)
-	if at == nil || at.none || v.Runtime != "" && v.Runtime != v.Type {
+	if at == nil || at.none || v.Runtime != "" && !strings.EqualFold(v.Runtime, v.Type) {
 		return nil
 	}
 	slot, ok := v.Fields[at.storage]
@@ -552,7 +559,7 @@ func (l *blink) read(f *bframe, v *Value, part string) *Value {
 			slot.Type = at.declared
 		}
 	}
-	if at.anything && !l.own && slot.Kind == ValueObject && slot.Type == "Datetime" {
+	if at.anything && !l.own && slot.Kind == ValueObject && strings.EqualFold(slot.Type, "Datetime") {
 		slot.Static = at.typ // See datetimeFieldReadValue.
 	}
 	if f.vm.boundVerifyNow() {
@@ -724,9 +731,7 @@ func (n *bname) find(f *bframe) *Value {
 		if s.loads && !f.vm.classReady(s.value.Type) {
 			return nil // The first use loads the class.
 		}
-		if f.vm.hasNativeSavedHostedHeapSizes() {
-			f.vm.rememberHeapEnumClass(*s.class)
-		}
+		f.vm.rememberHeapEnumClass(*s.class)
 		return &s.value
 	}
 	if !f.hasThis {
@@ -752,7 +757,7 @@ func (n *bname) read(f *bframe) *Value {
 func (n *bname) val(f *bframe, out *Value) error {
 	if v := n.read(f); v != nil {
 		*out = *v
-		f.stamp(out)
+		f.vm.stampExpression(out, nil)
 		return nil
 	}
 	var lookup func(*bframe) (Value, error)
@@ -779,7 +784,7 @@ func (n *bname) val(f *bframe, out *Value) error {
 	v, err := f.vm.lookup(n.name)
 	f.load(n.site)
 	*out = v
-	f.stamp(out)
+	f.vm.stampExpression(out, err)
 	if err == nil {
 		n.learn(f, v, out)
 	}
@@ -898,7 +903,7 @@ type bgetters struct{ bfew[bgetter] }
 
 func (k *bgetters) at(v *Value) *bgetter {
 	for _, g := range k.all() {
-		if g.class == v.Type {
+		if strings.EqualFold(g.class, v.Type) {
 			return g
 		}
 	}
@@ -907,7 +912,7 @@ func (k *bgetters) at(v *Value) *bgetter {
 
 // known returns the accessor that reads v, when that is known.
 func (k *bgetters) known(v *Value) *bgetter {
-	if v.Kind != ValueObject || !v.classInstance || v.fieldsShared || v.jsonDecodedPropertyBacking || v.Runtime != "" && v.Runtime != v.Type {
+	if v.Kind != ValueObject || !v.classInstance || v.fieldsShared || v.jsonDecodedPropertyBacking || v.Runtime != "" && !strings.EqualFold(v.Runtime, v.Type) {
 		return nil
 	}
 	if g := k.at(v); g != nil && g.owner != "" {
@@ -921,7 +926,7 @@ func (k *bgetters) find(vm *VM, pool *bpool, v *Value, part string, own bool) *b
 	if g := k.known(v); g != nil {
 		return g
 	}
-	if v.Kind != ValueObject || !v.classInstance || v.fieldsShared || v.jsonDecodedPropertyBacking || v.Runtime != "" && v.Runtime != v.Type ||
+	if v.Kind != ValueObject || !v.classInstance || v.fieldsShared || v.jsonDecodedPropertyBacking || v.Runtime != "" && !strings.EqualFold(v.Runtime, v.Type) ||
 		isStubProxy(*v) || k.full() || k.at(v) != nil {
 		return nil
 	}
@@ -938,7 +943,7 @@ func (k *bgetters) find(vm *VM, pool *bpool, v *Value, part string, own bool) *b
 // this inside the class; other reads can take a stored value instead.
 func (vm *VM) accessor(pool *bpool, v Value, part string, own bool) *bgetter {
 	if v.Kind != ValueObject || !v.classInstance || v.fieldsShared || v.Text != "" || v.jsonDecodedPropertyBacking || isStubProxy(v) ||
-		v.Runtime != "" && v.Runtime != v.Type || vm.isSObjectLikeType(v.Type) || isExceptionType(v.Type) || vm.packageTwinFieldName(v, part) != part {
+		v.Runtime != "" && !strings.EqualFold(v.Runtime, v.Type) || vm.isSObjectLikeType(v.Type) || isExceptionType(v.Type) || vm.packageTwinFieldName(v, part) != part {
 		return nil
 	}
 	field, owner, ok := vm.lookupReceiverField(v.Type, part)
@@ -965,7 +970,7 @@ func (f *bframe) callAccessor(g *bgetter, receiver Value, site *bsite, out *Valu
 	}
 	f.load(site)
 	*out = v
-	f.stamp(out)
+	f.vm.stampExpression(out, err)
 	return err
 }
 
@@ -1277,6 +1282,7 @@ func (c *binder) binary(e *ir.Expr) bexpr {
 	if e.Left == nil || e.Right == nil {
 		return c.bridgeExpr(e, "binary")
 	}
+	pair := literalJoin(e)
 	op := e.Operator
 	site := c.site()
 	left := c.expr(e.Left)
@@ -1303,6 +1309,10 @@ func (c *binder) binary(e *ir.Expr) bexpr {
 	c.nullOps(&x, op, e, left, right)
 	c.stringOps(&x, op, left, right)
 	concat, lval, rval := op == "+", left.val, right.val
+	// An Integer that is null in the target of a compound assignment throws
+	// before the value runs.
+	compound := e.Value == compoundMark && e.Left.Kind == ir.ExprVariable && strings.Contains(e.Left.Name, ".")
+	integer := e.Value == compoundMark && e.Left.Kind == ir.ExprCall && strings.EqualFold(c.declared(e.Left), "Integer")
 	x.val = x.lanesFirst(func(f *bframe, out *Value) error {
 		var l, r Value
 		if err := lval(f, &l); err != nil {
@@ -1319,12 +1329,19 @@ func (c *binder) binary(e *ir.Expr) bexpr {
 				return nil
 			}
 		}
+		if l.Kind == ValueNull && (integer || compound && isNullInteger(l)) {
+			*out = Null
+			return newNullDereferenceError("compound assignment")
+		}
 		if err := f.operand(holds, l, rval, &r); err != nil {
 			*out = Null
 			return err
 		}
 		if concat {
 			if done, err := f.concat(&l, &r, out); done {
+				if pair && f.vm.heapMaySample {
+					*out = sourceLiteral(*out)
+				}
 				return err
 			}
 		}
@@ -1334,7 +1351,7 @@ func (c *binder) binary(e *ir.Expr) bexpr {
 			v, err := vm.evalBinary(op, l, r, f.result)
 			f.load(site)
 			*out = v
-			f.stamp(out)
+			f.vm.stampExpression(out, err)
 			return err
 		}
 		v, err := vm.evalBinary(op, l, r, f.result)
@@ -1345,17 +1362,30 @@ func (c *binder) binary(e *ir.Expr) bexpr {
 }
 
 // mayRunApex reports an expression that can run Apex code while it is
-// evaluated: a call, a property behind a name, a query.
+// evaluated, including an implicit toString during concatenation.
 func (c *binder) mayRunApex(e *ir.Expr) bool {
+	return mayRunApex(e, c.peek, c.plainOperand)
+}
+
+func (vm *VM) mayRunApex(e *ir.Expr) bool {
+	return mayRunApex(e, vm.isLocal, func(part *ir.Expr) bool {
+		return vm.plainOperandType(vm.codeClass(), vm.declaredType(part, runningLocals{vm}))
+	})
+}
+
+func mayRunApex(e *ir.Expr, local func(string) bool, plainOperand func(*ir.Expr) bool) bool {
 	switch e.Kind {
 	case ir.ExprLiteral:
 		return false
 	case ir.ExprVariable:
-		return !strings.EqualFold(e.Name, "this") && !c.peek(e.Name)
+		return !strings.EqualFold(e.Name, "this") && !local(e.Name)
 	case ir.ExprUnary:
-		return e.Left != nil && c.mayRunApex(e.Left)
+		return e.Left != nil && mayRunApex(e.Left, local, plainOperand)
 	case ir.ExprBinary:
-		return e.Left == nil || e.Right == nil || c.mayRunApex(e.Left) || c.mayRunApex(e.Right)
+		if e.Left == nil || e.Right == nil || mayRunApex(e.Left, local, plainOperand) || mayRunApex(e.Right, local, plainOperand) {
+			return true
+		}
+		return e.Operator == "+" && (!plainOperand(e.Left) || !plainOperand(e.Right))
 	}
 	return true
 }
@@ -1654,18 +1684,6 @@ func (c *binder) test(e *ir.Expr, context string) (test func(*bframe) (bool, err
 		}
 		return apexConditionBool(v, context)
 	}, quick != nil
-}
-
-// stamp does what evalExpression does with every value: a collection that comes
-// from Go code gets its owner, and a Datetime the locale it is seen in.
-func (f *bframe) stamp(v *Value) {
-	if mutableCollectionKind(v.Kind) {
-		f.vm.adoptCollection(v)
-		return
-	}
-	if v.Kind == ValueObject && v.datetimeWeekTerm == 0 && v.Type == "Datetime" {
-		*v = f.vm.stampDatetimeWeekTerm(*v)
-	}
 }
 
 func foldKey(name string) string { return strings.ToLower(name) }

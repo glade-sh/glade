@@ -1,0 +1,8 @@
+Direct UserRecordAccess queries in a saved test, 2026-12-26.
+Two Developer scratch orgs, capture-v7, API 50.0, 62.0, 67.0 and 68.0.
+The deployed class versions were read back. The rows of both runs were identical.
+The intentional assertion reports static and dynamic row counts or exceptions.
+own runs as the administrator, standard runs as a Standard User. Each inserts
+202 records and asks about its own records. duplicate adds the first Id again
+to a list of 200. limit asks for one row from a list of 202.
+Both orgs were deleted and verified gone.

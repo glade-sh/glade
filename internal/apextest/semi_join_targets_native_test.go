@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -23,9 +24,7 @@ func TestSemiJoinTargetsNativeConformance(t *testing.T) {
 // NATIVE a group of a territory holds the Id of the territory
 // internal/apextest/testdata/conformance/semi_join_territory/org.tsv anonymous 50.0, 62.0, 67.0, 68.0
 func TestSemiJoinTerritoryGroupNativeConformance(t *testing.T) {
-	runSemiJoinFixture(t, "testdata/conformance/semi_join_territory", map[string]string{
-		"aDesc": "the describe result of Group.RelatedId does not name Territory2 yet",
-	})
+	runSemiJoinFixture(t, "testdata/conformance/semi_join_territory", nil)
 }
 
 // A semi-join on territories still fails in an org without them.
@@ -40,6 +39,13 @@ func TestSemiJoinTerritoryNeedsFeature(t *testing.T) {
 }
 
 func runSemiJoinFixture(t *testing.T, fixture string, gaps map[string]string) {
+	runAnonymousSchemaFixture(t, fixture, gaps, "objects")
+}
+
+// declared names the package that a row needs as an external namespace, for a
+// query with a prefix that Glade else reads as the project's own. "*" is every
+// row. "source:ns" declares a package whose source has none of the names.
+func runAnonymousSchemaFixture(t *testing.T, fixture string, gaps map[string]string, folder string, declared ...map[string]string) {
 	rows := func(name string) (out [][]string) {
 		for _, line := range strings.Split(strings.TrimSpace(readTestFile(t, filepath.Join(fixture, name))), "\n")[1:] {
 			cells := strings.Split(line, "\t")
@@ -56,19 +62,38 @@ func runSemiJoinFixture(t *testing.T, fixture string, gaps map[string]string) {
 	for _, row := range rows("cases.tsv") {
 		source[row[0]] = row[1]
 	}
+	assignments, err := os.ReadFile(filepath.Join(fixture, "assign-permsets.txt"))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		t.Fatal(err)
+	}
+	permissionSets := strings.Fields(string(assignments))
 	indexes := map[string]typesys.Index{}
 	for _, row := range rows("org.tsv") {
 		if gaps[row[0]] != "" {
 			continue
 		}
-		if _, loaded := indexes[row[1]]; !loaded {
+		external := ""
+		for _, packages := range declared {
+			external = cmp.Or(packages[row[0]], packages["*"])
+		}
+		key := row[1] + external
+		if _, loaded := indexes[key]; !loaded {
 			root := emptyProjectAtAPI(t, row[1])
+			if ns, source := strings.CutPrefix(external, "source:"); source {
+				declareEmptyPackage(t, root, ns)
+			} else if external != "" {
+				writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  externalNamespaces: [\""+external+"\"]\n")
+			}
 			if shape, err := os.ReadFile(filepath.Join(fixture, "project-scratch-def.json")); err == nil {
 				writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), string(shape))
 			}
-			objects := filepath.Join(fixture, "objects")
+			objects := filepath.Join(fixture, folder)
+			dest := filepath.Join(root, "force-app/main/default")
+			if folder == "objects" {
+				dest = filepath.Join(dest, folder)
+			}
 			if err := filepath.WalkDir(objects, func(path string, entry fs.DirEntry, err error) error {
-				if errors.Is(err, fs.ErrNotExist) {
+				if errors.Is(err, fs.ErrNotExist) && folder == "objects" {
 					return nil // The rows need no object of their own.
 				}
 				if err != nil || entry.IsDir() {
@@ -76,19 +101,19 @@ func runSemiJoinFixture(t *testing.T, fixture string, gaps map[string]string) {
 				}
 				data, err := os.ReadFile(path)
 				relative, _ := filepath.Rel(objects, path)
-				writeFile(t, filepath.Join(root, "force-app/main/default/objects", relative), string(data))
+				writeFile(t, filepath.Join(dest, relative), strings.ReplaceAll(string(data), "__API__", row[1]))
 				return err
 			}); err != nil {
 				t.Fatal(err)
 			}
-			indexes[row[1]] = loadTestIndex(t, root)
+			indexes[key] = loadTestIndex(t, root)
 		}
-		index := indexes[row[1]]
+		index := indexes[key]
 		runConformanceSubtestParallel(t, row[0]+"/"+row[1], func(t *testing.T) {
 			if source[row[0]] == "" {
 				t.Fatal("no source")
 			}
-			if got := accessModeOutcome(t, index, source[row[0]], row[1]); got != row[2] {
+			if got := accessModeOutcome(t, index, source[row[0]], row[1], permissionSets...); got != row[2] {
 				t.Fatalf("native = %s\n glade = %s", row[2], got)
 			}
 		})
@@ -152,4 +177,13 @@ static List<SObject> outer() { return [SELECT Id FROM Invoice__c WHERE Account__
 			}
 		})
 	}
+}
+
+// declareEmptyPackage installs a source package with one object of its own, so
+// that every other name under its prefix is unknown.
+func declareEmptyPackage(t *testing.T, root, ns string) {
+	t.Helper()
+	writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  managedPackageDependencies: [\""+ns+":./package\"]\n")
+	writeFile(t, filepath.Join(root, "package/sfdx-project.json"), `{"namespace":"`+ns+`","sourceApiVersion":"62.0","packageDirectories":[{"path":"src","default":true}]}`)
+	writeFile(t, filepath.Join(root, "package/src/objects/Installed__c/Installed__c.object-meta.xml"), `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>Installed</label><pluralLabel>Installed</pluralLabel><nameField><label>Name</label><type>Text</type></nameField><deploymentStatus>Deployed</deploymentStatus><sharingModel>ReadWrite</sharingModel></CustomObject>`)
 }

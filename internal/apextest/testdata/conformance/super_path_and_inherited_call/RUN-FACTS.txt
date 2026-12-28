@@ -1,0 +1,9 @@
+capture: super_path_and_inherited_call
+scratch org 1: started: 2026-12-26T23:35:09Z, finished: 2026-12-26T23:39:35Z
+scratch org 2: started: 2026-12-26T23:39:55Z, finished: 2026-12-26T23:44:58Z
+apis: 50.0 62.0 67.0 68.0
+routes: anonymous istest
+Each assertion reports the observed values. The project uses 67.0 as a placeholder.
+The class version was verified for each row. Anonymous cases left no residue.
+Both runs matched on all 12 rows. Both scratch orgs were deleted and their deletion verified.
+The scratch projects had no namespace. The package prefix is a local test control.

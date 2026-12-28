@@ -229,6 +229,19 @@ func objectMetadataLayoutComponentNames(def storage.ObjectDefinition, name strin
 
 func createDefaultsObjectInfos(org *storage.OrgState, objectName string, def storage.ObjectDefinition, source SourceMetadata, namespace string, info map[string]any) map[string]any {
 	infos := map[string]any{objectName: info}
+	for _, target := range createDefaultTargets(def, source, namespace) {
+		if _, found := infos[target]; !found {
+			if related, err := getObjectInfoWireData(org, target); err == nil {
+				infos[target] = related
+			}
+		}
+	}
+	return infos
+}
+
+func createDefaultTargets(def storage.ObjectDefinition, source SourceMetadata, namespace string) []string {
+	objectName := def.APIName
+	var out []string
 	names := createableFieldNames(def)
 	if layout, ok := sourceCreateLayout(source, objectName); ok {
 		names = nil
@@ -254,14 +267,7 @@ func createDefaultsObjectInfos(org *storage.OrgState, objectName string, def sto
 		if len(targets) > 1 {
 			targets = append(targets, "Name")
 		}
-		for _, target := range targets {
-			if _, found := infos[target]; found {
-				continue
-			}
-			if related, err := getObjectInfoWireData(org, target); err == nil {
-				infos[target] = related
-			}
-		}
+		out = append(out, targets...)
 	}
-	return infos
+	return out
 }

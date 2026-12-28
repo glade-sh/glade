@@ -135,7 +135,7 @@ func (e *Engine) afterInsertUser(record storage.Record) {
 		}
 	}
 	e.recordJournalSequence("UserLogin")
-	id, err := e.IDs.Next("UserLogin")
+	id, err := e.IDs.NextUnoccupied("UserLogin", state.Records)
 	if err != nil {
 		return
 	}
@@ -178,7 +178,7 @@ func (e *Engine) ensureUserProfilePermissionSetAssignment(record storage.Record)
 		}
 	}
 	e.recordJournalSequence("PermissionSetAssignment")
-	id, err := e.IDs.Next("PermissionSetAssignment")
+	id, err := e.IDs.NextUnoccupied("PermissionSetAssignment", state.Records)
 	if err != nil {
 		return
 	}

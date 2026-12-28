@@ -321,3 +321,51 @@ func BenchmarkChildRelationshipColdQuery(b *testing.B) {
 		}
 	}
 }
+
+func TestSummaryIndexSharedFields(t *testing.T) {
+	org := childIndexBenchOrg(2, 1)
+	child := org.Objects["Contact"]
+	var owner, alias storage.ObjectState
+	owner.Definition = child.Definition
+	owner.SetRecords(child.Records)
+	alias.SetRecords(child.Records)
+	org.Objects["Contact"] = owner
+	parent := org.Objects["Account"]
+	parent.Definition.Fields = map[string]storage.Field{
+		"Contacts__c": {APIName: "Contacts__c", Type: storage.FieldSummary, SummaryOperation: "count", SummaryForeignKey: "Contact.AccountId"},
+	}
+	org.Objects["Account"] = parent
+	// Read the new parent first. Dropping a stale hit alone misses this move.
+	query, err := Parse("SELECT Id, Contacts__c FROM Account ORDER BY Id DESC")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(high, low int64) {
+		t.Helper()
+		result, err := Execute(org, query)
+		if err != nil || len(result.Records) != 2 {
+			t.Fatalf("summary query: %v", err)
+		}
+		for i, want := range []int64{high, low} {
+			if got := result.Records[i].Fields["Contacts__c"]; got.Kind != storage.ValueInteger || got.Integer != want {
+				t.Errorf("parent %d count %v, want %d", i, got, want)
+			}
+		}
+	}
+	check(1, 1)
+	before := owner.RecordsVersion()
+	id := storage.ID("003000000000000")
+	row := alias.Records[id]
+	row.Fields["AccountId"] = storage.IDValue("001000000000001")
+	alias.PutRecord(id, row)
+	check(2, 0)
+	delete(row.Fields, "AccountId")
+	alias.PutRecord(id, row)
+	check(1, 0)
+	row.Fields["AccountId"] = storage.IDValue("001000000000000")
+	alias.PutRecord(id, row)
+	check(1, 1)
+	if owner.RecordsVersion() != before {
+		t.Fatal("repair moved the owner's clock")
+	}
+}

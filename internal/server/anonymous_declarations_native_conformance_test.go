@@ -233,3 +233,19 @@ func TestToolingAnonymousReservedNameStaticPriority(t *testing.T) {
 		})
 	}
 }
+
+func TestToolingAnonymousPrefixInMethod(t *testing.T) {
+	handler := newEmptyCompileResultsServer(t)
+	for _, route := range []string{"tooling-rest", "tooling-soap"} {
+		for _, source := range []string{
+			"List<Integer> unused, xs = new List<Integer>{1}; void bump() { ++xs[0]; } bump(); System.assertEquals(2, xs[0]);",
+			"void bump(List<Integer> xs) { ++xs[0]; } List<Integer> vals = new List<Integer>{1}; bump(vals); System.assertEquals(2, vals[0]);",
+			"class Counter { void bump(List<Integer> xs) { ++xs[0]; } } List<Integer> xs = new List<Integer>{1}; new Counter().bump(xs); System.assertEquals(2, xs[0]);",
+		} {
+			got := toolingDeclarationResponse(t, handler, route, "67.0", []byte(source))
+			if got["compiled"] != "true" || got["success"] != "true" {
+				t.Errorf("%s %s: %v", route, source, got)
+			}
+		}
+	}
+}

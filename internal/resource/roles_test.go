@@ -9,6 +9,22 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+// NATIVE RG01-RG03 internal/apextest/testdata/conformance/user_role_generated_groups.json anonymous and saved 62.0, 67.0, 68.0
+func checkRoleGroups(t *testing.T, org storage.OrgState, role storage.Record) {
+	t.Helper()
+	got := map[string][]string{}
+	for _, group := range org.Objects["Group"].Records {
+		if storage.IDsEqual(group.Fields["RelatedId"].ID, role.ID) {
+			kind := group.Fields["Type"].String
+			got[kind] = append(got[kind], group.Fields["Name"].String)
+		}
+	}
+	want := map[string][]string{"Role": {role.Fields["Name"].String}, "RoleAndSubordinatesInternal": {""}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("role groups %v, want %v", got, want)
+	}
+}
+
 func TestProjectRoleMetadataHydration(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -37,6 +53,8 @@ func TestProjectRoleMetadataHydration(t *testing.T) {
 	if len(byName) != len(seed.Objects["UserRole"].Records)+2 || byName["AChild"].Fields["Name"].String != "Child Label" || byName["ZParent"].Fields["Name"].String != "Parent Label" || byName["AChild"].Fields["ParentRoleId"].ID != byName["ZParent"].ID {
 		t.Fatalf("source hierarchy: %+v", byName)
 	}
+	checkRoleGroups(t, org, byName["AChild"])
+	checkRoleGroups(t, org, byName["ZParent"])
 	if byName["ZParent"].Fields["ParentRoleId"].Kind != storage.ValueNull {
 		t.Fatal("root role parent must be null")
 	}
@@ -99,6 +117,7 @@ func TestProjectRoleMetadataResolvesExistingParentAndPreservesIdentity(t *testin
 	if err := ApplyProjectRoles(&org, p); err != nil {
 		t.Fatal(err)
 	}
+	checkRoleGroups(t, org, org.Objects["UserRole"].Records[child.ID])
 	if org.Objects["UserRole"].Records[child.ID].Fields["Name"].String != "Renamed Label" || len(org.Objects["UserRole"].Records) != 19 {
 		t.Fatal("label update lost developer identity")
 	}

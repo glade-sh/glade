@@ -116,7 +116,19 @@ func (a *Analyzer) checkFieldInitializerTypesOf(index typesys.Index, types []typ
 			afterEquals := declaration[equals+1:]
 			initializer := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(afterEquals), ";"))
 			const returnPrefix = "return "
+			initializerStart := offset + equals + 1 + strings.Index(afterEquals, initializer)
+			bodyOffset := initializerStart - len(returnPrefix)
 			program, err := vm.CompileAnonymous(returnPrefix + initializer + ";")
+			if syntax, ok := err.(*vm.ApexSyntaxError); ok && syntax.NativeMessage == "Expression cannot be assigned" {
+				start := bodyOffset + syntax.Offset
+				diagnostics = append(diagnostics, typeContractNativeDiagnostic(typ, syntax.NativeMessage, start, start+1, source))
+				continue
+			}
+			if len(program.SafeWrites()) > 0 && newRefusals(typ) {
+				start := bodyOffset + program.SafeWrites()[0]
+				diagnostics = append(diagnostics, typeContractNativeDiagnostic(typ, "Expression cannot be assigned", start, start+1, source))
+				continue
+			}
 			if err != nil || len(program.Instructions) != 1 || program.Instructions[0].Op != ir.OpReturn {
 				continue
 			}
@@ -127,14 +139,16 @@ func (a *Analyzer) checkFieldInitializerTypesOf(index typesys.Index, types []typ
 			a.hideVariableTypes(typ, member, base, fieldModel)
 			scope := newIRSemaScope(base)
 			expr := program.Instructions[0].Expr
-			initializerStart := offset + equals + 1 + strings.Index(afterEquals, initializer)
-			rows := a.hiddenInitializerReferences(typ, member, expr, &scope, len(returnPrefix), initializerStart-len(returnPrefix), source, fieldModel)
+			rows := a.initializerDiagnostics(typ, member, expr, &scope, len(returnPrefix), bodyOffset, source, fieldModel)
+			rows = slices.DeleteFunc(rows, func(d diagnostic.Diagnostic) bool {
+				return !hiddenReference(d) && !fieldExpressionError(d)
+			})
 			if rows = withoutPlatformInitializerErrors(rows, typ.EffectiveAPIVersion, fieldModel); len(rows) > 0 {
 				diagnostics = append(diagnostics, rows...)
 				continue
 			}
 			if expr.Kind == ir.ExprVariable {
-				if d, rejected := a.variableOverTypeBeforeUse(typ, member, expr.Name, scope, initializerStart-len(returnPrefix)+int(expr.NamePos), source, fieldModel); rejected {
+				if d, rejected := a.variableOverTypeBeforeUse(typ, member, expr.Name, scope, bodyOffset+int(expr.NamePos), source, fieldModel); rejected {
 					diagnostics = append(diagnostics, d)
 					continue
 				}
@@ -143,13 +157,13 @@ func (a *Analyzer) checkFieldInitializerTypesOf(index typesys.Index, types []typ
 				diagnostics = append(diagnostics, d)
 				continue
 			}
-			if d, rejected := a.variableOverTypeInExpr(typ, member, expr, scope, initializerStart-len(returnPrefix), source, fieldModel); rejected {
+			if d, rejected := a.variableOverTypeInExpr(typ, member, expr, scope, bodyOffset, source, fieldModel); rejected {
 				diagnostics = append(diagnostics, d)
 				continue
 			}
 			if apexversion.Before(typ.EffectiveAPIVersion, StringJoinSetMinAPI) {
 				// Map the synthetic return's expression positions back to the declaration.
-				diagnostics = a.checkIRFieldInitializerStringJoins(diagnostics, typ, member, expr, scope, initializerStart-len(returnPrefix), source, fieldModel)
+				diagnostics = a.checkIRFieldInitializerStringJoins(diagnostics, typ, member, expr, scope, bodyOffset, source, fieldModel)
 			}
 			if expr.Kind == ir.ExprVariable && hasModifier(member.Modifiers, "static") {
 				if item, rejected := savedSObjectTokenDiagnostic(typ, member, expr.Name, scope, fieldModel, offset+equals+1, source, false); rejected {
@@ -162,6 +176,29 @@ func (a *Analyzer) checkFieldInitializerTypesOf(index typesys.Index, types []typ
 		}
 	}
 	return diagnostics
+}
+
+// Keep expression errors that also apply outside a method. The synthetic
+// return does not supply a method's scope or its statement contracts.
+// NATIVE testdata/member_expressions/org.tsv:26-117 saved 50,62,67,68
+// NATIVE testdata/receiver_calls/org.tsv:98-169 saved 50,62,67,68
+func fieldExpressionError(d diagnostic.Diagnostic) bool {
+	switch d.Code {
+	case "GLADESEMA019":
+		return strings.HasPrefix(d.NativeMessage, "Constructor not defined: [") ||
+			strings.HasPrefix(d.Message, "Comparison arguments must be compatible types: ") ||
+			strings.HasPrefix(d.Message, "List index must be of type Integer: ") ||
+			strings.HasPrefix(d.Message, hiddenFieldPrefix) ||
+			d.Message == "Arithmetic expressions are not allowed on void types" ||
+			d.Message == "Operation instanceof is not allowed on type: void"
+	case "GLADESEMA025":
+		return strings.HasPrefix(d.NativeMessage, "Invalid initializer type ")
+	case "GLADESEMA027":
+		return strings.HasPrefix(d.NativeMessage, staticFieldThroughValue) || strings.HasPrefix(d.NativeMessage, staticMethodThroughValue)
+	case "GLADESEMA028":
+		return isPaymentConstructorVersionError(d)
+	}
+	return false
 }
 
 // Field initializers use a synthetic return for type inference. Check the

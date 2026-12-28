@@ -110,7 +110,7 @@ func (vm *VM) applyAssignmentRuleUpdateChunk(engine *dml.Engine, inputs, before 
 	for i, record := range inputs {
 		working[i] = record.Clone()
 	}
-	failures, working, err := vm.runTriggersByObject(triggerTimingBefore, "update", working, before, 0, result)
+	failures, working, err := vm.runTriggersByObject(triggerTimingBefore, "update", working, before, 0, false, "", result)
 	if err != nil {
 		return nil, dmlExceptionFromTriggerError("update", err)
 	}
@@ -127,7 +127,7 @@ func (vm *VM) applyAssignmentRuleUpdateChunk(engine *dml.Engine, inputs, before 
 	if err != nil {
 		return nil, err
 	}
-	afterFailures, _, err := vm.runTriggersByObject(triggerTimingAfter, "update", after, updateBefore, 0, result)
+	afterFailures, _, err := vm.runTriggersByObject(triggerTimingAfter, "update", after, updateBefore, 0, false, "", result)
 	if err != nil {
 		return nil, dmlExceptionFromTriggerError("update", err)
 	}
@@ -140,7 +140,7 @@ func (vm *VM) applyAssignmentRuleUpdateChunk(engine *dml.Engine, inputs, before 
 	}
 	// This inner save retries its survivors even when the outer statement is
 	// atomic. Its rollback retains the original save and Apex static state.
-	if err := vm.restoreDMLRollbackPoint(rollback); err != nil {
+	if err := vm.restoreSaveAttempt(rollback); err != nil {
 		return nil, err
 	}
 	if !hasDMLSuccess(updated) {

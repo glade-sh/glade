@@ -1,0 +1,81 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+objread	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objread	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objread	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objread	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objputid	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objputid	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objputid	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objputid	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objput18	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objput18	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objput18	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objput18	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objput15	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objput15	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objput15	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objput15	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objnew	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objnew	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objnew	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objnew	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objrm	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objrm	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objrm	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objrm	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objputall	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objputall	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objputall	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objputall	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objset	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objset	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objset	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+objset	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<Object,Object>	n/a	n/a	0
+strread	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strread	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strread	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strread	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strputid	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strputid	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strputid	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strputid	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strput18	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strput18	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strput18	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strput18	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strput15	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strput15	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strput15	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strput15	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strnew	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strnew	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strnew	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strnew	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strrm	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strrm	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strrm	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strrm	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strputall	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strputall	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strputall	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strputall	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strset	50.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strset	62.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strset	67.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+strset	68.0	anonymous	False	False	Illegal assignment from Map<Id,Integer> to Map<String,Integer>	n/a	n/a	0
+cast15read	50.0	anonymous	True	False	System.AssertException: Assertion Failed: R|2|18|false|-1|-1|true|false|0|-1|true|false|true|true|false|15	n/a	n/a	0
+cast15read	62.0	anonymous	True	False	System.AssertException: Assertion Failed: R|2|18|false|-1|-1|true|false|0|-1|true|false|true|true|false|15	n/a	n/a	0
+cast15read	67.0	anonymous	True	False	System.AssertException: Assertion Failed: R|2|18|false|-1|-1|true|false|0|-1|true|false|true|true|false|15	n/a	n/a	0
+cast15read	68.0	anonymous	True	False	System.AssertException: Assertion Failed: R|2|18|false|-1|-1|true|false|0|-1|true|false|true|true|false|15	n/a	n/a	0
+cast15set	50.0	anonymous	True	False	System.AssertException: Assertion Failed: R|true|true|ok|0|ok|2|ok|2|true|1|true	n/a	n/a	0
+cast15set	62.0	anonymous	True	False	System.AssertException: Assertion Failed: R|true|true|ok|0|ok|2|ok|2|true|1|true	n/a	n/a	0
+cast15set	67.0	anonymous	True	False	System.AssertException: Assertion Failed: R|true|true|ok|0|ok|2|ok|2|true|1|true	n/a	n/a	0
+cast15set	68.0	anonymous	True	False	System.AssertException: Assertion Failed: R|true|true|ok|0|ok|2|ok|2|true|1|true	n/a	n/a	0
+cast18read	50.0	anonymous	True	False	System.AssertException: Assertion Failed: R|2|18|true|0|1|false|true|-1|0|false|true|true|true|true|18	n/a	n/a	0
+cast18read	62.0	anonymous	True	False	System.AssertException: Assertion Failed: R|2|18|true|0|1|false|true|-1|0|false|true|true|true|true|18	n/a	n/a	0
+cast18read	67.0	anonymous	True	False	System.AssertException: Assertion Failed: R|2|18|true|0|1|false|true|-1|0|false|true|true|true|true|18	n/a	n/a	0
+cast18read	68.0	anonymous	True	False	System.AssertException: Assertion Failed: R|2|18|true|0|1|false|true|-1|0|false|true|true|true|true|18	n/a	n/a	0
+cast18set	50.0	anonymous	True	False	System.AssertException: Assertion Failed: R|true|true|ok|0|ok|2|ok|2|true|1|true	n/a	n/a	0
+cast18set	62.0	anonymous	True	False	System.AssertException: Assertion Failed: R|true|true|ok|0|ok|2|ok|2|true|1|true	n/a	n/a	0
+cast18set	67.0	anonymous	True	False	System.AssertException: Assertion Failed: R|true|true|ok|0|ok|2|ok|2|true|1|true	n/a	n/a	0
+cast18set	68.0	anonymous	True	False	System.AssertException: Assertion Failed: R|true|true|ok|0|ok|2|ok|2|true|1|true	n/a	n/a	0

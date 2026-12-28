@@ -89,6 +89,9 @@ func marshalHistoricalSpreadBaseline(t *testing.T, org OrgState, completeSHA str
 	restoreHistoricalReferences(t, org)
 	restoreHistoricalBundleDefaults(t, org)
 
+	// The pins also predate the required Workload inputs and PayGroup.IsDefault.
+	stripCapturedRequiredInputs(t, org)
+
 	complete, err := marshalSpreadBaseline(t, org)
 	if err != nil {
 		return nil, err
@@ -309,6 +312,38 @@ func restoreHistoricalBundleDefaults(t *testing.T, org OrgState) {
 		state.Definition.Fields[name] = field
 	}
 	org.Objects[object] = state
+}
+
+// stripCapturedRequiredInputs checks the captured Workload inputs and
+// PayGroup.IsDefault, then puts the earlier definitions back in place.
+//
+// NATIVE internal/apextest/testdata/conformance/null_order_setup/org.tsv L2Load and L2Matrix.workload istest 50.0-68.0
+// NATIVE internal/apextest/testdata/conformance/null_order_setup/org.tsv L4Pay.PayGroup_desc istest 66.0-68.0
+func stripCapturedRequiredInputs(t *testing.T, org OrgState) {
+	t.Helper()
+	if state, ok := org.Objects["Workload"]; ok {
+		state.Definition.Fields = maps.Clone(state.Definition.Fields)
+		for _, name := range []string{"Name", "StartDateTime", "EndDateTime"} {
+			field := state.Definition.Fields[name]
+			if field.Createable == nil || !*field.Createable || field.Nillable == nil || *field.Nillable ||
+				field.DefaultedOnCreate == nil || *field.DefaultedOnCreate {
+				t.Fatalf("Workload.%s = %+v, want a required input", name, field)
+			}
+			field.Nillable, field.DefaultedOnCreate = nil, nil
+			state.Definition.Fields[name] = field
+		}
+		org.Objects["Workload"] = state
+	}
+	if state, ok := org.Objects["PayGroup"]; ok {
+		state.Definition.Fields = maps.Clone(state.Definition.Fields)
+		checkSpreadSupplement(t, "PayGroup.IsDefault", state.Definition.Fields["IsDefault"], Field{
+			APIName: "IsDefault", Type: FieldBoolean, DisplayType: "BOOLEAN",
+			Createable: BoolFlag(false), Accessible: BoolFlag(false), Nillable: BoolFlag(false),
+			DefaultValue: "false", DefaultedOnCreate: BoolFlag(true),
+		})
+		delete(state.Definition.Fields, "IsDefault")
+		org.Objects["PayGroup"] = state
+	}
 }
 
 // restoreHistoricalPortalFields puts the unshaped catalog portal fields

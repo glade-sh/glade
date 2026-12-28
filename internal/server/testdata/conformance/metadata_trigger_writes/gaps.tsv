@@ -1,0 +1,9 @@
+api	case	glade
+50.0	blocked	HTTP 201\n{"errors":[],"id":"@0010","success":true}
+50.0	read	HTTP 200\n{"done":true,"records":[{"Id":"@0010","attributes":{"type":"Account","url":"/services/data/v50.0/sobjects/Account/@0010"}}],"totalSize":1}
+62.0	blocked	HTTP 201\n{"errors":[],"id":"@0010","success":true}
+62.0	read	HTTP 200\n{"done":true,"records":[{"AccountNumber":null,"Description":null,"attributes":{"type":"Account","url":"/services/data/v62.0/sobjects/Account/@0010"}}],"totalSize":1}
+67.0	blocked	HTTP 201\n{"errors":[],"id":"@0010","success":true}
+67.0	read	HTTP 200\n{"done":true,"records":[{"Id":"@0010","attributes":{"type":"Account","url":"/services/data/v67.0/sobjects/Account/@0010"}}],"totalSize":1}
+68.0	blocked	HTTP 201\n{"errors":[],"id":"@0010","success":true}
+68.0	read	HTTP 200\n{"done":true,"records":[{"Id":"@0010","attributes":{"type":"Account","url":"/services/data/v68.0/sobjects/Account/@0010"}}],"totalSize":1}

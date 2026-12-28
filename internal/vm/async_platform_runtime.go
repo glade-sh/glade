@@ -93,6 +93,23 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 			}
 		}
 	}
+	// NATIVE publication_callbacks/org.tsv. A single callback must be
+	// for a single topic. Reject the batch before publishing any row.
+	// No row covers publishWithAccessLevel, which v0.5.4 let mix topics.
+	if len(args) == 2 && args[1].Kind == ValueObject && !accessLevelRoute && len(records) > 1 && vm.newRefusals() {
+		var topic string
+		for _, record := range records {
+			name := runtimeObjectType(record)
+			if record.Kind != ValueObject || !vm.hasPlatformEventMetadata(name) {
+				continue
+			}
+			name, _ = vm.resolveObjectName(name)
+			if topic != "" && !strings.EqualFold(topic, name) {
+				return Null, newExceptionError("System.UnexpectedException", "All events in the sObject list must be from the same event topic to use the publish callback")
+			}
+			topic = name
+		}
+	}
 	ordinaryDMLRows := 0
 	// A genuinely generic list uses ordinary DML. Supported forwarded lists
 	// retain their concrete immediate-event provenance.
@@ -318,7 +335,11 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 		if legacyStandardPublish {
 			resultID = legacyStandardEventAcknowledgmentID(stored.ID)
 		}
-		row := platformEventSaveResult(resultID, true, "OPERATION_ENQUEUED", eventUUID, nil)
+		code := "OPERATION_ENQUEUED"
+		if len(args) == 2 && args[1].Kind == ValueObject && vm.hasPlatformEventMetadata(stored.Object) {
+			code = "OPERATION_WITH_CALLBACK_ENQUEUED"
+		}
+		row := platformEventSaveResult(resultID, true, code, eventUUID, nil)
 		if legacyStandardPublish {
 			// These captured success rows expose id/success/errors only.
 			delete(row.Fields, "error")
@@ -332,6 +353,21 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 	if len(args) == 2 && args[1].Kind != ValueNull {
 		if args[1].Kind != ValueObject {
 			return Null, fmt.Errorf("EventBus.publish callback expects object")
+		}
+		if vm.testContext == nil {
+			// A list with an access level, or in code saved before API 50, can
+			// mix topics. Each has its own publish behavior and so its outcome.
+			for _, indices := range groupedRecordIndicesByObject(triggerRecords, 0) {
+				topic := triggerRecords[indices[0]].Object
+				if !vm.hasPlatformEventMetadata(topic) {
+					continue
+				}
+				ids := make([]string, len(indices))
+				for i, index := range indices {
+					ids[i] = eventUUIDs[index]
+				}
+				vm.queuePublishCallback(topic, args[1], ids)
+			}
 		}
 		// A synchronously rejected standard event has no publication UUID.
 		if vm.testContext != nil && (!rejectedStandardCallback || len(eventUUIDs) > 0) {
@@ -366,6 +402,30 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 		return Null, nil
 	}
 	return results[0], nil
+}
+
+const publishCallbackJobKind = "EventPublishCallback"
+
+// NATIVE parent_publication_commit/org.tsv:36-41,60-65,84-89,108-113.
+// A discarded after-commit publication still has a failure callback.
+// Explicit test delivery has its own queue and keeps both successes.
+func (vm *VM) queuePublishCallback(topic string, receiver Value, ids []string) {
+	name, _ := vm.resolveObjectName(topic)
+	callback := cloneValueDetachedPreserveRefs(receiver)
+	detachAccessLevels(&callback, make(map[uint64]bool))
+	vm.queueDetachedCallback(name, &eventPublishCallback{Callback: callback, EventUUIDs: ids})
+}
+
+func (vm *VM) queueDetachedCallback(name string, publish *eventPublishCallback) {
+	if vm.holdPublication(func() error { vm.queueDetachedCallback(name, publish); return nil }) {
+		return
+	}
+	mark := vm.asyncMark()
+	vm.enqueueAsyncJob(AsyncJob{Kind: publishCallbackJobKind, publishCallback: publish})
+	vm.commitAsyncSince(mark, asyncDurableCommit)
+	if strings.EqualFold(vm.Org.Objects[name].Definition.Metadata["publishBehavior"], "PublishAfterCommit") {
+		vm.appendAsyncLedger(asyncLedgerEntry{undo: func(*VM) { publish.Fail = true }})
+	}
 }
 
 // V004: invalid records do not consume the test publication allowance.
@@ -1202,6 +1262,16 @@ func (vm *VM) ensureAsyncObjects() {
 
 // Shared templates are read-only. ensureObject clones fields before installing them.
 var asyncObjectDefinitionTemplates = sync.OnceValue(asyncObjectDefinitions)
+
+// AsyncObjectDefinition returns the schema the VM installs on first use.
+func AsyncObjectDefinition(name string) (storage.ObjectDefinition, bool) {
+	for _, definition := range asyncObjectDefinitionTemplates() {
+		if definition.APIName == name {
+			return definition.Clone(), true
+		}
+	}
+	return storage.ObjectDefinition{}, false
+}
 
 func asyncObjectDefinitions() []storage.ObjectDefinition {
 	return []storage.ObjectDefinition{

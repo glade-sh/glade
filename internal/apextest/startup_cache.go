@@ -20,7 +20,7 @@ var disableDiskCache atomic.Bool
 
 // This version identifies the compiled Apex runtime stored in the startup cache.
 // Change it when a cached runtime can no longer be reused safely.
-const testRuntimeCacheABI = "apextest-runtime-v77"
+const testRuntimeCacheABI = "apextest-runtime-v78"
 
 // TestRuntimeCacheABI is the runtime version used by the test runner and cache status.
 const TestRuntimeCacheABI = testRuntimeCacheABI
@@ -136,6 +136,7 @@ func tryLoadDiskRuntimeWithValidatedInput(index typesys.Index, key runtimeCacheK
 	if err != nil || entry == nil || staleDiskPageRegistrations(input, entry.Runtime) {
 		return runtimeCacheEntry{}, false
 	}
+	entry.Org.SetSourceNamespaces(index.SourceNamespaces)
 	return runtimeCacheEntryFromStartup(*entry, visualforcePagesDeclared(index))
 }
 
@@ -165,6 +166,7 @@ func tryLoadDiskRuntimeWithPerfValidatedInput(index typesys.Index, key runtimeCa
 	if err != nil || entry == nil || staleDiskPageRegistrations(input, entry.Runtime) {
 		return runtimeCacheEntry{}, false
 	}
+	entry.Org.SetSourceNamespaces(index.SourceNamespaces)
 	return runtimeCacheEntryFromStartupWithPerf(*entry, visualforcePagesDeclared(index), counters)
 }
 
@@ -430,6 +432,11 @@ func scanProjectReferencedStandardFieldsFromSource(org *storage.OrgState, source
 		result.ChildRelationshipRefs[key] = ref
 	}
 	scanSource := matches.scanSource
+	for _, object := range matches.packageObjects {
+		if _, found := org.Objects[object]; !found {
+			result.CustomObjects[object] = struct{}{}
+		}
+	}
 	varTypes := make(map[string]string)
 	for _, match := range matches.typed {
 		if len(match) != 3 {
@@ -628,7 +635,10 @@ func (s *standardFieldScan) recordLiteralFields(scanSource string, match []int) 
 	}
 	objectName := scanSource[match[2]:match[3]]
 	if _, ok := s.org.Objects[objectName]; !ok {
-		return
+		if storage.StripAnyNamespaceToken(objectName) == objectName {
+			return
+		}
+		s.customObjects[objectName] = struct{}{}
 	}
 	body := scanSource[match[4]:match[5]]
 	for _, argMatch := range apexNamedArgumentPattern.FindAllStringSubmatchIndex(body, -1) {
@@ -645,7 +655,10 @@ func (s *standardFieldScan) recordLiteralLookupFields(scanSource string, match [
 	}
 	objectName := scanSource[match[2]:match[3]]
 	if _, ok := s.org.Objects[objectName]; !ok {
-		return
+		if storage.StripAnyNamespaceToken(objectName) == objectName {
+			return
+		}
+		s.customObjects[objectName] = struct{}{}
 	}
 	body := scanSource[match[4]:match[5]]
 	for _, argMatch := range apexNamedArgumentSObjectIDPattern.FindAllStringSubmatchIndex(body, -1) {
@@ -670,7 +683,9 @@ func (s *standardFieldScan) recordLookupField(objectName, fieldName, parentObjec
 	}
 	state, ok := s.org.Objects[objectName]
 	if !ok {
-		return
+		if _, stub := s.customObjects[objectName]; !stub {
+			return
+		}
 	}
 	if _, ok := storage.ResolveFieldName(state.Definition, s.org.Namespace, fieldName); ok {
 		return

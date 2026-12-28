@@ -1,0 +1,11 @@
+Salesforce scratch captures on 2026-12-26, APIs 50.0, 62.0, 67.0 and 68.0.
+Two fresh Developer orgs, both deleted and verified. org.tsv and repeat.tsv
+contain the respective runs of the same 7 SeeAllData=true test methods.
+The driver deployed the class at each row's API and recorded the class API.
+An assertion reports the observation. Instance list order varies between runs.
+
+Anonymous observations on two further fresh Developer scratch orgs,
+same day and APIs. Each run used a new report submitted from anonymous
+Apex. Instances created by earlier calls remained on the hosted service.
+Only the submission and id membership are stable. The status on reread
+varied between New, Running and Success. Both orgs deleted and verified.

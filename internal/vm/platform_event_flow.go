@@ -49,7 +49,7 @@ func (vm *VM) deliverPublisherEventBatches(records []storage.Record, result *Res
 	if vm.testContext != nil {
 		return vm.deliverPlatformEventSubscribers(records, result, false)
 	}
-	if len(records) == 0 {
+	if len(records) == 0 || vm.holdEventBatches(records, result, publisher, ownTransactions) {
 		return nil
 	}
 	vm.observeLocalPlatformEvents(records)
@@ -82,7 +82,7 @@ func (vm *VM) deliverPublishedEventGroup(records []storage.Record, result *Resul
 		// An immediate subscriber owns its writes even if its publisher
 		// rolls back. Track its sharing inputs in a separate journal.
 		immediate := strings.EqualFold(definition.Metadata["publishBehavior"], "PublishImmediately")
-		if immediate && vm.isolationJournal != nil {
+		if immediate && vm.isolationJournal != nil && vm.saveSubscriber == nil {
 			publisher := vm.isolationJournal
 			subscriber, finish := publisher.BeginIndependent()
 			callbacks := vm.asyncMark()
@@ -93,7 +93,7 @@ func (vm *VM) deliverPublishedEventGroup(records []storage.Record, result *Resul
 				vm.isolationJournal = publisher
 			}()
 		}
-		if err := vm.runPlatformEventTriggers(records, result, false, immediate && ownTransactions); err != nil {
+		if err := vm.runPlatformEventTriggers(records, result, false, immediate && (ownTransactions || vm.saveSubscriber != nil), nil); err != nil {
 			return err
 		}
 	}
@@ -111,11 +111,13 @@ func (vm *VM) deliverPublishedEventGroup(records []storage.Record, result *Resul
 	}
 	vm.flowAsyncSeq++
 	mark := vm.asyncMark()
+	lastJob := vm.asyncLedger.nextJob
 	vm.enqueueAsyncJob(AsyncJob{
 		Kind: platformEventFlowJobKind, eventRecords: payloads, eventApexBatch: batch,
 		EventSeq: vm.flowAsyncSeq, EventPublishImmediately: !afterCommit,
 	})
 	if !afterCommit {
+		vm.rememberSubscriberJobs(lastJob)
 		vm.commitAsyncSince(mark, asyncDurableCommit)
 	}
 	return nil
@@ -153,14 +155,7 @@ func (vm *VM) runPlatformEventFlowJob(job AsyncJob, result *Result) error {
 	}
 	_, err := window(func() (Value, error) {
 		if !job.EventPublishImmediately {
-			// The HTTP org exposes its Automated Process user through a projection.
-			// Use that identity only while running the Apex subscriber.
-			previousUser := vm.executionUser
-			if user := job.toolingEventSubscriber; user != nil && user.ID != "" {
-				vm.executionUser = vmValueFromRecord(*user)
-			}
-			err := vm.runPlatformEventTriggers(job.eventRecords, result, false, false)
-			vm.executionUser = previousUser
+			err := vm.runPlatformEventTriggers(job.eventRecords, result, false, false, job.toolingEventSubscriber)
 			if err != nil {
 				// Tooling event_trigger_exceptions_c4: the NPE ends delivery,
 				// and writes made before it remain visible to the next request.
@@ -208,7 +203,7 @@ func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *
 		}
 	}
 	if !testFlowFirst {
-		if err := vm.runPlatformEventTriggers(records, result, explicitTestDelivery, false); err != nil {
+		if err := vm.runPlatformEventTriggers(records, result, explicitTestDelivery, false, nil); err != nil {
 			return err
 		}
 	}
@@ -216,7 +211,7 @@ func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *
 		return err
 	}
 	if testFlowFirst {
-		return vm.runPlatformEventTriggers(records, result, explicitTestDelivery, false)
+		return vm.runPlatformEventTriggers(records, result, explicitTestDelivery, false, nil)
 	}
 	return nil
 }
@@ -336,12 +331,45 @@ func (vm *VM) publishFlowCreatedEvents(records []storage.Record, result *Result)
 	return vm.deliverPublishedPlatformEventSubscribers(records, result, false)
 }
 
+// HasEventSubscribers reports whether a host needs a pre-execution
+// snapshot for independent event saves.
+func (vm *VM) HasEventSubscribers() bool {
+	if len(vm.Triggers) != 0 {
+		return true
+	}
+	if vm.Org != nil {
+		for _, object := range vm.Org.Objects {
+			if hasPlatformEventFlow(object.Definition) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// SetSubscriberSave lets a host save the subscriber against its last
+// committed state. A false result keeps dependent writes with the publisher.
+func (vm *VM) SetSubscriberSave(save func(*storage.IsolationJournal) (bool, error)) {
+	vm.saveSubscriber = save
+}
+
 // runSubscriberTransaction runs one trigger of an immediately published event
 // in its own transaction. Its writes, callbacks and email commit when it
 // completes and roll back when it fails, whatever the publisher and the
 // event's other triggers do.
 func (vm *VM) runSubscriberTransaction(trigger Trigger, records []storage.Record, result *Result) ([]dml.Result, error) {
+	if vm.saveSubscriber != nil {
+		defer vm.withInterviewJournal()()
+		parent := vm.isolationJournal
+		child, finish := parent.BeginIndependent()
+		vm.isolationJournal = child
+		defer func() {
+			finish()
+			vm.isolationJournal = parent
+		}()
+	}
 	async := vm.asyncMark()
+	lastJob := vm.asyncLedger.nextJob
 	firstEmail := len(vm.capturedEmails)
 	point := vm.beginDMLRollbackPoint(true, false)
 	failures, err := vm.runTrigger(trigger, records, nil, result)
@@ -350,6 +378,19 @@ func (vm *VM) runSubscriberTransaction(trigger Trigger, records []storage.Record
 			return nil, rollbackErr
 		}
 		return nil, err
+	}
+	if vm.saveSubscriber != nil && point.HasRecordChanges() {
+		saved, err := vm.saveSubscriber(vm.isolationJournal)
+		if err != nil {
+			// This failure belongs to the subscriber alone.
+			return nil, vm.restoreDMLRollbackPoint(point)
+		}
+		if !saved {
+			vm.isolationJournal.JoinParent()
+			vm.finishDMLRollbackPoint(point)
+			return failures, nil
+		}
+		vm.rememberSubscriberJobs(lastJob)
 	}
 	vm.finishDMLRollbackPoint(point)
 	vm.commitAsyncSince(async, asyncSubscriberCommit)
@@ -364,7 +405,7 @@ func (vm *VM) runSubscriberTransaction(trigger Trigger, records []storage.Record
 	return failures, nil
 }
 
-func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result, explicitTestDelivery, ownTransactions bool) error {
+func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result, explicitTestDelivery, ownTransactions bool, projected *storage.Record) error {
 	// Event subscribers run in their own transaction. Setup DML earlier in the
 	// publisher's test must not trip mixed-DML checks on subscriber DML (native
 	// event_created_by rows, EvtRunAs.deliverOutsideRunAs, APIs 62.0 and 67.0).
@@ -409,7 +450,14 @@ func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result,
 	}
 	// Native delivery uses Automated Process for Apex triggers, while Flow and
 	// its invocable Apex actions retain the caller. Scope the switch to Apex.
-	if user := vm.automatedProcessUser(); user.Kind != "" {
+	// The host projection completes fields missing from partial imports.
+	var user Value
+	if projected != nil && projected.ID != "" {
+		user = vmValueFromRecord(*projected)
+	} else {
+		user = vm.automatedProcessUser()
+	}
+	if user.Kind != "" {
 		previousExecutionUser := vm.executionUser
 		vm.executionUser = user
 		defer func() { vm.executionUser = previousExecutionUser }()

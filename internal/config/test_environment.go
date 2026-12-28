@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 	"time"
-	_ "time/tzdata" // Keep IANA validation available in standalone offline builds.
 
+	"github.com/glade-sh/glade/internal/tzdata"
 	"golang.org/x/text/currency"
 )
 
@@ -99,7 +99,7 @@ func ValidateTestEnvironment(c TestConfig) error {
 		return fmt.Errorf("test.heapBaselineBytes: expected a nonnegative byte count")
 	}
 	if zone := c.User.TimeZone; zone != "" {
-		if _, err := time.LoadLocation(zone); err != nil || zone == "Local" {
+		if _, err := tzdata.Load(zone); err != nil || zone == "Local" {
 			return fmt.Errorf("test.user.timeZone: unknown time zone %q; use an IANA zone, UTC or GMT", zone)
 		}
 	}

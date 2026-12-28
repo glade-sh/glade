@@ -1,0 +1,16 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T23:43:57Z, 2026-12-26T23:52:53Z
+Observed outcomes: org.tsv
+
+Two Developer scratch orgs, both deleted and verified gone.
+Saved tests, capture-v7. Deployed class versions were read back.
+Each intentional assertion carries one observation.
+
+Use the project configuration, JgKit, JgSee, objects, permissions,
+groups, queues and roles from sharing_grants/project. No sharing rules.
+Each method reports the stored user type, whether the user has a role,
+the portal type and role when present, whether PortalAccountId equals
+the contact's account, the related group types and the result of adding
+the user to a different account's team.

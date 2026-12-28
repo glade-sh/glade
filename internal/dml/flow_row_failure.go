@@ -16,6 +16,10 @@ func withFlowRowSource(err error, source storage.ID) error {
 	if source != "" && errors.As(err, &failure) && failure.source == "" {
 		failure.source = source
 	}
+	var custom *flowCustomErrorFailure
+	if source != "" && errors.As(err, &custom) && custom.source == "" {
+		custom.source = source
+	}
 	return err
 }
 
@@ -32,9 +36,35 @@ func FlowRowFailure(err error) (*ProcessFailure, bool) {
 	if errors.As(err, &process) {
 		return process, true
 	}
+	// A Custom Error refuses the triggering record, as addError does (NATIVE
+	// flow_fault_side_effects/org.tsv customall, custompart istest 50.0 62.0
+	// 67.0 68.0).
+	var custom *flowCustomErrorFailure
+	if errors.As(err, &custom) && custom.source != "" {
+		return &ProcessFailure{Result: resultFromError("", custom.cause), Failed: map[storage.ID]bool{custom.source: true}}, true
+	}
 	var failure *flowCoreRecordCreateFailure
 	if !errors.As(err, &failure) || failure.source == "" || failure.triggerException {
 		return nil, false
 	}
 	return &ProcessFailure{Result: resultFromError("", failure.cause), Failed: map[storage.ID]bool{failure.source: true}}, true
+}
+
+// CollectFlowCustomError keeps each interview's own refusal for one save
+// attempt. A nested save's error still belongs to the nested record.
+// NATIVE flow_batch_faults/org.tsv:6-9 istest 50.0 62.0 67.0 68.0.
+func (f *ProcessFailure) CollectFlowCustomError(id storage.ID, err error) bool {
+	var custom *flowCustomErrorFailure
+	if !errors.As(err, &custom) || custom.source == "" || !storage.IDsEqual(id, custom.source) {
+		return false
+	}
+	row := resultFromError("", custom.cause)
+	if f.Failed == nil {
+		f.Result = row
+		f.Failed = make(map[storage.ID]bool)
+		f.RowResults = make(map[storage.ID]Result)
+	}
+	f.Failed[id] = true
+	f.RowResults[id] = row
+	return true
 }

@@ -1,0 +1,32 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T09:24:04Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The driver verified deletion of both.
+Each phase deployed the saved classes and Account trigger at the run API.
+LinkAccess grants the two LinkKey fields and the custom lookup only.
+The test methods and anonymous blocks report through failed assertions.
+The run column separates repeats. Each saved method has its own row.
+The lookup cases try matches before misses, insert before update, and
+default, user and system mode in that order. Mixed upserts vary parent
+position and validity. Contact has no trigger. Account has a before insert trigger.
+
+one
+started: 2026-12-26T09:24:04Z
+finished: 2026-12-26T10:08:02Z
+routes: anonymous istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: e9f9a4f298843d5f
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 112; deferred from rename: 0
+
+two
+started: 2026-12-26T09:24:07Z
+finished: 2026-12-26T10:07:46Z
+routes: anonymous istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: e9f9a4f298843d5f
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 112; deferred from rename: 0

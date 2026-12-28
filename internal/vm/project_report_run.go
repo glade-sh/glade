@@ -114,6 +114,7 @@ func (vm *VM) runProjectReport(report storage.ProjectReportMetadata, override Va
 			reportLocation = time.UTC
 		}
 	}
+	defer vm.beginRecordAccessPass()()
 	var records []storage.Record
 	for _, record := range vm.reportSource[objectName].Records {
 		if record.System.IsDeleted {

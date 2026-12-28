@@ -1,0 +1,11 @@
+id	line	apis	native	glade
+SaveBoundaryTest.checkSharedDeleteOnefalse	SharedDeleteOnefalse	50.0	visible 2 System.FlowException  dml 1 rows 1 hidden null own null	visible 1 System.FlowException  dml 1 rows 1 hidden null own null
+SaveBoundaryTest.checkSharedUpdateOnefalse	SharedUpdateOnefalse	50.0	visible 2 done U1 dml 1 rows 1 hidden changed own null	visible 1 System.FlowException  dml 1 rows 1 hidden null own null
+SaveBoundaryTest.checkSystemDeleteOnefalse	SystemDeleteOnefalse	50.0	visible 2 done D1 dml 1 rows 1 own null	visible 1 done D1 dml 1 rows 1 own null
+SaveBoundaryTest.checkSystemUpdateOnefalse	SystemUpdateOnefalse	50.0	visible 2 done U1 dml 1 rows 1 hidden changed own null	visible 1 done U1 dml 1 rows 1 hidden changed own null
+SaveBoundaryTest.checkUserDeleteManyfalse	UserDeleteManyfalse	50.0	visible 2 System.FlowException D1 dml 1 rows 2 hidden null	visible 1 System.FlowException D1 dml 1 rows 2 hidden null
+SaveBoundaryTest.checkUserDeleteOnefalse	UserDeleteOnefalse	50.0	visible 2 System.FlowException  dml 1 rows 1 hidden null own null	visible 1 System.FlowException  dml 1 rows 1 hidden null own null
+SaveBoundaryTest.checkUserDeleteOnetrue	UserDeleteOnetrue	50.0	visible 2 done D1 dml 1 rows 1 hidden null	visible 1 done D1 dml 1 rows 1 hidden null
+SaveBoundaryTest.checkUserUpdateManyfalse	UserUpdateManyfalse	50.0	visible 2 done U2 dml 1 rows 2 hidden changed own changed	visible 1 System.FlowException U1 dml 1 rows 2 hidden null own changed
+SaveBoundaryTest.checkUserUpdateOnefalse	UserUpdateOnefalse	50.0	visible 2 done U1 dml 1 rows 1 hidden changed own null	visible 1 System.FlowException  dml 1 rows 1 hidden null own null
+SaveBoundaryTest.checkUserUpdateOnetrue	UserUpdateOnetrue	50.0	visible 2 done U1 dml 1 rows 1 hidden null own changed	visible 1 done U1 dml 1 rows 1 hidden null own changed

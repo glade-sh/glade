@@ -1,0 +1,17 @@
+Salesforce native run
+Source API versions: 62.0, 67.0, 68.0
+Captured at: 2026-12-26
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs, no namespace. Saved classes and
+anonymous requests used the indicated API. The four active flows
+used 67.0. The driver verified class versions in each phase and
+verified both deletions. Anonymous assertions rolled back with zero
+residue. Split the saved test class results by method. All 17 answers
+per method agreed between runs and between anonymous and saved calls.
+
+X, Y and O are the original x, y and other references. A dash is null,
+and a star marks any other reference. The suffix after / is the number
+of calls to EqualMark.equals before inspecting the result. Box variants
+address a collection field on an Apex object. The child cases add an
+object field on the element itself.

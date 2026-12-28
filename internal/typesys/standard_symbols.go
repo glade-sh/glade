@@ -1753,10 +1753,8 @@ var standardPlatformSymbolOverlays = []StandardSymbolSpec{
 		{Name: "shippingPromotions", ReturnType: "void", ParameterSpecs: []StandardParameterSpec{{Name: "request", Type: "CartExtension.CartCalculateCalculatorRequest"}}, Modifiers: []string{"global", "virtual"}},
 		{Name: "tax", ReturnType: "void", ParameterSpecs: []StandardParameterSpec{{Name: "request", Type: "CartExtension.CartCalculateCalculatorRequest"}}, Modifiers: []string{"global", "virtual"}},
 	}},
-	{Name: "commercepayments.PostAuthorizationResponse", Methods: []StandardMethodSpec{
-		{Name: "setCardPaymentMethodResponse", ReturnType: "void", Parameters: []string{"commercepayments.CardPaymentMethodResponse"}},
-		{Name: "setPaymentMethodDetailsResponse", ReturnType: "void", Parameters: []string{"commercepayments.PaymentMethodDetailsResponse"}},
-	}},
+	// Salesforce has no payment method setters here (payment_setter_compile).
+	{Name: "commercepayments.PostAuthorizationResponse"},
 	{Name: "ConnectApi.OptimizationFiles", Methods: []StandardMethodSpec{
 		{Name: "FetchOptimizationFiles", ReturnType: "ConnectApi.FetchFilesOutputRepresentation", Parameters: []string{"ConnectApi.fetchFilesInput"}, Static: true},
 	}},

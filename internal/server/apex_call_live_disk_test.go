@@ -6,12 +6,14 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/visualforce"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // liveDiskRemote writes from Visualforce remoting and Apex REST. The delta
@@ -20,10 +22,22 @@ import (
 // lost at restart (review of a111e65498: "delta save after drain omits
 // earlier in-memory edits").
 const liveDiskRemote = `public class LiveDisk {
+    @RemoteAction public static String ping() { return 'pong'; }
     @RemoteAction public static String write(String tag) { return AsyncCtrl.noAsync(tag); }
     @RemoteAction public static String writeThenThrow(String tag) {
         AsyncCtrl.noAsync(tag);
         throw new IllegalArgumentException('boom');
+    }
+    @RemoteAction public static void writeThenThrowWithWork(String tag) {
+        send(tag);
+        AsyncCtrl.allThenPlain(tag);
+    }
+    @RemoteAction public static void send(String tag) {
+        Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+        mail.setToAddresses(new List<String>{'test@example.invalid'});
+        mail.setSubject(tag);
+        mail.setPlainTextBody('message');
+        Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{mail});
     }
     @RemoteAction public static void writeThenThrowWithFuture(String tag) {
         removeLater(tag);
@@ -48,6 +62,7 @@ const liveDiskRemote = `public class LiveDisk {
 
 const liveDiskResource = `@RestResource(urlMapping='/livedisk/*')
 global class LiveDiskResource {
+    @HttpDelete global static void publish() { LiveDisk.writeThenThrowWithWork('rest'); }
     @HttpPatch global static String submitFuture() { return AsyncCtrl.enqFuture('rest'); }
     @HttpPost global static String openCases() {
         insert new Case(Subject = 'NATIVE_CASE_SHARE_PROBE', Description = 'rest');
@@ -61,19 +76,25 @@ global class LiveDiskResource {
 
 const liveDiskPostController = `public class LiveDiskPost {
     public String mode { get; set; }
+    public PageReference start() { mode = 'failed'; return go(); }
     public PageReference go() {
         insert new Account(Name = 'P-' + mode, Description = 'postback');
         if (mode == 'queued') { System.enqueueJob(new AsyncCtrl.Q('post', false, false)); }
-        if (mode == 'failed') { throw new IllegalArgumentException('postback failed'); }
+        if (mode == 'failed') { LiveDisk.writeThenThrowWithWork('failed'); }
         return null;
     }
 }`
 
 func newLiveDiskHost(t *testing.T) (asyncDrainHost, func() *storage.SQLiteStore, func() *storage.SQLiteStore) {
 	t.Helper()
+	return liveDiskHostWithEvent(t, asyncDrainController, asyncDrainTrigger)
+}
+
+func liveDiskHostWithEvent(t *testing.T, controller, trigger string) (asyncDrainHost, func() *storage.SQLiteStore, func() *storage.SQLiteStore) {
+	t.Helper()
 	const api = "67.0"
 	meta := `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>` + api + `</apiVersion><status>Active</status></ApexClass>`
-	host := newAsyncDrainHostWithFiles(t, api, map[string]string{
+	host := newAsyncDrainHostWithTrigger(t, api, map[string]string{
 		"classes/LiveDisk.cls":                  liveDiskRemote,
 		"classes/LiveDisk.cls-meta.xml":         meta,
 		"classes/LiveDiskResource.cls":          liveDiskResource,
@@ -81,10 +102,12 @@ func newLiveDiskHost(t *testing.T) (asyncDrainHost, func() *storage.SQLiteStore,
 		"pages/Remote.page":                     `<apex:page controller="LiveDisk"></apex:page>`,
 		"classes/LiveDiskPost.cls":              liveDiskPostController,
 		"classes/LiveDiskPost.cls-meta.xml":     meta,
+		"pages/Start.page":                      `<apex:page controller="LiveDiskPost" action="{!start}"></apex:page>`,
+		"pages/Start.page-meta.xml":             `<ApexPage xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>` + api + `</apiVersion><label>Start</label></ApexPage>`,
 		"pages/Post.page":                       `<apex:page controller="LiveDiskPost"><apex:form id="f1"><apex:inputText value="{!mode}" id="i1"/><apex:commandButton value="Go" action="{!go}" id="btn"/></apex:form></apex:page>`,
 		"pages/Post.page-meta.xml":              `<ApexPage xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>` + api + `</apiVersion><label>Post</label></ApexPage>`,
 		"pages/Remote.page-meta.xml":            `<ApexPage xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>` + api + `</apiVersion><label>Remote</label></ApexPage>`,
-	})
+	}, controller, trigger)
 	configureVisualforceTestPrincipal(t, host.handler)
 	path := filepath.Join(t.TempDir(), "glade.db")
 	open := func() *storage.SQLiteStore {
@@ -181,6 +204,11 @@ func TestVisualforceRemotingTrailingExceptionKeepsLiveAndDiskAligned(t *testing.
 	liveDiskRemoting(t, host, "writeThenThrow:only")
 	requireLiveMatchesDisk(t, host, current(), "after lone exception")
 
+	if !equalRows(afterBatch, "D-a:action") {
+		t.Fatalf("failed invocation committed: %v", afterBatch)
+	}
+	// Create the delete target in a successful transaction.
+	liveDiskRemoting(t, host, "write:b")
 	liveDiskRemoting(t, host, "rename:a,a2", "remove:b")
 	requireLiveMatchesDisk(t, host, current(), "after update and delete")
 
@@ -362,15 +390,16 @@ func liveDiskPostback(t *testing.T, host asyncDrainHost, mode string) {
 	host.handler.ServeHTTP(httptest.NewRecorder(), req)
 }
 
-// A page postback that fails after writing, or that leaves queued work the
-// postback does not drain, keeps its writes in the live org. They must be
-// saved too, or the next delta save treats them as already on disk.
+// Both a successful postback and a rollback must leave a sound delta baseline.
 func TestVisualforcePostbackLiveWritesReachSQLite(t *testing.T) {
 	for _, mode := range []string{"saved", "queued", "failed"} {
 		t.Run(mode, func(t *testing.T) {
 			host, current, reopen := newLiveDiskHost(t)
 			liveDiskPostback(t, host, mode)
 			afterPost := requireLiveMatchesDisk(t, host, current(), "after postback")
+			if mode == "failed" {
+				requireNoActionWrites(t, host.org)
+			}
 			if mode != "failed" && len(filterRows(afterPost, "P-"+mode+":")) != 1 {
 				t.Fatalf("postback Accounts = %v, want P-%s", afterPost, mode)
 			}
@@ -387,5 +416,223 @@ func TestVisualforcePostbackLiveWritesReachSQLite(t *testing.T) {
 				t.Errorf("Accounts after restart = %v, want %v", got, final)
 			}
 		})
+	}
+}
+
+func requireNoActionWrites(t *testing.T, org *storage.OrgState) {
+	t.Helper()
+	for _, name := range []string{"Account", "EmailMessage", "AsyncApexJob", "CronTrigger", "AsyncEvt__e"} {
+		if n := len(org.Objects[name].Records); n != 0 {
+			t.Errorf("failed action left %d %s rows", n, name)
+		}
+	}
+	if org.LocalJobCount() != 0 {
+		t.Error("failed action left delayed work")
+	}
+}
+
+func TestActionRollbackAcrossInvocations(t *testing.T) {
+	for _, store := range []bool{false, true} {
+		t.Run(fmt.Sprintf("sqlite=%t", store), func(t *testing.T) {
+			host, _, reopen := newLiveDiskHost(t)
+			if !store {
+				host.handler.Store = nil
+			}
+			rec := httptest.NewRecorder()
+			host.handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/apex/Start", nil))
+			if !strings.Contains(rec.Body.String(), "boom") {
+				t.Fatalf("GET did not reach the throw: %d %s", rec.Code, rec.Body.String())
+			}
+			requireNoActionWrites(t, host.org)
+			responses := postVisualforceRemotingWithViewState(t, host.handler, `[
+ {"action":"LiveDisk","method":"writeThenThrowWithWork","data":["bad"],"type":"rpc","tid":1},
+ {"action":"LiveDisk","method":"write","data":["good"],"type":"rpc","tid":2},
+ {"action":"LiveDisk","method":"send","data":["good"],"type":"rpc","tid":3},
+ {"action":"LiveDisk","method":"writeThenThrowWithWork","data":["last"],"type":"rpc","tid":4}]`)
+			if len(responses) != 4 || responses[0].Status || responses[0].Message != "boom" || !responses[1].Status || !responses[2].Status || responses[3].Status || responses[3].Message != "boom" {
+				t.Fatalf("unexpected invocation results: %#v", responses)
+			}
+			check := func(org *storage.OrgState) {
+				if rows := liveDiskAccounts(org); !equalRows(rows, "D-good:action") {
+					t.Errorf("commit = %v", rows)
+				}
+				mails := org.Objects["EmailMessage"].Records
+				if len(mails) != 1 {
+					t.Errorf("got %d messages", len(mails))
+				}
+				for _, mail := range mails {
+					if mail.Fields["Subject"].String != "good" {
+						t.Error("wrong email committed")
+					}
+				}
+				if len(org.Objects["AsyncApexJob"].Records) != 0 {
+					t.Error("failed call left a job")
+				}
+			}
+			check(host.org)
+			if store {
+				saved, err := reopen().Load()
+				if err != nil {
+					t.Fatal(err)
+				}
+				check(&saved)
+			}
+		})
+	}
+}
+
+func TestFailedActionKeepsImmediateSubscriber(t *testing.T) {
+	checkFailedSubscriber(t, false)
+}
+
+func TestFailedActionKeepsSharedSubscriberRecord(t *testing.T) {
+	for _, bound := range []bool{false, true} {
+		t.Run(fmt.Sprintf("bound=%v", bound), func(t *testing.T) {
+			defer vm.SetBoundTier(bound)()
+			checkFailedSubscriber(t, true)
+		})
+	}
+}
+
+func checkFailedSubscriber(t *testing.T, shared bool) {
+	t.Helper()
+	for _, route := range []string{"remoting", "page", "postback", "rest", "lightning", "wire"} {
+		t.Run(route, func(t *testing.T) {
+			var host asyncDrainHost
+			var current, reopen func() *storage.SQLiteStore
+			if !shared {
+				host, current, reopen = newLiveDiskHost(t)
+			} else {
+				controller := strings.Replace(asyncDrainController, "allAsync(tag); throw new IllegalArgumentException", `
+                    Account row = [SELECT Id FROM Account WHERE Name='D-shared'];
+                    update new Account(Id=row.Id, Description='publisher', Site='publisher', Website='publisher', Fax='publisher');
+                    allAsync(tag);
+                    update new Account(Id=row.Id, Description='later');
+                    throw new IllegalArgumentException`, 1)
+				trigger := strings.Replace(asyncDrainTrigger, "Integer seen", `
+                    Account row = [SELECT Id FROM Account WHERE Name='D-shared'];
+                    update new Account(Id=row.Id, Description='subscriber', Phone='555', Website='subscriber', Fax=null);
+                    Integer seen`, 1)
+				host, current, reopen = liveDiskHostWithEvent(t, controller, trigger)
+				liveDiskRemoting(t, host, "write:shared")
+				table := host.org.Objects["Account"]
+				for id, row := range table.Records {
+					if row.Fields["Name"].String == "D-shared" {
+						row = row.Clone()
+						if row.ExplicitNulls == nil {
+							row.ExplicitNulls = make(map[string]bool)
+						}
+						row.ExplicitNulls["Website"] = true
+						row.Fields["Fax"] = storage.StringValue("original")
+						table.PutRecord(id, row)
+					}
+				}
+				host.org.Objects["Account"] = table
+			}
+			evt := host.org.Objects["AsyncEvt__e"]
+			evt.Definition.Metadata = map[string]string{"publishBehavior": "PublishImmediately"}
+			host.org.Objects["AsyncEvt__e"] = evt
+			if err := current().Save(*host.org); err != nil {
+				t.Fatal(err)
+			}
+			tag := "failed"
+			switch route {
+			case "lightning", "wire":
+				if out := host.call(t, route, "allThenPlain", map[string]any{"tag": tag}, false); out.Error == nil {
+					t.Fatal("missing action exception")
+				}
+			case "page":
+				rec := httptest.NewRecorder()
+				host.handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/apex/Start", nil))
+				if !strings.Contains(rec.Body.String(), "boom") {
+					t.Fatal("missing page exception")
+				}
+			case "postback":
+				liveDiskPostback(t, host, "failed")
+			case "remoting":
+				got := postVisualforceRemotingWithViewState(t, host.handler, `[{"action":"LiveDisk","method":"writeThenThrowWithWork","data":["failed"],"type":"rpc","tid":1}]`)
+				if len(got) != 1 || got[0].Status || got[0].Message != "boom" {
+					t.Fatalf("unexpected result %+v", got)
+				}
+			case "rest":
+				tag = "rest"
+				rec := httptest.NewRecorder()
+				host.handler.ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, "/services/apexrest/livedisk/", nil))
+				if !strings.Contains(rec.Body.String(), "boom") {
+					t.Fatal("missing REST exception")
+				}
+			}
+			check := func(org *storage.OrgState) {
+				rows := liveDiskAccounts(org)
+				if shared {
+					found := false
+					for _, row := range org.Objects["Account"].Records {
+						if row.Fields["Name"].String == "D-shared" {
+							found = true
+							if row.Fields["Website"].String != "subscriber" || row.ExplicitNulls["Website"] || !row.ExplicitNulls["Fax"] || row.Fields["Fax"].String != "" {
+								t.Error("publisher rollback changed subscriber nulls")
+							}
+							if row.Fields["Description"].String != "subscriber" || row.Fields["Phone"].String != "555" || row.Fields["Site"].String != "" {
+								t.Errorf("shared row description=%q phone=%q site=%q", row.Fields["Description"].String, row.Fields["Phone"].String, row.Fields["Site"].String)
+							}
+						}
+					}
+					if !found {
+						t.Error("lost shared row")
+					}
+					rows = slices.DeleteFunc(rows, func(s string) bool { return strings.HasPrefix(s, "D-shared:") })
+				}
+				if len(rows) != 1 || !strings.HasPrefix(rows[0], "E-"+tag+":") {
+					t.Errorf("subscriber should be the only write, got %v", rows)
+				}
+				for _, name := range []string{"AsyncApexJob", "EmailMessage"} {
+					if len(org.Objects[name].Records) != 0 {
+						t.Errorf("publisher left %s", name)
+					}
+				}
+			}
+			check(host.org)
+			saved, err := reopen().Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			check(&saved)
+		})
+	}
+}
+
+func TestRemotingLargeDatabase(t *testing.T) {
+	host, _, _ := newLiveDiskHost(t)
+	body := remotingEnvelopeWithViewState(t, host.handler, `[{"action":"LiveDisk","method":"ping","data":[],"type":"rpc","tid":1}]`)
+	table := host.org.Objects["Account"]
+	for i := range 100000 {
+		id := storage.ID(fmt.Sprintf("001%012d", i+1))
+		table.PutRecord(id, storage.Record{ID: id, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("sample")}})
+	}
+	host.org.Objects["Account"] = table
+	call := func() {
+		got := postVisualforceRemoting(t, host.handler, body)
+		if len(got) != 1 || !got[0].Status || got[0].Result != "pong" {
+			t.Fatal("unexpected remoting result")
+		}
+	}
+	call()
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	call()
+	runtime.ReadMemStats(&after)
+	t.Logf("100000 records, one remoting call: %d allocations, %d bytes", after.Mallocs-before.Mallocs, after.TotalAlloc-before.TotalAlloc)
+	if after.TotalAlloc-before.TotalAlloc > 64<<20 {
+		t.Error("remoting allocated a database-sized copy")
+	}
+	changed := host.org.CloneCopyOnWrite()
+	changed.IDSequences["Case"]++
+	runtime.ReadMemStats(&before)
+	if orgStateEqual(*host.org, changed) {
+		t.Error("missed a sequence change")
+	}
+	runtime.ReadMemStats(&after)
+	if n := after.TotalAlloc - before.TotalAlloc; n > 64<<20 {
+		t.Errorf("comparing a write outside Account allocated %d bytes", n)
 	}
 }

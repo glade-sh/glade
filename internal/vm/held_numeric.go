@@ -50,7 +50,7 @@ var numericSlotRank = map[string]int{"Integer": 1, "Long": 2, "Double": 3, "Deci
 func numericSlotType(value Value) string {
 	switch value.Kind {
 	case ValueObject:
-		if value.Static == "" || value.Static == value.Type {
+		if value.Static == "" || strings.EqualFold(value.Static, value.Type) {
 			return ""
 		}
 		typ := canonicalApexScalarType(value.Static)
@@ -364,6 +364,10 @@ func (vm *VM) numericSlotCollectionLiteral(typeName string, args []Value) error 
 // numericSlotIndexStore is list[i] = value, which names the declared type where
 // List.set names the list.
 func (vm *VM) numericSlotIndexStore(receiver Value, args []Value) error {
+	if receiver.Kind == ValueList && len(args) == 2 && args[0].Kind == ValueNull {
+		// NATIVE IncT.nullIndex internal/apextest/testdata/conformance/increment_of_a_list_element/org.tsv istest 50.0, 62.0, 67.0, 68.0
+		return newNullDereferenceError("list index")
+	}
 	if len(args) != 2 || !heldNumericObject(args[1]) {
 		return nil
 	}
@@ -383,7 +387,7 @@ func (vm *VM) numericSlotCollectionCall(receiver Value, method string, args []Va
 	case ValueList, ValueSet:
 		switch method {
 		case "add":
-			return vm.numericSlotCollectionAdd(vm.collectionMutationType(receiver), last)
+			return vm.numericSlotCollectionAdd(madeCollectionType(receiver), last)
 		case "set":
 			if !heldNumericObject(last) {
 				return nil
@@ -443,8 +447,8 @@ func (vm *VM) consumedReceiverFieldIncrement(callee, fieldName string, receiver 
 		return Null, incrementPlatformFault(-563181901)
 	}
 	if strings.HasPrefix(callee, "__postfix:") {
-		name := vm.lexicalInstanceFieldStorageName(receiver, owner, field, sourcePropertyStorageName(field, field.Name))
-		if storage := vm.instanceFieldStorageName(runtimeObjectType(receiver), owner, field); isInheritedInstanceFieldStorage(storage) {
+		name := sourcePropertyStorageName(field, field.Name)
+		if storage := vm.objectFieldSlot(receiver, owner, field); isInheritedInstanceFieldStorage(storage) || isLexicalInstanceFieldStorage(storage) {
 			name = storage
 		}
 		if stored, current, found := objectFieldValue(receiver, name); found {

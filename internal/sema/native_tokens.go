@@ -124,9 +124,9 @@ func (a *Analyzer) hiddenLiteralElement(model *semaTypeMemberView, typ typesys.T
 }
 
 // ownerIsSavedType reports whether owner names a class of the project. The body
-// of a trigger has an owner that is no type (semaTriggerOwner).
+// of a trigger has an owner that is no type (TriggerOwner).
 func ownerIsSavedType(model *semaTypeMemberView, owner string) bool {
-	if strings.HasPrefix(owner, semaTriggerOwner("")) {
+	if model.triggerScope(owner) {
 		return false // The model may know the methods of the trigger.
 	}
 	members, known := model.lookupName(owner)

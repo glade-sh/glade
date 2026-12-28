@@ -28,6 +28,7 @@ func enrichIndexWithProjectReferencedSchemaFieldsWithSources(index typesys.Index
 	objects := semaMergeEquivalentSchemaObjects(index.Objects)
 	objects = slices.DeleteFunc(objects, func(object schema.Object) bool { return object.WithheldFieldsOnly })
 	ctx := newSemaProjectReferencedSchemaContext(objects, index.Project.Namespace)
+	ctx.sourceNamespaces = index.SourceNamespaces
 	ctx.orgShapeFeatures = index.OrgShapeFeatures
 	ctx.customSchemaClosed = index.CustomSchemaClosed
 	seenSources := make(map[string]bool)
@@ -267,6 +268,7 @@ func semaMergeSchemaValidationRules(primary, supplemental []schema.ValidationRul
 }
 
 type semaProjectReferencedSchemaContext struct {
+	sourceNamespaces           []string
 	objects                    []schema.Object
 	namespace                  string
 	exactObjectIndexes         map[string]int
@@ -397,8 +399,16 @@ func (ctx *semaProjectReferencedSchemaContext) schemaObjectIndex(name string, cr
 			return idx, true
 		}
 	}
-	if idx, ok := ctx.equivalentObjectIndexes[semaProjectReferencedSchemaEquivalentNameKey(name)]; ok {
-		return idx, true
+	// Infer a separate placeholder for a source stub. A qualified use
+	// must never add its fields to another package or a local table.
+	if localSchemaPrefix(ctx.namespace, ctx.sourceNamespaces, name) {
+		if idx, ok := ctx.exactObjectIndexes[semaProjectReferencedSchemaNameKey(semaSchemaLocalAPIName(name))]; ok {
+			return idx, true
+		}
+	} else if !semaHasNamespaceToken(name) {
+		if idx, ok := ctx.equivalentObjectIndexes[semaProjectReferencedSchemaEquivalentNameKey(name)]; ok {
+			return idx, true
+		}
 	}
 	if !create || !semaProjectReferencedSchemaObjectLikeName(name) {
 		return 0, false
@@ -508,7 +518,6 @@ func semaProjectReferencedSchemaNameKeys(namespace, name string) []string {
 	if local, ok := semaProjectLocalAPIName(namespace, name); ok {
 		add(local)
 	}
-	add(semaSchemaLocalAPIName(name))
 	return keys
 }
 
@@ -518,6 +527,9 @@ func semaProjectReferencedSchemaFieldsFromSource(ctx *semaProjectReferencedSchem
 
 func semaProjectReferencedSchemaFieldsFromFacts(ctx *semaProjectReferencedSchemaContext, facts *sourceFacts) {
 	scanSource := facts.schemaScanSource()
+	for _, name := range PackageObjectDeclarations(scanSource) {
+		ctx.schemaObjectIndex(name, true)
+	}
 	if ctx.inferObjectReferences {
 		semaProjectReferencedSchemaObjectReferences(ctx, scanSource, semaProjectReferencedSchemaObjectReferenceOptions{
 			includeFrom:     true,
@@ -1154,7 +1166,7 @@ func semaProjectReferencedSchemaAPINamesMatch(namespace, left, right string) boo
 	if local, ok := semaProjectLocalAPIName(namespace, right); ok && strings.EqualFold(left, local) {
 		return true
 	}
-	return semaSchemaAPINameEquivalent(left, right)
+	return storage.MatchesAPIName(namespace, left, right)
 }
 
 func semaProjectReferencedSchemaObjectLikeName(name string) bool {

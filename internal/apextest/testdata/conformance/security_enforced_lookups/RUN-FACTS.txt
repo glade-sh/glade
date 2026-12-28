@@ -31,5 +31,9 @@ sweep.tsv: a capture at 62.0 of the lookups of every object of the org (Name sel
   Lookups with one target and other answers are left out, and so are 16 answers that the length
   limit of the exception message cut off. Glade's list of refused lookups is derived from it.
 
+Ag7Ck (2026-12-27, two orgs, API 50.0 62.0 67.0 68.0, equal): child queries whose lookup to the
+  parent is custom or standard, granted or not. "child" cases are those of
+  security_enforced_unproven, "near" cases their neighbors. near details names no relationship.
+
 answered-v0.4.3.tsv lists the queries that the published Glade 0.4.3 answers. The test refuses a
 change that turns one of them into an error that Salesforce does not give.

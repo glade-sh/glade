@@ -253,9 +253,10 @@ func databaseDMLResultIDValue(op string, result dml.Result) Value {
 		return databaseResultIDValue(result.ID)
 	}
 	if !result.Success && !strings.EqualFold(op, "delete") {
-		// A rejected undelete of an active record, or one that the parent
-		// refuses (parent_refusal), still identifies the record.
-		if strings.EqualFold(op, "update") || (strings.EqualFold(op, "undelete") && (result.StatusCode == "UNDELETE_FAILED" || result.RefusedByParent)) {
+		// A rejected undelete of an active record, or one refused by its
+		// parent or after trigger, still identifies the record.
+		if strings.EqualFold(op, "update") && !result.RowDeleted ||
+			strings.EqualFold(op, "undelete") && (result.StatusCode == "UNDELETE_FAILED" || result.RefusedByParent || result.TriggerAddError) {
 			return databaseResultIDValue(result.ID)
 		}
 		// A denied-field upsert by Id keeps the input Id; one by external id has none

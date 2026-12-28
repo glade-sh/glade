@@ -2,6 +2,201 @@
 
 ## Unreleased
 
+<a name="v055"></a>
+
+## v0.5.5 - 2026-12-28
+
+Glade 0.5.5 follows Salesforce more closely in compile checks, access, saves,
+triggers and Flows. It fixes lost and wrong data in the local tools and in
+roll-up summaries, and it saves records with roll-ups much faster. The local
+server now runs delayed jobs and picks up records that other commands save.
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v115`, `salesforce-platform-v91` and
+  `apextest-runtime-v78`, up from `sema-v114`, `salesforce-platform-v90` and
+  `apextest-runtime-v77` in v0.5.4.
+- **Local databases.** Delayed jobs that an earlier release left in a database do
+  not run; submit them again. Do not go back to 0.5.4 with a database that 0.5.5
+  has saved: files that are not text read as empty there and are lost with the
+  next save.
+- **Names of a package you declare no longer mean your own.** If `glade.yml`
+  declares `pkg`, `[SELECT pkg__Tag__c FROM Child__c]` fails unless the package
+  has that field. Before, it read your own `Tag__c`. Write `Tag__c` for your own
+  field. A prefix that your project declares nowhere still reads your own field
+  or object of that name.
+- **A label of a package needs the package.** `Label.pkg.Greeting` no longer
+  compiles if your project does not declare `pkg`. Add the package's source, or
+  an artifact built from it, to `project.managedPackageDependencies` in
+  `glade.yml`. If your project is the package itself, set `"namespace": "pkg"` in
+  `sfdx-project.json`.
+  With `project.externalNamespaces` alone the code compiles, but a test that reads
+  the label fails.
+- **Classes saved before API 50** do not get the new errors where Salesforce's own
+  answer at such a version is not known. Some errors do apply at every version,
+  for example those for private members and copies of lists. Corrected values and
+  orders also apply at every version: Ids and their 15-character text in
+  collections, the order and number of trigger runs, hidden records in
+  `System.runAs`, access to `Asset` and `Contract`, and the queries of Flows.
+
+A check or a test that passed before can fail now. Salesforce refuses the same
+code or the same save.
+
+Code that no longer compiles:
+
+- **Class members without an access modifier are private.** With `Integer total;`
+  in `Cart`, `cart.total` fails in another class with
+  `Variable is not visible: Cart.total`. The same goes for methods. Add `public`.
+- **Private setters are private.** With
+  `public static Integer count { get; private set; }`, `Cart.count = 2` and
+  `Cart.count++` fail in another class. Make the setter public or add a method.
+  Two classes both saved before API 45 can still set a static property.
+- **Static members need the class name.** `cart.TITLE` and `cart.reset()` fail
+  when they are static. Write `Cart.TITLE` and `Cart.reset()`.
+- **Lists, sets and maps need matching types.** These fail:
+  `new List<Id>(names)` with a list of strings, `for (Account a : records)` over a
+  `List<SObject>`, `==` between a `Set<Id>` and a `Set<String>`, `rows[null]`,
+  and `names.deepClone()` on a list of strings. Copy the elements in a loop, cast
+  each record, or use `clone()`.
+- **Some code without effect or meaning fails.** Examples are the statement
+  `total + 1;`, a `void` method in a sum, an unknown annotation on a method in a
+  trigger, and a batch class with one `execute` for `List<Account>` and one for
+  `List<Contact>`. Remove them, or keep one `execute`.
+
+Tests that can fail:
+
+- **An Id is not equal to its 15-character text in a collection.**
+  `new Map<String, Integer>{ shortId => 1 }.containsKey(record.Id)` is false now,
+  and so are `indexOf` in a `List<String>` and `contains` in a `Set<Object>`.
+  `StandardController.getId()` and `System.schedule()` return such short texts.
+  Use `Id.valueOf(shortId)`, or a `Map<Id, ...>`.
+- **Wrong text and wrong casts throw.** `get('none')` on a `Map<Id, ...>` throws a
+  `StringException`. `(List<Boolean>) JSON.deserializeUntyped('[true]')` throws a
+  `TypeException`, as do casts to lists of `Long`, `Decimal` or `Double`. Use
+  `JSON.deserialize('[true]', List<Boolean>.class)`.
+- **Queries raise more errors.** These fail: `FROM User FOR UPDATE`,
+  `CreatedDate > '2020-01-01'` with quotes, `toLabel(Name) n`,
+  `(SELECT Id FROM Contacts) FROM User`, and `LIMIT :n` with a null `n`.
+  Revoked and expired permission set assignments need `ALL ROWS`.
+- **`WITH SECURITY_ENFORCED` checks the lookup of a child query.**
+  `SELECT Id, (SELECT Id FROM Notes__r) FROM Account WITH SECURITY_ENFORCED` fails
+  for a user who cannot read the custom lookup field, also for an administrator.
+  Grant read access to the field in a profile or permission set.
+- **`System.runAs` hides more records.** In a class `with sharing`,
+  `insert new Note__c(Vault__c = vaultId)` fails with
+  `INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY` if the user cannot see the
+  vault, and so does an update. `WHERE Vault__c IN (SELECT Id FROM Vault__c)` no
+  longer finds hidden vaults. Share the record in the test.
+- **Custom profiles need a grant for `Asset` and `Contract`.** Without one,
+  `Schema.SObjectType.Asset.isAccessible()` is false. Add the object permission to
+  the profile or a permission set.
+- **Two kinds of parent are refused.** A record that names itself as its parent
+  fails with `CIRCULAR_DEPENDENCY`. A parent given by an external Id that two
+  records share, as in `Vault__r = new Vault__c(Key__c = 'k')`, fails with
+  `DUPLICATE_EXTERNAL_ID`. Make the key unique or set the Id.
+- **Triggers see records in another order.** In an update or delete,
+  `Trigger.new` and `Trigger.old` are in Id order. Your own list keeps its order.
+  If you update, upsert or delete accounts and contacts in one list, each group of
+  neighbours of one type runs all its triggers before the next group starts.
+- **Triggers run more or less often.** Two Update Records elements that change the
+  record of a Flow run its update triggers twice. When an after-save Flow updates
+  its own record, `Trigger.old` in that update holds the values just saved. A workflow rule that only
+  creates a task no longer runs them again. Correct tests that count trigger runs.
+- **Queries of record-triggered Flows count.** `Limits.getQueries()` includes their
+  Get Records elements, so a test near the limit can fail. When Apex saves more
+  than 200 records, a Flow also sees what it changed for the first 200.
+- **Email that a Flow logs runs your `EmailMessage` triggers.** If a trigger
+  refuses the message, the Flow takes its fault path, or the save fails.
+- **A parent that can be of several types says `Name`.**
+  `task.getSObject('What').getSObjectType()` is `Name.SObjectType` now, no longer
+  the type of the record. The same goes for `Who`, and for the `Owner` of a case,
+  a lead or a custom object. Use `task.WhatId.getSObjectType()`. Other parents,
+  such as an account's owner, and classes saved before API 50 keep the type of
+  the record.
+- **Two calls report bad input.** `Messaging.sendEmail` to the Id of a
+  record that does not exist returns `INVALID_ID_FIELD`. `JSON.deserialize` of a
+  case whose `Owner` has an unknown type throws a `JSONException`.
+- **Lightning templates refuse an object shorthand** at API 66 and later. `{{a}}`
+  fails with `LWC1002`. Write `{({a: a})}`.
+- **A REST describe gives field types in lower case,** such as `string`, as
+  Salesforce does. Change a client that compares `STRING`.
+
+### Fixed
+
+- **Resetting the playground no longer deletes a database that is in use.**
+  `glade playground --reset-on-start` stops when another Glade session has the
+  database open.
+- **Files and long texts keep their content.** Binary files survive saving,
+  export and import. `glade db ui` keeps line breaks and null bytes, and asks you
+  to reload an old page before you save or delete. Import a file again if an
+  earlier release damaged it.
+- **New records no longer take the Id of an imported record.** This covers
+  deleted records, users, roles and approvals too.
+- **Edits on a page survive a restart.** With a local database, this covers
+  records saved by a Visualforce page or Lightning Data Service. If the save
+  fails, you see an error and the old record stays.
+- **A failed call leaves nothing behind.** If a Visualforce action or remoting
+  call throws, its records, email and jobs are undone. If a trigger refuses or
+  throws in `Database.upsert(record, false)`, you get a failed result, and what
+  the trigger saved is undone.
+- **Roll-up summaries over several levels are right.** When a workflow rule
+  changed the summed field, the top record kept a wrong total. A deleted parent now
+  keeps its totals in a query with `ALL ROWS`; it showed 0.
+- **Apex reads and writes the right variable.** This covers fields that a subclass
+  hides, static fields with the name of a type, and
+  `rows[0].Parent.Name += next()` when `next()` sets another parent.
+  `equals(Card other)` alone no longer makes two objects equal in a set; write
+  `equals(Object other)`.
+- **Time zones, feed posts and searches.** `TimeZone.getTimeZone('America/Sao_Paulo')`
+  no longer means GMT. Deleting a record deletes its feed posts, and undeleting
+  brings them back. Outside tests, a search no longer finds deleted records.
+  In user mode, a search no longer returns fields that the user may not read.
+
+### Speed
+
+- **Saves with roll-up summaries are much faster**, most of all when many child
+  records share a parent. Our times for insert, update and delete, 0.5.4 and then
+  0.5.5: 200 records 36, 81 and 61 ms, now 18, 31 and 27 ms; 2,000 records 1.8, 5.4
+  and 3.7 s, now 0.13, 0.27 and 0.21 s; 9,800 records 48, 157 and 102 s, now 0.67,
+  1.4 and 1.1 s. A mixed list of 8,000 records went from 76 to 3.8 s.
+- Saves without roll-ups take up to 8 % longer.
+
+### New
+
+- **A running server sees what other commands save.** After `glade exec` or
+  `glade db seed` writes to the same database, `glade server`, `glade db ui` and
+  `glade dev lwc --db` show it with the next request. Before, they had to be
+  restarted.
+- **Delayed jobs run.** `glade server --db` and `glade dev lwc --db` run delayed
+  Queueables, scheduled batches and Apex schedules when they are due, also after a
+  restart. `--no-jobs` leaves them waiting. Jobs that a Visualforce page submits
+  run too.
+- **Triggers can declare classes, interfaces, enums and properties.**
+- **The local server follows profiles and permission sets.** A signed-in user who
+  is not an administrator reads and changes only what your project grants.
+- **Owner sharing rules cover private accounts, cases, opportunities, leads and
+  contacts** in `System.runAs`.
+- **The local server takes more requests.** You can deploy Apex classes, triggers
+  and static resources through the Metadata REST API, with all four test levels.
+  REST search works at `v60.0` and from `v65.0`, and REST queries from `v50.0`.
+
+### Known issues
+
+The [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
+list the limits that remain. Most concern unusual orders of triggers and Flows,
+rare sharing setups and services that only Salesforce hosts. Glade has no native
+Windows archive or installer.
+
+### Release validation
+
+- 1,554 recorded Salesforce checks ran at each API version from 50.0 to 68.0.
+  None is open, and none that matched before differs now.
+- The Apex tests of 9 private projects were compared with v0.5.4. No test that
+  passed fails now, and no message changed.
+- The tests of 103 public projects show no new failure.
+
 <a name="v054"></a>
 
 ## v0.5.4 - 2026-12-26

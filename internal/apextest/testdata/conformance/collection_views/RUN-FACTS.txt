@@ -1,0 +1,43 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T06:20:02Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components.
+
+one
+started: 2026-12-26T06:20:02Z
+finished: 2026-12-26T06:24:32Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: f66beb46ae8a9255
+mode: live
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+
+two
+started: 2026-12-26T06:20:02Z
+finished: 2026-12-26T06:24:37Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: f66beb46ae8a9255
+mode: live
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+
+Each original method wraps the exact expression in a try block. The seven
+controls run independently. ViewStorage repeats mutations through named
+source and view references, catches exceptions and serializes both references.
+Scale reads setScale(2) through List<Decimal> over Integer 3. Index assigns
+bad to slot zero of an Id list through Object. MapPrefix calls putAll with
+a null and then bad through a nested String view over Id. ListLong adds 2L
+through a nested Long view over Integer. EmptyCast casts Double to Decimal.
+MapId puts bad through a String view over Id. Split adds Integer 1 through
+List<Object> over the result of splitting a,b on a comma.
+FromXToY casts a typed List<X> to List<Y>, empty or containing typed 3.
+same is identity after boxing. The value flags test instanceof through Object.
+Division uses 2. Scale is read on Decimal views. Strings come from String.valueOf.
+The original Index and MapPrefix catch TypeException and StringException
+respectively. The after methods expose the exception even when caught.

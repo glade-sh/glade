@@ -1,0 +1,9 @@
+Two Developer scratch orgs, capture-v7, API 50.0, 62.0, 67.0 and 68.0.
+Runs started at 2026-12-26T19:02:47Z and 2026-12-26T19:03:51Z.
+Both runs returned identical rows. Both orgs were deleted and verified gone.
+The deployed class versions were read back. Assertions report the outcomes.
+
+A role hierarchy on a private custom object with an object edit grant.
+The owner, a superior two roles up, a peer and a user without a role each
+query HasEditAccess and try a partial USER_MODE update. The original
+caller checks the saved value outside runAs after each attempt.

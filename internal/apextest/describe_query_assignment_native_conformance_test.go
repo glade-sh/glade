@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/csv"
+	"encoding/json"
 	"errors"
 	"io/fs"
 	"os"
@@ -12,14 +13,13 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
 // The capture runner's org.tsv rows replayed case by case. The outcome is the
 // observation after OBS|, or the whole fault when the case stops earlier.
 var captureRowIDs = regexp.MustCompile(`\b(005|00D|001|003|006|00e|0PS|0PG|0Pa)[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?\b|<[A-Z]+_ID>`)
-
-var liveRowCount = regexp.MustCompile(`n=\d+,`)
 
 func captureObservation(outcome string) string {
 	if _, observed, found := strings.Cut(outcome, "OBS|"); found {
@@ -50,9 +50,27 @@ func runCaptureRows(t *testing.T, family string, replayAPIs ...string) {
 		}
 		return rows
 	}
+	gaps := map[string]string{}
+	if family == "assignment_joins" {
+		for _, row := range readReleaseGateTSV(t, filepath.Join(dir, "gaps.tsv"), "id,api,glade") {
+			key := row[0] + "/" + row[1]
+			if row[2] == "" || gaps[key] != "" {
+				t.Fatalf("empty or duplicate gap %s", key)
+			}
+			gaps[key] = row[2]
+		}
+	}
 	files := map[string]string{}
 	for _, row := range table("cases.tsv") {
 		files[row[0]] = row[2]
+	}
+	var settings map[string]string
+	if data, err := os.ReadFile(filepath.Join(dir, "user-settings.json")); err == nil {
+		if err := json.Unmarshal(data, &settings); err != nil {
+			t.Fatal(err)
+		}
+	} else if !os.IsNotExist(err) {
+		t.Fatal(err)
 	}
 	replayed := 0
 	for line, row := range table("org.tsv")[1:] {
@@ -61,7 +79,10 @@ func runCaptureRows(t *testing.T, family string, replayAPIs ...string) {
 			continue
 		}
 		replayed++
-		t.Run(id+"/"+api, func(t *testing.T) {
+		rowKey := id + "/" + api
+		gap, hasGap := gaps[rowKey]
+		delete(gaps, rowKey)
+		t.Run(rowKey, func(t *testing.T) {
 			t.Logf("NATIVE %s internal/apextest/%s/org.tsv:%d %s %s", family, dir, line+2, route, api)
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+nativeRuntimeReplayManifestAPI(api)+`"}`)
@@ -123,6 +144,15 @@ func runCaptureRows(t *testing.T, family string, replayAPIs ...string) {
 				org := orgFromIndex(index)
 				org.APIVersion = api
 				applyConformanceScratchCountry(t, &org, root)
+				if len(settings) != 0 {
+					users := org.Objects["User"]
+					user := users.Records[storage.DefaultUserID].Clone()
+					for name, value := range settings {
+						user.Fields[name] = storage.StringValue(value)
+					}
+					users.PutRecord(user.ID, user)
+					org.Objects["User"] = users
+				}
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 				_, err = runner.execute(program)
 				var fault *vm.RuntimeError
@@ -147,26 +177,29 @@ func runCaptureRows(t *testing.T, family string, replayAPIs ...string) {
 				_, want, _ = strings.Cut(want, ": ")
 				_, observed, _ = strings.Cut(observed, ": ")
 			}
-			// Salesforce cuts a long assertion message, and the list of describe
-			// names outside a test is not part of the query behaviour.
-			want, _, listsNames := strings.Cut(want, "names=")
-			if listsNames {
+			// Saved test faults truncate the list. The anonymous and saved
+			// class drivers return every field, including the total.
+			if route == "istest" && strings.Contains(want, "names=") {
+				want, _, _ = strings.Cut(want, "names=")
 				observed, _, _ = strings.Cut(observed, "names=")
-				if route == "anonymous" {
-					_, want, _ = strings.Cut(want, ";")
-					_, observed, _ = strings.Cut(observed, ";")
-				}
 			}
-			// Glade still returns a revoked or expired assignment to a query
-			// without ALL ROWS; Salesforce counts it only with ALL ROWS. That
-			// is a gap in SOQL, not in the assignment rule these rows cover.
-			if strings.HasPrefix(id, "exp_") || strings.HasPrefix(id, "rev_") {
-				want, observed = liveRowCount.ReplaceAllString(want, ""), liveRowCount.ReplaceAllString(observed, "")
+			if hasGap {
+				// NATIVE assignment_joins/org.tsv:7-9. Top-level SYSTEM_MODE
+				// raises before the join. Compare every other result directly.
+				const exception = "|mode=System.SecurityException|children=System.SecurityException|"
+				const counts = "|direct=2|join=0|children=2|"
+				if observed == want || observed != gap || strings.Replace(want, exception, counts, 1) != gap {
+					t.Fatalf("native=%s\nGlade=%s\nrecorded gap=%s", want, observed, gap)
+				}
+				return
 			}
 			if observed != want {
 				t.Fatalf("native=%s\nGlade=%s", want, got)
 			}
 		})
+	}
+	if len(gaps) != 0 {
+		t.Fatalf("unreplayed gaps: %v", gaps)
 	}
 	if replayed == 0 {
 		t.Fatal("no native rows replayed")
@@ -190,4 +223,20 @@ func TestPermissionSetAssignmentDuplicateNativeConformance(t *testing.T) {
 // NATIVE user_field_semi_join_typeof internal/apextest/testdata/conformance/user_field_semi_join_typeof/org.tsv:2-20 istest 50.0-68.0
 func TestUserFieldSemiJoinAndTypeofNativeConformance(t *testing.T) {
 	runCaptureRows(t, "user_field_semi_join_typeof", userRolePortalAPIs()...)
+}
+
+// NATIVE assignment_visibility/org.tsv:3-5,7-9 anonymous and istest 62.0, 67.0, 68.0
+func TestAssignmentVisibilityNativeConformance(t *testing.T) {
+	runCaptureRows(t, "assignment_visibility", "62.0", "67.0", "68.0")
+}
+
+// NATIVE assignment_joins/org.tsv:3-5,7-9 and user_describe_locale/org.tsv:2-9.
+func TestAssignmentJoinsAndLocalizedUserFields(t *testing.T) {
+	for _, tier := range []string{"bound", "interpreter"} {
+		t.Run(tier, func(t *testing.T) {
+			defer vm.SetBoundTier(tier == "bound")()
+			t.Run("joins", func(t *testing.T) { runCaptureRows(t, "assignment_joins", "62.0", "67.0", "68.0") })
+			t.Run("fields", func(t *testing.T) { runCaptureRows(t, "user_describe_locale", "50.0", "62.0", "67.0", "68.0") })
+		})
+	}
 }

@@ -226,6 +226,7 @@ func (o *OrgState) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, (*OrgState)(o)); err != nil {
 		return err
 	}
+	TrackOrgRecords(o)
 	CanonicalizeObjectKeys(o)
 	RefreshGeneratedCurrencyChoices(o)
 	if o.StandardSpreadCapturedPlain && o.StandardSpread != "" {

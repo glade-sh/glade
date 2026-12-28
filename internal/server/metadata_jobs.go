@@ -14,6 +14,8 @@ type metadataLocalJob struct {
 	Components []metadataComponent
 	Failures   []metadataDeployFailure
 	Warnings   []metadataDeployFailure
+	// Tests holds the results for a deploy that requested tests.
+	Tests *metadataTestRun
 }
 
 type metadataDeployFailure struct {
@@ -28,7 +30,7 @@ type metadataDeployFailure struct {
 }
 
 func (job metadataLocalJob) status() string {
-	if len(job.Failures) > 0 {
+	if len(job.Failures) > 0 || job.Tests.failed() {
 		return "Failed"
 	}
 	return "Succeeded"
@@ -128,7 +130,11 @@ func (s *Server) handleMetadataDeployJob(w http.ResponseWriter, r *http.Request,
 			return
 		}
 		if job.Multipart {
-			writeJSON(w, http.StatusOK, map[string]any{"id": job.ID, "deployResult": metadataJobPayload(job)})
+			result := metadataJobPayload(job)
+			if r.URL.Query().Get("includeDetails") == "true" {
+				result["details"] = metadataDeployResultsPayload(job)
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"id": job.ID, "deployResult": result})
 			return
 		}
 		writeJSON(w, http.StatusOK, metadataJobPayload(job))
@@ -153,20 +159,7 @@ func (s *Server) handleMetadataDeployJob(w http.ResponseWriter, r *http.Request,
 }
 
 func (s *Server) createMetadataJob(kind string, checkOnly bool) metadataLocalJob {
-	if s.metadataJobs == nil {
-		s.metadataJobs = make(map[string]metadataLocalJob)
-	}
-	id := ""
-	switch kind {
-	case "deploy":
-		s.nextMetadataDeployID++
-		id = fmt.Sprintf("0Af%012d", s.nextMetadataDeployID)
-	case "retrieve":
-		s.nextMetadataRetrieveID++
-		id = fmt.Sprintf("0Ar%012d", s.nextMetadataRetrieveID)
-	}
 	job := metadataLocalJob{
-		ID:         id,
 		Kind:       kind,
 		CheckOnly:  checkOnly,
 		Components: append([]metadataComponent(nil), s.Source.Components...),
@@ -175,6 +168,23 @@ func (s *Server) createMetadataJob(kind string, checkOnly bool) metadataLocalJob
 	if kind == "deploy" {
 		s.Source.selectDeployComponents(&job)
 	}
+	return s.publishMetadataJob(job)
+}
+
+func (s *Server) publishMetadataJob(job metadataLocalJob) metadataLocalJob {
+	if s.metadataJobs == nil {
+		s.metadataJobs = make(map[string]metadataLocalJob)
+	}
+	id := ""
+	switch job.Kind {
+	case "deploy":
+		s.nextMetadataDeployID++
+		id = s.localJobID("0Af", s.nextMetadataDeployID)
+	case "retrieve":
+		s.nextMetadataRetrieveID++
+		id = s.localJobID("0Ar", s.nextMetadataRetrieveID)
+	}
+	job.ID = id
 	s.metadataJobs[id] = job
 	return job
 }
@@ -192,7 +202,7 @@ func metadataJobPayload(job metadataLocalJob) map[string]any {
 		"id":                    job.ID,
 		"done":                  true,
 		"status":                job.status(),
-		"success":               len(job.Failures) == 0,
+		"success":               len(job.Failures) == 0 && !job.Tests.failed(),
 		"kind":                  job.Kind,
 		"numberComponentsTotal": len(job.Components) + len(job.Failures),
 		"componentErrors":       job.Failures,
@@ -200,6 +210,13 @@ func metadataJobPayload(job metadataLocalJob) map[string]any {
 	if job.Kind == "deploy" {
 		payload["checkOnly"] = job.CheckOnly
 		payload["numberComponentsDeployed"] = len(job.Components)
+		payload["numberComponentErrors"] = len(job.Failures)
+	}
+	if run := job.Tests; run != nil {
+		payload["runTestsEnabled"] = true
+		payload["numberTestsTotal"] = run.total
+		payload["numberTestsCompleted"] = run.completed
+		payload["numberTestErrors"] = run.errors
 	}
 	return payload
 }
@@ -219,15 +236,19 @@ func metadataRetrieveResultsPayload(job metadataLocalJob) map[string]any {
 }
 
 func metadataDeployResultsPayload(job metadataLocalJob) map[string]any {
-	return map[string]any{
+	payload := map[string]any{
 		"id":                 job.ID,
 		"done":               true,
 		"status":             job.status(),
-		"success":            len(job.Failures) == 0,
+		"success":            len(job.Failures) == 0 && !job.Tests.failed(),
 		"componentSuccesses": metadataDeployComponentRows(job),
 		"componentFailures":  append(job.Failures, job.Warnings...),
 		"checkOnly":          job.CheckOnly,
 	}
+	if job.Tests != nil {
+		payload["runTestResult"] = job.Tests.result()
+	}
+	return payload
 }
 
 func metadataDeployDetailsPayload(job metadataLocalJob) map[string]any {
@@ -274,9 +295,7 @@ func metadataDeployCheckOnly(body map[string]json.RawMessage) (bool, error) {
 	}
 }
 
-// The local deploy job does not execute Apex tests. A request that names a
-// test level which runs tests must not report a successful job with an empty
-// runTestResult, so it is refused before any job or resource is published.
+// A request without a multipart package cannot run tests.
 func metadataDeployTestRunUnsupported(body map[string]json.RawMessage) string {
 	var options struct {
 		TestLevel string            `json:"testLevel"`

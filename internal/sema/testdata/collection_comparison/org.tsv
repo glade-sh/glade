@@ -1,0 +1,73 @@
+id	api	compiled	outcome
+WriteCompareMapDecimalDouble	50.0	false	WriteCompareMapDecimalDouble: Comparison arguments must be compatible types: Map<Decimal,String>, Map<Double,String>
+WriteCompareMapDecimalDouble	62.0	false	WriteCompareMapDecimalDouble: Comparison arguments must be compatible types: Map<Decimal,String>, Map<Double,String>
+WriteCompareMapDecimalDouble	67.0	false	WriteCompareMapDecimalDouble: Comparison arguments must be compatible types: Map<Decimal,String>, Map<Double,String>
+WriteCompareMapDecimalDouble	68.0	false	WriteCompareMapDecimalDouble: Comparison arguments must be compatible types: Map<Decimal,String>, Map<Double,String>
+WriteCompareMapIdString	50.0	false	WriteCompareMapIdString: Comparison arguments must be compatible types: Map<Id,String>, Map<String,String>
+WriteCompareMapIdString	62.0	false	WriteCompareMapIdString: Comparison arguments must be compatible types: Map<Id,String>, Map<String,String>
+WriteCompareMapIdString	67.0	false	WriteCompareMapIdString: Comparison arguments must be compatible types: Map<Id,String>, Map<String,String>
+WriteCompareMapIdString	68.0	false	WriteCompareMapIdString: Comparison arguments must be compatible types: Map<Id,String>, Map<String,String>
+WriteCompareMapIntegerLong	50.0	false	WriteCompareMapIntegerLong: Comparison arguments must be compatible types: Map<Integer,String>, Map<Long,String>
+WriteCompareMapIntegerLong	62.0	false	WriteCompareMapIntegerLong: Comparison arguments must be compatible types: Map<Integer,String>, Map<Long,String>
+WriteCompareMapIntegerLong	67.0	false	WriteCompareMapIntegerLong: Comparison arguments must be compatible types: Map<Integer,String>, Map<Long,String>
+WriteCompareMapIntegerLong	68.0	false	WriteCompareMapIntegerLong: Comparison arguments must be compatible types: Map<Integer,String>, Map<Long,String>
+WriteCompareMapObjectString	50.0	false	WriteCompareMapObjectString: Comparison arguments must be compatible types: Map<Object,String>, Map<String,String>
+WriteCompareMapObjectString	62.0	false	WriteCompareMapObjectString: Comparison arguments must be compatible types: Map<Object,String>, Map<String,String>
+WriteCompareMapObjectString	67.0	false	WriteCompareMapObjectString: Comparison arguments must be compatible types: Map<Object,String>, Map<String,String>
+WriteCompareMapObjectString	68.0	false	WriteCompareMapObjectString: Comparison arguments must be compatible types: Map<Object,String>, Map<String,String>
+WriteCompareMapRecord	50.0	false	WriteCompareMapRecord: Comparison arguments must be compatible types: Map<Account,String>, Map<SObject,String>
+WriteCompareMapRecord	62.0	false	WriteCompareMapRecord: Comparison arguments must be compatible types: Map<Account,String>, Map<SObject,String>
+WriteCompareMapRecord	67.0	false	WriteCompareMapRecord: Comparison arguments must be compatible types: Map<Account,String>, Map<SObject,String>
+WriteCompareMapRecord	68.0	false	WriteCompareMapRecord: Comparison arguments must be compatible types: Map<Account,String>, Map<SObject,String>
+WriteCompareMapSObject	50.0	false	WriteCompareMapSObject: Comparison arguments must be compatible types: Map<SObject,String>, Map<Account,String>
+WriteCompareMapSObject	62.0	false	WriteCompareMapSObject: Comparison arguments must be compatible types: Map<SObject,String>, Map<Account,String>
+WriteCompareMapSObject	67.0	false	WriteCompareMapSObject: Comparison arguments must be compatible types: Map<SObject,String>, Map<Account,String>
+WriteCompareMapSObject	68.0	false	WriteCompareMapSObject: Comparison arguments must be compatible types: Map<SObject,String>, Map<Account,String>
+WriteCompareMapSame	50.0	true	class deployed
+WriteCompareMapSame	62.0	true	class deployed
+WriteCompareMapSame	67.0	true	class deployed
+WriteCompareMapSame	68.0	true	class deployed
+WriteCompareMapStringId	50.0	false	WriteCompareMapStringId: Comparison arguments must be compatible types: Map<String,String>, Map<Id,String>
+WriteCompareMapStringId	62.0	false	WriteCompareMapStringId: Comparison arguments must be compatible types: Map<String,String>, Map<Id,String>
+WriteCompareMapStringId	67.0	false	WriteCompareMapStringId: Comparison arguments must be compatible types: Map<String,String>, Map<Id,String>
+WriteCompareMapStringId	68.0	false	WriteCompareMapStringId: Comparison arguments must be compatible types: Map<String,String>, Map<Id,String>
+WriteCompareMapStringObject	50.0	false	WriteCompareMapStringObject: Comparison arguments must be compatible types: Map<String,String>, Map<Object,String>
+WriteCompareMapStringObject	62.0	false	WriteCompareMapStringObject: Comparison arguments must be compatible types: Map<String,String>, Map<Object,String>
+WriteCompareMapStringObject	67.0	false	WriteCompareMapStringObject: Comparison arguments must be compatible types: Map<String,String>, Map<Object,String>
+WriteCompareMapStringObject	68.0	false	WriteCompareMapStringObject: Comparison arguments must be compatible types: Map<String,String>, Map<Object,String>
+WriteCompareSetDecimalDouble	50.0	false	WriteCompareSetDecimalDouble: Comparison arguments must be compatible types: Set<Decimal>, Set<Double>
+WriteCompareSetDecimalDouble	62.0	false	WriteCompareSetDecimalDouble: Comparison arguments must be compatible types: Set<Decimal>, Set<Double>
+WriteCompareSetDecimalDouble	67.0	false	WriteCompareSetDecimalDouble: Comparison arguments must be compatible types: Set<Decimal>, Set<Double>
+WriteCompareSetDecimalDouble	68.0	false	WriteCompareSetDecimalDouble: Comparison arguments must be compatible types: Set<Decimal>, Set<Double>
+WriteCompareSetIdString	50.0	false	WriteCompareSetIdString: Comparison arguments must be compatible types: Set<Id>, Set<String>
+WriteCompareSetIdString	62.0	false	WriteCompareSetIdString: Comparison arguments must be compatible types: Set<Id>, Set<String>
+WriteCompareSetIdString	67.0	false	WriteCompareSetIdString: Comparison arguments must be compatible types: Set<Id>, Set<String>
+WriteCompareSetIdString	68.0	false	WriteCompareSetIdString: Comparison arguments must be compatible types: Set<Id>, Set<String>
+WriteCompareSetIntegerLong	50.0	false	WriteCompareSetIntegerLong: Comparison arguments must be compatible types: Set<Integer>, Set<Long>
+WriteCompareSetIntegerLong	62.0	false	WriteCompareSetIntegerLong: Comparison arguments must be compatible types: Set<Integer>, Set<Long>
+WriteCompareSetIntegerLong	67.0	false	WriteCompareSetIntegerLong: Comparison arguments must be compatible types: Set<Integer>, Set<Long>
+WriteCompareSetIntegerLong	68.0	false	WriteCompareSetIntegerLong: Comparison arguments must be compatible types: Set<Integer>, Set<Long>
+WriteCompareSetObjectString	50.0	false	WriteCompareSetObjectString: Comparison arguments must be compatible types: Set<Object>, Set<String>
+WriteCompareSetObjectString	62.0	false	WriteCompareSetObjectString: Comparison arguments must be compatible types: Set<Object>, Set<String>
+WriteCompareSetObjectString	67.0	false	WriteCompareSetObjectString: Comparison arguments must be compatible types: Set<Object>, Set<String>
+WriteCompareSetObjectString	68.0	false	WriteCompareSetObjectString: Comparison arguments must be compatible types: Set<Object>, Set<String>
+WriteCompareSetRecord	50.0	false	WriteCompareSetRecord: Comparison arguments must be compatible types: Set<Account>, Set<SObject>
+WriteCompareSetRecord	62.0	false	WriteCompareSetRecord: Comparison arguments must be compatible types: Set<Account>, Set<SObject>
+WriteCompareSetRecord	67.0	false	WriteCompareSetRecord: Comparison arguments must be compatible types: Set<Account>, Set<SObject>
+WriteCompareSetRecord	68.0	false	WriteCompareSetRecord: Comparison arguments must be compatible types: Set<Account>, Set<SObject>
+WriteCompareSetSObject	50.0	false	WriteCompareSetSObject: Comparison arguments must be compatible types: Set<SObject>, Set<Account>
+WriteCompareSetSObject	62.0	false	WriteCompareSetSObject: Comparison arguments must be compatible types: Set<SObject>, Set<Account>
+WriteCompareSetSObject	67.0	false	WriteCompareSetSObject: Comparison arguments must be compatible types: Set<SObject>, Set<Account>
+WriteCompareSetSObject	68.0	false	WriteCompareSetSObject: Comparison arguments must be compatible types: Set<SObject>, Set<Account>
+WriteCompareSetSame	50.0	true	class deployed
+WriteCompareSetSame	62.0	true	class deployed
+WriteCompareSetSame	67.0	true	class deployed
+WriteCompareSetSame	68.0	true	class deployed
+WriteCompareSetStringId	50.0	false	WriteCompareSetStringId: Comparison arguments must be compatible types: Set<String>, Set<Id>
+WriteCompareSetStringId	62.0	false	WriteCompareSetStringId: Comparison arguments must be compatible types: Set<String>, Set<Id>
+WriteCompareSetStringId	67.0	false	WriteCompareSetStringId: Comparison arguments must be compatible types: Set<String>, Set<Id>
+WriteCompareSetStringId	68.0	false	WriteCompareSetStringId: Comparison arguments must be compatible types: Set<String>, Set<Id>
+WriteCompareSetStringObject	50.0	false	WriteCompareSetStringObject: Comparison arguments must be compatible types: Set<String>, Set<Object>
+WriteCompareSetStringObject	62.0	false	WriteCompareSetStringObject: Comparison arguments must be compatible types: Set<String>, Set<Object>
+WriteCompareSetStringObject	67.0	false	WriteCompareSetStringObject: Comparison arguments must be compatible types: Set<String>, Set<Object>
+WriteCompareSetStringObject	68.0	false	WriteCompareSetStringObject: Comparison arguments must be compatible types: Set<String>, Set<Object>

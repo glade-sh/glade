@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <interviewLabel>TouchParent</interviewLabel><label>TouchParent</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates><name>Touch</name><label>Touch</label><locationX>0</locationX><locationY>0</locationY><inputAssignments><field>Description</field><value><stringValue>touched</stringValue></value></inputAssignments><inputReference>$Record.Account</inputReference></recordUpdates>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Touch</targetReference></connector><object>Case</object><recordTriggerType>Create</recordTriggerType><triggerType>RecordAfterSave</triggerType><filterLogic>and</filterLogic><filters><field>Subject</field><operator>StartsWith</operator><value><stringValue>touch</stringValue></value></filters></start>
+    <status>Active</status>
+
+</Flow>

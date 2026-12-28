@@ -203,7 +203,7 @@ func sqliteRecordRowsMatch(tx *sql.Tx, org OrgState) (bool, error) {
 			return false, nil
 		}
 		var expected []byte
-		expected, err = json.Marshal(record)
+		expected, err = json.Marshal(org.sqliteRecordValue(record))
 		if err != nil {
 			break
 		}

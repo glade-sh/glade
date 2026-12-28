@@ -1,0 +1,32 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs, no namespace.
+The same request ran at 62.0, 67.0 and 68.0 in that order. The driver
+verified saved class and trigger versions in each phase. Flows used
+the API in their XML. UserMode flows used 68.0, the others 67.0.
+
+Each assertion reports labelled answers. The test class is split by
+method. The anonymous assertions rolled back their writes. The driver
+reported zero residue. Both runs agreed on all 129 results (651 labelled
+answers). Both orgs were deleted and the deletions verified.
+
+ParcelChecks uses X and Y for the two original object references, *
+for a different object and - for a null entry. "changed" follows a write
+to the first item when present. "list" compares to the input list.
+"spare" compares the untouched list to its input and the returned list.
+DropItem uses RemoveFirst with an object operand. The one-item case
+passes a different object. The other cases pass the repeated object.
+
+SaveChecks replaces the inserted record Id with [row] in Apex. I, U and
+D mark before insert, update and delete. Try has no fault connector.
+Handle returns $Flow.FaultMessage. Relay calls the same flow as a child.
+The saved tests include successful saves with rejection turned off.
+
+The runAs tests count visible rows WITH USER_MODE before invoking the
+action. The labels hidden and own identify who owns each row. Both rows
+were visible in the first phase and only one in the next two. The
+private sharing metadata deployed with the flows, so the phases do
+not distinguish sharing recalculation time from caller API.
+
+The capture driver removes all Salesforce URLs, including the public
+SOAP API guide. The rows retain the public link observed before cleanup.
+Applying the driver's URL scrub to the retained answers reproduces both
+exports exactly.

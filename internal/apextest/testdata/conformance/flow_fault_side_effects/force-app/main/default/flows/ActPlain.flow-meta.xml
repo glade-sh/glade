@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <interviewLabel>ActPlain</interviewLabel><label>ActPlain</label>
+    <processType>AutoLaunchedFlow</processType>
+    <actionCalls><name>Act</name><label>Act</label><locationX>0</locationX><locationY>0</locationY><actionName>MarkThenFail</actionName><actionType>apex</actionType><connector><targetReference>After</targetReference></connector><flowTransactionModel>CurrentTransaction</flowTransactionModel><inputParameters><name>word</name><value><elementReference>$Record.Subject</elementReference></value></inputParameters></actionCalls>
+    <recordCreates><name>After</name><label>After</label><locationX>0</locationX><locationY>0</locationY><inputAssignments><field>Subject</field><value><stringValue>after</stringValue></value></inputAssignments><object>Task</object></recordCreates>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Act</targetReference></connector><object>Case</object><recordTriggerType>Create</recordTriggerType><triggerType>RecordAfterSave</triggerType><filterLogic>and</filterLogic><filters><field>Subject</field><operator>StartsWith</operator><value><stringValue>plain</stringValue></value></filters></start>
+    <status>Active</status>
+
+</Flow>

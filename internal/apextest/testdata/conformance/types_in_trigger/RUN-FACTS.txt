@@ -1,0 +1,21 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26
+Observed outcomes: org.tsv
+
+Two temporary Developer scratch orgs gave identical results for all 60 rows.
+Both were deleted and deletion was verified. The deployment and source
+versions of the class and trigger were checked for each phase.
+
+MemberTest.observe and observe.apex report through an intentional assertion.
+The observation contains the first and second reads of each invocation.
+The anonymous transactions left zero records. MemberTest.cover passed.
+The lines rows use the MemberScope result of Tooling runTestsSynchronous
+for cover. Only API 68 returned line numbers for the uncovered locations.
+
+For the other Tooling rows, create an ApexTrigger with Name from id,
+TableEnumOrId Contact, ApiVersion from api and Body from cases.tsv with
+escaped newlines expanded. Record compiled for HTTP 201 and the single
+error message for HTTP 400. The generic example tests a reserved name.
+For successful generic uses see clsMap and clsSort in trigger-methods.

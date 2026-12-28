@@ -174,6 +174,9 @@ func dataWeaveExecutionError(err error) error {
 		if engineError.Unsupported {
 			return UnsupportedFeature("DataWeave: " + engineError.Message)
 		}
+		if engineError.Type == "System.TypeException" {
+			return newExceptionError("System.TypeException", engineError.Message)
+		}
 		return newExceptionError("DataWeaveScriptException", engineError.Message)
 	}
 	var hostError *dataweave.HostError

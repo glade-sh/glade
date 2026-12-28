@@ -182,6 +182,7 @@ type bframe struct {
 	pend,
 	wide bool // the next heap check has to look at every local
 	est, grown, bytes int
+	times             int // what a byte of growth counts, see triggerHeapBound
 	steps             int64
 	cpuNext           int
 	seeds             int
@@ -395,7 +396,7 @@ func (vm *VM) runBoundBody(method *Method, result *Result) (outcome execOutcome,
 	}
 	f.this, f.hasThis = f.globals["this"]
 	symbol := vm.cachedApexMethodFrameSymbol(vm.currentMethod)
-	f.statement = callFrame{Symbol: symbol, File: vm.currentMethod.File, trimmedLines: vm.currentMethod.Program.TrimmedLines, statement: true}
+	f.statement = callFrame{Symbol: symbol, File: vm.currentMethod.File, trimmedLines: vm.currentMethod.Program.TrimmedLines, statement: true, triggerType: vm.inTriggerType()}
 	outcome, err = f.run()
 	return outcome, true, err
 }
@@ -568,7 +569,7 @@ func (f *bframe) cheap() bool {
 		return false
 	}
 	f.grown += heapDecimalSize
-	est := f.est + b.bytes - f.bytes + f.grown
+	est := f.est + f.times*(b.bytes-f.bytes+f.grown)
 	if cap := f.vm.limitCaps.HeapSize; cap >= 0 && est > cap {
 		return false
 	}
@@ -630,17 +631,36 @@ func (f *bframe) heapCheck(scope *bscope) error {
 		return nil
 	}
 	b := &vm.hb
+	if h := vm.heapLoops.trigger; h != nil {
+		if !f.everyLine && h.hold == 0 && b.valid && !vm.hasDebugHooks && !heapStatementPlansOff {
+			waiting := vm.heapBoundWaiting(h) + vm.heapBoundLiteral()
+			if raw, ok := f.estimate(scope); ok {
+				est := vm.triggerHeapBound(h, raw, waiting)
+				if cap := vm.limitCaps.HeapSize; cap < 0 || est <= vm.heapBoundCeiling() {
+					vm.skipTriggerHeap(h, est)
+					f.wide, f.est, f.bytes, f.grown, f.times = false, est, b.bytes, 0, triggerBoundTimes
+					f.pend = true
+					return nil
+				}
+			}
+		}
+		f.flushExact(scope)
+		f.pend = false
+		err := vm.updateHeapLimitAfter(heapStatementPlan{})
+		f.pend = b.pending
+		return err
+	}
 	if !f.everyLine && b.hold == 0 {
 		if est, ok := f.estimate(scope); ok {
 			if cap := vm.limitCaps.HeapSize; cap < 0 || est <= cap || est <= vm.heapBoundCeiling() {
 				b.skips++
 				b.estimate = est
-				f.wide, f.est, f.bytes, f.grown = false, est, b.bytes, 0
+				f.wide, f.est, f.bytes, f.grown, f.times = false, est, b.bytes, 0, 1
 				if b.skips == heapBoundHoldMin {
 					b.backoff = 0
 				}
 				f.pend = true
-				b.pending, b.scope = true, vm.Globals
+				b.pending, b.scope, b.trigger = true, vm.Globals, nil
 				b.overhead, b.entryRecords = vm.heapOverhead(), vm.inHeapSampleEntry()
 				if vm.heapCheck.valid {
 					vm.invalidateHeapCheckLocals()

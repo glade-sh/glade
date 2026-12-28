@@ -1,0 +1,6 @@
+%dw 2.0
+import exp as power from dw::util::Math
+input payload application/json
+output application/json
+---
+if (payload == null) 0 else power(1)

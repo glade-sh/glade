@@ -173,7 +173,7 @@ func (vm *VM) newCallee(method *Method) *bcallee {
 	if unit != nil && !unit.plain.ok {
 		unit = nil
 	}
-	return &bcallee{unit: unit, ctx: vm.typeContextNow, symbol: vm.apexMethodFrameSymbol(*method),
+	return &bcallee{unit: unit, ctx: vm.typeContextNow, symbol: vm.cachedApexMethodFrameSymbol(*method),
 		registry: vm.classLookupGeneration, namespace: vm.currentNamespace, trigger: vm.runningTriggerNamespace(), triggers: len(vm.Triggers)}
 }
 
@@ -375,13 +375,13 @@ func (vm *VM) enterBound(c *bcallee, method *Method, receiver Value, args []Valu
 	vm.scopeStack = append(vm.scopeStack, caller.scope)
 	vm.Globals, vm.VarTypes, vm.finalLocals = f.globals, f.types, nil
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
-	vm.heapLoops = heapLoopFrame{caller: caller.heapLoops.departedChain(), callerOrder: caller.heapLoops.order}
+	vm.heapLoops = heapLoopFrame{trigger: caller.heapLoops.trigger, writes: caller.heapLoops.writes, caller: caller.heapLoops.departedChain(), callerOrder: caller.heapLoops.order}
 	ungranted, granted := vm.scratchCallers(caller.method.APIVersion)
 	vm.scratchUngrantedCallers += ungranted
 	vm.scratchGrantedCallers += granted
 	vm.currentClass, vm.currentMethod, vm.currentTrigger, vm.typeContextNow = method.ClassName, *method, false, c.ctx
 	vm.callStack = append(vm.callStack, callFrame{Symbol: c.symbol, File: method.File, Line: method.Line, Column: method.Column,
-		APIVersion: method.APIVersion, SharingMode: sharing})
+		APIVersion: method.APIVersion, SharingMode: sharing, triggerType: vm.inTriggerType()})
 	vm.heapFrameTotal += p.frameHeap
 	instanceFrames, constructorFrames := heapInstanceFrameOf(method, receiver)
 	vm.heapConstructorFrames += constructorFrames
@@ -405,6 +405,7 @@ func (vm *VM) enterBound(c *bcallee, method *Method, receiver Value, args []Valu
 		scope := len(vm.scopeStack) - 1
 		vm.scopeStack[scope] = nil
 		vm.scopeStack = vm.scopeStack[:scope]
+		vm.hb.returned(scope)
 		vm.scratchUngrantedCallers -= ungranted
 		vm.scratchGrantedCallers -= granted
 		vm.heapWindow = caller.heapWindow
@@ -416,7 +417,7 @@ func (vm *VM) enterBound(c *bcallee, method *Method, receiver Value, args []Valu
 		*entered = true
 	}
 	vm.heapCheck.staticCall = nil
-	f.statement = callFrame{Symbol: c.symbol, File: method.File, trimmedLines: method.Program.TrimmedLines, statement: true}
+	f.statement = callFrame{Symbol: c.symbol, File: method.File, trimmedLines: method.Program.TrimmedLines, statement: true, triggerType: vm.inTriggerType()}
 	out, runErr := f.run()
 	if runErr == nil && (out.signal == signalReturn || out.signal == "" && p.returnType == "" && !method.IsConstructor) {
 		switch {

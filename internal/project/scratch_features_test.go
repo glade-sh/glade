@@ -107,3 +107,16 @@ func TestOrgShapeFeaturesDedupesDetectedPersonAccounts(t *testing.T) {
 		t.Fatalf("features = %#v, want one PersonAccounts", got)
 	}
 }
+
+// NATIVE child_rows_by_name_notes/project/config/project-scratch-def.json
+// and child_rows_by_name/org.tsv, CrnNotesListedTest.
+func TestScratchSettingsEnhancedNotes(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		got := scratchSettingsFeatures(map[string]any{
+			"enhancedNotesSettings": map[string]any{"enableEnhancedNotes": enabled},
+		})
+		if enabled && (len(got) != 1 || got[0] != "EnhancedNotes") || !enabled && len(got) != 0 {
+			t.Errorf("enableEnhancedNotes=%t: features=%v", enabled, got)
+		}
+	}
+}

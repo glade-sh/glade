@@ -1,0 +1,6 @@
+%dw 2.0
+import dw::util::Math as M
+input payload application/json
+output application/json
+---
+if (payload == null) 0 else M::exp(1)

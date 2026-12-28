@@ -6,6 +6,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/config"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/tzdata"
 )
 
 // defaultTestClockStart is the VM clock before any test.clock.start applies;
@@ -73,7 +74,7 @@ func (vm *VM) currentLocalNow() time.Time {
 	if _, _, local, _, ok := resolveTimeZoneForInstant(zone, vm.fakeNow); ok {
 		return local
 	}
-	if location, err := time.LoadLocation(zone); err == nil {
+	if location, err := tzdata.Load(zone); err == nil {
 		return vm.fakeNow.In(location)
 	}
 	return vm.fakeNow.UTC()

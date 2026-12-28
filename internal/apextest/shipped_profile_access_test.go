@@ -60,6 +60,24 @@ func readAccessRows(t *testing.T, path string) (map[accessKey]string, []string) 
 	return rows, apis
 }
 
+func profileAccessProject(t *testing.T, base, namespace, api string) string {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.CopyFS(filepath.Join(root, "force-app"), os.DirFS(filepath.Join(base, "force-app"))); err != nil {
+		t.Fatal(err)
+	}
+	classes, err := filepath.Glob(filepath.Join(root, "force-app/main/default/classes/*.cls"))
+	if err != nil || len(classes) == 0 {
+		t.Fatalf("no classes in %s: %v", base, err)
+	}
+	for _, path := range classes {
+		writeFile(t, path+"-meta.xml", fmt.Sprintf(nullOrderMeta, api))
+	}
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"namespace":%q,"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, namespace, api))
+	writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
+	return root
+}
+
 func (r accessReplay) run(t *testing.T) {
 	base := filepath.Join("testdata", "conformance", r.fixture)
 	native, apis := readAccessRows(t, filepath.Join(base, "org.tsv"))
@@ -75,19 +93,7 @@ func (r accessReplay) run(t *testing.T) {
 	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			t.Parallel()
-			root := t.TempDir()
-			if err := os.CopyFS(filepath.Join(root, "force-app"), os.DirFS(filepath.Join(base, "force-app"))); err != nil {
-				t.Fatal(err)
-			}
-			classes, err := filepath.Glob(filepath.Join(root, "force-app/main/default/classes/*.cls"))
-			if err != nil || len(classes) == 0 {
-				t.Fatalf("no classes in %s: %v", base, err)
-			}
-			for _, path := range classes {
-				writeFile(t, path+"-meta.xml", fmt.Sprintf(nullOrderMeta, api))
-			}
-			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"namespace":%q,"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, r.namespace, api))
-			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
+			root := profileAccessProject(t, base, r.namespace, api)
 			compared, ran := 0, map[string]bool{}
 			for _, suite := range Run(loadTestIndex(t, root), Options{NoDiskCache: true, Parallelism: 4}).Suites {
 				for _, result := range suite.Cases {

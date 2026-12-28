@@ -64,7 +64,7 @@ func ApplyProjectRoles(org *storage.OrgState, p project.Project) error {
 		}
 		roles = append(roles, role)
 	}
-	// Stage only this setup object so an unresolved parent never partially loads roles.
+	// Stage the setup objects so an unresolved parent never partially loads roles.
 	staged := *org
 	staged.Objects = maps.Clone(org.Objects)
 	storage.EnsureStandardObject(&staged, "UserRole")
@@ -135,14 +135,56 @@ func ApplyProjectRoles(org *storage.OrgState, p project.Project) error {
 		}
 		state.PutRecord(id, record)
 	}
+	storage.EnsureStandardObject(&staged, "Group")
+	groups := staged.Objects["Group"].Clone()
+	generator.Sequences["Group"] = org.IDSequences["Group"]
+	type groupKey struct {
+		role storage.ID
+		kind string
+	}
+	existing := make(map[groupKey]storage.ID)
+	for id, g := range groups.Records {
+		ref := g.Fields["RelatedId"]
+		idRef := ref.ID
+		if idRef == "" {
+			idRef = storage.ID(ref.String)
+		}
+		key := groupKey{storage.IDIdentityKey(idRef), strings.ToLower(g.Fields["Type"].String)}
+		if prev := existing[key]; prev == "" || id < prev {
+			existing[key] = id
+		}
+	}
+	for _, role := range roles {
+		record := state.Records[byName[strings.ToLower(role.FullName)]]
+		for _, group := range storage.RoleGroups(&staged, record) {
+			key := groupKey{storage.IDIdentityKey(record.ID), strings.ToLower(group.Fields["Type"].String)}
+			if id := existing[key]; id != "" {
+				if label, ok := group.Fields["Name"]; ok && groups.Records[id].Fields["Name"].String != label.String {
+					current := groups.Records[id].Clone()
+					current.Fields["Name"] = label
+					groups.PutRecord(id, current)
+				}
+				continue
+			}
+			id, err := generator.NextUnoccupied("Group", groups.Records)
+			if err != nil {
+				return err
+			}
+			group.ID = id
+			groups.PutRecord(id, group)
+			existing[key] = id
+		}
+	}
 	if org.Objects == nil {
 		org.Objects = make(map[string]storage.ObjectState)
 	}
 	org.Objects["UserRole"] = state
+	org.Objects["Group"] = groups
 	if org.IDSequences == nil {
 		org.IDSequences = make(map[string]uint64)
 	}
 	org.IDSequences["UserRole"] = generator.Sequences["UserRole"]
+	org.IDSequences["Group"] = generator.Sequences["Group"]
 	org.ClearRuntimeSchemaStamp()
 	return nil
 }

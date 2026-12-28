@@ -3,7 +3,6 @@ package vm
 import (
 	"strings"
 
-	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -57,7 +56,9 @@ func (vm *VM) externalReaderOf(canonical, userID string) *externalReader {
 }
 
 func (vm *VM) newExternalReader(canonical, userID string) *externalReader {
-	if userID == "" || !vm.externalDefaultObject(canonical) {
+	// Lead object access and sharing are separate for a Plus reader.
+	if userID == "" || !vm.externalDefaultObject(canonical) && !(canonical == "Lead" && vm.hasStandardOwnerRule(canonical) &&
+		strings.EqualFold(vm.currentUserInfoField("UserType", ""), "PowerCustomerSuccess") && strings.EqualFold(vm.externalSharingModel(canonical), "Private")) {
 		return notExternal
 	}
 	model, external, known := vm.externalUserSharingModel(canonical)
@@ -96,7 +97,7 @@ func (vm *VM) newExternalReader(canonical, userID string) *externalReader {
 		return reader
 	}
 	grants := vm.recordGrantsOf(canonical, userID)
-	reader.further = grants.unfollowed || len(grants.sets) != 0 || len(grants.shares) != 0 || len(grants.children) != 0 || len(grants.unfollowedAccounts) != 0 || len(grants.rules) != 0 || len(grants.teams) != 0 || grants.superior
+	reader.further = grants.unfollowed || len(grants.sets) != 0 || len(grants.shares) != 0 || len(grants.children) != 0 || len(grants.unfollowedAccounts) != 0 || len(grants.rules) != 0 || grants.viaAccount != nil || len(grants.teams) != 0 || grants.superior
 	reader.shares = vm.directShares(canonical, userID)
 	if canonical == "Case" || canonical == "Opportunity" {
 		followed := true
@@ -172,47 +173,13 @@ func (vm *VM) externalLevel(reader *externalReader, canonical string, record sto
 	if level < recordEdit && (reader.further || reader.userType == "guest" || storedObjectPrefix(owner) == "00G") {
 		further, known := vm.furtherGrant(canonical, vm.storedRecord(canonical, record), userID)
 		if level = max(level, further); level < recordEdit && !known {
-			return recordNone, false
+			// An unresolved target can add access. It cannot take away
+			// the Read already granted by another rule.
+			// NATIVE owner_standard_sharing/org.tsv:738,866,978,1178,1306.
+			return level, false
 		}
 	}
 	return level, true
-}
-
-// externalQueryFilter decides the rows of a query with sharing by an external
-// user. It is nil for other users, objects and sharing modes. byOwner decides
-// most rows of a private custom object, where only the owner and the shares of
-// the record count unless record_grants.go has more for this user.
-func (vm *VM) externalQueryFilter(query soql.Query) (visible func(storage.Record) bool, byOwner func(owner, id storage.ID) (visible, known bool)) {
-	canonical, ok := vm.resolveObjectName(query.Object)
-	if !ok || !vm.externalReaderOf(canonical, vm.currentUserID()).covered {
-		return nil, nil
-	}
-	userID := vm.soqlSharingUserID(query)
-	if userID == "" {
-		return nil, nil
-	}
-	reader := vm.externalReaderOf(canonical, userID)
-	visible = func(record storage.Record) bool { return vm.externalReads(reader, canonical, record, userID) }
-	if !hasSuffixFold(canonical, "__c") || max(reader.model, reader.all) != recordNone || reader.further || reader.userType == "guest" {
-		return visible, nil
-	}
-	self := storedRecordIDKey(storage.ID(userID))
-	return visible, func(owner, id storage.ID) (bool, bool) {
-		if len(owner) < 15 || owner[:3] != "005" {
-			return false, false
-		}
-		return owner[:15] == self || len(reader.shares) != 0 && reader.shares[storedRecordIDKey(id)] >= recordRead, true
-	}
-}
-
-// externalReads reports whether an external user finds a record of an object
-// that his reader covers.
-func (vm *VM) externalReads(reader *externalReader, canonical string, record storage.Record, userID string) bool {
-	if level, known := vm.externalLevel(reader, canonical, record, userID); known {
-		return level >= recordRead && !vm.externalQueryHides(canonical, record, userID)
-	}
-	// A grant that is not followed: the internal model as before.
-	return reader.all >= recordRead || vm.declaredModelHasPublicRead(canonical, vm.Org.Objects[canonical].Definition) || vm.earlierRecordVisible(canonical, record, userID)
 }
 
 // externalObjectLevel is what an object gives an external user by itself. known is
@@ -274,7 +241,7 @@ func (vm *VM) externalContactLevel(reader *externalReader, record storage.Record
 		accounts := vm.externalReaderOf("Account", userID)
 		return accounts.model, accounts.covered
 	}
-	read, write, known := vm.externalRecordAccess("Account", account, userID)
+	read, write, known := vm.masterAccess("Account", account, userID, 1)
 	switch {
 	case write:
 		level = recordEdit
@@ -291,7 +258,7 @@ func (vm *VM) contactAccount(record storage.Record) (storage.Record, bool) {
 	if id == "" {
 		return storage.Record{}, false
 	}
-	_, account, found := storage.LookupRecordByID(vm.Org.Objects["Account"].Records, id)
+	account, found := vm.sharingRecord("Account", id)
 	return account, found && !account.System.IsDeleted
 }
 
@@ -306,13 +273,18 @@ func (vm *VM) externalQueryHides(canonical string, record storage.Record, userID
 	if !reader.covered || reader.userType != "powercustomersuccess" || reader.all != recordNone || storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) {
 		return false
 	}
+	if vm.hasStandardOwnerRule(canonical) && strings.EqualFold(vm.objectSharingModel(canonical), "Private") {
+		if level, _ := vm.ownerGrants(vm.recordGrantsOf(canonical, userID), canonical, record); level >= recordRead {
+			return false
+		}
+	}
 	account, found := vm.contactAccount(record)
 	return found && !storage.IDsEqual(account.ID, reader.account)
 }
 
 // storedRecord is the whole record of one that a query may have projected.
 func (vm *VM) storedRecord(canonical string, record storage.Record) storage.Record {
-	if stored, found := vm.findOrgRecord(canonical, record.ID); found {
+	if stored, found := vm.sharingRecord(canonical, record.ID); found {
 		return stored
 	}
 	return record

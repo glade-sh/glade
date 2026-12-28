@@ -34,3 +34,19 @@ func ensureDefaultUserRoles(org *OrgState) {
 		})
 	}
 }
+
+// RoleGroups describes the groups created with a role. Only the role
+// group carries the role label. An org with external users also has the
+// group that takes them in.
+// NATIVE RG01-RG03 user_role_generated_groups.json anonymous and saved 62.0, 67.0, 68.0
+// NATIVE sharing_grants/org.tsv JgTShares, an org with Communities, istest 50.0, 62.0, 67.0, 68.0
+func RoleGroups(org *OrgState, role Record) []Record {
+	groups := []Record{
+		{Object: "Group", Fields: map[string]Value{"RelatedId": IDValue(role.ID), "Type": StringValue("Role"), "Name": StringValue(role.Fields["Name"].String)}},
+		{Object: "Group", Fields: map[string]Value{"RelatedId": IDValue(role.ID), "Type": StringValue("RoleAndSubordinatesInternal")}},
+	}
+	if org.HasFeatureReadOnly("Communities") || org.HasFeatureReadOnly("NetworksEnabled") {
+		groups = append(groups, Record{Object: "Group", Fields: map[string]Value{"RelatedId": IDValue(role.ID), "Type": StringValue("RoleAndSubordinates")}})
+	}
+	return groups
+}

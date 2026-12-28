@@ -37,7 +37,7 @@ func NewRestoredRuntimeTemplate(org storage.OrgState, machine *VM) RestoredRunti
 	}
 	// Install registered change-event objects before the stamp is taken, so
 	// SetRuntimeTemplateOrg does not add them (and clear the stamp) per clone.
-	machine.ensureChangeEventObjects(&org)
+	machine.EnsureChangeEventObjects(&org)
 	machine.installManagedFeatureParameters(&org, false)
 	template := storage.NewRuntimeTemplate(org)
 	PrimeRuntimeTemplateSchema(&template)

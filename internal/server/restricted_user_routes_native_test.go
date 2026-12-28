@@ -46,7 +46,7 @@ func TestRestrictedUserRoutesNativeConformance(t *testing.T) {
 		var rows [][]string
 		for _, line := range lines[1:] {
 			row := strings.Split(line, "\t")
-			if len(row) != 6 {
+			if len(row) != strings.Count(header, "\t")+1 {
 				t.Fatalf("invalid row of %s: %s", name, line)
 			}
 			rows = append(rows, row)
@@ -82,19 +82,34 @@ func TestRestrictedUserRoutesNativeConformance(t *testing.T) {
 			}
 		}
 	}
-	gaps := map[string]bool{}
-	for _, row := range read("gaps.tsv", "routes\tprofiles\tstates\tkind\tfacts\tapis") {
+	const gapHeader = "routes\tprofiles\tstates\tkind\tfacts\tapis"
+	expand := func(row []string, visit func(string)) {
 		for _, route := range strings.Fields(row[0]) {
 			for _, profile := range strings.Split(row[1], ";") {
 				for _, state := range strings.Fields(row[2]) {
 					for _, fact := range strings.Fields(row[4]) {
 						for _, api := range strings.Fields(row[5]) {
-							gaps[strings.Join([]string{route, profile, state, row[3], fact, api}, "|")] = true
+							visit(strings.Join([]string{route, profile, state, row[3], fact, api}, "|"))
 						}
 					}
 				}
 			}
 		}
+	}
+	gaps := map[string]bool{}
+	for _, row := range read("gaps.tsv", gapHeader) {
+		expand(row, func(key string) { gaps[key] = true })
+	}
+	// The newly served REST describes return some additional standard fields.
+	// Pin the actual create/update flags as well as the native omissions.
+	gapAnswers := map[string]string{}
+	for _, row := range read("rest-gap-answers.tsv", gapHeader+"\tglade") {
+		expand(row, func(key string) {
+			if !gaps[key] || row[6] == "" {
+				t.Fatalf("missing gap or answer for %s", key)
+			}
+			gapAnswers[key] = row[6]
+		})
 	}
 	probe, err := os.ReadFile(filepath.Join(fixture, "anonymous.apex"))
 	if err != nil {
@@ -136,7 +151,7 @@ func TestRestrictedUserRoutesNativeConformance(t *testing.T) {
 	for _, profile := range profiles {
 		t.Run(profile, func(t *testing.T) {
 			t.Parallel()
-			replayRestrictedUserRoutes(t, profile, rows, gaps, native, string(probe), string(more), index, SourceMetadata{Project: p})
+			replayRestrictedUserRoutes(t, profile, rows, gaps, gapAnswers, native, string(probe), string(more), index, SourceMetadata{Project: p})
 		})
 	}
 }
@@ -155,7 +170,7 @@ func restrictedUserFacts(t *testing.T, raw string) restrictedUserObservation {
 	return held
 }
 
-func replayRestrictedUserRoutes(t *testing.T, only string, rows [][]string, gaps map[string]bool, native map[string]map[string]bool, source, more string, index typesys.Index, metadata SourceMetadata) {
+func replayRestrictedUserRoutes(t *testing.T, only string, rows [][]string, gaps map[string]bool, gapAnswers map[string]string, native map[string]map[string]bool, source, more string, index typesys.Index, metadata SourceMetadata) {
 	const evidence = "internal/apextest/testdata/conformance/restricted_user_routes"
 	org := apextest.OrgFromIndex(index)
 	// Each request copies and compares the org: leave out what holds no record.
@@ -299,10 +314,10 @@ func replayRestrictedUserRoutes(t *testing.T, only string, rows [][]string, gaps
 		case "queueable", "future":
 			job = tag
 			send(http.MethodGet, target+"?job="+route+"&tag="+tag, "", "", user)
-		case "page-future":
+		case "page-future", "page-queueable":
 			job = tag + "|" + route
 			send(http.MethodGet, page+"?tag="+tag, "", "", user)
-		case "postback-future":
+		case "postback-future", "postback-queueable":
 			job = tag + "|" + route
 			post(page+"?tag="+tag, false, user)
 		case "queueable-chained":
@@ -337,27 +352,15 @@ func replayRestrictedUserRoutes(t *testing.T, only string, rows [][]string, gaps
 		answers[key] = answer
 		return answer
 	}
-	// waitingJob queues a job the local server leaves waiting and names what ran.
+	// waitingJob schedules a job the local server leaves waiting and names what ran.
 	waited := 0
 	waitingJob := func(route, api, user string) string {
 		t.Helper()
 		waited++
 		version, tag := strings.TrimSuffix(api, ".0"), fmt.Sprintf("w%d", waited)
-		plan, scheduled := strings.CutPrefix(route, "job:")
-		if scheduled {
-			if raw := send(http.MethodGet, "/services/apexrest/rtf"+version+"/x?plan="+plan+"&tag="+tag, "", "", user); strings.TrimSpace(raw) != `"queued"` {
-				t.Fatalf("%s %s: %.300s", route, api, raw)
-			}
-		} else {
-			handler.VisualforceHTMLUserID = storage.ID(user)
-			target := "/apex/RtMore" + version + "?tag=" + tag
-			page := send(http.MethodGet, target, "", "", user)
-			if strings.HasPrefix(route, "postback-") {
-				page = post(target, false, user)
-			}
-			if !strings.Contains(page, "@@GET{") && !strings.Contains(page, "@@ACT{") {
-				t.Fatalf("%s %s: %.300s", route, api, page)
-			}
+		plan, _ := strings.CutPrefix(route, "job:")
+		if raw := send(http.MethodGet, "/services/apexrest/rtf"+version+"/x?plan="+plan+"&tag="+tag, "", "", user); strings.TrimSpace(raw) != `"queued"` {
+			t.Fatalf("%s %s: %.300s", route, api, raw)
 		}
 		for _, record := range org.Objects["RtLog__c"].Records {
 			if name := record.Fields["Name"].String; name == tag || name == tag+"|"+route {
@@ -513,7 +516,7 @@ func replayRestrictedUserRoutes(t *testing.T, only string, rows [][]string, gaps
 			if route == "istest" {
 				continue // the access of tests has its own fixtures
 			}
-			waits := route == "page-queueable" || route == "postback-queueable" || strings.Contains(route, "schedule")
+			waits := strings.Contains(route, "schedule")
 			if waits && kind != "more" {
 				continue // one request asks for every object
 			}
@@ -527,8 +530,8 @@ func replayRestrictedUserRoutes(t *testing.T, only string, rows [][]string, gaps
 					}
 				}
 				if waits {
-					// The local server runs neither the queueable of a page nor
-					// a scheduled job. When it does, their rows must be replayed.
+					// The local server does not run a scheduled job at once.
+					// When it does, its rows must be replayed.
 					if ran := waitingJob(route, api, user); ran != "" {
 						t.Errorf("%s %s ran the job %s: replay %s", route, api, ran, row[6])
 					}
@@ -548,6 +551,17 @@ func replayRestrictedUserRoutes(t *testing.T, only string, rows [][]string, gaps
 				for name := range got {
 					names[name] = true
 				}
+				// A denied describe can now omit the object flags and fields on
+				// both sides. Compare those omissions against the gap list too.
+				if route == "rest" {
+					names["d"] = true
+					names["describe"] = true
+					for name := range modeled[kind] {
+						if strings.HasPrefix(name, "f.") {
+							names[name] = true
+						}
+					}
+				}
 				for name := range names {
 					if field, ok := strings.CutPrefix(name, "f."); ok && kind != "more" && !(native[kind+api][field] && modeled[kind][name]) {
 						continue
@@ -563,6 +577,8 @@ func replayRestrictedUserRoutes(t *testing.T, only string, rows [][]string, gaps
 					switch {
 					case gaps[key] && match:
 						t.Errorf("gap closed, remove it: %s", key)
+					case gapAnswers[key] != "" && (!present || gapAnswers[key] != actual):
+						t.Errorf("REST describe changed for %s: got %q, recorded %q", key, actual, gapAnswers[key])
 					case !gaps[known] && !match:
 						t.Errorf("NATIVE restricted_user_routes %s/%s %s = %q, want %q", evidence, row[6], key, actual, expected)
 					}

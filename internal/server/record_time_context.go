@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/tzdata"
 )
 
 // recordTimeContext captures the current user's display settings once per request.
@@ -17,11 +18,18 @@ func newRecordTimeContext(org *storage.OrgState) recordTimeContext {
 	if org == nil {
 		return recordTimeContext{}
 	}
-	user := (&Server{Org: org}).currentUser(nil, "")
+	// A request's view holds only what its user may read, so it carries the
+	// display settings apart from the User rows.
+	var user storage.Record
+	if org.DisplayUser != nil {
+		user = *org.DisplayUser
+	} else {
+		user = (&Server{Org: org}).currentUser(nil, "")
+	}
 	zone := userString(user, "TimeZoneSidKey", "")
 	var location *time.Location
 	if zone != "" {
-		location, _ = time.LoadLocation(zone)
+		location, _ = tzdata.Load(zone)
 	}
 	return recordTimeContext{location: location, locale: userString(user, "LocaleSidKey", "")}
 }

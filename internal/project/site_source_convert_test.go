@@ -55,9 +55,7 @@ func TestSiteFilesUnderHiddenAncestor(t *testing.T) {
 		name, forceIgnore string
 		wantSite          bool
 	}{
-		// No native row covers a Site below a hidden ancestor, so without a
-		// .forceignore the search stays below sites, as on the base walk.
-		{name: "no forceignore"},
+		{name: "no forceignore", wantSite: true},
 		{name: "default ignore", forceIgnore: "# local notes\n"},
 		{name: "negated ignore", forceIgnore: "!**/.*\n", wantSite: true},
 	} {
@@ -91,7 +89,6 @@ func TestSiteFilesUnderHiddenAncestor(t *testing.T) {
 
 // TestHiddenSiteSearchSkipsToolState checks that tool state and dependency
 // caches written below a package root do not make the project inputs stale.
-// Without a .forceignore, only hidden directories at or below sites are read.
 func TestHiddenSiteSearchSkipsToolState(t *testing.T) {
 	type stateCase struct{ name, pkg, existing, added string }
 	var cases []stateCase
@@ -123,6 +120,35 @@ func TestHiddenSiteSearchSkipsToolState(t *testing.T) {
 			writeFile(t, filepath.Join(root, tc.added), "x")
 			if err := view.Recheck(); err != nil {
 				t.Errorf("writing %s changed the project inputs: %v", tc.added, err)
+			}
+		})
+	}
+}
+
+// sf project convert source includes both CustomSites without a .forceignore.
+// Only Site discovery may descend into dot-prefixed ancestors.
+func TestNestedHiddenSiteSource(t *testing.T) {
+	for _, api := range []string{"50.0", "62.0", "67.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
+			hidden := filepath.Join(root, "force-app/.archive/rev/.older/main/default")
+			old := filepath.Join(hidden, "sites/Old.site-meta.xml")
+			current := filepath.Join(root, "force-app/main/default/sites/Current.site-meta.xml")
+			writeFile(t, old, "<CustomSite/>")
+			writeFile(t, current, "<CustomSite/>")
+			writeFile(t, filepath.Join(hidden, "classes/Old.cls"), "public class Old {}")
+			view := inputview.New()
+			p, err := LoadWithInputs(root, view)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(p.SiteFiles, []string{old, current}) || len(p.ApexFiles) != 0 {
+				t.Errorf("Sites = %v, Apex = %v, want both Sites only", p.SiteFiles, p.ApexFiles)
+			}
+			writeFile(t, filepath.Join(hidden, "sites/New.site-meta.xml"), "<CustomSite/>")
+			if err := view.Recheck(); err == nil {
+				t.Error("adding a Site did not invalidate the project inputs")
 			}
 		})
 	}

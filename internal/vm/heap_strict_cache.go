@@ -45,6 +45,7 @@ import (
 // plan whose conditions fail after the statement, remeasures the locals.
 // heapSizeAndArm can reuse the static share while the static graph is unchanged.
 type heapCheckCache struct {
+	regex        *regexHeapSample
 	staticActive bool // inside bytecode whose effects on static containers are guarded
 	// statics prices the static graph until it can have changed; see
 	// heap_static_account.go.
@@ -248,7 +249,7 @@ func (vm *VM) planHeapStatement(inst ir.Instruction) heapStatementPlan {
 	if vm.limitMode != LimitModeStrict {
 		return heapStatementPlan{}
 	}
-	if heapStatementPlansOff {
+	if heapStatementPlansOff || vm.heapLoops.trigger != nil {
 		vm.heapCheck.valid = false
 		return heapStatementPlan{}
 	}
@@ -1130,7 +1131,15 @@ func (vm *VM) heapSizeFromPlan(plan heapStatementPlan) (int, bool) {
 		if !present {
 			return 0, false
 		}
-		delta += heapMapEntrySize + heapMapKeySize(key)
+		delta += heapMapEntrySize
+		if k := target.Coll.GetMapKeys()[key]; heapObjectKey(k) {
+			if !heapIDHandle(k) {
+				return 0, false
+			}
+			delta += heapHandleSize
+		} else {
+			delta += heapMapKeySize(key)
+		}
 		if plan.item != "" {
 			local, ok := c.roots[plan.item]
 			if item.Kind != ValueObject || !((ok && item.Ref == local.value.Ref) || vm.heapLoopBound(plan.item, item)) {

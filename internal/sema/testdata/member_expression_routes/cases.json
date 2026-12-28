@@ -1,0 +1,19 @@
+{
+  "AnonField": "ChoiceBox other = new ChoiceBox(); String s = (other).title;\n",
+  "AnonHalf": "ChoiceBox other = new ChoiceBox(); Integer oldValue = other.half++;\n",
+  "AnonInstance": "ChoiceBox other = new ChoiceBox(); String s = (other).text;\n",
+  "AnonMethod": "ChoiceBox other = new ChoiceBox(); String s = (other).value();\n",
+  "AnonOpen": "ChoiceBox other = new ChoiceBox(); other.open = 2; Integer n = other.open++;\n",
+  "AnonPick": "ChoiceBox other = new ChoiceBox(); String s = other.pick('x');\n",
+  "AnonPre": "ChoiceBox other = new ChoiceBox(); Integer n = ++other.half;\n",
+  "AnonRead": "ChoiceBox other = new ChoiceBox(); Integer n = other.half;\n",
+  "AnonStatic": "ChoiceBox other = new ChoiceBox(); String s = ChoiceBox.title;\n",
+  "AnonWrite": "ChoiceBox other = new ChoiceBox(); other.half = 1;\n",
+  "BindCall": "public class BindCall { public static Integer queryCount(ChoiceBox other,List<ChoiceBox> boxes,List<String> xs,Integer i) { return [SELECT COUNT() FROM Account WHERE Name = :boxes[0].value()]; } }\n",
+  "BindIndex": "public class BindIndex { public static Integer queryCount(ChoiceBox other,List<ChoiceBox> boxes,List<String> xs,Integer i) { return [SELECT COUNT() FROM Account WHERE Name = :xs[null]]; } }\n",
+  "BindItem": "public class BindItem { public static Integer queryCount(ChoiceBox other,List<ChoiceBox> boxes,List<String> xs,Integer i) { return [SELECT COUNT() FROM Account WHERE Name = :boxes[0].title]; } }\n",
+  "BindOK": "public class BindOK { public static Integer queryCount(ChoiceBox other,List<ChoiceBox> boxes,List<String> xs,Integer i) { return [SELECT COUNT() FROM Account WHERE Name = :boxes[0].text]; } }\n",
+  "BindParen": "public class BindParen { public static Integer queryCount(ChoiceBox other,List<ChoiceBox> boxes,List<String> xs,Integer i) { return [SELECT COUNT() FROM Account WHERE Name = :(other).title]; } }\n",
+  "BindStatic": "public class BindStatic { public static Integer queryCount(ChoiceBox other,List<ChoiceBox> boxes,List<String> xs,Integer i) { return [SELECT COUNT() FROM Account WHERE Name = :ChoiceBox.title]; } }\n",
+  "BindTyped": "public class BindTyped { public static Integer queryCount(ChoiceBox other,List<ChoiceBox> boxes,List<String> xs,Integer i) { return [SELECT COUNT() FROM Account WHERE Name = :xs[i]]; } }\n"
+}

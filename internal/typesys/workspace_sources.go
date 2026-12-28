@@ -84,13 +84,25 @@ type ApexMetadataInput struct {
 	Digest  [sha256.Size]byte
 	// SavedAPIVersion is declared in the sidecar, before project fallback or flooring.
 	SavedAPIVersion string
+	inactiveTrigger bool
 }
 
-func capturePresentApexMetadata(data []byte) ApexMetadataInput {
+// TriggerStatus reads the same generation as the indexed version and body.
+func (i Index) TriggerStatus(trigger TriggerSymbol) string {
+	if input, ok := i.ApexMetadataForTrigger(trigger); ok && input.inactiveTrigger {
+		return "Inactive"
+	}
+	return "Active"
+}
+
+// CaptureApexMetadata derives index and runtime inputs from the same sidecar bytes.
+func CaptureApexMetadata(data []byte) ApexMetadataInput {
+	version, inactive := project.ApexSourceMetadata(data, "")
 	return ApexMetadataInput{
 		Present:         true,
 		Digest:          sha256.Sum256(data),
-		SavedAPIVersion: project.EffectiveSourceAPIVersionFromMetadata(data, ""),
+		SavedAPIVersion: version,
+		inactiveTrigger: inactive,
 	}
 }
 

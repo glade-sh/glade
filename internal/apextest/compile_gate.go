@@ -176,7 +176,7 @@ func newCompileGateUnits(index typesys.Index) compileGateUnits {
 			owner += "_"
 		}
 		expressionIndex.Types = append(expressionIndex.Types, typesys.TypeSymbol{Kind: apexast.DeclarationClass, Name: owner, EffectiveAPIVersion: trigger.EffectiveAPIVersion})
-		units.triggerContexts[filepath.Clean(trigger.File)] = compileGateTriggerContext{owner: owner, object: trigger.ObjectName}
+		units.triggerContexts[filepath.Clean(trigger.File)] = compileGateTriggerContext{owner: owner, object: trigger.ObjectName, parsed: trigger.TriggerSource()}
 	}
 	units.expressionType = sema.RuntimeExpressionTypeResolver(expressionIndex)
 	return units
@@ -227,6 +227,30 @@ func (units compileGateUnits) attribute(diagnostics []diagnostic.Diagnostic) (ma
 		byFile[file] = append(byFile[file], diag)
 	}
 	return byFile, true
+}
+
+// DeployCompileExclusions follows the same bound references as the test
+// runner without executing any tests in a package that failed to compile.
+func DeployCompileExclusions(index typesys.Index, diagnostics []diagnostic.Diagnostic) []testreport.CompileExclusion {
+	if !(diagnostic.Report{Diagnostics: diagnostics}).HasErrors() {
+		return nil
+	}
+	units := newCompileGateUnits(index)
+	var relevant []diagnostic.Diagnostic
+	for _, d := range diagnostics {
+		if d.Severity == diagnostic.Error && len(units.classes[filepath.Clean(d.File)]) != 0 && !compileGateMetadataError(d) {
+			relevant = append(relevant, d)
+		}
+	}
+	byFile, ok := units.attribute(relevant)
+	if !ok || len(byFile) == 0 {
+		return nil
+	}
+	gate := compileGate{excludedFiles: make(map[string]bool), fileEntry: make(map[string]int), classEntry: make(map[string]int), rootProblems: make(map[string]string)}
+	if !gate.exclude(index, units, byFile, newSavedSources(index)) {
+		return nil
+	}
+	return gate.reportedExclusions(nil)
 }
 
 // runWithCompileGate excludes the invalid classes in diagnostics and their

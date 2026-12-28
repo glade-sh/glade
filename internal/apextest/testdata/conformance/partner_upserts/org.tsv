@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+PartnerUpserts	50.0	istest	true	Failed	byId=Fail System.AssertException: Assertion Failed: Changed=true;Inactive=false;New=false; byKey=Fail System.SObjectException: Field IsPartner is not editable	50.0	n/a	n/a
+PartnerUpserts	62.0	istest	true	Failed	byId=Fail System.AssertException: Assertion Failed: Changed=true;Inactive=false;New=false; byKey=Fail System.SObjectException: Field IsPartner is not editable	62.0	n/a	n/a
+PartnerUpserts	67.0	istest	true	Failed	byId=Fail System.DmlException: Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result!; byKey=Fail System.DmlException: Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result!	67.0	n/a	n/a
+PartnerUpserts	68.0	istest	true	Failed	byId=Fail System.DmlException: Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result!; byKey=Fail System.DmlException: Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result!	68.0	n/a	n/a
+flags	50.0	anonymous	True	False	System.AssertException: Assertion Failed: true|After|true|true|Changed|true	n/a	n/a	0
+flags	62.0	anonymous	True	False	System.AssertException: Assertion Failed: true|After|true|true|Changed|true	n/a	n/a	0
+flags	67.0	anonymous	True	False	System.AssertException: Assertion Failed: true|After|true|true|Changed|true	n/a	n/a	0
+flags	68.0	anonymous	True	False	System.AssertException: Assertion Failed: true|After|true|true|Changed|true	n/a	n/a	0

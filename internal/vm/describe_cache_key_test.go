@@ -341,3 +341,67 @@ func TestDescribeCacheKeySeparatesContactPreferenceGrantAPIs(t *testing.T) {
 		t.Fatal("unrelated Contact field describe key changed")
 	}
 }
+
+// NATIVE qualified_members/org.tsv:14-25 and standard_catalog_additions/org.tsv:17-18.
+// Ordinary saved callers share both the root describe and the field token cache.
+func TestChangeEventInventoryCacheKeys(t *testing.T) {
+	machine := describeKeyMachine()
+	const event = "TimeSheetEntryChangeEvent"
+	machine.currentMethod = Method{ClassName: "Earlier", APIVersion: "65.0"}
+	object := machine.describeSObjectCacheKey(event)
+	field := machine.fieldDescribeCacheKey(event, "ReferenceRecordId")
+	machine.currentMethod = Method{ClassName: "Later", APIVersion: "66.0"}
+	if object == machine.describeSObjectCacheKey(event) {
+		t.Error("change event field maps share a key across the lookup's introduction")
+	}
+	if field == machine.fieldDescribeCacheKey(event, "ReferenceRecordId") {
+		t.Error("field describes share a key across the lookup's introduction")
+	}
+	machine.currentMethod.APIVersion = "65.0"
+	if object != machine.describeSObjectCacheKey(event) || field != machine.fieldDescribeCacheKey(event, "ReferenceRecordId") {
+		t.Error("callers at the same API cannot reuse the describe")
+	}
+}
+
+// NATIVE lookup_parent_create_loaded/org.tsv:9 runAsSelf and
+// lookup_child_insert_routes/org.tsv:4 seeAllSwarm istest 67.0.
+// Versioned picklists do not imply that the whole field inventory is shared.
+func TestDescribeCacheSeparatesSavedInventoryFromPicklistInputs(t *testing.T) {
+	for _, object := range []string{"Swarm", "EmailTemplate"} {
+		t.Run(object, func(t *testing.T) {
+			machine := plainDeveloperSavedInventoryMachine(t, "67.0")
+			fields, _ := machine.savedTestFieldInventory(object)
+			if len(fields) == 0 {
+				t.Fatal("missing saved field inventory")
+			}
+			saved := machine.describeSObjectCacheKey(object)
+			machine.testContext.RunAsDepth++
+			if saved == machine.describeSObjectCacheKey(object) {
+				t.Error("runAs reused the isolated field map")
+			}
+			machine.testContext.RunAsDepth--
+			machine.testContext.SeeAllData = true
+			if saved == machine.describeSObjectCacheKey(object) {
+				t.Error("SeeAllData reused the isolated field map")
+			}
+			machine.testContext.SeeAllData = false
+			if saved != machine.describeSObjectCacheKey(object) {
+				t.Error("returning to the same inventory lost its cache key")
+			}
+		})
+	}
+}
+
+// The Workload row in plain_developer_apex_fields.tsv measured only
+// createability. Its input fields still depend on the source API.
+func TestDescribeCachePicklistsWithoutSavedInventory(t *testing.T) {
+	machine := plainDeveloperSavedInventoryMachine(t, "67.0")
+	if names, _ := machine.savedTestFieldInventory("Workload"); names != nil {
+		t.Fatal("unexpected saved Workload field list")
+	}
+	key := machine.describeSObjectCacheKey("Workload")
+	machine.currentMethod.APIVersion = "68.0"
+	if key == machine.describeSObjectCacheKey("Workload") {
+		t.Fatal("picklist inputs lost the source API")
+	}
+}

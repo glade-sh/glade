@@ -1,0 +1,7 @@
+capture: 2026-12-26 and 2026-12-27 UTC
+apis: 50.0 62.0 67.0 68.0
+route: REST GET
+orgs: two disposable Developer scratch orgs, deleted after use. The run column distinguishes the two observations.
+outcome: Field types, sizes, labels and picklist dependencies for both article types and both version types with Lightning Knowledge enabled and a Knowledge user.
+generation.tsv: two fresh Developer scratch orgs with the same setup, 2026-12-27 UTC. Both deleted. GET of both version describes at APIs 50, 62 through 68. Checked the version in each returned URL. null means absent.
+choices.tsv: complete standard picklist entries from the same two original captures. Both gave identical entries.

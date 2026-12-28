@@ -1,0 +1,11 @@
+id	route	file	api
+OwnBindTest	istest	OwnBindTest	50.0 62.0 67.0 68.0
+readDate	anonymous	readDate.apex	50.0 62.0 67.0 68.0
+readDatetime	anonymous	readDatetime.apex	50.0 62.0 67.0 68.0
+readTime	anonymous	readTime.apex	50.0 62.0 67.0 68.0
+readNumber	anonymous	readNumber.apex	50.0 62.0 67.0 68.0
+discard	anonymous	discard.apex	50.0 62.0 67.0 68.0
+readString	anonymous	readString.apex	50.0 62.0 67.0 68.0
+localPrefix	anonymous	localPrefix.apex	50.0 62.0 67.0 68.0
+localBad	anonymous	localBad.apex	50.0 62.0 67.0 68.0
+staticBind	anonymous	staticBind.apex	50.0 62.0 67.0 68.0

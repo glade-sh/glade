@@ -1,0 +1,14 @@
+[
+  {"ID": "ProbeConfig", "Source": "public class ProbeConfig {\n    public static final String NAME='cfg';\n    public static Integer total=1;\n    public static String createLabel(){return NAME;}\n    public String label='instance';\n    public String readLabel(){return label;}\n}\n", "Helper": true},
+  {"ID": "ProbeHolder", "Source": "public class ProbeHolder {\n    public static ProbeConfig other=new ProbeConfig();\n    public static ProbeConfig prop {get {return other;}}\n    public static ProbeHolder box=new ProbeHolder();\n    public ProbeConfig nestedValue=new ProbeConfig();\n}\n", "Helper": true},
+  {"ID": "Read", "Source": "public class RcRead { public static Object out(){return ProbeHolder.other.NAME;} }\n"},
+  {"ID": "Write", "Source": "public class RcWrite { public static Object out(){ProbeHolder.other.total=2; return ProbeConfig.total;} }\n"},
+  {"ID": "Call", "Source": "public class RcCall { public static Object out(){return ProbeHolder.other.createLabel();} }\n"},
+  {"ID": "ViaProperty", "Source": "public class RcViaProperty { public static Object out(){return ProbeHolder.prop.NAME;} }\n"},
+  {"ID": "ViaInstance", "Source": "public class RcViaInstance { public static Object out(){return ProbeHolder.box.nestedValue.NAME;} }\n"},
+  {"ID": "Init", "Source": "public class RcInit { String value=ProbeHolder.other.NAME; public static Object out(){return new RcInit().value;} }\n"},
+  {"ID": "GoodCall", "Source": "public class RcGoodCall { public static Object out(){return ProbeHolder.other.readLabel();} }\n"},
+  {"ID": "GoodRead", "Source": "public class RcGoodRead { public static Object out(){return ProbeHolder.prop.label;} }\n"},
+  {"ID": "GoodWrite", "Source": "public class RcGoodWrite { public static Object out(){ProbeHolder.other.label='set'; return ProbeHolder.other.label;} }\n"},
+  {"ID": "GoodStatic", "Source": "public class RcGoodStatic { public static Object out(){ProbeConfig.total=3; return ProbeConfig.createLabel();} }\n"}
+]

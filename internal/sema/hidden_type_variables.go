@@ -497,15 +497,18 @@ func (v *semaTypeMemberView) hiddenQueryLiteral(source string, from int, text st
 // hiddenInitializerReferences gives the hidden types an expression outside a
 // statement uses.
 func (a *Analyzer) hiddenInitializerReferences(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope *irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
+	rows := a.initializerDiagnostics(typ, member, expr, scope, pos, bodyOffset, source, model)
+	return slices.DeleteFunc(rows, func(d diagnostic.Diagnostic) bool { return !hiddenReference(d) })
+}
+
+func (a *Analyzer) initializerDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope *irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
 	view := *model
 	view.bodyOwner, view.bodyMember = &typ, &member
 	view.bodyInherits = a.ownerInheritsSource(model, typ)
 	view.checkedReceiver = &checkedReceiver{}
 	view.methodErrors = nil
 	view.hiddenDeclarations = nil
-	return slices.DeleteFunc(a.checkIRExprVariables(typ, member, expr, scope, pos, bodyOffset, source, &view, nil), func(d diagnostic.Diagnostic) bool {
-		return !hiddenReference(d)
-	})
+	return a.checkIRExprVariables(typ, member, expr, scope, pos, bodyOffset, source, &view, nil)
 }
 
 // hiddenReferenceOffsets lists the places of the reported hidden types by file.

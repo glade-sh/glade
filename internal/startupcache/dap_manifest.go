@@ -83,6 +83,7 @@ func ReadDAPVerified(root, digest string) (*Entry, error) {
 	if json.Unmarshal(data, &entry) != nil {
 		return nil, nil
 	}
+	entry.Runtime.restoreLiteralText()
 	return &entry, nil
 }
 

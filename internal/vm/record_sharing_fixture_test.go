@@ -9,7 +9,7 @@ import (
 
 // Reuse the owned sharing fixture's explicit CRUD/FLS grants without any
 // ViewAll/ModifyAll grant, and give each actor one private record.
-func recordSharingControlMachine(t *testing.T, model string) *VM {
+func recordSharingControlMachine(t testing.TB, model string) *VM {
 	t.Helper()
 	org := stripInaccessibleTestOrg()
 	org.APIVersion = "68.0"

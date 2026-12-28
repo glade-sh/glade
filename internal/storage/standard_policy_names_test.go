@@ -108,11 +108,7 @@ func TestResolveFieldNameTriesEachSpellingOnce(t *testing.T) {
 	names := []string{"Name", "name", "Size__c", "size__C", "pkg__Size__c", "PKG__size__c", "other__Size__c", "Plain", "plain", "Kind__c", "pkg__Kind__c"}
 	all := func(definition ObjectDefinition, namespace, name string) (string, bool) {
 		prefixed, stripped := NamespaceTokenName(namespace, name), StripNamespaceToken(namespace, name)
-		for _, exact := range []string{prefixed, name} {
-			if _, ok := definition.Fields[exact]; ok {
-				return exact, true
-			}
-		}
+		// Each spelling gets both checks before trying the next owner.
 		for _, spelling := range []string{prefixed, name, stripped} {
 			if _, ok := definition.Fields[spelling]; ok {
 				return spelling, true

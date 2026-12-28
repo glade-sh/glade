@@ -1,0 +1,9 @@
+capture: job callbacks, 2026-12-26 UTC
+apis: 50.0 62.0 67.0 68.0
+routes: istest and anonymous. Saved classes read back at each API.
+The tests and anonymous programs report observations by failing an assertion.
+Each test method has its own row. Anonymous requests rolled back.
+The clock observations precede commit. They do not measure later delivery.
+Two disposable scratch orgs gave identical results. Both were deleted and verified gone.
+Two versions of the probe differed only in an extra containsKey(Object) compile
+control. The control was refused at all four APIs. These rows use the typed probe.

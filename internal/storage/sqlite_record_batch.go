@@ -13,6 +13,7 @@ const sqliteRecordBatchSize = 128
 const sqliteRecordBatchBytes = 1 << 20
 
 type sqliteRecordBatch struct {
+	org     *OrgState
 	tx      *sql.Tx
 	stmt    *sql.Stmt
 	json    bytes.Buffer
@@ -28,7 +29,7 @@ func newSQLiteRecordBatch(tx *sql.Tx, size int) *sqliteRecordBatch {
 
 func (batch *sqliteRecordBatch) add(name string, id ID, record Record) error {
 	start := batch.json.Len()
-	if err := batch.encoder.Encode(record); err != nil {
+	if err := batch.encoder.Encode(batch.org.sqliteRecordValue(record)); err != nil {
 		return err
 	}
 	raw := batch.json.Bytes()

@@ -472,25 +472,7 @@ func dmlRelationshipNameMatches(namespace, canonical, candidate string) bool {
 	if canonical == "" || candidate == "" {
 		return false
 	}
-	if canonical == candidate || strings.EqualFold(canonical, candidate) {
-		return true
-	}
-	strippedCanonical := canonical
-	strippedCandidate := candidate
-	if namespace != "" {
-		strippedCanonical = storage.StripNamespaceToken(namespace, canonical)
-		strippedCandidate = storage.StripNamespaceToken(namespace, candidate)
-	}
-	anyCanonical := storage.StripAnyNamespaceToken(canonical)
-	anyCandidate := storage.StripAnyNamespaceToken(candidate)
-	return anyCanonical == anyCandidate ||
-		strings.EqualFold(anyCanonical, anyCandidate) ||
-		canonical == strippedCandidate ||
-		strings.EqualFold(canonical, strippedCandidate) ||
-		strippedCanonical == candidate ||
-		strings.EqualFold(strippedCanonical, candidate) ||
-		strippedCanonical == strippedCandidate ||
-		strings.EqualFold(strippedCanonical, strippedCandidate)
+	return storage.MatchesAPIName(namespace, canonical, candidate)
 }
 
 func isSyntheticCustomDMLObject(name string) bool {
@@ -918,6 +900,16 @@ const (
 )
 
 func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, record storage.Record, duplicateReportSet bool) error {
+	// NATIVE default_writes/org.tsv:6,11,16,21 istest 50.0,62.0,67.0,68.0
+	if materializedDMLObject(definition.APIName) == "Workload" && !e.EarlierRefusalsOnly {
+		if err := missingStandardInsertFields(record, "Name", "StartDateTime", "EndDateTime"); err != nil {
+			return err
+		}
+	}
+	// NATIVE template_folders/org.tsv:2-5 istest 50.0,62.0,67.0,68.0
+	if materializedDMLObject(definition.APIName) == "EmailTemplate" && !e.EarlierRefusalsOnly && missingInsertField(record, "FolderId") {
+		return dmlErrorf("INVALID_CROSS_REFERENCE_KEY", nil, "invalid cross reference id")
+	}
 	if materializedDMLObject(definition.APIName) == feedItemObject && e.SavedApexTest &&
 		(apexversion.Range{Since: 50, Until: 69}).Allows(e.ApexSourceVersion) && e.Org.HasFeature(project.PlainDeveloperObjectShape) &&
 		missingInsertField(record, "Body") {
@@ -2292,6 +2284,14 @@ func (e *Engine) referenceExistsInAnyObject(id storage.ID) bool {
 	return false
 }
 
+// Insert keys checked by Salesforce independently of the field's describe
+// flags. Keep these in the regular index so failed saves never claim a key.
+// NATIVE default_writes/org.tsv:4-5,9-10,14-15,19-20 istest 50.0,62.0,67.0,68.0
+var standardInsertKeys = map[materializedDMLObject]string{
+	"EmailTemplate":       "DeveloperName",
+	serviceResourceObject: "RelatedRecordId",
+}
+
 func (e *Engine) validateUnique(objectName string, definition storage.ObjectDefinition, record storage.Record, currentID storage.ID) error {
 	uniqueFields := e.uniqueFieldNames(objectName, definition)
 	if len(uniqueFields) == 0 || materializedDMLObject(objectName) == bundlePolicyObject { // validateBundlePolicyUnique
@@ -2299,6 +2299,9 @@ func (e *Engine) validateUnique(objectName string, definition storage.ObjectDefi
 	}
 	for _, fieldName := range uniqueFields {
 		field := definition.Fields[fieldName]
+		if currentID != "" && !field.Unique {
+			continue
+		}
 		value, ok := record.Fields[fieldName]
 		if !ok || value.Kind == storage.ValueNull {
 			continue
@@ -2316,6 +2319,9 @@ func (e *Engine) validateUnique(objectName string, definition storage.ObjectDefi
 				conflicts = append(conflicts, id)
 			}
 			if len(conflicts) > 0 {
+				if currentID == "" && objectName == "EmailTemplate" && fieldName == "DeveloperName" {
+					return dmlErrorf("DUPLICATE_DEVELOPER_NAME", []string{fieldName}, "This Template Unique Name already exists or has been previously used.  Please choose a different name.")
+				}
 				sort.Slice(conflicts, func(i, j int) bool { return conflicts[i].String() < conflicts[j].String() })
 				return dmlErrorf("DUPLICATE_VALUE", nil, "duplicate value found: %s duplicates value on record with id: %s", fieldName, conflicts[0])
 			}
@@ -2328,6 +2334,8 @@ type uniqueBatchContext struct {
 	finalKeys map[string]map[storage.ID]map[string]bool
 }
 
+// Compute the keys of this run after before-save automation has edited them.
+// NATIVE mixed_run_checks/org.tsv:4 and mixed_key_exchange/org.tsv:2-3.
 func (e *Engine) beginUniqueBatchContext(records []storage.Record) func() {
 	if e == nil || !e.Options.AllowBatchUniqueValueSwap || len(records) < 2 {
 		return func() {}
@@ -2506,6 +2514,14 @@ func addUniqueIndexValue(index map[string]map[storage.ID]bool, field storage.Fie
 }
 
 func uniqueValueKeys(field storage.Field, value storage.Value) []string {
+	// Match reference lookup for both ID and string inputs. Text keys
+	// keep their full value and the field's case policy.
+	// NATIVE partial_insert_neighbors/org.tsv:2-5 resources, reverseResources.
+	if field.Type == storage.FieldReference || field.Type == storage.FieldID {
+		if id := idFromStorageValue(value); len(id) == 15 || len(id) == 18 {
+			return []string{"id:" + string(storage.IDIdentityKey(id))}
+		}
+	}
 	switch value.Kind {
 	case storage.ValueString:
 		keys := []string{"text:" + value.String}
@@ -2568,7 +2584,7 @@ func (e *Engine) validationRuleError(rule storage.ValidationRule, definition sto
 		}
 		fields = []string{field}
 	}
-	return dmlErrorf("FIELD_CUSTOM_VALIDATION_EXCEPTION", fields, "%s", message)
+	return dmlError{code: "FIELD_CUSTOM_VALIDATION_EXCEPTION", fields: fields, message: message, retryPartialTriggers: !isNew && !ownRollups}
 }
 
 func validationRuleErrorMessage(message string) string {

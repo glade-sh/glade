@@ -1,0 +1,23 @@
+<?xml version="1.0" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <interviewLabel>UserToShared</interviewLabel>
+    <label>UserToShared</label>
+    <processType>AutoLaunchedFlow</processType>
+    <runInMode>UserMode</runInMode>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Delegate</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Delegate</name>
+        <label>Delegate</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>MatchShared</flowName>
+    </subflows>
+</Flow>

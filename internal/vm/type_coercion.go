@@ -930,28 +930,32 @@ func (vm *VM) mapEntriesAssignable(paramType string, value Value) bool {
 	}
 	return true
 }
+
+// Both decimal representations can be read without rewriting shared slots.
+func numericView(from, to string) bool {
+	return numericConversionScore(to, from) >= 0 || strings.EqualFold(from, "Double") && strings.EqualFold(to, "Decimal")
+}
+
 func numericConversionScore(paramType, valueType string) int {
-	switch valueType {
-	case "Integer":
-		switch paramType {
-		case "Long":
+	switch {
+	case strings.EqualFold(valueType, "Integer"):
+		switch {
+		case strings.EqualFold(paramType, "Long"):
 			return 900
-		case "Decimal":
+		case strings.EqualFold(paramType, "Decimal"):
 			return 700
-		case "Double":
+		case strings.EqualFold(paramType, "Double"):
 			return 800
 		}
-	case "Long":
-		switch paramType {
-		case "Decimal":
+	case strings.EqualFold(valueType, "Long"):
+		switch {
+		case strings.EqualFold(paramType, "Decimal"):
 			return 700
-		case "Double":
+		case strings.EqualFold(paramType, "Double"):
 			return 800
 		}
-	case "Decimal":
-		if paramType == "Double" {
-			return 800
-		}
+	case strings.EqualFold(valueType, "Decimal") && strings.EqualFold(paramType, "Double"):
+		return 800
 	}
 	return -1
 }
@@ -1064,14 +1068,14 @@ func valueTypeName(value Value) string {
 // Map<K,V>; System types print System.<Name>, except primitives and the base
 // Exception.
 func (vm *VM) typeExceptionDisplayName(typeName string) string {
-	return vm.typeExceptionName(typeName, true)
+	return triggerDisplayName(vm.typeExceptionName(typeName, true))
 }
 
 // typeExceptionSourceName canonicalizes the System types in a runtime source
 // type (NS352C/NS385E: System.DmlException to Account); user runtime types
 // keep their runtime name. Target-side class identity does not affect sources.
 func (vm *VM) typeExceptionSourceName(typeName string) string {
-	return vm.typeExceptionName(typeName, false)
+	return triggerDisplayName(vm.typeExceptionName(typeName, false))
 }
 
 func (vm *VM) typeExceptionName(typeName string, userTypes bool) string {
@@ -1500,7 +1504,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			if !ok {
 				return String(""), nil
 			}
-			return String(displayIDText(idText)), nil
+			return vm.queryIDString(value, idText), nil
 		}
 	}
 	if strings.EqualFold(typeName, "Id") && value.Kind == ValueObject && strings.EqualFold(value.Type, "Object") {
@@ -1588,7 +1592,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			}
 			return value, nil
 		}
-		if strings.EqualFold(typeName, "Database.QueryLocator") && value.Type == "Database.QueryLocator" {
+		if strings.EqualFold(typeName, "Database.QueryLocator") && strings.EqualFold(value.Type, "Database.QueryLocator") {
 			return value, nil
 		}
 		if isDescribeSObjectResultType(typeName) && isSObjectTypeToken(value) {
@@ -1634,7 +1638,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			value.Type = typeName
 			return value, nil
 		}
-		if collectionBase(typeName) == "Iterable" && value.Type == "Database.QueryLocator" {
+		if collectionBase(typeName) == "Iterable" && strings.EqualFold(value.Type, "Database.QueryLocator") {
 			if queryLocatorKeepsObjectAs(typeName) {
 				value.Static = typeName
 				return value, nil
@@ -1726,12 +1730,11 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		if !ok {
 			return value, nil
 		}
-		// Widening the list view retains its Integer elements and shared identity.
-		if strings.EqualFold(elementType, "Long") {
-			for _, sourceType := range sourceTypes {
-				if sourceElement, ok := collectionElementType(sourceType); ok && strings.EqualFold(sourceElement, "Integer") {
-					return value, nil
-				}
+		// A numeric view shares the original slots. Converting them in place
+		// would put Longs or Decimals into the narrower holder.
+		for _, sourceType := range sourceTypes {
+			if source, ok := collectionElementType(sourceType); ok && (numericView(source, elementType) || (collectionBase(source) != "" || isMapType(source)) && vm.typeAssignableTo(source, elementType)) {
+				return value, nil
 			}
 		}
 		if strings.EqualFold(elementType, "SObject") {
@@ -1838,7 +1841,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 			if strings.EqualFold(elementType, "Id") && item.Kind == ValueString && item.Text == "" {
 				continue
 			}
-			coerced, err := vm.coerceAssignable(elementType, item)
+			coerced, err := (memberWrite{kind: ValueList, member: elementType, view: elementType}).prepare(vm, item, initialWrite, nil)
 			if err != nil {
 				return Null, err
 			}
@@ -1852,12 +1855,16 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		}
 	}
 	if strings.EqualFold(typeName, "Database.QueryLocator") && value.Kind == ValueList {
-		if locator, ok := value.Fields["__queryLocator"]; ok && locator.Kind == ValueObject && locator.Type == "Database.QueryLocator" {
+		if locator, ok := value.Fields["__queryLocator"]; ok && locator.Kind == ValueObject && strings.EqualFold(locator.Type, "Database.QueryLocator") {
 			return locator, nil
 		}
 	}
 	if collectionBase(typeName) == "Set" && value.Kind == ValueSet {
-		value.Type = typeName
+		if collectionBase(value.Type) == "Set" && !strings.EqualFold(typeName, value.Type) {
+			value = seenAs(typeName, value)
+		} else {
+			value.Type = typeName
+		}
 		elementType, ok := collectionElementType(typeName)
 		if !ok {
 			return value, nil
@@ -1904,7 +1911,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		vm.publishConverted(&value, before)
 		return value, nil
 	}
-	if collectionBase(typeName) == "Iterable" && value.Kind == ValueObject && value.Type == "Database.QueryLocator" {
+	if collectionBase(typeName) == "Iterable" && value.Kind == ValueObject && strings.EqualFold(value.Type, "Database.QueryLocator") {
 		if queryLocatorKeepsObjectAs(typeName) {
 			value.Static = typeName
 			return value, nil
@@ -1934,6 +1941,14 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 		if strings.EqualFold(valueType, "sObject") && mapConcreteSObjectValueType(sourceType) != "" {
 			return value, nil
 		}
+		// String to Id checks existing entries during assignment. Other
+		// compatible views can skip conversion and key callbacks.
+		// NATIVE collection_views_more/org.tsv:1298-1409 istest 50,62,67,68
+		if key, member, typed := mapTypeArgs(sourceType); typed && strings.EqualFold(keyType, key) &&
+			!(strings.EqualFold(member, "String") && strings.EqualFold(valueType, "Id")) &&
+			!strings.EqualFold(valueType, member) && (numericView(member, valueType) || vm.typeAssignableTo(member, valueType)) {
+			return seenAs(typeName, value), nil
+		}
 		resultType := typeName
 		type coercedEntry struct {
 			key      string
@@ -1957,7 +1972,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				vm.dropHeapStaticSnapshot()
 			}
 		}
-		canonicalRepresentation := value.Type != globalDescribeMapType && value.Coll.GetMapKeys() != nil &&
+		canonicalRepresentation := !strings.EqualFold(value.Type, globalDescribeMapType) && value.Coll.GetMapKeys() != nil &&
 			len(value.Coll.GetMapKeys()) == len(value.Coll.GetMap()) &&
 			(len(value.Coll.GetMap()) == 0 ||
 				(value.Coll.GetMapOrder() != nil && slices.Equal(value.Coll.GetMapOrder(), rawKeys)))
@@ -1968,6 +1983,12 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 					break
 				}
 			}
+		}
+		// A typed map keeps the hashes of the key type it was made with; an
+		// untyped one is made here.
+		hashType := madeCollectionType(value)
+		if _, _, typed := mapTypeArgs(hashType); !typed {
+			hashType = typeName
 		}
 		var entries []coercedEntry
 		if !canonicalRepresentation && !readOnly {
@@ -1991,7 +2012,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				restoreBranches()
 				return Null, fmt.Errorf("value: %w", err)
 			}
-			encodedKey := vm.mapKey(coercedKey)
+			encodedKey := vm.mapKey(mapHashValue(hashType, coercedKey))
 			if customObjectHashKey(coercedKey, encodedKey) {
 				if objectKeys.Kind != ValueMap {
 					objectKeys = Map()
@@ -2025,8 +2046,11 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				entries = append(entries, entry)
 			}
 		}
-		value.keepMadeMapType(keyType, valueType)
-		value.Type = resultType
+		if _, _, typed := mapTypeArgs(sourceType); typed {
+			value = seenAs(resultType, value)
+		} else {
+			value.Type = resultType
+		}
 		if entries == nil {
 			if !canonicalRepresentation {
 				// Read-only coercions cannot invoke key callbacks or change a
@@ -2090,7 +2114,7 @@ func (vm *VM) coerceToDeclared(typeName string, value Value, literal bool) (Valu
 				published.AddMapOrder(entry.key)
 			}
 			if preserveAliasRepresentation && !detachSharedBacking {
-				vm.setHeapMapEntry(published, entry.key, entry.value)
+				vm.setHeapMapPair(published, entry.key, entry.keyValue, entry.value)
 			} else {
 				published.Coll.GetMap()[entry.key] = entry.value
 			}

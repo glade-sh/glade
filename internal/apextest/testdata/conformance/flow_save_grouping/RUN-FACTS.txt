@@ -1,0 +1,14 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs without a namespace.
+Apex classes and triggers were deployed and checked at 50.0, 62.0, 67.0
+and 68.0. The Flows use 67.0. Both runs agreed on every outcome.
+The driver verified both deletions and reported zero anonymous residue.
+Each test method has its own row. Assertion messages report observations
+and roll back anonymous requests.
+
+Two Accounts have matching Contacts. A third has no matches and a
+fourth skips the Flow. The second Account has the last Contact. Its
+trigger refuses only that Contact in the refusal cases. The first
+Account has one, two or 200 Contacts. Literal writes the same value
+to every match. Copy writes either equal or different source values.
+Visited counts the Contacts with the first value. Changed counts the
+saved Accounts with a site.

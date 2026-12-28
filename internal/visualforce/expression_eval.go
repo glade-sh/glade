@@ -162,6 +162,12 @@ func (expr unaryExpr) Eval(ctx *ExpressionContext) *vm.Value {
 	}
 }
 
+type missingDynamicLabelError struct{ key string }
+
+func (e *missingDynamicLabelError) Error() string {
+	return fmt.Sprintf("Field $Label.%s does not exist. Check spelling", e.key)
+}
+
 func (expr indexExpr) Eval(ctx *ExpressionContext) *vm.Value {
 	target := evalExpressionValue(expr.target, ctx)
 	if expressionEvaluationFailed(ctx) {
@@ -178,6 +184,9 @@ func (expr indexExpr) Eval(ctx *ExpressionContext) *vm.Value {
 	if key.Kind == vm.ValueString {
 		if parts, ok := standardStaticFieldPath(expr.target); ok && len(parts) == 1 && strings.EqualFold(parts[0], "$Label") {
 			label := resolveLabel([]string{parts[0], key.Text}, ctx)
+			if label.Kind == vm.ValueNull && ctx != nil && ctx.VM != nil && ctx.VM.Org != nil {
+				ctx.evaluationError = &missingDynamicLabelError{key.Text}
+			}
 			return &label
 		}
 	}

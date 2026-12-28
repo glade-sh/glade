@@ -12,6 +12,14 @@ import (
 // allocations need their contents charged. The two totals share a graph:
 // samples deduplicate short strings, statement checks charge them per slot.
 type heapAccount struct {
+	// Adjusted triggers use the native sample for both limits and reads.
+	// In that mode a flat record is one allocation, including its fields.
+	trigger          *triggerHeap
+	suspended        map[heapStaticBinding]heapRootPart
+	retainedLists    map[uint64]struct{}
+	dirtyRows        map[*heapAllocation]Value
+	recordTexts      map[heapStringKey]struct{}
+	callback         queueableHeapRoots
 	scope            map[string]Value
 	nodes            map[heapPart]*heapAllocation
 	storage          map[unsafe.Pointer]*heapAllocation
@@ -64,6 +72,15 @@ type heapAllocation struct {
 func (p heapPart) scalar() bool { return p.kind == "" && p.data == nil && p.ref == 0 }
 
 func heapPartOf(v Value) heapPart {
+	if triggerReading(v) {
+		// Like a short string, each slot counts on a raw statement walk,
+		// but a sample owns the allocation only once.
+		return heapPart{data: (*byte)(unsafe.Pointer(v.optionalChecked)), size: heapIntegerSize}
+	}
+	if v.Kind == ValueObject && v.Ref == 0 && v.Fields == nil && v.Type == "TriggerOperation" {
+		// The immutable context enum has no backing or children.
+		return heapPart{size: heapHandleSize}
+	}
 	if heapIDHandle(v) {
 		if v.Kind == ValueString {
 			return heapPart{data: unsafe.StringData(v.Text), size: heapHandleSize, id: true}
@@ -172,9 +189,15 @@ func (a *heapAccount) charge(owner *heapAllocation, n int) {
 }
 
 func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
+	if v.Kind == ValueString && v.optionalChecked == &literalMarker {
+		a.records = true
+	}
 	if p.scalar() {
 		a.charge(owner, p.size)
 		return true
+	}
+	if a.callback.context != 0 && v.Kind == ValueObject && (v.Ref == a.callback.context || v.Ref == a.callback.jobID) {
+		a.records = true
 	}
 	if p.kind != "" && (p.ref == 0 || v.fieldsShared && !sharedDescribeResult(v) || v.mapEntriesShared || v.mapBackingShared || v.mapKeySetSource != nil ||
 		v.Type == "JSONParser" && v.Fields["tokens"].Type == jsonParserPackedType ||
@@ -214,7 +237,9 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 		}
 		if fresh {
 			a.sampled += p.size
-			if _, ok := a.keyTexts[uintptr(unsafe.Pointer(p.data))]; ok {
+			ptr := uintptr(unsafe.Pointer(p.data))
+			_, shared := a.recordTexts[heapStringKey{ptr: ptr, n: p.size}]
+			if _, ok := a.keyTexts[ptr]; ok || shared {
 				a.records = true
 			}
 		}
@@ -238,9 +263,18 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 		a.records = a.records || nativeDescribeMap(v)
 		n.slots = len(v.Coll.GetMap())
 		for key, item := range v.Coll.GetMap() {
-			a.charge(n, heapMapEntrySize+heapMapKeySize(key))
-			if k, ok := v.Coll.GetMapKeys()[key]; ok && k.Kind == ValueString {
-				a.noteKeyText(k.Text)
+			a.charge(n, heapMapEntrySize)
+			k := v.Coll.GetMapKeys()[key]
+			if heapObjectKey(k) {
+				if !a.attach(n, k, heapPartOf(k)) {
+					return false
+				}
+			} else {
+				a.charge(n, heapMapKeySize(key))
+				if k.Kind == ValueString {
+					a.records = a.records || k.optionalChecked == &literalMarker
+					a.noteKeyText(k.Text)
+				}
 			}
 			if !a.attach(n, item, heapPartOf(item)) {
 				return false
@@ -250,11 +284,22 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 		if !v.classInstance && strings.EqualFold(v.Type, "Blob") {
 			return true
 		}
-		a.records = a.records || !v.classInstance && (sObjectValueType(v.Type) || strings.HasPrefix(v.Type, "Schema."))
+		if a.trigger != nil && !v.classInstance && sObjectValueType(v.Type) {
+			a.priceTriggerRecord(n, v)
+			return true
+		}
+		if !a.records && !v.classInstance {
+			_, emptyService := emptyServiceBytes(v)
+			a.records = emptyService || sObjectValueType(v.Type) || strings.HasPrefix(v.Type, "Schema.") || isAccessLevelValue(v)
+		}
 		n.slots = len(v.Fields)
 		a.charge(n, heapSlotSize*n.slots)
 		for key, item := range v.Fields {
 			if !v.classInstance {
+				if queryHandleContextField(v.Type, key) {
+					a.charge(n, -heapSlotSize)
+					continue
+				}
 				a.charge(n, len(key))
 			}
 			item = heapFieldValue(v, item)
@@ -274,7 +319,8 @@ func (a *heapAccount) noteKeyText(text string) {
 		return
 	}
 	ptr := unsafe.StringData(text)
-	if _, ok := a.keyTexts[uintptr(unsafe.Pointer(ptr))]; ok || a.nodes[heapPart{data: ptr, size: len(text)}] != nil {
+	_, shared := a.recordTexts[heapStringKeyOf(text)]
+	if _, ok := a.keyTexts[uintptr(unsafe.Pointer(ptr))]; ok || shared || a.nodes[heapPart{data: ptr, size: len(text)}] != nil {
 		a.records = true
 		return
 	}
@@ -442,6 +488,14 @@ func (vm *VM) heapUntrack() {
 }
 
 func (vm *VM) heapClear(owner Value) {
+	if vm.heapMaySample && (owner.Kind == ValueMap || owner.Kind == ValueList) {
+		clear(owner.Coll.heapKeys())
+	}
+	if vm.heapLoops.writes != nil && owner.Kind == ValueObject {
+		for name := range owner.Fields {
+			vm.retireTriggerField(owner, name)
+		}
+	}
 	vm.noteHeapStaticWrite(owner)
 	vm.heapChanged = vm.heapWindow
 	if a := vm.heapAccount; a != nil {
@@ -452,6 +506,9 @@ func (vm *VM) heapClear(owner Value) {
 			return
 		}
 		if n != nil {
+			if a.invalidateTriggerRecord(n, owner) {
+				return
+			}
 			for child, edges := range n.children {
 				delete(n.children, child)
 				a.release(n, child, edges)
@@ -463,6 +520,9 @@ func (vm *VM) heapClear(owner Value) {
 }
 
 func (vm *VM) heapFieldChange(owner Value, key string, added Value) {
+	if vm.heapLoops.writes != nil && owner.Kind == ValueObject {
+		vm.retireTriggerField(owner, key)
+	}
 	vm.noteHeapStaticWrite(owner)
 	if vm.heapAccount == nil {
 		vm.heapBoundField(owner, key, added)
@@ -509,6 +569,9 @@ func (vm *VM) heapChange(owner Value, structure int, old, added Value) {
 		}
 	}
 	if n == nil || owner.Kind == ValueObject && !owner.classInstance && strings.EqualFold(owner.Type, "Blob") {
+		return
+	}
+	if a.invalidateTriggerRecord(n, owner) {
 		return
 	}
 	before, after := heapPartOf(old), heapPartOf(added)
@@ -564,7 +627,7 @@ func dropDepartedHeapRoots[K comparable](a *heapAccount, roots map[K]heapRootPar
 // heapOutsideAccount reports a frame that only the visitor can price: it knows
 // which Queueable context references are already counted.
 func (vm *VM) heapOutsideAccount() bool {
-	return vm.heapQueueableRoots.context != 0 || vm.savedBatch.scope.Ref != 0
+	return vm.heapLoops.trigger == nil && (vm.heapQueueableRoots.context != 0 || vm.savedBatch.scope.Ref != 0)
 }
 
 func (vm *VM) accountedHeap() (*heapAccount, bool) {
@@ -573,22 +636,24 @@ func (vm *VM) accountedHeap() (*heapAccount, bool) {
 	}
 	a := vm.heapAccount
 	entryRecords := vm.inHeapSampleEntry()
-	fresh := a == nil || !sameScope(a.scope, vm.Globals) || a.entryRecords != entryRecords
+	fresh := a == nil || !sameScope(a.scope, vm.Globals) || a.entryRecords != entryRecords || a.trigger != vm.heapLoops.trigger
 	if fresh {
 		if a != nil {
 			vm.heapAccountDiscarded()
 		}
-		if vm.heapAccountHold > 0 {
+		if vm.heapLoops.trigger == nil && vm.heapAccountHold > 0 {
 			vm.heapAccountHold--
 			vm.heapAccount = nil
 			return nil, false
 		}
-		if vm.deferHeapAccount() {
+		if vm.heapLoops.trigger == nil && vm.deferHeapAccount() {
 			vm.heapAccount = nil
 			return nil, false
 		}
 		vm.heapAccountReads = 0
 		a = &heapAccount{
+			trigger:      vm.heapLoops.trigger,
+			callback:     vm.heapQueueableRoots,
 			scope:        vm.Globals,
 			nodes:        make(map[heapPart]*heapAllocation),
 			storage:      make(map[unsafe.Pointer]*heapAllocation),
@@ -603,6 +668,12 @@ func (vm *VM) accountedHeap() (*heapAccount, bool) {
 	}
 	if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
 		vm.buildStaticHeapFlat()
+	}
+	for n, row := range a.dirtyRows {
+		if a.nodes[n.part] == n {
+			a.priceTriggerRecord(n, row)
+		}
+		delete(a.dirtyRows, n)
 	}
 	a.epoch++
 	for name, v := range vm.Globals {
@@ -625,6 +696,24 @@ func (vm *VM) accountedHeap() (*heapAccount, bool) {
 		a.staticsDirty = false
 	}
 	dropDepartedHeapRoots(a, a.locals)
+	if a.trigger != nil {
+		// A handler can read its heap repeatedly without receiving any
+		// trigger rows as arguments. Keep the suspended roots in the same
+		// graph so those rows and shared readings are already accounted for.
+		for _, frame := range vm.suspendedHeapFrames() {
+			if a.suspended == nil {
+				a.suspended = make(map[heapStaticBinding]heapRootPart)
+			}
+			table := mapIdentityPointer(frame)
+			for name, v := range frame {
+				if !bindHeapRoot(a, a.suspended, heapStaticBinding{table, name}, v) {
+					vm.heapUntrack()
+					return nil, false
+				}
+			}
+		}
+		dropDepartedHeapRoots(a, a.suspended)
+	}
 	if fresh {
 		// Subsequent checks can use these edges directly.
 		vm.invalidateHeapCheckLocals()

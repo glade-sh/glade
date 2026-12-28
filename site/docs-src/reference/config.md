@@ -336,6 +336,9 @@ compile in every position, and Glade reports no `dependency_missing`
 diagnostic for it. Glade still has no package bodies, so a static method call
 into the package (`vendorns.Logger.log(...)`) makes the calling class a compile
 exclusion, as for any source-less dependency; tests in other classes still run.
+A label of the package compiles too, but Glade has no text for it, so a test
+that reads `Label.vendorns.Name` fails. Use `managedPackageDependencies` with
+the package's source, or an artifact built from it, instead.
 A `managedPackageDependencies` entry for the same namespace takes precedence.
 Declare only packages the target org has; Glade never infers one from a name.
 

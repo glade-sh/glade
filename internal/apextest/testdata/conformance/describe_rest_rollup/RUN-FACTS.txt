@@ -1,0 +1,5 @@
+capture: 2026-12-27 UTC
+apis: 50.0 62.0 67.0 68.0
+route: REST GET
+orgs: two disposable Developer scratch orgs, deleted after use. The run column distinguishes the two observations.
+outcome: Result types and lengths on RPar__c. COUNT, SUM of number and currency, MIN of date and MAX of percent and datetime.

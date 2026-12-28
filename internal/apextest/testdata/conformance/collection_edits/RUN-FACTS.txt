@@ -1,0 +1,30 @@
+Collection edits through another reference.
+API versions 50.0, 62.0, 67.0 and 68.0. Each row agreed in two fresh Developer scratch orgs.
+Captured with capture-v7. Each class ran at the API reported by Tooling. Both orgs in each pair were deleted.
+Each test reports its answer in a failing assertion or an uncaught exception. Anonymous cases print the result or fail.
+Only clean rows are included. The anonymous read after failed DML uses an assertion to roll back.
+The original per-version class copies use the names in this project without the version suffix on replay.
+
+Cases WriteChangesTest, direct, fromList, fromMap, objects, CompareChangesTest, onTrue3Clear, onFalse3Clear, FailureNamesTest, onClear
+  started: 2026-12-26T18:17:01Z, finished: 2026-12-26T18:22:29Z, cases.tsv sha256: f1c1a969f92e91f1
+  started: 2026-12-26T18:18:44Z, finished: 2026-12-26T18:23:26Z, cases.tsv sha256: 4f52df5fe04d6417
+
+Cases KeyChangesTest, byId, byText, byString, byObject, boxedId, boxedString
+  started: 2026-12-26T18:18:44Z, finished: 2026-12-26T18:23:26Z, cases.tsv sha256: 4f52df5fe04d6417
+  started: 2026-12-26T18:20:27Z, finished: 2026-12-26T18:23:23Z, cases.tsv sha256: 8eb413931aed7976
+
+Cases EditBoundaryTest, keys, copyList, copyMap
+  started: 2026-12-26T18:20:27Z, finished: 2026-12-26T18:23:23Z, cases.tsv sha256: 8eb413931aed7976
+  started: 2026-12-26T18:21:22Z, finished: 2026-12-26T18:22:59Z, cases.tsv sha256: 19bad5a29cfbf253
+
+Cases BulkSourcesTest, numbers, others, badIds, readNames
+  started: 2026-12-26T18:22:03Z, finished: 2026-12-26T18:23:54Z, cases.tsv sha256: 9588afe341026a91
+  started: 2026-12-26T18:22:44Z, finished: 2026-12-26T18:24:12Z, cases.tsv sha256: 9588afe341026a91
+
+Cases BulkControlsTest, lists, maps
+  started: 2026-12-26T18:24:06Z, finished: 2026-12-26T18:25:08Z, cases.tsv sha256: f43601b5bde6fa6f
+  started: 2026-12-26T18:24:40Z, finished: 2026-12-26T18:25:47Z, cases.tsv sha256: f43601b5bde6fa6f
+
+Cases BoxedKeysTest, converted, swapped
+  started: 2026-12-26T18:39:47Z, finished: 2026-12-26T18:41:35Z, cases.tsv sha256: b1b62533d597f3fc
+  started: 2026-12-26T18:40:27Z, finished: 2026-12-26T18:42:20Z, cases.tsv sha256: b1b62533d597f3fc

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/dml"
@@ -91,6 +92,14 @@ func (s *Server) handleCompositeTree(w http.ResponseWriter, r *http.Request, par
 				referenceIDs = append(referenceIDs, child.ReferenceID)
 			}
 			continue
+		}
+		// The children are checked against the org that holds their new parent.
+		if len(children) > 0 {
+			if access := (&Server{Org: &next, Source: s.Source}).dataAccess(r); access != nil {
+				engine.Check = func(op string, record storage.Record) *dml.Error {
+					return checkRequestWrite(access, &next, op, record)
+				}
+			}
 		}
 		for _, child := range children {
 			child.Record.Fields[child.ParentField] = storage.IDValue(parentResult.ID)
@@ -204,6 +213,7 @@ func (s *Server) resolveCompositeTreeChildRelationship(parentObjectName, relatio
 		if !strings.EqualFold(relation.ChildRelationship, relationshipName) || relation.Field == "" {
 			continue
 		}
+		var candidates []string
 		for objectName, object := range s.Org.Objects {
 			if s.Org.SuppressesSpreadObject(objectName) {
 				continue
@@ -212,10 +222,34 @@ func (s *Server) resolveCompositeTreeChildRelationship(parentObjectName, relatio
 			if !ok || field.Type != storage.FieldReference || !containsStringFold(field.ReferenceTo, parentObjectName) {
 				continue
 			}
-			return objectName, relation.Field, true
+			candidates = append(candidates, objectName)
+		}
+		if len(candidates) != 0 {
+			return s.compositeTreeChildObject(parentObjectName, relationshipName, relation.Field, candidates), relation.Field, true
 		}
 	}
 	return "", "", false
+}
+
+// Several objects can have a lookup of the same name to the parent, such as
+// Contact and User by AccountId. The relationship name says which one is meant:
+// by the field's own declaration, else by the standard catalog.
+func (s *Server) compositeTreeChildObject(parent, relationship, field string, candidates []string) string {
+	slices.Sort(candidates)
+	if len(candidates) == 1 {
+		return candidates[0]
+	}
+	for _, name := range candidates {
+		if strings.EqualFold(storage.ChildRelationshipName(s.Org.Objects[name].Definition.Fields[field]), relationship) {
+			return name
+		}
+	}
+	for _, edge := range storage.StandardChildRelationships() {
+		if strings.EqualFold(edge.Name, relationship) && containsStringFold(edge.Parents, parent) && slices.Contains(candidates, edge.Child) {
+			return edge.Child
+		}
+	}
+	return candidates[0]
 }
 
 func compositeTreePayload(hasErrors bool, results []dml.Result, referenceIDs []string) map[string]any {
@@ -252,9 +286,12 @@ func (s *Server) handleCompositeGraph(w http.ResponseWriter, r *http.Request, ve
 	}
 	_, versionErr := resolveRequestAPIVersion(r.Method, version, splitPath(r.URL.EscapedPath()))
 	responses := make([]map[string]any, 0, len(body.Graphs))
+	// Each graph sees earlier successes. Keep them staged until one save
+	// can publish the request without another writer coming between graphs.
+	staged := s
 	for _, graph := range body.Graphs {
-		next := s.Org.Clone()
-		child := s.compositeChild(&next)
+		next := staged.Org.Clone()
+		child := staged.compositeChild(&next)
 		references := make(map[string]any, len(graph.CompositeRequest))
 		subresponses := make([]compositeSubresponse, 0, len(graph.CompositeRequest))
 		hasFailure := false
@@ -283,15 +320,7 @@ func (s *Server) handleCompositeGraph(w http.ResponseWriter, r *http.Request, ve
 			subresponses = append(subresponses, response)
 		}
 		if hasMutation && !hasFailure {
-			if err := s.commitOrg(next); err != nil {
-				writeSalesforceError(w, errStoreFailure, err.Error())
-				return
-			}
-			s.queryLocators = child.queryLocators
-			s.queryOrder = child.queryOrder
-			s.nextQueryID = child.nextQueryID
-			s.bulkQueryJobs = child.bulkQueryJobs
-			s.nextBulkJobID = child.nextBulkJobID
+			staged = &child
 		}
 		responses = append(responses, map[string]any{
 			"graphId":      graph.GraphID,
@@ -300,6 +329,17 @@ func (s *Server) handleCompositeGraph(w http.ResponseWriter, r *http.Request, ve
 				"compositeResponse": subresponses,
 			},
 		})
+	}
+	if staged != s {
+		if err := s.commitOrg(*staged.Org); err != nil {
+			writeSalesforceError(w, errStoreFailure, err.Error())
+			return
+		}
+		s.queryLocators = staged.queryLocators
+		s.queryOrder = staged.queryOrder
+		s.nextQueryID = staged.nextQueryID
+		s.bulkQueryJobs = staged.bulkQueryJobs
+		s.nextBulkJobID = staged.nextBulkJobID
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"graphs": responses})
 }

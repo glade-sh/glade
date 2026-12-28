@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <interviewLabel>LogPlain</interviewLabel><label>LogPlain</label>
+    <processType>AutoLaunchedFlow</processType>
+    <actionCalls><name>Send</name><label>Send</label><locationX>0</locationX><locationY>0</locationY><actionName>emailSimple</actionName><actionType>emailSimple</actionType><connector><targetReference>After</targetReference></connector><flowTransactionModel>CurrentTransaction</flowTransactionModel><inputParameters><name>emailSubject</name><value><elementReference>subjectText</elementReference></value></inputParameters><inputParameters><name>emailBody</name><value><stringValue>body</stringValue></value></inputParameters><inputParameters><name>recipientId</name><value><elementReference>recipient</elementReference></value></inputParameters><inputParameters><name>relatedRecordId</name><value><elementReference>related</elementReference></value></inputParameters><inputParameters><name>logEmailOnSend</name><value><booleanValue>true</booleanValue></value></inputParameters></actionCalls>
+    <recordCreates><name>After</name><label>After</label><locationX>0</locationX><locationY>0</locationY><inputAssignments><field>Subject</field><value><stringValue>after</stringValue></value></inputAssignments><object>Task</object></recordCreates>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Send</targetReference></connector></start>
+    <status>Active</status>
+
+<variables><name>subjectText</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput></variables>
+<variables><name>recipient</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput></variables>
+<variables><name>related</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput></variables>
+</Flow>

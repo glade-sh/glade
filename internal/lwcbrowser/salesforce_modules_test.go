@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 func TestParseApexWireToken(t *testing.T) {
@@ -778,4 +780,15 @@ func containsAll(s string, parts ...string) bool {
 		}
 	}
 	return true
+}
+
+func TestPackageLabelModuleOwner(t *testing.T) {
+	org := storage.NewOrgState()
+	org.Metadata.Labels = []storage.LabelMetadata{{Namespace: "lib", Name: "Greeting", Value: "Hello"}}
+	if value, ok := ResolveLabelValue(&org, "lib.Greeting"); !ok || value != "Hello" {
+		t.Errorf("package label = %q, %t", value, ok)
+	}
+	if value, ok := ResolveLabelValue(&org, "c.Greeting"); ok {
+		t.Errorf("subscriber label = %q", value)
+	}
 }

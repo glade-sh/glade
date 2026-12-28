@@ -214,7 +214,14 @@ func (w *walker) hasTestMethodModifier(n apexast.ASTNode) bool {
 // NewPlan parses one class or trigger source. It returns nil for a test
 // class and for a file that declares neither a class nor a trigger.
 func NewPlan(path, source string) *Plan {
-	file := apexast.ParseSourceAST(path, source)
+	return NewPlanWithTriggerSource(path, source, "", nil)
+}
+
+// NewPlanWithTriggerSource uses the same owner as the compiler for events
+// without positions. A standalone plan uses the source name.
+func NewPlanWithTriggerSource(path, source, owner string, parsed *apexast.TriggerSource) *Plan {
+	parts := parsed.Parts(path, source)
+	file := apexast.ParseSourceAST(path, parts.Statements)
 	w := &walker{
 		source:       source,
 		all:          newLineSet(),
@@ -238,6 +245,17 @@ func NewPlan(path, source string) *Plan {
 		case "trigger_declaration":
 			plan.Kind = KindTrigger
 			plan.Name = w.declName(node)
+			if parts.MemberSource != "" {
+				for _, class := range apexast.ParseSourceAST(path, parts.MemberSource).Nodes {
+					if class.Kind == "class_declaration" {
+						// Only real nested classes own initialization events.
+						if owner == "" {
+							owner = plan.Name
+						}
+						w.classMembers(class, strings.ToLower(owner))
+					}
+				}
+			}
 			for _, child := range node.Children {
 				if child.Kind == "trigger_body" {
 					w.statements(child.Children)
@@ -414,6 +432,10 @@ func (w *walker) annotationName(n apexast.ASTNode) string {
 func (w *walker) classBody(class apexast.ASTNode, name string) {
 	key := strings.ToLower(name)
 	w.classes = append(w.classes, key)
+	w.classMembers(class, key)
+}
+
+func (w *walker) classMembers(class apexast.ASTNode, key string) {
 	for _, child := range class.Children {
 		if child.Kind == "class_body" {
 			w.members(child.Children, key)

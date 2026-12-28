@@ -1,0 +1,26 @@
+@IsTest private class FromLongToInteger {
+    @IsTest static void castEmpty() {
+        List<Long> a=new List<Long>{}; String s='';
+        try {
+            List<Integer> v=(List<Integer>)a;
+            s='ok|same='+((Object)a===(Object)v)+'|view='+ViewRead.show(v);
+
+        } catch(Exception ex) { s=ViewRead.err(ex); }
+        System.assert(false,s+'|source='+ViewRead.show(a));
+    }
+    @IsTest static void castFilled() {
+        List<Long> a=new List<Long>{3L}; String s='';
+        try {
+            List<Integer> v=(List<Integer>)a;
+            s='ok|same='+((Object)a===(Object)v)+'|view='+ViewRead.show(v);
+            try { s+='|value='+ViewRead.kind(v.get(0)); } catch(Exception e) { s+='|value='+ViewRead.err(e); }
+            try { s+='|div='+String.valueOf(v.get(0)/2); } catch(Exception e) { s+='|div='+ViewRead.err(e); }
+            try { s+='|text='+String.valueOf(v.get(0)); } catch(Exception e) { s+='|text='+ViewRead.err(e); }
+
+        } catch(Exception ex) { s=ViewRead.err(ex); }
+        System.assert(false,s+'|source='+ViewRead.show(a));
+    }
+    @IsTest static void control() {
+        List<Long> a=new List<Long>{3L}; System.assertEquals(1,a.size());
+    }
+}

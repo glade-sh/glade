@@ -395,13 +395,6 @@ func (p *semaSObjectFieldMapProvider) lookupNormalized(fieldName, normalizedName
 		key = canonical
 	}
 	field, ok := p.fields[key]
-	if !ok && semaIsCustomAPIName(fieldName) && semaHasNamespaceToken(fieldName) {
-		localKey := normalizeName(semaSchemaLocalAPIName(fieldName))
-		if canonical, exists := p.aliases[localKey]; exists {
-			localKey = canonical
-		}
-		field, ok = p.fields[localKey]
-	}
 	if !ok {
 		return schema.Field{}, false
 	}

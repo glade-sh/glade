@@ -1,0 +1,13 @@
+id	api	compiled	outcome
+WriteLoopDirect	50.0	true	class deployed
+WriteLoopDirect	62.0	true	class deployed
+WriteLoopDirect	67.0	true	class deployed
+WriteLoopDirect	68.0	true	class deployed
+WriteLoopObject	50.0	false	WriteLoopObject: Invalid loop variable type expected Object was Account
+WriteLoopObject	62.0	false	WriteLoopObject: Invalid loop variable type expected Object was Account
+WriteLoopObject	67.0	false	WriteLoopObject: Invalid loop variable type expected Object was Account
+WriteLoopObject	68.0	false	WriteLoopObject: Invalid loop variable type expected Object was Account
+WriteLoopWide	50.0	false	WriteLoopWide: Invalid loop variable type expected SObject was Account
+WriteLoopWide	62.0	false	WriteLoopWide: Invalid loop variable type expected SObject was Account
+WriteLoopWide	67.0	false	WriteLoopWide: Invalid loop variable type expected SObject was Account
+WriteLoopWide	68.0	false	WriteLoopWide: Invalid loop variable type expected SObject was Account

@@ -1,0 +1,61 @@
+id	api	route	source
+observe	50.0	istest	MemberTest
+observe	62.0	istest	MemberTest
+observe	67.0	istest	MemberTest
+observe	68.0	istest	MemberTest
+direct	50.0	anonymous	observe.apex
+direct	62.0	anonymous	observe.apex
+direct	67.0	anonymous	observe.apex
+direct	68.0	anonymous	observe.apex
+lines	50.0	tooling	MemberTest.cover
+lines	62.0	tooling	MemberTest.cover
+lines	67.0	tooling	MemberTest.cover
+lines	68.0	tooling	MemberTest.cover
+ScopePlatform50	50.0	tooling	trigger ScopePlatform50 on Contact (before insert) {\n  class JSON { String text() { return 'mine'; } } String s = new JSON().text();\n}\n
+ScopePlatform62	62.0	tooling	trigger ScopePlatform62 on Contact (before insert) {\n  class JSON { String text() { return 'mine'; } } String s = new JSON().text();\n}\n
+ScopePlatform67	67.0	tooling	trigger ScopePlatform67 on Contact (before insert) {\n  class JSON { String text() { return 'mine'; } } String s = new JSON().text();\n}\n
+ScopePlatform68	68.0	tooling	trigger ScopePlatform68 on Contact (before insert) {\n  class JSON { String text() { return 'mine'; } } String s = new JSON().text();\n}\n
+ScopeEnumStatic50	50.0	tooling	trigger ScopeEnumStatic50 on Contact (before insert) {\n  static enum Day { ONE, TWO }\n}\n
+ScopeEnumStatic62	62.0	tooling	trigger ScopeEnumStatic62 on Contact (before insert) {\n  static enum Day { ONE, TWO }\n}\n
+ScopeEnumStatic67	67.0	tooling	trigger ScopeEnumStatic67 on Contact (before insert) {\n  static enum Day { ONE, TWO }\n}\n
+ScopeEnumStatic68	68.0	tooling	trigger ScopeEnumStatic68 on Contact (before insert) {\n  static enum Day { ONE, TWO }\n}\n
+ScopeInterfaceStatic50	50.0	tooling	trigger ScopeInterfaceStatic50 on Contact (before insert) {\n  static interface Reader { void run(); }\n}\n
+ScopeInterfaceStatic62	62.0	tooling	trigger ScopeInterfaceStatic62 on Contact (before insert) {\n  static interface Reader { void run(); }\n}\n
+ScopeInterfaceStatic67	67.0	tooling	trigger ScopeInterfaceStatic67 on Contact (before insert) {\n  static interface Reader { void run(); }\n}\n
+ScopeInterfaceStatic68	68.0	tooling	trigger ScopeInterfaceStatic68 on Contact (before insert) {\n  static interface Reader { void run(); }\n}\n
+ScopePropProtected50	50.0	tooling	trigger ScopePropProtected50 on Contact (before insert) {\n  protected String item { get; set; }\n}\n
+ScopePropProtected62	62.0	tooling	trigger ScopePropProtected62 on Contact (before insert) {\n  protected String item { get; set; }\n}\n
+ScopePropProtected67	67.0	tooling	trigger ScopePropProtected67 on Contact (before insert) {\n  protected String item { get; set; }\n}\n
+ScopePropProtected68	68.0	tooling	trigger ScopePropProtected68 on Contact (before insert) {\n  protected String item { get; set; }\n}\n
+ScopePropTest50	50.0	tooling	trigger ScopePropTest50 on Contact (before insert) {\n  @IsTest String item { get; set; }\n}\n
+ScopePropTest62	62.0	tooling	trigger ScopePropTest62 on Contact (before insert) {\n  @IsTest String item { get; set; }\n}\n
+ScopePropTest67	67.0	tooling	trigger ScopePropTest67 on Contact (before insert) {\n  @IsTest String item { get; set; }\n}\n
+ScopePropTest68	68.0	tooling	trigger ScopePropTest68 on Contact (before insert) {\n  @IsTest String item { get; set; }\n}\n
+ScopeClassAura50	50.0	tooling	trigger ScopeClassAura50 on Contact (before insert) {\n  @AuraEnabled class Inner { }\n}\n
+ScopeClassAura62	62.0	tooling	trigger ScopeClassAura62 on Contact (before insert) {\n  @AuraEnabled class Inner { }\n}\n
+ScopeClassAura67	67.0	tooling	trigger ScopeClassAura67 on Contact (before insert) {\n  @AuraEnabled class Inner { }\n}\n
+ScopeClassAura68	68.0	tooling	trigger ScopeClassAura68 on Contact (before insert) {\n  @AuraEnabled class Inner { }\n}\n
+ScopeClassStaticFinal50	50.0	tooling	trigger ScopeClassStaticFinal50 on Contact (before insert) {\n  class Inner { static final Integer N = 1; }\n}\n
+ScopeClassStaticFinal62	62.0	tooling	trigger ScopeClassStaticFinal62 on Contact (before insert) {\n  class Inner { static final Integer N = 1; }\n}\n
+ScopeClassStaticFinal67	67.0	tooling	trigger ScopeClassStaticFinal67 on Contact (before insert) {\n  class Inner { static final Integer N = 1; }\n}\n
+ScopeClassStaticFinal68	68.0	tooling	trigger ScopeClassStaticFinal68 on Contact (before insert) {\n  class Inner { static final Integer N = 1; }\n}\n
+ScopePropStatic50	50.0	tooling	trigger ScopePropStatic50 on Contact (before insert) {\n  class Inner { static Integer n { get; set; } }\n}\n
+ScopePropStatic62	62.0	tooling	trigger ScopePropStatic62 on Contact (before insert) {\n  class Inner { static Integer n { get; set; } }\n}\n
+ScopePropStatic67	67.0	tooling	trigger ScopePropStatic67 on Contact (before insert) {\n  class Inner { static Integer n { get; set; } }\n}\n
+ScopePropStatic68	68.0	tooling	trigger ScopePropStatic68 on Contact (before insert) {\n  class Inner { static Integer n { get; set; } }\n}\n
+ScopeInterfaceVirtual50	50.0	tooling	trigger ScopeInterfaceVirtual50 on Contact (before insert) {\n  virtual interface Reader { void run(); }\n}\n
+ScopeInterfaceVirtual62	62.0	tooling	trigger ScopeInterfaceVirtual62 on Contact (before insert) {\n  virtual interface Reader { void run(); }\n}\n
+ScopeInterfaceVirtual67	67.0	tooling	trigger ScopeInterfaceVirtual67 on Contact (before insert) {\n  virtual interface Reader { void run(); }\n}\n
+ScopeInterfaceVirtual68	68.0	tooling	trigger ScopeInterfaceVirtual68 on Contact (before insert) {\n  virtual interface Reader { void run(); }\n}\n
+ScopeEnumTest50	50.0	tooling	trigger ScopeEnumTest50 on Contact (before insert) {\n  @IsTest enum Day { ONE }\n}\n
+ScopeEnumTest62	62.0	tooling	trigger ScopeEnumTest62 on Contact (before insert) {\n  @IsTest enum Day { ONE }\n}\n
+ScopeEnumTest67	67.0	tooling	trigger ScopeEnumTest67 on Contact (before insert) {\n  @IsTest enum Day { ONE }\n}\n
+ScopeEnumTest68	68.0	tooling	trigger ScopeEnumTest68 on Contact (before insert) {\n  @IsTest enum Day { ONE }\n}\n
+ScopePropAura50	50.0	tooling	trigger ScopePropAura50 on Contact (before insert) {\n  @AuraEnabled String item { get; set; }\n}\n
+ScopePropAura62	62.0	tooling	trigger ScopePropAura62 on Contact (before insert) {\n  @AuraEnabled String item { get; set; }\n}\n
+ScopePropAura67	67.0	tooling	trigger ScopePropAura67 on Contact (before insert) {\n  @AuraEnabled String item { get; set; }\n}\n
+ScopePropAura68	68.0	tooling	trigger ScopePropAura68 on Contact (before insert) {\n  @AuraEnabled String item { get; set; }\n}\n
+ScopeGeneric50	50.0	tooling	trigger ScopeGeneric50 on Contact (before insert) {\n  class Inner { String s; } Map<String,List<Inner>> items = new Map<String,List<Inner>>();\n}\n
+ScopeGeneric62	62.0	tooling	trigger ScopeGeneric62 on Contact (before insert) {\n  class Inner { String s; } Map<String,List<Inner>> items = new Map<String,List<Inner>>();\n}\n
+ScopeGeneric67	67.0	tooling	trigger ScopeGeneric67 on Contact (before insert) {\n  class Inner { String s; } Map<String,List<Inner>> items = new Map<String,List<Inner>>();\n}\n
+ScopeGeneric68	68.0	tooling	trigger ScopeGeneric68 on Contact (before insert) {\n  class Inner { String s; } Map<String,List<Inner>> items = new Map<String,List<Inner>>();\n}\n

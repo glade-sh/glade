@@ -97,7 +97,15 @@ func (vm *VM) outerLocal(name string) (map[string]Value, map[string]string, stri
 	var frame map[string]Value
 	var types map[string]string
 	switch {
-	case len(vm.currentMethod.triggerLocalMethods) != 0 && !vm.currentMethod.isTrigger:
+	case vm.currentMethod.isTriggerLocal() || vm.inTriggerType():
+		if vm.activeTrigger == nil || vm.enclosingTrigger() != vm.activeTrigger {
+			return nil, nil, "", false
+		}
+		if vm.inTriggerType() {
+			if _, _, ok := vm.lookupField(vm.currentClass, name); ok {
+				return nil, nil, "", false
+			}
+		}
 		if vm.dynamicSOQLBindRoute != "" {
 			// A bind of a dynamic query sees the locals of the method only.
 			// NATIVE soqlDyn internal/apextest/testdata/conformance/trigger-methods/org.tsv istest 50.0, 62.0, 67.0, 68.0

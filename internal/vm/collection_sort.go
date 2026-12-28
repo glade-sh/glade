@@ -3,6 +3,7 @@ package vm
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -75,7 +76,7 @@ func (vm *VM) copySObjectListToMap(mapType string, list Value, validateRecords b
 			}
 		} else {
 			var err error
-			coerced, err = vm.coerceAssignable(valueType, item)
+			coerced, err = writeTo(out).prepare(vm, item, initialWrite, nil)
 			if err != nil {
 				return Null, newExceptionError("System.TypeException", fmt.Sprintf("Map constructor from SObject list: value at index %d: %v", i, err))
 			}
@@ -161,7 +162,21 @@ func (vm *VM) mapLookupKey(receiver Value, key Value) string {
 	if err != nil {
 		return vm.mapKey(key)
 	}
-	return vm.mapKey(coerced)
+	return vm.mapKey(mapHashValue(madeCollectionType(receiver), coerced))
+}
+
+// An Object key shares a slot with the full spelling of an Id. Keep the
+// original key for keySet and leave ordinary String keys case sensitive.
+// The type the map was made with decides, so another view of the same map
+// finds the same slots.
+// NATIVE collection_edits/org.tsv:42-61,70-77
+func mapHashValue(madeType string, key Value) Value {
+	if text, id := typedIDValueText(key); id {
+		if k, _, ok := mapTypeArgs(madeType); ok && strings.EqualFold(k, "Object") {
+			return String(displayIDText(text))
+		}
+	}
+	return key
 }
 
 // mapEntryKey resolves hash collisions by Apex equality. The encoded hash is a
@@ -185,10 +200,10 @@ func (vm *VM) mapEntryKey(receiver Value, key Value) (string, error) {
 				return "", err
 			}
 		} else {
-			base = mapKey(key)
+			base = mapKey(mapHashValue(madeCollectionType(receiver), key))
 		}
 	}
-	return vm.mapEntryKeyWithHash(receiver, key, base)
+	return vm.mapEntryKeyWithHash(receiver, key, digestedMapKey(receiver, base))
 }
 
 const customListHashPrefix = "list:hash:"
@@ -217,7 +232,7 @@ func (vm *VM) listMapKey(list Value, active map[uint64]bool) (string, bool, erro
 			return "", false, err
 		}
 		if key == "" {
-			key = mapKey(item)
+			key = mapKeyWithin(item, mapKeyPath{inList: true})
 		}
 		custom = custom || itemCustom
 		encoded.WriteString(strconv.Itoa(len(key)))
@@ -374,6 +389,29 @@ func (vm *VM) compactCustomListMapBuckets(receiver *Value, orderedKeys []string,
 
 const unhashedMapEntryPrefix = "\x00unhashed:"
 
+// NATIVE identifier_key_conversion/org.tsv:2-9. Map methods convert a
+// String argument to Id before looking for the entry, even on an empty map.
+// Map equality compares stored keys without this argument conversion.
+func (vm *VM) mapMethodLookupKey(receiver, key Value) (string, error) {
+	if mapNeedsIDConversion(receiver, key) {
+		converted, err := vm.coerceStringToID(key)
+		if err == nil {
+			key = converted
+		} else if vm.newRefusals() {
+			return "", err
+		}
+	}
+	return vm.resolvedMapLookupKey(receiver, key)
+}
+
+func mapNeedsIDConversion(receiver, key Value) bool {
+	if key.Kind != ValueString {
+		return false
+	}
+	typ, _, ok := mapTypeArgs(receiver.Type)
+	return ok && (strings.EqualFold(typ, "Id") || strings.EqualFold(typ, "System.Id"))
+}
+
 func vacantMapEntryKey(receiver Value, base string) string {
 	if _, exists := receiver.Coll.GetMap()[base]; !exists {
 		return base
@@ -386,6 +424,7 @@ func vacantMapEntryKey(receiver Value, base string) string {
 		}
 	}
 }
+
 func (vm *VM) resolvedMapLookupKey(receiver Value, key Value) (string, error) {
 	if keyType, _, ok := mapTypeArgs(receiver.Type); ok && strings.TrimSpace(keyType) != "" {
 		if coerced, err := vm.coerceAssignable(keyType, key); err == nil {
@@ -491,7 +530,7 @@ func (vm *VM) putAllSObjectList(receiver Value, list Value) (Value, error) {
 		} else {
 			vm.markCollectionRefsEscaped(item)
 		}
-		vm.setHeapMapEntry(receiver, key, item)
+		vm.setHeapMapPair(receiver, key, value.Coll.GetMapKeys()[key], item)
 	}
 	if receiver.Coll.GetMapKeys() == nil {
 		receiver.SetMapKeys(make(map[string]Value))
@@ -511,6 +550,58 @@ func collectionMembers(value Value) []Value {
 	default:
 		return nil
 	}
+}
+
+func hasIDListMembers(collection Value) bool {
+	if collection.Kind != ValueList {
+		return false
+	}
+	member, _ := collectionElementType(madeCollectionType(collection))
+	return strings.EqualFold(canonicalRuntimePlatformType(member), "Id")
+}
+
+// Keep the typed membership of a copied Id without changing the text
+// visible through an Object view. Invalid boxed text stays text.
+func (vm *VM) membershipID(item Value) Value {
+	if item.Kind == ValueString {
+		if id, err := vm.coerceStringToID(item); err == nil {
+			return id
+		}
+	}
+	return item
+}
+
+// A Set operation also reads a list shown as List<Id> as Ids. The list's own
+// contains and indexOf compare what it holds.
+// NATIVE collection_id_views/org.tsv cast15read, cast15set
+func hasIDViewMembers(collection Value) bool {
+	if hasIDListMembers(collection) {
+		return true
+	}
+	member, _ := collectionElementType(collection.Type)
+	return collection.Kind == ValueList && strings.EqualFold(canonicalRuntimePlatformType(member), "Id")
+}
+
+// Bulk set operations may index the values before comparing them.
+func (vm *VM) setMembershipValues(source Value) []Value {
+	values := collectionMembers(source)
+	if !hasIDViewMembers(source) {
+		return values
+	}
+	var converted []Value
+	for i := range values {
+		if values[i].Kind != ValueString || strings.EqualFold(values[i].Type, "Id") {
+			continue
+		}
+		if converted == nil {
+			converted = slices.Clone(values)
+		}
+		converted[i] = vm.membershipID(values[i])
+	}
+	if converted != nil {
+		return converted
+	}
+	return values
 }
 
 // scalarMembership answers collectionContainsValue for a needle with a scalar
@@ -598,7 +689,7 @@ func (vm *VM) apexCollectionElementEquals(left, right Value, result *Result) (bo
 		return false, nil
 	}
 	if collectionStringLike(left) || collectionStringLike(right) {
-		return left.Equal(right), nil
+		return collectionMemberEqual(left, right, nil), nil
 	}
 	return vm.apexEquals(left, right, result)
 }
@@ -673,7 +764,7 @@ func (vm *VM) iterableCollectionMembers(value Value, result *Result, context str
 func collectionIterator(value Value) Value {
 	value = value.currentMapKeySet()
 	snapshot := List(append([]Value(nil), collectionMembers(value)...)...)
-	iterator := Object(collectionIteratorType(value.Type))
+	iterator := Object(collectionIteratorType(collectionViewType(value)))
 	iterator.Fields["__values"] = snapshot
 	iterator.Fields["__index"] = Int(0)
 	return iterator
@@ -734,14 +825,14 @@ func iteratorStringElementError(iteratorType string, element Value) error {
 		return nil
 	}
 	elementType, ok := collectionElementType(iteratorType)
-	if !ok || !strings.EqualFold(strings.TrimPrefix(strings.TrimSpace(elementType), "System."), "String") {
+	if !ok || !strings.EqualFold(canonicalRuntimePlatformType(elementType), "String") {
 		return nil
 	}
 	runtime := runtimeValueTypeName(element)
 	if element.Kind == ValueDecimal && strings.EqualFold(element.Runtime, "Double") {
 		runtime = "Double"
 	}
-	switch runtime {
+	switch canonicalApexScalarType(runtime) {
 	case "Integer", "Long", "Double", "Decimal", "Boolean":
 		return newExceptionError("System.TypeException", "Invalid conversion from runtime type "+runtime+" to String")
 	}
@@ -781,10 +872,10 @@ func isIteratorValue(value Value) bool {
 	return value.Kind == ValueObject && (strings.EqualFold(value.Type, "Iterator") ||
 		hasPrefixFold(value.Type, "iterator<") ||
 		hasPrefixFold(value.Type, "system.iterator<") ||
-		value.Type == "Database.QueryLocatorIterator" ||
-		value.Type == "Database.QueryLocatorChunkIterator")
+		strings.EqualFold(value.Type, "Database.QueryLocatorIterator") ||
+		strings.EqualFold(value.Type, "Database.QueryLocatorChunkIterator"))
 }
-func callIteratorMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+func (vm *VM) callIteratorMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
 	values, ok := receiver.Fields["__values"]
 	if !ok || values.Kind != ValueList {
 		return Null, receiver, false, true, fmt.Errorf("Iterator missing snapshot")
@@ -811,7 +902,9 @@ func callIteratorMember(receiver Value, method string, args []Value) (Value, Val
 			return Null, receiver, false, true, err
 		}
 		receiver.Fields["__index"] = Int(int64(index + 1))
-		return values.Coll.GetList()[index], receiver, true, true, nil
+		member, _ := collectionElementType(collectionViewType(receiver))
+		value, err := vm.readSequenceMember(member, values.Coll.GetList()[index])
+		return value, receiver, true, true, err
 	case "remove":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("Iterator.remove expects 0 arguments")
@@ -892,25 +985,25 @@ func (vm *VM) sortValuesWithComparator(list *Coll, listType string, values []Val
 	if !vm.comparatorTypeImplementsInterface(comparatorType) {
 		return unsupportedCallError("List.sort comparator without Comparator interface")
 	}
-	useCollator := vm.capturedSavedTestCollatorSort(listType, comparator, comparatorType)
+	useCollator := stringCollator(listType, comparator, comparatorType)
+	member, _ := collectionElementType(listType)
 	var compare listCompare = func(left, right Value) (int64, error) {
 		if useCollator && left.Kind == ValueString && right.Kind == ValueString {
 			return collatorCompare(left.Text, right.Text), nil
 		}
-		return vm.compareValuesWithComparator(comparator, comparatorType, left, right, result)
+		return vm.compareValuesWithComparator(comparator, comparatorType, readMember(member, left, bindingRead), readMember(member, right, bindingRead), result)
 	}
 	return compare.sort(list, &Coll{List: values}, 0, len(values))
 }
 
-// collator_uuid_versions/org.tsv:2–3 observes List<String> in saved tests.
-func (vm *VM) capturedSavedTestCollatorSort(listType string, comparator Value, comparatorType string) bool {
-	version := vm.currentMethod.APIVersion
-	entry := vm.testExecutionEntry
-	if (version != "58.0" && version != "59.0") || entry == nil || !strings.EqualFold(vm.currentClass, entry.className) ||
-		comparator.classInstance || !strings.EqualFold(comparatorType, "Collator") {
+// A platform Collator supplies the comparison for a List of strings.
+// NATIVE internal/apextest/testdata/conformance/collator_uuid_versions/org.tsv:2-3 istest 58.0, 59.0
+func stringCollator(listType string, comparator Value, comparatorType string) bool {
+	if comparator.classInstance || !strings.EqualFold(comparatorType, "Collator") {
 		return false
 	}
-	return strings.EqualFold(listType, "List<String>")
+	element, ok := collectionElementType(listType)
+	return ok && collectionBase(listType) == "List" && strings.EqualFold(element, "String")
 }
 
 func (vm *VM) typeImplementsComparable(typeName string) (bool, bool) {
@@ -1317,16 +1410,16 @@ func valueFromMapKey(key string) Value {
 	if strings.HasPrefix(key, string(ValueObject)+":") {
 		rest := strings.TrimPrefix(key, string(ValueObject)+":")
 		typeName, text, ok := strings.Cut(rest, ":")
-		if ok && typeName == "Schema.SObjectType" {
+		if ok && strings.EqualFold(typeName, "Schema.SObjectType") {
 			return sObjectTypeToken(text)
 		}
-		if ok && typeName == "Schema.SObjectField" {
+		if ok && strings.EqualFold(typeName, "Schema.SObjectField") {
 			objectName, fieldName, hasField := strings.Cut(text, ".")
 			if hasField {
 				return sObjectFieldToken(objectName, fieldName)
 			}
 		}
-		if ok && typeName == "Schema.ChildRelationship" {
+		if ok && strings.EqualFold(typeName, "Schema.ChildRelationship") {
 			relationshipName, rest, hasRelationship := strings.Cut(text, "|")
 			childName, fieldName, hasField := strings.Cut(rest, "|")
 			if hasRelationship && hasField {
@@ -1339,11 +1432,11 @@ func valueFromMapKey(key string) Value {
 				return value
 			}
 		}
-		if ok && typeName == "Type" {
+		if ok && strings.EqualFold(typeName, "Type") {
 			return Value{Kind: ValueObject, Type: "Type", Text: text}
 		}
 		if ok && platformScalarObject(typeName) {
-			if typeName == "Date" {
+			if strings.EqualFold(typeName, "Date") {
 				if day, suffix, found := strings.Cut(text, ":"); found {
 					if seconds, err := strconv.ParseInt(suffix, 10, 64); err == nil {
 						date := platformScalar("Date", day)

@@ -3,6 +3,7 @@ package storage
 import (
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/schema"
@@ -325,13 +326,13 @@ func TestResolveFieldNameStripsNamespaceCaseInsensitive(t *testing.T) {
 	}
 }
 
-func TestResolveFieldNameStripsAnyNamespaceWhenUnqualifiedFieldExists(t *testing.T) {
+func TestResolveFieldNameRejectsForeignNamespaceWhenUnqualifiedFieldExists(t *testing.T) {
 	definition := ObjectDefinition{APIName: "Thing__c", Fields: map[string]Field{
 		"Status__c": {APIName: "Status__c", Type: FieldString},
 	}}
 
 	resolved, ok := ResolveFieldName(definition, "", "pkg__Status__c")
-	if !ok || resolved != "Status__c" {
+	if ok || resolved != "" {
 		t.Fatalf("ResolveFieldName(pkg__Status__c) = %q, %v", resolved, ok)
 	}
 }
@@ -560,12 +561,13 @@ func TestResolveObjectNameStripsNamespaceCaseInsensitive(t *testing.T) {
 	}
 }
 
-func TestResolveObjectNameStripsAnyNamespaceWhenUnqualifiedObjectExists(t *testing.T) {
+func TestResolveObjectNameRejectsForeignNamespaceWhenUnqualifiedObjectExists(t *testing.T) {
 	org := NewOrgState()
 	org.Objects["Thing__c"] = ObjectState{Definition: ObjectDefinition{APIName: "Thing__c"}}
+	org.Metadata.DeclaredPackages = []string{"pkg"}
 
 	resolved, ok := ResolveObjectName(org, "pkg__Thing__c")
-	if !ok || resolved != "Thing__c" {
+	if ok || resolved != "" {
 		t.Fatalf("ResolveObjectName(pkg__Thing__c) = %q, %v", resolved, ok)
 	}
 }
@@ -1949,6 +1951,7 @@ func TestResolveFieldNamePrefersTheRequestedNamespaceAcrossCase(t *testing.T) {
 	}}
 	for _, tc := range []struct{ namespace, input, want string }{
 		{"alpha", "ALPHA__Count__c", "alpha__Count__c"},
+		{"ALPHA", "Count__c", "alpha__Count__c"},
 		{"alpha", "alpha__count__c", "alpha__Count__c"},
 		{"alpha", "count__c", "alpha__Count__c"},
 		{"", "count__c", "Count__c"},
@@ -1956,6 +1959,61 @@ func TestResolveFieldNamePrefersTheRequestedNamespaceAcrossCase(t *testing.T) {
 		for range 64 {
 			if got, ok := ResolveFieldName(definition, tc.namespace, tc.input); !ok || got != tc.want {
 				t.Fatalf("namespace %q resolving %q: got %q, want %q", tc.namespace, tc.input, got, tc.want)
+			}
+		}
+	}
+}
+
+func TestPackageSourceNamespaceIdentity(t *testing.T) {
+	org := OrgState{Namespace: "own", Objects: map[string]ObjectState{"Item__c": {}, "lib__Item__c": {}, "Setup__mdt": {}}}
+	org.SetSourceNamespaces([]string{"sub"})
+	org.Metadata.DeclaredPackages = []string{"lib", "other"}
+	for _, view := range []OrgState{org, org.InNamespace("")} {
+		for input, want := range map[string]string{"OWN__Item__c": "Item__c", "sub__Item__c": "Item__c", "lib__Item__c": "lib__Item__c", "other__Item__c": ""} {
+			if got, ok := ResolveObjectName(view, input); got != want || ok != (want != "") {
+				t.Errorf("namespace %q: %s = %q, %t", view.Namespace, input, got, ok)
+			}
+		}
+		if _, ok := ResolveCustomMetadataType(view, "other__Setup__mdt", nil); ok {
+			t.Error("foreign metadata type matched local metadata")
+		}
+	}
+}
+
+func TestResolveObjectNameKeepsDeployedLocalTable(t *testing.T) {
+	org := NewOrgState()
+	org.Objects["Thing__c"] = ObjectState{Definition: ObjectDefinition{APIName: "Thing__c", DeploymentOrdinal: 1}}
+	org.Objects["pkg__Thing__c"] = ObjectState{Definition: ObjectDefinition{APIName: "pkg__Thing__c", Fields: map[string]Field{"Code__c": {APIName: "Code__c"}}}}
+	for _, name := range []string{"Thing__c", "thing__c", "pkg__Thing__c"} {
+		got, ok := ResolveObjectName(org, name)
+		if !ok || !strings.EqualFold(got, name) {
+			t.Errorf("%q selected %q", name, got)
+		}
+	}
+}
+
+func TestPackageObjectNameCasePriority(t *testing.T) {
+	for _, ns := range []string{"", "sub"} {
+		for _, seed := range []string{"SUB__Item__c", "SUB__ITEM__C", "sub__Item__c"} {
+			org := NewOrgState()
+			org.Namespace = ns
+			org.SetSourceNamespaces([]string{"sub"})
+			for _, name := range []string{"Item__c", "sub__Item__c"} {
+				org.Objects[name] = NewObjectState(ObjectDefinition{APIName: name, DeploymentOrdinal: 1})
+			}
+			for _, name := range []string{seed, "sub__Item__c", "SUB__ITEM__C"} {
+				if got, ok := ResolveObjectName(org, name); !ok || got != "sub__Item__c" {
+					t.Errorf("namespace %q first %q query %q = %q", ns, seed, name, got)
+				}
+			}
+			want := "Item__c"
+			if ns != "" {
+				want = "sub__Item__c"
+			}
+			for _, name := range []string{"ITEM__C", "Item__c"} {
+				if got, ok := ResolveObjectName(org, name); !ok || got != want {
+					t.Errorf("namespace %q query %q = %q, want %q", ns, name, got, want)
+				}
 			}
 		}
 	}

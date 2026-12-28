@@ -97,7 +97,7 @@ func (s *Server) handleBulkIngest(w http.ResponseWriter, r *http.Request, versio
 	if len(parts) == 0 {
 		switch r.Method {
 		case http.MethodGet:
-			s.listBulkIngestJobs(w)
+			s.listBulkIngestJobs(w, r)
 		case http.MethodPost:
 			s.createBulkIngestJob(w, r, version)
 		default:
@@ -221,10 +221,12 @@ func (s *Server) saveBulkIngestJobWithExpiry(job bulkIngestJob, lifetime time.Du
 		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		// Completion replaces the open-job deadline, even if its timer is waiting for the lock.
-		if current, exists := s.bulkIngestJobs[id]; exists && current.expiresAt.Equal(deadline) {
-			delete(s.bulkIngestJobs, id)
-		}
+		s.ifCurrent(func() {
+			// Completion replaces the open-job deadline, even if its timer is waiting for the lock.
+			if current, exists := s.bulkIngestJobs[id]; exists && current.expiresAt.Equal(deadline) {
+				delete(s.bulkIngestJobs, id)
+			}
+		})
 	})
 	if s.bulkIngestJobs == nil {
 		s.bulkIngestJobs = make(map[string]bulkIngestJob)
@@ -248,7 +250,7 @@ func (s *Server) clearBulkIngestJobs() {
 	s.bulkIngestJobs = nil
 }
 
-func (s *Server) listBulkIngestJobs(w http.ResponseWriter) {
+func (s *Server) listBulkIngestJobs(w http.ResponseWriter, r *http.Request) {
 	ids := make([]string, 0, len(s.bulkIngestJobs))
 	for id := range s.bulkIngestJobs {
 		ids = append(ids, id)
@@ -335,7 +337,7 @@ func (s *Server) createBulkIngestJob(w http.ResponseWriter, r *http.Request, ver
 		creator:         s.currentUser(r, "").ID,
 		created:         now,
 		modified:        now,
-		id:              fmt.Sprintf("750%012d", s.nextBulkJobID),
+		id:              s.localJobID("750", s.nextBulkJobID),
 		version:         strings.TrimPrefix(version, "v"),
 		object:          objectName,
 		operation:       operation,

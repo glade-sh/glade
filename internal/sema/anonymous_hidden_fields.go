@@ -144,7 +144,7 @@ func WithoutAnonymousHiddenFields(index typesys.Index, hidden map[string][]strin
 // schema lookup and preserves visibility information for native diagnostics.
 func AnalyzeAnonymousWithFieldVisibility(index typesys.Index, source, apiVersion string, hidden map[string][]string, constructorHidden func(string, string) bool, org *storage.OrgState) (typesys.Index, Result) {
 	index = WithoutAnonymousHiddenFields(index, hidden)
-	return index, analyzeAnonymous(index, source, apiVersion, false, constructorHidden, hidden, org)
+	return index, analyzeAnonymous(index, source, apiVersion, false, constructorHidden, hidden, org, nil)
 }
 
 func (a *Analyzer) anonymousPolicyFieldHidden(object, field string) bool {
@@ -160,7 +160,9 @@ func (a *Analyzer) anonymousPolicyFieldHidden(object, field string) bool {
 	return false
 }
 
-// withheldPlatformFields lists the hidden fields backed by the platform catalog.
+// Standard objects can have partial field lists. Removing the declaration
+// alone leaves a custom field open to inference.
+// NATIVE parent_key_more/org.tsv:110-141,146-177 anonymous 50.0, 62.0, 67.0, 68.0
 func withheldPlatformFields(hidden map[string][]string, key string, local func(string) string) []string {
 	var out []string
 	for name, fields := range hidden {
@@ -168,7 +170,7 @@ func withheldPlatformFields(hidden map[string][]string, key string, local func(s
 			continue
 		}
 		for _, field := range fields {
-			if semaHasLowerSuffix(field, "__c") {
+			if semaHasLowerSuffix(field, "__c") && !storage.IsKnownStandardObject(name) {
 				continue
 			}
 			out = append(out, field)

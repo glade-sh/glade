@@ -22,9 +22,9 @@ func (b *bview) elem(vm *VM, l *Value) string {
 	if s := b.seen.Load(); s != nil && s.static == l.Static && s.typ == l.Type {
 		return s.elem
 	}
-	probe := vm.collectionReadValue(Value{Kind: l.Kind, Static: l.Static, Type: l.Type}, Value{Kind: ValueInt})
-	b.seen.Store(&bviewed{l.Static, l.Type, probe.Static})
-	return probe.Static
+	elem := vm.collectionReadType(*l)
+	b.seen.Store(&bviewed{l.Static, l.Type, elem})
+	return elem
 }
 
 // belement gives a value read from a collection its view. The element type
@@ -42,19 +42,11 @@ func (c *binder) element(receiver bexpr, typ string) *belement {
 	return &belement{typ: typ}
 }
 
-func (b *belement) read(vm *VM, l, v, out *Value) {
-	elem := b.typ
-	if elem == "" {
-		elem = b.view.elem(vm, l)
+func (b *belement) member(vm *VM, l *Value) string {
+	if b.typ != "" {
+		return b.typ
 	}
-	*out = *v
-	out.keepList()
-	if elem != "" {
-		out.Static = elem
-		if out.Kind == ValueNull {
-			out.Type = elem
-		}
-	}
+	return b.view.elem(vm, l)
 }
 
 // verifyElement compares a read of a collection with the interpreter's.
@@ -78,7 +70,7 @@ func (f *bframe) verifyElement(stamped bool, typ, name string, l *Value, key Val
 // plainMap reports a map whose String keys are looked up exactly as written.
 func plainMap(m *Value) bool {
 	return m.Kind == ValueMap && m.mapKeySetSource == nil && !m.mapBackingShared && !m.mapEntriesShared &&
-		(m.Runtime == "" || strings.HasPrefix(m.Runtime, "Map<"))
+		(m.Runtime == "" || hasPrefixFold(m.Runtime, "Map<"))
 }
 
 func mapHit(m *Value, key string) (Value, bool) {
@@ -150,25 +142,30 @@ func (c *binder) collection(e *ir.Expr, receiver bexpr, name, member string, arg
 		}
 		x = bexpr{typ: c.declared(e)}
 		x.stamped = receiver.stamped && x.typ != ""
-		x.ref = func(f *bframe) *Value { _, v, _ := at(f); return v }
-		c.lanes(&x)
-		if !x.stamped {
-			x.ref = func(f *bframe) *Value {
-				l, v, _ := at(f)
-				if v == nil {
-					return nil
-				}
-				view.read(f.vm, l, v, &f.t[temp])
-				return &f.t[temp]
+		x.ref = func(f *bframe) *Value {
+			l, v, _ := at(f)
+			if v == nil {
+				return nil
 			}
+			value, err := f.vm.readSequenceMember(view.member(f.vm, l), *v)
+			if err != nil {
+				return nil
+			}
+			f.t[temp] = value
+			return &f.t[temp]
 		}
+		c.lanes(&x)
 		x.val = func(f *bframe, out *Value) error {
 			if l, v, i := at(f); v != nil {
-				view.read(f.vm, l, v, out)
+				value, err := f.vm.readSequenceMember(view.member(f.vm, l), *v)
+				if err != nil {
+					return err
+				}
+				*out = value
 				if f.vm.boundVerifyNow() {
 					f.verifyElement(stamped, typ, name, l, Int(i), out)
 				}
-				f.stamp(out)
+				f.vm.stampExpression(out, nil)
 				return nil
 			}
 			return slow(f, out)
@@ -211,7 +208,7 @@ func (c *binder) collection(e *ir.Expr, receiver bexpr, name, member string, arg
 			if v.Kind == "" || v.Kind == ValueNull && v.Type == "" {
 				v = missingMapValue(*m)
 			}
-			view.read(f.vm, m, &v, out)
+			*out = readMember(view.member(f.vm, m), v, expressionRead)
 			if f.vm.boundVerifyNow() {
 				f.verifyElement(stamped, typ, name, m, String(k), out)
 			}
@@ -225,7 +222,7 @@ func (c *binder) collection(e *ir.Expr, receiver bexpr, name, member string, arg
 		}
 		x.val = func(f *bframe, out *Value) error {
 			if read(f, out) {
-				f.stamp(out)
+				f.vm.stampExpression(out, nil)
 				return nil
 			}
 			return slow(f, out)

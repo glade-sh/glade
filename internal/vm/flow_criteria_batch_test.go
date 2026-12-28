@@ -34,7 +34,7 @@ func TestFlowCriteriaLaterBatchRollback(t *testing.T) {
 		rows[i] = storage.Record{Object: "Account", ID: saved.ID, Fields: map[string]storage.Value{"Name": storage.StringValue("changed")}}
 	}
 	rows[200].Fields["Name"] = storage.StringValue("stop")
-	saved, err := machine.saveFlowCriteriaRows("update", rows, dml.Options{}, &Result{})
+	saved, err := machine.saveFlowRows("update", rows, dml.Options{}, &Result{})
 	if err != nil || len(saved) != 1 || saved[0].Success || !strings.Contains(saved[0].Error, "last batch rejected") {
 		t.Fatalf("expected rejection of the last batch, got %d results and %v", len(saved), err)
 	}

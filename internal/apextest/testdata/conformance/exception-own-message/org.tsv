@@ -239,3 +239,7 @@ VmStatTwo	50.0	istest	true	t=Fail System.FinalException: Final variable has alre
 VmStatTwo	62.0	istest	true	t=Fail System.FinalException: Final variable has already been initialized; u=Fail System.FinalException: Final variable has already been initialized
 VmStatTwo	67.0	istest	true	t=Fail System.FinalException: Final variable has already been initialized; u=Fail System.FinalException: Final variable has already been initialized
 VmStatTwo	68.0	istest	true	t=Fail System.FinalException: Final variable has already been initialized; u=Fail System.FinalException: Final variable has already been initialized
+VmParentSame	50.0	istest	true	t=Fail System.AssertException: Assertion Failed: OUT:kb|kid|par; u=Fail System.AssertException: Assertion Failed: OUT:xkb|kid|par
+VmParentSame	62.0	istest	true	t=Fail System.AssertException: Assertion Failed: OUT:kb|kid|par; u=Fail System.AssertException: Assertion Failed: OUT:xkb|kid|par
+VmParentSame	67.0	istest	true	t=Fail System.AssertException: Assertion Failed: OUT:kb|kid|par; u=Fail System.AssertException: Assertion Failed: OUT:xkb|kid|par
+VmParentSame	68.0	istest	true	t=Fail System.AssertException: Assertion Failed: OUT:kb|kid|par; u=Fail System.AssertException: Assertion Failed: OUT:xkb|kid|par

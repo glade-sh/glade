@@ -1,0 +1,5 @@
+%dw 2.0
+input payload application/json
+output application/json
+---
+if (payload == null) 0 else (1 unavailableFunction 2)

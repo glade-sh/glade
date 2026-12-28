@@ -166,9 +166,16 @@ func (vm *VM) newConstruction(pool *bpool, name string, args []Value, call *ir.E
 		if superName == "" {
 			break
 		}
-		if super, ok = vm.lookupClass(superName); !ok || super.PlatformType || super.Dependency {
+		parent, ok := vm.lookupClass(superName)
+		if !ok || parent.PlatformType || parent.Dependency {
 			return nil
 		}
+		// An implicit subclass runs its parent's constructor inside the
+		// initializer walk. A learned plan would run it a second time.
+		if implicitInitializerOrder(super) && len(parent.Constructors) != 0 {
+			return nil
+		}
+		super = parent
 		n.bodies = n.bodies || len(super.InstanceInitializers) != 0
 		if !vm.classReady(superName) {
 			return nil // Its first use runs static code: the interpreter keeps the order.
@@ -281,10 +288,21 @@ func (vm *VM) constructLearned(n *bnew, args []Value, result *Result) (Value, er
 			return Null, err
 		}
 	}
+	if vm.heapMaySample && !n.target.method.IsConstructor && len(n.supers) != 0 {
+		class, _ := vm.lookupClass(n.class)
+		if size := vm.implicitSuperFrame(&class); size != 0 {
+			vm.heapSampleFrames += size
+			defer func() { vm.heapSampleFrames -= size }()
+		}
+	}
 	for i := range n.supers {
 		if _, err := vm.callMethodWithReceiver(*n.supers[i], object, nil, result); err != nil {
 			return Null, err
 		}
+	}
+	if vm.heapMaySample && !n.target.method.IsConstructor && len(n.supers) == 0 && vm.testExecutionEntry != nil {
+		class, _ := vm.lookupClass(n.class)
+		vm.noteImplicitConstruction(&class)
 	}
 	if n.target.method.IsConstructor {
 		made, err := vm.callMethodWithReceiver(*n.target.method, object, args, result)

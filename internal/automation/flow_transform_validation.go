@@ -17,8 +17,7 @@ import (
 // snapshot permits rejecting an unknown field; duplicate output targets need
 // no schema. Both controls were rejected by native Flow deployment at 62/67.
 func flowValidateProjectTransformTargets(p project.Project, idx *Index) {
-	org := storage.NewOrgState()
-	org.Namespace = p.Namespace
+	org := newProjectOrg(p)
 	complete := make(map[string]bool)
 	loaded := false
 	loadSchema := func() {
@@ -34,7 +33,7 @@ func flowValidateProjectTransformTargets(p project.Project, idx *Index) {
 					}
 				}
 				for name, describe := range sobject.BuildDescribeRegistry(s).Objects {
-					org.Objects[name] = storage.ObjectState{Definition: sobject.ToObjectDefinition(describe)}
+					org.Objects[name] = storage.ObjectState{Definition: org.WithDeclaredPrefixes(sobject.ToObjectDefinition(describe))}
 				}
 			}
 		}

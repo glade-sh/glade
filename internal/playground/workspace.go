@@ -110,7 +110,7 @@ func (w *Workspace) openManagedRoot(reset bool) (*os.Root, error) {
 		return nil, err
 	}
 	if reset {
-		if err := clearRoot(workspace); err != nil {
+		if err := ClearScratch(nil, workspace, ""); err != nil {
 			workspace.Close()
 			return nil, err
 		}
@@ -145,19 +145,6 @@ func openVerifiedDirectory(parent *os.Root, name string) (*os.Root, error) {
 		return nil, fmt.Errorf("directory changed while opening: %s", name)
 	}
 	return child, nil
-}
-
-func clearRoot(root *os.Root) error {
-	entries, err := fs.ReadDir(root.FS(), ".")
-	if err != nil {
-		return err
-	}
-	for _, entry := range entries {
-		if err := root.RemoveAll(entry.Name()); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func normalizedWorkspacePath(rel string) (string, error) {

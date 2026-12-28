@@ -1,0 +1,14 @@
+api	kind	distinct	oldest_status	total	returned
+50.0	open	128	200	201	1
+55.0	open	128	200	201	1
+56.0	open	128	200	201	1
+62.0	open	128	200	201	1
+67.0	open	128	200	201	1
+68.0	open	128	200	201	1
+64.0	completed	33	200	201	1
+50.0	completed	33	200	201	1
+55.0	completed	33	200	201	1
+56.0	completed	33	200	201	1
+62.0	completed	33	200	201	1
+67.0	completed	33	200	201	1
+68.0	completed	33	200	201	1

@@ -1,0 +1,6 @@
+%dw 2.0
+import * from dw::module::Mime
+output application/json
+fun use(fromString) = fromString("hi")
+---
+use((x) -> x)

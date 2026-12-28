@@ -185,8 +185,14 @@ func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bo
 	if org.IDSequences == nil {
 		org.IDSequences = make(map[string]uint64)
 	}
-	if fixture.Org.OrgID != "" {
+	if fixture.Org.OrgID != "" && fixture.Org.OrgID != org.OrgID {
+		// Match the generated username against the old identity before
+		// changing it. A fixture can still replace the row below.
+		reseed := RemoveSeededAutomatedProcessUser(org)
 		org.OrgID = fixture.Org.OrgID
+		if reseed {
+			putSeedRecord(org, "User", automatedProcessSeed(defaultAutomatedProcessUserID, platformOrgID(org)))
+		}
 	}
 	if fixture.Org.APIVersion != "" {
 		org.APIVersion = fixture.Org.APIVersion
@@ -391,6 +397,7 @@ func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bo
 			if err := canonicalizeFixtureFieldCase(object.Definition, org.Namespace, &record); err != nil {
 				return err
 			}
+			org.forgetReplacedJob(objectName, record.ID)
 			// Fields and explicit nulls are already owned by this record.
 			object.PutRecord(record.ID, record)
 		}
@@ -803,6 +810,10 @@ func applyOrgShape(org *OrgState, features []string) {
 			applySitesAndCommunities(org, seedSite)
 		case "StateAndCountryPicklist":
 			applyStateAndCountryPicklist(org)
+		case "EnhancedNotes":
+			// NATIVE child_rows_by_name_notes/org.tsv. Loading the child
+			// must not depend on a prior Type.forName call.
+			EnsureStandardObject(org, "AttachedContentNote")
 		case "ContactsToMultipleAccounts":
 			applyContactsToMultipleAccounts(org)
 		case "PlatformCache":
@@ -1354,10 +1365,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 		}
 	}
 
-	orgID := ID(strings.TrimSpace(org.OrgID))
-	if orgID == "" {
-		orgID = ID(DefaultOrgID)
-	}
+	orgID := platformOrgID(org)
 	profileID := ID(DefaultProfileID)
 	minimumAccessProfileID := ID("00e000000000002")
 	chatterExternalProfileID := ID("00e000000000003")
@@ -1365,7 +1373,6 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 	standardUserProfileID := ID("00e000000000005")
 	marketingUserProfileID := ID("00e000000000006")
 	customerCommunityLoginProfileID := ID("00e000000000008")
-	automatedProcessProfileID := ID("00e000000000009")
 	chatterFreeProfileID := ID("00e000000000011")
 	salesforceLicenseID := ID(DefaultSalesforceLicenseID)
 	// License 100000000000002 keeps its identity; native names the
@@ -1373,7 +1380,6 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 	customerCommunityLoginLicenseID := ID("100000000000002")
 	chatterFreeLicenseID := ID("100000000000005")
 	userID := ID(DefaultUserID)
-	automatedProcessUserID := existingAutomatedProcessUserID(*org)
 	assignmentID := seededInventoryID("0Pa", 1)
 	putSeedRecord(org, "Pricebook2", Record{
 		ID:     ID("01s000000000001"),
@@ -1467,7 +1473,10 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 			"UserLicenseId": IDValue(chatterFreeLicenseID),
 		},
 	})
-	applyCapturedProfilePermissions(org.Objects["Profile"].Records[chatterFreeProfileID].Fields, "Chatter Free User")
+	profiles := org.Objects["Profile"]
+	freeProfile := profiles.Records[chatterFreeProfileID].Clone()
+	applyCapturedProfilePermissions(freeProfile.Fields, "Chatter Free User")
+	profiles.PutRecord(chatterFreeProfileID, freeProfile)
 	putSeedRecord(org, "Profile", Record{
 		ID:     profileID,
 		Object: "Profile",
@@ -1531,38 +1540,12 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 		},
 	})
 	seedMarketingUserFlag(org)
-	putSeedRecord(org, "User", Record{
-		ID:     automatedProcessUserID,
-		Object: "User",
-		Fields: map[string]Value{
-			"Username":          StringValue("autoproc@" + displayOrgID(string(orgID))),
-			"FirstName":         StringValue("Automated"),
-			"LastName":          StringValue("Process"),
-			"Name":              StringValue("Automated Process"),
-			"Alias":             StringValue("autoproc"),
-			"Email":             StringValue("automated-process@example.invalid"),
-			"ProfileId":         IDValue(automatedProcessProfileID),
-			"IsActive":          BooleanValue(true),
-			"UserType":          StringValue("AutomatedProcess"),
-			"LocaleSidKey":      StringValue("en_US"),
-			"LanguageLocaleKey": StringValue("en_US"),
-			"TimeZoneSidKey":    StringValue("America/Los_Angeles"),
-			"EmailEncodingKey":  StringValue("UTF-8"),
-		},
-	})
+	ensureAutomatedProcess(org, orgID)
 	putSeedRecord(org, "UserLogin", Record{
 		ID:     "0Yw000000000001",
 		Object: "UserLogin",
 		Fields: map[string]Value{
 			"UserId":   IDValue(userID),
-			"IsFrozen": BooleanValue(false),
-		},
-	})
-	putSeedRecord(org, "UserLogin", Record{
-		ID:     "0Yw000000000002",
-		Object: "UserLogin",
-		Fields: map[string]Value{
-			"UserId":   IDValue(automatedProcessUserID),
 			"IsFrozen": BooleanValue(false),
 		},
 	})
@@ -2019,6 +2002,7 @@ func ensureSitesGuestProfiles(org *OrgState) {
 }
 
 const localSiteID ID = "0DM000000000001"
+const localSiteGuestID ID = "005000000000G01"
 
 func ensureLocalSiteRecords(org *OrgState, seedSite bool) {
 	for _, site := range org.Objects["Site"].Records {
@@ -2027,7 +2011,7 @@ func ensureLocalSiteRecords(org *OrgState, seedSite bool) {
 		}
 	}
 	userID := ID(DefaultUserID)
-	guestID := ID("005000000000G01")
+	guestID := localSiteGuestID
 	if _, ok := org.Objects["User"]; ok {
 		putSeedRecord(org, "User", Record{
 			ID:     guestID,
@@ -2285,9 +2269,22 @@ func nextUnusedRecordTypeID(used map[ID]bool, start uint64) (ID, uint64) {
 	}
 }
 
+// ResetData removes the org's data. Rows that stand for metadata stay.
 func ResetData(org *OrgState) {
+	resetData(org, keepMetadataRecords)
+}
+
+// ClearAllRecords also removes the metadata rows, for a fixture load that
+// replaces them.
+func ClearAllRecords(org *OrgState) {
+	resetData(org, func(string, ObjectState) map[ID]Record { return make(map[ID]Record) })
+}
+
+func resetData(org *OrgState, keep func(string, ObjectState) map[ID]Record) {
+	org.localJobs = nil
+	org.localClaim = nil
 	for name, object := range org.Objects {
-		object.SetRecords(make(map[ID]Record))
+		object.SetRecords(keep(name, object))
 		object.PurgedIDs = nil
 		org.Objects[name] = object
 	}
@@ -2295,13 +2292,75 @@ func ResetData(org *OrgState) {
 	EnsureDeterministicPlatformData(org)
 }
 
+// ProjectMetadataSource marks materialized rows without a package source unit.
+// Fixtures do not supply this internal field.
+const ProjectMetadataSource = "glade:project-metadata"
+
+func resetMetadataObject(name string, object ObjectState) bool {
+	switch name {
+	case "ApexClass", "ApexTrigger", "ApexPage", "ApexComponent", "StaticResource", "NamedCredential", "Folder", "Report", "Dashboard", "Document", "EmailTemplate", "EventBusSubscriber":
+		return true
+	}
+	return IsCustomMetadataDefinition(object.Definition) || hasSuffixFold(name, "__mdt")
+}
+
+// MarkProjectMetadata also recognizes unmarked rows saved by older versions.
+// An ID collision or a matching display name alone does not establish ownership.
+func MarkProjectMetadata(org *OrgState, project OrgState) {
+	for name, source := range project.Objects {
+		if len(source.Records) == 0 || !resetMetadataObject(name, source) {
+			continue
+		}
+		target := org.Objects[name]
+		var mutable *ObjectState
+		for id, original := range source.Records {
+			if original.MetadataSourceUnit == "" && !IsCustomMetadataDefinition(source.Definition) && !hasSuffixFold(name, "__mdt") {
+				continue
+			}
+			row, ok := target.Records[id]
+			if !ok || row.MetadataSourceUnit != "" || !reflect.DeepEqual(row.Fields, original.Fields) {
+				continue
+			}
+			if mutable == nil {
+				mutable, _ = EnsureMutableObjectRecords(org, name)
+			}
+			row.MetadataSourceUnit = ProjectMetadataSource
+			mutable.PutRecord(id, row)
+		}
+		if mutable != nil {
+			org.Objects[name] = *mutable
+		}
+	}
+}
+
+func keepMetadataRecords(name string, object ObjectState) map[ID]Record {
+	kept := make(map[ID]Record)
+	if resetMetadataObject(name, object) {
+		for id, record := range object.Records {
+			if record.MetadataSourceUnit != "" {
+				kept[id] = record.Clone()
+			}
+		}
+	}
+	return kept
+}
+
+// ProjectEmailTemplateID identifies the row materialized from a registry entry.
+func ProjectEmailTemplateID(index int) ID {
+	return ID(fmt.Sprintf("00X%012d", index+100001))
+}
+
 func ResetNonPlatformData(org *OrgState) {
+	if !IsPlatformObject("AsyncApexJob") {
+		org.localJobs = nil
+		org.localClaim = nil
+	}
 	for name, object := range org.Objects {
 		if IsPlatformObject(name) {
 			continue
 		}
 		previous := object.Records
-		object.SetRecords(make(map[ID]Record))
+		object.SetRecords(keepMetadataRecords(name, object))
 		object.PurgedIDs = nil
 		if name == "Group" {
 			// Organization groups are setup rows; regular and role groups are data.
@@ -2321,6 +2380,10 @@ func ResetNonPlatformData(org *OrgState) {
 }
 
 func ResetPlatformData(org *OrgState) {
+	if IsPlatformObject("AsyncApexJob") {
+		org.localJobs = nil
+		org.localClaim = nil
+	}
 	for name, object := range org.Objects {
 		if !IsPlatformObject(name) {
 			continue
@@ -2463,20 +2526,71 @@ func hasParentRelationship(relations []Relationship, name string) bool {
 // no user.
 const defaultAutomatedProcessUserID = ID("005000000000lo1")
 
-// existingAutomatedProcessUserID reuses an existing or imported automated
-// process user so reseeding never creates a second one.
-func existingAutomatedProcessUserID(org OrgState) ID {
-	ids := make([]ID, 0, 1)
-	for id, record := range org.Objects["User"].Records {
-		if value, ok := record.Fields["UserType"]; ok && strings.EqualFold(value.String, "AutomatedProcess") {
-			ids = append(ids, id)
+func automatedProcessSeed(automatedProcessUserID, orgID ID) Record {
+	automatedProcessProfileID := ID("00e000000000009")
+	return Record{
+		ID:     automatedProcessUserID,
+		Object: "User",
+		Fields: map[string]Value{
+			"Username":          StringValue("autoproc@" + displayOrgID(string(orgID))),
+			"FirstName":         StringValue("Automated"),
+			"LastName":          StringValue("Process"),
+			"Name":              StringValue(AutomatedProcessName),
+			"Alias":             StringValue(AutomatedProcessAlias),
+			"Email":             StringValue("automated-process@example.invalid"),
+			"ProfileId":         IDValue(automatedProcessProfileID),
+			"IsActive":          BooleanValue(true),
+			"UserType":          StringValue("AutomatedProcess"),
+			"LocaleSidKey":      StringValue("en_US"),
+			"LanguageLocaleKey": StringValue("en_US"),
+			"TimeZoneSidKey":    StringValue("America/Los_Angeles"),
+			"EmailEncodingKey":  StringValue("UTF-8"),
+		},
+	}
+}
+
+func platformOrgID(org *OrgState) ID {
+	if id := strings.TrimSpace(org.OrgID); id != "" {
+		return ID(id)
+	}
+	return DefaultOrgID
+}
+
+// RemoveSeededAutomatedProcessUser reports whether it removed the untouched
+// seed. Imported users and edits at the seed ID belong to the store.
+func RemoveSeededAutomatedProcessUser(org *OrgState) bool {
+	if org == nil {
+		return false
+	}
+	user, ok := org.Objects["User"].Records[defaultAutomatedProcessUserID]
+	if !ok {
+		return false
+	}
+	seed := automatedProcessSeed(defaultAutomatedProcessUserID, platformOrgID(org))
+	// Older imports left the previous org's generated username on the seed.
+	login, _ := user.GetField("Username")
+	if login.String != seed.Fields["Username"].String {
+		_, previous, _ := strings.Cut(login.String, "@")
+		if len(previous) != 18 || !strings.HasPrefix(previous, DefaultOrgID[:3]) ||
+			ValidateID(ID(previous)) != nil || ID(previous).HasInvalidChecksum() {
+			return false
+		}
+		seed = automatedProcessSeed(defaultAutomatedProcessUserID, ID(previous))
+	}
+	stampSeedSystemFields(&seed)
+	// Reseeding can leave the same field under a second spelling.
+	for key, value := range user.Fields {
+		if expected, found := seed.GetField(key); found && reflect.DeepEqual(expected, value) {
+			seed.Fields[key] = expected
 		}
 	}
-	if len(ids) == 0 {
-		return defaultAutomatedProcessUserID
+	if !reflect.DeepEqual(user, seed) {
+		return false
 	}
-	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
-	return ids[0]
+	users, _ := EnsureMutableObjectRecords(org, "User")
+	users.DeleteRecord(defaultAutomatedProcessUserID)
+	org.Objects["User"] = *users
+	return true
 }
 
 // replaceStaleOrganizationRecords keeps the single Organization row in step
@@ -2559,11 +2673,16 @@ func putSeedRecord(org *OrgState, objectName string, record Record) {
 		object.SetRecords(make(map[ID]Record))
 	}
 	if existing, exists := object.Records[record.ID]; exists {
-		if existing.Fields == nil {
+		ownFields := existing.Fields == nil
+		if ownFields {
 			existing.Fields = make(map[string]Value)
 		}
 		for field, value := range record.Fields {
 			if _, ok := existing.Fields[field]; !ok {
+				if !ownFields {
+					existing.Fields = maps.Clone(existing.Fields)
+					ownFields = true
+				}
 				existing.Fields[field] = value
 			}
 		}

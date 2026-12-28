@@ -1,0 +1,17 @@
+2026-12-26 UTC. Two Developer scratch orgs, no namespace. Apex tests and
+anonymous Apex at 62.0, 67.0 and 68.0. The saved class and trigger
+versions were checked at each step. Flows kept the API versions in
+their XML. Only explicit UserMode requires Flow API 68.
+The assertion records each observation. Anonymous actions rolled back
+with zero residue. The test results are split by method. Each row
+retains the assertion and the reported class and trigger versions.
+All 51 outcomes matched in both runs. Both scratch orgs were deleted
+and both deletions verified.
+
+The Account with a phone belongs to the setup actor (h), the one
+without a phone to the running actor (v). U and D mark before update
+and before delete. A plus means the lookup supplied the phone to
+Description. The final counts are queried outside runAs. The labels
+hidden and own identify the rows, not an independent access check.
+The sharing metadata and flows were deployed together. API 62 was
+first. The results do not separate deployment timing from caller API.

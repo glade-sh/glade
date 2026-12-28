@@ -227,6 +227,19 @@ func TestRunDBUIScopesRoutesToDBManager(t *testing.T) {
 	if dbRes.StatusCode != http.StatusOK {
 		t.Fatalf("db-manager status = %d, want 200", dbRes.StatusCode)
 	}
+	edit, err := http.NewRequest(http.MethodPost, dbRequest.URL.String()+"/Account/records", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	edit.Header = dbRequest.Header.Clone()
+	result, err := client.Do(edit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result.Body.Close()
+	if result.StatusCode != http.StatusConflict {
+		t.Fatalf("unversioned write status = %d", result.StatusCode)
+	}
 
 	cancel()
 	select {

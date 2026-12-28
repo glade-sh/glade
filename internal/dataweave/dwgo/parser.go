@@ -35,7 +35,7 @@ func parse(source, apiVersion string) (result *program, err error) {
 }
 
 func (p *sourceParser) program() *program {
-	result := &program{inputs: make(map[string]format)}
+	result := &program{legacy: p.legacyAnnotationLevel(), inputs: make(map[string]format)}
 	var metadataDeclaration position
 	hasHeader := p.take("%")
 	if hasHeader {
@@ -52,6 +52,7 @@ func (p *sourceParser) program() *program {
 			result.inputs[name.text] = p.format()
 		case "output":
 			p.next()
+			result.outputAt = p.current().at
 			result.output = p.format()
 		case "import":
 			p.next()

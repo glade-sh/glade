@@ -136,12 +136,16 @@ func CompileAnonymousWithOptions(source string, options CompileOptions) (ir.Prog
 	}
 	program, err := p.parseProgram()
 	if err != nil {
-		return ir.Program{}, classifyCompileError(source, err)
+		// The parse can stop behind a recorded write: keep it for API 50.
+		var refused ir.Program
+		refused.SetSafeWrites(p.safeWrites)
+		return refused, classifyCompileError(source, err)
 	}
 	program.Source = source
 	program.APIVersion = options.APIVersion
 	program.Trigger = options.Trigger
 	program.TrimmedLines = options.TrimmedLines
+	program.SetSafeWrites(p.safeWrites)
 	return program, nil
 }
 
@@ -389,30 +393,20 @@ func lexScan(source string, annotations bool, tokens []token) ([]token, error) {
 func lexMultilineString(source string, start int) (token, int, error) {
 	const delimiter = "'''"
 	i := start + len(delimiter)
-	var text strings.Builder
 	if i >= len(source) || (source[i] != '\n' && source[i] != '\r') {
 		return token{}, start, fmt.Errorf("multiline string opening delimiter must be followed by a newline at byte %d", start)
 	}
-	if i < len(source) && source[i] == '\r' {
-		if i+1 < len(source) && source[i+1] == '\n' {
-			i += 2
-		}
-	} else if i < len(source) && source[i] == '\n' {
+	end, ok := apexparser.MultilineStringEnd(source, start)
+	if !ok {
+		return token{}, start, fmt.Errorf("unterminated multiline string literal at byte %d", start)
+	}
+	if strings.HasPrefix(source[i:], "\r\n") {
+		i += 2
+	} else if source[i] == '\n' {
 		i++
 	}
-	for i < len(source) {
-		if i+len(delimiter) <= len(source) && source[i:i+len(delimiter)] == delimiter {
-			return token{kind: tokenString, text: multilineStringValue(text.String()), pos: start}, i + len(delimiter), nil
-		}
-		if source[i] == '\r' && i+1 < len(source) && source[i+1] == '\n' {
-			text.WriteByte('\n')
-			i += 2
-			continue
-		}
-		text.WriteByte(source[i])
-		i++
-	}
-	return token{}, start, fmt.Errorf("unterminated multiline string literal at byte %d", start)
+	text := strings.ReplaceAll(source[i:end-len(delimiter)], "\r\n", "\n")
+	return token{kind: tokenString, text: multilineStringValue(text), pos: start}, end, nil
 }
 
 // multilineStringValue turns the raw body of a multiline string into its
@@ -579,6 +573,7 @@ type parser struct {
 	approvedPrefix         map[int]bool
 	trigger                bool
 	variableTokenPositions bool
+	safeWrites             []int
 }
 
 func (p *parser) parseProgram() (ir.Program, error) {
@@ -1133,6 +1128,10 @@ func (p *parser) parseForPart() (ir.Instruction, error) {
 	if inst, ok, err := p.parsePrefixIncrementLike(false); ok || err != nil {
 		return inst, err
 	}
+	// NATIVE IncT.stepOfALoopPlain internal/apextest/testdata/conformance/increment_of_a_list_element/org.tsv istest 50.0, 62.0, 67.0, 68.0
+	if inst, ok, err := p.parseComplexAssignmentLike(false); ok || err != nil {
+		return inst, err
+	}
 	expr, err := p.parseExpression()
 	if err != nil {
 		return ir.Instruction{}, err
@@ -1211,7 +1210,7 @@ func (p *parser) parseAssignmentLike(requireSemicolon bool) (ir.Instruction, boo
 		if op != "=" {
 			operator := strings.TrimSuffix(op, "=")
 			left := ir.Expr{Kind: ir.ExprVariable, Name: name, TokenPos: int32(start.pos)}
-			expr = binary(operator, left, expr)
+			expr = compound(operator, left, expr)
 		}
 		if requireSemicolon {
 			if _, err := p.expect(tokenSymbol, ";"); err != nil {
@@ -1238,11 +1237,55 @@ func (p *parser) parseAssignmentLike(requireSemicolon bool) (ir.Instruction, boo
 	return ir.Instruction{}, false, nil
 }
 
+// A safe step makes the whole receiver chain a value. Indexes and call
+// arguments are reads, so follow only the receiver.
+// NATIVE internal/sema/testdata/safe_navigation_writes/org.tsv:2-233
+func safeNavigationWrite(target *ir.Expr) *ApexSyntaxError {
+	for step := target; step != nil && step.Kind == ir.ExprCall; step = step.Left {
+		if strings.HasPrefix(step.Callee, "__safe_field:") || strings.HasPrefix(step.Callee, "__safe_call:") {
+			const message = "Expression cannot be assigned"
+			return &ApexSyntaxError{Message: message, NativeMessage: message, Offset: int(target.TokenPos)}
+		}
+	}
+	return nil
+}
+
+// safeWrite is safeNavigationWrite for an assignment with op. The writes that
+// Glade 0.5.4 accepted are recorded, not refused: the parser does not know the
+// saved version, and code saved before API 50 keeps them.
+func (p *parser) safeWrite(target *ir.Expr, op string) *ApexSyntaxError {
+	problem := safeNavigationWrite(target)
+	if problem == nil {
+		return nil
+	}
+	safeField := func(expr *ir.Expr) bool { return expr != nil && strings.HasPrefix(expr.Callee, "__safe_field:") }
+	isField := target.Kind == ir.ExprCall && (safeField(target) || strings.HasPrefix(target.Callee, "__field:"))
+	if isField && safeField(target.Left) || op == "=" && safeField(target) {
+		return problem
+	}
+	// Without a call or an index on the way, the write is a name path, which
+	// 0.5.4 refused too, unless it is a compound assignment to the safe field.
+	named := true
+	for step := target.Left; step != nil && step.Kind == ir.ExprCall; step = step.Left {
+		if !strings.HasPrefix(step.Callee, "__field:") && !strings.HasPrefix(step.Callee, "__safe_field:") {
+			named = false
+		}
+	}
+	if named && isField && !safeField(target) {
+		return problem
+	}
+	p.safeWrites = append(p.safeWrites, problem.Offset)
+	return nil
+}
+
 func (p *parser) parseComplexAssignmentLike(requireSemicolon bool) (ir.Instruction, bool, error) {
 	save := p.pos
 	start := p.tokens[p.pos]
 	left, err := p.parseTernary()
 	if err != nil {
+		if syntax, ok := err.(*ApexSyntaxError); ok && syntax.NativeMessage == "Expression cannot be assigned" {
+			return ir.Instruction{}, true, syntax
+		}
 		p.pos = save
 		return ir.Instruction{}, false, nil
 	}
@@ -1251,17 +1294,22 @@ func (p *parser) parseComplexAssignmentLike(requireSemicolon bool) (ir.Instructi
 		return ir.Instruction{}, false, nil
 	}
 	op := p.tokens[p.pos-1].text
+	if problem := p.safeWrite(&left, op); problem != nil {
+		return ir.Instruction{}, true, problem
+	}
 	if left.Kind != ir.ExprCall || left.Left == nil || (left.Callee != "get" && !strings.HasPrefix(left.Callee, "__field:")) {
 		p.pos = save
 		return ir.Instruction{}, false, nil
+	}
+	if op != "=" {
+		p.markGroupedReceiver(&left, p.pos-1)
 	}
 	value, err := p.parseAssignmentExpression()
 	if err != nil {
 		return ir.Instruction{}, true, err
 	}
 	if op != "=" {
-		value = binary(strings.TrimSuffix(op, "="), left, value)
-		value.Value = compoundMark
+		value = compound(strings.TrimSuffix(op, "="), left, value)
 	}
 	if requireSemicolon {
 		if _, err := p.expect(tokenSymbol, ";"); err != nil {
@@ -1279,6 +1327,28 @@ func (p *parser) parseComplexAssignmentLike(requireSemicolon bool) (ir.Instructi
 	receiver := *left.Left
 	field := strings.TrimPrefix(left.Callee, "__field:")
 	return ir.Instruction{Op: ir.OpExpr, Expr: ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}, FieldPos: left.FieldPos, TokenPos: left.TokenPos}, Pos: start.pos}, true, nil
+}
+
+// markGroupedReceiver walks back over the trailing .name pairs of a write
+// target. Parentheses around the whole target do not group its receiver.
+//
+// NATIVE TwoT.parenthesesGetterField internal/apextest/testdata/conformance/getter_before_a_changed_field/org.tsv:186-189 istest 50.0, 62.0, 67.0, 68.0
+// NATIVE EvalGetter.readWrite internal/apextest/testdata/conformance/receiver_and_argument_order/org.tsv:106-113 istest 50.0, 62.0, 67.0, 68.0
+func (p *parser) markGroupedReceiver(target *ir.Expr, end int) {
+	if !strings.HasPrefix(target.Callee, "__field:") {
+		return
+	}
+	i := end - 1
+	for i >= 0 && p.tokens[i].text == ")" {
+		i--
+	}
+	for part := target.Left; i >= 2 && part != nil && strings.HasPrefix(part.Callee, "__field:"); part = part.Left {
+		i -= 2
+		if p.tokens[i].text == ")" {
+			part.Value = groupedField
+			return
+		}
+	}
 }
 
 func (p *parser) parsePrefixIncrementLike(requireSemicolon bool) (ir.Instruction, bool, error) {
@@ -1351,7 +1421,7 @@ func (p *parser) parseAssignmentExpression() (ir.Expr, error) {
 			return ir.Expr{}, err
 		}
 		if op != "=" {
-			value = binary(strings.TrimSuffix(op, "="), ir.Expr{Kind: ir.ExprVariable, Name: name, TokenPos: start}, value)
+			value = compound(strings.TrimSuffix(op, "="), ir.Expr{Kind: ir.ExprVariable, Name: name, TokenPos: start}, value)
 		}
 		return ir.Expr{Kind: ir.ExprCall, Callee: "__assign:" + name, Args: []ir.Expr{value}, TokenPos: start}, nil
 	}
@@ -1360,16 +1430,32 @@ func (p *parser) parseAssignmentExpression() (ir.Expr, error) {
 	if err != nil {
 		return ir.Expr{}, err
 	}
-	if !p.peek(tokenSymbol, "=") || p.peekNext(tokenSymbol, ">") {
+	if !p.peekAnySymbol("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", ">>>=") || p.peekNext(tokenSymbol, ">") {
 		return left, nil
+	}
+	if problem := p.safeWrite(&left, p.tokens[p.pos].text); problem != nil {
+		return ir.Expr{}, problem
 	}
 	if left.Kind != ir.ExprCall || left.Left == nil || (left.Callee != "get" && !strings.HasPrefix(left.Callee, "__field:")) {
 		return left, nil
+	}
+	op := p.tokens[p.pos].text
+	if op != "=" {
+		if left.Callee == "get" && left.Operator != "[]" {
+			return left, nil
+		}
+		p.markGroupedReceiver(&left, p.pos)
 	}
 	p.advance()
 	value, err := p.parseAssignmentExpression()
 	if err != nil {
 		return ir.Expr{}, err
+	}
+	if op != "=" {
+		value = compound(strings.TrimSuffix(op, "="), left, value)
+		if left.Operator == "[]" {
+			value.Value = consumedCompoundMark
+		}
 	}
 	if left.Callee == "get" && len(left.Args) == 1 {
 		receiver := *left.Left
@@ -1771,6 +1857,10 @@ func (p *parser) parseUnaryOperand() (ir.Expr, error) {
 		if err != nil {
 			return ir.Expr{}, err
 		}
+		if problem := safeNavigationWrite(&expr); problem != nil {
+			return ir.Expr{}, problem
+		}
+		p.markGroupedReceiver(&expr, p.pos)
 		return ir.Expr{Kind: ir.ExprCall, Callee: "__prefix:" + op, Left: &expr}, nil
 	case p.match(tokenSymbol, "~"):
 		expr, err := p.parseUnary()
@@ -1853,8 +1943,12 @@ func (p *parser) parsePostfix(expr ir.Expr) (ir.Expr, error) {
 			continue
 		}
 		if p.match(tokenSymbol, "++") || p.match(tokenSymbol, "--") {
+			if problem := safeNavigationWrite(&expr); problem != nil {
+				return ir.Expr{}, problem
+			}
 			op := p.tokens[p.pos-1]
 			left := expr
+			p.markGroupedReceiver(&left, p.pos-1)
 			expr = ir.Expr{Kind: ir.ExprCall, Callee: "__postfix:" + op.text, Left: &left, OperatorPos: int32(op.pos)}
 			continue
 		}
@@ -2346,6 +2440,17 @@ func (p *parser) operandStart() int32 {
 
 func binary(op string, left, right ir.Expr) ir.Expr {
 	return ir.Expr{Kind: ir.ExprBinary, Operator: op, Left: &left, Right: &right, TokenPos: left.TokenPos}
+}
+
+// groupedField marks a __field: expression kept as one receiver for a
+// compound write. Like compoundMark it uses an otherwise empty IR value.
+const groupedField = "()"
+
+// compound is the value of target op= right.
+func compound(op string, target, right ir.Expr) ir.Expr {
+	value := binary(op, target, right)
+	value.Value = compoundMark
+	return value
 }
 
 func (p *parser) isDeclarationStart() bool {

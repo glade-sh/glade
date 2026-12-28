@@ -35,7 +35,8 @@ type lazyClass struct {
 
 // builtLazyClass is a lazy class once its members exist.
 type builtLazyClass struct {
-	class Class
+	class     Class
+	readsHeap bool
 	// registrations are the method registrations an eager RegisterClass would
 	// make for the class, in order; index keys them for lookup.
 	registrations []Method
@@ -143,6 +144,7 @@ func (lc *lazyClass) builtClass() *builtLazyClass {
 	ownerName := runtimeClassName(class)
 	registrations := stampRegisteredMethods(&class, ownerName, true)
 	built := &builtLazyClass{class: class, registrations: registrations, index: newLazyMethodIndex(registrations)}
+	built.readsHeap = class.hasHeapReader()
 	lc.built.Store(built)
 	return built
 }
@@ -254,6 +256,9 @@ func (vm *VM) canRegisterLazy(class Class) bool {
 // first used and its methods answer through the lazy method lookups.
 func (vm *VM) registerLazyShell(class Class) {
 	vm.lazySet = class.lazy.set
+	if !class.PlatformType && !class.Dependency && !vm.heapMaySample {
+		vm.heapLazyReaders = append(vm.heapLazyReaders, class.lazy)
+	}
 	if vm.Classes == nil {
 		vm.Classes = make(map[string]Class)
 	}
@@ -291,7 +296,7 @@ func (vm *VM) releaseReplacedLazy(previous Class, existed bool, next Class) {
 	}
 	vm.forgetMethodAnswers()
 	for _, method := range previous.lazy.builtClass().registrations {
-		_ = vm.RegisterMethod(method)
+		_ = vm.registerMethod(method)
 	}
 }
 

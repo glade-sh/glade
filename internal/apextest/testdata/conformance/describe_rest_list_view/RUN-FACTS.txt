@@ -1,0 +1,8 @@
+capture: 2026-12-26 and 2026-12-27 UTC
+apis: 50.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+route: REST GET
+orgs: two disposable Developer scratch orgs, deleted after use. The run column distinguishes the two observations.
+outcome: List collection and describe via composite lookup by developer name. Each id in a URL is replaced by the same marker as the id of the view. The columns are compared separately. The API 63 through 66 controls use the same view in a separate pair of runs.
+filters.tsv: two additional fresh Developer scratch orgs on 2026-12-27 UTC, deleted after use. Same project plus the views under filters. The complete describe except columns, with the id replaced after checking against the query. Both runs agreed.
+filters.tsv also includes comparisons, filter logic, a relative date, multi-select, negation and a simple equality control. Two fresh Developer scratch orgs on 2026-12-27 UTC agreed at APIs 50, 62, 67 and 68. Both deleted and verified.
+account.tsv: Account.Id facets from direct REST GETs on the same pair, including API 65 to match the server default.

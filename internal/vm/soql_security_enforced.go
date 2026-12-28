@@ -164,7 +164,7 @@ func (vm *VM) securityEnforcedPath(objectName, path string) (exists, traversable
 		current = target
 	}
 	if !strings.EqualFold(leaf, "Id") {
-		if _, known := storage.ResolveFieldName(vm.Org.Objects[current].Definition, vm.soqlExecutionNamespace(), leaf); !known {
+		if _, known := vm.queryFieldName(vm.Org.Objects[current].Definition, leaf); !known {
 			return false, false, ""
 		}
 	}
@@ -216,6 +216,9 @@ func (vm *VM) securityEnforcedOwnerMissing(objectName, path string, function boo
 // removed (67.0 and later), Salesforce reports that first, except for the
 // select list and a missing relationship in WHERE (Ag7Ow and Ag7Nm, 68.0).
 func (vm *VM) securityEnforcedOwnerProblem(objectName string, query soql.Query) error {
+	if err := vm.securityEnforcedMemberType(objectName, query); err != nil {
+		return err
+	}
 	for _, field := range query.Fields {
 		name, argument, function := userModeSelectExpression(field)
 		if function && !userModeValueFunction(name) {
@@ -357,4 +360,86 @@ func (vm *VM) securityEnforcedOwnerPath(objectName string, parts []string) bool 
 		}
 	}
 	return false
+}
+
+// securityEnforcedChildLookup refuses a child query whose lookup to its parent,
+// custom or standard, the user cannot read. It comes before the checks of the
+// child's clauses. A required or master-detail field, and a standard field that
+// cannot be empty, have no field permission. An unreadable child object keeps
+// its own answer.
+// NATIVE security_enforced_lookups/org.tsv Ag7Or q22 q23, Ag7Ck, APIs 50.0 and 62.0.
+func (vm *VM) securityEnforcedChildLookup(parent string, query soql.Query, relationship string) error {
+	if !vm.newRefusals() {
+		return nil
+	}
+	child := query.Object
+	denied := false
+	for _, target := range vm.lazyChildRelationshipLookup(parent, relationship).Targets {
+		if !strings.EqualFold(target.ChildName, child) {
+			continue
+		}
+		lookup := target.LookupField
+		_, field, known := vm.sObjectFieldDefinition(child, lookup)
+		custom := isCustomSchemaName(lookup)
+		if !known || field.Required || field.MasterDetail ||
+			!storage.FieldFlagValue(field.Permissionable, custom) || !custom && !storage.FieldFlagValue(field.Nillable, false) ||
+			vm.currentUserFieldPermissionWithScope(child, lookup, "isAccessible", "") {
+			return nil
+		}
+		denied = true
+	}
+	if !denied || !vm.currentUserObjectPermissionWithScope(child, "isAccessible", "") {
+		return nil
+	}
+	if err := vm.securityEnforcedPolymorphicQuery(child, query, true); err != nil {
+		return err
+	}
+	return securityEnforcedDenied()
+}
+
+// securityEnforcedMemberType refuses the Type of a lookup to a user or a group,
+// which Salesforce reads as a User; Owner is the entity Name and has one. Name
+// and Id answer. Where the clause is removed (67.0 and later), Salesforce
+// reports that first outside the select list.
+// NATIVE security_enforced_lookups/org.tsv Ag7Px GroupMember.UserOrGroup.Type
+func (vm *VM) securityEnforcedMemberType(objectName string, query soql.Query) error {
+	if !vm.newRefusals() {
+		return nil
+	}
+	check := func(expression string) error {
+		name, argument, function := userModeSelectExpression(expression)
+		if !function {
+			argument = name
+		}
+		parts := vm.securityEnforcedPathParts(objectName, argument)
+		if len(parts) != 2 || strings.EqualFold(parts[0], "Owner") || !strings.EqualFold(parts[1], "Type") {
+			return nil
+		}
+		// A lookup refused as polymorphic keeps that answer.
+		if _, refused := securityEnforcedRefusalFor(objectName, parts[0], false); refused {
+			return nil
+		}
+		relation, ok := vm.parentRelationshipMetadata(objectName, parts[0])
+		if !ok || len(relation.ParentObjects) != 2 || !slices.ContainsFunc(relation.ParentObjects, func(target string) bool { return strings.EqualFold(target, "User") }) ||
+			!slices.ContainsFunc(relation.ParentObjects, func(target string) bool { return strings.EqualFold(target, "Group") }) {
+			return nil
+		}
+		if function {
+			return newExceptionError("QueryException", fmt.Sprintf("Invalid field: '%s'", argument))
+		}
+		return newExceptionError("QueryException", soql.MissingColumnMessage(parts[1], "User"))
+	}
+	paths := query.Fields
+	if !apexversion.Enabled(vm.currentMethod.APIVersion, apexversion.SecureDefaults) {
+		paths = append(append(slices.Clone(paths), soqlConditionFields(query.Where)...), query.GroupBy...)
+		for _, order := range query.Order {
+			paths = append(paths, order.Field)
+		}
+	}
+	for _, path := range paths {
+		if err := check(path); err != nil {
+			return err
+		}
+	}
+	return nil
 }

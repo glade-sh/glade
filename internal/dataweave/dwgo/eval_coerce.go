@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	// Zone shifts must not depend on the host's zone database.
-	_ "time/tzdata"
 	"unicode/utf8"
+
+	"github.com/glade-sh/glade/internal/tzdata"
 )
 
 const (
@@ -22,7 +22,7 @@ const (
 var (
 	evalNumberSyntax       = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?$`)
 	evalNumberFormatSyntax = regexp.MustCompile(`^([#0]+(?:,[#0]+)*)?(?:\.(0*#*))?$`)
-	evalPeriodSyntax       = regexp.MustCompile(`^([+-])?P(?:([0-9]+)Y)?(?:([0-9]+)M)?(?:([0-9]+)D)?(?:T(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+(?:\.[0-9]{1,9})?)S)?)?$`)
+	evalPeriodSyntax       = regexp.MustCompile(`^([+-])?P(?:(-?[0-9]+)Y)?(?:(-?[0-9]+)M)?(?:(-?[0-9]+)D)?(?:T(?:(-?[0-9]+)H)?(?:(-?[0-9]+)M)?(?:(-?[0-9]+(?:\.[0-9]{1,9})?)S)?)?$`)
 )
 
 func evalIsNumber(v value) bool {
@@ -399,10 +399,11 @@ func evalCast(v value, typeName string, options value) (value, error) {
 		return evalCastTemporal(v, typeName, options)
 	case "period", "duration":
 		if v.kind == "period" || v.kind == "string" {
-			if _, err := evalParsePeriod(v.text); err != nil {
+			p, err := evalParsePeriod(v.text)
+			if err != nil {
 				return value{}, err
 			}
-			return value{kind: "period", text: v.text}, nil
+			return value{kind: "period", text: p.text(v.text)}, nil
 		}
 	case "function":
 		if v.kind == "function" {
@@ -849,27 +850,55 @@ func evalParsePeriod(text string) (evalPeriod, error) {
 		s := match[i+2]
 		if s != "" {
 			n, err := strconv.Atoi(s)
-			if err != nil || n > 4000000 {
+			if err != nil || n > 4000000 || n < -4000000 {
 				return evalPeriod{}, gapf("period exceeds size limit")
 			}
 			parts[i] = n * sign
 		}
 	}
-	var clock time.Duration
-	if match[5] != "" || match[6] != "" || match[7] != "" {
-		s := "0s"
-		for i, unit := range []string{"h", "m", "s"} {
-			if match[5+i] != "" {
-				s += match[5+i] + unit
+	// A duration can mix signs, including on a fraction of a second.
+	// Accumulate without overflowing before checking the final clock.
+	var clock big.Int
+	for i, unit := range []string{"h", "m", "s"} {
+		if part := match[5+i]; part != "" {
+			n, err := time.ParseDuration(part + unit)
+			if err != nil {
+				return evalPeriod{}, fmt.Errorf("period exceeds clock range")
 			}
+			clock.Add(&clock, big.NewInt(int64(n)))
 		}
-		n, err := time.ParseDuration(s)
-		if err != nil {
-			return evalPeriod{}, fmt.Errorf("period exceeds clock range")
-		}
-		clock = n * time.Duration(sign)
 	}
-	return evalPeriod{years: parts[0], months: parts[1], days: parts[2], clock: clock}, nil
+	if sign < 0 {
+		clock.Neg(&clock)
+	}
+	if !clock.IsInt64() {
+		return evalPeriod{}, fmt.Errorf("period exceeds clock range")
+	}
+	return evalPeriod{years: parts[0], months: parts[1], days: parts[2], clock: time.Duration(clock.Int64())}, nil
+}
+
+func (p evalPeriod) text(source string) string {
+	if !strings.Contains(source, "-") {
+		return source
+	}
+	if strings.Contains(source, "T") {
+		if p.years != 0 || p.months != 0 || p.days != 0 {
+			return source
+		}
+		return durationText(p.clock)
+	}
+	var b strings.Builder
+	b.WriteByte('P')
+	for i, n := range []int{p.years, p.months, p.days} {
+		if n != 0 {
+			b.WriteString(strconv.Itoa(n))
+			b.WriteByte("YMD"[i])
+		}
+	}
+	if b.Len() == 1 {
+		return "P0D"
+	}
+	return b.String()
 }
 
 func evalAddPeriod(v, period value, subtract bool) (value, error) {
@@ -882,14 +911,14 @@ func evalAddPeriod(v, period value, subtract bool) (value, error) {
 		return value{}, err
 	}
 	if subtract {
-		p.years, p.months, p.days, p.clock = -p.years, -p.months, -p.days, -p.clock
+		p.years, p.months, p.days = -p.years, -p.months, -p.days
 	}
 	switch v.kind {
 	case "time":
 		if p.years != 0 || p.months != 0 {
 			return value{}, fmt.Errorf("cannot add calendar months to Time")
 		}
-		t = t.Add(p.clock)
+		t = addClock(t, p.clock, subtract)
 	default:
 		// Changing month and year clamps the day to the target month.
 		if p.years != 0 || p.months != 0 {
@@ -903,9 +932,20 @@ func evalAddPeriod(v, period value, subtract bool) (value, error) {
 		if v.kind == "date" && p.clock != 0 {
 			return value{}, fmt.Errorf("cannot add clock duration to Date")
 		}
-		t = t.Add(p.clock)
+		t = addClock(t, p.clock, subtract)
 	}
 	return evalTemporalValue(v.kind, t, evalHasZone(v))
+}
+
+func addClock(t time.Time, clock time.Duration, subtract bool) time.Time {
+	if !subtract {
+		return t.Add(clock)
+	}
+	// The most negative duration has no positive time.Duration.
+	if clock == -1<<63 {
+		return t.Add(1<<63 - 1).Add(time.Nanosecond)
+	}
+	return t.Add(-clock)
 }
 
 func evalShiftZone(v, zone value) (value, error) {
@@ -932,7 +972,7 @@ func evalShiftZone(v, zone value) (value, error) {
 			if name == "Local" || name == "" {
 				return value{}, fmt.Errorf("unsupported time zone %s", name)
 			}
-			location, err = time.LoadLocation(name)
+			location, err = tzdata.Load(name)
 			if err != nil {
 				return value{}, fmt.Errorf("unsupported time zone %s", name)
 			}

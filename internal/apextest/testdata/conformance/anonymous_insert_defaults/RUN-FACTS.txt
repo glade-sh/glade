@@ -1,0 +1,7 @@
+Two Developer scratch orgs returned identical rows.
+2026-12-27T03:38:45Z to 2026-12-27T03:53:05Z
+2026-12-27T03:37:14Z to 2026-12-27T03:52:09Z
+APIs 50.0, 62.0, 67.0 and 68.0. Deletion verified.
+The local method and local class are part of the anonymous block.
+Each transaction rolls back by assertion. The query cases in
+dynamic_parent_paths ran in the same capture.

@@ -10,6 +10,12 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+// A class can share both its name and a field name with a schema record.
+// NATIVE ../apextest/testdata/field_error_dispatch/org.tsv:2-21
+func (vm *VM) isFieldErrorRecord(value Value) bool {
+	return value.Kind == ValueObject && !value.classInstance && vm.isSObjectType(value.Type)
+}
+
 func (vm *VM) callSObjectFieldAddError(path []string, args []Value) (Value, bool, error) {
 	if len(path) == 3 && strings.EqualFold(path[0], "this") {
 		path = []string{"this." + path[1], path[2]} // this.record.Field.addError(...)
@@ -32,7 +38,7 @@ func (vm *VM) callSObjectFieldAddError(path []string, args []Value) (Value, bool
 			return Null, true, newNullDereferenceError("while accessing " + path[1])
 		}
 	}
-	if !ok || root.Kind != ValueObject || !vm.isSObjectType(root.Type) {
+	if !ok {
 		return Null, false, nil
 	}
 	value, handled, err := vm.callSObjectFieldValueAddError(&root, path[1], args)
@@ -45,15 +51,146 @@ func (vm *VM) callSObjectFieldAddError(path []string, args []Value) (Value, bool
 	return value, true, nil
 }
 
+// addErrorTarget is the record of a call of addError, and the field of it that
+// the call names, if any.
+type addErrorTarget struct {
+	record Value
+	field  string
+	name   string // of the record, to write it back
+	getter bool   // the record itself came from a getter
+	holder *Value // the object read before the last name
+	slot   string // last name on the holder, for its setter
+}
+
+func (vm *VM) recordOnHolder(holder Value, slot string) (*addErrorTarget, error) {
+	before := vm.accessorRuns
+	record, err := vm.lookupPath(holder, []string{slot})
+	if err != nil {
+		return nil, err
+	}
+	target := &addErrorTarget{record: record, getter: vm.accessorRuns != before}
+	// A project method named addError is an ordinary call. Only a record
+	// needs to be written back through the property after dispatch.
+	if record.Kind == ValueObject && !record.classInstance && vm.isSObjectLikeType(record.Type) {
+		target.holder, target.slot = &holder, slot
+	}
+	return target, nil
+}
+
+// A setter on the record property still runs. If reaching that property ran
+// a getter, writing through the whole path would call that getter again.
+func (vm *VM) addErrorOwner(path string) (*addErrorTarget, error) {
+	before := vm.accessorRuns
+	if holder, field, dotted := cutLastDot(path); dotted && vm.readsGetter(holder) {
+		parent, err := vm.lookup(holder)
+		if vm.accessorRuns != before || vm.failedInApex(err, before) {
+			if err != nil {
+				return nil, err
+			}
+			return vm.recordOnHolder(parent, field)
+		}
+	}
+	record, err := vm.lookup(path)
+	return &addErrorTarget{record: record, name: path, getter: vm.accessorRuns != before}, err
+}
+
+// addErrorTarget keeps the record behind a field error and receivers that
+// would otherwise run a getter twice. A null record behind the field ends
+// the call before the message, a null record itself after it.
+//
+// NATIVE AskErrorT AskFieldT AskFieldNullVariableT internal/apextest/testdata/conformance/getter_in_a_query/org.tsv istest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) addErrorTarget(callee string) (*addErrorTarget, error) {
+	path, member, _ := cutLastDot(callee)
+	if path == "" || !strings.EqualFold(member, "addError") {
+		return nil, nil
+	}
+	if vm.isLocal(path) {
+		return nil, nil
+	}
+	if static, started := vm.staticStart(path); static && !started && !vm.isLocal(strings.SplitN(path, ".", 2)[0]) {
+		return nil, nil // Its class starts after the message, as for other calls.
+	}
+	accessorRuns := vm.accessorRuns
+	if owner, field, ok := cutLastDot(path); ok {
+		target, err := vm.addErrorOwner(owner)
+		getter := vm.accessorRuns != accessorRuns
+		_, local := vm.lookupGlobalName(owner)
+		switch {
+		case vm.failedInApex(err, accessorRuns):
+			return nil, err
+		case err != nil: // owner is a type
+		case target.record.Kind == ValueNull && (getter || local):
+			return nil, newNullDereferenceError("while accessing " + field)
+		case vm.isFieldErrorRecord(target.record) && vm.sObjectFieldExists(target.record.Type, vm.resolveSObjectFieldName(target.record.Type, field)):
+			target.field = field
+			return target, nil
+		case getter || target.record.Kind == ValueObject:
+			// The last name holds the record. Keep it across the message
+			// even when every step was a plain field read.
+			return vm.recordOnHolder(target.record, field)
+		}
+	}
+	record, err := vm.lookup(path)
+	if vm.failedInApex(err, accessorRuns) {
+		return nil, err
+	}
+	if err != nil || vm.accessorRuns == accessorRuns {
+		return nil, nil
+	}
+	return &addErrorTarget{record: record, name: path, getter: true}, nil
+}
+
+func cutLastDot(name string) (before, after string, found bool) {
+	dot := strings.LastIndexByte(name, '.')
+	if dot < 0 {
+		return "", name, false
+	}
+	return name[:dot], name[dot+1:], true
+}
+
+// callAddError adds the error to a record that addErrorTarget read.
+func (vm *VM) callAddError(target *addErrorTarget, args []Value, result *Result) (Value, error) {
+	if vm.heapAccount != nil || vm.limits.heapSampleCount != 0 && vm.heapWindow {
+		defer vm.suspendHeapAccount()()
+	}
+	var value Value
+	var handled bool
+	var err error
+	name := vm.nameAfter(target.name, target.record, target.getter)
+	if target.field != "" {
+		value, handled, err = vm.callSObjectFieldValueAddError(&target.record, target.field, args)
+		// NATIVE AskFieldOfPartT.field internal/apextest/testdata/conformance/getter_in_a_query/org.tsv istest 50.0, 62.0, 67.0, 68.0
+		if handled && err == nil && name != "" {
+			err = vm.storeReceiver(name, target.record)
+		}
+	} else {
+		value, handled, err = vm.callValueMember(name, target.record, "addError", args, result)
+	}
+	if handled && err == nil && target.holder != nil {
+		// A plain slot may have been replaced by the message. Check it
+		// directly on the retained holder, without calling a getter again.
+		if !target.getter {
+			if _, now, ok := objectFieldValue(*target.holder, target.slot); ok && (now.Kind != target.record.Kind || now.Ref != target.record.Ref) {
+				return value, nil
+			}
+		}
+		err = vm.assignPath(*target.holder, []string{target.slot}, target.record)
+	}
+	if err == nil && !handled {
+		err = unsupportedCallError("addError")
+	}
+	return value, err
+}
+
 func (vm *VM) callSObjectFieldValueAddError(root *Value, field string, args []Value) (Value, bool, error) {
-	if root == nil || root.Kind != ValueObject || !vm.isSObjectType(root.Type) {
+	if root == nil || !vm.isFieldErrorRecord(*root) {
 		return Null, false, nil
 	}
 	field = vm.resolveSObjectFieldName(root.Type, field)
 	if !vm.sObjectFieldExists(root.Type, field) {
 		return Null, false, nil
 	}
-	message, err := sObjectAddErrorMessage(args, "SObject field addError")
+	message, err := vm.sObjectAddErrorMessage(args, "SObject field addError")
 	if err != nil {
 		return Null, true, err
 	}
@@ -100,11 +237,20 @@ func listRelationshipSObjectValue(value Value) bool {
 		strings.HasSuffix(value.Type, "__mdt") ||
 		strings.HasSuffix(strings.ToLower(value.Type), "__share")
 }
-func sObjectAddErrorMessage(args []Value, name string) (string, error) {
-	message, _, err := sObjectAddErrorArgs(args, name)
+
+// nullOfAnException distinguishes the Exception overload from the String one.
+func nullOfAnException(value Value) bool {
+	typ := value.Static
+	if typ == "" {
+		typ = value.Type
+	}
+	return isExceptionType(typ)
+}
+func (vm *VM) sObjectAddErrorMessage(args []Value, name string) (string, error) {
+	message, _, err := vm.sObjectAddErrorArgs(args, name)
 	return message, err
 }
-func sObjectAddErrorArgs(args []Value, name string) (string, []string, error) {
+func (vm *VM) sObjectAddErrorArgs(args []Value, name string) (string, []string, error) {
 	if len(args) < 1 || len(args) > 3 {
 		return "", nil, fmt.Errorf("%s expects message, optional field, and optional escapeHtml", name)
 	}
@@ -122,6 +268,10 @@ func sObjectAddErrorArgs(args []Value, name string) (string, []string, error) {
 	}
 	if len(args) > escapeIndex && args[escapeIndex].Kind != ValueBool {
 		return "", nil, fmt.Errorf("%s escapeHtml expects Boolean", name)
+	}
+	if vm.newRefusals() && len(args) == 1 && messageArg.Kind == ValueNull && !nullOfAnException(messageArg) {
+		// NATIVE AskErrorT.message AskErrorT.messageField internal/apextest/testdata/conformance/getter_in_a_query/org.tsv istest 50.0, 62.0, 67.0, 68.0
+		return "", nil, newExceptionError("NullPointerException", "Argument cannot be null.")
 	}
 	message := messageArg.String()
 	if messageArg.Kind == ValueObject {
@@ -233,7 +383,7 @@ func isSObjectFieldMapValue(value Value) bool {
 	if _, ok := sObjectFieldMapObjectName(value); ok {
 		return true
 	}
-	return value.Type == "Schema.SObjectFieldMap"
+	return strings.EqualFold(value.Type, "Schema.SObjectFieldMap")
 }
 func (vm *VM) sObjectFieldMapCanonicalKeySet(value Value) (Value, bool) {
 	if !isSObjectFieldMapValue(value) {
@@ -518,19 +668,23 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if reason, ok := sobjectReadOnlyReason(receiver); ok && !isTriggerSObject(receiver) {
 			return Null, true, fmt.Errorf("cannot modify read-only %s", reason)
 		}
-		// Readonly trigger records still accept
-		// addError metadata; this does not make their fields writable.
+		// The capture covers the single-argument record overload.
+		// NATIVE EvalNull.nullException EvalNull.nullString internal/apextest/testdata/conformance/receiver_and_argument_order/org.tsv:130-145 istest 50.0, 62.0, 67.0, 68.0
+		if len(args) == 1 && args[0].Kind == ValueNull && nullOfAnException(args[0]) && vm.newRefusals() {
+			return Null, true, newNullDereferenceError("addError")
+		}
 		errorArgs := args
 		// A null field selector associates the error with the SObject.
 		if (len(args) == 2 || (len(args) == 3 && args[2].Kind == ValueBool)) && args[0].Kind == ValueNull && args[1].Kind == ValueString {
 			errorArgs = args[1:]
 		}
-		message, fields, err := sObjectAddErrorArgs(errorArgs, "SObject.addError")
+		message, fields, err := vm.sObjectAddErrorArgs(errorArgs, "SObject.addError")
 		if err != nil {
 			return Null, true, err
 		}
 		replaceExisting := len(args) == 0 || args[0].Kind != ValueObject || !isSObjectFieldTokenType(args[0].Type)
 		vm.clearFlatObjectAliasIndexes()
+		// Read-only trigger records still accept error metadata.
 		addSObjectError(&receiver, message, fields, replaceExisting)
 		vm.advanceAliasContainmentMutation()
 		return Null, true, nil
@@ -543,7 +697,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("SObject.getErrors expects 0 arguments")
 		}
-		return List(sobjectErrors(receiver)...), true, nil
+		return typedList("List<Database.Error>", sobjectErrors(receiver)...), true, nil
 	case "get":
 		if len(args) != 1 {
 			return Null, true, fmt.Errorf("SObject.get expects field name String or Schema.SObjectField")
@@ -561,7 +715,12 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			}
 			return Null, true, fmt.Errorf("SObject.get expects field name String or Schema.SObjectField")
 		}
-		field := vm.resolveSObjectFieldName(receiver.Type, fieldArg)
+		field := vm.earlierFieldName(receiver.Type, vm.resolveSObjectFieldName(receiver.Type, fieldArg))
+		if !receiver.classInstance && storage.IsNamespacedCustomFieldName(field) && vm.newRefusals() {
+			if err := vm.unknownSObjectFieldError(receiver, field); err != nil {
+				return Null, true, err
+			}
+		}
 		// NATIVE request_dynamic_get saved_request_insert_shapes/org.tsv:22-25:
 		// only the captured read returns the assigned input.
 		if hasSavedReferenceInput(receiver, field) && !vm.queriedSObjectFieldsIncludes(receiver, field) &&
@@ -577,7 +736,8 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			vm.currentAsyncKind == "" && stringField(receiver, "Id") == "" && len(explicitSObjectFieldNamesInInsertionOrder(receiver)) == 0 {
 			return Null, true, newExceptionError("System.SObjectException", "Invalid field "+field+" for Product2")
 		}
-		if vm.permissionViewAllFieldsHidden(receiver.Type, field, args[0]) {
+		if vm.permissionViewAllFieldsHidden(receiver.Type, field, args[0]) || args[0].Kind == ValueString &&
+			(vm.anonymousTextHidden(receiver.Type, field) || vm.anonymousInsertDefaultHidden(receiver.Type, field)) {
 			return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
 		}
 		if vm.featureFieldHiddenForAccess(&receiver, field) {
@@ -661,6 +821,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			}
 			return Null, true, nil
 		}
+		materializeInsertDefaults(receiver, actualField)
 		if vm.freshDefaultedCheckboxGetIsNull(receiver, actualField, value) {
 			return typedNull("Boolean"), true, nil
 		}
@@ -723,7 +884,12 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			}
 			return Null, true, fmt.Errorf("SObject.put expects field name String or Schema.SObjectField and value")
 		}
-		field := vm.resolveSObjectFieldName(receiver.Type, fieldArg)
+		field := vm.earlierFieldName(receiver.Type, vm.resolveSObjectFieldName(receiver.Type, fieldArg))
+		if !receiver.classInstance && storage.IsNamespacedCustomFieldName(field) && vm.newRefusals() {
+			if err := vm.unknownSObjectFieldError(receiver, field); err != nil {
+				return Null, true, err
+			}
+		}
 		input, supplemental := vm.savedReferenceInput(receiver.Type, field)
 		supplemental = supplemental && !receiver.classInstance && args[0].Kind == ValueString &&
 			sObjectIDFromFields(receiver.Fields) == "" && vm.savedReferenceValue(input, args[1])
@@ -753,7 +919,8 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		freezeUsersUnavailable := args[0].Kind == ValueString && !receiver.classInstance &&
 			strings.EqualFold(receiver.Type, "PermissionSet") && strings.EqualFold(field, "PermissionsFreezeUsers") &&
 			(apexversion.Range{Since: 56, Until: 61}).Allows(vm.currentSourceExecutionPolicy().APIVersion)
-		if freezeUsersUnavailable || vm.permissionViewAllFieldsHidden(receiver.Type, field, args[0]) || vm.anonymousPolicyHiddenField(receiver.Type, field) {
+		if freezeUsersUnavailable || vm.permissionViewAllFieldsHidden(receiver.Type, field, args[0]) || vm.anonymousPolicyHiddenField(receiver.Type, field) ||
+			args[0].Kind == ValueString && vm.anonymousTextHidden(receiver.Type, field) {
 			return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
 		}
 		if vm.featureFieldHiddenForAccess(&receiver, field) {
@@ -1043,12 +1210,16 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if err != nil {
 			return Null, true, fmt.Errorf("SObject.isSet expects field name String or Schema.SObjectField")
 		}
-		field := vm.resolveSObjectFieldName(receiver.Type, fieldArg)
+		field := vm.earlierFieldName(receiver.Type, vm.resolveSObjectFieldName(receiver.Type, fieldArg))
 		if strings.HasPrefix(strings.ToLower(fieldArg), "__glade_") || strings.HasPrefix(strings.ToLower(field), "__glade_") {
 			return Null, true, newExceptionError("SObjectException", "Invalid field: "+fieldArg)
 		}
 		if vm.Org != nil {
 			if _, _, known := vm.sObjectDefinitionForRead(receiver.Type); known && !vm.hasSObjectField(receiver.Type, field) {
+				return Null, true, newExceptionError("SObjectException", "Invalid field: "+fieldArg)
+			}
+			// A declared package's field is not the project's own of that name.
+			if vm.Org.DeclaredPackagePrefix(field) != "" && vm.unknownSObjectFieldError(receiver, field) != nil {
 				return Null, true, newExceptionError("SObjectException", "Invalid field: "+fieldArg)
 			}
 		}
@@ -1098,11 +1269,19 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("SObject.getPopulatedFieldsAsMap expects 0 arguments")
 		}
+		materializeInsertDefaults(receiver, "")
 		out := Map()
 		out.Type = "Map<String,Object>"
 		out.Runtime = "sobject-populated-fields:" + receiver.Type
 		added := make(map[string]struct{}, len(receiver.Fields))
-		omitNullCurrency := func(field string, value Value) bool {
+		omitUnpopulated := func(field string, value Value) bool {
+			// NATIVE write_through_missing_parent/org.tsv. Clearing a
+			// parent populates its key on a queried row, but not a trigger row.
+			if value.Kind == ValueNull && isExplicitSObjectField(receiver, field) {
+				if _, parent := vm.parentRelationshipField(receiver.Type, field); parent {
+					return isTriggerSObject(receiver)
+				}
+			}
 			if _, queried := receiver.Fields[sobjectQueriedFieldsField]; queried && !isTriggerSObject(receiver) {
 				if _, dmlView := receiver.Fields[sobjectDMLAccessibleField]; !dmlView && (value.Kind == ValueNull || value.Kind == ValueList && len(value.Coll.GetList()) == 0) {
 					// An explicitly cleared nullable lookup remains populated on
@@ -1132,7 +1311,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 					return
 				}
 			}
-			if isInternalSObjectField(field) || (!includeSystem && isSObjectSystemField(field)) || omitNullCurrency(field, value) {
+			if isInternalSObjectField(field) || (!includeSystem && isSObjectSystemField(field)) || omitUnpopulated(field, value) {
 				return
 			}
 			encoded := mapKey(String(field))
@@ -1187,7 +1366,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			if isDefaultedSObjectField(receiver, field) {
 				continue
 			}
-			if implicitMaster && (field == "RecordTypeId" || value.Kind == ValueNull && value.Type == "Boolean") {
+			if implicitMaster && (field == "RecordTypeId" || value.Kind == ValueNull && strings.EqualFold(value.Type, "Boolean")) {
 				continue
 			}
 			addField(field, value, isLoadedSObjectDefault(receiver, field) || vm.triggerCreationTimestampPopulated(receiver, field, value))
@@ -1227,7 +1406,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 				if dmlAccessibleSObject(receiver) && isImplicitGeneratedSystemField(receiver, field) {
 					continue
 				}
-				if omitNullCurrency(field, value) {
+				if omitUnpopulated(field, value) {
 					continue
 				}
 				encoded := mapKey(String(field))
@@ -1242,10 +1421,19 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			out.Fields = map[string]Value{}
 		}
 		out.Fields["__collection_readonly"] = Bool(true)
+		if vm.heapMaySample {
+			markHeapQueryNames(receiver, out)
+		}
 		return out, true, nil
 	case "getSObjectType":
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("SObject.getSObjectType expects 0 arguments")
+		}
+		// NATIVE parent_projection/org.tsv:2-5. The projected parent
+		// is Name unless TYPEOF selected the concrete target.
+		// Before 50.0 the record keeps its own type, as in 0.5.4.
+		if receiver.Fields[jsonSObjectQueryProjectionField].Runtime == "Name" && vm.newRefusals() {
+			return sObjectTypeToken("Name"), true, nil
 		}
 		typeName := runtimeObjectType(receiver)
 		token, ok := vm.sObjectTypeTokenForName(typeName)
@@ -1349,6 +1537,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			vm.rememberLocalOnlyObject(cloned)
 			return cloned, true, nil
 		}
+		materializeInsertDefaults(receiver, "")
 		deep := len(args) > 1 && args[1].Bool
 		_, originalID, hasID := objectFieldValue(receiver, "Id")
 		source := receiver
@@ -1417,7 +1606,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if err != nil {
 			return Null, true, fmt.Errorf("SObject.getSObject expects relationship name String or Schema.SObjectField")
 		}
-		field := vm.resolveSObjectFieldName(receiver.Type, fieldArg)
+		field := vm.localRelationshipName(receiver, vm.resolveSObjectFieldName(receiver.Type, fieldArg))
 		if strings.HasPrefix(strings.ToLower(fieldArg), "__glade_") || strings.HasPrefix(strings.ToLower(field), "__glade_") {
 			return Null, true, newExceptionError("SObjectException", fmt.Sprintf("Invalid relationship %s for %s", fieldArg, receiver.Type))
 		}
@@ -1494,7 +1683,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if err != nil {
 			return Null, true, fmt.Errorf("SObject.getSObjects expects relationship name String or Schema.SObjectField")
 		}
-		field := vm.resolveSObjectFieldName(receiver.Type, fieldArg)
+		field := vm.localRelationshipName(receiver, vm.resolveSObjectFieldName(receiver.Type, fieldArg))
 		if strings.HasPrefix(strings.ToLower(fieldArg), "__glade_") || strings.HasPrefix(strings.ToLower(field), "__glade_") {
 			return Null, true, newExceptionError("SObjectException", fmt.Sprintf("Invalid aggregate relationship %s for %s", fieldArg, receiver.Type))
 		}

@@ -1,7 +1,9 @@
 package server
 
 import (
+	"encoding/base64"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -12,6 +14,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 func isDefaultValuesRoute(parts []string) bool {
@@ -70,7 +73,9 @@ func describePayload(def storage.ObjectDefinition, org *storage.OrgState) map[st
 	for _, name := range names {
 		field := org.CurrencyFieldForDescribe(def.APIName, def.Fields[name])
 		field.PicklistValues = storage.StandardDescribePicklistValues(def.APIName, field)
-		fields = append(fields, describeFieldPayload(field))
+		payload := describeFieldPayload(field, vm.SummaryResultField(org, field))
+		applyRESTPicklistDependency(payload, def, field)
+		fields = append(fields, payload)
 	}
 	return map[string]any{
 		"name":                def.APIName,
@@ -98,7 +103,9 @@ func applyChangeEventDescribeCapabilities(payload map[string]any, def storage.Ob
 	}
 }
 
-func describeFieldPayload(field storage.Field) map[string]any {
+// describeFieldPayload describes field with the type and sizes of typed, which
+// differs from it for a roll-up summary.
+func describeFieldPayload(field, typed storage.Field) map[string]any {
 	createable := field.Type != storage.FieldID && field.Type != storage.FieldCalculated
 	if field.Createable != nil {
 		createable = *field.Createable
@@ -111,13 +118,18 @@ func describeFieldPayload(field storage.Field) map[string]any {
 	sort.Strings(referenceTo)
 	required := field.Required || field.Type == storage.FieldID || strings.EqualFold(field.APIName, "Id")
 	compoundFieldName := strings.TrimSpace(field.CompoundFieldName)
+	// Salesforce uses a lowercase vocabulary for the types of a REST describe.
+	restType, soapType, length, byteLength := vm.RESTFieldFacets(typed)
 	return map[string]any{
 		"name":                  field.APIName,
 		"apiName":               field.APIName,
 		"label":                 labelOrFallback(field.Label, field.APIName),
-		"type":                  restDescribeFieldType(field),
+		"type":                  restType,
+		"soapType":              soapType,
+		"byteLength":            byteLength,
+		"dependentPicklist":     field.PicklistController != "",
 		"dataType":              lightningFieldDataType(field),
-		"length":                describeFieldLength(field),
+		"length":                length,
 		"nillable":              storage.FieldFlagValue(field.Nillable, !required),
 		"required":              required,
 		"accessible":            storage.FieldFlagValue(field.Accessible, true),
@@ -151,19 +163,6 @@ func describeFieldPayload(field storage.Field) map[string]any {
 		"nameField":             strings.EqualFold(field.APIName, "Name"),
 		"updateable":            updateable,
 	}
-}
-
-// restDescribeFieldType returns the REST describe type. Salesforce uses the
-// lowercase REST vocabulary for picklists ("picklist", "multipicklist"); see
-// the native REST describe rows in
-// internal/apextest/testdata/conformance/standard_describe_api68_drift/*/api68-*.json
-// and standard_industries_schema/67.0-AccountContactRelation-Roles.json.
-func restDescribeFieldType(field storage.Field) string {
-	switch field.Type {
-	case storage.FieldPicklist, storage.FieldMultiPicklist:
-		return strings.ToLower(string(field.Type))
-	}
-	return string(field.Type)
 }
 
 func describeReferenceToInfos(referenceTo []string) []map[string]any {
@@ -277,17 +276,6 @@ func defaultRecordTypeID(recordTypes []storage.RecordTypeInfo) string {
 	return "012000000000000AAA"
 }
 
-func describeFieldLength(field storage.Field) int {
-	switch field.Type {
-	case storage.FieldString, storage.FieldPicklist, storage.FieldMultiPicklist, storage.FieldID, storage.FieldReference:
-		return 255
-	case storage.FieldBlob:
-		return 0
-	default:
-		return 0
-	}
-}
-
 func applyRESTIndependentPicklistFacets(payload map[string]any, definition storage.ObjectDefinition, field storage.Field, profile string) {
 	if field.PicklistController != "" {
 		return
@@ -334,6 +322,65 @@ func describePicklistValues(values []storage.PicklistValue) []map[string]any {
 	return out
 }
 
+// applyRESTPicklistDependency gives each picklist entry its validFor: null for
+// an independent field, else the controlling values it is valid for, as bits
+// from the most significant of the first byte, in groups of three bytes. A
+// checkbox controls by false, then true.
+// NATIVE describe_rest_dependent_picklist/org.tsv
+func applyRESTPicklistDependency(payload map[string]any, def storage.ObjectDefinition, field storage.Field) {
+	entries, _ := payload["picklistValues"].([]map[string]any)
+	if len(entries) == 0 {
+		return
+	}
+	positions := map[string]int{}
+	if field.PicklistController != "" {
+		// A standard dependency without its value settings here is not known.
+		if len(field.PicklistValueSettings) == 0 && !strings.HasSuffix(field.APIName, "__c") {
+			return
+		}
+		name, ok := storage.ResolveFieldName(def, "", field.PicklistController)
+		if !ok {
+			return
+		}
+		payload["controllerName"] = name
+		controller := def.Fields[name]
+		// The bit of an inactive controlling value is not captured.
+		if slices.ContainsFunc(controller.PicklistValues, func(value storage.PicklistValue) bool { return !value.Active }) {
+			return
+		}
+		if controller.Type == storage.FieldBoolean {
+			positions["unchecked"], positions["checked"] = 0, 1
+		} else {
+			for i, value := range controller.PicklistValues {
+				positions[value.Value] = i
+			}
+		}
+	}
+	settings := map[string][]string{}
+	for _, setting := range field.PicklistValueSettings {
+		settings[setting.ValueName] = setting.ControllingFieldValues
+	}
+	for _, entry := range entries {
+		if field.PicklistController == "" {
+			entry["validFor"] = nil
+			continue
+		}
+		value, _ := entry["value"].(string)
+		var bits []byte
+		for _, control := range settings[value] {
+			index, known := positions[control]
+			if !known {
+				continue
+			}
+			for index/8 >= len(bits) {
+				bits = append(bits, 0, 0, 0)
+			}
+			bits[index/8] |= 1 << uint(7-index%8)
+		}
+		entry["validFor"] = base64.StdEncoding.EncodeToString(bits)
+	}
+}
+
 func describeRecordTypeInfos(recordTypes []storage.RecordTypeInfo) []map[string]any {
 	sorted := append([]storage.RecordTypeInfo(nil), recordTypes...)
 	sort.Slice(sorted, func(i, j int) bool {
@@ -363,17 +410,26 @@ func describeChildRelationships(objectName string, org *storage.OrgState) []map[
 	if org == nil {
 		return []map[string]any{}
 	}
-	childNames := make([]string, 0, len(org.Objects))
-	for childName := range org.Objects {
-		if org.SuppressesSpreadObject(childName) {
-			continue
+	var childNames []string
+	children := org.ReadChildRelations[objectName]
+	if org.ReadChildRelations != nil {
+		childNames = slices.Collect(maps.Keys(children))
+	} else {
+		childNames = make([]string, 0, len(org.Objects))
+		for childName := range org.Objects {
+			if !org.SuppressesSpreadObject(childName) {
+				childNames = append(childNames, childName)
+			}
 		}
-		childNames = append(childNames, childName)
 	}
 	sort.Strings(childNames)
 	out := make([]map[string]any, 0)
 	for _, childName := range childNames {
-		relationships := append([]storage.Relationship(nil), org.Objects[childName].Definition.Relations...)
+		relations := org.Objects[childName].Definition.Relations
+		if org.ReadChildRelations != nil {
+			relations = children[childName]
+		}
+		relationships := slices.Clone(relations)
 		sort.Slice(relationships, func(i, j int) bool {
 			if relationships[i].Field == relationships[j].Field {
 				return relationships[i].ChildRelationship < relationships[j].ChildRelationship
@@ -498,20 +554,21 @@ func (s *Server) listViewsPayload(def storage.ObjectDefinition, version string) 
 	for _, view := range views {
 		base := "/services/data/" + version + "/sobjects/" + def.APIName + "/listviews/" + view.ID
 		items = append(items, map[string]any{
-			"id":            view.ID,
-			"developerName": view.DeveloperName,
-			"label":         view.Label,
-			"describeUrl":   base + "/describe",
-			"resultsUrl":    base + "/results",
-			"url":           base,
+			"id":             view.ID,
+			"developerName":  view.DeveloperName,
+			"label":          view.Label,
+			"describeUrl":    base + "/describe",
+			"resultsUrl":     base + "/results",
+			"soqlCompatible": true,
+			"url":            base,
 		})
 	}
 	return map[string]any{
-		"done":       true,
-		"size":       len(items),
-		"listviews":  items,
-		"objectType": def.APIName,
-		"url":        "/services/data/" + version + "/sobjects/" + def.APIName + "/listviews",
+		"done":           true,
+		"size":           len(items),
+		"listviews":      items,
+		"sobjectType":    def.APIName,
+		"nextRecordsUrl": nil,
 	}
 }
 
@@ -556,22 +613,17 @@ func (s *Server) listViewDescribePayload(def storage.ObjectDefinition, version s
 			columns = append(columns, "Name")
 		}
 	}
-	displayColumns := make([]map[string]any, 0, len(columns))
-	describeColumns := make([]map[string]any, 0, len(columns))
-	for _, column := range columns {
+	describeColumns, shown := s.listViewColumns(def, columns)
+	if payload, ok := s.listViewQuery(def, version, view, describeColumns); ok {
+		return payload
+	}
+	// Keep the existing response for scopes and expressions we cannot render.
+	displayColumns := make([]map[string]any, 0, shown)
+	for _, column := range describeColumns[:shown] {
 		displayColumns = append(displayColumns, map[string]any{
-			"fieldNameOrPath": column,
-			"label":           column,
-			"sortable":        true,
-		})
-		// Salesforce list view describe columns are objects; the visible
-		// columns carry an explicit hidden:false (glade-dx INT-01 native
-		// answer; capture request docs/capture-requests/gdx-int01.md).
-		describeColumns = append(describeColumns, map[string]any{
-			"fieldNameOrPath": column,
-			"label":           column,
-			"sortable":        true,
-			"hidden":          false,
+			"fieldNameOrPath": column["fieldNameOrPath"],
+			"label":           column["label"],
+			"sortable":        column["sortable"],
 		})
 	}
 	query := "SELECT " + strings.Join(columns, ", ") + " FROM " + def.APIName
@@ -598,9 +650,15 @@ func (s *Server) listViewResultsPayload(object storage.ObjectState, version stri
 			columns = append(columns, "Name")
 		}
 	}
+	// The records hold the columns the describe of the view lists.
+	described, _ := s.listViewColumns(object.Definition, columns)
+	columns = make([]string, 0, len(described))
+	for _, column := range described {
+		columns = append(columns, column["fieldNameOrPath"].(string))
+	}
 	ids := make([]string, 0, len(object.Records))
 	for id, record := range object.Records {
-		if !record.System.IsDeleted {
+		if !record.System.IsDeleted && (s.access == nil || s.access.Visible(object.Definition.APIName, record)) {
 			ids = append(ids, string(id))
 		}
 	}
@@ -608,7 +666,7 @@ func (s *Server) listViewResultsPayload(object storage.ObjectState, version stri
 	rows := make([]map[string]any, 0, len(ids))
 	for _, idText := range ids {
 		record := object.Records[storage.ID(idText)]
-		rows = append(rows, projectedRecordPayload(record, version, object.Definition.APIName, record.ID, columns))
+		rows = append(rows, s.listViewRecordPayload(object.Definition, record, version, columns))
 	}
 	return map[string]any{
 		"id":         view.ID,
@@ -708,10 +766,10 @@ func (s *Server) layoutMetadataItemPayload(def storage.ObjectDefinition, version
 	return item
 }
 
-func objectResourcePayload(object storage.ObjectState, version string) map[string]any {
+func objectResourcePayload(object storage.ObjectState, version string, a *vm.DataAccess) map[string]any {
 	return map[string]any{
 		"objectDescribe": objectSummaryPayload(object.Definition, version),
-		"recentItems":    recentPayload(object, version, defaultRecentLimit),
+		"recentItems":    recentPayload(object, version, defaultRecentLimit, a),
 	}
 }
 
@@ -749,14 +807,22 @@ func objectSummaryPayload(def storage.ObjectDefinition, version string) map[stri
 	}
 }
 
-func findExternalIDRecord(object storage.ObjectState, fieldName string, field storage.Field, value storage.Value) (storage.Record, storage.ID, int) {
+func readableKey(a *vm.DataAccess, object, field string) bool {
+	return a == nil || a.Object(object, "isAccessible") && a.ReadField(object, field)
+}
+
+func findExternalIDRecord(a *vm.DataAccess, object storage.ObjectState, fieldName string, field storage.Field, value storage.Value) (storage.Record, storage.ID, int) {
+	name := object.Definition.APIName
+	if !readableKey(a, name, fieldName) {
+		return storage.Record{}, "", 0
+	}
 	matches := make([]storage.ID, 0, 1)
 	for id, record := range object.Records {
 		if record.System.IsDeleted {
 			continue
 		}
 		storedValue, ok := record.Fields[fieldName]
-		if !ok || !storageValuesEqual(field, storedValue, value) {
+		if !ok || !storageValuesEqual(field, storedValue, value) || a != nil && !a.Visible(name, record) {
 			continue
 		}
 		matches = append(matches, id)
@@ -853,6 +919,16 @@ func storageValuesEqual(field storage.Field, left, right storage.Value) bool {
 
 func recordPayload(record storage.Record, version string, objectName string, id storage.ID) map[string]any {
 	return recordPayloadWithProjection(record, version, objectName, id, nil, false)
+}
+
+func (s *Server) restRecordDefinition(definition storage.ObjectDefinition) storage.ObjectDefinition {
+	if s.lightningObjects[definition.APIName] {
+		view := s.Org.CloneObjectsShallow(0)
+		if _, object, ok := findOrgObject(&view, definition.APIName); ok {
+			return object.Definition
+		}
+	}
+	return definition
 }
 
 func recordFieldProjectionFromRequest(w http.ResponseWriter, r *http.Request, definition storage.ObjectDefinition, namespace string) ([]string, bool, bool) {
@@ -1044,10 +1120,10 @@ func recentLimit(r *http.Request) (int, error) {
 	return limit, nil
 }
 
-func recentPayload(object storage.ObjectState, version string, limit int) []map[string]any {
+func recentPayload(object storage.ObjectState, version string, limit int, a *vm.DataAccess) []map[string]any {
 	ids := make([]string, 0, len(object.Records))
 	for id, record := range object.Records {
-		if record.System.IsDeleted {
+		if record.System.IsDeleted || a != nil && !a.Visible(object.Definition.APIName, record) {
 			continue
 		}
 		ids = append(ids, string(id))
@@ -1060,7 +1136,7 @@ func recentPayload(object storage.ObjectState, version string, limit int) []map[
 	for _, id := range ids {
 		record := object.Records[storage.ID(id)]
 		name := id
-		if value, ok := record.Fields["Name"]; ok {
+		if value, ok := record.Fields["Name"]; ok && (a == nil || a.ReadField(object.Definition.APIName, "Name")) {
 			name = value.String
 		}
 		objectName := record.Object
@@ -1088,7 +1164,7 @@ type deletedResourceEntry struct {
 	DeletedDate string `json:"deletedDate"`
 }
 
-func updatedPayload(object storage.ObjectState, r *http.Request) (updatedResourcePayload, error) {
+func updatedPayload(object storage.ObjectState, r *http.Request, a *vm.DataAccess) (updatedResourcePayload, error) {
 	bounds, err := queryDateBounds(r)
 	if err != nil {
 		return updatedResourcePayload{}, err
@@ -1096,7 +1172,7 @@ func updatedPayload(object storage.ObjectState, r *http.Request) (updatedResourc
 	ids := make([]string, 0, len(object.Records))
 	latest := ""
 	for id, record := range object.Records {
-		if record.System.IsDeleted {
+		if record.System.IsDeleted || a != nil && !a.Visible(object.Definition.APIName, record) {
 			continue
 		}
 		stamp := recordChangeTimestamp(record.System)
@@ -1113,6 +1189,10 @@ func updatedPayload(object storage.ObjectState, r *http.Request) (updatedResourc
 }
 
 func deletedPayload(object storage.ObjectState, r *http.Request) (deletedResourcePayload, error) {
+	return deletedPayloadFor(object, r, nil)
+}
+
+func deletedPayloadFor(object storage.ObjectState, r *http.Request, a *vm.DataAccess) (deletedResourcePayload, error) {
 	bounds, err := queryDateBounds(r)
 	if err != nil {
 		return deletedResourcePayload{}, err
@@ -1122,7 +1202,7 @@ func deletedPayload(object storage.ObjectState, r *http.Request) (deletedResourc
 	earliest := ""
 	latest := ""
 	for id, record := range object.Records {
-		if !record.System.IsDeleted {
+		if !record.System.IsDeleted || a != nil && !a.Visible(object.Definition.APIName, record) {
 			continue
 		}
 		stamp := recordChangeTimestamp(record.System)
@@ -1255,10 +1335,13 @@ func parseRESTTimestamp(value string) (time.Time, error) {
 	return time.Time{}, fmt.Errorf("malformed date")
 }
 
-func recentAllPayload(org storage.OrgState, version string, limit int) []map[string]any {
+func (s *Server) recentAllPayload(version string, limit int) []map[string]any {
 	out := make([]map[string]any, 0)
-	for _, object := range org.Objects {
-		out = append(out, recentPayload(object, version, limit)...)
+	for name, object := range s.Org.Objects {
+		if s.access != nil && !s.access.Object(name, "isAccessible") {
+			continue
+		}
+		out = append(out, recentPayload(object, version, limit, s.access)...)
 	}
 	sort.Slice(out, func(i, j int) bool {
 		left, _ := out[i]["Id"].(string)

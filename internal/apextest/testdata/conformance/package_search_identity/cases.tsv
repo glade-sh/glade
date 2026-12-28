@@ -1,0 +1,5 @@
+case	apex
+fieldFind	"try { List<List<SObject>> r=[FIND 'needle' RETURNING Quote__c(ghost__Code__c)]; System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+localfieldFind	"try { List<List<SObject>> r=[FIND 'needle' RETURNING Quote__c(Code__c)]; System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+fieldSearch	"try { Search.query('FIND {needle} RETURNING Quote__c(ghost__Code__c)'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+localfieldSearch	"try { Search.query('FIND {needle} RETURNING Quote__c(Code__c)'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"

@@ -1,0 +1,6 @@
+id	route	file
+RemovePlainMark	anonymous	RemovePlainMark.apex
+RemovePlainMarkBox	anonymous	RemovePlainMarkBox.apex
+RemoveEqualMark	anonymous	RemoveEqualMark.apex
+RemoveEqualMarkBox	anonymous	RemoveEqualMarkBox.apex
+saved	istest	RemovalTest

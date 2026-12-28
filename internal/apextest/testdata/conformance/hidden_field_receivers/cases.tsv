@@ -1,0 +1,5 @@
+id	route	file	api
+HfViewsTest	istest	HfViewsTest	50.0 62.0 67.0 68.0
+views	anonymous	views.apex	50.0 62.0 67.0 68.0
+HfAssignTest	istest	HfAssignTest	50.0 62.0 67.0 68.0
+assigns	anonymous	assigns.apex	50.0 62.0 67.0 68.0

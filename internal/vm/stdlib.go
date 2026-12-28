@@ -54,7 +54,7 @@ func (vm *VM) callStdlibMember(receiver Value, method string, args []Value, capt
 	case ValueObject:
 		if isIteratorValue(receiver) {
 			method = canonicalStdlibMemberName(method, "hasNext", "next")
-			return callIteratorMember(receiver, method, args)
+			return vm.callIteratorMember(receiver, method, args)
 		}
 		return Null, receiver, false, false, nil
 	default:
@@ -115,6 +115,9 @@ func decimalPlainText(value Value) string {
 }
 
 func decimalScale(value Value) int {
+	if exactIntegralDecimal(value) {
+		return 0
+	}
 	text := decimalPlainText(value)
 	expVal := 0
 	if expIdx := strings.IndexAny(text, "eE"); expIdx >= 0 {
@@ -711,8 +714,10 @@ func numericStatic(callee string, args []Value) (Value, error) {
 				}
 				return value, nil
 			}
+			// Overflow produces infinity. Conversion to Decimal fails later.
+			// NATIVE collection_views_last/org.tsv:482-489 istest 50,62,67,68
 			parsed, err := strconv.ParseFloat(text, 64)
-			if err != nil {
+			if err != nil && !errors.Is(err, strconv.ErrRange) {
 				return Null, newExceptionError("System.TypeException", "Invalid double: "+args[0].Text)
 			}
 			value := Decimal(parsed)
@@ -1815,6 +1820,9 @@ func listSObjectElementTypeName(typeName string) string {
 }
 
 func allocatedGenericSObjectList(receiver Value) bool {
+	if receiver.listOrigin == genericMapValues {
+		return true
+	}
 	if receiver.listOrigin != allocatedSObjectList {
 		return false
 	}
@@ -2589,7 +2597,7 @@ func stringStaticStripAll(args []Value) (Value, error) {
 		}
 		out = append(out, String(stripped))
 	}
-	return List(out...), nil
+	return typedList("List<String>", out...), nil
 }
 
 func stringRegexReplace(name, text string, args []Value, all bool) (string, error) {
@@ -3231,7 +3239,7 @@ func stringList(parts []string) Value {
 	for _, part := range parts {
 		values = append(values, String(part))
 	}
-	return List(values...)
+	return typedList("List<String>", values...)
 }
 
 func escapeCSV(text string) string {
@@ -4386,7 +4394,7 @@ func valueHashCodeEnv(env hashEnv, value Value) int32 {
 				return javaStringHashCode("schema.describefieldresult:" + strings.ToLower(objectName.Text) + "." + strings.ToLower(fieldName.Text))
 			}
 		}
-		if value.Type == "Type" {
+		if strings.EqualFold(value.Type, "Type") {
 			if typeName := typeValueIdentityName(value); typeName != "" {
 				// Type equality is case-insensitive, so equal tokens must share the
 				// same hash even when their source spellings differ.

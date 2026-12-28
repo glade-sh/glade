@@ -1,0 +1,6 @@
+case	route	input
+writes	anonymous	writes.apex
+checkRows	istest	WriteCheck.cls
+blocked	rest	POST sobjects/Account {"Name":"Blocked"}
+insert	rest	POST sobjects/Account {"Name":"Direct{major}"}
+read	rest	GET query SELECT Description, AccountNumber FROM Account WHERE Name='Direct{major}'

@@ -1,0 +1,49 @@
+id	api	compiled	outcome
+WriteLoopCast	50.0	false	WriteLoopCast: Invalid loop variable type expected SObject was Contact
+WriteLoopCast	62.0	false	WriteLoopCast: Invalid loop variable type expected SObject was Contact
+WriteLoopCast	67.0	false	WriteLoopCast: Invalid loop variable type expected SObject was Contact
+WriteLoopCast	68.0	false	WriteLoopCast: Invalid loop variable type expected SObject was Contact
+WriteLoopChild	50.0	true	class deployed
+WriteLoopChild	62.0	true	class deployed
+WriteLoopChild	67.0	true	class deployed
+WriteLoopChild	68.0	true	class deployed
+WriteLoopConcrete	50.0	true	class deployed
+WriteLoopConcrete	62.0	true	class deployed
+WriteLoopConcrete	67.0	true	class deployed
+WriteLoopConcrete	68.0	true	class deployed
+WriteLoopCopy	50.0	false	WriteLoopCopy: Invalid loop variable type expected SObject was Contact
+WriteLoopCopy	62.0	false	WriteLoopCopy: Invalid loop variable type expected SObject was Contact
+WriteLoopCopy	67.0	false	WriteLoopCopy: Invalid loop variable type expected SObject was Contact
+WriteLoopCopy	68.0	false	WriteLoopCopy: Invalid loop variable type expected SObject was Contact
+WriteLoopDynamic	50.0	true	class deployed
+WriteLoopDynamic	62.0	true	class deployed
+WriteLoopDynamic	67.0	true	class deployed
+WriteLoopDynamic	68.0	true	class deployed
+WriteLoopLiteral	50.0	false	WriteLoopLiteral: Invalid loop variable type expected SObject was Contact
+WriteLoopLiteral	62.0	false	WriteLoopLiteral: Invalid loop variable type expected SObject was Contact
+WriteLoopLiteral	67.0	false	WriteLoopLiteral: Invalid loop variable type expected SObject was Contact
+WriteLoopLiteral	68.0	false	WriteLoopLiteral: Invalid loop variable type expected SObject was Contact
+WriteLoopOther	50.0	true	class deployed
+WriteLoopOther	62.0	true	class deployed
+WriteLoopOther	67.0	true	class deployed
+WriteLoopOther	68.0	true	class deployed
+WriteLoopPlain	50.0	false	WriteLoopPlain: Invalid loop variable type expected SObject was Contact
+WriteLoopPlain	62.0	false	WriteLoopPlain: Invalid loop variable type expected SObject was Contact
+WriteLoopPlain	67.0	false	WriteLoopPlain: Invalid loop variable type expected SObject was Contact
+WriteLoopPlain	68.0	false	WriteLoopPlain: Invalid loop variable type expected SObject was Contact
+WriteLoopProperty	50.0	false	WriteLoopProperty: Invalid loop variable type expected SObject was Contact
+WriteLoopProperty	62.0	false	WriteLoopProperty: Invalid loop variable type expected SObject was Contact
+WriteLoopProperty	67.0	false	WriteLoopProperty: Invalid loop variable type expected SObject was Contact
+WriteLoopProperty	68.0	false	WriteLoopProperty: Invalid loop variable type expected SObject was Contact
+WriteLoopReturn	50.0	false	WriteLoopReturn: Invalid loop variable type expected SObject was Contact
+WriteLoopReturn	62.0	false	WriteLoopReturn: Invalid loop variable type expected SObject was Contact
+WriteLoopReturn	67.0	false	WriteLoopReturn: Invalid loop variable type expected SObject was Contact
+WriteLoopReturn	68.0	false	WriteLoopReturn: Invalid loop variable type expected SObject was Contact
+WriteLoopReturnSet	50.0	false	WriteLoopReturnSet: Invalid loop variable type expected SObject was Contact
+WriteLoopReturnSet	62.0	false	WriteLoopReturnSet: Invalid loop variable type expected SObject was Contact
+WriteLoopReturnSet	67.0	false	WriteLoopReturnSet: Invalid loop variable type expected SObject was Contact
+WriteLoopReturnSet	68.0	false	WriteLoopReturnSet: Invalid loop variable type expected SObject was Contact
+WriteLoopValues	50.0	false	WriteLoopValues: Invalid loop variable type expected SObject was Contact
+WriteLoopValues	62.0	false	WriteLoopValues: Invalid loop variable type expected SObject was Contact
+WriteLoopValues	67.0	false	WriteLoopValues: Invalid loop variable type expected SObject was Contact
+WriteLoopValues	68.0	false	WriteLoopValues: Invalid loop variable type expected SObject was Contact

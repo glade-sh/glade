@@ -2,8 +2,10 @@ package vm
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -51,8 +53,10 @@ type Coll struct {
 	cached bool
 	// counted: this copy is one of those that from counts in apart.
 	counted bool
-	apart   int32
-	ref     uint64
+	// digested: a stored job filed some entries of Map under a digest.
+	digested bool
+	apart    int32
+	ref      uint64
 
 	List     []Value
 	Set      []Value
@@ -63,7 +67,7 @@ type Coll struct {
 	// Set history belongs to this collection, not to its mutable elements.
 	setInsertionHashes []setInsertionHash
 	primitiveSetState  *primitiveSetState
-	mapKeySetHashes    *mapKeySetHashCache
+	mapKeySetHashes    *mapKeySetState
 }
 
 // NewColl is for literals. Content without any part is no Coll at all, as in
@@ -88,6 +92,29 @@ func (c *Coll) GetSet() []Value {
 		return nil
 	}
 	return c.Set
+}
+
+func (c *Coll) markHeapKeys() {
+	c = c.root()
+	if c.mapKeySetHashes == nil {
+		c.mapKeySetHashes = &mapKeySetState{}
+	}
+	if c.mapKeySetHashes.heapKeys == nil {
+		c.mapKeySetHashes.heapKeys = make(map[string]bool, len(c.Map)+len(c.List))
+	}
+	for key := range c.Map {
+		c.mapKeySetHashes.heapKeys[key] = true
+	}
+	for i := range c.List {
+		c.mapKeySetHashes.heapKeys[c.List[i].Text] = true
+	}
+}
+
+func (c *Coll) heapKeys() map[string]bool {
+	if c = c.root(); c == nil || c.mapKeySetHashes == nil {
+		return nil
+	}
+	return c.mapKeySetHashes.heapKeys
 }
 
 func (c *Coll) GetMap() map[string]Value {
@@ -125,8 +152,9 @@ func (c *Coll) getPrimitive() *primitiveSetState {
 	return c.primitiveSetState
 }
 
-func (c *Coll) getKeyHashes() *mapKeySetHashCache {
-	if c = c.root(); c == nil {
+func (c *Coll) getKeyHashes() *mapKeySetState {
+	// Only a Set carries hash history. New maps and lists have their own entries.
+	if c = c.root(); c == nil || c.mapKeySetHashes == nil || c.mapKeySetHashes.heapKeys != nil {
 		return nil
 	}
 	return c.mapKeySetHashes
@@ -453,6 +481,57 @@ func (vm *VM) publishCollection(v *Value) bool {
 	return true
 }
 
+// contentCopy shares no part with c. The index of a primitive set is left out.
+func (c *Coll) contentCopy() Coll {
+	saved := *c
+	saved.List, saved.Set, saved.MapOrder = slices.Clone(c.List), slices.Clone(c.Set), slices.Clone(c.MapOrder)
+	saved.Map, saved.MapKeys = maps.Clone(c.Map), maps.Clone(c.MapKeys)
+	saved.setInsertionHashes, saved.primitiveSetState = slices.Clone(c.setInsertionHashes), nil
+	if state := c.mapKeySetHashes; state != nil {
+		copied := *state
+		copied.hashes, copied.heapKeys = slices.Clone(state.hashes), maps.Clone(state.heapKeys)
+		saved.mapKeySetHashes = &copied
+	}
+	return saved
+}
+
+// putContentBack takes back every change of the content since saved was made
+// with contentCopy, for all holders. saved stays usable.
+//
+// What tells of the content goes back with it: the hashes of the members, the
+// keys the heap has counted, and whether entries are filed under a digest. The
+// index of a primitive set is built again when it is next used. What tells of
+// the holders stays as it is now, because they stay: the owner, the cached mark
+// and the copies apart. A copy that is gone since then costs one search.
+//
+// A cache can share its content with other VMs. Apex writes an element or entry
+// of it in place all the same, and only then is there something to put back.
+func (c *Coll) putContentBack(saved Coll) {
+	if c = c.root(); c.cached && c.sameContent(&saved) {
+		return
+	}
+	saved = saved.contentCopy()
+	c.List, c.Set, c.Map, c.MapKeys, c.MapOrder = saved.List, saved.Set, saved.Map, saved.MapKeys, saved.MapOrder
+	c.setInsertionHashes, c.primitiveSetState, c.mapKeySetHashes, c.digested = saved.setInsertionHashes, nil, saved.mapKeySetHashes, saved.digested
+}
+
+// mergeBack gives the holders of c, the content of a change that is taken back,
+// the object they had before it. In Apex that is one object all the time.
+func (c *Coll) mergeBack(old *Coll) {
+	if c, old = c.root(), old.root(); c == old {
+		return
+	}
+	c.uncount() // It is no copy apart from the old object any more.
+	old.apart += c.apart
+	*c = Coll{fwd: old}
+}
+
+func (c *Coll) sameContent(other *Coll) bool {
+	same := valueSameHeaderAndBacking
+	return slices.EqualFunc(c.List, other.List, same) && slices.EqualFunc(c.Set, other.Set, same) &&
+		maps.EqualFunc(c.Map, other.Map, same) && maps.EqualFunc(c.MapKeys, other.MapKeys, same) && slices.Equal(c.MapOrder, other.MapOrder)
+}
+
 // publishConverted hands the content that a conversion made of before to the
 // other holders. A copy that nobody had published before stays apart: a
 // conversion is no change by Apex.
@@ -566,7 +645,7 @@ var cacheFields, liveFields = namesOfFields(`
 	slackSessions slackActiveSession platformCache cacheScanLocators platformEventSubscriberRoute legacySetTraversal
 	frozenClassLookup classOverlay lastAmbiguous mapKeySetBackings localeCase
 	heapStaticRoots heapStaticContainers heapSeen heapAccount heapPending heapCheck heapLoops heapMapLiteral heapQueueableRoots hb anonymousHeap
-	callSite siteChoices boundFrames boundTop boundLearn boundMade
+	flowAttempt limits outerTriggerLimits innerTriggerLimits callSite siteChoices boundFrames boundTop boundLearn boundMade
 	describeLists escapedCollectionLatest nestedReceiverCache flatAliasIndex rowAliases mapPutParentContainment staticAliasDirectChildren`)
 
 func namesOfFields(text string) map[string]bool {
@@ -803,7 +882,7 @@ func (v *Value) emptied(c *Coll) *Coll {
 		}
 		return nil
 	}
-	out := Coll{primitiveSetState: v.Coll.getPrimitive(), mapKeySetHashes: v.Coll.getKeyHashes()}
+	out := Coll{primitiveSetState: v.Coll.getPrimitive(), mapKeySetHashes: v.Coll.getKeyHashes(), digested: c.digested}
 	if c.Map != nil {
 		out.Map = make(map[string]Value, len(c.Map))
 	}
@@ -866,7 +945,9 @@ func (v *Value) SetMap(items map[string]Value) {
 	if items == nil && v.Coll.GetMap() == nil {
 		return
 	}
-	if v.fork().Map = items; items == nil {
+	c := v.fork()
+	c.Map, c.mapKeySetHashes = items, nil
+	if items == nil {
 		v.settle()
 	}
 }
@@ -936,7 +1017,7 @@ func (v *Value) setPrimitive(state *primitiveSetState) {
 	}
 }
 
-func (v *Value) setKeyHashes(cache *mapKeySetHashCache) {
+func (v *Value) setKeyHashes(cache *mapKeySetState) {
 	if cache == v.Coll.getKeyHashes() {
 		return
 	}

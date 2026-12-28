@@ -1,0 +1,3 @@
+id	route	file
+checks	istest	WriteTextTest
+checkText	anonymous	anonymous/checkText.apex

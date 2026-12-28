@@ -51,7 +51,7 @@ func apexPagesSeverityValues(args []Value) (Value, error) {
 		value.Fields = map[string]Value{"ordinal": Int(int64(i))}
 		values = append(values, value)
 	}
-	return List(values...), nil
+	return typedList("List<ApexPages.Severity>", values...), nil
 }
 
 func metadataDeployStatusStaticValue(name string) (Value, bool) {
@@ -294,6 +294,14 @@ func (vm *VM) reportsGetReportInstance(args []Value) (Value, error) {
 	if !strings.HasPrefix(scalarText(args[0]), "0LG") {
 		return Null, newExceptionError("System.NoDataFoundException", "The instance you requested does not exist.")
 	}
+	if req, ok := vm.localReportRequest(args[0]); ok {
+		if report, ok := vm.projectReportDefinition(req.Fields["reportId"]); ok {
+			if err := vm.projectReportAccess(report); err != nil {
+				return Null, err
+			}
+			return vm.reportInstanceSnapshot(req), nil
+		}
+	}
 	return Null, newExceptionError("System.UnsupportedOperationException", "reports.ReportManager.getReportInstance requires the hosted Reports service")
 }
 
@@ -301,13 +309,19 @@ func (vm *VM) reportsGetReportInstances(args []Value) (Value, error) {
 	if len(args) != 1 {
 		return Null, fmt.Errorf("reports.ReportManager.getReportInstances expects report Id")
 	}
+	if report, ok := vm.projectReportDefinition(args[0]); ok {
+		return vm.projectReportInstances(report)
+	}
 	return Null, reportsReportBoundary("reports.ReportManager.getReportInstances", args[0])
 }
 
 func (vm *VM) reportsRunAsyncReport(args []Value) (Value, error) {
-	reportID, _, _, err := vm.reportsReportArgs(args, "reports.ReportManager.runAsyncReport")
+	reportID, metadata, details, err := vm.reportsReportArgs(args, "reports.ReportManager.runAsyncReport")
 	if err != nil {
 		return Null, err
+	}
+	if report, ok := vm.projectReportDefinition(reportID); ok {
+		return vm.submitProjectReport(report, metadata, details)
 	}
 	return Null, reportsReportBoundary("reports.ReportManager.runAsyncReport", reportID)
 }
@@ -534,8 +548,9 @@ func (vm *VM) metadataEnqueueDeployment(args []Value, result *Result) (Value, er
 	originalOrg := vm.Org
 	candidateOrg := originalOrg.Clone()
 	vm.Org = &candidateOrg
+	prefixFor := storage.DeploymentKeyPrefixes(vm.Org)
 	for _, item := range items.Coll.GetList() {
-		if err := vm.applyMetadataDeployment(item); err != nil {
+		if err := vm.applyMetadataDeployment(item, prefixFor); err != nil {
 			vm.Org = originalOrg
 			var runtimeErr *RuntimeError
 			if errors.As(err, &runtimeErr) && runtimeErr.Type == "UnsupportedFeature" {
@@ -644,7 +659,7 @@ func (vm *VM) metadataCheckDeployStatus(args []Value, result *Result) (Value, er
 }
 
 func metadataDeploymentIDValue(value Value) bool {
-	return value.Kind == ValueString || (value.Kind == ValueObject && value.Type == "Id")
+	return value.Kind == ValueString || (value.Kind == ValueObject && strings.EqualFold(value.Type, "Id"))
 }
 
 func (vm *VM) recordMetadataDeployment(deploymentID string, items []Value) {
@@ -669,15 +684,15 @@ func (vm *VM) recordMetadataDeploymentFailure(deploymentID string, items []Value
 	}
 }
 
-func (vm *VM) applyMetadataDeployment(item Value) error {
+func (vm *VM) applyMetadataDeployment(item Value, prefixFor func(string) string) error {
 	if item.Kind != ValueObject {
 		return unsupportedCallError("Metadata.Operations.enqueueDeployment " + string(item.Kind) + " metadata deploy")
 	}
 	switch item.Type {
 	case "Metadata.CustomMetadata":
-		return vm.applyCustomMetadataDeployment(item)
+		return vm.applyCustomMetadataDeployment(item, prefixFor)
 	case "Metadata.CustomObject":
-		return vm.applyCustomObjectDeployment(item)
+		return vm.applyCustomObjectDeployment(item, prefixFor)
 	case "Metadata.CustomField":
 		return vm.applyCustomFieldDeployment(item)
 	default:
@@ -689,7 +704,7 @@ func (vm *VM) applyMetadataDeployment(item Value) error {
 	}
 }
 
-func (vm *VM) applyCustomMetadataDeployment(item Value) error {
+func (vm *VM) applyCustomMetadataDeployment(item Value, prefixFor func(string) string) error {
 	fullName, ok := metadataStringField(item, "fullName")
 	if !ok || strings.TrimSpace(fullName) == "" {
 		return fmt.Errorf("Metadata.CustomMetadata.fullName is required")
@@ -706,7 +721,7 @@ func (vm *VM) applyCustomMetadataDeployment(item Value) error {
 			return fmt.Errorf("Custom metadata type %s is not available in this organization.", objectName)
 		}
 	}
-	state := vm.metadataCustomMetadataState(objectName)
+	state := vm.metadataCustomMetadataState(objectName, prefixFor)
 	definition := state.Definition
 	recordNamespace := storage.StringValue(metadataNamespacePrefix(vm.Org.Namespace, definition.APIName))
 	// A record created by a non-namespaced subscriber of a packaged type has
@@ -756,7 +771,7 @@ func (vm *VM) applyCustomMetadataDeployment(item Value) error {
 	return nil
 }
 
-func (vm *VM) applyCustomObjectDeployment(item Value) error {
+func (vm *VM) applyCustomObjectDeployment(item Value, prefixFor func(string) string) error {
 	vm.buildPendingFieldMaps()
 	fullName, ok := metadataStringField(item, "fullName")
 	if !ok || strings.TrimSpace(fullName) == "" {
@@ -787,7 +802,7 @@ func (vm *VM) applyCustomObjectDeployment(item Value) error {
 		state.Definition.SharingModel = metadataTextFieldOrDefault(item, "sharingModel", "ReadWrite")
 	}
 	if state.Definition.KeyPrefix == "" {
-		state.Definition.KeyPrefix = storage.AssignDeterministicPrefixes([]string{objectName}, nil)[objectName]
+		state.Definition.KeyPrefix = prefixFor(objectName)
 	}
 	if state.Definition.Fields == nil {
 		state.Definition.Fields = make(map[string]storage.Field)
@@ -845,14 +860,14 @@ func (vm *VM) applyCustomFieldDeployment(item Value) error {
 	return nil
 }
 
-func (vm *VM) metadataCustomMetadataState(objectName string) storage.ObjectState {
+func (vm *VM) metadataCustomMetadataState(objectName string, prefixFor func(string) string) storage.ObjectState {
 	state := vm.Org.Objects[objectName]
 	state.Definition = state.Definition.Clone()
 	if state.Definition.APIName == "" {
 		state.Definition.APIName = objectName
 	}
 	if state.Definition.KeyPrefix == "" {
-		state.Definition.KeyPrefix = storage.AssignDeterministicPrefixes([]string{objectName}, nil)[objectName]
+		state.Definition.KeyPrefix = prefixFor(objectName)
 	}
 	if state.Definition.Metadata == nil {
 		state.Definition.Metadata = map[string]string{"kind": "customMetadata"}
@@ -955,7 +970,7 @@ func (vm *VM) metadataRetrieve(args []Value) (Value, error) {
 		return Null, err
 	}
 	if vm.Org == nil {
-		return List(), nil
+		return typedList("List<Metadata.Metadata>"), nil
 	}
 	out := make([]Value, 0, len(names))
 	for _, fullName := range names {
@@ -1175,15 +1190,11 @@ func metadataQualifiedAPIName(namespace, objectName, developerName string) strin
 
 func nextMetadataRecordID(state storage.ObjectState) storage.ID {
 	generator := storage.NewIDGenerator(map[string]string{state.Definition.APIName: state.Definition.KeyPrefix})
-	for {
-		id, err := generator.Next(state.Definition.APIName)
-		if err != nil {
-			return storage.ID(state.Definition.KeyPrefix + "000000000001")
-		}
-		if _, exists := state.Records[id]; !exists {
-			return id
-		}
+	id, err := generator.NextUnoccupied(state.Definition.APIName, state.Records)
+	if err != nil {
+		return storage.ID(state.Definition.KeyPrefix + "000000000001")
 	}
+	return id
 }
 
 func namedEnumValues(typeName string, names []string, args []Value) (Value, error) {
@@ -1196,7 +1207,7 @@ func namedEnumValues(typeName string, names []string, args []Value) (Value, erro
 		value.Fields = map[string]Value{"ordinal": Int(int64(i))}
 		values = append(values, value)
 	}
-	return List(values...), nil
+	return typedList("List<"+typeName+">", values...), nil
 }
 
 func loggingLevelValues(args []Value) (Value, error) {
@@ -1209,7 +1220,7 @@ func loggingLevelValues(args []Value) (Value, error) {
 		value.Fields = map[string]Value{"ordinal": Int(int64(i))}
 		values = append(values, value)
 	}
-	return List(values...), nil
+	return typedList("List<LoggingLevel>", values...), nil
 }
 
 func (vm *VM) callEnumStaticMember(typeName, method string, args []Value) (Value, bool, error) {
@@ -1381,7 +1392,7 @@ func (vm *VM) callGeneratedPlatformEnumStaticMember(typeName, method string, arg
 			value.Fields = map[string]Value{"ordinal": Int(int64(i))}
 			values = append(values, value)
 		}
-		return List(values...), true, nil
+		return typedList("List<"+generated.Name+">", values...), true, nil
 	case "valueOf":
 		if len(args) != 1 {
 			return Null, true, fmt.Errorf("%s.valueOf expects String", generated.Name)
@@ -1468,7 +1479,7 @@ func roundingModeValues(args []Value) (Value, error) {
 		value.Fields = map[string]Value{"ordinal": Int(int64(i))}
 		values = append(values, value)
 	}
-	return List(values...), nil
+	return typedList("List<RoundingMode>", values...), nil
 }
 
 func (vm *VM) callEnumMember(receiver Value, method string, args []Value) (Value, bool, error) {

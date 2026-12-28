@@ -2,17 +2,20 @@ package storage
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 )
 
 type IsolationJournal struct {
 	org       *OrgState
+	parent    *IsolationJournal
 	inserted  []journalRecordKey
 	updated   []journalRecordBefore
 	sequences []journalSequenceBefore
 	// Independent subscribers keep their changes across a publisher rollback.
 	// Only their affected object names are needed at the next phase boundary.
 	independentWrites map[string]uint64
+	projections       map[journalRecordKey]Record
 	recordingMark     IsolationMark
 	insertedKeys      map[journalRecordKey]struct{}
 	updatedKeys       map[journalRecordKey]struct{}
@@ -61,6 +64,7 @@ func (j *IsolationJournal) Org() *OrgState {
 // reports retained writes to the parent without transferring rollback entries.
 func (j *IsolationJournal) BeginIndependent() (*IsolationJournal, func()) {
 	child := NewIsolationJournal(j.org)
+	child.parent = j
 	return child, func() {
 		if len(child.inserted)+len(child.updated)+len(child.independentWrites) == 0 {
 			return
@@ -71,13 +75,88 @@ func (j *IsolationJournal) BeginIndependent() (*IsolationJournal, func()) {
 		for _, entry := range child.inserted {
 			j.independentWrites[entry.object]++
 		}
+		first := make(map[journalRecordKey]Record)
 		for _, entry := range child.updated {
 			j.independentWrites[entry.object]++
+			key := journalRecordKey{entry.object, entry.id}
+			if _, seen := first[key]; !seen {
+				first[key] = entry.record
+			}
+		}
+		// Carry only subscriber changes into each enclosing before-image.
+		for publisher := j; publisher != nil && len(first) > 0; publisher = publisher.parent {
+			for i := range publisher.updated {
+				entry := &publisher.updated[i]
+				before, ok := first[journalRecordKey{entry.object, entry.id}]
+				if !ok {
+					continue
+				}
+				after, exists := j.org.Objects[entry.object].Records[entry.id]
+				entry.exists = exists
+				if exists {
+					entry.record = retainSubscriberFields(entry.record, before, after)
+				}
+			}
 		}
 		for object, writes := range child.independentWrites {
 			j.independentWrites[object] += writes
 		}
 	}
+}
+
+// A subscriber sees the publisher's uncommitted fields. An unchanged field
+// must still roll back to the value at the publisher's mark.
+func retainSubscriberFields(base, before, after Record) Record {
+	out := after.Clone()
+	// A value and its null marker belong to the same write.
+	unchanged := func(name string) bool {
+		return sameEntry(before.Fields, after.Fields, name) && sameEntry(before.ExplicitNulls, after.ExplicitNulls, name)
+	}
+	out.Fields = restoreUnchanged(base.Fields, before.Fields, out.Fields, unchanged)
+	out.ExplicitNulls = restoreUnchanged(base.ExplicitNulls, before.ExplicitNulls, out.ExplicitNulls, unchanged)
+	out.InsertDefaults = retainChanges(base.InsertDefaults, before.InsertDefaults, out.InsertDefaults)
+	out.ClearedReferences = retainChanges(base.ClearedReferences, before.ClearedReferences, out.ClearedReferences)
+	out.Children = retainChanges(base.Children, before.Children, out.Children)
+	if reflect.DeepEqual(before.FeedItemBodySegments, after.FeedItemBodySegments) {
+		out.FeedItemBodySegments = base.FeedItemBodySegments
+	}
+	// System fields include owner, deletion, locking and audit fields.
+	dst, old, original := reflect.ValueOf(&out.System).Elem(), reflect.ValueOf(before.System), reflect.ValueOf(base.System)
+	for i := 0; i < dst.NumField(); i++ {
+		if dst.Field(i).Equal(old.Field(i)) {
+			dst.Field(i).Set(original.Field(i))
+		}
+	}
+	return out
+}
+
+func sameEntry[T any](before, after map[string]T, name string) bool {
+	old, was := before[name]
+	current, is := after[name]
+	return was == is && (!was || reflect.DeepEqual(old, current))
+}
+
+func retainChanges[T any](base, before, after map[string]T) map[string]T {
+	return restoreUnchanged(base, before, after, func(name string) bool {
+		return sameEntry(before, after, name)
+	})
+}
+
+func restoreUnchanged[T any](base, before, after map[string]T, unchanged func(string) bool) map[string]T {
+	for key, original := range base {
+		if unchanged(key) {
+			if after == nil {
+				after = make(map[string]T)
+			}
+			after[key] = original
+		}
+	}
+	for key := range before {
+		if _, exists := base[key]; !exists && unchanged(key) {
+			delete(after, key)
+		}
+	}
+	return after
 }
 
 // IndependentRecordWrites returns a revision for writes outside this journal's
@@ -309,4 +388,146 @@ func (j *IsolationJournal) sequenceRecordedSinceMark(object string) bool {
 		}
 	}
 	return false
+}
+
+// HasIndependentWrites reports writes retained across publisher rollback.
+func (j *IsolationJournal) HasIndependentWrites() bool {
+	return j != nil && len(j.independentWrites) != 0
+}
+
+// RequireProjection supplies a generated lookup target without copying
+// the publisher's changes to the live row.
+func (j *IsolationJournal) RequireProjection(row Record) {
+	if j.parent == nil {
+		return
+	}
+	if j.projections == nil {
+		j.projections = make(map[journalRecordKey]Record)
+	}
+	j.projections[journalRecordKey{row.Object, row.ID}] = row
+}
+
+// ApplyIndependent copies a subscriber's writes to a staged copy of the
+// last commit. The publisher may have changed other fields on the same row.
+// If a lookup needs an uncommitted parent, discard this staged copy and
+// save the whole subscriber with its publisher.
+func (j *IsolationJournal) ApplyIndependent(base *OrgState) bool {
+	touched := make(map[string]bool)
+	apply := func(key journalRecordKey, before *Record) {
+		name, id := key.object, key.id
+		source := j.org.Objects[name]
+		after, present := source.Records[id]
+		if !touched[name] {
+			if _, ok := base.Objects[name]; !ok {
+				base.Objects[name] = ObjectState{Definition: source.Definition}
+			}
+			EnsureMutableObjectRecords(base, name)
+			touched[name] = true
+		}
+		object := base.Objects[name]
+		if before != nil {
+			original, exists := object.Records[id]
+			if !exists {
+				// A row created by the publisher cannot commit independently.
+				return
+			}
+			if present {
+				after = retainSubscriberFields(original, *before, after)
+			}
+		} else if present {
+			after = after.Clone()
+		}
+		if present {
+			object.PutRecord(id, after)
+		} else {
+			object.DeleteRecord(id)
+		}
+		object.SetPurgedID(id, source.PurgedIDs[IDIdentityKey(id)])
+		base.Objects[name] = object
+		if name == "AsyncApexJob" {
+			base.SetLocalJob(id, j.org.LocalJob(id))
+		}
+	}
+	seen := make(map[journalRecordKey]bool)
+	for _, key := range j.inserted {
+		apply(key, nil)
+		seen[key] = true
+	}
+	for _, entry := range j.updated {
+		key := journalRecordKey{entry.object, entry.id}
+		if !seen[key] {
+			apply(key, &entry.record)
+			seen[key] = true
+		}
+	}
+	// Check after all writes so a subscriber can create both endpoints.
+	for key := range seen {
+		record, ok := base.Objects[key.object].Records[key.id]
+		if !ok || record.System.IsDeleted {
+			continue
+		}
+		for name, field := range j.org.Objects[key.object].Definition.Fields {
+			if field.Type != FieldReference || len(field.ReferenceTo) == 0 {
+				continue
+			}
+			value, _ := record.GetField(name)
+			id := referenceID(value)
+			if id == "" {
+				continue
+			}
+			target, found := liveTarget(*j.org, field.ReferenceTo, id)
+			if !found {
+				continue
+			}
+			if _, saved := liveTarget(*base, field.ReferenceTo, id); saved {
+				continue
+			}
+			row, generated := j.projections[target]
+			if !generated {
+				return false
+			}
+			if _, ok := base.Objects[row.Object]; !ok {
+				base.Objects[row.Object] = ObjectState{Definition: j.org.Objects[row.Object].Definition}
+			}
+			table, _ := EnsureMutableObjectRecords(base, row.Object)
+			table.PutRecord(row.ID, row)
+			base.Objects[row.Object] = *table
+			touched[row.Object] = true
+		}
+	}
+	for _, entry := range j.sequences {
+		name := entry.object
+		if n := j.org.IDSequences[name]; n > base.IDSequences[name] {
+			if base.IDSequences == nil {
+				base.IDSequences = make(map[string]uint64)
+			}
+			base.IDSequences[name] = n
+		}
+	}
+	for name := range touched {
+		RebuildObjectIndexes(base, name)
+	}
+	return true
+}
+
+func liveTarget(org OrgState, targets []string, id ID) (journalRecordKey, bool) {
+	for _, name := range targets {
+		if object, ok := resolveObjectName(org, name); ok {
+			if key, row, found := LookupRecordByID(org.Objects[object].Records, id); found && !row.System.IsDeleted {
+				return journalRecordKey{object, key}, true
+			}
+		}
+	}
+	return journalRecordKey{}, false
+}
+
+// JoinParent gives the publisher the subscriber's rollback entries.
+// Independent writes by nested subscribers still survive.
+func (j *IsolationJournal) JoinParent() {
+	p := j.parent
+	p.inserted = append(p.inserted, j.inserted...)
+	p.updated = append(p.updated, j.updated...)
+	p.sequences = append(p.sequences, j.sequences...)
+	p.insertedKeys, p.updatedKeys = nil, nil
+	j.inserted, j.updated, j.sequences = nil, nil, nil
 }

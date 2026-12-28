@@ -1,0 +1,13 @@
+id	api	compiled	outcome
+WriteBaseCause	50.0	false	WriteBaseCause: Method is not visible: void System.ApexBaseException.<init>(Exception)
+WriteBaseCause	62.0	false	WriteBaseCause: Method is not visible: void System.ApexBaseException.<init>(Exception)
+WriteBaseCause	67.0	false	WriteBaseCause: Method is not visible: void System.ApexBaseException.<init>(Exception)
+WriteBaseCause	68.0	false	WriteBaseCause: Method is not visible: void System.ApexBaseException.<init>(Exception)
+WriteBaseSystem	50.0	false	WriteBaseSystem: Method is not visible: void System.ApexBaseException.<init>(String)
+WriteBaseSystem	62.0	false	WriteBaseSystem: Method is not visible: void System.ApexBaseException.<init>(String)
+WriteBaseSystem	67.0	false	WriteBaseSystem: Method is not visible: void System.ApexBaseException.<init>(String)
+WriteBaseSystem	68.0	false	WriteBaseSystem: Method is not visible: void System.ApexBaseException.<init>(String)
+WriteChildCtor	50.0	true	class deployed
+WriteChildCtor	62.0	true	class deployed
+WriteChildCtor	67.0	true	class deployed
+WriteChildCtor	68.0	true	class deployed

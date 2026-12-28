@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <accessMappings><accessLevel>Read</accessLevel><object>JgGG__c</object><objectField>Home__c</objectField><userField>Account</userField></accessMappings>
+    <accessMappings><accessLevel>Read</accessLevel><object>JgNO__c</object><objectField>Parent__c.Home__c</objectField><userField>Account</userField></accessMappings>
+    <name>HomeAccess</name><profiles>Customer Community User</profiles>
+</SharingSet>

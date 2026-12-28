@@ -1,0 +1,54 @@
+Typed set removal, list transfers and collections as map keys.
+Each row agreed in two fresh Developer scratch orgs at APIs 50.0, 62.0, 67.0 and 68.0.
+Tooling verified each saved class version. Replay uses the original class names.
+Tests report observations in assertion messages. Anonymous calls use debug output.
+No DML. Both scratch org deletions were verified for rows 2 to 77.
+
+started: 2026-12-27T01:17:58Z
+finished: 2026-12-27T01:22:56Z
+cases.tsv sha256: ae315a684a4c568f
+residue rows: 0=56, n/a=20
+
+started: 2026-12-27T01:18:07Z
+finished: 2026-12-27T01:22:59Z
+cases.tsv sha256: ae315a684a4c568f
+residue rows: 0=56, n/a=20
+
+Rows 78 to 89 check typed reads of valid and invalid text in two more runs.
+Both scratch org deletions were verified.
+
+started: 2026-12-27T01:24:30Z
+finished: 2026-12-27T01:25:55Z
+cases.tsv sha256: e9cf2cb0143863a6
+residue rows: 0=8, n/a=4
+
+started: 2026-12-27T01:25:11Z
+finished: 2026-12-27T01:26:39Z
+cases.tsv sha256: e9cf2cb0143863a6
+residue rows: 0=8, n/a=4
+
+Rows 90 to 101 compare indexing, loops and iterators after copying or casting text.
+Both scratch org deletions were verified.
+
+started: 2026-12-27T01:37:12Z
+finished: 2026-12-27T01:38:21Z
+cases.tsv sha256: 4012dec7a215d0d1
+residue rows: 0=8, n/a=4
+
+started: 2026-12-27T01:38:28Z
+finished: 2026-12-27T01:39:38Z
+cases.tsv sha256: 4012dec7a215d0d1
+residue rows: 0=8, n/a=4
+
+Rows 102 to 113 check text lookups in maps with String values and Object keys.
+Both scratch org deletions were verified.
+
+started: 2026-12-27T01:45:21Z
+finished: 2026-12-27T01:46:39Z
+cases.tsv sha256: 1dcc7db76046d553
+residue rows: 0=8, n/a=4
+
+started: 2026-12-27T01:46:45Z
+finished: 2026-12-27T01:48:05Z
+cases.tsv sha256: 1dcc7db76046d553
+residue rows: 0=8, n/a=4

@@ -1,0 +1,34 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T09:25:47Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The driver verified both deletions.
+Saved classes ran at the versions read back from Salesforce. Failed
+deployments used the original names. Each row reports one method or
+one deployment failure. The changing incident number in an internal
+error is replaced with <id>. The two fault codes are unchanged.
+
+The assignment probes box the result, the next read and the original
+slot separately. Direct and guarded calls use empty lists and maps.
+The Double probes report whether input evaluation or the write failed,
+then show the destination. Finite input and Account clones are controls.
+
+one
+started: 2026-12-26T09:25:47Z
+finished: 2026-12-26T09:38:39Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 5b871357ec799e74
+mode: live
+run mode: mixed; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 120; deferred from rename: 120
+
+two
+started: 2026-12-26T09:25:49Z
+finished: 2026-12-26T09:32:42Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 5b871357ec799e74
+mode: live
+run mode: mixed; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 120; deferred from rename: 120

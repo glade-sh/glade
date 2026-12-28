@@ -10,6 +10,8 @@ type IncrementalTree struct{}
 
 func (t *IncrementalTree) Close() {}
 
+func (t *IncrementalTree) VisitTokens(func(int, int)) {}
+
 // Nodes returns nothing without the native parser.
 func (t *IncrementalTree) Nodes(string) []ASTNode { return nil }
 

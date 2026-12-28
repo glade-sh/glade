@@ -1,0 +1,4 @@
+id	route	file
+feed	anonymous	feed.apex
+visible	istest	FeedVisible
+isolated	istest	FeedIsolated

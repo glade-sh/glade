@@ -14,7 +14,7 @@ import (
 func (vm *VM) singleEmailIDRecipientValidation(message, address Value, singlePartialSend bool) (Value, bool) {
 	if vm == nil || vm.Org == nil || address.Kind != ValueString ||
 		len(message.Fields["toAddresses"].Coll.GetList()) != 1 ||
-		len(message.Fields["ccAddresses"].Coll.GetList()) != 0 ||
+		len(message.Fields["ccAddresses"].Coll.GetList()) > 1 ||
 		len(message.Fields["bccAddresses"].Coll.GetList()) != 0 ||
 		emailFieldString(message, "targetObjectId") != "" {
 		return Null, false
@@ -23,7 +23,7 @@ func (vm *VM) singleEmailIDRecipientValidation(message, address Value, singlePar
 	if !known || major < apexversion.MinSourceMajor || major >= 69 {
 		return Null, false
 	}
-	if major < 62 && !vm.plainSingleEmailValidation(message) {
+	if major < 62 && !vm.plainSingleEmailValidationCC(message, 1) {
 		return Null, false
 	}
 	id := storage.ID(address.Text)
@@ -36,16 +36,14 @@ func (vm *VM) singleEmailIDRecipientValidation(message, address Value, singlePar
 	}
 	// G1-38 records the ordinary anonymous and named Account-ID outcomes
 	// before API 62 for one message and the explicit false overload; the
-	// g2p_email_recipients rows record the same shape for the current User
-	// and owned Contact and Lead IDs (API 50-61, anonymous and named).
-	if major < 62 && vm.testContext == nil &&
+	// g2p_email_recipients rows accept the current User and owned Contact and
+	// Lead IDs there too.
+	gateBlocked := major < 62 && vm.testContext == nil &&
 		(!singlePartialSend || vm.currentTrigger || vm.currentAsyncKind != "" ||
 			emailFieldString(message, "subject") == "" || emailFieldString(message, "plainTextBody") == "" ||
-			!emailFieldBool(message, "saveAsActivity")) {
-		return Null, false
-	}
+			!emailFieldBool(message, "saveAsActivity"))
 	currentUserID := storage.ID(vm.currentUserInfoField("Id", storage.DefaultUserID))
-	if strings.EqualFold(objectName, "User") && storage.IDsEqual(id, currentUserID) {
+	if !gateBlocked && strings.EqualFold(objectName, "User") && storage.IDsEqual(id, currentUserID) {
 		return Null, true
 	}
 	// A User ID identifies the same running user across execution namespaces.
@@ -53,15 +51,26 @@ func (vm *VM) singleEmailIDRecipientValidation(message, address Value, singlePar
 	if vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" {
 		return Null, false
 	}
-	if objectName != "Account" && objectName != "Contact" && objectName != "Lead" {
+	if objectName != "Account" && objectName != "Contact" && objectName != "Lead" && objectName != "User" {
 		return Null, false
 	}
-	object, ok := vm.Org.Objects[objectName]
-	if !ok {
-		return Null, false
+	var record storage.Record
+	found := false
+	if object, ok := vm.Org.Objects[objectName]; ok {
+		_, record, found = storage.LookupRecordByID(object.Records, id)
 	}
-	_, record, ok := storage.LookupRecordByID(object.Records, id)
-	if !ok || record.System.IsDeleted || !storage.IDsEqual(record.System.OwnerID, currentUserID) {
+	if !found && !(strings.EqualFold(objectName, "User") && storage.IDsEqual(id, currentUserID)) {
+		// Before 50.0 the Id is checked as an address, as in 0.5.4.
+		if !vm.newRefusals() {
+			return Null, false
+		}
+		// Native source50-68: a well-formed ID with no stored record is
+		// reported as an invalid or inaccessible ID.
+		validation := newSendEmailValidationError("ID is invalid or you do not have access to the record.", "INVALID_ID_FIELD", "")
+		validation.Fields["fields"] = List(String("toAddresses"), String(address.Text))
+		return validation, true
+	}
+	if gateBlocked || objectName == "User" || record.System.IsDeleted || !storage.IDsEqual(record.System.OwnerID, currentUserID) {
 		return Null, false
 	}
 	if objectName != "Account" {
@@ -99,9 +108,14 @@ func (vm *VM) anonymousPlainEmail(message Value) bool {
 }
 
 func (vm *VM) plainSingleEmailValidation(message Value) bool {
+	return vm.plainSingleEmailValidationCC(message, 0)
+}
+
+// plainSingleEmailValidationCC allows up to maxCC synthetic CC addresses.
+func (vm *VM) plainSingleEmailValidationCC(message Value, maxCC int) bool {
 	if vm == nil || vm.Org == nil || message.Type != "Messaging.SingleEmailMessage" ||
 		vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" ||
-		len(message.Fields["ccAddresses"].Coll.GetList()) != 0 || len(message.Fields["bccAddresses"].Coll.GetList()) != 0 ||
+		len(message.Fields["ccAddresses"].Coll.GetList()) > maxCC || len(message.Fields["bccAddresses"].Coll.GetList()) != 0 ||
 		emailFieldString(message, "templateId") != "" || emailFieldString(message, "whatId") != "" {
 		return false
 	}

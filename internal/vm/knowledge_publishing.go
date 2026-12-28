@@ -200,7 +200,7 @@ func (vm *VM) copyKnowledgeDraft(from storage.ID) (Value, error) {
 	state.PutRecord(draft.ID, draft)
 	state.Indexes = nil
 	vm.Org.Objects["Knowledge__kav"] = *state
-	return String(string(draft.ID)), nil
+	return databaseResultIDValue(draft.ID), nil
 }
 
 // deleteKnowledgeArticle deletes an article that has no version left.

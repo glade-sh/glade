@@ -227,6 +227,9 @@ if (process.platform === "win32") {
     }
     assert.deepEqual(fs.readFileSync(db), contents);
     assert.equal(closeListeners.size, 0);
+    require("./exportReplacement")(root);
+    require("./exportRemovable")(root);
+    require("./exportExclusive")(root);
     assert(!fs.readdirSync(root).some(name => name.startsWith("glade-export-")));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

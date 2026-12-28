@@ -1,0 +1,8 @@
+Deletes delegated by a runAs block, 2026-12-26.
+Two Developer scratch orgs, capture-v7, class versions verified after deploy.
+APIs 50.0, 62.0, 67.0 and 68.0. Both runs agreed. Both orgs verified deleted.
+The assertion reports a with sharing helper then a without sharing helper.
+Each deletes records created first by the administrator then by the acting
+Standard User. Each group compares unqualified, USER_MODE and SYSTEM_MODE
+deletes of products, price books and accounts. Failures report a DML status
+or an exception type.

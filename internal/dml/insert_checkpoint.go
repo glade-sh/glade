@@ -66,40 +66,71 @@ func (e *Engine) nextInsertID(name string) (storage.ID, error) {
 	return id, err
 }
 
+// SetSaveAttempt joins writes by this engine to the host's active save.
+func (e *Engine) SetSaveAttempt(parent *SaveAttempt) {
+	e.saveAttempt = parent.Current(e.IsolationJournal)
+}
+
+func (e *Engine) touchSaveAttempt() {
+	if a := e.saveAttempt.Current(e.IsolationJournal); a != nil && a.engines[e] == nil {
+		a.remember(e, e.engineUndo(true, false))
+	}
+}
+
+func (e *Engine) engineUndo(effects, exactSequences bool) func() {
+	sequences, creations := copySequences(e.IDs.Sequences), e.RecordCreations.Mark()
+	var restore func()
+	if effects {
+		restore = e.checkpointInsertEffects()
+	}
+	return func() {
+		e.RecordCreations.Rollback(creations)
+		e.IDs.Sequences = sequences
+		if !exactSequences && e.IsolationJournal != nil && e.Org != nil {
+			e.IDs.Sequences = maxSequences(e.Org.IDSequences, sequences)
+		}
+		e.clearUniqueIndexes()
+		e.duplicateCandidates = nil
+		if restore != nil {
+			restore()
+		}
+		e.settleSummaryUpdates(true)
+	}
+}
+
+func (e *Engine) beginEngineAttempt(snapshot, effects, exactSequences bool) *SaveAttempt {
+	previous := e.saveAttempt
+	scope := SaveScope{Journal: e.IsolationJournal, Release: func() { e.saveAttempt = previous }}
+	if snapshot {
+		scope.RestoreOrg = e.snapshotOrgForRollback()
+	}
+	if e.ChangeCheckpoint != nil {
+		scope.RestoreEffects = e.ChangeCheckpoint()
+	}
+	a := BeginSaveAttempt(previous, scope)
+	if e.ChangeObserver != nil && e.ChangeCheckpoint == nil {
+		a.publish = e.bufferChanges()
+	}
+	a.remember(e, e.engineUndo(effects, exactSequences))
+	e.saveAttempt = a
+	return a
+}
+
 func (e *Engine) beginDMLTransaction(needsSnapshot, captureEffects bool) func(error) error {
 	ambient := e.IsolationJournal
-	// Schema preparation can change more than records. Once prepared, a
-	// journal is sufficient for the ordinary message and relation writes.
 	if ambient == nil && !needsSnapshot {
 		e.IsolationJournal = storage.NewIsolationJournal(e.Org)
 	}
-	point := e.beginRollbackPoint(true)
-	if ambient != nil && needsSnapshot {
-		point.restoreOrg = e.snapshotOrgForRollback()
-	}
-	// Successful siblings of a partial insert need not have flushed their
-	// counters to Org.IDSequences yet.
-	if point.journal {
-		point.sequences = copySequences(e.IDs.Sequences)
-	}
-
-	// Ordinary inserts publish these effects only after recipient creation.
-	// Sharing or automation can still fail after publication.
-	var restoreEffects func()
-	if captureEffects {
-		restoreEffects = e.checkpointInsertEffects()
-	}
+	// Successful siblings may not have flushed their sequences yet.
+	point := e.beginEngineAttempt(needsSnapshot, captureEffects, true)
 	return func(cause error) error {
 		defer func() { e.IsolationJournal = ambient }()
 		if cause == nil {
+			point.Keep()
 			return nil
 		}
-		if err := e.restoreRollbackPoint(point); err != nil {
+		if err := point.TakeBack(); err != nil {
 			return err
-		}
-		e.IDs.Sequences = point.sequences
-		if restoreEffects != nil {
-			restoreEffects()
 		}
 		var occupied *occupiedEmailSlot
 		if errors.As(cause, &occupied) {
@@ -113,13 +144,26 @@ func (e *Engine) beginDMLTransaction(needsSnapshot, captureEffects bool) func(er
 // an earlier queued value. Duplicate reports and peers append in order.
 func (e *Engine) checkpointInsertEffects() func() {
 	summaries, order := maps.Clone(e.summaryUpdates), slices.Clone(e.summaryOrder)
+	for key, update := range summaries {
+		update.causes = maps.Clone(update.causes)
+		summaries[key] = update
+	}
 	duplicates := e.duplicates
 	duplicates.batch = maps.Clone(duplicates.batch)
 	duplicates.peerView = nil // rebuilt from stored peers after a rollback
 	pending := maps.Clone(e.pendingCreatedAutomation)
+	changed := maps.Clone(e.summaryChanged)
+	relations := maps.Clone(e.PendingContactRelations)
+	restoreTotals := e.checkpointSummaryBatch()
 	return func() {
 		e.summaryUpdates, e.summaryOrder = summaries, order
 		e.duplicates = duplicates
 		e.pendingCreatedAutomation = pending
+		e.summaryChanged = changed
+		if relations != nil {
+			clear(e.PendingContactRelations)
+			maps.Copy(e.PendingContactRelations, relations)
+		}
+		restoreTotals()
 	}
 }

@@ -57,7 +57,10 @@ func TestSharedParsesServeLaterReaders(t *testing.T) {
 	}
 }
 
-// A clone holds every field and shares no slice or pointer with its origin.
+// A clone holds every field and shares no slice or pointer with its origin,
+// with one exception. The trigger source is shared and read-only: nothing
+// writes into it after keepTriggerSource makes it, and Parts gives each reader
+// its own declarations.
 func TestSharedOutlineCloneSharesNothing(t *testing.T) {
 	next := 0
 	var fill func(v reflect.Value, depth int)
@@ -82,6 +85,9 @@ func TestSharedOutlineCloneSharesNothing(t *testing.T) {
 			}
 		case reflect.Struct:
 			for i := range v.NumField() {
+				if v.Type() == reflect.TypeFor[File]() && v.Type().Field(i).Name == "trigger" {
+					continue // unexported; set below
+				}
 				fill(v.Field(i), depth)
 			}
 		default:
@@ -91,6 +97,7 @@ func TestSharedOutlineCloneSharesNothing(t *testing.T) {
 	var file File
 	fill(reflect.ValueOf(&file).Elem(), 4)
 	file.Diagnostics = nil
+	file.trigger = keepTriggerSource("source", TriggerParts{Members: []Declaration{{Name: "Held", Modifiers: []string{"static"}}}})
 	cloned := file.clone()
 	if !reflect.DeepEqual(cloned, file) {
 		t.Fatalf("got  %#v\nwant %#v", cloned, file)
@@ -113,6 +120,9 @@ func TestSharedOutlineCloneSharesNothing(t *testing.T) {
 			}
 		case reflect.Struct:
 			for i := range v.NumField() {
+				if v.Type() == reflect.TypeFor[File]() && v.Type().Field(i).Name == "trigger" {
+					continue
+				}
 				walk(v.Field(i), visit)
 			}
 		}
@@ -123,4 +133,12 @@ func TestSharedOutlineCloneSharesNothing(t *testing.T) {
 			t.Fatal("the clone shares a slice or pointer")
 		}
 	})
+	if cloned.trigger != file.trigger {
+		t.Fatal("the clone does not share the trigger source")
+	}
+	read := cloned.TriggerSource().Parts("x.trigger", "source")
+	read.Members[0].Name, read.Members[0].Modifiers[0] = "Changed", "changed"
+	if held := file.TriggerSource().Parts("x.trigger", "source").Members[0]; held.Name != "Held" || held.Modifiers[0] != "static" {
+		t.Fatalf("a reader changed the shared trigger source: %#v", held)
+	}
 }

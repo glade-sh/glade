@@ -1,0 +1,6 @@
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Activity Editors</label>
+    <permissionSets>WriteTask</permissionSets>
+    <permissionSets>WriteEvent</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>

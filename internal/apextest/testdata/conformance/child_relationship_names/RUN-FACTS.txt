@@ -1,0 +1,4 @@
+capture: 2026-12-27 UTC
+apis: 50.0 62.0 67.0 68.0
+orgs: two fresh Developer scratch orgs with RouteChild__c, deleted and verified. All eight observations agreed between runs.
+routes: names.apex directly and as the body of the names method of a saved test. Child relationship names are in brackets. A null is a returned relationship with no name. A dash means no edge for the selected field.

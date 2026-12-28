@@ -1,0 +1,57 @@
+id	api	compiled	outcome
+WriteCustom	50.0	true	class deployed
+WriteCustom	62.0	true	class deployed
+WriteCustom	63.0	true	class deployed
+WriteCustom	64.0	true	class deployed
+WriteCustom	65.0	true	class deployed
+WriteCustom	66.0	true	class deployed
+WriteCustom	67.0	true	class deployed
+WriteCustom	68.0	true	class deployed
+WriteDirect	50.0	true	class deployed
+WriteDirect	62.0	true	class deployed
+WriteDirect	63.0	true	class deployed
+WriteDirect	64.0	true	class deployed
+WriteDirect	65.0	true	class deployed
+WriteDirect	66.0	true	class deployed
+WriteDirect	67.0	true	class deployed
+WriteDirect	68.0	true	class deployed
+WriteField	50.0	true	class deployed
+WriteField	62.0	true	class deployed
+WriteField	63.0	true	class deployed
+WriteField	64.0	true	class deployed
+WriteField	65.0	true	class deployed
+WriteField	66.0	true	class deployed
+WriteField	67.0	false	WriteField: Safe navigation operator is not allowed with addError
+WriteField	68.0	false	WriteField: Safe navigation operator is not allowed with addError
+WritePath	50.0	true	class deployed
+WritePath	62.0	true	class deployed
+WritePath	63.0	true	class deployed
+WritePath	64.0	true	class deployed
+WritePath	65.0	true	class deployed
+WritePath	66.0	true	class deployed
+WritePath	67.0	false	WritePath: Safe navigation operator is not allowed with addError
+WritePath	68.0	false	WritePath: Safe navigation operator is not allowed with addError
+WritePlain	50.0	true	class deployed
+WritePlain	62.0	true	class deployed
+WritePlain	63.0	true	class deployed
+WritePlain	64.0	true	class deployed
+WritePlain	65.0	true	class deployed
+WritePlain	66.0	true	class deployed
+WritePlain	67.0	true	class deployed
+WritePlain	68.0	true	class deployed
+WriteRead	50.0	true	class deployed
+WriteRead	62.0	true	class deployed
+WriteRead	63.0	true	class deployed
+WriteRead	64.0	true	class deployed
+WriteRead	65.0	true	class deployed
+WriteRead	66.0	true	class deployed
+WriteRead	67.0	true	class deployed
+WriteRead	68.0	true	class deployed
+WriteSafeCall	50.0	false	WriteSafeCall: Safe navigation operator is not allowed between SObject field and addError
+WriteSafeCall	62.0	false	WriteSafeCall: Safe navigation operator is not allowed between SObject field and addError
+WriteSafeCall	63.0	false	WriteSafeCall: Safe navigation operator is not allowed between SObject field and addError
+WriteSafeCall	64.0	false	WriteSafeCall: Safe navigation operator is not allowed between SObject field and addError
+WriteSafeCall	65.0	false	WriteSafeCall: Safe navigation operator is not allowed between SObject field and addError
+WriteSafeCall	66.0	false	WriteSafeCall: Safe navigation operator is not allowed between SObject field and addError
+WriteSafeCall	67.0	false	WriteSafeCall: Safe navigation operator is not allowed with addError
+WriteSafeCall	68.0	false	WriteSafeCall: Safe navigation operator is not allowed with addError

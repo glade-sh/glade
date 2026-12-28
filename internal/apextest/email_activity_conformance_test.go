@@ -234,6 +234,10 @@ func TestUndeleteLoggedEmailRestoresOnlyItsCascade(t *testing.T) {
 }
 
 func TestLoggedFlowEmailTriggerNativeConformance(t *testing.T) {
+	inBothTiers(t, checkLoggedFlowEmailTriggerNativeConformance)
+}
+
+func checkLoggedFlowEmailTriggerNativeConformance(t *testing.T) {
 	const dir = "testdata/conformance/email_activity_routes/rejection"
 	rows := readReleaseGateTSV(t, dir+"/org.tsv", "api,method,observation_json")
 	if len(rows) != 19*8 {

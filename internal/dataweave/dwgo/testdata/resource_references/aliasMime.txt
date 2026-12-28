@@ -1,0 +1,6 @@
+%dw 2.0
+import fromString as decode from dw::module::Mime
+input payload application/json
+output application/json
+---
+if (payload == null) 0 else decode("text/plain")

@@ -1,0 +1,1 @@
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>DxOr</fullName><booleanFilter>1 OR 2</booleanFilter><columns>NAME</columns><filterScope>Everything</filterScope><filters><field>Note__c</field><operation>equals</operation><value>x</value></filters><filters><field>Note__c</field><operation>equals</operation><value>y</value></filters><label>DxOr</label></ListView>

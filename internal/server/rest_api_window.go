@@ -311,7 +311,35 @@ func isRESTQueryBatchOpener(r *http.Request, options url.Values) bool {
 	return options.Get("q") != "" && (batchHeader || len(options["batchSize"]) > 1)
 }
 
+// olderRESTQueryRead admits SOQL reads at every API version Salesforce serves
+// below the source range, and their next pages at the issuing version.
+// NATIVE g2p_rest_query org.tsv rest 50.0-61.0
+func (s *Server) olderRESTQueryRead(r *http.Request, parts []string, version string) bool {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead || !historicalRESTQueryVersion(version) || parts[1] != "data" {
+		return false
+	}
+	if len(parts) == 4 {
+		if parts[3] != "query" && parts[3] != "queryAll" {
+			return false
+		}
+		// Those rows have no FROM relationship path. The captured paths are
+		// admitted on their own; any other keeps the v0.5.4 refusal.
+		query, err := soql.Parse(r.URL.Query().Get("q"))
+		return err != nil || !query.HasFromRelationships()
+	}
+	if len(parts) != 5 || parts[3] != "query" {
+		return false
+	}
+	locator, offset, parsed := parseQueryLocatorToken(parts[4])
+	state := s.queryLocators[locator]
+	return parsed && offset < len(state.records) && state.version == "v"+strings.TrimPrefix(version, "v")
+}
+
 func capturedRESTDataProjection(query soql.Query, version string) bool {
+	// Parent fields are nested objects at every version, and do not add an Id.
+	if capturedRESTMajor(version) != 0 && selectsParent(query) {
+		return true
+	}
 	if len(query.ChildQueries) != 0 {
 		return false
 	}
@@ -331,14 +359,10 @@ func capturedRESTDataProjection(query soql.Query, version string) bool {
 			strings.HasSuffix(strings.ToLower(query.Object), "__c") ||
 			strings.EqualFold(query.Object, "Account") || strings.EqualFold(query.Object, "Contact")
 	}
-	if len(query.Typeofs) != 0 {
-		return false
-	}
 	major := capturedRESTMajor(version)
 	if major < 65 {
 		return false
 	}
-	metadata := strings.HasSuffix(strings.ToLower(query.Object), "__mdt")
 	if major >= 66 && major <= 68 && strings.EqualFold(query.Object, "Account") {
 		if capturedAccountContactSemiJoin(query.Where) {
 			return true
@@ -349,18 +373,16 @@ func capturedRESTDataProjection(query soql.Query, version string) bool {
 			}
 		}
 	}
-	user := strings.EqualFold(query.Object, "User")
-	if user && major <= 68 {
-		// The platform users in rest-query-projection/org.tsv omit an unselected Id.
+	// The platform users in rest-query-projection/org.tsv omit an unselected Id.
+	return strings.EqualFold(query.Object, "User") && major <= 68
+}
+
+// selectsParent reports a parent path or TYPEOF in the query or a subquery.
+func selectsParent(query soql.Query) bool {
+	if len(query.Typeofs) != 0 || slices.ContainsFunc(query.Fields, func(field string) bool { return strings.Contains(field, ".") }) {
 		return true
 	}
-	for _, field := range query.Fields {
-		parent, _, related := strings.Cut(field, ".")
-		if related && (major >= 65 && major <= 68 || major == 65 && (metadata || user && strings.EqualFold(parent, "Profile"))) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(query.ChildQueries, func(child soql.ChildQuery) bool { return selectsParent(child.Query) })
 }
 
 // rest_api_version_routes/org.tsv covers direct reads, soft-deleted records,
@@ -420,7 +442,10 @@ func (s *Server) capturedRESTReadRequest(r *http.Request, parts []string, versio
 			if parts[3] == "query" && emptyGET && !r.URL.ForceQuery {
 				id, _, ok := parseQueryLocatorToken(parts[4])
 				state := s.queryLocators[id]
-				return ok && (state.supportsRESTReadContinuation(version) || state.supportsAdjacentAccountContinuation(r, version, parts[4]))
+				// Ordinary result sets can be followed across API versions.
+				// Virtual schema pages use the field inventory of their issuer.
+				return ok && capturedRESTMajor(version) != 0 && len(state.records) > 0 &&
+					(state.version == version || state.query == nil || !isToolingLocalSchemaQueryObject(state.query.Object))
 			}
 			return parts[3] == "queryAll" && supportsRESTQueryAllLocator(version, r.Method)
 		}

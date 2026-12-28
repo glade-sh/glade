@@ -1,0 +1,249 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	run
+PrivateAccessTest.community	50.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=0|system=0|user=System.QueryException	50.0	n/a	n/a	one
+PrivateAccessTest.community	50.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=0|system=0|user=System.QueryException	50.0	n/a	n/a	two
+PrivateAccessTest.community	62.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=0|system=0|user=System.QueryException	62.0	n/a	n/a	one
+PrivateAccessTest.community	62.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=0|system=0|user=System.QueryException	62.0	n/a	n/a	two
+PrivateAccessTest.community	67.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=System.QueryException|system=0|user=System.QueryException	67.0	n/a	n/a	one
+PrivateAccessTest.community	67.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=System.QueryException|system=0|user=System.QueryException	67.0	n/a	n/a	two
+PrivateAccessTest.community	68.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=System.QueryException|system=0|user=System.QueryException	68.0	n/a	n/a	one
+PrivateAccessTest.community	68.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=System.QueryException|system=0|user=System.QueryException	68.0	n/a	n/a	two
+PrivateAccessTest.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+PrivateAccessTest.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+PrivateAccessTest.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+PrivateAccessTest.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+PrivateAccessTest.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+PrivateAccessTest.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+PrivateAccessTest.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+PrivateAccessTest.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+PrivateAccessTest.standard	50.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=0|system=0|user=0	50.0	n/a	n/a	one
+PrivateAccessTest.standard	50.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=0|system=0|user=0	50.0	n/a	n/a	two
+PrivateAccessTest.standard	62.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=0|system=0|user=0	62.0	n/a	n/a	one
+PrivateAccessTest.standard	62.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=0|system=0|user=0	62.0	n/a	n/a	two
+PrivateAccessTest.standard	67.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=0|system=0|user=0	67.0	n/a	n/a	one
+PrivateAccessTest.standard	67.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=0|system=0|user=0	67.0	n/a	n/a	two
+PrivateAccessTest.standard	68.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=0|system=0|user=0	68.0	n/a	n/a	one
+PrivateAccessTest.standard	68.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=0|system=0|user=0	68.0	n/a	n/a	two
+PublicAccessTest.community	50.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=1|system=1|user=System.QueryException	50.0	n/a	n/a	one
+PublicAccessTest.community	50.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=1|system=1|user=System.QueryException	50.0	n/a	n/a	two
+PublicAccessTest.community	62.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=1|system=1|user=System.QueryException	62.0	n/a	n/a	one
+PublicAccessTest.community	62.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=1|system=1|user=System.QueryException	62.0	n/a	n/a	two
+PublicAccessTest.community	67.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=System.QueryException|system=1|user=System.QueryException	67.0	n/a	n/a	one
+PublicAccessTest.community	67.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=System.QueryException|system=1|user=System.QueryException	67.0	n/a	n/a	two
+PublicAccessTest.community	68.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=System.QueryException|system=1|user=System.QueryException	68.0	n/a	n/a	one
+PublicAccessTest.community	68.0	istest	true	Fail	System.AssertException: Assertion Failed: false|default=System.QueryException|system=1|user=System.QueryException	68.0	n/a	n/a	two
+PublicAccessTest.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+PublicAccessTest.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+PublicAccessTest.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+PublicAccessTest.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+PublicAccessTest.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+PublicAccessTest.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+PublicAccessTest.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+PublicAccessTest.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+PublicAccessTest.standard	50.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=1|system=1|user=1	50.0	n/a	n/a	one
+PublicAccessTest.standard	50.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=1|system=1|user=1	50.0	n/a	n/a	two
+PublicAccessTest.standard	62.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=1|system=1|user=1	62.0	n/a	n/a	one
+PublicAccessTest.standard	62.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=1|system=1|user=1	62.0	n/a	n/a	two
+PublicAccessTest.standard	67.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=1|system=1|user=1	67.0	n/a	n/a	one
+PublicAccessTest.standard	67.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=1|system=1|user=1	67.0	n/a	n/a	two
+PublicAccessTest.standard	68.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=1|system=1|user=1	68.0	n/a	n/a	one
+PublicAccessTest.standard	68.0	istest	true	Fail	System.AssertException: Assertion Failed: true|default=1|system=1|user=1	68.0	n/a	n/a	two
+RightsTest.childGrant	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |010/1:010|010/1:010|010/1:010	50.0	n/a	n/a	one
+RightsTest.childGrant	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |010/1:010|010/1:010|010/1:010	50.0	n/a	n/a	two
+RightsTest.childGrant	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |010/1:010|010/1:010|010/1:010	62.0	n/a	n/a	one
+RightsTest.childGrant	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |010/1:010|010/1:010|010/1:010	62.0	n/a	n/a	two
+RightsTest.childGrant	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |010/1:010|010/1:010|010/1:010	67.0	n/a	n/a	one
+RightsTest.childGrant	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |010/1:010|010/1:010|010/1:010	67.0	n/a	n/a	two
+RightsTest.childGrant	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |010/1:010|010/1:010|010/1:010	68.0	n/a	n/a	one
+RightsTest.childGrant	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |010/1:010|010/1:010|010/1:010	68.0	n/a	n/a	two
+RightsTest.childOutside	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |000/0|000/0|000/0	50.0	n/a	n/a	one
+RightsTest.childOutside	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |000/0|000/0|000/0	50.0	n/a	n/a	two
+RightsTest.childOutside	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |000/0|000/0|000/0	62.0	n/a	n/a	one
+RightsTest.childOutside	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |000/0|000/0|000/0	62.0	n/a	n/a	two
+RightsTest.childOutside	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |000/0|000/0|000/0	67.0	n/a	n/a	one
+RightsTest.childOutside	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |000/0|000/0|000/0	67.0	n/a	n/a	two
+RightsTest.childOutside	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |000/0|000/0|000/0	68.0	n/a	n/a	one
+RightsTest.childOutside	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |000/0|000/0|000/0	68.0	n/a	n/a	two
+RightsTest.childOwner	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |111/1:111|111/1:111|111/1:111	50.0	n/a	n/a	one
+RightsTest.childOwner	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |111/1:111|111/1:111|111/1:111	50.0	n/a	n/a	two
+RightsTest.childOwner	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |111/1:111|111/1:111|111/1:111	62.0	n/a	n/a	one
+RightsTest.childOwner	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |111/1:111|111/1:111|111/1:111	62.0	n/a	n/a	two
+RightsTest.childOwner	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |111/1:111|111/1:111|111/1:111	67.0	n/a	n/a	one
+RightsTest.childOwner	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |111/1:111|111/1:111|111/1:111	67.0	n/a	n/a	two
+RightsTest.childOwner	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |111/1:111|111/1:111|111/1:111	68.0	n/a	n/a	one
+RightsTest.childOwner	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |111/1:111|111/1:111|111/1:111	68.0	n/a	n/a	two
+RightsTest.detailHidden	50.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	50.0	n/a	n/a	one
+RightsTest.detailHidden	50.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	50.0	n/a	n/a	two
+RightsTest.detailHidden	62.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.detailHidden	62.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.detailHidden	67.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.detailHidden	67.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.detailHidden	68.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.detailHidden	68.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.detailVisible	50.0	istest	true	Pass		50.0	n/a	n/a	one
+RightsTest.detailVisible	50.0	istest	true	Pass		50.0	n/a	n/a	two
+RightsTest.detailVisible	62.0	istest	true	Pass		62.0	n/a	n/a	one
+RightsTest.detailVisible	62.0	istest	true	Pass		62.0	n/a	n/a	two
+RightsTest.detailVisible	67.0	istest	true	Pass		67.0	n/a	n/a	one
+RightsTest.detailVisible	67.0	istest	true	Pass		67.0	n/a	n/a	two
+RightsTest.detailVisible	68.0	istest	true	Pass		68.0	n/a	n/a	one
+RightsTest.detailVisible	68.0	istest	true	Pass		68.0	n/a	n/a	two
+RightsTest.lookupHidden	50.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	50.0	n/a	n/a	one
+RightsTest.lookupHidden	50.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	50.0	n/a	n/a	two
+RightsTest.lookupHidden	62.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.lookupHidden	62.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.lookupHidden	67.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.lookupHidden	67.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.lookupHidden	68.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.lookupHidden	68.0	istest	true	Fail	System.AssertException: Assertion Failed: 0|throw:INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.lookupVisible	50.0	istest	true	Pass		50.0	n/a	n/a	one
+RightsTest.lookupVisible	50.0	istest	true	Pass		50.0	n/a	n/a	two
+RightsTest.lookupVisible	62.0	istest	true	Pass		62.0	n/a	n/a	one
+RightsTest.lookupVisible	62.0	istest	true	Pass		62.0	n/a	n/a	two
+RightsTest.lookupVisible	67.0	istest	true	Pass		67.0	n/a	n/a	one
+RightsTest.lookupVisible	67.0	istest	true	Pass		67.0	n/a	n/a	two
+RightsTest.lookupVisible	68.0	istest	true	Pass		68.0	n/a	n/a	one
+RightsTest.lookupVisible	68.0	istest	true	Pass		68.0	n/a	n/a	two
+RightsTest.manualAccount	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.manualAccount	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.manualAccount	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.manualAccount	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.manualAccount	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.manualAccount	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.manualAccount	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.manualAccount	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.manualCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.manualCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.manualCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.manualCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.manualCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.manualCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.manualCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.manualCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.manualLead	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.manualLead	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.manualLead	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.manualLead	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.manualLead	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.manualLead	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.manualLead	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.manualLead	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.manualParcel	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.manualParcel	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.manualParcel	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.manualParcel	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.manualParcel	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.manualParcel	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.manualParcel	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.manualParcel	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.nestedQueue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: FIELD_INTEGRITY_EXCEPTION|000|111|000	50.0	n/a	n/a	one
+RightsTest.nestedQueue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: FIELD_INTEGRITY_EXCEPTION|000|111|000	50.0	n/a	n/a	two
+RightsTest.nestedQueue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: FIELD_INTEGRITY_EXCEPTION|000|111|000	62.0	n/a	n/a	one
+RightsTest.nestedQueue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: FIELD_INTEGRITY_EXCEPTION|000|111|000	62.0	n/a	n/a	two
+RightsTest.nestedQueue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: FIELD_INTEGRITY_EXCEPTION|000|111|000	67.0	n/a	n/a	one
+RightsTest.nestedQueue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: FIELD_INTEGRITY_EXCEPTION|000|111|000	67.0	n/a	n/a	two
+RightsTest.nestedQueue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: FIELD_INTEGRITY_EXCEPTION|000|111|000	68.0	n/a	n/a	one
+RightsTest.nestedQueue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: FIELD_INTEGRITY_EXCEPTION|000|111|000	68.0	n/a	n/a	two
+RightsTest.noneAccount	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|System.SecurityException/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.noneAccount	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|System.SecurityException/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.noneAccount	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.noneAccount	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.noneAccount	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.noneAccount	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.noneAccount	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.noneAccount	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.noneCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.noneCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.noneCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.noneCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.noneCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.noneCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.noneCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.noneCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.noneLead	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.noneLead	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.noneLead	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.noneLead	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.noneLead	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.noneLead	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.noneLead	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.noneLead	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.noneParcel	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.noneParcel	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.noneParcel	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.noneParcel	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.noneParcel	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.noneParcel	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.noneParcel	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.noneParcel	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.outsideQueue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: outside|000|111|000	50.0	n/a	n/a	one
+RightsTest.outsideQueue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: outside|000|111|000	50.0	n/a	n/a	two
+RightsTest.outsideQueue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: outside|000|111|000	62.0	n/a	n/a	one
+RightsTest.outsideQueue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: outside|000|111|000	62.0	n/a	n/a	two
+RightsTest.outsideQueue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: outside|000|111|000	67.0	n/a	n/a	one
+RightsTest.outsideQueue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: outside|000|111|000	67.0	n/a	n/a	two
+RightsTest.outsideQueue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: outside|000|111|000	68.0	n/a	n/a	one
+RightsTest.outsideQueue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: outside|000|111|000	68.0	n/a	n/a	two
+RightsTest.readAccount	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.readAccount	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.readAccount	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.readAccount	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.readAccount	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.readAccount	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.readAccount	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.readAccount	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.readCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.readCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.readCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.readCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.readCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.readCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.readCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.readCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.readLead	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.readLead	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.readLead	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.readLead	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.readLead	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.readLead	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.readLead	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.readLead	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.readParcel	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.readParcel	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|System.SecurityException/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.readParcel	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.readParcel	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.readParcel	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.readParcel	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.readParcel	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.readParcel	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/ok|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.ruleAccount	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.ruleAccount	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.ruleAccount	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.ruleAccount	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.ruleAccount	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.ruleAccount	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.ruleAccount	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.ruleAccount	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.ruleCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.ruleCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.ruleCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.ruleCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.ruleCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.ruleCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.ruleCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.ruleCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.ruleLead	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.ruleLead	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.ruleLead	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.ruleLead	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.ruleLead	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.ruleLead	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.ruleLead	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.ruleLead	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two
+RightsTest.ruleParcel	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	one
+RightsTest.ruleParcel	50.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/System.SecurityException	50.0	n/a	n/a	two
+RightsTest.ruleParcel	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	one
+RightsTest.ruleParcel	62.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/ok|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	62.0	n/a	n/a	two
+RightsTest.ruleParcel	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	one
+RightsTest.ruleParcel	67.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a	two
+RightsTest.ruleParcel	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	one
+RightsTest.ruleParcel	68.0	istest	true	Fail	System.AssertException: Assertion Failed: |ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|ok/ok|ok/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a	two

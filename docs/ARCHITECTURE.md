@@ -147,6 +147,30 @@ and composed by the CLI.
 - Return explicit unsupported-feature diagnostics instead of panicking.
 - Keep Salesforce behavior claims tied to compatibility fixtures.
 
+## Local server data access
+
+The server resolves the user under its request lock. Composite reads share
+the same `vm.DataAccess` until a write or a change of org or API version.
+Only the indexes of versioned permission rows can outlive a request.
+Visualforce Remote Objects use the page's configured user.
+
+Some routes need the live org or a transaction copy.
+
+- Identity, login and session checks resolve the principal before data access.
+  Administrators, unresolved profiles and projects without permission files
+  keep their existing access.
+- REST, Tooling data queries, Bulk queries and search need the stored rows for
+  joins and sharing. They check access before computing result pages.
+  Direct reads, the record picker and Remote Objects check candidate records
+  before returning fields. List and layout adapters receive filtered views.
+- REST, composite, Bulk, SOAP, UI API, Lightning, Remote Objects and database
+  manager saves need real indexes, automation and rollback. They check keys
+  and submitted rows through the request engine. A save returns the committed
+  ID even when a fresh read denies access to the fields.
+- Apex REST, anonymous Apex, page controllers, remoting and Lightning Apex
+  use the VM's own execution mode and sharing rules. Local fixture export,
+  import and reset require unrestricted access to operate on the whole org.
+
 ## Adding Salesforce functionality
 
 When Salesforce ships something new (a class, namespace, method, or surface) or

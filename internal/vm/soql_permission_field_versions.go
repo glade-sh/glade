@@ -155,9 +155,8 @@ func (vm *VM) describedUserColumn(schema storage.ObjectDefinition, namespace, na
 	if _, captured := storage.CapturedApexDescribeField("User", name); !captured && !userInventoryNames()[strings.ToLower(name)] {
 		return "", storage.Field{}, false
 	}
-	inventory, api := vm.savedTestFieldInventory("User")
-	// Salesforce describes and queries the same User fields outside tests,
-	// where the describe projection here does not yet read the inventory.
+	inventory, api := vm.describeFieldInventory("User")
+	// Keep the query inventory for routes without a full field map.
 	if api == "" && vm.defaultDeveloperFieldOrg() {
 		api = vm.currentSourceExecutionPolicy().APIVersion
 		inventory, _ = storage.PlainDeveloperApexFieldInventory("User", api)

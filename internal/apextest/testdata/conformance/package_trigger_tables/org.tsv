@@ -1,0 +1,9 @@
+api	route	outcome
+50.0	anonymous	false|local only|true
+62.0	anonymous	false|local only|true
+67.0	anonymous	false|local only|true
+68.0	anonymous	false|local only|true
+50.0	istest	distinctTables=Pass
+62.0	istest	distinctTables=Pass
+67.0	istest	distinctTables=Pass
+68.0	istest	distinctTables=Pass

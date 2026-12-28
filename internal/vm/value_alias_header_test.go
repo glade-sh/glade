@@ -79,8 +79,21 @@ func TestValueSameHeaderAndBackingGuardsValueFieldCount(t *testing.T) {
 }
 
 func TestSameContentHeadersGuardsCollFieldCount(t *testing.T) {
-	if got, want := reflect.TypeOf(Coll{}).NumField(), 15; got != want {
+	if got, want := reflect.TypeOf(Coll{}).NumField(), 16; got != want {
 		t.Fatalf("sameContentHeaders must be updated for Coll fields: got %d, want %d", got, want)
+	}
+}
+
+func TestSameContentHeadersComparesDigestMark(t *testing.T) {
+	plain := Map()
+	marked := plain
+	marked.Coll = marked.fork()
+	if !sameContentHeaders(plain.Coll.root(), marked.Coll.root()) {
+		t.Fatal("a copy of the header should have the same content")
+	}
+	marked.Coll.digested = true
+	if sameContentHeaders(plain.Coll.root(), marked.Coll.root()) {
+		t.Fatal("a map whose lookups try digests is not the same as one without")
 	}
 }
 

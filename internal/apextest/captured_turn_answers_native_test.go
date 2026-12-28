@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -46,7 +47,7 @@ func turnAnonymousAnswer(t *testing.T, f *routeRowsFixture, file string) string 
 	if errs := f.anonymousDiagnostics(source); len(errs) > 0 {
 		return routeRowsDiagnosticText(errs[0])
 	}
-	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: f.api})
+	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: f.api, ApprovedPrefixStatements: sema.ApprovedAnonymousPrefixStatements(f.index, source, f.api)})
 	if err != nil {
 		return err.Error()
 	}
@@ -70,6 +71,34 @@ func withoutTestMethod(source, method string) string {
 	return source[:start] + source[start+end+len("\n    }\n"):]
 }
 
+// turnRows accepts the original table or a capture with independent runs.
+// Keep one answer per method and API only if every requested run agrees.
+func turnRows(t *testing.T, dir string, runs []string) [][]string {
+	t.Helper()
+	const header = "id,api,route,compiled,success,outcome,class_api,trigger_api"
+	path := filepath.Join(dir, "org.tsv")
+	if len(runs) == 0 {
+		return readReleaseGateTSV(t, path, header)
+	}
+	answers := make(map[[2]string][]string)
+	seen := make(map[[3]string]bool)
+	for _, row := range readReleaseGateTSV(t, path, header+",residue,run") {
+		key, run := [2]string{row[0], row[1]}, [3]string{row[0], row[1], row[9]}
+		if seen[run] || !slices.Contains(runs, row[9]) {
+			t.Fatalf("%s: duplicate or unexpected run %v", path, run)
+		}
+		seen[run] = true
+		if prev := answers[key]; prev != nil && !slices.Equal(prev[:9], row[:9]) {
+			t.Fatalf("%s: runs disagree: %v and %v", path, prev, row)
+		}
+		answers[key] = row
+	}
+	if len(seen) != len(answers)*len(runs) {
+		t.Fatalf("%s: incomplete runs: got %d rows for %d answers and runs %v", path, len(seen), len(answers), runs)
+	}
+	return slices.Collect(maps.Values(answers))
+}
+
 // compareTurnAnswers runs the force-app of a capture at every API of its
 // org.tsv, with the classes and triggers saved at that API, and compares each
 // answer. gaps.tsv lists every answer of Glade that differs, with the exact
@@ -79,7 +108,7 @@ func withoutTestMethod(source, method string) string {
 // not run.
 // An answer that changes from run to run is listed with "by chance: " and the
 // texts seen, and is not compared.
-func compareTurnAnswers(t *testing.T, name string) {
+func compareTurnAnswers(t *testing.T, name string, runs ...string) {
 	t.Helper()
 	dir := filepath.Join("testdata", "conformance", name)
 	// The package compares every heap reading with a full walk and ends the
@@ -101,7 +130,7 @@ func compareTurnAnswers(t *testing.T, name string) {
 	}
 	native := map[string]map[turnAnswerKey]string{}
 	refused := map[string]map[string]bool{}
-	for _, row := range readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api") {
+	for _, row := range turnRows(t, dir, runs) {
 		id, api, outcome := row[0], row[1], deployCellText.Replace(row[5])
 		if native[api] == nil {
 			native[api], refused[api] = map[turnAnswerKey]string{}, map[string]bool{}
@@ -114,6 +143,11 @@ func compareTurnAnswers(t *testing.T, name string) {
 			outcome = "refused" // org.tsv holds the message of Salesforce.
 		}
 		turnAnswers(id, outcome, native[api])
+	}
+	for key := range gaps {
+		if native[key.api] == nil {
+			t.Errorf("%s: gap for unknown API %s: %s %s", name, key.api, key.id, key.label)
+		}
 	}
 	runConformanceAPIVersions(t, slices.Sorted(maps.Keys(native)), func(t *testing.T, api string) {
 		// What ends the whole process of Glade is listed and not run.
@@ -232,6 +266,12 @@ func compareTurnAnswers(t *testing.T, name string) {
 		}
 		keys := maps.Clone(native[api])
 		maps.Copy(keys, glade)
+		// A whole-method gap must disappear when labelled answers return.
+		for key := range gaps {
+			if key.api == api {
+				keys[key.turnAnswerKey] = ""
+			}
+		}
 		for key := range keys {
 			want, asked := native[api][key]
 			got, answered := glade[key]
@@ -240,6 +280,10 @@ func compareTurnAnswers(t *testing.T, name string) {
 			}
 			if !answered {
 				got = "(no answer)"
+			}
+			if name == "parents_and_totals_rows" && strings.HasPrefix(key.id, "TprDelT.") &&
+				!slices.Equal(deleteOutcomes(want), deleteOutcomes(got)) {
+				t.Errorf("%s %s: delete results or stored rows differ from the capture", key.id, api)
 			}
 			gap, listed := gaps[gapKey{key, api}]
 			switch {
@@ -250,6 +294,15 @@ func compareTurnAnswers(t *testing.T, name string) {
 				t.Errorf("NATIVE %s/org.tsv\nDIFFERS\t%s\t%s\t%s\t%s\t%s", name, key.id, key.label, api, strconv.Quote(want), strconv.Quote(got))
 			}
 		}
+	})
+}
+
+// Check the outcomes independently of trigger timing. The complete
+// message, including every trigger line, still has to match above.
+func deleteOutcomes(message string) []string {
+	return slices.DeleteFunc(strings.Split(message, "\n"), func(line string) bool {
+		return strings.HasPrefix(line, "parent before ") || strings.HasPrefix(line, "parent after ") ||
+			strings.HasPrefix(line, "child before ") || strings.HasPrefix(line, "child after ")
 	})
 }
 
@@ -304,12 +357,12 @@ func TestSortThatChangesTheListNativeConformance(t *testing.T) {
 // ++, -- and a compound assignment read the names that end the target again for
 // the write. What a call, an index, parentheses or a cast gave is kept.
 func TestGetterBeforeAChangedFieldNativeConformance(t *testing.T) {
-	compareTurnAnswers(t, "getter_before_a_changed_field")
+	inBothTiers(t, func(t *testing.T) { compareTurnAnswers(t, "getter_before_a_changed_field") })
 }
 
 // ++ and -- change the element of any list, and what leads to it runs once.
 func TestIncrementOfAListElementNativeConformance(t *testing.T) {
-	compareTurnAnswers(t, "increment_of_a_list_element")
+	inBothTiers(t, func(t *testing.T) { compareTurnAnswers(t, "increment_of_a_list_element") })
 }
 
 // An element has the type that its list was declared with where it is read.
@@ -320,7 +373,7 @@ func TestElementThroughAWiderNameNativeConformance(t *testing.T) {
 // A save never follows the records that a record names, and a ring of them can
 // not be written as JSON.
 func TestSaveOfARecordRingNativeConformance(t *testing.T) {
-	compareTurnAnswers(t, "save_of_a_record_ring")
+	compareTurnAnswersBothWays(t, "save_of_a_record_ring")
 }
 
 // The records of the caller get their Ids when the whole statement is done.
@@ -331,7 +384,7 @@ func TestIDsDuringALargeSaveNativeConformance(t *testing.T) {
 // A field of a null record throws, except where the record is read through an
 // object: there every field but its Id is null.
 func TestNullRecordBehindAGetterNativeConformance(t *testing.T) {
-	compareTurnAnswers(t, "null_record_behind_a_getter")
+	compareTurnAnswersBothWays(t, "null_record_behind_a_getter")
 }
 
 // A list keeps its declared type after a save through a wider parameter.
@@ -345,10 +398,10 @@ func TestWriteThroughAnObjectThatNamesItselfNativeConformance(t *testing.T) {
 }
 
 // The interpreter and bound bodies answer alike.
-func compareTurnAnswersBothWays(t *testing.T, name string) {
+func compareTurnAnswersBothWays(t *testing.T, name string, runs ...string) {
 	for _, bound := range []bool{false, true} {
 		restore := vm.SetBoundTier(bound)
-		t.Run(map[bool]string{false: "interpreted", true: "bound"}[bound], func(t *testing.T) { compareTurnAnswers(t, name) })
+		t.Run(map[bool]string{false: "interpreted", true: "bound"}[bound], func(t *testing.T) { compareTurnAnswers(t, name, runs...) })
 		restore()
 	}
 }

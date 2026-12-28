@@ -1,0 +1,7 @@
+Metadata REST deployRequest (multipart) with testLevel and runTests.
+Route: POST /services/data/vNN.0/metadata/deployRequest, then GET .../deployRequest/<id>?includeDetails=true.
+APIs: 50.0, 62.0, 67.0, 68.0 (request path, package.xml and class apiVersion).
+Orgs: two fresh scratch orgs, 2026-12-26. All 108 rows agree between them.
+The org already held GmOrgSubject, its passing test GmOrgTest and the failing test GmOrgFailTest.
+Columns: tests = total/completed/errors. coverage = name:locationsNotCovered/numLocations.
+Case sources: internal/server/metadata_deploy_tests_native_test.go.

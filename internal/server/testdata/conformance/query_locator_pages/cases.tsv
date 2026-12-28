@@ -1,0 +1,4 @@
+source	query	batch
+query	SELECT Id, Name FROM Account WHERE Name LIKE 'GladeLoc%' ORDER BY Name LIMIT 420	200
+tooling/query	SELECT Id, Name FROM ApexClass WHERE Name LIKE 'GladeLoc%' ORDER BY Name LIMIT 420	200
+retention	SELECT Id, Name FROM Account WHERE Name LIKE 'GladeLoc%' ORDER BY Name LIMIT 201	200

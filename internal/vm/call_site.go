@@ -17,6 +17,7 @@ type callSite struct {
 
 // siteChoice remembers what one place in the source binds to.
 type siteChoice struct {
+	api     string
 	entry   *testExecutionEntry
 	schema  uint64 // see schemaNumber
 	types   []string
@@ -43,8 +44,8 @@ func (vm *VM) declaredChoice(call overloadCall, args []Value) *overloadChoice {
 	key := &vm.callSite.args[0]
 	schema := vm.schemaNumber()
 	site := vm.siteChoices[key]
-	if site == nil || site.entry != vm.testExecutionEntry || site.schema != schema {
-		site = &siteChoice{entry: vm.testExecutionEntry, schema: schema}
+	if site == nil || site.entry != vm.testExecutionEntry || site.schema != schema || site.api != vm.currentSourceAPIVersion() {
+		site = &siteChoice{entry: vm.testExecutionEntry, schema: schema, api: vm.currentSourceAPIVersion()}
 	}
 	for i := range site.answers {
 		answer := &site.answers[i]
@@ -59,7 +60,7 @@ func (vm *VM) declaredChoice(call overloadCall, args []Value) *overloadChoice {
 		if vm.siteChoices[key] != site {
 			// A new site, or one that was forgotten because a class was built on the
 			// way. boundByDeclaredTypes has to find this answer, and no older one.
-			site = &siteChoice{entry: site.entry, schema: schema, types: site.types, typed: site.typed}
+			site = &siteChoice{entry: site.entry, schema: schema, api: site.api, types: site.types, typed: site.typed}
 			vm.siteChoices[key] = site
 		}
 		site.answers = append(site.answers, siteAnswer{kind: call.Kind, inStatic: call.InStatic, typeName: call.Type, name: call.Name, choice: choice})
@@ -131,15 +132,19 @@ func (vm *VM) receiverType(e *ir.Expr) string {
 	return vm.keptReceiverType(key, func(d *declaredTypes) string { return d.of(e) })
 }
 
-// receiverPathType is the class behind a path of names, or "" when the path does
-// not lead to an object of a source class.
+// Keep the declared Object view as well as source classes. It selects
+// equals(Object) even when the stored value has a narrower overload.
 func (vm *VM) receiverPathType(path string) string {
 	root, _, _ := strings.Cut(path, ".")
 	// The local is found as the path finds it, however either is spelled.
 	local, found := runningLocals{vm}.localType(root)
 	key := receiverKey{path: path, root: local, local: found, class: vm.currentMethod.ClassName, static: vm.currentMethod.IsStatic, dependent: vm.currentMethod.Dependency, schema: vm.schemaNumber()}
 	return vm.keptReceiverType(key, func(d *declaredTypes) string {
-		if class, ok := vm.lookupClass(d.declaredName(path)); ok && !class.PlatformType {
+		typ := d.declaredName(path)
+		if strings.EqualFold(canonicalRuntimePlatformType(typ), "Object") {
+			return "Object"
+		}
+		if class, ok := vm.lookupClass(typ); ok && !class.PlatformType {
 			return class.runtimeName()
 		}
 		return ""
@@ -174,6 +179,7 @@ func (vm *VM) schemaNumber() uint64 {
 // sharedSiteKey names what an answer of declaredChoice depends on, so that the
 // machines of a run, one for each test, work out a call site once.
 type sharedSiteKey struct {
+	api           string
 	site          *ir.Expr
 	kind          overload.Kind
 	inStatic      bool
@@ -203,6 +209,7 @@ func (vm *VM) sharedSiteKey(site *ir.Expr, call overloadCall) (sharedSiteKey, bo
 		testFile = entry.file // the source that wins when the test class exists twice
 	}
 	return sharedSiteKey{
+		api:           vm.currentSourceAPIVersion(),
 		testFile:      testFile,
 		site:          site,
 		kind:          call.Kind,

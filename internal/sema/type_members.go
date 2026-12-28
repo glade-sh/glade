@@ -67,6 +67,7 @@ type semaTypeMemberModel struct {
 	constructorSchemaOnce       sync.Once
 	receiverDependencyInstalled bool
 	customLabelNames            map[string]bool
+	managedLabelNamespaces      []string
 	customLabelsKnown           bool
 	knowledgeEnabled            bool
 	members                     map[string]typeMembers
@@ -164,6 +165,7 @@ type semaTypeMemberState struct {
 }
 
 type semaTypeMemberView struct {
+	triggerOwner string
 	methodErrors map[int]*diagnostic.Range
 	// statementsChecked is set when the statement check read the body.
 	statementsChecked bool
@@ -1172,14 +1174,20 @@ func (a *Analyzer) checkTriggerBodiesWithView(index typesys.Index, model *semaTy
 // Trigger names and class names occupy separate namespaces. Use a non-Apex
 // key for trigger source-scope lookup, so a same-named class cannot supply
 // lexical members to a trigger body or its local methods.
-func semaTriggerOwner(name string) string { return "#trigger:" + name }
+func (m *semaTypeMemberView) triggerScope(owner string) bool {
+	if m == nil || m.triggerOwner == "" {
+		return false
+	}
+	outer, _, _ := strings.Cut(owner, ".")
+	return strings.EqualFold(outer, m.triggerOwner)
+}
 
 // semaTriggerBodyDeclaration models a trigger body as the static void member it
 // behaves like: no owning class state, no parameters, and no return value.
 func semaTriggerBodyDeclaration(trigger typesys.TriggerSymbol) (typesys.TypeSymbol, typesys.MemberSymbol) {
 	typ := typesys.TypeSymbol{
 		Kind:                  apexast.DeclarationClass,
-		Name:                  semaTriggerOwner(trigger.Name),
+		Name:                  typesys.TriggerOwner(trigger.Namespace, trigger.Name),
 		File:                  trigger.File,
 		SourceRoot:            trigger.SourceRoot,
 		Version:               trigger.Version,
@@ -1229,6 +1237,7 @@ func semaModelWithTriggerScope(model *semaTypeMemberView, trigger typesys.Trigge
 		context.fields[key] = field
 	}
 	out := &semaTypeMemberView{
+		triggerOwner:   typesys.TriggerOwner(trigger.Namespace, trigger.Name),
 		state:          model.state,
 		current:        make(map[string]typeMembers, len(model.current)+1),
 		hydrated:       model.hydrated,
@@ -2042,6 +2051,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 		orgShapeFeatures:              append([]string(nil), index.OrgShapeFeatures...),
 		customSchemaClosed:            index.CustomSchemaClosed,
 		customLabelNames:              customLabelNames,
+		managedLabelNamespaces:        index.ManagedLabelNamespaces(),
 		customLabelsKnown:             index.CustomLabelsKnown,
 		members:                       out,
 		sourceTypesByFile:             sourceTypesByFile,
@@ -2128,7 +2138,7 @@ func semaCompleteSourceNestedInventories(index typesys.Index, units map[string]s
 	}
 	// Count duplicate triggers across projects within their own namespace.
 	for _, trigger := range index.Triggers {
-		counts[normalizeName(semaTriggerOwner(trigger.Name))]++
+		counts[normalizeName(typesys.TriggerOwner(trigger.Namespace, trigger.Name))]++
 	}
 	complete := make(map[string]bool)
 	completeDeps := make(map[string]bool)
@@ -2174,7 +2184,7 @@ func semaCompleteSourceNestedInventories(index typesys.Index, units map[string]s
 	// Triggers have a calling project even though they are not class symbols.
 	// Record only unique trigger identities; ambiguous owners still defer.
 	for _, trigger := range index.Triggers {
-		key := normalizeName(semaTriggerOwner(trigger.Name))
+		key := normalizeName(typesys.TriggerOwner(trigger.Namespace, trigger.Name))
 		if trigger.Dependency || trigger.File == "" || !trigger.SourceBacked || counts[key] != 1 {
 			continue
 		}
@@ -3339,10 +3349,7 @@ func semaApexTypeForSummarizedField(objects []schema.Object, summarizedField str
 }
 
 func semaSchemaAPINameEquivalent(left, right string) bool {
-	if strings.EqualFold(left, right) {
-		return true
-	}
-	return strings.EqualFold(semaSchemaLocalAPIName(left), semaSchemaLocalAPIName(right))
+	return storage.MatchesAPIName("", left, right)
 }
 
 func semaSchemaLocalAPIName(name string) string {

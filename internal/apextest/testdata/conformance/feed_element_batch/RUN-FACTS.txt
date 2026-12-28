@@ -1,0 +1,6 @@
+Salesforce Developer scratch capture, 2026-12-26. Anonymous Apex and
+@IsTest at APIs 50.0, 62.0, 67.0 and 68.0. Scratch org deleted and verified.
+feed.apex is also the body of observe() in the SeeAllData=true and
+SeeAllData=false classes. The assertion returns the observation and rolls
+back the posts. The source replaces the parent id in the error with ACCOUNT.
+A second fresh scratch org gave the identical twelve rows and was deleted and verified.

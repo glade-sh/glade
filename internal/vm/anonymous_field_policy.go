@@ -15,8 +15,7 @@ import (
 // Anonymous Apex that runs as the default administrator without a field grant
 // cannot see an ordinary custom field the field policy denies: the
 // describe field map omits it, SObject.put rejects it as an invalid field, and
-// dynamic SOQL reports no such column (SObject.get has no captured row and is
-// unchanged). Static references to it do
+// dynamic SOQL reports no such column. Static references to it do
 // not compile (sema receives AnonymousPolicyHiddenFields). Native rows:
 // admin_optional_field_api_matrix and admin_field_grant_sources anonymous cells.
 // At APIs 50–61 the policy covers optional Text fields.
@@ -252,9 +251,14 @@ func (vm *VM) policyHiddenField(objectName, fieldName string) bool {
 	if !vm.ordinaryCustomPermissionObject(objectName) {
 		return false
 	}
-	_, field, ok := vm.sObjectFieldDefinition(objectName, fieldName)
+	definition, field, ok := vm.sObjectFieldDefinition(objectName, fieldName)
 	if !ok || !isCustomSchemaName(field.APIName) || vm.customFieldHasIntrinsicAccess(objectName, field.APIName) {
 		return false
+	}
+	// Grants name the resolved table even when the query used a short name.
+	// Under a prefix declared nowhere they give no access, as in v0.5.4.
+	if _, undeclared := vm.Org.UndeclaredLocalName(objectName); definition.APIName != "" && !undeclared {
+		objectName = definition.APIName
 	}
 	if legacy {
 		if !isLegacyOptionalTextField(field) {
@@ -264,6 +268,24 @@ func (vm *VM) policyHiddenField(objectName, fieldName string) bool {
 		return !vm.adminExplicitFieldGrant(user, stringField(user, "ProfileId"), objectName, field.APIName, "isAccessible")
 	}
 	return !vm.currentUserFieldPermission(objectName, field.APIName, "isAccessible")
+}
+
+// Anonymous string access needs a grant for optional custom Text fields. Of
+// the standard objects only those with object permissions have rows: a
+// project's field on any other, an industry object among them, stays visible.
+// NATIVE parent_key_more/org.tsv:178-193 anonymous 50.0, 62.0, 67.0, 68.0
+func (vm *VM) anonymousTextHidden(object, name string) bool {
+	if !isCustomSchemaName(name) || !vm.anonymousFieldPolicyScope() {
+		return false
+	}
+	_, field, ok := vm.sObjectFieldDefinition(object, name)
+	if !ok || !isLegacyOptionalTextField(field) {
+		return false
+	}
+	if vm.ordinaryCustomPermissionObject(object) {
+		return vm.policyHiddenField(object, name)
+	}
+	return storage.PermissionableStandardObject(object) && vm.adminFieldLacksEffectiveGrant(object, name, "isAccessible", "", false)
 }
 
 func (vm *VM) anonymousPolicyHiddenField(objectName, fieldName string) bool {
@@ -323,7 +345,8 @@ func (vm *VM) AnonymousPolicyHiddenFields(apiVersion, source string) map[string]
 	}
 	var hidden map[string][]string
 	for objectName, state := range vm.Org.Objects {
-		if !isCustomSchemaName(objectName) || !vm.ordinaryCustomPermissionObject(objectName) {
+		standard := storage.IsKnownStandardObject(objectName)
+		if !standard && (!isCustomSchemaName(objectName) || !vm.ordinaryCustomPermissionObject(objectName)) {
 			continue
 		}
 		pairedSets := vm.deployedFieldGrantExclusions[objectName]
@@ -335,8 +358,14 @@ func (vm *VM) AnonymousPolicyHiddenFields(apiVersion, source string) map[string]
 			if !isCustomSchemaName(name) || !strings.Contains(lower, strings.ToLower(local(name))) {
 				continue
 			}
-			denied := vm.policyHiddenField(objectName, name)
-			if !denied && legacyRecordTypes && len(pairedSets) != 0 && !vm.customFieldHasIntrinsicAccess(objectName, name) {
+			// NATIVE parent_key_more/org.tsv:110-141,146-177
+			denied := false
+			if standard {
+				denied = vm.anonymousTextHidden(objectName, name)
+			} else {
+				denied = vm.policyHiddenField(objectName, name)
+			}
+			if !standard && !denied && legacyRecordTypes && len(pairedSets) != 0 && !vm.customFieldHasIntrinsicAccess(objectName, name) {
 				// The deployed field and record-type grant used the same
 				// assignment in developer_saved_query at APIs 50–61.
 				for id := range pairedSets {

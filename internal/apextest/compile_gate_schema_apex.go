@@ -8,7 +8,10 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-type compileGateTriggerContext struct{ owner, object string }
+type compileGateTriggerContext struct {
+	owner, object string
+	parsed        *apexast.TriggerSource
+}
 
 func (w *compileGateRefWalker) schemaDeclarationType(node apexast.ASTNode) string {
 	if !w.schema {
@@ -68,8 +71,13 @@ func (w *compileGateRefWalker) schemaReceiverObjects(node apexast.ASTNode) []str
 			delete(variables, field)
 		}
 	}
+	// The projected members share the trigger's expression model.
+	owner := w.triggerOwner
+	if owner == "" && len(w.classes) > 0 {
+		owner = w.classes[len(w.classes)-1].name
+	}
 	var typ string
-	if len(w.classes) > 0 && w.units.expressionType != nil {
+	if owner != "" && w.units.expressionType != nil {
 		program, err := vm.CompileAnonymous("return " + w.text(node) + ";")
 		if err == nil && len(program.Instructions) == 1 {
 			expr := program.Instructions[0].Expr
@@ -82,7 +90,7 @@ func (w *compileGateRefWalker) schemaReceiverObjects(node apexast.ASTNode) []str
 					expr.Callee = expr.Callee[dot+1:]
 				}
 			}
-			typ = w.units.expressionType(expr, variables, w.classes[len(w.classes)-1].name)
+			typ = w.units.expressionType(expr, variables, owner)
 			// Only a query literal admits direct singleton field access. A
 			// List<Contact> variable or method return remains a collection.
 			if expr.Kind == ir.ExprSOQL && strings.HasPrefix(strings.ToLower(typ), "list<") && strings.HasSuffix(typ, ">") {

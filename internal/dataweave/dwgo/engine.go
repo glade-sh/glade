@@ -29,6 +29,9 @@ func Execute(ctx context.Context, request dataweave.Request) (dataweave.Result, 
 	if err := loadModules(main, request.Modules, modules, 0); err != nil {
 		return result, engineDiagnostic("compile", err)
 	}
+	if err := checkReferences(main, modules); err != nil {
+		return result, engineDiagnostic("compile", err)
+	}
 	inputs := make(map[string]value, len(request.Inputs))
 	inputNames := make([]string, 0, len(request.Inputs))
 	for name := range request.Inputs {
@@ -49,6 +52,9 @@ func Execute(ctx context.Context, request dataweave.Request) (dataweave.Result, 
 	mediaType, err := formatMediaType(output)
 	if err != nil {
 		return result, engineDiagnostic("execute", err)
+	}
+	if mediaType == "application/x-ndjson" || mediaType == "application/ndjson" {
+		return result, engineDiagnostic("execute", unknownOutputDiagnostic(request.Source, main.outputAt, mediaType))
 	}
 	if mediaType == "application/java" {
 		return result, unsupportedOutput()
@@ -119,6 +125,9 @@ func loadModules(p *program, available map[string]dataweave.Module, loaded map[s
 		if err := loadModules(module, available, loaded, depth+1); err != nil {
 			return err
 		}
+		if err := checkReferences(module, loaded); err != nil {
+			return fmt.Errorf("DataWeave module %s: %w", entry.module, err)
+		}
 	}
 	return nil
 }
@@ -136,6 +145,10 @@ func engineDiagnostic(phase string, err error) error {
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return err
 	}
+	var native apexTypeError
+	if errors.As(err, &native) {
+		return &dataweave.EngineError{Phase: phase, Type: "System.TypeException", Message: native.Error()}
+	}
 	var compile compileDiagnostic
 	if errors.As(err, &compile) {
 		phase = "compile"
@@ -152,16 +165,39 @@ func engineDiagnostic(phase string, err error) error {
 	return &dataweave.EngineError{Phase: phase, Type: errorType, Message: err.Error(), Unsupported: errors.As(err, &gap)}
 }
 
+func diagnosticLine(source string, at position) (string, bool) {
+	if at.line < 1 || at.column < 1 {
+		return "", false
+	}
+	for line := range strings.SplitSeq(source, "\n") {
+		at.line--
+		if at.line == 0 {
+			return strings.TrimRight(line, "\t "), true
+		}
+	}
+	return "", false
+}
+
 // Use the expression's source location for the Apex writer diagnostic.
 func apexClassDiagnostic(source string, at position) error {
-	lines := strings.Split(source, "\n")
-	if at.line < 1 || at.line > len(lines) || at.column < 1 {
+	line, ok := diagnosticLine(source, at)
+	if !ok {
 		return errApexClassRequired
 	}
-	line := strings.TrimRight(lines[at.line-1], "\r\t ")
-	width := max(1, utf8.RuneCountInString(line)-at.column+1)
+	width := max(1, utf8.RuneCountInString(strings.TrimSuffix(line, "\r"))-at.column+1)
 	number := fmt.Sprintf("%d| ", at.line)
 	marker := strings.Repeat(" ", len(number)+at.column-1) + strings.Repeat("^", width)
 	snippet := number + line + "\n" + marker
 	return fmt.Errorf("%w, while writing application/apex at \n%s.\n\n%s\nTrace:\n  at anonymous::main (line: %d, column: %d)", errApexClassRequired, snippet, snippet, at.line, at.column)
+}
+
+func unknownOutputDiagnostic(source string, at position, media string) error {
+	const formats = "`application/dw`, `application/json`, `application/xml`, `application/csv`, `application/octet-stream`, `text/plain`, `application/x-www-form-urlencoded`, `multipart/form-data`, `text/x-java-properties`, `application/java`, `application/yaml`, `application/apex`"
+	line, ok := diagnosticLine(source, at)
+	if !ok {
+		return fmt.Errorf("Unknown content type %s. Supported content types are: %s", media, formats)
+	}
+	number := fmt.Sprintf("%d| ", at.line)
+	marker := strings.Repeat(" ", len(number)+at.column-1) + strings.Repeat("^", len(media))
+	return fmt.Errorf("Unknown content type `%s`. Supported content types are: %s\n\n%s%s\n%s\nTrace:\n  at anonymous::main (line: %d, column: %d)", media, formats, number, line, marker, at.line, at.column)
 }

@@ -13,6 +13,9 @@ import (
 	"sync"
 )
 
+// ProjectPermissionFiles distinguishes a project's grants from the platform seed.
+const ProjectPermissionFiles = "gladeProjectPermissionFiles"
+
 //go:embed seeddata/permission_inventory.json
 var standardPermissionInventoryJSON []byte
 
@@ -28,6 +31,7 @@ type capturedPermissionInventory struct {
 		// Enabled lists the other true checkboxes of a set, when captured.
 		Enabled []string
 	} `json:"permissionSets"`
+	profileSets map[string][]ID
 }
 
 var loadStandardPermissionInventory = sync.OnceValue(func() capturedPermissionInventory {
@@ -35,8 +39,19 @@ var loadStandardPermissionInventory = sync.OnceValue(func() capturedPermissionIn
 	if err := json.Unmarshal(standardPermissionInventoryJSON, &inventory); err != nil {
 		panic("invalid embedded permission inventory: " + err.Error())
 	}
+	inventory.profileSets = make(map[string][]ID)
+	for i, set := range inventory.PermissionSets {
+		if set.Profile != "" {
+			inventory.profileSets[set.Profile] = append(inventory.profileSets[set.Profile], seededInventoryID("0PS", i+1))
+		}
+	}
 	return inventory
 })
+
+// IsSeededProfile reports whether the seed ships a permission set for this exact profile name.
+func IsSeededProfile(name string) bool {
+	return len(loadStandardPermissionInventory().profileSets[name]) != 0
+}
 
 // seededInventoryID names a row of the captured standard inventory. The body
 // "0j0000G" sorts after counter-style fixture IDs (body 0000...) and before
@@ -339,6 +354,47 @@ func matchesAdministratorSeed(stored Record, defaults map[string]Value) bool {
 		}
 	}
 	return matched == len(stored.Fields)
+}
+
+// Describes show default restrictions even where the profile inventory has
+// no FieldPermissions row. Keep them separate from queryable junctions.
+// NATIVE restricted_user_routes/org.tsv, base and assigned states.
+//
+//go:embed seeddata/profile_field_defaults.json
+var profileFieldDefaultsJSON []byte
+
+type profileFieldKey struct{ profile, object, field string }
+
+var profileFieldReadOnly = func() map[profileFieldKey]bool {
+	var rows []struct {
+		Profiles         []string
+		Object           string
+		Hidden, ReadOnly []string
+	}
+	if err := json.Unmarshal(profileFieldDefaultsJSON, &rows); err != nil {
+		panic("invalid embedded profile field defaults: " + err.Error())
+	}
+	defaults := make(map[profileFieldKey]bool)
+	for _, row := range rows {
+		for _, profile := range row.Profiles {
+			key := profileFieldKey{profile: profile, object: strings.ToLower(row.Object)}
+			for _, field := range row.Hidden {
+				key.field = strings.ToLower(field)
+				defaults[key] = false
+			}
+			for _, field := range row.ReadOnly {
+				key.field = strings.ToLower(field)
+				defaults[key] = true
+			}
+		}
+	}
+	return defaults
+}()
+
+// ProfileFieldNeedsGrant reports when access requires an explicit live grant.
+func ProfileFieldNeedsGrant(profile, object, field string, write bool) bool {
+	readOnly, restricted := profileFieldReadOnly[profileFieldKey{profile, strings.ToLower(object), strings.ToLower(field)}]
+	return restricted && (write || !readOnly)
 }
 
 //go:embed seeddata/profile_field_permissions.json
@@ -1024,12 +1080,7 @@ const firstStandardSetRow = 1001
 // rows of fields it makes unreadable (deployed_profile_field_permissions).
 func seedStandardPermissionSetRows(org *OrgState) {
 	rows := loadStandardPermissionSetRows()
-	profileSets := map[string][]ID{}
-	for i, seed := range loadStandardPermissionInventory().PermissionSets {
-		if seed.Profile != "" {
-			profileSets[seed.Profile] = append(profileSets[seed.Profile], seededInventoryID("0PS", i+1))
-		}
-	}
+	profileSets := loadStandardPermissionInventory().profileSets
 	existingObjects := map[string]bool{}
 	for _, record := range org.Objects["ObjectPermissions"].Records {
 		parent, _ := record.GetField("ParentId")

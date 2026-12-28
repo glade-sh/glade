@@ -44,7 +44,17 @@ func formatApexDateForLocale(date time.Time, locale string) string {
 
 // The British and German default datetime forms are pinned by native calendar rows.
 func formatApexDatetimeForLocale(value time.Time, locale string) string {
+	return formatApexDatetimeForLocaleLanguage(value, locale, "")
+}
+
+// formatApexDatetimeForLocaleLanguage adds the user language, which selects the
+// AM/PM marker of the default en_US pattern (g2p-004 h2 rows: ja language).
+func formatApexDatetimeForLocaleLanguage(value time.Time, locale, language string) string {
 	switch locale {
+	case "es_ES":
+		return fmt.Sprintf("%d/%d/%d, %d:%02d", value.Day(), int(value.Month()), value.Year(), value.Hour(), value.Minute())
+	case "ja_JP":
+		return fmt.Sprintf("%04d/%02d/%02d %d:%02d", value.Year(), int(value.Month()), value.Day(), value.Hour(), value.Minute())
 	case "en_GB", "de_DE", "no", "no_NO":
 		return formatApexDateForLocale(value, locale) + value.Format(", 15:04")
 	case "fr_FR":
@@ -54,6 +64,10 @@ func formatApexDatetimeForLocale(value time.Time, locale string) string {
 		// date_parse_pivot_c14: Datetime 2008-01-28 15:04 formats as "2008-01-28, 3:04 p.m." (a.m./p.m. with periods).
 		return fmt.Sprintf("%s, %d:%02d %s.m.", formatApexDateForLocale(value, locale), toTwelveHour(value.Hour()), value.Minute(), map[string]string{"AM": "a", "PM": "p"}[ampm(value.Hour())])
 	default:
-		return fmt.Sprintf("%d/%d/%d, %d:%02d %s", int(value.Month()), value.Day(), value.Year(), toTwelveHour(value.Hour()), value.Minute(), ampm(value.Hour()))
+		marker := ampm(value.Hour())
+		if language == "ja" {
+			marker = map[string]string{"AM": "午前", "PM": "午後"}[marker]
+		}
+		return fmt.Sprintf("%d/%d/%d, %d:%02d %s", int(value.Month()), value.Day(), value.Year(), toTwelveHour(value.Hour()), value.Minute(), marker)
 	}
 }

@@ -1,0 +1,957 @@
+api	object	field	observation	run
+50.0	Knowledge__kav	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	1
+50.0	Knowledge__kav	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+50.0	Knowledge__kav	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+50.0	Knowledge__kav	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	DxKind__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxKind","controllerName":null,"dependentPicklist":false,"values":[["Open",null],["Closed",null]]}	1
+50.0	Knowledge__kav	DxSub__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxSub","controllerName":"DxKind__c","dependentPicklist":true,"values":[["A","gAAA"],["B","QAAA"],["C","wAAA"]]}	1
+50.0	Knowledge__ka	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__ka	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	1
+50.0	KnowledgeArticleVersion	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+50.0	KnowledgeArticleVersion	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+50.0	KnowledgeArticleVersion	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticleVersion	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	1
+50.0	KnowledgeArticle	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	1
+62.0	Knowledge__kav	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+62.0	Knowledge__kav	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+62.0	Knowledge__kav	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__kav	DxKind__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxKind","controllerName":null,"dependentPicklist":false,"values":[["Open",null],["Closed",null]]}	1
+62.0	Knowledge__kav	DxSub__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxSub","controllerName":"DxKind__c","dependentPicklist":true,"values":[["A","gAAA"],["B","QAAA"],["C","wAAA"]]}	1
+62.0	Knowledge__ka	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	1
+62.0	Knowledge__ka	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	1
+62.0	KnowledgeArticleVersion	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+62.0	KnowledgeArticleVersion	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+62.0	KnowledgeArticleVersion	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticleVersion	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	1
+62.0	KnowledgeArticle	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	1
+67.0	Knowledge__kav	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+67.0	Knowledge__kav	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	KnowledgeGenerationSrc	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Knowledge Generation Source","controllerName":null,"dependentPicklist":false,"values":[["SELF_LEARNING_KNOWLEDGE",null],["EINSTEIN_KNOWLEDGE_CREATION",null],["AI_TRANSLATION",null]]}	1
+67.0	Knowledge__kav	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+67.0	Knowledge__kav	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__kav	DxKind__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxKind","controllerName":null,"dependentPicklist":false,"values":[["Open",null],["Closed",null]]}	1
+67.0	Knowledge__kav	DxSub__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxSub","controllerName":"DxKind__c","dependentPicklist":true,"values":[["A","gAAA"],["B","QAAA"],["C","wAAA"]]}	1
+67.0	Knowledge__ka	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	1
+67.0	Knowledge__ka	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	1
+67.0	KnowledgeArticleVersion	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+67.0	KnowledgeArticleVersion	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	KnowledgeGenerationSrc	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Knowledge Generation Source","controllerName":null,"dependentPicklist":false,"values":[["SELF_LEARNING_KNOWLEDGE",null],["EINSTEIN_KNOWLEDGE_CREATION",null],["AI_TRANSLATION",null]]}	1
+67.0	KnowledgeArticleVersion	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+67.0	KnowledgeArticleVersion	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticleVersion	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	1
+67.0	KnowledgeArticle	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	1
+68.0	Knowledge__kav	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+68.0	Knowledge__kav	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	KnowledgeGenerationSrc	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Knowledge Generation Source","controllerName":null,"dependentPicklist":false,"values":[["SELF_LEARNING_KNOWLEDGE",null],["EINSTEIN_KNOWLEDGE_CREATION",null],["AI_TRANSLATION",null]]}	1
+68.0	Knowledge__kav	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+68.0	Knowledge__kav	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__kav	DxKind__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxKind","controllerName":null,"dependentPicklist":false,"values":[["Open",null],["Closed",null]]}	1
+68.0	Knowledge__kav	DxSub__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxSub","controllerName":"DxKind__c","dependentPicklist":true,"values":[["A","gAAA"],["B","QAAA"],["C","wAAA"]]}	1
+68.0	Knowledge__ka	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	1
+68.0	Knowledge__ka	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	1
+68.0	KnowledgeArticleVersion	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+68.0	KnowledgeArticleVersion	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	KnowledgeGenerationSrc	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Knowledge Generation Source","controllerName":null,"dependentPicklist":false,"values":[["SELF_LEARNING_KNOWLEDGE",null],["EINSTEIN_KNOWLEDGE_CREATION",null],["AI_TRANSLATION",null]]}	1
+68.0	KnowledgeArticleVersion	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	1
+68.0	KnowledgeArticleVersion	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticleVersion	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	1
+68.0	KnowledgeArticle	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	1
+50.0	Knowledge__kav	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	2
+50.0	Knowledge__kav	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+50.0	Knowledge__kav	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+50.0	Knowledge__kav	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__kav	DxKind__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxKind","controllerName":null,"dependentPicklist":false,"values":[["Open",null],["Closed",null]]}	2
+50.0	Knowledge__kav	DxSub__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxSub","controllerName":"DxKind__c","dependentPicklist":true,"values":[["A","gAAA"],["B","QAAA"],["C","wAAA"]]}	2
+50.0	Knowledge__ka	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	2
+50.0	Knowledge__ka	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	2
+50.0	KnowledgeArticleVersion	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+50.0	KnowledgeArticleVersion	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+50.0	KnowledgeArticleVersion	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticleVersion	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	2
+50.0	KnowledgeArticle	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	2
+62.0	Knowledge__kav	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+62.0	Knowledge__kav	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+62.0	Knowledge__kav	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__kav	DxKind__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxKind","controllerName":null,"dependentPicklist":false,"values":[["Open",null],["Closed",null]]}	2
+62.0	Knowledge__kav	DxSub__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxSub","controllerName":"DxKind__c","dependentPicklist":true,"values":[["A","gAAA"],["B","QAAA"],["C","wAAA"]]}	2
+62.0	Knowledge__ka	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	2
+62.0	Knowledge__ka	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	2
+62.0	KnowledgeArticleVersion	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+62.0	KnowledgeArticleVersion	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+62.0	KnowledgeArticleVersion	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticleVersion	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	2
+62.0	KnowledgeArticle	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	2
+67.0	Knowledge__kav	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+67.0	Knowledge__kav	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	KnowledgeGenerationSrc	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Knowledge Generation Source","controllerName":null,"dependentPicklist":false,"values":[["SELF_LEARNING_KNOWLEDGE",null],["EINSTEIN_KNOWLEDGE_CREATION",null],["AI_TRANSLATION",null]]}	2
+67.0	Knowledge__kav	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+67.0	Knowledge__kav	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__kav	DxKind__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxKind","controllerName":null,"dependentPicklist":false,"values":[["Open",null],["Closed",null]]}	2
+67.0	Knowledge__kav	DxSub__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxSub","controllerName":"DxKind__c","dependentPicklist":true,"values":[["A","gAAA"],["B","QAAA"],["C","wAAA"]]}	2
+67.0	Knowledge__ka	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	2
+67.0	Knowledge__ka	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	2
+67.0	KnowledgeArticleVersion	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+67.0	KnowledgeArticleVersion	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	KnowledgeGenerationSrc	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Knowledge Generation Source","controllerName":null,"dependentPicklist":false,"values":[["SELF_LEARNING_KNOWLEDGE",null],["EINSTEIN_KNOWLEDGE_CREATION",null],["AI_TRANSLATION",null]]}	2
+67.0	KnowledgeArticleVersion	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+67.0	KnowledgeArticleVersion	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticleVersion	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	2
+67.0	KnowledgeArticle	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	2
+68.0	Knowledge__kav	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+68.0	Knowledge__kav	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	KnowledgeGenerationSrc	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Knowledge Generation Source","controllerName":null,"dependentPicklist":false,"values":[["SELF_LEARNING_KNOWLEDGE",null],["EINSTEIN_KNOWLEDGE_CREATION",null],["AI_TRANSLATION",null]]}	2
+68.0	Knowledge__kav	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+68.0	Knowledge__kav	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__kav	DxKind__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxKind","controllerName":null,"dependentPicklist":false,"values":[["Open",null],["Closed",null]]}	2
+68.0	Knowledge__kav	DxSub__c	{"type":"picklist","soapType":"xsd:string","length":255,"byteLength":765,"label":"DxSub","controllerName":"DxKind__c","dependentPicklist":true,"values":[["A","gAAA"],["B","QAAA"],["C","wAAA"]]}	2
+68.0	Knowledge__ka	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	2
+68.0	Knowledge__ka	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article Version ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	KnowledgeArticleId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	OwnerId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Owner ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	PublishStatus	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Publication Status","controllerName":null,"dependentPicklist":false,"values":[["Draft",null],["Online",null],["Archived",null]]}	2
+68.0	KnowledgeArticleVersion	VersionNumber	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Version Number","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	IsLatestVersion	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Latest Version","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	IsVisibleInApp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Internal App","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	IsVisibleInPkb	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible In Public Knowledge Base","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	IsVisibleInCsp	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Customer","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	IsVisibleInPrm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Visible to Partner","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	Language	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+68.0	KnowledgeArticleVersion	Title	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"Title","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	UrlName	{"type":"string","soapType":"xsd:string","length":255,"byteLength":765,"label":"URL Name","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	Summary	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Summary","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	NextReviewDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Next Review Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	LargeLanguageModel	{"type":"string","soapType":"xsd:string","length":100,"byteLength":300,"label":"Large Language Model","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	KnowledgeGenerationSrc	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Knowledge Generation Source","controllerName":null,"dependentPicklist":false,"values":[["SELF_LEARNING_KNOWLEDGE",null],["EINSTEIN_KNOWLEDGE_CREATION",null],["AI_TRANSLATION",null]]}	2
+68.0	KnowledgeArticleVersion	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	ArticleArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	ArticleArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Archived Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	ArticleCaseAttachCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Case Association Count","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	ArticleCreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	ArticleCreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Article Created Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	ArticleMasterLanguage	{"type":"picklist","soapType":"xsd:string","length":40,"byteLength":120,"label":"Article Primary Language","controllerName":null,"dependentPicklist":false,"values":[["en_US",null]]}	2
+68.0	KnowledgeArticleVersion	ArticleTotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Article Total View Count","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	SourceId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Source","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	AssignedToId	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Assigned To","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	AssignedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	AssignmentDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	AssignmentDueDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Assignment Due Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	AssignmentNote	{"type":"textarea","soapType":"xsd:string","length":1000,"byteLength":3000,"label":"Assignment Note","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticleVersion	MigratedToFromArticleVersion	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article Version and migrated Article Version","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	Id	{"type":"id","soapType":"tns:ID","length":18,"byteLength":18,"label":"Knowledge Article ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	IsDeleted	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Is Deleted","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	CreatedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Created Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	CreatedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Created By ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	LastModifiedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Modified Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	LastModifiedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"Last Modified By ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	SystemModstamp	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"System Modstamp","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	ArticleNumber	{"type":"string","soapType":"xsd:string","length":30,"byteLength":90,"label":"Article Number","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	ArchivedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Archived Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	ArchivedById	{"type":"reference","soapType":"tns:ID","length":18,"byteLength":18,"label":"User ID","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	FirstPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"First Published Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	LastPublishedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Published Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	CaseAssociationCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Case Association Count","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	LastViewedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Viewed Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	LastReferencedDate	{"type":"datetime","soapType":"xsd:dateTime","length":0,"byteLength":0,"label":"Last Referenced Date","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	MigratedToFromArticle	{"type":"string","soapType":"xsd:string","length":15,"byteLength":45,"label":"Mapping info between old Article and migrated Article","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	IsGeneratedByLlm	{"type":"boolean","soapType":"xsd:boolean","length":0,"byteLength":0,"label":"Generated by Large Language Model","controllerName":null,"dependentPicklist":false}	2
+68.0	KnowledgeArticle	TotalViewCount	{"type":"int","soapType":"xsd:int","length":0,"byteLength":0,"label":"Total View Count","controllerName":null,"dependentPicklist":false}	2

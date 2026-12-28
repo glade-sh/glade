@@ -10,7 +10,17 @@ type Program struct {
 	TrimmedLines int `json:"trimmedLines,omitempty"`
 	// LocalMethods are the method declarations of an execute-anonymous body.
 	LocalMethods []LocalMethod `json:"localMethods,omitempty"`
+	safeWrites   []int
 }
+
+// SafeWrites are the offsets of writes through a safe step that are refused
+// only from API 50 (see the compiler's safeWrite). Semantic analysis reads them
+// from the program it just compiled. No run does, so the saved format of a
+// compiled program leaves them out.
+func (p *Program) SafeWrites() []int { return p.safeWrites }
+
+// SetSafeWrites records the offsets SafeWrites returns.
+func (p *Program) SetSafeWrites(offsets []int) { p.safeWrites = offsets }
 
 // LocalMethod is a method declared at the top level of an anonymous block.
 type LocalMethod struct {

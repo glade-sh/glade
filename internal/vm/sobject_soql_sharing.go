@@ -16,7 +16,7 @@ func (vm *VM) currentUserCanSeeSharedRecord(objectName string, record storage.Re
 	if strings.EqualFold(objectName, "CaseShare") {
 		// The grantee can read the manual share even when the SOQL
 		// projection omits UserOrGroupId.
-		share, found := vm.findOrgRecord("CaseShare", record.ID)
+		share, found := vm.sharingRecord("CaseShare", record.ID)
 		if !found {
 			return false
 		}
@@ -148,7 +148,24 @@ func (vm *VM) currentUserHasDirectLeadManualRead(record storage.Record, userID s
 // userModeUnrestrictedObject reports whether every record of the object is
 // visible to the actor, independent of the record.
 func (vm *VM) userModeUnrestrictedObject(objectName, userID string) bool {
-	return vm == nil || vm.soqlObjectHasPublicReadSharing(objectName) || vm.currentUserBypassesRecordSharing() || vm.currentUserObjectRecordGrant(objectName, "PermissionsViewAllRecords", "PermissionsModifyAllRecords") || userID == ""
+	if vm == nil || userID == "" {
+		return true
+	}
+	pass := vm.recordAccess
+	key := recordGrantsKey{recordAccessActor{userID, vm.permAssignAll}, objectName}
+	if pass != nil {
+		if all, ok := pass.unrestricted[key]; ok {
+			return all
+		}
+	}
+	all := vm.soqlObjectHasPublicReadSharing(objectName) || vm.currentUserBypassesRecordSharing() || vm.currentUserObjectRecordGrant(objectName, "PermissionsViewAllRecords", "PermissionsModifyAllRecords")
+	if pass != nil {
+		if pass.unrestricted == nil {
+			pass.unrestricted = make(map[recordGrantsKey]bool)
+		}
+		pass.unrestricted[key] = all
+	}
+	return all
 }
 
 // generatedShareParentRecord returns the parent record of a row of a custom
@@ -173,7 +190,7 @@ func (vm *VM) generatedShareParentRecord(objectName string, record storage.Recor
 	parentID, ok := record.GetField("ParentId")
 	if !ok {
 		// A projection that omits ParentId (SELECT Id) still hides the row.
-		stored, found := vm.findOrgRecord(canonical, record.ID)
+		stored, found := vm.sharingRecord(canonical, record.ID)
 		if !found {
 			return "", storage.Record{}, false
 		}
@@ -181,7 +198,7 @@ func (vm *VM) generatedShareParentRecord(objectName string, record storage.Recor
 			return "", storage.Record{}, false
 		}
 	}
-	parent, found := vm.findOrgRecord(parentObject, storage.ID(storageValueIDText(parentID)))
+	parent, found := vm.sharingRecord(parentObject, storage.ID(storageValueIDText(parentID)))
 	if !found || parent.System.IsDeleted {
 		return "", storage.Record{}, false
 	}
@@ -202,23 +219,8 @@ func (vm *VM) userModeRecordVisible(objectName string, record storage.Record, us
 }
 
 func (vm *VM) userModeRecordVisibleWithFileLinks(objectName string, record storage.Record, userID string, allowRecordFileLinks bool, links *contentDocumentLinkLookup) bool {
-	if hasSuffixFold(objectName, "__share") && vm.shareTableFollowsParent() {
-		if parentObject, parent, ok := vm.generatedShareParentRecord(objectName, record); ok {
-			return vm.userModeRecordVisible(parentObject, parent, userID)
-		}
-	}
-	if vm.guestUserReadsOnlySelf(objectName) {
-		return storage.IDsEqual(record.ID, storage.ID(userID))
-	}
-	if canonical, ok := vm.resolveObjectName(objectName); ok {
-		if reader := vm.externalReaderOf(canonical, userID); reader.covered {
-			return vm.externalReads(reader, canonical, record, userID)
-		}
-	}
-	if vm.publicLeadReadOutsidePartnerPolicy(objectName, record, userID) || vm.userModeUnrestrictedObject(objectName, userID) {
-		return true
-	}
-	return vm.userModeRestrictedRecordVisible(objectName, record, userID, allowRecordFileLinks, links)
+	read, _, _ := vm.recordRights(objectName, record, userID, recordAccessRequest{allowFileLinks: allowRecordFileLinks, links: links})
+	return read
 }
 
 // userModeRestrictedRecordVisible applies the record-dependent policy after
@@ -226,11 +228,6 @@ func (vm *VM) userModeRecordVisibleWithFileLinks(objectName string, record stora
 func (vm *VM) userModeRestrictedRecordVisible(objectName string, record storage.Record, userID string, allowRecordFileLinks bool, links *contentDocumentLinkLookup) bool {
 	if vm.publicLeadReadOutsidePartnerPolicy(objectName, record, userID) {
 		return true
-	}
-	if canonical, ok := vm.resolveObjectName(objectName); ok {
-		if reader := vm.externalReaderOf(canonical, userID); reader.covered {
-			return vm.externalReads(reader, canonical, record, userID)
-		}
 	}
 	// Queue owners and a reader who created another user's Lead have no
 	// captured Partner row. Preserve their prior public-model visibility.
@@ -242,22 +239,12 @@ func (vm *VM) userModeRestrictedRecordVisible(objectName string, record storage.
 	if allowed, applicable := vm.contentRecordReadPolicy(objectName, record, userID, allowRecordFileLinks, links); applicable {
 		return allowed
 	}
-	// The masters alone decide who reads a detail: the query returns it when
-	// UserRecordAccess has Read, and its creator has no right of his own
-	// (user_record_access_detail/org.tsv, portal_detail_access/declared/org.tsv "made").
-	if read, _, controlled := vm.controlledDetailAccess(objectName, record, userID); controlled {
-		return read
-	}
-	if allowed, applicable := vm.junctionParentsReadable(objectName, record, userID); applicable {
-		return allowed
-	}
 	return vm.earlierRecordVisible(objectName, record, userID)
 }
 
 // earlierRecordVisible is the answer for a record that no rule above decides.
 func (vm *VM) earlierRecordVisible(objectName string, record storage.Record, userID string) bool {
-	return vm.controlledParentHasSupportedReadSharing(objectName, record, userID) || record.System.OwnerID == "" || storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) || vm.currentUserCanSeeSharedRecord(objectName, record, userID) || vm.currentUserCanReadDirectQueueMember(objectName, record, userID) || vm.leadCreatorReadsFromEmptyQueue(objectName, record, userID) ||
-		vm.internalGrant(objectName, record, userID) >= recordRead
+	return vm.controlledParentHasSupportedReadSharing(objectName, record, userID) || record.System.OwnerID == "" || storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) || vm.currentUserCanSeeSharedRecord(objectName, record, userID) || vm.currentUserCanReadDirectQueueMember(objectName, record, userID) || vm.leadCreatorReadsFromEmptyQueue(objectName, record, userID)
 }
 
 // Public Lead reads do not depend on the Partner policy when the reader
@@ -283,7 +270,7 @@ func (vm *VM) recordCreatedAndOwnedByAdministrator(record storage.Record) bool {
 	if !strings.HasPrefix(string(record.System.OwnerID), "005") || !storage.IDsEqual(record.System.OwnerID, record.System.CreatedByID) {
 		return false
 	}
-	_, owner, found := storage.LookupRecordByID(vm.Org.Objects["User"].Records, record.System.OwnerID)
+	owner, found := vm.sharingRecord("User", record.System.OwnerID)
 	profile, _ := owner.GetField("ProfileId")
 	return found && vm.currentProfileName(storageValueIDText(profile)) == "System Administrator"
 }
@@ -291,7 +278,7 @@ func (vm *VM) recordCreatedAndOwnedByAdministrator(record storage.Record) bool {
 // Captured Private Lead and custom-object rows give a Standard user read
 // access to a queue-owned record when that user is a direct queue member.
 func (vm *VM) currentUserCanReadDirectQueueMember(objectName string, record storage.Record, userID string) bool {
-	if vm == nil || vm.Org == nil || userID == "" || record.System.OwnerID == "" ||
+	if vm == nil || vm.Org == nil || userID == "" || record.System.OwnerID == "" || storedObjectPrefix(record.System.OwnerID) == "005" ||
 		!storage.IDsEqual(storage.ID(userID), storage.ID(vm.currentUserID())) ||
 		!strings.EqualFold(vm.currentUserInfoField("UserType", ""), "Standard") {
 		return false
@@ -300,22 +287,11 @@ func (vm *VM) currentUserCanReadDirectQueueMember(objectName string, record stor
 	if !ok || !strings.EqualFold(strings.TrimSpace(vm.Org.Objects[canonical].Definition.SharingModel), "Private") {
 		return false
 	}
-	_, queue, ok := storage.LookupRecordByID(vm.Org.Objects["Group"].Records, record.System.OwnerID)
+	queue, ok := vm.sharingRecord("Group", record.System.OwnerID)
 	if !ok || queue.System.IsDeleted || !strings.EqualFold(queue.Fields["Type"].String, "Queue") {
 		return false
 	}
-	for _, member := range vm.Org.Objects["GroupMember"].Records {
-		if member.System.IsDeleted {
-			continue
-		}
-		groupID, groupOK := member.GetField("GroupId")
-		memberID, memberOK := member.GetField("UserOrGroupId")
-		if groupOK && memberOK && storage.IDsEqual(storage.ID(storageValueIDText(groupID)), queue.ID) &&
-			storage.IDsEqual(storage.ID(storageValueIDText(memberID)), storage.ID(userID)) {
-			return true
-		}
-	}
-	return false
+	return vm.userIsDirectGroupMember(queue.ID, storage.ID(userID))
 }
 
 // flow_followups/org.tsv:63,125 observe one read: a Standard User who created
@@ -334,24 +310,16 @@ func (vm *VM) leadCreatorReadsFromEmptyQueue(objectName string, record storage.R
 	if !strings.EqualFold(vm.currentUserInfoField("UserType", ""), "Standard") {
 		return false
 	}
-	_, group, ok := storage.LookupRecordByID(vm.Org.Objects["Group"].Records, record.System.OwnerID)
+	group, ok := vm.sharingRecord("Group", record.System.OwnerID)
 	if !ok || group.System.IsDeleted || !strings.EqualFold(group.Fields["Type"].String, "Queue") {
 		return false
 	}
-	for _, member := range vm.Org.Objects["GroupMember"].Records {
-		if member.System.IsDeleted {
-			continue
-		}
-		if memberGroup, ok := member.GetField("GroupId"); ok && storage.IDsEqual(storage.ID(storageValueIDText(memberGroup)), group.ID) {
-			return false
-		}
-	}
-	return true
+	return len(vm.groupMembers().direct[storedRecordIDKey(group.ID)]) == 0
 }
 
-// A controlled detail inherits supported read access from its one live master.
-// Native controlledDetail rows cover a private custom master shared by a
-// direct owner rule or a direct user share; ordinary lookups do not inherit it.
+// Standard controlled relationships use the same parent rights as a
+// direct query. An ordinary lookup carries no grant of its own.
+// NATIVE job_sharing/org.tsv:319,323.
 func (vm *VM) controlledParentHasSupportedReadSharing(objectName string, record storage.Record, userID string) bool {
 	if vm == nil || vm.Org == nil {
 		return false
@@ -391,40 +359,25 @@ func (vm *VM) controlledParentHasSupportedReadSharing(objectName string, record 
 	}
 	// SOQL may have projected the master field out of its result. Sharing uses
 	// the stored relationship without adding it to the caller's projection.
-	if stored, found := vm.findOrgRecord(canonical, record.ID); found {
+	if stored, found := vm.sharingRecord(canonical, record.ID); found {
 		record = stored
 	}
 	foreignKey, ok := record.GetField(masterField)
 	if !ok {
 		return false
 	}
-	_, parent, ok := storage.LookupRecordByID(vm.Org.Objects[parentObject].Records, storage.ID(storageValueIDText(foreignKey)))
+	parent, ok := vm.sharingRecord(parentObject, storage.ID(storageValueIDText(foreignKey)))
 	if !ok || parent.System.IsDeleted {
 		return false
 	}
 	if vm.declaredModelHasPublicRead(parentObject, vm.Org.Objects[parentObject].Definition) {
 		return true
 	}
-	// portal_sharing_timing_c4: a portal user reads the Contact on its own
-	// Account under a Private external Account model.
-	if strings.EqualFold(parentObject, "Account") && vm.currentUserIsCapturedPortalUser() && vm.currentUserCanSeeSharedRecord(parentObject, parent, userID) {
-		return true
+	if vm.recordsHaveNoOwner(parentObject) {
+		return false // Nested details already followed their masters above.
 	}
-	parentDefinition := vm.Org.Objects[parentObject].Definition
-	// A Contact controlled by a private Account inherits a manual Read or Edit
-	// share on that Account, including shares through a group or the recipient's
-	// role hierarchy (g2p_runas_filtered_query_visibility/org.tsv accountRevokeRows).
-	if strings.EqualFold(canonical, "Contact") && strings.EqualFold(parentDefinition.SharingModel, "Private") &&
-		strings.EqualFold(vm.currentUserInfoField("UserType", ""), "Standard") {
-		return vm.accountShareAccessLevel(parent.ID, userID, "AccountAccessLevel", true) != ""
-	}
-	if !hasSuffixFold(parentObject, "__c") || !strings.EqualFold(parentDefinition.SharingModel, "Private") || storage.IsCustomSettingDefinition(parentDefinition) || storage.IsCustomMetadataDefinition(parentDefinition) {
-		return false
-	}
-	return userID != "" && (storage.IDsEqual(parent.System.OwnerID, storage.ID(userID)) ||
-		vm.currentUserHasHierarchyOwnerRead(parentObject, parent, userID) ||
-		vm.currentUserHasOwnerRuleRead(parentObject, parent, userID) ||
-		vm.currentUserHasDirectCustomShare(parentObject, parent.ID, userID, false))
+	read, _, _ := vm.masterAccess(parentObject, parent, userID, 1)
+	return read
 }
 
 // junctionParentsReadable is limited to the captured two-private-master
@@ -437,6 +390,13 @@ func (vm *VM) junctionParentsReadable(objectName string, record storage.Record, 
 	if !ok {
 		return false, false
 	}
+	if stored, found := vm.sharingRecord(canonical, record.ID); found {
+		record = stored
+	}
+	return vm.junctionMasterAccess(canonical, record, userID)
+}
+
+func (vm *VM) junctionMasterAccess(canonical string, record storage.Record, userID string) (bool, bool) {
 	definition := vm.Org.Objects[canonical].Definition
 	if !strings.EqualFold(definition.SharingModel, "ControlledByParent") {
 		return false, false
@@ -463,22 +423,16 @@ func (vm *VM) junctionParentsReadable(objectName string, record storage.Record, 
 	if len(masters) != 2 {
 		return false, false
 	}
-	if stored, found := vm.findOrgRecord(canonical, record.ID); found {
-		record = stored
-	}
 	for _, m := range masters {
 		foreignKey, ok := record.GetField(m.field)
 		if !ok {
 			return false, true
 		}
-		_, parent, ok := storage.LookupRecordByID(vm.Org.Objects[m.object].Records, storage.ID(storageValueIDText(foreignKey)))
+		parent, ok := vm.sharingRecord(m.object, storage.ID(storageValueIDText(foreignKey)))
 		if !ok || parent.System.IsDeleted {
 			return false, true
 		}
-		if vm.userModeUnrestrictedObject(m.object, userID) && userID != "" {
-			continue // View All on the master, user_record_access_detail/org.tsv OaParentViewTest oaJunRR
-		}
-		if userID == "" || !(storage.IDsEqual(parent.System.OwnerID, storage.ID(userID)) || vm.currentUserHasHierarchyOwnerRead(m.object, parent, userID) || vm.currentUserHasOwnerRuleRead(m.object, parent, userID) || vm.currentUserHasDirectCustomShare(m.object, parent.ID, userID, false)) {
+		if read, _, _ := vm.masterAccess(m.object, parent, userID, 1); !read {
 			return false, true
 		}
 	}
@@ -497,14 +451,8 @@ func (vm *VM) accountShareAccessLevel(accountID storage.ID, userID, accessField 
 	// A private Contact's separate child grant retains its direct and group
 	// recipients. The parent Account grant also reaches the recipient's managers.
 	includeHierarchy := !manualOnly || accessField == "AccountAccessLevel"
-	for _, share := range state.Records {
-		if share.System.IsDeleted {
-			continue
-		}
-		sharedAccount, ok := share.GetField("AccountId")
-		if !ok || !storage.IDsEqual(storage.ID(storageValueIDText(sharedAccount)), accountID) {
-			continue
-		}
+	for _, id := range vm.standardShareIDs("Account", accountID) {
+		share := state.Records[id]
 		sharedUser, ok := share.GetField("UserOrGroupId")
 		if !ok {
 			continue
@@ -517,7 +465,7 @@ func (vm *VM) accountShareAccessLevel(accountID storage.ID, userID, accessField 
 		if hasAccess && strings.EqualFold(access.String, "None") {
 			continue
 		}
-		if !storage.IDsEqual(sharedTarget, storage.ID(userID)) && !vm.currentUserInSharingGroup(sharedTarget, userID, make(map[storage.ID]bool)) &&
+		if !storage.IDsEqual(sharedTarget, storage.ID(userID)) && !vm.shareGroupContains(sharedTarget, userID) &&
 			(!includeHierarchy || !vm.currentUserCanSeeUserThroughRoleHierarchy(sharedTarget, userID)) {
 			continue
 		}
@@ -533,19 +481,38 @@ func (vm *VM) currentUserCanSeeAccountShareTarget(targetID storage.ID, userID st
 	if targetID == "" || userID == "" {
 		return false
 	}
-	return vm.currentUserInSharingGroup(targetID, userID, make(map[storage.ID]bool)) ||
+	return vm.shareGroupContains(targetID, userID) ||
 		vm.currentUserCanSeeUserThroughRoleHierarchy(targetID, userID)
+}
+
+// Only cache a complete traversal. A partial traversal of a group cycle
+// can miss a member reached through another edge.
+func (vm *VM) shareGroupContains(group storage.ID, userID string) bool {
+	if storedObjectPrefix(group) == "005" {
+		return false
+	}
+	pass := vm.recordAccess
+	key := shareGroupKey{storedRecordIDKey(group), storedRecordIDKey(storage.ID(userID))}
+	if pass != nil {
+		if result, ok := pass.shareGroups[key]; ok {
+			return result
+		}
+	}
+	result := vm.currentUserInSharingGroup(group, userID, make(map[storage.ID]bool))
+	if pass != nil {
+		if pass.shareGroups == nil {
+			pass.shareGroups = make(map[shareGroupKey]bool)
+		}
+		pass.shareGroups[key] = result
+	}
+	return result
 }
 
 func (vm *VM) currentUserInSharingGroup(groupID storage.ID, userID string, visited map[storage.ID]bool) bool {
 	if vm == nil || vm.Org == nil || groupID == "" || visited[groupID] {
 		return false
 	}
-	groups, ok := vm.Org.Objects["Group"]
-	if !ok {
-		return false
-	}
-	_, group, ok := storage.LookupRecordByID(groups.Records, groupID)
+	group, ok := vm.sharingRecord("Group", groupID)
 	if !ok || group.System.IsDeleted {
 		return false
 	}
@@ -558,23 +525,7 @@ func (vm *VM) currentUserInSharingGroup(groupID storage.ID, userID string, visit
 		return false
 	}
 	visited[groupID] = true
-	members, ok := vm.Org.Objects["GroupMember"]
-	if !ok {
-		return false
-	}
-	for _, member := range members.Records {
-		if member.System.IsDeleted {
-			continue
-		}
-		memberGroup, ok := member.GetField("GroupId")
-		if !ok || !storage.IDsEqual(storage.ID(storageValueIDText(memberGroup)), groupID) {
-			continue
-		}
-		memberTarget, ok := member.GetField("UserOrGroupId")
-		if !ok {
-			continue
-		}
-		targetID := storage.ID(storageValueIDText(memberTarget))
+	for _, targetID := range vm.groupMembers().direct[storedRecordIDKey(groupID)] {
 		if storage.IDsEqual(targetID, storage.ID(userID)) || vm.currentUserInSharingGroup(targetID, userID, visited) {
 			return true
 		}
@@ -591,14 +542,10 @@ func (vm *VM) currentUserCanSeeUserThroughRoleHierarchy(sharedUserID storage.ID,
 	if currentRoleID == "" || sharedRoleID == "" {
 		return false
 	}
-	roles, ok := vm.Org.Objects["UserRole"]
-	if !ok {
-		return false
-	}
 	visited := make(map[storage.ID]bool)
 	for sharedRoleID != "" && !visited[sharedRoleID] {
 		visited[sharedRoleID] = true
-		_, role, ok := storage.LookupRecordByID(roles.Records, sharedRoleID)
+		role, ok := vm.sharingRecord("UserRole", sharedRoleID)
 		if !ok {
 			return false
 		}
@@ -614,37 +561,34 @@ func (vm *VM) currentUserCanSeeUserThroughRoleHierarchy(sharedUserID storage.ID,
 	return false
 }
 
+// A nested runAs can change the caller's role, including clearing it.
+// Use the execution snapshot only when storage omits the role entirely.
 func (vm *VM) currentUserRoleID(userID string) storage.ID {
 	if vm == nil {
 		return ""
+	}
+	if role, found := vm.userRole(userID); found {
+		return role
 	}
 	user := vm.executionUser
 	if vm.testContext != nil && vm.testContext.CurrentUser.Kind != "" {
 		user = vm.testContext.CurrentUser
 	}
-	if roleID := stringField(user, "UserRoleId"); roleID != "" {
-		return storage.ID(roleID)
-	}
-	return vm.storedUserRoleID(storage.ID(userID))
+	return storage.ID(stringField(user, "UserRoleId"))
 }
 
 func (vm *VM) storedUserRoleID(userID storage.ID) storage.ID {
+	role, _ := vm.userRole(string(userID))
+	return role
+}
+
+func (vm *VM) userRole(userID string) (storage.ID, bool) {
 	if vm == nil || vm.Org == nil || userID == "" {
-		return ""
+		return "", false
 	}
-	users, ok := vm.Org.Objects["User"]
-	if !ok {
-		return ""
-	}
-	_, stored, ok := storage.LookupRecordByID(users.Records, userID)
-	if !ok {
-		return ""
-	}
-	role, ok := stored.GetField("UserRoleId")
-	if !ok {
-		return ""
-	}
-	return storage.ID(storageValueIDText(role))
+	stored, found := vm.sharingRecord("User", storage.ID(userID))
+	role, present := stored.GetField("UserRoleId")
+	return storage.ID(storageValueIDText(role)), found && (present || stored.HasExplicitNull("UserRoleId"))
 }
 
 func (vm *VM) permissionSetAssignmentVisibleToUser(record storage.Record, userID string) bool {
@@ -654,11 +598,7 @@ func (vm *VM) permissionSetAssignmentVisibleToUser(record storage.Record, userID
 	if vm == nil || vm.Org == nil || record.ID == "" {
 		return false
 	}
-	state, ok := vm.Org.Objects["PermissionSetAssignment"]
-	if !ok {
-		return false
-	}
-	_, stored, ok := storage.LookupRecordByID(state.Records, record.ID)
+	stored, ok := vm.sharingRecord("PermissionSetAssignment", record.ID)
 	return ok && permissionSetAssignmentRecordVisibleToUser(stored, userID)
 }
 
@@ -678,11 +618,8 @@ func (vm *VM) currentUserContactAccountID() string {
 	if contactID == "" {
 		return ""
 	}
-	contacts, ok := vm.Org.Objects["Contact"]
-	if !ok {
-		return ""
-	}
-	contact, ok := contacts.Records[storage.ID(contactID)]
+	// NATIVE community_home_lookup/org.tsv:2-9.
+	contact, ok := vm.sharingRecord("Contact", storage.ID(contactID))
 	if !ok {
 		return ""
 	}
@@ -795,6 +732,15 @@ func (vm *VM) crewResourceRecordGrants() (read, edit bool) {
 }
 
 func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record, userID, operation string) bool {
+	if operation == "update" || operation == "upsert" {
+		_, edit, _ := vm.recordRights(objectName, record, userID, recordAccessRequest{update: true})
+		return edit
+	}
+	return vm.recordWritePolicy(objectName, record, userID, operation)
+}
+
+// Direct write checks. An Edit grant does not give delete or transfer.
+func (vm *VM) recordWritePolicy(objectName string, record storage.Record, userID, operation string) bool {
 	if vm == nil || userID == "" {
 		return true
 	}
@@ -816,6 +762,24 @@ func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record
 			return false
 		}
 		return vm.ownsExternally(canonical, record, userID)
+	}
+	// A detail has no owner of its own, so its masters decide who may write
+	// or delete it, as they decide who reads it. Saved code below API 50 keeps
+	// what it could do before.
+	// NATIVE user_record_access_detail/org.tsv:5 oaPrivE, 50.0 to 68.0
+	if operation != "transfer" && !vm.actingAsAutomatedProcess() && vm.recordsHaveNoOwner(objectName) {
+		if _, write, known := vm.controlledDetailAccess(objectName, record, userID); known && (write || vm.newRefusals()) {
+			return write
+		}
+	}
+	// NATIVE deployed_profile_object_access OvAcc and shipped_profile_access
+	// PfDml. A bookkeeping owner is not a sharing boundary on an ownerless
+	// catalog record. Explicit sharing models still apply.
+	if storage.PermissionableStandardObject(objectName) && !storage.IsOwnerBackedObject(objectName) && vm.projectPermissionsApply() {
+		model := vm.objectSharingModel(objectName)
+		if (operation == "update" && model == "") || (operation == "delete" && model == "ReadWrite") {
+			return true
+		}
 	}
 	if operation == "update" || operation == "upsert" {
 		if allowed, applicable := vm.junctionParentsReadable(objectName, record, userID); applicable {
@@ -850,13 +814,17 @@ func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record
 			if strings.EqualFold(model, "ReadWrite") || strings.EqualFold(model, "PublicReadWrite") {
 				return true
 			}
-			// Custom objects grant hierarchy access only when enabled for the object.
+			// NATIVE inherited_edit_dml. Private custom objects can also grant
+			// edits through the owner's role when hierarchy access is enabled.
+			if strings.EqualFold(model, "Private") && vm.currentUserHasHierarchyOwnerRead(canonical, record, userID) && vm.projectPermissionsApply() {
+				return true
+			}
 			hierarchyEnabled := !hasSuffixFold(canonical, "__c") || vm.Org.Objects[canonical].Definition.Metadata["gladeHierarchyAccess"] == "true"
 			if strings.EqualFold(model, "Read") && hierarchyEnabled && vm.currentUserCanSeeUserThroughRoleHierarchy(record.System.OwnerID, userID) {
 				return true
 			}
 		}
-		if vm.currentUserHasDirectCaseManualShare(objectName, record.ID, userID, true) || vm.internalGrant(objectName, record, userID) == recordEdit {
+		if vm.currentUserHasDirectCaseManualShare(objectName, record.ID, userID, true) {
 			return true
 		}
 	}
@@ -902,7 +870,7 @@ func (vm *VM) currentUserHasContactShareGrant(object string, record storage.Reco
 	}
 	account, ok := record.GetField("AccountId")
 	if !ok {
-		if _, stored, found := storage.LookupRecordByID(vm.Org.Objects["Contact"].Records, record.ID); found {
+		if stored, found := vm.sharingRecord("Contact", record.ID); found {
 			account, ok = stored.GetField("AccountId")
 		}
 	}
@@ -918,14 +886,12 @@ func (vm *VM) currentUserHasContactShareGrant(object string, record storage.Reco
 	if edit {
 		return false
 	}
-	for _, share := range vm.Org.Objects["ContactShare"].Records {
-		if share.System.IsDeleted {
-			continue
-		}
-		parent, _ := share.GetField("ContactId")
+	shares := vm.Org.Objects["ContactShare"].Records
+	for _, id := range vm.standardShareIDs("Contact", record.ID) {
+		share := shares[id]
 		target, _ := share.GetField("UserOrGroupId")
 		level, _ := share.GetField("ContactAccessLevel")
-		if !storage.IDsEqual(storage.ID(storageValueIDText(parent)), record.ID) || (!strings.EqualFold(level.String, "Read") && !strings.EqualFold(level.String, "Edit") && !strings.EqualFold(level.String, "All")) {
+		if !strings.EqualFold(level.String, "Read") && !strings.EqualFold(level.String, "Edit") && !strings.EqualFold(level.String, "All") {
 			continue
 		}
 		recipient := storage.ID(storageValueIDText(target))

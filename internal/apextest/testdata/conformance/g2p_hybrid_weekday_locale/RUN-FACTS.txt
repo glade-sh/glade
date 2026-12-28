@@ -1,0 +1,12 @@
+capture: g2p_hybrid_weekday_locale
+source: advisor/ops/v2/capture.sh (capture-v7), driven by synthetic cases written for ledger batch g2p-004; no corpus code
+shards: 5 capture runs (api groups 50-53, 54-57, 58-61, 62-65, 66-68), plus an earlier 4-api run for the j1/j2 shapes; each on its own fresh disposable scratch org; every org was deleted and the deletion verified
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+script: capture-v7 (phase mode: the probe classes and trigger deployed at each API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+routes: anonymous istest
+shapes: h1a-class h1a-future h1a-inline h1a-istest h1a-queueable h1a-trigger h1b-class h1b-inline h1b-istest h1b-trigger h1c-inline h1d-inline h1e-inline h2a-istest h2b-istest h2c-istest h2d-istest
+rows: 323
+residue: records created by the cases were found, deleted and verified after each run; async jobs, platform events, outbound mail, org settings and pre-existing records are not covered
+notes: a case line starts with the case key, then = or |; outputs longer than the native 4000-character message limit were split across several shapes (suffix a, b, c ...); record ids in outputs are masked or normalized by the replay test; one capture row that failed transiently (fetch failed) was omitted (g2p_json_owner_envelopes j3f-inline at 53.0); the gk-* rows record a native UnexpectedException ("Salesforce System Error") and are not replayed; row ids ending -istest ran as test classes under the project/ tree, other rows ran as anonymous bodies from anon/

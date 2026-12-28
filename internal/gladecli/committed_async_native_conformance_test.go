@@ -181,7 +181,24 @@ func TestExecCommittedCallbackFailureDoesNotStrandSibling(t *testing.T) {
 				return runExec(context.Background(), []string{"--project", root, "--db", db, "--json", source}, &bytes.Buffer{})
 			}
 			err := run(tc.submit + " System.enqueueJob(new SiblingQueue(false));")
-			if err == nil || !strings.Contains(err.Error(), "First callback failed") {
+			if tc.kind == "ScheduledApex" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := run(`
+                    System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'Sibling callback']);
+                    System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType='ScheduledApex' AND Status='Queued']);
+                `); err != nil {
+					t.Fatal(err)
+				}
+				requireSavedSchedule(t, root, db)
+				if err := run(`
+                    AsyncApexJob failed = [SELECT ExtendedStatus FROM AsyncApexJob WHERE JobType='ScheduledApex'];
+                    System.assert(failed.ExtendedStatus.contains('First callback failed'), failed.ExtendedStatus);
+                `); err != nil {
+					t.Fatal(err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "First callback failed") {
 				t.Fatalf("expected first callback failure, got %v", err)
 			}
 			if err := run(fmt.Sprintf(`

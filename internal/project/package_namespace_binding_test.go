@@ -33,3 +33,16 @@ func TestPackageNamespaceBinding(t *testing.T) {
 		}
 	}
 }
+
+func TestDeclaredPackageNamespaces(t *testing.T) {
+	inner := Project{ManagedPackageDependencies: []ManagedPackageDependency{{Namespace: "base", Status: "loaded"}, {Namespace: "Outer"}}}
+	p := Project{
+		Namespace:                  "own",
+		ManagedPackageDependencies: []ManagedPackageDependency{{Namespace: "outer", Status: "loaded", Project: &inner}, {Namespace: "nosrc", Status: DependencyStatusDeclared}, {}},
+		DependencyDiagnostics:      []DependencyDiagnostic{{Namespace: "gone"}},
+		PackageShims:               []PackageShim{{Namespace: "shim"}},
+	}
+	if got, want := p.DeclaredPackageNamespaces(), []string{"outer", "base", "nosrc", "gone", "shim"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q want %q", got, want)
+	}
+}

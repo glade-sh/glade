@@ -1,0 +1,5 @@
+Captured 2026-12-26 UTC on two 1-day Developer scratch orgs from campaign Dev Hubs, both deleted after the run.
+Each row is one LightningComponentBundle deployed alone (a control class deployed first); both orgs answered alike.
+files maps each file but the .js-meta.xml to its text; api is the bundle apiVersion. problem is the first
+componentFailures.problem as a JSON string. Each LWC1002 row had a second failure on the compiled .js module,
+"LWC1001: Unexpected compilation error: <file>.html (line:col): Unexpected token ...", which Glade does not report.

@@ -7,6 +7,16 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+// Apply deployed grants only to a named non-administrator principal.
+func (vm *VM) projectPermissionsApply() bool {
+	if vm.Org == nil || vm.Org.Objects["PermissionSet"].Definition.Metadata[storage.ProjectPermissionFiles] != "true" {
+		return false
+	}
+	user := vm.fieldPermissionPrincipal()
+	profile := vm.currentUserProfileName(user)
+	return profile != "" && profile != "System Administrator" && !automatedProcessPrincipal(user)
+}
+
 // Access under a profile comes from grants: the profile's own rows and the
 // assigned permission sets. An object no grant lists has no access, and an
 // optional custom field no grant lists has none even when its object does.
@@ -168,7 +178,9 @@ func (vm *VM) ungrantedCustomSettingDenied(user Value, profileSetID, objectName,
 		method == "isAccessible" && vm.customEntityGranted(user, objectName) {
 		return false
 	}
-	return method != "isAccessible" || !apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 54)
+	// NATIVE custom_setting_access SeHier and SeList. The legacy describe
+	// flag belongs to pre54SettingDescribeAccessible, not to the read grant.
+	return method != "isAccessible" || vm.projectPermissionsApply() || !apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 54)
 }
 
 // describesFieldsUnreadable reports an object whose every field, Id and the

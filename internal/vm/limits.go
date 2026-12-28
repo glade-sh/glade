@@ -89,6 +89,7 @@ type Limits struct {
 	heapPageReferenceUsed    bool
 	heapDescribeReads        *heapDescribeRead
 	heapQueryLoopUsed        bool
+	heapSampleLoopUsed       bool
 	heapPageContentReceiver  uint64
 	readCPUTimeMS            int // Set by Limits.getCpuTime() and Limits.getLimitCpuTime().
 	CPUTimeMS                int `json:"cpuTimeMs"`
@@ -544,6 +545,10 @@ func nativeCounterMessage(name string, used int) (string, bool) {
 		return fmt.Sprintf("Too many query rows: %d", used), true
 	case "dmlRows":
 		return fmt.Sprintf("Too many DML rows: %d", used), true
+	case "apexCursors":
+		return fmt.Sprintf("Too many cursors created: %d", used), true
+	case "apexPaginationCursors":
+		return fmt.Sprintf("Too many pagination cursors created: %d", used), true
 	case "queryLocatorRows":
 		return fmt.Sprintf("Too many query locator rows: %d", used), true
 	case "callouts":
@@ -596,20 +601,35 @@ func (vm *VM) limitValue(name string) (Value, bool) {
 	case "getLimitDMLRows":
 		return Int(int64(vm.limitCaps.DMLRows)), true
 	case "getHeapSize":
+		if test := vm.testExecutionEntry; test != nil {
+			test.heapSampleLocal = ""
+		}
 		entry := vm.inHeapSampleEntry()
 		if !entry {
 			vm.limits.heapOverwriteCount = maxTrackedHeapSamples + 1 // This read cannot be an entry-local overwrite.
 		}
-		vm.limits.HeapSize = vm.sampleHeapSize()
+		// A read can price a platform handle below its allocation size.
+		// Leave the last statement and its pending bound for enforcement.
+		reading := vm.sampleHeapSize()
 		if vm.heapSampleOperandBytes != 0 && (vm.tracksSavedTestHeapOperands() || vm.samplesAnonymousHeap()) {
-			vm.limits.HeapSize += vm.heapSampleOperandBytes
+			reading += vm.heapSampleOperandBytes
+		}
+		// NATIVE trigger_heap_calls_writes/org.tsv:690-697. An adjusted
+		// trigger drops the helper's operands, but the anonymous caller's
+		// Integer stays. Like the operands above, it affects readings only.
+		if n := vm.anonymousHeap.integerBytes; n != 0 && (vm.heapLoops.trigger != nil || vm.samplesAnonymousHeap()) {
+			reading += n
 		}
 		if vm.limits.heapSampleCount < maxTrackedHeapSamples+1 {
 			vm.limits.heapSampleCount++
 		}
 		vm.heapBoundProbed()
-		value := Int(int64(vm.limits.HeapSize))
-		if vm.limits.heapSampleCount <= maxTrackedHeapSamples && (entry || vm.samplesSavedTestOperandSizes()) {
+		value := Int(int64(reading))
+		if vm.heapLoops.trigger != nil {
+			// A reading can be copied into a list and outlive its frame.
+			// Its identity must survive saturation of the entry probe counter.
+			value.numericOrigin, value.optionalChecked = triggerReadingOrigin, new(bool)
+		} else if vm.limits.heapSampleCount <= maxTrackedHeapSamples && (entry || vm.samplesSavedTestOperandSizes()) {
 			value.numericOrigin = heapSampleOrigin + numericValueOrigin(vm.limits.heapSampleCount-1)
 		}
 		return value, true

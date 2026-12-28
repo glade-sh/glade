@@ -319,3 +319,26 @@ func TestListViewUpdatePreservesUnselectedMetadata(t *testing.T) {
 		t.Fatal("metadata namespace lost")
 	}
 }
+
+// A list view of a custom metadata type may show the standard columns that
+// every type has, such as IsProtected.
+func TestListViewColumnsOfCustomMetadataStandardFields(t *testing.T) {
+	root := t.TempDir()
+	objectPath := filepath.Join(root, "objects", "Sample__mdt", "Sample__mdt.object-meta.xml")
+	viewPath := filepath.Join(root, "objects", "Sample__mdt", "listViews", "All.listView-meta.xml")
+	if err := os.MkdirAll(filepath.Dir(viewPath), 0755); err != nil {
+		t.Fatal(err)
+	}
+	object := `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>Sample</label><pluralLabel>Samples</pluralLabel></CustomObject>`
+	if err := os.WriteFile(objectPath, []byte(object), 0644); err != nil {
+		t.Fatal(err)
+	}
+	view := `<ListView xmlns="http://soap.sforce.com/2006/04/metadata"><columns>MasterLabel</columns><columns>DeveloperName</columns><columns>IsProtected</columns><columns>Language</columns><columns>Label</columns><filterScope>Everything</filterScope><label>All</label></ListView>`
+	if err := os.WriteFile(viewPath, []byte(view), 0644); err != nil {
+		t.Fatal(err)
+	}
+	p := project.Project{Root: root, ObjectFiles: []string{objectPath}, ListViewFiles: []string{viewPath}}
+	if _, err := NewSourceMetadataFromProject(p); err != nil {
+		t.Fatalf("standard column rejected: %v", err)
+	}
+}

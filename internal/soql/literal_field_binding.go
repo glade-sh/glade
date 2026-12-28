@@ -78,7 +78,7 @@ func (b *literalFieldBinding) prepareOwner(org storage.OrgState, definition stor
 	_, system := canonicalSystemFieldName(field)
 	if !system && !strings.EqualFold(field, "TimeZoneSidKey") && !strings.EqualFold(field, "NamespacePrefix") {
 		reader.amount = scanRecordField{name: name, reference: declared.Type == storage.FieldID || declared.Type == storage.FieldReference}
-		if formulaName, ok := resolveSOQLFieldName(definition, org.Namespace, name); ok {
+		if formulaName, ok := storage.ResolveQueryFieldName(&org, definition, name); ok {
 			formula := definition.Fields[formulaName]
 			if formula.Type == storage.FieldSummary || strings.TrimSpace(formula.Formula) != "" {
 				reader.calculated = &formula
@@ -89,7 +89,7 @@ func (b *literalFieldBinding) prepareOwner(org storage.OrgState, definition stor
 	reader.class = classifyLiteralFields([]storage.Field{declared}, true)
 	if reader.class == currencyLiteral {
 		reader.currency = "CurrencyIsoCode"
-		if iso, ok := resolveSOQLFieldName(definition, org.Namespace, reader.currency); ok {
+		if iso, ok := storage.ResolveQueryFieldName(&org, definition, reader.currency); ok {
 			reader.currency = iso
 		}
 	}

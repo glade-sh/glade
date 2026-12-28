@@ -1,0 +1,26 @@
+id	route	file	api
+ViewScale	istest	ViewScale	50.0 62.0 67.0 68.0
+ViewIndex	istest	ViewIndex	50.0 62.0 67.0 68.0
+ViewMapPrefix	istest	ViewMapPrefix	50.0 62.0 67.0 68.0
+ViewListLong	istest	ViewListLong	50.0 62.0 67.0 68.0
+ViewEmptyCast	istest	ViewEmptyCast	50.0 62.0 67.0 68.0
+ViewMapId	istest	ViewMapId	50.0 62.0 67.0 68.0
+ViewSplit	istest	ViewSplit	50.0 62.0 67.0 68.0
+ViewControls	istest	ViewControls	50.0 62.0 67.0 68.0
+ViewStorage	istest	ViewStorage	50.0 62.0 67.0 68.0
+FromIntegerToInteger	istest	FromIntegerToInteger	50.0 62.0 67.0 68.0
+FromIntegerToLong	istest	FromIntegerToLong	50.0 62.0 67.0 68.0
+FromIntegerToDecimal	istest	FromIntegerToDecimal	50.0 62.0 67.0 68.0
+FromIntegerToDouble	istest	FromIntegerToDouble	50.0 62.0 67.0 68.0
+FromLongToInteger	istest	FromLongToInteger	50.0 62.0 67.0 68.0
+FromLongToLong	istest	FromLongToLong	50.0 62.0 67.0 68.0
+FromLongToDecimal	istest	FromLongToDecimal	50.0 62.0 67.0 68.0
+FromLongToDouble	istest	FromLongToDouble	50.0 62.0 67.0 68.0
+FromDecimalToInteger	istest	FromDecimalToInteger	50.0 62.0 67.0 68.0
+FromDecimalToLong	istest	FromDecimalToLong	50.0 62.0 67.0 68.0
+FromDecimalToDecimal	istest	FromDecimalToDecimal	50.0 62.0 67.0 68.0
+FromDecimalToDouble	istest	FromDecimalToDouble	50.0 62.0 67.0 68.0
+FromDoubleToInteger	istest	FromDoubleToInteger	50.0 62.0 67.0 68.0
+FromDoubleToLong	istest	FromDoubleToLong	50.0 62.0 67.0 68.0
+FromDoubleToDecimal	istest	FromDoubleToDecimal	50.0 62.0 67.0 68.0
+FromDoubleToDouble	istest	FromDoubleToDouble	50.0 62.0 67.0 68.0

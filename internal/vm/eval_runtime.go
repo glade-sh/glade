@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"reflect"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -47,13 +48,15 @@ func (vm *VM) evalExpression(expr ir.Expr, opts evalOptions, result *Result) (Va
 		strings.HasPrefix(expr.Callee, "__") && !vm.heapIncrementExpr(expr) && !heapTransparentIntrinsic(expr)) {
 		defer vm.suspendHeapAccount()()
 	}
-	if expr.Pos > 0 && expr.Kind == ir.ExprCall &&
-		!strings.HasPrefix(expr.Callee, "__field:") && !strings.HasPrefix(expr.Callee, "__safe_field:") {
-		// Name the call token for the frame the callee pushes. Arguments and
-		// receivers evaluate first and restore this value as they return.
-		previous := vm.callPos
+	trackCall := expr.Pos > 0 && expr.Kind == ir.ExprCall &&
+		!strings.HasPrefix(expr.Callee, "__field:") && !strings.HasPrefix(expr.Callee, "__safe_field:")
+	previous := vm.callPos
+	if trackCall {
+		// Arguments and receivers restore this position before the callee runs.
 		vm.callPos = expr.Pos
-		value, err := vm.evalExpr(expr, opts, result)
+	}
+	value, err := vm.evalExpr(expr, opts, result)
+	if trackCall {
 		if err != nil && vm.toolingExecuteAnonymous {
 			var fault *systemMethodFault
 			if errors.As(err, &fault) && fault.callLine == 0 {
@@ -61,22 +64,24 @@ func (vm *VM) evalExpression(expr ir.Expr, opts evalOptions, result *Result) (Va
 			}
 		}
 		vm.callPos = previous
-		if mutableCollectionKind(value.Kind) {
-			vm.adoptCollection(&value)
-		}
-		if value.Kind == ValueObject && value.datetimeWeekTerm == 0 && value.Type == "Datetime" {
-			value = vm.stampDatetimeWeekTerm(value)
-		}
-		return value, err
 	}
-	value, err := vm.evalExpr(expr, opts, result)
-	if mutableCollectionKind(value.Kind) {
-		vm.adoptCollection(&value)
-	}
-	if value.Kind == ValueObject && value.datetimeWeekTerm == 0 && value.Type == "Datetime" {
-		value = vm.stampDatetimeWeekTerm(value)
-	}
+	vm.stampExpression(&value, err)
 	return value, err
+}
+
+// Both tiers finish an expression here, before its caller can discard the
+// result. Only a successful result establishes a platform library load.
+func (vm *VM) stampExpression(v *Value, err error) {
+	if mutableCollectionKind(v.Kind) {
+		vm.adoptCollection(v)
+	} else if v.Kind == ValueObject {
+		if vm.heapMaySample && err == nil {
+			vm.observeHeapResult(*v)
+		}
+		if v.datetimeWeekTerm == 0 && v.Type == "Datetime" {
+			*v = vm.stampDatetimeWeekTerm(*v)
+		}
+	}
 }
 
 // stampDatetimeWeekTerm records the construction-time locale term in a Datetime
@@ -92,7 +97,11 @@ func (vm *VM) stampDatetimeWeekTerm(value Value) Value {
 func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, error) {
 	switch expr.Kind {
 	case ir.ExprLiteral:
-		return parseLiteral(expr.Value)
+		value, err := parseLiteral(expr.Value)
+		if vm.heapMaySample {
+			value = sourceLiteral(value)
+		}
+		return value, err
 	case ir.ExprVariable:
 		return vm.lookup(expr.Name)
 	case ir.ExprUnary:
@@ -121,6 +130,9 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			}
 			return vm.evalInstanceOfChecked(left, expr.Right.Name)
 		}
+		if left.Kind == ValueNull && expr.Value == compoundMark && expr.Left.Kind == ir.ExprVariable && strings.IndexByte(expr.Left.Name, '.') > 0 && isNullInteger(left) {
+			return Null, newNullDereferenceError("compound assignment")
+		}
 		// Native Boolean operators dereference the left operand before
 		// deciding whether to evaluate the right operand.
 		if (expr.Operator == "&&" || expr.Operator == "||") && left.Kind == ValueNull {
@@ -138,19 +150,36 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		// Short-circuit operators consume their left operand before the right
 		// side executes. Eager operators still hold it when the right side samples.
 		var pending int
-		if expr.Operator != "&&" && expr.Operator != "||" && expr.Right.Kind != ir.ExprLiteral {
+		if vm.heapMaySample && expr.Operator != "&&" && expr.Operator != "||" && expr.Right.Kind != ir.ExprLiteral {
 			pending = vm.savedHelperOperandBytes(left)
+			// NATIVE heap_sample_values/org.tsv:332-335. Integer addition
+			// in the entry holds one slot across a direct reading.
+			if expr.Operator == "+" && expr.Value != compoundMark && left.Kind == ValueInt && !isLongIntValue(left) &&
+				(expr.Left.Kind == ir.ExprLiteral || expr.Left.Kind == ir.ExprVariable && !strings.Contains(expr.Left.Name, ".")) &&
+				expr.Right.Kind == ir.ExprCall && vm.directHeapReading(expr.Right) &&
+				vm.inHeapSampleEntry() && vm.samplesSavedTestOperandSizes() && vm.limitCaps.nativeDefaults {
+				pending = heapSlotSize
+			}
 		}
 		held := len(vm.heapPending)
-		if expr.Operator == "+" && left.Kind == ValueString && expr.Right.Kind != ir.ExprLiteral {
-			vm.holdHeapOperand(left, 0)
+		if vm.heapMaySample && expr.Operator == "+" && left.Kind == ValueString && expr.Right.Kind != ir.ExprLiteral {
+			if vm.anonymousEntry && vm.inTopLevelAnonymousSource() && vm.limitCaps.nativeDefaults {
+				// A call on the right suspends this concatenation.
+				vm.heapPending = append(vm.heapPending, heapDepartedValue{value: left})
+			} else {
+				vm.holdHeapOperand(left, 0)
+			}
 		}
 		right, err := vm.evalExpression(*expr.Right, evalOptions{heapOperandBytes: pending}, result)
 		vm.heapPending = vm.heapPending[:held]
 		if err != nil {
 			return Null, err
 		}
-		return vm.evalBinary(expr.Operator, left, right, result)
+		value, err := vm.evalBinary(expr.Operator, left, right, result)
+		if vm.heapMaySample && literalJoin(&expr) {
+			value = sourceLiteral(value)
+		}
+		return value, err
 	case ir.ExprCall:
 		if expr.Left != nil && expr.Left.Kind == ir.ExprCall && strings.HasSuffix(expr.Left.Callee, ".getDescribe") {
 			if value, handled, err := vm.evalFieldDescribeScalarChain(&expr, result); handled {
@@ -163,8 +192,10 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		if value, handled, err := vm.evalLocalListCall(expr, result); handled {
 			return value, err
 		}
-		if value, handled, err := vm.evalCompoundOnce(&expr, result); handled {
-			return value, err
+		if expr.Operator == "[]=" && expr.Left != nil && len(expr.Args) == 2 &&
+			(expressionsAct(expr.Args, vm.isLocal) || expressionActs(expr.Left, vm.isLocal)) {
+			value, err := vm.evalIndexedWrite(&expr, result)
+			return vm.assignedView(&expr, value), err
 		}
 		if strings.HasPrefix(expr.Callee, "__assign:") {
 			if len(expr.Args) != 1 {
@@ -178,25 +209,32 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			if err := vm.assign(target, value); err != nil {
 				return Null, err
 			}
-			return value, nil
+			return vm.assignedView(&expr, value), nil
 		}
-		if strings.HasPrefix(expr.Callee, "__assignField:") {
+		if field, ok := strings.CutPrefix(expr.Callee, "__assignField:"); ok {
 			if expr.Left == nil || len(expr.Args) != 1 {
 				return Null, fmt.Errorf("field assignment expression requires receiver and value")
 			}
-			receiver, err := vm.eval(*expr.Left, result)
+			if op, right := compoundAssignment(&expr.Args[0]); right != nil {
+				root, path := incrementFieldPath(expr.Args[0].Left)
+				base, err := vm.eval(*root, result)
+				if err != nil {
+					return Null, err
+				}
+				return vm.updateField(base, path, op, func() (Value, error) { return vm.eval(*right, result) }, result)
+			}
+			value, err := vm.eval(expr.Args[0], result)
 			if err != nil {
 				return Null, err
 			}
-			field := strings.TrimPrefix(expr.Callee, "__assignField:")
-			value, err := vm.eval(expr.Args[0], result)
+			receiver, err := vm.eval(*expr.Left, result)
 			if err != nil {
 				return Null, err
 			}
 			if err := vm.assignPath(receiver, []string{field}, value); err != nil {
 				return Null, err
 			}
-			return value, nil
+			return vm.assignedView(&expr, value), nil
 		}
 		if strings.HasPrefix(expr.Callee, "__prefix:") || strings.HasPrefix(expr.Callee, "__postfix:") {
 			return vm.evalIncrementExpression(expr, opts.incrementResult, result)
@@ -235,7 +273,8 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			if err != nil {
 				return Null, err
 			}
-			return vm.typedNullTernaryResult(expr, selected, other, value), nil
+			value = vm.typedNullTernaryResult(expr, selected, other, value)
+			return vm.conditionalNumber(&expr, value), nil
 		}
 		if expr.Callee == "__coalesce" {
 			if len(expr.Args) != 2 {
@@ -247,12 +286,16 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			}
 			emptyInlineQuery := expr.Args[0].Kind == ir.ExprSOQL && left.Kind == ValueList && len(left.Coll.GetList()) == 0
 			if left.Kind != ValueNull && !emptyInlineQuery {
-				return left, nil
+				return vm.conditionalNumber(&expr, left), nil
 			}
 			if vm.coverage != nil {
 				vm.coverOperand(expr.Args[1].StartPos)
 			}
-			return vm.eval(expr.Args[1], result)
+			right, err := vm.eval(expr.Args[1], result)
+			if err != nil {
+				return Null, err
+			}
+			return vm.conditionalNumber(&expr, right), nil
 		}
 		if expr.Callee == "__mapEntry" {
 			if len(expr.Args) != 2 {
@@ -350,15 +393,46 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			return value, err
 		}
 		var receiver Value
-		hasReceiver := expr.Left != nil
 		receiverResolved := false
+		var errorTarget *addErrorTarget
+		named := "" // the whole name of a call whose receiver was read by name
+		readOnce := false
+		written := expr.Callee
+		dotted := expr.Left == nil && strings.IndexByte(written, '.') > 0
+		if dotted {
+			written = vm.boundCallee(written, len(expr.Args))
+		}
+		var first *receiverByName
+		callReceiver := func() {
+			named = written
+			expr.Left = &ir.Expr{Kind: ir.ExprVariable, Name: first.name, Pos: expr.Pos, TokenPos: expr.TokenPos}
+			expr.Callee = named[len(first.name)+1:]
+			receiver, receiverResolved = first.value, true
+		}
+		if dotted && len(expr.Args) != 0 && !strings.Contains(written, ":") {
+			var err error
+			if hasSuffixFold(written, ".addError") {
+				if errorTarget, err = vm.addErrorTarget(written); err != nil {
+					return Null, err
+				}
+			}
+			if errorTarget == nil {
+				if first, err = vm.receiverBeforeArguments(written, expr.Args); err != nil {
+					return Null, err
+				}
+			}
+			if first != nil && first.getter {
+				callReceiver()
+			}
+		}
+		hasReceiver := expr.Left != nil
 		fieldAddError := ""
 		fieldAddErrorReceiver := ""
 		callee := expr.Callee
 		queryLocatorCallee := ""
 		if !hasReceiver {
-			callee = vm.boundCallee(callee)
-		} else {
+			callee = written
+		} else if named == "" {
 			if receiverName := exprReceiverName(*expr.Left); receiverName != "" {
 				member := strings.TrimPrefix(expr.Callee, "__safe_call:")
 				staticCallee := receiverName + "." + member
@@ -379,15 +453,35 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 				}
 			}
 		}
-		if hasReceiver && !receiverResolved && strings.EqualFold(callee, "addError") && expr.Left.Kind == ir.ExprCall && expr.Left.Left != nil && strings.HasPrefix(expr.Left.Callee, "__field:") {
+		accessorRuns := vm.accessorRuns
+		if hasReceiver && !receiverResolved && strings.EqualFold(callee, "addError") && expr.Left.Kind == ir.ExprCall && expr.Left.Left != nil &&
+			(strings.HasPrefix(expr.Left.Callee, "__field:") || strings.HasPrefix(expr.Left.Callee, "__safe_field:") && expr.Left.Left.Kind != ir.ExprSOQL) {
 			var err error
 			receiver, err = vm.eval(*expr.Left.Left, result)
 			if err != nil {
 				return Null, err
 			}
 			receiverResolved = true
-			fieldAddError = strings.TrimPrefix(expr.Left.Callee, "__field:")
-			fieldAddErrorReceiver = exprReceiverName(*expr.Left.Left)
+			field, safe := strings.CutPrefix(expr.Left.Callee, "__safe_field:")
+			if safe && receiver.Kind == ValueNull {
+				return safeNavigationNull(), nil
+			}
+			field = strings.TrimPrefix(field, "__field:")
+			if receiver.Kind == ValueObject && !vm.isFieldErrorRecord(receiver) {
+				// Read the method receiver before the message.
+				errorTarget, err = vm.recordOnHolder(receiver, field)
+				if err != nil {
+					return Null, err
+				}
+			} else if safe && receiver.Kind != ValueObject {
+				receiver, err = vm.lookupPath(receiver, []string{field})
+				if err != nil {
+					return Null, err
+				}
+			} else {
+				fieldAddError = field
+				fieldAddErrorReceiver = exprReceiverName(*expr.Left.Left)
+			}
 		}
 		if hasReceiver && !receiverResolved {
 			var err error
@@ -410,6 +504,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 				}
 			}
 		}
+		getter := vm.accessorRuns != accessorRuns || first != nil && first.getter
 		if hasReceiver && expr.Operator == "[]" && receiver.Kind == ValueMap {
 			receiverType := receiver.Static
 			if receiverType == "" {
@@ -428,7 +523,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 					}
 				}
 				callee = strings.TrimPrefix(callee, "__safe_call:")
-			} else if isSafeNavigationNull(receiver) {
+			} else if named == "" && isSafeNavigationNull(receiver) {
 				return receiver, nil
 			}
 		}
@@ -440,6 +535,16 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		}
 		inlineQueryLocator := queryLocatorCallee != "" && vm.shouldUseBuiltinStaticPrecedence(queryLocatorCallee, callee) && len(expr.Args) > 0 && expr.Args[0].Kind == ir.ExprSOQL
 		boundSeeds := vm.hb.seeds
+		// An argument can change the list that is the receiver, or give the
+		// variable that names it another one.
+		changing := first != nil && first.getter
+		if hasReceiver && first == nil && errorTarget == nil && len(expr.Args) != 0 {
+			changing = vm.expressionsRun(expr.Args)
+			if changing && mutableCollectionKind(receiver.Kind) {
+				vm.markRootCollectionRefsEscaped(receiver)
+			}
+		}
+		changes := vm.collectionMutationSeq
 		args := make([]Value, 0, len(expr.Args))
 		var literal *heapMapLiteral
 		if len(expr.Args) != 0 && expr.Args[0].Callee == "__mapEntry" && strings.HasPrefix(callee, "newlit:") &&
@@ -448,11 +553,19 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			vm.heapMapLiteral = literal
 			defer func() { vm.heapMapLiteral = literal.outer }()
 		}
-		var pending int
+		var pending, anonymousIntegers int
 		held := len(vm.heapPending)
-		collection := strings.HasPrefix(callee, "newlit:") && literal == nil && len(expr.Args) != 0
+		collection := vm.heapMaySample && strings.HasPrefix(callee, "newlit:") && literal == nil && len(expr.Args) != 0
 		if collection {
 			vm.holdHeapOperand(Null, heapHandleSize)
+			// NATIVE async_callback_heap/org.tsv:309-316,432-436,536-540
+			// and instance/org.tsv. Entry frames already hold this handle
+			// in heapPending. A saved helper has its own operand stack.
+			if entry := vm.testExecutionEntry; entry != nil && entry.heapClass != "" &&
+				len(vm.callStack) > entry.depth && vm.tracksSavedTestHeapOperands() &&
+				collectionBase(strings.TrimPrefix(callee, "newlit:")) == "List" && vm.sourceReadsHeap(vm.currentSource) {
+				pending = heapHandleSize
+			}
 		}
 		for i, arg := range expr.Args {
 			value := String(arg.Value)
@@ -465,19 +578,27 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			}
 			if err != nil {
 				vm.heapPending = vm.heapPending[:held]
+				if dotted && first == nil && errorTarget == nil {
+					err = vm.failureOnTheWay(written, len(expr.Args), err)
+				}
 				return Null, err
 			}
-			args = append(args, plainNull(value))
-			if i+1 < len(expr.Args) && opts.mapEntryOwner == nil && literal == nil {
-				if collection {
-					vm.holdHeapOperand(value, heapSlotSize)
-				} else {
-					vm.holdHeapOperand(value, 0)
-				}
+			if vm.currentMethod.isTrigger && !collection && literal == nil {
+				vm.triggerArgument(args, arg)
 			}
-			// Collection literal elements are accounted for by the literal itself.
-			if i+1 < len(expr.Args) && opts.mapEntryOwner == nil && !strings.HasPrefix(callee, "newlit:") {
-				pending += vm.savedHelperOperandBytes(value)
+			args = append(args, plainNull(value))
+			if vm.heapMaySample {
+				if vm.anonymousEntry && arg.Kind == ir.ExprLiteral && value.Kind == ValueInt && !isLongIntValue(value) {
+					anonymousIntegers += heapIntegerSize
+				}
+				if i+1 < len(expr.Args) && opts.mapEntryOwner == nil && literal == nil {
+					if collection {
+						vm.holdHeapOperand(value, heapSlotSize)
+					} else {
+						vm.holdHeapOperand(value, 0)
+						pending += vm.savedHelperOperandBytes(value)
+					}
+				}
 			}
 			if literal != nil {
 				literal.entries = args
@@ -486,6 +607,13 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		vm.heapPending = vm.heapPending[:held]
 		if len(args) != 0 {
 			vm.callSite = callSite{args: expr.Args, first: &args[0]}
+			// NATIVE async_callback_heap/anonymous.tsv:6-13,24-25,42-43
+			// and heap_anonymous_classes/org.tsv:162-166. The anonymous
+			// caller keeps Integer literals until the call returns.
+			if anonymousIntegers != 0 && !collection && literal == nil && vm.inTopLevelAnonymousSource() && vm.samplesAnonymousHeap() {
+				vm.anonymousHeap.integerBytes += anonymousIntegers
+				defer func() { vm.anonymousHeap.integerBytes -= anonymousIntegers }()
+			}
 		}
 		var namedArgs map[string]Value
 		if len(expr.NamedArgs) != 0 {
@@ -500,6 +628,24 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			namedArgs[arg.Name] = plainNull(value)
 			namedArgOrder = append(namedArgOrder, arg.Name)
 		}
+		if errorTarget != nil {
+			behindName := !hasReceiver || exprReceiverName(*expr.Left.Left) != ""
+			if errorTarget.getter && (!behindName || slices.ContainsFunc(expr.Args, func(arg ir.Expr) bool { return vm.mayRunApex(&arg) })) {
+				// The message can give the property another record, and the
+				// setter would put this one back. Behind an index or a call
+				// no setter ran before.
+				errorTarget.name, errorTarget.holder = "", nil
+			}
+			return vm.callAddError(errorTarget, args, result)
+		}
+		if first != nil && !first.getter && vm.replaced(first.name, first.value, true) {
+			callReceiver()
+			readOnce = true // Never store the old receiver over its replacement.
+			hasReceiver, changing, callee = true, true, expr.Callee
+		}
+		if changing {
+			receiver = vm.upToDate(receiver, changes)
+		}
 		// Evaluate arguments (including heap samples) in the caller's window.
 		// Opaque host dispatch can mutate backing storage without slot writes.
 		if (vm.heapAccount != nil || vm.limits.heapSampleCount != 0 && vm.heapWindow) && !vm.heapObservedCall(callee, receiver, args) {
@@ -513,8 +659,19 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		if section != nil {
 			defer vm.closeHeapSection(section)
 		}
+		if named != "" {
+			vm.markRootCollectionRefsEscaped(args...)
+		}
 		if hasReceiver {
 			receiverName := exprReceiverName(*expr.Left)
+			if readOnce {
+				receiverName = ""
+			}
+			if changing && fieldAddError != "" {
+				fieldAddErrorReceiver = vm.nameAfter(fieldAddErrorReceiver, receiver, getter)
+			} else if changing {
+				receiverName = vm.nameAfter(receiverName, receiver, getter)
+			}
 			if fieldAddError != "" {
 				value, handled, err := vm.callSObjectFieldValueAddError(&receiver, fieldAddError, args)
 				if handled || err != nil {
@@ -551,11 +708,14 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 				// performs its mutation, but its explicit-method Void result is
 				// not the value of the assignment. Operands were evaluated once.
 				if handled && err == nil && expr.Operator == "[]=" && receiver.Kind == ValueList && len(args) == 2 {
-					return receiver.Coll.GetList()[int(args[0].Int)], nil
+					return indexedAssignmentResult(receiver, args), nil
 				}
 				return value, err
 			}
-			return Null, unsupportedCallError(expr.Callee)
+			if named == "" {
+				return Null, unsupportedCallError(expr.Callee)
+			}
+			callee = named
 		}
 		if queryLocatorCallee != "" {
 			callee = queryLocatorCallee
@@ -686,7 +846,7 @@ func (vm *VM) evalLocalListCall(expr ir.Expr, result *Result) (Value, bool, erro
 	}
 	value, _, err := vm.callListValueMember(receiverName, receiver, method, args, result)
 	if err == nil && expr.Operator == "[]=" {
-		return receiver.Coll.GetList()[int(args[0].Int)], true, nil
+		return indexedAssignmentResult(receiver, args), true, nil
 	}
 	return value, true, err
 }
@@ -755,7 +915,7 @@ func (vm *VM) hasRuntimeReceiver(name string) bool {
 			}
 		}
 		if vm.currentClass != "" {
-			if _, _, ok := vm.lookupStaticField(vm.currentClass, name); ok {
+			if _, owner, ok := vm.lookupStaticField(vm.currentClass, name); ok && !vm.typeBeforeInheritedStatic(name, owner, true) {
 				return true
 			}
 		}
@@ -783,6 +943,11 @@ func (vm *VM) evalForAssignment(name string, expr ir.Expr, result *Result) (Valu
 }
 
 func (vm *VM) evalBinary(op string, left, right Value, result *Result) (Value, error) {
+	if vm.activeTrigger != nil && (left.Kind == ValueObject || right.Kind == ValueObject) {
+		if err := vm.triggerComparisonFault(op, left, right); err != nil {
+			return Null, err
+		}
+	}
 	if value, handled, err := numericSlotBinary(op, left, right); handled {
 		return value, err
 	}
@@ -905,24 +1070,31 @@ func (vm *VM) apexEquals(left, right Value, result *Result) (bool, error) {
 		return vm.apexStringEqualFold(left.Text, right.Text), nil
 	}
 	if left.Kind == ValueList && right.Kind == ValueList {
-		// An equals() of the program can change the lists. The comparison goes on
-		// with the elements it began with.
-		lefts, rights := left.Coll.GetList(), right.Coll.GetList()
-		if len(lefts) != len(rights) {
+		if len(left.Coll.GetList()) != len(right.Coll.GetList()) {
 			return false, nil
 		}
 		if valueScaleDiffers(left, right) {
 			return false, nil
 		}
-		for i := range lefts {
-			if listElementValuesEqual(lefts[i], rights[i], make(map[[2]uint64]bool)) {
+		// equals can change either backing. The left list drives the next read.
+		// NATIVE collection_edits/org.tsv:22-33 and release_review_rows/org.tsv:30-31
+		for i := 0; i < len(left.Coll.GetList()); i++ {
+			rights := right.Coll.GetList()
+			if i >= len(rights) {
+				return false, listCallbackIndexError(i, len(rights))
+			}
+			a, b := left.Coll.GetList()[i], rights[i]
+			if listElementValuesEqual(a, b, make(map[[2]uint64]bool)) {
 				continue
 			}
-			if isNumeric(lefts[i]) && isNumeric(rights[i]) {
+			if isNumeric(a) && isNumeric(b) {
 				return false, nil
 			}
-			equal, err := vm.membersEqual(left, right, lefts[i], rights[i], func() (bool, error) {
-				return vm.apexCollectionElementEquals(lefts[i], rights[i], result)
+			equal, err := vm.membersEqual(left, right, a, b, func() (bool, error) {
+				if b.Kind == ValueNull {
+					return vm.listElementEqualsNull(a, b, result)
+				}
+				return vm.apexCollectionElementEquals(a, b, result)
 			})
 			if err != nil || !equal {
 				return equal, err
@@ -937,19 +1109,32 @@ func (vm *VM) apexEquals(left, right Value, result *Result) (bool, error) {
 		return vm.apexMapsEqual(left, right, result, true)
 	}
 
-	if left.Kind != ValueObject || platformScalarObject(left.Type) || left.Type == "Type" {
+	if left.Kind != ValueObject || platformScalarObject(left.Type) || strings.EqualFold(left.Type, "Type") {
 		return left.Equal(right), nil
 	}
 	if equal, ok, err := vm.apexPlatformValueEquals(left, right, result); ok || err != nil {
 		return equal, err
 	}
-	method, ok, ambiguous := vm.resolveInstanceMethodForArgs(left.Type, "equals", []Value{right})
+	method, ok, ambiguous := vm.equalityMethod(left, right)
 	if ambiguous {
 		return false, vm.ambiguousOverloadError(left.Type+".equals", []Value{right})
 	}
 	if !ok || strings.EqualFold(method.ClassName, "Object") {
 		return left.Equal(right), nil
 	}
+	return vm.callElementEquals(method, left, right, result)
+}
+
+// A list calls the left element's equals(Object) for an initial or replaced null.
+// NATIVE collection_member_identity/org.tsv:18-29 and collection_edits/org.tsv:22-25
+func (vm *VM) listElementEqualsNull(left, right Value, result *Result) (bool, error) {
+	if method, ok := vm.equalsUserObjectDeclaration(left); ok && strings.EqualFold(method.ReturnType, "Boolean") {
+		return vm.callElementEquals(method, left, right, result)
+	}
+	return left.Kind == ValueNull, nil
+}
+
+func (vm *VM) callElementEquals(method Method, left, right Value, result *Result) (bool, error) {
 	// What the method compares is a comparison of its own.
 	comparing := vm.comparing
 	vm.comparing = nil
@@ -1050,8 +1235,14 @@ func incrementPlatformFault(cause int32) error {
 
 // incrementFieldPath splits l[0].a.b into its root l[0] and the path a, b.
 func incrementFieldPath(target *ir.Expr) (*ir.Expr, []string) {
+	return fieldWritePath(target, true)
+}
+
+// Grouping limits the part read twice for a write. A consumed increment
+// selects its fault from the full path, including grouped fields.
+func fieldWritePath(target *ir.Expr, group bool) (*ir.Expr, []string) {
 	var path []string
-	for target.Kind == ir.ExprCall && target.Left != nil && strings.HasPrefix(target.Callee, "__field:") {
+	for target.Kind == ir.ExprCall && target.Left != nil && (!group || target.Value != groupedField) && strings.HasPrefix(target.Callee, "__field:") {
 		path = append(splitFieldPath(strings.TrimPrefix(target.Callee, "__field:")), path...)
 		target = target.Left
 	}
@@ -1061,7 +1252,7 @@ func incrementFieldPath(target *ir.Expr) (*ir.Expr, []string) {
 func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultMode, result *Result) (Value, error) {
 	target := expr.Left
 	if target != nil && strings.HasPrefix(target.Callee, "__field:") && target.Left != nil {
-		root, path := incrementFieldPath(target)
+		root, path := fieldWritePath(target, mode == incrementResultDiscarded)
 		first, err := vm.eval(*root, result)
 		if err != nil {
 			return Null, err
@@ -1093,6 +1284,12 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 			}
 			return vm.consumedReceiverFieldIncrement(expr.Callee, field, receiver)
 		}
+		if len(path) > 1 {
+			// The names before the field are read again for the write.
+			if receiver, err = vm.lookupPath(first, path[:len(path)-1]); err != nil {
+				return Null, err
+			}
+		}
 		if err := vm.assignPath(receiver, []string{field}, next); err != nil {
 			return Null, err
 		}
@@ -1113,12 +1310,9 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 		if err != nil {
 			return Null, err
 		}
-		if receiver.Kind != ValueList || index.Kind != ValueInt {
-			return Null, fmt.Errorf("%s requires List integer index target", expr.Callee)
-		}
-		i := int(index.Int)
-		if i < 0 || i >= len(receiver.Coll.GetList()) {
-			return Null, listIndexException(i)
+		i, err := incrementedElement(expr.Callee, receiver, index)
+		if err != nil {
+			return Null, err
 		}
 		current := receiver.Coll.GetList()[i]
 		operator := "+"
@@ -1142,7 +1336,7 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 		return Null, fmt.Errorf("%s requires assignable variable target", expr.Callee)
 	}
 	receiverName := target.Left.Name
-	receiver, err := vm.lookup(receiverName)
+	receiver, err := vm.eval(*target.Left, result)
 	if err != nil {
 		return Null, err
 	}
@@ -1150,12 +1344,9 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 	if err != nil {
 		return Null, err
 	}
-	if receiver.Kind != ValueList || index.Kind != ValueInt {
-		return Null, fmt.Errorf("%s requires List integer index target", expr.Callee)
-	}
-	i := int(index.Int)
-	if i < 0 || i >= len(receiver.Coll.GetList()) {
-		return Null, listIndexException(i)
+	i, err := incrementedElement(expr.Callee, receiver, index)
+	if err != nil {
+		return Null, err
 	}
 	current := receiver.Coll.GetList()[i]
 	operator := "+"
@@ -1177,6 +1368,25 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 		return current, nil
 	}
 	return next, nil
+}
+
+// incrementedElement is the position of the element that ++ or -- changes.
+//
+// NATIVE IncT.none IncT.nullIndex IncT.outOfBounds internal/apextest/testdata/conformance/increment_of_a_list_element/org.tsv istest 50.0, 62.0, 67.0, 68.0
+func incrementedElement(callee string, list, index Value) (int, error) {
+	switch {
+	case list.Kind == ValueNull:
+		return 0, newNullDereferenceError("list element")
+	case list.Kind == ValueList && index.Kind == ValueNull:
+		return 0, newExceptionError("System.ListException", "Null list index")
+	case list.Kind != ValueList || index.Kind != ValueInt:
+		return 0, fmt.Errorf("%s requires List integer index target", callee)
+	}
+	i := int(index.Int)
+	if i < 0 || i >= len(list.Coll.GetList()) {
+		return 0, listIndexException(i)
+	}
+	return i, nil
 }
 
 // Map numeric values retain Integer/Decimal type identity and Decimal scale.
@@ -1226,7 +1436,7 @@ func (vm *VM) apexSetsEqual(left, right Value, result *Result) (bool, error) {
 			if err != nil {
 				return false, err
 			}
-			if !current.tracked || current.key != stored.key {
+			if !current.tracked || !stored.is(current.key) {
 				return false, nil
 			}
 		}
@@ -1240,6 +1450,16 @@ func (vm *VM) apexSetsEqual(left, right Value, result *Result) (bool, error) {
 	return true, nil
 }
 
+// Equality only reads the order. Other callers of orderedValueMapKeys may
+// rearrange the returned keys, so they still need their own slice.
+func mapEqualityKeys(value Value) []string {
+	order := value.Coll.GetMapOrder()
+	if len(order) == len(value.Coll.GetMap()) {
+		return order
+	}
+	return orderedValueMapKeys(value)
+}
+
 // Map storage slots disambiguate hash collisions; equality compares the actual
 // stored keys. String values keep exact collection equality; the operator
 // retains its existing fallback for other value kinds.
@@ -1247,7 +1467,8 @@ func (vm *VM) apexMapsEqual(left, right Value, result *Result, operator bool) (b
 	if right.Kind != ValueMap || len(left.Coll.GetMap()) != len(right.Coll.GetMap()) {
 		return false, nil
 	}
-	for raw, leftValue := range left.Coll.GetMap() {
+	for _, raw := range mapEqualityKeys(left) {
+		leftValue := left.Coll.GetMap()[raw]
 		key, err := vm.resolvedMapLookupKey(right, mapStoredKey(left, raw))
 		if err != nil {
 			return false, err
@@ -1306,8 +1527,8 @@ func (vm *VM) evalFieldDescribeScalarChain(expr *ir.Expr, result *Result) (Value
 		return Null, false, nil
 	}
 	token, local := vm.Globals[name]
-	if !local || !isSObjectFieldTokenType(vm.VarTypes[name]) || token.Kind != ValueObject || token.Type != "Schema.SObjectField" ||
-		token.Runtime != "" || (token.Static != "" && token.Static != token.Type) || token.classInstance || token.projectClass || isStubProxy(token) {
+	if !local || !isSObjectFieldTokenType(vm.VarTypes[name]) || token.Kind != ValueObject || !strings.EqualFold(token.Type, "Schema.SObjectField") ||
+		token.Runtime != "" || (token.Static != "" && !strings.EqualFold(token.Static, token.Type)) || token.classInstance || token.projectClass || isStubProxy(token) {
 		return Null, false, nil
 	}
 	if _, builtin := canonicalBuiltinStaticCall(inner.Callee); builtin || normalizeStaticCallCasing(inner.Callee) != inner.Callee {
@@ -1349,8 +1570,8 @@ func (vm *VM) evalSObjectDescribeScalarChain(expr *ir.Expr, result *Result) (Val
 		return Null, false, nil
 	}
 	token, local := vm.Globals[name]
-	if !local || (vm.VarTypes[name] != "Schema.SObjectType" && vm.VarTypes[name] != "SObjectType") || token.Kind != ValueObject || token.Type != "Schema.SObjectType" ||
-		token.Runtime != "" || (token.Static != "" && token.Static != token.Type) || token.classInstance || token.projectClass || isStubProxy(token) {
+	if !local || (!strings.EqualFold(vm.VarTypes[name], "Schema.SObjectType") && !strings.EqualFold(vm.VarTypes[name], "SObjectType")) || token.Kind != ValueObject || !strings.EqualFold(token.Type, "Schema.SObjectType") ||
+		token.Runtime != "" || (token.Static != "" && !strings.EqualFold(token.Static, token.Type)) || token.classInstance || token.projectClass || isStubProxy(token) {
 		return Null, false, nil
 	}
 	if _, builtin := canonicalBuiltinStaticCall(inner.Callee); builtin || normalizeStaticCallCasing(inner.Callee) != inner.Callee {
@@ -1602,4 +1823,8 @@ func (vm *VM) caseCasers() *caseCasers {
 		}
 	}
 	return vm.casers
+}
+
+func literalJoin(expr *ir.Expr) bool {
+	return expr.Operator == "+" && expr.Left.Kind == ir.ExprLiteral && expr.Right.Kind == ir.ExprLiteral && strings.HasPrefix(expr.Left.Value, "'") && strings.HasPrefix(expr.Right.Value, "'")
 }

@@ -1,0 +1,5 @@
+mix	istest	BxMixTest
+sum	istest	BxSumTest
+ups	istest	BxUpsTest
+contact	istest	BxContactTest
+one	istest	BxOneTest

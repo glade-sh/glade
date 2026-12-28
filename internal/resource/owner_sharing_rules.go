@@ -86,6 +86,7 @@ func ApplyProjectOwnerSharingRules(org *storage.OrgState, p project.Project) err
 		criteria []storage.CriteriaSharingRule
 	}
 	staged := make(map[string]*stagedRules)
+	var targets []storage.SharingRuleTarget
 	requireGroup := func(path, groupName string) error {
 		if !declaredGroups[groupName] {
 			return fmt.Errorf("load owner sharing metadata %s: group %s is not declared", path, groupName)
@@ -114,11 +115,17 @@ func ApplyProjectOwnerSharingRules(org *storage.OrgState, p project.Project) err
 		if len(source.Rules) != 0 && (!ok || object.Definition.SharingModel != "Private") {
 			return fmt.Errorf("load owner sharing metadata %s: a Private object is required", path)
 		}
-		if len(source.Rules) != 0 && !strings.HasSuffix(name, "__c") {
+		standard := storage.StandardOwnerRules(name)
+		if len(source.Rules) != 0 && !standard && !strings.HasSuffix(name, "__c") {
 			return fmt.Errorf("load owner sharing metadata %s: a Private custom object is required", path)
 		}
 		if _, duplicate := staged[name]; duplicate {
 			return fmt.Errorf("load owner sharing metadata %s: duplicate object rule source is not supported", path)
+		}
+		targets = append(targets, sharingRuleTargets(name, data)...)
+		// Standard shares are projected from live owners and groups by the VM.
+		if standard {
+			source.Rules = nil
 		}
 		rules := &stagedRules{}
 		seen := make(map[string]bool)
@@ -161,6 +168,7 @@ func ApplyProjectOwnerSharingRules(org *storage.OrgState, p project.Project) err
 			staged[name] = rules
 		}
 	}
+	org.Metadata.SharingRules = targets
 	for name, rules := range staged {
 		object := org.Objects[name]
 		object.Definition = object.Definition.Clone()
@@ -232,6 +240,7 @@ func RefreshProjectOwnerSharingRules(org *storage.OrgState, p project.Project) e
 	staged := *org
 	staged.Objects = maps.Clone(org.Objects)
 	staged.IDSequences = maps.Clone(org.IDSequences)
+	staged.Metadata.SharingRules = nil
 	for name, object := range staged.Objects {
 		if len(object.Definition.OwnerSharingRules) == 0 && len(object.Definition.CriteriaSharingRules) == 0 {
 			continue
@@ -259,7 +268,7 @@ func RefreshProjectOwnerSharingRules(org *storage.OrgState, p project.Project) e
 				supportedGroups = append(supportedGroups, path)
 			}
 		}
-		if err := ApplyProjectGroups(&staged, project.Project{GroupFiles: supportedGroups}); err != nil {
+		if err := applyProjectGroups(&staged, project.Project{GroupFiles: supportedGroups}, true); err != nil {
 			return err
 		}
 		if err := ApplyProjectOwnerSharingRules(&staged, p); err != nil {

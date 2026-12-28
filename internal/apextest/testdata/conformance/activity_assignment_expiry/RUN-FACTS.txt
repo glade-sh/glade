@@ -1,0 +1,10 @@
+Two Developer scratch orgs, capture-v7, API 50.0, 62.0, 67.0 and 68.0.
+Runs started at 2026-12-27T00:52:04Z and 2026-12-27T00:53:37Z.
+Both runs returned identical rows. Both orgs were deleted and verified gone.
+The deployed class versions were read back. Assertions report the outcomes.
+
+A Minimum Access user has a direct set, a group with both sets, or neither.
+The mixed case pairs an expired task grant with a current event grant.
+API 50.0 rejects setting ExpirationDate. The flags report read, create,
+update and delete. USER_MODE insert, update and delete must all succeed
+to report ok.

@@ -28,9 +28,13 @@ func (vm *VM) controlledDetailAccessAt(objectName string, record storage.Record,
 	}
 	canonical, _ := vm.resolveObjectName(objectName)
 	// A query can project the master field out of its result.
-	if stored, found := vm.findOrgRecord(canonical, record.ID); found {
+	if stored, found := vm.sharingRecord(canonical, record.ID); found {
 		record = stored
 	}
+	return vm.detailMasterAccess(canonical, record, userID, depth)
+}
+
+func (vm *VM) detailMasterAccess(canonical string, record storage.Record, userID string, depth int) (read, write, ok bool) {
 	read, write = true, true
 	for name, field := range vm.Org.Objects[canonical].Definition.Fields {
 		if !field.MasterDetail {
@@ -47,7 +51,7 @@ func (vm *VM) controlledDetailAccessAt(objectName string, record storage.Record,
 		if !found {
 			return false, false, false
 		}
-		_, parent, found := storage.LookupRecordByID(vm.Org.Objects[master].Records, storage.ID(storageValueIDText(key)))
+		parent, found := vm.sharingRecord(master, storage.ID(storageValueIDText(key)))
 		if !found || parent.System.IsDeleted {
 			return false, false, false
 		}
@@ -74,38 +78,92 @@ func (vm *VM) masterAccess(master string, parent storage.Record, userID string, 
 		}
 		defer func() { pass.masters[key] = masterAccessAnswer{read, write, ok} }()
 	}
-	if vm.recordsHaveNoOwner(master) {
-		// A master that is itself a detail follows its own masters. When their
-		// access is not known, neither is that of the details below.
-		if read, write, ok = vm.controlledDetailAccessAt(master, parent, userID, depth); !ok {
-			return false, false, false
+	return vm.recordRights(master, parent, userID, recordAccessRequest{edit: true, depth: depth})
+}
+
+type recordAccessRequest struct {
+	// A query needs only read access. A reference may need both rights.
+	update         bool // DML only needs the edit decision.
+	access         bool // UserRecordAccess ignores query-only restrictions.
+	edit           bool
+	depth          int
+	allowFileLinks bool
+	links          *contentDocumentLinkLookup
+}
+
+// recordRights decides record sharing, independent of object and field grants.
+// A grant that we cannot evaluate leaves known false, so a reference check
+// cannot turn an unknown answer into a new refusal.
+func (vm *VM) recordRights(object string, row storage.Record, userID string, request recordAccessRequest) (read, edit, known bool) {
+	var all bool
+	if request.update {
+		edit = vm.recordWritePolicy(object, row, userID, "update")
+	} else {
+		if hasSuffixFold(object, "__share") && vm.shareTableFollowsParent() {
+			if name, parent, ok := vm.generatedShareParentRecord(object, row); ok {
+				return vm.masterAccess(name, parent, userID, request.depth+1)
+			}
 		}
-		read = read || vm.userModeUnrestrictedObject(master, userID)
-		return read, read && (write || vm.currentUserWritesEveryRecord(master)), true
+		if vm.guestUserReadsOnlySelf(object) {
+			return storage.IDsEqual(row.ID, storage.ID(userID)), false, true
+		}
+		if canonical, ok := vm.resolveObjectName(object); ok {
+			object = canonical
+			if reader := vm.externalReaderOf(object, userID); reader.covered {
+				level, known := vm.externalLevel(reader, object, row, userID)
+				read = level >= recordRead && (request.edit || request.access || !vm.externalQueryHides(object, row, userID))
+				if known {
+					return read, level >= recordEdit, true
+				}
+				return read || reader.all >= recordRead || vm.declaredModelHasPublicRead(object, vm.Org.Objects[object].Definition) || vm.earlierRecordVisible(object, row, userID), false, false
+			}
+		}
+		if !request.edit && vm.publicLeadReadOutsidePartnerPolicy(object, row, userID) {
+			return true, false, true
+		}
+		all = vm.userModeUnrestrictedObject(object, userID)
+		if all && !request.edit {
+			return true, false, true
+		}
+		if vm.recordsHaveNoOwner(object) {
+			if read, edit, known = vm.controlledDetailAccessAt(object, row, userID, request.depth); known {
+				read = read || all
+				return read, read && (edit || vm.currentUserWritesEveryRecord(object)), true
+			}
+			// Missing or unsupported relationships retain the existing read policy.
+			if !all {
+				if allowed, applies := vm.junctionParentsReadable(object, row, userID); applies {
+					return allowed, false, false
+				}
+			}
+			return all || vm.userModeRestrictedRecordVisible(object, row, userID, request.allowFileLinks, request.links), false, false
+		}
+		read = all || vm.userModeRestrictedRecordVisible(object, row, userID, request.allowFileLinks, request.links)
 	}
-	if read, write, ok = vm.externalRecordAccess(master, parent, userID); ok {
-		return read, write, true
+	if request.update && !edit || !request.update && (!read || request.edit) {
+		level := vm.internalGrant(object, row, userID, request.update)
+		read, edit = read || level >= recordRead, edit || level >= recordEdit
 	}
-	if _, external, known := vm.externalUserSharingModel(master); external || !known {
-		return false, false, false
+	if request.update {
+		return read, edit, true
 	}
-	if parent.System.OwnerID == "" && !vm.userModeUnrestrictedObject(master, userID) {
-		// Salesforce always has an owner here; who reads the details of a
-		// private master without one is not known.
-		return false, false, false
+	if !request.edit {
+		return read, false, true
 	}
-	read = vm.userModeRecordVisible(master, parent, userID)
-	write = vm.currentUserCanWriteRecord(master, parent, userID, "update")
-	write = write || vm.currentUserAboveCustomOwner(master, parent, userID) ||
-		master == "Account" && vm.accountShareAccessLevel(parent.ID, userID, "AccountAccessLevel", true) == "Edit"
-	if !read || !write {
-		level, known := vm.furtherGrant(master, parent, userID)
-		read, write = read || level >= recordRead, write || level >= recordEdit
-		if !known && !(read && write) {
-			return false, false, false
+	if _, external, supported := vm.externalUserSharingModel(object); external || !supported || row.System.OwnerID == "" && !all {
+		return read, false, false
+	}
+	edit = edit || vm.recordWritePolicy(object, row, userID, "update") ||
+		vm.currentUserAboveCustomOwner(object, row, userID) ||
+		object == "Account" && vm.accountShareAccessLevel(row.ID, userID, "AccountAccessLevel", true) == "Edit"
+	if !read || !edit {
+		level, followed := vm.furtherGrant(object, row, userID)
+		read, edit = read || level >= recordRead, edit || level >= recordEdit
+		if !followed && !(read && edit) {
+			return read, false, false
 		}
 	}
-	return read, read && write, true
+	return read, read && edit, true
 }
 
 // externalUserSharingModel is the sharing model that an external user meets on

@@ -4,12 +4,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 type RemoteObjectSchema map[string][]string
@@ -39,6 +41,14 @@ type RemoteObjectCRUDRequest struct {
 	IDs        []string
 	ViewState  string
 	CSRF       string
+}
+
+func (req RemoteObjectCRUDRequest) Writes() bool {
+	switch strings.ToLower(strings.TrimSpace(req.Operation)) {
+	case "create", "update", "delete", "del":
+		return true
+	}
+	return false
 }
 
 type RemoteObjectCRUDResult struct {
@@ -87,6 +97,44 @@ func BuildRemoteObjectsDescriptor(root *MarkupNode, schema RemoteObjectSchema) (
 }
 
 func DispatchRemoteObjectCRUD(org *storage.OrgState, descriptor RemoteObjectsDescriptor, req RemoteObjectCRUDRequest) RemoteObjectCRUDResult {
+	return RemoteObjectData{Org: org, Engine: func() RemoteObjectEngine {
+		return &dml.RequestEngine{Engine: dml.NewEngine(org)}
+	}}.Dispatch(descriptor, req)
+}
+
+// RemoteObjectEngine saves the records of a page.
+type RemoteObjectEngine interface {
+	Insert([]storage.Record) []dml.Result
+	Update([]storage.Record) []dml.Result
+	Delete([]storage.Record) []dml.Result
+}
+
+// RemoteObjectData binds the page's read and write permissions together.
+type RemoteObjectData struct {
+	Org    *storage.OrgState
+	Access *vm.DataAccess
+	Engine func() RemoteObjectEngine
+}
+
+func (d RemoteObjectData) readable(descriptor RemoteObjectsDescriptor) RemoteObjectsDescriptor {
+	if d.Access == nil {
+		return descriptor
+	}
+	out := RemoteObjectsDescriptor{Namespace: descriptor.Namespace}
+	for _, model := range descriptor.Models {
+		name, ok := storage.ResolveObjectName(*d.Org, model.Name)
+		if !ok || !d.Access.Object(name, "isAccessible") {
+			continue
+		}
+		model.Fields = slices.DeleteFunc(slices.Clone(model.Fields), func(f RemoteObjectFieldDescriptor) bool { return !d.Access.ReadField(name, f.Name) })
+		out.Models = append(out.Models, model)
+	}
+	return out
+}
+
+func (d RemoteObjectData) Dispatch(descriptor RemoteObjectsDescriptor, req RemoteObjectCRUDRequest) RemoteObjectCRUDResult {
+	org := d.Org
+	descriptor = d.readable(descriptor)
 	operation := strings.ToLower(strings.TrimSpace(req.Operation))
 	model, ok := remoteObjectModel(descriptor, req.ObjectName)
 	if !ok {
@@ -108,17 +156,23 @@ func DispatchRemoteObjectCRUD(org *storage.OrgState, descriptor RemoteObjectsDes
 		return remoteObjectFailure(err.Error(), "INVALID_FIELD", nil)
 	}
 
+	if req.Writes() && d.Engine == nil {
+		return remoteObjectFailure("A checked save is required", "INSUFFICIENT_ACCESS", nil)
+	}
 	switch operation {
 	case "create":
 		record := storage.Record{Object: objectName, Fields: fields, ExplicitNulls: explicitNulls}
-		engine := dml.NewEngine(org)
+		engine := d.Engine()
 		result := engine.Insert([]storage.Record{record})[0]
 		if !result.Success {
 			return remoteObjectDMLFailure(result)
 		}
 		return RemoteObjectCRUDResult{Success: true, IDs: []string{string(result.ID)}}
 	case "retrieve":
-		records, err := remoteObjectRetrieve(*org, objectName, model, req.IDs)
+		records, err := remoteObjectRetrieve(d.Access, *org, objectName, model, req.IDs)
+		if d.Access != nil && len(req.IDs) > 0 && len(records) == 0 {
+			return remoteObjectFailure("The requested resource does not exist", "NOT_FOUND", nil)
+		}
 		if err != nil {
 			return remoteObjectFailure(err.Error(), "NOT_FOUND", nil)
 		}
@@ -127,7 +181,7 @@ func DispatchRemoteObjectCRUD(org *storage.OrgState, descriptor RemoteObjectsDes
 		if unsupported := unsupportedRemoteObjectQueryCriteria(req.Criteria); len(unsupported) > 0 {
 			return remoteObjectFailure(fmt.Sprintf("remote object query criteria only supports Id or ids locally; unsupported criteria: %s", strings.Join(unsupported, ", ")), "UNSUPPORTED_FEATURE", unsupported)
 		}
-		records, err := remoteObjectQuery(*org, objectName, model, remoteObjectQueryIDs(req))
+		records, err := remoteObjectQuery(d.Access, *org, objectName, model, remoteObjectQueryIDs(req))
 		if err != nil {
 			return remoteObjectFailure(err.Error(), "NOT_FOUND", nil)
 		}
@@ -138,7 +192,7 @@ func DispatchRemoteObjectCRUD(org *storage.OrgState, descriptor RemoteObjectsDes
 			return remoteObjectFailure("remote object update requires an Id", "MISSING_ARGUMENT", []string{"Id"})
 		}
 		record := storage.Record{ID: storage.ID(ids[0]), Object: objectName, Fields: fields, ExplicitNulls: explicitNulls}
-		engine := dml.NewEngine(org)
+		engine := d.Engine()
 		result := engine.Update([]storage.Record{record})[0]
 		if !result.Success {
 			return remoteObjectDMLFailure(result)
@@ -150,7 +204,7 @@ func DispatchRemoteObjectCRUD(org *storage.OrgState, descriptor RemoteObjectsDes
 			return remoteObjectFailure("remote object delete requires an Id", "MISSING_ARGUMENT", []string{"Id"})
 		}
 		record := storage.Record{ID: storage.ID(ids[0]), Object: objectName}
-		engine := dml.NewEngine(org)
+		engine := d.Engine()
 		result := engine.Delete([]storage.Record{record})[0]
 		if !result.Success {
 			return remoteObjectDMLFailure(result)
@@ -295,6 +349,9 @@ func renderApexRemoteObjects(node *MarkupNode, ctx *RenderContext) (string, erro
 		return "", err
 	}
 	if ctx != nil && ctx.VM != nil && ctx.VM.Org != nil {
+		if ctx.remoteAccess != nil {
+			descriptor = RemoteObjectData{Org: ctx.VM.Org, Access: ctx.remoteAccess()}.readable(descriptor)
+		}
 		for i := range descriptor.Models {
 			if name, ok := storage.ResolveObjectName(*ctx.VM.Org, descriptor.Models[i].Name); ok {
 				descriptor.Models[i].idPrefix = strings.TrimSpace(ctx.VM.Org.Objects[name].Definition.KeyPrefix)
@@ -498,7 +555,7 @@ func unsupportedRemoteObjectQueryCriteria(criteria map[string]any) []string {
 	return unsupported
 }
 
-func remoteObjectRetrieve(org storage.OrgState, objectName string, model RemoteObjectModelDescriptor, ids []string) ([]map[string]any, error) {
+func remoteObjectRetrieve(a *vm.DataAccess, org storage.OrgState, objectName string, model RemoteObjectModelDescriptor, ids []string) ([]map[string]any, error) {
 	object, ok := org.Objects[objectName]
 	if !ok {
 		return nil, fmt.Errorf("unknown remote object %s", objectName)
@@ -510,7 +567,7 @@ func remoteObjectRetrieve(org storage.OrgState, objectName string, model RemoteO
 			continue
 		}
 		_, record, ok := storage.LookupRecordByID(object.Records, id)
-		if !ok || record.System.IsDeleted {
+		if !ok || record.System.IsDeleted || a != nil && !a.Visible(objectName, record) {
 			continue
 		}
 		row := map[string]any{"Id": string(record.ID)}
@@ -526,9 +583,9 @@ func remoteObjectRetrieve(org storage.OrgState, objectName string, model RemoteO
 	return out, nil
 }
 
-func remoteObjectQuery(org storage.OrgState, objectName string, model RemoteObjectModelDescriptor, ids []string) ([]map[string]any, error) {
+func remoteObjectQuery(a *vm.DataAccess, org storage.OrgState, objectName string, model RemoteObjectModelDescriptor, ids []string) ([]map[string]any, error) {
 	if len(ids) > 0 {
-		return remoteObjectRetrieve(org, objectName, model, ids)
+		return remoteObjectRetrieve(a, org, objectName, model, ids)
 	}
 	object, ok := org.Objects[objectName]
 	if !ok {
@@ -542,7 +599,7 @@ func remoteObjectQuery(org storage.OrgState, objectName string, model RemoteObje
 		recordIDs = append(recordIDs, string(id))
 	}
 	sort.Strings(recordIDs)
-	return remoteObjectRetrieve(org, objectName, model, recordIDs)
+	return remoteObjectRetrieve(a, org, objectName, model, recordIDs)
 }
 
 func remoteObjectDescribe(model RemoteObjectModelDescriptor) *RemoteObjectDescribeResult {

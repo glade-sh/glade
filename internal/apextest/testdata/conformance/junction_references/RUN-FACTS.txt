@@ -1,0 +1,18 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-27T02:07:49Z, 2026-12-27T02:11:16Z
+Observed outcomes: org.tsv
+
+Two Developer scratch orgs, both deleted and verified gone.
+Saved tests, capture-v7. The driver read back deployed class versions.
+The two runs agree. Intentional assertions carry the observations.
+
+Use OwnerLab, objects, permissions, groups, queues and roles from
+owner_rules_more/project with the force-app files here overlaid. No sharing
+rules. The actor owns both masters and one of three lookup targets. The
+lookup is omitted, unchanged, changed to a second hidden target, cleared,
+set to the visible target, changed from visible to hidden or filled from
+blank with a hidden target. Two extra upserts use hidden and visible
+targets. Each method reports target visibility, partial save results and
+the count of rows actually saved with the new name.

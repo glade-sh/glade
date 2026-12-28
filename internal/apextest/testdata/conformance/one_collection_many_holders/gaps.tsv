@@ -1,3 +1,0 @@
-id	line	apis	native	glade
-HolIteratorLiveT.run		45.0 50.0 62.0 67.0 68.0	System.FinalException: Cannot modify a collection while it is being iterated.	RuntimeError: System.FinalException: Cannot modify a collection while it is being iterated.
-HolSetIterable		45.0 50.0	refused	class saved

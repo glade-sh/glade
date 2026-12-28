@@ -1,0 +1,15 @@
+issuer	source	api	status	done	rows
+50.0	query	51.0	200	true	221
+50.0	queryAll	51.0	200	true	221
+55.0	query	50.0	200	true	221
+55.0	queryAll	50.0	200	true	221
+56.0	query	50.0	200	true	221
+56.0	queryAll	50.0	200	true	221
+62.0	query	61.0	200	true	221
+62.0	queryAll	61.0	200	true	221
+67.0	query	65.0	200	true	221
+67.0	queryAll	65.0	200	true	221
+68.0	query	64.0	200	true	221
+68.0	queryAll	64.0	200	true	221
+68.0	query	61.0	200	true	221
+68.0	queryAll	61.0	200	true	221

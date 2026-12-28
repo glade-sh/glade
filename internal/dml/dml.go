@@ -3,6 +3,7 @@ package dml
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -21,7 +22,11 @@ type Engine struct {
 	// SourceAPIVersion is the executing Apex version when the engine has an
 	// Apex caller. Other callers use the org's API version.
 	SourceAPIVersion string
-	Org              *storage.OrgState
+	// EarlierRefusalsOnly is set for Apex saved before API 50, which keeps
+	// the 0.5.4 answer where a new refusal has no row there. REST, Bulk and
+	// other callers that are no Apex class leave it unset.
+	EarlierRefusalsOnly bool
+	Org                 *storage.OrgState
 	// SkipEmailAddressValidation disables EmailMessage address-format checks for
 	// host-generated messages (Messaging.sendEmail); direct DML keeps them.
 	SkipEmailAddressValidation bool
@@ -63,10 +68,16 @@ type Engine struct {
 	ChangeCheckpoint func() func()
 	// DeleteSideEffectCheckpoint captures host effects for rollback of a rejected delete row.
 	DeleteSideEffectCheckpoint func() func()
+	// BeginFlowAttempt opens a save that the engine may take back and run again.
+	// The first function keeps, or takes back, its charges, events, log and
+	// static variables. The second reports false if it cannot be taken back, so
+	// that it must not go on.
+	BeginFlowAttempt func() (end func(keep bool), stands func() bool)
+	heldSource       storage.ID // The record whose interview holds a create.
 	// SnapshotSideEffects saves host effects that must be restored with a full org snapshot.
 	SnapshotSideEffects func() func()
-	// FlowCriteriaDML saves the ordered matches of an Update or Delete Records element.
-	FlowCriteriaDML func(string, []storage.Record, Options) ([]Result, error)
+	// FlowDML submits the ordered records of one save element to Apex.
+	FlowDML func(string, []storage.Record, Options) ([]Result, error)
 	// BeginFlowRecordUpdate supplies the target's before-update trigger and a
 	// checkpoint for host effects, including jobs submitted by nested automation.
 	BeginFlowRecordUpdate func(object string) (FlowBeforeUpdateTrigger, func())
@@ -88,15 +99,24 @@ type Engine struct {
 	ProcessActionFailure func(error) string
 	// CapturedMixedAfterSaveErrorSuffix supplies route-specific Salesforce detail.
 	CapturedMixedAfterSaveErrorSuffix func() string
+	// The host owns the governor window and creates a queue only on demand.
+	FlowHost interface {
+		ChargeFlowQuery() error
+		NewFlowPathEnqueuer() func(string, storage.FlowRule, storage.FlowPath, storage.ID)
+	}
+	flowQueries map[flowQueryKey]bool
+	// flowElement is the data element that saves now. flowStatements counts the
+	// rows in the last statement of each.
+	flowElement    flowQueryKey
+	heldCreates    *flowSaveCohort // The before-delete cohort of a create that can wait.
+	flowStatements map[flowQueryKey]int
+	batchable      map[flowGraphKey]map[string]bool
+	// FlowEmailBeforeInsert runs Apex before-insert triggers on a logged message.
+	FlowEmailBeforeInsert func([]storage.Record) ([]Result, error)
 	// FlowEmailAfterInsert runs Apex after-insert triggers on a logged message.
 	FlowEmailAfterInsert func(storage.Record) ([]Result, error)
-	// InvocableFlowRecordCreator routes scalar Create Records through
-	// the caller's Apex trigger orchestration. Other engines use insertOne.
+	// Process Builder can collect individual writes into a cohort.
 	InvocableFlowRecordCreator func(storage.Record) (Result, error)
-	// InvocableFlowRecordsCreator saves a record collection's Create Records
-	// with one Apex DML insert. Without it each row saves on its own.
-	InvocableFlowRecordsCreator func([]storage.Record) ([]Result, error)
-	// InvocableFlowRecordUpdater preserves Apex trigger re-entry for Flow DML.
 	InvocableFlowRecordUpdater func(storage.Record) (Result, error)
 	// InvocableFlow marks an Invocable.Action interview over unsaved caller
 	// records. Its AddItem text form appends "; item" and its decisions read
@@ -107,6 +127,7 @@ type Engine struct {
 	DeferAutomation    bool
 	PriorRecords       map[storage.ID]storage.Record
 	IsolationJournal   *storage.IsolationJournal
+	saveAttempt        *SaveAttempt
 	RecordCreations    *RecordCreations
 	LookupHistoryScope *storage.LookupHistoryScope
 
@@ -167,12 +188,15 @@ type Engine struct {
 	flowSourceUpdates *[]FlowSourceUpdate
 	// flowSourceBase is the depth of flowSourceRecords when the collection began.
 	flowSourceBase int
-	// flowCreates collects the batchable Create Records rows of the running
-	// save's after-save Flow interviews; flowCreateRule is the rule of the
-	// running interview when its creates may join that batch.
-	flowCreates          *[]FlowCreateRow
+	workflowTasks  *[]FlowCreateRow
+	// workflowTaskOnly reports the last workflow pass as tasks alone.
+	workflowTaskOnly bool
+	// flowBatch collects writes of the running save's interviews.
+	flowBatch            *flowWriteBatch
 	flowCreateRule       *storage.FlowRule
 	flowCreateNames      map[string]bool
+	summaryBatch         *summaryBatch
+	automationTotals     []automationTotal
 	summaryOrder         []string
 	summaryScan          func(string, int) // Number of rows visited by a roll-up scan.
 	summaryUpdates       map[string]SummaryUpdate
@@ -186,7 +210,9 @@ type Engine struct {
 	summaryLandedFields  map[string][]string
 	summaryChanged       map[string][]string
 	summaryLandedAbove   map[string]bool
+	summaryCarried       map[summaryContribution]storage.SummaryChange
 	summaryObjects       map[string]int
+	summarySource        string
 	automationRoll       map[string]bool
 	uniqueBatch          *uniqueBatchContext
 	assignmentBatch      map[string]int
@@ -212,6 +238,7 @@ type Engine struct {
 // invoker can build the typed @InvocableMethod input without mutating Flow
 // state.
 type FlowActionContext struct {
+	frame             *flowFrame
 	Records           map[string]storage.Record
 	Collections       map[string][]storage.Record
 	PriorCollections  map[string]bool
@@ -239,6 +266,7 @@ type FlowActionRequest struct {
 // interview. The engine reuses the same Flow frame and Apex-action path as
 // record-triggered flows.
 type FlowInterviewInput struct {
+	apex FlowApexObjects
 	// WithSharing supplies the caller context for DefaultMode record lookups.
 	WithSharing bool
 	// InterviewStart marks an interview that Apex started with
@@ -269,7 +297,7 @@ type SummaryRelationCache struct {
 	mu             sync.RWMutex
 	entries        map[string][]summaryRelation
 	candidatesOnce sync.Once
-	candidates     []summaryRelation
+	candidates     map[string][]summaryRelation
 }
 
 func NewSummaryRelationCache() *SummaryRelationCache {
@@ -297,9 +325,13 @@ func (c *SummaryRelationCache) store(childObjectName string, relations []summary
 
 type Options struct {
 	// A criteria write opens a new Apex save inside the running flow.
-	parentFlowDepth int
-	flowSource      storage.ID
-	nestedFlowBatch bool
+	parentFlowDepth     int
+	flowSources         map[storage.ID]bool
+	flowBatchOffset     *int
+	nestedFlowBatch     bool
+	independentFlowRows bool
+	flowRecordAccess    bool
+	flowStatementPaid   bool
 	// Starting at source API 60 an immediate scalar insert does not
 	// consume a DML statement or row. Work performed by triggers still does.
 	UnmeteredImmediateInsert bool
@@ -317,6 +349,9 @@ type Options struct {
 	ApexLoadData bool
 	// ValidateSparseObjectPermissions applies the saved-test permission-set insert checks.
 	ValidateSparseObjectPermissions bool
+	// ApexKeepsPartnerActivation marks a save from Apex, whose explicit false
+	// IsPartner does not deactivate a partner account. No other route has a row.
+	ApexKeepsPartnerActivation bool
 	// Version of the Apex code issuing the DML operation.
 	ApexSourceAPIVersion string
 	// ApexUserMode includes both explicit user mode and the source API default.
@@ -460,6 +495,8 @@ type SummaryUpdate struct {
 	causes map[storage.ID]summaryCause
 	// changed names the roll-ups that had another value at some time.
 	changed []string
+	// from names the child objects of a delete or undelete, including cascades.
+	from []string
 }
 
 // Changed reports whether the statement gave a roll-up of the parent another value.
@@ -499,16 +536,9 @@ type Result struct {
 	RefusedByParent bool `json:"-"`
 	// A late validation failure can require replaying a partial Apex trigger batch.
 	RetryPartialTriggers bool `json:"-"`
-}
-
-type rollbackPoint struct {
-	restoreChanges func()
-	enabled        bool
-	journal        bool
-	mark           storage.IsolationMark
-	restoreOrg     func()
-	sequences      map[string]uint64
-	creations      int
+	// RowDeleted marks an update of a row that is itself deleted. An update
+	// refused for a deleted record it refers to is not marked.
+	RowDeleted bool `json:"-"`
 }
 
 type Error struct {
@@ -528,6 +558,7 @@ type deleteRelation struct {
 }
 
 type deleteContext struct {
+	flowDone           map[storage.ID]bool
 	restrictedByParent map[string][]deleteRelation
 	cascadeByParent    map[string][]deleteRelation
 	setNullByParent    map[string][]deleteRelation
@@ -540,6 +571,8 @@ type deleteContext struct {
 }
 
 type summaryRelation struct {
+	// inputs are the child fields read by the amount and the filter.
+	inputs       []string
 	parentObject string
 	parentField  string
 	field        storage.Field
@@ -575,6 +608,23 @@ func NewEngine(org *storage.OrgState) Engine {
 	return engine
 }
 
+// Default-mode lookups inherit Apex sharing from API 62 for either
+// the caller or the Flow. Record starts enter in system mode.
+func (e *Engine) flowStart(input FlowInterviewInput, mode, api string) flowStartContext {
+	mode = strings.TrimSpace(mode)
+	hosted := input.InterviewStart || e.InvocableFlow || e.recordTriggeredFlow > 0
+	sharing := flowLookupSharing{
+		visible: e.SharingRecordVisible,
+		enforced: e.SharingRecordVisible != nil && input.WithSharing &&
+			(apexversion.AtLeast(e.ApexSourceVersion, 62) || apexversion.AtLeast(api, 62)),
+	}
+	return flowStartContext{
+		interviewStart: hosted,
+		userMode:       strings.EqualFold(mode, "UserMode"),
+		lookupSharing:  sharing.forMode(mode),
+	}
+}
+
 // RunAutolaunchedFlow executes an autolaunched Flow from an Apex interview in
 // the current transaction. It deliberately shares the record-triggered Flow
 // step interpreter so assignments, collection inputs, and Apex actions keep
@@ -600,17 +650,9 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 	frame := newFlowFrame()
 	frame.autolaunched = true
 	frame.apexInterview = true
+	frame.apex = input.apex
 	frame.apiVersion = rule.APIVersion
-	frame.interviewStart = input.InterviewStart
-	mode := strings.TrimSpace(rule.RunInMode)
-	frame.userMode = strings.EqualFold(mode, "UserMode")
-	// Default-mode lookups inherit Apex sharing from API 62 for either
-	// the caller or the Flow. Explicit modes decide their own policy.
-	frame.lookupSharing = flowLookupSharing{
-		visible: e.SharingRecordVisible,
-		enforced: e.SharingRecordVisible != nil && input.WithSharing &&
-			(apexversion.AtLeast(e.ApexSourceVersion, 62) || apexversion.AtLeast(rule.APIVersion, 62)),
-	}.forMode(mode)
+	frame.flowStartContext = e.flowStart(input, rule.RunInMode, rule.APIVersion)
 	frame.stepTargets = rule.StepTargets
 	frame.textTemplates = cloneFlowTextTemplates(rule.TextTemplates)
 	for name, value := range input.Scalars {
@@ -754,13 +796,13 @@ func (e *Engine) beginDuplicateCandidateScope(size int) func() {
 }
 
 func (e *Engine) Insert(records []storage.Record) []Result {
-	return e.insert(records, false, nil)
+	return e.insert(records, false, nil, nil, nil)
 }
 
 // InsertWithReferenceInputs keeps supplemental field provenance local to
 // the submitted rows. A typed sibling or internal save uses the live schema.
 func (e *Engine) InsertWithReferenceInputs(records []storage.Record, fields map[int]string) []Result {
-	return e.insert(records, false, fields)
+	return e.insert(records, false, fields, nil, nil)
 }
 
 // InsertDuplicateReportSet saves a platform-generated report. A project rule
@@ -770,10 +812,16 @@ func (e *Engine) InsertDuplicateReportSet(ruleID storage.ID) Result {
 	if ruleID != "" {
 		set.Fields["DuplicateRuleId"] = storage.IDValue(ruleID)
 	}
-	return e.insert([]storage.Record{set}, true, nil)[0]
+	return e.insert([]storage.Record{set}, true, nil, nil, nil)[0]
 }
 
-func (e *Engine) insert(records []storage.Record, duplicateReportSet bool, fields map[int]string) []Result {
+func (e *Engine) InsertRun(records []storage.Record, fields map[int]string, runs *SaveRuns) []Result {
+	return e.insert(records, false, fields, runs, nil)
+}
+
+func (e *Engine) insert(records []storage.Record, duplicateReportSet bool, fields map[int]string, runs *SaveRuns, check WriteAccess) []Result {
+	e.touchSaveAttempt()
+	defer e.endSummaryBatch(e.beginSummaryBatch(records))
 	restoreDuplicateCandidates := e.beginDuplicateCandidateScope(len(records))
 	defer restoreDuplicateCandidates()
 	defer e.beginBundleStatement(records)()
@@ -784,7 +832,10 @@ func (e *Engine) insert(records []storage.Record, duplicateReportSet bool, field
 	var workOrdersMissingPricebook map[storage.ID]struct{}
 	foreignPricebookInBatch := false
 	productInBatch := e.workOrderLineProductBatchConflict(records, false)
-	if len(records) > 1 {
+	if runs != nil {
+		productInBatch = productInBatch || runs.productConflict
+		workOrdersMissingPricebook, foreignPricebookInBatch = runs.missingPricebook, runs.foreignPricebook
+	} else if len(records) > 1 {
 		workOrdersMissingPricebook = e.workOrdersMissingPricebook(records)
 		foreignPricebookInBatch = e.hasForeignPricebookWorkOrderLine(records)
 		// The empty key (an entry from another pricebook) only reaches entryless
@@ -793,7 +844,7 @@ func (e *Engine) insert(records []storage.Record, duplicateReportSet bool, field
 			delete(workOrdersMissingPricebook, "")
 		}
 	}
-	statement := insertStatement{duplicateReportSet: duplicateReportSet, workOrdersMissingPricebook: workOrdersMissingPricebook, foreignPricebookInBatch: foreignPricebookInBatch, productInBatch: productInBatch,
+	statement := insertStatement{check: check, duplicateReportSet: duplicateReportSet, workOrdersMissingPricebook: workOrdersMissingPricebook, foreignPricebookInBatch: foreignPricebookInBatch, productInBatch: productInBatch,
 		workCapacityDisabled: e.workCapacityDisabledBatch(records)}
 	for start := 0; start < len(records); {
 		email := strings.EqualFold(records[start].Object, "EmailMessage")
@@ -816,6 +867,7 @@ func (e *Engine) insert(records []storage.Record, duplicateReportSet bool, field
 
 // insertStatement carries the whole statement's context into each insert chunk.
 type insertStatement struct {
+	check                      WriteAccess
 	offset                     int
 	referenceInputs            map[int]string
 	duplicateReportSet         bool
@@ -833,6 +885,10 @@ func (e *Engine) insertRows(records []storage.Record, results []Result, statemen
 		if i == nextRun {
 			route = e.saveRouteFrom(records, i)
 			nextRun = i + route.rows
+		}
+		if err := statement.check.denial("insert", record); err != nil {
+			results[i] = resultFromError(record.ID, err)
+			continue
 		}
 		if err := outgoingEmailInsertFailure(record.Object, route); err != nil {
 			results[i] = resultFromError(record.ID, err)
@@ -922,6 +978,16 @@ func (e *Engine) recordJournalSequence(objectName string) {
 }
 
 func (e *Engine) Update(records []storage.Record) []Result {
+	return e.UpdateRun(records, nil)
+}
+
+func (e *Engine) UpdateRun(records []storage.Record, runs *SaveRuns) []Result {
+	return e.update(records, runs, nil)
+}
+
+func (e *Engine) update(records []storage.Record, runs *SaveRuns, check WriteAccess) []Result {
+	e.touchSaveAttempt()
+	defer e.endSummaryBatch(e.beginSummaryBatch(records))
 	restoreDuplicateCandidates := e.beginDuplicateCandidateScope(len(records))
 	defer restoreDuplicateCandidates()
 	e.syncOrgClock()
@@ -933,11 +999,15 @@ func (e *Engine) Update(records []storage.Record) []Result {
 	defer flushActivities()
 	input := updateInput{
 		generatedContactRelation: e.Options.GeneratedContactRelation,
-		productConflict:          e.workOrderLineProductBatchConflict(records, true),
+		productConflict:          runs != nil && runs.productConflict || e.workOrderLineProductBatchConflict(records, true),
 		ordinaryUpdate:           true,
 	}
 	e.saveBundleRows(records, results, func() {
 		for i, record := range records {
+			if err := check.denial("update", record); err != nil {
+				results[i] = resultFromError(record.ID, err)
+				continue
+			}
 			if err := e.updateOneWithInput(record, input); err != nil {
 				results[i] = resultFromError(record.ID, err)
 				continue
@@ -950,28 +1020,63 @@ func (e *Engine) Update(records []storage.Record) []Result {
 }
 
 func (e *Engine) Delete(records []storage.Record) []Result {
+	return e.DeleteRun(records, nil)
+}
+
+func (e *Engine) DeleteRun(records []storage.Record, runs *SaveRuns) []Result {
+	return e.delete(records, runs, nil)
+}
+
+func (e *Engine) delete(records []storage.Record, runs *SaveRuns, check WriteAccess) []Result {
+	e.touchSaveAttempt()
+	defer e.endSummaryBatch(e.beginSummaryBatch(records))
 	e.syncOrgClock()
 	results := make([]Result, len(records))
-	ctx := e.buildDeleteContext()
+	// A batched before-delete flow must not run for a row the caller may not
+	// delete, so such a batch goes row by row.
+	if e.flowsBeforeDeleteBatch(records) && (check == nil || !slices.ContainsFunc(records, func(row storage.Record) bool {
+		return check.denial("delete", row) != nil
+	})) {
+		if runs == nil {
+			runs = &SaveRuns{} // The parts of the list share its references.
+		}
+		e.deleteWithFlowsFirst(records, runs, results)
+		return results
+	}
+	e.deleteEach(records, runs, check, results)
+	return results
+}
+
+func (e *Engine) deleteEach(records []storage.Record, runs *SaveRuns, check WriteAccess, results []Result) {
+	ctx := runs.deleteContext(e)
 	for i, record := range records {
+		if err := check.denial("delete", record); err != nil {
+			results[i] = resultFromError(record.ID, err)
+			continue
+		}
 		if err := e.deleteOneWithContext(record, ctx); err != nil {
 			results[i] = resultFromError(record.ID, err)
 			continue
 		}
 		results[i] = Result{ID: record.ID, Success: true}
 	}
-	return results
 }
 
 func (e *Engine) Upsert(records []storage.Record) []Result {
-	return e.upsert(records, "")
+	return e.UpsertRun(records, "", nil)
 }
 
 func (e *Engine) UpsertWithExternalID(records []storage.Record, externalIDField string) []Result {
-	return e.upsert(records, externalIDField)
+	return e.UpsertRun(records, externalIDField, nil)
 }
 
-func (e *Engine) upsert(records []storage.Record, externalIDField string) []Result {
+func (e *Engine) UpsertRun(records []storage.Record, externalIDField string, runs *SaveRuns) []Result {
+	return e.upsert(records, externalIDField, runs, nil, nil)
+}
+
+func (e *Engine) upsert(records []storage.Record, externalIDField string, runs *SaveRuns, check WriteAccess, key KeyAccess) []Result {
+	e.touchSaveAttempt()
+	defer e.endSummaryBatch(e.beginSummaryBatch(records))
 	restoreDuplicateCandidates := e.beginDuplicateCandidateScope(len(records))
 	defer restoreDuplicateCandidates()
 	e.syncOrgClock()
@@ -984,7 +1089,9 @@ func (e *Engine) upsert(records []storage.Record, externalIDField string) []Resu
 	defer flushActivities()
 	statementStamp := ""
 	var pricebookConflicts map[storage.ID]struct{}
-	if len(records) > 1 {
+	if runs != nil {
+		pricebookConflicts = runs.missingPricebook
+	} else if len(records) > 1 {
 		inserting := make([]storage.Record, 0, len(records))
 		for _, record := range records {
 			if record.ID == "" {
@@ -998,13 +1105,17 @@ func (e *Engine) upsert(records []storage.Record, externalIDField string) []Resu
 			if record.ID == "" {
 				// Share duplicate statement identity while retaining per-row audit clocks.
 				statementStamp = ""
-				id, created, err := e.upsertByExternalID(record, externalIDField, &statementStamp, len(records) == 1 && !e.Options.PreserveCustomKeyUpsertList, pricebookConflicts)
+				id, created, err := e.upsertByExternalID(record, externalIDField, &statementStamp, len(records) == 1 && !e.Options.PreserveCustomKeyUpsertList, pricebookConflicts, check, key)
 				if err != nil {
 					results[i] = resultFromError(record.ID, err)
 					results[i].UpsertCreated = created
 					continue
 				}
 				results[i] = Result{ID: id, Success: true, Created: created, UpsertCreated: created}
+				continue
+			}
+			if err := check.denial("update", record); err != nil {
+				results[i] = resultFromError(record.ID, err)
 				continue
 			}
 			if err := e.validateUpsertIDReference(record); err != nil {
@@ -1023,11 +1134,21 @@ func (e *Engine) upsert(records []storage.Record, externalIDField string) []Resu
 }
 
 func (e *Engine) Undelete(records []storage.Record) []Result {
+	return e.undelete(records, nil)
+}
+
+func (e *Engine) undelete(records []storage.Record, check WriteAccess) []Result {
+	e.touchSaveAttempt()
+	defer e.endSummaryBatch(e.beginSummaryBatch(records))
 	e.syncOrgClock()
 	defer e.beginBundleStatement(records)()
 	e.bundle.final = nil // The records come back as they were stored.
 	results := make([]Result, len(records))
 	for i, record := range records {
+		if err := check.denial("undelete", record); err != nil {
+			results[i] = resultFromError(record.ID, err)
+			continue
+		}
 		if record.ID == "" {
 			results[i] = Result{Success: false, Error: "dml: undelete requires id", StatusCode: "MISSING_ARGUMENT", Fields: []string{"Id"}}
 			continue
@@ -1151,7 +1272,20 @@ func (e *Engine) Unlock(records []storage.Record) []Result {
 	return e.setLock(records, false)
 }
 
+// UpdateMergeMaster applies the master edits after the loser triggers.
+func (e *Engine) UpdateMergeMaster(master storage.Record) Result {
+	if len(master.Fields) > 0 || len(master.ExplicitNulls) > 0 {
+		e.touchSaveAttempt()
+		if err := e.updateOne(master); err != nil {
+			return resultFromError(master.ID, err)
+		}
+		e.SettleAutomationTotals()
+	}
+	return Result{ID: master.ID, Success: true}
+}
+
 func (e *Engine) Merge(master storage.Record, duplicates []storage.Record) []Result {
+	e.touchSaveAttempt()
 	e.syncOrgClock()
 	results := make([]Result, len(duplicates))
 	object, objectName, err := e.object(master.Object)
@@ -1176,9 +1310,9 @@ func (e *Engine) Merge(master storage.Record, duplicates []storage.Record) []Res
 	}
 	master.ID = storedMasterID
 	if len(master.Fields) > 0 || len(master.ExplicitNulls) > 0 {
-		if err := e.updateOne(master); err != nil {
+		if saved := e.UpdateMergeMaster(master); !saved.Success {
 			for i := range results {
-				results[i] = resultFromError(master.ID, err)
+				results[i] = saved
 			}
 			return results
 		}
@@ -1324,32 +1458,32 @@ func (e *Engine) reparentLookups(parentObject string, oldID, newID storage.ID) [
 	return ids
 }
 
-func (e *Engine) WithTransaction(fn func(*Engine) error) error {
-	finish := e.beginDMLTransaction(true, true)
-	return finish(fn(e))
-}
-
-func (e *Engine) beginRollbackPoint(enabled bool) (point rollbackPoint) {
+func (e *Engine) WithTransaction(fn func(*Engine) error) (err error) {
+	point := e.beginEngineAttempt(true, true, true)
 	defer func() {
-		if point.enabled && e.ChangeCheckpoint != nil {
-			point.restoreChanges = e.ChangeCheckpoint()
+		if point.Open() {
+			if undoErr := point.TakeBack(); undoErr != nil {
+				err = undoErr
+			}
 		}
 	}()
+	err = fn(e)
+	if err == nil {
+		point.Keep()
+	}
+	return err
+}
+
+func (e *Engine) beginRollbackPoint(enabled bool) *SaveAttempt {
 	if !enabled {
-		return rollbackPoint{}
+		return nil
 	}
-	if e != nil && e.IsolationJournal != nil {
-		return rollbackPoint{
-			enabled: true, journal: true, mark: e.IsolationJournal.Mark(),
-			sequences: copySequences(e.IDs.Sequences), creations: e.RecordCreations.Mark(),
-		}
+	// A row with its own rollback point can enter nested automation.
+	if e != nil && e.summaryBatch != nil && e.summaryBatch.pending != nil {
+		e.flushSummaryBatch()
+		e.summaryBatch.pending = nil
 	}
-	return rollbackPoint{
-		enabled:    true,
-		restoreOrg: e.snapshotOrgForRollback(),
-		sequences:  copySequences(e.IDs.Sequences),
-		creations:  e.RecordCreations.Mark(),
-	}
+	return e.beginEngineAttempt(e.IsolationJournal == nil, true, false)
 }
 
 func (e *Engine) snapshotOrgForRollback() func() {
@@ -1366,35 +1500,11 @@ func (e *Engine) snapshotOrgForRollback() func() {
 	}
 }
 
-func (e *Engine) restoreRollbackPoint(point rollbackPoint) error {
-	if e == nil || !point.enabled {
-		return nil
+func (e *Engine) restoreRollbackPoint(point *SaveAttempt) error {
+	if point.Open() {
+		e.flushSummaryBatch()
 	}
-	// The engine can go on with the other rows of a partial save.
-	defer e.settleSummaryUpdates(true)
-	if point.restoreChanges != nil {
-		defer point.restoreChanges()
-	}
-	if point.restoreOrg != nil {
-		point.restoreOrg()
-	}
-	if point.journal && e.IsolationJournal != nil {
-		if point.restoreOrg != nil {
-			e.IsolationJournal.DiscardSince(point.mark)
-		} else if err := e.IsolationJournal.Rollback(point.mark); err != nil {
-			return err
-		}
-		e.RecordCreations.Rollback(point.creations)
-		if e.Org != nil {
-			e.IDs.Sequences = maxSequences(e.Org.IDSequences, point.sequences)
-		}
-		e.clearUniqueIndexes()
-		return nil
-	}
-	e.RecordCreations.Rollback(point.creations)
-	e.IDs.Sequences = point.sequences
-	e.clearUniqueIndexes()
-	return nil
+	return point.TakeBack()
 }
 
 func (e *Engine) TakeSummaryUpdates() []SummaryUpdate {
@@ -1896,7 +2006,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	hasAutomation := !e.DeferAutomation && hasObjectAutomation(object.Definition)
 	needsFullRollback := hasPrivateShares || hasAutomation || sobjectInsertNeedsFullRollback(objectName)
 	needsPersonRollback := createPersonContact && !needsFullRollback
-	var rollback rollbackPoint
+	var rollback *SaveAttempt
 	directRelation := objectName == "Contact" && !personContact && idFromStorageValue(record.Fields["AccountId"]) != "" && e.Org.HasFeature("ContactsToMultipleAccounts")
 	if directRelation && e.PendingContactRelations == nil {
 		finish := e.beginDMLTransaction(needsFullRollback || !storage.StandardObjectPrepared(e.Org, accountContactRelation), true)
@@ -1908,6 +2018,9 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		defer func() { insertErr = finish(insertErr) }()
 	} else {
 		rollback = e.beginRollbackPoint(needsFullRollback)
+		if rollback != nil {
+			defer rollback.Keep()
+		}
 	}
 	var rollbackSequences map[string]uint64
 	if needsPersonRollback {
@@ -1944,7 +2057,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		record.Fields["Name"] = storage.StringValue(name)
 		delete(record.ExplicitNulls, "Name")
 	}
-	if _, exists := object.Records[record.ID]; exists {
+	if object.HasRecordID(record.ID) {
 		return "", dmlErrorf("DUPLICATE_VALUE", []string{"Id"}, "dml: duplicate id %s", record.ID)
 	}
 	object.Definition = liveDefinition
@@ -1979,6 +2092,9 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		e.IsolationJournal.RecordInsert(objectName, record.ID)
 	}
 	materializeEmailMessageName(&record)
+	if objectName == "User" {
+		e.assignPortalRole(&record)
+	}
 	storedRecord := record.Clone()
 	storedRecord.ClearDMLRecordTypeDefaulted()
 	storedRecord.ClearDMLNameUnassigned()

@@ -1,0 +1,553 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	run
+FromDecimalToDecimal.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromDecimalToDecimal.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromDecimalToDecimal.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromDecimalToDecimal.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromDecimalToDecimal.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromDecimalToDecimal.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromDecimalToDecimal.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromDecimalToDecimal.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromDecimalToDecimal.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	50.0	n/a	n/a	one
+FromDecimalToDecimal.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	50.0	n/a	n/a	two
+FromDecimalToDecimal.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	62.0	n/a	n/a	one
+FromDecimalToDecimal.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	62.0	n/a	n/a	two
+FromDecimalToDecimal.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	67.0	n/a	n/a	one
+FromDecimalToDecimal.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	67.0	n/a	n/a	two
+FromDecimalToDecimal.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	68.0	n/a	n/a	one
+FromDecimalToDecimal.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	68.0	n/a	n/a	two
+FromDecimalToDecimal.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromDecimalToDecimal.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromDecimalToDecimal.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromDecimalToDecimal.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromDecimalToDecimal.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromDecimalToDecimal.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromDecimalToDecimal.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromDecimalToDecimal.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromDecimalToDouble.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromDecimalToDouble.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromDecimalToDouble.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromDecimalToDouble.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromDecimalToDouble.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromDecimalToDouble.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromDecimalToDouble.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromDecimalToDouble.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromDecimalToDouble.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	50.0	n/a	n/a	one
+FromDecimalToDouble.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	50.0	n/a	n/a	two
+FromDecimalToDouble.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	62.0	n/a	n/a	one
+FromDecimalToDouble.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	62.0	n/a	n/a	two
+FromDecimalToDouble.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	67.0	n/a	n/a	one
+FromDecimalToDouble.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	67.0	n/a	n/a	two
+FromDecimalToDouble.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	68.0	n/a	n/a	one
+FromDecimalToDouble.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	68.0	n/a	n/a	two
+FromDecimalToDouble.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromDecimalToDouble.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromDecimalToDouble.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromDecimalToDouble.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromDecimalToDouble.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromDecimalToDouble.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromDecimalToDouble.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromDecimalToDouble.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromDecimalToInteger.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[]	50.0	n/a	n/a	one
+FromDecimalToInteger.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[]	50.0	n/a	n/a	two
+FromDecimalToInteger.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[]	62.0	n/a	n/a	one
+FromDecimalToInteger.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[]	62.0	n/a	n/a	two
+FromDecimalToInteger.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[]	67.0	n/a	n/a	one
+FromDecimalToInteger.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[]	67.0	n/a	n/a	two
+FromDecimalToInteger.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[]	68.0	n/a	n/a	one
+FromDecimalToInteger.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[]	68.0	n/a	n/a	two
+FromDecimalToInteger.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[3.0]	50.0	n/a	n/a	one
+FromDecimalToInteger.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[3.0]	50.0	n/a	n/a	two
+FromDecimalToInteger.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[3.0]	62.0	n/a	n/a	one
+FromDecimalToInteger.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[3.0]	62.0	n/a	n/a	two
+FromDecimalToInteger.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[3.0]	67.0	n/a	n/a	one
+FromDecimalToInteger.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[3.0]	67.0	n/a	n/a	two
+FromDecimalToInteger.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[3.0]	68.0	n/a	n/a	one
+FromDecimalToInteger.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Integer>|source=[3.0]	68.0	n/a	n/a	two
+FromDecimalToInteger.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromDecimalToInteger.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromDecimalToInteger.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromDecimalToInteger.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromDecimalToInteger.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromDecimalToInteger.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromDecimalToInteger.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromDecimalToInteger.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromDecimalToLong.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[]	50.0	n/a	n/a	one
+FromDecimalToLong.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[]	50.0	n/a	n/a	two
+FromDecimalToLong.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[]	62.0	n/a	n/a	one
+FromDecimalToLong.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[]	62.0	n/a	n/a	two
+FromDecimalToLong.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[]	67.0	n/a	n/a	one
+FromDecimalToLong.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[]	67.0	n/a	n/a	two
+FromDecimalToLong.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[]	68.0	n/a	n/a	one
+FromDecimalToLong.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[]	68.0	n/a	n/a	two
+FromDecimalToLong.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[3.0]	50.0	n/a	n/a	one
+FromDecimalToLong.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[3.0]	50.0	n/a	n/a	two
+FromDecimalToLong.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[3.0]	62.0	n/a	n/a	one
+FromDecimalToLong.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[3.0]	62.0	n/a	n/a	two
+FromDecimalToLong.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[3.0]	67.0	n/a	n/a	one
+FromDecimalToLong.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[3.0]	67.0	n/a	n/a	two
+FromDecimalToLong.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[3.0]	68.0	n/a	n/a	one
+FromDecimalToLong.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Decimal> to List<Long>|source=[3.0]	68.0	n/a	n/a	two
+FromDecimalToLong.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromDecimalToLong.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromDecimalToLong.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromDecimalToLong.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromDecimalToLong.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromDecimalToLong.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromDecimalToLong.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromDecimalToLong.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromDoubleToDecimal.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromDoubleToDecimal.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromDoubleToDecimal.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromDoubleToDecimal.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromDoubleToDecimal.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromDoubleToDecimal.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromDoubleToDecimal.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromDoubleToDecimal.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromDoubleToDecimal.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	50.0	n/a	n/a	one
+FromDoubleToDecimal.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	50.0	n/a	n/a	two
+FromDoubleToDecimal.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	62.0	n/a	n/a	one
+FromDoubleToDecimal.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	62.0	n/a	n/a	two
+FromDoubleToDecimal.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	67.0	n/a	n/a	one
+FromDoubleToDecimal.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	67.0	n/a	n/a	two
+FromDoubleToDecimal.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	68.0	n/a	n/a	one
+FromDoubleToDecimal.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|scale=3.00|source=[3.0]	68.0	n/a	n/a	two
+FromDoubleToDecimal.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromDoubleToDecimal.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromDoubleToDecimal.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromDoubleToDecimal.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromDoubleToDecimal.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromDoubleToDecimal.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromDoubleToDecimal.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromDoubleToDecimal.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromDoubleToDouble.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromDoubleToDouble.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromDoubleToDouble.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromDoubleToDouble.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromDoubleToDouble.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromDoubleToDouble.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromDoubleToDouble.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromDoubleToDouble.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromDoubleToDouble.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	50.0	n/a	n/a	one
+FromDoubleToDouble.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	50.0	n/a	n/a	two
+FromDoubleToDouble.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	62.0	n/a	n/a	one
+FromDoubleToDouble.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	62.0	n/a	n/a	two
+FromDoubleToDouble.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	67.0	n/a	n/a	one
+FromDoubleToDouble.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	67.0	n/a	n/a	two
+FromDoubleToDouble.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	68.0	n/a	n/a	one
+FromDoubleToDouble.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3.0]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3.0]	68.0	n/a	n/a	two
+FromDoubleToDouble.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromDoubleToDouble.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromDoubleToDouble.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromDoubleToDouble.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromDoubleToDouble.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromDoubleToDouble.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromDoubleToDouble.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromDoubleToDouble.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromDoubleToInteger.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[]	50.0	n/a	n/a	one
+FromDoubleToInteger.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[]	50.0	n/a	n/a	two
+FromDoubleToInteger.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[]	62.0	n/a	n/a	one
+FromDoubleToInteger.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[]	62.0	n/a	n/a	two
+FromDoubleToInteger.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[]	67.0	n/a	n/a	one
+FromDoubleToInteger.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[]	67.0	n/a	n/a	two
+FromDoubleToInteger.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[]	68.0	n/a	n/a	one
+FromDoubleToInteger.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[]	68.0	n/a	n/a	two
+FromDoubleToInteger.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[3.0]	50.0	n/a	n/a	one
+FromDoubleToInteger.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[3.0]	50.0	n/a	n/a	two
+FromDoubleToInteger.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[3.0]	62.0	n/a	n/a	one
+FromDoubleToInteger.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[3.0]	62.0	n/a	n/a	two
+FromDoubleToInteger.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[3.0]	67.0	n/a	n/a	one
+FromDoubleToInteger.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[3.0]	67.0	n/a	n/a	two
+FromDoubleToInteger.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[3.0]	68.0	n/a	n/a	one
+FromDoubleToInteger.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Integer>|source=[3.0]	68.0	n/a	n/a	two
+FromDoubleToInteger.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromDoubleToInteger.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromDoubleToInteger.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromDoubleToInteger.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromDoubleToInteger.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromDoubleToInteger.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromDoubleToInteger.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromDoubleToInteger.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromDoubleToLong.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[]	50.0	n/a	n/a	one
+FromDoubleToLong.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[]	50.0	n/a	n/a	two
+FromDoubleToLong.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[]	62.0	n/a	n/a	one
+FromDoubleToLong.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[]	62.0	n/a	n/a	two
+FromDoubleToLong.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[]	67.0	n/a	n/a	one
+FromDoubleToLong.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[]	67.0	n/a	n/a	two
+FromDoubleToLong.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[]	68.0	n/a	n/a	one
+FromDoubleToLong.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[]	68.0	n/a	n/a	two
+FromDoubleToLong.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[3.0]	50.0	n/a	n/a	one
+FromDoubleToLong.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[3.0]	50.0	n/a	n/a	two
+FromDoubleToLong.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[3.0]	62.0	n/a	n/a	one
+FromDoubleToLong.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[3.0]	62.0	n/a	n/a	two
+FromDoubleToLong.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[3.0]	67.0	n/a	n/a	one
+FromDoubleToLong.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[3.0]	67.0	n/a	n/a	two
+FromDoubleToLong.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[3.0]	68.0	n/a	n/a	one
+FromDoubleToLong.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Double> to List<Long>|source=[3.0]	68.0	n/a	n/a	two
+FromDoubleToLong.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromDoubleToLong.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromDoubleToLong.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromDoubleToLong.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromDoubleToLong.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromDoubleToLong.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromDoubleToLong.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromDoubleToLong.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromIntegerToDecimal.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromIntegerToDecimal.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromIntegerToDecimal.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromIntegerToDecimal.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromIntegerToDecimal.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromIntegerToDecimal.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromIntegerToDecimal.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromIntegerToDecimal.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromIntegerToDecimal.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	50.0	n/a	n/a	one
+FromIntegerToDecimal.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	50.0	n/a	n/a	two
+FromIntegerToDecimal.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	62.0	n/a	n/a	one
+FromIntegerToDecimal.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	62.0	n/a	n/a	two
+FromIntegerToDecimal.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	67.0	n/a	n/a	one
+FromIntegerToDecimal.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	67.0	n/a	n/a	two
+FromIntegerToDecimal.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	68.0	n/a	n/a	one
+FromIntegerToDecimal.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	68.0	n/a	n/a	two
+FromIntegerToDecimal.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromIntegerToDecimal.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromIntegerToDecimal.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromIntegerToDecimal.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromIntegerToDecimal.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromIntegerToDecimal.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromIntegerToDecimal.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromIntegerToDecimal.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromIntegerToDouble.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromIntegerToDouble.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromIntegerToDouble.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromIntegerToDouble.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromIntegerToDouble.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromIntegerToDouble.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromIntegerToDouble.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromIntegerToDouble.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromIntegerToDouble.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	50.0	n/a	n/a	one
+FromIntegerToDouble.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	50.0	n/a	n/a	two
+FromIntegerToDouble.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	62.0	n/a	n/a	one
+FromIntegerToDouble.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	62.0	n/a	n/a	two
+FromIntegerToDouble.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	67.0	n/a	n/a	one
+FromIntegerToDouble.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	67.0	n/a	n/a	two
+FromIntegerToDouble.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	68.0	n/a	n/a	one
+FromIntegerToDouble.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	68.0	n/a	n/a	two
+FromIntegerToDouble.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromIntegerToDouble.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromIntegerToDouble.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromIntegerToDouble.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromIntegerToDouble.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromIntegerToDouble.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromIntegerToDouble.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromIntegerToDouble.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromIntegerToInteger.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromIntegerToInteger.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromIntegerToInteger.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromIntegerToInteger.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromIntegerToInteger.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromIntegerToInteger.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromIntegerToInteger.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromIntegerToInteger.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromIntegerToInteger.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=true,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	50.0	n/a	n/a	one
+FromIntegerToInteger.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=true,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	50.0	n/a	n/a	two
+FromIntegerToInteger.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=true,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	62.0	n/a	n/a	one
+FromIntegerToInteger.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=true,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	62.0	n/a	n/a	two
+FromIntegerToInteger.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=true,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	67.0	n/a	n/a	one
+FromIntegerToInteger.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=true,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	67.0	n/a	n/a	two
+FromIntegerToInteger.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=true,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	68.0	n/a	n/a	one
+FromIntegerToInteger.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=true,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	68.0	n/a	n/a	two
+FromIntegerToInteger.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromIntegerToInteger.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromIntegerToInteger.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromIntegerToInteger.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromIntegerToInteger.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromIntegerToInteger.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromIntegerToInteger.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromIntegerToInteger.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromIntegerToLong.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromIntegerToLong.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromIntegerToLong.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromIntegerToLong.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromIntegerToLong.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromIntegerToLong.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromIntegerToLong.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromIntegerToLong.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromIntegerToLong.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	50.0	n/a	n/a	one
+FromIntegerToLong.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	50.0	n/a	n/a	two
+FromIntegerToLong.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	62.0	n/a	n/a	one
+FromIntegerToLong.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	62.0	n/a	n/a	two
+FromIntegerToLong.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	67.0	n/a	n/a	one
+FromIntegerToLong.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	67.0	n/a	n/a	two
+FromIntegerToLong.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	68.0	n/a	n/a	one
+FromIntegerToLong.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	68.0	n/a	n/a	two
+FromIntegerToLong.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromIntegerToLong.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromIntegerToLong.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromIntegerToLong.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromIntegerToLong.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromIntegerToLong.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromIntegerToLong.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromIntegerToLong.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromLongToDecimal.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromLongToDecimal.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromLongToDecimal.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromLongToDecimal.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromLongToDecimal.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromLongToDecimal.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromLongToDecimal.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromLongToDecimal.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromLongToDecimal.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	50.0	n/a	n/a	one
+FromLongToDecimal.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	50.0	n/a	n/a	two
+FromLongToDecimal.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	62.0	n/a	n/a	one
+FromLongToDecimal.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	62.0	n/a	n/a	two
+FromLongToDecimal.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	67.0	n/a	n/a	one
+FromLongToDecimal.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	67.0	n/a	n/a	two
+FromLongToDecimal.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	68.0	n/a	n/a	one
+FromLongToDecimal.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3|scale=3.00|source=[3]	68.0	n/a	n/a	two
+FromLongToDecimal.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromLongToDecimal.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromLongToDecimal.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromLongToDecimal.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromLongToDecimal.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromLongToDecimal.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromLongToDecimal.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromLongToDecimal.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromLongToDouble.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromLongToDouble.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromLongToDouble.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromLongToDouble.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromLongToDouble.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromLongToDouble.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromLongToDouble.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromLongToDouble.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromLongToDouble.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	50.0	n/a	n/a	one
+FromLongToDouble.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	50.0	n/a	n/a	two
+FromLongToDouble.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	62.0	n/a	n/a	one
+FromLongToDouble.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	62.0	n/a	n/a	two
+FromLongToDouble.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	67.0	n/a	n/a	one
+FromLongToDouble.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	67.0	n/a	n/a	two
+FromLongToDouble.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	68.0	n/a	n/a	one
+FromLongToDouble.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3.0[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]|div=1.5|text=3.0|source=[3]	68.0	n/a	n/a	two
+FromLongToDouble.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromLongToDouble.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromLongToDouble.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromLongToDouble.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromLongToDouble.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromLongToDouble.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromLongToDouble.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromLongToDouble.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromLongToInteger.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[]	50.0	n/a	n/a	one
+FromLongToInteger.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[]	50.0	n/a	n/a	two
+FromLongToInteger.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[]	62.0	n/a	n/a	one
+FromLongToInteger.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[]	62.0	n/a	n/a	two
+FromLongToInteger.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[]	67.0	n/a	n/a	one
+FromLongToInteger.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[]	67.0	n/a	n/a	two
+FromLongToInteger.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[]	68.0	n/a	n/a	one
+FromLongToInteger.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[]	68.0	n/a	n/a	two
+FromLongToInteger.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[3]	50.0	n/a	n/a	one
+FromLongToInteger.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[3]	50.0	n/a	n/a	two
+FromLongToInteger.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[3]	62.0	n/a	n/a	one
+FromLongToInteger.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[3]	62.0	n/a	n/a	two
+FromLongToInteger.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[3]	67.0	n/a	n/a	one
+FromLongToInteger.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[3]	67.0	n/a	n/a	two
+FromLongToInteger.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[3]	68.0	n/a	n/a	one
+FromLongToInteger.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Invalid conversion from runtime type List<Long> to List<Integer>|source=[3]	68.0	n/a	n/a	two
+FromLongToInteger.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromLongToInteger.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromLongToInteger.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromLongToInteger.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromLongToInteger.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromLongToInteger.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromLongToInteger.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromLongToInteger.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+FromLongToLong.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	one
+FromLongToLong.castEmpty	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	50.0	n/a	n/a	two
+FromLongToLong.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	one
+FromLongToLong.castEmpty	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	62.0	n/a	n/a	two
+FromLongToLong.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	one
+FromLongToLong.castEmpty	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	67.0	n/a	n/a	two
+FromLongToLong.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	one
+FromLongToLong.castEmpty	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[]|source=[]	68.0	n/a	n/a	two
+FromLongToLong.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	50.0	n/a	n/a	one
+FromLongToLong.castFilled	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	50.0	n/a	n/a	two
+FromLongToLong.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	62.0	n/a	n/a	one
+FromLongToLong.castFilled	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	62.0	n/a	n/a	two
+FromLongToLong.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	67.0	n/a	n/a	one
+FromLongToLong.castFilled	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	67.0	n/a	n/a	two
+FromLongToLong.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	68.0	n/a	n/a	one
+FromLongToLong.castFilled	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|same=true|view=[3]|value=3[Integer=false,Long=true,Decimal=true,Double=true,String=false,Id=false]|div=1|text=3|source=[3]	68.0	n/a	n/a	two
+FromLongToLong.control	50.0	istest	true	Pass		50.0	n/a	n/a	one
+FromLongToLong.control	50.0	istest	true	Pass		50.0	n/a	n/a	two
+FromLongToLong.control	62.0	istest	true	Pass		62.0	n/a	n/a	one
+FromLongToLong.control	62.0	istest	true	Pass		62.0	n/a	n/a	two
+FromLongToLong.control	67.0	istest	true	Pass		67.0	n/a	n/a	one
+FromLongToLong.control	67.0	istest	true	Pass		67.0	n/a	n/a	two
+FromLongToLong.control	68.0	istest	true	Pass		68.0	n/a	n/a	one
+FromLongToLong.control	68.0	istest	true	Pass		68.0	n/a	n/a	two
+ViewControls.controlEmptyCast	50.0	istest	true	Pass		50.0	n/a	n/a	one
+ViewControls.controlEmptyCast	50.0	istest	true	Pass		50.0	n/a	n/a	two
+ViewControls.controlEmptyCast	62.0	istest	true	Pass		62.0	n/a	n/a	one
+ViewControls.controlEmptyCast	62.0	istest	true	Pass		62.0	n/a	n/a	two
+ViewControls.controlEmptyCast	67.0	istest	true	Pass		67.0	n/a	n/a	one
+ViewControls.controlEmptyCast	67.0	istest	true	Pass		67.0	n/a	n/a	two
+ViewControls.controlEmptyCast	68.0	istest	true	Pass		68.0	n/a	n/a	one
+ViewControls.controlEmptyCast	68.0	istest	true	Pass		68.0	n/a	n/a	two
+ViewControls.controlIndex	50.0	istest	true	Pass		50.0	n/a	n/a	one
+ViewControls.controlIndex	50.0	istest	true	Pass		50.0	n/a	n/a	two
+ViewControls.controlIndex	62.0	istest	true	Pass		62.0	n/a	n/a	one
+ViewControls.controlIndex	62.0	istest	true	Pass		62.0	n/a	n/a	two
+ViewControls.controlIndex	67.0	istest	true	Pass		67.0	n/a	n/a	one
+ViewControls.controlIndex	67.0	istest	true	Pass		67.0	n/a	n/a	two
+ViewControls.controlIndex	68.0	istest	true	Pass		68.0	n/a	n/a	one
+ViewControls.controlIndex	68.0	istest	true	Pass		68.0	n/a	n/a	two
+ViewControls.controlListLong	50.0	istest	true	Pass		50.0	n/a	n/a	one
+ViewControls.controlListLong	50.0	istest	true	Pass		50.0	n/a	n/a	two
+ViewControls.controlListLong	62.0	istest	true	Pass		62.0	n/a	n/a	one
+ViewControls.controlListLong	62.0	istest	true	Pass		62.0	n/a	n/a	two
+ViewControls.controlListLong	67.0	istest	true	Pass		67.0	n/a	n/a	one
+ViewControls.controlListLong	67.0	istest	true	Pass		67.0	n/a	n/a	two
+ViewControls.controlListLong	68.0	istest	true	Pass		68.0	n/a	n/a	one
+ViewControls.controlListLong	68.0	istest	true	Pass		68.0	n/a	n/a	two
+ViewControls.controlMapId	50.0	istest	true	Pass		50.0	n/a	n/a	one
+ViewControls.controlMapId	50.0	istest	true	Pass		50.0	n/a	n/a	two
+ViewControls.controlMapId	62.0	istest	true	Pass		62.0	n/a	n/a	one
+ViewControls.controlMapId	62.0	istest	true	Pass		62.0	n/a	n/a	two
+ViewControls.controlMapId	67.0	istest	true	Pass		67.0	n/a	n/a	one
+ViewControls.controlMapId	67.0	istest	true	Pass		67.0	n/a	n/a	two
+ViewControls.controlMapId	68.0	istest	true	Pass		68.0	n/a	n/a	one
+ViewControls.controlMapId	68.0	istest	true	Pass		68.0	n/a	n/a	two
+ViewControls.controlMapPrefix	50.0	istest	true	Pass		50.0	n/a	n/a	one
+ViewControls.controlMapPrefix	50.0	istest	true	Pass		50.0	n/a	n/a	two
+ViewControls.controlMapPrefix	62.0	istest	true	Pass		62.0	n/a	n/a	one
+ViewControls.controlMapPrefix	62.0	istest	true	Pass		62.0	n/a	n/a	two
+ViewControls.controlMapPrefix	67.0	istest	true	Pass		67.0	n/a	n/a	one
+ViewControls.controlMapPrefix	67.0	istest	true	Pass		67.0	n/a	n/a	two
+ViewControls.controlMapPrefix	68.0	istest	true	Pass		68.0	n/a	n/a	one
+ViewControls.controlMapPrefix	68.0	istest	true	Pass		68.0	n/a	n/a	two
+ViewControls.controlScale	50.0	istest	true	Pass		50.0	n/a	n/a	one
+ViewControls.controlScale	50.0	istest	true	Pass		50.0	n/a	n/a	two
+ViewControls.controlScale	62.0	istest	true	Pass		62.0	n/a	n/a	one
+ViewControls.controlScale	62.0	istest	true	Pass		62.0	n/a	n/a	two
+ViewControls.controlScale	67.0	istest	true	Pass		67.0	n/a	n/a	one
+ViewControls.controlScale	67.0	istest	true	Pass		67.0	n/a	n/a	two
+ViewControls.controlScale	68.0	istest	true	Pass		68.0	n/a	n/a	one
+ViewControls.controlScale	68.0	istest	true	Pass		68.0	n/a	n/a	two
+ViewControls.controlSplit	50.0	istest	true	Pass		50.0	n/a	n/a	one
+ViewControls.controlSplit	50.0	istest	true	Pass		50.0	n/a	n/a	two
+ViewControls.controlSplit	62.0	istest	true	Pass		62.0	n/a	n/a	one
+ViewControls.controlSplit	62.0	istest	true	Pass		62.0	n/a	n/a	two
+ViewControls.controlSplit	67.0	istest	true	Pass		67.0	n/a	n/a	one
+ViewControls.controlSplit	67.0	istest	true	Pass		67.0	n/a	n/a	two
+ViewControls.controlSplit	68.0	istest	true	Pass		68.0	n/a	n/a	one
+ViewControls.controlSplit	68.0	istest	true	Pass		68.0	n/a	n/a	two
+ViewEmptyCast.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|[]	50.0	n/a	n/a	one
+ViewEmptyCast.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|[]	50.0	n/a	n/a	two
+ViewEmptyCast.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|[]	62.0	n/a	n/a	one
+ViewEmptyCast.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|[]	62.0	n/a	n/a	two
+ViewEmptyCast.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|[]	67.0	n/a	n/a	one
+ViewEmptyCast.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|[]	67.0	n/a	n/a	two
+ViewEmptyCast.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|[]	68.0	n/a	n/a	one
+ViewEmptyCast.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|[]	68.0	n/a	n/a	two
+ViewIndex.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	50.0	n/a	n/a	one
+ViewIndex.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	50.0	n/a	n/a	two
+ViewIndex.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	62.0	n/a	n/a	one
+ViewIndex.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	62.0	n/a	n/a	two
+ViewIndex.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	67.0	n/a	n/a	one
+ViewIndex.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	67.0	n/a	n/a	two
+ViewIndex.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	68.0	n/a	n/a	one
+ViewIndex.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	68.0	n/a	n/a	two
+ViewListLong.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>	50.0	n/a	n/a	one
+ViewListLong.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>	50.0	n/a	n/a	two
+ViewListLong.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>	62.0	n/a	n/a	one
+ViewListLong.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>	62.0	n/a	n/a	two
+ViewListLong.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>	67.0	n/a	n/a	one
+ViewListLong.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>	67.0	n/a	n/a	two
+ViewListLong.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>	68.0	n/a	n/a	one
+ViewListLong.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>	68.0	n/a	n/a	two
+ViewMapId.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	50.0	n/a	n/a	one
+ViewMapId.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	50.0	n/a	n/a	two
+ViewMapId.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	62.0	n/a	n/a	one
+ViewMapId.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	62.0	n/a	n/a	two
+ViewMapId.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	67.0	n/a	n/a	one
+ViewMapId.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	67.0	n/a	n/a	two
+ViewMapId.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	68.0	n/a	n/a	one
+ViewMapId.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad	68.0	n/a	n/a	two
+ViewMapPrefix.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|{"x":{"b":"bad","a":null}}	50.0	n/a	n/a	one
+ViewMapPrefix.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|{"x":{"b":"bad","a":null}}	50.0	n/a	n/a	two
+ViewMapPrefix.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|{"x":{"b":"bad","a":null}}	62.0	n/a	n/a	one
+ViewMapPrefix.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|{"x":{"b":"bad","a":null}}	62.0	n/a	n/a	two
+ViewMapPrefix.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|{"x":{"b":"bad","a":null}}	67.0	n/a	n/a	one
+ViewMapPrefix.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|{"x":{"b":"bad","a":null}}	67.0	n/a	n/a	two
+ViewMapPrefix.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|{"x":{"b":"bad","a":null}}	68.0	n/a	n/a	one
+ViewMapPrefix.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|{"x":{"b":"bad","a":null}}	68.0	n/a	n/a	two
+ViewScale.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|scaled=3.00|3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]	50.0	n/a	n/a	one
+ViewScale.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|scaled=3.00|3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]	50.0	n/a	n/a	two
+ViewScale.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|scaled=3.00|3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]	62.0	n/a	n/a	one
+ViewScale.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|scaled=3.00|3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]	62.0	n/a	n/a	two
+ViewScale.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|scaled=3.00|3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]	67.0	n/a	n/a	one
+ViewScale.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|scaled=3.00|3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]	67.0	n/a	n/a	two
+ViewScale.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|scaled=3.00|3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]	68.0	n/a	n/a	one
+ViewScale.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|scaled=3.00|3[Integer=false,Long=false,Decimal=true,Double=true,String=false,Id=false]	68.0	n/a	n/a	two
+ViewSplit.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>	50.0	n/a	n/a	one
+ViewSplit.original	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>	50.0	n/a	n/a	two
+ViewSplit.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>	62.0	n/a	n/a	one
+ViewSplit.original	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>	62.0	n/a	n/a	two
+ViewSplit.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>	67.0	n/a	n/a	one
+ViewSplit.original	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>	67.0	n/a	n/a	two
+ViewSplit.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>	68.0	n/a	n/a	one
+ViewSplit.original	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>	68.0	n/a	n/a	two
+ViewStorage.afterAddId	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	50.0	n/a	n/a	one
+ViewStorage.afterAddId	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	50.0	n/a	n/a	two
+ViewStorage.afterAddId	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	62.0	n/a	n/a	one
+ViewStorage.afterAddId	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	62.0	n/a	n/a	two
+ViewStorage.afterAddId	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	67.0	n/a	n/a	one
+ViewStorage.afterAddId	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	67.0	n/a	n/a	two
+ViewStorage.afterAddId	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	68.0	n/a	n/a	one
+ViewStorage.afterAddId	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	68.0	n/a	n/a	two
+ViewStorage.afterIndex	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	50.0	n/a	n/a	one
+ViewStorage.afterIndex	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	50.0	n/a	n/a	two
+ViewStorage.afterIndex	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	62.0	n/a	n/a	one
+ViewStorage.afterIndex	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	62.0	n/a	n/a	two
+ViewStorage.afterIndex	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	67.0	n/a	n/a	one
+ViewStorage.afterIndex	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	67.0	n/a	n/a	two
+ViewStorage.afterIndex	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	68.0	n/a	n/a	one
+ViewStorage.afterIndex	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source=[null]|view=[null]|same=true	68.0	n/a	n/a	two
+ViewStorage.afterListLong	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>|source={"x":[]}|view={"x":[]}|same=true	50.0	n/a	n/a	one
+ViewStorage.afterListLong	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>|source={"x":[]}|view={"x":[]}|same=true	50.0	n/a	n/a	two
+ViewStorage.afterListLong	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>|source={"x":[]}|view={"x":[]}|same=true	62.0	n/a	n/a	one
+ViewStorage.afterListLong	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>|source={"x":[]}|view={"x":[]}|same=true	62.0	n/a	n/a	two
+ViewStorage.afterListLong	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>|source={"x":[]}|view={"x":[]}|same=true	67.0	n/a	n/a	one
+ViewStorage.afterListLong	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>|source={"x":[]}|view={"x":[]}|same=true	67.0	n/a	n/a	two
+ViewStorage.afterListLong	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>|source={"x":[]}|view={"x":[]}|same=true	68.0	n/a	n/a	one
+ViewStorage.afterListLong	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Long to List<Integer>|source={"x":[]}|view={"x":[]}|same=true	68.0	n/a	n/a	two
+ViewStorage.afterMapId	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source={}|view={}|same=true	50.0	n/a	n/a	one
+ViewStorage.afterMapId	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source={}|view={}|same=true	50.0	n/a	n/a	two
+ViewStorage.afterMapId	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source={}|view={}|same=true	62.0	n/a	n/a	one
+ViewStorage.afterMapId	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source={}|view={}|same=true	62.0	n/a	n/a	two
+ViewStorage.afterMapId	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source={}|view={}|same=true	67.0	n/a	n/a	one
+ViewStorage.afterMapId	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source={}|view={}|same=true	67.0	n/a	n/a	two
+ViewStorage.afterMapId	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source={}|view={}|same=true	68.0	n/a	n/a	one
+ViewStorage.afterMapId	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.StringException: Invalid id: bad|source={}|view={}|same=true	68.0	n/a	n/a	two
+ViewStorage.afterMapPrefix	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|source={"x":{"b":"bad","a":null}}|view={"x":{"b":"bad","a":null}}|same=true	50.0	n/a	n/a	one
+ViewStorage.afterMapPrefix	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|source={"x":{"b":"bad","a":null}}|view={"x":{"b":"bad","a":null}}|same=true	50.0	n/a	n/a	two
+ViewStorage.afterMapPrefix	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|source={"x":{"b":"bad","a":null}}|view={"x":{"b":"bad","a":null}}|same=true	62.0	n/a	n/a	one
+ViewStorage.afterMapPrefix	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|source={"x":{"b":"bad","a":null}}|view={"x":{"b":"bad","a":null}}|same=true	62.0	n/a	n/a	two
+ViewStorage.afterMapPrefix	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|source={"x":{"b":"bad","a":null}}|view={"x":{"b":"bad","a":null}}|same=true	67.0	n/a	n/a	one
+ViewStorage.afterMapPrefix	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|source={"x":{"b":"bad","a":null}}|view={"x":{"b":"bad","a":null}}|same=true	67.0	n/a	n/a	two
+ViewStorage.afterMapPrefix	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|source={"x":{"b":"bad","a":null}}|view={"x":{"b":"bad","a":null}}|same=true	68.0	n/a	n/a	one
+ViewStorage.afterMapPrefix	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|source={"x":{"b":"bad","a":null}}|view={"x":{"b":"bad","a":null}}|same=true	68.0	n/a	n/a	two
+ViewStorage.afterScale	50.0	istest	true	Fail	System.AssertException: Assertion Failed: 3.00|source=[3]|view=[3]|same=true	50.0	n/a	n/a	one
+ViewStorage.afterScale	50.0	istest	true	Fail	System.AssertException: Assertion Failed: 3.00|source=[3]|view=[3]|same=true	50.0	n/a	n/a	two
+ViewStorage.afterScale	62.0	istest	true	Fail	System.AssertException: Assertion Failed: 3.00|source=[3]|view=[3]|same=true	62.0	n/a	n/a	one
+ViewStorage.afterScale	62.0	istest	true	Fail	System.AssertException: Assertion Failed: 3.00|source=[3]|view=[3]|same=true	62.0	n/a	n/a	two
+ViewStorage.afterScale	67.0	istest	true	Fail	System.AssertException: Assertion Failed: 3.00|source=[3]|view=[3]|same=true	67.0	n/a	n/a	one
+ViewStorage.afterScale	67.0	istest	true	Fail	System.AssertException: Assertion Failed: 3.00|source=[3]|view=[3]|same=true	67.0	n/a	n/a	two
+ViewStorage.afterScale	68.0	istest	true	Fail	System.AssertException: Assertion Failed: 3.00|source=[3]|view=[3]|same=true	68.0	n/a	n/a	one
+ViewStorage.afterScale	68.0	istest	true	Fail	System.AssertException: Assertion Failed: 3.00|source=[3]|view=[3]|same=true	68.0	n/a	n/a	two
+ViewStorage.afterSplit	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>|source=["a","b"]|view=["a","b"]|same=true	50.0	n/a	n/a	one
+ViewStorage.afterSplit	50.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>|source=["a","b"]|view=["a","b"]|same=true	50.0	n/a	n/a	two
+ViewStorage.afterSplit	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>|source=["a","b"]|view=["a","b"]|same=true	62.0	n/a	n/a	one
+ViewStorage.afterSplit	62.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>|source=["a","b"]|view=["a","b"]|same=true	62.0	n/a	n/a	two
+ViewStorage.afterSplit	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>|source=["a","b"]|view=["a","b"]|same=true	67.0	n/a	n/a	one
+ViewStorage.afterSplit	67.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>|source=["a","b"]|view=["a","b"]|same=true	67.0	n/a	n/a	two
+ViewStorage.afterSplit	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>|source=["a","b"]|view=["a","b"]|same=true	68.0	n/a	n/a	one
+ViewStorage.afterSplit	68.0	istest	true	Fail	System.AssertException: Assertion Failed: System.TypeException: Collection store exception adding Integer to List<String>|source=["a","b"]|view=["a","b"]|same=true	68.0	n/a	n/a	two

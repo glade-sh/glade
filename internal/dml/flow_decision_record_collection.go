@@ -15,6 +15,11 @@ func flowRecordCollectionIsEmptyCriterion(item storage.WorkflowCriteriaItem, fra
 	key := flowFrameKey(item.Field)
 	records, known := frame.collections[key]
 	if !known {
+		if field, ok := frame.apexField(item.Field); ok && field.Items != nil {
+			records, known = field.Items, true
+		}
+	}
+	if !known {
 		variable, declared := frame.variables[key]
 		if !declared || !variable.IsCollection || !strings.EqualFold(variable.DataType, "SObject") {
 			return false, false, false

@@ -12,7 +12,14 @@ import (
 // Other sharing models, nested/role membership and membership-change-triggered
 // recalculation are separate boundaries; this does not grant recipient access.
 func privateOwnerShareObject(org *storage.OrgState, definition storage.ObjectDefinition) (string, bool) {
-	if org == nil || definition.SharingModel != "Private" || !strings.HasSuffix(strings.ToLower(definition.APIName), "__c") || storage.IsCustomSettingDefinition(definition) || storage.IsCustomMetadataDefinition(definition) {
+	if definition.SharingModel != "Private" {
+		return "", false
+	}
+	return generatedShareObject(org, definition)
+}
+
+func generatedShareObject(org *storage.OrgState, definition storage.ObjectDefinition) (string, bool) {
+	if org == nil || !strings.HasSuffix(strings.ToLower(definition.APIName), "__c") || storage.IsCustomSettingDefinition(definition) || storage.IsCustomMetadataDefinition(definition) {
 		return "", false
 	}
 	name, ok := storage.ResolveObjectName(*org, definition.APIName[:len(definition.APIName)-3]+"__Share")
@@ -202,15 +209,11 @@ func (e *Engine) removeManualSharesOnTransfer(definition storage.ObjectDefinitio
 	}
 	var shareName, parentField string
 	var ok bool
-	switch {
-	case strings.EqualFold(definition.APIName, "Account"):
-		shareName, ok = storage.ResolveObjectName(*e.Org, "AccountShare")
-		parentField = "AccountId"
-	case strings.EqualFold(definition.APIName, "Case"):
-		shareName, ok = storage.ResolveObjectName(*e.Org, "CaseShare")
-		parentField = "CaseId"
-	default:
-		shareName, ok = privateOwnerShareObject(e.Org, definition)
+	if storage.StandardOwnerRules(definition.APIName) {
+		shareName, ok = storage.ResolveObjectName(*e.Org, definition.APIName+"Share")
+		parentField = definition.APIName + "Id"
+	} else {
+		shareName, ok = generatedShareObject(e.Org, definition)
 		parentField = "ParentId"
 	}
 	if !ok {
@@ -219,7 +222,7 @@ func (e *Engine) removeManualSharesOnTransfer(definition storage.ObjectDefinitio
 	var ids []storage.ID
 	for id, row := range e.Org.Objects[shareName].Records {
 		parent, _ := row.GetField(parentField)
-		if row.System.IsDeleted || !storage.IDsEqual(idFromStorageValue(parent), parentID) || !storage.IsManualShare(row) {
+		if row.System.IsDeleted || !storage.IDsEqual(idFromStorageValue(parent), parentID) || !storage.IsManualShareOrDefault(row) {
 			continue
 		}
 		if e.Org.Metadata.KeepManualSharesOnTransfer {

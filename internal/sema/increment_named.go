@@ -13,6 +13,12 @@ import (
 // larger expression: a ternary branch, an argument, an operand or a return.
 func (a *Analyzer) checkIRNestedIncrement(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope *irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView) ([]diagnostic.Diagnostic, bool) {
 	if scope.anonymous {
+		// A saved property keeps its setter visibility in Execute Anonymous.
+		// NATIVE testdata/member_expression_routes/org.tsv:6-9,26-29
+		target, ok := a.semaNamedIncrementTarget(*expr.Left, typ, member, *scope, model, bodyOffset+pos, source)
+		if ok && target.private != nil {
+			return []diagnostic.Diagnostic{*target.private}, true
+		}
 		return nil, false
 	}
 	target, operand, ok := a.semaCapturedIncrement(typ, member, ir.Instruction{Op: ir.OpReturn, Expr: expr, Pos: pos}, *scope, bodyOffset, source, model)
@@ -157,7 +163,9 @@ func semaNamedIncrementField(receiverType, field string, reader semaFieldReader,
 	}
 	switch resolved.member.Kind {
 	case apexast.DeclarationProperty:
-		if !typeContractPropertyHasAccessor(resolved.member, "set") {
+		// NATIVE testdata/member_expressions/org.tsv:154-173,178-181,230-245
+		if !typeContractPropertyHasAccessor(resolved.member, "set") ||
+			!typeContractPropertyAssignmentAllowed(typ, member, resolved, reader == semaBareName, reader == semaBehindType, model) {
 			d := typeContractNativeDiagnostic(typ, "Variable is not visible: "+resolved.owner+"."+resolved.member.Name, start, start+1, source)
 			target.private = &d
 			return target, true

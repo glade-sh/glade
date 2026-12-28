@@ -1,0 +1,14 @@
+id	line	apis	native	glade
+SaveOrderTest.repeated		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveOrderTest.repeated	different	67.0 68.0	(no answer)	U1U1 final B
+SaveOrderTest.repeated	last	67.0 68.0	(no answer)	U1U1 final B
+SaveOrderTest.repeated	repeat	67.0 68.0	(no answer)	U1U1 final B
+SaveOrderTest.repeated	same	67.0 68.0	(no answer)	U1 final A
+SaveOrderTest.validation		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveOrderTest.validation	left	67.0 68.0	(no answer)	STRING_TOO_LONG ok null/ok
+SaveOrderTest.validation	limit	67.0 68.0	(no answer)	ok ok short/ok
+SaveOrderTest.validation	right	67.0 68.0	(no answer)	ok STRING_TOO_LONG ok/null
+repeated		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+repeated	repeated	67.0 68.0	(no answer)	U1U1 final B
+validation		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+validation	validation	67.0 68.0	(no answer)	ok STRING_TOO_LONG ok/null

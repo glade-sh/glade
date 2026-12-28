@@ -7,4 +7,4 @@ classes: FjbOp<place>Test one job that does one thing and fails; FjbMoreTest the
 job names: q Queueable, x its finalizer, f future, b batch, v stateful, l with a locator, r with error events, z without rows, m with two scopes, o and p with a scope size of 1, w with a locator over several rows, y with an empty one, d Queueable with a delay, s schedule, t scheduleBatch
 job row: class.type.status, processed, total, errors, method, then y or n for CompletedDate, ParentJobId and LastProcessed, offset, extended status
 org.tsv: outcomes as returned, one line per answer with its versions
-gaps.tsv: what Glade answers where it still differs: LastProcessed of a waiting worker is 000000000000000, and a use of it as an Id throws in Salesforce
+LastProcessed of a waiting worker is 000000000000000. Looking it up in an Id map throws a StringException.

@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -352,6 +353,42 @@ func (vm *VM) connectAPIRecordFeedBodySegments(text string, stored []storage.Fee
 func (vm *VM) connectAPIRecordFeedSegmentType(name string) Value {
 	kind, _, _ := vm.callGeneratedPlatformEnumStaticMember("ConnectApi.MessageSegmentType", "valueOf", []Value{String(name)})
 	return kind
+}
+
+// Each requested id has its own result, including duplicate ids. Reuse the
+// single read so a batch cannot bypass parent or item visibility.
+func (vm *VM) readConnectAPIRecordFeedBatch(ids Value) (Value, bool, error) {
+	if ids.Kind == ValueNull {
+		return Null, true, newExceptionError("ConnectApi.ConnectApiException", "Parameter required: feedElementIds")
+	}
+	if ids.Kind != ValueList {
+		return Null, false, nil
+	}
+	items := make([]Value, 0, len(ids.Coll.GetList()))
+	for _, id := range ids.Coll.GetList() {
+		if id.Kind != ValueString || !connectAPIWellFormedID(id.Text) {
+			return Null, false, nil
+		}
+		element, handled, err := vm.readConnectAPIRecordFeedElement(id)
+		if !handled {
+			return Null, false, nil
+		}
+		item := Object("ConnectApi.BatchResult")
+		item.Fields["isSuccess"] = Bool(err == nil)
+		item.Fields["result"] = element
+		item.Fields["error"], item.Fields["errorMessage"], item.Fields["errorTypeName"] = Null, Null, Null
+		if err != nil {
+			var thrown *apexThrowError
+			if !errors.As(err, &thrown) {
+				return Null, true, err
+			}
+			item.Fields["error"] = thrown.value
+			item.Fields["errorMessage"] = thrown.value.Fields["message"]
+			item.Fields["errorTypeName"] = String(thrown.value.Type)
+		}
+		items = append(items, item)
+	}
+	return typedList("List<ConnectApi.BatchResult>", items...), true, nil
 }
 
 func (vm *VM) readConnectAPIRecordFeedElement(argument Value) (Value, bool, error) {

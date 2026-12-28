@@ -81,7 +81,7 @@ type describeCacheKey struct {
 	OmitAccountPortal               bool
 	OmitIdentityPicklistFields      bool
 	OmitDeveloperPicklistFields     bool
-	SavedDeveloperPicklist          bool
+	DeveloperPicklist               bool
 	OmitPrivacyRequestRecordType    bool
 	DeveloperLeadDescribeGrant      bool
 	EnterpriseContactDoNotCall      bool
@@ -195,7 +195,7 @@ func (vm *VM) beginDescribeLists() func() {
 	return func() { vm.describeLists = previous }
 }
 
-func (vm *VM) describeList(result Value, property string) Value {
+func (vm *VM) describeCollection(result Value, property string) Value {
 	source := result.Fields[property]
 	key := describeListKey{result.Ref, property}
 	if property == "referenceTo" && len(source.Coll.GetList()) != 0 {
@@ -203,18 +203,24 @@ func (vm *VM) describeList(result Value, property string) Value {
 	}
 	views := &vm.describeLists
 	if view, ok := views.lists[key]; ok {
-		source.Kind, source.Ref, source.Coll = ValueList, view.ref, view.content
+		source.Ref, source.Coll = view.ref, view.content
 		return source
 	}
 	if property == "referenceTo" && len(source.Coll.GetList()) == 0 && isSObjectSystemUserReferenceField(result.Fields["name"].Text) {
 		source = List(sObjectTypeToken("User"))
 	}
-	if source.Kind != ValueList || key.owner == 0 {
+	if (source.Kind != ValueList && source.Kind != ValueMap) || key.owner == 0 {
 		return privateDescribeCollection(source)
 	}
 	if views.lists == nil {
 		views.lists = make(map[describeListKey]describeListView)
 		views.backing = make(map[*Value]bool)
+	}
+	if source.Kind == ValueMap {
+		source = privateDescribeCollection(source)
+		vm.ownCollection(&source)
+		views.lists[key] = describeListView{source.Ref, source.Coll}
+		return source
 	}
 	// Keep shared slots read-only until a list writer detaches them.
 	items := slices.Clip(source.Coll.GetList())
@@ -394,7 +400,7 @@ func (c *lazyChildRelationshipLookupCache) size() int {
 // AuthProvider write flags use the default administrator when Apex runs
 // without an explicit user, as in the anonymous object CRUD captures.
 func (vm *VM) describeObjectWritePermission(name, method string) bool {
-	if method == "isCreateable" && vm.savedObjectCreateDenied(name) {
+	if method == "isCreateable" && (vm.savedObjectCreateDenied(name) || vm.developerInputShape(name).denyCreate) {
 		return false
 	}
 	if strings.EqualFold(name, "AuthProvider") && vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator" {
@@ -629,6 +635,20 @@ func (vm *VM) standardFieldMapChecksGrants(objectName string) bool {
 	return vm != nil && vm.Org != nil && len(vm.Org.Objects["FieldPermissions"].Records) != 0 && storage.IsKnownStandardObject(objectName)
 }
 
+// NATIVE describe_associated_audit/org.tsv. Ordinary record defaults
+// include audit fields that the associated objects do not expose.
+func associatedAuditFieldAbsent(kind, field string) bool {
+	switch kind {
+	case "History":
+		return strings.EqualFold(field, "LastModifiedById") || strings.EqualFold(field, "LastModifiedDate") || strings.EqualFold(field, "SystemModstamp")
+	case "Share":
+		return strings.EqualFold(field, "CreatedById") || strings.EqualFold(field, "CreatedDate") || strings.EqualFold(field, "SystemModstamp")
+	case "Feed":
+		return strings.EqualFold(field, "LastModifiedById")
+	}
+	return false
+}
+
 // buildSObjectFieldMap builds the field tokens and their aliases from a
 // prepared definition. The result stays immutable while shared across clones.
 func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
@@ -675,9 +695,12 @@ func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
 		catalogMembers["recordtypeid"] = true
 	}
 	permissionInventory := vm.apexPermissionFields(name, plan.developerAPI)
+	identity, _ := storage.StandardObjectDescribeIdentityFor(name)
 	for _, fieldName := range fieldNames {
 		field := definition.Fields[fieldName]
 		if (strings.EqualFold(fieldName, plan.omittedQuoteField) ||
+			strings.EqualFold(fieldName, plan.omittedInputField) ||
+			!definition.CompleteFieldSnapshot && associatedAuditFieldAbsent(identity.AssociateEntityType, fieldName) ||
 			plan.omitAccountPortal && strings.EqualFold(fieldName, "IsCustomerPortal") ||
 			plan.omitIdentityPicklists && identityPicklistDescribeField(fieldName) ||
 			(plan.picklistAPI != 0 && defaultTestPicklistAbsent(name, fieldName, plan.picklistAPI) ||
@@ -804,7 +827,7 @@ func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
 		if _, ok := fieldsMap.Coll.GetMap()[mapKey(String(fieldName))]; ok {
 			continue
 		}
-		if storage.StandardObjectOmitsAuditField(definition.APIName, fieldName) {
+		if storage.StandardObjectOmitsAuditField(definition.APIName, fieldName) || associatedAuditFieldAbsent(identity.AssociateEntityType, fieldName) {
 			continue
 		}
 		token := vm.sObjectFieldToken(name, fieldName)
@@ -916,6 +939,13 @@ func (vm *VM) describeChildRelationshipsForDescribe(receiver *Value) (Value, err
 func (vm *VM) describePreparedDefinition(name string, definition storage.ObjectDefinition) storage.ObjectDefinition {
 	vm.ensureMetadataCacheGeneration()
 	cacheKey := strings.ToLower(strings.TrimSpace(name))
+	var required []string
+	if vm != nil && !definition.CompleteFieldSnapshot {
+		required = storage.RequiredPicklistNames(name, vm.currentMethod.APIVersion)
+		if len(required) != 0 && vm.plainDeveloperApexInventoryAPI() == "" && !vm.defaultDeveloperAdministrator() {
+			required = nil
+		}
+	}
 	var savedFields []string
 	var savedAPI string
 	if cacheKey == "user" || cacheKey == "permissionset" {
@@ -923,6 +953,9 @@ func (vm *VM) describePreparedDefinition(name string, definition storage.ObjectD
 		if savedAPI != "" {
 			cacheKey += "@savedCheckboxes/" + savedAPI
 		}
+	}
+	if len(required) != 0 {
+		cacheKey += "@inputs/" + vm.currentMethod.APIVersion
 	}
 	if vm != nil && cacheKey != "" {
 		if vm.describeDefCache == nil {
@@ -938,6 +971,7 @@ func (vm *VM) describePreparedDefinition(name string, definition storage.ObjectD
 		})
 		if ok {
 			prepared = savedCheckboxDefinition(prepared, savedFields, savedAPI)
+			prepared = withRequiredPicklists(prepared, required)
 			vm.describeDefCache[cacheKey] = prepared
 			vm.indexPreparedChildTargets(cacheKey, prepared)
 			return prepared
@@ -945,6 +979,7 @@ func (vm *VM) describePreparedDefinition(name string, definition storage.ObjectD
 	}
 	definition = vm.prepareDescribeDefinition(name, definition)
 	definition = savedCheckboxDefinition(definition, savedFields, savedAPI)
+	definition = withRequiredPicklists(definition, required)
 	if vm != nil && cacheKey != "" {
 		vm.describeDefCache[cacheKey] = definition
 		vm.indexPreparedChildTargets(cacheKey, definition)
@@ -1221,7 +1256,16 @@ func (vm *VM) describeChildRelationships(name string) []Value {
 			continue
 		}
 		relationships := append([]storage.Relationship(nil), childDefinition.Relations...)
-		relationships = append(relationships, syntheticSystemParentRelationsForDefinition(childDefinition)...)
+		for _, synthetic := range syntheticSystemParentRelationsForDefinition(childDefinition) {
+			// Synthetic audit lookups must not add fields missing from a
+			// complete inventory of the child.
+			if names, _ := storage.PlainDeveloperApexFieldInventory(childName, sourceAPI); names != nil && !slices.Contains(names, synthetic.Field) {
+				continue
+			}
+			if !standardObjectWithoutOwner(childDefinition, synthetic.Field) {
+				relationships = append(relationships, synthetic)
+			}
+		}
 		sort.Slice(relationships, func(i, j int) bool {
 			if relationships[i].Field == relationships[j].Field {
 				return relationships[i].ChildRelationship < relationships[j].ChildRelationship
@@ -1250,7 +1294,7 @@ func (vm *VM) describeChildRelationships(name string) []Value {
 					}
 				}
 				if relationship.ChildRelationship == "" && !vm.capturedTaskAccountChildRelationship(childName, relationship) && canDeriveChildRelationshipName(name, childName, relationship) {
-					relationship.ChildRelationship = derivedVMChildRelationshipName(childDefinition, relationship.Field)
+					relationship.ChildRelationship = derivedVMChildRelationshipName(childDefinition, relationship.Field, false)
 				}
 				if !vm.childDescribeRelationshipVisible(name, childName, relationship, sourceAPI) {
 					continue
@@ -1273,6 +1317,16 @@ func (vm *VM) describeChildRelationships(name string) []Value {
 			childRelationships = append(childRelationships, value)
 		}
 	}
+	// A catalog event can appear in a field map without an installed
+	// change trigger. Its lookups are unnamed children of their targets.
+	storage.VisitStandardChildRelationships(name, func(child string, rel storage.Relationship) {
+		if rel.ChildRelationship != "" || storage.IsChangeEventObject(vm.Org.Objects[child].Definition) {
+			return
+		}
+		if fields, _ := changeEventInventory(child, sourceAPI); slices.Contains(fields, rel.Field) {
+			childRelationships = append(childRelationships, vm.childRelationshipValue(child, rel))
+		}
+	})
 	// The platform supplements above can interleave with project lookups.
 	// Custom parent and leaf describe rows visit child type, then field.
 	if len(platformChildren) > 0 && ordinaryLocalParent {
@@ -1541,7 +1595,7 @@ func typedGlobalDescribeViewType(typeName string) bool {
 // identity without copying its entries. Typed aliases keep their existing
 // identity via coerceAssignable; raw app/module maps never use this shortcut.
 func (vm *VM) sharedGlobalDescribeView(value Value, typeName string) (Value, bool) {
-	if vm == nil || !isGlobalDescribeMap(value) || value.Type != globalDescribeMapType || value.Ref == 0 || !value.globalDescribeEntriesCanonical || len(value.Coll.GetMapKeys()) != len(value.Coll.GetMap()) {
+	if vm == nil || !isGlobalDescribeMap(value) || !strings.EqualFold(value.Type, globalDescribeMapType) || value.Ref == 0 || !value.globalDescribeEntriesCanonical || len(value.Coll.GetMapKeys()) != len(value.Coll.GetMap()) {
 		return Value{}, false
 	}
 	if !value.mapBackingShared {
@@ -1686,7 +1740,7 @@ func mapMutatingMemberName(method string) bool {
 }
 
 func isGlobalDescribeMap(value Value) bool {
-	return value.Runtime == globalDescribeMapType
+	return strings.EqualFold(value.Runtime, globalDescribeMapType)
 }
 
 // Keep the base alias entries for size(), values() and app/module describes.
@@ -2449,7 +2503,7 @@ func (vm *VM) childRelationshipValue(childObject string, relationship storage.Re
 		relationshipName = describeChildRelationshipName(vm.Org.Namespace, childObject, relationshipName)
 	}
 	value.Fields["relationshipName"] = String(relationshipName)
-	if vm.capturedTaskAccountChildRelationship(childObject, relationship) || storage.UnnamedStandardChildField(childObject, relationship.Field) {
+	if relationshipName == "" || vm.capturedTaskAccountChildRelationship(childObject, relationship) {
 		value.Fields["relationshipName"] = Null
 	}
 	value.Fields["field"] = sObjectFieldToken(childObject, relationship.Field)
@@ -2525,6 +2579,20 @@ func sameSObjectName(a, b string) bool {
 	return strings.EqualFold(a, b) ||
 		strings.EqualFold(stripAnyNamespaceToken(a), stripAnyNamespaceToken(b)) ||
 		strings.EqualFold(stripStandardObjectNamespaceToken(a), stripStandardObjectNamespaceToken(b))
+}
+
+// standardObjectWithoutOwner reports an owner lookup that a standard object,
+// such as User, does not have.
+// NATIVE internal/apextest/testdata/conformance/unnamed_child_relationship/org.tsv UchNamedUserTest.listed
+func standardObjectWithoutOwner(definition storage.ObjectDefinition, field string) bool {
+	if field != "OwnerId" || storage.IsOwnerBackedObject(definition.APIName) {
+		return false
+	}
+	if _, standard := storage.ResolveKnownStandardObjectName(definition.APIName); !standard {
+		return false
+	}
+	_, declared := definition.Fields["OwnerId"]
+	return !declared
 }
 
 func hasRelationForField(relations []storage.Relationship, fieldName string) bool {
@@ -2915,6 +2983,11 @@ func (vm *VM) describeFieldValue(objectName, fieldName string) (Value, error) {
 	requestedObject := objectName
 	objectName, definition, ok := vm.describeAPI68ObjectDefinition(objectName)
 	if !ok {
+		// The field map of an object known only by its global describe token
+		// lists fields; each of them answers as the object does.
+		objectName, definition, ok = vm.describeInventoryTokenDefinition(plainTestInventoryTypeToken(requestedObject), requestedObject)
+	}
+	if !ok {
 		return Null, fmt.Errorf("Schema field describe unknown object %s", requestedObject)
 	}
 	if omitted := vm.standardPermissionDescribeOmission(objectName); omitted != "" && strings.EqualFold(omitted, fieldName) {
@@ -2956,10 +3029,23 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 	if vm.Org != nil {
 		namespace = vm.Org.Namespace
 	}
+	catalogObject := objectName
+	if !definition.CompleteFieldSnapshot {
+		if source, parent, ok := changeEventSourceField(objectName, fieldName, vm.currentMethod.APIVersion); ok {
+			if _, installed := storage.ResolveFieldName(definition, namespace, fieldName); !installed {
+				definition.Fields = maps.Clone(definition.Fields)
+				if definition.Fields == nil {
+					definition.Fields = make(map[string]storage.Field)
+				}
+				definition.Fields[source.APIName] = source
+				catalogObject = parent
+			}
+		}
+	}
 	fieldName, ok := storage.ResolveFieldName(definition, namespace, fieldName)
 	if !ok {
 		fieldName = requestedFieldName
-		names, api := vm.savedTestFieldInventory(objectName)
+		names, api := vm.describeFieldInventory(objectName)
 		if api != "" {
 			if field, measured := storage.SavedDeveloperFieldDetail(objectName, fieldName, api); measured {
 				desc, err := vm.describeSyntheticFieldValue(objectName, field.APIName, field)
@@ -3185,7 +3271,8 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 		desc.Fields["defaultValue"] = Null
 		desc.Fields["defaultedOnCreate"] = Bool(storage.FieldFlagValue(field.DefaultedOnCreate, field.AutoNumber))
 	}
-	if strings.TrimSpace(field.DefaultValue) == "" || field.Type == storage.FieldBoolean {
+	if strings.TrimSpace(field.DefaultValue) == "" || field.Type == storage.FieldBoolean ||
+		storage.StandardFieldLiteralDefault(catalogObject, field) {
 		desc.Fields["defaultValueFormula"] = Null
 	} else {
 		desc.Fields["defaultValueFormula"] = String(field.DefaultValue)
@@ -3263,6 +3350,13 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 	if cacheKey.SavedFieldInventoryAPI != "" && cacheKey.FeedParentAPI == "" {
 		referenceTo = vm.globalReferenceTargets(referenceTo, cacheKey.SavedFieldInventoryAPI)
 	}
+	// A group of a territory holds the territory. Only the describe names it:
+	// the territory gets no child relationship from this.
+	// NATIVE internal/apextest/testdata/conformance/semi_join_territory/org.tsv aDesc
+	if strings.EqualFold(objectName, "Group") && strings.EqualFold(field.APIName, "RelatedId") &&
+		vm != nil && vm.Org != nil && vm.Org.HasFeature("Territory2") && !slices.Contains(referenceTo, "Territory2") {
+		referenceTo = append([]string{"Territory2"}, referenceTo...)
+	}
 	if namedMetadata {
 		referenceTo = nil
 	}
@@ -3278,12 +3372,18 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 	desc.Fields["idLookup"] = Bool(field.IDLookup || field.ExternalID)
 	if observed.SearchPrefilterable != nil {
 		desc.Fields["searchPrefilterable"] = Bool(*observed.SearchPrefilterable)
+	} else if field.Type == storage.FieldReference && catalogObject == objectName &&
+		!storage.SavedDescribePreservesConfiguredField(orgDefinition, field.APIName) && storage.StandardFieldSearchPrefilterable(objectName, field.APIName) {
+		desc.Fields["searchPrefilterable"] = Bool(true)
 	}
 	desc.Fields["namePointing"] = Bool(storage.FieldFlagValue(observed.NamePointing, field.NamePointing || len(field.ReferenceTo) > 1))
 	if observed.NamePointing == nil {
 		if namePointing, captured := vm.capturedNamePointing(objectName, field.APIName); captured {
 			desc.Fields["namePointing"] = Bool(namePointing)
 		}
+	}
+	if catalogObject != objectName {
+		desc.Fields["namePointing"] = Bool(false)
 	}
 	controllerField, hasController := describeFieldController(definition, field)
 	if hasController {
@@ -3304,7 +3404,7 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 	values := field.PicklistValues
 	defaultPicklist := cacheKey.TestPicklistAPI != 0 || cacheKey.AnonymousRowCause
 	picklist, defaultMeasured := defaultTestPicklistValues(objectName, fieldName, cacheKey.ArchivedRowCause)
-	if cacheKey.SavedDeveloperPicklist || defaultPicklist && defaultMeasured {
+	if cacheKey.DeveloperPicklist || defaultPicklist && defaultMeasured {
 		if !storage.StandardFieldPolicyPreservesConfiguredField(definition, fieldName) && !controlsPicklist(definition, fieldName) {
 			if usesDeveloperCatalogPicklist(objectName, field) {
 				if defaultPicklist && defaultMeasured {
@@ -3312,11 +3412,13 @@ func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definiti
 					if !field.RestrictedPicklist || field.RestrictedPicklistFromCatalog {
 						desc.Fields["restrictedPicklist"] = Bool(picklist.restricted)
 					}
+				} else if entries, ok := developerPicklists[cacheKey.ObjectName][cacheKey.FieldName]; ok {
+					values = entries
 				} else {
 					values = savedDeveloperPicklists[cacheKey.ObjectName][cacheKey.FieldName]
 				}
 			}
-			if cacheKey.SavedDeveloperPicklist && cacheKey.ObjectName == "contact" && cacheKey.FieldName == "buyerattributes" && field.RestrictedPicklistFromCatalog {
+			if cacheKey.DeveloperPicklist && cacheKey.ObjectName == "contact" && cacheKey.FieldName == "buyerattributes" && field.RestrictedPicklistFromCatalog {
 				desc.Fields["restrictedPicklist"] = Bool(false)
 			}
 		}
@@ -3492,8 +3594,13 @@ func (vm *VM) fieldDescribeCacheKeys(objectName, fieldName string) []describeCac
 
 func (vm *VM) describeSObjectCacheKey(objectName string) describeCacheKey {
 	key := vm.describePermissionCacheKey(strings.ToLower(strings.TrimSpace(objectName)), "")
-	key.SavedCreateDenied = vm.savedObjectCreateDenied(objectName)
-	_, key.SavedFieldInventoryAPI = vm.savedTestFieldInventory(key.ObjectName)
+	input := vm.developerInputShape(objectName)
+	key.SavedCreateDenied = vm.savedObjectCreateDenied(objectName) || input.denyCreate
+	_, key.SavedFieldInventoryAPI = vm.describeFieldInventory(key.ObjectName)
+	// A versioned input does not grant the saved test's complete field map.
+	if input.field != "" || len(storage.RequiredPicklistNames(objectName, vm.currentMethod.APIVersion)) != 0 && vm.defaultDeveloperAdministrator() {
+		key.CapturedSchemaAPI = vm.currentMethod.APIVersion
+	}
 	// Supplemental parent captures measured createability without a full field map.
 	if key.SavedFieldInventoryAPI == "" && vm.testContext != nil && storage.PlainDeveloperApexWriteDenied(key.ObjectName, vm.currentMethod.APIVersion, "isCreateable") {
 		key.SavedFieldInventoryAPI = vm.plainDeveloperApexInventoryAPI()
@@ -3548,20 +3655,26 @@ func (vm *VM) describeSObjectCacheKey(objectName string) describeCacheKey {
 	return key
 }
 
-// A saved test can describe a custom metadata type as accessible before API 54
-// even when its runAs user lacks a type grant (share_mdt_runas_access/org.tsv).
-// The field describes and USER_MODE queries still require the grant.
+// NATIVE custom_setting_access and restricted_user_routes/more.tsv.
+// Before API 54 a setting can describe as accessible without a read grant.
+// Custom metadata retains its separate test-context rule.
 func (vm *VM) pre54SettingDescribeAccessible(objectName string) bool {
-	api := vm.currentMethod.APIVersion
-	if vm.testContext == nil || !(apexversion.Range{Since: 50, Until: 54}).Allows(api) ||
-		(api != "53.0" && vm.testContext.RunAsDepth == 0) {
+	api := vm.currentSourceAPIVersion()
+	if !(apexversion.Range{Since: 50, Until: 54}).Allows(api) {
 		return false
 	}
 	_, definition, ok := vm.describeObjectDefinition(objectName)
 	if !ok {
 		return false
 	}
-	return storage.IsCustomMetadataDefinition(definition) || storage.IsCustomSettingDefinition(definition) &&
+	setting := storage.IsCustomSettingDefinition(definition)
+	if setting && vm.projectPermissionsApply() {
+		return true
+	}
+	if vm.testContext == nil || api != "53.0" && vm.testContext.RunAsDepth == 0 {
+		return false
+	}
+	return storage.IsCustomMetadataDefinition(definition) || setting &&
 		(api == "53.0" || vm.grantRuleCaptured(objectName) || vm.currentUserProfileName(vm.testContext.CurrentUser) == "Standard User")
 }
 
@@ -3844,6 +3957,10 @@ func (vm *VM) fieldDescribeCacheKey(objectName, fieldName string) describeCacheK
 		}
 	}
 	key.SavedFieldInventoryAPI = vm.plainDeveloperApexInventoryAPI()
+	if key.SavedFieldInventoryAPI == "" && vm.testContext == nil && vm.defaultDeveloperAdministrator() &&
+		(vm.developerInputShape(objectName).denyCreate || slices.ContainsFunc(storage.RequiredPicklistNames(objectName, vm.currentMethod.APIVersion), func(name string) bool { return strings.EqualFold(name, fieldName) })) {
+		key.SavedFieldInventoryAPI = vm.currentMethod.APIVersion
+	}
 	if activityWhatIDField(objectName, featureField) && vm.inTopLevelAnonymousSource() && vm.Org != nil {
 		profile, _ := vm.standardAPI68Profile()
 		key.AnonymousWhatProfile = vm.Org.PlainDescribeProfile(profile)
@@ -3901,11 +4018,10 @@ func (vm *VM) fieldDescribeCacheKey(objectName, fieldName string) describeCacheK
 	if strings.EqualFold(objectName, "Account") && strings.EqualFold(fieldName, "Tier") {
 		key.PlainDeveloperNamed = vm.namedAccountTier()
 	}
-	if _, measured := savedDeveloperPicklists[objectKey][fieldKey]; measured {
-		key.SavedDeveloperPicklist = vm.plainDeveloperFieldOrderTest()
-	}
-	if _, measured := savedDeveloperPicklists[objectKey][fieldKey]; measured {
-		key.SavedDeveloperPicklist = vm.plainDeveloperFieldOrderTest()
+	if _, measured := developerPicklists[objectKey][fieldKey]; measured {
+		key.DeveloperPicklist = vm.defaultDeveloperFieldPrincipal() && vm.Org.Namespace == "" && vm.currentMethod.Namespace == ""
+	} else if _, measured := savedDeveloperPicklists[objectKey][fieldKey]; measured {
+		key.DeveloperPicklist = vm.plainDeveloperFieldOrderTest()
 	}
 	key.QuoteReferenceReadDenied = vm.orderQuoteReferenceReadDenied(objectName, featureField)
 	key.DeveloperLeadDescribeGrant = vm.developerLeadDescribeRequiresGrant(objectName, featureField)
@@ -3938,6 +4054,11 @@ func (vm *VM) describePermissionCacheKey(objectName, fieldName string) describeC
 	}
 	if vm == nil || vm.Org == nil {
 		return key
+	}
+	// Ordinary saved callers also use the source API for change event
+	// maps and field tokens. NATIVE qualified_members/org.tsv:14-25,30-41.
+	if names, _ := changeEventInventory(key.ObjectName, vm.currentMethod.APIVersion); names != nil {
+		key.CapturedSchemaAPI = vm.currentMethod.APIVersion
 	}
 	user := vm.executionUser
 	if vm.testContext != nil && vm.testContext.CurrentUser.Kind != "" {
@@ -4264,6 +4385,11 @@ func (vm *VM) describePlainDeveloperTier(objectName string) (Value, error) {
 // A reference token in a saved test can describe an inventory-only target
 // through the same versioned membership check as a global-describe token.
 func describeReferenceTokens(names []string, saved bool) Value {
+	// The stub type SObject stands for a reference with no named target.
+	// NATIVE describe_reference_fields/org.tsv
+	if len(names) == 1 && strings.EqualFold(names[0], "SObject") {
+		names = nil
+	}
 	tokens := make([]Value, len(names))
 	for i, name := range names {
 		if saved {
@@ -4272,7 +4398,7 @@ func describeReferenceTokens(names []string, saved bool) Value {
 			tokens[i] = sObjectTypeToken(name)
 		}
 	}
-	return List(tokens...)
+	return typedList("List<Schema.SObjectType>", tokens...)
 }
 
 func applyCapturedRelationshipOrder(desc *Value, observed storage.ApexSchemaFieldObservation) {
@@ -4648,7 +4774,13 @@ var describeFieldScalarDefaults = []struct {
 // Separate reference identities from backing pointers. The mask preserves
 // kind-sensitive visits even for host values sharing an identity across kinds.
 type heapVisitSet struct {
-	account        *heapAccount // live roots already priced before walking a suspended caller
+	trigger        *triggerHeap
+	triggerReads   map[*bool]bool
+	recordText     int
+	deferredRows   []Value        // original fields awaiting retained-list reachability
+	recordAccount  *heapAccount   // track order-dependent record text while pricing a leaf
+	account        *heapAccount   // live roots already priced before walking a suspended caller
+	regexEdges     regexHeapEdges // edges ignored in that sample
 	describeShares []*describeShareCache
 	staticWalk     *heapStaticWalk
 	captureStatic  bool
@@ -4657,16 +4789,27 @@ type heapVisitSet struct {
 	pointers       map[uintptr]uint8
 	// Explicit samples identify every nonempty string span. Statement
 	// checks identify long spans and mark them for the heap cache.
-	strings       map[heapStringKey]struct{}
-	staticStrings map[heapStringKey]struct{}
-	long          bool
-	sampleStrings bool
-	entryRecords  bool
+	strings         map[heapStringKey]struct{}
+	staticStrings   map[heapStringKey]struct{}
+	long            bool
+	sampleStrings   bool
+	enforcing       bool
+	literals        map[string]bool
+	loads           map[string]bool
+	describedFields map[[2]string]bool
+	scalarIDs       map[*bool]bool
+	savedIDs        map[uint64]string
+	ownTexts        bool // counts a long text at every holder
+	entryRecords    bool
 	// nativeValues prices records and describes as native samples do.
 	nativeValues  bool
+	savedEntry    bool
+	emptyServices bool
 	describeReads *heapDescribeRead
 	heapQuery     int
 	parents       map[heapParentKey]bool
+	queryNames    map[uint64]heapRetainedNames
+	queryIDTexts  map[uint64]string
 	queue         []heapQueued
 	sortAll       bool            // orders every queue, to verify orderFree
 	describeSize  func(Value) int // the size of the keys a platform describe map shows
@@ -4683,10 +4826,16 @@ const (
 
 func newHeapVisitSet() *heapVisitSet { return &heapVisitSet{refs: make(map[uint64]uint64)} }
 func (s *heapVisitSet) size() int {
-	return len(s.refs) + len(s.pointers) + len(s.strings) + len(s.enumTypes)
+	return len(s.refs) + len(s.pointers) + len(s.strings) + len(s.enumTypes) + len(s.triggerReads)
 }
 func (s *heapVisitSet) clear() {
-	s.account = nil
+	s.trigger = nil
+	s.recordText = 0
+	clear(s.deferredRows)
+	s.deferredRows = s.deferredRows[:0]
+	s.recordAccount = nil
+	clear(s.triggerReads)
+	s.account, s.regexEdges = nil, nil
 	s.describeShares = nil
 	clear(s.refs)
 	clear(s.pointers)
@@ -4698,9 +4847,17 @@ func (s *heapVisitSet) clear() {
 	clear(s.enumTypes)
 	s.long = false
 	s.sampleStrings = false
+	s.enforcing = false
+	s.literals = nil
+	s.loads = nil
+	s.describedFields = nil
+	s.scalarIDs = nil
+	s.savedIDs = nil
 	s.entryRecords = false
+	s.savedEntry, s.emptyServices = false, false
 	s.nativeValues, s.describeReads, s.heapQuery, s.sortAll = false, nil, 0, false
 	clear(s.parents)
+	s.queryNames, s.queryIDTexts = nil, nil
 	clear(s.queue)
 	s.queue, s.describeSize = s.queue[:0], nil
 	s.nativeSample = false
@@ -4721,7 +4878,7 @@ func (s *heapVisitSet) visitRef(ref uint64, bit uint8) bool {
 		case heapSetBit:
 			kind = ValueSet
 		}
-		if s.account.nodes[heapPart{kind: kind, ref: ref}] != nil {
+		if s.accounted(heapPart{kind: kind, ref: ref}) {
 			return true
 		}
 	}

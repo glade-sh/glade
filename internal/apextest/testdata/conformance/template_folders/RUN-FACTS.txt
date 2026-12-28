@@ -1,0 +1,5 @@
+Two Developer scratch orgs, deleted after capture.
+Started 2026-12-26T23:54:16Z and 2026-12-26T23:55:51Z.
+APIs 50.0, 62.0, 67.0 and 68.0. Routes and class versions are in cases.tsv.
+Identical results in both runs. Saved methods report assertion messages,
+uncaught exceptions or Pass. Anonymous rows retain the reported outcome.

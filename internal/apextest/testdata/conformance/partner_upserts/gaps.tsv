@@ -1,0 +1,4 @@
+id	api	glade
+PartnerUpserts.byId	50.0 62.0 67.0 68.0	Fail CompileError: force-app/main/default/classes/PartnerUpserts.cls:8:9: GLADESEMA027: Variable does not exist: IsPartner\nforce-app/main/default/classes/PartnerUpserts.cls:15:13: GLADESEMA021: Variable does not exist: IsPartner\nforce-app/main/default/classes/PartnerUpserts.cls:22:9: GLADESEMA027: Variable does not exist: IsPartner
+PartnerUpserts.byKey	50.0 62.0 67.0 68.0	Fail CompileError: force-app/main/default/classes/PartnerUpserts.cls:8:9: GLADESEMA027: Variable does not exist: IsPartner\nforce-app/main/default/classes/PartnerUpserts.cls:15:13: GLADESEMA021: Variable does not exist: IsPartner\nforce-app/main/default/classes/PartnerUpserts.cls:22:9: GLADESEMA027: Variable does not exist: IsPartner
+flags	50.0 62.0 67.0 68.0	Field does not exist: IsPartner on Account

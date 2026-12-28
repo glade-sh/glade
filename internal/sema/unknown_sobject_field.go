@@ -123,7 +123,7 @@ func semaCustomFieldMissing(model *semaTypeMemberView, members typeMembers, fiel
 // missingCustomFieldToken returns the path to, and the name of, a custom field
 // the target org lacks in a static field token such as Account.Site__c.
 func (a *Analyzer) missingCustomFieldToken(path string, scope irSemaScope, model *semaTypeMemberView, owner string) (string, string) {
-	if scope.anonymous || !strings.Contains(path, "__") || strings.ContainsAny(path, "()[]<>? ") {
+	if !strings.Contains(path, "__") || strings.ContainsAny(path, "()[]<>? ") {
 		return "", ""
 	}
 	root, _, _ := strings.Cut(path, ".")
@@ -135,7 +135,13 @@ func (a *Analyzer) missingCustomFieldToken(path string, scope irSemaScope, model
 		return "", ""
 	}
 	members, _, ok := semaLookupTypeMembers(model, resolveNestedTypeName(model, owner, object))
-	if !ok || !members.sobject || !members.withheldFields[normalizeName(field)] && !semaCustomFieldMissing(model, members, field) {
+	if !ok || !members.sobject {
+		return "", ""
+	}
+	if a.missingPackageField(model, members, field) {
+		return path, field
+	}
+	if scope.anonymous || !members.withheldFields[normalizeName(field)] && !semaCustomFieldMissing(model, members, field) {
 		return "", ""
 	}
 	return path, field
@@ -156,8 +162,37 @@ func (a *Analyzer) missingCustomFieldReceiver(path string, scope irSemaScope, mo
 	return a.missingCustomFieldToken(path, scope, model, owner)
 }
 
+// A local field does not supply an absent packaged column. A declared
+// dependency can provide a field independently of the local schema.
+// NATIVE package_standard_field_identity, package_schema_identity.
+func (a *Analyzer) missingPackageField(model *semaTypeMemberView, members typeMembers, field string) bool {
+	// Before 50.0 the name reads the local field, as in 0.5.4.
+	if model != nil && model.bodyOwner != nil && !newRefusals(*model.bodyOwner) {
+		return false
+	}
+	if !members.sobject || !storage.IsNamespacedCustomFieldName(field) || !semaIsExternalManagedPackageAPIName(a.namespace, field) {
+		return false
+	}
+	ns := normalizeName(semaNamespaceFromAPIName(field))
+	if a.sourceNamespaces[ns] || a.opaqueDeps[ns] {
+		return false
+	}
+	// Declared nowhere, the prefix stands for the local field, as in v0.5.4.
+	if !localSchemaPrefix("", a.declaredPackages, field) {
+		return false
+	}
+	if _, exists := members.fields[normalizeName(field)]; exists {
+		return false
+	}
+	_, local := members.fields[normalizeName(storage.StripAnyNamespaceToken(field))]
+	return local
+}
+
 // semaStandardSObjectLacksField decides one segment on a standard SObject.
 func (a *Analyzer) semaStandardSObjectLacksField(model *semaTypeMemberView, members typeMembers, field string) bool {
+	if a.missingPackageField(model, members, field) {
+		return true
+	}
 	if members.externalPackageSObject || strings.EqualFold(members.name, "SObject") || strings.EqualFold(members.name, "AggregateResult") || strings.EqualFold(members.name, "AuthSession") {
 		return false
 	}

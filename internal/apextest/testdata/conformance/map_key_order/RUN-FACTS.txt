@@ -1,0 +1,6 @@
+capture: map_key_order (records55 round 2)
+source: advisor/ops/v2/capture.sh, synthetic cases, APIs 50.0 62.0 67.0 68.0 (some owner shapes 50.0 and 68.0)
+orgs: one fresh Developer scratch org with PaymentPlatform and OrderManagement, deleted and verified; the second org is below
+rows: 8
+notes: keySet text is sorted while iteration keeps insertion order
+second org (second-org.tsv, 8 rows): 20261226, after ids, times, gack numbers and object hashes it gives the rows of org.tsv

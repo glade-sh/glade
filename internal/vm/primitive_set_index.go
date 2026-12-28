@@ -170,7 +170,8 @@ func prepareTrackedIndex(set Value, state *primitiveSetState) {
 	state.untracked = 0
 	for i := range set.Coll.GetSet() {
 		hash := set.setInsertionHashAt(i)
-		if !hash.tracked {
+		if !hash.tracked || strings.HasPrefix(hash.key, digestKeyPrefix) {
+			// A digest needs the scan as well.
 			state.untracked++
 			continue
 		}

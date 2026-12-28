@@ -29,6 +29,7 @@ func TestSchemaMentionsReplayTheScans(t *testing.T) {
 		t.Fatalf("only %d sources", len(sources))
 	}
 	sources = append(sources,
+		"List<lib__Item__c> items; lib__Thing__c rec; SObject item=new lib__Entry__c();",
 		"ACCOUNT acc = new ACCOUNT(ParentId = other.Id); acc.Foo__c = 1; other__c x; account b; b.Region__c;",
 		"Integer n = 1L; Foo__c f; f.Bar__c;", "9abc Foo__c f; f.Bar__c;",
 		// A name that means an object only once a source has added it.
@@ -66,6 +67,21 @@ func TestSchemaMentionsReplayTheScans(t *testing.T) {
 				}
 				t.Logf("%d sources, %d objects, %d fields", len(sources), len(want.objects), fields)
 			})
+		}
+	}
+}
+
+func TestPackageReturnTypeIsNotADeclaration(t *testing.T) {
+	for _, typ := range []string{"lib__Note__c", "lib__Note__c[]", "List<lib__Note__c>", "List<lib__Note__c>[]", "Map<lib__Note__c, List<String>>", "Map<String,List<lib__Note__c>>"} {
+		for _, tail := range []string{" run() { return null; }", " rows;", " run(Integer count);"} {
+			got := PackageObjectDeclarations(typ + tail)
+			var want []string
+			if tail == " rows;" {
+				want = []string{"lib__Note__c"}
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("%s%s: declarations %v, want %v", typ, tail, got, want)
+			}
 		}
 	}
 }

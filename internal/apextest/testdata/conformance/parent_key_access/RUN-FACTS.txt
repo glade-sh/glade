@@ -1,0 +1,29 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T08:15:15Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. No permission files or assignments.
+The driver deleted both orgs and verified that neither was available.
+The first request used the rows before directAccessEmail in cases.tsv.
+Original anonymous blocks include a system-mode query. Additional direct cases in run two use a saved seed helper and ordinary queries.
+Each saved method has its own row. The run column identifies the independent observations.
+
+one
+started: 2026-12-26T08:15:15Z
+finished: 2026-12-26T08:27:04Z
+routes: anonymous istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: ab592464f3cea1dd
+mode: live
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+
+two
+started: 2026-12-26T08:27:13Z
+finished: 2026-12-26T08:38:48Z
+routes: anonymous istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 214037057d54be03
+mode: live
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0

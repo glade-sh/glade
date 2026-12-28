@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>DxMore</fullName><columns>NAME</columns><columns>Count__c</columns><columns>Share__c</columns><columns>Site__c</columns><columns>Mail__c</columns><columns>Call__c</columns><columns>Account__c</columns><columns>Calc__c</columns><filterScope>Everything</filterScope><label>DxMore label</label></ListView>

@@ -36,7 +36,7 @@ import (
 // read as a project that has neither.
 // Version 29 adds Level, FromKind and FromName to SharingRuleTarget, without
 // which an owner sharing rule is not followed.
-const Version = 30
+const Version = 31
 
 const manifestSchemaVersion = 1
 
@@ -72,6 +72,10 @@ type CompiledRuntime struct {
 	// PageRegistryCandidates holds rejected source files that an in-memory
 	// accepted definition could replace, grouped by project root.
 	PageRegistryCandidates map[string][]string `json:"pageRegistryCandidates,omitempty"`
+}
+
+func (r *CompiledRuntime) restoreLiteralText() {
+	vm.RestoreLiteralText(r.Methods, r.Classes, r.Triggers)
 }
 
 type Entry struct {
@@ -438,6 +442,7 @@ func readJSON(projectRoot, subdir string) (*Entry, error) {
 	if err := json.Unmarshal(data, &entry); err != nil {
 		return nil, nil
 	}
+	entry.Runtime.restoreLiteralText()
 	return &entry, nil
 }
 

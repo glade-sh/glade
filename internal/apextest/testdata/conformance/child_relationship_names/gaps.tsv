@@ -1,0 +1,6 @@
+parent	child	field	glade
+Account	Account	MasterRecordId	null
+Contact	Contact	MasterRecordId	null
+User	AccountFeed	LastModifiedById	null
+User	AccountHistory	LastModifiedById	null
+User	AccountShare	CreatedById	null

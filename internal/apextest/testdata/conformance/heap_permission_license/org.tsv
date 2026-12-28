@@ -1,0 +1,81 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	org	run
+HeapLicense.allRowsXX	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|6836|92	50.0	n/a	n/a	one	1
+HeapLicense.allRowsXX	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|6836|92	50.0	n/a	n/a	one	2
+HeapLicense.allRowsXX	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|6020|92	50.0	n/a	n/a	two	1
+HeapLicense.allRowsXX	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|6020|92	50.0	n/a	n/a	two	2
+HeapLicense.allRowsXX	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|6836|92	62.0	n/a	n/a	one	1
+HeapLicense.allRowsXX	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|6836|92	62.0	n/a	n/a	one	2
+HeapLicense.allRowsXX	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|6020|92	62.0	n/a	n/a	two	1
+HeapLicense.allRowsXX	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|6020|92	62.0	n/a	n/a	two	2
+HeapLicense.allRowsXX	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|6836|92	66.0	n/a	n/a	one	1
+HeapLicense.allRowsXX	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|6836|92	66.0	n/a	n/a	one	2
+HeapLicense.allRowsXX	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|6020|92	66.0	n/a	n/a	two	1
+HeapLicense.allRowsXX	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|6020|92	66.0	n/a	n/a	two	2
+HeapLicense.allRowsXX	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|6841|92	67.0	n/a	n/a	one	1
+HeapLicense.allRowsXX	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|6841|92	67.0	n/a	n/a	one	2
+HeapLicense.allRowsXX	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|6025|92	67.0	n/a	n/a	two	1
+HeapLicense.allRowsXX	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|6025|92	67.0	n/a	n/a	two	2
+HeapLicense.allRowsXX	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|6841|92	68.0	n/a	n/a	one	1
+HeapLicense.allRowsXX	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|6841|92	68.0	n/a	n/a	one	2
+HeapLicense.allRowsXX	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|6025|92	68.0	n/a	n/a	two	1
+HeapLicense.allRowsXX	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|6025|92	68.0	n/a	n/a	two	2
+HeapLicense.emptyCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1036	50.0	n/a	n/a	one	1
+HeapLicense.emptyCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1036	50.0	n/a	n/a	one	2
+HeapLicense.emptyCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|220	50.0	n/a	n/a	two	1
+HeapLicense.emptyCase	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|220	50.0	n/a	n/a	two	2
+HeapLicense.emptyCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1036	62.0	n/a	n/a	one	1
+HeapLicense.emptyCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1036	62.0	n/a	n/a	one	2
+HeapLicense.emptyCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|220	62.0	n/a	n/a	two	1
+HeapLicense.emptyCase	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|220	62.0	n/a	n/a	two	2
+HeapLicense.emptyCase	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1036	66.0	n/a	n/a	one	1
+HeapLicense.emptyCase	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1036	66.0	n/a	n/a	one	2
+HeapLicense.emptyCase	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|220	66.0	n/a	n/a	two	1
+HeapLicense.emptyCase	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|220	66.0	n/a	n/a	two	2
+HeapLicense.emptyCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|1041	67.0	n/a	n/a	one	1
+HeapLicense.emptyCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|1041	67.0	n/a	n/a	one	2
+HeapLicense.emptyCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|225	67.0	n/a	n/a	two	1
+HeapLicense.emptyCase	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|225	67.0	n/a	n/a	two	2
+HeapLicense.emptyCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|1041	68.0	n/a	n/a	one	1
+HeapLicense.emptyCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|1041	68.0	n/a	n/a	one	2
+HeapLicense.emptyCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|225	68.0	n/a	n/a	two	1
+HeapLicense.emptyCase	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|225	68.0	n/a	n/a	two	2
+HeapLicense.passCheck	50.0	istest	true	Pass		50.0	n/a	n/a	one	1
+HeapLicense.passCheck	50.0	istest	true	Pass		50.0	n/a	n/a	one	2
+HeapLicense.passCheck	50.0	istest	true	Pass		50.0	n/a	n/a	two	1
+HeapLicense.passCheck	50.0	istest	true	Pass		50.0	n/a	n/a	two	2
+HeapLicense.passCheck	62.0	istest	true	Pass		62.0	n/a	n/a	one	1
+HeapLicense.passCheck	62.0	istest	true	Pass		62.0	n/a	n/a	one	2
+HeapLicense.passCheck	62.0	istest	true	Pass		62.0	n/a	n/a	two	1
+HeapLicense.passCheck	62.0	istest	true	Pass		62.0	n/a	n/a	two	2
+HeapLicense.passCheck	66.0	istest	true	Pass		66.0	n/a	n/a	one	1
+HeapLicense.passCheck	66.0	istest	true	Pass		66.0	n/a	n/a	one	2
+HeapLicense.passCheck	66.0	istest	true	Pass		66.0	n/a	n/a	two	1
+HeapLicense.passCheck	66.0	istest	true	Pass		66.0	n/a	n/a	two	2
+HeapLicense.passCheck	67.0	istest	true	Pass		67.0	n/a	n/a	one	1
+HeapLicense.passCheck	67.0	istest	true	Pass		67.0	n/a	n/a	one	2
+HeapLicense.passCheck	67.0	istest	true	Pass		67.0	n/a	n/a	two	1
+HeapLicense.passCheck	67.0	istest	true	Pass		67.0	n/a	n/a	two	2
+HeapLicense.passCheck	68.0	istest	true	Pass		68.0	n/a	n/a	one	1
+HeapLicense.passCheck	68.0	istest	true	Pass		68.0	n/a	n/a	one	2
+HeapLicense.passCheck	68.0	istest	true	Pass		68.0	n/a	n/a	two	1
+HeapLicense.passCheck	68.0	istest	true	Pass		68.0	n/a	n/a	two	2
+HeapLicense.profileXX	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1134|1	50.0	n/a	n/a	one	1
+HeapLicense.profileXX	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1134|1	50.0	n/a	n/a	one	2
+HeapLicense.profileXX	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|318|1	50.0	n/a	n/a	two	1
+HeapLicense.profileXX	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|318|1	50.0	n/a	n/a	two	2
+HeapLicense.profileXX	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1134|1	62.0	n/a	n/a	one	1
+HeapLicense.profileXX	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1134|1	62.0	n/a	n/a	one	2
+HeapLicense.profileXX	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|318|1	62.0	n/a	n/a	two	1
+HeapLicense.profileXX	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|318|1	62.0	n/a	n/a	two	2
+HeapLicense.profileXX	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1134|1	66.0	n/a	n/a	one	1
+HeapLicense.profileXX	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1028|1134|1	66.0	n/a	n/a	one	2
+HeapLicense.profileXX	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|318|1	66.0	n/a	n/a	two	1
+HeapLicense.profileXX	66.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|318|1	66.0	n/a	n/a	two	2
+HeapLicense.profileXX	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|1139|1	67.0	n/a	n/a	one	1
+HeapLicense.profileXX	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|1139|1	67.0	n/a	n/a	one	2
+HeapLicense.profileXX	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|323|1	67.0	n/a	n/a	two	1
+HeapLicense.profileXX	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|323|1	67.0	n/a	n/a	two	2
+HeapLicense.profileXX	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|1139|1	68.0	n/a	n/a	one	1
+HeapLicense.profileXX	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|1033|1139|1	68.0	n/a	n/a	one	2
+HeapLicense.profileXX	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|323|1	68.0	n/a	n/a	two	1
+HeapLicense.profileXX	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|217|323|1	68.0	n/a	n/a	two	2

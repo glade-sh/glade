@@ -26,10 +26,6 @@ func TestSOQLHandleRefusalOrderNativeConformance(t *testing.T) {
 		if expected[key] == nil {
 			expected[key] = map[string]string{}
 		}
-		// OPEN: Glade does not check a quoted value against a Datetime field.
-		if strings.HasPrefix(id, "filtTyp") || id == "childTyp" || id == "cntTyp" {
-			continue
-		}
 		expected[key][id] = row[2]
 	}
 	if len(expected) != 144 {

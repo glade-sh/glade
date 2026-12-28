@@ -221,6 +221,9 @@ func (s *Server) handleSlackPreviewApp(w http.ResponseWriter, r *http.Request, a
 	if caps != (vm.LimitCaps{}) {
 		machine.SetLimitCaps(caps)
 	}
+	call := s.newApexAction(machine)
+	defer call.drainSubscribers()
+	restore := call.stageMetadata(s.Source.Project.ListViewFiles)
 	if err := machine.DispatchLocalSlack(&session, appName, interaction); err != nil {
 		writeSalesforceError(w, errMalformedRequest, err.Error())
 		return
@@ -235,6 +238,7 @@ func (s *Server) handleSlackPreviewApp(w http.ResponseWriter, r *http.Request, a
 		writeSalesforceError(w, errUnsupportedFeature, "this asynchronous Apex operation cannot be committed by the local Slack preview")
 		return
 	}
+	restore()
 	if !orgStateEqual(next, *s.Org) {
 		if err := s.commitOrg(next); err != nil {
 			writeSalesforceError(w, errStoreFailure, err.Error())

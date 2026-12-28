@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // A field with the name of a type hides the type, so `Stage stage = Stage.OPEN;`
@@ -28,6 +29,16 @@ func TestFieldNamedAsTypeNativeConformance(t *testing.T) {
 // NATIVE a variable with the name of a type testdata/conformance/variable-over-type/org.tsv
 func TestVariableOverTypeNativeConformance(t *testing.T) {
 	checkSavedClasses(t, "variable-over-type", "Fwn", 916, 4)
+}
+
+// NATIVE inherited static names testdata/conformance/inherited-static-names-type/org.tsv saved 50.0, 62.0, 67.0, 68.0
+func TestInheritedStaticTypeNativeConformance(t *testing.T) {
+	for _, tier := range []string{"bound", "interpreter"} {
+		t.Run(tier, func(t *testing.T) {
+			defer vm.SetBoundTier(tier == "bound")()
+			checkSavedClasses(t, "inherited-static-names-type", "Fwn", 228, 4)
+		})
+	}
 }
 
 // Static variables get their values in the order of their declarations, among

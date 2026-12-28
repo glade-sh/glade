@@ -37,7 +37,7 @@ func (vm *VM) withoutRunningProcessRecords(records, oldRecords []storage.Record)
 // Native order (ord, ordbulk rows): workflow rules, their update trigger refire
 // for the whole cohort, processes, then after-save flows. Other saves return
 // false and keep the ordinary path.
-func (vm *VM) applyProcessObjectAutomation(engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) (bool, error) {
+func (vm *VM) applyProcessObjectAutomation(engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback *dml.SaveAttempt, result *Result) (bool, error) {
 	found, previous := false, ""
 	for _, record := range records {
 		if record.Object == previous || record.ID == "" {
@@ -54,7 +54,7 @@ func (vm *VM) applyProcessObjectAutomation(engine *dml.Engine, records, oldRecor
 	}
 	fail := func(err error) error {
 		if allOrNone {
-			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
+			if rollbackErr := vm.restoreSaveAttempt(rollback); rollbackErr != nil {
 				return rollbackErr
 			}
 		}
@@ -116,7 +116,7 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 			}
 		}
 	}()
-	previousUpdater, previousCreator, previousInvocable, previousFailure := engine.ProcessRecordUpdater, engine.ProcessRecordCreator, engine.InvocableFlowRecordUpdater, engine.ProcessActionFailure
+	previousUpdater, previousCreator, previousFailure := engine.ProcessRecordUpdater, engine.ProcessRecordCreator, engine.ProcessActionFailure
 	previousMixedSuffix := engine.CapturedMixedAfterSaveErrorSuffix
 	engine.CapturedMixedAfterSaveErrorSuffix = func() string {
 		if vm.testContext == nil {
@@ -129,47 +129,15 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 		return vm.updateProcessRecords(records, result)
 	}
 	engine.ProcessRecordCreator = func(records []storage.Record) ([]dml.Result, error) {
-		list := typedList("List<SObject>")
-		for _, record := range records {
-			value := vmValueFromRecord(record)
-			for field := range record.Fields {
-				markExplicitSObjectField(&value, field)
-			}
-			list.SetList(append(list.Coll.GetList(), value))
-		}
-		return vm.applyDML("insert", list, true, "", dml.Options{}, result)
-	}
-	engine.InvocableFlowRecordUpdater = func(record storage.Record) (dml.Result, error) {
-		return vm.mutateInvocableFlowRecord("update", record, result)
+		return vm.saveFlowRows("insert", records, dml.Options{}, result)
 	}
 	defer func() {
-		engine.ProcessRecordUpdater, engine.ProcessRecordCreator, engine.InvocableFlowRecordUpdater, engine.ProcessActionFailure = previousUpdater, previousCreator, previousInvocable, previousFailure
+		engine.ProcessRecordUpdater, engine.ProcessRecordCreator, engine.ProcessActionFailure = previousUpdater, previousCreator, previousFailure
 		engine.CapturedMixedAfterSaveErrorSuffix = previousMixedSuffix
 	}()
 
 	created := engine.CreatedAutomationIDs(ids)
-	var updatedIDs []storage.ID
-	var updatedOld []storage.Record
-	// Trigger.old of the workflow refire is the record before the save, or on
-	// create the record as workflow found it (bmp, ordsaves rows).
-	for i, record := range cohort {
-		appendTrace(result, "apex.automation.apply", "apex.automation", map[string]any{"object": objectName, "id": string(record.ID)})
-		found := old[i]
-		if object, ok := vm.Org.Objects[objectName]; ok {
-			if _, stored, exists := storage.LookupRecordByID(object.Records, record.ID); exists && created[record.ID] {
-				found = stored.Clone()
-			}
-		}
-		updated, err := engine.ApplyWorkflowPhase(objectName, record.ID)
-		if err != nil {
-			return err
-		}
-		if updated {
-			updatedIDs = append(updatedIDs, record.ID)
-			updatedOld = append(updatedOld, found)
-		}
-	}
-	if err := vm.refireAutomationUpdateTriggersFor(objectName, updatedIDs, updatedOld, result); err != nil {
+	if err := vm.refireWorkflowChanges(engine, objectName, cohort, old, created, result); err != nil {
 		return err
 	}
 	// Descendant automation writes do not inherit the caller's DML header.
@@ -206,19 +174,28 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 	}
 	var refireIDs []storage.ID
 	var refireOld []storage.Record
-	if err := engine.ApplyAfterSaveFlowPhase(objectName, flowCohort, func(i int, outcome dml.AutomationResult) error {
+	// Replay self-updates while the process still guards its records.
+	// NATIVE process_builder_shapes/org.tsv:4-5,66,69 (asu, asubulk).
+	finish := engine.CollectFlowSourceUpdates()
+	err := engine.ApplyAfterSaveFlowPhase(objectName, flowCohort, func(i int, outcome dml.AutomationResult) error {
 		if outcome.WorkflowUpdated || outcome.FlowUpdated {
 			refireIDs = append(refireIDs, flowCohort[i].ID)
 			refireOld = append(refireOld, before[i])
 		}
 		return nil
-	}); err != nil {
+	})
+	batches := finish()
+	if err != nil {
 		return err
 	}
 	if err := vm.refireAutomationUpdateTriggersFor(objectName, refireIDs, refireOld, result); err != nil {
 		return err
 	}
-	return processErr
+	if processErr != nil || len(batches) == 0 {
+		return processErr
+	}
+	// applyProcessObjectAutomation owns the rollback for this save.
+	return vm.finishFlowSourceUpdates(engine, batches, false, nil, result)
 }
 
 // processApexActionFailure names an exception an Apex action left unhandled
@@ -258,30 +235,30 @@ func (vm *VM) nextProcessErrorID() int {
 // Native rolls the attempt back and saves the surviving rows again, so their
 // triggers fire again (fan, mergep, flow2fail rows). Results keep input positions.
 func (vm *VM) updateProcessRecords(records []storage.Record, result *Result) ([]dml.Result, error) {
+	// A mixed retry replaces the first pass's mail projection. Other
+	// subscriber writes commit independently, even when no target survives.
+	// NATIVE process_committed_markers/org.tsv:18-57.
+	if vm.processMail == nil && len(records) > 1 {
+		vm.processMail = storage.NewIsolationJournal(vm.Org)
+		defer func() { vm.processMail = nil }()
+	}
 	out := make([]dml.Result, len(records))
 	positions := make([]int, len(records))
 	for i := range records {
 		positions[i] = i
 	}
 	for {
-		list := typedList("List<SObject>")
-		for _, position := range positions {
-			record := records[position]
-			value := vmValueFromRecord(record)
-			for field := range record.Fields {
-				markExplicitSObjectField(&value, field)
-			}
-			for field, isNull := range record.ExplicitNulls {
-				if isNull {
-					markExplicitSObjectField(&value, field)
-				}
-			}
-			list.SetList(append(list.Coll.GetList(), value))
+		rows := make([]storage.Record, len(positions))
+		for i, position := range positions {
+			rows[i] = records[position]
 		}
-		point := vm.beginDMLRollbackPoint(true, true)
-		saved, err := vm.applyDML("update", list, false, "", dml.Options{}, result)
+		mailMark, prior := vm.processMail.Mark(), len(vm.capturedEmails)
+		point := vm.beginDMLRollbackPoint(true, false)
+		saved, err := vm.applyFlowRows("update", rows, false, dml.Options{}, result, positions)
 		if err != nil {
-			vm.finishDMLRollbackPoint(point)
+			if rollbackErr := vm.restoreSaveAttempt(point); rollbackErr != nil {
+				return nil, rollbackErr
+			}
 			return nil, err
 		}
 		survivors := make([]int, 0, len(positions))
@@ -293,15 +270,20 @@ func (vm *VM) updateProcessRecords(records []storage.Record, result *Result) ([]
 				}
 			}
 		}
-		if len(survivors) == len(positions) || len(survivors) == 0 {
+		if len(survivors) == len(positions) {
 			vm.finishDMLRollbackPoint(point)
 			return out, nil
 		}
-		if err := vm.restoreDMLRollbackPoint(point); err != nil {
-			vm.finishDMLRollbackPoint(point)
+		if err := vm.restoreSaveAttempt(point); err != nil {
 			return nil, err
 		}
-		vm.finishDMLRollbackPoint(point)
+		if len(survivors) == 0 {
+			return out, nil
+		}
+		if err := vm.processMail.Rollback(mailMark); err != nil {
+			return nil, err
+		}
+		vm.capturedEmails = vm.capturedEmails[:prior]
 		positions = survivors
 	}
 }

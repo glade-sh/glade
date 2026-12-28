@@ -1,0 +1,5 @@
+api	class	method	glade
+50.0	PartnerClears	clear	Fail System.CompileError: PartnerClears.cls:13:27: GLADESEMA019: Field does not exist: IsPartner on Account
+62.0	PartnerClears	clear	Fail System.CompileError: PartnerClears.cls:13:27: GLADESEMA019: Field does not exist: IsPartner on Account
+67.0	PartnerClears	clear	Fail System.CompileError: PartnerClears.cls:13:27: GLADESEMA019: Field does not exist: IsPartner on Account
+68.0	PartnerClears	clear	Fail System.CompileError: PartnerClears.cls:13:27: GLADESEMA019: Field does not exist: IsPartner on Account

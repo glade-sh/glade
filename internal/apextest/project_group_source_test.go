@@ -29,29 +29,38 @@ func TestProjectGroupSourceHydration(t *testing.T) {
 			}
 			index := loadTestIndex(t, root)
 			org := orgFromIndex(index)
-			roleFound := false
+			var roleID storage.ID
 			for _, r := range org.Objects["UserRole"].Records {
 				if r.Fields["DeveloperName"].String == "OwnedRole" {
-					roleFound = true
+					roleID = r.ID
 				}
 			}
-			if !roleFound {
+			if roleID == "" {
 				t.Fatal("existing role prerequisite was lost")
 			}
 			// Native plain Developer orgs (API 62.0 and 67.0) already hold exactly one
 			// Group, AllInternalUsers with Type Organization:
 			// testdata/conformance/setup_object_read/groups.tsv:2-3
-			// (provenance: GROUPS-RUN.txt, ORG-RUN.txt). Source metadata adds only
-			// the declared groups to that set.
+			// (provenance: GROUPS-RUN.txt, ORG-RUN.txt). The role adds the pair
+			// from user_role_generated_groups RG01-RG03 alongside declared groups.
 			groups := org.Objects["Group"].Records
 			want := map[string]bool{"AllInternalUsers": true}
 			if present {
 				want["OwnedOrigin"] = true
 				want["OwnedTarget"] = true
 			}
+			generated := map[string]string{"Role": "Owned Role Label", "RoleAndSubordinatesInternal": ""}
 			seen := map[string]bool{}
 			for _, r := range groups {
 				n := r.Fields["DeveloperName"].String
+				if n == "" {
+					kind := r.Fields["Type"].String
+					if label, ok := generated[kind]; !ok || r.Fields["RelatedId"].ID != roleID || r.Fields["Name"].String != label {
+						t.Fatalf("unexpected generated group: %+v", r)
+					}
+					delete(generated, kind)
+					continue
+				}
 				if seen[n] {
 					t.Fatalf("duplicate group %s", n)
 				}
@@ -65,6 +74,9 @@ func TestProjectGroupSourceHydration(t *testing.T) {
 				if r.Fields["Type"].String != "Regular" || r.Fields["Name"].String != "Owned "+map[string]string{"OwnedOrigin": "Origin", "OwnedTarget": "Target"}[n] || r.Fields["DoesIncludeBosses"].Boolean != (n == "OwnedOrigin") {
 					t.Fatalf("source group shape: %+v", r)
 				}
+			}
+			if len(generated) != 0 {
+				t.Fatalf("missing generated groups: %v", generated)
 			}
 			if !reflect.DeepEqual(seen, want) {
 				t.Fatalf("group developer names=%v, want %v", seen, want)

@@ -295,7 +295,7 @@ func stringField(value Value, field string) string {
 }
 
 func storageIDValueEquals(value storage.Value, text string) bool {
-	return storageValueIDText(value) == text
+	return storage.IDsEqual(storage.ID(storageValueIDText(value)), storage.ID(text))
 }
 
 func storageValueIDText(value storage.Value) string {
@@ -524,32 +524,65 @@ func (vm *VM) requireTestContext(callee string) error {
 }
 
 func (vm *VM) calleeStartsWithRuntimeReceiver(callee string, args []Value) bool {
-	root, _, ok := strings.Cut(callee, ".")
+	return vm.calleeReceiver(callee, args) == runtimeReceiver
+}
+
+type receiverKind uint8
+
+const (
+	unresolvedReceiver receiverKind = iota
+	runtimeReceiver
+	platformStaticReceiver
+)
+
+func (vm *VM) calleeReceiver(callee string, args []Value) receiverKind {
+	root, member, ok := strings.Cut(callee, ".")
 	if !ok || root == "" {
-		return false
+		return unresolvedReceiver
 	}
 	if _, ok := vm.Globals[root]; ok {
-		return true
+		return runtimeReceiver
 	}
 	if !vm.hasExactRuntimeClass(root) {
 		if _, ok := vm.lookupGlobalName(root); ok {
-			return true
+			return runtimeReceiver
 		}
 	}
 	if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject && !vm.runtimeOnlyDerivedField(this, root, callee, args) {
 		if _, _, ok := objectFieldValue(this, root); ok {
-			return true
+			return runtimeReceiver
 		}
 		if _, _, ok := vm.lookupReceiverField(this.Type, root); ok {
-			return true
+			return runtimeReceiver
 		}
 	}
 	if vm.currentClass != "" {
-		if _, _, ok := vm.lookupStaticField(vm.currentClass, root); ok {
-			return true
+		if field, owner, ok := vm.lookupStaticField(vm.currentClass, root); ok {
+			if !vm.typeBeforeInheritedCall(root, owner, field, callee) || !vm.callsTypeBeforeInheritedStatic(owner) {
+				return runtimeReceiver
+			}
+			if vm.lexicalSourceClass(root) {
+				if class, method, found := vm.splitClassMember(callee); found {
+					if _, matched, _ := vm.resolveStaticMethodForArgs(class, method, args); matched {
+						return unresolvedReceiver
+					}
+					if enum, ok := vm.lookupClass(class); ok && len(enum.EnumValues) != 0 {
+						return unresolvedReceiver
+					}
+				}
+			} else if _, local := vm.lookupGlobalName(root); !local && !strings.Contains(member, ".") {
+				// A local spelled like the type keeps the call, as a plain
+				// local does. NATIVE inherited_receiver/org.tsv Local.
+				// NATIVE inherited-static-names-type/org.tsv:210-213.
+				// Keep the dotted receiver fallback from reading the field again.
+				if _, known := vm.generatedPlatformStaticMethodByNameArity(root, member, len(args)); known {
+					return platformStaticReceiver
+				}
+			}
+			return runtimeReceiver
 		}
 	}
-	return false
+	return unresolvedReceiver
 }
 
 // A subclass field cannot change a class reference in an inherited method.
@@ -954,21 +987,28 @@ func (vm *VM) recordApexClassRecord(className string) storage.ID {
 	if namespace == "" {
 		namespace = vm.apexClassNamespace(localName)
 	}
+	projection := func() storage.Record {
+		return storage.Record{
+			ID:     fallbackID,
+			Object: "ApexClass",
+			Fields: map[string]storage.Value{
+				"Name":            storage.StringValue(localName),
+				"NamespacePrefix": apexClassNamespaceValue(namespace),
+			},
+		}
+	}
 	if id, ok := findApexClassRecordID(object, localName, namespace); ok {
+		// The publisher may already have projected this class for its own job.
+		if id == fallbackID && vm.saveSubscriber != nil && vm.isolationJournal != nil {
+			vm.isolationJournal.RequireProjection(projection())
+		}
 		return id
 	}
 	if _, ok := object.Records[fallbackID]; ok {
 		return fallbackID
 	}
 	vm.recordIsolationJournalMutation("ApexClass", fallbackID, storage.Record{}, false)
-	object.PutRecord(fallbackID, storage.Record{
-		ID:     fallbackID,
-		Object: "ApexClass",
-		Fields: map[string]storage.Value{
-			"Name":            storage.StringValue(localName),
-			"NamespacePrefix": apexClassNamespaceValue(namespace),
-		},
-	})
+	object.PutRecord(fallbackID, projection())
 	vm.Org.Objects["ApexClass"] = object
 	return fallbackID
 }
@@ -1105,7 +1145,12 @@ func (vm *VM) orgObjectNameHoldingID(id storage.ID) (string, bool) {
 		if len(records) == 0 {
 			continue
 		}
-		if _, _, ok := storage.LookupRecordByID(records, id); ok {
+		if vm.recordAccess != nil {
+			// File links can name many different parents in one read.
+			if _, ok := vm.sharingRecord(candidate, id); ok {
+				name, found = candidate, true
+			}
+		} else if _, _, ok := storage.LookupRecordByID(records, id); ok {
 			name, found = candidate, true
 		}
 	}
@@ -2002,7 +2047,7 @@ func formatApexDatetimeToken(value time.Time, token string, zone datetimeFormatZ
 			return "Line Is. Time", nil // Owned API 62/67 F01-F05, en_US.
 		}
 		if named, ok := supportedNamedTimeZone(zone.id); ok {
-			_, name := named.displayNameAt(value)
+			_, name := named.longNameAt(value)
 			if name == "" {
 				return "", unsupportedCallError("Datetime.format long zone name " + zone.id)
 			}
@@ -2208,6 +2253,7 @@ func fixedTimeZone(id string) (Value, error) {
 		locationName = "UTC"
 	}
 	out := Object("TimeZone")
+	out.listOrigin = platformTimeZone
 	out.Fields["id"] = String(canonical)
 	out.Fields["offsetMillis"] = Int(int64(offset / time.Millisecond))
 	out.Fields["location"] = String(locationName)
@@ -2215,14 +2261,20 @@ func fixedTimeZone(id string) (Value, error) {
 }
 
 type modeledTimeZone struct {
-	id                  string
-	standardOffset      time.Duration
-	daylightOffset      time.Duration
-	standardLabel       string
-	daylightLabel       string
-	standardDisplayName string
-	daylightDisplayName string
-	daylightRule        string
+	id string
+	// goZone names the zone data when it is not id; shownID is the ID that
+	// getDisplayName prints when it is not id.
+	goZone, shownID string
+	// standardLong and daylightLong are the zzzz names where they differ
+	// from the getDisplayName names.
+	standardLong, daylightLong string
+	standardOffset             time.Duration
+	daylightOffset             time.Duration
+	standardLabel              string
+	daylightLabel              string
+	standardDisplayName        string
+	daylightDisplayName        string
+	daylightRule               string
 	// historicBeforeYear, when set, reads the zone's real offset history for
 	// instants before that UTC year, as the native TimeZone does (native
 	// dth_DthTz_T_tz_*, surf_collections_strings: Kolkata 1900 is +05:21:10,
@@ -2258,10 +2310,18 @@ var supportedNamedTimeZones = map[string]modeledTimeZone{
 	"Asia/Ho_Chi_Minh":    {id: "Asia/Ho_Chi_Minh", standardOffset: 7 * time.Hour, standardLabel: "ICT", standardDisplayName: "Indochina Time"},
 	"Asia/Kolkata":        {id: "Asia/Kolkata", historicBeforeYear: 2008, historicNames: map[time.Duration]historicZoneName{6*time.Hour + 30*time.Minute: {"IDT", "India Daylight Time"}, 5*time.Hour + 21*time.Minute + 10*time.Second: {"IST", "India Standard Time"}}, standardOffset: 5*time.Hour + 30*time.Minute, standardLabel: "IST", standardDisplayName: "India Standard Time"},
 	// Asia/Singapore: stdlib_core_c14 String (API 62.0, 67.0) observed the +0800 offset; label and display name captured 2026-11-06 (scratch org, API 68.0 anonymous).
-	"Asia/Singapore":    {id: "Asia/Singapore", standardOffset: 8 * time.Hour, standardLabel: "SGT", standardDisplayName: "Singapore Time"},
+	"Asia/Singapore":    {id: "Asia/Singapore", standardOffset: 8 * time.Hour, standardLabel: "SGT", standardDisplayName: "Singapore Standard Time"},
 	"Asia/Tokyo":        {id: "Asia/Tokyo", standardOffset: 9 * time.Hour, standardLabel: "JST", standardDisplayName: "Japan Standard Time"},
 	"Pacific/Honolulu":  {id: "Pacific/Honolulu", standardOffset: -10 * time.Hour, standardLabel: "HST", standardDisplayName: "Hawaii-Aleutian Standard Time"},
 	"Pacific/Pago_Pago": {id: "Pacific/Pago_Pago", standardOffset: -11 * time.Hour, standardLabel: "SST", standardDisplayName: "Samoa Standard Time"},
+	// Native g2p-004 h1 rows (g2p_hybrid_weekday_locale): an explicit Kiritimati
+	// zone reads +14 at every captured instant before 1583. The modern offset
+	// history (-10:40, -10:00, +14:00) is applied by the Datetime.format
+	// one-argument path, and a date before the first recorded transition keeps
+	// the standard offset.
+	"Pacific/Kiritimati": {id: "Pacific/Kiritimati", historicBeforeYear: 1995, standardOffset: 14 * time.Hour, standardLabel: "LINT",
+		// datetime_local_format F02/F03: the earlier offsets keep the LINT label.
+		historicNames: map[time.Duration]historicZoneName{-(10*time.Hour + 40*time.Minute): {"LINT", "Line Is. Time"}, -10 * time.Hour: {"LINT", "Line Is. Time"}}},
 	// Owned API 62/67 dh01 and dg01 (surf_datetime_locale): offsets, labels and
 	// the ambiguous and skipped civil times. Display names were not captured, so
 	// getDisplayName and the long zone pattern stay unsupported for these three.
@@ -2275,8 +2335,45 @@ func supportedNamedTimeZone(id string) (modeledTimeZone, bool) {
 	if id == "US/Pacific" {
 		id = "America/Los_Angeles" // T097-T104: retain the alias ID in the returned TimeZone.
 	}
-	location, ok := supportedNamedTimeZones[id]
-	return location, ok
+	if location, ok := supportedNamedTimeZones[id]; ok {
+		if captured, ok := capturedJavaZones[id]; ok {
+			location.standardLong, location.daylightLong = captured.standardLong, captured.daylightLong
+			if location.standardDisplayName == "" {
+				location.standardDisplayName, location.daylightDisplayName = captured.standardName, captured.daylightName
+			}
+		}
+		return location, true
+	}
+	return capturedNamedTimeZone(id)
+}
+
+// capturedNamedTimeZone builds the model of any other ID that Java knows. Its
+// offsets at an instant come from the zone data.
+func capturedNamedTimeZone(id string) (modeledTimeZone, bool) {
+	captured, ok := capturedJavaZones[id]
+	if !ok {
+		return modeledTimeZone{}, false
+	}
+	zone := modeledTimeZone{
+		id:                  id,
+		goZone:              captured.goZone,
+		shownID:             captured.shownID,
+		standardLong:        captured.standardLong,
+		standardOffset:      captured.standard * time.Minute,
+		standardLabel:       captured.standardLabel,
+		standardDisplayName: captured.standardName,
+		historicBeforeYear:  math.MaxInt32,
+	}
+	if captured.hasDaylight {
+		// The zone data says when daylight time is in force; the rule name
+		// only admits the second offset.
+		zone.daylightRule = "data"
+		zone.daylightOffset = captured.daylight * time.Minute
+		zone.daylightLabel = captured.daylightLabel
+		zone.daylightDisplayName = captured.daylightName
+		zone.daylightLong = captured.daylightLong
+	}
+	return zone, true
 }
 
 func resolveTimeZoneForInstant(id string, instant time.Time) (string, time.Duration, time.Time, string, bool) {
@@ -2340,7 +2437,11 @@ func (vm *VM) timeZoneDisplayName(receiver Value) (Value, error) {
 	// The long zzzz name of Adelaide carries a region suffix that
 	// TimeZone.getDisplayName does not (native TzDisp).
 	longName = strings.TrimSuffix(longName, " (South Australia)")
-	return String(fmt.Sprintf("(GMT%s) %s (%s)", formatTimeZoneDisplayOffset(offset), longName, idValue.Text)), nil
+	shown := idValue.Text
+	if location, ok := supportedNamedTimeZone(shown); ok && location.shownID != "" {
+		shown = location.shownID
+	}
+	return String(fmt.Sprintf("(GMT%s) %s (%s)", formatTimeZoneDisplayOffset(offset), longName, shown)), nil
 }
 
 func formatTimeZoneDisplayOffset(offset time.Duration) string {
@@ -2354,6 +2455,12 @@ func formatTimeZoneDisplayOffset(offset time.Duration) string {
 }
 
 func (zone modeledTimeZone) offsetAt(instant time.Time) (time.Duration, string) {
+	if instant.Before(hybridYearEnd) {
+		// Native g2p-004 h1 rows: before 1583 a named zone reads its standard
+		// offset, never a daylight or local-mean-time offset (Berlin +1 in
+		// June 1400 and October 1582, Kiritimati +14).
+		return zone.standardOffset, zone.standardLabel
+	}
 	if offset, label, ok := zone.historicOffsetAt(instant); ok {
 		return offset, label
 	}
@@ -2371,7 +2478,11 @@ func (zone modeledTimeZone) historicLocation() *time.Location {
 	if cached, ok := historicLocations.Load(zone.id); ok {
 		return cached.(*time.Location)
 	}
-	location, err := storage.LoadTimeZone(zone.id)
+	name := zone.id
+	if zone.goZone != "" {
+		name = zone.goZone
+	}
+	location, err := storage.LoadTimeZone(name)
 	if err != nil {
 		return nil
 	}
@@ -2398,6 +2509,9 @@ func (zone modeledTimeZone) historicOffsetAt(instant time.Time) (time.Duration, 
 		// zone keeps its standard offset.
 		return zone.standardOffset, zone.standardLabel, true
 	}
+	if label, _, moved := zone.movedStandard(instant, offset); moved {
+		return offset, label, true
+	}
 	switch {
 	case offset == zone.standardOffset:
 		return offset, zone.standardLabel, true
@@ -2419,8 +2533,9 @@ func (zone modeledTimeZone) beforeFirstTransition(instant time.Time) bool {
 	if location == nil {
 		return false
 	}
-	start, _ := instant.In(location).ZoneBounds()
-	return start.IsZero()
+	// A zone that never changed, such as GMT, has no such instant.
+	start, end := instant.In(location).ZoneBounds()
+	return start.IsZero() && !end.IsZero()
 }
 
 // formatGMTOffsetLabel renders an offset as GMT-8 or GMT+5:30.
@@ -2462,12 +2577,59 @@ func (zone modeledTimeZone) historicOffsetsNear(wall time.Time) []time.Duration 
 	return offsets
 }
 
+var movedStandardNames = map[string]string{"MST": "Mountain Standard Time", "CST": "Central Standard Time", "EST": "Eastern Standard Time"}
+
+// movedStandard names a zone that stopped changing its clocks in 2026 and kept
+// its daylight offset as standard time: Salesforce then names it by that offset
+// (NATIVE timezone_ids/org.tsv: Vancouver, Edmonton, Winnipeg).
+func (zone modeledTimeZone) movedStandard(instant time.Time, offset time.Duration) (string, string, bool) {
+	if zone.historicBeforeYear != math.MaxInt32 || zone.daylightRule == "" || offset != zone.daylightOffset || instant.UTC().Year() < 2026 {
+		return "", "", false
+	}
+	location := zone.historicLocation()
+	if location == nil {
+		return "", "", false
+	}
+	local := instant.In(location)
+	if local.IsDST() {
+		return "", "", false
+	}
+	label, _ := local.Zone()
+	name, ok := movedStandardNames[label]
+	return label, name, ok
+}
+
+// longNameAt is the zzzz name at an instant.
+func (zone modeledTimeZone) longNameAt(instant time.Time) (time.Duration, string) {
+	if zone.standardLong == "" {
+		return zone.displayNameAt(instant)
+	}
+	offset, _ := zone.offsetAt(instant)
+	// An offset of the zone's history keeps its own name, as for
+	// getDisplayName (native IN 1943: India Daylight Time).
+	if _, historic := zone.historicNames[offset]; historic {
+		if _, _, history := zone.historicOffsetAt(instant); history {
+			return zone.displayNameAt(instant)
+		}
+	}
+	if _, name, moved := zone.movedStandard(instant, offset); moved {
+		return offset, name
+	}
+	if zone.daylightRule != "" && offset == zone.daylightOffset {
+		return offset, zone.daylightLong
+	}
+	return offset, zone.standardLong
+}
+
 func (zone modeledTimeZone) displayNameAt(instant time.Time) (time.Duration, string) {
 	offset, _ := zone.offsetAt(instant)
 	if named, ok := zone.historicNames[offset]; ok {
 		if _, _, history := zone.historicOffsetAt(instant); history {
 			return offset, named.display
 		}
+	}
+	if _, name, moved := zone.movedStandard(instant, offset); moved {
+		return offset, name
 	}
 	// Daylight follows the offset in force, so the display name uses the same
 	// history as the offset (LA 2006-03-20 is Pacific Standard Time).
@@ -2562,8 +2724,9 @@ func parseFixedTimeZoneID(id string) (string, time.Duration, bool) {
 	prefix := upper[:3]
 	signText := upper[3:4]
 	rest := upper[4:]
-	if prefix == "GMT" && len(rest) == 4 && allASCIIDigits(rest) {
-		rest = rest[:2] + ":" + rest[2:] // T089-T096: compact HHMM offsets.
+	if prefix == "GMT" && (len(rest) == 3 || len(rest) == 4) && allASCIIDigits(rest) {
+		// T089-T096 and the records55 timezone_ids rows: compact HMM and HHMM.
+		rest = rest[:len(rest)-2] + ":" + rest[len(rest)-2:]
 	}
 	parts := strings.Split(rest, ":")
 	if len(parts) > 2 || parts[0] == "" {
@@ -2723,7 +2886,7 @@ func httpGetHeader(receiver Value, name string) Value {
 func httpHeaderKeys(receiver Value) Value {
 	headers, ok := receiver.Fields["headers"]
 	if !ok || headers.Kind != ValueMap {
-		return List()
+		return typedList("List<String>")
 	}
 	keys := make([]string, 0, len(headers.Coll.GetMap()))
 	for rawKey := range headers.Coll.GetMap() {
@@ -2741,7 +2904,7 @@ func httpHeaderKeys(receiver Value) Value {
 	for _, key := range keys {
 		out = append(out, String(key))
 	}
-	return List(out...)
+	return typedList("List<String>", out...)
 }
 
 func (vm *VM) assertMessage(base string, extra []Value, result *Result) (string, error) {
@@ -4716,8 +4879,8 @@ func typedMap(typeName string) Value {
 	return value
 }
 
-func typedList(typeName string) Value {
-	value := List()
+func typedList(typeName string, values ...Value) Value {
+	value := List(values...)
 	value.Type = typeName
 	return value
 }
@@ -4982,6 +5145,9 @@ func (vm *VM) resolveUniqueNestedTypeName(typeName string) (string, bool) {
 		}
 		candidate := entry.Name
 		if class, ok := vm.lookupClass(entry.Name); ok {
+			if methodHasModifier(class.Modifiers, TriggerTypeModifier) {
+				continue
+			}
 			candidate = class.Name
 		}
 		if unique != "" && !strings.EqualFold(unique, candidate) {
@@ -5152,6 +5318,9 @@ func (vm *VM) resolveOnlyNestedTypeName(typeName string) (string, bool) {
 		}
 		candidate := entry.Name
 		if class, ok := vm.lookupClass(entry.Name); ok {
+			if methodHasModifier(class.Modifiers, TriggerTypeModifier) {
+				continue
+			}
 			candidate = class.Name
 		}
 		if unique != "" && !strings.EqualFold(unique, candidate) {
@@ -5301,7 +5470,7 @@ func (vm *VM) describeFromSObjectTypeToken(value Value) (Value, error) {
 	if !ok {
 		return Null, fmt.Errorf("Schema.SObjectType.getDescribe unknown object %s", objectValue.Text)
 	}
-	return vm.describeSObjectValue(objectName, definition), nil
+	return overlaySObjectDescribe(vm.describeSObjectValue(objectName, definition), "", ""), nil
 }
 
 func (vm *VM) describeFromSObjectFieldToken(value Value) (Value, error) {
@@ -5318,18 +5487,8 @@ func (vm *VM) coerceCastForOperand(typeName string, value Value, directQuery boo
 }
 
 // coerceCastOf casts the value of operand, which is nil when no expression
-// stands behind the value.
+// stands behind the value. Only code saved before API 50 asks for it.
 func (vm *VM) coerceCastOf(operand *ir.Expr, typeName string, value Value, directQuery bool) (Value, error) {
-	// Saved-test captures reject these direct List<Object> casts even when empty.
-	if value.Kind == ValueList {
-		major, known := apexversion.Major(vm.currentMethod.APIVersion)
-		sourceElement, sourceList := collectionElementType(value.Type)
-		runtimeElement, hasRuntimeElement := collectionElementType(value.Runtime)
-		targetElement, targetList := collectionElementType(typeName)
-		if known && major >= 50 && major <= 68 && sourceList && targetList && collectionBase(value.Type) == "List" && collectionBase(typeName) == "List" && strings.EqualFold(sourceElement, "Object") && (!hasRuntimeElement || strings.EqualFold(runtimeElement, "Object")) && (strings.EqualFold(targetElement, "String") || strings.EqualFold(targetElement, "Integer")) && runtimeValueTypeName(value) == "List<ANY>" {
-			return Null, newExceptionError("System.TypeException", fmt.Sprintf("Invalid conversion from runtime type List<ANY> to %s", vm.typeExceptionDisplayName(typeName)))
-		}
-	}
 	// Owned native observations at API 62/67/68 reject a direct Datetime-to-Date cast.
 	// Keep assignment coercion, nulls and the reverse temporal pair unchanged.
 	if value.Kind == ValueObject && !value.classInstance && strings.EqualFold(value.Type, "Datetime") {
@@ -5349,9 +5508,6 @@ func (vm *VM) coerceCastOf(operand *ir.Expr, typeName string, value Value, direc
 	if !directQuery && vm.listSObjectCastRejectsRecord(typeName, value) {
 		return Null, vm.listSObjectCastError(typeName, value)
 	}
-	if vm.listSObjectCastRejectsObjectElements(typeName, value) {
-		return Null, vm.listSObjectCastError(typeName, value)
-	}
 	if sObjectListViewCastRejectsUnrelatedConcrete(typeName, value) {
 		return Null, vm.listSObjectCastError(typeName, value)
 	}
@@ -5367,17 +5523,6 @@ func (vm *VM) coerceCastOf(operand *ir.Expr, typeName string, value Value, direc
 	}
 	if err := vm.collectionCastError(typeName, value, operand); err != nil {
 		return Null, err
-	}
-	// R042: an empty map still has runtime generic arguments. Checking only
-	// its entries would accept an unrelated generic cast vacuously.
-	if value.Kind == ValueMap && isMapType(typeName) {
-		sourceType := value.Runtime
-		if !isMapType(sourceType) {
-			sourceType = value.Type
-		}
-		if isMapType(sourceType) && !vm.typeAssignableTo(sourceType, typeName) && !vm.typeAssignableTo(typeName, sourceType) {
-			return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", vm.madeTypeName(sourceType), vm.typeExceptionDisplayName(typeName)))
-		}
 	}
 	if strings.EqualFold(value.Static, "Object") && strings.EqualFold(typeName, "Integer") && ((value.Kind == ValueInt && isLongIntValue(value)) || value.Kind == ValueDecimal) {
 		return Null, newExceptionError("TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to Integer", scaleZeroNumberBoxedCastSourceName(value)))
@@ -5399,7 +5544,7 @@ func (vm *VM) coerceCastOf(operand *ir.Expr, typeName string, value Value, direc
 	}
 	// A cast keeps today's Iterable list view of a QueryLocator; no native
 	// cast row exists (query_locators V001 failed natively).
-	if value.Kind == ValueObject && value.Type == "Database.QueryLocator" && collectionBase(vm.resolveAssignableTargetType(typeName)) == "Iterable" {
+	if value.Kind == ValueObject && strings.EqualFold(value.Type, "Database.QueryLocator") && collectionBase(vm.resolveAssignableTargetType(typeName)) == "Iterable" {
 		coerced, err := vm.queryLocatorIterable(vm.resolveAssignableTargetType(typeName), value)
 		if err == nil {
 			coerced.Static = typeName
@@ -5413,10 +5558,14 @@ func (vm *VM) coerceCastOf(operand *ir.Expr, typeName string, value Value, direc
 			return Null, newExceptionError("System.TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", vm.typeExceptionSourceName(runtimeValueTypeName(value)), vm.typeExceptionDisplayName(typeName)))
 		}
 	}
-	coerced, err := vm.coerceAssignable(typeName, value)
-	if err != nil && vm.textListSeenAsIDs(typeName, value) {
-		coerced, err = seenAs(typeName, value), nil
+	// Casting must leave even valid text intact for other views.
+	// NATIVE collection_id_members/org.tsv:90-101
+	if value.Kind == ValueList && vm.textListSeenAsIDs(typeName, value) {
+		view := seenAs(typeName, value)
+		view.Static = typeName
+		return view, nil
 	}
+	coerced, err := vm.coerceAssignable(typeName, value)
 	if err == nil {
 		// Named and anonymous API 62/67 observations narrow an explicit
 		// scalar Long cast to its signed low 32-bit word. Assignment and
@@ -5463,6 +5612,11 @@ func (vm *VM) coerceCastOf(operand *ir.Expr, typeName string, value Value, direc
 	var thrown *apexThrowError
 	if errors.As(err, &thrown) {
 		return Null, err
+	}
+	// A failed scalar cast to Id names the value. Text keeps its StringException.
+	// NATIVE collection_edits/org.tsv:42-53,118-125
+	if (isNumeric(value) || value.Kind == ValueBool) && strings.EqualFold(canonicalRuntimePlatformType(targetType), "Id") {
+		return Null, newExceptionError("System.TypeException", "Invalid id: "+value.String())
 	}
 	sourceType := runtimeValueTypeName(value)
 	// A failed cast reports the allocated list type even through a wider view.
@@ -5565,39 +5719,6 @@ func stringEnumCoercionTarget(typeName string) bool {
 	}
 }
 
-func (vm *VM) coerceCollectionElement(collectionType string, value Value) (Value, error) {
-	elementType, ok := collectionElementType(collectionType)
-	if !ok {
-		return value, nil
-	}
-	if collectionBase(collectionType) == "List" && vm.iteratorObjectImplementationCast(elementType, value) {
-		value.Static = elementType
-		return value, nil
-	}
-	return vm.coerceAssignable(elementType, value)
-}
-
-func (vm *VM) coerceMapEntry(mapType string, key, value Value) (Value, Value, error) {
-	keyType, valueType, ok := mapTypeArgs(mapType)
-	if !ok {
-		return key, value, nil
-	}
-	coercedKey, err := vm.coerceAssignable(keyType, key)
-	if err != nil {
-		return Null, Null, fmt.Errorf("key: %w", err)
-	}
-	if strings.EqualFold(valueType, "String") && strings.EqualFold(value.Type, "Id") {
-		if idText, ok := typedIDValueText(value); ok {
-			return coercedKey, String(displayIDText(idText)), nil
-		}
-	}
-	coercedValue, err := vm.coerceAssignable(valueType, value)
-	if err != nil {
-		return Null, Null, fmt.Errorf("value: %w", err)
-	}
-	return coercedKey, coercedValue, nil
-}
-
 func mapStoredKey(value Value, rawKey string) Value {
 	if value.Coll.GetMapKeys() != nil {
 		if key, ok := value.Coll.GetMapKeys()[rawKey]; ok {
@@ -5620,7 +5741,7 @@ func runtimeError(thrown Value, stack []callFrame) error {
 	if thrown.Kind != ValueNull {
 		message = thrown.String()
 		if thrown.Kind == ValueObject && thrown.Type != "" {
-			errorType = thrown.Type
+			errorType = triggerDisplayName(thrown.Type)
 			_, standardException = typesys.StandardExceptionParent(thrown.Type)
 			if _, present := thrown.Fields["message"]; !present && standardException {
 				message = "Script-thrown exception"
@@ -5648,7 +5769,7 @@ func runtimeError(thrown Value, stack []callFrame) error {
 			int(thrown.exceptionAnonymousCallerLine) == stack[0].anonymousCallerLine {
 			triggerBoundary := false
 			for _, frame := range stack {
-				if hasSuffixFold(frame.File, ".trigger") {
+				if !frame.triggerType && hasSuffixFold(frame.File, ".trigger") {
 					triggerBoundary = true
 					break
 				}
@@ -5681,7 +5802,7 @@ func defaultValue(typeName string, explicit Value) Value {
 		if explicit.Kind == ValueNull && explicit.Type == "" {
 			explicit.Type = typeName
 		}
-		if (typeName == "Decimal" || typeName == "Double") && explicit.Kind == ValueInt {
+		if (strings.EqualFold(typeName, "Decimal") || strings.EqualFold(typeName, "Double")) && explicit.Kind == ValueInt {
 			return Decimal(float64(explicit.Int))
 		}
 		if collectionBase(typeName) != "" || isMapType(typeName) {
@@ -5769,13 +5890,14 @@ func stackFrames(frames []callFrame) []StackFrame {
 	for i := len(frames) - 1; i >= 0; i-- {
 		frame := frames[i]
 		out = append(out, StackFrame{
-			Symbol: frame.Symbol,
+			Symbol: triggerDisplayName(frame.Symbol),
 			File:   frame.File,
 			Line:   frame.Line,
 			Column: frame.Column,
 
 			trimmedLines:  frame.trimmedLines,
 			triggerMethod: frame.triggerMethod,
+			triggerType:   frame.triggerType,
 		})
 	}
 	return out
@@ -6204,7 +6326,7 @@ func restMapGet(receiver Value, field, key string) Value {
 func restMapKeys(receiver Value, field string) Value {
 	current := receiver.Fields[field]
 	if current.Kind != ValueMap {
-		return List()
+		return typedList("List<String>")
 	}
 	keys := make([]string, 0, len(current.Coll.GetMap()))
 	for rawKey := range current.Coll.GetMap() {
@@ -6218,7 +6340,7 @@ func restMapKeys(receiver Value, field string) Value {
 	for _, key := range keys {
 		out = append(out, String(key))
 	}
-	return List(out...)
+	return typedList("List<String>", out...)
 }
 func vmFormulaDefaultShouldEvaluate(field storage.Field, rawDefault string) bool {
 	if rawDefault == "" {

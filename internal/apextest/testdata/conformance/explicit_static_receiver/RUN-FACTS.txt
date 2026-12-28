@@ -1,0 +1,3 @@
+Captured 2026-12-26 UTC in two fresh Developer scratch orgs, both deleted.
+The org.tsv files were identical at APIs 50.0, 62.0, 67.0 and 68.0.
+Saved classes were deployed with a common superclass. Assertions compare compile diagnostics.

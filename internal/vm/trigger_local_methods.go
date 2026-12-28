@@ -6,6 +6,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/overload"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 // TriggerMethodKey is the key in Trigger.LocalMethods of overload n, counted
@@ -39,6 +40,18 @@ func triggerMethodsNamed(locals map[string]Method, name string) []Method {
 // NATIVE rows sameNameStd, sameNameClass, overCount internal/apextest/testdata/conformance/trigger-methods/org.tsv istest 50.0, 62.0, 67.0, 68.0
 func (vm *VM) callTriggerLocalMethod(callee string, args []Value, namedArgs map[string]Value, result *Result) (Value, bool, error) {
 	locals := vm.currentMethod.triggerLocalMethods
+	if vm.inTriggerType() && !strings.Contains(callee, ".") {
+		t := vm.enclosingTrigger()
+		if t == nil {
+			return Null, false, nil
+		}
+		locals = t.LocalMethods
+		if len(locals) != 0 {
+			if _, ok, _ := vm.resolveInstanceMethodForArgs(vm.currentClass, callee, args); ok {
+				return Null, false, nil
+			}
+		}
+	}
 	candidates := triggerMethodsNamed(locals, callee)
 	if len(candidates) == 0 {
 		return Null, false, nil
@@ -60,6 +73,7 @@ func (vm *VM) callTriggerLocalMethod(callee string, args []Value, namedArgs map[
 	vm.markRootCollectionRefsEscaped(args...)
 	method.SavedAPIVersion = vm.currentMethod.SavedAPIVersion
 	method.triggerLocalMethods = locals
+	method.ClassName = typesys.TriggerOwner(method.Namespace, method.ClassName)
 	value, err := vm.callMethod(method, args, result)
 	return value, true, err
 }
@@ -86,8 +100,8 @@ func (vm *VM) declareTriggerVariables(instructions []ir.Instruction) {
 }
 
 // triggerHidden holds the variables of the running trigger that one of its
-// blocks hides with a local of the same name. The methods of the trigger still
-// see the variable.
+// blocks hides with a local of the same name. Trigger methods and this.x
+// still see the outer variable.
 type triggerHidden struct {
 	values map[string]Value
 	types  map[string]string
@@ -99,7 +113,7 @@ type triggerHidden struct {
 //
 // NATIVE topBlockMethod, topLoopMethod internal/apextest/testdata/conformance/trigger-methods/org.tsv istest 50.0, 62.0, 67.0, 68.0
 func (vm *VM) hideTriggerVariable(name string, value Value) {
-	if !vm.currentMethod.isTrigger || len(vm.currentMethod.triggerLocalMethods) == 0 {
+	if !vm.currentMethod.isTrigger {
 		return
 	}
 	if _, hidden := vm.triggerHidden.values[name]; hidden {
@@ -180,4 +194,124 @@ func (vm *VM) shownTriggerVariable(name string, previous Value) Value {
 		return value
 	}
 	return previous
+}
+
+// TriggerTypeModifier distinguishes lexical trigger declarations from saved
+// classes with discoverable names.
+const TriggerTypeModifier = "trigger-type"
+
+// TriggerAccessorKey cannot collide with a source method or overload key.
+func TriggerAccessorKey(name, kind string) string {
+	return strings.ToLower(name + "." + kind)
+}
+
+func (t *Trigger) owner() string { return typesys.TriggerOwner(t.Namespace, t.Name) }
+
+// A type keeps its lexical owner after the trigger returns.
+func (vm *VM) inTriggerType() bool {
+	_, ok := typesys.TriggerTypeOwner(vm.currentClass)
+	return ok
+}
+
+func (vm *VM) enclosingTrigger() *Trigger {
+	if vm.currentMethod.isTrigger {
+		return vm.activeTrigger
+	}
+	owner := vm.currentClass
+	if !vm.currentMethod.isTriggerLocal() {
+		var ok bool
+		if owner, ok = typesys.TriggerTypeOwner(owner); !ok {
+			return nil
+		}
+	}
+	if t := vm.activeTrigger; t != nil && strings.EqualFold(t.owner(), owner) {
+		return t
+	}
+	// Retained instances may run after their trigger has returned.
+	if vm.triggerMatchCache == nil {
+		vm.triggerMatchCache = newTriggerMatchCache()
+	}
+	key := strings.ToLower(owner)
+	if matches, ok := vm.triggerMatchCache.load(key); ok {
+		if len(matches) == 0 {
+			return nil
+		}
+		return &matches[0]
+	}
+	for _, triggers := range vm.Triggers {
+		for i := range triggers {
+			if strings.EqualFold(triggers[i].owner(), owner) {
+				vm.triggerMatchCache.store(key, triggers[i:i+1:i+1])
+				return &triggers[i]
+			}
+		}
+	}
+	vm.triggerMatchCache.store(key, nil)
+	return nil
+}
+
+func triggerDisplayName(key string) string { return typesys.TriggerDisplayName(key) }
+
+// NATIVE types_in_trigger_more/org.tsv retain, queue, direct
+func (vm *VM) missingTriggerFrame(name string) bool {
+	if !vm.currentMethod.isTriggerLocal() && !vm.inTriggerType() {
+		return false
+	}
+	t := vm.enclosingTrigger()
+	if t == nil || t == vm.activeTrigger {
+		return false
+	}
+	root, _, _ := strings.Cut(name, ".")
+	if _, local := vm.lookupGlobalName(root); local {
+		return false
+	}
+	if _, _, field := vm.lookupField(vm.currentClass, root); field {
+		return false
+	}
+	return triggerDeclares(t.Program.Instructions, root)
+}
+
+func triggerDeclares(instructions []ir.Instruction, name string) bool {
+	for _, ins := range instructions {
+		if ins.Op == ir.OpDeclare && strings.EqualFold(ins.Name, name) || ins.Op == ir.OpDeclGroup && triggerDeclares(ins.Then, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// The backing variable lives in the trigger frame. Direct reads and writes
+// in its own accessor use the variable. A local can hide it.
+// NATIVE propSet, propLazy, propShadow trigger-methods/org.tsv istest
+func (vm *VM) triggerAccessor(name, kind string, args []Value) (Value, bool, error) {
+	t := vm.activeTrigger
+	if t == nil || len(t.LocalMethods) == 0 || strings.Contains(name, ".") || vm.enclosingTrigger() != t {
+		return Null, false, nil
+	}
+	method, found := t.LocalMethods[TriggerAccessorKey(name, kind)]
+	if !found {
+		return Null, false, nil
+	}
+	if vm.currentMethod.isTrigger {
+		for hidden := range vm.triggerHidden.values {
+			if strings.EqualFold(hidden, name) {
+				return Null, false, nil
+			}
+		}
+	} else {
+		if _, local := vm.lookupGlobalName(name); local {
+			return Null, false, nil
+		}
+		if _, _, _, outer := vm.outerLocal(name); !outer {
+			return Null, false, nil
+		}
+		if vm.currentMethod.isTriggerLocal() && (strings.EqualFold(vm.currentMethod.Name, t.Name+"."+name+".get") || strings.EqualFold(vm.currentMethod.Name, t.Name+"."+name+".set")) {
+			return Null, false, nil
+		}
+	}
+	vm.accessorRuns++
+	method.triggerLocalMethods = t.LocalMethods
+	method.ClassName = t.owner()
+	value, err := vm.callMethod(method, args, resultForLookup())
+	return value, true, err
 }

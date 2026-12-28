@@ -1,0 +1,12 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs without a namespace.
+Apex classes and triggers were deployed and checked at 50.0, 62.0, 67.0
+and 68.0. The Flows use 67.0. Both runs agreed on every outcome.
+The driver verified both deletions and reported zero anonymous residue.
+Each test method has its own row. Assertion messages report observations
+and roll back anonymous requests.
+
+The first two requests have different parents. The next two have no
+parent, one with an absent name and one with no name. The last skips
+the Flow. All interviews request the same edit. Trigger rejects the
+second target. Validation exceeds the field length. The field query
+fails at 67 and 68 without explicit field access. See flow_save_text.

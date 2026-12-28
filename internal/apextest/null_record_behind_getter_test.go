@@ -59,7 +59,6 @@ func TestFieldOfNullRecordBehindStaticGetter(t *testing.T) {
 // behind an object reads as null, except the Id; every other place throws. A
 // getter runs once, also in the bind of a query. Salesforce gives these answers in
 // two orgs at API 50.0, 62.0, 67.0 and 68.0 (capture null_record_behind_a_getter).
-// gaps holds the answers of Glade that differ.
 func TestFieldOfNullRecordByPlace(t *testing.T) {
 	fields := map[string]string{"Id": ".Id", "Name": ".Name", "ParentId": ".Parent.Id", "ParentName": ".Parent.Name", "Custom": ".Extra__c"}
 	places := []struct {
@@ -84,11 +83,6 @@ func TestFieldOfNullRecordByPlace(t *testing.T) {
 		{"ownFieldOfVariable", "", "o.ownField", "0", true},
 		{"ownGetterOfThis", "instance", "this.ownNone", "1", true},
 		{"ownGetterOfStaticObject", "", "Cellar.good.ownNone", "1", true},
-	}
-	// The getter of a member marks its null as the null of an empty lookup.
-	gaps := map[string]string{
-		"bareOwnGetterId": "null 1", "bareOwnGetterName": "null 1", "bareOwnGetterParentId": "null 1", "bareOwnGetterParentName": "null 1", "bareOwnGetterCustom": "null 1",
-		"ownGetterOfVariableId": "null 1", "ownGetterOfThisId": "null 1", "ownGetterOfStaticObjectId": "null 1",
 	}
 	const thrown = "System.NullPointerException Attempt to de-reference a null object"
 	want := map[string]string{}
@@ -154,11 +148,7 @@ func TestFieldOfNullRecordByPlace(t *testing.T) {
 				t.Errorf("summary %+v, first problem %q", got, firstRunProblem(run))
 			}
 			for name, answer := range want {
-				gap, listed := gaps[name]
-				switch got := said[name]; {
-				case listed && got == answer:
-					t.Errorf("%s is listed as a gap and answers like Salesforce", name)
-				case listed && got != gap || !listed && got != answer:
+				if got := said[name]; got != answer {
 					t.Errorf("DIFFERS\t%s\t%s\t%s", name, answer, got)
 				}
 			}

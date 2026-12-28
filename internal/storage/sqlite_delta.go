@@ -22,6 +22,16 @@ import (
 // change to a row in the delta or deletion of a newly referenced row aborts
 // the entire commit.
 func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
+	return s.SaveDeltaWithUnsaved(before, after, nil)
+}
+
+// SaveDeltaWithUnsaved protects records created or edited outside a save.
+// A matching ID on disk could belong to an independent writer.
+func (s *SQLiteStore) SaveDeltaWithUnsaved(before, after OrgState, unsaved UnsavedRecords) error {
+	return s.saveDelta(before, after, unsaved, "")
+}
+
+func (s *SQLiteStore) saveDelta(before, after OrgState, unsaved UnsavedRecords, owner string) error {
 	beforeMeta, afterMeta := make(map[string]string), make(map[string]string)
 	beforeDomain, err := NormalizeOrgDomainURL(before.DomainURL)
 	if err != nil {
@@ -37,7 +47,7 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 	if err := applySQLiteOrgMetadata(afterMeta, after, domain); err != nil {
 		return err
 	}
-	if maps.Equal(beforeMeta, afterMeta) && sqliteDataDeltaEmpty(before, after) {
+	if owner == "" && maps.Equal(beforeMeta, afterMeta) && sqliteDataDeltaEmpty(before, after) {
 		return nil
 	}
 	tx, err := s.db.Begin()
@@ -57,7 +67,94 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 	if _, err := tx.Exec(`update id_sequences set sequence = sequence where 0`); err != nil {
 		return err
 	}
-	if err := checkSQLiteDeltaReferences(tx, before, after); err != nil {
+	if owner != "" {
+		if err := releaseJobLease(tx, owner); err != nil {
+			return err
+		}
+	}
+	if err := s.saveLockedDelta(tx, before, after, unsaved, beforeMeta, afterMeta); err != nil {
+		return err
+	}
+	return commit()
+}
+
+// ClaimLocalJob consumes the exact saved payload and either leases it for
+// execution or records a validation failure without entering Processing.
+func (s *SQLiteStore) ClaimLocalJob(before, after OrgState, id ID, unsaved UnsavedRecords) error {
+	conn, tx, stamp, err := s.beginSQLiteSnapshot(nil)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	defer tx.Rollback()
+	if _, err := tx.Exec(`update id_sequences set sequence = sequence where 0`); err != nil {
+		var busy *sqlite.Error
+		if errors.As(err, &busy) && busy.Code()&255 == sqlite3.SQLITE_BUSY {
+			return ErrSQLiteSnapshotStale
+		}
+		return err
+	}
+	if err := stamp.readDataVersion(tx); err != nil {
+		return err
+	}
+	if base := s.saveBase; base != nil && (stamp.connection == nil || base.connection != stamp.connection || base.data != stamp.data) {
+		return ErrSQLiteSnapshotStale
+	}
+	if lease, err := readJobLease(tx); err != nil {
+		return err
+	} else if lease.Owner != "" {
+		return ErrSQLiteSnapshotStale
+	}
+	var raw string
+	if err := tx.QueryRow(`select value from org_meta where key=?`, localJobPrefix+string(id)).Scan(&raw); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrSQLiteSnapshotStale
+		}
+		return err
+	}
+	var job LocalJob
+	if err := json.Unmarshal([]byte(raw), &job); err != nil {
+		return err
+	}
+	expected := before.LocalJob(id)
+	if job != expected || !before.validLocalJob(id, job) || !before.localJobReady(job) {
+		return ErrSQLiteSnapshotStale
+	}
+	var row []byte
+	object, key := job.catalogRow()
+	if err := tx.QueryRow("select record_json from records where object_name=? and id=?", object, string(key)).Scan(&row); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrSQLiteSnapshotStale
+		}
+		return err
+	}
+	if !job.matchesJSON(row) {
+		return ErrSQLiteSnapshotStale
+	}
+	if after.Objects["AsyncApexJob"].Records[id].Fields["Status"].String == "Processing" {
+		after.localClaim = newJobLease(job)
+	}
+	beforeMeta, afterMeta := make(map[string]string), make(map[string]string)
+	for _, pair := range []struct {
+		org  OrgState
+		meta map[string]string
+	}{{before, beforeMeta}, {after, afterMeta}} {
+		domain, err := NormalizeOrgDomainURL(pair.org.DomainURL)
+		if err != nil {
+			return err
+		}
+		if err := applySQLiteOrgMetadata(pair.meta, pair.org, domain); err != nil {
+			return err
+		}
+	}
+	if err := s.saveLockedDelta(tx, before, after, unsaved, beforeMeta, afterMeta); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s *SQLiteStore) saveLockedDelta(tx *sql.Tx, before, after OrgState, unsaved UnsavedRecords, beforeMeta, afterMeta map[string]string) error {
+	if err := checkSQLiteDeltaReferences(tx, before, after, unsaved); err != nil {
 		return err
 	}
 	meta, err := sqliteMetadata(tx)
@@ -85,7 +182,7 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 		if err := saveSQLiteMergedSnapshot(tx, before, after, mergedMeta); err != nil {
 			return err
 		}
-		return commit()
+		return nil
 	}
 	fullSave, err := sqliteForeignKeysRequireFullSave(tx)
 	if err != nil {
@@ -97,7 +194,7 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 			return err
 		}
 		if saved {
-			return commit()
+			return nil
 		}
 	}
 	for key := range beforeMeta {
@@ -121,7 +218,7 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 		}
 	}
 	developerGrants := beforeMeta[metaOrgFeatures] == meta[metaOrgFeatures] && sqlitePersonAccountAdministratorGrants(before.Features)
-	if err := saveSQLiteObjectDelta(tx, before.Objects, after.Objects, developerGrants); err != nil {
+	if err := saveSQLiteObjectDelta(tx, before.Objects, &after, developerGrants); err != nil {
 		return err
 	}
 	if err := advanceSQLiteSequences(tx, before.IDSequences, after.IDSequences); err != nil {
@@ -130,7 +227,7 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 	if err := updateSQLiteReaderVersion(tx); err != nil {
 		return err
 	}
-	return commit()
+	return nil
 }
 
 // Check the postimage only after an ambiguous commit. Ordinary conflicts
@@ -228,7 +325,7 @@ func matchSQLiteSeedBefore(tx *sql.Tx, before, after *OrgState, meta map[string]
 
 // Check new lookup edges to pre-existing rows under the writer lock. A parent
 // created in this delta is covered by the ordinary insert conflict check.
-func checkSQLiteDeltaReferences(tx *sql.Tx, before, after OrgState) error {
+func checkSQLiteDeltaReferences(tx *sql.Tx, before, after OrgState, unsaved UnsavedRecords) error {
 	for name, next := range after.Objects {
 		old := before.Objects[name]
 		if old.sharesRecordsWith(next) {
@@ -236,7 +333,13 @@ func checkSQLiteDeltaReferences(tx *sql.Tx, before, after OrgState) error {
 		}
 		for id, record := range next.Records {
 			prior, existed := old.Records[id]
-			if record.System.IsDeleted || (existed && sqliteRecordEqual(prior, record)) {
+			if existed && sqliteRecordEqual(prior, record) {
+				continue
+			}
+			if unsaved[name][IDIdentityKey(id)] {
+				return unsavedRecordError(name)
+			}
+			if record.System.IsDeleted {
 				continue
 			}
 			for fieldName, field := range next.Definition.Fields {
@@ -244,12 +347,20 @@ func checkSQLiteDeltaReferences(tx *sql.Tx, before, after OrgState) error {
 					continue
 				}
 				value, _ := record.GetField(fieldName)
-				target := sqliteReferenceID(value)
+				target := referenceID(value)
 				if target == "" {
 					continue
 				}
+				if len(unsaved) != 0 {
+					for _, targetName := range field.ReferenceTo {
+						parent, ok := resolveObjectName(after, targetName)
+						if ok && unsaved[parent][IDIdentityKey(target)] {
+							return unsavedRecordError(parent)
+						}
+					}
+				}
 				previous, _ := prior.GetField(fieldName)
-				if existed && !prior.System.IsDeleted && IDsEqual(target, sqliteReferenceID(previous)) {
+				if existed && !prior.System.IsDeleted && IDsEqual(target, referenceID(previous)) {
 					continue
 				}
 				if err := checkSQLiteReferenceTarget(tx, before, after, field.ReferenceTo, target); err != nil {
@@ -261,7 +372,7 @@ func checkSQLiteDeltaReferences(tx *sql.Tx, before, after OrgState) error {
 	return nil
 }
 
-func sqliteReferenceID(value Value) ID {
+func referenceID(value Value) ID {
 	switch value.Kind {
 	case ValueID:
 		return value.ID
@@ -557,6 +668,19 @@ func saveSQLiteMergedSnapshot(tx *sql.Tx, before, after OrgState, meta map[strin
 	if err != nil {
 		return err
 	}
+	if before.localClaim != after.localClaim {
+		current.localClaim = after.localClaim
+	}
+	for id, job := range before.localJobs {
+		if after.localJobs[id] != job {
+			current.SetLocalJob(id, after.localJobs[id])
+		}
+	}
+	for id, job := range after.localJobs {
+		if _, exists := before.localJobs[id]; !exists {
+			current.SetLocalJob(id, job)
+		}
+	}
 	if err := mergeSQLiteObjects(current.Objects, before.Objects, after.Objects); err != nil {
 		return err
 	}
@@ -648,11 +772,13 @@ func preserveSQLiteSaveColumns(tx *sql.Tx) (func() error, error) {
 	}, nil
 }
 
-func saveSQLiteObjectDelta(tx *sql.Tx, before, after map[string]ObjectState, developerGrants bool) error {
+func saveSQLiteObjectDelta(tx *sql.Tx, before map[string]ObjectState, org *OrgState, developerGrants bool) error {
+	after := org.Objects
 	if sameMapInstance(before, after) {
 		return nil
 	}
 	batch := newSQLiteRecordBatch(tx, sqliteRecordBatchSize)
+	batch.org = org
 	defer batch.close()
 	for name, old := range before {
 		if _, kept := after[name]; kept {

@@ -1,0 +1,42 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T05:58:21Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components.
+
+one
+started: 2026-12-26T05:58:21Z
+finished: 2026-12-26T06:03:22Z
+routes: anonymous istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: a577af80d9fd4c5a
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 16; deferred from rename: 0
+
+two
+started: 2026-12-26T05:58:21Z
+finished: 2026-12-26T06:02:48Z
+routes: anonymous istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: a577af80d9fd4c5a
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 16; deferred from rename: 0
+
+HitRows.make follows heap_inside_trigger. None means only Name and own adds
+a separate 100-character Description to each of 1 or 200 Accounts.
+HitT inserts via a static method, instance method, with sharing class or relay.
+saveCalls does the same from anonymous Apex. Its final assertion rolls back.
+H|pre|before|after|post gives readings relative to the start of the saving
+method immediately before DML, at both trigger entries and after DML.
+HitWrites appends three readings in the before trigger, also relative to
+the method start, immediately before the writes and after each write.
+Description receives x then 30001 characters. NumberOfEmployees gets 1 then
+30001. Existing changes Name to x then 100 characters. AllRows writes x
+then separate 100-character descriptions to all records. Nothing reads only.
+Pressure retains ten 5000000-character locals and one 2400000-character
+local, then writes 30001 characters. Baseline keeps the locals without the write.

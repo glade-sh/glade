@@ -77,6 +77,44 @@ func (e *Engine) flowEmailRelatedRecordFault() *flowElementFault {
 	return &flowElementFault{err: dmlErrorf(code, nil, "%s", detail), verb: flowEmailActionVerb, code: code, text: detail, inTest: e.flowFaultInTest()}
 }
 
+// insertFlowRecordEmail saves the message a record-triggered flow logs, with
+// the Apex triggers of EmailMessage. A trigger that refuses it or throws is a
+// fault of the send: a fault connector takes it, and without one the whole
+// triggering save fails (NATIVE flow_fault_side_effects/org.tsv onemailbad,
+// onemailboom, manymailbad, onepostbad, onepostboom istest 50.0 62.0 67.0 68.0).
+func (e *Engine) insertFlowRecordEmail(message storage.Record) (id storage.ID, err error) {
+	if e.FlowEmailBeforeInsert == nil && e.FlowEmailAfterInsert == nil {
+		return e.insertOne(message, nil)
+	}
+	finish := e.beginDMLTransaction(true, true)
+	defer func() { err = finish(err) }()
+	rows := []storage.Record{message}
+	if e.FlowEmailBeforeInsert != nil {
+		failures, err := e.FlowEmailBeforeInsert(rows)
+		if err != nil || len(failures) != 0 && !failures[0].Success {
+			return "", e.flowEmailSaveFault()
+		}
+	}
+	input := insertInput{}
+	if e.FlowEmailAfterInsert != nil {
+		input.afterInsert = func(saved storage.Record) error {
+			failures, err := e.FlowEmailAfterInsert(saved)
+			if err != nil || len(failures) != 0 && !failures[0].Success {
+				return e.flowEmailSaveFault()
+			}
+			return nil
+		}
+	}
+	return e.insertOneWithInput(rows[0], nil, input)
+}
+
+// Salesforce reports the failure with an error ID that differs in every org.
+func (e *Engine) flowEmailSaveFault() *flowElementFault {
+	const code = "CANNOT_EXECUTE_FLOW_TRIGGER"
+	const detail = "An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: 0-0 (0)"
+	return &flowElementFault{err: dmlErrorf(code, nil, "%s", detail), verb: flowEmailActionVerb, code: code, text: detail, inTest: true, shared: true}
+}
+
 // Preserve the original trigger error across the activity transaction.
 type flowEmailTriggerFatal struct{ cause error }
 

@@ -150,7 +150,7 @@ func compileGateReferencesMissingNamespace(file, source string, units compileGat
 	// Reuse the gate's variable/type binding, string/comment handling and query
 	// bind handling. Synthetic target entries represent configured unavailable
 	// namespaces; they do not turn dynamic lookup strings into dependencies.
-	targets := compileGateUnits{fileOf: map[string]string{}, types: units.types, namespace: units.namespace}
+	targets := compileGateUnits{fileOf: map[string]string{}, types: units.types, namespace: units.namespace, triggerContexts: units.triggerContexts}
 	for _, namespace := range namespaces {
 		name := strings.ToLower(namespace)
 		if units.fileOf[name] == "" {

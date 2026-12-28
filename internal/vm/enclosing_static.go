@@ -86,12 +86,12 @@ func (vm *VM) hidesInstanceField(class, name string) bool {
 //
 // The nearest base class with the name counts, also when the field is private.
 // A base class inside the same outer class that does not declare the name sees
-// the static itself. An initializer keeps the static, because in Glade the
-// fields of the base class have no value yet when it runs.
+// the static itself. This also applies to an initializer. Whether
+// the inherited field has a value depends on constructor order.
 //
 // NATIVE internal/apextest/testdata/conformance/inherited_name_shadowing/org.tsv nInstCall, dInstCall, dInstListCall, r* against nInstField, nInstWhole, nInstWrite, dInstParen, dInstSafeCall, dInstField saved 50.0, 62.0, 67.0, 68.0
 func (vm *VM) callsInheritedField(name string) bool {
-	return !vm.currentMethod.isInstanceInitializer && vm.enclosingStatic(name).inherited
+	return vm.enclosingStatic(name).inherited
 }
 
 func (vm *VM) inheritsReceiver(class Class, name string) bool {
@@ -126,11 +126,44 @@ func enclosingClassName(class Class) string {
 // whatever else has the name.
 func (vm *VM) startsAtInheritedField(callee string) bool {
 	root, _, dotted := strings.Cut(callee, ".")
+	if strings.EqualFold(root, "System") {
+		if canonical, ok := canonicalBuiltinStaticCall(callee); ok && strings.HasPrefix(canonical, "System.assert") {
+			return false
+		}
+	}
 	return dotted && lastIndexLower(callee, ".class.") < 0 && vm.callsInheritedField(root)
 }
 
-// boundCallee writes this in front of a call that starts at an inherited field.
-func (vm *VM) boundCallee(callee string) string {
+// A bare platform call can name a field of the class that wrote it. A field
+// without that method leaves the platform call alone.
+func (vm *VM) callsOwnField(className, callee string, arity int) bool {
+	root, member, dotted := strings.Cut(callee, ".")
+	if !dotted || strings.Contains(member, ".") {
+		return false
+	}
+	switch strings.ToLower(root) {
+	case "json", "math", "encodingutil", "type":
+	default:
+		return false
+	}
+	class, ok := vm.classEntry(className)
+	if !ok {
+		return false
+	}
+	field, ok := vm.lookupClassField(&class, root, vm.currentMethod.Dependency)
+	if !ok || field.Static {
+		return false
+	}
+	if _, builtin := canonicalBuiltinStaticCall(callee); !builtin {
+		return false
+	}
+	receiver := vm.resolveTypeNameInClass(className, field.Type)
+	_, found, overloaded := vm.resolveInstanceMethodByArity(receiver, member, arity)
+	return found || overloaded
+}
+
+// boundCallee makes the receiver explicit before static call normalization.
+func (vm *VM) boundCallee(callee string, arity int) string {
 	root, _, dotted := strings.Cut(callee, ".")
 	if !dotted {
 		return callee
@@ -138,8 +171,115 @@ func (vm *VM) boundCallee(callee string) string {
 	if this, instance := vm.Globals["this"]; !instance || this.Kind != ValueObject {
 		return callee
 	}
-	if _, local := vm.lookupGlobalName(root); local || !vm.startsAtInheritedField(callee) {
+	if !vm.startsAtInheritedField(callee) && !vm.callsOwnField(vm.codeClass(), callee, arity) {
+		return callee
+	}
+	if _, local := vm.lookupGlobalName(root); local {
 		return callee
 	}
 	return "this." + callee
+}
+
+// A nested class can see a static inherited by an enclosing class.
+func (vm *VM) inheritedStaticOwner(owner string) bool {
+	context := vm.codeClass()
+	if owner == "" || strings.EqualFold(context, owner) {
+		return false
+	}
+	for ; context != ""; context = dottedOuterName(context) {
+		if !strings.EqualFold(owner, context) && vm.isSubclass(context, owner) {
+			return true
+		}
+	}
+	return false
+}
+
+// A call in an instance method uses the variable inherited by that class.
+// Static code and a nested caller can still name the type.
+// NATIVE qualified_members/org.tsv:2-5 and inherited-static-names-type/org.tsv.
+func (vm *VM) callsTypeBeforeInheritedStatic(owner string) bool {
+	return vm.inheritedStaticOwner(owner) &&
+		(vm.currentMethod.IsStatic || !vm.isSubclass(vm.codeClass(), owner))
+}
+
+// Reads, writes and collection access must pick the same root. A qualified
+// class field or schema token wins over an inherited static variable.
+// NATIVE inherited-static-names-type/org.tsv:142-157,190-229 and schema_paths/org.tsv:2-21.
+func (vm *VM) staticPathRoot(parts []string) (Field, string, bool) {
+	field, owner, found := vm.lookupStaticFieldForReceiver(vm.currentClass, parts[0], vm.currentMethod.Dependency)
+	if !found || len(parts) < 2 || !vm.inheritedStaticOwner(owner) {
+		return field, owner, found
+	}
+	if vm.lexicalSourceClass(parts[0]) {
+		if _, _, ok := vm.lookupStaticFieldForReceiver(parts[0], parts[1], vm.currentMethod.Dependency); ok {
+			return Field{}, "", false
+		}
+	} else if vm.inheritedSchemaPath(parts, owner) {
+		return Field{}, "", false
+	}
+	return field, owner, true
+}
+
+// A dotted receiver of a call made from instance code starts at the inherited
+// field even where the same path, read, starts at a type.
+func (vm *VM) staticPathRootFor(parts []string, call bool) (Field, string, bool) {
+	field, owner, ok := vm.staticPathRoot(parts)
+	if ok || !call || vm.currentMethod.IsStatic || vm.currentClass == "" {
+		return field, owner, ok
+	}
+	inherited, declaring, found := vm.lookupStaticFieldForReceiver(vm.currentClass, parts[0], vm.currentMethod.Dependency)
+	if found && vm.isSubclass(vm.codeClass(), declaring) {
+		return inherited, declaring, true
+	}
+	return field, owner, false
+}
+
+// An explicit field holder also names a token in instance code. A bare
+// relationship path can still be a read through the inherited variable.
+func (vm *VM) inheritedSchemaPath(parts []string, owner string) bool {
+	if _, ok := vm.lookupSObjectTypeToken(parts[:2]); ok {
+		return true
+	}
+	if len(parts) == 2 {
+		if !vm.callsTypeBeforeInheritedStatic(owner) {
+			return false
+		}
+	} else if !strings.EqualFold(parts[1], "Fields") && !strings.EqualFold(parts[1], "Field") {
+		return false
+	}
+	_, ok := vm.lookupSObjectFieldToken(parts)
+	return ok
+}
+
+// A superclass static does not hide a type used in a qualified read or
+// write. A call from instance code still uses the inherited receiver.
+// A nested class sees its enclosing class's own statics, not inherited ones.
+// NATIVE inherited-static-names-type/org.tsv InhStatCall, RooConst, RooNestCall, UpWrite
+func (vm *VM) typeBeforeInheritedStatic(name, owner string, call bool) bool {
+	class := vm.codeClass()
+	if class == "" || strings.EqualFold(class, owner) {
+		return false
+	}
+	if vm.isSubclass(class, owner) {
+		if call && !vm.currentMethod.IsStatic {
+			return false
+		}
+	} else {
+		inherited := false
+		for _, outer := range lexicalOuterClasses(class) {
+			if strings.EqualFold(outer, owner) {
+				return false
+			}
+			if vm.isSubclass(outer, owner) {
+				inherited = true
+				break
+			}
+		}
+		if !inherited {
+			return false
+		}
+	}
+	_, known := vm.lookupClass(name)
+	_, system := canonicalSystemNamespaceType(name)
+	return known || system || vm.isSObjectType(name) || isBuiltinTypeName(name)
 }

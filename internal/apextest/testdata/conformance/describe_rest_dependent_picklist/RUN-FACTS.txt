@@ -1,0 +1,5 @@
+capture: 2026-12-26 and 2026-12-27 UTC
+apis: 50.0 62.0 67.0 68.0
+route: REST GET
+orgs: two disposable Developer scratch orgs, deleted after use. The run column distinguishes the two observations.
+outcome: Controller, dependency and validFor for each value of the picklists on DxWorkItem__c. Permissions granted by a permission set.

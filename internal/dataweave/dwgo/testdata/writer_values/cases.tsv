@@ -1,0 +1,12 @@
+id	route	source
+rootText	anonymous	"%dw 2.0\noutput application/yaml\n---\n\"first\\nsecond\"\n"
+blocks	anonymous	"%dw 2.0\noutput application/yaml\n---\n{note:\"  first\\n  second\", list:[\" a\\nb\", \"a\\n b\", \"\\n  one\\n two\", \"abc\\n\", \"a\\n\\n\", \"a\\n\\nb\", \"a\\tb\\nc\",\"plain\", \"a \\nb\", \"a\\r\\nb\"]}\n"
+rootSpaces	anonymous	"%dw 2.0\noutput application/yaml\n---\n\"  x\\n  y\"\n"
+dollars	anonymous	"%dw 2.0\noutput application/dw\n---\n[\"\\$(1 + 2)\", \"hello \\$world\", \"a\\$b\", \"\\$\", \"\\$\\$(x)\", \"\\\\\\$(x)\", \"hello\", {\"\\$(1)\": \"ab\\$(2)cd\"}]\n"
+numberText	anonymous	"%dw 2.0\nimport * from dw::util::Coercions\noutput application/json indent=false\n---\n[\"1e3\",\"1.0e+3\",\"1000\",\"-12.500\",\"1e-6\",\"1e-7\",\"10e-8\",\"1.2300E+4\",\"-2.30e+12\",\"-0.000\",\"0e+22\",\"120.00\",\"1.20e-3\",\"1000.000\",\"12.0e1\",\"1.2300e1\",\"123000e5\"] map ((s) -> toNumber(s))\n"
+jsonText	anonymous	"%dw 2.0\noutput application/json indent=false\n---\n{a:\"\\$(1)\", b: [\"\\$x\", \"a\\nb\", 1, true]}\n"
+newlines	anonymous	"%dw 2.0\routput application/x-ndjson\r---\r[]\r"
+apexCR	anonymous	"%dw 2.0\routput application/apex\r---\r{a:1}\r"
+apexLF	anonymous	"%dw 2.0\noutput application/apex\n---\n{a:1}\n"
+ndMixed	anonymous	"%dw 2.0\r\n// comment\routput application/ndjson\n---\n[]\n"
+ndPair	anonymous	"%dw 2.0\r\noutput application/ndjson\r\n---\r\n[]\r\n"

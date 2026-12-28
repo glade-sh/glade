@@ -96,7 +96,7 @@ func applyProjectReportFile(org *storage.OrgState, path, namespace string, read 
 	id := metadataRecordIDForIdentity(object, func(record storage.Record) bool {
 		return strings.EqualFold(record.Fields["DeveloperName"].String, developerName) && strings.EqualFold(record.Fields["NamespacePrefix"].String, strings.TrimSpace(namespace))
 	})
-	object.PutRecord(id, storage.Record{ID: id, Object: "Report", Fields: map[string]storage.Value{
+	object.PutRecord(id, storage.Record{ID: id, Object: "Report", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 		"Id": storage.IDValue(id), "Name": storage.StringValue(firstNonEmpty(strings.TrimSpace(meta.Name), developerName)), "DeveloperName": storage.StringValue(developerName), "FolderName": folderName, "Format": storage.StringValue(strings.TrimSpace(meta.Format)), "NamespacePrefix": nullableNamespace(namespace),
 	}})
 	org.Objects["Report"] = object
@@ -196,7 +196,7 @@ func applyProjectDashboardFile(org *storage.OrgState, path, namespace string, re
 	id := metadataRecordIDForIdentity(object, func(record storage.Record) bool {
 		return strings.EqualFold(record.Fields["DeveloperName"].String, developerName) && strings.EqualFold(record.Fields["NamespacePrefix"].String, strings.TrimSpace(namespace))
 	})
-	object.PutRecord(id, storage.Record{ID: id, Object: "Dashboard", Fields: map[string]storage.Value{
+	object.PutRecord(id, storage.Record{ID: id, Object: "Dashboard", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 		"Id": storage.IDValue(id), "Title": storage.StringValue(firstNonEmpty(strings.TrimSpace(meta.Title), developerName)), "DeveloperName": storage.StringValue(developerName), "FolderId": folderID, "FolderName": folderName, "Type": storage.StringValue(strings.TrimSpace(meta.Type)), "NamespacePrefix": nullableNamespace(namespace),
 	}})
 	org.Objects["Dashboard"] = object

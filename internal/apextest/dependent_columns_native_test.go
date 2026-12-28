@@ -182,7 +182,7 @@ var (
 	// The class compiles in Glade, or its first error is another one or has
 	// Glade's own wording and no known column.
 	dependentColumnsOpen = map[string]bool{
-		"ArcCall": true, "FnMock": true, "HaStateChain": true, "DmInsArg": true, "PeUuid": true, "PeUuidB": true, "VsAuthRev": true,
+		"ArcCall": true, "FnMock": true, "HaStateChain": true, "DmInsArg": true, "PeUuid": true, "PeUuidB": true,
 		"AuGet": true, "AuInvCall": true, "DmIns": true, "DmMerge": true, "DmSavePoint": true,
 		// Accepted as before the positions moved: List<functions.Function>.class
 		// is the only new error (TestErrorSetsWithoutPositions).
@@ -191,7 +191,7 @@ var (
 		"XmInit": true, "XmInitFn": true, "XmExt": true, "XmMock": true,
 		// The error of a later statement or part comes first.
 		"XFor": true, "XTwoErr": true,
-		"XPlus": true, "XbDot": true, "XbDotUser": true, "XbLead": true, "XmInner": true, "XmTest": true,
+		"XPlus": true, "XbDot": true, "XbDotUser": true, "XbLead": true, "XmInner": true,
 	}
 	// The position is native, the wording is not.
 	dependentColumnsWording = map[string]bool{"VsAuth": true, "VsPost": true, "VsPost2": true}

@@ -1,0 +1,5 @@
+capture: 2026-12-27 UTC
+apis: 50.0 62.0 67.0 68.0
+orgs: two fresh Developer scratch orgs, deleted and verified. Both runs agreed on every observation.
+routes: targets.apex as anonymous Apex and as the body of ReferenceFields.targets in a saved test at the indicated API. Assertion text after TARGETS|, in source order. Controls include one, two and zero targets, a non-reference and versioned fields.
+order.tsv: saved ReferenceOrder, one synchronous whole-class run per API and org. The methods are declared in reverse name order. The first by name sees one target, the middle clears it, and the last sees none. See also describe_lists_by_name and docs/KNOWN-ISSUES.md.

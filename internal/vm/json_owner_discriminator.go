@@ -12,6 +12,94 @@ const jsonCapturedOwnerProjectionField = "__glade_json_captured_owner_projection
 // Group and Account, Task.Owner for User, and the bounded API65 expanded
 // envelopes below. Other relationships, targets and strict mode retain their path.
 func (vm *VM) capturedOwnerValueFromJSON(containingType, relationship string, raw any, strict bool) (Value, bool, error) {
+	if vm != nil && (!vm.apexJSONRead || !vm.newRefusals()) {
+		return vm.hostOwnerValueFromJSON(containingType, relationship, raw, strict)
+	}
+	if vm == nil || vm.Org == nil || vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" || relationship != "Owner" ||
+		!vm.jsonPolymorphicOwner(containingType) {
+		return Null, false, nil
+	}
+	version := vm.currentMethod.APIVersion
+	if version == "" {
+		version = vm.Org.APIVersion
+	}
+	if !apexversion.AtLeast(version, 50) || apexversion.AtLeast(version, 69) {
+		return Null, false, nil
+	}
+	if containingType == "Case" && apexversion.AtLeast(version, 65) && !apexversion.AtLeast(version, 66) {
+		if value, handled, err := vm.capturedExpandedOwnerValueFromJSON(raw); handled || err != nil {
+			return value, handled, err
+		}
+	}
+	// Retain repeated keys so unmeasured duplicate payloads use the old path.
+	fields, ok := jsonSObjectFieldsInTextualOrder(raw)
+	if !ok {
+		return Null, false, nil
+	}
+	// An empty envelope is an internal error Apex cannot catch (g2p-004 gk rows).
+	if len(fields) == 0 {
+		return Null, true, jsonOwnerEnvelopeSystemError()
+	}
+	unknown := func() (Value, bool, error) {
+		vm.jsonOwnerEnvelopeUnknown = true
+		return Null, true, jsonDeserializeException("Cannot deserialize instance of <unknown> from null value null or request may be missing a required field")
+	}
+	target := ""
+	declared := false
+	for _, field := range fields {
+		switch field.name {
+		case "Id", "id":
+			// Envelopes carrying an ID keep the ID-driven parent path.
+			return Null, false, nil
+		case "attributes":
+			attributes, object := jsonSObjectFieldsInTextualOrder(field.value)
+			if !object {
+				return Null, false, nil
+			}
+			for _, attribute := range attributes {
+				if attribute.name == "type" {
+					target, declared = attribute.value.(string)
+				}
+			}
+		}
+	}
+	// NATIVE json_owner_targets 50.0-68.0: a polymorphic Owner envelope without
+	// an ID takes its SObject only from attributes.type, which may name any
+	// object. A missing or unknown type, or a field that object does not have,
+	// reports the unknown-instance error. An Owner that can only be a User
+	// ignores the type and keeps the relationship path.
+	if !declared || target == "" {
+		return unknown()
+	}
+	resolved, known := vm.resolveObjectName(target)
+	if !known || !strings.EqualFold(resolved, target) {
+		return unknown()
+	}
+	allowed := vm.jsonAllowedFields(resolved)
+	for _, field := range fields {
+		if field.name == "attributes" || jsonAllowedFieldContains(allowed, field.name) {
+			continue
+		}
+		return unknown()
+	}
+	value, err := vm.typedValueFromJSON(resolved, jsonTypedInput{value: raw, sObjectRecord: true}, strict)
+	return value, true, err
+}
+
+func jsonOwnerEnvelopeSystemError() error {
+	return &RuntimeError{Type: "System.UnexpectedException", Message: "Salesforce System Error"}
+}
+
+// jsonPolymorphicOwner reports an object whose Owner can be more than one type.
+func (vm *VM) jsonPolymorphicOwner(objectName string) bool {
+	_, definition, ok := vm.sObjectDefinitionForRead(objectName)
+	return ok && len(definition.Fields["OwnerId"].ReferenceTo) > 1
+}
+
+// hostOwnerValueFromJSON reads an Owner envelope for input that does not come
+// from the JSON class, such as Lightning action parameters. The Owner rows
+// cover JSON.deserialize only, so these keep the v0.5.4 reading.
+func (vm *VM) hostOwnerValueFromJSON(containingType, relationship string, raw any, strict bool) (Value, bool, error) {
 	if strict || vm == nil || vm.Org == nil || vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" || relationship != "Owner" ||
 		(containingType != "Case" && containingType != "Task") {
 		return Null, false, nil

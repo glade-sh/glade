@@ -109,6 +109,52 @@ function transformTemplate(source, filename, namespace, name, apiVersion, capabi
   return result;
 }
 
+// The compiler can write JavaScript that does not parse: a shorthand property
+// such as {a} in a template expression comes out as {$cmp.a}. Salesforce then
+// fails to resolve the module, at the position in the generated code.
+function templateModuleError(code, filename, apiVersion) {
+  // Below 66 the compiler allows no such expression, and nothing is captured.
+  if (apiVersion < 66) return null;
+  try {
+    parse(code, { sourceType: "module" });
+  } catch (error) {
+    if (!error.loc) throw error;
+    const { line, column } = error.loc;
+    const failure = new Error(`LWC1002: Error in module resolution: ${path.basename(filename)} (${line}:${column}): Error when using sourcemap for reporting an error: Can't resolve original location of error.`, { cause: error });
+    failure.code = 1002;
+    failure.location = { line, column };
+    return failure;
+  }
+  return null;
+}
+
+// Salesforce resolves only the templates the component's modules import, so a
+// broken file that nothing imports still deploys. entryCode is the module the
+// compiler wrote: it adds the import of the component's own template.
+function assertImportedTemplatesParse(bundleDir, entryPath, entryCode, templateErrors) {
+  if (templateErrors.size === 0) return;
+  const pending = [[entryPath, entryCode]];
+  const seen = new Set([entryPath]);
+  while (pending.length > 0) {
+    const [sourcePath, code] = pending.shift();
+    const { program } = parse(code, {
+      sourceType: "module",
+      plugins: [["decorators", { decoratorsBeforeExport: true }], "classProperties", "classPrivateProperties", "classPrivateMethods"],
+    });
+    for (const statement of program.body) {
+      const specifier = statement.source?.value;
+      if (!specifier?.startsWith(".")) continue;
+      const target = path.resolve(path.dirname(sourcePath), specifier);
+      if (templateErrors.has(target)) throw templateErrors.get(target);
+      const module = target.endsWith(".js") ? target : `${target}.js`;
+      if (!seen.has(module) && module.startsWith(bundleDir + path.sep) && fs.existsSync(module)) {
+        seen.add(module);
+        pending.push([module, fs.readFileSync(module, "utf8")]);
+      }
+    }
+  }
+}
+
 function transformJavaScript(source, filename, namespace, name, apiVersion, capabilities = []) {
   try {
     const options = transformOptions(namespace, name, apiVersion, capabilities);
@@ -311,9 +357,12 @@ function compileBundle(bundleDir, bundleName, namespace, outDir, apiVersion, mod
   const bundleOut = path.join(outDir, moduleKey);
   fs.mkdirSync(bundleOut, { recursive: true });
 
+  const templateErrors = new Map();
   {
     const htmlSource = fs.existsSync(htmlPath) ? fs.readFileSync(htmlPath, "utf8") : "<template></template>";
     const htmlResult = transformTemplate(htmlSource, htmlPath, namespace, bundleName, apiVersion, capabilities);
+    const moduleError = templateModuleError(htmlResult.code, htmlPath, apiVersion);
+    if (moduleError) templateErrors.set(htmlPath, moduleError);
     writeCompiled(
       path.join(bundleOut, `${bundleName}.html.js`),
       rewriteStylesheetImports(htmlResult.code, bundleName)
@@ -344,7 +393,9 @@ function compileBundle(bundleDir, bundleName, namespace, outDir, apiVersion, mod
   const entryFile = path.join(bundleOut, `${bundleName}.js`);
   writeCompiled(entryFile, jsCode);
   compileSiblingModules(bundleDir, bundleName, bundleOut, namespace);
-  compileAdditionalTemplateModules(bundleDir, bundleName, namespace, bundleOut, apiVersion, capabilities, localModules);
+  compileAdditionalTemplateModules(bundleDir, bundleName, namespace, bundleOut, apiVersion, capabilities, localModules, templateErrors);
+  // Last: Salesforce reports a JavaScript or CSS error of the bundle first.
+  assertImportedTemplatesParse(bundleDir, jsPath, jsResult.code, templateErrors);
 
   return {
     qualified: `${namespace}:${bundleName}`,
@@ -376,7 +427,9 @@ function compileUtilityModule(bundleDir, bundleName, namespace, outDir, apiVersi
   const entryFile = path.join(bundleOut, `${bundleName}.js`);
   writeCompiled(entryFile, rewriteComponentShadowReads(fs.readFileSync(jsPath, "utf8"), namespace));
   compileSiblingModules(bundleDir, bundleName, bundleOut, namespace);
-  compileAdditionalTemplateModules(bundleDir, bundleName, namespace, bundleOut, apiVersion, capabilities, localModules);
+  const templateErrors = new Map();
+  compileAdditionalTemplateModules(bundleDir, bundleName, namespace, bundleOut, apiVersion, capabilities, localModules, templateErrors);
+  assertImportedTemplatesParse(bundleDir, jsPath, fs.readFileSync(jsPath, "utf8"), templateErrors);
 
   return {
     qualified: `${namespace}:${bundleName}`,
@@ -405,7 +458,7 @@ function compileSiblingModules(bundleDir, bundleName, bundleOut, namespace) {
   });
 }
 
-function compileAdditionalTemplateModules(bundleDir, bundleName, namespace, bundleOut, apiVersion, capabilities, localModules) {
+function compileAdditionalTemplateModules(bundleDir, bundleName, namespace, bundleOut, apiVersion, capabilities, localModules, templateErrors) {
   walkBundleFiles(bundleDir, (sourcePath) => {
     const rel = path.relative(bundleDir, sourcePath);
     if (rel === `${bundleName}.html`) {
@@ -417,6 +470,8 @@ function compileAdditionalTemplateModules(bundleDir, bundleName, namespace, bund
     const templateName = path.basename(rel, ".html");
     const htmlSource = fs.readFileSync(sourcePath, "utf8");
     const htmlResult = transformTemplate(htmlSource, sourcePath, namespace, templateName, apiVersion, capabilities);
+    const moduleError = templateModuleError(htmlResult.code, sourcePath, apiVersion);
+    if (moduleError) templateErrors.set(sourcePath, moduleError);
     writeCompiled(
       path.join(bundleOut, `${rel}.js`),
       rewriteTemplateRelativeImports(htmlResult.code)

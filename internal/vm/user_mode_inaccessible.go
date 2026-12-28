@@ -244,7 +244,7 @@ func (vm *VM) userModeTypeofField(query soql.Query, permissionSetID string) (str
 			return "", "", false
 		}
 		definition := vm.Org.Objects[objectName].Definition
-		field, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), fields[0])
+		field, ok := vm.queryFieldName(definition, fields[0])
 		return objectName, field, ok
 	}
 	return "", "", false
@@ -308,7 +308,7 @@ func (vm *VM) userModeInaccessibleDeniedFields(query soql.Query, permissionSetID
 		selected = query.Fields
 	}
 	for _, field := range selected {
-		name, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), field)
+		name, ok := vm.queryFieldName(definition, field)
 		if !ok {
 			return "", nil, false
 		}
@@ -342,7 +342,7 @@ func (vm *VM) userModeInaccessibleSingleFieldQuery(query soql.Query, permissionS
 		return false
 	}
 	definition := vm.Org.Objects[objectName].Definition
-	name, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), query.Fields[0])
+	name, ok := vm.queryFieldName(definition, query.Fields[0])
 	if !ok {
 		return false
 	}
@@ -381,7 +381,7 @@ func (vm *VM) userModeInaccessibleProjectionQuery(query soql.Query) bool {
 		if strings.ContainsAny(field, ". ()\t\r\n") {
 			return false
 		}
-		name, known := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), field)
+		name, known := vm.queryFieldName(definition, field)
 		if !known || seen[name] {
 			return false
 		}
@@ -432,7 +432,7 @@ func (vm *VM) userModeInaccessibleExpandedIDQuery(query soql.Query) bool {
 		if strings.ContainsAny(field, ". ()\t\r\n") {
 			return false
 		}
-		name, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), field)
+		name, ok := vm.queryFieldName(definition, field)
 		if !ok {
 			return false
 		}
@@ -476,7 +476,7 @@ func (vm *VM) userModeInaccessibleFlatIDQuery(query soql.Query) bool {
 		if strings.ContainsAny(field, ". ()\t\r\n") {
 			return false
 		}
-		name, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), field)
+		name, ok := vm.queryFieldName(definition, field)
 		if !ok || definition.Fields[name].Type != storage.FieldString {
 			return false
 		}

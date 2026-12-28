@@ -274,17 +274,11 @@ func (l *sourceLexer) peek() rune {
 func (l *sourceLexer) advance() rune {
 	r, width := utf8.DecodeRuneInString(l.source[l.offset:])
 	l.offset += width
-	switch r {
-	case '\r':
+	// Source snippets split at LF. CR stays in the displayed column count.
+	if r == '\n' {
 		l.at.line++
 		l.at.column = 1
-		if l.offset < len(l.source) && l.source[l.offset] == '\n' {
-			l.offset++
-		}
-	case '\n':
-		l.at.line++
-		l.at.column = 1
-	default:
+	} else {
 		l.at.column++
 	}
 	return r

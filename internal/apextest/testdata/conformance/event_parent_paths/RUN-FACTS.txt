@@ -1,0 +1,7 @@
+Two Developer scratch orgs returned identical rows.
+2026-12-27T03:49:46Z to 2026-12-27T03:51:22Z
+2026-12-27T03:49:45Z to 2026-12-27T03:51:18Z
+APIs 50.0, 62.0, 67.0 and 68.0. Deletion verified.
+The query uses EventRelation so Salesforce can resolve the first
+parent. The alias, child query, bind map and query locator cases
+compare target fields with common fields. No records were selected.

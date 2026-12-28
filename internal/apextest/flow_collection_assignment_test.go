@@ -67,5 +67,10 @@ func TestFlowEditedApexCollectionFieldAsText(t *testing.T) {
             'Transform', new Map<String,Object>{'seed'=>new List<EchoThing>{x}});
         i.start();
         System.assertEquals('new', i.getVariableValue('edited'));
+        List<EchoThing> result = (List<EchoThing>)i.getVariableValue('result');
+        System.assertEquals('new', result[0].label);
+        System.assert(result[0] !== x);
+        result[0].label = 'after';
+        System.assertEquals('old', x.label);
     `)
 }

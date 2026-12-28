@@ -758,8 +758,11 @@ func buildRuntimePatchTransition(previous, current typesys.Index, digests *types
 
 	include := runtimePatchOwnerSelector(affected)
 	compileStarted := time.Now()
-	changedMethods := compileProjectMethodsWhere(current, include, sources)
-	changedClasses := compileProjectClassesWhere(current, changedMethods, include, sources)
+	// This transition only replaces class owners. It reuses every trigger.
+	classesOnly := current
+	classesOnly.Triggers = nil
+	changedMethods := compileProjectMethodsWhere(classesOnly, include, sources)
+	changedClasses := compileProjectClassesWhere(classesOnly, changedMethods, include, sources)
 	if !runtimePatchCompiledMethodsReferenceSafe(changedMethods) || !runtimePatchCompiledClassesReferenceSafe(changedClasses) {
 		return currentKey, runtimeCacheEntry{}, runtimePatchOutcome{}, false
 	}

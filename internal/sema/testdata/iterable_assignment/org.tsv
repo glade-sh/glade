@@ -1,0 +1,121 @@
+id	api	compiled	outcome
+WriteIterListExact	50.0	true	class deployed
+WriteIterListExact	51.0	true	class deployed
+WriteIterListExact	52.0	true	class deployed
+WriteIterListExact	53.0	true	class deployed
+WriteIterListExact	54.0	true	class deployed
+WriteIterListExact	55.0	true	class deployed
+WriteIterListExact	56.0	true	class deployed
+WriteIterListExact	57.0	true	class deployed
+WriteIterListExact	58.0	true	class deployed
+WriteIterListExact	59.0	true	class deployed
+WriteIterListExact	60.0	true	class deployed
+WriteIterListExact	61.0	true	class deployed
+WriteIterListExact	62.0	true	class deployed
+WriteIterListExact	67.0	true	class deployed
+WriteIterListExact	68.0	true	class deployed
+WriteIterListParent	50.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	51.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	52.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	53.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	54.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	55.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	56.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	57.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	58.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	59.0	false	WriteIterListParent: Illegal assignment from List<WriteIterListParent.Sub> to System.Iterable<WriteIterListParent.Base>
+WriteIterListParent	60.0	true	class deployed
+WriteIterListParent	61.0	true	class deployed
+WriteIterListParent	62.0	true	class deployed
+WriteIterListParent	67.0	true	class deployed
+WriteIterListParent	68.0	true	class deployed
+WriteIterListRecord	50.0	true	class deployed
+WriteIterListRecord	51.0	true	class deployed
+WriteIterListRecord	52.0	true	class deployed
+WriteIterListRecord	53.0	true	class deployed
+WriteIterListRecord	54.0	true	class deployed
+WriteIterListRecord	55.0	true	class deployed
+WriteIterListRecord	56.0	true	class deployed
+WriteIterListRecord	57.0	true	class deployed
+WriteIterListRecord	58.0	true	class deployed
+WriteIterListRecord	59.0	true	class deployed
+WriteIterListRecord	60.0	true	class deployed
+WriteIterListRecord	61.0	true	class deployed
+WriteIterListRecord	62.0	true	class deployed
+WriteIterListRecord	67.0	true	class deployed
+WriteIterListRecord	68.0	true	class deployed
+WriteIterListWide	50.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	51.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	52.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	53.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	54.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	55.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	56.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	57.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	58.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	59.0	false	WriteIterListWide: Illegal assignment from List<Integer> to System.Iterable<Long>
+WriteIterListWide	60.0	true	class deployed
+WriteIterListWide	61.0	true	class deployed
+WriteIterListWide	62.0	true	class deployed
+WriteIterListWide	67.0	true	class deployed
+WriteIterListWide	68.0	true	class deployed
+WriteIterSetExact	50.0	false	WriteIterSetExact: Illegal assignment from Set<Integer> to System.Iterable<Integer>
+WriteIterSetExact	51.0	false	WriteIterSetExact: Illegal assignment from Set<Integer> to System.Iterable<Integer>
+WriteIterSetExact	52.0	false	WriteIterSetExact: Illegal assignment from Set<Integer> to System.Iterable<Integer>
+WriteIterSetExact	53.0	false	WriteIterSetExact: Illegal assignment from Set<Integer> to System.Iterable<Integer>
+WriteIterSetExact	54.0	false	WriteIterSetExact: Illegal assignment from Set<Integer> to System.Iterable<Integer>
+WriteIterSetExact	55.0	false	WriteIterSetExact: Illegal assignment from Set<Integer> to System.Iterable<Integer>
+WriteIterSetExact	56.0	false	WriteIterSetExact: Illegal assignment from Set<Integer> to System.Iterable<Integer>
+WriteIterSetExact	57.0	false	WriteIterSetExact: Illegal assignment from Set<Integer> to System.Iterable<Integer>
+WriteIterSetExact	58.0	true	class deployed
+WriteIterSetExact	59.0	true	class deployed
+WriteIterSetExact	60.0	true	class deployed
+WriteIterSetExact	61.0	true	class deployed
+WriteIterSetExact	62.0	true	class deployed
+WriteIterSetExact	67.0	true	class deployed
+WriteIterSetExact	68.0	true	class deployed
+WriteIterSetParent	50.0	false	WriteIterSetParent: Illegal assignment from Set<WriteIterSetParent.Sub> to System.Iterable<WriteIterSetParent.Base>
+WriteIterSetParent	51.0	false	WriteIterSetParent: Illegal assignment from Set<WriteIterSetParent.Sub> to System.Iterable<WriteIterSetParent.Base>
+WriteIterSetParent	52.0	false	WriteIterSetParent: Illegal assignment from Set<WriteIterSetParent.Sub> to System.Iterable<WriteIterSetParent.Base>
+WriteIterSetParent	53.0	false	WriteIterSetParent: Illegal assignment from Set<WriteIterSetParent.Sub> to System.Iterable<WriteIterSetParent.Base>
+WriteIterSetParent	54.0	false	WriteIterSetParent: Illegal assignment from Set<WriteIterSetParent.Sub> to System.Iterable<WriteIterSetParent.Base>
+WriteIterSetParent	55.0	false	WriteIterSetParent: Illegal assignment from Set<WriteIterSetParent.Sub> to System.Iterable<WriteIterSetParent.Base>
+WriteIterSetParent	56.0	false	WriteIterSetParent: Illegal assignment from Set<WriteIterSetParent.Sub> to System.Iterable<WriteIterSetParent.Base>
+WriteIterSetParent	57.0	false	WriteIterSetParent: Illegal assignment from Set<WriteIterSetParent.Sub> to System.Iterable<WriteIterSetParent.Base>
+WriteIterSetParent	58.0	true	class deployed
+WriteIterSetParent	59.0	true	class deployed
+WriteIterSetParent	60.0	true	class deployed
+WriteIterSetParent	61.0	true	class deployed
+WriteIterSetParent	62.0	true	class deployed
+WriteIterSetParent	67.0	true	class deployed
+WriteIterSetParent	68.0	true	class deployed
+WriteIterSetRecord	50.0	false	WriteIterSetRecord: Illegal assignment from Set<Account> to System.Iterable<SObject>
+WriteIterSetRecord	51.0	false	WriteIterSetRecord: Illegal assignment from Set<Account> to System.Iterable<SObject>
+WriteIterSetRecord	52.0	false	WriteIterSetRecord: Illegal assignment from Set<Account> to System.Iterable<SObject>
+WriteIterSetRecord	53.0	false	WriteIterSetRecord: Illegal assignment from Set<Account> to System.Iterable<SObject>
+WriteIterSetRecord	54.0	false	WriteIterSetRecord: Illegal assignment from Set<Account> to System.Iterable<SObject>
+WriteIterSetRecord	55.0	false	WriteIterSetRecord: Illegal assignment from Set<Account> to System.Iterable<SObject>
+WriteIterSetRecord	56.0	false	WriteIterSetRecord: Illegal assignment from Set<Account> to System.Iterable<SObject>
+WriteIterSetRecord	57.0	false	WriteIterSetRecord: Illegal assignment from Set<Account> to System.Iterable<SObject>
+WriteIterSetRecord	58.0	true	class deployed
+WriteIterSetRecord	59.0	true	class deployed
+WriteIterSetRecord	60.0	true	class deployed
+WriteIterSetRecord	61.0	true	class deployed
+WriteIterSetRecord	62.0	true	class deployed
+WriteIterSetRecord	67.0	true	class deployed
+WriteIterSetRecord	68.0	true	class deployed
+WriteIterSetWide	50.0	false	WriteIterSetWide: Illegal assignment from Set<Integer> to System.Iterable<Long>
+WriteIterSetWide	51.0	false	WriteIterSetWide: Illegal assignment from Set<Integer> to System.Iterable<Long>
+WriteIterSetWide	52.0	false	WriteIterSetWide: Illegal assignment from Set<Integer> to System.Iterable<Long>
+WriteIterSetWide	53.0	false	WriteIterSetWide: Illegal assignment from Set<Integer> to System.Iterable<Long>
+WriteIterSetWide	54.0	false	WriteIterSetWide: Illegal assignment from Set<Integer> to System.Iterable<Long>
+WriteIterSetWide	55.0	false	WriteIterSetWide: Illegal assignment from Set<Integer> to System.Iterable<Long>
+WriteIterSetWide	56.0	false	WriteIterSetWide: Illegal assignment from Set<Integer> to System.Iterable<Long>
+WriteIterSetWide	57.0	false	WriteIterSetWide: Illegal assignment from Set<Integer> to System.Iterable<Long>
+WriteIterSetWide	58.0	true	class deployed
+WriteIterSetWide	59.0	true	class deployed
+WriteIterSetWide	60.0	true	class deployed
+WriteIterSetWide	61.0	true	class deployed
+WriteIterSetWide	62.0	true	class deployed
+WriteIterSetWide	67.0	true	class deployed
+WriteIterSetWide	68.0	true	class deployed

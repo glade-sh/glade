@@ -90,8 +90,7 @@ func (e *Engine) BeginSummaryHold(op string, records []storage.Record) {
 		below := held[i].relation
 		parents := e.Org.Objects[below.parentObject]
 		for _, relation := range e.summaryRelationsForChild(below.parentObject) {
-			_, summarized := splitSummaryQualifiedField(relation.field.SummarizedField)
-			if summarized, ok := storage.ResolveFieldName(parents.Definition, e.Org.Namespace, summarized); !ok || !strings.EqualFold(summarized, below.parentField) {
+			if !slices.Contains(relation.inputs, below.parentField) {
 				continue
 			}
 			if slices.ContainsFunc(held, func(h heldSummaryRelation) bool {
@@ -186,6 +185,7 @@ func (e *Engine) ResumeSummaryHold() {
 type SummaryLanding struct {
 	engine *Engine
 	hold   *storage.SummaryHold
+	later  map[string]storage.Value
 	names  map[string][]string
 	// fields names the roll-ups that the statement can change, nil if it had no
 	// hold.
@@ -290,7 +290,7 @@ func (e *Engine) OwnSummaryUpdates(updates []SummaryUpdate) []SummaryUpdate {
 			if ok && !slices.ContainsFunc(all, func(update SummaryUpdate) bool {
 				return update.Object == relation.parentObject && update.After.ID == stored.ID
 			}) {
-				all = append(all, SummaryUpdate{Object: relation.parentObject, Before: stored.Clone(), After: stored.Clone()})
+				all = append(all, SummaryUpdate{Object: relation.parentObject, Before: stored.Clone(), After: stored.Clone(), from: below.from})
 			}
 		}
 	}
@@ -311,14 +311,22 @@ func (e *Engine) OwnSummaryUpdates(updates []SummaryUpdate) []SummaryUpdate {
 				if relation.parentObject != update.Object || !storage.IDsEqual(idFromStorageValue(below.After.Fields[relation.fkFieldName]), update.After.ID) || e.summaryBusy(summaryHoldKey(below.Object, below.After.ID, ""), len(e.Org.SummaryHolds)-1) {
 					continue
 				}
-				_, name := splitSummaryQualifiedField(relation.field.SummarizedField)
-				if resolved, ok := storage.ResolveFieldName(e.Org.Objects[below.Object].Definition, e.Org.Namespace, name); ok && changed(below, resolved) && e.summaryIncludesChange(relation, below.Object, below.Before, below.After) {
+				if slices.ContainsFunc(relation.inputs, func(name string) bool { return changed(below, name) }) &&
+					e.summaryIncludesChange(relation, below.Object, below.Before, below.After) {
 					return false
 				}
 			}
 		}
 		return true
 	})
+}
+
+// A pending field belongs to an existing update, even when its value
+// until the next phase is null. NATIVE rollup_unchanged/org.tsv N_rows.
+func (l *SummaryLanding) pending(key string) bool {
+	_, here := l.hold.Values[key]
+	_, later := l.later[key]
+	return here || later
 }
 
 // Start marks the rows of a group as busy: their after triggers run. What a
@@ -349,8 +357,7 @@ func (l *SummaryLanding) Start(group []SummaryUpdate) {
 		}
 	}
 	for _, relation := range e.summaryRelationsForChild(group[0].Object) {
-		_, field := splitSummaryQualifiedField(relation.field.SummarizedField)
-		if field, ok := storage.ResolveFieldName(definition, e.Org.Namespace, field); !ok || definition.Fields[field].Type != storage.FieldSummary || relation.field.Type != storage.FieldSummary {
+		if !relation.readsSummary(definition) {
 			continue
 		}
 		parents := e.Org.Objects[relation.parentObject].Records
@@ -358,7 +365,7 @@ func (l *SummaryLanding) Start(group []SummaryUpdate) {
 			row := summaryHoldKey(relation.parentObject, id, "")
 			key := row + strings.ToLower(relation.parentField)
 			_, stored, ok := storage.LookupRecordByID(parents, id)
-			if _, pending := l.hold.Values[key]; pending || !ok {
+			if !ok || l.pending(key) {
 				continue
 			}
 			l.hold.Values[key] = e.outerHeldValue(key, e.storedSummaryValue(stored, relation.parentField, relation.field))
@@ -366,6 +373,12 @@ func (l *SummaryLanding) Start(group []SummaryUpdate) {
 			l.extra = append(l.extra, summaryLandingExtra{object: relation.parentObject, id: id, row: row, name: relation.parentField})
 		}
 	}
+}
+
+func (r summaryRelation) readsSummary(definition storage.ObjectDefinition) bool {
+	return r.field.Type == storage.FieldSummary && slices.ContainsFunc(r.inputs, func(name string) bool {
+		return definition.Fields[name].Type == storage.FieldSummary
+	})
 }
 
 // BusySummaryRows starts a landing for rows that an ordinary update is about to
@@ -377,9 +390,7 @@ func (l *SummaryLanding) Start(group []SummaryUpdate) {
 func (e *Engine) BusySummaryRows(objectName string, records []storage.Record) *SummaryLanding {
 	definition := e.Org.Objects[objectName].Definition
 	if !slices.ContainsFunc(e.summaryRelationsForChild(objectName), func(relation summaryRelation) bool {
-		_, name := splitSummaryQualifiedField(relation.field.SummarizedField)
-		name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, name)
-		return ok && definition.Fields[name].Type == storage.FieldSummary && relation.field.Type == storage.FieldSummary
+		return relation.readsSummary(definition)
 	}) {
 		return nil
 	}
@@ -412,8 +423,7 @@ func (l *SummaryLanding) Idle(update SummaryUpdate) bool {
 			if !ok || relation.parentObject != update.Object || !storage.IDsEqual(idFromStorageValue(stored.Fields[relation.fkFieldName]), update.After.ID) {
 				continue
 			}
-			_, name := splitSummaryQualifiedField(relation.field.SummarizedField)
-			if resolved, ok := storage.ResolveFieldName(definition, e.Org.Namespace, name); !ok || resolved != change.Field {
+			if !slices.Contains(relation.inputs, change.Field) {
 				continue
 			}
 			over = true
@@ -426,6 +436,54 @@ func (l *SummaryLanding) Idle(update SummaryUpdate) bool {
 		}
 	}
 	return over
+}
+
+// ParentEdits carries before-save edits to the next parent. Its old totals
+// remain visible until its own turn, even if it was already in the queue.
+func (l *SummaryLanding) ParentEdits(group []SummaryUpdate) {
+	if len(group) == 0 {
+		return
+	}
+	e, object := l.engine, group[0].Object
+	if len(e.summaryRelationsForChild(object)) == 0 {
+		return
+	}
+	var rows []storage.Record
+	state := e.Org.Objects[object]
+	for _, update := range group {
+		_, stored, ok := storage.LookupRecordByID(state.Records, update.After.ID)
+		if !ok || stored.System.IsDeleted {
+			continue
+		}
+		for name, field := range state.Definition.Fields {
+			if field.Type == storage.FieldSummary || field.Type == storage.FieldCalculated || field.Formula != "" {
+				continue
+			}
+			if !storage.ValuesEqual(update.After.Fields[name], stored.Fields[name]) {
+				rows = append(rows, update.After, stored)
+				break
+			}
+		}
+	}
+	if len(rows) == 0 {
+		return
+	}
+	// Use a separate queue. A grouped upsert may still have other rows pending.
+	edits := Engine{Org: e.Org, SummaryByChild: e.SummaryByChild, IsolationJournal: e.IsolationJournal}
+	edits.recalculateSummaryFieldsForChildren(object, rows...)
+	for _, update := range edits.TakeSummaryUpdates() {
+		row := summaryHoldKey(update.Object, update.After.ID, "")
+		for _, name := range update.changed {
+			key := row + strings.ToLower(name)
+			if l.pending(key) {
+				continue
+			}
+			field := e.Org.Objects[update.Object].Definition.Fields[name]
+			l.hold.Values[key] = e.outerHeldValue(key, e.storedSummaryValue(update.Before, name, field))
+			l.hold.AddField(update.Object, name)
+			l.extra = append(l.extra, summaryLandingExtra{object: update.Object, id: update.After.ID, row: row, name: name})
+		}
+	}
 }
 
 // Finish ends Start. It returns the parents over the rows that nested
@@ -689,7 +747,7 @@ func (e *Engine) landSummariesAbove() {
 		for id := range held.parentIDs {
 			key := summaryHoldKey(relation.parentObject, id, relation.parentField)
 			value, good := e.summaryHold.Values[key]
-			good = good && strings.EqualFold(strings.TrimSpace(relation.field.SummaryOperation), "sum")
+			good = good && len(relation.field.SummaryFilterItems) == 0 && strings.EqualFold(strings.TrimSpace(relation.field.SummaryOperation), "sum")
 			for _, belowKey := range e.summaryKeysBelow(held, id) {
 				if e.summaryHold.Dropped[belowKey] {
 					good = false
@@ -773,6 +831,10 @@ type heldSummaryRelation struct {
 	below int
 }
 
+type summaryContribution struct {
+	row, total string
+}
+
 // outerHeldValue is the value an enclosing statement's hold keeps for the key,
 // else the live value.
 func (e *Engine) outerHeldValue(key string, live storage.Value) storage.Value {
@@ -846,6 +908,8 @@ func (e *Engine) carrySummaryDeltaOut() {
 					// It adds what landed in the rows below. The change of a busy
 					// row lands when its triggers are through.
 					next, good = current, true
+					// A filter changes membership, not the amount being summed.
+					filtered := len(held.relation.field.SummaryFilterItems) > 0
 					for _, belowKey := range e.summaryKeysBelow(held, id) {
 						change, known := changes[belowKey]
 						if !known {
@@ -858,8 +922,17 @@ func (e *Engine) carrySummaryDeltaOut() {
 							waits = true
 							continue
 						}
-						if good {
+						if filtered {
+							next, good = addSummaryDelta(current, before, now[id])
+						} else if good {
 							next, good = addSummaryDelta(next, change.Before, change.After)
+							if good && !extreme {
+								if e.summaryCarried == nil {
+									e.summaryCarried = make(map[summaryContribution]storage.SummaryChange)
+								}
+								row := belowKey[:strings.LastIndexByte(belowKey, 0)+1]
+								e.summaryCarried[summaryContribution{row, key}] = change
+							}
 						}
 					}
 				}
@@ -998,6 +1071,7 @@ func (e *Engine) heldSummary(parent storage.Record, field storage.Field) (storag
 type summaryRowChange struct {
 	before, after *storage.Record
 	undeleted     bool
+	writes        int // Parent fields written for this one before/after pair.
 }
 
 // summaryCause is a row that asks for the update of its parent.
@@ -1072,20 +1146,26 @@ func (c *summaryRowChange) touches(e *Engine, childObject string, relation summa
 // rollUp recalculates the roll-ups over a row that a statement changed. A row that
 // is new has no before record, a row that goes no after record. A row of an object
 // without a roll-up over it costs no allocation.
-func (e *Engine) rollUp(childObjectName string, before, after storage.Record, undeleted bool) {
+// The save and cascade paths already have the canonical table name.
+func (e *Engine) rollUp(canonicalChild string, before, after storage.Record, undeleted bool) {
 	if e == nil || e.Org == nil {
 		return
 	}
-	canonicalChild, ok := storage.ResolveObjectName(*e.Org, childObjectName)
-	if !ok {
-		canonicalChild = childObjectName
+	if b := e.summaryBatch; b != nil && canonicalChild != b.child {
+		e.flushSummaryBatch()
+		e.summaryBatch = nil
 	}
 	if len(e.summaryRelationsForChild(canonicalChild)) == 0 {
 		return
 	}
+	// A total of a total belongs to the same phase as its source.
+	if e.summarySource == "" && (undeleted || after.ID == "" && before.ID != "") {
+		e.summarySource = canonicalChild
+		defer func() { e.summarySource = "" }()
+	}
 	given := func(row storage.Record) bool { return row.ID != "" || len(row.Fields) > 0 }
 	was, is := before, after // Only these copies move to the heap.
-	change := summaryRowChange{undeleted: undeleted}
+	change := summaryRowChange{undeleted: undeleted, writes: 1}
 	rows := make([]storage.Record, 0, 2)
 	if given(was) {
 		change.before, rows = &was, append(rows, was)
@@ -1139,7 +1219,7 @@ func (e *Engine) recalculateSummaries(childObjectName string, changes []summaryR
 		}
 		parentIDs := summaryParentIDs(childRecords, relation.fkFieldName)
 		parentIDs = canonicalSummaryParentIDs(parentObject.Records, parentIDs)
-		summaryValues, ok := e.evaluateSummaryFieldBatch(relation, parentIDs)
+		summaryValues, ok := e.changedSummaryValues(relation, parentIDs, changes)
 		if !ok {
 			continue
 		}
@@ -1147,6 +1227,12 @@ func (e *Engine) recalculateSummaries(childObjectName string, changes []summaryR
 			storedParentID, parentRecord, ok := storage.LookupRecordByID(parentObject.Records, parentID)
 			if !ok || parentRecord.System.IsDeleted {
 				continue
+			}
+			b := e.summaryBatch
+			key := summaryRowKey{parentObjectName, storedParentID}
+			staging := b != nil && b.pending != nil
+			if staging {
+				parentRecord = b.overlay(key, parentRecord)
 			}
 			value := summaryValues[parentID]
 			oldValue, ok := parentRecord.Fields[relation.parentField]
@@ -1157,7 +1243,8 @@ func (e *Engine) recalculateSummaries(childObjectName string, changes []summaryR
 			if len(changes) == 1 && relation.field.Type == storage.FieldSummary {
 				cause = &changes[0]
 			}
-			touched := cause.touches(e, canonicalChild, relation, parentID, oldValue)
+			equal := storageValuesEqual(relation.field, oldValue, value)
+			touched := (equal || oldValue.Kind == storage.ValueNull) && cause.touches(e, canonicalChild, relation, parentID, oldValue)
 			if grouped != nil {
 				for _, row := range grouped[storage.IDIdentityKey(parentID)] {
 					if row.touches(e, canonicalChild, relation, parentID, oldValue) {
@@ -1165,15 +1252,17 @@ func (e *Engine) recalculateSummaries(childObjectName string, changes []summaryR
 					}
 				}
 			}
-			if storageValuesEqual(relation.field, oldValue, value) {
+			if equal {
 				if touched {
 					e.recordSummaryUpdate(parentObjectName, parentRecord, parentRecord, canonicalChild, cause, "")
 				}
 				continue
 			}
-			if _, cloned := storage.EnsureMutableObjectRecords(e.Org, parentObjectName); cloned {
-				parentObject = e.Org.Objects[parentObjectName]
-				storedParentID, parentRecord, _ = storage.LookupRecordByID(parentObject.Records, parentID)
+			if !staging {
+				if _, cloned := storage.EnsureMutableObjectRecords(e.Org, parentObjectName); cloned {
+					parentObject = e.Org.Objects[parentObjectName]
+					storedParentID, parentRecord, _ = storage.LookupRecordByID(parentObject.Records, parentID)
+				}
 			}
 			beforeParent := parentRecord.Clone()
 			// A first child without an amount leaves an empty SUM at 0. The parent
@@ -1183,8 +1272,11 @@ func (e *Engine) recalculateSummaries(childObjectName string, changes []summaryR
 				parentRecord.Fields = make(map[string]storage.Value)
 			}
 			parentRecord.Fields[relation.parentField] = value
-			e.applyQuoteDerivedFields(&parentRecord)
-			parentObject.PutRecord(storedParentID, parentRecord)
+			if staging {
+				b.stage(key, relation.parentField, value)
+			} else {
+				e.storeSummaryParent(&parentObject, storedParentID, &parentRecord)
+			}
 			if first {
 				if e.IsolationJournal != nil {
 					e.IsolationJournal.RecordUpdate(parentObjectName, storedParentID, beforeParent)
@@ -1202,22 +1294,32 @@ func (e *Engine) recalculateSummaries(childObjectName string, changes []summaryR
 			if name := strings.ToLower(parentObjectName); !slices.Contains(e.summaryChanged[name], relation.parentField) {
 				e.summaryChanged[name] = append(e.summaryChanged[name], relation.parentField)
 			}
+			changed = true
+			if len(e.summaryRelationsForChild(parentObjectName)) == 0 {
+				continue
+			}
 			if positions == nil {
 				positions = make(map[storage.ID]int, len(parentIDs))
 			}
 			if known, ok := positions[parentRecord.ID]; ok {
 				updatedParents[known].after = &parentRecord
+				updatedParents[known].writes++
 			} else {
 				positions[parentRecord.ID] = len(updatedParents)
-				updatedParents = append(updatedParents, summaryRowChange{before: &beforeParent, after: &parentRecord})
+				updatedParents = append(updatedParents, summaryRowChange{before: &beforeParent, after: &parentRecord, writes: 1})
 			}
-			changed = true
 		}
-		if changed {
+		if changed && (e.summaryBatch == nil || e.summaryBatch.pending == nil) {
 			e.Org.Objects[parentObjectName] = parentObject
 		}
 	}
 	e.recalculateSummariesAbove(canonicalChild, relations[len(relations)-1].parentObject, updatedParents)
+}
+
+// A roll-up refreshes derived amounts without running a parent DML update.
+func (e *Engine) storeSummaryParent(table *storage.ObjectState, id storage.ID, row *storage.Record) {
+	e.applyQuoteDerivedFields(row)
+	table.PutRecord(id, *row)
 }
 
 func (e *Engine) recalculateSummariesAbove(childObject, parentObject string, parents []summaryRowChange) {
@@ -1298,6 +1400,26 @@ func (e *Engine) emptySummaries(objectName string, id storage.ID) {
 	}
 }
 
+// ShowRestoredMaster gives the after undelete trigger its row before the
+// restored children update it. The stored totals are already current.
+// NATIVE summary_first_child/org.tsv undeleteA.
+func (e *Engine) ShowRestoredMaster(row *storage.Record) {
+	if len(e.summaryUpdates) == 0 {
+		return
+	}
+	key := strings.ToLower(row.Object) + "\x00" + strings.ToLower(string(row.ID))
+	update, ok := e.summaryUpdates[key]
+	if !ok {
+		return
+	}
+	for _, name := range update.changed {
+		field := e.Org.Objects[update.Object].Definition.Fields[name]
+		if field.Type == storage.FieldSummary {
+			row.Fields[name] = e.storedSummaryValue(update.Before, name, field)
+		}
+	}
+}
+
 // relationshipOrder is 0 for the first master-detail field of an object, 1 for
 // the second, and 2 for any other field.
 func relationshipOrder(definition storage.ObjectDefinition, field string) int {
@@ -1311,16 +1433,48 @@ func relationshipOrder(definition storage.ObjectDefinition, field string) int {
 // Index summary fields once for that generation, rather than scanning every
 // scalar field again for each distinct child object. Unstamped host orgs remain
 // mutable and retain the full scan on each uncached child lookup.
-func (c *SummaryRelationCache) summaryCandidates(org *storage.OrgState) []summaryRelation {
-	collect := func() []summaryRelation {
+func (c *SummaryRelationCache) summaryCandidates(org *storage.OrgState) map[string][]summaryRelation {
+	collect := func() map[string][]summaryRelation {
 		summaryCandidateBuilds.Add(1)
-		var fields []summaryRelation
+		fields := make(map[string][]summaryRelation)
+		add := func(parent, name string, field storage.Field) {
+			child, key := splitSummaryQualifiedField(field.SummaryForeignKey)
+			if child == "" || key == "" {
+				return
+			}
+			if canonical, ok := storage.ResolveObjectName(*org, child); ok {
+				child = canonical
+			}
+			index := strings.ToLower(child)
+			fields[index] = append(fields[index], summaryRelation{parentObject: parent, parentField: name, field: field, fkFieldName: key})
+		}
 		for parentName, parent := range org.Objects {
 			for fieldName, field := range parent.Definition.Fields {
 				if field.Type == storage.FieldSummary {
-					fields = append(fields, summaryRelation{parentObject: parentName, parentField: fieldName, field: field})
+					add(parentName, fieldName, field)
 				}
 			}
+		}
+		// System totals participate without changing public field descriptions.
+		for _, total := range []struct{ parent, name, key, amount string }{
+			{"DuplicateRecordSet", "RecordCount", "DuplicateRecordItem.DuplicateRecordSetId", ""},
+			{"WorkOrder", "LineItemCount", "WorkOrderLineItem.WorkOrderId", ""},
+			{"Order", "TotalAmount", "OrderItem.OrderId", "OrderItem.TotalPrice"},
+			{"Opportunity", "Amount", "OpportunityLineItem.OpportunityId", "OpportunityLineItem.TotalPrice"},
+			{"Quote", "Subtotal", "QuoteLineItem.QuoteId", "QuoteLineItem.Subtotal"},
+			{"Quote", "TotalPrice", "QuoteLineItem.QuoteId", "QuoteLineItem.TotalPrice"},
+			{"Quote", "LineItemCount", "QuoteLineItem.QuoteId", ""},
+		} {
+			field, ok := org.Objects[total.parent].Definition.Fields[total.name]
+			if !ok || field.Type == storage.FieldSummary {
+				continue
+			}
+			field.SummaryOperation = "count"
+			if total.amount != "" {
+				field.SummaryOperation = "sum"
+			}
+			field.SummaryForeignKey, field.SummarizedField = total.key, total.amount
+			add(total.parent, total.name, field)
 		}
 		return fields
 	}
@@ -1329,6 +1483,19 @@ func (c *SummaryRelationCache) summaryCandidates(org *storage.OrgState) []summar
 	}
 	c.candidatesOnce.Do(func() { c.candidates = collect() })
 	return c.candidates
+}
+
+// SummaryChildren returns the checkpoint keys of the same relations used
+// for calculation. An incomplete schema still warrants a checkpoint.
+func (e *Engine) SummaryChildren() map[string]bool {
+	if e.SummaryByChild == nil {
+		e.SummaryByChild = NewSummaryRelationCache()
+	}
+	index := make(map[string]bool)
+	for child := range e.SummaryByChild.summaryCandidates(e.Org) {
+		index[child] = true
+	}
+	return index
 }
 
 func (e *Engine) summaryRelationsForChild(childObjectName string) []summaryRelation {
@@ -1341,103 +1508,44 @@ func (e *Engine) summaryRelationsForChild(childObjectName string) []summaryRelat
 	if relations, ok := e.SummaryByChild.load(childObjectName); ok {
 		return relations
 	}
-	relations := make([]summaryRelation, 0)
-	for _, candidate := range e.SummaryByChild.summaryCandidates(e.Org) {
-		parentObjectName, parentFieldName, field := candidate.parentObject, candidate.parentField, candidate.field
-		operation := strings.ToLower(strings.TrimSpace(field.SummaryOperation))
-		summaryChild, _ := splitSummaryQualifiedField(field.SummarizedField)
-		fkChild, fkField := splitSummaryQualifiedField(field.SummaryForeignKey)
-		if summaryChild == "" && operation == "count" {
-			summaryChild = fkChild
-		}
-		if summaryChild == "" || fkChild == "" || fkField == "" || !strings.EqualFold(summaryChild, fkChild) {
-			continue
-		}
-		resolvedSummaryChild, ok := storage.ResolveObjectName(*e.Org, summaryChild)
-		if !ok {
-			resolvedSummaryChild = summaryChild
-		}
-		if !strings.EqualFold(resolvedSummaryChild, childObjectName) {
-			continue
-		}
-		childObject := e.Org.Objects[resolvedSummaryChild]
-		fkFieldName, ok := storage.ResolveFieldName(childObject.Definition, e.Org.Namespace, fkField)
-		if !ok {
-			continue
-		}
-		relations = append(relations, summaryRelation{
-			parentObject: parentObjectName,
-			parentField:  parentFieldName,
-			field:        field,
-			fkFieldName:  fkFieldName,
-		})
-	}
-	// The first master's object lands before the second's.
-	//
-	// NATIVE two_parent_rollup/org.tsv plainSave and plainRev, @IsTest at 50.0, 62.0, 67.0 and 68.0
 	child := e.Org.Objects[childObjectName].Definition
+	var relations, builtins []summaryRelation
+	for _, relation := range e.SummaryByChild.summaryCandidates(e.Org)[strings.ToLower(childObjectName)] {
+		field := relation.field
+		summaryChild, amount := splitSummaryQualifiedField(field.SummarizedField)
+		if field.Type == storage.FieldSummary {
+			fkChild, _ := splitSummaryQualifiedField(field.SummaryForeignKey)
+			if summaryChild == "" && strings.EqualFold(strings.TrimSpace(field.SummaryOperation), "count") {
+				summaryChild = fkChild
+			}
+			key, ok := storage.ResolveFieldName(child, e.Org.Namespace, relation.fkFieldName)
+			if !ok || !strings.EqualFold(summaryChild, fkChild) {
+				continue
+			}
+			relation.fkFieldName = key
+		}
+		addInput := func(name string) {
+			if resolved, ok := storage.ResolveFieldName(child, e.Org.Namespace, name); ok && !slices.Contains(relation.inputs, resolved) {
+				relation.inputs = append(relation.inputs, resolved)
+			}
+		}
+		addInput(amount)
+		for _, filter := range field.SummaryFilterItems {
+			_, name := splitSummaryQualifiedField(filter.Field)
+			addInput(name)
+		}
+		if field.Type == storage.FieldSummary {
+			relations = append(relations, relation)
+		} else {
+			builtins = append(builtins, relation)
+		}
+	}
+	// NATIVE two_parent_rollup/org.tsv plainSave and plainRev. The first
+	// master's object lands before the second's.
 	slices.SortFunc(relations, func(a, b summaryRelation) int {
 		return cmp.Or(cmp.Compare(relationshipOrder(child, a.fkFieldName), relationshipOrder(child, b.fkFieldName)), cmp.Compare(a.parentObject, b.parentObject), cmp.Compare(a.parentField, b.parentField))
 	})
-	// DuplicateRecordSet.RecordCount is a system-maintained count of manually
-	// persisted items. Reuse the rollup pipeline, including deletion and rollback.
-	if strings.EqualFold(childObjectName, "DuplicateRecordItem") {
-		parent, parentOK := e.Org.Objects["DuplicateRecordSet"]
-		field, fieldOK := parent.Definition.Fields["RecordCount"]
-		if parentOK && fieldOK && field.Type != storage.FieldSummary {
-			field.SummaryOperation = "count"
-			field.SummaryForeignKey = "DuplicateRecordItem.DuplicateRecordSetId"
-			relations = append(relations, summaryRelation{parentObject: "DuplicateRecordSet", parentField: "RecordCount", field: field, fkFieldName: "DuplicateRecordSetId"})
-		}
-	}
-	if strings.EqualFold(childObjectName, "WorkOrderLineItem") {
-		parent, parentOK := e.Org.Objects["WorkOrder"]
-		field, fieldOK := parent.Definition.Fields["LineItemCount"]
-		if parentOK && fieldOK && field.Type != storage.FieldSummary {
-			field.SummaryOperation = "count"
-			field.SummaryForeignKey = "WorkOrderLineItem.WorkOrderId"
-			relations = append(relations, summaryRelation{parentObject: "WorkOrder", parentField: "LineItemCount", field: field, fkFieldName: "WorkOrderId"})
-		}
-	}
-	// Order totals use the same child-mutation, deletion and rollback path
-	// as declared rollups without changing the public describe field shape.
-	if strings.EqualFold(childObjectName, "OrderItem") {
-		parent, parentOK := e.Org.Objects["Order"]
-		field, fieldOK := parent.Definition.Fields["TotalAmount"]
-		if parentOK && fieldOK && field.Type != storage.FieldSummary {
-			field.SummaryOperation = "sum"
-			field.SummaryForeignKey = "OrderItem.OrderId"
-			field.SummarizedField = "OrderItem.TotalPrice"
-			relations = append(relations, summaryRelation{parentObject: "Order", parentField: "TotalAmount", field: field, fkFieldName: "OrderId"})
-		}
-	}
-	if strings.EqualFold(childObjectName, "OpportunityLineItem") {
-		parent, parentOK := e.Org.Objects["Opportunity"]
-		field, fieldOK := parent.Definition.Fields["Amount"]
-		if parentOK && fieldOK && field.Type != storage.FieldSummary {
-			field.SummaryOperation = "sum"
-			field.SummaryForeignKey = "OpportunityLineItem.OpportunityId"
-			field.SummarizedField = "OpportunityLineItem.TotalPrice"
-			relations = append(relations, summaryRelation{parentObject: "Opportunity", parentField: "Amount", field: field, fkFieldName: "OpportunityId"})
-		}
-	}
-	if strings.EqualFold(childObjectName, "QuoteLineItem") {
-		parent, parentOK := e.Org.Objects["Quote"]
-		for _, rollup := range []struct{ field, operation, summarized string }{
-			{"Subtotal", "sum", "QuoteLineItem.Subtotal"},
-			{"TotalPrice", "sum", "QuoteLineItem.TotalPrice"},
-			{"LineItemCount", "count", ""},
-		} {
-			field, fieldOK := parent.Definition.Fields[rollup.field]
-			if !parentOK || !fieldOK || field.Type == storage.FieldSummary {
-				continue
-			}
-			field.SummaryOperation = rollup.operation
-			field.SummaryForeignKey = "QuoteLineItem.QuoteId"
-			field.SummarizedField = rollup.summarized
-			relations = append(relations, summaryRelation{parentObject: "Quote", parentField: rollup.field, field: field, fkFieldName: "QuoteId"})
-		}
-	}
+	relations = append(relations, builtins...)
 	e.SummaryByChild.store(childObjectName, relations)
 	return relations
 }
@@ -1446,87 +1554,15 @@ func (e *Engine) evaluateSummaryFieldBatch(relation summaryRelation, parentIDs m
 	if e == nil || e.Org == nil || len(parentIDs) == 0 {
 		return nil, false
 	}
-	childObject, childField := splitSummaryQualifiedField(relation.field.SummarizedField)
-	fkObject, fkField := splitSummaryQualifiedField(relation.field.SummaryForeignKey)
-	operation := strings.ToLower(strings.TrimSpace(relation.field.SummaryOperation))
-	if childObject == "" && operation == "count" {
-		childObject = fkObject
-	}
-	if childObject == "" || fkObject == "" || fkField == "" || !strings.EqualFold(childObject, fkObject) {
-		return nil, false
-	}
-	canonicalChild, ok := storage.ResolveObjectName(*e.Org, childObject)
+	calc, ok := e.summaryCalculation(relation)
 	if !ok {
 		return nil, false
 	}
-	childState := e.Org.Objects[canonicalChild]
-	childFieldName := ""
-	if childField != "" {
-		childFieldName, ok = storage.ResolveFieldName(childState.Definition, e.Org.Namespace, childField)
-		if !ok {
-			return nil, false
-		}
-	}
-	fkFieldName, ok := storage.ResolveFieldName(childState.Definition, e.Org.Namespace, fkField)
-	if !ok {
-		return nil, false
-	}
-	if relation.fkFieldName != "" {
-		fkFieldName = relation.fkFieldName
-	}
+	return calc.evaluate(e, parentIDs, nil)
+}
 
-	amount := newSummaryAmount(e.Org, childState.Definition, childFieldName)
-	acc := make(map[storage.ID]summaryAccumulator, len(parentIDs))
-	for parentID := range parentIDs {
-		acc[parentID] = summaryAccumulator{}
-	}
-	filters := newSummaryFilters(e.Org, childState.Definition, relation.field.SummaryFilterItems)
-	if e.summaryScan != nil {
-		e.summaryScan(canonicalChild, len(childState.Records))
-	}
-	for _, child := range childState.Records {
-		if child.System.IsDeleted {
-			continue
-		}
-		parentID := idFromStorageValue(child.Fields[fkFieldName])
-		if parentState, ok := e.Org.Objects[relation.parentObject]; ok {
-			if storedParentID, _, ok := storage.LookupRecordByID(parentState.Records, parentID); ok {
-				parentID = storedParentID
-			}
-		}
-		if parentID == "" || !parentIDs[parentID] {
-			continue
-		}
-		if !filters.match(child) {
-			continue
-		}
-		if operation == "count" && childFieldName == "" {
-			current := acc[parentID]
-			current.count++
-			acc[parentID] = current
-			continue
-		}
-		value, ok := amount.of(child)
-		if !ok {
-			continue
-		}
-		current := acc[parentID]
-		if !current.add(operation, value) {
-			continue
-		}
-		acc[parentID] = current
-	}
-
-	values := make(map[storage.ID]storage.Value, len(parentIDs))
-	scale := summaryScale(operation, relation.field, childState.Definition, childFieldName)
-	for parentID := range parentIDs {
-		value, ok := acc[parentID].value(operation)
-		if !ok {
-			return nil, false
-		}
-		values[parentID] = summaryValueAtScale(value, scale)
-	}
-	return values, true
+func summaryUpdateKey(object string, id storage.ID) string {
+	return strings.ToLower(object) + "\x00" + strings.ToLower(string(id))
 }
 
 func (e *Engine) recordSummaryUpdate(objectName string, before, after storage.Record, child string, cause *summaryRowChange, changed string) {
@@ -1536,7 +1572,7 @@ func (e *Engine) recordSummaryUpdate(objectName string, before, after storage.Re
 	if e.IsolationJournal != nil {
 		e.IsolationJournal.RecordUpdate(objectName, after.ID, before)
 	}
-	key := strings.ToLower(objectName) + "\x00" + strings.ToLower(string(after.ID))
+	key := summaryUpdateKey(objectName, after.ID)
 	if e.summaryUpdates == nil {
 		e.summaryUpdates = make(map[string]SummaryUpdate)
 	}
@@ -1546,6 +1582,9 @@ func (e *Engine) recordSummaryUpdate(objectName string, before, after storage.Re
 		update = SummaryUpdate{Object: objectName, Before: before.Clone()}
 	}
 	update.After = after.Clone()
+	if e.summarySource != "" && !slices.Contains(update.from, e.summarySource) {
+		update.from = append(slices.Clip(update.from), e.summarySource)
+	}
 	if changed != "" && !slices.Contains(update.changed, changed) {
 		update.changed = append(slices.Clip(update.changed), changed)
 	}
@@ -1618,13 +1657,7 @@ func canonicalSummaryParentIDs(records map[storage.ID]storage.Record, ids map[st
 }
 
 func (e *Engine) evaluateSummaryField(parent storage.Record, field storage.Field) (storage.Value, bool) {
-	childObject, childField := splitSummaryQualifiedField(field.SummarizedField)
-	fkObject, fkField := splitSummaryQualifiedField(field.SummaryForeignKey)
-	operation := strings.ToLower(strings.TrimSpace(field.SummaryOperation))
-	if childObject == "" && operation == "count" {
-		childObject = fkObject
-	}
-	if e == nil || e.Org == nil || parent.ID == "" || childObject == "" || fkObject == "" || fkField == "" || !strings.EqualFold(childObject, fkObject) {
+	if e == nil || e.Org == nil || parent.ID == "" {
 		return storage.Value{}, false
 	}
 	if len(e.Org.SummaryHolds) > 0 {
@@ -1632,48 +1665,28 @@ func (e *Engine) evaluateSummaryField(parent storage.Record, field storage.Field
 			return value, true
 		}
 	}
-	canonicalChild, ok := storage.ResolveObjectName(*e.Org, childObject)
+	// The recycle bin keeps the parent's last total. The children may
+	// already be deleted when an ALL ROWS query reads it.
+	// NATIVE parents_and_totals_rows/org.tsv childParentFivePartialRefusing.
+	if parent.System.IsDeleted && field.Type == storage.FieldSummary {
+		return e.storedSummaryValue(parent, field.APIName, field), true
+	}
+	calc, ok := e.summaryCalculation(summaryRelation{field: field})
 	if !ok {
 		return storage.Value{}, false
 	}
-	childState := e.Org.Objects[canonicalChild]
-	childFieldName := ""
-	if childField != "" {
-		var ok bool
-		childFieldName, ok = storage.ResolveFieldName(childState.Definition, e.Org.Namespace, childField)
-		if !ok {
-			return storage.Value{}, false
+	child := e.Org.Objects[calc.child]
+	var acc summaryAccumulator
+	if index := child.LiveChildren(calc.fk); index != nil {
+		acc = calc.recount(e, child, index, parent.ID)
+	} else {
+		for _, row := range child.Records {
+			if !row.System.IsDeleted && storage.IDsEqual(idFromStorageValue(row.Fields[calc.fk]), parent.ID) {
+				calc.add(&acc, row)
+			}
 		}
 	}
-	fkFieldName, ok := storage.ResolveFieldName(childState.Definition, e.Org.Namespace, fkField)
-	if !ok {
-		return storage.Value{}, false
-	}
-	amount := newSummaryAmount(e.Org, childState.Definition, childFieldName)
-	filters := newSummaryFilters(e.Org, childState.Definition, field.SummaryFilterItems)
-	acc := summaryAccumulator{}
-	for _, child := range childState.Records {
-		if child.System.IsDeleted || !storage.IDsEqual(idFromStorageValue(child.Fields[fkFieldName]), parent.ID) {
-			continue
-		}
-		if !filters.match(child) {
-			continue
-		}
-		if operation == "count" && childFieldName == "" {
-			acc.count++
-			continue
-		}
-		value, ok := amount.of(child)
-		if !ok {
-			continue
-		}
-		acc.add(operation, value)
-	}
-	value, ok := acc.value(operation)
-	if !ok {
-		return value, ok
-	}
-	return summaryValueAtScale(value, summaryScale(operation, field, childState.Definition, childFieldName)), true
+	return calc.result(&acc)
 }
 
 // summaryScale is the scale a sum, minimum or maximum roll-up carries: the
@@ -1759,7 +1772,9 @@ func newSummaryFilters(org *storage.OrgState, definition storage.ObjectDefinitio
 		}
 		if canonical, ok := storage.ResolveFieldName(definition, org.Namespace, fieldName); ok {
 			filters[i].amount = newSummaryAmount(org, definition, canonical)
-			filters[i].amount.blank = false
+			// A blank number formula matches no number, not even 0.
+			// NATIVE parents_and_totals_rows/org.tsv TprRollT
+			filters[i].amount.blank = filters[i].amount.blank && summaryNumberField(definition.Fields[canonical])
 		}
 	}
 	return filters
@@ -1779,6 +1794,14 @@ func (f summaryFilters) match(record storage.Record) bool {
 		}
 	}
 	return true
+}
+
+func summaryNumberField(field storage.Field) bool {
+	switch strings.ToUpper(strings.TrimSpace(field.DisplayType)) {
+	case "DOUBLE", "DECIMAL", "CURRENCY", "PERCENT":
+		return true
+	}
+	return false
 }
 
 // summaryAmount reads the field that a roll-up summarizes. What does not depend on
@@ -1902,9 +1925,8 @@ type summaryAccumulator struct {
 	units   int64
 	divisor int64 // Common denominator for fixed-point SUM inputs; zero before the first.
 	sum     *big.Rat
-	has     bool
-	min     storage.Value
-	max     storage.Value
+	winners int64
+	winner  storage.Value
 }
 
 func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
@@ -1913,7 +1935,7 @@ func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
 		a.count++
 		return true
 	case "", "sum":
-		if a.sum == nil && a.addFixed(value) {
+		if a.sum == nil && a.addFixed(value, false) {
 			a.count++
 			return true
 		}
@@ -1932,17 +1954,12 @@ func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
 			return false
 		}
 		a.count++
-		if !a.has {
-			a.has = true
-			a.min = value
-			a.max = value
-			return true
-		}
-		if cmp, ok := compareSummaryValues(value, a.min); ok && cmp < 0 {
-			a.min = value
-		}
-		if cmp, ok := compareSummaryValues(value, a.max); ok && cmp > 0 {
-			a.max = value
+		if a.winners == 0 {
+			a.winner, a.winners = value, 1
+		} else if storageValuesEqual(storage.Field{CaseSensitive: true}, a.winner, value) {
+			a.winners++
+		} else if cmp, ok := compareSummaryValues(value, a.winner); ok && (operation == "min" && cmp < 0 || operation == "max" && cmp > 0) {
+			a.winner, a.winners = value, 1
 		}
 		return true
 	default:
@@ -1952,7 +1969,7 @@ func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
 
 // Plain decimal fields usually have the same scale across a roll-up. Keep
 // their exact subtotal in machine integers while both scale and range allow.
-func (a *summaryAccumulator) addFixed(value storage.Value) bool {
+func (a *summaryAccumulator) addFixed(value storage.Value, subtract bool) bool {
 	units, divisor := value.Integer, int64(1)
 	switch value.Kind {
 	case storage.ValueInteger:
@@ -1980,6 +1997,12 @@ func (a *summaryAccumulator) addFixed(value storage.Value) bool {
 	if a.divisor != 0 && a.divisor != divisor {
 		return false
 	}
+	if subtract {
+		if units == -1<<63 {
+			return false
+		}
+		units = -units
+	}
 	total := a.units + units
 	if (units > 0 && total < a.units) || (units < 0 && total > a.units) {
 		return false
@@ -2000,16 +2023,11 @@ func (a summaryAccumulator) value(operation string) (storage.Value, bool) {
 			return storage.DecimalValue(summaryDecimalString(big.NewRat(a.units, a.divisor))), true
 		}
 		return storage.DecimalValue(summaryDecimalString(a.sum)), true
-	case "max":
-		if !a.has {
+	case "min", "max":
+		if a.winners == 0 {
 			return storage.NullValue(), true
 		}
-		return a.max, true
-	case "min":
-		if !a.has {
-			return storage.NullValue(), true
-		}
-		return a.min, true
+		return a.winner, true
 	default:
 		return storage.Value{}, false
 	}
@@ -2187,9 +2205,32 @@ func (e *Engine) SummaryParents(childObject string) []string {
 	return parents
 }
 
+// FromChildDelete reports whether a submitted child asked for this update
+// while its parent was still live. A cascade or a change to a lower total
+// is not a direct delete.
+func (u SummaryUpdate) FromChildDelete() bool {
+	for _, cause := range u.causes {
+		if cause.after == nil && cause.before != nil && cause.before.System.CascadeDeletedByID == "" {
+			return true
+		}
+	}
+	return false
+}
+
+// CausedOnlyBy reports whether no other row requested this update.
+func (u SummaryUpdate) CausedOnlyBy(rows map[storage.ID]bool) bool {
+	for id := range u.causes {
+		if !rows[id] {
+			return false
+		}
+	}
+	return true
+}
+
 // UndoSummaryUpdate takes back a refused parent and what it added to the
 // roll-ups over it.
-func (e *Engine) UndoSummaryUpdate(update SummaryUpdate) {
+func (l *SummaryLanding) UndoSummaryUpdate(update SummaryUpdate) {
+	e := l.engine
 	storage.EnsureMutableObjectRecords(e.Org, update.Object)
 	object := e.Org.Objects[update.Object]
 	id, stored, ok := storage.LookupRecordByID(object.Records, update.Before.ID)
@@ -2198,11 +2239,40 @@ func (e *Engine) UndoSummaryUpdate(update SummaryUpdate) {
 	}
 	object.PutRecord(id, update.Before.Clone())
 	e.Org.Objects[update.Object] = object
-	// The parents over it are in the statement already.
-	updates, order, changed := e.summaryUpdates, e.summaryOrder, e.summaryChanged
-	e.summaryUpdates, e.summaryOrder, e.summaryChanged = nil, nil, nil
-	e.recalculateSummaryFieldsForChildren(update.Object, stored, update.Before)
-	e.summaryUpdates, e.summaryOrder, e.summaryChanged = updates, order, changed
+	// ReleaseSummaryHold already added the refused contribution to outer
+	// totals. Apply the inverse change to those same holds.
+	// NATIVE parent_self_update/org.tsv rollup1 and other1.
+	undo := Engine{Org: e.Org, SummaryByChild: e.SummaryByChild, IsolationJournal: e.IsolationJournal}
+	undo.recalculateSummaryFieldsForChildren(update.Object, stored, update.Before)
+	for _, above := range undo.TakeSummaryUpdates() {
+		for _, name := range above.changed {
+			field := e.Org.Objects[above.Object].Definition.Fields[name]
+			if !strings.EqualFold(field.SummaryOperation, "sum") && !strings.EqualFold(field.SummaryOperation, "count") {
+				continue
+			}
+			key := summaryHoldKey(above.Object, above.After.ID, name)
+			before, now := e.storedSummaryValue(above.Before, name, field), e.storedSummaryValue(above.After, name, field)
+			// A move recounts the live children. Undo just what reached
+			// the outer total, leaving its own pending rows out.
+			row := summaryHoldKey(update.Object, update.After.ID, "")
+			if change, ok := e.summaryCarried[summaryContribution{row, key}]; ok {
+				before, now = change.After, change.Before
+			}
+			for i := slices.Index(e.Org.SummaryHolds, l.hold) - 1; i >= 0; i-- {
+				outer := e.Org.SummaryHolds[i]
+				current, ok := outer.Values[key]
+				if !ok || outer.Dropped[key] {
+					continue
+				}
+				if value, ok := addSummaryDelta(current, before, now); ok {
+					outer.Values[key] = value
+				}
+				if !outer.Landing {
+					break
+				}
+			}
+		}
+	}
 }
 
 // SummaryForeignKeys returns the fields through which a child's rows roll up to
@@ -2401,10 +2471,8 @@ func (e *Engine) summaryParentKeys(records []storage.Record) map[string]bool {
 		if !held.above {
 			continue
 		}
-		child, _ := splitSummaryQualifiedField(held.relation.field.SummarizedField)
-		if resolved, ok := storage.ResolveObjectName(*e.Org, child); ok {
-			child = resolved
-		}
+		// A COUNT can depend on the lower roll-up through its filter alone.
+		child := e.summaryHoldRelations[held.below].relation.parentObject
 		for _, row := range e.Org.Objects[child].Records {
 			if !keys[strings.ToLower(child)+"\x00"+strings.ToLower(string(row.ID))] {
 				continue

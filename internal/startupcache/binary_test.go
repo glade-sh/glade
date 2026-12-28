@@ -2162,3 +2162,90 @@ func TestClearRemovesDAPJSONStateFile(t *testing.T) {
 		t.Fatalf("DAP startup.json still present after Clear(): %v", err)
 	}
 }
+
+// The stored program and a newly compiled caller must still share text.
+// Exercise both the original cache spelling and a prepared literal pair.
+func TestRestoredLiteralText(t *testing.T) {
+	const api = "68.0"
+	compile := func(source string) vm.Method {
+		t.Helper()
+		program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return vm.Method{IsStatic: true, Access: "public", APIVersion: api, ReturnType: "List<String>", Program: program}
+	}
+	for _, subdir := range []string{SubdirTest, SubdirDAP} {
+		t.Run(subdir, func(t *testing.T) {
+			root := t.TempDir()
+			writeStartupCacheTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[],"sourceApiVersion":"68.0"}`)
+			entry := currentStartupCacheTestEntry(t, root)
+			pair := compile(`return new List<String>{'a\nb', 'a' + '\nb', 'bay'};`)
+			// Old caches have neither a decoded escape nor a folded pair.
+			args := pair.Program.Instructions[0].Expr.Args
+			if len(args) != 3 || args[1].Right == nil {
+				t.Fatal("expected three list items with a literal pair in the middle")
+			}
+			args[0].Operator, args[1].Value, args[1].Right.Operator = "", "", ""
+			entry.Runtime.Classes = []vm.Class{{
+				Name: "Words", Access: "public", APIVersion: api, Methods: map[string]vm.Method{"pair": pair},
+				StaticFields: map[string]vm.Field{
+					"label": {Name: "label", File: "Words.cls", Type: "String", Static: true, Value: vm.String("harbour"), InitialValue: vm.String("harbour")},
+				},
+			}}
+			if err := Write(&entry, subdir); err != nil {
+				t.Fatal(err)
+			}
+			got, err := Read(root, subdir)
+			if err != nil || got == nil {
+				t.Fatalf("read cache present=%t, error=%v", got != nil, err)
+			}
+			for _, bound := range []bool{false, true} {
+				t.Run(strconv.FormatBool(bound), func(t *testing.T) {
+					defer vm.SetBoundTier(bound)()
+					m := vm.New(nil)
+					m.SetLimitMode(vm.LimitModeStrict)
+					if err := m.RegisterClass(got.Runtime.Classes[0]); err != nil {
+						t.Fatal(err)
+					}
+					body := compile(`String held = 'a\nb'; String other = 'ba' + 'y';
+						Integer first = Limits.getHeapSize();
+						String local = 'harbour';
+						List<String> returned = Words.pair();
+						Integer last = Limits.getHeapSize();
+						System.debug(last-first);`)
+					result, err := m.Execute(body.Program)
+					// Reading (8), list (4), three slots (12), no new text.
+					if err != nil || len(result.Debug) != 1 || result.Debug[0] != "24" {
+						t.Fatalf("growth %v, want 24, error %v", result.Debug, err)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestSplitCacheRestoresRecordClocks(t *testing.T) {
+	root := t.TempDir()
+	writeStartupCacheTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[]}`)
+	entry := currentStartupCacheTestEntry(t, root)
+	table := storage.NewObjectState(storage.ObjectDefinition{APIName: "Thing__c"})
+	table.PutRecord("one", storage.Record{ID: "one"})
+	entry.Org.Objects["Thing__c"] = table
+	if err := Write(&entry, SubdirTest); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Read(root, SubdirTest)
+	if err != nil || got == nil {
+		t.Fatalf("cache hit = %t, err = %v", got != nil, err)
+	}
+	restored := got.Org.Objects["Thing__c"]
+	before, ok := restored.RecordsToken()
+	if !ok {
+		t.Fatal("restored table has no clock")
+	}
+	restored.DeleteRecord("one")
+	if after, _ := restored.RecordsToken(); !after.FollowsOne(before) {
+		t.Fatal("deletion after cache restore was not counted once")
+	}
+}

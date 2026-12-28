@@ -1,0 +1,141 @@
+class	api	compiled	problem
+Clone30	30.0	false	Operation only applies to SObject list types: List<String>
+Clone41	41.0	false	Operation only applies to SObject list types: List<String>
+Clone45	45.0	false	Operation only applies to SObject list types: List<String>
+Clone49	49.0	false	Operation only applies to SObject list types: List<String>
+Clone50	50.0	false	Operation only applies to SObject list types: List<String>
+CopyList30	30.0	false	Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+CopyList41	41.0	false	Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+CopyList45	45.0	false	Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+CopyList49	49.0	false	Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+CopyList50	50.0	false	Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+ExSuper30Exception	30.0	false	Ambiguous method signature: void <init>(NULL)
+ExSuper41Exception	41.0	false	Ambiguous method signature: void <init>(NULL)
+ExSuper45Exception	45.0	false	Ambiguous method signature: void <init>(NULL)
+ExSuper49Exception	49.0	false	Ambiguous method signature: void <init>(NULL)
+ExSuper50Exception	50.0	false	Ambiguous method signature: void <init>(NULL)
+IterSet30	30.0	false	Illegal assignment from Set<String> to System.Iterable<String>
+IterSet41	41.0	false	Illegal assignment from Set<String> to System.Iterable<String>
+IterSet45	45.0	false	Illegal assignment from Set<String> to System.Iterable<String>
+IterSet49	49.0	false	Illegal assignment from Set<String> to System.Iterable<String>
+IterSet50	50.0	false	Illegal assignment from Set<String> to System.Iterable<String>
+Loop30	30.0	false	Invalid loop variable type expected SObject was Account
+Loop41	41.0	false	Invalid loop variable type expected SObject was Account
+Loop45	45.0	false	Invalid loop variable type expected SObject was Account
+Loop49	49.0	false	Invalid loop variable type expected SObject was Account
+Loop50	50.0	false	Invalid loop variable type expected SObject was Account
+NoModFH30	30.0	true	
+NoModFH41	41.0	true	
+NoModFH45	45.0	true	
+NoModFH49	49.0	true	
+NoModFH50	50.0	true	
+NoModFH62	62.0	true	
+NoModFU30o30	30.0	false	Variable is not visible: NoModFH30.n
+NoModFU30o62	30.0	false	Variable is not visible: NoModFH62.n
+NoModFU41o41	41.0	false	Variable is not visible: NoModFH41.n
+NoModFU41o50	41.0	false	Variable is not visible: NoModFH50.n
+NoModFU45o45	45.0	false	Variable is not visible: NoModFH45.n
+NoModFU49o49	49.0	false	Variable is not visible: NoModFH49.n
+NoModFU49o62	49.0	false	Variable is not visible: NoModFH62.n
+NoModFU50o41	50.0	false	Variable is not visible: NoModFH41.n
+NoModFU50o50	50.0	false	Variable is not visible: NoModFH50.n
+NoModFU62o30	62.0	false	Variable is not visible: NoModFH30.n
+NoModFU62o49	62.0	false	Variable is not visible: NoModFH49.n
+NoModMH30	30.0	true	
+NoModMH41	41.0	true	
+NoModMH45	45.0	true	
+NoModMH49	49.0	true	
+NoModMH50	50.0	true	
+NoModMH62	62.0	true	
+NoModMU30o30	30.0	false	Method is not visible: void NoModMH30.f()
+NoModMU30o62	30.0	false	Method is not visible: void NoModMH62.f()
+NoModMU41o41	41.0	false	Method is not visible: void NoModMH41.f()
+NoModMU41o50	41.0	false	Method is not visible: void NoModMH50.f()
+NoModMU45o45	45.0	false	Method is not visible: void NoModMH45.f()
+NoModMU49o49	49.0	false	Method is not visible: void NoModMH49.f()
+NoModMU49o62	49.0	false	Method is not visible: void NoModMH62.f()
+NoModMU50o41	50.0	false	Method is not visible: void NoModMH41.f()
+NoModMU50o50	50.0	false	Method is not visible: void NoModMH50.f()
+NoModMU62o30	62.0	false	Method is not visible: void NoModMH30.f()
+NoModMU62o49	62.0	false	Method is not visible: void NoModMH49.f()
+NullIdx30	30.0	false	List index must be of type Integer: NULL
+NullIdx41	41.0	false	List index must be of type Integer: NULL
+NullIdx45	45.0	false	List index must be of type Integer: NULL
+NullIdx49	49.0	false	List index must be of type Integer: NULL
+NullIdx50	50.0	false	List index must be of type Integer: NULL
+PsInstH30	30.0	true	
+PsInstH41	41.0	true	
+PsInstH45	45.0	true	
+PsInstH49	49.0	true	
+PsInstH50	50.0	true	
+PsInstH62	62.0	true	
+PsInstU30o30	30.0	false	Variable is not visible: PsInstH30.n
+PsInstU30o62	30.0	false	Variable is not visible: PsInstH62.n
+PsInstU41o41	41.0	false	Variable is not visible: PsInstH41.n
+PsInstU41o50	41.0	false	Variable is not visible: PsInstH50.n
+PsInstU45o45	45.0	false	Variable is not visible: PsInstH45.n
+PsInstU49o49	49.0	false	Variable is not visible: PsInstH49.n
+PsInstU49o62	49.0	false	Variable is not visible: PsInstH62.n
+PsInstU50o41	50.0	false	Variable is not visible: PsInstH41.n
+PsInstU50o50	50.0	false	Variable is not visible: PsInstH50.n
+PsInstU62o30	62.0	false	Variable is not visible: PsInstH30.n
+PsInstU62o49	62.0	false	Variable is not visible: PsInstH49.n
+PsStatH30	30.0	true	
+PsStatH41	41.0	true	
+PsStatH45	45.0	true	
+PsStatH49	49.0	true	
+PsStatH50	50.0	true	
+PsStatH62	62.0	true	
+PsStatU30o30	30.0	true	
+PsStatU30o62	30.0	false	Variable is not visible: PsStatH62.instance
+PsStatU41o41	41.0	true	
+PsStatU41o50	41.0	false	Variable is not visible: PsStatH50.instance
+PsStatU45o45	45.0	false	Variable is not visible: PsStatH45.instance
+PsStatU49o49	49.0	false	Variable is not visible: PsStatH49.instance
+PsStatU49o62	49.0	false	Variable is not visible: PsStatH62.instance
+PsStatU50o41	50.0	false	Variable is not visible: PsStatH41.instance
+PsStatU50o50	50.0	false	Variable is not visible: PsStatH50.instance
+PsStatU62o30	62.0	false	Variable is not visible: PsStatH30.instance
+PsStatU62o49	62.0	false	Variable is not visible: PsStatH49.instance
+SafeErr30	30.0	false	Safe navigation operator is not allowed between SObject field and addError
+SafeErr41	41.0	false	Safe navigation operator is not allowed between SObject field and addError
+SafeErr45	45.0	false	Safe navigation operator is not allowed between SObject field and addError
+SafeErr49	49.0	false	Safe navigation operator is not allowed between SObject field and addError
+SafeErr50	50.0	false	Safe navigation operator is not allowed between SObject field and addError
+SetCast30	30.0	false	Incompatible types since an instance of Set<Id> is never an instance of Set<String>
+SetCast41	41.0	false	Incompatible types since an instance of Set<Id> is never an instance of Set<String>
+SetCast45	45.0	false	Incompatible types since an instance of Set<Id> is never an instance of Set<String>
+SetCast49	49.0	false	Incompatible types since an instance of Set<Id> is never an instance of Set<String>
+SetCast50	50.0	false	Incompatible types since an instance of Set<Id> is never an instance of Set<String>
+SetCmp30	30.0	false	Comparison arguments must be compatible types: Set<Id>, Set<String>
+SetCmp41	41.0	false	Comparison arguments must be compatible types: Set<Id>, Set<String>
+SetCmp45	45.0	false	Comparison arguments must be compatible types: Set<Id>, Set<String>
+SetCmp49	49.0	false	Comparison arguments must be compatible types: Set<Id>, Set<String>
+SetCmp50	50.0	false	Comparison arguments must be compatible types: Set<Id>, Set<String>
+StaticVH30	30.0	true	
+StaticVH41	41.0	true	
+StaticVH45	45.0	true	
+StaticVH49	49.0	true	
+StaticVH50	50.0	true	
+StaticVH62	62.0	true	
+StaticVU30o30	30.0	false	Static method cannot be referenced from a non static context: void StaticVH30.f()
+StaticVU30o62	30.0	false	Static method cannot be referenced from a non static context: void StaticVH62.f()
+StaticVU41o41	41.0	false	Static method cannot be referenced from a non static context: void StaticVH41.f()
+StaticVU41o50	41.0	false	Static method cannot be referenced from a non static context: void StaticVH50.f()
+StaticVU45o45	45.0	false	Static method cannot be referenced from a non static context: void StaticVH45.f()
+StaticVU49o49	49.0	false	Static method cannot be referenced from a non static context: void StaticVH49.f()
+StaticVU49o62	49.0	false	Static method cannot be referenced from a non static context: void StaticVH62.f()
+StaticVU50o41	50.0	false	Static method cannot be referenced from a non static context: void StaticVH41.f()
+StaticVU50o50	50.0	false	Static method cannot be referenced from a non static context: void StaticVH50.f()
+StaticVU62o30	62.0	false	Static method cannot be referenced from a non static context: void StaticVH30.f()
+StaticVU62o49	62.0	false	Static method cannot be referenced from a non static context: void StaticVH49.f()
+SumStmt30	30.0	false	Expression cannot be a statement.
+SumStmt41	41.0	false	Expression cannot be a statement.
+SumStmt45	45.0	false	Expression cannot be a statement.
+SumStmt49	49.0	false	Expression cannot be a statement.
+SumStmt50	50.0	false	Expression cannot be a statement.
+VoidOp30	30.0	false	Arithmetic expressions are not allowed on void types
+VoidOp41	41.0	false	Arithmetic expressions are not allowed on void types
+VoidOp45	45.0	false	Arithmetic expressions are not allowed on void types
+VoidOp49	49.0	false	Arithmetic expressions are not allowed on void types
+VoidOp50	50.0	false	Arithmetic expressions are not allowed on void types

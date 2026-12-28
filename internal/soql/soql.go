@@ -461,7 +461,9 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 		if scalarCount {
 			matchedRecords = applyWindow(matchedRecords, query.Offset, query.Limit, query.HasLimit)
 		}
-		records, err := aggregateRecords(org, object.Definition, matchedRecords, query, context.formulaActor())
+		grouped := query
+		grouped.rollupTotalFirst = context.RollupTotalFirst
+		records, err := aggregateRecords(org, object.Definition, matchedRecords, grouped, context.formulaActor())
 		if err != nil {
 			return Result{}, err
 		}
@@ -527,6 +529,8 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 			!sortTextTiesNative(org, object.Definition, matchedRecords, collated[0], query, context.formulaActor()) {
 			sortRecordsByOrderTop(org, object.Definition, matchedRecords, collated, query.LegacyPicklistNullOrder, query.LegacyRestrictedPicklistNullOrder, top, likeTexts, context.formulaActor())
 		}
+	} else if objectName == "User" {
+		OrderUserScan(&org, matchedRecords, query.Where)
 	}
 	context.singleParentLookup = query.singleParentLookup(len(matchedRecords))
 	matchedRecords = applyWindow(matchedRecords, query.Offset, query.Limit, query.HasLimit)
@@ -651,7 +655,7 @@ func semiJoinFieldNameError(org storage.OrgState, definition storage.ObjectDefin
 		}
 		return nil
 	}
-	relations := matchingParentRelations(org.Namespace, definition, relationship)
+	relations := matchingParentRelations(&org, definition, relationship)
 	if len(relations) == 0 {
 		if isSystemParentRelationship(relationship) {
 			return nil
@@ -681,7 +685,7 @@ func semiAntiReferenceTargets(org storage.OrgState, objectName string, definitio
 		// NATIVE semi_join_targets/org.tsv hiP, hiU, hiA anonymous 50.0, 60.0-62.0, 67.0, 68.0
 		return owner.ParentObjects, true
 	}
-	_, field, ok := storage.ResolveFieldDefinition(definition, org.Namespace, fieldName)
+	_, field, ok := storage.ResolveQueryFieldDefinition(&org, definition, fieldName)
 	if !ok {
 		field, ok = fieldDefinitionsForReferenceField(definition, fieldName)
 	}
@@ -926,7 +930,7 @@ func virtualSchemaTablesForQuery(org storage.OrgState, definition storage.Object
 			complete = false
 			return
 		}
-		relations := matchingParentRelations(org.Namespace, definition, parts[0])
+		relations := matchingParentRelations(&org, definition, parts[0])
 		if len(relations) == 0 {
 			complete = false
 			return
@@ -1846,6 +1850,11 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 		}
 	}
 	sort.Strings(order)
+	// NATIVE g2p_rest_query org.tsv agg-rollup rest 62.0-68.0
+	if last := len(order) - 1; query.rollupTotalFirst && last > 0 && strings.EqualFold(query.GroupMode, "ROLLUP") &&
+		len(query.GroupBy) == 1 && len(query.Order) == 0 && query.OrderBy == "" && len(groups[order[last]].grouping) == 1 {
+		order = append([]string{order[last]}, order[:last]...)
+	}
 	out := make([]storage.Record, 0, len(order))
 	// Positions were appended in scan order. Consecutive groups can read a
 	// slice of the input directly. Gather interleaved groups into a buffer
@@ -2741,13 +2750,15 @@ func resolveSubqueries(org storage.OrgState, condition Condition, context Execut
 		if len(condition.Subquery.Fields) != 1 || condition.Subquery.Count || len(condition.Subquery.Aggregates) > 0 {
 			return Condition{}, fmt.Errorf("soql: semi-join subquery must select exactly one field")
 		}
-		// Preserve the prior actor-free semi-join boundary while sharing the
-		// language needed for translated predicates.
 		inner := *condition.Subquery
 		if name, ok := storage.ResolveObjectName(org, inner.Object); ok {
 			inner.Fields = []string{SemiJoinOperandField(name, inner.Fields[0])}
 		}
-		result, err := ExecuteWithCacheAndContext(org, inner, nil, ExecutionContext{Language: context.Language, FormulaUserID: context.formulaUserID(), PermissionUserFields: context.PermissionUserFields, SetupUserID: context.formulaActor()})
+		innerContext := ExecutionContext{Language: context.Language, FormulaUserID: context.formulaUserID(), PermissionUserFields: context.PermissionUserFields, SetupUserID: context.formulaActor()}
+		if context.SemiJoinFilter != nil {
+			innerContext.RecordVisible = context.SemiJoinFilter(inner)
+		}
+		result, err := ExecuteWithCacheAndContext(org, inner, nil, innerContext)
 		if err != nil {
 			return Condition{}, err
 		}
@@ -2841,8 +2852,7 @@ func projectEventSubscriberRow(source storage.Record, projected *storage.Record)
 
 // CanReadParentProjection checks the lookup fields and terminal field using
 // the same relationship and namespace resolution as ProjectParentFields.
-// Every possible target must pass because the path is authorized before rows
-// are projected.
+// A request with row access resolves polymorphic targets at lookup time.
 func CanReadParentProjection(org storage.OrgState, objectName, path string, canReadField func(objectName, field string) bool) bool {
 	return canReadParentProjection(org, objectName, strings.Split(path, "."), canReadField)
 }
@@ -2854,14 +2864,17 @@ func canReadParentProjection(org storage.OrgState, objectName string, parts []st
 	}
 	definition := org.Objects[canonical].Definition
 	if len(parts) == 1 {
-		field, ok := resolveSOQLFieldName(definition, org.Namespace, parts[0])
+		field, ok := storage.ResolveQueryFieldName(&org, definition, parts[0])
 		return ok && canReadField(canonical, field)
 	}
-	relations := matchingParentRelations(org.Namespace, definition, parts[0])
+	relations := matchingParentRelations(&org, definition, parts[0])
 	for _, relation := range relations {
-		field, ok := resolveSOQLFieldName(definition, org.Namespace, relation.Field)
+		field, ok := storage.ResolveQueryFieldName(&org, definition, relation.Field)
 		if !ok || !canReadField(canonical, field) || len(relation.ParentObjects) == 0 {
 			return false
+		}
+		if org.ParentAccess != nil && (relation.Polymorphic || len(relation.ParentObjects) > 1 || len(relations) > 1) {
+			continue
 		}
 		remaining := parts[1:]
 		if relation.Polymorphic && len(remaining) == 1 && strings.EqualFold(remaining[0], "Type") {
@@ -2968,7 +2981,7 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 				field = base
 			}
 		}
-		canonicalField, ok := storage.ResolveFieldName(definition, org.Namespace, field)
+		canonicalField, ok := storage.ResolveQueryFieldName(&org, definition, field)
 		if !ok {
 			canonicalField, ok = canonicalSystemFieldName(field)
 		}
@@ -3130,7 +3143,7 @@ func executeChildRelationshipRows(org storage.OrgState, parentDefinition storage
 					continue
 				}
 			}
-			if context.ChildRecordVisible != nil && !query.HasLimit && !query.HasOffset && !context.ChildRecordVisible(childObjectName, callbackRecord(childObjectName, child)) {
+			if context.ChildRecordVisible != nil && !context.ChildRecordVisible(childObjectName, callbackRecord(childObjectName, child)) {
 				continue
 			}
 			matched = append(matched, child)
@@ -3147,6 +3160,8 @@ func executeChildRelationshipRows(org storage.OrgState, parentDefinition storage
 	}
 	if len(order) > 0 {
 		sortRecordsByOrder(org, childObject.Definition, matched, collateOrder(order, context.textComparatorForQuery()), query.LegacyPicklistNullOrder, query.LegacyRestrictedPicklistNullOrder, context.formulaActor())
+	} else if childObjectName == "User" {
+		OrderUserScan(&org, matched, query.Where)
 	}
 	context.singleParentLookup = query.singleParentLookup(len(matched))
 	matched = applyWindow(matched, query.Offset, query.Limit, query.HasLimit)
@@ -3414,7 +3429,7 @@ func childRelationshipPlainReferenceField(org storage.OrgState, definition stora
 	if _, system := canonicalSystemFieldName(field); system {
 		return "", false
 	}
-	canonical, ok := resolveSOQLFieldName(definition, org.Namespace, field)
+	canonical, ok := storage.ResolveQueryFieldName(&org, definition, field)
 	if !ok || canonical == "Id" || canonicalSystemFieldNameIs(canonical) {
 		return "", false
 	}
@@ -3456,13 +3471,13 @@ func childRelationshipResolutionCached(org storage.OrgState, parentDefinition st
 		return resolveChildRelationship(org, parentDefinition, relationship)
 	}
 	cache := childCache.execution
-	key := childRelationshipCacheKey(org.Namespace, parentDefinition.APIName, relationship) + "\x00" + org.APIVersion + "\x00"
+	var key string
 	var token attachmentRelationshipToken
 	if attachmentView {
-		key += "\x00attachment"
+		key = childRelationshipCacheKey(org.Namespace, parentDefinition.APIName, relationship) + "\x00" + childNameVersion(org) + "\x00\x00attachment"
 		token = childCache.attachmentRelationshipToken(org, parentDefinition)
 	} else {
-		key += org.SuppressedSpreadVisibilityStamp()
+		key = childRelationshipKey(org, parentDefinition, relationship)
 	}
 	cache.mu.RLock()
 	cached, found := cache.childRelationships[key]
@@ -3493,6 +3508,17 @@ func childRelationshipResolutionCached(org storage.OrgState, parentDefinition st
 	}
 	cache.childRelationships[key] = resolved
 	return resolved
+}
+
+func childRelationshipKey(org storage.OrgState, parent storage.ObjectDefinition, relationship string) string {
+	return childRelationshipCacheKey(org.Namespace, parent.APIName, relationship) + "\x00" + childNameVersion(org) + "\x00" + org.SuppressedSpreadVisibilityStamp()
+}
+
+func childNameVersion(org storage.OrgState) string {
+	if org.EarlierChildNames {
+		return org.APIVersion + " earlier"
+	}
+	return org.APIVersion
 }
 
 func childRelationshipCacheKey(namespace, parentName, relationship string) string {
@@ -3558,6 +3584,7 @@ func loadedChildRelationshipAmong(org storage.OrgState, parentDefinition storage
 	bestRank := 99
 	var bestObject string
 	var bestRelation storage.Relationship
+	packagePrefix := org.DeclaredPackagePrefix(relationship)
 	for childObjectName, childObject := range org.Objects {
 		if org.SuppressesSpreadObject(childObjectName) {
 			continue
@@ -3567,7 +3594,10 @@ func loadedChildRelationshipAmong(org storage.OrgState, parentDefinition storage
 			if !storage.PlatformChildRelationshipAvailableAtVersion(parentName, childObjectName, relation.Field, org.APIVersion) {
 				return
 			}
-			rank, matched := childRelationshipMatchRank(org.Namespace, relation, childDefinition, relationship)
+			rank, matched := childRelationshipMatchRank(org.Namespace, relation, childDefinition, relationship, org.EarlierChildNames)
+			if matched && packagePrefix != "" && !anyInNamespace(packagePrefix, relation.ChildRelationship, relation.Field, childObjectName, parentName) {
+				return
+			}
 			if !matched || !childRelationshipCandidatePreferred(org, childObjectName, rank, relation, bestObject, bestRank, bestRelation) {
 				return
 			}
@@ -3599,7 +3629,7 @@ func loadedChildRelationshipAmong(org storage.OrgState, parentDefinition storage
 			if readsCatalog(childDefinition) {
 				storage.VisitStandardObjectRelationships(childDefinition.APIName, nil, consider)
 			}
-			visitSyntheticFieldChildRelationships(childDefinition, consider)
+			visitSyntheticFieldChildRelationships(childDefinition, org.EarlierChildNames, consider)
 		}
 		if relation, ok := syntheticPrefixedCustomChildRelationship(org, parentDefinition, childDefinition, relationship); ok {
 			consider(relation)
@@ -3611,12 +3641,12 @@ func loadedChildRelationshipAmong(org storage.OrgState, parentDefinition storage
 	return "", storage.Relationship{}, false
 }
 
-func visitSyntheticFieldChildRelationships(definition storage.ObjectDefinition, visit func(storage.Relationship)) {
+func visitSyntheticFieldChildRelationships(definition storage.ObjectDefinition, earlier bool, visit func(storage.Relationship)) {
 	for _, relation := range syntheticContentDocumentLinkRelationship(definition) {
 		visit(relation)
 	}
-	visitSyntheticStandardSystemChildRelationships(definition, visit)
-	visitSyntheticSystemChildRelationships(definition, visit)
+	visitSyntheticStandardSystemChildRelationships(definition, earlier, visit)
+	visitSyntheticSystemChildRelationships(definition, earlier, visit)
 }
 
 func syntheticPrefixedCustomChildRelationship(org storage.OrgState, parentDefinition, childDefinition storage.ObjectDefinition, queryName string) (storage.Relationship, bool) {
@@ -3743,7 +3773,7 @@ func isSystemRelationshipField(field string) bool {
 	}
 }
 
-func visitSyntheticStandardSystemChildRelationships(definition storage.ObjectDefinition, visit func(storage.Relationship)) {
+func visitSyntheticStandardSystemChildRelationships(definition storage.ObjectDefinition, earlier bool, visit func(storage.Relationship)) {
 	fields := []struct {
 		name         string
 		relationship string
@@ -3768,7 +3798,7 @@ func visitSyntheticStandardSystemChildRelationships(definition storage.ObjectDef
 			Field:              field.name,
 			ParentObjects:      []string{"User"},
 			ParentRelationship: field.relationship,
-			ChildRelationship:  derivedFieldChildRelationshipName(definition, field.name),
+			ChildRelationship:  derivedFieldChildRelationshipName(definition, field.name, earlier),
 		})
 	}
 }
@@ -3776,13 +3806,13 @@ func visitSyntheticStandardSystemChildRelationships(definition storage.ObjectDef
 func syntheticSystemChildRelationships(definition storage.ObjectDefinition) []storage.Relationship {
 	fields := []string{"CreatedById", "LastModifiedById", "OwnerId"}
 	relations := make([]storage.Relationship, 0, len(fields))
-	visitSyntheticSystemChildRelationships(definition, func(relation storage.Relationship) {
+	visitSyntheticSystemChildRelationships(definition, false, func(relation storage.Relationship) {
 		relations = append(relations, relation)
 	})
 	return relations
 }
 
-func visitSyntheticSystemChildRelationships(definition storage.ObjectDefinition, visit func(storage.Relationship)) {
+func visitSyntheticSystemChildRelationships(definition storage.ObjectDefinition, earlier bool, visit func(storage.Relationship)) {
 	fields := []string{"CreatedById", "LastModifiedById", "OwnerId"}
 	for _, fieldName := range fields {
 		if hasSOQLRelationForField(definition.Relations, fieldName) {
@@ -3796,7 +3826,7 @@ func visitSyntheticSystemChildRelationships(definition storage.ObjectDefinition,
 			Field:              field.APIName,
 			ParentObjects:      append([]string(nil), field.ReferenceTo...),
 			ParentRelationship: strings.TrimSuffix(field.APIName, "Id"),
-			ChildRelationship:  derivedFieldChildRelationshipName(definition, field.APIName),
+			ChildRelationship:  derivedFieldChildRelationshipName(definition, field.APIName, earlier),
 			Polymorphic:        len(field.ReferenceTo) > 1,
 		})
 	}
@@ -3811,13 +3841,54 @@ func hasSOQLRelationForField(relations []storage.Relationship, fieldName string)
 	return false
 }
 
-func childRelationshipMatchRank(namespace string, relation storage.Relationship, definition storage.ObjectDefinition, queryName string) (int, bool) {
+// StandardChildAlias reports a custom suffix added to a standard relationship.
+// Inline queries have a separate compatibility contract for these aliases. The
+// query that runs next needs the same child, so it reads what is kept here.
+func (c *ExecutionCache) StandardChildAlias(org storage.OrgState, parent, name string) bool {
+	if !hasSuffixFold(name, "__r") {
+		return false
+	}
+	canonical, ok := storage.ResolveObjectName(org, parent)
+	if !ok {
+		return false
+	}
+	found := c.queriedChild(org, org.Objects[canonical].Definition, name)
+	return found.ok && !hasSuffixFold(found.relation.ChildRelationship, "__r") &&
+		!isCustomFieldName(found.relation.Field) && !hasSuffixFold(found.childObjectName, "__c")
+}
+
+// queriedChild keeps only a child that the org has: running the query can
+// install the object of another one.
+func (c *ExecutionCache) queriedChild(org storage.OrgState, parent storage.ObjectDefinition, name string) childRelationshipResolution {
+	if c == nil {
+		return resolveChildRelationship(org, parent, name)
+	}
+	key := childRelationshipKey(org, parent, name)
+	c.mu.RLock()
+	kept, found := c.childRelationships[key]
+	c.mu.RUnlock()
+	if found {
+		return kept
+	}
+	resolved := resolveChildRelationship(org, parent, name)
+	if resolved.loaded {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		if c.childRelationships == nil {
+			c.childRelationships = make(map[string]childRelationshipResolution)
+		}
+		c.childRelationships[key] = resolved
+	}
+	return resolved
+}
+
+func childRelationshipMatchRank(namespace string, relation storage.Relationship, definition storage.ObjectDefinition, queryName string, earlier bool) (int, bool) {
 	if relation.ChildRelationship != "" {
 		if rank, ok := childRelationshipNameMatchRank(namespace, relation.ChildRelationship, queryName); ok {
 			return rank, true
 		}
 	}
-	derived := derivedFieldChildRelationshipName(definition, relation.Field)
+	derived := derivedFieldChildRelationshipName(definition, relation.Field, earlier)
 	if derived == "" {
 		return 99, false
 	}
@@ -3886,8 +3957,8 @@ func relationshipNameMatchRank(namespace, canonical, candidate string) (int, boo
 
 // derivedFieldChildRelationshipName names the child relationship of a lookup
 // field that declares none, unless Salesforce gives that field no name.
-func derivedFieldChildRelationshipName(definition storage.ObjectDefinition, field string) string {
-	if storage.UnnamedStandardChildField(definition.APIName, field) {
+func derivedFieldChildRelationshipName(definition storage.ObjectDefinition, field string, earlier bool) string {
+	if storage.UnderivedChildRelationship(definition.APIName, field, earlier) {
 		return ""
 	}
 	return derivedChildRelationshipName(definition)
@@ -3927,10 +3998,10 @@ func normalizeDerivedChildRelationshipName(name string) string {
 // ValidateDirectProjectionDuplicates detects repeated schema fields before a
 // caller applies access checks. Qualified paths, aliases and FIELDS
 // expansions remain the executor's responsibility.
-func ValidateDirectProjectionDuplicates(definition storage.ObjectDefinition, namespace string, fields []string) *QueryError {
+func ValidateDirectProjectionDuplicates(org *storage.OrgState, definition storage.ObjectDefinition, fields []string) *QueryError {
 	seen := make(map[string]bool, len(fields))
 	for _, field := range fields {
-		name, resolved := directProjectionFieldName(definition, namespace, field)
+		name, resolved := directProjectionFieldName(org, definition, field)
 		if !resolved {
 			continue
 		}
@@ -3943,11 +4014,11 @@ func ValidateDirectProjectionDuplicates(definition storage.ObjectDefinition, nam
 	return nil
 }
 
-func directProjectionFieldName(definition storage.ObjectDefinition, namespace, field string) (string, bool) {
+func directProjectionFieldName(org *storage.OrgState, definition storage.ObjectDefinition, field string) (string, bool) {
 	if strings.ContainsAny(field, ".() \t") {
 		return "", false
 	}
-	if canonical, known := storage.ResolveFieldName(definition, namespace, field); known {
+	if canonical, known := storage.ResolveQueryFieldName(org, definition, field); known {
 		return canonical, true
 	}
 	return canonicalSystemFieldName(field)
@@ -3980,7 +4051,7 @@ func expandFieldsFunctions(org *storage.OrgState, definition storage.ObjectDefin
 			if base, qualified := stripQualifiedCurrentObjectField(*org, definition, field); qualified {
 				name = base
 			}
-			name, resolved = directProjectionFieldName(definition, org.Namespace, name)
+			name, resolved = directProjectionFieldName(org, definition, name)
 		}
 		if !resolved {
 			name = field
@@ -4193,7 +4264,7 @@ func validateQueryReferencesWithChildCache(org storage.OrgState, definition stor
 			}
 			return err
 		}
-		if canonical, ok := storage.ResolveFieldName(definition, org.Namespace, field); ok {
+		if canonical, ok := storage.ResolveQueryFieldName(&org, definition, field); ok {
 			if selected[canonical] {
 				message := "duplicate field selected: " + canonical
 				return queryError(message, message)
@@ -4219,7 +4290,7 @@ func validateQueryReferencesWithChildCache(org storage.OrgState, definition stor
 			for _, fieldDef := range fields {
 				if (fieldDef.Groupable != nil && !*fieldDef.Groupable) || customNumberNotGroupable(fieldDef) {
 					message := fmt.Sprintf("field '%s' can not be grouped in a query call", field)
-					return unexpectedQueryError(message, message)
+					return &QueryError{Message: message, Uncatchable: true, GroupField: field, Err: fmt.Errorf("soql: %s", message)}
 				}
 			}
 		}
@@ -4415,7 +4486,7 @@ func fieldDefinitionsForReference(org storage.OrgState, definition storage.Objec
 func resolveFieldDefinitions(org storage.OrgState, definition storage.ObjectDefinition, field string, binding *literalFieldBinding, visited map[predicateFieldKey]bool) ([]storage.Field, bool) {
 	relationship, tail, nested := strings.Cut(field, ".")
 	if !nested {
-		name, known := resolveSOQLFieldName(definition, org.Namespace, field)
+		name, known := storage.ResolveQueryFieldName(&org, definition, field)
 		declared := definition.Fields[name]
 		if name == "Id" {
 			declared = storage.Field{APIName: name, Type: storage.FieldID}
@@ -4430,7 +4501,7 @@ func resolveFieldDefinitions(org storage.OrgState, definition storage.ObjectDefi
 		}
 		return []storage.Field{declared}, true
 	}
-	relations := matchingParentRelations(org.Namespace, definition, relationship)
+	relations := matchingParentRelations(&org, definition, relationship)
 	if binding != nil {
 		binding.relations[predicateFieldKey{object: definition.APIName, field: relationship}] = relations
 	}
@@ -4613,7 +4684,7 @@ func validateAggregateConditionReferences(org storage.OrgState, definition stora
 			parts := strings.Split(trimRelationshipAliasRoot(bound, query.Object), ".")
 			current := definition
 			for _, hop := range parts[:len(parts)-1] {
-				relations := matchingParentRelations(org.Namespace, current, hop)
+				relations := matchingParentRelations(&org, current, hop)
 				if len(relations) == 0 {
 					msg := MissingRelationshipMessage(hop, "field path")
 					return &QueryError{Message: msg, Err: fmt.Errorf("soql: %s", msg), MissingColumn: condition.Field, MissingParentRelationship: hop, FieldOffset: &condition.FieldSpan[0]}
@@ -4715,7 +4786,7 @@ func validateTypeofReference(org storage.OrgState, definition storage.ObjectDefi
 	allowedTargets := map[string]bool{}
 	relationshipKnown := false
 	polymorphic := false
-	for _, relation := range matchingParentRelations(org.Namespace, definition, spec.Relationship) {
+	for _, relation := range matchingParentRelations(&org, definition, spec.Relationship) {
 		relationshipKnown = true
 		polymorphic = polymorphic || relation.Polymorphic || len(relation.ParentObjects) > 1
 		for _, parentName := range relation.ParentObjects {
@@ -4732,7 +4803,7 @@ func validateTypeofReference(org storage.OrgState, definition storage.ObjectDefi
 	}
 	if !polymorphic {
 		message := "TYPEOF operand '" + spec.Relationship + "' is not a polymorphic relationship field"
-		return queryError(message, message)
+		return &QueryError{Message: message, InvalidField: true, Err: fmt.Errorf("soql: %s", message)}
 	}
 	for _, typeName := range spec.WhenObjects() {
 		parentName, ok := storage.ResolveObjectName(org, typeName)
@@ -4791,7 +4862,7 @@ func validateFieldReference(org storage.OrgState, definition storage.ObjectDefin
 		parts := strings.Split(field, ".")
 		current := definition
 		for _, relationship := range parts[:len(parts)-1] {
-			relations := matchingParentRelations(org.Namespace, current, relationship)
+			relations := matchingParentRelations(&org, current, relationship)
 			if len(relations) == 0 && mode == "" {
 				// NATIVE soql_excerpt_columns/org.tsv dPathRel, dPathRelSel, dPathNotRef anonymous 50.0-68.0
 				message := MissingRelationshipMessage(relationship, "field path")
@@ -4811,7 +4882,7 @@ func validateFieldReference(org storage.OrgState, definition storage.ObjectDefin
 		}
 		leaf := parts[len(parts)-1]
 		visible := explicitRESTQueryFieldVisible(&org, current.APIName, leaf)
-		if _, known := storage.ResolveFieldName(current, org.Namespace, leaf); known && !missingNamespacedSnapshotField(org, current, leaf) && visible {
+		if _, known := storage.ResolveQueryFieldName(&org, current, leaf); known && !missingNamespacedSnapshotField(org, current, leaf) && visible {
 			return fieldUnavailableError(field, mode)
 		}
 		message := MissingColumnMessage(leaf, current.APIName)
@@ -4857,12 +4928,12 @@ func MissingParentInTwoHopProjection(org storage.OrgState, objectName, field str
 	if relationship, absent := absentRecordTypeRelationship(org, definition, field); absent {
 		return relationship, true
 	}
-	parents := matchingParentRelations(org.Namespace, definition, first)
+	parents := matchingParentRelations(&org, definition, first)
 	if len(parents) != 1 || parents[0].Polymorphic || len(parents[0].ParentObjects) != 1 {
 		return "", false
 	}
 	target, ok := storage.ResolveObjectName(org, parents[0].ParentObjects[0])
-	if !ok || len(matchingParentRelations(org.Namespace, org.Objects[target].Definition, second)) != 0 {
+	if !ok || len(matchingParentRelations(&org, org.Objects[target].Definition, second)) != 0 {
 		return "", false
 	}
 	return second, false
@@ -4900,9 +4971,13 @@ func absentRecordTypeRelationship(org storage.OrgState, definition storage.Objec
 }
 
 func missingNamespacedSnapshotField(org storage.OrgState, definition storage.ObjectDefinition, field string) bool {
-	return definition.CompleteFieldSnapshot && storage.IsNamespacedCustomFieldName(field) &&
-		!storage.HasExactFieldName(definition, field) &&
-		!storage.HasExactFieldName(definition, storage.StripNamespaceToken(org.Namespace, field))
+	if !definition.CompleteFieldSnapshot || !storage.IsNamespacedCustomFieldName(field) {
+		return false
+	}
+	local, undeclared := org.UndeclaredLocalName(field)
+	return !storage.HasExactFieldName(definition, field) &&
+		!storage.HasExactFieldName(definition, storage.StripNamespaceToken(org.Namespace, field)) &&
+		!(undeclared && storage.HasExactFieldName(definition, local))
 }
 
 func restQueryFieldVisible(org *storage.OrgState, object, field string) bool {
@@ -4960,7 +5035,7 @@ func fieldKnownForMode(org storage.OrgState, definition storage.ObjectDefinition
 		if len(definition.Fields) == 0 {
 			return true
 		}
-		_, ok := storage.ResolveFieldName(definition, org.Namespace, field)
+		_, ok := storage.ResolveQueryFieldName(&org, definition, field)
 		return ok
 	}
 	if namespacedCustomFieldTolerated(org, field) {
@@ -4974,7 +5049,7 @@ func fieldKnownForMode(org storage.OrgState, definition storage.ObjectDefinition
 		if strings.EqualFold(parts[1], "Id") && isSystemParentRelationship(parts[0]) {
 			return true
 		}
-		for _, relation := range matchingParentRelations(org.Namespace, definition, parts[0]) {
+		for _, relation := range matchingParentRelations(&org, definition, parts[0]) {
 			if relation.Polymorphic && strings.EqualFold(parts[1], "Type") {
 				return true
 			}
@@ -5021,7 +5096,7 @@ func fieldKnownForMode(org storage.OrgState, definition storage.ObjectDefinition
 		}
 		return false
 	}
-	_, ok := storage.ResolveFieldName(definition, org.Namespace, field)
+	_, ok := storage.ResolveQueryFieldName(&org, definition, field)
 	return ok
 }
 
@@ -5177,8 +5252,16 @@ func isCustomFieldName(name string) bool {
 	return hasSuffixFold(name, "__c")
 }
 
+func lookupParent(org storage.OrgState, name string, table storage.ObjectState, id storage.ID) (storage.Record, bool) {
+	if org.ParentAccess != nil {
+		return org.ParentAccess.LookupParent(name, table, id)
+	}
+	_, row, ok := storage.LookupRecordByID(table.Records, id)
+	return row, ok && !row.System.IsDeleted
+}
+
 func polymorphicParentObject(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, relationship string) (string, bool) {
-	for _, relation := range matchingParentRelations(org.Namespace, definition, relationship) {
+	for _, relation := range matchingParentRelations(&org, definition, relationship) {
 		parentID, ok := recordValue(org, definition, record, relation.Field)
 		if !ok || parentID.Kind == storage.ValueNull {
 			return "", false
@@ -5190,6 +5273,12 @@ func polymorphicParentObject(org storage.OrgState, definition storage.ObjectDefi
 				continue
 			}
 			parentObject := org.Objects[canonicalParent]
+			if org.ParentAccess != nil {
+				if _, ok := lookupParent(org, canonicalParent, parentObject, id); ok {
+					return canonicalParent, true
+				}
+				continue
+			}
 			if _, ok := parentObject.Records[id]; ok {
 				return canonicalParent, true
 			}
@@ -5223,16 +5312,19 @@ func relationshipValueWithLiteral(org storage.OrgState, record storage.Record, f
 	}
 	var relations []storage.Relationship
 	if literal == nil {
-		relations = matchingParentRelations(org.Namespace, object.Definition, parts[0])
+		relations = matchingParentRelations(&org, object.Definition, parts[0])
 	} else {
 		relations = literal.binding.relations[predicateFieldKey{object: object.Definition.APIName, field: parts[0]}]
 	}
 	for _, relation := range relations {
+		if org.ParentAccess != nil && !org.ParentAccess.ReadField(objectName, relation.Field) {
+			return storage.NullValue(), true
+		}
 		parentID, ok := recordValue(org, object.Definition, record, relation.Field, userIDs...)
 		if !ok || parentID.Kind == storage.ValueNull {
 			return storage.NullValue(), true
 		}
-		if strings.EqualFold(parts[1], "Id") {
+		if org.ParentAccess == nil && strings.EqualFold(parts[1], "Id") {
 			if literal != nil {
 				literal.fields.class = idLiteral
 			}
@@ -5255,8 +5347,8 @@ func relationshipValueWithLiteral(org storage.OrgState, record storage.Record, f
 				continue
 			}
 			parentObject := org.Objects[canonicalParent]
-			_, parent, ok := storage.LookupRecordByID(parentObject.Records, idFromValue(parentID))
-			if !ok || parent.System.IsDeleted {
+			parent, ok := lookupParent(org, canonicalParent, parentObject, idFromValue(parentID))
+			if !ok {
 				continue
 			}
 			parent.Object = canonicalParent
@@ -5268,7 +5360,19 @@ func relationshipValueWithLiteral(org storage.OrgState, record storage.Record, f
 			if strings.Contains(parts[1], ".") {
 				return relationshipValueWithLiteral(org, parent, parts[1], literal, userIDs...)
 			}
-			value, ok := literal.read(org, parentObject.Definition, parent, polymorphicTargetField(relation, parentObject.Definition, parts[1]), userIDs...)
+			key := polymorphicTargetField(relation, parentObject.Definition, parts[1])
+			if org.ParentAccess != nil {
+				if canonical, found := storage.ResolveQueryFieldName(&org, parentObject.Definition, key); found && !org.ParentAccess.ReadField(canonicalParent, canonical) {
+					return storage.NullValue(), true
+				}
+				if strings.EqualFold(parts[1], "Id") {
+					if literal != nil {
+						literal.fields.class = idLiteral
+					}
+					return parentID.Clone(), true
+				}
+			}
+			value, ok := literal.read(org, parentObject.Definition, parent, key, userIDs...)
 			if !ok {
 				return storage.NullValue(), true
 			}
@@ -5355,7 +5459,7 @@ func virtualParentRelationshipRecord(org storage.OrgState, record storage.Record
 	if !ok {
 		return storage.Value{}, storage.Record{}, false
 	}
-	for _, relation := range matchingParentRelations(org.Namespace, object.Definition, relationship) {
+	for _, relation := range matchingParentRelations(&org, object.Definition, relationship) {
 		for _, target := range relation.ParentObjects {
 			if !strings.EqualFold(target, "EntityDefinition") && !strings.EqualFold(target, "FieldDefinition") {
 				continue
@@ -5379,7 +5483,7 @@ func relationshipLookupPathKnown(org storage.OrgState, record storage.Record, re
 	if !ok {
 		return false
 	}
-	if len(matchingParentRelations(org.Namespace, object.Definition, first)) > 0 {
+	if len(matchingParentRelations(&org, object.Definition, first)) > 0 {
 		return true
 	}
 	return false
@@ -5432,7 +5536,7 @@ func ownedMetadataRelationshipName(org storage.OrgState, source storage.ObjectDe
 	if !hasField {
 		return storage.StringValue(qualifiedObject), true
 	}
-	_, field, ok := storage.ResolveFieldDefinition(definition, org.Namespace, fieldName)
+	_, field, ok := storage.ResolveQueryFieldDefinition(&org, definition, fieldName)
 	if !ok || !projectCustomSchemaName(org.Namespace, field.APIName) {
 		return storage.Value{}, false
 	}
@@ -5608,7 +5712,7 @@ func projectRESTParentField(org storage.OrgState, source storage.Record, project
 	relationship, field, nested := strings.Cut(path, ".")
 	if !nested {
 		definition := org.Objects[source.Object].Definition
-		if canonical, ok := storage.ResolveFieldName(definition, org.Namespace, path); ok {
+		if canonical, ok := storage.ResolveQueryFieldName(&org, definition, path); ok {
 			path = canonical
 		} else if strings.EqualFold(path, "Id") {
 			path = "Id"
@@ -5654,7 +5758,10 @@ func parentRelationshipRecord(org storage.OrgState, record storage.Record, relat
 	if !ok {
 		return storage.Value{}, storage.Record{}, false
 	}
-	for _, relation := range matchingParentRelations(org.Namespace, object.Definition, relationship) {
+	for _, relation := range matchingParentRelations(&org, object.Definition, relationship) {
+		if org.ParentAccess != nil && !org.ParentAccess.ReadField(objectName, relation.Field) {
+			return storage.Value{}, storage.Record{}, false
+		}
 		parentID, ok := recordValue(org, object.Definition, record, relation.Field)
 		if !ok || parentID.Kind == storage.ValueNull {
 			return storage.Value{}, storage.Record{}, false
@@ -5665,8 +5772,8 @@ func parentRelationshipRecord(org storage.OrgState, record storage.Record, relat
 				continue
 			}
 			parentObject := org.Objects[canonicalParent]
-			_, parent, ok := storage.LookupRecordByID(parentObject.Records, idFromValue(parentID))
-			if !ok || parent.System.IsDeleted {
+			parent, ok := lookupParent(org, canonicalParent, parentObject, idFromValue(parentID))
+			if !ok {
 				continue
 			}
 			parent.Object = canonicalParent
@@ -5718,10 +5825,27 @@ func parentRelationshipNameMatches(namespace string, relation storage.Relationsh
 
 // matchingParentRelations returns the relationships that candidate can follow
 // to a parent. Callers must not change them.
-func matchingParentRelations(namespace string, definition storage.ObjectDefinition, candidate string) []storage.Relationship {
-	return storage.ParentRelationships(&definition, namespace, candidate, func() []storage.Relationship {
-		return findParentRelations(namespace, definition, candidate)
+func matchingParentRelations(org *storage.OrgState, definition storage.ObjectDefinition, candidate string) []storage.Relationship {
+	relations := storage.ParentRelationships(&definition, org.Namespace, candidate, func() []storage.Relationship {
+		return findParentRelations(org.Namespace, definition, candidate)
 	})
+	prefix := org.DeclaredPackagePrefix(candidate)
+	if prefix == "" {
+		return relations
+	}
+	var own []storage.Relationship
+	for _, relation := range relations {
+		if anyInNamespace(prefix, relation.ParentRelationship, relation.Field, definition.APIName) {
+			own = append(own, relation)
+		}
+	}
+	return own
+}
+
+// anyInNamespace keeps the prefix of a declared package from naming the
+// project's own relationship.
+func anyInNamespace(namespace string, names ...string) bool {
+	return slices.ContainsFunc(names, func(name string) bool { return storage.StripNamespaceToken(namespace, name) != name })
 }
 
 func findParentRelations(namespace string, definition storage.ObjectDefinition, candidate string) []storage.Relationship {
@@ -5843,6 +5967,11 @@ func idFromValue(value storage.Value) storage.ID {
 	return ""
 }
 
+// RecordFieldValue reads a field of a stored record as a projection does.
+func RecordFieldValue(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, field string, actor storage.ID) (storage.Value, bool) {
+	return recordValue(org, definition, record, field, actor)
+}
+
 func recordValue(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, field string, userIDs ...storage.ID) (storage.Value, bool) {
 	if expr, ok := parseSelectFieldExpression(field); ok {
 		return selectFieldExpressionValue(org, definition, record, expr, userIDs...)
@@ -5854,7 +5983,7 @@ func recordValue(org storage.OrgState, definition storage.ObjectDefinition, reco
 			return relationshipValue(org, record, field, userIDs...)
 		}
 	}
-	canonicalField, resolved := resolveSOQLFieldName(definition, org.Namespace, field)
+	canonicalField, resolved := storage.ResolveQueryFieldName(&org, definition, field)
 	if resolved && canonicalField == "Id" {
 		return storage.IDValue(record.ID), true
 	}
@@ -5922,7 +6051,7 @@ func recordValue(org storage.OrgState, definition storage.ObjectDefinition, reco
 	// Reuse an exact resolution. Aliases still take the ordinary lookup
 	// after system-field canonicalization.
 	if canonicalField != field && len(definition.Fields) != 0 {
-		canonicalField, resolved = resolveSOQLFieldName(definition, org.Namespace, field)
+		canonicalField, resolved = storage.ResolveQueryFieldName(&org, definition, field)
 	}
 	if !resolved {
 		canonicalField = field
@@ -6077,10 +6206,6 @@ func firstSOQLString(fields map[string]storage.Value, names ...string) string {
 	return ""
 }
 
-func resolveSOQLFieldName(definition storage.ObjectDefinition, namespace, field string) (string, bool) {
-	return storage.ResolveFieldName(definition, namespace, field)
-}
-
 func stripQualifiedCurrentObjectField(org storage.OrgState, definition storage.ObjectDefinition, field string) (string, bool) {
 	parts := strings.SplitN(field, ".", 2)
 	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
@@ -6098,7 +6223,7 @@ func stripQualifiedCurrentObjectField(org storage.OrgState, definition storage.O
 	if strings.EqualFold(objectToken, canonicalObject) {
 		return fieldToken, true
 	}
-	if strings.EqualFold(storage.StripAnyNamespaceToken(objectToken), storage.StripAnyNamespaceToken(canonicalObject)) {
+	if org.DeclaredPackagePrefix(objectToken) == "" && strings.EqualFold(storage.StripAnyNamespaceToken(objectToken), storage.StripAnyNamespaceToken(canonicalObject)) {
 		return fieldToken, true
 	}
 	if org.Namespace != "" {
@@ -6126,6 +6251,14 @@ func recordFieldValue(org storage.OrgState, record storage.Record, field string)
 		}
 		return value, true
 	}
+	if storage.StripAnyNamespaceToken(field) != field {
+		if object, found := storage.ResolveObjectName(org, record.Object); found {
+			definition := org.Objects[object].Definition
+			if storage.HasExactFieldName(definition, field) {
+				return record.LegacyPackageField(definition, field)
+			}
+		}
+	}
 	if stripped := storage.StripNamespaceToken(org.Namespace, field); stripped != field {
 		if value, ok := record.GetField(stripped); ok {
 			return value, true
@@ -6136,10 +6269,8 @@ func recordFieldValue(org storage.OrgState, record storage.Record, field string)
 			return value, true
 		}
 	}
-	if unqualified := storage.StripAnyNamespaceToken(field); unqualified != field {
-		if value, ok := record.GetField(unqualified); ok {
-			return value, true
-		}
+	if local, ok := org.UndeclaredLocalName(field); ok {
+		return record.GetField(local)
 	}
 	return storage.Value{}, false
 }
@@ -6148,7 +6279,7 @@ func calculatedFieldValue(org storage.OrgState, definition storage.ObjectDefinit
 	if len(definition.Fields) == 0 {
 		return storage.Value{}, false
 	}
-	if canonical, ok := storage.ResolveFieldName(definition, org.Namespace, field); ok {
+	if canonical, ok := storage.ResolveQueryFieldName(&org, definition, field); ok {
 		field = canonical
 	}
 	fieldDef, ok := definition.Fields[field]
@@ -6824,7 +6955,7 @@ func plainStoredStringOrderField(org storage.OrgState, definition storage.Object
 	if _, system := canonicalSystemFieldName(field); system {
 		return "", false
 	}
-	canonical, ok := resolveSOQLFieldName(definition, org.Namespace, field)
+	canonical, ok := storage.ResolveQueryFieldName(&org, definition, field)
 	if !ok || canonical == "Id" || canonicalSystemFieldNameIs(canonical) ||
 		strings.EqualFold(canonical, "NamespacePrefix") || strings.EqualFold(canonical, "QualifiedApiName") {
 		return "", false

@@ -674,7 +674,7 @@ func (c *binder) declaration(inst *ir.Instruction, line *bline) bstmt {
 
 func (f *bframe) noteLong(v *Value) {
 	vm := f.vm
-	if v.Kind == ValueInt && v.Type == "Long" && !vm.limits.heapLocalLongUsed && vm.inHeapSampleEntry() {
+	if isLongIntValue(*v) && !vm.limits.heapLocalLongUsed && vm.inHeapSampleEntry() {
 		vm.limits.heapLocalLongUsed = true
 	}
 }
@@ -707,7 +707,7 @@ func (vm *VM) boundFits(kind bkind, typ string, v *Value) bool {
 	case bkInteger:
 		return v.Kind == ValueInt && v.Type == ""
 	case bkLong:
-		return v.Kind == ValueInt && v.Type == "Long"
+		return isLongIntValue(*v)
 	case bkBoolean:
 		return v.Kind == ValueBool && v.Type == ""
 	case bkString:
@@ -779,6 +779,9 @@ func (c *binder) quick(i int32, x bexpr) func(*bframe) bool {
 	case bkString:
 		if in := x.s; in != nil {
 			return func(f *bframe) bool {
+				if f.vm.heapMaySample {
+					return false // Preserve the full Value, including a literal marker.
+				}
 				v, ok := in(f)
 				if !ok {
 					return false
@@ -1037,10 +1040,24 @@ func (c *binder) branch(inst *ir.Instruction, line *bline) bstmt {
 		if err != nil {
 			return f.fail(err)
 		}
+		body := no
 		if ok {
-			return f.block(yes)
+			body = yes
 		}
-		return f.block(no)
+		relay := f.vm.limits.heapSampleCount != 0 && f.vm.keepsRelayText()
+		sig := f.block(body)
+		if relay && sig == bNone && len(body) != 0 {
+			before, after := body[0].before.slots, body[len(body)-1].scope.slots
+			if len(after) > len(before) {
+				for _, i := range after[len(before):] {
+					if v := f.s[i]; v.Kind == ValueString && !heapIDHandle(v) {
+						// A bound local has one slot per declaration.
+						f.vm.keepDeparted(-1-int(i), f.unit.slots[i].name, v, 0)
+					}
+				}
+			}
+		}
+		return sig
 	}
 }
 
@@ -1215,7 +1232,7 @@ func (c *binder) throw(inst *ir.Instruction) bstmt {
 			stack[0].anonymousDirectThrow = vm.callStack[0].anonymousDirectThrow
 		}
 		vm.heapUntrack()
-		f.out = annotateException(v, stack)
+		f.out = annotateException(v, vm.exceptionFrames(stack))
 		f.stack = stack
 		vm.heapBoundOwn(f.out)
 		return bThrow
@@ -1290,6 +1307,7 @@ func (c *binder) each(inst *ir.Instruction) bstmt {
 			expected = &legacy.epoch
 			defer func() { vm.legacySetTraversal = legacy.parent }()
 		}
+		member := collectionMemberType(list.Kind, collectionViewType(list))
 		for iteration := range values {
 			f.scope = outside
 			if legacy != nil {
@@ -1301,7 +1319,7 @@ func (c *binder) each(inst *ir.Instruction) bstmt {
 			if err := f.loopPass("enhanced for", iteration); err != nil {
 				return f.fail(err)
 			}
-			v := values[iteration]
+			v := readMember(member, values[iteration], bindingRead)
 			if !f.unchanged(slot.kind, typ, &v) {
 				coerced, err := vm.coerceAssignable(typ, v)
 				if err != nil {
@@ -1371,7 +1389,7 @@ func (c *binder) try(inst *ir.Instruction) bstmt {
 			if len(thrown.stack) == 0 {
 				thrown.stack = vm.rawStackFrames()
 			}
-			thrown.value = annotateException(thrown.value, thrown.stack)
+			thrown.value = annotateException(thrown.value, vm.exceptionFrames(thrown.stack))
 			f.out, f.stack, f.err = thrown.value, thrown.stack, nil
 			sig = bThrow
 		}

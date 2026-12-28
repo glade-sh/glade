@@ -39,7 +39,7 @@ func TestBoundTierAnswersTheCaptures(t *testing.T) {
 				}
 			}
 			check := func(t *testing.T, cite, id, api, got, native string) {
-				got = declaredTypeHeapCheck.ReplaceAllString(strings.ReplaceAll(got, "\n", `\n`), "incremental heap size != full walk")
+				got = strings.ReplaceAll(got, "\n", `\n`)
 				native = strings.ReplaceAll(native, "\n", `\n`)
 				known, row := gaps[id+"/"+api], behavior+"/"+id+"/"+api
 				want, listed := better[row]

@@ -720,3 +720,24 @@ System.assertEquals(before, Schema.getGlobalDescribe().size());
 		t.Fatal(err)
 	}
 }
+
+func TestMapEqualityReusesStoredOrder(t *testing.T) {
+	value := Map()
+	for _, key := range []string{"z", "b", "a"} {
+		value.Coll.GetMap()[key] = Int(1)
+		value.AddMapOrder(key)
+	}
+	allocs := testing.AllocsPerRun(100, func() {
+		keys := mapEqualityKeys(value)
+		if &keys[0] != &value.Coll.GetMapOrder()[0] {
+			t.Fatal("copied the stored order")
+		}
+	})
+	if allocs != 0 {
+		t.Fatalf("reading the stored order allocated %v times", allocs)
+	}
+	value.SetMapOrder([]string{"z"})
+	if got := mapEqualityKeys(value); !reflect.DeepEqual(got, []string{"z", "a", "b"}) {
+		t.Fatalf("partial order gave %v", got)
+	}
+}

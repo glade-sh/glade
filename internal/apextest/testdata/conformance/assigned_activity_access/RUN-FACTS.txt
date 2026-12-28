@@ -1,0 +1,9 @@
+Two Developer scratch orgs, capture-v7, API 50.0, 62.0, 67.0 and 68.0.
+Runs started at 2026-12-26T19:11:52Z and 2026-12-26T19:13:10Z.
+Both runs returned identical rows. Both orgs were deleted and verified gone.
+The deployed class versions were read back. Assertions report the outcomes.
+
+Minimum Access with neither, EditTask alone or EditEvent alone through
+an assigned set, and Standard User as a control. The flags report read,
+create, update and delete. USER_MODE insert, update and delete must
+all succeed to report ok.

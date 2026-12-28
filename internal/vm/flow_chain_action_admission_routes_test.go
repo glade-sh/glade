@@ -60,3 +60,24 @@ func TestFlowChainActionAdmissionBoundariesInlineAndReferenceRoutes(t *testing.T
 		}
 	}
 }
+
+func TestFlowActionCollectionSaveAdmission(t *testing.T) {
+	for _, lookup := range []bool{false, true} {
+		rule := storage.FlowRule{ProcessType: "AutoLaunchedFlow", Variables: []storage.FlowVariable{{Name: "result", DataType: "String", IsOutput: true}}}
+		if lookup {
+			rule.Steps = append(rule.Steps, storage.FlowStep{Kind: "recordLookup", RecordLookup: storage.FlowRecordLookup{Name: "rows", ObjectName: "Contact", StoreOutputAutomatically: true}})
+		} else {
+			rule.Variables = append(rule.Variables, storage.FlowVariable{Name: "rows", DataType: "SObject", ObjectType: "Contact", IsInput: true, IsCollection: true})
+		}
+		rule.Steps = append(rule.Steps, storage.FlowStep{Kind: "reference", Target: "finish"})
+		save := storage.FlowStep{Kind: "recordUpdate", RecordUpdate: storage.FlowRecordUpdate{InputReference: "rows"}}
+		rule.StepTargets = map[string][]storage.FlowStep{"finish": {{Kind: "assignment", Assignment: storage.FlowAssignment{Operator: "Assign", Target: "result", LiteralValue: "done"}}}, "unused": {save}}
+		if invocableFlowActionSupported(rule) {
+			t.Errorf("unreachable collection save changed action admission, lookup=%t", lookup)
+		}
+		rule.StepTargets["finish"] = []storage.FlowStep{save}
+		if !invocableFlowActionSupported(rule) {
+			t.Errorf("referenced collection save rejected, lookup=%t", lookup)
+		}
+	}
+}

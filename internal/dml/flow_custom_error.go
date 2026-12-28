@@ -10,6 +10,8 @@ import (
 type flowCustomErrorFailure struct {
 	cause           error
 	capturedFormula bool
+	// source is the triggering record of an after-save interview.
+	source storage.ID
 }
 
 func (failure *flowCustomErrorFailure) Error() string { return failure.cause.Error() }

@@ -42,16 +42,22 @@ var recordsFieldOwners = map[string][]string{
 	"internal/server/data_query_handlers.go":   {"result"},
 	"internal/gladecli/db_command.go":          {"result"},
 	"internal/dbmanager/lookup.go":             {"out"},
-	"internal/dml/automation.go":               {"context"},
-	"internal/dml/dml.go":                      {"output"},
-	"internal/dml/duplicate_rules.go":          {"b.m", "match"},
-	"internal/gladecli/cli.go":                 {"info"},
-	"internal/orgimport/sf.go":                 {"result", "object"},
-	"internal/server/composite_handlers.go":    {"body"},
-	"internal/storage/fixture.go":              {"fixtureObject"},
-	"internal/storage/sqlite.go":               {"summary"},
-	"internal/vm/platform_passive_members.go":  {"input"},
-	"internal/vm/soql_runtime.go":              {"result"},
+	// ObjectSummary.Records is a row count.
+	"internal/dbmanager/manager.go":   {"summary"},
+	"internal/dml/automation.go":      {"context"},
+	"internal/dml/dml.go":             {"output"},
+	"internal/dml/duplicate_rules.go": {"b.m", "match"},
+	"internal/gladecli/cli.go":        {"info"},
+	"internal/orgimport/sf.go":        {"result", "object"},
+	// The request rows of a compositeSObjectBody, a slice.
+	"internal/server/composite_handlers.go":      {"body", "batch"},
+	"internal/server/composite_relationships.go": {"body"},
+	// The row slice of a fixture block, before it is applied to an org.
+	"internal/server/glade_handlers.go":       {"block"},
+	"internal/storage/fixture.go":             {"fixtureObject"},
+	"internal/storage/sqlite.go":              {"summary"},
+	"internal/vm/platform_passive_members.go": {"input"},
+	"internal/vm/soql_runtime.go":             {"result"},
 }
 
 // TestObjectStateRecordsWritesUseFunnel fails when non-test code under

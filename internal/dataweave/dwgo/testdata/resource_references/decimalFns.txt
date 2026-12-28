@@ -1,0 +1,5 @@
+%dw 2.0
+import decimalAdd,decimalSubtract,decimalMultiply,decimalDivide,decimalPow from dw::util::Math
+output application/json
+---
+decimalAdd(1,1)

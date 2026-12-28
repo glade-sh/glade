@@ -1,0 +1,11 @@
+api	class	method	glade
+62.0	ContactDefaults	copies	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);OK
+67.0	ContactDefaults	copies	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);OK
+68.0	ContactDefaults	copies	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced, DoNotCall, HasOptedOutOfEmail);OK
+62.0	ContactDefaults	setup	true|MIXED_DML_OPERATION:()
+67.0	ContactDefaults	setup	true|MIXED_DML_OPERATION:()
+68.0	ContactDefaults	setup	true|MIXED_DML_OPERATION:()
+50.0	DefaultWrites	groups	OK;OK;OK;OK;OK;OK
+62.0	DefaultWrites	groups	OK;OK;OK;OK;OK;OK
+67.0	DefaultWrites	groups	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);OK;OK
+68.0	DefaultWrites	groups	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);OK;OK

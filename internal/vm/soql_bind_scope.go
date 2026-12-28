@@ -266,10 +266,7 @@ func collectBindSites(instructions []ir.Instruction, sites map[int]struct{}) {
 // does (dynamic_bind_scope_paths D38: System.DmlException).
 func (vm *VM) bindValueTypeName(value Value) string {
 	if value.Kind == ValueObject && isExceptionType(value.Type) {
-		if class, ok := vm.lookupClass(value.Type); ok && !class.PlatformType {
-			return vm.classTypeToken(class)
-		}
-		return vm.exceptionQualifiedTypeName(value.Type)
+		return vm.exceptionTypeDisplayName(value.Type)
 	}
-	return valueTypeName(value)
+	return triggerDisplayName(valueTypeName(value))
 }

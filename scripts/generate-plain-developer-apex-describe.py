@@ -45,6 +45,28 @@ def format_observation(key, fields, flags):
     return (",".join(fields), *("1" if v else "0" for v in flags[2:]))
 
 
+def field_order_capture(path):
+    result = {}
+    with path.open(encoding="utf-8", newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t", quoting=csv.QUOTE_NONE):
+            _, marker, order = row["outcome"].partition("fieldOrder=Fail System.AssertException: Assertion Failed: ORDER|")
+            if not marker:
+                continue
+            for line in order.partition("; ")[0].split(r"\n"):
+                name, flags, count, fields = line.split()
+                key = name, row["api"]
+                names = fields.split(",")
+                if key in result or len(names) != int(count) or len(flags) != 4 or set(flags) - set("01"):
+                    raise ValueError(f"{key}: invalid field order or flags")
+                # This capture records accessibility followed by the three write flags.
+                if len(set(names)) != len(names) or not all(n.isascii() and n.isidentifier() for n in names):
+                    raise ValueError(f"{key}: invalid field names")
+                result[key] = (fields, *flags[1:])
+    if not result or {api for _, api in result} != {f"{v}.0" for v in VERSIONS}:
+        raise ValueError("incomplete field order capture")
+    return result
+
+
 def generate(fixture, output):
     fields = read_capture(fixture / "inventory.tsv", "canonicalFieldsJson")
     caps = read_capture(fixture / "caps.tsv", "objectFlags")
@@ -63,6 +85,10 @@ def generate(fixture, output):
         if obj in objects or api not in versions or type(createable) is not bool:
             raise ValueError(f"{obj} at {api}: invalid supplemental createability observation")
         projected[obj, api] = ("?", "1" if createable else "0", "?", "?")
+    for key, observation in field_order_capture(ADDITIONS.with_name("org.tsv")).items():
+        if key in projected and projected[key] != observation:
+            raise ValueError(f"{key}: conflicting field inventories")
+        projected[key] = observation
     lines = ["object\tfirst_api\tlast_api\tfields\tcreateable\tupdateable\tdeletable"]
     for obj in sorted({name for name, _ in projected}):
         def row_at(version):

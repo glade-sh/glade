@@ -1,0 +1,8 @@
+capture: inherited_receiver_initialization
+scratch org 1 (deleted after verification of class versions): started: 2026-12-26T18:41:46Z, finished: 2026-12-26T18:42:56Z
+scratch org 2 (deleted after verification of class versions): started: 2026-12-26T18:43:05Z, finished: 2026-12-26T18:43:51Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest
+sf: @salesforce/cli/2.162.7
+The two runs agree on all 4 rows. Each saved test reports its observation by a failing assertion.
+The project uses 67.0 as a placeholder. Each class ran at the API of its row.

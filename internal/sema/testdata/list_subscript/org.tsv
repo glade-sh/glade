@@ -1,0 +1,25 @@
+id	api	compiled	outcome
+WriteIndexAssign	50.0	false	WriteIndexAssign: List index must be of type Integer: NULL
+WriteIndexAssign	62.0	false	WriteIndexAssign: List index must be of type Integer: NULL
+WriteIndexAssign	67.0	false	WriteIndexAssign: List index must be of type Integer: NULL
+WriteIndexAssign	68.0	false	WriteIndexAssign: List index must be of type Integer: NULL
+WriteIndexCall	50.0	true	class deployed
+WriteIndexCall	62.0	true	class deployed
+WriteIndexCall	67.0	true	class deployed
+WriteIndexCall	68.0	true	class deployed
+WriteIndexNum	50.0	true	class deployed
+WriteIndexNum	62.0	true	class deployed
+WriteIndexNum	67.0	true	class deployed
+WriteIndexNum	68.0	true	class deployed
+WriteIndexRead	50.0	false	WriteIndexRead: List index must be of type Integer: NULL
+WriteIndexRead	62.0	false	WriteIndexRead: List index must be of type Integer: NULL
+WriteIndexRead	67.0	false	WriteIndexRead: List index must be of type Integer: NULL
+WriteIndexRead	68.0	false	WriteIndexRead: List index must be of type Integer: NULL
+WriteIndexText	50.0	false	WriteIndexText: List index must be of type Integer: String
+WriteIndexText	62.0	false	WriteIndexText: List index must be of type Integer: String
+WriteIndexText	67.0	false	WriteIndexText: List index must be of type Integer: String
+WriteIndexText	68.0	false	WriteIndexText: List index must be of type Integer: String
+WriteIndexTyped	50.0	true	class deployed
+WriteIndexTyped	62.0	true	class deployed
+WriteIndexTyped	67.0	true	class deployed
+WriteIndexTyped	68.0	true	class deployed

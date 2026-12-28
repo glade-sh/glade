@@ -1,0 +1,35 @@
+Collection member identity in bulk writes, list comparisons and Object keys.
+Each of 72 rows agreed in two fresh Developer scratch orgs. APIs 50.0, 62.0, 67.0 and 68.0.
+Each class ran as a versioned copy. Tooling confirmed the API version.
+Replay uses the original class names. The test methods report their answers
+in assertions. Anonymous Apex prints the answer. No DML. All six deletions were verified.
+
+Rows 2 to 45 (CopyNumbersTest, NullMemberTest, ShortKeyTest and anonymous calls)
+started: 2026-12-26T19:41:08Z
+finished: 2026-12-26T19:43:46Z
+cases.tsv sha256: 737ddd66f36d304a
+residue rows: 0=32, n/a=12
+started: 2026-12-26T19:41:22Z
+finished: 2026-12-26T19:43:57Z
+cases.tsv sha256: 737ddd66f36d304a
+residue rows: 0=32, n/a=12
+
+Rows 46 to 61 (KeyMembershipTest, liveKeys, ownKeys, together)
+started: 2026-12-26T19:44:56Z
+finished: 2026-12-26T19:46:22Z
+cases.tsv sha256: 64e0a771ccb0f534
+residue rows: 0=12, n/a=4
+started: 2026-12-26T19:45:01Z
+finished: 2026-12-26T19:46:36Z
+cases.tsv sha256: 64e0a771ccb0f534
+residue rows: 0=12, n/a=4
+
+Rows 62 to 73 (BoxedMembersTest, boxedPairs, typedMembers)
+started: 2026-12-26T19:46:31Z
+finished: 2026-12-26T19:47:46Z
+cases.tsv sha256: b403671e8f6c14d2
+residue rows: 0=8, n/a=4
+started: 2026-12-26T19:46:37Z
+finished: 2026-12-26T19:47:51Z
+cases.tsv sha256: b403671e8f6c14d2
+residue rows: 0=8, n/a=4

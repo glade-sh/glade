@@ -197,6 +197,10 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		Consumers: []FeatureConsumer{{"storage", "internal/storage/org_object_availability.go"}},
 	},
 	{
+		Name:      "EnhancedNotes",
+		Consumers: []FeatureConsumer{{"storage", "internal/storage/fixture.go"}, {"project", "internal/project/project.go"}},
+	},
+	{
 		Name:      "OmniChannel",
 		Consumers: []FeatureConsumer{{"storage", "internal/storage/org_object_availability.go"}, {"project", "internal/project/project.go"}},
 	},
@@ -312,6 +316,13 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		Name: "SocialCustomerService",
 		Consumers: []FeatureConsumer{
 			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
+		},
+	},
+	{
+		Name: "EnhancedNotes",
+		Consumers: []FeatureConsumer{
+			{"project", "internal/project/project.go"},
+			{"storage", "internal/storage/fixture.go"},
 		},
 	},
 	{

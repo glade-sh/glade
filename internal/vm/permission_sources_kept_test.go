@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -72,6 +73,43 @@ func TestPermissionSetsOfAUserAreReadOnce(t *testing.T) {
 	if grown := append(first, permissionGrantSource{ID: "x"}); len(grown) != 2 || keptSets(machine, keptUser) != "1" {
 		t.Fatal("a caller changed the kept answer")
 	}
+}
+
+// NATIVE activity_assignment_expiry/org.tsv:3-5 istest 62.0,67.0,68.0.
+// The same set can reach the user by two assignments with different dates.
+func TestAssignedPermissionFollowsClock(t *testing.T) {
+	machine := keptSourcesMachine()
+	keptPut(machine, "Profile", stringField(machine.executionUser, "ProfileId"), map[string]storage.Value{
+		"Name": storage.StringValue("Minimum Access - Salesforce"),
+	})
+	const set, group = "0PS000000000001AAA", "0PG000000000001AAA"
+	const permission = "PermissionsEditTask"
+	keptPut(machine, "PermissionSet", set, map[string]storage.Value{permission: storage.BooleanValue(true)})
+	direct := keptAssignment(keptUser, set, "")
+	direct["ExpirationDate"] = storage.DateTimeValue("2030-01-02T00:00:00Z")
+	keptPut(machine, "PermissionSetAssignment", "0Pa000000000001AAA", direct)
+	keptPut(machine, "PermissionSetGroup", group, nil)
+	keptPut(machine, "PermissionSetGroupComponent", "0PC000000000001AAA", map[string]storage.Value{
+		"PermissionSetGroupId": storage.IDValue(group), "PermissionSetId": storage.IDValue(set),
+	})
+	grouped := keptAssignment(keptUser, "", group)
+	grouped["ExpirationDate"] = storage.DateTimeValue("2030-01-04T00:00:00Z")
+	keptPut(machine, "PermissionSetAssignment", "0Pa000000000002AAA", grouped)
+	check := func(day int, want bool) {
+		t.Helper()
+		machine.fakeNow = time.Date(2030, 1, day, 12, 0, 0, 0, time.UTC)
+		if got := machine.currentUserHasAnyPermission(permission); got != want {
+			t.Errorf("day %d: permission %t, want %t", day, got, want)
+		}
+	}
+	check(5, true) // A project without permission files keeps its old lookup.
+	sets := machine.Org.Objects["PermissionSet"]
+	sets.Definition.Metadata = map[string]string{storage.ProjectPermissionFiles: "true"}
+	machine.Org.Objects["PermissionSet"] = sets
+	check(1, true)
+	check(3, true)
+	check(5, false)
+	check(1, true)
 }
 
 func TestKeptPermissionSetsFollowTheRows(t *testing.T) {

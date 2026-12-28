@@ -16,7 +16,7 @@ func (m Manager) CreateRecord(objectName string, payload MutationPayload) Mutati
 	if !result.Success {
 		return result
 	}
-	engine := dml.NewEngine(m.Org)
+	engine := m.mutationEngine()
 	results := engine.Insert([]storage.Record{record})
 	return m.mutationResult(definition, firstDMLResult(results), true)
 }
@@ -29,7 +29,7 @@ func (m Manager) UpdateRecord(objectName, id string, payload MutationPayload) Mu
 	if !result.Success {
 		return result
 	}
-	engine := dml.NewEngine(m.Org)
+	engine := m.mutationEngine()
 	results := engine.Update([]storage.Record{record})
 	return m.mutationResult(definition, firstDMLResult(results), false)
 }
@@ -42,7 +42,7 @@ func (m Manager) DeleteRecord(objectName, id string) MutationResult {
 	if blocked, ok := blockedObjectMutationResult(resolved, object.Definition, "delete"); ok {
 		return blocked
 	}
-	engine := dml.NewEngine(m.Org)
+	engine := m.mutationEngine()
 	results := engine.Delete([]storage.Record{{Object: resolved, ID: storage.ID(id)}})
 	return m.mutationResult(object.Definition, firstDMLResult(results), false)
 }
@@ -55,7 +55,7 @@ func (m Manager) UndeleteRecord(objectName, id string) MutationResult {
 	if blocked, ok := blockedObjectMutationResult(resolved, object.Definition, "undelete"); ok {
 		return blocked
 	}
-	engine := dml.NewEngine(m.Org)
+	engine := m.mutationEngine()
 	results := engine.Undelete([]storage.Record{{Object: resolved, ID: storage.ID(id)}})
 	return m.mutationResult(object.Definition, firstDMLResult(results), false)
 }

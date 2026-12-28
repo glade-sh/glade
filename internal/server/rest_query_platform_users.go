@@ -1,6 +1,8 @@
 package server
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/soql"
@@ -14,6 +16,12 @@ func (s *Server) restQueryOrg(query soql.Query, version, nextPath string) storag
 		return s.financeToolingInventoryOrg()
 	}
 	org := *s.Org
+	if nextPath == "query" && strings.EqualFold(query.Object, "ListView") && len(s.Source.Project.ListViewFiles) != 0 {
+		view := org.CloneObjectsShallow(1)
+		if _, err := s.projectViews.Stage(&view, s.Source.Project.ListViewFiles); err == nil {
+			return view
+		}
+	}
 	if !strings.EqualFold(query.Object, "User") {
 		return org
 	}
@@ -35,7 +43,7 @@ func (s *Server) restUserOrg(includeServiceUsers bool) storage.OrgState {
 	view := org.CloneObjectsShallow(0)
 	users := storage.ObjectState{Definition: stored.Definition}
 	users.SetRecords(stored.Records)
-	forPlatformUser(stored, includeServiceUsers, func(record storage.Record) { users.PutRecord(record.ID, record) })
+	forPlatformUser(stored, func(record storage.Record) { users.PutRecord(record.ID, record) })
 	if !includeServiceUsers {
 		view.Objects["User"] = users
 		storage.RebuildObjectIndexes(&view, "User")
@@ -84,52 +92,83 @@ func (s *Server) restUserOrg(includeServiceUsers bool) storage.OrgState {
 	return view
 }
 
-// Stored platform users stand in for the synthetic rows and retain their IDs.
-func forPlatformUser(users storage.ObjectState, shareProfile bool, yield func(storage.Record)) {
-	present := make(map[string]bool, 2)
-	automated := 0
-	automatedProfile := storage.ID("00e000000000lo1")
-	for _, row := range users.Records {
-		userType, _ := row.GetField("UserType")
-		if userType.Kind == storage.ValueString && strings.EqualFold(userType.String, "AutomatedProcess") {
-			automated++
-			name, _ := row.GetField("Name")
-			present[strings.ToLower(name.String)] = true
-			if shareProfile && strings.EqualFold(name.String, "Automated Process") {
-				if profile, _ := row.GetField("ProfileId"); profile.ID != "" {
-					automatedProfile = profile.ID
-				}
-			}
+func projectedEventSubscriber(users storage.ObjectState) storage.Record {
+	var actor storage.Record
+	forPlatformUser(users, func(user storage.Record) {
+		// An unidentified import does not say which of the two it is.
+		if stored, found := users.Records[user.ID]; userString(user, "Name", "") == "Automated Process" && (!found || !unnamedAutomatedUser(stored) || storedProcessID(users) == user.ID) {
+			actor = user
 		}
-	}
-	for _, user := range []struct {
-		id, profile storage.ID
-		name        string
-	}{
-		{"005000000000lo1", "00e000000000lo1", "Automated Process"},
-		{"005000000000lo2", "00e000000000lo2", "Data.com Clean"},
-	} {
-		if automated >= 2 {
+	})
+	return actor
+}
+
+// The two users share a profile ID but have no visible Profile relationship
+// (g2p_rest_query/org.tsv:1258-1333). Fill omissions in the read view only.
+func forPlatformUser(users storage.ObjectState, yield func(storage.Record)) {
+	process, clean, count := storage.AutomatedUserInventory(users)
+	profile := storage.ID("00e000000000lo1")
+	for _, row := range []storage.Record{process, clean} {
+		if value, _ := row.GetField("ProfileId"); value.ID != "" {
+			profile = value.ID
 			break
 		}
-		if _, _, occupied := storage.LookupRecordByID(users.Records, user.id); occupied || present[strings.ToLower(user.name)] {
-			continue
-		}
-		automated++
-		profile := user.profile
-		if shareProfile {
-			profile = automatedProfile
-		}
-		yield(storage.Record{
-			ID:     user.id,
-			Object: "User",
-			Fields: map[string]storage.Value{
-				"Name":      storage.StringValue(user.name),
-				"UserType":  storage.StringValue("AutomatedProcess"),
-				"ProfileId": storage.IDValue(profile),
-			},
-		})
 	}
+	// An import can omit both Name and Alias. It takes one of the two places
+	// and keeps its Id. A lone one is the event user and already has its place.
+	var unnamed []storage.ID
+	for key, row := range users.Records {
+		if key != process.ID && !row.System.IsDeleted && unnamedAutomatedUser(row) {
+			unnamed = append(unnamed, key)
+		}
+	}
+	slices.Sort(unnamed)
+	project := func(row storage.Record, id storage.ID, name, alias string) {
+		if row.ID == "" && len(unnamed) > 0 {
+			row = users.Records[unnamed[0]].Clone()
+			row.ID, unnamed = unnamed[0], unnamed[1:]
+		} else if row.ID == "" {
+			if count >= 2 {
+				return
+			}
+			count++
+			// An imported record can occupy either local key.
+			for n := 1; users.HasRecordID(id); n++ {
+				id = storage.ID(fmt.Sprintf("005%09d%s", n, id[12:]))
+			}
+			row = storage.Record{ID: id, Object: "User", Fields: map[string]storage.Value{}}
+		} else {
+			row = row.Clone()
+		}
+		for field, value := range map[string]storage.Value{
+			"Name":           storage.StringValue(name),
+			"Alias":          storage.StringValue(alias),
+			"UserType":       storage.StringValue("AutomatedProcess"),
+			"ProfileId":      storage.IDValue(profile),
+			"IsActive":       storage.BooleanValue(true),
+			"TimeZoneSidKey": storage.StringValue("America/Los_Angeles"),
+			"LocaleSidKey":   storage.StringValue("en_US"),
+		} {
+			if _, ok := row.GetField(field); !ok && !row.HasExplicitNull(field) {
+				row.Fields[field] = value
+			}
+		}
+		yield(row)
+	}
+	project(process, "005000000000lo1", storage.AutomatedProcessName, storage.AutomatedProcessAlias)
+	project(clean, "005000000000lo2", storage.DataCleanName, storage.DataCleanAlias)
+}
+
+func unnamedAutomatedUser(row storage.Record) bool {
+	kind, _ := row.GetField("UserType")
+	_, named := row.GetField("Name")
+	_, aliased := row.GetField("Alias")
+	return strings.EqualFold(kind.String, "AutomatedProcess") && !named && !aliased && !row.HasExplicitNull("Name") && !row.HasExplicitNull("Alias")
+}
+
+func storedProcessID(users storage.ObjectState) storage.ID {
+	process, _ := storage.StoredAutomatedUsers(users)
+	return process.ID
 }
 
 func (s *Server) capturedHistoricalUserRoutes() bool {
@@ -150,7 +189,7 @@ func platformUserByID(users storage.ObjectState, id storage.ID) (storage.Record,
 		return user, !user.System.IsDeleted && userType.Kind == storage.ValueString && strings.EqualFold(userType.String, "AutomatedProcess")
 	}
 	var record storage.Record
-	forPlatformUser(users, false, func(user storage.Record) {
+	forPlatformUser(users, func(user storage.Record) {
 		if storage.IDsEqual(user.ID, id) {
 			record = user
 		}

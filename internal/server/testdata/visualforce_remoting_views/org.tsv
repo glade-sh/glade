@@ -1,0 +1,9 @@
+run	api	ready	page	query	locator	list
+1	50.0	ok	absent	yes	yes	yes
+1	62.0	ok	absent	yes	yes	yes
+1	67.0	ok	absent	yes	yes	yes
+1	68.0	ok	absent	yes	yes	yes
+2	50.0	ok	absent	yes	yes	yes
+2	62.0	ok	absent	yes	yes	yes
+2	67.0	ok	absent	yes	yes	yes
+2	68.0	ok	absent	yes	yes	yes

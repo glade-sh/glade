@@ -40,15 +40,21 @@ func TestJSONDatetimeNullKeepsUnobservedOrigins(t *testing.T) {
 	for _, cell := range []struct {
 		name, api, namespace string
 		root, sourceClass    bool
+		quotedOnly           bool
 	}{
-		{name: "source61", api: "61.0", root: true},
-		{name: "source68", api: "68.0", root: true},
+		// Bare null at every API 50-68 is native-backed (g2p_json_root_null_scalars,
+		// replayed by TestG2P004NativeObservations); only the quoted form is unobserved.
+		{name: "source61", api: "61.0", root: true, quotedOnly: true},
+		{name: "source68", api: "68.0", root: true, quotedOnly: true},
 		{name: "unknown-source", root: true},
 		{name: "recursive", api: "67.0"},
 		{name: "source-class", api: "67.0", root: true, sourceClass: true},
 		{name: "namespace", api: "67.0", root: true, namespace: "Owned"},
 	} {
 		for _, raw := range []any{nil, "null"} {
+			if cell.quotedOnly && raw == nil {
+				continue
+			}
 			t.Run(fmt.Sprintf("%s/%v", cell.name, raw), func(t *testing.T) {
 				machine := New(nil)
 				machine.currentMethod = Method{APIVersion: cell.api}

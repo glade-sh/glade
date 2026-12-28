@@ -1,0 +1,97 @@
+issuer	object	source	api	route	status	record_path	code	message
+50.0	ApexClass	query	50.0	tooling/query	200	/services/data/v50.0/tooling/sobjects/ApexClass	-	-
+50.0	ApexClass	query	50.0	query	200	/services/data/v50.0/sobjects/ApexClass	-	-
+50.0	ApexClass	query	68.0	tooling/query	200	/services/data/v68.0/tooling/sobjects/ApexClass	-	-
+50.0	ApexClass	query	68.0	query	200	/services/data/v68.0/sobjects/ApexClass	-	-
+50.0	ApexClass	queryAll	50.0	tooling/query	200	/services/data/v50.0/tooling/sobjects/ApexClass	-	-
+50.0	ApexClass	queryAll	50.0	query	200	/services/data/v50.0/sobjects/ApexClass	-	-
+50.0	ApexClass	queryAll	68.0	tooling/query	200	/services/data/v68.0/tooling/sobjects/ApexClass	-	-
+50.0	ApexClass	queryAll	68.0	query	200	/services/data/v68.0/sobjects/ApexClass	-	-
+50.0	Contact	query	50.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+50.0	Contact	query	50.0	query	200	/services/data/v50.0/sobjects/Contact	-	-
+50.0	Contact	query	68.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+50.0	Contact	query	68.0	query	200	/services/data/v68.0/sobjects/Contact	-	-
+50.0	Contact	queryAll	50.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+50.0	Contact	queryAll	50.0	query	200	/services/data/v50.0/sobjects/Contact	-	-
+50.0	Contact	queryAll	68.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+50.0	Contact	queryAll	68.0	query	200	/services/data/v68.0/sobjects/Contact	-	-
+55.0	ApexClass	query	55.0	tooling/query	200	/services/data/v55.0/tooling/sobjects/ApexClass	-	-
+55.0	ApexClass	query	55.0	query	200	/services/data/v55.0/sobjects/ApexClass	-	-
+55.0	ApexClass	query	56.0	tooling/query	200	/services/data/v56.0/tooling/sobjects/ApexClass	-	-
+55.0	ApexClass	query	56.0	query	200	/services/data/v56.0/sobjects/ApexClass	-	-
+55.0	ApexClass	queryAll	55.0	tooling/query	200	/services/data/v55.0/tooling/sobjects/ApexClass	-	-
+55.0	ApexClass	queryAll	55.0	query	200	/services/data/v55.0/sobjects/ApexClass	-	-
+55.0	ApexClass	queryAll	56.0	tooling/query	200	/services/data/v56.0/tooling/sobjects/ApexClass	-	-
+55.0	ApexClass	queryAll	56.0	query	200	/services/data/v56.0/sobjects/ApexClass	-	-
+55.0	Contact	query	55.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+55.0	Contact	query	55.0	query	200	/services/data/v55.0/sobjects/Contact	-	-
+55.0	Contact	query	56.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+55.0	Contact	query	56.0	query	200	/services/data/v56.0/sobjects/Contact	-	-
+55.0	Contact	queryAll	55.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+55.0	Contact	queryAll	55.0	query	200	/services/data/v55.0/sobjects/Contact	-	-
+55.0	Contact	queryAll	56.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+55.0	Contact	queryAll	56.0	query	200	/services/data/v56.0/sobjects/Contact	-	-
+56.0	ApexClass	query	56.0	tooling/query	200	/services/data/v56.0/tooling/sobjects/ApexClass	-	-
+56.0	ApexClass	query	56.0	query	200	/services/data/v56.0/sobjects/ApexClass	-	-
+56.0	ApexClass	query	55.0	tooling/query	200	/services/data/v55.0/tooling/sobjects/ApexClass	-	-
+56.0	ApexClass	query	55.0	query	200	/services/data/v55.0/sobjects/ApexClass	-	-
+56.0	ApexClass	queryAll	56.0	tooling/query	200	/services/data/v56.0/tooling/sobjects/ApexClass	-	-
+56.0	ApexClass	queryAll	56.0	query	200	/services/data/v56.0/sobjects/ApexClass	-	-
+56.0	ApexClass	queryAll	55.0	tooling/query	200	/services/data/v55.0/tooling/sobjects/ApexClass	-	-
+56.0	ApexClass	queryAll	55.0	query	200	/services/data/v55.0/sobjects/ApexClass	-	-
+56.0	Contact	query	56.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+56.0	Contact	query	56.0	query	200	/services/data/v56.0/sobjects/Contact	-	-
+56.0	Contact	query	55.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+56.0	Contact	query	55.0	query	200	/services/data/v55.0/sobjects/Contact	-	-
+56.0	Contact	queryAll	56.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+56.0	Contact	queryAll	56.0	query	200	/services/data/v56.0/sobjects/Contact	-	-
+56.0	Contact	queryAll	55.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+56.0	Contact	queryAll	55.0	query	200	/services/data/v55.0/sobjects/Contact	-	-
+62.0	ApexClass	query	62.0	tooling/query	200	/services/data/v62.0/tooling/sobjects/ApexClass	-	-
+62.0	ApexClass	query	62.0	query	200	/services/data/v62.0/sobjects/ApexClass	-	-
+62.0	ApexClass	query	67.0	tooling/query	200	/services/data/v67.0/tooling/sobjects/ApexClass	-	-
+62.0	ApexClass	query	67.0	query	200	/services/data/v67.0/sobjects/ApexClass	-	-
+62.0	ApexClass	queryAll	62.0	tooling/query	200	/services/data/v62.0/tooling/sobjects/ApexClass	-	-
+62.0	ApexClass	queryAll	62.0	query	200	/services/data/v62.0/sobjects/ApexClass	-	-
+62.0	ApexClass	queryAll	67.0	tooling/query	200	/services/data/v67.0/tooling/sobjects/ApexClass	-	-
+62.0	ApexClass	queryAll	67.0	query	200	/services/data/v67.0/sobjects/ApexClass	-	-
+62.0	Contact	query	62.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+62.0	Contact	query	62.0	query	200	/services/data/v62.0/sobjects/Contact	-	-
+62.0	Contact	query	67.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+62.0	Contact	query	67.0	query	200	/services/data/v67.0/sobjects/Contact	-	-
+62.0	Contact	queryAll	62.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+62.0	Contact	queryAll	62.0	query	200	/services/data/v62.0/sobjects/Contact	-	-
+62.0	Contact	queryAll	67.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+62.0	Contact	queryAll	67.0	query	200	/services/data/v67.0/sobjects/Contact	-	-
+67.0	ApexClass	query	67.0	tooling/query	200	/services/data/v67.0/tooling/sobjects/ApexClass	-	-
+67.0	ApexClass	query	67.0	query	200	/services/data/v67.0/sobjects/ApexClass	-	-
+67.0	ApexClass	query	62.0	tooling/query	200	/services/data/v62.0/tooling/sobjects/ApexClass	-	-
+67.0	ApexClass	query	62.0	query	200	/services/data/v62.0/sobjects/ApexClass	-	-
+67.0	ApexClass	queryAll	67.0	tooling/query	200	/services/data/v67.0/tooling/sobjects/ApexClass	-	-
+67.0	ApexClass	queryAll	67.0	query	200	/services/data/v67.0/sobjects/ApexClass	-	-
+67.0	ApexClass	queryAll	62.0	tooling/query	200	/services/data/v62.0/tooling/sobjects/ApexClass	-	-
+67.0	ApexClass	queryAll	62.0	query	200	/services/data/v62.0/sobjects/ApexClass	-	-
+67.0	Contact	query	67.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+67.0	Contact	query	67.0	query	200	/services/data/v67.0/sobjects/Contact	-	-
+67.0	Contact	query	62.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+67.0	Contact	query	62.0	query	200	/services/data/v62.0/sobjects/Contact	-	-
+67.0	Contact	queryAll	67.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+67.0	Contact	queryAll	67.0	query	200	/services/data/v67.0/sobjects/Contact	-	-
+67.0	Contact	queryAll	62.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+67.0	Contact	queryAll	62.0	query	200	/services/data/v62.0/sobjects/Contact	-	-
+68.0	ApexClass	query	68.0	tooling/query	200	/services/data/v68.0/tooling/sobjects/ApexClass	-	-
+68.0	ApexClass	query	68.0	query	200	/services/data/v68.0/sobjects/ApexClass	-	-
+68.0	ApexClass	query	50.0	tooling/query	200	/services/data/v50.0/tooling/sobjects/ApexClass	-	-
+68.0	ApexClass	query	50.0	query	200	/services/data/v50.0/sobjects/ApexClass	-	-
+68.0	ApexClass	queryAll	68.0	tooling/query	200	/services/data/v68.0/tooling/sobjects/ApexClass	-	-
+68.0	ApexClass	queryAll	68.0	query	200	/services/data/v68.0/sobjects/ApexClass	-	-
+68.0	ApexClass	queryAll	50.0	tooling/query	200	/services/data/v50.0/tooling/sobjects/ApexClass	-	-
+68.0	ApexClass	queryAll	50.0	query	200	/services/data/v50.0/sobjects/ApexClass	-	-
+68.0	Contact	query	68.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+68.0	Contact	query	68.0	query	200	/services/data/v68.0/sobjects/Contact	-	-
+68.0	Contact	query	50.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+68.0	Contact	query	50.0	query	200	/services/data/v50.0/sobjects/Contact	-	-
+68.0	Contact	queryAll	68.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+68.0	Contact	queryAll	68.0	query	200	/services/data/v68.0/sobjects/Contact	-	-
+68.0	Contact	queryAll	50.0	tooling/query	400	-	INVALID_TYPE	sObject type 'Contact' is not supported.
+68.0	Contact	queryAll	50.0	query	200	/services/data/v50.0/sobjects/Contact	-	-

@@ -26,11 +26,7 @@ func TestServiceReportLayoutQueryOpenNativeBoundary(t *testing.T) {
 			if want.LayoutQueryStatus != "OK" || want.LayoutCount != 1 {
 				t.Fatalf("native query returned %s with %d layouts", want.LayoutQueryStatus, want.LayoutCount)
 			}
-			status := http.StatusBadRequest
-			if major := capturedRESTMajor(want.API); major < 60 || major == 61 {
-				status = http.StatusNotFound
-			}
-			assertServiceReportLayoutQuery(t, srv, want.API, status)
+			assertServiceReportLayoutQuery(t, srv, want.API, http.StatusBadRequest)
 		})
 	}
 }
@@ -44,7 +40,7 @@ func TestServiceReportLayoutExplicitEmptyFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	storage.EnsureDeterministicPlatformData(srv.Org)
-	assertServiceReportLayoutQuery(t, srv, "50.0", http.StatusNotFound)
+	assertServiceReportLayoutQuery(t, srv, "50.0", http.StatusOK)
 	assertServiceReportLayoutQuery(t, srv, "68.0", http.StatusOK)
 
 	const id storage.ID = "0SL00000000000b"

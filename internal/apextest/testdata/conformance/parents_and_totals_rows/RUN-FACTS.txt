@@ -8,4 +8,4 @@ wishes: BT1, BT2, BT3 (TprBuiltinT, TprRollT, TprDelT) and PR1, PR2, PR3 (the ot
 "NullPointerException Attempt to de-reference a null object" after a read such as Owner.Name: the value is null, and TprLog.v calls a method on it
 permission set TprAccess assigned to the running user (glade.yml)
 an answer of 4000 characters is cut there by the org
-gaps.tsv: the answers of Glade that differ. Totals: TprBuiltinT, TprRollT, TprDelT. Not about a parent that was never queried: the place of the Id in the text of a saved record (savedVariable); the owner a new case gets (defaultOwner); Owner is null in a query of Owner.Name on Case and Task (queriedUser, queriedQueue, queriedNames); Who and What have the type Name (queriedNames)
+gaps.tsv: the answers of Glade that differ. Totals: TprBuiltinT, TprRollT, TprDelT. Not about a parent that was never queried: Owner is null in a query of Owner.Name on Case and Task (queriedUser, queriedQueue, queriedNames); Who and What have the type Name (queriedNames)

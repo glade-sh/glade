@@ -14,7 +14,7 @@ import (
 // semaProjectReferencedSchemaFieldsFromFacts does with the source.
 type semaSchemaMentions struct {
 	names  []string // everything below refers to names by position
-	loops  []int32  // object-like types of a for-each variable
+	loops  []int32  // for-each types and explicit packaged types
 	vars   []semaSchemaVariableMention
 	fields []semaSchemaFieldMention
 }
@@ -83,8 +83,77 @@ const (
 	semaLaterObjectName
 )
 
-// scan runs the scans of semaProjectReferencedSchemaFieldsFromFacts over their
-// text and notes each step that a name of an object could change.
+// PackageObjectDeclarations returns explicit schema types in Apex with
+// comments and strings masked. A query alone is not a package stub.
+func PackageObjectDeclarations(source string) []string {
+	if !strings.Contains(source, "__") {
+		return nil
+	}
+	var result []string
+	for i := 0; i < len(source); {
+		if source[i] == '[' {
+			body := source[semaQueryStart(source, i+1):]
+			if startsWithQueryKeyword(body, "SELECT") || startsWithQueryKeyword(body, "FIND") {
+				if end := semaMatchingBracket(source, i); end >= 0 {
+					i = end + 1
+					continue
+				}
+			}
+		}
+		start, end, ok := semaProjectReferencedScanIdentifierAt(source, i)
+		if !ok {
+			i++
+			continue
+		}
+		i = end
+		name := source[start:end]
+		if !semaHasNamespaceToken(name) || !semaProjectReferencedSchemaObjectLikeName(name) {
+			continue
+		}
+		prev := semaProjectReferencedPreviousNonSpace(source, start)
+		constructor := prev >= 2 && strings.EqualFold(source[prev-2:prev+1], "new") && (prev == 2 || !semaProjectReferencedIdentifierPart(source[prev-3]))
+		if packageMethodReturn(source, end) {
+			continue
+		}
+		if constructor || semaProjectReferencedLooksLikeGenericTypeArgument(source, start, end) || semaProjectReferencedLooksLikeTypeReference(source, start, end) {
+			result = append(result, name)
+		}
+	}
+	return result
+}
+
+// Follow array suffixes and enclosing generic arguments up to the declarator.
+// A method returning a query result does not supply a package stub.
+func packageMethodReturn(source string, end int) bool {
+	for at := semaProjectReferencedSkipSpaces(source, end); at < len(source); at = semaProjectReferencedSkipSpaces(source, at+1) {
+		switch source[at] {
+		case '>':
+		case '[':
+			at = semaProjectReferencedSkipSpaces(source, at+1)
+			if at == len(source) || source[at] != ']' {
+				return false
+			}
+		case ',':
+			// A map key can be followed by another generic type.
+			for at++; at < len(source) && source[at] != '>'; at++ {
+				c := source[at]
+				if !semaProjectReferencedIdentifierPart(c) && !isWhitespace(c) && !strings.ContainsRune(".<,[]", rune(c)) {
+					return false
+				}
+			}
+			if at == len(source) {
+				return false
+			}
+		default:
+			_, after, ok := semaProjectReferencedScanIdentifierAt(source, at)
+			open := semaProjectReferencedSkipSpaces(source, after)
+			return ok && open < len(source) && source[open] == '('
+		}
+	}
+	return false
+}
+
+// scan records object and field uses for schema inference.
 func (n semaSchemaMentionNames) scan(scan string) *semaSchemaMentions {
 	m := &semaSchemaMentions{}
 	known := make(map[string]semaSchemaNameKind)
@@ -100,6 +169,12 @@ func (n semaSchemaMentionNames) scan(scan string) *semaSchemaMentions {
 		return at
 	}
 	seenLoop := make(map[string]bool)
+	for _, text := range PackageObjectDeclarations(scan) {
+		if !seenLoop[text] {
+			seenLoop[text] = true
+			m.loops = append(m.loops, name(text))
+		}
+	}
 	for i := 0; i < len(scan); {
 		start, end, ok := semaProjectReferencedScanIdentifier(scan, i)
 		if !ok {

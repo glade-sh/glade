@@ -640,12 +640,20 @@ func (vm *VM) approvalNextID(objectName string, fallbackPrefix string) (storage.
 	vm.recordIsolationJournalSequence(objectName)
 	generator := storage.NewRuntimeIDGenerator(map[string]string{objectName: prefix})
 	generator.Sequences = vm.Org.IDSequences
-	id, err := generator.Next(objectName)
-	if err != nil {
-		return "", err
+	// Steps and work items also need the same ID free in history.
+	var history storage.ObjectState
+	if objectName == "ProcessInstanceStep" || objectName == "ProcessInstanceWorkitem" {
+		history = vm.Org.Objects["ProcessInstanceHistory"]
 	}
-	vm.Org.IDSequences[objectName] = generator.Sequences[objectName]
-	return id, nil
+	for {
+		id, err := generator.Next(objectName)
+		if err != nil {
+			return "", err
+		}
+		if !object.HasRecordID(id) && (len(history.Records) == 0 || !history.HasRecordID(id)) {
+			return id, nil
+		}
+	}
 }
 
 func approvalValueIDText(value Value) (string, bool) {

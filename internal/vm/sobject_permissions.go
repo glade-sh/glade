@@ -134,7 +134,7 @@ func (vm *VM) ensureUserProfilePermissionSetAssignment(record storage.Record) {
 	generator := storage.NewRuntimeIDGenerator(map[string]string{"PermissionSetAssignment": prefix})
 	generator.Sequences = copyOrgIDSequences(vm.Org.IDSequences)
 	vm.recordIsolationJournalSequence("PermissionSetAssignment")
-	id, err := generator.Next("PermissionSetAssignment")
+	id, err := generator.NextUnoccupied("PermissionSetAssignment", state.Records)
 	if err != nil {
 		return
 	}
@@ -160,18 +160,20 @@ func (vm *VM) ensureUserProfilePermissionSetAssignment(record storage.Record) {
 // Owned RG01-RG03 observations expose both group types immediately after role
 // insertion (API 62/67/68, anonymous and named, default Developer org).
 func (vm *VM) ensureUserRoleGroup(record storage.Record) {
-	vm.ensureUserRoleGroupType(record, "Role")
-	vm.ensureUserRoleGroupType(record, "RoleAndSubordinatesInternal")
-}
-
-func (vm *VM) ensureUserRoleGroupType(record storage.Record, groupType string) {
 	if vm == nil || vm.Org == nil || record.ID == "" || !strings.EqualFold(record.Object, "UserRole") {
 		return
 	}
+	for _, group := range storage.RoleGroups(vm.Org, record) {
+		vm.ensureUserRoleGroupType(group)
+	}
+}
+
+func (vm *VM) ensureUserRoleGroupType(group storage.Record) {
+	groupType := group.Fields["Type"].String
 	storage.EnsureStandardObject(vm.Org, "Group")
 	state := vm.Org.Objects["Group"]
 	for _, existing := range state.Records {
-		if strings.EqualFold(storageValueIDText(existing.Fields["RelatedId"]), string(record.ID)) && strings.EqualFold(existing.Fields["Type"].String, groupType) {
+		if strings.EqualFold(storageValueIDText(existing.Fields["RelatedId"]), string(group.Fields["RelatedId"].ID)) && strings.EqualFold(existing.Fields["Type"].String, groupType) {
 			return
 		}
 	}
@@ -182,7 +184,7 @@ func (vm *VM) ensureUserRoleGroupType(record storage.Record, groupType string) {
 	generator := storage.NewRuntimeIDGenerator(map[string]string{"Group": prefix})
 	generator.Sequences = copyOrgIDSequences(vm.Org.IDSequences)
 	vm.recordIsolationJournalSequence("Group")
-	id, err := generator.Next("Group")
+	id, err := generator.NextUnoccupied("Group", state.Records)
 	if err != nil {
 		return
 	}
@@ -192,14 +194,9 @@ func (vm *VM) ensureUserRoleGroupType(record storage.Record, groupType string) {
 	if state.Records == nil {
 		state.SetRecords(make(map[storage.ID]storage.Record))
 	}
-	fields := map[string]storage.Value{
-		"Type": storage.StringValue(groupType), "RelatedId": storage.IDValue(record.ID),
-	}
-	if groupType == "Role" {
-		fields["Name"] = storage.StringValue(record.Fields["Name"].String)
-	}
+	group.ID = id
 	vm.recordIsolationJournalMutation("Group", id, storage.Record{}, false)
-	state.PutRecord(id, storage.Record{ID: id, Object: "Group", Fields: fields})
+	state.PutRecord(id, group)
 	vm.Org.IDSequences = copyOrgIDSequences(generator.Sequences)
 	vm.Org.Objects["Group"] = state
 }
@@ -217,4 +214,100 @@ func (vm *VM) undeletableFollowsDeletable(user Value) bool {
 		return vm.grantRuleCaptured()
 	}
 	return vm.grantBasedProfile(name, stringField(user, "ProfileId"))
+}
+
+// Shipped defaults that have no ObjectPermissions row. Explicit profile and
+// assigned grants take precedence. NATIVE shipped_profile_access PfObj,
+// access_neighbors NbAcc and limited_profile_baseline_access R2Acc.
+//
+// The rows are of users without View All Data or Modify All Data. A default
+// does not take from one who has them: the other rules answer for it, writes
+// with View All Data included, as in Glade 0.5.4.
+func (vm *VM) projectObjectDefault(profile, profileID, object, method string) (bool, bool) {
+	allowed, known := vm.profileObjectDefault(profile, profileID, object, method)
+	if known && !allowed && vm.currentUserBypassesRecordSharing() {
+		return false, false
+	}
+	return allowed, known
+}
+
+func (vm *VM) profileObjectDefault(profile, profileID, object, method string) (bool, bool) {
+	read := method == "isAccessible"
+	name := strings.ToLower(object)
+	// NATIVE activity_edit_grants and assigned_activity_access. Profiles
+	// without built-in activity writes can grant each activity separately.
+	if name == "task" || name == "event" {
+		if profile == "Minimum Access - Salesforce" || !storage.IsSeededProfile(profile) && vm.profileHasLicense(profileID, "Salesforce") {
+			permission := "PermissionsEditTask"
+			if name == "event" {
+				permission = "PermissionsEditEvent"
+			}
+			return read || vm.currentUserHasAnyPermission(permission), true
+		}
+	}
+	switch profile {
+	case "Minimum Access - Salesforce":
+		// NATIVE linked_object_access. Membership is visible without a
+		// grant. A standard share table follows its parent's read grant.
+		switch name {
+		case "group", "groupmember", "queuesobject", "quicktext", "servicecontract":
+			if read {
+				return true, true
+			}
+		}
+		if read && hasSuffixFold(object, "Share") {
+			if parent, ok := vm.resolveObjectName(object[:len(object)-len("Share")]); ok && storage.StandardOwnerRules(parent) {
+				return vm.currentUserObjectPermission(parent, method), true
+			}
+		}
+	case "Standard User", "Marketing User", "Contract Manager", "Solution Manager", "Standard Platform User":
+		platform := profile == "Standard Platform User"
+		switch name {
+		case "asset", "campaignmember", "opportunitylineitem", "orderitem", "pricebook2":
+			if platform {
+				return false, true
+			}
+		case "pricebookentry", "quicktext", "servicecontract":
+			return !platform && read, true
+		case "solution":
+			if platform {
+				return false, true
+			}
+			if profile == "Solution Manager" {
+				return true, true
+			}
+			fallthrough
+		case "idea":
+			return read || method == "isCreateable", true
+		case "holiday":
+			if profile == "Standard User" {
+				return read, true
+			}
+		}
+	default:
+		switch name {
+		case "asset", "contract", "holiday", "profile", "organization":
+			if !storage.IsSeededProfile(profile) && vm.profileHasLicense(profileID, "Salesforce") {
+				// NATIVE restricted_user_routes/more.tsv d.Asset and d.Contract:
+				// RtCus is refused them while its set gives ApiEnabled. The rows
+				// of the other three are of users who hold no user permission.
+				// Glade does not know which permission opens one, so a user who
+				// holds any keeps the answer of Glade 0.5.4.
+				if name != "asset" && name != "contract" && vm.currentUserHoldsUserPermission() {
+					break
+				}
+				return read && name == "holiday", true
+			}
+		}
+	}
+	return false, false
+}
+
+// A deleted line or membership is not independently restorable (PfObj).
+func dependentSalesObject(name string) bool {
+	switch strings.ToLower(name) {
+	case "campaignmember", "opportunitylineitem", "orderitem", "pricebookentry":
+		return true
+	}
+	return false
 }

@@ -23,7 +23,7 @@ import (
 //	   parenthesised child or semi-join subquery);
 //	C3 the project declares object metadata and does not declare the object;
 //	C4 the name is a local custom object X__c or custom share X__Share
-//	   (no namespace prefix);
+//	   (no namespace prefix; see semi_join_package_twin for those);
 //	C5 the requested API, before Glade's 50.0 source floor, is 50.0 through 68.0.
 //
 // Routes: anonymous Apex, named class, @IsTest class through the runner, and
@@ -271,7 +271,6 @@ func TestInvalidTypeSObjectSOQLBoundaries(t *testing.T) {
 		wantErrors int
 	}{
 		{"C3 project without object metadata", "67.0", false, "Integer n = [SELECT COUNT() FROM Ghost__c];", 1},
-		{"C4 namespaced custom object", "67.0", true, "Integer n = [SELECT COUNT() FROM gns__Ghost__c];", 1},
 		{"C4 platform event suffix", "67.0", true, "List<SObject> n = [SELECT Id FROM Ghost__e];", 1},
 		{"C4 unsuffixed unknown name", "67.0", true, "List<SObject> n = [SELECT Id FROM Ghostly];", 2},
 		{"C2 semi-join subquery", "67.0", true, "List<Widget__c> n = [SELECT Id FROM Widget__c WHERE Id IN (SELECT ParentId FROM Ghost__Share)];", 1},
@@ -292,6 +291,15 @@ func TestInvalidTypeSObjectSOQLBoundaries(t *testing.T) {
 			}
 		})
 	}
+	// A custom object of a package the org lacks has a row of its own.
+	// NATIVE semi_join_package_twin/org.tsv aRoot anonymous 67.0
+	t.Run("namespaced custom object", func(t *testing.T) {
+		index := invalidTypeSObjectSOQLProject(t, "67.0", true, true, nil, nil)
+		errs := subscriberErrors(sema.AnalyzeAnonymous(index, "Integer n = [SELECT COUNT() FROM gns__Ghost__c];", "67.0").Diagnostics)
+		if len(errs) != 1 || errs[0] != "Invalid type: Schema.gns__Ghost__c" {
+			t.Fatalf("errors %q", errs)
+		}
+	})
 	// C5 on the named routes: Glade runs 49.0 source at the 50.0 floor, but
 	// the rows start at 50.0, so a 49.0 class or trigger keeps merge-base.
 	t.Run("C5 named class and trigger at 49.0", func(t *testing.T) {

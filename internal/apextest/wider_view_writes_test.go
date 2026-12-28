@@ -5,10 +5,7 @@ import (
 	"testing"
 )
 
-// A write through a wider type stores nothing that the type of the collection
-// does not hold, whichever way it is written, and takes what it does hold.
-//
-// NATIVE internal/apextest/testdata/conformance/release_review_rows/org.tsv RvwC1*, RvwC2*, RvwC3* istest 50.0, 62.0, 67.0, 68.0
+// NATIVE collection_edits/org.tsv:86-97 istest and anonymous 50,62,67,68 NATIVE internal/apextest/testdata/conformance/release_review_rows/org.tsv RvwC1*, RvwC2*, RvwC3* istest 50.0, 62.0, 67.0, 68.0
 func TestEveryWriteThroughAWiderTypeIsChecked(t *testing.T) {
 	root := writeApexProject(t, "67.0", map[string]string{"WiderWriteTest": `@IsTest private class WiderWriteTest {
 	class Plain {}
@@ -52,7 +49,8 @@ func TestEveryWriteThroughAWiderTypeIsChecked(t *testing.T) {
 			try { w.put('x', value); System.debug('stored'); } catch (Exception e) { refused('put', e, w.size()); }
 			try { w.putAll(new Map<String, Object>{ 'x' => value }); System.debug('stored'); } catch (Exception e) { refused('putAll', e, w.size()); }
 		}
-		w.putAll(new Map<String, Object>{ 'a' => new Account(Name = 'z'), 'b' => null });
+		try { w.putAll(new Map<String, Object>{ 'a' => new Account(Name = 'z'), 'b' => null }); } catch (Exception e) { refused('putAll', e, w.size()); }
+		w.putAll(new Map<String, Account>{ 'a' => new Account(Name = 'z'), 'b' => null });
 		System.debug(w.size());
 		Map<Id, SObject> r = new Map<Id, Account>();
 		try { r.putAll(new List<SObject>{ new Contact(Id = '003000000000001AAA') }); System.debug('stored'); } catch (Exception e) { refused('rows', e, r.size()); }
@@ -71,7 +69,7 @@ func TestEveryWriteThroughAWiderTypeIsChecked(t *testing.T) {
 	for range 5 {
 		want["maps"] = append(want["maps"], "put System.TypeException true 0", "putAll System.TypeException true 0")
 	}
-	want["maps"] = append(want["maps"], "2", "rows System.TypeException true 0", "2", "numbers System.TypeException true 0", "ends pass")
+	want["maps"] = append(want["maps"], "putAll System.TypeException true 0", "2", "rows System.TypeException true 0", "2", "numbers System.TypeException true 0", "ends pass")
 	for tier, bound := range map[string]bool{"interpreter": false, "bound": true} {
 		t.Run(tier, func(t *testing.T) {
 			said := runProgram(t, root, bound, bound)

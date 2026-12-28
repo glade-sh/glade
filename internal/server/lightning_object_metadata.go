@@ -47,7 +47,16 @@ func objectInfoFieldPayload(described map[string]any, field storage.Field) map[s
 	for key, value := range described {
 		out[key] = value
 	}
-	delete(out, "type")
+	// The REST describe keys that the UI API field does not have.
+	// NATIVE l10_salesforce.json r_info_*_fields and r_defaults_* 59.0
+	for _, key := range []string{"type", "soapType", "byteLength", "dependentPicklist"} {
+		delete(out, key)
+	}
+	if values, ok := described["picklistValues"].([]map[string]any); ok {
+		for _, value := range values {
+			delete(value, "validFor")
+		}
+	}
 	out["highScaleNumber"] = false
 	out["compound"] = field.CompoundFieldName != "" && field.CompoundFieldName == field.APIName
 	switch strings.ToUpper(field.DisplayType) {
@@ -106,15 +115,17 @@ func objectInfoChildRelationships(raw any) []map[string]any {
 
 func objectInfoRelationships(org *storage.OrgState, objectName string, raw any) []map[string]any {
 	items, _ := raw.([]map[string]any)
-	items = append([]map[string]any(nil), items...)
-	storage.VisitStandardChildRelationships(objectName, func(child string, relation storage.Relationship) {
-		// Loaded definitions override the catalog, including custom relations and
-		// feature-specific removals. Unloaded children need no runtime allocation.
-		if _, loaded := org.Objects[child]; loaded {
-			return
-		}
-		items = append(items, map[string]any{"childSObject": child, "field": relation.Field, "relationshipName": relation.ChildRelationship})
-	})
+	if !org.IsReadProjection() {
+		items = append([]map[string]any(nil), items...)
+		storage.VisitStandardChildRelationships(objectName, func(child string, relation storage.Relationship) {
+			// Loaded definitions override the catalog, including custom relations and
+			// feature-specific removals. Unloaded children need no runtime allocation.
+			if _, loaded := org.Objects[child]; loaded {
+				return
+			}
+			items = append(items, map[string]any{"childSObject": child, "field": relation.Field, "relationshipName": relation.ChildRelationship})
+		})
+	}
 	out := objectInfoChildRelationships(items)
 	sort.Slice(out, func(i, j int) bool {
 		a := out[i]["childObjectApiName"].(string) + "." + out[i]["relationshipName"].(string) + "." + out[i]["fieldName"].(string)

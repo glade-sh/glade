@@ -105,7 +105,7 @@ func (p *Parser) parseDeriving(path, source string) (File, any) {
 	observeSource(source)
 	parsed, tree := p.parser.ParseSourceIncremental(path, source, nil)
 	defer tree.Close()
-	file := p.finishSource(path, source, parsed)
+	file := p.finishSource(path, source, parsed, tree)
 	d := derivation.Load()
 	if d == nil || file.Diagnostics != nil || !d.Wanted(file) {
 		return file, nil
@@ -116,7 +116,7 @@ func (p *Parser) parseDeriving(path, source string) (File, any) {
 // clone copies a file, so that a reader that writes into what it was given
 // does not change what the next one gets. It has no diagnostics.
 func (f File) clone() File {
-	return File{Path: f.Path, Kind: f.Kind, Declarations: cloneDeclarations(f.Declarations)}
+	return File{trigger: f.trigger, Path: f.Path, Kind: f.Kind, Declarations: cloneDeclarations(f.Declarations)}
 }
 
 func cloneDeclarations(items []Declaration) []Declaration {

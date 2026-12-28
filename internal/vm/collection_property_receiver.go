@@ -36,7 +36,7 @@ func (vm *VM) sourceCollectionPropertyReceiver(name string) bool {
 			}
 		}
 		if !found {
-			field, owner, found = vm.lookupStaticField(vm.currentClass, parts[0])
+			field, owner, found = vm.staticPathRoot(parts)
 			parent = field.Value
 		}
 		if !found {

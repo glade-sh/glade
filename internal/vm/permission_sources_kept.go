@@ -125,7 +125,7 @@ func (vm *VM) verifyKeptPermissionSources(kept *keptPermissionSources) {
 		counts := make(map[string]int, len(sources))
 		for _, source := range sources {
 			mutes := slices.Sorted(slices.Values(source.Mutes))
-			counts[source.ID+" without "+strings.Join(mutes, " ")]++
+			counts[string(source.assignment)+" grants "+source.ID+" without "+strings.Join(mutes, " ")]++
 		}
 		return counts
 	}

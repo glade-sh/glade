@@ -40,11 +40,12 @@ const (
 type recordGrants struct {
 	// unfollowed: a sharing rule or a sharing set may open any record.
 	unfollowed bool
-	sets       []sharingSetGrant
-	shares     map[storage.ID][]indirectShare
 	external   bool
 	internal   bool // neither external nor a portal user without a row
 	superior   bool // another role is below the role of the user
+	sets       []sharingSetGrant
+	shares     map[storage.ID][]indirectShare
+	viaAccount *recordGrants
 	// Accounts of the Contacts, Cases and Opportunities that the user owns,
 	// and Accounts that name him in another way that is not followed.
 	children, unfollowedAccounts map[storage.ID]bool
@@ -57,9 +58,14 @@ type recordGrants struct {
 }
 
 type sharingSetGrant struct {
-	field string // of the record, "Id" for the record itself
+	path  []sharingSetStep // empty for the record itself
 	value storage.ID
 	level recordLevel
+}
+
+type sharingSetStep struct {
+	field  string
+	target string // empty on the final field
 }
 
 type indirectShare struct {
@@ -113,18 +119,13 @@ func (vm *VM) furtherGrant(master string, parent storage.Record, userID string) 
 			}
 		}
 	}
-	if len(grants.rules) != 0 {
-		answer := vm.ownerRuleLevel(grants, parent.System.OwnerID)
-		level, known = max(level, answer.level), known && answer.known
+	if len(grants.rules) != 0 || grants.viaAccount != nil {
+		given, followed := vm.ownerGrants(grants, master, parent)
+		level, known = max(level, given), known && followed
 	}
 	level = max(level, grants.teams[storedRecordIDKey(parent.ID)])
 	for _, set := range grants.sets {
-		value := parent.ID
-		if !strings.EqualFold(set.field, "Id") {
-			reference, _ := parent.GetField(set.field)
-			value = storage.ID(storageValueIDText(reference))
-		}
-		if set.value != "" && storage.IDsEqual(value, set.value) {
+		if set.value != "" && storage.IDsEqual(vm.sharingSetValue(parent, set.path), set.value) {
 			level = max(level, set.level)
 		}
 	}
@@ -134,6 +135,27 @@ func (vm *VM) furtherGrant(master string, parent storage.Record, userID string) 
 		known = false
 	}
 	return level, known
+}
+
+// The child setting on an Account rule follows the Account owner, not
+// the child owner. Neither a manager nor a rule opens an unlinked Contact.
+func (vm *VM) ownerGrants(grants *recordGrants, object string, row storage.Record) (recordLevel, bool) {
+	if !vm.ownerRuleApplies(object, row) {
+		return recordNone, true
+	}
+	answer := ownerRuleAnswer{known: true}
+	if len(grants.rules) != 0 {
+		answer = vm.ownerRuleLevel(grants, row.System.OwnerID)
+	}
+	if grants.viaAccount != nil {
+		ref, _ := vm.storedRecord(object, row).GetField("AccountId")
+		if parent, ok := vm.sharingRecord("Account", storage.ID(storageValueIDText(ref))); ok && !parent.System.IsDeleted {
+			child := vm.ownerRuleLevel(grants.viaAccount, parent.System.OwnerID)
+			answer.level = max(answer.level, child.level)
+			answer.known = answer.known && child.known
+		}
+	}
+	return answer.level, answer.known
 }
 
 func storedObjectPrefix(id storage.ID) string {
@@ -157,6 +179,17 @@ func (vm *VM) recordGrantsOf(master, userID string) *recordGrants {
 	sets, followed := vm.sharingSetGrants(master)
 	grants.sets, grants.unfollowed = sets, !followed
 	for _, rule := range vm.Org.Metadata.SharingRules {
+		if child, via := strings.CutSuffix(rule.Object, ".AccountId"); via {
+			if child == master && rule.Owner && rule.Level == "Read" {
+				if grant, reached, _ := vm.followOwnerRule(grants, rule, "Account", userID); reached {
+					if grants.viaAccount == nil {
+						grants.viaAccount = &recordGrants{}
+					}
+					grants.viaAccount.rules = append(grants.viaAccount.rules, grant)
+				}
+			}
+			continue
+		}
 		if object, ok := vm.resolveObjectName(rule.Object); !ok || object != master {
 			continue
 		}
@@ -348,7 +381,7 @@ func (vm *VM) membership(grants *recordGrants, id storage.ID, userID string, que
 }
 
 func (vm *VM) findMembership(grants *recordGrants, id storage.ID, userID string, queue bool) groupMembership {
-	_, group, found := storage.LookupRecordByID(vm.Org.Objects["Group"].Records, id)
+	group, found := vm.sharingRecord("Group", id)
 	if !found || group.System.IsDeleted {
 		return unknownMember
 	}
@@ -374,15 +407,7 @@ func (vm *VM) findMembership(grants *recordGrants, id storage.ID, userID string,
 		return unknownMember
 	}
 	regular, answer := strings.EqualFold(kind.String, "Regular"), notMember
-	for _, row := range vm.Org.Objects["GroupMember"].Records {
-		if row.System.IsDeleted {
-			continue
-		}
-		if in, _ := row.GetField("GroupId"); !storage.IDsEqual(storage.ID(storageValueIDText(in)), id) {
-			continue
-		}
-		value, _ := row.GetField("UserOrGroupId")
-		of := storage.ID(storageValueIDText(value))
+	for _, of := range vm.groupMembers().direct[storedRecordIDKey(id)] {
 		switch {
 		case storage.IDsEqual(of, storage.ID(userID)):
 			return member
@@ -395,7 +420,7 @@ func (vm *VM) findMembership(grants *recordGrants, id storage.ID, userID string,
 			case notMember:
 				// No row has a group that leaves the roles above its members
 				// out, inside a group that includes them.
-				if _, inner, found := storage.LookupRecordByID(vm.Org.Objects["Group"].Records, of); bosses && grants.superior && found {
+				if inner, found := vm.sharingRecord("Group", of); bosses && grants.superior && found {
 					if include, _ := inner.GetField("DoesIncludeBosses"); include.Kind == storage.ValueBoolean && !include.Boolean {
 						answer = unknownMember
 					}
@@ -437,7 +462,7 @@ func (vm *VM) sharingSetGrants(canonical string) (grants []sharingSetGrant, know
 		if !covered {
 			continue
 		}
-		grant := sharingSetGrant{field: set.ObjectField}
+		var grant sharingSetGrant
 		switch strings.ToLower(set.UserField) {
 		case "account":
 			grant.value = storage.ID(vm.currentUserContactAccountID())
@@ -446,15 +471,11 @@ func (vm *VM) sharingSetGrants(canonical string) (grants []sharingSetGrant, know
 		default:
 			return nil, false
 		}
-		if !strings.EqualFold(grant.field, "Id") {
-			fields := vm.Org.Objects[canonical].Definition.Fields
-			if _, found := fields[grant.field]; !found {
-				grant.field += "Id" // A standard relationship is named without its Id.
-			}
-			if field, found := fields[grant.field]; !found || field.Type != storage.FieldReference {
-				return nil, false
-			}
+		path, ok := vm.sharingSetPath(canonical, set.ObjectField)
+		if !ok {
+			return nil, false
 		}
+		grant.path = path
 		switch strings.ToLower(set.AccessLevel) {
 		case "read":
 			grant.level = recordRead
@@ -468,17 +489,65 @@ func (vm *VM) sharingSetGrants(canonical string) (grants []sharingSetGrant, know
 	return grants, true
 }
 
+// NATIVE sharing_set_paths/org.tsv:2-9. Resolve the fields once per
+// access pass. Read the current parent at each hop, even if it is hidden.
+func (vm *VM) sharingSetPath(object, fieldPath string) ([]sharingSetStep, bool) {
+	if strings.EqualFold(fieldPath, "Id") {
+		return nil, true
+	}
+	fields := strings.Split(fieldPath, ".")
+	path := make([]sharingSetStep, len(fields))
+	for i, name := range fields {
+		def := vm.Org.Objects[object].Definition
+		key, field, ok := storage.ResolveFieldDefinition(def, vm.Org.Namespace, name)
+		if !ok {
+			key, field, ok = storage.ResolveFieldDefinition(def, vm.Org.Namespace, name+"Id")
+		}
+		if !ok || field.Type != storage.FieldReference {
+			return nil, false
+		}
+		path[i].field = key
+		if i+1 < len(fields) {
+			if len(field.ReferenceTo) != 1 {
+				return nil, false
+			}
+			object, ok = vm.resolveObjectName(field.ReferenceTo[0])
+			if !ok {
+				return nil, false
+			}
+			path[i].target = object
+		}
+	}
+	return path, true
+}
+
+func (vm *VM) sharingSetValue(row storage.Record, path []sharingSetStep) storage.ID {
+	id := row.ID
+	for _, step := range path {
+		value, _ := row.GetField(step.field)
+		id = storage.ID(storageValueIDText(value))
+		if step.target != "" {
+			var found bool
+			row, found = vm.sharingRecord(step.target, id)
+			if !found || row.System.IsDeleted {
+				return ""
+			}
+		}
+	}
+	return id
+}
+
 // sharingRuleMayReach reports a sharing rule that may share a record of the
 // object with the user and that no other part of the runtime follows.
 func (vm *VM) sharingRuleMayReach(grants *recordGrants, rule storage.SharingRuleTarget, object, userID string) bool {
 	if rule.Owner && len(vm.Org.Objects[object].Definition.OwnerSharingRules) != 0 {
 		// Loaded whole: currentUserHasOwnerRuleRead, which reads direct members
 		// only. A group in a group and a manager of a member are not followed.
-		for _, row := range vm.Org.Objects["GroupMember"].Records {
-			value, _ := row.GetField("UserOrGroupId")
-			who := storage.ID(storageValueIDText(value))
-			if !row.System.IsDeleted && (storedObjectPrefix(who) == "00G" || vm.currentUserCanSeeUserThroughRoleHierarchy(who, userID)) {
-				return true
+		for _, members := range vm.groupMembers().direct {
+			for _, who := range members {
+				if storedObjectPrefix(who) == "00G" || vm.currentUserCanSeeUserThroughRoleHierarchy(who, userID) {
+					return true
+				}
 			}
 		}
 		return false
@@ -537,7 +606,7 @@ func (vm *VM) addAccountsOf(accounts map[storage.ID]bool, object, parentField st
 		}
 		if parentField != "" && parentField != "AccountId" {
 			id, _ := record.GetField(parentField)
-			child, found := vm.findOrgRecord(strings.TrimSuffix(parentField, "Id"), storage.ID(storageValueIDText(id)))
+			child, found := vm.sharingRecord(strings.TrimSuffix(parentField, "Id"), storage.ID(storageValueIDText(id)))
 			if !found {
 				continue
 			}

@@ -12,7 +12,7 @@ func (vm *VM) jsonRootTemporalNullError(typeName string, input jsonTypedInput) e
 	switch canonicalJSONScalarType(typeName) {
 	case "Datetime":
 	case "Time":
-		if !documentString {
+		if !documentString && (input.value != nil || input.parser) {
 			return nil
 		}
 	default:
@@ -30,6 +30,11 @@ func (vm *VM) jsonRootTemporalNullError(typeName string, input jsonTypedInput) e
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
 	if !known || major < 50 || major > 68 {
 		return nil
+	}
+	// A bare null token is rejected too, except from JSONParser (g2p-004,
+	// g2p_json_root_null_scalars).
+	if input.value == nil && !input.parser && vm.newRefusals() {
+		return jsonDeserializeException("Invalid format: \"null\"")
 	}
 	if !documentString && major != 62 && major != 63 && major != 67 {
 		return nil

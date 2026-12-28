@@ -5,3 +5,9 @@ One fresh Developer scratch org with Communities, Networks enabled and EventLogF
 Deployed the api62 case0 probe with its class names, markers and source API set to each missing version. Ran case0 synchronously. The observation includes the scheduled callback and its governor limits. The org field was removed.
 Capture window 2026-12-02 14:05:52 to 2026-12-02 14:27:32 UTC.
 Scratch deletion verified by the Dev Hub and the local scratch-org list.
+
+heap.tsv holds what case2 of the same classes read with Limits.getHeapSize and
+Limits.getLimitHeapSize. The classes were saved unchanged at every API version
+from 50.0 to 68.0; each answer was the same at all 19 versions.
+startup is the heap of an empty test in the run of that row, 174 or 990 bytes
+(test.heapBaselineBytes), as in async_callback_heap.

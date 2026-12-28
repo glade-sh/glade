@@ -432,6 +432,11 @@ try {
 		t.Fatal(err)
 	}
 	machine := New(nil)
+	// The schema tells that Name is a field of Account. Behind a getter of an
+	// object it then reads as null, and Id throws.
+	// NATIVE internal/apextest/testdata/conformance/null_record_behind_a_getter/org.tsv NrgOutsideT.instanceGetterName
+	org := testDataOrg()
+	machine.SetOrg(&org)
 	if err := machine.RegisterClass(Class{
 		Name: "Harness",
 		Fields: map[string]Field{
@@ -3410,15 +3415,19 @@ SubDomain one = new SubDomain();
 SubDomain two = new SubDomain();
 Registry.push(SubDomain.class, one);
 one.state = 'one';
-System.assertEquals('one', Registry.peek(SubDomain.class, 0).state);
+System.assert(Registry.peek(SubDomain.class, 0) === one);
+System.assertEquals('one', ((SubDomain)Registry.peek(SubDomain.class, 0)).state);
+// The return type BaseDomain selects its own field, which nothing wrote.
+// NATIVE internal/apextest/testdata/conformance/hidden_field_receivers/org.tsv stored
+System.assertEquals(null, Registry.peek(SubDomain.class, 0).state);
 Registry.push(SubDomain.class, two);
-System.assertEquals('one', Registry.peek(SubDomain.class, 0).state);
-System.assertEquals(null, Registry.peek(SubDomain.class, 1).state);
+System.assert(Registry.peek(SubDomain.class, 0) === one);
+System.assertEquals(null, ((SubDomain)Registry.peek(SubDomain.class, 1)).state);
 two.state = 'two';
-System.assertEquals('one', Registry.peek(SubDomain.class, 0).state);
-System.assertEquals('two', Registry.peek(SubDomain.class, 1).state);
-System.assertEquals('two', Registry.pop(SubDomain.class).state);
-System.assertEquals('one', Registry.pop(SubDomain.class).state);
+System.assertEquals('one', ((SubDomain)Registry.peek(SubDomain.class, 0)).state);
+System.assertEquals('two', ((SubDomain)Registry.peek(SubDomain.class, 1)).state);
+System.assertEquals('two', ((SubDomain)Registry.pop(SubDomain.class)).state);
+System.assertEquals('one', ((SubDomain)Registry.pop(SubDomain.class)).state);
 `)
 	if err != nil {
 		t.Fatal(err)

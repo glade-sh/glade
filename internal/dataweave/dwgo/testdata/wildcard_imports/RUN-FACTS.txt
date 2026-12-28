@@ -1,0 +1,23 @@
+Two fresh Developer scratch deployments on 2026-12-27 UTC. The resource
+API was 50.0, 62.0, 67.0 and 68.0. The component names and project imports
+appended the matching API major. Both deployments reported identical
+per-component successes and diagnostic text after the source marker.
+A failed deployment rolls back successful components. No Apex ran.
+Both deletions verified.
+
+The local registry does not enumerate every standard library export.
+gaps.tsv records the unresolved infix check with a standard wildcard.
+
+Rows 50-81 cover import order, named imports and local declarations.
+Two more fresh Developer deployments used the same procedure and gave
+the same results. Exports was unchanged in both groups.
+
+selection.tsv records the value returned after a successful deployment.
+Two fresh Developer scratch orgs on 2026-12-27 UTC agreed on all 28 rows.
+The same API suffix was used for each script and its imported module.
+Anonymous Apex called createScript(name).execute with an empty input map
+and reported getValueAsString() as a JSON string through System.assert.
+A string result from fromString identifies the project export. API 50.0
+only ran where deployment succeeded. All residue checks were clean.
+
+All ten scratch org deletions across the five capture groups were verified.

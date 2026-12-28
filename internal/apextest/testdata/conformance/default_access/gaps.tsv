@@ -1,0 +1,5 @@
+api	class	method	glade
+50.0	DefaultAccess	setup	OK;OK;OK
+62.0	DefaultAccess	setup	OK;OK;OK
+67.0	DefaultAccess	setup	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsCustom, IsOwnedByProfile, Type);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsCustom, IsOwnedByProfile, Type)
+68.0	DefaultAccess	setup	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsCustom, IsOwnedByProfile, Type);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsCustom, IsOwnedByProfile, Type)

@@ -65,7 +65,7 @@ func prepareScanRecordField(org storage.OrgState, definition storage.ObjectDefin
 	if len(definition.Fields) == 0 {
 		return scanRecordField{name: field}
 	}
-	name, known := resolveSOQLFieldName(definition, org.Namespace, field)
+	name, known := storage.ResolveQueryFieldName(&org, definition, field)
 	if !known || name == "Id" || strings.EqualFold(name, "NamespacePrefix") {
 		return scanRecordField{}
 	}
@@ -76,7 +76,7 @@ func prepareScanRecordField(org storage.OrgState, definition storage.ObjectDefin
 	// The formula reader resolves the selected name again. That lookup can
 	// choose a package field or the special Id declaration.
 	calculated := declared
-	if calculatedName, ok := resolveSOQLFieldName(definition, org.Namespace, name); ok {
+	if calculatedName, ok := storage.ResolveQueryFieldName(&org, definition, name); ok {
 		calculated = definition.Fields[calculatedName]
 	}
 	if calculated.Type == storage.FieldSummary || strings.TrimSpace(calculated.Formula) != "" ||

@@ -14,7 +14,7 @@ func decimalScalesDiffer(left, right Value) bool {
 	if left.Kind != ValueDecimal || right.Kind != ValueDecimal || isFloatBackedDecimal(left) || isFloatBackedDecimal(right) {
 		return false
 	}
-	if left.Text == "" || right.Text == "" || left.Decimal != right.Decimal {
+	if left.Decimal != right.Decimal || left.Text == "" && !exactIntegralDecimal(left) || right.Text == "" && !exactIntegralDecimal(right) {
 		return false
 	}
 	return decimalTextScale(left.Text) != decimalTextScale(right.Text)

@@ -1,0 +1,5 @@
+Salesforce captures, 2026-12-26, APIs 50.0, 62.0, 67.0 and 68.0.
+Two fresh Developer scratch orgs deleted and verified. Same report
+metadata as the parent directory with this class at the caller API.
+The first occurrence of each id gets the next digit. The digit string
+after the colon is the list of instances, whose order varies.

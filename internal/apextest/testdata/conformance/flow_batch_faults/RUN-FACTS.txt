@@ -1,0 +1,4 @@
+Captured 2026-12-27 UTC on two disposable scratch orgs. Both runs agreed exactly.
+Flow API 62.0. Apex classes and trigger verified at 50.0, 62.0, 67.0 and 68.0.
+Each test reports its observation by assertion. The event tests use explicit delivery.
+All test runs rolled back. Both scratch orgs were deleted and verified gone.

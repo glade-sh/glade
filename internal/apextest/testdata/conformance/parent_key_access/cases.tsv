@@ -1,0 +1,23 @@
+id	route	file	api
+accessSingle	anonymous	accessSingle.apex	50.0 62.0 67.0 68.0
+accessShared	anonymous	accessShared.apex	50.0 62.0 67.0 68.0
+accessEmail	anonymous	accessEmail.apex	50.0 62.0 67.0 68.0
+pairDefault	anonymous	pairDefault.apex	50.0 62.0 67.0 68.0
+siblingDefault	anonymous	siblingDefault.apex	50.0 62.0 67.0 68.0
+pairSystem	anonymous	pairSystem.apex	50.0 62.0 67.0 68.0
+siblingSystem	anonymous	siblingSystem.apex	50.0 62.0 67.0 68.0
+control	anonymous	control.apex	50.0 62.0 67.0 68.0
+savedKeys	istest	ParentKeyAccess	50.0 62.0 67.0 68.0
+directAccessEmail	anonymous	directAccessEmail.apex	50.0 62.0 67.0 68.0
+directAccessEmailDatabase	anonymous	directAccessEmailDatabase.apex	50.0 62.0 67.0 68.0
+directAccessEmailSystem	anonymous	directAccessEmailSystem.apex	50.0 62.0 67.0 68.0
+directAccessShared	anonymous	directAccessShared.apex	50.0 62.0 67.0 68.0
+directAccessSharedDatabase	anonymous	directAccessSharedDatabase.apex	50.0 62.0 67.0 68.0
+directAccessSharedSystem	anonymous	directAccessSharedSystem.apex	50.0 62.0 67.0 68.0
+directAccessSingle	anonymous	directAccessSingle.apex	50.0 62.0 67.0 68.0
+directAccessSingleDatabase	anonymous	directAccessSingleDatabase.apex	50.0 62.0 67.0 68.0
+directAccessSingleSystem	anonymous	directAccessSingleSystem.apex	50.0 62.0 67.0 68.0
+directControl	anonymous	directControl.apex	50.0 62.0 67.0 68.0
+directPairDatabase	anonymous	directPairDatabase.apex	50.0 62.0 67.0 68.0
+directPairDefault	anonymous	directPairDefault.apex	50.0 62.0 67.0 68.0
+directSiblingDefault	anonymous	directSiblingDefault.apex	50.0 62.0 67.0 68.0

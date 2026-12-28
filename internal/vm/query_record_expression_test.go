@@ -8,8 +8,22 @@ import (
 
 // A query can supply a record directly. Keeping the list loses that choice.
 // NATIVE child_list_cast_to_record/org.tsv ChcDirectT.direct, ChcT.otherLists
+// NATIVE collection_views_more/org.tsv:1202-1225 StoreQueryAdd (inline SOQL).
 func TestQueryRecordExpression(t *testing.T) {
-	for _, rows := range []int{0, 1, 2} {
+	for _, bound := range []bool{false, true} {
+		t.Run(fmt.Sprintf("bound=%v", bound), func(t *testing.T) {
+			defer SetBoundTier(bound)()
+			testQueryRecordExpression(t)
+		})
+	}
+}
+
+func testQueryRecordExpression(t *testing.T) {
+	for rows, message := range []string{
+		"List has no rows for assignment to SObject",
+		"",
+		"List has more than 1 row for assignment to SObject",
+	} {
 		t.Run(fmt.Sprint(rows), func(t *testing.T) {
 			program, err := CompileAnonymousWithOptions(fmt.Sprintf(`
 insert new List<Account>{new Account(Name='a'), new Account(Name='b')};
@@ -19,8 +33,8 @@ try {
     added.add(Database.query(q));
     System.assertEquals(1, %d);
     System.assertNotEquals(null, added[0].Id);
-} catch (TypeException e) {
-    System.assertEquals('Collection store exception adding List<Account> to List<Account>', e.getMessage());
+} catch (QueryException e) {
+    System.assertEquals('%s', e.getMessage());
     System.assertNotEquals(1, %d);
     System.assertEquals(0, added.size());
 }
@@ -33,7 +47,7 @@ try {
 } catch (TypeException e) {
     System.assertEquals('Invalid conversion from runtime type List<Account> to Account', e.getMessage());
 }
-`, rows, rows, rows, rows), CompileOptions{APIVersion: "68.0"})
+`, rows, rows, message, rows, rows), CompileOptions{APIVersion: "68.0"})
 			if err != nil {
 				t.Fatal(err)
 			}

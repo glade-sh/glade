@@ -1,0 +1,15 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-27T03:34:17Z, 2026-12-27T03:36:48Z
+Observed outcomes: org.tsv
+
+Two Developer scratch orgs, both deleted and verified gone.
+The capture driver checked the deployed version of each test class.
+Both runs agree. The assertions carry the observations.
+GroupActivity and HomeReference ran together. Each replay uses its
+own class and the metadata it references.
+
+A community user has a short or long ContactId. The assertion gives
+the number of visible home Accounts and the results of three inserts
+with sharing. Their lookups point home, away or nowhere.

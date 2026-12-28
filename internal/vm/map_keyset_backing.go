@@ -26,9 +26,13 @@ type mapKeySetBacking struct {
 
 type mapKeySetSourceRef = weak.Pointer[mapKeySetBacking]
 
-type mapKeySetHashCache struct {
-	version uint64
-	hashes  []setInsertionHash
+// A live Set view caches its insertion hashes. A Map tracks the raw keys
+// present at materialization and a List tracks the copied texts. Neither
+// snapshot keeps the other collection alive.
+type mapKeySetState struct {
+	version  uint64
+	hashes   []setInsertionHash
+	heapKeys map[string]bool
 }
 
 func (vm *VM) bindMapKeySet(source Value, keys *Value) {
@@ -53,7 +57,7 @@ func (vm *VM) bindMapKeySet(source Value, keys *Value) {
 		vm.mapKeySetBackings[source.Ref] = weak.Make(backing)
 	}
 	keys.mapKeySetSource = backing
-	keys.setKeyHashes(&mapKeySetHashCache{version: backing.version, hashes: keys.Coll.getHashes()})
+	keys.setKeyHashes(&mapKeySetState{version: backing.version, hashes: keys.Coll.getHashes()})
 }
 
 func (vm *VM) updateMapKeySetBacking(value Value) {

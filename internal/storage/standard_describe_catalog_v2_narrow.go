@@ -214,7 +214,7 @@ func (decoder *describeJSONDecoder) stubField(f *stubDescribeField) bool {
 			bit, ok = 1<<8, decoder.boolPointerInto(&f.Aggregatable)
 		case "referenceTo":
 			bit, ok = 1<<9, decoder.stringsInto(&f.ReferenceTo)
-		case "label", "length", "defaultValue", "defaultValueFormula", "compoundFieldName", "nillable", "defaultedOnCreate", "filterable", "groupable", "sortable", "permissionable", "deprecatedAndHidden", "externalId", "unique", "encrypted", "caseSensitive", "idLookup", "polymorphicForeignKey", "picklistValues", "nameField", "extraTypeInfo", "restrictedPicklist":
+		case "label", "length", "defaultValue", "defaultValueFormula", "compoundFieldName", "nillable", "defaultedOnCreate", "filterable", "groupable", "sortable", "permissionable", "deprecatedAndHidden", "externalId", "unique", "encrypted", "caseSensitive", "idLookup", "polymorphicForeignKey", "picklistValues", "nameField", "extraTypeInfo", "restrictedPicklist", "searchPrefilterable", "namePointing":
 			ok = decoder.skipValue(1)
 		default:
 			ok = !describeFieldKeyFolds(key) && decoder.skipValue(1)

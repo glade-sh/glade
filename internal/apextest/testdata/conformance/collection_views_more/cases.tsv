@@ -1,0 +1,27 @@
+id	route	file	api
+StoreQueryIndex	istest	StoreQueryIndex	50.0 62.0 67.0 68.0
+StoreQueryAdd	istest	StoreQueryAdd	50.0 62.0 67.0 68.0
+StoreQuerySet	istest	StoreQuerySet	50.0 62.0 67.0 68.0
+StoreQueryPut	istest	StoreQueryPut	50.0 62.0 67.0 68.0
+TextListAsId	istest	TextListAsId	50.0 62.0 67.0 68.0
+TextMapAsId	istest	TextMapAsId	50.0 62.0 67.0 68.0
+ArrayToBoolean	istest	ArrayToBoolean	50.0 62.0 67.0 68.0
+ArrayToInteger	istest	ArrayToInteger	50.0 62.0 67.0 68.0
+ArrayToLong	istest	ArrayToLong	50.0 62.0 67.0 68.0
+ArrayToDecimal	istest	ArrayToDecimal	50.0 62.0 67.0 68.0
+ArrayToDouble	istest	ArrayToDouble	50.0 62.0 67.0 68.0
+ArrayToString	istest	ArrayToString	50.0 62.0 67.0 68.0
+ArrayToObject	istest	ArrayToObject	50.0 62.0 67.0 68.0
+ListCopyObject	istest	ListCopyObject	50.0 62.0 67.0 68.0
+DeepCopyObject	istest	DeepCopyObject	50.0 62.0 67.0 68.0
+SetViewCopyObject	istest	SetViewCopyObject	50.0 62.0 67.0 68.0
+MapNumbersObject	istest	MapNumbersObject	50.0 62.0 67.0 68.0
+SetNumbersObject	istest	SetNumbersObject	50.0 62.0 67.0 68.0
+MapListsObject	istest	MapListsObject	50.0 62.0 67.0 68.0
+ListCopyDecimal	istest	ListCopyDecimal	50.0 62.0 67.0 68.0
+DeepCopyDecimal	istest	DeepCopyDecimal	50.0 62.0 67.0 68.0
+SetViewCopyDecimal	istest	SetViewCopyDecimal	50.0 62.0 67.0 68.0
+MapNumbersDecimal	istest	MapNumbersDecimal	50.0 62.0 67.0 68.0
+SetNumbersDecimal	istest	SetNumbersDecimal	50.0 62.0 67.0 68.0
+MapListsDecimal	istest	MapListsDecimal	50.0 62.0 67.0 68.0
+CopyControls	istest	CopyControls	50.0 62.0 67.0 68.0

@@ -929,8 +929,8 @@ func (vm *VM) emailActivityWhatValidation(message Value) Value {
 
 // An atomic send supplies one rollback point for the whole call. A partial
 // send groups the message, its relations, and its activity in one row transaction.
-func (vm *VM) persistSentEmail(captured CapturedEmail, result *Result, point vmDMLRollbackPoint) (*dml.Result, error) {
-	if !point.enabled {
+func (vm *VM) persistSentEmail(captured CapturedEmail, result *Result, point *dml.SaveAttempt) (*dml.Result, error) {
+	if !point.Open() {
 		point = vm.beginDMLRollbackPoint(vm.Org != nil, false)
 		defer vm.finishDMLRollbackPoint(point)
 	}
@@ -946,6 +946,24 @@ func (vm *VM) persistSentEmail(captured CapturedEmail, result *Result, point vmD
 		return failure, nil
 	}
 	return nil, nil
+}
+
+// Remember just the rows created by a subscriber send. A process retry
+// must not erase unrelated records the same subscriber inserted.
+func (vm *VM) sentEmailEngine(result *Result) dml.Engine {
+	engine := vm.newDMLEngine(result)
+	if mail := vm.processMail; mail != nil && vm.eventSubscriberTriggerDepth > 0 {
+		observe := engine.ChangeObserver
+		engine.ChangeObserver = func(op string, before, after storage.Record) {
+			if op == "CREATE" {
+				mail.RecordInsert(after.Object, after.ID)
+			}
+			if observe != nil {
+				observe(op, before, after)
+			}
+		}
+	}
+	return engine
 }
 
 // Activity logging consumes the rendered send, and uses the same transactional
@@ -981,7 +999,7 @@ func (vm *VM) persistSentEmailActivity(captured CapturedEmail, result *Result) *
 	if captured.WhatID != "" {
 		fields["WhatId"] = storage.IDValue(storage.ID(captured.WhatID))
 	}
-	engine := vm.newDMLEngine(result)
+	engine := vm.sentEmailEngine(result)
 	inserted := engine.Insert([]storage.Record{{Object: "Task", Fields: fields}})[0]
 	if !inserted.Success {
 		return &inserted
@@ -1036,7 +1054,7 @@ func (vm *VM) persistSentEmailMessage(captured CapturedEmail, result *Result) *d
 			deferredWhatID = captured.WhatID
 		}
 	}
-	engine := vm.newDMLEngine(result)
+	engine := vm.sentEmailEngine(result)
 	engine.SkipEmailAddressValidation = true
 	inserted := engine.Insert([]storage.Record{{Object: "EmailMessage", Fields: fields}})[0]
 	if !inserted.Success {
@@ -1239,9 +1257,8 @@ func captureSendEmailOptions(captured *CapturedEmail, options Value) {
 	captured.TriggerAutoResponseEmail = emailFieldBool(options, "triggerAutoResponseEmail")
 }
 func (vm *VM) captureWorkflowEmail(alert storage.WorkflowEmailAlert, record storage.Record, result *Result) error {
-	if err := vm.incrementLimit("emailInvocations", 1); err != nil {
-		return err
-	}
+	// A workflow alert does not invoke Apex Messaging.
+	// NATIVE workflow_alert_retry_granted/org.tsv.
 	captured := CapturedEmail{
 		Kind:   "WorkflowEmailAlert",
 		WhatID: string(record.ID),
@@ -1502,7 +1519,7 @@ func (vm *VM) localAttachmentRecordByToken(template storage.Record, token string
 
 func emailFileAttachmentFromAttachmentRecord(record storage.Record, withBody bool) Value {
 	attachment := newEmailFileAttachment()
-	attachment.Fields["id"] = String(string(record.ID))
+	attachment.Fields["id"] = databaseResultIDValue(record.ID)
 	if name := storageStringField(record, "Name"); name != "" {
 		attachment.Fields["fileName"] = String(name)
 	}
@@ -1592,7 +1609,7 @@ func (vm *VM) localContentVersionAttachmentByDocumentID(documentID storage.ID, w
 
 func emailFileAttachmentFromContentVersion(record storage.Record, withBody bool) Value {
 	attachment := newEmailFileAttachment()
-	attachment.Fields["id"] = String(string(record.ID))
+	attachment.Fields["id"] = databaseResultIDValue(record.ID)
 	fileName := storageStringField(record, "PathOnClient")
 	if fileName == "" {
 		fileName = storageStringField(record, "Title")

@@ -17,6 +17,9 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 		return nil
 	}
 	scope := accessLevelPermissionSetID(accessLevel)
+	if op == "undelete" {
+		defer vm.beginRecordAccessPass()()
+	}
 	defer vm.beginPermissionCheckMemo()()
 	for index, record := range dmlAccessRecords(value) {
 		if record.Kind != ValueObject {

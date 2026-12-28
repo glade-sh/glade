@@ -6,6 +6,21 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+// OrderUserScan applies the same default order to SOQL and org-backed SOSL.
+// A filter that selects users by type or profile keeps its original scan.
+func OrderUserScan(org *storage.OrgState, users []storage.Record, where *Condition) {
+	if (Query{Where: where}).ReferencesFieldPath(func(field string) bool {
+		head, tail, _ := strings.Cut(field, ".")
+		if strings.EqualFold(head, "User") {
+			head, _, _ = strings.Cut(tail, ".")
+		}
+		return strings.EqualFold(head, "UserType") || strings.EqualFold(head, "ProfileId") || strings.EqualFold(head, "Profile")
+	}) {
+		return
+	}
+	storage.OrderSiteGuestsLast(org, users)
+}
+
 // The original re_order_default and soql_filter_order captures used two
 // name-index orders for covered projections with at least three leading
 // literals. The g2p_soql_prefix selectivity probe also observed an ascending

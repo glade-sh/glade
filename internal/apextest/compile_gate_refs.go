@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"path/filepath"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
@@ -32,10 +33,63 @@ func compileGateReferences(path, source string, units compileGateUnits) []string
 // source, for callers that walk the same tree more than once.
 func compileGateReferencesInAST(file apexast.ASTFile, source string, units compileGateUnits) []string {
 	walker := compileGateRefWalker{source: source, units: units, seen: make(map[string]bool)}
+	walker.walkFile(file)
+	return walker.refs
+}
+
+func (walker *compileGateRefWalker) walkFile(file apexast.ASTFile) {
+	parsed := walker.units.triggerContexts[filepath.Clean(file.Path)].parsed
+	if parsed.HasMembers() || parsed == nil && strings.EqualFold(filepath.Ext(file.Path), ".trigger") {
+		parts := parsed.Parts(file.Path, walker.source)
+		if len(parts.Members) > 0 {
+			walker.walkTrigger(file.Path, parts)
+			return
+		}
+	}
 	for _, node := range file.Nodes {
 		walker.walk(node)
 	}
-	return walker.refs
+}
+
+// Bind forward references in both projections. The projected class must
+// not inherit fields or types from a saved class with the same name.
+func (w *compileGateRefWalker) walkTrigger(path string, parts apexast.TriggerParts) {
+	scope := compileGateClassScope{inner: make(map[string]bool)}
+	for _, m := range parts.Members {
+		if m.Kind != apexast.DeclarationProperty {
+			scope.inner[strings.ToLower(m.Name)] = true
+		}
+	}
+	w.classes = append(w.classes, scope)
+	defer func() { w.classes = w.classes[:len(w.classes)-1] }()
+	w.push(nil)
+	defer w.pop()
+	for _, node := range apexast.ParseSourceAST(path, parts.Statements).Nodes {
+		for _, body := range node.Children {
+			if body.Kind != "trigger_body" {
+				continue
+			}
+			// Methods can read variables declared later in the trigger.
+			nodes := apexast.TriggerBodyNodes(body)
+			for _, child := range nodes {
+				if child.Kind != "method_declaration" {
+					w.walk(child)
+				}
+			}
+			for _, child := range nodes {
+				if child.Kind == "method_declaration" {
+					w.walk(child)
+				}
+			}
+		}
+	}
+	for _, node := range apexast.ParseSourceAST(path, parts.MemberSource).Nodes {
+		for _, body := range node.Children {
+			if body.Kind == "class_body" {
+				w.walkChildren(body)
+			}
+		}
+	}
 }
 
 // compileGateMentions returns the lowercased project classes whose names
@@ -112,7 +166,8 @@ type compileGateRefWalker struct {
 	classes []compileGateClassScope
 	// scopes holds variable names in scope, innermost last.
 	scopes []map[string]bool
-	// Schema relationship receivers also need the types of lexical bindings.
+	// Schema receivers need an expression owner and typed bindings.
+	triggerOwner    string
 	bindings        []map[string]string
 	declarationType string
 }

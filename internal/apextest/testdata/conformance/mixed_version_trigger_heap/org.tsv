@@ -1,0 +1,33 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	run
+HitMixed62.control	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitMixed62.control	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitMixed62.mixed1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|136|176|123	67.0	67.0	n/a	one
+HitMixed62.mixed1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|136|176|123	67.0	67.0	n/a	two
+HitMixed62.mixed1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|137|177|238	67.0	67.0	n/a	one
+HitMixed62.mixed1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|137|177|238	67.0	67.0	n/a	two
+HitMixed62.mixed200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1728|5350|9368	67.0	67.0	n/a	one
+HitMixed62.mixed200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1728|5350|9368	67.0	67.0	n/a	two
+HitMixed62.mixed200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1729|5351|32368	67.0	67.0	n/a	one
+HitMixed62.mixed200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1729|5351|32368	67.0	67.0	n/a	two
+HitMixed67.control	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitMixed67.control	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitMixed67.mixed1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|136|176|123	62.0	62.0	n/a	one
+HitMixed67.mixed1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|136|176|123	62.0	62.0	n/a	two
+HitMixed67.mixed1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|137|177|238	62.0	62.0	n/a	one
+HitMixed67.mixed1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|137|177|238	62.0	62.0	n/a	two
+HitMixed67.mixed200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1728|5350|9368	62.0	62.0	n/a	one
+HitMixed67.mixed200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1728|5350|9368	62.0	62.0	n/a	two
+HitMixed67.mixed200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1729|5351|32368	62.0	62.0	n/a	one
+HitMixed67.mixed200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1729|5351|32368	62.0	62.0	n/a	two
+installHitCaller62	67.0	tooling	n/a	true	HTTP 201\n{"id":"<component-id>","success":true,"errors":[],"warnings":[],"infos":[]}	67.0	67.0	n/a	one
+installHitCaller62	67.0	tooling	n/a	true	HTTP 201\n{"id":"<component-id>","success":true,"errors":[],"warnings":[],"infos":[]}	67.0	67.0	n/a	two
+installHitCaller67	62.0	tooling	n/a	true	HTTP 201\n{"id":"<component-id>","success":true,"errors":[],"warnings":[],"infos":[]}	62.0	62.0	n/a	one
+installHitCaller67	62.0	tooling	n/a	true	HTTP 201\n{"id":"<component-id>","success":true,"errors":[],"warnings":[],"infos":[]}	62.0	62.0	n/a	two
+verifyHitCaller62	67.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexClass","records":[{"attributes":{"type":"ApexClass","url":"/services/data/v67.0/tooling/sobjects/ApexClass/<component-id>"},"Name":"HitCaller62","ApiVersion":62}]}	67.0	67.0	n/a	one
+verifyHitCaller62	67.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexClass","records":[{"attributes":{"type":"ApexClass","url":"/services/data/v67.0/tooling/sobjects/ApexClass/<component-id>"},"Name":"HitCaller62","ApiVersion":62}]}	67.0	67.0	n/a	two
+verifyHitCaller67	62.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexClass","records":[{"attributes":{"type":"ApexClass","url":"/services/data/v62.0/tooling/sobjects/ApexClass/<component-id>"},"Name":"HitCaller67","ApiVersion":67}]}	62.0	62.0	n/a	one
+verifyHitCaller67	62.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexClass","records":[{"attributes":{"type":"ApexClass","url":"/services/data/v62.0/tooling/sobjects/ApexClass/<component-id>"},"Name":"HitCaller67","ApiVersion":67}]}	62.0	62.0	n/a	two
+verifyHitTrigger62	62.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexTrigger","records":[{"attributes":{"type":"ApexTrigger","url":"/services/data/v62.0/tooling/sobjects/ApexTrigger/<component-id>"},"Name":"HitTrigger","ApiVersion":62}]}	62.0	62.0	n/a	one
+verifyHitTrigger62	62.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexTrigger","records":[{"attributes":{"type":"ApexTrigger","url":"/services/data/v62.0/tooling/sobjects/ApexTrigger/<component-id>"},"Name":"HitTrigger","ApiVersion":62}]}	62.0	62.0	n/a	two
+verifyHitTrigger67	67.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexTrigger","records":[{"attributes":{"type":"ApexTrigger","url":"/services/data/v67.0/tooling/sobjects/ApexTrigger/<component-id>"},"Name":"HitTrigger","ApiVersion":67}]}	67.0	67.0	n/a	one
+verifyHitTrigger67	67.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexTrigger","records":[{"attributes":{"type":"ApexTrigger","url":"/services/data/v67.0/tooling/sobjects/ApexTrigger/<component-id>"},"Name":"HitTrigger","ApiVersion":67}]}	67.0	67.0	n/a	two

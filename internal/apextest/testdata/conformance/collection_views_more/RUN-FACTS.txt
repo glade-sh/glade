@@ -1,0 +1,44 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T08:15:02Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified both deletions.
+Saved tests report observations through assertions. Each run has one row
+per method or per failed class deployment. Deployed class versions were
+read back from Salesforce.
+
+one
+started: 2026-12-26T08:15:02Z
+finished: 2026-12-26T08:21:54Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 88050ce3800486c8
+mode: live
+run mode: mixed; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 36; deferred from rename: 36
+
+two
+started: 2026-12-26T08:15:02Z
+finished: 2026-12-26T08:21:58Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 88050ce3800486c8
+mode: live
+run mode: mixed; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 36; deferred from rename: 36
+
+StoreQuery uses zero, one or two records with a singleton destination.
+TextList and TextMap check an Id view of text and a typed Id control.
+ArrayTo casts JSON arrays and Apex List<Object> literals. The control
+casts a boxed list of the target type. NumberFlags checks boxed members.
+CopyControls reads typed inputs. ListCopy compares single reads, bulk,
+constructors, clones and values of nested maps. DeepCopy, SetViewCopy,
+MapLists, MapNumbers and SetNumbers isolate additional copy routes.
+
+The driver deferred nine classes after the renamed copies failed to
+deploy. Before phase deployment we corrected a reserved method name,
+separated invalid constructors from executable methods and used addAll
+for the typed controls. The fixture contains the originals deployed in
+the phase runs. SetNumbersObject isolates new List<Object>(d) and
+SetViewCopyObject isolates new Set<Object>(d). SetNumbersDecimal reads
+the set by iteration. No member was read when deployment failed.

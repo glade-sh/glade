@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -27,29 +28,26 @@ type lightningState struct {
 var ensureLightningRoot = gladehome.EnsureRootContext
 
 // Close stops cursor expiry and releases the server's compiled Lightning cache.
-func (s *Server) Close() error {
+func (s *Server) Close() (err error) {
 	if s == nil {
 		return nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if onClose := s.OnClose; onClose != nil {
+		s.OnClose = nil
+		defer func() { err = errors.Join(err, onClose()) }()
+	}
 	if s.queryExpiryTimer != nil {
 		s.queryExpiryTimer.Stop()
 		s.queryExpiryTimer = nil
 	}
+	s.clearBulkIngestJobs()
 	if s.lightning.cacheRoot != "" {
-		if err := os.RemoveAll(s.lightning.cacheRoot); err != nil {
-			return err
-		}
+		err = os.RemoveAll(s.lightning.cacheRoot)
 	}
 	s.lightning = lightningState{}
-	if s.toolingSourceDir != "" {
-		if err := os.RemoveAll(s.toolingSourceDir); err != nil {
-			return err
-		}
-		s.toolingSourceDir = ""
-	}
-	return nil
+	return errors.Join(err, s.releaseToolingSources())
 }
 
 func (s *Server) ResetLightningCache() {

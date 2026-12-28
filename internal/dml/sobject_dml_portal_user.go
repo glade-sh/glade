@@ -26,11 +26,7 @@ func (e *Engine) portalProfileUserType(record storage.Record) string {
 	if !ok {
 		return ""
 	}
-	userType := strings.TrimSpace(profile.Fields["UserType"].String)
-	if !portalUserTypeCaptured(userType) {
-		return ""
-	}
-	return userType
+	return strings.TrimSpace(profile.Fields["UserType"].String)
 }
 
 func (e *Engine) applyUserPortalDefaults(objectName string, definition storage.ObjectDefinition, record *storage.Record) {
@@ -38,7 +34,9 @@ func (e *Engine) applyUserPortalDefaults(objectName string, definition storage.O
 		return
 	}
 	userType := e.portalProfileUserType(*record)
-	if userType == "" {
+	// A stored Partner type would suppress named UserRecordAccess rows.
+	// Use the profile for its role and keep the existing user defaults.
+	if !portalUserTypeCaptured(userType) {
 		return
 	}
 	if record.Fields == nil {
@@ -50,25 +48,47 @@ func (e *Engine) applyUserPortalDefaults(objectName string, definition storage.O
 	if field, ok := storage.ResolveFieldName(definition, "", "IsPortalEnabled"); ok {
 		record.Fields[field] = storage.BooleanValue(true)
 	}
-	if !strings.EqualFold(userType, "PowerCustomerSuccess") || idFromStorageValue(record.Fields["UserRoleId"]) != "" {
+}
+
+// NATIVE portal_role_groups/org.tsv:2-9 and portal_role_links/org.tsv:2-9.
+// Publish the role and its two sharing groups only after the user validates.
+func (e *Engine) assignPortalRole(record *storage.Record) {
+	if idFromStorageValue(record.Fields["UserRoleId"]) != "" {
+		return
+	}
+	var portalType string
+	switch strings.ToLower(e.portalProfileUserType(*record)) {
+	case "powercustomersuccess":
+		portalType = "CustomerPortal"
+	case "powerpartner":
+		portalType = "Partner"
+	default:
 		return
 	}
 	accountID := e.portalContactAccountID(*record)
 	if accountID == "" {
 		return
 	}
-	_, account, _ := storage.LookupRecordByID(e.Org.Objects["Account"].Records, accountID)
-	roleID, ok := e.insertPortalSetupRecord("UserRole", map[string]storage.Value{
-		// The role name is not captured; it follows the documented
-		// "<Account> Customer User" portal role naming.
-		"Name":            storage.StringValue(strings.TrimSpace(account.Fields["Name"].String + " Customer User")),
-		"PortalType":      storage.StringValue("CustomerPortal"),
-		"PortalRole":      storage.StringValue("PersonAccount"),
-		"PortalAccountId": storage.IDValue(accountID),
-	})
-	if ok {
-		deleteExplicitNull(record.ExplicitNulls, "UserRoleId")
-		record.Fields["UserRoleId"] = storage.IDValue(roleID)
+	fields := map[string]storage.Value{
+		"PortalRole": storage.StringValue("PersonAccount"),
+		"PortalType": storage.StringValue(portalType),
+	}
+	if portalType == "CustomerPortal" {
+		// Keep the local display name until the native naming rule is known.
+		_, account, _ := storage.LookupRecordByID(e.Org.Objects["Account"].Records, accountID)
+		fields["Name"] = storage.StringValue(strings.TrimSpace(account.Fields["Name"].String + " Customer User"))
+	}
+	roleID, ok := e.insertPortalSetupRecord("UserRole", fields)
+	if !ok {
+		return
+	}
+	deleteExplicitNull(record.ExplicitNulls, "UserRoleId")
+	record.Fields["UserRoleId"] = storage.IDValue(roleID)
+	for _, kind := range []string{"Role", "RoleAndSubordinates"} {
+		e.insertPortalSetupRecord("Group", map[string]storage.Value{
+			"Type":      storage.StringValue(kind),
+			"RelatedId": storage.IDValue(roleID),
+		})
 	}
 }
 
@@ -130,7 +150,7 @@ func (e *Engine) removeReparentedPortalShares(before, after storage.Record) {
 func (e *Engine) insertPortalSetupRecord(objectName string, fields map[string]storage.Value) (storage.ID, bool) {
 	storage.EnsureStandardObject(e.Org, objectName)
 	e.recordJournalSequence(objectName)
-	id, err := e.IDs.Next(objectName)
+	id, err := e.IDs.NextUnoccupied(objectName, e.Org.Objects[objectName].Records)
 	if err != nil {
 		return "", false
 	}

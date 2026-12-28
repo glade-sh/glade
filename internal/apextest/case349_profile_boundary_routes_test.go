@@ -21,6 +21,13 @@ func TestCase349ProfileBoundaryNamedProjectRoutes(t *testing.T) {
 			}
 			// Decimal external-ID equality: case349_review/org.tsv:2-4,10-12.
 			writeFile(t, filepath.Join(base, "objects/Account/fields/Decimal_Key__c.field-meta.xml"), `<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Decimal_Key__c</fullName><label>Decimal Key</label><type>Number</type><precision>12</precision><scale>3</scale><externalId>true</externalId></CustomField>`)
+			// The parent lookups run before runAs and need an assigned key grant.
+			// NATIVE parent_by_shared_external_id/org.tsv:308-311.
+			writeFile(t, filepath.Join(base, "permissionsets/ParentKeyAccess.permissionset-meta.xml"), `<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Parent Key Access</label>
+    <fieldPermissions><editable>true</editable><field>Account.Decimal_Key__c</field><readable>true</readable></fieldPermissions>
+</PermissionSet>`)
+			writeFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: [ParentKeyAccess]\n")
 			meta := fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api)
 			writeFile(t, filepath.Join(base, "classes/BoundaryTrace.cls"), `public class BoundaryTrace { public static Integer hits=0; }`)
 			writeFile(t, filepath.Join(base, "classes/BoundaryTrace.cls-meta.xml"), meta)

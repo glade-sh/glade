@@ -977,6 +977,9 @@ func StandardObjectPrepared(org *OrgState, objectName string) bool {
 }
 
 func EnsureStandardObject(org *OrgState, objectName string) {
+	if org != nil && org.fixedSchema {
+		return
+	}
 	if org == nil || objectName == "" {
 		return
 	}
@@ -1001,6 +1004,9 @@ func ensureStandardObjectWithProfile(org *OrgState, objectName string, profile [
 // ensureCanonicalStandardObjectWithProfile accepts a name already resolved
 // against the immutable standard catalog.
 func ensureCanonicalStandardObjectWithProfile(org *OrgState, objectName string, profile []string) {
+	if org != nil && org.fixedSchema {
+		return
+	}
 	if org.Objects == nil {
 		org.Objects = make(map[string]ObjectState)
 	}
@@ -2183,6 +2189,25 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 		ensureField(definition, Field{APIName: "OptionsRequireHttps", Label: "Require HTTPS", Type: FieldBoolean, DisplayType: "BOOLEAN"})
 	case stringsEqualFold(definition.APIName, "Note"):
 		markFieldWriteable(definition, "ParentId")
+	case stringsEqualFold(definition.APIName, "PayGroup"):
+		// NATIVE null_order_setup/org.tsv L4Pay.PayGroup_desc istest 66.0-68.0
+		ensureField(definition, Field{APIName: "IsDefault", Type: FieldBoolean, DisplayType: "BOOLEAN",
+			Createable: BoolFlag(false), Accessible: BoolFlag(false), Nillable: BoolFlag(false),
+			DefaultValue: "false", DefaultedOnCreate: BoolFlag(true)})
+	case stringsEqualFold(definition.APIName, "Workload"):
+		// NATIVE null_order_setup/org.tsv L2Load and L2Misc istest 50.0-68.0
+		for _, input := range []Field{
+			{APIName: "Name", Type: FieldString, DisplayType: "STRING"},
+			{APIName: "StartDateTime", Type: FieldDateTime, DisplayType: "DATETIME"},
+			{APIName: "EndDateTime", Type: FieldDateTime, DisplayType: "DATETIME"},
+		} {
+			ensureField(definition, input)
+			field := definition.Fields[input.APIName]
+			field.Createable = BoolFlag(true)
+			field.Nillable = BoolFlag(false)
+			field.DefaultedOnCreate = BoolFlag(false)
+			definition.Fields[input.APIName] = field
+		}
 	case stringsEqualFold(definition.APIName, "EmailTemplate"):
 		ensureFieldDefault(definition, "TemplateStyle", "none")
 		ensureFieldDefault(definition, "TemplateType", "text")

@@ -407,11 +407,7 @@ func callStringMemberWithPolicy(receiver Value, method string, args []Value, asc
 		if err != nil {
 			return Null, true, err
 		}
-		out := make([]Value, 0, len(parts))
-		for _, part := range parts {
-			out = append(out, String(part))
-		}
-		return List(out...), true, nil
+		return stringList(parts), true, nil
 	case "equalsIgnoreCase":
 		if len(args) == 1 && args[0].Kind == ValueNull {
 			return Bool(false), true, nil
@@ -525,7 +521,7 @@ func callStringMemberWithPolicy(receiver Value, method string, args []Value, asc
 		for _, unit := range units {
 			chars = append(chars, Int(int64(unit)))
 		}
-		return List(chars...), true, nil
+		return typedList("List<Integer>", chars...), true, nil
 	case "left":
 		length, err := stringIntArg("String.left", args)
 		if err != nil {

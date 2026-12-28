@@ -1,43 +1,27 @@
 package apextest
 
 import (
-	"regexp"
-	"slices"
 	"strings"
 	"testing"
 )
 
 // parentRefusalGaps are the cases with a difference, by method. None saves a row
 // that native refuses, or refuses one that native saves.
-//   - all bad: a row with an error of its own ends the statement here before the
-//     others reach their parents, native reports both errors.
 //   - part undelete of two masters: native gives the first refused row also the
 //     error of the other refused master.
 //   - itemsUpdate: an opportunity whose products change does not update its account.
 var parentRefusalGaps = map[string][]string{
-	"afterBad":               {"all bad"},
 	"itemsUpdate":            {"all update", "part update"},
-	"oldBad":                 {"all bad"},
 	"pairAfterAfterUndelete": {"part undelete"},
 	"pairAfterRuleUndelete":  {"part undelete"},
 	"pairBeforeRuleUndelete": {"part undelete"},
 	"pairRowAfterUndelete":   {"part undelete"},
 	"pairRowBeforeUndelete":  {"part undelete"},
 	"pairRowRuleUndelete":    {"part undelete"},
-	"sumBad":                 {"all bad"},
 }
 
-var parentRefusalRows = regexp.MustCompile(`(R[BA][UD]) ([a-z][a-z0-9 ]*)`)
-
-// parentRefusalText leaves out the row order of an update or delete, which is
-// the known difference storedOrder of upsertOrderGaps, and the decimals of a
-// roll-up on a standard object.
+// Ignore the decimal scale of a roll-up on a standard object.
 func parentRefusalText(text string) string {
-	text = parentRefusalRows.ReplaceAllStringFunc(text, func(run string) string {
-		names := strings.Fields(run)
-		slices.Sort(names[1:])
-		return strings.Join(names, " ")
-	})
 	return strings.ReplaceAll(text, ".00", "")
 }
 

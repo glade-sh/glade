@@ -1,0 +1,169 @@
+id	api	compiled	outcome
+QueryValue	50.0	true	class deployed
+QueryValue	62.0	true	class deployed
+QueryValue	67.0	true	class deployed
+QueryValue	68.0	true	class deployed
+QueryHidden	50.0	true	class deployed
+QueryHidden	62.0	true	class deployed
+QueryHidden	67.0	true	class deployed
+QueryHidden	68.0	true	class deployed
+QueryParen	50.0	true	class deployed
+QueryParen	62.0	true	class deployed
+QueryParen	67.0	true	class deployed
+QueryParen	68.0	true	class deployed
+QuerySafe	50.0	true	class deployed
+QuerySafe	62.0	true	class deployed
+QuerySafe	67.0	true	class deployed
+QuerySafe	68.0	true	class deployed
+QueryStatic	50.0	false	QueryStatic: Static method cannot be referenced from a non static context: String QueryStatic.pick(List<Contact>)
+QueryStatic	62.0	false	QueryStatic: Static method cannot be referenced from a non static context: String QueryStatic.pick(List<Contact>)
+QueryStatic	67.0	false	QueryStatic: Static method cannot be referenced from a non static context: String QueryStatic.pick(List<Contact>)
+QueryStatic	68.0	false	QueryStatic: Static method cannot be referenced from a non static context: String QueryStatic.pick(List<Contact>)
+QueryWrong	50.0	false	QueryWrong: Static method cannot be referenced from a non static context: String QueryWrong.pick(List<Contact>)
+QueryWrong	62.0	false	QueryWrong: Static method cannot be referenced from a non static context: String QueryWrong.pick(List<Contact>)
+QueryWrong	67.0	false	QueryWrong: Static method cannot be referenced from a non static context: String QueryWrong.pick(List<Contact>)
+QueryWrong	68.0	false	QueryWrong: Static method cannot be referenced from a non static context: String QueryWrong.pick(List<Contact>)
+QueryRecord	50.0	true	class deployed
+QueryRecord	62.0	true	class deployed
+QueryRecord	67.0	true	class deployed
+QueryRecord	68.0	true	class deployed
+QuerySeveral	50.0	true	class deployed
+QuerySeveral	62.0	true	class deployed
+QuerySeveral	67.0	true	class deployed
+QuerySeveral	68.0	true	class deployed
+QueryOtherArg	50.0	true	class deployed
+QueryOtherArg	62.0	true	class deployed
+QueryOtherArg	67.0	true	class deployed
+QueryOtherArg	68.0	true	class deployed
+QueryField	50.0	true	class deployed
+QueryField	62.0	true	class deployed
+QueryField	67.0	true	class deployed
+QueryField	68.0	true	class deployed
+QueryNested	50.0	true	class deployed
+QueryNested	62.0	true	class deployed
+QueryNested	67.0	true	class deployed
+QueryNested	68.0	true	class deployed
+QueryTest	50.0	true	class deployed
+QueryTest	62.0	true	class deployed
+QueryTest	67.0	true	class deployed
+QueryTest	68.0	true	class deployed
+QueryGeneric	50.0	true	class deployed
+QueryGeneric	62.0	true	class deployed
+QueryGeneric	67.0	true	class deployed
+QueryGeneric	68.0	true	class deployed
+QuerySingleOnly	50.0	true	class deployed
+QuerySingleOnly	62.0	true	class deployed
+QuerySingleOnly	67.0	true	class deployed
+QuerySingleOnly	68.0	true	class deployed
+QueryStaticOnly	50.0	false	QueryStaticOnly: Static method cannot be referenced from a non static context: void QueryStaticOnly.pick(Contact)
+QueryStaticOnly	62.0	false	QueryStaticOnly: Static method cannot be referenced from a non static context: void QueryStaticOnly.pick(Contact)
+QueryStaticOnly	67.0	false	QueryStaticOnly: Static method cannot be referenced from a non static context: void QueryStaticOnly.pick(Contact)
+QueryStaticOnly	68.0	false	QueryStaticOnly: Static method cannot be referenced from a non static context: void QueryStaticOnly.pick(Contact)
+Account	50.0	true	class deployed
+Account	62.0	true	class deployed
+Account	67.0	true	class deployed
+Account	68.0	true	class deployed
+Opportunity	50.0	true	class deployed
+Opportunity	62.0	true	class deployed
+Opportunity	67.0	true	class deployed
+Opportunity	68.0	true	class deployed
+Task	50.0	true	class deployed
+Task	62.0	true	class deployed
+Task	67.0	true	class deployed
+Task	68.0	true	class deployed
+Event	50.0	true	class deployed
+Event	62.0	true	class deployed
+Event	67.0	true	class deployed
+Event	68.0	true	class deployed
+OrdinarySink	50.0	true	class deployed
+OrdinarySink	62.0	true	class deployed
+OrdinarySink	67.0	true	class deployed
+OrdinarySink	68.0	true	class deployed
+NestedSink	50.0	true	class deployed
+NestedSink	62.0	true	class deployed
+NestedSink	67.0	true	class deployed
+NestedSink	68.0	true	class deployed
+RecordSink	50.0	false	RecordSink: Safe navigation operator is not allowed between SObject field and addError
+RecordSink	62.0	false	RecordSink: Safe navigation operator is not allowed between SObject field and addError
+RecordSink	67.0	false	RecordSink: Safe navigation operator is not allowed with addError
+RecordSink	68.0	false	RecordSink: Safe navigation operator is not allowed with addError
+RecordPlain	50.0	true	class deployed
+RecordPlain	62.0	true	class deployed
+RecordPlain	67.0	true	class deployed
+RecordPlain	68.0	true	class deployed
+QualifiedSink	50.0	false	QualifiedSink: Safe navigation operator is not allowed between SObject field and addError
+QualifiedSink	62.0	false	QualifiedSink: Safe navigation operator is not allowed between SObject field and addError
+QualifiedSink	67.0	false	QualifiedSink: Safe navigation operator is not allowed with addError
+QualifiedSink	68.0	false	QualifiedSink: Safe navigation operator is not allowed with addError
+FieldDecimalAuthorizationReversal	50.0	false	FieldDecimalAuthorizationReversal: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldDecimalAuthorizationReversal	62.0	false	FieldDecimalAuthorizationReversal: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldDecimalAuthorizationReversal	67.0	false	FieldDecimalAuthorizationReversal: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldDecimalAuthorizationReversal	68.0	false	FieldDecimalAuthorizationReversal: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldDoubleAuthorizationReversal	50.0	false	FieldDoubleAuthorizationReversal: Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+FieldDoubleAuthorizationReversal	62.0	true	class deployed
+FieldDoubleAuthorizationReversal	67.0	true	class deployed
+FieldDoubleAuthorizationReversal	68.0	true	class deployed
+FieldDecimalAuthorization	50.0	false	FieldDecimalAuthorization: Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+FieldDecimalAuthorization	62.0	false	FieldDecimalAuthorization: Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+FieldDecimalAuthorization	67.0	false	FieldDecimalAuthorization: Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+FieldDecimalAuthorization	68.0	false	FieldDecimalAuthorization: Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+FieldDoubleAuthorization	50.0	true	class deployed
+FieldDoubleAuthorization	62.0	true	class deployed
+FieldDoubleAuthorization	67.0	true	class deployed
+FieldDoubleAuthorization	68.0	true	class deployed
+FieldDecimalSale	50.0	false	FieldDecimalSale: Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)
+FieldDecimalSale	62.0	false	FieldDecimalSale: Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)
+FieldDecimalSale	67.0	false	FieldDecimalSale: Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)
+FieldDecimalSale	68.0	false	FieldDecimalSale: Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)
+FieldDoubleSale	50.0	true	class deployed
+FieldDoubleSale	62.0	true	class deployed
+FieldDoubleSale	67.0	true	class deployed
+FieldDoubleSale	68.0	true	class deployed
+FieldDecimalPostAuthorization	50.0	false	FieldDecimalPostAuthorization: Constructor not defined: [commercepayments.PostAuthorizationRequest].<Constructor>(Decimal)
+FieldDecimalPostAuthorization	62.0	false	FieldDecimalPostAuthorization: Constructor not defined: [commercepayments.PostAuthorizationRequest].<Constructor>(Decimal)
+FieldDecimalPostAuthorization	67.0	false	FieldDecimalPostAuthorization: Constructor not defined: [commercepayments.PostAuthorizationRequest].<Constructor>(Decimal)
+FieldDecimalPostAuthorization	68.0	false	FieldDecimalPostAuthorization: Constructor not defined: [commercepayments.PostAuthorizationRequest].<Constructor>(Decimal)
+FieldDoublePostAuthorization	50.0	false	FieldDoublePostAuthorization: Method not added until version 54.0: void commercepayments.PostAuthorizationRequest.<init>(Double)
+FieldDoublePostAuthorization	62.0	true	class deployed
+FieldDoublePostAuthorization	67.0	true	class deployed
+FieldDoublePostAuthorization	68.0	true	class deployed
+FieldDecimalCapture	50.0	false	FieldDecimalCapture: Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+FieldDecimalCapture	62.0	false	FieldDecimalCapture: Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+FieldDecimalCapture	67.0	false	FieldDecimalCapture: Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+FieldDecimalCapture	68.0	false	FieldDecimalCapture: Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+FieldDoubleCapture	50.0	true	class deployed
+FieldDoubleCapture	62.0	true	class deployed
+FieldDoubleCapture	67.0	true	class deployed
+FieldDoubleCapture	68.0	true	class deployed
+FieldDecimalReferencedRefund	50.0	false	FieldDecimalReferencedRefund: Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)
+FieldDecimalReferencedRefund	62.0	false	FieldDecimalReferencedRefund: Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)
+FieldDecimalReferencedRefund	67.0	false	FieldDecimalReferencedRefund: Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)
+FieldDecimalReferencedRefund	68.0	false	FieldDecimalReferencedRefund: Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)
+FieldDoubleReferencedRefund	50.0	true	class deployed
+FieldDoubleReferencedRefund	62.0	true	class deployed
+FieldDoubleReferencedRefund	67.0	true	class deployed
+FieldDoubleReferencedRefund	68.0	true	class deployed
+FieldStaticAmount	50.0	false	FieldStaticAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldStaticAmount	62.0	false	FieldStaticAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldStaticAmount	67.0	false	FieldStaticAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldStaticAmount	68.0	false	FieldStaticAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldNestedAmount	50.0	false	FieldNestedAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldNestedAmount	62.0	false	FieldNestedAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldNestedAmount	67.0	false	FieldNestedAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldNestedAmount	68.0	false	FieldNestedAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldTestAmount	50.0	false	FieldTestAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldTestAmount	62.0	false	FieldTestAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldTestAmount	67.0	false	FieldTestAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldTestAmount	68.0	false	FieldTestAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+MethodAmount	50.0	false	MethodAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+MethodAmount	62.0	false	MethodAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+MethodAmount	67.0	false	MethodAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+MethodAmount	68.0	false	MethodAmount: Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)
+FieldDeclaredAmount	50.0	false	FieldDeclaredAmount: Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+FieldDeclaredAmount	62.0	true	class deployed
+FieldDeclaredAmount	67.0	true	class deployed
+FieldDeclaredAmount	68.0	true	class deployed
+FieldOwnConstructor	50.0	true	class deployed
+FieldOwnConstructor	62.0	true	class deployed
+FieldOwnConstructor	67.0	true	class deployed
+FieldOwnConstructor	68.0	true	class deployed

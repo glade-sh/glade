@@ -70,12 +70,10 @@ func mixedSourceCopies(bodies []Method) bool {
 	return false
 }
 
-// storedOwnField returns what owner's own declaration of a field holds. A
-// field of the same name in a derived class has its own slot, so a base
-// initializer or constructor does not see the derived value.
-func (vm *VM) storedOwnField(object Value, owner string, field Field, name string) Value {
-	if slot := vm.instanceFieldStorageName(runtimeObjectType(object), owner, field); isInheritedInstanceFieldStorage(slot) {
-		return object.Fields[slot]
+// A missing hidden field cannot borrow another declaration's value.
+func storedOwnField(object Value, name string) Value {
+	if isInheritedInstanceFieldStorage(name) || isLexicalInstanceFieldStorage(name) {
+		return object.Fields[name]
 	}
 	_, stored, _ := objectFieldValue(object, name)
 	return stored

@@ -258,3 +258,61 @@ func dbManagerTestOrg() storage.OrgState {
 	}
 	return org
 }
+
+// The shell and every form it opens belong to one database generation.
+func TestDBManagerRejectsStalePage(t *testing.T) {
+	path := serverTestDataPath + "/glade/db-manager/objects/Account/records"
+	const payload = `{"fields":{"Name":{"state":"value","value":"Rejected"}}}`
+	const id = "001000000000771"
+	for _, reset := range []bool{false, true} {
+		h := newRestartTest(t)
+		request := func(method, path, body, version string) *httptest.ResponseRecorder {
+			r := httptest.NewRequest(method, path, strings.NewReader(body))
+			r.Header.Set("Content-Type", "application/json")
+			r.Header.Set("Sec-Fetch-Mode", "same-origin")
+			if version != "" {
+				r.Header.Set("X-Glade-DB-Generation", version)
+			}
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, r)
+			return rec
+		}
+		page := func() string {
+			r := request("GET", "/db", "", "")
+			_, after, ok := strings.Cut(r.Body.String(), `data-generation="`)
+			v, _, end := strings.Cut(after, `"`)
+			if r.Code != 200 || !ok || !end || v == "" {
+				t.Fatal("page without database generation")
+			}
+			return v
+		}
+		h.addByPeer(id, "First")
+		old := page()
+		if reset {
+			r := request("POST", serverTestDataPath+"/glade/reset/data", "", "")
+			if r.Code != 200 {
+				t.Fatalf("reset %d %s", r.Code, r.Body)
+			}
+			if page() == old {
+				t.Fatal("reset kept old generation")
+			}
+		}
+		h.addByPeer(id, "Replacement")
+		for _, tc := range []struct{ method, suffix, body string }{
+			{"PATCH", "/" + id, payload}, {"DELETE", "/" + id, ""}, {"POST", "", payload}, {"POST", "/" + id + "/undelete", ""},
+		} {
+			r := request(tc.method, path+tc.suffix, tc.body, old)
+			if r.Code != http.StatusConflict || !strings.Contains(r.Body.String(), "Reload") {
+				t.Fatalf("stale %s: %d %s", tc.method, r.Code, r.Body)
+			}
+		}
+		if r := request("DELETE", path+"/"+id, "", ""); r.Code != 409 {
+			t.Fatalf("unversioned browser write: %d", r.Code)
+		}
+		h.wantSaved("Replacement")
+		if r := request("PATCH", path+"/"+id, strings.ReplaceAll(payload, "Rejected", "Fresh"), page()); r.Code != 200 {
+			t.Fatalf("fresh edit %d %s", r.Code, r.Body)
+		}
+		h.wantSaved("Fresh")
+	}
+}

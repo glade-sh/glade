@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+InheritedWrites	50.0	istest	true	Failed	writes=Fail System.AssertException: Assertion Failed: writes true/ok/true,true/ok/true,false/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/false,false/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/false	50.0	n/a	n/a
+InheritedWrites	62.0	istest	true	Failed	writes=Fail System.AssertException: Assertion Failed: writes true/ok/true,true/ok/true,false/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/false,false/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/false	62.0	n/a	n/a
+InheritedWrites	67.0	istest	true	Failed	writes=Fail System.AssertException: Assertion Failed: writes true/ok/true,true/ok/true,false/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/false,false/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/false	67.0	n/a	n/a
+InheritedWrites	68.0	istest	true	Failed	writes=Fail System.AssertException: Assertion Failed: writes true/ok/true,true/ok/true,false/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/false,false/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/false	68.0	n/a	n/a

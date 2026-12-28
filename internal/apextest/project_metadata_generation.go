@@ -64,7 +64,7 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 			}
 			// Capture readable inputs without making invalid Documents fatal
 			// to unrelated Apex runs or changing the permission fallbacks.
-			for _, files := range [][]string{documentInputs, loaded.ApplicationFiles, loaded.PermissionSetFiles, depPermissionSets} {
+			for _, files := range [][]string{documentInputs, loaded.ApplicationFiles, loaded.PermissionSetFiles, depPermissionSets, resource.LabelMetadataFiles(loaded)} {
 				for _, path := range files {
 					_ = captureProjectMetadataInput(path, bodies, generation, read)
 				}
@@ -445,6 +445,10 @@ func readProjectMetadataFile(snapshot project.Project, path string) ([]byte, err
 		}
 		for _, dep := range p.ManagedPackageDependencies {
 			if dep.Status == "loaded" {
+				// A configured artifact can live outside every source root.
+				if dep.ArtifactPath != "" && path == dep.ArtifactPath {
+					return filepath.Dir(path)
+				}
 				if root := sourceRoot(dep.Project); root != "" {
 					return root
 				}

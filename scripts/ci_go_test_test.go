@@ -5003,7 +5003,11 @@ printf '%s\n' "$children"
 	if err != nil || pid <= 0 {
 		t.Fatalf("invalid replacement PID %q", data)
 	}
-	t.Cleanup(func() { _ = syscall.Kill(pid, syscall.SIGKILL) })
+	t.Cleanup(func() {
+		if child, err := os.FindProcess(pid); err == nil {
+			_ = child.Kill()
+		}
+	})
 	status, err := exec.Command("ps", "-o", "stat=", "-p", strconv.Itoa(pid)).Output()
 	if err != nil && (!errors.As(err, &exitErr) || exitErr.ExitCode() != 1) {
 		t.Fatalf("check replacement child %d: %v", pid, err)
@@ -5055,7 +5059,7 @@ func assertProcessesExit(t *testing.T, pids []int) {
 	for time.Now().Before(deadline) {
 		var alive []int
 		for _, pid := range pids {
-			if err := syscall.Kill(pid, 0); err == nil || err == syscall.EPERM {
+			if processAlive(pid) {
 				alive = append(alive, pid)
 			}
 		}
@@ -5066,7 +5070,7 @@ func assertProcessesExit(t *testing.T, pids []int) {
 	}
 	var alive []int
 	for _, pid := range pids {
-		if err := syscall.Kill(pid, 0); err == nil || err == syscall.EPERM {
+		if processAlive(pid) {
 			alive = append(alive, pid)
 		}
 	}

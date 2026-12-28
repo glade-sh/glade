@@ -117,8 +117,11 @@ func (s *Server) handleSObjects(w http.ResponseWriter, r *http.Request, version 
 		summaries[name] = storage.RESTCatalogEntry{Label: object.Definition.Label, KeyPrefix: prefix}
 	}
 	names := make([]string, 0, len(summaries))
+	access := s.dataAccess(r)
 	for name := range summaries {
-		names = append(names, name)
+		if access == nil || access.Object(name, "isAccessible") {
+			names = append(names, name)
+		}
 	}
 	sort.Strings(names)
 	objects := make([]map[string]string, 0, len(names))
@@ -149,7 +152,7 @@ func (s *Server) handleRecent(w http.ResponseWriter, r *http.Request, version st
 		writeSalesforceError(w, errMalformedQuery, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, recentAllPayload(*s.Org, version, limit))
+	writeJSON(w, http.StatusOK, s.readView(r).recentAllPayload(version, limit))
 }
 
 // The P5 and PU captures include both ends of the quote references. PU
@@ -230,300 +233,315 @@ func (s *Server) applyOrderQuoteRESTGrant(payload map[string]any, def storage.Ob
 	return false
 }
 
+// objectDescribe applies versioned catalog entries before the user's grants.
+func (s *Server) objectDescribe(r *http.Request, version, objectName string) (storage.ObjectDefinition, map[string]any) {
+	parts := []string{objectName, "describe"}
+	features := s.Org.ResolvedFeaturesReadOnly()
+	api := strings.TrimPrefix(version, "v")
+	entry := storage.StandardRESTCatalog(features, api)[objectName]
+	if entry.Status == http.StatusNotFound {
+		return storage.ObjectDefinition{}, nil
+	}
+	hasReadGrant := func(object, field string) bool {
+		return vm.HasAssignedFieldReadGrant(s.Org, s.currentUser(r, ""), object, field)
+	}
+	capturedInventory := s.hasFinanceInventory(version)
+	object, ok := s.Org.Objects[objectName]
+	installedFields := object.Definition.Fields
+	if entry.Describe != nil {
+		object.Definition = entry.Describe.Definition(s.Org, object.Definition)
+		ok = true
+	} else if !ok && capturedInventory && objectName == "FinanceTransaction" {
+		object, ok = s.financeInventoryOrg().Objects[objectName]
+	}
+	if !ok && (objectName == "OpportunityLineItem" ||
+		s.capturedKnowledgeDescribe(r, version, parts) || s.capturedKnowledgePicklistDescribe(r, version, parts)) {
+		var definition storage.ObjectDefinition
+		definition, ok = storage.StandardObjectDefinition(objectName)
+		if ok {
+			storage.EnsureStandardObjectFieldsForFeatures(&definition, features)
+			object = storage.ObjectState{Definition: definition}
+		}
+	}
+	if !ok {
+		return storage.ObjectDefinition{}, nil
+	}
+	if objectName == "OpportunityLineItem" || objectName == "Lead" {
+		storage.RefreshStandardObjectFieldOverlay(&object.Definition)
+	}
+	if objectName == "Lead" {
+		if status, captured := storage.CapturedLeadStatusField(s.Org, objectName, object.Definition.Fields["Status"]); captured {
+			object.Definition = object.Definition.Clone()
+			object.Definition.Fields["Status"] = status
+		}
+	}
+	if objectName == "User" && s.plainDeveloperRESTUsers() {
+		object.Definition = restUserDefinition(object.Definition, version)
+	}
+	if objectName == "Task" || objectName == "Event" {
+		if field, ok := object.Definition.Fields["WhatId"]; ok {
+			profile := s.plainActivityReferenceProfile()
+			api, _ := apexversion.Major(strings.TrimPrefix(version, "v"))
+			if targets := storage.PlainActivityReferenceTargets(profile, api, field.ReferenceTo); targets != nil {
+				field.ReferenceTo = targets
+				object.Definition.Fields = maps.Clone(object.Definition.Fields)
+				object.Definition.Fields["WhatId"] = field
+			}
+		}
+	}
+	if s.Org.HasFeatureReadOnly("KnowledgeEnabled") && strings.HasPrefix(r.URL.Path, "/services/data/"+version+"/sobjects/") {
+		object.Definition = knowledgeRESTDefinition(object.Definition, version)
+	}
+	payload := describePayload(object.Definition, s.Org)
+	if objectName == "User" || (objectName == "Account" && capturedRESTMajor(version) != 0 && s.Org.CapturedDeveloperShapeWithoutKnowledge()) {
+		payload["retrieveable"] = true
+	}
+	if facets := entry.Describe; facets != nil {
+		maps.Copy(payload, facets.Attributes)
+		if len(object.Definition.RecordTypes) == 0 {
+			payload["recordTypeInfos"] = facets.RecordTypeInfos
+		}
+	}
+	applyKnowledgeRESTPicklists(payload, object.Definition, version)
+	profile, hasCapture := storage.StandardDescribeCaptureProfile(features)
+	capturedRESTVersion := api == "62.0" || api == "67.0"
+	capturedRESTFields := capturedRESTVersion && hasCapture && strings.HasPrefix(r.URL.Path, "/services/data/"+version+"/sobjects/")
+	var capturedFieldFacets map[string]storage.RESTFieldFacets
+	if capturedRESTFields {
+		capturedFieldFacets = storage.StandardRESTGeneratedFieldFacets(object.Definition, profile, api)
+	}
+	// REST membership uses its own captures, with shared Apex captures as fallback.
+	{
+		// The plain Developer Account describes at APIs 50 through 68
+		// share the complete standard inventory and order captured at 62.
+		orderAPI := api
+		var accountFields map[string]bool
+		if objectName == "Account" && capturedRESTMajor(version) != 0 && profile == "P0" {
+			orderAPI = "62.0"
+			accountFields = make(map[string]bool)
+			storage.VisitStandardRESTDescribeFields(objectName, orderAPI, features, func(name string) { accountFields[name] = true })
+		}
+		// Prefer the versioned REST sequence where it has been captured.
+		// Remaining fields keep their shared catalog or API-name order.
+		order := make(map[string]int)
+		addRank := func(name string) {
+			if _, ranked := order[name]; !ranked {
+				order[name] = len(order)
+			}
+		}
+		if objectName == "User" && s.plainDeveloperRESTUsers() {
+			for _, name := range standardUserRESTFieldNames(version) {
+				addRank(name)
+			}
+		}
+		storage.VisitStandardRESTDescribeFields(objectName, orderAPI, features, addRank)
+		if capturedRESTVersion && len(order) != 0 {
+			applyChangeEventDescribeCapabilities(payload, object.Definition, objectName == "PendingOrderSummaryChangeEvent")
+		}
+		var omittedPermissionField string
+		if strings.EqualFold(objectName, "Profile") || strings.EqualFold(objectName, "PermissionSet") {
+			profile, _ := storage.StandardAPI68DescribeProfile(features)
+			major, _ := apexversion.Major(api)
+			omittedPermissionField = storage.StandardPermissionDescribeOmission(profile, objectName, major)
+		}
+		// These PU profiles captured the REST currency type on Account and Opportunity.
+		capturedCurrency := entry.Status == http.StatusOK && (objectName == "Account" || objectName == "Opportunity") && s.Org.HasFeatureReadOnly("MultiCurrency")
+		var assignmentSOAPTypes map[string]string
+		// These REST facets were captured at 62 and 67. Tooling also
+		// dispatches its assignment describe through this handler.
+		if objectName == "PermissionSetAssignment" && (api == "62.0" || api == "67.0") && strings.HasPrefix(r.URL.Path, "/services/data/"+version+"/sobjects/") {
+			assignmentSOAPTypes = map[string]string{"ExpirationDate": "xsd:dateTime", "IsActive": "xsd:boolean", "IsRevoked": "xsd:boolean"}
+		}
+		fields := payload["fields"].([]map[string]any)
+		filtered := make([]map[string]any, 0, len(fields))
+		for _, field := range fields {
+			name := fmt.Sprint(field["name"])
+			if objectName == "Account" && name == "AccountNumber" && capturedRESTVersion {
+				if profile == "P11" && !hasReadGrant(objectName, name) {
+					continue
+				}
+			}
+			if len(accountFields) > 0 && !accountFields[name] && !strings.Contains(name, "__") && !storage.StandardFieldPolicyPreservesConfiguredField(object.Definition, name) {
+				continue
+			}
+			if strings.EqualFold(name, omittedPermissionField) &&
+				!storage.StandardFieldPolicyPreservesConfiguredField(object.Definition, name) {
+				continue
+			}
+			if !storage.StandardRESTDescribeFieldVisible(objectName, name, api) {
+				continue
+			}
+			key, _ := storage.ResolveFieldName(object.Definition, "", name)
+			if source, ok := object.Definition.Fields[key]; ok && source.APIName == name {
+				if facets := entry.Describe; facets != nil && facets.FieldTraits[name] != nil {
+					applyCatalogRESTFieldFacets(field, source, facets.FieldTraits[name], facets.PicklistFacets[name])
+					if objectName == "Organization" && name == "FiscalYearStartMonth" && strings.EqualFold(source.DisplayType, "integer") {
+						field["type"] = "int"
+					}
+				} else if soapType, captured := assignmentSOAPTypes[name]; captured {
+					traits := map[string]any{
+						"soapType": soapType, "defaultValue": nil, "defaultValueFormula": nil,
+						"aiPredictionField": false, "autoNumber": false, "byteLength": 0, "calculatedFormula": nil,
+						"cascadeDelete": false, "dependentPicklist": false, "digits": 0, "displayLocationInDecimal": false,
+						"formulaTreatNullNumberAsZero": false, "highScaleNumber": false, "mask": nil, "maskType": nil,
+						"namePointing": false, "queryByDistance": false, "relationshipOrder": nil,
+						"restrictedDelete": false, "writeRequiresMasterRead": false,
+					}
+					applyCatalogRESTFieldFacets(field, source, traits, nil)
+				} else if objectName == "PermissionSetAssignment" && name == "IsActive" {
+					applyCatalogRESTFieldFacets(field, source, nil, nil)
+				} else if source.Type == storage.FieldBoolean || strings.EqualFold(source.DisplayType, "boolean") {
+					field["type"] = "boolean"
+				} else if (capturedInventory || capturedCurrency) && financeInventoryField(object.Definition, source) {
+					if key == name && source.DisplayType != "" {
+						field["type"] = strings.ToLower(source.DisplayType)
+					}
+				}
+				if facets, captured := capturedFieldFacets[name]; captured {
+					maps.Copy(field, facets.Scalars)
+					if facets.ReferenceTo != nil {
+						field["referenceTo"] = facets.ReferenceTo
+						field["referenceToInfos"] = describeReferenceToInfos(facets.ReferenceTo)
+					}
+				}
+				if capturedRESTVersion {
+					applyEnterpriseRecordTypePicklist(field, object.Definition, source, profile)
+					if _, captured := order[name]; captured {
+						applyRESTIndependentPicklistFacets(field, object.Definition, source, profile)
+					}
+				}
+			}
+			if objectName == "ObjectPermissions" && name == "ParentId" && profile == "P0" && capturedRESTMajor(version) != 0 {
+				// Native case174_object_permissions_describe/org.tsv covers P0 at APIs 50.0–68.0.
+				field["referenceTo"] = []string{"PermissionSet"}
+				field["polymorphicForeignKey"] = true
+				delete(field, "referenceToInfos")
+			}
+			filtered = append(filtered, field)
+		}
+		if facets := entry.Describe; facets != nil {
+			for name, field := range facets.GrantedFields {
+				_, installed := installedFields[name]
+				if _, described := object.Definition.Fields[name]; installed && !described && hasReadGrant(objectName, name) {
+					filtered = append(filtered, field)
+				}
+			}
+		}
+		storage.VisitStandardFields(objectName, addRank)
+		if len(order) != 0 {
+			sort.SliceStable(filtered, func(i, j int) bool {
+				left, leftCaptured := order[filtered[i]["name"].(string)]
+				right, rightCaptured := order[filtered[j]["name"].(string)]
+				return leftCaptured && (!rightCaptured || left < right)
+			})
+		}
+		payload["fields"] = filtered
+	}
+	original := payload["childRelationships"].([]map[string]any)
+	relationships := make([]map[string]any, 0, len(original))
+	for _, relationship := range original {
+		child, _ := relationship["childSObject"].(string)
+		field, _ := relationship["field"].(string)
+		if capturedRESTVersion && hasCapture && objectName == "Account" && child == "Contact" && field == "AccountId" {
+			relationship["junctionIdListNames"] = []string{}
+			relationship["junctionReferenceTo"] = []string{}
+		}
+		if strings.EqualFold(child, "Scorecard") {
+			// The catalog and the API 62.0 and 67.0 captures agree: Group
+			// is an OwnerId target without a reverse edge, and User has
+			// reverse edges for the owner and both audit lookups with null names.
+			if strings.EqualFold(object.Definition.APIName, "Group") && strings.EqualFold(field, "OwnerId") {
+				continue
+			}
+			if strings.EqualFold(object.Definition.APIName, "User") && relationship["relationshipName"] == "" {
+				relationship["relationshipName"] = nil
+			}
+		}
+		// Replace post-baseline rows with the captured versioned entry below.
+		// This also removes it from earlier REST versions.
+		if storage.IsVersionedPlatformChildRelationship(object.Definition.APIName, child, field) {
+			continue
+		}
+		if storage.PlatformChildRelationshipAvailableAtVersion(object.Definition.APIName, child, field, version) {
+			relationships = append(relationships, relationship)
+		}
+	}
+	added := false
+	appendRelationship := func(child string, relation storage.Relationship) {
+		relationships = append(relationships, map[string]any{
+			"cascadeDelete": relation.CascadeDelete, "childSObject": child,
+			"deprecatedAndHidden": false, "field": relation.Field,
+			"relationshipName": relation.ChildRelationship, "restrictedDelete": relation.RestrictedDelete,
+		})
+		added = true
+	}
+	if strings.EqualFold(object.Definition.APIName, "Scorecard") {
+		profile, _ := storage.StandardAPI68DescribeProfile(s.Org.ResolvedFeaturesReadOnly())
+		// The catalog and captured describes are authoritative for catalog
+		// children, whether or not their definitions are loaded: each
+		// edge takes the catalog flags, and a captured omission is dropped.
+		storage.VisitStandardChildRelationships(objectName, func(child string, relation storage.Relationship) {
+			index := slices.IndexFunc(relationships, func(row map[string]any) bool {
+				return strings.EqualFold(fmt.Sprint(row["childSObject"]), child) && strings.EqualFold(fmt.Sprint(row["field"]), relation.Field)
+			})
+			if index >= 0 {
+				relationships = slices.Delete(relationships, index, index+1)
+			}
+			if capturedScorecardChildOmitted(version, profile, child, relation.Field) {
+				added = true
+				return
+			}
+			appendRelationship(child, relation)
+			if relation.ChildRelationship == "" {
+				relationships[len(relationships)-1]["relationshipName"] = nil
+			}
+		})
+	}
+	if facets := entry.Describe; facets != nil && facets.ChildRelationships != nil {
+		relationships = slices.DeleteFunc(relationships, func(row map[string]any) bool {
+			child, _ := row["childSObject"].(string)
+			field, _ := row["field"].(string)
+			if profile == "PU" && objectName == "Opportunity" && child == "Order" && field == "OpportunityId" &&
+				row["relationshipName"] == "Orders" && hasReadGrant(child, field) {
+				row["junctionIdListNames"] = []string{}
+				row["junctionReferenceTo"] = []string{}
+				return false
+			}
+			return !strings.Contains(child, "__") && !strings.Contains(field, "__")
+		})
+		relationships = append(relationships, facets.ChildRelationships...)
+		added = true
+	} else {
+		storage.VisitVersionedPlatformChildRelationships(object.Definition.APIName, version, appendRelationship)
+	}
+	payload["childRelationships"] = relationships
+	added = s.applyOrderQuoteRESTGrant(payload, object.Definition, r, profile, capturedRESTVersion) || added
+	relationships = payload["childRelationships"].([]map[string]any)
+	if added {
+		sort.SliceStable(relationships, func(i, j int) bool {
+			left, right := relationships[i], relationships[j]
+			if left["childSObject"].(string) != right["childSObject"].(string) {
+				return left["childSObject"].(string) < right["childSObject"].(string)
+			}
+			return left["field"].(string) < right["field"].(string)
+		})
+	}
+	payload["childRelationships"] = capturedScorecardRESTChildRelationships(s.Org, objectName, version, relationships)
+	if access := s.dataAccess(r); access != nil {
+		restrictDescribe(access, payload, objectName)
+	}
+	return object.Definition, payload
+}
+
 func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version string, parts []string) {
 	objectName := parts[0]
 	switch {
 	case len(parts) == 2 && parts[1] == "describe" && r.Method == http.MethodGet:
-		features := s.Org.ResolvedFeaturesReadOnly()
-		api := strings.TrimPrefix(version, "v")
-		entry := storage.StandardRESTCatalog(features, api)[objectName]
-		if entry.Status == http.StatusNotFound {
+		_, payload := s.objectDescribe(r, version, objectName)
+		if payload == nil {
 			writeSalesforceError(w, errUnknownObject)
 			return
 		}
-		hasReadGrant := func(object, field string) bool {
-			return vm.HasAssignedFieldReadGrant(s.Org, s.currentUser(r, ""), object, field)
-		}
-		capturedInventory := s.hasFinanceInventory(version)
-		object, ok := s.Org.Objects[objectName]
-		installedFields := object.Definition.Fields
-		if entry.Describe != nil {
-			object.Definition = entry.Describe.Definition(s.Org, object.Definition)
-			ok = true
-		} else if !ok && capturedInventory && objectName == "FinanceTransaction" {
-			object, ok = s.financeInventoryOrg().Objects[objectName]
-		}
-		if !ok && (objectName == "OpportunityLineItem" ||
-			s.capturedKnowledgeDescribe(r, version, parts) || s.capturedKnowledgePicklistDescribe(r, version, parts)) {
-			var definition storage.ObjectDefinition
-			definition, ok = storage.StandardObjectDefinition(objectName)
-			if ok {
-				storage.EnsureStandardObjectFieldsForFeatures(&definition, features)
-				object = storage.ObjectState{Definition: definition}
-			}
-		}
-		if !ok {
-			writeSalesforceError(w, errUnknownObject)
-			return
-		}
-		if objectName == "OpportunityLineItem" || objectName == "Lead" {
-			storage.RefreshStandardObjectFieldOverlay(&object.Definition)
-		}
-		if objectName == "Lead" {
-			if status, captured := storage.CapturedLeadStatusField(s.Org, objectName, object.Definition.Fields["Status"]); captured {
-				object.Definition = object.Definition.Clone()
-				object.Definition.Fields["Status"] = status
-			}
-		}
-		if objectName == "User" && s.plainDeveloperRESTUsers() {
-			object.Definition = restUserDefinition(object.Definition, version)
-		}
-		if objectName == "Task" || objectName == "Event" {
-			if field, ok := object.Definition.Fields["WhatId"]; ok {
-				profile := s.plainActivityReferenceProfile()
-				api, _ := apexversion.Major(strings.TrimPrefix(version, "v"))
-				if targets := storage.PlainActivityReferenceTargets(profile, api, field.ReferenceTo); targets != nil {
-					field.ReferenceTo = targets
-					object.Definition.Fields = maps.Clone(object.Definition.Fields)
-					object.Definition.Fields["WhatId"] = field
-				}
-			}
-		}
-		payload := describePayload(object.Definition, s.Org)
-		if objectName == "User" || (objectName == "Account" && capturedRESTMajor(version) != 0 && s.Org.CapturedDeveloperShapeWithoutKnowledge()) {
-			payload["retrieveable"] = true
-		}
-		if facets := entry.Describe; facets != nil {
-			maps.Copy(payload, facets.Attributes)
-			if len(object.Definition.RecordTypes) == 0 {
-				payload["recordTypeInfos"] = facets.RecordTypeInfos
-			}
-		}
-		applyKnowledgeRESTPicklists(payload, object.Definition, version)
-		profile, hasCapture := storage.StandardDescribeCaptureProfile(features)
-		capturedRESTVersion := api == "62.0" || api == "67.0"
-		capturedRESTFields := capturedRESTVersion && hasCapture && strings.HasPrefix(r.URL.Path, "/services/data/"+version+"/sobjects/")
-		var capturedFieldFacets map[string]storage.RESTFieldFacets
-		if capturedRESTFields {
-			capturedFieldFacets = storage.StandardRESTGeneratedFieldFacets(object.Definition, profile, api)
-		}
-		// REST membership uses its own captures, with shared Apex captures as fallback.
-		{
-			// The plain Developer Account describes at APIs 50 through 68
-			// share the complete standard inventory and order captured at 62.
-			orderAPI := api
-			var accountFields map[string]bool
-			if objectName == "Account" && capturedRESTMajor(version) != 0 && profile == "P0" {
-				orderAPI = "62.0"
-				accountFields = make(map[string]bool)
-				storage.VisitStandardRESTDescribeFields(objectName, orderAPI, features, func(name string) { accountFields[name] = true })
-			}
-			// Prefer the versioned REST sequence where it has been captured.
-			// Remaining fields keep their shared catalog or API-name order.
-			order := make(map[string]int)
-			addRank := func(name string) {
-				if _, ranked := order[name]; !ranked {
-					order[name] = len(order)
-				}
-			}
-			if objectName == "User" && s.plainDeveloperRESTUsers() {
-				for _, name := range standardUserRESTFieldNames(version) {
-					addRank(name)
-				}
-			}
-			storage.VisitStandardRESTDescribeFields(objectName, orderAPI, features, addRank)
-			if capturedRESTVersion && len(order) != 0 {
-				applyChangeEventDescribeCapabilities(payload, object.Definition, objectName == "PendingOrderSummaryChangeEvent")
-			}
-			var omittedPermissionField string
-			if strings.EqualFold(objectName, "Profile") || strings.EqualFold(objectName, "PermissionSet") {
-				profile, _ := storage.StandardAPI68DescribeProfile(features)
-				major, _ := apexversion.Major(api)
-				omittedPermissionField = storage.StandardPermissionDescribeOmission(profile, objectName, major)
-			}
-			// These PU profiles captured the REST currency type on Account and Opportunity.
-			capturedCurrency := entry.Status == http.StatusOK && (objectName == "Account" || objectName == "Opportunity") && s.Org.HasFeatureReadOnly("MultiCurrency")
-			var assignmentSOAPTypes map[string]string
-			// These REST facets were captured at 62 and 67. Tooling also
-			// dispatches its assignment describe through this handler.
-			if objectName == "PermissionSetAssignment" && (api == "62.0" || api == "67.0") && strings.HasPrefix(r.URL.Path, "/services/data/"+version+"/sobjects/") {
-				assignmentSOAPTypes = map[string]string{"ExpirationDate": "xsd:dateTime", "IsActive": "xsd:boolean", "IsRevoked": "xsd:boolean"}
-			}
-			fields := payload["fields"].([]map[string]any)
-			filtered := make([]map[string]any, 0, len(fields))
-			for _, field := range fields {
-				name := fmt.Sprint(field["name"])
-				if objectName == "Account" && name == "AccountNumber" && capturedRESTVersion {
-					if profile == "P11" && !hasReadGrant(objectName, name) {
-						continue
-					}
-				}
-				if len(accountFields) > 0 && !accountFields[name] && !strings.Contains(name, "__") && !storage.StandardFieldPolicyPreservesConfiguredField(object.Definition, name) {
-					continue
-				}
-				if strings.EqualFold(name, omittedPermissionField) &&
-					!storage.StandardFieldPolicyPreservesConfiguredField(object.Definition, name) {
-					continue
-				}
-				if !storage.StandardRESTDescribeFieldVisible(objectName, name, api) {
-					continue
-				}
-				key, _ := storage.ResolveFieldName(object.Definition, "", name)
-				if source, ok := object.Definition.Fields[key]; ok && source.APIName == name {
-					if facets := entry.Describe; facets != nil && facets.FieldTraits[name] != nil {
-						applyCatalogRESTFieldFacets(field, source, facets.FieldTraits[name], facets.PicklistFacets[name])
-						if objectName == "Organization" && name == "FiscalYearStartMonth" && strings.EqualFold(source.DisplayType, "integer") {
-							field["type"] = "int"
-						}
-					} else if soapType, captured := assignmentSOAPTypes[name]; captured {
-						traits := map[string]any{
-							"soapType": soapType, "defaultValue": nil, "defaultValueFormula": nil,
-							"aiPredictionField": false, "autoNumber": false, "byteLength": 0, "calculatedFormula": nil,
-							"cascadeDelete": false, "dependentPicklist": false, "digits": 0, "displayLocationInDecimal": false,
-							"formulaTreatNullNumberAsZero": false, "highScaleNumber": false, "mask": nil, "maskType": nil,
-							"namePointing": false, "queryByDistance": false, "relationshipOrder": nil,
-							"restrictedDelete": false, "writeRequiresMasterRead": false,
-						}
-						applyCatalogRESTFieldFacets(field, source, traits, nil)
-					} else if objectName == "PermissionSetAssignment" && name == "IsActive" {
-						applyCatalogRESTFieldFacets(field, source, nil, nil)
-					} else if source.Type == storage.FieldBoolean || strings.EqualFold(source.DisplayType, "boolean") {
-						field["type"] = "boolean"
-					} else if (capturedInventory || capturedCurrency) && financeInventoryField(object.Definition, source) {
-						if key == name && source.DisplayType != "" {
-							field["type"] = strings.ToLower(source.DisplayType)
-						}
-					}
-					if facets, captured := capturedFieldFacets[name]; captured {
-						maps.Copy(field, facets.Scalars)
-						if facets.ReferenceTo != nil {
-							field["referenceTo"] = facets.ReferenceTo
-							field["referenceToInfos"] = describeReferenceToInfos(facets.ReferenceTo)
-						}
-					}
-					if capturedRESTVersion {
-						applyEnterpriseRecordTypePicklist(field, object.Definition, source, profile)
-						if _, captured := order[name]; captured {
-							applyRESTIndependentPicklistFacets(field, object.Definition, source, profile)
-						}
-					}
-				}
-				if objectName == "ObjectPermissions" && name == "ParentId" && profile == "P0" && capturedRESTMajor(version) != 0 {
-					// Native case174_object_permissions_describe/org.tsv covers P0 at APIs 50.0–68.0.
-					field["referenceTo"] = []string{"PermissionSet"}
-					field["polymorphicForeignKey"] = true
-					delete(field, "referenceToInfos")
-				}
-				filtered = append(filtered, field)
-			}
-			if facets := entry.Describe; facets != nil {
-				for name, field := range facets.GrantedFields {
-					_, installed := installedFields[name]
-					if _, described := object.Definition.Fields[name]; installed && !described && hasReadGrant(objectName, name) {
-						filtered = append(filtered, field)
-					}
-				}
-			}
-			storage.VisitStandardFields(objectName, addRank)
-			if len(order) != 0 {
-				sort.SliceStable(filtered, func(i, j int) bool {
-					left, leftCaptured := order[filtered[i]["name"].(string)]
-					right, rightCaptured := order[filtered[j]["name"].(string)]
-					return leftCaptured && (!rightCaptured || left < right)
-				})
-			}
-			payload["fields"] = filtered
-		}
-		original := payload["childRelationships"].([]map[string]any)
-		relationships := make([]map[string]any, 0, len(original))
-		for _, relationship := range original {
-			child, _ := relationship["childSObject"].(string)
-			field, _ := relationship["field"].(string)
-			if capturedRESTVersion && hasCapture && objectName == "Account" && child == "Contact" && field == "AccountId" {
-				relationship["junctionIdListNames"] = []string{}
-				relationship["junctionReferenceTo"] = []string{}
-			}
-			if strings.EqualFold(child, "Scorecard") {
-				// The catalog and the API 62.0 and 67.0 captures agree: Group
-				// is an OwnerId target without a reverse edge, and User has
-				// reverse edges for the owner and both audit lookups with null names.
-				if strings.EqualFold(object.Definition.APIName, "Group") && strings.EqualFold(field, "OwnerId") {
-					continue
-				}
-				if strings.EqualFold(object.Definition.APIName, "User") && relationship["relationshipName"] == "" {
-					relationship["relationshipName"] = nil
-				}
-			}
-			// Replace post-baseline rows with the captured versioned entry below.
-			// This also removes it from earlier REST versions.
-			if storage.IsVersionedPlatformChildRelationship(object.Definition.APIName, child, field) {
-				continue
-			}
-			if storage.PlatformChildRelationshipAvailableAtVersion(object.Definition.APIName, child, field, version) {
-				relationships = append(relationships, relationship)
-			}
-		}
-		added := false
-		appendRelationship := func(child string, relation storage.Relationship) {
-			relationships = append(relationships, map[string]any{
-				"cascadeDelete": relation.CascadeDelete, "childSObject": child,
-				"deprecatedAndHidden": false, "field": relation.Field,
-				"relationshipName": relation.ChildRelationship, "restrictedDelete": relation.RestrictedDelete,
-			})
-			added = true
-		}
-		if strings.EqualFold(object.Definition.APIName, "Scorecard") {
-			profile, _ := storage.StandardAPI68DescribeProfile(s.Org.ResolvedFeaturesReadOnly())
-			// The catalog and captured describes are authoritative for catalog
-			// children, whether or not their definitions are loaded: each
-			// edge takes the catalog flags, and a captured omission is dropped.
-			storage.VisitStandardChildRelationships(objectName, func(child string, relation storage.Relationship) {
-				index := slices.IndexFunc(relationships, func(row map[string]any) bool {
-					return strings.EqualFold(fmt.Sprint(row["childSObject"]), child) && strings.EqualFold(fmt.Sprint(row["field"]), relation.Field)
-				})
-				if index >= 0 {
-					relationships = slices.Delete(relationships, index, index+1)
-				}
-				if capturedScorecardChildOmitted(version, profile, child, relation.Field) {
-					added = true
-					return
-				}
-				appendRelationship(child, relation)
-				if relation.ChildRelationship == "" {
-					relationships[len(relationships)-1]["relationshipName"] = nil
-				}
-			})
-		}
-		if facets := entry.Describe; facets != nil && facets.ChildRelationships != nil {
-			relationships = slices.DeleteFunc(relationships, func(row map[string]any) bool {
-				child, _ := row["childSObject"].(string)
-				field, _ := row["field"].(string)
-				if profile == "PU" && objectName == "Opportunity" && child == "Order" && field == "OpportunityId" &&
-					row["relationshipName"] == "Orders" && hasReadGrant(child, field) {
-					row["junctionIdListNames"] = []string{}
-					row["junctionReferenceTo"] = []string{}
-					return false
-				}
-				return !strings.Contains(child, "__") && !strings.Contains(field, "__")
-			})
-			relationships = append(relationships, facets.ChildRelationships...)
-			added = true
-		} else {
-			storage.VisitVersionedPlatformChildRelationships(object.Definition.APIName, version, appendRelationship)
-		}
-		payload["childRelationships"] = relationships
-		added = s.applyOrderQuoteRESTGrant(payload, object.Definition, r, profile, capturedRESTVersion) || added
-		relationships = payload["childRelationships"].([]map[string]any)
-		if added {
-			sort.SliceStable(relationships, func(i, j int) bool {
-				left, right := relationships[i], relationships[j]
-				if left["childSObject"].(string) != right["childSObject"].(string) {
-					return left["childSObject"].(string) < right["childSObject"].(string)
-				}
-				return left["field"].(string) < right["field"].(string)
-			})
-		}
-		payload["childRelationships"] = capturedScorecardRESTChildRelationships(s.Org, objectName, version, relationships)
 		writeJSONContentType(w, http.StatusOK, "application/json;charset=UTF-8", payload)
 	case isObjectMetadataRoute(parts):
 		object, ok := s.Org.Objects[objectName]
@@ -534,6 +552,10 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 		if r.Method != http.MethodGet {
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
+		}
+		if a := s.dataAccess(r); a != nil {
+			object = readableSchema(a, objectName, object)
+			s = &Server{Org: s.Org, Source: readSource(s.Source, a)}
 		}
 		if isCompactLayoutsRoute(parts) {
 			writeJSON(w, http.StatusOK, s.compactLayoutsPayload(object.Definition, parts))
@@ -570,6 +592,10 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
 		}
+		if a := s.dataAccess(r); a != nil {
+			object.Definition = readableSchema(a, objectName, object).Definition
+			s = &Server{Org: s.Org, access: a, Source: readSource(s.Source, a)}
+		}
 		if isListViewCollectionRoute(parts) {
 			writeJSON(w, http.StatusOK, s.listViewsPayload(object.Definition, version))
 			return
@@ -588,7 +614,7 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 			writeSalesforceError(w, errMalformedQuery, err.Error())
 			return
 		}
-		writeJSON(w, http.StatusOK, recentPayload(object, version, limit))
+		writeJSON(w, http.StatusOK, recentPayload(object, version, limit, s.dataAccess(r)))
 	case len(parts) == 2 && (parts[1] == "updated" || parts[1] == "deleted"):
 		object, ok := s.Org.Objects[objectName]
 		if !ok {
@@ -599,8 +625,9 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
 		}
+		a := s.dataAccess(r)
 		if parts[1] == "updated" {
-			payload, err := updatedPayload(object, r)
+			payload, err := updatedPayload(object, r, a)
 			if err != nil {
 				writeSalesforceError(w, errMalformedQuery, err.Error())
 				return
@@ -608,7 +635,7 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 			writeJSON(w, http.StatusOK, payload)
 			return
 		}
-		payload, err := deletedPayload(object, r)
+		payload, err := deletedPayloadFor(object, r, a)
 		if err != nil {
 			writeSalesforceError(w, errMalformedQuery, err.Error())
 			return
@@ -620,9 +647,9 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 			writeSalesforceError(w, errUnknownObject)
 			return
 		}
-		payload := objectResourcePayload(object, version)
+		payload := objectResourcePayload(object, version, s.dataAccess(r))
 		if objectName == "User" {
-			payload["recentItems"] = s.recentUsers(s.currentUser(r, "").ID, version)
+			payload["recentItems"] = s.recentUsers(r, s.currentUser(r, "").ID, version)
 		}
 		writeJSON(w, http.StatusOK, payload)
 	case len(parts) == 1 && r.Method == http.MethodPost:
@@ -703,17 +730,30 @@ func (s *Server) handleExternalIDRecord(w http.ResponseWriter, r *http.Request, 
 	if !ok {
 		return
 	}
+	a := s.dataAccess(r)
+	if !readableKey(a, objectName, fieldName) {
+		writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
+		return
+	}
 	switch r.Method {
 	case http.MethodGet:
+		object.Definition = s.restRecordDefinition(object.Definition)
 		projection, projected, ok := recordFieldProjectionFromRequest(w, r, object.Definition, s.Org.Namespace)
 		if !ok {
 			return
 		}
-		record, id, matches := findExternalIDRecord(object, fieldName, field, value)
+		record, id, matches := findExternalIDRecord(a, object, fieldName, field, value)
+		if a != nil && matches == 0 {
+			writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
+			return
+		}
 		if !writeExternalIDLookupResult(w, objectName, fieldName, matches) {
 			return
 		}
-		writeJSON(w, http.StatusOK, recordPayloadWithProjection(record, version, objectName, id, projection, projected))
+		if !allowRecord(w, a, objectName, record, projection) {
+			return
+		}
+		writeJSON(w, http.StatusOK, readablePayload(a, objectName, recordPayloadWithProjection(record, version, objectName, id, projection, projected)))
 	case http.MethodPatch:
 		record, err := decodeRecord(r, objectName, "")
 		if err != nil {
@@ -743,7 +783,11 @@ func (s *Server) handleExternalIDRecord(w http.ResponseWriter, r *http.Request, 
 		}
 		writeExternalIDUpsertResult(w, result)
 	case http.MethodDelete:
-		_, id, matches := findExternalIDRecord(object, fieldName, field, value)
+		_, id, matches := findExternalIDRecord(a, object, fieldName, field, value)
+		if a != nil && matches == 0 {
+			writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
+			return
+		}
 		if !writeExternalIDLookupResult(w, objectName, fieldName, matches) {
 			return
 		}
@@ -803,6 +847,7 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request, version st
 			s.serveRESTUserRecord(w, r, version, id)
 			return
 		}
+		object.Definition = s.restRecordDefinition(object.Definition)
 		projection, projected, ok := recordFieldProjectionFromRequest(w, r, object.Definition, s.Org.Namespace)
 		if !ok {
 			return
@@ -816,11 +861,15 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request, version st
 			writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
 			return
 		}
-		if capturedRESTMajor(version) != 0 && (objectName == "Lead" || objectName == "Task") {
-			writeJSON(w, http.StatusOK, standardRESTRecordPayload(s.Org, object.Definition, record, version, id, projection, projected))
+		a := s.dataAccess(r)
+		if !allowRecord(w, a, objectName, record, projection) {
 			return
 		}
-		writeJSON(w, http.StatusOK, recordPayloadWithProjection(record, version, objectName, id, projection, projected))
+		if capturedRESTMajor(version) != 0 && (objectName == "Lead" || objectName == "Task") {
+			writeJSON(w, http.StatusOK, readablePayload(a, objectName, standardRESTRecordPayload(s.Org, object.Definition, record, version, id, projection, projected)))
+			return
+		}
+		writeJSON(w, http.StatusOK, readablePayload(a, objectName, recordPayloadWithProjection(record, version, objectName, id, projection, projected)))
 	case http.MethodPatch:
 		stored, ok := object.Records[id]
 		if !ok || stored.System.IsDeleted {

@@ -62,7 +62,9 @@ func TestStandardCatalogAdditionQueriesMatchNative(t *testing.T) {
 // saved tests read from API 55.0 although it is documented from 59.0. The
 // relationship is available wherever the lookup is.
 func TestCapturedLookupKeepsItsRelationship(t *testing.T) {
-	compareCatalogAdditions(t, "capacity.tsv", "source/L2DriftCapacity.cls.txt", outboundStockCaptureScratchDef)
+	inBothTiers(t, func(t *testing.T) {
+		compareCatalogAdditions(t, "capacity.tsv", "source/L2DriftCapacity.cls.txt", outboundStockCaptureScratchDef)
+	})
 }
 
 func compareCatalogAdditions(t *testing.T, rows, class, definition string) {

@@ -5,6 +5,12 @@ import (
 	"strings"
 )
 
+// Older databases stored only active trigger deployments.
+const (
+	SavedActiveTrigger   = "Metadata.ApexTrigger"
+	SavedInactiveTrigger = "Metadata.InactiveApexTrigger"
+)
+
 // ProjectEventSubscriberSource marks local rows synthesized from active Apex
 // event triggers. It uses existing record provenance, not a new saved shape.
 const ProjectEventSubscriberSource = "glade:event-subscriber:"

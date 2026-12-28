@@ -334,24 +334,13 @@ func (c querySemanticsChecker) semiJoinTargetName(objectName string) string {
 	return normalizeName(objectName)
 }
 
-// packagedObjectUnknown reports an object of another namespace that the schema
-// does not hold. c.object then falls back to the project's own object of the
-// same local name, which is a different object.
 func (c querySemanticsChecker) packagedObjectUnknown(objectName string) bool {
 	objectName = strings.TrimPrefix(objectName, "Schema.")
 	if !semaIsExternalManagedPackageAPIName(c.namespace, objectName) {
 		return false
 	}
-	_, known := c.knownObject(normalizeName(objectName))
+	_, known := c.object(objectName)
 	return !known
-}
-
-// foreignTwin reports an object of another namespace that resolves only to the
-// project's own object of the same local name. A semi-join on such a name gets
-// no semi-join diagnostic.
-func (c querySemanticsChecker) foreignTwin(objectName string) bool {
-	_, local := c.object(strings.TrimPrefix(objectName, "Schema."))
-	return local && c.packagedObjectUnknown(objectName)
 }
 
 // semiJoinInnerFieldOffset finds the selected field of the semi-join on the

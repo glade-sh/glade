@@ -7,6 +7,49 @@ import (
 	"strings"
 )
 
+// StringLiteralEnd returns the first byte past an Apex string or the end
+// of the input for an unterminated string. Start points at the opening quote.
+func StringLiteralEnd(source string, start int) int {
+	if end, ok := MultilineStringEnd(source, start); ok {
+		return end
+	}
+	i := start + 1
+	for i < len(source) {
+		if source[i] == '\'' && !hasOddPrecedingBackslashes(source, i) {
+			if i+1 < len(source) && source[i+1] == '\'' {
+				i += 2
+				continue
+			}
+			return i + 1
+		}
+		i++
+	}
+	return i
+}
+
+func hasOddPrecedingBackslashes(source string, index int) bool {
+	count := 0
+	for index > 0 && source[index-1] == '\\' {
+		count++
+		index--
+	}
+	return count%2 == 1
+}
+
+// MultilineStringEnd returns the byte after a complete triple-quoted literal.
+func MultilineStringEnd(source string, start int) (int, bool) {
+	const delimiter = "'''"
+	body := start + len(delimiter)
+	if body >= len(source) || !strings.HasPrefix(source[start:], delimiter) || (source[body] != '\n' && source[body] != '\r') {
+		return 0, false
+	}
+	end := strings.Index(source[body:], delimiter)
+	if end < 0 {
+		return 0, false
+	}
+	return body + end + len(delimiter), true
+}
+
 type LineMap struct {
 	starts []int
 }

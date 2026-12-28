@@ -118,7 +118,7 @@ func (vm *VM) validateSOSLSelections(query sosl.Query, original *sosl.Query) err
 			// In an EntityDefinition search the Account group validates this
 			// projection against its own schema.
 			if mixedEntitySearch && object == "Account" && key == "qualifiedapiname" {
-				if _, ok := storage.ResolveFieldName(specVM.Org.Objects[object].Definition, specVM.Org.Namespace, field.Field); !ok {
+				if _, ok := storage.ResolveQueryFieldName(specVM.Org, specVM.Org.Objects[object].Definition, field.Field); !ok {
 					return newExceptionError("QueryException", soql.MissingColumnMessage(field.Field, object))
 				}
 			}
@@ -131,7 +131,16 @@ func (vm *VM) validateSOSLSelections(query sosl.Query, original *sosl.Query) err
 		for _, order := range spec.OrderBy {
 			selection.Order = append(selection.Order, soql.OrderSpec{Field: order.Field, Desc: order.Desc, Nulls: order.Nulls})
 		}
-		if err := soql.ValidateReferences(*specVM.Org, specVM.Org.Objects[object].Definition, selection); err != nil {
+		definition := specVM.Org.Objects[object].Definition
+		org := *specVM.Org
+		if !vm.newRefusals() {
+			definition, org = definition.ForEarlierCallers(), vm.soqlExecutionOrgState(org)
+		}
+		if err := soql.ValidateReferences(org, definition, selection); err != nil {
+			// A disabled search precedes the invalid column diagnostic.
+			if !definition.EnableSearch && hasSuffixFold(object, "__c") && definition.SharingModel != "" {
+				return newExceptionError("QueryException", "entity type "+object+" does not support search")
+			}
 			message := err.Error()
 			var queryErr *soql.QueryError
 			if errors.As(err, &queryErr) {
@@ -164,7 +173,7 @@ func (vm *VM) validateSOSLSelections(query sosl.Query, original *sosl.Query) err
 			}
 			if condition.Op == "IN" || condition.Op == "NOT IN" {
 				definition := specVM.Org.Objects[object].Definition
-				if name, ok := storage.ResolveFieldName(definition, specVM.Org.Namespace, condition.Field); ok {
+				if name, ok := storage.ResolveQueryFieldName(specVM.Org, definition, condition.Field); ok {
 					if field := definition.Fields[name]; field.Filterable != nil && !*field.Filterable {
 						return nil // No native rows for unfilterable-field IN precedence.
 					}
@@ -312,7 +321,7 @@ func (vm *VM) resolveSOSLSemiJoin(outer string, where *sosl.Condition, access Va
 		return newExceptionError("QueryException", soslMissingObjectMessage(inner.Object))
 	}
 	inner.Object = object
-	field, definition, ok := storage.ResolveFieldDefinition(vm.Org.Objects[object].Definition, vm.Org.Namespace, inner.Fields[0])
+	field, definition, ok := storage.ResolveQueryFieldDefinition(vm.Org, vm.Org.Objects[object].Definition, inner.Fields[0])
 	if !ok {
 		return newExceptionError("QueryException", soql.MissingColumnMessage(inner.Fields[0], object))
 	}

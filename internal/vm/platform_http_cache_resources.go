@@ -1034,6 +1034,7 @@ func generatedPlatformObjectMemberReceiver(typeName string) bool {
 		// The stored error code is text; its runtime getter returns StatusCode.
 		// A passive catalog getter must retain that conversion.
 		strings.EqualFold(typeName, "Database.Error") ||
+		strings.EqualFold(typeName, "reports.ReportInstance") ||
 		(queueableDuplicateSignaturePlatformObjectType(typeName) && !strings.EqualFold(typeName, "Builder")) ||
 		strings.EqualFold(typeName, "compression.ZipWriter") ||
 		strings.EqualFold(typeName, "compression.ZipReader") ||
@@ -1620,19 +1621,18 @@ func (vm *VM) lookupLabel(name string) (Value, bool) {
 		label = after
 	}
 	if vm.Org != nil {
-		registry := labelRegistryForNamespace(vm.Org.Metadata, namespace)
-		registry, master, affected := localLabelTranslationScope(registry, vm.Org.Namespace, namespace, label)
+		registry, master, affected := vm.labelScope(namespace, label)
 		if language := strings.TrimSpace(vm.currentUserInfoField("LanguageLocaleKey", "")); language != "" {
 			filtered := registry
 			filtered.Labels = labelsForLanguage(filtered.Labels, language)
-			if value, status := resource.ResolveLabel(filtered, vm.Org.Namespace, namespace, label); status != resource.LabelLookupMissing {
+			if value, status := resource.ResolveLabel(filtered, vm.localLabelNamespace(), namespace, label); status != resource.LabelLookupMissing {
 				return String(value), true
 			}
 		}
 		if affected {
 			return String(master), true
 		}
-		if value, status := resource.ResolveLabel(registry, vm.Org.Namespace, namespace, label); status != resource.LabelLookupMissing {
+		if value, status := resource.ResolveLabel(registry, vm.localLabelNamespace(), namespace, label); status != resource.LabelLookupMissing {
 			return String(value), true
 		}
 	}

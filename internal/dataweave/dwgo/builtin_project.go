@@ -17,7 +17,7 @@ const (
 	projectRuntimeModule = "dw::Runtime"
 )
 
-var projectBuiltinModules = []string{projectStringsModule, projectRuntimeModule}
+var projectBuiltinModules = []string{projectStringsModule, projectRuntimeModule, urlModule, cryptoModule, datesModule, periodsModule, timerModule, numbersModule, mathModule, typesModule, coercionsModule, mimeModule, multipartModule, treeModule, diffModule}
 
 var projectBuiltinRegistry = map[string]map[string]builtinSpec{
 	projectStringsModule: {
@@ -258,7 +258,9 @@ func projectTry(args []value) (value, error) {
 	}
 	var host *dataweave.HostError
 	var unsupported unsupportedCoreFeature
-	if errors.As(err, &host) || errors.As(err, &unsupported) ||
+	var native apexTypeError
+	var compile compileDiagnostic
+	if errors.As(err, &host) || errors.As(err, &unsupported) || errors.As(err, &native) || errors.As(err, &compile) ||
 		errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return value{}, err
 	}

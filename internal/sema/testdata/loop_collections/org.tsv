@@ -1,0 +1,13 @@
+id	api	compiled	outcome
+WriteLoopQuery	50.0	true	class deployed
+WriteLoopQuery	62.0	true	class deployed
+WriteLoopQuery	67.0	true	class deployed
+WriteLoopQuery	68.0	true	class deployed
+WriteLoopRecords	50.0	false	WriteLoopRecords: Invalid loop variable type expected SObject was Contact
+WriteLoopRecords	62.0	false	WriteLoopRecords: Invalid loop variable type expected SObject was Contact
+WriteLoopRecords	67.0	false	WriteLoopRecords: Invalid loop variable type expected SObject was Contact
+WriteLoopRecords	68.0	false	WriteLoopRecords: Invalid loop variable type expected SObject was Contact
+WriteLoopSet	50.0	false	WriteLoopSet: Invalid loop variable type expected SObject was Contact
+WriteLoopSet	62.0	false	WriteLoopSet: Invalid loop variable type expected SObject was Contact
+WriteLoopSet	67.0	false	WriteLoopSet: Invalid loop variable type expected SObject was Contact
+WriteLoopSet	68.0	false	WriteLoopSet: Invalid loop variable type expected SObject was Contact

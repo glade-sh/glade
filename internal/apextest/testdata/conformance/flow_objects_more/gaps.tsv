@@ -1,0 +1,16 @@
+id	line	apis	native	glade
+MoreTest.checkDropItem	DropItem first	62.0 67.0 68.0	count null [-aXaX] list false changed [-aXaX] input [-aXaX] spare [aXaXbY],false,false	count null [aXaX] list false changed [zXzX] input [-zXzX] spare [zXzXbY],false,false
+MoreTest.checkDropItem	DropItem last	62.0 67.0 68.0	count null [aXaX-] list false changed [zXzX-] input [zXzX-] spare [zXzXbY],false,false	count null [aX-] list false changed [zX-] input [zXzX-] spare [zXzXbY],false,false
+MoreTest.checkDropItem	DropItem one	62.0 67.0 68.0	count null [aX] list false changed [zX] input [zX] spare [zXzXbY],false,false	count null [] list false changed [] input [aX] spare [aXaXbY],false,false
+MoreTest.checkDropItem	DropItem only	62.0 67.0 68.0	count null [-] list false changed [-] input [-] spare [aXaXbY],false,false	count null [] list false changed [] input [-] spare [aXaXbY],false,false
+MoreTest.checkDropItem	DropItem twice	62.0 67.0 68.0	count null [aXaX] list false changed [zXzX] input [zXzX] spare [zXzXbY],false,false	count null [aX] list false changed [zX] input [zXzX] spare [zXzXbY],false,false
+MoreTest.startSharedRelay	SharedRelay	62.0	visible 2 ok null events UU hidden Match own Match	visible 1 ok null events U hidden null own Match
+MoreTest.startSystemRelay	SystemRelay	62.0	visible 2 ok null events UU hidden Match own Match	visible 1 ok null events UU hidden Match own Match
+MoreTest.startTryUpdate	TryUpdate	62.0	visible 2 ok null events UU hidden Match own Match	visible 1 ok null events UU hidden Match own Match
+MoreTest.startUserRelay	UserRelay	62.0	visible 2 ok null events UU hidden Match own Match	visible 1 ok null events U hidden null own Match
+MoreTest.startUserUpdate	UserUpdate	62.0	visible 2 ok null events UU hidden Match own Match	visible 1 ok null events U hidden null own Match
+checkDropItem	DropItem first	62.0 67.0 68.0	count null [-aXaX] list false changed [-aXaX] input [-aXaX] spare [aXaXbY],false,false	count null [aXaX] list false changed [zXzX] input [-zXzX] spare [zXzXbY],false,false
+checkDropItem	DropItem last	62.0 67.0 68.0	count null [aXaX-] list false changed [zXzX-] input [zXzX-] spare [zXzXbY],false,false	count null [aX-] list false changed [zX-] input [zXzX-] spare [zXzXbY],false,false
+checkDropItem	DropItem one	62.0 67.0 68.0	count null [aX] list false changed [zX] input [zX] spare [zXzXbY],false,false	count null [] list false changed [] input [aX] spare [aXaXbY],false,false
+checkDropItem	DropItem only	62.0 67.0 68.0	count null [-] list false changed [-] input [-] spare [aXaXbY],false,false	count null [] list false changed [] input [-] spare [aXaXbY],false,false
+checkDropItem	DropItem twice	62.0 67.0 68.0	count null [aXaX] list false changed [zXzX] input [zXzX] spare [zXzXbY],false,false	count null [aX] list false changed [zX] input [zXzX] spare [zXzXbY],false,false

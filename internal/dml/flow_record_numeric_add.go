@@ -65,18 +65,16 @@ func (e *Engine) flowRecordNumericArithmetic(assignment storage.FlowAssignment, 
 	if lookupTarget {
 		record = output.record.Clone()
 	}
-	if record.Fields == nil {
-		record.Fields = make(map[string]storage.Value)
-	}
+	var value storage.Value
 	if definition.Fields[field].Type == storage.FieldInteger {
 		if number.Denom().Cmp(big.NewInt(1)) != 0 {
 			return true, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow assignment %s has unsupported integer result", assignment.Name)
 		}
-		record.Fields[field] = storage.IntegerValue(number.Num().Int64())
+		value = storage.IntegerValue(number.Num().Int64())
 	} else {
-		record.Fields[field] = storage.DecimalValue(number.FloatString(definition.Fields[field].Scale))
+		value = storage.DecimalValue(number.FloatString(definition.Fields[field].Scale))
 	}
-	delete(record.ExplicitNulls, field)
+	record, _ = frame.writeField(record, field, FlowApexField{Scalar: value})
 	frame.records[key] = record
 	if lookupTarget {
 		output.record = record
@@ -92,7 +90,7 @@ func (e *Engine) flowRecordNumericArithmetic(assignment storage.FlowAssignment, 
 // scale (flow_record_routing_native/org.tsv, APIs 62 and 67).
 func (e *Engine) flowInterviewRecordOutput(name string, record storage.Record, frame *flowFrame) storage.Record {
 	result := record.Clone()
-	if e.Org == nil || len(result.Fields) == 0 {
+	if flowApexRecord(result) || e.Org == nil || len(result.Fields) == 0 {
 		return result
 	}
 	objectName, ok := storage.ResolveObjectName(*e.Org, record.Object)

@@ -1,6 +1,10 @@
 package apexcov
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+	"strconv"
+)
 
 // GatePercent is the deployment coverage floor.
 const GatePercent = 75
@@ -31,12 +35,23 @@ func TriggerGate(c Counts) (ok bool, warning string) {
 // SpecifiedClassGate is the per-class rule under RunSpecifiedTests: each
 // selected class must reach 75 percent on its own, whatever the org total.
 func SpecifiedClassGate(c Counts) (ok bool, warning string) {
-	percent := 0
+	return SpecifiedComponentGate(KindClass, c)
+}
+
+// SpecifiedComponentGate checks one deployed class or trigger.
+func SpecifiedComponentGate(kind string, c Counts) (ok bool, warning string) {
+	percent := 0.0
 	if c.Total > 0 {
-		percent = 100 * c.Covered / c.Total
+		percent = 100 * float64(c.Covered) / float64(c.Total)
 	}
 	if percent >= GatePercent {
 		return true, ""
 	}
-	return false, fmt.Sprintf("Test coverage of selected Apex Class is %d%%, at least %d%% test coverage is required", percent, GatePercent)
+	// Salesforce prints up to three decimals: 4 of 7 lines is 57.143%.
+	shown := strconv.FormatFloat(math.Round(percent*1000)/1000, 'f', -1, 64)
+	label := "Class"
+	if kind == KindTrigger {
+		label = "Trigger"
+	}
+	return false, fmt.Sprintf("Test coverage of selected Apex %s is %s%%, at least %d%% test coverage is required", label, shown, GatePercent)
 }

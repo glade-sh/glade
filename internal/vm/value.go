@@ -99,6 +99,8 @@ type Value struct {
 	// newSObject(null, true) may load no individual field defaults.
 	schemaLoadedConstructor bool
 	// Aliases of a cart Optional share its presence check independently of Fields.
+	// The address also tells two heap readings of a trigger apart. A number has
+	// no Ref: whoever replaces an alias goes by the Ref alone.
 	optionalChecked *bool
 
 	Kind    ValueKind `json:"kind"`
@@ -184,6 +186,10 @@ const (
 	allocatedSObjectList            // explicit new List<SObject>()
 	queryExpression
 	childFieldExpression
+	genericMapValues // values() of a Map made for SObject
+	// platformTimeZone marks a TimeZone of the platform, apart from a class of
+	// the program with that name.
+	platformTimeZone
 )
 
 func (v Value) singletonExpression() bool {
@@ -222,6 +228,9 @@ func (v Value) MarshalJSON() ([]byte, error) {
 	v = v.currentMapKeySet()
 	v = jsonParserMaterializedView(v)
 	out := wireValue(v)
+	out.Type = triggerDisplayName(out.Type)
+	out.Fields = displayFields(out.Fields)
+	out.Map = v.mapEntriesForDisplay(out.Map, nil, nil)
 	if !strings.EqualFold(v.Type, "AccessLevel") {
 		return json.Marshal(out)
 	}
@@ -233,6 +242,142 @@ func (v Value) MarshalJSON() ([]byte, error) {
 		out.Fields[name] = value
 	}
 	return json.Marshal(out)
+}
+
+// Only project the copy leaving the VM. Reflection and dispatch use the key.
+func displayFields(fields map[string]Value) map[string]Value {
+	var out map[string]Value
+	for name, field := range fields {
+		if name == reflectionTypeIdentityField && triggerDisplayName(field.Text) != field.Text {
+			if out == nil {
+				out = maps.Clone(fields)
+			}
+			delete(out, name)
+		}
+		if isInheritedInstanceFieldStorage(name) || isLexicalInstanceFieldStorage(name) {
+			if display := triggerDisplayName(name); display != name {
+				if out == nil {
+					out = maps.Clone(fields)
+				}
+				delete(out, name)
+				out[unusedDisplayKey(out, display)] = field
+			}
+		}
+	}
+	if out != nil {
+		return out
+	}
+	return fields
+}
+
+// Re-encode only keys whose type names change. A stored key may contain
+// arbitrary user text, and collection keys include the length of each part.
+func (v Value) mapEntriesForDisplay(entries, keys map[string]Value, order []string) map[string]Value {
+	var renamed map[string]string
+	for slot, key := range v.Coll.GetMapKeys() {
+		if _, ok := entries[slot]; !ok {
+			continue
+		}
+		projected, changed := keyForDisplay(key, nil)
+		if !changed {
+			continue
+		}
+		display := mapKey(projected)
+		if display == slot {
+			continue
+		}
+		if renamed == nil {
+			entries = maps.Clone(entries)
+			renamed = make(map[string]string)
+		}
+		// A project token and a trigger token can have the same public name.
+		name := unusedDisplayKey(entries, display)
+		entries[name] = entries[slot]
+		delete(entries, slot)
+		if keys != nil {
+			keys[name] = keys[slot]
+			delete(keys, slot)
+		}
+		renamed[slot] = name
+	}
+	for i, slot := range order {
+		if name, ok := renamed[slot]; ok {
+			order[i] = name
+		}
+	}
+	return entries
+}
+
+// Keep reference identities and copy only the path to a private type.
+func keyForDisplay(v Value, path []uint64) (Value, bool) {
+	if v.Kind != ValueObject && v.Kind != ValueList && v.Kind != ValueSet {
+		return v, false
+	}
+	if v.Ref != 0 {
+		if slices.Contains(path, v.Ref) {
+			return v, false
+		}
+		path = append(path, v.Ref)
+	}
+	if v.Kind == ValueObject {
+		if strings.EqualFold(v.Type, "Type") {
+			identity := typeValueIdentityName(v)
+			display := triggerDisplayName(identity)
+			if display == identity {
+				return v, false
+			}
+			v.Text = display
+			v.Fields = displayFields(v.Fields)
+			return v, true
+		}
+		display := triggerDisplayName(v.Type)
+		changed := display != v.Type
+		v.Type = display
+		var fields map[string]Value
+		for name, child := range v.Fields {
+			if projected, ok := keyForDisplay(child, path); ok {
+				if fields == nil {
+					fields = maps.Clone(v.Fields)
+				}
+				fields[name] = projected
+			}
+		}
+		if fields != nil {
+			v.Fields = fields
+		}
+		return v, changed || fields != nil
+	}
+	items := v.Coll.GetList()
+	if v.Kind == ValueSet {
+		items = v.Coll.GetSet()
+	}
+	var out []Value
+	for i, item := range items {
+		if projected, ok := keyForDisplay(item, path); ok {
+			if out == nil {
+				out = slices.Clone(items)
+			}
+			out[i] = projected
+		}
+	}
+	if out != nil {
+		if v.Kind == ValueSet {
+			v.Coll = NewColl(Coll{Set: out})
+		} else {
+			v.Coll = NewColl(Coll{List: out})
+		}
+	}
+	return v, out != nil
+}
+
+func unusedDisplayKey(entries map[string]Value, key string) string {
+	base := key
+	for i := 2; ; i++ {
+		if _, exists := entries[key]; !exists {
+			return key
+		}
+		key = base + "#" + strconv.Itoa(i)
+	}
 }
 
 var nextValueRef atomic.Uint64
@@ -377,7 +522,7 @@ func Object(typeName string) Value {
 }
 
 func (v *Value) detachOptionalCheck() {
-	if v.optionalChecked != nil {
+	if v.optionalChecked != nil && v.optionalChecked != &literalMarker {
 		checked := *v.optionalChecked
 		v.optionalChecked = &checked
 	}
@@ -417,6 +562,13 @@ func (v Value) writeText(w *textWriter) {
 		}
 		writeMapText(w, v)
 	case ValueObject:
+		// NATIVE timezone_ids: a TimeZone prints its ID.
+		if v.listOrigin == platformTimeZone {
+			if id := v.Fields["id"]; id.Kind == ValueString {
+				w.WriteString(id.Text)
+				return
+			}
+		}
 		if writeHTTPDTOText(w, v) {
 			return
 		}
@@ -504,7 +656,7 @@ func (v Value) writeText(w *textWriter) {
 		if writeObjectFieldsText(w, v, make(map[uint64]bool)) {
 			return
 		}
-		w.WriteString(v.Type)
+		w.WriteString(triggerDisplayName(v.Type))
 		w.WriteString(":{}")
 	default:
 		w.WriteString("<")
@@ -642,6 +794,9 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 	if writeAutomationDTOText(w, v, seen) {
 		return true
 	}
+	if writeSystemAddressText(w, v) {
+		return true
+	}
 	if writeDatabaseDTOText(w, v) {
 		return true
 	}
@@ -650,7 +805,7 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 	}
 	if v.Ref != 0 {
 		if seen[v.Ref] {
-			w.WriteString(v.Type)
+			w.WriteString(triggerDisplayName(v.Type))
 			w.WriteString(":{...}")
 			return true
 		}
@@ -672,7 +827,7 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 		// SObject defaults or the VM's field-tracking metadata.
 		return !(isLexicalInstanceFieldStorage(key) || isSObject && (isInternalSObjectField(key) || isDefaultedSObjectField(v, key) || !sObjectEqualityFieldVisible(v, key)))
 	}
-	w.WriteString(v.Type)
+	w.WriteString(triggerDisplayName(v.Type))
 	if v.projectClass {
 		w.WriteString(":[")
 	} else {
@@ -753,6 +908,14 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 			keep = func(key string) bool { return !isLeading(key) && visible(key) }
 		}
 		_, less = queryOrder(selected.Coll.GetMapOrder())
+	} else if isSObject && dmlAccessibleSObject(v) && !isExplicitSObjectField(v, "Id") {
+		// The save adds the Id after the fields the caller supplied.
+		less = func(a, b string) bool {
+			if a == "Id" || b == "Id" {
+				return a != "Id"
+			}
+			return a < b
+		}
 	}
 	forEachTextKey(w, v.Fields, keep, less, write)
 	if w.full {
@@ -1296,8 +1459,10 @@ func (v Value) equal(other Value, seen map[[2]uint64]bool) bool {
 			return true
 		}
 		key := [2]uint64{v.Ref, other.Ref}
-		if seen[key] {
-			return true
+		if active, found := seen[key]; found {
+			// A repeated parent can compare by value. A back edge to a
+			// different record cannot. See save_of_a_record_ring.
+			return !active || v.Kind != ValueObject || v.classInstance || !sObjectValueType(v.Type)
 		}
 		seen[key] = true
 	}
@@ -1371,7 +1536,7 @@ func (v Value) equal(other Value, seen map[[2]uint64]bool) bool {
 		}
 		for key, value := range v.Coll.GetMap() {
 			otherValue, ok := other.Coll.GetMap()[key]
-			if !ok || !mapStoredKey(v, key).equal(mapStoredKey(other, key), seen) || !value.equal(otherValue, seen) {
+			if !ok || !collectionMemberEqual(mapStoredKey(v, key), mapStoredKey(other, key), seen) || !value.equal(otherValue, seen) {
 				return false
 			}
 		}
@@ -1435,7 +1600,16 @@ func (v Value) equal(other Value, seen map[[2]uint64]bool) bool {
 			return (strings.EqualFold(v.Type, other.Type) || namespaceQualifiedTypeEquivalent(v.Type, other.Type)) && v.Text == other.Text
 		}
 		if sObjectValueType(v.Type) && sObjectValueType(other.Type) {
-			return sObjectValuesEqual(v, other, seen)
+			equal := sObjectValuesEqual(v, other, seen)
+			if v.Ref != 0 && other.Ref != 0 {
+				key := [2]uint64{v.Ref, other.Ref}
+				if equal {
+					seen[key] = false
+				} else {
+					delete(seen, key)
+				}
+			}
+			return equal
 		}
 		if strings.HasPrefix(strings.ToLower(v.Type), "connectapi.") && strings.HasPrefix(strings.ToLower(other.Type), "connectapi.") {
 			return strings.EqualFold(v.Type, other.Type) && objectFieldsEqual(v.Fields, other.Fields, seen)
@@ -1474,6 +1648,12 @@ func numericDecimalValuesEqual(left, right Value) bool {
 	}
 }
 
+// A widened integer is exact at scale zero, even without decimal text.
+func exactIntegralDecimal(value Value) bool {
+	return value.Text == "" && strings.EqualFold(value.Runtime, "Decimal") &&
+		value.Decimal >= -(1<<53) && value.Decimal <= 1<<53 && math.Trunc(value.Decimal) == value.Decimal
+}
+
 func valueDecimalRat(value Value) (*big.Rat, bool) {
 	if isFloatBackedDecimal(value) {
 		return nil, false
@@ -1482,6 +1662,9 @@ func valueDecimalRat(value Value) (*big.Rat, bool) {
 	case ValueInt:
 		return new(big.Rat).SetInt64(value.Int), true
 	case ValueDecimal:
+		if exactIntegralDecimal(value) {
+			return new(big.Rat).SetInt64(int64(value.Decimal)), true
+		}
 		text := strings.TrimSpace(value.Text)
 		if text == "" {
 			return nil, false
@@ -1603,11 +1786,30 @@ func sObjectEqualityFieldVisible(owner Value, field string) bool {
 	return ok && value.Kind == ValueBool && value.Bool
 }
 
+// A collection compares an Id with text by its full spelling. Two Ids
+// still compare by identity, and two strings keep their exact text.
+// NATIVE collection_member_identity/org.tsv:30-73
+func collectionMemberEqual(left, right Value, seen map[[2]uint64]bool) bool {
+	if left.Kind == ValueString && !strings.EqualFold(left.Type, "Id") {
+		if id, ok := typedIDValueText(right); ok {
+			return left.Text == displayIDText(id)
+		}
+	} else if right.Kind == ValueString && !strings.EqualFold(right.Type, "Id") {
+		if id, ok := typedIDValueText(left); ok {
+			return displayIDText(id) == right.Text
+		}
+	}
+	if seen == nil {
+		return left.Equal(right)
+	}
+	return left.equal(right, seen)
+}
+
 func listElementValuesEqual(left, right Value, seen map[[2]uint64]bool) bool {
 	if isNumeric(left) && isNumeric(right) && !strings.EqualFold(runtimeValueTypeName(left), runtimeValueTypeName(right)) {
 		return false
 	}
-	return left.equal(right, seen)
+	return collectionMemberEqual(left, right, seen)
 }
 
 func sObjectFieldValuesEqual(left, right Value, seen map[[2]uint64]bool) bool {
@@ -1741,12 +1943,28 @@ func shouldCompareTextAsID(left, right string) bool {
 	return len(left) == 18 || len(right) == 18
 }
 
+const collectionViewField = "__gladeCollectionView"
+const fixedListField = "__gladeFixedList"
+
+// NATIVE platform_collection_getters and error_field_lists. Each getter
+// returns a distinct view of the same backing collection.
+func collectionView(value Value) Value {
+	fields := make(map[string]Value, len(value.Fields)+1)
+	maps.Copy(fields, value.Fields)
+	fields[collectionViewField] = Value{Ref: newValueRef()}
+	value.Fields = fields
+	return value
+}
+
 func valueIdentityEqual(left, right Value) bool {
 	if left.Kind != right.Kind {
 		return false
 	}
 	switch left.Kind {
 	case ValueList, ValueSet, ValueMap, ValueObject:
+		if (left.Kind == ValueMap || left.Kind == ValueList) && left.Ref == right.Ref && left.Fields[collectionViewField].Ref != right.Fields[collectionViewField].Ref {
+			return false
+		}
 		if accessLevelUsesReferenceEquality(left, right) {
 			return left.Ref != 0 && left.Ref == right.Ref
 		}
@@ -1881,11 +2099,23 @@ func platformScalarObject(typeName string) bool {
 	}
 }
 
-func mapKey(v Value) string { return mapKeyWithin(v, nil) }
+type mapKeyPath struct {
+	refs   []uint64
+	inList bool
+}
+
+func mapKey(v Value) string { return mapKeyWithin(v, mapKeyPath{}) }
 
 // mapKeyWithin is mapKey for a value that was reached through the collections of
 // within. One that holds itself has no end to write into its key.
-func mapKeyWithin(v Value, within []uint64) string {
+func mapKeyWithin(v Value, within mapKeyPath) string {
+	// List members compare an Id with its full text, even in a nested collection.
+	// NATIVE collection_id_members/org.tsv:30-49
+	if within.inList {
+		if text, ok := typedIDValueText(v); ok {
+			v = String(displayIDText(text))
+		}
+	}
 	if v.Kind == ValueNull && v.sobjectListNullMapKey {
 		return "null:sobject-list-id"
 	}
@@ -1920,7 +2150,7 @@ func mapKeyWithin(v Value, within []uint64) string {
 	}
 	if v.Kind == ValueObject && platformScalarObject(v.Type) {
 		if raw, ok := v.Fields["value"]; ok && raw.Kind == ValueString {
-			if seconds := v.Fields[dateSecondOfDayField].Int; seconds != 0 && v.Type == "Date" {
+			if seconds := v.Fields[dateSecondOfDayField].Int; seconds != 0 && strings.EqualFold(v.Type, "Date") {
 				return string(v.Kind) + ":" + v.Type + ":" + raw.Text + ":" + strconv.FormatInt(seconds, 10)
 			}
 			if strings.EqualFold(v.Type, "Id") {
@@ -1961,13 +2191,14 @@ func mapKeyWithin(v Value, within []uint64) string {
 		return "double:" + v.String()
 	}
 	if v.Ref != 0 && (v.Kind == ValueList || v.Kind == ValueSet) {
-		if slices.Contains(within, v.Ref) {
+		if slices.Contains(within.refs, v.Ref) {
 			return string(v.Kind) + ":cycle"
 		}
-		within = append(within, v.Ref)
+		within.refs = append(within.refs, v.Ref)
 	}
 	switch v.Kind {
 	case ValueList:
+		within.inList = true
 		// Display text is ambiguous: ['a, b'] and ['a', 'b'] print alike (native listKeys).
 		return string(v.Kind) + ":" + collectionElementKeys(v.Coll.GetList(), false, within)
 	case ValueSet:
@@ -1978,7 +2209,7 @@ func mapKeyWithin(v Value, within []uint64) string {
 }
 
 // collectionElementKeys joins length-prefixed element keys, sorted when order does not matter.
-func collectionElementKeys(items []Value, sorted bool, within []uint64) string {
+func collectionElementKeys(items []Value, sorted bool, within mapKeyPath) string {
 	keys := make([]string, 0, len(items))
 	for _, item := range items {
 		keys = append(keys, mapKeyWithin(item, within))
@@ -2146,7 +2377,7 @@ func describeFieldResultIdentityEqual(left, right Value) bool {
 
 func containsValue(values []Value, needle Value) bool {
 	for _, value := range values {
-		if value.Equal(needle) {
+		if collectionMemberEqual(value, needle, nil) {
 			return true
 		}
 	}
@@ -2442,4 +2673,34 @@ func mapTextKeys(value Value) ([]string, bool) {
 		return keys[:collectionDisplayLimit], true
 	}
 	return keys, false
+}
+
+// writeSystemAddressText writes a System.Address in the native getter listing.
+// Native g2p-004 j2 rows (g2p_address_json_roots) show the eight getters in
+// byte order with null for an unset member. A value that carries a coordinate
+// is not covered by a captured row and keeps the generic display.
+func writeSystemAddressText(w *textWriter, v Value) bool {
+	if v.Runtime != "System.Address" {
+		return false
+	}
+	for _, name := range []string{"latitude", "longitude"} {
+		if field, ok := v.Fields[name]; ok && field.Kind != ValueNull {
+			return false
+		}
+	}
+	if w.full {
+		return true
+	}
+	w.WriteString("System.Address[")
+	for _, name := range []string{"city", "country", "countryCode", "geocodeAccuracy", "postalCode", "state", "stateCode", "street"} {
+		w.WriteString("get" + strings.ToUpper(name[:1]) + name[1:] + "=")
+		if field, ok := v.Fields[name]; ok {
+			field.writeText(w)
+		} else {
+			w.WriteString("null")
+		}
+		w.WriteString(";")
+	}
+	w.WriteString("]")
+	return true
 }

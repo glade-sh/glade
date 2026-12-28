@@ -17091,11 +17091,11 @@ func TestRestoreDMLRollbackPointReturnsIsolationJournalRollbackError(t *testing.
 	journal := storage.NewIsolationJournal(&org)
 	machine.SetOrg(&org)
 	machine.SetIsolationJournal(journal)
-	mark := journal.Mark()
+	point := machine.beginDMLRollbackPoint(true, false)
 	journal.RecordUpdate("Account", "001000000000001", storage.Record{ID: "001000000000001", Object: "Account"})
 	delete(org.Objects, "Account")
 
-	err := machine.restoreDMLRollbackPoint(vmDMLRollbackPoint{enabled: true, journal: true, mark: mark})
+	err := machine.restoreDMLRollbackPoint(point)
 
 	if err == nil || !strings.Contains(err.Error(), "isolation journal rollback missing object Account") {
 		t.Fatalf("rollback error = %v", err)

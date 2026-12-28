@@ -36,12 +36,11 @@ import (
 //	NATIVE companion-reserved-name g3fix_ledger/fixture_companion_deployments/diagnostics.tsv:2 deploy 50.0-68.0
 //	NATIVE companion-inner-types-message g3fix_ledger/fixture_companion_deployments/diagnostics.tsv:5 deploy 50.0-68.0
 //
-// glade check reports the native text "Inner types are not allowed to have
-// inner types" for a diagnostic when all of these hold (one test each):
+// For saved classes, glade check reports the native text "Inner types are
+// not allowed to have inner types" when all of these hold (one test each):
 //
 //  1. it is the depth-2 nesting diagnostic (TestCheckInnerTypeNestingNativeMessage);
-//  2. its file is a saved Apex class (.cls) (sema.TestCheckInnerTypeNestingMessagesConditions,
-//     TestCheckInnerTypeNestingTriggerUnchanged);
+//  2. its file is a saved Apex class (.cls) (sema.TestCheckInnerTypeNestingMessagesConditions);
 //  3. the class's requested API is a captured API for its kind: an @IsTest
 //     class at 45, 49, 50, 58, 66, 67 or 68, a plain class at 50 to 68
 //     (sema.TestCheckInnerTypeNestingMessagesConditions/*-api-*,
@@ -277,14 +276,21 @@ func TestCheckInnerTypeNestingMergeBasePins(t *testing.T) {
 	}
 }
 
-// A trigger is not a saved class; no row covers a type nested in a
-// trigger-declared class. The merge-base check reports no error for it, and
-// that must not change. The file-kind condition itself is tested in
-// sema.TestCheckInnerTypeNestingMessagesConditions.
-func TestCheckInnerTypeNestingTriggerUnchanged(t *testing.T) {
-	files := map[string]string{"ItcPinTrigger.trigger": "trigger ItcPinTrigger on Account (before insert) {\n    class Mid { class Deeper {} }\n}\n"}
-	if got := checkNestingProject(t, "68.0", files); len(got) != 0 {
-		t.Fatalf("merge base reports no error; Glade %v", got)
+// NATIVE trigger-methods/compile.tsv:182-185,634-637 TmcInnerClass, TmcClassNested
+func TestCheckInnerTypeNestingTrigger(t *testing.T) {
+	const file = "ItcPinTrigger.trigger"
+	for _, api := range []string{"50.0", "62.0", "67.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			files := map[string]string{file: "trigger ItcPinTrigger on Account (before insert) {\n    class Mid {}\n}\n"}
+			if got := checkNestingProject(t, api, files); len(got) != 0 {
+				t.Fatalf("legal trigger class: %v", got)
+			}
+			files[file] = "trigger ItcPinTrigger on Account (before insert) {\n    class Mid { class Deeper {} }\n}\n"
+			want := checkNestingError{file: file, message: checkNestingNative, line: 2, column: 17}
+			if got := checkNestingProject(t, api, files); len(got) != 1 || got[0] != want {
+				t.Fatalf("nested trigger class: got %v, want %v", got, want)
+			}
+		})
 	}
 }
 

@@ -36,10 +36,6 @@ func TestRESTQueryAccessModeNativeConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			status := row[4]
-			if row[1] == "50.0" && native == "ok" {
-				// Known gap: the local data API serves only captured reads at 50.0.
-				status, native = "404", "NOT_FOUND|unsupported API version v50.0"
-			}
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/services/data/v"+row[1]+"/"+row[2]+"?q="+url.QueryEscape(query), nil))
 			got := "ok"

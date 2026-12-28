@@ -465,3 +465,24 @@ func writeStaticResourceZipEntry(t *testing.T, path, name string, content []byte
 		t.Fatal(err)
 	}
 }
+
+func TestPackageLabelValidationAndRendering(t *testing.T) {
+	machine := testRunner(t)
+	machine.Org.Metadata.Labels = []storage.LabelMetadata{{Name: "Greeting", Namespace: "lib", Value: "Hello"}}
+	check := expressionValidationContext{registry: machine.Org.Metadata, sourceBindings: true}
+	for _, tc := range []struct {
+		path  string
+		found bool
+	}{
+		{"$Label.lib.Greeting", true}, {"$Label.Greeting", false}, {"$Label.c.Greeting", false}, {"$Label.other.Greeting", false},
+	} {
+		parts := strings.Split(tc.path, ".")
+		if _, err := check.identifierType(parts); (err == nil) != tc.found {
+			t.Errorf("validate %s: %v", tc.path, err)
+		}
+		got := resolveLabel(parts, &ExpressionContext{VM: machine})
+		if tc.found && got.Text != "Hello" || !tc.found && got.Kind != vm.ValueNull {
+			t.Errorf("render %s: %v", tc.path, got)
+		}
+	}
+}

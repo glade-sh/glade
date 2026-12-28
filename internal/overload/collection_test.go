@@ -137,3 +137,31 @@ func TestRefusedCollectionLeavesOtherPairs(t *testing.T) {
 		}
 	}
 }
+
+// An element type can be unknown to the caller until its arguments are read.
+type genericTypes struct{ collectionTestTypes }
+
+func (genericTypes) Same(from, to string) bool {
+	return strings.Contains(from, "<") || strings.Contains(to, "<") || strings.EqualFold(from, to)
+}
+
+// Collection-valued keys have no refusal row. Keep their previous casts.
+func TestNestedCollectionPositions(t *testing.T) {
+	for _, tc := range []struct {
+		from, to string
+		refused  bool
+	}{
+		{"Map<Set<Id>,String>", "Map<Set<Object>,String>", false},
+		{"Map<List<Integer>,String>", "Map<List<Long>,String>", false},
+		{"Map<Map<String,Integer>,String>", "Map<Map<String,Object>,String>", false},
+		{"Set<List<Integer>>", "Set<List<Object>>", false},
+		{"Map<Integer,List<Set<Id>>>", "Map<Integer,List<Set<String>>>", true},
+		{"Map<List<Id>,Integer>", "Map<Id[],Long>", false},
+		{"Map<String,List<Integer>>", "Map<String,List<Object>>", false},
+		{"Map<String,List<Object>>", "Map<String,List<Integer>>", true},
+	} {
+		if got := RefusedCollection(tc.from, tc.to, RuntimeCast, genericTypes{}); got != tc.refused {
+			t.Errorf("%s to %s refused %t, want %t", tc.from, tc.to, got, tc.refused)
+		}
+	}
+}

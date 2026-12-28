@@ -97,6 +97,8 @@ type importDecl struct {
 }
 
 type program struct {
+	outputAt       position
+	legacy         bool
 	hasTypeAliases bool
 	inputs         map[string]format
 	output         format

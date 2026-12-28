@@ -1,0 +1,38 @@
+{
+  "initializer": {
+    "name": "ReceiverInitializer",
+    "class": "public class ReceiverInitializer extends ReceiverBase { public static Integer own; Integer val=this.sharedValue; public Integer read(){return 1;} }"
+  },
+  "instance": {
+    "name": "ReceiverInstance",
+    "class": "public class ReceiverInstance extends ReceiverBase { public static Integer own; public Integer read(){this.personal=1; return super.personal;} }"
+  },
+  "ownStatic": {
+    "name": "ReceiverOwnstatic",
+    "class": "public class ReceiverOwnstatic extends ReceiverBase { public static Integer own; public Integer read(){return this.own;} }"
+  },
+  "qualified": {
+    "name": "ReceiverQualified",
+    "class": "public class ReceiverQualified extends ReceiverBase { public static Integer own; public Integer read(){ReceiverBase.sharedValue=1; return ReceiverBase.number();} }"
+  },
+  "superCall": {
+    "name": "ReceiverSupercall",
+    "class": "public class ReceiverSupercall extends ReceiverBase { public static Integer own; public Integer read(){return super.number();} }"
+  },
+  "superField": {
+    "name": "ReceiverSuperfield",
+    "class": "public class ReceiverSuperfield extends ReceiverBase { public static Integer own; public Integer read(){return super.sharedValue;} }"
+  },
+  "thisCall": {
+    "name": "ReceiverThiscall",
+    "class": "public class ReceiverThiscall extends ReceiverBase { public static Integer own; public Integer read(){return this.number();} }"
+  },
+  "thisField": {
+    "name": "ReceiverThisfield",
+    "class": "public class ReceiverThisfield extends ReceiverBase { public static Integer own; public Integer read(){return this.sharedValue;} }"
+  },
+  "thisWrite": {
+    "name": "ReceiverThiswrite",
+    "class": "public class ReceiverThiswrite extends ReceiverBase { public static Integer own; public Integer read(){this.sharedValue = 1; return 1;} }"
+  }
+}

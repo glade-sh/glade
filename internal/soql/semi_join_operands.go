@@ -97,12 +97,12 @@ func IsSemiJoinOperandMessage(message string) bool {
 
 func semiJoinRuntimeOperandRejection(org storage.OrgState, objectName string, definition storage.ObjectDefinition, operand string) *QueryError {
 	field := SemiJoinOperandField(objectName, operand)
-	_, metadata, known := storage.ResolveFieldDefinition(definition, org.Namespace, field)
+	_, metadata, known := storage.ResolveQueryFieldDefinition(&org, definition, field)
 	if !known {
 		metadata, known = fieldDefinitionsForReferenceField(definition, field)
 	}
 	prefix, _, dotted := strings.Cut(field, ".")
-	relationship := dotted && len(matchingParentRelations(org.Namespace, definition, prefix)) != 0
+	relationship := dotted && len(matchingParentRelations(&org, definition, prefix)) != 0
 	return SemiJoinOperandRejection(objectName, operand, known, metadata.Type == storage.FieldReference && len(metadata.ReferenceTo) > 0, relationship)
 }
 
@@ -125,7 +125,7 @@ func SemiJoinMissingRelationshipLeafRejection(org storage.OrgState, query Query)
 			field := SemiJoinOperandField(objectName, condition.Field)
 			prefix, leaf, dotted := strings.Cut(field, ".")
 			if dotted && !strings.Contains(leaf, ".") {
-				relations := matchingParentRelations(org.Namespace, definition, prefix)
+				relations := matchingParentRelations(&org, definition, prefix)
 				if len(relations) == 1 && !relations[0].Polymorphic && len(relations[0].ParentObjects) == 1 {
 					parentName, knownParent := storage.ResolveObjectName(org, relations[0].ParentObjects[0])
 					if knownParent && !fieldKnown(org, org.Objects[parentName].Definition, leaf) {

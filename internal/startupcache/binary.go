@@ -544,6 +544,7 @@ func readTestCachePayload(cacheRoot *os.Root, name, wantHash string, wantSize in
 	if got := hex.EncodeToString(hasher.Sum(nil)); got != wantHash {
 		return testCachePayload{}, fmt.Errorf("payload hash mismatch")
 	}
+	payload.Runtime.restoreLiteralText()
 	restoreZeroFieldFlags(&payload.Org, payload.ZeroFieldFlags)
 	restoreEmptyLabelSources(&payload.Org, payload.EmptyLabelSources)
 	if payload.ZeroSingleEmailRemaining {
@@ -552,6 +553,7 @@ func readTestCachePayload(cacheRoot *os.Root, name, wantHash string, wantSize in
 	if payload.FalseOrdersOutsideProject {
 		payload.Org.Metadata.OrdersOutsideProject = new(false)
 	}
+	storage.TrackOrgRecords(&payload.Org)
 	payload.Org.RebaseDecodedSpreadSuppression()
 	payload.ZeroFieldFlags = nil
 	payload.EmptyLabelSources = nil

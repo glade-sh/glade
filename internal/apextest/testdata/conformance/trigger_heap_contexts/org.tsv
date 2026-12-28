@@ -1,0 +1,1309 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	run
+HitAsync.asyncBatch1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|142|182|127	50.0	50.0	n/a	one
+HitAsync.asyncBatch1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|142|182|127	50.0	50.0	n/a	two
+HitAsync.asyncBatch1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|142|182|127	62.0	62.0	n/a	one
+HitAsync.asyncBatch1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|142|182|127	62.0	62.0	n/a	two
+HitAsync.asyncBatch1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|137|177|127	67.0	67.0	n/a	one
+HitAsync.asyncBatch1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|137|177|127	67.0	67.0	n/a	two
+HitAsync.asyncBatch1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|137|177|127	68.0	68.0	n/a	one
+HitAsync.asyncBatch1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|137|177|127	68.0	68.0	n/a	two
+HitAsync.asyncBatch1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|143|183|242	50.0	50.0	n/a	one
+HitAsync.asyncBatch1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|143|183|242	50.0	50.0	n/a	two
+HitAsync.asyncBatch1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|143|183|242	62.0	62.0	n/a	one
+HitAsync.asyncBatch1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|143|183|242	62.0	62.0	n/a	two
+HitAsync.asyncBatch1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|138|178|242	67.0	67.0	n/a	one
+HitAsync.asyncBatch1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|138|178|242	67.0	67.0	n/a	two
+HitAsync.asyncBatch1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|138|178|242	68.0	68.0	n/a	one
+HitAsync.asyncBatch1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|138|178|242	68.0	68.0	n/a	two
+HitAsync.asyncBatch200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1734|5356|9372	50.0	50.0	n/a	one
+HitAsync.asyncBatch200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1734|5356|9372	50.0	50.0	n/a	two
+HitAsync.asyncBatch200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1734|5356|9372	62.0	62.0	n/a	one
+HitAsync.asyncBatch200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1734|5356|9372	62.0	62.0	n/a	two
+HitAsync.asyncBatch200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1729|5351|9372	67.0	67.0	n/a	one
+HitAsync.asyncBatch200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1729|5351|9372	67.0	67.0	n/a	two
+HitAsync.asyncBatch200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1729|5351|9372	68.0	68.0	n/a	one
+HitAsync.asyncBatch200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1729|5351|9372	68.0	68.0	n/a	two
+HitAsync.asyncBatch200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1735|5357|32372	50.0	50.0	n/a	one
+HitAsync.asyncBatch200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1735|5357|32372	50.0	50.0	n/a	two
+HitAsync.asyncBatch200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1735|5357|32372	62.0	62.0	n/a	one
+HitAsync.asyncBatch200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1735|5357|32372	62.0	62.0	n/a	two
+HitAsync.asyncBatch200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1730|5352|32372	67.0	67.0	n/a	one
+HitAsync.asyncBatch200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1730|5352|32372	67.0	67.0	n/a	two
+HitAsync.asyncBatch200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1730|5352|32372	68.0	68.0	n/a	one
+HitAsync.asyncBatch200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1730|5352|32372	68.0	68.0	n/a	two
+HitAsync.asyncQueue1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|158|198|127	50.0	50.0	n/a	one
+HitAsync.asyncQueue1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|158|198|127	50.0	50.0	n/a	two
+HitAsync.asyncQueue1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|158|198|127	62.0	62.0	n/a	one
+HitAsync.asyncQueue1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|158|198|127	62.0	62.0	n/a	two
+HitAsync.asyncQueue1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|153|193|127	67.0	67.0	n/a	one
+HitAsync.asyncQueue1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|153|193|127	67.0	67.0	n/a	two
+HitAsync.asyncQueue1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|153|193|127	68.0	68.0	n/a	one
+HitAsync.asyncQueue1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|71|153|193|127	68.0	68.0	n/a	two
+HitAsync.asyncQueue1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|159|199|242	50.0	50.0	n/a	one
+HitAsync.asyncQueue1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|159|199|242	50.0	50.0	n/a	two
+HitAsync.asyncQueue1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|159|199|242	62.0	62.0	n/a	one
+HitAsync.asyncQueue1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|159|199|242	62.0	62.0	n/a	two
+HitAsync.asyncQueue1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|154|194|242	67.0	67.0	n/a	one
+HitAsync.asyncQueue1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|154|194|242	67.0	67.0	n/a	two
+HitAsync.asyncQueue1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|154|194|242	68.0	68.0	n/a	one
+HitAsync.asyncQueue1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|186|154|194|242	68.0	68.0	n/a	two
+HitAsync.asyncQueue200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1750|5372|9372	50.0	50.0	n/a	one
+HitAsync.asyncQueue200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1750|5372|9372	50.0	50.0	n/a	two
+HitAsync.asyncQueue200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1750|5372|9372	62.0	62.0	n/a	one
+HitAsync.asyncQueue200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1750|5372|9372	62.0	62.0	n/a	two
+HitAsync.asyncQueue200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1745|5367|9372	67.0	67.0	n/a	one
+HitAsync.asyncQueue200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1745|5367|9372	67.0	67.0	n/a	two
+HitAsync.asyncQueue200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1745|5367|9372	68.0	68.0	n/a	one
+HitAsync.asyncQueue200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4540|1745|5367|9372	68.0	68.0	n/a	two
+HitAsync.asyncQueue200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1751|5373|32372	50.0	50.0	n/a	one
+HitAsync.asyncQueue200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1751|5373|32372	50.0	50.0	n/a	two
+HitAsync.asyncQueue200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1751|5373|32372	62.0	62.0	n/a	one
+HitAsync.asyncQueue200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1751|5373|32372	62.0	62.0	n/a	two
+HitAsync.asyncQueue200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1746|5368|32372	67.0	67.0	n/a	one
+HitAsync.asyncQueue200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1746|5368|32372	67.0	67.0	n/a	two
+HitAsync.asyncQueue200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1746|5368|32372	68.0	68.0	n/a	one
+HitAsync.asyncQueue200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27540|1746|5368|32372	68.0	68.0	n/a	two
+HitAsync.controlBatch	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitAsync.controlBatch	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitAsync.controlBatch	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitAsync.controlBatch	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitAsync.controlBatch	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitAsync.controlBatch	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitAsync.controlBatch	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitAsync.controlBatch	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitAsync.controlQueue	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitAsync.controlQueue	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitAsync.controlQueue	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitAsync.controlQueue	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitAsync.controlQueue	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitAsync.controlQueue	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitAsync.controlQueue	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitAsync.controlQueue	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.asUser1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|296|336|246	50.0	50.0	n/a	one
+HitBoundary.asUser1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|296|336|246	50.0	50.0	n/a	two
+HitBoundary.asUser1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|296|336|246	62.0	62.0	n/a	one
+HitBoundary.asUser1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|296|336|246	62.0	62.0	n/a	two
+HitBoundary.asUser1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|291|331|246	67.0	67.0	n/a	one
+HitBoundary.asUser1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|291|331|246	67.0	67.0	n/a	two
+HitBoundary.asUser1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|291|331|246	68.0	68.0	n/a	one
+HitBoundary.asUser1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|291|331|246	68.0	68.0	n/a	two
+HitBoundary.asUser1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|296|336|361	50.0	50.0	n/a	one
+HitBoundary.asUser1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|296|336|361	50.0	50.0	n/a	two
+HitBoundary.asUser1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|296|336|361	62.0	62.0	n/a	one
+HitBoundary.asUser1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|296|336|361	62.0	62.0	n/a	two
+HitBoundary.asUser1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|291|331|361	67.0	67.0	n/a	one
+HitBoundary.asUser1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|291|331|361	67.0	67.0	n/a	two
+HitBoundary.asUser1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|291|331|361	68.0	68.0	n/a	one
+HitBoundary.asUser1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|291|331|361	68.0	68.0	n/a	two
+HitBoundary.asUser200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1888|5510|9491	50.0	50.0	n/a	one
+HitBoundary.asUser200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1888|5510|9491	50.0	50.0	n/a	two
+HitBoundary.asUser200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1888|5510|9491	62.0	62.0	n/a	one
+HitBoundary.asUser200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1888|5510|9491	62.0	62.0	n/a	two
+HitBoundary.asUser200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1883|5505|9491	67.0	67.0	n/a	one
+HitBoundary.asUser200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1883|5505|9491	67.0	67.0	n/a	two
+HitBoundary.asUser200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1883|5505|9491	68.0	68.0	n/a	one
+HitBoundary.asUser200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1883|5505|9491	68.0	68.0	n/a	two
+HitBoundary.asUser200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1888|5510|32491	50.0	50.0	n/a	one
+HitBoundary.asUser200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1888|5510|32491	50.0	50.0	n/a	two
+HitBoundary.asUser200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1888|5510|32491	62.0	62.0	n/a	one
+HitBoundary.asUser200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1888|5510|32491	62.0	62.0	n/a	two
+HitBoundary.asUser200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1883|5505|32491	67.0	67.0	n/a	one
+HitBoundary.asUser200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1883|5505|32491	67.0	67.0	n/a	two
+HitBoundary.asUser200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1883|5505|32491	68.0	68.0	n/a	one
+HitBoundary.asUser200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1883|5505|32491	68.0	68.0	n/a	two
+HitBoundary.controlasUser	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitBoundary.controlasUser	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitBoundary.controlasUser	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitBoundary.controlasUser	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitBoundary.controlasUser	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitBoundary.controlasUser	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitBoundary.controlasUser	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitBoundary.controlasUser	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.controldb	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitBoundary.controldb	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitBoundary.controldb	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitBoundary.controldb	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitBoundary.controldb	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitBoundary.controldb	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitBoundary.controldb	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitBoundary.controldb	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.controlfresh	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitBoundary.controlfresh	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitBoundary.controlfresh	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitBoundary.controlfresh	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitBoundary.controlfresh	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitBoundary.controlfresh	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitBoundary.controlfresh	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitBoundary.controlfresh	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.controlpartial	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitBoundary.controlpartial	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitBoundary.controlpartial	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitBoundary.controlpartial	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitBoundary.controlpartial	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitBoundary.controlpartial	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitBoundary.controlpartial	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitBoundary.controlpartial	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.controlremoveRows	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitBoundary.controlremoveRows	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitBoundary.controlremoveRows	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitBoundary.controlremoveRows	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitBoundary.controlremoveRows	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitBoundary.controlremoveRows	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitBoundary.controlremoveRows	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitBoundary.controlremoveRows	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.controlrestoreRows	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitBoundary.controlrestoreRows	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitBoundary.controlrestoreRows	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitBoundary.controlrestoreRows	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitBoundary.controlrestoreRows	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitBoundary.controlrestoreRows	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitBoundary.controlrestoreRows	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitBoundary.controlrestoreRows	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.controlupKnown	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitBoundary.controlupKnown	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitBoundary.controlupKnown	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitBoundary.controlupKnown	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitBoundary.controlupKnown	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitBoundary.controlupKnown	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitBoundary.controlupKnown	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitBoundary.controlupKnown	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.controlupNew	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitBoundary.controlupNew	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitBoundary.controlupNew	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitBoundary.controlupNew	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitBoundary.controlupNew	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitBoundary.controlupNew	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitBoundary.controlupNew	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitBoundary.controlupNew	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitBoundary.db1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|64|187|227|125	50.0	50.0	n/a	one
+HitBoundary.db1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|64|187|227|125	50.0	50.0	n/a	two
+HitBoundary.db1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|64|187|227|125	62.0	62.0	n/a	one
+HitBoundary.db1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|64|187|227|125	62.0	62.0	n/a	two
+HitBoundary.db1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|64|182|222|125	67.0	67.0	n/a	one
+HitBoundary.db1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|64|182|222|125	67.0	67.0	n/a	two
+HitBoundary.db1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|64|182|222|125	68.0	68.0	n/a	one
+HitBoundary.db1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|64|182|222|125	68.0	68.0	n/a	two
+HitBoundary.db1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|179|187|227|240	50.0	50.0	n/a	one
+HitBoundary.db1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|179|187|227|240	50.0	50.0	n/a	two
+HitBoundary.db1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|179|187|227|240	62.0	62.0	n/a	one
+HitBoundary.db1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|179|187|227|240	62.0	62.0	n/a	two
+HitBoundary.db1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|179|182|222|240	67.0	67.0	n/a	one
+HitBoundary.db1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|179|182|222|240	67.0	67.0	n/a	two
+HitBoundary.db1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|179|182|222|240	68.0	68.0	n/a	one
+HitBoundary.db1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|179|182|222|240	68.0	68.0	n/a	two
+HitBoundary.db200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4533|1779|5401|9370	50.0	50.0	n/a	one
+HitBoundary.db200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4533|1779|5401|9370	50.0	50.0	n/a	two
+HitBoundary.db200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4533|1779|5401|9370	62.0	62.0	n/a	one
+HitBoundary.db200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4533|1779|5401|9370	62.0	62.0	n/a	two
+HitBoundary.db200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4533|1774|5396|9370	67.0	67.0	n/a	one
+HitBoundary.db200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4533|1774|5396|9370	67.0	67.0	n/a	two
+HitBoundary.db200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4533|1774|5396|9370	68.0	68.0	n/a	one
+HitBoundary.db200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4533|1774|5396|9370	68.0	68.0	n/a	two
+HitBoundary.db200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27533|1779|5401|32370	50.0	50.0	n/a	one
+HitBoundary.db200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27533|1779|5401|32370	50.0	50.0	n/a	two
+HitBoundary.db200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27533|1779|5401|32370	62.0	62.0	n/a	one
+HitBoundary.db200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27533|1779|5401|32370	62.0	62.0	n/a	two
+HitBoundary.db200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27533|1774|5396|32370	67.0	67.0	n/a	one
+HitBoundary.db200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27533|1774|5396|32370	67.0	67.0	n/a	two
+HitBoundary.db200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27533|1774|5396|32370	68.0	68.0	n/a	one
+HitBoundary.db200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27533|1774|5396|32370	68.0	68.0	n/a	two
+HitBoundary.fresh1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|308|348|246	50.0	50.0	n/a	one
+HitBoundary.fresh1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|308|348|246	50.0	50.0	n/a	two
+HitBoundary.fresh1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|308|348|246	62.0	62.0	n/a	one
+HitBoundary.fresh1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|308|348|246	62.0	62.0	n/a	two
+HitBoundary.fresh1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|303|343|246	67.0	67.0	n/a	one
+HitBoundary.fresh1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|303|343|246	67.0	67.0	n/a	two
+HitBoundary.fresh1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|303|343|246	68.0	68.0	n/a	one
+HitBoundary.fresh1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|303|343|246	68.0	68.0	n/a	two
+HitBoundary.fresh1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|308|348|361	50.0	50.0	n/a	one
+HitBoundary.fresh1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|308|348|361	50.0	50.0	n/a	two
+HitBoundary.fresh1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|308|348|361	62.0	62.0	n/a	one
+HitBoundary.fresh1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|308|348|361	62.0	62.0	n/a	two
+HitBoundary.fresh1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|303|343|361	67.0	67.0	n/a	one
+HitBoundary.fresh1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|303|343|361	67.0	67.0	n/a	two
+HitBoundary.fresh1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|303|343|361	68.0	68.0	n/a	one
+HitBoundary.fresh1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|303|343|361	68.0	68.0	n/a	two
+HitBoundary.fresh200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1900|5522|9491	50.0	50.0	n/a	one
+HitBoundary.fresh200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1900|5522|9491	50.0	50.0	n/a	two
+HitBoundary.fresh200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1900|5522|9491	62.0	62.0	n/a	one
+HitBoundary.fresh200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1900|5522|9491	62.0	62.0	n/a	two
+HitBoundary.fresh200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1895|5517|9491	67.0	67.0	n/a	one
+HitBoundary.fresh200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1895|5517|9491	67.0	67.0	n/a	two
+HitBoundary.fresh200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1895|5517|9491	68.0	68.0	n/a	one
+HitBoundary.fresh200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1895|5517|9491	68.0	68.0	n/a	two
+HitBoundary.fresh200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1900|5522|32491	50.0	50.0	n/a	one
+HitBoundary.fresh200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1900|5522|32491	50.0	50.0	n/a	two
+HitBoundary.fresh200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1900|5522|32491	62.0	62.0	n/a	one
+HitBoundary.fresh200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1900|5522|32491	62.0	62.0	n/a	two
+HitBoundary.fresh200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1895|5517|32491	67.0	67.0	n/a	one
+HitBoundary.fresh200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1895|5517|32491	67.0	67.0	n/a	two
+HitBoundary.fresh200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1895|5517|32491	68.0	68.0	n/a	one
+HitBoundary.fresh200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1895|5517|32491	68.0	68.0	n/a	two
+HitBoundary.partial1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|232|130	50.0	50.0	n/a	one
+HitBoundary.partial1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|232|130	50.0	50.0	n/a	two
+HitBoundary.partial1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|232|130	62.0	62.0	n/a	one
+HitBoundary.partial1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|232|130	62.0	62.0	n/a	two
+HitBoundary.partial1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|227|130	67.0	67.0	n/a	one
+HitBoundary.partial1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|227|130	67.0	67.0	n/a	two
+HitBoundary.partial1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|227|130	68.0	68.0	n/a	one
+HitBoundary.partial1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|227|130	68.0	68.0	n/a	two
+HitBoundary.partial1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|232|245	50.0	50.0	n/a	one
+HitBoundary.partial1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|232|245	50.0	50.0	n/a	two
+HitBoundary.partial1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|232|245	62.0	62.0	n/a	one
+HitBoundary.partial1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|232|245	62.0	62.0	n/a	two
+HitBoundary.partial1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|227|245	67.0	67.0	n/a	one
+HitBoundary.partial1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|227|245	67.0	67.0	n/a	two
+HitBoundary.partial1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|227|245	68.0	68.0	n/a	one
+HitBoundary.partial1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|227|245	68.0	68.0	n/a	two
+HitBoundary.partial200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5406|9375	50.0	50.0	n/a	one
+HitBoundary.partial200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5406|9375	50.0	50.0	n/a	two
+HitBoundary.partial200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5406|9375	62.0	62.0	n/a	one
+HitBoundary.partial200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5406|9375	62.0	62.0	n/a	two
+HitBoundary.partial200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5401|9375	67.0	67.0	n/a	one
+HitBoundary.partial200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5401|9375	67.0	67.0	n/a	two
+HitBoundary.partial200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5401|9375	68.0	68.0	n/a	one
+HitBoundary.partial200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5401|9375	68.0	68.0	n/a	two
+HitBoundary.partial200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5406|32375	50.0	50.0	n/a	one
+HitBoundary.partial200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5406|32375	50.0	50.0	n/a	two
+HitBoundary.partial200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5406|32375	62.0	62.0	n/a	one
+HitBoundary.partial200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5406|32375	62.0	62.0	n/a	two
+HitBoundary.partial200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5401|32375	67.0	67.0	n/a	one
+HitBoundary.partial200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5401|32375	67.0	67.0	n/a	two
+HitBoundary.partial200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5401|32375	68.0	68.0	n/a	one
+HitBoundary.partial200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5401|32375	68.0	68.0	n/a	two
+HitBoundary.removeRows1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|96|223|235|133	50.0	50.0	n/a	one
+HitBoundary.removeRows1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|96|223|235|133	50.0	50.0	n/a	two
+HitBoundary.removeRows1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|96|223|235|133	62.0	62.0	n/a	one
+HitBoundary.removeRows1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|96|223|235|133	62.0	62.0	n/a	two
+HitBoundary.removeRows1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|96|218|230|133	67.0	67.0	n/a	one
+HitBoundary.removeRows1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|96|218|230|133	67.0	67.0	n/a	two
+HitBoundary.removeRows1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|96|218|230|133	68.0	68.0	n/a	one
+HitBoundary.removeRows1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|96|218|230|133	68.0	68.0	n/a	two
+HitBoundary.removeRows1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|211|223|235|248	50.0	50.0	n/a	one
+HitBoundary.removeRows1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|211|223|235|248	50.0	50.0	n/a	two
+HitBoundary.removeRows1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|211|223|235|248	62.0	62.0	n/a	one
+HitBoundary.removeRows1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|211|223|235|248	62.0	62.0	n/a	two
+HitBoundary.removeRows1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|211|218|230|248	67.0	67.0	n/a	one
+HitBoundary.removeRows1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|211|218|230|248	67.0	67.0	n/a	two
+HitBoundary.removeRows1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|211|218|230|248	68.0	68.0	n/a	one
+HitBoundary.removeRows1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|211|218|230|248	68.0	68.0	n/a	two
+HitBoundary.removeRows200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9341|5397|5409|9378	50.0	50.0	n/a	one
+HitBoundary.removeRows200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9341|5397|5409|9378	50.0	50.0	n/a	two
+HitBoundary.removeRows200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9341|5397|5409|9378	62.0	62.0	n/a	one
+HitBoundary.removeRows200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9341|5397|5409|9378	62.0	62.0	n/a	two
+HitBoundary.removeRows200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9341|5392|5404|9378	67.0	67.0	n/a	one
+HitBoundary.removeRows200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9341|5392|5404|9378	67.0	67.0	n/a	two
+HitBoundary.removeRows200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9341|5392|5404|9378	68.0	68.0	n/a	one
+HitBoundary.removeRows200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9341|5392|5404|9378	68.0	68.0	n/a	two
+HitBoundary.removeRows200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32341|5397|5409|32378	50.0	50.0	n/a	one
+HitBoundary.removeRows200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32341|5397|5409|32378	50.0	50.0	n/a	two
+HitBoundary.removeRows200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32341|5397|5409|32378	62.0	62.0	n/a	one
+HitBoundary.removeRows200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32341|5397|5409|32378	62.0	62.0	n/a	two
+HitBoundary.removeRows200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32341|5392|5404|32378	67.0	67.0	n/a	one
+HitBoundary.removeRows200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32341|5392|5404|32378	67.0	67.0	n/a	two
+HitBoundary.removeRows200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32341|5392|5404|32378	68.0	68.0	n/a	one
+HitBoundary.removeRows200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32341|5392|5404|32378	68.0	68.0	n/a	two
+HitBoundary.restoreRows1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|97|224|122	50.0	50.0	n/a	one
+HitBoundary.restoreRows1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|97|224|122	50.0	50.0	n/a	two
+HitBoundary.restoreRows1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|97|224|122	62.0	62.0	n/a	one
+HitBoundary.restoreRows1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|97|224|122	62.0	62.0	n/a	two
+HitBoundary.restoreRows1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|97|219|122	67.0	67.0	n/a	one
+HitBoundary.restoreRows1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|97|219|122	67.0	67.0	n/a	two
+HitBoundary.restoreRows1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|97|219|122	68.0	68.0	n/a	one
+HitBoundary.restoreRows1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|97|219|122	68.0	68.0	n/a	two
+HitBoundary.restoreRows1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|224|237	50.0	50.0	n/a	one
+HitBoundary.restoreRows1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|224|237	50.0	50.0	n/a	two
+HitBoundary.restoreRows1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|224|237	62.0	62.0	n/a	one
+HitBoundary.restoreRows1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|224|237	62.0	62.0	n/a	two
+HitBoundary.restoreRows1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|219|237	67.0	67.0	n/a	one
+HitBoundary.restoreRows1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|219|237	67.0	67.0	n/a	two
+HitBoundary.restoreRows1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|219|237	68.0	68.0	n/a	one
+HitBoundary.restoreRows1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|212|219|237	68.0	68.0	n/a	two
+HitBoundary.restoreRows200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9342|5398|9367	50.0	50.0	n/a	one
+HitBoundary.restoreRows200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9342|5398|9367	50.0	50.0	n/a	two
+HitBoundary.restoreRows200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9342|5398|9367	62.0	62.0	n/a	one
+HitBoundary.restoreRows200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9342|5398|9367	62.0	62.0	n/a	two
+HitBoundary.restoreRows200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9342|5393|9367	67.0	67.0	n/a	one
+HitBoundary.restoreRows200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9342|5393|9367	67.0	67.0	n/a	two
+HitBoundary.restoreRows200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9342|5393|9367	68.0	68.0	n/a	one
+HitBoundary.restoreRows200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9342|5393|9367	68.0	68.0	n/a	two
+HitBoundary.restoreRows200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32342|5398|32367	50.0	50.0	n/a	one
+HitBoundary.restoreRows200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32342|5398|32367	50.0	50.0	n/a	two
+HitBoundary.restoreRows200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32342|5398|32367	62.0	62.0	n/a	one
+HitBoundary.restoreRows200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32342|5398|32367	62.0	62.0	n/a	two
+HitBoundary.restoreRows200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32342|5393|32367	67.0	67.0	n/a	one
+HitBoundary.restoreRows200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32342|5393|32367	67.0	67.0	n/a	two
+HitBoundary.restoreRows200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32342|5393|32367	68.0	68.0	n/a	one
+HitBoundary.restoreRows200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32342|5393|32367	68.0	68.0	n/a	two
+HitBoundary.upKnown1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|275|130	50.0	50.0	n/a	one
+HitBoundary.upKnown1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|275|130	50.0	50.0	n/a	two
+HitBoundary.upKnown1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|275|130	62.0	62.0	n/a	one
+HitBoundary.upKnown1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|275|130	62.0	62.0	n/a	two
+HitBoundary.upKnown1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|270|130	67.0	67.0	n/a	one
+HitBoundary.upKnown1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|270|130	67.0	67.0	n/a	two
+HitBoundary.upKnown1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|270|130	68.0	68.0	n/a	one
+HitBoundary.upKnown1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|270|130	68.0	68.0	n/a	two
+HitBoundary.upKnown1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|275|245	50.0	50.0	n/a	one
+HitBoundary.upKnown1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|275|245	50.0	50.0	n/a	two
+HitBoundary.upKnown1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|275|245	62.0	62.0	n/a	one
+HitBoundary.upKnown1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|275|245	62.0	62.0	n/a	two
+HitBoundary.upKnown1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|270|245	67.0	67.0	n/a	one
+HitBoundary.upKnown1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|270|245	67.0	67.0	n/a	two
+HitBoundary.upKnown1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|270|245	68.0	68.0	n/a	one
+HitBoundary.upKnown1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|270|245	68.0	68.0	n/a	two
+HitBoundary.upKnown200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10623|9375	50.0	50.0	n/a	one
+HitBoundary.upKnown200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10623|9375	50.0	50.0	n/a	two
+HitBoundary.upKnown200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10623|9375	62.0	62.0	n/a	one
+HitBoundary.upKnown200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10623|9375	62.0	62.0	n/a	two
+HitBoundary.upKnown200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10618|9375	67.0	67.0	n/a	one
+HitBoundary.upKnown200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10618|9375	67.0	67.0	n/a	two
+HitBoundary.upKnown200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10618|9375	68.0	68.0	n/a	one
+HitBoundary.upKnown200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10618|9375	68.0	68.0	n/a	two
+HitBoundary.upKnown200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10623|32375	50.0	50.0	n/a	one
+HitBoundary.upKnown200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10623|32375	50.0	50.0	n/a	two
+HitBoundary.upKnown200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10623|32375	62.0	62.0	n/a	one
+HitBoundary.upKnown200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10623|32375	62.0	62.0	n/a	two
+HitBoundary.upKnown200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10618|32375	67.0	67.0	n/a	one
+HitBoundary.upKnown200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10618|32375	67.0	67.0	n/a	two
+HitBoundary.upKnown200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10618|32375	68.0	68.0	n/a	one
+HitBoundary.upKnown200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10618|32375	68.0	68.0	n/a	two
+HitBoundary.upNew1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|190|230|128	50.0	50.0	n/a	one
+HitBoundary.upNew1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|190|230|128	50.0	50.0	n/a	two
+HitBoundary.upNew1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|190|230|128	62.0	62.0	n/a	one
+HitBoundary.upNew1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|190|230|128	62.0	62.0	n/a	two
+HitBoundary.upNew1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|185|225|128	67.0	67.0	n/a	one
+HitBoundary.upNew1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|185|225|128	67.0	67.0	n/a	two
+HitBoundary.upNew1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|185|225|128	68.0	68.0	n/a	one
+HitBoundary.upNew1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|185|225|128	68.0	68.0	n/a	two
+HitBoundary.upNew1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|190|230|243	50.0	50.0	n/a	one
+HitBoundary.upNew1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|190|230|243	50.0	50.0	n/a	two
+HitBoundary.upNew1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|190|230|243	62.0	62.0	n/a	one
+HitBoundary.upNew1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|190|230|243	62.0	62.0	n/a	two
+HitBoundary.upNew1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|185|225|243	67.0	67.0	n/a	one
+HitBoundary.upNew1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|185|225|243	67.0	67.0	n/a	two
+HitBoundary.upNew1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|185|225|243	68.0	68.0	n/a	one
+HitBoundary.upNew1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|185|225|243	68.0	68.0	n/a	two
+HitBoundary.upNew200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1782|5404|9373	50.0	50.0	n/a	one
+HitBoundary.upNew200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1782|5404|9373	50.0	50.0	n/a	two
+HitBoundary.upNew200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1782|5404|9373	62.0	62.0	n/a	one
+HitBoundary.upNew200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1782|5404|9373	62.0	62.0	n/a	two
+HitBoundary.upNew200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1777|5399|9373	67.0	67.0	n/a	one
+HitBoundary.upNew200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1777|5399|9373	67.0	67.0	n/a	two
+HitBoundary.upNew200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1777|5399|9373	68.0	68.0	n/a	one
+HitBoundary.upNew200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1777|5399|9373	68.0	68.0	n/a	two
+HitBoundary.upNew200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1782|5404|32373	50.0	50.0	n/a	one
+HitBoundary.upNew200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1782|5404|32373	50.0	50.0	n/a	two
+HitBoundary.upNew200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1782|5404|32373	62.0	62.0	n/a	one
+HitBoundary.upNew200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1782|5404|32373	62.0	62.0	n/a	two
+HitBoundary.upNew200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1777|5399|32373	67.0	67.0	n/a	one
+HitBoundary.upNew200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1777|5399|32373	67.0	67.0	n/a	two
+HitBoundary.upNew200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1777|5399|32373	68.0	68.0	n/a	one
+HitBoundary.upNew200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1777|5399|32373	68.0	68.0	n/a	two
+HitMixed62.control	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitMixed62.control	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitMixed62.mixed1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|131|171|123	67.0	67.0	n/a	one
+HitMixed62.mixed1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|131|171|123	67.0	67.0	n/a	two
+HitMixed62.mixed1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|132|172|238	67.0	67.0	n/a	one
+HitMixed62.mixed1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|132|172|238	67.0	67.0	n/a	two
+HitMixed62.mixed200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1723|5345|9368	67.0	67.0	n/a	one
+HitMixed62.mixed200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1723|5345|9368	67.0	67.0	n/a	two
+HitMixed62.mixed200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1724|5346|32368	67.0	67.0	n/a	one
+HitMixed62.mixed200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1724|5346|32368	67.0	67.0	n/a	two
+HitMixed67.control	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitMixed67.control	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitMixed67.mixed1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|141|181|123	62.0	62.0	n/a	one
+HitMixed67.mixed1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|67|141|181|123	62.0	62.0	n/a	two
+HitMixed67.mixed1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|142|182|238	62.0	62.0	n/a	one
+HitMixed67.mixed1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|182|142|182|238	62.0	62.0	n/a	two
+HitMixed67.mixed200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1733|5355|9368	62.0	62.0	n/a	one
+HitMixed67.mixed200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4536|1733|5355|9368	62.0	62.0	n/a	two
+HitMixed67.mixed200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1734|5356|32368	62.0	62.0	n/a	one
+HitMixed67.mixed200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27536|1734|5356|32368	62.0	62.0	n/a	two
+HitNested.controlnested	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitNested.controlnested	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitNested.controlnested	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitNested.controlnested	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitNested.controlnested	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitNested.controlnested	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitNested.controlnested	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitNested.controlnested	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitNested.nested1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|203|243|255|153	50.0	50.0	n/a	one
+HitNested.nested1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|203|243|255|153	50.0	50.0	n/a	two
+HitNested.nested1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|203|243|255|153	62.0	62.0	n/a	one
+HitNested.nested1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|203|243|255|153	62.0	62.0	n/a	two
+HitNested.nested1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|198|238|250|153	67.0	67.0	n/a	one
+HitNested.nested1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|198|238|250|153	67.0	67.0	n/a	two
+HitNested.nested1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|198|238|250|153	68.0	68.0	n/a	one
+HitNested.nested1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|198|238|250|153	68.0	68.0	n/a	two
+HitNested.nested1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|203|243|255|268	50.0	50.0	n/a	one
+HitNested.nested1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|203|243|255|268	50.0	50.0	n/a	two
+HitNested.nested1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|203|243|255|268	62.0	62.0	n/a	one
+HitNested.nested1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|203|243|255|268	62.0	62.0	n/a	two
+HitNested.nested1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|198|238|250|268	67.0	67.0	n/a	one
+HitNested.nested1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|198|238|250|268	67.0	67.0	n/a	two
+HitNested.nested1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|198|238|250|268	68.0	68.0	n/a	one
+HitNested.nested1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|198|238|250|268	68.0	68.0	n/a	two
+HitNested.nested200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|1795|5417|5429|9398	50.0	50.0	n/a	one
+HitNested.nested200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|1795|5417|5429|9398	50.0	50.0	n/a	two
+HitNested.nested200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|1795|5417|5429|9398	62.0	62.0	n/a	one
+HitNested.nested200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|1795|5417|5429|9398	62.0	62.0	n/a	two
+HitNested.nested200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|1790|5412|5424|9398	67.0	67.0	n/a	one
+HitNested.nested200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|1790|5412|5424|9398	67.0	67.0	n/a	two
+HitNested.nested200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|1790|5412|5424|9398	68.0	68.0	n/a	one
+HitNested.nested200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|1790|5412|5424|9398	68.0	68.0	n/a	two
+HitNested.nested200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|1795|5417|5429|32398	50.0	50.0	n/a	one
+HitNested.nested200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|1795|5417|5429|32398	50.0	50.0	n/a	two
+HitNested.nested200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|1795|5417|5429|32398	62.0	62.0	n/a	one
+HitNested.nested200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|1795|5417|5429|32398	62.0	62.0	n/a	two
+HitNested.nested200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|1790|5412|5424|32398	67.0	67.0	n/a	one
+HitNested.nested200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|1790|5412|5424|32398	67.0	67.0	n/a	two
+HitNested.nested200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|1790|5412|5424|32398	68.0	68.0	n/a	one
+HitNested.nested200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|1790|5412|5424|32398	68.0	68.0	n/a	two
+HitUpdate.bare1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|257|155|201|221	50.0	50.0	n/a	one
+HitUpdate.bare1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|257|155|201|221	50.0	50.0	n/a	two
+HitUpdate.bare1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|257|155|201|221	62.0	62.0	n/a	one
+HitUpdate.bare1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|257|155|201|221	62.0	62.0	n/a	two
+HitUpdate.bare1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|252|155|196|216	67.0	67.0	n/a	one
+HitUpdate.bare1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|252|155|196|216	67.0	67.0	n/a	two
+HitUpdate.bare1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|252|155|196|216	68.0	68.0	n/a	one
+HitUpdate.bare1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|252|155|196|216	68.0	68.0	n/a	two
+HitUpdate.bare1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|257|270|201|221	50.0	50.0	n/a	one
+HitUpdate.bare1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|257|270|201|221	50.0	50.0	n/a	two
+HitUpdate.bare1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|257|270|201|221	62.0	62.0	n/a	one
+HitUpdate.bare1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|257|270|201|221	62.0	62.0	n/a	two
+HitUpdate.bare1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|252|270|196|216	67.0	67.0	n/a	one
+HitUpdate.bare1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|252|270|196|216	67.0	67.0	n/a	two
+HitUpdate.bare1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|252|270|196|216	68.0	68.0	n/a	one
+HitUpdate.bare1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|252|270|196|216	68.0	68.0	n/a	two
+HitUpdate.bare200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5431|9400|1793|1813	50.0	50.0	n/a	one
+HitUpdate.bare200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5431|9400|1793|1813	50.0	50.0	n/a	two
+HitUpdate.bare200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5431|9400|1793|1813	62.0	62.0	n/a	one
+HitUpdate.bare200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5431|9400|1793|1813	62.0	62.0	n/a	two
+HitUpdate.bare200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5426|9400|1788|1808	67.0	67.0	n/a	one
+HitUpdate.bare200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5426|9400|1788|1808	67.0	67.0	n/a	two
+HitUpdate.bare200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5426|9400|1788|1808	68.0	68.0	n/a	one
+HitUpdate.bare200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5426|9400|1788|1808	68.0	68.0	n/a	two
+HitUpdate.bare200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5431|32400|1793|1813	50.0	50.0	n/a	one
+HitUpdate.bare200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5431|32400|1793|1813	50.0	50.0	n/a	two
+HitUpdate.bare200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5431|32400|1793|1813	62.0	62.0	n/a	one
+HitUpdate.bare200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5431|32400|1793|1813	62.0	62.0	n/a	two
+HitUpdate.bare200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5426|32400|1788|1808	67.0	67.0	n/a	one
+HitUpdate.bare200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5426|32400|1788|1808	67.0	67.0	n/a	two
+HitUpdate.bare200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5426|32400|1788|1808	68.0	68.0	n/a	one
+HitUpdate.bare200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5426|32400|1788|1808	68.0	68.0	n/a	two
+HitUpdate.clearSite1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|107|269|277|144	50.0	50.0	n/a	one
+HitUpdate.clearSite1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|107|269|277|144	50.0	50.0	n/a	two
+HitUpdate.clearSite1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|107|269|277|144	62.0	62.0	n/a	one
+HitUpdate.clearSite1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|107|269|277|144	62.0	62.0	n/a	two
+HitUpdate.clearSite1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|107|264|272|144	67.0	67.0	n/a	one
+HitUpdate.clearSite1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|107|264|272|144	67.0	67.0	n/a	two
+HitUpdate.clearSite1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|107|264|272|144	68.0	68.0	n/a	one
+HitUpdate.clearSite1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|107|264|272|144	68.0	68.0	n/a	two
+HitUpdate.clearSite1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|222|269|277|259	50.0	50.0	n/a	one
+HitUpdate.clearSite1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|222|269|277|259	50.0	50.0	n/a	two
+HitUpdate.clearSite1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|222|269|277|259	62.0	62.0	n/a	one
+HitUpdate.clearSite1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|222|269|277|259	62.0	62.0	n/a	two
+HitUpdate.clearSite1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|222|264|272|259	67.0	67.0	n/a	one
+HitUpdate.clearSite1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|222|264|272|259	67.0	67.0	n/a	two
+HitUpdate.clearSite1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|222|264|272|259	68.0	68.0	n/a	one
+HitUpdate.clearSite1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|222|264|272|259	68.0	68.0	n/a	two
+HitUpdate.clearSite200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10944|11413|10625|10981	50.0	50.0	n/a	one
+HitUpdate.clearSite200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10944|11413|10625|10981	50.0	50.0	n/a	two
+HitUpdate.clearSite200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10944|11413|10625|10981	62.0	62.0	n/a	one
+HitUpdate.clearSite200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10944|11413|10625|10981	62.0	62.0	n/a	two
+HitUpdate.clearSite200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10944|11408|10620|10981	67.0	67.0	n/a	one
+HitUpdate.clearSite200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10944|11408|10620|10981	67.0	67.0	n/a	two
+HitUpdate.clearSite200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10944|11408|10620|10981	68.0	68.0	n/a	one
+HitUpdate.clearSite200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10944|11408|10620|10981	68.0	68.0	n/a	two
+HitUpdate.clearSite200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33944|11413|10625|33981	50.0	50.0	n/a	one
+HitUpdate.clearSite200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33944|11413|10625|33981	50.0	50.0	n/a	two
+HitUpdate.clearSite200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33944|11413|10625|33981	62.0	62.0	n/a	one
+HitUpdate.clearSite200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33944|11413|10625|33981	62.0	62.0	n/a	two
+HitUpdate.clearSite200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33944|11408|10620|33981	67.0	67.0	n/a	one
+HitUpdate.clearSite200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33944|11408|10620|33981	67.0	67.0	n/a	two
+HitUpdate.clearSite200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33944|11408|10620|33981	68.0	68.0	n/a	one
+HitUpdate.clearSite200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33944|11408|10620|33981	68.0	68.0	n/a	two
+HitUpdate.controlbare	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitUpdate.controlbare	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitUpdate.controlbare	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitUpdate.controlbare	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitUpdate.controlbare	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitUpdate.controlbare	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitUpdate.controlbare	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitUpdate.controlbare	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitUpdate.controlclearSite	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitUpdate.controlclearSite	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitUpdate.controlclearSite	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitUpdate.controlclearSite	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitUpdate.controlclearSite	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitUpdate.controlclearSite	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitUpdate.controlclearSite	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitUpdate.controlclearSite	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitUpdate.controlflag	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitUpdate.controlflag	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitUpdate.controlflag	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitUpdate.controlflag	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitUpdate.controlflag	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitUpdate.controlflag	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitUpdate.controlflag	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitUpdate.controlflag	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitUpdate.controllongSite	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	one
+HitUpdate.controllongSite	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	two
+HitUpdate.controllongSite	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	one
+HitUpdate.controllongSite	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	two
+HitUpdate.controllongSite	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	one
+HitUpdate.controllongSite	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	two
+HitUpdate.controllongSite	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	one
+HitUpdate.controllongSite	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	two
+HitUpdate.controlnoChange	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitUpdate.controlnoChange	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitUpdate.controlnoChange	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitUpdate.controlnoChange	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitUpdate.controlnoChange	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitUpdate.controlnoChange	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitUpdate.controlnoChange	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitUpdate.controlnoChange	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitUpdate.controlnumber	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitUpdate.controlnumber	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitUpdate.controlnumber	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitUpdate.controlnumber	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitUpdate.controlnumber	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitUpdate.controlnumber	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitUpdate.controlnumber	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitUpdate.controlnumber	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitUpdate.controlshortSite	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitUpdate.controlshortSite	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitUpdate.controlshortSite	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitUpdate.controlshortSite	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitUpdate.controlshortSite	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitUpdate.controlshortSite	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitUpdate.controlshortSite	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitUpdate.controlshortSite	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitUpdate.controltoNull	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitUpdate.controltoNull	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitUpdate.controltoNull	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitUpdate.controltoNull	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitUpdate.controltoNull	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitUpdate.controltoNull	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitUpdate.controltoNull	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitUpdate.controltoNull	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitUpdate.flag1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|262|160|201|226	50.0	50.0	n/a	one
+HitUpdate.flag1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|262|160|201|226	50.0	50.0	n/a	two
+HitUpdate.flag1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|262|160|201|226	62.0	62.0	n/a	one
+HitUpdate.flag1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|262|160|201|226	62.0	62.0	n/a	two
+HitUpdate.flag1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|257|160|196|221	67.0	67.0	n/a	one
+HitUpdate.flag1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|257|160|196|221	67.0	67.0	n/a	two
+HitUpdate.flag1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|257|160|196|221	68.0	68.0	n/a	one
+HitUpdate.flag1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|257|160|196|221	68.0	68.0	n/a	two
+HitUpdate.flag1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|262|275|201|226	50.0	50.0	n/a	one
+HitUpdate.flag1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|262|275|201|226	50.0	50.0	n/a	two
+HitUpdate.flag1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|262|275|201|226	62.0	62.0	n/a	one
+HitUpdate.flag1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|262|275|201|226	62.0	62.0	n/a	two
+HitUpdate.flag1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|257|275|196|221	67.0	67.0	n/a	one
+HitUpdate.flag1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|257|275|196|221	67.0	67.0	n/a	two
+HitUpdate.flag1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|257|275|196|221	68.0	68.0	n/a	one
+HitUpdate.flag1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|257|275|196|221	68.0	68.0	n/a	two
+HitUpdate.flag200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5436|9405|1793|1818	50.0	50.0	n/a	one
+HitUpdate.flag200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5436|9405|1793|1818	50.0	50.0	n/a	two
+HitUpdate.flag200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5436|9405|1793|1818	62.0	62.0	n/a	one
+HitUpdate.flag200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5436|9405|1793|1818	62.0	62.0	n/a	two
+HitUpdate.flag200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5431|9405|1788|1813	67.0	67.0	n/a	one
+HitUpdate.flag200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5431|9405|1788|1813	67.0	67.0	n/a	two
+HitUpdate.flag200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5431|9405|1788|1813	68.0	68.0	n/a	one
+HitUpdate.flag200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5431|9405|1788|1813	68.0	68.0	n/a	two
+HitUpdate.flag200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5436|32405|1793|1818	50.0	50.0	n/a	one
+HitUpdate.flag200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5436|32405|1793|1818	50.0	50.0	n/a	two
+HitUpdate.flag200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5436|32405|1793|1818	62.0	62.0	n/a	one
+HitUpdate.flag200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5436|32405|1793|1818	62.0	62.0	n/a	two
+HitUpdate.flag200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5431|32405|1788|1813	67.0	67.0	n/a	one
+HitUpdate.flag200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5431|32405|1788|1813	67.0	67.0	n/a	two
+HitUpdate.flag200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5431|32405|1788|1813	68.0	68.0	n/a	one
+HitUpdate.flag200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5431|32405|1788|1813	68.0	68.0	n/a	two
+HitUpdate.longSite1none	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	one
+HitUpdate.longSite1none	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	two
+HitUpdate.longSite1none	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	one
+HitUpdate.longSite1none	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	two
+HitUpdate.longSite1none	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	one
+HitUpdate.longSite1none	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	two
+HitUpdate.longSite1none	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	one
+HitUpdate.longSite1none	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	two
+HitUpdate.longSite1own	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	one
+HitUpdate.longSite1own	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	two
+HitUpdate.longSite1own	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	one
+HitUpdate.longSite1own	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	two
+HitUpdate.longSite1own	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	one
+HitUpdate.longSite1own	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	two
+HitUpdate.longSite1own	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	one
+HitUpdate.longSite1own	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	two
+HitUpdate.longSite200none	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	one
+HitUpdate.longSite200none	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	two
+HitUpdate.longSite200none	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	one
+HitUpdate.longSite200none	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	two
+HitUpdate.longSite200none	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	one
+HitUpdate.longSite200none	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	two
+HitUpdate.longSite200none	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	one
+HitUpdate.longSite200none	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	two
+HitUpdate.longSite200own	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	one
+HitUpdate.longSite200own	50.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	50.0	50.0	n/a	two
+HitUpdate.longSite200own	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	one
+HitUpdate.longSite200own	62.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	62.0	62.0	n/a	two
+HitUpdate.longSite200own	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	one
+HitUpdate.longSite200own	67.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	67.0	67.0	n/a	two
+HitUpdate.longSite200own	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	one
+HitUpdate.longSite200own	68.0	istest	true	Fail	System.DmlException: Update failed. First exception on row 0 with id <record-id>; first error: STRING_TOO_LONG, Account Site: data value too large: ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss (max length=80): [Site]	68.0	68.0	n/a	two
+HitUpdate.noChange1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|268|276|131	50.0	50.0	n/a	one
+HitUpdate.noChange1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|268|276|131	50.0	50.0	n/a	two
+HitUpdate.noChange1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|268|276|131	62.0	62.0	n/a	one
+HitUpdate.noChange1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|268|276|131	62.0	62.0	n/a	two
+HitUpdate.noChange1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|263|271|131	67.0	67.0	n/a	one
+HitUpdate.noChange1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|263|271|131	67.0	67.0	n/a	two
+HitUpdate.noChange1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|263|271|131	68.0	68.0	n/a	one
+HitUpdate.noChange1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|263|271|131	68.0	68.0	n/a	two
+HitUpdate.noChange1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|268|276|246	50.0	50.0	n/a	one
+HitUpdate.noChange1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|268|276|246	50.0	50.0	n/a	two
+HitUpdate.noChange1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|268|276|246	62.0	62.0	n/a	one
+HitUpdate.noChange1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|268|276|246	62.0	62.0	n/a	two
+HitUpdate.noChange1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|263|271|246	67.0	67.0	n/a	one
+HitUpdate.noChange1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|263|271|246	67.0	67.0	n/a	two
+HitUpdate.noChange1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|263|271|246	68.0	68.0	n/a	one
+HitUpdate.noChange1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|263|271|246	68.0	68.0	n/a	two
+HitUpdate.noChange200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11412|10624|9376	50.0	50.0	n/a	one
+HitUpdate.noChange200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11412|10624|9376	50.0	50.0	n/a	two
+HitUpdate.noChange200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11412|10624|9376	62.0	62.0	n/a	one
+HitUpdate.noChange200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11412|10624|9376	62.0	62.0	n/a	two
+HitUpdate.noChange200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11407|10619|9376	67.0	67.0	n/a	one
+HitUpdate.noChange200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11407|10619|9376	67.0	67.0	n/a	two
+HitUpdate.noChange200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11407|10619|9376	68.0	68.0	n/a	one
+HitUpdate.noChange200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11407|10619|9376	68.0	68.0	n/a	two
+HitUpdate.noChange200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11412|10624|32376	50.0	50.0	n/a	one
+HitUpdate.noChange200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11412|10624|32376	50.0	50.0	n/a	two
+HitUpdate.noChange200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11412|10624|32376	62.0	62.0	n/a	one
+HitUpdate.noChange200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11412|10624|32376	62.0	62.0	n/a	two
+HitUpdate.noChange200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11407|10619|32376	67.0	67.0	n/a	one
+HitUpdate.noChange200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11407|10619|32376	67.0	67.0	n/a	two
+HitUpdate.noChange200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11407|10619|32376	68.0	68.0	n/a	one
+HitUpdate.noChange200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11407|10619|32376	68.0	68.0	n/a	two
+HitUpdate.number1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|121|266|274|158	50.0	50.0	n/a	one
+HitUpdate.number1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|121|266|274|158	50.0	50.0	n/a	two
+HitUpdate.number1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|121|266|274|158	62.0	62.0	n/a	one
+HitUpdate.number1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|121|266|274|158	62.0	62.0	n/a	two
+HitUpdate.number1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|121|261|269|158	67.0	67.0	n/a	one
+HitUpdate.number1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|121|261|269|158	67.0	67.0	n/a	two
+HitUpdate.number1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|121|261|269|158	68.0	68.0	n/a	one
+HitUpdate.number1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|121|261|269|158	68.0	68.0	n/a	two
+HitUpdate.number1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|236|266|274|273	50.0	50.0	n/a	one
+HitUpdate.number1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|236|266|274|273	50.0	50.0	n/a	two
+HitUpdate.number1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|236|266|274|273	62.0	62.0	n/a	one
+HitUpdate.number1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|236|266|274|273	62.0	62.0	n/a	two
+HitUpdate.number1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|236|261|269|273	67.0	67.0	n/a	one
+HitUpdate.number1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|236|261|269|273	67.0	67.0	n/a	two
+HitUpdate.number1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|236|261|269|273	68.0	68.0	n/a	one
+HitUpdate.number1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|236|261|269|273	68.0	68.0	n/a	two
+HitUpdate.number200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|14341|11410|10622|14378	50.0	50.0	n/a	one
+HitUpdate.number200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|14341|11410|10622|14378	50.0	50.0	n/a	two
+HitUpdate.number200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|14341|11410|10622|14378	62.0	62.0	n/a	one
+HitUpdate.number200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|14341|11410|10622|14378	62.0	62.0	n/a	two
+HitUpdate.number200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|14341|11405|10617|14378	67.0	67.0	n/a	one
+HitUpdate.number200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|14341|11405|10617|14378	67.0	67.0	n/a	two
+HitUpdate.number200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|14341|11405|10617|14378	68.0	68.0	n/a	one
+HitUpdate.number200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|14341|11405|10617|14378	68.0	68.0	n/a	two
+HitUpdate.number200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|37341|11410|10622|37378	50.0	50.0	n/a	one
+HitUpdate.number200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|37341|11410|10622|37378	50.0	50.0	n/a	two
+HitUpdate.number200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|37341|11410|10622|37378	62.0	62.0	n/a	one
+HitUpdate.number200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|37341|11410|10622|37378	62.0	62.0	n/a	two
+HitUpdate.number200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|37341|11405|10617|37378	67.0	67.0	n/a	one
+HitUpdate.number200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|37341|11405|10617|37378	67.0	67.0	n/a	two
+HitUpdate.number200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|37341|11405|10617|37378	68.0	68.0	n/a	one
+HitUpdate.number200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|37341|11405|10617|37378	68.0	68.0	n/a	two
+HitUpdate.shortSite1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|111|269|277|148	50.0	50.0	n/a	one
+HitUpdate.shortSite1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|111|269|277|148	50.0	50.0	n/a	two
+HitUpdate.shortSite1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|111|269|277|148	62.0	62.0	n/a	one
+HitUpdate.shortSite1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|111|269|277|148	62.0	62.0	n/a	two
+HitUpdate.shortSite1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|111|264|272|148	67.0	67.0	n/a	one
+HitUpdate.shortSite1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|111|264|272|148	67.0	67.0	n/a	two
+HitUpdate.shortSite1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|111|264|272|148	68.0	68.0	n/a	one
+HitUpdate.shortSite1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|111|264|272|148	68.0	68.0	n/a	two
+HitUpdate.shortSite1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|226|269|277|263	50.0	50.0	n/a	one
+HitUpdate.shortSite1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|226|269|277|263	50.0	50.0	n/a	two
+HitUpdate.shortSite1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|226|269|277|263	62.0	62.0	n/a	one
+HitUpdate.shortSite1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|226|269|277|263	62.0	62.0	n/a	two
+HitUpdate.shortSite1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|226|264|272|263	67.0	67.0	n/a	one
+HitUpdate.shortSite1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|226|264|272|263	67.0	67.0	n/a	two
+HitUpdate.shortSite1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|226|264|272|263	68.0	68.0	n/a	one
+HitUpdate.shortSite1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|226|264|272|263	68.0	68.0	n/a	two
+HitUpdate.shortSite200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|11744|11413|10625|11781	50.0	50.0	n/a	one
+HitUpdate.shortSite200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|11744|11413|10625|11781	50.0	50.0	n/a	two
+HitUpdate.shortSite200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|11744|11413|10625|11781	62.0	62.0	n/a	one
+HitUpdate.shortSite200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|11744|11413|10625|11781	62.0	62.0	n/a	two
+HitUpdate.shortSite200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|11744|11408|10620|11781	67.0	67.0	n/a	one
+HitUpdate.shortSite200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|11744|11408|10620|11781	67.0	67.0	n/a	two
+HitUpdate.shortSite200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|11744|11408|10620|11781	68.0	68.0	n/a	one
+HitUpdate.shortSite200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|11744|11408|10620|11781	68.0	68.0	n/a	two
+HitUpdate.shortSite200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|34744|11413|10625|34781	50.0	50.0	n/a	one
+HitUpdate.shortSite200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|34744|11413|10625|34781	50.0	50.0	n/a	two
+HitUpdate.shortSite200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|34744|11413|10625|34781	62.0	62.0	n/a	one
+HitUpdate.shortSite200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|34744|11413|10625|34781	62.0	62.0	n/a	two
+HitUpdate.shortSite200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|34744|11408|10620|34781	67.0	67.0	n/a	one
+HitUpdate.shortSite200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|34744|11408|10620|34781	67.0	67.0	n/a	two
+HitUpdate.shortSite200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|34744|11408|10620|34781	68.0	68.0	n/a	one
+HitUpdate.shortSite200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|34744|11408|10620|34781	68.0	68.0	n/a	two
+HitUpdate.toNull1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|104|266|274|141	50.0	50.0	n/a	one
+HitUpdate.toNull1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|104|266|274|141	50.0	50.0	n/a	two
+HitUpdate.toNull1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|104|266|274|141	62.0	62.0	n/a	one
+HitUpdate.toNull1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|104|266|274|141	62.0	62.0	n/a	two
+HitUpdate.toNull1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|104|261|269|141	67.0	67.0	n/a	one
+HitUpdate.toNull1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|104|261|269|141	67.0	67.0	n/a	two
+HitUpdate.toNull1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|104|261|269|141	68.0	68.0	n/a	one
+HitUpdate.toNull1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|104|261|269|141	68.0	68.0	n/a	two
+HitUpdate.toNull1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|219|266|274|256	50.0	50.0	n/a	one
+HitUpdate.toNull1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|219|266|274|256	50.0	50.0	n/a	two
+HitUpdate.toNull1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|219|266|274|256	62.0	62.0	n/a	one
+HitUpdate.toNull1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|219|266|274|256	62.0	62.0	n/a	two
+HitUpdate.toNull1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|219|261|269|256	67.0	67.0	n/a	one
+HitUpdate.toNull1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|219|261|269|256	67.0	67.0	n/a	two
+HitUpdate.toNull1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|219|261|269|256	68.0	68.0	n/a	one
+HitUpdate.toNull1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|219|261|269|256	68.0	68.0	n/a	two
+HitUpdate.toNull200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10941|11410|10622|10978	50.0	50.0	n/a	one
+HitUpdate.toNull200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10941|11410|10622|10978	50.0	50.0	n/a	two
+HitUpdate.toNull200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10941|11410|10622|10978	62.0	62.0	n/a	one
+HitUpdate.toNull200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10941|11410|10622|10978	62.0	62.0	n/a	two
+HitUpdate.toNull200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10941|11405|10617|10978	67.0	67.0	n/a	one
+HitUpdate.toNull200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10941|11405|10617|10978	67.0	67.0	n/a	two
+HitUpdate.toNull200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10941|11405|10617|10978	68.0	68.0	n/a	one
+HitUpdate.toNull200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|10941|11405|10617|10978	68.0	68.0	n/a	two
+HitUpdate.toNull200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33941|11410|10622|33978	50.0	50.0	n/a	one
+HitUpdate.toNull200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33941|11410|10622|33978	50.0	50.0	n/a	two
+HitUpdate.toNull200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33941|11410|10622|33978	62.0	62.0	n/a	one
+HitUpdate.toNull200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33941|11410|10622|33978	62.0	62.0	n/a	two
+HitUpdate.toNull200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33941|11405|10617|33978	67.0	67.0	n/a	one
+HitUpdate.toNull200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33941|11405|10617|33978	67.0	67.0	n/a	two
+HitUpdate.toNull200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33941|11405|10617|33978	68.0	68.0	n/a	one
+HitUpdate.toNull200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|33941|11405|10617|33978	68.0	68.0	n/a	two
+HitViews.controlfirstRowinsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlfirstRowinsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlfirstRowinsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlfirstRowinsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlfirstRowinsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlfirstRowinsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlfirstRowinsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlfirstRowinsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlfirstRowupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlfirstRowupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlfirstRowupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlfirstRowupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlfirstRowupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlfirstRowupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlfirstRowupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlfirstRowupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlhandlerinsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlhandlerinsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlhandlerinsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlhandlerinsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlhandlerinsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlhandlerinsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlhandlerinsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlhandlerinsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlhandlerupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlhandlerupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlhandlerupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlhandlerupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlhandlerupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlhandlerupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlhandlerupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlhandlerupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlmineinsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlmineinsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlmineinsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlmineinsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlmineinsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlmineinsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlmineinsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlmineinsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlmineupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlmineupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlmineupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlmineupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlmineupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlmineupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlmineupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlmineupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlnothinginsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlnothinginsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlnothinginsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlnothinginsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlnothinginsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlnothinginsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlnothinginsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlnothinginsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlnothingupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlnothingupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlnothingupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlnothingupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlnothingupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlnothingupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlnothingupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlnothingupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controloldMapinsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controloldMapinsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controloldMapinsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controloldMapinsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controloldMapinsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controloldMapinsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controloldMapinsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controloldMapinsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controloldMapupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controloldMapupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controloldMapupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controloldMapupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controloldMapupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controloldMapupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controloldMapupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controloldMapupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlretaininsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlretaininsert1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlretaininsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlretaininsert1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlretaininsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlretaininsert1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlretaininsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlretaininsert1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.controlretainupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	one
+HitViews.controlretainupdate1none	50.0	istest	true	Pass		50.0	50.0	n/a	two
+HitViews.controlretainupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	one
+HitViews.controlretainupdate1none	62.0	istest	true	Pass		62.0	62.0	n/a	two
+HitViews.controlretainupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	one
+HitViews.controlretainupdate1none	67.0	istest	true	Pass		67.0	67.0	n/a	two
+HitViews.controlretainupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	one
+HitViews.controlretainupdate1none	68.0	istest	true	Pass		68.0	68.0	n/a	two
+HitViews.firstRowinsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|70|193|257|155|205|213	50.0	50.0	n/a	one
+HitViews.firstRowinsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|70|193|257|155|205|213	50.0	50.0	n/a	two
+HitViews.firstRowinsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|70|193|257|155|205|213	62.0	62.0	n/a	one
+HitViews.firstRowinsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|70|193|257|155|205|213	62.0	62.0	n/a	two
+HitViews.firstRowinsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|70|188|252|155|200|208	67.0	67.0	n/a	one
+HitViews.firstRowinsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|70|188|252|155|200|208	67.0	67.0	n/a	two
+HitViews.firstRowinsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|70|188|252|155|200|208	68.0	68.0	n/a	one
+HitViews.firstRowinsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|70|188|252|155|200|208	68.0	68.0	n/a	two
+HitViews.firstRowinsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|185|193|257|270|205|213	50.0	50.0	n/a	one
+HitViews.firstRowinsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|185|193|257|270|205|213	50.0	50.0	n/a	two
+HitViews.firstRowinsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|185|193|257|270|205|213	62.0	62.0	n/a	one
+HitViews.firstRowinsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|185|193|257|270|205|213	62.0	62.0	n/a	two
+HitViews.firstRowinsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|185|188|252|270|200|208	67.0	67.0	n/a	one
+HitViews.firstRowinsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|185|188|252|270|200|208	67.0	67.0	n/a	two
+HitViews.firstRowinsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|185|188|252|270|200|208	68.0	68.0	n/a	one
+HitViews.firstRowinsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|185|188|252|270|200|208	68.0	68.0	n/a	two
+HitViews.firstRowinsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4539|1785|5431|9400|1797|1805	50.0	50.0	n/a	one
+HitViews.firstRowinsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4539|1785|5431|9400|1797|1805	50.0	50.0	n/a	two
+HitViews.firstRowinsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4539|1785|5431|9400|1797|1805	62.0	62.0	n/a	one
+HitViews.firstRowinsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4539|1785|5431|9400|1797|1805	62.0	62.0	n/a	two
+HitViews.firstRowinsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4539|1780|5426|9400|1792|1800	67.0	67.0	n/a	one
+HitViews.firstRowinsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4539|1780|5426|9400|1792|1800	67.0	67.0	n/a	two
+HitViews.firstRowinsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4539|1780|5426|9400|1792|1800	68.0	68.0	n/a	one
+HitViews.firstRowinsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4539|1780|5426|9400|1792|1800	68.0	68.0	n/a	two
+HitViews.firstRowinsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27539|1785|5431|32400|1797|1805	50.0	50.0	n/a	one
+HitViews.firstRowinsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27539|1785|5431|32400|1797|1805	50.0	50.0	n/a	two
+HitViews.firstRowinsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27539|1785|5431|32400|1797|1805	62.0	62.0	n/a	one
+HitViews.firstRowinsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27539|1785|5431|32400|1797|1805	62.0	62.0	n/a	two
+HitViews.firstRowinsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27539|1780|5426|32400|1792|1800	67.0	67.0	n/a	one
+HitViews.firstRowinsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27539|1780|5426|32400|1792|1800	67.0	67.0	n/a	two
+HitViews.firstRowinsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27539|1780|5426|32400|1792|1800	68.0	68.0	n/a	one
+HitViews.firstRowinsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27539|1780|5426|32400|1792|1800	68.0	68.0	n/a	two
+HitViews.firstRowupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|268|300|155|280|288	50.0	50.0	n/a	one
+HitViews.firstRowupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|268|300|155|280|288	50.0	50.0	n/a	two
+HitViews.firstRowupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|268|300|155|280|288	62.0	62.0	n/a	one
+HitViews.firstRowupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|268|300|155|280|288	62.0	62.0	n/a	two
+HitViews.firstRowupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|263|295|155|275|283	67.0	67.0	n/a	one
+HitViews.firstRowupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|263|295|155|275|283	67.0	67.0	n/a	two
+HitViews.firstRowupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|263|295|155|275|283	68.0	68.0	n/a	one
+HitViews.firstRowupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|94|263|295|155|275|283	68.0	68.0	n/a	two
+HitViews.firstRowupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|268|300|270|280|288	50.0	50.0	n/a	one
+HitViews.firstRowupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|268|300|270|280|288	50.0	50.0	n/a	two
+HitViews.firstRowupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|268|300|270|280|288	62.0	62.0	n/a	one
+HitViews.firstRowupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|268|300|270|280|288	62.0	62.0	n/a	two
+HitViews.firstRowupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|263|295|270|275|283	67.0	67.0	n/a	one
+HitViews.firstRowupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|263|295|270|275|283	67.0	67.0	n/a	two
+HitViews.firstRowupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|263|295|270|275|283	68.0	68.0	n/a	one
+HitViews.firstRowupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|209|263|295|270|275|283	68.0	68.0	n/a	two
+HitViews.firstRowupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11412|10648|9400|11424|11432	50.0	50.0	n/a	one
+HitViews.firstRowupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11412|10648|9400|11424|11432	50.0	50.0	n/a	two
+HitViews.firstRowupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11412|10648|9400|11424|11432	62.0	62.0	n/a	one
+HitViews.firstRowupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11412|10648|9400|11424|11432	62.0	62.0	n/a	two
+HitViews.firstRowupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11407|10643|9400|11419|11427	67.0	67.0	n/a	one
+HitViews.firstRowupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11407|10643|9400|11419|11427	67.0	67.0	n/a	two
+HitViews.firstRowupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11407|10643|9400|11419|11427	68.0	68.0	n/a	one
+HitViews.firstRowupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9339|11407|10643|9400|11419|11427	68.0	68.0	n/a	two
+HitViews.firstRowupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11412|10648|32400|11424|11432	50.0	50.0	n/a	one
+HitViews.firstRowupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11412|10648|32400|11424|11432	50.0	50.0	n/a	two
+HitViews.firstRowupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11412|10648|32400|11424|11432	62.0	62.0	n/a	one
+HitViews.firstRowupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11412|10648|32400|11424|11432	62.0	62.0	n/a	two
+HitViews.firstRowupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11407|10643|32400|11419|11427	67.0	67.0	n/a	one
+HitViews.firstRowupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11407|10643|32400|11419|11427	67.0	67.0	n/a	two
+HitViews.firstRowupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11407|10643|32400|11419|11427	68.0	68.0	n/a	one
+HitViews.firstRowupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32339|11407|10643|32400|11419|11427	68.0	68.0	n/a	two
+HitViews.handlerinsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|264|162|204|220|entry=212	50.0	50.0	n/a	one
+HitViews.handlerinsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|264|162|204|220|entry=212	50.0	50.0	n/a	two
+HitViews.handlerinsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|264|162|204|220|entry=212	62.0	62.0	n/a	one
+HitViews.handlerinsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|264|162|204|220|entry=212	62.0	62.0	n/a	two
+HitViews.handlerinsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|259|162|199|215|entry=212	67.0	67.0	n/a	one
+HitViews.handlerinsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|259|162|199|215|entry=212	67.0	67.0	n/a	two
+HitViews.handlerinsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|259|162|199|215|entry=212	68.0	68.0	n/a	one
+HitViews.handlerinsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|259|162|199|215|entry=212	68.0	68.0	n/a	two
+HitViews.handlerinsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|264|277|204|220|entry=212	50.0	50.0	n/a	one
+HitViews.handlerinsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|264|277|204|220|entry=212	50.0	50.0	n/a	two
+HitViews.handlerinsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|264|277|204|220|entry=212	62.0	62.0	n/a	one
+HitViews.handlerinsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|264|277|204|220|entry=212	62.0	62.0	n/a	two
+HitViews.handlerinsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|259|277|199|215|entry=212	67.0	67.0	n/a	one
+HitViews.handlerinsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|259|277|199|215|entry=212	67.0	67.0	n/a	two
+HitViews.handlerinsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|259|277|199|215|entry=212	68.0	68.0	n/a	one
+HitViews.handlerinsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|259|277|199|215|entry=212	68.0	68.0	n/a	two
+HitViews.handlerinsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5438|9407|1796|1812|entry=1804	50.0	50.0	n/a	one
+HitViews.handlerinsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5438|9407|1796|1812|entry=1804	50.0	50.0	n/a	two
+HitViews.handlerinsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5438|9407|1796|1812|entry=1804	62.0	62.0	n/a	one
+HitViews.handlerinsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5438|9407|1796|1812|entry=1804	62.0	62.0	n/a	two
+HitViews.handlerinsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5433|9407|1791|1807|entry=1804	67.0	67.0	n/a	one
+HitViews.handlerinsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5433|9407|1791|1807|entry=1804	67.0	67.0	n/a	two
+HitViews.handlerinsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5433|9407|1791|1807|entry=1804	68.0	68.0	n/a	one
+HitViews.handlerinsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5433|9407|1791|1807|entry=1804	68.0	68.0	n/a	two
+HitViews.handlerinsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5438|32407|1796|1812|entry=1804	50.0	50.0	n/a	one
+HitViews.handlerinsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5438|32407|1796|1812|entry=1804	50.0	50.0	n/a	two
+HitViews.handlerinsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5438|32407|1796|1812|entry=1804	62.0	62.0	n/a	one
+HitViews.handlerinsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5438|32407|1796|1812|entry=1804	62.0	62.0	n/a	two
+HitViews.handlerinsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5433|32407|1791|1807|entry=1804	67.0	67.0	n/a	one
+HitViews.handlerinsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5433|32407|1791|1807|entry=1804	67.0	67.0	n/a	two
+HitViews.handlerinsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5433|32407|1791|1807|entry=1804	68.0	68.0	n/a	one
+HitViews.handlerinsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5433|32407|1791|1807|entry=1804	68.0	68.0	n/a	two
+HitViews.handlerupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|307|162|279|295|entry=287	50.0	50.0	n/a	one
+HitViews.handlerupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|307|162|279|295|entry=287	50.0	50.0	n/a	two
+HitViews.handlerupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|307|162|279|295|entry=287	62.0	62.0	n/a	one
+HitViews.handlerupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|307|162|279|295|entry=287	62.0	62.0	n/a	two
+HitViews.handlerupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|302|162|274|290|entry=287	67.0	67.0	n/a	one
+HitViews.handlerupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|302|162|274|290|entry=287	67.0	67.0	n/a	two
+HitViews.handlerupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|302|162|274|290|entry=287	68.0	68.0	n/a	one
+HitViews.handlerupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|302|162|274|290|entry=287	68.0	68.0	n/a	two
+HitViews.handlerupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|307|277|279|295|entry=287	50.0	50.0	n/a	one
+HitViews.handlerupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|307|277|279|295|entry=287	50.0	50.0	n/a	two
+HitViews.handlerupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|307|277|279|295|entry=287	62.0	62.0	n/a	one
+HitViews.handlerupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|307|277|279|295|entry=287	62.0	62.0	n/a	two
+HitViews.handlerupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|302|277|274|290|entry=287	67.0	67.0	n/a	one
+HitViews.handlerupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|302|277|274|290|entry=287	67.0	67.0	n/a	two
+HitViews.handlerupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|302|277|274|290|entry=287	68.0	68.0	n/a	one
+HitViews.handlerupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|302|277|274|290|entry=287	68.0	68.0	n/a	two
+HitViews.handlerupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10655|9407|11423|11439|entry=11431	50.0	50.0	n/a	one
+HitViews.handlerupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10655|9407|11423|11439|entry=11431	50.0	50.0	n/a	two
+HitViews.handlerupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10655|9407|11423|11439|entry=11431	62.0	62.0	n/a	one
+HitViews.handlerupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10655|9407|11423|11439|entry=11431	62.0	62.0	n/a	two
+HitViews.handlerupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10650|9407|11418|11434|entry=11431	67.0	67.0	n/a	one
+HitViews.handlerupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10650|9407|11418|11434|entry=11431	67.0	67.0	n/a	two
+HitViews.handlerupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10650|9407|11418|11434|entry=11431	68.0	68.0	n/a	one
+HitViews.handlerupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10650|9407|11418|11434|entry=11431	68.0	68.0	n/a	two
+HitViews.handlerupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10655|32407|11423|11439|entry=11431	50.0	50.0	n/a	one
+HitViews.handlerupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10655|32407|11423|11439|entry=11431	50.0	50.0	n/a	two
+HitViews.handlerupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10655|32407|11423|11439|entry=11431	62.0	62.0	n/a	one
+HitViews.handlerupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10655|32407|11423|11439|entry=11431	62.0	62.0	n/a	two
+HitViews.handlerupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10650|32407|11418|11434|entry=11431	67.0	67.0	n/a	one
+HitViews.handlerupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10650|32407|11418|11434|entry=11431	67.0	67.0	n/a	two
+HitViews.handlerupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10650|32407|11418|11434|entry=11431	68.0	68.0	n/a	one
+HitViews.handlerupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10650|32407|11418|11434|entry=11431	68.0	68.0	n/a	two
+HitViews.mineinsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|253|151|201|209	50.0	50.0	n/a	one
+HitViews.mineinsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|253|151|201|209	50.0	50.0	n/a	two
+HitViews.mineinsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|253|151|201|209	62.0	62.0	n/a	one
+HitViews.mineinsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|189|253|151|201|209	62.0	62.0	n/a	two
+HitViews.mineinsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|248|151|196|204	67.0	67.0	n/a	one
+HitViews.mineinsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|248|151|196|204	67.0	67.0	n/a	two
+HitViews.mineinsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|248|151|196|204	68.0	68.0	n/a	one
+HitViews.mineinsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|66|184|248|151|196|204	68.0	68.0	n/a	two
+HitViews.mineinsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|253|266|201|209	50.0	50.0	n/a	one
+HitViews.mineinsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|253|266|201|209	50.0	50.0	n/a	two
+HitViews.mineinsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|253|266|201|209	62.0	62.0	n/a	one
+HitViews.mineinsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|189|253|266|201|209	62.0	62.0	n/a	two
+HitViews.mineinsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|248|266|196|204	67.0	67.0	n/a	one
+HitViews.mineinsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|248|266|196|204	67.0	67.0	n/a	two
+HitViews.mineinsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|248|266|196|204	68.0	68.0	n/a	one
+HitViews.mineinsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|181|184|248|266|196|204	68.0	68.0	n/a	two
+HitViews.mineinsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5427|9396|1793|1801	50.0	50.0	n/a	one
+HitViews.mineinsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5427|9396|1793|1801	50.0	50.0	n/a	two
+HitViews.mineinsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5427|9396|1793|1801	62.0	62.0	n/a	one
+HitViews.mineinsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1781|5427|9396|1793|1801	62.0	62.0	n/a	two
+HitViews.mineinsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5422|9396|1788|1796	67.0	67.0	n/a	one
+HitViews.mineinsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5422|9396|1788|1796	67.0	67.0	n/a	two
+HitViews.mineinsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5422|9396|1788|1796	68.0	68.0	n/a	one
+HitViews.mineinsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4535|1776|5422|9396|1788|1796	68.0	68.0	n/a	two
+HitViews.mineinsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5427|32396|1793|1801	50.0	50.0	n/a	one
+HitViews.mineinsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5427|32396|1793|1801	50.0	50.0	n/a	two
+HitViews.mineinsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5427|32396|1793|1801	62.0	62.0	n/a	one
+HitViews.mineinsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1781|5427|32396|1793|1801	62.0	62.0	n/a	two
+HitViews.mineinsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5422|32396|1788|1796	67.0	67.0	n/a	one
+HitViews.mineinsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5422|32396|1788|1796	67.0	67.0	n/a	two
+HitViews.mineinsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5422|32396|1788|1796	68.0	68.0	n/a	one
+HitViews.mineinsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27535|1776|5422|32396|1788|1796	68.0	68.0	n/a	two
+HitViews.mineupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|90|264|296|151|276|284	50.0	50.0	n/a	one
+HitViews.mineupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|90|264|296|151|276|284	50.0	50.0	n/a	two
+HitViews.mineupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|90|264|296|151|276|284	62.0	62.0	n/a	one
+HitViews.mineupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|90|264|296|151|276|284	62.0	62.0	n/a	two
+HitViews.mineupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|90|259|291|151|271|279	67.0	67.0	n/a	one
+HitViews.mineupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|90|259|291|151|271|279	67.0	67.0	n/a	two
+HitViews.mineupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|90|259|291|151|271|279	68.0	68.0	n/a	one
+HitViews.mineupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|90|259|291|151|271|279	68.0	68.0	n/a	two
+HitViews.mineupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|205|264|296|266|276|284	50.0	50.0	n/a	one
+HitViews.mineupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|205|264|296|266|276|284	50.0	50.0	n/a	two
+HitViews.mineupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|205|264|296|266|276|284	62.0	62.0	n/a	one
+HitViews.mineupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|205|264|296|266|276|284	62.0	62.0	n/a	two
+HitViews.mineupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|205|259|291|266|271|279	67.0	67.0	n/a	one
+HitViews.mineupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|205|259|291|266|271|279	67.0	67.0	n/a	two
+HitViews.mineupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|205|259|291|266|271|279	68.0	68.0	n/a	one
+HitViews.mineupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|205|259|291|266|271|279	68.0	68.0	n/a	two
+HitViews.mineupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9335|11408|10644|9396|11420|11428	50.0	50.0	n/a	one
+HitViews.mineupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9335|11408|10644|9396|11420|11428	50.0	50.0	n/a	two
+HitViews.mineupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9335|11408|10644|9396|11420|11428	62.0	62.0	n/a	one
+HitViews.mineupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9335|11408|10644|9396|11420|11428	62.0	62.0	n/a	two
+HitViews.mineupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9335|11403|10639|9396|11415|11423	67.0	67.0	n/a	one
+HitViews.mineupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9335|11403|10639|9396|11415|11423	67.0	67.0	n/a	two
+HitViews.mineupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9335|11403|10639|9396|11415|11423	68.0	68.0	n/a	one
+HitViews.mineupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9335|11403|10639|9396|11415|11423	68.0	68.0	n/a	two
+HitViews.mineupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32335|11408|10644|32396|11420|11428	50.0	50.0	n/a	one
+HitViews.mineupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32335|11408|10644|32396|11420|11428	50.0	50.0	n/a	two
+HitViews.mineupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32335|11408|10644|32396|11420|11428	62.0	62.0	n/a	one
+HitViews.mineupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32335|11408|10644|32396|11420|11428	62.0	62.0	n/a	two
+HitViews.mineupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32335|11403|10639|32396|11415|11423	67.0	67.0	n/a	one
+HitViews.mineupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32335|11403|10639|32396|11415|11423	67.0	67.0	n/a	two
+HitViews.mineupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32335|11403|10639|32396|11415|11423	68.0	68.0	n/a	one
+HitViews.mineupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32335|11403|10639|32396|11415|11423	68.0	68.0	n/a	two
+HitViews.nothinginsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|256|154|204|212	50.0	50.0	n/a	one
+HitViews.nothinginsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|256|154|204|212	50.0	50.0	n/a	two
+HitViews.nothinginsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|256|154|204|212	62.0	62.0	n/a	one
+HitViews.nothinginsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|192|256|154|204|212	62.0	62.0	n/a	two
+HitViews.nothinginsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|251|154|199|207	67.0	67.0	n/a	one
+HitViews.nothinginsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|251|154|199|207	67.0	67.0	n/a	two
+HitViews.nothinginsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|251|154|199|207	68.0	68.0	n/a	one
+HitViews.nothinginsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|69|187|251|154|199|207	68.0	68.0	n/a	two
+HitViews.nothinginsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|256|269|204|212	50.0	50.0	n/a	one
+HitViews.nothinginsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|256|269|204|212	50.0	50.0	n/a	two
+HitViews.nothinginsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|256|269|204|212	62.0	62.0	n/a	one
+HitViews.nothinginsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|192|256|269|204|212	62.0	62.0	n/a	two
+HitViews.nothinginsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|251|269|199|207	67.0	67.0	n/a	one
+HitViews.nothinginsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|251|269|199|207	67.0	67.0	n/a	two
+HitViews.nothinginsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|251|269|199|207	68.0	68.0	n/a	one
+HitViews.nothinginsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|184|187|251|269|199|207	68.0	68.0	n/a	two
+HitViews.nothinginsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5430|9399|1796|1804	50.0	50.0	n/a	one
+HitViews.nothinginsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5430|9399|1796|1804	50.0	50.0	n/a	two
+HitViews.nothinginsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5430|9399|1796|1804	62.0	62.0	n/a	one
+HitViews.nothinginsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1784|5430|9399|1796|1804	62.0	62.0	n/a	two
+HitViews.nothinginsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5425|9399|1791|1799	67.0	67.0	n/a	one
+HitViews.nothinginsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5425|9399|1791|1799	67.0	67.0	n/a	two
+HitViews.nothinginsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5425|9399|1791|1799	68.0	68.0	n/a	one
+HitViews.nothinginsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4538|1779|5425|9399|1791|1799	68.0	68.0	n/a	two
+HitViews.nothinginsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5430|32399|1796|1804	50.0	50.0	n/a	one
+HitViews.nothinginsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5430|32399|1796|1804	50.0	50.0	n/a	two
+HitViews.nothinginsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5430|32399|1796|1804	62.0	62.0	n/a	one
+HitViews.nothinginsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1784|5430|32399|1796|1804	62.0	62.0	n/a	two
+HitViews.nothinginsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5425|32399|1791|1799	67.0	67.0	n/a	one
+HitViews.nothinginsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5425|32399|1791|1799	67.0	67.0	n/a	two
+HitViews.nothinginsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5425|32399|1791|1799	68.0	68.0	n/a	one
+HitViews.nothinginsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27538|1779|5425|32399|1791|1799	68.0	68.0	n/a	two
+HitViews.nothingupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|299|154|279|287	50.0	50.0	n/a	one
+HitViews.nothingupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|299|154|279|287	50.0	50.0	n/a	two
+HitViews.nothingupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|299|154|279|287	62.0	62.0	n/a	one
+HitViews.nothingupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|267|299|154|279|287	62.0	62.0	n/a	two
+HitViews.nothingupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|294|154|274|282	67.0	67.0	n/a	one
+HitViews.nothingupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|294|154|274|282	67.0	67.0	n/a	two
+HitViews.nothingupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|294|154|274|282	68.0	68.0	n/a	one
+HitViews.nothingupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|93|262|294|154|274|282	68.0	68.0	n/a	two
+HitViews.nothingupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|299|269|279|287	50.0	50.0	n/a	one
+HitViews.nothingupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|299|269|279|287	50.0	50.0	n/a	two
+HitViews.nothingupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|299|269|279|287	62.0	62.0	n/a	one
+HitViews.nothingupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|267|299|269|279|287	62.0	62.0	n/a	two
+HitViews.nothingupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|294|269|274|282	67.0	67.0	n/a	one
+HitViews.nothingupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|294|269|274|282	67.0	67.0	n/a	two
+HitViews.nothingupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|294|269|274|282	68.0	68.0	n/a	one
+HitViews.nothingupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|208|262|294|269|274|282	68.0	68.0	n/a	two
+HitViews.nothingupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10647|9399|11423|11431	50.0	50.0	n/a	one
+HitViews.nothingupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10647|9399|11423|11431	50.0	50.0	n/a	two
+HitViews.nothingupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10647|9399|11423|11431	62.0	62.0	n/a	one
+HitViews.nothingupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11411|10647|9399|11423|11431	62.0	62.0	n/a	two
+HitViews.nothingupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10642|9399|11418|11426	67.0	67.0	n/a	one
+HitViews.nothingupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10642|9399|11418|11426	67.0	67.0	n/a	two
+HitViews.nothingupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10642|9399|11418|11426	68.0	68.0	n/a	one
+HitViews.nothingupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9338|11406|10642|9399|11418|11426	68.0	68.0	n/a	two
+HitViews.nothingupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10647|32399|11423|11431	50.0	50.0	n/a	one
+HitViews.nothingupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10647|32399|11423|11431	50.0	50.0	n/a	two
+HitViews.nothingupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10647|32399|11423|11431	62.0	62.0	n/a	one
+HitViews.nothingupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11411|10647|32399|11423|11431	62.0	62.0	n/a	two
+HitViews.nothingupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10642|32399|11418|11426	67.0	67.0	n/a	one
+HitViews.nothingupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10642|32399|11418|11426	67.0	67.0	n/a	two
+HitViews.nothingupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10642|32399|11418|11426	68.0	68.0	n/a	one
+HitViews.nothingupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32338|11406|10642|32399|11418|11426	68.0	68.0	n/a	two
+HitViews.oldMapinsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|255|153|203|211	50.0	50.0	n/a	one
+HitViews.oldMapinsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|255|153|203|211	50.0	50.0	n/a	two
+HitViews.oldMapinsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|255|153|203|211	62.0	62.0	n/a	one
+HitViews.oldMapinsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|255|153|203|211	62.0	62.0	n/a	two
+HitViews.oldMapinsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|250|153|198|206	67.0	67.0	n/a	one
+HitViews.oldMapinsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|250|153|198|206	67.0	67.0	n/a	two
+HitViews.oldMapinsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|250|153|198|206	68.0	68.0	n/a	one
+HitViews.oldMapinsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|250|153|198|206	68.0	68.0	n/a	two
+HitViews.oldMapinsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|255|268|203|211	50.0	50.0	n/a	one
+HitViews.oldMapinsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|255|268|203|211	50.0	50.0	n/a	two
+HitViews.oldMapinsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|255|268|203|211	62.0	62.0	n/a	one
+HitViews.oldMapinsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|255|268|203|211	62.0	62.0	n/a	two
+HitViews.oldMapinsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|250|268|198|206	67.0	67.0	n/a	one
+HitViews.oldMapinsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|250|268|198|206	67.0	67.0	n/a	two
+HitViews.oldMapinsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|250|268|198|206	68.0	68.0	n/a	one
+HitViews.oldMapinsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|250|268|198|206	68.0	68.0	n/a	two
+HitViews.oldMapinsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|5429|9398|1795|1803	50.0	50.0	n/a	one
+HitViews.oldMapinsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|5429|9398|1795|1803	50.0	50.0	n/a	two
+HitViews.oldMapinsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|5429|9398|1795|1803	62.0	62.0	n/a	one
+HitViews.oldMapinsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|5429|9398|1795|1803	62.0	62.0	n/a	two
+HitViews.oldMapinsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|5424|9398|1790|1798	67.0	67.0	n/a	one
+HitViews.oldMapinsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|5424|9398|1790|1798	67.0	67.0	n/a	two
+HitViews.oldMapinsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|5424|9398|1790|1798	68.0	68.0	n/a	one
+HitViews.oldMapinsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|5424|9398|1790|1798	68.0	68.0	n/a	two
+HitViews.oldMapinsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|5429|32398|1795|1803	50.0	50.0	n/a	one
+HitViews.oldMapinsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|5429|32398|1795|1803	50.0	50.0	n/a	two
+HitViews.oldMapinsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|5429|32398|1795|1803	62.0	62.0	n/a	one
+HitViews.oldMapinsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|5429|32398|1795|1803	62.0	62.0	n/a	two
+HitViews.oldMapinsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|5424|32398|1790|1798	67.0	67.0	n/a	one
+HitViews.oldMapinsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|5424|32398|1790|1798	67.0	67.0	n/a	two
+HitViews.oldMapinsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|5424|32398|1790|1798	68.0	68.0	n/a	one
+HitViews.oldMapinsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|5424|32398|1790|1798	68.0	68.0	n/a	two
+HitViews.oldMapupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|266|298|153|278|286	50.0	50.0	n/a	one
+HitViews.oldMapupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|266|298|153|278|286	50.0	50.0	n/a	two
+HitViews.oldMapupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|266|298|153|278|286	62.0	62.0	n/a	one
+HitViews.oldMapupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|266|298|153|278|286	62.0	62.0	n/a	two
+HitViews.oldMapupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|261|293|153|273|281	67.0	67.0	n/a	one
+HitViews.oldMapupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|261|293|153|273|281	67.0	67.0	n/a	two
+HitViews.oldMapupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|261|293|153|273|281	68.0	68.0	n/a	one
+HitViews.oldMapupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|261|293|153|273|281	68.0	68.0	n/a	two
+HitViews.oldMapupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|266|298|268|278|286	50.0	50.0	n/a	one
+HitViews.oldMapupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|266|298|268|278|286	50.0	50.0	n/a	two
+HitViews.oldMapupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|266|298|268|278|286	62.0	62.0	n/a	one
+HitViews.oldMapupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|266|298|268|278|286	62.0	62.0	n/a	two
+HitViews.oldMapupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|261|293|268|273|281	67.0	67.0	n/a	one
+HitViews.oldMapupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|261|293|268|273|281	67.0	67.0	n/a	two
+HitViews.oldMapupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|261|293|268|273|281	68.0	68.0	n/a	one
+HitViews.oldMapupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|261|293|268|273|281	68.0	68.0	n/a	two
+HitViews.oldMapupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11410|10646|9398|11422|11430	50.0	50.0	n/a	one
+HitViews.oldMapupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11410|10646|9398|11422|11430	50.0	50.0	n/a	two
+HitViews.oldMapupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11410|10646|9398|11422|11430	62.0	62.0	n/a	one
+HitViews.oldMapupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11410|10646|9398|11422|11430	62.0	62.0	n/a	two
+HitViews.oldMapupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11405|10641|9398|11417|11425	67.0	67.0	n/a	one
+HitViews.oldMapupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11405|10641|9398|11417|11425	67.0	67.0	n/a	two
+HitViews.oldMapupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11405|10641|9398|11417|11425	68.0	68.0	n/a	one
+HitViews.oldMapupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11405|10641|9398|11417|11425	68.0	68.0	n/a	two
+HitViews.oldMapupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11410|10646|32398|11422|11430	50.0	50.0	n/a	one
+HitViews.oldMapupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11410|10646|32398|11422|11430	50.0	50.0	n/a	two
+HitViews.oldMapupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11410|10646|32398|11422|11430	62.0	62.0	n/a	one
+HitViews.oldMapupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11410|10646|32398|11422|11430	62.0	62.0	n/a	two
+HitViews.oldMapupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11405|10641|32398|11417|11425	67.0	67.0	n/a	one
+HitViews.oldMapupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11405|10641|32398|11417|11425	67.0	67.0	n/a	two
+HitViews.oldMapupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11405|10641|32398|11417|11425	68.0	68.0	n/a	one
+HitViews.oldMapupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11405|10641|32398|11417|11425	68.0	68.0	n/a	two
+HitViews.retaininsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|283|181|203|227|entry=211|kept=219	50.0	50.0	n/a	one
+HitViews.retaininsert1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|283|181|203|227|entry=211|kept=219	50.0	50.0	n/a	two
+HitViews.retaininsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|283|181|203|227|entry=211|kept=219	62.0	62.0	n/a	one
+HitViews.retaininsert1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|191|283|181|203|227|entry=211|kept=219	62.0	62.0	n/a	two
+HitViews.retaininsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|278|181|198|222|entry=211|kept=219	67.0	67.0	n/a	one
+HitViews.retaininsert1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|278|181|198|222|entry=211|kept=219	67.0	67.0	n/a	two
+HitViews.retaininsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|278|181|198|222|entry=211|kept=219	68.0	68.0	n/a	one
+HitViews.retaininsert1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|68|186|278|181|198|222|entry=211|kept=219	68.0	68.0	n/a	two
+HitViews.retaininsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|283|296|203|227|entry=211|kept=219	50.0	50.0	n/a	one
+HitViews.retaininsert1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|283|296|203|227|entry=211|kept=219	50.0	50.0	n/a	two
+HitViews.retaininsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|283|296|203|227|entry=211|kept=219	62.0	62.0	n/a	one
+HitViews.retaininsert1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|191|283|296|203|227|entry=211|kept=219	62.0	62.0	n/a	two
+HitViews.retaininsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|278|296|198|222|entry=211|kept=219	67.0	67.0	n/a	one
+HitViews.retaininsert1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|278|296|198|222|entry=211|kept=219	67.0	67.0	n/a	two
+HitViews.retaininsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|278|296|198|222|entry=211|kept=219	68.0	68.0	n/a	one
+HitViews.retaininsert1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|183|186|278|296|198|222|entry=211|kept=219	68.0	68.0	n/a	two
+HitViews.retaininsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|7049|11018|1795|1819|entry=1803|kept=1811	50.0	50.0	n/a	one
+HitViews.retaininsert200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|7049|11018|1795|1819|entry=1803|kept=1811	50.0	50.0	n/a	two
+HitViews.retaininsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|7049|11018|1795|1819|entry=1803|kept=1811	62.0	62.0	n/a	one
+HitViews.retaininsert200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1783|7049|11018|1795|1819|entry=1803|kept=1811	62.0	62.0	n/a	two
+HitViews.retaininsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|7044|11018|1790|1814|entry=1803|kept=1811	67.0	67.0	n/a	one
+HitViews.retaininsert200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|7044|11018|1790|1814|entry=1803|kept=1811	67.0	67.0	n/a	two
+HitViews.retaininsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|7044|11018|1790|1814|entry=1803|kept=1811	68.0	68.0	n/a	one
+HitViews.retaininsert200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|4537|1778|7044|11018|1790|1814|entry=1803|kept=1811	68.0	68.0	n/a	two
+HitViews.retaininsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|7049|34018|1795|1819|entry=1803|kept=1811	50.0	50.0	n/a	one
+HitViews.retaininsert200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|7049|34018|1795|1819|entry=1803|kept=1811	50.0	50.0	n/a	two
+HitViews.retaininsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|7049|34018|1795|1819|entry=1803|kept=1811	62.0	62.0	n/a	one
+HitViews.retaininsert200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1783|7049|34018|1795|1819|entry=1803|kept=1811	62.0	62.0	n/a	two
+HitViews.retaininsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|7044|34018|1790|1814|entry=1803|kept=1811	67.0	67.0	n/a	one
+HitViews.retaininsert200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|7044|34018|1790|1814|entry=1803|kept=1811	67.0	67.0	n/a	two
+HitViews.retaininsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|7044|34018|1790|1814|entry=1803|kept=1811	68.0	68.0	n/a	one
+HitViews.retaininsert200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|27537|1778|7044|34018|1790|1814|entry=1803|kept=1811	68.0	68.0	n/a	two
+HitViews.retainupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|266|326|181|278|302|entry=286|kept=294	50.0	50.0	n/a	one
+HitViews.retainupdate1none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|266|326|181|278|302|entry=286|kept=294	50.0	50.0	n/a	two
+HitViews.retainupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|266|326|181|278|302|entry=286|kept=294	62.0	62.0	n/a	one
+HitViews.retainupdate1none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|266|326|181|278|302|entry=286|kept=294	62.0	62.0	n/a	two
+HitViews.retainupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|261|321|181|273|297|entry=286|kept=294	67.0	67.0	n/a	one
+HitViews.retainupdate1none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|261|321|181|273|297|entry=286|kept=294	67.0	67.0	n/a	two
+HitViews.retainupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|261|321|181|273|297|entry=286|kept=294	68.0	68.0	n/a	one
+HitViews.retainupdate1none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|92|261|321|181|273|297|entry=286|kept=294	68.0	68.0	n/a	two
+HitViews.retainupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|266|326|296|278|302|entry=286|kept=294	50.0	50.0	n/a	one
+HitViews.retainupdate1own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|266|326|296|278|302|entry=286|kept=294	50.0	50.0	n/a	two
+HitViews.retainupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|266|326|296|278|302|entry=286|kept=294	62.0	62.0	n/a	one
+HitViews.retainupdate1own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|266|326|296|278|302|entry=286|kept=294	62.0	62.0	n/a	two
+HitViews.retainupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|261|321|296|273|297|entry=286|kept=294	67.0	67.0	n/a	one
+HitViews.retainupdate1own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|261|321|296|273|297|entry=286|kept=294	67.0	67.0	n/a	two
+HitViews.retainupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|261|321|296|273|297|entry=286|kept=294	68.0	68.0	n/a	one
+HitViews.retainupdate1own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|207|261|321|296|273|297|entry=286|kept=294	68.0	68.0	n/a	two
+HitViews.retainupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11410|12266|11018|11422|11446|entry=11430|kept=11438	50.0	50.0	n/a	one
+HitViews.retainupdate200none	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11410|12266|11018|11422|11446|entry=11430|kept=11438	50.0	50.0	n/a	two
+HitViews.retainupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11410|12266|11018|11422|11446|entry=11430|kept=11438	62.0	62.0	n/a	one
+HitViews.retainupdate200none	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11410|12266|11018|11422|11446|entry=11430|kept=11438	62.0	62.0	n/a	two
+HitViews.retainupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11405|12261|11018|11417|11441|entry=11430|kept=11438	67.0	67.0	n/a	one
+HitViews.retainupdate200none	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11405|12261|11018|11417|11441|entry=11430|kept=11438	67.0	67.0	n/a	two
+HitViews.retainupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11405|12261|11018|11417|11441|entry=11430|kept=11438	68.0	68.0	n/a	one
+HitViews.retainupdate200none	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|9337|11405|12261|11018|11417|11441|entry=11430|kept=11438	68.0	68.0	n/a	two
+HitViews.retainupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11410|12266|34018|11422|11446|entry=11430|kept=11438	50.0	50.0	n/a	one
+HitViews.retainupdate200own	50.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11410|12266|34018|11422|11446|entry=11430|kept=11438	50.0	50.0	n/a	two
+HitViews.retainupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11410|12266|34018|11422|11446|entry=11430|kept=11438	62.0	62.0	n/a	one
+HitViews.retainupdate200own	62.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11410|12266|34018|11422|11446|entry=11430|kept=11438	62.0	62.0	n/a	two
+HitViews.retainupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11405|12261|34018|11417|11441|entry=11430|kept=11438	67.0	67.0	n/a	one
+HitViews.retainupdate200own	67.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11405|12261|34018|11417|11441|entry=11430|kept=11438	67.0	67.0	n/a	two
+HitViews.retainupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11405|12261|34018|11417|11441|entry=11430|kept=11438	68.0	68.0	n/a	one
+HitViews.retainupdate200own	68.0	istest	true	Fail	System.AssertException: Assertion Failed: H|32337|11405|12261|34018|11417|11441|entry=11430|kept=11438	68.0	68.0	n/a	two
+installHitCaller62	67.0	tooling	n/a	true	HTTP 201\n{"id":"01pREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	67.0	67.0	n/a	one
+installHitCaller62	67.0	tooling	n/a	true	HTTP 201\n{"id":"01pREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	67.0	67.0	n/a	two
+installHitCaller67	62.0	tooling	n/a	true	HTTP 201\n{"id":"01pREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	62.0	62.0	n/a	one
+installHitCaller67	62.0	tooling	n/a	true	HTTP 201\n{"id":"01pREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	62.0	62.0	n/a	two
+verifyHitCaller62	67.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexClass","records":[{"attributes":{"type":"ApexClass","url":"/services/data/v67.0/tooling/sobjects/ApexClass/01pREDACTED"},"Name":"HitCaller62","ApiVersion":67}]}	67.0	67.0	n/a	one
+verifyHitCaller62	67.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexClass","records":[{"attributes":{"type":"ApexClass","url":"/services/data/v67.0/tooling/sobjects/ApexClass/01pREDACTED"},"Name":"HitCaller62","ApiVersion":67}]}	67.0	67.0	n/a	two
+verifyHitCaller67	62.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexClass","records":[{"attributes":{"type":"ApexClass","url":"/services/data/v62.0/tooling/sobjects/ApexClass/01pREDACTED"},"Name":"HitCaller67","ApiVersion":62}]}	62.0	62.0	n/a	one
+verifyHitCaller67	62.0	tooling	n/a	true	HTTP 200\n{"size":1,"totalSize":1,"done":true,"queryLocator":null,"entityTypeName":"ApexClass","records":[{"attributes":{"type":"ApexClass","url":"/services/data/v62.0/tooling/sobjects/ApexClass/01pREDACTED"},"Name":"HitCaller67","ApiVersion":62}]}	62.0	62.0	n/a	two
+viewControl	50.0	anonymous	True	True	ok	50.0	50.0	0	one
+viewControl	50.0	anonymous	True	True	ok	50.0	50.0	0	two
+viewControl	62.0	anonymous	True	True	ok	62.0	62.0	0	one
+viewControl	62.0	anonymous	True	True	ok	62.0	62.0	0	two
+viewControl	67.0	anonymous	True	True	ok	67.0	67.0	0	one
+viewControl	67.0	anonymous	True	True	ok	67.0	67.0	0	two
+viewControl	68.0	anonymous	True	True	ok	68.0	68.0	0	one
+viewControl	68.0	anonymous	True	True	ok	68.0	68.0	0	two
+views0	50.0	anonymous	True	False	System.AssertException: Assertion Failed: |mineinsert1none|H|66|189|253|163|201|209|mineinsert1own|H|148|91|155|236|103|111|mineinsert200none|H|4502|1511|5157|9369|1523|1531|mineinsert200own|H|27502|-7791|-4145|32368|-7779|-7771|mineupdate1none|H|57|-41610|-41578|122|-41598|-41590|mineupdate1own|H|172|-41667|-41635|236|-41655|-41647|mineupdate200none|H|9302|-30695|-31459|9369|-30683|-30675|mineupdate200own|H|32302|-39997|-40761|32368|-39985|-39977|firstRowinsert1none|H|37|-83514|-83450|130|-83502|-83494|firstRowinsert1own|H|148|-83575|-83511|240|-83563|-83555|firstRowinsert200none|H|4502|-82155|-78509|9373|-82143|-82135|firstRowinsert200own|H|27502|-91457|-87811|32372|-91445|-91437	50.0	50.0	0	one
+views0	50.0	anonymous	True	False	System.AssertException: Assertion Failed: |mineinsert1none|H|66|189|253|163|201|209|mineinsert1own|H|148|91|155|236|103|111|mineinsert200none|H|4502|1511|5157|9369|1523|1531|mineinsert200own|H|27502|-7791|-4145|32368|-7779|-7771|mineupdate1none|H|57|-41610|-41578|122|-41598|-41590|mineupdate1own|H|172|-41667|-41635|236|-41655|-41647|mineupdate200none|H|9302|-30695|-31459|9369|-30683|-30675|mineupdate200own|H|32302|-39997|-40761|32368|-39985|-39977|firstRowinsert1none|H|37|-83514|-83450|130|-83502|-83494|firstRowinsert1own|H|148|-83575|-83511|240|-83563|-83555|firstRowinsert200none|H|4502|-82155|-78509|9373|-82143|-82135|firstRowinsert200own|H|27502|-91457|-87811|32372|-91445|-91437	50.0	50.0	0	two
+views0	62.0	anonymous	True	False	System.AssertException: Assertion Failed: |mineinsert1none|H|66|189|253|163|201|209|mineinsert1own|H|148|91|155|236|103|111|mineinsert200none|H|4502|1511|5157|9369|1523|1531|mineinsert200own|H|27502|-7791|-4145|32368|-7779|-7771|mineupdate1none|H|57|-41610|-41578|122|-41598|-41590|mineupdate1own|H|172|-41667|-41635|236|-41655|-41647|mineupdate200none|H|9302|-30695|-31459|9369|-30683|-30675|mineupdate200own|H|32302|-39997|-40761|32368|-39985|-39977|firstRowinsert1none|H|37|-83514|-83450|130|-83502|-83494|firstRowinsert1own|H|148|-83575|-83511|240|-83563|-83555|firstRowinsert200none|H|4502|-82155|-78509|9373|-82143|-82135|firstRowinsert200own|H|27502|-91457|-87811|32372|-91445|-91437	62.0	62.0	0	one
+views0	62.0	anonymous	True	False	System.AssertException: Assertion Failed: |mineinsert1none|H|66|189|253|163|201|209|mineinsert1own|H|148|91|155|236|103|111|mineinsert200none|H|4502|1511|5157|9369|1523|1531|mineinsert200own|H|27502|-7791|-4145|32368|-7779|-7771|mineupdate1none|H|57|-41610|-41578|122|-41598|-41590|mineupdate1own|H|172|-41667|-41635|236|-41655|-41647|mineupdate200none|H|9302|-30695|-31459|9369|-30683|-30675|mineupdate200own|H|32302|-39997|-40761|32368|-39985|-39977|firstRowinsert1none|H|37|-83514|-83450|130|-83502|-83494|firstRowinsert1own|H|148|-83575|-83511|240|-83563|-83555|firstRowinsert200none|H|4502|-82155|-78509|9373|-82143|-82135|firstRowinsert200own|H|27502|-91457|-87811|32372|-91445|-91437	62.0	62.0	0	two
+views0	67.0	anonymous	True	False	System.AssertException: Assertion Failed: |mineinsert1none|H|66|189|253|163|201|209|mineinsert1own|H|148|91|155|236|103|111|mineinsert200none|H|4502|1511|5157|9369|1523|1531|mineinsert200own|H|27502|-7791|-4145|32368|-7779|-7771|mineupdate1none|H|57|-41610|-41578|122|-41598|-41590|mineupdate1own|H|172|-41667|-41635|236|-41655|-41647|mineupdate200none|H|9302|-30695|-31459|9369|-30683|-30675|mineupdate200own|H|32302|-39997|-40761|32368|-39985|-39977|firstRowinsert1none|H|37|-83514|-83450|130|-83502|-83494|firstRowinsert1own|H|148|-83575|-83511|240|-83563|-83555|firstRowinsert200none|H|4502|-82155|-78509|9373|-82143|-82135|firstRowinsert200own|H|27502|-91457|-87811|32372|-91445|-91437	67.0	67.0	0	one
+views0	67.0	anonymous	True	False	System.AssertException: Assertion Failed: |mineinsert1none|H|66|189|253|163|201|209|mineinsert1own|H|148|91|155|236|103|111|mineinsert200none|H|4502|1511|5157|9369|1523|1531|mineinsert200own|H|27502|-7791|-4145|32368|-7779|-7771|mineupdate1none|H|57|-41610|-41578|122|-41598|-41590|mineupdate1own|H|172|-41667|-41635|236|-41655|-41647|mineupdate200none|H|9302|-30695|-31459|9369|-30683|-30675|mineupdate200own|H|32302|-39997|-40761|32368|-39985|-39977|firstRowinsert1none|H|37|-83514|-83450|130|-83502|-83494|firstRowinsert1own|H|148|-83575|-83511|240|-83563|-83555|firstRowinsert200none|H|4502|-82155|-78509|9373|-82143|-82135|firstRowinsert200own|H|27502|-91457|-87811|32372|-91445|-91437	67.0	67.0	0	two
+views0	68.0	anonymous	True	False	System.AssertException: Assertion Failed: |mineinsert1none|H|66|189|253|163|201|209|mineinsert1own|H|148|91|155|236|103|111|mineinsert200none|H|4502|1511|5157|9369|1523|1531|mineinsert200own|H|27502|-7791|-4145|32368|-7779|-7771|mineupdate1none|H|57|-41610|-41578|122|-41598|-41590|mineupdate1own|H|172|-41667|-41635|236|-41655|-41647|mineupdate200none|H|9302|-30695|-31459|9369|-30683|-30675|mineupdate200own|H|32302|-39997|-40761|32368|-39985|-39977|firstRowinsert1none|H|37|-83514|-83450|130|-83502|-83494|firstRowinsert1own|H|148|-83575|-83511|240|-83563|-83555|firstRowinsert200none|H|4502|-82155|-78509|9373|-82143|-82135|firstRowinsert200own|H|27502|-91457|-87811|32372|-91445|-91437	68.0	68.0	0	one
+views0	68.0	anonymous	True	False	System.AssertException: Assertion Failed: |mineinsert1none|H|66|189|253|163|201|209|mineinsert1own|H|148|91|155|236|103|111|mineinsert200none|H|4502|1511|5157|9369|1523|1531|mineinsert200own|H|27502|-7791|-4145|32368|-7779|-7771|mineupdate1none|H|57|-41610|-41578|122|-41598|-41590|mineupdate1own|H|172|-41667|-41635|236|-41655|-41647|mineupdate200none|H|9302|-30695|-31459|9369|-30683|-30675|mineupdate200own|H|32302|-39997|-40761|32368|-39985|-39977|firstRowinsert1none|H|37|-83514|-83450|130|-83502|-83494|firstRowinsert1own|H|148|-83575|-83511|240|-83563|-83555|firstRowinsert200none|H|4502|-82155|-78509|9373|-82143|-82135|firstRowinsert200own|H|27502|-91457|-87811|32372|-91445|-91437	68.0	68.0	0	two
+views12	50.0	anonymous	True	False	System.AssertException: Assertion Failed: |firstRowupdate1none|H|94|268|300|171|280|288|firstRowupdate1own|H|172|166|198|240|178|186|firstRowupdate200none|H|9302|11138|10374|9373|11150|11158|firstRowupdate200own|H|32302|1836|1072|32372|1848|1856|oldMapinsert1none|H|31|-41687|-41623|122|-41675|-41667|oldMapinsert1own|H|148|-41742|-41678|238|-41730|-41722|oldMapinsert200none|H|4502|-40322|-36676|9371|-40310|-40302|oldMapinsert200own|H|27502|-49624|-45978|32370|-49612|-49604|oldMapupdate1none|H|57|-83443|-83411|124|-83431|-83423|oldMapupdate1own|H|172|-83500|-83468|238|-83488|-83480|oldMapupdate200none|H|9302|-72528|-73292|9371|-72516|-72508|oldMapupdate200own|H|32302|-81830|-82594|32370|-81818|-81810	50.0	50.0	0	one
+views12	50.0	anonymous	True	False	System.AssertException: Assertion Failed: |firstRowupdate1none|H|94|268|300|171|280|288|firstRowupdate1own|H|172|166|198|240|178|186|firstRowupdate200none|H|9302|11138|10374|9373|11150|11158|firstRowupdate200own|H|32302|1836|1072|32372|1848|1856|oldMapinsert1none|H|31|-41687|-41623|122|-41675|-41667|oldMapinsert1own|H|148|-41742|-41678|238|-41730|-41722|oldMapinsert200none|H|4502|-40322|-36676|9371|-40310|-40302|oldMapinsert200own|H|27502|-49624|-45978|32370|-49612|-49604|oldMapupdate1none|H|57|-83443|-83411|124|-83431|-83423|oldMapupdate1own|H|172|-83500|-83468|238|-83488|-83480|oldMapupdate200none|H|9302|-72528|-73292|9371|-72516|-72508|oldMapupdate200own|H|32302|-81830|-82594|32370|-81818|-81810	50.0	50.0	0	two
+views12	62.0	anonymous	True	False	System.AssertException: Assertion Failed: |firstRowupdate1none|H|94|268|300|171|280|288|firstRowupdate1own|H|172|166|198|240|178|186|firstRowupdate200none|H|9302|11138|10374|9373|11150|11158|firstRowupdate200own|H|32302|1836|1072|32372|1848|1856|oldMapinsert1none|H|31|-41687|-41623|122|-41675|-41667|oldMapinsert1own|H|148|-41742|-41678|238|-41730|-41722|oldMapinsert200none|H|4502|-40322|-36676|9371|-40310|-40302|oldMapinsert200own|H|27502|-49624|-45978|32370|-49612|-49604|oldMapupdate1none|H|57|-83443|-83411|124|-83431|-83423|oldMapupdate1own|H|172|-83500|-83468|238|-83488|-83480|oldMapupdate200none|H|9302|-72528|-73292|9371|-72516|-72508|oldMapupdate200own|H|32302|-81830|-82594|32370|-81818|-81810	62.0	62.0	0	one
+views12	62.0	anonymous	True	False	System.AssertException: Assertion Failed: |firstRowupdate1none|H|94|268|300|171|280|288|firstRowupdate1own|H|172|166|198|240|178|186|firstRowupdate200none|H|9302|11138|10374|9373|11150|11158|firstRowupdate200own|H|32302|1836|1072|32372|1848|1856|oldMapinsert1none|H|31|-41687|-41623|122|-41675|-41667|oldMapinsert1own|H|148|-41742|-41678|238|-41730|-41722|oldMapinsert200none|H|4502|-40322|-36676|9371|-40310|-40302|oldMapinsert200own|H|27502|-49624|-45978|32370|-49612|-49604|oldMapupdate1none|H|57|-83443|-83411|124|-83431|-83423|oldMapupdate1own|H|172|-83500|-83468|238|-83488|-83480|oldMapupdate200none|H|9302|-72528|-73292|9371|-72516|-72508|oldMapupdate200own|H|32302|-81830|-82594|32370|-81818|-81810	62.0	62.0	0	two
+views12	67.0	anonymous	True	False	System.AssertException: Assertion Failed: |firstRowupdate1none|H|94|268|300|171|280|288|firstRowupdate1own|H|172|166|198|240|178|186|firstRowupdate200none|H|9302|11138|10374|9373|11150|11158|firstRowupdate200own|H|32302|1836|1072|32372|1848|1856|oldMapinsert1none|H|31|-41687|-41623|122|-41675|-41667|oldMapinsert1own|H|148|-41742|-41678|238|-41730|-41722|oldMapinsert200none|H|4502|-40322|-36676|9371|-40310|-40302|oldMapinsert200own|H|27502|-49624|-45978|32370|-49612|-49604|oldMapupdate1none|H|57|-83443|-83411|124|-83431|-83423|oldMapupdate1own|H|172|-83500|-83468|238|-83488|-83480|oldMapupdate200none|H|9302|-72528|-73292|9371|-72516|-72508|oldMapupdate200own|H|32302|-81830|-82594|32370|-81818|-81810	67.0	67.0	0	one
+views12	67.0	anonymous	True	False	System.AssertException: Assertion Failed: |firstRowupdate1none|H|94|268|300|171|280|288|firstRowupdate1own|H|172|166|198|240|178|186|firstRowupdate200none|H|9302|11138|10374|9373|11150|11158|firstRowupdate200own|H|32302|1836|1072|32372|1848|1856|oldMapinsert1none|H|31|-41687|-41623|122|-41675|-41667|oldMapinsert1own|H|148|-41742|-41678|238|-41730|-41722|oldMapinsert200none|H|4502|-40322|-36676|9371|-40310|-40302|oldMapinsert200own|H|27502|-49624|-45978|32370|-49612|-49604|oldMapupdate1none|H|57|-83443|-83411|124|-83431|-83423|oldMapupdate1own|H|172|-83500|-83468|238|-83488|-83480|oldMapupdate200none|H|9302|-72528|-73292|9371|-72516|-72508|oldMapupdate200own|H|32302|-81830|-82594|32370|-81818|-81810	67.0	67.0	0	two
+views12	68.0	anonymous	True	False	System.AssertException: Assertion Failed: |firstRowupdate1none|H|94|268|300|171|280|288|firstRowupdate1own|H|172|166|198|240|178|186|firstRowupdate200none|H|9302|11138|10374|9373|11150|11158|firstRowupdate200own|H|32302|1836|1072|32372|1848|1856|oldMapinsert1none|H|31|-41687|-41623|122|-41675|-41667|oldMapinsert1own|H|148|-41742|-41678|238|-41730|-41722|oldMapinsert200none|H|4502|-40322|-36676|9371|-40310|-40302|oldMapinsert200own|H|27502|-49624|-45978|32370|-49612|-49604|oldMapupdate1none|H|57|-83443|-83411|124|-83431|-83423|oldMapupdate1own|H|172|-83500|-83468|238|-83488|-83480|oldMapupdate200none|H|9302|-72528|-73292|9371|-72516|-72508|oldMapupdate200own|H|32302|-81830|-82594|32370|-81818|-81810	68.0	68.0	0	one
+views12	68.0	anonymous	True	False	System.AssertException: Assertion Failed: |firstRowupdate1none|H|94|268|300|171|280|288|firstRowupdate1own|H|172|166|198|240|178|186|firstRowupdate200none|H|9302|11138|10374|9373|11150|11158|firstRowupdate200own|H|32302|1836|1072|32372|1848|1856|oldMapinsert1none|H|31|-41687|-41623|122|-41675|-41667|oldMapinsert1own|H|148|-41742|-41678|238|-41730|-41722|oldMapinsert200none|H|4502|-40322|-36676|9371|-40310|-40302|oldMapinsert200own|H|27502|-49624|-45978|32370|-49612|-49604|oldMapupdate1none|H|57|-83443|-83411|124|-83431|-83423|oldMapupdate1own|H|172|-83500|-83468|238|-83488|-83480|oldMapupdate200none|H|9302|-72528|-73292|9371|-72516|-72508|oldMapupdate200own|H|32302|-81830|-82594|32370|-81818|-81810	68.0	68.0	0	two
+views24	50.0	anonymous	True	False	System.AssertException: Assertion Failed: |handlerinsert1none|H|69|192|264|177|204|220|entry=212|handlerinsert1own|H|148|91|163|247|103|119|entry=111|handlerinsert200none|H|4502|1511|5165|9380|1523|1539|entry=1531|handlerinsert200own|H|27502|-7791|-4137|32379|-7779|-7763|entry=-7771|handlerupdate1none|H|57|-41610|-41570|133|-41598|-41582|entry=-41590|handlerupdate1own|H|172|-41667|-41627|247|-41655|-41639|entry=-41647|handlerupdate200none|H|9302|-30695|-31451|9380|-30683|-30667|entry=-30675|handlerupdate200own|H|32302|-39997|-40753|32379|-39985|-39969|entry=-39977|retaininsert1none|H|32|-83519|-83427|151|-83507|-83483|entry=-83499|kept=-83491|retaininsert1own|H|148|-83575|-83483|266|-83563|-83539|entry=-83555|kept=-83547|retaininsert200none|H|4502|-82155|-76889|10991|-82143|-82119|entry=-82135|kept=-82127|retaininsert200own|H|27502|-91457|-86191|33990|-91445|-91421|entry=-91437|kept=-91429	50.0	50.0	0	one
+views24	50.0	anonymous	True	False	System.AssertException: Assertion Failed: |handlerinsert1none|H|69|192|264|177|204|220|entry=212|handlerinsert1own|H|148|91|163|247|103|119|entry=111|handlerinsert200none|H|4502|1511|5165|9380|1523|1539|entry=1531|handlerinsert200own|H|27502|-7791|-4137|32379|-7779|-7763|entry=-7771|handlerupdate1none|H|57|-41610|-41570|133|-41598|-41582|entry=-41590|handlerupdate1own|H|172|-41667|-41627|247|-41655|-41639|entry=-41647|handlerupdate200none|H|9302|-30695|-31451|9380|-30683|-30667|entry=-30675|handlerupdate200own|H|32302|-39997|-40753|32379|-39985|-39969|entry=-39977|retaininsert1none|H|32|-83519|-83427|151|-83507|-83483|entry=-83499|kept=-83491|retaininsert1own|H|148|-83575|-83483|266|-83563|-83539|entry=-83555|kept=-83547|retaininsert200none|H|4502|-82155|-76889|10991|-82143|-82119|entry=-82135|kept=-82127|retaininsert200own|H|27502|-91457|-86191|33990|-91445|-91421|entry=-91437|kept=-91429	50.0	50.0	0	two
+views24	62.0	anonymous	True	False	System.AssertException: Assertion Failed: |handlerinsert1none|H|69|192|264|177|204|220|entry=212|handlerinsert1own|H|148|91|163|247|103|119|entry=111|handlerinsert200none|H|4502|1511|5165|9380|1523|1539|entry=1531|handlerinsert200own|H|27502|-7791|-4137|32379|-7779|-7763|entry=-7771|handlerupdate1none|H|57|-41610|-41570|133|-41598|-41582|entry=-41590|handlerupdate1own|H|172|-41667|-41627|247|-41655|-41639|entry=-41647|handlerupdate200none|H|9302|-30695|-31451|9380|-30683|-30667|entry=-30675|handlerupdate200own|H|32302|-39997|-40753|32379|-39985|-39969|entry=-39977|retaininsert1none|H|32|-83519|-83427|151|-83507|-83483|entry=-83499|kept=-83491|retaininsert1own|H|148|-83575|-83483|266|-83563|-83539|entry=-83555|kept=-83547|retaininsert200none|H|4502|-82155|-76889|10991|-82143|-82119|entry=-82135|kept=-82127|retaininsert200own|H|27502|-91457|-86191|33990|-91445|-91421|entry=-91437|kept=-91429	62.0	62.0	0	one
+views24	62.0	anonymous	True	False	System.AssertException: Assertion Failed: |handlerinsert1none|H|69|192|264|177|204|220|entry=212|handlerinsert1own|H|148|91|163|247|103|119|entry=111|handlerinsert200none|H|4502|1511|5165|9380|1523|1539|entry=1531|handlerinsert200own|H|27502|-7791|-4137|32379|-7779|-7763|entry=-7771|handlerupdate1none|H|57|-41610|-41570|133|-41598|-41582|entry=-41590|handlerupdate1own|H|172|-41667|-41627|247|-41655|-41639|entry=-41647|handlerupdate200none|H|9302|-30695|-31451|9380|-30683|-30667|entry=-30675|handlerupdate200own|H|32302|-39997|-40753|32379|-39985|-39969|entry=-39977|retaininsert1none|H|32|-83519|-83427|151|-83507|-83483|entry=-83499|kept=-83491|retaininsert1own|H|148|-83575|-83483|266|-83563|-83539|entry=-83555|kept=-83547|retaininsert200none|H|4502|-82155|-76889|10991|-82143|-82119|entry=-82135|kept=-82127|retaininsert200own|H|27502|-91457|-86191|33990|-91445|-91421|entry=-91437|kept=-91429	62.0	62.0	0	two
+views24	67.0	anonymous	True	False	System.AssertException: Assertion Failed: |handlerinsert1none|H|69|192|264|177|204|220|entry=217|handlerinsert1own|H|148|91|163|247|103|119|entry=116|handlerinsert200none|H|4502|1511|5165|9380|1523|1539|entry=1536|handlerinsert200own|H|27502|-7791|-4137|32379|-7779|-7763|entry=-7766|handlerupdate1none|H|57|-41610|-41570|133|-41598|-41582|entry=-41585|handlerupdate1own|H|172|-41667|-41627|247|-41655|-41639|entry=-41642|handlerupdate200none|H|9302|-30695|-31451|9380|-30683|-30667|entry=-30670|handlerupdate200own|H|32302|-39997|-40753|32379|-39985|-39969|entry=-39972|retaininsert1none|H|32|-83519|-83427|151|-83507|-83483|entry=-83494|kept=-83486|retaininsert1own|H|148|-83575|-83483|266|-83563|-83539|entry=-83550|kept=-83542|retaininsert200none|H|4502|-82155|-76889|10991|-82143|-82119|entry=-82130|kept=-82122|retaininsert200own|H|27502|-91457|-86191|33990|-91445|-91421|entry=-91432|kept=-91424	67.0	67.0	0	one
+views24	67.0	anonymous	True	False	System.AssertException: Assertion Failed: |handlerinsert1none|H|69|192|264|177|204|220|entry=217|handlerinsert1own|H|148|91|163|247|103|119|entry=116|handlerinsert200none|H|4502|1511|5165|9380|1523|1539|entry=1536|handlerinsert200own|H|27502|-7791|-4137|32379|-7779|-7763|entry=-7766|handlerupdate1none|H|57|-41610|-41570|133|-41598|-41582|entry=-41585|handlerupdate1own|H|172|-41667|-41627|247|-41655|-41639|entry=-41642|handlerupdate200none|H|9302|-30695|-31451|9380|-30683|-30667|entry=-30670|handlerupdate200own|H|32302|-39997|-40753|32379|-39985|-39969|entry=-39972|retaininsert1none|H|32|-83519|-83427|151|-83507|-83483|entry=-83494|kept=-83486|retaininsert1own|H|148|-83575|-83483|266|-83563|-83539|entry=-83550|kept=-83542|retaininsert200none|H|4502|-82155|-76889|10991|-82143|-82119|entry=-82130|kept=-82122|retaininsert200own|H|27502|-91457|-86191|33990|-91445|-91421|entry=-91432|kept=-91424	67.0	67.0	0	two
+views24	68.0	anonymous	True	False	System.AssertException: Assertion Failed: |handlerinsert1none|H|69|192|264|177|204|220|entry=217|handlerinsert1own|H|148|91|163|247|103|119|entry=116|handlerinsert200none|H|4502|1511|5165|9380|1523|1539|entry=1536|handlerinsert200own|H|27502|-7791|-4137|32379|-7779|-7763|entry=-7766|handlerupdate1none|H|57|-41610|-41570|133|-41598|-41582|entry=-41585|handlerupdate1own|H|172|-41667|-41627|247|-41655|-41639|entry=-41642|handlerupdate200none|H|9302|-30695|-31451|9380|-30683|-30667|entry=-30670|handlerupdate200own|H|32302|-39997|-40753|32379|-39985|-39969|entry=-39972|retaininsert1none|H|32|-83519|-83427|151|-83507|-83483|entry=-83494|kept=-83486|retaininsert1own|H|148|-83575|-83483|266|-83563|-83539|entry=-83550|kept=-83542|retaininsert200none|H|4502|-82155|-76889|10991|-82143|-82119|entry=-82130|kept=-82122|retaininsert200own|H|27502|-91457|-86191|33990|-91445|-91421|entry=-91432|kept=-91424	68.0	68.0	0	one
+views24	68.0	anonymous	True	False	System.AssertException: Assertion Failed: |handlerinsert1none|H|69|192|264|177|204|220|entry=217|handlerinsert1own|H|148|91|163|247|103|119|entry=116|handlerinsert200none|H|4502|1511|5165|9380|1523|1539|entry=1536|handlerinsert200own|H|27502|-7791|-4137|32379|-7779|-7763|entry=-7766|handlerupdate1none|H|57|-41610|-41570|133|-41598|-41582|entry=-41585|handlerupdate1own|H|172|-41667|-41627|247|-41655|-41639|entry=-41642|handlerupdate200none|H|9302|-30695|-31451|9380|-30683|-30667|entry=-30670|handlerupdate200own|H|32302|-39997|-40753|32379|-39985|-39969|entry=-39972|retaininsert1none|H|32|-83519|-83427|151|-83507|-83483|entry=-83494|kept=-83486|retaininsert1own|H|148|-83575|-83483|266|-83563|-83539|entry=-83550|kept=-83542|retaininsert200none|H|4502|-82155|-76889|10991|-82143|-82119|entry=-82130|kept=-82122|retaininsert200own|H|27502|-91457|-86191|33990|-91445|-91421|entry=-91432|kept=-91424	68.0	68.0	0	two
+views36	50.0	anonymous	True	False	System.AssertException: Assertion Failed: |retainupdate1none|H|92|266|326|195|278|302|entry=286|kept=294|retainupdate1own|H|172|166|226|266|178|202|entry=186|kept=194|retainupdate200none|H|9302|11138|11994|10991|11150|11174|entry=11158|kept=11166|retainupdate200own|H|32302|1836|2692|33990|1848|1872|entry=1856|kept=1864|nothinginsert1none|H|34|-41684|-41620|126|-41672|-41664|nothinginsert1own|H|148|-41742|-41678|239|-41730|-41722|nothinginsert200none|H|4502|-40322|-36676|9372|-40310|-40302|nothinginsert200own|H|27502|-49624|-45978|32371|-49612|-49604|nothingupdate1none|H|57|-83443|-83411|125|-83431|-83423|nothingupdate1own|H|172|-83500|-83468|239|-83488|-83480|nothingupdate200none|H|9302|-72528|-73292|9372|-72516|-72508|nothingupdate200own|H|32302|-81830|-82594|32371|-81818|-81810	50.0	50.0	0	one
+views36	50.0	anonymous	True	False	System.AssertException: Assertion Failed: |retainupdate1none|H|92|266|326|195|278|302|entry=286|kept=294|retainupdate1own|H|172|166|226|266|178|202|entry=186|kept=194|retainupdate200none|H|9302|11138|11994|10991|11150|11174|entry=11158|kept=11166|retainupdate200own|H|32302|1836|2692|33990|1848|1872|entry=1856|kept=1864|nothinginsert1none|H|34|-41684|-41620|126|-41672|-41664|nothinginsert1own|H|148|-41742|-41678|239|-41730|-41722|nothinginsert200none|H|4502|-40322|-36676|9372|-40310|-40302|nothinginsert200own|H|27502|-49624|-45978|32371|-49612|-49604|nothingupdate1none|H|57|-83443|-83411|125|-83431|-83423|nothingupdate1own|H|172|-83500|-83468|239|-83488|-83480|nothingupdate200none|H|9302|-72528|-73292|9372|-72516|-72508|nothingupdate200own|H|32302|-81830|-82594|32371|-81818|-81810	50.0	50.0	0	two
+views36	62.0	anonymous	True	False	System.AssertException: Assertion Failed: |retainupdate1none|H|92|266|326|195|278|302|entry=286|kept=294|retainupdate1own|H|172|166|226|266|178|202|entry=186|kept=194|retainupdate200none|H|9302|11138|11994|10991|11150|11174|entry=11158|kept=11166|retainupdate200own|H|32302|1836|2692|33990|1848|1872|entry=1856|kept=1864|nothinginsert1none|H|34|-41684|-41620|126|-41672|-41664|nothinginsert1own|H|148|-41742|-41678|239|-41730|-41722|nothinginsert200none|H|4502|-40322|-36676|9372|-40310|-40302|nothinginsert200own|H|27502|-49624|-45978|32371|-49612|-49604|nothingupdate1none|H|57|-83443|-83411|125|-83431|-83423|nothingupdate1own|H|172|-83500|-83468|239|-83488|-83480|nothingupdate200none|H|9302|-72528|-73292|9372|-72516|-72508|nothingupdate200own|H|32302|-81830|-82594|32371|-81818|-81810	62.0	62.0	0	one
+views36	62.0	anonymous	True	False	System.AssertException: Assertion Failed: |retainupdate1none|H|92|266|326|195|278|302|entry=286|kept=294|retainupdate1own|H|172|166|226|266|178|202|entry=186|kept=194|retainupdate200none|H|9302|11138|11994|10991|11150|11174|entry=11158|kept=11166|retainupdate200own|H|32302|1836|2692|33990|1848|1872|entry=1856|kept=1864|nothinginsert1none|H|34|-41684|-41620|126|-41672|-41664|nothinginsert1own|H|148|-41742|-41678|239|-41730|-41722|nothinginsert200none|H|4502|-40322|-36676|9372|-40310|-40302|nothinginsert200own|H|27502|-49624|-45978|32371|-49612|-49604|nothingupdate1none|H|57|-83443|-83411|125|-83431|-83423|nothingupdate1own|H|172|-83500|-83468|239|-83488|-83480|nothingupdate200none|H|9302|-72528|-73292|9372|-72516|-72508|nothingupdate200own|H|32302|-81830|-82594|32371|-81818|-81810	62.0	62.0	0	two
+views36	67.0	anonymous	True	False	System.AssertException: Assertion Failed: |retainupdate1none|H|92|266|326|195|278|302|entry=291|kept=299|retainupdate1own|H|172|166|226|266|178|202|entry=191|kept=199|retainupdate200none|H|9302|11138|11994|10991|11150|11174|entry=11163|kept=11171|retainupdate200own|H|32302|1836|2692|33990|1848|1872|entry=1861|kept=1869|nothinginsert1none|H|34|-41684|-41620|126|-41672|-41664|nothinginsert1own|H|148|-41742|-41678|239|-41730|-41722|nothinginsert200none|H|4502|-40322|-36676|9372|-40310|-40302|nothinginsert200own|H|27502|-49624|-45978|32371|-49612|-49604|nothingupdate1none|H|57|-83443|-83411|125|-83431|-83423|nothingupdate1own|H|172|-83500|-83468|239|-83488|-83480|nothingupdate200none|H|9302|-72528|-73292|9372|-72516|-72508|nothingupdate200own|H|32302|-81830|-82594|32371|-81818|-81810	67.0	67.0	0	one
+views36	67.0	anonymous	True	False	System.AssertException: Assertion Failed: |retainupdate1none|H|92|266|326|195|278|302|entry=291|kept=299|retainupdate1own|H|172|166|226|266|178|202|entry=191|kept=199|retainupdate200none|H|9302|11138|11994|10991|11150|11174|entry=11163|kept=11171|retainupdate200own|H|32302|1836|2692|33990|1848|1872|entry=1861|kept=1869|nothinginsert1none|H|34|-41684|-41620|126|-41672|-41664|nothinginsert1own|H|148|-41742|-41678|239|-41730|-41722|nothinginsert200none|H|4502|-40322|-36676|9372|-40310|-40302|nothinginsert200own|H|27502|-49624|-45978|32371|-49612|-49604|nothingupdate1none|H|57|-83443|-83411|125|-83431|-83423|nothingupdate1own|H|172|-83500|-83468|239|-83488|-83480|nothingupdate200none|H|9302|-72528|-73292|9372|-72516|-72508|nothingupdate200own|H|32302|-81830|-82594|32371|-81818|-81810	67.0	67.0	0	two
+views36	68.0	anonymous	True	False	System.AssertException: Assertion Failed: |retainupdate1none|H|92|266|326|195|278|302|entry=291|kept=299|retainupdate1own|H|172|166|226|266|178|202|entry=191|kept=199|retainupdate200none|H|9302|11138|11994|10991|11150|11174|entry=11163|kept=11171|retainupdate200own|H|32302|1836|2692|33990|1848|1872|entry=1861|kept=1869|nothinginsert1none|H|34|-41684|-41620|126|-41672|-41664|nothinginsert1own|H|148|-41742|-41678|239|-41730|-41722|nothinginsert200none|H|4502|-40322|-36676|9372|-40310|-40302|nothinginsert200own|H|27502|-49624|-45978|32371|-49612|-49604|nothingupdate1none|H|57|-83443|-83411|125|-83431|-83423|nothingupdate1own|H|172|-83500|-83468|239|-83488|-83480|nothingupdate200none|H|9302|-72528|-73292|9372|-72516|-72508|nothingupdate200own|H|32302|-81830|-82594|32371|-81818|-81810	68.0	68.0	0	one
+views36	68.0	anonymous	True	False	System.AssertException: Assertion Failed: |retainupdate1none|H|92|266|326|195|278|302|entry=291|kept=299|retainupdate1own|H|172|166|226|266|178|202|entry=191|kept=199|retainupdate200none|H|9302|11138|11994|10991|11150|11174|entry=11163|kept=11171|retainupdate200own|H|32302|1836|2692|33990|1848|1872|entry=1861|kept=1869|nothinginsert1none|H|34|-41684|-41620|126|-41672|-41664|nothinginsert1own|H|148|-41742|-41678|239|-41730|-41722|nothinginsert200none|H|4502|-40322|-36676|9372|-40310|-40302|nothinginsert200own|H|27502|-49624|-45978|32371|-49612|-49604|nothingupdate1none|H|57|-83443|-83411|125|-83431|-83423|nothingupdate1own|H|172|-83500|-83468|239|-83488|-83480|nothingupdate200none|H|9302|-72528|-73292|9372|-72516|-72508|nothingupdate200own|H|32302|-81830|-82594|32371|-81818|-81810	68.0	68.0	0	two

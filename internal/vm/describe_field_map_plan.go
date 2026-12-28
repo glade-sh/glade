@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync/atomic"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -23,6 +24,7 @@ type sObjectFieldMapPlan struct {
 
 	omitCustomMetadataStamp, omitViewAllFields bool
 	omittedPermissionField, omittedQuoteField  string
+	omittedInputField                          string
 	featureVersion                             string
 	capturedFields                             map[string]storage.ApexSchemaFieldObservation
 	projection                                 storage.ApexDescribeFieldMap
@@ -50,6 +52,11 @@ func (vm *VM) planSObjectFieldMap(name string, definition storage.ObjectDefiniti
 	if isCustomSchemaName(name) || strings.EqualFold(name, "Task") || strings.EqualFold(name, "Account") {
 		plan.fieldNames = slices.AppendSeq(make([]string, 0, len(definition.Fields)), maps.Keys(definition.Fields))
 		vm.sortDescribeFieldNames(name, definition, plan.fieldNames)
+	}
+	if shape := vm.developerInputShape(name); shape.field != "" && !definition.CompleteFieldSnapshot {
+		if shape.since == 0 || apexversion.Before(plan.apiVersion, shape.since) {
+			plan.omittedInputField = shape.field
+		}
 	}
 	plan.omitCustomMetadataStamp = vm.omitCustomMetadataSystemModstamp(definition)
 	plan.omitViewAllFields = vm.omitPermissionViewAllFields(name, 50)
@@ -95,7 +102,10 @@ func (vm *VM) planSObjectFieldMap(name string, definition storage.ObjectDefiniti
 	}
 	plan.accountTier = strings.EqualFold(name, "Account") && vm.namedAccountTier()
 	plan.orderCatalog = vm.developerFieldOrderCatalog(name)
-	plan.savedInventory, _ = vm.savedTestFieldInventory(name)
+	plan.savedInventory, _ = vm.describeFieldInventory(name)
+	if plan.savedInventory == nil && !definition.CompleteFieldSnapshot {
+		plan.savedInventory, _ = changeEventInventory(name, plan.apiVersion)
+	}
 	return plan
 }
 

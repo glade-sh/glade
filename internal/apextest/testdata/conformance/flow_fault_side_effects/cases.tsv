@@ -1,0 +1,7 @@
+id	route	file
+sideidstest	istest	SideIdsTest
+sideedgetest	istest	SideEdgeTest
+sideparenttest	istest	SideParentTest
+sideactiontest	istest	SideActionTest
+sidemailtest	istest	SideMailTest
+siderefusetest	istest	SideRefuseTest

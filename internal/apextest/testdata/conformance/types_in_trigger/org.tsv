@@ -1,0 +1,61 @@
+id	api	route	outcome
+observe	50.0	istest	OBS|row0!:1:200/row0!!:2:400/true|row200!:1:1/row200!!:2:2/true|nested!:1:1/nested!!:2:2/true|outer!:1:1/outer!!:2:2/true|END
+observe	62.0	istest	OBS|row0!:1:200/row0!!:2:400/true|row200!:1:1/row200!!:2:2/true|nested!:1:1/nested!!:2:2/true|outer!:1:1/outer!!:2:2/true|END
+observe	67.0	istest	OBS|row0!:1:200/row0!!:2:400/true|row200!:1:1/row200!!:2:2/true|nested!:1:1/nested!!:2:2/true|outer!:1:1/outer!!:2:2/true|END
+observe	68.0	istest	OBS|row0!:1:200/row0!!:2:400/true|row200!:1:1/row200!!:2:2/true|nested!:1:1/nested!!:2:2/true|outer!:1:1/outer!!:2:2/true|END
+direct	50.0	anonymous	OBS|row0!:1:200/row0!!:2:400/true|row200!:1:1/row200!!:2:2/true|nested!:1:1/nested!!:2:2/true|outer!:1:1/outer!!:2:2/true|END
+direct	62.0	anonymous	OBS|row0!:1:200/row0!!:2:400/true|row200!:1:1/row200!!:2:2/true|nested!:1:1/nested!!:2:2/true|outer!:1:1/outer!!:2:2/true|END
+direct	67.0	anonymous	OBS|row0!:1:200/row0!!:2:400/true|row200!:1:1/row200!!:2:2/true|nested!:1:1/nested!!:2:2/true|outer!:1:1/outer!!:2:2/true|END
+direct	68.0	anonymous	OBS|row0!:1:200/row0!!:2:400/true|row200!:1:1/row200!!:2:2/true|nested!:1:1/nested!!:2:2/true|outer!:1:1/outer!!:2:2/true|END
+lines	50.0	tooling	18 lines, not covered: 2 of them
+lines	62.0	tooling	18 lines, not covered: 2 of them
+lines	67.0	tooling	18 lines, not covered: 2 of them
+lines	68.0	tooling	18 lines, not covered: 17,18
+ScopePlatform50	50.0	tooling	compiled
+ScopePlatform62	62.0	tooling	compiled
+ScopePlatform67	67.0	tooling	compiled
+ScopePlatform68	68.0	tooling	compiled
+ScopeEnumStatic50	50.0	tooling	Duplicate modifier: static
+ScopeEnumStatic62	62.0	tooling	Duplicate modifier: static
+ScopeEnumStatic67	67.0	tooling	Duplicate modifier: static
+ScopeEnumStatic68	68.0	tooling	Duplicate modifier: static
+ScopeInterfaceStatic50	50.0	tooling	static is not allowed on interfaces
+ScopeInterfaceStatic62	62.0	tooling	static is not allowed on interfaces
+ScopeInterfaceStatic67	67.0	tooling	static is not allowed on interfaces
+ScopeInterfaceStatic68	68.0	tooling	static is not allowed on interfaces
+ScopePropProtected50	50.0	tooling	protected is not allowed in triggers
+ScopePropProtected62	62.0	tooling	protected is not allowed in triggers
+ScopePropProtected67	67.0	tooling	protected is not allowed in triggers
+ScopePropProtected68	68.0	tooling	protected is not allowed in triggers
+ScopePropTest50	50.0	tooling	IsTest is not allowed on properties
+ScopePropTest62	62.0	tooling	IsTest is not allowed on properties
+ScopePropTest67	67.0	tooling	IsTest is not allowed on properties
+ScopePropTest68	68.0	tooling	IsTest is not allowed on properties
+ScopeClassAura50	50.0	tooling	AuraEnabled is not allowed on classes
+ScopeClassAura62	62.0	tooling	AuraEnabled is not allowed on classes
+ScopeClassAura67	67.0	tooling	AuraEnabled is not allowed on classes
+ScopeClassAura68	68.0	tooling	AuraEnabled is not allowed on classes
+ScopeClassStaticFinal50	50.0	tooling	static can only be used on fields of a top level type
+ScopeClassStaticFinal62	62.0	tooling	static can only be used on fields of a top level type
+ScopeClassStaticFinal67	67.0	tooling	static can only be used on fields of a top level type
+ScopeClassStaticFinal68	68.0	tooling	static can only be used on fields of a top level type
+ScopePropStatic50	50.0	tooling	static can only be used on fields of a top level type
+ScopePropStatic62	62.0	tooling	static can only be used on fields of a top level type
+ScopePropStatic67	67.0	tooling	static can only be used on fields of a top level type
+ScopePropStatic68	68.0	tooling	static can only be used on fields of a top level type
+ScopeInterfaceVirtual50	50.0	tooling	compiled
+ScopeInterfaceVirtual62	62.0	tooling	compiled
+ScopeInterfaceVirtual67	67.0	tooling	compiled
+ScopeInterfaceVirtual68	68.0	tooling	compiled
+ScopeEnumTest50	50.0	tooling	IsTest is not allowed on fields
+ScopeEnumTest62	62.0	tooling	IsTest is not allowed on fields
+ScopeEnumTest67	67.0	tooling	IsTest is not allowed on fields
+ScopeEnumTest68	68.0	tooling	IsTest is not allowed on fields
+ScopePropAura50	50.0	tooling	AuraEnabled properties require at least one of the following global, public
+ScopePropAura62	62.0	tooling	AuraEnabled properties require at least one of the following global, public
+ScopePropAura67	67.0	tooling	AuraEnabled properties require at least one of the following global, public
+ScopePropAura68	68.0	tooling	AuraEnabled properties require at least one of the following global, public
+ScopeGeneric50	50.0	tooling	Identifier name is reserved: Inner
+ScopeGeneric62	62.0	tooling	Identifier name is reserved: Inner
+ScopeGeneric67	67.0	tooling	Identifier name is reserved: Inner
+ScopeGeneric68	68.0	tooling	Identifier name is reserved: Inner

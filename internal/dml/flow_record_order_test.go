@@ -112,3 +112,34 @@ func TestFirstFlowRecordBesideAnUnsupportedCriterion(t *testing.T) {
 		}
 	}
 }
+
+func TestFlowLookupRecordAccessPass(t *testing.T) {
+	org := testOrg()
+	e := NewEngine(&org)
+	e.RecordCreations = &RecordCreations{}
+	for _, name := range []string{"first", "second"} {
+		if result := e.Insert([]storage.Record{{Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue(name)}}})[0]; !result.Success {
+			t.Fatal(result)
+		}
+	}
+	opened, closed, reads := 0, 0, 0
+	e.SetRecordAccessPass(func() func() {
+		opened++
+		return func() { closed++ }
+	})
+	e.UserModeRecordVisible = func(_ string, r storage.Record) bool {
+		if opened != closed+1 {
+			t.Fatal("visibility outside the read pass")
+		}
+		reads++
+		return true
+	}
+	frame := newFlowFrame()
+	frame.userMode = true
+	for i := 1; i <= 2; i++ {
+		rows, _, err := e.flowRecordLookupRecords(storage.FlowRecordLookup{Name: "Get", ObjectName: "Account"}, storage.Record{}, storage.ObjectDefinition{}, frame)
+		if err != nil || len(rows) != 2 || opened != i || closed != i || reads != 2*i {
+			t.Fatalf("rows=%d opened=%d closed=%d reads=%d err=%v", len(rows), opened, closed, reads, err)
+		}
+	}
+}

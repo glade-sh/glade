@@ -22,7 +22,9 @@ func TestSavedFieldProvenancePreservesDescribe(t *testing.T) {
 		{"DandBCompany", "IsDeleted", "", flags, "false/false/true", "true/true/false"},
 		{"WorkforceCapacityUnit", "WorkforceCapacityId", "Capacity hint", "f.isNillable()", "false", "true"},
 		{"WorkType", "EstimatedDuration", "Duration hint", "f.isNillable()", "false", "true"},
-		{"OperatingHours", "TimeZone", "Schedule zone hint", "f.isNillable()", "false", "true"},
+		// TimeZone is a required picklist, so neither route calls it nillable.
+		// NATIVE required_picklists/org.tsv:213 istest 50.0-68.0
+		{"OperatingHours", "TimeZone", "Schedule zone hint", "f.isNillable()", "false", "false"},
 		{"EmailMessage", "RelatedToId", "Related record", "f.getRelationshipName()", "null", "null"},
 	}
 	var body strings.Builder

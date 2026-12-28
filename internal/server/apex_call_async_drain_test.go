@@ -385,10 +385,9 @@ global class AsyncImmediateResource {
 		accounts                    []string
 	}{
 		{name: "save accepted", status: "Completed", accounts: []string{"Pub", "Sub"}},
-		// Known limit: rejecting the shared save discards both writes, even
-		// though PublishImmediately delivers the event in a separate transaction.
-		{name: "subscriber save rejected", rejectAccount: "Sub", status: "Failed"},
-		{name: "publisher save rejected", rejectAccount: "Pub", status: "Failed"},
+		// Local contract: a rejected transaction cannot undo the other one.
+		{name: "subscriber save rejected", rejectAccount: "Sub", status: "Completed", accounts: []string{"Pub"}},
+		{name: "publisher save rejected", rejectAccount: "Pub", status: "Failed", accounts: []string{"Sub"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			host := newAsyncDrainHostWithFiles(t, "67.0", map[string]string{
@@ -425,7 +424,7 @@ global class AsyncImmediateResource {
 				if job["JobType"] != "Queueable" || job["Status"] != tc.status {
 					t.Errorf("job = %v:%v, want Queueable:%s", job["JobType"], job["Status"], tc.status)
 				}
-				if tc.rejectAccount != "" {
+				if tc.status == "Failed" {
 					if want := "rejected Account " + tc.rejectAccount; job["ExtendedStatus"] != want {
 						t.Errorf("job error = %v, want %q", job["ExtendedStatus"], want)
 					}
@@ -451,8 +450,53 @@ global class AsyncImmediateResource {
 			checkLiveAndDisk(t, tc.accounts)
 			if tc.rejectAccount != "" {
 				call(http.MethodPut, `"saved"`)
-				t.Run("next write", func(t *testing.T) { checkLiveAndDisk(t, []string{"Next"}) })
+				t.Run("next write", func(t *testing.T) { checkLiveAndDisk(t, append([]string{"Next"}, tc.accounts...)) })
 			}
+		})
+	}
+}
+
+func TestRejectedPublisherKeepsSubscriberJob(t *testing.T) {
+	for _, route := range []string{"rest", "remoting"} {
+		t.Run(route, func(t *testing.T) {
+			host := newAsyncDrainHostWithTrigger(t, "68.0", map[string]string{
+				"classes/AsyncSignalResource.cls":          apexCallAsyncResource,
+				"classes/AsyncSignalResource.cls-meta.xml": `<ApexClass><apiVersion>68.0</apiVersion><status>Active</status></ApexClass>`,
+				"classes/AsyncRemote.cls":                  apexCallAsyncRemoting,
+				"classes/AsyncRemote.cls-meta.xml":         `<ApexClass><apiVersion>68.0</apiVersion><status>Active</status></ApexClass>`,
+				"pages/Remote.page":                        `<apex:page controller="AsyncRemote"></apex:page>`,
+				"pages/Remote.page-meta.xml":               `<ApexPage><apiVersion>68.0</apiVersion><label>Remote</label></ApexPage>`,
+			}, asyncDrainController, `trigger AsyncEvtTrg on AsyncEvt__e (after insert) {
+				insert new Account(Name='Subscriber', Description='saved');
+				System.enqueueJob(new AsyncCtrl.Q('child', false, false));
+			}`)
+			configureVisualforceTestPrincipal(t, host.handler)
+			event := host.org.Objects["AsyncEvt__e"]
+			event.Definition.Metadata = map[string]string{"publishBehavior": "PublishImmediately"}
+			host.org.Objects["AsyncEvt__e"] = event
+			host.checkAsyncRestart(t, []string{"Q-child:seesAction=0", "Subscriber:saved"}, "Queueable:Completed", func(store *storage.SQLiteStore) string {
+				host.handler.Store = asyncSaveFunc(func(org storage.OrgState) error {
+					for _, record := range org.Objects["Account"].Records {
+						if record.Fields["Name"].String == "D-r" {
+							return fmt.Errorf("rejected publisher")
+						}
+					}
+					return store.Save(org)
+				})
+				if route == "rest" {
+					rec := httptest.NewRecorder()
+					host.handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/apexrest/asyncsignals/1", nil))
+					if rec.Code == http.StatusOK || !strings.Contains(rec.Body.String(), "rejected publisher") {
+						t.Errorf("response = %d %s", rec.Code, rec.Body.String())
+					}
+				} else {
+					got := postVisualforceRemotingWithViewState(t, host.handler, `[{"action":"AsyncRemote","method":"publish","data":["r"],"type":"rpc","tid":1}]`)
+					if len(got) != 1 || got[0].Status || got[0].Message != "rejected publisher" {
+						t.Errorf("response = %#v", got)
+					}
+				}
+				return ""
+			})
 		})
 	}
 }

@@ -6,17 +6,20 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"maps"
 	"math/big"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/lwcbrowser"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // List reads share the same transport, but preserve their distinct native
@@ -44,11 +47,16 @@ func (s *Server) handleLightningListRead(w http.ResponseWriter, r *http.Request,
 		writeLDSRecordResponse(w, nil, &lwcbrowser.WireError{Message: "invalid list wire request"})
 		return
 	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
+	s.ensureLocalOrg()
+	var data any
+	var wireErr *lwcbrowser.WireError
+	if view := s.listWireView(r, operation, config); view != s {
+		data, wireErr = view.listReadData(operation, config)
+	} else {
+		reader := &Server{Org: s.lightningReadOrg(), Source: s.Source}
+		defer s.rememberLightningObjects(reader.Org)
+		data, wireErr = reader.listReadData(operation, config)
 	}
-	data, wireErr := s.listReadData(operation, config)
 	writeListReadResponse(w, data, wireErr)
 }
 
@@ -74,7 +82,9 @@ func (s *Server) listDeleteTarget(org *storage.OrgState, config map[string]any) 
 }
 
 func (s *Server) listDeleteData(config map[string]any) *lwcbrowser.WireError {
-	objectName, view, err := s.listDeleteTarget(s.Org, config)
+	org := s.lightningRequestOrg()
+	defer s.rememberLightningObjects(org)
+	objectName, view, err := s.listDeleteTarget(org, config)
 	if err != nil {
 		return err
 	}
@@ -107,6 +117,7 @@ func (s *Server) listDeleteData(config map[string]any) *lwcbrowser.WireError {
 	if tooling, ok := s.Source.ToolingOrg.Objects["ListView"]; ok {
 		tooling.DeleteRecord(storage.ID(view.ID))
 	}
+	s.projectViews.Invalidate()
 	s.Source.sortAndIndexComponents()
 	return nil
 }
@@ -118,7 +129,49 @@ func (s *Server) handleLightningListWrite(w http.ResponseWriter, r *http.Request
 		return
 	}
 	data, err := s.listWriteData(operation, config)
+	if a := s.dataAccess(r); a != nil && err == nil {
+		if reply, ok := data.(map[string]any); ok {
+			reply = maps.Clone(reply)
+			if preferences, ok := reply["userPreferences"].(map[string]any); ok {
+				reply["userPreferences"] = maps.Clone(preferences)
+			}
+			readableListReply(a, listConfigString(config, "objectApiName"), *s.Org, reply)
+			data = reply
+		}
+	}
 	writeListReadResponse(w, data, err)
+}
+
+// The write is saved as asked. Its answer names only fields the user can read.
+func readableListReply(a *vm.DataAccess, object string, org storage.OrgState, data any) {
+	reply, _ := data.(map[string]any)
+	name, ok := storage.ResolveObjectName(org, object)
+	if !ok || reply == nil {
+		return
+	}
+	readablePreferences(a, name, reply)
+	if preferences, ok := reply["userPreferences"].(map[string]any); ok {
+		readablePreferences(a, name, preferences)
+	}
+	for _, key := range []string{"displayColumns", "filteredByInfo"} {
+		if values, ok := reply[key].([]any); ok {
+			reply[key] = slices.DeleteFunc(slices.Clone(values), func(entry any) bool {
+				column, _ := entry.(map[string]any)
+				field, _ := column["fieldApiName"].(string)
+				return field != "" && !a.ReadField(name, field)
+			})
+		}
+	}
+}
+
+func readablePreferences(a *vm.DataAccess, name string, preferences map[string]any) {
+	for _, key := range []string{"columnWidths", "columnWrap"} {
+		if values, ok := preferences[key].(map[string]any); ok {
+			values = maps.Clone(values)
+			maps.DeleteFunc(values, func(field string, _ any) bool { return !a.ReadField(name, field) })
+			preferences[key] = values
+		}
+	}
 }
 
 func (s *Server) listWriteData(operation string, config map[string]any) (any, *lwcbrowser.WireError) {
@@ -128,7 +181,9 @@ func (s *Server) listWriteData(operation string, config map[string]any) (any, *l
 // Admission uses the same validation as dispatch, stopping before the
 // preferences, metadata file or source index can change.
 func (s *Server) listWrite(operation string, config map[string]any, apply bool) (any, *lwcbrowser.WireError) {
-	objectName, object, ok := findOrgObject(s.Org, listConfigString(config, "objectApiName"))
+	org := s.lightningRequestOrg()
+	defer s.rememberLightningObjects(org)
+	objectName, object, ok := findOrgObject(org, listConfigString(config, "objectApiName"))
 	if !ok {
 		id := "1356115655"
 		if operation == "createListInfo" {
@@ -148,6 +203,14 @@ func (s *Server) listWrite(operation string, config map[string]any, apply bool) 
 		preferences := listPreferencesData(view, canonicalListColumns(object.Definition, s.Org.Namespace, view.Columns))
 		for _, key := range []string{"columnWidths", "columnWrap", "orderedBy"} {
 			if value, present := config[key]; present {
+				if key == "columnWidths" {
+					if updates, ok := value.(map[string]any); ok {
+						current, _ := view.Preferences[key].(map[string]any)
+						merged := cloneListConfig(current)
+						maps.Copy(merged, updates)
+						value = merged
+					}
+				}
 				if key == "columnWrap" {
 					// Native preference writes ignore unknown columns and retain
 					// the current defaults for columns omitted from the request.
@@ -245,6 +308,7 @@ func (s *Server) listWrite(operation string, config map[string]any, apply bool) 
 			}
 		}
 	}
+	s.projectViews.Invalidate()
 	s.Source.sortAndIndexComponents()
 	return s.listInfoData(view, object.Definition, canonicalListColumns(object.Definition, s.Org.Namespace, view.Columns)), nil
 }
@@ -469,7 +533,7 @@ func (s *Server) listReadData(operation string, config map[string]any) (any, *lw
 		return s.relatedListRecordsData(config)
 	case "getRelatedListCount":
 		req := lwcbrowser.WireGetRelatedListRecordsRequest{ParentRecordID: listConfigString(config, "parentRecordId"), RelatedListID: listConfigString(config, "relatedListId")}
-		records, err := getRelatedListRecordsWireData(s.Org, req)
+		count, err := s.relatedListCount(req)
 		if err != nil {
 			return nil, err
 		}
@@ -477,7 +541,6 @@ func (s *Server) listReadData(operation string, config map[string]any) (any, *lw
 		if maximum < 1 || maximum > 1999 {
 			return nil, &lwcbrowser.WireError{Type: "NUMBER_OUTSIDE_VALID_RANGE", Status: 400, RecordErrorID: "242608947", Message: "maxSize parameter must be between 1 and 1999"}
 		}
-		count := records["count"].(int)
 		parent, _, _ := findOrgRecord(s.Org, req.ParentRecordID)
 		hasMore := count > maximum
 		if hasMore {
@@ -648,6 +711,11 @@ func (s *Server) listCollectionData(operation, objectName string, config map[str
 // product describe traversal rather than interpreting a parent's own lookups
 // as child relationships. Keep support for older preassembled parent metadata.
 func relatedListChild(org *storage.OrgState, parentName, relationship string) (string, storage.ObjectState, storage.Relationship, bool) {
+	return (&Server{Org: org}).relatedListChild(parentName, relationship)
+}
+
+func (s *Server) relatedListChild(parentName, relationship string) (string, storage.ObjectState, storage.Relationship, bool) {
+	org := s.Org
 	for _, descriptor := range describeChildRelationships(parentName, org) {
 		name, _ := descriptor["relationshipName"].(string)
 		if name == "" || !strings.EqualFold(name, relationship) {
@@ -655,6 +723,11 @@ func relatedListChild(org *storage.OrgState, parentName, relationship string) (s
 		}
 		childName, _ := descriptor["childSObject"].(string)
 		field, _ := descriptor["field"].(string)
+		if s.detail != nil {
+			if _, ok := s.detail.schema(childName); !ok {
+				continue
+			}
+		}
 		child := org.Objects[childName]
 		lookup, ok := child.Definition.Fields[field]
 		if !ok || lookup.Type != storage.FieldReference ||
@@ -663,7 +736,7 @@ func relatedListChild(org *storage.OrgState, parentName, relationship string) (s
 		}
 		return childName, child, storage.Relationship{Field: field, ChildRelationship: name, ParentObjects: []string{parentName}}, true
 	}
-	if parent, ok := org.Objects[parentName]; ok {
+	if parent, ok := org.Objects[parentName]; ok && !org.IsReadProjection() {
 		for _, relation := range parent.Definition.Relations {
 			if !strings.EqualFold(relation.ChildRelationship, relationship) || relation.Field == "" {
 				continue
@@ -763,7 +836,7 @@ func (s *Server) relatedListInfoData(config map[string]any) (any, *lwcbrowser.Wi
 		return nil, &lwcbrowser.WireError{Type: "INSUFFICIENT_ACCESS", Status: 403, RecordErrorID: id, Message: "You don't have access to this record. Ask your administrator for help or to request access."}
 	}
 	relationship := listConfigString(config, "relatedListId")
-	childName, child, relation, ok := relatedListChild(s.Org, parentName, relationship)
+	childName, child, relation, ok := s.relatedListChild(parentName, relationship)
 	if !ok || relation.ChildRelationship == "" {
 		return nil, &lwcbrowser.WireError{Type: "INVALID_TYPE", Status: 400, RecordErrorID: "-1287131655", Message: "The related lists UI API does not currently support this entity"}
 	}
@@ -936,7 +1009,20 @@ func (s *Server) relatedListsInfoData(config map[string]any) (any, *lwcbrowser.W
 	lists := []any{}
 	for _, descriptor := range describeChildRelationships(parentName, s.Org) {
 		name, _ := descriptor["relationshipName"].(string)
-		childName, child, relation, ok := relatedListChild(s.Org, parentName, name)
+		childName, _ := descriptor["childSObject"].(string)
+		field, _ := descriptor["field"].(string)
+		child := s.Org.Objects[childName]
+		if s.detail != nil {
+			child = s.detail.live.Objects[childName]
+			if child.Definition.APIName == "" {
+				child.Definition, _ = storage.StandardObjectDefinition(childName)
+			}
+		}
+		relation := storage.Relationship{Field: field, ChildRelationship: name}
+		ok := true
+		if !s.Org.IsReadProjection() {
+			childName, child, relation, ok = s.relatedListChild(parentName, name)
+		}
 		if !ok || name == "" {
 			continue
 		}
@@ -968,7 +1054,7 @@ func (s *Server) relatedListRecordsData(config map[string]any) (map[string]any, 
 		return nil, &lwcbrowser.WireError{Message: "parent record not found"}
 	}
 	relationship := listConfigString(config, "relatedListId")
-	_, child, relation, ok := relatedListChild(s.Org, parentName, relationship)
+	_, child, relation, ok := s.relatedListChild(parentName, relationship)
 	if !ok {
 		return nil, &lwcbrowser.WireError{Type: "INVALID_TYPE", Status: 400, RecordErrorID: "531283287", Message: "The related lists UI API currently does not support this related list"}
 	}
@@ -979,14 +1065,10 @@ func (s *Server) relatedListRecordsData(config map[string]any) (map[string]any, 
 	if err := s.relatedListRequiredFieldError(parentName, child.Definition, relation.ChildRelationship, config); err != nil {
 		return nil, err
 	}
-	selected := child
-	selected.SetRecords(make(map[storage.ID]storage.Record))
-	for id, record := range child.Records {
-		if value, ok := record.Fields[relation.Field]; ok && storage.IDsEqual(storage.ID(fmt.Sprint(storageValueJSON(value))), parent.ID) {
-			selected.PutRecord(id, record)
-		}
-	}
-	data, err := s.listRecordPageData(selected, config, nil)
+	data, err := s.listPage(child, config, nil, func(record storage.Record) bool {
+		value, ok := record.Fields[relation.Field]
+		return ok && storage.IDsEqual(storage.ID(fmt.Sprint(storageValueJSON(value))), parent.ID)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -1067,6 +1149,17 @@ func (s *Server) relatedListRequiredFieldError(parentName string, def storage.Ob
 // List views and related lists use the same record selection, ordering and
 // paging path; their callers supply the list reference and view-only facets.
 func (s *Server) listRecordPageData(object storage.ObjectState, config map[string]any, filters []listViewFilterXML) (map[string]any, *lwcbrowser.WireError) {
+	return s.listPage(object, config, filters, nil)
+}
+
+func (s *Server) listRows(object storage.ObjectState) map[storage.ID]storage.Record {
+	if s.detail != nil {
+		return s.detail.live.Objects[object.Definition.APIName].Records
+	}
+	return object.Records
+}
+
+func (s *Server) listPage(object storage.ObjectState, config map[string]any, filters []listViewFilterXML, related func(storage.Record) bool) (map[string]any, *lwcbrowser.WireError) {
 	pageSize := listNumber(config, "pageSize", 50)
 	if pageSize < 1 || pageSize > 2000 {
 		return nil, &lwcbrowser.WireError{Status: 400, Message: "invalid list page size"}
@@ -1101,8 +1194,9 @@ func (s *Server) listRecordPageData(object storage.ObjectState, config map[strin
 		whereInclusive = parts[2] == "gte"
 		whereMinimum, _ = new(big.Rat).SetString(parts[3])
 	}
-	for id, record := range object.Records {
-		if record.System.IsDeleted {
+	rows := s.listRows(object)
+	for id, record := range rows {
+		if record.System.IsDeleted || related != nil && !related(record) || s.access != nil && !s.access.Visible(object.Definition.APIName, record) {
 			continue
 		}
 		match := true
@@ -1130,8 +1224,11 @@ func (s *Server) listRecordPageData(object storage.ObjectState, config map[strin
 			descending := strings.HasPrefix(sortField, "-")
 			name := strings.TrimPrefix(sortField, "-")
 			name = wireFieldName(name)
-			left, _ := object.Records[storage.ID(ids[i])].GetField(name)
-			right, _ := object.Records[storage.ID(ids[j])].GetField(name)
+			if s.access != nil && !s.access.ReadField(object.Definition.APIName, name) {
+				continue
+			}
+			left, _ := rows[storage.ID(ids[i])].GetField(name)
+			right, _ := rows[storage.ID(ids[j])].GetField(name)
 			a, b := fmt.Sprint(storageValueJSON(left)), fmt.Sprint(storageValueJSON(right))
 			if name == "Id" {
 				a, b = ids[i], ids[j]
@@ -1167,6 +1264,9 @@ func (s *Server) listRecordPageData(object storage.ObjectState, config map[strin
 	}
 	context := newRecordTimeContext(s.Org)
 	for _, id := range ids[offset:end] {
+		if s.detail != nil {
+			s.detail.selectFields([]string{id}, fields, optional, false)
+		}
 		row, err := getLDSRecordWireDataInLocation(s.Org, lwcbrowser.WireGetRecordRequest{RecordID: id, Fields: fields, OptionalFields: optional}, s.Source, context.ldsLocation())
 		if err != nil {
 			return nil, err
@@ -1176,7 +1276,7 @@ func (s *Server) listRecordPageData(object storage.ObjectState, config map[strin
 		if len(fields) == 0 && len(optional) == 0 {
 			row["fields"] = map[string]any{}
 		}
-		s.projectListRecord(row, object.Records[storage.ID(id)], object.Definition, context)
+		s.projectListRecord(row, rows[storage.ID(id)], object.Definition, context)
 		records = append(records, row)
 	}
 	var next, previous any

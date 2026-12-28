@@ -127,7 +127,9 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 				return execOutcome{}, err
 			}
 		}
-		if vm.traceEnabled && result != nil && result.traceEnabled {
+		// SOAP DebugOnly prints code units and user debug lines. Recording
+		// each statement can drop the end of a long-running code unit.
+		if vm.traceEnabled && vm.logToolingOrg == nil && result != nil && result.traceEnabled {
 			if len(result.Trace) >= maxTraceEvents {
 				// A capped trace only counts drops; its event payload is discarded.
 				appendResultTrace(result, trace.Event{})
@@ -164,11 +166,30 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 				return execOutcome{}, fmt.Errorf("%s %s: %w", inst.Type, inst.Name, err)
 			}
 			value = coerced
+			if vm.heapMaySample {
+				value = vm.sampleScalarCopy(inst.Expr, inst.Type, value)
+				// heap_object_lifetime measures a retained AccessType. An
+				// enum passed directly to stripInaccessible has no such row.
+				if value.Kind == ValueObject && value.Type == "AccessType" && !value.classInstance && vm.samplesSavedObjects() {
+					vm.sampleLoad("AccessType")
+				}
+			}
 			value.Static = inst.Type
 			vm.hideRespelledVariable(inst.Name)
 			vm.storeHeapLocal(inst.Name, value)
-			vm.noteHeapDeclaration(inst.Pos, inst.Name)
+			if entry := vm.testExecutionEntry; vm.limits.heapSampleCount != 0 && entry != nil && value.Kind == ValueInt && vm.directHeapReading(&inst.Expr) &&
+				canonicalApexScalarType(inst.Type) == "Integer" && vm.inHeapSampleEntry() {
+				entry.heapSampleLocal = inst.Name
+			}
+			if vm.heapMaySample {
+				vm.noteHeapDeclaration(inst.Pos, inst.Name)
+			}
 			vm.VarTypes[inst.Name] = inst.Type
+			if vm.currentMethod.isTrigger && inst.Expr.Kind == "" && vm.activeTrigger != nil {
+				if _, _, err := vm.triggerAccessor(inst.Name, "set", []Value{value}); err != nil {
+					return execOutcome{}, err
+				}
+			}
 			if vm.bindFrame.declWatch != nil {
 				vm.bindFrame.noteDeclared(inst.Name)
 			}
@@ -194,6 +215,9 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 				if local, ok := vm.lookupGlobalName(inst.Name); ok && vm.Globals[local].Kind == ValueInt && canonicalApexScalarType(vm.VarTypes[local]) == "Integer" {
 					vm.limits.heapOverwriteCount++
 				}
+			}
+			if vm.heapMaySample && inst.Expr.Kind == ir.ExprVariable {
+				value = vm.sampleScalarCopy(inst.Expr, vm.VarTypes[inst.Name], value)
 			}
 			if heapPlan.kind == heapPlanLoopRow {
 				err = vm.assignHeapRow(inst.Name, value)
@@ -294,7 +318,7 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 					stack[0].anonymousDirectThrow = vm.callStack[0].anonymousDirectThrow
 				}
 				vm.heapUntrack()
-				thrown = annotateException(value, stack)
+				thrown = annotateException(value, vm.exceptionFrames(stack))
 				vm.heapBoundOwn(thrown)
 			} else {
 				if len(vm.activeExceptions) == 0 {
@@ -357,6 +381,21 @@ func (vm *VM) updateHeapLimitAfter(plan heapStatementPlan) error {
 		if !vm.hb.compare {
 			bound = heapBoundFast
 		}
+	}
+	// Plans include internal record markers and omit the frames that wait in a
+	// handler. An adjusted trigger uses the same native sample for its
+	// statements and its explicit reads.
+	if h := vm.heapLoops.trigger; h != nil {
+		if bound == heapBoundFast && vm.triggerHeapSkips(h) {
+			return nil
+		}
+		vm.hb.pending = false
+		vm.limits.HeapSize = vm.triggerHeapForLimit(h)
+		if bound == heapBoundVerify {
+			vm.hb.compare = false
+			vm.verifyTriggerHeap(h, vm.limits.HeapSize)
+		}
+		return vm.checkLimit("heapSize", vm.limits.HeapSize, vm.limitCaps.HeapSize)
 	}
 	if bound == heapBoundFast && vm.heapBoundFastCheck() {
 		return nil
@@ -591,6 +630,7 @@ func (vm *VM) heapStaticRootMaps() []map[string]Field {
 	if vm.heapStaticRootsOK && vm.heapStaticRootsLen == len(vm.Classes) {
 		return vm.heapStaticRoots
 	}
+	vm.heapFoldedIntegers = nil
 	if frozen := vm.frozenClassLookup; frozen != nil && !vm.classMapWritten && sameMap(frozen.heapStaticClasses, vm.Classes) {
 		frozen.heapStaticRootsOnce.Do(func() {
 			frozen.heapStaticRoots, frozen.heapStaticRootsOK = vm.collectHeapStaticRootMaps(make(map[string]map[string]Field))
@@ -1003,14 +1043,14 @@ func (vm *VM) traceDMLArgs(operation string, records []storage.Record, rows int)
 
 func (vm *VM) traceMethodArgs(method Method) map[string]any {
 	args := map[string]any{
-		trace.ArgMethod: method.Name,
-		trace.ArgClass:  method.ClassName,
+		trace.ArgMethod: triggerDisplayName(method.Name),
+		trace.ArgClass:  triggerDisplayName(method.ClassName),
 	}
 	trace.AddSourceArgs(args, method.File, method.Line, method.Column)
 	if namespace := strings.TrimSpace(vm.methodTraceNamespace(method)); namespace != "" {
 		args[trace.ArgNamespace] = namespace
 	}
-	args[trace.ArgOperationID] = trace.StableOperationID(method.File, method.Line, "method", method.Name)
+	args[trace.ArgOperationID] = trace.StableOperationID(method.File, method.Line, "method", triggerDisplayName(method.Name))
 	return args
 }
 
@@ -1046,12 +1086,12 @@ func (vm *VM) traceOperationArgs(kind, detail string) map[string]any {
 	frame := vm.traceSourceFrame()
 	trace.AddSourceArgs(args, frame.File, frame.Line, frame.Column)
 	if className := strings.TrimSpace(vm.currentClass); className != "" {
-		args[trace.ArgClass] = className
+		args[trace.ArgClass] = triggerDisplayName(className)
 	} else if className := strings.TrimSpace(vm.currentMethod.ClassName); className != "" {
-		args[trace.ArgClass] = className
+		args[trace.ArgClass] = triggerDisplayName(className)
 	}
 	if methodName := strings.TrimSpace(vm.currentMethod.Name); methodName != "" {
-		args[trace.ArgMethod] = methodName
+		args[trace.ArgMethod] = triggerDisplayName(methodName)
 	}
 	if namespace := strings.TrimSpace(vm.currentExecutionNamespace()); namespace != "" {
 		args[trace.ArgNamespace] = namespace
@@ -1224,6 +1264,7 @@ func (vm *VM) executeBlockScopeKeeping(program ir.Program, inst ir.Instruction, 
 	}
 	completed := false
 	keepsDeparted := vm.keepsDepartedLocals(vm.currentSource)
+	relay := vm.limits.heapSampleCount != 0 && !keepsDeparted && inst.Op == ir.OpIf && vm.keepsRelayText()
 	defer func() {
 		restore := func(name string, binding outerBinding) {
 			// A String local of a block that ended stays visible to dynamic
@@ -1242,8 +1283,8 @@ func (vm *VM) executeBlockScopeKeeping(program ir.Program, inst ir.Instruction, 
 					vm.rememberClosedSOQLLocal(name, vm.VarTypes[name], value)
 				}
 			}
-			if keepsDeparted && (!binding.existed || vm.bindFrame.declaredSince(name, binding.declStart)) {
-				if value, ok := vm.Globals[name]; ok {
+			if (keepsDeparted || relay && completed) && (!binding.existed || vm.bindFrame.declaredSince(name, binding.declStart)) {
+				if value, ok := vm.Globals[name]; ok && (keepsDeparted || value.Kind == ValueString && !heapIDHandle(value)) {
 					vm.keepDeparted(binding.site, name, value, 0)
 				}
 			}
@@ -1387,7 +1428,7 @@ func (vm *VM) setCurrentStatement(inst ir.Instruction, source string) {
 		symbol = vm.cachedApexMethodFrameSymbol(vm.currentMethod)
 		file = vm.currentMethod.File
 	}
-	vm.currentStatement = callFrame{Symbol: symbol, File: file, Line: line, Column: column, trimmedLines: vm.currentMethod.Program.TrimmedLines, statement: true, triggerMethod: triggerMethod}
+	vm.currentStatement = callFrame{Symbol: symbol, File: file, Line: line, Column: column, trimmedLines: vm.currentMethod.Program.TrimmedLines, statement: true, triggerMethod: triggerMethod, triggerType: vm.inTriggerType()}
 	vm.currentSource = source
 	vm.hasStatement = true
 	if vm.coverage != nil {
@@ -1402,7 +1443,7 @@ func (vm *VM) setCurrentStatement(inst ir.Instruction, source string) {
 // the access-cache reset, so the generation is part of the key.
 func (vm *VM) cachedApexMethodFrameSymbol(method Method) string {
 	if method.isTriggerLocal() {
-		return method.ClassName // A class may have the name of the trigger.
+		return triggerDisplayName(method.ClassName) // A class may have the name of the trigger.
 	}
 	key := frameSymbolKey{MethodName: method.Name, MethodClassName: method.ClassName, ExecutionNamespace: vm.currentExecutionNamespace(), Generation: vm.classLookupGeneration}
 	if vm.Org != nil {
@@ -1414,7 +1455,7 @@ func (vm *VM) cachedApexMethodFrameSymbol(method Method) string {
 	if cached, ok := vm.frameSymbolCache[key]; ok {
 		return cached
 	}
-	symbol := vm.apexMethodFrameSymbol(method)
+	symbol := triggerDisplayName(vm.apexMethodFrameSymbol(method))
 	if !vm.frameSymbolFirstValid {
 		vm.frameSymbolFirstKey = key
 		vm.frameSymbolFirstValue = symbol
@@ -1432,7 +1473,7 @@ func (vm *VM) apexMethodFrameSymbol(method Method) string {
 	if method.isTriggerLocal() {
 		// Native names the trigger, not the method.
 		// NATIVE caughtDeep, uncaught internal/apextest/testdata/conformance/trigger-methods/org.tsv istest 50.0, 62.0, 67.0, 68.0
-		return method.ClassName
+		return triggerDisplayName(method.ClassName)
 	}
 	symbol := strings.TrimSpace(method.Name)
 	className := strings.TrimSpace(method.ClassName)
@@ -1749,7 +1790,9 @@ func (vm *VM) collectionTraversalMutationError(collection Value, epoch uint64) e
 func (vm *VM) rejectActiveCollectionAdd(collection Value) error {
 	key := collectionTraversalKey{kind: collection.Kind, ref: collection.Ref}
 	if collection.Ref != 0 && vm.activeCollectionTraversals[key] > 0 {
-		return fmt.Errorf("System.FinalException: Cannot modify a collection while it is being iterated.")
+		// A test result shows this message as it is, an uncaught anonymous
+		// error too (R231; one_collection_many_holders HolIteratorLiveT).
+		return &RuntimeError{Message: "System.FinalException: Cannot modify a collection while it is being iterated.", testResultMessageOnly: true}
 	}
 	return nil
 }
@@ -1896,9 +1939,14 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 		expectedEpoch = &legacy.epoch
 		defer func() { vm.legacySetTraversal = legacy.parent }()
 	}
-	chunked := false
-	if vm.shouldChunkEnhancedForList(inst.Type, iterable) {
-		chunked = true
+	chunked := vm.shouldChunkEnhancedForList(inst.Type, iterable)
+	var pageRows []Value
+	if vm.heapMaySample && (inst.Expr.Kind == ir.ExprSOQL || databaseQueryCall(inst.Expr)) {
+		if finish := vm.sampleQueryLoop(inst, values, chunked, &pageRows); finish != nil {
+			defer finish()
+		}
+	}
+	if chunked {
 		if len(values) == 0 && inst.Expr.Kind == ir.ExprSOQL {
 			// SF191: a SOQL list-loop enters once with an empty batch.
 			values = []Value{typedList(inst.Type)}
@@ -1937,13 +1985,15 @@ func (vm *VM) executeForEach(source string, inst ir.Instruction, result *Result)
 			delete(vm.VarTypes, inst.Name)
 		}
 	}()
-	if inst.Expr.Kind == ir.ExprSOQL && vm.keepsDepartedLocals(vm.currentSource) {
-		defer vm.keepHeapQueryLoop(inst.Pos)
-	}
 	recordLoop := vm.startHeapRecordLoop(inst, iterable)
 	vm.heapCheck.recordLoop = recordLoop
 	defer func() { vm.heapCheck.recordLoop = nil }()
+	member := collectionMemberType(iterable.Kind, collectionViewType(iterable))
 	for iteration, value := range values {
+		if pageRows != nil && iteration%200 == 0 {
+			vm.keepDeparted(inst.Pos, "query", List(pageRows[iteration:min(iteration+200, len(pageRows))]...), heapPrices["SOQL.row"].held)
+		}
+		value = readMember(member, value, bindingRead)
 		if legacy != nil {
 			legacy.current = &values[iteration]
 		}
@@ -2078,7 +2128,7 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 		if len(thrown.stack) == 0 {
 			thrown.stack = vm.rawStackFrames()
 		}
-		thrown.value = annotateException(thrown.value, thrown.stack)
+		thrown.value = annotateException(thrown.value, vm.exceptionFrames(thrown.stack))
 		out = execOutcome{signal: signalThrow, thrown: thrown.value, thrownStack: thrown.stack}
 	}
 	var escaped error // the exception that left the catch body by an error
@@ -2100,6 +2150,11 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 				vm.hideTriggerVariable(catchClause.Name, previous)
 			}
 			caught := out.thrown
+			// NATIVE heap_object_lifetime divideXXXXXXX, throw50XXXXXX: the frame that
+			// caught it reads the heap. No row shows a frame that only relays a call.
+			if vm.keepsDepartedLocals(vm.currentSource) {
+				vm.keepCaughtHeap(catchClause.Pos, caught)
+			}
 			catchType := vm.catchVariableType(catchClause)
 			if catchType != "" {
 				caught.Static = catchType
@@ -2133,6 +2188,13 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 			}
 			break
 		}
+	}
+	// A try without a catch necessarily has a finally, even when the
+	// empty clause compiled to no instructions. NATIVE heap_sample_values/
+	// org.tsv:46-47,374-375. Repeated execution uses the same site.
+	if vm.heapMaySample && len(inst.Finally) == 0 && len(inst.Catches) == 0 && inst.Name == "" &&
+		vm.samplesSavedTestOperandSizes() && vm.keepsDepartedLocals(vm.currentSource) {
+		vm.keepDeparted(inst.Pos, "finally", Null, heapFinallySlotSize)
 	}
 	if len(inst.Finally) > 0 {
 		if vm.keepsDepartedLocals(vm.currentSource) {
@@ -2627,7 +2689,7 @@ func (vm *VM) ensureRunAsUserRecord(user *Value) error {
 		}
 		generator := storage.NewRuntimeIDGenerator(map[string]string{objectName: prefix})
 		generator.Sequences = copyOrgIDSequences(vm.Org.IDSequences)
-		nextID, err := generator.Next(objectName)
+		nextID, err := generator.NextUnoccupied(objectName, object.Records)
 		if err != nil {
 			return err
 		}

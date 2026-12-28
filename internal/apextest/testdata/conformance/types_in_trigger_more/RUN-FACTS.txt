@@ -1,0 +1,20 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26
+Observed outcomes: org.tsv
+
+The first temporary Developer scratch org rejected the combined probe.
+The second deployed the separate triggers and classes together at each
+version. Both class and trigger versions were checked. The writes probe
+sets count after the setter runs at declaration. API 50 was rerun with
+that change. Anonymous executions rolled back and left zero records.
+Both scratch orgs were deleted and verified gone. The corrected cases
+have one complete run.
+
+Run ScopeTest and direct.apex. Record each assertion from OBS through END,
+escaping newlines as backslash n. The queue uses a saved class to carry
+the instance to another transaction. For the Tooling controls, create
+ApexTrigger with Name from id, TableEnumOrId Lead, ApiVersion from api
+and Body from cases.tsv with escaped newlines expanded. Record compiled
+for HTTP 201 and the error message for HTTP 400.

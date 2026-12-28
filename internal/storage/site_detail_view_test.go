@@ -29,7 +29,7 @@ func TestSiteDetailViewPreservesProjectSchema(t *testing.T) {
 	}
 
 	org := NewOrgState()
-	SeedProjectVisualforceSite(&org, "Root", "Root", "", true, false, false, nil, "")
+	SeedProjectVisualforceSite(&org, "Root", "Root", "", true, false, nil, "")
 	for range 2 {
 		details := siteDetailsBySite(t, &org)
 		if len(details) != 1 || details["0DM000000000001"].ID == "" {
@@ -52,7 +52,7 @@ func TestSiteDetailViewFollowsSiteRows(t *testing.T) {
 		t.Fatalf("fallback Site has %d details, want none", len(details))
 	}
 	SeedInitialProjectVisualforceSite(&org, "Root", "Root", "", true)
-	SeedProjectVisualforceSite(&org, "Prefixed", "Prefixed", "first", true, false, false, nil, "")
+	SeedProjectVisualforceSite(&org, "Prefixed", "Prefixed", "first", true, false, nil, "")
 	if stored := len(org.Objects["SiteDetail"].Records); stored != 0 {
 		t.Fatalf("deployment stored %d SiteDetail rows, want a derived view", stored)
 	}
@@ -145,8 +145,8 @@ func TestSiteDetailViewUsesImportedDetailForItsSite(t *testing.T) {
 		for _, key := range []Value{StringValue("0DM000000000001"), StringValue(ID18("0DM000000000001")), IDValue("0DM000000000001")} {
 			t.Run(method.name, func(t *testing.T) {
 				org := NewOrgState()
-				SeedProjectVisualforceSite(&org, "FixtureSite", "Fixture Site", "", true, false, false, nil, "")
-				SeedProjectVisualforceSite(&org, "OtherSite", "Other Site", "other", true, false, false, nil, "")
+				SeedProjectVisualforceSite(&org, "FixtureSite", "Fixture Site", "", true, false, nil, "")
+				SeedProjectVisualforceSite(&org, "OtherSite", "Other Site", "other", true, false, nil, "")
 				// The import reuses the record ID that the view derives for
 				// the other Site. Both Sites keep exactly one detail.
 				importedID := siteDetailsBySite(t, &org)["0DM000000000002"].ID

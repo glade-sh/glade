@@ -32,6 +32,7 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 	var out []vm.Class
 	sources := sourceCacheFor(caches)
 	sources.configureNamespaceRemaps(index.Types, index.Triggers)
+	index.Types = withTriggerTypes(index, sources, include)
 	knownTypes := knownTypeNames(index.Types)
 	sourceMembers := sourceBackedRuntimeMemberSignatures(index.Types)
 	methodsByClass := projectMethodsByClass(methods)
@@ -187,6 +188,9 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 					} else {
 						class.InstanceInitializers = append(class.InstanceInitializers, initializer)
 					}
+				}
+				if field.InitialValue.Kind == vm.ValueString {
+					field.MarkFoldedLiteral()
 				}
 				if field.Static {
 					class.StaticFields[field.Name] = field
@@ -358,6 +362,7 @@ func compileProjectMethodsWhere(index typesys.Index, include func(typesys.TypeSy
 	}
 	sources := sourceCacheFor(caches)
 	sources.configureNamespaceRemaps(index.Types, index.Triggers)
+	index.Types = withTriggerTypes(index, sources, include)
 	sourceMembers := sourceBackedRuntimeMemberSignatures(index.Types)
 	var jobs []methodCompileJob
 	var syntheticResults []methodCompileResult
@@ -626,7 +631,7 @@ func compileProjectTriggers(index typesys.Index, caches ...*sourceCache) ([]vm.T
 	sources.configureNamespaceRemaps(index.Types, index.Triggers)
 	for _, trigger := range index.Triggers {
 		sources.build.check()
-		if !trigger.HasSourceSnapshot() {
+		if !trigger.HasSourceSnapshot() || index.TriggerStatus(trigger) == "Inactive" {
 			continue
 		}
 		source, err := sources.read(trigger.File)
@@ -634,7 +639,13 @@ func compileProjectTriggers(index typesys.Index, caches ...*sourceCache) ([]vm.T
 			errs = append(errs, err)
 			continue
 		}
-		executable, declarations, err := triggerExecutableSource(source, trigger)
+		parts := apexast.TriggerParts{Statements: source}
+		var members []typesys.TypeSymbol
+		if parsed := trigger.TriggerSource(); parsed == nil || parsed.HasMembers() {
+			entry := sources.declarations(trigger, source)
+			parts, members = entry.parts, entry.types
+		}
+		executable, declarations, err := triggerExecutableSource(parts.Statements, trigger)
 		if err != nil {
 			errs = append(errs, err)
 			continue
@@ -651,6 +662,30 @@ func compileProjectTriggers(index typesys.Index, caches ...*sourceCache) ([]vm.T
 		}
 		savedAPIVersion := sources.apexFileVersions(trigger.File).saved
 		localMethods := compileTriggerLocalMethods(source, trigger, declarations)
+		if len(parts.Members) > 0 {
+			if localMethods == nil {
+				localMethods = make(map[string]vm.Method)
+			}
+			outer := members[0]
+			for _, member := range outer.Members {
+				if member.Kind != apexast.DeclarationProperty {
+					continue
+				}
+				for _, accessor := range member.Accessors {
+					if !accessor.HasBody {
+						continue
+					}
+					method, err := compilePropertyAccessor(trigger.Name, trigger.File, member, accessor, source, trigger.EffectiveAPIVersion)
+					if err != nil {
+						errs = append(errs, fmt.Errorf("Glade cannot run trigger %s property %s: %w", trigger.Name, member.Name, err))
+						continue
+					}
+					method.SavedAPIVersion, method.Namespace, method.Dependency = savedAPIVersion, trigger.Namespace, trigger.Dependency
+					method.SourceContextBound, method.SharingMode = true, "without sharing"
+					localMethods[vm.TriggerAccessorKey(member.Name, accessor.Kind)] = method
+				}
+			}
+		}
 		for _, event := range trigger.Events {
 			timing, op := triggerEventParts(event)
 			if timing == "" || op == "" {
@@ -685,6 +720,9 @@ func applyProjectReferencedStandardFields(org *storage.OrgState, index typesys.I
 	if cacheKey != "" {
 		if cached, ok := projectReferencedStandardFieldCache.Load(cacheKey); ok {
 			fieldSet := cached.(projectReferencedStandardFieldSet)
+			for objectName := range fieldSet.CustomObjects {
+				ensurePermissionReferencedObject(org, objectName)
+			}
 			applyReferencedStandardFieldSet(org, fieldSet.Fields, childRelationshipLookup)
 			return
 		}
@@ -702,7 +740,7 @@ func applyProjectReferencedStandardFields(org *storage.OrgState, index typesys.I
 	// Source references can supply compatibility tokens, but do not enable
 	// org features. Feature selection comes from the project configuration.
 	if cacheKey != "" {
-		projectReferencedStandardFieldCache.Store(cacheKey, projectReferencedStandardFieldSet{Fields: inferred})
+		projectReferencedStandardFieldCache.Store(cacheKey, projectReferencedStandardFieldSet{Fields: inferred, CustomObjects: scan.CustomObjects})
 	}
 	applyReferencedStandardFieldSet(org, inferred, childRelationshipLookup)
 }
@@ -718,6 +756,12 @@ func projectReferencedStandardFieldCacheKey(index typesys.Index, cache *sourceCa
 	}
 	write(index.Project.Root)
 	write(index.Project.Namespace)
+	for _, ns := range index.SourceNamespaces {
+		write("source-namespace:" + ns)
+	}
+	if index.Project.DeclaredPackages != "" {
+		write("declared-packages:" + index.Project.DeclaredPackages)
+	}
 	write(fmt.Sprint(len(index.Types)))
 	seenFiles := make(map[string]bool)
 	for _, typ := range index.Types {
@@ -969,6 +1013,7 @@ func applyProjectProfileMetadata(org *storage.OrgState, p project.Project, permi
 		storage.EnsureDeterministicPlatformData(org)
 	}
 	applyProjectProfileRecords(org, p, permissionSetMetadataCache)
+	markProjectPermissions(org, p)
 	applyProjectAccountRecordTypeDefaults(org, p, readProfile)
 	return nil
 }
@@ -1323,7 +1368,7 @@ func replaceShippedProfileFieldPermissions(org *storage.OrgState, profileName, p
 		return
 	}
 	administrator := profileName == "System Administrator"
-	if _, shipped := storage.SeededProfilePermissions(profileName); !shipped {
+	if !storage.IsSeededProfile(profileName) {
 		return
 	}
 	type deployed struct{ read, edit bool }
@@ -1584,12 +1629,36 @@ func applyProjectPermissionSetRecords(org *storage.OrgState, p project.Project, 
 	seedProjectPermissionSetRecords(org, p, permissionSetMetadataCache, true, readMetadata)
 }
 
+func markProjectPermissions(org *storage.OrgState, p project.Project) {
+	if org == nil {
+		return
+	}
+	present := len(p.PermissionSetFiles) != 0 || len(p.ProfileFiles) != 0
+	state, ok := org.Objects["PermissionSet"]
+	if !ok || present == (state.Definition.Metadata[storage.ProjectPermissionFiles] == "true") {
+		return
+	}
+	meta := maps.Clone(state.Definition.Metadata)
+	if present {
+		if meta == nil {
+			meta = make(map[string]string)
+		}
+		meta[storage.ProjectPermissionFiles] = "true"
+	} else {
+		delete(meta, storage.ProjectPermissionFiles)
+	}
+	state.Definition.Metadata = meta
+	org.Objects["PermissionSet"] = state
+}
+
 func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry, assignGuestFixtures bool, readMetadata func(string) ([]byte, error)) {
 	applyProjectCustomPermissionRecords(org, p)
 	if org == nil || len(p.PermissionSetFiles) == 0 {
+		markProjectPermissions(org, p)
 		return
 	}
 	storage.EnsureStandardObject(org, "PermissionSet")
+	markProjectPermissions(org, p)
 	state := org.Objects["PermissionSet"]
 	if state.Records == nil {
 		state.SetRecords(make(map[storage.ID]storage.Record))

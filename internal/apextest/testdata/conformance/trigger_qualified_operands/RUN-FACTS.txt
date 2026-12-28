@@ -1,0 +1,30 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-27T00:52:45Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. Both deletions verified. At each API
+the driver deployed the original sources and checked class and trigger
+versions. The replay replaces 67.0 with the row API. Test methods roll
+back. Only the changing incident number is replaced by <id>.
+
+Anonymous cases used SOAP and performed no DML.
+
+one
+started: 2026-12-27T00:52:45Z
+finished: 2026-12-27T00:56:10Z
+routes: anonymous istest
+cases.tsv sha256: 7bf78249e4bf8b92
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 24; deferred from rename: 0
+residue rows: 0=20, n/a=4
+
+two
+started: 2026-12-27T00:52:45Z
+finished: 2026-12-27T00:56:23Z
+routes: anonymous istest
+cases.tsv sha256: 7bf78249e4bf8b92
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 24; deferred from rename: 0
+residue rows: 0=20, n/a=4

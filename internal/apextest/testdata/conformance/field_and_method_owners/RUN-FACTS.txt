@@ -1,0 +1,9 @@
+capture: field_and_method_owners
+scratch org 1: started: 2026-12-26T19:55:59Z, finished: 2026-12-26T19:57:51Z
+scratch org 2: started: 2026-12-26T19:57:08Z, finished: 2026-12-26T19:58:53Z
+apis: 50.0 62.0 67.0 68.0
+routes: anonymous istest
+sf: @salesforce/cli/2.162.7
+Both runs matched on all 12 rows. Each assertion reports the observed values.
+The project uses 67.0 as a placeholder. Deployed versions were verified for each row.
+Both scratch orgs were deleted and their deletion verified.

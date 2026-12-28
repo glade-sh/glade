@@ -1,6 +1,7 @@
 package dml
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -72,7 +73,7 @@ func (e *Engine) flowCorePrimitiveLoop(flowName, objectName string, record *stor
 		return false, false, nil
 	}
 	collection := frame.scalars[flowFrameKey(loop.CollectionReference)]
-	if frame.interviewStart && variable.IsInput && collection.Kind == storage.ValueNull {
+	if frame.apexInterview && frame.interviewStart && !e.InvocableFlow && variable.IsInput && collection.Kind == storage.ValueNull {
 		return true, false, nil
 	}
 	if collection.Kind != storage.ValueList {
@@ -92,9 +93,12 @@ func (e *Engine) flowCorePrimitiveLoop(flowName, objectName string, record *stor
 		}
 	}()
 	changed := false
-	for _, item := range collection.List {
+	for i, item := range collection.List {
+		path := frame.savePath
+		frame.savePath = path + loop.Name + "[" + strconv.Itoa(i) + "]."
 		frame.scalars[key] = item.Clone()
 		stepChanged, err := e.applyFlowLoopBody(flowName, objectName, record, definition, loop.Steps, frame)
+		frame.savePath = path
 		if err != nil {
 			return true, changed, err
 		}

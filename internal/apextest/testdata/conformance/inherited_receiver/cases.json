@@ -1,0 +1,15 @@
+[
+  {"ID": "ProbeConfig", "Source": "public class ProbeConfig {\n    public static final String NAME='cfg';\n    public static Integer total=1;\n    public static String createLabel(){return NAME;}\n    public String label='instance';\n    public String readLabel(){return label;}\n}\n", "Helper": true},
+  {"ID": "ProbePred", "Source": "public virtual class ProbePred {\n    public Boolean isRunningTest(){return !System.Test.isRunningTest();}\n    public Boolean isRunningTest(Boolean b){return b;}\n    public String getUserId(){return 'instance';}\n}\n", "Helper": true},
+  {"ID": "ProbeBase", "Source": "public virtual class ProbeBase {\n    public static ProbePred Test=new ProbePred();\n    public static ProbePred UserInfo=new ProbePred();\n}\n", "Helper": true},
+  {"ID": "ProbeProperty", "Source": "public virtual class ProbeProperty {\n    public static ProbePred Test {get; set;}\n    static {Test=new ProbePred();}\n}\n", "Helper": true},
+  {"ID": "ProbeEmpty", "Source": "public virtual class ProbeEmpty {\n    public static ProbeConfig Test=new ProbeConfig();\n}\n", "Helper": true},
+  {"ID": "Field", "Source": "public class RcField extends ProbeBase { public static Object out(){return Test.isRunningTest()!=System.Test.isRunningTest();} }\n"},
+  {"ID": "Property", "Source": "public class RcProperty extends ProbeProperty { public static Object out(){return Test.isRunningTest()!=System.Test.isRunningTest();} }\n"},
+  {"ID": "Argument", "Source": "public class RcArgument extends ProbeBase { public static Object out(){return Test.isRunningTest(true);} }\n"},
+  {"ID": "Platform", "Source": "public class RcPlatform extends ProbeBase { public static Object out(){return UserInfo.getUserId()=='instance';} }\n"},
+  {"ID": "Missing", "Source": "public class RcMissing extends ProbeEmpty { public static Object out(){return Test.isRunningTest()==System.Test.isRunningTest();} }\n"},
+  {"ID": "Instance", "Source": "public class RcInstance extends ProbeBase { public Boolean read(){return Test.isRunningTest()!=System.Test.isRunningTest();} public static Object out(){return new RcInstance().read();} }\n"},
+  {"ID": "Local", "Source": "public class RcLocal extends ProbeBase { public static Object out(){ProbePred test=new ProbePred(); return Test.isRunningTest()!=System.Test.isRunningTest();} }\n"},
+  {"ID": "Explicit", "Source": "public class RcExplicit extends ProbeBase { public static Object out(){return ProbeBase.Test.isRunningTest()!=System.Test.isRunningTest();} }\n"}
+]

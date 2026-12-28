@@ -378,9 +378,6 @@ func (vm *VM) sObjectFieldMapLookupAliases(fieldName string) []string {
 			add(storage.StripNamespaceToken(namespace, alias))
 		}
 	}
-	for _, alias := range append([]string(nil), aliases...) {
-		add(stripAnyNamespaceToken(alias))
-	}
 	if vm != nil {
 		return vm.sObjectFieldAliasCache.store(cacheKey, aliases)
 	}
@@ -963,11 +960,16 @@ func cloneValueDetachedPreserveRefsSeen(value Value, memo map[uint64]Value) Valu
 			out.Coll.GetList()[i] = cloneValueDetachedPreserveRefsSeen(child, memo)
 		}
 	}
-	// Set history tracks numeric/custom hashes, never identity Refs. Preserve
-	// those insertion-time hashes alongside the cloned elements.
+	// Preserve the insertion-time hashes of the members. As for map keys, only
+	// an identity follows the renewed Ref: the copy must find its own members.
 	if value.Coll.GetSet() != nil {
+		hashes := out.Coll.getHashes()
 		for i, child := range value.Coll.GetSet() {
-			out.Coll.GetSet()[i] = cloneValueDetachedPreserveRefsSeen(child, memo)
+			member := cloneValueDetachedPreserveRefsSeen(child, memo)
+			out.Coll.GetSet()[i] = member
+			if i < len(hashes) && hashes[i].tracked && child.Kind == ValueObject && child.Ref != 0 && hashes[i].key == graphIdentityMapKey(child) {
+				hashes[i].key = graphIdentityMapKey(member)
+			}
 		}
 	}
 	bindPrimitiveSetCloneState(value, &out)
@@ -1050,7 +1052,10 @@ func sameContentHeaders(before, after *Coll) bool {
 		sameSliceHeaderBacking(before.GetSet(), after.GetSet()) &&
 		sameMapIdentity(before.GetMap(), after.GetMap()) &&
 		sameMapIdentity(before.GetMapKeys(), after.GetMapKeys()) &&
-		sameSliceHeaderBacking(before.GetMapOrder(), after.GetMapOrder())
+		sameSliceHeaderBacking(before.GetMapOrder(), after.GetMapOrder()) &&
+		// The same map finds other entries with the mark than without it, so a
+		// holder that lacks it is not up to date.
+		before.hasDigests() == after.hasDigests()
 }
 
 func sameMapIdentity[K comparable, V any](left, right map[K]V) bool {
@@ -3001,6 +3006,11 @@ func (vm *VM) recordCollectionMutation(ref uint64, updated ...Value) {
 	}
 	vm.rememberCollectionMutationRef(ref)
 	if len(updated) > 0 {
+		for a := vm.flowAttempt; a != nil; a = a.outer {
+			if a.statics != nil {
+				a.statics.noteCollection(updated[0])
+			}
+		}
 		vm.followFixedSearchResults(updated[0])
 	}
 	recorder := vm.perfRecorder

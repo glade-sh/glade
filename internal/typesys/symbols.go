@@ -55,6 +55,7 @@ type Index struct {
 	// RejectedComponents names the objects and fields the project declares and
 	// the target org refuses. Objects no longer lists them.
 	RejectedComponents []string `json:"rejectedComponents,omitempty"` // precheck:allow no gob-encoded cache entry holds an Index
+	labelNamespaces    []string
 	projectIdentity    string
 	sourceDigests      *SourceDigestSet
 	*SourceCapture     `json:"-"`
@@ -73,6 +74,11 @@ func (i Index) DeclaredPackageNamespaces() []string {
 	return namespaces
 }
 
+// AllDeclaredPackages is ProjectInfo.DeclaredPackages as a list.
+func (i Index) AllDeclaredPackages() []string {
+	return strings.FieldsFunc(i.Project.DeclaredPackages, func(r rune) bool { return r == ',' })
+}
+
 type ProjectInfo struct {
 	Root             string `json:"root"`
 	Namespace        string `json:"namespace,omitempty"`
@@ -83,6 +89,8 @@ type ProjectInfo struct {
 	// package dependency binding (project.PackageNamespaceBinding).
 	PackageFieldsNarrow         bool   `json:"packageFieldsNarrow,omitempty"`
 	SourcelessPackageNamespaces string `json:"sourcelessPackageNamespaces,omitempty"` // comma-joined; keeps ProjectInfo comparable
+	// DeclaredPackages is project.DeclaredPackageNamespaces, comma-joined.
+	DeclaredPackages string `json:"declaredPackages,omitempty"`
 }
 
 // ApexMetadataForType returns the companion metadata identity retained in this
@@ -156,6 +164,7 @@ type MemberSymbol struct {
 }
 
 type TriggerSymbol struct {
+	parsed                *apexast.TriggerSource
 	Name                  string                `json:"name"`
 	Namespace             string                `json:"namespace,omitempty"`
 	SourceNamespaceRemaps []namespaceremap.Rule `json:"sourceNamespaceRemaps,omitempty"`
@@ -174,6 +183,9 @@ type TriggerSymbol struct {
 	BodyRange    *diagnostic.Range `json:"bodyRange,omitempty"`
 	Range        diagnostic.Range  `json:"range"`
 }
+
+// TriggerSource holds the parse for this source generation.
+func (s TriggerSymbol) TriggerSource() *apexast.TriggerSource { return s.parsed }
 
 // HasSourceSnapshot reports whether this trigger requires an Apex source
 // occurrence in BuildArtifacts. The suffix fallback supports older index
@@ -217,6 +229,7 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 	artifacts.Sources = sources
 	features := capturedOrgShapeFeatures(p)
 	labelNames, labelsKnown := projectCustomLabels(p)
+	labelNamespaces := p.ManagedLabelNamespaces()
 	flowShapes := project.FlowVersionShapes(p, nil)
 	parser := apexast.NewParser()
 	defer parser.Close()
@@ -231,16 +244,18 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 
 			PackageFieldsNarrow:         projectBinding.Narrow,
 			SourcelessPackageNamespaces: strings.Join(projectBinding.Sourceless, ","),
+			DeclaredPackages:            strings.Join(p.DeclaredPackageNamespaces(), ","),
 		},
 		Objects:               s.Objects,
 		SourceNamespaces:      append([]string(nil), p.SourceNamespaces...),
 		VisualforcePageNames:  projectVisualforcePageNames(p),
 		VisualforcePagesKnown: projectVisualforcePagesKnown(p),
 		CustomLabelNames:      labelNames,
+		labelNamespaces:       labelNamespaces,
 		CustomLabelsKnown:     labelsKnown,
 		OrgShapeFeatures:      features,
 		CustomMetadataRecords: s.CustomMetadataRecords,
-		projectIdentity:       incrementalProjectIdentityWithFeatures(p, features, labelNames, labelsKnown, flowShapes),
+		projectIdentity:       incrementalProjectIdentityWithFeatures(p, features, labelNames, labelNamespaces, labelsKnown, flowShapes),
 	}
 	defer func() {
 		if recovered := recover(); recovered != nil {
@@ -695,7 +710,7 @@ func captureApexMetadataInput(read func(string) ([]byte, error), path, fallback 
 	input := ApexMetadataInput{}
 	versions := apexSourceVersions{effective: fallback, metadata: data}
 	if err == nil {
-		input = capturePresentApexMetadata(data)
+		input = CaptureApexMetadata(data)
 		if input.SavedAPIVersion != "" {
 			versions.effective = input.SavedAPIVersion
 		}
@@ -874,6 +889,7 @@ func projectSymbolFileFromPath(read func(string) ([]byte, error), pinned bool, p
 			}
 		case apexast.DeclarationTrigger:
 			out.Triggers = append(out.Triggers, TriggerSymbol{
+				parsed:                file.TriggerSource(),
 				Name:                  decl.Name,
 				Namespace:             namespace,
 				SourceNamespaceRemaps: append([]namespaceremap.Rule(nil), sourceRemaps...),
@@ -1299,6 +1315,7 @@ type incrementalProjectIdentityLedger struct {
 	VisualforcePageNames  []string
 	VisualforcePagesKnown bool
 	CustomLabelNames      []string
+	LabelNamespaces       []string `json:",omitempty"`
 	CustomLabelsKnown     bool
 	Project               incrementalProjectConfigIdentity
 	ManagedDependencies   []incrementalManagedDependencyIdentity
@@ -1399,16 +1416,18 @@ func capturedOrgShapeFeatures(p project.Project) []string {
 
 func incrementalProjectIdentity(p project.Project) string {
 	labelNames, labelsKnown := projectCustomLabels(p)
-	return incrementalProjectIdentityWithFeatures(p, capturedOrgShapeFeatures(p), labelNames, labelsKnown, project.FlowVersionShapes(p, nil))
+	labelNamespaces := p.ManagedLabelNamespaces()
+	return incrementalProjectIdentityWithFeatures(p, capturedOrgShapeFeatures(p), labelNames, labelNamespaces, labelsKnown, project.FlowVersionShapes(p, nil))
 }
 
-func incrementalProjectIdentityWithFeatures(p project.Project, features, labelNames []string, labelsKnown bool, flowShapes map[string]project.FlowVersionShape) string {
+func incrementalProjectIdentityWithFeatures(p project.Project, features, labelNames, labelNamespaces []string, labelsKnown bool, flowShapes map[string]project.FlowVersionShape) string {
 	ledger := incrementalProjectIdentityLedger{
 		SlackMetadataDigests:       slackMetadataDigests(p),
 		OrgShapeFeatures:           features,
 		VisualforcePageNames:       projectVisualforcePageNames(p),
 		VisualforcePagesKnown:      projectVisualforcePagesKnown(p),
 		CustomLabelNames:           labelNames,
+		LabelNamespaces:            labelNamespaces,
 		CustomLabelsKnown:          labelsKnown,
 		Project:                    incrementalProjectConfigForIdentity(p),
 		DependencyDiagnostics:      p.DependencyDiagnostics,
@@ -1669,6 +1688,8 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 		VisualforcePageNames:  previous.VisualforcePageNames,
 		VisualforcePagesKnown: previous.VisualforcePagesKnown,
 		CustomLabelNames:      previous.CustomLabelNames,
+		labelNamespaces:       previous.labelNamespaces,
+		SourceNamespaces:      previous.SourceNamespaces,
 		CustomLabelsKnown:     previous.CustomLabelsKnown,
 		OrgShapeFeatures:      previous.OrgShapeFeatures,
 		CustomMetadataRecords: previous.CustomMetadataRecords,
@@ -1838,6 +1859,7 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 				replacementTypes = appendTypeSymbolsFromDeclaration(replacementTypes, path, decl, "", 0, false)
 			case apexast.DeclarationTrigger:
 				trigger := TriggerSymbol{
+					parsed:                file.TriggerSource(),
 					Name:                  decl.Name,
 					Namespace:             metadata.namespace,
 					SourceNamespaceRemaps: cloneIncrementalNamespaceRemaps(metadata.namespaceRemaps),
@@ -2109,4 +2131,55 @@ func sameOwnerDuplicate(current, previous TypeSymbol) bool {
 		return false
 	}
 	return strings.EqualFold(current.OwnerName, previous.OwnerName)
+}
+
+const triggerIdentity = "@trigger:"
+
+// TriggerOwner is a lexical owner that no Apex class can declare.
+func TriggerOwner(namespace, name string) string {
+	return triggerIdentity + namespace + ":" + name
+}
+
+// TriggerTypeOwner returns the key even when the registry qualified the class.
+func TriggerTypeOwner(key string) (string, bool) {
+	start := strings.Index(key, triggerIdentity)
+	if start < 0 {
+		return "", false
+	}
+	owner, _, nested := strings.Cut(key[start:], ".")
+	return owner, nested
+}
+
+// TriggerDisplayName keeps the registry key out of Apex names and frames.
+func TriggerDisplayName(key string) string {
+	// A signature or diagnostic can contain several lexical owners.
+	for {
+		before, rest, ok := strings.Cut(key, triggerIdentity)
+		if !ok {
+			return key
+		}
+		_, name, found := strings.Cut(rest, ":")
+		if !found {
+			return key
+		}
+		key = before + name
+	}
+}
+
+// TriggerMemberTypes returns a temporary outer symbol and its nested types.
+// They belong to the trigger's lexical scope, never the project index.
+func TriggerMemberTypes(trigger TriggerSymbol, owner string, members []apexast.Declaration) []TypeSymbol {
+	if len(members) == 0 {
+		return nil
+	}
+	outer := apexast.Declaration{Kind: apexast.DeclarationClass, Name: owner, Range: trigger.Range, Members: members}
+	types := appendTypeSymbolsFromDeclaration(nil, trigger.File, outer, "", 0, false)
+	for i := range types {
+		t := &types[i]
+		t.Namespace, t.SourceRoot, t.Dependency = trigger.Namespace, trigger.SourceRoot, trigger.Dependency
+		t.EffectiveAPIVersion, t.RequestedAPIVersion = trigger.EffectiveAPIVersion, trigger.RequestedAPIVersion
+		t.DiagnosticAPIVersion = trigger.DiagnosticAPIVersion
+		t.SourceNamespaceRemaps, t.Version = trigger.SourceNamespaceRemaps, trigger.Version
+	}
+	return types
 }

@@ -1,0 +1,21 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+LocalArray	50.0	saved	true	true	class deployed	50.0	n/a	n/a
+LocalArray	62.0	saved	true	true	class deployed	62.0	n/a	n/a
+LocalArray	67.0	saved	true	true	class deployed	67.0	n/a	n/a
+LocalArray	68.0	saved	true	true	class deployed	68.0	n/a	n/a
+ForeignArray	50.0	saved	false	false	NoteReaderForeignArray: Invalid type: lib__Note__c	50.0	n/a	n/a
+ForeignArray	62.0	saved	false	false	NoteReaderForeignArray: Invalid type: lib__Note__c	62.0	n/a	n/a
+ForeignArray	67.0	saved	false	false	NoteReaderForeignArray: Invalid type: lib__Note__c	67.0	n/a	n/a
+ForeignArray	68.0	saved	false	false	NoteReaderForeignArray: Invalid type: lib__Note__c	68.0	n/a	n/a
+ForeignList	50.0	saved	false	false	NoteReaderForeignList: Invalid type: lib__Note__c	50.0	n/a	n/a
+ForeignList	62.0	saved	false	false	NoteReaderForeignList: Invalid type: lib__Note__c	62.0	n/a	n/a
+ForeignList	67.0	saved	false	false	NoteReaderForeignList: Invalid type: lib__Note__c	67.0	n/a	n/a
+ForeignList	68.0	saved	false	false	NoteReaderForeignList: Invalid type: lib__Note__c	68.0	n/a	n/a
+ForeignQuery	50.0	saved	false	false	NoteReaderForeignQuery: Invalid type: Schema.lib__Note__c	50.0	n/a	n/a
+ForeignQuery	62.0	saved	false	false	NoteReaderForeignQuery: Invalid type: Schema.lib__Note__c	62.0	n/a	n/a
+ForeignQuery	67.0	saved	false	false	NoteReaderForeignQuery: Invalid type: Schema.lib__Note__c	67.0	n/a	n/a
+ForeignQuery	68.0	saved	false	false	NoteReaderForeignQuery: Invalid type: Schema.lib__Note__c	68.0	n/a	n/a
+LocalList	50.0	saved	true	true	class deployed	50.0	n/a	n/a
+LocalList	62.0	saved	true	true	class deployed	62.0	n/a	n/a
+LocalList	67.0	saved	true	true	class deployed	67.0	n/a	n/a
+LocalList	68.0	saved	true	true	class deployed	68.0	n/a	n/a

@@ -609,8 +609,9 @@ var commandReferences = []CommandHelp{
 	{
 		Name:        "server",
 		Description: "Start the local Salesforce-compatible API baseline.",
-		Usage:       []string{"glade server [--addr <host:port>] [--project <root>] [--db <path>] [--limit-mode <mode>]"},
+		Usage:       []string{"glade server [--addr <host:port>] [--project <root>] [--db <path>] [--no-jobs] [--limit-mode <mode>]"},
 		Flags: append([]FlagHelp{
+			{Name: "--no-jobs", Description: "Leave delayed Apex jobs waiting in the database."},
 			{Name: "--allow-public-demo", Description: "Allow access to a network-exposed disposable demo without a capability or issued credential."},
 			{Name: "--progress", Description: "Show progress on stderr."},
 			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},

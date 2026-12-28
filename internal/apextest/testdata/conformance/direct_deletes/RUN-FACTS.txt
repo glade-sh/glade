@@ -1,0 +1,7 @@
+Deletes made directly in a runAs block, 2026-12-26.
+Two Developer scratch orgs, capture-v7, class versions verified after deploy.
+APIs 50.0, 62.0, 67.0 and 68.0. Both runs agreed. Both orgs verified deleted.
+The enclosing helper is without sharing. The assertion reports the same
+operations as catalog_deletes but directly in the block that sets the user.
+The first nine operations use records created by the administrator and the
+last nine use records created by the acting Standard User.

@@ -1,0 +1,5 @@
+{
+  "WriteLoopQuery": "public class WriteLoopQuery { public static void f() { for (Account a : Database.query('SELECT Id FROM Account')) {} } }\n",
+  "WriteLoopRecords": "public class WriteLoopRecords { public static void f(List<SObject> xs) { for (Contact c : xs) {} } }\n",
+  "WriteLoopSet": "public class WriteLoopSet { public static void f(Set<SObject> xs) { for (Contact c : xs) {} } }\n"
+}

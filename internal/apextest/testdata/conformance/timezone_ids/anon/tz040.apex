@@ -1,0 +1,1 @@
+System.assert(false, 'R|' + R55Tz.run(new List<String>{ 'Z', 'Zulu', 'GMT+5', 'GMT+05', 'GMT+0530', 'GMT+530', 'GMT+5:30', 'GMT+05:30', 'GMT-08:00', 'GMT-8', 'GMT+0', 'GMT-0', 'GMT+00:00', 'GMT+14', 'GMT+18:00', 'GMT+19' }));

@@ -33,7 +33,7 @@ func TestSemiJoinPackagedObjectIsNotItsLocalTwin(t *testing.T) {
 		{"own", "SELECT Id FROM Quote__c WHERE Parent__c IN (SELECT Id FROM own__Quote__c)", true},
 		{"own", "SELECT Id FROM Quote__c WHERE Pkg_Quote__c IN (SELECT Id FROM SBQQ__Quote__c)", false},
 	} {
-		index := typesys.Index{Project: typesys.ProjectInfo{Namespace: tc.namespace}, Objects: []schema.Object{quote, {Name: "Account"}}}
+		index := typesys.Index{Project: typesys.ProjectInfo{Namespace: tc.namespace, DeclaredPackages: "SBQQ"}, Objects: []schema.Object{quote, {Name: "Account"}}}
 		checker := newQuerySemanticsChecker(index)
 		checker.declaredCustomFields = declared
 		refused := ""

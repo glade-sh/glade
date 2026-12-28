@@ -261,3 +261,27 @@ func exceptionCallDiagnostic(typ typesys.TypeSymbol, receiver, method string, ar
 	message := fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type %s", method, exceptionDiagnosticArgs(args, model), receiver)
 	return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_CALL", Message: message, NativeMessage: message, File: typ.File, Range: semaRange(source, start, end)}, true
 }
+
+// NATIVE exception-own-message/open-org.tsv:2-9 and testdata/exception_base/org.tsv
+// A subclass inherits the constructors, but cannot call the platform base
+// constructor explicitly. A user-defined parent has its own overloads.
+func exceptionSuperMessage(parent string, args []string, model *semaTypeMemberView) string {
+	if !strings.EqualFold(semaCanonicalPlatformAlias(parent), "Exception") {
+		return ""
+	}
+	if base, ok := exceptionTypeMembers(parent, model); !ok || !base.platform {
+		return ""
+	}
+	if len(args) == 1 && strings.EqualFold(args[0], "null") {
+		return "Ambiguous method signature: void <init>(NULL)"
+	}
+	if semaArgTypesContainUnknown(args) {
+		return ""
+	}
+	for _, params := range inheritedExceptionConstructorSignatures(parent) {
+		if semaArgsMatch(params, args, model) {
+			return "Method is not visible: void System.ApexBaseException.<init>(" + strings.Join(params, ", ") + ")"
+		}
+	}
+	return ""
+}

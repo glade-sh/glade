@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <assignments><name>Report</name><label>Report</label><locationX>0</locationX><locationY>0</locationY>
+        <assignmentItems><assignToReference>detail</assignToReference><operator>Assign</operator><value><elementReference>$Flow.FaultMessage</elementReference></value></assignmentItems></assignments>
+    <interviewLabel>HandleUpdate</interviewLabel>
+    <label>HandleUpdate</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates><name>SaveRow</name><label>SaveRow</label><locationX>0</locationX><locationY>0</locationY><faultConnector><targetReference>Report</targetReference></faultConnector><filterLogic>and</filterLogic><filters><field>Name</field><operator>EqualTo</operator><value><elementReference>needle</elementReference></value></filters><inputAssignments><field>Description</field><value><elementReference>needle</elementReference></value></inputAssignments><object>Account</object></recordUpdates>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>SaveRow</targetReference></connector></start>
+    <status>Active</status>
+    <variables><name>needle</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput></variables>
+    <variables><name>detail</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>true</isOutput></variables>
+</Flow>

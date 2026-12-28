@@ -143,7 +143,7 @@ func activitySubjectColumn(object, name string) bool {
 // field of an open schema gets a type from its use.
 func (c querySemanticsChecker) queryColumnType(objectName, path string) (object, name, columnType string) {
 	parts := strings.Split(path, ".")
-	if len(parts) > 1 && c.apiNamesMatch(parts[0], objectName) {
+	if len(parts) > 1 && c.apiNamesMatch(objectName, parts[0]) {
 		parts = parts[1:]
 	}
 	for _, relationship := range parts[:len(parts)-1] {

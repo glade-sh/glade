@@ -1,0 +1,12 @@
+Captured 2026-12-27 UTC on two scratch orgs per run, deleted after use.
+Saved Apex tests and triggers at 50.0, 62.0, 67.0 and 68.0. Versions were
+read back for each deployment. Contacts to Multiple Accounts was enabled.
+Both copies of each observation agreed. Each assertion reports the trigger
+sequence, followed by results in list order or the exception and row indexes.
+B and A mean before and after. I, U and D mean insert, update and delete.
+
+The first run supplied all mix, ups and contact rows, plus totals and stored
+at 50.0 and 62.0. The second request assigned field access, guarded cleanup
+of an empty recycle bin and ran only totals at 67.0 and 68.0 and created at
+all four versions. The first run of stored at 67.0 and 68.0 stopped during
+setup for lack of field access. Those versions have no stored measurement.

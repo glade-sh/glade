@@ -7,6 +7,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -61,6 +62,12 @@ type BuildCapturedOptions struct {
 	LightningBundles      []LightningBundle
 }
 
+// LabelValue holds a public label read from source. Older artifacts only list names.
+type LabelValue struct {
+	Language string `json:"language,omitempty"`
+	Value    string `json:"value"`
+}
+
 type Artifact struct {
 	SchemaVersion         int                           `json:"schemaVersion,omitempty"`
 	Namespace             string                        `json:"namespace"`
@@ -75,6 +82,7 @@ type Artifact struct {
 	Objects               []schema.Object               `json:"objects,omitempty"`
 	CustomMetadataRecords []schema.CustomMetadataRecord `json:"customMetadataRecords,omitempty"`
 	LabelNames            []string                      `json:"labelNames,omitempty"`
+	LabelValues           map[string]LabelValue         `json:"labelValues,omitempty"`
 	StaticResourceNames   []string                      `json:"staticResourceNames,omitempty"`
 	LightningBundles      []LightningBundle             `json:"lightningBundles,omitempty"`
 	// Triggers and Flows name what the package runs when a record is saved. An
@@ -202,7 +210,7 @@ func Build(namespace, version string, p project.Project, s schema.Schema, apexTy
 	if err != nil {
 		return Artifact{}, err
 	}
-	labels := packageLabelNames(namespace, p.LabelFiles)
+	labels, values := packageLabels(namespace, p)
 	resources := packageStaticResourceNames(namespace, p.StaticResourceFiles, p.StaticResourceMetas)
 	artifact := Artifact{
 		SchemaVersion:         CurrentSchemaVersion,
@@ -216,6 +224,7 @@ func Build(namespace, version string, p project.Project, s schema.Schema, apexTy
 		Objects:               namespaceObjects(namespace, s.Objects),
 		CustomMetadataRecords: namespaceCustomMetadataRecords(namespace, s.CustomMetadataRecords),
 		LabelNames:            labels,
+		LabelValues:           values,
 		StaticResourceNames:   resources,
 		Labels:                len(labels),
 		StaticResources:       len(resources),
@@ -371,6 +380,8 @@ func requiredSourceAPIVersion(raw string) (string, error) {
 }
 
 func Compare(from, to Artifact) Diff {
+	// Older artifacts carry no label text, so there is nothing to compare.
+	labelTextChanged := from.LabelValues != nil && to.LabelValues != nil && !maps.Equal(from.LabelValues, to.LabelValues)
 	diff := Diff{
 		FromNamespace:         from.Namespace,
 		ToNamespace:           to.Namespace,
@@ -378,7 +389,7 @@ func Compare(from, to Artifact) Diff {
 		ToVersion:             to.Version,
 		SourceHashChanged:     from.SourceHash != to.SourceHash,
 		APIVersionChanged:     from.SourceAPIVersion != to.SourceAPIVersion,
-		SchemaResourceChanged: len(from.CustomMetadataRecords) != len(to.CustomMetadataRecords) || from.Labels != to.Labels || from.StaticResources != to.StaticResources,
+		SchemaResourceChanged: len(from.CustomMetadataRecords) != len(to.CustomMetadataRecords) || from.Labels != to.Labels || labelTextChanged || from.StaticResources != to.StaticResources,
 	}
 	fromTypes := apexTypeFingerprints(from.ApexTypes)
 	toTypes := apexTypeFingerprints(to.ApexTypes)
@@ -755,7 +766,7 @@ func codeIntelSymbols(artifact Artifact, p project.Project) []CodeIntelSymbol {
 	for _, record := range artifact.CustomMetadataRecords {
 		symbols = append(symbols, codeIntelSymbolForCustomMetadata(record))
 	}
-	for _, label := range artifactMetadataNames(artifact.LabelNames, packageLabelNames(artifact.Namespace, p.LabelFiles)) {
+	for _, label := range artifact.LabelNames {
 		symbols = append(symbols, CodeIntelSymbol{
 			ID:         labelID(label),
 			Kind:       "label",
@@ -1054,14 +1065,18 @@ func artifactMetadataNames(values ...[]string) []string {
 
 type labelsXML struct {
 	Labels []struct {
-		FullName string `xml:"fullName"`
+		FullName  string  `xml:"fullName"`
+		Language  string  `xml:"language"`
+		Value     *string `xml:"value"`
+		Protected bool    `xml:"protected"`
 	} `xml:"labels"`
 }
 
-func packageLabelNames(namespace string, paths []string) []string {
+func packageLabels(namespace string, p project.Project) ([]string, map[string]LabelValue) {
+	var values map[string]LabelValue
 	seen := make(map[string]bool)
-	for _, path := range paths {
-		data, err := os.ReadFile(path)
+	for _, path := range p.LabelFiles {
+		data, err := p.ReadFile(path)
 		if err != nil {
 			continue
 		}
@@ -1073,10 +1088,16 @@ func packageLabelNames(namespace string, paths []string) []string {
 			name := namespaceMetadataName(namespace, strings.TrimSpace(label.FullName))
 			if name != "" {
 				seen[name] = true
+				if !label.Protected && label.Value != nil {
+					if values == nil {
+						values = make(map[string]LabelValue)
+					}
+					values[name] = LabelValue{Language: strings.TrimSpace(label.Language), Value: *label.Value}
+				}
 			}
 		}
 	}
-	return sortedKeys(seen)
+	return sortedKeys(seen), values
 }
 
 func packageStaticResourceNames(namespace string, filePaths, metaPaths []string) []string {

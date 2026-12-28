@@ -1,0 +1,5 @@
+{
+  "WriteLoopDirect": "public class WriteLoopDirect { public static void f(List<Account> rs){ for(Account a : rs) {} } }\n",
+  "WriteLoopObject": "public class WriteLoopObject { public static void f(List<Object> rs){ for(Account a : rs) {} } }\n",
+  "WriteLoopWide": "public class WriteLoopWide { public static void f(List<SObject> rs){ for(Account a : rs) {} } }\n"
+}

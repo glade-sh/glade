@@ -242,6 +242,13 @@ func TestChildRelationshipFilterGenerate(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !bytes.Equal(blob, committed) {
+			// A byte count alone cannot show which sorted table changed.
+			old := decodeChildRelFilter(committed, storage.StandardCatalogStamp())
+			fresh := decodeChildRelFilter(blob, storage.StandardCatalogStamp())
+			if old != nil && fresh != nil {
+				logChildRelFilterChanges(t, "pairs", old.pairs, fresh.pairs)
+				logChildRelFilterChanges(t, "keys", old.keys, fresh.keys)
+			}
 			t.Fatalf("child_relationship_filter.txt is stale: regenerated %d bytes differ from committed %d bytes; regenerate it with GLADE_UPDATE_CHILD_REL_FILTER=1", len(blob), len(committed))
 		}
 		t.Logf("regenerated filter is byte-identical to the committed file (%d bytes, %d pairs, %d parent keys)", len(blob), len(facts.pairs), len(facts.keys))
@@ -251,6 +258,28 @@ func TestChildRelationshipFilterGenerate(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("wrote %d bytes: %d pairs, %d parent keys", len(blob), len(facts.pairs), len(facts.keys))
+}
+
+func logChildRelFilterChanges(t *testing.T, table string, old, fresh []byte) {
+	const width = childRelFilterLineWidth
+	for n := 0; len(old)+len(fresh) > 0; {
+		if n == 64 {
+			t.Logf("%s: showing the first %d changes", table, n)
+			return
+		}
+		switch {
+		case len(old) == 0 || len(fresh) > 0 && bytes.Compare(fresh[:width], old[:width]) < 0:
+			t.Logf("%s +%s", table, fresh[:width-1])
+			fresh = fresh[width:]
+		case len(fresh) == 0 || bytes.Compare(old[:width], fresh[:width]) < 0:
+			t.Logf("%s -%s", table, old[:width-1])
+			old = old[width:]
+		default:
+			old, fresh = old[width:], fresh[width:]
+			continue
+		}
+		n++
+	}
 }
 
 // The covered feature list must name every feature storage canonicalizes.

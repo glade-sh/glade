@@ -61,6 +61,7 @@ func canonicalizeObjectKey(org *OrgState, key string) bool {
 		}
 		records := make(map[ID]Record, len(merged.Records))
 		for id, record := range merged.Records {
+			record = record.Clone()
 			record.Object = key
 			records[id] = record
 		}

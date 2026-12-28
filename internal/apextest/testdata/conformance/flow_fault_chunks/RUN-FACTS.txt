@@ -1,0 +1,31 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T13:40:32Z, 2026-12-26T13:41:22Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components. Record IDs and error references are redacted.
+
+one
+started: 2026-12-26T13:40:32Z
+finished: 2026-12-26T13:45:10Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: a25ab0d42f75a107
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+two
+started: 2026-12-26T13:41:22Z
+finished: 2026-12-26T13:45:48Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: a25ab0d42f75a107
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+After-save Flow at API 62 inserts one marker named for each source. Its trigger rejects target or throws. When Handled is true, the same Flow has a fault connector creating a recovery marker instead. The control paths target the same marker write. Typed and generic source updates compare atomic and partial behavior, chunk boundaries and committed test-visible marker counts. No external effects.
+ObserveFields assigned to the running user for custom fields. Summaries and formulas read only.

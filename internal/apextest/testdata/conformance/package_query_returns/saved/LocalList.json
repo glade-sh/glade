@@ -1,0 +1,4 @@
+{
+  "name": "NoteReaderLocalList",
+  "class": "public class NoteReaderLocalList { public static List<Note__c> run() { return [SELECT Id FROM Note__c]; } }"
+}

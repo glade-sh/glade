@@ -1,0 +1,6 @@
+{
+  "WriteSafeArgument": "public class WriteSafeArgument { public static Account h(String s){return null;} public static void f(Account a,List<Integer> xs){ h(a?.Name).Name = 'a'; } }\n",
+  "WriteSafeIndex": "public class WriteSafeIndex { public static Account h(String s){return null;} public static void f(Account a,List<Integer> xs){ xs[a?.NumberOfEmployees] = 1; } }\n",
+  "WriteSafeMultiply": "public class WriteSafeMultiply { public static Account h(String s){return null;} public static void f(Account a,List<Integer> xs){ a?.NumberOfEmployees *= 2; } }\n",
+  "WriteSafeRead": "public class WriteSafeRead { public static Account h(String s){return null;} public static void f(Account a,List<Integer> xs){ Integer n = a?.NumberOfEmployees; } }\n"
+}

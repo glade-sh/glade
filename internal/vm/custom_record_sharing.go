@@ -42,36 +42,11 @@ func (vm *VM) currentUserHasOwnerRuleRead(objectName string, record storage.Reco
 		if !strings.EqualFold(rule.AccessLevel, "Read") {
 			continue
 		}
-		var source, target storage.ID
-		for _, group := range vm.Org.Objects["Group"].Records {
-			if group.System.IsDeleted || !strings.EqualFold(group.Fields["Type"].String, "Regular") {
-				continue
-			}
-			if strings.EqualFold(group.Fields["DeveloperName"].String, rule.SourceGroup) {
-				source = group.ID
-			}
-			if strings.EqualFold(group.Fields["DeveloperName"].String, rule.TargetGroup) {
-				target = group.ID
-			}
-		}
+		source, target := vm.publicGroupNamed(rule.SourceGroup), vm.publicGroupNamed(rule.TargetGroup)
 		if source == "" || target == "" {
 			continue
 		}
-		ownerMember, readerMember := false, false
-		for _, member := range vm.Org.Objects["GroupMember"].Records {
-			if member.System.IsDeleted {
-				continue
-			}
-			group, groupOK := member.GetField("GroupId")
-			user, userOK := member.GetField("UserOrGroupId")
-			if !groupOK || !userOK {
-				continue
-			}
-			groupID, memberID := storage.ID(storageValueIDText(group)), storage.ID(storageValueIDText(user))
-			ownerMember = ownerMember || storage.IDsEqual(groupID, source) && storage.IDsEqual(memberID, record.System.OwnerID)
-			readerMember = readerMember || storage.IDsEqual(groupID, target) && storage.IDsEqual(memberID, storage.ID(userID))
-		}
-		if ownerMember && readerMember {
+		if vm.userIsDirectGroupMember(source, record.System.OwnerID) && vm.userIsDirectGroupMember(target, storage.ID(userID)) {
 			return true
 		}
 	}
@@ -82,32 +57,37 @@ func (vm *VM) currentUserHasOwnerRuleRead(objectName string, record storage.Reco
 // Only the documented Read/Edit levels and direct-user recipients are handled
 // here; group expansion and deletion authority remain separate.
 func (vm *VM) currentUserHasDirectCustomShare(objectName string, recordID storage.ID, userID string, edit bool) bool {
+	grant := vm.directCustomShare(objectName, recordID, userID)
+	return grant.read && (!edit || grant.edit)
+}
+
+func (vm *VM) directCustomShare(objectName string, recordID storage.ID, userID string) customShareGrant {
 	if vm == nil || vm.Org == nil || recordID == "" || userID == "" {
-		return false
+		return customShareGrant{}
 	}
 	canonical, ok := vm.resolveObjectName(objectName)
 	if !ok || !hasSuffixFold(canonical, "__c") || storage.IsCustomSettingDefinition(vm.Org.Objects[canonical].Definition) {
-		return false
+		return customShareGrant{}
 	}
-	shareName, ok := storage.ResolveObjectName(*vm.Org, canonical[:len(canonical)-3]+"__Share")
+	name, ok := storage.ResolveObjectName(*vm.Org, canonical[:len(canonical)-3]+"__Share")
 	if !ok {
-		return false
+		return customShareGrant{}
 	}
-	records := vm.Org.Objects[shareName].Records
+	shares := vm.Org.Objects[name]
 	if vm.recordAccess != nil {
-		editable, shared := vm.recordAccess.customShares(shareName, vm.Org.Objects[shareName])[customShareKey{storedRecordIDKey(recordID), storedRecordIDKey(storage.ID(userID))}]
-		return shared && (editable || !edit)
+		return vm.recordAccess.customShares(name, shares)[customShareKey{storedRecordIDKey(recordID), storedRecordIDKey(storage.ID(userID))}]
 	}
-	for _, share := range records {
+	var grant customShareGrant
+	for _, share := range shares.Records {
 		parent, recipient, access, ok := customShareRow(share)
-		if !ok || !storage.IDsEqual(parent, recordID) || !storage.IDsEqual(recipient, storage.ID(userID)) {
-			continue
-		}
-		if strings.EqualFold(access, "Edit") || !edit && strings.EqualFold(access, "Read") {
-			return true
+		if ok && storage.IDsEqual(parent, recordID) && storage.IDsEqual(recipient, storage.ID(userID)) {
+			grant.include(share, access)
+			if grant.manualEdit {
+				break
+			}
 		}
 	}
-	return false
+	return grant
 }
 
 // A criteria rule grants Read to its target group through a Rule row on the
@@ -160,15 +140,6 @@ func caseCriteriaShareRecipient(share storage.Record) (storage.ID, storage.ID, b
 }
 
 func (vm *VM) userIsDirectGroupMember(group, user storage.ID) bool {
-	for _, member := range vm.Org.Objects["GroupMember"].Records {
-		if member.System.IsDeleted {
-			continue
-		}
-		groupID, groupOK := member.GetField("GroupId")
-		userValue, userOK := member.GetField("UserOrGroupId")
-		if groupOK && userOK && storage.IDsEqual(storage.ID(storageValueIDText(groupID)), group) && storage.IDsEqual(storage.ID(storageValueIDText(userValue)), user) {
-			return true
-		}
-	}
-	return false
+	_, found := vm.groupMembers().direct[storedRecordIDKey(group)][storedRecordIDKey(user)]
+	return found
 }

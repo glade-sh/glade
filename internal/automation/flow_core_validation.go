@@ -12,8 +12,8 @@ import (
 )
 
 func flowCoreValidateProjectEntries(p project.Project, idx *Index, schemas *projectSchemaLoader) error {
-	org := storage.NewOrgState()
-	updateOrg := storage.NewOrgState()
+	org := newProjectOrg(p)
+	updateOrg := newProjectOrg(p)
 	completeObjects := make(map[string]bool)
 	if len(p.ObjectFiles) != 0 || len(p.FieldFiles) != 0 || p.SchemaSnapshot != "" {
 		if s, err := schemas.load(); err == nil {
@@ -22,10 +22,8 @@ func flowCoreValidateProjectEntries(p project.Project, idx *Index, schemas *proj
 					completeObjects[strings.ToLower(object.Name)] = true
 				}
 			}
-			org.Namespace = p.Namespace
-			updateOrg.Namespace = p.Namespace
 			for name, describe := range sobject.BuildDescribeRegistry(s).Objects {
-				state := storage.ObjectState{Definition: sobject.ToObjectDefinition(describe)}
+				state := storage.ObjectState{Definition: org.WithDeclaredPrefixes(sobject.ToObjectDefinition(describe))}
 				updateOrg.Objects[name] = state
 				if len(p.ObjectFiles) != 0 || len(p.FieldFiles) != 0 {
 					org.Objects[name] = state

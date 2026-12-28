@@ -75,11 +75,12 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 	e.flowDepth++
 	defer func() { e.flowDepth-- }()
 
+	var updates flowSaveCohort
 	frames := make([]*flowFrame, len(records))
 	working := make([]storage.Record, len(records))
 	requests := make([]FlowActionRequest, 0, len(records))
 	for i := range records {
-		working[i] = previous[i].Clone()
+		working[i] = e.automationRecord(objectName, previous[i])
 		if working[i].Fields == nil {
 			working[i].Fields = make(map[string]storage.Value)
 		}
@@ -93,9 +94,14 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 			"matched": modeled && matches, "modeled": modeled,
 		})
 		if modeled && matches {
+			endSource := e.beginRecordFlowSource(working[i].ID)
 			frame := e.newFlowStepFrame(rule.Name, &working[i], definition, rule.Steps, rule.TextTemplates, rule.Variables)
+			endSource()
 			prepared := &flowPreparedAction{name: flowFrameKey(action.Name)}
 			frame.preparedAction = prepared
+			if e.FlowDML != nil {
+				frame.targetSaves = &updates
+			}
 			frames[i] = frame
 			context := e.flowActionContextFromFrame(frame)
 			context.Output = func(value storage.Value) {
@@ -129,10 +135,12 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 	// A failed shared action can send multiple interviews to Custom Error.
 	// Collect those errors by input index; the enclosing atomic DML rolls back.
 	var batchFailure *flowActionBatchFailure
+	var refusals ProcessFailure
 	for i, frame := range frames {
 		outcome := AutomationResult{}
 		if frame != nil {
 			changed, err := func() (bool, error) {
+				defer e.beginRecordFlowSource(working[i].ID)()
 				activeCreated := e.activeCreatedAutomationID
 				e.activeCreatedAutomationID = working[i].ID
 				defer func() { e.activeCreatedAutomationID = activeCreated }()
@@ -153,6 +161,12 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 			}()
 			if err != nil {
 				failure, custom := FlowCustomErrorFailureResult(err)
+				if custom && !batchActionFailed {
+					id := working[i].ID
+					if refusals.CollectFlowCustomError(id, withFlowRowSource(err, id)) {
+						continue
+					}
+				}
 				if !batchActionFailed || !custom {
 					if batchFailure != nil {
 						return batchFailure.cause
@@ -168,7 +182,9 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 				batchFailure.results[i] = failure
 				continue
 			}
-			outcome.FlowUpdated = changed
+			// The hosted write of this interview's own row already runs
+			// its triggers. Do not ask the caller to fire them again.
+			outcome.FlowUpdated = changed && (frame.targetSaves == nil || len(frame.batchUpdatedFields) == 0 || frame.batchLaterFieldUpdate)
 		}
 		e.Org.IDSequences = maxSequences(e.Org.IDSequences, e.IDs.Sequences)
 		if batchedRefire {
@@ -184,6 +200,14 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 			if err != nil {
 				return err
 			}
+		}
+	}
+	if len(refusals.Failed) > 0 {
+		return &refusals
+	}
+	if batchFailure == nil {
+		if err := updates.save(e); err != nil {
+			return flowCoreRecordTriggerError(rule, err)
 		}
 	}
 	if batchedRefire {
@@ -295,6 +319,9 @@ func flowActionBatchEntry(rule storage.FlowRule) (storage.FlowAction, bool) {
 	memo := make(map[string]summary)
 	visitTargets := make(map[string]string)
 	var walk func([]storage.FlowStep) (summary, bool)
+	// A rule with a fault connector on its action saves every Create Records
+	// on its own, so sharing the call loses no batch of creates.
+	creates, faulted := false, false
 	walk = func(steps []storage.FlowStep) (summary, bool) {
 		var result summary
 		for _, step := range steps {
@@ -329,7 +356,10 @@ func flowActionBatchEntry(rule storage.FlowRule) (storage.FlowAction, bool) {
 					return summary{}, false
 				}
 				part.action, part.count = step.Action, 1
+				faulted = faulted || len(step.FaultBranch) != 0 || step.FaultTarget != ""
 			case "fieldUpdate", "recordUpdate", "customError":
+			case "recordCreate":
+				creates = true
 			default:
 				return summary{}, false
 			}
@@ -352,5 +382,5 @@ func flowActionBatchEntry(rule storage.FlowRule) (storage.FlowAction, bool) {
 		return result, true
 	}
 	result, ok := walk(rule.Steps)
-	return result.action, ok && result.first == "action" && result.count == 1
+	return result.action, ok && result.first == "action" && result.count == 1 && (!creates || faulted)
 }

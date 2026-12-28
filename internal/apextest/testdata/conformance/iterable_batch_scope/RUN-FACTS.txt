@@ -1,0 +1,7 @@
+capture: iterable batch scope, 2026-12-26 UTC
+apis: 50.0, 62.0, 67.0, 68.0
+route: istest. Two deleted disposable scratch orgs agreed. Class API read back.
+Only 50.0 reached the callback. The List overload is declared first.
+At 62.0, 67.0 and 68.0 the deployment of JobIterable returned:
+JobIterable: Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)
+See batch_two_execute_methods for the reverse order and deploy comparisons.

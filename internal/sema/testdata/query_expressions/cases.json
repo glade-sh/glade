@@ -1,0 +1,12 @@
+{
+  "WriteFmtMax": "public class WriteFmtMax { public static void f(){ Object a = [SELECT FORMAT(MAX(AnnualRevenue)) amount FROM Account]; } }\n",
+  "WriteFmtMoney": "public class WriteFmtMoney { public static void f(){ Object a = [SELECT FORMAT(AnnualRevenue) amount FROM Account]; } }\n",
+  "WriteFmtText": "public class WriteFmtText { public static void f(){ Object a = [SELECT FORMAT(Name) word FROM Account]; } }\n",
+  "WriteLabelAlias": "public class WriteLabelAlias { public static void f(){ Object a = [SELECT toLabel(Name) word FROM Account]; } }\n",
+  "WriteLabelBare": "public class WriteLabelBare { public static void f(){ Object a = [SELECT toLabel(Name) FROM Account]; } }\n",
+  "WriteLabelPick": "public class WriteLabelPick { public static void f(){ Object a = [SELECT toLabel(Industry) word FROM Account]; } }\n",
+  "WriteLabelWhere": "public class WriteLabelWhere { public static void f(){ Object a = [SELECT Id FROM Account WHERE toLabel(Name) = 'x']; } }\n",
+  "WriteSortLabel": "public class WriteSortLabel { public static void f(){ Object a = [SELECT Id FROM Account ORDER BY toLabel(Industry)]; } }\n",
+  "WriteSortMulti": "public class WriteSortMulti { public static void f(){ Object a = [SELECT Id FROM Account ORDER BY Description]; } }\n",
+  "WriteSortName": "public class WriteSortName { public static void f(){ Object a = [SELECT Id FROM Account ORDER BY Name]; } }\n"
+}

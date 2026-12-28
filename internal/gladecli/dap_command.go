@@ -1,6 +1,7 @@
 package gladecli
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -116,7 +117,14 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 			return errors.New(diagnostics[0].Message)
 		}
 	}
-	program, err := vm.CompileAnonymousWithOptions(preparedAnonymous.Body, vm.CompileOptions{APIVersion: preparedAnonymous.APIVersion})
+	// The project's own number, which may be older than the one the body runs
+	// at: checker and runtime read it, as in glade exec.
+	savedAPIVersion := ""
+	if state.index.requestedAPIVersion != preparedAnonymous.APIVersion {
+		savedAPIVersion = state.index.requestedAPIVersion
+	}
+	approved := sema.ApprovedAnonymousPrefixStatements(preparedAnonymous.Index, preparedAnonymous.Body, preparedAnonymous.APIVersion)
+	program, err := vm.CompileAnonymousWithOptions(preparedAnonymous.Body, vm.CompileOptions{APIVersion: preparedAnonymous.APIVersion, ApprovedPrefixStatements: approved})
 	if err != nil {
 		return err
 	}
@@ -173,7 +181,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 			machine.SetOrg(&org)
 			analysisIndex = sema.WithAnonymousOrgSchema(analysisIndex, &org, true)
 		}
-		_, analysis := sema.AnalyzeAnonymousWithFieldVisibility(analysisIndex, preparedAnonymous.Body, preparedAnonymous.APIVersion,
+		_, analysis := sema.AnalyzeAnonymousWithFieldVisibility(analysisIndex, preparedAnonymous.Body, cmp.Or(savedAPIVersion, preparedAnonymous.APIVersion),
 			machine.AnonymousPolicyHiddenFields(preparedAnonymous.APIVersion, preparedAnonymous.Body), nil, machine.Org)
 		if len(analysis.Diagnostics) != 0 {
 			first := analysis.Diagnostics[0]
@@ -218,6 +226,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	} else {
 		// An anonymous launch is an anonymous transaction, as in glade exec.
 		machine.SetToolingExecuteAnonymous(true)
+		machine.AnonymousSavedAPIVersion = savedAPIVersion
 	}
 	if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, runtime); err != nil {
 		return err

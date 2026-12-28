@@ -1,0 +1,1 @@
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"><label>Local Access</label><objectPermissions><allowCreate>true</allowCreate><allowRead>true</allowRead><object>GladeRtObj__c</object></objectPermissions></PermissionSet>

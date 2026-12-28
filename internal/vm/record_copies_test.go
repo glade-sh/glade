@@ -20,7 +20,10 @@ func accountWithRef(ref uint64, name string) Value {
 // Every level holds the level below twice, so that 2^60 ways lead to the
 // record. Reading a container once per way never ends.
 func TestSaveReadsSharedContainersOnce(t *testing.T) {
-	defer SetRecordPathVerification(false)() // It takes every way.
+	// Only the slow comparison walks every path through this graph.
+	previous := recordPathVerify
+	recordPathVerify = false
+	defer func() { recordPathVerify = previous }()
 	machine := recordCopiesVM(t)
 	account := accountWithRef(42, "Acme")
 	level := List(account)

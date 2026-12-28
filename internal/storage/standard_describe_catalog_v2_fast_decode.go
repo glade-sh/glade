@@ -158,7 +158,7 @@ func (decoder *describeJSONDecoder) describeFields(out *[]standardDescribeField)
 }
 
 func (decoder *describeJSONDecoder) describeField(field *standardDescribeField) bool {
-	var seen uint32
+	var seen uint64
 	for first := true; ; first = false {
 		key, more, ok := decoder.nextKey(first)
 		if !ok {
@@ -167,7 +167,7 @@ func (decoder *describeJSONDecoder) describeField(field *standardDescribeField) 
 		if !more {
 			return true
 		}
-		var bit uint32
+		var bit uint64
 		switch string(key) {
 		case "name":
 			bit, ok = 1<<0, decoder.stringInto(&field.Name)
@@ -231,6 +231,10 @@ func (decoder *describeJSONDecoder) describeField(field *standardDescribeField) 
 			bit, ok = 1<<29, decoder.boolPointerInto(&field.NameField)
 		case "extraTypeInfo":
 			bit, ok = 1<<30, decoder.stringInto(&field.ExtraTypeInfo)
+		case "namePointing":
+			bit, ok = 1<<33, decoder.boolInto(&field.NamePointing)
+		case "searchPrefilterable":
+			bit, ok = 1<<32, decoder.boolInto(&field.SearchPrefilterable)
 		case "restrictedPicklist":
 			bit, ok = 1<<31, decoder.boolInto(&field.RestrictedPicklist)
 		default:
@@ -409,7 +413,7 @@ func describeFieldKeyFolds(key []byte) bool {
 	case "name", "label", "type", "length", "precision", "scale", "calculated", "defaultvalue", "defaultvalueformula",
 		"compoundfieldname", "nillable", "defaultedoncreate", "createable", "updateable", "filterable", "groupable",
 		"sortable", "aggregatable", "permissionable", "deprecatedandhidden", "externalid", "unique", "encrypted",
-		"casesensitive", "idlookup", "referenceto", "relationshipname", "polymorphicforeignkey", "picklistvalues", "namefield", "extratypeinfo", "restrictedpicklist":
+		"casesensitive", "idlookup", "referenceto", "relationshipname", "polymorphicforeignkey", "picklistvalues", "namefield", "extratypeinfo", "restrictedpicklist", "searchprefilterable", "namepointing":
 		return true
 	}
 	return false

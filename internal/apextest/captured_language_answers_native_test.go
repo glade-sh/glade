@@ -68,7 +68,11 @@ func capturedAnonymousAnswer(t *testing.T, f *routeRowsFixture, file string) str
 // text of both sides: one more, one fewer or another text fails the test.
 // An answer that changes from run to run is listed with "by chance: " and the
 // texts seen, and is not compared.
-func compareCapturedAnswers(t *testing.T, name string) {
+var capturedMethodOutcome = regexp.MustCompile(`(?:; )?\b(\w+)=(?:Fail|Pass) ?`)
+
+// A capture whose metadata stayed at one version while the classes ran at
+// each API names that version in metadataAPI.
+func compareCapturedAnswers(t *testing.T, name string, metadataAPI ...string) {
 	t.Helper()
 	dir := filepath.Join("testdata", "conformance", name)
 	// The package compares every heap reading with a full walk and ends the
@@ -91,6 +95,14 @@ func compareCapturedAnswers(t *testing.T, name string) {
 	}
 	native := map[string]map[capturedAnswerKey]string{}
 	refused := map[string]map[string]bool{}
+	classes := map[string]string{}
+	if cases, err := os.ReadFile(filepath.Join(dir, "cases.tsv")); err == nil {
+		for line := range strings.SplitSeq(string(cases), "\n") {
+			if row := strings.Split(line, "\t"); len(row) > 2 {
+				classes[row[0]] = row[2]
+			}
+		}
+	}
 	for _, row := range readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api") {
 		id, api, outcome := row[0], row[1], deployCellText.Replace(row[5])
 		if native[api] == nil {
@@ -103,7 +115,19 @@ func compareCapturedAnswers(t *testing.T, name string) {
 			}
 			outcome = "refused" // org.tsv holds the message of Salesforce.
 		}
-		capturedAnswers(id, outcome, native[api])
+		methods := capturedMethodOutcome.FindAllStringSubmatchIndex(outcome, -1)
+		if len(methods) == 0 || methods[0][0] != 0 {
+			capturedAnswers(id, outcome, native[api])
+			continue
+		}
+		// One row of a test class holds each of its methods.
+		for i, m := range methods {
+			end := len(outcome)
+			if i+1 < len(methods) {
+				end = methods[i+1][0]
+			}
+			capturedAnswers(classes[id]+"."+outcome[m[2]:m[3]], strings.TrimSpace(outcome[m[1]:end]), native[api])
+		}
 	}
 	runConformanceAPIVersions(t, slices.Sorted(maps.Keys(native)), func(t *testing.T, api string) {
 		project := func(keep func(class string) bool) *routeRowsFixture {
@@ -138,7 +162,11 @@ func compareCapturedAnswers(t *testing.T, name string) {
 			if config, err := os.ReadFile(filepath.Join(dir, "glade.yml")); err == nil {
 				writeFile(t, filepath.Join(root, "glade.yml"), string(config))
 			}
-			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
+			source := api
+			if len(metadataAPI) != 0 {
+				source = metadataAPI[0]
+			}
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+source+`"}`)
 			return &routeRowsFixture{t: t, dir: dir, api: api, root: root, index: loadTestIndex(t, root)}
 		}
 		glade := map[capturedAnswerKey]string{}
@@ -213,7 +241,7 @@ func TestCollectionAfterACastNativeConformance(t *testing.T) {
 // Which lists and maps of platform objects are live, copied when they are set
 // or copied when they are read.
 func TestPlatformCollectionGettersNativeConformance(t *testing.T) {
-	compareCapturedAnswers(t, "platform_collection_getters")
+	inBothTiers(t, func(t *testing.T) { compareCapturedAnswers(t, "platform_collection_getters") })
 }
 
 // A job has the state of the moment it was sent, and two holders of one list
@@ -270,7 +298,9 @@ func TestHeapEqualTextsNativeConformance(t *testing.T) {
 // exception, return, break or continue replaces the one before. Only an
 // exception that can not be caught, a limit or a failed assertion, passes it.
 func TestFinallyAfterFailedCatchNativeConformance(t *testing.T) {
-	compareCapturedAnswers(t, "finally_after_failed_catch")
+	inBothTiers(t, func(t *testing.T) {
+		compareCapturedAnswers(t, "finally_after_failed_catch")
+	})
 }
 
 // The receiver of a call is evaluated once, also when it throws or is null:

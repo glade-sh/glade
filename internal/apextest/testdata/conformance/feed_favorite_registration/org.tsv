@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+visible	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: identity=true|page=first	50.0	n/a	n/a
+visible	62.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: identity=true|page=first	62.0	n/a	n/a
+visible	67.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: identity=true|page=first	67.0	n/a	n/a
+visible	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: identity=true|page=first	68.0	n/a	n/a
+isolated	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: identity=true|page=first	50.0	n/a	n/a
+isolated	62.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: identity=true|page=first	62.0	n/a	n/a
+isolated	67.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: identity=true|page=first	67.0	n/a	n/a
+isolated	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: identity=true|page=first	68.0	n/a	n/a

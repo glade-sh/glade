@@ -6,6 +6,28 @@ import (
 	"github.com/glade-sh/glade/internal/apexversion"
 )
 
+// Comparisons use the signature of Object.equals. A narrower overload
+// participates only in an explicit call through a type that declares it.
+// NATIVE internal/apextest/testdata/conformance/equals_own_type_only/org.tsv:42-49
+func (vm *VM) equalityMethod(receiver, other Value) (Method, bool, bool) {
+	typ := runtimeObjectType(receiver)
+	selected, found, ambiguous := vm.resolveInstanceMethodForArgs(typ, "equals", []Value{other})
+	// Before 50.0 the typed overload counts, as in 0.5.4.
+	if !vm.newRefusals() {
+		return selected, found, ambiguous
+	}
+	if !ambiguous && (!found || len(selected.Params) == 1 && strings.EqualFold(canonicalRuntimePlatformType(selected.Params[0].Type), "Object")) {
+		return selected, found, false
+	}
+	class, known := vm.lookupClass(typ)
+	if !known || class.PlatformType || class.Dependency || isStubProxy(receiver) {
+		return selected, found, ambiguous
+	}
+	signature := Method{Params: []Param{{Type: "Object"}}}
+	target, ok := vm.implementationOf(signature, "equals", typ, nil)
+	return target, ok, false
+}
+
 // E23E013-020: only a directly declared instance equals(Object) on a
 // source class returning Boolean or another source class participates here.
 // Inherited, platform and overloaded surfaces keep the existing resolver

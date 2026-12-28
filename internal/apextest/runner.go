@@ -121,6 +121,10 @@ type Options struct {
 	// does (sf apex run test --synchronous): every trigger is listed in the
 	// run and in every test's rows. The default follows an asynchronous run.
 	CoverageSynchronous bool
+	// DeployedResources overlays the project inside this run only.
+	DeployedResources []storage.SavedToolingRecord
+	// A deployment measures even components its tests never reached.
+	CoverageIncludeUncovered bool
 
 	// coverage collects one run's coverage events; set by runCasesGated.
 	coverage *coverageSession
@@ -733,7 +737,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 				return canceledCase(tc, runtimeErr)
 			})
 			if opts.CodeCoverage || opts.CoverageGate != "" {
-				newCoverageSession().attach(&run, coverageProject(index, sources), opts.CoverageGate, opts.CoverageSynchronous)
+				newCoverageSession().attach(&run, coverageProject(index, sources), opts.CoverageGate, opts.CoverageSynchronous, opts.CoverageIncludeUncovered)
 			}
 			return run
 		}
@@ -787,6 +791,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	recordStorageCloneRuntime(runState.counters)
 	recordCloneReason("", "run-base", "org-template", runState.counters)
 	org := runtime.restored.CloneOrg()
+	resource.ApplySavedStaticResources(&org, opts.DeployedResources)
 	// The cache owns compiled definitions and an unexecuted org template.
 	// Request context belongs to this private clone, before static initializers,
 	// @TestSetup, or methods execute. Never mutate the cached org or source key.
@@ -795,6 +800,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		org.SingleEmailRemaining = new(*opts.SingleEmailRemaining)
 	}
 	org.SetTestToolingAPIVersion(toolingVersion)
+	org.SetSourceNamespaces(index.SourceNamespaces)
 	// The test fixture supplies IsPersonType when the project has no RecordType declaration.
 	if rt := org.Objects["RecordType"]; org.HasFeatureReadOnly(project.PlainDeveloperObjectShape) && storage.SavedLookupFieldIsConfigured(rt.Definition, "IsPersonType") &&
 		!slices.ContainsFunc(index.Objects, func(o schema.Object) bool { return strings.EqualFold(o.Name, "RecordType") }) {
@@ -1003,7 +1009,7 @@ assemble:
 		}
 	}
 	if opts.coverage != nil {
-		opts.coverage.attach(&run, coverageProject(index, sources), opts.CoverageGate, opts.CoverageSynchronous)
+		opts.coverage.attach(&run, coverageProject(index, sources), opts.CoverageGate, opts.CoverageSynchronous, opts.CoverageIncludeUncovered)
 	}
 	if runState.counters.enabled {
 		runState.counters.recordObservedPhaseDuration(&runState.counters.phases.reportAssemblyNS, time.Since(reportStarted))
@@ -1787,6 +1793,12 @@ func runtimeKeyWithDigestLookup(index typesys.Index, lookup func(string) ([sha25
 	}
 	write(index.Project.Root)
 	write(index.Project.Namespace)
+	for _, ns := range index.SourceNamespaces {
+		write("source-namespace:" + ns)
+	}
+	if index.Project.DeclaredPackages != "" {
+		write("declared-packages:" + index.Project.DeclaredPackages)
+	}
 	write(index.Project.SourceAPIVersion)
 	write("event-trigger-subscribers-v1")
 	// Invalidate seeds created before hierarchy settings entered this identity,
@@ -5095,7 +5107,8 @@ func visualforcePagesDeclared(index typesys.Index) bool {
 }
 
 type sourceCache struct {
-	build *runtimeBuildWork // only the runtime builder and its joined workers read this field
+	triggerDeclarations map[triggerSourceKey]triggerDeclarations
+	build               *runtimeBuildWork // only the runtime builder and its joined workers read this field
 	// backgroundDiskPublication is Options.BackgroundDiskPublication.
 	backgroundDiskPublication   bool
 	mu                          sync.RWMutex
@@ -5404,9 +5417,8 @@ func (cache *sourceCache) prepareMetadataGeneration(index typesys.Index) (runtim
 			apiVersions[file] = versionsFromSidecar("", indexed[file])
 			continue
 		}
-		saved := project.EffectiveSourceAPIVersionFromMetadata(data, "")
-		inputs[path] = typesys.ApexMetadataInput{Present: true, Digest: sha256.Sum256(data), SavedAPIVersion: saved}
-		apiVersions[file] = versionsFromSidecar(saved, indexed[file])
+		inputs[path] = typesys.CaptureApexMetadata(data)
+		apiVersions[file] = versionsFromSidecar(inputs[path].SavedAPIVersion, indexed[file])
 	}
 
 	cache.mu.Lock()
@@ -6705,6 +6717,8 @@ func buildProjectOrg(index typesys.Index, checked bool, caches ...*sourceCache) 
 	}
 	org.APIVersion = storage.DefaultRESTAPIVersion
 	org.Namespace = index.Project.Namespace
+	org.SetSourceNamespaces(index.SourceNamespaces)
+	org.Metadata.DeclaredPackages = index.AllDeclaredPackages()
 	org.OrgID = storage.DefaultOrgID
 	if org.DomainURL == "" {
 		org.DomainURL = domainURL
@@ -6715,7 +6729,7 @@ func buildProjectOrg(index typesys.Index, checked bool, caches ...*sourceCache) 
 		work.check()
 		definition := sobject.ToObjectDefinition(describe)
 		ApplyScratchRecordTypeVisibility(shapeProject, features, &definition)
-		object := storage.ProjectObjectState(definition)
+		object := storage.ProjectObjectState(org.WithDeclaredPrefixes(definition))
 		name := object.Definition.APIName
 		org.MarkExplicitSpreadObject(name)
 		org.Objects[name] = object
@@ -7042,7 +7056,8 @@ type projectChildRelationshipSourceReference struct {
 var projectReferencedStandardFieldCache sync.Map
 
 type projectReferencedStandardFieldSet struct {
-	Fields map[string]map[string]storage.Field
+	CustomObjects map[string]struct{}
+	Fields        map[string]map[string]storage.Field
 }
 
 func apexReferenceScanSource(source string) string {
@@ -7420,7 +7435,7 @@ func applyReferencedStandardFieldSet(org *storage.OrgState, fields map[string]ma
 				continue
 			}
 			field := objectFields[fieldName]
-			if _, ok := storage.ResolveFieldName(state.Definition, org.Namespace, fieldName); ok {
+			if _, ok := storage.ResolveQueryFieldName(org, state.Definition, fieldName); ok {
 				continue
 			}
 			if projectReferencedNameIsChildRelationship(*org, objectName, fieldName, childRelationshipLookup) {
@@ -7635,7 +7650,6 @@ func metadataNameAliases(namespace, name string) []string {
 	if namespace != "" {
 		add(storage.StripNamespaceToken(namespace, name))
 	}
-	add(stripAnyNamespaceToken(name))
 	return aliases
 }
 

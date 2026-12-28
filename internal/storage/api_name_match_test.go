@@ -75,7 +75,8 @@ func TestResolveFieldNameMatches(t *testing.T) {
 		{"", "Code__c", "kit__Code__c"},
 		{"", "code__C", "kit__Code__c"},
 		{"", "Twin__c", ""}, // two namespaces hold it
-		{"", "kit__Amount__c", "Amount__c"},
+		{"", "kit__Amount__c", ""},
+		{"kit", "kit__Amount__c", "Amount__c"},
 		{"kit", "code__c", "kit__Code__c"},
 		{"kit", "twin__c", "kit__Twin__c"},
 		{"kit", "KIT__name", "Name"},

@@ -17,6 +17,34 @@ import (
 // it. An object that loses its local prefix to an adopter receives a fresh
 // unused one. It reports whether any definition changed.
 func AdoptRecordKeyPrefixes(org *OrgState) bool {
+	return adoptRecordKeyPrefixes(org, nil)
+}
+
+// DeploymentKeyPrefixes returns an allocator for one staged deployment.
+// Scan saved rows only when the first type needs a prefix. Mixed imports
+// occupy their prefixes even when no single prefix can be adopted.
+func DeploymentKeyPrefixes(org *OrgState) func(string) string {
+	var pool keyPrefixPool
+	return func(name string) string {
+		if pool.reserved == nil {
+			pool.reserved = make(map[string]bool, len(org.Objects))
+			adoptRecordKeyPrefixes(org, pool.reserved)
+			for _, state := range org.Objects {
+				pool.reserved[strings.TrimSpace(state.Definition.KeyPrefix)] = true
+			}
+		}
+		definition := org.Objects[name].Definition
+		if definition.KeyPrefix != "" {
+			return definition.KeyPrefix
+		}
+		entry := keyPrefixEntry{name: name, customSetting: IsCustomSettingDefinition(definition)}
+		prefix := pool.assign([]keyPrefixEntry{entry})[0]
+		pool.reserved[prefix] = true
+		return prefix
+	}
+}
+
+func adoptRecordKeyPrefixes(org *OrgState, reserved map[string]bool) bool {
 	if org == nil || len(org.Objects) == 0 {
 		return false
 	}
@@ -44,6 +72,9 @@ func AdoptRecordKeyPrefixes(org *OrgState) bool {
 		recordPrefixes[name] = prefixes
 		for prefix := range prefixes {
 			holders[prefix] = append(holders[prefix], name)
+			if reserved != nil {
+				reserved[prefix] = true
+			}
 		}
 	}
 

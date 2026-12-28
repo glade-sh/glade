@@ -1,6 +1,7 @@
 package sema
 
 import (
+	"cmp"
 	"errors"
 	"slices"
 	"strconv"
@@ -19,7 +20,7 @@ import (
 // body. The synthetic method keeps diagnostics in the caller's original source
 // offsets, so consumers do not need to compensate for a wrapper class.
 func AnalyzeAnonymous(index typesys.Index, source, apiVersion string) Result {
-	return analyzeAnonymous(index, source, apiVersion, false, nil, nil, nil)
+	return analyzeAnonymous(index, source, apiVersion, false, nil, nil, nil, nil)
 }
 
 // AnalyzeAnonymousWithCommunityCaseDeletePolicy applies the request's captured
@@ -32,11 +33,22 @@ func AnalyzeAnonymousWithCommunityCaseDeletePolicy(index typesys.Index, source, 
 // this request. Saved source and cached semantic models remain independent
 // of the executing principal.
 func AnalyzeAnonymousWithAccess(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool) Result {
-	baseline := analyzeAnonymous(index, source, apiVersion, false, hiddenConstructorField, nil, nil)
+	baseline := analyzeAnonymous(index, source, apiVersion, false, hiddenConstructorField, nil, nil, nil)
 	if !denied || len(baseline.Diagnostics) != 0 {
 		return baseline
 	}
-	return analyzeAnonymous(index, source, apiVersion, true, hiddenConstructorField, nil, nil)
+	return analyzeAnonymous(index, source, apiVersion, true, hiddenConstructorField, nil, nil, nil)
+}
+
+// AnalyzeAnonymousSavedAt is AnalyzeAnonymousWithAccess for a request whose
+// body runs at apiVersion but names the older savedVersion: the refusals that
+// start at API 50 read the named one, as the runtime does.
+func AnalyzeAnonymousSavedAt(index typesys.Index, source, apiVersion, savedVersion string, denied bool, hiddenConstructorField func(string, string) bool) Result {
+	baseline := analyzeAnonymous(index, source, apiVersion, false, hiddenConstructorField, nil, nil, nil, savedVersion)
+	if !denied || len(baseline.Diagnostics) != 0 {
+		return baseline
+	}
+	return analyzeAnonymous(index, source, apiVersion, true, hiddenConstructorField, nil, nil, nil, savedVersion)
 }
 
 // anonymousFormulaObjectDiagnostic returns the unknown object of a query the
@@ -58,7 +70,7 @@ func anonymousFormulaObjectDiagnostic(index typesys.Index, source, apiVersion, r
 	return items[0], true
 }
 
-func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool, hiddenFields map[string][]string, org *storage.OrgState) Result {
+func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool, hiddenFields map[string][]string, org *storage.OrgState, approved map[int]bool, saved ...string) Result {
 	requestedAPIVersion, _ := apexversion.NormalizeSource(apiVersion)
 	rng := diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 1, Offset: 0}, End: diagnostic.Position{Line: 1, Column: 1 + len(source), Offset: len(source)}}
 	apiVersion, err := apexversion.PreserveSource(apiVersion)
@@ -75,6 +87,9 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 		receiverTrivia = scanReceiverTrivia(source)
 	}
 	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: apiVersion, PrefixStatementCandidates: true})
+	if len(program.SafeWrites()) > 0 && apexversion.NewRefusalsApply(cmp.Or(append(saved, requestedAPIVersion)...)) {
+		err = &vm.ApexSyntaxError{Message: "Expression cannot be assigned", NativeMessage: "Expression cannot be assigned", Offset: program.SafeWrites()[0]}
+	}
 	if err != nil {
 		if item, ok := anonymousFormulaObjectDiagnostic(index, source, apiVersion, requestedAPIVersion, err); ok {
 			return Result{Project: index.Project, Summary: Summary{Diagnostics: 1}, Diagnostics: []diagnostic.Diagnostic{item}}
@@ -120,7 +135,7 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	index = setup.index
 	model := setup.typeMembers.anonymousView()
 	typ, member := anonymousExecuteSymbols(apiVersion, rng)
-	typ.RequestedAPIVersion = requestedAPIVersion
+	typ.RequestedAPIVersion = cmp.Or(append(saved, requestedAPIVersion)...)
 	for _, item := range receiverTrivia {
 		if item.kind != receiverFreeName {
 			continue
@@ -142,6 +157,9 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	queryChecker := setup.newQueryChecker()
 	queryChecker.apiVersion, _ = apexversion.Major(apiVersion)
 	queryChecker.requestedAPI = requestedAPIVersion
+	if !apexversion.NewRefusalsApply(cmp.Or(append(saved, requestedAPIVersion)...)) {
+		queryChecker.declaredPackages = nil
+	}
 	queryChecker.anonymousRoute = true
 	if major >= apexversion.MinSourceMajor && major <= 68 {
 		queryChecker.unavailablePolicyField = func(object, field string) bool {
@@ -153,25 +171,26 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 		}
 	}
 	diagnostics := queryChecker.checkFile(typ.File, source)
-	bodyDiagnostics, compiled := analyzer.checkBodyIRWithScopeOptions(typ, member, source, 0, source, map[string]string{}, model, buildConstructability(index), true, nil)
+	bodyDiagnostics, compiled := analyzer.checkBodyIRWithScopeOptions(typ, member, source, 0, source, map[string]string{}, model, buildConstructability(index), true, approved)
 	if compiled && len(program.LocalMethods) > 0 {
 		outer := anonymousTopLevelScope(program)
 		localModel := *model
 		localModel.anonymousLocalMethod = true
 		for _, local := range program.LocalMethods {
+			// A parameter hides an outer variable regardless of spelling.
 			scope := map[string]string{}
-			for name, typeName := range outer {
-				scope[name] = typeName
+			for name, decl := range outer {
+				scope[normalizeName(name)] = decl.Type
 			}
 			for _, param := range local.Params {
-				scope[param.Name] = param.Type
+				scope[normalizeName(param.Name)] = param.Type
 			}
 			symbol := anonymousLocalMemberSymbol(local, source)
 			body := source[local.BodyStart+1 : local.BodyEnd-1]
-			methodDiagnostics, _ := analyzer.checkBodyIRWithScopeOptions(typ, symbol, body, local.BodyStart+1, source, scope, &localModel, buildConstructability(index), true, nil)
+			methodDiagnostics, _ := analyzer.checkBodyIRWithScopeOptions(typ, symbol, body, local.BodyStart+1, source, scope, &localModel, buildConstructability(index), true, approved)
 			bodyDiagnostics = append(bodyDiagnostics, anonymousLocalMethodNativeDiagnostics(methodDiagnostics, local, source)...)
 		}
-		bodyDiagnostics = anonymousVoidAssignmentNativeDiagnostics(bodyDiagnostics, outer, program, source)
+		bodyDiagnostics = anonymousVoidAssignmentNativeDiagnostics(bodyDiagnostics, outer, source)
 	}
 	if !compiled {
 		// A body that does not compile with a ++/-- statement only the VM
@@ -271,24 +290,18 @@ func anonymousExecuteSymbols(apiVersion string, rng diagnostic.Range) (typesys.T
 	return typ, member
 }
 
-// ApprovedAnonymousPrefixStatements returns the byte offsets of the ++/--
-// statements an execute-anonymous body may lower through
-// vm.CompileOptions.ApprovedPrefixStatements: the prefix candidates a captured
-// anonymous rule covers, decided as AnalyzeAnonymous decides them. It returns
-// nil when the name path lowers the body or the body keeps the name-path result.
+// ApprovedAnonymousPrefixStatements returns the source offsets of prefix
+// statements that need expression lowering, including those inside methods.
 func ApprovedAnonymousPrefixStatements(index typesys.Index, source, apiVersion string) map[int]bool {
-	apiVersion, err := apexversion.PreserveSource(apiVersion)
-	if err != nil {
+	if !strings.Contains(source, "++") && !strings.Contains(source, "--") {
 		return nil
 	}
-	if !semaPrefixCandidatesLowerBody(source) {
+	if _, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: apiVersion}); err == nil {
 		return nil
 	}
-	setup := anonymousSetupForSource(index, source, apiVersion)
-	rng := diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 1, Offset: 0}, End: diagnostic.Position{Line: 1, Column: 1 + len(source), Offset: len(source)}}
-	typ, member := anonymousExecuteSymbols(apiVersion, rng)
 	approved := map[int]bool{}
-	if _, compiled := setup.analyzer().checkBodyIRWithScopeOptions(typ, member, source, 0, source, map[string]string{}, setup.typeMembers.anonymousView(), buildConstructability(setup.index), true, approved); !compiled || len(approved) == 0 {
+	analyzeAnonymous(index, source, apiVersion, false, nil, nil, nil, approved)
+	if len(approved) == 0 {
 		return nil
 	}
 	return approved

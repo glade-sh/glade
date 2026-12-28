@@ -92,7 +92,15 @@ func (s *Server) handleVisualforceRemoteObjects(w http.ResponseWriter, r *http.R
 		})
 		return
 	}
-	descriptor, err := s.visualforceRemoteObjectsDescriptor(pageParts)
+	var user storage.Record
+	if s.hasPermissionFiles() {
+		user, err = s.visualforceHTMLExecutionUser()
+		if err != nil {
+			writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
+			return
+		}
+	}
+	descriptor, api, err := s.visualforceRemoteObjectsDescriptor(pageParts)
 	if err != nil {
 		writeJSON(w, http.StatusOK, visualforce.RemoteObjectCRUDResult{
 			Success: false,
@@ -101,11 +109,20 @@ func (s *Server) handleVisualforceRemoteObjects(w http.ResponseWriter, r *http.R
 		return
 	}
 	org := s.Org
-	if s.Store != nil {
-		workingOrg := org.Clone()
+	if s.Store != nil && request.Writes() {
+		workingOrg := org.CloneCopyOnWrite()
 		org = &workingOrg
 	}
-	result := visualforce.DispatchRemoteObjectCRUD(org, descriptor, request)
+	a := s.accessForUser(user, api)
+	data := visualforce.RemoteObjectData{Org: org, Access: a, Engine: func() visualforce.RemoteObjectEngine {
+		engine := s.wireDML(r, org, a)
+		// Triggers run as the user of the page, as its other actions do.
+		if pageUser, err := s.visualforceHTMLExecutionUser(); err == nil {
+			engine.user = pageUser
+		}
+		return engine
+	}}
+	result := data.Dispatch(descriptor, request)
 	if org != s.Org && result.Success && len(result.IDs) != 0 {
 		if err := s.commitApexCall(*org, s.persistApexCallOrg); err != nil {
 			writeSalesforceError(w, errStoreFailure, err.Error())
@@ -115,29 +132,29 @@ func (s *Server) handleVisualforceRemoteObjects(w http.ResponseWriter, r *http.R
 	writeJSON(w, http.StatusOK, result)
 }
 
-func (s *Server) visualforceRemoteObjectsDescriptor(pageParts []string) (visualforce.RemoteObjectsDescriptor, error) {
+func (s *Server) visualforceRemoteObjectsDescriptor(pageParts []string) (visualforce.RemoteObjectsDescriptor, string, error) {
 	pageName := strings.TrimSpace(strings.Join(pageParts, "/"))
 	page, ok, err := lookupPageForRender(s.Source.Project, pageName)
 	if err != nil {
-		return visualforce.RemoteObjectsDescriptor{}, err
+		return visualforce.RemoteObjectsDescriptor{}, "", err
 	}
 	if !ok {
-		return visualforce.RemoteObjectsDescriptor{}, errVisualforceUnknownPage
+		return visualforce.RemoteObjectsDescriptor{}, "", errVisualforceUnknownPage
 	}
 	source, err := page.ReadMarkup()
 	if err != nil {
-		return visualforce.RemoteObjectsDescriptor{}, err
+		return visualforce.RemoteObjectsDescriptor{}, "", err
 	}
 	tree, err := visualforce.ParseMarkupTree(source)
 	if err != nil {
-		return visualforce.RemoteObjectsDescriptor{}, err
+		return visualforce.RemoteObjectsDescriptor{}, "", err
 	}
 	schema := visualforce.RemoteObjectSchemaFromOrg(s.Org)
 	descriptor, err := visualforce.BuildRemoteObjectsDescriptor(tree, schema)
 	if err != nil && schema != nil {
 		descriptor, err = visualforce.BuildRemoteObjectsDescriptor(tree, nil)
 	}
-	return descriptor, err
+	return descriptor, page.APIVersion, err
 }
 
 func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Request, pageParts []string) {
@@ -191,13 +208,11 @@ func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusOK, visualforceRemotingFailures(requests, err.Error()))
 		return
 	}
-	newMachine := func() (*vm.VM, error) {
-		org := s.Org
-		if s.Store != nil {
-			workingOrg := org.Clone()
-			org = &workingOrg
-		}
-		machine, err := s.visualforceRequestRuntimeForOrg(w, org)
+	// Each invocation owns its pending events, mail and callbacks. A later
+	// success in the batch must not commit anything from a failed call.
+	responses := visualforce.DispatchRemotingRequests(metadata, requests, func(invocation visualforce.RemotingInvocation) (any, error) {
+		working := s.Org.CloneCopyOnWrite()
+		machine, err := s.visualforceRequestRuntimeForOrg(w, &working)
 		if err != nil {
 			return nil, err
 		}
@@ -210,52 +225,30 @@ func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Reques
 		machine.SetCurrentUser(executionUser)
 		machine.SetServerBaseURL(requestBaseURL(r))
 		visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
-		return machine, nil
-	}
-	machine, err := newMachine()
-	if err != nil {
-		writeJSON(w, http.StatusOK, visualforceRemotingFailures(requests, err.Error()))
-		return
-	}
-	defer func() { visualforce.ClearVMRenderEnvironment(machine) }()
-	responses := visualforce.DispatchRemotingRequests(metadata, requests, func(invocation visualforce.RemotingInvocation) (any, error) {
-		if machine == nil {
-			var err error
-			machine, err = newMachine()
-			if err != nil {
-				return nil, err
-			}
-		}
+		defer visualforce.ClearVMRenderEnvironment(machine)
 		args, err := visualforceRemotingVMArgs(machine, invocation.Action.ClassName, invocation.Arguments, invocation.Action.ParameterTypes)
 		if err != nil {
 			return nil, err
 		}
-		value, err := machine.CallStatic(invocation.Action.Action, args)
+		call := s.beginApexAction(machine, s.Source.Project.ListViewFiles)
+		value, result, handled, err := machine.CallRemotingAction(invocation.Action.Action, args)
 		if err != nil {
+			if commitErr := call.finish(true); commitErr != nil {
+				return nil, commitErr
+			}
 			var exception *vm.RuntimeError
 			if errors.As(err, &exception) {
 				return nil, errors.New(exception.ExceptionMessage())
 			}
 			return nil, err
 		}
-		// Apex getters can write records while projecting the result.
-		result, handled := machine.RemotingJSONResult(value)
-		if s.Store == nil {
-			defer drainCommittedApexCallWork(machine)
-		} else {
-			if err := s.commitApexCall(*machine.Org, s.persistApexCallOrgWithRetry); err != nil {
-				visualforce.ClearVMRenderEnvironment(machine)
-				machine = nil
-				return nil, err
-			}
-			defer func() {
-				if machine.HasPendingAsyncWork() {
-					s.drainAndPersistApexCallWork(machine)
-				} else {
-					machine.Org.Replace(s.Org.Clone())
-				}
-			}()
+		if err := call.finish(false); err != nil {
+			return nil, err
 		}
+		if err := call.commit(s.persistApexCallOrgWithRetry); err != nil {
+			return nil, err
+		}
+		defer call.drain()
 		if value.Kind == vm.ValueDecimal && math.IsNaN(value.Decimal) && (strings.EqualFold(value.Static, "Double") || strings.EqualFold(value.Runtime, "Double")) {
 			return "NaN", nil
 		}
@@ -264,14 +257,6 @@ func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Reques
 		}
 		return s.apexRestJSONValue(value), nil
 	})
-	if machine != nil && s.Store != nil {
-		// A trailing exception leaves writes the live org keeps, as an earlier
-		// failed invocation's writes are kept by its successful sibling's save.
-		// Save them too: later delta saves use the live org as their baseline,
-		// so unsaved live state would never reach SQLite. If the save fails,
-		// the live org stays on its saved state.
-		_ = s.commitApexCall(*machine.Org, s.persistApexCallOrgWithRetry)
-	}
 	writeJSON(w, http.StatusOK, responses)
 }
 
@@ -628,22 +613,29 @@ func (s *Server) renderVisualforceResponse(ctx context.Context, w http.ResponseW
 			writeVisualforceRenderError(w, err, result)
 			return
 		}
-		pdf, err := visualforce.RenderPDFContent(ctx, result.HTML, "/apex/"+strings.TrimSpace(strings.Join(parts, "/")))
-		if err != nil {
-			writeVisualforceRenderError(w, err, result)
-			return
+		render := func(w http.ResponseWriter) {
+			pdf, err := visualforce.RenderPDFContent(ctx, result.HTML, "/apex/"+strings.TrimSpace(strings.Join(parts, "/")))
+			if err != nil {
+				writeVisualforceRenderError(w, err, result)
+				return
+			}
+			if err := visualforce.CheckVisualforcePDFSize(len(pdf)); err != nil {
+				writeVisualforceRenderError(w, err, result)
+				return
+			}
+			contentType := "application/pdf"
+			if strings.EqualFold(strings.TrimSpace(result.RenderAs), "pdf") {
+				contentType += ";charset=utf-8"
+			}
+			applyVisualforcePageHeaders(w.Header(), headerOptions, contentType)
+			applyVisualforceRequestResponse(w, result)
+			_, _ = w.Write(pdf)
 		}
-		if err := visualforce.CheckVisualforcePDFSize(len(pdf)); err != nil {
-			writeVisualforceRenderError(w, err, result)
-			return
+		if reply, ok := w.(*pendingResponse); ok {
+			reply.render = render
+		} else {
+			render(w)
 		}
-		contentType := "application/pdf"
-		if strings.EqualFold(strings.TrimSpace(result.RenderAs), "pdf") {
-			contentType += ";charset=utf-8"
-		}
-		applyVisualforcePageHeaders(w.Header(), headerOptions, contentType)
-		applyVisualforceRequestResponse(w, result)
-		_, _ = w.Write(pdf)
 		return
 	}
 	contentType := "text/html; charset=utf-8"
@@ -785,12 +777,9 @@ func (s *Server) renderVisualforceResult(ctx context.Context, w http.ResponseWri
 		return visualforce.PageRenderResult{HTML: visualforceRenderErrorOverlay(diag), Error: diag}, nil
 	}
 
-	org := s.Org
-	if viewState != nil && s.Store != nil {
-		workingOrg := org.Clone()
-		org = &workingOrg
-	}
-	machine, setupErr := s.visualforceRequestRuntimeForOrg(w, org)
+	// A controller can submit work from its constructor as well as an action.
+	org := s.Org.CloneCopyOnWrite()
+	machine, setupErr := s.visualforceRequestRuntimeForOrg(w, &org)
 	if setupErr != nil {
 		return visualforce.PageRenderResult{}, setupErr
 	}
@@ -807,9 +796,17 @@ func (s *Server) renderVisualforceResult(ctx context.Context, w http.ResponseWri
 	if err != nil {
 		return visualforce.PageRenderResult{}, err
 	}
+	var remoteAccess *vm.DataAccess
 	req := visualforce.PageRenderRequest{
+		RemoteAccess: func() *vm.DataAccess {
+			if remoteAccess == nil {
+				remoteAccess = s.accessForUser(executionUser, page.APIVersion)
+			}
+			return remoteAccess
+		},
 		Project:         s.Source.Project,
 		VFIndex:         vfIndex,
+		ProjectViews:    &s.projectViews,
 		Org:             machine.Org,
 		Machine:         machine,
 		PageName:        pageName,
@@ -837,14 +834,24 @@ func (s *Server) renderVisualforceResult(ctx context.Context, w http.ResponseWri
 		cfg.PageReference = visualforcePageReference(pageName, req.PageURL)
 		req.LightningBootstrap = cfg
 	}
+	// RenderPage stages its own views, including on nested renders.
+	call := s.beginApexAction(machine, nil)
 	result, err := visualforce.RenderPage(req)
-	if machine.Org != s.Org {
-		// Failed renders and postbacks with undrained callbacks keep their
-		// writes live, so save them like a successful postback. Later delta
-		// saves use the live org as their baseline and would never write
-		// state that was published without a save.
-		if commitErr := s.commitApexCall(*machine.Org, s.persistApexCallOrg); commitErr != nil && err == nil {
-			return result, commitErr
+	// An action exception ends the transaction. Keep the existing behavior
+	// for diagnostics produced later by the local HTML renderer.
+	var actionErr *vm.UIActionError
+	var apexErr *vm.RuntimeError
+	failed := errors.As(err, &actionErr) || errors.As(err, &apexErr)
+	if commitErr := call.finish(failed); commitErr != nil {
+		return result, commitErr
+	}
+	if !failed {
+		if s.Store == nil && viewState == nil && !machine.HasPendingAsyncWork() && s.Org.SameLocalJobs(machine.Org) {
+			s.installOrg(*machine.Org)
+		} else if commitErr := call.commit(s.persistApexCallOrg); commitErr != nil {
+			return result, &visualforceSaveError{commitErr}
+		} else {
+			call.drain()
 		}
 	}
 	if err != nil && result.Error != nil {
@@ -949,7 +956,14 @@ func localLightningUnavailableNotice() string {
 		`</div>`
 }
 
+type visualforceSaveError struct{ error }
+
 func writeVisualforceRenderError(w http.ResponseWriter, err error, result visualforce.PageRenderResult) {
+	var saveErr *visualforceSaveError
+	if errors.As(err, &saveErr) {
+		writeSalesforceError(w, errStoreFailure, saveErr.Error())
+		return
+	}
 	var controllerFailure *vm.StandardControllerPageError
 	if errors.As(err, &controllerFailure) {
 		// API59/67 r_add_ctor_null_member exposes only this generic page
@@ -1196,7 +1210,8 @@ func htmlAttrEscape(raw string) string {
 }
 
 func (s *Server) visualforceRuntime() (*vm.VM, error) {
-	return s.visualforceRuntimeForOrg(s.Org)
+	working := s.ensureLocalOrg().CloneCopyOnWrite()
+	return s.visualforceRuntimeForOrg(&working)
 }
 
 func (s *Server) visualforceRuntimeForOrg(org *storage.OrgState) (*vm.VM, error) {

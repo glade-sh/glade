@@ -1,0 +1,22 @@
+Developer scratch deployments, 2026-12-27 UTC. Each group ran in two
+fresh orgs. Resource API 50.0, 62.0, 67.0 and 68.0, with the major
+version appended to the component name. Each pair agreed on all rows.
+All org deletions verified.
+
+The deploy response lists per-component successes (ok) and diagnostics.
+A failed deployment rolls back the successes. The runner stops before
+anonymous execution on a resource compile failure. Keep the diagnostic
+after each source marker. Multiple messages use a literal backslash-n.
+
+Rows 2-49 use a declared input or constant condition. Rows 50-65 and
+implicit.tsv come from the first deployment, where the caller did not
+declare payload. That deployment reached the component count limit for
+some imports. Only actual compiler results are included. The imports were
+deployed separately below that limit. Rows 66-101 cover named imports,
+qualified names, references as values and parameter shadowing.
+Rows 102-129 separate Core and Math exports. A named import of sqrt
+from Math failed even though an unqualified call with a wildcard Math
+import compiled. The Core import and the other Math controls compiled.
+
+implicit.tsv records the initial undeclared-payload observations.
+gaps.tsv pins Glade's diagnostic or acceptance for each of those rows.
