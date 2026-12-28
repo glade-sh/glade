@@ -47,7 +47,7 @@ func (s *Server) handleRESTDataQuery(w http.ResponseWriter, r *http.Request, ver
 		return
 	case http.MethodHead:
 		if len(rest) == 2 {
-			s.writeQueryLocatorPage(w, r, rest[1], version)
+			s.writeQueryLocatorPage(w, r, rest[1], version, "query")
 			return
 		}
 		// Execute the same validation and SOQL as GET, retaining just
@@ -63,7 +63,7 @@ func (s *Server) handleRESTDataQuery(w http.ResponseWriter, r *http.Request, ver
 		return
 	}
 	if len(rest) == 2 {
-		s.writeQueryLocatorPage(w, r, rest[1], version)
+		s.writeQueryLocatorPage(w, r, rest[1], version, "query")
 		return
 	}
 	s.handleQuery(w, r, version, "query", rest[0] == "queryAll", head)

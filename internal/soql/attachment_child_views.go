@@ -120,7 +120,7 @@ func attachmentRelationshipDefinitions(org storage.OrgState) uint64 {
 		// synthetic edge can enter either view only through that same name.
 		digest.WriteByte(0)
 		if derivedMatch {
-			visitSyntheticFieldChildRelationships(definition, digest.relationship)
+			visitSyntheticFieldChildRelationships(definition, org.EarlierChildNames, digest.relationship)
 		}
 		digest.WriteByte(0)
 	}

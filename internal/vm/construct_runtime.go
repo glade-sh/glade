@@ -158,6 +158,9 @@ func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs 
 			// A List built from a field map's key set remembers where the names
 			// came from, so a Set built from it renders like the key set
 			// (review_round9 ks_list_set). Iteration keeps the platform order.
+			if vm.heapMaySample && err == nil {
+				vm.sampleMapKeys(args[0], v)
+			}
 			if err == nil && args[0].describeKeySetText {
 				v.describeKeySetText = true
 			}
@@ -199,7 +202,7 @@ func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs 
 			for _, entry := range args {
 				keyValue := entry.Fields["__key"]
 				item := entry.Fields["__value"]
-				key, coerced, err := vm.coerceMapEntry(typeName, keyValue, item)
+				key, coerced, err := writeTo(value).entry(vm, keyValue, item, initialWrite, nil)
 				if err != nil {
 					return Null, true, fmt.Errorf("Map constructor: %w", err)
 				}
@@ -209,6 +212,9 @@ func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs 
 				}
 				if _, exists := value.Coll.GetMap()[encodedKey]; !exists {
 					value.AddMapOrder(encodedKey)
+				}
+				if vm.heapMaySample {
+					coerced = vm.mapInteger(coerced)
 				}
 				value.Coll.GetMap()[encodedKey] = coerced
 				value.Coll.GetMapKeys()[encodedKey] = key
@@ -237,7 +243,7 @@ func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs 
 					// only its lower-case keys (org capture global_describe_size).
 					continue
 				}
-				key, coerced, err := vm.coerceMapEntry(typeName, keyValue, item)
+				key, coerced, err := writeTo(value).entry(vm, keyValue, item, initialWrite, nil)
 				if err != nil {
 					return Null, true, fmt.Errorf("Map constructor: %w", err)
 				}
@@ -525,7 +531,7 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 					len(class.Constructors) == 0 && len(class.Interfaces) == 0 &&
 					len(class.StaticInitializers) == 0 && len(class.InstanceInitializers) == 0
 			}
-			object = annotateConstructedException(object, vm.rawStackFrames())
+			object = annotateConstructedException(object, vm.exceptionFrames(vm.rawStackFrames()))
 		}
 		if !passiveDTO {
 			for field, value := range namedArgs {
@@ -639,8 +645,13 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 				}
 			}
 			return Null, fmt.Errorf("%s constructor expects 0 arguments", typeName)
-		} else if err := vm.callImplicitSuperConstructor(class, Method{}, object, result); err != nil {
-			return Null, err
+		} else {
+			if err := vm.callImplicitSuperConstructor(class, Method{}, object, result); err != nil {
+				return Null, err
+			}
+			if vm.heapMaySample {
+				vm.noteImplicitConstruction(&class)
+			}
 		}
 		if !passiveDTO {
 			delete(object.Fields, sobjectExplicitFieldsField)
@@ -1203,7 +1214,7 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 		if len(args) != 1 || len(namedArgs) != 0 || (args[0].Kind != ValueList && !(args[0].Kind == ValueObject && args[0].Type == "Database.QueryLocator")) {
 			return Null, fmt.Errorf("ApexPages.StandardSetController constructor expects List or QueryLocator")
 		}
-		if args[0].Kind == ValueList && vm.testContext == nil && vm.CurrentPage().Fields["url"].Text == "" {
+		if args[0].Kind == ValueList && vm.testContext == nil && vm.CurrentPage().Fields["url"].Text == "" && !vm.inVisualforceRemoting() {
 			return Null, NewUncatchablePlatformFault("No Visualforce context has been established!")
 		}
 		return newStandardSetController(args[0])
@@ -1377,7 +1388,7 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 			stack[len(stack)-1].Symbol = "AnonymousBlock"
 			stack[len(stack)-1].Column = 1
 		}
-		object = annotateConstructedException(object, stack)
+		object = annotateConstructedException(object, vm.exceptionFrames(stack))
 	}
 	if definition.APIName != "" {
 		vm.initializeConstructedSObjectSchemaDefaults(&object, objectType)
@@ -1862,15 +1873,26 @@ func implicitSuperConstructor(class Class) Method {
 	return Method{}
 }
 
-// runInstanceInitializers initializes the fields of an object that ctor makes,
-// from its class up to the last superclass that laterInitializers allows. The
-// first use of each superclass is its turn here.
+// Without a written constructor the base constructor finishes before the
+// fields of this class run. A written constructor starts with its own fields.
+// NATIVE internal/apextest/testdata/conformance/inherited_receiver_initialization/org.tsv:2-5
+func implicitInitializerOrder(class Class) bool {
+	return len(class.Constructors) == 0 && class.SuperClass != "" && !class.PlatformType && !class.Dependency && !isExceptionType(class.runtimeName())
+}
+
 func (vm *VM) runInstanceInitializers(class Class, ctor Method, object Value, result *Result, legacyCaller bool) error {
 	if vm.coverage != nil {
 		vm.coverage.CoverClassInit(class.runtimeName(), false)
 	}
-	// Derived fields run
-	// before base fields; inherited fields still have their null defaults.
+	implicit := implicitInitializerOrder(class)
+	if implicit {
+		if err := vm.runSuperInitializers(class, Method{}, object, result); err != nil {
+			return err
+		}
+		if err := vm.callDefaultParentConstructor(class, object, result); err != nil {
+			return err
+		}
+	}
 	// As with method selection, prefer the caller's source unit among
 	// same-origin definitions. Dependency/project overlay order is retained.
 	unit := ""
@@ -1902,11 +1924,7 @@ func (vm *VM) runInstanceInitializers(class Class, ctor Method, object Value, re
 		for _, literal := range literals[i] {
 			field := literal.field
 			field.StorageName = literal.name
-			storageName := vm.instanceFieldStorageName(runtimeObjectType(object), class.runtimeName(), field)
-			lexicalName := vm.lexicalInstanceFieldStorageName(object, class.runtimeName(), literal.field, literal.name)
-			if isLexicalInstanceFieldStorage(lexicalName) {
-				storageName = lexicalName
-			}
+			storageName := vm.objectFieldSlot(object, class.runtimeName(), field)
 			if storageName == literal.name && vm.preserveSOQLBindShadowLiteral(class, object, literal.name, field) {
 				continue
 			}
@@ -1943,7 +1961,7 @@ func (vm *VM) runInstanceInitializers(class Class, ctor Method, object Value, re
 			return err
 		}
 	}
-	if vm.laterInitializers(class, ctor) == "super" {
+	if implicit || vm.laterInitializers(class, ctor) == "super" {
 		return nil
 	}
 	return vm.runSuperInitializers(class, Method{}, object, result)
@@ -2079,11 +2097,7 @@ func (vm *VM) initializeFields(object *Value, typeName string) {
 			value.Static = field.Type
 		}
 		field.StorageName = name
-		storageName := vm.instanceFieldStorageName(runtimeObjectType(*object), class.runtimeName(), field)
-		lexicalName := vm.lexicalInstanceFieldStorageName(*object, class.runtimeName(), field, name)
-		if isLexicalInstanceFieldStorage(lexicalName) {
-			storageName = lexicalName
-		}
+		storageName := vm.objectFieldSlot(*object, class.runtimeName(), field)
 		object.Fields[storageName] = value
 	}
 }
@@ -2419,8 +2433,15 @@ func constructProcessPluginDescribeResultParameter(typeName string, args []Value
 }
 
 func (vm *VM) callImplicitSuperConstructor(class Class, ctor Method, object Value, result *Result) error {
+	if implicitInitializerOrder(class) || explicitConstructorChain(ctor) != "" {
+		return nil
+	}
+	return vm.callDefaultParentConstructor(class, object, result)
+}
+
+func (vm *VM) callDefaultParentConstructor(class Class, object Value, result *Result) error {
 	superName := vm.resolvedSuperClassName(class)
-	if superName == "" || explicitConstructorChain(ctor) != "" {
+	if superName == "" {
 		return nil
 	}
 	superClass, ok := vm.lookupClass(superName)
@@ -2433,6 +2454,12 @@ func (vm *VM) callImplicitSuperConstructor(class Class, ctor Method, object Valu
 	}
 	if !found {
 		return vm.callImplicitSuperConstructor(superClass, Method{}, object, result)
+	}
+	if vm.heapMaySample && len(class.Constructors) == 0 && !superClass.PlatformType && !superClass.Dependency {
+		if size := vm.implicitSuperFrame(&class); size != 0 {
+			vm.heapSampleFrames += size
+			defer func() { vm.heapSampleFrames -= size }()
+		}
 	}
 	if err := vm.callImplicitSuperConstructor(superClass, superCtor, object, result); err != nil {
 		return err
@@ -2993,6 +3020,9 @@ func (vm *VM) resolveValueInstanceMethodForArgs(receiverName string, receiver Va
 		staticType = receiver.Static
 	}
 	staticType = vm.resolveTypeNameInClass(vm.currentClass, staticType)
+	if len(args) == 1 && strings.EqualFold(method, "equals") && strings.EqualFold(canonicalRuntimePlatformType(staticType), "Object") {
+		return vm.equalityMethod(receiver, args[0])
+	}
 	if bound, found := vm.genericInterfaceComparatorBoundMethod(staticType, receiver, method, args); found {
 		return bound, true, false
 	}
@@ -3388,6 +3418,10 @@ func (vm *VM) currentExecutionNamespace() string {
 	if strings.TrimSpace(vm.currentClass) == "" {
 		return ""
 	}
+	// An empty trigger namespace is also a complete answer.
+	if vm.currentMethod.ClassName == vm.currentClass && (vm.currentMethod.isTrigger || vm.currentMethod.isTriggerLocal()) {
+		return strings.TrimSpace(vm.currentMethod.Namespace)
+	}
 	if memo := &vm.execNamespaceMemo; memo.valid && memo.generation == vm.classLookupGeneration && memo.class == vm.currentClass {
 		return memo.namespace
 	}
@@ -3397,14 +3431,7 @@ func (vm *VM) currentExecutionNamespace() string {
 		vm.execNamespaceMemo = execNamespaceMemo{class: vm.currentClass, generation: vm.classLookupGeneration, namespace: namespace, valid: true}
 		return namespace
 	}
-	for _, triggers := range vm.Triggers {
-		for _, trigger := range triggers {
-			if strings.EqualFold(trigger.Name, vm.currentClass) {
-				return strings.TrimSpace(trigger.Namespace)
-			}
-		}
-	}
-	return ""
+	return vm.triggerNamespaceByName(vm.currentClass)
 }
 
 func (vm *VM) matchRegisteredStaticMethod(name string, args []Value) (Method, bool, bool) {
@@ -4473,6 +4500,15 @@ func listIndexException(index int) error {
 	return newExceptionError("System.ListException", fmt.Sprintf("List index out of bounds: %d", index))
 }
 
+// Only faults originating in a retained trigger type lose the enqueuer.
+// NATIVE types_in_trigger_more/org.tsv queue
+func (vm *VM) exceptionFrames(stack []callFrame) []callFrame {
+	if vm.currentAsyncKind == "Queueable" && vm.asyncEntryDepth > 0 && vm.asyncEntryDepth < len(stack) && stack[len(stack)-1].triggerType {
+		return stack[vm.asyncEntryDepth:]
+	}
+	return stack
+}
+
 func annotateException(value Value, stack []callFrame) Value {
 	if value.Kind != ValueObject || !isExceptionType(value.Type) {
 		return value
@@ -4502,7 +4538,7 @@ func annotateExceptionContext(value Value, stack []callFrame) Value {
 	if len(stack) >= 2 && stack[len(stack)-1].statement && stack[0].anonymousCallerLine > 0 {
 		triggerBoundary := false
 		for _, frame := range stack {
-			if hasSuffixFold(frame.File, ".trigger") {
+			if !frame.triggerType && hasSuffixFold(frame.File, ".trigger") {
 				triggerBoundary = true
 				break
 			}
@@ -4548,7 +4584,10 @@ func dropActiveEntryFrame(stack []callFrame) []callFrame {
 func apexStackTraceString(frames []StackFrame) string {
 	lines := make([]string, 0, len(frames))
 	for _, frame := range frames {
-		if hasSuffixFold(frame.File, ".trigger") && !hasPrefixFold(frame.Symbol, "Trigger.") {
+		// A nested class keeps its own frame above the enclosing trigger.
+		// NATIVE clsStack trigger-methods/org.tsv istest
+		trigger := !frame.triggerType && hasSuffixFold(frame.File, ".trigger")
+		if trigger && !hasPrefixFold(frame.Symbol, "Trigger.") {
 			frame.Symbol = "Trigger." + frame.Symbol
 		}
 		// Owned exception/event rows: the unnamed statement frame of an anonymous null
@@ -4561,7 +4600,7 @@ func apexStackTraceString(frames []StackFrame) string {
 			line := apexStackFrameSymbol(frame.Symbol) + ": line " + strconv.Itoa(frame.Line-frame.trimmedLines)
 			line += ", column 1"
 			lines = append(lines, line)
-			if hasSuffixFold(frame.File, ".trigger") && !frame.triggerMethod {
+			if trigger && !frame.triggerMethod {
 				break
 			}
 			continue
@@ -5011,7 +5050,7 @@ func (vm *VM) mapDeclaredInstanceOf(valueType, target string) (bool, bool) {
 		return false, false
 	}
 	// A Map whose keys no cast brings together is no instance of the other type.
-	if vm.differentCastKey(fromKey, toKey) {
+	if vm.refusedCollection(fromKey, toKey, overload.Key) {
 		return false, true
 	}
 	// NATIVE internal/apextest/testdata/conformance/collection_after_a_cast/org.tsv CstTypesT.run istest 50.0, 62.0, 67.0, 68.0
@@ -5120,7 +5159,14 @@ func exceptionQualifiedTypeName(typeName string) string {
 	if !strings.Contains(typeName, ".") && isBuiltinExceptionType(typeName) {
 		return "System." + typeName
 	}
-	return typeName
+	return triggerDisplayName(typeName)
+}
+
+func (vm *VM) exceptionTypeDisplayName(typeName string) string {
+	if class, ok := vm.lookupClass(typeName); ok && !class.PlatformType {
+		return triggerDisplayName(vm.classTypeToken(class))
+	}
+	return vm.exceptionQualifiedTypeName(typeName)
 }
 
 func (vm *VM) exceptionQualifiedTypeName(typeName string) string {
@@ -5202,7 +5248,7 @@ func exceptionToString(value Value) string {
 			}
 			parts = append(parts, name+"="+valueStringWithSeen(value.Fields[slot], map[uint64]bool{value.Ref: true}))
 		}
-		return typeName + ":[" + strings.Join(parts, ", ") + "]: " + message
+		return triggerDisplayName(typeName) + ":[" + strings.Join(parts, ", ") + "]: " + message
 	}
 	message := ""
 	if raw, ok := value.Fields["message"]; ok && raw.Kind == ValueString && !auraHandledExceptionUsesDefaultMessage(value) {

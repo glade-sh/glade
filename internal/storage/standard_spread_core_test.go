@@ -40,6 +40,9 @@ var spreadCoreScanPackages = []string{
 // ProcessExceptionEvent is an unnamed custom-parent describe edge. It
 // is reported only when the event is already loaded and available.
 var spreadCoreComparisonOnly = map[string]bool{
+	"AttachedContentNote":                  true, // Installed where Enhanced Notes is turned on.
+	"PayGroup":                             true, // A field overlay on the object being defined.
+	"Workload":                             true, // A field overlay and the insert rule of a record of it.
 	"AIInsightValue":                       true,
 	"AIRecordInsight":                      true,
 	"AssignedResource":                     true,
@@ -181,6 +184,26 @@ func scanSpreadCoreLiterals(t *testing.T) []string {
 	return names
 }
 
+func picklistEntryValue(literal *ast.CompositeLit) (value *ast.BasicLit, labelled bool) {
+	for _, element := range literal.Elts {
+		pair, ok := element.(*ast.KeyValueExpr)
+		if !ok {
+			continue
+		}
+		key, ok := pair.Key.(*ast.Ident)
+		if !ok {
+			continue
+		}
+		switch key.Name {
+		case "Value":
+			value, _ = pair.Value.(*ast.BasicLit)
+		case "Label":
+			labelled = true
+		}
+	}
+	return value, labelled && value != nil
+}
+
 func spreadCoreLiteralReferences(parsed *ast.File, known map[string]bool) map[string]bool {
 	nonDependencies := make(map[*ast.BasicLit]bool)
 	for _, decl := range parsed.Decls {
@@ -225,6 +248,10 @@ func spreadCoreLiteralReferences(parsed *ast.File, known map[string]bool) map[st
 	ast.Inspect(parsed, func(n ast.Node) bool {
 		switch expr := n.(type) {
 		case *ast.CompositeLit:
+			// The Value beside a Label is a picklist entry.
+			if value, labelled := picklistEntryValue(expr); labelled {
+				nonDependencies[value] = true
+			}
 			// These DML maps dispatch on the object already resolved for
 			// a record. Their keys don't need to be installed up front.
 			if mapType, ok := expr.Type.(*ast.MapType); ok && isMaterializedDMLObjectType(mapType.Key) {
@@ -250,7 +277,7 @@ func spreadCoreLiteralReferences(parsed *ast.File, known map[string]bool) map[st
 
 func isMaterializedDMLObjectType(expr ast.Expr) bool {
 	name, ok := expr.(*ast.Ident)
-	return ok && name.Name == "materializedDMLObject"
+	return ok && (name.Name == "materializedDMLObject" || name.Name == "comparedObjectName")
 }
 
 func TestStandardSpreadCoreScansDMLRuleDependencies(t *testing.T) {

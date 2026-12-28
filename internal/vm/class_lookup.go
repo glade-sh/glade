@@ -136,7 +136,7 @@ func (vm *VM) currentCallerNamespaceUncached() string {
 	if vm.currentTrigger && len(vm.activeTriggerNamespaces) > 0 {
 		return strings.TrimSpace(vm.activeTriggerNamespaces[len(vm.activeTriggerNamespaces)-1])
 	}
-	if vm.currentMethod.SourceContextBound {
+	if vm.currentMethod.SourceContextBound || vm.currentMethod.isTrigger {
 		return strings.TrimSpace(vm.currentMethod.Namespace)
 	}
 	if vm.currentMethodMatchesExecutionClass() {
@@ -213,6 +213,7 @@ func (vm *VM) triggerNamespaceByName(name string) string {
 	}
 	for _, triggers := range vm.Triggers {
 		for _, trigger := range triggers {
+			vm.work.triggerNamespaceVisits++
 			if !strings.EqualFold(trigger.Name, name) {
 				continue
 			}
@@ -463,6 +464,13 @@ func (vm *VM) splitClassMemberPathUncached(name string, call bool) (class, membe
 	for dot := strings.LastIndexByte(name, '.'); dot >= 0; dot = strings.LastIndexByte(name[:dot], '.') {
 		className, member := name[:dot], name[dot+1:]
 		if !eventBusPublish && !strings.Contains(className, ".") && vm.currentClass != "" {
+			// Only an enclosing class can outrank an inherited type. Stop at the namespace.
+			// NATIVE static_member_subclass_qualifier/org.tsv:10-13,46-49,58-61
+			if call && strings.Contains(vm.currentClass, ".") {
+				if lexical, ok := findLexicalNestedType(vm.currentClass, className, vm.lookupDeclaredNestedType, vm.declaredOuterName); ok {
+					return lexical, member, false, true
+				}
+			}
 			if resolved, ok := vm.resolveNestedTypeInClassHierarchy(vm.currentClass, className); ok {
 				return resolved, member, false, true
 			}
@@ -542,7 +550,7 @@ func (vm *VM) reflectionTypeToken(name string) Value {
 	if record, ok := vm.explicitSchemaRecordType(name); ok {
 		display = record
 	}
-	return vm.markReflectionTypeToken(platformScalar("Type", display), name)
+	return vm.markReflectionTypeToken(platformScalar("Type", triggerDisplayName(display)), name)
 }
 
 // typeForNameDollarNested spells a namespace-qualified nested class written as
@@ -893,6 +901,9 @@ func (vm *VM) legacyLocalNestedTypeNamespace(class Class, classNamespace, namesp
 }
 
 func (vm *VM) typeForNameNestedClassVisible(class Class, namespace, name string) bool {
+	if methodHasModifier(class.Modifiers, TriggerTypeModifier) {
+		return false
+	}
 	// Native rows (namespace_subscriber_members S05-S08): a subscriber cannot
 	// look up a package's non-global nested class by name.
 	if class.Dependency && class.Nested && class.Namespace != "" && !strings.EqualFold(class.Namespace, vm.currentCallerNamespace()) {
@@ -960,6 +971,9 @@ func (vm *VM) callerBeforeAPI(minimum int) bool {
 }
 
 func typeForNameClassVisible(class Class) bool {
+	if methodHasModifier(class.Modifiers, TriggerTypeModifier) {
+		return false
+	}
 	if !class.IsTest || strings.Contains(class.Name, ".") {
 		return true
 	}

@@ -1,0 +1,30 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T13:22:26Z, 2026-12-26T13:23:18Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components. Record IDs and error references are redacted.
+
+one
+started: 2026-12-26T13:22:26Z
+finished: 2026-12-26T13:29:59Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 4372227eb1397de6
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 20; deferred from rename: 0
+
+two
+started: 2026-12-26T13:23:18Z
+finished: 2026-12-26T13:30:50Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 4372227eb1397de6
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 20; deferred from rename: 0
+
+Selected synthetic methods from dml_row_order, parent_self_update, dml_untyped_delete and upsert_order. Flow assignments, trigger turns and stored results are assertion messages. Original permission setup and static gates retained. Read only complete observations where a long assertion is cut. DML controls insert a valid and invalid Account.

@@ -1,0 +1,37 @@
+id	line	apis	native	glade
+SaveScopeTest.idTrigger		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveScopeTest.idTrigger	extra	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 2
+SaveScopeTest.idTrigger	match	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 1
+SaveScopeTest.idTrigger	missing	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1
+SaveScopeTest.idValidation		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveScopeTest.idValidation	extra	67.0 68.0	(no answer)	ok STRING_TOO_LONG ok changed 1 left 2
+SaveScopeTest.idValidation	match	67.0 68.0	(no answer)	ok STRING_TOO_LONG ok changed 1 left 1
+SaveScopeTest.idValidation	missing	67.0 68.0	(no answer)	ok STRING_TOO_LONG ok changed 0 left 1
+SaveScopeTest.nameTrigger		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveScopeTest.nameTrigger	extra	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 2 left 2
+SaveScopeTest.nameTrigger	match	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 1
+SaveScopeTest.nameTrigger	missing	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1
+SaveScopeTest.nameValidation		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveScopeTest.nameValidation	extra	67.0 68.0	(no answer)	ok STRING_TOO_LONG ok changed 2 left 2
+SaveScopeTest.nameValidation	match	67.0 68.0	(no answer)	ok STRING_TOO_LONG ok changed 1 left 1
+SaveScopeTest.nameValidation	missing	67.0 68.0	(no answer)	ok STRING_TOO_LONG ok changed 0 left 1
+SaveScopeTest.refTrigger		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveScopeTest.refTrigger	extra	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 2
+SaveScopeTest.refTrigger	match	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 1
+SaveScopeTest.refTrigger	missing	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1
+SaveScopeTest.removeAccept		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveScopeTest.removeAccept	extra	67.0 68.0	(no answer)	ok ok ok changed 0 left 0
+SaveScopeTest.removeAccept	match	67.0 68.0	(no answer)	ok ok ok changed 0 left 0
+SaveScopeTest.removeAccept	missing	50.0 62.0	CANNOT_EXECUTE_FLOW_TRIGGER ok ok changed 0 left 1	ok ok ok changed 0 left 1
+SaveScopeTest.removeAccept	missing	67.0 68.0	(no answer)	ok ok ok changed 0 left 1
+SaveScopeTest.removeTrigger		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+SaveScopeTest.removeTrigger	extra	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 0
+SaveScopeTest.removeTrigger	match	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 0
+SaveScopeTest.removeTrigger	missing	50.0 62.0	CANNOT_EXECUTE_FLOW_TRIGGER FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1
+SaveScopeTest.removeTrigger	missing	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1
+scopes		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
+scopes	byId	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 1
+scopes	byName	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 1
+scopes	delete	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 0
+scopes	final	67.0 68.0	(no answer)	B
+scopes	ref	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 1

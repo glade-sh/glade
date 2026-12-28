@@ -64,11 +64,7 @@ func callPatternMember(receiver Value, method string, args []Value) (Value, Valu
 		if err != nil {
 			return Null, receiver, false, true, err
 		}
-		out := make([]Value, 0, len(parts))
-		for _, part := range parts {
-			out = append(out, String(part))
-		}
-		return List(out...), receiver, false, true, nil
+		return stringList(parts), receiver, false, true, nil
 	default:
 		return Null, receiver, false, false, nil
 	}

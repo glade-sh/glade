@@ -182,3 +182,51 @@ func TestPrivateOwnerSharesRollbackAndAbsentRuleControls(t *testing.T) {
 		})
 	}
 }
+
+func TestTransferManualShareTables(t *testing.T) {
+	for _, object := range []string{"Account", "Case", "Contact", "Lead", "Opportunity", "OwnedBox__c"} {
+		t.Run(object, func(t *testing.T) {
+			for _, keep := range []bool{false, true} {
+				org := ownerRuleOrg()
+				org.Metadata.KeepManualSharesOnTransfer = keep
+				table, field := object+"Share", object+"Id"
+				if object == "OwnedBox__c" {
+					table, field = "OwnedBox__Share", "ParentId"
+				}
+				shares := org.Objects[table]
+				shares.Definition.APIName = table
+				shares.SetRecords(make(map[storage.ID]storage.Record))
+				add := func(id, parent, recipient storage.ID, reason string) {
+					row := storage.Record{Object: table, ID: id, Fields: map[string]storage.Value{
+						field: storage.IDValue(parent), "UserOrGroupId": storage.IDValue(recipient),
+					}}
+					if reason == "null" {
+						row.ExplicitNulls = map[string]bool{"RowCause": true}
+					} else if reason != "" {
+						row.Fields["RowCause"] = storage.StringValue(reason)
+					}
+					shares.PutRecord(id, row)
+				}
+				add("manual", "target", "reader", "Manual")
+				add("default", "target", "reader", "")
+				add("null", "target", "reader", "null")
+				add("newOwner", "target", "next", "Manual")
+				add("other", "sibling", "reader", "Manual")
+				add("rule", "target", "reader", "Rule")
+				if object == "OwnedBox__c" {
+					add("managed", "target", "reader", "Assignment__c")
+				}
+				org.Objects[table] = shares.Clone()
+				engine := NewEngine(&org)
+				engine.removeManualSharesOnTransfer(storage.ObjectDefinition{APIName: object, SharingModel: "Read"}, "target", "next")
+				for id := range shares.Records {
+					_, exists := org.Objects[table].Records[id]
+					want := id != "newOwner" && (keep || id != "manual" && id != "default")
+					if exists != want {
+						t.Errorf("keep=%t: %s present=%t, want %t", keep, id, exists, want)
+					}
+				}
+			}
+		})
+	}
+}

@@ -1,0 +1,18 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T23:40:24Z, 2026-12-26T23:46:24Z
+Observed outcomes: org.tsv
+
+Two Developer scratch orgs, both deleted and verified gone.
+Saved tests, capture-v7. Deployed class versions were read back.
+The two runs agree. Each intentional assertion carries one observation.
+
+Use the objects, permissions, groups, queues, roles and OwnerLab from
+owner_rules_more/project. No sharing rules or extra features. The actor
+owns the child rows and one of the three parents. Each method reports
+the number of visible parents, partial save results and the number saved
+with the new name. In order, the lookup is omitted, unchanged, set to
+another hidden parent, cleared, set to an owned parent, changed from
+visible to hidden and changed from blank to hidden. The two additional
+upserts create links to hidden and visible parents.

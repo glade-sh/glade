@@ -85,21 +85,22 @@ var coveragePlanCache = struct {
 }{plans: map[coveragePlanKey]*apexcov.Plan{}}
 
 type coveragePlanKey struct {
+	owner  string
 	file   string
 	digest [sha256.Size]byte
 }
 
 const coveragePlanCacheLimit = 8192
 
-func cachedCoveragePlan(file, source string) *apexcov.Plan {
-	key := coveragePlanKey{file: file, digest: sha256.Sum256([]byte(source))}
+func cachedCoveragePlan(file, source, owner string, parsed *apexast.TriggerSource) *apexcov.Plan {
+	key := coveragePlanKey{file: file, owner: owner, digest: sha256.Sum256([]byte(source))}
 	coveragePlanCache.Lock()
 	plan, ok := coveragePlanCache.plans[key]
 	coveragePlanCache.Unlock()
 	if ok {
 		return plan
 	}
-	plan = apexcov.NewPlan(file, source)
+	plan = apexcov.NewPlanWithTriggerSource(file, source, owner, parsed)
 	coveragePlanCache.Lock()
 	if len(coveragePlanCache.plans) >= coveragePlanCacheLimit {
 		clear(coveragePlanCache.plans)
@@ -115,7 +116,7 @@ func cachedCoveragePlan(file, source string) *apexcov.Plan {
 func coverageProject(index typesys.Index, sources *sourceCache) *apexcov.Project {
 	var components []*apexcov.Component
 	seen := map[string]bool{}
-	add := func(file, kind string) {
+	add := func(file, kind, owner string, parsed *apexast.TriggerSource) {
 		if file == "" || seen[file] {
 			return
 		}
@@ -124,23 +125,23 @@ func coverageProject(index typesys.Index, sources *sourceCache) *apexcov.Project
 		if err != nil {
 			return
 		}
-		plan := cachedCoveragePlan(file, source)
+		plan := cachedCoveragePlan(file, source, owner, parsed)
 		if plan == nil || plan.Kind != kind {
 			return
 		}
-		components = append(components, &apexcov.Component{Name: plan.Name, Kind: plan.Kind, File: file, Plan: plan})
+		components = append(components, &apexcov.Component{Name: typesys.TriggerDisplayName(plan.Name), Kind: plan.Kind, File: file, Plan: plan})
 	}
 	for _, typ := range index.Types {
 		if typ.Dependency || typ.IsTest || typ.NestingDepth > 0 || typ.Kind != apexast.DeclarationClass || !typ.HasSourceSnapshot() {
 			continue
 		}
-		add(typ.File, apexcov.KindClass)
+		add(typ.File, apexcov.KindClass, "", nil)
 	}
 	for _, trigger := range index.Triggers {
 		if trigger.Dependency || !trigger.HasSourceSnapshot() {
 			continue
 		}
-		add(trigger.File, apexcov.KindTrigger)
+		add(trigger.File, apexcov.KindTrigger, typesys.TriggerOwner(trigger.Namespace, trigger.Name), trigger.TriggerSource())
 	}
 	sort.SliceStable(components, func(i, j int) bool {
 		if components[i].Kind != components[j].Kind {
@@ -153,7 +154,7 @@ func coverageProject(index typesys.Index, sources *sourceCache) *apexcov.Project
 
 // attach resolves the session's events and writes per-test, per-component,
 // run and org-wide coverage, and the requested deployment gate, into run.
-func (s *coverageSession) attach(run *testreport.Run, project *apexcov.Project, gate string, synchronous bool) {
+func (s *coverageSession) attach(run *testreport.Run, project *apexcov.Project, gate string, synchronous, includeUncovered bool) {
 	if s == nil || project == nil {
 		return
 	}
@@ -247,7 +248,7 @@ func (s *coverageSession) attach(run *testreport.Run, project *apexcov.Project, 
 		count := lines.Of()
 		counts[c] = count
 		orgParts = append(orgParts, count)
-		if !listed[c] {
+		if !listed[c] && !includeUncovered {
 			continue
 		}
 		runParts = append(runParts, count)

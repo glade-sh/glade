@@ -1,0 +1,4 @@
+capture: r53-order3, two scratch orgs of two Dev Hubs, orgs deleted after the run
+captured: 2026-12-24
+apis: 50.0 62.0 67.0 68.0, class and trigger versions read back from the org per API
+org.tsv: one row per test method and answer, with the versions that gave it; the same in both orgs. A step names the DML, then the rows that each trigger run saw by their position at insert ("B" before, "A" after, "U" update, "D" delete, "N" undelete; "LogBI" is the insert of a flow that writes one row for each record), then " = " with the results in list order or " ! " with the exception. "typed" methods use a list of the object type instead of List<SObject>. Long messages are cut by the org.

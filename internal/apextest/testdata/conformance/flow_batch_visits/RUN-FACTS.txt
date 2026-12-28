@@ -1,0 +1,4 @@
+Captured 2026-12-27 UTC on two disposable scratch orgs.
+Flow metadata API 62.0. Apex class deployed at 50.0, 62.0, 67.0 and 68.0.
+Saved test methods report their results by assertion. The two runs agreed exactly.
+The runner deleted both orgs after testing.

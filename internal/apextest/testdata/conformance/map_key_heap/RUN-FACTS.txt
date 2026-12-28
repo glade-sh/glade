@@ -1,0 +1,27 @@
+Salesforce native run
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs per request, no namespace. The driver
+deployed API-specific copies of the classes, verified their versions
+and ran anonymous Apex and saved tests. Each deliberate assertion
+reported the readings before rollback. Anonymous residue was zero.
+Both deletions were verified for each pair.
+
+The saved route ran the whole class for each requested method. Split
+assertions by method and keep all distinct readings per API and run.
+The saved single-enum method gave two answers in each org. Compare consecutive readings within one transaction. The
+starting heap varies between orgs.
+
+Each group reports the final map size and five samples with the keys
+already in a list. In order these are the empty collections, after
+map puts, after set adds, after clearing the list and after clearing
+the set. The loop makes 1, 10 and 200 attempts. The first iteration
+includes loop overhead. Saved, queried and Id cases retain records.
+
+Two initial deployments with Tone0 through Tone199 failed at all four
+versions with "Maximum number of enum items exceeded: 100". The typed
+Shade case therefore cycles through 100 values for 200 attempts.
+The paired request puts 200 different constants from two enums into
+Map<Object,Integer> and Set<Object>.

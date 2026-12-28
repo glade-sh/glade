@@ -179,7 +179,7 @@ func measuredInventoryTypeToken(name string) Value {
 
 // A write through an alias changes the object in every holder of the token.
 func (v Value) measuredTokenSpelling(current string) (string, bool) {
-	if v.inventoryDisplayName != 0 {
+	if v.Kind == ValueObject && v.inventoryDisplayName != 0 {
 		name := plainGlobalInventory()[v.inventoryDisplayName-1].name
 		if strings.EqualFold(current, name) {
 			return name, true

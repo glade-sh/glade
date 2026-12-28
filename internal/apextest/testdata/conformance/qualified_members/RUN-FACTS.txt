@@ -1,0 +1,25 @@
+capture: qualified_members
+apis: 50.0 62.0 65.0 66.0 67.0 68.0
+routes: saved anonymous
+First Developer scratch run 2026-12-26T20:22:30Z to 2026-12-26T20:25:02Z.
+Second Developer scratch run 2026-12-26T20:25:18Z to 2026-12-26T20:28:28Z.
+Both runs gave identical rows, zero residue and verified deletions.
+org.tsv holds the capture driver output. The binding driver used the
+original class names to preserve the field and class name collision.
+Each mixed call used copies of EntryFields saved at 65.0 and 66.0 and
+the copy at the request API. The driver verified deployed versions.
+Forward and reverse ran in separate transactions. No DML.
+Sources are in project, drivers in anonymous. The OBS value of a row
+is compared whole: exception types, JSON and the successful controls.
+
+namespaced.tsv holds the anonymous contact.apex control on two Developer
+orgs with namespaces, 2026-12-26T20:25:28Z to 2026-12-26T20:25:47Z.
+Answers were identical at 50.0, 62.0, 67.0 and 68.0. No DML or deploy.
+Those orgs do not expose TimeSheetEntry. The namespaced Shift check
+repeats the unnamespaced answer as a local regression control.
+
+Rows 26 to 41 isolate missing QueryResult metadata and exercise both
+orders through global describe, with EventMap saved at each source API.
+Developer scratch runs on 2026-12-26 from 20:41:38Z to 20:43:08Z and
+20:43:17Z to 20:45:54Z gave identical rows. Both had zero residue and
+verified deletion. No DML.

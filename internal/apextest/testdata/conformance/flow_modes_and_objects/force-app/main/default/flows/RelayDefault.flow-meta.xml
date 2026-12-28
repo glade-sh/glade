@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <interviewLabel>RelayDefault</interviewLabel>
+    <label>RelayDefault</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Delegate</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Delegate</name>
+        <label>Delegate</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>MatchDefault</flowName>
+    </subflows>
+</Flow>

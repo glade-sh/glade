@@ -1,0 +1,61 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T10:13:50Z
+Observed outcomes: org.tsv
+
+one
+started: 2026-12-26T10:13:50Z
+finished: 2026-12-26T10:23:39Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 1728f65d8794afd0
+mode: live
+run mode: mixed; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 4
+
+two
+started: 2026-12-26T10:13:50Z
+finished: 2026-12-26T10:45:42Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 1728f65d8794afd0
+mode: live
+run mode: mixed; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 4
+
+Two fresh Developer scratch orgs with Communities. Both were deleted and
+verified gone. Saved test methods use System.runAs and roll back. The run
+column distinguishes the repetitions. Failed assertions carry the exact
+observations. Pass marks a control. The driver checked deployed class APIs.
+
+The CLI adapter deployed roles, groups, a Case and Lead queue, custom
+objects and permissions. Account and Opportunity used ReadWrite defaults
+internally and externally for PublicAccessTest. PrivateAccessTest ran
+after Opportunity went private. Neither stage had sharing rules. The
+community profile was Customer Community Plus User. Other readers were
+Standard User. The profile and license were unchanged between stages.
+Each method records describe access, default, system and user queries.
+The standard reader owns the row in the control.
+
+Standard object defaults were changed one object at a time. Before the
+rules, EntityDefinition reported Private internally and externally on
+Account, Case, Lead, Opportunity and Contact. Rules were deployed one
+object at a time. Account grants Case Read only. The named queue rule
+was added separately. The initial copies of RightsTest could not write
+AccountShare.ContactAccessLevel with public defaults. The driver deployed
+the originals at each API after the defaults changed.
+
+RightsTest uses three different records for default, system and user
+updates. Each pair records the ordinary edit and then the transfer to
+the reader. Rule and manual grant Edit. Read has a Read rule. None has
+no grant. In child probes the three digits are Opportunity, Case and
+Contact, first queried directly and then by relationship after the
+parent count. Children belong to another owner. Queue results record
+group insertion, then three query modes for the group target, the
+named queue target and an outsider. The queue could not be added to
+the public group. For upsert, the first digit is parent visibility.
+The two results are atomic and partial creates in system mode.
+
+With no grant, the reader could take a Case, Lead or custom record
+in system mode, but could not take an Account. The transfer_rights
+capture adds a second recipient, two other standard objects and an
+edit in the same statement.

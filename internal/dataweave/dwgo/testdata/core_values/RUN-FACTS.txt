@@ -1,0 +1,12 @@
+Developer scratch captures on 2026-12-27 UTC. Resource and anonymous Apex
+caller API 50.0, 62.0, 67.0 and 68.0. The component name appends the
+API major. DataWeave.Script.createScript(name) executes with an empty
+Map<String,Object>. Each row quotes getValueAsString() as JSON, or the
+caught Apex exception type and message prefixed with !!. System.assert
+returns the quoted text. All residue checks were clean.
+
+The negative-root script probes the exception boundary. Earlier observations
+disagreed on its message. gaps.tsv pins the unsupported engine result.
+
+Two fresh orgs per group ran the roots and signed conversions. Each pair
+agreed on every row, including the negative-root exception for this script.

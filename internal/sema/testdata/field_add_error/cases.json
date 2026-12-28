@@ -1,0 +1,9 @@
+{
+  "WriteCustom": "public class WriteCustom { public class Helper {public void addError(String s) {}} public static void f(Account a, Contact c){ Helper h; h?.addError('x'); } }\n",
+  "WriteDirect": "public class WriteDirect { public class Helper {public void addError(String s) {}} public static void f(Account a, Contact c){ a?.addError('x'); } }\n",
+  "WriteField": "public class WriteField { public class Helper {public void addError(String s) {}} public static void f(Account a, Contact c){ a?.Industry.addError('x'); } }\n",
+  "WritePath": "public class WritePath { public class Helper {public void addError(String s) {}} public static void f(Account a, Contact c){ c?.Account.Name.addError('x'); } }\n",
+  "WritePlain": "public class WritePlain { public class Helper {public void addError(String s) {}} public static void f(Account a, Contact c){ a.Industry.addError('x'); } }\n",
+  "WriteRead": "public class WriteRead { public class Helper {public void addError(String s) {}} public static void f(Account a, Contact c){ a.addError(c?.LastName); } }\n",
+  "WriteSafeCall": "public class WriteSafeCall { public class Helper {public void addError(String s) {}} public static void f(Account a, Contact c){ a.Name?.addError('x'); } }\n"
+}

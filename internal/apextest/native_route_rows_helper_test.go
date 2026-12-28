@@ -274,6 +274,12 @@ func routeRowsPositions(t *testing.T, dir string) map[string][]string {
 // the position. The HTTP tests compare Tooling rows.
 func compareRouteRows(t *testing.T, behavior string, apis []string, configure ...func(root string)) {
 	t.Helper()
+	compareSomeRouteRows(t, behavior, apis, func(string) bool { return true }, configure...)
+}
+
+// compareSomeRouteRows is compareRouteRows for the cases that keep accepts.
+func compareSomeRouteRows(t *testing.T, behavior string, apis []string, keep func(id string) bool, configure ...func(root string)) {
+	t.Helper()
 	dir := filepath.Join("testdata", "conformance", behavior)
 	cases := readNativeTSV(t, filepath.Join(dir, "cases.tsv"))
 	rows := readRouteRows(t, dir)
@@ -289,7 +295,7 @@ func compareRouteRows(t *testing.T, behavior string, apis []string, configure ..
 				if c["route"] != "anonymous" && c["route"] != "istest" && c["route"] != "saved" {
 					continue
 				}
-				if !strings.Contains(" "+c["api"]+" ", " "+api+" ") {
+				if !keep(c["id"]) || !strings.Contains(" "+c["api"]+" ", " "+api+" ") {
 					continue
 				}
 				row := routeRowFor(t, rows, c["id"], api)

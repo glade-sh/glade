@@ -156,6 +156,7 @@ func (e *Engine) saveBundleRows(records []storage.Record, results []Result, save
 			again = true
 		}
 		if !again {
+			point.Keep()
 			return
 		}
 		if err := e.restoreRollbackPoint(point); err != nil {

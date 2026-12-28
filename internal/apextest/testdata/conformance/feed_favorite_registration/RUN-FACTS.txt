@@ -1,0 +1,6 @@
+Salesforce Developer scratch captures, 2026-12-27 UTC. Two fresh orgs,
+both deleted and verified. Both produced identical org.tsv observations
+at APIs 50.0, 62.0, 67.0, 68.0. Each class runs favorite.apex as observe()
+in an @IsTest class. Visible uses SeeAllData=true and isolated uses false.
+Two synthetic favorite keys distinguish a registry lookup from the last
+registration. No live favorite or network response is needed.

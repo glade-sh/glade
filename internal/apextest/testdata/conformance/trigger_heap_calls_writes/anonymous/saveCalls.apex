@@ -1,0 +1,18 @@
+String output='';
+output+='|staticCall1none|'+HitRows.run(1,'none'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|instanceCall1none|'+new HitRows().instanceSave(1,'none'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|sharingCall1none|'+HitShared.run(1,'none'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|twoDeep1none|'+HitRows.relay(1,'none'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|staticCall1own|'+HitRows.run(1,'own'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|instanceCall1own|'+new HitRows().instanceSave(1,'own'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|sharingCall1own|'+HitShared.run(1,'own'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|twoDeep1own|'+HitRows.relay(1,'own'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|staticCall200none|'+HitRows.run(200,'none'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|instanceCall200none|'+new HitRows().instanceSave(200,'none'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|sharingCall200none|'+HitShared.run(200,'none'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|twoDeep200none|'+HitRows.relay(200,'none'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|staticCall200own|'+HitRows.run(200,'own'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|instanceCall200own|'+new HitRows().instanceSave(200,'own'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|sharingCall200own|'+HitShared.run(200,'own'); HitSeen.figures.clear(); HitSeen.calls.clear();
+output+='|twoDeep200own|'+HitRows.relay(200,'own'); HitSeen.figures.clear(); HitSeen.calls.clear();
+System.assert(false,output);

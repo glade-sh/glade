@@ -105,3 +105,24 @@ func hasTrimEdge(text string) bool {
 	}
 	return strings.IndexByte(edgeChars, text[0]) >= 0 || strings.IndexByte(edgeChars, text[len(text)-1]) >= 0
 }
+
+// UpdateTextFailure checks a caller's plain text with the same normalization
+// and length rules as storage. Trigger edits are checked by the update itself.
+func UpdateTextFailure(org *storage.OrgState, object string, record storage.Record) Result {
+	def := org.Objects[object].Definition
+	for name, value := range record.Fields {
+		if value.Kind != storage.ValueString {
+			continue
+		}
+		field := def.Fields[name]
+		if field.Length <= 0 || len(value.String) <= field.Length || !isPlainTextWriteField(field) {
+			continue
+		}
+		probe := storage.Record{Fields: map[string]storage.Value{name: normalizeStoredFieldValue(field, value)}}
+		NormalizeTextWrites(def, org.Namespace, &probe, "")
+		if err := (Engine{Org: org}).applyStringLengthRules(def, &probe, false, false); err != nil {
+			return resultFromError(record.ID, err)
+		}
+	}
+	return Result{Success: true}
+}

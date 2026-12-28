@@ -1,0 +1,33 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+Field	50.0	saved	True	True	false	50.0	n/a	0
+Field	62.0	saved	True	True	false	62.0	n/a	0
+Field	67.0	saved	True	True	false	67.0	n/a	0
+Field	68.0	saved	True	True	false	68.0	n/a	0
+Property	50.0	saved	True	True	false	50.0	n/a	0
+Property	62.0	saved	True	True	false	62.0	n/a	0
+Property	67.0	saved	True	True	false	67.0	n/a	0
+Property	68.0	saved	True	True	false	68.0	n/a	0
+Argument	50.0	saved	false	false	RcArgument: Method does not exist or incorrect signature: void isRunningTest(Boolean) from the type System.Test	50.0	n/a	n/a
+Argument	62.0	saved	false	false	RcArgument: Method does not exist or incorrect signature: void isRunningTest(Boolean) from the type System.Test	62.0	n/a	n/a
+Argument	67.0	saved	false	false	RcArgument: Method does not exist or incorrect signature: void isRunningTest(Boolean) from the type System.Test	67.0	n/a	n/a
+Argument	68.0	saved	false	false	RcArgument: Method does not exist or incorrect signature: void isRunningTest(Boolean) from the type System.Test	68.0	n/a	n/a
+Platform	50.0	saved	True	True	false	50.0	n/a	0
+Platform	62.0	saved	True	True	false	62.0	n/a	0
+Platform	67.0	saved	True	True	false	67.0	n/a	0
+Platform	68.0	saved	True	True	false	68.0	n/a	0
+Missing	50.0	saved	True	True	true	50.0	n/a	0
+Missing	62.0	saved	True	True	true	62.0	n/a	0
+Missing	67.0	saved	True	True	true	67.0	n/a	0
+Missing	68.0	saved	True	True	true	68.0	n/a	0
+Instance	50.0	saved	True	True	true	50.0	n/a	0
+Instance	62.0	saved	True	True	true	62.0	n/a	0
+Instance	67.0	saved	True	True	true	67.0	n/a	0
+Instance	68.0	saved	True	True	true	68.0	n/a	0
+Local	50.0	saved	True	True	true	50.0	n/a	0
+Local	62.0	saved	True	True	true	62.0	n/a	0
+Local	67.0	saved	True	True	true	67.0	n/a	0
+Local	68.0	saved	True	True	true	68.0	n/a	0
+Explicit	50.0	saved	True	True	true	50.0	n/a	0
+Explicit	62.0	saved	True	True	true	62.0	n/a	0
+Explicit	67.0	saved	True	True	true	67.0	n/a	0
+Explicit	68.0	saved	True	True	true	68.0	n/a	0

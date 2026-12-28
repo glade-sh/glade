@@ -1,0 +1,4 @@
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Account Reader</label>
+    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Account</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>

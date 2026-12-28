@@ -6,10 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"math/big"
 	"net/http"
 	"net/url"
+	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -40,7 +43,7 @@ func (s *Server) handleLightningWire(w http.ResponseWriter, r *http.Request, par
 		return
 	}
 	if input != nil {
-		reply, _ := s.lightningRecordReply(input)
+		reply, _ := s.lightningRecordReply(r, input)
 		reply(w)
 		return
 	}
@@ -159,7 +162,9 @@ func (s *Server) invokeLightningApex(w http.ResponseWriter, r *http.Request, cla
 // lightningApexResult runs one LWC Apex action. w receives ConnectApi fixture
 // headers and is nil for validate-only admission checks.
 func (s *Server) lightningApexResult(w http.ResponseWriter, r *http.Request, className, methodName string, rawParams any, cacheable, validateOnly bool) lwcbrowser.WireResponse {
-	machine, err := s.visualforceRequestRuntime(w)
+	// Binding a VM can install schema before the action even starts.
+	workingOrg := s.ensureLocalOrg().CloneCopyOnWrite()
+	machine, err := s.visualforceRequestRuntimeForOrg(w, &workingOrg)
 	if err != nil {
 		return lwcbrowser.WireResponse{
 			Error: apexWireInvocationError("", "UnsupportedFeature", className, methodName, rawParams, err.Error(), http.StatusInternalServerError),
@@ -167,15 +172,6 @@ func (s *Server) lightningApexResult(w http.ResponseWriter, r *http.Request, cla
 	}
 	visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
 	defer visualforce.ClearVMRenderEnvironment(machine)
-	// LWC Apex actions are mutating request boundaries. Execute against an
-	// isolated org and publish it only after the action succeeds and the
-	// backing store accepts the result. Using s.Org directly would leak DML
-	// from a later Apex exception and make persistence failures irreversible.
-	workingOrg := *s.Org
-	if !validateOnly {
-		workingOrg = s.Org.Clone()
-	}
-	machine.SetOrg(&workingOrg)
 	machine.SetSynchronousActionBoundary(true)
 	if !validateOnly && directLoopbackRequest(r) {
 		machine.ObserveLocalPlatformEvents(s.recordLocalPlatformEvent)
@@ -203,10 +199,21 @@ func (s *Server) lightningApexResult(w http.ResponseWriter, r *http.Request, cla
 		return lwcbrowser.WireResponse{Error: apexWireActionError(action, className, methodName, rawParams)}
 	}
 	invoke := machine.InvokeLWCMethod
+	var call *apexAction
 	if validateOnly {
 		invoke = machine.ValidateLWCMethod
+	} else {
+		call = s.beginApexAction(machine, s.Source.Project.ListViewFiles)
+		defer call.drainSubscribers()
 	}
 	result, err := invoke(strings.TrimSpace(className), strings.TrimSpace(methodName), params)
+	if call != nil {
+		if commitErr := call.finish(err != nil || !result.Success); commitErr != nil {
+			return lwcbrowser.WireResponse{
+				Error: apexWireInvocationError("", "StoreFailure", className, methodName, rawParams, commitErr.Error(), http.StatusInternalServerError),
+			}
+		}
+	}
 	if err != nil {
 		return lwcbrowser.WireResponse{
 			Error: apexWireInvocationError("", "RuntimeError", className, methodName, rawParams, err.Error(), http.StatusInternalServerError),
@@ -235,7 +242,10 @@ func (s *Server) lightningApexResult(w http.ResponseWriter, r *http.Request, cla
 	// sees the action's own result.
 	if machine.HasPendingAsyncWork() {
 		var drained vm.Result
-		if err := machine.DrainAsync(&drained); err != nil {
+		restore := call.stageCallbackMetadata()
+		err := machine.DrainAsync(&drained)
+		restore()
+		if err != nil {
 			return lwcbrowser.WireResponse{
 				Error: apexWireInvocationError("", "RuntimeError", className, methodName, rawParams, err.Error(), http.StatusInternalServerError),
 			}
@@ -312,17 +322,7 @@ func apexWireActionError(action *vm.UIActionError, className, methodName string,
 }
 
 func orgStateEqual(left, right storage.OrgState) bool {
-	// A call that wrote nothing leaves the working org identical to the server
-	// org; the structural check proves that without serializing either one.
-	if left.PersistedFieldsIdentical(right) {
-		return true
-	}
-	leftBytes, leftErr := json.Marshal(left)
-	rightBytes, rightErr := json.Marshal(right)
-	if leftErr != nil || rightErr != nil {
-		return false
-	}
-	return bytes.Equal(leftBytes, rightBytes)
+	return left.PersistedFieldsEqual(right)
 }
 
 func lightningLocalContextPageURL(r *http.Request) string {
@@ -438,32 +438,135 @@ func apexWireStackTrace(qualified, message string) string {
 	return strings.TrimSpace(qualified + "\n" + message)
 }
 
+// Looking up a standard object can install its schema. Keep those changes
+// off the saved baseline until a record write commits them.
+func (s *Server) lightningRequestOrg() *storage.OrgState {
+	org := s.ensureLocalOrg()
+	if s.Store == nil {
+		return org
+	}
+	working := org.CloneCopyOnWrite()
+	return &working
+}
+
+// Remember the names exposed by a lookup, never its records or definitions.
+// Rebuild them from the current org on each read, including list enumeration.
+func (s *Server) rememberLightningObjects(org *storage.OrgState) {
+	if org == s.Org || org.SchemaGeneration() == s.Org.SchemaGeneration() {
+		return
+	}
+	s.rememberLightningDefinitions(org)
+}
+
+func (s *Server) rememberLightningDefinitions(org *storage.OrgState) {
+	for name, object := range org.Objects {
+		if s.lightningObjects[name] {
+			continue
+		}
+		if old, ok := s.Org.Objects[name]; ok && reflect.DeepEqual(old.Definition, object.Definition) {
+			continue
+		}
+		if storage.IsKnownStandardObject(name) {
+			if s.lightningObjects == nil {
+				s.lightningObjects = make(map[string]bool)
+			}
+			s.lightningObjects[name] = true
+		}
+	}
+}
+
+func (s *Server) lightningReadOrg() *storage.OrgState {
+	org := s.lightningRequestOrg()
+	for _, name := range slices.Sorted(maps.Keys(s.lightningObjects)) {
+		if org.AllowsStandardObject(name) {
+			storage.EnsureStandardObject(org, name)
+		}
+	}
+	return org
+}
+
 // lightningRecordReply resolves the adapter once against the supplied org.
 // Its second result identifies a rejected request, including failed batch rows.
-func (s *Server) lightningRecordReply(input any) (func(http.ResponseWriter), bool) {
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
+func (s *Server) lightningRecordReply(r *http.Request, input any) (func(http.ResponseWriter), bool) {
+	s.ensureLocalOrg()
 	var data map[string]any
 	var wireErr *lwcbrowser.WireError
 	lds := false
 	captured := false
+	access := s.dataAccess(r)
+	var org *storage.OrgState
+	mutation, picker := false, false
+	switch input.(type) {
+	case *lwcbrowser.WireCreateRecordRequest, *lwcbrowser.WireUpdateRecordRequest, *lwcbrowser.WireDeleteRecordRequest:
+		mutation = true
+	case *lwcbrowser.WireRecordPickerSearchRequest:
+		picker = true
+	}
+	// Writes and the record picker check access as they visit each row.
+	if access != nil && !mutation && !picker {
+		detail := s.details(access)
+		switch req := input.(type) {
+		case *lwcbrowser.WireGetRecordRequest:
+			detail.selectFields([]string{req.RecordID}, req.Fields, req.OptionalFields, len(req.LayoutTypes) > 0)
+		case *lwcbrowser.WireGetRecordsRequest:
+			for _, item := range req.Records {
+				detail.selectFields(item.RecordIDs, item.Fields, item.OptionalFields, false)
+			}
+		case *lwcbrowser.WireGetRecordUIRequest:
+			detail.selectFields(req.RecordIDs, req.Fields, req.OptionalFields, false)
+		case *lwcbrowser.WireGetObjectInfoRequest:
+			detail.schema(req.ObjectAPIName)
+		case *lwcbrowser.WireGetObjectInfosRequest:
+			for _, name := range req.ObjectAPINames {
+				detail.schema(name)
+			}
+		case *lwcbrowser.WireGetRecordCreateDefaultsRequest:
+			if name, ok := detail.schema(req.ObjectAPIName); ok {
+				for _, target := range createDefaultTargets(detail.view.Org.Objects[name].Definition, detail.view.Source, s.Org.Namespace) {
+					detail.schema(target)
+				}
+			}
+		case *lwcbrowser.WireGetLayoutRequest:
+			detail.schema(req.ObjectAPIName)
+		case *lwcbrowser.WireGetPicklistValuesRequest:
+			if name, _, ok := splitFieldRef(req.FieldAPIName); ok {
+				detail.schema(name)
+			} else {
+				detail.schema(req.ObjectAPIName)
+			}
+		case *lwcbrowser.WireGetPicklistValuesByRecordTypeRequest:
+			detail.schema(req.ObjectAPIName)
+		}
+		detail.wireSchema(s, r)
+		s = detail.view
+		org = s.Org
+	} else {
+		switch input.(type) {
+		case *lwcbrowser.WireCreateRecordRequest, *lwcbrowser.WireUpdateRecordRequest:
+			org = s.lightningRequestOrg()
+		case *lwcbrowser.WireDeleteRecordRequest:
+			// Delete rules live on the children, not just the target.
+			org = s.lightningReadOrg()
+		default:
+			org = s.lightningReadOrg()
+			defer s.rememberLightningObjects(org)
+		}
+	}
 	switch req := input.(type) {
 	case *lwcbrowser.WireGetRecordRequest:
 		lds = true
-		data, wireErr = getLDSRecordWireData(s.Org, *req, s.Source)
+		data, wireErr = getLDSRecordWireData(org, *req, s.Source)
 	case *lwcbrowser.WireGetRecordsRequest:
-		return batchWireReply(getRecordsWireData(s.Org, *req))
+		return batchWireReply(getRecordsWireData(org, *req))
 	case *lwcbrowser.WireGetRecordUIRequest:
-		data, wireErr = getRecordUIWireData(s.Org, *req, s.Source)
+		data, wireErr = getRecordUIWireData(org, *req, s.Source)
 	case *lwcbrowser.WireGetObjectInfoRequest:
 		if strings.Contains(req.ObjectAPIName, ".") {
 			return func(w http.ResponseWriter) {
 				writeObjectMetadataWireError(w, http.StatusForbidden, "INSUFFICIENT_ACCESS", "391411223", "You don't have access to this record. Ask your administrator for help or to request access.")
 			}, true
 		}
-		data, wireErr = getObjectInfoWireData(s.Org, req.ObjectAPIName)
+		data, wireErr = objectInfoForUser(org, req.ObjectAPIName, access)
 		if wireErr == nil && data["apiName"] != req.ObjectAPIName {
 			// LDS leaves both wire values undefined for noncanonical case.
 			return func(w http.ResponseWriter) {
@@ -472,44 +575,49 @@ func (s *Server) lightningRecordReply(input any) (func(http.ResponseWriter), boo
 			}, false
 		}
 	case *lwcbrowser.WireGetObjectInfosRequest:
-		return batchWireReply(getObjectInfosWireData(s.Org, *req))
+		return batchWireReply(getObjectInfosWireData(org, *req, access))
 	case *lwcbrowser.WireGetRecordCreateDefaultsRequest:
-		data, wireErr = getRecordCreateDefaultsWireData(s.Org, *req, s.Source)
+		data, wireErr = getRecordCreateDefaultsWireData(org, *req, s.Source)
 		if wireErr != nil {
 			captured = capturedCreateDefaultsErrorEnvelope(*req, wireErr.Code)
 		}
 	case *lwcbrowser.WireGetLayoutRequest:
-		data, wireErr = getLayoutWireData(s.Org, *req, s.Source)
+		data, wireErr = getLayoutWireData(org, *req, s.Source)
 	case *lwcbrowser.WireGetPicklistValuesRequest:
 		if req.ObjectAPIName == "" && !strings.Contains(req.FieldAPIName, ".") {
 			return func(w http.ResponseWriter) {
 				writeObjectMetadataWireError(w, http.StatusBadRequest, "MISSING_ARGUMENT", "16767885", "Parameter required: fieldApiName")
 			}, true
 		}
-		data, wireErr = getPicklistValuesWireData(s.Org, *req)
+		data, wireErr = getPicklistValuesWireData(org, *req)
 		if wireErr != nil {
 			captured = capturedPicklistErrorEnvelope(*req, wireErr.Code)
 		}
 	case *lwcbrowser.WireGetPicklistValuesByRecordTypeRequest:
-		data, wireErr = getPicklistValuesByRecordTypeWireData(s.Org, *req)
+		data, wireErr = getPicklistValuesByRecordTypeWireData(org, *req)
 	case *lwcbrowser.WireRecordPickerSearchRequest:
-		data, wireErr = recordPickerSearchWireData(s.Org, *req)
-	case *lwcbrowser.WireCreateRecordRequest:
+		data, wireErr = recordPickerSearchWireData(org, access, *req)
+	case *lwcbrowser.WireCreateRecordRequest, *lwcbrowser.WireUpdateRecordRequest, *lwcbrowser.WireDeleteRecordRequest:
 		lds = true
-		data, wireErr = createRecordWireData(s.Org, *req)
-		if wireErr == nil {
-			if _, hasLayout := sourceCreateLayout(s.Source, req.APIName); hasLayout {
-				data, wireErr = getLDSRecordWireData(s.Org, lwcbrowser.WireGetRecordRequest{
-					RecordID: fmt.Sprint(data["id"]), LayoutTypes: []string{"Full"}, Modes: []string{"View"},
-				}, s.Source)
+		data, wireErr = s.mutateLightningRecord(r, org, access, req)
+		if access != nil && wireErr == nil {
+			// The saved row is answered as the caller may read it.
+			switch req := req.(type) {
+			case *lwcbrowser.WireCreateRecordRequest:
+				_, hasLayout := sourceCreateLayout(s.Source, req.APIName)
+				data, wireErr = s.savedRecord(r, fmt.Sprint(data["apiName"]), storage.ID(fmt.Sprint(data["id"])), hasLayout)
+			case *lwcbrowser.WireUpdateRecordRequest:
+				data, wireErr = s.savedRecord(r, fmt.Sprint(data["apiName"]), storage.ID(fmt.Sprint(data["id"])), false)
 			}
 		}
-	case *lwcbrowser.WireUpdateRecordRequest:
-		lds = true
-		data, wireErr = updateRecordWireData(s.Org, *req)
-	case *lwcbrowser.WireDeleteRecordRequest:
-		lds = true
-		data, wireErr = deleteRecordWireData(s.Org, req.RecordID)
+	}
+	if access != nil {
+		infos, _ := data["objectInfos"].(map[string]any)
+		for name, raw := range infos {
+			if info, ok := raw.(map[string]any); ok {
+				restrictObjectFlags(access, info, name)
+			}
+		}
 	}
 	return func(w http.ResponseWriter) {
 		switch {
@@ -523,6 +631,60 @@ func (s *Server) lightningRecordReply(input any) (func(http.ResponseWriter), boo
 			writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
 		}
 	}, wireErr != nil
+}
+
+func (s *Server) mutateLightningRecord(r *http.Request, org *storage.OrgState, access *vm.DataAccess, input any) (map[string]any, *lwcbrowser.WireError) {
+	var layout *storage.OrgState
+	var data map[string]any
+	var wireErr *lwcbrowser.WireError
+	switch req := input.(type) {
+	case *lwcbrowser.WireCreateRecordRequest:
+		data, wireErr = createRecordWithEngine(s.wireDML(r, org, access), *req)
+		if wireErr == nil {
+			if _, hasLayout := sourceCreateLayout(s.Source, req.APIName); hasLayout && access == nil {
+				// The layout may look up additional relationship targets.
+				layout = org
+				if org != s.Org {
+					view := org.CloneObjectsShallow(0)
+					layout = &view
+				}
+				data, wireErr = getLDSRecordWireData(layout, lwcbrowser.WireGetRecordRequest{
+					RecordID: fmt.Sprint(data["id"]), LayoutTypes: []string{"Full"}, Modes: []string{"View"},
+				}, s.Source)
+			}
+		}
+	case *lwcbrowser.WireUpdateRecordRequest:
+		if len(s.lightningObjects) != 0 {
+			if name, _, ok := findOrgRecord(org, strings.TrimSpace(fmt.Sprint(req.Fields["Id"]))); ok && s.lightningObjects[name] {
+				findOrgObject(org, name)
+			}
+		}
+		data, wireErr = updateRecordWithEngine(s.wireDML(r, org, access), *req)
+	case *lwcbrowser.WireDeleteRecordRequest:
+		data, wireErr = deleteRecordWithEngine(s.wireDML(r, org, access), req.RecordID)
+		if wireErr == nil && org != s.Org && len(s.lightningObjects) != 0 {
+			// Leave unrelated lookups out of the save.
+			for name := range s.lightningObjects {
+				before, stored := s.Org.Objects[name]
+				after := org.Objects[name]
+				if !stored && len(after.Records) == 0 {
+					storage.DeleteObject(org, name)
+				} else if stored && before.RecordsDeepEqual(after) {
+					org.Objects[name] = before.CloneRuntimeSnapshot()
+				}
+			}
+			org.ClearRuntimeSchemaStamp()
+		}
+	}
+	if wireErr == nil && org != s.Org {
+		if err := s.commitApexCall(*org, s.persistApexCallOrg); err != nil {
+			return nil, &lwcbrowser.WireError{Type: "StoreFailure", Message: err.Error(), Status: http.StatusInternalServerError}
+		}
+		if layout != nil {
+			s.rememberLightningDefinitions(layout)
+		}
+	}
+	return data, wireErr
 }
 
 func batchWireReply(data map[string]any) (func(http.ResponseWriter), bool) {
@@ -547,6 +709,10 @@ func ldsRecordLocation(org *storage.OrgState) *time.Location {
 
 // Reuse the request's location for every field and expanded parent record.
 func getRecordWireDataInLocation(org *storage.OrgState, recordID string, fields []string, optionalFields []string, zone *time.Location) (map[string]any, *lwcbrowser.WireError) {
+	return readWireRecord(org, recordID, fields, optionalFields, zone, recordChildRelationships)
+}
+
+func readWireRecord(org *storage.OrgState, recordID string, fields, optionalFields []string, zone *time.Location, relationships func(*storage.OrgState, string) []map[string]any) (map[string]any, *lwcbrowser.WireError) {
 	recordID = strings.TrimSpace(recordID)
 	if recordID == "" {
 		return nil, &lwcbrowser.WireError{Message: "recordId is required"}
@@ -597,7 +763,7 @@ func getRecordWireDataInLocation(org *storage.OrgState, recordID string, fields 
 					fieldsOut[relationship] = map[string]any{"value": nil, "displayValue": nil}
 					break
 				}
-				parent, wireErr := getRecordWireDataInLocation(org, parentID, []string{parentName + "." + rest}, nil, zone)
+				parent, wireErr := readWireRecord(org, parentID, []string{parentName + "." + rest}, nil, zone, lookupRelationships)
 				if wireErr != nil {
 					return nil, wireErr
 				}
@@ -648,7 +814,7 @@ func getRecordWireDataInLocation(org *storage.OrgState, recordID string, fields 
 	return map[string]any{
 		"id":                 recordID,
 		"apiName":            objectName,
-		"childRelationships": recordChildRelationships(org, objectName),
+		"childRelationships": relationships(org, objectName),
 		"fields":             fieldsOut,
 		"lastModifiedById":   recordLastModifiedByID(record),
 		"lastModifiedDate":   recordLastModifiedDate(record),
@@ -747,6 +913,15 @@ func recordFieldWirePayload(fieldName string, field storage.Field, hasField bool
 }
 
 func recordChildRelationships(org *storage.OrgState, objectName string) []map[string]any {
+	if org.ReadChildRelations[objectName] != nil {
+		return describeChildRelationships(objectName, org)
+	}
+	return lookupRelationships(org, objectName)
+}
+
+// Expanded parents use their own relationships even when the lookup returns
+// to an object described for the page.
+func lookupRelationships(org *storage.OrgState, objectName string) []map[string]any {
 	if object, ok := org.Objects[objectName]; ok && len(object.Definition.Relations) > 0 {
 		out := make([]map[string]any, 0, len(object.Definition.Relations))
 		for _, relationship := range object.Definition.Relations {
@@ -922,15 +1097,22 @@ func recordUILayoutsForObject(org *storage.OrgState, objectName string, recordTy
 }
 
 func getObjectInfoWireData(org *storage.OrgState, objectAPIName string) (map[string]any, *lwcbrowser.WireError) {
+	return objectInfoForUser(org, objectAPIName, nil)
+}
+
+func objectInfoForUser(org *storage.OrgState, objectAPIName string, access *vm.DataAccess) (map[string]any, *lwcbrowser.WireError) {
 	objectAPIName = strings.TrimSpace(objectAPIName)
 	if objectAPIName == "" {
 		return nil, &lwcbrowser.WireError{Message: "objectApiName is required"}
 	}
 	objectName, object, ok := findOrgObject(org, objectAPIName)
-	if !ok {
+	if !ok || access != nil && !access.Object(objectName, "isAccessible") {
 		return nil, &lwcbrowser.WireError{Message: fmt.Sprintf("object not found: %s", objectAPIName)}
 	}
 	payload := describePayload(object.Definition, org)
+	if access != nil {
+		restrictDescribe(access, payload, objectName)
+	}
 	applyChangeEventDescribeCapabilities(payload, object.Definition, false)
 	payload["apiName"] = objectName
 	fieldList, _ := payload["fields"].([]map[string]any)
@@ -975,7 +1157,7 @@ func recordTypeInfosByID(raw any) map[string]any {
 	return out
 }
 
-func getObjectInfosWireData(org *storage.OrgState, req lwcbrowser.WireGetObjectInfosRequest) map[string]any {
+func getObjectInfosWireData(org *storage.OrgState, req lwcbrowser.WireGetObjectInfosRequest, access *vm.DataAccess) map[string]any {
 	results := make([]map[string]any, 0, len(req.ObjectAPINames))
 	seen := make(map[string]bool, len(req.ObjectAPINames))
 	for _, objectName := range req.ObjectAPINames {
@@ -983,7 +1165,7 @@ func getObjectInfosWireData(org *storage.OrgState, req lwcbrowser.WireGetObjectI
 			continue
 		}
 		seen[objectName] = true
-		data, wireErr := getObjectInfoWireData(org, objectName)
+		data, wireErr := objectInfoForUser(org, objectName, access)
 		results = append(results, batchWireResult(data, wireErr))
 	}
 	return map[string]any{"results": results}
@@ -1458,56 +1640,44 @@ func getPicklistValuesByRecordTypeWireData(org *storage.OrgState, req lwcbrowser
 	}, nil
 }
 
-func getRelatedListRecordsWireData(org *storage.OrgState, req lwcbrowser.WireGetRelatedListRecordsRequest) (map[string]any, *lwcbrowser.WireError) {
+func (s *Server) relatedListCount(req lwcbrowser.WireGetRelatedListRecordsRequest) (int, *lwcbrowser.WireError) {
+	org := s.Org
 	parentObjectName, parentRecord, ok := findOrgRecord(org, req.ParentRecordID)
 	if !ok {
-		return nil, &lwcbrowser.WireError{Message: fmt.Sprintf("parent record not found: %s", req.ParentRecordID)}
+		return 0, &lwcbrowser.WireError{Message: fmt.Sprintf("parent record not found: %s", req.ParentRecordID)}
 	}
 	_, ok = org.Objects[parentObjectName]
 	if !ok {
-		return nil, &lwcbrowser.WireError{Message: fmt.Sprintf("parent object not found: %s", parentObjectName)}
+		return 0, &lwcbrowser.WireError{Message: fmt.Sprintf("parent object not found: %s", parentObjectName)}
 	}
 	relationshipName := strings.TrimSpace(req.RelatedListID)
-	childObjectName, childObject, relation, ok := relatedListChild(org, parentObjectName, relationshipName)
+	childObjectName, childObject, relation, ok := s.relatedListChild(parentObjectName, relationshipName)
 	if !ok || relation.ChildRelationship == "" || relation.Field == "" {
-		return nil, &lwcbrowser.WireError{Message: fmt.Sprintf("related list not found: %s", relationshipName)}
+		return 0, &lwcbrowser.WireError{Message: fmt.Sprintf("related list not found: %s", relationshipName)}
 	}
-	records := make([]map[string]any, 0)
-	zone := ldsRecordLocation(org)
-	for id, record := range childObject.Records {
+	count := 0
+	for _, record := range s.listRows(childObject) {
 		if record.System.IsDeleted {
 			continue
 		}
 		value, ok := record.Fields[relation.Field]
-		if !ok || !storage.IDsEqual(storage.ID(fmt.Sprint(storageValueJSON(value))), parentRecord.ID) {
-			continue
-		}
-		record.ID = id
-		record.Object = childObjectName
-		row, _ := getRecordWireDataInLocation(org, string(id), req.Fields, req.OptionalFields, zone)
-		if row != nil {
-			records = append(records, row)
+		if ok && storage.IDsEqual(storage.ID(fmt.Sprint(storageValueJSON(value))), parentRecord.ID) && (s.access == nil || s.access.Visible(childObjectName, record)) {
+			count++
 		}
 	}
-	return map[string]any{
-		"count":              len(records),
-		"currentPageToken":   nil,
-		"nextPageToken":      nil,
-		"previousPageToken":  nil,
-		"records":            records,
-		"relatedListId":      relationshipName,
-		"parentRecordId":     strings.TrimSpace(req.ParentRecordID),
-		"childObjectApiName": childObjectName,
-	}, nil
+	return count, nil
 }
 
-func recordPickerSearchWireData(org *storage.OrgState, req lwcbrowser.WireRecordPickerSearchRequest) (map[string]any, *lwcbrowser.WireError) {
+func recordPickerSearchWireData(org *storage.OrgState, access *vm.DataAccess, req lwcbrowser.WireRecordPickerSearchRequest) (map[string]any, *lwcbrowser.WireError) {
 	objectName, object, ok := findOrgObject(org, req.ObjectAPIName)
-	if !ok {
+	if !ok || access != nil && !access.Object(objectName, "isAccessible") {
 		return nil, &lwcbrowser.WireError{Message: fmt.Sprintf("object not found: %s", req.ObjectAPIName)}
 	}
 	fields := normalizeRecordPickerFields(req.Fields)
 	matchingFields := normalizeRecordPickerFields(req.MatchingFields)
+	if access != nil {
+		object.Definition = readableSchema(access, objectName, object).Definition
+	}
 	if len(matchingFields) == 0 {
 		matchingFields = fields
 	}
@@ -1526,7 +1696,13 @@ func recordPickerSearchWireData(org *storage.OrgState, req lwcbrowser.WireRecord
 		record := object.Records[storage.ID(id)]
 		record.ID = storage.ID(id)
 		record.Object = objectName
-		if record.System.IsDeleted || !recordPickerMatches(record, matchingFields, term) {
+		if record.System.IsDeleted || access != nil && !access.Visible(objectName, record) {
+			continue
+		}
+		if access != nil {
+			record = readableRow(access, objectName, record)
+		}
+		if !recordPickerMatches(record, matchingFields, term) {
 			continue
 		}
 		records = append(records, recordPickerRow(objectName, object.Definition, record, fields))
@@ -1597,6 +1773,11 @@ func recordPickerRow(objectName string, def storage.ObjectDefinition, record sto
 }
 
 func createRecordWireData(org *storage.OrgState, req lwcbrowser.WireCreateRecordRequest) (map[string]any, *lwcbrowser.WireError) {
+	return createRecordWithEngine(plainDML(org), req)
+}
+
+func createRecordWithEngine(engine *requestDML, req lwcbrowser.WireCreateRecordRequest) (map[string]any, *lwcbrowser.WireError) {
+	org := engine.Org
 	objectName, object, ok := findOrgObject(org, req.APIName)
 	if !ok {
 		return nil, &lwcbrowser.WireError{Message: fmt.Sprintf("object not found: %s", req.APIName)}
@@ -1615,7 +1796,6 @@ func createRecordWireData(org *storage.OrgState, req lwcbrowser.WireCreateRecord
 		}
 		record.Fields[fieldName] = value
 	}
-	engine := dml.NewEngine(org)
 	results := engine.Insert([]storage.Record{record})
 	if len(results) != 1 || !results[0].Success {
 		return nil, recordDMLWireError(object.Definition, firstDMLResult(results, "create failed"), "create", req.Fields)
@@ -1626,6 +1806,11 @@ func createRecordWireData(org *storage.OrgState, req lwcbrowser.WireCreateRecord
 }
 
 func updateRecordWireData(org *storage.OrgState, req lwcbrowser.WireUpdateRecordRequest) (map[string]any, *lwcbrowser.WireError) {
+	return updateRecordWithEngine(plainDML(org), req)
+}
+
+func updateRecordWithEngine(engine *requestDML, req lwcbrowser.WireUpdateRecordRequest) (map[string]any, *lwcbrowser.WireError) {
+	org := engine.Org
 	rawID, ok := req.Fields["Id"]
 	if !ok {
 		return nil, &lwcbrowser.WireError{Message: "fields.Id is required"}
@@ -1664,7 +1849,6 @@ func updateRecordWireData(org *storage.OrgState, req lwcbrowser.WireUpdateRecord
 		}
 		updates.Fields[fieldName] = value
 	}
-	engine := dml.NewEngine(org)
 	results := engine.Update([]storage.Record{updates})
 	if len(results) != 1 || !results[0].Success {
 		return nil, recordDMLWireError(definition, firstDMLResult(results, "update failed"), "update", req.Fields)
@@ -1674,7 +1858,8 @@ func updateRecordWireData(org *storage.OrgState, req lwcbrowser.WireUpdateRecord
 	return recordWireMutationPayload(org, objectName, stored), nil
 }
 
-func deleteRecordWireData(org *storage.OrgState, recordID string) (map[string]any, *lwcbrowser.WireError) {
+func deleteRecordWithEngine(engine *requestDML, recordID string) (map[string]any, *lwcbrowser.WireError) {
+	org := engine.Org
 	recordID = strings.TrimSpace(recordID)
 	objectName, record, ok := findOrgRecord(org, recordID)
 	if !ok {
@@ -1685,7 +1870,6 @@ func deleteRecordWireData(org *storage.OrgState, recordID string) (map[string]an
 		}
 		return nil, &lwcbrowser.WireError{Message: fmt.Sprintf("record not found: %s", recordID)}
 	}
-	engine := dml.NewEngine(org)
 	results := engine.Delete([]storage.Record{{ID: record.ID, Object: objectName}})
 	if len(results) != 1 || !results[0].Success {
 		return nil, recordDMLWireError(org.Objects[objectName].Definition, firstDMLResult(results, "delete failed"), "delete")
@@ -1698,6 +1882,42 @@ func firstDMLResult(results []dml.Result, fallback string) dml.Result {
 		return results[0]
 	}
 	return dml.Result{Error: fallback, StatusCode: "UNKNOWN_EXCEPTION"}
+}
+
+// A transfer can make the saved record unreadable. Its Id still belongs
+// to the save result, while fields and layouts require a fresh read.
+func (s *Server) savedRecord(r *http.Request, name string, id storage.ID, layout bool) (map[string]any, *lwcbrowser.WireError) {
+	a := s.dataAccess(r)
+	row, ok := s.Org.Objects[name].Records[id]
+	row.ID = id
+	if a != nil && (!ok || !a.Object(name, "isAccessible") || !a.Visible(name, row)) {
+		return map[string]any{"id": string(id), "apiName": name, "fields": map[string]any{}}, nil
+	}
+	if layout {
+		if a != nil {
+			detail := s.details(a)
+			detail.selectFields([]string{string(id)}, nil, nil, true)
+			detail.wireSchema(s, r)
+			s = detail.view
+		}
+		return getLDSRecordWireData(s.Org, lwcbrowser.WireGetRecordRequest{RecordID: string(id), LayoutTypes: []string{"Full"}, Modes: []string{"View"}}, s.Source)
+	}
+	if a != nil {
+		row = readableRow(a, name, row)
+	}
+	result := recordWireMutationPayload(s.Org, name, row)
+	if a != nil {
+		relations := result["childRelationships"].([]map[string]any)
+		result["childRelationships"] = slices.DeleteFunc(relations, func(rel map[string]any) bool {
+			child, _ := rel["childSObject"].(string)
+			if child == "" {
+				child = name
+			}
+			field, _ := rel["field"].(string)
+			return !a.Object(child, "isAccessible") || !a.ReadField(child, field)
+		})
+	}
+	return result, nil
 }
 
 func recordWireMutationPayload(org *storage.OrgState, objectName string, record storage.Record) map[string]any {
@@ -1879,6 +2099,11 @@ func findOrgRecord(org *storage.OrgState, recordID string) (objectName string, r
 	id := storage.ID(recordID)
 	for name, object := range org.Objects {
 		if strings.TrimSpace(object.Definition.KeyPrefix) != prefix {
+			continue
+		}
+		// The projection holds only selected rows. Its misses, including
+		// private parents, are already resolved against live storage.
+		if org.IsReadProjection() && !object.HasRecordID(id) {
 			continue
 		}
 		if storedID, rec, found := storage.LookupRecordByID(object.Records, id); found {

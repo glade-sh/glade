@@ -130,7 +130,7 @@ func TestSchemaStampMemoSeesEveryDefinitionChangePath(t *testing.T) {
 		{"metadata install custom object", func(t *testing.T, org *storage.OrgState) {
 			machine := New(nil)
 			machine.Org = org
-			if err := machine.applyCustomObjectDeployment(metadataDeployItem("Metadata.CustomObject", map[string]string{"fullName": "Installed__c", "label": "Installed"})); err != nil {
+			if err := machine.applyCustomObjectDeployment(metadataDeployItem("Metadata.CustomObject", map[string]string{"fullName": "Installed__c", "label": "Installed"}), storage.DeploymentKeyPrefixes(org)); err != nil {
 				t.Fatal(err)
 			}
 		}},

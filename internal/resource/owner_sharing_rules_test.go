@@ -212,3 +212,33 @@ func TestCriteriaSharingUnsupportedRulesDoNotBlockSupported(t *testing.T) {
 		t.Fatalf("refreshed rules = %d", n)
 	}
 }
+
+// A retained org must use the same selectors and child levels as a fresh
+// project, including the absence of a grant after a rule is removed.
+func TestStandardOwnerRuleRefresh(t *testing.T) {
+	org, p := ownerSharingMetadataFixture(t, ownedReadRuleSource)
+	storage.EnsureStandardObject(&org, "Account")
+	accounts := org.Objects["Account"]
+	accounts.Definition.SharingModel = "Private"
+	org.Objects["Account"] = accounts
+	path := filepath.Join(t.TempDir(), "Account.sharingRules-meta.xml")
+	p.OwnerSharingRuleFiles = []string{path}
+	data := strings.Replace(ownedReadRuleSource, "<group>OwnedOrigin</group>", "<roleAndSubordinates>Sales</roleAndSubordinates>", 1)
+	data = strings.Replace(data, "<accessLevel>Read</accessLevel>", "<accessLevel>Edit</accessLevel><accountSettings><caseAccessLevel>Read</caseAccessLevel><opportunityAccessLevel>None</opportunityAccessLevel></accountSettings>", 1)
+	writeFile(t, path, data)
+	if err := RefreshProjectOwnerSharingRules(&org, p); err != nil {
+		t.Fatal(err)
+	}
+	parent := storage.SharingRuleTarget{Object: "Account", Owner: true, FromKind: "roleAndSubordinates", FromName: "Sales", Kind: "group", Name: "OwnedTarget", Level: "Edit"}
+	child := parent
+	child.Object, child.Level = "Case.AccountId", "Read"
+	if got := org.Metadata.SharingRules; !reflect.DeepEqual(got, []storage.SharingRuleTarget{parent, child}) {
+		t.Fatalf("loaded owner rules = %+v", got)
+	}
+	if err := RefreshProjectOwnerSharingRules(&org, project.Project{}); err != nil {
+		t.Fatal(err)
+	}
+	if len(org.Metadata.SharingRules) != 0 {
+		t.Fatal("retained a removed owner rule")
+	}
+}

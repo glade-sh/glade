@@ -133,8 +133,9 @@ func userRecordAccessDirectField(field string) string {
 	return strings.TrimPrefix(strings.ToLower(field), "userrecordaccess.")
 }
 
+const invalidAccessFilter = "Can filter on only UserId = [single ID], either RecordId = [single ID] or RecordId IN [list of IDs], and Has*Access = true"
+
 func userRecordAccessFilterMessage(condition *Condition, recordIDOnly bool) string {
-	const invalidFilter = "Can filter on only UserId = [single ID], either RecordId = [single ID] or RecordId IN [list of IDs], and Has*Access = true"
 	for i := range condition.And {
 		if message := userRecordAccessFilterMessage(&condition.And[i], recordIDOnly); message != "" {
 			return message
@@ -155,17 +156,17 @@ func userRecordAccessFilterMessage(condition *Condition, recordIDOnly bool) stri
 		values = []storage.Value{condition.Value}
 	case !condition.Not && field == "recordid" && condition.Op == "IN" && condition.Subquery == nil:
 	default:
-		return invalidFilter
+		return invalidAccessFilter
 	}
 	for _, value := range values {
 		if value.Kind != storage.ValueID && value.Kind != storage.ValueString {
-			return invalidFilter
+			return invalidAccessFilter
 		}
 		if field == "recordid" && storage.ValidateID(idFromValue(value)) != nil {
 			if recordIDOnly {
 				return "Where clause must contain Has*Access = true when selecting only RecordId"
 			}
-			return invalidFilter
+			return invalidAccessFilter
 		}
 	}
 	return ""
@@ -185,7 +186,7 @@ func validateUserRecordAccessProjection(org storage.OrgState, definition storage
 	if strings.EqualFold(segment, "UserRecordAccess") {
 		return true, UserRecordAccessProjectionError(definition.APIName, remainder)
 	}
-	for _, relation := range matchingParentRelations(org.Namespace, definition, segment) {
+	for _, relation := range matchingParentRelations(&org, definition, segment) {
 		for _, parent := range relation.ParentObjects {
 			parentOrg, canonical, found := orgWithLazyStandardObject(org, parent)
 			if !found {
@@ -233,6 +234,62 @@ func userRecordAccessProjectionValue(org storage.OrgState, record storage.Record
 		value = storage.NullValue()
 	}
 	return key, value.Clone(), true
+}
+
+// UserRecordAccessOperandError checks expanded predicates in source order.
+// NATIVE record_access_limit, record_access_predicates, record_access_disjoint.
+// An oversized dynamic list still filters rows but does not supply the lookup
+// IDs. A later small operand can supply them. Inline queries reject a second
+// operand before binding (record_access_overflow).
+func UserRecordAccessOperandError(query Query, inline bool) string {
+	var selected, oversized, accessFilter bool
+	var visit func(*Condition) string
+	visit = func(c *Condition) string {
+		if c == nil || c.Not {
+			return ""
+		}
+		if len(c.Or) != 0 {
+			if _, named := UserRecordAccessRecordIDs(c); named {
+				return invalidAccessFilter
+			}
+			return ""
+		}
+		for i := range c.And {
+			if message := visit(&c.And[i]); message != "" {
+				return message
+			}
+		}
+		field := userRecordAccessDirectField(c.Field)
+		if field != "recordid" {
+			if f, ok := storage.UserRecordAccessRelationshipField(field); ok && f.Type == storage.FieldBoolean {
+				accessFilter = true
+			}
+			return ""
+		}
+		ids, named := UserRecordAccessRecordIDs(c)
+		if !named {
+			return ""
+		}
+		if selected || inline && oversized {
+			return invalidAccessFilter
+		}
+		if len(ids) > 200 {
+			oversized = true
+		} else {
+			selected = true
+		}
+		return ""
+	}
+	if message := visit(query.Where); message != "" {
+		return message
+	}
+	if oversized && !selected {
+		return "Number of records exceeds limit: 200"
+	}
+	if selected && accessFilter && len(query.Fields) > 1 {
+		return "Cannot filter on a Has*Access field when selecting a result field in addition to RecordId"
+	}
+	return ""
 }
 
 // UserRecordAccessRecordIDs returns the Ids that the RecordId filter of a direct

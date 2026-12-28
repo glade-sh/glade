@@ -12,6 +12,10 @@ import (
 // and this set ends it at once. It may name a field that is gone; the search
 // decides then. It must not miss one, so every write that can add a field to a
 // class reports it here.
+//
+// It also holds "\x01name" for every property with a getter, static or not. A
+// namespace never starts with that byte. Lazy classes are not listed: they are
+// platform classes, whose properties run no Apex.
 type staticFieldNames map[string]struct{}
 
 // verifyStaticFieldNames, set by the package tests, repeats the search after
@@ -29,12 +33,78 @@ func (names staticFieldNames) add(class Class) {
 			names[staticFieldNameKey(class.Namespace, field.Name)] = struct{}{}
 		}
 	}
+	for _, fields := range []map[string]Field{class.StaticFields, class.Fields} {
+		for key, field := range fields {
+			if field.Getter == nil {
+				continue
+			}
+			names["\x01"+strings.ToLower(key)] = struct{}{}
+			if field.Name != "" && field.Name != key {
+				names["\x01"+strings.ToLower(field.Name)] = struct{}{}
+			}
+		}
+	}
+}
+
+func hasGetter(fields map[string]Field) bool {
+	for _, field := range fields {
+		if field.Getter != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// hasGetterNamed tells whether a class may have a property of this name with a
+// getter.
+func (vm *VM) hasGetterNamed(name string) bool {
+	if vm.staticNames == nil {
+		vm.staticNames = vm.listStaticFieldNames()
+	}
+	var buffer [64]byte
+	key := append(buffer[:0], 1)
+	for i := range len(name) {
+		c := name[i]
+		if c >= 0x80 {
+			return true
+		}
+		if 'A' <= c && c <= 'Z' {
+			c += 'a' - 'A'
+		}
+		key = append(key, c)
+	}
+	_, ok := vm.staticNames[string(key)]
+	if !ok {
+		_, ok = vm.staticNamesAdded[string(key)]
+	}
+	if !ok && verifyStaticFieldNames && !vm.getterNameChecked(string(key)) {
+		for _, class := range vm.classEntriesNoLazy() {
+			for _, fields := range []map[string]Field{class.StaticFields, class.Fields} {
+				if field, found := vm.lookupFieldInMapWithOptions(fields, name, false); found && field.Getter != nil {
+					panic("static field names: getter " + class.Name + "." + name + " is not listed")
+				}
+			}
+		}
+	}
+	return ok
+}
+
+// getterNameChecked keeps the verification to one look at the classes for each
+// name, until one is added. A loop over a list asks for the same names again.
+func (vm *VM) getterNameChecked(key string) bool {
+	if vm.getterNamesChecked == nil || vm.getterNamesClasses != len(vm.Classes) {
+		vm.getterNamesChecked, vm.getterNamesClasses = make(map[string]struct{}), len(vm.Classes)
+	}
+	_, done := vm.getterNamesChecked[key]
+	vm.getterNamesChecked[key] = struct{}{}
+	return done
 }
 
 // noteStaticFieldNames records the fields of a class written after the set was
 // taken, or after the class table was frozen for clones that share one.
 func (vm *VM) noteStaticFieldNames(class Class) {
-	if len(class.StaticFields) == 0 || vm.staticNames == nil && vm.frozenClassLookup == nil {
+	vm.getterNamesChecked = nil
+	if len(class.StaticFields) == 0 && !hasGetter(class.Fields) || vm.staticNames == nil && vm.frozenClassLookup == nil {
 		return // The set is still to be built and will list the class.
 	}
 	added := staticFieldNames{}

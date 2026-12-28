@@ -106,7 +106,7 @@ func (vm *VM) setEqualsOnlyIdentity(value Value) bool {
 	if hashAmbiguous || (hasHash && !strings.EqualFold(hash.ClassName, "Object")) {
 		return false
 	}
-	equals, hasEquals, equalsAmbiguous := vm.resolveInstanceMethodForArgs(value.Type, "equals", []Value{value})
+	equals, hasEquals, equalsAmbiguous := vm.equalityMethod(value, value)
 	return hasEquals && !equalsAmbiguous && vm.sameSetClassIdentity(equals.ClassName, value.Type) &&
 		!equals.IsStatic && strings.EqualFold(equals.ReturnType, "Boolean") &&
 		len(equals.Params) == 1 && strings.EqualFold(equals.Params[0].Type, "Object")
@@ -134,7 +134,7 @@ func (vm *VM) setIndexOfValueWithHash(set Value, needle Value, hash setInsertion
 	}
 	for index, value := range set.Coll.GetSet() {
 		stored := set.setInsertionHashAt(index)
-		if stored.tracked && (!hash.tracked || stored.key != hash.key) {
+		if stored.tracked && (!hash.tracked || !stored.is(hash.key)) {
 			// Untracked inputs retain the baseline equality scan
 			// against the new literal/add identity history. Numeric/custom
 			// hash history keeps its existing bucket restriction.
@@ -190,7 +190,7 @@ func setPrimitiveValuesEqual(left, right Value) bool {
 	if left.Kind == ValueInt || left.Kind == ValueDecimal || right.Kind == ValueInt || right.Kind == ValueDecimal {
 		return mapKey(left) == mapKey(right)
 	}
-	return left.Equal(right)
+	return collectionMemberEqual(left, right, nil)
 }
 
 func (vm *VM) setContainsValue(set Value, needle Value, result *Result) (bool, error) {
@@ -265,7 +265,7 @@ func (vm *VM) constructTrackedSet(typeName string, values []Value, literal bool,
 	set := Set()
 	set.Type = typeName
 	for _, value := range values {
-		item, err := vm.coerceCollectionElement(typeName, value)
+		item, err := writeTo(set).prepare(vm, value, initialWrite, nil)
 		if err != nil {
 			return Null, err
 		}

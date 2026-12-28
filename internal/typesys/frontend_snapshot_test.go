@@ -687,3 +687,34 @@ func TestFrontendSnapshotRejectsChangedRequestedHistoricalVersion(t *testing.T) 
 		t.Fatal("accepted a snapshot for a different requested version")
 	}
 }
+
+func TestFrontendSnapshotInactiveTrigger(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "Stamp.trigger")
+	writeFile(t, path, "trigger Stamp on Account (before insert) {}")
+	writeFile(t, path+"-meta.xml", "<ApexTrigger><apiVersion>62.0</apiVersion><status>Inactive</status></ApexTrigger>")
+	p := project.Project{Root: root, ApexFiles: []string{path}, SourceAPIVersion: "67.0"}
+	index, artifacts := BuildWithArtifacts(p, schema.Schema{})
+	check := func(index Index, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(index.Triggers) != 1 || index.TriggerStatus(index.Triggers[0]) != "Inactive" {
+			t.Error("inactive trigger lost its status")
+		}
+	}
+	check(index, nil)
+	var output bytes.Buffer
+	if err := WriteFrontendSnapshot(&output, index, &artifacts); err != nil {
+		t.Fatal(err)
+	}
+	restored, _, err := RestoreFrontendSnapshot(p, schema.Schema{}, output.Bytes())
+	check(restored, err)
+	inputs, err := CaptureFrontendInputs(p, schema.Schema{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, _, err = RestoreFrontendSnapshotWithInputs(p, schema.Schema{}, output.Bytes(), inputs)
+	check(restored, err)
+}

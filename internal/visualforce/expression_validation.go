@@ -46,6 +46,25 @@ type expressionValidationSources struct {
 	inputs    *inputview.View
 }
 
+// Keep unrelated dependency metadata out of page validation.
+func expressionResources(p project.Project) project.Project {
+	view := project.Project{
+		Root: p.Root, Namespace: p.Namespace, SourceNamespaceRoots: p.SourceNamespaceRoots,
+		NamespaceRemaps: p.NamespaceRemaps, LabelFiles: p.LabelFiles, TranslationFiles: p.TranslationFiles,
+	}
+	for _, dep := range p.ManagedPackageDependencies {
+		if dep.Status != "loaded" {
+			continue
+		}
+		if dep.Project != nil {
+			child := expressionResources(*dep.Project)
+			dep.Project = &child
+		}
+		view.ManagedPackageDependencies = append(view.ManagedPackageDependencies, dep)
+	}
+	return view.WithInputs(p.Inputs())
+}
+
 func loadExpressionValidationSources(p project.Project) (*expressionValidationSources, error) {
 	src := &expressionValidationSources{objects: map[string]schema.Object{}, namespace: strings.TrimSpace(p.Namespace), tabFiles: p.TabFiles, inputs: p.Inputs()}
 	if len(p.ApexFiles) != 0 {
@@ -60,7 +79,7 @@ func loadExpressionValidationSources(p project.Project) (*expressionValidationSo
 		// object through $Action. Load only object definitions on this path;
 		// unrelated field and resource metadata are not prerequisites.
 		if len(p.ObjectFiles) != 0 {
-			objects, err := schema.LoadProject((project.Project{Root: p.Root, Namespace: p.Namespace, ObjectFiles: p.ObjectFiles}).WithInputs(p.Inputs()))
+			objects, err := schema.LoadProject((project.Project{Root: p.Root, Namespace: p.Namespace, SourceNamespaceRoots: p.SourceNamespaceRoots, ObjectFiles: p.ObjectFiles}).WithInputs(p.Inputs()))
 			if err != nil {
 				return nil, err
 			}
@@ -72,12 +91,11 @@ func loadExpressionValidationSources(p project.Project) (*expressionValidationSo
 	}
 	// Load only metadata used by expressions. Unrelated resource types must not
 	// become new prerequisites for indexing Visualforce pages.
-	registry, err := resource.LoadProject((project.Project{
-		Root: p.Root, Namespace: p.Namespace,
-		LabelFiles: p.LabelFiles, TranslationFiles: p.TranslationFiles,
-		StaticResourceFiles: p.StaticResourceFiles, StaticResourceMetas: p.StaticResourceMetas, MessageChannelFiles: p.MessageChannelFiles,
-		ManagedPackageDependencies: p.ManagedPackageDependencies,
-	}).WithInputs(p.Inputs()))
+	resources := expressionResources(p)
+	resources.StaticResourceFiles = p.StaticResourceFiles
+	resources.StaticResourceMetas = p.StaticResourceMetas
+	resources.MessageChannelFiles = p.MessageChannelFiles
+	registry, err := resource.LoadProjectWithDependencies(resources)
 	if err != nil {
 		return nil, err
 	}
@@ -680,7 +698,11 @@ func (ctx *expressionValidationContext) identifierType(parts []string) (string, 
 			if len(parts) < 2 {
 				return missing()
 			}
-			_, status := resource.ResolveLabel(ctx.registry, "", "", parts[len(parts)-1])
+			namespace := ""
+			if len(parts) >= 3 {
+				namespace = parts[1]
+			}
+			_, status := resource.ResolveLabel(ctx.registry, ctx.namespace, namespace, parts[len(parts)-1])
 			if status == resource.LabelLookupMissing {
 				return missing()
 			}

@@ -1,0 +1,31 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T13:25:07Z, 2026-12-26T13:26:06Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components. Record IDs and error references are redacted.
+
+one
+started: 2026-12-26T13:25:07Z
+finished: 2026-12-26T13:28:08Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 0b47673648504821
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+two
+started: 2026-12-26T13:26:06Z
+finished: 2026-12-26T13:30:57Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 0b47673648504821
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+Node score starts at one. Leaf inserts change Node count. Node before update sets seven once. An active workflow restores one when Reset is set. Branch sums score, adds bonus three in before update, and can refuse increases. Peak sums both and can reject an intermediate image. A later Branch edit exposes the stored old score. Second Branch tests a link move. B and A mark before and after. Query and final scores are recorded separately.
+ObserveFields assigned to the running user for custom fields. Summaries and formulas read only.

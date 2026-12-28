@@ -1,0 +1,20 @@
+{
+  "WriteCopyListDecimalDouble": "public class WriteCopyListDecimalDouble { public static Object f(List<Decimal> a) {return new List<Double>(a);} }\n",
+  "WriteCopyListIdString": "public class WriteCopyListIdString { public static Object f(List<Id> a) {return new List<String>(a);} }\n",
+  "WriteCopyListIntegerLong": "public class WriteCopyListIntegerLong { public static Object f(List<Integer> a) {return new List<Long>(a);} }\n",
+  "WriteCopyListObjectString": "public class WriteCopyListObjectString { public static Object f(List<Object> a) {return new List<String>(a);} }\n",
+  "WriteCopyListRecord": "public class WriteCopyListRecord { public static Object f(List<Account> a) {return new List<SObject>(a);} }\n",
+  "WriteCopyListSObject": "public class WriteCopyListSObject { public static Object f(List<SObject> a) {return new List<Account>(a);} }\n",
+  "WriteCopyListSame": "public class WriteCopyListSame { public static Object f(List<String> a) {return new List<String>(a);} }\n",
+  "WriteCopyListStringId": "public class WriteCopyListStringId { public static Object f(List<String> a) {return new List<Id>(a);} }\n",
+  "WriteCopyListStringObject": "public class WriteCopyListStringObject { public static Object f(List<String> a) {return new List<Object>(a);} }\n",
+  "WriteCopySetDecimalDouble": "public class WriteCopySetDecimalDouble { public static Object f(List<Decimal> a) {return new Set<Double>(a);} }\n",
+  "WriteCopySetIdString": "public class WriteCopySetIdString { public static Object f(List<Id> a) {return new Set<String>(a);} }\n",
+  "WriteCopySetIntegerLong": "public class WriteCopySetIntegerLong { public static Object f(List<Integer> a) {return new Set<Long>(a);} }\n",
+  "WriteCopySetObjectString": "public class WriteCopySetObjectString { public static Object f(List<Object> a) {return new Set<String>(a);} }\n",
+  "WriteCopySetRecord": "public class WriteCopySetRecord { public static Object f(List<Account> a) {return new Set<SObject>(a);} }\n",
+  "WriteCopySetSObject": "public class WriteCopySetSObject { public static Object f(List<SObject> a) {return new Set<Account>(a);} }\n",
+  "WriteCopySetSame": "public class WriteCopySetSame { public static Object f(List<String> a) {return new Set<String>(a);} }\n",
+  "WriteCopySetStringId": "public class WriteCopySetStringId { public static Object f(List<String> a) {return new Set<Id>(a);} }\n",
+  "WriteCopySetStringObject": "public class WriteCopySetStringObject { public static Object f(List<String> a) {return new Set<Object>(a);} }\n"
+}

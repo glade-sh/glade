@@ -132,6 +132,16 @@ func writeFormat(v value, f format) ([]byte, error) {
 	}
 	var out limitedOutput
 	switch media {
+	case "application/yaml", "application/dw":
+		if len(f.options) != 0 {
+			return nil, gapf("unsupported %s writer options", media)
+		}
+		if media == "application/yaml" {
+			err = writeYAML(&out, v)
+		} else {
+			writer := jsonValueWriter{out: &out, config: jsonFormatting{indent: true}, dw: true}
+			err = writer.write(v, 0)
+		}
 	case "application/json":
 		err = writeJSON(&out, v, f)
 	case "application/x-www-form-urlencoded":

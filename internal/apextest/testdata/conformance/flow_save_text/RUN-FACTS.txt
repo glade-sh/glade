@@ -1,0 +1,12 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs without a namespace.
+Apex classes and triggers were deployed and checked at 50.0, 62.0, 67.0
+and 68.0. The Flows use 67.0. Both runs agreed on every outcome.
+The driver verified both deletions and reported zero anonymous residue.
+Each test method has its own row. Assertion messages report observations
+and roll back anonymous requests.
+
+The caller has the ReadShortText permission set. Each request writes
+to two parents. The third source has no matching parent and carries
+the second value. The fourth skips the Flow. The five-character field
+allows short and rejects toolong. The equal-value controls use a
+trigger that rejects only the second parent.

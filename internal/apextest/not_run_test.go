@@ -59,8 +59,8 @@ func TestRunNamesFlowsItCannotRun(t *testing.T) {
 	}
 }
 
-// A trigger whose methods run is not in the list. A trigger that declares a
-// type cannot run: the list has it, and so has the error of the tests.
+// A type belongs in the trigger body. A type in an if block still fails.
+// NATIVE trigger-methods/compile.tsv TmcInnerClass, TmcClassInBlock
 func TestRunNamesTriggersItCannotRun(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "Runs.trigger"), "trigger Runs on Account (before insert) {\n  String mark(Account row, String s) { row.Description = s; return s; }\n  for (Account a : Trigger.new) { mark(a, 'x'); }\n}")
@@ -68,7 +68,11 @@ func TestRunNamesTriggersItCannotRun(t *testing.T) {
 	if run := Run(loadTestIndex(t, root), Options{NoDiskCache: true}); len(run.NotRun) != 0 || !run.Summary().OK() {
 		t.Fatalf("not run = %+v, summary = %+v, problem %s", run.NotRun, run.Summary(), firstRunProblem(run))
 	}
-	writeFile(t, filepath.Join(root, "Refused.trigger"), "trigger Refused on Contact (before insert) {\n  class Box { }\n}")
+	writeFile(t, filepath.Join(root, "WithType.trigger"), "trigger WithType on Contact (before insert) {\n  class Box { }\n}")
+	if run := Run(loadTestIndex(t, root), Options{NoDiskCache: true}); len(run.NotRun) != 0 || !run.Summary().OK() || run.Summary().Passed != 1 {
+		t.Fatalf("not run = %+v, summary = %+v, problem %s", run.NotRun, run.Summary(), firstRunProblem(run))
+	}
+	writeFile(t, filepath.Join(root, "Refused.trigger"), "trigger Refused on Contact (before insert) {\n  if (true) { class Box { } }\n}")
 	run := Run(loadTestIndex(t, root), Options{NoDiskCache: true})
 	if len(run.NotRun) != 1 || run.NotRun[0].Kind != "trigger" || run.NotRun[0].Name != "Refused" {
 		t.Fatalf("not run = %+v", run.NotRun)

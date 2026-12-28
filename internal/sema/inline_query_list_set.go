@@ -8,26 +8,41 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// The captured rows capture List<Account> indexed assignment and
-// explicit set with an integer literal index and an inline Account query.
-// Reuse scalar SOQL assignability; do not change add, other element types,
-// query-result variables, aggregate queries or nonliteral index expressions.
-func inlineQueryListSetDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, receiver, method string, args []ir.Expr, argTypes []string, pos int, source string, model *semaTypeMemberView, indexed bool) ([]diagnostic.Diagnostic, bool) {
-	base, elements := semaGenericBaseAndArgs(receiver)
-	if !strings.EqualFold(base, "List") || len(elements) != 1 || !strings.EqualFold(elements[0], "Account") ||
-		semaProjectTypeShadowsPlatform(model, elements[0]) || !strings.EqualFold(method, "set") ||
-		len(args) != 2 || len(argTypes) != 2 || args[0].Kind != ir.ExprLiteral || argTypes[0] != "Integer" || args[1].Kind != ir.ExprSOQL {
+// A single record argument can come from an inline query. Other
+// parameters, including the index or key, still have to match.
+// NATIVE collection_views_more/org.tsv:1202-1297 istest 50,62,67,68
+func inlineQueryStoreDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, receiver, method string, params [][]string, args []ir.Expr, argTypes []string, pos int, source string, model *semaTypeMemberView, indexed bool) ([]diagnostic.Diagnostic, bool) {
+	last := len(args) - 1
+	if last < 0 || args[last].Kind != ir.ExprSOQL {
 		return nil, false
 	}
-	queryBase, queryElements := semaGenericBaseAndArgs(argTypes[1])
+	base, elements := semaGenericBaseAndArgs(normalizeArrayType(receiver))
+	list := strings.EqualFold(base, "List") && len(elements) == 1
+	if !(list && (strings.EqualFold(method, "set") || strings.EqualFold(method, "add")) ||
+		strings.EqualFold(base, "Map") && len(elements) == 2 && strings.EqualFold(method, "put")) {
+		return nil, false
+	}
+	target := elements[len(elements)-1]
+	if semaProjectTypeShadowsPlatform(model, target) {
+		return nil, false
+	}
+	if isSemaSObjectLike(target, model) && !strings.EqualFold(target, "AggregateResult") && semaSOQLSingletonAssignable(target, argTypes[last], "["+args[last].Value+"]", model) {
+		for _, signature := range params {
+			if len(signature) == len(args) && semaArgsMatch(signature[:last], argTypes[:last], model) {
+				return nil, true
+			}
+		}
+	}
+	if !indexed || !list || !strings.EqualFold(target, "Account") || !strings.EqualFold(method, "set") ||
+		last != 1 || args[0].Kind != ir.ExprLiteral || !strings.EqualFold(argTypes[0], "Integer") {
+		return nil, false
+	}
+	queryBase, queryElements := semaGenericBaseAndArgs(argTypes[last])
 	if !strings.EqualFold(queryBase, "List") || len(queryElements) != 1 {
 		return nil, false
 	}
-	if strings.EqualFold(queryElements[0], "Account") && semaSOQLSingletonAssignable(elements[0], argTypes[1], "["+args[1].Value+"]", model) {
-		return nil, true
-	}
 	// The captured row retains rejection; only its measured diagnostic changes.
-	if indexed && strings.EqualFold(queryElements[0], "Contact") && !semaProjectTypeShadowsPlatform(model, queryElements[0]) {
+	if strings.EqualFold(queryElements[0], "Contact") && !semaProjectTypeShadowsPlatform(model, queryElements[0]) {
 		d := collectionCallDiagnostic(typ, member, method, len(args), pos, pos+len(method), source)
 		d.NativeMessage = "Illegal assignment from List<Contact> to Account"
 		return []diagnostic.Diagnostic{d}, true
@@ -38,7 +53,7 @@ func inlineQueryListSetDiagnostic(typ typesys.TypeSymbol, member typesys.MemberS
 // Only the captured direct indexed form gets the rejection projection. An
 // explicit set call lowers identically but keeps its previous diagnostic.
 func capturedIndexedQueryAssignment(expr ir.Expr, source string, pos int) bool {
-	if expr.Kind != ir.ExprCall || expr.Callee != "set" || expr.Left == nil || expr.Left.Kind != ir.ExprVariable || len(expr.Args) != 2 || expr.Args[0].Kind != ir.ExprLiteral || pos < 0 || pos >= len(source) {
+	if expr.Kind != ir.ExprCall || !strings.EqualFold(expr.Callee, "set") || expr.Left == nil || expr.Left.Kind != ir.ExprVariable || len(expr.Args) != 2 || expr.Args[0].Kind != ir.ExprLiteral || pos < 0 || pos >= len(source) {
 		return false
 	}
 	end := semaStatementEnd(source, pos)

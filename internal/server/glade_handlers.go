@@ -14,6 +14,24 @@ import (
 	"github.com/glade-sh/glade/internal/visualforce"
 )
 
+func (s *Server) inspectOrg() storage.InspectSummary {
+	if s.access == nil {
+		return storage.InspectOrg("", *s.Org)
+	}
+	return storage.InspectOrgCounts("", *s.Org, func(name string, object storage.ObjectState) (int, bool) {
+		if !s.access.Object(name, "isAccessible") {
+			return 0, false
+		}
+		count := 0
+		for _, row := range object.Records {
+			if s.access.Visible(name, row) {
+				count++
+			}
+		}
+		return count, true
+	})
+}
+
 func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []string) {
 	if r.Method == http.MethodPost && len(parts) > 0 && (parts[0] == "fixture" || parts[0] == "reset") && r.Body != nil && r.Body != http.NoBody {
 		controller := http.NewResponseController(w)
@@ -43,8 +61,10 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			return
 		}
 		if resetData || resetPlatform {
+			s.dbGeneration = newGeneration()
 			s.clearBulkIngestJobs()
 			s.clearPreviewState()
+			s.clearQueryPages()
 		}
 		if resetPlatform {
 			s.clearRecentUsers()
@@ -59,7 +79,7 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 	case len(parts) == 1 && (parts[0] == "state" || parts[0] == "inspect") && r.Method == http.MethodGet:
 		writeJSON(w, http.StatusOK, gladeStatePayload{
 			LocalOnly:   true,
-			Summary:     storage.InspectOrg("", *s.Org),
+			Summary:     s.readView(r).inspectOrg(),
 			ResetScopes: resetScopeSupport(),
 		})
 	case len(parts) == 1 && parts[0] == "fixture" && r.Method == http.MethodGet:
@@ -106,14 +126,19 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			}
 			return
 		}
+		if _, stored := s.Store.(*storage.SQLiteStore); stored {
+			next.AdvanceStoredIDSequences()
+		}
 		if err := s.commitOrg(next); err != nil {
 			writeSalesforceError(w, errStoreFailure, err.Error())
 			return
 		}
+		s.dbGeneration = newGeneration()
 		if mode == fixtureLoadModeReplace {
 			s.clearRecentUsers()
 			s.clearBulkIngestJobs()
 			s.clearPreviewState()
+			s.clearQueryPages()
 			revokeServerTokens(s)
 		} else {
 			revokeFixtureUserTokens(s, fixture)
@@ -141,10 +166,57 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 func (s *Server) prepareFixtureLoad(mode fixtureLoadMode, fixture storage.Fixture) (storage.OrgState, error) {
 	next := s.Org.Clone()
 	if mode == fixtureLoadModeReplace {
-		storage.ResetData(&next)
+		storage.ClearAllRecords(&next)
+		storage.RemoveSeededAutomatedProcessUser(&next)
 	}
+	useStoredFixtureIDs(next, fixture)
 	err := storage.ApplyFixture(&next, fixture)
+	if err == nil {
+		for _, block := range fixture.Objects {
+			if strings.EqualFold(block.Name, "User") && len(block.Records) != 0 {
+				storage.RebindAutomatedProcessLogin(&next)
+				break
+			}
+		}
+	}
 	return next, err
+}
+
+// Prefer an exact key, then its stored alternate, then the first spelling in this load.
+// Resolve IDs before ApplyFixture assigns aliases.
+func useStoredFixtureIDs(org storage.OrgState, fixture storage.Fixture) {
+	type identity struct {
+		object string
+		id     storage.ID
+	}
+	seen := make(map[identity]storage.ID)
+	for _, block := range fixture.Objects {
+		name, ok := storage.ResolveObjectName(org, block.Name)
+		if !ok {
+			name = block.Name
+		}
+		table := org.Objects[name]
+		for i, row := range block.Records {
+			if row.ID == "" || storage.ValidateID(row.ID) != nil {
+				continue
+			}
+			if _, exact := table.Records[row.ID]; exact {
+				continue
+			}
+			key := identity{name, storage.IDIdentityKey(row.ID)}
+			id, ok := seen[key]
+			if !ok {
+				id = row.ID
+				if _, stored := table.Records[key.id]; stored {
+					id = key.id
+				} else if len(id) == 15 && table.HasRecordID(id) {
+					id = storage.ID(storage.ID18(string(id)))
+				}
+				seen[key] = id
+			}
+			block.Records[i].ID = id
+		}
+	}
 }
 
 type visualforceSupportComponent struct {
@@ -332,7 +404,7 @@ func applyResetScopes(org *storage.OrgState, scopes []string) (resetData, resetP
 	for _, scope := range scopes {
 		if scope == "all" {
 			storage.ResetData(org)
-			removeAutomatedProcessUsers(org)
+			storage.RemoveSeededAutomatedProcessUser(org)
 			return true, true
 		}
 	}
@@ -350,28 +422,8 @@ func applyResetScopes(org *storage.OrgState, scopes []string) (resetData, resetP
 	if resetPlatform {
 		storage.ResetPlatformData(org)
 	}
-	removeAutomatedProcessUsers(org)
+	storage.RemoveSeededAutomatedProcessUser(org)
 	return resetData, resetPlatform
-}
-
-func removeAutomatedProcessUsers(org *storage.OrgState) {
-	if org == nil {
-		return
-	}
-	users, ok := org.Objects["User"]
-	if !ok || len(users.Records) == 0 {
-		return
-	}
-	for id, record := range users.Records {
-		userType := ""
-		if value, ok := record.Fields["UserType"]; ok && value.Kind == storage.ValueString {
-			userType = value.String
-		}
-		if strings.EqualFold(userType, "AutomatedProcess") {
-			users.DeleteRecord(id)
-		}
-	}
-	org.Objects["User"] = users
 }
 
 type localAPILimit struct {

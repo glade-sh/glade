@@ -1,0 +1,6 @@
+api	class	method	outcome
+50.0 62.0 67.0 68.0	L2ChTest	L2ChAll_201_same	insert: BI200 AI200 BI1 AI1\nupdate: BU200 AU200 BU1 AU1\ndelete: BD201 AD201\nundelete: AN201
+50.0 62.0 67.0 68.0	L2ChTest	L2ChAll_201_untyped	insert: BI200 AI200 BI1 AI1\ndelete: BD200 AD200 BD1 AD1\nundelete: AN201
+50.0 62.0 67.0 68.0	L2ChTest	L2ChAll_401_untyped	insert: BI200 AI200 BI200 AI200 BI1 AI1\ndelete: BD200 AD200 BD200 AD200 BD1 AD1\nundelete: AN401
+50.0 62.0 67.0 68.0	L2ChTest	Account_201_same	insert: BI200 AI200 BI1 AI1\nupdate: BU200 AU200 BU1 AU1\ndelete: BD201 AD201\nundelete: AN201
+50.0 62.0 67.0 68.0	L2ChTest	Account_201_untyped	insert: BI200 AI200 BI1 AI1\ndelete: BD200 AD200 BD1 AD1\nundelete: AN201

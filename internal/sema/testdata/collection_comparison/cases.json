@@ -1,0 +1,20 @@
+{
+  "WriteCompareMapDecimalDouble": "public class WriteCompareMapDecimalDouble { public static Boolean f(Map<Decimal,String> a, Map<Double,String> b) {return a == b;} }\n",
+  "WriteCompareMapIdString": "public class WriteCompareMapIdString { public static Boolean f(Map<Id,String> a, Map<String,String> b) {return a == b;} }\n",
+  "WriteCompareMapIntegerLong": "public class WriteCompareMapIntegerLong { public static Boolean f(Map<Integer,String> a, Map<Long,String> b) {return a == b;} }\n",
+  "WriteCompareMapObjectString": "public class WriteCompareMapObjectString { public static Boolean f(Map<Object,String> a, Map<String,String> b) {return a == b;} }\n",
+  "WriteCompareMapRecord": "public class WriteCompareMapRecord { public static Boolean f(Map<Account,String> a, Map<SObject,String> b) {return a == b;} }\n",
+  "WriteCompareMapSObject": "public class WriteCompareMapSObject { public static Boolean f(Map<SObject,String> a, Map<Account,String> b) {return a == b;} }\n",
+  "WriteCompareMapSame": "public class WriteCompareMapSame { public static Boolean f(Map<String,String> a, Map<String,String> b) {return a == b;} }\n",
+  "WriteCompareMapStringId": "public class WriteCompareMapStringId { public static Boolean f(Map<String,String> a, Map<Id,String> b) {return a == b;} }\n",
+  "WriteCompareMapStringObject": "public class WriteCompareMapStringObject { public static Boolean f(Map<String,String> a, Map<Object,String> b) {return a == b;} }\n",
+  "WriteCompareSetDecimalDouble": "public class WriteCompareSetDecimalDouble { public static Boolean f(Set<Decimal> a, Set<Double> b) {return a == b;} }\n",
+  "WriteCompareSetIdString": "public class WriteCompareSetIdString { public static Boolean f(Set<Id> a, Set<String> b) {return a == b;} }\n",
+  "WriteCompareSetIntegerLong": "public class WriteCompareSetIntegerLong { public static Boolean f(Set<Integer> a, Set<Long> b) {return a == b;} }\n",
+  "WriteCompareSetObjectString": "public class WriteCompareSetObjectString { public static Boolean f(Set<Object> a, Set<String> b) {return a == b;} }\n",
+  "WriteCompareSetRecord": "public class WriteCompareSetRecord { public static Boolean f(Set<Account> a, Set<SObject> b) {return a == b;} }\n",
+  "WriteCompareSetSObject": "public class WriteCompareSetSObject { public static Boolean f(Set<SObject> a, Set<Account> b) {return a == b;} }\n",
+  "WriteCompareSetSame": "public class WriteCompareSetSame { public static Boolean f(Set<String> a, Set<String> b) {return a == b;} }\n",
+  "WriteCompareSetStringId": "public class WriteCompareSetStringId { public static Boolean f(Set<String> a, Set<Id> b) {return a == b;} }\n",
+  "WriteCompareSetStringObject": "public class WriteCompareSetStringObject { public static Boolean f(Set<String> a, Set<Object> b) {return a == b;} }\n"
+}

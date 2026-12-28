@@ -1,0 +1,1 @@
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"><label>Write Task</label><userPermissions><enabled>true</enabled><name>EditTask</name></userPermissions></PermissionSet>

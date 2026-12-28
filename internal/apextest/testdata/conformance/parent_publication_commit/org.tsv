@@ -1,0 +1,241 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	run
+cbabort	50.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  uuid unavailable System.SObjectException end=4/6/0/0/0/0/0/0/0 immediate=0 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	50.0	50.0	n/a	one
+cbabort	50.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  uuid unavailable System.SObjectException end=4/6/0/0/0/0/0/0/0 immediate=0 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	50.0	50.0	n/a	two
+cbabort	62.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	62.0	62.0	n/a	one
+cbabort	62.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	62.0	62.0	n/a	two
+cbabort	67.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	67.0	67.0	n/a	one
+cbabort	67.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	67.0	67.0	n/a	two
+cbabort	68.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	68.0	68.0	n/a	one
+cbabort	68.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	68.0	68.0	n/a	two
+cbabortAgain	50.0	rest	n/a	true	HTTP 200\nobserved	50.0	50.0	n/a	one
+cbabortAgain	50.0	rest	n/a	true	HTTP 200\nobserved	50.0	50.0	n/a	two
+cbabortAgain	62.0	rest	n/a	true	HTTP 200\nobserved Fv62.0cbabortparent1 okFv62.0cbabortparent1	62.0	62.0	n/a	one
+cbabortAgain	62.0	rest	n/a	true	HTTP 200\nobserved Fv62.0cbabortparent1 okFv62.0cbabortparent1	62.0	62.0	n/a	two
+cbabortAgain	67.0	rest	n/a	true	HTTP 200\nobserved Fv67.0cbabortparent1 okFv67.0cbabortparent1	67.0	67.0	n/a	one
+cbabortAgain	67.0	rest	n/a	true	HTTP 200\nobserved Fv67.0cbabortparent1 okFv67.0cbabortparent1	67.0	67.0	n/a	two
+cbabortAgain	68.0	rest	n/a	true	HTTP 200\nobserved Fv68.0cbabortparent1 okFv68.0cbabortparent1	68.0	68.0	n/a	one
+cbabortAgain	68.0	rest	n/a	true	HTTP 200\nobserved Fv68.0cbabortparent1 okFv68.0cbabortparent1	68.0	68.0	n/a	two
+cbabortRead	50.0	rest	n/a	true	HTTP 200\nobserved	50.0	50.0	n/a	one
+cbabortRead	50.0	rest	n/a	true	HTTP 200\nobserved	50.0	50.0	n/a	two
+cbabortRead	62.0	rest	n/a	true	HTTP 200\nobserved Fv62.0cbabortparent1 okFv62.0cbabortparent1	62.0	62.0	n/a	one
+cbabortRead	62.0	rest	n/a	true	HTTP 200\nobserved Fv62.0cbabortparent1 okFv62.0cbabortparent1	62.0	62.0	n/a	two
+cbabortRead	67.0	rest	n/a	true	HTTP 200\nobserved Fv67.0cbabortparent1 okFv67.0cbabortparent1	67.0	67.0	n/a	one
+cbabortRead	67.0	rest	n/a	true	HTTP 200\nobserved Fv67.0cbabortparent1 okFv67.0cbabortparent1	67.0	67.0	n/a	two
+cbabortRead	68.0	rest	n/a	true	HTTP 200\nobserved Fv68.0cbabortparent1 okFv68.0cbabortparent1	68.0	68.0	n/a	one
+cbabortRead	68.0	rest	n/a	true	HTTP 200\nobserved Fv68.0cbabortparent1 okFv68.0cbabortparent1	68.0	68.0	n/a	two
+cbatomic	50.0	rest	n/a	true	HTTP 200\n uuid unavailable System.SObjectException end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	50.0	50.0	n/a	one
+cbatomic	50.0	rest	n/a	true	HTTP 200\n uuid unavailable System.SObjectException end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	50.0	50.0	n/a	two
+cbatomic	62.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	62.0	62.0	n/a	one
+cbatomic	62.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	62.0	62.0	n/a	two
+cbatomic	67.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	67.0	67.0	n/a	one
+cbatomic	67.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	67.0	67.0	n/a	two
+cbatomic	68.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	68.0	68.0	n/a	one
+cbatomic	68.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	68.0	68.0	n/a	two
+cbatomicAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Lv50.0cbatomicprior	50.0	50.0	n/a	one
+cbatomicAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Lv50.0cbatomicprior	50.0	50.0	n/a	two
+cbatomicAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv62.0cbatomicparent1 Fv62.0cbatomicparent1 Lv62.0cbatomicprior okFv62.0cbatomicparent1	62.0	62.0	n/a	one
+cbatomicAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv62.0cbatomicparent1 Fv62.0cbatomicparent1 Lv62.0cbatomicprior okFv62.0cbatomicparent1	62.0	62.0	n/a	two
+cbatomicAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv67.0cbatomicparent1 Fv67.0cbatomicparent1 Lv67.0cbatomicprior okFv67.0cbatomicparent1	67.0	67.0	n/a	one
+cbatomicAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv67.0cbatomicparent1 Fv67.0cbatomicparent1 Lv67.0cbatomicprior okFv67.0cbatomicparent1	67.0	67.0	n/a	two
+cbatomicAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv68.0cbatomicparent1 Fv68.0cbatomicparent1 Lv68.0cbatomicprior okFv68.0cbatomicparent1	68.0	68.0	n/a	one
+cbatomicAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv68.0cbatomicparent1 Fv68.0cbatomicparent1 Lv68.0cbatomicprior okFv68.0cbatomicparent1	68.0	68.0	n/a	two
+cbatomicRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=2	50.0	50.0	n/a	one
+cbatomicRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Lv50.0cbatomicprior	50.0	50.0	n/a	two
+cbatomicRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv62.0cbatomicparent1 Fv62.0cbatomicparent1 Lv62.0cbatomicprior okFv62.0cbatomicparent1	62.0	62.0	n/a	one
+cbatomicRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv62.0cbatomicparent1 Fv62.0cbatomicparent1 Lv62.0cbatomicprior okFv62.0cbatomicparent1	62.0	62.0	n/a	two
+cbatomicRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv67.0cbatomicparent1 Fv67.0cbatomicparent1 Lv67.0cbatomicprior okFv67.0cbatomicparent1	67.0	67.0	n/a	one
+cbatomicRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv67.0cbatomicparent1 Fv67.0cbatomicparent1 Lv67.0cbatomicprior okFv67.0cbatomicparent1	67.0	67.0	n/a	two
+cbatomicRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv68.0cbatomicparent1 Fv68.0cbatomicparent1 Lv68.0cbatomicprior okFv68.0cbatomicparent1	68.0	68.0	n/a	one
+cbatomicRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv68.0cbatomicparent1 Fv68.0cbatomicparent1 Lv68.0cbatomicprior okFv68.0cbatomicparent1	68.0	68.0	n/a	two
+cbclean	50.0	rest	n/a	true	HTTP 200\n uuid unavailable System.SObjectException end=4/6/0/0/0/0/0/0/0 immediate=0 ++ sum=5	50.0	50.0	n/a	one
+cbclean	50.0	rest	n/a	true	HTTP 200\n uuid unavailable System.SObjectException end=4/6/0/0/0/0/0/0/0 immediate=0 ++ sum=5	50.0	50.0	n/a	two
+cbclean	62.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5	62.0	62.0	n/a	one
+cbclean	62.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5	62.0	62.0	n/a	two
+cbclean	67.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5	67.0	67.0	n/a	one
+cbclean	67.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5	67.0	67.0	n/a	two
+cbclean	68.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5	68.0	68.0	n/a	one
+cbclean	68.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 ++ sum=5	68.0	68.0	n/a	two
+cbcleanAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=5 Lv50.0cbcleanprior	50.0	50.0	n/a	one
+cbcleanAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=5 Lv50.0cbcleanprior	50.0	50.0	n/a	two
+cbcleanAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv62.0cbcleanparent1 Lv62.0cbcleanparent1 Lv62.0cbcleanprior okFv62.0cbcleanparent1 okLv62.0cbcleanparent1	62.0	62.0	n/a	one
+cbcleanAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv62.0cbcleanparent1 Lv62.0cbcleanparent1 Lv62.0cbcleanprior okFv62.0cbcleanparent1 okLv62.0cbcleanparent1	62.0	62.0	n/a	two
+cbcleanAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv67.0cbcleanparent1 Lv67.0cbcleanparent1 Lv67.0cbcleanprior okFv67.0cbcleanparent1 okLv67.0cbcleanparent1	67.0	67.0	n/a	one
+cbcleanAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv67.0cbcleanparent1 Lv67.0cbcleanparent1 Lv67.0cbcleanprior okFv67.0cbcleanparent1 okLv67.0cbcleanparent1	67.0	67.0	n/a	two
+cbcleanAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv68.0cbcleanparent1 Lv68.0cbcleanparent1 Lv68.0cbcleanprior okFv68.0cbcleanparent1 okLv68.0cbcleanparent1	68.0	68.0	n/a	one
+cbcleanAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv68.0cbcleanparent1 Lv68.0cbcleanparent1 Lv68.0cbcleanprior okFv68.0cbcleanparent1 okLv68.0cbcleanparent1	68.0	68.0	n/a	two
+cbcleanRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=5	50.0	50.0	n/a	one
+cbcleanRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=5 Lv50.0cbcleanprior	50.0	50.0	n/a	two
+cbcleanRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv62.0cbcleanparent1 Lv62.0cbcleanparent1 Lv62.0cbcleanprior okFv62.0cbcleanparent1 okLv62.0cbcleanparent1	62.0	62.0	n/a	one
+cbcleanRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv62.0cbcleanparent1 Lv62.0cbcleanparent1 Lv62.0cbcleanprior okFv62.0cbcleanparent1 okLv62.0cbcleanparent1	62.0	62.0	n/a	two
+cbcleanRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv67.0cbcleanparent1 Lv67.0cbcleanparent1 Lv67.0cbcleanprior okFv67.0cbcleanparent1 okLv67.0cbcleanparent1	67.0	67.0	n/a	one
+cbcleanRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv67.0cbcleanparent1 Lv67.0cbcleanparent1 Lv67.0cbcleanprior okFv67.0cbcleanparent1 okLv67.0cbcleanparent1	67.0	67.0	n/a	two
+cbcleanRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv68.0cbcleanparent1 Lv68.0cbcleanparent1 Lv68.0cbcleanprior okFv68.0cbcleanparent1 okLv68.0cbcleanparent1	68.0	68.0	n/a	one
+cbcleanRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv68.0cbcleanparent1 Lv68.0cbcleanparent1 Lv68.0cbcleanprior okFv68.0cbcleanparent1 okLv68.0cbcleanparent1	68.0	68.0	n/a	two
+cbpartial	50.0	rest	n/a	true	HTTP 200\n uuid unavailable System.SObjectException uuid unavailable System.SObjectException end=4/6/0/0/0/0/0/0/0 immediate=0 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	50.0	50.0	n/a	one
+cbpartial	50.0	rest	n/a	true	HTTP 200\n uuid unavailable System.SObjectException uuid unavailable System.SObjectException end=4/6/0/0/0/0/0/0/0 immediate=0 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	50.0	50.0	n/a	two
+cbpartial	62.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid3> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid4> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	62.0	62.0	n/a	one
+cbpartial	62.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid3> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid4> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	62.0	62.0	n/a	two
+cbpartial	67.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid3> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid4> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	67.0	67.0	n/a	one
+cbpartial	67.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid3> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid4> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	67.0	67.0	n/a	two
+cbpartial	68.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid3> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid4> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	68.0	68.0	n/a	one
+cbpartial	68.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid3> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid4> ()] end=6/8/0/0/0/0/0/0/0 immediate=0 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	68.0	68.0	n/a	two
+cbpartialAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=3 Lv50.0cbpartialprior	50.0	50.0	n/a	one
+cbpartialAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=3 Lv50.0cbpartialprior	50.0	50.0	n/a	two
+cbpartialAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv62.0cbpartialparent1 Fv62.0cbpartialparent1 Fv62.0cbpartialparent2 Lv62.0cbpartialparent2 Lv62.0cbpartialprior okFv62.0cbpartialparent1 okFv62.0cbpartialparent2 okLv62.0cbpartialparent2	62.0	62.0	n/a	one
+cbpartialAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv62.0cbpartialparent1 Fv62.0cbpartialparent1 Fv62.0cbpartialparent2 Lv62.0cbpartialparent2 Lv62.0cbpartialprior okFv62.0cbpartialparent1 okFv62.0cbpartialparent2 okLv62.0cbpartialparent2	62.0	62.0	n/a	two
+cbpartialAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv67.0cbpartialparent1 Fv67.0cbpartialparent1 Fv67.0cbpartialparent2 Lv67.0cbpartialparent2 Lv67.0cbpartialprior okFv67.0cbpartialparent1 okFv67.0cbpartialparent2 okLv67.0cbpartialparent2	67.0	67.0	n/a	one
+cbpartialAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv67.0cbpartialparent1 Fv67.0cbpartialparent1 Fv67.0cbpartialparent2 Lv67.0cbpartialparent2 Lv67.0cbpartialprior okFv67.0cbpartialparent1 okFv67.0cbpartialparent2 okLv67.0cbpartialparent2	67.0	67.0	n/a	two
+cbpartialAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv68.0cbpartialparent1 Fv68.0cbpartialparent1 Fv68.0cbpartialparent2 Lv68.0cbpartialparent2 Lv68.0cbpartialprior okFv68.0cbpartialparent1 okFv68.0cbpartialparent2 okLv68.0cbpartialparent2	68.0	68.0	n/a	one
+cbpartialAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv68.0cbpartialparent1 Fv68.0cbpartialparent1 Fv68.0cbpartialparent2 Lv68.0cbpartialparent2 Lv68.0cbpartialprior okFv68.0cbpartialparent1 okFv68.0cbpartialparent2 okLv68.0cbpartialparent2	68.0	68.0	n/a	two
+cbpartialRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=3 Lv50.0cbpartialprior	50.0	50.0	n/a	one
+cbpartialRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=3 Lv50.0cbpartialprior	50.0	50.0	n/a	two
+cbpartialRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv62.0cbpartialparent1 Fv62.0cbpartialparent1 Fv62.0cbpartialparent2 Lv62.0cbpartialparent2 Lv62.0cbpartialprior okFv62.0cbpartialparent1 okFv62.0cbpartialparent2 okLv62.0cbpartialparent2	62.0	62.0	n/a	one
+cbpartialRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv62.0cbpartialparent1 Fv62.0cbpartialparent1 Fv62.0cbpartialparent2 Lv62.0cbpartialparent2 Lv62.0cbpartialprior okFv62.0cbpartialparent1 okFv62.0cbpartialparent2 okLv62.0cbpartialparent2	62.0	62.0	n/a	two
+cbpartialRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv67.0cbpartialparent1 Fv67.0cbpartialparent1 Fv67.0cbpartialparent2 Lv67.0cbpartialparent2 Lv67.0cbpartialprior okFv67.0cbpartialparent1 okFv67.0cbpartialparent2 okLv67.0cbpartialparent2	67.0	67.0	n/a	one
+cbpartialRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv67.0cbpartialparent1 Fv67.0cbpartialparent1 Fv67.0cbpartialparent2 Lv67.0cbpartialparent2 Lv67.0cbpartialprior okFv67.0cbpartialparent1 okFv67.0cbpartialparent2 okLv67.0cbpartialparent2	67.0	67.0	n/a	two
+cbpartialRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv68.0cbpartialparent1 Fv68.0cbpartialparent1 Fv68.0cbpartialparent2 Lv68.0cbpartialparent2 Lv68.0cbpartialprior okFv68.0cbpartialparent1 okFv68.0cbpartialparent2 okLv68.0cbpartialparent2	68.0	68.0	n/a	one
+cbpartialRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=3 failedLv68.0cbpartialparent1 Fv68.0cbpartialparent1 Fv68.0cbpartialparent2 Lv68.0cbpartialparent2 Lv68.0cbpartialprior okFv68.0cbpartialparent1 okFv68.0cbpartialparent2 okLv68.0cbpartialparent2	68.0	68.0	n/a	two
+cbrollback	50.0	rest	n/a	true	HTTP 200\n uuid unavailable System.SObjectException end=6/6/0/0/0/0/0/0/0 immediate=0 ++ sum=2	50.0	50.0	n/a	one
+cbrollback	50.0	rest	n/a	true	HTTP 200\n uuid unavailable System.SObjectException end=6/6/0/0/0/0/0/0/0 immediate=0 ++ sum=2	50.0	50.0	n/a	two
+cbrollback	62.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=8/8/0/0/0/0/0/0/0 immediate=0 ++ sum=2	62.0	62.0	n/a	one
+cbrollback	62.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=8/8/0/0/0/0/0/0/0 immediate=0 ++ sum=2	62.0	62.0	n/a	two
+cbrollback	67.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=8/8/0/0/0/0/0/0/0 immediate=0 ++ sum=2	67.0	67.0	n/a	one
+cbrollback	67.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=8/8/0/0/0/0/0/0/0 immediate=0 ++ sum=2	67.0	67.0	n/a	two
+cbrollback	68.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=8/8/0/0/0/0/0/0/0 immediate=0 ++ sum=2	68.0	68.0	n/a	one
+cbrollback	68.0	rest	n/a	true	HTTP 200\n labels2 true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid1> ()] true[OPERATION_WITH_CALLBACK_ENQUEUED <uuid2> ()] end=8/8/0/0/0/0/0/0/0 immediate=0 ++ sum=2	68.0	68.0	n/a	two
+cbrollbackAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Lv50.0cbrollbackprior	50.0	50.0	n/a	one
+cbrollbackAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Lv50.0cbrollbackprior	50.0	50.0	n/a	two
+cbrollbackAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv62.0cbrollbackparent1 Fv62.0cbrollbackparent1 Lv62.0cbrollbackprior okFv62.0cbrollbackparent1	62.0	62.0	n/a	one
+cbrollbackAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv62.0cbrollbackparent1 Fv62.0cbrollbackparent1 Lv62.0cbrollbackprior okFv62.0cbrollbackparent1	62.0	62.0	n/a	two
+cbrollbackAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv67.0cbrollbackparent1 Fv67.0cbrollbackparent1 Lv67.0cbrollbackprior okFv67.0cbrollbackparent1	67.0	67.0	n/a	one
+cbrollbackAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv67.0cbrollbackparent1 Fv67.0cbrollbackparent1 Lv67.0cbrollbackprior okFv67.0cbrollbackparent1	67.0	67.0	n/a	two
+cbrollbackAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv68.0cbrollbackparent1 Fv68.0cbrollbackparent1 Lv68.0cbrollbackprior okFv68.0cbrollbackparent1	68.0	68.0	n/a	one
+cbrollbackAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv68.0cbrollbackparent1 Fv68.0cbrollbackparent1 Lv68.0cbrollbackprior okFv68.0cbrollbackparent1	68.0	68.0	n/a	two
+cbrollbackRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Lv50.0cbrollbackprior	50.0	50.0	n/a	one
+cbrollbackRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Lv50.0cbrollbackprior	50.0	50.0	n/a	two
+cbrollbackRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv62.0cbrollbackparent1 Fv62.0cbrollbackparent1 Lv62.0cbrollbackprior okFv62.0cbrollbackparent1	62.0	62.0	n/a	one
+cbrollbackRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv62.0cbrollbackparent1 Fv62.0cbrollbackparent1 Lv62.0cbrollbackprior okFv62.0cbrollbackparent1	62.0	62.0	n/a	two
+cbrollbackRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv67.0cbrollbackparent1 Fv67.0cbrollbackparent1 Lv67.0cbrollbackprior okFv67.0cbrollbackparent1	67.0	67.0	n/a	one
+cbrollbackRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv67.0cbrollbackparent1 Fv67.0cbrollbackparent1 Lv67.0cbrollbackprior okFv67.0cbrollbackparent1	67.0	67.0	n/a	two
+cbrollbackRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv68.0cbrollbackparent1 Fv68.0cbrollbackparent1 Lv68.0cbrollbackprior okFv68.0cbrollbackparent1	68.0	68.0	n/a	one
+cbrollbackRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 failedLv68.0cbrollbackparent1 Fv68.0cbrollbackparent1 Lv68.0cbrollbackprior okFv68.0cbrollbackparent1	68.0	68.0	n/a	two
+plainabort	50.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  Fv50.0plainabortparent1=true Lv50.0plainabortparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	50.0	50.0	n/a	one
+plainabort	50.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  Fv50.0plainabortparent1=true Lv50.0plainabortparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	50.0	50.0	n/a	two
+plainabort	62.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  Fv62.0plainabortparent1=true Lv62.0plainabortparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	62.0	62.0	n/a	one
+plainabort	62.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  Fv62.0plainabortparent1=true Lv62.0plainabortparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	62.0	62.0	n/a	two
+plainabort	67.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  Fv67.0plainabortparent1=true Lv67.0plainabortparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	67.0	67.0	n/a	one
+plainabort	67.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  Fv67.0plainabortparent1=true Lv67.0plainabortparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	67.0	67.0	n/a	two
+plainabort	68.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  Fv68.0plainabortparent1=true Lv68.0plainabortparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	68.0	68.0	n/a	one
+plainabort	68.0	rest	n/a	false	HTTP 500\n[{"errorCode":"APEX_ERROR","message":"System.AssertException: Assertion Failed: aborted  Fv68.0plainabortparent1=true Lv68.0plainabortparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5\n\nClass.PostSignal.publishRows: line 13, column 1"}]	68.0	68.0	n/a	two
+plainabortAgain	50.0	rest	n/a	true	HTTP 200\nobserved Fv50.0plainabortparent1	50.0	50.0	n/a	one
+plainabortAgain	50.0	rest	n/a	true	HTTP 200\nobserved Fv50.0plainabortparent1	50.0	50.0	n/a	two
+plainabortAgain	62.0	rest	n/a	true	HTTP 200\nobserved Fv62.0plainabortparent1	62.0	62.0	n/a	one
+plainabortAgain	62.0	rest	n/a	true	HTTP 200\nobserved Fv62.0plainabortparent1	62.0	62.0	n/a	two
+plainabortAgain	67.0	rest	n/a	true	HTTP 200\nobserved Fv67.0plainabortparent1	67.0	67.0	n/a	one
+plainabortAgain	67.0	rest	n/a	true	HTTP 200\nobserved Fv67.0plainabortparent1	67.0	67.0	n/a	two
+plainabortAgain	68.0	rest	n/a	true	HTTP 200\nobserved Fv68.0plainabortparent1	68.0	68.0	n/a	one
+plainabortAgain	68.0	rest	n/a	true	HTTP 200\nobserved Fv68.0plainabortparent1	68.0	68.0	n/a	two
+plainabortRead	50.0	rest	n/a	true	HTTP 200\nobserved Fv50.0plainabortparent1	50.0	50.0	n/a	one
+plainabortRead	50.0	rest	n/a	true	HTTP 200\nobserved Fv50.0plainabortparent1	50.0	50.0	n/a	two
+plainabortRead	62.0	rest	n/a	true	HTTP 200\nobserved Fv62.0plainabortparent1	62.0	62.0	n/a	one
+plainabortRead	62.0	rest	n/a	true	HTTP 200\nobserved Fv62.0plainabortparent1	62.0	62.0	n/a	two
+plainabortRead	67.0	rest	n/a	true	HTTP 200\nobserved Fv67.0plainabortparent1	67.0	67.0	n/a	one
+plainabortRead	67.0	rest	n/a	true	HTTP 200\nobserved Fv67.0plainabortparent1	67.0	67.0	n/a	two
+plainabortRead	68.0	rest	n/a	true	HTTP 200\nobserved Fv68.0plainabortparent1	68.0	68.0	n/a	one
+plainabortRead	68.0	rest	n/a	true	HTTP 200\nobserved Fv68.0plainabortparent1	68.0	68.0	n/a	two
+plainatomic	50.0	rest	n/a	true	HTTP 200\n Fv50.0plainatomicparent1=true Lv50.0plainatomicparent1=true@1/5/7/0/0/0/0/0/0/0 end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	50.0	50.0	n/a	one
+plainatomic	50.0	rest	n/a	true	HTTP 200\n Fv50.0plainatomicparent1=true Lv50.0plainatomicparent1=true@1/5/7/0/0/0/0/0/0/0 end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	50.0	50.0	n/a	two
+plainatomic	62.0	rest	n/a	true	HTTP 200\n Fv62.0plainatomicparent1=true Lv62.0plainatomicparent1=true@1/5/7/0/0/0/0/0/0/0 end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	62.0	62.0	n/a	one
+plainatomic	62.0	rest	n/a	true	HTTP 200\n Fv62.0plainatomicparent1=true Lv62.0plainatomicparent1=true@1/5/7/0/0/0/0/0/0/0 end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	62.0	62.0	n/a	two
+plainatomic	67.0	rest	n/a	true	HTTP 200\n Fv67.0plainatomicparent1=true Lv67.0plainatomicparent1=true@1/5/7/0/0/0/0/0/0/0 end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	67.0	67.0	n/a	one
+plainatomic	67.0	rest	n/a	true	HTTP 200\n Fv67.0plainatomicparent1=true Lv67.0plainatomicparent1=true@1/5/7/0/0/0/0/0/0/0 end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	67.0	67.0	n/a	two
+plainatomic	68.0	rest	n/a	true	HTTP 200\n Fv68.0plainatomicparent1=true Lv68.0plainatomicparent1=true@1/5/7/0/0/0/0/0/0/0 end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	68.0	68.0	n/a	one
+plainatomic	68.0	rest	n/a	true	HTTP 200\n Fv68.0plainatomicparent1=true Lv68.0plainatomicparent1=true@1/5/7/0/0/0/0/0/0/0 end=4/6/0/0/0/0/0/0/0 immediate=0 [1 FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=2	68.0	68.0	n/a	two
+plainatomicAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv50.0plainatomicparent1 Lv50.0plainatomicprior	50.0	50.0	n/a	one
+plainatomicAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv50.0plainatomicparent1 Lv50.0plainatomicprior	50.0	50.0	n/a	two
+plainatomicAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv62.0plainatomicparent1 Lv62.0plainatomicprior	62.0	62.0	n/a	one
+plainatomicAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv62.0plainatomicparent1 Lv62.0plainatomicprior	62.0	62.0	n/a	two
+plainatomicAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv67.0plainatomicparent1 Lv67.0plainatomicprior	67.0	67.0	n/a	one
+plainatomicAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv67.0plainatomicparent1 Lv67.0plainatomicprior	67.0	67.0	n/a	two
+plainatomicAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv68.0plainatomicparent1 Lv68.0plainatomicprior	68.0	68.0	n/a	one
+plainatomicAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv68.0plainatomicparent1 Lv68.0plainatomicprior	68.0	68.0	n/a	two
+plainatomicRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv50.0plainatomicparent1	50.0	50.0	n/a	one
+plainatomicRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv50.0plainatomicparent1 Lv50.0plainatomicprior	50.0	50.0	n/a	two
+plainatomicRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv62.0plainatomicparent1 Lv62.0plainatomicprior	62.0	62.0	n/a	one
+plainatomicRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv62.0plainatomicparent1 Lv62.0plainatomicprior	62.0	62.0	n/a	two
+plainatomicRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv67.0plainatomicparent1 Lv67.0plainatomicprior	67.0	67.0	n/a	one
+plainatomicRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv67.0plainatomicparent1 Lv67.0plainatomicprior	67.0	67.0	n/a	two
+plainatomicRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv68.0plainatomicparent1 Lv68.0plainatomicprior	68.0	68.0	n/a	one
+plainatomicRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv68.0plainatomicparent1 Lv68.0plainatomicprior	68.0	68.0	n/a	two
+plainclean	50.0	rest	n/a	true	HTTP 200\n Fv50.0plaincleanparent1=true Lv50.0plaincleanparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5	50.0	50.0	n/a	one
+plainclean	50.0	rest	n/a	true	HTTP 200\n Fv50.0plaincleanparent1=true Lv50.0plaincleanparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5	50.0	50.0	n/a	two
+plainclean	62.0	rest	n/a	true	HTTP 200\n Fv62.0plaincleanparent1=true Lv62.0plaincleanparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5	62.0	62.0	n/a	one
+plainclean	62.0	rest	n/a	true	HTTP 200\n Fv62.0plaincleanparent1=true Lv62.0plaincleanparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5	62.0	62.0	n/a	two
+plainclean	67.0	rest	n/a	true	HTTP 200\n Fv67.0plaincleanparent1=true Lv67.0plaincleanparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5	67.0	67.0	n/a	one
+plainclean	67.0	rest	n/a	true	HTTP 200\n Fv67.0plaincleanparent1=true Lv67.0plaincleanparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5	67.0	67.0	n/a	two
+plainclean	68.0	rest	n/a	true	HTTP 200\n Fv68.0plaincleanparent1=true Lv68.0plaincleanparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5	68.0	68.0	n/a	one
+plainclean	68.0	rest	n/a	true	HTTP 200\n Fv68.0plaincleanparent1=true Lv68.0plaincleanparent1=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 ++ sum=5	68.0	68.0	n/a	two
+plaincleanAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv50.0plaincleanparent1 Lv50.0plaincleanparent1 Lv50.0plaincleanprior	50.0	50.0	n/a	one
+plaincleanAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv50.0plaincleanparent1 Lv50.0plaincleanparent1 Lv50.0plaincleanprior	50.0	50.0	n/a	two
+plaincleanAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv62.0plaincleanparent1 Lv62.0plaincleanparent1 Lv62.0plaincleanprior	62.0	62.0	n/a	one
+plaincleanAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv62.0plaincleanparent1 Lv62.0plaincleanparent1 Lv62.0plaincleanprior	62.0	62.0	n/a	two
+plaincleanAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv67.0plaincleanparent1 Lv67.0plaincleanparent1 Lv67.0plaincleanprior	67.0	67.0	n/a	one
+plaincleanAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv67.0plaincleanparent1 Lv67.0plaincleanparent1 Lv67.0plaincleanprior	67.0	67.0	n/a	two
+plaincleanAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv68.0plaincleanparent1 Lv68.0plaincleanparent1 Lv68.0plaincleanprior	68.0	68.0	n/a	one
+plaincleanAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv68.0plaincleanparent1 Lv68.0plaincleanparent1 Lv68.0plaincleanprior	68.0	68.0	n/a	two
+plaincleanRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv50.0plaincleanparent1	50.0	50.0	n/a	one
+plaincleanRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv50.0plaincleanparent1 Lv50.0plaincleanparent1 Lv50.0plaincleanprior	50.0	50.0	n/a	two
+plaincleanRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv62.0plaincleanparent1 Lv62.0plaincleanparent1 Lv62.0plaincleanprior	62.0	62.0	n/a	one
+plaincleanRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv62.0plaincleanparent1 Lv62.0plaincleanparent1 Lv62.0plaincleanprior	62.0	62.0	n/a	two
+plaincleanRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv67.0plaincleanparent1 Lv67.0plaincleanparent1 Lv67.0plaincleanprior	67.0	67.0	n/a	one
+plaincleanRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv67.0plaincleanparent1 Lv67.0plaincleanparent1 Lv67.0plaincleanprior	67.0	67.0	n/a	two
+plaincleanRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv68.0plaincleanparent1 Lv68.0plaincleanparent1 Lv68.0plaincleanprior	68.0	68.0	n/a	one
+plaincleanRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=5 Fv68.0plaincleanparent1 Lv68.0plaincleanparent1 Lv68.0plaincleanprior	68.0	68.0	n/a	two
+plainpartial	50.0	rest	n/a	true	HTTP 200\n Fv50.0plainpartialparent1=true Lv50.0plainpartialparent1=true@1/5/7/0/0/0/0/0/0/0 Fv50.0plainpartialparent2=true Lv50.0plainpartialparent2=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	50.0	50.0	n/a	one
+plainpartial	50.0	rest	n/a	true	HTTP 200\n Fv50.0plainpartialparent1=true Lv50.0plainpartialparent1=true@1/5/7/0/0/0/0/0/0/0 Fv50.0plainpartialparent2=true Lv50.0plainpartialparent2=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	50.0	50.0	n/a	two
+plainpartial	62.0	rest	n/a	true	HTTP 200\n Fv62.0plainpartialparent1=true Lv62.0plainpartialparent1=true@1/5/7/0/0/0/0/0/0/0 Fv62.0plainpartialparent2=true Lv62.0plainpartialparent2=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	62.0	62.0	n/a	one
+plainpartial	62.0	rest	n/a	true	HTTP 200\n Fv62.0plainpartialparent1=true Lv62.0plainpartialparent1=true@1/5/7/0/0/0/0/0/0/0 Fv62.0plainpartialparent2=true Lv62.0plainpartialparent2=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	62.0	62.0	n/a	two
+plainpartial	67.0	rest	n/a	true	HTTP 200\n Fv67.0plainpartialparent1=true Lv67.0plainpartialparent1=true@1/5/7/0/0/0/0/0/0/0 Fv67.0plainpartialparent2=true Lv67.0plainpartialparent2=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	67.0	67.0	n/a	one
+plainpartial	67.0	rest	n/a	true	HTTP 200\n Fv67.0plainpartialparent1=true Lv67.0plainpartialparent1=true@1/5/7/0/0/0/0/0/0/0 Fv67.0plainpartialparent2=true Lv67.0plainpartialparent2=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	67.0	67.0	n/a	two
+plainpartial	68.0	rest	n/a	true	HTTP 200\n Fv68.0plainpartialparent1=true Lv68.0plainpartialparent1=true@1/5/7/0/0/0/0/0/0/0 Fv68.0plainpartialparent2=true Lv68.0plainpartialparent2=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	68.0	68.0	n/a	one
+plainpartial	68.0	rest	n/a	true	HTTP 200\n Fv68.0plainpartialparent1=true Lv68.0plainpartialparent1=true@1/5/7/0/0/0/0/0/0/0 Fv68.0plainpartialparent2=true Lv68.0plainpartialparent2=true@1/5/7/0/0/0/0/0/0/0 end=5/7/0/0/0/0/0/0/0 immediate=1 +[FIELD_CUSTOM_VALIDATION_EXCEPTION validation refused ()] sum=3	68.0	68.0	n/a	two
+plainpartialAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv50.0plainpartialparent1 Fv50.0plainpartialparent2 Lv50.0plainpartialparent2 Lv50.0plainpartialprior	50.0	50.0	n/a	one
+plainpartialAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv50.0plainpartialparent1 Fv50.0plainpartialparent2 Lv50.0plainpartialparent2 Lv50.0plainpartialprior	50.0	50.0	n/a	two
+plainpartialAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv62.0plainpartialparent1 Fv62.0plainpartialparent2 Lv62.0plainpartialparent2 Lv62.0plainpartialprior	62.0	62.0	n/a	one
+plainpartialAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv62.0plainpartialparent1 Fv62.0plainpartialparent2 Lv62.0plainpartialparent2 Lv62.0plainpartialprior	62.0	62.0	n/a	two
+plainpartialAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv67.0plainpartialparent1 Fv67.0plainpartialparent2 Lv67.0plainpartialparent2 Lv67.0plainpartialprior	67.0	67.0	n/a	one
+plainpartialAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv67.0plainpartialparent1 Fv67.0plainpartialparent2 Lv67.0plainpartialparent2 Lv67.0plainpartialprior	67.0	67.0	n/a	two
+plainpartialAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv68.0plainpartialparent1 Fv68.0plainpartialparent2 Lv68.0plainpartialparent2 Lv68.0plainpartialprior	68.0	68.0	n/a	one
+plainpartialAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv68.0plainpartialparent1 Fv68.0plainpartialparent2 Lv68.0plainpartialparent2 Lv68.0plainpartialprior	68.0	68.0	n/a	two
+plainpartialRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv50.0plainpartialparent1 Fv50.0plainpartialparent2	50.0	50.0	n/a	one
+plainpartialRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv50.0plainpartialparent1 Fv50.0plainpartialparent2 Lv50.0plainpartialparent2 Lv50.0plainpartialprior	50.0	50.0	n/a	two
+plainpartialRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv62.0plainpartialparent1 Fv62.0plainpartialparent2 Lv62.0plainpartialparent2 Lv62.0plainpartialprior	62.0	62.0	n/a	one
+plainpartialRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv62.0plainpartialparent1 Fv62.0plainpartialparent2 Lv62.0plainpartialparent2 Lv62.0plainpartialprior	62.0	62.0	n/a	two
+plainpartialRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv67.0plainpartialparent1 Fv67.0plainpartialparent2 Lv67.0plainpartialparent2 Lv67.0plainpartialprior	67.0	67.0	n/a	one
+plainpartialRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv67.0plainpartialparent1 Fv67.0plainpartialparent2 Lv67.0plainpartialparent2 Lv67.0plainpartialprior	67.0	67.0	n/a	two
+plainpartialRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv68.0plainpartialparent1 Fv68.0plainpartialparent2 Lv68.0plainpartialparent2 Lv68.0plainpartialprior	68.0	68.0	n/a	one
+plainpartialRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=3 Fv68.0plainpartialparent1 Fv68.0plainpartialparent2 Lv68.0plainpartialparent2 Lv68.0plainpartialprior	68.0	68.0	n/a	two
+plainrollback	50.0	rest	n/a	true	HTTP 200\n Fv50.0plainrollbackparent1=true Lv50.0plainrollbackparent1=true@1/6/7/0/0/0/0/0/0/0 end=7/7/0/0/0/0/0/0/0 immediate=1 ++ sum=2	50.0	50.0	n/a	one
+plainrollback	50.0	rest	n/a	true	HTTP 200\n Fv50.0plainrollbackparent1=true Lv50.0plainrollbackparent1=true@1/6/7/0/0/0/0/0/0/0 end=7/7/0/0/0/0/0/0/0 immediate=1 ++ sum=2	50.0	50.0	n/a	two
+plainrollback	62.0	rest	n/a	true	HTTP 200\n Fv62.0plainrollbackparent1=true Lv62.0plainrollbackparent1=true@1/6/7/0/0/0/0/0/0/0 end=7/7/0/0/0/0/0/0/0 immediate=1 ++ sum=2	62.0	62.0	n/a	one
+plainrollback	62.0	rest	n/a	true	HTTP 200\n Fv62.0plainrollbackparent1=true Lv62.0plainrollbackparent1=true@1/6/7/0/0/0/0/0/0/0 end=7/7/0/0/0/0/0/0/0 immediate=1 ++ sum=2	62.0	62.0	n/a	two
+plainrollback	67.0	rest	n/a	true	HTTP 200\n Fv67.0plainrollbackparent1=true Lv67.0plainrollbackparent1=true@1/6/7/0/0/0/0/0/0/0 end=7/7/0/0/0/0/0/0/0 immediate=1 ++ sum=2	67.0	67.0	n/a	one
+plainrollback	67.0	rest	n/a	true	HTTP 200\n Fv67.0plainrollbackparent1=true Lv67.0plainrollbackparent1=true@1/6/7/0/0/0/0/0/0/0 end=7/7/0/0/0/0/0/0/0 immediate=1 ++ sum=2	67.0	67.0	n/a	two
+plainrollback	68.0	rest	n/a	true	HTTP 200\n Fv68.0plainrollbackparent1=true Lv68.0plainrollbackparent1=true@1/6/7/0/0/0/0/0/0/0 end=7/7/0/0/0/0/0/0/0 immediate=1 ++ sum=2	68.0	68.0	n/a	one
+plainrollback	68.0	rest	n/a	true	HTTP 200\n Fv68.0plainrollbackparent1=true Lv68.0plainrollbackparent1=true@1/6/7/0/0/0/0/0/0/0 end=7/7/0/0/0/0/0/0/0 immediate=1 ++ sum=2	68.0	68.0	n/a	two
+plainrollbackAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv50.0plainrollbackparent1 Lv50.0plainrollbackprior	50.0	50.0	n/a	one
+plainrollbackAgain	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv50.0plainrollbackparent1 Lv50.0plainrollbackprior	50.0	50.0	n/a	two
+plainrollbackAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv62.0plainrollbackparent1 Lv62.0plainrollbackprior	62.0	62.0	n/a	one
+plainrollbackAgain	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv62.0plainrollbackparent1 Lv62.0plainrollbackprior	62.0	62.0	n/a	two
+plainrollbackAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv67.0plainrollbackparent1 Lv67.0plainrollbackprior	67.0	67.0	n/a	one
+plainrollbackAgain	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv67.0plainrollbackparent1 Lv67.0plainrollbackprior	67.0	67.0	n/a	two
+plainrollbackAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv68.0plainrollbackparent1 Lv68.0plainrollbackprior	68.0	68.0	n/a	one
+plainrollbackAgain	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv68.0plainrollbackparent1 Lv68.0plainrollbackprior	68.0	68.0	n/a	two
+plainrollbackRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv50.0plainrollbackparent1	50.0	50.0	n/a	one
+plainrollbackRead	50.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv50.0plainrollbackparent1 Lv50.0plainrollbackprior	50.0	50.0	n/a	two
+plainrollbackRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv62.0plainrollbackparent1 Lv62.0plainrollbackprior	62.0	62.0	n/a	one
+plainrollbackRead	62.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv62.0plainrollbackparent1 Lv62.0plainrollbackprior	62.0	62.0	n/a	two
+plainrollbackRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv67.0plainrollbackparent1 Lv67.0plainrollbackprior	67.0	67.0	n/a	one
+plainrollbackRead	67.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv67.0plainrollbackparent1 Lv67.0plainrollbackprior	67.0	67.0	n/a	two
+plainrollbackRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv68.0plainrollbackparent1 Lv68.0plainrollbackprior	68.0	68.0	n/a	one
+plainrollbackRead	68.0	rest	n/a	true	HTTP 200\nobserved sum=2 Fv68.0plainrollbackparent1 Lv68.0plainrollbackprior	68.0	68.0	n/a	two

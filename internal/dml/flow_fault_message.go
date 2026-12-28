@@ -59,9 +59,65 @@ func (e *Engine) flowFaultInTest() bool {
 	return e != nil && e.FlowFaultInTest != nil && e.FlowFaultInTest()
 }
 
+// A trigger's addError faults the save element. The connector and the
+// invoking adapter decide how to present that same failure.
+func (e *Engine) flowRefusedSave(verb string, ids []storage.ID, cause dmlError) *flowElementFault {
+	var message string
+	if verb == "create" {
+		message = flowCreateFaultText(cause.code, cause.message)
+	} else {
+		// Apex exposes the full Id in the fault message.
+		for i, id := range ids {
+			ids[i] = storage.ID(storage.ID18(string(id)))
+		}
+		message = flowRecordsFaultText(verb, ids, cause.code, cause.message)
+	}
+	return &flowElementFault{err: cause, message: message, verb: verb, code: cause.code, text: cause.message,
+		inTest: e.flowFaultInTest(), current: e.flowFaultCurrentAPI(), triggerAddError: true}
+}
+
+// flowUpdateThrow makes the fault of a record-triggered flow's update whose
+// target's trigger threw: a fault connector takes it, and without one the
+// whole triggering save fails (NATIVE flow_fault_side_effects/org.tsv
+// onetouchboom, manytouchboom istest 50.0 62.0 67.0 68.0). Other errors pass.
+func (e *Engine) flowUpdateThrow(op string, ids []storage.ID, err error) error {
+	var thrown interface{ TriggerThrow() (string, bool) }
+	if op != "update" || !errors.As(err, &thrown) {
+		return err
+	}
+	detail, ok := thrown.TriggerThrow()
+	if !ok {
+		return err
+	}
+	return e.flowTriggerException(op, ids, dmlError{code: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", message: detail})
+}
+
+func (e *Engine) flowTriggerException(op string, ids []storage.ID, cause dmlError) *flowElementFault {
+	fault := e.flowRefusedSave(op, ids, cause)
+	fault.triggerAddError, fault.triggerException = false, true
+	return fault
+}
+
+// FlowSaveRefused reports an unhandled addError from a save element.
+func FlowSaveRefused(err error) bool {
+	var fault *flowElementFault
+	return errors.As(err, &fault) && fault.triggerAddError
+}
+
+func (f *flowElementFault) saveDetail() string {
+	if f.current {
+		return f.message
+	}
+	return "This error occurred when the flow tried to " + f.verb + " records: " + f.code + ": " + f.text +
+		". You can look up ExceptionCode values in the SOAP API Developer Guide."
+}
+
 // flowCreateError reports a Create Records element that the save rejected.
 func (e *Engine) flowCreateError(failure, cause error) error {
 	var inserted *invocableFlowActionInsertError
+	if errors.As(cause, &inserted) && inserted.triggerAddError && e.recordTriggeredFlow == 0 {
+		return e.flowRefusedSave("create", nil, inserted.cause)
+	}
 	if errors.As(cause, &inserted) && inserted.triggerException {
 		// NATIVE nested-flow-partial/org.tsv:18-21 anonymous 50.0 62.0 67.0
 		// 68.0: the created record's trigger threw. The element fails with the
@@ -96,6 +152,10 @@ func (e *Engine) flowCreateTypedFault(err error) error {
 // flowUpdateError reports an Update Records element whose save failed. Only a
 // single-record update has a captured text (native E07 and R07).
 func (e *Engine) flowUpdateError(failure, cause error, ids []storage.ID) error {
+	var fault *flowElementFault
+	if errors.As(cause, &fault) && fault.triggerAddError {
+		return fault
+	}
 	var rejected dmlError
 	if len(ids) != 1 || !errors.As(cause, &rejected) || (rejected.code != "STRING_TOO_LONG" && rejected.code != "DUPLICATES_DETECTED") {
 		return &flowElementFault{err: failure}
@@ -252,7 +312,14 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		}
 		message := processFailureMessage(rule, unhandledFlowActionText(detail)+errorID)
 		cause := dmlErrorf(fault.code, nil, "%s", message)
-		return &flowCoreRecordCreateFailure{cause: cause, saved: true}, true
+		if len(fault.participants) != 0 {
+			failed := make(map[storage.ID]bool, len(fault.participants))
+			for _, request := range fault.participants {
+				failed[request.Record.ID] = true
+			}
+			return &ProcessFailure{Result: resultFromError("", cause), Failed: failed}, true
+		}
+		return &flowCoreRecordCreateFailure{cause: cause, saved: true, triggerException: fault.shared}, true
 	}
 	if fault.verb == "look up" || unavailableCreateField {
 		message := processFailureMessage(rule, "<b>An unhandled fault has occurred in this flow</b><br>"+flowUnhandledGeneric+errorID)
@@ -302,11 +369,7 @@ func FlowUnhandledDetail(err error) (string, bool) {
 		return "This error occurred when the flow tried to look up records: " + fault.text +
 			". You can look up ExceptionCode values in the <a href='https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/sforce_api_calls_concepts_core_data_objects.htm#'>SOAP API Developer Guide .", true
 	}
-	if fault.current {
-		return strings.Replace(fault.message, "</a>", " ", 1), true
-	}
-	return "This error occurred when the flow tried to " + fault.verb + " records: " + fault.code + ": " + fault.text +
-		". You can look up ExceptionCode values in the SOAP API Developer Guide.", true
+	return strings.Replace(fault.saveDetail(), "</a>", " ", 1), true
 }
 
 // unhandledCaptured is true for the element failures whose unhandled form has
@@ -330,5 +393,5 @@ func (f *flowElementFault) unhandledCaptured() bool {
 	if f.verb == flowApexActionVerb || f.verb == flowEmailActionVerb {
 		return true
 	}
-	return f.verb != "create" || f.code == "STRING_TOO_LONG" || f.code == "DUPLICATES_DETECTED" || f.triggerException || f.testRequiredFieldCreate()
+	return f.verb != "create" || f.code == "STRING_TOO_LONG" || f.code == "DUPLICATES_DETECTED" || f.triggerException || f.triggerAddError || f.testRequiredFieldCreate()
 }

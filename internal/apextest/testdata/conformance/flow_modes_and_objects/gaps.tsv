@@ -1,0 +1,8 @@
+id	line	apis	native	glade
+ModeTest.direct	MatchUser	62.0	System.FlowException events Uh+Uv+Dv+ statements 2 rows 4 hidden 1 own 0	done events Uv-Dv- statements 2 rows 2 hidden 1 own 0
+ModeTest.explicitShared	SystemToShared	62.0	System.FlowException events Uh+Uv+Dv+ statements 2 rows 4 hidden 1 own 0	done events Uv-Dv- statements 2 rows 2 hidden 1 own 0
+ModeTest.explicitSharing	UserToShared	62.0	System.FlowException events Uh+Uv+Dv+ statements 2 rows 4 hidden 1 own 0	done events Uv-Dv- statements 2 rows 2 hidden 1 own 0
+ModeTest.fromRecordShared	RecordToShared	62.0	System.DmlException events Uh+Uv+Dv+ statements 1 rows 1 hidden 1 own 1	done events Uv-Dv- statements 3 rows 3 hidden 1 own 0
+ModeTest.inherited	UserToDefault	62.0	System.FlowException events Uh+Uv+Dv+ statements 2 rows 4 hidden 1 own 0	done events Uv-Dv- statements 2 rows 2 hidden 1 own 0
+ModeTest.sharedApex	SharedCaller	62.0	System.FlowException events Uh+Uv+Dv+ statements 2 rows 4 hidden 1 own 0	done events Uv-Dv- statements 2 rows 2 hidden 1 own 0
+ModeTest.sharedParent	SharedToDefault	62.0	System.FlowException events Uh+Uv+Dv+ statements 2 rows 4 hidden 1 own 0	done events Uv-Dv- statements 2 rows 2 hidden 1 own 0

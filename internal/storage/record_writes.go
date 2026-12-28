@@ -1,8 +1,11 @@
 package storage
 
 import (
+	"iter"
 	"maps"
 	"reflect"
+	"runtime"
+	"sync"
 	"sync/atomic"
 	"unsafe"
 )
@@ -12,11 +15,7 @@ import (
 // that holds a stale struct copy still advances the version every reader
 // sees. A new map always gets a new clock, so a clock identity plus a version
 // names one exact content of one map.
-//
-// ObjectState holds the clock as a pointer to its zero-size first field. The
-// struct stays equal under reflect.DeepEqual whatever the version, which
-// existing tests rely on when they compare cloned and rebuilt object states.
-// Two states still differ when only one of them is versioned.
+// The zero-size tag hides the counter from reflect.DeepEqual.
 type recordsClock struct {
 	tag     recordsClockTag
 	version atomic.Uint64
@@ -25,15 +24,49 @@ type recordsClock struct {
 type recordsClockTag struct{}
 
 func newRecordsClock() *recordsClockTag {
-	clock := &recordsClock{}
+	clock := new(recordsClock)
 	return &clock.tag
 }
 
-func clockOf(tag *recordsClockTag) *recordsClock {
-	if tag == nil {
-		return nil
-	}
+func tableOf(tag *recordsClockTag) *recordsClock {
 	return (*recordsClock)(unsafe.Pointer(tag))
+}
+
+// Only the low bits count writes. Plain tables need just the counter.
+const hasChildIndexes uint64 = 1 << 63
+
+func (c *recordsClock) revision() uint64 { return c.version.Load() &^ hasChildIndexes }
+
+type recordsMetadata struct {
+	indexes atomic.Pointer[ChildIndex]
+	seen    seenRecords
+}
+
+var metadataByClock sync.Map // *recordsClock -> *recordsMetadata
+
+// metadata returns the indexes of this table's map. A table without a map or
+// without a clock gets an empty set that is stored nowhere: there is no map to
+// end its life with, and nil clocks would all be one key.
+func (o *ObjectState) metadata() *recordsMetadata {
+	clock := tableOf(o.recordsClock)
+	if clock == nil || o.Records == nil {
+		return new(recordsMetadata)
+	}
+	if m, ok := metadataByClock.Load(clock); ok {
+		return m.(*recordsMetadata)
+	}
+	m, loaded := metadataByClock.LoadOrStore(clock, new(recordsMetadata))
+	if !loaded {
+		// A token may outlive the map. Attach cleanup to the map itself,
+		// never to its tiny clock. Neither the key nor the indexes hold rows.
+		owner := (*byte)(reflect.ValueOf(o.Records).UnsafePointer())
+		runtime.AddCleanup(owner, dropRecordsMetadata, clock)
+	}
+	return m.(*recordsMetadata)
+}
+
+func dropRecordsMetadata(clock *recordsClock) {
+	metadataByClock.Delete(clock)
 }
 
 // RecordsToken names the content of an ObjectState.Records map at one moment.
@@ -57,7 +90,12 @@ type RecordsToken struct {
 // FollowsOne reports whether t is the token of the same map exactly one write
 // after prev.
 func (t RecordsToken) FollowsOne(prev RecordsToken) bool {
-	return t.clock != nil && t.clock == prev.clock && t.version == prev.version+1
+	return t.FollowsWrites(prev, 1)
+}
+
+// FollowsWrites checks that the given writes account for the entire change.
+func (t RecordsToken) FollowsWrites(prev RecordsToken, writes int) bool {
+	return t.clock != nil && t.clock == prev.clock && writes > 0 && t.version == prev.version+uint64(writes)
 }
 
 // Valid reports whether the token came from a versioned object.
@@ -67,21 +105,21 @@ func (t RecordsToken) Valid() bool { return t.clock != nil }
 // when the object has no clock, as a struct literal or a decoded snapshot does
 // until TrackRecords gives it one. An unversioned object must not be cached.
 func (o ObjectState) RecordsToken() (RecordsToken, bool) {
-	clock := clockOf(o.recordsClock)
+	clock := tableOf(o.recordsClock)
 	if clock == nil {
 		return RecordsToken{}, false
 	}
 	if verifyRecordsTokens {
 		o.verifyRecords(clock)
 	}
-	return RecordsToken{clock: o.recordsClock, version: clock.version.Load()}, true
+	return RecordsToken{clock: o.recordsClock, version: clock.revision()}, true
 }
 
 // RecordsVersion returns the write version of the record map, or 0 when the
 // object is unversioned.
 func (o ObjectState) RecordsVersion() uint64 {
-	if clock := clockOf(o.recordsClock); clock != nil {
-		return clock.version.Load()
+	if clock := tableOf(o.recordsClock); clock != nil {
+		return clock.revision()
 	}
 	return 0
 }
@@ -178,7 +216,7 @@ func (o *ObjectState) PutRecord(id ID, record Record) {
 		o.SetPurgedID(id, false)
 	}
 	o.Records[id] = record
-	o.TouchRecords()
+	o.noteRecordWrite(id, &record)
 }
 
 // DeleteRecord removes the record under id. It does nothing when the id is
@@ -188,7 +226,7 @@ func (o *ObjectState) DeleteRecord(id ID) {
 		return
 	}
 	delete(o.Records, id)
-	o.TouchRecords()
+	o.noteRecordWrite(id, nil)
 }
 
 // ClearRecords removes every record and keeps the map.
@@ -204,8 +242,8 @@ func (o *ObjectState) ClearRecords() {
 // through an alias, or mutates a stored record in place, calls it after the
 // write.
 func (o *ObjectState) TouchRecords() {
-	if clock := clockOf(o.recordsClock); clock != nil {
-		clock.version.Add(1)
+	if clock := tableOf(o.recordsClock); clock != nil && clock.version.Add(1)&hasChildIndexes != 0 {
+		o.metadata().indexes.Store(nil)
 	}
 }
 
@@ -213,6 +251,20 @@ func (o *ObjectState) TouchRecords() {
 // instance. It only reads.
 func (o ObjectState) sharesRecordsWith(other ObjectState) bool {
 	return sameRecordMap(o.Records, other.Records)
+}
+
+// RecordIDs yields the stored keys in no fixed order.
+func (o ObjectState) RecordIDs() iter.Seq[ID] { return maps.Keys(o.Records) }
+
+// CloneRecords returns a shallow copy of the record map, or nil if there is
+// none. The rows share their field maps with the stored ones. A changed copy
+// goes into a table through SetRecords.
+func (o ObjectState) CloneRecords() map[ID]Record { return maps.Clone(o.Records) }
+
+// RecordsDeepEqual compares the record maps with reflect.DeepEqual, which
+// tells a missing map from an empty one. It only reads.
+func (o ObjectState) RecordsDeepEqual(other ObjectState) bool {
+	return reflect.DeepEqual(o.Records, other.Records)
 }
 
 // sqliteRecordsEqual reports whether both objects hold equal rows under the

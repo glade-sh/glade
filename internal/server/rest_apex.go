@@ -121,7 +121,7 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 	visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
 	defer visualforce.ClearVMRenderEnvironment(machine)
 	// Stage DML until the request succeeds and the backing store accepts it.
-	workingOrg := s.Org.Clone()
+	workingOrg := s.Org.CloneCopyOnWrite()
 	machine.SetOrg(&workingOrg)
 	if s.LimitMode != "" {
 		machine.SetLimitMode(s.LimitMode)
@@ -159,7 +159,12 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	machine.EnableDeferredFutures()
+	action := s.beginApexAction(machine, s.Source.Project.ListViewFiles)
 	returnValue, err := machine.CallStatic(route.ClassName+"."+route.Method.Name, nil)
+	if commitErr := action.finish(err != nil); commitErr != nil {
+		writeSalesforceError(w, errStoreFailure, commitErr.Error())
+		return
+	}
 	if err != nil {
 		var fault *vm.RuntimeError
 		if errors.As(err, &fault) && fault.PlatformFault {
@@ -173,36 +178,126 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 		writeSalesforceError(w, errUnsupportedFeature, apexRestExecutionError(route, err))
 		return
 	}
-	if err := s.commitApexCall(workingOrg, s.persistApexCallOrg); err != nil {
+	if err := action.commit(s.persistApexCallOrg); err != nil {
 		writeSalesforceError(w, errStoreFailure, err.Error())
 		return
 	}
 	s.writeApexRestResponse(w, machine.RestResponse(), returnValue, strings.EqualFold(route.Method.Type, "void"))
-	s.drainAndPersistApexCallWork(machine)
+	action.drain()
+}
+
+type apexAction struct {
+	server  *Server
+	machine *vm.VM
+	result  *vm.Result
+	finish  func(bool) error
+}
+
+// Stage project views for this call. A broken page resource must not
+// prevent an independent Apex call from using the stored views.
+func (action *apexAction) stageMetadata(views []string) func() {
+	s, org := action.server, action.machine.Org
+	restore, err := s.projectViews.Stage(org, views)
+	if err != nil {
+		restore = func() {}
+	}
+	return func() {
+		restore()
+		// SetOrg creates empty schemas for change-event triggers.
+		// Keep stored definitions and any actual event records.
+		for name, object := range org.Objects {
+			if _, stored := s.Org.Objects[name]; !stored && len(object.Records) == 0 && storage.IsChangeEventObject(object.Definition) {
+				storage.DeleteObject(org, name)
+			}
+		}
+	}
+}
+
+func (s *Server) newApexAction(machine *vm.VM) *apexAction {
+	if s.Store != nil && machine.Org != s.Org {
+		machine.SetSubscriberSave(func(writes *storage.IsolationJournal) (bool, error) {
+			next := s.Org.CloneCopyOnWrite()
+			if !writes.ApplyIndependent(&next) {
+				return false, nil
+			}
+			err := s.commitApexCall(next, s.persistApexCallOrgWithRetry)
+			if err != nil {
+				log.Printf("Apex subscriber save: %v", err)
+			}
+			return true, err
+		})
+	}
+	return &apexAction{server: s, machine: machine}
+}
+
+// On failure only work committed by independent subscribers survives.
+func (s *Server) beginApexAction(machine *vm.VM, views []string) *apexAction {
+	action := s.newApexAction(machine)
+	restore := action.stageMetadata(views)
+	finish := machine.BeginAction()
+	action.finish = func(failed bool) error {
+		retained, err := finish(failed)
+		restore()
+		if err != nil || !retained {
+			return err
+		}
+		if err := action.commit(s.persistApexCallOrgWithRetry); err != nil {
+			return err
+		}
+		action.drain()
+		return nil
+	}
+	return action
+}
+
+func (action *apexAction) commit(persist func(storage.OrgState) error) error {
+	err := action.server.commitApexCall(*action.machine.Org, persist)
+	if err != nil {
+		action.drainSubscribers()
+	}
+	return err
+}
+
+// A grouped action may discard the publisher. Run only submissions
+// with an independent commit, starting from the latest saved records.
+func (action *apexAction) drainSubscribers() {
+	if action.machine.RestoreSubscriberJobs() {
+		action.drain()
+	}
 }
 
 func (s *Server) commitApexCall(org storage.OrgState, persist func(storage.OrgState) error) error {
 	if orgStateEqual(org, *s.Org) {
 		// Publish runtime-only state such as the org cache without a disk write.
-		s.Org.Replace(org)
+		s.installOrg(org)
 		return nil
 	}
 	return s.commitOrgWithPersistence(org, persist)
 }
 
-func (s *Server) drainAndPersistApexCallWork(machine *vm.VM) {
+func (action *apexAction) stageCallbackMetadata() func() {
+	action.machine.EnsureChangeEventObjects(action.machine.Org)
+	return action.stageMetadata(action.server.Source.Project.ListViewFiles)
+}
+
+func (action *apexAction) drain() {
+	s, machine := action.server, action.machine
 	if !machine.HasPendingAsyncWork() {
 		return
 	}
 	// The VM updates jobs in place. Each callback starts from a detached
 	// copy of the last successful commit, including after a rejected save.
 	workingOrg := machine.Org
-	workingOrg.Replace(s.Org.Clone())
-	err := machine.DrainAndPersistAsync(func() error {
+	workingOrg.Replace(s.Org.CloneCopyOnWrite())
+	restore := action.stageCallbackMetadata()
+	err := machine.DrainAndPersistAsyncResult(action.result, func() error {
+		restore()
 		err := s.commitOrgWithPersistence(*workingOrg, s.persistApexCallOrgWithRetry)
-		workingOrg.Replace(s.Org.Clone())
+		workingOrg.Replace(s.Org.CloneCopyOnWrite())
+		restore = action.stageCallbackMetadata()
 		return err
 	})
+	restore()
 	if err != nil {
 		log.Printf("Apex post-commit drain: %v", err)
 	}
@@ -216,26 +311,29 @@ func (s *Server) persistApexCallOrgWithRetry(org storage.OrgState) error {
 	return err
 }
 
-// drainCommittedApexCallWork runs async work queued by a successful
-// VM.CallStatic. The call's writes are already in the org, so each queued job
-// runs in its own transaction after them, as the other Apex hosts do. Each
-// failure is recorded on its job row. A failed callback does not change the
-// caller's response, so the drain's callback error is not returned.
-func drainCommittedApexCallWork(machine *vm.VM) {
-	if !machine.HasPendingCommittedAsyncWork() {
-		return
-	}
-	var result vm.Result
-	_ = machine.DrainCommittedAsync(&result, func() error { return nil })
-}
-
 func (s *Server) persistApexCallOrg(org storage.OrgState) error {
 	if store, ok := s.Store.(*storage.SQLiteStore); ok {
-		err := store.SaveDelta(*s.Org, org)
+		err := store.SaveDeltaWithUnsaved(*s.Org, org, s.unsavedRecords)
 		if errors.Is(err, storage.ErrSQLiteWriteConflict) {
 			// Report the current failure without replaying Apex. Let later
 			// requests allocate from the live counters and occupied slots.
+			before := s.Org.IDSequences
 			err = errors.Join(err, store.RefreshConflictingIDSequences(s.Org, org))
+			for name, sequence := range s.Org.IDSequences {
+				if sequence > before[name] {
+					if s.repairedSequences == nil {
+						s.repairedSequences = make(map[string]uint64)
+					}
+					s.repairedSequences[name] = sequence
+				}
+			}
+		} else if err == nil {
+			// SaveDelta writes only counters that advanced since its baseline.
+			for name, repaired := range s.repairedSequences {
+				if org.IDSequences[name] > s.Org.IDSequences[name] && org.IDSequences[name] >= repaired {
+					delete(s.repairedSequences, name)
+				}
+			}
 		}
 		return err
 	}

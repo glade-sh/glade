@@ -155,3 +155,33 @@ func TestAnalyzeAnonymousKeepsMergedPlatformEventIdentity(t *testing.T) {
 		})
 	}
 }
+
+// A partial schema leaves other fields open. Only the withheld field is absent.
+// NATIVE parent_key_more/org.tsv:110-141,146-177 anonymous 50.0, 62.0, 67.0, 68.0
+func TestAnonymousWithheldTextOnStandardObject(t *testing.T) {
+	index := typesys.Index{Objects: []schema.Object{
+		{Name: "Lead", Partial: true, Fields: []schema.Field{{Name: "Hidden__c", Type: "Text"}, {Name: "Visible__c", Type: "Text"}}},
+		{Name: "Contact", Partial: true, Fields: []schema.Field{{Name: "Hidden__c", Type: "Text"}}},
+	}}
+	masked := WithoutAnonymousHiddenFields(index, map[string][]string{"Lead": {"Hidden__c"}})
+	for _, source := range []string{
+		"Lead row = new Lead(Hidden__c='x');",
+		"Lead row = new Lead(); row.hidden__c='x';",
+	} {
+		if result := AnalyzeAnonymous(masked, source, "62.0"); !result.HasErrors() {
+			t.Errorf("accepted hidden field in %s", source)
+		}
+		if result := AnalyzeAnonymous(index, source, "62.0"); result.HasErrors() {
+			t.Errorf("original index changed: %v", result.Diagnostics)
+		}
+	}
+	for _, source := range []string{
+		"Lead row = new Lead(Visible__c='x'); row.Visible__c='y';",
+		"Lead row = new Lead(); row.Other__c='x';",
+		"Contact row = new Contact(Hidden__c='x');",
+	} {
+		if result := AnalyzeAnonymous(masked, source, "62.0"); result.HasErrors() {
+			t.Errorf("%s: %v", source, result.Diagnostics)
+		}
+	}
+}

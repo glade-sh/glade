@@ -1,0 +1,4 @@
+capture: r53-chunksb and r53-chunkse, two scratch orgs of two Dev Hubs, orgs deleted after the run
+captured: 2026-12-24
+apis: 50.0 62.0 67.0 68.0, class and trigger versions read back from the org per API
+org.tsv: one row per test method, the same in both orgs. Each line names a DML and the trigger runs with their number of rows: B before, A after, I insert, U update, D delete, N undelete. "untyped" deletes a new List<SObject>, "same" the list of the object type.

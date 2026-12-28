@@ -97,9 +97,9 @@ func (vm *VM) contentRecordReadPolicy(objectName string, record storage.Record, 
 		// rows synthesized from FeedItem.
 		parentID, ok := record.GetField("ParentId")
 		if !ok {
-			_, stored, found := storage.LookupRecordByID(view.Records, record.ID)
+			stored, found := vm.sharingRecord(feedName, record.ID)
 			if !found {
-				_, stored, _ = storage.LookupRecordByID(vm.Org.Objects["FeedItem"].Records, record.ID)
+				stored, _ = vm.sharingRecord("FeedItem", record.ID)
 			}
 			parentID, _ = stored.GetField("ParentId")
 		}
@@ -202,7 +202,7 @@ func (vm *VM) contentDocumentHasReadableLink(documentID storage.ID, userID strin
 
 // Private on Records removes the grant inherited from the linked record.
 func (vm *VM) contentDocumentPrivateOnRecords(documentID storage.ID) bool {
-	_, document, found := storage.LookupRecordByID(vm.Org.Objects["ContentDocument"].Records, documentID)
+	document, found := vm.sharingRecord("ContentDocument", documentID)
 	if !found {
 		return false
 	}
@@ -211,7 +211,7 @@ func (vm *VM) contentDocumentPrivateOnRecords(documentID storage.ID) bool {
 	}
 	// Existing orgs can have the privacy value stored only on the version.
 	latest, _ := document.GetField("LatestPublishedVersionId")
-	_, version, found := storage.LookupRecordByID(vm.Org.Objects["ContentVersion"].Records, storage.ID(storageValueIDText(latest)))
+	version, found := vm.sharingRecord("ContentVersion", storage.ID(storageValueIDText(latest)))
 	privacy, _ := version.GetField("SharingPrivacy")
 	return found && strings.EqualFold(privacy.String, "P")
 }
@@ -238,7 +238,7 @@ func (vm *VM) contentParentReadable(id storage.ID, userID string) bool {
 		// A backing content record cannot stand in for a linked entity.
 		return false
 	}
-	parent, found := vm.findOrgRecord(objectName, id)
+	parent, found := vm.sharingRecord(objectName, id)
 	return found && !parent.System.IsDeleted &&
 		vm.currentUserObjectPermission(objectName, "isAccessible") &&
 		vm.userModeRecordVisible(objectName, parent, userID)

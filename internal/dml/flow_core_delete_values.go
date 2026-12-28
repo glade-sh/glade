@@ -55,6 +55,12 @@ func flowCoreRecordTriggerError(rule storage.FlowRule, err error) error {
 	if !strings.EqualFold(rule.TriggerType, "RecordAfterSave") {
 		return err
 	}
+	var refused *ProcessFailure
+	if errors.As(err, &refused) && refused.refused != "" {
+		refused.Result = flowRefusedRow(rule, refused.refused, refused.Result)
+		refused.refused = ""
+		return err
+	}
 	var createType *flowCreateReferenceTypeError
 	if errors.As(err, &createType) {
 		return flowCoreRecordCreateTriggerError(rule, createType)
@@ -82,6 +88,16 @@ func flowCoreRecordTriggerError(rule storage.FlowRule, err error) error {
 		return err
 	}
 	return &flowCoreRecordDeleteFailure{cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "We can't save this record because the “%s” process failed. Give your Salesforce admin these details. %s", rule.Name, noMatch.Error())}
+}
+
+// flowRefusedRow is a trigger's addError on a record the flow wrote, as the
+// caller of the triggering save reads it (NATIVE
+// flow_fault_side_effects/org.tsv onetouchbad, manytouchbad istest 50.0 62.0
+// 67.0 68.0).
+func flowRefusedRow(rule storage.FlowRule, verb string, row Result) Result {
+	detail := "CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to " + verb + " records: " + row.StatusCode + ": " + row.Error +
+		". You can look up ExceptionCode values in the SOAP API Developer Guide."
+	return resultFromError("", dmlError{code: row.StatusCode, fields: row.Fields, message: processFailureMessage(rule, detail)})
 }
 
 type flowRelationshipLookupFailure struct{ cause error }

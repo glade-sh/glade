@@ -69,3 +69,15 @@ func TestBuildDataWeaveScriptResourceVisibilityAndOwnership(t *testing.T) {
 		t.Fatal("dependency visibility edit did not invalidate the project index")
 	}
 }
+
+func TestDataWeaveSourceInvalidatesCompileDiagnostic(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "script.dwl")
+	p := project.Project{Root: root, SourceAPIVersion: "60.0", DataWeaveFiles: []string{path}}
+	writeFile(t, path, "output application/json\n---\n1")
+	before := incrementalProjectIdentity(p)
+	writeFile(t, path, "import * from dw::module::Mime\noutput application/json\n---\nif (payload == null) 0 else fromString(\"text/plain\")")
+	if before == incrementalProjectIdentity(p) {
+		t.Fatal("resource content edit left a stale project identity")
+	}
+}

@@ -13,6 +13,10 @@ func tokenFaults(object ObjectState) string {
 func TestTokenCheckNoticesAWriteBesideTheTable(t *testing.T) {
 	defer SetRecordsTokenVerification(true)()
 	for name, change := range map[string]func(row Record, rows map[ID]Record){
+		"a lock": func(row Record, rows map[ID]Record) {
+			row.System.Locked = true
+			rows[row.ID] = row
+		},
 		"a field":         func(row Record, _ map[ID]Record) { row.Fields["Name"] = StringValue("two") },
 		"another field":   func(row Record, _ map[ID]Record) { row.Fields["Site"] = StringValue("one") },
 		"a missing field": func(row Record, _ map[ID]Record) { delete(row.Fields, "Name") },

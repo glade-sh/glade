@@ -126,3 +126,32 @@ func (e *Engine) dropFlowSourceUpdates(mark int) {
 		*e.flowSourceUpdates = (*e.flowSourceUpdates)[:mark]
 	}
 }
+
+// Preserve each explicit Update Records, including equal-value writes.
+// NATIVE flow_fault_side_effects/org.tsv selfgood, selfmanybad.
+func (e *Engine) storeFlowSourceElement(name string, def storage.ObjectDefinition, record storage.Record, fields []storage.WorkflowFieldUpdate) error {
+	var rule storage.FlowRule
+	for i := range def.FlowRules {
+		if def.FlowRules[i].Name == name {
+			rule = def.FlowRules[i]
+			break
+		}
+	}
+	input := storage.Record{ID: record.ID, Object: record.Object, Fields: map[string]storage.Value{}, ExplicitNulls: map[string]bool{}}
+	for _, update := range fields {
+		key, ok := storage.ResolveFieldName(def, e.Org.Namespace, update.Field)
+		if !ok {
+			continue
+		}
+		if value, found := record.Fields[key]; found {
+			input.Fields[key] = value
+		} else {
+			input.ExplicitNulls[key] = true
+		}
+	}
+	finish := e.collectFlowSourceUpdate(input)
+	prior := e.Org.Objects[record.Object].Records[record.ID]
+	err := e.storeFlowFieldUpdates(rule, record.Object, prior, record.Clone())
+	finish(err)
+	return err
+}

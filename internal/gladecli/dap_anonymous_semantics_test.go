@@ -152,3 +152,18 @@ func TestDAPAnonymousAdmitsStoredRecordTypeField(t *testing.T) {
 		})
 	}
 }
+
+func TestDAPAnonymousPrefixInMethod(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"62.0","packageDirectories":[{"path":".","default":true}]}`)
+	for _, source := range []string{
+		"List<Integer> xs = new List<Integer>{1}; ++xs[0];",
+		"List<Integer> unused, xs = new List<Integer>{1}; void bump() { ++xs[0]; } bump(); System.assertEquals(2, xs[0]);",
+		"void bump(List<Integer> xs) { ++xs[0]; } bump(new List<Integer>{1});",
+	} {
+		request := dap.LaunchRequest{AnonymousBody: source}
+		if err := handleDAPLaunch(t.Context(), dap.NewHandler(dap.Snapshot{}), request, root, "", true); err != nil {
+			t.Errorf("%s: %v", source, err)
+		}
+	}
+}

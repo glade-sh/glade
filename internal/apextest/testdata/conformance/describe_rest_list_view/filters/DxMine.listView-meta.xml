@@ -1,0 +1,1 @@
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>DxMine</fullName><columns>Note__c</columns><columns>NAME</columns><filterScope>Mine</filterScope><filters><field>Note__c</field><operation>equals</operation><value>O'Brien</value></filters><label>DxMine label</label></ListView>

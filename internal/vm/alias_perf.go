@@ -140,6 +140,8 @@ type PerfRecorder struct {
 		journalRollbackPoints   atomic.Uint64
 		temporaryJournalPoints  atomic.Uint64
 		recordConversions       atomic.Uint64
+		parentTableScans        atomic.Uint64
+		parentRecordVisits      atomic.Uint64
 		traceRecordPreparations atomic.Uint64
 		scopeAliasBatchRows     atomic.Uint64
 		scopeAliasBatchCalls    atomic.Uint64

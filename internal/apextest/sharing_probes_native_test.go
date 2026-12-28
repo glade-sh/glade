@@ -19,7 +19,9 @@ import (
 //
 // NATIVE job sharing testdata/conformance/job_sharing/org.tsv isTest 50.0, 58.0, 59.0, 62.0, 67.0, 68.0
 func TestJobSharingNativeConformance(t *testing.T) {
-	sharingProbes{dir: "job_sharing", marker: "JSROWS", same: [][2]string{{"67.0", "68.0"}, {"50.0", "58.0"}}, apis: []string{"50.0", "59.0", "62.0", "67.0"}, minimum: 5000}.run(t)
+	sharingProbes{dir: "job_sharing", marker: "JSROWS", same: [][2]string{{"67.0", "68.0"}, {"50.0", "58.0"}}, apis: []string{"50.0", "59.0", "62.0", "67.0", "68.0"}, minimum: 5000}.run(t)
+	// Only the JsT classes were captured at 58.0.
+	sharingProbes{dir: "job_sharing", marker: "JSROWS", same: [][2]string{{"50.0", "58.0"}}, apis: []string{"58.0"}, subset: true, minimum: 3400}.run(t)
 }
 
 // TestSharingGrantsNativeConformance compares who sees and edits a record
@@ -28,7 +30,7 @@ func TestJobSharingNativeConformance(t *testing.T) {
 //
 // NATIVE sharing grants testdata/conformance/sharing_grants/org.tsv isTest 50.0, 62.0, 67.0, 68.0
 func TestSharingGrantsNativeConformance(t *testing.T) {
-	sharingProbes{dir: "sharing_grants", marker: "JGROWS", same: [][2]string{{"67.0", "68.0"}, {"62.0", "50.0"}}, apis: []string{"62.0", "67.0"}, minimum: 200}.run(t)
+	sharingProbes{dir: "sharing_grants", marker: "JGROWS", same: [][2]string{{"67.0", "68.0"}, {"62.0", "50.0"}}, apis: []string{"50.0", "62.0", "67.0", "68.0"}, minimum: 200}.run(t)
 }
 
 // TestSessionActivationInTestNativeConformance shows that a test cannot
@@ -47,6 +49,7 @@ func TestSessionActivationInTestNativeConformance(t *testing.T) {
 type sharingProbes struct {
 	dir, marker string
 	same        [][2]string
+	subset      bool // Only classes in the capture ran at this API.
 	apis        []string
 	minimum     int // of compared observations in a version
 }
@@ -65,9 +68,11 @@ func (probes sharingProbes) run(t *testing.T) {
 			}
 		}
 	}
+	listed := map[string]bool{}
 	gaps := map[string]string{} // api class.method observation
 	for _, row := range readNativeTSV(t, filepath.Join(dir, "gaps.tsv")) {
 		for _, api := range strings.Split(row["api"], ",") {
+			listed[api] = true
 			for _, tests := range strings.Fields(row["tests"]) {
 				class, methods, _ := strings.Cut(tests, ":")
 				for _, method := range strings.Split(methods, ",") {
@@ -85,27 +90,25 @@ func (probes sharingProbes) run(t *testing.T) {
 	}
 	for _, api := range probes.apis {
 		t.Run(api, func(t *testing.T) {
-			project := t.TempDir()
-			writeFile(t, filepath.Join(project, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0"}`)
-			source := filepath.Join(dir, "project")
-			if err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
-				if err != nil || entry.IsDir() {
-					return err
-				}
-				raw, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-				name, err := filepath.Rel(source, path)
-				if err == nil {
-					writeFile(t, filepath.Join(project, name), strings.ReplaceAll(string(raw), "__API__", api))
-				}
-				return err
-			}); err != nil {
-				t.Fatal(err)
-			}
+			project := sharingProbeProject(t, dir, api)
 			compared, tests := 0, 0
-			for _, suite := range Run(loadTestIndex(t, project), Options{NoDiskCache: true}).Suites {
+			options := Options{NoDiskCache: true}
+			gapAPI := api
+			// The ledgers list the representative API for equal captures.
+			for _, pair := range probes.same {
+				if !listed[api] && pair[1] == api {
+					gapAPI = pair[0]
+				}
+			}
+			if probes.subset {
+				for id := range native[api] {
+					class, _, _ := strings.Cut(id, ".")
+					if !slices.Contains(options.SelectedClasses, class) {
+						options.SelectedClasses = append(options.SelectedClasses, class)
+					}
+				}
+			}
+			for _, suite := range Run(loadTestIndex(t, project), options).Suites {
 				for _, test := range suite.Cases {
 					id := test.ClassName + "." + test.MethodName
 					outcome, found := native[api][id]
@@ -120,7 +123,7 @@ func (probes sharingProbes) run(t *testing.T) {
 					}
 					want, got := probes.observations(outcome), probes.observations(message)
 					for name := range got {
-						if gap, known := gaps[api+" "+id+" "+name]; known && gap == got[name] {
+						if gap, known := gaps[gapAPI+" "+id+" "+name]; known && gap == got[name] {
 							continue
 						}
 						if _, found := want[name]; !found {
@@ -129,7 +132,7 @@ func (probes sharingProbes) run(t *testing.T) {
 					}
 					for name, value := range want {
 						compared++
-						gap, known := gaps[api+" "+id+" "+name]
+						gap, known := gaps[gapAPI+" "+id+" "+name]
 						switch {
 						case known && got[name] == value:
 							t.Errorf("%s: %s matches Salesforce now; remove it from gaps.tsv", id, name)
@@ -167,4 +170,28 @@ func (probes sharingProbes) observations(message string) map[string]string {
 		observations[name] = probeUserID.ReplaceAllString(probeRecordID.ReplaceAllString(value, "$1"), "$1<id>")
 	}
 	return observations
+}
+
+func sharingProbeProject(t *testing.T, dir, api string) string {
+	t.Helper()
+	project := t.TempDir()
+	writeFile(t, filepath.Join(project, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0"}`)
+	source := filepath.Join(dir, "project")
+	if err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		name, err := filepath.Rel(source, path)
+		if err == nil {
+			writeFile(t, filepath.Join(project, name), strings.ReplaceAll(string(raw), "__API__", api))
+		}
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return project
 }

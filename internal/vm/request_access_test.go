@@ -182,3 +182,59 @@ func TestJobKeepsRequestAccessOfItsSubmitter(t *testing.T) {
 		}
 	}
 }
+
+// NATIVE restricted_user_routes/more.tsv:2-4,25-27,48-50,71-73.
+// A legacy describe does not grant the request permission to read a setting.
+func TestRequestSettingDescribe(t *testing.T) {
+	org := testDataOrg()
+	storage.EnsureDeterministicPlatformData(&org)
+	sets := org.Objects["PermissionSet"]
+	sets.Definition.Metadata = map[string]string{storage.ProjectPermissionFiles: "true"}
+	org.Objects["PermissionSet"] = sets
+	for _, kind := range []string{"Hierarchy", "List"} {
+		name := kind + "Flags__c"
+		org.Objects[name] = storage.ObjectState{Definition: storage.ObjectDefinition{
+			APIName: name, Metadata: map[string]string{"customSettingsType": kind},
+		}}
+	}
+	profiles := map[string]string{}
+	for id, row := range org.Objects["Profile"].Records {
+		profiles[row.Fields["Name"].String] = string(id)
+	}
+	for _, profile := range []string{"Marketing User", "Standard User", "Minimum Access - Salesforce", "Standard Platform User"} {
+		t.Run(profile, func(t *testing.T) {
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.SetRequestAccess(true)
+			machine.executionUser = Object("User")
+			machine.executionUser.Fields["ProfileId"] = String(profiles[profile])
+			if !machine.restrictedRequestUser() {
+				t.Fatal("missing restricted principal")
+			}
+			for _, name := range []string{"HierarchyFlags__c", "ListFlags__c"} {
+				for _, api := range []string{"50.0", "53.0", "54.0", "62.0", "67.0", "68.0"} {
+					machine.currentMethod.APIVersion = api
+					t.Run(name+"/"+api+"/describe", func(t *testing.T) {
+						for _, kind := range []string{"", "Queueable"} {
+							machine.currentAsyncKind = kind
+							desc := machine.describeSObjectValue(name, org.Objects[name].Definition)
+							got, ok, err := machine.callDescribeMember(desc, "isAccessible", nil, &Result{})
+							want := api == "50.0" || api == "53.0"
+							if err != nil || !ok || got.Kind != ValueBool || got.Bool != want {
+								t.Errorf("%q accessible = %v, want %v (%v)", kind, got, want, err)
+							}
+						}
+					})
+					t.Run(name+"/"+api+"/read", func(t *testing.T) {
+						for _, kind := range []string{"", "Queueable"} {
+							machine.currentAsyncKind = kind
+							if machine.currentUserObjectPermission(name, "isAccessible") {
+								t.Errorf("%q setting read granted", kind)
+							}
+						}
+					})
+				}
+			}
+		})
+	}
+}

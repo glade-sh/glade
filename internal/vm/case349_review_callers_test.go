@@ -8,7 +8,7 @@ import (
 func TestCase349DecimalScaleParentMatching(t *testing.T) {
 	org := testDataOrg()
 	definition := storage.ObjectDefinition{APIName: "ReviewNumber__c", Fields: map[string]storage.Field{"ReviewKey__c": {APIName: "ReviewKey__c", Type: storage.FieldDecimal, ExternalID: true}}}
-	org.Objects["ReviewNumber__c"] = storage.ObjectState{Definition: definition, Records: map[storage.ID]storage.Record{}}
+	org.Objects["ReviewNumber__c"] = storage.NewObjectState(definition)
 	machine := New(nil)
 	machine.SetOrg(&org)
 	parent := Object("ReviewNumber__c")
@@ -19,7 +19,7 @@ func TestCase349DecimalScaleParentMatching(t *testing.T) {
 		t.Fatalf("scaled pending key: id=%q err=%v", id, err)
 	}
 	object := org.Objects["ReviewNumber__c"]
-	object.Records[stored.ID] = stored
+	object.PutRecord(stored.ID, stored)
 	org.Objects["ReviewNumber__c"] = object
 	id, err = machine.resolveParentRelationshipReferenceID(nil, parent)
 	if err != nil || id != stored.ID {

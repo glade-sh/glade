@@ -21,8 +21,12 @@ func storedUpsertDuplicateResult(objectName, field string, metadata storage.Fiel
 		metadata.Type == storage.FieldString && (textExternalKey || emailLookupKey) &&
 		metadata.Formula == "" && !metadata.AutoNumber && metadata.Label != "" &&
 		key.Kind == storage.ValueString && fieldKeyASCII(key.String) {
-		sort.Strings(ids)
-		message = metadata.Label + ": more than one record found for external id field: [" + strings.Join(ids, ", ") + "]"
+		message = duplicateExternalIDMessage(metadata.Label, ids)
 	}
 	return dmlFailure("", message, "DUPLICATE_EXTERNAL_ID", []string{field})
+}
+
+func duplicateExternalIDMessage(label string, ids []string) string {
+	sort.Strings(ids)
+	return label + ": more than one record found for external id field: [" + strings.Join(ids, ", ") + "]"
 }

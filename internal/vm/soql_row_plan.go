@@ -38,9 +38,10 @@ type loadedReferenceField struct {
 
 // soqlRowPlans keeps the plans of one running query for its next rows.
 type soqlRowPlans struct {
-	byObject map[string]*soqlRowPlan
-	children map[int]*soqlRowPlans
-	parents  map[soqlParentKey]Value
+	heapRoute heapQueryRoute
+	byObject  map[string]*soqlRowPlan
+	children  map[int]*soqlRowPlans
+	parents   map[soqlParentKey]Value
 }
 
 // Rows of a query share parents reached along the same path. A subquery

@@ -22,8 +22,12 @@ func (e *summaryTriggerError) Unwrap() error { return e.error }
 // summaryRefusals are the parents that a statement could not update, by object
 // and Id, with the errors that their children get.
 type summaryRefusals struct {
-	objects []string
-	byID    map[string]map[storage.ID]dml.Result
+	phases   []*summaryRefusals
+	source   string
+	sources  saveRows
+	failures []saveFailure
+	objects  []string
+	byID     map[string]map[storage.ID]dml.Result
 }
 
 func (r *summaryRefusals) add(object string, refused map[storage.ID]dml.Result) {
@@ -58,9 +62,9 @@ type summaryParentRun struct {
 	allOrNone bool
 	order     []string
 	byObject  map[string][]dml.SummaryUpdate
-	// undone is set once a refused parent took its change back out of the
-	// roll-ups over it.
-	undone bool
+	// Refusals can cancel the update above them, but an unrelated row
+	// may still ask for an update even when the total stays the same.
+	undone map[storage.ID]bool
 	// loose are refused parents over parents that no parent of their turn belongs
 	// to. A later object leads to them.
 	loose summaryRefusals
@@ -75,7 +79,7 @@ type summaryParentRun struct {
 // refused rows of its own.
 //
 // NATIVE parent_refusal/org.tsv, @IsTest at 50.0, 62.0, 67.0 and 68.0
-func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) (*summaryRefusals, error) {
+func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, op string, records []storage.Record, allOrNone bool, rollback *dml.SaveAttempt, result *Result) (*summaryRefusals, error) {
 	if engine == nil {
 		return nil, nil
 	}
@@ -97,10 +101,9 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 		update.After.Object = objectName
 		if object, ok := vm.Org.Objects[objectName]; ok {
 			if _, stored, ok := storage.LookupRecordByID(object.Records, update.After.ID); ok {
-				if stored.System.IsDeleted && !update.Changed() {
-					// Deleted by the same statement, after a row of it that left the
-					// roll-up as it was. A changed one still runs its triggers, as
-					// before.
+				// A child deleted before its parent gets the parent's turn even
+				// for an unchanged total. NATIVE parents_and_totals_rows childParentZero.
+				if stored.System.IsDeleted && !update.Changed() && !update.FromChildDelete() {
 					continue
 				}
 				update.After = stored.Clone()
@@ -110,11 +113,30 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 		landed = append(landed, update)
 	}
 	landed = engine.OwnSummaryUpdates(landed)
+	if phases := engine.SummaryPhases(op, records, landed); phases != nil {
+		all := &summaryRefusals{}
+		for _, phase := range phases {
+			landing, end := phase.Begin()
+			refusals, err := vm.landSummaryUpdates(engine, landing, phase.Updates, allOrNone, rollback, result)
+			end()
+			if err != nil {
+				return nil, err
+			}
+			if refusals != nil {
+				refusals.source = phase.Source
+				all.phases = append(all.phases, refusals)
+			}
+		}
+		if len(all.phases) == 0 {
+			return nil, nil
+		}
+		return all, nil
+	}
 	return vm.landSummaryUpdates(engine, engine.BeginSummaryLanding(landed), landed, allOrNone, rollback, result)
 }
 
 // landSummaryUpdates runs the parents, object by object, and ends the landing.
-func (vm *VM) landSummaryUpdates(engine *dml.Engine, landing *dml.SummaryLanding, landed []dml.SummaryUpdate, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) (*summaryRefusals, error) {
+func (vm *VM) landSummaryUpdates(engine *dml.Engine, landing *dml.SummaryLanding, landed []dml.SummaryUpdate, allOrNone bool, rollback *dml.SaveAttempt, result *Result) (*summaryRefusals, error) {
 	defer landing.Remove()
 	run := &summaryParentRun{vm: vm, engine: engine, landing: landing, result: result, allOrNone: allOrNone, byObject: make(map[string][]dml.SummaryUpdate)}
 	for _, update := range landed {
@@ -123,6 +145,7 @@ func (vm *VM) landSummaryUpdates(engine *dml.Engine, landing *dml.SummaryLanding
 		}
 		run.byObject[update.Object] = append(run.byObject[update.Object], update)
 	}
+	run.orderPending(0)
 	refusals := &summaryRefusals{}
 	for turn := 0; turn < len(run.order); {
 		object := run.order[turn]
@@ -131,7 +154,7 @@ func (vm *VM) landSummaryUpdates(engine *dml.Engine, landing *dml.SummaryLanding
 			// An exception that names no parent rolls back the child statement
 			// even when Database allOrNone is false, like an unhandled
 			// after-trigger failure on the child.
-			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
+			if rollbackErr := vm.restoreSaveAttempt(rollback); rollbackErr != nil {
 				return nil, rollbackErr
 			}
 			return nil, err
@@ -155,10 +178,7 @@ func (r *summaryParentRun) object(turn int) (map[storage.ID]dml.Result, int, err
 		return r.attempt(turn, nil, false)
 	}
 	vm := r.vm
-	order, byObject, undone := slices.Clone(r.order), make(map[string][]dml.SummaryUpdate, len(r.order)-turn), r.undone
-	for _, object := range order[turn:] {
-		byObject[object] = r.byObject[object]
-	}
+	order, byObject, undone := slices.Clone(r.order), maps.Clone(r.byObject), maps.Clone(r.undone)
 	unland, start, loose := r.landing.Mark(), turn, r.loose.clone()
 	point := vm.beginDMLRollbackPoint(true, false)
 	var refused map[storage.ID]dml.Result
@@ -168,7 +188,7 @@ func (r *summaryParentRun) object(turn int) (map[storage.ID]dml.Result, int, err
 			vm.finishDMLRollbackPoint(point)
 			return refused, next, err
 		}
-		if err := vm.restoreDMLRollbackPoint(point); err != nil {
+		if err := vm.restoreSaveAttempt(point); err != nil {
 			return nil, next, err
 		}
 		if refused == nil {
@@ -177,10 +197,8 @@ func (r *summaryParentRun) object(turn int) (map[storage.ID]dml.Result, int, err
 		for id, failure := range failures {
 			refused[id] = failure
 		}
-		r.order, r.undone, r.loose = slices.Clone(order), undone, loose.clone()
-		for object, group := range byObject {
-			r.byObject[object] = group
-		}
+		r.order, r.undone, r.loose = slices.Clone(order), maps.Clone(undone), loose.clone()
+		r.byObject = maps.Clone(byObject)
 		unland()
 		point = vm.beginDMLRollbackPoint(true, false)
 		for _, update := range r.byObject[order[turn]] {
@@ -209,7 +227,7 @@ func (r *summaryParentRun) attempt(turn int, refused map[storage.ID]dml.Result, 
 		if _, no := refused[storage.IDIdentityKey(update.After.ID)]; no {
 			continue
 		}
-		if r.undone && !r.landing.Changed(update.Before) {
+		if len(r.undone) > 0 && !r.landing.Changed(update.Before) && update.CausedOnlyBy(r.undone) {
 			continue
 		}
 		if again {
@@ -243,7 +261,7 @@ func (r *summaryParentRun) attempt(turn int, refused map[storage.ID]dml.Result, 
 		}
 		found := false
 		for _, update := range group {
-			if failure := r.vm.refusalOver(r.engine, objectName, above, no, update.Before, update.After); failure.Error != "" {
+			if failure := r.vm.refusalOver(r.engine, objectName, above, no, nil, update.Before, update.After); failure.Error != "" {
 				failures[storage.IDIdentityKey(update.After.ID)] = failure
 				found = true
 			}
@@ -354,6 +372,7 @@ func (r *summaryParentRun) save(turn int, group []dml.SummaryUpdate, failures ma
 	if err := vm.storeTriggerRecords(objectName, records); err != nil {
 		return nil, err
 	}
+	r.landing.ParentEdits(group)
 	rows, err = vm.runTriggers(triggerTimingAfter, "update", records, before, r.result)
 	if err != nil {
 		return nil, &summaryTriggerError{error: dmlExceptionFromTriggerError("update", err), cause: err}
@@ -368,20 +387,33 @@ func (r *summaryParentRun) save(turn int, group []dml.SummaryUpdate, failures ma
 		return nil, err
 	}
 	drop(rows)
-	// The parents over a group follow it when only a nested statement changed
-	// them.
+	// NATIVE ancestor_workflow_score/org.tsv:26-49,138-161.
+	// Reconcile from the provisional trigger edits, including a move
+	// or a workflow that put a value back. Finish drops reverted totals.
+	if vm.hasAutomationForDML(records) {
+		for i := range group {
+			group[i].After = records[i]
+		}
+		r.landing.ParentEdits(group)
+	}
+	// Merge a whole level before choosing the next parent. A waiting
+	// row keeps its earliest before image. Show reads the latest totals.
+	var added []string
 	for _, update := range r.landing.Finish() {
-		if !slices.Contains(r.order[turn+1:], update.Object) {
-			r.order = slices.Insert(r.order, turn+1, update.Object)
-			r.byObject[update.Object] = nil
+		updates, waiting := r.byObject[update.Object]
+		if !waiting {
+			added = append(added, update.Object)
 		}
 		known := func(other dml.SummaryUpdate) bool { return other.After.ID == update.After.ID }
-		if updates := slices.Clone(r.byObject[update.Object]); !slices.ContainsFunc(updates, known) {
-			// Parents run in the order of their Ids, whoever changed them.
-			updates = append(updates, update)
+		if !slices.ContainsFunc(updates, known) {
+			updates = append(slices.Clone(updates), update)
 			slices.SortStableFunc(updates, func(a, b dml.SummaryUpdate) int { return cmp.Compare(a.After.ID, b.After.ID) })
 			r.byObject[update.Object] = updates
 		}
+	}
+	if len(added) > 0 {
+		r.order = slices.Insert(r.order, turn+1, added...)
+		r.orderPending(turn + 1)
 	}
 	return group, nil
 }
@@ -394,11 +426,11 @@ func (r *summaryParentRun) save(turn int, group []dml.SummaryUpdate, failures ma
 func (r *summaryParentRun) automate(records, before []storage.Record) ([]dml.Result, error) {
 	vm := r.vm
 	flows := len(records) > 0 && len(vm.Org.Objects[records[0].Object].Definition.FlowRules) > 0
-	var point vmDMLRollbackPoint
+	var point *dml.SaveAttempt
 	if flows {
 		point = vm.beginDMLRollbackPoint(true, false)
 	}
-	err := vm.applyDeferredAutomation(0, r.engine, records, before, r.allOrNone, vmDMLRollbackPoint{}, r.result)
+	err := vm.applyDeferredAutomation(0, r.engine, records, before, r.allOrNone, nil, r.result)
 	if err == nil {
 		vm.finishDMLRollbackPoint(point)
 		return nil, nil
@@ -416,12 +448,12 @@ func (r *summaryParentRun) automate(records, before []storage.Record) ([]dml.Res
 		return nil, err
 	}
 	// A custom error does not say which parent it refuses, so they run one by one.
-	if err := vm.restoreDMLRollbackPoint(point); err != nil {
+	if err := vm.restoreSaveAttempt(point); err != nil {
 		return nil, err
 	}
 	for i := range records {
 		point := vm.beginDMLRollbackPoint(true, false)
-		err := vm.applyDeferredAutomation(0, r.engine, records[i:i+1], before[i:i+1], r.allOrNone, vmDMLRollbackPoint{}, r.result)
+		err := vm.applyDeferredAutomation(0, r.engine, records[i:i+1], before[i:i+1], r.allOrNone, nil, r.result)
 		if err == nil {
 			vm.finishDMLRollbackPoint(point)
 			continue
@@ -431,7 +463,7 @@ func (r *summaryParentRun) automate(records, before []storage.Record) ([]dml.Res
 			vm.finishDMLRollbackPoint(point)
 			return nil, err
 		}
-		if err := vm.restoreDMLRollbackPoint(point); err != nil {
+		if err := vm.restoreSaveAttempt(point); err != nil {
 			return nil, err
 		}
 		rows[i] = failure
@@ -470,8 +502,28 @@ func (r *summaryParentRun) undo(update dml.SummaryUpdate) {
 	if id, stored, ok := storage.LookupRecordByID(r.vm.Org.Objects[update.Object].Records, update.After.ID); ok && r.vm.isolationJournal != nil {
 		r.vm.isolationJournal.RecordUpdate(update.Object, id, stored)
 	}
-	r.engine.UndoSummaryUpdate(update)
-	r.undone = true
+	r.landing.UndoSummaryUpdate(update)
+	if r.undone == nil {
+		r.undone = make(map[storage.ID]bool)
+	}
+	r.undone[update.After.ID] = true
+}
+
+// orderPending keeps master order among ready objects. An ancestor waits
+// for every descendant in this save, even across two different masters.
+func (r *summaryParentRun) orderPending(start int) {
+	for pending := r.order[start:]; len(pending) > 1; pending = pending[1:] {
+		for i, candidate := range pending {
+			if slices.ContainsFunc(pending, func(other string) bool {
+				return candidate != other && r.over(candidate, other)
+			}) {
+				continue
+			}
+			copy(pending[1:i+1], pending[:i])
+			pending[0] = candidate
+			break
+		}
+	}
 }
 
 // over reports whether rows of child roll up to object, directly or through
@@ -517,6 +569,27 @@ func (vm *VM) summaryParentMayRefuse(engine *dml.Engine, object string) bool {
 		len(vm.Org.Objects[object].Definition.FlowRules) > 0
 }
 
+// NATIVE parent_refusal sumBad, upsert_order oneKindSave and
+// parents_and_totals_rows refusedLine. One detail type reaches its
+// parent's update triggers with the rows that passed validation.
+func (vm *VM) parentTurnBeforeRetry(engine *dml.Engine, op string, input []storage.Record, results []dml.Result) bool {
+	if (op != "insert" && op != "update") || !recordsShareSingleObject(input) {
+		return false
+	}
+	for _, row := range results {
+		if !row.Success && row.StatusCode != "FIELD_CUSTOM_VALIDATION_EXCEPTION" {
+			return false
+		}
+	}
+	for _, update := range engine.PeekSummaryUpdates() {
+		if len(vm.triggersForOperation(update.Object, triggerTimingBefore, "update")) > 0 ||
+			len(vm.triggersForOperation(update.Object, triggerTimingAfter, "update")) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // summaryParentsMayRefuse reports whether a parent that rows of an object roll
 // up to can refuse them.
 func (vm *VM) summaryParentsMayRefuse(op string, records []storage.Record) bool {
@@ -559,7 +632,7 @@ func (vm *VM) summaryParentsMayRefuse(op string, records []storage.Record) bool 
 
 // summaryRefusalOf is the error of the refused parent that one of the versions
 // of a row belongs to.
-func summaryRefusalOf(refused map[storage.ID]dml.Result, fields []string, versions ...storage.Record) dml.Result {
+func summaryRefusalOf(refused map[storage.ID]dml.Result, fields []string, origin *saveFailure, versions ...storage.Record) dml.Result {
 	for _, field := range fields {
 		for _, record := range versions {
 			value, ok := record.GetField(field)
@@ -567,6 +640,9 @@ func summaryRefusalOf(refused map[storage.ID]dml.Result, fields []string, versio
 				continue
 			}
 			if failure, no := refused[storage.IDIdentityKey(storageIDFromValue(value))]; no {
+				if origin != nil {
+					origin.parent, origin.field = storageIDFromValue(value), field
+				}
 				return failure
 			}
 		}
@@ -576,11 +652,11 @@ func summaryRefusalOf(refused map[storage.ID]dml.Result, fields []string, versio
 
 // refusalOver is the error of a refused parent of object that one of the versions
 // of a row belongs to, directly or through the parents between them.
-func (vm *VM) refusalOver(engine *dml.Engine, child, object string, refused map[storage.ID]dml.Result, versions ...storage.Record) dml.Result {
+func (vm *VM) refusalOver(engine *dml.Engine, child, object string, refused map[storage.ID]dml.Result, origin *saveFailure, versions ...storage.Record) dml.Result {
 	if canonical, ok := vm.resolveObjectName(child); ok {
 		child = canonical
 	}
-	if failure := summaryRefusalOf(refused, engine.SummaryForeignKeys(child, object), versions...); failure.Error != "" {
+	if failure := summaryRefusalOf(refused, engine.SummaryForeignKeys(child, object), origin, versions...); failure.Error != "" {
 		return failure
 	}
 	for _, parent := range engine.SummaryParents(child) {
@@ -594,7 +670,7 @@ func (vm *VM) refusalOver(engine *dml.Engine, child, object string, refused map[
 					continue
 				}
 				if _, stored, ok := storage.LookupRecordByID(vm.Org.Objects[parent].Records, storageIDFromValue(value)); ok {
-					if failure := vm.refusalOver(engine, parent, object, refused, stored); failure.Error != "" {
+					if failure := vm.refusalOver(engine, parent, object, refused, origin, stored); failure.Error != "" {
 						return failure
 					}
 				}
@@ -612,46 +688,59 @@ func (vm *VM) refusalOver(engine *dml.Engine, child, object string, refused map[
 func (vm *VM) refuseChildren(engine *dml.Engine, op string, refusals *summaryRefusals, records, before []storage.Record, results []dml.Result) []dml.Result {
 	out := slices.Clone(results)
 	found := false
-	for _, object := range refusals.objects {
-		refused := refusals.byID[object]
-		for i, saved := range results {
-			if i >= len(records) || !saved.Success {
-				continue
+	phases := refusals.phases
+	if len(phases) == 0 {
+		phases = []*summaryRefusals{refusals}
+	}
+	for _, phase := range phases {
+		for _, object := range phase.objects {
+			refused := phase.byID[object]
+			for i, saved := range results {
+				if i >= len(records) || !saved.Success {
+					continue
+				}
+				versions := []storage.Record{records[i]}
+				if i < len(before) {
+					versions = append(versions, before[i])
+				}
+				id := cmp.Or(saved.ID, records[i].ID)
+				if _, stored, ok := storage.LookupRecordByID(vm.Org.Objects[records[i].Object].Records, id); ok {
+					versions = append(versions, stored)
+				}
+				origin := saveFailure{slot: refusals.sources.slot(i), stage: "parent", detail: id}
+				var failure dml.Result
+				// A shared parent can reject one source and accept the next.
+				if phase.source == "" || phase.source == records[i].Object {
+					failure = vm.refusalOver(engine, records[i].Object, object, refused, &origin, versions...)
+				}
+				if failure.Error == "" && (op == "delete" || op == "undelete") {
+					failure = vm.cascadedRefusal(engine, records[i].Object, id, object, refused, op == "delete", phase.source, 0, &origin)
+				}
+				if failure.Error == "" {
+					continue
+				}
+				origin.errors = dmlResultErrors(failure)
+				refusals.failures = append(refusals.failures, origin)
+				found = true
+				if !out[i].Success {
+					out[i].Errors = append(slices.Clone(dmlResultErrors(out[i])), dmlResultErrors(failure)...)
+					continue
+				}
+				failure.ID = ""
+				if op != "insert" && !(op == "upsert" && saved.Created) {
+					failure.ID = id
+				}
+				failure.RefusedByParent = true
+				failure.UpsertCreated = saved.UpsertCreated || saved.Created
+				out[i] = failure
 			}
-			versions := []storage.Record{records[i]}
-			if i < len(before) {
-				versions = append(versions, before[i])
-			}
-			id := cmp.Or(saved.ID, records[i].ID)
-			if _, stored, ok := storage.LookupRecordByID(vm.Org.Objects[records[i].Object].Records, id); ok {
-				versions = append(versions, stored)
-			}
-			failure := vm.refusalOver(engine, records[i].Object, object, refused, versions...)
-			if failure.Error == "" && (op == "delete" || op == "undelete") {
-				failure = vm.cascadedRefusal(engine, records[i].Object, id, object, refused, op == "delete", 0)
-			}
-			if failure.Error == "" {
-				continue
-			}
-			found = true
-			if !out[i].Success {
-				out[i].Errors = append(slices.Clone(dmlResultErrors(out[i])), dmlResultErrors(failure)...)
-				continue
-			}
-			failure.ID = ""
-			if op != "insert" && !(op == "upsert" && saved.Created) {
-				failure.ID = id
-			}
-			failure.RefusedByParent = true
-			failure.UpsertCreated = saved.UpsertCreated || saved.Created
-			out[i] = failure
 		}
 	}
 	if found {
 		return out
 	}
 	// The parent belongs to none of the rows, so no row can go on without it.
-	refused := refusals.byID[refusals.objects[0]]
+	refused := phases[0].byID[phases[0].objects[0]]
 	first := refused[slices.Min(slices.Collect(maps.Keys(refused)))]
 	for i := range out {
 		if out[i].Success {
@@ -670,7 +759,7 @@ func (vm *VM) refuseChildren(engine *dml.Engine, op string, refusals *summaryRef
 // with their master.
 //
 // NATIVE parent_refusal/org.tsv other methods, @IsTest at 50.0, 62.0, 67.0 and 68.0
-func (vm *VM) cascadedRefusal(engine *dml.Engine, master string, id storage.ID, object string, refused map[storage.ID]dml.Result, deleted bool, depth int) dml.Result {
+func (vm *VM) cascadedRefusal(engine *dml.Engine, master string, id storage.ID, object string, refused map[storage.ID]dml.Result, deleted bool, source string, depth int, origin *saveFailure) dml.Result {
 	none := dml.Result{Success: true}
 	if canonical, ok := vm.resolveObjectName(master); ok {
 		master = canonical
@@ -691,14 +780,23 @@ func (vm *VM) cascadedRefusal(engine *dml.Engine, master string, id storage.ID, 
 		}
 		fields := engine.SummaryForeignKeys(name, object)
 		for _, row := range child.Records {
+			// A detail deleted separately gets its own refusal. Its master
+			// can still be deleted and take it along on the retry.
+			// NATIVE parents_and_totals_rows childParentFivePartialRefusing.
+			if deleted && !storage.IDsEqual(row.System.CascadeDeletedByID, id) {
+				continue
+			}
 			if row.System.IsDeleted != deleted || !slices.ContainsFunc(links, func(link string) bool {
 				return storage.IDIdentityKey(storageIDFromValue(row.Fields[link])) == key
 			}) {
 				continue
 			}
-			failure := summaryRefusalOf(refused, fields, row)
+			var failure dml.Result
+			if source == "" || source == name {
+				failure = summaryRefusalOf(refused, fields, origin, row)
+			}
 			if failure.Error == "" {
-				failure = vm.cascadedRefusal(engine, name, row.ID, object, refused, deleted, depth+1)
+				failure = vm.cascadedRefusal(engine, name, row.ID, object, refused, deleted, source, depth+1, origin)
 			}
 			if failure.Error != "" {
 				return failure
@@ -724,4 +822,41 @@ func flowRefusal(err error) (dml.Result, bool) {
 		return failure, true
 	}
 	return dml.FlowSourceRefusal(err)
+}
+
+// NATIVE sibling_delete_refusal/org.tsv:18-145. Independent detail
+// types finish their delete and parent turns in order. Keep a shared
+// delete context for a master and its details or linked input types.
+func (vm *VM) siblingDeleteGroups(records []storage.Record) [][]int {
+	if len(records) < 2 || recordsShareSingleObject(records) {
+		return nil
+	}
+	groups := groupedRecordIndicesByObject(records, 0)
+	engine := dml.Engine{Org: vm.Org, SummaryByChild: vm.dmlSummaryByChild}
+	input := map[string]bool{}
+	for _, group := range groups {
+		input[records[group[0]].Object] = true
+	}
+	seen := map[string]bool{}
+	shared := false
+	for name := range input {
+		for _, rel := range vm.Org.Objects[name].Definition.Relations {
+			for _, parent := range rel.ParentObjects {
+				if parent != name && input[parent] {
+					return nil
+				}
+			}
+		}
+		for _, parent := range engine.SummaryParents(name) {
+			if input[parent] {
+				return nil
+			}
+			shared = shared || seen[parent]
+			seen[parent] = true
+		}
+	}
+	if !shared {
+		return nil
+	}
+	return groups
 }

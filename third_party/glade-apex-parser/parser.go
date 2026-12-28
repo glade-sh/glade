@@ -103,6 +103,34 @@ func (t *IncrementalTree) Close() {
 	}
 }
 
+// VisitTokens reports the byte spans of the parser's tokens, including
+// punctuation. Comments and missing recovery nodes have no token here.
+func (t *IncrementalTree) VisitTokens(visit func(start, end int)) {
+	if t == nil || t.tree == nil {
+		return
+	}
+	var walk func(*tree_sitter.Node)
+	walk = func(node *tree_sitter.Node) {
+		if node == nil || node.StartByte() == node.EndByte() {
+			return
+		}
+		switch node.Kind() {
+		case "line_comment", "block_comment":
+			return
+		case "string_literal", "multi_line_string_literal":
+		default:
+			if n := node.ChildCount(); n > 0 {
+				for i := uint(0); i < n; i++ {
+					walk(node.Child(i))
+				}
+				return
+			}
+		}
+		visit(int(node.StartByte()), int(node.EndByte()))
+	}
+	walk(t.tree.RootNode())
+}
+
 // Nodes returns the nodes of the tree, as ParseSourceAST returns them for
 // source, the text the tree was parsed from.
 func (t *IncrementalTree) Nodes(source string) []ASTNode {
@@ -269,7 +297,40 @@ func (p *Parser) ParseSourceAST(path, source string) ASTFile {
 	return out
 }
 
+// The tree grammar can end a multiline literal at an embedded apostrophe.
+// Preserve both delimiters and all byte positions in the parser input.
+func normalizeMultilineStrings(source string) string {
+	if !strings.Contains(source, "'''") {
+		return source
+	}
+	var out []byte
+	for i := 0; i < len(source); {
+		switch {
+		case source[i] == '\'':
+			end, ok := MultilineStringEnd(source, i)
+			if !ok {
+				i = skipApexString(source, i)
+				continue
+			}
+			for j := i + 3; j < end-3; j++ {
+				if source[j] == '\'' {
+					normalizationBytes(source, &out)[j] = ' '
+				}
+			}
+			i = end
+		case hasPrefixAt(source, i, "//"):
+			i = skipUntilNewline(source, i)
+		case hasPrefixAt(source, i, "/*"):
+			i = skipBlockComment(source, i)
+		default:
+			i++
+		}
+	}
+	return normalizedSource(source, out)
+}
+
 func normalizeApexSource(source string) string {
+	source = normalizeMultilineStrings(source)
 	return normalizeInlineQueryOffsets(normalizeInlineSOQLFormula(normalizeInlineSOSL(normalizeExplicitConstructorInvocations(normalizePackageQualifiedReferences(normalizeTriggerContextReferences(normalizeVoidIdentifiers(source)))))))
 }
 
@@ -1280,27 +1341,7 @@ func copyApexString(out *strings.Builder, source string, start int) int {
 }
 
 func skipApexString(source string, start int) int {
-	i := start + 1
-	for i < len(source) {
-		if source[i] == '\'' && !hasOddPrecedingBackslashes(source, i) {
-			if i+1 < len(source) && source[i+1] == '\'' {
-				i += 2
-				continue
-			}
-			return i + 1
-		}
-		i++
-	}
-	return i
-}
-
-func hasOddPrecedingBackslashes(source string, index int) bool {
-	count := 0
-	for index > 0 && source[index-1] == '\\' {
-		count++
-		index--
-	}
-	return count%2 == 1
+	return StringLiteralEnd(source, start)
 }
 
 func copyUntilNewline(out *strings.Builder, source string, start int) int {

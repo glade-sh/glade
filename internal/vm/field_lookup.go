@@ -3,12 +3,23 @@ package vm
 import (
 	"math"
 	"strings"
+
+	"github.com/glade-sh/glade/internal/ir"
 )
 
 func (vm *VM) lookupField(typeName, fieldName string) (Field, string, bool) {
 	return vm.lookupFieldForReceiver(typeName, fieldName, false)
 }
 func (vm *VM) lookupFieldForReceiver(typeName, fieldName string, preferDependency bool) (Field, string, bool) {
+	field, owner, ok := vm.instanceFieldDeclaration(typeName, fieldName, preferDependency)
+	if ok && vm.coverage != nil {
+		vm.coverProperty(field, owner)
+	}
+	return field, owner, ok
+}
+
+// Type inference can inspect a property without reading it.
+func (vm *VM) instanceFieldDeclaration(typeName, fieldName string, preferDependency bool) (Field, string, bool) {
 	question := fieldHolderQuestion{typeName, fieldName, false, preferDependency}
 	start, ctx := vm.fieldHolder(question, typeName)
 	for typeName = start; typeName != ""; {
@@ -18,9 +29,6 @@ func (vm *VM) lookupFieldForReceiver(typeName, fieldName string, preferDependenc
 		}
 		if field, ok := vm.lookupClassField(&class, fieldName, preferDependency); ok {
 			vm.rememberFieldHolder(ctx, question, typeName)
-			if vm.coverage != nil {
-				vm.coverProperty(field, class.runtimeName())
-			}
 			field.StorageName = ownFieldSlot(class.runtimeName(), field.StorageName)
 			return field, class.runtimeName(), true
 		}
@@ -29,6 +37,55 @@ func (vm *VM) lookupFieldForReceiver(typeName, fieldName string, preferDependenc
 	vm.rememberFieldHolder(ctx, question, "")
 	return Field{}, "", false
 }
+
+// A cast or a declaration selects a field on that class. Storage still
+// belongs to the original instance, including the fields it hides.
+// NATIVE internal/apextest/testdata/conformance/argument_and_receiver_views/org.tsv:2-5
+func (vm *VM) lookupPathField(receiver Value, fieldName string) (Field, string, bool) {
+	runtime := runtimeObjectType(receiver)
+	if receiver.classInstance && receiver.Static != "" && !strings.EqualFold(receiver.Static, runtime) {
+		view := vm.resolveTypeNameInClass(vm.currentClass, receiver.Static)
+		if vm.isSubclass(runtime, view) {
+			if field, owner, ok := vm.instanceFieldDeclaration(view, fieldName, vm.currentMethod.Dependency); ok && plainInstanceField(field) {
+				return field, owner, true
+			}
+		}
+	}
+	return vm.lookupReceiverField(runtime, fieldName)
+}
+
+// Inside a method, this has the view of the executing class. Keep the
+// caller's alias and the runtime identity intact.
+// NATIVE field_and_method_owners/org.tsv:2-9 throughParent, outside and fields
+func (vm *VM) thisReceiver(value Value) Value {
+	class := vm.methodTypeResolutionClass(&vm.currentMethod)
+	if class == "" {
+		class = vm.currentClass
+	}
+	if class != "" {
+		value.Static = class
+	}
+	return value
+}
+
+// An alias can carry the last view written through a different variable.
+func fieldReceiver(value Value, declared string) Value {
+	if value.classInstance && declared != "" {
+		value.Static = declared
+	}
+	return value
+}
+
+// An assignment used as a value has the type of its left side, which selects
+// the field a read of it gives.
+// NATIVE internal/apextest/testdata/conformance/hidden_field_receivers/org.tsv members, targets and overloads
+func (vm *VM) assignedView(expr *ir.Expr, value Value) Value {
+	if !value.classInstance {
+		return value
+	}
+	return fieldReceiver(value, vm.declaredType(expr, runningLocals{vm}))
+}
+
 func (vm *VM) lookupReceiverField(typeName, fieldName string) (Field, string, bool) {
 	if vm.currentClass != "" && (strings.EqualFold(typeName, vm.currentClass) || vm.isSubclass(typeName, vm.currentClass)) {
 		if class, ok := vm.classEntry(vm.currentClass); ok {
@@ -47,6 +104,30 @@ func (vm *VM) lookupStaticField(typeName, fieldName string) (Field, string, bool
 	return vm.lookupStaticFieldForReceiver(typeName, fieldName, false)
 }
 func (vm *VM) lookupStaticFieldForReceiver(typeName, fieldName string, preferDependency bool) (Field, string, bool) {
+	field, owner, ok := vm.staticFieldDeclaration(typeName, fieldName, preferDependency)
+	if !ok {
+		return Field{}, "", false
+	}
+	if vm.sharedStaticClasses && staticFieldValueMayMutate(field) {
+		class, ok := vm.ensureMutableClass(owner)
+		if !ok {
+			return Field{}, "", false
+		}
+		field, ok = vm.lookupClassStaticField(&class, fieldName, preferDependency)
+		if !ok {
+			return Field{}, "", false
+		}
+	}
+	if field.Value.Kind == "" {
+		field.Value = defaultValue(field.Type, field.InitialValue)
+	}
+	if vm.coverage != nil {
+		vm.coverProperty(field, owner)
+	}
+	return field, owner, true
+}
+
+func (vm *VM) staticFieldDeclaration(typeName, fieldName string, preferDependency bool) (Field, string, bool) {
 	question := fieldHolderQuestion{typeName, fieldName, true, preferDependency}
 	start, ctx := vm.fieldHolder(question, typeName)
 	if start == "" {
@@ -66,22 +147,6 @@ func (vm *VM) lookupStaticFieldForReceiver(typeName, fieldName string, preferDep
 				}
 				if field, ok := vm.lookupClassStaticField(&class, fieldName, preferDependency); ok {
 					vm.rememberFieldHolder(ctx, question, current)
-					if vm.sharedStaticClasses && staticFieldValueMayMutate(field) {
-						class, ok = vm.ensureMutableClass(class.runtimeName())
-						if !ok {
-							return Field{}, "", false
-						}
-						field, ok = vm.lookupClassStaticField(&class, fieldName, preferDependency)
-						if !ok {
-							return Field{}, "", false
-						}
-					}
-					if field.Value.Kind == "" {
-						field.Value = defaultValue(field.Type, field.InitialValue)
-					}
-					if vm.coverage != nil {
-						vm.coverProperty(field, class.runtimeName())
-					}
 					return field, class.runtimeName(), true
 				}
 				current = vm.resolvedSuperClassName(class)

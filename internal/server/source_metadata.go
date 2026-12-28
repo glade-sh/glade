@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -39,6 +40,8 @@ type metadataComponent struct {
 	ContentType  string
 	CacheControl string
 	Deployed     bool
+	APIVersion   string // of a deployed class or trigger
+	Inactive     bool
 }
 
 type listViewMetadata struct {
@@ -48,6 +51,7 @@ type listViewMetadata struct {
 	Label         string
 	Columns       []string
 	FilterScope   string
+	FilterLogic   string
 	FileName      string
 	Filters       []listViewFilterXML
 	Visibility    string
@@ -95,6 +99,7 @@ type listViewXML struct {
 	Label       string              `xml:"label"`
 	Columns     []string            `xml:"columns"`
 	FilterScope string              `xml:"filterScope"`
+	FilterLogic string              `xml:"booleanFilter,omitempty"`
 	Filters     []listViewFilterXML `xml:"filters"`
 }
 
@@ -289,7 +294,7 @@ func codeIntelSymbolID(raw string, graph codeintel.Graph) (codeintel.SymbolID, b
 func (m *SourceMetadata) loadToolingObjects() error {
 	defs := map[string]storage.ObjectDefinition{
 		"ApexClass":         writableToolingDefinition("ApexClass"),
-		"ApexTrigger":       toolingObjectDefinition("ApexTrigger", "Apex Trigger", "01q", []string{"Name", "Body", "BodyCrc", "ApiVersion", "Status", "IsValid", "LengthWithoutComments", "TableEnumOrId"}),
+		"ApexTrigger":       writableToolingDefinition("ApexTrigger"),
 		"ApexPage":          toolingObjectDefinition("ApexPage", "Apex Page", "066", []string{"Name", "Markup", "ApiVersion", "MasterLabel"}),
 		"ApexComponent":     toolingObjectDefinition("ApexComponent", "Apex Component", "099", []string{"Name", "Markup", "ApiVersion", "MasterLabel"}),
 		"StaticResource":    writableToolingDefinition("StaticResource"),
@@ -396,11 +401,14 @@ func (m *SourceMetadata) addSourceComponents(objectName, prefix string, paths []
 			}
 		}
 		var apiVersion string
+		var inactive bool
 		if visualforce {
 			apiVersion, err = resource.ReportedVisualforceAPIVersion(path, m.Project.SourceAPIVersion)
 		} else {
 			projectVersion := sourceAPIVersion(m.Project.SourceAPIVersion)
-			declared := project.EffectiveSourceAPIVersion(path, projectVersion)
+			meta, _ := m.Project.ReadFile(path + "-meta.xml")
+			declared, disabled := project.ApexSourceMetadata(meta, projectVersion)
+			inactive = disabled
 			apiVersion, err = apexversion.NormalizeSource(declared)
 			if err != nil {
 				apiVersion, err = apexversion.NormalizeSource(projectVersion)
@@ -412,6 +420,9 @@ func (m *SourceMetadata) addSourceComponents(objectName, prefix string, paths []
 		fields := apexToolingSourceFields(name, body, apiVersion)
 		if objectName == "ApexTrigger" {
 			fields["TableEnumOrId"] = storage.StringValue(triggerObjectName(body))
+			if inactive {
+				fields["Status"] = storage.StringValue("Inactive")
+			}
 		} else if objectName == "ApexClass" && m.Project.Namespace != "" {
 			fields["NamespacePrefix"] = storage.StringValue(m.Project.Namespace)
 		} else if objectName == "ApexPage" || objectName == "ApexComponent" {
@@ -441,6 +452,12 @@ func apexToolingSourceFields(name, body, apiVersion string) map[string]storage.V
 		"LengthWithoutComments": storage.IntegerValue(int64(len(body))),
 	}
 }
+
+// listViewDateColumns are the column names of the two timestamps a view may
+// show. NATIVE describe_rest_list_view/org.tsv
+var listViewDateColumns = []string{"CREATED_DATE", "LAST_UPDATE"}
+
+var customMetadataListViewColumns = []string{"DeveloperName", "IsProtected", "Label", "Language", "MasterLabel", "NamespacePrefix", "QualifiedApiName"}
 
 func (m *SourceMetadata) loadObjectMetadata() error {
 	definitions := map[string]storage.ObjectDefinition{}
@@ -476,6 +493,15 @@ func (m *SourceMetadata) loadObjectMetadata() error {
 				if !accepted {
 					return fmt.Errorf("In field: columns - no CustomField named %s.%s found", view.ObjectName, column)
 				}
+				continue
+			}
+			// A custom object with a text record name takes them. Other shapes
+			// keep the lookup below.
+			if strings.HasSuffix(view.ObjectName, "__c") && hasDefinition && !definition.Fields["Name"].AutoNumber && slices.Contains(listViewDateColumns, column) {
+				continue
+			}
+			// Every custom metadata type has these, declared or not.
+			if strings.HasSuffix(view.ObjectName, "__mdt") && slices.ContainsFunc(customMetadataListViewColumns, func(name string) bool { return strings.EqualFold(name, column) }) {
 				continue
 			}
 			if hasDefinition {
@@ -554,6 +580,7 @@ func loadListView(path string, ordinal int) (listViewMetadata, error) {
 		Label:         label,
 		Columns:       trimStringList(raw.Columns),
 		FilterScope:   strings.TrimSpace(raw.FilterScope),
+		FilterLogic:   strings.TrimSpace(raw.FilterLogic),
 		FileName:      path,
 		Filters:       raw.Filters,
 	}, nil
@@ -640,8 +667,9 @@ func (m *SourceMetadata) addToolingSchemaMetadataRecords() error {
 		if err != nil {
 			return err
 		}
+		_, developerName := customDeveloperName(name)
 		m.addToolingRecord("CustomObject", sequenceID("01I", i+1), map[string]storage.Value{
-			"DeveloperName":   storage.StringValue(name),
+			"DeveloperName":   storage.StringValue(developerName),
 			"FullName":        storage.StringValue(name),
 			"MasterLabel":     storage.StringValue(label),
 			"NamespacePrefix": storage.StringValue(m.Project.Namespace),
@@ -847,6 +875,10 @@ func (m *SourceMetadata) sortAndIndexComponents() {
 			return m.Compact[objectName][i].DeveloperName < m.Compact[objectName][j].DeveloperName
 		})
 	}
+	m.indexComponents()
+}
+
+func (m *SourceMetadata) indexComponents() {
 	sort.Slice(m.Components, func(i, j int) bool {
 		if m.Components[i].Type == m.Components[j].Type {
 			return m.Components[i].FullName < m.Components[j].FullName

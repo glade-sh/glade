@@ -1,0 +1,1709 @@
+apis	object	fields
+50.0 62.0 67.0 68.0	AIApplication	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AIApplicationConfig	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AIDataDefinition	CreatedById,LastModifiedById
+62.0 67.0 68.0	AIError	AiStateId,CreatedById,LastModifiedById
+50.0	AIError	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AIInsightAction	ActionId,AiRecordInsightId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AIInsightFeedback	AiRecordInsightId,CreatedById,LastModifiedById,ValueId
+50.0	AIInsightReason	AiInsightValueId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AIInsightReason	AiInsightValueId,CreatedById,LastModifiedById,RelatedInsightReasonId
+62.0 67.0 68.0	AIInsightReasonMLModelFactor	CreatedById,InsightReasonId,LastModifiedById,ModelFactorId
+50.0 62.0 67.0 68.0	AIInsightValue	AiInsightActionId,AiRecordInsightId,CreatedById,LastModifiedById,SobjectLookupValueId
+50.0	AIMetric	CreatedById,LastModifiedById
+62.0 67.0 68.0	AIMetric	CreatedById,LastModifiedById,ModelId
+50.0 62.0 67.0 68.0	AIModel	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AIModelDefinition	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AIModelGraph	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AIPredictionDefinition	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AIPredictionEvent	CreatedById
+62.0 67.0 68.0	AIRecordInsight	AiApplicationId,CreatedById,LastModifiedById,MlPredictionDefinitionId,ModelId,PredictionDefinitionId,TargetId
+50.0	AIRecordInsight	CreatedById,LastModifiedById,TargetId
+62.0 67.0 68.0	AIState	AiApplicationId,CreatedById,LastModifiedById,TargetId
+50.0	AIState	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AcceptedEventRelation	CreatedById,EventId,LastModifiedById,RelationId
+50.0 62.0 67.0 68.0	Account	CreatedById,DandbCompanyId,LastModifiedById,MasterRecordId,OperatingHoursId,OwnerId,ParentId
+50.0 62.0 67.0 68.0	AccountChangeEvent	CreatedById,DandbCompanyId,LastModifiedById,OperatingHoursId,OwnerId,ParentId
+50.0 62.0 67.0 68.0	AccountCleanInfo	AccountId,CreatedById,LastModifiedById,LastStatusChangedById
+62.0 67.0 68.0	AccountCleanInfoChangeEvent	AccountId,CreatedById,LastModifiedById,LastStatusChangedById
+50.0 62.0 67.0 68.0	AccountContactRole	AccountId,ContactId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AccountContactRoleChangeEvent	AccountId,ContactId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AccountFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	AccountHistory	AccountId,CreatedById
+50.0 62.0 67.0 68.0	AccountPartner	AccountFromId,AccountToId,CreatedById,LastModifiedById,OpportunityId,ReversePartnerId
+50.0 62.0 67.0 68.0	AccountShare	AccountId,LastModifiedById,UserOrGroupId
+50.0 62.0 67.0 68.0	ActionLinkGroupTemplate	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ActionLinkTemplate	ActionLinkGroupTemplateId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ActiveFeatureLicenseMetric	-
+62.0 67.0 68.0	ActivePermSetLicenseMetric	PermissionSetLicenseId
+62.0 67.0 68.0	ActiveProfileMetric	ProfileId,UserLicenseId
+62.0 67.0 68.0	ActivityFieldHistory	ActivityId,ChangedById,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ActivityHistory	AccountId,AlternateDetailId,CreatedById,LastModifiedById,OwnerId,WhatId,WhoId
+62.0 67.0 68.0	ActivityRecurrence2	CreatedById,LastModifiedById,OwnerId,ParentId,UserId,WhatId,WhoId
+50.0	ActivityRecurrence2	CreatedById,LastModifiedById,OwnerId,UserId,WhatId,WhoId
+62.0 67.0 68.0	ActivityRecurrence2Exception	CreatedById,LastModifiedById,OwnerId,RecurrenceId,WhatId,WhoId
+50.0	ActivityRecurrence2Exception	CreatedById,LastModifiedById,OwnerId,WhatId,WhoId
+62.0 67.0 68.0	ActivityRecurrence2ExceptionShare	LastModifiedById,ParentId,UserOrGroupId
+50.0	ActivityRecurrence2ExceptionShare	LastModifiedById,UserOrGroupId
+62.0 67.0 68.0	ActivityRecurrence2Share	LastModifiedById,ParentId,UserOrGroupId
+50.0	ActivityRecurrence2Share	LastModifiedById,UserOrGroupId
+67.0 68.0	ActorReactiveAskRespEvent	CreatedById
+50.0 62.0 67.0 68.0	AdditionalNumber	CallCenterId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Address	CreatedById,LastModifiedById,ParentId
+68.0	AddressChangeEvent	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	AddressHistory	AddressId,CreatedById
+68.0	AgentAuthLinkCompleteEvent	-
+68.0	AgentHealthAlertEvent	-
+50.0 62.0 67.0 68.0	AggregateResult	-
+67.0 68.0	AiJobRun	CreatedById,LastModifiedById,OwnerId
+67.0	AiJobRunItem	AiJobRunId,CreatedById,LastModifiedById,OwnerId
+68.0	AiJobRunItem	AiJobRunId,CreatedById,LastModifiedById,OwnerId,SourceAiJobRunId
+67.0 68.0	AiJobRunItemShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	AiJobRunShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	AiJobRunStatusEvent	CreatedById
+62.0 67.0 68.0	AlternativePaymentMethod	AccountId,CreatedById,LastModifiedById,OwnerId,PaymentGatewayId
+62.0 67.0 68.0	AlternativePaymentMethodShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	AnalyticsTaskStatusEvent	CreatedById
+67.0 68.0	AnalyticsUserAttrFuncTkn	CreatedById,LastModifiedById,OwnerId
+67.0 68.0	AnalyticsUserAttrFuncTknShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	Announcement	CreatedById,FeedItemId,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	ApexClass	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ApexComponent	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ApexEmailNotification	CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	ApexLog	LogUserId
+50.0 62.0 67.0 68.0	ApexPage	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ApexPageInfo	-
+50.0 62.0 67.0 68.0	ApexTestQueueItem	ApexClassId,CreatedById,ParentJobId,TestRunResultId
+50.0 62.0 67.0 68.0	ApexTestResult	ApexClassId,ApexLogId,ApexTestRunResultId,AsyncApexJobId,QueueItemId
+50.0 62.0 67.0 68.0	ApexTestResultLimits	ApexTestResultId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ApexTestRunResult	AsyncApexJobId,CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	ApexTestSuite	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ApexTrigger	CreatedById,LastModifiedById
+62.0 67.0 68.0	ApexTypeImplementor	ApexClassId,InterfaceApexClassId
+50.0 62.0 67.0 68.0	ApiAnomalyEvent	PolicyId,UserId
+50.0 62.0 67.0 68.0	ApiAnomalyEventStore	PolicyId,UserId
+50.0 62.0 67.0 68.0	ApiAnomalyEventStoreFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	ApiEvent	ConnectedAppId,LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	ApiEvent	ConnectedAppId,LoginHistoryId,PolicyId,UserId
+67.0 68.0	ApiEventStream	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	ApiEventStream	LoginHistoryId,PolicyId,UserId
+67.0 68.0	ApiPrtcPolicyChangeEvent	CreatedById
+50.0 62.0 67.0 68.0	AppAnalyticsQueryRequest	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AppDefinition	-
+50.0 62.0 67.0 68.0	AppExtension	CreatedById,FieldServiceMobileSettingsId,LastModifiedById
+62.0 67.0 68.0	AppExtensionChangeEvent	CreatedById,FieldServiceMobileSettingsId,LastModifiedById
+50.0 62.0 67.0 68.0	AppMenuItem	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AppTabMember	AppDefinitionId,TabDefinitionId
+50.0 62.0 67.0 68.0	AppUsageAssignment	CreatedById,LastModifiedById,RecordId
+50.0	AppleDomainVerification	CreatedById,LastModifiedById,ParentId
+62.0 67.0 68.0	AppointmentTopicTimeSlot	CreatedById,LastModifiedById,OperatingHoursId,TimeSlotId,WorkTypeGroupId,WorkTypeId
+62.0 67.0 68.0	AppointmentTopicTimeSlotFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	AppointmentTopicTimeSlotHistory	AppointmentTopicTimeSlotId,CreatedById
+62.0 67.0 68.0	ApprovalSubmission	CreatedById,FlowOrchestrationInstanceId,LastModifiedById,OwnerId,RelatedRecordId,SubmittedById
+62.0 67.0 68.0	ApprovalSubmissionDetail	ActionPerformedById,ApprovalSubmissionId,ApprovalWorkItemId,CreatedById,LastModifiedById
+67.0 68.0	ApprovalSubmissionDetailFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	ApprovalSubmissionDetailHistory	ApprovalSubmissionDetailId,CreatedById
+67.0 68.0	ApprovalSubmissionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	ApprovalSubmissionHistory	ApprovalSubmissionId,CreatedById
+62.0 67.0 68.0	ApprovalSubmissionShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	ApprovalWorkItem	ApprovalSubmissionId,AssignedToId,CreatedById,FlowOrchestrationWorkItemId,LastModifiedById,OwnerId,ParentWorkItemId,RelatedRecordId,ReviewedById
+62.0	ApprovalWorkItem	ApprovalSubmissionId,AssignedToId,CreatedById,FlowOrchestrationWorkItemId,LastModifiedById,OwnerId,RelatedRecordId,ReviewedById
+67.0 68.0	ApprovalWorkItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	ApprovalWorkItemHistory	ApprovalWorkItemId,CreatedById
+62.0 67.0 68.0	ApprovalWorkItemShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ApptBundleAggrDurDnscale	BundleAggregationPolicyId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ApptBundleAggrDurDnscaleFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ApptBundleAggrPolicy	BundlePolicyId,CreatedById,FilterCriteriaId,LastModifiedById
+62.0 67.0 68.0	ApptBundleAggrPolicyFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ApptBundleConfig	CreatedById,CriteriaForAutoUnbundlingId,LastModifiedById,OwnerId
+62.0 67.0 68.0	ApptBundleConfigFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ApptBundleConfigHistory	ApptBundleConfigId,CreatedById
+62.0 67.0 68.0	ApptBundleConfigShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ApptBundlePolicy	CreatedById,FilterCriteriaId,LastModifiedById,OwnerId
+62.0 67.0 68.0	ApptBundlePolicyFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ApptBundlePolicyShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ApptBundlePolicySvcTerr	BundlePolicyId,CreatedById,LastModifiedById,ServiceTerritoryId
+62.0 67.0 68.0	ApptBundlePolicySvcTerrFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ApptBundlePropagatePolicy	BundlePolicyId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ApptBundlePropagatePolicyFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ApptBundleRestrictPolicy	BundlePolicyId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ApptBundleRestrictPolicyFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ApptBundleSortPolicy	BundlePolicyId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ApptBundleSortPolicyFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	Asset	AccountId,AssetProvidedById,AssetServicedById,ContactId,CreatedById,LastModifiedById,LocationId,OwnerId,ParentId,Product2Id,RootAssetId
+62.0 67.0 68.0	AssetAccountParticipant	AccountId,AssetId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AssetAccountParticipantChangeEvent	AccountId,AssetId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AssetAccountParticipantFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	AssetAccountParticipantHistory	AssetAccountParticipantId,CreatedById
+50.0 62.0 67.0 68.0	AssetAction	AssetId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AssetActionSource	AssetActionId,CreatedById,LastModifiedById,ReferenceEntityItemId
+62.0 67.0 68.0	AssetAttribute	AssetId,AttributeDefinitionId,AttributePicklistValueId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AssetAttributeChangeEvent	AssetId,AttributeDefinitionId,AttributePicklistValueId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AssetChangeEvent	AccountId,AssetProvidedById,AssetServicedById,ContactId,CreatedById,LastModifiedById,LocationId,OwnerId,ParentId,Product2Id,RootAssetId
+62.0 67.0 68.0	AssetContactParticipant	AssetId,ContactId,CreatedById,LastModifiedById
+67.0 68.0	AssetContactParticipantChangeEvent	AssetId,ContactId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AssetContactParticipantFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	AssetContactParticipantHistory	AssetContactParticipantId,CreatedById
+50.0 62.0 67.0 68.0	AssetDowntimePeriod	AssetId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AssetDowntimePeriodFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	AssetDowntimePeriodHistory	AssetDowntimePeriodId,CreatedById
+50.0 62.0 67.0 68.0	AssetFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	AssetHistory	AssetId,CreatedById
+50.0 62.0 67.0 68.0	AssetRelationship	AssetId,CreatedById,LastModifiedById,RelatedAssetId
+62.0 67.0 68.0	AssetRelationshipChangeEvent	AssetId,CreatedById,LastModifiedById,RelatedAssetId
+50.0 62.0 67.0 68.0	AssetRelationshipFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	AssetRelationshipHistory	AssetRelationshipId,CreatedById
+50.0 62.0 67.0 68.0	AssetShare	AssetId,LastModifiedById,UserOrGroupId
+50.0 62.0	AssetStatePeriod	AssetId,CreatedById,LastModifiedById
+67.0 68.0	AssetStatePeriod	AssetId,CreatedById,LastModifiedById,LegalEntityId
+62.0 67.0 68.0	AssetStatePeriodAttribute	AssetStatePeriodId,AttributeDefinitionId,AttributePicklistValueId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AssetTokenEvent	AssetId,ConnectedAppId,CreatedById,ExternalClientApplicationId,UserId
+50.0	AssetTokenEvent	AssetId,ConnectedAppId,CreatedById,UserId
+50.0 62.0 67.0 68.0	AssetWarranty	AssetId,CreatedById,LastModifiedById,Pricebook2Id,WarrantyTermId
+50.0 62.0 67.0 68.0	AssetWarrantyChangeEvent	AssetId,CreatedById,LastModifiedById,Pricebook2Id,WarrantyTermId
+50.0 62.0 67.0 68.0	AssetWarrantyFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	AssetWarrantyHistory	AssetWarrantyId,CreatedById
+50.0 62.0 67.0 68.0	AssignedResource	CreatedById,LastModifiedById,ServiceAppointmentId,ServiceCrewId,ServiceResourceId
+50.0 62.0 67.0 68.0	AssignedResourceChangeEvent	CreatedById,LastModifiedById,ServiceAppointmentId,ServiceCrewId,ServiceResourceId
+50.0 62.0 67.0 68.0	AssignedResourceFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	AssignedResourceHistory	AssignedResourceId,CreatedById
+50.0 62.0 67.0 68.0	AssignmentRule	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AssociatedLocation	CreatedById,LastModifiedById,LocationId,ParentRecordId
+62.0 67.0 68.0	AssociatedLocationChangeEvent	CreatedById,LastModifiedById,LocationId,ParentRecordId
+68.0	AssociatedLocationHistory	AssociatedLocationId,CreatedById
+62.0 67.0 68.0	AsyncApexJob	ApexClassId,CreatedById,CronTriggerId,ParentJobId
+50.0	AsyncApexJob	ApexClassId,CreatedById,ParentJobId
+50.0 62.0 67.0 68.0	AsyncOperationEvent	CreatedById
+67.0 68.0	AsyncOperationLog	CreatedById,LastModifiedById,ParentAsyncOperationLogId,RelatedRecordId
+62.0	AsyncOperationLog	CreatedById,LastModifiedById,RelatedRecordId
+50.0 62.0 67.0 68.0	AsyncOperationStatus	CreatedById
+68.0	AsyncThirdPartyPaymentGatewayEvent	CreatedById,PaymentAuthorizationId,PaymentId,RefundId
+50.0 62.0 67.0 68.0	AttachedContentDocument	ContentDocumentId,CreatedById,LastModifiedById,LinkedEntityId
+50.0 62.0 67.0 68.0	Attachment	CreatedById,LastModifiedById,OwnerId,ParentId
+62.0 67.0 68.0	AttributeDefinition	CreatedById,LastModifiedById,OwnerId,PicklistId,UnitOfMeasureId
+67.0 68.0	AttributeDefinitionChangeEvent	CreatedById,LastModifiedById,OwnerId,PicklistId,UnitOfMeasureId
+62.0 67.0 68.0	AttributeDefinitionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	AttributeDefinitionHistory	AttributeDefinitionId,CreatedById
+62.0 67.0 68.0	AttributeDefinitionShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	AttributePicklist	CreatedById,LastModifiedById,OwnerId
+67.0 68.0	AttributePicklistChangeEvent	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	AttributePicklistFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	AttributePicklistHistory	AttributePicklistId,CreatedById
+62.0 67.0 68.0	AttributePicklistShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	AttributePicklistValue	CreatedById,LastModifiedById,PicklistId
+67.0 68.0	AttributePicklistValueChangeEvent	CreatedById,LastModifiedById,PicklistId
+62.0 67.0 68.0	AttributePicklistValueFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	AttributePicklistValueHistory	AttributePicklistValueId,CreatedById
+50.0 62.0 67.0 68.0	AuraDefinition	AuraDefinitionBundleId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AuraDefinitionBundle	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AuraDefinitionBundleInfo	-
+50.0 62.0 67.0 68.0	AuraDefinitionInfo	AuraDefinitionBundleInfoId
+50.0 62.0 67.0 68.0	AuthConfig	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	AuthConfigProviders	AuthConfigId,AuthProviderId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AuthProvParamFwdAllowlist	AuthProviderId,CreatedById,LastModifiedById
+67.0 68.0	AuthProvider	ExecutionUserId,FlowDefaultAccountId,FlowDefaultProfileId,PluginId,RegistrationHandlerId
+50.0 62.0	AuthProvider	ExecutionUserId,PluginId,RegistrationHandlerId
+50.0 62.0 67.0 68.0	AuthSession	LoginGeoId,LoginHistoryId,ParentId,UsersId
+50.0 62.0 67.0 68.0	AuthorizationForm	CreatedById,DefaultAuthFormTextId,LastModifiedById,OwnerId
+62.0 67.0 68.0	AuthorizationFormChangeEvent	CreatedById,DefaultAuthFormTextId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	AuthorizationFormConsent	AuthorizationFormTextId,ConsentGiverId,CreatedById,DocumentVersionId,LastModifiedById,OwnerId,RelatedRecordId
+50.0 62.0 67.0 68.0	AuthorizationFormConsentChangeEvent	AuthorizationFormTextId,ConsentGiverId,CreatedById,DocumentVersionId,LastModifiedById,OwnerId,RelatedRecordId
+50.0 62.0 67.0 68.0	AuthorizationFormConsentHistory	AuthorizationFormConsentId,CreatedById
+50.0 62.0 67.0 68.0	AuthorizationFormConsentShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	AuthorizationFormDataUse	AuthorizationFormId,CreatedById,DataUsePurposeId,LastModifiedById,OwnerId
+62.0 67.0 68.0	AuthorizationFormDataUseChangeEvent	AuthorizationFormId,CreatedById,DataUsePurposeId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	AuthorizationFormDataUseHistory	AuthorizationFormDataUseId,CreatedById
+50.0 62.0 67.0 68.0	AuthorizationFormDataUseShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	AuthorizationFormHistory	AuthorizationFormId,CreatedById
+50.0 62.0 67.0 68.0	AuthorizationFormShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	AuthorizationFormText	AuthorizationFormId,ContentDocumentId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AuthorizationFormTextChangeEvent	AuthorizationFormId,ContentDocumentId,CreatedById,LastModifiedById
+62.0 67.0 68.0	AuthorizationFormTextFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	AuthorizationFormTextHistory	AuthorizationFormTextId,CreatedById
+67.0 68.0	BackgroundOpOutcomeEvent	-
+62.0	BackgroundOpOutcomeEvent	BackgroundOperationId,CreatedById
+67.0 68.0	BackgroundOpStatusEvent	-
+62.0	BackgroundOpStatusEvent	BackgroundOperationId,CreatedById
+50.0 62.0 67.0 68.0	BackgroundOperation	CreatedById,GroupLeaderId,LastModifiedById
+50.0 62.0 67.0 68.0	BatchApexErrorEvent	CreatedById
+50.0 62.0 67.0 68.0	BrandTemplate	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	BrandingSet	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	BrandingSetProperty	BrandingSetId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	BriefcaseAssignment	BriefcaseId,CreatedById,LastModifiedById,UserOrGroupId
+62.0 67.0 68.0	BriefcaseAssignmentChangeEvent	BriefcaseId,CreatedById,LastModifiedById,UserOrGroupId
+50.0 62.0 67.0 68.0	BriefcaseDefinition	CreatedById,LastModifiedById
+62.0 67.0 68.0	BriefcaseDefinitionChangeEvent	CreatedById,LastModifiedById
+50.0	BriefcaseRule	BriefcaseId,CreatedById,LastModifiedById
+62.0 67.0 68.0	BriefcaseRule	BriefcaseId,CreatedById,LastModifiedById,ParentRuleId
+50.0 62.0 67.0 68.0	BriefcaseRuleFilter	BriefcaseRuleId,CreatedById,LastModifiedById
+62.0 67.0 68.0	BrowserPolicyViolation	CreatedById,LastModifiedById
+67.0 68.0	BulkApiResultEvent	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	BulkApiResultEvent	LoginHistoryId,PolicyId,UserId
+67.0 68.0	BulkApiResultEventStore	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	BulkApiResultEventStore	LoginHistoryId,PolicyId,UserId
+62.0 67.0 68.0	BusinessBrand	CreatedById,LastModifiedById,OwnerId,ParentId
+62.0 67.0 68.0	BusinessBrandChangeEvent	CreatedById,LastModifiedById,OwnerId,ParentId
+62.0 67.0 68.0	BusinessBrandShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	BusinessHours	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	BusinessProcess	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Calendar	CreatedById,LastModifiedById,UserId
+50.0	CalendarView	CreatedById,LastModifiedById,ListViewFilterId,OwnerId
+62.0 67.0 68.0	CalendarView	CreatedById,LastModifiedById,ListViewFilterId,OwnerId,PublisherId
+62.0 67.0 68.0	CalendarViewChangeEvent	CreatedById,LastModifiedById,ListViewFilterId,OwnerId,PublisherId
+50.0 62.0 67.0 68.0	CalendarViewShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	CallCenter	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CallCoachingMediaProvider	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Campaign	CampaignMemberRecordTypeId,CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	CampaignChangeEvent	CampaignMemberRecordTypeId,CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	CampaignFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CampaignHistory	CampaignId,CreatedById
+50.0 62.0 67.0 68.0	CampaignMember	CampaignId,ContactId,CreatedById,LastModifiedById,LeadId,LeadOrContactId,LeadOrContactOwnerId
+50.0 62.0 67.0 68.0	CampaignMemberChangeEvent	CampaignId,ContactId,CreatedById,LastModifiedById,LeadId
+50.0 62.0 67.0 68.0	CampaignMemberStatus	CampaignId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CampaignMemberStatusChangeEvent	CampaignId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CampaignShare	CampaignId,LastModifiedById,UserOrGroupId
+50.0 62.0 67.0 68.0	CardPaymentMethod	AccountId,CreatedById,LastModifiedById,PaymentGatewayId
+50.0 62.0 67.0 68.0	Case	AccountId,AssetId,AssetWarrantyId,BusinessHoursId,ContactId,CreatedById,EntitlementId,LastModifiedById,MasterRecordId,OwnerId,ParentId,ProductId,ServiceContractId
+50.0 62.0 67.0 68.0	CaseChangeEvent	AccountId,AssetId,AssetWarrantyId,BusinessHoursId,ContactId,CreatedById,EntitlementId,LastModifiedById,OwnerId,ParentId,ProductId,ServiceContractId
+50.0 62.0 67.0 68.0	CaseComment	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	CaseContactRole	CasesId,ContactId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CaseFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CaseHistory	CaseId,CreatedById
+62.0 67.0 68.0	CaseHistory2	CaseId,LastModifiedById,OwnerId
+62.0 67.0 68.0	CaseHistory2ChangeEvent	CaseId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	CaseMilestone	BusinessHoursId,CaseId,CreatedById,LastModifiedById,MilestoneTypeId
+50.0 62.0 67.0 68.0	CaseShare	CaseId,LastModifiedById,UserOrGroupId
+50.0 62.0 67.0 68.0	CaseSolution	CaseId,CreatedById,SolutionId
+50.0 62.0 67.0 68.0	CaseStatus	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CaseTeamMember	CreatedById,LastModifiedById,MemberId,ParentId,TeamRoleId,TeamTemplateId,TeamTemplateMemberId
+50.0 62.0 67.0 68.0	CaseTeamRole	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CaseTeamTemplate	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CaseTeamTemplateMember	CreatedById,LastModifiedById,MemberId,TeamRoleId,TeamTemplateId
+50.0 62.0 67.0 68.0	CaseTeamTemplateRecord	CreatedById,ParentId,TeamTemplateId
+50.0 62.0 67.0 68.0	CategoryData	CategoryNodeId,CreatedById,LastModifiedById,RelatedSobjectId
+50.0 62.0 67.0 68.0	CategoryNode	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	ChatRetirementRdyMetrics	-
+50.0 62.0 67.0 68.0	ChatterActivity	ParentId
+50.0 62.0 67.0 68.0	ChatterConversation	-
+62.0 67.0 68.0	ChatterConversationMember	ConversationId,MemberId
+50.0	ChatterConversationMember	MemberId
+50.0 62.0 67.0 68.0	ChatterExtension	CreatedById,IconId,LastModifiedById
+50.0 62.0 67.0 68.0	ChatterExtensionConfig	ChatterExtensionId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ChatterMessage	ConversationId,CreatedById,SenderId
+50.0	ChatterMessage	CreatedById,SenderId
+50.0 62.0 67.0 68.0	ClientBrowser	UsersId
+50.0 62.0 67.0 68.0	CollabDocumentMetric	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CollabDocumentMetricRecord	CollabDocumentMetricId,CreatedById,LastModifiedById,ParentRecordId
+50.0 62.0 67.0 68.0	CollabTemplateMetric	CreatedById,LastModifiedById
+62.0 67.0 68.0	CollabTemplateMetricChangeEvent	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CollabTemplateMetricRecord	CollabTemplateMetricId,CreatedById,LastModifiedById,ParentRecordId
+50.0 62.0 67.0 68.0	CollabUserEngagementMetric	CreatedById,LastModifiedById,SalesforceUserId
+50.0 62.0 67.0 68.0	CollabUserEngmtRecordLink	CreatedById,LastModifiedById,ParentRecordId,UserEngagementMetricId
+50.0 62.0 67.0 68.0	CollaborationGroup	AnnouncementId,CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	CollaborationGroupFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CollaborationGroupMember	CollaborationGroupId,CreatedById,LastModifiedById,MemberId
+50.0 62.0 67.0 68.0	CollaborationGroupMemberRequest	CollaborationGroupId,CreatedById,LastModifiedById,RequesterId
+50.0 62.0 67.0 68.0	CollaborationGroupRecord	CollaborationGroupId,CreatedById,LastModifiedById,RecordId
+62.0 67.0 68.0	CollaborationGroupRecordChangeEvent	CollaborationGroupId,CreatedById,LastModifiedById,RecordId
+50.0 62.0 67.0 68.0	CollaborationInvitation	CreatedById,InviterId,LastModifiedById,ParentId,SharedEntityId
+62.0 67.0 68.0	CollaborationRoom	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ColorDefinition	TabDefinitionId
+50.0 62.0 67.0 68.0	CombinedAttachment	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	CommSubscription	CreatedById,DataUsePurposeId,LastModifiedById,OwnerId
+62.0 67.0 68.0	CommSubscriptionChangeEvent	CreatedById,DataUsePurposeId,LastModifiedById,OwnerId
+62.0 67.0 68.0	CommSubscriptionChannelType	CommunicationSubscriptionId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,MessagingChannelId,MessagingChannelUsageId,OwnerId
+50.0	CommSubscriptionChannelType	CommunicationSubscriptionId,CreatedById,EngagementChannelTypeId,LastModifiedById,OwnerId
+62.0 67.0 68.0	CommSubscriptionChannelTypeChangeEvent	CommunicationSubscriptionId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,MessagingChannelId,MessagingChannelUsageId,OwnerId
+50.0 62.0 67.0 68.0	CommSubscriptionChannelTypeFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CommSubscriptionChannelTypeHistory	CommSubscriptionChannelTypeId,CreatedById
+50.0 62.0 67.0 68.0	CommSubscriptionChannelTypeShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	CommSubscriptionConsent	BusinessBrandId,CommSubscriptionChannelTypeId,ConsentGiverId,ContactPointId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId,PartyId,PartyRoleId
+50.0	CommSubscriptionConsent	CommSubscriptionChannelTypeId,ConsentGiverId,ContactPointId,CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	CommSubscriptionConsentChangeEvent	BusinessBrandId,CommSubscriptionChannelTypeId,ConsentGiverId,ContactPointId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId,PartyRoleId
+50.0	CommSubscriptionConsentChangeEvent	CommSubscriptionChannelTypeId,ConsentGiverId,ContactPointId,CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	CommSubscriptionConsentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CommSubscriptionConsentHistory	CommSubscriptionConsentId,CreatedById
+50.0 62.0 67.0 68.0	CommSubscriptionConsentShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	CommSubscriptionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CommSubscriptionHistory	CommSubscriptionId,CreatedById
+50.0 62.0 67.0 68.0	CommSubscriptionShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	CommSubscriptionTiming	CommSubscriptionConsentId,CreatedById,LastModifiedById
+62.0 67.0 68.0	CommSubscriptionTimingChangeEvent	CommSubscriptionConsentId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CommSubscriptionTimingFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CommSubscriptionTimingHistory	CommSubscriptionTimingId,CreatedById
+50.0 62.0 67.0 68.0	Community	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ConcurLongRunApexErrEvent	UserId
+50.0 62.0 67.0 68.0	ConferenceNumber	CreatedById,ExternalEventId,LastModifiedById
+62.0 67.0 68.0	ConferenceNumberChangeEvent	CreatedById,ExternalEventId,LastModifiedById
+50.0 62.0 67.0 68.0	ConnectedApplication	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ConsumptionRate	ConsumptionScheduleId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ConsumptionRateHistory	ConsumptionRateId,CreatedById
+50.0 62.0 67.0 68.0	ConsumptionSchedule	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ConsumptionScheduleFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ConsumptionScheduleHistory	ConsumptionScheduleId,CreatedById
+50.0 62.0 67.0 68.0	ConsumptionScheduleShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	Contact	AccountId,CreatedById,IndividualId,LastModifiedById,MasterRecordId,OwnerId,ReportsToId
+50.0 62.0 67.0 68.0	ContactChangeEvent	AccountId,CreatedById,IndividualId,LastModifiedById,OwnerId,ReportsToId
+50.0 62.0 67.0 68.0	ContactCleanInfo	ContactId,CreatedById,LastModifiedById,LastStatusChangedById
+62.0 67.0 68.0	ContactCleanInfoChangeEvent	ContactId,CreatedById,LastModifiedById,LastStatusChangedById
+50.0 62.0 67.0 68.0	ContactFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ContactHistory	ContactId,CreatedById
+50.0 62.0 67.0 68.0	ContactPointAddress	ContactPointPhoneId,CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	ContactPointAddressChangeEvent	ContactPointPhoneId,CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	ContactPointAddressHistory	ContactPointAddressId,CreatedById
+50.0 62.0 67.0 68.0	ContactPointAddressShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ContactPointConsent	BusinessBrandId,ContactPointId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId,PartyId,PartyRoleId
+50.0	ContactPointConsent	ContactPointId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId
+62.0 67.0 68.0	ContactPointConsentChangeEvent	BusinessBrandId,ContactPointId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId,PartyRoleId
+50.0	ContactPointConsentChangeEvent	ContactPointId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ContactPointConsentHistory	ContactPointConsentId,CreatedById
+50.0 62.0 67.0 68.0	ContactPointConsentShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ContactPointEmail	CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	ContactPointEmailChangeEvent	CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	ContactPointEmailHistory	ContactPointEmailId,CreatedById
+50.0 62.0 67.0 68.0	ContactPointEmailShare	LastModifiedById,ParentId,UserOrGroupId
+68.0	ContactPointOttSvc	CreatedById,EngagementChannelTypeId,LastModifiedById,OwnerId,ParentId
+68.0	ContactPointOttSvcShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ContactPointPhone	CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	ContactPointPhoneChangeEvent	CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	ContactPointPhoneHistory	ContactPointPhoneId,CreatedById
+50.0 62.0 67.0 68.0	ContactPointPhoneShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ContactPointTypeConsent	BusinessBrandId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId,PartyId,PartyRoleId
+50.0	ContactPointTypeConsent	CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId,PartyId
+62.0 67.0 68.0	ContactPointTypeConsentChangeEvent	BusinessBrandId,CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId,PartyId,PartyRoleId
+50.0	ContactPointTypeConsentChangeEvent	CreatedById,DataUsePurposeId,EngagementChannelTypeId,LastModifiedById,OwnerId,PartyId
+50.0 62.0 67.0 68.0	ContactPointTypeConsentHistory	ContactPointTypeConsentId,CreatedById
+50.0 62.0 67.0 68.0	ContactPointTypeConsentShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ContactRequest	CreatedById,LastModifiedById,OwnerId,WhatId,WhoId
+50.0 62.0 67.0 68.0	ContactRequestShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ContactShare	ContactId,LastModifiedById,UserOrGroupId
+50.0 62.0 67.0 68.0	ContentAsset	ContentDocumentId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ContentBody	-
+50.0 62.0 67.0 68.0	ContentDistribution	ContentDocumentId,ContentVersionId,CreatedById,LastModifiedById,OwnerId,RelatedRecordId
+50.0 62.0 67.0 68.0	ContentDistributionView	CreatedById,DistributionId,ParentViewId
+50.0 62.0 67.0 68.0	ContentDocument	ArchivedById,ContentAssetId,CreatedById,LastModifiedById,LatestPublishedVersionId,OwnerId,ParentId
+62.0 67.0 68.0	ContentDocumentChangeEvent	ArchivedById,ContentAssetId,CreatedById,LastModifiedById,LatestPublishedVersionId,OwnerId,ParentId
+50.0 62.0 67.0 68.0	ContentDocumentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ContentDocumentHistory	ContentDocumentId,CreatedById
+50.0 62.0 67.0 68.0	ContentDocumentLink	ContentDocumentId,LinkedEntityId
+62.0 67.0 68.0	ContentDocumentLinkChangeEvent	ContentDocumentId,LinkedEntityId
+50.0 62.0 67.0 68.0	ContentDocumentListViewMapping	ContentDocumentId,CreatedById,LastModifiedById,ListViewId
+50.0 62.0 67.0 68.0	ContentDocumentSubscription	ContentDocumentId,UserId
+50.0 62.0 67.0 68.0	ContentFolder	CreatedById,LastModifiedById,ParentContentFolderId
+62.0 67.0 68.0	ContentFolderChangeEvent	CreatedById,LastModifiedById,ParentContentFolderId
+50.0 62.0 67.0 68.0	ContentFolderItem	CreatedById,LastModifiedById,ParentContentFolderId
+50.0 62.0 67.0 68.0	ContentFolderLink	ContentFolderId,ParentEntityId
+50.0 62.0 67.0 68.0	ContentFolderMember	ChildRecordId,CreatedById,LastModifiedById,ParentContentFolderId
+50.0 62.0 67.0 68.0	ContentHubItem	ContentHubRepositoryId
+50.0 62.0 67.0 68.0	ContentHubRepository	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ContentNotification	EntityIdentifierId,UsersId
+50.0 62.0 67.0 68.0	ContentTagSubscription	UserId
+67.0 68.0	ContentTaxonomy	CreatedById,LastModifiedById
+67.0 68.0	ContentTaxonomyRelatedTerm	ContentTaxonomyId,ContentTaxonomyTermId,CreatedById,LastModifiedById
+67.0 68.0	ContentTaxonomyTerm	CreatedById,LastModifiedById
+67.0 68.0	ContentTaxonomyTermRelatedTerm	ContentTaxonomyId,ContentTaxonomyTermId,ContentTaxonomyTrmRelaTypeId,CreatedById,LastModifiedById,RelatedContentTaxonomyTermId
+67.0 68.0	ContentTaxonomyTermRelationshipType	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ContentUserSubscription	SubscribedToUserId,SubscriberUserId
+50.0 62.0 67.0 68.0	ContentVersion	ContentBodyId,ContentDocumentId,ContentModifiedById,CreatedById,ExternalDataSourceId,FirstPublishLocationId,LastModifiedById,OwnerId
+62.0 67.0 68.0	ContentVersionChangeEvent	ContentBodyId,ContentDocumentId,ContentModifiedById,CreatedById,ExternalDataSourceId,FirstPublishLocationId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ContentVersionComment	ContentDocumentId,ContentVersionId,CreatedById
+50.0 62.0 67.0 68.0	ContentVersionHistory	ContentVersionId,CreatedById
+50.0 62.0 67.0 68.0	ContentVersionRating	ContentVersionId,UserId
+67.0 68.0	ContentVersionRenditionContent	ParentContentId
+50.0 62.0 67.0 68.0	ContentWorkspace	CreatedById,DefaultRecordTypeId,LastModifiedById,RootContentFolderId,WorkspaceImageId
+50.0 62.0 67.0 68.0	ContentWorkspaceDoc	ContentDocumentId,ContentWorkspaceId
+50.0 62.0 67.0 68.0	ContentWorkspaceMember	ContentWorkspaceId,ContentWorkspacePermissionId,CreatedById,MemberId
+50.0 62.0 67.0 68.0	ContentWorkspacePermission	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ContentWorkspaceSubscription	ContentWorkspaceId,UserId
+62.0 67.0 68.0	ContextParamMap	ContextEntityId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Contract	AccountId,ActivatedById,CompanySignedId,CreatedById,CustomerSignedId,LastModifiedById,OwnerId,Pricebook2Id
+50.0 62.0 67.0 68.0	ContractChangeEvent	AccountId,ActivatedById,CompanySignedId,CreatedById,CustomerSignedId,LastModifiedById,OwnerId,Pricebook2Id
+50.0 62.0 67.0 68.0	ContractContactRole	ContactId,ContractId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ContractFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ContractHistory	ContractId,CreatedById
+62.0 67.0 68.0	ContractLineItem	AssetId,CreatedById,LastModifiedById,LocationId,ParentContractLineItemId,PricebookEntryId,Product2Id,RootContractLineItemId,ServiceContractId
+50.0	ContractLineItem	AssetId,CreatedById,LastModifiedById,ParentContractLineItemId,PricebookEntryId,Product2Id,RootContractLineItemId,ServiceContractId
+62.0 67.0 68.0	ContractLineItemChangeEvent	AssetId,CreatedById,LastModifiedById,LocationId,ParentContractLineItemId,PricebookEntryId,RootContractLineItemId,ServiceContractId
+50.0	ContractLineItemChangeEvent	AssetId,CreatedById,LastModifiedById,ParentContractLineItemId,PricebookEntryId,RootContractLineItemId,ServiceContractId
+62.0 67.0 68.0	ContractLineItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ContractLineItemHistory	ContractLineItemId,CreatedById
+62.0 67.0 68.0	ContractLineOutcome	ContractLineItemId,CreatedById,LastModifiedById,OwnerId,RecordsetFilterCriteriaId,ServiceContractId
+62.0 67.0 68.0	ContractLineOutcomeData	ContractLineOutcomeId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ContractLineOutcomeDataChangeEvent	ContractLineOutcomeId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ContractLineOutcomeFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ContractLineOutcomeHistory	ContractLineOutcomeId,CreatedById
+62.0 67.0 68.0	ContractLineOutcomeShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ContractStatus	CreatedById,LastModifiedById
+67.0 68.0	ConvEntryRelatedRecordCopy	ConversationEntryCopyId,CreatedById,LastModifiedById,OwnerId,RelatedRecordId
+67.0 68.0	ConvEntryRelatedRecordCopyShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ConvIntelligenceSignalRule	ConversationChannelId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ConvIntelligenceSignalSubRule	ConvIntelligenceSignalRuleId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ConvMessageSendRequest	CommSubscriptionId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Conversation	ConversationChannelId,CreatedById,LastModifiedById
+67.0 68.0	ConversationApiLog	CreatedById,LastModifiedById,OwnerId,RequestedById
+67.0 68.0	ConversationApiLogObjSum	ConversationApiLogId,CreatedById,LastModifiedById
+67.0 68.0	ConversationApiLogShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ConversationEntry	ActorId,ConversationEntityId,ConversationId,CreatedById,LastModifiedById
+67.0 68.0	ConversationEntryCopy	ConversationId,ConversationParticipantId,CreatedById,LastModifiedById,OwnerId,ParentConvEntryCopyId
+67.0 68.0	ConversationEntryCopyShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ConversationParticipant	ConversationId,CreatedById,LastModifiedById,ParticipantEntityId
+50.0 62.0 67.0 68.0	CorsWhitelistEntry	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CredentialStuffingEvent	PolicyId,UserId
+50.0 62.0 67.0 68.0	CredentialStuffingEventStore	PolicyId,UserId
+50.0 62.0 67.0 68.0	CredentialStuffingEventStoreFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0	CreditMemo	BillToContactId,BillingAccountId,CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	CreditMemo	BillToContactId,BillingAccountId,CreatedById,LastModifiedById,OwnerId,ReferenceEntityId
+50.0 62.0 67.0 68.0	CreditMemoFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CreditMemoHistory	CreatedById,CreditMemoId
+62.0 67.0 68.0	CreditMemoInvApplication	AssociatedLineId,CreatedById,CreditMemoId,InvoiceId,LastModifiedById
+50.0	CreditMemoInvApplication	CreatedById,CreditMemoId,InvoiceId,LastModifiedById
+50.0 62.0 67.0 68.0	CreditMemoInvApplicationFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	CreditMemoLine	CreatedById,CreditMemoId,LastModifiedById,Product2Id,ReferenceEntityItemId,RelatedLineId
+50.0	CreditMemoLine	CreatedById,CreditMemoId,LastModifiedById,Product2Id,RelatedLineId
+50.0 62.0 67.0 68.0	CreditMemoLineFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	CreditMemoLineHistory	CreatedById,CreditMemoLineId
+50.0 62.0 67.0 68.0	CreditMemoShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	CronJobDetail	-
+50.0 62.0 67.0 68.0	CronTrigger	CreatedById,CronJobDetailId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	CspTrustedSite	CreatedById,LastModifiedById,MobileExtensionId
+62.0 67.0 68.0	CuratedExpJobEvent	CreatedById
+62.0 67.0 68.0	CuratedExpPlanEvent	CreatedById
+50.0 62.0 67.0 68.0	CustomBrand	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	CustomBrandAsset	AssetSourceId,CreatedById,CustomBrandId,LastModifiedById
+50.0 62.0 67.0 68.0	CustomHelpMenuItem	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	CustomHelpMenuSection	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CustomHttpHeader	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	CustomNotificationType	CreatedById,LastModifiedById
+50.0	CustomObjectUserLicenseMetrics	UserLicenseId
+62.0 67.0 68.0	CustomPermission	CreatedById,ExternalClientApplicationId,LastModifiedById
+50.0	CustomPermission	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	CustomPermissionDependency	CreatedById,CustomPermissionId,LastModifiedById,RequiredCustomPermissionId
+50.0 62.0 67.0 68.0	CustomReportType	CreatedById,LastModifiedById
+62.0 67.0 68.0	Customer	CreatedById,LastModifiedById,OwnerId,PartyId
+62.0 67.0 68.0	CustomerShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	DandBCompany	CreatedById,LastModifiedById
+62.0 67.0 68.0	Dashboard	CreatedById,FolderId,LastModifiedById,OwnerId,RunningUserId
+50.0	Dashboard	CreatedById,FolderId,LastModifiedById,RunningUserId
+50.0 62.0 67.0 68.0	DashboardComponent	CustomReportId,DashboardId
+50.0 62.0 67.0 68.0	DashboardComponentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	DashboardFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	DataAssessmentFieldMetric	CreatedById,DataAssessmentMetricId,LastModifiedById
+50.0 62.0 67.0 68.0	DataAssessmentMetric	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	DataAssessmentValueMetric	CreatedById,DataAssessmentFieldMetricId,LastModifiedById
+50.0 62.0 67.0 68.0	DataAssetUsageTrackingInfo	CreatedById,LastModifiedById,UsageEntityId,UserId
+67.0 68.0	DataEncryptionKey	-
+62.0 67.0 68.0	DataMaskCustomValueLibrary	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	DataMaskCustomValueLibraryShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	DataObjectDataChgEvent	CreatedById
+50.0 62.0 67.0 68.0	DataStatistics	UserId
+50.0 62.0 67.0 68.0	DataType	-
+50.0 62.0 67.0 68.0	DataUseLegalBasis	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	DataUseLegalBasisChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	DataUseLegalBasisHistory	CreatedById,DataUseLegalBasisId
+50.0 62.0 67.0 68.0	DataUseLegalBasisShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	DataUsePurpose	CreatedById,LastModifiedById,LegalBasisId,OwnerId
+62.0 67.0 68.0	DataUsePurposeChangeEvent	CreatedById,LastModifiedById,LegalBasisId,OwnerId
+50.0 62.0 67.0 68.0	DataUsePurposeHistory	CreatedById,DataUsePurposeId
+50.0 62.0 67.0 68.0	DataUsePurposeShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	DataWeaveResource	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	DatacloudAddress	-
+50.0 62.0 67.0 68.0	DatacloudCompany	-
+50.0 62.0 67.0 68.0	DatacloudContact	-
+50.0 62.0 67.0 68.0	DatacloudDandBCompany	-
+50.0 62.0 67.0 68.0	DatacloudOwnedEntity	CreatedById,LastModifiedById,PurchaseUsageId,UserId
+50.0 62.0 67.0 68.0	DatacloudPurchaseUsage	CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	DeclinedEventRelation	CreatedById,EventId,LastModifiedById,RelationId
+50.0 62.0 67.0 68.0	DeleteEvent	DeletedById
+67.0 68.0	DevopsActivityLog	CreatedById,DevopsRequestInfoId,LastModifiedById,OwnerId,ParentActivityId,PerformedById
+67.0 68.0	DevopsActivityLogShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	DevopsEnvDeployment	CheckDeployRequestInfoId,CreatedById,DeployRequestInfoId,LastModifiedById,TargetDeployOrgId
+67.0 68.0	DevopsEnvDeploymentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	DevopsEnvDeploymentHistory	CreatedById,DevopsEnvDeploymentId
+67.0 68.0	DevopsEnvDeploymentMbr	ChangedById,CreatedById,DevopsEnvDeploymentId,LastModifiedById
+67.0 68.0	DevopsEnvDeploymentMbrFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	DevopsEnvDeploymentMbrHistory	CreatedById,DevopsEnvDeploymentMbrId
+67.0 68.0	DevopsEnvironment	CreatedById,LastModifiedById,OwnerId,RefreshSourceId,ReplacesId
+67.0 68.0	DevopsEnvironmentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	DevopsEnvironmentHistory	CreatedById,DevopsEnvironmentId
+67.0 68.0	DevopsEnvironmentShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	DevopsRequestInfo	CreatedById,LastModifiedById,OwnerId,ParentRequestInfoId
+67.0 68.0	DevopsRequestInfoChangeEvent	CreatedById,LastModifiedById,OwnerId,ParentRequestInfoId
+67.0 68.0	DevopsRequestInfoEvent	CreatedById
+67.0 68.0	DevopsRequestInfoFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	DevopsRequestInfoHistory	CreatedById,DevopsRequestInfoId
+67.0 68.0	DevopsRequestInfoShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	DigitalSignature	CreatedById,LastModifiedById,ParentId
+62.0 67.0 68.0	DigitalSignatureChangeEvent	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	DigitalWallet	AccountId,CreatedById,LastModifiedById,PaymentGatewayId
+50.0 62.0 67.0 68.0	DirectMessage	-
+62.0 67.0 68.0	DirectMessageFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0	DirectMessageFeed	BestCommentId,CreatedById,InsertedById,RelatedRecordId
+62.0 67.0 68.0	DirectMessageMember	DirectMessageId,MemberId
+50.0	DirectMessageMember	MemberId
+50.0 62.0 67.0 68.0	Document	AuthorId,CreatedById,FolderId,LastModifiedById
+50.0 62.0 67.0 68.0	DocumentAttachmentMap	CreatedById,DocumentId,ParentId
+50.0 62.0 67.0 68.0	Domain	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	DomainSite	CreatedById,DomainId,LastModifiedById,SiteId
+68.0	DominoAppActivityEvent	CreatedById
+50.0 62.0 67.0 68.0	DuplicateRecordItem	CreatedById,DuplicateRecordSetId,LastModifiedById,RecordId
+50.0 62.0 67.0 68.0	DuplicateRecordSet	CreatedById,DuplicateRuleId,LastModifiedById
+50.0 62.0 67.0 68.0	DuplicateRule	CreatedById,LastModifiedById
+67.0 68.0	DynamicDataCapture	CreatedById,LastModifiedById,OwnerId,ParentRecordId,PausedFlowInterviewId
+62.0	DynamicDataCapture	CreatedById,LastModifiedById,ParentRecordId,PausedFlowInterviewId
+67.0 68.0	DynamicDataCaptureChangeEvent	CreatedById,LastModifiedById,OwnerId,ParentRecordId,PausedFlowInterviewId
+62.0 67.0 68.0	DynamicDataCaptureFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	DynamicDataCaptureHistory	CreatedById,DynamicDataCaptureId
+62.0 67.0 68.0	DynamicDataCaptureShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	EmailBounceEvent	BouncedObjectId,CreatedById
+50.0 62.0 67.0 68.0	EmailCapture	CreatedById,LastModifiedById
+62.0 67.0 68.0	EmailContent	CreatedById,LastModifiedById,ManagedContentId,TemplateId
+50.0	EmailContent	CreatedById,LastModifiedById,TemplateId
+62.0 67.0 68.0	EmailContentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0	EmailContentFeed	BestCommentId,CreatedById,InsertedById,RelatedRecordId
+50.0 62.0 67.0 68.0	EmailDomainFilter	CreatedById,EmailRelayId,LastModifiedById
+50.0 62.0 67.0 68.0	EmailDomainKey	CreatedById,LastModifiedById
+62.0 67.0 68.0	EmailMessage	ActivityId,CreatedById,EmailTemplateId,FromId,LastModifiedById,ParentId,RelatedToId,ReplyToEmailMessageId
+50.0	EmailMessage	ActivityId,CreatedById,EmailTemplateId,LastModifiedById,ParentId,RelatedToId,ReplyToEmailMessageId
+50.0 62.0 67.0 68.0	EmailMessageChangeEvent	ActivityId,CreatedById,EmailTemplateId,LastModifiedById,ParentId,RelatedToId,ReplyToEmailMessageId
+50.0 62.0 67.0 68.0	EmailMessageRelation	CreatedById,EmailMessageId,RelationId
+50.0 62.0 67.0 68.0	EmailRelay	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	EmailServicesAddress	CreatedById,FunctionId,LastModifiedById,RunAsUserId
+50.0 62.0 67.0 68.0	EmailServicesFunction	ApexClassId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	EmailStatus	CreatedById,LastModifiedById,TaskId,WhoId
+50.0 62.0 67.0 68.0	EmailTemplate	BrandTemplateId,CreatedById,EnhancedLetterheadId,FolderId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	EmailTemplateChangeEvent	BrandTemplateId,CreatedById,EnhancedLetterheadId,FolderId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	EmbeddedServiceDetail	-
+50.0 62.0 67.0 68.0	EmbeddedServiceLabel	-
+50.0 62.0 67.0 68.0	EngagementChannelType	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	EngagementChannelTypeChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	EngagementChannelTypeFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	EngagementChannelTypeHistory	CreatedById,EngagementChannelTypeId
+50.0 62.0 67.0 68.0	EngagementChannelTypeShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	EngagementEvent	CreatedById,UserId
+62.0 67.0 68.0	EngmtChannelTypeSettings	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	EnhancedLetterhead	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	EnhancedLetterheadFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	Entitlement	AccountId,AssetId,AssetWarrantyId,BusinessHoursId,ContractLineItemId,CreatedById,LastModifiedById,LocationId,ServiceContractId,SlaProcessId,SvcApptBookingWindowsId
+50.0 62.0 67.0 68.0	EntitlementChangeEvent	AccountId,AssetId,AssetWarrantyId,BusinessHoursId,ContractLineItemId,CreatedById,LastModifiedById,LocationId,ServiceContractId,SlaProcessId,SvcApptBookingWindowsId
+50.0 62.0 67.0 68.0	EntitlementContact	ContactId,CreatedById,EntitlementId,LastModifiedById
+50.0 62.0 67.0 68.0	EntitlementFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	EntitlementHistory	CreatedById,EntitlementId
+50.0 62.0 67.0 68.0	EntitlementTemplate	BusinessHoursId,CreatedById,LastModifiedById,SlaProcessId
+50.0 62.0 67.0 68.0	EntityDefinition	LastModifiedById,PublisherId,RunningUserEntityAccessId
+50.0 62.0 67.0 68.0	EntityMilestone	BusinessHoursId,CreatedById,LastModifiedById,MilestoneTypeId,ParentEntityId,SlaProcessId
+50.0 62.0 67.0 68.0	EntityMilestoneFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	EntityMilestoneHistory	CreatedById,EntityMilestoneId
+50.0 62.0 67.0 68.0	EntityParticle	EntityDefinitionId,FieldDefinitionId,ServiceDataTypeId,ValueTypeId
+50.0 62.0 67.0 68.0	EntitySubscription	CreatedById,ParentId,SubscriberId
+62.0 67.0 68.0	Event	AccountId,ActivityRecurrence2ExceptionId,ActivityRecurrence2Id,CreatedById,LastModifiedById,OwnerId,RecurrenceActivityId,WhatId,WhoId
+50.0	Event	AccountId,CreatedById,LastModifiedById,OwnerId,RecurrenceActivityId,WhatId,WhoId
+50.0 62.0 67.0 68.0	EventBusSubscriber	-
+62.0 67.0 68.0	EventChangeEvent	AccountId,ActivityRecurrence2ExceptionId,ActivityRecurrence2Id,CreatedById,LastModifiedById,OwnerId,RecurrenceActivityId,WhatId,WhoId
+50.0	EventChangeEvent	AccountId,CreatedById,LastModifiedById,OwnerId,RecurrenceActivityId,WhatId,WhoId
+50.0 62.0 67.0 68.0	EventFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	EventLogFile	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	EventRelation	CreatedById,EventId,LastModifiedById,RelationId
+50.0 62.0 67.0 68.0	EventRelationChangeEvent	CreatedById,EventId,LastModifiedById,RelationId
+62.0 67.0 68.0	EventRelayConfig	CreatedById,LastModifiedById
+62.0 67.0 68.0	EventRelayConfigChangeEvent	CreatedById,LastModifiedById
+62.0 67.0 68.0	EventRelayFeedback	CreatedById,EventRelayConfigId,LastModifiedById
+62.0 67.0 68.0	EvfPipelineSubTaskDetails	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Expense	AccountId,CreatedById,LastModifiedById,OwnerId,WorkOrderId
+62.0 67.0 68.0	ExpenseChangeEvent	AccountId,CreatedById,LastModifiedById,OwnerId,WorkOrderId
+50.0 62.0 67.0 68.0	ExpenseFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ExpenseHistory	CreatedById,ExpenseId
+50.0 62.0 67.0 68.0	ExpenseReport	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ExpenseReportEntry	CreatedById,ExpenseId,ExpenseReportId,LastModifiedById
+50.0 62.0 67.0 68.0	ExpenseReportEntryFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ExpenseReportEntryHistory	CreatedById,ExpenseReportEntryId
+50.0 62.0 67.0 68.0	ExpenseReportFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ExpenseReportHistory	CreatedById,ExpenseReportId
+50.0 62.0 67.0 68.0	ExpenseReportShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ExpenseShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	ExperienceDiagnosticEvent	-
+62.0	ExperienceDiagnosticEvent	CreatedById,UserId
+50.0 62.0 67.0 68.0	ExpressionFilter	ContextId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ExpressionFilterCriteria	CreatedById,ExpressionFilterId,LastModifiedById
+62.0 67.0 68.0	ExpressionSetView	-
+62.0 67.0 68.0	ExternalClientApplication	CreatedById,LastModifiedById
+62.0 67.0 68.0	ExternalDataSource	AuthProviderId,CreatedById,LargeIconId,LastModifiedById,NamedCredentialId,SmallIconId
+50.0	ExternalDataSource	AuthProviderId,CreatedById,LargeIconId,LastModifiedById,SmallIconId
+62.0 67.0 68.0	ExternalDataSrcDescriptor	CreatedById,ExternalDataSourceId,LastModifiedById
+50.0 62.0 67.0 68.0	ExternalDataUserAuth	AuthProviderId,CreatedById,ExternalDataSourceId,LastModifiedById,UserId
+62.0 67.0 68.0	ExternalEncryptionRootKey	-
+50.0 62.0 67.0 68.0	ExternalEvent	CreatedById,LastModifiedById
+62.0 67.0 68.0	ExternalEventChangeEvent	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ExternalEventMapping	CreatedById,EventId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ExternalEventMappingShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	ExtlClntAppAndroidPushConfig	CreatedById,ExtlClntAppPushSettingsId,LastModifiedById
+67.0 68.0	ExtlClntAppApplePushConfig	CreatedById,ExtlClntAppPushSettingsId,LastModifiedById
+67.0 68.0	ExtlClntAppMobPlcyConfig	CreatedById,ExternalClientApplicationId,ExtlClntAppMobileSettingsId,LastModifiedById
+67.0 68.0	ExtlClntAppMobileSettings	CreatedById,ExternalClientApplicationId,LastModifiedById
+67.0 68.0	ExtlClntAppNotifSettings	CreatedById,ExternalClientApplicationId,ExtlClntAppOauthSettingsId,LastModifiedById
+67.0 68.0	ExtlClntAppNotifType	CreatedById,ExtlClntAppNotifSettingsId,LastModifiedById
+62.0 67.0 68.0	ExtlClntAppOauthConsumer	CreatedById,ExternalClientApplicationId,ExtlClntAppOauthSettingsId,LastModifiedById
+62.0 67.0 68.0	ExtlClntAppOauthIpRange	CreatedById,ExtlClntAppOauthSettingsId,LastModifiedById
+62.0 67.0 68.0	ExtlClntAppOauthPlcyAttr	CreatedById,ExtlClntAppOauthPlcyCnfgId,LastModifiedById
+62.0 67.0 68.0	ExtlClntAppOauthPlcyCnfg	ApexHandlerId,CreatedById,ExecuteHandlerAsId,ExternalClientApplicationId,ExtlClntAppOauthSettingsId,LastModifiedById
+62.0 67.0 68.0	ExtlClntAppOauthPlcyCustmScp	CreatedById,ExternalClientApplicationId,ExtlClntAppOauthPlcyCnfgId,LastModifiedById,OauthCustomScopeId
+67.0 68.0	ExtlClntAppOauthSecuritySettings	CreatedById,ExternalClientApplicationId,LastModifiedById
+67.0 68.0	ExtlClntAppOauthSecurityTokenIpRange	CreatedById,ExtlClntAppOauthSecurityId,LastModifiedById
+62.0 67.0 68.0	ExtlClntAppOauthSetAttr	CreatedById,ExtlClntAppOauthSettingsId,LastModifiedById
+62.0 67.0 68.0	ExtlClntAppOauthSetCustmScp	CreatedById,ExternalClientApplicationId,ExtlClntAppOauthSettingsId,LastModifiedById,OauthCustomScopeId
+62.0 67.0 68.0	ExtlClntAppOauthSettings	CreatedById,ExternalClientApplicationId,LastModifiedById
+62.0 67.0 68.0	ExtlClntAppPlcyCnfg	CreatedById,ExternalClientApplicationId,LastModifiedById
+67.0 68.0	ExtlClntAppPushPolicyConfig	CreatedById,ExternalClientApplicationId,ExtlClntAppPushSettingsId,LastModifiedById
+67.0 68.0	ExtlClntAppPushSettings	CreatedById,ExternalClientApplicationId,ExtlClntAppOauthSettingsId,LastModifiedById
+67.0 68.0	ExtlRecShrStagedRecord	AccountId,CreatedById,LastModifiedById,ParentRecordId
+67.0 68.0	FeatureUsageEvent	CreatedById
+50.0 62.0 67.0 68.0	FeedAttachment	FeedEntityId,RecordId
+50.0 62.0 67.0 68.0	FeedComment	CreatedById,FeedItemId,InsertedById,LastEditById,ParentId,RelatedRecordId,ThreadParentId
+50.0 62.0 67.0 68.0	FeedItem	BestCommentId,CreatedById,InsertedById,LastEditById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	FeedLike	CreatedById,FeedEntityId,FeedItemId,InsertedById
+50.0 62.0 67.0 68.0	FeedPollChoice	CreatedById,FeedItemId
+50.0 62.0 67.0 68.0	FeedPollVote	ChoiceId,CreatedById,FeedItemId
+50.0 62.0 67.0 68.0	FeedRevision	CreatedById,FeedEntityId
+50.0 62.0 67.0 68.0	FeedSignal	CreatedById,FeedEntityId,FeedItemId,InsertedById
+50.0 62.0 67.0 68.0	FeedTrackedChange	FeedItemId
+50.0 62.0 67.0 68.0	FieldDefinition	BusinessOwnerId,ControllingFieldDefinitionId,EntityDefinitionId,LastModifiedById,PublisherId,RunningUserFieldAccessId,ServiceDataTypeId,ValueTypeId
+67.0 68.0	FieldMappingConfig	CreatedById,LastModifiedById
+67.0 68.0	FieldMappingConfigItem	CreatedById,FieldMappingConfigId,LastModifiedById
+50.0 62.0 67.0 68.0	FieldPermissions	ParentId
+50.0 62.0 67.0 68.0	FieldSecurityClassification	CreatedById,LastModifiedById
+67.0 68.0	FieldServiceMobileExtension	-
+50.0 62.0	FieldServiceMobileExtension	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	FieldServiceMobileSettings	CreatedById,LastModifiedById
+62.0 67.0 68.0	FieldServiceMobileSettingsChangeEvent	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	FieldServiceOrgSettings	CreatedById,LastModifiedById
+62.0 67.0 68.0	FieldSvcAddlMobSettings	CreatedById,FieldServiceMobileSettingsId,LastModifiedById
+68.0	FileBasedDataImport	CreatedById,FailedRecordContentDocumentId,LastModifiedById,OwnerId,ParentJobDataImportId,ParentTargetContextRefRecId,SourceContentDocumentId,SuccessfulRecordContentDocId,UnprocessedRecordContentDocId
+62.0 67.0	FileBasedDataImport	CreatedById,FailedRecordContentDocumentId,LastModifiedById,OwnerId,ParentJobDataImportId,SourceContentDocumentId,SuccessfulRecordContentDocId,UnprocessedRecordContentDocId
+62.0 67.0 68.0	FileBasedDataImportShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	FileEvent	CreatedById,PolicyId,ProfileId,RoleId,UserId
+62.0	FileEvent	CreatedById,PolicyId,UserId
+67.0 68.0	FileEventStore	CreatedById,DocumentId,LastModifiedById,PolicyId,ProfileId,RoleId,UserId,VersionId
+62.0	FileEventStore	CreatedById,DocumentId,LastModifiedById,PolicyId,UserId,VersionId
+50.0 62.0 67.0 68.0	FileSearchActivity	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	FinanceBalanceSnapshot	AccountId,CreatedById,FinanceTransactionId,LastModifiedById,LegalEntityId,OwnerId,ReferenceEntityId
+50.0 62.0 67.0 68.0	FinanceBalanceSnapshotChangeEvent	AccountId,CreatedById,FinanceTransactionId,LastModifiedById,LegalEntityId,OwnerId,ReferenceEntityId
+50.0 62.0 67.0 68.0	FinanceBalanceSnapshotShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	FinanceTransaction	AccountId,CreatedById,DestinationEntityId,LastModifiedById,LegalEntityId,OwnerId,ParentReferenceEntityId,ReferenceEntityId,SourceEntityId
+50.0 62.0 67.0 68.0	FinanceTransactionChangeEvent	AccountId,CreatedById,DestinationEntityId,LastModifiedById,LegalEntityId,OwnerId,ParentReferenceEntityId,ReferenceEntityId,SourceEntityId
+50.0 62.0 67.0 68.0	FinanceTransactionShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	FiscalYearSettings	PeriodId
+67.0 68.0	FldSvcObjChg	CreatedById,LastModifiedById,ServiceAppointmentId,UserId
+67.0 68.0	FldSvcObjChgDtl	CreatedById,FldSvcObjChgId,LastModifiedById
+50.0 62.0 67.0 68.0	FlexQueueItem	AsyncApexJobId
+67.0 68.0	FlowAppvlProcCmplEvent	-
+67.0 68.0	FlowDebugRefreshEvent	CreatedById
+50.0	FlowDefinitionView	-
+62.0 67.0 68.0	FlowDefinitionView	OverriddenById,OverriddenFlowId,SourceTemplateId,TriggerObjectOrEventId
+50.0 62.0 67.0 68.0	FlowExecutionErrorEvent	ContextRecordId,CreatedById,InterviewStartedById,UserId
+62.0 67.0 68.0	FlowInterview	CreatedById,FlowVersionViewId,LastModifiedById,OwnerId
+50.0	FlowInterview	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	FlowInterviewLog	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	FlowInterviewLogEntry	CreatedById,FlowInterviewLogId,LastModifiedById
+50.0 62.0 67.0 68.0	FlowInterviewLogShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	FlowInterviewShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	FlowOrchestration	ActiveVersionId,CreatedById,LastModifiedById,OverriddenById,OverriddenOrchestrationId,SourceTemplateId
+62.0 67.0 68.0	FlowOrchestrationChangeEvent	ActiveVersionId,CreatedById,LastModifiedById,OverriddenById,OverriddenOrchestrationId,SourceTemplateId
+62.0 67.0 68.0	FlowOrchestrationEvent	CreatedById
+62.0 67.0 68.0	FlowOrchestrationInstance	CreatedById,InterviewId,LastModifiedById,OwnerId
+68.0	FlowOrchestrationInstanceLink	CreatedById,FlowOrchestrationInstanceId,LastModifiedById,OwnerId,ReferenceRecordId
+68.0	FlowOrchestrationInstanceLinkShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	FlowOrchestrationInstanceShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	FlowOrchestrationLog	CreatedById,LastModifiedById,OrchestrationInstanceId
+62.0 67.0 68.0	FlowOrchestrationStageInstance	CreatedById,LastModifiedById,OrchestrationInstanceId,OwnerId
+62.0 67.0 68.0	FlowOrchestrationStageInstanceShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	FlowOrchestrationStepInstance	CreatedById,LastModifiedById,OrchestrationInstanceId,OwnerId,StageInstanceId
+62.0 67.0 68.0	FlowOrchestrationStepInstanceShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	FlowOrchestrationVersion	ActivatedById,CreatedById,FlowOrchestrationId,LastModifiedById,OverriddenById,OverriddenOrchestrationId,SourceTemplateId
+62.0 67.0 68.0	FlowOrchestrationVersionChangeEvent	ActivatedById,CreatedById,FlowOrchestrationId,LastModifiedById,OverriddenById,OverriddenOrchestrationId,SourceTemplateId
+67.0 68.0	FlowOrchestrationWorkItem	AssigneeId,CreatedById,LastModifiedById,OwnerId,ParentWorkItemId,RelatedRecordId,StepInstanceId
+62.0	FlowOrchestrationWorkItem	AssigneeId,CreatedById,LastModifiedById,OwnerId,RelatedRecordId,StepInstanceId
+68.0	FlowOrchestrationWorkItemEvent	CreatedById
+62.0 67.0 68.0	FlowOrchestrationWorkItemShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	FlowRecord	ActiveVersionId,AssociatedRecordId,CreatedById,LastModifiedById,ListId,OverriddenById,OverriddenFlowId,OwnerId,SourceTemplateId
+62.0	FlowRecord	ActiveVersionId,AssociatedRecordId,CreatedById,LastModifiedById,OverriddenById,OverriddenFlowId,OwnerId,SourceTemplateId
+67.0 68.0	FlowRecordChangeEvent	ActiveVersionId,AssociatedRecordId,CreatedById,LastModifiedById,ListId,OverriddenById,OverriddenFlowId,OwnerId,SourceTemplateId
+62.0	FlowRecordChangeEvent	ActiveVersionId,AssociatedRecordId,CreatedById,LastModifiedById,OverriddenById,OverriddenFlowId,OwnerId,SourceTemplateId
+62.0 67.0 68.0	FlowRecordElement	CreatedById,FlowRecordVersionId,LastModifiedById
+62.0 67.0 68.0	FlowRecordElementChangeEvent	CreatedById,FlowRecordVersionId,LastModifiedById
+62.0 67.0 68.0	FlowRecordElementOccurrence	CreatedById,FlowRecordElementId,FlowRecordId,FlowRecordVersionId,FlowRecordVersionOccurrenceId,LastModifiedById
+67.0 68.0	FlowRecordHistory	CreatedById,FlowRecordId
+50.0 62.0 67.0 68.0	FlowRecordRelation	CreatedById,LastModifiedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	FlowRecordShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	FlowRecordVersion	ActivatedById,CreatedById,FlowRecordId,LastModifiedById,OverriddenById,OverriddenFlowId,PausingUserId,ResumingUserId,SourceTemplateId
+62.0 67.0 68.0	FlowRecordVersionChangeEvent	ActivatedById,CreatedById,FlowRecordId,LastModifiedById,OverriddenById,OverriddenFlowId,PausingUserId,ResumingUserId,SourceTemplateId
+62.0 67.0 68.0	FlowRecordVersionOccurrence	CreatedById,FlowRecordId,FlowRecordVersionId,LastModifiedById
+50.0 62.0 67.0 68.0	FlowStageRelation	CreatedById,LastModifiedById,ParentId
+62.0 67.0 68.0	FlowTestResult	CreatedById,FlowDefinitionViewId,FlowTestViewId,FlowVersionViewId,LastModifiedById,OwnerId
+62.0 67.0 68.0	FlowTestResultShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	FlowTestView	CreatedById,FlowDefinitionViewId,LastModifiedById
+50.0 62.0 67.0 68.0	FlowVariableView	FlowVersionViewId
+50.0 62.0 67.0 68.0	FlowVersionView	FlowDefinitionViewId
+50.0 62.0 67.0 68.0	Folder	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	FolderedContentDocument	ContentDocumentId,CreatedById,LastModifiedById,ParentContentFolderId
+50.0 62.0 67.0 68.0	FormulaFunction	CategoryId
+50.0 62.0 67.0 68.0	FormulaFunctionAllowedType	FunctionId
+50.0 62.0 67.0 68.0	FormulaFunctionCategory	-
+62.0 67.0 68.0	GeolocationBasedAction	CreatedById,LastModifiedById,OwnerId,ReferenceRecordId
+67.0 68.0	GeolocationBasedActionChangeEvent	CreatedById,LastModifiedById,OwnerId,ReferenceRecordId
+62.0 67.0 68.0	GeolocationBasedActionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	GeolocationBasedActionHistory	CreatedById,GeolocationBasedActionId
+62.0 67.0 68.0	GeolocationBasedActionShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	GisPrvdCnctrJobObjRun	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	GrantedByLicense	CreatedById,CustomPermissionId,LastModifiedById,PermissionSetLicenseId
+50.0 62.0 67.0 68.0	Group	CreatedById,LastModifiedById,OwnerId,RelatedId
+50.0 62.0 67.0 68.0	GroupMember	GroupId,UserOrGroupId
+50.0	GtwyProvPaymentMethodType	CreatedById,LastModifiedById,PaymentGatewayProviderId
+62.0 67.0 68.0	GtwyProvPaymentMethodType	CreatedById,LastModifiedById,PaymentGatewayProviderId,RecordTypeId
+62.0 67.0 68.0	GuestUserAnomalyEvent	PolicyId,UserId
+62.0 67.0 68.0	GuestUserAnomalyEventStore	PolicyId,UserId
+62.0 67.0 68.0	GuestUserAnomalyEventStoreFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	Holiday	CreatedById,LastModifiedById
+62.0 67.0 68.0	IPAddressRange	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	IconDefinition	TabDefinitionId
+50.0 62.0 67.0 68.0	Idea	CommunityId,CreatedById,LastCommentId,LastModifiedById,ParentIdeaId
+50.0 62.0 67.0 68.0	IdeaComment	CommunityId,CreatedById,IdeaId
+67.0 68.0	IdentityProviderEventStore	AppId,AuthSessionId,ProfileId,RoleId,UserId
+62.0	IdentityProviderEventStore	AppId,AuthSessionId,UserId
+67.0 68.0	IdentityVerificationEvent	LoginHistoryId,ProfileId,ResourceId,RoleId,UserId
+50.0 62.0	IdentityVerificationEvent	LoginHistoryId,ResourceId,UserId
+50.0 62.0 67.0 68.0	IdpEventLog	AppId,AuthSessionId,UserId
+50.0 62.0 67.0 68.0	IframeWhiteListUrl	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Image	ContentDocumentId,CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	ImageFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ImageHistory	CreatedById,ImageId
+50.0 62.0 67.0 68.0	ImageShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	Individual	CreatedById,LastModifiedById,MasterRecordId,OwnerId
+50.0 62.0 67.0 68.0	IndividualChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	IndividualHistory	CreatedById,IndividualId
+50.0 62.0 67.0 68.0	IndividualShare	IndividualId,LastModifiedById,UserOrGroupId
+50.0 62.0 67.0 68.0	InstalledMobileApp	ConnectedApplicationId,CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	Invoice	BillToContactId,BillingAccountId,CreatedById,LastModifiedById,OwnerId,ReferenceEntityId
+50.0 62.0 67.0 68.0	InvoiceFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	InvoiceHistory	CreatedById,InvoiceId
+50.0 62.0 67.0 68.0	InvoiceLine	CreatedById,GroupReferenceEntityItemId,InvoiceId,LastModifiedById,Product2Id,ReferenceEntityItemId,RelatedLineId
+50.0 62.0 67.0 68.0	InvoiceLineFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	InvoiceLineHistory	CreatedById,InvoiceLineId
+50.0 62.0 67.0 68.0	InvoiceShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	JobProfile	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	JobProfileFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	JobProfileHistory	CreatedById,JobProfileId
+50.0 62.0 67.0 68.0	JobProfileShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	KnowledgeableUser	TopicId,UserId
+50.0 62.0 67.0 68.0	Lead	ConvertedAccountId,ConvertedContactId,ConvertedOpportunityId,CreatedById,DandbCompanyId,IndividualId,LastModifiedById,MasterRecordId,OwnerId
+50.0 62.0 67.0 68.0	LeadChangeEvent	ConvertedAccountId,ConvertedContactId,ConvertedOpportunityId,CreatedById,DandbCompanyId,IndividualId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	LeadCleanInfo	CreatedById,LastModifiedById,LastStatusChangedById,LeadId
+50.0 62.0 67.0 68.0	LeadFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	LeadHistory	CreatedById,LeadId
+50.0 62.0 67.0 68.0	LeadShare	LastModifiedById,LeadId,UserOrGroupId
+50.0 62.0 67.0 68.0	LeadStatus	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	LegalEntity	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	LegalEntityFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	LegalEntityHistory	CreatedById,LegalEntityId
+50.0 62.0 67.0 68.0	LegalEntityShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	LicenseDefinitionCustomPermission	CreatedById,LastModifiedById,LicenseDefinitionId,LicensedCustomPermissionId
+62.0	LicenseDefinitionCustomPermission	CreatedById,LastModifiedById,LicensedCustomPermissionId
+50.0 62.0 67.0 68.0	LightningExperienceTheme	CreatedById,DefaultBrandingSetId,LastModifiedById
+50.0 62.0 67.0 68.0	LightningOnboardingConfig	CollaborationGroupId,CreatedById,LastModifiedById
+67.0 68.0	LightningUriEvent	ProfileId,RoleId,UserId
+50.0 62.0	LightningUriEvent	UserId
+67.0 68.0	LightningUriEventStream	ProfileId,RoleId,UserId
+50.0 62.0	LightningUriEventStream	UserId
+50.0	ListEmail	CampaignId,CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	ListEmail	CampaignId,CreatedById,LastModifiedById,OwnerId,RelatedToId
+50.0	ListEmailChangeEvent	CampaignId,CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	ListEmailChangeEvent	CampaignId,CreatedById,LastModifiedById,OwnerId,RelatedToId
+50.0 62.0 67.0 68.0	ListEmailIndividualRecipient	CreatedById,LastModifiedById,ListEmailId,RecipientId
+50.0 62.0 67.0 68.0	ListEmailRecipientSource	CreatedById,LastModifiedById,ListEmailId,SourceListId
+50.0 62.0 67.0 68.0	ListEmailSentResult	ActivityId,CreatedById,LastModifiedById,ListEmailId,RecipientId
+62.0 67.0 68.0	ListEmailSentResultChangeEvent	ActivityId,CreatedById,LastModifiedById,ListEmailId,RecipientId
+50.0 62.0 67.0 68.0	ListEmailShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ListView	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ListViewChart	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ListViewChartInstance	ListViewChartId,ListViewContextId
+67.0 68.0	ListViewEvent	ListViewId,LoginHistoryId,OwnerId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	ListViewEvent	ListViewId,LoginHistoryId,OwnerId,PolicyId,UserId
+67.0 68.0	ListViewEventStream	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	ListViewEventStream	LoginHistoryId,PolicyId,UserId
+50.0 62.0 67.0 68.0	LiveAgentSession	AgentId,CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	LiveAgentSessionChangeEvent	AgentId,CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	LiveAgentSessionHistory	CreatedById,LiveAgentSessionId
+50.0 62.0 67.0 68.0	LiveAgentSessionShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	LiveChatSensitiveDataRule	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	LiveChatTranscript	AccountId,CaseId,ContactId,CreatedById,LastModifiedById,LeadId,LiveChatVisitorId,OwnerId,SkillId
+50.0 62.0 67.0 68.0	LiveChatTranscriptChangeEvent	AccountId,CaseId,ContactId,CreatedById,LastModifiedById,LeadId,LiveChatVisitorId,OwnerId,SkillId
+50.0 62.0 67.0 68.0	LiveChatTranscriptEvent	AgentId,CreatedById,LastModifiedById,LiveChatTranscriptId
+62.0 67.0 68.0	LiveChatTranscriptEventChangeEvent	AgentId,CreatedById,LastModifiedById,LiveChatTranscriptId
+50.0 62.0 67.0 68.0	LiveChatTranscriptFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	LiveChatTranscriptHistory	CreatedById,LiveChatTranscriptId
+50.0 62.0 67.0 68.0	LiveChatTranscriptShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	LiveChatVisitor	CreatedById,LastModifiedById
+62.0 67.0 68.0	LiveChatVisitorChangeEvent	CreatedById,LastModifiedById
+67.0 68.0	Location	AccountId,CreatedById,LastModifiedById,LogoId,OwnerId,ParentLocationId,RootLocationId,VisitorAddressId
+50.0 62.0	Location	CreatedById,LastModifiedById,LogoId,OwnerId,ParentLocationId,RootLocationId,VisitorAddressId
+67.0 68.0	LocationChangeEvent	AccountId,CreatedById,LastModifiedById,LogoId,OwnerId,ParentLocationId,RootLocationId,VisitorAddressId
+50.0 62.0	LocationChangeEvent	CreatedById,LastModifiedById,LogoId,OwnerId,ParentLocationId,RootLocationId,VisitorAddressId
+50.0 62.0 67.0 68.0	LocationFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	LocationGroup	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	LocationGroupAssignment	CreatedById,LastModifiedById,LocationGroupId,LocationId
+62.0 67.0 68.0	LocationGroupAssignmentChangeEvent	CreatedById,LastModifiedById,LocationGroupId,LocationId
+62.0 67.0 68.0	LocationGroupChangeEvent	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	LocationGroupFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	LocationGroupHistory	CreatedById,LocationGroupId
+62.0 67.0 68.0	LocationGroupShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	LocationHistory	CreatedById,LocationId
+50.0 62.0 67.0 68.0	LocationShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	LoginAnomalyEvent	CreatedById,PolicyId,UserId
+67.0 68.0	LoginAnomalyEventStore	PolicyId,UserId
+67.0 68.0	LoginAnomalyEventStoreFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	LoginAsEvent	PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	LoginAsEvent	PolicyId,UserId
+67.0 68.0	LoginAsEventStream	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	LoginAsEventStream	LoginHistoryId,PolicyId,UserId
+67.0 68.0	LoginEvent	PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	LoginEvent	PolicyId,UserId
+67.0 68.0	LoginEventStream	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	LoginEventStream	LoginHistoryId,PolicyId,UserId
+50.0 62.0 67.0 68.0	LoginGeo	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	LoginHistory	AuthenticationServiceId,LoginGeoId,UserId
+50.0 62.0 67.0 68.0	LoginIp	UsersId
+67.0 68.0	LogoutEvent	ProfileId,RoleId,UserId
+50.0 62.0	LogoutEvent	UserId
+67.0 68.0	LogoutEventStream	CreatedById,ProfileId,RoleId,UserId
+50.0 62.0	LogoutEventStream	CreatedById,UserId
+50.0 62.0 67.0 68.0	LookedUpFromActivity	AccountId,CreatedById,LastModifiedById,OwnerId,WhatId,WhoId
+50.0	MLDataDefinition	CreatedById,LastModifiedById
+62.0 67.0 68.0	MLEngagementEvent	CreatedById,UserId
+50.0	MLFilter	CreatedById,LastModifiedById
+50.0	MLFilterValue	CreatedById,LastModifiedById
+50.0	MLMigration	CreatedById,LastModifiedById
+62.0 67.0 68.0	MLMigration	CreatedById,LastModifiedById,V2AiModelDefinitionId,V2ApplicationId,V2ModelId,V3ApplicationId,V3ModelId
+50.0	MLModel	CreatedById,LastModifiedById
+62.0 67.0 68.0	MLModel	CreatedById,LastModifiedById,PredictionDefinitionId,RecommendationDefinitionId
+50.0	MLModelFactor	CreatedById,LastModifiedById
+62.0 67.0 68.0	MLModelFactor	CreatedById,LastModifiedById,ModelId
+50.0	MLModelFactorComponent	CreatedById,LastModifiedById
+62.0 67.0 68.0	MLModelFactorComponent	CreatedById,LastModifiedById,ModelFactorId,ModelId
+50.0	MLModelMetric	CreatedById,LastModifiedById
+62.0 67.0 68.0	MLModelMetric	CreatedById,LastModifiedById,ModelId
+67.0 68.0	MLPipelineEvent	-
+62.0	MLPipelineEvent	CreatedById
+62.0 67.0 68.0	MLPredictionDefinition	ApplicationId,CreatedById,LastModifiedById
+50.0	MLPredictionDefinition	CreatedById,LastModifiedById
+62.0 67.0 68.0	MLRecommendationDefinition	ApplicationId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Macro	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	MacroChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	MacroHistory	CreatedById,MacroId
+50.0 62.0 67.0 68.0	MacroInstruction	CreatedById,LastModifiedById,MacroId
+50.0 62.0 67.0 68.0	MacroInstructionChangeEvent	CreatedById,LastModifiedById,MacroId
+50.0 62.0 67.0 68.0	MacroShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	MacroUsage	CreatedById,LastModifiedById,MacroId,OwnerId,UserId
+50.0 62.0 67.0 68.0	MacroUsageShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	MailmergeTemplate	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	MaintenanceAsset	AssetId,ContractLineItemId,CreatedById,LastModifiedById,MaintenancePlanId,WorkTypeId
+50.0 62.0 67.0 68.0	MaintenanceAssetChangeEvent	AssetId,ContractLineItemId,CreatedById,LastModifiedById,MaintenancePlanId,WorkTypeId
+50.0 62.0 67.0 68.0	MaintenanceAssetFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	MaintenanceAssetHistory	CreatedById,MaintenanceAssetId
+50.0 62.0 67.0 68.0	MaintenancePlan	AccountId,ContactId,CreatedById,LastModifiedById,LocationId,OwnerId,ServiceContractId,WorkTypeId
+50.0 62.0 67.0 68.0	MaintenancePlanChangeEvent	AccountId,ContactId,CreatedById,LastModifiedById,LocationId,OwnerId,ServiceContractId,WorkTypeId
+50.0 62.0 67.0 68.0	MaintenancePlanFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	MaintenancePlanHistory	CreatedById,MaintenancePlanId
+50.0 62.0 67.0 68.0	MaintenancePlanShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	MaintenanceWorkRule	CreatedById,LastModifiedById,OwnerId,ParentMaintenancePlanId,ParentMaintenanceRecordId,RecordsetFilterCriteriaId,WorkTypeId
+50.0	MaintenanceWorkRule	CreatedById,LastModifiedById,OwnerId,ParentMaintenanceRecordId,WorkTypeId
+62.0 67.0 68.0	MaintenanceWorkRuleChangeEvent	CreatedById,LastModifiedById,OwnerId,ParentMaintenancePlanId,ParentMaintenanceRecordId,RecordsetFilterCriteriaId,WorkTypeId
+50.0 62.0 67.0 68.0	MaintenanceWorkRuleFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	MaintenanceWorkRuleHistory	CreatedById,MaintenanceWorkRuleId
+50.0 62.0 67.0 68.0	MaintenanceWorkRuleShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ManagedContent	AuthoredManagedContentSpaceId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ManagedContentChangeEvent	AuthoredManagedContentSpaceId,CreatedById,LastModifiedById
+62.0 67.0 68.0	ManagedContentChannel	CreatedById,LastModifiedById
+62.0 67.0 68.0	ManagedContentSpace	CreatedById,LastModifiedById
+62.0 67.0 68.0	ManagedContentVariant	CreatedById,LastModifiedById,ManagedContentId
+62.0 67.0 68.0	ManagedContentVariantChangeEvent	CreatedById,LastModifiedById,ManagedContentId
+50.0 62.0 67.0 68.0	MatchingInformation	CreatedById,LastModifiedById,SFDCIdId,UserId
+50.0 62.0 67.0 68.0	MatchingRule	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	MatchingRuleItem	CreatedById,LastModifiedById,MatchingRuleId
+68.0	McpServerConfigurationEvent	CreatedById
+67.0 68.0	McpTaskProgressEvent	CreatedById
+62.0 67.0 68.0	MessagingChannel	BusinessHoursId,CreatedById,FallbackQueueId,LastModifiedById,SessionHandlerId,TargetQueueId
+50.0	MessagingChannel	BusinessHoursId,CreatedById,LastModifiedById,TargetQueueId,TargetUserId
+62.0 67.0 68.0	MessagingChannelUsage	CreatedById,LastModifiedById,MessagingChannelId
+62.0 67.0 68.0	MessagingEndUser	AccountId,AuthenticatedEndUserId,ContactId,CreatedById,LastModifiedById,LeadId,MessagingChannelId,OwnerId
+50.0	MessagingEndUser	AccountId,ContactId,CreatedById,LastModifiedById,MessagingChannelId,OwnerId
+62.0 67.0 68.0	MessagingEndUserChangeEvent	AccountId,AuthenticatedEndUserId,ContactId,CreatedById,LastModifiedById,LeadId,MessagingChannelId,OwnerId
+50.0 62.0 67.0 68.0	MessagingEndUserHistory	CreatedById,MessagingEndUserId
+50.0 62.0 67.0 68.0	MessagingEndUserShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	MessagingSession	CampaignId,CaseId,ConversationId,CreatedById,EndUserAccountId,EndUserContactId,LastModifiedById,LeadId,MessagingChannelId,MessagingEndUserId,OpportunityId,OwnerId,TargetUserId
+62.0	MessagingSession	CaseId,ConversationId,CreatedById,EndUserAccountId,EndUserContactId,LastModifiedById,LeadId,MessagingChannelId,MessagingEndUserId,OpportunityId,OwnerId,TargetUserId
+50.0	MessagingSession	CaseId,CreatedById,EndUserAccountId,EndUserContactId,LastModifiedById,LeadId,MessagingChannelId,MessagingEndUserId,OpportunityId,OwnerId,TargetUserId
+67.0 68.0	MessagingSessionChangeEvent	CampaignId,CaseId,ConversationId,CreatedById,EndUserAccountId,EndUserContactId,LastModifiedById,LeadId,MessagingChannelId,MessagingEndUserId,OpportunityId,OwnerId,TargetUserId
+62.0	MessagingSessionChangeEvent	CaseId,ConversationId,CreatedById,EndUserAccountId,EndUserContactId,LastModifiedById,LeadId,MessagingChannelId,MessagingEndUserId,OpportunityId,OwnerId,TargetUserId
+68.0	MessagingSessionClient	CreatedById,LastModifiedById,MessagingSessionId
+50.0 62.0 67.0 68.0	MessagingSessionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	MessagingSessionHistory	CreatedById,MessagingSessionId
+62.0 67.0 68.0	MessagingSessionMetrics	CreatedById,LastModifiedById,MessagingSessionId
+50.0 62.0 67.0 68.0	MessagingSessionShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	MilestoneType	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	MlFeatureValueMetric	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	MobileApplicationDetail	CreatedById,LastModifiedById
+62.0 67.0 68.0	MobilePushServiceDevice	ApplicationId,CreatedById,LastModifiedById,UserId
+50.0	MobilePushServiceDevice	CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	MobileSettingsAssignment	CreatedById,FieldServiceMobileSettingsId,LastModifiedById,ProfileId
+67.0 68.0	MsgChannelAvailability	CreatedById,LastModifiedById,MessagingChannelId
+50.0	MsgChannelLanguageKeyword	CreatedById,LastModifiedById,MessagingChannelId
+62.0 67.0 68.0	MsgChannelLanguageKeyword	CreatedById,LastModifiedById,MessagingChannelId,MessagingChannelUsageId
+62.0 67.0 68.0	MsgChannelUsageExternalOrg	CreatedById,LastModifiedById,MessagingChannelUsageId
+62.0 67.0 68.0	MsgSessStatusChangedEvent	CreatedById
+50.0 62.0 67.0 68.0	MutingPermissionSet	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	MyDomainDiscoverableLogin	ApexHandlerId,CreatedById,ExecuteApexHandlerAsId,LastModifiedById
+50.0 62.0 67.0 68.0	Name	ProfileId,RecordTypeId,UserRoleId
+50.0 62.0 67.0 68.0	NamedCredential	AuthProviderId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Note	CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	NoteAndAttachment	CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	OauthCustomScope	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	OauthCustomScopeApp	CreatedById,LastModifiedById,OauthCustomScopeId
+50.0 62.0 67.0 68.0	OauthToken	AppMenuItemId,UserId
+62.0 67.0 68.0	OauthTokenExchHandlerApp	ApexExecutionUserId,ConnectedApplicationId,CreatedById,ExternalClientApplicationId,LastModifiedById,OauthTokenExchangeHandlerId
+62.0 67.0 68.0	OauthTokenExchangeHandler	CreatedById,LastModifiedById,TokenHandlerApexId
+67.0 68.0	ObjectMilestonePauseTime	CreatedById,EntityMilestoneId,LastModifiedById
+50.0 62.0 67.0 68.0	ObjectPermissions	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	OnboardingMetrics	CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	OpenActivity	AccountId,AlternateDetailId,CreatedById,LastModifiedById,OwnerId,WhatId,WhoId
+50.0	OperatingHours	CreatedById,LastModifiedById
+62.0 67.0 68.0	OperatingHours	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	OperatingHoursChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	OperatingHoursFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	OperatingHoursHistory	CreatedById,OperatingHoursId
+50.0 62.0 67.0 68.0	OperatingHoursHoliday	CreatedById,HolidayId,LastModifiedById,OperatingHoursId
+62.0 67.0 68.0	OperatingHoursHolidayChangeEvent	CreatedById,HolidayId,LastModifiedById,OperatingHoursId
+50.0 62.0 67.0 68.0	OperatingHoursHolidayFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	OperatingHoursHolidayHistory	CreatedById,OperatingHoursHolidayId
+50.0 62.0 67.0 68.0	OperatingHoursShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	Opportunity	AccountId,CampaignId,ContactId,ContractId,CreatedById,LastAmountChangedHistoryId,LastCloseDateChangedHistoryId,LastModifiedById,OwnerId,Pricebook2Id
+50.0 62.0 67.0 68.0	OpportunityChangeEvent	AccountId,CampaignId,ContactId,ContractId,CreatedById,LastAmountChangedHistoryId,LastCloseDateChangedHistoryId,LastModifiedById,OwnerId,Pricebook2Id
+50.0 62.0 67.0 68.0	OpportunityCompetitor	CreatedById,LastModifiedById,OpportunityId
+50.0 62.0 67.0 68.0	OpportunityContactRole	ContactId,CreatedById,LastModifiedById,OpportunityId
+50.0 62.0 67.0 68.0	OpportunityContactRoleChangeEvent	ContactId,CreatedById,LastModifiedById,OpportunityId
+50.0 62.0 67.0 68.0	OpportunityFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	OpportunityFieldHistory	CreatedById,OpportunityId
+50.0 62.0 67.0 68.0	OpportunityHistory	CreatedById,OpportunityId
+50.0 62.0 67.0 68.0	OpportunityLineItem	CreatedById,LastModifiedById,OpportunityId,PricebookEntryId,Product2Id
+62.0 67.0 68.0	OpportunityLineItemChangeEvent	CreatedById,LastModifiedById,OpportunityId,PricebookEntryId,Product2Id
+50.0 62.0 67.0 68.0	OpportunityPartner	AccountToId,CreatedById,LastModifiedById,OpportunityId,ReversePartnerId
+62.0 67.0 68.0	OpportunityRelatedDeleteLog	CreatedById,LastModifiedById,OpportunityId
+50.0 62.0 67.0 68.0	OpportunityShare	LastModifiedById,OpportunityId,UserOrGroupId
+50.0 62.0 67.0 68.0	OpportunityStage	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Order	AccountId,ActivatedById,BillToContactId,CompanyAuthorizedById,ContractId,CreatedById,CustomerAuthorizedById,LastModifiedById,OpportunityId,OriginalOrderId,OwnerId,Pricebook2Id,ShipToContactId
+50.0 62.0 67.0 68.0	OrderChangeEvent	AccountId,ActivatedById,BillToContactId,CompanyAuthorizedById,ContractId,CreatedById,CustomerAuthorizedById,LastModifiedById,OpportunityId,OriginalOrderId,OwnerId,Pricebook2Id,ShipToContactId
+50.0 62.0 67.0 68.0	OrderFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	OrderHistory	CreatedById,OrderId
+50.0 62.0 67.0 68.0	OrderItem	CreatedById,LastModifiedById,OrderId,OriginalOrderItemId,PricebookEntryId,Product2Id
+50.0	OrderItemChangeEvent	CreatedById,LastModifiedById,OrderId,OriginalOrderItemId,PricebookEntryId
+62.0 67.0 68.0	OrderItemChangeEvent	CreatedById,LastModifiedById,OrderId,OriginalOrderItemId,PricebookEntryId,Product2Id
+50.0 62.0 67.0 68.0	OrderItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	OrderItemHistory	CreatedById,OrderItemId
+50.0 62.0 67.0 68.0	OrderShare	LastModifiedById,OrderId,UserOrGroupId
+50.0 62.0 67.0 68.0	OrderStatus	CreatedById,LastModifiedById
+67.0 68.0	OrgDeleteRequest	-
+50.0 62.0	OrgDeleteRequest	CreatedById,LastModifiedById,OwnerId
+67.0 68.0	OrgDeleteRequestShare	-
+50.0 62.0	OrgDeleteRequestShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	OrgEmailAddressSecurity	OrgWideEmailAddressId,ParentId
+50.0 62.0 67.0 68.0	OrgLifecycleNotification	CreatedById
+50.0 62.0 67.0 68.0	OrgMetric	CreatedById,LastModifiedById,LatestOrgMetricScanSummaryId
+50.0 62.0 67.0 68.0	OrgMetricScanSummary	CreatedById,LastModifiedById,OrgMetricId
+50.0 62.0 67.0 68.0	OrgWideEmailAddress	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Organization	CreatedById,LastModifiedById
+68.0	OutboundEngagementTemplate	CreatedById,LastModifiedById,OwnerId,TemplateReferenceRecordId
+68.0	OutboundEngagementTemplateShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	OutboundEngagementTmplView	-
+67.0 68.0	OutboundEngmtContentRsrc	CreatedById,LastModifiedById,OutboundEngagementTmplViewId,OwnerId,ResourceReferenceRecordId,TargetReferenceRecordId
+67.0 68.0	OutboundEngmtContentRsrcFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	OutboundEngmtContentRsrcShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	OutgoingEmail	EmailTemplateId,RelatedToId,WhoId
+50.0 62.0 67.0 68.0	OutgoingEmailRelation	OutgoingEmailId,RelationId
+50.0 62.0 67.0 68.0	OwnedContentDocument	ContentDocumentId,CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	OwnerChangeOptionInfo	EntityDefinitionId,ParentId
+50.0 62.0 67.0 68.0	PackageConversion	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	PackageLicense	-
+62.0 67.0 68.0	Participant	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Partner	AccountFromId,AccountToId,CreatedById,LastModifiedById,OpportunityId,ReversePartnerId
+50.0 62.0 67.0 68.0	PartnerRole	CreatedById,LastModifiedById
+62.0 67.0 68.0	PartyConsent	BusinessBrandId,CreatedById,DataUsePurposeId,LastModifiedById,OwnerId,PartyId,PartyRoleId
+50.0	PartyConsent	CreatedById,LastModifiedById,OwnerId,PartyId
+62.0 67.0 68.0	PartyConsentChangeEvent	BusinessBrandId,CreatedById,DataUsePurposeId,LastModifiedById,OwnerId,PartyId,PartyRoleId
+50.0	PartyConsentChangeEvent	CreatedById,LastModifiedById,OwnerId,PartyId
+50.0 62.0 67.0 68.0	PartyConsentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	PartyConsentHistory	CreatedById,PartyConsentId
+50.0 62.0 67.0 68.0	PartyConsentShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	PayGroup	CreatedById,LastModifiedById,OwnerId
+67.0 68.0	PayGroupChangeEvent	CreatedById,LastModifiedById,OwnerId
+67.0 68.0	PayGroupFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	PayGroupHistory	CreatedById,PayGroupId
+67.0 68.0	PayGroupShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	PayPeriod	CreatedById,LastModifiedById,OwnerId,PayGroupId
+67.0 68.0	PayPeriodChangeEvent	CreatedById,LastModifiedById,OwnerId,PayGroupId
+67.0 68.0	PayPeriodFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	PayPeriodHistory	CreatedById,PayPeriodId
+67.0 68.0	PayPeriodShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	Payment	AccountId,CreatedById,LastModifiedById,PaymentAuthorizationId,PaymentGatewayId,PaymentGroupId,PaymentMethodId
+62.0 67.0 68.0	PaymentAuthAdjustment	AccountId,CreatedById,LastModifiedById,PaymentAuthorizationId
+50.0 62.0 67.0 68.0	PaymentAuthorization	AccountId,CreatedById,LastModifiedById,PaymentGatewayId,PaymentGroupId,PaymentMethodId
+62.0 67.0 68.0	PaymentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	PaymentGateway	CreatedById,LastModifiedById,MerchantCredentialId,PaymentGatewayProviderId
+50.0 62.0 67.0 68.0	PaymentGatewayLog	CreatedById,LastModifiedById,PaymentGatewayId,ReferencedEntityId
+50.0 62.0 67.0 68.0	PaymentGatewayProvider	ApexAdapterId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	PaymentGroup	CreatedById,LastModifiedById,SourceObjectId
+50.0 62.0 67.0 68.0	PaymentLineInvoice	AssociatedAccountId,AssociatedPaymentLineId,CreatedById,InvoiceId,LastModifiedById,PaymentId
+67.0 68.0	PaymentLineInvoiceHistory	CreatedById,PaymentLineInvoiceId
+50.0 62.0 67.0 68.0	PaymentMethod	AccountId,CreatedById,LastModifiedById
+67.0 68.0	PaymentPageChangeEvent	CreatedById
+50.0 62.0 67.0 68.0	Period	FiscalYearSettingsId
+50.0 62.0 67.0 68.0	PermissionSet	CreatedById,LastModifiedById,LicenseId,PermissionSetGroupId,ProfileId
+50.0 62.0 67.0 68.0	PermissionSetAssignment	AssigneeId,PermissionSetGroupId,PermissionSetId
+67.0 68.0	PermissionSetEvent	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	PermissionSetEvent	LoginHistoryId,PolicyId,UserId
+67.0 68.0	PermissionSetEventStore	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	PermissionSetEventStore	LoginHistoryId,PolicyId,UserId
+50.0 62.0 67.0 68.0	PermissionSetGroup	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	PermissionSetGroupComponent	CreatedById,LastModifiedById,PermissionSetGroupId,PermissionSetId
+50.0 62.0 67.0 68.0	PermissionSetLicense	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	PermissionSetLicenseAssign	AssigneeId,CreatedById,LastModifiedById,PermissionSetLicenseId
+67.0 68.0	PermissionSetLicenseDefinition	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	PermissionSetTabSetting	ParentId
+50.0 62.0 67.0 68.0	PicklistValueInfo	EntityParticleId
+50.0 62.0 67.0 68.0	PlatformAction	InvokedByUserId
+50.0 62.0 67.0 68.0	PlatformCachePartition	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	PlatformCachePartitionType	CreatedById,LastModifiedById,PlatformCachePartitionId
+50.0 62.0 67.0 68.0	PlatformEventUsageMetric	-
+50.0 62.0 67.0 68.0	PlatformStatusAlertEvent	CreatedById,UserId
+50.0 62.0 67.0 68.0	Pricebook2	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Pricebook2ChangeEvent	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Pricebook2History	CreatedById,Pricebook2Id
+50.0 62.0 67.0 68.0	PricebookEntry	CreatedById,LastModifiedById,Pricebook2Id,Product2Id
+62.0 67.0 68.0	PricebookEntryChangeEvent	CreatedById,LastModifiedById,Pricebook2Id,Product2Id
+50.0 62.0 67.0 68.0	PricebookEntryHistory	CreatedById,PricebookEntryId
+62.0 67.0 68.0	PrivacyJobSession	CreatedById,LastModifiedById,OwnerId,PrivacyPolicyDefinitionId,PrivacyRtbfRequestId
+62.0 67.0 68.0	PrivacyJobSessionShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	PrivacyObjectSession	CreatedById,LastModifiedById,OwnerId,PrivacyJobSessionObjectId
+62.0 67.0 68.0	PrivacyObjectSessionShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	PrivacyPolicy	CreatedById,LastModifiedById,PrivacyPolicyDefinitionId
+62.0 67.0 68.0	PrivacyPolicyDefinition	CreatedById,LastModifiedById
+62.0 67.0 68.0	PrivacyRTBFRequest	CreatedById,LastModifiedById,OwnerId,PolicyNameId
+62.0 67.0 68.0	PrivacyRTBFRequestFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	PrivacyRTBFRequestHistory	CreatedById,PrivacyRTBFRequestId
+62.0 67.0 68.0	PrivacyRTBFRequestShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	PrivacySessionRecordFailure	CreatedById,LastModifiedById,OwnerId,PrivacyObjectSessionId
+62.0 67.0 68.0	PrivacySessionRecordFailureShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ProcessDefinition	CreatedById,LastModifiedById
+67.0 68.0	ProcessException	AssetId,AttachedToId,CaseId,CreatedById,LastModifiedById,OwnerId
+50.0 62.0	ProcessException	AttachedToId,CaseId,CreatedById,LastModifiedById,OwnerId
+67.0 68.0	ProcessExceptionChangeEvent	AssetId,AttachedToId,CaseId,CreatedById,LastModifiedById,OwnerId
+62.0	ProcessExceptionChangeEvent	AttachedToId,CaseId,CreatedById,LastModifiedById,OwnerId
+67.0 68.0	ProcessExceptionEvent	AssetId,AttachedToId,BackgroundOperationId,CreatedById
+50.0 62.0	ProcessExceptionEvent	AttachedToId,BackgroundOperationId,CreatedById
+50.0 62.0 67.0 68.0	ProcessExceptionShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ProcessFlowMigration	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ProcessInstance	CreatedById,LastActorId,LastModifiedById,ProcessDefinitionId,SubmittedById,TargetObjectId
+62.0 67.0 68.0	ProcessInstanceChangeEvent	CreatedById,LastActorId,LastModifiedById,ProcessDefinitionId,SubmittedById,TargetObjectId
+50.0 62.0 67.0 68.0	ProcessInstanceHistory	ActorId,CreatedById,OriginalActorId,ProcessInstanceId,ProcessNodeId,TargetObjectId
+50.0 62.0 67.0 68.0	ProcessInstanceNode	CreatedById,LastActorId,LastModifiedById,ProcessInstanceId,ProcessNodeId
+50.0 62.0 67.0 68.0	ProcessInstanceStep	ActorId,CreatedById,OriginalActorId,ProcessInstanceId,StepNodeId
+62.0 67.0 68.0	ProcessInstanceStepChangeEvent	ActorId,CreatedById,OriginalActorId,ProcessInstanceId,StepNodeId
+50.0 62.0 67.0 68.0	ProcessInstanceWorkitem	ActorId,CreatedById,OriginalActorId,ProcessInstanceId
+50.0 62.0 67.0 68.0	ProcessNode	ProcessDefinitionId
+50.0	Product2	CreatedById,ExternalDataSourceId,LastModifiedById
+62.0 67.0 68.0	Product2	CreatedById,ExternalDataSourceId,LastModifiedById,SellerId,SourceProductId
+50.0	Product2ChangeEvent	CreatedById,ExternalDataSourceId,LastModifiedById
+62.0 67.0 68.0	Product2ChangeEvent	CreatedById,ExternalDataSourceId,LastModifiedById,SellerId,SourceProductId
+50.0 62.0 67.0 68.0	Product2Feed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	Product2History	CreatedById,Product2Id
+50.0 62.0 67.0 68.0	ProductConsumed	CreatedById,LastModifiedById,PricebookEntryId,Product2Id,ProductItemId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0 67.0 68.0	ProductConsumedChangeEvent	CreatedById,LastModifiedById,PricebookEntryId,ProductItemId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0 67.0 68.0	ProductConsumedFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductConsumedHistory	CreatedById,ProductConsumedId
+62.0 67.0 68.0	ProductConsumedState	CreatedById,LastModifiedById,ProductConsumedId,SerializedProductId
+67.0 68.0	ProductConsumedStateChangeEvent	CreatedById,LastModifiedById,ProductConsumedId,SerializedProductId
+62.0 67.0 68.0	ProductConsumedStateHistory	CreatedById,ProductConsumedStateId
+50.0 62.0 67.0 68.0	ProductConsumptionSchedule	ConsumptionScheduleId,CreatedById,LastModifiedById,ProductId
+50.0 62.0 67.0 68.0	ProductEntitlementTemplate	CreatedById,EntitlementTemplateId,Product2Id
+50.0 62.0 67.0 68.0	ProductItem	CreatedById,LastModifiedById,LocationId,OwnerId,Product2Id
+50.0 62.0 67.0 68.0	ProductItemChangeEvent	CreatedById,LastModifiedById,LocationId,OwnerId,Product2Id
+50.0 62.0 67.0 68.0	ProductItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductItemHistory	CreatedById,ProductItemId
+50.0 62.0 67.0 68.0	ProductItemShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ProductItemTransaction	CreatedById,LastModifiedById,ProductItemId,RelatedRecordId
+62.0 67.0 68.0	ProductItemTransactionChangeEvent	CreatedById,LastModifiedById,ProductItemId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductItemTransactionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductItemTransactionHistory	CreatedById,ProductItemTransactionId
+50.0 62.0 67.0 68.0	ProductRequest	AccountId,CaseId,CreatedById,DestinationLocationId,LastModifiedById,OwnerId,SourceLocationId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0 67.0 68.0	ProductRequestChangeEvent	AccountId,CaseId,CreatedById,DestinationLocationId,LastModifiedById,OwnerId,SourceLocationId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0 67.0 68.0	ProductRequestFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductRequestHistory	CreatedById,ProductRequestId
+50.0 62.0 67.0 68.0	ProductRequestLineItem	AccountId,CaseId,CreatedById,DestinationLocationId,LastModifiedById,ParentId,Product2Id,SourceLocationId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0 67.0 68.0	ProductRequestLineItemChangeEvent	AccountId,CaseId,CreatedById,DestinationLocationId,LastModifiedById,ParentId,Product2Id,SourceLocationId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0 67.0 68.0	ProductRequestLineItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductRequestLineItemHistory	CreatedById,ProductRequestLineItemId
+50.0 62.0 67.0 68.0	ProductRequestShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ProductRequired	CreatedById,LastModifiedById,ParentRecordId,Product2Id
+62.0 67.0 68.0	ProductRequiredChangeEvent	CreatedById,LastModifiedById,ParentRecordId,Product2Id
+50.0 62.0 67.0 68.0	ProductRequiredFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductRequiredHistory	CreatedById,ProductRequiredId
+50.0 62.0 67.0 68.0	ProductServiceCampaign	CreatedById,LastModifiedById,OwnerId,Product2Id,WorkTypeId
+50.0 62.0 67.0 68.0	ProductServiceCampaignFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductServiceCampaignHistory	CreatedById,ProductServiceCampaignId
+62.0 67.0 68.0	ProductServiceCampaignItem	AssetId,CreatedById,LastModifiedById,Product2Id,ProductServiceCampaignId,SerializedProductId
+62.0 67.0 68.0	ProductServiceCampaignItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ProductServiceCampaignItemHistory	CreatedById,ProductServiceCampaignItemId
+62.0 67.0 68.0	ProductServiceCampaignItemStatus	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ProductServiceCampaignShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ProductServiceCampaignStatus	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ProductTransfer	CreatedById,DestinationLocationId,LastModifiedById,OwnerId,Product2Id,ProductRequestId,ProductRequestLineItemId,ReceivedById,ReturnOrderId,ReturnOrderLineItemId,ShipmentId,SourceLocationId,SourceProductItemId
+50.0 62.0 67.0 68.0	ProductTransferChangeEvent	CreatedById,DestinationLocationId,LastModifiedById,OwnerId,Product2Id,ProductRequestLineItemId,ReceivedById,ReturnOrderLineItemId,ShipmentId,SourceLocationId,SourceProductItemId
+50.0 62.0 67.0 68.0	ProductTransferFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductTransferHistory	CreatedById,ProductTransferId
+50.0 62.0 67.0 68.0	ProductTransferShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ProductTransferState	CreatedById,LastModifiedById,ProductTransferId,SerializedProductId
+67.0 68.0	ProductTransferStateChangeEvent	CreatedById,LastModifiedById,ProductTransferId,SerializedProductId
+62.0 67.0 68.0	ProductTransferStateHistory	CreatedById,ProductTransferStateId
+50.0 62.0 67.0 68.0	ProductWarrantyTerm	CoveredProductId,CreatedById,LastModifiedById,WarrantyTermId
+62.0 67.0 68.0	ProductWarrantyTermChangeEvent	CoveredProductId,CreatedById,LastModifiedById,WarrantyTermId
+50.0 62.0 67.0 68.0	ProductWarrantyTermFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ProductWarrantyTermHistory	CreatedById,ProductWarrantyTermId
+50.0 62.0 67.0 68.0	Profile	CreatedById,LastModifiedById,UserLicenseId
+50.0 62.0 67.0 68.0	Prompt	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	PromptAction	CreatedById,LastModifiedById,OwnerId,PromptVersionId,UserId
+50.0 62.0 67.0 68.0	PromptActionShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	PromptError	CreatedById,LastModifiedById,OwnerId,PromptActionId
+62.0 67.0 68.0	PromptErrorShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	PromptVersion	CreatedById,ExperienceContextId,ImageId,LastModifiedById,ParentId,PublishedByUserId,TargetRecordTypeId
+50.0	PromptVersion	CreatedById,LastModifiedById,ParentId,PublishedByUserId
+50.0 62.0 67.0 68.0	Publisher	-
+50.0 62.0 67.0 68.0	PushTopic	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	QueueSobject	CreatedById,QueueId
+50.0 62.0 67.0 68.0	QuickText	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	QuickTextChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	QuickTextHistory	CreatedById,QuickTextId
+50.0 62.0 67.0 68.0	QuickTextShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	QuickTextUsage	CreatedById,LastModifiedById,OwnerId,QuickTextId,UserId
+62.0 67.0 68.0	QuickTextUsageChangeEvent	CreatedById,LastModifiedById,OwnerId,QuickTextId,UserId
+50.0 62.0 67.0 68.0	QuickTextUsageShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	QuoteTemplateRichTextData	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	RecentlyViewed	ProfileId,RecordTypeId,UserRoleId
+50.0 62.0 67.0 68.0	Recommendation	CreatedById,ImageId,LastModifiedById
+50.0 62.0 67.0 68.0	RecommendationChangeEvent	CreatedById,ImageId,LastModifiedById
+62.0 67.0 68.0	RecommendationResponse	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	RecordAction	CreatedById,FlowInterviewId,LastModifiedById,RecordId
+50.0 62.0 67.0 68.0	RecordActionHistory	CreatedById,LastModifiedById,ParentRecordId,UserId
+50.0 62.0 67.0 68.0	RecordType	BusinessProcessId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	RecordsetFilterCriteria	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	RecordsetFilterCriteriaChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	RecordsetFilterCriteriaFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	RecordsetFilterCriteriaHistory	CreatedById,RecordsetFilterCriteriaId
+50.0 62.0 67.0 68.0	RecordsetFilterCriteriaRule	CreatedById,LastModifiedById,RecordsetFilterCriteriaId
+62.0 67.0 68.0	RecordsetFilterCriteriaRuleChangeEvent	CreatedById,LastModifiedById,RecordsetFilterCriteriaId
+50.0 62.0 67.0 68.0	RecordsetFilterCriteriaShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	RecordsetFltrCritMonitor	AssetId,CreatedById,LastModifiedById,RecordsetFilterCriteriaId
+62.0 67.0 68.0	RecordsetFltrCritMonitorChangeEvent	AssetId,CreatedById,LastModifiedById,RecordsetFilterCriteriaId
+62.0 67.0 68.0	RecordsetFltrCritMonitorFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	RecordsetFltrCritMonitorHistory	CreatedById,RecordsetFltrCritMonitorId
+50.0 62.0 67.0 68.0	RedirectWhitelistUrl	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Refund	AccountId,CreatedById,LastModifiedById,PaymentGatewayId,PaymentGroupId,PaymentMethodId
+50.0 62.0 67.0 68.0	RefundLinePayment	AssociatedAccountId,AssociatedRefundLinePaymentId,CreatedById,LastModifiedById,PaymentId,RefundId
+67.0 68.0	RefundLinePaymentHistory	CreatedById,RefundLinePaymentId
+62.0 67.0 68.0	RelatedListColumnDefinition	FieldDefinitionId,RelatedListDefinitionId
+62.0 67.0 68.0	RelatedListDefinition	EntityDefinitionId,ParentEntityDefinitionId
+50.0 62.0 67.0 68.0	RelationshipDomain	ChildSobjectId,FieldId,ParentSobjectId,RelationshipInfoId
+50.0 62.0 67.0 68.0	RelationshipInfo	ChildSobjectId,FieldId
+50.0	RemoteKeyCalloutEvent	CreatedById
+62.0 67.0 68.0	RemoteKeyCalloutEvent	CreatedById,TenantSecretId
+62.0 67.0 68.0	ReplyEmailSettings	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Report	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ReportAnomalyEvent	PolicyId,UserId
+50.0 62.0 67.0 68.0	ReportAnomalyEventStore	PolicyId,UserId
+50.0 62.0 67.0 68.0	ReportAnomalyEventStoreFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	ReportEvent	DashboardId,LoginHistoryId,OwnerId,PolicyId,ProfileId,ReportId,RoleId,UserId
+50.0 62.0	ReportEvent	DashboardId,LoginHistoryId,OwnerId,PolicyId,ReportId,UserId
+67.0 68.0	ReportEventStream	LoginHistoryId,PolicyId,ProfileId,RoleId,UserId
+50.0 62.0	ReportEventStream	LoginHistoryId,PolicyId,UserId
+50.0 62.0 67.0 68.0	ReportFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	ReportHierarchyObjectField	CreatedById,LastModifiedById,ReportId
+50.0 62.0 67.0 68.0	ResourceAbsence	CreatedById,LastModifiedById,ResourceId
+50.0 62.0 67.0 68.0	ResourceAbsenceChangeEvent	CreatedById,LastModifiedById,ResourceId
+50.0 62.0 67.0 68.0	ResourceAbsenceFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ResourceAbsenceHistory	CreatedById,ResourceAbsenceId
+50.0 62.0 67.0 68.0	ResourcePreference	CreatedById,LastModifiedById,RelatedRecordId,ServiceResourceId
+62.0 67.0 68.0	ResourcePreferenceChangeEvent	CreatedById,LastModifiedById,RelatedRecordId,ServiceResourceId
+50.0 62.0 67.0 68.0	ResourcePreferenceFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ResourcePreferenceHistory	CreatedById,ResourcePreferenceId
+62.0 67.0 68.0	RetentionStoreUsage	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	RetentionStoreUsageShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	ReturnOrder	AccountId,CaseId,ContactId,CreatedById,DestinationLocationId,LastModifiedById,OrderId,OwnerId,ProductRequestId,ProductServiceCampaignId,ReturnedById,SourceLocationId
+50.0	ReturnOrder	AccountId,CaseId,ContactId,CreatedById,DestinationLocationId,LastModifiedById,OrderId,OwnerId,ProductRequestId,ReturnedById,SourceLocationId
+62.0 67.0 68.0	ReturnOrderChangeEvent	AccountId,CaseId,ContactId,CreatedById,DestinationLocationId,LastModifiedById,OrderId,OwnerId,ProductRequestId,ProductServiceCampaignId,ReturnedById,SourceLocationId
+50.0	ReturnOrderChangeEvent	AccountId,CaseId,ContactId,CreatedById,DestinationLocationId,LastModifiedById,OrderId,OwnerId,ProductRequestId,ReturnedById,SourceLocationId
+50.0 62.0 67.0 68.0	ReturnOrderFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ReturnOrderHistory	CreatedById,ReturnOrderId
+62.0 67.0 68.0	ReturnOrderLineItem	AssetId,CreatedById,DestinationLocationId,LastModifiedById,OrderItemId,Product2Id,ProductItemId,ProductRequestLineItemId,ProductServiceCampaignId,ProductServiceCampaignItemId,ReturnOrderId,SourceLocationId
+50.0	ReturnOrderLineItem	AssetId,CreatedById,DestinationLocationId,LastModifiedById,OrderItemId,Product2Id,ProductItemId,ProductRequestLineItemId,ReturnOrderId,SourceLocationId
+62.0 67.0 68.0	ReturnOrderLineItemChangeEvent	AssetId,CreatedById,DestinationLocationId,LastModifiedById,OrderItemId,Product2Id,ProductItemId,ProductRequestLineItemId,ProductServiceCampaignId,ProductServiceCampaignItemId,ReturnOrderId,SourceLocationId
+50.0	ReturnOrderLineItemChangeEvent	AssetId,CreatedById,DestinationLocationId,LastModifiedById,OrderItemId,Product2Id,ProductItemId,ProductRequestLineItemId,ReturnOrderId,SourceLocationId
+50.0 62.0 67.0 68.0	ReturnOrderLineItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ReturnOrderLineItemHistory	CreatedById,ReturnOrderLineItemId
+50.0 62.0 67.0 68.0	ReturnOrderShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	S2XEventMap	CreatedById,InternalRecordId,LastModifiedById,OriginalRecordId,UserId
+50.0 62.0 67.0 68.0	SPSamlAttributes	ConnectivityId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	SamlSsoConfig	CreatedById,ExecutionUserId,LastModifiedById,SamlJitHandlerId
+50.0 62.0 67.0 68.0	SchedulingConstraint	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	SchedulingConstraintShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	SchedulingObjective	CreatedById,LastModifiedById
+62.0 67.0 68.0	SchedulingObjectiveParameter	CreatedById,LastModifiedById,SchedulingObjectiveId
+62.0 67.0 68.0	SchedulingRule	CreatedById,LastModifiedById
+62.0 67.0 68.0	SchedulingRuleParameter	CreatedById,LastModifiedById,SchedulingRuleId
+62.0 67.0 68.0	SchedulingWorkspace	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	SchedulingWorkspaceFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	SchedulingWorkspaceShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	SchedulingWorkspaceTerritory	CreatedById,LastModifiedById,SchedulingWorkspaceId,ServiceTerritoryId
+62.0 67.0 68.0	SchedulingWorkspaceTerritoryFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	Scontrol	CreatedById,LastModifiedById
+62.0 67.0 68.0	Scorecard	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	ScorecardAssociation	CreatedById,LastModifiedById,ScorecardId,TargetEntityId
+62.0 67.0 68.0	ScorecardMetric	CreatedById,LastModifiedById,ReportId,ScorecardId
+62.0 67.0 68.0	ScorecardShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	SearchActivity	-
+50.0 62.0	SearchActivity	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	SearchLayout	EntityDefinitionId,LastModifiedById
+50.0 62.0 67.0 68.0	SearchPromotionRule	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	SecurityCustomBaseline	CreatedById,LastModifiedById
+68.0	SecurityDefenseActionEvent	-
+68.0	SecurityDefenseActionEventStore	PerformedById
+67.0 68.0	SecurityHealthCheckAlertRecipient	CreatedById,LastModifiedById
+67.0 68.0	SecurityHealthCheckResult	CreatedById,LastModifiedById
+62.0 67.0 68.0	Seller	CreatedById,LastModifiedById,OwnerId,PartyId
+62.0 67.0 68.0	SellerHistory	CreatedById,SellerId
+62.0 67.0 68.0	SellerShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	SerializedProduct	AssetId,CreatedById,LastModifiedById,OwnerId,Product2Id,ProductItemId
+67.0 68.0	SerializedProductChangeEvent	AssetId,CreatedById,LastModifiedById,OwnerId,Product2Id,ProductItemId
+50.0 62.0 67.0 68.0	SerializedProductFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	SerializedProductHistory	CreatedById,SerializedProductId
+50.0 62.0 67.0 68.0	SerializedProductShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	SerializedProductTransaction	CreatedById,LastModifiedById,RelatedRecordId,SerializedProductId
+67.0 68.0	SerializedProductTransactionChangeEvent	CreatedById,LastModifiedById,RelatedRecordId,SerializedProductId
+50.0 62.0 67.0 68.0	SerializedProductTransactionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	SerializedProductTransactionHistory	CreatedById,SerializedProductTransactionId
+62.0 67.0 68.0	ServiceAppointment	AccountId,BundlePolicyId,ContactId,CreatedById,LastModifiedById,OwnerId,ParentRecordId,RelatedBundleId,ServiceTerritoryId,WorkTypeId
+50.0	ServiceAppointment	AccountId,ContactId,CreatedById,LastModifiedById,OwnerId,ParentRecordId,ServiceTerritoryId,WorkTypeId
+62.0 67.0 68.0	ServiceAppointmentCapacityUsage	CreatedById,LastModifiedById,ServiceAppointmentId
+62.0 67.0 68.0	ServiceAppointmentCapacityUsageFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ServiceAppointmentCapacityUsageHistory	CreatedById,ServiceAppointmentCapacityUsageId
+62.0 67.0 68.0	ServiceAppointmentChangeEvent	AccountId,BundlePolicyId,ContactId,CreatedById,LastModifiedById,OwnerId,ParentRecordId,RelatedBundleId,ServiceTerritoryId,WorkTypeId
+50.0	ServiceAppointmentChangeEvent	AccountId,ContactId,CreatedById,LastModifiedById,OwnerId,ParentRecordId,ServiceTerritoryId,WorkTypeId
+50.0 62.0 67.0 68.0	ServiceAppointmentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceAppointmentHistory	CreatedById,ServiceAppointmentId
+50.0 62.0 67.0 68.0	ServiceAppointmentShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ServiceAppointmentStatus	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ServiceContract	AccountId,ContactId,CreatedById,LastModifiedById,OwnerId,ParentServiceContractId,Pricebook2Id,RootServiceContractId
+50.0 62.0 67.0 68.0	ServiceContractChangeEvent	AccountId,ContactId,CreatedById,LastModifiedById,OwnerId,ParentServiceContractId,Pricebook2Id,RootServiceContractId
+50.0 62.0 67.0 68.0	ServiceContractFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceContractHistory	CreatedById,ServiceContractId
+50.0 62.0 67.0 68.0	ServiceContractShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ServiceCrew	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ServiceCrewChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	ServiceCrewFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceCrewHistory	CreatedById,ServiceCrewId
+50.0 62.0 67.0 68.0	ServiceCrewMember	CreatedById,LastModifiedById,ServiceCrewId,ServiceResourceId
+50.0 62.0 67.0 68.0	ServiceCrewMemberChangeEvent	CreatedById,LastModifiedById,ServiceCrewId,ServiceResourceId
+50.0 62.0 67.0 68.0	ServiceCrewMemberFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceCrewMemberHistory	CreatedById,ServiceCrewMemberId
+50.0 62.0 67.0 68.0	ServiceCrewShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ServiceReport	ContentVersionDocumentId,CreatedById,LastModifiedById,ParentId
+62.0 67.0 68.0	ServiceReportChangeEvent	ContentVersionDocumentId,CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	ServiceReportHistory	CreatedById,ServiceReportId
+50.0 62.0 67.0 68.0	ServiceReportLayout	CreatedById,LastModifiedById
+62.0 67.0 68.0	ServiceReportLayoutChangeEvent	CreatedById,LastModifiedById
+67.0 68.0	ServiceResource	AccountId,CreatedById,LastModifiedById,LocationId,OwnerId,PayGroupId,RelatedRecordId,SchedulingConstraintId,ServiceCrewId
+50.0 62.0	ServiceResource	AccountId,CreatedById,LastModifiedById,LocationId,OwnerId,RelatedRecordId,SchedulingConstraintId,ServiceCrewId
+50.0 62.0 67.0 68.0	ServiceResourceCapacity	CreatedById,LastModifiedById,ServiceResourceId
+62.0 67.0 68.0	ServiceResourceCapacityChangeEvent	CreatedById,LastModifiedById,ServiceResourceId
+50.0 62.0 67.0 68.0	ServiceResourceCapacityFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceResourceCapacityHistory	CreatedById,ServiceResourceCapacityId
+67.0 68.0	ServiceResourceChangeEvent	AccountId,CreatedById,LastModifiedById,LocationId,OwnerId,PayGroupId,RelatedRecordId,SchedulingConstraintId,ServiceCrewId
+50.0 62.0	ServiceResourceChangeEvent	AccountId,CreatedById,LastModifiedById,LocationId,OwnerId,RelatedRecordId,SchedulingConstraintId,ServiceCrewId
+50.0 62.0 67.0 68.0	ServiceResourceFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceResourceHistory	CreatedById,ServiceResourceId
+62.0 67.0 68.0	ServiceResourcePreference	CreatedById,LastModifiedById,OperatingHoursId,OwnerId,ServiceResourceId
+62.0 67.0 68.0	ServiceResourcePreferenceFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ServiceResourcePreferenceHistory	CreatedById,ServiceResourcePreferenceId
+62.0 67.0 68.0	ServiceResourcePreferenceShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ServiceResourceShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ServiceResourceSkill	CreatedById,LastModifiedById,ServiceResourceId,SkillId
+62.0 67.0 68.0	ServiceResourceSkillChangeEvent	CreatedById,LastModifiedById,ServiceResourceId,SkillId
+50.0 62.0 67.0 68.0	ServiceResourceSkillFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceResourceSkillHistory	CreatedById,ServiceResourceSkillId
+62.0 67.0 68.0	ServiceSetupProvisioning	CreatedById,LastModifiedById
+50.0	ServiceTerritory	CreatedById,LastModifiedById,OperatingHoursId,OwnerId,ParentTerritoryId,SchedulingConstraintId,TopLevelTerritoryId
+62.0 67.0 68.0	ServiceTerritory	CreatedById,LastModifiedById,OperatingHoursId,OwnerId,ParentTerritoryId,SchedulingConstraintId,TopLevelTerritoryId,TravelModeId
+50.0	ServiceTerritoryChangeEvent	CreatedById,LastModifiedById,OperatingHoursId,OwnerId,ParentTerritoryId,SchedulingConstraintId,TopLevelTerritoryId
+62.0 67.0 68.0	ServiceTerritoryChangeEvent	CreatedById,LastModifiedById,OperatingHoursId,OwnerId,ParentTerritoryId,SchedulingConstraintId,TopLevelTerritoryId,TravelModeId
+50.0 62.0 67.0 68.0	ServiceTerritoryFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceTerritoryHistory	CreatedById,ServiceTerritoryId
+50.0 62.0 67.0 68.0	ServiceTerritoryLocation	CreatedById,LastModifiedById,LocationId,ServiceTerritoryId
+62.0 67.0 68.0	ServiceTerritoryLocationChangeEvent	CreatedById,LastModifiedById,LocationId,ServiceTerritoryId
+50.0 62.0 67.0 68.0	ServiceTerritoryLocationFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceTerritoryLocationHistory	CreatedById,ServiceTerritoryLocationId
+50.0	ServiceTerritoryMember	CreatedById,LastModifiedById,OperatingHoursId,ServiceResourceId,ServiceTerritoryId
+62.0 67.0 68.0	ServiceTerritoryMember	CreatedById,LastModifiedById,OperatingHoursId,ServiceResourceId,ServiceTerritoryId,TravelModeId
+50.0	ServiceTerritoryMemberChangeEvent	CreatedById,LastModifiedById,OperatingHoursId,ServiceResourceId,ServiceTerritoryId
+62.0 67.0 68.0	ServiceTerritoryMemberChangeEvent	CreatedById,LastModifiedById,OperatingHoursId,ServiceResourceId,ServiceTerritoryId,TravelModeId
+50.0 62.0 67.0 68.0	ServiceTerritoryMemberFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ServiceTerritoryMemberHistory	CreatedById,ServiceTerritoryMemberId
+50.0 62.0 67.0 68.0	ServiceTerritoryShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	SessionHijackingEvent	PolicyId,UserId
+50.0 62.0 67.0 68.0	SessionHijackingEventStore	PolicyId,UserId
+50.0 62.0 67.0 68.0	SessionHijackingEventStoreFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	SessionPermSetActivation	AuthSessionId,CreatedById,LastModifiedById,PermissionSetGroupId,PermissionSetId,UserId
+50.0	SessionPermSetActivation	AuthSessionId,CreatedById,LastModifiedById,PermissionSetId,UserId
+50.0 62.0 67.0 68.0	SetupAssistantStep	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	SetupAuditTrail	CreatedById
+50.0 62.0 67.0 68.0	SetupEntityAccess	ParentId,SetupEntityId
+68.0	SfdcPartnerSbscrOffer	CreatedById,LastModifiedById,OwnerId,ParentOfferId,RespondingUserId
+67.0	SfdcPartnerSbscrOffer	CreatedById,LastModifiedById,OwnerId,RespondingUserId
+67.0 68.0	SfdcPartnerSbscrOfferHistory	CreatedById,SfdcPartnerSbscrOfferId
+67.0	SfdcPartnerSbscrOfferItem	CreatedById,LastModifiedById,PartnerSubscriberOfferId
+68.0	SfdcPartnerSbscrOfferItem	CreatedById,LastModifiedById,PartnerSubscriberOfferId,SourceSbscrOfferItemId
+67.0 68.0	SfdcPartnerSbscrOfferItemHistory	CreatedById,SfdcPartnerSbscrOfferItemId
+67.0 68.0	SfdcPartnerSbscrOfferShare	LastModifiedById,ParentId,UserOrGroupId
+50.0	Shift	CreatedById,JobProfileId,LastModifiedById,OwnerId,RecordsetFilterCriteriaId,ServiceResourceId,ServiceTerritoryId
+62.0 67.0 68.0	Shift	CreatedById,JobProfileId,LastModifiedById,OwnerId,RecordsetFilterCriteriaId,ServiceResourceId,ServiceTerritoryId,ShiftTemplateId
+68.0	ShiftAllocationRequest	CreatedById,CurrentAssigneeId,LastModifiedById,RequestingAssigneeId,ShiftId
+68.0	ShiftAllocationRequestFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+68.0	ShiftAllocationRequestHistory	CreatedById,ShiftAllocationRequestId
+62.0 67.0 68.0	ShiftChangeEvent	CreatedById,JobProfileId,LastModifiedById,OwnerId,RecordsetFilterCriteriaId,ServiceResourceId,ServiceTerritoryId,ShiftTemplateId
+50.0 62.0 67.0 68.0	ShiftFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ShiftHistory	CreatedById,ShiftId
+50.0 62.0 67.0 68.0	ShiftPattern	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	ShiftPatternChangeEvent	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	ShiftPatternEntry	CreatedById,LastModifiedById,ShiftPatternId,ShiftTemplateId
+62.0 67.0 68.0	ShiftPatternEntryChangeEvent	CreatedById,LastModifiedById,ShiftPatternId,ShiftTemplateId
+62.0 67.0 68.0	ShiftPatternEntryFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ShiftPatternEntryHistory	CreatedById,ShiftPatternEntryId
+50.0 62.0 67.0 68.0	ShiftPatternFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ShiftPatternHistory	CreatedById,ShiftPatternId
+50.0 62.0 67.0 68.0	ShiftPatternShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ShiftShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	ShiftStatus	CreatedById,LastModifiedById
+62.0 67.0 68.0	ShiftTemplate	CreatedById,JobProfileId,LastModifiedById,OwnerId,RecordsetFilterCriteriaId
+62.0 67.0 68.0	ShiftTemplateChangeEvent	CreatedById,JobProfileId,LastModifiedById,OwnerId,RecordsetFilterCriteriaId
+62.0 67.0 68.0	ShiftTemplateShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	Shipment	CreatedById,DeliveredToId,DestinationLocationId,LastModifiedById,OwnerId,ReturnOrderId,SourceLocationId
+50.0	Shipment	CreatedById,DeliveredToId,DestinationLocationId,LastModifiedById,OwnerId,SourceLocationId
+62.0 67.0 68.0	ShipmentChangeEvent	CreatedById,DeliveredToId,DestinationLocationId,LastModifiedById,OwnerId,ReturnOrderId,SourceLocationId
+50.0	ShipmentChangeEvent	CreatedById,DeliveredToId,DestinationLocationId,LastModifiedById,OwnerId,SourceLocationId
+50.0 62.0 67.0 68.0	ShipmentFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	ShipmentHistory	CreatedById,ShipmentId
+62.0 67.0 68.0	ShipmentItem	CreatedById,LastModifiedById,Product2Id,ReturnOrderLineItemId,ShipmentId
+62.0 67.0 68.0	ShipmentItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	ShipmentItemHistory	CreatedById,ShipmentItemId
+50.0 62.0 67.0 68.0	ShipmentShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	Site	AdminId,CreatedById,GuestRecordDefaultOwnerId,GuestUserId,LastModifiedById
+50.0 62.0 67.0 68.0	SiteDetail	-
+50.0 62.0 67.0 68.0	SiteFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	SiteHistory	CreatedById,SiteId
+50.0 62.0 67.0 68.0	SiteIframeWhiteListUrl	CreatedById,LastModifiedById,SiteId
+62.0 67.0 68.0	SiteRedirectMapping	CreatedById,LastModifiedById,SiteId
+50.0	Skill	CreatedById,LastModifiedById
+62.0 67.0 68.0	Skill	CreatedById,LastModifiedById,TypeId
+62.0 67.0 68.0	SkillChangeEvent	CreatedById,LastModifiedById,TypeId
+50.0 62.0 67.0 68.0	SkillRequirement	CreatedById,LastModifiedById,RelatedRecordId,SkillId
+62.0 67.0 68.0	SkillRequirementChangeEvent	CreatedById,LastModifiedById,RelatedRecordId,SkillId
+50.0 62.0 67.0 68.0	SkillRequirementFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	SkillRequirementHistory	CreatedById,SkillRequirementId
+62.0 67.0 68.0	SkillType	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	SlaProcess	BusinessHoursId,CreatedById,LastModifiedById
+67.0 68.0	SlackChannelRelatedRecord	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	Solution	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	SolutionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	SolutionHistory	CreatedById,SolutionId
+50.0 62.0 67.0 68.0	SolutionStatus	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	SourceChangeNotification	CreatedById
+50.0 62.0 67.0 68.0	Stamp	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	StampAssignment	CreatedById,LastModifiedById,StampId,SubjectId
+50.0 62.0 67.0 68.0	StaticResource	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	StreamingChannel	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	StreamingChannelShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	Swarm	CollaborationRoomId,CreatedById,ExpertRoomId,LastModifiedById,OwnerId,RelatedRecordId
+62.0	Swarm	CollaborationRoomId,CreatedById,LastModifiedById,OwnerId,RelatedRecordId
+62.0 67.0 68.0	SwarmFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	SwarmHistory	CreatedById,SwarmId
+62.0 67.0 68.0	SwarmMember	CreatedById,LastModifiedById,OwnerId,RelatedRecordId,SwarmId
+62.0 67.0 68.0	SwarmMemberFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	SwarmMemberHistory	CreatedById,SwarmMemberId
+62.0 67.0 68.0	SwarmMemberShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	SwarmShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	TabDefinition	-
+62.0 67.0 68.0	TableauHostMapping	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	TableauHostMappingShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	Task	AccountId,CreatedById,LastModifiedById,OwnerId,RecurrenceActivityId,WhatId,WhoId
+50.0 62.0 67.0 68.0	TaskChangeEvent	AccountId,CreatedById,LastModifiedById,OwnerId,RecurrenceActivityId,WhatId,WhoId
+50.0 62.0 67.0 68.0	TaskFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	TaskPriority	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TaskStatus	CreatedById,LastModifiedById
+67.0 68.0	TenantScrAIPrmptInjection	CreatedById,LastModifiedById
+68.0	TenantScrIstgnContainment	CreatedById,FindingId,InvestigationId,LastModifiedById,TargetUserId
+67.0 68.0	TenantScrIstgnRmdnPlan	CreatedById,InvestigationId,LastModifiedById
+67.0 68.0	TenantScrIstgnRmdnPlanItem	CreatedById,ExecutedById,FindingId,FlowInterviewId,LastModifiedById,RemediationPlanId
+50.0 62.0 67.0 68.0	TenantSecret	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityAIGtwyUsage	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityAlertRuleSelectedTenant	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityAnomaly	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityApiAnomaly	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityCertificate	CreatedById,LastModifiedById
+68.0	TenantSecurityClientApp	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityConfigAgent	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityConnectedApp	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityCredentialStuffing	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityCustomMetricDetail	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityCustomMetricSetup	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityCustomMetricStat	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityEncryptedField	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityEncryptionPolicy	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityFeature	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityFieldClsfn	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityFinding	CreatedById,DetectedUserId,LastModifiedById
+62.0 67.0 68.0	TenantSecurityGuestUserAnomaly	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityHealthCheckBaselineTrend	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityHealthCheckDetail	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityHealthCheckTrend	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityImpactedInst	CreatedById,InvestigationId,LastModifiedById
+67.0 68.0	TenantSecurityInvestigation	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityIstgnFinding	CreatedById,DetectedFindingId,InvestigationId,LastModifiedById
+67.0 68.0	TenantSecurityIstgnTmlnEntry	CreatedById,InvestigationId,LastModifiedById,TimelineEventId
+62.0 67.0 68.0	TenantSecurityLicense	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityLogin	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityLoginIpRangeTrend	CreatedById,LastModifiedById
+68.0	TenantSecurityMcpServer	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityMetricDetail	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityMetricDetailLink	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityMobilePolicyTrend	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityMonitorMetric	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityNotification	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityNotificationRule	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityPackage	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityPolicy	CreatedById,LastModifiedById
+68.0	TenantSecurityPolicyChange	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityPolicyChangeLog	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityPolicyDeployment	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityPolicySelectedTenant	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityReportAnomaly	CreatedById,LastModifiedById
+68.0	TenantSecurityRiskSpec	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecuritySessionHijacking	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityTenantChangeLog	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityTenantInfo	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityTmlnEntry	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityTransactionPolicyTrend	CreatedById,LastModifiedById
+67.0 68.0	TenantSecurityTrigTransactionSecurityPol	CreatedById,LastModifiedById
+62.0 67.0 68.0	TenantSecurityTrustedIpRangeTrend	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityUserActivity	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantSecurityUserPerm	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	TenantUsageEntitlement	CreatedById,LastModifiedById
+67.0 68.0	TenantUsageTypeMultiplierDef	-
+50.0 62.0 67.0 68.0	TestSuiteMembership	ApexClassId,ApexTestSuiteId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	ThirdPartyAccountLink	SsoProviderId,UserId
+50.0 62.0 67.0 68.0	ThreatDetectionFeedback	CreatedById,LastModifiedById,ThreatDetectionEventId,UserId
+50.0 62.0 67.0 68.0	ThreatDetectionFeedbackFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	TimeSheet	CreatedById,LastModifiedById,OwnerId,ServiceResourceId
+50.0 62.0 67.0 68.0	TimeSheetChangeEvent	CreatedById,LastModifiedById,OwnerId,ServiceResourceId
+67.0 68.0	TimeSheetEntry	CreatedById,LastModifiedById,ReferenceRecordId,TimeSheetId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0	TimeSheetEntry	CreatedById,LastModifiedById,TimeSheetId,WorkOrderId,WorkOrderLineItemId
+67.0 68.0	TimeSheetEntryChangeEvent	CreatedById,LastModifiedById,ReferenceRecordId,TimeSheetId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0	TimeSheetEntryChangeEvent	CreatedById,LastModifiedById,TimeSheetId,WorkOrderId,WorkOrderLineItemId
+50.0 62.0 67.0 68.0	TimeSheetEntryFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	TimeSheetEntryHistory	CreatedById,TimeSheetEntryId
+50.0 62.0 67.0 68.0	TimeSheetFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	TimeSheetHistory	CreatedById,TimeSheetId
+50.0 62.0 67.0 68.0	TimeSheetShare	LastModifiedById,ParentId,UserOrGroupId
+50.0	TimeSlot	CreatedById,LastModifiedById,OperatingHoursId
+62.0 67.0 68.0	TimeSlot	CreatedById,LastModifiedById,OperatingHoursId,RecordsetFilterCriteriaId
+62.0 67.0 68.0	TimeSlotChangeEvent	CreatedById,LastModifiedById,OperatingHoursId,RecordsetFilterCriteriaId
+62.0 67.0 68.0	TimeSlotHistory	CreatedById,TimeSlotId
+50.0 62.0 67.0 68.0	TodayGoal	CreatedById,LastModifiedById,OwnerId,UserId
+62.0 67.0 68.0	TodayGoalChangeEvent	CreatedById,LastModifiedById,OwnerId,UserId
+50.0 62.0 67.0 68.0	TodayGoalShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	Topic	CreatedById
+50.0 62.0 67.0 68.0	TopicAssignment	CreatedById,EntityId,TopicId
+50.0 62.0 67.0 68.0	TopicFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	TopicUserEvent	TopicId,UserId
+50.0 62.0 67.0 68.0	TransactionSecurityPolicy	ApexPolicyId,CreatedById,ExecutionUserId,LastModifiedById
+50.0 62.0 67.0 68.0	Translation	CreatedById,LastModifiedById
+62.0 67.0 68.0	TravelMode	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	TravelModeFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	TravelModeShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	TwoFactorInfo	CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	TwoFactorMethodsInfo	UserId
+50.0 62.0 67.0 68.0	TwoFactorTempCode	CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	UiFormulaCriterion	CreatedById,LastModifiedById,RuleId
+50.0 62.0 67.0 68.0	UiFormulaRule	AssociatedElementId,CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	UndecidedEventRelation	CreatedById,EventId,LastModifiedById,RelationId
+50.0 62.0 67.0 68.0	UnitOfMeasure	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	UnitOfMeasureChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	UnitOfMeasureShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	UniversalAnomalyEvent	CreatedById,PolicyId,UserId
+67.0 68.0	UniversalAnomalyEventStore	PolicyId,UserId
+67.0 68.0	UniversalAnomalyEventStoreFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+67.0 68.0	UnstructuredStorageSpace	CreatedById,FolderId,LastModifiedById,OwnerId
+67.0 68.0	UnstructuredStorageSpaceShare	LastModifiedById,ParentId,UserOrGroupId
+67.0 68.0	UriEvent	ProfileId,RoleId,UserId
+50.0 62.0	UriEvent	UserId
+67.0 68.0	UriEventStream	ProfileId,RoleId,UserId
+50.0 62.0	UriEventStream	UserId
+50.0 62.0 67.0 68.0	User	AccountId,CallCenterId,ContactId,CreatedById,DelegatedApproverId,IndividualId,LastModifiedById,ManagerId,ProfileId,UserRoleId
+50.0 62.0 67.0 68.0	UserAppInfo	AppDefinitionId,CreatedById,LastModifiedById,UserId
+62.0 67.0 68.0	UserAppInfoChangeEvent	AppDefinitionId,CreatedById,LastModifiedById,UserId
+50.0 62.0 67.0 68.0	UserAppMenuCustomization	ApplicationId,CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	UserAppMenuCustomizationShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	UserAppMenuItem	-
+50.0 62.0 67.0 68.0	UserChangeEvent	AccountId,CallCenterId,ContactId,CreatedById,DelegatedApproverId,IndividualId,LastModifiedById,ManagerId,ProfileId,UserRoleId
+62.0 67.0 68.0	UserDefinedLabel	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	UserDefinedLabelAssignment	CreatedById,ItemId,LabelId,LastModifiedById,OwnerId
+62.0 67.0 68.0	UserDefinedLabelAssignmentShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	UserDefinedLabelShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	UserEmailPreferredPerson	CreatedById,LastModifiedById,OwnerId,PersonRecordId
+62.0 67.0 68.0	UserEmailPreferredPersonChangeEvent	CreatedById,LastModifiedById,OwnerId,PersonRecordId
+50.0 62.0 67.0 68.0	UserEmailPreferredPersonShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	UserEntityAccess	EntityDefinitionId,UserId
+50.0 62.0 67.0 68.0	UserFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	UserFieldAccess	EntityDefinitionId,FieldDefinitionId,UserId
+67.0 68.0	UserHistory	CreatedById,UserId
+50.0 62.0 67.0 68.0	UserLicense	-
+50.0 62.0 67.0 68.0	UserListView	CreatedById,LastModifiedById,ListViewId,UserId
+50.0 62.0 67.0 68.0	UserListViewCriterion	CreatedById,LastModifiedById,UserListViewId
+62.0 67.0 68.0	UserLocalWebServerIdentity	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	UserLocalWebServerIdentityShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	UserLogin	LastModifiedById,UserId
+50.0 62.0 67.0 68.0	UserPackageLicense	CreatedById,LastModifiedById,PackageLicenseId,UserId
+50.0 62.0 67.0 68.0	UserPermissionAccess	-
+50.0 62.0 67.0 68.0	UserPreference	UserId
+50.0 62.0 67.0 68.0	UserProvAccount	ConnectedAppId,CreatedById,LastModifiedById,SalesforceUserId
+50.0 62.0 67.0 68.0	UserProvAccountStaging	ConnectedAppId,CreatedById,LastModifiedById,SalesforceUserId
+50.0 62.0 67.0 68.0	UserProvMockTarget	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	UserProvisioningConfig	ConnectedAppId,CreatedById,LastModifiedById,NamedCredentialId
+50.0 62.0 67.0 68.0	UserProvisioningLog	CreatedById,LastModifiedById,UserId,UserProvisioningRequestId
+50.0 62.0 67.0 68.0	UserProvisioningRequest	ConnectedAppId,CreatedById,LastModifiedById,ManagerId,OwnerId,ParentId,SalesforceUserId,UserProvAccountId,UserProvConfigId
+50.0 62.0 67.0 68.0	UserProvisioningRequestShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	UserRecordAccess	UserId
+50.0 62.0 67.0 68.0	UserRole	ForecastUserId,LastModifiedById,ParentRoleId,PortalAccountId,PortalAccountOwnerId
+50.0 62.0 67.0 68.0	UserSetupEntityAccess	-
+50.0 62.0 67.0 68.0	UserShare	LastModifiedById,UserId,UserOrGroupId
+67.0 68.0	UserSharedFeature	UserId
+50.0 62.0 67.0 68.0	VerificationHistory	CreatedById,LastModifiedById,LoginGeoId,LoginHistoryId,ResourceId,UserId
+50.0 62.0 67.0 68.0	VisualforceAccessMetrics	ApexPageId,ProfileId
+50.0 62.0 67.0 68.0	Vote	CreatedById,LastModifiedById,ParentId
+50.0 62.0 67.0 68.0	WarrantyTerm	CreatedById,LastModifiedById,OwnerId,Pricebook2Id
+50.0 62.0 67.0 68.0	WarrantyTermChangeEvent	CreatedById,LastModifiedById,OwnerId,Pricebook2Id
+50.0 62.0 67.0 68.0	WarrantyTermFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	WarrantyTermHistory	CreatedById,WarrantyTermId
+50.0 62.0 67.0 68.0	WarrantyTermShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WebLink	CreatedById,LastModifiedById,ScontrolId
+50.0 62.0 67.0 68.0	WorkAccess	CreatedById,LastModifiedById,OwnerId,ParentId
+62.0 67.0 68.0	WorkAccessChangeEvent	CreatedById,LastModifiedById,OwnerId,ParentId
+50.0 62.0 67.0 68.0	WorkAccessShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WorkBadge	CreatedById,DefinitionId,GiverId,LastModifiedById,RecipientId,SourceId
+62.0 67.0 68.0	WorkBadgeChangeEvent	CreatedById,DefinitionId,GiverId,LastModifiedById,RecipientId,SourceId
+50.0 62.0 67.0 68.0	WorkBadgeDefinition	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	WorkBadgeDefinitionChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	WorkBadgeDefinitionFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	WorkBadgeDefinitionHistory	CreatedById,WorkBadgeDefinitionId
+50.0 62.0 67.0 68.0	WorkBadgeDefinitionShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	WorkCapacityAvailability	CreatedById,LastModifiedById,OwnerId,ServiceTerritoryId
+62.0 67.0 68.0	WorkCapacityAvailabilityFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	WorkCapacityAvailabilityShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	WorkCapacityLimit	CreatedById,LastModifiedById,OwnerId,ServiceTerritoryId
+62.0 67.0 68.0	WorkCapacityLimitChangeEvent	CreatedById,LastModifiedById,OwnerId,ServiceTerritoryId
+62.0 67.0 68.0	WorkCapacityLimitFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	WorkCapacityLimitHistory	CreatedById,WorkCapacityLimitId
+62.0 67.0 68.0	WorkCapacityLimitShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	WorkCapacityUsage	CreatedById,LastModifiedById,OwnerId,ServiceTerritoryId
+62.0 67.0 68.0	WorkCapacityUsageFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	WorkCapacityUsageShare	LastModifiedById,ParentId,UserOrGroupId
+67.0	WorkDemographic	CreatedById,HistoricalWorkloadId,JobProfileId,LastModifiedById,ServiceTerritoryId
+68.0	WorkDemographic	CreatedById,HistoricalWorkloadId,JobProfileId,LastModifiedById,ServiceTerritoryId,SkillSetIdentifierId
+50.0 62.0	WorkDemographic	CreatedById,JobProfileId,LastModifiedById,ServiceTerritoryId
+50.0	WorkForecastDemogRun	CreatedById,LastModifiedById,WorkDemographicId
+62.0 67.0 68.0	WorkForecastDemogRun	CreatedById,LastModifiedById,WorkDemographicId,WorkForecastRunId
+62.0 67.0 68.0	WorkForecastRun	CreatedById,ForecastWorkloadId,HistoryWorkloadId,LastModifiedById,LongTermForecastId,OwnerId
+50.0	WorkForecastRun	CreatedById,ForecastWorkloadId,HistoryWorkloadId,LastModifiedById,OwnerId
+62.0 67.0 68.0	WorkForecastRunShare	LastModifiedById,ParentId,UserOrGroupId
+50.0	WorkForecastRunShare	LastModifiedById,UserOrGroupId
+67.0 68.0	WorkItemEvent	CreatedById
+62.0 67.0 68.0	WorkOrder	AccountId,AssetId,AssetWarrantyId,BusinessHoursId,CaseId,ContactId,CreatedById,EntitlementId,LastModifiedById,LocationId,MaintenancePlanId,MaintenanceWorkRuleId,OwnerId,ParentWorkOrderId,Pricebook2Id,ProductServiceCampaignId,ProductServiceCampaignItemId,ReturnOrderId,ReturnOrderLineItemId,RootWorkOrderId,ServiceContractId,ServiceReportTemplateId,ServiceTerritoryId,WorkTypeId
+50.0	WorkOrder	AccountId,AssetId,AssetWarrantyId,BusinessHoursId,CaseId,ContactId,CreatedById,EntitlementId,LastModifiedById,LocationId,MaintenancePlanId,MaintenanceWorkRuleId,OwnerId,ParentWorkOrderId,Pricebook2Id,ReturnOrderId,ReturnOrderLineItemId,RootWorkOrderId,ServiceContractId,ServiceReportTemplateId,ServiceTerritoryId,WorkTypeId
+62.0 67.0 68.0	WorkOrderChangeEvent	AccountId,AssetId,AssetWarrantyId,BusinessHoursId,CaseId,ContactId,CreatedById,EntitlementId,LastModifiedById,LocationId,MaintenancePlanId,MaintenanceWorkRuleId,OwnerId,ParentWorkOrderId,Pricebook2Id,ProductServiceCampaignId,ProductServiceCampaignItemId,ReturnOrderLineItemId,RootWorkOrderId,ServiceContractId,ServiceReportTemplateId,ServiceTerritoryId,WorkTypeId
+50.0	WorkOrderChangeEvent	AccountId,AssetId,AssetWarrantyId,BusinessHoursId,CaseId,ContactId,CreatedById,EntitlementId,LastModifiedById,LocationId,MaintenancePlanId,MaintenanceWorkRuleId,OwnerId,ParentWorkOrderId,Pricebook2Id,ReturnOrderLineItemId,RootWorkOrderId,ServiceContractId,ServiceReportTemplateId,ServiceTerritoryId,WorkTypeId
+50.0 62.0 67.0 68.0	WorkOrderFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	WorkOrderHistory	CreatedById,WorkOrderId
+62.0 67.0 68.0	WorkOrderLineItem	AssetId,AssetWarrantyId,CreatedById,LastModifiedById,LocationId,MaintenancePlanId,MaintenanceWorkRuleId,OrderId,ParentWorkOrderLineItemId,PricebookEntryId,Product2Id,ProductServiceCampaignId,ProductServiceCampaignItemId,ReturnOrderId,ReturnOrderLineItemId,RootWorkOrderLineItemId,ServiceReportTemplateId,ServiceTerritoryId,WorkOrderId,WorkTypeId
+50.0	WorkOrderLineItem	AssetId,AssetWarrantyId,CreatedById,LastModifiedById,LocationId,MaintenancePlanId,MaintenanceWorkRuleId,OrderId,ParentWorkOrderLineItemId,PricebookEntryId,Product2Id,ReturnOrderId,ReturnOrderLineItemId,RootWorkOrderLineItemId,ServiceReportTemplateId,ServiceTerritoryId,WorkOrderId,WorkTypeId
+62.0 67.0 68.0	WorkOrderLineItemChangeEvent	AssetId,AssetWarrantyId,CreatedById,LastModifiedById,LocationId,MaintenancePlanId,MaintenanceWorkRuleId,OrderId,ParentWorkOrderLineItemId,PricebookEntryId,Product2Id,ProductServiceCampaignId,ProductServiceCampaignItemId,ReturnOrderLineItemId,RootWorkOrderLineItemId,ServiceReportTemplateId,ServiceTerritoryId,WorkOrderId,WorkTypeId
+50.0	WorkOrderLineItemChangeEvent	AssetId,AssetWarrantyId,CreatedById,LastModifiedById,LocationId,MaintenancePlanId,MaintenanceWorkRuleId,OrderId,ParentWorkOrderLineItemId,PricebookEntryId,Product2Id,ReturnOrderLineItemId,RootWorkOrderLineItemId,ServiceReportTemplateId,ServiceTerritoryId,WorkOrderId,WorkTypeId
+50.0 62.0 67.0 68.0	WorkOrderLineItemFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	WorkOrderLineItemHistory	CreatedById,WorkOrderLineItemId
+50.0 62.0 67.0 68.0	WorkOrderLineItemStatus	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	WorkOrderShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WorkOrderStatus	CreatedById,LastModifiedById
+62.0 67.0 68.0	WorkPlan	CreatedById,LastModifiedById,OwnerId,ParentRecordId,WorkOrderId,WorkOrderLineItemId,WorkPlanTemplateId
+50.0	WorkPlan	CreatedById,LastModifiedById,OwnerId,WorkOrderId,WorkOrderLineItemId
+62.0 67.0 68.0	WorkPlanChangeEvent	CreatedById,LastModifiedById,OwnerId,ParentRecordId,WorkOrderId,WorkOrderLineItemId,WorkPlanTemplateId
+50.0 62.0 67.0 68.0	WorkPlanFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	WorkPlanHistory	CreatedById,WorkPlanId
+62.0 67.0 68.0	WorkPlanSelectionRule	AccountId,AssetId,CreatedById,LastModifiedById,LocationId,OwnerId,Product2Id,ServiceContractId,ServiceTerritoryId,WorkPlanTemplateId,WorkTypeId
+50.0	WorkPlanSelectionRule	AssetId,CreatedById,LastModifiedById,LocationId,OwnerId,Product2Id,ServiceContractId,ServiceTerritoryId,WorkPlanTemplateId,WorkTypeId
+62.0 67.0 68.0	WorkPlanSelectionRuleChangeEvent	AccountId,AssetId,CreatedById,LastModifiedById,LocationId,OwnerId,Product2Id,ServiceContractId,ServiceTerritoryId,WorkPlanTemplateId,WorkTypeId
+62.0 67.0 68.0	WorkPlanSelectionRuleFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	WorkPlanSelectionRuleHistory	CreatedById,WorkPlanSelectionRuleId
+50.0 62.0 67.0 68.0	WorkPlanSelectionRuleShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WorkPlanShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WorkPlanTemplate	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	WorkPlanTemplateChangeEvent	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	WorkPlanTemplateEntry	CreatedById,LastModifiedById,WorkPlanTemplateId,WorkStepTemplateId
+62.0 67.0 68.0	WorkPlanTemplateEntryChangeEvent	CreatedById,LastModifiedById,WorkPlanTemplateId,WorkStepTemplateId
+62.0 67.0 68.0	WorkPlanTemplateEntryFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	WorkPlanTemplateEntryHistory	CreatedById,WorkPlanTemplateEntryId
+62.0 67.0 68.0	WorkPlanTemplateFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	WorkPlanTemplateHistory	CreatedById,WorkPlanTemplateId
+50.0 62.0 67.0 68.0	WorkPlanTemplateShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	WorkStep	CreatedById,LastModifiedById,ParentRecordId,PausedFlowInterviewId,WorkOrderId,WorkOrderLineItemId,WorkPlanId
+50.0	WorkStep	CreatedById,LastModifiedById,PausedFlowInterviewId,WorkOrderId,WorkOrderLineItemId,WorkPlanId
+62.0 67.0 68.0	WorkStepChangeEvent	CreatedById,LastModifiedById,ParentRecordId,PausedFlowInterviewId,WorkOrderId,WorkOrderLineItemId,WorkPlanId
+62.0 67.0 68.0	WorkStepFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	WorkStepHistory	CreatedById,WorkStepId
+50.0 62.0 67.0 68.0	WorkStepStatus	CreatedById,LastModifiedById
+50.0 62.0 67.0 68.0	WorkStepTemplate	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	WorkStepTemplateChangeEvent	CreatedById,LastModifiedById,OwnerId
+62.0 67.0 68.0	WorkStepTemplateFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+62.0 67.0 68.0	WorkStepTemplateHistory	CreatedById,WorkStepTemplateId
+50.0 62.0 67.0 68.0	WorkStepTemplateShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WorkThanks	CreatedById,FeedItemId,GiverId,LastModifiedById,OwnerId
+62.0 67.0 68.0	WorkThanksChangeEvent	CreatedById,FeedItemId,GiverId,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	WorkThanksShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WorkType	CreatedById,LastModifiedById,OwnerId,ServiceReportTemplateId
+50.0 62.0 67.0 68.0	WorkTypeChangeEvent	CreatedById,LastModifiedById,OwnerId,ServiceReportTemplateId
+50.0 62.0 67.0 68.0	WorkTypeFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	WorkTypeGroup	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	WorkTypeGroupFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	WorkTypeGroupHistory	CreatedById,WorkTypeGroupId
+50.0 62.0 67.0 68.0	WorkTypeGroupMember	CreatedById,LastModifiedById,WorkTypeGroupId,WorkTypeId
+50.0 62.0 67.0 68.0	WorkTypeGroupMemberFeed	BestCommentId,CreatedById,InsertedById,ParentId,RelatedRecordId
+50.0 62.0 67.0 68.0	WorkTypeGroupMemberHistory	CreatedById,WorkTypeGroupMemberId
+50.0 62.0 67.0 68.0	WorkTypeGroupShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WorkTypeHistory	CreatedById,WorkTypeId
+50.0 62.0 67.0 68.0	WorkTypeShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	WorkforceCapacity	CreatedById,LastModifiedById,OwnerId,WorkloadId
+62.0 67.0 68.0	WorkforceCapacityShare	LastModifiedById,ParentId,UserOrGroupId
+62.0 67.0 68.0	WorkforceCapacityUnit	CreatedById,LastModifiedById,ShiftTemplateId,UpperLevelUnitId,WorkDemographicId,WorkforceCapacityId
+50.0 62.0 67.0 68.0	Workload	CreatedById,LastModifiedById,OwnerId
+50.0 62.0 67.0 68.0	WorkloadShare	LastModifiedById,ParentId,UserOrGroupId
+50.0 62.0 67.0 68.0	WorkloadUnit	CreatedById,LastModifiedById,UpperLevelUnitId,WorkDemographicId,WorkloadId

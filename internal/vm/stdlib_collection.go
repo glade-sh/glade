@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unsafe"
 )
 
 func callListStdlibMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
@@ -133,8 +134,8 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 		if len(args) != 1 {
 			return Null, receiver, false, true, fmt.Errorf("Map.remove expects 1 argument")
 		}
-		// Custom keys require the VM's hash and equals methods.
-		if args[0].Kind == ValueObject {
+		// Ordinary maps use the same key conversion as get and containsKey.
+		if !caseInsensitiveStringMap(receiver) || args[0].Kind == ValueObject {
 			return Null, receiver, false, false, nil
 		}
 		key := mapKey(args[0])
@@ -143,9 +144,10 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 		}
 		value, ok := receiver.Coll.GetMap()[key]
 		if ok {
+			vm.heapMapKeyChange(receiver, key, Null)
 			removedKey := removeMapEntry(&receiver, key)
 			vm.heapChange(receiver, -heapMapEntrySize-heapMapKeySize(removedKey), value, Value{})
-			return value, receiver, true, true, nil
+			return vm.collectionReadValue(receiver, value), receiver, true, true, nil
 		}
 		return Null, receiver, false, true, nil
 	case "get":
@@ -165,7 +167,7 @@ func (vm *VM) callMapStdlibMember(receiver Value, method string, args []Value) (
 		if !ok || value.Kind == ValueNull && value.Type == "" {
 			return missingMapValue(receiver), receiver, false, true, nil
 		}
-		return value, receiver, false, true, nil
+		return vm.collectionReadValue(receiver, value), receiver, false, true, nil
 	case "containsKey":
 		if !caseInsensitiveStringMap(receiver) {
 			return Null, receiver, false, false, nil
@@ -238,12 +240,58 @@ func (vm *VM) removeHeapSetSlots(owner Value, removed []int) {
 	}
 }
 
-// Only the encoded key and mapped value are charged; MapKeys and MapOrder
-// describe the same Apex entry.
+func heapObjectKey(key Value) bool {
+	return key.Kind == ValueObject || heapIDHandle(key)
+}
+
+// The entry charges the lookup text. While an object holds the slot,
+// count its reference instead. An Id can share a lookup key with text.
+func (vm *VM) heapMapKeyChange(owner Value, raw string, next Value) {
+	if vm.heapAccount == nil && !vm.hb.valid {
+		return
+	}
+	old := owner.Coll.GetMapKeys()[raw]
+	if !heapObjectKey(old) && !heapObjectKey(next) {
+		return
+	}
+	adjust := 0
+	if !heapObjectKey(old) {
+		adjust -= heapMapKeySize(raw)
+		old = Null
+	}
+	if !heapObjectKey(next) {
+		adjust += heapMapKeySize(raw)
+		next = Null
+	}
+	vm.heapChange(owner, adjust, old, next)
+}
+
+func (vm *VM) setHeapMapPair(owner Value, raw string, key, item Value) (Value, bool) {
+	vm.heapMapKeyChange(owner, raw, key)
+	// A reading counts a text once, also when it is a key and a variable.
+	// Writing the same key again brings no other text.
+	if a := vm.heapAccount; a != nil && !a.records && key.Kind == ValueString && !heapObjectKey(key) {
+		old := owner.Coll.GetMapKeys()[raw]
+		if key.optionalChecked == &literalMarker {
+			a.records = true
+		} else if old.Kind != ValueString || unsafe.StringData(old.Text) != unsafe.StringData(key.Text) {
+			a.noteKeyText(key.Text)
+		}
+	}
+	return vm.setHeapMapEntry(owner, raw, item)
+}
+
 func (vm *VM) setHeapMapEntry(owner Value, key string, item Value) (Value, bool) {
 	vm.noteHeapStaticWrite(owner)
 	previous, exists := owner.Coll.GetMap()[key]
+	if vm.heapMaySample {
+		delete(owner.Coll.heapKeys(), key)
+		item = vm.mapInteger(item)
+	}
 	owner.Coll.GetMap()[key] = item
+	if vm.heapAccount != nil && strings.HasPrefix(key, "object:Id:") {
+		vm.heapAccount.records = true
+	}
 	if vm.heapAccount == nil {
 		if vm.hb.valid {
 			structural := 0
@@ -265,6 +313,8 @@ func (vm *VM) setHeapMapEntry(owner Value, key string, item Value) (Value, bool)
 
 func (vm *VM) deleteHeapMapEntry(owner Value, key string) {
 	if previous, exists := owner.Coll.GetMap()[key]; exists {
+		vm.heapMapKeyChange(owner, key, Null)
+		delete(owner.Coll.heapKeys(), key)
 		delete(owner.Coll.GetMap(), key)
 		vm.heapChange(owner, -heapMapEntrySize-heapMapKeySize(key), previous, Value{})
 	}
@@ -272,9 +322,10 @@ func (vm *VM) deleteHeapMapEntry(owner Value, key string) {
 
 // removeMapEntry preserves dense composite-key collision buckets even when
 // the entry was selected through a string alias. It returns the physical key
-// that disappears after compaction; its encoded bytes leave the heap.
+// that disappears after compaction.
 func removeMapEntry(receiver *Value, key string) string {
 	removedKey := key
+	delete(receiver.Coll.heapKeys(), key)
 	delete(receiver.Coll.GetMap(), key)
 	delete(receiver.Coll.GetMapKeys(), key)
 	// Only later entries in this collision bucket can move. Other buckets

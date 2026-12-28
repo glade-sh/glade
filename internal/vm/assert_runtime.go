@@ -40,12 +40,18 @@ func (vm *VM) assertionEqualsWithSeen(left, right Value, result *Result, seen ma
 		return leftText == rightText, nil
 	}
 	if left.Kind == ValueList && right.Kind == ValueList {
-		lefts, rights := left.Coll.GetList(), right.Coll.GetList() // See apexEquals.
+		lefts, rights := left.Coll.GetList(), right.Coll.GetList()
 		if len(lefts) != len(rights) {
 			return false, nil
 		}
 		for i := range lefts {
-			equal, err := vm.assertionCollectionElementEquals(lefts[i], rights[i], result, seen)
+			var equal bool
+			var err error
+			if rights[i].Kind == ValueNull {
+				equal, err = vm.listElementEqualsNull(lefts[i], rights[i], result)
+			} else {
+				equal, err = vm.assertionCollectionElementEquals(lefts[i], rights[i], result, seen)
+			}
 			if err != nil || !equal {
 				return equal, err
 			}
@@ -197,7 +203,12 @@ func (vm *VM) callAssertionCall(callee string, args []Value, result *Result) (Va
 			collections := args[0].Kind == args[1].Kind && (args[0].Kind == ValueList || args[0].Kind == ValueSet || args[0].Kind == ValueMap)
 			if !numeric && !stringID && !dateTime && !collections && !vm.typeMatches(leftType, rightType, nil) &&
 				!vm.typeMatches(rightType, leftType, nil) {
-				return Null, newExceptionError("System.TypeException", "Comparison arguments must be compatible types: "+assertionComparisonTypeName(args[0])+", "+assertionComparisonTypeName(args[1]))
+				err := newExceptionError("System.TypeException", "Comparison arguments must be compatible types: "+assertionComparisonTypeName(args[0])+", "+assertionComparisonTypeName(args[1]))
+				// NATIVE directRead, directWrite trigger_variable_access/org.tsv:2-9
+				if vm.isTriggerReceiver(args[0]) || vm.isTriggerReceiver(args[1]) {
+					err.(*apexThrowError).value.Fields["__stackTrace"] = String("External entry point")
+				}
+				return Null, err
 			}
 		}
 		equal, err := vm.assertionEquals(args[0], args[1], result)

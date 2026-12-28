@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/tzdata"
 	"github.com/glade-sh/glade/internal/vm"
 	nethtml "golang.org/x/net/html"
 )
@@ -210,7 +211,7 @@ func controllerFieldLocation(ctx *RenderContext) *time.Location {
 	if ctx != nil && ctx.VM != nil {
 		if user, err := ctx.VM.VisualforceExecutionUserRecord(); err == nil {
 			if zone, ok := user.GetField("TimeZoneSidKey"); ok {
-				if location, err := time.LoadLocation(zone.String); err == nil {
+				if location, err := tzdata.Load(zone.String); err == nil {
 					return location
 				}
 			}

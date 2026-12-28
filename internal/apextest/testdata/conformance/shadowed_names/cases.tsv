@@ -1,0 +1,5 @@
+id	route	file	api
+ShadowedFieldTest	istest	ShadowedFieldTest	50.0 62.0 67.0 68.0
+parameter	anonymous	parameter.apex	50.0 62.0 67.0 68.0
+parameterPrefix	anonymous	parameterPrefix.apex	50.0 62.0 67.0 68.0
+parameterBad	anonymous	parameterBad.apex	50.0 62.0 67.0 68.0

@@ -1,0 +1,4 @@
+id	api	glade
+read	62.0	ReadFuture=1/1/0/1|ReadLive=1/1/0/1|ReadPast=0/0/1/1|ReadRevoked=0/0/1/1|direct=2|join=0|children=2|direct=4|join=1|children=4|direct=2|join=0|children=2|direct=2|join=0|children=2
+read	67.0	ReadFuture=1/1/0/1|ReadLive=1/1/0/1|ReadPast=0/0/1/1|ReadRevoked=0/0/1/1|direct=2|join=0|children=2|direct=4|join=1|children=4|direct=2|join=0|children=2|direct=2|join=0|children=2
+read	68.0	ReadFuture=1/1/0/1|ReadLive=1/1/0/1|ReadPast=0/0/1/1|ReadRevoked=0/0/1/1|direct=2|join=0|children=2|direct=4|join=1|children=4|direct=2|join=0|children=2|direct=2|join=0|children=2

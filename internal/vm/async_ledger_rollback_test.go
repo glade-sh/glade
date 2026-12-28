@@ -491,3 +491,144 @@ func TestFailedStatementDiscardsTriggerSubmission(t *testing.T) {
 		})
 	}
 }
+
+// NATIVE retry_worker_reservations/org.tsv:114-145. A refused save
+// releases the job and its charge but retains the transaction reservation.
+func TestSaveAttemptQueueableReservation(t *testing.T) {
+	const options = `AsyncOptions options=new AsyncOptions();
+		options.setDuplicateSignature(QueueableDuplicateSignature.builder().addString('reserved').build());`
+	for _, mode := range asyncLedgerOrgRollbacks {
+		t.Run(mode, func(t *testing.T) {
+			f := newAsyncLedgerFixture(t, mode, true)
+			body := f.compile(options + `
+				if (Trigger.new[0].Name=='refuse') {
+					System.enqueueJob(new LedgerWorker(),options);
+					Trigger.new[0].addError('refused');
+				}`)
+			if err := f.machine.RegisterTrigger(Trigger{Name: "Reserve", Object: "Account", Timing: triggerTimingBefore, Operation: "insert", Program: body}); err != nil {
+				t.Fatal(err)
+			}
+			f.run(options + `
+				Savepoint p=Database.setSavepoint();
+				try { insert new Account(Name='refuse'); System.assert(false); }
+				catch (DmlException e) { System.assertEquals('refused',e.getDmlMessage(0)); }
+				System.assertEquals(0,Limits.getQueueableJobs());
+				try { System.enqueueJob(new LedgerWorker(),options); System.assert(false); }
+				catch (System.DuplicateMessageException expected) {}
+				System.assertEquals(0,Limits.getQueueableJobs());
+				Database.rollback(p);
+				System.enqueueJob(new LedgerWorker(),options);
+				System.assertEquals(1,Limits.getQueueableJobs());`)
+			f.expectPending(1)
+		})
+	}
+}
+
+func TestSaveAttemptMergeKeepsSubscriber(t *testing.T) {
+	for _, mode := range asyncLedgerOrgRollbacks {
+		t.Run(mode, func(t *testing.T) {
+			f := newAsyncLedgerFixture(t, mode, false)
+			f.registerImmediateSubscriber("insert new Account(Name='independent'); System.enqueueJob(new LedgerWorker());")
+			body := f.compile("EventBus.publish(new LedgerSignal__e()); insert new Account(Name='discard'); Trigger.old[0].addError('refused');")
+			if err := f.machine.RegisterTrigger(Trigger{Name: "BeforeRemove", Object: "Account", Timing: triggerTimingBefore, Operation: "delete", Program: body}); err != nil {
+				t.Fatal(err)
+			}
+			result := f.run(`Account a=new Account(Name='parent'), b=new Account(Name='loser');
+			insert new Account[]{a,b};
+			a.Name='edit';
+			Database.MergeResult saved=Database.merge(a,b,false);
+			System.assertEquals(false,saved.isSuccess());
+			System.assertEquals('edit',a.Name);
+			System.assertEquals(1,[SELECT COUNT() FROM Account WHERE Name='parent']);
+			System.assertEquals(1,[SELECT COUNT() FROM Account WHERE Name='loser']);
+			System.assertEquals(0,[SELECT COUNT() FROM Account WHERE Name='discard']);
+			System.assertEquals(1,[SELECT COUNT() FROM Account WHERE Name='independent']);`)
+			f.expectPending(1)
+			if err := f.machine.DrainAsync(&result); err != nil {
+				t.Fatal(err)
+			}
+			if got := countRecordsByName(t, *f.org, "Account", "Ledger worker"); got != 1 {
+				t.Errorf("worker writes %d", got)
+			}
+		})
+	}
+}
+
+// A later root fails after an earlier one published an immediate event.
+// The tree rolls back as one save. The subscriber committed separately.
+func TestSaveAttemptTreeKeepsSubscriber(t *testing.T) {
+	for _, mode := range asyncLedgerOrgRollbacks {
+		t.Run(mode, func(t *testing.T) {
+			f := newAsyncLedgerFixture(t, mode, false)
+			f.registerImmediateSubscriber("insert new Account(Name='independent'); System.enqueueJob(new LedgerWorker());")
+			body := f.compile(`
+				if (Trigger.new[0].Name=='publish') EventBus.publish(new LedgerSignal__e());
+				if (Trigger.new[0].Name=='reject') Trigger.new[0].addError('refused');`)
+			if err := f.machine.RegisterTrigger(Trigger{Name: "CheckRoot", Object: "Account", Timing: triggerTimingAfter, Operation: "insert", Program: body}); err != nil {
+				t.Fatal(err)
+			}
+			f.run(`
+				insert new Account(Name='earlier');
+				Account first=new Account(Name='publish'),last=new Account(Name='reject');
+				Database.NestedSaveResult[] saved=Database.treeSave(new Account[]{first,last});
+				System.assert(saved[0].isSuccess());
+				System.assert(!saved[1].isSuccess());
+				System.assertEquals(0,[SELECT COUNT() FROM Account WHERE Name IN ('publish','reject')]);
+				System.assertEquals(1,[SELECT COUNT() FROM Account WHERE Name='earlier']);
+				System.assertEquals(1,[SELECT COUNT() FROM Account WHERE Name='independent']);
+				insert new Account(Name='later');`)
+			f.expectPending(1)
+		})
+	}
+}
+
+// NATIVE conversion_and_controller_results/org.tsv:154-185. The result
+// and exception indexes belong to the input leads. The immediate subscriber
+// is a separate transaction, as in the publisher rollback controls.
+func TestSaveAttemptLeadKeepsSubscriber(t *testing.T) {
+	for _, mode := range asyncLedgerOrgRollbacks {
+		for _, atomic := range []bool{false, true} {
+			name, save, count := "partial", `
+				Database.LeadConvertResult[] saved=Database.convertLead(rows,false);
+				System.assert(saved[0].isSuccess());
+				System.assertEquals(false,saved[1].isSuccess());`, "1"
+			if atomic {
+				name, save, count = "atomic", `
+				try { Database.convertLead(rows,true); System.assert(false); }
+				catch(DmlException e) { System.assertEquals(1,e.getDmlIndex(0)); }`, "0"
+			}
+			t.Run(mode+"/"+name, func(t *testing.T) {
+				f := newAsyncLedgerFixture(t, mode, false)
+				*f.org = testLeadConvertOrg()
+				f.registerImmediateSubscriber("insert new Account(Name='independent'); System.enqueueJob(new LedgerWorker());")
+				body := f.compile(`
+					if (Trigger.new[0].Company=='reject') {
+						EventBus.publish(new LedgerSignal__e());
+						Trigger.new[0].addError('refused');
+					}`)
+				if err := f.machine.RegisterTrigger(Trigger{Name: "CheckLead", Object: "Lead", Timing: triggerTimingAfter, Operation: "update", Program: body}); err != nil {
+					t.Fatal(err)
+				}
+				f.run(`
+					insert new Account(Name='earlier');
+					Lead a=new Lead(LastName='first',Company='good',Status='Open');
+					Lead b=new Lead(LastName='second',Company='reject',Status='Open');
+					insert new Lead[]{a,b};
+					List<Database.LeadConvert> rows=new List<Database.LeadConvert>();
+					for (Lead l:new Lead[]{a,b}){
+						Database.LeadConvert c=new Database.LeadConvert();
+						c.setLeadId(l.Id); c.setConvertedStatus('Qualified');
+						c.setDoNotCreateOpportunity(true); rows.add(c);
+					}` + save + `
+					System.assertEquals(0,[SELECT COUNT() FROM Account WHERE Name='reject']);
+					System.assertEquals(` + count + `,[SELECT COUNT() FROM Account WHERE Name='good']);
+					System.assertEquals(` + count + `,[SELECT COUNT() FROM Contact]);
+					System.assertEquals(` + count + `,[SELECT COUNT() FROM Lead WHERE IsConverted=true]);
+					System.assertEquals(1,[SELECT COUNT() FROM Account WHERE Name='earlier']);
+					System.assertEquals(1,[SELECT COUNT() FROM Account WHERE Name='independent']);
+					insert new Account(Name='later');`)
+				f.expectPending(1)
+			})
+		}
+	}
+}

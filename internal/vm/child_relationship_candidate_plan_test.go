@@ -721,7 +721,7 @@ func TestChildRelationshipParentPlanPreservesPerFieldAliasFolding(t *testing.T) 
 						org.Objects["Child__c"] = child
 						machine := candidatePlanMachine(&org)
 						want := map[string]jsonRelationshipTypeLookup{}
-						for _, name := range vmFieldChildRelationshipNames(child.Definition, field) {
+						for _, name := range vmFieldChildRelationshipNames(child.Definition, field, false) {
 							for _, key := range jsonRelationshipNameLookupKeys(org.Namespace, name) {
 								want[key] = jsonRelationshipTypeLookup{Type: "List<Child__c>", OK: true}
 							}

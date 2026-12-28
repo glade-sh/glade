@@ -1,0 +1,18 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-27T00:07:51Z, 2026-12-27T00:10:04Z
+Observed outcomes: org.tsv
+
+Two Developer scratch orgs, both deleted and verified gone.
+Saved tests, capture-v7. Deployed class versions were read back.
+Each intentional assertion carries one observation.
+
+Use sharing_grants/project with JgKit, JgSee and no sharing rules.
+The original contact and a second contact share an account. A third
+contact belongs to a different account. Each test uses one profile.
+The assertion reports the presence of the contact account, a null
+portal account or its equality to the contact account, whether roles
+are shared on the same and the other account, and role naming.
+Use the roles and scratch settings in sharing_set_paths, leaving the
+standard sharing defaults unchanged. Omit the standard objects.

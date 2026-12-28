@@ -9,14 +9,11 @@ import (
 	"github.com/glade-sh/glade/internal/sema"
 )
 
-// A semi-join that names an object of another namespace, which resolves only to
-// the project's object of the same local name, behaves as in v0.4.3.
-//
-// v0.4.3 PIN: static is the compile error of the v0.4.3 Linux binary for the
-// inline query, "" for none; rows on local or own names that v0.4.3 compiled
-// keep the newer checks. run is the unchanged runtime, inline and by
-// Database.query: a row count or a part of the error.
-func TestSemiJoinForeignTwinAsInV043(t *testing.T) {
+// NATIVE semi_join_package_twin/org.tsv anonymous 50.0, 62.0, 67.0, 68.0.
+// Keep the local and own-namespace controls with populated tables.
+func TestSemiJoinForeignTwinWithRows(t *testing.T) {
+	const missing = `SOQL query references unknown SObject "SBQQ__Quote__c"`
+	const unsupported = "sObject type 'SBQQ__Quote__c' is not supported."
 	meta := func(kind, body string) string {
 		return `<?xml version="1.0" encoding="UTF-8"?><` + kind + ` xmlns="http://soap.sforce.com/2006/04/metadata">` + body + `</` + kind + `>`
 	}
@@ -25,22 +22,22 @@ func TestSemiJoinForeignTwinAsInV043(t *testing.T) {
 		return meta("CustomField", "<fullName>"+name+"</fullName><label>L</label><type>Lookup</type><referenceTo>"+target+"</referenceTo><relationshipName>"+rel+"</relationshipName><deleteConstraint>SetNull</deleteConstraint>")
 	}
 	rows := []struct{ ns, query, static, run string }{
-		{"", "SELECT Id FROM OrderNote__c WHERE LocalQuote__c IN (SELECT Id FROM SBQQ__Quote__c)", "", "1"},
-		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Code__c FROM SBQQ__Quote__c)", "", `semi join sub selects can only query id fields, cannot use: 'Code__c'`},
-		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Local__c FROM SBQQ__Quote__c)", "SOQL query references unknown field Quote__c.Local__c", `No such column 'Local__c' on entity 'Quote__c'`},
-		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Acc__c FROM SBQQ__Quote__c WHERE Local__c = 'x')", "SOQL query references unknown field Quote__c.Local__c", `No such column 'Local__c' on entity 'Quote__c'`},
-		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Acc__c FROM SBQQ__Quote__c)", "", "1"},
-		{"", "SELECT Id FROM OrderNote__c WHERE LocalQuote__c NOT IN (SELECT Id FROM SBQQ__Quote__c)", "", "1"},
-		{"", "SELECT Id FROM Account WHERE Id NOT IN (SELECT Code__c FROM SBQQ__Quote__c)", "", `semi join sub selects can only query id fields, cannot use: 'Code__c'`},
-		{"", "SELECT Id FROM Account WHERE Id NOT IN (SELECT Local__c FROM SBQQ__Quote__c)", "SOQL query references unknown field Quote__c.Local__c", `No such column 'Local__c' on entity 'Quote__c'`},
-		{"", "SELECT Id FROM Account WHERE Id NOT IN (SELECT Acc__c FROM SBQQ__Quote__c WHERE Local__c = 'x')", "SOQL query references unknown field Quote__c.Local__c", `No such column 'Local__c' on entity 'Quote__c'`},
-		{"", "SELECT Id FROM Account WHERE Id NOT IN (SELECT Acc__c FROM SBQQ__Quote__c)", "", "1"},
-		{"", "SELECT Id FROM Quote__c WHERE Id IN (SELECT Parent__c FROM SBQQ__Quote__c)", "", "The inner and outer selects should not be on the same object type"},
-		{"", "SELECT Id FROM Quote__c WHERE Parent__c IN (SELECT Id FROM SBQQ__Quote__c)", "", "The inner and outer selects should not be on the same object type"},
-		{"", "SELECT Id FROM Quote__c WHERE Id IN (SELECT Local__c FROM SBQQ__Quote__c)", "SOQL query references unknown field Quote__c.Local__c", "The inner and outer selects should not be on the same object type"},
-		{"", "SELECT Id FROM SBQQ__Quote__c WHERE Id IN (SELECT Parent__c FROM Quote__c)", "", "The inner and outer selects should not be on the same object type"},
-		{"", "SELECT Id FROM SBQQ__Quote__c WHERE Acc__c IN (SELECT Id FROM Account)", "", `No such column 'Acc__c' on entity 'SBQQ__Quote__c'`},
-		{"", "SELECT Id FROM SBQQ__Quote__c WHERE Acc__c NOT IN (SELECT Id FROM Account)", "", `No such column 'Acc__c' on entity 'SBQQ__Quote__c'`},
+		{"", "SELECT Id FROM OrderNote__c WHERE LocalQuote__c IN (SELECT Id FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Code__c FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Local__c FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Acc__c FROM SBQQ__Quote__c WHERE Local__c = 'x')", missing, unsupported},
+		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Acc__c FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM OrderNote__c WHERE LocalQuote__c NOT IN (SELECT Id FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Account WHERE Id NOT IN (SELECT Code__c FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Account WHERE Id NOT IN (SELECT Local__c FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Account WHERE Id NOT IN (SELECT Acc__c FROM SBQQ__Quote__c WHERE Local__c = 'x')", missing, unsupported},
+		{"", "SELECT Id FROM Account WHERE Id NOT IN (SELECT Acc__c FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Quote__c WHERE Id IN (SELECT Parent__c FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Quote__c WHERE Parent__c IN (SELECT Id FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM Quote__c WHERE Id IN (SELECT Local__c FROM SBQQ__Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM SBQQ__Quote__c WHERE Id IN (SELECT Parent__c FROM Quote__c)", missing, unsupported},
+		{"", "SELECT Id FROM SBQQ__Quote__c WHERE Acc__c IN (SELECT Id FROM Account)", missing, unsupported},
+		{"", "SELECT Id FROM SBQQ__Quote__c WHERE Acc__c NOT IN (SELECT Id FROM Account)", missing, unsupported},
 		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Local__c FROM Quote__c)", "SOQL query references unknown field Quote__c.Local__c", `No such column 'Local__c' on entity 'Quote__c'`},
 		{"", "SELECT Id FROM Account WHERE Id IN (SELECT Code__c FROM Quote__c)", `semi join sub selects can only query id fields, cannot use: 'Code__c'`, `semi join sub selects can only query id fields, cannot use: 'Code__c'`},
 		{"", "SELECT Id FROM Quote__c WHERE Parent__c IN (SELECT Id FROM Quote__c)", "The inner and outer selects should not be on the same object type", "The inner and outer selects should not be on the same object type"},
@@ -52,6 +49,8 @@ func TestSemiJoinForeignTwinAsInV043(t *testing.T) {
 	for _, ns := range []string{"", "own"} {
 		root := emptyProjectAtAPI(t, "62.0")
 		writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0","namespace":"`+ns+`"}`)
+		// Declared nowhere, the prefix would stand for the local twin.
+		writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  externalNamespaces: [\"SBQQ\"]\n")
 		write := func(path, data string) {
 			writeFile(t, filepath.Join(root, "force-app/main/default/objects", path), data)
 		}

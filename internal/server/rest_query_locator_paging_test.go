@@ -144,7 +144,7 @@ func TestRESTModeledToolingCursorLifetime(t *testing.T) {
 
 func TestRESTToolingCursorContinuationNativeConformance(t *testing.T) {
 	handler := modeledApexClassLocatorTestServer(t, 420)
-	// A local row with a Tooling record's ID must not become the target of that record's URL.
+	// A local row with the same ID must never replace a Tooling result.
 	localID := sequenceID("01p", 201)
 	handler.Org.Objects["ApexClass"] = storage.ObjectState{
 		Definition: storage.ObjectDefinition{APIName: "ApexClass", KeyPrefix: "01p", Fields: map[string]storage.Field{
@@ -154,7 +154,7 @@ func TestRESTToolingCursorContinuationNativeConformance(t *testing.T) {
 			"Name": storage.StringValue("DifferentLocalClass"),
 		}}},
 	}
-	assertPage := func(t *testing.T, request, base, recordBase string, start, count int, done bool) string {
+	assertPage := func(t *testing.T, request, base, toolingBase string, start, count int, done bool) string {
 		t.Helper()
 		rec := restLocatorRequest(handler, http.MethodGet, request, "200")
 		next := restLocatorPage(t, rec, 420, count, done)
@@ -169,16 +169,18 @@ func TestRESTToolingCursorContinuationNativeConformance(t *testing.T) {
 		}
 		for i, record := range page.Records {
 			id := string(sequenceID("01p", start+i))
-			url := recordBase + "sobjects/ApexClass/" + id
+			url := base + "sobjects/ApexClass/" + id
 			assertQueryRecordShape(t, record, "ApexClass", id, url)
 			name := fmt.Sprintf("GladeLoc%04d", start+i)
 			if record["Name"] != name {
 				t.Fatalf("record %d Name = %v, want %s", i, record["Name"], name)
 			}
 			if i == 0 {
-				linked := restLocatorRequest(handler, http.MethodGet, url, "")
+				// Check the original Tooling record independently of the page route.
+				sourceURL := toolingBase + "sobjects/ApexClass/" + id
+				linked := restLocatorRequest(handler, http.MethodGet, sourceURL, "")
 				if linked.Code != http.StatusOK || !strings.Contains(linked.Body.String(), `"Name":"`+name+`"`) {
-					t.Fatalf("GET %s = %d %s, want %s", url, linked.Code, linked.Body, name)
+					t.Fatalf("GET %s = %d %s, want %s", sourceURL, linked.Code, linked.Body, name)
 				}
 			}
 		}

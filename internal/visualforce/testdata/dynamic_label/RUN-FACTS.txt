@@ -1,0 +1,9 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs, both deleted and verified.
+Both returned the same 16 observations. No anonymous run left records.
+Deployed the public en_US custom label GardenNotice with value Garden open.
+Deployed display.page as GardenDisplay50, GardenDisplay62, GardenDisplay67
+and GardenDisplay68 with respective page APIs 50.0, 62.0, 67.0 and 68.0.
+Ran observe.apex through executeAnonymous at each matching API, replacing
+__MAJOR__ with the API major. The key is the parameter value, including the
+empty string. The result is the text between BEGIN and END or the caught
+exception type and message. Each row records the agreement of both runs.

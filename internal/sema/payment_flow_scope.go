@@ -97,8 +97,14 @@ func (a *Analyzer) semaPaymentFlowContextInitializer(typ typesys.TypeSymbol, mem
 
 // Payment request constructors take Double amounts. The reversal overload was
 // introduced in API 51. A Decimal argument fails overload resolution first.
+// NATIVE dependent_columns/org.tsv:287,347-348 and g2p_payment_anon/org.tsv:22-25
 func semaPaymentRequestConstructorMessage(typ typesys.TypeSymbol, model *semaTypeMemberView, name string, args []string, named int) string {
-	if !(model.anonymous || typ.IsTest) || !typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion) || named != 0 || len(args) == 0 {
+	if named != 0 || len(args) == 0 {
+		return ""
+	}
+	// Before 50.0 the earlier, narrower check remains.
+	if !newRefusals(typ) && (!(model.anonymous || typ.IsTest) || !typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion) ||
+		strings.EqualFold(name, "commercepayments.postauthorizationrequest")) {
 		return ""
 	}
 	canonical := ""
@@ -106,6 +112,8 @@ func semaPaymentRequestConstructorMessage(typ typesys.TypeSymbol, model *semaTyp
 	switch strings.ToLower(name) {
 	case "commercepayments.authorizationrequest":
 		canonical = "commercepayments.AuthorizationRequest"
+	case "commercepayments.postauthorizationrequest":
+		canonical = "commercepayments.PostAuthorizationRequest"
 	case "commercepayments.salerequest":
 		canonical = "commercepayments.SaleRequest"
 	case "commercepayments.capturerequest":

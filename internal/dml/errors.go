@@ -53,6 +53,7 @@ type dmlError struct {
 	platformFaultType            string
 	savedLetterheadFault         SavedLetterheadFault
 	retryPartialTriggers         bool
+	rowDeleted                   bool
 	workOrderLinePricebookInsert bool
 }
 
@@ -98,6 +99,7 @@ func resultFromError(id storage.ID, err error) Result {
 		result.platformFaultType = typed.platformFaultType
 		result.savedLetterheadFault = typed.savedLetterheadFault
 		result.RetryPartialTriggers = typed.retryPartialTriggers
+		result.RowDeleted = typed.rowDeleted
 		return result
 	}
 	msg := err.Error()

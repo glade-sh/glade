@@ -1,0 +1,31 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T13:24:31Z, 2026-12-26T13:25:19Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components. Record IDs and error references are redacted.
+
+one
+started: 2026-12-26T13:24:31Z
+finished: 2026-12-26T13:28:17Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 9220f54bc214fb81
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+two
+started: 2026-12-26T13:25:19Z
+finished: 2026-12-26T13:29:13Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 9220f54bc214fb81
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+Two children Alpha and Beta each contribute one count to Hub. No Alpha or Beta triggers. Hub rejects the specified pair before update. AB and BA are source order. Slots show success, result ID presence, ordered errors. PB/PA and GB/GA are before/after updates, q is a query of Hub. Separate positive SUM cases use Weight plus optional Beta, and Root counts Hubs with SUM above zero. Tests run inside a fresh transaction per method.
+ObserveFields assigned to the running user for custom fields. Summaries and formulas read only.

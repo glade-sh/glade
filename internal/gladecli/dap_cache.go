@@ -177,6 +177,18 @@ func readVerifiedDAPCache(root string) (*startupcache.Entry, error) {
 	if err != nil || !startupcache.Fresh(cache, root, dapCacheVersion) || !dapObservationsHold(root, cache) {
 		return nil, err
 	}
+	// Only a nested project can supply aliases missing from the gob snapshot.
+	for _, file := range cache.Manifest.ConfigFiles {
+		if filepath.Base(file.Path) != "sfdx-project.json" || file.Path == "sfdx-project.json" || filepath.Dir(file.Path) == root {
+			continue
+		}
+		p, err := project.Load(root)
+		if err != nil {
+			return nil, err
+		}
+		cache.Org.SetSourceNamespaces(p.SourceNamespaces)
+		break
+	}
 	return cache, nil
 }
 
@@ -203,6 +215,9 @@ type dapProjectIndex struct {
 	typesys.Index
 	testErr          error
 	eventSubscribers []string
+	// requestedAPIVersion is the number the project names, which may be older
+	// than the floor the index runs at.
+	requestedAPIVersion string
 }
 
 func (p *dapProjectIndex) typeIndex() *typesys.Index {
@@ -287,8 +302,9 @@ func buildDAPStateFromView(ctx context.Context, root string, v *inputview.View, 
 	index = index.WithBuildSources(artifacts)
 	fullIndex := index
 	checked := dapProjectIndex{
-		Index:            sema.HistoricalPaymentLaunchIndex(index, &artifacts),
-		eventSubscribers: p.Test.EventSubscribers,
+		Index:               sema.HistoricalPaymentLaunchIndex(index, &artifacts),
+		eventSubscribers:    p.Test.EventSubscribers,
+		requestedAPIVersion: p.RequestedSourceVersion(),
 	}
 	if launch != nil && strings.TrimSpace(launch.ClassName) != "" && strings.TrimSpace(launch.MethodName) != "" {
 		filtered, err := apextest.CompileSavedTestForRequest(ctx, checked.Index, p, launch.ClassName, launch.MethodName)

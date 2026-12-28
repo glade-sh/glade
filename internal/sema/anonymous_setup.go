@@ -29,6 +29,7 @@ type anonymousSetup struct {
 	deps                  map[string]bool
 	opaqueDeps            map[string]bool
 	sourceNamespaces      map[string]bool
+	declaredPackages      []string
 	depSourceNamespaces   map[string]bool
 	queryDeclaredObjects  []schema.Object
 	visualforcePageNames  map[string]bool
@@ -92,6 +93,7 @@ func buildAnonymousSetup(index typesys.Index, templateView bool) (*anonymousSetu
 		deps:                  analyzer.deps,
 		opaqueDeps:            analyzer.opaqueDeps,
 		sourceNamespaces:      analyzer.sourceNamespaces,
+		declaredPackages:      analyzer.declaredPackages,
 		depSourceNamespaces:   analyzer.depSourceNamespaces,
 		queryDeclaredObjects:  analyzer.queryDeclaredObjects,
 		visualforcePageNames:  analyzer.visualforcePageNames,
@@ -144,6 +146,7 @@ func (s *anonymousSetup) analyzer() *Analyzer {
 		deps:                  maps.Clone(s.deps),
 		opaqueDeps:            maps.Clone(s.opaqueDeps),
 		sourceNamespaces:      maps.Clone(s.sourceNamespaces),
+		declaredPackages:      s.declaredPackages,
 		depSourceNamespaces:   s.depSourceNamespaces,
 		queryDeclaredObjects:  append([]schema.Object(nil), s.queryDeclaredObjects...),
 		visualforcePageNames:  s.visualforcePageNames,

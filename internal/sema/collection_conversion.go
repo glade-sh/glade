@@ -3,6 +3,7 @@ package sema
 import (
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/overload"
 )
 
@@ -46,21 +47,78 @@ func (t semaCollectionTypes) identity(typeName string) (string, bool) {
 	return normalizeName(members.name), true
 }
 
-// semaCollectionCastAllowed reports a cast between collections that saves,
-// although the same assignment without a cast does not: a Set<SObject> as an
-// Iterable<Account>, for example (collection_conversions, castSetIterable).
-func semaCollectionCastAllowed(target, value string, model *semaTypeMemberView) bool {
+// A declared collection can fail at save time even when each key would
+// convert on its own. An Object operand leaves the check to the VM.
+// NATIVE internal/apextest/testdata/conformance/collection_conversions/org.tsv:510-685 anonymous 50,62,67,68
+func semaCollectionCast(target, value string, model *semaTypeMemberView) (allowed, checked bool) {
 	targetBase, targetArgs := semaGenericBaseAndArgs(target)
 	valueBase, valueArgs := semaGenericBaseAndArgs(value)
 	if len(targetArgs) == 0 || len(targetArgs) != len(valueArgs) {
-		return false
+		return false, false
 	}
 	targetBase, valueBase = normalizeName(targetBase), normalizeName(valueBase)
 	switch {
 	case targetBase == valueBase && (targetBase == "list" || targetBase == "set" || targetBase == "map"):
+		// For unobserved scalar casts, keep the ordinary compatibility check.
+		for i, from := range valueArgs {
+			to := targetArgs[i]
+			if strings.EqualFold(from, to) || !overload.Primitive(from) || !overload.Primitive(to) {
+				continue
+			}
+			if overload.ScalarCastConflict(from, to, i == 0 && targetBase != "list") {
+				break
+			}
+			return !overload.RefusedCollection(value, target, overload.CompileCast, semaCollectionTypes{model}), false
+		}
 	case targetBase == "iterable" && (valueBase == "list" || valueBase == "set"):
+		// An Iterable view can save even when assignment would fail.
+		return !overload.RefusedCollection(value, target, overload.CompileCast, semaCollectionTypes{model}), false
 	default:
-		return false
+		return false, false
 	}
-	return !overload.RefusedCollection(value, target, overload.CompileCast, semaCollectionTypes{model})
+	return !overload.RefusedCollection(value, target, overload.CompileCast, semaCollectionTypes{model}), true
+}
+
+// NATIVE testdata/collection_comparison/org.tsv. Set elements and map keys
+// must have the same declared type on both sides of an equality comparison.
+func collectionComparisonError(left, right string, model *semaTypeMemberView) string {
+	lb, la := semaGenericBaseAndArgs(left)
+	if !(strings.EqualFold(lb, "Set") || strings.EqualFold(lb, "Map")) || len(la) == 0 {
+		return ""
+	}
+	rb, ra := semaGenericBaseAndArgs(right)
+	if !strings.EqualFold(lb, rb) || len(la) != len(ra) || (semaCollectionTypes{model}).Same(la[0], ra[0]) {
+		return ""
+	}
+	return "Comparison arguments must be compatible types: " + strings.ReplaceAll(left, ", ", ",") + ", " + strings.ReplaceAll(right, ", ", ",")
+}
+
+// NATIVE testdata/iterable_assignment/org.tsv and collection_conversions/org.tsv.
+// Sets became assignable to Iterable in API 58. Lists gained element
+// widening in API 60. Lists of records already widened to SObject.
+func legacyIterableAssignment(api, target, value string, model *semaTypeMemberView) string {
+	if !apexversion.Before(api, 60) || !strings.Contains(target, "<") {
+		return ""
+	}
+	to, ta := semaGenericBaseAndArgs(target)
+	if !strings.EqualFold(semaCanonicalPlatformAlias(to), "Iterable") || len(ta) != 1 || semaProjectTypeShadowsPlatform(model, to) {
+		return ""
+	}
+	from, fa := semaGenericBaseAndArgs(value)
+	if len(fa) != 1 {
+		return ""
+	}
+	switch normalizeName(from) {
+	case "set":
+		if !apexversion.Before(api, 58) {
+			return ""
+		}
+	case "list":
+		if (semaCollectionTypes{model}).Same(fa[0], ta[0]) || strings.EqualFold(ta[0], "SObject") && isSemaSObjectLike(fa[0], model) {
+			return ""
+		}
+	default:
+		return ""
+	}
+	return "Illegal assignment from " + value + " to System.Iterable<" + ta[0] + ">"
 }

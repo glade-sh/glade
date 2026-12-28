@@ -9,6 +9,14 @@ import (
 )
 
 func (s *Server) handleObjectBreadth(w http.ResponseWriter, r *http.Request, version string, parts []string) {
+	if r.Method == http.MethodGet || r.Method == http.MethodHead {
+		if access := s.dataAccess(r); access != nil {
+			if name, ok := storage.ResolveObjectName(*s.Org, parts[0]); ok && !access.Object(name, "isAccessible") {
+				writeSalesforceError(w, errUnknownObject, nativeRESTResourceNotFoundMessage)
+				return
+			}
+		}
+	}
 	if s.capturedKnowledgeArticleVersionAbsent(r, version, parts) {
 		writeUnavailableDescribe(w, r)
 		return
@@ -34,6 +42,7 @@ func (s *Server) handleObjectDefaultValues(w http.ResponseWriter, r *http.Reques
 		writeMethodNotAllowed(w, http.MethodGet)
 		return
 	}
+	object = readableSchema(s.dataAccess(r), objectName, object)
 	fields, ok := defaultValueFieldsFromRequest(w, r, object.Definition, s.Org.Namespace)
 	if !ok {
 		return

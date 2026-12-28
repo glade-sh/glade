@@ -1,6 +1,8 @@
 package apextest
 
 import (
+	"slices"
+
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
@@ -64,4 +66,60 @@ func compileTriggerLocalMethods(source string, trigger typesys.TriggerSymbol, de
 		methods[vm.TriggerMethodKey(node.Name, n)] = method
 	}
 	return methods
+}
+
+type triggerSourceKey struct{ path, namespace, name, text string }
+
+type triggerDeclarations struct {
+	parts apexast.TriggerParts
+	types []typesys.TypeSymbol
+}
+
+// Cache symbols for the three compilation passes of one source generation.
+func (sources *sourceCache) declarations(trigger typesys.TriggerSymbol, source string) triggerDeclarations {
+	key := triggerSourceKey{trigger.File, trigger.Namespace, trigger.Name, source}
+	sources.mu.Lock()
+	defer sources.mu.Unlock()
+	if entry, ok := sources.triggerDeclarations[key]; ok {
+		return entry
+	}
+	parts := trigger.TriggerSource().Parts(trigger.File, source)
+	if len(parts.Members) == 0 {
+		return triggerDeclarations{parts: parts}
+	}
+	owner := typesys.TriggerOwner(trigger.Namespace, trigger.Name)
+	entry := triggerDeclarations{parts: parts, types: typesys.TriggerMemberTypes(trigger, owner, parts.Members)}
+	for i := 1; i < len(entry.types); i++ {
+		t := &entry.types[i]
+		t.Modifiers = append(slices.Clip(t.Modifiers), vm.TriggerTypeModifier)
+	}
+	if sources.triggerDeclarations == nil {
+		sources.triggerDeclarations = make(map[triggerSourceKey]triggerDeclarations)
+	}
+	sources.triggerDeclarations[key] = entry
+	return entry
+}
+
+// The project index must not resolve trigger types from another file.
+func withTriggerTypes(index typesys.Index, sources *sourceCache, include func(typesys.TypeSymbol) bool) []typesys.TypeSymbol {
+	types := slices.Clip(index.Types)
+	for _, trigger := range index.Triggers {
+		if !trigger.HasSourceSnapshot() || trigger.TriggerSource() != nil && !trigger.TriggerSource().HasMembers() {
+			continue
+		}
+		if include != nil && !include(typesys.TypeSymbol{Name: trigger.Name, Namespace: trigger.Namespace, File: trigger.File, SourceBacked: true}) {
+			continue
+		}
+		source, err := sources.read(trigger.File)
+		if err != nil {
+			continue
+		}
+		entry := sources.declarations(trigger, source)
+		if len(entry.types) < 2 {
+			continue
+		}
+		nested := entry.types[1:]
+		types = append(types, nested...)
+	}
+	return types
 }

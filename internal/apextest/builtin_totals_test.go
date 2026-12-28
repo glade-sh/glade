@@ -6,10 +6,9 @@ import (
 )
 
 // builtinTotalClass saves the products of an opportunity, whose Amount the
-// platform keeps without a roll-up summary field. No org answers are captured for
-// these forms (coord wish BT1): the expected text is what v0.5.2 says. The
-// captured ones, insert, update and delete, are in parent_refusal (items methods)
-// and catalog_product_native.
+// platform keeps without a roll-up summary field.
+// Stored amounts follow v0.5.3. The repeated trigger runs on partial saves
+// follow parents_and_totals_rows/org.tsv TprBuiltinT.refusedLine.
 const builtinTotalClass = `@IsTest
 private class BuiltinTotalTest {
     static Opportunity o; static PricebookEntry e; static List<String> out = new List<String>();
@@ -72,7 +71,7 @@ private class BuiltinTotalTest {
 }
 `
 
-// builtinTotalWant is what v0.5.2 (d327aef3b8) says, the same at 50.0 and 68.0.
+// The six cases have the same answers at 50.0 and 68.0.
 var builtinTotalWant = map[string]string{
 	"deleteAndUndelete": `
 insert: Bnull>11.00 Anull>11.00 | amount 11.00 lines 2
@@ -93,8 +92,8 @@ part no: B11.00>1.00 | amount 11.00 lines 2
 part both no no: B11.00>0.00 | amount 11.00 lines 2
 all no: B11.00>1.00 | amount 11.00 lines 2`,
 	"refusedLine": `
-insert part ok no: B1.00>4.00 A1.00>4.00 | amount 4.00 lines 2
-update part ok no: B4.00>5.00 A4.00>5.00 | amount 5.00 lines 2
+insert part ok no: B1.00>4.00 A1.00>4.00 B1.00>4.00 A1.00>4.00 | amount 4.00 lines 2
+update part ok no: B4.00>5.00 A4.00>5.00 B4.00>5.00 A4.00>5.00 | amount 5.00 lines 2
 upsert part ok no: B5.00>7.00 A5.00>7.00 | amount 7.00 lines 2`,
 	"refusedUndelete": `
 part no: B1.00>11.00 | amount 1.00 lines 1
@@ -106,6 +105,10 @@ insert again: B1.00>3.00 A1.00>3.00 | amount 3.00 lines 2`,
 }
 
 func TestBuiltinTotalsStayAsTheyWere(t *testing.T) {
+	inBothTiers(t, checkBuiltinTotals)
+}
+
+func checkBuiltinTotals(t *testing.T) {
 	const root = "force-app/main/default/"
 	cache := newConformanceProjectCache(t)
 	for _, api := range []string{"50.0", "68.0"} {

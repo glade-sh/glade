@@ -337,6 +337,11 @@ func TestExecMixedDeferredFutureRunsReadyQueueableBeforeDelayedBatch(t *testing.
 		System.enqueueJob(new FutureWorker.InitialJob());
 	`)
 	requireExecFutureProbe(t, root, db, `
+        System.assertEquals('Observed batch rows: 0', [SELECT Name FROM Account WHERE Name LIKE 'Observed batch rows:%'].Name);
+        System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name='Delayed batch marker']);
+    `)
+	requireSavedSchedule(t, root, db)
+	requireExecFutureProbe(t, root, db, `
 		System.assertEquals('Observed batch rows: 0', [SELECT Name FROM Account WHERE Name LIKE 'Observed batch rows:%'].Name);
 		System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name='Delayed batch marker']);
 		System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType='BatchApex' AND Status='Completed']);

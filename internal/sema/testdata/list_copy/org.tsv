@@ -1,0 +1,73 @@
+id	api	compiled	outcome
+WriteCopyListDecimalDouble	50.0	false	WriteCopyListDecimalDouble: Invalid initializer type List<Decimal> found for List<Double>: expected an Integer or a List of type Double
+WriteCopyListDecimalDouble	62.0	false	WriteCopyListDecimalDouble: Invalid initializer type List<Decimal> found for List<Double>: expected an Integer or a List of type Double
+WriteCopyListDecimalDouble	67.0	false	WriteCopyListDecimalDouble: Invalid initializer type List<Decimal> found for List<Double>: expected an Integer or a List of type Double
+WriteCopyListDecimalDouble	68.0	false	WriteCopyListDecimalDouble: Invalid initializer type List<Decimal> found for List<Double>: expected an Integer or a List of type Double
+WriteCopyListIdString	50.0	false	WriteCopyListIdString: Invalid initializer type List<Id> found for List<String>: expected an Integer or a List of type String
+WriteCopyListIdString	62.0	false	WriteCopyListIdString: Invalid initializer type List<Id> found for List<String>: expected an Integer or a List of type String
+WriteCopyListIdString	67.0	false	WriteCopyListIdString: Invalid initializer type List<Id> found for List<String>: expected an Integer or a List of type String
+WriteCopyListIdString	68.0	false	WriteCopyListIdString: Invalid initializer type List<Id> found for List<String>: expected an Integer or a List of type String
+WriteCopyListIntegerLong	50.0	false	WriteCopyListIntegerLong: Invalid initializer type List<Integer> found for List<Long>: expected an Integer or a List of type Long
+WriteCopyListIntegerLong	62.0	false	WriteCopyListIntegerLong: Invalid initializer type List<Integer> found for List<Long>: expected an Integer or a List of type Long
+WriteCopyListIntegerLong	67.0	false	WriteCopyListIntegerLong: Invalid initializer type List<Integer> found for List<Long>: expected an Integer or a List of type Long
+WriteCopyListIntegerLong	68.0	false	WriteCopyListIntegerLong: Invalid initializer type List<Integer> found for List<Long>: expected an Integer or a List of type Long
+WriteCopyListObjectString	50.0	false	WriteCopyListObjectString: Invalid initializer type List<Object> found for List<String>: expected an Integer or a List of type String
+WriteCopyListObjectString	62.0	false	WriteCopyListObjectString: Invalid initializer type List<Object> found for List<String>: expected an Integer or a List of type String
+WriteCopyListObjectString	67.0	false	WriteCopyListObjectString: Invalid initializer type List<Object> found for List<String>: expected an Integer or a List of type String
+WriteCopyListObjectString	68.0	false	WriteCopyListObjectString: Invalid initializer type List<Object> found for List<String>: expected an Integer or a List of type String
+WriteCopyListRecord	50.0	false	WriteCopyListRecord: Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+WriteCopyListRecord	62.0	false	WriteCopyListRecord: Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+WriteCopyListRecord	67.0	false	WriteCopyListRecord: Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+WriteCopyListRecord	68.0	false	WriteCopyListRecord: Invalid initializer type List<Account> found for List<SObject>: expected an Integer or a List of type SObject
+WriteCopyListSObject	50.0	false	WriteCopyListSObject: Invalid initializer type List<SObject> found for List<Account>: expected an Integer or a List of type Account
+WriteCopyListSObject	62.0	false	WriteCopyListSObject: Invalid initializer type List<SObject> found for List<Account>: expected an Integer or a List of type Account
+WriteCopyListSObject	67.0	false	WriteCopyListSObject: Invalid initializer type List<SObject> found for List<Account>: expected an Integer or a List of type Account
+WriteCopyListSObject	68.0	false	WriteCopyListSObject: Invalid initializer type List<SObject> found for List<Account>: expected an Integer or a List of type Account
+WriteCopyListSame	50.0	true	class deployed
+WriteCopyListSame	62.0	true	class deployed
+WriteCopyListSame	67.0	true	class deployed
+WriteCopyListSame	68.0	true	class deployed
+WriteCopyListStringId	50.0	false	WriteCopyListStringId: Invalid initializer type List<String> found for List<Id>: expected an Integer or a List of type Id
+WriteCopyListStringId	62.0	false	WriteCopyListStringId: Invalid initializer type List<String> found for List<Id>: expected an Integer or a List of type Id
+WriteCopyListStringId	67.0	false	WriteCopyListStringId: Invalid initializer type List<String> found for List<Id>: expected an Integer or a List of type Id
+WriteCopyListStringId	68.0	false	WriteCopyListStringId: Invalid initializer type List<String> found for List<Id>: expected an Integer or a List of type Id
+WriteCopyListStringObject	50.0	false	WriteCopyListStringObject: Invalid initializer type List<String> found for List<Object>: expected an Integer or a List of type Object
+WriteCopyListStringObject	62.0	false	WriteCopyListStringObject: Invalid initializer type List<String> found for List<Object>: expected an Integer or a List of type Object
+WriteCopyListStringObject	67.0	false	WriteCopyListStringObject: Invalid initializer type List<String> found for List<Object>: expected an Integer or a List of type Object
+WriteCopyListStringObject	68.0	false	WriteCopyListStringObject: Invalid initializer type List<String> found for List<Object>: expected an Integer or a List of type Object
+WriteCopySetDecimalDouble	50.0	false	WriteCopySetDecimalDouble: Invalid initializer type List<Decimal> found for Set<Double>: expected a List or a Set of type: Double
+WriteCopySetDecimalDouble	62.0	false	WriteCopySetDecimalDouble: Invalid initializer type List<Decimal> found for Set<Double>: expected a List or a Set of type: Double
+WriteCopySetDecimalDouble	67.0	false	WriteCopySetDecimalDouble: Invalid initializer type List<Decimal> found for Set<Double>: expected a List or a Set of type: Double
+WriteCopySetDecimalDouble	68.0	false	WriteCopySetDecimalDouble: Invalid initializer type List<Decimal> found for Set<Double>: expected a List or a Set of type: Double
+WriteCopySetIdString	50.0	false	WriteCopySetIdString: Invalid initializer type List<Id> found for Set<String>: expected a List or a Set of type: String
+WriteCopySetIdString	62.0	false	WriteCopySetIdString: Invalid initializer type List<Id> found for Set<String>: expected a List or a Set of type: String
+WriteCopySetIdString	67.0	false	WriteCopySetIdString: Invalid initializer type List<Id> found for Set<String>: expected a List or a Set of type: String
+WriteCopySetIdString	68.0	false	WriteCopySetIdString: Invalid initializer type List<Id> found for Set<String>: expected a List or a Set of type: String
+WriteCopySetIntegerLong	50.0	false	WriteCopySetIntegerLong: Invalid initializer type List<Integer> found for Set<Long>: expected a List or a Set of type: Long
+WriteCopySetIntegerLong	62.0	false	WriteCopySetIntegerLong: Invalid initializer type List<Integer> found for Set<Long>: expected a List or a Set of type: Long
+WriteCopySetIntegerLong	67.0	false	WriteCopySetIntegerLong: Invalid initializer type List<Integer> found for Set<Long>: expected a List or a Set of type: Long
+WriteCopySetIntegerLong	68.0	false	WriteCopySetIntegerLong: Invalid initializer type List<Integer> found for Set<Long>: expected a List or a Set of type: Long
+WriteCopySetObjectString	50.0	false	WriteCopySetObjectString: Invalid initializer type List<Object> found for Set<String>: expected a List or a Set of type: String
+WriteCopySetObjectString	62.0	false	WriteCopySetObjectString: Invalid initializer type List<Object> found for Set<String>: expected a List or a Set of type: String
+WriteCopySetObjectString	67.0	false	WriteCopySetObjectString: Invalid initializer type List<Object> found for Set<String>: expected a List or a Set of type: String
+WriteCopySetObjectString	68.0	false	WriteCopySetObjectString: Invalid initializer type List<Object> found for Set<String>: expected a List or a Set of type: String
+WriteCopySetRecord	50.0	false	WriteCopySetRecord: Invalid initializer type List<Account> found for Set<SObject>: expected a List or a Set of type: SObject
+WriteCopySetRecord	62.0	false	WriteCopySetRecord: Invalid initializer type List<Account> found for Set<SObject>: expected a List or a Set of type: SObject
+WriteCopySetRecord	67.0	false	WriteCopySetRecord: Invalid initializer type List<Account> found for Set<SObject>: expected a List or a Set of type: SObject
+WriteCopySetRecord	68.0	false	WriteCopySetRecord: Invalid initializer type List<Account> found for Set<SObject>: expected a List or a Set of type: SObject
+WriteCopySetSObject	50.0	false	WriteCopySetSObject: Invalid initializer type List<SObject> found for Set<Account>: expected a List or a Set of type: Account
+WriteCopySetSObject	62.0	false	WriteCopySetSObject: Invalid initializer type List<SObject> found for Set<Account>: expected a List or a Set of type: Account
+WriteCopySetSObject	67.0	false	WriteCopySetSObject: Invalid initializer type List<SObject> found for Set<Account>: expected a List or a Set of type: Account
+WriteCopySetSObject	68.0	false	WriteCopySetSObject: Invalid initializer type List<SObject> found for Set<Account>: expected a List or a Set of type: Account
+WriteCopySetSame	50.0	true	class deployed
+WriteCopySetSame	62.0	true	class deployed
+WriteCopySetSame	67.0	true	class deployed
+WriteCopySetSame	68.0	true	class deployed
+WriteCopySetStringId	50.0	false	WriteCopySetStringId: Invalid initializer type List<String> found for Set<Id>: expected a List or a Set of type: Id
+WriteCopySetStringId	62.0	false	WriteCopySetStringId: Invalid initializer type List<String> found for Set<Id>: expected a List or a Set of type: Id
+WriteCopySetStringId	67.0	false	WriteCopySetStringId: Invalid initializer type List<String> found for Set<Id>: expected a List or a Set of type: Id
+WriteCopySetStringId	68.0	false	WriteCopySetStringId: Invalid initializer type List<String> found for Set<Id>: expected a List or a Set of type: Id
+WriteCopySetStringObject	50.0	false	WriteCopySetStringObject: Invalid initializer type List<String> found for Set<Object>: expected a List or a Set of type: Object
+WriteCopySetStringObject	62.0	false	WriteCopySetStringObject: Invalid initializer type List<String> found for Set<Object>: expected a List or a Set of type: Object
+WriteCopySetStringObject	67.0	false	WriteCopySetStringObject: Invalid initializer type List<String> found for Set<Object>: expected a List or a Set of type: Object
+WriteCopySetStringObject	68.0	false	WriteCopySetStringObject: Invalid initializer type List<String> found for Set<Object>: expected a List or a Set of type: Object

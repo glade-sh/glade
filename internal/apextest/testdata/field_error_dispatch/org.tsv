@@ -1,0 +1,21 @@
+id	api	compiled	outcome
+Account	50.0	true	first,second,third,fourth
+Account	62.0	true	first,second,third,fourth
+Account	67.0	true	first,second,third,fourth
+Account	68.0	true	first,second,third,fourth
+Contact	50.0	true	first,second,third,fourth
+Contact	62.0	true	first,second,third,fourth
+Contact	67.0	true	first,second,third,fourth
+Contact	68.0	true	first,second,third,fourth
+OrdinaryBox	50.0	true	first,second,third,fourth
+OrdinaryBox	62.0	true	first,second,third,fourth
+OrdinaryBox	67.0	true	first,second,third,fourth
+OrdinaryBox	68.0	true	first,second,third,fourth
+RecordControl	50.0	true	1
+RecordControl	62.0	true	1
+RecordControl	67.0	true	1
+RecordControl	68.0	true	1
+SafeControl	50.0	false	SafeControl: Safe navigation operator is not allowed between SObject field and addError
+SafeControl	62.0	false	SafeControl: Safe navigation operator is not allowed between SObject field and addError
+SafeControl	67.0	false	SafeControl: Safe navigation operator is not allowed with addError
+SafeControl	68.0	false	SafeControl: Safe navigation operator is not allowed with addError

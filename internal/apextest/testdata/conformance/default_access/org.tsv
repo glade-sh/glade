@@ -1,0 +1,21 @@
+api	class	method	outcome
+50.0	DefaultAccess	later	Pass
+50.0	DefaultAccess	defaults	absent
+50.0	DefaultAccess	mixed	OK;OK;OK;OK;OK
+50.0	DefaultAccess	setup	OK;OK;DUPLICATE_VALUE:()
+62.0	DefaultAccess	later	Pass
+62.0	DefaultAccess	defaults	absent
+62.0	DefaultAccess	mixed	OK;OK;OK;OK;OK
+62.0	DefaultAccess	setup	OK;OK;DUPLICATE_VALUE:()
+67.0	DefaultAccess	defaults	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault)
+67.0	DefaultAccess	later	0|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|(OwnerId)
+67.0	DefaultAccess	mixed	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);OK
+67.0	DefaultAccess	setup	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:();CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:();CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:()
+68.0	DefaultAccess	defaults	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault)
+68.0	DefaultAccess	later	0|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|(OwnerId)
+68.0	DefaultAccess	mixed	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(OwnerId);OK
+68.0	DefaultAccess	setup	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:();CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:();CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:()
+50.0	GroupPartial	anonymous	System.AssertException: Assertion Failed: OK;OK;OK
+62.0	GroupPartial	anonymous	System.AssertException: Assertion Failed: OK;OK;OK
+67.0	GroupPartial	anonymous	System.AssertException: Assertion Failed: OK;OK;OK
+68.0	GroupPartial	anonymous	System.AssertException: Assertion Failed: OK;OK;OK

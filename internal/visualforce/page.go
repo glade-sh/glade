@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"net/url"
+	"reflect"
 	"slices"
 	"sort"
 	"strconv"
@@ -25,8 +26,10 @@ type RenderMetrics struct {
 }
 
 type PageRenderRequest struct {
+	RemoteAccess       func() *vm.DataAccess
 	Project            project.Project
 	VFIndex            Index
+	ProjectViews       *ProjectListViews
 	Org                *storage.OrgState
 	Machine            *vm.VM
 	PageName           string
@@ -108,6 +111,81 @@ func RenderPage(req PageRenderRequest) (PageRenderResult, error) {
 	return result, err
 }
 
+// ProjectListViews belongs to one server. The server serializes requests
+// that use it. Keep IDs across source edits, but discard the loaded rows.
+type ProjectListViews struct {
+	ids    vm.ListViewIDs
+	loaded *storage.ObjectState
+	stored storage.RecordsToken
+}
+
+func (v *ProjectListViews) Invalidate() {
+	v.loaded = nil
+}
+
+// Stage shares a read-only snapshot until a project or stored view changes.
+// Only explicit edits made by the request belong in the next save.
+func (v *ProjectListViews) Stage(org *storage.OrgState, paths []string) (func(), error) {
+	if org == nil || len(paths) == 0 {
+		return func() {}, nil
+	}
+	if v == nil {
+		v = &ProjectListViews{}
+	}
+	saved, exists := org.Objects["ListView"]
+	token, tracked := saved.RecordsToken()
+	cacheable := tracked || len(saved.Records) == 0
+	var loaded storage.ObjectState
+	if cacheable && v.loaded != nil && token == v.stored {
+		loaded = *v.loaded
+	} else {
+		view := org.CloneObjectsShallow(1)
+		if exists {
+			view.Objects["ListView"] = saved.CloneRuntime()
+		}
+		if err := v.ids.Load(&view, paths, nil); err != nil {
+			return nil, err
+		}
+		loaded = view.Objects["ListView"]
+		if cacheable {
+			v.loaded, v.stored = &loaded, token
+		}
+	}
+	if org.Objects == nil {
+		org.Objects = make(map[string]storage.ObjectState)
+	}
+	org.Objects["ListView"] = loaded.CloneRuntimeSnapshot()
+	org.ClearRuntimeSchemaStamp()
+	return func() {
+		defer org.ClearRuntimeSchemaStamp()
+		current, present := org.Objects["ListView"]
+		if !present {
+			return
+		}
+		if current.RecordsDeepEqual(loaded) {
+			if exists {
+				org.Objects["ListView"] = saved
+			} else {
+				storage.DeleteObject(org, "ListView")
+			}
+			return
+		}
+		// Keep explicit record changes made during the request.
+		rows, _ := storage.EnsureMutableObjectRecords(org, "ListView")
+		for id, row := range loaded.Records {
+			if !reflect.DeepEqual(row, rows.Records[id]) {
+				continue
+			}
+			if old, ok := saved.Records[id]; ok {
+				rows.PutRecord(id, old)
+			} else {
+				rows.DeleteRecord(id)
+			}
+		}
+		org.Objects["ListView"] = *rows
+	}, nil
+}
+
 func renderPage(req PageRenderRequest) (PageRenderResult, error) {
 	pageMeta, ok := req.VFIndex.Page(req.PageName)
 	if !ok {
@@ -132,9 +210,15 @@ func renderPage(req PageRenderRequest) (PageRenderResult, error) {
 		machine.Org = req.Org
 	}
 	defer machine.BeginReportTransaction()()
-	if err := machine.LoadStandardSetListViews(req.Project.ListViewFiles); err != nil {
+	if req.ProjectViews != nil {
+		// A page can observe a file edit before the next project reload.
+		req.ProjectViews.Invalidate()
+	}
+	restoreViews, err := req.ProjectViews.Stage(machine.Org, req.Project.ListViewFiles)
+	if err != nil {
 		return PageRenderResult{}, err
 	}
+	defer restoreViews()
 	namespace := strings.TrimSpace(req.Project.Namespace)
 	if namespace == "" && req.Org != nil {
 		namespace = strings.TrimSpace(req.Org.Namespace)
@@ -338,6 +422,7 @@ func renderPage(req PageRenderRequest) (PageRenderResult, error) {
 		Debug:              req.Debug,
 		nonHTML:            !exprCtx.escapeLiteralAmpersands,
 		LightningBootstrap: req.LightningBootstrap,
+		remoteAccess:       req.RemoteAccess,
 		formLifecycle:      formState,
 	}
 	rendered, err := RenderMarkupTree(tree, renderCtx)
@@ -740,6 +825,11 @@ func missingPageReferenceError(pageName string, asPDF bool) error {
 var errStandardRecordUnavailable = errors.New("Unable to retrieve object")
 
 func pageReferenceRenderError(err error) error {
+	// NATIVE dynamic labels testdata/dynamic_label/org.tsv:2-17 anonymous getContent 50.0, 62.0, 67.0, 68.0
+	var missingLabel *missingDynamicLabelError
+	if errors.As(err, &missingLabel) {
+		return vm.NewVisualforceException(missingLabel.Error())
+	}
 	if errors.Is(err, errStandardRecordUnavailable) {
 		return vm.NewVisualforceException(err.Error())
 	}

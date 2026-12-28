@@ -1,0 +1,19 @@
+Two Developer scratch orgs, each deleted and verified gone after its run.
+Saved test and trigger versions read back at 50.0, 62.0, 67.0 and 68.0.
+The assertions report the status codes and the before (B) and after (A)
+Account trigger calls. Atomic errors include their input indexes. Both
+runs agreed on every answer. Each method rolls back its own data.
+
+Run 1
+started: 2026-12-27T03:35:03Z
+finished: 2026-12-27T03:41:20Z
+apis: 50.0 62.0 67.0 68.0
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 66ca2ef907fd29df
+
+Run 2
+started: 2026-12-27T03:36:15Z
+finished: 2026-12-27T03:42:11Z
+apis: 50.0 62.0 67.0 68.0
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 66ca2ef907fd29df

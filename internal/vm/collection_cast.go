@@ -2,9 +2,12 @@ package vm
 
 import (
 	"fmt"
+	"math"
+	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/ir"
+	"github.com/glade-sh/glade/internal/overload"
 )
 
 // A collection keeps the type it was made with. A variable of a wider type
@@ -22,18 +25,6 @@ func madeCollectionType(value Value) string {
 		return value.Runtime
 	}
 	return value.Type
-}
-
-// keepMadeMapType notes the type of a Map that is about to be held as one of
-// wider values, a Map<Id, Contract> as a Map<Id, SObject>. A List does the same
-// where it is assigned.
-func (v *Value) keepMadeMapType(heldKey, heldValue string) {
-	if v.Runtime != "" || !strings.EqualFold(heldValue, "SObject") && !strings.EqualFold(heldValue, "Object") {
-		return
-	}
-	if key, value, ok := mapTypeArgs(v.Type); ok && strings.EqualFold(key, heldKey) && !strings.EqualFold(value, heldValue) {
-		v.Runtime = v.Type
-	}
 }
 
 // madeTypeName is the name of a made type in the text of an exception. A map that
@@ -74,163 +65,68 @@ func (vm *VM) madeClassName(typeName string) string {
 	return vm.typeExceptionSourceName(typeName)
 }
 
-// differentCastKeys are the captured pairs of other key and member types that no
-// cast brings together, in either direction where both were asked.
-//
-// NATIVE internal/apextest/testdata/conformance/collection_after_a_cast/org.tsv istest 50.0, 62.0, 67.0, 68.0
-// NATIVE internal/apextest/testdata/conformance/one_collection_many_holders/org.tsv HolSet* istest 45.0, 50.0, 62.0, 67.0, 68.0
-var differentCastKeys = map[[2]string]bool{
-	{"Id", "String"}:    true,
-	{"String", "Id"}:    true,
-	{"Integer", "Long"}: true,
-}
-
-// differentCastKey reports keys of a Map or members of a Set that no cast brings
-// together. Unlike values they never widen to Object, and a record's type does
-// not widen to SObject.
-//
-// NATIVE internal/apextest/testdata/conformance/map_key_instanceof/org.tsv istest, anonymous 50.0, 65.0, 67.0, 68.0
-func (vm *VM) differentCastKey(from, to string) bool {
-	from = canonicalApexScalarType(vm.resolveAssignableTargetType(from))
-	to = canonicalApexScalarType(vm.resolveAssignableTargetType(to))
-	switch {
-	case to == "Object":
-		return from != "Object"
-	case strings.EqualFold(to, "SObject") && vm.concreteRecordElement(from):
-		return true
-	}
-	return differentCastKeys[[2]string{from, to}] || vm.differentClasses(from, to)
-}
-
-// differentClasses reports two classes or enums of the project. A type that was
-// noted elsewhere has no name of its outer class, so equal last names say nothing.
-//
-// NATIVE internal/apextest/testdata/conformance/collection_conversions/org.tsv castObjectSetSub anonymous 50.0, 62.0, 67.0, 68.0
-func (vm *VM) differentClasses(from, to string) bool {
-	if strings.EqualFold(from[strings.LastIndexByte(from, '.')+1:], to[strings.LastIndexByte(to, '.')+1:]) {
-		return false
-	}
-	for _, name := range [2]string{from, to} {
-		if resolved := vm.resolveTypeNameInCurrentExecutionContext(name); resolved != "" {
-			name = resolved
-		}
-		if class, ok := vm.lookupClass(name); !ok || class.PlatformType {
-			return false
-		}
-	}
-	return true
-}
-
-// differentNestedType reports collections inside a collection that no cast brings
-// together: their keys and members differ, or Object is seen as something else.
-//
-// NATIVE internal/apextest/testdata/conformance/collection_conversions/org.tsv castObjectNestedSet, castObjectNestedObject anonymous 50.0, 62.0, 67.0, 68.0
-func (vm *VM) differentNestedType(from, to string) bool {
-	if isMapType(from) && isMapType(to) {
-		fromKey, fromValue, fromOK := mapTypeArgs(from)
-		toKey, toValue, toOK := mapTypeArgs(to)
-		return fromOK && toOK && (vm.differentCastKey(fromKey, toKey) || vm.narrowerCastValue(fromValue, toValue) || vm.differentNestedType(fromValue, toValue))
-	}
-	base := collectionBase(from)
-	if base != collectionBase(to) || base != "Set" && base != "List" {
-		return false
-	}
-	fromMember, fromOK := collectionElementType(from)
-	toMember, toOK := collectionElementType(to)
-	if !fromOK || !toOK {
-		return false
-	}
-	if base == "Set" && vm.differentCastKey(fromMember, toMember) {
-		return true
-	}
-	return canonicalApexScalarType(fromMember) == "Object" && canonicalApexScalarType(toMember) != "Object" || vm.differentNestedType(fromMember, toMember)
-}
-
-// collectionCastError refuses the captured casts of a collection to a type that
-// is not a wider view of the one it was made with. Other pairs keep the
-// conversion they had, and so do other keys when the operand is declared as a
-// collection itself: Salesforce refuses that when the class is saved, and no
-// answer at run time is its own.
-//
-// NATIVE internal/apextest/testdata/conformance/collection_conversions/org.tsv castSet, castMap, castValueRecordAccount anonymous 50.0, 62.0, 67.0, 68.0
+// A cast changes the view, even if the collection has no entries to inspect.
+// NATIVE internal/apextest/testdata/conformance/collection_conversions/org.tsv:510-717 anonymous 50.0, 62.0, 67.0, 68.0
+// NATIVE internal/apextest/testdata/conformance/map_key_instanceof/org.tsv:2-17 anonymous, istest 50.0, 65.0, 67.0, 68.0
 func (vm *VM) collectionCastError(typeName string, value Value, operand *ir.Expr) error {
-	made, keys, values := madeCollectionType(value), false, false
-	switch {
-	case value.Kind == ValueSet && collectionBase(typeName) == "Set" && collectionBase(made) == "Set":
-		from, fromOK := collectionElementType(made)
-		to, toOK := collectionElementType(typeName)
-		keys = fromOK && toOK && (vm.differentCastKey(from, to) || vm.differentNestedType(from, to))
-	case value.Kind == ValueList && collectionBase(typeName) == "List" && collectionBase(made) == "List":
-		from, fromOK := collectionElementType(made)
-		to, toOK := collectionElementType(typeName)
-		keys = fromOK && toOK && vm.differentNestedType(from, to)
-	case value.Kind == ValueMap && isMapType(typeName) && isMapType(made):
-		fromKey, fromValue, fromOK := mapTypeArgs(made)
-		toKey, toValue, toOK := mapTypeArgs(typeName)
-		keys = fromOK && toOK && (vm.differentCastKey(fromKey, toKey) || vm.differentNestedType(fromValue, toValue))
-		values = fromOK && toOK && vm.narrowerCastValue(fromValue, toValue)
+	if !vm.newRefusals() {
+		return vm.earlierCollectionCastError(typeName, value, operand)
 	}
-	if !keys && !values || keys && operand != nil && vm.declaredAsCollection(operand) {
+	switch value.Kind {
+	case ValueMap:
+		if !isMapType(typeName) {
+			return nil
+		}
+	case ValueList:
+		if collectionBase(typeName) != "List" {
+			return nil
+		}
+	case ValueSet:
+		if collectionBase(typeName) != "Set" {
+			return nil
+		}
+	default:
 		return nil
+	}
+	made := madeCollectionType(value)
+	if !vm.refusedCollection(made, typeName, overload.RuntimeCast) {
+		// Raw and platform Map arguments may be unknown to the nominal
+		// checker. Keep the existing unrelated-type check for those Maps.
+		if value.Kind != ValueMap || !isMapType(made) || vm.typeAssignableTo(made, typeName) || vm.typeAssignableTo(typeName, made) {
+			return nil
+		}
+	} else if value.Kind == ValueList {
+		// An untyped list can still supply JSON objects to a typed list.
+		// The ordinary conversion checks each object.
+		from, _ := collectionElementType(made)
+		to, _ := collectionElementType(typeName)
+		if strings.EqualFold(from, "Object") && !overload.Primitive(to) && vm.isJSONTypedObjectTarget(to) {
+			return nil
+		}
 	}
 	return newExceptionError("System.TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", vm.madeTypeName(made), vm.typeExceptionDisplayName(typeName)))
 }
 
-func (vm *VM) declaredAsCollection(operand *ir.Expr) bool {
-	declared := vm.declaredType(operand, runningLocals{vm})
-	return isMapType(declared) || collectionBase(declared) == "Set" || collectionBase(declared) == "List"
-}
-
-func (vm *VM) narrowerCastValue(from, to string) bool {
-	from, to = vm.resolveAssignableTargetType(from), vm.resolveAssignableTargetType(to)
-	if canonicalApexScalarType(from) == "Object" {
-		return canonicalApexScalarType(to) == "Integer"
-	}
-	return strings.EqualFold(canonicalRuntimePlatformType(from), "SObject") && vm.concreteRecordElement(to)
-}
-
-// wrongValueForMadeType reports a value that a wider view takes and the type
-// the collection was made with does not.
-func wrongValueForMadeType(made, view string, value Value) bool {
-	if canonicalApexScalarType(made) != "Integer" {
+// Test the payload before converting it. Assignment alone does not prove a
+// store exception. Unobserved pairs keep the ordinary conversion.
+// NATIVE collection_after_a_cast/org.tsv:30-41,54-61 istest 50,62,67,68
+// NATIVE widened_collection_copies/org.tsv:2-13 istest 50,62,67,68
+// NATIVE collections_seen_through_another_type/org.tsv:2-37 istest 50,62,67,68
+func (vm *VM) storeConflict(made, view string, value Value) bool {
+	if value.Kind == ValueNull || made == "" || strings.EqualFold(made, "Object") {
 		return false
 	}
-	switch canonicalApexScalarType(view) {
-	case "Long":
-		return value.Kind == ValueInt && isLongIntValue(value)
-	case "Object":
-		return value.Kind == ValueString
-	}
-	return false
-}
-
-// recordOfAnotherType reports a record that a collection made for one type of
-// record does not hold.
-func (vm *VM) recordOfAnotherType(made string, value Value) bool {
-	if value.Kind != ValueObject || value.classInstance || !vm.concreteRecordElement(made) {
-		return false
-	}
-	record := runtimeObjectType(value)
-	return vm.concreteRecordElement(record) && !sObjectTypeNamespaceEquivalent(record, made) && !vm.typeAssignableTo(record, made)
-}
-
-// wrongForMade is the one check of every way to write into a List or Map that is
-// seen as a wider type: it reports a value that the view takes and the type the
-// collection was made with does not. The view converts first: the only row of a
-// query is a record there. A conversion that fails is no answer of this check,
-// the write runs it again and reports the error as its own.
-//
-// NATIVE internal/apextest/testdata/conformance/release_review_rows/org.tsv RvwC1*, RvwC2*, RvwC3* istest 50.0, 62.0, 67.0, 68.0
-func (vm *VM) wrongForMade(made, view string, value Value) bool {
-	if wrongValueForMadeType(made, view, value) {
-		return true
-	}
-	if value.Kind == ValueNull || !vm.concreteRecordElement(made) {
+	switch {
+	case strings.EqualFold(made, "Integer"):
+		return isLongIntValue(value) || value.Kind == ValueDecimal && !isFloatBackedDecimal(value) || value.Kind == ValueString && value.Type == ""
+	case strings.EqualFold(made, "String"):
+		return value.Kind == ValueInt && !isLongIntValue(value)
+	case strings.ContainsAny(made, "<[") || !vm.concreteRecordElement(made):
 		return false
 	}
 	if value.Kind == ValueList && vm.isSObjectLikeType(view) {
 		row, err := vm.coerceAssignable(view, value)
-		if err != nil {
+		if err != nil || row.Kind == ValueNull {
 			return false
 		}
 		value = row
@@ -238,139 +134,348 @@ func (vm *VM) wrongForMade(made, view string, value Value) bool {
 	if value.Kind != ValueObject {
 		return true
 	}
-	if vm.recordOfAnotherType(made, value) {
-		return true
+	from := runtimeObjectType(value)
+	if vm.concreteRecordElement(from) && !value.classInstance {
+		return !sObjectTypeNamespaceEquivalent(from, made) && !vm.typeAssignableTo(from, made)
 	}
-	// Only a view as Object takes something that is no record.
-	name := runtimeObjectType(value)
-	return strings.EqualFold(view, "Object") && name != "" && !strings.EqualFold(name, "SObject") &&
-		(value.classInstance || !vm.isSObjectLikeType(name)) && !vm.typeAssignableTo(name, made)
+	return strings.EqualFold(view, "Object") && from != "" && !strings.EqualFold(from, "SObject") && !vm.typeAssignableTo(from, made)
 }
 
-// listStoreError refuses a value that add, set or an assignment to an index
-// writes through a wider view of a List. mutationType is the type of the List
-// that the write asks.
-func (vm *VM) listStoreError(mutationType string, receiver, value Value) error {
-	if mutationType == receiver.Type {
-		return nil
+// A nested receiver can have a declared view without changing its Type.
+func collectionViewType(v Value) string {
+	if v.Static != "" {
+		if v.Kind == ValueMap {
+			if _, _, ok := mapTypeArgs(v.Static); ok {
+				return v.Static
+			}
+		} else if _, ok := collectionElementType(v.Static); ok {
+			return v.Static
+		}
 	}
-	made, _ := collectionElementType(mutationType)
-	view, _ := collectionElementType(receiver.Type)
-	if !vm.wrongForMade(made, view, value) {
-		return nil
-	}
-	return vm.collectionStoreException(mutationType, value)
+	return v.Type
 }
 
-// listMadeItem is value as the type a List was made with has it.
-func (vm *VM) listMadeItem(mutationType string, receiver, value Value) (Value, error) {
-	item, err := vm.coerceCollectionElement(mutationType, value)
-	if err == nil {
-		return item, nil
+func collectionMemberType(kind ValueKind, typ string) string {
+	if kind == ValueMap {
+		_, member, _ := mapTypeArgs(typ)
+		return member
 	}
-	made, _ := collectionElementType(mutationType)
-	view, _ := collectionElementType(receiver.Type)
-	if canonicalApexScalarType(made) == "Id" && canonicalApexScalarType(view) == "String" {
-		// The text is read as an Id, as the list was made for them.
-		// NATIVE internal/apextest/testdata/conformance/one_collection_many_holders/org.tsv HolListIdAsTextWrongT.run istest 45.0, 50.0, 62.0, 67.0, 68.0
+	member, _ := collectionElementType(typ)
+	return member
+}
+
+func (vm *VM) collectionReadType(receiver Value) string {
+	member := collectionMemberType(receiver.Kind, collectionViewType(receiver))
+	if member == "" {
+		return ""
+	}
+	return vm.resolveTypeNameInClass(vm.currentClass, member)
+}
+
+func (vm *VM) collectionReadValue(receiver, value Value) Value {
+	return readMember(vm.collectionReadType(receiver), value, expressionRead)
+}
+
+// A list or iterator converts text on read. A loop binds its own variable.
+// NATIVE collection_id_members/org.tsv:50-65,78-101
+func (vm *VM) readSequenceMember(member string, value Value) (Value, error) {
+	if value.Kind == ValueString && strings.EqualFold(member, "Id") {
+		id, err := vm.coerceStringToID(value)
+		if err != nil {
+			return Null, err
+		}
+		value = id
+	} else if strings.EqualFold(member, "String") {
+		if text, ok := typedIDValueText(value); ok {
+			value = String(displayIDText(text))
+		}
+	}
+	return readMember(member, value, expressionRead), nil
+}
+
+// An Integer assignment yields the operand even when the slot widens it.
+// NATIVE collection_views_last/org.tsv:546-553,562-569,578-585,594-601 istest 50,62,67,68
+func indexedAssignmentResult(receiver Value, args []Value) Value {
+	stored := receiver.Coll.GetList()[int(args[0].Int)]
+	rhs := args[1]
+	if rhs.Kind == ValueInt && !isLongIntValue(rhs) && stored.Kind == ValueDecimal && !isFloatBackedDecimal(stored) {
+		return rhs
+	}
+	return stored
+}
+
+type memberRead uint8
+
+const (
+	expressionRead memberRead = iota
+	bindingRead
+)
+
+// Promote the returned copy, never the shared slot. A bulk transfer
+// reads the slot in the destination type. In particular addAll into
+// List<Object> preserves an Integer that d[0] would widen to Decimal.
+// NATIVE collection_views/org.tsv:106-113,202-209 istest 50,62,67,68
+// NATIVE collection_views_more/org.tsv:954-969,986-1177,1186-1193 istest 50,62,67,68
+func readMember(member string, value Value, use memberRead) Value {
+	if use == expressionRead {
+		value.keepList()
+	}
+	if member == "" {
+		return value
+	}
+	if value.numericOrigin == 0 {
+		switch value.Kind {
+		case ValueInt:
+			switch {
+			case strings.EqualFold(member, "Long"):
+				value.Type = "Long"
+			case strings.EqualFold(member, "Decimal"):
+				n := value.Int
+				value = Value{Kind: ValueDecimal, Decimal: float64(n), Runtime: "Decimal"}
+				// A Long may exceed the exact integer range of float64.
+				if n > 1<<53 || n < -(1<<53) {
+					value.Text = strconv.FormatInt(n, 10)
+				}
+			case strings.EqualFold(member, "Double"):
+				value = Value{Kind: ValueDecimal, Decimal: float64(value.Int), Runtime: "Double"}
+			}
+		case ValueDecimal:
+			if strings.EqualFold(member, "Double") && !isFloatBackedDecimal(value) {
+				value = decimalAsDouble(value)
+			} else if strings.EqualFold(member, "Decimal") && isFloatBackedDecimal(value) {
+				if decimal, err := decimalFromDouble(value.Decimal); err == nil {
+					value = decimal
+				}
+			}
+		}
+	}
+	// A loop variable or parameter supplies its own declaration. Keeping
+	// the source declaration would hide a wider view of a nested list.
+	if use == expressionRead {
+		value.Static = member
+		if value.Kind == ValueNull {
+			value.Type = member
+		}
+	}
+	return value
+}
+
+// The declaration may belong to an outer collection. Keep it separate from
+// the allocation, even when the receiver has never been assigned to a local.
+type memberWrite struct {
+	kind                    ValueKind
+	made, member, view, key string
+}
+
+func writeTo(receiver Value) memberWrite {
+	made, seen := madeCollectionType(receiver), collectionViewType(receiver)
+	w := memberWrite{kind: receiver.Kind, made: made}
+	if receiver.Kind == ValueMap {
+		w.key, w.member, _ = mapTypeArgs(made)
+	} else {
+		w.member, _ = collectionElementType(made)
+	}
+	w.view = w.member
+	if !strings.EqualFold(seen, made) {
+		if view := collectionMemberType(receiver.Kind, seen); view != "" {
+			w.view = view
+		}
+	}
+	return w
+}
+
+type writeMode uint8
+
+const (
+	singleWrite writeMode = iota
+	bulkWrite
+	initialWrite
+	reorderWrite
+)
+
+// prepare is the only conversion before publication. A sort merely moves
+// existing slots. A constructor has no prior allocation to check.
+func (w memberWrite) prepare(vm *VM, value Value, mode writeMode, source *Value) (Value, error) {
+	if w.member == "" || mode == reorderWrite {
+		return value, nil
+	}
+	// A single text write converts to the allocated Id before publication.
+	// A Map bulk copy still uses the view's value type.
+	// NATIVE collection_views/org.tsv:450-457,466-481,498-513,522-537 istest 50,62,67,68
+	if mode == singleWrite && (w.kind == ValueList || w.kind == ValueMap) &&
+		strings.EqualFold(w.member, "Id") && strings.EqualFold(runtimeValueTypeName(value), "String") {
+		return vm.coerceAssignable(w.member, value)
+	}
+	widened := !strings.EqualFold(w.member, w.view)
+	target := w.member
+	if mode != initialWrite {
+		check := widened || w.kind == ValueMap && value.Kind == ValueObject && !value.classInstance
+		if mode == bulkWrite && w.kind == ValueList && source.Kind != ValueList {
+			check = false
+		}
+		if check && vm.storeConflict(w.member, w.view, value) && (vm.newRefusals() || vm.wrongForMade(w.member, w.view, value)) {
+			return Null, w.refusal(vm, value, source)
+		}
+		if w.kind == ValueMap && widened {
+			// Keep the view's conversion for unobserved pairs.
+			target = w.view
+			if isNumeric(value) {
+				from := valueTypeName(value)
+				if strings.EqualFold(from, w.member) || numericView(from, w.member) {
+					target = w.member
+				}
+			}
+		}
+	}
+	// A literal converts every Double. Single writes accept NaN, and
+	// addAll copies non-finite Doubles without a scalar conversion.
+	// NATIVE collection_views_last/org.tsv:258-337,346-545 istest 50,62,67,68
+	if isFloatBackedDecimal(value) && value.numericOrigin == 0 && strings.EqualFold(target, "Decimal") {
+		nan := math.IsNaN(value.Decimal)
+		if mode == singleWrite && (w.kind == ValueList || w.kind == ValueMap) && nan {
+			return value, nil
+		}
+		if mode == bulkWrite && w.kind == ValueList && source.Kind == ValueList && (nan || math.IsInf(value.Decimal, 0)) {
+			return value, nil
+		}
+		return decimalFromDouble(value.Decimal)
+	}
+	if (mode == bulkWrite || mode == initialWrite) && isNumeric(value) && value.numericOrigin == 0 &&
+		numericView(numericOperandType(value), target) {
+		return readMember(target, value, bindingRead), nil
+	}
+	if w.kind == ValueMap && strings.EqualFold(target, "String") && strings.EqualFold(value.Type, "Id") {
+		if text, ok := typedIDValueText(value); ok {
+			return String(displayIDText(text)), nil
+		}
+	}
+	if w.kind == ValueList && vm.iteratorObjectImplementationCast(target, value) {
+		value.Static = target
+		return value, nil
+	}
+	item, err := vm.coerceAssignable(target, value)
+	if err == nil || mode == initialWrite || w.kind != ValueList {
+		return item, err
+	}
+	// Singleton conversion fails before a slot can be written.
+	// NATIVE collection_views_more/org.tsv:1202-1297 istest 50,62,67,68
+	if isApexException(err, "QueryException") {
 		return Null, err
 	}
-	return Null, vm.collectionStoreException(mutationType, value)
+	// NATIVE one_collection_many_holders/org.tsv:37-41 istest 45,50,62,67,68
+	if strings.EqualFold(w.member, "Id") && strings.EqualFold(w.view, "String") {
+		return Null, err
+	}
+	return Null, w.refusal(vm, value, source)
 }
 
-// mapStoreError refuses a value put through a wider view of a Map, also of a
-// clone and of a Map that became wider without a cast.
-//
-// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccMapTest istest 50.0, 62.0, 67.0, 68.0
-// NATIVE internal/apextest/testdata/conformance/collections_seen_through_another_type/org.tsv CollectionT.mapPutContact, mapPutText istest 50.0, 62.0, 67.0, 68.0
-func (vm *VM) mapStoreError(receiver, value Value) error {
-	made := madeCollectionType(receiver)
-	// Nearly every put ends here, without taking the type apart.
-	if value.Kind != ValueObject || value.classInstance {
-		if made == receiver.Type {
-			return nil
+func (w memberWrite) refusal(vm *VM, value Value, source *Value) error {
+	if source != nil && (source.Kind == ValueList || source.Kind == ValueMap) {
+		from := vm.madeTypeName(madeCollectionType(*source))
+		if w.kind == ValueMap {
+			return newExceptionError("System.TypeException", fmt.Sprintf("Collection store exception putting all %s into %s", from, vm.typeDisplayName(typeExceptionAnyName(w.made))))
 		}
-	} else if comma := strings.LastIndexByte(made, ','); comma >= 0 && strings.HasSuffix(made, ">") {
-		last := strings.TrimSpace(made[comma+1 : len(made)-1])
-		if strings.EqualFold(last, "SObject") || strings.EqualFold(last, runtimeObjectType(value)) {
-			return nil
-		}
+		return newExceptionError("System.TypeException", fmt.Sprintf("Collection store exception adding all %s to %s", from, vm.madeTypeName(w.made)))
 	}
-	_, madeValue, ok := mapTypeArgs(made)
-	if !ok {
-		return nil
+	if w.kind == ValueMap {
+		return newExceptionError("System.TypeException", fmt.Sprintf("Collection store exception putting %s into %s", runtimeValueTypeName(value), vm.typeDisplayName(typeExceptionAnyName(w.made))))
 	}
-	_, viewValue, _ := mapTypeArgs(receiver.Type)
-	if !vm.wrongForMade(madeValue, viewValue, value) {
-		return nil
-	}
-	return newExceptionError("System.TypeException", fmt.Sprintf("Collection store exception putting %s into %s", runtimeValueTypeName(value), vm.typeDisplayName(typeExceptionAnyName(made))))
+	return vm.collectionStoreException(w.made, value)
 }
 
-// addAllError refuses a List as a whole when one of its values does not fit the
-// type the receiver was made with. Of the types of the added list only those are
-// listed that a captured row has; the others keep the answer for one value.
-//
-// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccListTest, WccMoreTest istest 50.0, 62.0, 67.0, 68.0
-func (vm *VM) addAllError(mutationType string, receiver, added Value) error {
-	to, _ := collectionElementType(mutationType)
-	view, _ := collectionElementType(receiver.Type)
-	from, ok := collectionElementType(madeCollectionType(added))
-	if !ok || receiver.Kind != ValueList || added.Kind != ValueList {
-		return nil
+func (w memberWrite) items(vm *VM, values []Value, mode writeMode, source *Value) ([]Value, error) {
+	pending := make([]Value, len(values))
+	if mode == bulkWrite && w.kind == ValueList && len(values) > 0 && source.Kind == ValueList {
+		from, _ := collectionElementType(madeCollectionType(*source))
+		// A typed text source is validated in full before the copy.
+		// NATIVE collection_id_members/org.tsv:14-29,50-65
+		toID := strings.EqualFold(w.member, "Id")
+		if toID && strings.EqualFold(from, "String") {
+			for _, value := range values {
+				if _, err := vm.coerceAssignable("Id", value); err != nil {
+					return nil, err
+				}
+			}
+			copy(pending, values)
+			return pending, nil
+		}
+		// The first generic slot checks compatibility. A boxed string
+		// already fits an Id list, even when its text is not a valid Id.
+		// NATIVE collection_edits/org.tsv:18-21,70-81,94-97,106-113
+		// NATIVE collection_member_identity/org.tsv:2-17
+		// NATIVE collection_id_members/org.tsv:14-29,58-65,78-89
+		if !strings.EqualFold(w.member, w.view) &&
+			(strings.EqualFold(from, "Object") || strings.EqualFold(from, "SObject")) {
+			if !toID || values[0].Kind != ValueString {
+				if _, err := w.prepare(vm, values[0], mode, source); err != nil {
+					return nil, err
+				}
+			}
+			copy(pending, values)
+			return pending, nil
+		}
 	}
-	switch from, to := canonicalApexScalarType(from), canonicalApexScalarType(to); {
-	case from == "Long" && to == "Integer", from == "Object" && to == "String",
-		strings.EqualFold(from, "SObject") && vm.concreteRecordElement(to):
-	default:
-		return nil
+	for i, v := range values {
+		item, err := w.prepare(vm, v, mode, source)
+		if err != nil {
+			return nil, err
+		}
+		pending[i] = item
 	}
-	for _, value := range added.Coll.GetList() {
-		if _, err := vm.coerceCollectionElement(mutationType, value); err != nil || vm.wrongForMade(to, view, value) {
-			return newExceptionError("System.TypeException", fmt.Sprintf("Collection store exception adding all %s to %s", vm.madeTypeName(madeCollectionType(added)), vm.typeDisplayName(typeExceptionAnyName(mutationType))))
+	return pending, nil
+}
+
+func (w memberWrite) entry(vm *VM, key, value Value, mode writeMode, source *Value) (Value, Value, error) {
+	if w.key == "" {
+		return key, value, nil
+	}
+	k, err := vm.coerceAssignable(w.key, key)
+	if err != nil {
+		return Null, Null, fmt.Errorf("key: %w", err)
+	}
+	item, err := w.prepare(vm, value, mode, source)
+	if err != nil {
+		return Null, Null, err
+	}
+	return k, item, nil
+}
+
+// putAll checks the source allocation before copying even an empty map.
+// NATIVE widened_collection_copies/org.tsv:2-9 and collection_edits/org.tsv:82-97,114-117
+func (w memberWrite) checkSource(vm *VM, source Value) error {
+	// Before 50.0 an empty Map is put as it is.
+	if !strings.EqualFold(w.view, w.member) && (len(source.Coll.GetMap()) != 0 || vm.newRefusals()) {
+		_, from, _ := mapTypeArgs(madeCollectionType(source))
+		from = canonicalRuntimePlatformType(from)
+		if strings.EqualFold(from, "Object") && !strings.EqualFold(w.member, "Object") && vm.newRefusals() ||
+			strings.EqualFold(from, "SObject") && vm.concreteRecordElement(w.member) {
+			return w.refusal(vm, Null, &source)
 		}
 	}
 	return nil
 }
 
-// putAllError refuses a Map of any record that is put into a Map that is seen as
-// one, but that was made for one type of record. It asks the types of the two,
-// not the records. Every other Map is refused as a whole when one of its values
-// does not fit.
-//
-// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccMapTest.putAll, WccMapTest.putAllAccounts, WccMoreTest.putAllNarrow istest 50.0, 62.0, 67.0, 68.0
-// NATIVE internal/apextest/testdata/conformance/collections_seen_through_another_type/org.tsv CollectionT.mapPutAll istest 50.0, 62.0, 67.0, 68.0
-func (vm *VM) putAllError(receiver, added Value) error {
-	made, from := madeCollectionType(receiver), madeCollectionType(added)
-	_, to, ok := mapTypeArgs(made)
-	_, fromValue, fromOK := mapTypeArgs(from)
-	if !ok || !fromOK || len(added.Coll.GetMap()) == 0 || strings.EqualFold(fromValue, to) {
-		return nil
+// The values form a new List with the Map's allocated value type.
+// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv:14-17 istest 50,62,67,68
+func mapValuesList(receiver Value) Value {
+	out := List()
+	for _, key := range orderedValueMapKeys(receiver) {
+		out.SetList(append(out.Coll.GetList(), receiver.Coll.GetMap()[key]))
 	}
-	// A variable of a wider type can hold the Map under the type it was made with.
-	seen := receiver.Type
-	if seen == made && isMapType(receiver.Static) {
-		seen = receiver.Static
-	}
-	_, view, _ := mapTypeArgs(seen)
-	if strings.EqualFold(view, to) {
-		return nil
-	}
-	refused := strings.EqualFold(canonicalRuntimePlatformType(fromValue), "SObject") && vm.concreteRecordElement(to)
-	for _, value := range added.Coll.GetMap() {
-		if refused {
-			break
+	if _, valueType, ok := mapTypeArgs(madeCollectionType(receiver)); ok {
+		out.Type = "List<" + valueType + ">"
+		if strings.EqualFold(valueType, "SObject") {
+			out.listOrigin = genericMapValues
 		}
-		refused = vm.wrongForMade(to, view, value)
+		if _, view, ok := mapTypeArgs(collectionViewType(receiver)); ok && !strings.EqualFold(valueType, view) {
+			out = seenAs("List<"+view+">", out)
+		}
 	}
-	if !refused {
-		return nil
-	}
-	return newExceptionError("System.TypeException", fmt.Sprintf("Collection store exception putting all %s into %s", vm.madeTypeName(from), vm.typeDisplayName(typeExceptionAnyName(made))))
+	return out
 }
 
 // textListSeenAsIDs reports a List<String> that a cast shows as a List<Id>. Its
-// texts are not checked.
+// texts are checked when read as Ids.
 //
 // NATIVE internal/apextest/testdata/conformance/one_collection_many_holders/org.tsv HolListNoIdAsIdT.run istest 45.0, 50.0, 62.0, 67.0, 68.0
 func (vm *VM) textListSeenAsIDs(typeName string, value Value) bool {

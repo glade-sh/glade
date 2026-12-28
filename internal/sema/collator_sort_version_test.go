@@ -2,26 +2,23 @@ package sema
 
 import "testing"
 
-// Versions without a captured Collator sort retain the existing source gate.
-func TestCollatorSortKeepsBaselineAcrossVersions(t *testing.T) {
-	for _, api := range []string{"57.0", "60.0", "67.0"} {
-		result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
-			"Probe.cls": `@IsTest private class Probe { @IsTest static void run() { List<String> values = new List<String>{'b', 'a'}; values.sort(Collator.getInstance()); } }`,
-		}, api)
-		if !result.HasErrors() {
-			t.Fatalf("API %s unexpectedly accepted Collator", api)
-		}
-	}
-}
-
-func TestCollatorSortUncapturedSavedCallsKeepBaseline(t *testing.T) {
-	for _, source := range []string{
-		`public class Probe { public static void run() { List<String> values = new List<String>{'b', 'a'}; values.sort(Collator.getInstance()); } }`,
-		`@IsTest private class Probe { @IsTest static void run() { List<Object> values = new List<Object>{'b', 'a'}; values.sort(Collator.getInstance()); } }`,
-	} {
-		result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "58.0")
-		if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA023") {
-			t.Fatalf("uncaptured call lost its source gate: %v", result.Diagnostics)
+// The documented comparator also sorts strings in a helper. Keep the earlier
+// source diagnostic and reject an Object list even when it contains strings.
+// NATIVE internal/apextest/testdata/conformance/collator_uuid_versions/org.tsv:2-3 istest 58,59
+func TestCollatorSortAcrossVersions(t *testing.T) {
+	const test = `@IsTest private class Probe { @IsTest static void run() { List<String> values = new List<String>{'b', 'a'}; values.sort(Collator.getInstance()); } }`
+	const ordinary = `public class Probe { public static void run() { List<String> values = new List<String>{'b', 'a'}; values.sort(Collator.getInstance()); } }`
+	const objects = `@IsTest private class Probe { @IsTest static void run() { List<Object> values = new List<Object>{'b', 'a'}; values.sort(Collator.getInstance()); } }`
+	for _, api := range []string{"57.0", "58.0", "59.0", "60.0", "67.0", "68.0"} {
+		for _, source := range []string{test, ordinary, objects} {
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, api)
+			if api == "57.0" || source == objects {
+				if !result.HasErrors() || !hasDiagnosticCode(result.Diagnostics, "GLADESEMA023") {
+					t.Errorf("API %s: missing sort diagnostic for %s: %v", api, source, result.Diagnostics)
+				}
+			} else if result.HasErrors() {
+				t.Errorf("API %s: string sort rejected for %s: %v", api, source, result.Diagnostics)
+			}
 		}
 	}
 }

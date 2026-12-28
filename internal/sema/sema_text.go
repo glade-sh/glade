@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	apexparser "github.com/glade-sh/apex-parser"
 	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
@@ -385,21 +386,9 @@ func semaBodyFromRange(source string, bodyRange *diagnostic.Range) (string, int,
 	return source[start+1 : end-1], start + 1, true
 }
 func skipSemaString(source string, start int) int {
-	for i := start + 1; i < len(source); i++ {
-		if source[i] == '\\' && i+1 < len(source) {
-			i++
-			continue
-		}
-		if source[i] == '\'' {
-			if i+1 < len(source) && source[i+1] == '\'' {
-				i++
-				continue
-			}
-			return i
-		}
-	}
-	return len(source) - 1
+	return apexparser.StringLiteralEnd(source, start) - 1
 }
+
 func skipSemaComment(source string, start int) (int, bool) {
 	if start+1 >= len(source) || source[start] != '/' {
 		return start, false

@@ -17,31 +17,97 @@ func (e *Engine) ApplyPlatformEventFlows(records []storage.Record) error {
 	// Each delivery group runs on its own engine. Keep the identities this one
 	// issued, or the next group reissues them (native PE08G has two groups).
 	defer func() { e.Org.IDSequences = maxSequences(e.Org.IDSequences, e.IDs.Sequences) }()
-	for _, payload := range records {
-		objectName, ok := storage.ResolveObjectName(*e.Org, payload.Object)
+	for len(records) > 0 {
+		objectName, ok := storage.ResolveObjectName(*e.Org, records[0].Object)
 		if !ok {
+			records = records[1:]
 			continue
 		}
-		behavior := e.Org.Objects[objectName].Definition.Metadata["publishBehavior"]
+		n := 1
+		for n < len(records) && strings.EqualFold(records[n].Object, records[0].Object) {
+			n++
+		}
+		delivery := records[:n]
+		records = records[n:]
+		definition := e.Org.Objects[objectName].Definition
+		behavior := definition.Metadata["publishBehavior"]
 		if !strings.EqualFold(behavior, "PublishAfterCommit") && !strings.EqualFold(behavior, "PublishImmediately") {
 			continue
 		}
-		record := payload.Clone()
-		record.Object = objectName
-		if err := e.applyPlatformEventFlowEffects(objectName, &record); err != nil {
-			return err
+		// Finish each subscriber's writes before the next one looks up records.
+		for _, rule := range sortedFlowRules(definition.FlowRules) {
+			if !rule.Active || !strings.EqualFold(strings.TrimSpace(rule.TriggerType), "PlatformEvent") {
+				continue
+			}
+			if err := e.applyPlatformEventFlowEffects(objectName, definition, rule, delivery); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
 }
 
-func (e *Engine) applyPlatformEventFlowEffects(objectName string, record *storage.Record) error {
-	definition := e.Org.Objects[objectName].Definition
-	for _, rule := range sortedFlowRules(definition.FlowRules) {
-		if !rule.Active || !strings.EqualFold(strings.TrimSpace(rule.TriggerType), "PlatformEvent") {
-			continue
+// A delivery can share terminal writes that have no consumer or fault
+// connector. Earlier saves, actions and fault branches need the interview's
+// own rollback point. Collections keep their atomicity and chunk boundaries.
+func flowEventTerminalSave(steps []storage.FlowStep, targets map[string][]storage.FlowStep, templates map[string]string) bool {
+	save := ""
+	safe := flowStepsSatisfy(steps, targets, func(step storage.FlowStep, root bool) bool {
+		if !root || len(step.FaultBranch) != 0 || step.FaultTarget != "" {
+			return false
 		}
-		matches, modeled := e.evaluateFlowRule(rule, *record, definition)
+		if save != "" {
+			return save != "recordCreate" && flowFrameOnlyAssignment(step, templates)
+		}
+		switch step.Kind {
+		case "assignment", "recordLookup":
+		case "recordCreate", "recordUpdate", "recordDelete":
+			save = step.Kind
+		default:
+			return false
+		}
+		return true
+	})
+	return safe && save != ""
+}
+
+func (e *Engine) applyPlatformEventFlowEffects(objectName string, definition storage.ObjectDefinition, rule storage.FlowRule, delivery []storage.Record) error {
+	for len(delivery) > 0 {
+		batch, err := e.prepareEventFlowAction(objectName, definition, rule, delivery)
+		if err != nil {
+			return err
+		}
+		if err := e.runEventFlowPass(objectName, definition, rule, delivery, &batch); err != nil {
+			return err
+		}
+		if batch.rollback == nil || len(batch.survivors) == len(batch.frames) {
+			return nil
+		}
+		// A later unhandled fault undoes the shared call too. Retry only
+		// the interviews that finished (flow_batch_faults firstFault, lastFault).
+		if err := batch.rollback(); err != nil {
+			return err
+		}
+		delivery = batch.survivors
+	}
+	return nil
+}
+
+type eventFlowActionBatch struct {
+	frames    map[int]*flowFrame
+	rollback  func() error
+	survivors []storage.Record
+}
+
+func (e *Engine) runEventFlowPass(objectName string, definition storage.ObjectDefinition, rule storage.FlowRule, delivery []storage.Record, batch *eventFlowActionBatch) error {
+	var cohort *flowSaveCohort
+	if len(delivery) > 1 && e.FlowDML != nil {
+		cohort = &flowSaveCohort{independent: true}
+	}
+	for i, payload := range delivery {
+		record := payload.Clone()
+		record.Object = objectName
+		matches, modeled := e.evaluateFlowRule(rule, record, definition)
 		e.traceAutomation("apex.flow.rule", map[string]any{
 			"flow": rule.Name, "object": objectName, "record": string(record.ID),
 			"matched": modeled && matches, "modeled": modeled,
@@ -51,7 +117,7 @@ func (e *Engine) applyPlatformEventFlowEffects(objectName string, record *storag
 		}
 		steps, updates, actions, lookups, creates := rule.Steps, rule.FieldUpdates, rule.Actions, rule.RecordLookups, rule.RecordCreates
 		if len(rule.Branches) > 0 {
-			branch, matched, branchErr := e.selectFlowBranch(rule, *record, definition)
+			branch, matched, branchErr := e.selectFlowBranch(rule, record, definition)
 			if branchErr != nil {
 				return branchErr
 			}
@@ -71,13 +137,93 @@ func (e *Engine) applyPlatformEventFlowEffects(objectName string, record *storag
 		// Event payloads are transient. Execute the ordinary side effects without
 		// writing the interview's $Record back into object storage.
 		if err := e.runPlatformEventInterview(rule.Name, func() error {
-			_, err := e.applyFlowEffects(rule.Name, objectName, record, definition, steps, updates, actions, lookups, creates, rule.TextTemplates, rule.Variables)
+			if cohort != nil && flowEventTerminalSave(steps, rule.StepTargets, rule.TextTemplates) {
+				host := e.FlowDML
+				defer func() { e.FlowDML = host }()
+				e.FlowDML = func(op string, rows []storage.Record, options Options) ([]Result, error) {
+					if len(rows) != 1 {
+						return host(op, rows, options)
+					}
+					cohort.add(op, rule.Name, record.ID, rows, false)
+					return nil, nil
+				}
+			}
+			if frame := batch.frames[i]; frame != nil {
+				_, err := e.applyFlowStepsWithFrame(rule.Name, objectName, &record, definition, steps, frame)
+				if err == nil && batch.rollback != nil {
+					batch.survivors = append(batch.survivors, payload)
+				}
+				return err
+			}
+			_, err := e.applyFlowEffects(rule.Name, objectName, &record, definition, steps, updates, actions, lookups, creates, rule.TextTemplates, rule.Variables)
 			return err
 		}); err != nil {
 			return err
 		}
 	}
+	if cohort != nil {
+		return cohort.save(e)
+	}
 	return nil
+}
+
+// prepareEventFlowAction calls the Apex action that starts an event flow once
+// for the interviews of a delivery, as for a record save (NATIVE
+// flow-event-statics/org.tsv apexPair istest 50.0 62.0 67.0 68.0).
+// NATIVE flow_batch_faults/org.tsv:2-5 istest 50.0 62.0 67.0 68.0.
+// A thrown action leaves its fault in every frame. Only a successful
+// action can have shared writes to undo after a later step fails.
+func (e *Engine) prepareEventFlowAction(objectName string, definition storage.ObjectDefinition, rule storage.FlowRule, delivery []storage.Record) (eventFlowActionBatch, error) {
+	if len(delivery) < 2 || len(delivery) > FlowSaveBatchSize || len(rule.Branches) != 0 ||
+		e.FlowActionBatchInvoker == nil || e.BeginPlatformEventInterview == nil ||
+		!flowTriggeredStepsSafe(rule, rule.Steps, "platform-event") {
+		return eventFlowActionBatch{}, nil
+	}
+	action, supported := flowActionBatchEntry(rule)
+	if !supported {
+		return eventFlowActionBatch{}, nil
+	}
+	frames := make(map[int]*flowFrame)
+	requests := make([]FlowActionRequest, 0, len(delivery))
+	for i, payload := range delivery {
+		record := payload.Clone()
+		record.Object = objectName
+		if matches, modeled := e.evaluateFlowRule(rule, record, definition); !modeled || !matches {
+			continue
+		}
+		frame := e.newFlowStepFrame(rule.Name, &record, definition, rule.Steps, rule.TextTemplates, rule.Variables)
+		prepared := &flowPreparedAction{name: flowFrameKey(action.Name)}
+		frame.preparedAction = prepared
+		context := e.flowActionContextFromFrame(frame)
+		context.Output = func(value storage.Value) {
+			prepared.output, prepared.hasOutput = value.Clone(), true
+		}
+		if len(action.Outputs) > 0 {
+			context.OutputFields = func(fields map[string]storage.Value) { prepared.fields = fields }
+		}
+		frames[i] = frame
+		requests = append(requests, FlowActionRequest{Record: record.Clone(), Context: context})
+	}
+	if len(requests) < 2 {
+		return eventFlowActionBatch{}, nil
+	}
+	rollback := e.BeginPlatformEventInterview()
+	if rollback == nil {
+		return eventFlowActionBatch{}, nil
+	}
+	previous := e.platformEventInterview
+	e.platformEventInterview = true
+	defer func() { e.platformEventInterview = previous }()
+	if err := e.shareIDSequences(func() error { return e.FlowActionBatchInvoker(action, requests) }); err != nil {
+		if rbErr := rollback(); rbErr != nil {
+			return eventFlowActionBatch{}, rbErr
+		}
+		rollback = nil
+		for _, frame := range frames {
+			frame.preparedAction.err = err
+		}
+	}
+	return eventFlowActionBatch{frames: frames, rollback: rollback}, nil
 }
 
 // runPlatformEventInterview runs one interview as its own transaction. Native
@@ -154,6 +300,11 @@ type flowElementFault struct {
 	// triggerException marks a Create Records element whose record's
 	// trigger threw.
 	triggerException bool
+	triggerAddError  bool
+	// shared marks a fault of one operation for all the interviews of a save:
+	// a partial save cannot retry the other rows.
+	shared       bool
+	participants []FlowActionRequest
 }
 
 func (f *flowElementFault) Error() string { return f.err.Error() }

@@ -1,0 +1,31 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T13:34:11Z, 2026-12-26T13:35:31Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components. Record IDs and error references are redacted.
+
+one
+started: 2026-12-26T13:34:11Z
+finished: 2026-12-26T13:37:08Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 7fe9c6ef564ee600
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+two
+started: 2026-12-26T13:35:31Z
+finished: 2026-12-26T13:38:26Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 7fe9c6ef564ee600
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+Account-like tracked source updates. Active workflow sets Fired, active Process Builder API 49 assigns Score from Stage, active after-save Flow API 62 creates a child marker containing source name and score. Each stage can be refused independently. One older update precedes the measured one. A third clean edit follows it. Field history is queried in the test transaction only. Static trace keeps discarded turns, including nested Flow writes. All controls use this same automation.
+ObserveFields assigned to the running user for custom fields. Summaries and formulas read only.

@@ -168,7 +168,11 @@ func TestLookupUserModeLoadedKeepsMergeBase(t *testing.T) {
 		"maintenanceAsUser67":    {"67.0", `pin(asUserList(new List<SObject>{ld('MaintenancePlan')}));`, "REQUIRED_FIELD_MISSING@0:StartDate,NextSuggestedMaintenanceDate,GenerationTimeframe", nil},
 		"capacityAsUser60":       {"60.0", `pin(asUserList(new List<SObject>{ld('WorkforceCapacity')}));`, "ok", nil},
 		"capacityUnitDbUser66":   {"66.0", `pin(dbUserList(new List<SObject>{ld('WorkforceCapacityUnit')}));`, "ok", nil},
-		"workloadAsUser68":       {"68.0", `pin(asUserOne(ld('Workload')));`, "ok", nil},
+		// Salesforce refuses an unfilled loaded Workload, so the merge base's "ok"
+		// is not kept. In system mode it names the missing inputs at 50.0 (and
+		// WorkloadSource at 68.0, which Glade does not). No row has user mode.
+		// NATIVE null_order_setup/org.tsv:7,1749 L2Matrix workload istest
+		"workloadAsUser68":       {"68.0", `pin(asUserOne(ld('Workload')));`, "REQUIRED_FIELD_MISSING@0:Name,StartDateTime,EndDateTime", nil},
 		"campaignMemberAsUser67": {"67.0", `pin(asUserList(rows('CampaignMember', 2, null, null)));`, "REQUIRED_FIELD_MISSING@0:CampaignId", nil},
 		"eventAsUser68":          {"68.0", `pin(asUserList(rows('Event', 2, 'Subject', 'x')));`, "ok", nil},
 		// Entry-keyed objects: the u1 rows start at 58.0 and use `insert as

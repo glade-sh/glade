@@ -6,17 +6,17 @@ import "fmt"
 // Read the current contents again after each call into Apex.
 type listCompare func(Value, Value) (int64, error)
 
-func sortIndexError(index, size int) error {
+func listCallbackIndexError(index, size int) error {
 	return &RuntimeError{Type: "System.UnexpectedException", Message: fmt.Sprintf("Index %d out of bounds for length %d", index, size)}
 }
 
 func (compare listCompare) at(list *Coll, i, j int) (int64, error) {
 	items := list.GetList()
 	if i >= len(items) {
-		return 0, sortIndexError(i, len(items))
+		return 0, listCallbackIndexError(i, len(items))
 	}
 	if j >= len(items) {
-		return 0, sortIndexError(j, len(items))
+		return 0, listCallbackIndexError(j, len(items))
 	}
 	return compare(items[i], items[j])
 }
@@ -36,7 +36,7 @@ func (compare listCompare) sort(src, dst *Coll, lo, hi int) error {
 				}
 				items := dst.GetList()
 				if j >= len(items) {
-					return sortIndexError(max(j-1, len(items)), len(items))
+					return listCallbackIndexError(max(j-1, len(items)), len(items))
 				}
 				items[j-1], items[j] = items[j], items[j-1]
 			}
@@ -74,10 +74,10 @@ func (compare listCompare) sort(src, dst *Coll, lo, hi int) error {
 		}
 		in, dest := src.GetList(), dst.GetList()
 		if from >= len(in) {
-			return sortIndexError(from, len(in))
+			return listCallbackIndexError(from, len(in))
 		}
 		if out >= len(dest) {
-			return sortIndexError(out, len(dest))
+			return listCallbackIndexError(out, len(dest))
 		}
 		dest[out] = in[from]
 	}

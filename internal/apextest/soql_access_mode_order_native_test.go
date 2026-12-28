@@ -82,7 +82,7 @@ func TestSOQLAccessModeOrderNativeConformance(t *testing.T) {
 	}
 }
 
-func accessModeOutcome(t *testing.T, index typesys.Index, code, api string) string {
+func accessModeOutcome(t *testing.T, index typesys.Index, code, api string, permissionSets ...string) string {
 	t.Helper()
 	for _, item := range sema.AnalyzeAnonymous(index, code, api).Diagnostics {
 		if item.Severity != diagnostic.Error {
@@ -95,6 +95,9 @@ func accessModeOutcome(t *testing.T, index typesys.Index, code, api string) stri
 	}
 	org := orgFromIndex(index)
 	org.APIVersion = api
+	if len(permissionSets) != 0 {
+		assignCapturedPermissionSets(t, &org, permissionSets...)
+	}
 	runtime := CompileProjectRuntimeForRequest(index)
 	runner := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
 	program, err := vm.CompileAnonymousWithOptions(code, vm.CompileOptions{APIVersion: api})

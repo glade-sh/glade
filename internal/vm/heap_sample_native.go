@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -25,8 +26,6 @@ const (
 	heapDescribeMapSlotSize = 4
 	heapFinallySlotSize     = 4
 	heapRunAsSlotSize       = 12
-	heapQueryLoopSlotSize   = 8
-	heapQueryLoopSize       = 64
 	heapRecordIDSize        = 18
 )
 
@@ -43,35 +42,60 @@ type heapDepartedValue struct {
 	bytes int
 }
 
+// The header of a project shell has no source. Resolve those shells before
+// executing the first statement. The class and its reader bit are published
+// together once, even when multiple test machines share the same shell.
+func (vm *VM) resolveHeapReaders() {
+	for _, shell := range vm.heapLazyReaders {
+		if vm.heapMaySample {
+			break
+		}
+		// Even a replaced shell keeps its registered methods (releaseReplacedLazy).
+		vm.heapMaySample = shell.builtClass().readsHeap
+	}
+	vm.heapLazyReaders = nil
+}
+
+func (vm *VM) noteHeapReader(source string) {
+	if !vm.heapMaySample {
+		vm.heapMaySample = hasHeapCall(source)
+	}
+}
+
 type heapSourceReads struct {
 	source string // keeps the text the map key points into
 	reads  bool
 }
 
 // readsHeap reports a frame whose values a sample can meet: its body calls
-// getHeapSize, or it is a test method and another method of its class does.
+// getHeapSize, or it is the test entry on a path to a reader.
 // Only such a frame pays for the values its finished blocks leave behind.
 func (vm *VM) readsHeap(source string) bool {
-	return vm.sourceReadsHeap(source) || vm.testClassReadsHeap()
+	return vm.heapMaySample && (vm.sourceReadsHeap(source) || vm.testClassReadsHeap())
 }
 
 func (vm *VM) testClassReadsHeap() bool {
 	entry := vm.testExecutionEntry
-	if entry == nil || entry.className == "" || len(vm.callStack) != entry.depth {
+	if !vm.heapMaySample || entry == nil || entry.className == "" || len(vm.callStack) != entry.depth {
 		return false
 	}
-	if vm.heapReaderClass != entry.className {
-		vm.heapReaderClass, vm.heapReaderClassReads = entry.className, false
-		if class, ok := vm.lookupClass(entry.className); ok {
-			for _, method := range class.Methods {
-				if method.IsStatic && vm.sourceReadsHeap(method.Program.Source) {
-					vm.heapReaderClassReads = true
-					break
-				}
-			}
+	return true
+}
+
+// A comment or quoted example in a relay must not change the lifetime
+// of its block locals. The current source is checked once per execution.
+func hasHeapCall(source string) bool {
+	if !containsFoldASCII(source, "getheapsize") {
+		return false
+	}
+	tokens, _ := lex(source)
+	for i, tok := range tokens {
+		if i >= 2 && i+1 < len(tokens) && tok.kind == tokenIdent && strings.EqualFold(tok.text, "getHeapSize") &&
+			tokens[i-1].text == "." && strings.EqualFold(tokens[i-2].text, "Limits") && tokens[i+1].text == "(" {
+			return true
 		}
 	}
-	return vm.heapReaderClassReads
+	return false
 }
 
 func (vm *VM) sourceReadsHeap(source string) bool {
@@ -81,7 +105,7 @@ func (vm *VM) sourceReadsHeap(source string) bool {
 	}
 	entry, ok := vm.heapReaders[key]
 	if !ok {
-		entry = heapSourceReads{source, strings.Contains(strings.ToLower(source), "getheapsize")}
+		entry = heapSourceReads{source, hasHeapCall(source)}
 		if vm.heapReaders == nil {
 			vm.heapReaders = make(map[heapStringKey]heapSourceReads)
 		}
@@ -95,7 +119,7 @@ func (vm *VM) sourceReadsHeap(source string) bool {
 // cover: a saved test's transaction and an Execute Anonymous request, with the
 // classes either calls.
 func (vm *VM) samplesNativeValues() bool {
-	return vm.inSavedCallback() || vm.tracksSavedTestHeapOperands() ||
+	return vm.heapLoops.trigger != nil || vm.inSavedCallback() || vm.tracksSavedTestHeapOperands() ||
 		vm.samplesAnonymousHeap()
 }
 
@@ -108,7 +132,7 @@ func (vm *VM) samplesAnonymousHeap() bool {
 // keepsDepartedLocals reports a frame of a saved test, or of an Execute Anonymous
 // request, that can sample the heap after a block ended.
 func (vm *VM) keepsDepartedLocals(source string) bool {
-	return vm.limitCaps.nativeDefaults && vm.samplesOwnFrame(source)
+	return vm.heapMaySample && vm.limitCaps.nativeDefaults && vm.samplesOwnFrame(source)
 }
 
 func (vm *VM) samplesOwnFrame(source string) bool {
@@ -117,11 +141,32 @@ func (vm *VM) samplesOwnFrame(source string) bool {
 		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion)
 }
 
+// NATIVE heap_sample_values/org.tsv:763-764,775-776 and
+// heap_anonymous_classes/org.tsv:152-156,177-181. A static relay
+// keeps the text of a completed branch for a later nested sample.
+func (vm *VM) keepsRelayText() bool {
+	if vm.limits.heapSampleCount == 0 || !vm.limitCaps.nativeDefaults || !vm.currentMethod.IsStatic ||
+		vm.currentTrigger || vm.currentAsyncKind != "" || vm.heapLoops.trigger != nil || vm.heapLoops.depth != 0 {
+		return false
+	}
+	entry := vm.testExecutionEntry
+	return entry != nil && entry.heapClass != "" && len(vm.callStack) > entry.depth && vm.tracksSavedTestHeapOperands() ||
+		vm.samplesAnonymousHeap() && !vm.inTopLevelAnonymousSource()
+}
+
 // suspendedHeapFrames returns the locals of the frames below the running one, the
 // direct caller last, back to the test method or the anonymous source.
 //
 // NATIVE suspended frames internal/apextest/testdata/conformance/heap_anonymous_classes/org.tsv:137-181 anonymous 50.0,62.0,66.0-68.0
 func (vm *VM) suspendedHeapFrames() []map[string]Value {
+	if h := vm.heapLoops.trigger; h != nil {
+		// The trigger has its own stack of locals. Walk its live frames
+		// with the same visitor as the handler arguments and statics.
+		if len(vm.scopeStack) <= h.scope {
+			return nil
+		}
+		return vm.suspendedScopes()[h.scope:]
+	}
 	if vm.samplesAnonymousHeap() {
 		return vm.suspendedScopes()
 	}
@@ -151,7 +196,7 @@ func (vm *VM) suspendedHeapSize(caller map[string]Value, seen *heapVisitSet) int
 // keepDeparted holds a value until its frame returns or its site runs again.
 func (vm *VM) keepDeparted(pos int, name string, value Value, bytes int) {
 	vm.dropDeparted(pos, name)
-	vm.heapLoops.departed = append(vm.heapLoops.departed, heapDepartedValue{heapDepartedSite{pos, name}, value, bytes})
+	vm.heapLoops.departed = append(vm.heapLoops.departed, heapDepartedValue{site: heapDepartedSite{pos, name}, value: value, bytes: bytes})
 }
 
 // dropDeparted ends the kept value of a declaration that runs again.
@@ -170,8 +215,18 @@ func (vm *VM) dropDeparted(pos int, name string) {
 // its locals. It follows the live roots, so an alias of theirs is free, and it
 // meets the newest view of a collection first.
 func (vm *VM) departedHeapSize(caller bool, seen *heapVisitSet) int {
+	// Discovery can retain an entry's locals for a different class. None
+	// of those roots or pending expressions belong to a limit checkpoint.
+	if seen.enforcing {
+		return 0
+	}
 	total := 0
-	if entry := vm.testExecutionEntry; entry != nil && len(vm.callStack) == entry.depth {
+	// NATIVE heap_check_timing/org.tsv:89,183,277,371. The append adds
+	// 500000 bytes and a slot, but the pending label shrinks by two.
+	// The same operand stays in an anonymous caller while a helper runs
+	// (heap_anonymous_classes/org.tsv:132-136). A trigger drops that
+	// caller (trigger_heap_calls_writes/org.tsv:690-697).
+	if vm.samplesPendingHeap() {
 		total += keptHeapSize(vm.heapPending, seen)
 	}
 	total += keptHeapSize(vm.heapLoops.departed, seen)
@@ -189,20 +244,29 @@ func keptHeapSize(values []heapDepartedValue, seen *heapVisitSet) int {
 	return total
 }
 
-func (vm *VM) hasDepartedHeap(caller bool) bool {
-	return len(vm.heapPending) != 0 || len(vm.heapLoops.departed) != 0 || caller && len(vm.heapLoops.caller) != 0
+func (vm *VM) samplesPendingHeap() bool {
+	entry := vm.testExecutionEntry
+	return entry != nil && len(vm.callStack) == entry.depth || vm.samplesAnonymousHeap()
 }
 
-// heapDescribeRead is a Boolean member a held describe result has answered.
+func (vm *VM) hasDepartedHeap(caller bool) bool {
+	return len(vm.heapPending) != 0 && vm.samplesPendingHeap() || len(vm.heapLoops.departed) != 0 || caller && len(vm.heapLoops.caller) != 0
+}
+
+// heapDescribeRead is a member a held describe result has answered.
 type heapDescribeRead struct {
 	previous *heapDescribeRead
 	ref      uint64
 	member   string
 	size     int
+	list     Value
 	text     string // kept by the result, and shared with a String made from it
 }
 
 func (vm *VM) rememberHeapDescribeRead(callee string, answer Value) {
+	if !vm.heapMaySample {
+		return
+	}
 	root, member, ok := strings.Cut(callee, ".")
 	if !ok || strings.Contains(member, ".") || !vm.readsHeap(vm.currentSource) {
 		return
@@ -219,6 +283,14 @@ func (vm *VM) rememberHeapDescribeRead(callee string, answer Value) {
 		size = heapDescribeMemberSize
 	case object && (member == "getname" || member == "getlabelplural"):
 		size, text = heapSlotSize, answer.Text
+	// NATIVE heap_sample_values/org.tsv:219-220,286-293. The result
+	// already owns these texts. A local holding the returned text
+	// shares that payload. A discarded answer leaves a separate copy.
+	case object && (member == "getlabel" || member == "getkeyprefix") && answer.Kind == ValueString &&
+		answer.Text != "" && vm.samplesSavedTestOperandSizes() && vm.inHeapSampleEntry():
+		size, text = heapSlotSize, answer.Text
+	case object && member == "getrecordtypeinfos" && answer.Kind == ValueList && vm.samplesSavedObjects():
+		size = heapSlotSize
 	case object && member == "getsobjecttype":
 		size = heapSlotSize
 	default:
@@ -229,7 +301,11 @@ func (vm *VM) rememberHeapDescribeRead(callee string, answer Value) {
 			return
 		}
 	}
-	vm.limits.heapDescribeReads = &heapDescribeRead{vm.limits.heapDescribeReads, describe.Ref, member, size, text}
+	read := &heapDescribeRead{previous: vm.limits.heapDescribeReads, ref: describe.Ref, member: member, size: size, text: text}
+	if member == "getrecordtypeinfos" {
+		read.list = answer
+	}
+	vm.limits.heapDescribeReads = read
 }
 
 // nativeDescribeSize prices a describe value. Object and field tokens are not
@@ -247,8 +323,15 @@ func nativeDescribeSize(value Value, seen *heapVisitSet) (int, bool) {
 		for read := seen.describeReads; read != nil; read = read.previous {
 			if read.ref == value.Ref {
 				total += read.size
-				if read.text != "" && !seen.countedString(read.text) {
-					total += len(read.text)
+				if read.list.Kind == ValueList {
+					total += approxValueSizeSeen(read.list, seen)
+				}
+				if read.text != "" {
+					if !seen.countedString(read.text) {
+						total += len(read.text)
+					} else if read.member == "getlabel" || read.member == "getkeyprefix" {
+						total -= len(read.text)
+					}
 				}
 			}
 		}
@@ -263,7 +346,19 @@ func nativeDescribeSize(value Value, seen *heapVisitSet) (int, bool) {
 		return heapSObjectDescribeSize + text("label") + text("labelPlural") + text("keyPrefix") +
 			text("associateEntityType") + text("associateParentEntity") + text("implementsInterfaces") + reads(), true
 	case "Schema.DescribeFieldResult":
-		return heapFieldDescribeSize + text("name") + text("label") + optional("relationshipName") + optional("compoundFieldName") + reads(), true
+		base := heapFieldDescribeSize
+		owner, name := value.Fields["sObjectType"].Fields["object"].Text, value.Fields["name"].Text
+		if seen.savedEntry && seen.trigger == nil && owner != "" && name != "" {
+			key := [2]string{owner, name}
+			if seen.describedFields == nil {
+				seen.describedFields = make(map[[2]string]bool)
+			}
+			if seen.describedFields[key] {
+				base = heapPrices[value.Type].held
+			}
+			seen.describedFields[key] = true
+		}
+		return base + text("name") + text("label") + optional("relationshipName") + optional("compoundFieldName") + reads(), true
 	case "Schema.PicklistEntry":
 		return heapHandleSize + text("label") + text("value"), true
 	}
@@ -284,8 +379,12 @@ type heapParentKey struct {
 // rememberHeapQueryRow records what a sample needs to know about a query row:
 // the query it came from, whose rows share their parents, and the lookups the
 // query followed whose fields the row does not show.
-func (vm *VM) rememberHeapQueryRow(value *Value, record storage.Record, query soql.Query) {
-	if !vm.readsHeap(vm.currentSource) || value.Type == "AggregateResult" {
+func (vm *VM) rememberHeapQueryRow(value *Value, record storage.Record, query soql.Query, route heapQueryRoute, parents [][]string) {
+	if route.dynamic() && !measuredLoopPage(query, route) && (len(parents) == 0 || route == heapPlainParent && vm.currentMethod.APIVersion != "50.0" || vm.currentMethod.APIVersion == "66.0" || !measuredParentProjection(query, parents)) {
+		route = 0
+	}
+	reads := vm.readsHeap(vm.currentSource)
+	if value.Type == "AggregateResult" || !reads && !route.dynamic() {
 		return
 	}
 	bytes := 0
@@ -313,9 +412,6 @@ func (vm *VM) rememberHeapQueryRow(value *Value, record storage.Record, query so
 			bytes += heapSlotSize + len(lookup) + heapRecordIDSize
 		}
 	}
-	for _, field := range query.Fields {
-		follow(field)
-	}
 	var where func(*soql.Condition)
 	where = func(c *soql.Condition) {
 		if c == nil {
@@ -329,12 +425,29 @@ func (vm *VM) rememberHeapQueryRow(value *Value, record storage.Record, query so
 			where(&c.Or[i])
 		}
 	}
-	where(query.Where)
+	// A helper that only returns the rows needs the projection identities
+	// for its caller, without changing its existing hidden lookup charges.
+	if reads {
+		for _, field := range query.Fields {
+			follow(field)
+		}
+		where(query.Where)
+	}
 	projection := soqlProjectionMetadata{}
 	if value.soqlProjection != nil {
 		projection = *value.soqlProjection
 	}
 	projection.heapQuery, projection.heapLookupBytes = vm.heapQuerySequence, bytes
+	projection.heapRoute = route
+	projection.heapLoopPage = route != 0 && measuredLoopPage(query, route)
+	if route.dynamic() {
+		projection.rememberParentPaths(*value, parents)
+		if !reads && projection.heapParentRef == 0 {
+			return
+		}
+	} else if route == heapInlineQuery {
+		projection.rememberInlineProjection(*value, query)
+	}
 	value.soqlProjection = &projection
 }
 
@@ -360,7 +473,7 @@ func nativeRecordSize(record Value, seen *heapVisitSet) int {
 // keepHeapQueryLoop holds what a finished SOQL for loop leaves in its frame, and
 // what the transaction's first one leaves on the heap.
 func (vm *VM) keepHeapQueryLoop(pos int) {
-	vm.keepDeparted(pos, "query", Null, heapQueryLoopSlotSize)
+	vm.keepDeparted(pos, "query", Null, heapPrices["SOQL.loop"].held)
 	vm.limits.heapQueryLoopUsed = true
 }
 
@@ -398,7 +511,7 @@ func (s *heapVisitSet) queriedParentVisited(parent Value) bool {
 // has not started, priced only when the rest of the call samples the heap.
 func (vm *VM) holdHeapOperand(value Value, bytes int) {
 	entry := vm.testExecutionEntry
-	if entry != nil && len(vm.callStack) == entry.depth && (heapScalarKind(value.Kind) || bytes != 0) && vm.samplesOwnFrame(vm.currentSource) {
+	if vm.heapMaySample && entry != nil && len(vm.callStack) == entry.depth && (heapScalarKind(value.Kind) || bytes != 0) && vm.samplesOwnFrame(vm.currentSource) {
 		vm.heapPending = append(vm.heapPending, heapDepartedValue{value: value, bytes: bytes})
 	}
 }
@@ -492,10 +605,9 @@ func (s *heapVisitSet) orderFree(first int) bool {
 	return true
 }
 
-// drain prices the queued values level by level. A record reads the texts that
-// were counted before it, so a list declared after the record pays for a text
-// that a list declared before it would share.
-func (s *heapVisitSet) drain() int {
+// drainQueue prices the queued values level by level. A record reads the
+// texts counted before it. Map literal operands follow the ordinary roots.
+func (s *heapVisitSet) drainQueue() int {
 	total := 0
 	for i := 0; i < len(s.queue); i++ {
 		next := s.queue[i]
@@ -508,9 +620,29 @@ func (s *heapVisitSet) drain() int {
 	return total
 }
 
+// Resolve retention only after every root and its children had a chance
+// to reach the list. A local alias can precede a static or nested list.
+func (s *heapVisitSet) drain() int {
+	total := s.drainQueue()
+	for i := 0; i < len(s.deferredRows); i++ {
+		record := s.deferredRows[i]
+		origin := triggerRowList(record)
+		if s.hasRef(origin, heapListBit) || s.accounted(heapPart{kind: ValueList, ref: origin}) {
+			continue
+		}
+		total += sampledRecordFields(record, s, false, true) + s.drainQueue()
+	}
+	clear(s.deferredRows)
+	s.deferredRows = s.deferredRows[:0]
+	return total + s.queryNameAdjustment()
+}
+
 // countedString reports a text that was counted, without counting it.
 func (s *heapVisitSet) countedString(text string) bool {
-	if s.account != nil && s.account.nodes[heapPart{data: unsafe.StringData(text), size: len(text)}] != nil {
+	if s.recordAccount != nil && text != "" {
+		s.recordAccount.noteRecordText(text)
+	}
+	if s.accounted(heapPart{data: unsafe.StringData(text), size: len(text)}) {
 		return true
 	}
 	key := heapStringKeyOf(text)
@@ -524,20 +656,81 @@ func (s *heapVisitSet) countedString(text string) bool {
 // mapKeySize prices a map key. A native sample counts a String key's text once,
 // however many maps hold it.
 func (s *heapVisitSet) mapKeySize(owner Value, key string) int {
-	if s != nil && s.nativeValues {
-		if k, ok := owner.Coll.GetMapKeys()[key]; ok && k.Kind == ValueString && k.Text != "" && s.visitString(k.Text) {
-			return 0
-		}
+	k := owner.Coll.GetMapKeys()[key]
+	if heapObjectKey(k) {
+		size := approxValueSizeSeen(k, s)
+		s.nameQueued(key)
+		return size
+	}
+	if s != nil && s.nativeValues && k.Kind == ValueString && k.Text != "" && s.visitText(k) {
+		return 0
 	}
 	return heapMapKeySize(key)
+}
+
+// These constructors have controls only in saved entry methods before
+// API 67. Do not charge the VM's default storage as Apex data. Keep the
+// ordinary visitor for every populated or project-defined object.
+// NATIVE async_callback_heap/org.tsv:899,915,927-929,999.
+func emptyServiceBytes(v Value) (int, bool) {
+	f := v.Fields
+	switch v.Type {
+	case "Http":
+		return 0, len(f) == 0
+	case "Dom.Document":
+		return 0, len(f) == 1 && f["root"].Kind == ValueNull
+	case "HttpRequest", "HttpResponse":
+		headers := f["headers"]
+		if !v.platformHTTPDTO || headers.Kind != ValueMap || len(headers.Coll.GetMap()) != 0 || f["body"].Kind != ValueNull {
+			return 0, false
+		}
+		if v.Type == "HttpResponse" {
+			return heapHandleSize, len(f) == 4 && f["status"].Kind == ValueNull && f["statusCode"].Kind == ValueInt && f["statusCode"].Int == 0
+		}
+		return 0, len(f) == 6 && f["endpoint"].Kind == ValueNull && f["method"].Kind == ValueNull &&
+			f["compressed"].Kind == ValueBool && !f["compressed"].Bool && f["timeout"].Int == defaultHttpTimeoutMillis
+	case "XmlStreamWriter":
+		stack, scopes := f["stack"], f["namespaceStack"]
+		return 0, len(f) == 7 && stack.Kind == ValueList && len(stack.Coll.GetList()) == 0 &&
+			scopes.Kind == ValueList && len(scopes.Coll.GetList()) == 0 && f["xml"].Text == "" &&
+			f["defaultNamespace"].Text == "" && !f["openStart"].Bool && !f["emptyStart"].Bool && !f["closed"].Bool
+	}
+	return 0, false
+}
+
+func (vm *VM) samplesAccessLevelConstants() bool {
+	entry := vm.testExecutionEntry
+	return entry != nil && entry.heapClass != "" && vm.tracksSavedTestHeapOperands() &&
+		heapFrameCost(vm.currentMethod.APIVersion) == 0
 }
 
 // sampleNativeValues prices what seen meets as native readings do, where they
 // cover the sampling frame.
 func (vm *VM) sampleNativeValues(seen *heapVisitSet) {
+	seen.enforcing = vm.heapEnforcing
 	if vm.samplesNativeValues() {
-		seen.nativeValues, seen.describeReads, seen.describeSize = true, vm.limits.heapDescribeReads, vm.describeMapKeySize
+		seen.nativeValues, seen.describeSize = true, vm.describeMapKeySize
+		if !seen.enforcing {
+			seen.describeReads = vm.limits.heapDescribeReads
+		}
+		seen.savedEntry = !seen.enforcing && vm.inHeapSampleEntry() && vm.samplesSavedTestOperandSizes()
+		if seen.savedEntry {
+			seen.loads = vm.testExecutionEntry.heapLibraries
+			seen.savedIDs = vm.testExecutionEntry.heapSavedIDs
+			seen.emptyServices = vm.testExecutionEntry.heapClass != "" && heapFrameCost(vm.currentMethod.APIVersion) == 0
+		}
 		seen.sortAll = vm.heapReadAnew
+		seen.trigger = vm.heapLoops.trigger
+		// The two constants are in the library cost, including when
+		// a live local still points to one of them.
+		if !seen.enforcing && vm.samplesAccessLevelConstants() && vm.testExecutionEntry.heapLibraries["accesslevel"] {
+			for _, ref := range accessLevelConstantRefs {
+				seen.visitRef(ref, heapObjectBit)
+			}
+		}
+		if !seen.enforcing && seen.trigger == nil && vm.tracksSavedTestHeapOperands() {
+			seen.queryIDTexts = vm.testExecutionEntry.heapQueryIDTexts
+		}
 	}
 }
 
@@ -584,4 +777,79 @@ func (vm *VM) describeMapKeys(value Value) []Value {
 		keys = append(keys, mapStoredKey(value, key))
 	}
 	return keys
+}
+
+// The static root walk already sees folded literals before their class
+// starts. Restore the growth at first use if a reading preceded the load.
+// NATIVE trigger_heap_contexts/org.tsv:462-493,590-621: first list read
+// grows by 20 without a Boolean and 25 with one. heap_inside_trigger/
+// org.tsv:2-17,130-165: two folded Booleans add ten, even without DML and
+// for a class that starts before the trigger. trigger_heap_calls_writes has
+// the same ten in anonymous code.
+func (vm *VM) heapStaticInitializationBytes(class *Class) int {
+	if !vm.limitCaps.nativeDefaults || vm.limits.heapSampleCount == 0 || class.PlatformType || class.Dependency {
+		return 0
+	}
+	size := 0
+	for _, field := range class.StaticFields {
+		if field.Static && !field.Property && field.InitialValue.Kind == ValueBool &&
+			(strings.EqualFold(field.Type, "Boolean") || strings.EqualFold(field.Type, "System.Boolean")) &&
+			!methodHasModifier(field.Modifiers, "final") {
+			size += heapBooleanSize
+		}
+	}
+	return size
+}
+
+// NATIVE async_callback_heap/sources-12q.txt:35. Only an eager Integer
+// overwritten directly by its class initializer is dormant. Build this
+// index on the first reading, separately from the shared statement roots.
+func (vm *VM) dormantIntegerBytes() map[string]int {
+	if vm.heapFoldedIntegers != nil {
+		return vm.heapFoldedIntegers
+	}
+	result := make(map[string]int)
+	for name, c := range vm.Classes {
+		if overlay, ok := vm.classValueOverlay[name]; ok {
+			c = overlay
+		}
+		if c.lazy != nil || c.PlatformType || c.Dependency || len(c.StaticInitializers) == 0 {
+			continue
+		}
+		owner := c.runtimeName()
+		if owner == "" {
+			owner = name
+		}
+		if _, ok := result[owner]; ok {
+			continue
+		}
+		for _, f := range c.StaticFields {
+			if !f.Static || f.Property || f.InitializerLine != 0 || f.InitialValue.Kind != ValueInt || !strings.EqualFold(f.Type, "Integer") || methodHasModifier(f.Modifiers, "final") {
+				continue
+			}
+			if directlyOverwritesInteger(c, f.Name) {
+				result[owner] += heapIntegerSize
+			}
+		}
+	}
+	vm.heapFoldedIntegers = result
+	return result
+}
+
+func directlyOverwritesInteger(c Class, name string) bool {
+	for _, block := range c.StaticInitializers {
+		for _, stmt := range block.Program.Instructions {
+			if stmt.Op == ir.OpDeclare && strings.EqualFold(stmt.Name, name) {
+				break
+			}
+			if stmt.Op != ir.OpAssign || stmt.Expr.Kind != ir.ExprLiteral || !strings.EqualFold(stmt.Name, name) {
+				continue
+			}
+			v, err := parseLiteral(stmt.Expr.Value)
+			if err == nil && v.Kind == ValueInt && !isLongIntValue(v) {
+				return true
+			}
+		}
+	}
+	return false
 }

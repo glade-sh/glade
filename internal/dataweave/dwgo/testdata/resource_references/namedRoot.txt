@@ -1,0 +1,5 @@
+%dw 2.0
+import sqrt from dw::util::Math
+output application/json
+---
+sqrt(2)

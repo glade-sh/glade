@@ -1,6 +1,9 @@
 const apiBase = "/services/data/v65.0/glade/db-manager";
 const root = document.getElementById("app");
 
+// Keep the generation of the page even when a lookup finishes later.
+const generation = root.dataset.generation;
+
 const state = {
   objects: [],
   selectedObject: "",
@@ -201,8 +204,8 @@ function picklistValues(field) {
 
 async function json(url, options = {}) {
   const response = await fetch(url, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-    ...options
+    ...options,
+    headers: { "Content-Type": "application/json", ...options.headers, "X-Glade-DB-Generation": generation }
   });
   const text = await response.text();
   const data = text ? JSON.parse(text) : {};
@@ -627,9 +630,21 @@ function renderFieldRow(field, record) {
 
 function renderFieldControl(field, value, editable) {
   const name = getFieldName(field);
-  const control = editable ? getFieldControl(field) : "readonly";
+  let control = editable ? getFieldControl(field) : "readonly";
+  // Imported text can contain line breaks even without display metadata.
+  if (control === "text" && typeof value === "string" && /[\r\n\0]/.test(value)) {
+    control = "textarea";
+  }
   switch (control) {
   case "textarea":
+    if (typeof value?.base64 === "string") {
+      return `<span>File bytes (base64)</span><textarea data-field="${attr(name)}" data-encoding="base64" spellcheck="false">${escapeHTML(value.base64)}</textarea>`;
+    }
+    // HTML normalizes CR and NUL and drops a textarea's first newline.
+    if (typeof value === "string" && /[\r\0]|^\n/.test(value)) {
+      const text = value.replaceAll("\\", "\\\\").replaceAll("\r", "\\r").replaceAll("\0", "\\0").replace(/^\n/, "\\n");
+      return `<span>Text (escaped \\r, \\n, \\0 and \\\\)</span><textarea data-field="${attr(name)}" data-encoding="escaped" spellcheck="false">${escapeHTML(text)}</textarea>`;
+    }
     return `<textarea data-field="${attr(name)}">${escapeHTML(value)}</textarea>`;
   case "number":
     return `<input data-field="${attr(name)}" inputmode="decimal" value="${attr(value)}">`;
@@ -714,6 +729,13 @@ function fieldInputPayload(field, row) {
   }
   const element = row.querySelector("[data-field]");
   const value = element?.value ?? "";
+  if (element?.dataset.encoding === "base64" && value !== "") {
+    return { state: "value", value: { base64: value } };
+  }
+  if (element?.dataset.encoding === "escaped" && value !== "") {
+    const escapes = { r: "\r", n: "\n", 0: "\0", "\\": "\\" };
+    return { state: "value", value: value.replace(/\\([rn0\\])/g, (_, key) => escapes[key]) };
+  }
   return value === "" ? { state: "null" } : { state: "value", value };
 }
 
@@ -739,6 +761,9 @@ function formatCellValue(value) {
     return value.join("; ");
   }
   if (typeof value === "object") {
+    if (typeof value.base64 === "string") {
+      return "File bytes (base64)";
+    }
     return value.title || value.name || value.id || JSON.stringify(value);
   }
   if (typeof value === "boolean") {

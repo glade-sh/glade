@@ -51,6 +51,9 @@ func (e *Engine) evaluateFlowContextFormula(expression string, frame *flowFrame,
 		bound = append(bound, token)
 	}
 	resolve := func(reference string) (formulaValue, bool, bool) {
+		if value, handled, ok := frame.apexFormulaReference(reference); handled {
+			return value, true, ok
+		}
 		if date, ok := e.flowCurrentDate(reference, frame); ok {
 			return formulaStorageValue(date), true, true
 		}

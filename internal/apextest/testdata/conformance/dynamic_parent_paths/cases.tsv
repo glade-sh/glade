@@ -1,0 +1,4 @@
+id	route	file	api
+ParentPaths	istest	ParentPaths	50.0 62.0 67.0 68.0
+paths	anonymous	paths.apex	50.0 62.0 67.0 68.0
+binds	anonymous	binds.apex	62.0 67.0 68.0

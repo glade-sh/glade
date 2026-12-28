@@ -1,0 +1,12 @@
+Two fresh Developer scratch orgs per group, 2026-12-27 UTC. Anonymous
+Apex and DataWeaveResource versions match at 50.0, 62.0, 67.0 and 68.0.
+The first group covers YAML, DW, JSON, number spelling and CR-only NDJSON.
+The second covers Apex errors and mixed and paired line endings. Source
+and observation use JSON strings to preserve the original line endings.
+
+Each resource was deployed under the case name with the API major number
+appended. The caller passed an empty Map<String,Object> to
+DataWeave.Script.createScript(name).execute and recorded getValueAsString()
+or "!!" plus the caught exception type, a space and its message using
+System.assert(false, JSON.serialize(value)). Both runs agreed byte for
+byte in each group. Scratch org deletions verified.

@@ -121,3 +121,26 @@ func TestStatementTraceEventPayload(t *testing.T) {
 		}
 	}
 }
+
+// NATIVE internal/server/testdata/soap_debugonly_counters/org.tsv,
+// plain_outer40_trig_plain and read_trig_060.
+func TestCodeUnitAfterLongAnonymousLoop(t *testing.T) {
+	program, err := CompileAnonymous(`Integer i = 0; while (i < 11000) { i++; }`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	catalog := storage.NewOrgState()
+	machine.SetLogCodeUnitTracing(&catalog)
+	machine.SetTraceEnabled(true)
+	result, err := machine.Execute(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	finish := machine.beginLogCodeUnit(&result, "after loop", "", true)
+	finish()
+	events := result.Trace
+	if len(events) < 2 || events[len(events)-2].Name != "apex.log.code_unit_started" || events[len(events)-1].Name != "apex.log.code_unit_finished" {
+		t.Fatalf("missing final code unit after %d events", len(events))
+	}
+}

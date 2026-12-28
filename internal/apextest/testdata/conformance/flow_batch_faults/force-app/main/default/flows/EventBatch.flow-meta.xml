@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <interviewLabel>EventBatch</interviewLabel><label>EventBatch</label>
+    <processType>AutoLaunchedFlow</processType>
+    <actionCalls><name>Act</name><label>Act</label><locationX>0</locationX><locationY>0</locationY><actionName>EventMark</actionName><actionType>apex</actionType><connector><targetReference>After</targetReference></connector><faultConnector><targetReference>Recover</targetReference></faultConnector><flowTransactionModel>CurrentTransaction</flowTransactionModel><inputParameters><name>word</name><value><elementReference>$Record.Note__c</elementReference></value></inputParameters></actionCalls>
+    <recordCreates><name>After</name><label>After</label><locationX>0</locationX><locationY>0</locationY><inputAssignments><field>LastName</field><value><elementReference>$Record.Note__c</elementReference></value></inputAssignments><object>Contact</object></recordCreates>
+    <recordCreates><name>Recover</name><label>Recover</label><locationX>0</locationX><locationY>0</locationY><inputAssignments><field>Subject</field><value><stringValue>recover</stringValue></value></inputAssignments><object>Task</object></recordCreates>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Act</targetReference></connector><object>FwxApex__e</object><triggerType>PlatformEvent</triggerType></start>
+    <status>Active</status>
+</Flow>

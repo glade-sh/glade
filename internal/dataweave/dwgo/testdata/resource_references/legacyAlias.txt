@@ -1,0 +1,5 @@
+%dw 2.0
+import fromString as decode from dw::module::Mime
+output application/json
+---
+1

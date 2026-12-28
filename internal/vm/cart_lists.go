@@ -208,7 +208,7 @@ func (vm *VM) seedCartLists(cart *Value, cartID storage.ID) {
 		elements := make([]Value, 0, len(rows))
 		for _, record := range rows {
 			element := Object(elementType)
-			element.Fields["id"] = String(string(record.ID))
+			element.Fields["id"] = databaseResultIDValue(record.ID)
 			for name, value := range record.Fields {
 				element.Fields[strings.ToLower(name[:1])+name[1:]] = vmValueFromStorage(value)
 			}

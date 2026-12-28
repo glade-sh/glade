@@ -1,0 +1,1 @@
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>DxDates</fullName><columns>Due__c</columns><columns>NAME</columns><filterScope>Everything</filterScope><filters><field>Due__c</field><operation>lessThan</operation><value>TODAY</value></filters><label>DxDates</label></ListView>

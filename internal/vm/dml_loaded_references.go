@@ -12,6 +12,14 @@ type soqlProjectionMetadata struct {
 	// heapQuery numbers the query whose rows share their parents, and
 	// heapLookupBytes prices the lookups it followed that the row does not show.
 	heapQuery, heapLookupBytes int
+	heapRoute                  heapQueryRoute
+	heapParentRef              uint64
+	heapNameOwner              uint64
+	heapNameCount              int
+	heapLookupOnly             string
+	heapChildList              string
+	heapLoopPage               bool
+	heapSharedNames            int
 }
 
 // Only an unchanged SOQL view of a live, SetNull lookup contributes this input

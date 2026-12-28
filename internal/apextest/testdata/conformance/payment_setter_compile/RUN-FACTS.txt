@@ -1,0 +1,8 @@
+capture: payment_setter_compile (records55 round 2)
+source: advisor/ops/v2/capture.sh, synthetic cases, APIs 50.0 62.0 67.0 68.0 (some owner shapes 50.0 and 68.0)
+orgs: one fresh Developer scratch org with PaymentPlatform and OrderManagement, deleted and verified; the second org is below
+rows: 270
+notes: one anonymous compile per setter; rows that failed in transport were left out
+second org (second-org.tsv, 416 rows): 20261226, after ids, times, gack numbers and object hashes it gives the rows of org.tsv
+fetch failures, no answer: second org av-salenotification-setgatewayreferencenumber 62.0, av-salenotification-setgatewayresultcode 67.0; first org av-bankpaymentmethodresponse-setname 68.0, av-postauthorizationresponse-setcardpaymentmethodresponse 62.0
+second-org.tsv also keeps the pay-* and pays-* response text rows of the request

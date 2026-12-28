@@ -11,7 +11,7 @@ import (
 func TestCase349DecimalParentRelationshipMatching(t *testing.T) {
 	org := testDataOrg()
 	definition := storage.ObjectDefinition{APIName: "EqualityProbe__c", Fields: map[string]storage.Field{"Key__c": {APIName: "Key__c", Type: storage.FieldDecimal, ExternalID: true}}}
-	org.Objects["EqualityProbe__c"] = storage.ObjectState{Definition: definition, Records: map[storage.ID]storage.Record{}}
+	org.Objects["EqualityProbe__c"] = storage.NewObjectState(definition)
 	machine := New(nil)
 	machine.SetOrg(&org)
 	parent := Object("EqualityProbe__c")
@@ -27,8 +27,8 @@ func TestCase349DecimalParentRelationshipMatching(t *testing.T) {
 		t.Fatalf("matching pending key: id=%q err=%v", id, err)
 	}
 	object := org.Objects["EqualityProbe__c"]
-	object.Records[wrong.ID] = wrong
-	object.Records[right.ID] = right
+	object.PutRecord(wrong.ID, wrong)
+	object.PutRecord(right.ID, right)
 	org.Objects["EqualityProbe__c"] = object
 	id, err = machine.resolveParentRelationshipReferenceID(nil, parent)
 	if err != nil || id != right.ID {

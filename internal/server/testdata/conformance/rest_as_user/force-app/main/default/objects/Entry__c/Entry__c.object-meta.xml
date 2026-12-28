@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableSearch>true</enableSearch>
+    <label>Entry</label>
+    <nameField>
+        <label>Name</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>Entrys</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

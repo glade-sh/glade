@@ -72,7 +72,8 @@ type userModeAccessScan struct {
 // NATIVE GpnFld, GpnSeHier, GpnSeList, GpnSeMdt namespaced_profile_access/org.tsv
 // istest 50.0, 62.0, 67.0, 68.0
 func (vm *VM) deniedObjectMessage(written, objectName string) string {
-	if namespace := vm.OrgNamespace(); namespace != "" && strings.EqualFold(namespace+"__"+written, objectName) {
+	if namespace := vm.OrgNamespace(); namespace != "" && strings.EqualFold(namespace+"__"+written, objectName) ||
+		strings.EqualFold(written, objectName) && vm.projectPermissionsApply() {
 		objectName = written
 	}
 	return soql.MissingObjectMessage(objectName)
@@ -497,7 +498,7 @@ func (s *userModeAccessScan) pathListed(objectName, path string, kind int, liste
 				return
 			}
 			definition := s.vm.Org.Objects[target].Definition
-			name, known := storage.ResolveFieldName(definition, s.vm.soqlExecutionNamespace(), leaf)
+			name, known := s.vm.queryFieldName(definition, leaf)
 			if !known {
 				return
 			}
@@ -538,7 +539,7 @@ func (s *userModeAccessScan) fieldWritten(objectName, field, written string, kin
 		return
 	}
 	definition := s.vm.Org.Objects[objectName].Definition
-	name, known := storage.ResolveFieldName(definition, s.vm.soqlExecutionNamespace(), field)
+	name, known := s.vm.queryFieldName(definition, field)
 	if !known {
 		return
 	}
@@ -774,7 +775,7 @@ func (vm *VM) childRelationshipUnreadableLookup(parent, childObject, relationshi
 	}
 	for _, relation := range state.Definition.Relations {
 		if !relationshipTargetsObject(relation, parent) || relation.ChildRelationship == "" ||
-			!vmRelationshipNameMatches(vm.Org.Namespace, relation.ChildRelationship, relationship) {
+			!vmRelationshipNameMatches(vm.relationshipNamespace(relationship), relation.ChildRelationship, relationship) {
 			continue
 		}
 		return relation, isCustomSchemaName(relation.Field) && !vm.currentUserFieldPermission(childObject, relation.Field, "isAccessible")

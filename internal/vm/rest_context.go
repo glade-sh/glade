@@ -122,3 +122,25 @@ func (vm *VM) CallStatic(name string, args []Value) (_ Value, err error) {
 	}
 	return value, err
 }
+
+// BeginAction keeps the subscriber journal and async ledger alive across
+// all the calls made by one host request, including page getters.
+func (vm *VM) BeginAction() func(failed bool) (bool, error) {
+	leave := vm.enterAsyncLedgerHost()
+	point := vm.beginDMLRollbackPoint(true, false)
+	return func(failed bool) (bool, error) {
+		defer leave()
+		if !failed {
+			vm.finishDMLRollbackPoint(point)
+			return false, nil
+		}
+		journal := vm.isolationJournal
+		if journal.HasIndependentWrites() {
+			defer vm.applyMaxIDSequencesForJournalRollback(copyOrgIDSequences(vm.Org.IDSequences))
+		}
+		if err := vm.restoreDMLRollbackPoint(point); err != nil {
+			return false, err
+		}
+		return journal.HasIndependentWrites() || vm.HasPendingAsyncWork(), nil
+	}
+}

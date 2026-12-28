@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ParentPathsTest	50.0	istest	true	Failed	choices=Fail System.AssertException: Assertion Failed: got inherited,top; direct=Fail System.AssertException: Assertion Failed: got base0,changed3,changed3; throughBase=Fail System.AssertException: Assertion Failed: got base0,changed3,changed3	50.0	n/a	n/a
+ParentPathsTest	62.0	istest	true	Failed	choices=Fail System.AssertException: Assertion Failed: got inherited,top; direct=Fail System.AssertException: Assertion Failed: got base0,changed3,changed3; throughBase=Fail System.AssertException: Assertion Failed: got base0,changed3,changed3	62.0	n/a	n/a
+ParentPathsTest	67.0	istest	true	Failed	choices=Fail System.AssertException: Assertion Failed: got inherited,top; direct=Fail System.AssertException: Assertion Failed: got base0,changed3,changed3; throughBase=Fail System.AssertException: Assertion Failed: got base0,changed3,changed3	67.0	n/a	n/a
+ParentPathsTest	68.0	istest	true	Failed	choices=Fail System.AssertException: Assertion Failed: got inherited,top; direct=Fail System.AssertException: Assertion Failed: got base0,changed3,changed3; throughBase=Fail System.AssertException: Assertion Failed: got base0,changed3,changed3	68.0	n/a	n/a
+paths	50.0	anonymous	True	False	System.AssertException: Assertion Failed: got base0,changed3,changed3:base0,changed3,changed3	50.0	n/a	0
+paths	62.0	anonymous	True	False	System.AssertException: Assertion Failed: got base0,changed3,changed3:base0,changed3,changed3	62.0	n/a	0
+paths	67.0	anonymous	True	False	System.AssertException: Assertion Failed: got base0,changed3,changed3:base0,changed3,changed3	67.0	n/a	0
+paths	68.0	anonymous	True	False	System.AssertException: Assertion Failed: got base0,changed3,changed3:base0,changed3,changed3	68.0	n/a	0
+choices	50.0	anonymous	True	False	System.AssertException: Assertion Failed: got inherited,top	50.0	n/a	0
+choices	62.0	anonymous	True	False	System.AssertException: Assertion Failed: got inherited,top	62.0	n/a	0
+choices	67.0	anonymous	True	False	System.AssertException: Assertion Failed: got inherited,top	67.0	n/a	0
+choices	68.0	anonymous	True	False	System.AssertException: Assertion Failed: got inherited,top	68.0	n/a	0

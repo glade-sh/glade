@@ -11,11 +11,14 @@ import (
 // A static variable belongs to its declaring class alone: a subclass name,
 // nested or top level, does not reach it, to read or to write. A static
 // method is reached through a subclass name, and a nested class of the
-// enclosing class wins over one the calling class inherits. Glade does not
-// follow that last order yet (gaps.tsv).
+// enclosing class wins over one the calling class inherits.
 //
 // NATIVE static_member_subclass_qualifier internal/apextest/testdata/conformance/static_member_subclass_qualifier/org.tsv:2-89 saved 50.0,62.0,67.0,68.0
 func TestStaticMemberSubclassQualifierMatchesNative(t *testing.T) {
+	inBothTiers(t, checkStaticMemberSubclassQualifier)
+}
+
+func checkStaticMemberSubclassQualifier(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "static_member_subclass_qualifier")
 	rows := readRouteRows(t, dir)
 	if len(rows) != 88 {

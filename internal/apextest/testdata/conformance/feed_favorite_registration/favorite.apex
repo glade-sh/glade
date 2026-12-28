@@ -1,0 +1,10 @@
+String owner=UserInfo.getUserId();
+String key='07F'+'000000000001';
+ConnectApi.FeedElementPage first=new ConnectApi.FeedElementPage();
+first.currentPageUrl='first';
+ConnectApi.FeedElementPage second=new ConnectApi.FeedElementPage();
+second.currentPageUrl='second';
+ConnectApi.ChatterFavorites.setTestGetFeedElements(null,owner,key,first);
+ConnectApi.ChatterFavorites.setTestGetFeedElements(null,owner,'07F'+'000000000002',second);
+ConnectApi.FeedElementPage observed=ConnectApi.ChatterFavorites.getFeedElements(null,owner,key);
+System.assert(false,'identity='+(observed===first)+'|page='+observed.currentPageUrl);

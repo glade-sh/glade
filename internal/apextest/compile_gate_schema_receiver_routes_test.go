@@ -58,3 +58,50 @@ func TestSchemaReferenceGateTriggerAndSingletonReceiverRoutes(t *testing.T) {
 		}
 	}
 }
+
+// A declaration must not change which invalid objects block the trigger.
+func TestTriggerTypeSchemaReferences(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, target string
+		want               bool
+	}{
+		{"target", "", "Contact", true},
+		{"type", "List<Account> items;", "Account", true},
+		{"qualified", "Schema.Account item;", "Account", true},
+		{"constructor", "Object x = new Account();", "Account", true},
+		{"field", "Object x = Account.Name;", "Account", true},
+		{"qualifiedField", "Object x = Schema.Account.Name;", "Account", true},
+		{"token", "Object x = Schema.SObjectType.Account.fields.Name;", "Account", true},
+		{"from", "Object x = [SELECT Id FROM Account];", "Account", true},
+		{"returning", "Object x = [FIND 'abc' RETURNING Account(Id)];", "Account", true},
+		{"bind", "Object x = [SELECT Id FROM Contact WHERE Id = :Account.Id];", "Account", true},
+		{"parent", "Object x = [SELECT Account.Name FROM Contact];", "Account", true},
+		{"child", "Object x = [SELECT (SELECT Id FROM Parcels__r) FROM Account];", "Parcel__c", true},
+		{"singleton", "Object x = [SELECT Id FROM Contact LIMIT 1].Account;", "Account", true},
+		{"new", "Object x = Trigger.new[0].Account;", "Account", true},
+		{"old", "Object x = Trigger.old.get(0).Account;", "Account", true},
+		{"newMap", "Object x = Trigger.newMap.get(null).Account;", "Account", true},
+		{"oldMap", "Object x = Trigger.oldMap.get(null).Account;", "Account", true},
+		{"loop", "for (Contact c : Trigger.new) { Object x = c.Account; }", "Account", true},
+		{"constructed", "Object x = new Contact().Account;", "Account", true},
+		{"method", "Object read(Contact c) { return c.Account; }", "Account", true},
+		{"chain", "Object x = Trigger.new[0].Account.Owner;", "User", true},
+		{"text", "String x = 'Account'; /* Account */", "Account", false},
+		{"dynamic", "Object x = Type.forName('Account');", "Account", false},
+		{"shadow", "String Account = 'a'; Integer n = Account.length();", "Account", false},
+		{"unrelated", "Object x = Trigger.new[0].AccountId;", "Account", false},
+	} {
+		for form, decl := range map[string]string{"plain": "", "member": "class Helper {}"} {
+			t.Run(tc.name+"/"+form, func(t *testing.T) {
+				root := t.TempDir()
+				file := filepath.Join(root, "Probe.trigger")
+				source := "trigger Probe on Contact (before update) { " + tc.body + " " + decl + " }"
+				writeFile(t, file, source)
+				index := typesys.Build(project.Project{Root: root, SourceAPIVersion: "68.0", ApexFiles: []string{file}}, schemaRelationshipGateMetadata(tc.target))
+				if got := compileGateReferencesSchemaObject(file, source, newCompileGateUnits(index), tc.target); got != tc.want {
+					t.Errorf("%s referenced=%t want=%t in %s", tc.target, got, tc.want, source)
+				}
+			})
+		}
+	}
+}

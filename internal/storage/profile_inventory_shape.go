@@ -94,19 +94,13 @@ func pruneUncapturedBootstrapProfiles(org *OrgState) {
 	if org == nil || !CapturedProfileInventoryShape(org.Features) {
 		return
 	}
-	captured := map[string]bool{}
-	for _, set := range loadStandardPermissionInventory().PermissionSets {
-		if set.Profile != "" {
-			captured[set.Profile] = true
-		}
-	}
 	state, ok := org.Objects["Profile"]
 	if !ok {
 		return
 	}
 	changed := false
 	for id, profile := range state.Records {
-		if captured[profile.Fields["Name"].String] || !untouchedBootstrapProfile(id, profile) {
+		if IsSeededProfile(profile.Fields["Name"].String) || !untouchedBootstrapProfile(id, profile) {
 			continue
 		}
 		referenced := false

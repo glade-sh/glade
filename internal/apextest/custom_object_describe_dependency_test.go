@@ -89,11 +89,14 @@ func TestSavedDescribeResolvesDeclaredNamespaceAliases(t *testing.T) {
 		declared      string
 		childSource   bool
 		conflictClass bool
+		missing       bool
+		installed     bool // pkg is a declared package without the object
 	}{
 		{name: "qualified snapshot alias", namespace: "pkg", reference: "pkg__Thing__c", declared: "Thing__c"},
 		{name: "sole namespaced object from unnamespaced source", reference: "Thing__c", declared: "pkg__Thing__c"},
 		{name: "sole namespaced object from another namespace", namespace: "other", reference: "Thing__c", declared: "pkg__Thing__c"},
-		{name: "qualified reference to unnamespaced snapshot", reference: "pkg__Thing__c", declared: "Thing__c"},
+		{name: "qualified reference to unnamespaced snapshot", reference: "pkg__Thing__c", declared: "Thing__c", installed: true, missing: true},
+		{name: "prefix declared nowhere", reference: "pkg__Thing__c", declared: "Thing__c"},
 		{name: "child source namespace", namespace: "pkg", reference: "Thing__c", declared: "child__Thing__c", childSource: true},
 		{name: "Apex name collision", namespace: "pkg", reference: "Thing__c", declared: "pkg__Thing__c", conflictClass: true},
 	} {
@@ -105,6 +108,9 @@ func TestSavedDescribeResolvesDeclaredNamespaceAliases(t *testing.T) {
 				sourceRoot = filepath.Join(root, "child")
 				proj.SourceNamespaces = []string{"child"}
 				proj.SourceNamespaceRoots = map[string]string{sourceRoot: "child"}
+			}
+			if tt.installed {
+				proj.ManagedPackageDependencies = []project.ManagedPackageDependency{{Namespace: "pkg", Status: "loaded", Project: &project.Project{Root: t.TempDir(), Namespace: "pkg", SourceAPIVersion: "67.0"}}}
 			}
 			testFile := filepath.Join(sourceRoot, "DescribeTest.cls")
 			writeFile(t, testFile, `@IsTest private class DescribeTest {
@@ -132,22 +138,34 @@ func TestSavedDescribeResolvesDeclaredNamespaceAliases(t *testing.T) {
 			if tt.conflictClass {
 				wantExclusions = 1
 			}
-			if len(run.ExcludedClasses) != wantExclusions || (tt.conflictClass && run.ExcludedClasses[0].ClassName != "Thing__c") {
-				t.Fatalf("want %d compile exclusions, got %+v", wantExclusions, run.ExcludedClasses)
+			checkMissing := func() {
+				t.Helper()
+				if run.Summary().CompileErrors != 1 {
+					t.Fatalf("expected a missing-object compile error, got %+v", run.Summary())
+				}
+				if len(run.ExcludedClasses) != wantExclusions+1 {
+					t.Fatalf("want one additional exclusion, got %+v", run.ExcludedClasses)
+				}
+				entry := run.ExcludedClasses[0]
+				if entry.ClassName != "DescribeTest" || entry.Line != 3 || entry.Column != 55 || entry.Message != "Variable does not exist: "+tt.reference || len(entry.Problems) != 0 {
+					t.Fatalf("unexpected missing-object exclusion: %+v", entry)
+				}
 			}
-			if summary := run.Summary(); summary.Passed != 1 || summary.Total != 1 {
-				t.Fatalf("summary = %+v, problem = %s", summary, firstRunProblem(run))
+			// NATIVE package_token_identity: a local declaration does not
+			// supply a token in another namespace.
+			if tt.missing {
+				checkMissing()
+			} else {
+				if len(run.ExcludedClasses) != wantExclusions || (tt.conflictClass && run.ExcludedClasses[0].ClassName != "Thing__c") {
+					t.Fatalf("want %d compile exclusions, got %+v", wantExclusions, run.ExcludedClasses)
+				}
+				if summary := run.Summary(); summary.Passed != 1 || summary.Total != 1 {
+					t.Fatalf("summary = %+v, problem = %s", summary, firstRunProblem(run))
+				}
 			}
-
 			proj.SchemaSnapshot, proj.SchemaSnapshotSHA256 = "", ""
 			run = Run(typesys.Build(proj, schema.Schema{}), Options{NoDiskCache: true, Parallelism: 1})
-			if len(run.ExcludedClasses) != wantExclusions+1 {
-				t.Fatalf("without declared object, want one additional exclusion, got %+v", run.ExcludedClasses)
-			}
-			entry := run.ExcludedClasses[0]
-			if entry.ClassName != "DescribeTest" || entry.Line != 3 || entry.Column != 55 || entry.Message != "Variable does not exist: "+tt.reference || len(entry.Problems) != 0 {
-				t.Fatalf("unexpected missing-object exclusion: %+v", entry)
-			}
+			checkMissing()
 		})
 	}
 }

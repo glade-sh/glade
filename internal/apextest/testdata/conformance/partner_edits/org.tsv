@@ -1,0 +1,9 @@
+api	class	method	outcome
+50.0	PartnerEdits	updates	true|After|true|true|Changed|true
+62.0	PartnerEdits	updates	true|After|true|true|Changed|true
+67.0	PartnerEdits	updates	true|After|true|true|Changed|true
+68.0	PartnerEdits	updates	true|After|true|true|Changed|true
+50.0	ExplicitFlag	anonymous	System.AssertException: Assertion Failed: true|After|true|true|Changed|true
+62.0	ExplicitFlag	anonymous	System.AssertException: Assertion Failed: true|After|true|true|Changed|true
+67.0	ExplicitFlag	anonymous	System.AssertException: Assertion Failed: true|After|true|true|Changed|true
+68.0	ExplicitFlag	anonymous	System.AssertException: Assertion Failed: true|After|true|true|Changed|true

@@ -1,0 +1,41 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+Read	50.0	saved	false	false	RcRead: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	50.0	n/a	n/a
+Read	62.0	saved	false	false	RcRead: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	62.0	n/a	n/a
+Read	67.0	saved	false	false	RcRead: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	67.0	n/a	n/a
+Read	68.0	saved	false	false	RcRead: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	68.0	n/a	n/a
+Write	50.0	saved	false	false	RcWrite: Static field cannot be referenced from a non static context: total from the type ProbeConfig	50.0	n/a	n/a
+Write	62.0	saved	false	false	RcWrite: Static field cannot be referenced from a non static context: total from the type ProbeConfig	62.0	n/a	n/a
+Write	67.0	saved	false	false	RcWrite: Static field cannot be referenced from a non static context: total from the type ProbeConfig	67.0	n/a	n/a
+Write	68.0	saved	false	false	RcWrite: Static field cannot be referenced from a non static context: total from the type ProbeConfig	68.0	n/a	n/a
+Call	50.0	saved	false	false	RcCall: Static method cannot be referenced from a non static context: String ProbeConfig.createLabel()	50.0	n/a	n/a
+Call	62.0	saved	false	false	RcCall: Static method cannot be referenced from a non static context: String ProbeConfig.createLabel()	62.0	n/a	n/a
+Call	67.0	saved	false	false	RcCall: Static method cannot be referenced from a non static context: String ProbeConfig.createLabel()	67.0	n/a	n/a
+Call	68.0	saved	false	false	RcCall: Static method cannot be referenced from a non static context: String ProbeConfig.createLabel()	68.0	n/a	n/a
+ViaProperty	50.0	saved	false	false	RcViaProperty: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	50.0	n/a	n/a
+ViaProperty	62.0	saved	false	false	RcViaProperty: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	62.0	n/a	n/a
+ViaProperty	67.0	saved	false	false	RcViaProperty: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	67.0	n/a	n/a
+ViaProperty	68.0	saved	false	false	RcViaProperty: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	68.0	n/a	n/a
+ViaInstance	50.0	saved	false	false	RcViaInstance: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	50.0	n/a	n/a
+ViaInstance	62.0	saved	false	false	RcViaInstance: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	62.0	n/a	n/a
+ViaInstance	67.0	saved	false	false	RcViaInstance: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	67.0	n/a	n/a
+ViaInstance	68.0	saved	false	false	RcViaInstance: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	68.0	n/a	n/a
+Init	50.0	saved	false	false	RcInit: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	50.0	n/a	n/a
+Init	62.0	saved	false	false	RcInit: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	62.0	n/a	n/a
+Init	67.0	saved	false	false	RcInit: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	67.0	n/a	n/a
+Init	68.0	saved	false	false	RcInit: Static field cannot be referenced from a non static context: NAME from the type ProbeConfig	68.0	n/a	n/a
+GoodCall	50.0	saved	True	True	instance	50.0	n/a	0
+GoodCall	62.0	saved	True	True	instance	62.0	n/a	0
+GoodCall	67.0	saved	True	True	instance	67.0	n/a	0
+GoodCall	68.0	saved	True	True	instance	68.0	n/a	0
+GoodRead	50.0	saved	True	True	instance	50.0	n/a	0
+GoodRead	62.0	saved	True	True	instance	62.0	n/a	0
+GoodRead	67.0	saved	True	True	instance	67.0	n/a	0
+GoodRead	68.0	saved	True	True	instance	68.0	n/a	0
+GoodWrite	50.0	saved	True	True	set	50.0	n/a	0
+GoodWrite	62.0	saved	True	True	set	62.0	n/a	0
+GoodWrite	67.0	saved	True	True	set	67.0	n/a	0
+GoodWrite	68.0	saved	True	True	set	68.0	n/a	0
+GoodStatic	50.0	saved	True	True	cfg	50.0	n/a	0
+GoodStatic	62.0	saved	True	True	cfg	62.0	n/a	0
+GoodStatic	67.0	saved	True	True	cfg	67.0	n/a	0
+GoodStatic	68.0	saved	True	True	cfg	68.0	n/a	0

@@ -1,0 +1,6 @@
+Native compile answers for classes saved before API 50, 2026-12-27.
+One deploy of all classes under classes/ with the API version of their
+meta.xml, repeated in a second scratch org with the same answers. org.tsv has
+one row per class: compiled, else the first problem of the class. Six probe
+classes of runtime behaviour did not compile and are left out. Both orgs were
+deleted. PsStat: <user>o<owner> names the versions of the two classes.

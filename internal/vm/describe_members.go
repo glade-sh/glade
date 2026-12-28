@@ -257,7 +257,7 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.getReferenceTo expects 0 arguments")
 			}
-			return vm.describeList(receiver, "referenceTo"), true, nil
+			return vm.describeCollection(receiver, "referenceTo"), true, nil
 		case "getRelationshipName":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.getRelationshipName expects 0 arguments")
@@ -310,7 +310,7 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.getPicklistValues expects 0 arguments")
 			}
-			return vm.describeList(receiver, "picklistValues"), true, nil
+			return vm.describeCollection(receiver, "picklistValues"), true, nil
 		case "getController":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeFieldResult.%s expects 0 arguments", method)
@@ -443,22 +443,22 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfos expects 0 arguments")
 			}
-			return vm.describeList(receiver, "recordTypeInfos"), true, nil
+			return vm.describeCollection(receiver, "recordTypeInfos"), true, nil
 		case "getRecordTypeInfosByName":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfosByName expects 0 arguments")
 			}
-			return privateDescribeCollection(receiver.Fields["recordTypeInfosByName"]), true, nil
+			return vm.describeCollection(receiver, "recordTypeInfosByName"), true, nil
 		case "getRecordTypeInfosByDeveloperName":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfosByDeveloperName expects 0 arguments")
 			}
-			return privateDescribeCollection(receiver.Fields["recordTypeInfosByDeveloperName"]), true, nil
+			return vm.describeCollection(receiver, "recordTypeInfosByDeveloperName"), true, nil
 		case "getRecordTypeInfosById":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.getRecordTypeInfosById expects 0 arguments")
 			}
-			return privateDescribeCollection(receiver.Fields["recordTypeInfosById"]), true, nil
+			return vm.describeCollection(receiver, "recordTypeInfosById"), true, nil
 		case "getChildRelationships":
 			if len(args) != 0 {
 				return Null, true, fmt.Errorf("Schema.DescribeSObjectResult.getChildRelationships expects 0 arguments")
@@ -568,7 +568,8 @@ func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, re
 				if vm.testContext != nil && vm.testContext.CurrentUser.Kind != "" {
 					user = vm.testContext.CurrentUser
 				}
-				if name := receiver.Fields["name"]; name.Kind == ValueString && vm.ordinaryCustomEvent(name.Text) {
+				if name := receiver.Fields["name"]; name.Kind == ValueString && (vm.ordinaryCustomEvent(name.Text) ||
+					dependentSalesObject(name.Text) && vm.projectPermissionsApply()) {
 					return Bool(false), true, nil
 				} else if name.Kind == ValueString &&
 					(vm.profileHasCapturedAccountLicenseRestriction(stringField(user, "ProfileId"), name.Text) ||

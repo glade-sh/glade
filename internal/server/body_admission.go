@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"mime"
 	"net/http"
 	"os"
@@ -539,11 +540,13 @@ func (s *Server) acceptsLightningWirePrefix(r *http.Request, operation string, p
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	check := s.bodyValidationServer()
+	// The check remembers names it looks up, under a read lock only.
+	check.lightningObjects = maps.Clone(s.lightningObjects)
 	if req, ok := input.(*lwcbrowser.WireApexRequest); ok {
 		return staged.acceptApex(check, r, req.ClassName, req.Method, req.Params, req.Cacheable)
 	}
 	if input != nil {
-		reply, rejected := check.lightningRecordReply(input)
+		reply, rejected := check.lightningRecordReply(r, input)
 		if rejected {
 			staged.reject = reply
 		}
@@ -568,10 +571,7 @@ func (s *Server) acceptsLightningWirePrefix(r *http.Request, operation string, p
 	case "createListInfo", "updateListInfoByName", "updateListPreferences":
 		_, wireErr = check.listWrite(operation, config, false)
 	default:
-		if check.Org == nil {
-			org := storage.NewOrgState()
-			check.Org = &org
-		}
+		check.Org = check.lightningReadOrg()
 		_, wireErr = check.listReadData(operation, config)
 	}
 	if wireErr != nil {

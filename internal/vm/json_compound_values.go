@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"encoding/json"
 	"maps"
 	"strings"
 
@@ -204,8 +205,13 @@ func (vm *VM) systemAddressFromJSON(typeName string, raw any, input jsonTypedInp
 				return Null, true, jsonDeserializeException("Can not deserialize: unexpected array at [line:%d, column:%d]", line, column)
 			}
 		}
-		if _, quoted := raw.(string); input.root && quoted {
-			return Null, true, jsonDeserializeException("Value does not match expected type.")
+		if input.root {
+			// Native g2p-004 j2 rows: every non-object, non-array scalar root
+			// (string, number, boolean) reports the same type mismatch.
+			switch raw.(type) {
+			case string, bool, json.Number, float64, int, int64:
+				return Null, true, jsonDeserializeException("Value does not match expected type.")
+			}
 		}
 		return Null, true, jsonTypeMappingError("System.Address", raw)
 	}

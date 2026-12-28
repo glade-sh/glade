@@ -366,12 +366,92 @@ func (vm *VM) codeKeyedInsertDefaultFields(record Value) []string {
 	return fields
 }
 
+// These loaded fields enter the insert payload when Apex reads them.
+// NATIVE null_order_setup/org.tsv L4Pay istest 66.0-68.0
+// NATIVE default_access/org.tsv:2-17 istest 50.0,62.0,67.0,68.0
+var insertDefaultsOnRead = map[materializedDMLObject][]string{
+	"PayGroup": {"IsDefault", "PayFrequency"},
+}
+
+// Mark the existing source value. A read cannot grow the record or
+// replace the source that determines whether to omit a system-mode field.
+const materializedDefault = "readInsertDefault"
+
+// A map read or clone touches every loaded value, including on the source
+// of a clone. A single get touches only its field.
+func materializeInsertDefaults(record Value, field string) {
+	loaded, ok := record.Fields[sobjectLoadedDefaultsField]
+	if !ok || loaded.Kind != ValueMap {
+		return
+	}
+	sources := loaded.Coll.GetMap()
+	for _, name := range insertDefaultsOnRead[materializedDMLObject(record.Type)] {
+		if field != "" && !strings.EqualFold(field, name) {
+			continue
+		}
+		key := mapKey(String(strings.ToLower(name)))
+		if source, ok := sources[key]; ok && !isExplicitSObjectField(record, name) {
+			source.Runtime = materializedDefault
+			sources[key] = source
+		}
+	}
+}
+
+type insertDefaultRoute uint8
+
+const (
+	insertStatementDefaults insertDefaultRoute = iota
+	insertDatabaseDefaults
+	insertDatabaseWithFlag
+	upsertStatementDefaults
+)
+
+// A saved default can be absent from the anonymous field inventory.
+// NATIVE anonymous_insert_defaults/org.tsv:10-13 anonymous 50.0,62.0,67.0,68.0
+func (vm *VM) anonymousInsertDefaultHidden(object, name string) bool {
+	fields := insertDefaultsOnRead[materializedDMLObject(object)]
+	if !slices.Contains(fields, name) || !vm.inAnonymousBlockSource() {
+		return false
+	}
+	def, field, found := vm.sObjectFieldDefinition(object, name)
+	if !found || def.CompleteFieldSnapshot || storage.FieldFlagValue(field.Accessible, true) {
+		return false
+	}
+	configured, _ := storage.StandardAPI68ConfiguredField(def, name)
+	return !configured && !field.DefaultValueFromMetadata
+}
+
+// NATIVE anonymous_insert_defaults/org.tsv:2-9 anonymous 50.0,62.0,67.0,68.0
+func (vm *VM) materializedInsertFields(record Value, objectName string, route insertDefaultRoute) []string {
+	onRead := insertDefaultsOnRead[materializedDMLObject(objectName)]
+	checkOwner := route == insertDatabaseWithFlag && objectName == "Group"
+	if (!checkOwner && len(onRead) == 0) || route == upsertStatementDefaults ||
+		!apexversion.Enabled(vm.currentSourceAPIVersion(), apexversion.SecureDefaults) ||
+		vm.inAnonymousBlockSource() || vm.currentTrigger || vm.triggerDepth != 0 ||
+		vm.currentAsyncKind != "" || !vm.sameUserRunAsOrNone() {
+		return nil
+	}
+	// A loaded owner is checked even when no field has been read.
+	if checkOwner && isLoadedSObjectDefault(record, "OwnerId") && !isExplicitSObjectField(record, "OwnerId") &&
+		!vm.stripInaccessibleIntrinsicFieldPermission(objectName, "OwnerId", "isCreateable") {
+		return []string{"OwnerId"}
+	}
+	var fields []string
+	for _, name := range onRead {
+		source := record.Fields[sobjectLoadedDefaultsField].Coll.GetMap()[mapKey(String(strings.ToLower(name)))]
+		if source.Runtime == materializedDefault || isExplicitSObjectField(record, name) {
+			fields = append(fields, name)
+		}
+	}
+	return fields
+}
+
 // codeKeyedInsertDefaultFailures gives each rejected row its own failure and
 // leaves the other rows nil. It reports no rejection when the insert resolves
 // to user mode and some row is not rejected: the user-mode check then keeps
 // every row, including the others' field checks.
-func (vm *VM) codeKeyedInsertDefaultFailures(value Value, dmlMode string) ([]*dml.Result, int) {
-	if failures, denied := vm.entryKeyedInsertDefaultFailures(value); denied > 0 {
+func (vm *VM) codeKeyedInsertDefaultFailures(value Value, dmlMode string, route insertDefaultRoute) ([]*dml.Result, int) {
+	if failures, denied := vm.entryKeyedInsertDefaultFailures(value, route); denied > 0 {
 		return failures, denied
 	}
 	records := dmlAccessRecords(value)
@@ -392,11 +472,11 @@ func (vm *VM) codeKeyedInsertDefaultFailures(value Value, dmlMode string) ([]*dm
 
 // codeKeyedInsertDefaultDenial is the all-or-none form: the first rejected row
 // raises the field-access DmlException at its position.
-func (vm *VM) codeKeyedInsertDefaultDenial(value Value, dmlMode string) error {
-	if err := vm.entryKeyedInsertDefaultDenial(value); err != nil {
+func (vm *VM) codeKeyedInsertDefaultDenial(value Value, dmlMode string, route insertDefaultRoute) error {
+	if err := vm.entryKeyedInsertDefaultDenial(value, route); err != nil {
 		return err
 	}
-	failures, _ := vm.codeKeyedInsertDefaultFailures(value, dmlMode)
+	failures, _ := vm.codeKeyedInsertDefaultFailures(value, dmlMode, route)
 	records := dmlAccessRecords(value)
 	for index, failure := range failures {
 		if failure != nil {
@@ -483,13 +563,13 @@ var contentWorkspaceNameOnlyOrder = []string{"IsRestrictContentTypes", "IsRestri
 
 // entryKeyedInsertDefaultFields returns the loaded defaults that reject
 // record, in native order. generic reports a List<SObject> insert.
-func (vm *VM) entryKeyedInsertDefaultFields(record Value, generic bool) []string {
+func (vm *VM) entryKeyedInsertDefaultFields(record Value, generic bool, route insertDefaultRoute) []string {
 	if record.Kind != ValueObject {
 		return nil
 	}
 	objectName := vm.canonicalSObjectValueType(record)
 	if vm.entryKeyedInsertDefaultAPI(objectName) == "" {
-		return nil
+		return vm.materializedInsertFields(record, objectName, route)
 	}
 	var fields []string
 	for _, name := range insertDefaultFieldOrder(record, objectName, generic) {
@@ -532,13 +612,13 @@ func genericSObjectList(value Value) bool {
 }
 
 // entryKeyedInsertDefaultFailures gives each rejected row its own failure.
-func (vm *VM) entryKeyedInsertDefaultFailures(value Value) ([]*dml.Result, int) {
+func (vm *VM) entryKeyedInsertDefaultFailures(value Value, route insertDefaultRoute) ([]*dml.Result, int) {
 	generic := genericSObjectList(value)
 	records := dmlAccessRecords(value)
 	failures := make([]*dml.Result, len(records))
 	denied := 0
 	for i, record := range records {
-		if fields := vm.entryKeyedInsertDefaultFields(record, generic); len(fields) > 0 {
+		if fields := vm.entryKeyedInsertDefaultFields(record, generic, route); len(fields) > 0 {
 			failure := userModeFieldDMLRowFailure("insert", vm.canonicalSObjectValueType(record), record, fields)
 			failures[i] = &failure
 			denied++
@@ -553,8 +633,8 @@ func (vm *VM) entryKeyedInsertDefaultFailures(value Value) ([]*dml.Result, int) 
 // entryKeyedInsertDefaultDenial is the all-or-none form. Native rows report
 // the first rejected row's fields at index 0 even when an earlier row is
 // fresh (PcrRouteTest mixedRows at 67.0 and 68.0).
-func (vm *VM) entryKeyedInsertDefaultDenial(value Value) error {
-	failures, _ := vm.entryKeyedInsertDefaultFailures(value)
+func (vm *VM) entryKeyedInsertDefaultDenial(value Value, route insertDefaultRoute) error {
+	failures, _ := vm.entryKeyedInsertDefaultFailures(value, route)
 	records := dmlAccessRecords(value)
 	for index, failure := range failures {
 		if failure != nil {

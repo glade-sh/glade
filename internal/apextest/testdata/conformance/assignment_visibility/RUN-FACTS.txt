@@ -1,0 +1,4 @@
+Captured 2026-12-26 UTC in two fresh Developer scratch orgs, both deleted.
+The two org.tsv files matched byte for byte. APIs 50.0, 62.0, 67.0 and 68.0.
+Anonymous and saved test assertions report normal and ALL ROWS counts.
+At API 50 the update did not compile, so there is no visibility result.

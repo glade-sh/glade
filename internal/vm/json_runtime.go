@@ -374,10 +374,16 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 	// public root container is an envelope around those values.
 	if identity, ok := jsonSerializationToken(value); ok && !(root && value.Kind != ValueObject) {
 		if state.active[identity] {
+			// NATIVE save_of_a_record_ring/org.tsv. Only the active path
+			// matters. A sibling can serialize the same record again.
+			if state.rejectCycles && vm.newRefusals() && value.Kind == ValueObject && !value.classInstance &&
+				value.Fields[sobjectExplicitFieldsField].Kind == ValueMap && vm.isSObjectLikeType(value.Type) {
+				panic(jsonConversionFailure{err: &RuntimeError{Type: "System.UnexpectedException", Message: "Salesforce System Error"}})
+			}
 			if state.rejectCycles && (value.Kind != ValueObject || value.classInstance && value.projectClass) {
 				panic(jsonConversionFailure{err: vm.jsonCircularReferenceError(value, state)})
 			}
-			// Record aliases and legacy display conversion retain their bounded cut.
+			// Legacy display conversion retains its bounded cut.
 			return nil
 		}
 		if state.active == nil {
@@ -568,11 +574,11 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 				version = vm.Org.APIVersion
 			}
 			urlType := value.Type
-			if value.Type == "Name" && (value.Fields[jsonCapturedOwnerProjectionField].Bool || value.Fields[jsonSObjectQueryProjectionField].Runtime == "Name") {
+			if value.Type == "Name" && (value.Fields[jsonCapturedOwnerProjectionField].Bool || jsonNameProjected(value)) {
 				// The observed projection retains Name as its SObject type, while
 				// its REST URL names the concrete object identified by its ID.
 				if id, ok := idValueText(value.Fields["Id"]); ok {
-					if concrete, known := vm.sObjectNameForID(id); known && (concrete == "User" || value.Fields[jsonSObjectQueryProjectionField].Runtime == "Name") {
+					if concrete, known := vm.sObjectNameForID(id); known && (concrete == "User" || jsonNameProjected(value)) {
 						urlType = concrete
 					}
 				}
@@ -911,6 +917,8 @@ type jsonTypedInput struct {
 	source string
 	start  int
 	root   bool
+	// parser marks a JSONParser.readValueAs document.
+	parser bool
 	// Schema relationship mapping must retain record provenance recursively,
 	// even when a loaded user class shadows the relationship's record type.
 	sObjectRecord bool
@@ -1036,7 +1044,7 @@ func jsonSObjectFromValue(value Value, suppressObjectNulls bool, convert func(Va
 	out := orderedJSONObject{}
 	if value.Type != "" {
 		jsonType := value.Type
-		if value.Fields[jsonSObjectQueryProjectionField].Runtime == "Name" {
+		if jsonNameProjected(value) {
 			jsonType = "Name"
 		}
 		attributes := map[string]any{"type": jsonType}
@@ -2143,6 +2151,23 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 	if err := vm.jsonRootDateNullError(typeName, input); err != nil {
 		return Null, err
 	}
+	// Through an SObject target an Owner envelope that a Case or Task target
+	// reports as a JSONException is an uncatchable internal error (g2p-004 gk
+	// rows: sobj, list and map shapes).
+	if strings.EqualFold(typeName, "SObject") {
+		outer := vm.jsonOwnerEnvelopeUnknown
+		vm.jsonOwnerEnvelopeUnknown = false
+		value, err := vm.typedValueFromJSONResolved(typeName, raw, input, strict)
+		if err != nil && vm.jsonOwnerEnvelopeUnknown {
+			err = jsonOwnerEnvelopeSystemError()
+		}
+		vm.jsonOwnerEnvelopeUnknown = outer
+		return value, err
+	}
+	return vm.typedValueFromJSONResolved(typeName, raw, input, strict)
+}
+
+func (vm *VM) typedValueFromJSONResolved(typeName string, raw any, input jsonTypedInput, strict bool) (Value, error) {
 	if value, ok, err := typedScalarFromJSON(typeName, raw); ok || err != nil {
 		if input.root && err == nil {
 			vm.rememberLocalOnlyObject(value)
@@ -2283,7 +2308,7 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 		return value, err
 	}
 	if !vm.isJSONTypedObjectTarget(typeName) {
-		return Null, unsupportedCallError("JSON.deserialize local class/SObject mapping for " + typeName)
+		return Null, unsupportedCallError("JSON.deserialize local class/SObject mapping for " + triggerDisplayName(typeName))
 	}
 	var obj Value
 	var err error
@@ -3354,7 +3379,7 @@ func (vm *VM) jsonAbstractObjectFieldError(fieldType string, raw any, strict boo
 					name = qualified
 				}
 			}
-			return newExceptionError("System.TypeException", "Cannot deserialize JSON as abstract type: "+name)
+			return newExceptionError("System.TypeException", "Cannot deserialize JSON as abstract type: "+triggerDisplayName(name))
 		}
 		return nil
 	}
@@ -3363,7 +3388,7 @@ func (vm *VM) jsonAbstractObjectFieldError(fieldType string, raw any, strict boo
 		if qualified, system := typeExceptionSystemTypeName(name); system {
 			name = qualified
 		}
-		return newExceptionError("System.TypeException", "Cannot deserialize JSON as abstract type: "+name)
+		return newExceptionError("System.TypeException", "Cannot deserialize JSON as abstract type: "+triggerDisplayName(name))
 	}
 	return nil
 }
@@ -3465,7 +3490,7 @@ func (vm *VM) typedEnumJSONInput(typeName string, raw any, input jsonTypedInput)
 		return Null, true, jsonDeserializeException("Illegal value for primitive")
 	}
 	line, column := jsonInputPosition(input.source, input.start)
-	return Null, true, jsonDeserializeException("The type %s does not have an enum value %s at [line:%d, column:%d]", class.Name, text, line, column)
+	return Null, true, jsonDeserializeException("The type %s does not have an enum value %s at [line:%d, column:%d]", triggerDisplayName(class.Name), text, line, column)
 }
 
 // K098-K121: scalar map-key failures retain the key token's native location.
@@ -3559,8 +3584,8 @@ func (vm *VM) parentRelationshipValueAliases(typeName, relationshipName string) 
 		return uniqueNonEmptyStrings(aliases)
 	}
 	for _, relation := range definition.Relations[vm.firstParentRelation(&definition, relationshipName):] {
-		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
-			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
+		if !vmRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.ParentRelationship, relationshipName) &&
+			!vmParentRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.Field, relationshipName) {
 			continue
 		}
 		aliases = append(aliases, relation.ParentRelationship)
@@ -3687,7 +3712,7 @@ func (vm *VM) jsonCustomPlatformChildRelationship(typeName, name string) (string
 
 func (vm *VM) applyJSONSObjectChildField(obj *Value, typeName, name string, raw any, strict bool) (bool, error) {
 	lookup := vm.sObjectChildRelationshipLookup(typeName, name)
-	if lookup.OK && !strict && !vm.jsonAcceptsStandardChildName(typeName, name, lookup) {
+	if lookup.OK && !vm.jsonAcceptsChild(typeName, name, lookup, strict) {
 		return false, nil
 	}
 	relationshipType := lookup.Type
@@ -3738,7 +3763,9 @@ func (vm *VM) jsonSObjectChildValueFromJSON(typeName string, raw any, strict, ch
 	if err != nil {
 		return Null, true, err
 	}
-	metadata := make(map[string]Value, 2)
+	// NATIVE qualified_members/org.tsv:26-29. Missing metadata defaults
+	// independently of the records in the envelope.
+	metadata := map[string]Value{"totalSize": Int(0), "done": Bool(false)}
 	for _, name := range []string{"totalSize", "done"} {
 		if item, present := fields[name]; present {
 			metadata[name] = valueFromJSON(item)
@@ -3889,8 +3916,8 @@ func (vm *VM) jsonSObjectParentRelationshipType(typeName, relationshipName strin
 		return "", false
 	}
 	for _, relation := range definition.Relations[vm.firstParentRelation(&definition, relationshipName):] {
-		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
-			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
+		if !vmRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.ParentRelationship, relationshipName) &&
+			!vmParentRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.Field, relationshipName) {
 			continue
 		}
 		if len(relation.ParentObjects) == 0 {
@@ -3937,11 +3964,21 @@ func childRelationshipHasCustomObject(parent, child string) bool {
 	return isCustomObjectLikeName(parent) || isCustomObjectLikeName(child)
 }
 
-// For unnamespaced standard relationships, JSON.deserialize binds a project
-// lookup's declared name or a name from the parent's platform describe. The
-// member and query resolvers also accept names derived from the child type.
+// Member typing knows derived plurals even for unnamed lookups. JSON
+// needs a relationship on the parent, including inside a namespace.
+// NATIVE unnamed_child_relationship/org.tsv and qualified_members/namespaced.tsv.
+func (vm *VM) jsonAcceptsChild(parent, name string, lookup jsonRelationshipTypeLookup, strict bool) bool {
+	if vm.jsonAcceptsStandardChildName(parent, name, lookup) {
+		return true
+	}
+	if vm.Org.Namespace != "" {
+		return vm.lazyChildRelationshipLookup(parent, name).OK
+	}
+	return strict && vm.childRelationshipLookup(parent, name).ChildType != ""
+}
+
 func (vm *VM) jsonAcceptsStandardChildName(parentName, name string, lookup jsonRelationshipTypeLookup) bool {
-	if lookup.projectLookup || vm.Org.Namespace != "" {
+	if lookup.projectLookup {
 		return true
 	}
 	child := lookup.Type[len("List<") : len(lookup.Type)-1]
@@ -3981,10 +4018,14 @@ func (vm *VM) sObjectChildRelationshipLookup(typeName, relationshipName string) 
 	}
 	parentKey := strings.ToLower(strings.TrimSpace(parentObject))
 	relationshipKey := strings.ToLower(strings.TrimSpace(relationshipName))
-	index, indexed := vm.jsonChildRelTypeCache.loadParent(parentKey)
+	indexKey := parentKey
+	if !vm.newRefusals() {
+		indexKey += " earlier"
+	}
+	index, indexed := vm.jsonChildRelTypeCache.loadParent(indexKey)
 	if !indexed {
 		index = vm.buildJSONSObjectChildRelationshipTypeIndex(parentObject)
-		vm.jsonChildRelTypeCache.storeParent(parentKey, index)
+		vm.jsonChildRelTypeCache.storeParent(indexKey, index)
 	}
 	if hit, ok := index[relationshipKey]; ok {
 		// A derived alias can match before the child named by the parent has
@@ -4153,7 +4194,8 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 		addMatch(name, childName, childType)
 	}
 	standardChild := !childRelationshipHasCustomObject(parentObject, childName)
-	derivedName := derivedVMChildRelationshipName(definition, "")
+	earlier := !vm.newRefusals()
+	derivedName := derivedVMChildRelationshipName(definition, "", earlier)
 	if relations {
 		for _, relation := range definition.Relations {
 			if !relationshipTargetsObject(relation, parentObject) {
@@ -4165,7 +4207,7 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 			}
 			if childRelationshipName == "" {
 				childRelationshipName = derivedName
-				if storage.UnnamedStandardChildField(childName, relation.Field) {
+				if storage.UnderivedChildRelationship(childName, relation.Field, earlier) {
 					childRelationshipName = ""
 				}
 			}
@@ -4186,7 +4228,7 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 		// keys. The exact-name set above only removes repeated work across
 		// fields; it must not change which aliases each field contributes.
 		derived := derivedName
-		if storage.UnnamedStandardChildField(childName, field.APIName) {
+		if storage.UnderivedChildRelationship(childName, field.APIName, earlier) {
 			derived = ""
 		}
 		explicit := field.ChildRelationshipName
@@ -4531,7 +4573,7 @@ func (vm *VM) childRelationshipObjectPriority(objectName string) int {
 	return 3
 }
 
-func vmFieldChildRelationshipNames(definition storage.ObjectDefinition, field storage.Field) []string {
+func vmFieldChildRelationshipNames(definition storage.ObjectDefinition, field storage.Field, earlier bool) []string {
 	names := []string(nil)
 	if field.ChildRelationshipName != "" {
 		names = appendUniqueStringFold(names, field.ChildRelationshipName)
@@ -4539,7 +4581,7 @@ func vmFieldChildRelationshipNames(definition storage.ObjectDefinition, field st
 	if childRelationshipName := storage.ChildRelationshipName(field); childRelationshipName != "" {
 		names = appendUniqueStringFold(names, childRelationshipName)
 	}
-	if derived := derivedVMChildRelationshipName(definition, field.APIName); derived != "" {
+	if derived := derivedVMChildRelationshipName(definition, field.APIName, earlier); derived != "" {
 		names = appendUniqueStringFold(names, derived)
 	}
 	return names
@@ -4973,7 +5015,7 @@ func jsonDecimalNumber(raw any) (float64, bool) {
 	}
 }
 func jsonTypeMappingError(typeName string, raw any) error {
-	return jsonDeserializeException("JSON.deserialize cannot map JSON %s to %s", jsonRawKind(raw), typeName)
+	return jsonDeserializeException("JSON.deserialize cannot map JSON %s to %s", jsonRawKind(raw), triggerDisplayName(typeName))
 }
 func jsonDeserializeException(format string, args ...any) error {
 	if format == "JSON.deserializeUntyped invalid JSON input: %v" && len(args) == 1 {
@@ -5095,7 +5137,7 @@ func (vm *VM) jsonStrictObjectFieldsError(typeName string, raw any) error {
 	fields, _ := jsonObjectFields(raw)
 	for _, field := range fields {
 		if vm.apexJSONRead && vm.jsonTransientMember(typeName, field.name) {
-			return jsonDeserializeException("Field is not deserializable: %s.%s", typeName, field.name)
+			return jsonDeserializeException("Field is not deserializable: %s.%s", triggerDisplayName(typeName), field.name)
 		}
 		if field.name == "attributes" || jsonAllowedFieldContains(allowed, field.name) || vm.jsonStrictAllowsRelationshipPayload(typeName, field.name) {
 			continue
@@ -5107,7 +5149,7 @@ func (vm *VM) jsonStrictObjectFieldsError(typeName string, raw any) error {
 			line, column := jsonInputPosition(field.source, field.end)
 			return jsonDeserializeException("Unrecognized field %q at [line:%d, column:%d]", field.name, line, column)
 		}
-		return jsonDeserializeException("Unknown field: %s.%s", typeName, field.name)
+		return jsonDeserializeException("Unknown field: %s.%s", triggerDisplayName(typeName), field.name)
 	}
 	return nil
 }
@@ -5119,8 +5161,8 @@ func (vm *VM) jsonStrictAllowsRelationshipPayload(typeName, key string) bool {
 	if _, known := vm.jsonSObjectParentRelationshipType(typeName, key); known {
 		return true
 	}
-	if _, known := vm.jsonSObjectChildRelationshipType(typeName, key); known {
-		return true
+	if lookup := vm.sObjectChildRelationshipLookup(typeName, key); lookup.OK {
+		return vm.jsonAcceptsChild(typeName, key, lookup, true)
 	}
 	_, _, known := vm.jsonCustomPlatformChildRelationship(typeName, key)
 	return known

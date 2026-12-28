@@ -80,3 +80,43 @@ func TestAsyncQueueableLimitAccounting(t *testing.T) {
 		})
 	}
 }
+
+// NATIVE queueable_limit_boundary_granted/org.tsv. Submission 51 fails
+// before the aggregate counter is charged.
+func TestSaveAttemptQueueableLimitAccounting(t *testing.T) {
+	machine := New(nil)
+	org := testDataOrg()
+	machine.SetOrg(&org)
+	machine.SetLimitMode(LimitModeStrict)
+	submit := func() error {
+		_, err := machine.enqueueJob([]Value{Object("Worker")}, &Result{})
+		return err
+	}
+	for i := 0; i < 49; i++ {
+		if err := submit(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	outer := machine.beginDMLRollbackPoint(true, false)
+	inner := machine.beginDMLRollbackPoint(true, false)
+	if err := submit(); err != nil {
+		t.Fatal(err)
+	}
+	inner.Keep()
+	if machine.limits.QueueableJobs != 50 || machine.limits.AsyncJobs != 50 || len(machine.localAsyncJobs) != 50 {
+		t.Fatal("job 50 did not use both slots")
+	}
+	var fault *RuntimeError
+	if err := submit(); !errors.As(err, &fault) || fault.Type != "System.LimitException" || fault.Message != "Too many queueable jobs added to the queue: 51" {
+		t.Fatalf("submission 51 = %v", err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := machine.restoreSaveAttempt(outer); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Keep the failed limit check. Only the successful job used two slots.
+	if machine.limits.QueueableJobs != 50 || machine.limits.AsyncJobs != 49 || len(machine.localAsyncJobs) != 49 {
+		t.Fatalf("queueable %d, async %d, pending %d", machine.limits.QueueableJobs, machine.limits.AsyncJobs, len(machine.localAsyncJobs))
+	}
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <interviewLabel>DeleteLookup</interviewLabel><label>DeleteLookup</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordDeletes>
+        <name>SaveRows</name><label>Save rows</label><locationX>0</locationX><locationY>0</locationY>
+        <inputReference>FindRow</inputReference>
+    </recordDeletes>
+    <recordLookups>
+        <name>FindRow</name><label>Find row</label><locationX>0</locationX><locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>SaveRows</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters><field>Name</field><operator>EqualTo</operator><value><elementReference>needle</elementReference></value></filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly><object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>FindRow</targetReference></connector></start>
+    <status>Active</status>
+    <variables><name>needle</name><dataType>String</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput></variables>
+</Flow>

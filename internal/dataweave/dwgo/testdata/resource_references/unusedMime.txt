@@ -1,0 +1,6 @@
+%dw 2.0
+import fromString from dw::module::Mime
+input payload application/json
+output application/json
+---
+1

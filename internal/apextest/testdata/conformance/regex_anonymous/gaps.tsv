@@ -1,0 +1,5 @@
+id	api	glade
+repeated	50.0	System.AssertException: Assertion Failed: OBS|267,267,313,313,418,418,418,418
+repeated	62.0	System.AssertException: Assertion Failed: OBS|267,267,313,313,418,418,418,418
+repeated	67.0	System.AssertException: Assertion Failed: OBS|267,267,313,313,418,418,418,418
+repeated	68.0	System.AssertException: Assertion Failed: OBS|267,267,313,313,418,418,418,418

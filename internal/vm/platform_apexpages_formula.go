@@ -113,7 +113,7 @@ func (vm *VM) callStandardControllerMember(receiver Value, method string, args [
 			return Null, receiver, false, true, nil
 		}
 		if len(results) > 0 && results[0].ID != "" {
-			record.Fields["Id"] = String(string(results[0].ID))
+			record.Fields["Id"] = databaseResultIDValue(results[0].ID)
 			receiver.Fields["record"] = record
 		}
 		receiver.Fields["originalRecord"] = cloneValue(record)
@@ -1076,6 +1076,7 @@ func (vm *VM) recalculateFormulaSObject(item Value) Value {
 		fieldNames = append(fieldNames, fieldName)
 	}
 	sort.Strings(fieldNames)
+	setField := vm.setExplicitSObjectFieldValue
 	for _, fieldName := range fieldNames {
 		field := definition.Fields[fieldName]
 		if field.Type != storage.FieldCalculated || strings.TrimSpace(field.Formula) == "" {
@@ -1090,7 +1091,7 @@ func (vm *VM) recalculateFormulaSObject(item Value) Value {
 			errorField := fieldName
 			if failure.Type != "" {
 				message = failure.Message
-				setExplicitSObjectField(&item, fieldName, Null)
+				setField(&item, fieldName, Null)
 				if field.Label != "" {
 					errorField = field.Label
 				}
@@ -1099,10 +1100,10 @@ func (vm *VM) recalculateFormulaSObject(item Value) Value {
 			continue
 		}
 		if explicitNull {
-			setExplicitSObjectField(&item, fieldName, Null)
+			setField(&item, fieldName, Null)
 			continue
 		}
-		setExplicitSObjectField(&item, fieldName, vmValueFromStorage(value))
+		setField(&item, fieldName, vmValueFromStorage(value))
 	}
 	result.Fields["sobject"] = item
 	result.Fields["errors"] = errors

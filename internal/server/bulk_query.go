@@ -65,7 +65,7 @@ func (s *Server) handleBulkQueryJobWithPaging(w http.ResponseWriter, r *http.Req
 			return
 		}
 		if r.Method == http.MethodGet {
-			s.writeBulkQueryJobRecord(w, parts[0])
+			s.writeBulkQueryJobRecord(w, r, parts[0])
 			return
 		}
 		if r.Method == http.MethodPatch {

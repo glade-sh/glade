@@ -117,6 +117,11 @@ func newAsyncDrainHostWithFiles(t *testing.T, api string, extra map[string]strin
 
 func newAsyncDrainHostWithController(t *testing.T, api string, extra map[string]string, controller string) asyncDrainHost {
 	t.Helper()
+	return newAsyncDrainHostWithTrigger(t, api, extra, controller, asyncDrainTrigger)
+}
+
+func newAsyncDrainHostWithTrigger(t *testing.T, api string, extra map[string]string, controller, trigger string) asyncDrainHost {
+	t.Helper()
 	root := t.TempDir()
 	for name, content := range extra {
 		writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default", name), content)
@@ -127,7 +132,7 @@ func newAsyncDrainHostWithController(t *testing.T, api string, extra map[string]
 	writeLightningFixtureFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/classes/AsyncCtrl.cls"), controller)
 	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/classes/AsyncCtrl.cls-meta.xml"), meta("ApexClass"))
-	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/triggers/AsyncEvtTrg.trigger"), asyncDrainTrigger)
+	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/triggers/AsyncEvtTrg.trigger"), trigger)
 	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/triggers/AsyncEvtTrg.trigger-meta.xml"), meta("ApexTrigger"))
 	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/objects/AsyncEvt__e/AsyncEvt__e.object-meta.xml"), `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><eventType>HighVolume</eventType><label>Async Evt</label><pluralLabel>Async Evt</pluralLabel><publishBehavior>PublishAfterCommit</publishBehavior></CustomObject>`)
 	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/objects/AsyncEvt__e/fields/Tag__c.field-meta.xml"), `<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Tag__c</fullName><label>Tag</label><length>80</length><required>false</required><type>Text</type></CustomField>`)

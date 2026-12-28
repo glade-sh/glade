@@ -269,5 +269,5 @@ func (vm *VM) joinedJavaText(value Value, result *Result) (string, bool, error) 
 		}
 		return "common.apex.runtime.impl.ExecutionException: " + message, true, nil
 	}
-	return strings.ReplaceAll(class.Name, ".", "$"), true, nil
+	return strings.ReplaceAll(triggerDisplayName(class.Name), ".", "$"), true, nil
 }

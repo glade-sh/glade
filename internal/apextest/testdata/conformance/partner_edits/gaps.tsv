@@ -1,0 +1,5 @@
+api	class	method	glade
+50.0	PartnerEdits	updates	Fail System.CompileError: PartnerEdits.cls:7:26: GLADESEMA019: Field does not exist: IsPartner on Account\nPartnerEdits.cls:7:66: GLADESEMA019: Field does not exist: IsPartner on Account
+62.0	PartnerEdits	updates	Fail System.CompileError: PartnerEdits.cls:7:26: GLADESEMA019: Field does not exist: IsPartner on Account\nPartnerEdits.cls:7:66: GLADESEMA019: Field does not exist: IsPartner on Account
+67.0	PartnerEdits	updates	Fail System.CompileError: PartnerEdits.cls:7:26: GLADESEMA019: Field does not exist: IsPartner on Account\nPartnerEdits.cls:7:66: GLADESEMA019: Field does not exist: IsPartner on Account
+68.0	PartnerEdits	updates	Fail System.CompileError: PartnerEdits.cls:7:26: GLADESEMA019: Field does not exist: IsPartner on Account\nPartnerEdits.cls:7:66: GLADESEMA019: Field does not exist: IsPartner on Account

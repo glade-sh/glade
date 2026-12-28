@@ -1,0 +1,12 @@
+capture: field_visibility
+apis: 50.0 62.0 67.0 68.0
+routes: istest anonymous
+Two fresh Developer scratch orgs, no namespace. Both deletions verified.
+First run 2026-12-26T17:01:17Z to 2026-12-26T17:02:12Z.
+Second run 2026-12-26T17:02:12Z to 2026-12-26T17:03:25Z.
+Both org.tsv files were identical. The saved test reports through an
+assertion. Anonymous reports through debug. No records written.
+Each line gives the requested field and lower-case object lookup result.
+For objects found by canonical name the next flag is object createability.
+Present fields give display type, createability, nillability and default on
+create. Skill was present in both orgs, unlike insert_related_records.

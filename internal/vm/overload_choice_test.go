@@ -215,3 +215,28 @@ func TestOverrideFor(t *testing.T) {
 		}
 	}
 }
+
+// The same machine can run callers at different API versions.
+// NATIVE internal/apextest/testdata/conformance/argument_and_receiver_views/org.tsv:10-17
+func TestIterableChoiceFollowsCallerVersion(t *testing.T) {
+	machine := overloadMachine(t, `
+class Choices
+static Choices.pick(Iterable<String>)
+static Choices.pick(Object)
+`)
+	for _, test := range []struct{ api, argument, want string }{
+		{"57.0", "Set<Id>", "Object"},
+		{"58.0", "Set<Id>", "Iterable<String>"},
+		{"60.0", "List<Id>", "Iterable<String>"},
+		{"59.0", "List<Id>", "Object"},
+		{"57.0", "Set<Id>", "Object"},
+		{"50.0", "List<String>", "Iterable<String>"},
+	} {
+		machine.currentMethod.APIVersion = test.api
+		machine.typeContextNow = nil
+		got := machine.chooseOverload(overloadCall{Kind: overload.Static, Type: "Choices", Name: "pick", Args: []string{test.argument}})
+		if got.Outcome != overload.Chosen || got.Method.Params[0].Type != test.want {
+			t.Errorf("pick(%s) at %s chose %v, want %s", test.argument, test.api, got, test.want)
+		}
+	}
+}

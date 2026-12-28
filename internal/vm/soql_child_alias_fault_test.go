@@ -70,6 +70,22 @@ func TestRound5ChildLookupInlineContactFault(t *testing.T) {
 	}
 }
 
+func TestChildLookupNullLabelDoesNotFault(t *testing.T) {
+	// int6-probes rv-pfr5g7-14, opportunity-Type: the Opportunity has no Type.
+	// A populated label in any returned row still faults.
+	const query = `
+List<Account> rows = [SELECT Id, (SELECT Id, toLabel(Type) AccountId FROM Opportunities) FROM Account WHERE Id=:parentId WITH USER_MODE];
+System.assertEquals(parentId, rows[0].Opportunities[0].AccountId);
+`
+	const second = "insert new Opportunity(Name='Second', Type='New Customer', StageName='Prospecting', CloseDate=Date.today(), AccountId=parentId);"
+	for _, api := range []string{"60.0", "61.0", "62.0", "67.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			assertChildLookupProbeResult(t, runChildLookupProbe(t, api, "anonymous", query), false)
+			assertChildLookupProbeResult(t, runChildLookupProbe(t, api, "anonymous", second+query), true)
+		})
+	}
+}
+
 func assertChildLookupProbeResult(t *testing.T, err error, wantFault bool) {
 	t.Helper()
 	if !wantFault {

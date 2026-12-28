@@ -475,7 +475,7 @@
    "id": "rest_query_account",
    "path": "/services/data/v%s/query?q=SELECT+Id+FROM+Account+LIMIT+1",
    "keyMode": "exact",
-   "localVersions": ["64.0"],
+   "localVersions": ["59.0", "64.0"],
    "native": {
     "59.0": {
      "status": 200,
@@ -536,7 +536,7 @@
    "id": "rest_queryall_account",
    "path": "/services/data/v%s/queryAll?q=SELECT+Id+FROM+Account+LIMIT+1",
    "keyMode": "exact",
-   "localVersions": ["64.0"],
+   "localVersions": ["59.0", "64.0"],
    "native": {
     "59.0": {
      "status": 200,

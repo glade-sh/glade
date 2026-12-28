@@ -1,0 +1,10 @@
+capture: identifier_key_conversion
+apis: 50.0 62.0 67.0 68.0
+routes: istest anonymous
+Two fresh Developer scratch orgs, no namespace. Both deletions verified.
+First run 2026-12-26T17:11:39Z to 2026-12-26T17:12:31Z.
+Second run 2026-12-26T17:12:31Z to 2026-12-26T17:13:43Z.
+Both org.tsv files were identical. The saved test reports through an
+assertion. Anonymous reports through debug. No records written.
+The eight groups are empty then populated maps, each with zero, invalid
+text, null and a valid key. Each group reports containsKey, get, remove.

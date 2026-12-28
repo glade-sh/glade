@@ -1,0 +1,16 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-27T02:07:20Z, 2026-12-27T02:09:32Z
+Observed outcomes: org.tsv
+
+Two Developer scratch orgs, both deleted and verified gone.
+Saved tests, capture-v7. The driver read back deployed class versions.
+The two runs agree. Intentional assertions carry the observations.
+
+WriteTask and WriteEvent are the permission sets in assigned_activity_access.
+A Minimum Access user receives one of the two grants. Each test describes
+both objects and tries to insert, update and delete in user mode. The four
+bits report read, create, update and delete. The assignment expires in two
+days, expired two days ago or was revoked before entering runAs.
+At 50.0 the assignment update prevents deployment of the class.

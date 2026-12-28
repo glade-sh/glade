@@ -125,9 +125,6 @@ func (vm *VM) shouldUseBuiltinStaticPrecedence(original, canonical string) bool 
 			return false
 		}
 	}
-	if vm.inheritedTestPredicatePrecedence(original, canonical) {
-		return true
-	}
 	if _, ok := vm.Globals[root]; ok {
 		return false
 	}
@@ -137,7 +134,7 @@ func (vm *VM) shouldUseBuiltinStaticPrecedence(original, canonical string) bool 
 		}
 	}
 	if vm.currentClass != "" {
-		if _, _, ok := vm.lookupStaticField(vm.currentClass, root); ok {
+		if field, owner, ok := vm.lookupStaticField(vm.currentClass, root); ok && !vm.typeBeforeInheritedCall(root, owner, field, original) {
 			return false
 		}
 		// inner_type_scope: bare publish uses a lexically visible EventBus,
@@ -199,35 +196,21 @@ func (vm *VM) lookupDeclaredNestedType(owner, name string) (string, bool) {
 	return "", false
 }
 
-// PENDING-ROWS: keep the test-context predicate beside an inherited automatic
-// Test property whose source receiver declares no such method. Do not extend
-// this candidate to local bindings, getters, other calls, or declared methods.
-func (vm *VM) inheritedTestPredicatePrecedence(original, canonical string) bool {
-	if canonical != "Test.isRunningTest" {
+// Saved code resolves the type for fields and properties alike. Preserve
+// declared receiver methods on fields registered without Apex source.
+// NATIVE inherited_receiver/org.tsv:2-33 saved 50.0, 62.0, 67.0, 68.0
+func (vm *VM) typeBeforeInheritedCall(name, owner string, field Field, callee string) bool {
+	if !vm.typeBeforeInheritedStatic(name, owner, true) {
 		return false
 	}
-	root, member, ok := strings.Cut(original, ".")
-	if !ok || !strings.EqualFold(root, "Test") || !strings.EqualFold(member, "isRunningTest") {
-		return false
+	if _, system := canonicalSystemNamespaceType(name); system && field.File == "" {
+		_, member, _ := strings.Cut(callee, ".")
+		return vm.lacksReceiverMethod(owner, field, member)
 	}
-	for binding := range vm.Globals {
-		if strings.EqualFold(binding, root) {
-			return false
-		}
-	}
-	if receiver, bound := vm.Globals["this"]; bound && receiver.Kind == ValueObject {
-		if _, _, field := objectFieldValue(receiver, root); field {
-			return false
-		}
-	}
-	context := vm.currentClass
-	if context == "" {
-		context = vm.currentMethod.ClassName
-	}
-	field, owner, found := vm.lookupStaticFieldStrict(context, root)
-	if !found || strings.EqualFold(owner, context) || !field.Property || !field.HasGetter || field.Getter != nil {
-		return false
-	}
+	return true
+}
+
+func (vm *VM) lacksReceiverMethod(owner string, field Field, member string) bool {
 	receiverType := vm.resolveTypeNameInClass(owner, field.Type)
 	class, found := vm.lookupClass(receiverType)
 	if !found || class.PlatformType {
@@ -338,7 +321,8 @@ var canonicalBuiltinStaticCalls = func() map[string]string {
 		"ConnectApi.UserProfiles.setPhoto", "ConnectApi.UserProfiles.deletePhoto",
 		"ConnectApi.NextBestAction.executeStrategy", "ConnectApi.NextBestAction.setRecommendationReaction",
 		"ConnectApi.Orchestration.getOrchestrationInstanceCollection", "ConnectApi.Orchestration.publishOrchestrationEvent", "ConnectApi.Orchestrator.getOrchestrationInstanceCollection", "ConnectApi.Orchestrator.publishOrchestrationEvent",
-		"ConnectApi.ChatterFeeds.getFeedElement", "ConnectApi.ChatterFeeds.getFeedElementsFromFeed", "ConnectApi.ChatterFeeds.postFeedElement", "ConnectApi.ChatterFeeds.postFeedElementBatch", "ConnectApi.ChatterFeeds.postCommentToFeedElement",
+		"ConnectApi.ChatterFeeds.getFeedElement", "ConnectApi.ChatterFeeds.getFeedElementBatch", "ConnectApi.ChatterFeeds.getFeedElementsFromFeed",
+		"ConnectApi.ChatterFeeds.postFeedElement", "ConnectApi.ChatterFeeds.postFeedElementBatch", "ConnectApi.ChatterFeeds.postCommentToFeedElement",
 		"ConnectApi.ChatterFeeds.updateComment", "ConnectApi.ChatterFeeds.getComment", "ConnectApi.ChatterFeeds.getCommentsForFeedElement",
 		"ConnectApi.ChatterUsers.setPhoto", "ConnectApi.ChatterUsers.getReputation",
 		"ConnectApi.CommerceCart.getCartSummary", "ConnectApi.CommerceCart.addItemToCart", "ConnectApi.CommerceCart.addItemsToCart",

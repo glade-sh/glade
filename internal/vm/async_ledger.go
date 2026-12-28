@@ -22,6 +22,8 @@ type asyncLedger struct {
 	nextJob uint64
 	// depth counts host entry points on the stack; the ledger trims at depth 0.
 	depth int
+	// Jobs of a saved subscriber can outlive a rejected publisher save.
+	subscriberJobs []AsyncJob
 }
 
 type asyncMark uint64
@@ -35,9 +37,10 @@ const (
 )
 
 type asyncLedgerEntry struct {
-	undo  func(vm *VM)
-	row   *asyncLedgerRow
-	scope asyncCommitScope
+	undo   func(vm *VM)
+	replay func(vm *VM)
+	row    *asyncLedgerRow
+	scope  asyncCommitScope
 }
 
 type asyncLedgerRow struct {
@@ -92,6 +95,9 @@ func (vm *VM) rollbackAsyncTo(mark asyncMark, journalRollback bool) {
 			continue
 		}
 		ledger.entries = append(ledger.entries, entry)
+		if entry.replay != nil {
+			entry.replay(vm)
+		}
 		if entry.row != nil {
 			vm.putAsyncRow(entry.row.object, entry.row.id, entry.row.after.Clone())
 		}
@@ -119,6 +125,39 @@ func (vm *VM) enterAsyncLedgerHost() func() {
 
 func (vm *VM) appendAsyncLedger(entry asyncLedgerEntry) {
 	vm.asyncLedger.entries = append(vm.asyncLedger.entries, entry)
+}
+
+// Remember the jobs that belong to this subscriber, including a Flow
+// delivery without an AsyncApexJob row. Nested subscribers register first.
+func (vm *VM) rememberSubscriberJobs(after uint64) {
+	if vm.saveSubscriber == nil || vm.asyncLedger.nextJob == after {
+		return
+	}
+	for _, job := range vm.localAsyncJobs {
+		if job.ledgerSeq <= after || vm.isSubscriberJob(job) {
+			continue
+		}
+		vm.asyncLedger.subscriberJobs = append(vm.asyncLedger.subscriberJobs, job)
+		seq := job.ledgerSeq
+		vm.appendAsyncLedger(asyncLedgerEntry{undo: func(vm *VM) {
+			vm.asyncLedger.subscriberJobs = slices.DeleteFunc(vm.asyncLedger.subscriberJobs, func(saved AsyncJob) bool { return saved.ledgerSeq == seq })
+		}})
+	}
+}
+
+func (vm *VM) isSubscriberJob(job AsyncJob) bool {
+	return slices.ContainsFunc(vm.asyncLedger.subscriberJobs, func(saved AsyncJob) bool { return saved.ledgerSeq == job.ledgerSeq })
+}
+
+// RestoreSubscriberJobs selects only callbacks that already have their
+// own commit. The host restores that commit before running them.
+func (vm *VM) RestoreSubscriberJobs() bool {
+	if len(vm.asyncLedger.subscriberJobs) == 0 {
+		return false
+	}
+	vm.localAsyncJobs = vm.asyncLedger.subscriberJobs
+	vm.asyncLedger.subscriberJobs = nil
+	return true
 }
 
 // asyncQueues lists the live pending queues, the current context's first.

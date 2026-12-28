@@ -75,6 +75,11 @@ func TestLocalListCallMatchesSharedDispatch(t *testing.T) {
 					if !handled {
 						t.Fatal("shared dispatcher did not handle list call")
 					}
+					if expr.Operator == "[]=" && index.Kind == ValueNull {
+						// Brackets do not share the answer of List.set here.
+						// NATIVE IncT.nullIndex "x = 7" internal/apextest/testdata/conformance/increment_of_a_list_element/org.tsv:110-113 istest 50.0, 62.0, 67.0, 68.0
+						want, wantErr = Null, newNullDereferenceError("list index")
+					}
 					if wantErr == nil && expr.Operator == "[]=" {
 						want = shared.Globals["items"].Coll.GetList()[int(index.Int)]
 					}

@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+OwnerViewsTest	50.0	istest	true	Failed	bothPrivate=Fail System.AssertException: Assertion Failed: got new,again,end,null,own; callType=Fail System.AssertException: Assertion Failed: got boolean,integer,boolean; outside=Fail System.AssertException: Assertion Failed: got outside2,child; throughParent=Fail System.AssertException: Assertion Failed: got base,changed	50.0	n/a	n/a
+OwnerViewsTest	62.0	istest	true	Failed	bothPrivate=Fail System.AssertException: Assertion Failed: got new,again,end,null,own; callType=Fail System.AssertException: Assertion Failed: got boolean,integer,boolean; outside=Fail System.AssertException: Assertion Failed: got outside2,child; throughParent=Fail System.AssertException: Assertion Failed: got base,changed	62.0	n/a	n/a
+OwnerViewsTest	67.0	istest	true	Failed	bothPrivate=Fail System.AssertException: Assertion Failed: got new,again,end,null,own; callType=Fail System.AssertException: Assertion Failed: got boolean,integer,boolean; outside=Fail System.AssertException: Assertion Failed: got outside2,child; throughParent=Fail System.AssertException: Assertion Failed: got base,changed	67.0	n/a	n/a
+OwnerViewsTest	68.0	istest	true	Failed	bothPrivate=Fail System.AssertException: Assertion Failed: got new,again,end,null,own; callType=Fail System.AssertException: Assertion Failed: got boolean,integer,boolean; outside=Fail System.AssertException: Assertion Failed: got outside2,child; throughParent=Fail System.AssertException: Assertion Failed: got base,changed	68.0	n/a	n/a
+fields	50.0	anonymous	True	False	System.AssertException: Assertion Failed: got base,changed:new,again,end,null,own:outside2,child	50.0	n/a	0
+fields	62.0	anonymous	True	False	System.AssertException: Assertion Failed: got base,changed:new,again,end,null,own:outside2,child	62.0	n/a	0
+fields	67.0	anonymous	True	False	System.AssertException: Assertion Failed: got base,changed:new,again,end,null,own:outside2,child	67.0	n/a	0
+fields	68.0	anonymous	True	False	System.AssertException: Assertion Failed: got base,changed:new,again,end,null,own:outside2,child	68.0	n/a	0
+calls	50.0	anonymous	True	False	System.AssertException: Assertion Failed: got boolean,integer,boolean	50.0	n/a	0
+calls	62.0	anonymous	True	False	System.AssertException: Assertion Failed: got boolean,integer,boolean	62.0	n/a	0
+calls	67.0	anonymous	True	False	System.AssertException: Assertion Failed: got boolean,integer,boolean	67.0	n/a	0
+calls	68.0	anonymous	True	False	System.AssertException: Assertion Failed: got boolean,integer,boolean	68.0	n/a	0

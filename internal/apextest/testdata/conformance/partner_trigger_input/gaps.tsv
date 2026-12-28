@@ -1,0 +1,3 @@
+id	api	glade
+PartnerTriggerInput.upsertAssigned	67.0 68.0	Fail System.AssertException: Assertion Failed: Changed|true|false
+PartnerTriggerInput.upsertSelected	67.0 68.0	Fail System.AssertException: Assertion Failed: Changed|true|false

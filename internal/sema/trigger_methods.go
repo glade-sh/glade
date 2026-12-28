@@ -2,11 +2,13 @@ package sema
 
 import (
 	"cmp"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexlang"
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
@@ -35,6 +37,15 @@ func semaTriggerStatements(member typesys.MemberSymbol) bool {
 	return member.Kind == apexast.DeclarationTrigger && !hasModifier(member.Modifiers, semaTriggerMethodModifier)
 }
 
+// splitTrigger keeps statement offsets intact for both body and query checks.
+func splitTrigger(trigger typesys.TriggerSymbol, source string) (string, []apexast.Declaration, apexast.TriggerParts, error) {
+	parts := trigger.TriggerSource().Parts(trigger.File, source)
+	statements, methods, err := apexast.SplitTrigger(parts.Statements, apexast.TriggerIdentity{
+		File: trigger.File, Name: trigger.Name, ObjectName: trigger.ObjectName, Range: trigger.Range, BodyRange: trigger.BodyRange,
+	})
+	return statements, methods, parts, err
+}
+
 // semaTriggerUnits separates the methods of a trigger from its statements.
 // Salesforce compiles a trigger as a type of its own: the methods are static
 // methods of the type, and its outermost variables are static fields. So a
@@ -46,14 +57,13 @@ func semaTriggerUnits(trigger typesys.TriggerSymbol, body string, bodyOffset int
 	typ, member := semaTriggerBodyDeclaration(trigger)
 	scoped := semaModelWithTriggerScope(model, trigger)
 	whole := []semaTriggerUnit{{typ: typ, member: member, body: body, bodyOffset: bodyOffset, model: scoped}}
-	statements, methods, err := apexast.SplitTrigger(source, apexast.TriggerIdentity{
-		File: trigger.File, Name: trigger.Name, ObjectName: trigger.ObjectName, Range: trigger.Range, BodyRange: trigger.BodyRange,
-	})
+	statements, methods, parts, err := splitTrigger(trigger, source)
+	declarations := parts.Members
 	if err != nil {
 		return whole, nil
 	}
 	whole[0].body = statements[bodyOffset : bodyOffset+len(body)]
-	if len(methods) == 0 {
+	if len(methods) == 0 && len(declarations) == 0 {
 		return whole, nil
 	}
 
@@ -93,8 +103,27 @@ func semaTriggerUnits(trigger typesys.TriggerSymbol, body string, bodyOffset int
 			units = append(units, semaTriggerUnit{typ: typ, member: inTrigger, body: methodBody, bodyOffset: offset})
 		}
 	}
+	if len(declarations) > 0 {
+		local := typesys.TriggerMemberTypes(trigger, typ.Name, declarations)
+		whole[0].typ.Members = local[0].Members
+		for _, nested := range local[1:] {
+			view := semaTypeMembersFromSymbol(nested)
+			scoped = semaModelWithTriggerMembers(scoped, nested.Name, view)
+			scoped.current[scoped.canonicalName(nested.LocalName)] = view
+		}
+		diagnostics = append(diagnostics, triggerDeclarationDiagnostics(trigger, local, source, scoped)...)
+		if len(diagnostics) == 0 {
+			diagnostics = append(diagnostics, parts.Diagnostics...)
+		}
+		units = append(units, triggerMemberBodies(local, source)...)
+	}
 	whole[0].model = semaModelWithTriggerMembers(scoped, typ.Name, members)
 	members.fields = semaTriggerFields(whole[0].body)
+	for _, field := range whole[0].typ.Members {
+		if field.Kind == apexast.DeclarationProperty {
+			members.fields[normalizeName(field.Name)] = field
+		}
+	}
 	methodModel := semaModelWithTriggerMembers(scoped, typ.Name, members)
 	for i := range units {
 		units[i].model = methodModel
@@ -151,8 +180,25 @@ func (a *Analyzer) checkTriggerUnits(index *typesys.Index, trigger typesys.Trigg
 		return slices.ContainsFunc(diagnostics, func(d diagnostic.Diagnostic) bool { return d.Severity == diagnostic.Error })
 	}
 	units, diagnostics := semaTriggerUnits(trigger, body, bodyOffset, source, model)
+	// The analyzer also resolves type references in casts, catches and
+	// signatures through its name table. Keep these names lexical.
+	var scoped *Analyzer
+	for _, decl := range units[0].model.current {
+		if decl.nestingDepth == 0 || !units[0].model.triggerScope(decl.name) {
+			continue
+		}
+		if scoped == nil {
+			copy := *a
+			copy.known = maps.Clone(a.known)
+			scoped = &copy
+			a = scoped
+		}
+		for _, name := range []string{decl.name, shortNestedTypeName(decl.name)} {
+			a.known[a.canonicalName(name)] = TypeReference{Name: decl.name, Kind: TypeApex, Source: trigger.File}
+		}
+	}
 	for _, method := range units[0].declared {
-		diagnostics = append(diagnostics, a.triggerMethodDeclaration(units[0].typ, method, source, units[0].model)...)
+		diagnostics = append(diagnostics, a.triggerMethodDeclaration(units[len(units)-1].typ, method, source, units[0].model)...)
 	}
 	if failed(diagnostics) {
 		return diagnostics
@@ -179,6 +225,11 @@ func (a *Analyzer) triggerMethodDeclaration(typ typesys.TypeSymbol, member types
 			Severity: diagnostic.Error, Code: code, Message: message, NativeMessage: message, File: typ.File,
 			Range: semaRange(source, start, start+length), HasNativeTokenRange: true,
 		}}
+	}
+	for _, annotation := range member.Annotations {
+		if _, known := apexlang.LookupAnnotation(annotation.Name); !known && newRefusals(typ) {
+			return problem("GLADESEMA032", "Annotation does not exist: "+annotation.Name, annotation.Range.Start.Offset, len(annotation.Name)+1)
+		}
 	}
 	if message := triggerModifierProblem(member, typ.EffectiveAPIVersion); message != "" {
 		return problem("GLADESEMA032", message, name, len(member.Name))
@@ -282,7 +333,7 @@ var (
 
 // nativeTriggerDiagnostics gives the errors of a trigger the text and, where
 // it is known, the position of the compiler. The type of a trigger has a name
-// of its own in the model (semaTriggerOwner); the text has the trigger's.
+// of its own in the model (TriggerOwner); the text has the trigger's.
 func nativeTriggerDiagnostics(trigger typesys.TriggerSymbol, unit semaTriggerUnit, body string, bodyOffset int, source string, diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
 	if len(diagnostics) == 0 {
 		return nil
@@ -293,8 +344,8 @@ func nativeTriggerDiagnostics(trigger typesys.TriggerSymbol, unit semaTriggerUni
 	var fields map[string]typesys.MemberSymbol
 	for i := range diagnostics {
 		d := &diagnostics[i]
-		d.Message = strings.ReplaceAll(d.Message, "#trigger:", "")
-		d.NativeMessage = strings.ReplaceAll(d.NativeMessage, "#trigger:", "")
+		d.Message = typesys.TriggerDisplayName(d.Message)
+		d.NativeMessage = typesys.TriggerDisplayName(d.NativeMessage)
 		if !statements {
 			d.Message = strings.ReplaceAll(d.Message, written, method)
 		}
@@ -335,13 +386,13 @@ func nativeTriggerDiagnostics(trigger typesys.TriggerSymbol, unit semaTriggerUni
 			if fields == nil {
 				fields = semaTriggerFields(unit.body)
 			}
-			if field, later := fields[normalizeName(name)]; later && declaredAfter(body[at-bodyOffset:], field.Name) {
+			if field, later := fields[normalizeName(name)]; later && declaredAfter(unit.body[at-bodyOffset:], field.Name) {
 				d.NativeMessage = "Illegal forward reference: " + name
 			}
 		case d.NativeMessage == "" && triggerUnknownCall.MatchString(d.Message):
 			name := triggerUnknownCall.FindStringSubmatch(d.Message)[1]
 			if start := anonymousWordOffset(source, at, name); start >= 0 && emptyCall(source[start+len(name):]) {
-				place("Method does not exist or incorrect signature: void "+name+"() from the type "+trigger.Name, start, start+len(name))
+				place("Method does not exist or incorrect signature: void "+name+"() from the type "+typesys.TriggerDisplayName(unit.typ.Name), start, start+len(name))
 			}
 		}
 	}

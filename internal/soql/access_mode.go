@@ -130,6 +130,30 @@ func SemiJoins(where *Condition) (Condition, bool) {
 	return part, true
 }
 
+// MissingPackageObject checks the FROM names before runtime field access checks.
+func (q Query) MissingPackageObject(org storage.OrgState) bool {
+	missing := func(name string) bool {
+		if storage.StripAnyNamespaceToken(name) == name {
+			return false
+		}
+		_, ok := storage.ResolveVisibleObjectName(org, name)
+		return !ok
+	}
+	if missing(q.Object) {
+		return true
+	}
+	if !q.Where.HasSemiAntiJoin() {
+		return false
+	}
+	joins, _, _ := semiAntiConditions(q.Where)
+	for _, join := range joins {
+		if missing(join.Subquery.Object) {
+			return true
+		}
+	}
+	return false
+}
+
 // ValidateSelectionReferences reports the first unknown name in the order
 // Salesforce reads a query: the select list, then the semi-joins. It leaves the
 // other conditions and the later clauses to ValidateReferences.

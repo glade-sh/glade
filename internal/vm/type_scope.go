@@ -14,7 +14,7 @@ import (
 type typeScope struct {
 	relations  map[typeRelation]int
 	classNames map[string]keptName
-	members    map[string]memberAnswer
+	members    map[memberQuestion]memberAnswer
 	supers     map[superOf]string
 	sObjects   map[string]bool
 	sharing    map[string]nameAnswer
@@ -190,13 +190,19 @@ func buildsSchemaName(name string) bool {
 	return hasPrefixFold(strings.TrimSpace(name), "Schema.")
 }
 
+type memberQuestion struct {
+	name string
+	call bool
+}
+
 func (vm *VM) splitClassMemberPath(name string, call bool) (string, string, bool) {
 	ctx := vm.typeContextHere()
 	if ctx == nil || call && strings.EqualFold(name, "EventBus.publish") || buildsSchemaName(name) {
 		class, member, _, ok := vm.splitClassMemberPathUncached(name, call)
 		return class, member, ok
 	}
-	held, known := ctx.scope.members[name]
+	key := memberQuestion{name, call}
+	held, known := ctx.scope.members[key]
 	if known && !typeContextVerify {
 		return held.class.of(name), held.member.of(name), held.class.ok
 	}
@@ -209,7 +215,7 @@ func (vm *VM) splitClassMemberPath(name string, call bool) (string, string, bool
 	if itself {
 		answer.class = ownPart(name, 0, len(class))
 	}
-	remember(vm, ctx, &ctx.scope.members, name, answer)
+	remember(vm, ctx, &ctx.scope.members, key, answer)
 	return class, member, ok
 }
 

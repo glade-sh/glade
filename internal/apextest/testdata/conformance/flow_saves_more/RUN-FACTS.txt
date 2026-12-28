@@ -1,0 +1,10 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs without a namespace.
+The capture driver ran the same two anonymous cases at each API from
+50.0 through 68.0 in ascending order. It verified the saved class and
+trigger versions in each phase. Flow metadata uses API 67.0.
+
+The assertions report the trigger operation and size, statement and row
+deltas, and the records left after each element. The true suffix asks
+the trigger to refuse a row. Each final assertion rolls back its request.
+All 38 results matched between runs. The omitted residue column was zero
+on every row. Both deletions were verified.

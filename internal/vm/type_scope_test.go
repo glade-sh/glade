@@ -229,3 +229,23 @@ func TestInstanceFieldSlotPerReceiver(t *testing.T) {
 		}
 	})
 }
+
+// A path split while looking for a field cannot decide a later method call.
+// NATIVE internal/apextest/testdata/conformance/static_member_subclass_qualifier/org.tsv:10-13
+func TestNestedCallAfterFieldLookup(t *testing.T) {
+	machine := overloadMachine(t, `
+class Container
+class Container.Part
+class Parent
+class Parent.Part
+class Container.Caller : Parent
+`)
+	inClass(machine, "Container.Caller", func() {
+		for range 2 {
+			machine.splitStaticFieldMember("Part.run")
+			if owner, member, ok := machine.splitClassMember("Part.run"); !ok || owner != "Container.Part" || member != "run" {
+				t.Fatalf("Part.run resolved to %q.%q", owner, member)
+			}
+		}
+	})
+}

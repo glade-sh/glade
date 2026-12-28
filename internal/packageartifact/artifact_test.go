@@ -1,6 +1,7 @@
 package packageartifact
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -531,5 +532,76 @@ func writePackageArtifactTestFile(t *testing.T, path, text string) {
 	}
 	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestComparePackageLabelText(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "CustomLabels.labels-meta.xml")
+	build := func(value string) Artifact {
+		writePackageArtifactTestFile(t, path, "<CustomLabels><labels><fullName>Notice</fullName><value>"+value+"</value></labels></CustomLabels>")
+		a, err := Build("garden", "1.0", project.Project{Root: root, SourceAPIVersion: "67.0", LabelFiles: []string{path}}, schema.Schema{}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return a
+	}
+	a := build("First")
+	if Compare(a, build("First")).SchemaResourceChanged {
+		t.Error("identical labels reported as changed")
+	}
+	if !Compare(a, build("Second")).SchemaResourceChanged {
+		t.Error("package comparison lost a text change with the same label name")
+	}
+}
+
+func TestPublicLabelValuesInPackageJSON(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "CustomLabels.labels-meta.xml")
+	writePackageArtifactTestFile(t, path, `<CustomLabels>
+		<labels><fullName>Empty</fullName><language>en_US</language><value/></labels>
+		<labels><fullName>Unknown</fullName></labels>
+		<labels><fullName>Internal</fullName><protected>true</protected><value>inside only</value></labels>
+	</CustomLabels>`)
+	a, err := Build("garden", "1.0", project.Project{Root: root, SourceAPIVersion: "67.0", LabelFiles: []string{path}}, schema.Schema{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(root, "package.json")
+	if err := WriteJSON(file, a); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved struct {
+		Names  []string `json:"labelNames"`
+		Values map[string]struct {
+			Language string
+			Value    *string
+		} `json:"labelValues"`
+	}
+	if err := json.Unmarshal(data, &saved); err != nil {
+		t.Fatal(err)
+	}
+	empty := saved.Values["garden__Empty"]
+	if len(saved.Names) != 3 || len(saved.Values) != 1 || empty.Language != "en_US" || empty.Value == nil || *empty.Value != "" || strings.Contains(string(data), "inside only") {
+		t.Error("want three names and only the explicit empty public value")
+	}
+}
+
+// An artifact built before label text was saved compares equal to a new one.
+func TestCompareWithArtifactWithoutLabelText(t *testing.T) {
+	old := Artifact{Labels: 1}
+	current := Artifact{Labels: 1, LabelValues: map[string]LabelValue{"ns__A": {Language: "en_US"}}}
+	for _, diff := range []Diff{Compare(old, current), Compare(current, old)} {
+		if diff.SchemaResourceChanged || diff.Changed {
+			t.Errorf("missing label text counted as a change: %+v", diff)
+		}
+	}
+	changed := Artifact{Labels: 1, LabelValues: map[string]LabelValue{"ns__A": {Language: "fr"}}}
+	if !Compare(current, changed).SchemaResourceChanged {
+		t.Error("lost a changed label text")
 	}
 }

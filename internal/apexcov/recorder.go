@@ -134,7 +134,7 @@ func NewProject(components []*Component) *Project {
 	simple := map[string][]classRef{}
 	for _, c := range components {
 		p.byFile[c.File] = c
-		if c.Plan == nil || c.Kind != KindClass {
+		if c.Plan == nil {
 			continue
 		}
 		for _, dotted := range c.Plan.classes {

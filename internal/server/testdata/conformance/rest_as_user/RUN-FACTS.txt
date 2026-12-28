@@ -1,0 +1,17 @@
+Salesforce REST API 62.0 and 68.0, 2026-12-26
+Two independent Developer scratch orgs. Each row is the common observation.
+The request driver used the CLI's authenticated REST command for the reader.
+The metadata under force-app grants Standard User create, read, edit and
+delete on Entry and edit on Visible. RestrictedReader has read only.
+Neither profile can read Secret or Vault. Entry has private sharing.
+The administrator had EntryAdmin and created one Entry named Invisible and
+one named Visible owned by the reader. Both held Sample and Hidden.
+The same reader ran first with Standard User, then RestrictedReader.
+The driver confirmed the active profile before each set of requests.
+
+org.tsv preserves status and the response facts replayed by TestRESTSignedInUser.
+Errors hold code, message and fields (null if absent). Describe holds object
+create, update, delete and the field create and update flags. Global and read
+list the probe names present. Query and search hold counts. Composite holds
+child status and error code or totalSize in order. The test supplies the
+request bodies, paths and predicates. Search indexing time was not measured.

@@ -1,8 +1,4 @@
 form	cases	lines	lines of these cases	tested
 MIN/MAX	17	56	631	m194 m56 m267
-cascade	39	402	825	
-caught refusal	12	71	322	c17 c65 c113
 formula in an after delete trigger	2	2	58	c134 c158
-partial rerun	40	258	1386	c67 c282 c138
-caught refusal, more triggers run natively				c235
 unstable	8	55	274	

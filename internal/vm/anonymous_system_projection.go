@@ -25,7 +25,7 @@ func (vm *VM) anonymousSystemProjectionDenied(query soql.Query) bool {
 		return false
 	}
 	for position, fieldType := range map[int]storage.FieldType{0: storage.FieldString, 2: storage.FieldPicklist, 3: storage.FieldPicklist} {
-		name, ok := storage.ResolveFieldName(object.Definition, vm.Org.Namespace, query.Fields[position])
+		name, ok := storage.ResolveQueryFieldName(vm.Org, object.Definition, query.Fields[position])
 		if !ok || object.Definition.Fields[name].Type != fieldType {
 			return false
 		}

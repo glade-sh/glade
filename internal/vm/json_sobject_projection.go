@@ -108,7 +108,10 @@ func (vm *VM) markJSONQueryProjection(value *Value, paths []string, children []s
 		vm.markJSONQueryProjection(&parent, append([]string{"Id"}, parentPaths[name]...), nil, nil)
 		if relation, ok := vm.parentRelationshipMetadata(value.Type, name); ok && relation.Polymorphic && !typedParents[strings.ToLower(name)] {
 			projection := parent.Fields[jsonSObjectQueryProjectionField]
-			projection.Runtime = "Name"
+			projection.Runtime = jsonOneTargetNameProjection
+			if vm.severalParentTargets(value.Type, relation) {
+				projection.Runtime = "Name"
+			}
 			parent.Fields[jsonSObjectQueryProjectionField] = projection
 		}
 		value.Fields[name] = parent
@@ -121,7 +124,7 @@ func (vm *VM) markJSONQueryProjection(value *Value, paths []string, children []s
 			// Keep a declared project lookup under its own name even when
 			// the record also exposes a colliding standard relationship.
 			lookup := vm.sObjectChildRelationshipLookup(value.Type, name)
-			if lookup.OK && !vm.jsonAcceptsStandardChildName(value.Type, name, lookup) &&
+			if lookup.OK && vm.Org.Namespace == "" && !vm.jsonAcceptsStandardChildName(value.Type, name, lookup) &&
 				vm.jsonAcceptsStandardChildName(value.Type, canonical, lookup) {
 				projection.SetList(append(projection.Coll.GetList(), String(name)))
 				name = canonical
@@ -140,15 +143,16 @@ func (vm *VM) markJSONSubqueryProjection(value *Value, parentObject, relationshi
 	}
 	// Task.AccountId and Event.AccountId have no child relationship name, and the
 	// derived one is that of WhatId. A named relationship comes first.
+	earlier := !vm.newRefusals()
 	matches := func(relation storage.Relationship, named bool) bool {
 		name := relation.ChildRelationship
 		if (name != "") != named {
 			return false
 		}
 		if !named {
-			name = derivedVMChildRelationshipName(definition, relation.Field)
+			name = derivedVMChildRelationshipName(definition, relation.Field, earlier)
 		}
-		return relation.Field != "" && relationshipTargetsObject(relation, parentObject) && vmRelationshipNameMatches(vm.Org.Namespace, name, relationship)
+		return relation.Field != "" && relationshipTargetsObject(relation, parentObject) && vmRelationshipNameMatches(vm.relationshipNamespace(relationship), name, relationship)
 	}
 	at := slices.IndexFunc(definition.Relations, func(relation storage.Relationship) bool { return matches(relation, true) })
 	if at < 0 {
@@ -172,4 +176,29 @@ func (vm *VM) markJSONSubqueryProjection(value *Value, parentObject, relationshi
 	projection.Text = strings.Join(ordered, "\x00")
 	projection.Fields = map[string]Value{relation.Field: platformScalar("Id", string(parentID))}
 	value.Fields[jsonSObjectQueryProjectionField] = projection
+}
+
+// jsonOneTargetNameProjection marks a parent of a polymorphic lookup with one
+// target, such as Opportunity.ContactId. JSON names it Name, as for several
+// targets; getSObjectType gives the object. What Salesforce writes in that JSON
+// is not measured.
+const jsonOneTargetNameProjection = "Name:one"
+
+func jsonNameProjected(value Value) bool {
+	mark := value.Fields[jsonSObjectQueryProjectionField].Runtime
+	return mark == "Name" || mark == jsonOneTargetNameProjection
+}
+
+// severalParentTargets reports a lookup to more than one object. A lookup can
+// also be split over several relations, as with person accounts.
+func (vm *VM) severalParentTargets(objectName string, relation storage.Relationship) bool {
+	if len(relation.ParentObjects) > 1 {
+		return true
+	}
+	if canonical, ok := vm.resolveObjectName(objectName); ok {
+		objectName = canonical
+	}
+	return slices.ContainsFunc(vm.Org.Objects[objectName].Definition.Relations, func(other storage.Relationship) bool {
+		return len(other.ParentObjects) > 1 && strings.EqualFold(other.Field, relation.Field)
+	})
 }

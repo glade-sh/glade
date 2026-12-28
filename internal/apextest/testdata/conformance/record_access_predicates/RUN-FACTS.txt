@@ -1,0 +1,9 @@
+Two Developer scratch orgs, capture-v7, API 50.0, 62.0, 67.0 and 68.0.
+Runs started at 2026-12-26T19:00:27Z and 2026-12-26T19:01:17Z.
+Both runs returned identical rows. Both orgs were deleted and verified gone.
+The deployed class versions were read back. Assertions report the outcomes.
+
+A Standard User runs dynamic UserRecordAccess queries on owned accounts.
+Each group gives results in source order for one list, equality and list
+in both orders, two lists in both orders, OR, two equalities, and a
+HasReadAccess predicate. The smaller operands overlap the larger list.

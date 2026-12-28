@@ -112,7 +112,7 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 	if name, ok := dataWeaveScriptHandleName(value); ok {
 		return String(name), nil
 	}
-	if value.Type == "Type" {
+	if strings.EqualFold(value.Type, "Type") {
 		if text := typeValueText(value); text != "" {
 			if objectName, ok := vm.resolveObjectName(text); ok {
 				return String(vm.sObjectTypeDisplayName(objectName)), nil
@@ -257,7 +257,7 @@ func (vm *VM) defaultObjectDisplayString(value Value) string {
 		for _, name := range fields {
 			parts = append(parts, name+"="+valueStringWithSeen(value.Fields[name], map[uint64]bool{value.Ref: true}))
 		}
-		text = value.Type + ":[" + strings.Join(parts, ", ") + "]"
+		text = triggerDisplayName(value.Type) + ":[" + strings.Join(parts, ", ") + "]"
 	}
 	if !strings.Contains(value.Type, ".") {
 		return text
@@ -267,7 +267,7 @@ func (vm *VM) defaultObjectDisplayString(value Value) string {
 		return text
 	}
 	shortName := value.Type[strings.LastIndex(value.Type, ".")+1:]
-	return shortName + strings.TrimPrefix(text, value.Type)
+	return shortName + strings.TrimPrefix(text, triggerDisplayName(value.Type))
 }
 
 // stubProviderDisplayString is the provider state inside native stub text.
@@ -895,10 +895,11 @@ func setExplicitSObjectFieldKeeping(value *Value, field string, fieldValue Value
 		vm.unmarkSObjectFieldMarker(value, sobjectSavedReferenceFields, field)
 	}
 	clearSObjectFieldAliasValues(value, field, vm)
-	vm.unmarkSObjectFieldMarker(value, sobjectDefaultedFieldsField, field)
 	if vm != nil {
+		// The trigger heap must see whether the original field was defaulted.
 		vm.heapFieldChange(*value, field, fieldValue)
 	}
+	vm.unmarkSObjectFieldMarker(value, sobjectDefaultedFieldsField, field)
 	value.Fields[field] = fieldValue
 	vm.markExplicitSObjectField(value, field)
 	if fieldValue.Kind == ValueNull {
@@ -1362,7 +1363,8 @@ func (vm *VM) unqueriedStoredMissingFieldCanDefaultNull(receiver Value, field st
 func (vm *VM) lazyChildRelationshipLookup(parentObject, field string) lazyChildRelationshipLookup {
 	vm.ensureMetadataCacheGeneration()
 	api := vm.currentSourceAPIVersion()
-	key := strings.ToLower(strings.TrimSpace(parentObject)) + "\x00" + strings.ToLower(strings.TrimSpace(field)) + "\x00" + api
+	earlier := !vm.newRefusals()
+	key := strings.ToLower(strings.TrimSpace(parentObject)) + "\x00" + strings.ToLower(strings.TrimSpace(field)) + "\x00" + vm.childNameVersion()
 	if vm.lazyChildRelCache == nil {
 		vm.lazyChildRelCache = newLazyChildRelationshipLookupCache()
 	}
@@ -1386,9 +1388,9 @@ func (vm *VM) lazyChildRelationshipLookup(parentObject, field string) lazyChildR
 			}
 			childRelationshipName := relation.ChildRelationship
 			if childRelationshipName == "" && canDeriveChildRelationshipName(parentObject, childName, relation) {
-				childRelationshipName = derivedVMChildRelationshipName(childState.Definition, relation.Field)
+				childRelationshipName = derivedVMChildRelationshipName(childState.Definition, relation.Field, earlier)
 			}
-			if childRelationshipName == "" || !vmRelationshipNameMatches(vm.Org.Namespace, childRelationshipName, field) {
+			if childRelationshipName == "" || !vmRelationshipNameMatches(vm.relationshipNamespace(field), childRelationshipName, field) {
 				continue
 			}
 			childMatches = appendUniqueStringFold(childMatches, childName)
@@ -1407,8 +1409,8 @@ func (vm *VM) lazyChildRelationshipLookup(parentObject, field string) lazyChildR
 			if !storage.PlatformChildRelationshipAvailableAtVersion(parentObject, childName, fieldDef.APIName, api) {
 				continue
 			}
-			for _, childRelationshipName := range vmFieldChildRelationshipNames(childState.Definition, fieldDef) {
-				if !vmRelationshipNameMatches(vm.Org.Namespace, childRelationshipName, field) {
+			for _, childRelationshipName := range vmFieldChildRelationshipNames(childState.Definition, fieldDef, earlier) {
+				if !vmRelationshipNameMatches(vm.relationshipNamespace(field), childRelationshipName, field) {
 					continue
 				}
 				childMatches = appendUniqueStringFold(childMatches, childName)
@@ -1474,7 +1476,7 @@ func (vm *VM) loadedChildRelationshipValue(receiver Value, field string) (string
 			continue
 		}
 		for _, childRelationshipName := range lookup.ChildRelationshipNames {
-			if vmRelationshipNameMatches(vm.Org.Namespace, childRelationshipName, actualName) {
+			if vmRelationshipNameMatches(vm.relationshipNamespace(actualName), childRelationshipName, actualName) {
 				if parentRelationshipExists && value.Kind == ValueNull {
 					continue
 				}
@@ -1488,7 +1490,8 @@ func (vm *VM) loadedChildRelationshipValue(receiver Value, field string) (string
 func (vm *VM) loadedChildRelationshipLookup(receiverType, parentObject, field string) loadedChildRelationshipLookup {
 	vm.ensureMetadataCacheGeneration()
 	api := vm.currentSourceAPIVersion()
-	key := strings.ToLower(strings.TrimSpace(receiverType)) + "\x00" + strings.ToLower(strings.TrimSpace(parentObject)) + "\x00" + strings.ToLower(strings.TrimSpace(field)) + "\x00" + api
+	earlier := !vm.newRefusals()
+	key := strings.ToLower(strings.TrimSpace(receiverType)) + "\x00" + strings.ToLower(strings.TrimSpace(parentObject)) + "\x00" + strings.ToLower(strings.TrimSpace(field)) + "\x00" + vm.childNameVersion()
 	if vm.loadedChildRelCache == nil {
 		vm.loadedChildRelCache = newLoadedChildRelationshipLookupCache()
 	}
@@ -1513,9 +1516,9 @@ func (vm *VM) loadedChildRelationshipLookup(receiverType, parentObject, field st
 			}
 			childRelationshipName := relation.ChildRelationship
 			if childRelationshipName == "" && canDeriveChildRelationshipName(parentObject, childName, relation) {
-				childRelationshipName = derivedVMChildRelationshipName(childState.Definition, relation.Field)
+				childRelationshipName = derivedVMChildRelationshipName(childState.Definition, relation.Field, earlier)
 			}
-			if childRelationshipName == "" || !vmRelationshipNameMatches(vm.Org.Namespace, childRelationshipName, field) {
+			if childRelationshipName == "" || !vmRelationshipNameMatches(vm.relationshipNamespace(field), childRelationshipName, field) {
 				continue
 			}
 			lookup.ChildRelationshipNames = appendUniqueStringFold(lookup.ChildRelationshipNames, childRelationshipName)
@@ -1530,7 +1533,7 @@ func (vm *VM) loadedChildRelationshipLookup(receiverType, parentObject, field st
 	if len(lookup.ChildRelationshipNames) == 0 {
 		for _, child := range vm.contentChildRelationships(parentObject) {
 			name := child.relationship.ChildRelationship
-			if vmRelationshipNameMatches(vm.Org.Namespace, name, field) {
+			if vmRelationshipNameMatches(vm.relationshipNamespace(field), name, field) {
 				lookup.ChildRelationshipNames = appendUniqueStringFold(lookup.ChildRelationshipNames, name)
 				lookup.CandidateNames = appendUniqueStringFold(lookup.CandidateNames, name)
 				lookup.CandidateNames = appendUniqueStringFold(lookup.CandidateNames, field)
@@ -1561,7 +1564,7 @@ func (vm *VM) unqueriedParentRelationshipCanDefaultNull(receiver Value, field st
 		if apiName == "" {
 			apiName = name
 		}
-		if fieldDef.Type == storage.FieldReference && vmParentRelationshipNameMatches(vm.Org.Namespace, apiName, field) {
+		if fieldDef.Type == storage.FieldReference && vmParentRelationshipNameMatches(vm.relationshipNamespace(field), apiName, field) {
 			// Metadata relationships retain their metadata resolver; they do not
 			// follow the ordinary record-lookup projection rule.
 			if storage.IsCustomMetadataDefinition(object.Definition) || fieldReferencesNamedMetadata(fieldDef) {
@@ -1750,7 +1753,7 @@ func databaseErrorsList(result dml.Result, resultType string) Value {
 	for _, err := range errors {
 		values = append(values, databaseErrorValue(err))
 	}
-	return List(values...)
+	return typedList("List<Database.Error>", values...)
 }
 
 func databaseResultTypeReturnsNullErrors(resultType string) bool {
@@ -2018,7 +2021,7 @@ func (vm *VM) sObjectFieldDefinition(typeName, field string) (storage.ObjectDefi
 		}
 	}
 	definition = vm.describePreparedDefinition(objectName, definition)
-	fieldName, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, field)
+	fieldName, ok := storage.ResolveQueryFieldName(vm.Org, definition, field)
 	fieldDefinition, defined := definition.Fields[fieldName]
 	if ok && !defined {
 		fieldName, fieldDefinition, defined = storage.ResolveFieldDefinition(definition, vm.Org.Namespace, field)
@@ -2201,7 +2204,14 @@ func (vm *VM) unknownSObjectFieldError(receiver Value, field string, requireDecl
 	if _, ok := syntheticSObjectSystemField(field); ok && !vm.recordTypeFieldAbsent(definition, field) {
 		return nil
 	}
-	if _, queried := receiver.Fields[sobjectQueriedFieldsField]; !queried && isCustomObjectLikeName(objectName) && !vm.hasPlatformEventMetadata(objectName) && (len(requireDeclared) == 0 || !requireDeclared[0]) && !vm.recordTypeFieldAbsent(definition, field) {
+	// Source-only stubs can synthesize fields. A project declaration or
+	// a local twin still requires the qualified column to be present.
+	declaredOnly := len(requireDeclared) != 0 && requireDeclared[0]
+	if storage.IsNamespacedCustomFieldName(field) && (definition.DeploymentOrdinal != 0 || definition.CompleteFieldSnapshot ||
+		storage.HasExactFieldName(definition, storage.StripAnyNamespaceToken(field))) {
+		declaredOnly = true
+	}
+	if _, queried := receiver.Fields[sobjectQueriedFieldsField]; !queried && isCustomObjectLikeName(objectName) && !vm.hasPlatformEventMetadata(objectName) && !declaredOnly && !vm.recordTypeFieldAbsent(definition, field) {
 		if synthetic := syntheticSchemaField(field); synthetic.APIName != "" {
 			return nil
 		}
@@ -2548,7 +2558,7 @@ func (vm *VM) lookupIDFromLoadedParentRelationship(receiver Value, definition st
 		return Null, false
 	}
 	if id := sObjectIDFromFields(parent.Fields); id != "" {
-		return String(string(id)), true
+		return databaseResultIDValue(id), true
 	}
 	return Null, false
 }
@@ -2586,6 +2596,7 @@ func (vm *VM) queriedSObjectFieldsIncludes(receiver Value, field string) bool {
 				return true
 			}
 			return queriedSObjectFieldsMapIncludes(selected, canonical) ||
+				vm.earlierQueriedFieldsInclude(selected, object.Definition, canonical) ||
 				queriedSObjectFieldsMapIncludes(selected, storage.NamespaceTokenName(vm.Org.Namespace, canonical)) ||
 				queriedSObjectFieldsMapIncludes(selected, storage.StripAnyNamespaceToken(canonical)) ||
 				queriedSObjectFieldsMapIncludes(selected, storage.StripAnyNamespaceToken(field)) ||
@@ -2618,8 +2629,8 @@ func (vm *VM) parentRelationshipValue(receiver Value, relationshipName string) (
 		return Null, false
 	}
 	for _, relation := range definition.Relations[vm.firstParentRelation(&definition, relationshipName):] {
-		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
-			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
+		if !vmRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.ParentRelationship, relationshipName) &&
+			!vmParentRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.Field, relationshipName) {
 			continue
 		}
 		return vm.parentRelationshipValueForRelationName(receiver, relation, relationshipName), true
@@ -2650,7 +2661,7 @@ func (vm *VM) parentRelationshipForName(receiver Value, relationshipName string)
 		return storage.Relationship{}, false
 	}
 	for _, relation := range definition.Relations {
-		if vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) {
+		if vmRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.ParentRelationship, relationshipName) {
 			return relation, true
 		}
 	}
@@ -2840,7 +2851,7 @@ func (vm *VM) syntheticParentRelationship(definition storage.ObjectDefinition, r
 			continue
 		}
 		parentRelationship := vm.parentRelationshipNameForReferenceField(definition, field)
-		if !vmRelationshipNameMatches(vm.Org.Namespace, parentRelationship, relationshipName) {
+		if !vmRelationshipNameMatches(vm.relationshipNamespace(relationshipName), parentRelationship, relationshipName) {
 			continue
 		}
 		return storage.Relationship{Field: field.APIName, ParentObjects: append([]string(nil), field.ReferenceTo...), ParentRelationship: parentRelationship, Polymorphic: len(field.ReferenceTo) > 1}, true
@@ -2933,8 +2944,8 @@ func (vm *VM) parentRelationshipShell(receiver Value, relationshipName string) (
 		return Null, false
 	}
 	for _, relation := range definition.Relations[vm.firstParentRelation(&definition, relationshipName):] {
-		if !vmRelationshipNameMatches(vm.Org.Namespace, relation.ParentRelationship, relationshipName) &&
-			!vmParentRelationshipNameMatches(vm.Org.Namespace, relation.Field, relationshipName) {
+		if !vmRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.ParentRelationship, relationshipName) &&
+			!vmParentRelationshipNameMatches(vm.relationshipNamespace(relationshipName), relation.Field, relationshipName) {
 			continue
 		}
 		for _, parentName := range relation.ParentObjects {
@@ -2970,10 +2981,9 @@ func (vm *VM) findOrgRecord(objectName string, id storage.ID) (storage.Record, b
 	if record, ok := object.Records[id]; ok {
 		return record, true
 	}
-	for candidateID, record := range object.Records {
-		if apexIDTextEqual(string(candidateID), string(id)) {
-			return record, true
-		}
+	if other, ok := storage.AlternateID(id); ok && apexIDTextEqual(string(other), string(id)) {
+		record, found := object.Records[other]
+		return record, found
 	}
 	return storage.Record{}, false
 }
@@ -3081,31 +3091,40 @@ func (vm *VM) evaluateSummaryField(receiver Value, fieldDef storage.Field) (stor
 	count := int64(0)
 	total := 0.0
 	matched := false
-	for _, child := range childState.Records {
+	add := func(child storage.Record) {
 		if child.System.IsDeleted {
-			continue
+			return
 		}
 		if !apexIDTextEqual(storageValueIDText(child.Fields[fkFieldName]), string(parent.ID)) {
-			continue
+			return
 		}
 		if !vm.summaryFiltersMatch(childState.Definition, child, fieldDef.SummaryFilterItems) {
-			continue
+			return
 		}
 		if operation == "count" {
 			count++
 			matched = true
-			continue
+			return
 		}
 		value, ok := vm.summaryRecordFieldValue(childState.Definition, child, childFieldName)
 		if !ok {
-			continue
+			return
 		}
 		number, ok := storageNumericValue(value)
 		if !ok {
-			continue
+			return
 		}
 		total += number
 		matched = true
+	}
+	if index := childState.LiveChildren(fkFieldName); index != nil {
+		for key := range index.IDs(parent.ID) {
+			add(childState.Records[key])
+		}
+	} else {
+		for _, child := range childState.Records {
+			add(child)
+		}
 	}
 	if operation == "count" {
 		return storage.IntegerValue(count), true
@@ -3304,7 +3323,8 @@ func sObjectHashCode(value Value, seen map[uint64]bool) int32 {
 func sObjectHashCodeEnv(env hashEnv, value Value, seen map[uint64]bool) int32 {
 	if value.Ref != 0 {
 		if seen[value.Ref] {
-			return 0
+			// Back edges compare by identity.
+			return int32(value.Ref ^ (value.Ref >> 32))
 		}
 		seen[value.Ref] = true
 		defer delete(seen, value.Ref)

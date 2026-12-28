@@ -1,0 +1,7 @@
+Two Developer scratch orgs returned identical rows.
+2026-12-27T03:38:45Z to 2026-12-27T03:53:05Z
+2026-12-27T03:37:14Z to 2026-12-27T03:52:09Z
+APIs 50.0, 62.0, 67.0 and 68.0. Deletion verified.
+The saved test reports by assertion. Anonymous queries report by
+debug. They select no records and drop the help text after the error.
+The insert cases in anonymous_insert_defaults ran in the same capture.

@@ -4,7 +4,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -18,6 +17,10 @@ import (
 // type a name stands for when the declared type of a value and the value
 // itself differ, or when several scopes declare the name.
 var declaredTypeCaptures = []string{
+	"super_path_and_inherited_call",
+	"argument_and_receiver_views",
+	"field_and_method_owners",
+	"inherited_receiver_initialization",
 	"overload_declared_type",
 	"overload_inherited_set",
 	"overload_static_alias",
@@ -30,12 +33,8 @@ var declaredTypeCaptures = []string{
 	"cross_version_list_alias",
 	"collection_conversions",
 	"set_element_classes",
+	"hidden_field_receivers",
 }
-
-// declaredTypeHeapCheck is the check of package tests that the running heap
-// figure is the one of a full walk. A second copy of a list that Salesforce
-// has once fails it, with other figures each time.
-var declaredTypeHeapCheck = regexp.MustCompile(`incremental heap size \d+ != full walk \d+`)
 
 // TestDeclaredTypeCapturesKeepExactGaps compares Glade with every row of the
 // captures. Where Glade answers otherwise, gaps.tsv of the capture holds the
@@ -65,6 +64,11 @@ func compareWithExactGaps(t *testing.T, captures []string) {
 	// The gaps are the interpreter's. TestBoundTierAnswersTheCaptures has the
 	// answers of the bound tier.
 	defer vm.SetBoundTier(false)()
+	compareTierWithExactGaps(t, captures)
+}
+
+func compareTierWithExactGaps(t *testing.T, captures []string) {
+	t.Helper()
 	for _, behavior := range captures {
 		t.Run(behavior, func(capture *testing.T) {
 			t := capture
@@ -86,7 +90,6 @@ func compareWithExactGaps(t *testing.T, captures []string) {
 				t.Helper()
 				key := id + "/" + api
 				got = strings.ReplaceAll(got, "\n", `\n`)
-				got = declaredTypeHeapCheck.ReplaceAllString(got, "incremental heap size != full walk")
 				native = strings.ReplaceAll(native, "\n", `\n`)
 				known := gaps[key]
 				used[key] = true

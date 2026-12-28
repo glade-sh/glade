@@ -162,7 +162,7 @@ func (c querySemanticsChecker) withheldPathProblem(objectName, path string, ctx 
 		return diagnostic.Diagnostic{}, false
 	}
 	offset := findQueryIdentifier(ctx.queryText, path, cursor)
-	if c.apiNamesMatch(parts[0], objectName) {
+	if c.apiNamesMatch(objectName, parts[0]) {
 		parts = parts[1:]
 	}
 	current := objectName

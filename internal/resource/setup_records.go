@@ -66,10 +66,15 @@ func sharingRuleTargets(object string, body []byte) []storage.SharingRuleTarget 
 	}
 	var file struct {
 		Rules []struct {
-			XMLName     xml.Name
-			AccessLevel string   `xml:"accessLevel"`
-			SharedTo    selector `xml:"sharedTo"`
-			SharedFrom  selector `xml:"sharedFrom"`
+			XMLName         xml.Name
+			AccessLevel     string   `xml:"accessLevel"`
+			SharedTo        selector `xml:"sharedTo"`
+			SharedFrom      selector `xml:"sharedFrom"`
+			AccountSettings struct {
+				Case        string `xml:"caseAccessLevel"`
+				Contact     string `xml:"contactAccessLevel"`
+				Opportunity string `xml:"opportunityAccessLevel"`
+			} `xml:"accountSettings"`
 		} `xml:",any"`
 	}
 	if err := xml.Unmarshal(body, &file); err != nil {
@@ -89,6 +94,19 @@ func sharingRuleTargets(object string, body []byte) []storage.SharingRuleTarget 
 		for _, target := range rule.SharedTo.Targets {
 			shared.Kind, shared.Name = target.XMLName.Local, strings.TrimSpace(target.Value)
 			out = append(out, shared)
+			if object == "Account" && shared.Owner && (shared.Level == "Edit" || shared.Level == "Read") {
+				// A child grant follows AccountId. It is not a rule on the child's owner.
+				add := func(child, level string) {
+					if strings.TrimSpace(level) == "Read" {
+						grant := shared
+						grant.Object, grant.Level = child+".AccountId", "Read"
+						out = append(out, grant)
+					}
+				}
+				add("Case", rule.AccountSettings.Case)
+				add("Contact", rule.AccountSettings.Contact)
+				add("Opportunity", rule.AccountSettings.Opportunity)
+			}
 		}
 	}
 	return out

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <interviewLabel>RefuseEdit</interviewLabel><label>RefuseEdit</label>
+    <processType>AutoLaunchedFlow</processType>
+    <customErrors><name>Refuse</name><label>Refuse</label><locationX>0</locationX><locationY>0</locationY><customErrorMessages><errorMessage>custom refusal</errorMessage><isFieldError>false</isFieldError></customErrorMessages></customErrors>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Refuse</targetReference></connector><object>Contact</object><recordTriggerType>Update</recordTriggerType><triggerType>RecordAfterSave</triggerType><filterLogic>and</filterLogic><filters><field>Department</field><operator>EqualTo</operator><value><stringValue>refuse</stringValue></value></filters></start>
+    <status>Active</status>
+
+</Flow>

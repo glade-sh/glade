@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 
+	apexparser "github.com/glade-sh/apex-parser"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
@@ -23,11 +24,9 @@ func singleQuotedStringLineBreakDiagnostics(typ typesys.TypeSymbol, body string,
 		if body[i] != '\'' {
 			continue
 		}
-		if strings.HasPrefix(body[i:], "'''") && i+3 < len(body) && (body[i+3] == '\n' || body[i+3] == '\r') {
-			if close := strings.Index(body[i+3:], "'''"); close >= 0 {
-				i += 3 + close + 2
-				continue
-			}
+		if end, ok := apexparser.MultilineStringEnd(body, i); ok {
+			i = end - 1
+			continue
 		}
 		end := skipSemaString(body, i)
 		if syntax := vm.SOQLBindSourceStringLineBreak(body, i, end+1); syntax != nil {

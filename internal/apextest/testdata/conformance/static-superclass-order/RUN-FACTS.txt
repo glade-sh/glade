@@ -5,4 +5,4 @@ route: istest. Every class logs what it runs; the test reports the log
 org: two disposable scratch orgs per request with the same answers; all deleted after the run
 classes.txt: the classes. StoFormsTest holds single forms on StoTop <- StoMid <- StoLow and small families; SsoOrder*Test 150 random families of T <- M <- L and U that read, write, call and make each other in static code, constructors and the test
 org.tsv: outcomes as returned
-gaps.tsv: what Glade answers where it still differs: a call of a future method runs the static code of its class at once, in Salesforce when the job runs
+The jobFuture row checks when the class of a future method first runs static code.

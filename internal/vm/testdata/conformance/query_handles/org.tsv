@@ -1,0 +1,85 @@
+api	id	outcome
+50.0	locator-49-201	System.AssertException: Assertion Failed: OBS|49|201|49|9849
+50.0	locator-100-2	System.AssertException: Assertion Failed: OBS|100|2|100|200
+50.0	locator-101-2	System.LimitException: Too many SOQL queries: 101
+55.0	locator-49-201	System.AssertException: Assertion Failed: OBS|49|201|49|9849
+55.0	locator-100-2	System.AssertException: Assertion Failed: OBS|100|2|100|200
+55.0	locator-101-2	System.LimitException: Too many SOQL queries: 101
+56.0	locator-49-201	System.AssertException: Assertion Failed: OBS|49|201|49|9849
+56.0	locator-100-2	System.AssertException: Assertion Failed: OBS|100|2|100|200
+56.0	locator-101-2	System.LimitException: Too many SOQL queries: 101
+62.0	locator-49-201	System.AssertException: Assertion Failed: OBS|49|201|49|9849
+62.0	locator-100-2	System.AssertException: Assertion Failed: OBS|100|2|100|200
+62.0	locator-101-2	System.LimitException: Too many SOQL queries: 101
+67.0	locator-49-201	System.AssertException: Assertion Failed: OBS|49|201|49|9849
+67.0	locator-100-2	System.AssertException: Assertion Failed: OBS|100|2|100|200
+67.0	locator-101-2	System.LimitException: Too many SOQL queries: 101
+68.0	locator-49-201	System.AssertException: Assertion Failed: OBS|49|201|49|9849
+68.0	locator-100-2	System.AssertException: Assertion Failed: OBS|100|2|100|200
+68.0	locator-101-2	System.LimitException: Too many SOQL queries: 101
+50.0	locator-50-200	System.AssertException: Assertion Failed: OBS|50|200|50|10000
+50.0	locator-50-201	System.LimitException: Too many query locator rows: 10001
+55.0	locator-50-200	System.AssertException: Assertion Failed: OBS|50|200|50|10000
+55.0	locator-50-201	System.LimitException: Too many query locator rows: 10001
+56.0	locator-50-200	System.AssertException: Assertion Failed: OBS|50|200|50|10000
+56.0	locator-50-201	System.LimitException: Too many query locator rows: 10001
+62.0	locator-50-200	System.AssertException: Assertion Failed: OBS|50|200|50|10000
+62.0	locator-50-201	System.LimitException: Too many query locator rows: 10001
+67.0	locator-50-200	System.AssertException: Assertion Failed: OBS|50|200|50|10000
+67.0	locator-50-201	System.LimitException: Too many query locator rows: 10001
+68.0	locator-50-200	System.AssertException: Assertion Failed: OBS|50|200|50|10000
+68.0	locator-50-201	System.LimitException: Too many query locator rows: 10001
+50.0	cursor-128	System.LimitException: Too many cursors created: 51
+55.0	cursor-128	System.LimitException: Too many cursors created: 51
+56.0	cursor-128	System.LimitException: Too many cursors created: 51
+62.0	cursor-128	System.LimitException: Too many cursors created: 51
+67.0	cursor-128	System.LimitException: Too many cursors created: 51
+68.0	cursor-128	System.LimitException: Too many cursors created: 51
+50.0	getCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+50.0	getCursor-51	System.LimitException: Too many cursors created: 51
+50.0	getQueryLocator-50	System.AssertException: Assertion Failed: OBS|50|1|50
+50.0	getQueryLocator-51	System.AssertException: Assertion Failed: OBS|51|1|51
+50.0	getPaginationCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+50.0	getPaginationCursor-51	System.LimitException: Too many pagination cursors created: 51
+55.0	getCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+55.0	getCursor-51	System.LimitException: Too many cursors created: 51
+55.0	getQueryLocator-50	System.AssertException: Assertion Failed: OBS|50|1|50
+55.0	getQueryLocator-51	System.AssertException: Assertion Failed: OBS|51|1|51
+55.0	getPaginationCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+55.0	getPaginationCursor-51	System.LimitException: Too many pagination cursors created: 51
+56.0	getCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+56.0	getCursor-51	System.LimitException: Too many cursors created: 51
+56.0	getQueryLocator-50	System.AssertException: Assertion Failed: OBS|50|1|50
+56.0	getQueryLocator-51	System.AssertException: Assertion Failed: OBS|51|1|51
+56.0	getPaginationCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+56.0	getPaginationCursor-51	System.LimitException: Too many pagination cursors created: 51
+62.0	getCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+62.0	getCursor-51	System.LimitException: Too many cursors created: 51
+62.0	getQueryLocator-50	System.AssertException: Assertion Failed: OBS|50|1|50
+62.0	getQueryLocator-51	System.AssertException: Assertion Failed: OBS|51|1|51
+62.0	getPaginationCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+62.0	getPaginationCursor-51	System.LimitException: Too many pagination cursors created: 51
+67.0	getCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+67.0	getCursor-51	System.LimitException: Too many cursors created: 51
+67.0	getQueryLocator-50	System.AssertException: Assertion Failed: OBS|50|1|50
+67.0	getQueryLocator-51	System.AssertException: Assertion Failed: OBS|51|1|51
+67.0	getPaginationCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+67.0	getPaginationCursor-51	System.LimitException: Too many pagination cursors created: 51
+68.0	getCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+68.0	getCursor-51	System.LimitException: Too many cursors created: 51
+68.0	getQueryLocator-50	System.AssertException: Assertion Failed: OBS|50|1|50
+68.0	getQueryLocator-51	System.AssertException: Assertion Failed: OBS|51|1|51
+68.0	getPaginationCursor-50	System.AssertException: Assertion Failed: OBS|50|1|1
+68.0	getPaginationCursor-51	System.LimitException: Too many pagination cursors created: 51
+50.0	getCursorWithBinds-50	System.AssertException: Assertion Failed: OBS|50|1|1
+50.0	getCursorWithBinds-51	System.LimitException: Too many cursors created: 51
+55.0	getCursorWithBinds-50	System.AssertException: Assertion Failed: OBS|50|1|1
+55.0	getCursorWithBinds-51	System.LimitException: Too many cursors created: 51
+56.0	getCursorWithBinds-50	System.AssertException: Assertion Failed: OBS|50|1|1
+56.0	getCursorWithBinds-51	System.LimitException: Too many cursors created: 51
+62.0	getCursorWithBinds-50	System.AssertException: Assertion Failed: OBS|50|1|1
+62.0	getCursorWithBinds-51	System.LimitException: Too many cursors created: 51
+67.0	getCursorWithBinds-50	System.AssertException: Assertion Failed: OBS|50|1|1
+67.0	getCursorWithBinds-51	System.LimitException: Too many cursors created: 51
+68.0	getCursorWithBinds-50	System.AssertException: Assertion Failed: OBS|50|1|1
+68.0	getCursorWithBinds-51	System.LimitException: Too many cursors created: 51

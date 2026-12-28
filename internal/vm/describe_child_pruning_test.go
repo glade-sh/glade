@@ -46,7 +46,9 @@ func goldenChildDescribe(t *testing.T, machine *VM, name string) []byte {
 	withSupplement := slices.Contains(supplement.Keys, key)
 	absent := nativeChildDescribeAbsences(t, name, machine.currentMethod.APIVersion)
 	cascades := nativePartnerCascades(t, name)
-	if !withSupplement && len(absent) == 0 && len(cascades) == 0 {
+	unnamed := bytes.Contains(want, []byte(`"relationshipName":{"kind":"string"}`)) ||
+		bytes.Contains(want, []byte(`"relationshipName":{"kind":"string","text":"AIInsightValues"}`))
+	if !withSupplement && len(absent) == 0 && len(cascades) == 0 && !unnamed {
 		return want
 	}
 	var rows []json.RawMessage
@@ -71,6 +73,17 @@ func goldenChildDescribe(t *testing.T, machine *VM, name string) []byte {
 		if absent[[3]string{value.Fields["relationshipName"].Text, child, field}] {
 			continue
 		}
+		// NATIVE unnamed_child_relationship/org.tsv and child_relationship_names/org.tsv.
+		// The original walk invented an owner edge on every standard object.
+		// Check for an owner in the schema independently of the child walk.
+		if field == "OwnerId" && value.Fields["relationshipName"].Text == "" && !goldenChildHasOwner(machine, child) {
+			continue
+		}
+		if child == "AIInsightValue" && field == "SobjectLookupValueId" {
+			raw = bytes.Replace(raw, []byte(`"relationshipName":{"kind":"string","text":"AIInsightValues"}`), []byte(`"relationshipName":{"kind":"null"}`), 1)
+		}
+		// An unnamed edge carries a null name, including a self reference.
+		raw = bytes.Replace(raw, []byte(`"relationshipName":{"kind":"string"}`), []byte(`"relationshipName":{"kind":"null"}`), 1)
 		if cascades[child+"."+field+":"+value.Fields["relationshipName"].Text] {
 			raw = bytes.Replace(raw, []byte(`"cascadeDelete":{"kind":"boolean"}`), []byte(`"cascadeDelete":{"kind":"boolean","bool":true}`), 1)
 		}
@@ -90,6 +103,18 @@ func goldenChildDescribe(t *testing.T, machine *VM, name string) []byte {
 		t.Fatal(err)
 	}
 	return want
+}
+
+func goldenChildHasOwner(machine *VM, child string) bool {
+	if _, standard := storage.ResolveKnownStandardObjectName(child); !standard || storage.IsOwnerBackedObject(child) {
+		return true
+	}
+	def := machine.Org.Objects[child].Definition.Clone()
+	storage.EnsureStandardObjectFields(&def)
+	if _, declared := def.Fields["OwnerId"]; declared {
+		return true
+	}
+	return slices.ContainsFunc(def.Relations, func(r storage.Relationship) bool { return r.Field == "OwnerId" })
 }
 
 // nativePartnerCascades names the partner and contact role relationships of a

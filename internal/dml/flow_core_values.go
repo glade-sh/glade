@@ -25,6 +25,9 @@ func flowCoreSeedScalarDefaults(variables []storage.FlowVariable, frame *flowFra
 func flowCoreFormulaUsesScalars(expression string, frame *flowFrame, captured bool) bool {
 	for _, token := range tokenizeFormula(html.UnescapeString(expression)) {
 		if token.typ == formulaTokenIdent {
+			if _, _, apex := frame.apexPath(token.text); apex {
+				return true
+			}
 			if _, ok := frame.scalars[flowFrameKey(token.text)]; ok {
 				return true
 			}

@@ -12,10 +12,6 @@ import (
 
 const connectAPIFixtureHeader = "X-Glade-ConnectApi-Fixture"
 
-func (s *Server) visualforceRequestRuntime(w http.ResponseWriter) (*vm.VM, error) {
-	return s.visualforceRequestRuntimeForOrg(w, s.Org)
-}
-
 // visualforceRequestRuntimeForOrg binds the request's ConnectApi project
 // fixtures to a runtime over org. A nil w resolves fixtures without reporting
 // them, for validate-only admission checks that write no response.

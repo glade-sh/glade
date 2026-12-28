@@ -5,8 +5,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 const nullOrderMeta = `<?xml version="1.0" encoding="UTF-8"?><ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`
@@ -54,11 +57,27 @@ func checkNullOrderRows(t *testing.T, dir string, apis []string) {
 		native[key{cells[0], cells[1], cells[2]}] = nullOrderOutcome(cells[3])
 	}
 	gaps := map[key]bool{}
+	orderOnly := map[key]bool{}
+	answers := map[key]string{}
 	if listed, err := os.ReadFile(filepath.Join(base, "gaps.tsv")); err == nil {
 		for _, line := range strings.Split(strings.TrimSpace(string(listed)), "\n")[1:] {
 			cells := strings.Split(line, "\t")
 			for _, api := range strings.Fields(cells[2]) {
-				gaps[key{api, cells[0], cells[1]}] = true
+				row := key{api, cells[0], cells[1]}
+				gaps[row] = true
+				orderOnly[row] = len(cells) > 3 && cells[3] == "order of getPopulatedFieldsAsMap"
+				if len(cells) == 4 && strings.HasPrefix(cells[3], "REFS|") {
+					answers[row] = cells[3]
+				}
+			}
+		}
+	}
+	var local map[key]string
+	if dir == "null_order_setup" {
+		local = map[key]string{}
+		for _, r := range readNativeTSV(t, filepath.Join(base, "local.tsv")) {
+			for _, api := range strings.Fields(r["apis"]) {
+				local[key{api, r["class"], r["method"]}] = r["outcome"]
 			}
 		}
 	}
@@ -113,6 +132,16 @@ func checkNullOrderRows(t *testing.T, dir string, apis []string) {
 					switch {
 					case got == want && gaps[row]:
 						t.Errorf("GAPCLOSED\t%s\t%s\t%s", row.class, row.method, api)
+					case gaps[row] && local != nil && orderOnly[row]:
+						// The raw comparison above still checks order. A different
+						// collection of fields is an additional failure.
+						if !slices.Equal(setupMapEntries(got), setupMapEntries(want)) {
+							t.Errorf("%v changed fields: got %q want %q", row, got, want)
+						}
+					case gaps[row] && local != nil && local[row] != got:
+						t.Errorf("LOCAL\t%s\t%s\t%s\t%s", api, row.class, row.method, got)
+					case gaps[row] && strings.HasPrefix(want, "REFS|") && got != answers[row]:
+						t.Errorf("%v got %s, listed %s, native %s", row, got, answers[row], want)
 					case got != want && !gaps[row]:
 						t.Errorf("GAP\t%s\t%s\t%s\ngot  %.300s\nwant %.300s", row.class, row.method, api, got, want)
 					}
@@ -127,11 +156,23 @@ func checkNullOrderRows(t *testing.T, dir string, apis []string) {
 	}
 }
 
+func setupMapEntries(outcome string) []string {
+	entries := strings.Split(strings.TrimPrefix(outcome, "R|"), ",")
+	slices.Sort(entries)
+	return entries
+}
+
 // NATIVE null_order_setup/org.tsv: records built with newSObject(null, true)
 // and set to an explicit null, the inserts of FeedComment, OutgoingEmail,
 // OutgoingEmailRelation, PayGroup and the other lookup owners.
 func TestNullOrderSetupMatchesNative(t *testing.T) {
-	checkNullOrderRows(t, "null_order_setup", conformanceAPIVersions())
+	for _, tier := range []string{"interpreter", "bound"} {
+		t.Run(tier, func(t *testing.T) {
+			restore := vm.SetBoundTier(tier == "bound")
+			t.Cleanup(restore)
+			checkNullOrderRows(t, "null_order_setup", conformanceAPIVersions())
+		})
+	}
 }
 
 // NATIVE describe_reference_targets/org.tsv: getReferenceTo and

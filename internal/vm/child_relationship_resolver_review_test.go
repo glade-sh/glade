@@ -72,8 +72,10 @@ func TestJSONChildRelationshipUnrelatedMissPreservesCompleteWinner(t *testing.T)
 	complete := completeShapedOrg(features)
 	control := candidatePlanMachine(&complete)
 	for _, tc := range []struct{ alias, preload, want string }{
-		{"Notes", "Note", "ContentNote"},
-		{"Notes", "AttachedContentNote", "ContentNote"},
+		// Salesforce gives ContentNote's audit and owner lookups no child
+		// name, so the winner of this alias is the content link's child.
+		{"Notes", "Note", "AttachedContentNote"},
+		{"Notes", "AttachedContentNote", "AttachedContentNote"},
 		{"Calendars", "Calendar", "CalendarView"},
 	} {
 		t.Run(tc.alias+"/"+tc.preload, func(t *testing.T) {

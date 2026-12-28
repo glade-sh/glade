@@ -1,0 +1,13 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs without a namespace.
+Apex classes and triggers were deployed and checked at 50.0, 62.0, 67.0
+and 68.0. The Flows use 67.0. Both runs agreed on every outcome.
+The driver verified both deletions and reported zero anonymous residue.
+Each test method has its own row. Assertion messages report observations
+and roll back anonymous requests.
+
+The same writes select a relationship, an Id or a name. Extra adds a
+second match for the first name. Missing omits the first parent reference
+and searches for an absent name. Skip never enters the Flow. Rollback
+separates the cases. Description writes A, B, A to one shared parent.
+Without explicit field access, the ShortText__c read fails at 67 and 68.
+See flow_save_text for the field access control.

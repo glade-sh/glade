@@ -59,17 +59,6 @@ func fieldKeyMissingUpsertResult(results []dml.Result) bool {
 	return false
 }
 
-// FieldKey 123/125/127 capture a two-input partial upsert of ordinary Text
-// external keys. Keep other cardinalities, key types, seeded IDs and existing
-// error precedence on their previous paths until their boundaries are captured.
-func (vm *VM) fieldKeyRejectDuplicateInputs(records []storage.Record, fieldName string, allOrNone bool, failures []dml.Result) {
-	if allOrNone || len(records) != 2 || len(failures) != 2 || vm.Org == nil || !failures[0].Success || !failures[1].Success ||
-		!recordsShareSingleObject(records) {
-		return
-	}
-	vm.refuseDuplicateUpsertKeys(records, fieldName, failures)
-}
-
 // refuseDuplicateUpsertKeys refuses every row whose Text external key another
 // row of the same 200 has too.
 //
@@ -80,6 +69,9 @@ func (vm *VM) refuseDuplicateUpsertKeys(records []storage.Record, fieldName stri
 	}
 	first := make(map[string]int, len(records))
 	for i, record := range records {
+		if dmlRowFailed(results, i) {
+			continue
+		}
 		field, text, ok := vm.upsertTextKey(record, fieldName)
 		if !ok {
 			continue

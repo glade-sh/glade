@@ -108,7 +108,9 @@ func TestRESTQueryNumberTypesNativeConformance(t *testing.T) {
 			"SELECT Name, Val__c FROM GpNb__c ORDER BY Name DESC",
 		} {
 			rec := restQueryRequest(h, restQueryPath("50.0", "query", query), "")
-			assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "unsupported API version v50.0")
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status %d: %s", rec.Code, rec.Body)
+			}
 		}
 	})
 }

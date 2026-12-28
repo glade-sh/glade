@@ -27,7 +27,7 @@ func TestSiteDetailQualifiedDurableIDFilter(t *testing.T) {
 
 func TestSiteDetailCanQueryEitherStoredOverride(t *testing.T) {
 	org := storage.NewOrgState()
-	storage.SeedProjectVisualforceSite(&org, "Root", "Root", "", true, false, false, nil, "")
+	storage.SeedProjectVisualforceSite(&org, "Root", "Root", "", true, false, nil, "")
 	const durable = "0DM000000000001"
 	const low, high = "0GV000000000001", "0GV000000000002"
 	fixture := storage.NewFixture()

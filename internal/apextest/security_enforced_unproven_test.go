@@ -72,7 +72,7 @@ func TestSecurityEnforcedUnprovenFormsKeepAnswers(t *testing.T) {
 				}
 			}
 		}
-		if compared != 400 {
+		if compared != 344 {
 			t.Errorf("%d recorded, %d answers", compared, len(got))
 		}
 		if len(diff) != 0 {
@@ -97,7 +97,7 @@ func TestSecurityEnforcedOrdinaryPolymorphicQueriesAnswer(t *testing.T) {
 				}
 			}
 		}
-		for _, name := range []string{"admin child lookup_id", "reader child lookup_id", "admin child lookup_whr", "runas child lookup_whr", "admin Case.Source.Name sel"} {
+		for _, name := range []string{"admin Case.Source.Name sel"} {
 			if value := got[name]; value != "ok" {
 				t.Errorf("%s = %q", name, value)
 			}

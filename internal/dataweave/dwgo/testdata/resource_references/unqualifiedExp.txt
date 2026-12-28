@@ -1,0 +1,5 @@
+%dw 2.0
+
+output application/json
+---
+if (true) 0 else exp(1)

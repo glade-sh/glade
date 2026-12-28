@@ -1,0 +1,3 @@
+id	route	file
+checks	istest	SaveScopeTest
+scopes	anonymous	anonymous/scopes.apex

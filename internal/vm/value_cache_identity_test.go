@@ -63,10 +63,11 @@ func TestValuePersistedCacheMatchesParent(t *testing.T) {
 	// the source positions of compiled programs, the removal of
 	// Record.ReadOnlyChildLookup and SystemFields.KnowledgeSchedule (version 26),
 	// and MetadataRegistry.SharingSets and SharingRules (version 27, their levels
-	// and owners since version 28). The type
+	// and owners since version 28), and MetadataRegistry.DeclaredPackages (0.5.5),
+	// without which a restored run reads a declared package prefix as local. The type
 	// of OrgState.SummaryHolds is described too, although no hold is stored.
 	valueHash, cacheHash := fmt.Sprintf("%x", sha256.Sum256(buffer.Bytes())), fmt.Sprintf("%x", sha256.Sum256(data))
-	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "25949b535e2ffeff7a04f59611d5e7ec394091457a778923753fa8ae4474b028" {
+	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "44711d78d00102f9e2e7aa9688041ad382c47a0fd49615e27224b22adce11be1" {
 		t.Fatalf("parent byte digests: gob=%s cache=%s", valueHash, cacheHash)
 	}
 }

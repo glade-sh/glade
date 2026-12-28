@@ -17,17 +17,21 @@ func (vm *VM) unassignedQueriedPartnerFlag(account Value) bool {
 	return !isExplicitSObjectField(account, "IsPartner") && vm.queriedSObjectFieldsIncludes(account, "IsPartner")
 }
 
-// A selected false flag is a projection. Omit it from the update payload so
-// a separate activation survives a later Name edit on the queried Account.
-func (vm *VM) filterQueriedInactivePartnerFlags(records []storage.Record, targets []*Value) {
+// A stale false flag on an active account is visible to before triggers.
+// NATIVE partner_trigger_input/org.tsv:2-5 istest 50.0,62.0,67.0,68.0
+func (vm *VM) filterQueriedInactivePartnerFlags(records, before []storage.Record, targets []*Value) {
 	for i, account := range records {
 		if account.Object != "Account" || !vm.unassignedQueriedPartnerFlag(*targets[i]) {
 			continue
 		}
 		flag, _ := account.GetField("IsPartner")
-		if flag.Kind == storage.ValueBoolean && !flag.Boolean {
-			deleteRecordFieldAliases(&records[i], "IsPartner")
+		if flag.Kind != storage.ValueBoolean || flag.Boolean {
+			continue
 		}
+		if active, _ := before[i].GetField("IsPartner"); active.Boolean && vm.Org.HasFeature("Communities") {
+			continue
+		}
+		deleteRecordFieldAliases(&records[i], "IsPartner")
 	}
 }
 

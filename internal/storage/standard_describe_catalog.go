@@ -168,7 +168,41 @@ func standardDescribeFieldForName(objectName, fieldName string) (standardDescrib
 	return standardDescribeField{}, false
 }
 
+// StandardFieldLiteralDefault distinguishes a catalog value from a formula.
+func StandardFieldLiteralDefault(object string, field Field) bool {
+	if field.DefaultValueFromMetadata || field.Type != FieldPicklist || field.DefaultValue == "" {
+		return false
+	}
+	raw, found := standardDescribeFieldForName(object, field.APIName)
+	return found && raw.DefaultValueFormula == nil && raw.DefaultValue == field.DefaultValue
+}
+
+func StandardFieldSearchPrefilterable(object, field string) bool {
+	raw, found := standardDescribeFieldForName(object, field)
+	return found && raw.SearchPrefilterable
+}
+
+// StandardTargetOnlyField reports a concrete target's column missing from
+// the Name projection. Unknown relationships keep regular query validation.
+func StandardTargetOnlyField(object, lookup, column string) bool {
+	field, known := standardDescribeFieldForName(object, lookup)
+	if !known || !field.NamePointing || !field.Polymorphic {
+		return false
+	}
+	if _, common := standardDescribeFieldForName("Name", column); common {
+		return false
+	}
+	for _, target := range field.ReferenceTo {
+		if _, found := standardDescribeFieldForName(target, column); found {
+			return true
+		}
+	}
+	return false
+}
+
 type standardDescribeField struct {
+	NamePointing        bool                            `json:"namePointing,omitempty"`
+	SearchPrefilterable bool                            `json:"searchPrefilterable,omitempty"`
 	RestrictedPicklist  bool                            `json:"restrictedPicklist,omitempty"`
 	Name                string                          `json:"name"`
 	NameField           *bool                           `json:"nameField"`

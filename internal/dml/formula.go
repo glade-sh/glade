@@ -1210,6 +1210,9 @@ func (p *formulaParser) fieldValue(field string) formulaValue {
 }
 
 func (p *formulaParser) valueForRecordField(record storage.Record, field string) formulaValue {
+	if record.Object == "" {
+		record.Object = p.definition.APIName
+	}
 	if p.flowRecordContext && len(field) > len("$Record.") && strings.EqualFold(field[:len("$Record.")], "$Record.") {
 		field = field[len("$Record."):]
 	}
@@ -1306,7 +1309,7 @@ func (p *formulaParser) valueForRecordField(record storage.Record, field string)
 			if value, ok := p.validationSystemFieldValue(record, field, fieldDef); ok {
 				return value
 			}
-			value := formulaFieldValueForDefinition(record, field, fieldDef)
+			value := formulaFieldValueForDefinition(record, field, fieldDef, p.definition)
 			if p.storedFormula && value.kind == formulaString && strings.TrimSpace(value.text) == "" {
 				value = formulaValue{kind: formulaNull, fieldType: fieldDef.Type}
 			}
@@ -1494,7 +1497,7 @@ func (p *formulaParser) setupFieldValue(field string) (formulaValue, bool) {
 	}
 	record, found := setupCustomSettingRecord(*p.org, object, p.setupActor(), fieldName)
 	if found {
-		return formulaFieldValueForDefinition(record, fieldName, fieldDef), true
+		return formulaFieldValueForDefinition(record, fieldName, fieldDef, definition), true
 	}
 	if value, ok := defaultValueForRecordField(p.org, definition, storage.Record{Object: objectName, Fields: map[string]storage.Value{}}, fieldDef); ok {
 		return formulaStorageValueForDefinition(value, fieldDef), true
@@ -1556,7 +1559,7 @@ func setupCustomSettingRecord(org storage.OrgState, object storage.ObjectState, 
 			if !found {
 				fallback, found = record, true
 			}
-			if value, ok := record.GetField(fieldName); ok && value.Kind != storage.ValueNull {
+			if value, ok := formulaStoredField(record, object.Definition, fieldName); ok && value.Kind != storage.ValueNull {
 				return record, true
 			}
 		}
@@ -2029,7 +2032,7 @@ func formulaRelationshipFieldValue(org *storage.OrgState, definition storage.Obj
 		if !ok {
 			return formulaValue{}, false
 		}
-		value, ok := formulaRecordField(currentRecord, lookupField.APIName)
+		value, ok := formulaStoredField(currentRecord, currentDefinition, lookupField.APIName)
 		if !ok && !currentRecord.HasExplicitNull(lookupField.APIName) {
 			value, ok = existingSystemFieldValue(currentRecord, lookupField.APIName)
 		}
@@ -2052,6 +2055,9 @@ func formulaRelationshipFieldValue(org *storage.OrgState, definition storage.Obj
 		return formulaMissingRelationshipValue(*org, lookupField, parts[index+1:], namespace), true
 	}
 	last := parts[len(parts)-1]
+	if currentRecord.Object == "" {
+		currentRecord.Object = currentDefinition.APIName
+	}
 	resolutionNamespace := formulaSourceNamespace(namespace, currentDefinition)
 	if resolved, ok := storage.ResolveFieldName(currentDefinition, resolutionNamespace, last); ok {
 		last = resolved
@@ -2091,7 +2097,7 @@ func formulaRelationshipFieldValue(org *storage.OrgState, definition storage.Obj
 		}
 	}
 	if fieldDef, ok := currentDefinition.Fields[last]; ok {
-		if value, ok := formulaRecordField(currentRecord, last); ok && value.Kind != storage.ValueNull {
+		if value, ok := formulaStoredField(currentRecord, currentDefinition, last); ok && value.Kind != storage.ValueNull {
 			return formulaStorageValueForDefinition(value, fieldDef), true
 		}
 	}
@@ -2101,7 +2107,7 @@ func formulaRelationshipFieldValue(org *storage.OrgState, definition storage.Obj
 		}
 	}
 	if fieldDef, ok := currentDefinition.Fields[last]; ok {
-		return formulaFieldValueForDefinition(currentRecord, last, fieldDef), true
+		return formulaFieldValueForDefinition(currentRecord, last, fieldDef, currentDefinition), true
 	}
 	return formulaFieldValue(currentRecord, last), true
 }
@@ -2119,7 +2125,7 @@ func formulaMissingRelationshipValue(org storage.OrgState, lookup storage.Field,
 				return value
 			}
 		}
-		value := formulaFieldValueForDefinition(storage.Record{}, name, field)
+		value := formulaFieldValueForDefinition(storage.Record{}, name, field, storage.ObjectDefinition{})
 		value.missingRelationship = true
 		return value
 	}
@@ -2269,7 +2275,7 @@ func formulaRelationshipRecordDefinition(org storage.OrgState, lookupField stora
 func formulaRelationshipAliasMatches(namespace string, lookupField storage.Field, relationship, stored string) bool {
 	candidates := append([]string{relationship}, formulaRelationshipNames(lookupField)...)
 	for _, candidate := range candidates {
-		if formulaRelationshipNameEqual(namespace, candidate, stored) {
+		if formulaRelationshipNameEqual(namespace, stored, candidate) {
 			return true
 		}
 	}
@@ -2277,19 +2283,7 @@ func formulaRelationshipAliasMatches(namespace string, lookupField storage.Field
 }
 
 func formulaRelationshipNameEqual(namespace, left, right string) bool {
-	if strings.EqualFold(left, right) {
-		return true
-	}
-	if strings.EqualFold(storage.StripAnyNamespaceToken(left), storage.StripAnyNamespaceToken(right)) {
-		return true
-	}
-	if namespace != "" && (strings.EqualFold(storage.NamespaceTokenName(namespace, left), right) ||
-		strings.EqualFold(storage.NamespaceTokenName(namespace, right), left) ||
-		strings.EqualFold(storage.StripNamespaceToken(namespace, left), right) ||
-		strings.EqualFold(storage.StripNamespaceToken(namespace, right), left)) {
-		return true
-	}
-	return false
+	return storage.MatchesAPIName(namespace, left, right)
 }
 
 func formulaFieldValue(record storage.Record, field string) formulaValue {
@@ -2309,7 +2303,7 @@ func formulaFieldValue(record storage.Record, field string) formulaValue {
 	return formulaStorageValue(value)
 }
 
-func formulaFieldValueForDefinition(record storage.Record, field string, fieldDef storage.Field) formulaValue {
+func formulaFieldValueForDefinition(record storage.Record, field string, fieldDef storage.Field, definition storage.ObjectDefinition) formulaValue {
 	if field == "Id" {
 		value := formulaFieldValue(record, field)
 		value.fieldType = fieldDef.Type
@@ -2319,7 +2313,7 @@ func formulaFieldValueForDefinition(record storage.Record, field string, fieldDe
 	if record.ExplicitNulls[field] {
 		return formulaValue{kind: formulaNull, fieldType: fieldDef.Type, display: strings.ToUpper(fieldDef.DisplayType)}
 	}
-	value, ok := formulaRecordField(record, field)
+	value, ok := formulaStoredField(record, definition, field)
 	if !ok || value.Kind == storage.ValueNull {
 		return formulaValue{kind: formulaNull, fieldType: fieldDef.Type, display: strings.ToUpper(fieldDef.DisplayType)}
 	}
@@ -2327,17 +2321,25 @@ func formulaFieldValueForDefinition(record storage.Record, field string, fieldDe
 }
 
 func formulaRecordField(record storage.Record, field string) (storage.Value, bool) {
+	return formulaStoredField(record, storage.ObjectDefinition{}, field)
+}
+
+func formulaStoredField(record storage.Record, definition storage.ObjectDefinition, field string) (storage.Value, bool) {
 	if value, ok := record.GetField(field); ok {
 		return value, true
 	}
-	stripped := storage.StripAnyNamespaceToken(field)
-	if stripped != field {
-		if value, ok := record.GetField(stripped); ok {
-			return value, true
+	// Legacy records without an object type store fields by short name.
+	if local := storage.StripAnyNamespaceToken(field); local != field {
+		if record.Object == "" && len(definition.Fields) == 0 {
+			return record.GetField(local)
 		}
+		return record.LegacyPackageField(definition, field)
 	}
 	for candidate, value := range record.Fields {
-		if strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped) {
+		if storage.MatchesAPIName("", candidate, field) {
+			if storage.HasExactFieldName(definition, field) && storage.HasExactFieldName(definition, candidate) {
+				continue
+			}
 			return value, true
 		}
 	}

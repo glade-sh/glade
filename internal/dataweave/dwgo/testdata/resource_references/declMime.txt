@@ -1,0 +1,6 @@
+%dw 2.0
+import dw::module::Mime as M
+output application/json
+fun later(x) = M::fromString(x)
+---
+1

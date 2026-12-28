@@ -64,3 +64,19 @@ func TestRunnerAnonymousNativeAdmission(t *testing.T) {
 		})
 	}
 }
+
+func TestRunnerAnonymousPrefixInMethod(t *testing.T) {
+	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, source := range []string{
+		"void bump(List<Integer> xs) { ++xs[0]; } List<Integer> vals = new List<Integer>{1}; bump(vals); System.assertEquals(2, vals[0]);",
+		"List<Integer> unused, xs = new List<Integer>{1}; void bump() { ++xs[0]; } bump(); System.assertEquals(2, xs[0]);",
+	} {
+		result, err := NewRunner(ws, RunnerOptions{}).Run(t.Context(), RunRequest{AnonymousBody: source})
+		if err != nil || result.Status != RunStatusPass {
+			t.Fatalf("run: %v %s %+v", err, result.Status, result.Diagnostics)
+		}
+	}
+}

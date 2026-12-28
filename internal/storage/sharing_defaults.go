@@ -20,3 +20,13 @@ var standardObjectDefaultSharingModels = map[string]string{
 func StandardObjectDefaultSharingModel(objectName string) string {
 	return standardObjectDefaultSharingModels[strings.ToLower(strings.TrimSpace(objectName))]
 }
+
+// StandardOwnerRules reports the standard objects with captured owner rules.
+// NATIVE owner_standard_sharing/org.tsv, private defaults.
+func StandardOwnerRules(object string) bool {
+	switch object {
+	case "Account", "Case", "Contact", "Lead", "Opportunity":
+		return true
+	}
+	return false
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <interviewLabel>SelfTwice</interviewLabel><label>SelfTwice</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates><name>First</name><label>First</label><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Second</targetReference></connector><inputAssignments><field>Description</field><value><stringValue>first</stringValue></value></inputAssignments><inputReference>$Record</inputReference></recordUpdates>
+    <recordUpdates><name>Second</name><label>Second</label><locationX>0</locationX><locationY>0</locationY><inputAssignments><field>Site</field><value><stringValue>second</stringValue></value></inputAssignments><inputReference>$Record</inputReference></recordUpdates>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>First</targetReference></connector><object>Account</object><recordTriggerType>Create</recordTriggerType><triggerType>RecordAfterSave</triggerType><filterLogic>and</filterLogic><filters><field>Name</field><operator>StartsWith</operator><value><stringValue>self</stringValue></value></filters></start>
+    <status>Active</status>
+
+</Flow>

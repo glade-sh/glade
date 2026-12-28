@@ -1,0 +1,37 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+thisField	50.0	saved	false	false	ReceiverThisfield: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	50.0	n/a	n/a
+thisField	62.0	saved	false	false	ReceiverThisfield: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	62.0	n/a	n/a
+thisField	67.0	saved	false	false	ReceiverThisfield: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	67.0	n/a	n/a
+thisField	68.0	saved	false	false	ReceiverThisfield: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	68.0	n/a	n/a
+thisWrite	50.0	saved	false	false	ReceiverThiswrite: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	50.0	n/a	n/a
+thisWrite	62.0	saved	false	false	ReceiverThiswrite: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	62.0	n/a	n/a
+thisWrite	67.0	saved	false	false	ReceiverThiswrite: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	67.0	n/a	n/a
+thisWrite	68.0	saved	false	false	ReceiverThiswrite: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	68.0	n/a	n/a
+superField	50.0	saved	false	false	ReceiverSuperfield: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	50.0	n/a	n/a
+superField	62.0	saved	false	false	ReceiverSuperfield: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	62.0	n/a	n/a
+superField	67.0	saved	false	false	ReceiverSuperfield: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	67.0	n/a	n/a
+superField	68.0	saved	false	false	ReceiverSuperfield: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	68.0	n/a	n/a
+thisCall	50.0	saved	false	false	ReceiverThiscall: Static method cannot be referenced from a non static context: Integer ReceiverBase.number()	50.0	n/a	n/a
+thisCall	62.0	saved	false	false	ReceiverThiscall: Static method cannot be referenced from a non static context: Integer ReceiverBase.number()	62.0	n/a	n/a
+thisCall	67.0	saved	false	false	ReceiverThiscall: Static method cannot be referenced from a non static context: Integer ReceiverBase.number()	67.0	n/a	n/a
+thisCall	68.0	saved	false	false	ReceiverThiscall: Static method cannot be referenced from a non static context: Integer ReceiverBase.number()	68.0	n/a	n/a
+superCall	50.0	saved	false	false	ReceiverSupercall: Static method cannot be referenced from a non static context: Integer ReceiverBase.number()	50.0	n/a	n/a
+superCall	62.0	saved	false	false	ReceiverSupercall: Static method cannot be referenced from a non static context: Integer ReceiverBase.number()	62.0	n/a	n/a
+superCall	67.0	saved	false	false	ReceiverSupercall: Static method cannot be referenced from a non static context: Integer ReceiverBase.number()	67.0	n/a	n/a
+superCall	68.0	saved	false	false	ReceiverSupercall: Static method cannot be referenced from a non static context: Integer ReceiverBase.number()	68.0	n/a	n/a
+instance	50.0	saved	true	true	class deployed	50.0	n/a	n/a
+instance	62.0	saved	true	true	class deployed	62.0	n/a	n/a
+instance	67.0	saved	true	true	class deployed	67.0	n/a	n/a
+instance	68.0	saved	true	true	class deployed	68.0	n/a	n/a
+qualified	50.0	saved	true	true	class deployed	50.0	n/a	n/a
+qualified	62.0	saved	true	true	class deployed	62.0	n/a	n/a
+qualified	67.0	saved	true	true	class deployed	67.0	n/a	n/a
+qualified	68.0	saved	true	true	class deployed	68.0	n/a	n/a
+ownStatic	50.0	saved	false	false	ReceiverOwnstatic: Static field cannot be referenced from a non static context: own from the type ReceiverOwnstatic	50.0	n/a	n/a
+ownStatic	62.0	saved	false	false	ReceiverOwnstatic: Static field cannot be referenced from a non static context: own from the type ReceiverOwnstatic	62.0	n/a	n/a
+ownStatic	67.0	saved	false	false	ReceiverOwnstatic: Static field cannot be referenced from a non static context: own from the type ReceiverOwnstatic	67.0	n/a	n/a
+ownStatic	68.0	saved	false	false	ReceiverOwnstatic: Static field cannot be referenced from a non static context: own from the type ReceiverOwnstatic	68.0	n/a	n/a
+initializer	50.0	saved	false	false	ReceiverInitializer: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	50.0	n/a	n/a
+initializer	62.0	saved	false	false	ReceiverInitializer: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	62.0	n/a	n/a
+initializer	67.0	saved	false	false	ReceiverInitializer: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	67.0	n/a	n/a
+initializer	68.0	saved	false	false	ReceiverInitializer: Static field cannot be referenced from a non static context: sharedValue from the type ReceiverBase	68.0	n/a	n/a

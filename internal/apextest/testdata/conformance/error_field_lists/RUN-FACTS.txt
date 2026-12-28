@@ -1,0 +1,9 @@
+capture: error_field_lists
+apis: 50.0 62.0 67.0 68.0
+routes: istest anonymous
+Two fresh Developer scratch orgs, no namespace. Both deletions verified.
+First run 2026-12-26T18:21:01Z to 2026-12-26T18:22:08Z.
+Second run 2026-12-26T18:22:15Z to 2026-12-26T18:23:35Z.
+The two org.tsv files were identical. The controls read the list twice,
+change an element and clear a copy. The anonymous inserts failed with
+no residue. No org data was used.

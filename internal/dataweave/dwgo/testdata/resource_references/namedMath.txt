@@ -1,0 +1,5 @@
+%dw 2.0
+import exp from dw::util::Math
+output application/json
+---
+true

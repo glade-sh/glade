@@ -124,6 +124,7 @@ func writeJSON(out *limitedOutput, v value, f format) error {
 }
 
 type jsonValueWriter struct {
+	dw     bool
 	out    *limitedOutput
 	config jsonFormatting
 	nodes  int
@@ -141,13 +142,22 @@ func (w *jsonValueWriter) quoted(text string) error {
 	if err := encoder.Encode(text); err != nil {
 		return err
 	}
-	_, err := w.out.Write(bytes.TrimSuffix(buf.Bytes(), []byte{'\n'}))
+	quoted := bytes.TrimSuffix(buf.Bytes(), []byte{'\n'})
+	if w.dw {
+		// Both keys and values are DataWeave source literals.
+		quoted = bytes.ReplaceAll(quoted, []byte("$"), []byte(`\$`))
+	}
+	_, err := w.out.Write(quoted)
 	return err
 }
 
-func (w *jsonValueWriter) separator(depth, count int) error {
+func (w *jsonValueWriter) separator(depth, count int, list bool) error {
 	if count > 0 {
-		if err := w.put(","); err != nil {
+		comma := ","
+		if list && w.dw {
+			comma = ", "
+		}
+		if err := w.put(comma); err != nil {
 			return err
 		}
 	}
@@ -158,7 +168,12 @@ func (w *jsonValueWriter) separator(depth, count int) error {
 }
 
 func (w *jsonValueWriter) close(depth, count int, token string) error {
-	if w.config.indent && count > 0 {
+	if w.config.indent && (count > 0 || !w.dw) {
+		if count == 0 {
+			if err := w.separator(depth+1, 0, false); err != nil {
+				return err
+			}
+		}
 		if err := w.put("\n" + strings.Repeat("  ", depth)); err != nil {
 			return err
 		}
@@ -186,6 +201,9 @@ func (w *jsonValueWriter) write(v value, depth int) error {
 		}
 		return w.put(text)
 	case "string", "key", "type", "date", "datetime", "time", "period", "blob":
+		if w.dw && (evalIsTemporal(v) || v.kind == "period") {
+			return w.put("|" + v.text + "|")
+		}
 		return w.quoted(v.text)
 	case "list", "query-list":
 		if err := w.put("["); err != nil {
@@ -196,7 +214,7 @@ func (w *jsonValueWriter) write(v value, depth int) error {
 			if item.kind == "null" && w.config.skipListNulls {
 				continue
 			}
-			if err := w.separator(depth+1, count); err != nil {
+			if err := w.separator(depth+1, count, true); err != nil {
 				return err
 			}
 			if err := w.write(item, depth+1); err != nil {
@@ -214,10 +232,14 @@ func (w *jsonValueWriter) write(v value, depth int) error {
 			if item.value.kind == "null" && w.config.skipObjectNulls {
 				continue
 			}
-			if err := w.separator(depth+1, count); err != nil {
+			if err := w.separator(depth+1, count, false); err != nil {
 				return err
 			}
-			if err := w.quoted(item.name); err != nil {
+			if w.dw && dwIdentifier.MatchString(item.name) {
+				if err := w.put(item.name); err != nil {
+					return err
+				}
+			} else if err := w.quoted(item.name); err != nil {
 				return err
 			}
 			if err := w.put(": "); err != nil {
@@ -233,6 +255,8 @@ func (w *jsonValueWriter) write(v value, depth int) error {
 		return fmt.Errorf("cannot write %s as JSON", v.kind)
 	}
 }
+
+var dwIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 var decimalJSONPattern = regexp.MustCompile(`^([+-]?)([0-9]*)(\.[0-9]*)?([eE][+-]?[0-9]+)?$`)
 

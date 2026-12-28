@@ -83,7 +83,8 @@ func TestAnonymousIncrementShapesKeepCanonicalTwins(t *testing.T) {
 		t.Run(api+"/prefix statement parse", func(t *testing.T) {
 			const dates = "List<Date> l = new List<Date>{Date.today()};\n"
 			const accounts = "Map<String,Account> m = new Map<String,Account>{'one' => new Account(AnnualRevenue = 2)};\n"
-			for _, body := range []string{nested + "++l[0][0];", dates + "++l[0];", dates + "--/* c */l[0];"} {
+			requireNoIncrementErrors(t, anonymous(nested+"++l[0][0];"))
+			for _, body := range []string{dates + "++l[0];", dates + "--/* c */l[0];"} {
 				requireIncrementDiagnostic(t, anonymous(body).Diagnostics, "GLADESEMA_ANONYMOUS_PARSE", "")
 			}
 			// R018 and R4-04 compile; a comment between the tokens changes nothing.
@@ -107,9 +108,9 @@ func TestAnonymousIncrementShapesKeepCanonicalTwins(t *testing.T) {
 			path := filepath.Join(root, "Box.cls")
 			writeSemaFile(t, path, box)
 			index := typesys.Build(project.Project{Root: root, SourceAPIVersion: api, ApexFiles: []string{path}}, schema.Schema{})
-			// R4-11 compiles; a property key keeps the name-path rejection.
+			// R4-11 compiles, and so does a numeric field behind any other key.
 			requireNoIncrementErrors(t, AnalyzeAnonymous(index, accounts+"Account acc = new Account(Name = 'one');\n++m.get(acc.Name).AnnualRevenue;", api))
-			requireIncrementDiagnostic(t, AnalyzeAnonymous(index, accounts+"Box b = new Box();\n++m.get(b.key).AnnualRevenue;", api).Diagnostics, "GLADESEMA_ANONYMOUS_PARSE", "expected ; at byte")
+			requireNoIncrementErrors(t, AnalyzeAnonymous(index, accounts+"Box b = new Box();\n++m.get(b.key).AnnualRevenue;", api))
 		})
 	}
 }

@@ -722,6 +722,11 @@ func (a *Analyzer) missingCustomObjectDescribe(name, owner, namespace string, sc
 	if strings.Contains(object, ".") || !strings.HasSuffix(normalizeName(object), "__c") {
 		return "", false
 	}
+	// NATIVE package_token_identity. Keep provisional local names in
+	// anonymous Apex and check foreign tokens against the project schema.
+	if a.declaredDescribeObjects == nil && (!scope.anonymous || !semaIsExternalManagedPackageAPIName(a.namespace, object)) {
+		return "", false
+	}
 	if _, bound := scope.lookup("Schema"); bound {
 		return "", false
 	}
@@ -736,7 +741,12 @@ func (a *Analyzer) missingCustomObjectDescribe(name, owner, namespace string, sc
 	if semaSObjectIdentityEstablished(a, object, model) {
 		return "", false
 	}
-	declared := a.declaredDescribeObjects()
+	var declared storage.OrgState
+	if a.declaredDescribeObjects != nil {
+		declared = a.declaredDescribeObjects()
+	} else {
+		declared = a.buildDeclaredDescribeObjects()
+	}
 	// The caller's namespace can supply a match even when the lookup in the
 	// org namespace is ambiguous. Only the declared object names are needed.
 	if namespace != "" && namespace != declared.Namespace {

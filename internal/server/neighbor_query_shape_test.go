@@ -248,10 +248,11 @@ func TestRESTQueryReservedAggregateAliases(t *testing.T) {
 		projection string
 		want       map[string]float64
 	}{
-		{"COUNT(Id) Id", map[string]float64{"expr0": 1}},
-		{"COUNT(Id) attributes", map[string]float64{"expr0": 1}},
-		{"COUNT(Id) n, COUNT(Id) Id, COUNT(Industry) attributes, COUNT(Name)", map[string]float64{
-			"n": 1, "expr0": 1, "expr1": 0, "expr2": 1,
+		// NATIVE g2p_rest_query org.tsv aggalias-attributes rest 62.0-68.0.
+		// The aggalias-id rows are replayed by the conformance test.
+		{"COUNT(Id) attributes", map[string]float64{"attributes": 1}},
+		{"COUNT(Id) n, COUNT(Industry) attributes, COUNT(Name)", map[string]float64{
+			"n": 1, "attributes": 0, "expr0": 1,
 		}},
 	} {
 		t.Run(tc.projection, func(t *testing.T) {
@@ -385,11 +386,11 @@ func TestNeighborRESTQueryLocator(t *testing.T) {
 	unsupported := get(strings.Replace(current.NextRecordsURL, "/v68.0/", "/v69.0/", 1))
 	assertSalesforceError(t, unsupported, http.StatusNotFound, "NOT_FOUND", nativeRESTResourceNotFoundMessage)
 
-	if rec := get(strings.Replace(current.NextRecordsURL, "/v68.0/", "/v64.0/", 1)); rec.Code != http.StatusNotFound {
-		t.Fatalf("wrong-version locator returned status %d", rec.Code)
+	if rec := getPage(t, strings.Replace(current.NextRecordsURL, "/v68.0/", "/v64.0/", 1)); !rec.Done || rec.TotalSize != 2001 || len(rec.Records) != 1 || rec.Records[0].Name != "Record 2000" {
+		t.Fatalf("cross-version continuation: %+v", rec)
 	}
 	continued := getPage(t, current.NextRecordsURL)
 	if !continued.Done || continued.TotalSize != 2001 || len(continued.Records) != 1 || continued.Records[0].Name != "Record 2000" || continued.NextRecordsURL != "" {
-		t.Fatalf("final page after wrong-version request: %+v", continued)
+		t.Fatalf("final page after cross-version request: %+v", continued)
 	}
 }

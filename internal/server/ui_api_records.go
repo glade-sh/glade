@@ -23,7 +23,8 @@ func (s *Server) handleUIAPIRecordCreate(w http.ResponseWriter, r *http.Request)
 		}
 		return
 	}
-	objectName, object, ok := findOrgObject(s.Org, input.APIName)
+	next := s.Org.CloneCopyOnWrite()
+	objectName, object, ok := findOrgObject(&next, input.APIName)
 	if !ok {
 		writeSalesforceError(w, errUnknownObject)
 		return
@@ -44,7 +45,6 @@ func (s *Server) handleUIAPIRecordCreate(w http.ResponseWriter, r *http.Request)
 		}
 		record.Fields[field] = value
 	}
-	next := s.Org.CloneCopyOnWrite()
 	engine := s.newDMLEngine(r, &next)
 	result := engine.Insert([]storage.Record{record})[0]
 	if !result.Success {
@@ -60,6 +60,6 @@ func (s *Server) handleUIAPIRecordCreate(w http.ResponseWriter, r *http.Request)
 		writeSalesforceError(w, errStoreFailure, err.Error())
 		return
 	}
-	stored := next.Objects[objectName].Records[result.ID]
-	writeJSON(w, http.StatusCreated, recordWireMutationPayload(&next, objectName, stored))
+	payload, _ := s.savedRecord(r, objectName, result.ID, false)
+	writeJSON(w, http.StatusCreated, payload)
 }

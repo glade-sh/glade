@@ -280,9 +280,8 @@ func invocableFlowProjectCompare(t *testing.T, id, api string, want invocableFlo
 	}
 }
 
-// Native uses the org-specific guide anchor at newer source APIs. Compare its
-// stable surrounding text and every other payload field, retaining plain text
-// locally. This also preserves exact caller DML wrappers around Flow errors.
+// The Apex observer replaces URLs with [host]. Check the whole anchor
+// for a trigger refusal. Keep the prior comparison for other failures.
 func invocableFlowProjectGuide(t *testing.T, value any) any {
 	t.Helper()
 	switch v := value.(type) {
@@ -305,6 +304,9 @@ func invocableFlowProjectGuide(t *testing.T, value any) any {
 			}
 			if strings.Count(v, anchor) != 1 || !strings.Contains(v, "This error occurred when the flow tried to create records: ") || !strings.Contains(v, ". You can look up ExceptionCode values in the "+anchor+".") {
 				t.Fatal("native Flow fault guide anchor changed")
+			}
+			if strings.Contains(v, "tried to create records: FIELD_CUSTOM_VALIDATION_EXCEPTION:") {
+				return strings.Replace(v, anchor, anchorStart+"</a>", 1)
 			}
 			return strings.Replace(v, anchor, "SOAP API Developer Guide", 1)
 		}

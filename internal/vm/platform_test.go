@@ -7901,6 +7901,9 @@ insert rows;
 	if len(result.CapturedEmails) != 0 {
 		t.Fatalf("captured emails should roll back with failed all-or-none DML: %#v", result.CapturedEmails)
 	}
+	if got := machine.limits.EmailInvokes; got != 0 {
+		t.Fatalf("email invocations after automation rollback = %d, want 0", got)
+	}
 	if got := len(org.Objects["Account"].Records); got != 0 {
 		t.Fatalf("records after automation rollback = %d, want 0", got)
 	}

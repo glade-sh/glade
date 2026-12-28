@@ -25,7 +25,7 @@ func TestSyntheticSystemChildRelationshipVisitorMatchesSliceResult(t *testing.T)
 	}
 	fromSlice := syntheticSystemChildRelationships(definition)
 	var fromVisitor []storage.Relationship
-	visitSyntheticSystemChildRelationships(definition, func(relation storage.Relationship) {
+	visitSyntheticSystemChildRelationships(definition, false, func(relation storage.Relationship) {
 		fromVisitor = append(fromVisitor, relation)
 	})
 	if !reflect.DeepEqual(fromVisitor, fromSlice) {
@@ -5143,6 +5143,28 @@ func TestIndexedLeadTransferDatePredicates(t *testing.T) {
 			if err != nil || result.Rows != 1 || result.Records[0].ID != id {
 				t.Fatalf("indexed=%t %s: rows=%d err=%v", indexed, predicate, result.Rows, err)
 			}
+		}
+	}
+}
+
+func TestExecutePackagedFieldStoredByShortName(t *testing.T) {
+	org := storage.NewOrgState()
+	record := storage.Record{Object: "Thing__c", Fields: map[string]storage.Value{"Value__c": storage.StringValue("old")}}
+	fields := map[string]storage.Field{"lib__Value__c": {APIName: "lib__Value__c", Type: storage.FieldString}}
+	org.Objects[record.Object] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: record.Object, Fields: fields}}
+	if value, ok := recordFieldValue(org, record, "lib__Value__c"); !ok || value.String != "old" {
+		t.Errorf("short storage key = %v, %t", value, ok)
+	}
+	fields["Value__c"] = storage.Field{APIName: "Value__c", Type: storage.FieldString}
+	org.Namespace = "lib"
+	if _, ok := recordFieldValue(org, record, "lib__Value__c"); ok {
+		t.Error("package query read a declared local column")
+	}
+	org.Namespace = ""
+	org.Metadata.DeclaredPackages = []string{"lib", "absent"}
+	for _, name := range []string{"lib__Value__c", "absent__Value__c"} {
+		if _, ok := recordFieldValue(org, record, name); ok {
+			t.Errorf("%s read the declared local column", name)
 		}
 	}
 }

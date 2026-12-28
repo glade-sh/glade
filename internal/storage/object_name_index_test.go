@@ -19,9 +19,8 @@ type referenceObjectNameCache struct {
 	objects map[string]ObjectState
 }
 
-// referenceResolveObjectName is ResolveObjectName before the name index, with
-// one change: it visits objects in sorted order instead of map order, so its
-// first case-insensitive match is the smallest name, as the index picks.
+// referenceResolveObjectName checks owner precedence by scanning the sorted
+// table names without the index. The first match within a spelling wins.
 func referenceResolveObjectName(org OrgState, cache *referenceObjectNameCache, name string) (string, bool) {
 	if cache != nil && reflect.ValueOf(cache.objects).Pointer() != reflect.ValueOf(org.Objects).Pointer() {
 		cache = nil
@@ -43,11 +42,15 @@ func referenceResolveObjectName(org OrgState, cache *referenceObjectNameCache, n
 		sorted = append(sorted, candidate)
 	}
 	sort.Strings(sorted)
-	if org.Namespace != "" && !hasNamespaceToken(name) && isCustomAPIName(name) {
-		prefixed := NamespaceTokenName(org.Namespace, name)
-		if prefixed != name {
-			if _, ok := org.Objects[prefixed]; ok {
-				return store(prefixed)
+	prefixed := NamespaceTokenName(org.Namespace, name)
+	stripped := StripNamespaceToken(org.Namespace, name)
+	if prefixed != name || stripped != name {
+		if _, ok := org.Objects[prefixed]; ok {
+			return store(prefixed)
+		}
+		for _, candidate := range sorted {
+			if strings.EqualFold(candidate, prefixed) {
+				return store(candidate)
 			}
 		}
 	}
@@ -57,13 +60,6 @@ func referenceResolveObjectName(org OrgState, cache *referenceObjectNameCache, n
 		}
 		return store(name)
 	}
-	prefixed := NamespaceTokenName(org.Namespace, name)
-	if prefixed != name {
-		if _, ok := org.Objects[prefixed]; ok {
-			return store(prefixed)
-		}
-	}
-	stripped := StripNamespaceToken(org.Namespace, name)
 	if stripped != name {
 		if _, ok := org.Objects[stripped]; ok {
 			return store(stripped)
@@ -72,19 +68,6 @@ func referenceResolveObjectName(org OrgState, cache *referenceObjectNameCache, n
 	for _, candidate := range sorted {
 		if strings.EqualFold(candidate, name) || strings.EqualFold(candidate, prefixed) || strings.EqualFold(candidate, stripped) {
 			return store(candidate)
-		}
-	}
-	if hasNamespaceToken(name) {
-		unqualified := StripAnyNamespaceToken(name)
-		if unqualified != name {
-			if _, ok := org.Objects[unqualified]; ok {
-				return store(unqualified)
-			}
-			for _, candidate := range sorted {
-				if strings.EqualFold(candidate, unqualified) {
-					return store(candidate)
-				}
-			}
 		}
 	}
 	if !hasNamespaceToken(name) && isCustomAPIName(name) {
@@ -105,6 +88,10 @@ func referenceResolveObjectName(org OrgState, cache *referenceObjectNameCache, n
 }
 
 func referenceRicherNamespacedObjectMatch(org OrgState, sorted []string, name string, exact ObjectState) (string, bool) {
+	// A declared local table owns its name even when a stub has more fields.
+	if exact.Definition.DeploymentOrdinal != 0 || exact.Definition.CompleteFieldSnapshot {
+		return "", false
+	}
 	if hasNamespaceToken(name) || !isCustomAPIName(name) {
 		return "", false
 	}
@@ -206,6 +193,9 @@ func TestResolveObjectNameMatchesReferenceAcrossOrgChanges(t *testing.T) {
 			switch op := rng.Intn(22); {
 			case op < 12:
 				name := randomObjectNameForTest(rng)
+				// The reference has no fallback for a prefix declared nowhere.
+				prefix, _, _ := strings.Cut(name, "__")
+				handle.org.Metadata.DeclaredPackages = []string{prefix}
 				got, gotOK := ResolveObjectName(handle.org, name)
 				want, wantOK := referenceResolveObjectName(handle.org, handle.ref, name)
 				if got != want || gotOK != wantOK {

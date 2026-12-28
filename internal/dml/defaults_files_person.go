@@ -80,7 +80,7 @@ func applyFieldDefaults(org *storage.OrgState, definition storage.ObjectDefiniti
 	}
 	retainDefaults := definition.APIName == "Lead" || definition.APIName == "Task"
 	for name, field := range definition.Fields {
-		if existing, ok := formulaRecordField(*record, name); ok {
+		if existing, ok := formulaStoredField(*record, definition, name); ok {
 			if shouldRefreshRecordTypeDerivedDefault(definition, *record, field, existing) {
 				if value, ok := defaultValueForRecordFieldWithOptions(org, definition, *record, field, FormulaEvaluationOptions{UserID: userID, PermissionUserFields: permissionFields}); ok {
 					record.Fields[name] = value

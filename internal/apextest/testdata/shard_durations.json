@@ -18048,10 +18048,6 @@
       "durationMillis": 17047
     },
     {
-      "name": "TestSemiJoinForeignTwinAsInV043",
-      "durationMillis": 8650
-    },
-    {
       "name": "TestSemiJoinMultipleOrgConformance",
       "durationMillis": 7602
     },

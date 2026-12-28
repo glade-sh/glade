@@ -1,0 +1,5 @@
+capture: lookups and master-detail changed by an update in System.runAs (2026-12-26)
+orgs: two Developer edition scratch orgs on campaign Dev Hubs, deleted after the run; both answered alike
+apis: 50.0 62.0 67.0 68.0, ApiVersion read back from the org
+user: a Standard User inserted by the test, with object access to the five objects and LkC__c.L__c
+parents: hid (private, not shared), ro (shared Read), mine (owned by the user)

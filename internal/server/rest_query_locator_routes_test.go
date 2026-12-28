@@ -103,8 +103,9 @@ func checkQueryLocatorRouteReplay(t *testing.T, handler *Server, issue, otherVer
 				return restLocatorRequest(handler, http.MethodGet, more, "200")
 			}
 			page := get()
-			if !tooling && issue == 65 && dst.version == 64 {
-				assertLocatorRouteNotFound(t, page, "query locator not found or expired")
+			if !tooling && dst.route == "tooling/query/" {
+				assertSalesforceError(t, page, http.StatusBadRequest, "INVALID_TYPE", "sObject type 'Account' is not supported.")
+				restLocatorPage(t, restLocatorRequest(handler, http.MethodGet, next, "200"), 201, 1, true)
 				return
 			}
 			restLocatorPage(t, page, 201, 1, true)
@@ -113,31 +114,16 @@ func checkQueryLocatorRouteReplay(t *testing.T, handler *Server, issue, otherVer
 			if object == "ApexClass" {
 				wantName = "Class 0201"
 			}
-			if dst.route == "query/" && !tooling {
-				recordVersion := dst.version
-				// These unfiltered Account pages retain the issuer in record URLs.
-				if (issue == 63 && dst.version == 64) || (issue == 64 && dst.version == 62) || (issue == 67 && dst.version == 65) {
-					recordVersion = issue
-				}
-				wantPrefix := fmt.Sprintf("/services/data/v%d.0/sobjects/%s/", recordVersion, object)
-				if !strings.HasPrefix(last.Attributes.URL, wantPrefix) {
-					t.Fatalf("record URL = %q, want prefix %q", last.Attributes.URL, wantPrefix)
-				}
+			prefix := fmt.Sprintf("/services/data/v%d.0/%ssobjects/%s/", dst.version, strings.TrimSuffix(dst.route, "query/"), object)
+			if !strings.HasPrefix(last.Attributes.URL, prefix) {
+				t.Fatalf("record URL = %q, want prefix %q", last.Attributes.URL, prefix)
 			}
 			if last.Name != wantName {
 				t.Fatalf("terminal record = %q, want %q", last.Name, wantName)
 			}
 			replay := get()
-			switch {
-			case dst.route == "tooling/query/":
-				assertLocatorRouteNotFound(t, replay, "query locator not found or expired")
-			case dst.version <= 64:
-				if replay.Code != http.StatusOK || replay.Body.String() != page.Body.String() {
-					t.Fatalf("terminal page changed on replay (HTTP %d)", replay.Code)
-				}
-			default:
-				locator := strings.TrimSuffix(path.Base(next), "-200")
-				assertRESTQueryLocatorError(t, replay, "QUERY_LOCATOR_EXPIRED", "The query locator("+locator+") has expired.")
+			if replay.Code != http.StatusOK || replay.Body.String() != page.Body.String() {
+				t.Fatalf("terminal page changed on replay (HTTP %d)", replay.Code)
 			}
 		})
 	}

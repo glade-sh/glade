@@ -1,0 +1,28 @@
+Salesforce native run
+
+Two fresh Developer scratch orgs with the same installed managed beta.
+The package and the subscriber each declare GladeRtObj__c. Only the
+subscriber declares LocalGuard. LocalAccess grants the subscriber object.
+The package prefix is replaced by gladens004. Replay supplies its object
+with the same metadata under the qualified name.
+Each anonymous run created one packaged record. Cleanup verified its removal.
+Both runs agreed on all outcomes. Both scratch org deletions were verified.
+Anonymous rows omit the OBS prefix.
+
+started: 2026-12-26T18:55:29Z
+finished: 2026-12-26T18:58:04Z
+apis: 50.0 62.0 67.0 68.0
+routes: anonymous istest
+cases: 2
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+install=ok
+
+started: 2026-12-26T18:55:29Z
+finished: 2026-12-26T18:58:06Z
+apis: 50.0 62.0 67.0 68.0
+routes: anonymous istest
+cases: 2
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+install=ok

@@ -51,8 +51,10 @@ type Coll struct {
 	cached bool
 	// counted: this copy is one of those that from counts in apart.
 	counted bool
-	apart   int32
-	ref     uint64
+	// digested: a stored job filed some entries of Map under a digest.
+	digested bool
+	apart    int32
+	ref      uint64
 
 	List     []Value
 	Set      []Value
@@ -63,7 +65,7 @@ type Coll struct {
 	// Set history belongs to this collection, not to its mutable elements.
 	setInsertionHashes []setInsertionHash
 	primitiveSetState  *primitiveSetState
-	mapKeySetHashes    *mapKeySetHashCache
+	mapKeySetHashes    *mapKeySetState
 }
 
 // NewColl is for literals. Content without any part is no Coll at all, as in
@@ -88,6 +90,29 @@ func (c *Coll) GetSet() []Value {
 		return nil
 	}
 	return c.Set
+}
+
+func (c *Coll) markHeapKeys() {
+	c = c.root()
+	if c.mapKeySetHashes == nil {
+		c.mapKeySetHashes = &mapKeySetState{}
+	}
+	if c.mapKeySetHashes.heapKeys == nil {
+		c.mapKeySetHashes.heapKeys = make(map[string]bool, len(c.Map)+len(c.List))
+	}
+	for key := range c.Map {
+		c.mapKeySetHashes.heapKeys[key] = true
+	}
+	for i := range c.List {
+		c.mapKeySetHashes.heapKeys[c.List[i].Text] = true
+	}
+}
+
+func (c *Coll) heapKeys() map[string]bool {
+	if c = c.root(); c == nil || c.mapKeySetHashes == nil {
+		return nil
+	}
+	return c.mapKeySetHashes.heapKeys
 }
 
 func (c *Coll) GetMap() map[string]Value {
@@ -125,8 +150,9 @@ func (c *Coll) getPrimitive() *primitiveSetState {
 	return c.primitiveSetState
 }
 
-func (c *Coll) getKeyHashes() *mapKeySetHashCache {
-	if c = c.root(); c == nil {
+func (c *Coll) getKeyHashes() *mapKeySetState {
+	// Only a Set carries hash history. New maps and lists have their own entries.
+	if c = c.root(); c == nil || c.mapKeySetHashes == nil || c.mapKeySetHashes.heapKeys != nil {
 		return nil
 	}
 	return c.mapKeySetHashes
@@ -566,7 +592,7 @@ var cacheFields, liveFields = namesOfFields(`
 	slackSessions slackActiveSession platformCache cacheScanLocators platformEventSubscriberRoute legacySetTraversal
 	frozenClassLookup classOverlay lastAmbiguous mapKeySetBackings localeCase
 	heapStaticRoots heapStaticContainers heapSeen heapAccount heapPending heapCheck heapLoops heapMapLiteral heapQueueableRoots hb anonymousHeap
-	callSite siteChoices boundFrames boundTop boundLearn boundMade
+	limits outerTriggerLimits innerTriggerLimits callSite siteChoices boundFrames boundTop boundLearn boundMade
 	describeLists escapedCollectionLatest nestedReceiverCache flatAliasIndex rowAliases mapPutParentContainment staticAliasDirectChildren`)
 
 func namesOfFields(text string) map[string]bool {
@@ -803,7 +829,7 @@ func (v *Value) emptied(c *Coll) *Coll {
 		}
 		return nil
 	}
-	out := Coll{primitiveSetState: v.Coll.getPrimitive(), mapKeySetHashes: v.Coll.getKeyHashes()}
+	out := Coll{primitiveSetState: v.Coll.getPrimitive(), mapKeySetHashes: v.Coll.getKeyHashes(), digested: c.digested}
 	if c.Map != nil {
 		out.Map = make(map[string]Value, len(c.Map))
 	}
@@ -866,7 +892,9 @@ func (v *Value) SetMap(items map[string]Value) {
 	if items == nil && v.Coll.GetMap() == nil {
 		return
 	}
-	if v.fork().Map = items; items == nil {
+	c := v.fork()
+	c.Map, c.mapKeySetHashes = items, nil
+	if items == nil {
 		v.settle()
 	}
 }
@@ -936,7 +964,7 @@ func (v *Value) setPrimitive(state *primitiveSetState) {
 	}
 }
 
-func (v *Value) setKeyHashes(cache *mapKeySetHashCache) {
+func (v *Value) setKeyHashes(cache *mapKeySetState) {
 	if cache == v.Coll.getKeyHashes() {
 		return
 	}

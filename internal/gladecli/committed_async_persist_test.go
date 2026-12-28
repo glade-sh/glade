@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -73,7 +74,14 @@ func TestExecCommittedAsyncPersistFailureLeavesNoQueuedJob(t *testing.T) {
 			source := "Account caller = new Account(Name='Committed caller');" + tc.submit + "insert caller;"
 			var stdout, stderr bytes.Buffer
 			code := Run(t.Context(), []string{"exec", "--project", root, "--db", path, source}, &stdout, &stderr)
-			if code == 0 || !bytes.Contains(stderr.Bytes(), []byte("injected async save failure")) {
+			if tc.verify == reuse {
+				if code != 0 {
+					t.Fatalf("unexpected submission failure: %s", stderr.String())
+				}
+				if err := runSavedSchedule(t, root, path); err == nil || !strings.Contains(err.Error(), "injected async save failure") {
+					t.Fatalf("expected delayed callback save failure, got %v", err)
+				}
+			} else if code == 0 || !bytes.Contains(stderr.Bytes(), []byte("injected async save failure")) {
 				t.Fatalf("expected async save failure, got exit %d: %s", code, stderr.String())
 			}
 			var jobs int

@@ -1,0 +1,13 @@
+Integer a=0,b=0,c=0,d=0,e=0,f=0,g=0,h=0;
+a=Limits.getHeapSize();
+b=Limits.getHeapSize();
+Pattern p=Pattern.compile('a');
+c=Limits.getHeapSize();
+d=Limits.getHeapSize();
+Matcher m=p.matcher('another string');
+e=Limits.getHeapSize();
+f=Limits.getHeapSize();
+m.find();
+g=Limits.getHeapSize();
+h=Limits.getHeapSize();
+System.assert(false,'OBS|'+a+','+b+','+c+','+d+','+e+','+f+','+g+','+h);

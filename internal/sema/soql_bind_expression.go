@@ -103,6 +103,10 @@ func (c querySemanticsChecker) soqlBindExpressionProblem(expr ir.Expr, bindings 
 		}
 		if _, list := queryBindCollectionElementType(receiver); list {
 			typ := c.soqlBindExpressionType(expr.Args[0], bindings)
+			// NATIVE BindIndex, BindTyped testdata/member_expression_routes/org.tsv:46-49,66-69
+			if expr.Args[0].Kind == ir.ExprLiteral && strings.EqualFold(typ, "null") {
+				typ = "NULL"
+			}
 			if typ != "" && !strings.EqualFold(typ, "Integer") {
 				return "List index must be of type Integer: " + typ
 			}

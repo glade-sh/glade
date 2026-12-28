@@ -22,6 +22,7 @@ import (
 
 type SQLiteStore struct {
 	db          *sql.DB
+	releaseFile func()
 	utf16       bool
 	recordMatch atomic.Pointer[sqliteRecordMatch]
 
@@ -51,6 +52,7 @@ const (
 	metaOrgID                    = "orgId"
 	metaAPIVersion               = "apiVersion"
 	metaNamespace                = "namespace"
+	metaSourceNamespaces         = "glade.org.sourceNamespaces"
 	metaOrgDomainURL             = "domainUrl"
 	metaOrgMetadata              = "glade.org.metadata"
 	metaOccupiedSequences        = "glade.org.occupiedSequences"
@@ -114,6 +116,13 @@ func OpenSQLite(path string) (*SQLiteStore, error) {
 	return openSQLite(path, nil)
 }
 
+// FileBacked reports whether another process can reopen the main database.
+func (s *SQLiteStore) FileBacked() (bool, error) {
+	var file string
+	err := s.db.QueryRow("SELECT file FROM pragma_database_list WHERE name = 'main'").Scan(&file)
+	return file != "", err
+}
+
 // LoadSQLite reads the org without committing schema changes or backfills.
 func LoadSQLite(path string) (OrgState, error) {
 	var org OrgState
@@ -132,13 +141,20 @@ func openSQLite(path string, loaded *OrgState) (*SQLiteStore, error) {
 	db.SetMaxOpenConns(1)
 	db.SetMaxIdleConns(1)
 	store := &SQLiteStore{db: db}
+	if !SQLiteMemoryVFS(path) {
+		store.releaseFile, err = holdSQLiteFile(db)
+		if err != nil {
+			_ = db.Close()
+			return nil, err
+		}
+	}
 	if err := store.init(loaded); err != nil {
-		_ = db.Close()
+		_ = store.Close()
 		return nil, err
 	}
 	var encoding string
 	if err := db.QueryRow("pragma encoding").Scan(&encoding); err != nil {
-		_ = db.Close()
+		_ = store.Close()
 		return nil, fmt.Errorf("storage: read sqlite encoding: %w", err)
 	}
 	store.utf16 = encoding != "UTF-8"
@@ -148,6 +164,9 @@ func openSQLite(path string, loaded *OrgState) (*SQLiteStore, error) {
 func (s *SQLiteStore) Close() error {
 	if s == nil || s.db == nil {
 		return nil
+	}
+	if s.releaseFile != nil {
+		defer s.releaseFile()
 	}
 	return s.db.Close()
 }
@@ -218,7 +237,7 @@ func (s *SQLiteStore) loadForSaveWithProjectBinding(trackSaveBase bool) (_ OrgSt
 	canonical := stamp.connection != nil
 	var encoded bytes.Buffer
 	encoder := json.NewEncoder(&encoded)
-	org, err := loadSQLiteOrg(tx, func(record Record, raw []byte, duplicate bool) {
+	org, err := loadSQLiteOrg(tx, func(record any, raw []byte, duplicate bool) {
 		if canonical {
 			encoded.Reset()
 			canonical = !duplicate && encoder.Encode(record) == nil &&
@@ -282,6 +301,23 @@ func (s *SQLiteStore) LoadWithProjectBinding() (OrgState, ProjectBinding, bool, 
 	if err != nil {
 		return OrgState{}, ProjectBinding{}, false, err
 	}
+	// A legacy writer can replace a row while preserving unknown metadata.
+	removed := false
+	for key := range meta {
+		if id, ok := strings.CutPrefix(key, localJobPrefix); ok {
+			if _, kept := org.localJobs[ID(id)]; !kept {
+				if _, err := tx.Exec("delete from org_meta where key=?", key); err != nil {
+					return OrgState{}, ProjectBinding{}, false, err
+				}
+				removed = true
+			}
+		}
+	}
+	if removed {
+		if err := tx.Commit(); err != nil {
+			return OrgState{}, ProjectBinding{}, false, err
+		}
+	}
 	s.saveBase = &stamp
 	finishSQLiteOrgLoad(&org)
 	return org, binding, bound, nil
@@ -328,7 +364,7 @@ func (s *SQLiteStore) trackUnchanged(org *OrgState) error {
 // PrepareSave commits the schema changes that OpenSQLiteUnchanged left out,
 // unless another connection has committed since.
 func (s *SQLiteStore) PrepareSave() error {
-	changed, err := s.changedSinceLoad()
+	changed, _, err := s.ChangedSinceLoad()
 	if err != nil {
 		return err
 	}
@@ -338,34 +374,40 @@ func (s *SQLiteStore) PrepareSave() error {
 	return s.init(nil)
 }
 
-// changedSinceLoad reports whether another connection has committed since the
-// load that guards saves. Commits of this store do not count.
-func (s *SQLiteStore) changedSinceLoad() (bool, error) {
+// SQLiteRevision names a committed state of a database, as one connection
+// sees it.
+type SQLiteRevision struct{ stamp sqliteRecordStamp }
+
+// ChangedSinceLoad reports whether another connection has committed since the
+// load that guards saves, and the revision it left. Commits of this store do
+// not count. A store without such a load reports no change.
+func (s *SQLiteStore) ChangedSinceLoad() (bool, SQLiteRevision, error) {
 	ctx := context.Background()
 	conn, err := s.db.Conn(ctx)
 	if err != nil {
-		return false, err
+		return false, SQLiteRevision{}, err
 	}
 	defer conn.Close()
 	base := s.saveBase
 	if base == nil {
-		return false, nil
+		return false, SQLiteRevision{}, nil
 	}
 	stamp, err := sqliteConnectionStamp(conn)
 	if err != nil {
-		return false, err
+		return false, SQLiteRevision{}, err
 	}
 	if err := conn.QueryRowContext(ctx, `pragma main.data_version`).Scan(&stamp.data); err != nil {
-		return false, err
+		return false, SQLiteRevision{}, err
 	}
-	return stamp.connection == nil || stamp.connection != base.connection || stamp.data != base.data, nil
+	changed := stamp.connection == nil || stamp.connection != base.connection || stamp.data != base.data
+	return changed, SQLiteRevision{stamp}, nil
 }
 
 type sqliteQuerier interface {
 	Query(string, ...any) (*sql.Rows, error)
 }
 
-func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (OrgState, error) {
+func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(any, []byte, bool)) (OrgState, error) {
 	org := NewOrgState()
 	modernRuleOrigins := false
 	var occupiedSequences map[string]uint64
@@ -381,12 +423,19 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 			return OrgState{}, err
 		}
 		switch key {
+		case localJobLeaseKey:
+			var claim localJobLease
+			if json.Unmarshal([]byte(value), &claim) == nil && claim.Owner != "" && claim.ID != "" {
+				org.localClaim = &claim
+			}
 		case metaOrgID:
 			org.OrgID = value
 		case metaAPIVersion:
 			org.APIVersion = value
 		case metaNamespace:
 			org.Namespace = value
+		case metaSourceNamespaces:
+			org.sourceNamespaces = strings.Split(value, ",")
 		case metaOrgDomainURL:
 			domainURL, err := NormalizeOrgDomainURL(value)
 			if err != nil {
@@ -414,6 +463,16 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 				return OrgState{}, fmt.Errorf("storage: decode org metadata: %w", err)
 			}
 		default:
+			if id, ok := strings.CutPrefix(key, localJobPrefix); ok {
+				var job LocalJob
+				if err := json.Unmarshal([]byte(value), &job); err != nil {
+					return OrgState{}, fmt.Errorf("storage: decode local job: %w", err)
+				}
+				if org.localJobs == nil {
+					org.localJobs = make(map[ID]LocalJob)
+				}
+				org.localJobs[ID(id)] = job
+			}
 			if suffix, purged := strings.CutPrefix(key, metaPurgedIDPrefix); purged {
 				id, name, ok := strings.Cut(suffix, ".")
 				if !ok {
@@ -489,6 +548,7 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 	var objectName string
 	var id ID
 	var raw sql.RawBytes
+	jobKeys := make(map[ID]string, len(org.localJobs))
 	for recordRows.Next() {
 		if err := recordRows.Scan(&objectName, &id, &raw); err != nil {
 			return OrgState{}, err
@@ -507,9 +567,19 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 		if developerGrants && record.Object == objectName && record.ID == id {
 			restoreAdministratorGrants(&record)
 		}
+		_, pending := org.localJobs[id]
+		if objectName == "CronTrigger" && len(org.localJobs) > 0 ||
+			objectName == "AsyncApexJob" && (pending || org.localClaim != nil && org.localClaim.ID == id) {
+			var header struct {
+				Key string `json:"localJobKey"`
+			}
+			if json.Unmarshal(raw, &header) == nil && header.Key != "" {
+				jobKeys[id] = header.Key
+			}
+		}
 		if verifyRecord != nil {
 			_, duplicate := object.Records[id]
-			verifyRecord(record, raw, duplicate)
+			verifyRecord(org.sqliteRecordValue(record), raw, duplicate)
 		}
 		object.PutRecord(id, record)
 		org.Objects[objectName] = object
@@ -521,6 +591,10 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 		return OrgState{}, err
 	}
 	CanonicalizeObjectKeys(&org)
+	org.pruneLocalJobs(jobKeys)
+	if c := org.localClaim; c != nil && (jobKeys[c.ID] != c.Owner || !c.matches(org.Objects["AsyncApexJob"].Records[c.ID])) {
+		org.localClaim = nil
+	}
 	RefreshGeneratedCurrencyChoices(&org)
 	return org, nil
 }
@@ -640,6 +714,7 @@ func saveSQLiteOrg(tx *sql.Tx, org OrgState, meta map[string]string) error {
 	}
 	defer defStmt.Close()
 	recordBatch := newSQLiteRecordBatch(tx, batchSize)
+	recordBatch.org = &org
 	defer recordBatch.close()
 	for _, name := range names {
 		object := org.Objects[name]
@@ -687,13 +762,29 @@ func applySQLiteOrgMetadata(meta map[string]string, org OrgState, domainURL stri
 	setMetaValue(meta, metaOrgID, org.OrgID)
 	setMetaValue(meta, metaAPIVersion, org.APIVersion)
 	setMetaValue(meta, metaNamespace, org.Namespace)
+	setMetaValue(meta, metaSourceNamespaces, strings.Join(org.sourceNamespaces, ","))
 	setMetaValue(meta, metaOrgDomainURL, domainURL)
 	setMetaValue(meta, metaOrgMetadata, string(metadata))
+	delete(meta, localJobLeaseKey)
+	if c := org.localClaim; c != nil && c.matches(org.Objects["AsyncApexJob"].Records[c.ID]) {
+		data, err := json.Marshal(c)
+		if err != nil {
+			return err
+		}
+		meta[localJobLeaseKey] = string(data)
+	}
 	delete(meta, metaOccupiedSequences)
 	for key := range meta {
-		if strings.HasPrefix(key, metaPurgedIDPrefix) {
+		if strings.HasPrefix(key, metaPurgedIDPrefix) || strings.HasPrefix(key, localJobPrefix) {
 			delete(meta, key)
 		}
+	}
+	for id, job := range org.localJobs {
+		data, err := json.Marshal(job)
+		if err != nil {
+			return err
+		}
+		meta[localJobPrefix+string(id)] = string(data)
 	}
 	var occupied map[string]uint64
 	for name, object := range org.Objects {
@@ -958,9 +1049,22 @@ func (s *SQLiteStore) Inspect(path string) (InspectSummary, error) {
 }
 
 func InspectOrg(path string, org OrgState) InspectSummary {
-	summary := InspectSummary{Path: path, Objects: len(org.Objects), ByObject: make(map[string]int, len(org.Objects))}
+	return InspectOrgCounts(path, org, nil)
+}
+
+// InspectOrgCounts lets a reader omit tables or count only visible rows.
+func InspectOrgCounts(path string, org OrgState, visibleCount func(string, ObjectState) (int, bool)) InspectSummary {
+	summary := InspectSummary{Path: path, ByObject: make(map[string]int, len(org.Objects))}
 	for name, object := range org.Objects {
 		count := len(object.Records)
+		if visibleCount != nil {
+			n, ok := visibleCount(name, object)
+			if !ok {
+				continue
+			}
+			count = n
+		}
+		summary.Objects++
 		summary.ByObject[name] = count
 		summary.Records += count
 		switch name {

@@ -8,14 +8,17 @@ import (
 )
 
 func (e *Engine) enqueueFlowPaths(objectName string, id storage.ID, rules []storage.FlowRule) {
-	if e.FlowPathEnqueuer == nil {
-		return
-	}
 	for _, rule := range rules {
 		for _, path := range rule.Paths {
 			// Both deferred kinds use the host's transaction and test-context
 			// delivery boundary; a due schedule does not bypass that boundary.
 			if strings.EqualFold(path.Kind, "async") || e.flowScheduledPathDue(objectName, id, path) {
+				if e.FlowPathEnqueuer == nil {
+					if e.FlowHost == nil {
+						return
+					}
+					e.FlowPathEnqueuer = e.FlowHost.NewFlowPathEnqueuer()
+				}
 				e.FlowPathEnqueuer(objectName, rule, path, id)
 			}
 		}
@@ -56,6 +59,11 @@ func (e *Engine) flowScheduledPathDue(objectName string, id storage.ID, path sto
 
 // RunFlowPath executes a deferred graph against the current saved record.
 func (e *Engine) RunFlowPath(objectName string, rule storage.FlowRule, path storage.FlowPath, id storage.ID) error {
+	return e.RunFlowPathBatch(objectName, rule, path, []storage.ID{id})
+}
+
+// RunFlowPathBatch keeps a deferred path in the batch that enqueued it.
+func (e *Engine) RunFlowPathBatch(objectName string, rule storage.FlowRule, path storage.FlowPath, ids []storage.ID) error {
 	if e == nil || e.Org == nil || (!strings.EqualFold(path.Kind, "async") && !flowRecordFieldSchedule(path)) {
 		return nil
 	}
@@ -63,29 +71,63 @@ func (e *Engine) RunFlowPath(objectName string, rule storage.FlowRule, path stor
 	if !ok {
 		return nil
 	}
-	object := e.Org.Objects[objectName]
-	_, record, found := storage.LookupRecordByID(object.Records, id)
-	if !found || record.System.IsDeleted {
+	// The entry graph has its own connector references.
+	rule.StepTargets = path.StepTargets
+	rule.Steps = path.Steps
+	definition := e.Org.Objects[objectName].Definition
+	definition.FlowRules = []storage.FlowRule{rule}
+	var saves flowSaveCohort
+	var changedRows []storage.Record
+	run := func(i int, yield func(struct{}) bool) error {
+		id := ids[i]
+		_, record, found := storage.LookupRecordByID(e.Org.Objects[objectName].Records, id)
+		if !found || record.System.IsDeleted {
+			return nil
+		}
+		record = record.Clone()
+		if record.Fields == nil {
+			record.Fields = make(map[string]storage.Value)
+		}
+		if record.ExplicitNulls == nil {
+			record.ExplicitNulls = make(map[string]bool)
+		}
+		f := e.newFlowStepFrame(rule.Name, &record, definition, path.Steps, rule.TextTemplates, rule.Variables)
+		if len(ids) > 1 && e.FlowDML != nil {
+			f.targetSaves = &saves
+			if yield != nil {
+				f.pause = func() bool { return yield(struct{}{}) }
+			}
+		}
+		changed, err := e.applyFlowStepsWithFrame(rule.Name, objectName, &record, definition, path.Steps, f)
+		if err != nil {
+			return err
+		}
+		if changed {
+			changedRows = append(changedRows, record)
+		}
 		return nil
 	}
-	record = record.Clone()
-	if record.Fields == nil {
-		record.Fields = make(map[string]storage.Value)
+	flush := func() error {
+		pending := saves
+		saves = flowSaveCohort{}
+		return pending.save(e)
 	}
-	if record.ExplicitNulls == nil {
-		record.ExplicitNulls = make(map[string]bool)
+	if len(ids) > 1 && e.FlowDML != nil && flowNeedsRounds(rule) {
+		if err := runFlowRounds(len(ids), run, flush); err != nil {
+			return err
+		}
+	} else {
+		for i := range ids {
+			if err := run(i, nil); err != nil {
+				return err
+			}
+		}
+		if err := flush(); err != nil {
+			return err
+		}
 	}
-	// Connector references belong to this entry graph, independently of the
-	// rule's immediate graph. Keep the shared Flow evaluator and frame setup.
-	rule.StepTargets = path.StepTargets
-	definition := object.Definition
-	definition.FlowRules = []storage.FlowRule{rule}
-	changed, err := e.applyFlowEffects(rule.Name, objectName, &record, definition, path.Steps, nil, nil, nil, nil, rule.TextTemplates, rule.Variables)
-	if err != nil {
-		return err
-	}
-	if changed {
-		if err := e.updateInvocableFlowRecord(record, 1); err != nil {
+	if len(changedRows) > 0 {
+		if _, err := e.saveFlowUpdates(changedRows, false); err != nil {
 			return err
 		}
 	}

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/dataweave/dwgo"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 )
@@ -33,6 +34,14 @@ func appendDataWeaveScriptResourceSymbols(idx *Index, p project.Project, depende
 		})
 		return
 	}
+	var resources dwgo.ResourceSet
+	for _, script := range scripts {
+		if script.ContentPath != "" {
+			if source, err := p.ReadFile(script.ContentPath); err == nil {
+				resources.Add(script.Namespace, script.Name, string(source), script.APIVersion)
+			}
+		}
+	}
 	for _, script := range scripts {
 		if script.Name == "" {
 			continue
@@ -40,6 +49,11 @@ func appendDataWeaveScriptResourceSymbols(idx *Index, p project.Project, depende
 		file := script.ContentPath
 		if file == "" {
 			file = script.MetadataPath
+		} else if problem := resources.Check(script.Namespace, script.Name); problem != nil {
+			idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{
+				Severity: diagnostic.Error, Code: "GLADEDATAWEAVE003", File: file,
+				Message: problem.Error(), NativeMessage: problem.Error(),
+			})
 		}
 		visibility := "public"
 		if script.IsGlobal {
@@ -85,17 +99,15 @@ func dataWeaveSymbolInputs(p project.Project) map[string]string {
 		return nil
 	}
 	inputs := make(map[string]string, len(p.DataWeaveFiles)+len(p.DataWeaveMetas))
-	for _, path := range p.DataWeaveFiles {
-		// The generated Apex class depends on the script's name, not its body.
-		inputs[path] = ""
-	}
-	for _, path := range p.DataWeaveMetas {
-		data, err := p.ReadFile(path)
-		if err != nil {
-			inputs[path] = "unreadable"
-			continue
+	for _, paths := range [][]string{p.DataWeaveFiles, p.DataWeaveMetas} {
+		for _, path := range paths {
+			data, err := p.ReadFile(path)
+			if err != nil {
+				inputs[path] = "unreadable"
+				continue
+			}
+			inputs[path] = fmt.Sprintf("%x", sha256.Sum256(data))
 		}
-		inputs[path] = fmt.Sprintf("%x", sha256.Sum256(data))
 	}
 	return inputs
 }

@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// The names and errors are those of time.LoadLocation.
 func TestLoadTimeZoneMatchesLoadLocation(t *testing.T) {
 	for _, name := range []string{"America/Los_Angeles", "Europe/Berlin", "UTC", "", "Local", "GMT", "No/Such_Zone", "../etc/passwd"} {
 		want, wantErr := time.LoadLocation(name)

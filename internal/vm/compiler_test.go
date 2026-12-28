@@ -285,3 +285,61 @@ func TestCompilePrefixStatementsLowerOnlyApprovedCandidates(t *testing.T) {
 		}
 	}
 }
+
+// The grouping boundary must survive a saved body, without marking ordinary
+// reads or the ungrouped chain that runs the getter again on write.
+func TestCompoundFieldGrouping(t *testing.T) {
+	for _, test := range []struct {
+		source, root string
+	}{
+		{"(boxes[0].chosen).n += v();", "__field:chosen"},
+		{"boxes[0].chosen.n += v();", "get"},
+	} {
+		program, err := CompileAnonymous(test.source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(program.Instructions[0].Expr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var saved ir.Expr
+		if err := json.Unmarshal(data, &saved); err != nil {
+			t.Fatal(err)
+		}
+		root, _ := incrementFieldPath(saved.Args[0].Left)
+		if root.Callee != test.root {
+			t.Errorf("%s: kept %s, want %s", test.source, root.Callee, test.root)
+		}
+	}
+	program, err := CompileAnonymous("Integer n = (boxes[0].chosen).n;")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if field := program.Instructions[0].Expr.Left; field.Value != "" || field.Operator != "" {
+		t.Errorf("ordinary read retained grouping: %#v", field)
+	}
+}
+
+func TestIncrementFieldGrouping(t *testing.T) {
+	for _, op := range []string{"++", "--"} {
+		for _, target := range []string{"(boxes[0].chosen).n", "boxes[0].chosen.n"} {
+			want := "get"
+			if target[0] == '(' {
+				want = "__field:chosen"
+			}
+			for _, step := range []string{op + target, target + op} {
+				for _, source := range []string{step + ";", "Object value = " + step + ";"} {
+					program, err := CompileAnonymousWithOptions(source, CompileOptions{PrefixStatementCandidates: true})
+					if err != nil {
+						t.Fatalf("%s: %v", source, err)
+					}
+					root, _ := incrementFieldPath(program.Instructions[0].Expr.Left)
+					if root.Callee != want {
+						t.Errorf("%s: kept %s, want %s", source, root.Callee, want)
+					}
+				}
+			}
+		}
+	}
+}

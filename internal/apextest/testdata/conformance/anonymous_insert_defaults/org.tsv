@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+localMethod	50.0	anonymous	True	False	System.AssertException: Assertion Failed: OK;OK;OK	n/a	n/a	0
+localMethod	62.0	anonymous	True	False	System.AssertException: Assertion Failed: OK;OK;OK	n/a	n/a	0
+localMethod	67.0	anonymous	True	False	System.AssertException: Assertion Failed: OK;OK;OK	n/a	n/a	0
+localMethod	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OK;OK;OK	n/a	n/a	0
+localClass	50.0	anonymous	True	False	System.AssertException: Assertion Failed: OK;OK;OK	n/a	n/a	0
+localClass	62.0	anonymous	True	False	System.AssertException: Assertion Failed: OK;OK;OK	n/a	n/a	0
+localClass	67.0	anonymous	True	False	System.AssertException: Assertion Failed: OK;OK;OK	n/a	n/a	0
+localClass	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OK;OK;OK	n/a	n/a	0
+localReads	50.0	anonymous	True	False	System.AssertException: Assertion Failed: absent	n/a	n/a	0
+localReads	62.0	anonymous	True	False	System.AssertException: Assertion Failed: absent	n/a	n/a	0
+localReads	67.0	anonymous	True	False	System.SObjectException: Invalid field IsDefault for PayGroup	n/a	n/a	0
+localReads	68.0	anonymous	True	False	System.SObjectException: Invalid field IsDefault for PayGroup	n/a	n/a	0

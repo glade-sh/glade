@@ -39,9 +39,14 @@ func ID18(text string) string {
 	if len(text) != 15 {
 		return text
 	}
+	out := id18Bytes(text)
+	return string(out[:])
+}
+
+func id18Bytes(text string) [18]byte {
 	const checksumChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345"
-	out := make([]byte, 0, 18)
-	out = append(out, text...)
+	var out [18]byte
+	copy(out[:], text)
 	for chunk := 0; chunk < 3; chunk++ {
 		mask := 0
 		for bit := 0; bit < 5; bit++ {
@@ -49,9 +54,38 @@ func ID18(text string) string {
 				mask |= 1 << bit
 			}
 		}
-		out = append(out, checksumChars[mask])
+		out[15+chunk] = checksumChars[mask]
 	}
-	return string(out)
+	return out
+}
+
+// HasRecordID probes the two spellings directly, including deleted rows.
+func (obj *ObjectState) HasRecordID(id ID) bool {
+	if _, ok := obj.Records[id]; ok {
+		return true
+	}
+	// The lookups build no string, so a miss allocates nothing.
+	switch len(id) {
+	case 15:
+		long := id18Bytes(string(id))
+		_, ok := obj.Records[ID(long[:])]
+		return ok
+	case 18:
+		_, ok := obj.Records[id[:15]]
+		return ok
+	}
+	return false
+}
+
+// AlternateID returns the other map key for a short or long ID.
+func AlternateID(id ID) (ID, bool) {
+	switch len(id) {
+	case 15:
+		return ID(ID18(string(id))), true
+	case 18:
+		return id[:15], true
+	}
+	return "", false
 }
 
 // HasInvalidChecksum reports whether an 18-character ID has a suffix that
@@ -72,7 +106,10 @@ func IDsEqual(left, right ID) bool {
 	return IDIdentityKey(left) == IDIdentityKey(right)
 }
 
-var recordIdentityScans atomic.Uint64
+var recordIdentityScans, recordIdentityVisits atomic.Uint64
+
+// RecordIdentityVisitCount counts keys examined by identity scans.
+func RecordIdentityVisitCount() uint64 { return recordIdentityVisits.Load() }
 
 // RecordIdentityScanCount counts fallback traversals of record maps.
 func RecordIdentityScanCount() uint64 { return recordIdentityScans.Load() }
@@ -81,7 +118,10 @@ func RecordIdentityScanCount() uint64 { return recordIdentityScans.Load() }
 func (obj *ObjectState) RecordIdentities() iter.Seq2[ID, ID] {
 	return func(yield func(ID, ID) bool) {
 		recordIdentityScans.Add(1)
+		var visits uint64
+		defer func() { recordIdentityVisits.Add(visits) }()
 		for id := range obj.Records {
+			visits++
 			if !yield(id, IDIdentityKey(id)) {
 				return
 			}
@@ -96,15 +136,30 @@ func LookupRecordByID(records map[ID]Record, id ID) (ID, Record, bool) {
 	if record, ok := records[id]; ok {
 		return id, record, true
 	}
+	switch len(id) {
+	case 15:
+		long := id18Bytes(string(id))
+		if row, found := records[ID(long[:])]; found {
+			return ID(long[:]), row, true
+		}
+	case 18:
+		if row, found := records[id[:15]]; found {
+			return id[:15], row, true
+		}
+	}
 	recordIdentityScans.Add(1)
 	key := IDIdentityKey(id)
 	// Read the keys only: a record has about 500 bytes, and most searches that
 	// come here look through whole tables for an ID that is not there.
+	var visits uint64
 	for storedID := range records {
+		visits++
 		if IDIdentityKey(storedID) == key {
+			recordIdentityVisits.Add(visits)
 			return storedID, records[storedID], true
 		}
 	}
+	recordIdentityVisits.Add(visits)
 	return "", Record{}, false
 }
 
@@ -131,6 +186,68 @@ func NewStandardIDGenerator() IDGenerator {
 // Runtime identities start with a nonzero high body digit. Logical sequences
 // remain small counters, while encoded IDs stay distinct from fixture counters.
 const runtimeIDBodyOffset uint64 = 131621703842267136 // 36^11
+
+// A sparse import near the end must leave room for new 12-digit bodies.
+const (
+	storedIDHeadroom = 1_000_000
+	lastDecimalBody  = 999_999_999_999
+	lastBase36Body   = 36*runtimeIDBodyOffset - 1
+)
+
+// AdvanceStoredIDSequences raises counters when a server loads records.
+// Imports can supply IDs without counters. History rows can hold IDs from
+// other tables, so collect maxima by prefix, including deleted rows.
+func (org *OrgState) AdvanceStoredIDSequences() int {
+	if org == nil {
+		return 0
+	}
+	highest := make(map[string]uint64)
+	var jobs uint64
+	visited := 0
+	for _, table := range org.Objects {
+		for id := range table.Records {
+			visited++
+			if len(id) != 15 && len(id) != 18 {
+				continue
+			}
+			prefix, body := string(id[:3]), string(id[3:15])
+			// Jobs and their scheduled triggers share a decimal sequence.
+			if prefix == "707" || prefix == "08e" {
+				if n, err := strconv.ParseUint(body, 10, 64); err == nil && n <= lastDecimalBody-storedIDHeadroom {
+					jobs = max(jobs, n)
+				}
+				continue
+			}
+			// Runtime IDs use upper-case base 36 above the fixture range.
+			if body[0] == '0' || strings.IndexAny(body, "abcdefghijklmnopqrstuvwxyz") >= 0 {
+				continue
+			}
+			n, err := strconv.ParseUint(body, 36, 64)
+			if err == nil && n > runtimeIDBodyOffset && n <= lastBase36Body-storedIDHeadroom {
+				highest[prefix] = max(highest[prefix], n-runtimeIDBodyOffset)
+			}
+		}
+	}
+	if org.IDSequences == nil {
+		org.IDSequences = make(map[string]uint64)
+	}
+	if jobs > org.IDSequences["AsyncApexJob"] {
+		org.IDSequences["AsyncApexJob"] = jobs
+	}
+	for name, table := range org.Objects {
+		prefix := table.Definition.KeyPrefix
+		if n := highest[prefix]; n != 0 {
+			org.IDSequences[name] = max(n, org.IDSequences[name])
+		}
+	}
+	// A mirror can adopt the prefix before its standard owner is loaded.
+	for prefix, n := range highest {
+		if name := StandardKeyPrefixOwner(prefix); name != "" {
+			org.IDSequences[name] = max(n, org.IDSequences[name])
+		}
+	}
+	return visited
+}
 
 func NewRuntimeIDGenerator(prefixes map[string]string) IDGenerator {
 	g := NewIDGenerator(prefixes)
@@ -669,13 +786,19 @@ func isKnownStandardObjectName(name string) bool {
 // must be sorted by name. Standard prefixes win where available; a conflicting
 // or invalid prefix takes the next free custom prefix in name order.
 func assignUniqueKeyPrefixes(entries []keyPrefixEntry) []string {
+	pool := keyPrefixPool{reserved: make(map[string]bool, len(entries))}
+	return pool.assign(entries)
+}
+
+type keyPrefixPool struct {
+	reserved                                    map[string]bool
+	nextCustom, nextMetadata, nextCustomSetting int
+}
+
+func (pool *keyPrefixPool) assign(entries []keyPrefixEntry) []string {
 	used := make(map[string]string, len(entries))
-	nextCustom := 0
-	nextMetadata := 0
-	nextCustomSetting := 0
-	reserved := make(map[string]bool, len(entries))
 	for _, entry := range entries {
-		reserved[strings.TrimSpace(entry.prefix)] = true
+		pool.reserved[strings.TrimSpace(entry.prefix)] = true
 		// A custom object sorted before a standard one cannot claim its prefix.
 		if prefix := standardKeyPrefixForObject(entry.name); prefix != "" {
 			if owner := standardKeyPrefixOwner(prefix); owner != "" {
@@ -706,16 +829,16 @@ func assignUniqueKeyPrefixes(entries []keyPrefixEntry) []string {
 				candidate := ""
 				switch {
 				case entry.customSetting:
-					candidate = CustomSettingPrefix(nextCustomSetting)
-					nextCustomSetting++
+					candidate = CustomSettingPrefix(pool.nextCustomSetting)
+					pool.nextCustomSetting++
 				case strings.HasSuffix(strings.ToLower(name), "__mdt"):
-					candidate = customMetadataPrefix(nextMetadata)
-					nextMetadata++
+					candidate = customMetadataPrefix(pool.nextMetadata)
+					pool.nextMetadata++
 				default:
-					candidate = customPrefix(nextCustom)
-					nextCustom++
+					candidate = customPrefix(pool.nextCustom)
+					pool.nextCustom++
 				}
-				if !reserved[candidate] && keyPrefixAvailableForObject(candidate, name, used) {
+				if !pool.reserved[candidate] && keyPrefixAvailableForObject(candidate, name, used) {
 					prefix = candidate
 					break
 				}

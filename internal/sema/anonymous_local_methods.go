@@ -77,13 +77,20 @@ func anonymousLocalMethodSignature(local ir.LocalMethod) typesys.MemberSymbol {
 	}
 }
 
-// anonymousTopLevelScope is the variable scope a local method body sees: the
-// block's top-level declarations, wherever they appear in the block.
-func anonymousTopLevelScope(program ir.Program) map[string]string {
-	scope := map[string]string{}
-	for _, instruction := range program.Instructions {
-		if instruction.Op == ir.OpDeclare && instruction.Name != "" {
-			scope[instruction.Name] = instruction.Type
+// A comma separates declarations in the same scope. Blocks start a new one.
+// NATIVE groupFirst, groupLater, groupVoid trigger_qualified_operands/org.tsv anonymous 50.0, 62.0, 67.0, 68.0
+func anonymousTopLevelScope(program ir.Program) map[string]*ir.Instruction {
+	scope := map[string]*ir.Instruction{}
+	for i := range program.Instructions {
+		inst := &program.Instructions[i]
+		switch inst.Op {
+		case ir.OpDeclare:
+			scope[inst.Name] = inst
+		case ir.OpDeclGroup:
+			for j := range inst.Then {
+				decl := &inst.Then[j]
+				scope[decl.Name] = decl
+			}
 		}
 	}
 	return scope
@@ -137,7 +144,7 @@ func anonymousThisOffset(source string) int {
 }
 
 func anonymousStaticThis(source string, offset int) diagnostic.Diagnostic {
-	message := "This cannot be referenced in a static context"
+	message := staticThisMessage
 	return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_ANONYMOUS_METHOD", Message: message, NativeMessage: message, Range: semaRange(source, offset, offset+4)}
 }
 
@@ -160,7 +167,7 @@ func anonymousLocalMethodNativeDiagnostics(diagnostics []diagnostic.Diagnostic, 
 // anonymousVoidAssignmentNativeDiagnostics gives a top-level declaration
 // initialized from a void local method its native text
 // (anonymous_local_methods_c4 void_value: "Illegal assignment from void to Object").
-func anonymousVoidAssignmentNativeDiagnostics(diagnostics []diagnostic.Diagnostic, outer map[string]string, program ir.Program, source string) []diagnostic.Diagnostic {
+func anonymousVoidAssignmentNativeDiagnostics(diagnostics []diagnostic.Diagnostic, outer map[string]*ir.Instruction, source string) []diagnostic.Diagnostic {
 	diagnostics = append([]diagnostic.Diagnostic(nil), diagnostics...)
 	for i := range diagnostics {
 		item := &diagnostics[i]
@@ -173,16 +180,11 @@ func anonymousVoidAssignmentNativeDiagnostics(diagnostics []diagnostic.Diagnosti
 		}
 		name := strings.TrimSuffix(rest, " with void")
 		if declared, ok := outer[name]; ok {
-			item.NativeMessage = "Illegal assignment from void to " + declared
-			// Native points at the declared name (void_value: Ln 2, Col 8).
-			for _, instruction := range program.Instructions {
-				if instruction.Op != ir.OpDeclare || instruction.Name != name || instruction.Pos < 0 || instruction.Pos >= len(source) {
-					continue
-				}
-				if offset := anonymousWordOffset(source, instruction.Pos, name); offset >= 0 {
+			item.NativeMessage = "Illegal assignment from void to " + declared.Type
+			if declared.Pos >= 0 {
+				if offset := anonymousWordOffset(source, declared.Pos, name); offset >= 0 {
 					item.Range = semaRange(source, offset, offset+len(name))
 				}
-				break
 			}
 		}
 	}

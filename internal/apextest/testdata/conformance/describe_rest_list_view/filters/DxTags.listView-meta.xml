@@ -1,0 +1,1 @@
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>DxTags</fullName><columns>NAME</columns><filterScope>Everything</filterScope><filters><field>Many__c</field><operation>includes</operation><value>X,Y</value></filters><filters><field>Many__c</field><operation>excludes</operation><value>Y</value></filters><label>DxTags</label></ListView>

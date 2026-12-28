@@ -92,6 +92,15 @@ func (vm *VM) RegisterMethod(method Method) error {
 	if method.Name == "" {
 		return fmt.Errorf("method name is required")
 	}
+	if !vm.heapMaySample && !method.anonymousLocal && !method.Dependency {
+		if owner, _ := vm.classEntryRaw(method.ClassName); !owner.PlatformType && !owner.Dependency {
+			vm.noteHeapReader(method.Program.Source)
+		}
+	}
+	return vm.registerMethod(method)
+}
+
+func (vm *VM) registerMethod(method Method) error {
 	// A method registered apart from its class still holds the class's sharing.
 	if class, ok := vm.Classes[method.ClassName]; ok && !method.declaredSharing {
 		method.declaredSharing = declaresSharing(&class)
@@ -283,13 +292,47 @@ func (vm *VM) RegisterClass(class Class) error {
 	// keys. Materializing the same merge on a fresh or cloned VM must not
 	// give it a different order. Ordinary registration keeps its map order.
 	for _, method := range stampRegisteredMethods(&class, ownerName, mergeWithExisting) {
-		if err := vm.RegisterMethod(method); err != nil {
+		if err := vm.registerMethod(method); err != nil {
 			return err
 		}
+	}
+	if !vm.heapMaySample {
+		vm.heapMaySample = class.hasHeapReader()
 	}
 	vm.storeClassAliases(class)
 	vm.markStaticInitializationUninitialized(class)
 	return nil
+}
+
+// hasHeapReader checks all executable project bodies, including accessors
+// and initializers that do not appear in the method table.
+func (class *Class) hasHeapReader() bool {
+	if class.PlatformType || class.Dependency {
+		return false
+	}
+	reads := func(m *Method) bool {
+		return m != nil && !m.anonymousLocal && !m.Dependency && hasHeapCall(m.Program.Source)
+	}
+	for _, method := range class.Methods {
+		if reads(&method) {
+			return true
+		}
+	}
+	for _, group := range [][]Method{class.Constructors, class.InstanceInitializers, class.StaticInitializers} {
+		for i := range group {
+			if reads(&group[i]) {
+				return true
+			}
+		}
+	}
+	for _, fields := range []map[string]Field{class.Fields, class.StaticFields} {
+		for _, field := range fields {
+			if reads(field.Getter) || reads(field.Setter) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // prepareRegisteredClass gives a class the maps, field order, accessor owners,
@@ -829,6 +872,7 @@ func (vm *VM) ensureClassInitialized(className string) error {
 	}
 	delete(vm.staticFailures, canonical)
 	vm.staticInitState[canonical] = staticInitRunning
+	initBytes := vm.heapStaticInitializationBytes(&class)
 	if vm.coverage != nil {
 		vm.coverage.CoverClassInit(canonical, true)
 	}
@@ -841,14 +885,21 @@ func (vm *VM) ensureClassInitialized(className string) error {
 		return err
 	}
 	vm.staticInitState[canonical] = staticInitDone
+	// Unadjusted triggers use the ordinary class total, even in a saved
+	// test. The saved and ordinary totals are mutually exclusive.
+	vm.limits.heapClassBytes += initBytes
 	if entry := vm.testExecutionEntry; entry != nil && entry.heapClass != "" {
 		if !strings.EqualFold(canonical, entry.heapClass) {
-			entry.heapBase += class.SavedLineBytes
+			entry.heapBase += class.SavedLineBytes + initBytes
+			if vm.heapMaySample && vm.tracksSavedTestHeapOperands() && class.APIVersion == vm.currentMethod.APIVersion {
+				entry.heapSampleExtra += savedPropertyBytes(&class)
+			}
 			return vm.checkSavedClassLoadHeap(&class)
 		}
 		return nil
 	}
-	if class.SavedLineBytes > 0 && vm.anonymousEntryBytes() != 0 {
+	vm.limits.heapTestClassBytes += initBytes
+	if class.SavedLineBytes > 0 && (vm.anonymousEntryBytes() != 0 || vm.anonymousEntry && vm.heapLoops.trigger != nil) {
 		vm.anonymousHeap.bytes += class.SavedLineBytes
 	}
 	distinctClass := vm.testExecutionEntry != nil && vm.currentMethod.ClassName != "" &&

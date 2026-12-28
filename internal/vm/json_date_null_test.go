@@ -104,6 +104,8 @@ System.assertEquals(null,JSON.deserialize('null',Integer.class));
 
 // These local preservation controls bound the fix. They make no native parity
 // claim about uncaptured source versions, source classes or DateTime nulls.
+// Quoted "null" at API 61 is native-backed (g2p_json_root_null_scalars, replayed
+// by TestG2P004NativeObservations) and is no longer a control.
 func TestJSONRootDateNullKeepsUnobservedContexts(t *testing.T) {
 	for _, cell := range []struct {
 		name, api, target string

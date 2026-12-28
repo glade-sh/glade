@@ -36,6 +36,7 @@ global without sharing class Rb implements Queueable {
   String found = RestContext.request.params.get('look') == null ? '' : look();
   if (RestContext.request.params.get('last') != null) System.enqueueJob(new RbLink(RestContext.request.params.get('last')));
   if (RestContext.request.params.get('job') != null) System.enqueueJob(new Rb(RestContext.request.params.get('job')));
+  if (RestContext.request.params.get('later') != null) System.enqueueJob(new Rb(RestContext.request.params.get('later')), 1);
   return found;
  }
  global String getAll() { return look(); }

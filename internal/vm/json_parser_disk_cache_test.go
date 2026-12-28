@@ -57,10 +57,11 @@ func TestJSONParserDiskCachePayloadIdentity(t *testing.T) {
 	// the source positions of compiled programs, the removal of
 	// Record.ReadOnlyChildLookup and SystemFields.KnowledgeSchedule (version 26),
 	// and MetadataRegistry.SharingSets and SharingRules (version 27, their levels
-	// and owners since version 28). The type
+	// and owners since version 28), and MetadataRegistry.DeclaredPackages (0.5.5),
+	// without which a restored run reads a declared package prefix as local. The type
 	// of OrgState.SummaryHolds is described too, although no hold is stored.
 	got := fmt.Sprintf("%x", sha256.Sum256(data))
-	if got != "8fbce86d9c1d307fcdb13d8b7d13a860ba4eaed4fb06b760ace499b95d949784" {
+	if got != "8b74cd1062df2bba12abc09dd433438c469ff154bb029701287aabaa644cdb6f" {
 		t.Fatalf("disk payload digest %s", got)
 	}
 }

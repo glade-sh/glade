@@ -15,14 +15,9 @@ func TestParentSelfUpdateMatchesNative(t *testing.T) {
 }
 
 // selfUpdateGaps still differ:
-//   - plain1: next to a parent in its own trigger, another parent whose roll-up stays
-//     the same is not saved again when the rest of the statement runs once more.
-//   - rollup1, rollupWay, other1, otherWay: a refused parent is not taken back in the
-//     statement around it, so the parent over it gets another total.
 //   - flow methods: a before-save flow gives a parent a value that does not fit
 //     (flow_date: a date that does not exist).
 var selfUpdateGaps = []string{
-	"plain1", "rollup1", "rollupWay", "other1", "otherWay",
 	"flow_long", "flow_pick", "flow_small", "flow_ref", "flow_date",
 }
 
@@ -153,15 +148,39 @@ private class SrTest {
     @IsTest static void undeletedMin() { undeleted('min'); }
     @IsTest static void undeletedMax() { undeleted('max'); }
 
+    // NATIVE parents_and_totals_rows childParentZero and childParentZeroRefusing.
     @IsTest static void deletedParent() {
         SObject p = parent('sum'), c = child('sum', p, 0, null); insert c; Sr.active = true;
-        delete new List<SObject>{c, p}; System.assertEquals(0, Sr.runs);
-        Sr.active = false; undelete p; System.assertEquals(null, stored('sum', 'Note__c'));
+        delete new List<SObject>{c, p}; System.assertEquals(1, Sr.runs);
+        Sr.active = false; undelete p; System.assertEquals('changed', stored('sum', 'Note__c'));
     }
     @IsTest static void deletedRefusingParent() {
         SObject p = parent('sum'), c = child('sum', p, 0, null); insert c; Sr.active = true; Sr.refuse = true;
-        delete new List<SObject>{c, p}; System.assertEquals(0, Database.countQuery('SELECT COUNT() FROM SrsumP__c'));
+        try { delete new List<SObject>{c, p}; System.assert(false); }
+        catch (DmlException e) {
+            System.assertEquals(0, e.getDmlIndex(0));
+            System.assertEquals('refused', e.getDmlMessage(0));
+        }
+        System.assertEquals(1, [SELECT COUNT() FROM SrsumP__c]);
+        System.assertEquals(1, [SELECT COUNT() FROM SrsumC__c]);
     }
+
+    static void deletedTop(List<Decimal> under) {
+        SrtopG__c g = new SrtopG__c(Name = 'g'); insert g;
+        List<SrtopP__c> p = new List<SrtopP__c>{new SrtopP__c(Name = 'a', P__c = g.Id), new SrtopP__c(Name = 'b', P__c = g.Id)}; insert p;
+        List<SrtopC__c> c = new List<SrtopC__c>();
+        for (Decimal amount : under) c.add(new SrtopC__c(Name = 'c', P__c = p[0].Id, Amount__c = amount));
+        insert c; insert new SrtopC__c(Name = 'e', P__c = p[1].Id, Amount__c = 9);
+        List<SObject> gone = new List<SObject>(); gone.addAll((List<SObject>) c); gone.add(g);
+        Sr.active = true; delete gone; System.assertEquals(0, Sr.runs);
+        System.assertEquals(0, [SELECT COUNT() FROM SrtopP__c]);
+        Sr.active = false; undelete g;
+        System.assertEquals(9, [SELECT R__c FROM SrtopG__c].R__c);
+        System.assertEquals(0, [SELECT R__c FROM SrtopP__c WHERE Name = 'a'].R__c);
+        System.assertEquals(0, [SELECT COUNT() FROM SrtopC__c WHERE Name = 'c']);
+    }
+    @IsTest static void deletedGrandparentOfOneRow() { deletedTop(new List<Decimal>{4}); }
+    @IsTest static void deletedGrandparentOfSeveralRows() { deletedTop(new List<Decimal>{1, 4, 2}); }
 
     @IsTest static void deletedGrandparent() {
         SrtopG__c g = new SrtopG__c(Name = 'g'); insert g;

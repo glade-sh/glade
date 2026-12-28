@@ -17,6 +17,7 @@ func projectCustomLabels(p project.Project) ([]string, bool) {
 		return nil, false
 	}
 	names := make(map[string]bool)
+	resolveNamespace := p.SourceNamespaceResolver()
 	for _, path := range p.LabelFiles {
 		if !filepath.IsAbs(path) {
 			path = filepath.Join(p.Root, path)
@@ -34,10 +35,14 @@ func projectCustomLabels(p project.Project) ([]string, bool) {
 		if err := xml.Unmarshal(data, &labels); err != nil {
 			return nil, false
 		}
+		owner := resolveNamespace(path, p.Namespace)
 		for _, label := range labels.Labels {
 			name := strings.TrimSpace(label.FullName)
 			if name == "" {
 				return nil, false
+			}
+			if owner != "" && !strings.Contains(name, "__") {
+				name = owner + "__" + name
 			}
 			names[strings.ToLower(name)] = true
 		}
@@ -48,4 +53,9 @@ func projectCustomLabels(p project.Project) ([]string, bool) {
 	}
 	sort.Strings(result)
 	return result, true
+}
+
+// ManagedLabelNamespaces returns the source-backed label fallbacks for this index.
+func (i Index) ManagedLabelNamespaces() []string {
+	return i.labelNamespaces
 }

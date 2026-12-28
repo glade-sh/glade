@@ -2,6 +2,7 @@ package apexast
 
 import (
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -124,8 +125,12 @@ func (p *Parser) ParseSource(path, source string) File {
 		return share.parse(p, path, source)
 	}
 	observeSource(source)
-	file := p.parser.ParseSource(path, source)
-	return p.finishSource(path, source, file)
+	if strings.EqualFold(filepath.Ext(path), ".trigger") {
+		file, tree := p.parser.ParseSourceIncremental(path, source, nil)
+		defer tree.Close()
+		return p.finishSource(path, source, file, tree)
+	}
+	return p.finishSource(path, source, p.parser.ParseSource(path, source), nil)
 }
 
 // ParseDocument retains one immutable tree for key. The caller must forget
@@ -151,12 +156,26 @@ func (p *Parser) ParseDocument(key any, path, source string) File {
 	} else {
 		p.docTrees[key] = next
 	}
-	return p.finishSource(path, source, file)
+	return p.finishSource(path, source, file, next)
 }
 
-func (p *Parser) finishSource(path, source string, file external.File) File {
+func (p *Parser) finishSource(path, source string, file external.File, tree *external.IncrementalTree) File {
+	var trigger *TriggerSource
+	if strings.EqualFold(string(file.Kind), "trigger") {
+		if tree == nil {
+			_, tree = p.parser.ParseSourceIncremental(path, source, nil)
+			defer tree.Close()
+		}
+		parts := splitTriggerMembers(path, source, tree)
+		trigger = keepTriggerSource(source, parts)
+		if len(file.Diagnostics) != 0 && len(parts.Members) > 0 {
+			file = p.parser.ParseSource(path, parts.Statements)
+		}
+	}
 	file.Diagnostics = p.refineInlineSOSLDiagnostics(path, source, file.Diagnostics)
-	return withSharingDeclarationDiagnostics(nativePropertySyntax(nativeAnnotationSyntax(convertFile(file), source), source), source)
+	out := withSharingDeclarationDiagnostics(nativePropertySyntax(nativeAnnotationSyntax(convertFile(file), source), source), source)
+	out.trigger = trigger
+	return out
 }
 
 func (p *Parser) ForgetDocument(key any) {

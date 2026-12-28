@@ -1,0 +1,10 @@
+capture: null_query_counts
+apis: 50.0 62.0 67.0 68.0
+routes: istest anonymous
+Two fresh Developer scratch orgs, no namespace. Both deletions verified.
+First run 2026-12-26T16:42:02Z to 2026-12-26T16:43:06Z.
+Second run 2026-12-26T16:43:13Z to 2026-12-26T16:44:40Z.
+The two org.tsv files were identical. The saved test reports through an
+assertion. Anonymous reports through debug. Each tries null and then 1
+in LIMIT, OFFSET, a filter and a dynamic LIMIT. No records written.
+The class API was checked after deployment at each version.

@@ -92,7 +92,11 @@ func ApplyCustomMetadataRecords(org *OrgState, records []schema.CustomMetadataRe
 	ordered := make([]schema.CustomMetadataRecord, len(records))
 	for i, index := range order {
 		source := records[index]
-		name, ok := ResolveCustomMetadataType(staged, source.ObjectName, declaredNamespaces)
+		view := staged
+		if source.OwnerNamespace != nil {
+			view = staged.InNamespace(*source.OwnerNamespace)
+		}
+		name, ok := ResolveCustomMetadataType(view, source.ObjectName, declaredNamespaces)
 		if !ok {
 			if customMetadataObjectNamespace(source.ObjectName) != "" {
 				err := UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: fmt.Sprintf("Custom metadata type %s is not available in this organization.", source.ObjectName)}
@@ -132,7 +136,7 @@ func ApplyCustomMetadataRecords(org *OrgState, records []schema.CustomMetadataRe
 			state = staged.Objects[objectName]
 			affectedObjects[objectName] = true
 		}
-		id, err := generator.Next(objectName)
+		id, err := generator.NextUnoccupied(objectName, state.Records)
 		if err != nil {
 			unsupported := UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: err.Error()}
 			return CustomMetadataRecordError{order[i], unsupported}
@@ -311,6 +315,10 @@ func customMetadataFields(org OrgState, definition ObjectDefinition, source sche
 		}
 		fields[fieldName] = converted
 	}
+	// A short field in the input belongs to the project supplying the record.
+	if source.OwnerNamespace != nil {
+		org = org.InNamespace(*source.OwnerNamespace)
+	}
 	refs := make(map[string]customMetadataReference)
 	for _, value := range source.Values {
 		fieldName, ok := ResolveFieldName(definition, org.Namespace, value.Field)
@@ -420,7 +428,7 @@ func qualifyMetadataRelationshipName(org OrgState, definition ObjectDefinition, 
 				controlling = controlling[idx+1:]
 			}
 			for _, value := range source.Values {
-				if strings.EqualFold(StripAnyNamespaceToken(value.Field), StripAnyNamespaceToken(controlling)) {
+				if MatchesAPIName(namespace, value.Field, controlling) {
 					objectName = strings.TrimSpace(value.Value)
 				}
 			}

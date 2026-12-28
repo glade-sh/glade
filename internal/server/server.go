@@ -17,10 +17,15 @@ import (
 	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/visualforce"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
 type Server struct {
+	accessIndexes vm.DataAccessIndexes
+	// Only request-local readers carry access and wire metadata.
+	access        *vm.DataAccess
+	detail        *detailView
 	mu            sync.RWMutex
 	bodySlotsOnce sync.Once
 	bodySlots     chan struct{}
@@ -28,6 +33,22 @@ type Server struct {
 	Store         interface {
 		Save(storage.OrgState) error
 	}
+	// OnClose runs once, at the end of Close.
+	OnClose func() error
+	// unsavedWrites is set while the live org may hold records that no save
+	// has written. Only a save of the whole org ends that.
+	unsavedWrites     bool
+	unsavedRecords    storage.UnsavedRecords
+	processUsers      map[storage.ID]storage.Record
+	repairedSequences map[string]uint64
+	generation        uint64
+	dbGeneration      uint64
+	owner             *RestartingServer
+	users             int // protected by owner.mu
+
+	// RequireDBGeneration rejects unversioned writes on the dedicated DB UI listener.
+	RequireDBGeneration bool
+
 	Source       SourceMetadata
 	LimitProfile string
 	// PublicDemo applies the global request-body cap (maxRequestBodyBytes) to
@@ -44,7 +65,7 @@ type Server struct {
 	savedClassValidity    apextest.SavedClassValidity
 	runtime               *vm.VM
 	runtimeErr            error
-	toolingSourceDir      string
+	toolingSources        map[string]bool
 	toolingSourceErr      error
 
 	userRecentMu  sync.Mutex
@@ -61,6 +82,8 @@ type Server struct {
 	bulkV1Jobs             map[string]bulkV1Job
 	nextBulkV1JobID        int
 	lightning              lightningState
+	lightningObjects       map[string]bool
+	projectViews           visualforce.ProjectListViews
 	slackSessions          map[slackSessionKey]slackSessionEntry
 	localPlatformEvents    localPlatformEventJournal
 	devRunEvents           []DevRunEvent
@@ -74,6 +97,7 @@ type Server struct {
 }
 
 type queryLocatorState struct {
+	creator   storage.ID
 	expiresAt time.Time
 	totalSize int
 	// Records are copied at cursor creation. Composite children share the
@@ -86,26 +110,18 @@ type queryLocatorState struct {
 	terminalOffset int // Nonzero for an empty parent page following a split child result.
 	modeledTooling bool
 	completed      bool
-	// historical marks a standard data cursor opened before API 56. It has
-	// no deadline and does not use the URL batchSize slots.
-	historical bool
 }
 
 type queryLocatorOrder struct {
-	expiries   queryExpiryHeap
-	active     []string
-	historical []string
-	completed  []string
+	expiries  queryExpiryHeap
+	active    []string
+	completed []string
 }
 
 const (
 	minQueryHeaderBatchSize = 200
 	maxQueryBatchSize       = 2000
 	maxQueryLocators        = 32
-	// Native API 50.0 data opens kept 34 distinct cursors and the oldest
-	// still continued (g2p_cursor_url_options/org.tsv large_header,
-	// empty_header and the other 50.0 rows). No capture bounds it higher.
-	maxHistoricalQueryLocators = 34
 )
 
 const maxLocalRequestBodyBytes = 4 * 1000 * 1000
@@ -217,8 +233,12 @@ func NewWithSource(org *storage.OrgState, source SourceMetadata) *Server {
 }
 
 func NewWithStoreAndSource(org *storage.OrgState, store interface{ Save(storage.OrgState) error }, source SourceMetadata) *Server {
-	removeAutomatedProcessUsers(org)
-	s := &Server{Org: org, Store: store, Source: source, VisualforceHTMLUserID: configuredVisualforceHTMLUserID()}
+	if _, stored := store.(*storage.SQLiteStore); stored {
+		org.SetLocalJobClock(time.Now)
+		org.AdvanceStoredIDSequences()
+	}
+	processUsers := removeSeededProcessUser(org)
+	s := &Server{Org: org, processUsers: processUsers, dbGeneration: newGeneration(), Store: store, Source: source, VisualforceHTMLUserID: configuredVisualforceHTMLUserID()}
 	s.toolingSourceErr = s.restoreToolingRecords()
 	return s
 }
@@ -267,15 +287,25 @@ func (s *Server) ReloadProjectState(source SourceMetadata, index typesys.Index, 
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := resource.ApplyProjectEventSubscribers(s.Org, index, nil); err != nil {
+	// Validate the project before replacing the live runtime. Saved sources
+	// are overlaid below, so keep their stream positions until then.
+	subscribers := s.Org
+	if len(s.toolingSources) != 0 {
+		candidate := s.Org.CloneObjectsShallow(1)
+		subscribers = &candidate
+	}
+	if err := resource.ApplyProjectEventSubscribers(subscribers, index, nil); err != nil {
 		log.Printf("project reload failed: %v", err)
 		return err
 	}
+	resource.RefreshProjectPackages(s.Org, source.Project)
 	resource.ApplyHierarchyAccessObjects(s.Org, source.Project.HierarchyAccessObjects)
 	ownerErr := resource.RefreshProjectOwnerSharingRules(s.Org, source.Project)
-	if s.toolingSourceDir != "" && s.Source.Project.Root != source.Project.Root {
-		os.RemoveAll(s.toolingSourceDir)
-		s.toolingSourceDir = ""
+	if err := s.releaseToolingSources(); err != nil {
+		return err
+	}
+	if s.Source.Project.Root != source.Project.Root {
+		s.projectViews = visualforce.ProjectListViews{}
 	}
 	s.Source = source
 	s.toolingSourceErr = s.restoreToolingRecords()
@@ -289,24 +319,41 @@ func (s *Server) ReloadProjectState(source SourceMetadata, index typesys.Index, 
 }
 
 func (s *Server) clearPreviewState() {
+	s.lightningObjects = nil
+	s.projectViews.Invalidate()
 	s.slackSessions = nil
 	// Existing subscribers can keep using their last replay ID after a reset.
 	s.localPlatformEvents.entries = nil
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	s.serveHTTP(w, r, false)
+}
+
+func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, busy bool) {
 	if !localRequestOriginAllowed(r) {
 		http.Error(w, "cross-origin request forbidden", http.StatusForbidden)
 		return
 	}
 	parts := splitPath(r.URL.EscapedPath())
+	if busy && r.Body != nil && r.Body != http.NoBody {
+		http.Error(w, "server busy", http.StatusServiceUnavailable)
+		return
+	}
 	release, ok := s.stageRequestBody(w, r)
 	if !ok {
 		return
 	}
 	defer release()
 	readOnly := canServeWithReadLock(r, parts)
-	if readOnly {
+	if busy {
+		if !s.mu.TryLock() {
+			http.Error(w, "server busy", http.StatusServiceUnavailable)
+			return
+		}
+		defer s.mu.Unlock()
+		defer s.scheduleQueryLocatorExpiry()
+	} else if readOnly {
 		unlock := s.lockReadRequest(parts)
 		defer unlock()
 	} else {
@@ -327,7 +374,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid or expired local token", http.StatusUnauthorized)
 		return
 	}
-	s.serveHTTPLocked(w, r, parts)
+	s.serveHTTPLocked(w, s.withRequestAccess(r), parts)
 }
 
 func (s *Server) issuedUserStillExists(r *http.Request) bool {
@@ -541,9 +588,10 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		version, err := resolveRequestAPIVersion(r.Method, requested, parts)
 		if err != nil && parts[1] == "data" {
 			switch {
-			case capturedCompositeLimitsRequest(r, requested), historicalRecordWriteRoute(r, parts, requested),
+			case capturedRESTMajor(requested) != 0 && signedInDataRoute(r, parts) && s.hasPermissionFiles(),
+				capturedCompositeLimitsRequest(r, requested), historicalRecordWriteRoute(r, parts, requested),
 				historicalToolingQueryRoute(r, parts, requested), s.capturedRESTWindowRequest(r, parts, requested),
-				refusedRESTQueryRoute(r, parts, requested),
+				refusedRESTQueryRoute(r, parts, requested), s.olderRESTQueryRead(r, parts, requested),
 				s.bulkQueryJobRESTVersion(r, parts, requested):
 				version, err = strings.TrimPrefix(requested, "v"), nil
 			case capturedRESTDateWindowRequest(r, parts, requested):
@@ -645,7 +693,7 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
 		}
-		writeSalesforceError(w, errUnsupportedFeature, "Search/SOSL is not implemented in the local server")
+		s.handleSearch(w, r, parts[2])
 	case len(rest) == 1 && rest[0] == "limits":
 		s.handleLimits(w, r)
 	case len(rest) == 2 && rest[0] == "limits" && rest[1] == "recordCount":
@@ -776,6 +824,19 @@ func capturedCompositeLimitsRequest(r *http.Request, version string) bool {
 		return r.Method == http.MethodPost
 	case base + "/limits":
 		return bodylessGET(r)
+	}
+	return false
+}
+
+func signedInDataRoute(r *http.Request, parts []string) bool {
+	if r.Method != http.MethodGet || len(parts) < 4 || parts[1] != "data" {
+		return false
+	}
+	switch parts[3] {
+	case "sobjects":
+		return len(parts) == 4 || len(parts) == 6 && parts[5] == "describe"
+	case "query", "queryAll", "search":
+		return len(parts) == 4
 	}
 	return false
 }

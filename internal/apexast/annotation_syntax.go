@@ -4,6 +4,7 @@ import (
 	"strings"
 	"unicode"
 
+	apexparser "github.com/glade-sh/apex-parser"
 	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
@@ -137,17 +138,7 @@ func annotationSyntaxTokens(source string) []annotationSyntaxToken {
 				i += 2
 			}
 		case source[i] == '\'':
-			i++
-			for i < len(source) {
-				if source[i] == '\\' && i+1 < len(source) {
-					i += 2
-				} else if source[i] == '\'' {
-					i++
-					break
-				} else {
-					i++
-				}
-			}
+			i = apexparser.StringLiteralEnd(source, i)
 			tokens = append(tokens, annotationSyntaxToken{text: source[start:i], offset: start})
 		case source[i] == '_' || unicode.IsLetter(rune(source[i])):
 			i++

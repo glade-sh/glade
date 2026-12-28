@@ -1,0 +1,6 @@
+%dw 2.0
+import * from dw::util::Math
+output application/json
+fun later(x) = exp(x)
+---
+1

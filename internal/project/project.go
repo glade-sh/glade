@@ -38,13 +38,26 @@ func EffectiveSourceAPIVersion(path, fallback string) string {
 // immutable source generation use this to avoid rereading a sidecar after its
 // identity has been recorded.
 func EffectiveSourceAPIVersionFromMetadata(data []byte, fallback string) string {
+	version, _ := ApexSourceMetadata(data, fallback)
+	return version
+}
+
+// ApexSourceMetadata reads the version and activation state together. Only
+// explicit Inactive status disables a trigger.
+func ApexSourceMetadata(data []byte, fallback string) (version string, inactive bool) {
 	var metadata struct {
+		XMLName    xml.Name
 		APIVersion string `xml:"apiVersion"`
+		Status     string `xml:"status"`
 	}
-	if err := xml.Unmarshal(data, &metadata); err != nil || strings.TrimSpace(metadata.APIVersion) == "" {
-		return fallback
+	if err := xml.Unmarshal(data, &metadata); err != nil {
+		return fallback, false
 	}
-	return strings.TrimSpace(metadata.APIVersion)
+	version = strings.TrimSpace(metadata.APIVersion)
+	if version == "" {
+		version = fallback
+	}
+	return version, metadata.XMLName.Local == "ApexTrigger" && strings.EqualFold(strings.TrimSpace(metadata.Status), "Inactive")
 }
 
 // RequestedSourceVersion returns the manifest version before floor clamping.
@@ -503,8 +516,10 @@ var scratchSettingTriggers = []struct {
 	{"campaignSettings", "enableCampaignInfluence2", false, "CampaignInfluence2Enabled"},
 	{"knowledgeSettings", "enableKnowledge", false, "KnowledgeEnabled"},
 	{"orderManagementSettings", "enableOrderManagement", false, "OrderManagementEnabled"},
+	{"enhancedNotesSettings", "enableEnhancedNotes", false, "EnhancedNotes"},
 	{"liveAgentSettings", "enableLiveAgent", false, "LiveAgentEnabled"},
 	{"liveMessageSettings", "enableLiveMessage", false, "LiveMessageEnabled"},
+	{"enhancedNotesSettings", "enableEnhancedNotes", false, "EnhancedNotes"},
 }
 
 func scratchSettingsFeatures(settings map[string]any) []string {
@@ -1055,13 +1070,18 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	sort.Slice(p.packageIgnoreRules, func(i, j int) bool { return p.packageIgnoreRules[i].prefix > p.packageIgnoreRules[j].prefix })
 	dedupeProjectFiles(&p)
 	// Configs affect ownership even when no selected source belongs to them.
-	// Only advertise namespaces that actually own selected Apex files.
+	// A nested project may supply only schema, with no Apex of its own.
 	resolveNamespace := p.indexSourceNamespaces(runtime.GOOS == "windows", !p.DependencyView)
 	classKey := p.apexClassSourceKeyer(resolveNamespace)
 	for _, path := range p.selectedApexFiles(classKey) {
 		p.SourceNamespaces = appendSourceNamespace(p.SourceNamespaces, p.Namespace, resolveNamespace(path, p.Namespace, false))
 	}
 
+	for _, files := range [][]string{p.ObjectFiles, p.FieldFiles} {
+		for _, path := range files {
+			p.SourceNamespaces = appendSourceNamespace(p.SourceNamespaces, p.Namespace, resolveNamespace(path, p.Namespace, false))
+		}
+	}
 	sort.Strings(p.ApexFiles)
 	p.SourceWarnings = p.duplicateApexClassSourceWarnings(classKey)
 	if sourceFloorNotice != "" {
@@ -1426,6 +1446,36 @@ func (p Project) PackageNamespaceBinding() PackageNamespaceBinding {
 		binding.Sourceless = nil
 	}
 	return binding
+}
+
+// DeclaredPackageNamespaces lists every package namespace the project declares,
+// through a dependency, a shim or project.externalNamespaces, installed or not.
+func (p Project) DeclaredPackageNamespaces() []string {
+	var names []string
+	add := func(name string) bool {
+		name = strings.TrimSpace(name)
+		if name == "" || slices.ContainsFunc(names, func(seen string) bool { return strings.EqualFold(seen, name) }) {
+			return false
+		}
+		names = append(names, name)
+		return true
+	}
+	var walk func(Project)
+	walk = func(p Project) {
+		for _, dep := range p.ManagedPackageDependencies {
+			if add(dep.Namespace) && dep.Project != nil {
+				walk(*dep.Project)
+			}
+		}
+		for _, missing := range p.DependencyDiagnostics {
+			add(missing.Namespace)
+		}
+		for _, shim := range p.PackageShims {
+			add(shim.Namespace)
+		}
+	}
+	walk(p)
+	return names
 }
 
 // DependencyStatusDeclared marks a namespace-only declaration from glade.yml
@@ -3154,16 +3204,24 @@ func firstSourceSiteComponent(p *Project, ignore *forceIgnoreSet, dir string) st
 
 // collectHiddenSiteFiles searches dot-prefixed source subtrees only for Sites
 // and their metadata sidecars. Other project inputs still skip those subtrees,
-// and tool state directories are never read. A hidden directory is read only
-// at or below sites, or where a .forceignore explicitly re-includes it, so
-// dependency caches and tool folders elsewhere never become project inputs.
+// and tool state directories are never read. In package directories the
+// converter includes hidden ancestors unless a .forceignore excludes them.
 func collectHiddenSiteFiles(p *Project, ignore *forceIgnoreSet, path string, entry os.DirEntry, collectSite func(string) bool, checkTime func() error) error {
 	if entry.IsDir() {
 		if isToolStateDir(entry.Name()) || ignore.SourceIgnored(path) {
 			return nil
 		}
-		if !inSourceSiteDir(path) && !ignore.IncludesHidden(path) {
-			return nil
+		if !inSourceSiteDir(path) {
+			// Extra metadata roots and setup stages have no converter walk.
+			if ignore == nil {
+				return nil
+			}
+			switch entry.Name() {
+			case ".venv", ".yarn", ".cache", ".husky":
+				if !ignore.IncludesHidden(path) {
+					return nil
+				}
+			}
 		}
 		entries, _ := p.ReadDir(path)
 		for _, child := range entries {

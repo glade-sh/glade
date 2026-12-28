@@ -1,0 +1,4 @@
+{
+  "name": "NoteReaderForeignArray",
+  "class": "public class NoteReaderForeignArray { public static lib__Note__c[] run() { return [SELECT Id FROM lib__Note__c]; } }"
+}

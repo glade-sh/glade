@@ -1,0 +1,6 @@
+capture: timezone_ids (records55 round 2)
+source: advisor/ops/v2/capture.sh, synthetic cases, APIs 50.0 62.0 67.0 68.0 (some owner shapes 50.0 and 68.0)
+orgs: one fresh Developer scratch org with PaymentPlatform and OrderManagement, deleted and verified; the second org is below
+rows: 180
+notes: each line is id|getID|getDisplayName|offset minutes in January 2026, July 2026, July 1950|format z;zzzz in January and July|toString
+second org (second-org.tsv, 180 rows): 20261226, after ids, times, gack numbers and object hashes it gives the rows of org.tsv

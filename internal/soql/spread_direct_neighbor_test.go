@@ -87,42 +87,66 @@ func TestSourceSpreadChildRelationshipPreservesNeighbor(t *testing.T) {
 	}
 }
 
-func TestSourceSpreadChildRelationshipCacheTracksVisibility(t *testing.T) {
+// hiddenNeighborWithOrdinaryUserLookup finds an inventory object whose child
+// name under User is built from its label. An audit or owner lookup gives no
+// child name, so the lookup has to be an ordinary field.
+func hiddenNeighborWithOrdinaryUserLookup(t *testing.T) string {
+	t.Helper()
 	org := storage.NewOrgState()
 	org.EnableStandardSpreadSource()
 	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape})
-	if _, ok := storage.EnsureLazyStandardObject(&org, "CareProgram"); !ok {
+	for _, name := range storage.KnownStandardObjectNames() {
+		if _, ok := storage.EnsureLazyStandardObject(&org, name); !ok || !org.SuppressesSpreadObject(name) {
+			continue
+		}
+		for _, relation := range org.Objects[name].Definition.Relations {
+			if relation.ChildRelationship == "" && len(relation.ParentObjects) == 1 && relation.ParentObjects[0] == "User" &&
+				!storage.UnderivedChildRelationship(name, relation.Field, false) {
+				return name
+			}
+		}
+	}
+	t.Fatal("no hidden inventory object has an ordinary User lookup")
+	return ""
+}
+
+func TestSourceSpreadChildRelationshipCacheTracksVisibility(t *testing.T) {
+	neighbor := hiddenNeighborWithOrdinaryUserLookup(t)
+	org := storage.NewOrgState()
+	org.EnableStandardSpreadSource()
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape})
+	if _, ok := storage.EnsureLazyStandardObject(&org, neighbor); !ok {
 		t.Fatal("inventory object was not materialized")
 	}
 	storage.EnsureLazyStandardObject(&org, "User")
-	object := org.Objects["CareProgram"]
+	object := org.Objects[neighbor]
 	parent := org.Objects["User"].Definition
 	relationship := derivedChildRelationshipName(object.Definition)
 	cache := &childRelationshipQueryCache{execution: NewExecutionCache()}
 	check := func(want bool) {
 		t.Helper()
 		name, _, ok := childRelationshipCached(org, parent, relationship, cache)
-		if got := ok && name == "CareProgram"; got != want {
+		if got := ok && name == neighbor; got != want {
 			t.Fatalf("child visibility %t, want %t", got, want)
 		}
 	}
 	check(false)
 	original := object.Definition.Label
 	object.Definition.Label = "edited"
-	org.Objects["CareProgram"] = object
+	org.Objects[neighbor] = object
 	check(true)
 	object.Definition.Label = original
-	org.Objects["CareProgram"] = object
+	org.Objects[neighbor] = object
 	check(false)
 	if object.Records == nil {
 		object.SetRecords(make(map[storage.ID]storage.Record))
 	}
 	id := storage.ID("a00000000000001")
-	object.PutRecord(id, storage.Record{ID: id, Object: "CareProgram"})
-	org.Objects["CareProgram"] = object
+	object.PutRecord(id, storage.Record{ID: id, Object: neighbor})
+	org.Objects[neighbor] = object
 	check(true)
 	delete(object.Records, id)
-	org.Objects["CareProgram"] = object
+	org.Objects[neighbor] = object
 	check(false)
 	org.StandardSpreadCapturedPlain = false
 	check(true)

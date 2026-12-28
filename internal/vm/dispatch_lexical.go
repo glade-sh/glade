@@ -58,12 +58,12 @@ func (vm *VM) callLexicalMember(owner, member string, args []Value, result *Resu
 	if !method.IsStatic && (!strings.EqualFold(method.Access, "private") || apexversion.Before(method.APIVersion, 61)) {
 		method = vm.resolveLexicalOverride(method, receiver.Type, member)
 	}
-	if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-		return Null, true, err
-	}
 	if vm.shouldEnqueueFuture(method) {
 		value, err := vm.enqueueFuture(method, args, result)
 		return value, true, err
+	}
+	if err := vm.ensureClassInitialized(method.ClassName); err != nil {
+		return Null, true, err
 	}
 	if method.IsStatic {
 		value, err := vm.callMethod(method, args, result)

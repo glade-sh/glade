@@ -1,0 +1,7 @@
+Two Developer scratch orgs returned identical rows.
+2026-12-27T03:33:13Z to 2026-12-27T03:38:42Z
+2026-12-27T03:39:09Z to 2026-12-27T03:44:05Z
+APIs 50.0, 62.0, 67.0 and 68.0. Deletion verified.
+Communities was enabled. MatchKey__c is a unique external ID.
+The anonymous transaction rolls back by assertion. The saved and
+anonymous answers include the complete exceptions and observations.

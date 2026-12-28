@@ -1,0 +1,20 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T23:48:37Z, 2026-12-26T23:51:48Z
+Observed outcomes: org.tsv
+
+Two Developer scratch orgs, both deleted and verified gone.
+Saved tests, capture-v7. Deployed class versions were read back.
+Each intentional assertion carries one observation.
+
+Use the objects, groups, roles, queues, permissions and OwnerLab in
+owner_rules_more/project without sharing rules. The actor tries a field
+edit, a change of owner to self, a change to another user, an edit plus
+a change of owner, and a change to self in user mode. Each is a fresh
+row. The first count is visibility before the writes. The last counts
+the records owned by the actor afterward.
+
+At API 50 the fresh orgs still exposed some of the records. The two
+runs differ on Case. Do not treat those public controls as private.
+At the other versions all seven sets were hidden before the writes.

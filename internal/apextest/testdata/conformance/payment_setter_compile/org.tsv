@@ -1,0 +1,271 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+av-abstractresponse-setretrycategory	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-abstractresponse-setretrycategory	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-abstractresponse-setretrycategory	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-abstractresponse-setretrycategory	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-abstractresponse-setretrydecision	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-abstractresponse-setretrydecision	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-abstractresponse-setretrydecision	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-abstractresponse-setretrydecision	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-authorizationresponse-setasync	50.0	anonymous	False	False	Method not added until version 59.0: setAsync	n/a	n/a	0
+av-authorizationresponse-setasync	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-authorizationresponse-setasync	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-authorizationresponse-setasync	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccountholdertype	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccountholdertype	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccountholdertype	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccountholdertype	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccountid	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccountid	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccountid	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccountid	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccounttype	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccounttype	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccounttype	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setaccounttype	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbankcode	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbankcode	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbankcode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbankcode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbankname	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbankname	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbankname	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbankname	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbanktype	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbanktype	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbanktype	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setbanktype	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setcomments	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setcomments	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setcomments	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setcomments	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setemail	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setemail	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setemail	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setemail	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setgatewaytoken	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setgatewaytoken	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setgatewaytoken	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setgatewaytoken	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setgatewaytokendetails	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setgatewaytokendetails	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setgatewaytokendetails	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setgatewaytokendetails	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setname	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setname	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setname	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setsavedpaymentmethodid	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setsavedpaymentmethodid	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setsavedpaymentmethodid	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setsavedpaymentmethodid	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setstandardentryclasscode	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setstandardentryclasscode	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setstandardentryclasscode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-bankpaymentmethodresponse-setstandardentryclasscode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-basenotification-setgatewayavscode	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-basenotification-setgatewayavscode	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-basenotification-setgatewayavscode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-basenotification-setgatewayavscode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-capturenotification-setgatewayavscode	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-capturenotification-setgatewayavscode	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-capturenotification-setgatewayavscode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-capturenotification-setgatewayavscode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setamount	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setamount	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setamount	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setamount	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setasync	50.0	anonymous	False	False	Method not added until version 65.0: setAsync	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setasync	62.0	anonymous	False	False	Method not added until version 65.0: setAsync	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setasync	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setasync	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setbankname	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setbankname	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setbankname	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setbankname	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setchecksum	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setchecksum	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setchecksum	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setchecksum	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setcustomerreference	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setcustomerreference	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setcustomerreference	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setcustomerreference	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setgatewayreferencedetails	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setgatewayreferencedetails	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setgatewayreferencedetails	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setgatewayreferencedetails	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setgatewayreferencenumber	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setgatewayreferencenumber	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setgatewayreferencenumber	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-paymentmethodtokenizationresponse-setgatewayreferencenumber	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setamount	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setamount	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setamount	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setamount	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setcardpaymentmethodresponse	50.0	anonymous	False	False	Method does not exist or incorrect signature: void setcardpaymentmethodresponse(commercepayments.CardPaymentMethodResponse) from the type commercepayments.PostAuthorizationResponse	n/a	n/a	0
+av-postauthorizationresponse-setcardpaymentmethodresponse	67.0	anonymous	False	False	Method does not exist or incorrect signature: void setcardpaymentmethodresponse(commercepayments.CardPaymentMethodResponse) from the type commercepayments.PostAuthorizationResponse	n/a	n/a	0
+av-postauthorizationresponse-setcardpaymentmethodresponse	68.0	anonymous	False	False	Method does not exist or incorrect signature: void setcardpaymentmethodresponse(commercepayments.CardPaymentMethodResponse) from the type commercepayments.PostAuthorizationResponse	n/a	n/a	0
+av-postauthorizationresponse-setgatewayavscode	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayavscode	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayavscode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayavscode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewaydate	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewaydate	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewaydate	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewaydate	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewaymessage	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewaymessage	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewaymessage	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewaymessage	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayreferencedetails	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayreferencedetails	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayreferencedetails	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayreferencedetails	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayreferencenumber	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayreferencenumber	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayreferencenumber	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayreferencenumber	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayresultcode	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayresultcode	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayresultcode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayresultcode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayresultcodedescription	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayresultcodedescription	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayresultcodedescription	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setgatewayresultcodedescription	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setpaymentmethoddetails	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setpaymentmethoddetails	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setpaymentmethoddetails	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setpaymentmethoddetails	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setpaymentmethoddetailsresponse	50.0	anonymous	False	False	Method does not exist or incorrect signature: void setpaymentmethoddetailsresponse(commercepayments.PaymentMethodDetailsResponse) from the type commercepayments.PostAuthorizationResponse	n/a	n/a	0
+av-postauthorizationresponse-setpaymentmethoddetailsresponse	62.0	anonymous	False	False	Method does not exist or incorrect signature: void setpaymentmethoddetailsresponse(commercepayments.PaymentMethodDetailsResponse) from the type commercepayments.PostAuthorizationResponse	n/a	n/a	0
+av-postauthorizationresponse-setpaymentmethoddetailsresponse	67.0	anonymous	False	False	Method does not exist or incorrect signature: void setpaymentmethoddetailsresponse(commercepayments.PaymentMethodDetailsResponse) from the type commercepayments.PostAuthorizationResponse	n/a	n/a	0
+av-postauthorizationresponse-setpaymentmethoddetailsresponse	68.0	anonymous	False	False	Method does not exist or incorrect signature: void setpaymentmethoddetailsresponse(commercepayments.PaymentMethodDetailsResponse) from the type commercepayments.PostAuthorizationResponse	n/a	n/a	0
+av-postauthorizationresponse-setsalesforceresultcodeinfo	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setsalesforceresultcodeinfo	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setsalesforceresultcodeinfo	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-postauthorizationresponse-setsalesforceresultcodeinfo	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-referencedrefundnotification-setgatewayavscode	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-referencedrefundnotification-setgatewayavscode	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-referencedrefundnotification-setgatewayavscode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-referencedrefundnotification-setgatewayavscode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-referencedrefundresponse-setasync	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-referencedrefundresponse-setasync	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-referencedrefundresponse-setasync	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-referencedrefundresponse-setasync	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setamount	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setamount	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setamount	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setamount	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayavscode	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayavscode	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayavscode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayavscode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewaydate	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewaydate	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewaydate	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewaydate	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewaymessage	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewaymessage	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewaymessage	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewaymessage	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayreferencedetails	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayreferencedetails	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayreferencedetails	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayreferencedetails	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayreferencenumber	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayreferencenumber	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayreferencenumber	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayreferencenumber	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayresultcode	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayresultcode	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayresultcode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayresultcode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayresultcodedescription	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayresultcodedescription	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setgatewayresultcodedescription	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setgatewayresultcodedescription	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setid	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setid	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setid	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setid	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setretrycategory	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setretrycategory	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setretrycategory	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setretrycategory	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setretrydecision	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setretrydecision	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setretrydecision	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setretrydecision	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setsalesforceresultcodeinfo	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setsalesforceresultcodeinfo	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setsalesforceresultcodeinfo	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setsalesforceresultcodeinfo	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setstatus	50.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setstatus	62.0	anonymous	False	False	Type is not visible: commercepayments.SaleNotification	n/a	n/a	0
+av-salenotification-setstatus	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-salenotification-setstatus	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setasync	50.0	anonymous	False	False	Method not added until version 65.0: setAsync	n/a	n/a	0
+av-saleresponse-setasync	62.0	anonymous	False	False	Method not added until version 65.0: setAsync	n/a	n/a	0
+av-saleresponse-setasync	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setasync	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setretrycategory	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setretrycategory	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setretrycategory	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setretrycategory	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setretrydecision	50.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setretrydecision	62.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setretrydecision	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-saleresponse-setretrydecision	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setamount	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setamount	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setamount	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setamount	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayavscode	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayavscode	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayavscode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayavscode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewaydate	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewaydate	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewaydate	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewaydate	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewaymessage	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewaymessage	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewaymessage	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewaymessage	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayreferencedetails	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayreferencedetails	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayreferencedetails	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayreferencedetails	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayreferencenumber	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayreferencenumber	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayreferencenumber	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayreferencenumber	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayresultcode	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayresultcode	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayresultcode	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayresultcode	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayresultcodedescription	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayresultcodedescription	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewayresultcodedescription	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewayresultcodedescription	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewaytoken	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewaytoken	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewaytoken	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewaytoken	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewaytokenencrypted	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewaytokenencrypted	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setgatewaytokenencrypted	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setgatewaytokenencrypted	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setid	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setid	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setid	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setid	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setsalesforceresultcodeinfo	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setsalesforceresultcodeinfo	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setsalesforceresultcodeinfo	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setsalesforceresultcodeinfo	68.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setstatus	50.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setstatus	62.0	anonymous	False	False	Type is not visible: commercepayments.TokenizeNotification	n/a	n/a	0
+av-tokenizenotification-setstatus	67.0	anonymous	True	True	ok	n/a	n/a	0
+av-tokenizenotification-setstatus	68.0	anonymous	True	True	ok	n/a	n/a	0

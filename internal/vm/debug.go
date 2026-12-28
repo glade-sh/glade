@@ -99,7 +99,7 @@ func (vm *VM) maybePauseForDebug(inst ir.Instruction) error {
 		Reason:   reason,
 		Location: location,
 		Stack:    stackFrames(vm.rawStackFrames()),
-		Vars:     cloneValues(vm.Globals),
+		Vars:     vm.debugLocals(),
 		Statics:  vm.debugStaticValues(),
 	}
 	action := DebugActionContinue
@@ -152,6 +152,29 @@ func debugFileMatches(breakpointFile, statementFile string) bool {
 	return strings.HasSuffix(statementFile, "/"+breakpointFile) || strings.HasSuffix(breakpointFile, "/"+statementFile)
 }
 
+// Show the same enclosing names a trigger member can read. Inspect storage
+// without running an accessor or changing the paused invocation.
+func (vm *VM) debugLocals() map[string]Value {
+	locals := make(map[string]Value, len(vm.Globals))
+	for name, v := range vm.Globals {
+		locals[name] = debugValue(v)
+	}
+	if !vm.inTriggerType() && !vm.currentMethod.isTriggerLocal() {
+		return locals
+	}
+	for _, types := range []map[string]string{vm.triggerTypes, vm.triggerHidden.types} {
+		for name := range types {
+			if _, local := vm.lookupGlobalName(name); local {
+				continue
+			}
+			if frame, _, actual, ok := vm.outerLocal(name); ok {
+				locals[actual] = debugValue(frame[actual])
+			}
+		}
+	}
+	return locals
+}
+
 func (vm *VM) debugStaticValues() map[string]Value {
 	out := make(map[string]Value)
 	for className, class := range vm.classEntriesNoLazy() {
@@ -169,9 +192,10 @@ func (vm *VM) debugStaticValues() map[string]Value {
 			if fieldValue.Kind == "" {
 				fieldValue = defaultValue(field.Type, field.Value)
 			}
-			value.Fields[fieldName] = cloneValue(fieldValue)
+			value.Fields[fieldName] = debugValue(fieldValue)
 		}
-		out[className] = value
+		value.Type = triggerDisplayName(value.Type)
+		out[triggerDisplayName(className)] = value
 	}
 	return out
 }
@@ -203,8 +227,12 @@ func cloneValue(value Value) Value {
 	return cloneValueWithSeen(value, make(map[uint64]bool))
 }
 
+func debugValue(v Value) Value {
+	return cloneValueOnce(v, make(map[uint64]bool), nil, true)
+}
+
 func cloneValueWithSeen(value Value, seen map[uint64]bool) Value {
-	return cloneValueOnce(value, seen, nil)
+	return cloneValueOnce(value, seen, nil, false)
 }
 
 // deepCloneRecords is cloneValue for SObject.clone(..., true), List.deepClone
@@ -253,7 +281,7 @@ func deepCloneElements(value Value, seen map[uint64]bool) Value {
 	value.jsonGeneratorBuffer = nil
 	isList, isMap := value.Kind == ValueList && value.Coll.GetList() != nil, value.Kind == ValueMap && value.Coll.GetMap() != nil
 	if !isList && !isMap || seen[value.Ref] {
-		return cloneValueOnce(value, seen, make(map[uint64]Value))
+		return cloneValueOnce(value, seen, make(map[uint64]Value), false)
 	}
 	if value.Ref != 0 {
 		seen[value.Ref] = true
@@ -279,8 +307,14 @@ func deepCloneElements(value Value, seen map[uint64]bool) Value {
 // cloneValueOnce keeps in copies the copy of each object by the Ref of the
 // original. Without copies an object held twice becomes two, and one that holds
 // itself is cut off where it is met again.
-func cloneValueOnce(value Value, seen map[uint64]bool, copies map[uint64]Value) Value {
+func cloneValueOnce(value Value, seen map[uint64]bool, copies map[uint64]Value, display bool) Value {
 	value = value.currentMapKeySet()
+	if display {
+		value.Type = triggerDisplayName(value.Type)
+		value.Static = triggerDisplayName(value.Static)
+		value.Runtime = triggerDisplayName(value.Runtime)
+		value.Fields = displayFields(value.Fields)
+	}
 	out := value
 	out.detachOptionalCheck()
 	out.jsonGeneratorBuffer = nil
@@ -322,29 +356,32 @@ func cloneValueOnce(value Value, seen map[uint64]bool, copies map[uint64]Value) 
 			copies[value.Ref] = out
 		}
 		for name, child := range value.Fields {
-			out.Fields[name] = cloneValueOnce(child, seen, copies)
+			out.Fields[name] = cloneValueOnce(child, seen, copies, display)
 		}
 	}
 	out.Coll = out.emptied(value.Coll)
 	if value.Coll.GetMap() != nil {
 		for name, child := range value.Coll.GetMap() {
-			out.Coll.GetMap()[name] = cloneValueOnce(child, seen, copies)
+			out.Coll.GetMap()[name] = cloneValueOnce(child, seen, copies, display)
 		}
 	}
 	if value.Coll.GetMapKeys() != nil {
 		for name, child := range value.Coll.GetMapKeys() {
-			out.Coll.GetMapKeys()[name] = cloneValueOnce(child, seen, copies)
+			out.Coll.GetMapKeys()[name] = cloneValueOnce(child, seen, copies, display)
 		}
 	}
 	if value.Coll.GetList() != nil {
 		for i, child := range value.Coll.GetList() {
-			out.Coll.GetList()[i] = cloneValueOnce(child, seen, copies)
+			out.Coll.GetList()[i] = cloneValueOnce(child, seen, copies, display)
 		}
 	}
 	if value.Coll.GetSet() != nil {
 		for i, child := range value.Coll.GetSet() {
-			out.Coll.GetSet()[i] = cloneValueOnce(child, seen, copies)
+			out.Coll.GetSet()[i] = cloneValueOnce(child, seen, copies, display)
 		}
+	}
+	if display && out.Kind == ValueMap {
+		out.SetMap(value.mapEntriesForDisplay(out.Coll.GetMap(), out.Coll.GetMapKeys(), out.Coll.GetMapOrder()))
 	}
 	if out.Type == "JSONParser" && out.Fields["tokens"].Type == jsonParserPackedType {
 		tokens := out.Fields["tokens"]

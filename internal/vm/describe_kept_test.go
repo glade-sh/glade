@@ -84,7 +84,6 @@ func keptDescribeCount(machine *VM) int {
 func TestDescribeOfTheSameFieldIsFoundOnce(t *testing.T) {
 	machine := keptDescribeMachine(t, false)
 	defer SetKeptDescribeVerification(false)()
-	defer storage.SetRecordsTokenVerification(false)()
 	defer withoutPermissionSourceChecks()()
 	field, object := machine.sObjectFieldToken("Widget__c", "Status__c"), sObjectTypeToken("Widget__c")
 	result := &Result{}

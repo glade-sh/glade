@@ -120,37 +120,88 @@ var observedPlatformSourceExactAvailability = map[string]apexversion.Range{
 	"apex:invocable.action.getdescribe()":        {Since: 50},
 }
 
+// NATIVE payment_setter_compile and g2p_payment_setter_availability.
 // Each captured setter has a single overload. Install its measured range for
 // both member lookup and overload resolution, which have separate release tables.
 func init() {
 	for signature, since := range map[string]int{
-		"commercepayments.abstractresponse.setretrycategory(commercepayments.retrycategory)":                            50,
-		"commercepayments.abstractresponse.setretrydecision(commercepayments.retrydecision)":                            50,
-		"commercepayments.bankpaymentmethodresponse.setaccountholdertype(commercepayments.accountholdertype)":           50,
-		"commercepayments.bankpaymentmethodresponse.setaccountid(string)":                                               50,
-		"commercepayments.bankpaymentmethodresponse.setaccounttype(commercepayments.accounttype)":                       50,
-		"commercepayments.bankpaymentmethodresponse.setbankcode(string)":                                                50,
-		"commercepayments.bankpaymentmethodresponse.setbankname(string)":                                                50,
-		"commercepayments.bankpaymentmethodresponse.setbanktype(commercepayments.banktype)":                             50,
-		"commercepayments.bankpaymentmethodresponse.setcomments(string)":                                                50,
-		"commercepayments.bankpaymentmethodresponse.setemail(string)":                                                   50,
-		"commercepayments.bankpaymentmethodresponse.setgatewaytoken(string)":                                            50,
-		"commercepayments.bankpaymentmethodresponse.setgatewaytokendetails(string)":                                     50,
-		"commercepayments.bankpaymentmethodresponse.setlast4(string)":                                                   50,
-		"commercepayments.bankpaymentmethodresponse.setname(string)":                                                    50,
-		"commercepayments.bankpaymentmethodresponse.setsavedpaymentmethodid(string)":                                    50,
-		"commercepayments.bankpaymentmethodresponse.setstandardentryclasscode(commercepayments.standardentryclasscode)": 50,
-		"commercepayments.paymentmethodtokenizationresponse.setbankname(string)":                                        50,
-		"commercepayments.salenotification.setretrycategory(commercepayments.retrycategory)":                            65,
-		"commercepayments.salenotification.setretrydecision(commercepayments.retrydecision)":                            65,
-		"commercepayments.saleresponse.setretrycategory(commercepayments.retrycategory)":                                50,
-		"commercepayments.saleresponse.setretrydecision(commercepayments.retrydecision)":                                50,
+		"commercepayments.abstractresponse.setretrycategory(commercepayments.retrycategory)":                                50,
+		"commercepayments.abstractresponse.setretrydecision(commercepayments.retrydecision)":                                50,
+		"commercepayments.authorizationresponse.setasync(boolean)":                                                          59,
+		"commercepayments.bankpaymentmethodresponse.setaccountholdertype(commercepayments.accountholdertype)":               50,
+		"commercepayments.bankpaymentmethodresponse.setaccountid(string)":                                                   50,
+		"commercepayments.bankpaymentmethodresponse.setaccounttype(commercepayments.accounttype)":                           50,
+		"commercepayments.bankpaymentmethodresponse.setbankcode(string)":                                                    50,
+		"commercepayments.bankpaymentmethodresponse.setbankname(string)":                                                    50,
+		"commercepayments.bankpaymentmethodresponse.setbanktype(commercepayments.banktype)":                                 50,
+		"commercepayments.bankpaymentmethodresponse.setcomments(string)":                                                    50,
+		"commercepayments.bankpaymentmethodresponse.setemail(string)":                                                       50,
+		"commercepayments.bankpaymentmethodresponse.setgatewaytoken(string)":                                                50,
+		"commercepayments.bankpaymentmethodresponse.setgatewaytokendetails(string)":                                         50,
+		"commercepayments.bankpaymentmethodresponse.setlast4(string)":                                                       50,
+		"commercepayments.bankpaymentmethodresponse.setname(string)":                                                        50,
+		"commercepayments.bankpaymentmethodresponse.setsavedpaymentmethodid(string)":                                        50,
+		"commercepayments.bankpaymentmethodresponse.setstandardentryclasscode(commercepayments.standardentryclasscode)":     50,
+		"commercepayments.basenotification.setgatewayavscode(string)":                                                       50,
+		"commercepayments.capturenotification.setgatewayavscode(string)":                                                    50,
+		"commercepayments.paymentmethodtokenizationresponse.setamount(double)":                                              50,
+		"commercepayments.paymentmethodtokenizationresponse.setasync(boolean)":                                              65,
+		"commercepayments.paymentmethodtokenizationresponse.setbankname(string)":                                            50,
+		"commercepayments.paymentmethodtokenizationresponse.setchecksum(string)":                                            50,
+		"commercepayments.paymentmethodtokenizationresponse.setcustomerreference(string)":                                   50,
+		"commercepayments.paymentmethodtokenizationresponse.setgatewayreferencedetails(string)":                             50,
+		"commercepayments.paymentmethodtokenizationresponse.setgatewayreferencenumber(string)":                              50,
+		"commercepayments.postauthorizationresponse.setamount(double)":                                                      50,
+		"commercepayments.postauthorizationresponse.setgatewayavscode(string)":                                              50,
+		"commercepayments.postauthorizationresponse.setgatewaydate(datetime)":                                               50,
+		"commercepayments.postauthorizationresponse.setgatewaymessage(string)":                                              50,
+		"commercepayments.postauthorizationresponse.setgatewayreferencedetails(string)":                                     50,
+		"commercepayments.postauthorizationresponse.setgatewayreferencenumber(string)":                                      50,
+		"commercepayments.postauthorizationresponse.setgatewayresultcode(string)":                                           50,
+		"commercepayments.postauthorizationresponse.setgatewayresultcodedescription(string)":                                50,
+		"commercepayments.postauthorizationresponse.setpaymentmethoddetails(commercepayments.paymentmethoddetailsresponse)": 50,
+		"commercepayments.postauthorizationresponse.setsalesforceresultcodeinfo(commercepayments.salesforceresultcodeinfo)": 50,
+		"commercepayments.referencedrefundnotification.setgatewayavscode(string)":                                           50,
+		"commercepayments.referencedrefundresponse.setasync(boolean)":                                                       50,
+		"commercepayments.salenotification.setretrycategory(commercepayments.retrycategory)":                                65,
+		"commercepayments.salenotification.setretrydecision(commercepayments.retrydecision)":                                65,
+		"commercepayments.saleresponse.setasync(boolean)":                                                                   65,
+		"commercepayments.saleresponse.setretrycategory(commercepayments.retrycategory)":                                    50,
+		"commercepayments.saleresponse.setretrydecision(commercepayments.retrydecision)":                                    50,
 	} {
 		member, _, _ := strings.Cut(signature, "(")
 		rng := apexversion.Range{Since: since}
 		observedPlatformSourceMemberAvailability[member] = rng
 		observedPlatformSourceExactAvailability["apex:"+signature] = rng
 	}
+	// semaPaymentMethodMessage refuses these at every version; keep the
+	// generated range from adding a second message.
+	for _, signature := range []string{
+		"commercepayments.postauthorizationresponse.setcardpaymentmethodresponse(commercepayments.cardpaymentmethodresponse)",
+		"commercepayments.postauthorizationresponse.setpaymentmethoddetailsresponse(commercepayments.paymentmethoddetailsresponse)",
+	} {
+		member, _, _ := strings.Cut(signature, "(")
+		observedPlatformSourceMemberAvailability[member] = apexversion.Range{}
+		observedPlatformSourceExactAvailability["apex:"+signature] = apexversion.Range{}
+	}
+}
+
+// semaPaymentMethodMessage is the compile error of a payment response call
+// that Salesforce refuses (payment_setter_compile).
+func semaPaymentMethodMessage(version, receiverType, method string, argTypes []string) string {
+	if !semaHasLowerPrefix(receiverType, "commercepayments.") {
+		return ""
+	}
+	if strings.EqualFold(receiverType, "commercepayments.PostAuthorizationResponse") && len(argTypes) == 1 &&
+		(strings.EqualFold(method, "setCardPaymentMethodResponse") || strings.EqualFold(method, "setPaymentMethodDetailsResponse")) {
+		return "Method does not exist or incorrect signature: void " + strings.ToLower(method) + "(" + argTypes[0] + ") from the type commercepayments.PostAuthorizationResponse"
+	}
+	if strings.EqualFold(method, "setAsync") {
+		if rng, ok := semaPlatformMemberAvailability(receiverType, method); ok && !semaVersionAllows(version, rng) {
+			return fmt.Sprintf("Method not added until version %d.0: setAsync", rng.Since)
+		}
+	}
+	return ""
 }
 
 // The native compiler reports the receiver type on both its declaration and

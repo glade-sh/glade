@@ -1,0 +1,15 @@
+id	route	file
+plain	anonymous	plain.apex
+checkplain	istest	KeyReadingsTest
+custom	anonymous	custom.apex
+checkcustom	istest	KeyReadingsTest
+fresh	anonymous	fresh.apex
+checkfresh	istest	KeyReadingsTest
+saved	anonymous	saved.apex
+checksaved	istest	KeyReadingsTest
+queried	anonymous	queried.apex
+checkqueried	istest	KeyReadingsTest
+ids	anonymous	ids.apex
+checkids	istest	KeyReadingsTest
+shades	anonymous	shades.apex
+checkshades	istest	KeyReadingsTest

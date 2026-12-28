@@ -1,0 +1,8 @@
+Two Developer scratch orgs, capture-v7, API 50.0, 62.0, 67.0 and 68.0.
+Runs started at 2026-12-26T19:02:16Z and 2026-12-26T19:03:36Z.
+Both runs returned identical rows. Both orgs were deleted and verified gone.
+
+Saved Apex with two static UserRecordAccess queries combining equality
+and a bound list in opposite orders. Both statements got the same deploy
+diagnostic before execution. The dynamic probes run separately in
+record_access_disjoint and record_access_predicates.

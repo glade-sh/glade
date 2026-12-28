@@ -81,3 +81,22 @@ func TestNewProjectIndexesComponentsByFile(t *testing.T) {
 		t.Fatal("unknown classes must not resolve")
 	}
 }
+
+// A projected trigger body has no class initialization of its own.
+func TestTriggerMemberCoverageKeepsSameNamedClass(t *testing.T) {
+	class := &Component{Name: "Stamp", Kind: KindClass, File: "Stamp.cls"}
+	trigger := &Component{Name: "Stamp", Kind: KindTrigger, File: "Stamp.trigger"}
+	class.Plan = NewPlan(class.File, "public class Stamp { Integer count = 1; }")
+	trigger.Plan = NewPlan(trigger.File, `trigger Stamp on Account (before insert) {
+		class Counter { Integer count = 1; }
+		new Counter();
+	}`)
+	project := NewProject([]*Component{class, trigger})
+	recorder := NewRecorder()
+	for name, want := range map[string]*Component{"stamp": class, "stamp.counter": trigger} {
+		ref, ok := project.class(name, recorder)
+		if !ok || ref.component != want {
+			t.Errorf("%s: want %s, got %+v", name, want.File, ref)
+		}
+	}
+}

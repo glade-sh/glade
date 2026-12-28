@@ -12400,14 +12400,21 @@ public class Caller {
 	}}, schema.Schema{})
 
 	result := Analyze(index)
-	count := 0
+	// NATIVE LowCallOther ../apextest/testdata/conformance/variable-over-type/org.tsv:246-249.
+	// w.stat() is a third error alongside Worker.inst() and helper().
+	want := map[string]int{
+		`method "run" has invalid static access for "Worker.inst": instance method called through a type`:         1,
+		"Static method cannot be referenced from a non static context: void Worker.stat()":                        1,
+		`method "runStatic" has invalid static access for "helper": instance method called from a static context`: 1,
+	}
+	got := map[string]int{}
 	for _, diag := range result.Diagnostics {
 		if diag.Code == "GLADESEMA027" {
-			count++
+			got[diag.Message]++
 		}
 	}
-	if count != 2 {
-		t.Fatalf("GLADESEMA027 count = %d diagnostics=%#v", count, result.Diagnostics)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("GLADESEMA027 = %v, want %v", got, want)
 	}
 }
 

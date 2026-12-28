@@ -38,6 +38,25 @@ func (vm *VM) call(callee string, args []Value, namedArgs map[string]Value, resu
 	return vm.callWithIterationType(callee, args, namedArgs, "", result)
 }
 
+// A future submission does not use the target class. The job initializes
+// it when it calls the method, unless the class was already used.
+// NATIVE internal/apextest/testdata/conformance/argument_and_receiver_views/org.tsv:6-9
+func (vm *VM) callResolvedMethod(method Method, args []Value, result *Result, heapCall *heapStaticCall) (Value, error) {
+	if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
+		return Null, err
+	}
+	if vm.shouldEnqueueFuture(method) {
+		return vm.enqueueFuture(method, args, result)
+	}
+	if err := vm.ensureClassInitialized(method.ClassName); err != nil {
+		return Null, err
+	}
+	if heapCall != nil {
+		heapCall.qualified = true
+	}
+	return vm.callMethod(method, args, result)
+}
+
 func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[string]Value, iterationType string, result *Result) (Value, error) {
 	var heapCall *heapStaticCall
 	var receiverFault error
@@ -72,7 +91,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 	originalCallee := callee
 	callee = normalizeStaticCallCasing(callee)
 	if value, handled, err := vm.callSlackStatic(callee, args); handled || err != nil {
-		return value, err
+		return vm.staticCollectionResult(callee, args, value), err
 	}
 	if (hasTypePrefixFold(callee, "ConnectApi") || hasTypePrefixFold(callee, "System.ConnectApi")) && !vm.calleeStartsWithRuntimeReceiver(callee, args) {
 		// Native rows call.CredentialPrincipalType.valueOf.null (APIs 62/67).
@@ -83,7 +102,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 			}
 		}
 		if value, handled, err := vm.callConnectAPIServiceInSiloedTest(strings.TrimPrefix(callee, "System."), args); handled || err != nil {
-			return value, err
+			return vm.staticCollectionResult(callee, args, value), err
 		}
 	}
 	if (strings.EqualFold(callee, "Quiddity.valueOf") || strings.EqualFold(callee, "System.Quiddity.valueOf")) &&
@@ -127,22 +146,16 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 		}
 		for _, contextClass := range vm.lookupContextClasses() {
 			if method, ok, ambiguous := vm.matchRegisteredStaticMethod(contextClass+"."+callee, args); ok {
-				if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
-					return Null, err
-				}
-				if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-					return Null, err
-				}
-				if vm.shouldEnqueueFuture(method) {
-					return vm.enqueueFuture(method, args, result)
-				}
-				return vm.callMethod(method, args, result)
+				return vm.callResolvedMethod(method, args, result, nil)
 			} else if ambiguous {
 				return Null, vm.ambiguousOverloadError(callee, args)
 			}
 		}
 	}
-	if vm.calleeStartsWithRuntimeReceiver(callee, args) {
+	switch vm.calleeReceiver(callee, args) {
+	case platformStaticReceiver:
+		goto platformStaticCall
+	case runtimeReceiver:
 		if value, ok, err := vm.callMember(callee, args, result, &receiverFault); ok || err != nil {
 			return value, err
 		}
@@ -156,7 +169,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 		}
 		if packagedControllerDefaultMethod(className, methodName) || packagedControllerUnsupportedMethod(className, methodName) {
 			if value, handled, err := vm.callPackagedControllerStatic(callee, args); handled || err != nil {
-				return value, err
+				return vm.staticCollectionResult(callee, args, value), err
 			}
 		}
 		method, ok, ambiguous, enclosing := vm.resolveStaticMethodForArgsWithOrigin(className, methodName, args)
@@ -177,19 +190,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 			}
 		}
 		if ok {
-			if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
-				return Null, err
-			}
-			if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-				return Null, err
-			}
-			if vm.shouldEnqueueFuture(method) {
-				return vm.enqueueFuture(method, args, result)
-			}
-			if heapCall != nil {
-				heapCall.qualified = true
-			}
-			return vm.callMethod(method, args, result)
+			return vm.callResolvedMethod(method, args, result, heapCall)
 		} else if ambiguous {
 			return Null, vm.ambiguousOverloadError(callee, args)
 		}
@@ -224,32 +225,14 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 		if receiver.Kind == ValueNull {
 			for _, staticContext := range staticContexts {
 				if method, ok, ambiguous := vm.resolveStaticMethodForArgs(staticContext, callee, args); ok {
-					if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
-						return Null, err
-					}
-					if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-						return Null, err
-					}
-					if vm.shouldEnqueueFuture(method) {
-						return vm.enqueueFuture(method, args, result)
-					}
-					return vm.callMethod(method, args, result)
+					return vm.callResolvedMethod(method, args, result, nil)
 				} else if ambiguous {
 					return Null, vm.ambiguousOverloadError(callee, args)
 				}
 			}
 			for _, outerClass := range lexicalOuterClasses(callContextClass) {
 				if method, ok, ambiguous := vm.resolveStaticMethodForArgs(outerClass, callee, args); ok {
-					if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
-						return Null, err
-					}
-					if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-						return Null, err
-					}
-					if vm.shouldEnqueueFuture(method) {
-						return vm.enqueueFuture(method, args, result)
-					}
-					return vm.callMethod(method, args, result)
+					return vm.callResolvedMethod(method, args, result, nil)
 				} else if ambiguous {
 					return Null, vm.ambiguousOverloadError(callee, args)
 				}
@@ -260,11 +243,11 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 			if err := vm.checkMemberAccess(accessMethod.ClassName, accessMethod.Access, accessMethod.Name, accessMethod.Modifiers); err != nil {
 				return Null, err
 			}
-			if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-				return Null, err
-			}
 			if vm.shouldEnqueueFuture(method) {
 				return vm.enqueueFuture(method, args, result)
+			}
+			if err := vm.ensureClassInitialized(method.ClassName); err != nil {
+				return Null, err
 			}
 			return vm.callMethodWithReceiver(method, receiver, args, result)
 		} else if ambiguous {
@@ -275,11 +258,11 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 			if err := vm.checkMemberAccess(accessMethod.ClassName, accessMethod.Access, accessMethod.Name, accessMethod.Modifiers); err != nil {
 				return Null, err
 			}
-			if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-				return Null, err
-			}
 			if vm.shouldEnqueueFuture(method) {
 				return vm.enqueueFuture(method, args, result)
+			}
+			if err := vm.ensureClassInitialized(method.ClassName); err != nil {
+				return Null, err
 			}
 			return vm.callMethodWithReceiver(method, receiver, args, result)
 		}
@@ -293,48 +276,21 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 		}
 		for _, staticContext := range staticContexts {
 			if method, ok, ambiguous := vm.resolveStaticMethodForArgs(staticContext, callee, args); ok {
-				if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
-					return Null, err
-				}
-				if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-					return Null, err
-				}
-				if vm.shouldEnqueueFuture(method) {
-					return vm.enqueueFuture(method, args, result)
-				}
-				return vm.callMethod(method, args, result)
+				return vm.callResolvedMethod(method, args, result, nil)
 			} else if ambiguous {
 				return Null, vm.ambiguousOverloadError(callee, args)
 			}
 		}
 		for _, outerClass := range lexicalOuterClasses(callContextClass) {
 			if method, ok, ambiguous := vm.resolveStaticMethodForArgs(outerClass, callee, args); ok {
-				if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
-					return Null, err
-				}
-				if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-					return Null, err
-				}
-				if vm.shouldEnqueueFuture(method) {
-					return vm.enqueueFuture(method, args, result)
-				}
-				return vm.callMethod(method, args, result)
+				return vm.callResolvedMethod(method, args, result, nil)
 			} else if ambiguous {
 				return Null, vm.ambiguousOverloadError(callee, args)
 			}
 		}
 	}
 	if method, ok, ambiguous := vm.matchRegisteredMethod(callee, args); ok {
-		if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
-			return Null, err
-		}
-		if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-			return Null, err
-		}
-		if vm.shouldEnqueueFuture(method) {
-			return vm.enqueueFuture(method, args, result)
-		}
-		return vm.callMethod(method, args, result)
+		return vm.callResolvedMethod(method, args, result, nil)
 	} else if ambiguous {
 		return Null, vm.ambiguousOverloadError(callee, args)
 	}
@@ -369,7 +325,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 	}
 	if className, methodName, ok := vm.splitClassMember(callee); ok {
 		if value, handled, err := vm.callConnectAPICommunitiesStatic(className, methodName, args); handled || err != nil {
-			return value, err
+			return vm.staticCollectionResult(callee, args, value), err
 		}
 		if value, handled, err := vm.callCustomDataStaticMember(className, methodName, args); handled || err != nil {
 			return value, err
@@ -378,16 +334,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 			return value, err
 		}
 		if method, ok, ambiguous := vm.resolveStaticMethodForArgs(className, methodName, args); ok {
-			if err := vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers); err != nil {
-				return Null, err
-			}
-			if err := vm.ensureClassInitialized(method.ClassName); err != nil {
-				return Null, err
-			}
-			if vm.shouldEnqueueFuture(method) {
-				return vm.enqueueFuture(method, args, result)
-			}
-			return vm.callMethod(method, args, result)
+			return vm.callResolvedMethod(method, args, result, nil)
 		} else if ambiguous {
 			return Null, vm.ambiguousOverloadError(callee, args)
 		}
@@ -417,7 +364,7 @@ platformStaticCall:
 			if !early {
 				panic(verificationFault("member route: an early family answers " + callee))
 			}
-			return value, err
+			return vm.staticCollectionResult(callee, args, value), err
 		}
 	}
 	if strings.HasPrefix(callee, "Limits.") && unsupportedLimitGetter(strings.TrimPrefix(callee, "Limits.")) {
@@ -460,6 +407,11 @@ platformStaticCall:
 // platformStaticMember runs a platform static under its canonical name.
 // receiverFault is thrown when there is none: see callMember.
 func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[string]Value, iterationType string, result *Result, receiverFault error) (Value, error) {
+	v, err := vm.dispatchPlatformStatic(callee, args, namedArgs, iterationType, result, receiverFault)
+	return vm.staticCollectionResult(callee, args, v), err
+}
+
+func (vm *VM) dispatchPlatformStatic(callee string, args []Value, namedArgs map[string]Value, iterationType string, result *Result, receiverFault error) (Value, error) {
 	if handled, err := numericSlotStaticCall(callee, args); handled {
 		return Null, err
 	}
@@ -980,7 +932,6 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 			vm.Org.Replace(restored)
 			vm.capturedEmails = slices.Clone(vm.emailSavepoints[idValue.Text])
 		}
-		vm.rollbackLocalPlatformEventsAfter(vm.flowPathSavepoints[idValue.Text])
 		// A rollback leaves the captured first-assignment sequence. Re-evaluate
 		// later grants instead of retaining its transaction-local marker.
 		vm.mixedDML.newAdminPermissionSetID = ""
@@ -1144,7 +1095,7 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 		if len(args) != 0 {
 			return Null, fmt.Errorf("OrgLimits.getAll expects 0 arguments")
 		}
-		return List(vm.orgLimitValues()...), nil
+		return typedList("List<OrgLimit>", vm.orgLimitValues()...), nil
 	case "OrgLimits.getMap":
 		if len(args) != 0 {
 			return Null, fmt.Errorf("OrgLimits.getMap expects 0 arguments")
@@ -1324,7 +1275,12 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 	case "Math.floor", "Math.ceil", "Math.round", "Math.rint", "Math.roundToLong", "Math.signum", "Math.sqrt", "Math.cbrt",
 		"Math.acos", "Math.asin", "Math.atan", "Math.cos", "Math.sin", "Math.tan", "Math.cosh", "Math.sinh", "Math.tanh",
 		"Math.exp", "Math.log", "Math.log10":
-		return mathUnary(callee, args)
+		value, err := mathUnary(callee, args)
+		if vm.heapMaySample && err == nil && (callee == "Math.ceil" || callee == "Math.round" || callee == "Math.sqrt") &&
+			heapFrameCost(vm.currentMethod.APIVersion) == 0 {
+			vm.noteSavedMath()
+		}
+		return value, err
 	case "Math.max", "Math.min", "Math.mod":
 		return vm.rememberIntegerMathResult(mathBinary(callee, args))
 	case "Math.pow", "Math.atan2":
@@ -1332,6 +1288,9 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 	case "Math.random":
 		if len(args) != 0 {
 			return Null, fmt.Errorf("Math.random expects 0 arguments")
+		}
+		if vm.heapMaySample {
+			vm.noteSavedMath()
 		}
 		return decimalAsDouble(Decimal(vm.nextDeterministicRandom())), nil
 	case "UUID.randomUUID":
@@ -2506,7 +2465,7 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 			return Null, newExceptionError("System.NullPointerException", "Attempt to de-reference a null object")
 		}
 		strict := callee == "JSON.deserializeStrict"
-		reportColumn := !strict && args[1].Kind == ValueObject && args[1].Type == "Type" && strings.EqualFold(jsonDeserializeTypeName(args[1]), "reports.ReportTypeColumn")
+		reportColumn := !strict && args[1].Kind == ValueObject && strings.EqualFold(args[1].Type, "Type") && strings.EqualFold(jsonDeserializeTypeName(args[1]), "reports.ReportTypeColumn")
 		// Native jn04 (surf_json): empty input, capital "No content".
 		if args[0].Text == "" {
 			return Null, jsonDeserializeException("%s", "No content to map to Object due to end of input")
@@ -2515,7 +2474,7 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 		if err != nil {
 			return Null, jsonDeserializeException("%s", err.Error())
 		}
-		if args[1].Kind == ValueObject && args[1].Type == "Type" {
+		if args[1].Kind == ValueObject && strings.EqualFold(args[1].Type, "Type") {
 			typeName := jsonDeserializeTypeName(args[1])
 			// From API 63 an Exception type is not a JSON target.
 			// NATIVE JSON.deserialize into an Exception apex_release_gates/org.tsv JxProbe63/JX11 anonymous 62.0 63.0 67.0
@@ -2543,7 +2502,10 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 		appendTraceLazy(result, "apex.describe.global", "apex.describe", func() map[string]any {
 			return vm.traceDescribeArgs("getGlobalDescribe", nil)
 		})
-		return vm.globalDescribeMapValue(), nil
+		// The schema can be cached, but each call returns a new map.
+		value := vm.globalDescribeMapValue()
+		value.Ref = newValueRef()
+		return value, nil
 	case "Schema.describeSObjects":
 		if len(args) >= 1 && args[0].Kind == ValueNull {
 			return Null, newExceptionError("System.NullPointerException", "Argument 1 cannot be null")
@@ -2583,19 +2545,19 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 						return Null, newExceptionError("System.NoAccessException", "Entity: "+canonical+" is not readable")
 					}
 					_, referenceDefinition, _ := vm.describeObjectDefinition(canonical)
-					describes = append(describes, vm.describeSObjectValue(canonical, referenceDefinition))
+					describes = append(describes, overlaySObjectDescribe(vm.describeSObjectValue(canonical, referenceDefinition), "", ""))
 					continue
 				}
 				return Null, invalidSchemaSObject("describeSObject", objectName, false)
 			}
-			describes = append(describes, vm.describeSObjectValue(resolved, definition))
+			describes = append(describes, overlaySObjectDescribe(vm.describeSObjectValue(resolved, definition), "", ""))
 		}
 		appendTraceLazy(result, "apex.describe.sobjects", "apex.describe", func() map[string]any {
 			return vm.traceDescribeArgs("describeSObjects", map[string]any{
 				"count": len(describes),
 			})
 		})
-		return List(describes...), nil
+		return typedList("List<Schema.DescribeSObjectResult>", describes...), nil
 	case "Schema.describeTabs":
 		if len(args) != 0 {
 			return Null, fmt.Errorf("Schema.describeTabs expects 0 arguments")
@@ -3131,7 +3093,7 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 		if len(args) != 0 {
 			return Null, fmt.Errorf("ApexPages.getMessages expects 0 arguments")
 		}
-		return List(vm.pageMessages...), nil
+		return typedList("List<ApexPages.Message>", vm.pageMessages...), nil
 	case "Test.clearApexPageMessages":
 		if len(args) != 0 {
 			return Null, fmt.Errorf("Test.clearApexPageMessages expects 0 arguments")
@@ -3773,7 +3735,7 @@ func (vm *VM) platformStaticMember(callee string, args []Value, namedArgs map[st
 		if len(args) != 0 {
 			return Null, fmt.Errorf("UserInfo.getUserRoleId expects 0 arguments")
 		}
-		id := vm.currentUserInfoField("UserRoleId", "")
+		id := string(vm.currentUserRoleID(vm.currentUserID()))
 		if id == "" {
 			// The declared return type is Id, so overload resolution must
 			// still see Id when the running user has no role.
@@ -4371,28 +4333,44 @@ func missingLabelError(name string) error {
 	return newExceptionError("System.InvalidParameterValueException", "Invalid or non-existent label: "+name)
 }
 
-// Explicit namespaces cannot resolve an unnamespaced label from another scope.
-// Preserve the registry's explicit platform/managed mock namespaces.
-func labelRegistryForNamespace(registry storage.MetadataRegistry, namespace string) storage.MetadataRegistry {
-	if namespace == "" || strings.EqualFold(namespace, "c") {
-		return registry
+// Unqualified labels belong to the code reading them. Anonymous Apex
+// without a caller namespace uses the project's namespace.
+func (vm *VM) localLabelNamespace() string {
+	if caller := vm.currentCallerNamespace(); caller != "" {
+		return caller
 	}
-	labels := make([]storage.LabelMetadata, 0, len(registry.Labels))
-	for _, label := range registry.Labels {
-		if strings.EqualFold(label.Namespace, namespace) {
-			labels = append(labels, label)
-		}
-	}
-	registry.Labels = labels
-	return registry
+	return vm.Org.Namespace
 }
 
-// Only source-backed labels belonging to this org use the captured local scope.
-func localLabelTranslationScope(registry storage.MetadataRegistry, orgNamespace, namespace, name string) (storage.MetadataRegistry, string, bool) {
-	if namespace != "" && !strings.EqualFold(namespace, orgNamespace) {
-		return registry, "", false
+// Choose the owner before filtering translations. A package translation
+// cannot replace a local master when that language is missing.
+func (vm *VM) labelScope(namespace, name string) (storage.MetadataRegistry, string, bool) {
+	registry := vm.Org.Metadata
+	unqualified := namespace == "" || strings.EqualFold(namespace, "c")
+	owner := namespace
+	if unqualified {
+		owner = vm.localLabelNamespace()
 	}
-	return resource.LocalLabelTranslationScope(registry, orgNamespace, name)
+	// Apex takes a source stand-in only for an unqualified name.
+	// Before 50.0 the project's own label answers under any prefix, as in 0.5.4.
+	earlier := !unqualified && !vm.newRefusals()
+	registry.Labels = resource.LabelsForOwner(registry.Labels, owner, name, unqualified || earlier)
+	if earlier {
+		registry.Labels = slices.Clone(registry.Labels)
+		for i := range registry.Labels {
+			if registry.Labels[i].Namespace == "" {
+				registry.Labels[i].Namespace = owner
+			}
+		}
+	}
+	if len(registry.Labels) > 0 {
+		// A missing translation must fall through to the known label.
+		registry.ManagedLabelNamespaces = nil
+	}
+	if unqualified || strings.EqualFold(owner, vm.localLabelNamespace()) || strings.EqualFold(owner, vm.Org.Namespace) {
+		return resource.LocalLabelTranslationScope(registry, owner, name)
+	}
+	return registry, "", false
 }
 
 func (vm *VM) resolveLabelMethodValue(namespace, name, language string) (string, bool) {
@@ -4403,10 +4381,9 @@ func (vm *VM) resolveLabelMethodValue(namespace, name, language string) (string,
 		return "", false
 	}
 	if language != "" && vm != nil && vm.Org != nil {
-		filtered := labelRegistryForNamespace(vm.Org.Metadata, namespace)
-		filtered, _, _ = localLabelTranslationScope(filtered, vm.Org.Namespace, namespace, name)
+		filtered, _, _ := vm.labelScope(namespace, name)
 		filtered.Labels = labelsForLanguage(filtered.Labels, language)
-		if value, status := resource.ResolveLabel(filtered, vm.Org.Namespace, namespace, name); status != resource.LabelLookupMissing {
+		if value, status := resource.ResolveLabel(filtered, vm.localLabelNamespace(), namespace, name); status != resource.LabelLookupMissing {
 			return value, true
 		}
 	}
@@ -4435,10 +4412,9 @@ func (vm *VM) labelTranslationExists(namespace, name, language string) bool {
 	if !validLabelLanguage(language) {
 		language = vm.currentUserInfoField("LanguageLocaleKey", "en_US")
 	}
-	filtered := labelRegistryForNamespace(vm.Org.Metadata, namespace)
-	filtered, _, _ = localLabelTranslationScope(filtered, vm.Org.Namespace, namespace, name)
+	filtered, _, _ := vm.labelScope(namespace, name)
 	filtered.Labels = labelsForLanguage(filtered.Labels, language)
-	_, status := resource.ResolveLabel(filtered, vm.Org.Namespace, namespace, name)
+	_, status := resource.ResolveLabel(filtered, vm.localLabelNamespace(), namespace, name)
 	return status == resource.LabelLookupResolved
 }
 

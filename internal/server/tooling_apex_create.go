@@ -3,7 +3,6 @@ package server
 import (
 	"encoding/json"
 	"net/http"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -75,8 +74,7 @@ func (s *Server) createToolingApexClass(w http.ResponseWriter, r *http.Request, 
 	published := false
 	defer func() {
 		if !published {
-			os.Remove(path)
-			os.Remove(path + "-meta.xml")
+			_ = s.releaseToolingClass(path)
 		}
 	}()
 	p := s.Source.Project.WithInputs(nil)
@@ -109,7 +107,7 @@ func (s *Server) createToolingApexClass(w http.ResponseWriter, r *http.Request, 
 	}
 	s.Source.Components = slices.Clone(s.Source.Components)
 	s.Source.ToolingOrg = s.Source.ToolingOrg.CloneObjectsShallow(0)
-	s.Source.putSavedToolingClass(saved, path)
+	s.Source.putSavedApex(&saved, path, false)
 	s.Source.sortAndIndexComponents()
 	s.Source.Project = p
 	s.setProjectRuntime(index, machine, nil)

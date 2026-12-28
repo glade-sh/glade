@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <interviewLabel>DeleteFirst</interviewLabel><label>DeleteFirst</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordDeletes><name>Save</name><label>Save</label><locationX>0</locationX><locationY>0</locationY><inputReference>Found</inputReference></recordDeletes>
+    <recordLookups><name>Found</name><label>Found</label><locationX>0</locationX><locationY>0</locationY><assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound><connector><targetReference>Save</targetReference></connector><filterLogic>and</filterLogic><filters><field>Name</field><operator>EqualTo</operator><value><stringValue>DeleteFirst</stringValue></value></filters><getFirstRecordOnly>true</getFirstRecordOnly><object>Account</object><storeOutputAutomatically>true</storeOutputAutomatically></recordLookups>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>Found</targetReference></connector></start>
+    <status>Active</status>
+</Flow>

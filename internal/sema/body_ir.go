@@ -430,7 +430,7 @@ func semaBodyBaseScope(typ typesys.TypeSymbol, member typesys.MemberSymbol, mode
 	}
 	// this_dispatch C001: argument applicability uses the lexical class,
 	// including the text-inference fallbacks used after IR overload lookup.
-	if !hasModifier(member.Modifiers, "static") {
+	if !hasModifier(member.Modifiers, "static") || semaTriggerStatements(member) {
 		baseScope["this"] = typ.Name
 	}
 	return baseScope
@@ -462,6 +462,13 @@ func staticThisDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymbol, 
 	}
 	var diagnostics []diagnostic.Diagnostic
 	ignored := newSemaIgnoredText(body)
+	// The statements of a trigger have their own this: alone, or before the
+	// name of an outermost variable.
+	// NATIVE TmcThisField.trigger TmcThisTop.trigger internal/apextest/testdata/conformance/trigger-methods/compile.tsv deploy 50.0, 62.0, 67.0, 68.0
+	var variables map[string]typesys.MemberSymbol
+	if semaTriggerStatements(member) {
+		variables = semaTriggerFields(body)
+	}
 	// Scan the original bytes: Unicode case folding can change byte lengths.
 	for offset := 0; offset+len("this") <= len(body); offset++ {
 		if !strings.EqualFold(body[offset:offset+len("this")], "this") {
@@ -471,13 +478,32 @@ func staticThisDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymbol, 
 		leftBoundary := offset == 0 || !isApexIdentifierChar(body[offset-1])
 		rightBoundary := end == len(body) || !isApexIdentifierChar(body[end])
 		if leftBoundary && rightBoundary && !ignored.contains(offset) {
+			if semaTriggerStatements(member) && semaTriggerOwnThis(body[end:], variables) {
+				continue
+			}
 			item := semaFieldAccessDiagnostic(typ, member, "this", "this cannot be referenced from a static method", bodyOffset+offset, bodyOffset+end, source)
 			// NATIVE internal/apextest/testdata/conformance/increment-final-fields/org.tsv UvStatMember
-			item.NativeMessage = "This cannot be referenced in a static context"
+			item.NativeMessage = staticThisMessage
 			diagnostics = append(diagnostics, item)
 		}
 	}
 	return diagnostics
+}
+
+// semaTriggerOwnThis reports what follows a this that a trigger may write.
+func semaTriggerOwnThis(rest string, variables map[string]typesys.MemberSymbol) bool {
+	rest = strings.TrimLeft(rest, " \t\r\n")
+	member, dotted := strings.CutPrefix(rest, ".")
+	if !dotted {
+		return !strings.HasPrefix(rest, "?.")
+	}
+	member = strings.TrimLeft(member, " \t\r\n")
+	end := 0
+	for end < len(member) && isApexIdentifierChar(member[end]) {
+		end++
+	}
+	_, declared := variables[normalizeName(member[:end])]
+	return declared && !strings.HasPrefix(strings.TrimLeft(member[end:], " \t\r\n"), "(")
 }
 
 func isApexIdentifierChar(value byte) bool {
@@ -922,7 +948,7 @@ func semaRelationshipAssignmentMessage(targetType, valueType, expr string, bindi
 // C003: only a scalar COUNT() query assigned to aggregate rows uses this
 // native message. Ordinary assignments retain their existing diagnostics.
 func semaAggregateAssignmentMessage(targetType, valueType, expr string, model *semaTypeMemberView, fallback string) string {
-	if !strings.EqualFold(targetType, "List<AggregateResult>") || valueType != "Integer" ||
+	if !strings.EqualFold(targetType, "List<AggregateResult>") || !strings.EqualFold(valueType, "Integer") ||
 		semaProjectTypeShadowsPlatform(model, "AggregateResult") || !semaExprLooksLikeSOQLLiteral(expr) {
 		return fallback
 	}
@@ -1137,8 +1163,7 @@ type irSemaScope struct {
 	uncapturedPrefix *bool
 	// Set while the operand of ++ or -- is checked: a write, not a plain read.
 	incrementOperand bool
-	// When set, collects the body offsets of the fallback statements a
-	// captured rule covers: the ones the runtime may lower.
+	// The runtime parses methods in place, so approvals use source offsets.
 	approvedPrefix map[int]bool
 	flatMemo       *irSemaScopeFlatMemo
 	flatVersion    *uint64
@@ -1428,12 +1453,24 @@ func (a *Analyzer) checkBodyIRWithScopeOptions(typ typesys.TypeSymbol, member ty
 		return diagnostics, false
 	}
 	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{PrefixStatementCandidates: true, NoLocalMethods: !anonymous})
+	if len(program.SafeWrites()) > 0 && newRefusals(typ) {
+		start := bodyOffset + program.SafeWrites()[0]
+		return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Expression cannot be assigned", start, start+1, source)}, false
+	}
 	if err != nil {
 		return semaBodyLoweringDiagnostics(typ, body, bodyOffset, source, anonymous, err), false
 	}
 	scope := newIRSemaScopeWithOrigins(base, semaMemberParameterNames(member))
 	scope.anonymous = anonymous
 	scope.rootFields = semaTriggerStatements(member)
+	if scope.rootFields && semaThisWord.MatchString(body) {
+		// Keep this.x on the trigger even when a block declares another x.
+		// Bare names still enter the scope at their declaration.
+		owner, _ := model.lookupName(typ.Name)
+		owner.name, owner.kind = typ.Name, apexast.DeclarationClass
+		owner.fields = semaTriggerFields(body)
+		model = semaModelWithTriggerMembers(model, typ.Name, owner)
+	}
 	if model.bodyOwner == nil {
 		view := *model
 		view.bodyOwner, view.bodyMember = &typ, &member
@@ -1474,7 +1511,17 @@ func (a *Analyzer) checkBodyIRWithScopeOptions(typ typesys.TypeSymbol, member ty
 // semaBodyLoweringDiagnostics reports a body the VM cannot compile.
 func semaBodyLoweringDiagnostics(typ typesys.TypeSymbol, body string, bodyOffset int, source string, anonymous bool, err error) []diagnostic.Diagnostic {
 	if syntax, ok := err.(*vm.ApexSyntaxError); ok {
+		if syntax.NativeMessage == "Expression cannot be assigned" {
+			start := bodyOffset + syntax.Offset
+			return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, syntax.NativeMessage, start, start+1, source)}
+		}
 		return []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: "GLADESEMA_BODY_PARSE", Message: syntax.Error(), NativeMessage: exceptionSyntaxMessage(syntax.NativeMessage, anonymous), File: typ.File, Range: semaRange(source, bodyOffset+syntax.Offset, bodyOffset+syntax.Offset+1)}}
+	}
+	// Keep the direct assignment check when another statement prevents lowering.
+	for _, match := range typeContractSafeAssignmentMatches(body) {
+		if newSemaCodeSpans(body).contains(match[0]) {
+			return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Expression cannot be assigned", bodyOffset+match[0], bodyOffset+match[1], source)}
+		}
 	}
 	if semaApexParserAcceptsBody(body, typ.File) {
 		return []diagnostic.Diagnostic{{
@@ -1828,6 +1875,15 @@ func (a *Analyzer) checkIRInstructions(typ typesys.TypeSymbol, member typesys.Me
 		}
 		switch inst.Op {
 		case ir.OpDeclare:
+			// NATIVE TmcInnerEnumUse trigger-methods/compile.tsv deploy
+			// The outer variable shadows even its own enum in an initializer.
+			if semaTriggerStatements(member) && len(scope.frames) == 1 && inst.Expr.Kind == ir.ExprVariable && strings.EqualFold(inst.Name, inst.Type) {
+				root, _, qualified := strings.Cut(inst.Expr.Name, ".")
+				if enum, ok := model.lookupName(root); ok && qualified && strings.EqualFold(root, inst.Name) && enum.kind == apexast.DeclarationEnum && strings.EqualFold(enum.name, typ.Name+"."+root) {
+					at := bodyOffset + int(inst.Expr.NamePos)
+					diagnostics = append(diagnostics, typeContractNativeDiagnostic(typ, "Illegal forward reference: "+inst.Name, at, at+len(root), source))
+				}
+			}
 			if name := semaUnavailableFileEventConstructor(typ, inst.Expr, model); name != "" && strings.EqualFold(inst.Type, name) {
 				start := bodyOffset + inst.Pos
 				message := "Invalid type: " + inst.Type
@@ -1978,6 +2034,13 @@ func (a *Analyzer) checkIRInstructions(typ typesys.TypeSymbol, member typesys.Me
 		case ir.OpExpr, ir.OpThrow, ir.OpDML, ir.OpRunAs:
 			if inst.Op == ir.OpExpr {
 				items := a.checkIRIncrementOrExprVariables(typ, member, inst, scope, bodyOffset, source, model, constructability)
+				// NATIVE trigger-methods/compile.tsv:750-753
+				if len(items) == 0 && inst.Expr.Kind == ir.ExprBinary && inst.Expr.Operator == "+" {
+					start := bodyOffset + inst.Pos
+					d := typeContractNativeDiagnostic(typ, "Expression cannot be a statement.", start, start+1, source)
+					d.HasNativeTokenRange = true
+					items = append(items, d)
+				}
 				// Standalone publishes of an unqualified FileEvent list report
 				// the unavailable type. Saved calls that bind the result and
 				// calls with Schema.FileEvent retain the overload diagnostic.
@@ -2708,6 +2771,11 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		if semaExprAtSwitchWhenLabel(source, bodyOffset+pos, expr.Name) {
 			return nil
 		}
+		if model.triggerScope(typ.Name) {
+			if d, hidden := triggerPropertyRead(typ, member, expr.Name, *scope, model, bodyOffset+max(pos, int(expr.NamePos)), source); hidden {
+				return []diagnostic.Diagnostic{d}
+			}
+		}
 		if d, rejected := a.variableOverTypeBeforeUse(typ, member, expr.Name, *scope, bodyOffset+max(pos, int(expr.NamePos)), source, model); rejected {
 			return []diagnostic.Diagnostic{d}
 		}
@@ -2831,7 +2899,7 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 			}
 			return []diagnostic.Diagnostic{item}
 		}
-		if a.declaredDescribeObjects != nil && expr.Pos > 0 {
+		if (a.declaredDescribeObjects != nil || scope.anonymous) && expr.Pos > 0 {
 			if object, missing := a.missingCustomObjectDescribe(expr.Name, typ.Name, typ.Namespace, *scope, model); missing {
 				message := "Variable does not exist: " + object
 				token := bodyOffset + expr.Pos
@@ -3018,6 +3086,26 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		if expr.Left != nil && expr.Right != nil {
 			left := a.inferIRExprType(*expr.Left, *scope, model, typ.Name)
 			right := a.inferIRExprType(*expr.Right, *scope, model, typ.Name)
+			// NATIVE trigger-methods/compile.tsv:118-121,206-209. A call
+			// returning void supplies no operand.
+			if strings.EqualFold(left, "void") || strings.EqualFold(right, "void") {
+				message := ""
+				switch expr.Operator {
+				case "instanceof":
+					if strings.EqualFold(left, "void") {
+						message = "Operation instanceof is not allowed on type: void"
+					}
+				case "+", "-", "*", "/":
+					message = "Arithmetic expressions are not allowed on void types"
+				}
+				if message != "" {
+					start := bodyOffset + int(expr.TokenPos)
+					d := typeContractNativeDiagnostic(typ, message, start, start+1, source)
+					d.HasNativeTokenRange = true
+					diagnostics = append(diagnostics, d)
+					break
+				}
+			}
 			message := ""
 			switch expr.Operator {
 			case "instanceof":
@@ -3045,6 +3133,9 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 				}
 				if shorthand := semaSchemaDescribeShorthandType(*expr.Right, *scope, model); shorthand != "" {
 					right = shorthand
+				}
+				if mismatch := collectionComparisonError(left, right, model); mismatch != "" {
+					diagnostics = append(diagnostics, typeContractNativeDiagnostic(typ, mismatch, bodyOffset+pos, bodyOffset+pos+1, source))
 				}
 				if semaSchemaDescribeTokenComparison(left, right) && !semaProjectTypeShadowsPlatform(model, left) && !semaProjectTypeShadowsPlatform(model, right) {
 					message = "Comparison arguments must be compatible types: " + left + ", " + right
@@ -3224,7 +3315,7 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 		return []diagnostic.Diagnostic{semaTriggerDiagnostic(typ, "Expression cannot be assigned", bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)}
 	}
 	if strings.Contains(name, "?.") {
-		return []diagnostic.Diagnostic{typeContractDiagnostic(typ, member, "safe navigation cannot be an assignment target", bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)}
+		return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Expression cannot be assigned", bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)}
 	}
 	if !strings.Contains(name, ".") && scope.hasNonFieldBinding(name) {
 		return nil
@@ -3248,7 +3339,8 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 			return []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: "GLADESEMA013", Message: "Variable does not exist: " + name, File: typ.File, Range: semaRange(source, bodyOffset+pos, bodyOffset+pos+max(1, len(name)))}}
 		}
 	}
-	if root, field, ok := strings.Cut(name, "."); ok {
+	root, field, qualified := strings.Cut(name, ".")
+	if qualified {
 		if receiverType := semaIRReceiverType(root, scope, model, typ.Name); receiverType != "" {
 			if objectPermissionsFieldHidden(typ.EffectiveAPIVersion, receiverType, field, scope.anonymous) && !semaProjectTypeShadowsPlatform(model, receiverType) {
 				return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Variable does not exist: "+field, bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)}
@@ -3356,8 +3448,11 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 			}
 		}
 	}
-	if target, ok := semaResolveFieldPathFor(model, typ.Name, name, semaBareName); ok && target.member.Kind == apexast.DeclarationProperty && !typeContractPropertyAssignmentAllowed(typ, member, target, !strings.Contains(name, "."), false, model) {
-		return []diagnostic.Diagnostic{typeContractPropertyAssignmentDiagnostic(typ, member, target, !strings.Contains(name, "."), bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)}
+	// A local or parameter hides the field for the entire path.
+	if !qualified || !scope.hasNonFieldBinding(root) {
+		if target, ok := semaResolveFieldPathFor(model, typ.Name, name, semaBareName); ok && target.member.Kind == apexast.DeclarationProperty && !typeContractPropertyAssignmentAllowed(typ, member, target, !qualified, false, model) {
+			return []diagnostic.Diagnostic{typeContractPropertyAssignmentDiagnostic(typ, member, target, !qualified, bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)}
+		}
 	}
 	if diag, ok := a.irVariableDiagnostic(typ, member, name, scope, model, bodyOffset+pos, bodyOffset+pos, source, false); ok {
 		if types, inherited := a.typeBehindInheritedStatic(typ, member, name, false, scope, model); inherited {
@@ -3813,6 +3908,11 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 	if diag, rejected := a.semaVisualforceSetControllerField(typ, expr, scope, model, bodyOffset+pos, source); rejected {
 		return []diagnostic.Diagnostic{diag}
 	}
+	if expr.Left != nil {
+		if d, rejected := a.staticMemberOnExpression(typ, member, expr, scope, bodyOffset, source, model); rejected {
+			return []diagnostic.Diagnostic{d}
+		}
+	}
 	if (strings.HasPrefix(expr.Callee, "__field:") || strings.HasPrefix(expr.Callee, "__safe_field:") || strings.HasPrefix(expr.Callee, "__assignField:")) && expr.Left != nil {
 		receiverType := resolveNestedTypeReference(model, typ.Name, a.inferIRExprType(*expr.Left, scope, model, typ.Name))
 		field := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(expr.Callee, "__field:"), "__safe_field:"), "__assignField:")
@@ -3895,8 +3995,12 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 		if a.semaMayReadSObject(*expr.Left, scope, model, typ.Name) {
 			return nil
 		}
-		if assigningField && !scope.anonymous && expr.FieldPos > 0 && len(expr.Args) == 1 {
-			if fieldType, known := sourceFieldPathType(model, receiverType, field); known {
+		// A field on an expression result has the same collection contract
+		// as a local. Other anonymous field writes retain their own checks.
+		// NATIVE internal/apextest/testdata/conformance/collection_conversions/org.tsv fieldSet, propertySet, fieldMap, propertyMap anonymous 50,62,67,68
+		if assigningField && expr.FieldPos > 0 && len(expr.Args) == 1 {
+			if fieldType, known := sourceFieldPathType(model, receiverType, field); known &&
+				(!scope.anonymous || semaRefusedCollection(fieldType, a.inferIRExprType(expr.Args[0], scope, model, typ.Name), model)) {
 				diagnostics := a.checkIRAssignmentType(typ, member, fieldType, field, expr.Args[0], &scope, pos, bodyOffset, source, model, "assigns")
 				position := semaPosition(source, bodyOffset+expr.FieldPos)
 				for i := range diagnostics {
@@ -3940,6 +4044,11 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 			if message := semaGovernorCallMessage(typ.EffectiveAPIVersion, receiverType, method, callArgTypes(), model, receiverMode); message != "" {
 				return []diagnostic.Diagnostic{semaGovernorDiagnostic(typ, "GLADESEMA009", message, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)}
 			}
+		}
+	}
+	if expr.Left == nil && member.Kind == apexast.DeclarationConstructor && strings.EqualFold(expr.Callee, "super") {
+		if message := exceptionSuperMessage(typ.SuperClass, callArgTypes(), model); message != "" && (strings.HasPrefix(message, "Ambiguous") || newRefusals(typ)) {
+			return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, message, bodyOffset+pos, bodyOffset+pos+len(expr.Callee), source)}
 		}
 	}
 	if expr.Callee == "" || expr.Callee == "this" || expr.Callee == "super" || skipSemaCall(expr.Callee) {
@@ -4119,6 +4228,9 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 		}
 	}
 	// Field validation depends on the record reference, not its primitive value.
+	if message := a.safeFieldAddErrorMessage(typ, expr, scope, model); message != "" {
+		return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, message, bodyOffset+pos, bodyOffset+pos+len("addError"), source)}
+	}
 	if a.semaIRSObjectFieldAddError(expr, scope, model, typ.Name) {
 		return nil
 	}
@@ -4162,6 +4274,15 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 		method = callee
 		if receiverExpr, methodName, ok := calleeReceiver, calleeMethod, calleeQualified; ok {
 			_, receiverScoped := scope.lookup(receiverExpr)
+			// A matching instance overload on an inherited static cannot
+			// supply arguments the platform method does not take.
+			// NATIVE inherited_receiver/org.tsv:2-17 saved 50.0, 62.0, 67.0, 68.0
+			if receiverScoped && expr.Left == nil && !strings.Contains(receiverExpr, ".") &&
+				a.inheritedStaticType(typ, member, receiverExpr, true, scope, model) {
+				if platform, found := model.lookupName(receiverExpr); found && platform.platform {
+					receiverExpr, receiverScoped = semaCanonicalPlatformAlias(platform.name), false
+				}
+			}
 			if !receiverScoped && semaKnownPlatformTypeReceiver(receiverExpr) && !semaProjectTypeShadowsPlatform(model, receiverExpr) && semaLexicalShadowingInner(model, typ.Name, receiverExpr) == "" {
 				if _, ok := semaPlatformMethodSignatureForMode(model, receiverExpr, methodName, "class"); ok {
 					receiverType = receiverExpr
@@ -4431,6 +4552,11 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 				Range:    semaRange(source, bodyOffset+pos, bodyOffset+pos+max(1, len(method))),
 			}}
 		}
+	}
+	if message := semaPaymentMethodMessage(typ.EffectiveAPIVersion, receiverType, method, callArgTypes()); message != "" {
+		start := bodyOffset + expr.Pos
+		return []diagnostic.Diagnostic{atNativeToken(typ, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA028", File: typ.File,
+			Message: message, NativeMessage: message, Range: semaRange(source, start, start+len(method))}, source, start)}
 	}
 	if diagnostics, handled := a.checkIRVisualforceCall(typ, expr, receiverType, method, receiverMode, scope, model, bodyOffset+pos, source); handled {
 		return diagnostics
@@ -4967,6 +5093,59 @@ func irSourceArgTypesForCall(source string, calleeStart int, callee string, scop
 	return argTypes
 }
 
+// A project type can have the same name as a standard object.
+// NATIVE testdata/receiver_calls/org.tsv:62-97
+func (a *Analyzer) addErrorRecordType(receiver ir.Expr, scope irSemaScope, model *semaTypeMemberView, currentType string) string {
+	name := resolveNestedTypeName(model, currentType, a.inferIRExprType(receiver, scope, model, currentType))
+	if semaDeclaredNonRecord(name, model) || !isSemaSObjectLike(name, model) || semaIRExprLooksLikeTypeReceiver(receiver, scope, model) {
+		return ""
+	}
+	return name
+}
+
+// NATIVE testdata/field_add_error/org.tsv. Safe calls on the record
+// itself and safe reads in arguments remain valid.
+func (a *Analyzer) safeFieldAddErrorMessage(typ typesys.TypeSymbol, expr ir.Expr, scope irSemaScope, model *semaTypeMemberView) string {
+	if expr.Left == nil || !strings.EqualFold(strings.TrimPrefix(expr.Callee, "__safe_call:"), "addError") {
+		return ""
+	}
+	safeCall := strings.HasPrefix(expr.Callee, "__safe_call:")
+	field := *expr.Left
+	switch {
+	case field.Kind == ir.ExprVariable:
+		record, name, ok := splitSemaMethodPath(field.Name)
+		if !ok {
+			return ""
+		}
+		field = ir.Expr{Kind: ir.ExprCall, Callee: "__field:" + name, Left: &ir.Expr{Kind: ir.ExprVariable, Name: record}}
+	case !strings.HasPrefix(field.Callee, "__field:") && !strings.HasPrefix(field.Callee, "__safe_field:"):
+		return ""
+	}
+	if field.Left == nil {
+		return ""
+	}
+	safe := safeCall
+	for step := &field; step != nil; step = step.Left {
+		if strings.HasPrefix(step.Callee, "__safe_field:") || strings.HasPrefix(step.Callee, "__safe_call:") {
+			safe = true
+			break
+		}
+	}
+	if !safe {
+		return ""
+	}
+	if a.addErrorRecordType(*field.Left, scope, model, typ.Name) == "" {
+		return ""
+	}
+	if apexversion.Before(typ.EffectiveAPIVersion, 67) {
+		if safeCall {
+			return "Safe navigation operator is not allowed between SObject field and addError"
+		}
+		return ""
+	}
+	return "Safe navigation operator is not allowed with addError"
+}
+
 func (a *Analyzer) semaIRSObjectFieldAddError(expr ir.Expr, scope irSemaScope, model *semaTypeMemberView, currentType string) bool {
 	if expr.Left == nil {
 		receiver, method, ok := splitSemaMethodPath(expr.Callee)
@@ -4987,8 +5166,8 @@ func (a *Analyzer) semaIRSObjectFieldAddError(expr ir.Expr, scope irSemaScope, m
 	if field.Kind != ir.ExprCall || field.Left == nil || !strings.HasPrefix(field.Callee, "__field:") {
 		return false
 	}
-	recordType := a.inferIRExprType(*field.Left, scope, model, currentType)
-	if !isSemaSObjectLike(recordType, model) || semaIRExprLooksLikeTypeReceiver(*field.Left, scope, model) {
+	recordType := a.addErrorRecordType(*field.Left, scope, model, currentType)
+	if recordType == "" {
 		return false
 	}
 	_, resolved := semaResolveFieldPath(model, recordType, strings.TrimPrefix(field.Callee, "__field:"))
@@ -5121,14 +5300,33 @@ func (a *Analyzer) checkIRCollectionCall(typ typesys.TypeSymbol, member typesys.
 	for i, arg := range args {
 		argTypes[i] = a.inferIRExprType(arg, scope, model, typ.Name)
 	}
-	if diagnostics, handled := inlineQueryListSetDiagnostic(typ, member, receiverType, method, args, argTypes, bodyOffset+pos, source, model, capturedIndexedQueryAssignment(expr, source, bodyOffset+pos)); handled {
+	// NATIVE testdata/list_subscript/org.tsv. A literal null is not an
+	// Integer index. A variable typed Integer and get(null) are legal.
+	if (expr.Operator == "[]" || expr.Operator == "[]=") && len(args) > 0 {
+		if base, _ := semaGenericBaseAndArgs(receiverType); strings.EqualFold(base, "List") {
+			indexType := ""
+			if args[0].Kind == ir.ExprLiteral && strings.EqualFold(args[0].Value, "null") {
+				indexType = "NULL"
+			} else if strings.EqualFold(argTypes[0], "String") {
+				indexType = "String"
+			}
+			if indexType != "" {
+				start := bodyOffset + pos
+				return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "List index must be of type Integer: "+indexType, start, start+1, source)}, true
+			}
+		}
+	}
+	if diagnostics, handled := inlineQueryStoreDiagnostic(typ, member, receiverType, method, sig.params, args, argTypes, bodyOffset+pos, source, model, capturedIndexedQueryAssignment(expr, source, bodyOffset+pos)); handled {
 		return diagnostics, true
 	}
-	if d, rejected := semaMapDeepCloneValueTypeDiagnostic(typ, model, receiverType, method, len(args), bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source); rejected {
+	if d, rejected := semaDeepCloneValueTypeDiagnostic(typ, model, receiverType, method, len(args), bodyOffset+pos, bodyOffset+pos+max(1, len(method)), source); rejected {
 		return []diagnostic.Diagnostic{d}, true
 	}
 	if strings.EqualFold(method, "addError") && semaAddErrorArgsAccepted(argTypes, model) {
 		return nil, true
+	}
+	if newRefusals(typ) {
+		sig.params = collectionCallParameters(sig.params, method, argTypes)
 	}
 	if semaArgsMatchAny(sig.params, argTypes, model) || semaCollatorSortCallAvailable(typ, receiverType, method, argTypes, model) {
 		return nil, true
@@ -5629,7 +5827,7 @@ func (a *Analyzer) checkIRConstructorCall(typ typesys.TypeSymbol, member typesys
 			withheld := withheldMembers.sobject && withheldMembers.withheldFields[normalizeName(arg.Name)]
 			if !withheld && !semaProjectTypeShadowsPlatform(model, resolvedTypeName) {
 				objectMembers, _, _ := semaLookupTypeMembers(model, resolvedTypeName)
-				withheld = semaCustomFieldMissing(model, objectMembers, arg.Name)
+				withheld = semaCustomFieldMissing(model, objectMembers, arg.Name) || a.missingPackageField(model, objectMembers, arg.Name)
 			}
 			if visible, captured := storage.StandardSourceFieldVersion(resolvedTypeName, arg.Name, typ.EffectiveAPIVersion); withheld || captured && !visible &&
 				!semaProjectTypeShadowsPlatform(model, resolvedTypeName) && !a.explicitFeatureFieldDeclared(resolvedTypeName, arg.Name) {
@@ -5840,9 +6038,10 @@ func (a *Analyzer) checkIRCollectionConstructor(typ typesys.TypeSymbol, member t
 		return nil, true
 	}
 	if len(args) == 1 && strings.HasPrefix(expr.Callee, "new:") {
-		if message, refused := refusedCollectionCopy(typeName, a.inferIRExprType(args[0], scope, model, typ.Name)); refused {
+		if message, refused := refusedCollectionCopy(typeName, a.inferIRExprType(args[0], scope, model, typ.Name), model); refused {
 			d := collectionConstructorDiagnostic(typ, member, typeName, len(args), bodyOffset+pos, source)
 			d.NativeMessage = message
+			d.Message = message
 			return []diagnostic.Diagnostic{d}, true
 		}
 	}
@@ -6044,6 +6243,16 @@ func (a *Analyzer) checkIRAssignmentType(typ typesys.TypeSymbol, member typesys.
 	targetType = resolveNestedTypeReference(model, typ.Name, targetType)
 	valueType := resolveNestedTypeReference(model, typ.Name, a.inferIRExprType(expr, *scope, model, typ.Name))
 	valueType = semaIRSObjectConstructorPrecedence(model, valueType, expr)
+	if message := legacyIterableAssignment(typ.EffectiveAPIVersion, targetType, valueType, model); message != "" {
+		start := bodyOffset + pos
+		if verb == "initializes" && member.Kind != apexast.DeclarationField {
+			if at, _, ok := localInitializerTokens(source, start, targetType, target); ok {
+				start = at
+			}
+		}
+		return []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: "GLADESEMA018", Message: message, NativeMessage: message, File: typ.File,
+			Range: semaRange(source, start, start+max(1, len(target)))}}
+	}
 	if expr.Kind == ir.ExprCall && strings.EqualFold(valueType, "SObject") && semaDMLConcreteRecordType(targetType, model) {
 		path, method, _ := splitSemaMethodPath(expr.Callee)
 		receiverType := semaIRReceiverType(path, *scope, model, typ.Name)
@@ -6074,7 +6283,7 @@ func (a *Analyzer) checkIRAssignmentType(typ typesys.TypeSymbol, member typesys.
 	if semaDMLStringLocaleProperty(targetType, target, valueType, *scope, model, typ.Name) || a.usesHiddenField(expr, *scope, model) {
 		return nil
 	}
-	if verb == "initializes" && valueType == "Object" &&
+	if verb == "initializes" && strings.EqualFold(valueType, "Object") &&
 		a.semaConditionalDatabaseQuery(targetType, expr, *scope, model, typ) {
 		return nil
 	}
@@ -6368,6 +6577,25 @@ func (a *Analyzer) checkIRConditionType(typ typesys.TypeSymbol, member typesys.M
 	}}
 }
 
+// NATIVE setup_catalog/org.tsv:6,11,16,21. A relationship call can
+// take its record type from the loop, like a query.
+func (a *Analyzer) loopOverRecordChildren(expr ir.Expr, scope irSemaScope, model *semaTypeMemberView, currentType string) bool {
+	if expr.Kind != ir.ExprCall || len(expr.Args) != 1 {
+		return false
+	}
+	receiver, method, qualified := splitSemaMethodPath(expr.Callee)
+	if !qualified {
+		method = expr.Callee
+	}
+	if !strings.EqualFold(strings.TrimPrefix(method, "__safe_call:"), "getSObjects") {
+		return false
+	}
+	if expr.Left != nil {
+		return isSemaSObjectLike(a.inferIRExprType(*expr.Left, scope, model, currentType), model)
+	}
+	return qualified && isSemaSObjectLike(semaTextCallReceiverType(receiver, method, model.frozen(scope.flat()), model), model)
+}
+
 func (a *Analyzer) checkIRForEachType(typ typesys.TypeSymbol, member typesys.MemberSymbol, inst ir.Instruction, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
 	targetType := resolveNestedTypeReference(model, typ.Name, inst.Type)
 	if savedStandardObjectTypeUnavailable(typ, targetType, model) {
@@ -6412,6 +6640,19 @@ func (a *Analyzer) checkIRForEachType(typ typesys.TypeSymbol, member typesys.Mem
 		targetBase, targetArgs := semaGenericBaseAndArgs(targetType)
 		if strings.EqualFold(targetBase, "List") && (len(targetArgs) == 0 || semaAssignableToType(targetArgs[0], elementType, model)) {
 			return nil
+		}
+	}
+	// NATIVE element_through_a_wider_name/org.tsv:26-29. The declared
+	// element type governs the loop. A query can take its type from the loop.
+	if (strings.EqualFold(elementType, "SObject") || strings.EqualFold(elementType, "Object")) &&
+		!strings.EqualFold(targetType, "SObject") && isSemaSObjectLike(targetType, model) &&
+		inst.Expr.Kind != ir.ExprSOQL && !semaDatabaseDynamicQueryTextCall(inst.Expr.Callee) &&
+		!semaHasLowerPrefix(inst.Expr.Name, "trigger.") && !a.loopOverRecordChildren(inst.Expr, scope, model, typ.Name) {
+		base, args := semaGenericBaseAndArgs(iterableType)
+		if len(args) == 1 && (strings.EqualFold(base, "List") || strings.EqualFold(base, "Set")) {
+			message := "Invalid loop variable type expected " + elementType + " was " + targetType
+			return []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: "GLADESEMA024", Message: message, NativeMessage: message, File: typ.File,
+				Range: semaRange(source, bodyOffset+inst.Pos, bodyOffset+inst.Pos+len("for"))}}
 		}
 	}
 	if elementType == "" || semaAssignableToType(targetType, elementType, model) {
@@ -6941,19 +7182,17 @@ func semaSetterValueShadowsType(typ typesys.TypeSymbol, member typesys.MemberSym
 	return ok && !members.platform && !members.dependency
 }
 
-// semaIRCustomLabelReference reports a custom label read written Label.X or
-// System.Label.X: a String (M1 rows and H2L1-H2L4 at API 62.0 and 67.0,
-// both routes). A project type named Label keeps its own members (M1 row,
-// L112), and other spellings (namespaced labels) have no row.
+// Label and System.Label reads are strings. A project type named Label
+// keeps its own members (M1, H2L1-H2L4 and package_schema_identity).
 func semaIRCustomLabelReference(name string, scope irSemaScope, model *semaTypeMemberView, currentType string) bool {
-	// Label.X and System.Label.X are the only accepted shapes.
-	if dots := strings.Count(name, "."); dots != 1 && dots != 2 {
+	// Both Label and System.Label can carry a namespace before the label.
+	if dots := strings.Count(name, "."); dots < 1 || dots > 3 {
 		return false
 	}
 	parts := strings.Split(strings.TrimSpace(name), ".")
 	switch {
-	case len(parts) == 2 && strings.EqualFold(parts[0], "Label"):
-	case len(parts) == 3 && strings.EqualFold(parts[0], "System") && strings.EqualFold(parts[1], "Label"):
+	case (len(parts) == 2 || len(parts) == 3) && strings.EqualFold(parts[0], "Label"):
+	case (len(parts) == 3 || len(parts) == 4) && strings.EqualFold(parts[0], "System") && strings.EqualFold(parts[1], "Label"):
 	default:
 		return false
 	}

@@ -12,7 +12,7 @@ func (vm *VM) postedConnectAPIFeedItem(item storage.Record, input Value) Value {
 	api := "/services/data/v" + vm.connectAPIAPIVersion()
 	actor := vm.chatterUserSummary(api)
 	result := Object("ConnectApi.FeedItem")
-	result.Fields["id"] = String(string(item.ID))
+	result.Fields["id"] = databaseResultIDValue(item.ID)
 	result.Fields["url"] = String("/services/data/vXX.X/connect/feed-elements/" + string(item.ID))
 	result.Fields["feedElementType"] = vm.connectApiEnumValue("ConnectApi.FeedElementType", "FeedItem")
 	result.Fields["body"] = connectAPIChatterOutputBody(input)

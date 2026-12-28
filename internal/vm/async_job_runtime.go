@@ -62,16 +62,16 @@ func (vm *VM) testStart() (Value, error) {
 	vm.testContext.parentCPUBudget = vm.cpuBudgetUsed
 	vm.heapBoundLeave()
 	vm.testContext.ParentLimits = vm.limits
-	describes, loop := vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed
+	describes, loop, sampled := vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed, vm.limits.heapSampleLoopUsed
 	vm.testContext.ParentViolations = append([]LimitViolation(nil), vm.limitViolations...)
 	vm.ResetLimits()
 	// The heap keeps these; only the governor counters start again.
 	// NATIVE heap across startTest and stopTest internal/apextest/testdata/conformance/heap_sample_values/org.tsv:715-744 isTest 50.0,62.0,66.0-68.0
-	vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed = describes, loop
+	vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed, vm.limits.heapSampleLoopUsed = describes, loop, sampled
 	return Null, nil
 }
 func (vm *VM) testStop(result *Result) (Value, error) {
-	describes, loop := vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed
+	describes, loop, sampled := vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed, vm.limits.heapSampleLoopUsed
 	vm.loadTestHeap()
 	if vm.testContext == nil {
 		return Null, &RuntimeError{Type: "System.FinalException", Message: "Method only allowed during testing", Stack: vm.stackFrames()}
@@ -103,7 +103,7 @@ func (vm *VM) testStop(result *Result) (Value, error) {
 	vm.limits = vm.testContext.ParentLimits
 	vm.hb.pending = false
 	vm.heapBoundInvalidate("window")
-	vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed = describes, loop
+	vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed, vm.limits.heapSampleLoopUsed = describes, loop, sampled
 	vm.limitViolations = append([]LimitViolation(nil), vm.testContext.ParentViolations...)
 	return Null, err
 }
@@ -130,6 +130,7 @@ func (vm *VM) DrainTestMethodAsync(result *Result) error {
 				continue
 			}
 			job.Kind, job.DirectBatchSubmission, job.SuppressWorkerRecords, job.NotBefore = "BatchApex", true, false, time.Time{}
+			job.fromSchedule = true
 		case setupDrainedJobKind(job.Kind):
 			if job.Deferred && !released {
 				continue
@@ -543,9 +544,6 @@ func (vm *VM) enqueueJob(args []Value, result *Result) (Value, error) {
 		}
 		return Null, fmt.Errorf("MaximumQueueableStackDepth exceeded")
 	}
-	if duplicateSignature != "" {
-		vm.reserveQueueableSignature(duplicateSignature, job.ID)
-	}
 	// Grid sharing_access_modes u2_06b (APIs 50–58) uses a direct Queueable
 	// submission inside runAs and stops the test outside the block. The
 	// submitted job keeps its user when the stop occurs inside runAs instead.
@@ -559,8 +557,15 @@ func (vm *VM) enqueueJob(args []Value, result *Result) (Value, error) {
 			}
 		}
 	}
-	vm.enqueueAsyncJob(job)
-	vm.recordAsyncJob(job, "Queued", "")
+	if err := vm.enqueueTimedJob(job); err != nil {
+		// Only the durable enqueue can fail here.
+		vm.localAsyncChain = chainEnqueued
+		return Null, err
+	}
+	vm.saveAttempt.Current(vm.isolationJournal).RecordQueueable()
+	if duplicateSignature != "" {
+		vm.reserveQueueableSignature(duplicateSignature, job.ID)
+	}
 	appendTrace(result, "apex.async.enqueue", "apex.async", map[string]any{
 		"kind":  job.Kind,
 		"jobId": job.ID,
@@ -665,6 +670,9 @@ func (vm *VM) executeBatch(args []Value, result *Result) (Value, error) {
 	job := AsyncJob{ID: vm.nextAsyncJobID(), Kind: "BatchApex", Object: cloneValueDetachedPreserveRefs(args[0]), BatchSize: batchSize, DirectBatchSubmission: vm.currentAsyncKind == "", QueueableBatchSubmission: vm.testContext != nil && (vm.currentAsyncKind == "Queueable" || vm.currentAsyncKind == "BatchApex")}
 	vm.enqueueAsyncJob(job)
 	vm.recordAsyncJob(job, "Queued", "")
+	if vm.heapMaySample && len(args) == 2 && (args[1].Int == 1 || args[1].Int == 200) && vm.sampleBatchSubmission(args[0]) {
+		vm.testExecutionEntry.heapBatchSubmitted = true
+	}
 	appendTrace(result, "apex.async.enqueue", "apex.async", map[string]any{
 		"kind":      job.Kind,
 		"jobId":     job.ID,
@@ -744,7 +752,8 @@ func (vm *VM) scheduleJob(args []Value, result *Result) (Value, error) {
 		return Null, newExceptionError("System.AsyncException", fmt.Sprintf("The Apex job named \"%s\" is already scheduled for execution.", args[0].Text))
 	}
 	var notBefore time.Time
-	if cronHasExplicitYear(args[1].Text) {
+	_, local := vm.Org.LocalJobTime()
+	if cronHasExplicitYear(args[1].Text) || local && vm.testContext == nil {
 		if nextFire, ok := cronNextFireDate(args[1].Text, vm.cronClock()); ok {
 			notBefore = nextFire
 		} else if cronIsFixedDate(args[1].Text) {
@@ -762,8 +771,9 @@ func (vm *VM) scheduleJob(args []Value, result *Result) (Value, error) {
 	// NATIVE apextest/testdata/conformance/job_state_at_enqueue/org.tsv JobT.schedule, JobT.realSchedule istest 50.0, 62.0, 67.0, 68.0
 	job := AsyncJob{ID: vm.nextAsyncJobID(), Kind: "ScheduledApex", Object: cloneValueDetachedPreserveRefs(args[2]), Name: args[0].Text, Cron: args[1].Text, NotBefore: notBefore}
 	vm.bindTestScheduledReuse(&job)
-	vm.enqueueAsyncJob(job)
-	vm.recordAsyncJob(job, "Queued", "")
+	if err := vm.enqueueTimedJob(job); err != nil {
+		return Null, err
+	}
 	vm.recordCronTrigger(job, "WAITING")
 	appendTrace(result, "apex.async.enqueue", "apex.async", map[string]any{
 		"kind":  job.Kind,
@@ -840,7 +850,16 @@ func (vm *VM) scheduleBatch(args []Value, result *Result) (Value, error) {
 		NotBefore: time.Unix(vm.fakeNow.Unix()+args[2].Int*60, int64(vm.fakeNow.Nanosecond())).UTC(),
 	}
 	vm.bindTestScheduledReuse(&job)
-	vm.enqueueAsyncJob(job)
+	if _, local := vm.Org.LocalJobTime(); local && vm.testContext == nil && job.NotBefore.After(vm.fakeNow) {
+		if err := vm.enqueueTimedJob(job); err != nil {
+			return Null, err
+		}
+	} else {
+		vm.enqueueAsyncJob(job)
+	}
+	if vm.heapMaySample && (len(args) == 3 || len(args) == 4 && args[3].Int == 1) && vm.sampleBatchSubmission(args[0]) {
+		vm.testExecutionEntry.heapScheduledBatch = true
+	}
 	if vm.testContext != nil && vm.testContext.StopDraining {
 		// Only for a batch that a job schedules; a test sees no row of its own.
 		// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbViewTest.laterLeft isTest 50.0, 62.0, 67.0, 68.0
@@ -896,6 +915,12 @@ func (vm *VM) abortJob(args []Value) (Value, error) {
 			}
 			vm.abortRecordedAsyncJob(jobID)
 			return Null, nil
+		}
+		if vm.Org != nil {
+			if stored, row, ok := storage.LookupRecordByID(vm.Org.Objects["AsyncApexJob"].Records, storage.ID(jobID)); ok && row.Fields["JobType"].String == "Queueable" && vm.Org.LocalJob(stored).Key != "" {
+				vm.abortRecordedAsyncJob(jobID)
+				return Null, nil
+			}
 		}
 		if vm.asyncJobRecordStatus(jobID) != "" {
 			return Null, unsupportedCallError("System.abortJob local async scheduling surface")
@@ -1046,6 +1071,9 @@ func (vm *VM) abortRecordedAsyncJob(jobID string) {
 		asyncID = strings.Replace(asyncID, "08e", "707", 1)
 	}
 	if storedID, _, found := storage.LookupRecordByID(vm.Org.Objects["AsyncApexJob"].Records, storage.ID(asyncID)); found {
+		if vm.Org.LocalJob(storedID).Key != "" {
+			vm.writeLocalJob(storedID, storage.LocalJob{})
+		}
 		vm.writeAsyncRow("AsyncApexJob", storedID, func(record *storage.Record, _ bool) bool {
 			record.Fields["Status"] = storage.StringValue("Aborted")
 			return true
@@ -1064,6 +1092,9 @@ func (vm *VM) releaseScheduledCron(cronID string) {
 	}
 	var detailID storage.ID
 	if storedID, _, found := storage.LookupRecordByID(vm.Org.Objects["CronTrigger"].Records, storage.ID(cronID)); found {
+		if job := vm.Org.PendingBatchForTrigger(storedID); job.TriggerOnly {
+			vm.writeLocalJob(job.ID, storage.LocalJob{})
+		}
 		vm.writeAsyncRow("CronTrigger", storedID, func(record *storage.Record, _ bool) bool {
 			detailID = record.Fields["CronJobDetailId"].ID
 			record.Fields["State"] = storage.StringValue("Deleted")
@@ -1128,28 +1159,80 @@ func (vm *VM) drainTestEventPublishes(result *Result) error {
 	for len(vm.testContext.EventPublishes) > 0 {
 		publish := vm.testContext.EventPublishes[0]
 		vm.testContext.EventPublishes = vm.testContext.EventPublishes[1:]
-		methodName := "onSuccess"
-		resultType := "eventbus.SuccessResult"
-		if publish.Fail {
-			methodName = "onFailure"
-			resultType = "eventbus.FailureResult"
-		}
-		callbackResult := Object(resultType)
-		uuidValues := make([]Value, 0, len(publish.EventUUIDs))
-		for _, uuid := range publish.EventUUIDs {
-			uuidValues = append(uuidValues, String(uuid))
-		}
-		callbackResult.Fields["eventUuids"] = List(uuidValues...)
-		method, ok, ambiguous := vm.resolveInstanceMethodForArgs(publish.Callback.Type, methodName, []Value{callbackResult})
-		if ambiguous {
-			return vm.ambiguousOverloadError(publish.Callback.Type+"."+methodName, []Value{callbackResult})
-		}
-		if !ok {
-			return fmt.Errorf("event publish callback %s has no %s method", publish.Callback.Type, methodName)
-		}
-		if _, err := vm.callEventPublishEntry(method, publish.Callback, []Value{callbackResult}, result, publish.Fail); err != nil {
+		if err := vm.runPublishCallback(publish, result); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// NATIVE single_topic_callbacks/org.tsv. An explicit delivery runs
+// callbacks for delivered UUIDs once. A retry may leave later groups queued.
+func (vm *VM) deliverTestPublishCallbacks(records []storage.Record, result *Result) error {
+	ctx := vm.testContext
+	if len(ctx.EventPublishes) == 0 {
+		return nil
+	}
+	delivered := make(map[string]bool, len(records))
+	for _, record := range records {
+		if uuid := record.Fields["EventUuid"].String; uuid != "" {
+			delivered[uuid] = true
+		}
+	}
+	for i := 0; i < len(ctx.EventPublishes); {
+		publish := ctx.EventPublishes[i]
+		var ready []string
+		if !publish.Fail {
+			for _, uuid := range publish.EventUUIDs {
+				if delivered[uuid] {
+					ready = append(ready, uuid)
+				}
+			}
+		}
+		if len(ready) == 0 {
+			i++
+			continue
+		}
+		if len(ready) == len(publish.EventUUIDs) {
+			ctx.EventPublishes = slices.Delete(ctx.EventPublishes, i, i+1)
+		} else {
+			ctx.EventPublishes[i].EventUUIDs = slices.DeleteFunc(publish.EventUUIDs, func(uuid string) bool { return delivered[uuid] })
+			i++
+		}
+		publish.EventUUIDs = ready
+		if err := vm.runPublishCallback(publish, result); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (vm *VM) runPublishCallback(publish eventPublishCallback, result *Result) error {
+	methodName := "onSuccess"
+	resultType := "eventbus.SuccessResult"
+	if publish.Fail {
+		methodName = "onFailure"
+		resultType = "eventbus.FailureResult"
+	}
+	callbackResult := Object(resultType)
+	uuidValues := make([]Value, 0, len(publish.EventUUIDs))
+	for _, uuid := range publish.EventUUIDs {
+		uuidValues = append(uuidValues, String(uuid))
+	}
+	callbackResult.Fields["eventUuids"] = List(uuidValues...)
+	method, ok, ambiguous := vm.resolveInstanceMethodForArgs(publish.Callback.Type, methodName, []Value{callbackResult})
+	if ambiguous {
+		return vm.ambiguousOverloadError(publish.Callback.Type+"."+methodName, []Value{callbackResult})
+	}
+	if !ok && vm.testContext == nil {
+		// A publisher may implement only one of the two interfaces.
+		return nil
+	}
+	if !ok {
+		return fmt.Errorf("event publish callback %s has no %s method", publish.Callback.Type, methodName)
+	}
+	if _, err := vm.callEventPublishEntry(method, publish.Callback, []Value{callbackResult}, result, publish.Fail); err != nil {
+		return err
 	}
 	return nil
 }
@@ -1160,7 +1243,7 @@ func (vm *VM) callEventPublishEntry(method Method, receiver Value, args []Value,
 	// AutomatedProcess, including in explicit with-sharing helpers. Failure
 	// callbacks and declared sharing retain their unprobed existing path.
 	// Extending the API62/67 observations to other APIs is a generalization.
-	if failure {
+	if failure || vm.testContext == nil {
 		return call()
 	}
 	mode := strings.TrimSpace(method.SharingMode)
@@ -1251,6 +1334,12 @@ func (vm *VM) drainTestPlatformEventsFrom(result *Result, startIndex int, stopTi
 				}
 				return err
 			}
+			if !stopTimeDelivery {
+				if err := vm.deliverTestPublishCallbacks(grouped[objectName], result); err != nil {
+					preserveLaterGroups()
+					return err
+				}
+			}
 		}
 	}
 	return nil
@@ -1339,16 +1428,18 @@ func (vm *VM) automatedProcessUser() Value {
 	if vm == nil || vm.Org == nil {
 		return Value{}
 	}
-	users, ok := vm.Org.Objects["User"]
-	if !ok {
+	user, _ := storage.StoredAutomatedUsers(vm.Org.Objects["User"])
+	if user.ID == "" {
+		user = vm.eventSubscriber
+	}
+	if user.ID == "" {
 		return Value{}
 	}
-	for _, record := range users.Records {
-		if strings.EqualFold(recordFieldString(record, "UserType"), "AutomatedProcess") {
-			return vmValueFromRecord(record)
-		}
+	if _, named := user.GetField("Name"); !named && !user.HasExplicitNull("Name") {
+		user = user.Clone()
+		user.Fields["Name"] = storage.StringValue(storage.AutomatedProcessName)
 	}
-	return Value{}
+	return vmValueFromRecord(user)
 }
 func (vm *VM) drainLocalAsync(result *Result) error {
 	return vm.drainAsyncJobs(result, &vm.localAsyncJobs, &vm.localAsyncDrain, &vm.localAsyncChain)
@@ -1376,7 +1467,7 @@ func (vm *VM) persistAsyncPhase(outcome *asyncJobOutcome) error {
 		return nil
 	}
 	if err := outcome.savePhase(); err != nil {
-		vm.rollbackAsyncTo(outcome.phaseMark, false)
+		vm.rollbackAsyncTo(outcome.phaseMark, vm.saveSubscriber != nil)
 		return err
 	}
 	outcome.phaseMark = vm.asyncMark()
@@ -1417,8 +1508,10 @@ const (
 )
 
 type asyncPersistence struct {
-	checkpoint func() error
-	saveJob    func(AsyncJob, asyncJobOutcome)
+	worker      bool
+	checkpoint  func() error
+	saveJob     func(AsyncJob, asyncJobOutcome) error
+	saveFailure func(AsyncJob, error)
 }
 
 func (vm *VM) drainAsyncJobsFrom(result *Result, jobs *[]AsyncJob, startIndex int, draining *bool, chainEnqueued *bool, flushScheduledBatches bool, persistence asyncPersistence, mode asyncDrainMode) error {
@@ -1462,18 +1555,24 @@ func (vm *VM) drainAsyncJobsFrom(result *Result, jobs *[]AsyncJob, startIndex in
 				// The host restored the last saved org. Settle only jobs
 				// registered at that checkpoint, including parked futures.
 				*jobs, futures = checkpointJobs, nil
-				vm.failReadyAsyncJobs(jobs, startIndex, flushScheduledBatches, err, true)
+				vm.failReadyAsyncJobs(jobs, startIndex, flushScheduledBatches, err, nil)
 				if failureErr := save(); failureErr != nil {
 					return errors.Join(err, failureErr)
 				}
 				return err
 			}
+			vm.asyncLedger.subscriberJobs = nil
 			checkpointJobs = append(checkpointJobs[:0], futures...)
 			checkpointJobs = append(checkpointJobs, (*jobs)...)
 			return nil
 		}
 	}
+	grouped := mode == drainBeforeCommit || persistFailure == nil
 	if persistFailure != nil && vm.testContext == nil {
+		if !grouped {
+			// The caller saved the submission before entering the drain.
+			vm.asyncLedger.subscriberJobs = nil
+		}
 		*jobs = slices.DeleteFunc(*jobs, func(job AsyncJob) bool {
 			if job.Kind != "Future" {
 				return false
@@ -1491,8 +1590,8 @@ func (vm *VM) drainAsyncJobsFrom(result *Result, jobs *[]AsyncJob, startIndex in
 	maxJobs := -1
 	if vm.testContext != nil {
 		maxJobs = vm.drainableAsyncJobCount(*jobs, startIndex, flushScheduledBatches)
-	} else if mode == drainBounded {
-		// The CLI drains synchronously. A callback can keep queuing a successor
+	} else if mode != drainUnbounded {
+		// The host drains synchronously. A callback can keep queuing a successor
 		// without an Apex stack-depth limit, so bound work in this invocation.
 		maxJobs = max(callbackBudget, vm.drainableAsyncJobCount(*jobs, startIndex, flushScheduledBatches))
 	}
@@ -1518,15 +1617,33 @@ func (vm *VM) drainAsyncJobsFrom(result *Result, jobs *[]AsyncJob, startIndex in
 drain:
 	for {
 		settleTaken()
+		if len(vm.asyncLedger.subscriberJobs) != 0 {
+			switch {
+			case grouped:
+				// Keep independently saved jobs out of the publisher's save.
+				// The host drains them once that save succeeds or fails.
+				*jobs = slices.DeleteFunc(*jobs, vm.isSubscriberJob)
+			case checkpointDrain:
+				if err := persistFailure(); err != nil {
+					return err
+				}
+			default:
+				vm.asyncLedger.subscriberJobs = nil
+			}
+		}
 		jobIndex := vm.nextDrainableAsyncJobIndex(*jobs, startIndex, allowDelayedBatches)
 		if jobIndex < 0 || processed == maxJobs {
-			if jobIndex >= 0 && mode == drainBounded {
+			if jobIndex >= 0 && mode != drainUnbounded {
 				budgetErr := fmt.Errorf("anonymous async drain stopped after %d callbacks", processed)
 				if persistFailure == nil {
 					return budgetErr
 				}
-				vm.failReadyAsyncJobs(jobs, startIndex, allowDelayedBatches, budgetErr, false)
-				drainErr = errors.Join(drainErr, budgetErr)
+				if persistence.worker {
+					budgetErr = fmt.Errorf("Local job chain exceeded the limit of %d callbacks.", callbackBudget)
+				} else {
+					drainErr = errors.Join(drainErr, budgetErr)
+				}
+				vm.failReadyAsyncJobs(jobs, startIndex, allowDelayedBatches, budgetErr, persistence.saveFailure)
 			}
 			switch {
 			case len(futures) != 0:
@@ -1543,7 +1660,7 @@ drain:
 			}
 			// Each deferred pass has the same budget as its standalone pass.
 			processed = 0
-			if mode == drainBounded {
+			if mode != drainUnbounded {
 				maxJobs = max(callbackBudget, vm.drainableAsyncJobCount(*jobs, startIndex, allowDelayedBatches))
 			}
 			continue
@@ -1551,6 +1668,10 @@ drain:
 		takenMark = vm.asyncMark()
 		job := vm.takeAsyncJob(jobs, jobIndex)
 		taken = &job
+		if persistence.worker && job.QueueableDepth > callbackBudget {
+			vm.recordAsyncJob(job, "Failed", fmt.Sprintf("Local job chain exceeded the limit of %d callbacks.", callbackBudget))
+			continue
+		}
 		if err := vm.countTestAsyncCallback(job); err != nil {
 			return err
 		}
@@ -1609,7 +1730,6 @@ drain:
 			if outcome.committed || isolated {
 				// The failed callback's submissions roll back with it.
 				vm.rollbackAsyncTo(bodyMark, isolated)
-				vm.rollbackLocalPlatformEventsAfter(eventMark)
 			}
 			// A deferred future's delayed batch has consumed its cron
 			// callback. Its terminal state must survive the job rollback.
@@ -1647,7 +1767,9 @@ drain:
 				}
 			}
 			if persistence.saveJob != nil {
-				persistence.saveJob(job, outcome)
+				if saveErr := persistence.saveJob(job, outcome); saveErr != nil {
+					return saveErr
+				}
 			} else if outcome.committed {
 				if persistErr := persistFailure(); persistErr != nil {
 					return persistErr
@@ -1665,7 +1787,7 @@ drain:
 					continue
 				}
 				switch job.Kind {
-				case "Queueable", "ScheduledApex", "FlowAsyncPath", platformEventFlowJobKind:
+				case "Queueable", "ScheduledApex", "FlowAsyncPath", platformEventFlowJobKind, publishCallbackJobKind:
 					// The submission committed independently of the callback.
 					// Drain siblings before reporting the first callback error.
 					if drainErr == nil && persistence.saveJob == nil {
@@ -1689,7 +1811,7 @@ drain:
 			// Batch phases already recorded their status and totals.
 		case job.ScheduledAborted:
 			// Running a retained callback does not resurrect its job.
-		case vm.testContext != nil && vm.testContext.Stopped && job.Kind == "ScheduledApex" && vm.asyncJobRecordStatus(job.ID) == "Aborted":
+		case (vm.testContext == nil || vm.testContext.Stopped) && job.Kind == "ScheduledApex" && vm.asyncJobRecordStatus(job.ID) == "Aborted":
 			// A callback can abort its own trigger during stopTest.
 		case job.Kind == "ScheduledApex":
 			vm.recordAsyncJob(job, "Queued", "")
@@ -1697,7 +1819,9 @@ drain:
 			vm.recordAsyncJob(job, "Completed", "")
 		}
 		if persistence.saveJob != nil {
-			persistence.saveJob(job, outcome)
+			if saveErr := persistence.saveJob(job, outcome); saveErr != nil {
+				return saveErr
+			}
 		}
 	}
 	if mode == drainBeforeCommit {
@@ -1847,7 +1971,7 @@ func (vm *VM) settleFailedStopJob(job AsyncJob, jobs *[]AsyncJob) {
 }
 
 // The synchronous caller has no durable worker to resume these callbacks.
-func (vm *VM) failReadyAsyncJobs(jobs *[]AsyncJob, startIndex int, flushScheduledBatches bool, err error, rejectedCheckpoint bool) {
+func (vm *VM) failReadyAsyncJobs(jobs *[]AsyncJob, startIndex int, flushScheduledBatches bool, err error, saveFailure func(AsyncJob, error)) {
 	mark := vm.asyncMark()
 	for i := startIndex; i < len(*jobs); {
 		if !vm.asyncJobReady((*jobs)[i], flushScheduledBatches) {
@@ -1855,13 +1979,22 @@ func (vm *VM) failReadyAsyncJobs(jobs *[]AsyncJob, startIndex int, flushSchedule
 			continue
 		}
 		job := vm.takeAsyncJob(jobs, i)
-		vm.recordAsyncJob(job, "Failed", err.Error())
-		if job.Kind == "ScheduledBatch" || rejectedCheckpoint && job.Kind == "ScheduledApex" {
-			vm.recordCronTrigger(job, "Error")
+		if saveFailure != nil {
+			// Do not attach a budget failure to the next deferred callback.
+			saveFailure(job, err)
+		} else {
+			vm.recordDrainFailure(job, err)
 		}
 	}
 	// The failure is terminal for these callbacks.
 	vm.commitAsyncSince(mark, asyncDurableCommit)
+}
+
+func (vm *VM) recordDrainFailure(job AsyncJob, err error) {
+	vm.recordAsyncJob(job, "Failed", err.Error())
+	if job.Kind == "ScheduledBatch" || job.Kind == "ScheduledApex" {
+		vm.recordCronTrigger(job, "Error")
+	}
 }
 
 func (vm *VM) drainableAsyncJobCount(jobs []AsyncJob, startIndex int, flushScheduledBatches bool) int {
@@ -1899,8 +2032,8 @@ func (vm *VM) scheduledClassNested(job AsyncJob) bool {
 }
 
 func (vm *VM) asyncJobReady(job AsyncJob, flushScheduledBatches bool) bool {
-	// The CLI has no durable worker for scheduled batch payloads.
-	// Run them now, preserving their requested time in the catalog rows.
+	// Future batches in a database wait in the saved queue. Flush only
+	// batches left in memory by a host without a worker or already due.
 	if flushScheduledBatches && vm.testContext == nil && job.Kind == "ScheduledBatch" {
 		return !job.Deferred && !job.ScheduledAborted
 	}
@@ -2246,6 +2379,11 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 	switch job.Kind {
 	case "FlowAsyncPath":
 		return vm.runFlowAsyncPath(job, result)
+	case publishCallbackJobKind:
+		_, err := vm.withAsyncLimitWindow(func() (Value, error) {
+			return Null, vm.runPublishCallback(*job.publishCallback, result)
+		})
+		return err
 	case platformEventFlowJobKind:
 		return vm.runPlatformEventFlowJob(job, result)
 	case "Future":
@@ -2268,35 +2406,9 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		})
 		return err
 	case "Queueable":
-		args := []Value{asyncContext("QueueableContext", job.ID)}
-		target, ok, ambiguous := vm.resolveInstanceMethodForArgs(job.Object.Type, "execute", args)
-		if !ok && !ambiguous {
-			args = nil
-			target, ok, ambiguous = vm.resolveInstanceMethodForArgs(job.Object.Type, "execute", nil)
-		}
-		staticTarget := Method{}
-		staticExecute := false
-		if !ok && !ambiguous {
-			args = []Value{asyncContext("QueueableContext", job.ID)}
-			staticTarget, ok, ambiguous = vm.resolveStaticMethodForArgs(job.Object.Type, "execute", args)
-			staticExecute = ok
-		}
-		if !ok && !ambiguous {
-			args = nil
-			staticTarget, ok, ambiguous = vm.resolveStaticMethodForArgs(job.Object.Type, "execute", nil)
-			staticExecute = ok
-		}
-		if ambiguous {
-			return fmt.Errorf("async job %s execute method is ambiguous", job.Object.Type)
-		}
-		if !ok {
-			return fmt.Errorf("async job %s has no execute method", job.Object.Type)
-		}
-		if staticExecute {
-			target = staticTarget
-		}
-		if len(target.Params) == 0 {
-			args = nil
+		target, args, staticExecute, resolveErr := vm.queueableExecute(job)
+		if resolveErr != nil {
+			return resolveErr
 		}
 		previousFinalizer := vm.currentFinalizer
 		vm.currentFinalizer = Value{}
@@ -2339,7 +2451,7 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		})
 		finalizer := vm.currentFinalizer
 		vm.currentFinalizer = previousFinalizer
-		if err != nil && jobTransaction.enabled && finalizer.Kind == ValueObject {
+		if err != nil && jobTransaction.Open() && finalizer.Kind == ValueObject {
 			// Live failures roll back the body before the Finalizer observes its
 			// parent. stopTest retains its Processing state and body effects.
 			if rollbackErr := vm.restoreDMLRollbackPoint(jobTransaction); rollbackErr != nil {
@@ -2351,8 +2463,8 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 			}
 			vm.recordAsyncJob(job, "Failed", err.Error())
 		} else {
-			if err == nil && job.replayWritesOnRollback != nil && jobTransaction.journal {
-				*job.replayWritesOnRollback = vm.isolationJournal.HasRecordChangesSince(jobTransaction.mark)
+			if err == nil && job.replayWritesOnRollback != nil && jobTransaction.Open() {
+				*job.replayWritesOnRollback = jobTransaction.HasRecordChanges()
 			}
 			vm.finishDMLRollbackPoint(jobTransaction)
 		}
@@ -2409,31 +2521,14 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		})
 		// stopTest leaves the scheduled batch's cron WAITING.
 		testStop := vm.testContext != nil && vm.testContext.Stopped && vm.testContext.Draining
-		if !testStop {
+		if !testStop && !job.fromLocalStore {
 			vm.recordCronTrigger(job, "Complete")
 		}
 		return err
 	case "ScheduledApex":
-		contextJobID := job.ID
-		if job.ScheduledReusedBy != "" {
-			contextJobID = job.ScheduledReusedBy
-		}
-		args := []Value{schedulableContext(contextJobID)}
-		target, ok, ambiguous := vm.resolveAsyncCallbackForArgs(job.Object.Type, "execute", args)
-		if ambiguous {
-			return vm.ambiguousOverloadError(job.Object.Type+".execute", args)
-		}
-		if !ok {
-			target, ok, ambiguous = vm.resolveAsyncCallbackForArgs(job.Object.Type, "execute", nil)
-			if ambiguous {
-				return vm.ambiguousOverloadError(job.Object.Type+".execute", nil)
-			}
-		}
-		if !ok {
-			return fmt.Errorf("scheduled job %s has no execute method", job.Object.Type)
-		}
-		if len(target.Params) == 0 {
-			args = nil
+		target, args, resolveErr := vm.scheduledExecute(job)
+		if resolveErr != nil {
+			return resolveErr
 		}
 		_, err := vm.withSynchronousLimitWindow(func() (Value, error) {
 			return vm.withAsyncKind("ScheduledApex", func() (Value, error) {
@@ -2442,13 +2537,72 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		})
 		// The synchronous test callback leaves its cron row WAITING.
 		testStop := vm.testContext != nil && vm.testContext.Stopped && vm.testContext.Draining
-		if job.ScheduledReusedBy == "" && !testStop {
+		if job.ScheduledReusedBy == "" && !testStop && !job.fromLocalStore {
 			vm.recordCronTrigger(job, "Complete")
 		}
 		return err
 	default:
 		return fmt.Errorf("unsupported async job kind %s", job.Kind)
 	}
+}
+
+func (vm *VM) queueableExecute(job AsyncJob) (Method, []Value, bool, error) {
+	args := []Value{asyncContext("QueueableContext", job.ID)}
+	target, ok, ambiguous := vm.resolveInstanceMethodForArgs(job.Object.Type, "execute", args)
+	if !ok && !ambiguous {
+		args = nil
+		target, ok, ambiguous = vm.resolveInstanceMethodForArgs(job.Object.Type, "execute", nil)
+	}
+	staticTarget := Method{}
+	staticExecute := false
+	if !ok && !ambiguous {
+		args = []Value{asyncContext("QueueableContext", job.ID)}
+		staticTarget, ok, ambiguous = vm.resolveStaticMethodForArgs(job.Object.Type, "execute", args)
+		staticExecute = ok
+	}
+	if !ok && !ambiguous {
+		args = nil
+		staticTarget, ok, ambiguous = vm.resolveStaticMethodForArgs(job.Object.Type, "execute", nil)
+		staticExecute = ok
+	}
+	if ambiguous {
+		return Method{}, nil, false, fmt.Errorf("async job %s execute method is ambiguous", job.Object.Type)
+	}
+	if !ok {
+		return Method{}, nil, false, fmt.Errorf("async job %s has no execute method", job.Object.Type)
+	}
+	if staticExecute {
+		target = staticTarget
+	}
+	if len(target.Params) == 0 {
+		args = nil
+	}
+	return target, args, staticExecute, nil
+}
+
+func (vm *VM) scheduledExecute(job AsyncJob) (Method, []Value, error) {
+	contextJobID := job.ID
+	if job.ScheduledReusedBy != "" {
+		contextJobID = job.ScheduledReusedBy
+	}
+	args := []Value{schedulableContext(contextJobID)}
+	target, ok, ambiguous := vm.resolveAsyncCallbackForArgs(job.Object.Type, "execute", args)
+	if ambiguous {
+		return Method{}, nil, vm.ambiguousOverloadError(job.Object.Type+".execute", args)
+	}
+	if !ok {
+		target, ok, ambiguous = vm.resolveAsyncCallbackForArgs(job.Object.Type, "execute", nil)
+		if ambiguous {
+			return Method{}, nil, vm.ambiguousOverloadError(job.Object.Type+".execute", nil)
+		}
+	}
+	if !ok {
+		return Method{}, nil, fmt.Errorf("scheduled job %s has no execute method", job.Object.Type)
+	}
+	if len(target.Params) == 0 {
+		args = nil
+	}
+	return target, args, nil
 }
 
 // Async interfaces accept static callbacks as well as instance callbacks.
@@ -2510,6 +2664,10 @@ func (vm *VM) callAsyncEntry(method Method, receiver Value, args []Value, result
 		switch vm.currentAsyncKind {
 		case "BatchApex":
 			context = vm.savedBatch.context
+			if vm.savedBatch.scheduling != 0 && !vm.inBatchFinish {
+				vm.heapSampleFrames += vm.savedBatch.scheduling
+				defer func(n int) { vm.heapSampleFrames -= n }(vm.savedBatch.scheduling)
+			}
 		case "ScheduledApex":
 			context = savedSchedulableContextSize
 		}
@@ -2853,6 +3011,9 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 	locatorErrors := 0
 	firstLocatorError := ""
 	chunks := batchChunks(scope, job.BatchSize)
+	if vm.heapMaySample && len(chunks) == 0 && !stateful && vm.testExecutionEntry != nil && job.DirectBatchSubmission && job.BatchSize == 200 && len(job.Object.Fields) == 0 {
+		vm.testExecutionEntry.heapEmptyScope = heapPrices[nestedScopePrice(itemType, ".empty")].once
+	}
 	if vm.testContext != nil && (vm.testExecutionEntry != nil || vm.testContext.completing) &&
 		(job.DirectBatchSubmission || job.QueueableBatchSubmission) && len(chunks) > 1 {
 		// A test method may run one executeBatch chunk. This applies at both
@@ -2916,8 +3077,20 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 				restoreMixedDML := vm.beginMixedDMLTransaction()
 				defer restoreMixedDML()
 				args := batchExecuteArgs(execute, chunk, job.ID, batchChunkType(itemType, locatorStart, execute))
+				if choices != nil && choices[chunkIndex].scopeView != "" {
+					// The callback sees the selected scope without converting its rows.
+					args[1].Type = choices[chunkIndex].scopeView
+					if runtimeBatchableSameType(args[1].Type, "SObject") {
+						args[1].Runtime = "List<SObject>"
+					}
+				}
 				if held := vm.savedBatch; held.context != 0 && len(args) != 0 {
 					vm.savedBatch.scope = args[len(args)-1]
+					if vm.heapMaySample && held.packedIntegers && vm.savedBatch.scope.Kind == ValueList {
+						// The callback can replace elements in place. Compare against
+						// the original contents, not a second view of the mutable list.
+						vm.savedBatch.scope.Coll = NewColl(Coll{List: append([]Value(nil), vm.savedBatch.scope.Coll.GetList()...)})
+					}
 					if locatorStart {
 						vm.savedBatch.context += savedBatchCursorSize
 					}
@@ -3532,7 +3705,6 @@ func (vm *VM) beginBatchPhaseTransaction(committed bool) (func() error, batchPha
 			vm.restoreCapturedEmails(emailsBefore, eventMark)
 			// A callback the failed phase submitted rolls back with its row.
 			vm.rollbackAsyncTo(asyncBefore, true)
-			vm.rollbackLocalPlatformEventsAfter(eventMark)
 		}
 		return nil
 	}, mark
@@ -3782,7 +3954,13 @@ func (vm *VM) emitBatchApexErrorEvent(job AsyncJob, scope []Value, totalScopeCou
 		vm.testContext.PlatformEvents = append(vm.testContext.PlatformEvents, record)
 		return nil
 	}
-	_, err := vm.runTriggers(triggerTimingAfter, "insert", []storage.Record{record}, nil, result)
+	records := []storage.Record{record}
+	_, err := vm.runEachTrigger(triggerTimingAfter, "insert", records, func(trigger Trigger) ([]dml.Result, error) {
+		if vm.saveSubscriber != nil {
+			return vm.runSubscriberTransaction(trigger, records, result)
+		}
+		return vm.runTrigger(trigger, records, nil, result)
+	})
 	return err
 }
 
@@ -3929,8 +4107,9 @@ func batchArgs(method Method, contextType, jobID string) []Value {
 // batchExecuteChoice is the execute method that one chunk runs. No method runs
 // for a chunk that fits none.
 type batchExecuteChoice struct {
-	method Method
-	runs   bool
+	method    Method
+	runs      bool
+	scopeView string
 }
 
 // batchExecuteChoices picks the execute method of every chunk by its rows. A
@@ -3941,8 +4120,8 @@ type batchExecuteChoice struct {
 // job reports no error. A chunk that holds no records takes the list of the type
 // that Database.Batchable names.
 //
-// It returns nil where the captured rows give no rule, for example for a scope
-// that is no List. Then the overload is resolved as before.
+// A generic List can share its callback with a single SObject or Iterable
+// overload. Both receive the list. Leave other overloads to normal resolution.
 //
 // NATIVE batch_two_execute_methods/org.tsv, @IsTest at 50.0, 62.0, 67.0 and 68.0.
 func (vm *VM) batchExecuteChoices(typeName, itemType string, chunks [][]Value) []batchExecuteChoice {
@@ -3951,19 +4130,42 @@ func (vm *VM) batchExecuteChoices(typeName, itemType string, chunks [][]Value) [
 	}
 	var executes []Method
 	var elements []string
+	var alternate *Method
 	for _, method := range vm.batchableConcreteMethodsByName(typeName, "execute") {
 		if len(method.Params) != 2 || !runtimeBatchableSameType(method.Params[0].Type, "Database.BatchableContext") {
 			continue // For example the execute of Schedulable.
 		}
 		scope := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&method), method.Params[1].Type)
 		element, ok := collectionElementType(scope)
-		if !ok || !strings.EqualFold(collectionBase(scope), "List") || method.IsStatic {
+		if method.IsStatic {
 			return nil
+		}
+		if !ok || !strings.EqualFold(collectionBase(scope), "List") {
+			single := runtimeBatchableSameType(scope, "SObject")
+			iterable := strings.EqualFold(collectionBase(scope), "Iterable") && runtimeBatchableSameType(element, "SObject")
+			if alternate != nil || !runtimeBatchableSameType(itemType, "SObject") || !(single || iterable) {
+				return nil
+			}
+			alternate = &method
+			continue
 		}
 		if object, ok := vm.resolveObjectName(element); ok {
 			element = object
 		}
 		executes, elements = append(executes, method), append(elements, element)
+	}
+	if alternate != nil {
+		// A concrete List still wins for its own rows. Replace only the generic
+		// List in the same class, independent of declaration order.
+		paired := false
+		for i, method := range executes {
+			if strings.EqualFold(method.ClassName, alternate.ClassName) && runtimeBatchableSameType(elements[i], "SObject") {
+				executes[i], paired = *alternate, true
+			}
+		}
+		if !paired {
+			return nil
+		}
 	}
 	_, records := vm.resolveObjectName(itemType)
 	records = records || runtimeBatchableSameType(itemType, "SObject")
@@ -3976,6 +4178,13 @@ func (vm *VM) batchExecuteChoices(typeName, itemType string, chunks [][]Value) [
 		choice, ok := vm.batchExecuteChoice(executes, elements, itemType, object)
 		if !ok {
 			return nil
+		}
+		if choice.runs {
+			scope := vm.resolveTypeNameInClass(vm.methodTypeResolutionClass(&choice.method), choice.method.Params[1].Type)
+			element, list := collectionElementType(scope)
+			if runtimeBatchableSameType(scope, "SObject") || list && object == "SObject" && !runtimeBatchableSameType(element, "SObject") {
+				choice.scopeView = scope
+			}
 		}
 		choices = append(choices, choice)
 	}
@@ -4173,7 +4382,7 @@ func (vm *VM) asyncRecordIDExists(objectName, id string) bool {
 	return exists
 }
 func (vm *VM) recordAsyncJob(job AsyncJob, status, detail string) {
-	if vm.Org == nil || job.Kind == "FlowAsyncPath" || job.Kind == platformEventFlowJobKind {
+	if vm.Org == nil || job.Kind == "FlowAsyncPath" || job.Kind == platformEventFlowJobKind || job.Kind == publishCallbackJobKind {
 		return
 	}
 	if job.Kind == "Future" && vm.testContext != nil {

@@ -1,0 +1,26 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-26T20:21:58Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. Each saved test class ran twice per API per org.
+The capture driver verified class versions, deleted both orgs and verified deletion.
+org identifies the scratch org and run identifies the invocation within that org.
+Rows split the class result by method. A failed deployment has no method suffix.
+H records heap bytes in reading order. The final assertion reports the readings.
+passCheck is the positive control. The empty case measures the readings alone.
+H ends with whether stopTest threw. The second intermediate reading follows an empty slot.
+Classes ran as per-API copies with an underscore and two-digit API suffix in rename mode.
+
+one
+started: 2026-12-26T20:21:58Z
+finished: 2026-12-26T20:26:53Z
+sf: @salesforce/cli/2.162.7
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+
+two
+started: 2026-12-26T20:21:58Z
+finished: 2026-12-26T20:26:38Z
+sf: @salesforce/cli/2.162.7
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0

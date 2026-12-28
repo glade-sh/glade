@@ -33,9 +33,11 @@ func TestRESTQueryLocatorErrorsNativeConformance(t *testing.T) {
 	}
 }
 
+// The local URL batchSize option uses bounded replay slots. Standard pages
+// survive 33 completions (query_locator_pages/retention.tsv).
 func TestRESTEvictedCompletedQueryLocatorExpires(t *testing.T) {
 	handler := restLocatorTestServer(201)
-	query := "/services/data/v64.0/query" + restLocatorPagingQuery
+	query := "/services/data/v64.0/query" + restLocatorPagingQuery + "&batchSize=200"
 	expired := restLocatorPage(t, restLocatorRequest(handler, http.MethodGet, query, "200"), 201, 200, false)
 	restLocatorPage(t, restLocatorRequest(handler, http.MethodGet, expired, "200"), 201, 1, true)
 	restLocatorPage(t, restLocatorRequest(handler, http.MethodGet, expired, "200"), 201, 1, true)

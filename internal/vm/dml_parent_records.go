@@ -2,9 +2,12 @@ package vm
 
 import (
 	"fmt"
+	"maps"
+	"math/big"
 	"slices"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -20,14 +23,140 @@ func (vm *VM) savedParentIsIgnored(object, lookup string, parent Value) bool {
 	return parent.Kind == ValueObject && sObjectIDFromFields(parent.Fields) != "" && vm.lookupToOneObject(object, lookup)
 }
 
+// A parent record that a before trigger puts beside the lookup is ignored as
+// in the save itself.
+//
+// NATIVE internal/apextest/testdata/conformance/save_of_a_record_ring/org.tsv RingT.triggerNamesItself, triggerNamesEachOther
+func (vm *VM) withoutIgnoredParents(object string, item Value) Value {
+	var kept map[string]Value
+	for name, value := range item.Fields {
+		if value.Kind != ValueObject || isInternalSObjectField(name) || strings.EqualFold(value.Type, "Id") {
+			continue
+		}
+		if lookup, ok := vm.parentRelationshipField(object, name); ok && vm.savedParentIsIgnored(object, lookup, value) {
+			if kept == nil {
+				kept = maps.Clone(item.Fields)
+			}
+			delete(kept, name)
+		}
+	}
+	if kept != nil {
+		item.Fields = kept
+	}
+	return item
+}
+
+// An external reference cannot give a parent of its own beside other fields.
+//
+// NATIVE internal/apextest/testdata/conformance/save_of_a_record_ring/org.tsv RingT.insertOneNew, insertItself, RingItemT.itemsNewByRecord
+func (vm *VM) holdsFieldsAndParent(object string, record Value) bool {
+	fields, parents := false, false
+	for name, value := range record.Fields {
+		if value.Kind == ValueNull || isInternalSObjectField(name) || isDefaultedSObjectField(record, name) ||
+			isSObjectSystemField(name) && !isExplicitSObjectField(record, name) {
+			continue
+		}
+		if value.Kind == ValueObject && !strings.EqualFold(value.Type, "Id") {
+			if _, ok := vm.parentRelationshipMetadata(object, name); ok {
+				parents = true
+				continue
+			}
+		}
+		fields = true
+	}
+	return fields && parents
+}
+
 func (vm *VM) lookupToOneObject(object, lookup string) bool {
 	_, field, ok := vm.sObjectFieldDefinition(object, lookup)
 	return ok && !field.MasterDetail && len(field.ReferenceTo) == 1
 }
 
-// parentRecordInsertFailures lists the rows of a run that Salesforce refuses for
-// the parent record they were given, before the triggers of the run.
-func (vm *VM) parentRecordInsertFailures(records []storage.Record, targets []*Value, userMode bool) ([]dml.Result, error) {
+// Conversion, validation and same-batch resolution share one view of stored
+// parents. A nested save or retry starts with a fresh view.
+type parentLookup struct {
+	*VM
+	traceOnly bool
+	fields    map[parentColumn]parentIndex
+	reader    string // The user whose sharing limits this save, if any.
+	ambiguous bool   // A key of the save has several stored matches.
+}
+
+type parentColumn struct{ object, field string }
+
+type parentIndex struct {
+	token   storage.RecordsToken
+	buckets map[string][]storage.ID
+}
+
+// Equal values must land in the same bucket, including scaled decimals.
+// Check actual values below because an Id can also match a string.
+func parentBucket(field storage.Field, value storage.Value) string {
+	if value.Kind == storage.ValueDecimal {
+		if n, ok := new(big.Rat).SetString(value.Decimal); ok {
+			return n.RatString()
+		}
+	}
+	text := storageValueText(value)
+	if !field.CaseSensitive && (value.Kind == storage.ValueString || value.Kind == storage.ValueID) {
+		return loadedChildRelationshipParentFoldKey(text)
+	}
+	return text
+}
+
+func (p *parentLookup) storedMatches(object storage.ObjectState, name string, field storage.Field, key storage.Value) []storage.ID {
+	column := parentColumn{object.Definition.APIName, name}
+	// Triggers, earlier upsert groups and rollbacks can change the table.
+	token, tracked := object.RecordsToken()
+	if !tracked && object.Records != nil {
+		object.TrackRecords()
+		p.Org.Objects[column.object] = object
+		token, _ = object.RecordsToken()
+	}
+	index := p.fields[column]
+	buckets := index.buckets
+	if buckets == nil || token != index.token {
+		if p.fields == nil {
+			p.fields = make(map[parentColumn]parentIndex)
+		}
+		buckets = make(map[string][]storage.ID)
+		p.fields[column] = parentIndex{token, buckets}
+		if p.perfRecorder != nil {
+			p.perfRecorder.dml.parentTableScans.Add(1)
+		}
+		for id, record := range object.Records {
+			if p.perfRecorder != nil {
+				p.perfRecorder.dml.parentRecordVisits.Add(1)
+			}
+			if record.System.IsDeleted {
+				continue
+			}
+			if v, ok := record.GetField(name); ok && v.Kind != storage.ValueNull {
+				bucket := parentBucket(field, v)
+				buckets[bucket] = append(buckets[bucket], id)
+			}
+		}
+	}
+	var matches []storage.ID
+	for _, id := range buckets[parentBucket(field, key)] {
+		if candidate, ok := object.Records[id].GetField(name); ok && storageValuesEqualForVM(field, candidate, key) {
+			matches = append(matches, id)
+		}
+	}
+	return matches
+}
+
+// Check parents before running triggers, once per save group.
+func (vm *parentLookup) parentRecordFailures(op string, records []storage.Record, targets []*Value, allOrNone bool, options dml.Options) ([]dml.Result, error) {
+	// Before 50.0 only an insert asks for the parent.
+	if op != "insert" && !vm.newRefusals() {
+		return nil, nil
+	}
+	// NATIVE parent_key_access/org.tsv:26-33 sibling updates name stored rows.
+	pending := records
+	if op == "update" {
+		pending = nil
+	}
 	var failures []dml.Result
 	for i, record := range records {
 		if i >= len(targets) || targets[i] == nil {
@@ -41,15 +170,36 @@ func (vm *VM) parentRecordInsertFailures(records []storage.Record, targets []*Va
 		}
 		slices.Sort(names)
 		for _, name := range names {
-			message := vm.parentRecordInsertError(record.Object, name, *targets[i], userMode)
-			if message == "" {
+			var failure dml.Result
+			if op == "insert" {
+				if message := vm.parentRecordInsertError(record.Object, name, *targets[i], options.ApexUserMode); message != "" {
+					failure = dmlFailure("", message, "INVALID_FIELD", nil)
+				}
+			}
+			if failure.Error == "" {
 				var err error
-				if message, err = vm.missingExternalIDError(records, record, name, targets[i].Fields[name]); err != nil {
+				var earlierUpdates []*Value
+				if op == "update" && allOrNone && vm.dmlEntryKind == dmlEntryStatement {
+					earlierUpdates = targets[:i]
+				}
+				// An existing child in a partial upsert names a stored parent.
+				// NATIVE parent_key_more/org.tsv:94-101,202-209
+				candidates := pending
+				if op == "upsert" && !allOrNone && record.ID != "" {
+					candidates = nil
+				}
+				failure, err = vm.externalIDParentFailure(op, candidates, earlierUpdates, record, name, *targets[i], options)
+				if err != nil {
 					return nil, err
 				}
 			}
-			if message == "" {
+			if failure.Error == "" {
 				continue
+			}
+			// An exception identifies the existing child. A partial failure
+			// of its external reference returns no Id.
+			if allOrNone && op != "insert" {
+				failure.ID = record.ID
 			}
 			if failures == nil {
 				failures = make([]dml.Result, len(records))
@@ -57,7 +207,7 @@ func (vm *VM) parentRecordInsertFailures(records []storage.Record, targets []*Va
 					failures[j].Success = true
 				}
 			}
-			failures[i] = dmlFailure("", message, "INVALID_FIELD", nil)
+			failures[i] = failure
 			failures[i].RefusedByParent = true
 			break
 		}
@@ -65,28 +215,162 @@ func (vm *VM) parentRecordInsertFailures(records []storage.Record, targets []*Va
 	return failures, nil
 }
 
-// missingExternalIDError is the error of a row whose parent record names nobody:
-// neither a stored record nor a row of the same run. A row of an earlier run is
-// stored by then, unless it was refused.
-//
 // NATIVE internal/apextest/testdata/conformance/parents_and_totals_rows/org.tsv TprDuoT istest 50.0, 62.0, 67.0, 68.0
-func (vm *VM) missingExternalIDError(records []storage.Record, record storage.Record, name string, parent Value) (string, error) {
-	if _, open := vm.unresolvedDMLParentLookup(record, name, parent); !open {
-		return "", nil
+// NATIVE internal/apextest/testdata/conformance/parent_by_shared_external_id/org.tsv ParentMatch istest 50.0, 62.0, 67.0, 68.0
+func (vm *parentLookup) externalIDParentFailure(op string, records []storage.Record, earlierUpdates []*Value, record storage.Record, name string, target Value, options dml.Options) (dml.Result, error) {
+	parent := target.Fields[name]
+	lookup, ok := vm.parentRelationshipField(record.Object, name)
+	if !ok || recordHasExplicitNullAlias(record, lookup) {
+		return dml.Result{}, nil
 	}
-	key, value := vm.onlyExternalID(parent)
+	key, value := vm.onlyParentKey(parent, op == "insert" || op == "update")
 	if key == "" {
-		return "", nil
+		return dml.Result{}, nil
 	}
-	if i, id, err := vm.parentReference(records, parent); err != nil || i >= 0 || id != "" {
-		return "", err
+	if _, _, given := objectFieldValue(target, lookup); given {
+		return dml.Result{}, nil
 	}
 	state, _ := vm.objectState(parent.Type)
-	return fmt.Sprintf("Foreign key external ID: %s not found for field %s in entity %s", value.String(), key, state.Definition.APIName), nil
+	object := state.Definition.APIName
+	if options.ApexUserMode && vm.externalReferenceFieldDenied(object, key, "isAccessible", options.UserModePermissionSetID) {
+		message := fmt.Sprintf("Field name provided, %s, is not field for %s", key, object)
+		// NATIVE parent_key_access/org.tsv:6-13. Legacy statements throw.
+		if vm.dmlEntryKind == dmlEntryStatementUser && apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 58) {
+			return dml.Result{}, newExceptionError("System.SecurityException", message)
+		}
+		// A denied write of the same key precedes the failed lookup.
+		// NATIVE parent_key_access/org.tsv:28-29 siblingDefault
+		for i, row := range earlierUpdates {
+			if row == nil || !strings.EqualFold(row.Type, object) {
+				continue
+			}
+			_, written, present := objectFieldValue(*row, key)
+			if !present || !(isExplicitSObjectField(*row, key) || isUserSetSObjectFieldAlias(*row, key)) {
+				continue
+			}
+			field := state.Definition.Fields[key]
+			requested, err := storageValueFromVMForField(value, field)
+			actual, writeErr := storageValueFromVMForField(written, field)
+			if err == nil && writeErr == nil && storageValuesEqualForVM(field, actual, requested) && vm.externalReferenceFieldDenied(object, key, "isUpdateable", options.UserModePermissionSetID) {
+				return dml.Result{}, userModeFieldDMLException("update", object, *row, []string{key}, i)
+			}
+		}
+		return dmlFailure("", message, "INVALID_FIELD", nil), nil
+	}
+	// Conversion already filled the lookup for a single stored match.
+	if recordHasFieldAlias(record, lookup) {
+		return dml.Result{}, nil
+	}
+	i, id, duplicates, err := vm.parentReference(records, parent)
+	if err != nil || i >= 0 || id != "" {
+		return dml.Result{}, err
+	}
+	if len(duplicates) > 1 {
+		if duplicates = vm.readableParents(object, duplicates); len(duplicates) < 2 {
+			// settleHiddenParents has answered for this key. An update can have
+			// left the master out again.
+			return dml.Result{}, nil
+		}
+		if !state.Definition.Fields[key].ExternalID {
+			// No native result for an ambiguous standard key.
+			return dml.Result{}, nil
+		}
+		label := state.Definition.Fields[key].Label
+		if label == "" {
+			label = key
+		}
+		return dmlFailure("", duplicateExternalIDMessage(label, duplicates), "DUPLICATE_EXTERNAL_ID", []string{key}), nil
+	}
+	message := fmt.Sprintf("Foreign key external ID: %s not found for field %s in entity %s", value.String(), key, object)
+	if !state.Definition.Fields[key].ExternalID && vm.dmlEntryKind == dmlEntryStatementUser && apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 58) {
+		return dml.Result{}, newExceptionError("System.SecurityException", message)
+	}
+	return dmlFailure("", message, "INVALID_FIELD", nil), nil
+}
+
+// readableParents leaves out the records that sharing hides from the user.
+func (vm *parentLookup) readableParents(object string, ids []string) []string {
+	if vm.reader == "" {
+		return ids
+	}
+	return slices.DeleteFunc(slices.Clone(ids), func(id string) bool {
+		row, found := vm.sharingRecord(object, storage.ID(id))
+		if !found {
+			return false
+		}
+		read, _, known := vm.masterAccess(object, row, vm.reader, 0)
+		return known && !read
+	})
+}
+
+// settleHiddenParents chooses among the records of a shared key when the user
+// can read at most one of them. That one is the parent. If all are hidden, the
+// first of them goes through the same access check as a single match. No native
+// row has hidden matches: v0.5.4 took any one, and naming them would show their Ids.
+func (vm *parentLookup) settleHiddenParents(records []storage.Record, targets []*Value) error {
+	type sharedKey struct{ object, field, value string }
+	known := make(map[sharedKey]storage.ID) // Empty if the user can read several.
+	defer vm.beginRecordAccessPass()()
+	for i := range records {
+		if i >= len(targets) || targets[i] == nil {
+			continue
+		}
+		for name, parent := range targets[i].Fields {
+			lookup, ok := vm.unresolvedDMLParentLookup(records[i], name, parent)
+			if !ok {
+				continue
+			}
+			field, value := vm.onlyExternalID(parent)
+			if field == "" {
+				continue
+			}
+			key := sharedKey{strings.ToLower(parent.Type), field, value.String()}
+			id, seen := known[key]
+			if !seen {
+				_, _, ids, err := vm.parentReference(nil, parent)
+				if err != nil {
+					return err
+				}
+				if len(ids) > 1 {
+					state, _ := vm.objectState(parent.Type)
+					readable := vm.readableParents(state.Definition.APIName, ids)
+					switch len(readable) {
+					case 0:
+						id = storage.ID(slices.Min(ids))
+					case 1:
+						id = storage.ID(readable[0])
+					}
+				}
+				known[key] = id
+			}
+			if id == "" {
+				continue
+			}
+			if records[i].Fields == nil {
+				records[i].Fields = make(map[string]storage.Value)
+			}
+			records[i].Fields[lookup] = storage.IDValue(id)
+		}
+	}
+	return nil
+}
+
+func (vm *VM) externalReferenceFieldDenied(object, field, permission, scope string) bool {
+	return isCustomSchemaName(field) && (vm.adminFieldLacksEffectiveGrant(object, field, permission, scope, true) ||
+		!vm.currentUserFieldPermissionWithScope(object, field, permission, scope))
 }
 
 // onlyExternalID gives the external Id of a parent record that holds nothing else.
 func (vm *VM) onlyExternalID(parent Value) (string, Value) {
+	return vm.onlyParentKey(parent, false)
+}
+
+// NATIVE parent_key_more/org.tsv:34-37,86-93,102-109,142-145,194-201,210-217
+func standardParentKey(field storage.Field) bool {
+	return field.IDLookup && field.Type == storage.FieldString && !field.AutoNumber && !isCustomSchemaName(field.APIName) && !isNameFieldDescribe(field)
+}
+
+func (vm *VM) onlyParentKey(parent Value, standard bool) (string, Value) {
 	state, ok := vm.objectState(parent.Type)
 	if !ok || sObjectIDFromFields(parent.Fields) != "" {
 		return "", Null
@@ -95,7 +379,12 @@ func (vm *VM) onlyExternalID(parent Value) (string, Value) {
 		if value.Kind == ValueNull || isInternalSObjectField(given) {
 			continue
 		}
-		if name, ok := vm.resolveFieldName(state.Definition, given); ok && state.Definition.Fields[name].ExternalID && onlyFieldPopulated(parent, given) {
+		name, ok := vm.resolveFieldName(state.Definition, given)
+		if !ok {
+			continue
+		}
+		field := state.Definition.Fields[name]
+		if (field.ExternalID || standard && standardParentKey(field)) && onlyFieldPopulated(parent, given) {
 			return name, value
 		}
 	}
@@ -121,6 +410,10 @@ func (vm *VM) parentRecordInsertError(object, name string, target Value, userMod
 		}
 		if onlyFieldPopulated(parent, "Id") {
 			key = "Id"
+		}
+	case vm.holdsFieldsAndParent(parentName, parent):
+		if _, lookup, given := objectFieldValue(target, relation.Field); given && lookup.Kind != ValueNull {
+			return "" // No row asks for both.
 		}
 	case !hasSuffixFold(parentName, "__c"):
 		if key = vm.nonIndexedParentNameKey(state.Definition, parent); key == "" || !onlyFieldPopulated(parent, key) {

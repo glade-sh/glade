@@ -2,6 +2,7 @@ package dml
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"unicode/utf16"
@@ -29,27 +30,37 @@ type updateInput struct {
 	ordinaryUpdate           bool
 }
 
+// Prepare the target before classifying a missing Id. An invalid object
+// or field can fail before the identity check.
+func (e *Engine) prepareUpdateRecord(objectName string, definition *storage.ObjectDefinition, record *storage.Record) error {
+	if storage.IsCustomMetadataDefinition(*definition) {
+		return customMetadataReadOnlyError(objectName)
+	}
+	*definition = e.writeDefinition(objectName, *definition)
+	normalized, err := canonicalizeRecord(e.Org.Namespace, *definition, objectName, *record)
+	if err != nil {
+		return err
+	}
+	NormalizeTextWrites(*definition, e.Org.Namespace, &normalized, "")
+	normalizeNameFields(objectName, *definition, &normalized)
+	if normalized.ID == "" {
+		return errUpdateRequiresID
+	}
+	*record = normalized
+	return nil
+}
+
 func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (updateErr error) {
 	object, objectName, err := e.object(record.Object)
 	if err != nil {
 		return err
 	}
-	if storage.IsCustomMetadataDefinition(object.Definition) {
-		return customMetadataReadOnlyError(objectName)
-	}
 	_, suppliedAccountName := record.GetField("Name")
 	suppliedAccountName = suppliedAccountName || record.HasExplicitNull("Name")
 	liveDefinition := object.Definition
-	object.Definition = e.writeDefinition(objectName, liveDefinition)
 	nullsFromFields := explicitNullsFromFieldValues(record)
-	record, err = canonicalizeRecord(e.Org.Namespace, object.Definition, objectName, record)
-	if err != nil {
+	if err := e.prepareUpdateRecord(objectName, &object.Definition, &record); err != nil {
 		return err
-	}
-	NormalizeTextWrites(object.Definition, e.Org.Namespace, &record, "")
-	normalizeNameFields(objectName, object.Definition, &record)
-	if record.ID == "" {
-		return errUpdateRequiresID
 	}
 	var direct storage.Value
 	var setDirect bool
@@ -80,10 +91,19 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 		return fmt.Errorf("dml: record %s does not exist", record.ID)
 	}
 	if existing.System.IsDeleted && !e.Options.AllowUpdateDeleted {
-		return dmlErrorf("ENTITY_IS_DELETED", nil, "entity is deleted")
+		return dmlError{code: "ENTITY_IS_DELETED", message: "entity is deleted", rowDeleted: true}
 	}
 	if err := e.validateApexRecordTypeUpdate(object.Definition, record, existing); err != nil {
 		return err
+	}
+	// Before triggers see false, but neither update nor upsert deactivates a partner.
+	// NATIVE partner_trigger_input/org.tsv:2-5 and partner_upserts/org.tsv:6-9.
+	if objectName == "Account" && e.Options.ApexKeepsPartnerActivation {
+		if flag := record.Fields["IsPartner"]; flag.Kind == storage.ValueBoolean && !flag.Boolean && e.Org.HasFeature("Communities") {
+			if active, _ := existing.GetField("IsPartner"); active.Boolean {
+				delete(record.Fields, "IsPartner")
+			}
+		}
 	}
 	if strings.EqualFold(objectName, "Account") && suppliedAccountName {
 		if person, ok := existing.GetField("IsPersonAccount"); ok && person.Kind == storage.ValueBoolean && person.Boolean {
@@ -167,6 +187,9 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 	if err := validateOrderAndSellerClear(object.Definition, record, existing, finalRecord); err != nil {
 		return err
 	}
+	if err := e.validateSelfReference(object.Definition, record, existing); err != nil {
+		return err
+	}
 	if err := e.validateRelatedRecordsUpdate(record, existing, finalRecord); err != nil {
 		return err
 	}
@@ -223,12 +246,15 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 	}
 	_, hasPrivateShares := privateOwnerShareObject(e.Org, object.Definition)
 	needsRollback := hasPrivateShares || !e.DeferAutomation && hasObjectAutomation(object.Definition)
-	var rollback rollbackPoint
+	var rollback *SaveAttempt
 	if e.PendingContactRelations == nil && (relationChanges.Former.Operation != "" || relationChanges.Primary.Operation != "") {
 		finish := e.beginDMLTransaction(needsRollback || !storage.StandardObjectPrepared(e.Org, accountContactRelation), true)
 		defer func() { updateErr = finish(updateErr) }()
 	} else {
 		rollback = e.beginRollbackPoint(needsRollback)
+		if rollback != nil {
+			defer rollback.Keep()
+		}
 	}
 	object.Definition = liveDefinition
 	if _, cloned := storage.EnsureMutableObjectRecords(e.Org, objectName); cloned {
@@ -549,7 +575,7 @@ func (e *Engine) deleteRecord(objectName string, id storage.ID, seen map[string]
 	if err := e.validateDeleteTarget(objectName, id, storedID, seen, ctx, cascadeParent); err != nil {
 		return err
 	}
-	if hasActiveBeforeDeleteFlow(object.Definition) {
+	if hasActiveBeforeDeleteFlow(object.Definition) && (ctx == nil || !ctx.flowDone[storedID]) {
 		if err := e.applyBeforeDeleteFlowsWithReferences(objectName, stored, ctx); err != nil {
 			return err
 		}
@@ -640,7 +666,7 @@ func (e *Engine) validateDeleteTarget(objectName string, id, storedID storage.ID
 	return e.validateDeleteReferences(objectName, id, seen, ctx, cascadeParent)
 }
 
-func (e *Engine) upsertByExternalID(record storage.Record, externalIDField string, statementStamp *string, singleRecord bool, pricebookConflicts map[storage.ID]struct{}) (storage.ID, bool, error) {
+func (e *Engine) upsertByExternalID(record storage.Record, externalIDField string, statementStamp *string, singleRecord bool, pricebookConflicts map[storage.ID]struct{}, check WriteAccess, key KeyAccess) (storage.ID, bool, error) {
 	object, objectName, err := e.object(record.Object)
 	if err != nil {
 		return "", false, err
@@ -655,8 +681,14 @@ func (e *Engine) upsertByExternalID(record storage.Record, externalIDField strin
 	if isExplicitIDUpsertField(object.Definition, e.Org.Namespace, externalIDField) {
 		record = recordWithExplicitIDField(object.Definition, e.Org.Namespace, record)
 		if record.ID == "" {
+			if err := check.denial("insert", record); err != nil {
+				return "", true, err
+			}
 			id, err := e.insertUpsertID(record, statementStamp, false, pricebookConflicts)
 			return id, true, err
+		}
+		if err := check.denial("update", withSubmittedOwner(record)); err != nil {
+			return "", false, err
 		}
 		if err := e.validateUpsertIDReference(record); err != nil {
 			return "", false, err
@@ -671,6 +703,9 @@ func (e *Engine) upsertByExternalID(record storage.Record, externalIDField strin
 		return "", false, err
 	}
 	if !ok {
+		if err := check.denial("insert", record); err != nil {
+			return "", true, err
+		}
 		id, err := e.insertUpsertID(record, statementStamp, false, pricebookConflicts)
 		return id, true, err
 	}
@@ -681,10 +716,18 @@ func (e *Engine) upsertByExternalID(record storage.Record, externalIDField strin
 	if !e.Options.UpsertRowsAreNew {
 		matches = matchingExternalIDRecords(object, field, value)
 	}
+	if key != nil {
+		if failure := key(objectName, field, matches); failure != nil {
+			return "", false, dmlError{code: failure.StatusCode, message: failure.Message, fields: failure.Fields}
+		}
+	}
 	if len(matches) > 1 {
 		return "", false, dmlErrorf("DUPLICATE_EXTERNAL_ID", []string{field}, "dml: external id %s.%s matched multiple records", objectName, field)
 	}
 	if len(matches) == 0 {
+		if err := check.denial("insert", record); err != nil {
+			return "", true, err
+		}
 		// The native rows cover a single record. Preserve the existing behavior
 		// for multi-record custom-key upserts until their semantics are captured.
 		if !singleRecord {
@@ -695,10 +738,27 @@ func (e *Engine) upsertByExternalID(record storage.Record, externalIDField strin
 		return id, true, err
 	}
 	record.ID = matches[0]
+	if err := check.denial("update", withSubmittedOwner(record)); err != nil {
+		return "", false, err
+	}
 	if err := e.updateOne(record); err != nil {
 		return "", false, err
 	}
 	return record.ID, false, nil
+}
+
+// withSubmittedOwner gives the access check the OwnerId the caller sent.
+// Canonicalizing moved it into the system fields, where no check looks.
+func withSubmittedOwner(record storage.Record) storage.Record {
+	if record.System.OwnerID == "" {
+		return record
+	}
+	record.Fields = maps.Clone(record.Fields)
+	if record.Fields == nil {
+		record.Fields = make(map[string]storage.Value, 1)
+	}
+	record.Fields["OwnerId"] = storage.IDValue(record.System.OwnerID)
+	return record
 }
 
 // IsUnmatchedExternalID reports whether a valid incoming key matches no live

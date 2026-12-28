@@ -1,0 +1,33 @@
+id	api	route	source
+direct	50.0	anonymous	direct.apex
+identity	50.0	istest	ScopeTest
+queue	50.0	istest	ScopeTest
+retain	50.0	istest	ScopeTest
+writes	50.0	istest	ScopeTest
+Actual50	50.0	tooling	trigger Actual50 on Lead (before insert) {\nstatic class Faux {}\n}
+Comment50	50.0	tooling	trigger Comment50 on Lead (before insert) {\n/* static class Faux {} */ String s = 'class Fake {}'; class RealBox {}\n}
+Quoted50	50.0	tooling	trigger Quoted50 on Lead (before insert) {\nString s = '''\n'; static class Faux {} '\n''';\n}
+direct	62.0	anonymous	direct.apex
+identity	62.0	istest	ScopeTest
+queue	62.0	istest	ScopeTest
+retain	62.0	istest	ScopeTest
+writes	62.0	istest	ScopeTest
+Actual62	62.0	tooling	trigger Actual62 on Lead (before insert) {\nstatic class Faux {}\n}
+Comment62	62.0	tooling	trigger Comment62 on Lead (before insert) {\n/* static class Faux {} */ String s = 'class Fake {}'; class RealBox {}\n}
+Quoted62	62.0	tooling	trigger Quoted62 on Lead (before insert) {\nString s = '''\n'; static class Faux {} '\n''';\n}
+direct	67.0	anonymous	direct.apex
+identity	67.0	istest	ScopeTest
+queue	67.0	istest	ScopeTest
+retain	67.0	istest	ScopeTest
+writes	67.0	istest	ScopeTest
+Actual67	67.0	tooling	trigger Actual67 on Lead (before insert) {\nstatic class Faux {}\n}
+Comment67	67.0	tooling	trigger Comment67 on Lead (before insert) {\n/* static class Faux {} */ String s = 'class Fake {}'; class RealBox {}\n}
+Quoted67	67.0	tooling	trigger Quoted67 on Lead (before insert) {\nString s = '''\n'; static class Faux {} '\n''';\n}
+direct	68.0	anonymous	direct.apex
+identity	68.0	istest	ScopeTest
+queue	68.0	istest	ScopeTest
+retain	68.0	istest	ScopeTest
+writes	68.0	istest	ScopeTest
+Actual68	68.0	tooling	trigger Actual68 on Lead (before insert) {\nstatic class Faux {}\n}
+Comment68	68.0	tooling	trigger Comment68 on Lead (before insert) {\n/* static class Faux {} */ String s = 'class Fake {}'; class RealBox {}\n}
+Quoted68	68.0	tooling	trigger Quoted68 on Lead (before insert) {\nString s = '''\n'; static class Faux {} '\n''';\n}

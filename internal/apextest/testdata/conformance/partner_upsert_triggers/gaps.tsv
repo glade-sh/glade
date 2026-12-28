@@ -1,0 +1,5 @@
+id	api	glade
+MatchedFlags.byId	67.0 68.0	Fail System.AssertException: Assertion Failed: Changed|true|false
+MatchedFlags.byKey	50.0 62.0	Fail System.AssertException: Assertion Failed: true|true|false|Changed|true|false
+MatchedFlags.byKey	67.0 68.0	Fail System.SObjectException: Field Account.MatchKey__c is inaccessible in this context
+MatchedFlags.dynamicWrite	50.0 62.0 67.0 68.0	Fail System.AssertException: Assertion Failed: ok|ok|ok

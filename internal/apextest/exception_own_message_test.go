@@ -11,5 +11,7 @@ import (
 //
 // NATIVE final and other members named message of an exception testdata/conformance/exception-own-message/org.tsv
 func TestExceptionOwnMessageFinalFieldNativeConformance(t *testing.T) {
-	runIncrementNativeRows(t, filepath.Join("testdata", "conformance", "exception-own-message"))
+	inBothTiers(t, func(t *testing.T) {
+		runIncrementNativeRows(t, filepath.Join("testdata", "conformance", "exception-own-message"))
+	})
 }

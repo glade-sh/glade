@@ -154,3 +154,56 @@ func TestIsolationJournalRollbackPastNewerMark(t *testing.T) {
 		t.Fatalf("records = %v, error %v", org.Objects["Account"].Records, err)
 	}
 }
+
+func TestSubscriberRollbackKeepsValueAndNullTogether(t *testing.T) {
+	org := NewOrgState()
+	EnsureStandardObject(&org, "Account")
+	id := ID("001000000000001")
+	base := Record{ID: id, Object: "Account", Fields: map[string]Value{
+		"Name": StringValue("original"), "Phone": StringValue("old"),
+	}, ExplicitNulls: map[string]bool{"Description": true, "Website": true}}
+	published := Record{ID: id, Object: "Account", Fields: map[string]Value{
+		"Name": StringValue("published"), "Phone": StringValue("published"),
+		"Description": StringValue("published"), "Website": StringValue("published"),
+	}}
+	retained := published.Clone()
+	retained.Fields["Description"] = StringValue("subscriber")
+	delete(retained.Fields, "Phone")
+	retained.ExplicitNulls = map[string]bool{"Phone": true}
+
+	saved := org.CloneCopyOnWrite()
+	EnsureMutableObjectRecords(&saved, base.Object)
+	table := saved.Objects[base.Object]
+	table.PutRecord(id, base)
+	saved.Objects[base.Object] = table
+	parent := NewIsolationJournal(&org)
+	mark := parent.Mark()
+	parent.RecordUpdate(base.Object, id, base)
+	child, finish := parent.BeginIndependent()
+	child.RecordUpdate(base.Object, id, published)
+	table = org.Objects[base.Object]
+	table.PutRecord(id, retained)
+	org.Objects[base.Object] = table
+	next := saved.CloneCopyOnWrite()
+	child.ApplyIndependent(&next)
+	if !sqliteRecordEqual(saved.Objects[base.Object].Records[id], base) {
+		t.Error("staging the subscriber changed the saved record")
+	}
+	finish()
+	if err := parent.Rollback(mark); err != nil {
+		t.Fatal(err)
+	}
+	got := org.Objects[base.Object].Records[id]
+	if !sqliteRecordEqual(next.Objects[base.Object].Records[id], got) {
+		t.Error("independent save differs from publisher rollback")
+	}
+	if got.Fields["Description"].String != "subscriber" || got.ExplicitNulls["Description"] {
+		t.Error("subscriber value hidden by original null")
+	}
+	if _, exists := got.Fields["Phone"]; exists || !got.ExplicitNulls["Phone"] {
+		t.Error("subscriber null lost")
+	}
+	if _, exists := got.Fields["Website"]; exists || !got.ExplicitNulls["Website"] || got.Fields["Name"].String != "original" {
+		t.Error("publisher-only changes survived")
+	}
+}

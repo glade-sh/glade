@@ -1,0 +1,8 @@
+Captured 2026-12-27 UTC with capture-v7 and Salesforce CLI 2.162.7.
+Two fresh scratch orgs ran the same five saved classes at 50.0, 62.0, 67.0 and 68.0.
+Both runs started at 03:32:00 UTC and ended at 03:39:03 and 03:39:01 UTC.
+All 20 rows matched byte for byte. Both orgs were deleted and verified gone.
+
+The project supplied Note__c and no package. The driver deployed the original
+classes at each API and recorded the first deployment error or class deployed.
+Each saved JSON file contains the submitted class. No Apex ran after deployment.

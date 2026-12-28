@@ -44,6 +44,10 @@ func flowObserverPayload(exception, message, marker string) map[string]any {
 }
 
 func TestFlowObserverNativeConformance(t *testing.T) {
+	inBothTiers(t, checkFlowObserverNativeConformance)
+}
+
+func checkFlowObserverNativeConformance(t *testing.T) {
 	rows := readReleaseGateTSV(t, filepath.Join(flowObserverFixture, "org.tsv"), flowObserverHeader)
 	cases := readReleaseGateTSV(t, filepath.Join(flowObserverFixture, "cases.tsv"), "cluster,probe,api,entry")
 	for _, api := range []string{"67.0", "68.0"} {

@@ -5136,11 +5136,11 @@ func TestRestoreRollbackPointReturnsIsolationJournalRollbackError(t *testing.T) 
 	engine := NewEngine(&org)
 	journal := storage.NewIsolationJournal(&org)
 	engine.IsolationJournal = journal
-	mark := journal.Mark()
+	point := engine.beginRollbackPoint(true)
 	journal.RecordUpdate("Account", "001000000000001", storage.Record{ID: "001000000000001", Object: "Account"})
 	delete(org.Objects, "Account")
 
-	err := engine.restoreRollbackPoint(rollbackPoint{enabled: true, journal: true, mark: mark})
+	err := engine.restoreRollbackPoint(point)
 
 	if err == nil || !strings.Contains(err.Error(), "isolation journal rollback missing object Account") {
 		t.Fatalf("rollback error = %v", err)

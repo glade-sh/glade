@@ -11,14 +11,30 @@ import (
 
 // Top-level local action shapes share the Flow interpreter for scalar record and primitive
 // variables, assignments, decisions, lookups, subflows, updates and supported creates.
-// Output-only text collections use the same primitive Flow frame; other
-// collections, fault connectors and other steps retain an explicit boundary.
+// Record collections use the same save elements as individual records.
 func invocableFlowActionSupported(rule storage.FlowRule) bool {
-	if !strings.EqualFold(rule.ProcessType, "AutoLaunchedFlow") || len(rule.Variables) == 0 || len(rule.Steps) == 0 {
+	if !strings.EqualFold(rule.ProcessType, "AutoLaunchedFlow") || len(rule.Steps) == 0 {
 		return false
 	}
+	return invocableFlowActionBodySupported(rule)
+}
+
+func invocableFlowActionStepsSupported(steps []storage.FlowStep) bool {
+	return invocableFlowActionStepsSupportedWithTargets(steps, nil)
+}
+
+func invocableFlowActionStepsSupportedWithTargets(steps []storage.FlowStep, targets map[string][]storage.FlowStep) bool {
+	return invocableFlowActionBodySupported(storage.FlowRule{Steps: steps, StepTargets: targets})
+}
+
+func invocableFlowActionBodySupported(rule storage.FlowRule) bool {
+	var recordCollection, recordInput bool
 	for _, variable := range rule.Variables {
 		if variable.IsCollection {
+			if strings.EqualFold(variable.DataType, "SObject") && strings.TrimSpace(variable.ObjectType) != "" {
+				recordCollection = true
+				continue
+			}
 			if !variable.IsInput && variable.IsOutput && strings.EqualFold(variable.DataType, "String") {
 				continue
 			}
@@ -38,26 +54,25 @@ func invocableFlowActionSupported(rule storage.FlowRule) bool {
 		}
 	}
 
-	return invocableFlowActionStepsSupportedWithTargets(rule.Steps, rule.StepTargets)
-}
-
-func invocableFlowActionStepsSupported(steps []storage.FlowStep) bool {
-	return invocableFlowActionStepsSupportedWithTargets(steps, nil)
-}
-
-func invocableFlowActionStepsSupportedWithTargets(steps []storage.FlowStep, targets map[string][]storage.FlowStep) bool {
 	state := make(map[string]uint8)
 	activeVisitKeys := make(map[string]string)
 	var walk func([]storage.FlowStep) bool
 	walk = func(steps []storage.FlowStep) bool {
 		for _, step := range steps {
 			if len(step.FaultBranch) != 0 || step.FaultTarget != "" {
-				return false
+				switch step.Kind {
+				case "recordCreate", "recordUpdate", "recordDelete":
+					if !walk(step.FaultBranch) {
+						return false
+					}
+				default:
+					return false
+				}
 			}
 			switch step.Kind {
 			case "reference":
 				key := strings.ToLower(strings.TrimSpace(step.Target))
-				target, found := targets[key]
+				target, found := rule.StepTargets[key]
 				if !found {
 					return false
 				}
@@ -94,18 +109,27 @@ func invocableFlowActionStepsSupportedWithTargets(steps []storage.FlowStep, targ
 				}
 			case "recordLookup":
 				lookup := step.RecordLookup
-				automatic := lookup.GetFirstRecordOnly && lookup.StoreOutputAutomatically
+				automatic := lookup.StoreOutputAutomatically
+				if automatic && !lookup.GetFirstRecordOnly {
+					recordCollection = true
+				}
 				explicit := len(lookup.OutputAssignments) > 0 && !lookup.StoreOutputAutomatically && strings.TrimSpace(lookup.OutputReference) == ""
 				if !automatic && !explicit {
 					return false
 				}
 			case "recordCreate":
 				create := step.RecordCreate
+				recordInput = recordInput || create.InputReference != ""
 				scalarObject := strings.EqualFold(create.ObjectName, "Account") || strings.EqualFold(create.ObjectName, "Task") || hasSuffixFold(create.ObjectName, "__c")
-				if !scalarObject || create.InputReference != "" {
+				if !scalarObject && create.InputReference == "" {
 					return false
 				}
-			case "recordUpdate", "subflow":
+			case "recordUpdate":
+				recordInput = recordInput || step.RecordUpdate.InputReference != ""
+			case "recordDelete":
+				recordInput = recordInput || step.RecordDelete.InputReference != ""
+			case "subflow":
+				recordInput = recordInput || len(step.Subflow.InputAssignments) != 0
 			case "action":
 				if !strings.EqualFold(step.Action.ActionType, "apex") || strings.TrimSpace(step.Action.ClassName) == "" {
 					return false
@@ -116,7 +140,9 @@ func invocableFlowActionStepsSupportedWithTargets(steps []storage.FlowStep, targ
 		}
 		return true
 	}
-	return walk(steps)
+	// Collection inputs and automatic multi-row lookups extend the save
+	// routes only. An unused connector cannot admit a read-only action.
+	return walk(rule.Steps) && (!recordCollection || recordInput)
 }
 
 // Top-level action admission is separate from child interpretation. Children
@@ -255,7 +281,15 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 				continue
 			}
 			value := invocation.Coll.GetMap()[encoded]
-			if strings.EqualFold(variable.DataType, "Boolean") {
+			if variable.IsCollection && strings.EqualFold(variable.DataType, "SObject") {
+				declared = value.Kind == ValueNull || value.Kind == ValueList
+				for _, item := range value.Coll.GetList() {
+					if item.Kind != ValueObject || !strings.EqualFold(item.Type, variable.ObjectType) {
+						declared = false
+						break
+					}
+				}
+			} else if strings.EqualFold(variable.DataType, "Boolean") {
 				declared = value.Kind == ValueBool
 			} else if strings.EqualFold(variable.DataType, "Number") {
 				declared = value.Kind == ValueInt || value.Kind == ValueDecimal
@@ -296,15 +330,14 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 			delete(input.Scalars, variable.Name)
 		}
 	}
+	// The action owns its saves, including those made by child interviews.
+	// NATIVE flow_save_boundaries/org.tsv:58-61.
+	point := vm.beginDMLRollbackPoint(true, false)
+	defer vm.finishDMLRollbackPoint(point)
 	engine := vm.newDMLEngine(executionResult)
 	engine.InvocableFlow = true
 	engine.RESTFlowAction = interviewGUID != ""
-	engine.InvocableFlowRecordCreator = func(record storage.Record) (dml.Result, error) {
-		return vm.insertInvocableFlowRecord(record, executionResult)
-	}
-	engine.InvocableFlowRecordUpdater = func(record storage.Record) (dml.Result, error) {
-		return vm.mutateInvocableFlowRecord("update", record, executionResult)
-	}
+	before := vm.limits
 	output, err := engine.RunAutolaunchedFlowWithOutput(rule, input)
 	outputs := typedMap("Map<String,Object>")
 	set := func(name string, value Value) {
@@ -323,6 +356,13 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 	if err != nil {
 		set("Flow__InterviewStatus", String("Error"))
 		if fault, ok := engine.InvocableFlowActionError(err); ok {
+			if dml.FlowSaveRefused(err) {
+				if rollbackErr := vm.restoreDMLRollbackPoint(point); rollbackErr != nil {
+					return Null, false, rollbackErr
+				}
+				vm.limits.DMLStatements = before.DMLStatements
+				vm.limits.DMLRows = before.DMLRows
+			}
 			// Native Flow integer-input failures change their action error code
 			// only when both the Flow source and request APIs are 68 or newer.
 			if _, inputFailure := dml.FlowActionInputFailureResult(err); inputFailure && vm.Org != nil {
@@ -344,7 +384,9 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 		}
 		key := strings.ToLower(strings.TrimSpace(variable.Name))
 		value := Null
-		if record, ok := output.Records[key]; ok {
+		if records, ok := output.Collections[key]; ok {
+			value = vm.flowActionRecordCollection(records)
+		} else if record, ok := output.Records[key]; ok {
 			value = vmValueFromRecord(record)
 			// Preserve explicit nulls for caller DML write-back, without making
 			// the caller's original input object an alias of the Flow output.
@@ -378,21 +420,6 @@ func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation V
 	return outputs, true, nil
 }
 
-func (vm *VM) insertInvocableFlowRecord(record storage.Record, executionResult *Result) (dml.Result, error) {
-	return vm.mutateInvocableFlowRecord("insert", record, executionResult)
-}
-
-// insertRecordFlowRecord saves a record-triggered Flow's Create Records
-// through Apex DML, so the record's insert triggers run. Like the engine's own
-// Flow insert, it enforces the duplicate rules.
-func (vm *VM) insertRecordFlowRecord(record storage.Record, executionResult *Result) (dml.Result, error) {
-	return vm.mutateFlowRecord("insert", record, false, dml.Options{EnforceDuplicateRules: true}, executionResult)
-}
-
-func (vm *VM) mutateInvocableFlowRecord(operation string, record storage.Record, executionResult *Result) (dml.Result, error) {
-	return vm.mutateFlowRecord(operation, record, true, dml.Options{}, executionResult)
-}
-
 // flowRecordDMLValue is the SObject a Flow record write saves through Apex
 // DML, with its assigned fields and explicit nulls marked as written.
 func flowRecordDMLValue(record storage.Record) Value {
@@ -406,18 +433,6 @@ func flowRecordDMLValue(record storage.Record) Value {
 		}
 	}
 	return value
-}
-
-func (vm *VM) mutateFlowRecord(operation string, record storage.Record, allOrNone bool, options dml.Options, executionResult *Result) (dml.Result, error) {
-	value := flowRecordDMLValue(record)
-	results, err := vm.applyDML(operation, value, allOrNone, "", options, executionResult)
-	if err != nil {
-		return dml.Result{}, err
-	}
-	if len(results) != 1 {
-		return dml.Result{}, fmt.Errorf("Flow %s %s returned %d results", record.Object, operation, len(results))
-	}
-	return results[0], nil
 }
 
 // A scalar Account input is a Flow value, even when its source is a read-only

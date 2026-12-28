@@ -1,0 +1,31 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T13:15:52Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components. Record IDs and error references are redacted.
+
+one
+started: 2026-12-26T13:15:52Z
+finished: 2026-12-26T13:17:52Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: b4f3726c3edba15b
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+two
+started: 2026-12-26T13:15:52Z
+finished: 2026-12-26T13:19:16Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: b4f3726c3edba15b
+mode: live
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+
+Counters in order: DML statements/rows, SOQL queries/rows, email, queueable, future, SOSL, callouts. Each changed Notice with Signal true qualifies for one active owner workflow alert. Source rows use a single after-update refusal. Parent variant updates through a count. Nested variant updates via Account. Prior mail uses a single message to the test user, no activity. Test transactions only. Tasks and EmailMessage are counted separately.
+ObserveFields assigned to the running user for custom fields. Summaries and formulas read only.

@@ -1,0 +1,3 @@
+api	run	method	glade
+50.0,62.0,67.0,68.0	one,two	plus	Assertion Failed: contact=true|empty=true|account=false|same=false|other=false|customer=true|partner=false
+50.0,62.0,67.0,68.0	one,two	partner	Assertion Failed: contact=true|empty=true|account=false|same=false|other=false|customer=false|partner=false

@@ -1,0 +1,4 @@
+Captured 2026-12-23 UTC on a disposable Developer scratch org, deleted after the run.
+Source APIs 50.0, 62.0, 67.0 and 68.0. Each saved class was deployed at its own API.
+The anonymous cases ran at the same APIs. Each control reports a value by assertion.
+The table keeps the compile result and outcome. cases.json maps each id to file and source.

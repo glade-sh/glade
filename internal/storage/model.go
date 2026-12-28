@@ -166,7 +166,19 @@ func (h *SummaryHold) Drop(key string) {
 // orgQueryContext lives on the query's value copy. Embedding it privately
 // keeps request data out of Gob's OrgState descriptor as well as JSON.
 type orgQueryContext struct {
-	RESTQueryVersion        string
+	// A reverse edge is not a loaded table.
+	ReadChildRelations map[string]map[string][]Relationship
+	ParentAccess       interface {
+		ReadField(string, string) bool
+		LookupParent(string, ObjectState, ID) (Record, bool)
+	}
+	// DisplayUser holds the time zone and locale of a read projection, whose
+	// own User rows are only those its reader selected.
+	DisplayUser      *Record
+	RESTQueryVersion string
+	// EarlierChildNames keeps the child relationship names that Glade 0.5.4
+	// built, for code saved before API 50.
+	EarlierChildNames       bool
 	ToolingQueryVersion     string
 	formulaUserID           ID
 	formulaPermissionFields map[string]Value
@@ -178,6 +190,11 @@ type orgQueryContext struct {
 }
 
 type OrgState struct {
+	// Source projects can store their own objects without the prefix.
+	sourceNamespaces []string
+	localJobs        map[ID]LocalJob
+	localClaim       *localJobLease
+	localJobClock    func() time.Time
 	// The Tooling request version belongs to the running named test.
 	testToolingAPIVersion string
 	// TestProjectHasNoPackages records a loaded test project's empty dependency
@@ -238,6 +255,7 @@ type OrgState struct {
 	SystemTimestampSequence int64  `json:"-"`
 	RuntimeSchemaStamp      string `json:"-"`
 
+	fixedSchema                     bool // a read projection cannot install standard objects or fields
 	objectNameCache                 *sync.Map
 	spreadLookupWriteLocked         bool // only on the local value installing schema during a name lookup
 	keyPrefixesValidated            bool
@@ -461,22 +479,24 @@ type MetadataRegistry struct {
 	// standard object lacks is then accepted only for a namespace listed in
 	// SourcelessPackageNamespaces (installed, source absent). When unset the
 	// project declared nothing and every ns__X__c name stays accepted.
-	PackageFieldsNarrow         bool                       `json:"packageFieldsNarrow,omitempty"`
-	SourcelessPackageNamespaces []string                   `json:"sourcelessPackageNamespaces,omitempty"`
-	Tabs                        []TabMetadata              `json:"tabs,omitempty"`
-	Applications                []ApplicationMetadata      `json:"applications,omitempty"`
-	DataCategoryGroups          []DataCategoryGroup        `json:"dataCategoryGroups,omitempty"`
-	QuickActions                []QuickActionMetadata      `json:"quickActions,omitempty"`
-	FieldSets                   []FieldSetMetadata         `json:"fieldSets,omitempty"`
-	StaticResources             []StaticResourceMetadata   `json:"staticResources,omitempty"`
-	ContentAssets               []ContentAssetMetadata     `json:"contentAssets,omitempty"`
-	Endpoints                   []EndpointMetadata         `json:"endpoints,omitempty"`
-	EmailTemplates              []EmailTemplateMetadata    `json:"emailTemplates,omitempty"`
-	MessageChannels             []MessageChannelMetadata   `json:"messageChannels,omitempty"`
-	FeatureParameters           []FeatureParameterMetadata `json:"featureParameters,omitempty"`
-	Layouts                     []LayoutMetadata           `json:"layouts,omitempty"`
-	ProjectReports              []ProjectReportMetadata    `json:"projectReports,omitempty"`
-	ReportFolderShares          []ProjectReportFolderShare `json:"reportFolderShares,omitempty"`
+	PackageFieldsNarrow         bool     `json:"packageFieldsNarrow,omitempty"`
+	SourcelessPackageNamespaces []string `json:"sourcelessPackageNamespaces,omitempty"`
+	// DeclaredPackages lists every package namespace the project declares.
+	DeclaredPackages   []string                   `json:"declaredPackages,omitempty"`
+	Tabs               []TabMetadata              `json:"tabs,omitempty"`
+	Applications       []ApplicationMetadata      `json:"applications,omitempty"`
+	DataCategoryGroups []DataCategoryGroup        `json:"dataCategoryGroups,omitempty"`
+	QuickActions       []QuickActionMetadata      `json:"quickActions,omitempty"`
+	FieldSets          []FieldSetMetadata         `json:"fieldSets,omitempty"`
+	StaticResources    []StaticResourceMetadata   `json:"staticResources,omitempty"`
+	ContentAssets      []ContentAssetMetadata     `json:"contentAssets,omitempty"`
+	Endpoints          []EndpointMetadata         `json:"endpoints,omitempty"`
+	EmailTemplates     []EmailTemplateMetadata    `json:"emailTemplates,omitempty"`
+	MessageChannels    []MessageChannelMetadata   `json:"messageChannels,omitempty"`
+	FeatureParameters  []FeatureParameterMetadata `json:"featureParameters,omitempty"`
+	Layouts            []LayoutMetadata           `json:"layouts,omitempty"`
+	ProjectReports     []ProjectReportMetadata    `json:"projectReports,omitempty"`
+	ReportFolderShares []ProjectReportFolderShare `json:"reportFolderShares,omitempty"`
 	// KeepManualSharesOnTransfer is the project SharingSettings
 	// enableKeepManualSharesOnTransfer value (apextest api68_native
 	// sharing-off and sharing-on).
@@ -493,6 +513,7 @@ type MetadataRegistry struct {
 
 // SharingRuleTarget is whom a sharing rule of Object shares with: the element
 // in its sharedTo (group, role, allCustomerPortalUsers, ...) and its value.
+// A child grant from an Account rule uses the field path, e.g. Case.AccountId.
 type SharingRuleTarget struct {
 	Object string `json:"object"`
 	Owner  bool   `json:"owner,omitempty"` // an owner rule
@@ -1827,6 +1848,18 @@ func (r Record) GetField(name string) (Value, bool) {
 	return Value{}, false
 }
 
+// LegacyPackageField reads a missing qualified column from an older row.
+// A declared local column owns its short key.
+func (r Record) LegacyPackageField(definition ObjectDefinition, name string) (Value, bool) {
+	local := StripAnyNamespaceToken(name)
+	if local != name && !r.HasExplicitNull(name) {
+		if value, ok := r.GetField(local); ok && HasExactFieldName(definition, name) && !HasExactFieldName(definition, local) {
+			return value, true
+		}
+	}
+	return Value{}, false
+}
+
 func (r Record) HasExplicitNull(name string) bool {
 	if r.ExplicitNulls == nil {
 		return false
@@ -1850,6 +1883,13 @@ func IsManualShare(share Record) bool {
 		return strings.EqualFold(cause.String, "Manual")
 	}
 	return strings.EqualFold(share.Object, "CaseShare") && !share.HasExplicitNull("RowCause")
+}
+
+// IsManualShareOrDefault applies the same default on grant and transfer.
+// An omitted reason defaults to Manual. An explicit null does not.
+func IsManualShareOrDefault(share Record) bool {
+	_, present := share.GetField("RowCause")
+	return IsManualShare(share) || !present && !share.HasExplicitNull("RowCause")
 }
 
 // FeedItemBodySegment stores the visible text and, for a mention, its User ID.
@@ -2308,6 +2348,72 @@ func StripNamespaceToken(namespace, name string) string {
 	return name
 }
 
+// MatchesAPIName compares a declaration with a reference. Only unqualified
+// references can use the short name of another package's declaration.
+func MatchesAPIName(namespace, declared, requested string) bool {
+	if strings.EqualFold(declared, requested) {
+		return true
+	}
+	if StripAnyNamespaceToken(requested) != requested {
+		return strings.EqualFold(declared, StripNamespaceToken(namespace, requested))
+	}
+	return strings.EqualFold(StripAnyNamespaceToken(declared), requested)
+}
+
+func (org *OrgState) SetSourceNamespaces(names []string) {
+	org.sourceNamespaces = slices.Clone(names)
+}
+
+// SameSourceNamespaces compares project aliases, including on older databases.
+func (org *OrgState) SameSourceNamespaces(project OrgState) bool {
+	if !slices.Equal(org.sourceNamespaces, project.sourceNamespaces) ||
+		!slices.Equal(org.Metadata.DeclaredPackages, project.Metadata.DeclaredPackages) {
+		return false
+	}
+	for name, object := range project.Objects {
+		if own, ok := org.Objects[name]; ok && !own.Definition.sameDeclaredPrefixes(object.Definition) {
+			return false
+		}
+	}
+	return true
+}
+
+// CopySourceNamespaces gives the org the namespaces that the project declares
+// now, and its objects the marks of them. An object that only the org still
+// has keeps no older list.
+func (org *OrgState) CopySourceNamespaces(project OrgState) {
+	org.SetSourceNamespaces(project.sourceNamespaces)
+	org.Metadata.DeclaredPackages = slices.Clone(project.Metadata.DeclaredPackages)
+	objects := maps.Clone(org.Objects)
+	changed := false
+	for name, own := range objects {
+		object, supplied := project.Objects[name]
+		if !supplied {
+			object = own
+			if own.Definition.Metadata[declaredPrefixesMarker] != "" {
+				object.Definition = org.WithDeclaredPrefixes(own.Definition)
+			}
+		}
+		if !own.Definition.sameDeclaredPrefixes(object.Definition) {
+			own.Definition = own.Definition.withDeclaredPrefixes(object.Definition.Metadata[declaredPrefixesMarker])
+			objects[name], changed = own, true
+		}
+	}
+	if changed {
+		org.Objects = objects
+		org.ClearRuntimeSchemaStamp()
+	}
+}
+
+// InNamespace preserves the project prefix while a package executes a query.
+func (org OrgState) InNamespace(namespace string) OrgState {
+	if org.Namespace != "" && !strings.EqualFold(org.Namespace, namespace) {
+		org.sourceNamespaces = append(slices.Clone(org.sourceNamespaces), org.Namespace)
+	}
+	org.Namespace = namespace
+	return org
+}
+
 // ResolveVisibleObjectName keeps route lookups at the source spread's
 // original visibility while allowing the physical inventory to be completed.
 func ResolveVisibleObjectName(org OrgState, name string) (string, bool) {
@@ -2347,6 +2453,14 @@ func lookupObjectName(org OrgState, name string, visibleOnly bool) (string, bool
 			installSpreadObject(&org, name)
 		}
 	}
+	if len(org.sourceNamespaces) > 0 && hasNamespaceToken(name) {
+		for _, ns := range org.sourceNamespaces {
+			if StripNamespaceToken(ns, name) != name {
+				org.Namespace = ns
+				break
+			}
+		}
+	}
 	org.objectNameCache = ownedObjectNameCache(org)
 	cacheKey := strings.ToLower(strings.TrimSpace(org.Namespace)) + "|" + strconv.Itoa(len(org.Objects)) + "|" + strings.ToLower(strings.TrimSpace(name))
 	if org.objectNameCache != nil {
@@ -2357,19 +2471,22 @@ func lookupObjectName(org OrgState, name string, visibleOnly bool) (string, bool
 		}
 	}
 	resolved, ok := resolveObjectName(org, name)
-	if ok {
-		cacheResolvedObjectName(org, cacheKey, resolved)
+	if !ok {
+		return undeclaredLocalObject(org, name)
 	}
-	return resolved, ok
+	cacheResolvedObjectName(org, cacheKey, resolved)
+	return resolved, true
 }
 
 func resolveObjectName(org OrgState, name string) (string, bool) {
-	if org.Namespace != "" && !hasNamespaceToken(name) && isCustomAPIName(name) {
-		prefixed := NamespaceTokenName(org.Namespace, name)
-		if prefixed != name {
-			if _, ok := org.Objects[prefixed]; ok {
-				return prefixed, true
-			}
+	// Choose the caller's qualified table before trying a short alias.
+	prefixed := NamespaceTokenName(org.Namespace, name)
+	if prefixed != name {
+		if _, ok := org.Objects[prefixed]; ok {
+			return prefixed, true
+		}
+		if full, ok := ObjectNameFolding(org, prefixed); ok {
+			return full, true
 		}
 	}
 	if exact, ok := org.Objects[name]; ok {
@@ -2378,17 +2495,14 @@ func resolveObjectName(org OrgState, name string) (string, bool) {
 		}
 		return name, true
 	}
-	prefixed := NamespaceTokenName(org.Namespace, name)
-	if prefixed != name {
-		if _, ok := org.Objects[prefixed]; ok {
-			return prefixed, true
-		}
-	}
 	stripped := StripNamespaceToken(org.Namespace, name)
 	if IsStandardFeedTypeName(stripped) {
 		stripped = name
 	}
 	if stripped != name {
+		if full, ok := ObjectNameFolding(org, name); ok {
+			return full, true
+		}
 		if _, ok := org.Objects[stripped]; ok {
 			return stripped, true
 		}
@@ -2413,17 +2527,6 @@ func resolveObjectNameFolding(org OrgState, index *objectNameIndex, name, prefix
 	if candidate, ok := firstObjectNameFolding(org, index, name, prefixed, stripped); ok {
 		return candidate, true
 	}
-	if hasNamespaceToken(name) {
-		unqualified := StripAnyNamespaceToken(name)
-		if unqualified != name {
-			if _, ok := org.Objects[unqualified]; ok {
-				return unqualified, true
-			}
-			if candidate, ok := firstObjectNameFolding(org, index, unqualified); ok {
-				return candidate, true
-			}
-		}
-	}
 	if !hasNamespaceToken(name) && isCustomAPIName(name) {
 		// More than one namespace match is ambiguous.
 		if candidates := objectNamesStrippingTo(org, index, name); len(candidates) == 1 {
@@ -2441,6 +2544,10 @@ func cacheResolvedObjectName(org OrgState, key, name string) {
 }
 
 func richerNamespacedObjectMatch(org OrgState, name string, exact ObjectState) (string, bool) {
+	// A declared local table owns its name even when a stub has more fields.
+	if exact.Definition.DeploymentOrdinal != 0 || exact.Definition.CompleteFieldSnapshot {
+		return "", false
+	}
 	if hasNamespaceToken(name) || !isCustomAPIName(name) {
 		return "", false
 	}
@@ -2482,15 +2589,13 @@ func ResolveFieldName(definition ObjectDefinition, namespace, name string) (stri
 		if _, ok := definition.Fields[prefixed]; ok {
 			return prefixed, true
 		}
-	}
-	if _, ok := definition.Fields[name]; ok {
+	} else if _, ok := definition.Fields[name]; ok {
 		return name, true
 	}
 	return resolveFieldNameKept(&definition, namespace, name)
 }
 
-// resolveInexactFieldName is ResolveFieldName for a name that is no key of
-// the definition's fields, with and without the namespace.
+// A short key can still have a higher-priority qualified match in another case.
 func resolveInexactFieldName(definition ObjectDefinition, namespace, name string) (string, bool) {
 	prefixed := NamespaceTokenName(namespace, name)
 	stripped := StripNamespaceToken(namespace, name)
@@ -2528,9 +2633,9 @@ func resolveInexactFieldName(definition ObjectDefinition, namespace, name string
 		}
 	}
 	for index, match := range matches {
-		if index == 2 && stripped != name {
-			if _, exact := definition.Fields[stripped]; exact {
-				return stripped, true
+		if index > 0 && index < distinct {
+			if _, exact := definition.Fields[spellings[index]]; exact {
+				return spellings[index], true
 			}
 		}
 		if match != "" {
@@ -2538,21 +2643,21 @@ func resolveInexactFieldName(definition ObjectDefinition, namespace, name string
 		}
 	}
 	namespaced := hasNamespaceToken(name)
+	// Fields that differ only in case come from no deployment. Such a name has
+	// one answer under any prefix, the first in the order of the field names.
 	if namespaced {
-		unqualified := StripAnyNamespaceToken(name)
-		if unqualified != name {
-			if _, ok := definition.Fields[unqualified]; ok {
-				return unqualified, true
-			}
-			first := ""
-			for candidate := range definition.Fields {
-				if (first == "" || candidate < first) && mayEqualFold(candidate, unqualified) && strings.EqualFold(candidate, unqualified) {
+		local := StripAnyNamespaceToken(name)
+		first, count := "", 0
+		for candidate := range definition.Fields {
+			if mayEqualFold(candidate, local) && strings.EqualFold(candidate, local) {
+				count++
+				if first == "" || candidate < first {
 					first = candidate
 				}
 			}
-			if first != "" {
-				return first, true
-			}
+		}
+		if count > 1 || count == 1 && definition.undeclaredPrefix(name) {
+			return first, true
 		}
 	}
 	if !namespaced && isCustomAPIName(name) {
@@ -3272,6 +3377,21 @@ func (o OrgState) Clone() OrgState {
 		}
 	}
 	return out
+}
+
+// IsReadProjection reports a schema whose membership is already filtered.
+func (o *OrgState) IsReadProjection() bool { return o != nil && o.fixedSchema }
+
+// EmptyReadProjection starts a read-only view with no tables. Only the
+// definitions supplied by the caller may appear in the view.
+func (o OrgState) EmptyReadProjection() OrgState {
+	o.Objects = make(map[string]ObjectState)
+	o.fixedSchema = true
+	o.StandardSpread = ""
+	o.StandardSpreadHiddenAccess, o.StandardSpreadHiddenDefinitions = nil, nil
+	o.lazyStandardSpread, o.eagerStandardSpread = false, false
+	o.objectNameCache = nil
+	return o
 }
 
 // CloneObjectsShallow returns an org copy whose Objects map is its own, with

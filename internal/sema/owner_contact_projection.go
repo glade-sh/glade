@@ -10,7 +10,7 @@ import (
 // USER_MODE projection is covered by owned native observations.
 func (c querySemanticsChecker) userGroupContactProjection(objectName, fieldPath string) bool {
 	parts := strings.Split(semaSOQLFieldReference(fieldPath), ".")
-	if len(parts) == 3 && c.apiNamesMatch(parts[0], objectName) {
+	if len(parts) == 3 && c.apiNamesMatch(objectName, parts[0]) {
 		parts = parts[1:]
 	}
 	if len(parts) != 2 {

@@ -23,6 +23,10 @@ type fieldPermissionIndex struct {
 
 type fieldPermissionGroupKey struct{ parent, object string }
 
+func (index *fieldPermissionIndex) groupKey(parent, object string) fieldPermissionGroupKey {
+	return fieldPermissionGroupKey{permissionParentKey(parent), fieldPermissionNameKey(index.namespace, object)}
+}
+
 type fieldPermissionGroup struct {
 	rows    []fieldPermissionRow
 	byField map[string][]int
@@ -110,7 +114,7 @@ func newFieldPermissionIndex(state storage.ObjectState, token storage.RecordsTok
 		if !parentOK || !objectOK || object.Kind != storage.ValueString {
 			continue
 		}
-		key := fieldPermissionGroupKey{storageValueIDText(parent), fieldPermissionNameKey(namespace, object.String)}
+		key := index.groupKey(storageValueIDText(parent), object.String)
 		group := index.groups[key]
 		if group == nil {
 			group = &fieldPermissionGroup{byField: make(map[string][]int)}
@@ -131,7 +135,7 @@ func newFieldPermissionIndex(state storage.ObjectState, token storage.RecordsTok
 // permission answers explicitFieldPermission. found reports that a row names
 // the field, even one without a value in the column asked for.
 func (index *fieldPermissionIndex) permission(vm *VM, parentID, objectName, fieldName string, edit bool) (allowed, listed, found bool) {
-	group := index.groups[fieldPermissionGroupKey{parentID, fieldPermissionNameKey(index.namespace, objectName)}]
+	group := index.groups[index.groupKey(parentID, objectName)]
 	if group == nil {
 		return false, false, false
 	}
@@ -166,7 +170,7 @@ func (index *fieldPermissionIndex) permission(vm *VM, parentID, objectName, fiel
 
 // listsObject answers parentHasFieldPermissionsForObject.
 func (index *fieldPermissionIndex) listsObject(vm *VM, parentID, objectName string) bool {
-	group := index.groups[fieldPermissionGroupKey{parentID, fieldPermissionNameKey(index.namespace, objectName)}]
+	group := index.groups[index.groupKey(parentID, objectName)]
 	if group == nil {
 		return false
 	}

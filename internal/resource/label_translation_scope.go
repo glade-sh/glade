@@ -6,10 +6,47 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+// Keep the dependency origin in File across registry saves. An artifact
+// path need not end in .json.
+const artifactLabelOrigin = "artifact:"
+
+// LabelsForOwner selects the owner before language filtering, even when it has
+// no match. With standIns, a source label without a namespace can stand in for
+// missing package metadata; a label of another package never does.
+func LabelsForOwner(labels []storage.LabelMetadata, owner, name string, standIns bool) []storage.LabelMetadata {
+	var owned, fallback []storage.LabelMetadata
+	var packageOwner bool
+	for _, label := range labels {
+		same := strings.EqualFold(label.Namespace, owner)
+		if strings.HasPrefix(label.File, artifactLabelOrigin) {
+			if !same {
+				continue
+			}
+			packageOwner = true
+			if !strings.EqualFold(label.Name, storage.StripNamespaceToken(owner, name)) {
+				continue
+			}
+			owned = append(owned, label)
+			continue
+		}
+		if LabelMatches(label, owner, name) || owner != "" && same && labelNameMatches(label.Name, name) {
+			owned = append(owned, label)
+		} else if standIns && !same && strings.TrimSpace(label.Namespace) == "" && strings.EqualFold(strings.TrimSpace(label.Name), name) {
+			fallback = append(fallback, label)
+		}
+	}
+	// Source projects can supply stand-ins for missing package metadata.
+	if len(owned) == 0 && !packageOwner {
+		return fallback
+	}
+	return owned
+}
+
 // LocalLabelTranslationScope derives captured local label behavior from
 // exact source translation text. Old registries without source text are left
 // unchanged. Generic resource lookups retain their existing Value behavior.
 func LocalLabelTranslationScope(registry storage.MetadataRegistry, namespace, name string) (storage.MetadataRegistry, string, bool) {
+	registry.Labels = LabelsForOwner(registry.Labels, namespace, strings.TrimSpace(name), true)
 	for _, translation := range registry.Labels {
 		if !strings.EqualFold(translation.Namespace, namespace) || translation.TranslationSourceRaw == nil || !labelTranslationFile(translation.File) || !strings.EqualFold(strings.TrimSpace(translation.Name), strings.TrimSpace(name)) {
 			continue

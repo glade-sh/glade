@@ -60,10 +60,10 @@ func applyApexTriggerRecords(org *storage.OrgState, index typesys.Index, caches 
 		if version == "" {
 			version = "65.0"
 		}
-		state.PutRecord(id, storage.Record{ID: id, Object: "ApexTrigger", Fields: map[string]storage.Value{
+		state.PutRecord(id, storage.Record{ID: id, Object: "ApexTrigger", MetadataSourceUnit: storage.ProjectMetadataSource, Fields: map[string]storage.Value{
 			"Name": storage.StringValue(trigger.Name), "NamespacePrefix": storage.StringValue(trigger.Namespace),
 			"Body": storage.StringValue(source), "ApiVersion": storage.DecimalValue(version),
-			"TableEnumOrId": storage.StringValue(trigger.ObjectName), "Status": storage.StringValue("Active"),
+			"TableEnumOrId": storage.StringValue(trigger.ObjectName), "Status": storage.StringValue(index.TriggerStatus(trigger)),
 			"IsValid": storage.BooleanValue(true), "LengthWithoutComments": storage.IntegerValue(int64(len(source))),
 		}})
 	}

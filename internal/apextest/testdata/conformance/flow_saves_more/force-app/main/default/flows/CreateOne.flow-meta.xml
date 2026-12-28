@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <interviewLabel>CreateOne</interviewLabel><label>CreateOne</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>SaveRows</name><label>Save rows</label><locationX>0</locationX><locationY>0</locationY>
+        <inputReference>chosen</inputReference>
+    </recordCreates>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>SaveRows</targetReference></connector></start>
+    <status>Active</status>
+    <variables><name>chosen</name><dataType>SObject</dataType><isCollection>false</isCollection><isInput>true</isInput><isOutput>false</isOutput><objectType>Account</objectType></variables>
+</Flow>

@@ -26,7 +26,7 @@ func compileGateReferencesSchemaObject(file, source string, units compileGateUni
 	}
 	walker := compileGateRefWalker{source: source, apiVersion: apiVersion, units: targets, schema: true, seen: make(map[string]bool)}
 	if context, ok := units.triggerContexts[filepath.Clean(file)]; ok {
-		walker.classes = []compileGateClassScope{{name: context.owner, inner: map[string]bool{}}}
+		walker.triggerOwner = context.owner
 		walker.push(nil)
 		walker.bindings[0]["trigger.new"] = "List<" + context.object + ">"
 		walker.bindings[0]["trigger.old"] = "List<" + context.object + ">"
@@ -34,9 +34,7 @@ func compileGateReferencesSchemaObject(file, source string, units compileGateUni
 		walker.bindings[0]["trigger.oldmap"] = "Map<Id," + context.object + ">"
 	}
 	parsed := apexast.ParseSourceAST(file, source)
-	for _, node := range parsed.Nodes {
-		walker.walk(node)
-	}
+	walker.walkFile(parsed)
 	// A trigger's target is a declaration identifier, not an Apex type node.
 	if strings.EqualFold(filepath.Ext(file), ".trigger") {
 		for _, decl := range apexast.ParseSource(file, source).Declarations {

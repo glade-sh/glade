@@ -18,7 +18,7 @@ func translatedPredicateLabel(org storage.OrgState, definition storage.ObjectDef
 	parts := strings.Split(field, ".")
 	current := definition
 	for _, part := range parts[:len(parts)-1] {
-		relations := matchingParentRelations(org.Namespace, current, part)
+		relations := matchingParentRelations(&org, current, part)
 		if len(relations) != 1 || relations[0].Polymorphic || len(relations[0].ParentObjects) != 1 {
 			return label
 		}

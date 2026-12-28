@@ -1,0 +1,9 @@
+case	apex
+control	"Account a=new Account(Code__c='local'); List<Account> rows=[SELECT Code__c FROM Account LIMIT 1]; System.debug('OBS|'+a.Code__c+'|'+a.get('Code__c')+'|'+Account.SObjectType.getDescribe().fields.getMap().containsKey('Code__c'));"
+describe	"System.debug('OBS|'+Account.SObjectType.getDescribe().fields.getMap().containsKey('ghost__Code__c'));"
+field	"try { List<SObject> rows=[SELECT ghost__Code__c FROM Account]; System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+fieldDynamic	"try { Database.query('SELECT ghost__Code__c FROM Account'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+fieldGet	"try { new Account(Code__c='x').get('ghost__Code__c'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+fieldNew	"try { Account q=new Account(ghost__Code__c='x'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+fieldRead	"try { Account q=new Account(); String v=q.ghost__Code__c; System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+fieldSet	"try { new Account().put('ghost__Code__c','x'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"

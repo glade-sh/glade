@@ -1,0 +1,4 @@
+{
+  "name": "NoteReaderForeignList",
+  "class": "public class NoteReaderForeignList { public static List<lib__Note__c> run() { return [SELECT Id FROM lib__Note__c]; } }"
+}

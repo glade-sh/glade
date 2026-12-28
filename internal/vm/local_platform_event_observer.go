@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -30,23 +31,31 @@ func (vm *VM) observeLocalPlatformEvents(records []storage.Record) {
 		record.Object = name
 		if strings.EqualFold(vm.Org.Objects[name].Definition.Metadata["publishBehavior"], "PublishAfterCommit") {
 			vm.flowAsyncSeq++
+			seq := vm.flowAsyncSeq
 			vm.localAfterCommitEvents = append(vm.localAfterCommitEvents, localPlatformEvent{
-				record: record.Clone(), sequence: vm.flowAsyncSeq,
+				record: record.Clone(), sequence: seq,
 			})
+			// Use the publication's ledger entry. A subscriber can commit
+			// later receipts independently, or delivery can drain this one.
+			vm.appendAsyncLedger(asyncLedgerEntry{undo: func(vm *VM) {
+				for i := len(vm.localAfterCommitEvents) - 1; i >= 0; i-- {
+					if vm.localAfterCommitEvents[i].sequence == seq {
+						vm.localAfterCommitEvents = slices.Delete(vm.localAfterCommitEvents, i, i+1)
+						return
+					}
+				}
+			}})
 		} else {
 			vm.localEventObserver(record)
 		}
 	}
 }
 
-// Deferred receipts share the savepoint watermark with event-triggered Flow jobs.
+// A rejected host save drops the receipts published since mark.
 func (vm *VM) rollbackLocalPlatformEventsAfter(mark uint64) {
-	events := vm.localAfterCommitEvents
-	for len(events) > 0 && events[len(events)-1].sequence > mark {
-		events = events[:len(events)-1]
-	}
-	clear(vm.localAfterCommitEvents[len(events):])
-	vm.localAfterCommitEvents = events
+	vm.localAfterCommitEvents = slices.DeleteFunc(vm.localAfterCommitEvents, func(event localPlatformEvent) bool {
+		return event.sequence > mark
+	})
 }
 
 // DeliverCommittedLocalPlatformEvents delivers the receipts that survived

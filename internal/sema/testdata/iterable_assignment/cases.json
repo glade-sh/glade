@@ -1,0 +1,10 @@
+{
+  "WriteIterListExact": "public class WriteIterListExact { public static void f(List<Integer> xs){ Iterable<Integer> ys = xs; } }\n",
+  "WriteIterListParent": "public class WriteIterListParent { public virtual class Base {} public class Sub extends Base {} public static void f(List<Sub> xs){ Iterable<Base> ys = xs; } }\n",
+  "WriteIterListRecord": "public class WriteIterListRecord { public static void f(List<Account> xs){ Iterable<SObject> ys = xs; } }\n",
+  "WriteIterListWide": "public class WriteIterListWide { public static void f(List<Integer> xs){ Iterable<Long> ys = xs; } }\n",
+  "WriteIterSetExact": "public class WriteIterSetExact { public static void f(Set<Integer> xs){ Iterable<Integer> ys = xs; } }\n",
+  "WriteIterSetParent": "public class WriteIterSetParent { public virtual class Base {} public class Sub extends Base {} public static void f(Set<Sub> xs){ Iterable<Base> ys = xs; } }\n",
+  "WriteIterSetRecord": "public class WriteIterSetRecord { public static void f(Set<Account> xs){ Iterable<SObject> ys = xs; } }\n",
+  "WriteIterSetWide": "public class WriteIterSetWide { public static void f(Set<Integer> xs){ Iterable<Long> ys = xs; } }\n"
+}

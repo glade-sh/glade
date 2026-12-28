@@ -20,6 +20,7 @@ type invocableFlowActionInsertError struct {
 	cause dmlError
 	// triggerException marks a record whose trigger threw (Result.TriggerException).
 	triggerException bool
+	triggerAddError  bool
 }
 
 func (e *invocableFlowActionInsertError) Error() string { return e.cause.Error() }
@@ -43,56 +44,45 @@ func invocableFlowActionRecordCreateError(objectName, node string, err error) er
 }
 
 func (e *Engine) insertInvocableFlowRecord(record storage.Record) (storage.ID, error) {
-	if e.InvocableFlowRecordCreator == nil {
+	if e.InvocableFlowRecordCreator != nil {
+		result, err := e.InvocableFlowRecordCreator(record)
+		if err != nil {
+			return "", err
+		}
+		if !result.Success {
+			return "", flowInsertFailure(result)
+		}
+		return result.ID, nil
+	}
+	if e.FlowDML == nil {
 		if e.recordTriggeredFlow > 0 {
 			return e.insertRecordFlowRecord(record)
 		}
 		return e.insertOne(record, nil)
 	}
-	// The creator saves through the host's DML, which draws Ids from the org
-	// sequences. Share one sequence with this engine both ways, so an insert
-	// here and a creator insert of the same object never draw the same Id.
-	var result Result
-	err := e.WithSharedIDSequences(func() (err error) {
-		result, err = e.InvocableFlowRecordCreator(record)
-		return err
-	})
-	if err != nil {
-		return "", err
-	}
-	if !result.Success {
-		return "", &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}, triggerException: result.TriggerException}
-	}
-	return result.ID, nil
+	id, _, err := e.saveFlowRows("insert", []storage.Record{record}, false)
+	return id, err
 }
 
-// insertInvocableFlowRecords saves the rows of one Create Records element
-// with one insert when the host offers InvocableFlowRecordsCreator, and row
-// by row otherwise. On failure it returns the index of the failed row.
+func flowInsertFailure(result Result) error {
+	return &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: slices.Clone(result.Fields), message: result.Error}, triggerException: result.TriggerException, triggerAddError: result.TriggerAddError}
+}
+
 func (e *Engine) insertInvocableFlowRecords(records []storage.Record) (int, error) {
 	if len(records) == 0 {
 		return 0, nil
 	}
-	if e.InvocableFlowRecordsCreator == nil {
-		for i, record := range records {
-			if _, err := e.insertInvocableFlowRecord(record); err != nil {
-				return i, err
-			}
-		}
-		return 0, nil
+	if e.FlowDML != nil && e.InvocableFlowRecordCreator == nil {
+		_, failed, err := e.saveFlowRows("insert", records, false)
+		return failed, err
 	}
-	var results []Result
-	err := e.WithSharedIDSequences(func() (err error) {
-		results, err = e.InvocableFlowRecordsCreator(records)
-		return err
-	})
-	if err != nil {
-		return 0, err
-	}
-	for i, result := range results {
-		if !result.Success {
-			return i, &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}, triggerException: result.TriggerException}
+	// A standalone engine or a Process Builder collector has no batch host.
+	for i, record := range records {
+		id, err := e.insertInvocableFlowRecord(record)
+		if err != nil {
+			return i, err
 		}
+		records[i].ID = id
 	}
 	return 0, nil
 }
@@ -161,7 +151,11 @@ func (e *Engine) updateInvocableFlowRecord(record storage.Record, targetCount in
 		return err
 	}
 	if !result.Success {
-		return dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}
+		failure := dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}
+		if result.TriggerAddError && e.InvocableFlow {
+			return e.flowRefusedSave("update", []storage.ID{record.ID}, failure)
+		}
+		return failure
 	}
 	return nil
 }
@@ -230,6 +224,10 @@ func (e *Engine) updateFlowRecord(record storage.Record, trigger FlowBeforeUpdat
 func (e *Engine) InvocableFlowActionError(err error) (Error, bool) {
 	if failure, ok := FlowActionInputFailureResult(err); ok {
 		return Error{StatusCode: "UNKNOWN_EXCEPTION", Message: failure.Error}, true
+	}
+	var fault *flowElementFault
+	if errors.As(err, &fault) && fault.triggerAddError {
+		return Error{StatusCode: fault.code, Message: fault.saveDetail()}, true
 	}
 	var create *invocableFlowActionCreateError
 	if !errors.As(err, &create) {
@@ -341,44 +339,151 @@ func (e *Engine) invocableFlowRecordPathValue(record storage.Record, path string
 	return value, true
 }
 
-// A write to the source alone already joins the batch of self updates.
-func (e *Engine) hostCriteriaWrite(frame *flowFrame, rows []storage.Record) bool {
-	if e.FlowCriteriaDML == nil || e.InvocableFlowRecordUpdater != nil || len(rows) == 0 || (!frame.interviewStart && e.recordTriggeredFlow == 0) {
+// A self-update joins the source batch. Process Builder collects its
+// cohort first. Every other target goes through the same hosted save.
+func (e *Engine) hostFlowUpdate(rows []storage.Record) bool {
+	if e.FlowDML == nil || e.InvocableFlowRecordUpdater != nil || len(rows) == 0 {
 		return false
 	}
 	n := len(e.flowSourceRecords)
 	return len(rows) != 1 || n == 0 || !storage.IDsEqual(e.flowSourceRecords[n-1], rows[0].ID)
 }
 
+// Both an Update Records element and a deferred path writing back its
+// source use the same host. Only a running source save can collect a
+// self-update.
+func (e *Engine) saveFlowUpdates(rows []storage.Record, checkAccess bool) (int, error) {
+	if e.hostFlowUpdate(rows) {
+		if _, _, err := e.saveFlowRows("update", rows, checkAccess); err != nil {
+			return 0, err
+		}
+		return len(rows), nil
+	}
+	for i, row := range rows {
+		if err := e.updateInvocableFlowRecord(row, len(rows)); err != nil {
+			return i, err
+		}
+	}
+	return len(rows), nil
+}
+
 // NestedFlowBatch keeps the multi-target behavior of updateInvocableFlowRecord.
 // Before-save Flows stay out even in a final chunk of one.
 func (o *Options) NestedFlowBatch() bool { return o.nestedFlowBatch }
 
-func (e *Engine) saveFlowMatches(op string, records []storage.Record) error {
-	options := Options{parentFlowDepth: e.flowDepth + e.Options.parentFlowDepth}
-	if n := len(e.flowSourceRecords); n > 0 && op == "update" {
-		options.flowSource = e.flowSourceRecords[n-1]
-		options.nestedFlowBatch = len(records) > 1
+// FlowRecordAccess asks the host to check write rights on supplied records.
+func (o Options) FlowRecordAccess() bool { return o.flowRecordAccess }
+
+// FlowStatementPaid reports rows that join the statement of their element.
+func (o Options) FlowStatementPaid() bool { return o.flowStatementPaid }
+
+// A record variable can carry an Id without going through Get Records.
+// The host checks write rights. A standalone engine can check visibility.
+func (e *Engine) flowInputAccess(frame *flowFrame, reference string, rows []storage.Record, hosted bool) (bool, error) {
+	if frame == nil || !frame.userMode && !frame.lookupSharing.enforced || strings.TrimSpace(reference) == "" || len(rows) == 0 {
+		return false, nil
+	}
+	if hosted {
+		return true, nil
+	}
+	defer e.beginFlowRecordAccess(frame)()
+	for _, row := range rows {
+		if stored, ok := e.liveRecord(row.Object, row.ID); ok && !e.flowRecordVisible(frame, row.Object, stored) {
+			return false, dmlErrorf("INSUFFICIENT_ACCESS_OR_READONLY", nil, "insufficient access rights on record")
+		}
+	}
+	return false, nil
+}
+
+// PartialFlowSave lets the caller attribute failures to individual interviews.
+func (o Options) PartialFlowSave() bool {
+	return o.RecordTriggeredFlowCreate || o.independentFlowRows
+}
+
+// FlowSaveBatchSize is the number of rows one interview submits per statement.
+const FlowSaveBatchSize = 200
+
+func (o *Options) guardFlowSource(id storage.ID) {
+	if o.flowSources == nil {
+		o.flowSources = make(map[storage.ID]bool)
+	}
+	o.flowSources[storage.IDIdentityKey(id)] = true
+}
+
+// SetFlowBatchOffset locates the returned chunk after an atomic rollback.
+func (o Options) SetFlowBatchOffset(offset int) {
+	if o.flowBatchOffset != nil {
+		*o.flowBatchOffset = offset
+	}
+}
+
+func (e *Engine) runFlowDML(op string, records []storage.Record, options Options) ([]Result, int, error) {
+	options.parentFlowDepth = e.flowDepth + e.Options.parentFlowDepth
+	options.flowStatementPaid = e.joinFlowStatement(len(records))
+	if len(records) > FlowSaveBatchSize {
+		options.flowBatchOffset = new(int)
 	}
 	var results []Result
 	err := e.WithSharedIDSequences(func() (err error) {
-		results, err = e.FlowCriteriaDML(op, records, options)
+		results, err = e.FlowDML(op, records, options)
 		return err
 	})
+	if options.flowBatchOffset != nil {
+		return results, *options.flowBatchOffset, err
+	}
+	return results, 0, err
+}
+
+// Return the first created Id and the position of a refused row.
+func (e *Engine) saveFlowRows(op string, records []storage.Record, checkAccess bool) (storage.ID, int, error) {
+	options := Options{flowRecordAccess: checkAccess}
+	if op == "insert" && e.recordTriggeredFlow > 0 {
+		options.RecordTriggeredFlowCreate = true
+		options.EnforceDuplicateRules = true
+		options.AllowDuplicateSave = e.Options.AllowDuplicateSave
+	}
+	if n := len(e.flowSourceRecords); n > 0 && op == "update" {
+		options.guardFlowSource(e.flowSourceRecords[n-1])
+		options.nestedFlowBatch = len(records) > 1
+	}
+	results, offset, err := e.runFlowDML(op, records, options)
 	if err != nil {
-		return err
-	}
-	for _, result := range results {
-		if !result.Success {
-			// A trigger's addError belongs to the interview that made the
-			// write, even when the target is another row in the outer save.
-			if result.TriggerAddError && e.flowSourceBase < len(e.flowSourceRecords) {
-				source := e.flowSourceRecords[e.flowSourceBase]
-				result.ID = ""
-				return &ProcessFailure{Result: result, Failed: map[storage.ID]bool{source: true}}
-			}
-			return dmlError{code: result.StatusCode, fields: result.Fields, message: result.Error}
+		if e.recordTriggeredFlow > 0 {
+			err = e.flowUpdateThrow(op, flowRecordIDs(records), err)
 		}
+		return "", 0, err
 	}
-	return nil
+	var id storage.ID
+	for i, result := range results {
+		if result.Success {
+			if i == 0 {
+				id = result.ID
+			}
+			if op == "insert" && i+offset < len(records) {
+				records[i+offset].ID = result.ID
+			}
+			continue
+		}
+		if result.Error == "" {
+			continue // An empty slot in a trigger failure list.
+		}
+		i += offset
+		if op == "insert" {
+			return "", i, flowInsertFailure(result)
+		}
+		// A nested refusal belongs to the interview that made the write.
+		if result.TriggerAddError && e.flowSourceBase < len(e.flowSourceRecords) {
+			source := e.flowSourceRecords[e.flowSourceBase]
+			result.ID = ""
+			return "", i, &ProcessFailure{Result: result, Failed: map[storage.ID]bool{source: true}, refused: op}
+		}
+		failure := dmlError{code: result.StatusCode, fields: result.Fields, message: result.Error}
+		if result.TriggerAddError || checkAccess && (result.StatusCode == "INSUFFICIENT_ACCESS_OR_READONLY" || result.StatusCode == "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY") {
+			fault := e.flowRefusedSave(op, flowRecordIDs(records), failure)
+			fault.triggerAddError = result.TriggerAddError
+			return "", i, fault
+		}
+		return "", i, failure
+	}
+	return id, 0, nil
 }

@@ -1,0 +1,17 @@
+id	api	compiled	outcome
+WriteSafeArgument	50.0	true	class deployed
+WriteSafeArgument	62.0	true	class deployed
+WriteSafeArgument	67.0	true	class deployed
+WriteSafeArgument	68.0	true	class deployed
+WriteSafeIndex	50.0	true	class deployed
+WriteSafeIndex	62.0	true	class deployed
+WriteSafeIndex	67.0	true	class deployed
+WriteSafeIndex	68.0	true	class deployed
+WriteSafeMultiply	50.0	false	WriteSafeMultiply: Expression cannot be assigned
+WriteSafeMultiply	62.0	false	WriteSafeMultiply: Expression cannot be assigned
+WriteSafeMultiply	67.0	false	WriteSafeMultiply: Expression cannot be assigned
+WriteSafeMultiply	68.0	false	WriteSafeMultiply: Expression cannot be assigned
+WriteSafeRead	50.0	true	class deployed
+WriteSafeRead	62.0	true	class deployed
+WriteSafeRead	67.0	true	class deployed
+WriteSafeRead	68.0	true	class deployed

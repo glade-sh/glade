@@ -1,0 +1,55 @@
+api	file	line	column	message
+50.0	UvnFld.cls	6	21	Variable is not visible: UvnHost.Hid.z
+50.0	UvnFld.cls	7	21	Variable is not visible: UvnHost.Hid.zp
+50.0	UvnFld.cls	8	21	Variable is not visible: UvnHost.Hid.pr
+50.0	UvnFld.cls	10	27	Variable is not visible: UvnHost.Hid.z
+50.0	UvnFld.cls	11	16	Variable is not visible: UvnHost.Hid.z
+50.0	UvnFld.cls	12	16	Variable is not visible: UvnHost.Hid.half
+50.0	UvnMtd.cls	6	21	Method is not visible: Integer UvnHost.Hid.zm()
+50.0	UvnMtd.cls	7	21	Method is not visible: Integer UvnHost.Hid.pm()
+50.0	UvnMtd.cls	8	21	Method is not visible: Integer UvnHost.Hid.prm()
+50.0	UvnMtd.cls	10	27	Method is not visible: Integer UvnHost.Hid.zm()
+50.0	UvnMtd.cls	11	21	Method does not exist or incorrect signature: void nope() from the type UvnHost.Hid
+50.0	UvnSeen.cls	6	21	Variable is not visible: UvnHost.Seen.z
+50.0	UvnSeen.cls	7	21	Variable is not visible: UvnHost.Seen.p
+50.0	UvnSeen.cls	8	21	Variable is not visible: UvnHost.Seen.pr
+50.0	UvnSeen.cls	10	21	Method is not visible: Integer UvnHost.Seen.zm()
+50.0	UvnSeen.cls	11	16	Variable is not visible: UvnHost.z
+50.0	UvnSeen.cls	12	16	Method is not visible: Integer UvnHost.zm()
+50.0	UvnSeen.cls	14	16	Variable is not visible: UvnHost.Seen.z
+62.0	UvnFld.cls	6	21	Variable is not visible: UvnHost.Hid.z
+62.0	UvnFld.cls	7	21	Variable is not visible: UvnHost.Hid.zp
+62.0	UvnFld.cls	8	21	Variable is not visible: UvnHost.Hid.pr
+62.0	UvnFld.cls	10	27	Variable is not visible: UvnHost.Hid.z
+62.0	UvnFld.cls	11	16	Variable is not visible: UvnHost.Hid.z
+62.0	UvnFld.cls	12	16	Variable is not visible: UvnHost.Hid.half
+62.0	UvnMtd.cls	6	21	Method is not visible: Integer UvnHost.Hid.zm()
+62.0	UvnMtd.cls	7	21	Method is not visible: Integer UvnHost.Hid.pm()
+62.0	UvnMtd.cls	8	21	Method is not visible: Integer UvnHost.Hid.prm()
+62.0	UvnMtd.cls	10	27	Method is not visible: Integer UvnHost.Hid.zm()
+62.0	UvnMtd.cls	11	21	Method does not exist or incorrect signature: void nope() from the type UvnHost.Hid
+62.0	UvnSeen.cls	6	21	Variable is not visible: UvnHost.Seen.z
+62.0	UvnSeen.cls	7	21	Variable is not visible: UvnHost.Seen.p
+62.0	UvnSeen.cls	8	21	Variable is not visible: UvnHost.Seen.pr
+62.0	UvnSeen.cls	10	21	Method is not visible: Integer UvnHost.Seen.zm()
+62.0	UvnSeen.cls	11	16	Variable is not visible: UvnHost.z
+62.0	UvnSeen.cls	12	16	Method is not visible: Integer UvnHost.zm()
+62.0	UvnSeen.cls	14	16	Variable is not visible: UvnHost.Seen.z
+68.0	UvnFld.cls	6	21	Variable is not visible: UvnHost.Hid.z
+68.0	UvnFld.cls	7	21	Variable is not visible: UvnHost.Hid.zp
+68.0	UvnFld.cls	8	21	Variable is not visible: UvnHost.Hid.pr
+68.0	UvnFld.cls	10	27	Variable is not visible: UvnHost.Hid.z
+68.0	UvnFld.cls	11	16	Variable is not visible: UvnHost.Hid.z
+68.0	UvnFld.cls	12	16	Variable is not visible: UvnHost.Hid.half
+68.0	UvnMtd.cls	6	21	Method is not visible: Integer UvnHost.Hid.zm()
+68.0	UvnMtd.cls	7	21	Method is not visible: Integer UvnHost.Hid.pm()
+68.0	UvnMtd.cls	8	21	Method is not visible: Integer UvnHost.Hid.prm()
+68.0	UvnMtd.cls	10	27	Method is not visible: Integer UvnHost.Hid.zm()
+68.0	UvnMtd.cls	11	21	Method does not exist or incorrect signature: void nope() from the type UvnHost.Hid
+68.0	UvnSeen.cls	6	21	Variable is not visible: UvnHost.Seen.z
+68.0	UvnSeen.cls	7	21	Variable is not visible: UvnHost.Seen.p
+68.0	UvnSeen.cls	8	21	Variable is not visible: UvnHost.Seen.pr
+68.0	UvnSeen.cls	10	21	Method is not visible: Integer UvnHost.Seen.zm()
+68.0	UvnSeen.cls	11	16	Variable is not visible: UvnHost.z
+68.0	UvnSeen.cls	12	16	Method is not visible: Integer UvnHost.zm()
+68.0	UvnSeen.cls	14	16	Variable is not visible: UvnHost.Seen.z

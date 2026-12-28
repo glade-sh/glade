@@ -1,0 +1,5 @@
+id	api	route	answer
+negRoot	50.0	anonymous	DataWeaveExecutionError: unsettled non-finite result for sqrt (6:16)
+negRoot	62.0	anonymous	DataWeaveExecutionError: unsettled non-finite result for sqrt (6:16)
+negRoot	67.0	anonymous	DataWeaveExecutionError: unsettled non-finite result for sqrt (6:16)
+negRoot	68.0	anonymous	DataWeaveExecutionError: unsettled non-finite result for sqrt (6:16)

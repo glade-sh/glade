@@ -1,0 +1,77 @@
+issuer	source	api	route	status	code	message	records_path	next_path	middle_last_replay
+50.0	query	50.0	query	200	-	-	/services/data/v50.0/sobjects/Account	/services/data/v50.0/query	200/20/20
+50.0	query	68.0	query	200	-	-	/services/data/v68.0/sobjects/Account	/services/data/v68.0/query	200/20/20
+50.0	query	50.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+50.0	query	68.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+50.0	tooling/query	50.0	query	200	-	-	/services/data/v50.0/sobjects/ApexClass	/services/data/v50.0/query	200/20/20
+50.0	tooling/query	68.0	query	200	-	-	/services/data/v68.0/sobjects/ApexClass	/services/data/v68.0/query	200/20/20
+50.0	tooling/query	50.0	tooling/query	200	-	-	/services/data/v50.0/tooling/sobjects/ApexClass	/services/data/v50.0/tooling/query	200/20/20
+50.0	tooling/query	68.0	tooling/query	200	-	-	/services/data/v68.0/tooling/sobjects/ApexClass	/services/data/v68.0/tooling/query	200/20/20
+55.0	query	55.0	query	200	-	-	/services/data/v55.0/sobjects/Account	/services/data/v55.0/query	200/20/20
+55.0	query	56.0	query	200	-	-	/services/data/v56.0/sobjects/Account	/services/data/v56.0/query	200/20/20
+55.0	query	55.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+55.0	query	56.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+55.0	tooling/query	55.0	query	200	-	-	/services/data/v55.0/sobjects/ApexClass	/services/data/v55.0/query	200/20/20
+55.0	tooling/query	56.0	query	200	-	-	/services/data/v56.0/sobjects/ApexClass	/services/data/v56.0/query	200/20/20
+55.0	tooling/query	55.0	tooling/query	200	-	-	/services/data/v55.0/tooling/sobjects/ApexClass	/services/data/v55.0/tooling/query	200/20/20
+55.0	tooling/query	56.0	tooling/query	200	-	-	/services/data/v56.0/tooling/sobjects/ApexClass	/services/data/v56.0/tooling/query	200/20/20
+56.0	query	56.0	query	200	-	-	/services/data/v56.0/sobjects/Account	/services/data/v56.0/query	200/20/20
+56.0	query	55.0	query	200	-	-	/services/data/v55.0/sobjects/Account	/services/data/v55.0/query	200/20/20
+56.0	query	56.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+56.0	query	55.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+56.0	tooling/query	56.0	query	200	-	-	/services/data/v56.0/sobjects/ApexClass	/services/data/v56.0/query	200/20/20
+56.0	tooling/query	55.0	query	200	-	-	/services/data/v55.0/sobjects/ApexClass	/services/data/v55.0/query	200/20/20
+56.0	tooling/query	56.0	tooling/query	200	-	-	/services/data/v56.0/tooling/sobjects/ApexClass	/services/data/v56.0/tooling/query	200/20/20
+56.0	tooling/query	55.0	tooling/query	200	-	-	/services/data/v55.0/tooling/sobjects/ApexClass	/services/data/v55.0/tooling/query	200/20/20
+62.0	query	62.0	query	200	-	-	/services/data/v62.0/sobjects/Account	/services/data/v62.0/query	200/20/20
+62.0	query	67.0	query	200	-	-	/services/data/v67.0/sobjects/Account	/services/data/v67.0/query	200/20/20
+62.0	query	62.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+62.0	query	67.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+62.0	tooling/query	62.0	query	200	-	-	/services/data/v62.0/sobjects/ApexClass	/services/data/v62.0/query	200/20/20
+62.0	tooling/query	67.0	query	200	-	-	/services/data/v67.0/sobjects/ApexClass	/services/data/v67.0/query	200/20/20
+62.0	tooling/query	62.0	tooling/query	200	-	-	/services/data/v62.0/tooling/sobjects/ApexClass	/services/data/v62.0/tooling/query	200/20/20
+62.0	tooling/query	67.0	tooling/query	200	-	-	/services/data/v67.0/tooling/sobjects/ApexClass	/services/data/v67.0/tooling/query	200/20/20
+67.0	query	67.0	query	200	-	-	/services/data/v67.0/sobjects/Account	/services/data/v67.0/query	200/20/20
+67.0	query	62.0	query	200	-	-	/services/data/v62.0/sobjects/Account	/services/data/v62.0/query	200/20/20
+67.0	query	67.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+67.0	query	62.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+67.0	tooling/query	67.0	query	200	-	-	/services/data/v67.0/sobjects/ApexClass	/services/data/v67.0/query	200/20/20
+67.0	tooling/query	62.0	query	200	-	-	/services/data/v62.0/sobjects/ApexClass	/services/data/v62.0/query	200/20/20
+67.0	tooling/query	67.0	tooling/query	200	-	-	/services/data/v67.0/tooling/sobjects/ApexClass	/services/data/v67.0/tooling/query	200/20/20
+67.0	tooling/query	62.0	tooling/query	200	-	-	/services/data/v62.0/tooling/sobjects/ApexClass	/services/data/v62.0/tooling/query	200/20/20
+68.0	query	68.0	query	200	-	-	/services/data/v68.0/sobjects/Account	/services/data/v68.0/query	200/20/20
+68.0	query	50.0	query	200	-	-	/services/data/v50.0/sobjects/Account	/services/data/v50.0/query	200/20/20
+68.0	query	68.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+68.0	query	50.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+68.0	tooling/query	68.0	query	200	-	-	/services/data/v68.0/sobjects/ApexClass	/services/data/v68.0/query	200/20/20
+68.0	tooling/query	50.0	query	200	-	-	/services/data/v50.0/sobjects/ApexClass	/services/data/v50.0/query	200/20/20
+68.0	tooling/query	68.0	tooling/query	200	-	-	/services/data/v68.0/tooling/sobjects/ApexClass	/services/data/v68.0/tooling/query	200/20/20
+68.0	tooling/query	50.0	tooling/query	200	-	-	/services/data/v50.0/tooling/sobjects/ApexClass	/services/data/v50.0/tooling/query	200/20/20
+63.0	query	63.0	query	200	-	-	/services/data/v63.0/sobjects/Account	/services/data/v63.0/query	200/20/20
+63.0	query	64.0	query	200	-	-	/services/data/v64.0/sobjects/Account	/services/data/v64.0/query	200/20/20
+63.0	query	63.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+63.0	query	64.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+63.0	tooling/query	63.0	query	200	-	-	/services/data/v63.0/sobjects/ApexClass	/services/data/v63.0/query	200/20/20
+63.0	tooling/query	64.0	query	200	-	-	/services/data/v64.0/sobjects/ApexClass	/services/data/v64.0/query	200/20/20
+63.0	tooling/query	63.0	tooling/query	200	-	-	/services/data/v63.0/tooling/sobjects/ApexClass	/services/data/v63.0/tooling/query	200/20/20
+63.0	tooling/query	64.0	tooling/query	200	-	-	/services/data/v64.0/tooling/sobjects/ApexClass	/services/data/v64.0/tooling/query	200/20/20
+64.0	query	64.0	query	200	-	-	/services/data/v64.0/sobjects/Account	/services/data/v64.0/query	200/20/20
+64.0	query	62.0	query	200	-	-	/services/data/v62.0/sobjects/Account	/services/data/v62.0/query	200/20/20
+64.0	query	64.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+64.0	query	62.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+64.0	tooling/query	64.0	query	200	-	-	/services/data/v64.0/sobjects/ApexClass	/services/data/v64.0/query	200/20/20
+64.0	tooling/query	62.0	query	200	-	-	/services/data/v62.0/sobjects/ApexClass	/services/data/v62.0/query	200/20/20
+64.0	tooling/query	64.0	tooling/query	200	-	-	/services/data/v64.0/tooling/sobjects/ApexClass	/services/data/v64.0/tooling/query	200/20/20
+64.0	tooling/query	62.0	tooling/query	200	-	-	/services/data/v62.0/tooling/sobjects/ApexClass	/services/data/v62.0/tooling/query	200/20/20
+65.0	query	65.0	query	200	-	-	/services/data/v65.0/sobjects/Account	/services/data/v65.0/query	200/20/20
+65.0	query	64.0	query	200	-	-	/services/data/v64.0/sobjects/Account	/services/data/v64.0/query	200/20/20
+65.0	query	65.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+65.0	query	64.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+65.0	tooling/query	65.0	query	200	-	-	/services/data/v65.0/sobjects/ApexClass	/services/data/v65.0/query	200/20/20
+65.0	tooling/query	64.0	query	200	-	-	/services/data/v64.0/sobjects/ApexClass	/services/data/v64.0/query	200/20/20
+65.0	tooling/query	65.0	tooling/query	200	-	-	/services/data/v65.0/tooling/sobjects/ApexClass	/services/data/v65.0/tooling/query	200/20/20
+65.0	tooling/query	64.0	tooling/query	200	-	-	/services/data/v64.0/tooling/sobjects/ApexClass	/services/data/v64.0/tooling/query	200/20/20
+67.0	query	65.0	query	200	-	-	/services/data/v65.0/sobjects/Account	/services/data/v65.0/query	200/20/20
+67.0	query	65.0	tooling/query	400	INVALID_TYPE	sObject type 'Account' is not supported.	-	-	-
+67.0	tooling/query	65.0	query	200	-	-	/services/data/v65.0/sobjects/ApexClass	/services/data/v65.0/query	200/20/20
+67.0	tooling/query	65.0	tooling/query	200	-	-	/services/data/v65.0/tooling/sobjects/ApexClass	/services/data/v65.0/tooling/query	200/20/20

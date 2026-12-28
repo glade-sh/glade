@@ -66,7 +66,7 @@ func (vm *VM) connectAPIChatterPostFeedElement(args []Value) (Value, error) {
 			return vm.postedConnectAPIFeedItem(feedItem, args[1]), nil
 		}
 		result := Object("ConnectApi.FeedElement")
-		result.Fields["id"] = String(string(feedItem.ID))
+		result.Fields["id"] = databaseResultIDValue(feedItem.ID)
 		result.Fields["url"] = String("/services/data/vXX.X/connect/feed-elements/" + string(feedItem.ID))
 		result.Fields["body"] = connectAPIChatterOutputBody(args[1])
 		return result, nil
@@ -309,7 +309,7 @@ func (vm *VM) connectAPIChatterPostCommentToFeedElement(args []Value) (Value, er
 		return vm.connectAPIRecordFeedComment(results[0].ID, bodyText), nil
 	}
 	comment := Object("ConnectApi.Comment")
-	comment.Fields["id"] = String(string(results[0].ID))
+	comment.Fields["id"] = databaseResultIDValue(results[0].ID)
 	comment.Fields["body"] = connectAPIChatterOutputMessageBody(body)
 	return comment, nil
 }

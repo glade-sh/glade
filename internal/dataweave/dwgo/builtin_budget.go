@@ -83,7 +83,7 @@ func (e *evaluator) chargeBuiltinResult(name string, args []value, result value)
 				err = e.allocate(len(item.value.fields), evalFieldBytes)
 			}
 		}
-	case "read":
+	case "read", "fromString", "parseURI", "field":
 		err = e.chargeReadValue(result)
 	default:
 		// String transforms and numeric functions produce scalar results.

@@ -3,7 +3,6 @@ package vm
 import (
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"testing"
 
@@ -75,12 +74,6 @@ func TestCustomFeedObjectNativeRows(t *testing.T) {
 					t.Fatalf("got %s\nwant %s", got, feed)
 				}
 				return
-			}
-			if id == "a_rows" {
-				// Open: whether the post is deleted with its custom record
-				// (FeedItem cascade), which decides ALL ROWS and the FeedItem count.
-				cascade := regexp.MustCompile(`,all=\d+,item=\d+`)
-				got, want = cascade.ReplaceAllString(got, ""), cascade.ReplaceAllString(want, "")
 			}
 			if !strings.Contains(got, want) {
 				t.Fatalf("got  %s\nwant %s", got, want)

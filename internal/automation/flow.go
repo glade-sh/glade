@@ -205,6 +205,25 @@ type flowNamedNodeXML struct {
 type flowWaitXML struct {
 	Name           string `xml:"name"`
 	ElementSubtype string `xml:"elementSubtype"`
+	Events         []struct {
+		Conditions []struct{} `xml:"conditions"`
+	} `xml:"waitEvents"`
+}
+
+// pauses reports a Wait element that always pauses its interview: a wait for
+// an amount of time, or one with an event that has no conditions. An element
+// whose events all have conditions may take its default path, which no capture
+// shows.
+func (wait flowWaitXML) pauses() bool {
+	if strings.EqualFold(strings.TrimSpace(wait.ElementSubtype), "WaitDuration") {
+		return true
+	}
+	for _, event := range wait.Events {
+		if len(event.Conditions) == 0 {
+			return true
+		}
+	}
+	return false
 }
 
 type flowLoopXML struct {
@@ -1811,7 +1830,8 @@ func flowSourceFieldValue(value flowValueXML, variables map[string]flowVariableX
 		return ""
 	}
 	if name, _, nested := strings.Cut(reference, "."); nested {
-		if variable, ok := variables[strings.ToLower(name)]; ok && !variable.IsCollection && strings.EqualFold(variable.DataType, "SObject") {
+		if variable, ok := variables[strings.ToLower(name)]; ok && !variable.IsCollection &&
+			(strings.EqualFold(variable.DataType, "SObject") || strings.EqualFold(variable.DataType, "Apex")) {
 			return reference
 		}
 	}
@@ -2164,6 +2184,17 @@ func modeledFlowRecordCreate(create flowRecordCreateXML, formulas map[string]str
 	return out, true
 }
 
+// Get Records supplies the same object type for one result or a collection.
+// NATIVE flow_save_boundaries/org.tsv:62-65.
+func flowAutomaticLookupObject(reference string, lookups []flowRecordLookupXML) string {
+	for _, lookup := range lookups {
+		if lookup.StoreOutputAutomatically && strings.EqualFold(reference, firstNonBlank(lookup.Name, lookup.Label)) {
+			return strings.TrimSpace(lookup.Object)
+		}
+	}
+	return ""
+}
+
 func modeledFlowRecordDelete(del flowRecordDeleteXML, variables map[string]flowVariableXML, constants map[string]flowValueXML, lookups []flowRecordLookupXML) (storage.FlowRecordDelete, bool) {
 	name := firstNonBlank(del.Name, del.Label)
 	objectName := strings.TrimSpace(del.Object)
@@ -2173,12 +2204,7 @@ func modeledFlowRecordDelete(del flowRecordDeleteXML, variables map[string]flowV
 			objectName = strings.TrimSpace(variable.ObjectType)
 		}
 		if objectName == "" {
-			for _, lookup := range lookups {
-				if lookup.StoreOutputAutomatically && strings.EqualFold(inputReference, firstNonBlank(lookup.Name, lookup.Label)) {
-					objectName = strings.TrimSpace(lookup.Object)
-					break
-				}
-			}
+			objectName = flowAutomaticLookupObject(inputReference, lookups)
 		}
 	}
 	if name == "" || objectName == "" {
@@ -2613,6 +2639,9 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			modeled = true
 			fault := strings.TrimSpace(update.FaultConnector.TargetReference)
 			if updates, ok := modeledFlowRecordUpdates(flowRecordUpdateConstantValues(update, variables, flowConstantMap(raw.Constants)), formulas, variables, raw.RecordLookups); ok {
+				// Keep Update Records distinct from an assignment to $Record.
+				step := storage.FlowStep{Kind: "fieldUpdate", FaultTarget: fault, FieldUpdates: updates,
+					RecordUpdate: storage.FlowRecordUpdate{Name: update.Name, InputReference: update.InputReference}}
 				if flowTriggerUpdateGateApplies(raw) && flowTriggerUpdateHasIsNullFilters(update) && len(updates) > 0 {
 					gate := storage.FlowBranch{Name: firstNonBlank(update.Name, update.Label)}
 					for _, filter := range update.Filters {
@@ -2622,12 +2651,12 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 							Value:     flowDecisionRightValue(filter.Value),
 						})
 					}
-					gate.Steps = []storage.FlowStep{{Kind: "fieldUpdate", FaultTarget: fault, FieldUpdates: updates}}
+					gate.Steps = []storage.FlowStep{step}
 					branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "decision", Branches: []storage.FlowBranch{gate}})
 				} else {
 					branch.FieldUpdates = append(branch.FieldUpdates, updates...)
 					if len(updates) > 0 {
-						branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "fieldUpdate", FaultTarget: fault, FieldUpdates: updates})
+						branch.Steps = append(branch.Steps, step)
 					}
 				}
 			} else if recordUpdate, ok := modeledFlowRecordUpdate(update, formulas, variables, flowConstantMap(raw.Constants), raw.RecordLookups, strings.EqualFold(raw.ProcessType, "Workflow")); ok {
@@ -2861,14 +2890,13 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			continue
 		}
 		for _, wait := range raw.Waits {
-			// Only a Wait for an amount of time (WaitDuration) has a native
-			// row; other wait kinds stay unmodeled.
-			if !strings.EqualFold(target, wait.Name) || !strings.EqualFold(strings.TrimSpace(wait.ElementSubtype), "WaitDuration") {
+			if !strings.EqualFold(target, wait.Name) || !wait.pauses() {
 				continue
 			}
 			// The interview pauses here; nothing after the wait runs in this
-			// transaction (process_builder_wait waits rows). Target carries the
-			// interview label template of the paused FlowInterview.
+			// transaction (process_builder_wait waits rows; a duration, an
+			// alarm and an event wait, flow-work-left/org.tsv). Target carries
+			// the interview label template of the paused FlowInterview.
 			modeled = true
 			branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "wait", Target: strings.TrimSpace(raw.InterviewLabel), VisitKey: strings.TrimSpace(wait.Name)})
 			break
@@ -3271,12 +3299,7 @@ func modeledFlowRecordUpdate(update flowRecordUpdateXML, formulas map[string]str
 			}
 		}
 		if objectName == "" {
-			for _, lookup := range lookups {
-				if lookup.StoreOutputAutomatically && lookup.GetFirstRecordOnly && strings.EqualFold(inputReference, firstNonBlank(lookup.Name, lookup.Label)) {
-					objectName = strings.TrimSpace(lookup.Object)
-					break
-				}
-			}
+			objectName = flowAutomaticLookupObject(inputReference, lookups)
 		}
 	}
 	if name == "" || objectName == "" {

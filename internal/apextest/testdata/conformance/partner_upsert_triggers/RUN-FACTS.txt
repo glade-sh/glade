@@ -1,0 +1,7 @@
+Two Developer scratch orgs returned identical rows.
+2026-12-27T03:38:15Z to 2026-12-27T03:45:00Z
+2026-12-27T03:38:16Z to 2026-12-27T03:44:40Z
+APIs 50.0, 62.0, 67.0 and 68.0. Deletion verified.
+Communities was enabled. A before update trigger copies the partner
+flag into Description for the renamed record. The class and trigger
+ran at the same API. The saved tests roll back.

@@ -1,0 +1,7 @@
+Two Developer scratch orgs returned identical rows.
+2026-12-27T03:42:48Z to 2026-12-27T03:46:27Z
+2026-12-27T03:47:14Z to 2026-12-27T03:49:40Z
+APIs 50.0, 62.0, 67.0 and 68.0. Deletion verified.
+Communities was enabled. A before update trigger copies the incoming
+flag into Description for the renamed record. The test reads both
+fields from storage. The class and trigger ran at the same API.

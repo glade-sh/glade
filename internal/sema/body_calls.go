@@ -1644,6 +1644,17 @@ func ambiguousCallDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol
 
 func checkSemaMemberAccess(from typesys.TypeSymbol, context typesys.MemberSymbol, callee string, target resolvedMember, start, end int, source string, model *semaTypeMemberView) (diagnostic.Diagnostic, bool) {
 	access := accessModifier(target.member.Modifiers)
+	// A class member without an access modifier is private. The visibility of
+	// the receiver does not change the visibility of the member.
+	// NATIVE testdata/member_visibility/org.tsv:2-55
+	if access == "" && (target.member.Kind == apexast.DeclarationField || target.member.Kind == apexast.DeclarationProperty || target.member.Kind == apexast.DeclarationMethod) {
+		if owner, known := model.lookupName(target.owner); known && owner.kind == apexast.DeclarationClass && !owner.platform && !owner.sobject && !owner.dependency &&
+			// A top-level class without public or global does not save; a caller
+			// is told that the class does not exist.
+			(owner.nestingDepth > 0 || accessModifier(owner.modifiers) != "") {
+			access = "private"
+		}
+	}
 	if access == "" || access == "public" || access == "global" || access == "webservice" {
 		return diagnostic.Diagnostic{}, false
 	}
@@ -1667,12 +1678,26 @@ func checkSemaMemberAccess(from typesys.TypeSymbol, context typesys.MemberSymbol
 	if allowed {
 		return diagnostic.Diagnostic{}, false
 	}
+	native := ""
+	if owner, known := model.lookupName(target.owner); known && !owner.platform && !owner.sobject && !owner.dependency {
+		switch target.member.Kind {
+		case apexast.DeclarationMethod:
+			native = "Method is not visible: " + nativeLifecycleSignature(target.owner, target.member)
+		case apexast.DeclarationField, apexast.DeclarationProperty:
+			native = "Variable is not visible: " + target.owner + "." + target.member.Name
+		}
+	}
+	message := native
+	if message == "" {
+		message = fmt.Sprintf("%s %q cannot access %s %s %q", context.Kind, context.Name, access, target.member.Kind, callee)
+	}
 	return diagnostic.Diagnostic{
-		Severity: diagnostic.Error,
-		Code:     "GLADESEMA010",
-		Message:  fmt.Sprintf("%s %q cannot access %s %s %q", context.Kind, context.Name, access, target.member.Kind, callee),
-		File:     from.File,
-		Range:    semaRange(source, start, end),
+		Severity:      diagnostic.Error,
+		NativeMessage: native,
+		Code:          "GLADESEMA010",
+		Message:       message,
+		File:          from.File,
+		Range:         semaRange(source, start, end),
 	}, true
 }
 
@@ -3663,6 +3688,11 @@ func inferSemaFieldAccessType(expr string, scope map[string]string, model *semaT
 		}
 		if target, ok := semaResolveFieldPath(model, receiverType, strings.Join(parts[startIndex:], ".")); ok {
 			return target.member.Type
+		}
+		// A field holder can name a token even when a base class has a
+		// static of the same name. Resolve it before the field-name fallback.
+		if firstPartScoped && inheritedSchemaFieldToken(model, scope[semaCurrentTypeScopeKey], parts) {
+			return "Schema.SObjectField"
 		}
 		// A schema field-set token has a known type before the text fallback
 		// considers a member name as a possible collection type.

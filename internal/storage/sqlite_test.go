@@ -521,3 +521,42 @@ func TestSQLiteToolingStateRequiresNewerReader(t *testing.T) {
 		})
 	}
 }
+
+func TestPackageNamespaceIdentityAfterReopen(t *testing.T) {
+	store, err := OpenSQLite(filepath.Join(t.TempDir(), "schema.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	before := NewOrgState()
+	before.Objects["Note__c"] = ObjectState{Definition: ObjectDefinition{APIName: "Note__c"}}
+	before.Metadata.DeclaredPackages = []string{"sub", "next", "other"}
+	if err := store.Save(before); err != nil {
+		t.Fatal(err)
+	}
+	after := SnapshotRuntimeOrg(&before)
+	sources := []string{"sub"}
+	after.SetSourceNamespaces(sources)
+	sources[0] = "other"
+	if before.PersistedFieldsEqual(after) || before.PersistedFieldsIdentical(after) {
+		t.Fatal("namespace-only delta ignored")
+	}
+	if err := store.SaveDelta(before, after); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	clone := SnapshotRuntimeOrg(&loaded)
+	clone.SetSourceNamespaces([]string{"next"})
+	for _, tc := range []struct {
+		org    OrgState
+		prefix string
+		want   bool
+	}{{before, "sub", false}, {after, "sub", true}, {loaded, "sub", true}, {clone, "sub", false}, {clone, "next", true}, {loaded, "next", false}, {loaded, "other", false}} {
+		if got, ok := ResolveObjectName(tc.org, tc.prefix+"__Note__c"); ok != tc.want || ok && got != "Note__c" {
+			t.Errorf("prefix %q = %q, %t, want found %t", tc.prefix, got, ok, tc.want)
+		}
+	}
+}

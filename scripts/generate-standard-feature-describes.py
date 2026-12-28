@@ -679,6 +679,23 @@ def pack_messaging_lookup_schema(supplements):
                 continue
             if observation.get("exceptionMessage", "").startswith("No such column 'ConversationId' on entity 'MessagingSession'."):
                 maps["messagingsession"][row["api"]]["conversationid"]["dynamicQuery"] = False
+    # These queries name the root directly, including when global describe
+    # omits it. Store the object result separately from field membership.
+    catalog = fixture.with_name("standard_catalog_additions")
+    queries = (catalog / "source/L2DriftCapacity.cls.txt").read_text()
+    roots = set(re.findall(r"\bFROM\s+(\w+)", queries))
+    root, = roots
+    with (catalog / "capacity.tsv").open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            result = row["outcome"].split("Q|", 1)[1].split("\\n")
+            answers = [line.split("=", 1)[1] for line in result]
+            if all(value == f"System.QueryException sObject type '{root}' is not supported." for value in answers):
+                available = False
+            elif all(value.startswith("ok ") for value in answers):
+                available = True
+            else:
+                raise ValueError(f"inconsistent query results for {root} at {row['api']}")
+            maps[root.lower()][row["api"]][""] = {"dynamicQuery": available}
     return maps
 
 

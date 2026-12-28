@@ -1,0 +1,9 @@
+capture: schema_paths
+apis: 50.0 62.0 66.0 67.0 68.0
+routes: anonymous istest
+First Developer scratch run 2026-12-27T00:54:36Z to 2026-12-27T00:59:16Z.
+Second Developer scratch run 2026-12-27T00:55:00Z to 2026-12-27T00:59:28Z.
+Both runs gave identical rows. No DML, zero residue, both deletions verified.
+The driver deployed and verified per-version copies of the saved classes.
+The project uses 67.0 as the replay placeholder. The test methods report
+observations by failing an assertion. Anonymous drivers use debug output.

@@ -5,11 +5,38 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+// ReadAccess applies to the current request only.
+type ReadAccess interface {
+	Object(string, string) bool
+	ReadField(string, string) bool
+	Visible(string, storage.Record) bool
+}
+
 type Manager struct {
-	Org *storage.OrgState
+	access ReadAccess
+	schema func(string, storage.ObjectState) storage.ObjectDefinition
+	Org    *storage.OrgState
+	engine *dml.RequestEngine
+}
+
+func (m Manager) WithReadAccess(access ReadAccess, schema func(string, storage.ObjectState) storage.ObjectDefinition) Manager {
+	m.access, m.schema = access, schema
+	return m
+}
+
+func NewWithEngine(engine *dml.RequestEngine) Manager {
+	return Manager{Org: engine.Org, engine: engine}
+}
+
+func (m Manager) mutationEngine() *dml.RequestEngine {
+	if m.engine != nil {
+		return m.engine
+	}
+	return &dml.RequestEngine{Engine: dml.NewEngine(m.Org)}
 }
 
 func New(org *storage.OrgState) Manager {
@@ -110,6 +137,9 @@ func (m Manager) ListObjects(opts ListObjectsOptions) ObjectList {
 	sort.Strings(names)
 	out := ObjectList{Objects: make([]ObjectSummary, 0, len(names))}
 	for _, name := range names {
+		if m.access != nil && !m.access.Object(name, "isAccessible") {
+			continue
+		}
 		object := m.Org.Objects[name]
 		category, capabilities := objectCategoryAndCapabilities(name, object.Definition)
 		summary := ObjectSummary{
@@ -119,11 +149,11 @@ func (m Manager) ListObjects(opts ListObjectsOptions) ObjectList {
 			KeyPrefix:    object.Definition.KeyPrefix,
 			Category:     category,
 			Capabilities: capabilities,
-			Records:      liveRecordCount(object),
 		}
 		if query != "" && !objectSummaryMatches(summary, query) {
 			continue
 		}
+		summary.Records = m.liveRecordCount(name, object)
 		out.Objects = append(out.Objects, summary)
 	}
 	return out
@@ -169,10 +199,10 @@ func (m Manager) ListRecords(objectName string, opts ListRecordsOptions) (Record
 		record := object.Records[id]
 		record.ID = id
 		record.Object = resolved
-		if record.System.IsDeleted && !opts.IncludeDeleted {
+		if record.System.IsDeleted && !opts.IncludeDeleted || m.access != nil && !m.access.Visible(resolved, record) {
 			continue
 		}
-		row := recordRow(resolved, object.Definition, record)
+		row := m.recordRow(resolved, object.Definition, record)
 		if query != "" && !rowMatches(row, query) {
 			continue
 		}
@@ -204,12 +234,12 @@ func (m Manager) RecordDetail(objectName, id string) (RecordRow, error) {
 		return RecordRow{}, fmt.Errorf("unknown object %s", objectName)
 	}
 	storedID, record, ok := storage.LookupRecordByID(object.Records, storage.ID(id))
-	if !ok {
+	if !ok || m.access != nil && !m.access.Visible(resolved, record) {
 		return RecordRow{}, fmt.Errorf("record %s not found", id)
 	}
 	record.ID = storedID
 	record.Object = resolved
-	return recordRow(resolved, object.Definition, record), nil
+	return m.recordRow(resolved, object.Definition, record), nil
 }
 
 func (m Manager) object(objectName string) (string, storage.ObjectState, bool) {
@@ -221,13 +251,19 @@ func (m Manager) object(objectName string) (string, storage.ObjectState, bool) {
 		return "", storage.ObjectState{}, false
 	}
 	object, ok := m.Org.Objects[resolved]
+	if ok && m.access != nil {
+		if !m.access.Object(resolved, "isAccessible") {
+			return "", storage.ObjectState{}, false
+		}
+		object.Definition = m.schema(resolved, object)
+	}
 	return resolved, object, ok
 }
 
-func liveRecordCount(object storage.ObjectState) int {
+func (m Manager) liveRecordCount(name string, object storage.ObjectState) int {
 	count := 0
 	for _, record := range object.Records {
-		if !record.System.IsDeleted {
+		if !record.System.IsDeleted && (m.access == nil || m.access.Visible(name, record)) {
 			count++
 		}
 	}
@@ -396,9 +432,12 @@ func fieldControl(name string, field storage.Field) string {
 		return "number"
 	case storage.FieldBlob:
 		return "textarea"
-	default:
-		return "text"
+	case storage.FieldString:
+		if field.LongTextArea || strings.EqualFold(field.DisplayType, "TEXTAREA") {
+			return "textarea"
+		}
 	}
+	return "text"
 }
 
 func fieldRequired(field storage.Field) bool {
@@ -439,11 +478,11 @@ func sortedRecordIDs(object storage.ObjectState) []storage.ID {
 	return out
 }
 
-func recordRow(objectName string, definition storage.ObjectDefinition, record storage.Record) RecordRow {
+func (m Manager) recordRow(objectName string, definition storage.ObjectDefinition, record storage.Record) RecordRow {
 	row := RecordRow{
 		ID:      string(record.ID),
 		Object:  objectName,
-		Title:   recordTitle(record),
+		Title:   m.recordTitle(objectName, record),
 		Deleted: record.System.IsDeleted,
 		Fields:  make(map[string]any, len(definition.Fields)),
 	}
@@ -467,8 +506,11 @@ func recordRow(objectName string, definition storage.ObjectDefinition, record st
 	return row
 }
 
-func recordTitle(record storage.Record) string {
+func (m Manager) recordTitle(objectName string, record storage.Record) string {
 	for _, field := range []string{"Name", "DeveloperName", "Username", "Subject"} {
+		if m.access != nil && !m.access.ReadField(objectName, field) {
+			continue
+		}
 		value, ok := record.GetField(field)
 		if !ok {
 			continue

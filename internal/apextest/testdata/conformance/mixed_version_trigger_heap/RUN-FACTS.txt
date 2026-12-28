@@ -1,0 +1,42 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0
+Captured at: 2026-12-26T08:20:40Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components.
+
+one
+started: 2026-12-26T08:20:40Z
+finished: 2026-12-26T08:21:51Z
+routes: istest tooling
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 1c10df3cdf7bd3ab
+mode: live
+run mode: phase; phase apis: 62.0 67.0; case runs in phase mode: 8; deferred from rename: 0
+
+two
+started: 2026-12-26T08:20:40Z
+finished: 2026-12-26T08:21:44Z
+routes: istest tooling
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 1c10df3cdf7bd3ab
+mode: live
+run mode: phase; phase apis: 62.0 67.0; case runs in phase mode: 8; deferred from rename: 0
+
+Follow-up to the Callable cases in trigger_heap_contexts. The class is
+created by the Tooling endpoint for the intended caller version. Read the
+verify row for its measured ApiVersion. class_api is the saved test's version.
+The saved test invokes a synthetic Callable, which inserts the Account list.
+H|pre|before|after|post is relative to the Callable entry. The trigger and
+list helper are the ones used in trigger_heap_contexts. Only verified cross
+version pairs are evidence for mixed callers.
+The Tooling readbacks immediately before each saved test name both
+the caller and the trigger. The api column is the test and trigger phase,
+including on the install row. The POST endpoint uses the caller version.
+The control requires a stored Account and two trigger readings. None means
+Name only. Own adds a distinct 100-character Description on each row.
+All four byte readings subtract the start of the inserting call method.

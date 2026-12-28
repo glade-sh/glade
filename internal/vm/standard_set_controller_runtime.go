@@ -134,6 +134,19 @@ func (vm *VM) LoadStandardSetListViews(paths []string) error {
 // LoadListViewMetadata exposes deployed list-view identity to every Apex entry
 // point. A supplied reader keeps cached test orgs on their captured metadata.
 func LoadListViewMetadata(org *storage.OrgState, paths []string, readFile func(string) ([]byte, error)) error {
+	var ids ListViewIDs
+	return ids.Load(org, paths, readFile)
+}
+
+type listViewKey struct{ object, name string }
+
+// ListViewIDs keeps filter IDs stable across edits to a server's project.
+type ListViewIDs struct {
+	byName   map[listViewKey]storage.ID
+	sequence uint64
+}
+
+func (ids *ListViewIDs) Load(org *storage.OrgState, paths []string, readFile func(string) ([]byte, error)) error {
 	if org == nil || len(paths) == 0 {
 		return nil
 	}
@@ -143,6 +156,13 @@ func LoadListViewMetadata(org *storage.OrgState, paths []string, readFile func(s
 	storage.EnsureStandardObject(org, "ListView")
 	views := org.Objects["ListView"]
 	generator := storage.NewRuntimeIDGeneratorForOrg(org)
+	generator.Sequences["ListView"] = ids.sequence
+	byName := make(map[listViewKey]storage.ID, len(views.Records)+len(paths))
+	for id, record := range views.Records {
+		name, _ := record.GetField("DeveloperName")
+		kind, _ := record.GetField("SobjectType")
+		byName[listViewKey{strings.ToLower(storageValueText(kind)), storageValueText(name)}] = id
+	}
 	for _, path := range paths {
 		data, err := readFile(path)
 		if err != nil {
@@ -153,27 +173,18 @@ func LoadListViewMetadata(org *storage.OrgState, paths []string, readFile func(s
 			return err
 		}
 		objectType := filepath.Base(filepath.Dir(filepath.Dir(path)))
-		var id storage.ID
-		for existing, record := range views.Records {
-			name, _ := record.GetField("DeveloperName")
-			kind, _ := record.GetField("SobjectType")
-			if storageValueText(name) == metadata.Name && strings.EqualFold(storageValueText(kind), objectType) {
-				id = existing
-				break
-			}
-		}
+		key := listViewKey{strings.ToLower(objectType), metadata.Name}
+		id := byName[key]
 		if id == "" {
-			for {
-				id, err = generator.Next("ListView")
+			id = ids.byName[key]
+			if id == "" || views.HasRecordID(id) {
+				id, err = generator.NextUnoccupied("ListView", views.Records)
 				if err != nil {
 					return err
 				}
-				// Native filter getters expose an 18-character ListView identity.
 				id = storage.ID(displayIDText(string(id)))
-				if _, exists := views.Records[id]; !exists {
-					break
-				}
 			}
+			byName[key] = id
 		}
 		views.PutRecord(id, storage.Record{ID: id, Object: "ListView", Fields: map[string]storage.Value{
 			"DeveloperName": storage.StringValue(metadata.Name), "Name": storage.StringValue(metadata.Label),
@@ -181,6 +192,8 @@ func LoadListViewMetadata(org *storage.OrgState, paths []string, readFile func(s
 		}})
 	}
 	org.Objects["ListView"] = views
+	ids.byName = byName
+	ids.sequence = generator.Sequences["ListView"]
 	return nil
 }
 

@@ -207,7 +207,6 @@ func TestRESTAPIWindowUncapturedDifferential(t *testing.T) {
 	h := newEmptyCompileResultsServer(t)
 	for _, tc := range []struct{ path, message string }{
 		{"/services/data/v50.0/sobjects/Account/describe", "unsupported API version v50.0"},
-		{"/services/data/v61.0/query?q=SELECT+Id+FROM+Account", "unsupported API version v61.0"},
 		{"/services/data/v64.0/sobjects/Account/describe", "unsupported API version v64.0"},
 		{"/services/data/v69.0/query?q=SELECT+Id+FROM+Account", "The requested resource does not exist"},
 		{"/services/data/v64.0/limits/recordCount", "unsupported API version v64.0"},
@@ -703,8 +702,8 @@ func TestRESTAPIWindowRejectedQueryDoesNotMutateSpread(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
-	if rec.Code != http.StatusNotFound {
-		t.Fatalf("status %d, want previous 404", rec.Code)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status %d, want 400", rec.Code)
 	}
 	if !reflect.DeepEqual(before.Objects, org.Objects) {
 		t.Fatal("rejected query mutated the org object inventory")
@@ -726,8 +725,8 @@ func TestRESTAPIWindowRejectedQueryPreservesLegacyFeatures(t *testing.T) {
 			req.Header.Set("Content-Type", "application/json")
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, req)
-			if rec.Code != http.StatusNotFound {
-				t.Fatalf("status %d, want 404", rec.Code)
+			if rec.Code != http.StatusBadRequest {
+				t.Fatalf("status %d, want 400", rec.Code)
 			}
 			if org.Features != nil {
 				t.Fatal("rejected query initialized the legacy feature profile")

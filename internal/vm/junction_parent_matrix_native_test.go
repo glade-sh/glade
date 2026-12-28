@@ -81,7 +81,7 @@ var junctionMatrixUsers = map[string]string{"U1": "005000000000011", "U2": "0050
 // junctionMatrixMachine builds the junction fixture for one stage and runs as
 // actor. Parents are FirstParent__c (owner U1) and SecondParent__c (owner U2),
 // two records each; the junction Widget__c links the first record of each.
-func junctionMatrixMachine(t *testing.T, api, stage, actor string) *VM {
+func junctionMatrixMachine(t testing.TB, api, stage, actor string) *VM {
 	t.Helper()
 	machine := recordSharingControlMachine(t, "Private")
 	machine.currentMethod = Method{APIVersion: api}

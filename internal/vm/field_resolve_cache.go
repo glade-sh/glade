@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"strings"
 	"sync"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -73,6 +74,32 @@ func (vm *VM) resolveFieldName(definition storage.ObjectDefinition, name string)
 		return cached.FieldName, cached.OK
 	}
 	resolved, ok := storage.ResolveFieldName(definition, namespace, name)
+	if !ok && vm.Org != nil {
+		resolved, ok = storage.ResolveQueryFieldName(vm.Org, definition, name)
+	}
 	cached := vm.fieldResolveCache.store(key, fieldResolveLookup{FieldName: resolved, OK: ok})
 	return cached.FieldName, cached.OK
+}
+
+// localRelationshipName is the loaded relationship of the project that a prefix
+// declared nowhere stands for (storage.OrgState.UndeclaredLocalName).
+func (vm *VM) localRelationshipName(record Value, name string) string {
+	if vm.Org == nil || !hasSuffixFold(name, "__r") {
+		return name
+	}
+	local, undeclared := vm.Org.UndeclaredLocalName(name)
+	if !undeclared {
+		return name
+	}
+	loaded := false
+	for key := range record.Fields {
+		if strings.EqualFold(key, name) {
+			return name
+		}
+		loaded = loaded || strings.EqualFold(key, local)
+	}
+	if loaded {
+		return local
+	}
+	return name
 }

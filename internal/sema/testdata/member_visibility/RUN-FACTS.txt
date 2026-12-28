@@ -1,0 +1,4 @@
+Captured 2026-12-23 UTC. Saved Apex, deployed together at 50.0, 62.0 and 68.0.
+The table keeps the version, file, line, column and message of every deployment error.
+UvnHost declares the two inner classes. The other three classes use their members.
+Public and individually annotated members are controls on adjacent lines.

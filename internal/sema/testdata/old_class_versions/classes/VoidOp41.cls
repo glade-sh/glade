@@ -1,0 +1,1 @@
+public class VoidOp41 { public static void run() { Integer a = 1 + System.debug('x'); } }

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/tzdata"
 )
 
 func flowCapturedTransformVariable(frame *flowFrame, reference string) bool {
@@ -198,7 +199,7 @@ func (e *Engine) flowTransformTargetValue(field storage.Field, value storage.Val
 			if !ok || user.Fields["TimeZoneSidKey"].String != "America/Los_Angeles" {
 				return storage.Value{}, false
 			}
-			zone, err := time.LoadLocation("America/Los_Angeles")
+			zone, err := tzdata.Load("America/Los_Angeles")
 			if err != nil {
 				return storage.Value{}, false
 			}

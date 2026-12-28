@@ -51,19 +51,25 @@ func SavedPaymentConstructorVersionError(index typesys.Index, file, apiVersion, 
 
 func paymentConstructorVersionError(diagnostics []diagnostic.Diagnostic, file string) *diagnostic.Diagnostic {
 	for _, d := range diagnostics {
-		if (file == "" || d.File == file) && d.Code == "GLADESEMA028" && strings.HasPrefix(d.NativeMessage, paymentConstructorVersionPrefix) &&
-			strings.Contains(d.NativeMessage, ": void commercepayments.") {
+		if (file == "" || d.File == file) && isPaymentConstructorVersionError(d) {
 			return &d
 		}
 	}
 	return nil
 }
 
+func isPaymentConstructorVersionError(d diagnostic.Diagnostic) bool {
+	return d.Code == "GLADESEMA028" && strings.HasPrefix(d.NativeMessage, paymentConstructorVersionPrefix) &&
+		strings.Contains(d.NativeMessage, ": void commercepayments.") && strings.Contains(d.NativeMessage, ".<init>(")
+}
+
 // Payment request constructors were added after the first API versions:
 // AuthorizationReversalRequest in 51.0 and PostAuthorizationRequest in 54.0
 // (g2p_payment_adapter_neighbors/org.tsv:192-229 and 268-305, APIs 50.0-68.0).
+// NATIVE testdata/receiver_calls/org.tsv:98-105,122-129,162-165
 func (a *Analyzer) semaPaymentConstructorNotAdded(typ typesys.TypeSymbol, resolvedTypeName string, expr ir.Expr, scope irSemaScope, start int, source string, model *semaTypeMemberView) (diagnostic.Diagnostic, bool) {
-	if len(expr.NamedArgs) != 0 || !(model.anonymous || typ.IsTest) {
+	// Before 50.0 only a test class and Execute Anonymous are refused.
+	if len(expr.NamedArgs) != 0 || !(model.anonymous || typ.IsTest || newRefusals(typ)) {
 		return diagnostic.Diagnostic{}, false
 	}
 	var added int
@@ -83,12 +89,12 @@ func (a *Analyzer) semaPaymentConstructorNotAdded(typ typesys.TypeSymbol, resolv
 	if members, ok := model.lookup(normalizeName(resolvedTypeName)); !ok || !members.platform {
 		return diagnostic.Diagnostic{}, false
 	}
-	// Every operand must resolve without project members. A conditional can
-	// otherwise infer its result from just one of its branches.
+	// A field with a declared scalar type supplies the same argument as
+	// a local. Do not rely on inferred members of a project object.
 	locals := newIRSemaScope(nil)
 	locals.anonymous = scope.anonymous
 	for name, declared := range scope.flat() {
-		if !scope.hasNonFieldBinding(name) {
+		if !scope.hasNonFieldBinding(name) && !semaSystemBuiltinBase(semaCanonicalPlatformAlias(declared)) {
 			declared = ""
 		}
 		locals.declare(name, declared)
@@ -171,7 +177,7 @@ func (a *Analyzer) paymentPlatformOperand(expr ir.Expr, scope, locals irSemaScop
 		return false
 	}
 	// A dotted variable or flattened method call also carries its receiver
-	// in its name. Exclude fields and project-defined receivers even when a
+	// in its name. Exclude project-defined receivers even when a
 	// platform member has the same spelling.
 	path := expr.Name
 	if expr.Kind == ir.ExprCall {

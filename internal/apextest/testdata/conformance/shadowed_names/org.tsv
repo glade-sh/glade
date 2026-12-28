@@ -1,0 +1,33 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	run
+ShadowedFieldTest	50.0	istest	true	Passed	differentType=Pass; inLoop=Pass; sameType=Pass	50.0	50.0	n/a	one
+ShadowedFieldTest	62.0	istest	true	Passed	differentType=Pass; inLoop=Pass; sameType=Pass	62.0	62.0	n/a	one
+ShadowedFieldTest	67.0	istest	true	Passed	differentType=Pass; inLoop=Pass; sameType=Pass	67.0	67.0	n/a	one
+ShadowedFieldTest	68.0	istest	true	Passed	differentType=Pass; inLoop=Pass; sameType=Pass	68.0	68.0	n/a	one
+parameter	50.0	anonymous	True	True	ok	n/a	50.0	0	one
+parameter	62.0	anonymous	True	True	ok	n/a	62.0	0	one
+parameter	67.0	anonymous	True	True	ok	n/a	67.0	0	one
+parameter	68.0	anonymous	True	True	ok	n/a	68.0	0	one
+parameterPrefix	50.0	anonymous	True	True	ok	n/a	50.0	0	one
+parameterPrefix	62.0	anonymous	True	True	ok	n/a	62.0	0	one
+parameterPrefix	67.0	anonymous	True	True	ok	n/a	67.0	0	one
+parameterPrefix	68.0	anonymous	True	True	ok	n/a	68.0	0	one
+parameterBad	50.0	anonymous	False	False	Unary prefix increment can only be applied to numeric expressions: String	n/a	50.0	0	one
+parameterBad	62.0	anonymous	False	False	Unary prefix increment can only be applied to numeric expressions: String	n/a	62.0	0	one
+parameterBad	67.0	anonymous	False	False	Unary prefix increment can only be applied to numeric expressions: String	n/a	67.0	0	one
+parameterBad	68.0	anonymous	False	False	Unary prefix increment can only be applied to numeric expressions: String	n/a	68.0	0	one
+ShadowedFieldTest	50.0	istest	true	Passed	differentType=Pass; inLoop=Pass; sameType=Pass	50.0	50.0	n/a	two
+ShadowedFieldTest	62.0	istest	true	Passed	differentType=Pass; inLoop=Pass; sameType=Pass	62.0	62.0	n/a	two
+ShadowedFieldTest	67.0	istest	true	Passed	differentType=Pass; inLoop=Pass; sameType=Pass	67.0	67.0	n/a	two
+ShadowedFieldTest	68.0	istest	true	Passed	differentType=Pass; inLoop=Pass; sameType=Pass	68.0	68.0	n/a	two
+parameter	50.0	anonymous	True	True	ok	n/a	50.0	0	two
+parameter	62.0	anonymous	True	True	ok	n/a	62.0	0	two
+parameter	67.0	anonymous	True	True	ok	n/a	67.0	0	two
+parameter	68.0	anonymous	True	True	ok	n/a	68.0	0	two
+parameterPrefix	50.0	anonymous	True	True	ok	n/a	50.0	0	two
+parameterPrefix	62.0	anonymous	True	True	ok	n/a	62.0	0	two
+parameterPrefix	67.0	anonymous	True	True	ok	n/a	67.0	0	two
+parameterPrefix	68.0	anonymous	True	True	ok	n/a	68.0	0	two
+parameterBad	50.0	anonymous	False	False	Unary prefix increment can only be applied to numeric expressions: String	n/a	50.0	0	two
+parameterBad	62.0	anonymous	False	False	Unary prefix increment can only be applied to numeric expressions: String	n/a	62.0	0	two
+parameterBad	67.0	anonymous	False	False	Unary prefix increment can only be applied to numeric expressions: String	n/a	67.0	0	two
+parameterBad	68.0	anonymous	False	False	Unary prefix increment can only be applied to numeric expressions: String	n/a	68.0	0	two

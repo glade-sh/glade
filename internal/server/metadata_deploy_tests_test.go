@@ -10,8 +10,8 @@ import (
 )
 
 // glade-dx META-01: a check-only multipart deploy names its options part
-// entity_content and asks for RunSpecifiedTests. The local job cannot run the
-// named tests, so it must refuse instead of reporting Succeeded with no tests.
+// entity_content and asks for RunSpecifiedTests. It must never report
+// Succeeded without having run the named tests.
 func TestMetadataDeployRunSpecifiedTestsIsNotReportedAsSucceeded(t *testing.T) {
 	const ns = "http://soap.sforce.com/2006/04/metadata"
 	var archive bytes.Buffer
@@ -51,8 +51,11 @@ func TestMetadataDeployRunSpecifiedTestsIsNotReportedAsSucceeded(t *testing.T) {
 		name, body, contentType, want string
 		status                        int
 	}{
-		{"multipart entity_content", string(multipartBody(testOptions, archive.Bytes())), "multipart/form-data; boundary=B", "does not run Apex tests", http.StatusNotImplemented},
-		{"multipart runTests without level", string(multipartBody(`{"deployOptions":{"checkOnly":true,"runTests":["GladeDxHttpCheckTest"]}}`, archive.Bytes())), "multipart/form-data; boundary=B", "does not run Apex tests", http.StatusNotImplemented},
+		// The named test never calls GladeDxHttpCheck and the object it reads
+		// is missing, so the validation fails.
+		{"multipart entity_content", string(multipartBody(testOptions, archive.Bytes())), "multipart/form-data; boundary=B", `"id"`, http.StatusCreated},
+		// Native: metadata_deploy_run_tests/org.tsv runtests_without_level.
+		{"multipart runTests without level", string(multipartBody(`{"deployOptions":{"checkOnly":true,"runTests":["GladeDxHttpCheckTest"]}}`, archive.Bytes())), "multipart/form-data; boundary=B", "runTests can only be used with a testLevel of RunSpecifiedTests", http.StatusForbidden},
 		// Native: g2p_writes/org.tsv metadata/deployRequest "valid". A JSON
 		// body with deployOptions is a quick-deploy request and is refused.
 		{"json substitute", testOptions, "application/json", "ARGUMENT_OBJECT_PARSE_ERROR", http.StatusBadRequest},
@@ -67,8 +70,17 @@ func TestMetadataDeployRunSpecifiedTestsIsNotReportedAsSucceeded(t *testing.T) {
 			if response.code != tc.status || !strings.Contains(string(response.raw), tc.want) {
 				t.Errorf("deploy returned HTTP %d %s, want %d containing %q", response.code, response.raw, tc.status, tc.want)
 			}
-			if got := len(s.server.metadataJobs); got != 0 {
-				t.Errorf("deploy published %d jobs, want none", got)
+			for _, job := range s.server.metadataJobs {
+				if job.status() != "Failed" {
+					t.Errorf("deploy job status = %s, want Failed", job.status())
+				}
+			}
+			want := 0
+			if tc.status == http.StatusCreated {
+				want = 1
+			}
+			if got := len(s.server.metadataJobs); got != want {
+				t.Errorf("deploy published %d jobs, want %d", got, want)
 			}
 		})
 	}

@@ -141,6 +141,14 @@ func (vm *VM) setupObjectDMLRefusal(op string, records Value, allOrNone, idListI
 		}
 		partialScalar := legacySetupRule && !strings.EqualFold(objectName, "BusinessHours") &&
 			apexversion.AtLeast(vm.currentMethod.APIVersion, 67)
+		// NATIVE limited_profile_baseline_access. A partial USER_MODE insert
+		// into a read-only setup object reports the operation on the row.
+		if legacySetupRule && op == "insert" && !allOrNone && mode == "USER_MODE" &&
+			!strings.EqualFold(objectName, "BusinessHours") && vm.objectWritePermissionDenied(objectName, "isCreateable") &&
+			vm.projectPermissionsApply() {
+			partialScalar = true
+			message = "DML operation INSERT not allowed on " + objectName
+		}
 		if !legacySetupRule && op == "insert" {
 			// A scalar refusal consumes the statement and row. The privacy
 			// policy refusal also charges an all-or-none list at this stage.
@@ -261,10 +269,8 @@ func (vm *VM) setupInsertRowRefusals(op string, records Value, allOrNone, idList
 	return refusals, remaining
 }
 
-// setupInsertRowsRemaining is the list the access preflights of a partial
-// insert inspect: the submitted rows without the refused setup rows. The rows
-// keep their references. The list itself is detached, so the caller's list is
-// only ever written through the row pipeline, which receives it whole.
+// Access checks inspect a detached list of surviving rows. Only the
+// save pipeline receives the original list for writing back IDs.
 func setupInsertRowsRemaining(records Value, refusals []dml.Result) Value {
 	remaining := records
 	remaining.Ref = 0
@@ -276,22 +282,6 @@ func setupInsertRowsRemaining(records Value, refusals []dml.Result) Value {
 		remaining.SetList(append(remaining.Coll.GetList(), record))
 	}
 	return remaining
-}
-
-// setupInsertRecordFailures is the row-pipeline form of setupInsertRowRefusals.
-func (vm *VM) setupInsertRecordFailures(records []storage.Record, mode string) []dml.Result {
-	var failures []dml.Result
-	for i, record := range records {
-		message, ok := vm.setupInsertRowDMLMessage(record.Object, mode)
-		if !ok {
-			continue
-		}
-		if failures == nil {
-			failures = make([]dml.Result, len(records))
-		}
-		failures[i] = dml.Result{StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", Error: message}
-	}
-	return failures
 }
 
 // Partial inserts with refused setup rows require an indexed key for

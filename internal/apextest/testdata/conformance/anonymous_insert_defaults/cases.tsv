@@ -1,0 +1,4 @@
+id	route	file	api
+localMethod	anonymous	anonymous/localMethod.apex	50.0 62.0 67.0 68.0
+localClass	anonymous	anonymous/localClass.apex	50.0 62.0 67.0 68.0
+localReads	anonymous	anonymous/localReads.apex	50.0 62.0 67.0 68.0

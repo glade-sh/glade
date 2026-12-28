@@ -63,7 +63,8 @@ func TestTargetOfACompoundAssignmentRunsOnce(t *testing.T) {
 		{"elementOfAnElement", "Once.kept[Once.next()].own[1] += 5;", func(s *state) { s.hits, s.kept = "1", "0(1, 7, 3)0 0(1, 2, 3)0 0(1, 2, 3)0" }},
 		{"ownFieldAsIndex", "Once.kept[0].ownIndex();", func(s *state) { s.kept = "0(6, 2, 3)1 0(1, 2, 3)0 0(1, 2, 3)0" }},
 		{"ownMethodAsIndex", "Once.kept[0].ownCall();", func(s *state) { s.hits, s.kept = "1", "0(6, 2, 3)1 0(1, 2, 3)0 0(1, 2, 3)0" }},
-		{"valueReplacesTheParent", "Once.rows[2].Parent = Once.rows[0]; Once.rows[2].Parent.NumberOfEmployees += Once.move(Once.rows[2], Once.rows[1]);", func(s *state) { s.rows = "15a 20b 30c" }},
+		// EvalParent.moved reads the old parent and writes the sum to the new one.
+		{"valueReplacesTheParent", "Once.rows[2].Parent = Once.rows[0]; Once.rows[2].Parent.NumberOfEmployees += Once.move(Once.rows[2], Once.rows[1]);", func(s *state) { s.rows = "10a 15b 30c" }},
 		{"valueRunsOnceToo", "Once.counts[Once.next()] += Once.next();", func(s *state) { s.hits, s.counts = "2", "(11, 20, 30)" }},
 		{"elementPlusPlus", "Once.counts[Once.next()]++;", func(s *state) { s.hits, s.counts = "1", "(11, 20, 30)" }},
 		{"elementMinusMinusBefore", "Integer i = 0; --Once.counts[i++]; Once.hits = i;", func(s *state) { s.hits, s.counts = "1", "(9, 20, 30)" }},

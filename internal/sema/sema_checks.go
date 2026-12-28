@@ -436,6 +436,7 @@ func (a *Analyzer) checkQuerySemantics(index typesys.Index) []diagnostic.Diagnos
 		sourceChecker.requestedAPI = cmp.Or(typ.RequestedAPIVersion, typ.EffectiveAPIVersion)
 		sourceChecker.namedApexReferenceObjects = semaNamedApexSourceType(typ)
 		sourceChecker.savedApexClass = sourceChecker.namedApexReferenceObjects
+		sourceChecker.readDeclaredAsEarlier()
 		jobs = append(jobs, semaQueryJob{sourceChecker, typ.File, facts})
 	}
 	for _, trigger := range index.Triggers {
@@ -457,6 +458,8 @@ func (a *Analyzer) checkQuerySemantics(index typesys.Index) []diagnostic.Diagnos
 		}
 		sourceChecker.requestedAPI = cmp.Or(trigger.RequestedAPIVersion, trigger.EffectiveAPIVersion)
 		sourceChecker.namedApexReferenceObjects = true
+		sourceChecker.trigger = &trigger
+		sourceChecker.readDeclaredAsEarlier()
 		jobs = append(jobs, semaQueryJob{sourceChecker, trigger.File, newSourceFacts(source)})
 	}
 	return runSemaQueryJobs(jobs, semaMethodBodyWorkerCount())
@@ -631,8 +634,10 @@ type querySemanticsChecker struct {
 	// hiddenReferences is Analyzer.hiddenReferences.
 	hiddenReferences map[string][]int
 
-	namespace  string
-	apiVersion int
+	namespace        string
+	sourceNamespaces []string
+	declaredPackages []string
+	apiVersion       int
 	// requestedAPI is the source version before the 50.0 floor; "" when the
 	// route does not record one.
 	requestedAPI   string
@@ -647,6 +652,7 @@ type querySemanticsChecker struct {
 	knownTypes           map[string]bool
 	topLevelTypes        map[string]bool
 	bindingTypes         []typesys.TypeSymbol
+	trigger              *typesys.TriggerSymbol
 	hasBaseline          bool
 	shapeFeatures        []string
 	// permissionProfile is storage.PermissionCaptureProfile of shapeFeatures.
@@ -672,11 +678,13 @@ type querySemanticsChecker struct {
 
 func newQuerySemanticsChecker(index typesys.Index, declaredObjects ...schema.Object) querySemanticsChecker {
 	checker := querySemanticsChecker{
-		namespace:      index.Project.Namespace,
-		objects:        make(map[string]schema.Object, len(index.Objects)),
-		providers:      make(map[string]semaSObjectFieldProvider, len(index.Objects)),
-		declaredFields: make(map[string]int, len(index.Objects)),
-		projectObjects: make(map[string]bool, len(declaredObjects)),
+		namespace:        index.Project.Namespace,
+		sourceNamespaces: index.SourceNamespaces,
+		declaredPackages: index.AllDeclaredPackages(),
+		objects:          make(map[string]schema.Object, len(index.Objects)),
+		providers:        make(map[string]semaSObjectFieldProvider, len(index.Objects)),
+		declaredFields:   make(map[string]int, len(index.Objects)),
+		projectObjects:   make(map[string]bool, len(declaredObjects)),
 
 		declaredCustomFields: declaredCustomFieldNames(declaredObjects),
 		knownTypes:           make(map[string]bool, len(index.Types)),
@@ -769,6 +777,13 @@ func (c querySemanticsChecker) checkFileWithFacts(file string, facts *sourceFact
 	bindingResolver := newSemaBindingResolverForQueries(source, spans, queries, searches)
 	bindingResolver.typeSymbols = c.bindingTypes
 	bindingResolver.file = file
+	if c.trigger != nil && semaThisWord.MatchString(source) {
+		statements, _, _, err := splitTrigger(*c.trigger, source)
+		if body, _, ok := semaBodyFromRange(statements, c.trigger.BodyRange); err == nil && ok {
+			bindingResolver.triggerStatements = statements
+			bindingResolver.triggerFields = semaTriggerFields(body)
+		}
+	}
 	var diagnostics []diagnostic.Diagnostic
 	var recovery apexRecoveryState
 	for _, literal := range queries {
@@ -1022,13 +1037,15 @@ func soslAssignmentDiagnostics(source string, literal semaQueryLiteral, ctx quer
 }
 
 type semaBindingResolver struct {
-	source       string
-	declarations string
-	file         string
-	typeSymbols  []typesys.TypeSymbol
-	spans        semaCodeSpans
-	locations    []semaMethodLocation
-	methods      map[int]semaBindingScope
+	triggerStatements string
+	triggerFields     map[string]typesys.MemberSymbol
+	source            string
+	declarations      string
+	file              string
+	typeSymbols       []typesys.TypeSymbol
+	spans             semaCodeSpans
+	locations         []semaMethodLocation
+	methods           map[int]semaBindingScope
 	// typeFields caches field declarations per enclosing type start. Every
 	// method of a type sees the same field declarations, so scanning the type
 	// body once per type instead of once per method keeps large classes linear.
@@ -1847,8 +1864,6 @@ type queryTextContext struct {
 	// semiJoins receives the problems of WHERE subqueries, which the query
 	// compiler resolves before the outer filter columns.
 	semiJoins *[]diagnostic.Diagnostic
-	// foreignTwinOuter marks a filter whose query is on a foreignTwin.
-	foreignTwinOuter bool
 }
 
 func (ctx queryTextContext) writtenField() string {
@@ -1942,7 +1957,14 @@ func (c querySemanticsChecker) checkSOQLQuery(query soql.Query, objectName strin
 			return diagnostics
 		}
 		item := ctx.diagnostic("GLADESEMA_QUERY_OBJECT", unknownQueryObjectMessage(objectName), objectName, objectCursor)
-		if storage.IsReferenceOnlyStandardObject(objectName) {
+		if semaIsExternalManagedPackageAPIName(c.namespace, objectName) && semaRootSOQLFromObject(ctx.queryText, objectCursor) {
+			// NATIVE semi_join_package_twin/org.tsv aRoot, aOut, aBoth.
+			item.NativeMessage = "Invalid type: Schema." + objectName
+			if !c.anonymousRoute {
+				item.Message = item.NativeMessage
+			}
+			item = ctx.atOpeningBracket(item)
+		} else if storage.IsReferenceOnlyStandardObject(objectName) {
 			item.NativeMessage = "Invalid type: Schema." + objectName
 		} else if len(c.projectObjects) > 0 && (apexversion.Range{Since: 50, Until: 69}).Allows(c.requestedAPI) &&
 			semaUndeclaredLocalCustomQueryObject(objectName) && semaRootSOQLFromObject(ctx.queryText, objectCursor) {
@@ -2060,7 +2082,7 @@ func (c querySemanticsChecker) checkSOQLQuery(query soql.Query, objectName strin
 		if !c.anonymousRoute {
 			whereCtx.semiJoins = &order.semiJoins
 		}
-		whereCtx.foreignTwinOuter = c.foreignTwin(objectName)
+
 		order.filtered = c.checkSOQLCondition(object.Name, *query.Where, whereCtx, cursor, aggregateAliases)
 	}
 	if query.Having != nil {
@@ -2564,9 +2586,7 @@ func (c querySemanticsChecker) semiJoinProblems(objectName string, condition soq
 			}
 		}
 	}
-	if ctx.foreignTwinOuter || c.foreignTwin(condition.Subquery.Object) {
-		return inner, true // Only the checks of the two queries themselves apply.
-	}
+
 	if c.semiJoinTargetName(condition.Subquery.Object) == c.semiJoinTargetName(objectName) {
 		object := condition.Subquery.Object
 		offset := semiJoinInnerObjectOffset(ctx.queryText, object, cursor)
@@ -2838,6 +2858,15 @@ func (c querySemanticsChecker) checkQueryField(objectName, fieldPath string, ctx
 	if item, missing := c.withheldPathProblem(objectName, fieldPath, ctx, cursor); missing {
 		return []diagnostic.Diagnostic{item}
 	}
+	// A standard object can be partial even when the local field is declared.
+	if apexversion.NewRefusalsApply(c.requestedAPI) && storage.IsNamespacedCustomFieldName(fieldPath) && !c.localPrefix(fieldPath) &&
+		!storage.PackageFieldNamespaceAllowed(true, c.sourcelessPackageNamespaces, semaNamespaceFromAPIName(fieldPath)) &&
+		c.customFieldDeclared(objectName, storage.StripAnyNamespaceToken(fieldPath)) {
+		if _, known := c.field(objectName, fieldPath); !known {
+			offset := findQueryIdentifier(ctx.queryText, fieldPath, cursor)
+			return []diagnostic.Diagnostic{ctx.nativeMissingColumnDiagnostic(soql.MissingColumnMessage(fieldPath, objectName), fieldPath, offset, c.anonymousRoute)}
+		}
+	}
 	if !entityDefinitionCustomProjection && !c.hasFieldMetadata(objectName) {
 		if parts := strings.Split(fieldPath, "."); len(parts) == 2 {
 			if target, absent := c.plainDeveloperAbsentParentLeaf(objectName, parts); absent {
@@ -2876,7 +2905,7 @@ func (c querySemanticsChecker) checkQueryField(objectName, fieldPath string, ctx
 	}
 	parts := strings.Split(fieldPath, ".")
 	current := objectName
-	if len(parts) > 1 && c.apiNamesMatch(parts[0], objectName) {
+	if len(parts) > 1 && c.apiNamesMatch(objectName, parts[0]) {
 		parts = parts[1:]
 		if len(parts) == 1 {
 			if _, ok := c.field(current, parts[0]); ok {
@@ -2980,7 +3009,7 @@ func (c querySemanticsChecker) checkSOSLQuery(query sosl.Query, ctx queryTextCon
 		object, ok := c.object(returning.Object)
 		if !ok {
 			item := ctx.diagnostic("GLADESEMA_QUERY_OBJECT", fmt.Sprintf("SOSL RETURNING references unknown SObject %q", returning.Object), returning.Object, objectCursor)
-			if !c.anonymousRoute {
+			if !c.anonymousRoute || semaIsExternalManagedPackageAPIName(c.namespace, returning.Object) {
 				item.NativeMessage = soql.MissingObjectMessage(strings.ToLower(returning.Object))
 				item.NativePosition = new(ctx.locator.position(ctx.openingBracket))
 			}
@@ -3026,6 +3055,12 @@ func (c querySemanticsChecker) checkSOSLQuery(query sosl.Query, ctx queryTextCon
 			} else if _, ok := c.field(object.Name, field.Field); !ok {
 				message := soql.MissingColumnMessage(field.Field, object.Name)
 				item := ctx.nativeSOQLDiagnostic("GLADESEMA_SOSL_FIELD", message, field.Field, fieldCursor, true)
+				// NATIVE package_search_identity and package_schema_identity.
+				if !object.EnableSearch && !object.Partial && semaHasAPISuffixFold(object.Name, "__c") {
+					item.NativeMessage = "entity type " + object.Name + " does not support search"
+				} else if c.anonymousRoute && storage.IsNamespacedCustomFieldName(field.Field) && fieldCursor >= 0 {
+					item.NativeMessage = "\n" + savedQueryLineExcerpt(ctx.queryText, 1, fieldCursor+1, message, false)
+				}
 				diagnostics = append(diagnostics, c.deployedQueryProblem(ctx, item, fieldCursor, message))
 			}
 			cursor = maxInt(fieldCursor+len(field.Field), cursor)
@@ -3080,9 +3115,40 @@ func (c querySemanticsChecker) checkSOSLNamespacedField(objectName, path string,
 	return c.checkQueryField(objectName, path, ctx, cursor, false)
 }
 
+// localPrefix reports a prefix that can stand for the project's own names: its
+// namespace, a nested project's, or one that is declared nowhere.
+// readDeclaredAsEarlier lets a source saved before API 50 read a local name
+// under the prefix of a declared package, as Glade 0.5.4 did.
+func (c *querySemanticsChecker) readDeclaredAsEarlier() {
+	if !apexversion.NewRefusalsApply(c.requestedAPI) {
+		c.declaredPackages = nil
+	}
+}
+
+func (c querySemanticsChecker) localPrefix(name string) bool {
+	return localSchemaPrefix(c.namespace, c.sourceNamespaces, name) || c.undeclaredPrefix(name)
+}
+
+// undeclaredPrefix matches storage.OrgState.UndeclaredLocalName.
+func (c querySemanticsChecker) undeclaredPrefix(name string) bool {
+	return semaNamespaceFromAPIName(name) != "" && !localSchemaPrefix(c.namespace, c.sourceNamespaces, name) &&
+		!localSchemaPrefix("", c.declaredPackages, name)
+}
+
+func localSchemaPrefix(namespace string, sources []string, name string) bool {
+	prefix := semaNamespaceFromAPIName(name)
+	return prefix != "" && (strings.EqualFold(prefix, namespace) || slices.ContainsFunc(sources, func(ns string) bool { return strings.EqualFold(ns, prefix) }))
+}
+
 func (c querySemanticsChecker) object(name string) (schema.Object, bool) {
 	key := normalizeName(name)
 	if object, ok := c.knownObject(key); ok {
+		// The project's own object comes before a stub inferred from source.
+		if object.Partial && !c.projectObjects[key] && c.undeclaredPrefix(name) {
+			if own, ok := c.knownObject(normalizeName(semaSchemaLocalAPIName(name))); ok {
+				return own, true
+			}
+		}
 		return object, true
 	}
 	if namespaced, ok := semaProjectNamespacedAPIName(c.namespace, name); ok {
@@ -3090,7 +3156,24 @@ func (c querySemanticsChecker) object(name string) (schema.Object, bool) {
 			return object, true
 		}
 	}
-	if local := semaSchemaLocalAPIName(name); !strings.EqualFold(local, name) {
+	// A nested project can still be addressed by its unique short name.
+	var nested schema.Object
+	for _, namespace := range c.sourceNamespaces {
+		qualified, ok := semaProjectNamespacedAPIName(namespace, name)
+		if !ok {
+			break
+		}
+		if object, found := c.knownObject(normalizeName(qualified)); found {
+			if nested.Name != "" && !strings.EqualFold(nested.Name, object.Name) {
+				return schema.Object{}, false
+			}
+			nested = object
+		}
+	}
+	if nested.Name != "" {
+		return nested, true
+	}
+	if local := semaSchemaLocalAPIName(name); !strings.EqualFold(local, name) && c.localPrefix(name) {
 		if object, ok := c.knownObject(normalizeName(local)); ok {
 			return object, true
 		}
@@ -3127,6 +3210,11 @@ func (c querySemanticsChecker) field(objectName, fieldName string) (schema.Field
 	}
 	if field, ok := provider.lookup(fieldName); ok {
 		return field, true
+	}
+	if c.localPrefix(fieldName) {
+		if field, ok := provider.lookup(semaSchemaLocalAPIName(fieldName)); ok {
+			return field, true
+		}
 	}
 	if field, ok := c.locationComponentField(object.Name, fieldName); ok {
 		return field, true
@@ -3390,6 +3478,8 @@ func (c querySemanticsChecker) standardTargetForPackageRelationship(relationship
 	if local, ok := semaProjectLocalAPIName(c.namespace, relationshipName); ok {
 		candidates = append(candidates, strings.TrimSuffix(local, "__r"))
 	}
+	// Another package's lookup can point at a standard object, which is no local
+	// twin: npe01__Opportunity__r reads an Opportunity.
 	if local := semaSchemaLocalAPIName(relationshipName); !strings.EqualFold(local, relationshipName) {
 		candidates = append(candidates, strings.TrimSuffix(local, "__r"))
 	}
@@ -3422,7 +3512,7 @@ func (c querySemanticsChecker) inferredPackageParentRelationshipField(relationsh
 		candidates = append(candidates, strings.TrimSuffix(local, "__r"))
 		candidates = append(candidates, strings.TrimSuffix(local, "__r")+"__c")
 	}
-	if local := semaSchemaLocalAPIName(relationshipName); !strings.EqualFold(local, relationshipName) {
+	if local := semaSchemaLocalAPIName(relationshipName); !strings.EqualFold(local, relationshipName) && c.localPrefix(relationshipName) {
 		candidates = append(candidates, strings.TrimSuffix(local, "__r"))
 		candidates = append(candidates, strings.TrimSuffix(local, "__r")+"__c")
 	}
@@ -3536,7 +3626,7 @@ func (c querySemanticsChecker) inferredPackageChildRelationshipObject(relationsh
 	if local, ok := semaProjectLocalAPIName(c.namespace, relationship); ok {
 		candidates = append(candidates, strings.TrimSuffix(local, "__r")+"__c")
 	}
-	if local := semaSchemaLocalAPIName(relationship); !strings.EqualFold(local, relationship) {
+	if local := semaSchemaLocalAPIName(relationship); !strings.EqualFold(local, relationship) && c.localPrefix(relationship) {
 		candidates = append(candidates, strings.TrimSuffix(local, "__r")+"__c")
 	}
 	candidates = append(candidates, strings.TrimSuffix(relationship, "__r")+"__c")
@@ -3817,25 +3907,7 @@ func mergeQueryValidationRules(existing, incoming []schema.ValidationRule) []sch
 }
 
 func (c querySemanticsChecker) apiNamesMatch(left, right string) bool {
-	if strings.EqualFold(left, right) {
-		return true
-	}
-	if namespaced, ok := semaProjectNamespacedAPIName(c.namespace, right); ok && strings.EqualFold(left, namespaced) {
-		return true
-	}
-	if namespaced, ok := semaProjectNamespacedAPIName(c.namespace, left); ok && strings.EqualFold(namespaced, right) {
-		return true
-	}
-	if local, ok := semaProjectLocalAPIName(c.namespace, left); ok && strings.EqualFold(local, right) {
-		return true
-	}
-	if local, ok := semaProjectLocalAPIName(c.namespace, right); ok && strings.EqualFold(left, local) {
-		return true
-	}
-	if localLeft, localRight := semaSchemaLocalAPIName(left), semaSchemaLocalAPIName(right); strings.EqualFold(localLeft, localRight) {
-		return true
-	}
-	return false
+	return storage.MatchesAPIName(c.namespace, left, right) || c.localPrefix(right) && strings.EqualFold(left, semaSchemaLocalAPIName(right))
 }
 
 func hasQuerySchemaField(fields []schema.Field, name string) bool {
@@ -5450,6 +5522,14 @@ func checkDatabaseBatchableGenericContract(model *semaTypeMemberView, typ typesy
 				})
 				continue
 			}
+			if methodName == "execute" && strings.EqualFold(itemType, "SObject") && ambiguousBatchRecordScopes(typ.EffectiveAPIVersion, methods, model) && newRefusals(typ) {
+				const message = "Ambiguous method signature: void execute(Database.BatchableContext, List<SObject>)"
+				diagnostics = append(diagnostics, diagnostic.Diagnostic{
+					Severity: diagnostic.Error, Code: "GLADESEMA017", Message: message, NativeMessage: message,
+					File: typ.File, Range: &typ.Range,
+				})
+				continue
+			}
 			if databaseBatchableMethodCompatible(methodName, itemType, methods, model) {
 				continue
 			}
@@ -5512,6 +5592,50 @@ func concreteMethodsByName(model *semaTypeMemberView, typeName, methodName strin
 		current = members.superClass
 	}
 	return out
+}
+
+// NATIVE batch_two_execute_methods/org.tsv:2-37. Two different concrete
+// record scopes compete unless there is an exact List<SObject> overload.
+func ambiguousBatchRecordScopes(api string, methods []typesys.MemberSymbol, model *semaTypeMemberView) bool {
+	first := ""
+	ambiguous := false
+	exact, iterable := false, false
+	for _, method := range methods {
+		if len(method.Parameters) != 2 || !sameSemaSignatureType(method.Parameters[0].Type, "Database.BatchableContext") ||
+			!strings.EqualFold(method.Type, "void") || hasModifier(method.Modifiers, "static") ||
+			(!hasModifier(method.Modifiers, "public") && !hasModifier(method.Modifiers, "global")) {
+			continue
+		}
+		base, args := semaGenericBaseAndArgs(method.Parameters[1].Type)
+		if len(args) != 1 {
+			continue
+		}
+		if strings.EqualFold(semaCanonicalPlatformAlias(base), "Iterable") && sameSemaSignatureType(args[0], "SObject") {
+			iterable = true
+			continue
+		}
+		if !strings.EqualFold(base, "List") {
+			continue
+		}
+		if sameSemaSignatureType(args[0], "SObject") {
+			exact = true
+			continue
+		}
+		if !isSemaSObjectLike(args[0], model) {
+			continue
+		}
+		if first == "" {
+			first = args[0]
+		} else if !(semaCollectionTypes{model}).Same(first, args[0]) {
+			ambiguous = true
+		}
+	}
+	// NATIVE testdata/batch_iterable/org.tsv. Since API 60, both the
+	// generic list and iterable overloads match the interface.
+	if exact {
+		return iterable && !apexversion.Before(api, 60)
+	}
+	return ambiguous
 }
 
 func databaseBatchableMethodCompatible(methodName, itemType string, methods []typesys.MemberSymbol, model *semaTypeMemberView) bool {
@@ -5772,7 +5896,13 @@ func (a *Analyzer) checkBodyAssignments(typ typesys.TypeSymbol, member typesys.M
 			continue
 		}
 		if found && hasModifier(field.member.Modifiers, "static") && !hasModifier(field.member.Modifiers, semaSyntheticStandardSObjectFieldModifier) {
-			diagnostics = append(diagnostics, semaFieldAccessDiagnostic(typ, member, receiver+"."+fieldName, "static fields cannot be accessed through an instance", bodyOffset+match[2], bodyOffset+match[5], source))
+			d := semaFieldAccessDiagnostic(typ, member, receiver+"."+fieldName, "static fields cannot be accessed through an instance", bodyOffset+match[2], bodyOffset+match[5], source)
+			// NATIVE explicit_static_receiver/org.tsv:6-9. Writes name the
+			// declaring class just as reads do.
+			d.NativeMessage = "Static field cannot be referenced from a non static context: " + field.member.Name + " from the type " + namespacedTypeText(model, field.owner)
+			d.Range = semaRange(source, bodyOffset+match[4], bodyOffset+match[5])
+			d.HasNativeTokenRange = true
+			diagnostics = append(diagnostics, d)
 		}
 	}
 	return diagnostics

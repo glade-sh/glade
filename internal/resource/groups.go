@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"maps"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -25,6 +27,10 @@ type publicGroupXML struct {
 // GS02 observes explicit boss flags, Regular type, null RelatedId and default
 // email flag at API 62/67/68. Membership and sharing grants are not synthesized.
 func ApplyProjectGroups(org *storage.OrgState, p project.Project) error {
+	return applyProjectGroups(org, p, false)
+}
+
+func applyProjectGroups(org *storage.OrgState, p project.Project, keepSaved bool) error {
 	if org == nil {
 		return nil
 	}
@@ -73,6 +79,7 @@ func ApplyProjectGroups(org *storage.OrgState, p project.Project) error {
 		if group.DoesIncludeBosses == nil && (exists || p.SourceAPIVersion != "62.0" || !slices.Contains(p.GroupFiles, paths[i])) {
 			return fmt.Errorf("load Group metadata %s: omitted doesIncludeBosses is not supported", paths[i])
 		}
+		preserve := keepSaved && exists && !legacyProjectGroup(record, group.FullName, generator)
 		if exists {
 			if record.Fields["Type"].String != "Regular" {
 				return fmt.Errorf("load Group metadata %s: existing group is not Regular", group.FullName)
@@ -95,10 +102,12 @@ func ApplyProjectGroups(org *storage.OrgState, p project.Project) error {
 			record.Fields["DoesSendEmailToMembers"] = storage.BooleanValue(false)
 		}
 		record.Fields["Id"] = storage.IDValue(id)
+		// Keep the projection marked even if both settings are later edited.
+		record.MarkInsertDefault("Id", record.Fields["Id"])
 		record.Fields["DeveloperName"] = storage.StringValue(group.FullName)
-		record.Fields["Name"] = storage.StringValue(group.Name)
 		record.Fields["Type"] = storage.StringValue("Regular")
-		record.Fields["DoesIncludeBosses"] = storage.BooleanValue(group.DoesIncludeBosses == nil || *group.DoesIncludeBosses)
+		setGroupDefault(&record, "Name", storage.StringValue(group.Name), preserve)
+		setGroupDefault(&record, "DoesIncludeBosses", storage.BooleanValue(group.DoesIncludeBosses == nil || *group.DoesIncludeBosses), preserve)
 		state.PutRecord(id, record)
 	}
 	if org.Objects == nil {
@@ -111,6 +120,46 @@ func ApplyProjectGroups(org *storage.OrgState, p project.Project) error {
 	org.IDSequences["Group"] = generator.Sequences["Group"]
 	org.ClearRuntimeSchemaStamp()
 	return nil
+}
+
+// Older databases have no default markers. Match the whole project row,
+// including its generated key, before adopting its two settings.
+func legacyProjectGroup(row storage.Record, name string, generator storage.IDGenerator) bool {
+	if len(row.InsertDefaults) != 0 || len(row.ID) != 15 || row.Fields["Name"].Kind != storage.ValueString ||
+		row.Fields["DoesIncludeBosses"].Kind != storage.ValueBoolean {
+		return false
+	}
+	n, err := strconv.ParseUint(string(row.ID[3:]), 36, 64)
+	if err != nil || n == 0 || n > generator.Sequences["Group"] {
+		return false
+	}
+	generator.Sequences = map[string]uint64{"Group": n - 1}
+	id, err := generator.Next("Group")
+	if err != nil || id != row.ID {
+		return false
+	}
+	return reflect.DeepEqual(row, storage.Record{ID: id, Object: "Group", Fields: map[string]storage.Value{
+		"Id":                     storage.IDValue(id),
+		"DeveloperName":          storage.StringValue(name),
+		"Name":                   storage.StringValue(row.Fields["Name"].String),
+		"Type":                   storage.StringValue("Regular"),
+		"DoesIncludeBosses":      storage.BooleanValue(row.Fields["DoesIncludeBosses"].Boolean),
+		"DoesSendEmailToMembers": storage.BooleanValue(false),
+		"RelatedId":              storage.NullValue(),
+	}})
+}
+
+// Refresh each setting only while it still matches its project default.
+func setGroupDefault(record *storage.Record, field string, value storage.Value, keepSaved bool) {
+	if keepSaved {
+		current, present := record.GetField(field)
+		if record.HasExplicitNull(field) || present && !storage.ValuesEqual(current, record.InsertDefaults[field]) {
+			delete(record.InsertDefaults, field)
+			return
+		}
+	}
+	record.Fields[field] = value
+	record.MarkInsertDefault(field, value)
 }
 
 func projectGroupFiles(p project.Project) []string {

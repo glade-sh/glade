@@ -63,29 +63,3 @@ func (vm *VM) listSObjectCastRejectsRecord(typeName string, value Value) bool {
 	element, ok := collectionElementType(sourceType)
 	return ok && collectionBase(sourceType) == "List" && (strings.EqualFold(element, "Object") || apexPrimitiveTypeName(element) != "")
 }
-
-// Object-element lists do not become String or Integer lists by inspecting
-// their elements. Typed lists viewed through Object-element parameters retain
-// their original runtime element type, and SObject list views stay separate.
-func (vm *VM) listSObjectCastRejectsObjectElements(typeName string, value Value) bool {
-	if value.Kind != ValueList {
-		return false
-	}
-	if !strings.EqualFold(value.Static, "Object") {
-		staticElement, ok := collectionElementType(value.Static)
-		if !vm.collectionCastReflectionEnabled() || collectionBase(value.Static) != "List" || !ok || !strings.EqualFold(staticElement, "Object") {
-			return false
-		}
-	}
-	sourceType := value.Runtime
-	if collectionBase(sourceType) != "List" {
-		sourceType = value.Type
-	}
-	sourceElement, sourceOK := collectionElementType(sourceType)
-	targetType := vm.resolveAssignableTargetType(typeName)
-	targetElement, targetOK := collectionElementType(targetType)
-	if collectionBase(targetType) != "List" || !sourceOK || !targetOK || !strings.EqualFold(sourceElement, "Object") {
-		return false
-	}
-	return strings.EqualFold(targetElement, "String") || strings.EqualFold(targetElement, "Integer")
-}

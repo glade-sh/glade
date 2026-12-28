@@ -64,8 +64,10 @@ func (e *Engine) insertEmailMessageBatch(rows []storage.Record, results []Result
 	// while inserting relations invalidates the otherwise successful rows.
 	snapshot := !storage.StandardObjectPrepared(e.Org, "EmailMessageRelation") ||
 		(!e.DeferAutomation && hasObjectAutomation(e.Org.Objects["EmailMessage"].Definition))
-	finish := e.beginDMLTransaction(snapshot, true)
+	// Buffer first. The transaction then only marks this buffer, so the two
+	// cannot release it out of order.
 	publish := e.bufferChanges()
+	finish := e.beginDMLTransaction(snapshot, true)
 	failure := e.insertRows(rows, results, stamp, statement)
 	if failure == nil {
 		finish(nil)

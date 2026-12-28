@@ -12,7 +12,9 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strings"
 
+	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/namespaceremap"
 	"github.com/glade-sh/glade/internal/project"
@@ -20,13 +22,17 @@ import (
 )
 
 // FrontendSnapshotVersion is local to the frontend disk representation. It is
-// deliberately independent of the semantic and platform ABIs. Version 9
-// preserves the API version declared in companion metadata and retains
-// opening tag positions for source field diagnostics.
-const FrontendSnapshotVersion = 9
+// deliberately independent of the semantic and platform ABIs. Version 10
+// retains the result of checking for trigger members.
+const FrontendSnapshotVersion = 10
 
 // These wire types explicitly retain fields excluded from public symbol JSON.
 // JSON also preserves optional false/zero scalar pointers, unlike raw Gob.
+type frontendTrigger struct {
+	TriggerSymbol
+	Plain bool `json:"plain"`
+}
+
 type frontendType struct {
 	TypeSymbol
 	ConstructorsAuthoritative bool   `json:"constructorsAuthoritative"`
@@ -100,6 +106,7 @@ type frontendOccurrence struct {
 	ApexMetadata ApexMetadataInput
 }
 type frontendPayload struct {
+	plainTriggers    []bool
 	EmptyCollections [][]int
 	Index            frontendIndex
 	ProjectIdentity  string
@@ -371,7 +378,8 @@ func writeFrontendRecords(output io.Writer, index Index, artifacts *BuildArtifac
 		}
 	}
 	for _, trigger := range index.Triggers {
-		if err := writeFrontendRecord(output, trigger); err != nil {
+		record := frontendTrigger{TriggerSymbol: trigger, Plain: trigger.parsed != nil && !trigger.parsed.HasMembers()}
+		if err := writeFrontendRecord(output, record); err != nil {
 			return err
 		}
 	}
@@ -462,11 +470,12 @@ func readFrontendRecords(payload []byte) (frontendPayload, error) {
 		wire.Index.Types = append(wire.Index.Types, value)
 	}
 	for i := 0; i < header.Triggers; i++ {
-		var value TriggerSymbol
+		var value frontendTrigger
 		if err := readFrontendRecord(reader, &value, budget); err != nil {
 			return wire, err
 		}
-		wire.Index.Triggers = append(wire.Index.Triggers, value)
+		wire.plainTriggers = append(wire.plainTriggers, value.Plain)
+		wire.Index.Triggers = append(wire.Index.Triggers, value.TriggerSymbol)
 	}
 	for i := 0; i < header.Objects; i++ {
 		var value frontendObject
@@ -496,7 +505,7 @@ func readFrontendRecords(payload []byte) (frontendPayload, error) {
 }
 
 // RestoreFrontendSnapshot reconstructs private provenance and an independently
-// owned source arena without invoking the parser or index builder. The caller
+// owned source arena. Only triggers with members need a new parse. The caller
 // must supply freshly discovered project membership and a fresh schema.
 func RestoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte) (Index, BuildArtifacts, error) {
 	return restoreFrontendSnapshot(p, s, data, true, true, nil, false)
@@ -558,6 +567,7 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 		return Index{}, BuildArtifacts{}, err
 	}
 	idx.projectIdentity = wire.ProjectIdentity
+	idx.labelNamespaces = p.ManagedLabelNamespaces()
 	if (inputs == nil && !MatchesProjectIdentity(idx, p)) || (inputs != nil && idx.projectIdentity != inputs.projects[p.Root]) {
 		return Index{}, BuildArtifacts{}, errors.New("frontend project identity changed")
 	}
@@ -629,9 +639,6 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 		source.normalized = logical.normalized
 		sources.adopt(source, occurrence.ApexMetadata)
 	}
-	artifacts := BuildArtifacts{Sources: sources, SourceDigests: sources.sourceDigestSet(), ApexMetadataInputs: capturedApexMetadataInputs(idx, sources)}
-	idx.sourceDigests = artifacts.SourceDigests
-	idx.apexMetadataInputs = sources.apexMetadataInputSet()
 	// Exact logical membership includes rejected parser inputs, which need not
 	// have produced a TypeSymbol. Do not validate only successful declarations.
 	owners, ok := frontendSourceOwners(idx, p, inputs)
@@ -660,6 +667,21 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 			return Index{}, BuildArtifacts{}, errors.New("frontend source membership changed")
 		}
 		expected[key]--
+		// Activation is derived from the sidecar, not serialized in the cache.
+		path := occurrence.Metadata.RequestedPath
+		input := occurrence.ApexMetadata
+		if input.Present && strings.HasSuffix(strings.ToLower(path), ".trigger") {
+			if inputs != nil {
+				input.inactiveTrigger = inputs.metadata[path].inactiveTrigger
+			} else {
+				data, err := p.ReadFile(path + "-meta.xml")
+				if err != nil || sha256.Sum256(data) != input.Digest {
+					return Index{}, BuildArtifacts{}, errors.New("frontend trigger metadata changed")
+				}
+				_, input.inactiveTrigger = project.ApexSourceMetadata(data, "")
+			}
+			sources.apexMetadata[key] = input
+		}
 	}
 	for _, count := range expected {
 		if count != 0 {
@@ -667,6 +689,9 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 		}
 	}
 
+	artifacts := BuildArtifacts{Sources: sources, SourceDigests: sources.sourceDigestSet(), ApexMetadataInputs: capturedApexMetadataInputs(idx, sources)}
+	idx.sourceDigests = artifacts.SourceDigests
+	idx.apexMetadataInputs = sources.apexMetadataInputSet()
 	if inputs != nil {
 		for _, source := range sources.All() {
 			path := source.metadata.RequestedPath
@@ -686,6 +711,16 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 			}
 			if err := validateLiveSourceAndMetadata(source.metadata.RequestedPath, source.digest, sources.apexMetadata[sourceOccurrenceKeyForMetadata(source.metadata)]); err != nil {
 				return Index{}, BuildArtifacts{}, err
+			}
+		}
+	}
+	for i := range idx.Triggers {
+		t := &idx.Triggers[i]
+		if source, ok := artifacts.SourceForTrigger(*t); ok {
+			if wire.plainTriggers[i] {
+				t.parsed = apexast.PlainTriggerSource(source.NormalizedString())
+			} else {
+				t.parsed = apexast.RestoreTriggerSource(t.File, source.NormalizedString())
 			}
 		}
 	}
@@ -809,7 +844,7 @@ func captureFrontendInputsWithReader(p project.Project, s schema.Schema, artifac
 					return err
 				}
 				if err == nil {
-					inputs.metadata[path] = capturePresentApexMetadata(sidecar)
+					inputs.metadata[path] = CaptureApexMetadata(sidecar)
 				} else {
 					inputs.metadata[path] = ApexMetadataInput{}
 				}

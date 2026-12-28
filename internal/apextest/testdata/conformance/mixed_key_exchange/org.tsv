@@ -1,0 +1,5 @@
+apis	class	method	answer
+50.0 62.0 67.0 68.0	ExchangeTest	change	pair=ok,ok/ joined=ok,ok,ok/BA split=0/DUPLICATE_VALUE,2/DUPLICATE_VALUE/BA quiet=0/DUPLICATE_VALUE,2/DUPLICATE_VALUE/ partial=DUPLICATE_VALUE,ok,DUPLICATE_VALUE/BA forward=0/DUPLICATE_VALUE/BA released=ok,ok,ok/BA same=1/DUPLICATE_VALUE/BA
+50.0 62.0 67.0 68.0	ExchangeTest	mergeKeys	pair=ok,ok/ joined=ok,ok,ok/BA split=0/DUPLICATE_VALUE,2/DUPLICATE_VALUE/BA quiet=0/DUPLICATE_VALUE,2/DUPLICATE_VALUE/ partial=DUPLICATE_VALUE,ok,DUPLICATE_VALUE/BA forward=0/DUPLICATE_VALUE/BA released=ok,ok,ok/BA same=1/DUPLICATE_VALUE/BA
+50.0	ExchangeTest	quietPolicy	absent
+62.0 67.0 68.0	ExchangeTest	quietPolicy	mixed=DUPLICATE_VALUE,ok,DUPLICATE_VALUE/ atomic=0/DUPLICATE_VALUE,2/DUPLICATE_VALUE/ upsert=DUPLICATE_VALUE,ok,DUPLICATE_VALUE/

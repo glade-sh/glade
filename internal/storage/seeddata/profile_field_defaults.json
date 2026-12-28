@@ -1,0 +1,29 @@
+[
+  {
+    "profiles": ["Standard User", "Standard Platform User", "Marketing User"],
+    "object": "Account",
+    "readOnly": ["CleanStatus", "DandbCompanyId", "DunsNumber", "NaicsCode", "NaicsDesc", "Tradestyle", "YearStarted"]
+  },
+  {
+    "profiles": ["Standard User", "Standard Platform User", "Marketing User"],
+    "object": "Contact",
+    "hidden": ["DoNotCall", "HasOptedOutOfEmail", "HasOptedOutOfFax"],
+    "readOnly": ["CleanStatus"]
+  },
+  {
+    "profiles": ["Standard User", "Marketing User"],
+    "object": "Case",
+    "hidden": ["AssetWarrantyId", "BusinessHoursId", "EntitlementId", "IsClosedOnCreate", "IsStopped", "MilestoneStatus", "ProductId", "ServiceContractId", "SlaExitDate", "SlaStartDate", "StopStartDate"],
+    "readOnly": ["AccountId", "IsEscalated", "SuppliedCompany", "SuppliedEmail", "SuppliedName", "SuppliedPhone"]
+  },
+  {
+    "profiles": ["Marketing User"],
+    "object": "Case",
+    "readOnly": ["ParentId"]
+  },
+  {
+    "profiles": ["Standard User", "Standard Platform User", "Marketing User"],
+    "object": "Task",
+    "hidden": ["Type"]
+  }
+]

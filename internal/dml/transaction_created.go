@@ -17,6 +17,7 @@ type RecordCreations struct {
 	// it lives here so the Engine struct, and insertOne's frame, stay unchanged.
 	// flowLookupVisible filters a captured test-isolated lookup result.
 	flowLookupVisible      func(storage.ID) bool
+	beginRecordAccess      func() func()
 	standardPrices         *standardPriceIndex
 	standardPriceMisses    int
 	orderItemNumbers       *orderItemNumberIndex
@@ -133,4 +134,18 @@ func (e *Engine) FlowLookupRecordVisible() func(storage.ID) bool {
 		return nil
 	}
 	return e.RecordCreations.flowLookupVisible
+}
+
+// SetRecordAccessPass scopes sharing lookups to a Flow's read of a collection.
+func (e *Engine) SetRecordAccessPass(begin func() func()) {
+	if e.RecordCreations != nil {
+		e.RecordCreations.beginRecordAccess = begin
+	}
+}
+
+func (e *Engine) beginFlowRecordAccess(frame *flowFrame) func() {
+	if frame != nil && (frame.userMode || frame.lookupSharing.enforced) && e.RecordCreations != nil && e.RecordCreations.beginRecordAccess != nil {
+		return e.RecordCreations.beginRecordAccess()
+	}
+	return func() {}
 }

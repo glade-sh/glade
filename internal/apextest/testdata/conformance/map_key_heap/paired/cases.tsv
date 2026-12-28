@@ -1,0 +1,3 @@
+id	route	file
+paired	anonymous	paired.apex
+pairTest	istest	PairedKeysTest

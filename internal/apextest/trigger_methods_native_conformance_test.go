@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 const triggerMethodsEvidence = "testdata/conformance/trigger-methods"
@@ -25,13 +27,18 @@ func triggerMethodsTable(t *testing.T, name string) [][]string {
 	return rows
 }
 
+// For result and diagnostic gaps the third column is the exact Glade answer.
+type triggerMethodGap struct {
+	kind, answer string
+}
+
 // triggerMethodsGaps lists the rows that Glade does not match yet, with what
 // it does instead.
-func triggerMethodsGaps(t *testing.T) map[string]string {
+func triggerMethodsGaps(t *testing.T) map[string]triggerMethodGap {
 	t.Helper()
-	gaps := make(map[string]string)
+	gaps := make(map[string]triggerMethodGap)
 	for _, row := range triggerMethodsTable(t, "gaps.tsv") {
-		gaps[row[0]] = row[1]
+		gaps[row[0]] = triggerMethodGap{row[1], row[2]}
 	}
 	return gaps
 }
@@ -49,6 +56,15 @@ func writeTriggerMethodsSource(t *testing.T, root, name, source, api string) {
 // Every form of a method, a block variable, a nested type and a property that
 // a trigger may declare, with its native answer.
 func TestNativeConformanceTriggerMethods(t *testing.T) {
+	for _, bound := range []bool{false, true} {
+		t.Run(fmt.Sprintf("bound=%t", bound), func(t *testing.T) {
+			defer vm.SetBoundTier(bound)()
+			checkTriggerMethods(t)
+		})
+	}
+}
+
+func checkTriggerMethods(t *testing.T) {
 	gaps := triggerMethodsGaps(t)
 	for _, api := range triggerMethodsAPIs {
 		t.Run(api, func(t *testing.T) {
@@ -64,10 +80,6 @@ func TestNativeConformanceTriggerMethods(t *testing.T) {
 				t.Fatalf("sources: %v", err)
 			}
 			for _, file := range files {
-				form := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(file), "Tmd"), ".trigger")
-				if _, gap := gaps[strings.ToLower(form[:1])+form[1:]]; gap {
-					continue
-				}
 				source, err := os.ReadFile(file)
 				if err != nil {
 					t.Fatal(err)
@@ -84,21 +96,23 @@ func TestNativeConformanceTriggerMethods(t *testing.T) {
 			ran := 0
 			for _, suite := range run.Suites {
 				for _, testCase := range suite.Cases {
-					if _, gap := gaps[testCase.MethodName]; gap {
-						continue
-					}
 					ran++
 					got := "passed"
 					if testCase.Problem != nil {
 						got = testCase.Problem.Message
 					}
-					if !strings.HasSuffix(got, want[testCase.MethodName]) || want[testCase.MethodName] == "" {
+					native := want[testCase.MethodName]
+					if gap, known := gaps[testCase.MethodName]; known {
+						if gap.kind != "result" || got != gap.answer || native == "" || strings.HasSuffix(got, native) {
+							t.Errorf("%s: got %q, recorded %q, native %q", testCase.MethodName, got, gap.answer, native)
+						}
+					} else if !strings.HasSuffix(got, native) || native == "" {
 						t.Errorf("%s\n got %q\nwant %q", testCase.MethodName, got, want[testCase.MethodName])
 					}
 				}
 			}
-			if ran < 90 {
-				t.Fatalf("only %d forms ran", ran)
+			if ran != 132 || ran != len(want) {
+				t.Fatalf("%d forms ran for %d native rows, want 132", ran, len(want))
 			}
 		})
 	}
@@ -126,7 +140,7 @@ func triggerMethodsCompile(t *testing.T, name, source, host, api string) string 
 		}
 	}
 	if strings.HasSuffix(name, ".trigger") && !run.Summary().OK() {
-		return "project: " + firstRunProblem(run)
+		return "project: " + strings.ReplaceAll(firstRunProblem(run), root+string(filepath.Separator), "")
 	}
 	return "compiled"
 }
@@ -161,10 +175,14 @@ func TestNativeConformanceTriggerMethodsCompile(t *testing.T) {
 					}
 				case !known:
 					t.Errorf("%s\n got %s\nwant %s", name, got, want)
-				case gap == "accepted" && got != "compiled",
-					gap == "text" && (got == "compiled" || want == "compiled"),
-					gap == "refused" && got == "compiled":
-					t.Errorf("%s is no longer %s: got %s, native %s", name, gap, got, want)
+				case gap.kind == "diagnostic":
+					if got == "compiled" || want == "compiled" || got != gap.answer {
+						t.Errorf("%s: got %s, recorded %s, native %s", name, got, gap.answer, want)
+					}
+				case gap.kind == "accepted" && got != "compiled",
+					gap.kind == "text" && (got == "compiled" || want == "compiled"),
+					gap.kind == "refused" && got == "compiled":
+					t.Errorf("%s is no longer %s: got %s, native %s", name, gap.kind, got, want)
 				}
 			}
 		})

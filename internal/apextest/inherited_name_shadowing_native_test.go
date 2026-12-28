@@ -32,22 +32,14 @@ var openInheritedNameRows = map[string]string{
 	"inStatSuper":        "an instance variable in a super(...) argument",
 	"noneSuper":          "an instance variable in a super(...) argument",
 	"dArgCall":           "an instance variable in a super(...) argument",
-	"rOnlyStat":          "a static variable behind a value",
-	"thisOnlyStat":       "a static variable behind a value",
 	"callList":           "the receiver of a call has the type of the inherited instance variable",
 	"dInstPriCall":       "the receiver of a call is the hidden inherited instance variable",
 	// Both run and give other values.
-	"dInit":        "an initializer calls a method of the inherited instance variable",
-	"inInst":       "an own instance variable of another type beside an inherited one",
-	"inInstType":   "an own instance variable of another type beside an inherited one",
-	"inInstVar":    "an own instance variable of another type beside an inherited one",
-	"rPubI":        "an own instance variable of another type beside an inherited one",
 	"sPubS":        "an inherited static variable before a farther instance variable",
 	"sPubSArg":     "an inherited static variable before a farther instance variable",
 	"dMidStatCall": "an inherited static variable before a farther instance variable",
 	// In an inner class; v0.5.1 had none of these right either.
 	"rPrivate":         "the receiver of a call is the hidden inherited instance variable",
-	"rInit":            "an initializer calls a method of the inherited instance variable",
 	"rStaticBetween":   "the static of the outer class before an inherited static variable",
 	"rInheritedStatic": "the static of the outer class before an inherited static variable",
 }
@@ -187,6 +179,50 @@ func TestInheritedNameRuntimeKeptFromV043(t *testing.T) {
 			probe.classes["KeptProbe"] = "@IsTest private class KeptProbe { @IsTest static void run() { " + probe.body + " } }"
 			if got := shadowingAnswer(nativeBoundaryIndexWithClassAPIs(t, "67.0", probe.classes, nil, nil), "KeptProbe"); got != "" {
 				t.Error(got)
+			}
+		})
+	}
+}
+
+// NATIVE explicit_static_receiver/org.tsv:2-37 saved 50.0, 62.0, 67.0, 68.0.
+func TestExplicitReceiverStaticAccess(t *testing.T) {
+	const dir = "testdata/conformance/explicit_static_receiver/"
+	base := readFixtureFile(t, dir+"ReceiverBase.cls")
+	var cases map[string]struct{ Name, Class string }
+	if err := json.Unmarshal([]byte(readFixtureFile(t, dir+"cases.json")), &cases); err != nil {
+		t.Fatal(err)
+	}
+	rows := readReleaseGateTSV(t, dir+"org.tsv", "id,api,route,compiled,success,outcome,class_api,trigger_api,residue")
+	if len(rows) != 36 || len(cases) != 9 {
+		t.Fatalf("%d rows, %d cases", len(rows), len(cases))
+	}
+	for _, row := range rows {
+		id, api := row[0], row[1]
+		t.Run(id+"/"+api, func(t *testing.T) {
+			probe, ok := cases[id]
+			if !ok {
+				t.Fatalf("missing source for %s", id)
+			}
+			classes := map[string]string{"ReceiverBase": base, probe.Name: probe.Class}
+			index := nativeBoundaryIndexWithClassAPIs(t, api, classes, nil, nil)
+			if index.HasErrors() {
+				t.Fatal(index.Diagnostics)
+			}
+			got, want := "", ""
+			if row[3] == "false" {
+				want = strings.TrimPrefix(row[5], probe.Name+": ")
+			}
+			for _, d := range sema.Analyze(index).Diagnostics {
+				if d.Severity == diagnostic.Error {
+					got = d.NativeMessage
+					if got == "" {
+						got = d.Message
+					}
+					break
+				}
+			}
+			if got != want {
+				t.Fatalf("Glade %q, native %q", got, want)
 			}
 		})
 	}

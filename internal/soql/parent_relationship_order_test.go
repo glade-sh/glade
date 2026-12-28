@@ -15,7 +15,7 @@ func TestParentRelationshipsComeInOneOrder(t *testing.T) {
 	}
 	want := []string{"a__Host__c", "b__Host__c", "c__Host__c", "d__Host__c"}
 	for range 500 {
-		got := matchingParentRelations("", definition, "Host__r")
+		got := matchingParentRelations(&storage.OrgState{}, definition, "Host__r")
 		if len(got) != len(want) {
 			t.Fatalf("%d relationships, want %d", len(got), len(want))
 		}

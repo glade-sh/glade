@@ -65,3 +65,37 @@ Account found = Database.query('SELECT Id,(SELECT Id, toLabel(StageName) Account
 		t.Fatal("failed anonymous transactions committed probe records")
 	}
 }
+
+// NATIVE subquery-parent-population/{exact-child-alias,mixed-child-alias}/org.tsv
+// The fault occurs on a populated child list and an exact lookup alias.
+func TestToolingChildLabelLookupCollision(t *testing.T) {
+	for _, api := range []string{"62.0", "67.0", "68.0"} {
+		for _, tc := range []struct{ child, fields, relationship, label, mode string }{
+			{"Contact", "LastName='Child',LeadSource='Web'", "Contacts", "LeadSource", ""},
+			{"Opportunity", "Name='Child',StageName='Prospecting',CloseDate=Date.today()", "Opportunities", "StageName", " WITH USER_MODE"},
+			{"Case", "Subject='Child',Status='New',Origin='Web'", "Cases", "Status", " WITH USER_MODE"},
+		} {
+			t.Run(api+"/"+tc.child, func(t *testing.T) {
+				for _, alias := range []string{"AccountId", "accountid", "OtherLabel"} {
+					org := storage.NewOrgState()
+					storage.EnsureStandardObject(&org, "Account")
+					storage.EnsureStandardObject(&org, tc.child)
+					handler := New(&org)
+					body := fmt.Sprintf(`Account p=new Account(Name='Parent'); insert p;
+      insert new %s(AccountId=p.Id,%s);
+      Account row=[SELECT Id,(SELECT Id,toLabel(%s) %s FROM %s) FROM Account WHERE Id=:p.Id%s];`, tc.child, tc.fields, tc.label, alias, tc.relationship, tc.mode)
+					rec := httptest.NewRecorder()
+					handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/services/data/v"+api+"/tooling/executeAnonymous?"+url.Values{"anonymousBody": {body}}.Encode(), nil))
+					if alias == "AccountId" {
+						assertSalesforceError(t, rec, http.StatusInternalServerError, "UNKNOWN_EXCEPTION", "An unexpected error occurred")
+						if len(org.Objects["Account"].Records) != 0 {
+							t.Fatal("fault committed parent")
+						}
+					} else if rec.Code != 200 || len(org.Objects["Account"].Records) != 1 {
+						t.Errorf("%s control: HTTP %d %s", alias, rec.Code, rec.Body)
+					}
+				}
+			})
+		}
+	}
+}

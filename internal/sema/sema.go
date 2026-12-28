@@ -24,12 +24,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v114"
+const SemanticABI = "sema-v115"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v90"
+const PlatformABI = "salesforce-platform-v91"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`
@@ -79,6 +79,7 @@ type Analyzer struct {
 	deps                               map[string]bool
 	opaqueDeps                         map[string]bool
 	sourceNamespaces                   map[string]bool
+	declaredPackages                   []string
 	depSourceNamespaces                map[string]bool
 	includePerformanceDiagnostics      bool
 	queryDeclaredObjects               []schema.Object
@@ -146,6 +147,8 @@ func NewAnalyzer() *Analyzer {
 func (a *Analyzer) buildDeclaredDescribeObjects() storage.OrgState {
 	org := storage.NewOrgState()
 	org.Namespace = a.namespace
+	org.SetSourceNamespaces(slices.Sorted(maps.Keys(a.sourceNamespaces)))
+	org.Metadata.DeclaredPackages = a.declaredPackages
 	for _, declared := range a.queryDeclaredObjects {
 		org.Objects[declared.Name] = storage.ObjectState{}
 	}
@@ -421,6 +424,7 @@ func (a *Analyzer) prepareAnalysisContext(index typesys.Index, opts AnalyzeOptio
 	a.deps = make(map[string]bool)
 	a.opaqueDeps = make(map[string]bool)
 	a.depSourceNamespaces = nil
+	a.declaredPackages = index.AllDeclaredPackages()
 	a.sourceNamespaces = make(map[string]bool, len(index.SourceNamespaces))
 	for _, namespace := range index.SourceNamespaces {
 		a.sourceNamespaces[normalizeName(namespace)] = true
@@ -3945,7 +3949,12 @@ func (a *Analyzer) hasKnown(name string) bool {
 		return true
 	}
 	if semaIsExternalManagedPackageAPIName(a.namespace, name) {
-		return true
+		// Declared nowhere, the prefix stands for the project's own object.
+		if a.sourceNamespaces[normalizeName(semaNamespaceFromAPIName(name))] || !localSchemaPrefix("", a.declaredPackages, name) {
+			return true
+		}
+		local, ok := a.known[a.canonicalName(semaSchemaLocalAPIName(name))]
+		return !ok || local.Kind != TypeSchema
 	}
 	if a.namespace != "" {
 		if _, ok := a.known[a.canonicalName(a.namespace+"."+name)]; ok {
@@ -4299,6 +4308,10 @@ func inferSemaArgType(arg string, scope map[string]string) string {
 	}
 	if semaIntLiteral(arg) {
 		return "Integer"
+	}
+	// NATIVE Double constructor arguments testdata/receiver_calls/org.tsv:102-105,126-129
+	if n := len(arg) - 1; n > 0 && (arg[n] == 'D' || arg[n] == 'd') && (semaDecimalLiteral(arg[:n]) || semaIntLiteral(arg[:n])) {
+		return "Double"
 	}
 	if len(arg) > 1 && strings.EqualFold(arg[len(arg)-1:], "l") && semaIntLiteral(arg[:len(arg)-1]) {
 		return "Long"

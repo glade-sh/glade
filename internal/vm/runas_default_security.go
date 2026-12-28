@@ -225,7 +225,10 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndelet
 	if op == "undelete" && !legacyUndeleteInput {
 		minVersion = 62
 	}
-	if !vm.explicitRunAsDMLContext() || !apexversion.AtLeast(version, minVersion) {
+	// NATIVE shipped_profile_access PfDml and custom_setting_access SeHier.
+	// A readable object reports the missing operation even before API 59.
+	projectWrite := (op == "insert" || op == "delete") && vm.projectPermissionsApply()
+	if (!projectWrite && !vm.explicitRunAsDMLContext()) || !apexversion.AtLeast(version, minVersion) {
 		return nil
 	}
 	// Legacy captures cover a scalar statement and a singleton ID list
@@ -246,7 +249,7 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndelet
 		objectName = name
 	}
 	// The childsubq_nonadmin captures also cover standard-object updates from API 50.
-	if op != "update" && op != "undelete" && !vm.runAsObjectDenialAtVersion(version, objectName) {
+	if !projectWrite && op != "update" && op != "undelete" && !vm.runAsObjectDenialAtVersion(version, objectName) {
 		// The Customer Community Case probe reports the readable-object
 		// delete denial as a TypeException starting at API 58.0.
 		if version != "58.0" || op != "delete" || objectName != "Case" {
@@ -288,7 +291,10 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndelet
 // text (C137_198/240, d1_10). Mixed lists keep the old path.
 func (vm *VM) explicitRunAsPartialFailures(op string, value Value, explicitAllOrNoneIDList bool) ([]dml.Result, bool) {
 	version := vm.currentSourceExecutionPolicy().APIVersion
-	if !vm.explicitRunAsDMLContext() {
+	// NATIVE limited_profile_baseline_access. A partial USER_MODE insert
+	// returns an object denial in each SaveResult, including on older APIs.
+	projectInsert := op == "insert" && vm.projectPermissionsApply()
+	if !projectInsert && !vm.explicitRunAsDMLContext() {
 		return nil, false
 	}
 	// API 50–58 explicit delivery can drain a subscriber job as the runAs
@@ -310,7 +316,7 @@ func (vm *VM) explicitRunAsPartialFailures(op string, value Value, explicitAllOr
 		}
 		canonical, ok := vm.resolveObjectName(record.Type)
 		if !ok || (objectName != "" && objectName != canonical) ||
-			!vm.runAsObjectDenialAtVersion(version, canonical) {
+			(!projectInsert && !vm.runAsObjectDenialAtVersion(version, canonical)) {
 			return nil, false
 		}
 		objectName = canonical
@@ -426,7 +432,7 @@ func (vm *VM) defaultRunAsSOQLDenial(query soql.Query) error {
 		}
 		definition := vm.Org.Objects[objectName].Definition
 		for _, field := range query.Fields[1:] {
-			canonical, found := storage.ResolveFieldName(definition, vm.Org.Namespace, field)
+			canonical, found := storage.ResolveQueryFieldName(vm.Org, definition, field)
 			if !found || definition.Fields[canonical].Type != storage.FieldString {
 				return nil
 			}
@@ -475,6 +481,9 @@ func (vm *VM) runAsReadCaseUpdate(op, objectName string) bool {
 // (runAs, Account and a custom object, APIs 59.0-68.0): update reports the
 // cross-reference id, delete the object id. Other contexts keep their text.
 func (vm *VM) runAsSharingDenialText(op, objectName string, id storage.ID) (string, bool) {
+	if op == "delete" && storage.PermissionableStandardObject(objectName) && !storage.IsOwnerBackedObject(objectName) && vm.projectPermissionsApply() {
+		return runAsObjectIDDenial, true
+	}
 	if !vm.runAsReadCaseUpdate(op, objectName) && !vm.externalStandardUpdate(op, objectName) {
 		if !vm.explicitRunAsDMLContext() ||
 			!(hasSuffixFold(objectName, "__c") || strings.EqualFold(objectName, "Account")) ||

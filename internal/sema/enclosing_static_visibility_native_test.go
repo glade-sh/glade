@@ -57,7 +57,8 @@ func TestCapturedEnclosingStaticVisibility(t *testing.T) {
 			case strings.Contains(outcome, "protected methods cannot be static"):
 				want = "protected"
 			case strings.Contains(outcome, "Method is not visible"):
-				want = "private"
+				// Glade answers with the native message itself.
+				want = "method is not visible"
 			case strings.Contains(outcome, "Method does not exist"):
 				want = "value"
 			default:

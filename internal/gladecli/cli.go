@@ -3369,6 +3369,13 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			return err
 		}
 		store = loadedStore
+		fileBacked, err := store.FileBacked()
+		if err != nil {
+			return err
+		}
+		if fileBacked {
+			org.SetLocalJobClock(time.Now)
+		}
 		if openedProject.project.Root != "" {
 			execProject = openedProject.project
 		}
@@ -3457,6 +3464,10 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	if err := preparedAnonymous.RegisterRuntime(machine); err != nil {
 		return err
 	}
+	// Checker and runtime read the one version the project names.
+	if requestedAPIVersion != preparedAnonymous.APIVersion {
+		machine.AnonymousSavedAPIVersion = requestedAPIVersion
+	}
 	approved := sema.ApprovedAnonymousPrefixStatements(analysisIndex, preparedAnonymous.Body, preparedAnonymous.APIVersion)
 	program, err := vm.CompileAnonymousWithOptions(preparedAnonymous.Body, vm.CompileOptions{APIVersion: preparedAnonymous.APIVersion, ApprovedPrefixStatements: approved})
 	if err != nil {
@@ -3467,19 +3478,17 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			return err
 		}
 	}
-	result, execErr := machine.Execute(program)
-	drainAsync := execErr == nil && !dryRun && machine.HasPendingCommittedAsyncWork()
 	var committedOrg *storage.OrgState
-	commit := func() error {
-		if machine.Org == nil {
+	commitOrg := func(org *storage.OrgState, keepBaseline bool) error {
+		if org == nil {
 			return nil
 		}
 		// Criteria sharing grants become visible when the transaction commits.
-		if err := dml.ReconcileCriteriaSharing(machine.Org); err != nil {
+		if err := dml.ReconcileCriteriaSharing(org); err != nil {
 			return err
 		}
 		if store != nil {
-			next := storage.SnapshotRuntimeOrg(machine.Org)
+			next := storage.SnapshotRuntimeOrg(org)
 			for name, recordTypes := range unprojectedRecordTypes {
 				state := next.Objects[name]
 				state.Definition.RecordTypes = recordTypes
@@ -3497,7 +3506,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			} else if err := store.SaveDelta(*committedOrg, next); err != nil {
 				return err
 			}
-			if drainAsync {
+			if keepBaseline {
 				// Callback job projections can update record fields in place.
 				// Keep a detached baseline for the next SQLite commit.
 				snapshot := next.CloneRuntimeFrozenDefinition()
@@ -3506,27 +3515,59 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		}
 		return nil
 	}
+	var subscriberErr error
+	var initial storage.OrgState
+	if store != nil && !dryRun && machine.HasEventSubscribers() {
+		initial = storage.SnapshotRuntimeOrg(machine.Org)
+		machine.SetSubscriberSave(func(writes *storage.IsolationJournal) (bool, error) {
+			base := &initial
+			if committedOrg != nil {
+				base = committedOrg
+			}
+			next := base.CloneCopyOnWrite()
+			if !writes.ApplyIndependent(&next) {
+				return false, nil
+			}
+			err := commitOrg(&next, true)
+			if err != nil {
+				subscriberErr = errors.Join(subscriberErr, err)
+			}
+			return true, err
+		})
+	}
+	saveCallback := func() error {
+		err := commitOrg(machine.Org, true)
+		if err != nil && committedOrg != nil {
+			machine.Org.Replace(committedOrg.CloneRuntimeFrozenDefinition())
+		}
+		return err
+	}
+	rejectPublisher := func(cause error) error {
+		if !machine.RestoreSubscriberJobs() {
+			return cause
+		}
+		// A Flow publication may have no preceding record save.
+		base := &initial
+		if committedOrg != nil {
+			base = committedOrg
+		}
+		machine.Org.Replace(base.CloneRuntimeFrozenDefinition())
+		return errors.Join(cause, machine.DrainAndPersistAsync(saveCallback))
+	}
+	result, execErr := machine.Execute(program)
+	drainAsync := execErr == nil && !dryRun && machine.HasPendingCommittedAsyncWork()
 	if drainAsync {
-		// Commit the anonymous transaction before running its callbacks. A
-		// failed callback must leave the committed SQLite state intact.
-		if err := commit(); err != nil {
-			return err
+		if err := saveCallback(); err != nil {
+			return rejectPublisher(err)
 		}
 		saveRejected := false
 		execErr = machine.DrainCommittedAsync(&result, func() error {
-			err := commit()
-			if err != nil {
-				saveRejected = true
-			}
-			if err != nil && committedOrg != nil {
-				// Discard rejected callback effects before saving job failures.
-				// The next SaveDelta preserves independent SQLite commits.
-				machine.Org.Replace(committedOrg.CloneRuntimeFrozenDefinition())
-			}
+			err := saveCallback()
+			saveRejected = saveRejected || err != nil
 			return err
 		})
 		if saveRejected {
-			return execErr
+			return rejectPublisher(execErr)
 		}
 	}
 	execErr = apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.Body, execErr)
@@ -3544,26 +3585,39 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			logWriter = stderr
 		}
 		if err := writeDebugLog(logPathForSummary, log, logWriter); err != nil {
-			return err
+			return rejectPublisher(err)
 		}
 	}
 	if execErr != nil {
 		if fault, ok := execErr.(*vm.RuntimeError); ok {
 			if qualified := fault.CapturedSOAPException(preparedAnonymous.APIVersion); qualified != nil {
-				return qualified
+				return rejectPublisher(qualified)
 			}
 		}
-		return execErr
+		return rejectPublisher(execErr)
 	}
 	if !dryRun {
-		// Deferred futures run after the caller and persist with it in one
-		// SQLite transaction, so a failed write cannot strand a queued future.
 		if _, err := machine.DrainDeferredFutures(&result); err != nil {
+			return rejectPublisher(err)
+		}
+		// The future and the caller share a save. A subscriber's jobs have
+		// their own checkpoint, even if the future's save fails.
+		if machine.RestoreSubscriberJobs() {
+			if err := saveCallback(); err != nil {
+				if committedOrg == nil {
+					machine.Org.Replace(initial.CloneRuntimeFrozenDefinition())
+				}
+				return errors.Join(err, machine.DrainAndPersistAsync(saveCallback))
+			}
+			if err := machine.DrainAndPersistAsyncResult(&result, saveCallback); err != nil {
+				return rejectPublisher(err)
+			}
+		} else if err := commitOrg(machine.Org, false); err != nil {
 			return err
 		}
-		if err := commit(); err != nil {
-			return err
-		}
+	}
+	if subscriberErr != nil {
+		return subscriberErr
 	}
 	if tracePath != "" {
 		if err := writeTraceFile(tracePath, result.Trace); err != nil {
@@ -3574,18 +3628,37 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		return serveDAPSnapshot(dap.NewSnapshot(result.Trace, result.Vars), w)
 	}
 
+	summary := execSummary(result, logPathForSummary)
+	suggestions := []string{"glade debug profile --log " + defaultLogSuggestion(logPathForSummary), "glade db inspect"}
+	if !dryRun && store != nil && machine.Org.LocalJobCount() > 0 {
+		n := machine.Org.LocalJobCount()
+		command := fmt.Sprintf("glade server --db %q", dbPath)
+		if runtimeProjectRoot != "" {
+			command += fmt.Sprintf(" --project %q", runtimeProjectRoot)
+		}
+		summary["waitingJobs"] = n
+		suggestions = append(suggestions, command)
+		if !jsonOut {
+			noun := "jobs"
+			if n == 1 {
+				noun = "job"
+			}
+			dest := w
+			if debugLogMode == "raw" && logPathForSummary == "-" {
+				dest = stderr
+			}
+			defer fmt.Fprintf(dest, "%d %s waiting. Run %s to process them when due.\n", n, noun, command)
+		}
+	}
 	if jsonOut {
 		return writeCLIJSONEnvelope(w, cliJSONEnvelope{
-			Command:   "exec",
-			Status:    "passed",
-			ExitCode:  0,
-			Summary:   execSummary(result, logPathForSummary),
-			Artifacts: execArtifacts(logPathForSummary, tracePath),
-			Suggestions: []string{
-				"glade debug profile --log " + defaultLogSuggestion(logPathForSummary),
-				"glade db inspect",
-			},
-			Data: result,
+			Command:     "exec",
+			Status:      "passed",
+			ExitCode:    0,
+			Summary:     summary,
+			Artifacts:   execArtifacts(logPathForSummary, tracePath),
+			Suggestions: suggestions,
+			Data:        result,
 		})
 	}
 

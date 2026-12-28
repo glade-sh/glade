@@ -1,0 +1,5 @@
+%dw 2.0
+import * from dw::util::Math
+output application/json
+---
+if (true) 0 else exp(1)

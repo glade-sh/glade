@@ -17,4 +17,4 @@ residue: every check queries ALL ROWS (records in the recycle bin count); after 
 residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
 residue rows: 0=32, n/a=56
 position: line and column of the deploy error. variants/ holds the probed classes, project/ the classes they share.
-gaps.tsv: Glade resolves the nested class of the calling class's superclass before the one of the enclosing class. A row that starts to match fails the test.
+The competing nested types check the enclosing declaration against the inherited one on a method call.

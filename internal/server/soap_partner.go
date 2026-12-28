@@ -11,6 +11,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 const (
@@ -33,7 +34,7 @@ func (s *Server) handlePartnerSOAP(w http.ResponseWriter, r *http.Request, parts
 	}
 	switch method {
 	case "describeSObjects":
-		s.handlePartnerDescribeSObjects(w, payload)
+		s.handlePartnerDescribeSObjects(w, r, payload)
 	case "upsert":
 		s.handlePartnerUpsert(w, r, payload)
 	default:
@@ -41,17 +42,18 @@ func (s *Server) handlePartnerSOAP(w http.ResponseWriter, r *http.Request, parts
 	}
 }
 
-func (s *Server) handlePartnerDescribeSObjects(w http.ResponseWriter, payload soapPartnerNode) {
+func (s *Server) handlePartnerDescribeSObjects(w http.ResponseWriter, r *http.Request, payload soapPartnerNode) {
+	a := s.dataAccess(r)
 	names := payload.childrenByLocal("sObjectType")
 	results := make([]partnerDescribeSObjectResult, 0, len(names))
 	for _, nameNode := range names {
 		rawName := strings.TrimSpace(nameNode.Text)
 		objectName, ok := storage.ResolveVisibleObjectName(*s.Org, rawName)
-		if !ok {
+		if !ok || a != nil && !a.Object(objectName, "isAccessible") {
 			writeSOAPFault(w, http.StatusInternalServerError, "sf:INVALID_TYPE", "unknown object: "+rawName)
 			return
 		}
-		results = append(results, partnerDescribeResultFromObject(s.Org.Objects[objectName].Definition))
+		results = append(results, partnerDescribeResultFromObject(readableSchema(a, objectName, s.Org.Objects[objectName]).Definition))
 	}
 	writeSOAPXML(w, http.StatusOK, partnerDescribeEnvelope{
 		SoapEnv: soapEnvelopeNamespace,
@@ -74,13 +76,16 @@ func (s *Server) handlePartnerUpsert(w http.ResponseWriter, r *http.Request, pay
 	rows := make([]partnerUpsertRow, len(nodes))
 	records := make([]storage.Record, 0, len(nodes))
 	recordRows := make([]int, 0, len(nodes))
+	mixed := false
+	a := s.dataAccess(r)
 	for i, node := range nodes {
-		record, result := s.partnerRecordFromSOAPNode(node)
+		record, result := s.partnerRecordFromSOAPNode(a, node)
 		if result != nil {
 			rows[i].Result = result
 			continue
 		}
 		rows[i].Record = record
+		mixed = mixed || len(records) > 0 && record.Object != records[0].Object
 		records = append(records, record)
 		recordRows = append(recordRows, i)
 	}
@@ -88,8 +93,7 @@ func (s *Server) handlePartnerUpsert(w http.ResponseWriter, r *http.Request, pay
 	var engineResults []dml.Result
 	if len(records) > 0 {
 		next := s.Org.CloneCopyOnWrite()
-		engine := s.newDMLEngine(r, &next)
-		engineResults = engine.UpsertWithExternalID(records, externalField)
+		engineResults = s.saveCollection(r, &next, "upsert", records, false, externalField, mixed)
 		commit := false
 		for _, result := range engineResults {
 			if result.Success {
@@ -188,7 +192,7 @@ func decodePartnerSOAPNode(decoder *xml.Decoder, start xml.StartElement) (soapPa
 	}
 }
 
-func (s *Server) partnerRecordFromSOAPNode(node soapPartnerNode) (storage.Record, *dml.Result) {
+func (s *Server) partnerRecordFromSOAPNode(a *vm.DataAccess, node soapPartnerNode) (storage.Record, *dml.Result) {
 	objectName := partnerSOAPTypeName(node.xsiType())
 	source := node
 	if objectName == "" {
@@ -216,6 +220,18 @@ func (s *Server) partnerRecordFromSOAPNode(node soapPartnerNode) (storage.Record
 		Fields:        make(map[string]storage.Value),
 		ExplicitNulls: make(map[string]bool),
 	}
+	explicit := make(map[string]bool)
+	nested := make(map[string]bool)
+	for _, child := range source.Children {
+		if name, _, ok := partnerResolveField(object.Definition, s.Org.Namespace, child.Name.Local); ok {
+			// An empty element is not an explicit Id.
+			if child.xsiNil() || strings.TrimSpace(child.Text) != "" {
+				explicit[name] = true
+			}
+		} else if name, _, ok := relationshipFieldByName(object.Definition, child.Name.Local); ok {
+			nested[name] = true
+		}
+	}
 	for _, child := range source.Children {
 		name := child.Name.Local
 		if strings.EqualFold(name, "type") {
@@ -223,21 +239,31 @@ func (s *Server) partnerRecordFromSOAPNode(node soapPartnerNode) (storage.Record
 		}
 		fieldName, field, isField := partnerResolveField(object.Definition, s.Org.Namespace, name)
 		if !isField {
-			relationshipField, relationship, ok := partnerRelationshipField(object.Definition, name)
+			relationshipField, relationship, ok := relationshipFieldByName(object.Definition, name)
 			if !ok {
 				record.Fields[name] = storage.StringValue(strings.TrimSpace(child.Text))
+				continue
+			}
+			if explicit[relationshipField] {
 				continue
 			}
 			if child.xsiNil() {
 				record.ExplicitNulls[relationshipField] = true
 				continue
 			}
-			id, result := s.partnerResolveRelationshipReference(relationship, child)
+			if !readableKey(a, objectName, relationshipField) {
+				result := unknownRelationshipResult()
+				return storage.Record{}, &result
+			}
+			id, result := s.partnerResolveRelationshipReference(a, relationship, child)
 			if result != nil {
 				return storage.Record{}, result
 			}
 			record.Fields[relationshipField] = storage.IDValue(id)
 			continue
+		}
+		if nested[fieldName] && !explicit[fieldName] {
+			continue // the relationship key names the parent
 		}
 		if child.xsiNil() {
 			record.ExplicitNulls[fieldName] = true
@@ -261,7 +287,11 @@ func (s *Server) partnerRecordFromSOAPNode(node soapPartnerNode) (storage.Record
 	return record, nil
 }
 
-func (s *Server) partnerResolveRelationshipReference(field storage.Field, node soapPartnerNode) (storage.ID, *dml.Result) {
+func (s *Server) partnerResolveRelationshipReference(a *vm.DataAccess, field storage.Field, node soapPartnerNode) (storage.ID, *dml.Result) {
+	unknown := func() (storage.ID, *dml.Result) {
+		result := unknownRelationshipResult()
+		return "", &result
+	}
 	targetName := partnerSOAPTypeName(node.xsiType())
 	if targetName == "" {
 		targetName = strings.TrimSpace(node.firstChildText("type"))
@@ -280,11 +310,21 @@ func (s *Server) partnerResolveRelationshipReference(field storage.Field, node s
 			continue
 		}
 		fieldName, externalField, ok := partnerResolveField(target.Definition, s.Org.Namespace, child.Name.Local)
+		if a != nil && (!ok || !readableKey(a, targetName, fieldName)) {
+			return unknown()
+		}
 		if !ok {
 			continue
 		}
 		if strings.EqualFold(fieldName, "Id") {
-			return storage.ID(strings.TrimSpace(child.Text)), nil
+			id := storage.ID(strings.TrimSpace(child.Text))
+			if a != nil {
+				_, row, ok := storage.LookupRecordByID(target.Records, id)
+				if !ok || row.System.IsDeleted || !a.Visible(targetName, row) {
+					return unknown()
+				}
+			}
+			return id, nil
 		}
 		if !externalField.ExternalID && !externalField.IDLookup {
 			continue
@@ -294,7 +334,10 @@ func (s *Server) partnerResolveRelationshipReference(field storage.Field, node s
 			result := partnerFailedDMLResult("", err.Error(), "INVALID_FIELD", []string{field.APIName})
 			return "", &result
 		}
-		_, id, matches := findExternalIDRecord(target, fieldName, externalField, value)
+		_, id, matches := findExternalIDRecord(a, target, fieldName, externalField, value)
+		if a != nil && matches == 0 {
+			return unknown()
+		}
 		switch matches {
 		case 1:
 			return id, nil
@@ -400,18 +443,6 @@ func partnerResolveField(def storage.ObjectDefinition, namespace, name string) (
 		field.APIName = canonical
 	}
 	return canonical, field, true
-}
-
-func partnerRelationshipField(def storage.ObjectDefinition, relationshipName string) (string, storage.Field, bool) {
-	for name, field := range def.Fields {
-		if field.RelationshipName != "" && strings.EqualFold(field.RelationshipName, relationshipName) {
-			if field.APIName == "" {
-				field.APIName = name
-			}
-			return name, field, true
-		}
-	}
-	return "", storage.Field{}, false
 }
 
 func partnerSOAPFieldType(field storage.Field) string {

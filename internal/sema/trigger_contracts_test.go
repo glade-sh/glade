@@ -307,3 +307,36 @@ trigger AccountTrigger on Account (after insert) {
 		t.Fatalf("trigger method call reported unknown: %#v", result.Diagnostics)
 	}
 }
+
+// NATIVE TmcThisField, TmcThisFieldMethod, TmcCallThisIn internal/apextest/testdata/conformance/trigger-methods/compile.tsv
+// A method declared by the trigger is static even without the modifier.
+func TestTriggerThisInQueryScopes(t *testing.T) {
+	const query = "List<Account> matches = [SELECT Id FROM Account WHERE Name = :this.n];"
+	for _, api := range []string{"50.0", "61.0", "62.0", "66.0", "67.0", "68.0"} {
+		for _, tc := range []struct {
+			name, body string
+			static     bool
+		}{
+			{"statements", "String n = 'x'; " + query, false},
+			{"block", "String n = 'x'; if (n != null) { " + query + " }", false},
+			{"beside method", "void f() {} String n = 'x'; " + query, false},
+			{"method", "String n = 'x'; void f() { " + query + " }", true},
+			{"explicit static", "String n = 'x'; static void f() { " + query + " }", true},
+			{"inner instance", "class Box { String n; void f() { " + query + " } }", false},
+			{"missing field", "String other = 'x'; " + query, true},
+		} {
+			t.Run(api+"/"+tc.name, func(t *testing.T) {
+				result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
+					"BindNames.trigger": "trigger BindNames on Account (before insert) { " + tc.body + " }",
+				}, api)
+				if tc.static {
+					if !triggerDiagnosticMatching(result, staticThisMessage) {
+						t.Fatalf("want static context: %+v", result.Diagnostics)
+					}
+				} else if result.HasErrors() {
+					t.Fatalf("unexpected rejection: %+v", result.Diagnostics)
+				}
+			})
+		}
+	}
+}

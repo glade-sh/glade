@@ -1,0 +1,4 @@
+capture: collection_id_views (Map<Id,Integer> seen as Map<Object,Object> and Map<String,Integer>; List<String> cast to List<Id>)
+source: advisor/ops/v2/capture.sh, synthetic anonymous cases, APIs 50.0 62.0 67.0 68.0
+orgs: two fresh scratch orgs on two campaign hubs, deleted and verified; org.tsv and second-org.tsv give the same outcomes
+rows: 80 each. obj* and str* do not compile (Illegal assignment). cast* report their answers in the assertion message.

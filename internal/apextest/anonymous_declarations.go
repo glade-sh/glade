@@ -22,11 +22,12 @@ import (
 // project compiler used for Apex classes, then registered only on this VM.
 // The body keeps its original byte offsets so diagnostics remain useful.
 type PreparedAnonymousSource struct {
-	Body       string
-	APIVersion string
-	Index      typesys.Index
-	Runtime    CompiledProjectRuntime
-	cleanup    func()
+	Body         string
+	APIVersion   string
+	Index        typesys.Index
+	Runtime      CompiledProjectRuntime
+	declarations string
+	cleanup      func()
 }
 
 // Close releases the temporary sources for transient declarations.
@@ -41,7 +42,11 @@ func (p PreparedAnonymousSource) RegisterRuntime(machine *vm.VM) error {
 	if len(p.Runtime.Classes) == 0 && len(p.Runtime.Methods) == 0 {
 		return nil
 	}
-	return RegisterCompiledProjectRuntimeForRequest(machine, p.Runtime)
+	if err := RegisterCompiledProjectRuntimeForRequest(machine, p.Runtime); err != nil {
+		return err
+	}
+	machine.SetAnonymousJobDeclarations(p.declarations, p.APIVersion)
+	return nil
 }
 
 // PrepareAnonymousSource compiles the transient declarations that can accompany
@@ -195,6 +200,17 @@ func prepareAnonymousSource(source string, projectIndex typesys.Index, apiVersio
 	} else {
 		prepared.Index = analysisIndex
 	}
+	// Keep declarations only. A worker must never replay the submitting statements.
+	var declarationsOnly strings.Builder
+	for _, d := range declarations {
+		declarationsOnly.WriteString(source[d.Range.Start.Offset:d.Range.End.Offset])
+		declarationsOnly.WriteByte('\n')
+	}
+	for _, method := range program.LocalMethods {
+		declarationsOnly.WriteString(prepared.Body[method.Pos:method.BodyEnd])
+		declarationsOnly.WriteByte('\n')
+	}
+	prepared.declarations = declarationsOnly.String()
 	prepared.Runtime = runtime
 	return prepared, nil
 }

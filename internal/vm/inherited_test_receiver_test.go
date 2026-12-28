@@ -3,7 +3,7 @@ package vm
 import "testing"
 
 func TestInheritedTestReceiverControls(t *testing.T) {
-	for _, mode := range []string{"declared-zero", "declared-argument", "local", "user-class"} {
+	for _, mode := range []string{"declared-zero", "declared-argument", "plain-field", "plain-argument", "local", "user-class"} {
 		t.Run(mode, func(t *testing.T) {
 			returned, err := CompileAnonymous("return false;")
 			if err != nil {
@@ -14,7 +14,7 @@ func TestInheritedTestReceiverControls(t *testing.T) {
 			harness := Class{Name: "PredicateHarness", Methods: map[string]Method{}}
 			method := Method{Name: "PredicateHarness.isRunningTest", ClassName: "PredicateHarness", ReturnType: "Boolean", Program: returned}
 			args := ""
-			if mode == "declared-argument" {
+			if mode == "declared-argument" || mode == "plain-argument" {
 				method.Params = []Param{{Name: "input", Type: "Boolean"}}
 				args = "true"
 			}
@@ -24,8 +24,9 @@ func TestInheritedTestReceiverControls(t *testing.T) {
 			}
 			value := Object("PredicateHarness")
 			value.Fields["Database"] = String("marker")
+			property := mode != "plain-field" && mode != "plain-argument"
 			if err := machine.RegisterClass(Class{Name: "PredicateOwner", StaticFields: map[string]Field{
-				"Test": {Name: "Test", Type: "PredicateHarness", Static: true, Property: true, HasGetter: true, Access: "public", Value: value},
+				"Test": {Name: "Test", Type: "PredicateHarness", Static: true, Property: property, HasGetter: property, Access: "public", Value: value},
 			}}); err != nil {
 				t.Fatal(err)
 			}

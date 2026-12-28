@@ -37,7 +37,7 @@ type Object struct {
 	// the running user cannot see them. Its empty field list is a complete
 	// answer, not missing metadata to infer from references.
 	FieldsWithheld bool `json:"-"`
-	// WithheldFields names the platform-provided fields of this object the
+	// WithheldFields names the fields of this object the
 	// running user cannot see in an analysis copy. They resolve as unknown.
 	WithheldFields []string `json:"-"`
 	// WithheldFieldsOnly marks an analysis entry added to carry field visibility
@@ -514,8 +514,12 @@ func LoadProject(p project.Project) (Schema, error) {
 		return Schema{}, err
 	}
 
+	// Inline and decomposed metadata belong to the nearest project manifest.
+	resolveNamespace := p.SourceNamespaceResolver()
 	for i, path := range p.ObjectFiles {
-		object, err := loadObject(path, p)
+		owner := p
+		owner.Namespace = resolveNamespace(path, p.Namespace)
+		object, err := loadObject(path, owner)
 		if err != nil {
 			return Schema{}, err
 		}
@@ -558,7 +562,8 @@ func LoadProject(p project.Project) (Schema, error) {
 	}
 
 	for _, path := range p.FieldFiles {
-		objectName := namespaceProjectObjectName(p.Namespace, remapProjectAPIName(p, objectNameFromFieldPath(path)))
+		namespace := resolveNamespace(path, p.Namespace)
+		objectName := namespaceProjectObjectName(namespace, remapProjectAPIName(p, objectNameFromFieldPath(path)))
 		if objectName == "" {
 			continue
 		}
@@ -567,7 +572,7 @@ func LoadProject(p project.Project) (Schema, error) {
 			return Schema{}, err
 		}
 		field = remapProjectField(p, field)
-		field = namespaceObjectField(p.Namespace, objectName, field)
+		field = namespaceObjectField(namespace, objectName, field)
 		applyValueSet(&field, valueSets)
 		object := byName[objectName]
 		if object == nil {
@@ -585,7 +590,8 @@ func LoadProject(p project.Project) (Schema, error) {
 	}
 
 	for _, path := range p.RecordTypeFiles {
-		objectName := namespaceProjectObjectName(p.Namespace, remapProjectAPIName(p, objectNameFromRecordTypePath(path)))
+		namespace := resolveNamespace(path, p.Namespace)
+		objectName := namespaceProjectObjectName(namespace, remapProjectAPIName(p, objectNameFromRecordTypePath(path)))
 		if objectName == "" {
 			continue
 		}
@@ -593,7 +599,7 @@ func LoadProject(p project.Project) (Schema, error) {
 		if err != nil {
 			return Schema{}, err
 		}
-		recordType.Namespace = new(p.Namespace)
+		recordType.Namespace = new(namespace)
 		object := byName[objectName]
 		if object == nil {
 			object = &Object{Name: objectName, Partial: true}
@@ -610,11 +616,12 @@ func LoadProject(p project.Project) (Schema, error) {
 	}
 
 	for _, path := range p.ValidationRuleFiles {
-		objectName := namespaceProjectObjectName(p.Namespace, remapProjectAPIName(p, objectNameFromValidationRulePath(path)))
+		namespace := resolveNamespace(path, p.Namespace)
+		objectName := namespaceProjectObjectName(namespace, remapProjectAPIName(p, objectNameFromValidationRulePath(path)))
 		if objectName == "" {
 			continue
 		}
-		rule, err := loadValidationRule(p.ReadFile, path, validationRuleSourceNamespace(p.Namespace, objectName))
+		rule, err := loadValidationRule(p.ReadFile, path, validationRuleSourceNamespace(namespace, objectName))
 		if err != nil {
 			return Schema{}, err
 		}
@@ -637,11 +644,12 @@ func LoadProject(p project.Project) (Schema, error) {
 	// Project field-set metadata augments a captured inventory; do not infer
 	// completeness merely because source files happen to be present.
 	for _, path := range p.FieldSetFiles {
+		namespace := resolveNamespace(path, p.Namespace)
 		dir := filepath.Dir(path)
 		if !strings.EqualFold(filepath.Base(dir), "fieldSets") {
 			continue
 		}
-		objectName := namespaceProjectObjectName(p.Namespace, remapProjectAPIName(p, filepath.Base(filepath.Dir(dir))))
+		objectName := namespaceProjectObjectName(namespace, remapProjectAPIName(p, filepath.Base(filepath.Dir(dir))))
 		object := byName[objectName]
 		if object == nil || !object.FieldSetsComplete {
 			continue
@@ -674,7 +682,9 @@ func LoadProject(p project.Project) (Schema, error) {
 		if err != nil {
 			return Schema{}, err
 		}
-		record = remapProjectCustomMetadataRecord(p, record)
+		owner := p
+		owner.Namespace = resolveNamespace(path, p.Namespace)
+		record = remapProjectCustomMetadataRecord(owner, record)
 		records = append(records, record)
 	}
 	sort.Slice(records, func(i, j int) bool {

@@ -34,7 +34,7 @@ func (vm *VM) connectAPICommerceCartAddItemsToCart(args []Value) (Value, error) 
 			results = append(results, batchResult)
 		}
 	}
-	return List(results...), nil
+	return typedList("List<ConnectApi.BatchResult>", results...), nil
 }
 
 func (vm *VM) connectAPICommerceCartGetCartItems(args []Value) (Value, error) {

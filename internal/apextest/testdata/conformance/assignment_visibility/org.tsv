@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+visibility	50.0	istest	false	false	AssignmentReadTest: DML operation Update not allowed on PermissionSetAssignment	50.0	n/a	n/a
+visibility	62.0	istest	true	Failed	visibility=Fail System.AssertException: Assertion Failed: OBS|ReadFuture=1/1|ReadLive=1/1|ReadPast=0/1|ReadRevoked=0/1|inline=2/4|dynamic=2/4	62.0	n/a	n/a
+visibility	67.0	istest	true	Failed	visibility=Fail System.AssertException: Assertion Failed: OBS|ReadFuture=1/1|ReadLive=1/1|ReadPast=0/1|ReadRevoked=0/1|inline=2/4|dynamic=2/4	67.0	n/a	n/a
+visibility	68.0	istest	true	Failed	visibility=Fail System.AssertException: Assertion Failed: OBS|ReadFuture=1/1|ReadLive=1/1|ReadPast=0/1|ReadRevoked=0/1|inline=2/4|dynamic=2/4	68.0	n/a	n/a
+read	50.0	anonymous	False	False	DML operation Update not allowed on PermissionSetAssignment	n/a	n/a	0
+read	62.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS|ReadFuture=1/1|ReadLive=1/1|ReadPast=0/1|ReadRevoked=0/1|inline=2/4|dynamic=2/4	n/a	n/a	0
+read	67.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS|ReadFuture=1/1|ReadLive=1/1|ReadPast=0/1|ReadRevoked=0/1|inline=2/4|dynamic=2/4	n/a	n/a	0
+read	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS|ReadFuture=1/1|ReadLive=1/1|ReadPast=0/1|ReadRevoked=0/1|inline=2/4|dynamic=2/4	n/a	n/a	0

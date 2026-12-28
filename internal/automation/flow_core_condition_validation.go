@@ -22,10 +22,9 @@ func flowCoreValidateProjectConditions(p project.Project, idx *Index, schemas *p
 	if err != nil {
 		return nil
 	}
-	org := storage.NewOrgState()
-	org.Namespace = p.Namespace
+	org := newProjectOrg(p)
 	for name, describe := range sobject.BuildDescribeRegistry(s).Objects {
-		org.Objects[name] = storage.ObjectState{Definition: sobject.ToObjectDefinition(describe)}
+		org.Objects[name] = storage.ObjectState{Definition: org.WithDeclaredPrefixes(sobject.ToObjectDefinition(describe))}
 	}
 	for i := range idx.Flows {
 		flow := &idx.Flows[i]

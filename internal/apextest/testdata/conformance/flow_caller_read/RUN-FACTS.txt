@@ -1,0 +1,10 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-27
+Observed outcomes: org.tsv
+
+Both disposable scratch orgs returned identical rows. Flow API 62.0.
+Each Apex test reports its observation by assertion. The Contact trigger
+records batch sizes. The two inserts count toward the DML total.
+Both scratch orgs were deleted and verified gone.

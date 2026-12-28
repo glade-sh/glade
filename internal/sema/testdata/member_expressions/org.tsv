@@ -1,0 +1,277 @@
+id	api	compiled	outcome
+CallFactory	50.0	false	CallFactory: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallFactory	62.0	false	CallFactory: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallFactory	67.0	false	CallFactory: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallFactory	68.0	false	CallFactory: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallIndex	50.0	false	CallIndex: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallIndex	62.0	false	CallIndex: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallIndex	67.0	false	CallIndex: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallIndex	68.0	false	CallIndex: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallParen	50.0	false	CallParen: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallParen	62.0	false	CallParen: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallParen	67.0	false	CallParen: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallParen	68.0	false	CallParen: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallPath	50.0	false	CallPath: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallPath	62.0	false	CallPath: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallPath	67.0	false	CallPath: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallPath	68.0	false	CallPath: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallSafe	50.0	false	CallSafe: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallSafe	62.0	false	CallSafe: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallSafe	67.0	false	CallSafe: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+CallSafe	68.0	false	CallSafe: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+ChoiceBox	50.0	true	class deployed
+ChoiceBox	62.0	true	class deployed
+ChoiceBox	67.0	true	class deployed
+ChoiceBox	68.0	true	class deployed
+InitArgument	50.0	false	InitArgument: List index must be of type Integer: NULL
+InitArgument	62.0	false	InitArgument: List index must be of type Integer: NULL
+InitArgument	67.0	false	InitArgument: List index must be of type Integer: NULL
+InitArgument	68.0	false	InitArgument: List index must be of type Integer: NULL
+InitAssign	50.0	false	InitAssign: Expression cannot be assigned
+InitAssign	62.0	false	InitAssign: Expression cannot be assigned
+InitAssign	67.0	false	InitAssign: Expression cannot be assigned
+InitAssign	68.0	false	InitAssign: Expression cannot be assigned
+InitCall	50.0	false	InitCall: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+InitCall	62.0	false	InitCall: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+InitCall	67.0	false	InitCall: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+InitCall	68.0	false	InitCall: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+InitCompare	50.0	true	class deployed
+InitCompare	62.0	true	class deployed
+InitCompare	67.0	true	class deployed
+InitCompare	68.0	true	class deployed
+InitCompound	50.0	false	InitCompound: Expression cannot be assigned
+InitCompound	62.0	false	InitCompound: Expression cannot be assigned
+InitCompound	67.0	false	InitCompound: Expression cannot be assigned
+InitCompound	68.0	false	InitCompound: Expression cannot be assigned
+InitCopy	50.0	false	InitCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal
+InitCopy	62.0	false	InitCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal
+InitCopy	67.0	false	InitCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal
+InitCopy	68.0	false	InitCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal
+InitGet	50.0	true	class deployed
+InitGet	62.0	true	class deployed
+InitGet	67.0	true	class deployed
+InitGet	68.0	true	class deployed
+InitHalf	50.0	false	InitHalf: Variable is not visible: ChoiceBox.half
+InitHalf	62.0	false	InitHalf: Variable is not visible: ChoiceBox.half
+InitHalf	67.0	false	InitHalf: Variable is not visible: ChoiceBox.half
+InitHalf	68.0	false	InitHalf: Variable is not visible: ChoiceBox.half
+InitIndex	50.0	false	InitIndex: List index must be of type Integer: NULL
+InitIndex	62.0	false	InitIndex: List index must be of type Integer: NULL
+InitIndex	67.0	false	InitIndex: List index must be of type Integer: NULL
+InitIndex	68.0	false	InitIndex: List index must be of type Integer: NULL
+InitList	50.0	true	class deployed
+InitList	62.0	true	class deployed
+InitList	67.0	true	class deployed
+InitList	68.0	true	class deployed
+InitMap	50.0	false	InitMap: Comparison arguments must be compatible types: Map<String,String>, Map<Id,String>
+InitMap	62.0	false	InitMap: Comparison arguments must be compatible types: Map<String,String>, Map<Id,String>
+InitMap	67.0	false	InitMap: Comparison arguments must be compatible types: Map<String,String>, Map<Id,String>
+InitMap	68.0	false	InitMap: Comparison arguments must be compatible types: Map<String,String>, Map<Id,String>
+InitNested	50.0	false	InitNested: Comparison arguments must be compatible types: Set<Id>, Set<String>
+InitNested	62.0	false	InitNested: Comparison arguments must be compatible types: Set<Id>, Set<String>
+InitNested	67.0	false	InitNested: Comparison arguments must be compatible types: Set<Id>, Set<String>
+InitNested	68.0	false	InitNested: Comparison arguments must be compatible types: Set<Id>, Set<String>
+InitNestedWrite	50.0	false	InitNestedWrite: Expression cannot be assigned
+InitNestedWrite	62.0	false	InitNestedWrite: Expression cannot be assigned
+InitNestedWrite	67.0	false	InitNestedWrite: Expression cannot be assigned
+InitNestedWrite	68.0	false	InitNestedWrite: Expression cannot be assigned
+InitOpen	50.0	true	class deployed
+InitOpen	62.0	true	class deployed
+InitOpen	67.0	true	class deployed
+InitOpen	68.0	true	class deployed
+InitPick	50.0	true	class deployed
+InitPick	62.0	true	class deployed
+InitPick	67.0	true	class deployed
+InitPick	68.0	true	class deployed
+InitPlain	50.0	true	class deployed
+InitPlain	62.0	true	class deployed
+InitPlain	67.0	true	class deployed
+InitPlain	68.0	true	class deployed
+InitPost	50.0	false	InitPost: Expression cannot be assigned
+InitPost	62.0	false	InitPost: Expression cannot be assigned
+InitPost	67.0	false	InitPost: Expression cannot be assigned
+InitPost	68.0	false	InitPost: Expression cannot be assigned
+InitRead	50.0	true	class deployed
+InitRead	62.0	true	class deployed
+InitRead	67.0	true	class deployed
+InitRead	68.0	true	class deployed
+InitSet	50.0	false	InitSet: Comparison arguments must be compatible types: Set<Id>, Set<String>
+InitSet	62.0	false	InitSet: Comparison arguments must be compatible types: Set<Id>, Set<String>
+InitSet	67.0	false	InitSet: Comparison arguments must be compatible types: Set<Id>, Set<String>
+InitSet	68.0	false	InitSet: Comparison arguments must be compatible types: Set<Id>, Set<String>
+InitText	50.0	false	InitText: List index must be of type Integer: String
+InitText	62.0	false	InitText: List index must be of type Integer: String
+InitText	67.0	false	InitText: List index must be of type Integer: String
+InitText	68.0	false	InitText: List index must be of type Integer: String
+InitTyped	50.0	true	class deployed
+InitTyped	62.0	true	class deployed
+InitTyped	67.0	true	class deployed
+InitTyped	68.0	true	class deployed
+InitValue	50.0	false	InitValue: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+InitValue	62.0	false	InitValue: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+InitValue	67.0	false	InitValue: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+InitValue	68.0	false	InitValue: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+InitVoid	50.0	false	InitVoid: Arithmetic expressions are not allowed on void types
+InitVoid	62.0	false	InitVoid: Arithmetic expressions are not allowed on void types
+InitVoid	67.0	false	InitVoid: Arithmetic expressions are not allowed on void types
+InitVoid	68.0	false	InitVoid: Arithmetic expressions are not allowed on void types
+PickExpression	50.0	true	class deployed
+PickExpression	62.0	true	class deployed
+PickExpression	67.0	true	class deployed
+PickExpression	68.0	true	class deployed
+PickHidden	50.0	true	class deployed
+PickHidden	62.0	true	class deployed
+PickHidden	67.0	true	class deployed
+PickHidden	68.0	true	class deployed
+PickInstance	50.0	true	class deployed
+PickInstance	62.0	true	class deployed
+PickInstance	67.0	true	class deployed
+PickInstance	68.0	true	class deployed
+PickMiss	50.0	false	PickMiss: Static method cannot be referenced from a non static context: String ChoiceBox.selectOne(String)
+PickMiss	62.0	false	PickMiss: Static method cannot be referenced from a non static context: String ChoiceBox.selectOne(String)
+PickMiss	67.0	false	PickMiss: Static method cannot be referenced from a non static context: String ChoiceBox.selectOne(String)
+PickMiss	68.0	false	PickMiss: Static method cannot be referenced from a non static context: String ChoiceBox.selectOne(String)
+PickNull	50.0	true	class deployed
+PickNull	62.0	true	class deployed
+PickNull	67.0	true	class deployed
+PickNull	68.0	true	class deployed
+PickParen	50.0	true	class deployed
+PickParen	62.0	true	class deployed
+PickParen	67.0	true	class deployed
+PickParen	68.0	true	class deployed
+PickSafe	50.0	true	class deployed
+PickSafe	62.0	true	class deployed
+PickSafe	67.0	true	class deployed
+PickSafe	68.0	true	class deployed
+PickTyped	50.0	true	class deployed
+PickTyped	62.0	true	class deployed
+PickTyped	67.0	true	class deployed
+PickTyped	68.0	true	class deployed
+PickValue	50.0	true	class deployed
+PickValue	62.0	true	class deployed
+PickValue	67.0	true	class deployed
+PickValue	68.0	true	class deployed
+PostCall	50.0	false	PostCall: Variable is not visible: ChoiceBox.half
+PostCall	62.0	false	PostCall: Variable is not visible: ChoiceBox.half
+PostCall	67.0	false	PostCall: Variable is not visible: ChoiceBox.half
+PostCall	68.0	false	PostCall: Variable is not visible: ChoiceBox.half
+PostHalf	50.0	false	PostHalf: Variable is not visible: ChoiceBox.half
+PostHalf	62.0	false	PostHalf: Variable is not visible: ChoiceBox.half
+PostHalf	67.0	false	PostHalf: Variable is not visible: ChoiceBox.half
+PostHalf	68.0	false	PostHalf: Variable is not visible: ChoiceBox.half
+PostIndex	50.0	false	PostIndex: Variable is not visible: ChoiceBox.half
+PostIndex	62.0	false	PostIndex: Variable is not visible: ChoiceBox.half
+PostIndex	67.0	false	PostIndex: Variable is not visible: ChoiceBox.half
+PostIndex	68.0	false	PostIndex: Variable is not visible: ChoiceBox.half
+PostOpen	50.0	true	class deployed
+PostOpen	62.0	true	class deployed
+PostOpen	67.0	true	class deployed
+PostOpen	68.0	true	class deployed
+PostProtected	50.0	false	PostProtected: Variable is not visible: ChoiceBox.otherHalf
+PostProtected	62.0	false	PostProtected: Variable is not visible: ChoiceBox.otherHalf
+PostProtected	67.0	false	PostProtected: Variable is not visible: ChoiceBox.otherHalf
+PostProtected	68.0	false	PostProtected: Variable is not visible: ChoiceBox.otherHalf
+PostStatic	50.0	false	PostStatic: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+PostStatic	62.0	false	PostStatic: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+PostStatic	67.0	false	PostStatic: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+PostStatic	68.0	false	PostStatic: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+PreHalf	50.0	false	PreHalf: Variable is not visible: ChoiceBox.half
+PreHalf	62.0	false	PreHalf: Variable is not visible: ChoiceBox.half
+PreHalf	67.0	false	PreHalf: Variable is not visible: ChoiceBox.half
+PreHalf	68.0	false	PreHalf: Variable is not visible: ChoiceBox.half
+ReadCall	50.0	false	ReadCall: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadCall	62.0	false	ReadCall: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadCall	67.0	false	ReadCall: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadCall	68.0	false	ReadCall: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadCast	50.0	false	ReadCast: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadCast	62.0	false	ReadCast: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadCast	67.0	false	ReadCast: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadCast	68.0	false	ReadCast: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadHalf	50.0	true	class deployed
+ReadHalf	62.0	true	class deployed
+ReadHalf	67.0	true	class deployed
+ReadHalf	68.0	true	class deployed
+ReadIndex	50.0	false	ReadIndex: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadIndex	62.0	false	ReadIndex: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadIndex	67.0	false	ReadIndex: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadIndex	68.0	false	ReadIndex: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadInstance	50.0	true	class deployed
+ReadInstance	62.0	true	class deployed
+ReadInstance	67.0	true	class deployed
+ReadInstance	68.0	true	class deployed
+ReadLink	50.0	true	class deployed
+ReadLink	62.0	true	class deployed
+ReadLink	67.0	true	class deployed
+ReadLink	68.0	true	class deployed
+ReadNew	50.0	false	ReadNew: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadNew	62.0	false	ReadNew: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadNew	67.0	false	ReadNew: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadNew	68.0	false	ReadNew: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadParen	50.0	false	ReadParen: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadParen	62.0	false	ReadParen: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadParen	67.0	false	ReadParen: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadParen	68.0	false	ReadParen: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadPath	50.0	false	ReadPath: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadPath	62.0	false	ReadPath: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadPath	67.0	false	ReadPath: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadPath	68.0	false	ReadPath: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadSafe	50.0	false	ReadSafe: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadSafe	62.0	false	ReadSafe: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadSafe	67.0	false	ReadSafe: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadSafe	68.0	false	ReadSafe: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadTail	50.0	false	ReadTail: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadTail	62.0	false	ReadTail: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadTail	67.0	false	ReadTail: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadTail	68.0	false	ReadTail: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+ReadTyped	50.0	true	class deployed
+ReadTyped	62.0	true	class deployed
+ReadTyped	67.0	true	class deployed
+ReadTyped	68.0	true	class deployed
+TestPostHalf	50.0	false	TestPostHalf: Variable is not visible: UvnHost.Hid.half
+TestPostHalf	62.0	false	TestPostHalf: Variable is not visible: UvnHost.Hid.half
+TestPostHalf	67.0	false	TestPostHalf: Variable is not visible: UvnHost.Hid.half
+TestPostHalf	68.0	false	TestPostHalf: Variable is not visible: UvnHost.Hid.half
+TestPostOpen	50.0	true	class deployed
+TestPostOpen	62.0	true	class deployed
+TestPostOpen	67.0	true	class deployed
+TestPostOpen	68.0	true	class deployed
+TestPreHalf	50.0	false	TestPreHalf: Variable is not visible: UvnHost.Hid.half
+TestPreHalf	62.0	false	TestPreHalf: Variable is not visible: UvnHost.Hid.half
+TestPreHalf	67.0	false	TestPreHalf: Variable is not visible: UvnHost.Hid.half
+TestPreHalf	68.0	false	TestPreHalf: Variable is not visible: UvnHost.Hid.half
+TestReadHalf	50.0	true	class deployed
+TestReadHalf	62.0	true	class deployed
+TestReadHalf	67.0	true	class deployed
+TestReadHalf	68.0	true	class deployed
+UvnHost	50.0	true	class deployed
+UvnHost	62.0	true	class deployed
+UvnHost	67.0	true	class deployed
+UvnHost	68.0	true	class deployed
+WriteCompound	50.0	false	WriteCompound: Variable is not visible: ChoiceBox.half
+WriteCompound	62.0	false	WriteCompound: Variable is not visible: ChoiceBox.half
+WriteCompound	67.0	false	WriteCompound: Variable is not visible: ChoiceBox.half
+WriteCompound	68.0	false	WriteCompound: Variable is not visible: ChoiceBox.half
+WriteDirect	50.0	false	WriteDirect: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+WriteDirect	62.0	false	WriteDirect: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+WriteDirect	67.0	false	WriteDirect: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+WriteDirect	68.0	false	WriteDirect: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+WriteHalf	50.0	false	WriteHalf: Variable is not visible: ChoiceBox.half
+WriteHalf	62.0	false	WriteHalf: Variable is not visible: ChoiceBox.half
+WriteHalf	67.0	false	WriteHalf: Variable is not visible: ChoiceBox.half
+WriteHalf	68.0	false	WriteHalf: Variable is not visible: ChoiceBox.half
+WriteHalfIndex	50.0	false	WriteHalfIndex: Variable is not visible: ChoiceBox.half
+WriteHalfIndex	62.0	false	WriteHalfIndex: Variable is not visible: ChoiceBox.half
+WriteHalfIndex	67.0	false	WriteHalfIndex: Variable is not visible: ChoiceBox.half
+WriteHalfIndex	68.0	false	WriteHalfIndex: Variable is not visible: ChoiceBox.half
+WriteIndex	50.0	false	WriteIndex: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+WriteIndex	62.0	false	WriteIndex: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+WriteIndex	67.0	false	WriteIndex: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+WriteIndex	68.0	false	WriteIndex: Static field cannot be referenced from a non static context: count from the type ChoiceBox
+WriteOpen	50.0	true	class deployed
+WriteOpen	62.0	true	class deployed
+WriteOpen	67.0	true	class deployed
+WriteOpen	68.0	true	class deployed
+WriteValue	50.0	true	class deployed
+WriteValue	62.0	true	class deployed
+WriteValue	67.0	true	class deployed
+WriteValue	68.0	true	class deployed

@@ -1,0 +1,932 @@
+apis	route	object	fields
+50.0 62.0 67.0 68.0	anonymous	account	yyyyyy
+50.0 62.0 67.0 68.0	istest	account	yyyyyy
+50.0 62.0 67.0 68.0	anonymous	accountfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	accountfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	accounthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	accounthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	accountshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	accountshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	activityhistory	yyyyyy
+50.0 62.0 67.0 68.0	istest	activityhistory	yyyyyy
+50.0 62.0 67.0 68.0	istest	activityrecurrence2exceptionshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	activityrecurrence2share	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	addresshistory	yyynnn
+50.0 62.0 67.0 68.0	istest	addresshistory	yyynnn
+67.0 68.0	istest	aijobrunitemshare	ynnyyn
+67.0 68.0	anonymous	aijobrunshare	ynnyyn
+67.0 68.0	istest	aijobrunshare	ynnyyn
+62.0 67.0 68.0	anonymous	alternativepaymentmethodshare	ynnyyn
+62.0 67.0 68.0	istest	alternativepaymentmethodshare	ynnyyn
+67.0 68.0	anonymous	analyticsuserattrfunctknshare	ynnyyn
+67.0 68.0	istest	analyticsuserattrfunctknshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	apianomalyeventstorefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	apianomalyeventstorefeed	yyynyy
+62.0 67.0 68.0	anonymous	appointmenttopictimeslotfeed	yyynyy
+62.0 67.0 68.0	istest	appointmenttopictimeslotfeed	yyynyy
+62.0 67.0 68.0	anonymous	appointmenttopictimeslothistory	yyynnn
+62.0 67.0 68.0	istest	appointmenttopictimeslothistory	yyynnn
+67.0 68.0	anonymous	approvalsubmissiondetailfeed	yyynyy
+67.0 68.0	istest	approvalsubmissiondetailfeed	yyynyy
+67.0 68.0	anonymous	approvalsubmissiondetailhistory	yyynnn
+67.0 68.0	istest	approvalsubmissiondetailhistory	yyynnn
+67.0 68.0	anonymous	approvalsubmissionfeed	yyynyy
+67.0 68.0	istest	approvalsubmissionfeed	yyynyy
+67.0 68.0	anonymous	approvalsubmissionhistory	yyynnn
+67.0 68.0	istest	approvalsubmissionhistory	yyynnn
+62.0 67.0 68.0	anonymous	approvalsubmissionshare	ynnyyn
+62.0 67.0 68.0	istest	approvalsubmissionshare	ynnyyn
+67.0 68.0	anonymous	approvalworkitemfeed	yyynyy
+67.0 68.0	istest	approvalworkitemfeed	yyynyy
+67.0 68.0	anonymous	approvalworkitemhistory	yyynnn
+67.0 68.0	istest	approvalworkitemhistory	yyynnn
+62.0 67.0 68.0	anonymous	approvalworkitemshare	ynnyyn
+62.0 67.0 68.0	istest	approvalworkitemshare	ynnyyn
+62.0 67.0 68.0	anonymous	apptbundleaggrdurdnscalefeed	yyynyy
+62.0 67.0 68.0	istest	apptbundleaggrdurdnscalefeed	yyynyy
+62.0 67.0 68.0	anonymous	apptbundleaggrpolicyfeed	yyynyy
+62.0 67.0 68.0	istest	apptbundleaggrpolicyfeed	yyynyy
+62.0 67.0 68.0	anonymous	apptbundleconfigfeed	yyynyy
+62.0 67.0 68.0	istest	apptbundleconfigfeed	yyynyy
+62.0 67.0 68.0	anonymous	apptbundleconfighistory	yyynnn
+62.0 67.0 68.0	istest	apptbundleconfighistory	yyynnn
+62.0 67.0 68.0	anonymous	apptbundleconfigshare	ynnyyn
+62.0 67.0 68.0	istest	apptbundleconfigshare	ynnyyn
+62.0 67.0 68.0	anonymous	apptbundlepolicyfeed	yyynyy
+62.0 67.0 68.0	istest	apptbundlepolicyfeed	yyynyy
+62.0 67.0 68.0	anonymous	apptbundlepolicyshare	ynnyyn
+62.0 67.0 68.0	istest	apptbundlepolicyshare	ynnyyn
+62.0 67.0 68.0	anonymous	apptbundlepolicysvcterrfeed	yyynyy
+62.0 67.0 68.0	istest	apptbundlepolicysvcterrfeed	yyynyy
+62.0 67.0 68.0	anonymous	apptbundlepropagatepolicyfeed	yyynyy
+62.0 67.0 68.0	istest	apptbundlepropagatepolicyfeed	yyynyy
+62.0 67.0 68.0	anonymous	apptbundlerestrictpolicyfeed	yyynyy
+62.0 67.0 68.0	istest	apptbundlerestrictpolicyfeed	yyynyy
+62.0 67.0 68.0	anonymous	apptbundlesortpolicyfeed	yyynyy
+62.0 67.0 68.0	istest	apptbundlesortpolicyfeed	yyynyy
+62.0 67.0 68.0	anonymous	assetaccountparticipantfeed	yyynyy
+62.0 67.0 68.0	istest	assetaccountparticipantfeed	yyynyy
+62.0 67.0 68.0	anonymous	assetaccountparticipanthistory	yyynnn
+62.0 67.0 68.0	istest	assetaccountparticipanthistory	yyynnn
+62.0 67.0 68.0	anonymous	assetcontactparticipantfeed	yyynyy
+62.0 67.0 68.0	istest	assetcontactparticipantfeed	yyynyy
+62.0 67.0 68.0	anonymous	assetcontactparticipanthistory	yyynnn
+62.0 67.0 68.0	istest	assetcontactparticipanthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	assetdowntimeperiodfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	assetdowntimeperiodfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	assetdowntimeperiodhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	assetdowntimeperiodhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	assetfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	assetfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	assethistory	yyynnn
+50.0 62.0 67.0 68.0	istest	assethistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	assetrelationshipfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	assetrelationshipfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	assetrelationshiphistory	yyynnn
+50.0 62.0 67.0 68.0	istest	assetrelationshiphistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	assetshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	assetshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	assetwarrantyfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	assetwarrantyfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	assetwarrantyhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	assetwarrantyhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	assignedresourcefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	assignedresourcefeed	yyynyy
+62.0 67.0 68.0	anonymous	assignedresourcehistory	yyynnn
+62.0 67.0 68.0	istest	assignedresourcehistory	yyynnn
+68.0	anonymous	associatedlocationhistory	yyynnn
+68.0	istest	associatedlocationhistory	yyynnn
+62.0 67.0 68.0	anonymous	attributedefinitionfeed	yyynyy
+62.0 67.0 68.0	istest	attributedefinitionfeed	yyynyy
+62.0 67.0 68.0	anonymous	attributedefinitionhistory	yyynnn
+62.0 67.0 68.0	istest	attributedefinitionhistory	yyynnn
+62.0 67.0 68.0	anonymous	attributedefinitionshare	ynnyyn
+62.0 67.0 68.0	istest	attributedefinitionshare	ynnyyn
+62.0 67.0 68.0	anonymous	attributepicklistfeed	yyynyy
+62.0 67.0 68.0	istest	attributepicklistfeed	yyynyy
+62.0 67.0 68.0	anonymous	attributepicklisthistory	yyynnn
+62.0 67.0 68.0	istest	attributepicklisthistory	yyynnn
+62.0 67.0 68.0	anonymous	attributepicklistshare	ynnyyn
+62.0 67.0 68.0	istest	attributepicklistshare	ynnyyn
+62.0 67.0 68.0	anonymous	attributepicklistvaluefeed	yyynyy
+62.0 67.0 68.0	istest	attributepicklistvaluefeed	yyynyy
+62.0 67.0 68.0	anonymous	attributepicklistvaluehistory	yyynnn
+62.0 67.0 68.0	istest	attributepicklistvaluehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	authorizationformconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	authorizationformconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	authorizationformconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	authorizationformconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	authorizationformdatausehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	authorizationformdatausehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	authorizationformdatauseshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	authorizationformdatauseshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	authorizationformhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	authorizationformhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	authorizationformshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	authorizationformshare	ynnyyn
+62.0 67.0 68.0	anonymous	authorizationformtextfeed	yyynyy
+62.0 67.0 68.0	istest	authorizationformtextfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	authorizationformtexthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	authorizationformtexthistory	yyynnn
+62.0 67.0 68.0	anonymous	businessbrandshare	ynnyyn
+62.0 67.0 68.0	istest	businessbrandshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	calendarviewshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	calendarviewshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	campaignfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	campaignfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	campaignhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	campaignhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	campaignshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	campaignshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	casefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	casefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	casehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	casehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	caseshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	caseshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	collaborationgroupfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	collaborationgroupfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionchanneltypefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	commsubscriptionchanneltypefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionchanneltypehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	commsubscriptionchanneltypehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionchanneltypeshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	commsubscriptionchanneltypeshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionconsentfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	commsubscriptionconsentfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	commsubscriptionconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	commsubscriptionconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	commsubscriptionfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	commsubscriptionhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	commsubscriptionshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	commsubscriptionshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	commsubscriptiontimingfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	commsubscriptiontimingfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	commsubscriptiontiminghistory	yyynnn
+50.0 62.0 67.0 68.0	istest	commsubscriptiontiminghistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	consumptionratehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	consumptionratehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	consumptionschedulefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	consumptionschedulefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	consumptionschedulehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	consumptionschedulehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	consumptionscheduleshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	consumptionscheduleshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	contact	yyyyyy
+50.0 62.0 67.0 68.0	istest	contact	yyyyyy
+50.0 62.0 67.0 68.0	anonymous	contactfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	contactfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	contacthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contacthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	contactpointaddresshistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contactpointaddresshistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	contactpointaddressshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	contactpointaddressshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	contactpointconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contactpointconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	contactpointconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	contactpointconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	contactpointemailhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contactpointemailhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	contactpointemailshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	contactpointemailshare	ynnyyn
+68.0	anonymous	contactpointottsvcshare	ynnyyn
+68.0	istest	contactpointottsvcshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	contactpointphonehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contactpointphonehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	contactpointphoneshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	contactpointphoneshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	contactpointtypeconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contactpointtypeconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	contactpointtypeconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	contactpointtypeconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	contactrequestshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	contactrequestshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	contactshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	contactshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	contentdocumentfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	contentdocumentfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	contentdocumenthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contentdocumenthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	contentversionhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contentversionhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	contractfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	contractfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	contracthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contracthistory	yyynnn
+62.0 67.0 68.0	anonymous	contractlineitemfeed	yyynyy
+62.0 67.0 68.0	istest	contractlineitemfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	contractlineitemhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	contractlineitemhistory	yyynnn
+62.0 67.0 68.0	anonymous	contractlineoutcomefeed	yyynyy
+62.0 67.0 68.0	istest	contractlineoutcomefeed	yyynyy
+62.0 67.0 68.0	anonymous	contractlineoutcomehistory	yyynnn
+62.0 67.0 68.0	istest	contractlineoutcomehistory	yyynnn
+62.0 67.0 68.0	anonymous	contractlineoutcomeshare	ynnyyn
+62.0 67.0 68.0	istest	contractlineoutcomeshare	ynnyyn
+67.0 68.0	anonymous	conventryrelatedrecordcopyshare	ynnyyn
+67.0 68.0	istest	conventryrelatedrecordcopyshare	ynnyyn
+67.0 68.0	anonymous	conversationapilogshare	ynnyyn
+67.0 68.0	istest	conversationapilogshare	ynnyyn
+67.0 68.0	anonymous	conversationentrycopyshare	ynnyyn
+67.0 68.0	istest	conversationentrycopyshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	credentialstuffingeventstorefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	credentialstuffingeventstorefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	creditmemofeed	yyynyy
+50.0 62.0 67.0 68.0	istest	creditmemofeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	creditmemohistory	yyynnn
+50.0 62.0 67.0 68.0	istest	creditmemohistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	creditmemoinvapplicationfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	creditmemoinvapplicationfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	creditmemolinefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	creditmemolinefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	creditmemolinehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	creditmemolinehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	creditmemoshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	creditmemoshare	ynnyyn
+62.0 67.0 68.0	anonymous	customershare	ynnyyn
+62.0 67.0 68.0	istest	customershare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	dashboardcomponentfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	dashboardcomponentfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	dashboardfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	dashboardfeed	yyynyy
+62.0 67.0 68.0	anonymous	datamaskcustomvaluelibraryshare	ynnyyn
+62.0 67.0 68.0	istest	datamaskcustomvaluelibraryshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	datauselegalbasishistory	yyynnn
+50.0 62.0 67.0 68.0	istest	datauselegalbasishistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	datauselegalbasisshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	datauselegalbasisshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	datausepurposehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	datausepurposehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	datausepurposeshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	datausepurposeshare	ynnyyn
+67.0 68.0	anonymous	devopsactivitylogshare	ynnyyn
+67.0 68.0	istest	devopsactivitylogshare	ynnyyn
+67.0 68.0	anonymous	devopsenvdeploymentfeed	yyynyy
+67.0 68.0	istest	devopsenvdeploymentfeed	yyynyy
+67.0 68.0	anonymous	devopsenvdeploymenthistory	yyynnn
+67.0 68.0	istest	devopsenvdeploymenthistory	yyynnn
+67.0 68.0	anonymous	devopsenvdeploymentmbrfeed	yyynyy
+67.0 68.0	istest	devopsenvdeploymentmbrfeed	yyynyy
+67.0 68.0	anonymous	devopsenvdeploymentmbrhistory	yyynnn
+67.0 68.0	istest	devopsenvdeploymentmbrhistory	yyynnn
+67.0 68.0	anonymous	devopsenvironmentfeed	yyynyy
+67.0 68.0	istest	devopsenvironmentfeed	yyynyy
+67.0 68.0	anonymous	devopsenvironmenthistory	yyynnn
+67.0 68.0	istest	devopsenvironmenthistory	yyynnn
+67.0 68.0	anonymous	devopsenvironmentshare	ynnyyn
+67.0 68.0	istest	devopsenvironmentshare	ynnyyn
+67.0 68.0	anonymous	devopsrequestinfofeed	yyynyy
+67.0 68.0	istest	devopsrequestinfofeed	yyynyy
+67.0 68.0	anonymous	devopsrequestinfohistory	yyynnn
+67.0 68.0	istest	devopsrequestinfohistory	yyynnn
+67.0 68.0	anonymous	devopsrequestinfoshare	ynnyyn
+67.0 68.0	istest	devopsrequestinfoshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	directmessagefeed	yyynyy
+62.0 67.0 68.0	anonymous	dynamicdatacapturefeed	yyynyy
+62.0 67.0 68.0	istest	dynamicdatacapturefeed	yyynyy
+62.0 67.0 68.0	anonymous	dynamicdatacapturehistory	yyynnn
+62.0 67.0 68.0	istest	dynamicdatacapturehistory	yyynnn
+62.0 67.0 68.0	anonymous	dynamicdatacaptureshare	ynnyyn
+62.0 67.0 68.0	istest	dynamicdatacaptureshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	emailcontentfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	engagementchanneltypefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	engagementchanneltypefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	engagementchanneltypehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	engagementchanneltypehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	engagementchanneltypeshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	engagementchanneltypeshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	enhancedletterheadfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	enhancedletterheadfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	entitlementfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	entitlementfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	entitlementhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	entitlementhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	entitymilestonefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	entitymilestonefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	entitymilestonehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	entitymilestonehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	eventfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	eventfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	expensefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	expensefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	expensehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	expensehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	expensereportentryfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	expensereportentryfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	expensereportentryhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	expensereportentryhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	expensereportfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	expensereportfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	expensereporthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	expensereporthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	expensereportshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	expensereportshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	expenseshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	expenseshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	externaleventmappingshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	externaleventmappingshare	ynnyyn
+62.0 67.0 68.0	istest	filebaseddataimportshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	financebalancesnapshotshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	financebalancesnapshotshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	financetransactionshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	financetransactionshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	flowinterviewlogshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	flowinterviewlogshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	flowinterviewshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	flowinterviewshare	ynnyyn
+68.0	anonymous	floworchestrationinstancelinkshare	ynnyyn
+68.0	istest	floworchestrationinstancelinkshare	ynnyyn
+62.0 67.0 68.0	anonymous	floworchestrationinstanceshare	ynnyyn
+62.0 67.0 68.0	istest	floworchestrationinstanceshare	ynnyyn
+62.0 67.0 68.0	anonymous	floworchestrationstageinstanceshare	ynnyyn
+62.0 67.0 68.0	istest	floworchestrationstageinstanceshare	ynnyyn
+62.0 67.0 68.0	anonymous	floworchestrationstepinstanceshare	ynnyyn
+62.0 67.0 68.0	istest	floworchestrationstepinstanceshare	ynnyyn
+62.0 67.0 68.0	anonymous	floworchestrationworkitemshare	ynnyyn
+62.0 67.0 68.0	istest	floworchestrationworkitemshare	ynnyyn
+67.0 68.0	anonymous	flowrecordhistory	yyynnn
+67.0 68.0	istest	flowrecordhistory	yyynnn
+62.0 67.0 68.0	anonymous	flowrecordshare	ynnyyn
+62.0 67.0 68.0	istest	flowrecordshare	ynnyyn
+62.0 67.0 68.0	anonymous	flowtestresultshare	ynnyyn
+62.0 67.0 68.0	istest	flowtestresultshare	ynnyyn
+62.0 67.0 68.0	anonymous	geolocationbasedactionfeed	yyynyy
+62.0 67.0 68.0	istest	geolocationbasedactionfeed	yyynyy
+62.0 67.0 68.0	anonymous	geolocationbasedactionhistory	yyynnn
+62.0 67.0 68.0	istest	geolocationbasedactionhistory	yyynnn
+62.0 67.0 68.0	anonymous	geolocationbasedactionshare	ynnyyn
+62.0 67.0 68.0	istest	geolocationbasedactionshare	ynnyyn
+62.0 67.0 68.0	anonymous	guestuseranomalyeventstorefeed	yyynyy
+62.0 67.0 68.0	istest	guestuseranomalyeventstorefeed	yyynyy
+62.0 67.0 68.0	anonymous	imagefeed	yyynyy
+62.0 67.0 68.0	istest	imagefeed	yyynyy
+62.0 67.0 68.0	anonymous	imagehistory	yyynnn
+62.0 67.0 68.0	istest	imagehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	imageshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	imageshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	individualhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	individualhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	individualshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	individualshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	invoicefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	invoicefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	invoicehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	invoicehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	invoicelinefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	invoicelinefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	invoicelinehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	invoicelinehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	invoiceshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	invoiceshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	jobprofilefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	jobprofilefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	jobprofilehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	jobprofilehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	jobprofileshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	jobprofileshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	leadfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	leadfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	leadhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	leadhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	leadshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	leadshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	legalentityfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	legalentityfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	legalentityhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	legalentityhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	legalentityshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	legalentityshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	listemailshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	listemailshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	liveagentsessionhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	liveagentsessionhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	liveagentsessionshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	liveagentsessionshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	livechattranscriptfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	livechattranscriptfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	livechattranscripthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	livechattranscripthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	livechattranscriptshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	livechattranscriptshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	locationfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	locationfeed	yyynyy
+62.0 67.0 68.0	anonymous	locationgroupfeed	yyynyy
+62.0 67.0 68.0	istest	locationgroupfeed	yyynyy
+62.0 67.0 68.0	anonymous	locationgrouphistory	yyynnn
+62.0 67.0 68.0	istest	locationgrouphistory	yyynnn
+62.0 67.0 68.0	anonymous	locationgroupshare	ynnyyn
+62.0 67.0 68.0	istest	locationgroupshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	locationhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	locationhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	locationshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	locationshare	ynnyyn
+67.0 68.0	anonymous	loginanomalyeventstorefeed	yyynyy
+67.0 68.0	istest	loginanomalyeventstorefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	macrohistory	yyynnn
+50.0 62.0 67.0 68.0	istest	macrohistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	macroshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	macroshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	macrousageshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	macrousageshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	maintenanceassetfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	maintenanceassetfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	maintenanceassethistory	yyynnn
+50.0 62.0 67.0 68.0	istest	maintenanceassethistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	maintenanceplanfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	maintenanceplanfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	maintenanceplanhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	maintenanceplanhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	maintenanceplanshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	maintenanceplanshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	maintenanceworkrulefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	maintenanceworkrulefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	maintenanceworkrulehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	maintenanceworkrulehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	maintenanceworkruleshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	maintenanceworkruleshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	messagingenduserhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	messagingenduserhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	messagingendusershare	ynnyyn
+50.0 62.0 67.0 68.0	istest	messagingendusershare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	messagingsessionfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	messagingsessionfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	messagingsessionhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	messagingsessionhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	messagingsessionshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	messagingsessionshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	operatinghoursfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	operatinghoursfeed	yyynyy
+62.0 67.0 68.0	anonymous	operatinghourshistory	yyynnn
+62.0 67.0 68.0	istest	operatinghourshistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	operatinghoursholidayfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	operatinghoursholidayfeed	yyynyy
+62.0 67.0 68.0	anonymous	operatinghoursholidayhistory	yyynnn
+62.0 67.0 68.0	istest	operatinghoursholidayhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	operatinghoursshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	operatinghoursshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	opportunityfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	opportunityfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	opportunityfieldhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	opportunityfieldhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	opportunityshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	opportunityshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	orderfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	orderfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	orderhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	orderhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	orderitemfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	orderitemfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	orderitemhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	orderitemhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	ordershare	ynnyyn
+50.0 62.0 67.0 68.0	istest	ordershare	ynnyyn
+67.0 68.0	istest	orgdeleterequestshare	nnnnnn
+50.0 62.0	istest	orgdeleterequestshare	ynnyyn
+68.0	anonymous	outboundengagementtemplateshare	ynnyyn
+68.0	istest	outboundengagementtemplateshare	ynnyyn
+67.0 68.0	anonymous	outboundengmtcontentrsrcfeed	yyynyy
+67.0 68.0	istest	outboundengmtcontentrsrcfeed	yyynyy
+67.0 68.0	anonymous	outboundengmtcontentrsrcshare	ynnyyn
+67.0 68.0	istest	outboundengmtcontentrsrcshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	partyconsentfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	partyconsentfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	partyconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	partyconsenthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	partyconsentshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	partyconsentshare	ynnyyn
+67.0 68.0	anonymous	paygroupfeed	yyynyy
+67.0 68.0	istest	paygroupfeed	yyynyy
+67.0 68.0	anonymous	paygrouphistory	yyynnn
+67.0 68.0	istest	paygrouphistory	yyynnn
+67.0 68.0	anonymous	paygroupshare	ynnyyn
+67.0 68.0	istest	paygroupshare	ynnyyn
+62.0 67.0 68.0	anonymous	paymentfeed	yyynyy
+62.0 67.0 68.0	istest	paymentfeed	yyynyy
+67.0 68.0	anonymous	paymentlineinvoicehistory	yyynnn
+67.0 68.0	istest	paymentlineinvoicehistory	yyynnn
+67.0 68.0	anonymous	payperiodfeed	yyynyy
+67.0 68.0	istest	payperiodfeed	yyynyy
+67.0 68.0	anonymous	payperiodhistory	yyynnn
+67.0 68.0	istest	payperiodhistory	yyynnn
+67.0 68.0	anonymous	payperiodshare	ynnyyn
+67.0 68.0	istest	payperiodshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	pricebook2history	yyynnn
+50.0 62.0 67.0 68.0	istest	pricebook2history	yyynnn
+50.0 62.0 67.0 68.0	anonymous	pricebookentryhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	pricebookentryhistory	yyynnn
+62.0 67.0 68.0	anonymous	privacyjobsessionshare	ynnyyn
+62.0 67.0 68.0	istest	privacyjobsessionshare	ynnyyn
+62.0 67.0 68.0	anonymous	privacyobjectsessionshare	ynnyyn
+62.0 67.0 68.0	istest	privacyobjectsessionshare	ynnyyn
+62.0 67.0 68.0	anonymous	privacyrtbfrequestfeed	yyynyy
+62.0 67.0 68.0	istest	privacyrtbfrequestfeed	yyynyy
+62.0 67.0 68.0	anonymous	privacyrtbfrequesthistory	yyynnn
+62.0 67.0 68.0	istest	privacyrtbfrequesthistory	yyynnn
+62.0 67.0 68.0	anonymous	privacyrtbfrequestshare	ynnyyn
+62.0 67.0 68.0	istest	privacyrtbfrequestshare	ynnyyn
+62.0 67.0 68.0	anonymous	privacysessionrecordfailureshare	ynnyyn
+62.0 67.0 68.0	istest	privacysessionrecordfailureshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	processexceptionshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	processexceptionshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	product2feed	yyynyy
+50.0 62.0 67.0 68.0	istest	product2feed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	product2history	yyynnn
+50.0 62.0 67.0 68.0	istest	product2history	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productconsumedfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	productconsumedfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	productconsumedhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	productconsumedhistory	yyynnn
+62.0 67.0 68.0	anonymous	productconsumedstatehistory	yyynnn
+62.0 67.0 68.0	istest	productconsumedstatehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productitemfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	productitemfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	productitemhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	productitemhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productitemshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	productitemshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	productitemtransactionfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	productitemtransactionfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	productitemtransactionhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	productitemtransactionhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productrequestfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	productrequestfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	productrequesthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	productrequesthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productrequestlineitemfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	productrequestlineitemfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	productrequestlineitemhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	productrequestlineitemhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productrequestshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	productrequestshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	productrequiredfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	productrequiredfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	productrequiredhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	productrequiredhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productservicecampaignfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	productservicecampaignfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	productservicecampaignhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	productservicecampaignhistory	yyynnn
+62.0 67.0 68.0	anonymous	productservicecampaignitemfeed	yyynyy
+62.0 67.0 68.0	istest	productservicecampaignitemfeed	yyynyy
+62.0 67.0 68.0	anonymous	productservicecampaignitemhistory	yyynnn
+62.0 67.0 68.0	istest	productservicecampaignitemhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productservicecampaignshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	productservicecampaignshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	producttransferfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	producttransferfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	producttransferhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	producttransferhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	producttransfershare	ynnyyn
+50.0 62.0 67.0 68.0	istest	producttransfershare	ynnyyn
+62.0 67.0 68.0	anonymous	producttransferstatehistory	yyynnn
+62.0 67.0 68.0	istest	producttransferstatehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	productwarrantytermfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	productwarrantytermfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	productwarrantytermhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	productwarrantytermhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	promptactionshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	promptactionshare	ynnyyn
+62.0 67.0 68.0	anonymous	prompterrorshare	ynnyyn
+62.0 67.0 68.0	istest	prompterrorshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	quicktexthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	quicktexthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	quicktextshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	quicktextshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	quicktextusageshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	quicktextusageshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	recordsetfiltercriteriafeed	yyynyy
+50.0 62.0 67.0 68.0	istest	recordsetfiltercriteriafeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	recordsetfiltercriteriahistory	yyynnn
+50.0 62.0 67.0 68.0	istest	recordsetfiltercriteriahistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	recordsetfiltercriteriashare	ynnyyn
+50.0 62.0 67.0 68.0	istest	recordsetfiltercriteriashare	ynnyyn
+62.0 67.0 68.0	anonymous	recordsetfltrcritmonitorfeed	yyynyy
+62.0 67.0 68.0	istest	recordsetfltrcritmonitorfeed	yyynyy
+62.0 67.0 68.0	anonymous	recordsetfltrcritmonitorhistory	yyynnn
+62.0 67.0 68.0	istest	recordsetfltrcritmonitorhistory	yyynnn
+67.0 68.0	anonymous	refundlinepaymenthistory	yyynnn
+67.0 68.0	istest	refundlinepaymenthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	reportanomalyeventstorefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	reportanomalyeventstorefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	reportfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	reportfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	resourceabsencefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	resourceabsencefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	resourceabsencehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	resourceabsencehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	resourcepreferencefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	resourcepreferencefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	resourcepreferencehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	resourcepreferencehistory	yyynnn
+62.0 67.0 68.0	anonymous	retentionstoreusageshare	ynnyyn
+62.0 67.0 68.0	istest	retentionstoreusageshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	returnorderfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	returnorderfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	returnorderhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	returnorderhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	returnorderlineitemfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	returnorderlineitemfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	returnorderlineitemhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	returnorderlineitemhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	returnordershare	ynnyyn
+50.0 62.0 67.0 68.0	istest	returnordershare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	schedulingconstraintshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	schedulingconstraintshare	ynnyyn
+62.0 67.0 68.0	anonymous	schedulingworkspacefeed	yyynyy
+62.0 67.0 68.0	istest	schedulingworkspacefeed	yyynyy
+62.0 67.0 68.0	anonymous	schedulingworkspaceshare	ynnyyn
+62.0 67.0 68.0	istest	schedulingworkspaceshare	ynnyyn
+62.0 67.0 68.0	anonymous	schedulingworkspaceterritoryfeed	yyynyy
+62.0 67.0 68.0	istest	schedulingworkspaceterritoryfeed	yyynyy
+62.0 67.0 68.0	anonymous	scorecardshare	ynnyyn
+62.0 67.0 68.0	istest	scorecardshare	ynnyyn
+62.0 67.0 68.0	anonymous	sellerhistory	yyynnn
+62.0 67.0 68.0	istest	sellerhistory	yyynnn
+62.0 67.0 68.0	anonymous	sellershare	ynnyyn
+62.0 67.0 68.0	istest	sellershare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	serializedproductfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serializedproductfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serializedproducthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serializedproducthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serializedproductshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	serializedproductshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	serializedproducttransactionfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serializedproducttransactionfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serializedproducttransactionhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serializedproducttransactionhistory	yyynnn
+62.0 67.0 68.0	anonymous	serviceappointmentcapacityusagefeed	yyynyy
+62.0 67.0 68.0	istest	serviceappointmentcapacityusagefeed	yyynyy
+62.0 67.0 68.0	anonymous	serviceappointmentcapacityusagehistory	yyynnn
+62.0 67.0 68.0	istest	serviceappointmentcapacityusagehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serviceappointmentfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serviceappointmentfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serviceappointmenthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serviceappointmenthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serviceappointmentshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	serviceappointmentshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	servicecontractfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	servicecontractfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	servicecontracthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	servicecontracthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	servicecontractshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	servicecontractshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	servicecrewfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	servicecrewfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	servicecrewhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	servicecrewhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	servicecrewmemberfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	servicecrewmemberfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	servicecrewmemberhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	servicecrewmemberhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	servicecrewshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	servicecrewshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	servicereporthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	servicereporthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serviceresourcecapacityfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serviceresourcecapacityfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serviceresourcecapacityhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serviceresourcecapacityhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serviceresourcefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serviceresourcefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serviceresourcehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serviceresourcehistory	yyynnn
+62.0 67.0 68.0	anonymous	serviceresourcepreferencefeed	yyynyy
+62.0 67.0 68.0	istest	serviceresourcepreferencefeed	yyynyy
+62.0 67.0 68.0	anonymous	serviceresourcepreferencehistory	yyynnn
+62.0 67.0 68.0	istest	serviceresourcepreferencehistory	yyynnn
+62.0 67.0 68.0	anonymous	serviceresourcepreferenceshare	ynnyyn
+62.0 67.0 68.0	istest	serviceresourcepreferenceshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	serviceresourceshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	serviceresourceshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	serviceresourceskillfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serviceresourceskillfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serviceresourceskillhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serviceresourceskillhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serviceterritoryfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serviceterritoryfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serviceterritoryhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serviceterritoryhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serviceterritorylocationfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serviceterritorylocationfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serviceterritorylocationhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serviceterritorylocationhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serviceterritorymemberfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	serviceterritorymemberfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	serviceterritorymemberhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	serviceterritorymemberhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	serviceterritoryshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	serviceterritoryshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	sessionhijackingeventstorefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	sessionhijackingeventstorefeed	yyynyy
+67.0 68.0	anonymous	sfdcpartnersbscrofferhistory	yyynnn
+67.0 68.0	istest	sfdcpartnersbscrofferhistory	yyynnn
+67.0 68.0	anonymous	sfdcpartnersbscrofferitemhistory	yyynnn
+67.0 68.0	istest	sfdcpartnersbscrofferitemhistory	yyynnn
+67.0 68.0	anonymous	sfdcpartnersbscroffershare	ynnyyn
+67.0 68.0	istest	sfdcpartnersbscroffershare	ynnyyn
+68.0	anonymous	shiftallocationrequestfeed	yyynyy
+68.0	istest	shiftallocationrequestfeed	yyynyy
+68.0	anonymous	shiftallocationrequesthistory	yyynnn
+68.0	istest	shiftallocationrequesthistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	shiftfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	shiftfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	shifthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	shifthistory	yyynnn
+62.0 67.0 68.0	anonymous	shiftpatternentryfeed	yyynyy
+62.0 67.0 68.0	istest	shiftpatternentryfeed	yyynyy
+62.0 67.0 68.0	anonymous	shiftpatternentryhistory	yyynnn
+62.0 67.0 68.0	istest	shiftpatternentryhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	shiftpatternfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	shiftpatternfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	shiftpatternhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	shiftpatternhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	shiftpatternshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	shiftpatternshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	shiftshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	shiftshare	ynnyyn
+62.0 67.0 68.0	anonymous	shifttemplateshare	ynnyyn
+62.0 67.0 68.0	istest	shifttemplateshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	shipmentfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	shipmentfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	shipmenthistory	yyynnn
+50.0 62.0 67.0 68.0	istest	shipmenthistory	yyynnn
+62.0 67.0 68.0	anonymous	shipmentitemfeed	yyynyy
+62.0 67.0 68.0	istest	shipmentitemfeed	yyynyy
+62.0 67.0 68.0	anonymous	shipmentitemhistory	yyynnn
+62.0 67.0 68.0	istest	shipmentitemhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	shipmentshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	shipmentshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	sitefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	sitefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	sitehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	sitehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	skillrequirementfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	skillrequirementfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	skillrequirementhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	skillrequirementhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	solutionfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	solutionfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	solutionhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	solutionhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	streamingchannelshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	streamingchannelshare	ynnyyn
+62.0 67.0 68.0	anonymous	swarmfeed	yyynyy
+62.0 67.0 68.0	istest	swarmfeed	yyynyy
+62.0 67.0 68.0	anonymous	swarmhistory	yyynnn
+62.0 67.0 68.0	istest	swarmhistory	yyynnn
+62.0 67.0 68.0	anonymous	swarmmemberfeed	yyynyy
+62.0 67.0 68.0	istest	swarmmemberfeed	yyynyy
+62.0 67.0 68.0	anonymous	swarmmemberhistory	yyynnn
+62.0 67.0 68.0	istest	swarmmemberhistory	yyynnn
+62.0 67.0 68.0	anonymous	swarmmembershare	ynnyyn
+62.0 67.0 68.0	istest	swarmmembershare	ynnyyn
+62.0 67.0 68.0	anonymous	swarmshare	ynnyyn
+62.0 67.0 68.0	istest	swarmshare	ynnyyn
+62.0 67.0 68.0	anonymous	tableauhostmappingshare	ynnyyn
+62.0 67.0 68.0	istest	tableauhostmappingshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	taskfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	taskfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	threatdetectionfeedbackfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	threatdetectionfeedbackfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	timesheetentryfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	timesheetentryfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	timesheetentryhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	timesheetentryhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	timesheetfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	timesheetfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	timesheethistory	yyynnn
+50.0 62.0 67.0 68.0	istest	timesheethistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	timesheetshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	timesheetshare	ynnyyn
+62.0 67.0 68.0	anonymous	timeslothistory	yyynnn
+62.0 67.0 68.0	istest	timeslothistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	todaygoalshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	todaygoalshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	topicfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	topicfeed	yyynyy
+62.0 67.0 68.0	anonymous	travelmodefeed	yyynyy
+62.0 67.0 68.0	istest	travelmodefeed	yyynyy
+62.0 67.0 68.0	anonymous	travelmodeshare	ynnyyn
+62.0 67.0 68.0	istest	travelmodeshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	unitofmeasureshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	unitofmeasureshare	ynnyyn
+67.0 68.0	anonymous	universalanomalyeventstorefeed	yyynyy
+67.0 68.0	istest	universalanomalyeventstorefeed	yyynyy
+67.0 68.0	anonymous	unstructuredstoragespaceshare	ynnyyn
+67.0 68.0	istest	unstructuredstoragespaceshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	userappmenucustomizationshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	userappmenucustomizationshare	ynnyyn
+62.0 67.0 68.0	anonymous	userdefinedlabelassignmentshare	ynnyyn
+62.0 67.0 68.0	istest	userdefinedlabelassignmentshare	ynnyyn
+62.0 67.0 68.0	anonymous	userdefinedlabelshare	ynnyyn
+62.0 67.0 68.0	istest	userdefinedlabelshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	useremailpreferredpersonshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	useremailpreferredpersonshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	userfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	userfeed	yyynyy
+67.0 68.0	anonymous	userhistory	yyynnn
+67.0 68.0	istest	userhistory	yyynnn
+62.0 67.0 68.0	anonymous	userlocalwebserveridentityshare	ynnyyn
+62.0 67.0 68.0	istest	userlocalwebserveridentityshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	userprovisioningrequestshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	userprovisioningrequestshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	usershare	ynnyyn
+50.0 62.0 67.0 68.0	istest	usershare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	warrantytermfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	warrantytermfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	warrantytermhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	warrantytermhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	warrantytermshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	warrantytermshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	workaccessshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workaccessshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	workbadgedefinitionfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	workbadgedefinitionfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	workbadgedefinitionhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	workbadgedefinitionhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	workbadgedefinitionshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workbadgedefinitionshare	ynnyyn
+62.0 67.0 68.0	anonymous	workcapacityavailabilityfeed	yyynyy
+62.0 67.0 68.0	istest	workcapacityavailabilityfeed	yyynyy
+62.0 67.0 68.0	anonymous	workcapacityavailabilityshare	ynnyyn
+62.0 67.0 68.0	istest	workcapacityavailabilityshare	ynnyyn
+62.0 67.0 68.0	anonymous	workcapacitylimitfeed	yyynyy
+62.0 67.0 68.0	istest	workcapacitylimitfeed	yyynyy
+62.0 67.0 68.0	anonymous	workcapacitylimithistory	yyynnn
+62.0 67.0 68.0	istest	workcapacitylimithistory	yyynnn
+62.0 67.0 68.0	anonymous	workcapacitylimitshare	ynnyyn
+62.0 67.0 68.0	istest	workcapacitylimitshare	ynnyyn
+62.0 67.0 68.0	anonymous	workcapacityusagefeed	yyynyy
+62.0 67.0 68.0	istest	workcapacityusagefeed	yyynyy
+62.0 67.0 68.0	anonymous	workcapacityusageshare	ynnyyn
+62.0 67.0 68.0	istest	workcapacityusageshare	ynnyyn
+62.0 67.0 68.0	anonymous	workforcecapacityshare	ynnyyn
+62.0 67.0 68.0	istest	workforcecapacityshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workforecastrunshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	workloadshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workloadshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	workorderfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	workorderfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	workorderhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	workorderhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	workorderlineitemfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	workorderlineitemfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	workorderlineitemhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	workorderlineitemhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	workordershare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workordershare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	workplanfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	workplanfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	workplanhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	workplanhistory	yyynnn
+62.0 67.0 68.0	anonymous	workplanselectionrulefeed	yyynyy
+62.0 67.0 68.0	istest	workplanselectionrulefeed	yyynyy
+62.0 67.0 68.0	anonymous	workplanselectionrulehistory	yyynnn
+62.0 67.0 68.0	istest	workplanselectionrulehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	workplanselectionruleshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workplanselectionruleshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	workplanshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workplanshare	ynnyyn
+62.0 67.0 68.0	anonymous	workplantemplateentryfeed	yyynyy
+62.0 67.0 68.0	istest	workplantemplateentryfeed	yyynyy
+62.0 67.0 68.0	anonymous	workplantemplateentryhistory	yyynnn
+62.0 67.0 68.0	istest	workplantemplateentryhistory	yyynnn
+62.0 67.0 68.0	anonymous	workplantemplatefeed	yyynyy
+62.0 67.0 68.0	istest	workplantemplatefeed	yyynyy
+62.0 67.0 68.0	anonymous	workplantemplatehistory	yyynnn
+62.0 67.0 68.0	istest	workplantemplatehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	workplantemplateshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workplantemplateshare	ynnyyn
+62.0 67.0 68.0	anonymous	workstepfeed	yyynyy
+62.0 67.0 68.0	istest	workstepfeed	yyynyy
+62.0 67.0 68.0	anonymous	workstephistory	yyynnn
+62.0 67.0 68.0	istest	workstephistory	yyynnn
+62.0 67.0 68.0	anonymous	worksteptemplatefeed	yyynyy
+62.0 67.0 68.0	istest	worksteptemplatefeed	yyynyy
+62.0 67.0 68.0	anonymous	worksteptemplatehistory	yyynnn
+62.0 67.0 68.0	istest	worksteptemplatehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	worksteptemplateshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	worksteptemplateshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	workthanksshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	workthanksshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	worktypefeed	yyynyy
+50.0 62.0 67.0 68.0	istest	worktypefeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	worktypegroupfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	worktypegroupfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	worktypegrouphistory	yyynnn
+50.0 62.0 67.0 68.0	istest	worktypegrouphistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	worktypegroupmemberfeed	yyynyy
+50.0 62.0 67.0 68.0	istest	worktypegroupmemberfeed	yyynyy
+50.0 62.0 67.0 68.0	anonymous	worktypegroupmemberhistory	yyynnn
+50.0 62.0 67.0 68.0	istest	worktypegroupmemberhistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	worktypegroupshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	worktypegroupshare	ynnyyn
+50.0 62.0 67.0 68.0	anonymous	worktypehistory	yyynnn
+50.0 62.0 67.0 68.0	istest	worktypehistory	yyynnn
+50.0 62.0 67.0 68.0	anonymous	worktypeshare	ynnyyn
+50.0 62.0 67.0 68.0	istest	worktypeshare	ynnyyn

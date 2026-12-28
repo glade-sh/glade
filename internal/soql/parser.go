@@ -52,6 +52,10 @@ type QueryError struct {
 	MissingParentRelationship string
 	// FieldOffset is the written operand of a schema error with a native excerpt.
 	FieldOffset *int
+	// GroupField is a GROUP BY field that cannot be grouped. REST points at it.
+	GroupField string
+	// InvalidField marks a rejection that REST reports as INVALID_FIELD.
+	InvalidField bool
 	// DateTimeLexerMessage is the source-positioned diagnostic exposed by
 	// versioned Database.countQuery callers for malformed datetime tokens.
 	DateTimeLexerMessage string
@@ -1928,7 +1932,7 @@ func geolocationPointValue(org storage.OrgState, definition storage.ObjectDefini
 		}
 		return geolocationPoint{lat: lat, lon: lon}, true
 	}
-	lat, lon, ok := locationComponentFieldNames(definition, org.Namespace, arg)
+	lat, lon, ok := locationComponentFieldNames(&org, definition, arg)
 	if !ok {
 		return geolocationPoint{}, false
 	}
@@ -1978,8 +1982,8 @@ func geolocationNumberValue(org storage.OrgState, definition storage.ObjectDefin
 	}
 }
 
-func locationComponentFieldNames(definition storage.ObjectDefinition, namespace string, field string) (string, string, bool) {
-	canonical, ok := storage.ResolveFieldName(definition, namespace, field)
+func locationComponentFieldNames(org *storage.OrgState, definition storage.ObjectDefinition, field string) (string, string, bool) {
+	canonical, ok := storage.ResolveQueryFieldName(org, definition, field)
 	if !ok {
 		return "", "", false
 	}
@@ -1992,20 +1996,20 @@ func locationComponentFieldNames(definition storage.ObjectDefinition, namespace 
 	base := strings.TrimSuffix(canonical, "__c")
 	latCandidates := []string{base + "__Latitude__s", base + "__latitude__s"}
 	lonCandidates := []string{base + "__Longitude__s", base + "__longitude__s"}
-	lat, ok := firstResolvedFieldName(definition, namespace, latCandidates)
+	lat, ok := firstResolvedFieldName(org, definition, latCandidates)
 	if !ok {
 		return "", "", false
 	}
-	lon, ok := firstResolvedFieldName(definition, namespace, lonCandidates)
+	lon, ok := firstResolvedFieldName(org, definition, lonCandidates)
 	if !ok {
 		return "", "", false
 	}
 	return lat, lon, true
 }
 
-func firstResolvedFieldName(definition storage.ObjectDefinition, namespace string, candidates []string) (string, bool) {
+func firstResolvedFieldName(org *storage.OrgState, definition storage.ObjectDefinition, candidates []string) (string, bool) {
 	for _, candidate := range candidates {
-		if field, ok := storage.ResolveFieldName(definition, namespace, candidate); ok {
+		if field, ok := storage.ResolveQueryFieldName(org, definition, candidate); ok {
 			return field, true
 		}
 	}
@@ -2382,8 +2386,8 @@ func sameSOQLFieldReference(org storage.OrgState, definition *storage.ObjectDefi
 		if base, ok := stripQualifiedCurrentObjectField(org, *definition, right); ok {
 			right = base
 		}
-		resolvedLeft, leftOK := storage.ResolveFieldName(*definition, org.Namespace, left)
-		resolvedRight, rightOK := storage.ResolveFieldName(*definition, org.Namespace, right)
+		resolvedLeft, leftOK := storage.ResolveQueryFieldName(&org, *definition, left)
+		resolvedRight, rightOK := storage.ResolveQueryFieldName(&org, *definition, right)
 		if leftOK && rightOK {
 			return strings.EqualFold(resolvedLeft, resolvedRight)
 		}

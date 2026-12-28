@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+catalog	50.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nfirst: 0\nsecond: 0\nwaiting: 2\ndirect: 1	50.0	n/a	0
+catalog	62.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nfirst: 0\nsecond: 0\nwaiting: 2\ndirect: 1	62.0	n/a	0
+catalog	67.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nfirst: 0\nsecond: 0\nwaiting: 2\ndirect: 1	67.0	n/a	0
+catalog	68.0	anonymous	True	False	System.AssertException: Assertion Failed: ROWS\nfirst: 0\nsecond: 0\nwaiting: 2\ndirect: 1	68.0	n/a	0

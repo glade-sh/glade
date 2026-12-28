@@ -1,0 +1,5 @@
+%dw 2.0
+import acos,asin,atan,sin,cos,tan from dw::util::Math
+output application/json
+---
+[acos(1),asin(1),atan(1),sin(1),cos(1),tan(1)]

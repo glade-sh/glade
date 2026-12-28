@@ -92,7 +92,7 @@ func (vm *VM) appendOverloadKey(key []byte, call overloadCall) []byte {
 		key = append(key, '|')
 		key = append(key, entry.file...)
 	}
-	for _, part := range [...]string{vm.currentMethod.SourceUnit, vm.currentMethod.ClassName, vm.currentClass, vm.currentNamespace, call.Type, call.Name} {
+	for _, part := range [...]string{vm.currentMethod.SourceUnit, vm.currentMethod.ClassName, vm.currentClass, vm.currentNamespace, vm.currentSourceAPIVersion(), call.Type, call.Name} {
 		key = append(key, '|')
 		key = append(key, part...)
 	}
@@ -351,6 +351,22 @@ func (t overloadTypes) Same(left, right string) bool {
 }
 
 func (t overloadTypes) Assignable(from, to string) bool {
+	// The caller's version determines which Iterable overloads compete.
+	// NATIVE internal/apextest/testdata/conformance/argument_and_receiver_views/org.tsv:10-17
+	if collectionBase(to) == "Iterable" && apexversion.Before(t.vm.currentSourceAPIVersion(), 60) {
+		switch collectionBase(from) {
+		case "Set":
+			if apexversion.Before(t.vm.currentSourceAPIVersion(), 58) {
+				return false
+			}
+		case "List":
+			element, list := collectionElementType(from)
+			target, iterable := collectionElementType(to)
+			if list && iterable && !t.Same(element, target) && !(strings.EqualFold(target, "SObject") && t.vm.isSObjectLikeType(element)) {
+				return false
+			}
+		}
+	}
 	if t.vm.refusedCollection(from, to, overload.Argument) {
 		return false
 	}

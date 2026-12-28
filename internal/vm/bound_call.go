@@ -62,16 +62,32 @@ func (c *binder) written(e *ir.Expr) bexpr {
 	if e.Left != nil && e.Left.Kind == ir.ExprCall && strings.HasSuffix(e.Left.Callee, ".getDescribe") {
 		return c.bridgeExpr(e, "describe chain")
 	}
-	if c.runsTarget(e) {
-		return c.bridgeExpr(e, "target that runs once")
+	if e.Left != nil && (e.Operator == "[]=" && len(e.Args) == 2 || len(e.Args) == 1 && strings.HasPrefix(callee, "__assignField:")) {
+		bridge, owners := c.assignmentOrder(e)
+		if bridge {
+			return c.bridgeExpr(e, "order of an assignment")
+		}
+		if len(owners) != 0 {
+			assign := c.memberCall
+			if field, ok := strings.CutPrefix(callee, "__assignField:"); ok {
+				assign = func(e *ir.Expr) bexpr { return c.assignField(e, field) }
+			}
+			quick, first := assign(e).val, c.bridgeExpr(e, "class to start").val
+			return c.assignedValue(e, bexpr{val: func(f *bframe, out *Value) error {
+				if f.vm.started(owners) {
+					return quick(f, out)
+				}
+				return first(f, out)
+			}})
+		}
 	}
 	prefix, rest, special := strings.Cut(callee, ":")
 	if special {
 		switch prefix {
 		case "__assign":
-			return c.assignExpr(e, rest)
+			return c.assignedValue(e, c.assignExpr(e, rest))
 		case "__assignField":
-			return c.assignField(e, rest)
+			return c.assignedValue(e, c.assignField(e, rest))
 		case "__prefix", "__postfix":
 			return c.increment(e, prefix == "__postfix", rest)
 		case "__cast":
@@ -104,7 +120,7 @@ func (c *binder) written(e *ir.Expr) bexpr {
 		return c.memberCall(e)
 	}
 	root, member, dotted := strings.Cut(callee, ".")
-	if dotted && !c.method.IsStatic && !c.peek(root) && c.vm.startsAtInheritedField(callee) {
+	if dotted && !c.peek(root) && c.callsOwn(callee, len(e.Args)) {
 		own := *e // See boundCallee.
 		callee = "this." + callee
 		own.Callee = callee
@@ -127,6 +143,11 @@ func (c *binder) written(e *ir.Expr) bexpr {
 		return x
 	}
 	return c.named(e, c.args(e))
+}
+
+// callsOwn reports a call on a field that boundCallee would write with this.
+func (c *binder) callsOwn(callee string, args int) bool {
+	return !c.method.IsStatic && (c.vm.startsAtInheritedField(callee) || c.vm.callsOwnField(c.class, callee, args))
 }
 
 // receiverIsLocal reports that a call written local.member reaches the local,
@@ -192,6 +213,13 @@ func (c *binder) classField(name string) bool {
 	}
 	if _, isField := c.fieldReceiver(owner); isField {
 		return false
+	}
+	// A plain read can use the class while a call starts at the inherited
+	// field. Leave that choice to named call dispatch.
+	if !c.method.IsStatic {
+		if _, declaring, found := c.vm.lookupStaticFieldForReceiver(c.class, owner, c.method.Dependency); found && c.vm.isSubclass(c.class, declaring) {
+			return false
+		}
 	}
 	_, ok = c.vm.lookupFieldInMapWithOptions(class.StaticFields, field, c.method.Dependency)
 	return ok
@@ -286,7 +314,8 @@ func (c *binder) named(e *ir.Expr, args bargs) bexpr {
 	callee := e.Callee
 	lower := strings.ToLower(callee)
 	site := c.site()
-	if canonical, ok := canonicalBuiltinStaticCall(callee); ok && strings.EqualFold(canonical, "Database.getQueryLocator") {
+	canonical, builtin := canonicalBuiltinStaticCall(callee)
+	if builtin && strings.EqualFold(canonical, "Database.getQueryLocator") {
 		return c.bridgeExpr(e, "query locator")
 	}
 	if strings.HasPrefix(lower, "system.runas") {
@@ -295,6 +324,10 @@ func (c *binder) named(e *ir.Expr, args bargs) bexpr {
 	pos := e.Pos
 	if platform, pure, ok := c.platformStatic(callee); ok {
 		return c.callPlatform(platform, pure, pos, args, site)
+	}
+	// A local can have the name of the platform class that builtin stands for.
+	if first, _, dotted := strings.Cut(callee, "."); dotted && (!builtin || c.peek(first)) && (expressionsAct(e.Args, c.peek) || strings.HasSuffix(lower, ".adderror")) && c.namesValue(callee) {
+		return c.bridgeExpr(e, "receiver before arguments")
 	}
 	member := callee[strings.LastIndexByte(callee, '.')+1:]
 	line := c.lineOf(pos)
@@ -348,7 +381,7 @@ func (c *binder) named(e *ir.Expr, args bargs) bexpr {
 			if done {
 				vm.callPos = previous
 				*out = v
-				f.stamp(out)
+				f.vm.stampExpression(out, err)
 				return err
 			}
 		}
@@ -375,7 +408,7 @@ func (c *binder) named(e *ir.Expr, args bargs) bexpr {
 		f.load(site)
 		vm.callPos = previous
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		return err
 	}}
 }
@@ -406,7 +439,7 @@ func (vm *VM) finishBoundCall(e *ir.Expr, callee, receiverName string, receiver 
 		vm.heapBoundResult(section, value)
 		if handled || err != nil {
 			if handled && err == nil && operator == "[]=" && receiver.Kind == ValueList && len(args) == 2 {
-				return receiver.Coll.GetList()[int(args[0].Int)], nil
+				return indexedAssignmentResult(receiver, args), nil
 			}
 			return value, err
 		}
@@ -460,6 +493,11 @@ func (c *binder) memberCall(e *ir.Expr) bexpr {
 			}
 		}
 	}
+	if e.Operator == "[]=" && len(e.Args) == 2 {
+		if op, right := compoundAssignment(&e.Args[1]); right != nil {
+			return c.compoundElement(e, name, op, right)
+		}
+	}
 	if safe {
 		return c.onReceiverWith(e, c.expr(e.Left), name, callee, c.args(e), true)
 	}
@@ -478,9 +516,24 @@ func (c *binder) onReceiver(e *ir.Expr, receiver bexpr, name, member string) bex
 func (c *binder) onReceiverWith(e *ir.Expr, receiver bexpr, name, member string, args bargs, safe bool) bexpr {
 	x := bexpr{}
 	site := c.site()
-	// Without a receiver expression callMember evaluates the arguments before
-	// it reads the receiver.
 	leftFirst := e.Left != nil
+	// A static read can run an initializer even without a call or getter.
+	// Only the owner is shared. Its startup state belongs to the machine.
+	nameFirst := !leftFirst && expressionsAct(e.Args, c.peek)
+	owner := ""
+	if nameFirst {
+		if c.peek(name) {
+			// Only an assignment in the argument can rebind a local.
+			nameFirst = expressionsAssign(e.Args, name)
+		} else {
+			owner = c.startsStatic(name)
+		}
+	}
+	valueFirst := e.Operator == "[]=" && len(e.Args) == 2
+	// A plain write has already evaluated its RHS when the list is read.
+	// assignmentOrder leaves an index that can make changes to the interpreter.
+	changes := nameFirst || leftFirst && !valueFirst && c.expressionsRun(e.Args)
+	plainIndex := valueFirst && args.holds && ofLocals(&e.Args[0], c.peek)
 	line := c.lineOf(e.Pos)
 	from := e.Left
 	if from == nil {
@@ -500,9 +553,28 @@ func (c *binder) onReceiverWith(e *ir.Expr, receiver bexpr, name, member string,
 		var self Value
 		var values []Value
 		var err error
-		if leftFirst {
-			err = of(f, &self)
+		if valueFirst {
+			values = make([]Value, 2)
+			held := 0
+			if plainIndex && vm.inHeapOperandHelper() {
+				if operands.vals[0](f, &values[0]) == nil {
+					held = vm.savedHelperOperandBytes(values[0])
+				}
+			}
+			err = f.held(held, operands.vals[1], &values[1])
+			values[1] = plainNull(values[1])
 		}
+		first := leftFirst || nameFirst && vm.readFirst(owner)
+		getter := false
+		if first && err == nil {
+			accessorRuns := vm.accessorRuns
+			err = of(f, &self)
+			getter = vm.accessorRuns != accessorRuns
+			if changes && err == nil && mutableCollectionKind(self.Kind) {
+				vm.markRootCollectionRefsEscaped(self)
+			}
+		}
+		beforeArgs := vm.collectionMutationSeq
 		if err == nil {
 			if safe && self.Kind == ValueNull {
 				vm.callPos = previous
@@ -523,14 +595,21 @@ func (c *binder) onReceiverWith(e *ir.Expr, receiver bexpr, name, member string,
 				vm.callPos = previous
 				*out = self
 				return nil
+			} else if valueFirst {
+				err = operands.vals[0](f, &values[0])
+				values[0] = plainNull(values[0])
 			} else {
 				values, err = operands.eval(f)
+				if err != nil && !leftFirst && !first && strings.Contains(name, ".") {
+					f.flushExact(site.scope)
+					err = vm.failureOnTheWay(name+"."+member, len(e.Args), err)
+				}
 			}
 		}
-		if err == nil && !leftFirst {
-			// Once: the interpreter of int/052 reads a receiver behind a type name
-			// again when its accessor throws.
+		if err == nil && !first {
 			err = of(f, &self)
+		} else if err == nil && changes && mutableCollectionKind(self.Kind) {
+			self = vm.upToDate(self, beforeArgs)
 		}
 		if err != nil {
 			vm.callPos = previous
@@ -552,7 +631,7 @@ func (c *binder) onReceiverWith(e *ir.Expr, receiver bexpr, name, member string,
 				}
 				vm.callPos = previous
 				*out = v
-				f.stamp(out)
+				f.vm.stampExpression(out, err)
 				return err
 			}
 		}
@@ -560,8 +639,12 @@ func (c *binder) onReceiverWith(e *ir.Expr, receiver bexpr, name, member string,
 			vm.markRootCollectionRefsEscaped(values...)
 		}
 		var v Value
-		object := self.Kind == ValueObject && self.classInstance && !isStubProxy(self) && (self.Runtime == "" || self.Runtime == self.Type)
+		object := self.Kind == ValueObject && self.classInstance && !isStubProxy(self) && (self.Runtime == "" || strings.EqualFold(self.Runtime, self.Type))
 		call := func() (Value, error) {
+			name := name
+			if first && changes {
+				name = vm.nameAfter(name, self, getter)
+			}
 			return vm.finishBoundCall(e, member, name, self, true, e.Operator, values, f.result)
 		}
 		t := calls.learned(self.Type, values)
@@ -576,7 +659,7 @@ func (c *binder) onReceiverWith(e *ir.Expr, receiver bexpr, name, member string,
 			if done {
 				vm.callPos = previous
 				*out = v
-				f.stamp(out)
+				f.vm.stampExpression(out, err)
 				return err
 			}
 		}
@@ -603,7 +686,7 @@ func (c *binder) onReceiverWith(e *ir.Expr, receiver bexpr, name, member string,
 		f.load(site)
 		vm.callPos = previous
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		return err
 	})
 	return x
@@ -792,6 +875,7 @@ func (c *binder) ternary(e *ir.Expr) bexpr {
 	}
 	nullYes, nullNo := null(&e.Args[1]), null(&e.Args[2])
 	ifTrue, ifFalse := yes.val, no.val
+	promote := strings.EqualFold(c.declared(e), "Long")
 	x.val = func(f *bframe, out *Value) error {
 		v, err := test(f)
 		if err != nil {
@@ -810,6 +894,9 @@ func (c *binder) ternary(e *ir.Expr) bexpr {
 			}
 			f.flushExact(site.scope)
 			*out = f.vm.typedNullTernaryResult(*e, selected, other, *out)
+		}
+		if err == nil && promote && out.Kind == ValueInt {
+			out.Type, out.Static = "Long", "Long"
 		}
 		return err
 	}
@@ -835,12 +922,12 @@ func (c *binder) cast(e *ir.Expr, typeName string) bexpr {
 		if err := from(f, out); err != nil {
 			return err
 		}
-		if out.Kind == ValueMap || out.Kind == ValueSet {
-			f.flushExact(site.scope) // The cast asks for the declared type of its operand.
+		if (out.Kind == ValueMap || out.Kind == ValueSet) && !f.vm.newRefusals() {
+			f.flushExact(site.scope) // The earlier cast asks for the declared type of its operand.
 		}
 		v, err := f.vm.coerceCastOf(operand, typeName, *out, query)
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		return err
 	}
 	return x
@@ -857,7 +944,7 @@ func (c *binder) newArray(e *ir.Expr, typeName string) bexpr {
 		}
 		v, err := f.vm.constructArrayValue(typeName, *out)
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		return err
 	}}
 }
@@ -950,7 +1037,7 @@ func (c *binder) construct(e *ir.Expr) bexpr {
 		f.load(site)
 		vm.callPos = previous
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		return err
 	}}
 }
@@ -1014,7 +1101,7 @@ func (c *binder) mapLiteral(e *ir.Expr) bexpr {
 		f.load(site)
 		vm.callPos = previous
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		return err
 	}}
 }
@@ -1066,7 +1153,7 @@ func (c *binder) fieldOf(e *ir.Expr, name string, safe bool) bexpr {
 			if v := link.read(f, &r, parts[0]); v != nil {
 				at := link.at(&r)
 				receiverType := r.Static
-				if receiverType == "" || receiverType == r.Type {
+				if receiverType == "" || strings.EqualFold(receiverType, r.Type) {
 					*out = *v
 					if at.typ != "" {
 						out.Static = at.typ
@@ -1074,7 +1161,7 @@ func (c *binder) fieldOf(e *ir.Expr, name string, safe bool) bexpr {
 							out.Type = at.typ
 						}
 					}
-					f.stamp(out)
+					f.vm.stampExpression(out, nil)
 					return nil
 				}
 			}
@@ -1083,7 +1170,7 @@ func (c *binder) fieldOf(e *ir.Expr, name string, safe bool) bexpr {
 		if receiverType == "" {
 			receiverType = r.Type
 		}
-		if len(parts) == 1 && receiverType == r.Type {
+		if len(parts) == 1 && strings.EqualFold(receiverType, r.Type) {
 			if g := getter.find(vm, f.unit.pool, &r, parts[0], false); g != nil {
 				var find func(*bframe) (Value, error)
 				if typeContextVerify {
@@ -1131,10 +1218,25 @@ func (c *binder) fieldOf(e *ir.Expr, name string, safe bool) bexpr {
 			link.learn(f, &r, parts[0])
 		}
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		return err
 	}
 	c.lanes(&x)
+	return x
+}
+
+// assignedValue is assignedView for a bound assignment.
+func (c *binder) assignedValue(e *ir.Expr, x bexpr) bexpr {
+	typ := c.declared(e)
+	if typ == "" {
+		return x
+	}
+	in := x.val
+	x.val = func(f *bframe, out *Value) error {
+		err := in(f, out)
+		*out = fieldReceiver(*out, typ)
+		return err
+	}
 	return x
 }
 
@@ -1161,12 +1263,12 @@ func (c *binder) assignField(e *ir.Expr, field string) bexpr {
 	site := c.site()
 	link := &blink{temp: c.temp()}
 	return bexpr{val: func(f *bframe, out *Value) error {
+		if err := in(f, out); err != nil {
+			return err
+		}
 		var r Value
 		if err := left(f, &r); err != nil {
 			*out = Null
-			return err
-		}
-		if err := in(f, out); err != nil {
 			return err
 		}
 		if f.vm.boundVerifyNow() && f.vm.boundVerified%2 == 0 {
@@ -1226,11 +1328,16 @@ func (c *binder) coalesce(e *ir.Expr) bexpr {
 		return c.bridgeExpr(e, "coalesce")
 	}
 	left, right := c.expr(&e.Args[0]).val, c.expr(&e.Args[1]).val
+	promote := strings.EqualFold(c.declared(e), "Long")
 	return bexpr{val: func(f *bframe, out *Value) error {
-		if err := left(f, out); err != nil || out.Kind != ValueNull {
-			return err
+		err := left(f, out)
+		if err == nil && out.Kind == ValueNull {
+			err = right(f, out)
 		}
-		return right(f, out)
+		if err == nil && promote && out.Kind == ValueInt {
+			out.Type, out.Static = "Long", "Long"
+		}
+		return err
 	}}
 }
 
@@ -1375,7 +1482,7 @@ func (c *binder) callPlatform(callee string, pure bool, pos int, args bargs, sit
 		}
 		vm.callPos = previous
 		*out = v
-		f.stamp(out)
+		f.vm.stampExpression(out, err)
 		return err
 	})
 	return x

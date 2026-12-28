@@ -1,0 +1,5 @@
+Captured 2026-12-26 UTC in two fresh Developer scratch orgs, both deleted.
+The org.tsv files were identical at APIs 50.0, 62.0, 67.0 and 68.0.
+The first counts are direct, semi-join, anti-join and semi-join with ALL ROWS.
+Dynamic reads use default mode, ALL ROWS, system mode and user mode.
+API 50.0 refused the setup update.

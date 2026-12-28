@@ -23,11 +23,10 @@ func flowRefsValidateProjectDecisions(p project.Project, idx *Index, schemas *pr
 		// need a schema and are skipped without failing the project load.
 		return nil
 	}
-	org := storage.NewOrgState()
-	org.Namespace = p.Namespace
+	org := newProjectOrg(p)
 	storage.EnsureStandardObject(&org, "RecordType")
 	for name, describe := range sobject.BuildDescribeRegistry(s).Objects {
-		org.Objects[name] = storage.ObjectState{Definition: sobject.ToObjectDefinition(describe)}
+		org.Objects[name] = storage.ObjectState{Definition: org.WithDeclaredPrefixes(sobject.ToObjectDefinition(describe))}
 	}
 	definitions := make(map[string]storage.ObjectDefinition, len(org.Objects))
 	for name, object := range org.Objects {

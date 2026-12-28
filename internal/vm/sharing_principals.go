@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -13,8 +14,10 @@ import (
 
 // ownerRuleGrant is an owner rule whose target is the user.
 type ownerRuleGrant struct {
-	kind, name string // of the owners
-	level      recordLevel
+	kind, name  string // of the owners
+	role, queue storage.ID
+	group       *ownerGroup
+	level       recordLevel
 }
 
 type ownerRuleAnswer struct {
@@ -22,23 +25,155 @@ type ownerRuleAnswer struct {
 	known bool
 }
 
-// internalGrant is what groups, roles, rules, teams and the records below an
-// Account give an internal user on a record of a Private custom object or a
-// Private Account. The other grants are asked before it; a grant that is not
-// followed adds nothing.
-func (vm *VM) internalGrant(objectName string, record storage.Record, userID string) recordLevel {
+// Only build the membership index for objects an owner rule can open.
+func (vm *VM) hasStandardOwnerRule(object string) bool {
+	if len(vm.Org.Metadata.SharingRules) == 0 {
+		return false
+	}
+	pass := vm.recordAccess
+	if pass != nil && pass.ownerRules != nil {
+		return pass.ownerRules[object]
+	}
+	objects := make(map[string]bool)
+	for _, rule := range vm.Org.Metadata.SharingRules {
+		if rule.Owner {
+			objects[strings.TrimSuffix(rule.Object, ".AccountId")] = true
+		}
+	}
+	if pass != nil {
+		pass.ownerRules = objects
+	}
+	return objects[object]
+}
+
+// NATIVE owner_rules_more/org.tsv:106-137. A direct manual Edit share
+// authorizes field updates independently of the recipient's role.
+func (vm *VM) directStandardEdit(object string, id storage.ID, reader string) bool {
+	if id == "" || reader == "" || !vm.privateStandardUpdate(object) || object == "Case" {
+		return false
+	}
+	if _, external, known := vm.externalUserSharingModel(object); external || !known {
+		return false
+	}
+	shares := vm.Org.Objects[object+"Share"].Records
+	for _, key := range vm.standardShareIDs(object, id) {
+		share := shares[key]
+		who, _ := share.GetField("UserOrGroupId")
+		level, _ := share.GetField(object + "AccessLevel")
+		if storage.IDsEqual(storageIDFromValue(who), storage.ID(reader)) && strings.EqualFold(level.String, "Edit") &&
+			storage.IsManualShareOrDefault(share) {
+			return true
+		}
+	}
+	return false
+}
+
+// Only a grant on this record counts. A parent grant, team role or
+// hierarchy position is not itself an owner rule on this record.
+func (vm *VM) directOwnerRuleLevel(row storage.Record, reader string) recordLevel {
+	if !vm.hasStandardOwnerRule(row.Object) || !vm.ownerRuleApplies(row.Object, row) {
+		return recordNone
+	}
+	grants := vm.recordGrantsOf(row.Object, reader)
+	if !grants.internal || len(grants.rules) == 0 {
+		return recordNone
+	}
+	return vm.ownerRuleLevel(grants, row.System.OwnerID).level
+}
+
+// NATIVE owner_rules_more/org.tsv:106-137,186-249. User mode checks
+// transfer authority separately. A system-mode change to the reader alone
+// can succeed with Read even when an ordinary field update cannot.
+func (vm *VM) ownerChangeAllowed(row, change storage.Record, reader, mode string, edit bool) bool {
+	if change.System.OwnerID == "" || storage.IDsEqual(change.System.OwnerID, row.System.OwnerID) ||
+		!strings.EqualFold(strings.TrimSpace(vm.objectSharingModel(row.Object)), "Private") {
+		return edit
+	}
+	if mode == "SYSTEM_MODE" && !edit && len(change.Fields) == 0 && len(change.ExplicitNulls) == 0 {
+		if storage.IDsEqual(change.System.OwnerID, storage.ID(reader)) && vm.directOwnerRuleLevel(row, reader) >= recordRead {
+			return true
+		}
+		return vm.userTransferOnQueueObject(row, change.System.OwnerID)
+	}
+	if mode == "USER_MODE" && edit && (vm.hasPrivateCaseSharing(row.Object) ||
+		vm.directOwnerRuleLevel(row, reader) == recordEdit || vm.directStandardEdit(row.Object, row.ID, reader) ||
+		vm.directCustomShare(row.Object, row.ID, reader).manualEdit) {
+		return vm.currentUserCanWriteRecord(row.Object, row, reader, "transfer")
+	}
+	return edit
+}
+
+// NATIVE transfer_rights/org.tsv:4-9 and owner_rules_more/org.tsv:146-177.
+// On a queue-ownable object an internal user can transfer a private
+// record between users in system mode without editing its other fields.
+func (vm *VM) userTransferOnQueueObject(row storage.Record, newOwner storage.ID) bool {
+	if !vm.privateStandardUpdate(row.Object) && !vm.customObject(row.Object) {
+		return false
+	}
+	owner := vm.Org.Objects[row.Object].Definition.Fields["OwnerId"]
+	if !slices.Contains(owner.ReferenceTo, "Group") || !slices.Contains(owner.ReferenceTo, "User") {
+		return false
+	}
+	if _, external, known := vm.externalUserSharingModel(row.Object); external || !known {
+		return false
+	}
+	for _, id := range []storage.ID{row.System.OwnerID, newOwner} {
+		if user, found := vm.sharingRecord("User", id); !found || user.System.IsDeleted {
+			return false
+		}
+	}
+	return true
+}
+
+// internalGrant supplements the direct shares of a private record.
+func (vm *VM) internalGrant(object string, record storage.Record, userID string, update bool) recordLevel {
 	if vm == nil || vm.Org == nil || userID == "" || record.ID == "" {
 		return recordNone
 	}
-	canonical, ok := vm.resolveObjectName(objectName)
-	if !ok || canonical != "Account" && !vm.customObject(canonical) || !strings.EqualFold(vm.objectSharingModel(canonical), "Private") {
+	canonical, ok := vm.resolveObjectName(object)
+	if !ok || !strings.EqualFold(strings.TrimSpace(vm.Org.Objects[canonical].Definition.SharingModel), "Private") {
 		return recordNone
 	}
-	if !vm.recordGrantsOf(canonical, userID).internal {
+	if vm.directStandardEdit(canonical, record.ID, userID) {
+		return recordEdit
+	}
+	if canonical != "Account" && storage.StandardOwnerRules(canonical) {
+		var grants *recordGrants
+		// A group or role share and a queue owner can grant a read without a rule.
+		indirect := len(vm.Org.Objects[canonical+"Share"].Records) != 0 || storedObjectPrefix(record.System.OwnerID) == "00G"
+		if vm.hasStandardOwnerRule(canonical) || !update && indirect {
+			grants = vm.recordGrantsOf(canonical, userID)
+			if !grants.internal {
+				return recordNone
+			}
+		} else if len(vm.Org.Objects["UserRole"].Records) == 0 || vm.currentUserRoleID(userID) == "" {
+			return recordNone
+		} else if _, external, known := vm.externalUserSharingModel(canonical); external || !known {
+			return recordNone
+		}
+		if (grants == nil || grants.superior) && vm.currentUserCanSeeUserThroughRoleHierarchy(record.System.OwnerID, userID) && vm.ownerRuleApplies(canonical, record) {
+			return recordEdit
+		}
+		if grants == nil {
+			return recordNone
+		}
+		if update {
+			level, _ := vm.ownerGrants(grants, canonical, record)
+			return level
+		}
+	} else if canonical != "Account" && !hasSuffixFold(canonical, "__c") || !vm.recordGrantsOf(canonical, userID).internal {
 		return recordNone
 	}
 	level, _ := vm.furtherGrant(canonical, vm.storedRecord(canonical, record), userID)
 	return level
+}
+
+func (vm *VM) ownerRuleApplies(object string, row storage.Record) bool {
+	if object != "Contact" {
+		return true
+	}
+	account, _ := vm.storedRecord("Contact", row).GetField("AccountId")
+	return storageValueIDText(account) != ""
 }
 
 func memberIf(is bool) groupMembership {
@@ -87,17 +222,24 @@ func (vm *VM) roleAbove(above, below storage.ID) bool {
 	seen := map[storage.ID]bool{}
 	for role := storedRecordIDKey(below); role != "" && !seen[role]; {
 		seen[role] = true
-		_, record, found := storage.LookupRecordByID(vm.Org.Objects["UserRole"].Records, role)
-		if !found {
-			return false
-		}
-		parent, _ := record.GetField("ParentRoleId")
-		role = storedRecordIDKey(storage.ID(storageValueIDText(parent)))
+		role = vm.parentRoleID(role)
 		if role != "" && storage.IDsEqual(role, above) {
 			return true
 		}
 	}
 	return false
+}
+
+func (vm *VM) parentRoleID(role storage.ID) storage.ID {
+	if role == "" {
+		return ""
+	}
+	record, found := vm.sharingRecord("UserRole", role)
+	if !found {
+		return ""
+	}
+	parent, _ := record.GetField("ParentRoleId")
+	return storedRecordIDKey(storage.ID(storageValueIDText(parent)))
 }
 
 // accountTeams are the Accounts that the team of an Account opens for its
@@ -121,19 +263,10 @@ func (vm *VM) accountTeams(reaches func(storage.ID) groupMembership) map[storage
 	return teams
 }
 
-// followOwnerRule reads an owner rule of a custom object that is Private for the
-// reader. A rule works as a share to its target for every record whose owner is in its source; a
-// record of a queue is in no source (JgTRules). followed is false when one side
-// has no row, reached when the target is the user.
-func (vm *VM) followOwnerRule(grants *recordGrants, rule storage.SharingRuleTarget, object, userID string) (grant ownerRuleGrant, reached, followed bool) {
-	model := vm.Org.Objects[object].Definition.SharingModel
-	if grants.external {
-		// The external default is what the rule opens for this reader
-		// (external_sharing/org.tsv shape S, XfCcpATest xfRU).
-		model = vm.externalSharingModel(object)
-	}
-	if !rule.Owner || !vm.customObject(object) || !strings.EqualFold(strings.TrimSpace(model), "Private") {
-		return grant, false, false
+// ownerRuleSource is shared by record access and the share table.
+func (vm *VM) ownerRuleSource(rule storage.SharingRuleTarget) (grant ownerRuleGrant, ok bool) {
+	if !rule.Owner {
+		return grant, false
 	}
 	grant.kind, grant.name = strings.ToLower(rule.FromKind), rule.FromName
 	switch strings.ToLower(rule.Level) {
@@ -142,11 +275,45 @@ func (vm *VM) followOwnerRule(grants *recordGrants, rule storage.SharingRuleTarg
 	case "edit":
 		grant.level = recordEdit
 	default:
-		return grant, false, false
+		return grant, false
 	}
 	switch grant.kind {
-	case "group", "role", "roleandsubordinates", "roleandsubordinatesinternal", "allinternalusers":
-	default:
+	case "queue", "group", "role", "roleandsubordinates", "roleandsubordinatesinternal", "allinternalusers":
+		return grant, true
+	}
+	return grant, false
+}
+
+func (vm *VM) resolveOwnerSource(grant *ownerRuleGrant) {
+	if strings.HasPrefix(grant.kind, "role") {
+		grant.role = vm.roleNamed(grant.name)
+	}
+	if grant.kind == "queue" {
+		for _, g := range vm.Org.Objects["Group"].Records {
+			if !g.System.IsDeleted && strings.EqualFold(g.Fields["Type"].String, "Queue") && strings.EqualFold(g.Fields["DeveloperName"].String, grant.name) {
+				grant.queue = g.ID
+				break
+			}
+		}
+	}
+	if grant.kind == "group" {
+		if id := vm.publicGroupNamed(grant.name); id != "" {
+			grant.group = vm.ownerGroup(id)
+		}
+	}
+}
+
+// Resolve a source only when the target reaches this reader.
+func (vm *VM) followOwnerRule(grants *recordGrants, rule storage.SharingRuleTarget, object, userID string) (grant ownerRuleGrant, reached, followed bool) {
+	model := vm.Org.Objects[object].Definition.SharingModel
+	if grants.external {
+		model = vm.externalSharingModel(object)
+	}
+	if !strings.EqualFold(strings.TrimSpace(model), "Private") || !storage.StandardOwnerRules(object) && !vm.customObject(object) {
+		return grant, false, false
+	}
+	grant, valid := vm.ownerRuleSource(rule)
+	if !valid {
 		return grant, false, false
 	}
 	target := unknownMember
@@ -165,16 +332,27 @@ func (vm *VM) followOwnerRule(grants *recordGrants, rule storage.SharingRuleTarg
 	case "allcustomerportalusers", "allpartnerusers":
 		target = vm.portalMembership(kind)
 	}
+	if target == member {
+		vm.resolveOwnerSource(&grant)
+	}
 	return grant, target == member, target != unknownMember
 }
 
 func (vm *VM) publicGroupNamed(name string) storage.ID {
+	pass := vm.recordAccess
+	if pass != nil && pass.publicGroups != nil {
+		return pass.publicGroups[strings.ToLower(name)]
+	}
+	groups := make(map[string]storage.ID)
 	for _, group := range vm.Org.Objects["Group"].Records {
-		if !group.System.IsDeleted && strings.EqualFold(group.Fields["DeveloperName"].String, name) && strings.EqualFold(group.Fields["Type"].String, "Regular") {
-			return group.ID
+		if !group.System.IsDeleted && strings.EqualFold(group.Fields["Type"].String, "Regular") {
+			groups[strings.ToLower(group.Fields["DeveloperName"].String)] = group.ID
 		}
 	}
-	return ""
+	if pass != nil {
+		pass.publicGroups = groups
+	}
+	return groups[strings.ToLower(name)]
 }
 
 func (vm *VM) roleNamed(name string) storage.ID {
@@ -194,7 +372,7 @@ func (vm *VM) ownerRuleLevel(grants *recordGrants, owner storage.ID) ownerRuleAn
 		return answer
 	}
 	answer := ownerRuleAnswer{known: true}
-	if storedObjectPrefix(owner) == "005" {
+	if storedObjectPrefix(owner) == "005" || storedObjectPrefix(owner) == "00G" {
 		for _, rule := range grants.rules {
 			switch vm.ownerIn(rule, owner) {
 			case member:
@@ -215,9 +393,17 @@ func (vm *VM) ownerRuleLevel(grants *recordGrants, owner storage.ID) ownerRuleAn
 // the role itself, or with the roles below it; the roles above are not in it
 // (uOther.RR, uOther.SR have no uTop).
 func (vm *VM) ownerIn(rule ownerRuleGrant, owner storage.ID) groupMembership {
+	// NATIVE owner_rules_more/org.tsv:138-145,178-185. The rule must
+	// name the owning queue itself.
+	if rule.kind == "queue" {
+		return memberIf(rule.queue != "" && storage.IDsEqual(rule.queue, owner))
+	}
+	if storedObjectPrefix(owner) == "00G" {
+		return notMember
+	}
 	switch rule.kind {
 	case "allinternalusers":
-		_, user, found := storage.LookupRecordByID(vm.Org.Objects["User"].Records, owner)
+		user, found := vm.sharingRecord("User", owner)
 		if !found {
 			return unknownMember
 		}
@@ -226,13 +412,18 @@ func (vm *VM) ownerIn(rule ownerRuleGrant, owner storage.ID) groupMembership {
 		}
 		return member
 	case "group":
-		id := vm.publicGroupNamed(rule.name)
-		if id == "" {
+		if rule.group == nil {
 			return unknownMember
 		}
-		return vm.ownerInGroup(id, owner, map[storage.ID]bool{})
+		if rule.group.users[storedRecordIDKey(owner)] {
+			return member
+		}
+		if rule.group.unknown || rule.group.superiors[storedRecordIDKey(vm.storedUserRoleID(owner))] {
+			return unknownMember
+		}
+		return notMember
 	}
-	role, own := vm.roleNamed(rule.name), vm.storedUserRoleID(owner)
+	role, own := rule.role, vm.storedUserRoleID(owner)
 	switch {
 	case role == "":
 		return unknownMember
@@ -244,39 +435,85 @@ func (vm *VM) ownerIn(rule ownerRuleGrant, owner storage.ID) groupMembership {
 	return memberIf(rule.kind != "role" && vm.roleAbove(role, own))
 }
 
-// ownerInGroup reports a member of a public group or of a group in it. Whether
-// the roles above a member are in the source as well has no row.
-func (vm *VM) ownerInGroup(id, owner storage.ID, seen map[storage.ID]bool) groupMembership {
-	key := storedRecordIDKey(id)
-	if seen[key] {
-		return notMember
+// direct stores each member by its case-sensitive identity. Keep the original
+// ID for user and role lookups. The index is shared by all readers in a pass.
+type groupMemberIndex struct {
+	direct map[storage.ID]map[storage.ID]storage.ID
+	owners map[storage.ID]*ownerGroup
+}
+
+func (vm *VM) groupMembers() *groupMemberIndex {
+	pass := vm.recordAccess
+	if pass != nil && pass.groups != nil {
+		return pass.groups
 	}
-	seen[key] = true
-	ownRole, answer := vm.storedUserRoleID(owner), notMember
+	index := &groupMemberIndex{direct: make(map[storage.ID]map[storage.ID]storage.ID), owners: make(map[storage.ID]*ownerGroup)}
+	if pass != nil {
+		pass.groups = index
+		pass.groupMemberScans++
+	}
 	for _, row := range vm.Org.Objects["GroupMember"].Records {
-		in, _ := row.GetField("GroupId")
-		if row.System.IsDeleted || !storage.IDsEqual(storage.ID(storageValueIDText(in)), id) {
+		if row.System.IsDeleted {
 			continue
 		}
-		value, _ := row.GetField("UserOrGroupId")
-		of := storage.ID(storageValueIDText(value))
-		if storage.IDsEqual(of, owner) {
-			return member
-		}
-		if storedObjectPrefix(of) != "00G" {
-			if role := vm.storedUserRoleID(of); ownRole != "" && role != "" && vm.roleAbove(ownRole, role) {
-				answer = unknownMember
-			}
+		group, ok := row.GetField("GroupId")
+		if !ok {
 			continue
 		}
-		inner := unknownMember
-		if _, group, found := storage.LookupRecordByID(vm.Org.Objects["Group"].Records, of); found && strings.EqualFold(group.Fields["Type"].String, "Regular") {
-			inner = vm.ownerInGroup(of, owner, seen)
+		key := storedRecordIDKey(storage.ID(storageValueIDText(group)))
+		if index.direct[key] == nil {
+			index.direct[key] = make(map[storage.ID]storage.ID)
 		}
-		if inner == member {
-			return member
+		if value, ok := row.GetField("UserOrGroupId"); ok {
+			id := storage.ID(storageValueIDText(value))
+			index.direct[key][storedRecordIDKey(id)] = id
 		}
-		answer = max(answer, inner)
 	}
-	return answer
+	return index
+}
+
+// Expand each source once, including cycles. A role above a member and
+// an unsupported nested group still leave the answer unknown.
+type ownerGroup struct {
+	users, superiors map[storage.ID]bool
+	unknown          bool
+}
+
+func (vm *VM) ownerGroup(id storage.ID) *ownerGroup {
+	index := vm.groupMembers()
+	key := storedRecordIDKey(id)
+	if known := index.owners[key]; known != nil {
+		return known
+	}
+	source := &ownerGroup{users: make(map[storage.ID]bool), superiors: make(map[storage.ID]bool)}
+	index.owners[key] = source
+	seen := make(map[storage.ID]bool)
+	var visit func(storage.ID)
+	visit = func(group storage.ID) {
+		if seen[group] {
+			return
+		}
+		seen[group] = true
+		for member, of := range index.direct[group] {
+			if storedObjectPrefix(of) == "00G" {
+				nested, ok := vm.sharingRecord("Group", of)
+				if ok && !nested.System.IsDeleted && strings.EqualFold(nested.Fields["Type"].String, "Queue") {
+					continue
+				}
+				if !ok || nested.System.IsDeleted || !strings.EqualFold(nested.Fields["Type"].String, "Regular") {
+					source.unknown = true
+					continue
+				}
+				visit(member)
+				continue
+			}
+			source.users[member] = true
+			role := storedRecordIDKey(vm.storedUserRoleID(of))
+			for role = vm.parentRoleID(role); role != "" && !source.superiors[role]; role = vm.parentRoleID(role) {
+				source.superiors[role] = true
+			}
+		}
+	}
+	visit(key)
+	return source
 }

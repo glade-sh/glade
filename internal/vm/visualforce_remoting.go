@@ -1,10 +1,31 @@
 package vm
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"strings"
 )
+
+type visualforceRemotingKey struct{}
+
+// A remote action has Visualforce context even when currentPage() is null.
+// End it after projecting getters, before callbacks run.
+func (vm *VM) CallRemotingAction(name string, args []Value) (Value, any, bool, error) {
+	previous := vm.ctx
+	vm.ctx = context.WithValue(previous, visualforceRemotingKey{}, true)
+	defer func() { vm.ctx = previous }()
+	value, err := vm.CallStatic(name, args)
+	if err != nil {
+		return Null, nil, false, err
+	}
+	result, handled := vm.RemotingJSONResult(value)
+	return value, result, handled, nil
+}
+
+func (vm *VM) inVisualforceRemoting() bool {
+	return vm.ctx != nil && vm.ctx.Value(visualforceRemotingKey{}) == true
+}
 
 // DecodeRemotingScalarArgument converts the wire value to the declared Apex
 // parameter type before method selection. Remoting has its own date and Id

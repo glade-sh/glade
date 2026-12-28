@@ -1,0 +1,9 @@
+Two Developer scratch orgs, capture-v7, API 50.0, 62.0, 67.0 and 68.0.
+Runs started at 2026-12-26T19:00:52Z and 2026-12-26T19:01:58Z.
+Both runs returned identical rows. Both orgs were deleted and verified gone.
+The deployed class versions were read back. Assertions report the outcomes.
+
+Task and Event read, create, update and delete describes by a custom
+Salesforce profile. The methods vary EditTask and EditEvent independently
+on the profile and on an assigned set. Each insert, update and delete
+uses USER_MODE. A failed insert reports its status code.

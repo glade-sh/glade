@@ -1,0 +1,609 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue	run
+CopyListAccountDirect.checkCopy	50.0	istest	true	Pass		50.0	n/a	n/a	one
+CopyListAccountDirect.checkCopy	50.0	istest	true	Pass		50.0	n/a	n/a	two
+CopyListAccountDirect.checkCopy	62.0	istest	true	Pass		62.0	n/a	n/a	one
+CopyListAccountDirect.checkCopy	62.0	istest	true	Pass		62.0	n/a	n/a	two
+CopyListAccountDirect.checkCopy	67.0	istest	true	Pass		67.0	n/a	n/a	one
+CopyListAccountDirect.checkCopy	67.0	istest	true	Pass		67.0	n/a	n/a	two
+CopyListAccountDirect.checkCopy	68.0	istest	true	Pass		68.0	n/a	n/a	one
+CopyListAccountDirect.checkCopy	68.0	istest	true	Pass		68.0	n/a	n/a	two
+CopyListAccountGuarded.checkCopy	50.0	istest	true	Pass		50.0	n/a	n/a	one
+CopyListAccountGuarded.checkCopy	50.0	istest	true	Pass		50.0	n/a	n/a	two
+CopyListAccountGuarded.checkCopy	62.0	istest	true	Pass		62.0	n/a	n/a	one
+CopyListAccountGuarded.checkCopy	62.0	istest	true	Pass		62.0	n/a	n/a	two
+CopyListAccountGuarded.checkCopy	67.0	istest	true	Pass		67.0	n/a	n/a	one
+CopyListAccountGuarded.checkCopy	67.0	istest	true	Pass		67.0	n/a	n/a	two
+CopyListAccountGuarded.checkCopy	68.0	istest	true	Pass		68.0	n/a	n/a	one
+CopyListAccountGuarded.checkCopy	68.0	istest	true	Pass		68.0	n/a	n/a	two
+CopyListBoxDirect	50.0	istest	false	false	CopyListBoxDirect: Operation only applies to SObject list types: List<CopyListBoxDirect.Box>	50.0	n/a	n/a	one
+CopyListBoxDirect	50.0	istest	false	false	CopyListBoxDirect: Operation only applies to SObject list types: List<CopyListBoxDirect.Box>	50.0	n/a	n/a	two
+CopyListBoxDirect	62.0	istest	false	false	CopyListBoxDirect: Operation only applies to SObject list types: List<CopyListBoxDirect.Box>	62.0	n/a	n/a	one
+CopyListBoxDirect	62.0	istest	false	false	CopyListBoxDirect: Operation only applies to SObject list types: List<CopyListBoxDirect.Box>	62.0	n/a	n/a	two
+CopyListBoxDirect	67.0	istest	false	false	CopyListBoxDirect: Operation only applies to SObject list types: List<CopyListBoxDirect.Box>	67.0	n/a	n/a	one
+CopyListBoxDirect	67.0	istest	false	false	CopyListBoxDirect: Operation only applies to SObject list types: List<CopyListBoxDirect.Box>	67.0	n/a	n/a	two
+CopyListBoxDirect	68.0	istest	false	false	CopyListBoxDirect: Operation only applies to SObject list types: List<CopyListBoxDirect.Box>	68.0	n/a	n/a	one
+CopyListBoxDirect	68.0	istest	false	false	CopyListBoxDirect: Operation only applies to SObject list types: List<CopyListBoxDirect.Box>	68.0	n/a	n/a	two
+CopyListBoxGuarded	50.0	istest	false	false	CopyListBoxGuarded: Operation only applies to SObject list types: List<CopyListBoxGuarded.Box>	50.0	n/a	n/a	one
+CopyListBoxGuarded	50.0	istest	false	false	CopyListBoxGuarded: Operation only applies to SObject list types: List<CopyListBoxGuarded.Box>	50.0	n/a	n/a	two
+CopyListBoxGuarded	62.0	istest	false	false	CopyListBoxGuarded: Operation only applies to SObject list types: List<CopyListBoxGuarded.Box>	62.0	n/a	n/a	one
+CopyListBoxGuarded	62.0	istest	false	false	CopyListBoxGuarded: Operation only applies to SObject list types: List<CopyListBoxGuarded.Box>	62.0	n/a	n/a	two
+CopyListBoxGuarded	67.0	istest	false	false	CopyListBoxGuarded: Operation only applies to SObject list types: List<CopyListBoxGuarded.Box>	67.0	n/a	n/a	one
+CopyListBoxGuarded	67.0	istest	false	false	CopyListBoxGuarded: Operation only applies to SObject list types: List<CopyListBoxGuarded.Box>	67.0	n/a	n/a	two
+CopyListBoxGuarded	68.0	istest	false	false	CopyListBoxGuarded: Operation only applies to SObject list types: List<CopyListBoxGuarded.Box>	68.0	n/a	n/a	one
+CopyListBoxGuarded	68.0	istest	false	false	CopyListBoxGuarded: Operation only applies to SObject list types: List<CopyListBoxGuarded.Box>	68.0	n/a	n/a	two
+CopyListDoubleDirect	50.0	istest	false	false	CopyListDoubleDirect: Operation only applies to SObject list types: List<Double>	50.0	n/a	n/a	one
+CopyListDoubleDirect	50.0	istest	false	false	CopyListDoubleDirect: Operation only applies to SObject list types: List<Double>	50.0	n/a	n/a	two
+CopyListDoubleDirect	62.0	istest	false	false	CopyListDoubleDirect: Operation only applies to SObject list types: List<Double>	62.0	n/a	n/a	one
+CopyListDoubleDirect	62.0	istest	false	false	CopyListDoubleDirect: Operation only applies to SObject list types: List<Double>	62.0	n/a	n/a	two
+CopyListDoubleDirect	67.0	istest	false	false	CopyListDoubleDirect: Operation only applies to SObject list types: List<Double>	67.0	n/a	n/a	one
+CopyListDoubleDirect	67.0	istest	false	false	CopyListDoubleDirect: Operation only applies to SObject list types: List<Double>	67.0	n/a	n/a	two
+CopyListDoubleDirect	68.0	istest	false	false	CopyListDoubleDirect: Operation only applies to SObject list types: List<Double>	68.0	n/a	n/a	one
+CopyListDoubleDirect	68.0	istest	false	false	CopyListDoubleDirect: Operation only applies to SObject list types: List<Double>	68.0	n/a	n/a	two
+CopyListDoubleGuarded	50.0	istest	false	false	CopyListDoubleGuarded: Operation only applies to SObject list types: List<Double>	50.0	n/a	n/a	one
+CopyListDoubleGuarded	50.0	istest	false	false	CopyListDoubleGuarded: Operation only applies to SObject list types: List<Double>	50.0	n/a	n/a	two
+CopyListDoubleGuarded	62.0	istest	false	false	CopyListDoubleGuarded: Operation only applies to SObject list types: List<Double>	62.0	n/a	n/a	one
+CopyListDoubleGuarded	62.0	istest	false	false	CopyListDoubleGuarded: Operation only applies to SObject list types: List<Double>	62.0	n/a	n/a	two
+CopyListDoubleGuarded	67.0	istest	false	false	CopyListDoubleGuarded: Operation only applies to SObject list types: List<Double>	67.0	n/a	n/a	one
+CopyListDoubleGuarded	67.0	istest	false	false	CopyListDoubleGuarded: Operation only applies to SObject list types: List<Double>	67.0	n/a	n/a	two
+CopyListDoubleGuarded	68.0	istest	false	false	CopyListDoubleGuarded: Operation only applies to SObject list types: List<Double>	68.0	n/a	n/a	one
+CopyListDoubleGuarded	68.0	istest	false	false	CopyListDoubleGuarded: Operation only applies to SObject list types: List<Double>	68.0	n/a	n/a	two
+CopyListIdDirect	50.0	istest	false	false	CopyListIdDirect: Operation only applies to SObject list types: List<Id>	50.0	n/a	n/a	one
+CopyListIdDirect	50.0	istest	false	false	CopyListIdDirect: Operation only applies to SObject list types: List<Id>	50.0	n/a	n/a	two
+CopyListIdDirect	62.0	istest	false	false	CopyListIdDirect: Operation only applies to SObject list types: List<Id>	62.0	n/a	n/a	one
+CopyListIdDirect	62.0	istest	false	false	CopyListIdDirect: Operation only applies to SObject list types: List<Id>	62.0	n/a	n/a	two
+CopyListIdDirect	67.0	istest	false	false	CopyListIdDirect: Operation only applies to SObject list types: List<Id>	67.0	n/a	n/a	one
+CopyListIdDirect	67.0	istest	false	false	CopyListIdDirect: Operation only applies to SObject list types: List<Id>	67.0	n/a	n/a	two
+CopyListIdDirect	68.0	istest	false	false	CopyListIdDirect: Operation only applies to SObject list types: List<Id>	68.0	n/a	n/a	one
+CopyListIdDirect	68.0	istest	false	false	CopyListIdDirect: Operation only applies to SObject list types: List<Id>	68.0	n/a	n/a	two
+CopyListIdGuarded	50.0	istest	false	false	CopyListIdGuarded: Operation only applies to SObject list types: List<Id>	50.0	n/a	n/a	one
+CopyListIdGuarded	50.0	istest	false	false	CopyListIdGuarded: Operation only applies to SObject list types: List<Id>	50.0	n/a	n/a	two
+CopyListIdGuarded	62.0	istest	false	false	CopyListIdGuarded: Operation only applies to SObject list types: List<Id>	62.0	n/a	n/a	one
+CopyListIdGuarded	62.0	istest	false	false	CopyListIdGuarded: Operation only applies to SObject list types: List<Id>	62.0	n/a	n/a	two
+CopyListIdGuarded	67.0	istest	false	false	CopyListIdGuarded: Operation only applies to SObject list types: List<Id>	67.0	n/a	n/a	one
+CopyListIdGuarded	67.0	istest	false	false	CopyListIdGuarded: Operation only applies to SObject list types: List<Id>	67.0	n/a	n/a	two
+CopyListIdGuarded	68.0	istest	false	false	CopyListIdGuarded: Operation only applies to SObject list types: List<Id>	68.0	n/a	n/a	one
+CopyListIdGuarded	68.0	istest	false	false	CopyListIdGuarded: Operation only applies to SObject list types: List<Id>	68.0	n/a	n/a	two
+CopyListIntegerDirect	50.0	istest	false	false	CopyListIntegerDirect: Operation only applies to SObject list types: List<Integer>	50.0	n/a	n/a	one
+CopyListIntegerDirect	50.0	istest	false	false	CopyListIntegerDirect: Operation only applies to SObject list types: List<Integer>	50.0	n/a	n/a	two
+CopyListIntegerDirect	62.0	istest	false	false	CopyListIntegerDirect: Operation only applies to SObject list types: List<Integer>	62.0	n/a	n/a	one
+CopyListIntegerDirect	62.0	istest	false	false	CopyListIntegerDirect: Operation only applies to SObject list types: List<Integer>	62.0	n/a	n/a	two
+CopyListIntegerDirect	67.0	istest	false	false	CopyListIntegerDirect: Operation only applies to SObject list types: List<Integer>	67.0	n/a	n/a	one
+CopyListIntegerDirect	67.0	istest	false	false	CopyListIntegerDirect: Operation only applies to SObject list types: List<Integer>	67.0	n/a	n/a	two
+CopyListIntegerDirect	68.0	istest	false	false	CopyListIntegerDirect: Operation only applies to SObject list types: List<Integer>	68.0	n/a	n/a	one
+CopyListIntegerDirect	68.0	istest	false	false	CopyListIntegerDirect: Operation only applies to SObject list types: List<Integer>	68.0	n/a	n/a	two
+CopyListIntegerGuarded	50.0	istest	false	false	CopyListIntegerGuarded: Operation only applies to SObject list types: List<Integer>	50.0	n/a	n/a	one
+CopyListIntegerGuarded	50.0	istest	false	false	CopyListIntegerGuarded: Operation only applies to SObject list types: List<Integer>	50.0	n/a	n/a	two
+CopyListIntegerGuarded	62.0	istest	false	false	CopyListIntegerGuarded: Operation only applies to SObject list types: List<Integer>	62.0	n/a	n/a	one
+CopyListIntegerGuarded	62.0	istest	false	false	CopyListIntegerGuarded: Operation only applies to SObject list types: List<Integer>	62.0	n/a	n/a	two
+CopyListIntegerGuarded	67.0	istest	false	false	CopyListIntegerGuarded: Operation only applies to SObject list types: List<Integer>	67.0	n/a	n/a	one
+CopyListIntegerGuarded	67.0	istest	false	false	CopyListIntegerGuarded: Operation only applies to SObject list types: List<Integer>	67.0	n/a	n/a	two
+CopyListIntegerGuarded	68.0	istest	false	false	CopyListIntegerGuarded: Operation only applies to SObject list types: List<Integer>	68.0	n/a	n/a	one
+CopyListIntegerGuarded	68.0	istest	false	false	CopyListIntegerGuarded: Operation only applies to SObject list types: List<Integer>	68.0	n/a	n/a	two
+CopyListLongDirect	50.0	istest	false	false	CopyListLongDirect: Operation only applies to SObject list types: List<Long>	50.0	n/a	n/a	one
+CopyListLongDirect	50.0	istest	false	false	CopyListLongDirect: Operation only applies to SObject list types: List<Long>	50.0	n/a	n/a	two
+CopyListLongDirect	62.0	istest	false	false	CopyListLongDirect: Operation only applies to SObject list types: List<Long>	62.0	n/a	n/a	one
+CopyListLongDirect	62.0	istest	false	false	CopyListLongDirect: Operation only applies to SObject list types: List<Long>	62.0	n/a	n/a	two
+CopyListLongDirect	67.0	istest	false	false	CopyListLongDirect: Operation only applies to SObject list types: List<Long>	67.0	n/a	n/a	one
+CopyListLongDirect	67.0	istest	false	false	CopyListLongDirect: Operation only applies to SObject list types: List<Long>	67.0	n/a	n/a	two
+CopyListLongDirect	68.0	istest	false	false	CopyListLongDirect: Operation only applies to SObject list types: List<Long>	68.0	n/a	n/a	one
+CopyListLongDirect	68.0	istest	false	false	CopyListLongDirect: Operation only applies to SObject list types: List<Long>	68.0	n/a	n/a	two
+CopyListLongGuarded	50.0	istest	false	false	CopyListLongGuarded: Operation only applies to SObject list types: List<Long>	50.0	n/a	n/a	one
+CopyListLongGuarded	50.0	istest	false	false	CopyListLongGuarded: Operation only applies to SObject list types: List<Long>	50.0	n/a	n/a	two
+CopyListLongGuarded	62.0	istest	false	false	CopyListLongGuarded: Operation only applies to SObject list types: List<Long>	62.0	n/a	n/a	one
+CopyListLongGuarded	62.0	istest	false	false	CopyListLongGuarded: Operation only applies to SObject list types: List<Long>	62.0	n/a	n/a	two
+CopyListLongGuarded	67.0	istest	false	false	CopyListLongGuarded: Operation only applies to SObject list types: List<Long>	67.0	n/a	n/a	one
+CopyListLongGuarded	67.0	istest	false	false	CopyListLongGuarded: Operation only applies to SObject list types: List<Long>	67.0	n/a	n/a	two
+CopyListLongGuarded	68.0	istest	false	false	CopyListLongGuarded: Operation only applies to SObject list types: List<Long>	68.0	n/a	n/a	one
+CopyListLongGuarded	68.0	istest	false	false	CopyListLongGuarded: Operation only applies to SObject list types: List<Long>	68.0	n/a	n/a	two
+CopyListObjectDirect	50.0	istest	false	false	CopyListObjectDirect: Operation only applies to SObject list types: List<Object>	50.0	n/a	n/a	one
+CopyListObjectDirect	50.0	istest	false	false	CopyListObjectDirect: Operation only applies to SObject list types: List<Object>	50.0	n/a	n/a	two
+CopyListObjectDirect	62.0	istest	false	false	CopyListObjectDirect: Operation only applies to SObject list types: List<Object>	62.0	n/a	n/a	one
+CopyListObjectDirect	62.0	istest	false	false	CopyListObjectDirect: Operation only applies to SObject list types: List<Object>	62.0	n/a	n/a	two
+CopyListObjectDirect	67.0	istest	false	false	CopyListObjectDirect: Operation only applies to SObject list types: List<Object>	67.0	n/a	n/a	one
+CopyListObjectDirect	67.0	istest	false	false	CopyListObjectDirect: Operation only applies to SObject list types: List<Object>	67.0	n/a	n/a	two
+CopyListObjectDirect	68.0	istest	false	false	CopyListObjectDirect: Operation only applies to SObject list types: List<Object>	68.0	n/a	n/a	one
+CopyListObjectDirect	68.0	istest	false	false	CopyListObjectDirect: Operation only applies to SObject list types: List<Object>	68.0	n/a	n/a	two
+CopyListObjectGuarded	50.0	istest	false	false	CopyListObjectGuarded: Operation only applies to SObject list types: List<Object>	50.0	n/a	n/a	one
+CopyListObjectGuarded	50.0	istest	false	false	CopyListObjectGuarded: Operation only applies to SObject list types: List<Object>	50.0	n/a	n/a	two
+CopyListObjectGuarded	62.0	istest	false	false	CopyListObjectGuarded: Operation only applies to SObject list types: List<Object>	62.0	n/a	n/a	one
+CopyListObjectGuarded	62.0	istest	false	false	CopyListObjectGuarded: Operation only applies to SObject list types: List<Object>	62.0	n/a	n/a	two
+CopyListObjectGuarded	67.0	istest	false	false	CopyListObjectGuarded: Operation only applies to SObject list types: List<Object>	67.0	n/a	n/a	one
+CopyListObjectGuarded	67.0	istest	false	false	CopyListObjectGuarded: Operation only applies to SObject list types: List<Object>	67.0	n/a	n/a	two
+CopyListObjectGuarded	68.0	istest	false	false	CopyListObjectGuarded: Operation only applies to SObject list types: List<Object>	68.0	n/a	n/a	one
+CopyListObjectGuarded	68.0	istest	false	false	CopyListObjectGuarded: Operation only applies to SObject list types: List<Object>	68.0	n/a	n/a	two
+CopyListStringDirect	50.0	istest	false	false	CopyListStringDirect: Operation only applies to SObject list types: List<String>	50.0	n/a	n/a	one
+CopyListStringDirect	50.0	istest	false	false	CopyListStringDirect: Operation only applies to SObject list types: List<String>	50.0	n/a	n/a	two
+CopyListStringDirect	62.0	istest	false	false	CopyListStringDirect: Operation only applies to SObject list types: List<String>	62.0	n/a	n/a	one
+CopyListStringDirect	62.0	istest	false	false	CopyListStringDirect: Operation only applies to SObject list types: List<String>	62.0	n/a	n/a	two
+CopyListStringDirect	67.0	istest	false	false	CopyListStringDirect: Operation only applies to SObject list types: List<String>	67.0	n/a	n/a	one
+CopyListStringDirect	67.0	istest	false	false	CopyListStringDirect: Operation only applies to SObject list types: List<String>	67.0	n/a	n/a	two
+CopyListStringDirect	68.0	istest	false	false	CopyListStringDirect: Operation only applies to SObject list types: List<String>	68.0	n/a	n/a	one
+CopyListStringDirect	68.0	istest	false	false	CopyListStringDirect: Operation only applies to SObject list types: List<String>	68.0	n/a	n/a	two
+CopyListStringGuarded	50.0	istest	false	false	CopyListStringGuarded: Operation only applies to SObject list types: List<String>	50.0	n/a	n/a	one
+CopyListStringGuarded	50.0	istest	false	false	CopyListStringGuarded: Operation only applies to SObject list types: List<String>	50.0	n/a	n/a	two
+CopyListStringGuarded	62.0	istest	false	false	CopyListStringGuarded: Operation only applies to SObject list types: List<String>	62.0	n/a	n/a	one
+CopyListStringGuarded	62.0	istest	false	false	CopyListStringGuarded: Operation only applies to SObject list types: List<String>	62.0	n/a	n/a	two
+CopyListStringGuarded	67.0	istest	false	false	CopyListStringGuarded: Operation only applies to SObject list types: List<String>	67.0	n/a	n/a	one
+CopyListStringGuarded	67.0	istest	false	false	CopyListStringGuarded: Operation only applies to SObject list types: List<String>	67.0	n/a	n/a	two
+CopyListStringGuarded	68.0	istest	false	false	CopyListStringGuarded: Operation only applies to SObject list types: List<String>	68.0	n/a	n/a	one
+CopyListStringGuarded	68.0	istest	false	false	CopyListStringGuarded: Operation only applies to SObject list types: List<String>	68.0	n/a	n/a	two
+CopyMapAccountDirect.checkCopy	50.0	istest	true	Pass		50.0	n/a	n/a	one
+CopyMapAccountDirect.checkCopy	50.0	istest	true	Pass		50.0	n/a	n/a	two
+CopyMapAccountDirect.checkCopy	62.0	istest	true	Pass		62.0	n/a	n/a	one
+CopyMapAccountDirect.checkCopy	62.0	istest	true	Pass		62.0	n/a	n/a	two
+CopyMapAccountDirect.checkCopy	67.0	istest	true	Pass		67.0	n/a	n/a	one
+CopyMapAccountDirect.checkCopy	67.0	istest	true	Pass		67.0	n/a	n/a	two
+CopyMapAccountDirect.checkCopy	68.0	istest	true	Pass		68.0	n/a	n/a	one
+CopyMapAccountDirect.checkCopy	68.0	istest	true	Pass		68.0	n/a	n/a	two
+CopyMapAccountGuarded.checkCopy	50.0	istest	true	Pass		50.0	n/a	n/a	one
+CopyMapAccountGuarded.checkCopy	50.0	istest	true	Pass		50.0	n/a	n/a	two
+CopyMapAccountGuarded.checkCopy	62.0	istest	true	Pass		62.0	n/a	n/a	one
+CopyMapAccountGuarded.checkCopy	62.0	istest	true	Pass		62.0	n/a	n/a	two
+CopyMapAccountGuarded.checkCopy	67.0	istest	true	Pass		67.0	n/a	n/a	one
+CopyMapAccountGuarded.checkCopy	67.0	istest	true	Pass		67.0	n/a	n/a	two
+CopyMapAccountGuarded.checkCopy	68.0	istest	true	Pass		68.0	n/a	n/a	one
+CopyMapAccountGuarded.checkCopy	68.0	istest	true	Pass		68.0	n/a	n/a	two
+CopyMapBoxDirect	50.0	istest	false	false	CopyMapBoxDirect: Operation only applies to SObject value map types: Map<String,CopyMapBoxDirect.Box>	50.0	n/a	n/a	one
+CopyMapBoxDirect	50.0	istest	false	false	CopyMapBoxDirect: Operation only applies to SObject value map types: Map<String,CopyMapBoxDirect.Box>	50.0	n/a	n/a	two
+CopyMapBoxDirect	62.0	istest	false	false	CopyMapBoxDirect: Operation only applies to SObject value map types: Map<String,CopyMapBoxDirect.Box>	62.0	n/a	n/a	one
+CopyMapBoxDirect	62.0	istest	false	false	CopyMapBoxDirect: Operation only applies to SObject value map types: Map<String,CopyMapBoxDirect.Box>	62.0	n/a	n/a	two
+CopyMapBoxDirect	67.0	istest	false	false	CopyMapBoxDirect: Operation only applies to SObject value map types: Map<String,CopyMapBoxDirect.Box>	67.0	n/a	n/a	one
+CopyMapBoxDirect	67.0	istest	false	false	CopyMapBoxDirect: Operation only applies to SObject value map types: Map<String,CopyMapBoxDirect.Box>	67.0	n/a	n/a	two
+CopyMapBoxDirect	68.0	istest	false	false	CopyMapBoxDirect: Operation only applies to SObject value map types: Map<String,CopyMapBoxDirect.Box>	68.0	n/a	n/a	one
+CopyMapBoxDirect	68.0	istest	false	false	CopyMapBoxDirect: Operation only applies to SObject value map types: Map<String,CopyMapBoxDirect.Box>	68.0	n/a	n/a	two
+CopyMapBoxGuarded	50.0	istest	false	false	CopyMapBoxGuarded: Operation only applies to SObject value map types: Map<String,CopyMapBoxGuarded.Box>	50.0	n/a	n/a	one
+CopyMapBoxGuarded	50.0	istest	false	false	CopyMapBoxGuarded: Operation only applies to SObject value map types: Map<String,CopyMapBoxGuarded.Box>	50.0	n/a	n/a	two
+CopyMapBoxGuarded	62.0	istest	false	false	CopyMapBoxGuarded: Operation only applies to SObject value map types: Map<String,CopyMapBoxGuarded.Box>	62.0	n/a	n/a	one
+CopyMapBoxGuarded	62.0	istest	false	false	CopyMapBoxGuarded: Operation only applies to SObject value map types: Map<String,CopyMapBoxGuarded.Box>	62.0	n/a	n/a	two
+CopyMapBoxGuarded	67.0	istest	false	false	CopyMapBoxGuarded: Operation only applies to SObject value map types: Map<String,CopyMapBoxGuarded.Box>	67.0	n/a	n/a	one
+CopyMapBoxGuarded	67.0	istest	false	false	CopyMapBoxGuarded: Operation only applies to SObject value map types: Map<String,CopyMapBoxGuarded.Box>	67.0	n/a	n/a	two
+CopyMapBoxGuarded	68.0	istest	false	false	CopyMapBoxGuarded: Operation only applies to SObject value map types: Map<String,CopyMapBoxGuarded.Box>	68.0	n/a	n/a	one
+CopyMapBoxGuarded	68.0	istest	false	false	CopyMapBoxGuarded: Operation only applies to SObject value map types: Map<String,CopyMapBoxGuarded.Box>	68.0	n/a	n/a	two
+CopyMapDoubleDirect	50.0	istest	false	false	CopyMapDoubleDirect: Operation only applies to SObject value map types: Map<String,Double>	50.0	n/a	n/a	one
+CopyMapDoubleDirect	50.0	istest	false	false	CopyMapDoubleDirect: Operation only applies to SObject value map types: Map<String,Double>	50.0	n/a	n/a	two
+CopyMapDoubleDirect	62.0	istest	false	false	CopyMapDoubleDirect: Operation only applies to SObject value map types: Map<String,Double>	62.0	n/a	n/a	one
+CopyMapDoubleDirect	62.0	istest	false	false	CopyMapDoubleDirect: Operation only applies to SObject value map types: Map<String,Double>	62.0	n/a	n/a	two
+CopyMapDoubleDirect	67.0	istest	false	false	CopyMapDoubleDirect: Operation only applies to SObject value map types: Map<String,Double>	67.0	n/a	n/a	one
+CopyMapDoubleDirect	67.0	istest	false	false	CopyMapDoubleDirect: Operation only applies to SObject value map types: Map<String,Double>	67.0	n/a	n/a	two
+CopyMapDoubleDirect	68.0	istest	false	false	CopyMapDoubleDirect: Operation only applies to SObject value map types: Map<String,Double>	68.0	n/a	n/a	one
+CopyMapDoubleDirect	68.0	istest	false	false	CopyMapDoubleDirect: Operation only applies to SObject value map types: Map<String,Double>	68.0	n/a	n/a	two
+CopyMapDoubleGuarded	50.0	istest	false	false	CopyMapDoubleGuarded: Operation only applies to SObject value map types: Map<String,Double>	50.0	n/a	n/a	one
+CopyMapDoubleGuarded	50.0	istest	false	false	CopyMapDoubleGuarded: Operation only applies to SObject value map types: Map<String,Double>	50.0	n/a	n/a	two
+CopyMapDoubleGuarded	62.0	istest	false	false	CopyMapDoubleGuarded: Operation only applies to SObject value map types: Map<String,Double>	62.0	n/a	n/a	one
+CopyMapDoubleGuarded	62.0	istest	false	false	CopyMapDoubleGuarded: Operation only applies to SObject value map types: Map<String,Double>	62.0	n/a	n/a	two
+CopyMapDoubleGuarded	67.0	istest	false	false	CopyMapDoubleGuarded: Operation only applies to SObject value map types: Map<String,Double>	67.0	n/a	n/a	one
+CopyMapDoubleGuarded	67.0	istest	false	false	CopyMapDoubleGuarded: Operation only applies to SObject value map types: Map<String,Double>	67.0	n/a	n/a	two
+CopyMapDoubleGuarded	68.0	istest	false	false	CopyMapDoubleGuarded: Operation only applies to SObject value map types: Map<String,Double>	68.0	n/a	n/a	one
+CopyMapDoubleGuarded	68.0	istest	false	false	CopyMapDoubleGuarded: Operation only applies to SObject value map types: Map<String,Double>	68.0	n/a	n/a	two
+CopyMapIdDirect	50.0	istest	false	false	CopyMapIdDirect: Operation only applies to SObject value map types: Map<String,Id>	50.0	n/a	n/a	one
+CopyMapIdDirect	50.0	istest	false	false	CopyMapIdDirect: Operation only applies to SObject value map types: Map<String,Id>	50.0	n/a	n/a	two
+CopyMapIdDirect	62.0	istest	false	false	CopyMapIdDirect: Operation only applies to SObject value map types: Map<String,Id>	62.0	n/a	n/a	one
+CopyMapIdDirect	62.0	istest	false	false	CopyMapIdDirect: Operation only applies to SObject value map types: Map<String,Id>	62.0	n/a	n/a	two
+CopyMapIdDirect	67.0	istest	false	false	CopyMapIdDirect: Operation only applies to SObject value map types: Map<String,Id>	67.0	n/a	n/a	one
+CopyMapIdDirect	67.0	istest	false	false	CopyMapIdDirect: Operation only applies to SObject value map types: Map<String,Id>	67.0	n/a	n/a	two
+CopyMapIdDirect	68.0	istest	false	false	CopyMapIdDirect: Operation only applies to SObject value map types: Map<String,Id>	68.0	n/a	n/a	one
+CopyMapIdDirect	68.0	istest	false	false	CopyMapIdDirect: Operation only applies to SObject value map types: Map<String,Id>	68.0	n/a	n/a	two
+CopyMapIdGuarded	50.0	istest	false	false	CopyMapIdGuarded: Operation only applies to SObject value map types: Map<String,Id>	50.0	n/a	n/a	one
+CopyMapIdGuarded	50.0	istest	false	false	CopyMapIdGuarded: Operation only applies to SObject value map types: Map<String,Id>	50.0	n/a	n/a	two
+CopyMapIdGuarded	62.0	istest	false	false	CopyMapIdGuarded: Operation only applies to SObject value map types: Map<String,Id>	62.0	n/a	n/a	one
+CopyMapIdGuarded	62.0	istest	false	false	CopyMapIdGuarded: Operation only applies to SObject value map types: Map<String,Id>	62.0	n/a	n/a	two
+CopyMapIdGuarded	67.0	istest	false	false	CopyMapIdGuarded: Operation only applies to SObject value map types: Map<String,Id>	67.0	n/a	n/a	one
+CopyMapIdGuarded	67.0	istest	false	false	CopyMapIdGuarded: Operation only applies to SObject value map types: Map<String,Id>	67.0	n/a	n/a	two
+CopyMapIdGuarded	68.0	istest	false	false	CopyMapIdGuarded: Operation only applies to SObject value map types: Map<String,Id>	68.0	n/a	n/a	one
+CopyMapIdGuarded	68.0	istest	false	false	CopyMapIdGuarded: Operation only applies to SObject value map types: Map<String,Id>	68.0	n/a	n/a	two
+CopyMapIntegerDirect	50.0	istest	false	false	CopyMapIntegerDirect: Operation only applies to SObject value map types: Map<String,Integer>	50.0	n/a	n/a	one
+CopyMapIntegerDirect	50.0	istest	false	false	CopyMapIntegerDirect: Operation only applies to SObject value map types: Map<String,Integer>	50.0	n/a	n/a	two
+CopyMapIntegerDirect	62.0	istest	false	false	CopyMapIntegerDirect: Operation only applies to SObject value map types: Map<String,Integer>	62.0	n/a	n/a	one
+CopyMapIntegerDirect	62.0	istest	false	false	CopyMapIntegerDirect: Operation only applies to SObject value map types: Map<String,Integer>	62.0	n/a	n/a	two
+CopyMapIntegerDirect	67.0	istest	false	false	CopyMapIntegerDirect: Operation only applies to SObject value map types: Map<String,Integer>	67.0	n/a	n/a	one
+CopyMapIntegerDirect	67.0	istest	false	false	CopyMapIntegerDirect: Operation only applies to SObject value map types: Map<String,Integer>	67.0	n/a	n/a	two
+CopyMapIntegerDirect	68.0	istest	false	false	CopyMapIntegerDirect: Operation only applies to SObject value map types: Map<String,Integer>	68.0	n/a	n/a	one
+CopyMapIntegerDirect	68.0	istest	false	false	CopyMapIntegerDirect: Operation only applies to SObject value map types: Map<String,Integer>	68.0	n/a	n/a	two
+CopyMapIntegerGuarded	50.0	istest	false	false	CopyMapIntegerGuarded: Operation only applies to SObject value map types: Map<String,Integer>	50.0	n/a	n/a	one
+CopyMapIntegerGuarded	50.0	istest	false	false	CopyMapIntegerGuarded: Operation only applies to SObject value map types: Map<String,Integer>	50.0	n/a	n/a	two
+CopyMapIntegerGuarded	62.0	istest	false	false	CopyMapIntegerGuarded: Operation only applies to SObject value map types: Map<String,Integer>	62.0	n/a	n/a	one
+CopyMapIntegerGuarded	62.0	istest	false	false	CopyMapIntegerGuarded: Operation only applies to SObject value map types: Map<String,Integer>	62.0	n/a	n/a	two
+CopyMapIntegerGuarded	67.0	istest	false	false	CopyMapIntegerGuarded: Operation only applies to SObject value map types: Map<String,Integer>	67.0	n/a	n/a	one
+CopyMapIntegerGuarded	67.0	istest	false	false	CopyMapIntegerGuarded: Operation only applies to SObject value map types: Map<String,Integer>	67.0	n/a	n/a	two
+CopyMapIntegerGuarded	68.0	istest	false	false	CopyMapIntegerGuarded: Operation only applies to SObject value map types: Map<String,Integer>	68.0	n/a	n/a	one
+CopyMapIntegerGuarded	68.0	istest	false	false	CopyMapIntegerGuarded: Operation only applies to SObject value map types: Map<String,Integer>	68.0	n/a	n/a	two
+CopyMapLongDirect	50.0	istest	false	false	CopyMapLongDirect: Operation only applies to SObject value map types: Map<String,Long>	50.0	n/a	n/a	one
+CopyMapLongDirect	50.0	istest	false	false	CopyMapLongDirect: Operation only applies to SObject value map types: Map<String,Long>	50.0	n/a	n/a	two
+CopyMapLongDirect	62.0	istest	false	false	CopyMapLongDirect: Operation only applies to SObject value map types: Map<String,Long>	62.0	n/a	n/a	one
+CopyMapLongDirect	62.0	istest	false	false	CopyMapLongDirect: Operation only applies to SObject value map types: Map<String,Long>	62.0	n/a	n/a	two
+CopyMapLongDirect	67.0	istest	false	false	CopyMapLongDirect: Operation only applies to SObject value map types: Map<String,Long>	67.0	n/a	n/a	one
+CopyMapLongDirect	67.0	istest	false	false	CopyMapLongDirect: Operation only applies to SObject value map types: Map<String,Long>	67.0	n/a	n/a	two
+CopyMapLongDirect	68.0	istest	false	false	CopyMapLongDirect: Operation only applies to SObject value map types: Map<String,Long>	68.0	n/a	n/a	one
+CopyMapLongDirect	68.0	istest	false	false	CopyMapLongDirect: Operation only applies to SObject value map types: Map<String,Long>	68.0	n/a	n/a	two
+CopyMapLongGuarded	50.0	istest	false	false	CopyMapLongGuarded: Operation only applies to SObject value map types: Map<String,Long>	50.0	n/a	n/a	one
+CopyMapLongGuarded	50.0	istest	false	false	CopyMapLongGuarded: Operation only applies to SObject value map types: Map<String,Long>	50.0	n/a	n/a	two
+CopyMapLongGuarded	62.0	istest	false	false	CopyMapLongGuarded: Operation only applies to SObject value map types: Map<String,Long>	62.0	n/a	n/a	one
+CopyMapLongGuarded	62.0	istest	false	false	CopyMapLongGuarded: Operation only applies to SObject value map types: Map<String,Long>	62.0	n/a	n/a	two
+CopyMapLongGuarded	67.0	istest	false	false	CopyMapLongGuarded: Operation only applies to SObject value map types: Map<String,Long>	67.0	n/a	n/a	one
+CopyMapLongGuarded	67.0	istest	false	false	CopyMapLongGuarded: Operation only applies to SObject value map types: Map<String,Long>	67.0	n/a	n/a	two
+CopyMapLongGuarded	68.0	istest	false	false	CopyMapLongGuarded: Operation only applies to SObject value map types: Map<String,Long>	68.0	n/a	n/a	one
+CopyMapLongGuarded	68.0	istest	false	false	CopyMapLongGuarded: Operation only applies to SObject value map types: Map<String,Long>	68.0	n/a	n/a	two
+CopyMapObjectDirect	50.0	istest	false	false	CopyMapObjectDirect: Operation only applies to SObject value map types: Map<String,Object>	50.0	n/a	n/a	one
+CopyMapObjectDirect	50.0	istest	false	false	CopyMapObjectDirect: Operation only applies to SObject value map types: Map<String,Object>	50.0	n/a	n/a	two
+CopyMapObjectDirect	62.0	istest	false	false	CopyMapObjectDirect: Operation only applies to SObject value map types: Map<String,Object>	62.0	n/a	n/a	one
+CopyMapObjectDirect	62.0	istest	false	false	CopyMapObjectDirect: Operation only applies to SObject value map types: Map<String,Object>	62.0	n/a	n/a	two
+CopyMapObjectDirect	67.0	istest	false	false	CopyMapObjectDirect: Operation only applies to SObject value map types: Map<String,Object>	67.0	n/a	n/a	one
+CopyMapObjectDirect	67.0	istest	false	false	CopyMapObjectDirect: Operation only applies to SObject value map types: Map<String,Object>	67.0	n/a	n/a	two
+CopyMapObjectDirect	68.0	istest	false	false	CopyMapObjectDirect: Operation only applies to SObject value map types: Map<String,Object>	68.0	n/a	n/a	one
+CopyMapObjectDirect	68.0	istest	false	false	CopyMapObjectDirect: Operation only applies to SObject value map types: Map<String,Object>	68.0	n/a	n/a	two
+CopyMapObjectGuarded	50.0	istest	false	false	CopyMapObjectGuarded: Operation only applies to SObject value map types: Map<String,Object>	50.0	n/a	n/a	one
+CopyMapObjectGuarded	50.0	istest	false	false	CopyMapObjectGuarded: Operation only applies to SObject value map types: Map<String,Object>	50.0	n/a	n/a	two
+CopyMapObjectGuarded	62.0	istest	false	false	CopyMapObjectGuarded: Operation only applies to SObject value map types: Map<String,Object>	62.0	n/a	n/a	one
+CopyMapObjectGuarded	62.0	istest	false	false	CopyMapObjectGuarded: Operation only applies to SObject value map types: Map<String,Object>	62.0	n/a	n/a	two
+CopyMapObjectGuarded	67.0	istest	false	false	CopyMapObjectGuarded: Operation only applies to SObject value map types: Map<String,Object>	67.0	n/a	n/a	one
+CopyMapObjectGuarded	67.0	istest	false	false	CopyMapObjectGuarded: Operation only applies to SObject value map types: Map<String,Object>	67.0	n/a	n/a	two
+CopyMapObjectGuarded	68.0	istest	false	false	CopyMapObjectGuarded: Operation only applies to SObject value map types: Map<String,Object>	68.0	n/a	n/a	one
+CopyMapObjectGuarded	68.0	istest	false	false	CopyMapObjectGuarded: Operation only applies to SObject value map types: Map<String,Object>	68.0	n/a	n/a	two
+CopyMapStringDirect	50.0	istest	false	false	CopyMapStringDirect: Operation only applies to SObject value map types: Map<String,String>	50.0	n/a	n/a	one
+CopyMapStringDirect	50.0	istest	false	false	CopyMapStringDirect: Operation only applies to SObject value map types: Map<String,String>	50.0	n/a	n/a	two
+CopyMapStringDirect	62.0	istest	false	false	CopyMapStringDirect: Operation only applies to SObject value map types: Map<String,String>	62.0	n/a	n/a	one
+CopyMapStringDirect	62.0	istest	false	false	CopyMapStringDirect: Operation only applies to SObject value map types: Map<String,String>	62.0	n/a	n/a	two
+CopyMapStringDirect	67.0	istest	false	false	CopyMapStringDirect: Operation only applies to SObject value map types: Map<String,String>	67.0	n/a	n/a	one
+CopyMapStringDirect	67.0	istest	false	false	CopyMapStringDirect: Operation only applies to SObject value map types: Map<String,String>	67.0	n/a	n/a	two
+CopyMapStringDirect	68.0	istest	false	false	CopyMapStringDirect: Operation only applies to SObject value map types: Map<String,String>	68.0	n/a	n/a	one
+CopyMapStringDirect	68.0	istest	false	false	CopyMapStringDirect: Operation only applies to SObject value map types: Map<String,String>	68.0	n/a	n/a	two
+CopyMapStringGuarded	50.0	istest	false	false	CopyMapStringGuarded: Operation only applies to SObject value map types: Map<String,String>	50.0	n/a	n/a	one
+CopyMapStringGuarded	50.0	istest	false	false	CopyMapStringGuarded: Operation only applies to SObject value map types: Map<String,String>	50.0	n/a	n/a	two
+CopyMapStringGuarded	62.0	istest	false	false	CopyMapStringGuarded: Operation only applies to SObject value map types: Map<String,String>	62.0	n/a	n/a	one
+CopyMapStringGuarded	62.0	istest	false	false	CopyMapStringGuarded: Operation only applies to SObject value map types: Map<String,String>	62.0	n/a	n/a	two
+CopyMapStringGuarded	67.0	istest	false	false	CopyMapStringGuarded: Operation only applies to SObject value map types: Map<String,String>	67.0	n/a	n/a	one
+CopyMapStringGuarded	67.0	istest	false	false	CopyMapStringGuarded: Operation only applies to SObject value map types: Map<String,String>	67.0	n/a	n/a	two
+CopyMapStringGuarded	68.0	istest	false	false	CopyMapStringGuarded: Operation only applies to SObject value map types: Map<String,String>	68.0	n/a	n/a	one
+CopyMapStringGuarded	68.0	istest	false	false	CopyMapStringGuarded: Operation only applies to SObject value map types: Map<String,String>	68.0	n/a	n/a	two
+DoubleToDecimalAdd.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	one
+DoubleToDecimalAdd.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	two
+DoubleToDecimalAdd.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	one
+DoubleToDecimalAdd.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	two
+DoubleToDecimalAdd.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	one
+DoubleToDecimalAdd.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	two
+DoubleToDecimalAdd.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	one
+DoubleToDecimalAdd.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	two
+DoubleToDecimalAdd.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalAdd.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalAdd.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalAdd.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalAdd.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalAdd.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalAdd.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalAdd.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalAdd.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalAdd.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalAdd.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalAdd.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalAdd.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalAdd.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalAdd.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalAdd.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalAdd.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	one
+DoubleToDecimalAdd.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	two
+DoubleToDecimalAdd.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	one
+DoubleToDecimalAdd.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	two
+DoubleToDecimalAdd.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	one
+DoubleToDecimalAdd.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	two
+DoubleToDecimalAdd.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	one
+DoubleToDecimalAdd.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	two
+DoubleToDecimalAdd.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	one
+DoubleToDecimalAdd.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	two
+DoubleToDecimalAdd.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	one
+DoubleToDecimalAdd.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	two
+DoubleToDecimalAdd.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	one
+DoubleToDecimalAdd.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	two
+DoubleToDecimalAdd.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	one
+DoubleToDecimalAdd.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	two
+DoubleToDecimalBulk.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	one
+DoubleToDecimalBulk.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	two
+DoubleToDecimalBulk.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	one
+DoubleToDecimalBulk.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	two
+DoubleToDecimalBulk.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	one
+DoubleToDecimalBulk.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	two
+DoubleToDecimalBulk.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	one
+DoubleToDecimalBulk.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	two
+DoubleToDecimalBulk.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	one
+DoubleToDecimalBulk.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	two
+DoubleToDecimalBulk.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	one
+DoubleToDecimalBulk.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	two
+DoubleToDecimalBulk.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	one
+DoubleToDecimalBulk.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	two
+DoubleToDecimalBulk.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	one
+DoubleToDecimalBulk.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	two
+DoubleToDecimalBulk.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	one
+DoubleToDecimalBulk.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	two
+DoubleToDecimalBulk.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	one
+DoubleToDecimalBulk.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	two
+DoubleToDecimalBulk.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	one
+DoubleToDecimalBulk.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	two
+DoubleToDecimalBulk.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	one
+DoubleToDecimalBulk.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	two
+DoubleToDecimalBulk.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	one
+DoubleToDecimalBulk.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	50.0	n/a	n/a	two
+DoubleToDecimalBulk.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	one
+DoubleToDecimalBulk.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	62.0	n/a	n/a	two
+DoubleToDecimalBulk.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	one
+DoubleToDecimalBulk.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	67.0	n/a	n/a	two
+DoubleToDecimalBulk.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	one
+DoubleToDecimalBulk.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2|7	68.0	n/a	n/a	two
+DoubleToDecimalBulk.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	one
+DoubleToDecimalBulk.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	two
+DoubleToDecimalBulk.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	one
+DoubleToDecimalBulk.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	two
+DoubleToDecimalBulk.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	one
+DoubleToDecimalBulk.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	two
+DoubleToDecimalBulk.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	one
+DoubleToDecimalBulk.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	two
+DoubleToDecimalCopy	50.0	istest	false	false	DoubleToDecimalCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal	50.0	n/a	n/a	one
+DoubleToDecimalCopy	50.0	istest	false	false	DoubleToDecimalCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal	50.0	n/a	n/a	two
+DoubleToDecimalCopy	62.0	istest	false	false	DoubleToDecimalCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal	62.0	n/a	n/a	one
+DoubleToDecimalCopy	62.0	istest	false	false	DoubleToDecimalCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal	62.0	n/a	n/a	two
+DoubleToDecimalCopy	67.0	istest	false	false	DoubleToDecimalCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal	67.0	n/a	n/a	one
+DoubleToDecimalCopy	67.0	istest	false	false	DoubleToDecimalCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal	67.0	n/a	n/a	two
+DoubleToDecimalCopy	68.0	istest	false	false	DoubleToDecimalCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal	68.0	n/a	n/a	one
+DoubleToDecimalCopy	68.0	istest	false	false	DoubleToDecimalCopy: Invalid initializer type List<Double> found for List<Decimal>: expected an Integer or a List of type Decimal	68.0	n/a	n/a	two
+DoubleToDecimalIndex.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	50.0	n/a	n/a	one
+DoubleToDecimalIndex.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	50.0	n/a	n/a	two
+DoubleToDecimalIndex.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	62.0	n/a	n/a	one
+DoubleToDecimalIndex.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	62.0	n/a	n/a	two
+DoubleToDecimalIndex.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	67.0	n/a	n/a	one
+DoubleToDecimalIndex.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	67.0	n/a	n/a	two
+DoubleToDecimalIndex.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	68.0	n/a	n/a	one
+DoubleToDecimalIndex.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	68.0	n/a	n/a	two
+DoubleToDecimalIndex.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalIndex.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalIndex.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalIndex.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalIndex.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalIndex.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalIndex.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalIndex.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalIndex.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalIndex.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalIndex.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalIndex.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalIndex.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalIndex.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalIndex.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalIndex.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalIndex.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	50.0	n/a	n/a	one
+DoubleToDecimalIndex.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	50.0	n/a	n/a	two
+DoubleToDecimalIndex.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	62.0	n/a	n/a	one
+DoubleToDecimalIndex.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	62.0	n/a	n/a	two
+DoubleToDecimalIndex.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	67.0	n/a	n/a	one
+DoubleToDecimalIndex.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	67.0	n/a	n/a	two
+DoubleToDecimalIndex.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	68.0	n/a	n/a	one
+DoubleToDecimalIndex.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	68.0	n/a	n/a	two
+DoubleToDecimalIndex.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	one
+DoubleToDecimalIndex.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	two
+DoubleToDecimalIndex.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	one
+DoubleToDecimalIndex.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	two
+DoubleToDecimalIndex.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	one
+DoubleToDecimalIndex.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	two
+DoubleToDecimalIndex.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	one
+DoubleToDecimalIndex.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	two
+DoubleToDecimalLiteral.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	50.0	n/a	n/a	one
+DoubleToDecimalLiteral.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	50.0	n/a	n/a	two
+DoubleToDecimalLiteral.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	62.0	n/a	n/a	one
+DoubleToDecimalLiteral.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	62.0	n/a	n/a	two
+DoubleToDecimalLiteral.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	67.0	n/a	n/a	one
+DoubleToDecimalLiteral.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	67.0	n/a	n/a	two
+DoubleToDecimalLiteral.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	68.0	n/a	n/a	one
+DoubleToDecimalLiteral.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	68.0	n/a	n/a	two
+DoubleToDecimalLiteral.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalLiteral.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalLiteral.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalLiteral.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalLiteral.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalLiteral.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalLiteral.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalLiteral.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalLiteral.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalLiteral.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalLiteral.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalLiteral.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalLiteral.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalLiteral.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalLiteral.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalLiteral.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalLiteral.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalLiteral.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalLiteral.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalLiteral.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalLiteral.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalLiteral.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalLiteral.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalLiteral.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalLiteral.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	one
+DoubleToDecimalLiteral.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	two
+DoubleToDecimalLiteral.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	one
+DoubleToDecimalLiteral.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	two
+DoubleToDecimalLiteral.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	one
+DoubleToDecimalLiteral.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	two
+DoubleToDecimalLiteral.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	one
+DoubleToDecimalLiteral.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	two
+DoubleToDecimalPut.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	50.0	n/a	n/a	one
+DoubleToDecimalPut.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	50.0	n/a	n/a	two
+DoubleToDecimalPut.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	62.0	n/a	n/a	one
+DoubleToDecimalPut.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	62.0	n/a	n/a	two
+DoubleToDecimalPut.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	67.0	n/a	n/a	one
+DoubleToDecimalPut.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	67.0	n/a	n/a	two
+DoubleToDecimalPut.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	68.0	n/a	n/a	one
+DoubleToDecimalPut.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	68.0	n/a	n/a	two
+DoubleToDecimalPut.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	50.0	n/a	n/a	one
+DoubleToDecimalPut.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	50.0	n/a	n/a	two
+DoubleToDecimalPut.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	62.0	n/a	n/a	one
+DoubleToDecimalPut.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	62.0	n/a	n/a	two
+DoubleToDecimalPut.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	67.0	n/a	n/a	one
+DoubleToDecimalPut.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	67.0	n/a	n/a	two
+DoubleToDecimalPut.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	68.0	n/a	n/a	one
+DoubleToDecimalPut.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	68.0	n/a	n/a	two
+DoubleToDecimalPut.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	50.0	n/a	n/a	one
+DoubleToDecimalPut.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	50.0	n/a	n/a	two
+DoubleToDecimalPut.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	62.0	n/a	n/a	one
+DoubleToDecimalPut.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	62.0	n/a	n/a	two
+DoubleToDecimalPut.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	67.0	n/a	n/a	one
+DoubleToDecimalPut.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	67.0	n/a	n/a	two
+DoubleToDecimalPut.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	68.0	n/a	n/a	one
+DoubleToDecimalPut.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|0	68.0	n/a	n/a	two
+DoubleToDecimalPut.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	50.0	n/a	n/a	one
+DoubleToDecimalPut.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	50.0	n/a	n/a	two
+DoubleToDecimalPut.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	62.0	n/a	n/a	one
+DoubleToDecimalPut.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	62.0	n/a	n/a	two
+DoubleToDecimalPut.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	67.0	n/a	n/a	one
+DoubleToDecimalPut.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	67.0	n/a	n/a	two
+DoubleToDecimalPut.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	68.0	n/a	n/a	one
+DoubleToDecimalPut.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1	68.0	n/a	n/a	two
+DoubleToDecimalPut.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|0	50.0	n/a	n/a	one
+DoubleToDecimalPut.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|0	50.0	n/a	n/a	two
+DoubleToDecimalPut.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|0	62.0	n/a	n/a	one
+DoubleToDecimalPut.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|0	62.0	n/a	n/a	two
+DoubleToDecimalPut.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|0	67.0	n/a	n/a	one
+DoubleToDecimalPut.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|0	67.0	n/a	n/a	two
+DoubleToDecimalPut.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|0	68.0	n/a	n/a	one
+DoubleToDecimalPut.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|0	68.0	n/a	n/a	two
+DoubleToDecimalScalar.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2.5	50.0	n/a	n/a	one
+DoubleToDecimalScalar.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2.5	50.0	n/a	n/a	two
+DoubleToDecimalScalar.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2.5	62.0	n/a	n/a	one
+DoubleToDecimalScalar.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2.5	62.0	n/a	n/a	two
+DoubleToDecimalScalar.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2.5	67.0	n/a	n/a	one
+DoubleToDecimalScalar.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2.5	67.0	n/a	n/a	two
+DoubleToDecimalScalar.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2.5	68.0	n/a	n/a	one
+DoubleToDecimalScalar.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|2.5	68.0	n/a	n/a	two
+DoubleToDecimalScalar.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	50.0	n/a	n/a	one
+DoubleToDecimalScalar.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	50.0	n/a	n/a	two
+DoubleToDecimalScalar.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	62.0	n/a	n/a	one
+DoubleToDecimalScalar.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	62.0	n/a	n/a	two
+DoubleToDecimalScalar.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	67.0	n/a	n/a	one
+DoubleToDecimalScalar.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	67.0	n/a	n/a	two
+DoubleToDecimalScalar.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	68.0	n/a	n/a	one
+DoubleToDecimalScalar.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	68.0	n/a	n/a	two
+DoubleToDecimalScalar.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	50.0	n/a	n/a	one
+DoubleToDecimalScalar.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	50.0	n/a	n/a	two
+DoubleToDecimalScalar.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	62.0	n/a	n/a	one
+DoubleToDecimalScalar.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	62.0	n/a	n/a	two
+DoubleToDecimalScalar.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	67.0	n/a	n/a	one
+DoubleToDecimalScalar.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	67.0	n/a	n/a	two
+DoubleToDecimalScalar.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	68.0	n/a	n/a	one
+DoubleToDecimalScalar.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|7	68.0	n/a	n/a	two
+DoubleToDecimalScalar.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|7	50.0	n/a	n/a	one
+DoubleToDecimalScalar.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|7	50.0	n/a	n/a	two
+DoubleToDecimalScalar.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|7	62.0	n/a	n/a	one
+DoubleToDecimalScalar.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|7	62.0	n/a	n/a	two
+DoubleToDecimalScalar.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|7	67.0	n/a	n/a	one
+DoubleToDecimalScalar.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|7	67.0	n/a	n/a	two
+DoubleToDecimalScalar.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|7	68.0	n/a	n/a	one
+DoubleToDecimalScalar.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'NaN' as a Decimal|7	68.0	n/a	n/a	two
+DoubleToDecimalScalar.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|7	50.0	n/a	n/a	one
+DoubleToDecimalScalar.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|7	50.0	n/a	n/a	two
+DoubleToDecimalScalar.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|7	62.0	n/a	n/a	one
+DoubleToDecimalScalar.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|7	62.0	n/a	n/a	two
+DoubleToDecimalScalar.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|7	67.0	n/a	n/a	one
+DoubleToDecimalScalar.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|7	67.0	n/a	n/a	two
+DoubleToDecimalScalar.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|7	68.0	n/a	n/a	one
+DoubleToDecimalScalar.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|7	68.0	n/a	n/a	two
+DoubleToDecimalSet.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	50.0	n/a	n/a	one
+DoubleToDecimalSet.finite	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	50.0	n/a	n/a	two
+DoubleToDecimalSet.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	62.0	n/a	n/a	one
+DoubleToDecimalSet.finite	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	62.0	n/a	n/a	two
+DoubleToDecimalSet.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	67.0	n/a	n/a	one
+DoubleToDecimalSet.finite	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	67.0	n/a	n/a	two
+DoubleToDecimalSet.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	68.0	n/a	n/a	one
+DoubleToDecimalSet.finite	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|2.5	68.0	n/a	n/a	two
+DoubleToDecimalSet.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalSet.infiniteValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalSet.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalSet.infiniteValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalSet.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalSet.infiniteValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalSet.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalSet.infiniteValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalSet.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	one
+DoubleToDecimalSet.largeValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	50.0	n/a	n/a	two
+DoubleToDecimalSet.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	one
+DoubleToDecimalSet.largeValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	62.0	n/a	n/a	two
+DoubleToDecimalSet.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	one
+DoubleToDecimalSet.largeValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	67.0	n/a	n/a	two
+DoubleToDecimalSet.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	one
+DoubleToDecimalSet.largeValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: write System.MathException: Cannot represent Double 'Infinity' as a Decimal|1|7	68.0	n/a	n/a	two
+DoubleToDecimalSet.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	50.0	n/a	n/a	one
+DoubleToDecimalSet.nanValue	50.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	50.0	n/a	n/a	two
+DoubleToDecimalSet.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	62.0	n/a	n/a	one
+DoubleToDecimalSet.nanValue	62.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	62.0	n/a	n/a	two
+DoubleToDecimalSet.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	67.0	n/a	n/a	one
+DoubleToDecimalSet.nanValue	67.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	67.0	n/a	n/a	two
+DoubleToDecimalSet.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	68.0	n/a	n/a	one
+DoubleToDecimalSet.nanValue	68.0	istest	true	Fail	System.AssertException: Assertion Failed: ok|1|NaN	68.0	n/a	n/a	two
+DoubleToDecimalSet.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	one
+DoubleToDecimalSet.zeroRatio	50.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	50.0	n/a	n/a	two
+DoubleToDecimalSet.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	one
+DoubleToDecimalSet.zeroRatio	62.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	62.0	n/a	n/a	two
+DoubleToDecimalSet.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	one
+DoubleToDecimalSet.zeroRatio	67.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	67.0	n/a	n/a	two
+DoubleToDecimalSet.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	one
+DoubleToDecimalSet.zeroRatio	68.0	istest	true	Fail	System.AssertException: Assertion Failed: input System.MathException: Divide by 0|1|7	68.0	n/a	n/a	two
+ResultIntegerAssign.inspectResult	50.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	50.0	n/a	n/a	one
+ResultIntegerAssign.inspectResult	50.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	50.0	n/a	n/a	two
+ResultIntegerAssign.inspectResult	62.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	62.0	n/a	n/a	one
+ResultIntegerAssign.inspectResult	62.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	62.0	n/a	n/a	two
+ResultIntegerAssign.inspectResult	67.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	67.0	n/a	n/a	one
+ResultIntegerAssign.inspectResult	67.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	67.0	n/a	n/a	two
+ResultIntegerAssign.inspectResult	68.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	68.0	n/a	n/a	one
+ResultIntegerAssign.inspectResult	68.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	68.0	n/a	n/a	two
+ResultIntegerCompound.inspectResult	50.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	50.0	n/a	n/a	one
+ResultIntegerCompound.inspectResult	50.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	50.0	n/a	n/a	two
+ResultIntegerCompound.inspectResult	62.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	62.0	n/a	n/a	one
+ResultIntegerCompound.inspectResult	62.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	62.0	n/a	n/a	two
+ResultIntegerCompound.inspectResult	67.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	67.0	n/a	n/a	one
+ResultIntegerCompound.inspectResult	67.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	67.0	n/a	n/a	two
+ResultIntegerCompound.inspectResult	68.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	68.0	n/a	n/a	one
+ResultIntegerCompound.inspectResult	68.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	68.0	n/a	n/a	two
+ResultObjectAssign.inspectResult	50.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	50.0	n/a	n/a	one
+ResultObjectAssign.inspectResult	50.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	50.0	n/a	n/a	two
+ResultObjectAssign.inspectResult	62.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	62.0	n/a	n/a	one
+ResultObjectAssign.inspectResult	62.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	62.0	n/a	n/a	two
+ResultObjectAssign.inspectResult	67.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	67.0	n/a	n/a	one
+ResultObjectAssign.inspectResult	67.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	67.0	n/a	n/a	two
+ResultObjectAssign.inspectResult	68.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	68.0	n/a	n/a	one
+ResultObjectAssign.inspectResult	68.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=true|Long=true|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	68.0	n/a	n/a	two
+ResultObjectCompound	50.0	istest	false	false	ResultObjectCompound: Arithmetic expressions must use numeric arguments	50.0	n/a	n/a	one
+ResultObjectCompound	50.0	istest	false	false	ResultObjectCompound: Arithmetic expressions must use numeric arguments	50.0	n/a	n/a	two
+ResultObjectCompound	62.0	istest	false	false	ResultObjectCompound: Arithmetic expressions must use numeric arguments	62.0	n/a	n/a	one
+ResultObjectCompound	62.0	istest	false	false	ResultObjectCompound: Arithmetic expressions must use numeric arguments	62.0	n/a	n/a	two
+ResultObjectCompound	67.0	istest	false	false	ResultObjectCompound: Arithmetic expressions must use numeric arguments	67.0	n/a	n/a	one
+ResultObjectCompound	67.0	istest	false	false	ResultObjectCompound: Arithmetic expressions must use numeric arguments	67.0	n/a	n/a	two
+ResultObjectCompound	68.0	istest	false	false	ResultObjectCompound: Arithmetic expressions must use numeric arguments	68.0	n/a	n/a	one
+ResultObjectCompound	68.0	istest	false	false	ResultObjectCompound: Arithmetic expressions must use numeric arguments	68.0	n/a	n/a	two
+ResultPlainAssign.inspectResult	50.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=false|Long=false|Decimal=true|Double=true	50.0	n/a	n/a	one
+ResultPlainAssign.inspectResult	50.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=false|Long=false|Decimal=true|Double=true	50.0	n/a	n/a	two
+ResultPlainAssign.inspectResult	62.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=false|Long=false|Decimal=true|Double=true	62.0	n/a	n/a	one
+ResultPlainAssign.inspectResult	62.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=false|Long=false|Decimal=true|Double=true	62.0	n/a	n/a	two
+ResultPlainAssign.inspectResult	67.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=false|Long=false|Decimal=true|Double=true	67.0	n/a	n/a	one
+ResultPlainAssign.inspectResult	67.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=false|Long=false|Decimal=true|Double=true	67.0	n/a	n/a	two
+ResultPlainAssign.inspectResult	68.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=false|Long=false|Decimal=true|Double=true	68.0	n/a	n/a	one
+ResultPlainAssign.inspectResult	68.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=false|Long=false|Decimal=true|Double=true	68.0	n/a	n/a	two
+ResultPlainCompound.inspectResult	50.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	50.0	n/a	n/a	one
+ResultPlainCompound.inspectResult	50.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	50.0	n/a	n/a	two
+ResultPlainCompound.inspectResult	62.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	62.0	n/a	n/a	one
+ResultPlainCompound.inspectResult	62.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	62.0	n/a	n/a	two
+ResultPlainCompound.inspectResult	67.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	67.0	n/a	n/a	one
+ResultPlainCompound.inspectResult	67.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	67.0	n/a	n/a	two
+ResultPlainCompound.inspectResult	68.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	68.0	n/a	n/a	one
+ResultPlainCompound.inspectResult	68.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	68.0	n/a	n/a	two
+ResultWidenedAssign.inspectResult	50.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	50.0	n/a	n/a	one
+ResultWidenedAssign.inspectResult	50.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	50.0	n/a	n/a	two
+ResultWidenedAssign.inspectResult	62.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	62.0	n/a	n/a	one
+ResultWidenedAssign.inspectResult	62.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	62.0	n/a	n/a	two
+ResultWidenedAssign.inspectResult	67.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	67.0	n/a	n/a	one
+ResultWidenedAssign.inspectResult	67.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	67.0	n/a	n/a	two
+ResultWidenedAssign.inspectResult	68.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	68.0	n/a	n/a	one
+ResultWidenedAssign.inspectResult	68.0	istest	true	Fail	System.AssertException: Assertion Failed: Integer=true|Long=true|Decimal=true|Double=true|read=Integer=false|Long=false|Decimal=true|Double=true|stored=Integer=true|Long=true|Decimal=true|Double=true	68.0	n/a	n/a	two
+ResultWidenedCompound.inspectResult	50.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	50.0	n/a	n/a	one
+ResultWidenedCompound.inspectResult	50.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	50.0	n/a	n/a	two
+ResultWidenedCompound.inspectResult	62.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	62.0	n/a	n/a	one
+ResultWidenedCompound.inspectResult	62.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	62.0	n/a	n/a	two
+ResultWidenedCompound.inspectResult	67.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	67.0	n/a	n/a	one
+ResultWidenedCompound.inspectResult	67.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	67.0	n/a	n/a	two
+ResultWidenedCompound.inspectResult	68.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	68.0	n/a	n/a	one
+ResultWidenedCompound.inspectResult	68.0	istest	true	Fail	Internal Salesforce Error: <id> (1451946182) (1451946182)	68.0	n/a	n/a	two

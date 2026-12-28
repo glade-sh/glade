@@ -15,7 +15,7 @@ func evaluateFlowCoreStringCriteria(item storage.WorkflowCriteriaItem, record st
 	if !ok || definition.Fields[fieldName].Type != storage.FieldString {
 		return false, false, false
 	}
-	value, present := record.Fields[fieldName]
+	value, present := declaredSourceFieldValue(record, definition, fieldName)
 	if !present || value.Kind == storage.ValueNull {
 		return false, false, false
 	}
@@ -30,6 +30,13 @@ func evaluateFlowCoreStringCriteria(item storage.WorkflowCriteriaItem, record st
 }
 
 func evaluateFlowCoreEntryCriteria(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, namespace string, prior *storage.Record, rule storage.FlowRule, created bool) (bool, bool) {
+	// NATIVE flow_batch_visits/org.tsv:2-5. Before-delete entry filters
+	// can select stored records by a string prefix.
+	if flowCoreDeleteRule(rule) && strings.EqualFold(strings.TrimSpace(item.Operation), "startsWith") {
+		if matches, supported, handled := evaluateFlowCoreStringCriteria(item, record, definition, namespace); handled {
+			return matches, supported
+		}
+	}
 	trigger := strings.TrimSpace(rule.TriggerType)
 	recordTrigger := strings.TrimSpace(rule.RecordTriggerType)
 	if (strings.EqualFold(trigger, "RecordBeforeSave") || strings.EqualFold(trigger, "RecordAfterSave")) &&
@@ -54,12 +61,12 @@ func evaluateFlowCoreEntryCriteria(item storage.WorkflowCriteriaItem, record sto
 				switch field.Type {
 				case storage.FieldBoolean:
 					if strings.EqualFold(want, "true") || strings.EqualFold(want, "false") {
-						value, present := record.Fields[fieldName]
+						value, present := declaredSourceFieldValue(record, definition, fieldName)
 						return present && value.Kind == storage.ValueBoolean && value.Boolean == strings.EqualFold(want, "true"), true
 					}
 				case storage.FieldString:
 					if want == "" {
-						value := formulaFieldValueForDefinition(record, fieldName, field)
+						value := formulaFieldValueForDefinition(record, fieldName, field, definition)
 						return compareFormulaValues(value, formulaValue{kind: formulaString}, "="), true
 					}
 				}

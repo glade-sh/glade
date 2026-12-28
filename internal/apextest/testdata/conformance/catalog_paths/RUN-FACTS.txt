@@ -1,0 +1,9 @@
+capture: catalog_paths
+apis: 50.0 62.0 67.0 68.0
+routes: anonymous istest
+First Developer scratch run 2026-12-27T01:01:33Z to 2026-12-27T01:02:58Z.
+Second Developer scratch run 2026-12-27T01:01:44Z to 2026-12-27T01:03:03Z.
+Both runs gave identical rows. No DML, zero residue, both deletions verified.
+The driver verified each saved copy at its source version. The project
+uses 67.0 as the replay placeholder. The tests assert to report the
+same results as anonymous callers of the saved helpers.

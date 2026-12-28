@@ -73,6 +73,19 @@ func (vm *VM) testSetMock(args []Value) (Value, error) {
 			}
 		}
 	}
+	if vm.heapMaySample && vm.samplesSavedObjects() && args[1].Kind == ValueObject {
+		vm.sampleLoad("Type")
+		// async_callback_heap/org.tsv:984. A top-level test mock
+		// also loads the interface on registration. A nested mock
+		// already paid for it when constructed.
+		switch vm.currentMethod.APIVersion {
+		case "50.0", "62.0", "66.0":
+			if c, ok := vm.lookupClass(args[1].Type); ok && c.IsTest && !c.PlatformType && !c.Dependency && !c.Nested && len(c.Fields) == 0 {
+				vm.sampleLoad("HttpCalloutMock")
+			}
+		}
+		vm.sampleLoad("Test.setMock")
+	}
 	vm.testContext.HTTPMock = args[1]
 	vm.testContext.httpMockSourceUnit = vm.currentMethod.SourceUnit
 	vm.testContext.httpMockDependency = vm.currentMethod.Dependency

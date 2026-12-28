@@ -1,0 +1,8 @@
+{
+  "WriteIndexAssign": "public class WriteIndexAssign { public static void f(List<String> xs){ xs[null] = 'a'; } }\n",
+  "WriteIndexCall": "public class WriteIndexCall { public static void f(List<String> xs){ String s=xs.get(null); } }\n",
+  "WriteIndexNum": "public class WriteIndexNum { public static void f(List<String> xs){ String s=xs[0]; } }\n",
+  "WriteIndexRead": "public class WriteIndexRead { public static void f(List<String> xs){ String s = xs[null]; } }\n",
+  "WriteIndexText": "public class WriteIndexText { public static void f(List<String> xs){ String s=xs['s']; } }\n",
+  "WriteIndexTyped": "public class WriteIndexTyped { public static void f(List<String> xs){ Integer k=null; String s=xs[k]; } }\n"
+}

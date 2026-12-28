@@ -1,0 +1,14 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs without a namespace.
+Apex classes and triggers were deployed and checked at 50.0, 62.0, 67.0
+and 68.0. The Flows use 67.0. Both runs agreed on every outcome.
+The driver verified both deletions and reported zero anonymous residue.
+Each test method has its own row. Assertion messages report observations
+and roll back anonymous requests.
+
+U gives the size of each Account update trigger. Mixed updates the source
+and a peer. Overlap runs the same write from both sources. The chunk
+cases update 199 or 200 children of the first source and one of the
+second. Finish writes each parent before a Boolean assignment. The
+notices publish once and deliver to a creator and a matching updater.
+The unpermissioned field query failed at 67 and 68. See flow_save_text
+for saved values with field access and flow_save_scope for Description.

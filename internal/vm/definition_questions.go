@@ -18,7 +18,7 @@ const (
 // firstParentRelation returns the index of the first relationship of the
 // definition that name can follow to a parent, or the number of relationships.
 func (vm *VM) firstParentRelation(definition *storage.ObjectDefinition, name string) int {
-	namespace := vm.Org.Namespace
+	namespace := vm.relationshipNamespace(name)
 	return storage.AskDefinition(definition, askParentRelation, namespace, name, func() storage.DefinitionAnswer {
 		for i := range definition.Relations {
 			if relation := &definition.Relations[i]; vmRelationshipNameMatches(namespace, relation.ParentRelationship, name) ||
@@ -33,7 +33,7 @@ func (vm *VM) firstParentRelation(definition *storage.ObjectDefinition, name str
 // referenceFieldFor returns the key of the first reference field, in the order
 // of the keys, whose name gives the relationship name.
 func (vm *VM) referenceFieldFor(definition *storage.ObjectDefinition, name string) (string, bool) {
-	namespace := vm.Org.Namespace
+	namespace := vm.relationshipNamespace(name)
 	answer := storage.AskDefinition(definition, askReferenceField, namespace, name, func() storage.DefinitionAnswer {
 		var first storage.DefinitionAnswer
 		for key, field := range definition.Fields {
@@ -56,7 +56,7 @@ func fieldAPIName(key string, field *storage.Field) string {
 
 // lookupFieldFor returns the lookup field behind a parent relationship name.
 func (vm *VM) lookupFieldFor(definition *storage.ObjectDefinition, name string) (string, bool) {
-	namespace := vm.Org.Namespace
+	namespace := vm.relationshipNamespace(name)
 	answer := storage.AskDefinition(definition, askLookupField, namespace, name, func() storage.DefinitionAnswer {
 		for i := range definition.Relations {
 			if relation := &definition.Relations[i]; vmRelationshipNameMatches(namespace, relation.ParentRelationship, name) && strings.TrimSpace(relation.Field) != "" {
@@ -85,7 +85,7 @@ func (vm *VM) namesParent(definition *storage.ObjectDefinition, name string) boo
 	if vm.firstParentRelation(definition, name) < len(definition.Relations) {
 		return true
 	}
-	namespace := vm.Org.Namespace
+	namespace := vm.relationshipNamespace(name)
 	return storage.AskDefinition(definition, askParentName, namespace, name, func() storage.DefinitionAnswer {
 		_, ok := lookupNamedLike(definition, namespace, name)
 		return storage.DefinitionAnswer{OK: ok}

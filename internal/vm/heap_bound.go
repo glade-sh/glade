@@ -153,9 +153,18 @@ type heapBound struct {
 	// that statement is kept, because it can have returned when the figure is
 	// asked for. Whoever sets limits.HeapSize to a newer figure clears it.
 	pending      bool
+	trigger      *triggerHeap // the activation of that statement
 	scope        map[string]Value
 	overhead     int
 	entryRecords bool
+	// waiting sums the scalars of the frames that wait in a trigger, from
+	// scopeStack[waitFrom] on. They cannot change before they run again.
+	waiting             []int
+	waitFrom, waitSeeds int
+	// platform sums what enums and objects stand for, see heapBoundPlatform.
+	enums    *heapEnumAllocation
+	objects  *heapPlatformAllocation
+	platform int
 	// depth counts nested programs; entry is the call depth of the outermost.
 	depth, entry int
 	// watchRef counts reported slot growth of one collection during a call.
@@ -177,6 +186,53 @@ func (b *heapBound) seed() {
 	b.valid = true
 	heapBoundStats.count(&heapBoundStats.measured)
 	heapBoundStats.note("seed")
+}
+
+func (vm *VM) heapBoundSeed() {
+	vm.hb.seed()
+	vm.hb.seen.ownTexts = vm.heapLoops.writes != nil
+	vm.heapCheck.measured++
+}
+
+// heapBoundWaiting prices the frames that wait in an activation of a trigger:
+// their containers go to bytes, their scalars are returned.
+func (vm *VM) heapBoundWaiting(h *triggerHeap) int {
+	b := &vm.hb
+	if b.waitSeeds != b.seeds || b.waitFrom != h.scope {
+		b.waitSeeds, b.waitFrom, b.waiting = b.seeds, h.scope, b.waiting[:0]
+	}
+	total := 0
+	if n := len(b.waiting); n != 0 {
+		total = b.waiting[n-1]
+	}
+	known := h.scope + len(b.waiting)
+	if known >= len(vm.scopeStack) {
+		return total
+	}
+	for _, scope := range vm.suspendedScopes()[known:] {
+		total += vm.scopeBound(scope)
+		b.waiting = append(b.waiting, total)
+	}
+	return total
+}
+
+// returned forgets the frame at depth, which runs again.
+func (b *heapBound) returned(depth int) {
+	if n := depth - b.waitFrom; n < len(b.waiting) {
+		b.waiting = b.waiting[:max(n, 0)]
+	}
+}
+
+func (vm *VM) scopeBound(scope map[string]Value) int {
+	est := 0
+	for _, v := range scope {
+		if heapContainerKind(v.Kind) {
+			est += vm.hb.root(v)
+		} else {
+			est += approxValueSizeSeen(v, nil)
+		}
+	}
+	return est
 }
 
 func (vm *VM) heapBoundInvalidate(reason string) {
@@ -248,8 +304,7 @@ func (vm *VM) heapBoundStatic(v Value) {
 func (vm *VM) heapBoundEstimate() int {
 	b := &vm.hb
 	if !b.valid {
-		b.seed()
-		vm.heapCheck.measured++
+		vm.heapBoundSeed()
 	}
 	for stale := false; ; stale = true {
 		if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
@@ -268,14 +323,7 @@ func (vm *VM) heapBoundEstimate() int {
 			return math.MaxInt
 		}
 	}
-	est := vm.heapOverhead() + vm.heapStaticScalarTotal
-	for _, v := range vm.Globals {
-		if heapContainerKind(v.Kind) {
-			est += b.root(v)
-		} else {
-			est += approxValueSizeSeen(v, nil)
-		}
-	}
+	est := vm.heapOverhead() + vm.heapStaticScalarTotal + vm.scopeBound(vm.Globals)
 	return est + b.bytes
 }
 
@@ -373,7 +421,7 @@ func (vm *VM) heapBoundFastCheck() bool {
 	if b.skips == heapBoundHoldMin {
 		b.backoff = 0
 	}
-	b.pending, b.scope = true, vm.Globals
+	b.pending, b.scope, b.trigger = true, vm.Globals, nil
 	b.overhead, b.entryRecords = vm.heapOverhead(), vm.inHeapSampleEntry()
 	if vm.heapCheck.valid {
 		vm.invalidateHeapCheckLocals()
@@ -453,7 +501,9 @@ func (vm *VM) heapBoundProbed() {
 	if vm.limitMode != LimitModeStrict || !heapBoundMaySkip() {
 		return
 	}
-	b.pending = false // The read itself set limits.HeapSize.
+	if vm.heapLoops.trigger != nil {
+		return // Its exact reading does not get cheaper by the next statement.
+	}
 	if b.probeWalks {
 		// An exact statement check beside this read would only visit the same
 		// heap a second time on every pass.
@@ -562,6 +612,11 @@ func (vm *VM) heapBoundSettle() {
 	// The figure can be of a waiting bound frame whose locals are in slots.
 	vm.suspendedScopes()
 	b.pending = false
+	if h := b.trigger; h != nil && h == vm.heapLoops.trigger && sameScope(b.scope, vm.Globals) {
+		vm.limits.HeapSize, b.scope = vm.triggerHeapForLimit(h), nil
+		heapBoundStats.count(&heapBoundStats.settled)
+		return
+	}
 	for range 2 {
 		seen := vm.heapSeenScratch()
 		seen.entryRecords = b.entryRecords
@@ -626,6 +681,9 @@ func (vm *VM) heapBoundField(owner Value, key string, added Value) {
 	structure := 0
 	if !exists {
 		structure = heapSlotSize + len(key)
+	}
+	if vm.heapLoops.writes != nil && !vm.hb.seen.ownTexts && heapLongString(added) {
+		vm.hb.bytes += len(added.Text) // Each row of a trigger owns its text.
 	}
 	vm.heapBoundGrow(owner, structure, heapFieldValue(owner, old), heapFieldValue(owner, added))
 }

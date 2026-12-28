@@ -86,7 +86,7 @@ func (vm *VM) declaredExpressionType(expr ir.Expr) string {
 		// can differ from the current caller's type-resolution context.
 		if owner, member, ok := vm.splitStaticFieldMember(expr.Name); ok && !vm.calleeStartsWithRuntimeReceiver(expr.Name, nil) {
 			preferDependency := vm.classMemberReferenceUsesExplicitNamespace(expr.Name, owner)
-			if field, declaring, ok := vm.lookupStaticFieldForReceiver(owner, member, preferDependency); ok {
+			if field, declaring, ok := vm.staticFieldDeclaration(owner, member, preferDependency); ok {
 				return vm.resolveTypeNameInClass(declaring, field.Type)
 			}
 		}
@@ -159,6 +159,8 @@ func (vm *VM) declaredExpressionType(expr ir.Expr) string {
 					}
 					target, found = vm.generatedPlatformMethodForArgs(platformType, expr.Callee, args, false)
 				}
+			} else if owner, method, ok := vm.splitClassMember(callee); ok && strings.EqualFold(method, expr.Callee) {
+				target, found, ambiguous = vm.resolveStaticMethodForArgs(owner, method, args)
 			} else {
 				target, found, ambiguous = vm.resolveStaticMethodForArgs(exprReceiverName(*expr.Left), expr.Callee, args)
 			}

@@ -16,8 +16,8 @@ func TestSiteDetailInternalRecordReadsAPI67(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			org := storage.NewOrgState()
-			storage.SeedProjectVisualforceSite(&org, "Root", "Root", "", true, false, false, nil, "")
-			storage.SeedProjectVisualforceSite(&org, "Other", "Other", "other", true, false, false, nil, "")
+			storage.SeedProjectVisualforceSite(&org, "Root", "Root", "", true, false, nil, "")
+			storage.SeedProjectVisualforceSite(&org, "Other", "Other", "other", true, false, nil, "")
 			program, err := CompileAnonymousWithOptions(`
 String query = 'SELECT Id, DurableId FROM SiteDetail WHERE DurableId = \'0DM000000000001\'';
 `+tc.apex+`
@@ -47,7 +47,7 @@ try {
 	t.Run("visualforce-projection", func(t *testing.T) {
 		org := storage.NewOrgState()
 		org.APIVersion = "67.0"
-		storage.SeedProjectVisualforceSite(&org, "Root", "Root", "", true, false, false, nil, "")
+		storage.SeedProjectVisualforceSite(&org, "Root", "Root", "", true, false, nil, "")
 		machine := New(nil)
 		machine.SetOrg(&org)
 		machine.currentMethod = Method{APIVersion: "67.0"}

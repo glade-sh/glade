@@ -97,6 +97,15 @@ func TestObjectNameForIDLookupsMatchSortedScan(t *testing.T) {
 				t.Fatalf("round %d id %q: got %q, %v; want %q, %v", round, id, gotName, gotOK, wantName, wantOK)
 			}
 		}
+		end := machine.beginRecordAccessPass()
+		for _, id := range probes {
+			wantName, wantOK := referenceObjectNameHoldingID(&org, id)
+			gotName, gotOK := machine.orgObjectNameHoldingID(id)
+			if gotName != wantName || gotOK != wantOK {
+				t.Fatalf("sharing pass round %d: got %q, %v; want %q, %v", round, gotName, gotOK, wantName, wantOK)
+			}
+		}
+		end()
 	}
 }
 

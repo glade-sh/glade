@@ -559,3 +559,22 @@ func TestApplyProjectStoresHistoricalVisualforceAPIVersions(t *testing.T) {
 		}
 	}
 }
+
+func TestPackageLabelRequiresOwner(t *testing.T) {
+	for _, label := range []storage.LabelMetadata{
+		{Namespace: "lib", Name: "Greeting", Value: "Hello"},
+		{Name: "lib__Greeting", Value: "Hello"},
+	} {
+		registry := storage.MetadataRegistry{Labels: []storage.LabelMetadata{label}}
+		for _, owner := range []string{"", "own"} {
+			for _, prefix := range []string{"", "c", "other"} {
+				if got, status := ResolveLabel(registry, owner, prefix, "Greeting"); status != LabelLookupMissing {
+					t.Errorf("owner %q prefix %q got %q (%s)", owner, prefix, got, status)
+				}
+			}
+			if got, status := ResolveLabel(registry, owner, "LIB", "Greeting"); status != LabelLookupResolved || got != "Hello" {
+				t.Errorf("package got %q (%s)", got, status)
+			}
+		}
+	}
+}

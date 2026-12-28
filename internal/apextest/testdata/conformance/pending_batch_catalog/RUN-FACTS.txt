@@ -1,0 +1,6 @@
+Pending batches, anonymous Apex, 2026-12-26 UTC.
+Two disposable scratch orgs returned identical rows at 50.0, 62.0, 67.0 and 68.0.
+The capture driver verified each deployed class version and both org deletions.
+The final assertion reports the counts and rolls back the transaction.
+Counts are changes from the initial batch count. The direct submission is
+the positive control. These observations cover submission, before commit.

@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"sort"
 	"strconv"
@@ -37,6 +38,7 @@ import (
 	"github.com/glade-sh/glade/internal/trace"
 	"github.com/glade-sh/glade/internal/tui"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 	"modernc.org/sqlite"
 	sqlite3 "modernc.org/sqlite/lib"
 )
@@ -271,6 +273,7 @@ func runDB(ctx context.Context, args []string, w io.Writer, progressW io.Writer)
 			return usageErrorf("unexpected argument %q", positionals[0])
 		}
 		storage.ResetData(&org)
+		resource.ApplySavedStaticResources(&org, org.Metadata.ToolingRecords)
 		if err := store.Save(org); err != nil {
 			return err
 		}
@@ -317,7 +320,7 @@ func runDBUIWithOpenURL(ctx context.Context, args []string, w io.Writer, progres
 	return runDBUIWithOpenURLAndListen(ctx, args, w, progressW, opener, net.Listen)
 }
 
-func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer, progressW io.Writer, opener func(string) error, listen func(string, string) (net.Listener, error)) error {
+func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer, progressW io.Writer, opener func(string) error, listen func(string, string) (net.Listener, error)) (runErr error) {
 	opts, err := parseDBUIOptions(args)
 	if err != nil {
 		return err
@@ -331,12 +334,18 @@ func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer
 	dbPath := resolveDBPath(opts.dbPath, opts.root, opts.envName)
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: cliui.ProgressAuto})
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseStart, Phase: "db ui", Label: "Opening database"})
-	store, org, err := openDBStore(w, dbPath, opts.root)
+	dbServer, err := server.NewRestartingServer(func() (*server.Server, error) {
+		return startDBServer(w, dbPath, opts.root, func(srv *server.Server) error {
+			srv.PublicDemo = opts.publicDemo
+			srv.RequireDBGeneration = true
+			return nil
+		})
+	})
 	if err != nil {
 		renderer.Finish(cliui.Result{OK: false, Label: "db ui failed"})
 		return err
 	}
-	defer store.Close()
+	defer func() { runErr = errors.Join(runErr, dbServer.Close()) }()
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "db ui", Label: "Starting listener", Current: 1, Total: 2})
 	listener, err := listen("tcp", opts.addr)
 	if err != nil {
@@ -372,23 +381,16 @@ func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer
 			return err
 		}
 	}
-	dbServer := server.NewWithStore(&org, store)
-	dbServer.PublicDemo = opts.publicDemo
 	handler := dbUIRouteScopedHandler{next: dbServer}
 	// owner.options carries AllowPublicDemo (from opts.publicDemo) and the
 	// per-listener OwnerCapability.
-	httpServer := &http.Server{Addr: opts.addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, opts.addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
+	guarded := server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, opts.addr)
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "db ui", Label: "Record manager ready", Current: 2, Total: 2})
 	renderer.Finish(cliui.Result{OK: true, Label: "db ui ready"})
 	printDBUIStartupSummary(w, url, actualAddr, dbPath, opts.root)
 	owner.print(w)
-	go func() {
-		<-ctx.Done()
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		defer cancel()
-		_ = httpServer.Shutdown(shutdownCtx)
-	}()
-	return normalizeDevVFServeError(httpServer.Serve(listener))
+
+	return serveHTTPWithListener(ctx, listener, guarded)
 }
 
 type dbUIRouteScopedHandler struct {
@@ -641,13 +643,41 @@ func writeDBWizard(w io.Writer, command, dbPath, root string, jsonOut bool, posi
 	}
 }
 
+// uriDrivePath drops the slash a file URI puts before a Windows drive.
+func uriDrivePath(name, goos string) string {
+	if goos == "windows" && len(name) >= 3 && name[0] == '/' && name[2] == ':' &&
+		('a' <= name[1]|0x20 && name[1]|0x20 <= 'z') {
+		return name[1:]
+	}
+	return name
+}
+
+// sqliteResetFile returns the file that reset may delete for a database
+// argument, or "". Only an argument that is itself the file name counts:
+// a path, relative or not, or a link to one. A file: URI or a query string
+// is an instruction to SQLite and grants no removal.
+func sqliteResetFile(dsn string) string {
+	if dsn == ":memory:" || strings.HasPrefix(dsn, "file:") || strings.IndexByte(dsn, '?') >= 1 {
+		return ""
+	}
+	return dsn
+}
+
 // sqliteDSNFile returns the filesystem file a SQLite DSN opens, or "" for an
 // in-memory database. A URI DSN names its file before any query or fragment;
 // a plain DSN before the driver's query split.
 func sqliteDSNFile(dsn string) string {
+	if storage.SQLiteMemoryVFS(dsn) {
+		return ""
+	}
 	name, isURI := strings.CutPrefix(dsn, "file:")
 	if isURI {
 		name, _, _ = strings.Cut(name, "#")
+		_, query, _ := strings.Cut(name, "?")
+		options, _ := url.ParseQuery(query)
+		if slices.Contains(options["mode"], "memory") {
+			return ""
+		}
 	}
 	if query := strings.IndexByte(name, '?'); query >= 0 && (isURI || query >= 1) {
 		name = name[:query]
@@ -656,7 +686,7 @@ func sqliteDSNFile(dsn string) string {
 		if rest, ok := strings.CutPrefix(name, "//"); ok {
 			// file://host/path: only an empty or localhost authority is local.
 			slash := strings.IndexByte(rest, '/')
-			if slash < 0 {
+			if slash < 0 || (slash > 0 && rest[:slash] != "localhost") {
 				return ""
 			}
 			name = rest[slash:]
@@ -664,6 +694,7 @@ func sqliteDSNFile(dsn string) string {
 		if unescaped, err := url.PathUnescape(name); err == nil {
 			name = unescaped
 		}
+		name = uriDrivePath(name, runtime.GOOS)
 	}
 	if name == "" || name == ":memory:" {
 		return ""
@@ -716,15 +747,9 @@ type openedDBProject struct {
 }
 
 func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLiteStore) (storage.OrgState, storage.ProjectBinding, bool, error), openedProject *openedDBProject) (*storage.SQLiteStore, storage.OrgState, error) {
-	if err := rejectCommandJSONArtifactDestinations(w, cliArtifactDestination{Name: "--db", Path: sqliteDSNFile(path)}); err != nil {
+	filePath := sqliteDSNFile(path)
+	if err := rejectCommandJSONArtifactDestinations(w, cliArtifactDestination{Name: "--db", Path: filePath}); err != nil {
 		return nil, storage.OrgState{}, err
-	}
-	filePath := path
-	if !strings.HasPrefix(path, "file:") {
-		// Match the SQLite driver's query split for non-URI DSNs.
-		if query := strings.IndexByte(path, '?'); query >= 1 {
-			filePath = path[:query]
-		}
 	}
 	if dir := filepath.Dir(filePath); dir != "." && dir != "" {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -733,7 +758,7 @@ func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLi
 	}
 	// SQLite otherwise creates files with mode 0644. Restrict new filesystem
 	// databases without changing existing files or SQLite's special DSNs.
-	if filePath != "" && filePath != ":memory:" && !strings.HasPrefix(filePath, "file:") {
+	if filePath != "" && !strings.HasPrefix(path, "file:") {
 		file, err := os.OpenFile(filePath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 		if err == nil {
 			if err := file.Close(); err != nil {
@@ -909,6 +934,7 @@ func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLi
 				return nil, storage.OrgState{}, err
 			}
 		}
+		storage.MarkProjectMetadata(&org, projectOrg)
 		resource.SyncProjectEventSubscribers(&org, &projectOrg)
 		// Completeness is query policy. Refresh it even when the fields
 		// themselves still match the saved schema fingerprint.
@@ -1054,7 +1080,9 @@ func refreshBoundDBFlows(store *storage.SQLiteStore, path, root string, binding 
 		return org, nil, nil
 	}
 	if unprojected == nil {
-		return projected, nil, store.Save(projected)
+		// A loaded rule can differ from the saved one in memory only. Do not
+		// commit then: servers beside this process start again after a commit.
+		return projected, nil, store.SaveIfChanged(projected)
 	}
 	refreshed, err := store.RefreshProjectBinding(binding, func(current storage.OrgState, saved storage.ProjectBinding, bound bool) (storage.OrgState, bool, error) {
 		schemaChanged, featuresChanged := dbProjectBindingChanges(saved, binding, current, projectOrg)
@@ -1284,7 +1312,7 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 		return org, dbProjectMismatchError(dbPath, root, stored)
 	}
 	schemaChanged, featuresChanged := dbProjectBindingChanges(stored, expected, org, projectOrg)
-	if !ok || schemaChanged || featuresChanged || !projectSiteChanges(org, projectOrg).empty() ||
+	if !ok || schemaChanged || featuresChanged || !org.SameSourceNamespaces(projectOrg) || !projectSiteChanges(org, projectOrg).empty() ||
 		len(dbProjectApplicationDeclarationChanges(org, projectOrg)) != 0 ||
 		len(dbProjectDeploymentOrdinalChanges(org, projectOrg)) != 0 {
 		return store.RefreshProjectBinding(expected, func(current storage.OrgState, saved storage.ProjectBinding, bound bool) (storage.OrgState, bool, error) {
@@ -1331,16 +1359,10 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 			if len(declarations) != 0 || len(ordinals) != 0 {
 				current.ClearRuntimeSchemaStamp()
 			}
-			// The native collision rows cover deploying a second Site to an
-			// existing org, with no simultaneous setup or guest-link repair.
-			major, restVersion := strings.CutSuffix(storage.NormalizeRESTAPIVersion(current.APIVersion), ".0")
-			api, _ := strconv.Atoi(major)
-			deploying := bound && !schemaChanged && !featuresChanged && len(siteChanges.additions) == 1 &&
-				len(siteChanges.repairs) == 0 && len(siteChanges.activity) == 0 && restVersion && api >= 50 && api <= 68
 			for _, site := range siteChanges.additions {
 				syncActivity, repair := siteChanges.repairs[strings.ToLower(site.Fields["Name"].String)]
 				userID := storage.SeedProjectVisualforceSite(&current, site.Fields["Name"].String, site.Fields["MasterLabel"].String,
-					site.Fields["UrlPathPrefix"].String, site.Fields["IsActive"].Boolean, repair, deploying, &projectOrg, site.Fields["GuestUserId"].ID)
+					site.Fields["UrlPathPrefix"].String, site.Fields["IsActive"].Boolean, repair, &projectOrg, site.Fields["GuestUserId"].ID)
 				if syncActivity {
 					siteChanges.setActivity("User", userID, current.Objects["User"].Records[userID], site.Fields["IsActive"])
 				}
@@ -1357,12 +1379,14 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 				storage.RebuildObjectIndexes(&current, objectName)
 			}
 			for _, guest := range siteChanges.guests {
-				storage.SeedSiteGuestPermissionInventory(&current, guest.profileID, guest.userID, guest.licenseID)
+				storage.RepairSiteGuestSetup(&current, guest.userID, guest.site.Fields["MasterLabel"].String, &projectOrg, guest.site.Fields["GuestUserId"].ID)
 			}
 			if len(siteChanges.additions) != 0 || len(siteChanges.guests) != 0 {
 				storage.RebuildIndexes(&current)
 			}
-			return current, schemaChanged || featuresChanged || !siteChanges.empty() || len(declarations) != 0 || len(ordinals) != 0, nil
+			namespacesChanged := !current.SameSourceNamespaces(projectOrg)
+			current.CopySourceNamespaces(projectOrg)
+			return current, namespacesChanged || schemaChanged || featuresChanged || !siteChanges.empty() || len(declarations) != 0 || len(ordinals) != 0, nil
 		})
 	}
 	if stored.ProjectRoot != "" && stored.SchemaFingerprint == expected.SchemaFingerprint &&
@@ -1417,7 +1441,8 @@ type projectSiteRefresh struct {
 }
 
 type siteGuestPermissionSeed struct {
-	profileID, userID, licenseID storage.ID
+	userID storage.ID
+	site   storage.Record
 }
 
 func (r projectSiteRefresh) empty() bool {
@@ -1451,21 +1476,39 @@ func projectSiteChanges(org, projectOrg storage.OrgState) projectSiteRefresh {
 	if len(projectSites) == 0 {
 		return refresh
 	}
-	// Profile metadata can create the permission set before the guest gets
-	// its direct assignment.
-	profilesBySet := make(map[storage.ID]storage.ID)
-	for id, set := range org.Objects["PermissionSet"].Records {
-		if set.Fields["IsOwnedByProfile"].Boolean {
-			profilesBySet[storage.IDIdentityKey(id)] = storage.IDIdentityKey(set.Fields["ProfileId"].ID)
-		}
+	// Resolve shared legacy links before synchronizing activity. A Site
+	// outside this project keeps its guest. A login can be edited to match
+	// a new Site, so use the original email and profile to break ties.
+	type claim struct {
+		siteID   storage.ID
+		priority int
 	}
-	type profileAssignment struct{ profileID, userID storage.ID }
-	directAssignments := make(map[profileAssignment]bool)
-	for _, assignment := range org.Objects["PermissionSetAssignment"].Records {
-		profileID, owned := profilesBySet[storage.IDIdentityKey(assignment.Fields["PermissionSetId"].ID)]
-		if owned && assignment.Fields["PermissionSetGroupId"].ID == "" {
-			userID := storage.IDIdentityKey(assignment.Fields["AssigneeId"].ID)
-			directAssignments[profileAssignment{profileID, userID}] = true
+	owners := make(map[storage.ID]claim)
+	for id, site := range org.Objects["Site"].Records {
+		if site.System.IsDeleted {
+			continue
+		}
+		guestID, guest, found := storage.LookupRecordByID(org.Objects["User"].Records, site.Fields["GuestUserId"].ID)
+		if !found || guest.Fields["UserType"].String != "Guest" {
+			continue
+		}
+		deployed, present := projectSites[strings.ToLower(site.Fields["Name"].String)]
+		priority := 0
+		if !present || site.Fields["SiteType"].String != "Visualforce" {
+			priority = 3
+		} else {
+			source := projectOrg.Objects["User"].Records[deployed.Fields["GuestUserId"].ID]
+			_, profile, _ := storage.LookupRecordByID(org.Objects["Profile"].Records, guest.Fields["ProfileId"].ID)
+			switch {
+			case source.Fields["Email"].String != "" && strings.EqualFold(guest.Fields["Email"].String, source.Fields["Email"].String):
+				priority = 2
+			case strings.EqualFold(profile.Fields["Name"].String, site.Fields["MasterLabel"].String+" Profile"):
+				priority = 1
+			}
+		}
+		owner, taken := owners[guestID]
+		if !taken || priority > owner.priority || priority == owner.priority && id < owner.siteID {
+			owners[guestID] = claim{id, priority}
 		}
 	}
 	savedSites := make(map[string]bool, len(projectSites))
@@ -1481,7 +1524,7 @@ func projectSiteChanges(org, projectOrg storage.OrgState) projectSiteRefresh {
 		// Preserve independent deactivation on an unchanged active Site.
 		syncGuestActivity := changed || !active.Boolean
 		guestID, guest, found := storage.LookupRecordByID(org.Objects["User"].Records, site.Fields["GuestUserId"].ID)
-		if !found || guest.Fields["UserType"].String != "Guest" {
+		if !found || guest.Fields["UserType"].String != "Guest" || (!site.System.IsDeleted && owners[guestID].siteID != id) {
 			// This saved Site needs a repair, even when other Sites are new.
 			if refresh.repairs == nil {
 				refresh.repairs = make(map[string]bool)
@@ -1493,14 +1536,8 @@ func projectSiteChanges(org, projectOrg storage.OrgState) projectSiteRefresh {
 		if syncGuestActivity {
 			refresh.setActivity("User", guestID, guest, active)
 		}
-		profileID := guest.Fields["ProfileId"].ID
-		assignment := profileAssignment{storage.IDIdentityKey(profileID), storage.IDIdentityKey(guestID)}
-		if directAssignments[assignment] {
-			continue
-		}
-		profileID, profile, found := storage.LookupRecordByID(org.Objects["Profile"].Records, profileID)
-		if licenseID := profile.Fields["UserLicenseId"].ID; found && profile.Fields["UserType"].String == "Guest" && licenseID != "" {
-			refresh.guests = append(refresh.guests, siteGuestPermissionSeed{profileID, guestID, licenseID})
+		if storage.SiteGuestNeedsRepair(&org, guest) {
+			refresh.guests = append(refresh.guests, siteGuestPermissionSeed{guestID, deployed})
 		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(projectSites)) {
@@ -2051,7 +2088,16 @@ func refreshDBProjectSchema(dbPath, root string, current, refreshed, added stora
 			if (oldFeatureObject || becameUnavailable) && !keepApplication {
 				continue
 			}
-			if keepDBLegacyShare(existingObject, current, refreshed) {
+			// The VM can install its own catalog when a job first runs.
+			runtimeCatalog := false
+			if definition, found := vm.AsyncObjectDefinition(name); found {
+				var err error
+				runtimeCatalog, err = sameDBObjectSchema(name, existingObject, storage.ObjectState{Definition: definition})
+				if err != nil {
+					return storage.OrgState{}, err
+				}
+			}
+			if runtimeCatalog || keepDBLegacyShare(existingObject, current, refreshed) {
 				target.Definition = existingObject.Definition
 			} else if storage.IsFixturePlaceholderDefinition(existingObject.Definition) {
 				// The current org shape is applied below, which also drops
@@ -2120,6 +2166,7 @@ func refreshDBProjectSchema(dbPath, root string, current, refreshed, added stora
 		refreshed.IDSequences = make(map[string]uint64, len(current.IDSequences))
 	}
 	maps.Copy(refreshed.IDSequences, current.IDSequences)
+	refreshed.RestoreLocalJobs(&current)
 	// Source schema regenerates local key prefixes; keep the ones the stored
 	// records' IDs require.
 	storage.AdoptRecordKeyPrefixes(&refreshed)
@@ -2370,6 +2417,8 @@ func buildExecOrgState(root string, p project.Project, index typesys.Index, cata
 	org.DomainURL = domainURL
 	org.APIVersion = storage.DefaultRESTAPIVersion
 	org.Namespace = index.Project.Namespace
+	org.SetSourceNamespaces(index.SourceNamespaces)
+	org.Metadata.DeclaredPackages = index.AllDeclaredPackages()
 	features := project.RuntimeOrgShapeFeatures(p)
 	registry := sobject.BuildDescribeRegistry(gladeschema.Schema{Objects: append([]gladeschema.Object(nil), index.Objects...)})
 	for _, describe := range registry.Objects {
@@ -2379,7 +2428,7 @@ func buildExecOrgState(root string, p project.Project, index typesys.Index, cata
 		if scratchRecordTypeVisibility || definition.APIName == "Account" {
 			apextest.ApplyScratchRecordTypeVisibility(&p, features, &definition)
 		}
-		object := storage.ProjectObjectState(definition)
+		object := storage.ProjectObjectState(org.WithDeclaredPrefixes(definition))
 		name := object.Definition.APIName
 		org.Objects[name] = object
 		if standardSpread && storage.IsKnownStandardObject(name) {
@@ -2397,6 +2446,7 @@ func buildExecOrgState(root string, p project.Project, index typesys.Index, cata
 	if err := storage.ApplyCustomMetadataRecords(&org, index.CustomMetadataRecords, index.DeclaredPackageNamespaces()...); err != nil {
 		return storage.OrgState{}, err
 	}
+	storage.MarkProjectMetadata(&org, org)
 	if _, err := resource.ApplyProjectTolerant(&org, p); err != nil {
 		return storage.OrgState{}, err
 	}

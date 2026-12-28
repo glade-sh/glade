@@ -2,16 +2,20 @@ package vm
 
 import "strings"
 
-// Numeric Set.contains uses the element's boxed representation for its lookup
-// hash. E23N001-006/029 preserve Decimal scale, E23N008-013/031 use Double
-// boxing, and E23N022-027 widen Integer arguments to Long. Null and nonnumeric
-// arguments keep the existing lookup path, including equals-only Object sets.
-func setNullNumericContainsNeedle(set Value, needle Value) (Value, error) {
+// contains and remove convert a single argument to the same lookup key.
+// NATIVE collection_id_members/org.tsv:2-13,66-73
+func (vm *VM) setLookupNeedle(set Value, needle Value) (Value, error) {
 	element, typed := collectionElementType(set.Type)
 	if !typed {
 		return needle, nil
 	}
-	// The captured integral arguments are Integer, not boxed Long values.
+	element = canonicalRuntimePlatformType(element)
+	_, id := typedIDValueText(needle)
+	if strings.EqualFold(element, "Id") && needle.Kind == ValueString ||
+		strings.EqualFold(element, "String") && id {
+		return vm.coerceAssignable(element, needle)
+	}
+	// E23N001-031 preserve Decimal scale and widen Integer arguments.
 	if needle.Kind == ValueInt && needle.Type != "" && !strings.EqualFold(needle.Type, "Integer") {
 		return needle, nil
 	}

@@ -56,6 +56,7 @@ func (vm *VM) ReadVisualforceRecords(objectName string, pageFields ...string) ([
 	// on visible, nondeleted rows only; private/deleted population must not
 	// change the page outcome or disclose a threshold. This is not a SOQL
 	// query per row, and it keeps pre-query memory constant.
+	defer vm.beginRecordAccessPass()()
 	visibleIDs := make([]storage.ID, 0)
 	chunk := make([]storage.Record, 0, 256)
 	flush := func() error {

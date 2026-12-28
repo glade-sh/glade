@@ -21,7 +21,7 @@ type childParentProjection struct {
 // The native matrix covers ordinary Account subqueries. The existing
 // user-mode child visibility and lookup policies also serve other queries.
 func (vm *VM) childParentProjection(query soql.Query, ordinary bool) childParentProjection {
-	if !ordinary || !strings.EqualFold(query.Object, "Account") || len(query.ChildQueries) == 0 || vm.currentTrigger {
+	if !ordinary || len(query.ChildQueries) == 0 || vm.currentTrigger {
 		return childParentProjection{}
 	}
 	saved := false
@@ -32,19 +32,24 @@ func (vm *VM) childParentProjection(query soql.Query, ordinary bool) childParent
 	}
 	anonymous := vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == ""
 	api := vm.currentSourceExecutionPolicy().APIVersion
-	if !saved && !anonymous {
-		return childParentProjection{}
-	}
 	userMode := strings.EqualFold(query.SecurityMode, "USER_MODE")
 	inline := vm.staticSOQLQuery && vm.dynamicSOQLBindRoute == ""
+	projection := childParentProjection{rejectExact: inline && (userMode || query.SecurityMode == "") || userMode && vm.dynamicSOQLBindRoute == "Database.query"}
+	if !vm.newRefusals() {
+		// Glade 0.5.4 refused an inline query of a test class or anonymous body.
+		projection.rejectExact = inline && projection.rejectExact && (saved || anonymous)
+	}
+	if !strings.EqualFold(query.Object, "Account") || !saved && !anonymous {
+		return projection
+	}
 	if inline {
 		inWindow := (apexversion.Range{Since: 50, Until: 69}).Allows(api)
-		// Default-mode and lowercase controls did not run at APIs 60, 62 or 67
+		// Lowercase controls did not run at APIs 60, 62 or 67
 		// in exact-child-alias/org.tsv. Saved lowercase reads also have the
 		// separate stale-child-alias captures at 67 and 68.
 		aliasControls := inWindow && api != "60.0" && api != "62.0" && api != "67.0"
 		return childParentProjection{
-			rejectExact:       userMode && inWindow || query.SecurityMode == "" && aliasControls,
+			rejectExact:       projection.rejectExact,
 			lowercaseAlias:    userMode && (api == "67.0" || api == "68.0" || anonymous && aliasControls),
 			rejectAliasUpdate: userMode && (api == "67.0" || api == "68.0"),
 		}
@@ -56,7 +61,7 @@ func (vm *VM) childParentProjection(query soql.Query, ordinary bool) childParent
 			}
 		}
 	}
-	return childParentProjection{}
+	return projection
 }
 
 func capturedOpportunityProjection(query soql.Query) bool {
@@ -68,40 +73,51 @@ func capturedOpportunityProjection(query soql.Query) bool {
 }
 
 // The collision happens when materializing a returned child row. An empty
-// list or a nonempty sibling cannot encounter it (R5G3-31, R5G3-35).
-func (p childParentProjection) aliasError(query soql.Query, records []storage.Record) error {
-	if !p.rejectExact {
-		return nil
-	}
+// list or a nonempty sibling cannot encounter it (R5G3-31, R5G3-35). Neither
+// can a null label, which leaves the lookup the only value of that name
+// (int6-probes rv-pfr5g7-14, opportunity-Type).
+func (vm *VM) childAliasError(query soql.Query, records []storage.Record, org storage.OrgState) error {
 	for _, child := range query.ChildQueries {
-		var source string
-		switch {
-		case !p.mixedAlias && strings.EqualFold(child.Relationship, "Contacts"):
-			source = "LeadSource"
-		case p.mixedAlias && strings.EqualFold(child.Relationship, "Opportunities"):
-			source = "StageName"
-		default:
+		// Before 50.0 only the pair that Glade 0.5.4 refused is refused.
+		if !vm.newRefusals() && (childLabelLookupAlias(child.Query, "LeadSource") != "AccountId" || !strings.EqualFold(child.Relationship, "Contacts")) {
 			continue
 		}
-		if childLabelLookupAlias(child.Query, source) == "AccountId" && returnedChildRows(records, child.Relationship) {
-			return &RuntimeError{
-				Type:                 "RuntimeError",
-				Message:              "Internal Salesforce Error",
-				PlatformFault:        true,
-				exactChildAliasFault: true,
+		for _, field := range child.Query.Fields {
+			expr, ok := parseSelectedFunctionAlias(field)
+			if !ok || expr.Func != "TOLABEL" || expr.Alias == "" {
+				continue
+			}
+			for _, target := range vm.lazyChildRelationshipLookup(query.Object, child.Relationship).Targets {
+				if expr.Alias != target.LookupField {
+					continue
+				}
+				for _, parent := range records {
+					for _, row := range parent.Children[child.Relationship] {
+						if strings.EqualFold(row.Object, target.ChildName) && vm.childLabelPopulated(org, row, expr.Field) {
+							return &RuntimeError{Type: "RuntimeError", Message: "Internal Salesforce Error", PlatformFault: true, exactChildAliasFault: true}
+						}
+					}
+				}
 			}
 		}
 	}
 	return nil
 }
 
-func returnedChildRows(records []storage.Record, relationship string) bool {
-	for _, record := range records {
-		if len(record.Children[relationship]) != 0 {
-			return true
-		}
+// childLabelPopulated reads the stored child, because the parent lookup has
+// already replaced a label of the same name on the projected row.
+func (vm *VM) childLabelPopulated(org storage.OrgState, row storage.Record, field string) bool {
+	id := row.ID
+	if source := row.QuerySourceID(); source != "" {
+		id = source
 	}
-	return false
+	object := org.Objects[row.Object]
+	stored, found := object.Records[id]
+	if !found {
+		return true
+	}
+	value, ok := soql.RecordFieldValue(org, object.Definition, stored, field, storage.ID(vm.currentUserID()))
+	return ok && value.Kind != storage.ValueNull
 }
 
 func childLabelLookupAlias(query soql.Query, source string) string {

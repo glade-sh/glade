@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>MinDay__c</fullName><label>MinDay</label><type>Summary</type><summaryForeignKey>RKid__c.Par__c</summaryForeignKey><summaryOperation>min</summaryOperation><summarizedField>RKid__c.Day__c</summarizedField></CustomField>

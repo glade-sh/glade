@@ -73,13 +73,7 @@ func SplitTrigger(source string, trigger TriggerIdentity) (string, []Declaration
 		(start != trigger.BodyRange.Start.Offset || end != trigger.BodyRange.End.Offset) {
 		return source, nil, fmt.Errorf("trigger method extraction: trigger body range does not match source")
 	}
-	members := body.Children
-	// The parser wraps a trigger body in one block with the same range.
-	// Unwrap only that structural wrapper, never nested executable blocks.
-	if len(members) == 1 && members[0].Kind == "block" &&
-		members[0].Range.Start.Offset == start && members[0].Range.End.Offset == end {
-		members = members[0].Children
-	}
+	members := TriggerBodyNodes(body)
 	statements := []byte(source)
 	// The methods alone, at their offsets, as the members of a class.
 	class := blankSource(source)
@@ -186,4 +180,14 @@ func directIdentifiers(source string, node ASTNode) ([]ASTNode, error) {
 		names = append(names, child)
 	}
 	return names, nil
+}
+
+// TriggerBodyNodes unwraps the parser's structural block, never a nested block.
+func TriggerBodyNodes(body ASTNode) []ASTNode {
+	nodes := body.Children
+	if len(nodes) == 1 && nodes[0].Kind == "block" &&
+		nodes[0].Range.Start.Offset == body.Range.Start.Offset && nodes[0].Range.End.Offset == body.Range.End.Offset {
+		return nodes[0].Children
+	}
+	return nodes
 }

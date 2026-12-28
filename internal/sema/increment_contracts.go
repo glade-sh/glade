@@ -97,16 +97,35 @@ func (a *Analyzer) checkIRIncrementOrExprVariables(typ typesys.TypeSymbol, membe
 	target, operand, ok := a.semaCapturedIncrement(typ, member, inst, *scope, bodyOffset, source, model)
 	if !ok {
 		if scope.uncapturedPrefix != nil && semaPrefixFallbackStatement(inst, bodyOffset, source) {
+			if scope.anonymous && a.semaNumericIncrementTarget(typ, member, inst, *scope, bodyOffset, source, model) {
+				if scope.approvedPrefix != nil {
+					scope.approvedPrefix[bodyOffset+inst.Pos] = true
+				}
+				return a.checkIRIncrementOperand(typ, member, *inst.Expr.Left, scope, inst.Pos, bodyOffset, source, model, constructability)
+			}
 			*scope.uncapturedPrefix = true
 		}
 		return a.checkIRExprVariables(typ, member, inst.Expr, scope, inst.Pos, bodyOffset, source, model, constructability)
 	}
 	if scope.approvedPrefix != nil && semaPrefixFallbackStatement(inst, bodyOffset, source) {
 		// The runtime lowers exactly the candidates a captured rule covers.
-		scope.approvedPrefix[inst.Pos] = true
+		scope.approvedPrefix[bodyOffset+inst.Pos] = true
 	}
 	diagnostics := semaIncrementDiagnostics(typ, member, inst.Expr.Callee, target, operand, bodyOffset+inst.Pos, source)
 	return append(diagnostics, a.checkIRIncrementOperand(typ, member, *inst.Expr.Left, scope, inst.Pos, bodyOffset, source, model, constructability)...)
+}
+
+// semaNumericIncrementTarget reports an operand of ++ or -- that class code
+// may write: a numeric variable, field or list element. Anonymous Apex takes
+// the statement form for every such target, not only for the captured ones.
+// NATIVE plainPrefix, mapGetPrefix internal/apextest/testdata/conformance/increment_of_a_list_element/org.tsv
+func (a *Analyzer) semaNumericIncrementTarget(typ typesys.TypeSymbol, member typesys.MemberSymbol, inst ir.Instruction, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) bool {
+	if inst.Expr.Left == nil {
+		return false
+	}
+	operand := *inst.Expr.Left
+	target, _ := a.semaNamedIncrementTarget(operand, typ, member, scope, model, bodyOffset+inst.Pos, source)
+	return target == (semaIncrementTarget{}) && semaWordListContains("Integer Long Double Decimal", a.inferIRExprType(operand, scope, model, typ.Name))
 }
 
 func (a *Analyzer) checkIRIncrementOperand(typ typesys.TypeSymbol, member typesys.MemberSymbol, operand ir.Expr, scope *irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView, constructability map[string]typesys.TypeSymbol) []diagnostic.Diagnostic {
@@ -158,16 +177,6 @@ func (a *Analyzer) semaCapturedIncrement(typ typesys.TypeSymbol, member typesys.
 		}
 	}
 	return semaIncrementTarget{}, "", false
-}
-
-// semaPrefixCandidatesLowerBody reports a body that only lowers with its prefix
-// candidates; any other body needs no approval.
-func semaPrefixCandidatesLowerBody(body string) bool {
-	if _, err := vm.CompileAnonymous(body); err == nil {
-		return false
-	}
-	_, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{PrefixStatementCandidates: true})
-	return err == nil
 }
 
 // semaPrefixFallbackStatement reports a statement ++x...; or --x...; that the
@@ -301,6 +310,12 @@ func semaIncrementRoot(name string, scope irSemaScope) (typ string, final, ok bo
 		return "", false, false
 	}
 	switch binding.origin {
+	case irSemaOriginField:
+		// An anonymous method inherits the block's variables in its base scope.
+		// NATIVE groupBad trigger_qualified_operands/org.tsv:14-17,38-41
+		if scope.anonymous {
+			return binding.typ, false, true
+		}
 	case irSemaOriginLocal:
 		return binding.typ, false, true
 	case irSemaOriginFinalLocal:

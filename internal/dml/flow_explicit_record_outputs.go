@@ -38,12 +38,12 @@ func (e *Engine) applyFlowExplicitLookupOutputs(lookup storage.FlowRecordLookup,
 	for _, output := range lookup.OutputAssignments {
 		key := flowFrameKey(output.Target)
 		variable, declared := frame.variables[key]
-		if !declared || variable.IsCollection || flowVariableRecordCollection(variable) {
+		if _, _, apex := frame.apexPath(output.Target); !apex && (!declared || variable.IsCollection || flowVariableRecordCollection(variable)) {
 			continue
 		}
 		if !matched {
 			if lookup.AssignNullValuesIfNoRecordsFound {
-				frame.scalars[key] = storage.NullValue()
+				frame.setScalar(output.Target, storage.NullValue())
 			}
 			continue
 		}
@@ -55,7 +55,7 @@ func (e *Engine) applyFlowExplicitLookupOutputs(lookup storage.FlowRecordLookup,
 		if !present {
 			value = storage.NullValue()
 		}
-		frame.scalars[key] = value.Clone()
+		frame.setScalar(output.Target, value.Clone())
 		frame.assigned[key] = true
 	}
 }
@@ -98,7 +98,7 @@ func flowSubflowCarryRecordInput(subflowFrame *flowFrame, target, reference stri
 		return false
 	}
 	key := flowFrameKey(target)
-	if record, ok := frame.records[source]; ok {
+	if record, ok := frame.assignmentSource(reference); ok {
 		subflowFrame.records[key] = record.Clone()
 		if input, found := frame.subflowInputs[source]; found {
 			subflowFrame.subflowInputs[key] = input
@@ -114,7 +114,7 @@ func flowSubflowCarryRecordInput(subflowFrame *flowFrame, target, reference stri
 		subflowFrame.lookupCollections[key] = output
 		return true
 	}
-	if records, ok := frame.collections[source]; ok {
+	if records, ok := frame.flowCollection(reference); ok {
 		subflowFrame.collections[key] = cloneFlowRecords(records)
 		return true
 	}

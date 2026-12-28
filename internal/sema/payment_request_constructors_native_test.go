@@ -89,3 +89,31 @@ private class PaymentProbe {
 		}
 	}
 }
+
+// NATIVE internal/apextest/testdata/conformance/dependent_columns/org.tsv:287,347-348 deploy 50–68
+// NATIVE internal/apextest/testdata/conformance/g2p_payment_anon/org.tsv:22-25 anonymous 50–68
+func TestPaymentAmountOverloadInSavedCode(t *testing.T) {
+	for _, api := range []string{"50.0", "51.0", "62.0", "65.0", "67.0", "68.0"} {
+		for _, name := range []string{"AuthorizationRequest", "SaleRequest", "PostAuthorizationRequest", "CaptureRequest", "ReferencedRefundRequest", "AuthorizationReversalRequest"} {
+			suffix, second := "", ""
+			if name != "SaleRequest" && name != "AuthorizationRequest" && name != "PostAuthorizationRequest" {
+				suffix = ", 'x'"
+				second = ", String"
+			}
+			for _, arg := range []string{"7.25", "amount"} {
+				source := "public class PaymentProbe { public static Object make(Decimal amount) { return new commercepayments." + name + "(" + arg + suffix + "); } }"
+				result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"PaymentProbe.cls": source}, api)
+				want := "Constructor not defined: [commercepayments." + name + "].<Constructor>(Decimal" + second + ")"
+				if len(result.Diagnostics) != 1 || result.Diagnostics[0].NativeMessage != want {
+					t.Errorf("%s %s: want %s, got %+v", api, arg, want, result.Diagnostics)
+				}
+			}
+			if (api != "50.0" || name != "AuthorizationReversalRequest") && (name != "PostAuthorizationRequest" || api >= "54.0") {
+				source := "public class PaymentProbe { public static Object make(Double amount) { return new commercepayments." + name + "(amount" + suffix + "); } }"
+				if result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"PaymentProbe.cls": source}, api); result.HasErrors() {
+					t.Errorf("%s %s Double: %+v", api, name, result.Diagnostics)
+				}
+			}
+		}
+	}
+}

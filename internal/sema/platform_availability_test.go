@@ -9,6 +9,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -62,7 +63,14 @@ func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
 		}
 		paymentRanges[api] = available
 	}
-
+	// Some setters compile below the generated range. Each has one overload.
+	// NATIVE payment_setter_compile/org.tsv av-* anonymous 62.0
+	compiledAt62 := map[string]bool{}
+	for _, row := range testutil.ReadCaptureTSV(t, "../apextest/testdata/conformance/payment_setter_compile/org.tsv")[1:] {
+		if name, ok := strings.CutPrefix(row[0], "av-"); ok && row[1] == "62.0" && row[3] == "True" {
+			compiledAt62["apex:commercepayments."+strings.ReplaceAll(name, "-", ".")] = true
+		}
+	}
 	seen := map[string]bool{}
 	run := func(id string, unavailable func(string) bool, unsupported bool) {
 		if seen[id] {
@@ -85,6 +93,9 @@ func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
 				if available, captured := paymentRanges[version][id]; captured {
 					want = !available
 				}
+				if member, _, call := strings.Cut(id, "("); call && compiledAt62[member] {
+					want = false
+				}
 				// Captured native rejections (for example symbol_reference_65_66)
 				// override the generated range at their observed versions.
 				if observedPlatformSourceTypeRejections[strings.TrimPrefix(id, "apex:")][version] {
@@ -105,6 +116,19 @@ func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
 	}
 	for id := range generatedPlatformExactAvailability {
 		id := id
+		// The generated range still lists two setters that Salesforce does not
+		// have. NATIVE payment_setter_compile; the type declares neither.
+		if member, ok := strings.CutPrefix(id, "apex:commercepayments.postauthorizationresponse."); ok {
+			name, _, _ := strings.Cut(member, "(")
+			if name == "setcardpaymentmethodresponse" || name == "setpaymentmethoddetailsresponse" {
+				for _, declared := range symbols["commercepayments.postauthorizationresponse"].Members {
+					if normalizeName(declared.Name) == name {
+						t.Errorf("%s is declared", id)
+					}
+				}
+				continue
+			}
+		}
 		run(id, func(version string) bool { return semaPlatformExactUnavailable(version, id) }, false)
 	}
 	for _, id := range generatedManualSurfaceIDs {

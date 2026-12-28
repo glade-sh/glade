@@ -412,6 +412,11 @@ func mergeOrgSchema(base storage.OrgState, schemaOrg storage.OrgState) storage.O
 		}
 		out.Objects[name] = existing
 	}
+	if !out.SameSourceNamespaces(schemaOrg) {
+		out.CopySourceNamespaces(schemaOrg)
+	}
+	out.Metadata.PackageFieldsNarrow = schemaOrg.Metadata.PackageFieldsNarrow
+	out.Metadata.SourcelessPackageNamespaces = schemaOrg.Metadata.SourcelessPackageNamespaces
 	if out.Namespace == "" {
 		out.Namespace = schemaOrg.Namespace
 	}

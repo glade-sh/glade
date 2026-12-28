@@ -94,7 +94,9 @@ func TestRESTQueryOlderAdmission(t *testing.T) {
 	for _, route := range []string{"query", "queryAll"} {
 		path := restQueryPath("50.0", route, "SELECT Name, COUNT(Id) FROM Account GROUP BY Name")
 		for _, params := range []string{"", "&batchSize=1"} {
-			assertSalesforceError(t, restQueryRequest(h, path+params, ""), http.StatusNotFound, "NOT_FOUND", "unsupported API version v50.0")
+			if page := readRESTQueryPage(t, restQueryRequest(h, path+params, "")); page.TotalSize != 4001 {
+				t.Fatalf("API 50.0 %s%s: total %d", route, params, page.TotalSize)
+			}
 		}
 	}
 	for _, api := range []string{"62.0", "63.0", "64.0"} {

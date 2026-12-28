@@ -317,6 +317,53 @@ func (vm *VM) flowDeclaration(name string) (storage.FlowRule, bool) {
 	return storage.FlowRule{}, false
 }
 
+// flowInterviewMember reads a variable of a started interview as a member,
+// interview.result (NATIVE flow_inputs_by_case/org.tsv constructed istest
+// 50.0 62.0 67.0 68.0).
+func (vm *VM) flowInterviewMember(receiver Value, name string) (Value, bool) {
+	if receiver.Kind != ValueObject || !hasPrefixFold(receiver.Type, "Flow.Interview") {
+		return Null, false
+	}
+	if started := receiver.Fields["started"]; started.Kind != ValueBool || !started.Bool {
+		return Null, false
+	}
+	return vm.flowInterviewVariableValue(receiver, name)
+}
+
+// flowInterviewVariableValue reads a variable of a started interview. It
+// reports whether the flow declares a variable that can be read by the name.
+// The interview returns null for a name absent from the running Flow, even if
+// an extra input or frame value has that name.
+func (vm *VM) flowInterviewVariableValue(receiver Value, name string) (Value, bool) {
+	rule, _ := vm.interviewFlowRule(flowInterviewName(receiver))
+	declared := false
+	for _, variable := range rule.Variables {
+		if strings.EqualFold(variable.Name, name) {
+			if !variable.IsInput && !variable.IsOutput && strings.EqualFold(variable.DataType, "SObject") {
+				return Null, false
+			}
+			declared = true
+			break
+		}
+	}
+	if !declared {
+		return Null, false
+	}
+	for _, field := range []string{"outputs", "variables"} {
+		values, ok := receiver.Fields[field]
+		if !ok || values.Kind != ValueMap {
+			continue
+		}
+		if value, ok := values.Coll.GetMap()[mapKey(String(name))]; ok {
+			return value, true
+		}
+		if value, ok := flowInterviewNamedValue(values, name); ok {
+			return value, true
+		}
+	}
+	return Null, true
+}
+
 func flowInterviewName(receiver Value) string {
 	if name := receiver.Fields["flowName"]; name.Kind == ValueString && name.Text != "" {
 		return name.Text
@@ -329,33 +376,15 @@ func flowInterviewName(receiver Value) string {
 }
 
 // The frame owns collection membership and order. An element carries a
-// private reference to its Apex instance and the scalar fields a loop reads.
-type flowApexObjects []Value
-
-const flowApexInstance = "\x00apexInstance"
-
-func (objects *flowApexObjects) record(value Value) storage.Record {
-	fields := map[string]storage.Value{flowApexInstance: storage.IntegerValue(int64(len(*objects)))}
-	*objects = append(*objects, value)
-	for name, field := range value.Fields {
-		if field.Kind == ValueList {
-			continue
-		}
-		if scalar, err := storageValueFromVM(field); err == nil {
-			fields[name] = scalar
-		}
-	}
-	return storage.Record{Object: value.Type, Fields: fields}
-}
-
-func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, flowApexObjects, error) {
+// private reference to its Apex instance.
+func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, *flowApexObjects, error) {
 	input := dml.FlowInterviewInput{
 		WithSharing: strings.EqualFold(vm.currentSharingMode(), "with sharing"),
 		Scalars:     make(map[string]storage.Value),
 		Records:     make(map[string]storage.Record),
 		Collections: make(map[string][]storage.Record),
 	}
-	var objects flowApexObjects
+	var objects *flowApexObjects
 	variables, ok := receiver.Fields["variables"]
 	if !ok {
 		variables, ok = receiver.Fields["__arg0"]
@@ -368,6 +397,10 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, flowAp
 	if rule, found := vm.interviewFlowRule(flowName); found {
 		for _, variable := range rule.Variables {
 			declared[strings.ToLower(strings.TrimSpace(variable.Name))] = variable
+			if objects == nil && strings.EqualFold(variable.DataType, "Apex") {
+				objects = &flowApexObjects{vm: vm}
+				input.SetApexObjects(objects)
+			}
 		}
 	}
 	for _, rawKey := range orderedValueMapKeys(variables) {
@@ -398,9 +431,10 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, flowAp
 			continue
 		}
 		recordShape := hasDeclaration && flowInterviewRecordVariable(variable)
+		apex := hasDeclaration && strings.EqualFold(strings.TrimSpace(variable.DataType), "Apex")
 		if value.Kind == ValueList {
-			if hasDeclaration && strings.EqualFold(strings.TrimSpace(variable.DataType), "Apex") {
-				items := vm.cloneValuePreserveRefs(value).Coll.GetList()
+			if apex {
+				items := value.Coll.GetList()
 				records := make([]storage.Record, len(items))
 				for i, item := range items {
 					records[i] = objects.record(item)
@@ -436,8 +470,8 @@ func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, flowAp
 			input.Collections[name] = records
 			continue
 		}
-		if hasDeclaration && strings.EqualFold(strings.TrimSpace(variable.DataType), "Apex") && value.Kind == ValueObject {
-			input.Records[name] = objects.record(vm.cloneValuePreserveRefs(value))
+		if apex && value.Kind == ValueObject {
+			input.Records[name] = objects.record(value)
 			continue
 		}
 		if value.Kind == ValueObject && (recordShape || vm.isSObjectLikeType(value.Type)) {
@@ -535,7 +569,7 @@ func flowInterviewNamedValue(values Value, name string) (Value, bool) {
 	return Null, false
 }
 
-func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput, objects flowApexObjects) Value {
+func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput, objects *flowApexObjects) Value {
 	values := Map()
 	set := func(name string, value Value) {
 		name = strings.TrimSpace(name)
@@ -554,8 +588,8 @@ func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput, objects f
 	}
 	convertRecord := vm.recordConverterForOrg(vm.Org)
 	convertOutputRecord := func(record storage.Record) Value {
-		if ref, ok := record.Fields[flowApexInstance]; ok && ref.Integer >= 0 && ref.Integer < int64(len(objects)) {
-			return objects[ref.Integer]
+		if value, ok := objects.value(record); ok {
+			return value
 		}
 		value := convertRecord(record)
 		for field, explicit := range record.ExplicitNulls {
@@ -594,6 +628,11 @@ func (vm *VM) setExceptionField(exception Value, name string, value Value) {
 }
 
 func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Value, result *Result) (value Value, updated Value, mutated bool, handled bool, err error) {
+	if len(args) == 0 && !receiver.projectClass && strings.EqualFold(receiver.Type, "reports.ReportInstance") {
+		if v, ok, err := vm.reportInstanceMember(receiver, apexMethodMemberName(method)); ok {
+			return v, receiver, false, true, err
+		}
+	}
 	if describeReceiver(receiver) {
 		// Nothing below but the switch at the end answers for these types.
 		if value, handled, err := vm.callDescribeMember(receiver, method, args, result); handled || err != nil {
@@ -1051,10 +1090,15 @@ func (vm *VM) callEarlyPlatformObjectMember(route platformMemberRoute, receiver 
 				}
 				return Value{Kind: ValueObject, Type: "StatusCode", Text: code}, receiver, false, true, nil
 			case "getDmlFieldNames":
-				if value, ok := detail.Fields["fields"]; ok {
-					return value, receiver, false, true, nil
+				value, ok := detail.Fields["fields"]
+				if !ok {
+					value = List()
 				}
-				return List(), receiver, false, true, nil
+				if value.Kind == ValueList {
+					value = collectionView(value)
+					value.Fields[fixedListField] = Bool(true)
+				}
+				return value, receiver, false, true, nil
 			case "getDmlFields":
 				if tokens, present := detail.Fields["fieldTokens"]; present {
 					return tokens, receiver, false, true, nil
@@ -1179,10 +1223,7 @@ func (vm *VM) callEarlyPlatformObjectMember(route platformMemberRoute, receiver 
 			if len(args) != 0 {
 				return Null, receiver, false, true, fmt.Errorf("%s.getTypeName expects 0 arguments", receiver.Type)
 			}
-			if class, ok := vm.lookupClass(receiver.Type); ok && !class.PlatformType {
-				return String(vm.classTypeToken(class)), receiver, false, true, nil
-			}
-			return String(vm.exceptionQualifiedTypeName(receiver.Type)), receiver, false, true, nil
+			return String(vm.exceptionTypeDisplayName(receiver.Type)), receiver, false, true, nil
 		case "getLineNumber":
 			if len(args) != 0 {
 				return Null, receiver, false, true, fmt.Errorf("%s.getLineNumber expects 0 arguments", receiver.Type)
@@ -1228,7 +1269,7 @@ func (vm *VM) callEarlyPlatformObjectMember(route platformMemberRoute, receiver 
 		}
 	}
 	if isIteratorValue(receiver) {
-		return callIteratorMember(receiver, method, args)
+		return vm.callIteratorMember(receiver, method, args)
 	}
 	if value, updated, mutated, handled, err := vm.callXmlStreamReaderMember(receiver, method, args); handled || err != nil {
 		return value, updated, mutated, true, err
@@ -2262,6 +2303,9 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			return receiver.Fields["width"], receiver, false, true, nil
 		}
 	case "Pattern":
+		if strings.EqualFold(method, "matcher") {
+			vm.loadHeapLibrary("matcher")
+		}
 		return callPatternMember(receiver, method, args)
 	case "Matcher":
 		if strings.EqualFold(method, "lookingAt") {
@@ -2435,7 +2479,7 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 					if !ok {
 						return Null, receiver, false, true, unsupportedCallError("Datetime.format timezone " + vm.currentUserTimeZoneID())
 					}
-					return String(formatApexDatetimeForLocale(local, vm.currentUserInfoField("LocaleSidKey", "en_US"))), receiver, false, true, nil
+					return String(formatApexDatetimeForLocaleLanguage(hybridLocal(rawInstant, local), vm.currentUserInfoField("LocaleSidKey", "en_US"), vm.currentUserInfoField("LanguageLocaleKey", "en_US"))), receiver, false, true, nil
 				}
 				gmt := t.UTC()
 				return String(fmt.Sprintf("%d/%d/%d, %d:%02d %s", int(gmt.Month()), gmt.Day(), gmt.Year(), toTwelveHour(gmt.Hour()), gmt.Minute(), ampm(gmt.Hour()))), receiver, false, true, nil
@@ -2482,15 +2526,6 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 				}
 				api := vm.currentSourceExecutionPolicy().APIVersion
 				hybridFields = newHybridDatetimeFields(localDays, locale, api)
-				// The added German and Spanish rows cover only these explicit GMT patterns.
-				entry := vm.testExecutionEntry
-				if len(api) == 4 && api[2:] == ".0" && (apexversion.Range{Since: 50, Until: 62}).Allows(api) &&
-					method == "format" && len(args) == 2 && args[1].Text == "GMT" &&
-					localDays == hybridDays(1500, 2, 28) && (locale == "de_DE" && pattern == "EEEE|u" || locale == "es_ES" && pattern == "EEE|EEEE|u") &&
-					!vm.currentTrigger && vm.currentAsyncKind == "" && (vm.inTopLevelAnonymousSource() ||
-					entry != nil && strings.EqualFold(vm.currentClass, entry.className) && len(vm.callStack) <= entry.depth) {
-					hybridFields.observedLocale = true
-				}
 				if _, ok := julianOnlyLeapDay(rawInstant, zone.offset); ok {
 					// 1500-02-29 has no Gregorian twin: month and day read 2000-02-29.
 					t = time.Date(2000, time.February, 29, t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), t.Location())
@@ -3707,39 +3742,8 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			if started := receiver.Fields["started"]; started.Kind != ValueBool || !started.Bool {
 				return Null, receiver, false, true, newExceptionError("System.FlowException", "Interview not started")
 			}
-			// The Interview reference returns null for a name absent from the
-			// running Flow, even if an extra input/frame value has that name.
-			rule, _ := vm.interviewFlowRule(flowInterviewName(receiver))
-			declared := false
-			for _, variable := range rule.Variables {
-				if strings.EqualFold(variable.Name, args[0].Text) {
-					if !variable.IsInput && !variable.IsOutput && strings.EqualFold(variable.DataType, "SObject") {
-						return Null, receiver, false, true, nil
-					}
-					declared = true
-					break
-				}
-			}
-			if !declared {
-				return Null, receiver, false, true, nil
-			}
-			if outputs, ok := receiver.Fields["outputs"]; ok && outputs.Kind == ValueMap {
-				if value, ok := outputs.Coll.GetMap()[mapKey(args[0])]; ok {
-					return value, receiver, false, true, nil
-				}
-				if value, ok := flowInterviewNamedValue(outputs, args[0].Text); ok {
-					return value, receiver, false, true, nil
-				}
-			}
-			if variables, ok := receiver.Fields["variables"]; ok && variables.Kind == ValueMap {
-				if value, ok := variables.Coll.GetMap()[mapKey(args[0])]; ok {
-					return value, receiver, false, true, nil
-				}
-				if value, ok := flowInterviewNamedValue(variables, args[0].Text); ok {
-					return value, receiver, false, true, nil
-				}
-			}
-			return Null, receiver, false, true, nil
+			value, _ := vm.flowInterviewVariableValue(receiver, args[0].Text)
+			return value, receiver, false, true, nil
 		}
 	case "VisualEditor.DataRow":
 		return callVisualEditorDataRowMember(receiver, method, args)
@@ -3896,22 +3900,24 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			if len(args) != 0 {
 				return Null, receiver, false, true, fmt.Errorf("PageReference.getParameters expects 0 arguments")
 			}
+			// NATIVE platform_collection_getters/org.tsv PlfPageT
 			if value, ok := receiver.Fields["parameters"]; ok {
-				return value, receiver, false, true, nil
+				return collectionView(value), receiver, false, true, nil
 			}
 			params := typedMap("Map<String,String>")
 			receiver.Fields["parameters"] = params
-			return params, receiver, true, true, nil
+			return collectionView(params), receiver, true, true, nil
 		case "getHeaders":
 			if len(args) != 0 {
 				return Null, receiver, false, true, fmt.Errorf("PageReference.getHeaders expects 0 arguments")
 			}
+			// NATIVE platform_collection_getters/org.tsv PlfPageT
 			if value, ok := receiver.Fields["headers"]; ok {
-				return value, receiver, false, true, nil
+				return collectionView(value), receiver, false, true, nil
 			}
 			headers := pageReferenceHeaders()
 			receiver.Fields["headers"] = headers
-			return headers, receiver, true, true, nil
+			return collectionView(headers), receiver, true, true, nil
 		case "getCookies":
 			if len(args) != 0 {
 				return Null, receiver, false, true, fmt.Errorf("PageReference.getCookies expects 0 arguments")
@@ -4862,7 +4868,7 @@ func (vm *VM) callTypeObjectMember(receiver Value, method string, args []Value, 
 		// R231/R234: reflection reports non-constructible types as catchable
 		// TypeExceptions rather than silently supplying a default constructor.
 		if strings.EqualFold(canonicalRuntimePlatformType(typeName), "Callable") {
-			return Null, true, newExceptionError("TypeException", typeName+" cannot be constructed")
+			return Null, true, newExceptionError("TypeException", triggerDisplayName(typeName)+" cannot be constructed")
 		}
 		class, registered := vm.lookupClass(typeName)
 		// Utility classes and interfaces have distinct native reflection results.
@@ -4888,7 +4894,7 @@ func (vm *VM) callTypeObjectMember(receiver Value, method string, args []Value, 
 			}
 		}
 		if registered && (class.IsAbstract || class.IsInterface) {
-			return Null, true, newExceptionError("TypeException", typeName+" cannot be constructed")
+			return Null, true, newExceptionError("TypeException", triggerDisplayName(typeName)+" cannot be constructed")
 		}
 		if registered && len(class.Constructors) > 0 {
 			ctor, matched, _ := vm.matchConstructor(class, nil)
@@ -4896,7 +4902,7 @@ func (vm *VM) callTypeObjectMember(receiver Value, method string, args []Value, 
 			// constructors, including private nested subclasses.
 			privateConstructor := strings.EqualFold(ctor.Access, "private")
 			if !matched || strings.EqualFold(ctor.Access, "protected") || privateConstructor {
-				return Null, true, newExceptionError("TypeException", typeName+" does not have a no-arg constructor")
+				return Null, true, newExceptionError("TypeException", triggerDisplayName(typeName)+" does not have a no-arg constructor")
 			}
 		}
 		if unsupported, ok := typeNewInstanceUnsupportedBuiltin(typeName); ok {
@@ -4909,7 +4915,7 @@ func (vm *VM) callTypeObjectMember(receiver Value, method string, args []Value, 
 		}
 		if strings.Contains(typeName, ".") {
 			if _, ok := vm.resolveClassName(typeName); !ok && !vm.typeNewInstanceAllowsDottedBuiltin(typeName) {
-				return Null, true, unsupportedCallError("Type.newInstance namespace/package reflection for " + typeName)
+				return Null, true, unsupportedCallError("Type.newInstance namespace/package reflection for " + triggerDisplayName(typeName))
 			}
 		}
 		value, err := vm.constructValueWithOptions(typeName, nil, nil, result, constructionOptions{reflectionTarget: typeName})
@@ -4962,7 +4968,7 @@ func (vm *VM) typeDisplayName(typeName string) string {
 		}
 		return base + "<" + strings.Join(args, ",") + ">"
 	}
-	return typeName
+	return triggerDisplayName(typeName)
 }
 
 func (vm *VM) normalizeBuiltPassivePlatformDTO(object *Value) {
@@ -5741,6 +5747,12 @@ func passiveAccessorFieldName(receiver Value, suffix string) string {
 	field := strings.ToLower(suffix[:1]) + suffix[1:]
 	if actual, _, ok := objectFieldValue(receiver, field); ok {
 		return actual
+	}
+	// The BatchResult property and its Boolean accessor share a name.
+	if strings.EqualFold(suffix, "Success") && strings.EqualFold(receiver.Type, "ConnectApi.BatchResult") && !receiver.projectClass {
+		if _, ok := receiver.Fields["isSuccess"]; ok {
+			return "isSuccess"
+		}
 	}
 	return field
 }

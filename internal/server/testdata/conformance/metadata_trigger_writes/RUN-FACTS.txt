@@ -1,0 +1,10 @@
+Captured 2026-12-27 UTC on Salesforce Developer scratch orgs.
+Source APIs 50.0, 62.0, 67.0, 68.0. Two matching observations per case.
+Deploy StampRows as Active and DisabledRows as Inactive at each API.
+Verify ApexTrigger and ApexClass versions after each deployment.
+Execute writes.apex and synchronous WriteCheck.checkRows. The anonymous
+write was cleaned at each API. Exclude any run with pre-existing residue.
+For REST, POST a blocked row and a fresh Account named Direct plus the
+API major, then query its fields by Name. Use separate names across APIs.
+Keep HTTP statuses and bodies. Replace the returned Account ID with @0010.
+Scratch orgs deleted after capture.

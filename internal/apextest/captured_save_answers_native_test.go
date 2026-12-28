@@ -74,11 +74,36 @@ func saveAnonymousAnswer(t *testing.T, f *routeRowsFixture, file string) string 
 func compareSaveAnswers(t *testing.T, name string) {
 	t.Helper()
 	dir := filepath.Join("testdata", "conformance", name)
+	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api")
+	compareSaveRows(t, name, rows, saveReplay{})
+}
+
+type saveReplay struct {
+	phases    map[string]*savePhase
+	normalize func(api, id, outcome string) string
+}
+
+// Phase captures can deploy just one of several test classes and install
+// another class through Tooling at a version independent of the phase.
+type savePhase struct {
+	tests      map[string]string
+	triggerAPI string
+	classes    map[string]saveInstalledClass
+}
+
+type saveInstalledClass struct{ source, api string }
+
+func compareSaveRows(t *testing.T, name string, rows [][]string, replay saveReplay) {
+	t.Helper()
+	dir := filepath.Join("testdata", "conformance", name)
 	// The package compares every heap reading with a full walk and ends the
 	// Apex test where they differ, so the gaps are read without that check.
 	// No other test runs beside this one, as it is not parallel itself.
-	// The rows on clones and parents hold with the check.
-	if name != "record_cycle_clones" && name != "write_through_missing_parent" && name != "shared_parent_records" {
+	switch name {
+	case "record_cycle_clones", "write_through_missing_parent", "shared_parent_records",
+		"heap_inside_trigger", "trigger_heap_calls_writes", "trigger_heap_contexts", "mixed_version_trigger_heap":
+		// Keep the package's full-walk verification.
+	default:
 		t.Cleanup(vm.SetHeapFullWalkVerification(false, false))
 	}
 	type gapKey struct {
@@ -96,7 +121,7 @@ func compareSaveAnswers(t *testing.T, name string) {
 	}
 	native := map[string]map[saveAnswerKey]string{}
 	refused := map[string]map[string]bool{}
-	for _, row := range readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api") {
+	for _, row := range rows {
 		id, api, outcome := row[0], row[1], deployCellText.Replace(row[5])
 		if native[api] == nil {
 			native[api], refused[api] = map[saveAnswerKey]string{}, map[string]bool{}
@@ -117,6 +142,7 @@ func compareSaveAnswers(t *testing.T, name string) {
 		saveAnswers(id, outcome, native[api])
 	}
 	runConformanceAPIVersions(t, slices.Sorted(maps.Keys(native)), func(t *testing.T, api string) {
+		phase := replay.phases[api]
 		project := func(keep func(class string) bool) *routeRowsFixture {
 			root := t.TempDir()
 			src := filepath.Join(dir, "force-app")
@@ -128,9 +154,21 @@ func compareSaveAnswers(t *testing.T, name string) {
 				if ext == "cls" && !keep(base) {
 					return nil
 				}
+				if phase != nil && (ext == "cls" || ext == "cls-meta.xml") && phase.tests[base] == "" {
+					for _, other := range replay.phases {
+						if other.tests[base] != "" {
+							return nil // This test was deployed only in another phase.
+						}
+					}
+				}
 				body, err := os.ReadFile(path)
 				if err != nil {
 					return err
+				}
+				// Phase captures include template sidecars. Keep the API
+				// written beside the source below instead of its placeholder.
+				if (ext == "cls-meta.xml" || ext == "trigger-meta.xml") && strings.Contains(string(body), "<apiVersion>__API__</apiVersion>") {
+					return nil
 				}
 				rel, err := filepath.Rel(dir, path)
 				if err != nil {
@@ -141,6 +179,13 @@ func compareSaveAnswers(t *testing.T, name string) {
 				if m := saveOwnVersion.FindStringSubmatch(base); m != nil {
 					version = m[1] + ".0"
 				}
+				if phase != nil {
+					if ext == "trigger" {
+						version = phase.triggerAPI
+					} else if ext == "cls" && phase.tests[base] != "" {
+						version = phase.tests[base]
+					}
+				}
 				if kind := map[string]string{"cls": "ApexClass", "trigger": "ApexTrigger"}[ext]; kind != "" {
 					writeFile(t, filepath.Join(root, rel+"-meta.xml"), `<`+kind+` xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+version+`</apiVersion><status>Active</status></`+kind+`>`)
 				}
@@ -148,6 +193,13 @@ func compareSaveAnswers(t *testing.T, name string) {
 			})
 			if err != nil {
 				t.Fatal(err)
+			}
+			if phase != nil {
+				for class, installed := range phase.classes {
+					path := filepath.Join(root, "force-app", "main", "default", "classes", class+".cls")
+					writeFile(t, path, installed.source)
+					writeFile(t, path+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+installed.api+`</apiVersion><status>Active</status></ApexClass>`)
+				}
 			}
 			// glade.yml assigns the permission set the capture assigned.
 			if config, err := os.ReadFile(filepath.Join(dir, "glade.yml")); err == nil {
@@ -180,7 +232,11 @@ func compareSaveAnswers(t *testing.T, name string) {
 				if c.Problem != nil {
 					outcome = strings.TrimPrefix(c.Problem.Type+": "+c.Problem.ResultMessage(), ": ")
 				}
-				saveAnswers(c.ClassName+"."+c.MethodName, outcome, glade)
+				id := c.ClassName + "." + c.MethodName
+				if replay.normalize != nil {
+					outcome = replay.normalize(api, id, outcome)
+				}
+				saveAnswers(id, outcome, glade)
 			}
 		}
 		if files, err := os.ReadDir(filepath.Join(dir, "anonymous")); err == nil {
@@ -249,7 +305,7 @@ func TestReceiverThenArgumentNativeConformance(t *testing.T) {
 // on a write. A queried record that did not select it throws the exception for
 // a field that was not queried, for both.
 func TestWriteThroughMissingParentNativeConformance(t *testing.T) {
-	compareSaveAnswers(t, "write_through_missing_parent")
+	inBothTiers(t, func(t *testing.T) { compareSaveAnswers(t, "write_through_missing_parent") })
 }
 
 // Rows of one query that name the same parent share one record of it, and a

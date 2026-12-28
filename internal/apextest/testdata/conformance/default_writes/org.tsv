@@ -1,0 +1,27 @@
+api	class	method	outcome
+50.0	DefaultWrites	groups	Fail System.SObjectException: Field OwnerId is not editable
+50.0	DefaultWrites	reads	absent
+50.0	DefaultWrites	resources	REQUIRED_FIELD_MISSING:(Name);OK;DUPLICATE_VALUE:()|DUPLICATE_VALUE:()
+50.0	DefaultWrites	templates	INVALID_CROSS_REFERENCE_KEY:();OK;DUPLICATE_DEVELOPER_NAME:(DeveloperName);OK;DUPLICATE_DEVELOPER_NAME:(DeveloperName)|DUPLICATE_DEVELOPER_NAME:(DeveloperName);OK
+50.0	DefaultWrites	workloads	REQUIRED_FIELD_MISSING:(StartDateTime, EndDateTime);REQUIRED_FIELD_MISSING:(Name);REQUIRED_FIELD_MISSING:(EndDateTime);REQUIRED_FIELD_MISSING:(StartDateTime);OK
+62.0	DefaultWrites	groups	Fail System.SObjectException: Field OwnerId is not editable
+62.0	DefaultWrites	reads	absent
+62.0	DefaultWrites	resources	REQUIRED_FIELD_MISSING:(Name);OK;DUPLICATE_VALUE:()|DUPLICATE_VALUE:()
+62.0	DefaultWrites	templates	INVALID_CROSS_REFERENCE_KEY:();OK;DUPLICATE_DEVELOPER_NAME:(DeveloperName);OK;DUPLICATE_DEVELOPER_NAME:(DeveloperName)|DUPLICATE_DEVELOPER_NAME:(DeveloperName);OK
+62.0	DefaultWrites	workloads	REQUIRED_FIELD_MISSING:(StartDateTime, EndDateTime);REQUIRED_FIELD_MISSING:(Name);REQUIRED_FIELD_MISSING:(EndDateTime);REQUIRED_FIELD_MISSING:(StartDateTime);OK
+67.0	DefaultWrites	groups	Fail System.SObjectException: Field OwnerId is not editable
+67.0	DefaultWrites	reads	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);OK
+67.0	DefaultWrites	resources	REQUIRED_FIELD_MISSING:(Name);OK;DUPLICATE_VALUE:()|DUPLICATE_VALUE:()
+67.0	DefaultWrites	templates	INVALID_CROSS_REFERENCE_KEY:();OK;DUPLICATE_DEVELOPER_NAME:(DeveloperName);OK;DUPLICATE_DEVELOPER_NAME:(DeveloperName)|DUPLICATE_DEVELOPER_NAME:(DeveloperName);OK
+67.0	DefaultWrites	workloads	REQUIRED_FIELD_MISSING:(StartDateTime, EndDateTime);REQUIRED_FIELD_MISSING:(Name);REQUIRED_FIELD_MISSING:(EndDateTime);REQUIRED_FIELD_MISSING:(StartDateTime);OK
+68.0	DefaultWrites	groups	Fail System.SObjectException: Field OwnerId is not editable
+68.0	DefaultWrites	reads	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsDefault, PayFrequency);OK
+68.0	DefaultWrites	resources	REQUIRED_FIELD_MISSING:(Name);OK;DUPLICATE_VALUE:()|DUPLICATE_VALUE:()
+68.0	DefaultWrites	templates	INVALID_CROSS_REFERENCE_KEY:();OK;DUPLICATE_DEVELOPER_NAME:(DeveloperName);OK;DUPLICATE_DEVELOPER_NAME:(DeveloperName)|DUPLICATE_DEVELOPER_NAME:(DeveloperName);OK
+68.0	DefaultWrites	workloads	REQUIRED_FIELD_MISSING:(StartDateTime, EndDateTime);REQUIRED_FIELD_MISSING:(Name);REQUIRED_FIELD_MISSING:(EndDateTime);REQUIRED_FIELD_MISSING:(StartDateTime);OK
+62.0	ContactDefaults	copies	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(HasOptedOutOfEmail, HasOptedOutOfFax, IsEmailBounced, DoNotCall);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(HasOptedOutOfEmail, HasOptedOutOfFax, IsEmailBounced, DoNotCall);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced);OK
+62.0	ContactDefaults	setup	true|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced)
+67.0	ContactDefaults	copies	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(HasOptedOutOfEmail, HasOptedOutOfFax, IsEmailBounced, DoNotCall);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(HasOptedOutOfEmail, HasOptedOutOfFax, IsEmailBounced, DoNotCall);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced);OK
+67.0	ContactDefaults	setup	true|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced)
+68.0	ContactDefaults	copies	OK;CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(HasOptedOutOfEmail, HasOptedOutOfFax, IsEmailBounced, DoNotCall);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(HasOptedOutOfEmail, HasOptedOutOfFax, IsEmailBounced, DoNotCall);CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced);OK
+68.0	ContactDefaults	setup	true|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:(IsEmailBounced)

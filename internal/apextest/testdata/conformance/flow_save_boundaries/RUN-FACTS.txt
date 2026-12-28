@@ -1,0 +1,17 @@
+2026-12-26 UTC. Two fresh Developer scratch orgs without a namespace.
+The same request ran at Apex APIs 50.0, 62.0, 67.0 and 68.0 in that order.
+The driver verified class and trigger versions. Flows used API 67.0
+and the explicit mode parents used 68.0. Both org deletions were verified.
+
+The assertions report answers and roll back the requests. Each saved test
+method has its own row. All 64 outcomes agreed. Anonymous residue was zero.
+I, U and D mark the operation and size of each before trigger. The DML
+numbers are deltas from just before the start. For parents, true means
+the Contacts share one Account. For record variables, true selects the
+owned Account. Many uses an owned row followed by the other row. The
+with-sharing count measures visibility before the interview. Both rows
+were visible in the first phase and one was visible in the later phases.
+
+In pair, true rejects the second insert. In parcel, the action edits the
+single item, a nested item and the first list item and returns no output.
+The final three comparisons test identity with the original inputs.

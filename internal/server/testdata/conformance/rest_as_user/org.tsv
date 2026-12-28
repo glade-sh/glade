@@ -1,0 +1,81 @@
+profile	api	case	status	observation_json
+Standard User	62.0	global	200	["Entry__c"]
+Standard User	62.0	describe	200	[true,true,true,{"Name":[true,true],"Visible__c":[true,true]}]
+Standard User	62.0	noDescribe	404	[["NOT_FOUND","The requested resource does not exist",null]]
+Standard User	62.0	field	400	[["INVALID_FIELD","\nSELECT Secret__c FROM Entry__c\n       ^\nERROR at Row:1:Column:8\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	62.0	object	400	[["INVALID_TYPE","\nSELECT Id FROM Vault__c\n               ^\nERROR at Row:1:Column:16\nsObject type 'Vault__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	62.0	count	200	1
+Standard User	62.0	filter	400	[["INVALID_FIELD","\nSELECT Id FROM Entry__c WHERE Secret__c = 'Hidden'\n                              ^\nERROR at Row:1:Column:31\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	62.0	limit	200	1
+Standard User	62.0	all	200	1
+Standard User	62.0	read	200	["Name","Visible__c"]
+Standard User	62.0	get	404	[["NOT_FOUND","The requested resource does not exist",null]]
+Standard User	62.0	getField	400	[["INVALID_FIELD","\nSELECT Secret__c FROM Entry__c\n       ^\nERROR at Row:1:Column:8\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	62.0	writeField	400	[["INVALID_FIELD","No such column 'Secret__c' on sobject of type Entry__c",null]]
+Standard User	62.0	patch	400	[["INSUFFICIENT_ACCESS_OR_READONLY","insufficient access rights on object id",[]]]
+Standard User	62.0	delete	400	[["INSUFFICIENT_ACCESS_OR_READONLY","insufficient access rights on object id",[]]]
+Standard User	62.0	allowedPatch	204	null
+Standard User	62.0	search	200	0
+Standard User	62.0	searchField	400	[["INVALID_FIELD","\n{Invisible} RETURNING Entry__c(Secret__c)\n                               ^\nERROR at Row:1:Column:37\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	62.0	searchObject	400	[["INVALID_TYPE","sObject type 'vault__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	62.0	composite	200	[[404,"NOT_FOUND"],[400,"INVALID_FIELD"],[200,1]]
+Standard User	68.0	global	200	["Entry__c"]
+Standard User	68.0	describe	200	[true,true,true,{"Name":[true,true],"Visible__c":[true,true]}]
+Standard User	68.0	noDescribe	404	[["NOT_FOUND","The requested resource does not exist",null]]
+Standard User	68.0	field	400	[["INVALID_FIELD","\nSELECT Secret__c FROM Entry__c\n       ^\nERROR at Row:1:Column:8\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	68.0	object	400	[["INVALID_TYPE","\nSELECT Id FROM Vault__c\n               ^\nERROR at Row:1:Column:16\nsObject type 'Vault__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	68.0	count	200	1
+Standard User	68.0	filter	400	[["INVALID_FIELD","\nSELECT Id FROM Entry__c WHERE Secret__c = 'Hidden'\n                              ^\nERROR at Row:1:Column:31\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	68.0	limit	200	1
+Standard User	68.0	all	200	1
+Standard User	68.0	read	200	["Name","Visible__c"]
+Standard User	68.0	get	404	[["NOT_FOUND","The requested resource does not exist",null]]
+Standard User	68.0	getField	400	[["INVALID_FIELD","\nSELECT Secret__c FROM Entry__c\n       ^\nERROR at Row:1:Column:8\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	68.0	writeField	400	[["INVALID_FIELD","No such column 'Secret__c' on sobject of type Entry__c",null]]
+Standard User	68.0	patch	400	[["INSUFFICIENT_ACCESS_OR_READONLY","insufficient access rights on object id",[]]]
+Standard User	68.0	delete	400	[["INSUFFICIENT_ACCESS_OR_READONLY","insufficient access rights on object id",[]]]
+Standard User	68.0	allowedPatch	204	null
+Standard User	68.0	search	200	0
+Standard User	68.0	searchField	400	[["INVALID_FIELD","\n{Invisible} RETURNING Entry__c(Secret__c)\n                               ^\nERROR at Row:1:Column:37\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	68.0	searchObject	400	[["INVALID_TYPE","sObject type 'vault__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+Standard User	68.0	composite	200	[[404,"NOT_FOUND"],[400,"INVALID_FIELD"],[200,1]]
+RestrictedReader	62.0	global	200	["Entry__c"]
+RestrictedReader	62.0	describe	200	[false,false,false,{"Name":[false,false],"Visible__c":[false,false]}]
+RestrictedReader	62.0	noDescribe	404	[["NOT_FOUND","The requested resource does not exist",null]]
+RestrictedReader	62.0	field	400	[["INVALID_FIELD","\nSELECT Secret__c FROM Entry__c\n       ^\nERROR at Row:1:Column:8\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	62.0	object	400	[["INVALID_TYPE","\nSELECT Id FROM Vault__c\n               ^\nERROR at Row:1:Column:16\nsObject type 'Vault__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	62.0	count	200	1
+RestrictedReader	62.0	filter	400	[["INVALID_FIELD","\nSELECT Id FROM Entry__c WHERE Secret__c = 'Hidden'\n                              ^\nERROR at Row:1:Column:31\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	62.0	limit	200	1
+RestrictedReader	62.0	all	200	1
+RestrictedReader	62.0	read	200	["Name","Visible__c"]
+RestrictedReader	62.0	get	404	[["NOT_FOUND","The requested resource does not exist",null]]
+RestrictedReader	62.0	getField	400	[["INVALID_FIELD","\nSELECT Secret__c FROM Entry__c\n       ^\nERROR at Row:1:Column:8\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	62.0	writeField	400	[["INVALID_FIELD","No such column 'Secret__c' on sobject of type Entry__c",null]]
+RestrictedReader	62.0	patch	400	[["CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","entity type cannot be updated: Entry",[]]]
+RestrictedReader	62.0	delete	400	[["INSUFFICIENT_ACCESS_OR_READONLY","insufficient access rights on object id",[]]]
+RestrictedReader	62.0	allowedPatch	400	[["CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","entity type cannot be updated: Entry",[]]]
+RestrictedReader	62.0	search	200	0
+RestrictedReader	62.0	searchField	400	[["INVALID_FIELD","\n{Invisible} RETURNING Entry__c(Secret__c)\n                               ^\nERROR at Row:1:Column:37\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	62.0	searchObject	400	[["INVALID_TYPE","sObject type 'vault__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	62.0	composite	200	[[404,"NOT_FOUND"],[400,"INVALID_FIELD"],[200,1]]
+RestrictedReader	68.0	global	200	["Entry__c"]
+RestrictedReader	68.0	describe	200	[false,false,false,{"Name":[false,false],"Visible__c":[false,false]}]
+RestrictedReader	68.0	noDescribe	404	[["NOT_FOUND","The requested resource does not exist",null]]
+RestrictedReader	68.0	field	400	[["INVALID_FIELD","\nSELECT Secret__c FROM Entry__c\n       ^\nERROR at Row:1:Column:8\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	68.0	object	400	[["INVALID_TYPE","\nSELECT Id FROM Vault__c\n               ^\nERROR at Row:1:Column:16\nsObject type 'Vault__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	68.0	count	200	1
+RestrictedReader	68.0	filter	400	[["INVALID_FIELD","\nSELECT Id FROM Entry__c WHERE Secret__c = 'Hidden'\n                              ^\nERROR at Row:1:Column:31\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	68.0	limit	200	1
+RestrictedReader	68.0	all	200	1
+RestrictedReader	68.0	read	200	["Name","Visible__c"]
+RestrictedReader	68.0	get	404	[["NOT_FOUND","The requested resource does not exist",null]]
+RestrictedReader	68.0	getField	400	[["INVALID_FIELD","\nSELECT Secret__c FROM Entry__c\n       ^\nERROR at Row:1:Column:8\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	68.0	writeField	400	[["INVALID_FIELD","No such column 'Secret__c' on sobject of type Entry__c",null]]
+RestrictedReader	68.0	patch	400	[["CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","entity type cannot be updated: Entry",[]]]
+RestrictedReader	68.0	delete	400	[["INSUFFICIENT_ACCESS_OR_READONLY","insufficient access rights on object id",[]]]
+RestrictedReader	68.0	allowedPatch	400	[["CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY","entity type cannot be updated: Entry",[]]]
+RestrictedReader	68.0	search	200	0
+RestrictedReader	68.0	searchField	400	[["INVALID_FIELD","\n{Invisible} RETURNING Entry__c(Secret__c)\n                               ^\nERROR at Row:1:Column:37\nNo such column 'Secret__c' on entity 'Entry__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	68.0	searchObject	400	[["INVALID_TYPE","sObject type 'vault__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.",null]]
+RestrictedReader	68.0	composite	200	[[404,"NOT_FOUND"],[400,"INVALID_FIELD"],[200,1]]

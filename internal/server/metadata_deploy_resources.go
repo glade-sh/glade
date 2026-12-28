@@ -14,7 +14,6 @@ import (
 	"mime/multipart"
 	"net/http"
 	"path"
-	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -80,8 +79,8 @@ func (s *Server) deployMultipart(w http.ResponseWriter, r *http.Request) {
 		writeSalesforceError(w, errInvalidArgumentType, err.Error())
 		return
 	}
-	if message := metadataDeployTestRunUnsupported(options); message != "" {
-		writeSalesforceError(w, errUnsupportedFeature, message)
+	tests, ok := metadataDeployTests(w, options)
+	if !ok {
 		return
 	}
 	components, err := readDeployResources(archive)
@@ -89,30 +88,12 @@ func (s *Server) deployMultipart(w http.ResponseWriter, r *http.Request) {
 		writeSalesforceError(w, errInvalidArgumentType, err.Error())
 		return
 	}
-	if !checkOnly && len(components) != 0 {
-		next := s.Source
-		next.Components = slices.Clone(s.Source.Components)
-		next.ToolingOrg = s.Source.ToolingOrg.CloneObjectsShallow(1)
-		saved := make([]storage.SavedToolingRecord, 0, len(components))
-		for i := range components {
-			component := &components[i]
-			next.putDeployedResource(component)
-			saved = append(saved, storage.SavedToolingRecord{
-				Object: component.Type, Name: component.FullName, ID: component.ID,
-				Body: []byte(component.Content), ContentType: component.ContentType, CacheControl: component.CacheControl,
-			})
-		}
-		if err := s.saveToolingRecords(saved...); err != nil {
-			writeSalesforceError(w, errStoreFailure, err.Error())
-			return
-		}
-		s.Source = next
-		s.Source.sortAndIndexComponents()
+	job, err := s.prepareDeploy(r.Context(), components, checkOnly, tests)
+	if err != nil {
+		writeSalesforceError(w, errStoreFailure, err.Error())
+		return
 	}
-	job := s.createMetadataJob("deploy", checkOnly)
-	job.Multipart = true
-	job.Components = components
-	s.metadataJobs[job.ID] = job
+	job = s.publishMetadataJob(job)
 	writeJSON(w, http.StatusCreated, map[string]any{"id": job.ID})
 }
 
@@ -189,6 +170,40 @@ func readDeployResources(archive []byte) ([]metadataComponent, error) {
 	}
 	var components []metadataComponent
 	for _, group := range manifest.Types {
+		if group.Name == "ApexClass" || group.Name == "ApexTrigger" {
+			folder, ext := "classes/", ".cls"
+			if group.Name == "ApexTrigger" {
+				folder, ext = "triggers/", ".trigger"
+			}
+			for _, name := range group.Members {
+				if !fs.ValidPath(name) || path.Base(name) != name || strings.TrimSpace(name) != name {
+					return nil, errors.New("invalid Apex class member")
+				}
+				filename := folder + name + ext
+				content, err := read(filename)
+				if err != nil {
+					return nil, err
+				}
+				meta, err := read(filename + "-meta.xml")
+				if err != nil {
+					return nil, err
+				}
+				var descriptor struct {
+					XMLName    xml.Name
+					APIVersion string `xml:"apiVersion"`
+					Status     string `xml:"status"`
+				}
+				if err := xml.Unmarshal(meta, &descriptor); err != nil {
+					return nil, err
+				}
+				if descriptor.XMLName.Local != group.Name {
+					return nil, fmt.Errorf("expected %s descriptor", group.Name)
+				}
+				inactive := group.Name == "ApexTrigger" && strings.EqualFold(strings.TrimSpace(descriptor.Status), "Inactive")
+				components = append(components, metadataComponent{Type: group.Name, FullName: name, FileName: filename, Content: string(content), APIVersion: strings.TrimSpace(descriptor.APIVersion), Inactive: inactive})
+			}
+			continue
+		}
 		if group.Name != "StaticResource" {
 			return nil, fmt.Errorf("unsupported deployment component type %q", group.Name)
 		}
@@ -252,6 +267,9 @@ func (m *SourceMetadata) ensureWritableToolingObject(object string) {
 func writableToolingDefinition(name string) storage.ObjectDefinition {
 	if name == "ApexClass" {
 		return toolingObjectDefinition("ApexClass", "Apex Class", "01p", []string{"Name", "Body", "BodyCrc", "ApiVersion", "Status", "IsValid", "LengthWithoutComments", "NamespacePrefix"})
+	}
+	if name == "ApexTrigger" {
+		return toolingObjectDefinition("ApexTrigger", "Apex Trigger", "01q", []string{"Name", "Body", "BodyCrc", "ApiVersion", "Status", "IsValid", "LengthWithoutComments", "TableEnumOrId"})
 	}
 	if name == "MetadataContainer" {
 		return toolingObjectDefinition(name, "Metadata Container", "1dc", []string{"Name"})

@@ -1,0 +1,7 @@
+{
+  "WriteBaseBoth": "public class WriteBaseBoth { public class LocalException extends Exception { public LocalException(Integer n, Exception e){ super('m',e); } } }\n",
+  "WriteBaseEmpty": "public class WriteBaseEmpty { public class LocalException extends Exception { public LocalException(Integer n, Exception e){ super(); } } }\n",
+  "WriteBaseNull": "public class WriteBaseNull { public class LocalException extends Exception { public LocalException(Integer n, Exception e){ super(null); } } }\n",
+  "WriteBaseString": "public class WriteBaseString { public class LocalException extends Exception { public LocalException(Integer n, Exception e){ super('m'); } } }\n",
+  "WriteUserParent": "public class WriteUserParent { public virtual class RootException extends Exception { public RootException(Integer n){ } } public class LeafException extends RootException { public LeafException(Integer n){ super(n); } } }\n"
+}

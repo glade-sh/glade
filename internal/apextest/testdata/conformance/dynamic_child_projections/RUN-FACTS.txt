@@ -1,0 +1,8 @@
+Two Developer scratch orgs. Both were deleted and deletion verified.
+2026-12-27T01:57:44Z to 2026-12-27T02:00:31Z
+2026-12-27T01:59:10Z to 2026-12-27T02:01:50Z
+The two runs produced identical rows at APIs 50.0, 62.0, 67.0 and 68.0.
+Both families ran together with the active Account record type in
+partial_insert_neighbors. Each saved method reports by assertion.
+Anonymous queries reported by debug with zero residue. Both routes
+select no rows and remove the generic help text after the column error.

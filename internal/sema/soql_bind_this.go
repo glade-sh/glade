@@ -19,17 +19,21 @@ var semaThisWord = regexp.MustCompile(`(?i)\bthis\b`)
 // bindThis is what this means at a query: nothing in static code, else an
 // object of the class owner, when the index knows that class.
 type bindThis struct {
-	instance bool
-	owner    typesys.TypeSymbol
-	resolver *semaBindingResolver
+	instance      bool
+	triggerFields map[string]typesys.MemberSymbol
+	owner         typesys.TypeSymbol
+	resolver      *semaBindingResolver
 }
 
-// thisAt describes this at offset. It has a value in a member of a class that is
-// not static. The body of a trigger or of an anonymous block and static code
-// have no this.
+// thisAt describes this in an instance member or the statements of a trigger.
+// A trigger method is static even when it omits the modifier.
 //
 // NATIVE a_thisids a_thisfldc a_thisself a_thisnm a_thisbody s_thisstat s_thisstatc internal/apextest/testdata/conformance/soql_bind_operands/org.tsv anonymous and saved 50.0, 62.0, 67.0, 68.0
 func (r *semaBindingResolver) thisAt(offset int) bindThis {
+	// SplitTrigger blanks methods and nested declarations at their original offsets.
+	if offset < len(r.triggerStatements) && r.triggerStatements[offset] == r.source[offset] {
+		return bindThis{instance: true, triggerFields: r.triggerFields}
+	}
 	typeStart := -1
 	if location, ok := r.methodAt(offset); ok {
 		typeStart = location.typeStart
@@ -87,6 +91,16 @@ func (c querySemanticsChecker) soqlBindThisProblem(expr ir.Expr, bindings map[st
 	}
 	root, rest, dotted := strings.Cut(path, ".")
 	if !strings.EqualFold(root, "this") {
+		return ""
+	}
+	if c.this.triggerFields != nil {
+		suffix := path[len(root):]
+		if call {
+			suffix += "("
+		}
+		if !semaTriggerOwnThis(suffix, c.this.triggerFields) {
+			return staticThisMessage
+		}
 		return ""
 	}
 	if !c.this.instance {

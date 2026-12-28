@@ -1,11 +1,15 @@
 package server
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/resource"
@@ -15,7 +19,15 @@ import (
 )
 
 func (s *Server) saveToolingRecords(records ...storage.SavedToolingRecord) error {
-	next := *s.Org
+	next := withToolingRecords(*s.Org, records)
+	if err := s.persistOrg(next); err != nil {
+		return err
+	}
+	s.Org.Replace(next)
+	return nil
+}
+
+func withToolingRecords(next storage.OrgState, records []storage.SavedToolingRecord) storage.OrgState {
 	current := slices.Clone(next.Metadata.ToolingRecords)
 	for _, record := range records {
 		index := slices.IndexFunc(current, func(old storage.SavedToolingRecord) bool {
@@ -29,11 +41,7 @@ func (s *Server) saveToolingRecords(records ...storage.SavedToolingRecord) error
 	}
 	next.Metadata.ToolingRecords = current
 	resource.ApplySavedStaticResources(&next, records)
-	if err := s.persistOrg(next); err != nil {
-		return err
-	}
-	s.Org.Replace(next)
-	return nil
+	return next
 }
 
 func (s *Server) restoreToolingRecords() error {
@@ -60,17 +68,24 @@ func (s *Server) restoreToolingRecords() error {
 				CacheControl: record.CacheControl, Deployed: true,
 			}
 			s.Source.putDeployedResource(&component)
-		case "ApexClass":
-			if _, found := s.Source.componentBy[metadataComponentKey(record.Object, record.Name)]; found {
-				continue
+		case "ApexClass", "Metadata.ApexClass", storage.SavedActiveTrigger, storage.SavedInactiveTrigger:
+			inactive := record.Object == storage.SavedInactiveTrigger
+			if inactive {
+				record.Object = storage.SavedActiveTrigger
 			}
-			path, err := s.stageToolingClass(record.Name, string(record.Body), record.APIVersion)
-			s.Source.putSavedToolingClass(record, path)
+			// Tooling creates fill gaps. A deploy replaces the component.
+			if record.Object == "ApexClass" {
+				if _, found := s.Source.componentBy[metadataComponentKey(record.Object, record.Name)]; found {
+					continue
+				}
+			}
+			record.Object = strings.TrimPrefix(record.Object, "Metadata.")
+			path, err := s.stageApex(record.Object, record.Name, string(record.Body), record.APIVersion, inactive)
 			if err != nil {
 				sourceErr = err
 				continue
 			}
-			s.Source.Project.ApexFiles = append(slices.Clone(s.Source.Project.ApexFiles), path)
+			s.Source.putSavedApex(&record, path, inactive)
 		}
 	}
 	s.Source.sortAndIndexComponents()
@@ -82,9 +97,7 @@ func (s *Server) installSavedToolingRuntime(index typesys.Index) bool {
 		s.setProjectRuntime(index, nil, s.toolingSourceErr)
 		return true
 	}
-	if s.toolingSourceDir == "" || !slices.ContainsFunc(s.Source.Project.ApexFiles, func(path string) bool {
-		return filepath.Dir(path) == s.toolingSourceDir
-	}) {
+	if len(s.toolingSources) == 0 {
 		return false
 	}
 	p := s.Source.Project.WithInputs(nil)
@@ -95,34 +108,93 @@ func (s *Server) installSavedToolingRuntime(index typesys.Index) bool {
 	}
 	index = typesys.Build(p, objects)
 	machine, err := apextest.NewProjectRuntimeForRequest(index)
+	if err == nil {
+		err = resource.ApplyProjectEventSubscribers(s.Org, index, nil)
+	}
 	s.setProjectRuntime(index, machine, err)
 	return true
 }
 
-// Stage files inside the project so source-unit resolution sees the same root
-// as the rest of the project. Project discovery skips the hidden directory.
+// A replacement can compile the same files while an old request still
+// uses them. Only the last server to release a path removes its directory.
+var stagedClasses = struct {
+	sync.Mutex
+	process string
+	users   map[string]int
+}{process: rand.Text(), users: make(map[string]int)}
+
 func (s *Server) stageToolingClass(name, source, api string) (string, error) {
+	return s.stageApex("ApexClass", name, source, api, false)
+}
+
+func (s *Server) stageApex(kind, name, source, api string, inactive bool) (string, error) {
 	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\\") {
 		return "", fmt.Errorf("invalid Apex name")
 	}
-	if s.toolingSourceDir == "" {
-		dir, err := os.MkdirTemp(s.Source.Project.Root, ".glade-apex-")
-		if err != nil {
+	root := s.Source.Project.Root
+	if root == "" {
+		root = os.TempDir()
+	}
+	ext := ".cls"
+	if kind == "ApexTrigger" {
+		ext = ".trigger"
+	}
+	status := "Active"
+	if inactive {
+		status = "Inactive"
+	}
+	meta := "<" + kind + " xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>" + api + "</apiVersion><status>" + status + "</status></" + kind + ">"
+	hash := sha256.New()
+	fmt.Fprintf(hash, "%d:%s%d:%s", len(name), name, len(meta), meta)
+	hash.Write([]byte(source))
+	dir := filepath.Join(root, fmt.Sprintf(".glade-apex-%s-%x", stagedClasses.process, hash.Sum(nil)))
+	path := filepath.Join(dir, name+ext)
+	stagedClasses.Lock()
+	defer stagedClasses.Unlock()
+	if s.toolingSources[path] {
+		return path, nil
+	}
+	if stagedClasses.users[path] == 0 {
+		if err := os.Mkdir(dir, 0700); err != nil {
 			return "", err
 		}
-		s.toolingSourceDir = dir
+		if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+			os.RemoveAll(dir)
+			return "", err
+		}
+		if err := os.WriteFile(path+"-meta.xml", []byte(meta), 0600); err != nil {
+			os.RemoveAll(dir)
+			return "", err
+		}
 	}
-	path := filepath.Join(s.toolingSourceDir, name+".cls")
-	meta := "<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>" + api + "</apiVersion><status>Active</status></ApexClass>"
-	if err := os.WriteFile(path, []byte(source), 0600); err != nil {
-		os.Remove(path)
-		return "", err
+	if s.toolingSources == nil {
+		s.toolingSources = make(map[string]bool)
 	}
-	if err := os.WriteFile(path+"-meta.xml", []byte(meta), 0600); err != nil {
-		os.Remove(path)
-		return "", err
-	}
+	s.toolingSources[path] = true
+	stagedClasses.users[path]++
 	return path, nil
+}
+
+func (s *Server) releaseToolingClass(path string) error {
+	stagedClasses.Lock()
+	defer stagedClasses.Unlock()
+	if !s.toolingSources[path] {
+		return nil
+	}
+	delete(s.toolingSources, path)
+	stagedClasses.users[path]--
+	if stagedClasses.users[path] != 0 {
+		return nil
+	}
+	delete(stagedClasses.users, path)
+	return os.RemoveAll(filepath.Dir(path))
+}
+
+func (s *Server) releaseToolingSources() (err error) {
+	for path := range s.toolingSources {
+		err = errors.Join(err, s.releaseToolingClass(path))
+	}
+	return err
 }
 
 func (m *SourceMetadata) putSavedMetadataContainer(record storage.SavedToolingRecord) {
@@ -131,13 +203,24 @@ func (m *SourceMetadata) putSavedMetadataContainer(record storage.SavedToolingRe
 	m.addToolingRecord(record.Object, record.ID, map[string]storage.Value{"Name": storage.StringValue(record.Name)})
 }
 
-func (m *SourceMetadata) putSavedToolingClass(record storage.SavedToolingRecord, path string) {
+func (m *SourceMetadata) putSavedApex(record *storage.SavedToolingRecord, path string, inactive bool) {
 	source := string(record.Body)
 	fields := apexToolingSourceFields(record.Name, source, record.APIVersion)
-	if m.Project.Namespace != "" {
+	if record.Object == "ApexTrigger" {
+		fields["TableEnumOrId"] = storage.StringValue(triggerObjectName(source))
+		if inactive {
+			fields["Status"] = storage.StringValue("Inactive")
+		}
+	} else if m.Project.Namespace != "" {
 		fields["NamespacePrefix"] = storage.StringValue(m.Project.Namespace)
 	}
-	m.putToolingComponent(&metadataComponent{Type: record.Object, FullName: record.Name, FileName: path, ID: record.ID, Content: source}, fields)
+	component := metadataComponent{Type: record.Object, FullName: record.Name, FileName: path, ID: record.ID, Content: source, APIVersion: record.APIVersion, Inactive: inactive}
+	m.putToolingComponent(&component, fields)
+	record.ID = component.ID
+	// Classes and triggers can have the same stem.
+	files := slices.Clone(m.Project.ApexFiles)
+	files = slices.DeleteFunc(files, func(old string) bool { return strings.EqualFold(filepath.Base(old), filepath.Base(path)) })
+	m.Project.ApexFiles = append(files, path)
 }
 
 func (m *SourceMetadata) putToolingComponent(component *metadataComponent, fields map[string]storage.Value) {

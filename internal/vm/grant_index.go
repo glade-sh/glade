@@ -99,8 +99,12 @@ func (vm *VM) profileOwnedPermissionSetID(profileID string) string {
 		func(share *grantIndexShare) *atomic.Pointer[grantPart[string]] { return &share.owned }, ownedPermissionSets)
 }
 
+func permissionParentKey(parent string) string {
+	return string(storage.IDIdentityKey(storage.ID(parent)))
+}
+
 func objectPermissionKey(namespace, parent, object string) string {
-	return parent + "/" + fieldPermissionNameKey(namespace, object)
+	return permissionParentKey(parent) + "/" + fieldPermissionNameKey(namespace, object)
 }
 
 // objectPermissionRows returns the rows of parentID that name the object.

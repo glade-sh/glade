@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+contact	50.0	anonymous	True	True	OBS&#124;System.JSONException No such column 'Contacts' on sobject of type User / {"attributes":{"type":"User"}} / ok / {"attributes":{"type":"Account"},"Contacts":{"totalSize":0,"done":false,"records":[]}}	n/a	n/a	0
+contact	62.0	anonymous	True	True	OBS&#124;System.JSONException No such column 'Contacts' on sobject of type User / {"attributes":{"type":"User"}} / ok / {"attributes":{"type":"Account"},"Contacts":{"totalSize":0,"done":false,"records":[]}}	n/a	n/a	0
+contact	67.0	anonymous	True	True	OBS&#124;System.JSONException No such column 'Contacts' on sobject of type User / {"attributes":{"type":"User"}} / ok / {"attributes":{"type":"Account"},"Contacts":{"totalSize":0,"done":false,"records":[]}}	n/a	n/a	0
+contact	68.0	anonymous	True	True	OBS&#124;System.JSONException No such column 'Contacts' on sobject of type User / {"attributes":{"type":"User"}} / ok / {"attributes":{"type":"Account"},"Contacts":{"totalSize":0,"done":false,"records":[]}}	n/a	n/a	0

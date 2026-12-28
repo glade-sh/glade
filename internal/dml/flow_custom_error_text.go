@@ -8,6 +8,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/tzdata"
 )
 
 // renderFlowCustomErrorText resolves {!reference} merge fields in a Custom
@@ -157,7 +158,7 @@ func (e *Engine) flowCurrentDateTimeMergeText() (string, bool) {
 	if user.Fields["LocaleSidKey"].String != "en_US" || user.Fields["TimeZoneSidKey"].String != "America/Los_Angeles" {
 		return "", false
 	}
-	zone, err := time.LoadLocation("America/Los_Angeles")
+	zone, err := tzdata.Load("America/Los_Angeles")
 	if err != nil {
 		return "", false
 	}
@@ -365,6 +366,6 @@ func (e *Engine) flowMergeUserLocation() (*time.Location, bool) {
 	if !ok || user.Fields["TimeZoneSidKey"].String != "America/Los_Angeles" {
 		return nil, false
 	}
-	zone, err := time.LoadLocation("America/Los_Angeles")
+	zone, err := tzdata.Load("America/Los_Angeles")
 	return zone, err == nil
 }

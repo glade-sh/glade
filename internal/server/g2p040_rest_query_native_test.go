@@ -53,11 +53,6 @@ func TestG2P040RESTQueryNativeConformance(t *testing.T) {
 			handlers[seed], names[seed] = g2pRESTSeed(t, seed)
 		}
 		h, seedNames := handlers[seed], names[seed]
-		if major := capturedRESTMajor(api); major < 62 {
-			// Glade serves REST data routes from the source API range 62-68; the rows below 62 are kept as
-			// native evidence and tracked in POST-LAUNCH-FOLLOWUPS.md.
-			continue
-		}
 		leaf := fmt.Sprintf("org.tsv:%d/%s/%s", line+2, api, name)
 		replayed[t.Name()+"/"+leaf] = true
 		t.Run(leaf, func(t *testing.T) {
@@ -78,9 +73,16 @@ func TestG2P040RESTQueryNativeConformance(t *testing.T) {
 			rec := httptest.NewRecorder()
 			h.ServeHTTP(rec, req)
 			got := fmt.Sprintf("HTTP %d\n%s", rec.Code, strings.TrimSpace(rec.Body.String()))
+			// The capture hides the running user's Id in record URLs.
+			if strings.Contains(want, "005REDACTED") {
+				got = strings.ReplaceAll(got, "/User/"+string(h.currentUser(nil, "").ID), "/User/005REDACTED")
+			}
 			got = g2pNormalizeIDs(got, seedNames)
 			got = strings.ReplaceAll(got, `"`+userDisplayName(h.currentUser(nil, ""), "")+`"`, `"@adminname"`)
-			wantText := strings.ReplaceAll(want, `\n`, "\n")
+			// Only the status line ends in an escape of the table. A `\n` in
+			// the body is the captured JSON's own.
+			wantStatus, wantBody, _ := strings.Cut(want, `\n`)
+			wantText := wantStatus + "\n" + wantBody
 			if !g2pSameBody(got, wantText) {
 				t.Fatalf("NATIVE %s %s\ngot  %s\nwant %s", name, api, got, wantText)
 			}

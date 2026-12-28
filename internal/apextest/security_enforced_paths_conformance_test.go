@@ -13,22 +13,10 @@ import (
 // securityEnforcedOpenPaths are captured differences that Glade does not
 // answer like Salesforce yet, as "class user path", with or without the form.
 var securityEnforcedOpenPaths = []string{
-	// The reader profile cannot open these setup objects in Glade.
-	"Ag7Rt reader GroupMember.Group.Name", "Ag7Rt reader GroupMember.Group.DeveloperName",
-	"Ag7Rt reader QueueSobject.Queue.Name", "Ag7Rt reader QueueSobject.Queue.DeveloperName",
-	"Ag7Rt reader AccountShare.Account.Name", "Ag7Rt reader Attachment.Owner.Name",
-	// Glade does not take GROUP BY of a relationship's Id when the Id is also
-	// selected, in any access mode; the exception hides the method's other path.
-	"Ag7Rc reader V35Ia__c.Parent__r.Id", "Ag7Rc reader V35Ia__c.Parent__r.PD1__c",
-	"Ag7Rc reader V35Ia__c.Owner.Id", "Ag7Rc reader V35Ia__c.Owner.Type",
-	"Ag7Rc admin V35Ia__c.Owner.Id", "Ag7Rc admin V35Ia__c.Owner.Type",
 	// Grouping by an auto number is uncatchable in Salesforce.
 	"Ag7Rc admin V35Ia__c.Parent__r.Auto__c grp", "Ag7Rc admin V35Ia__c.Parent__r.Auto__c grpsel",
 	"Ag7Rc standard V35Ia__c.Parent__r.Auto__c grp", "Ag7Rc standard V35Ia__c.Parent__r.Auto__c grpsel",
 	"Ag7Rc reader V35Ia__c.Parent__r.Auto__c grp", "Ag7Rc reader V35Ia__c.Parent__r.Auto__c grpsel",
-	// toLabel of a standard text or currency field.
-	"Ag7Lk admin Account.Name", "Ag7Lk admin Account.AnnualRevenue", "Ag7Lk admin User.Name", "Ag7Lk admin User.Profile.Name", "Ag7Lk admin V35IaK__c.KAcc__r.Name",
-	"Ag7Lk standard Account.Name", "Ag7Lk standard Account.AnnualRevenue", "Ag7Lk standard User.Name", "Ag7Lk standard User.Profile.Name", "Ag7Lk standard V35IaK__c.KAcc__r.Name",
 }
 
 // Relationship paths in SELECT, WHERE, ORDER BY and GROUP BY of a
@@ -59,11 +47,12 @@ var securityEnforcedOpenLookups = []string{
 	"Ag7Ow reader Dashboard.Folder.Name", "Ag7Ow reader Dashboard.Folder.DeveloperName",
 	"Ag7Ow reader EmailTemplate.Folder.Name", "Ag7Ow reader EmailTemplate.Folder.DeveloperName",
 	"Ag7Ow reader Group.Owner.Name",
-	"Ag7Or reader q50", "Ag7Or reader q51",
-	// Glade does not check the lookup of a child query's relationship.
-	"Ag7Or reader q22", "Ag7Or reader q23",
-	// Grouped and selected Owner.Id is an uncatchable error in Glade.
-	"Ag7Or admin q44", "Ag7Or runas q44", "Ag7Or standard q44", "Ag7Or reader q44",
+	// A child query checks the field it sorts by and Owner's field in WHERE.
+	"Ag7Ck reader child field_ord", "Ag7Ck standard child owner_whr",
+	// Glade asks for an object grant on these children of a record.
+	"Ag7Ck reader near casecomments", "Ag7Ck reader near opproles",
+	// Glade takes a custom child relationship without its __r.
+	"Ag7Ck admin near details", "Ag7Ck runas near details", "Ag7Ck standard near details", "Ag7Ck reader near details",
 	// Refused in both with another text: Salesforce checks these objects first.
 	"Ag7Ow admin ContentDocumentLink.LinkedEntity.Name", "Ag7Ow runas ContentDocumentLink.LinkedEntity.Name",
 	"Ag7Ow standard ContentDocumentLink.LinkedEntity.Name", "Ag7Ow reader ContentDocumentLink.LinkedEntity.Name",
@@ -98,9 +87,6 @@ var securityEnforcedOpenLookups = []string{
 	"Ag7Px standard AIRecordInsight.Target.Name", "Ag7Px reader AIRecordInsight.Target.Name",
 	"Ag7Px admin FlowRecordRelation.RelatedRecord.Name", "Ag7Px runas FlowRecordRelation.RelatedRecord.Name",
 	"Ag7Px standard FlowRecordRelation.RelatedRecord.Name", "Ag7Px reader FlowRecordRelation.RelatedRecord.Name",
-	"Ag7Px admin GroupMember.UserOrGroup.Type", "Ag7Px runas GroupMember.UserOrGroup.Type",
-	"Ag7Px standard GroupMember.UserOrGroup.Type", "Ag7Px reader GroupMember.UserOrGroup.Type",
-	"Ag7Px reader GroupMember.UserOrGroup.Name", "Ag7Px reader GroupMember.UserOrGroup.Id",
 	// Glade's owner has no NameOrAlias; at 68.0 it says so before the clause.
 	"Ag7Nm admin V35Ia__c.Owner.NameOrAlias", "Ag7Nm runas V35Ia__c.Owner.NameOrAlias",
 	"Ag7Nm standard V35Ia__c.Owner.NameOrAlias", "Ag7Nm reader V35Ia__c.Owner.NameOrAlias",
@@ -110,7 +96,37 @@ var securityEnforcedOpenLookups = []string{
 // ordinary queries of public projects. See
 // testdata/conformance/security_enforced_lookups/RUN-FACTS.txt.
 func TestSecurityEnforcedLookupsNativeConformance(t *testing.T) {
-	compareSecurityEnforced(t, "security_enforced_lookups", []string{"Ag7Ow", "Ag7Or", "Ag7Nm", "Ag7Px"}, 2600, securityEnforcedOpenLookups)
+	compareSecurityEnforced(t, "security_enforced_lookups", []string{"Ag7Ow", "Ag7Or", "Ag7Nm", "Ag7Px", "Ag7Ck"}, 2600, securityEnforcedOpenLookups)
+}
+
+// The lookup of a child subquery is checked from API 50 only: its rows start
+// there, and a class saved before keeps the answer of Glade 0.5.4.
+func TestSecurityEnforcedChildLookupStartsAtTheFloor(t *testing.T) {
+	dir := filepath.Join("testdata", "conformance", "security_enforced_lookups")
+	answers := func(api string) map[string]bool {
+		index := loadTestIndex(t, inaccessibleShapesProject(t, dir, api))
+		ok := map[string]bool{}
+		for _, suite := range Run(index, Options{SelectedClasses: []string{"Ag7Ck"}, NoDiskCache: true, Parallelism: 1}).Suites {
+			for _, c := range suite.Cases {
+				if c.Problem == nil {
+					continue
+				}
+				for _, line := range strings.Split(c.Problem.Message, "\n") {
+					if key, value, found := strings.Cut(line, "="); found {
+						ok[c.MethodName+" "+key] = strings.HasPrefix(value, "ok")
+					}
+				}
+			}
+		}
+		return ok
+	}
+	floor, earlier := answers("50.0"), answers("48.0")
+	for name, answered := range floor {
+		if !answered && earlier[name] {
+			return
+		}
+	}
+	t.Fatalf("no query refused at 50.0 answers at 48.0 (%d and %d queries)", len(floor), len(earlier))
 }
 
 // compareSecurityEnforced runs the captured classes and compares every row
@@ -147,10 +163,8 @@ func compareSecurityEnforced(t *testing.T, name string, classes []string, least 
 					t.Fatalf("%s: missing capture assertion", c.MethodName)
 				}
 				_, body, found := strings.Cut(c.Problem.Message, "CAPTURE\n")
-				// Grouping by an auto number is uncatchable in Salesforce too, and
-				// see securityEnforcedOpenPaths for a relationship's Id.
-				if strings.HasSuffix(c.Problem.Message, ": Parent__r.Id") || strings.HasSuffix(c.Problem.Message, ": Owner.Id") ||
-					strings.HasPrefix(c.Problem.Message, "field 'Parent__r.Auto__c' can not be grouped") || strings.HasPrefix(c.Problem.Message, "field 'Auto__c' can not be grouped") {
+				// Grouping by an auto number is uncatchable in Salesforce too.
+				if strings.HasPrefix(c.Problem.Message, "field 'Parent__r.Auto__c' can not be grouped") || strings.HasPrefix(c.Problem.Message, "field 'Auto__c' can not be grouped") {
 					continue
 				}
 				if !found {

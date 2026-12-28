@@ -193,7 +193,9 @@ exec sleep 30
 	}
 	if data, err := os.ReadFile(fallback); !os.IsNotExist(err) {
 		if pid, parseErr := strconv.Atoi(strings.TrimSpace(string(data))); parseErr == nil && pid > 0 {
-			_ = syscall.Kill(pid, syscall.SIGKILL)
+			if child, err := os.FindProcess(pid); err == nil {
+				_ = child.Kill()
+			}
 		}
 		t.Fatalf("untrimmed vet ran during cancellation: %q (%v)", data, err)
 	}

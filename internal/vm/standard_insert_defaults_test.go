@@ -97,3 +97,19 @@ func newSavedRecordWithDefaults(t *testing.T, object string, fields map[string]s
 	}
 	return machine, record
 }
+
+// Reading a field map must not add storage to the SObject or change
+// which defaults the system-mode conversion will omit.
+func TestReadDefaultPreservesHeapAndSource(t *testing.T) {
+	record := Object("PayGroup")
+	markLoadedSObjectDefault(&record, "IsDefault")
+	markLoadedSObjectDefaultSource(&record, "PayFrequency", String(capturedInsertDefaultSource))
+	before := approxValueSize(record)
+	materializeInsertDefaults(record, "")
+	if after := approxValueSize(record); after != before {
+		t.Fatalf("reading defaults changed the record size from %d to %d", before, after)
+	}
+	if !isImplicitCapturedInsertDefault(record, "PayFrequency") || isImplicitCapturedInsertDefault(record, "IsDefault") {
+		t.Fatal("reading loaded fields changed their source")
+	}
+}

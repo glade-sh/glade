@@ -2,7 +2,6 @@ package server
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -42,6 +41,7 @@ type recordCountObject struct {
 }
 
 func (s *Server) recordCountPayload(r *http.Request) map[string]any {
+	a := s.dataAccess(r)
 	allowed := recordCountFilter(r.URL.Query().Get("sObjects"))
 	names := make([]string, 0, len(s.Org.Objects))
 	recordsByName := make(map[string]map[storage.ID]storage.Record, len(s.Org.Objects))
@@ -53,7 +53,7 @@ func (s *Server) recordCountPayload(r *http.Request) map[string]any {
 		if name == "" {
 			name = key
 		}
-		if allowed != nil && !allowed[name] {
+		if allowed != nil && !allowed[name] || a != nil && !a.Object(name, "isAccessible") {
 			continue
 		}
 		names = append(names, name)
@@ -63,7 +63,16 @@ func (s *Server) recordCountPayload(r *http.Request) map[string]any {
 
 	objects := make([]recordCountObject, 0, len(names))
 	for _, name := range names {
-		objects = append(objects, recordCountObject{Name: name, Count: len(recordsByName[name])})
+		count := len(recordsByName[name])
+		if a != nil {
+			count = 0
+			for _, row := range recordsByName[name] {
+				if a.Visible(name, row) {
+					count++
+				}
+			}
+		}
+		objects = append(objects, recordCountObject{Name: name, Count: count})
 	}
 	return map[string]any{"sObjects": objects}
 }
@@ -224,6 +233,14 @@ func historicalToolingQueryRoute(r *http.Request, parts []string, version string
 }
 
 func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version string, parts []string) {
+	// Validate the route and method before checking an actual read.
+	allowed := func(name, method string) bool {
+		if a := s.dataAccess(r); a != nil && !a.Object(name, method) {
+			writeSalesforceError(w, errUnknownTooling, nativeRESTResourceNotFoundMessage)
+			return false
+		}
+		return true
+	}
 	switch {
 	case len(parts) == 0:
 		if r.Method != http.MethodGet {
@@ -255,7 +272,7 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 				return
 			}
 		}
-		s.handleQueryMore(w, r, parts[1], "")
+		s.handleQueryMore(w, r, parts[1], version)
 	case len(parts) == 1 && parts[0] == "search":
 		if r.Method != http.MethodGet {
 			writeMethodNotAllowed(w, http.MethodGet)
@@ -271,7 +288,7 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 			writeSalesforceError(w, errUnsupportedFeature, "Tooling sObject discovery is not implemented in the local server")
 			return
 		}
-		writeJSON(w, http.StatusOK, s.toolingSObjectsPayload(version))
+		writeJSON(w, http.StatusOK, s.toolingSObjectsPayload(r, version))
 	case len(parts) == 3 && parts[0] == "sobjects" && parts[2] == "describe":
 		if r.Method != http.MethodGet {
 			writeMethodNotAllowed(w, http.MethodGet)
@@ -291,10 +308,18 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 			writeSalesforceError(w, errUnknownTooling)
 			return
 		}
+		if !allowed(parts[1], "isAccessible") {
+			return
+		}
 		payload := toolingDescribePayload(object.Definition)
 		payload["createable"] = s.toolingObjectCreateable(parts[1])
+		if a := s.dataAccess(r); a != nil {
+			restrictDescribe(a, payload, parts[1])
+		}
 		writeJSON(w, http.StatusOK, payload)
 	case len(parts) == 2 && parts[0] == "sobjects" && parts[1] == "ApexClass" && r.Method == http.MethodPost && s.toolingObjectCreateable(parts[1]):
+		// Salesforce asks for Author Apex here. It is not measured, and
+		// v0.5.4 accepted the create.
 		s.createToolingApexClass(w, r, version)
 	case len(parts) == 2 && parts[0] == "sobjects" && parts[1] == "MetadataContainer" && r.Method == http.MethodPost:
 		s.createMetadataContainer(w, r)
@@ -302,6 +327,9 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 		(r.Method == http.MethodGet || !toolingUsesMetadataMutationValidation(parts[1])):
 		if r.Method != http.MethodGet {
 			writeMethodNotAllowed(w, http.MethodGet)
+			return
+		}
+		if !allowed(parts[1], "isAccessible") {
 			return
 		}
 		object := s.Source.ToolingOrg.Objects[parts[1]]
@@ -312,13 +340,20 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
 		}
+		if !allowed(parts[1], "isAccessible") {
+			return
+		}
 		object := s.Source.ToolingOrg.Objects[parts[1]]
 		record, ok := object.Records[storage.ID(parts[2])]
 		if !ok {
 			writeSalesforceError(w, errUnknownRecord)
 			return
 		}
-		writeJSON(w, http.StatusOK, toolingRecordPayload(record, version))
+		a := s.dataAccess(r)
+		if !allowRecord(w, a, parts[1], record, nil) {
+			return
+		}
+		writeJSON(w, http.StatusOK, readablePayload(a, parts[1], toolingRecordPayload(record, version)))
 	case len(parts) == 2 && parts[0] == "sobjects" && isToolingMetadataObject(parts[1]):
 		writeUnsupportedToolingMetadata(w, r, parts[1], "object collection", toolingCollectionMethods(parts[1])...)
 	case len(parts) >= 3 && parts[0] == "sobjects" && isToolingMetadataObject(parts[1]):
@@ -393,9 +428,14 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 		writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "INVALID_TYPE", Message: "sObject type 'PermissionSetAssignment' is not supported."}})
 		return
 	}
-	objectName, modeled := storage.ResolveVisibleObjectName(s.Source.ToolingOrg, query.Object)
+	_, held := storage.ResolveVisibleObjectName(*s.Org, query.Object)
+	dataObject := held || restSchemaQueryObject(query) || isToolingLocalSchemaQueryObject(query.Object)
+	org, objectName, modeled := s.toolingQueryOrg(query.Object, dataObject)
 	if !modeled || !toolingObjectAvailable(version, objectName) {
-		if _, ok := storage.ResolveVisibleObjectName(*s.Org, query.Object); ok || restSchemaQueryObject(query) || isToolingLocalSchemaQueryObject(query.Object) {
+		if !modeled && s.rejectToolingCustomObject(w, query.Object) {
+			return
+		}
+		if dataObject {
 			s.handleQuery(w, r, version, "tooling/query", allRows, false)
 			return
 		}
@@ -409,10 +449,13 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 	query.Object = objectName
 	query.AllRows = allRows
 	// Modeled Tooling definitions provide the field inventory for this route.
-	org := s.Source.ToolingOrg
 	org.Metadata.PackageFieldsNarrow = true
 	org.Metadata.SourcelessPackageNamespaces = nil
-	result, err := soql.Execute(org, query)
+	var ctx soql.ExecutionContext
+	if !s.authorizeQuery(w, r, &org, &query, queryText, &ctx) {
+		return
+	}
+	result, err := soql.ExecuteWithCacheAndContext(org, query, nil, ctx)
 	if err != nil {
 		if writeRESTSchemaQueryError(w, query, queryText, err) {
 			return
@@ -425,6 +468,9 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 		result.Records = nil
 	}
 	records := result.Records
+	for i := range records {
+		records[i].RESTProjection = true
+	}
 	nextURL := ""
 	batchSize, kind, message := restQueryContinuationBatchSize(r, maxQueryBatchSize)
 	if kind != "" {
@@ -433,9 +479,9 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 	}
 	if len(records) > batchSize {
 		const nextPath = "tooling/query"
-		locator := s.storeQueryLocator(queryLocatorState{
+		locator := s.storeQueryLocator(queryLocatorState{creator: s.currentUser(r, "").ID,
 			expiresAt: restQueryLocatorDeadline(version, false),
-			totalSize: result.Rows, records: records, batchSize: batchSize, version: version,
+			totalSize: result.Rows, records: records, batchSize: maxQueryBatchSize, version: version,
 			nextPath: nextPath, modeledTooling: true,
 		})
 		records = records[:batchSize]
@@ -458,7 +504,8 @@ func isToolingLocalSchemaQueryObject(name string) bool {
 	}
 }
 
-func (s *Server) toolingSObjectsPayload(version string) map[string]any {
+func (s *Server) toolingSObjectsPayload(r *http.Request, version string) map[string]any {
+	a := s.dataAccess(r)
 	base := "/services/data/" + version + "/tooling/sobjects/"
 	names := make([]string, 0, len(s.Source.ToolingOrg.Objects))
 	for name := range s.Source.ToolingOrg.Objects {
@@ -467,7 +514,7 @@ func (s *Server) toolingSObjectsPayload(version string) map[string]any {
 	sort.Strings(names)
 	objects := make([]map[string]any, 0, len(names))
 	for _, name := range names {
-		if !toolingObjectAvailable(version, name) {
+		if !toolingObjectAvailable(version, name) || a != nil && !a.Object(name, "isAccessible") {
 			continue
 		}
 		def := s.Source.ToolingOrg.Objects[name].Definition
@@ -477,7 +524,7 @@ func (s *Server) toolingSObjectsPayload(version string) map[string]any {
 			"keyPrefix":    def.KeyPrefix,
 			"queryable":    true,
 			"retrieveable": true,
-			"createable":   s.toolingObjectCreateable(name),
+			"createable":   s.toolingObjectCreateable(name) && (a == nil || a.Object(name, "isCreateable")),
 			"updateable":   false,
 			"deletable":    false,
 			"url":          base + name,
@@ -542,6 +589,11 @@ func toolingRecordsPayload(records []storage.Record, version string) []map[strin
 func toolingRecordPayload(record storage.Record, version string) map[string]any {
 	objectName := record.Object
 	out := recordPayload(record, version, objectName, record.ID)
+	// A query record has no Id unless the query selected it.
+	// NATIVE g2p_rest_query org.tsv tool-customobject-meta rest 62.0-68.0
+	if _, selected := record.Fields["Id"]; record.RESTProjection && !selected {
+		delete(out, "Id")
+	}
 	switch objectName {
 	case "ApexClass", "ApexTrigger", "ApexPage", "ApexComponent":
 		if apiVersion := record.Fields["ApiVersion"]; apiVersion.Kind == storage.ValueDecimal {
@@ -1026,7 +1078,7 @@ func (s *Server) handleBulkQueryJob(w http.ResponseWriter, r *http.Request, vers
 			return
 		}
 		if r.Method == http.MethodGet {
-			s.writeBulkQueryJobRecord(w, parts[0])
+			s.writeBulkQueryJobRecord(w, r, parts[0])
 			return
 		}
 		if r.Method == http.MethodPatch {
@@ -1086,7 +1138,12 @@ func (s *Server) createBulkQueryJob(w http.ResponseWriter, r *http.Request, vers
 	}
 	query.AllRows = query.AllRows || allRows
 	user := s.currentUser(r, "")
-	result, err := soql.ExecuteWithCacheAndContext(*s.Org, query, nil, soql.ExecutionContext{SetupUserID: user.ID, Locale: userString(user, "LocaleSidKey", "")})
+	org := *s.Org
+	ctx := soql.ExecutionContext{SetupUserID: user.ID, Locale: userString(user, "LocaleSidKey", "")}
+	if !s.authorizeQuery(w, r, &org, &query, queryText, &ctx) {
+		return
+	}
+	result, err := soql.ExecuteWithCacheAndContext(org, query, nil, ctx)
 	if err != nil {
 		writeQueryExecutionError(w, queryText, err, errAPIError)
 		return
@@ -1095,7 +1152,7 @@ func (s *Server) createBulkQueryJob(w http.ResponseWriter, r *http.Request, vers
 		s.bulkQueryJobs = make(map[string]bulkQueryJob)
 	}
 	s.nextBulkJobID++
-	id := fmt.Sprintf("750%012d", s.nextBulkJobID)
+	id := s.localJobID("750", s.nextBulkJobID)
 	fields := append([]string(nil), query.Fields...)
 	objectName := query.Object
 	if canonical, ok := storage.ResolveVisibleObjectName(*s.Org, objectName); ok {
@@ -1140,7 +1197,7 @@ func bulkQueryHasSimpleScalarProjection(query soql.Query) bool {
 	return true
 }
 
-func (s *Server) writeBulkQueryJobRecord(w http.ResponseWriter, id string) {
+func (s *Server) writeBulkQueryJobRecord(w http.ResponseWriter, r *http.Request, id string) {
 	job, ok := s.lookupBulkQueryJob(id)
 	if !ok {
 		writeSalesforceError(w, errUnknownEndpoint, "Bulk API v2 query job not found")

@@ -1,0 +1,1 @@
+System.assert(false, 'R|' + R55Tz.run(new List<String>{ 'america/new_york', 'AMERICA/NEW_YORK', 'est', 'Europe/london', ' America/New_York', 'America/New_York ', 'Nonexistent/Zone', 'abc', 'XYZ', 'America', 'US/', 'Local', 'posixrules', 'Factory', 'GMT+', 'GMT+a' }));

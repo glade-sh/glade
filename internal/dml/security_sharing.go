@@ -23,16 +23,38 @@ func (e *Engine) userTypeOf(user storage.Record) string {
 	return userType.String
 }
 
-// validateSharedUser refuses such a user in a public group, in a queue and in
-// the share of a custom object.
-//
 // NATIVE high volume members sharing_grants/org.tsv JgTMembers cc ccl hv ext istest 50.0 62.0 67.0 68.0
+// NATIVE account teams portal_role_groups/org.tsv:2-9 istest 50.0 62.0 67.0 68.0
 func (e *Engine) validateSharedUser(record storage.Record) error {
-	if e.Org == nil || record.Object != "GroupMember" && e.Org.Objects[record.Object].Definition.Metadata["kind"] != "generatedShare" {
+	if e.Org == nil {
+		return nil
+	}
+	if record.Object == "AccountTeamMember" && !e.EarlierRefusalsOnly {
+		user, _ := record.GetField("UserId")
+		if e.userWithoutSharingRole(idFromStorageValue(user)) {
+			return dmlErrorf("OP_WITH_INVALID_USER_TYPE_EXCEPTION", nil, "Operation not valid for this user type")
+		}
+		return nil
+	}
+	if record.Object != "GroupMember" && e.Org.Objects[record.Object].Definition.Metadata["kind"] != "generatedShare" {
 		return nil
 	}
 	value, _ := record.GetField("UserOrGroupId")
-	if id := idFromStorageValue(value); id != "" && e.userWithoutSharingRole(id) {
+	id := idFromStorageValue(value)
+	// NATIVE owner_rules_more/org.tsv:138-145. A queue cannot join a public group.
+	if strings.HasPrefix(string(id), "00G") {
+		if record.Object == "GroupMember" && !e.EarlierRefusalsOnly {
+			parent, _ := record.GetField("GroupId")
+			groups := e.Org.Objects["Group"].Records
+			_, group, found := storage.LookupRecordByID(groups, idFromStorageValue(parent))
+			_, member, ok := storage.LookupRecordByID(groups, id)
+			if found && ok && !group.System.IsDeleted && !member.System.IsDeleted && strings.EqualFold(group.Fields["Type"].String, "Regular") && strings.EqualFold(member.Fields["Type"].String, "Queue") {
+				return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"UserOrGroupId"}, "field integrity exception: invalid group member")
+			}
+		}
+		return nil
+	}
+	if id != "" && e.userWithoutSharingRole(id) {
 		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"unknown"}, "field integrity exception: unknown (invalid user or group: %.15s)", id)
 	}
 	return nil

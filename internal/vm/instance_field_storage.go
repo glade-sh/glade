@@ -88,7 +88,9 @@ func (vm *VM) instanceFieldSlot(receiverType, owner, name string) string {
 			}
 			return name
 		}
-		if declared, ok := class.Fields[name]; ok && plainInstanceField(declared) {
+		// Field names hide each other regardless of capitalization.
+		// NATIVE internal/apextest/testdata/conformance/inherited_name_shadowing/org.tsv:86-101,186-189
+		if declared, ok := vm.lookupClassField(&class, name, class.Dependency); ok && plainInstanceField(declared) {
 			hidden = true
 		}
 		receiverType = vm.resolvedSuperClassName(class)
@@ -96,9 +98,33 @@ func (vm *VM) instanceFieldSlot(receiverType, owner, name string) string {
 	return name
 }
 
+// Initialization, reads and writes must choose the same slot. A private
+// field can already have a lexical slot when its name is also hidden.
+// NATIVE field_and_method_owners/org.tsv:2-9 bothPrivate and fields
+func (vm *VM) objectFieldSlot(object Value, owner string, field Field) string {
+	name := field.StorageName
+	if name == "" {
+		name = field.Name
+	}
+	if lexical := vm.lexicalInstanceFieldStorageName(object, owner, field, name); isLexicalInstanceFieldStorage(lexical) {
+		return lexical
+	}
+	return vm.instanceFieldStorageName(runtimeObjectType(object), owner, field)
+}
+
+// Preserve the spelling of an existing alias unless the declaration
+// selects its own storage.
+func (vm *VM) fieldWriteSlot(object Value, owner string, field Field, alias string) string {
+	slot := vm.objectFieldSlot(object, owner, field)
+	if isInheritedInstanceFieldStorage(slot) || isLexicalInstanceFieldStorage(slot) || plainInstanceField(field) && slot != field.Name {
+		return slot
+	}
+	return alias
+}
+
 func (vm *VM) instanceFieldValue(object Value, owner string, field Field) (string, Value, bool) {
-	name := vm.instanceFieldStorageName(runtimeObjectType(object), owner, field)
-	if isInheritedInstanceFieldStorage(name) {
+	name := vm.objectFieldSlot(object, owner, field)
+	if isInheritedInstanceFieldStorage(name) || isLexicalInstanceFieldStorage(name) {
 		if value, ok := object.Fields[name]; ok {
 			return name, value, true
 		}
@@ -106,9 +132,7 @@ func (vm *VM) instanceFieldValue(object Value, owner string, field Field) (strin
 		// field through case-insensitive or namespace alias lookup.
 		return name, defaultValue(field.Type, field.InitialValue), true
 	}
-	// Plain fields retain the selected declaration slot. Unbound properties and
-	// lexical fields preserve their existing backing-name and alias lookup.
-	if field.Name != "" && (!plainInstanceField(field) || isLexicalInstanceFieldStorage(field.Name)) {
+	if field.Name != "" && !plainInstanceField(field) {
 		name = field.Name
 	}
 	return objectFieldValue(object, sourcePropertyStorageName(field, name))

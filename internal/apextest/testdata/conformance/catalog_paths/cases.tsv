@@ -1,0 +1,4 @@
+id	route	file	api
+details	anonymous	anonymous/details.apex	50.0 62.0 67.0 68.0
+handles	anonymous	anonymous/handles.apex	50.0 62.0 67.0 68.0
+CatalogPathsTest	istest	CatalogPathsTest	50.0 62.0 67.0 68.0

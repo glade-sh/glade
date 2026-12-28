@@ -146,19 +146,13 @@ func runDevVFWithOpenURL(ctx context.Context, args []string, w io.Writer, progre
 			return err
 		}
 	}
-	httpServer := &http.Server{Addr: addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
+	guarded := server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, addr)
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "dev vf", Label: "Server ready", Current: 4, Total: 4})
 	renderer.Finish(cliui.Result{OK: true, Label: "dev vf ready"})
 	printDevVFStartupSummary(w, actualAddr, p)
 	owner.print(w)
-	go func() {
-		<-ctx.Done()
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		defer cancel()
-		_ = httpServer.Shutdown(shutdownCtx)
-	}()
 	go runDevVFReload(ctx, root, handler, progressW)
-	return normalizeDevVFServeError(httpServer.Serve(listener))
+	return serveHTTPWithListener(ctx, listener, guarded)
 }
 
 func normalizeDevVFServeError(err error) error {
@@ -168,11 +162,18 @@ func normalizeDevVFServeError(err error) error {
 	return err
 }
 
-func runDevVFReload(ctx context.Context, root string, srv *server.Server, w io.Writer) {
+// devReloadServer takes the project again after a file changed.
+type devReloadServer interface {
+	RecordDevRun(server.DevRunEvent) server.DevRunEvent
+	ProjectGeneration() uint64
+	ReloadProjectGeneration(uint64, server.SourceMetadata, typesys.Index, *vm.VM, error) (bool, error)
+}
+
+func runDevVFReload(ctx context.Context, root string, srv devReloadServer, w io.Writer) {
 	runDevReload(ctx, root, srv, w, "Visualforce")
 }
 
-func runDevReload(ctx context.Context, root string, srv *server.Server, w io.Writer, label string) {
+func runDevReload(ctx context.Context, root string, srv devReloadServer, w io.Writer, label string) {
 	if w == nil {
 		w = io.Discard
 	}
@@ -240,13 +241,9 @@ func runDevReload(ctx context.Context, root string, srv *server.Server, w io.Wri
 					})
 				}
 			}
-			state, err := loadDevProject(root, loadProjectIndex)
-			if err == nil && srv != nil {
-				err = srv.ReloadProjectState(state.source, state.index, state.runtime, state.runtimeErr)
-				if err == nil {
-					err = state.runtimeErr
-				}
-			}
+			err := reloadDevProject(srv, func() (devProjectState, error) {
+				return loadDevProject(root, loadProjectIndex)
+			})
 			if err != nil {
 				recordReloadError(err)
 				fmt.Fprintf(w, "reload failed: %v\n", err)
@@ -262,6 +259,26 @@ func runDevReload(ctx context.Context, root string, srv *server.Server, w io.Wri
 				})
 			}
 			fmt.Fprintf(w, "Reloaded %s project metadata (%d change(s)).\n", label, len(changes))
+		}
+	}
+}
+
+func reloadDevProject(srv devReloadServer, load func() (devProjectState, error)) error {
+	for {
+		var generation uint64
+		if srv != nil {
+			generation = srv.ProjectGeneration()
+		}
+		state, err := load()
+		if err != nil || srv == nil {
+			return err
+		}
+		installed, err := srv.ReloadProjectGeneration(generation, state.source, state.index, state.runtime, state.runtimeErr)
+		if err != nil {
+			return err
+		}
+		if installed {
+			return state.runtimeErr
 		}
 	}
 }

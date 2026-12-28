@@ -1,0 +1,44 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-26T06:25:14Z
+Observed outcomes: org.tsv
+
+Two fresh Developer scratch orgs. The capture driver verified deletion of both.
+The run column distinguishes independent runs. Saved tests are split by method.
+Assertions carry observations. Pass marks a successful test. A failed deployment has no method suffix.
+Class and trigger versions are read back for deployed components.
+
+one
+started: 2026-12-26T06:25:14Z
+finished: 2026-12-26T06:27:23Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 0c6032f2391e6c01
+mode: live
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+
+two
+started: 2026-12-26T06:25:14Z
+finished: 2026-12-26T06:27:12Z
+routes: istest
+sf: @salesforce/cli/2.162.7
+cases.tsv sha256: 0c6032f2391e6c01
+mode: live
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+
+Account.ProbeKey__c is text, external and non-unique. Contact supplies only
+the key shared on Account or Alternate__r, a second lookup to Account.
+Two and zero name the number of matches. One has one live Account. Deleted
+has only a deleted Account. OneDeleted has two matches with the first deleted.
+Update and upsertKnown start with a stored Contact without either parent.
+Statements use DML directly. Partial uses the scalar Database call with false.
+Setup and readback use system mode. The operation under test uses its default.
+The exception and row message are separate. Returned is the SaveResult or
+UpsertResult Id, or input Id after a successful statement. Existing means the
+original Contact Id. Assigned means a new Id. Input is the in-memory Contact.
+Stored counts Contacts named probe. Link identifies the stored parent by
+insertion order. returnedStored compares the result with the stored Id.
+Record identifiers in diagnostics are replaced with placeholders.ParentControl tests one live match with explicit system mode. No custom
+field grants were assigned. At 67 and 68 the default-operation one-match
+checks also fail. Access errors there do not establish a duplicate key rule.

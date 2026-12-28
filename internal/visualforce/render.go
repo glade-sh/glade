@@ -22,6 +22,7 @@ import (
 )
 
 type RenderContext struct {
+	remoteAccess              func() *vm.DataAccess
 	VM                        *vm.VM
 	PageName                  string
 	PageURL                   string

@@ -1,0 +1,3 @@
+id	route	file
+visible	istest	FavoriteVisible
+isolated	istest	FavoriteIsolated

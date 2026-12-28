@@ -1,0 +1,6 @@
+case	apex
+qualified	"Object token=Schema.SObjectType.ghost__Quote__c; System.debug('OBS|'+(token!=null));"
+local	"Object token=Schema.SObjectType.Quote__c; System.debug('OBS|'+(token!=null));"
+absent	"Object token=Schema.SObjectType.ghost__Unknown__c; System.debug('OBS|'+(token!=null));"
+qualifiedField	"Object token=Schema.SObjectType.Quote__c.fields.ghost__Code__c; System.debug('OBS|'+(token!=null));"
+localField	"Object token=Schema.SObjectType.Quote__c.fields.Code__c; System.debug('OBS|'+(token!=null));"

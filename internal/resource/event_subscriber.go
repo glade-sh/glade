@@ -101,6 +101,12 @@ func eventSubscriberTriggerIDs(org *storage.OrgState, triggers []typesys.Trigger
 		key := strings.ToLower(row.Fields["NamespacePrefix"].String + "\x00" + row.Fields["Name"].String)
 		existing[key] = id
 	}
+	for _, saved := range org.Metadata.ToolingRecords {
+		if saved.Object == storage.SavedActiveTrigger || saved.Object == storage.SavedInactiveTrigger {
+			existing["\x00"+strings.ToLower(saved.Name)] = saved.ID
+			used[saved.ID] = true
+		}
+	}
 	generator := storage.NewIDGenerator(map[string]string{"ApexTrigger": "01q"})
 	for _, trigger := range triggers {
 		if !trigger.HasSourceSnapshot() {
@@ -134,9 +140,22 @@ func SyncProjectEventSubscribers(org, projectOrg *storage.OrgState) {
 	if org == nil || projectOrg == nil {
 		return
 	}
+	// A saved deployment overrides the project trigger, including when
+	// the deployment disabled it or moved it to another object.
+	overrides := make(map[string]string)
+	for _, saved := range org.Metadata.ToolingRecords {
+		if saved.Object == storage.SavedActiveTrigger || saved.Object == storage.SavedInactiveTrigger {
+			overrides[strings.ToLower(saved.Name)] = saved.Object
+		}
+	}
 	var desired []storage.Record
+	for _, record := range org.Objects["EventBusSubscriber"].Records {
+		if storage.IsProjectEventSubscriber(record) && overrides[strings.ToLower(record.Fields["Name"].String)] == storage.SavedActiveTrigger {
+			desired = append(desired, record.Clone())
+		}
+	}
 	for _, record := range projectOrg.Objects["EventBusSubscriber"].Records {
-		if storage.IsProjectEventSubscriber(record) {
+		if storage.IsProjectEventSubscriber(record) && overrides[strings.ToLower(record.Fields["Name"].String)] == "" {
 			desired = append(desired, record.Clone())
 		}
 	}

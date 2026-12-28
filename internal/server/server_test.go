@@ -1891,7 +1891,7 @@ func TestSObjectListViewsLayoutsAndCompactLayoutsFromSource(t *testing.T) {
 
 	describe := httptest.NewRecorder()
 	handler.ServeHTTP(describe, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/sobjects/Account/listviews/00B000000000001/describe", nil))
-	if describe.Code != http.StatusOK || !bytes.Contains(describe.Body.Bytes(), []byte(`"query":"SELECT Id, Name FROM Account"`)) {
+	if describe.Code != http.StatusOK || !bytes.Contains(describe.Body.Bytes(), []byte(`"query":"SELECT Id, Name FROM Account ORDER BY Id ASC NULLS FIRST"`)) {
 		t.Fatalf("listview describe status=%d body=%s", describe.Code, describe.Body.String())
 	}
 
@@ -2133,7 +2133,8 @@ func TestSObjectDescribePayloadIncludesCommonMetadataShape(t *testing.T) {
 		return nil
 	}
 	id := fieldByName("Id")
-	if id["label"] != "Account ID" || id["type"] != "ID" || id["nillable"] != false || id["createable"] != false || id["updateable"] != false || id["idLookup"] != true {
+	// NATIVE describe_rest_list_view/account.tsv, Account.Id at APIs 50, 62, 65, 67 and 68.
+	if id["label"] != "Account ID" || id["type"] != "id" || id["nillable"] != false || id["createable"] != false || id["updateable"] != false || id["idLookup"] != true {
 		t.Fatalf("Id field = %#v", id)
 	}
 	name := fieldByName("Name")
@@ -2358,6 +2359,26 @@ func TestCompositeTreeCreatesAccountAndChildContact(t *testing.T) {
 	contact := org.Objects["Contact"].Records[contactID]
 	if contact.Fields["AccountId"].ID != accountID {
 		t.Fatalf("contact AccountId = %#v want %s", contact.Fields["AccountId"], accountID)
+	}
+}
+
+// Contact and User both name an Account by AccountId. The relationship name
+// picks Contact every time.
+func TestCompositeTreeChildRelationshipWithSharedLookupName(t *testing.T) {
+	org := testOrg()
+	addContactChildForCompositeTreeTest(&org)
+	storage.EnsureStandardObject(&org, "User")
+	if _, ok := org.Objects["User"].Definition.Fields["AccountId"]; !ok {
+		t.Fatal("User has no AccountId")
+	}
+	handler := New(&org)
+	for i := 0; i < 20; i++ {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, serverTestDataPath+"/composite/tree/Account", strings.NewReader(
+			`{"records":[{"attributes":{"referenceId":"a"},"Name":"Tree","Contacts":{"records":[{"attributes":{"referenceId":"c"},"LastName":"Needle"}]}}]}`)))
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("tree %d status = %d body=%s", i, rec.Code, rec.Body.String())
+		}
 	}
 }
 

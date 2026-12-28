@@ -1,0 +1,9 @@
+capture: parent_projection
+apis: 50.0 62.0 67.0 68.0
+routes: istest anonymous
+Two fresh Developer scratch orgs, no namespace. Both deletions verified.
+First run 2026-12-26T17:22:37Z to 2026-12-26T17:23:55Z.
+Second run 2026-12-26T17:24:02Z to 2026-12-26T17:25:08Z.
+Both org.tsv files were identical. Saved tests inserted synthetic records
+and reported the projected types through an assertion. Anonymous queries
+selected no rows and reported field validity through debug. No residue.

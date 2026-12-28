@@ -48,6 +48,16 @@ func (vm *VM) declaredTypesOf(locals localTypes) declaredTypes {
 	return d
 }
 
+// A mixed Integer and Long expression produces a Long even when the
+// result is boxed. Inspect the other operand without evaluating it.
+// NATIVE internal/apextest/testdata/conformance/member_receiver_ternary/org.tsv:34-37,53-55
+func (vm *VM) conditionalNumber(expr *ir.Expr, value Value) Value {
+	if value.Kind == ValueInt && !isLongIntValue(value) && strings.EqualFold(vm.declaredType(expr, runningLocals{vm}), "Long") {
+		value.Type, value.Static = "Long", "Long"
+	}
+	return value
+}
+
 // runningLocals are the locals of the running frame of the interpreter.
 type runningLocals struct{ vm *VM }
 
@@ -75,11 +85,11 @@ func (d *declaredTypes) implicit(name string) string {
 		}
 	}
 	if !d.static && !vm.bindsToEnclosingStatic(name) {
-		if field, owner, ok := vm.lookupField(d.class, name); ok && !field.Static {
+		if field, owner, ok := vm.instanceFieldDeclaration(d.class, name, false); ok && !field.Static {
 			return vm.resolveTypeNameInClass(owner, field.Type)
 		}
 	}
-	if field, owner, ok := vm.lookupStaticField(d.class, name); ok {
+	if field, owner, ok := vm.staticFieldDeclaration(d.class, name, false); ok {
 		return vm.resolveTypeNameInClass(owner, field.Type)
 	}
 	return ""
@@ -185,11 +195,12 @@ func (d *declaredTypes) declaredName(name string) string {
 		}
 		return d.declaredPath(typ, rest)
 	}
-	if typ, ok := d.locals.localType(parts[0]); ok {
-		return path(typ, parts[1:])
-	}
+	// this is a keyword. The running locals hold it without a declared type.
 	if strings.EqualFold(parts[0], "this") {
 		return path(d.class, parts[1:])
+	}
+	if typ, ok := d.locals.localType(parts[0]); ok {
+		return path(typ, parts[1:])
 	}
 	if typ := d.triggerContext(parts); typ != "" {
 		return path(typ, parts[2:])
@@ -209,7 +220,7 @@ func (d *declaredTypes) declaredName(name string) string {
 				}
 			}
 		}
-		if field, in, ok := vm.lookupStaticField(owner, member); ok {
+		if field, in, ok := vm.staticFieldDeclaration(owner, member, false); ok {
 			if rest == "" {
 				return vm.resolveTypeNameInClass(in, field.Type)
 			}
@@ -297,6 +308,11 @@ func (d *declaredTypes) declaredResult(e *ir.Expr) string {
 			return d.resolved(rest)
 		case "__assign":
 			return d.declaredName(rest)
+		case "__assignField":
+			if e.Left == nil {
+				return ""
+			}
+			return d.declaredPath(d.of(e.Left), []string{rest})
 		case "__prefix", "__postfix":
 			if e.Left != nil {
 				return d.of(e.Left)
@@ -319,6 +335,10 @@ func (d *declaredTypes) declaredResult(e *ir.Expr) string {
 			return d.declaredResult(&call)
 		}
 		return ""
+	}
+	if e.Operator == "[]=" && e.Left != nil {
+		element, _ := collectionElementType(d.of(e.Left))
+		return element
 	}
 	switch e.Callee {
 	case "__ternary", "__coalesce":
@@ -375,6 +395,7 @@ func (d *declaredTypes) callOf(e *ir.Expr) overloadCall {
 			return overloadCall{Kind: overload.Instance, Type: typ, Name: member}
 		}
 		receiver = exprReceiverName(*e.Left)
+		callee = receiver + "." + member
 	case strings.Contains(callee, "."):
 		dot := strings.LastIndexByte(callee, '.')
 		receiver, member = callee[:dot], callee[dot+1:]
@@ -389,6 +410,13 @@ func (d *declaredTypes) callOf(e *ir.Expr) overloadCall {
 		}
 	default:
 		return overloadCall{Kind: overload.Plain, Type: d.class, Name: member, InStatic: d.static}
+	}
+	// Use the same qualifier as dispatch before looking up the return type.
+	// NATIVE field_and_method_owners/org.tsv:2-5,10-13 callType and calls
+	if owner, method, ok := d.vm.splitClassMember(callee); ok && strings.EqualFold(method, member) {
+		receiver = owner
+	} else {
+		receiver = d.resolved(receiver)
 	}
 	return overloadCall{Kind: overload.Static, Type: receiver, Name: member}
 }
@@ -452,10 +480,10 @@ func (d *declaredTypes) declaredMember(receiver, member string, args []string) s
 }
 
 func (d *declaredTypes) declaredStatic(class, member string, args []string) string {
-	if typ := d.declaredCall(overloadCall{Kind: overload.Static, Type: d.resolved(class), Name: member, Args: args}); typ != "" {
+	if typ := d.declaredCall(overloadCall{Kind: overload.Static, Type: class, Name: member, Args: args}); typ != "" {
 		return typ
 	}
-	if enum, ok := d.vm.lookupClass(d.resolved(class)); ok && len(enum.EnumValues) != 0 {
+	if enum, ok := d.vm.lookupClass(class); ok && len(enum.EnumValues) != 0 {
 		switch strings.ToLower(member) {
 		case "values":
 			return "List<" + runtimeClassName(enum) + ">"

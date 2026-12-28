@@ -67,7 +67,9 @@ func (vm *VM) projectReportTypeMetadata(report storage.ProjectReportMetadata) (V
 		if !ok {
 			continue
 		}
-		definition := actual.Definition.Clone()
+		// Every object of a project carries the mark of its declared
+		// packages, which says nothing about the catalog.
+		definition := actual.Definition.WithoutDeclaredPrefixes().Clone()
 		for field := range definition.Fields {
 			if strings.HasSuffix(strings.ToLower(field), "__c") {
 				delete(definition.Fields, field)

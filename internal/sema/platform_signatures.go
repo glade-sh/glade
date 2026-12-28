@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/typesys"
 )
@@ -217,6 +218,9 @@ func checkSemaCollectionCall(typ typesys.TypeSymbol, member typesys.MemberSymbol
 	if strings.EqualFold(method, "addAll") && len(args) == 1 && len(argTypes) == 1 && strings.EqualFold(argTypes[0], "Object") && strings.Contains(args[0].text, ".") {
 		return nil, true
 	}
+	if newRefusals(typ) {
+		sig.params = collectionCallParameters(sig.params, method, argTypes)
+	}
 	if semaArgsMatchAny(sig.params, argTypes, model) || semaCollatorSortCallAvailable(typ, receiverType, method, argTypes, model) {
 		return nil, true
 	}
@@ -226,13 +230,35 @@ func checkSemaCollectionCall(typ typesys.TypeSymbol, member typesys.MemberSymbol
 	return []diagnostic.Diagnostic{collectionCallDiagnostic(typ, member, method, len(args), start, end, source)}, true
 }
 
+// A Set argument selects the Set overload of addAll. Treating it as
+// Iterable would bypass the invariant member type.
+// NATIVE internal/apextest/testdata/conformance/collection_conversions/org.tsv addAllList, addAllSet anonymous 50,62,67,68
+// NATIVE internal/apextest/testdata/conformance/widened_collection_copies/org.tsv WccMoreTest.addAllSet istest 50,62,67,68
+func collectionCallParameters(params [][]string, method string, args []string) [][]string {
+	if !strings.EqualFold(method, "addAll") || len(args) != 1 {
+		return params
+	}
+	base, types := semaGenericBaseAndArgs(args[0])
+	if !strings.EqualFold(base, "Set") || len(types) != 1 {
+		return params
+	}
+	for i, param := range params {
+		if len(param) == 1 {
+			if target, _ := semaGenericBaseAndArgs(param[0]); strings.EqualFold(target, "Set") {
+				return params[i : i+1]
+			}
+		}
+	}
+	return params
+}
+
 // Winter ’24 (API 59.0) documents the List.sort overload with Collator.
 // collator_uuid_versions/org.tsv:2 also records the earlier saved test route.
 func semaCollatorSortCallAvailable(typ typesys.TypeSymbol, receiverType, method string, argTypes []string, model *semaTypeMemberView) bool {
-	if len(argTypes) != 1 || !strings.EqualFold(method, "sort") || !typ.IsTest {
+	if len(argTypes) != 1 || !strings.EqualFold(method, "sort") {
 		return false
 	}
-	if typ.EffectiveAPIVersion != "59.0" && typ.EffectiveAPIVersion != "58.0" {
+	if apexversion.Before(typ.EffectiveAPIVersion, 58) {
 		return false
 	}
 	comparator := argTypes[0]

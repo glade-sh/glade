@@ -1,0 +1,69 @@
+id	api	route	compiled	outcome
+AnonField	50.0	anonymous	false	Static field cannot be referenced from a non static context: title from the type ChoiceBox
+AnonField	62.0	anonymous	false	Static field cannot be referenced from a non static context: title from the type ChoiceBox
+AnonField	67.0	anonymous	false	Static field cannot be referenced from a non static context: title from the type ChoiceBox
+AnonField	68.0	anonymous	false	Static field cannot be referenced from a non static context: title from the type ChoiceBox
+AnonHalf	50.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonHalf	62.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonHalf	67.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonHalf	68.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonInstance	50.0	anonymous	true	ok
+AnonInstance	62.0	anonymous	true	ok
+AnonInstance	67.0	anonymous	true	ok
+AnonInstance	68.0	anonymous	true	ok
+AnonMethod	50.0	anonymous	false	Static method cannot be referenced from a non static context: String ChoiceBox.value()
+AnonMethod	62.0	anonymous	false	Static method cannot be referenced from a non static context: String ChoiceBox.value()
+AnonMethod	67.0	anonymous	false	Static method cannot be referenced from a non static context: String ChoiceBox.value()
+AnonMethod	68.0	anonymous	false	Static method cannot be referenced from a non static context: String ChoiceBox.value()
+AnonOpen	50.0	anonymous	true	ok
+AnonOpen	62.0	anonymous	true	ok
+AnonOpen	67.0	anonymous	true	ok
+AnonOpen	68.0	anonymous	true	ok
+AnonPick	50.0	anonymous	true	ok
+AnonPick	62.0	anonymous	true	ok
+AnonPick	67.0	anonymous	true	ok
+AnonPick	68.0	anonymous	true	ok
+AnonPre	50.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonPre	62.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonPre	67.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonPre	68.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonRead	50.0	anonymous	true	ok
+AnonRead	62.0	anonymous	true	ok
+AnonRead	67.0	anonymous	true	ok
+AnonRead	68.0	anonymous	true	ok
+AnonStatic	50.0	anonymous	true	ok
+AnonStatic	62.0	anonymous	true	ok
+AnonStatic	67.0	anonymous	true	ok
+AnonStatic	68.0	anonymous	true	ok
+AnonWrite	50.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonWrite	62.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonWrite	67.0	anonymous	false	Variable is not visible: ChoiceBox.half
+AnonWrite	68.0	anonymous	false	Variable is not visible: ChoiceBox.half
+BindCall	50.0	saved	false	BindCall: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+BindCall	62.0	saved	false	BindCall: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+BindCall	67.0	saved	false	BindCall: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+BindCall	68.0	saved	false	BindCall: Static method cannot be referenced from a non static context: String ChoiceBox.value()
+BindIndex	50.0	saved	false	BindIndex: List index must be of type Integer: NULL
+BindIndex	62.0	saved	false	BindIndex: List index must be of type Integer: NULL
+BindIndex	67.0	saved	false	BindIndex: List index must be of type Integer: NULL
+BindIndex	68.0	saved	false	BindIndex: List index must be of type Integer: NULL
+BindItem	50.0	saved	false	BindItem: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+BindItem	62.0	saved	false	BindItem: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+BindItem	67.0	saved	false	BindItem: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+BindItem	68.0	saved	false	BindItem: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+BindOK	50.0	saved	true	class deployed
+BindOK	62.0	saved	true	class deployed
+BindOK	67.0	saved	true	class deployed
+BindOK	68.0	saved	true	class deployed
+BindParen	50.0	saved	false	BindParen: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+BindParen	62.0	saved	false	BindParen: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+BindParen	67.0	saved	false	BindParen: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+BindParen	68.0	saved	false	BindParen: Static field cannot be referenced from a non static context: title from the type ChoiceBox
+BindStatic	50.0	saved	true	class deployed
+BindStatic	62.0	saved	true	class deployed
+BindStatic	67.0	saved	true	class deployed
+BindStatic	68.0	saved	true	class deployed
+BindTyped	50.0	saved	true	class deployed
+BindTyped	62.0	saved	true	class deployed
+BindTyped	67.0	saved	true	class deployed
+BindTyped	68.0	saved	true	class deployed

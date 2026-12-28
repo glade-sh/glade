@@ -1,0 +1,13 @@
+Salesforce native run, 2026-12-26.
+
+Developer scratch orgs on two Dev Hubs, deleted after the run. The scripts
+were deployed as DataWeaveResource at API 50.0, 62.0, 67.0 and 68.0 and run
+from anonymous Apex of the same version. Each script reports through
+System.assert, so every row has success=False and carries the script's output.
+
+url.dwl and crypto.dwl are the deployed scripts. org.tsv is the run of the
+second org. The first org ran the same scripts without the sur, mal, lz,
+types and more entries, and gave the same values for every other entry.
+The sources of all four versions were identical.
+
+An entry ["err","x"] means dw::Runtime::try reported a failure.

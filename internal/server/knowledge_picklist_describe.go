@@ -1,6 +1,7 @@
 package server
 
 import (
+	"maps"
 	"slices"
 	"strings"
 
@@ -120,4 +121,70 @@ func applyNameTypeKnowledgeRESTPicklist(payload map[string]any, def storage.Obje
 		field["picklistValues"] = kept
 		return
 	}
+}
+
+// knowledgeRESTDefinition fills in the missing facets on the article stubs.
+// Keep this projection local to REST. The stored fields also serve Apex.
+// NATIVE describe_rest_knowledge/org.tsv, choices.tsv and generation.tsv.
+func knowledgeRESTDefinition(def storage.ObjectDefinition, version string) storage.ObjectDefinition {
+	name := strings.ToLower(def.APIName)
+	versioned := name == "knowledgearticleversion" || strings.HasSuffix(name, "__kav")
+	if def.CompleteFieldSnapshot || (!versioned && name != "knowledgearticle" && !strings.HasSuffix(name, "__ka")) {
+		return def
+	}
+	def.Fields = maps.Clone(def.Fields)
+	for key, field := range def.Fields {
+		if field.PicklistValuesConfigured || len(field.PicklistValues) != 0 || storage.StandardFieldPolicyPreservesConfiguredField(def, key) {
+			continue
+		}
+		if field.Type == storage.FieldID && key == "Id" && (field.Label == "" || field.Label == "Record ID") {
+			field.Label = "Knowledge Article ID"
+			if versioned {
+				field.Label = "Knowledge Article Version ID"
+			}
+			def.Fields[key] = field
+			continue
+		}
+		if field.Type != storage.FieldString || field.Length > 0 {
+			continue
+		}
+		switch key {
+		case "ArticleNumber":
+			field.Length = 30
+		case "MigratedToFromArticle", "MigratedToFromArticleVersion":
+			field.Length = 15
+		case "LargeLanguageModel":
+			field.Length = 100
+		case "Summary", "AssignmentNote":
+			field.DisplayType, field.Length = "TEXTAREA", 1000
+		case "PublishStatus":
+			field.Type, field.DisplayType, field.Length = storage.FieldPicklist, "PICKLIST", 40
+			field.PicklistValues = []storage.PicklistValue{
+				{Value: "Draft", Label: "Draft", Active: true, Default: true},
+				{Value: "Online", Label: "Published", Active: true},
+				{Value: "Archived", Label: "Archived", Active: true},
+			}
+		case "Language", "ArticleMasterLanguage":
+			field.Type, field.DisplayType, field.Length = storage.FieldPicklist, "PICKLIST", 40
+			field.PicklistValues = []storage.PicklistValue{{Value: "en_US", Label: "English", Active: true}}
+		default:
+			continue
+		}
+		def.Fields[key] = field
+	}
+	const source = "KnowledgeGenerationSrc"
+	if _, exists := def.Fields[source]; versioned && !exists && canonicalRESTMajor(version) >= 66 {
+		writable := false
+		def.Fields[source] = storage.Field{
+			APIName: source, Label: "Knowledge Generation Source", Type: storage.FieldPicklist, DisplayType: "PICKLIST", Length: 40,
+			Createable: &writable, Updateable: &writable, RestrictedPicklist: true,
+			InlineHelpText: "The source feature used to generate this knowledge article",
+			PicklistValues: []storage.PicklistValue{
+				{Value: "SELF_LEARNING_KNOWLEDGE", Label: "Self Learning Knowledge", Active: true},
+				{Value: "EINSTEIN_KNOWLEDGE_CREATION", Label: "Einstein Knowledge Creation", Active: true},
+				{Value: "AI_TRANSLATION", Label: "AI Translation", Active: true},
+			},
+		}
+	}
+	return def
 }

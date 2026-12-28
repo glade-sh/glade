@@ -29,11 +29,12 @@ import (
 
 // variableOverType reports a path, or a call of method behind it, that means a
 // member of a type hidden by a variable. from is the source offset of the path.
-// It answers only for a first name that is a variable and a type. Members that
+// When no type is hidden, only a resolved static member of a source class
+// is at issue. Other errors stay with the ordinary member checks.
+// It also checks static access through other variables. Members that
 // the model does not know for certain are left to the other checks.
 func (a *Analyzer) variableOverType(typ typesys.TypeSymbol, member typesys.MemberSymbol, path, method string, args []ir.Expr, scope irSemaScope, from int, source string, model *semaTypeMemberView) (diagnostic.Diagnostic, bool) {
-	// Execute anonymous and trigger bodies have no native rows.
-	if model == nil || scope.anonymous || typ.Kind == apexast.DeclarationTrigger || member.Kind == apexast.DeclarationTrigger || path == "" || strings.ContainsAny(path, "()[]<>?:'\"") {
+	if model == nil || path == "" || strings.ContainsAny(path, "()[]<>?:'\"") {
 		return diagnostic.Diagnostic{}, false
 	}
 	parts := strings.Split(path, ".")
@@ -66,13 +67,18 @@ func (a *Analyzer) variableOverType(typ typesys.TypeSymbol, member typesys.Membe
 		return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: code, Message: message, NativeMessage: message, File: typ.File,
 			Range: semaRange(source, end-len(name), end), HasNativeTokenRange: true}, true
 	}
-	receiver, at := a.variableNamedAsType(typ, member, parts[0], method != "", scope, model), 1
+	receiver, at := a.pathVariableType(typ, member, parts[0], method != "", scope, model), 1
+	staticOnly := scope.anonymous || typ.Kind == apexast.DeclarationTrigger || member.Kind == apexast.DeclarationTrigger || receiver != "" && !a.simpleTypeName(typ, parts[0], model)
 	if receiver == "" {
-		field, behind, qualified := a.staticVariableNamedAsNestedType(typ, parts, scope, model)
+		field, behind, hidesType, qualified := a.staticVariableInPath(typ, parts, scope, model)
 		if !qualified {
 			return diagnostic.Diagnostic{}, false
 		}
+		staticOnly = staticOnly || !hidesType
 		if fieldOutOfReach(typ, member, field, model) {
+			if staticOnly {
+				return diagnostic.Diagnostic{}, false
+			}
 			first, found := place()
 			if !found {
 				return diagnostic.Diagnostic{}, false
@@ -81,23 +87,46 @@ func (a *Analyzer) variableOverType(typ typesys.TypeSymbol, member typesys.Membe
 		}
 		receiver, at = resolveNestedTypeReference(model, field.owner, field.member.Type), behind
 	}
+	if staticOnly && (!sourceClassReceiver(receiver, model) ||
+		a.semaMayReadSObject(ir.Expr{Kind: ir.ExprVariable, Name: path}, scope, model, typ.Name)) {
+		return diagnostic.Diagnostic{}, false
+	}
 	for ; at < len(parts); at++ {
+		if staticOnly && !sourceClassReceiver(receiver, model) {
+			return diagnostic.Diagnostic{}, false
+		}
 		next, owner, known := a.memberBehindValue(typ, member, receiver, parts[0], parts[at], model)
 		switch {
 		case !known:
 			return diagnostic.Diagnostic{}, false
 		case owner != "":
-			return report("GLADESEMA027", "Static field cannot be referenced from a non static context: "+next+" from the type "+owner, at, parts[at])
+			// The rows below API 50 hold a method through a value, no field.
+			if staticOnly && !newRefusals(typ) {
+				return diagnostic.Diagnostic{}, false
+			}
+			return report("GLADESEMA027", staticFieldThroughValue+next+" from the type "+owner, at, parts[at])
 		case next == "":
+			if staticOnly {
+				return diagnostic.Diagnostic{}, false
+			}
 			name := parts[at]
 			if strings.EqualFold(name, "SObjectType") {
 				name = "SObjectType" // In any letter case (sobject_token_span/org.tsv:3).
 			}
 			return report("GLADESEMA021", "Variable does not exist: "+name, at, parts[at])
 		}
+		if staticOnly && !sourceClassReceiver(next, model) {
+			return diagnostic.Diagnostic{}, false
+		}
 		receiver = next
 	}
 	if method == "" {
+		return diagnostic.Diagnostic{}, false
+	}
+	if staticOnly {
+		if message := a.staticCallThroughValue(typ, member, receiver, method, args, scope, model); message != "" {
+			return report("GLADESEMA027", message, len(parts), method)
+		}
 		return diagnostic.Diagnostic{}, false
 	}
 	hiddenType := ""
@@ -117,31 +146,48 @@ func (a *Analyzer) variableOverType(typ typesys.TypeSymbol, member typesys.Membe
 }
 
 // memberBehindVariableReported tells whether diagnostics hold an error inside a
-// call at start whose first name is a variable and a type. That error is the
-// only one: the call does not mean the type.
+// call through a variable. A rejected static call must not also report
+// that none of its instance overloads match.
 //
 // NATIVE EsVFnVarMissing EsVFnVarNoMember EsVSaleVarNoMember internal/apextest/testdata/conformance/dependent_columns/variables.tsv saved 50.0, 62.0, 67.0, 68.0
 func (a *Analyzer) memberBehindVariableReported(typ typesys.TypeSymbol, callee string, start int, source string, scope map[string]string, model *semaTypeMemberView, diagnostics []diagnostic.Diagnostic) bool {
 	root, _, path := strings.Cut(callee, ".")
-	if root = strings.TrimSpace(root); !path || len(diagnostics) == 0 || scope[normalizeName(root)] == "" || !a.simpleTypeName(typ, root, model) {
+	if root = strings.TrimSpace(root); !path || len(diagnostics) == 0 || scope[normalizeName(root)] == "" {
 		return false
 	}
+	hidesType := a.simpleTypeName(typ, root, model)
 	span := semaRange(source, start, start+len(callee))
 	return span != nil && slices.ContainsFunc(diagnostics, func(d diagnostic.Diagnostic) bool {
+		if !hidesType && !(d.Code == "GLADESEMA027" && strings.HasPrefix(d.NativeMessage, staticMethodThroughValue)) {
+			return false
+		}
 		return d.Severity == diagnostic.Error && d.HasNativeTokenRange && d.Range != nil && d.Range.Start.Offset >= span.Start.Offset && d.Range.End.Offset <= span.End.Offset
 	})
 }
 
-// variableNamedAsType returns the type of the variable that name means here, or
-// "" when name is no variable, when it is not the name of a type, or when the
+func sourceClassReceiver(name string, model *semaTypeMemberView) bool {
+	owner, known := model.lookupName(name)
+	return known && owner.kind == apexast.DeclarationClass && !owner.platform && !owner.sobject && !owner.dependency && !isSemaSObjectLike(name, model)
+}
+
+// pathVariableType returns the type of the variable that name means here, or
+// "" when name is no variable, or when the
 // type of the variable is not known. called tells that a method call follows
 // the path.
-func (a *Analyzer) variableNamedAsType(typ typesys.TypeSymbol, member typesys.MemberSymbol, name string, called bool, scope irSemaScope, model *semaTypeMemberView) string {
-	binding, bound := scope.binding(name)
-	if !bound || binding.typ == "" || binding.hidden != "" || strings.EqualFold(name, "this") || strings.EqualFold(name, "super") {
-		return ""
+func (a *Analyzer) pathVariableType(typ typesys.TypeSymbol, member typesys.MemberSymbol, name string, called bool, scope irSemaScope, model *semaTypeMemberView) string {
+	// NATIVE explicit_static_receiver/org.tsv:2-37. Both spellings
+	// select an instance, starting at a different point in the hierarchy.
+	if !hasModifier(member.Modifiers, "static") {
+		if strings.EqualFold(name, "this") {
+			return typ.Name
+		}
+		if strings.EqualFold(name, "super") {
+			owner, _ := model.lookupName(typ.Name)
+			return owner.superClass
+		}
 	}
-	if !a.simpleTypeName(typ, name, model) {
+	binding, bound := scope.binding(name)
+	if !bound || binding.typ == "" || binding.hidden != "" {
 		return ""
 	}
 	if scope.hasNonFieldBinding(name) {
@@ -198,29 +244,26 @@ func reversed(names []string) []string {
 	return names
 }
 
-// staticVariableNamedAsNestedType follows a path that starts with a type to a
-// static variable with the name of a type nested beside it. behind is the index
-// of the part after the variable.
-func (a *Analyzer) staticVariableNamedAsNestedType(typ typesys.TypeSymbol, parts []string, scope irSemaScope, model *semaTypeMemberView) (field resolvedMember, behind int, ok bool) {
+// The first static variable in a type-qualified path supplies a value for
+// the rest of the path, even if a nested type has the same name.
+func (a *Analyzer) staticVariableInPath(typ typesys.TypeSymbol, parts []string, scope irSemaScope, model *semaTypeMemberView) (field resolvedMember, behind int, hidesType, ok bool) {
 	if scope.rootBound(parts[0]) {
-		return resolvedMember{}, 0, false
+		return resolvedMember{}, 0, false, false
 	}
 	for i := 1; i < len(parts); i++ {
 		owner, types := a.projectTypePath(typ, parts[:i], false, model)
 		if types != i {
-			return resolvedMember{}, 0, false
+			return resolvedMember{}, 0, false, false
 		}
 		declared, found := owner.fields[normalizeName(parts[i])]
 		if !found || !hasModifier(declared.Modifiers, "static") || owner.kind == apexast.DeclarationEnum {
 			continue
 		}
 		nested, found := model.lookupName(owner.name + "." + parts[i])
-		if !found || !strings.EqualFold(nested.name, owner.name+"."+parts[i]) {
-			return resolvedMember{}, 0, false
-		}
-		return resolvedMember{owner: owner.name, member: declared}, i + 1, true
+		hidesType = found && strings.EqualFold(nested.name, owner.name+"."+parts[i])
+		return resolvedMember{owner: owner.name, member: declared}, i + 1, hidesType, true
 	}
-	return resolvedMember{}, 0, false
+	return resolvedMember{}, 0, false, false
 }
 
 // memberBehindValue follows one name behind a value of receiver. A static
@@ -285,12 +328,98 @@ func (a *Analyzer) memberBehindValue(typ typesys.TypeSymbol, member typesys.Memb
 	return "", "", false
 }
 
+const staticMethodThroughValue = "Static method cannot be referenced from a non static context: "
+const staticFieldThroughValue = "Static field cannot be referenced from a non static context: "
+
+func (a *Analyzer) staticCallThroughValue(typ typesys.TypeSymbol, member typesys.MemberSymbol, receiver, method string, args []ir.Expr, scope irSemaScope, model *semaTypeMemberView) string {
+	candidates := resolveMemberMethods(model, receiver, method)
+	if !slices.ContainsFunc(candidates, func(c resolvedMember) bool { return hasModifier(c.member.Modifiers, "static") }) {
+		return ""
+	}
+	types := irCallArgTypes(a, args, scope, model, typ.Name)
+	if semaArgTypesContainUnknown(types) {
+		return ""
+	}
+	target, match, ambiguous := bestMethodBehindValue(candidates, types, args, model)
+	if !match || ambiguous || !hasModifier(target.member.Modifiers, "static") || !sourceClassReceiver(target.owner, model) {
+		return ""
+	}
+	if _, blocked := checkSemaMemberAccess(typ, member, method, target, 0, 0, "", model); blocked {
+		return ""
+	}
+	return staticMethodThroughValue + nativeLifecycleSignature(namespacedTypeText(model, target.owner), target.member)
+}
+
+// A member after a cast, subscript, call or parenthesized expression has
+// the same receiver rules as a member in a dotted name.
+// NATIVE testdata/member_expressions/org.tsv:2-21,182-229,266-269
+func (a *Analyzer) staticMemberOnExpression(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) (diagnostic.Diagnostic, bool) {
+	if expr.Left == nil || expr.Operator != "" {
+		return diagnostic.Diagnostic{}, false
+	}
+	prefix, name, special := strings.Cut(expr.Callee, ":")
+	field := prefix == "__field" || prefix == "__safe_field" || prefix == "__assignField"
+	if !special {
+		name = expr.Callee
+	} else if !field && prefix != "__safe_call" {
+		return diagnostic.Diagnostic{}, false
+	}
+	receiver := resolveNestedTypeReference(model, typ.Name, a.inferIRExprType(*expr.Left, scope, model, typ.Name))
+	if !sourceClassReceiver(receiver, model) || semaIRExprLooksLikeTypeReceiver(*expr.Left, scope, model) || a.semaMayReadSObject(*expr.Left, scope, model, typ.Name) || a.semaReadsGuessedFieldType(*expr.Left, scope, model, typ.Name) {
+		return diagnostic.Diagnostic{}, false
+	}
+	at := bodyOffset + expr.Pos
+	var message string
+	if field {
+		declared, owner, _ := a.memberBehindValue(typ, member, receiver, "", name, model)
+		if owner == "" || !newRefusals(typ) {
+			return diagnostic.Diagnostic{}, false
+		}
+		at = bodyOffset + expr.FieldPos
+		message = staticFieldThroughValue + declared + " from the type " + owner
+	} else {
+		message = a.staticCallThroughValue(typ, member, receiver, name, expr.Args, scope, model)
+		if message == "" {
+			return diagnostic.Diagnostic{}, false
+		}
+	}
+	return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA027", Message: message, NativeMessage: message,
+		File: typ.File, Range: semaRange(source, at, at+len(name)), HasNativeTokenRange: true}, true
+}
+
+// Try all instance conversions before considering a static overload.
+// NATIVE PickValue, PickHidden, PickMiss testdata/member_expressions/org.tsv:122-153
+// NATIVE testdata/receiver_calls/org.tsv:2-61
+func bestMethodBehindValue(candidates []resolvedMember, types []string, args []ir.Expr, model *semaTypeMemberView) (resolvedMember, bool, bool) {
+	for _, mode := range []string{"instance", "class"} {
+		methods := filterResolvedMethodsByReceiverMode(candidates, mode)
+		if len(methods) == 0 {
+			continue
+		}
+		if target, match, ambiguous := bestResolvedMemberByArgTypes(methods, types, model); match || ambiguous {
+			return target, match, ambiguous
+		}
+		if !slices.ContainsFunc(args, func(arg ir.Expr) bool { return arg.Kind == ir.ExprSOQL }) {
+			continue
+		}
+		var applicable []resolvedMember
+		for _, candidate := range methods {
+			if memberApplicableWithIRSOQLSingletonArgs(candidate.member, types, args, model) {
+				applicable = append(applicable, candidate)
+			}
+		}
+		if len(applicable) != 0 {
+			return bestResolvedMemberBySpecificity(applicable, model)
+		}
+	}
+	return resolvedMember{}, false, false
+}
+
 // methodBehindValue returns the compiler's text for a call through a value of
 // receiver when the method is static or when the type does not have it, or "".
 // hiddenType is the type the name of the variable would mean without it.
 // mismatch tells that the type has the method, but not for these arguments.
 func (a *Analyzer) methodBehindValue(typ typesys.TypeSymbol, member typesys.MemberSymbol, receiver, hiddenType, method string, args []ir.Expr, scope irSemaScope, model *semaTypeMemberView) (message string, mismatch bool) {
-	const throughValue = "Static method cannot be referenced from a non static context: "
 	argTypes := irCallArgTypes(a, args, scope, model, typ.Name)
 	open := semaArgTypesContainUnknown(argTypes)
 	members, found := model.lookupName(receiver)
@@ -307,7 +436,7 @@ func (a *Analyzer) methodBehindValue(typ typesys.TypeSymbol, member typesys.Memb
 		if strings.EqualFold(method, "values") {
 			result = "List<" + shown + ">"
 		}
-		return throughValue + result + " " + shown + "." + method + "(" + strings.Join(sig.params[0], ", ") + ")", false
+		return staticMethodThroughValue + result + " " + shown + "." + method + "(" + strings.Join(sig.params[0], ", ") + ")", false
 	}
 	candidates := resolveMemberMethods(model, receiver, method)
 	if len(candidates) == 0 && project {
@@ -332,7 +461,7 @@ func (a *Analyzer) methodBehindValue(typ typesys.TypeSymbol, member typesys.Memb
 	static := func(candidate resolvedMember) bool { return hasModifier(candidate.member.Modifiers, "static") }
 	anyStatic := slices.ContainsFunc(candidates, static)
 	allStatic := !slices.ContainsFunc(candidates, func(candidate resolvedMember) bool { return !static(candidate) })
-	target, matched, ambiguous := bestResolvedMemberByArgTypes(candidates, argTypes, model)
+	target, matched, ambiguous := bestMethodBehindValue(candidates, argTypes, args, model)
 	switch {
 	case ambiguous:
 		return "", false
@@ -348,12 +477,12 @@ func (a *Analyzer) methodBehindValue(typ typesys.TypeSymbol, member typesys.Memb
 	}
 	if !project {
 		target.member.Type = savedReturnTypeText(model, target.member.Type)
-		return throughValue + nativeLifecycleSignature(shown, target.member), false
+		return staticMethodThroughValue + nativeLifecycleSignature(shown, target.member), false
 	}
 	if _, blocked := checkSemaMemberAccess(typ, member, method, target, 0, 0, "", model); blocked {
 		return "", false
 	}
-	return throughValue + nativeLifecycleSignature(namespacedTypeText(model, target.owner), target.member), false
+	return staticMethodThroughValue + nativeLifecycleSignature(namespacedTypeText(model, target.owner), target.member), false
 }
 
 // platformValueLacksMethod tells whether receiver is a platform value type
@@ -406,6 +535,9 @@ func (a *Analyzer) variableOverTypeInExpr(typ typesys.TypeSymbol, member typesys
 	case ir.ExprSOQL:
 		return a.variableOverTypeInQuery(typ, member, expr, scope, bodyOffset+int(expr.TokenPos), source, model)
 	case ir.ExprCall:
+		if d, rejected := a.staticMemberOnExpression(typ, member, expr, scope, bodyOffset, source, model); rejected {
+			return d, true
+		}
 		if receiver, method, qualified := splitSemaMethodPath(expr.Callee); qualified && expr.Left == nil && !strings.HasPrefix(expr.Callee, "new:") {
 			if d, rejected := a.variableOverType(typ, member, receiver, method, expr.Args, scope, from, source, model); rejected {
 				return d, true

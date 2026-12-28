@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"fmt"
 	"go/format"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -59,4 +62,32 @@ func writeStandardChildRelationshipsGenerated(t *testing.T, relationships []Stan
 		t.Fatal(err)
 	}
 	t.Logf("wrote %s with %d entries", standardChildRelationshipsGeneratedFile, len(relationships))
+}
+
+// A field with a name on even one parent still needs the named path.
+func TestUnnamedChildRelationshipsMatchCatalog(t *testing.T) {
+	named := make(map[string]bool)
+	for _, entry := range standardDescribeCatalogV2Index {
+		if !VisitStandardChildRelationships(entry.Name, func(child string, rel Relationship) {
+			key := strings.ToLower(child + "." + rel.Field)
+			named[key] = named[key] || rel.ChildRelationship != ""
+		}) {
+			t.Fatalf("missing parent %s", entry.Name)
+		}
+	}
+	var rows strings.Builder
+	for _, key := range slices.Sorted(maps.Keys(named)) {
+		if !named[key] {
+			rows.WriteString(key + "\n")
+		}
+	}
+	if os.Getenv("GLADE_UPDATE_CHILD_RELATIONSHIPS") == "1" {
+		if err := os.WriteFile("seeddata/unnamed_standard_children.txt", []byte(rows.String()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	if rows.String() != unnamedStandardChildren {
+		t.Fatal("unnamed child fields differ from catalog, regenerate with GLADE_UPDATE_CHILD_RELATIONSHIPS=1")
+	}
 }

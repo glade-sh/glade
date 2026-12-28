@@ -51,7 +51,7 @@ func (c querySemanticsChecker) missingInlineNamespacedField(object, path string,
 	if !storage.IsNamespacedCustomFieldName(field) {
 		return diagnostic.Diagnostic{}, false
 	}
-	if len(parts) > 1 && c.apiNamesMatch(parts[0], object) {
+	if len(parts) > 1 && c.apiNamesMatch(object, parts[0]) {
 		parts = parts[1:]
 	}
 	parentHops := len(parts) - 1

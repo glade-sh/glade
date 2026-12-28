@@ -50,7 +50,9 @@ type Query struct {
 
 	// selectFieldOffsets parallels Fields in the parsed SELECT list.
 	selectFieldOffsets []int
-	groupBySpans       [][2]int
+	// rollupTotalFirst carries ExecutionContext.RollupTotalFirst to grouping.
+	rollupTotalFirst bool
+	groupBySpans     [][2]int
 
 	// TimeZoneID is the user zone the query was parsed for; convertTimezone()
 	// in grouped date functions shifts into it.
@@ -329,6 +331,13 @@ func (query Query) ReferencesStandardField(matches func(string) bool) bool {
 // ReferencesFieldPath visits explicit field paths throughout a query. It passes
 // "*" for FIELDS(ALL) or FIELDS(STANDARD) and preserves parent qualifiers.
 func (query Query) ReferencesFieldPath(matches func(string) bool) bool {
+	return query.ReferencesFieldPathWithSubqueries(matches, func(inner Query) bool {
+		return inner.ReferencesFieldPath(matches)
+	})
+}
+
+// ReferencesFieldPathWithSubqueries visits semi-joins in their own object scope.
+func (query Query) ReferencesFieldPathWithSubqueries(matches func(string) bool, subquery func(Query) bool) bool {
 	for _, field := range query.Fields {
 		if queryFieldPathReference(field, matches) {
 			return true
@@ -373,10 +382,10 @@ func (query Query) ReferencesFieldPath(matches func(string) bool) bool {
 			}
 		}
 	}
-	return conditionReferencesFieldPath(query.Where, matches) || conditionReferencesFieldPath(query.Having, matches)
+	return conditionReferencesFieldPath(query.Where, matches, subquery) || conditionReferencesFieldPath(query.Having, matches, subquery)
 }
 
-func conditionReferencesFieldPath(condition *Condition, matches func(string) bool) bool {
+func conditionReferencesFieldPath(condition *Condition, matches func(string) bool, subquery func(Query) bool) bool {
 	if condition == nil {
 		return false
 	}
@@ -387,16 +396,16 @@ func conditionReferencesFieldPath(condition *Condition, matches func(string) boo
 		(queryFieldPathReference(formula.Left, matches) || queryFieldPathReference(formula.Right, matches)) {
 		return true
 	}
-	if condition.Subquery != nil && condition.Subquery.ReferencesFieldPath(matches) {
+	if condition.Subquery != nil && subquery(*condition.Subquery) {
 		return true
 	}
 	for i := range condition.And {
-		if conditionReferencesFieldPath(&condition.And[i], matches) {
+		if conditionReferencesFieldPath(&condition.And[i], matches, subquery) {
 			return true
 		}
 	}
 	for i := range condition.Or {
-		if conditionReferencesFieldPath(&condition.Or[i], matches) {
+		if conditionReferencesFieldPath(&condition.Or[i], matches, subquery) {
 			return true
 		}
 	}

@@ -48,7 +48,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		setLWCShellResourceMIMEPolicy(w, r)
 		setDevNoStore(w)
-		_, _ = w.Write([]byte(renderLWCShellDocument(s.Source.Project, *cfg, lwcshell.ShellPage{}, activeRoute, s.lwcShellSampleRecordID("Account"), s.lwcShellMetadata())))
+		_, _ = w.Write([]byte(renderLWCShellDocument(s.Source.Project, *cfg, lwcshell.ShellPage{}, activeRoute, s.readView(r).lwcShellSampleRecordID("Account"), s.lwcShellMetadata())))
 		return
 	}
 	if len(parts) < 2 || parts[0] != "preview" {
@@ -100,7 +100,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	setLWCShellResourceMIMEPolicy(w, r)
 	setDevNoStore(w)
-	_, _ = w.Write([]byte(renderLWCShellDocument(s.Source.Project, *cfg, shell, r.URL.RequestURI(), s.lwcShellSampleRecordID("Account"), s.lwcShellMetadata())))
+	_, _ = w.Write([]byte(renderLWCShellDocument(s.Source.Project, *cfg, shell, r.URL.RequestURI(), s.readView(r).lwcShellSampleRecordID("Account"), s.lwcShellMetadata())))
 }
 
 // writeLWCCompileError answers a preview whose modules did not compile. A
@@ -189,7 +189,7 @@ func (s *Server) resolveLWCShellRequest(r *http.Request, parts []string) (lwcshe
 		// supplied object name differs or the record is no longer present.
 		// Keep unknown and ambiguous IDs on the existing resolution path.
 		if s.Org != nil && storage.ValidateID(storage.ID(ctx.RecordID)) == nil {
-			if objectName := s.objectNameForRecordID(storage.ID(ctx.RecordID)); objectName != "" && !strings.EqualFold(ctx.ObjectAPIName, objectName) {
+			if objectName := s.readableRecordType(s.dataAccess(r), storage.ID(ctx.RecordID)); objectName != "" && !strings.EqualFold(ctx.ObjectAPIName, objectName) {
 				ctx.ObjectAPIName = objectName
 				redirect = "/lwc/preview/record/" + url.PathEscape(objectName) + "/" + url.PathEscape(ctx.RecordID)
 				if r.URL.RawQuery != "" {
@@ -1038,18 +1038,20 @@ func (s *Server) lwcShellSampleRecordID(objectName string) string {
 		resolved = name
 	}
 	object, ok := s.Org.Objects[resolved]
-	if !ok || len(object.Records) == 0 {
+	if !ok || len(object.Records) == 0 || s.access != nil && !s.access.Object(resolved, "isAccessible") {
 		return lwcShellDefaultSampleRecordID
 	}
-	ids := make([]string, 0, len(object.Records))
-	for id := range object.Records {
-		ids = append(ids, string(id))
+	var first string
+	for id, row := range object.Records {
+		if first != "" && string(id) >= first || s.access != nil && !s.access.Visible(resolved, row) {
+			continue
+		}
+		first = string(id)
 	}
-	sort.Strings(ids)
-	if ids[0] == "" {
+	if first == "" {
 		return lwcShellDefaultSampleRecordID
 	}
-	return ids[0]
+	return first
 }
 
 func lwcShellDiagnosticsHTML(diagnostics []lwcshell.Diagnostic) string {
