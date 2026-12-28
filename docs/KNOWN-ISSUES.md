@@ -128,8 +128,7 @@ unwritable, recovery waits until a worker can write again.
 
 Check any external effects before you submit a failed job again. Each delayed
 successor waits for its own delay. A Queueable chain stops after 100
-callbacks, also when a trigger starts it in a REST save, which answers after
-its jobs. Check `AsyncApexJob.ExtendedStatus` for the failure.
+callbacks. Check `AsyncApexJob.ExtendedStatus` for the failure.
 
 A delayed job keeps each map key and set member where you added it and does not call its `hashCode` when it starts, like an immediate job. It has not been measured whether Salesforce files keys with their own `hashCode` again at that point.
 
@@ -203,8 +202,23 @@ new access tokens. Your browser stays signed in.
 - A queueable that a Visualforce page submits can report a different exception
   for a denied insert at API 50.0, and keeps the describe and publish access of
   the page's future method, which differs from Salesforce.
-- For a user without administrator access, an upsert by external ID through
-  the local server does not run the project's triggers.
+- A save through the local server's data APIs does not run Apex, for any user,
+  as in 0.5.4. This covers REST records, collections, composite and tree
+  requests, Bulk 1.0 and 2.0, SOAP, the UI API, Lightning record saves and
+  Visualforce Remote Objects.
+  - Triggers do not run, also not those of a parent whose roll-up changes. A
+    trigger's `addError` does not stop the save, and the jobs, email and events
+    that a trigger would start do not start.
+  - Record-triggered flows run once for each record, one record after the other,
+    before and after the save. A flow does not see later records of the request.
+  - If a flow calls an Apex action, the save is refused with `requires Apex
+    action execution support`. A flow's asynchronous and scheduled paths do not
+    run.
+  - A platform event that the save or its flow publishes is stored, but its
+    triggers and flows do not run.
+
+  DML in Apex runs all of this, for example from anonymous Apex, a controller
+  or a test.
 - Include `Name` or `Alias` when importing `AutomatedProcess` users. If both
   are missing, REST queries show the two imported records under the platform
   names, but Glade cannot tell which of them runs event triggers.
@@ -410,7 +424,13 @@ project is the package itself, set `namespace` in `sfdx-project.json`.
 
 After a save of several records, a flow can use one DML statement for each record, as in 0.5.4, if its Create Records element comes with another element that reads or writes records, a fault path, a record variable, a subflow or a second flow that reads records. A save of more than about 150 records can then reach the DML limit in Glade. Glade does not support a Delete Records element in a flow that runs before a delete.
 
-A delete with partial success is made again without the refused records. If a flow before the delete creates records, a trigger on those records runs once for each group of neighboring records that can be deleted, and once for each refused record. With about 50 or more refused records spread over one delete and a query in that trigger, the delete can reach the limit of 100 queries. Delete fewer records at a time.
+A delete with partial success is made again without the refused records. If a flow before the delete creates records, a trigger on those records runs once for each group of neighboring records that can be deleted, and once for each refused record. With about 50 or more refused records spread over one delete and a query in that trigger, the delete can reach the limit of 100 queries. It is also slower than in 0.5.4: 5 to 8 seconds instead of 0.2 for 2,000 records of which every third is refused. Delete fewer records at a time.
+
+In a save with partial success, if records that a flow creates are refused for three or more rows, Glade can refuse the other rows too, with "Too many retries of batch save".
+
+If a flow and its subflow each have a Create Records element with the same name, the subflow can lose the ID of its new record. A later element that uses the ID then writes an empty lookup, without an error. Give the elements different names.
+
+A request that saves several line items through the local server with `allOrNone` false can set the `Amount` of an Opportunity to 0. This needs a workflow that writes `TotalPrice`, a flow that refuses the line after that, another line that is saved, and an Opportunity without products whose `Amount` was typed in. The answer does not mention the lost amount. Send these lines with `allOrNone` true, or one by one.
 
 ## Flow queries
 

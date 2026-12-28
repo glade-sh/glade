@@ -126,7 +126,15 @@ func unknownRelationshipResult() dml.Result {
 	return dml.Result{StatusCode: failure.StatusCode, Error: failure.Message, Errors: []dml.Error{*failure}}
 }
 
-// requestDML runs the deployed triggers on a data request's writes.
+// savesRunApex lets a save through the server's data APIs run Apex: the
+// triggers of the project, and what a record flow calls. It is off in 0.5.5, so
+// each save takes the engine's route, as in 0.5.4. The way through the VM, in
+// triggered and saveCollection, is for 0.5.6: it still has to give every value
+// back in the form that the request sent.
+const savesRunApex = false
+
+// requestDML runs the deployed triggers on a data request's writes, once
+// savesRunApex allows it.
 type requestDML struct {
 	dml.RequestEngine
 	server  *Server
@@ -173,11 +181,11 @@ func (e *requestDML) UpsertWithExternalID(rows []storage.Record, field string) [
 
 // triggered saves through the VM when the project has triggers for these rows.
 // A restricted caller's rows are checked first, and only the allowed ones run.
-// An upsert picks its operation per row inside the engine, so a restricted
-// caller's upsert stays on the checking engine.
+// An upsert stays on the engine, which picks the operation of each row after
+// it saved the one before. The VM would match all keys first and in raw form.
 func (e *requestDML) triggered(op string, rows []storage.Record, field string) ([]dml.Result, bool) {
 	s := e.server
-	if s == nil || s.runtime == nil || len(s.runtime.Triggers) == 0 || len(rows) == 0 || e.Check != nil && op == "upsert" {
+	if !savesRunApex || s == nil || s.runtime == nil || len(s.runtime.Triggers) == 0 || len(rows) == 0 || op == "upsert" {
 		return nil, false
 	}
 	allowed := rows

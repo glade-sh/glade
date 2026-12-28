@@ -117,6 +117,7 @@ func TestMetadataDeployEventSubscriber(t *testing.T) {
 
 // NATIVE metadata_deploy_levels/org.tsv:29, followed by a local REST write.
 func TestMetadataDeployTriggerOnRESTInsert(t *testing.T) {
+	needsApexInSaves(t)
 	root := deployProject(t, map[string]string{"classes/Anchor.cls": "public class Anchor {}"})
 	org := testOrg()
 	s := deployServer(t, root, &org, nil)

@@ -14,6 +14,7 @@ import (
 
 // Visualforce Remote Objects save as the data API does: with the triggers.
 func TestRemoteObjectSavesRunTriggers(t *testing.T) {
+	needsApexInSaves(t)
 	host := newAsyncDrainHostWithFiles(t, "62.0", joinSources(
 		apexSource("GuardAccount", "trigger", `trigger GuardAccount on Account (before insert, before update, before delete) {
 			for (Account a : Trigger.isDelete ? Trigger.old : Trigger.new) {

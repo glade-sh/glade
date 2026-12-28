@@ -1,0 +1,326 @@
+record insert: 201 {"errors":[],"id":"a01100000000001","success":true}
+  stored Amount__c=integer:{"kind":"integer","integer":7} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+record update: 204
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.5"} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+record delete: 204
+  items=false marks=["one" "two" "two"] sum={"kind":"decimal","decimal":"0.00"}
+collection insert: 200 [{"errors":[],"id":"a01100000000001","success":true}]
+  stored Amount__c=integer:{"kind":"integer","integer":7} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+collection update: 200 [{"errors":[],"id":"a01100000000001","success":true}]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.5"} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+collection delete: 200 [{"errors":[],"id":"a01100000000001","success":true}]
+  items=false marks=["one" "two" "two"] sum={"kind":"decimal","decimal":"0.00"}
+composite insert: 200 {"compositeResponse":[{"body":{"errors":[],"id":"a01100000000001","success":true},"httpStatusCode":201,"referenceId":"r"}]}
+  stored Amount__c=integer:{"kind":"integer","integer":7} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+composite update: 200 {"compositeResponse":[{"body":null,"httpStatusCode":204,"referenceId":"r"}]}
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.5"} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+composite delete: 200 {"compositeResponse":[{"body":null,"httpStatusCode":204,"referenceId":"r"}]}
+  items=false marks=["one" "two" "two"] sum={"kind":"decimal","decimal":"0.00"}
+tree insert: 201 {"hasErrors":false,"results":[{"id":"a01100000000001","referenceId":"t"}]}
+  stored Amount__c=integer:{"kind":"integer","integer":7} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+bulk1 insert: true [true true ]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7"} At__c=datetime:{"kind":"datetime","string":"2026-12-28T10:11:12Z"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=date:{"kind":"date","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+bulk1 update: true [true false ]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.50"} At__c=datetime:{"kind":"datetime","string":"2026-12-28T10:11:12Z"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=date:{"kind":"date","string":"2026-12-28"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+bulk1 delete: true [true false ]
+  items=false marks=["one" "two" "two"] sum={"kind":"decimal","decimal":"0.00"}
+bulk2 insert: true [true true ]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7"} At__c=datetime:{"kind":"datetime","string":"2026-12-28T10:11:12Z"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=date:{"kind":"date","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+bulk2 update: true [true false ]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.50"} At__c=datetime:{"kind":"datetime","string":"2026-12-28T10:11:12Z"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=date:{"kind":"date","string":"2026-12-28"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+bulk2 delete: true [true false ]
+  items=false marks=["one" "two" "two"] sum={"kind":"decimal","decimal":"0.00"}
+ui insert: 201 {"apiName":"Item__c","childRelationships":[{"field":"Total__c","relationshipName":"Items__r"},{"field":"CreatedById","relationshipName":""},{"field":"LastModifiedById","relationshipName":""}],"fields":{"Amount__c":{"value":7},"At__c":{"value":"2026-12-28T10:11:12.000+0000"},"Box__c":{"value":true},"Day__c":{"value":"2026-12-28"},"IsDeleted":{"value":false},"Name":{"value":"one"},"Text__c":{"value":"K"},"Total__c":{"value":"ID"}},"id":"a01100000000001","lastModifiedById":"ID","lastModifiedDate":"now","recordTypeId":"ID","recordTypeInfo":null,"systemModstamp":"now"}
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7"} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+lightning insert: 200 {"data":{"apiName":"Item__c","childRelationships":[{"field":"Total__c","relationshipName":"Items__r"},{"field":"CreatedById","relationshipName":""},{"field":"LastModifiedById","relationshipName":""}],"fields":{"Amount__c":{"value":7},"At__c":{"value":"2026-12-28T10:11:12.000+0000"},"Box__c":{"value":true},"Day__c":{"value":"2026-12-28"},"IsDeleted":{"value":false},"Name":{"value":"one"},"Text__c":{"value":"K"},"Total__c":{"value":"ID"}},"id":"a01100000000001","lastModifiedById":"ID","lastModifiedDate":"now","recordTypeId":"ID","recordTypeInfo":null,"systemModstamp":"now"},"error":null}
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7"} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+lightning update: 200 {"data":{"apiName":"Item__c","childRelationships":[{"field":"Total__c","relationshipName":"Items__r"},{"field":"CreatedById","relationshipName":""},{"field":"LastModifiedById","relationshipName":""}],"fields":{"Amount__c":{"value":7.5},"At__c":{"value":"2026-12-28T10:11:12.000+0000"},"Box__c":{"value":true},"Day__c":{"value":"2026-12-28"},"IsDeleted":{"value":false},"Name":{"value":"two"},"Text__c":{"value":"K"},"Total__c":{"value":"ID"}},"id":"a01100000000001","lastModifiedById":"ID","lastModifiedDate":"now","recordTypeId":"ID","recordTypeInfo":null,"systemModstamp":"now"},"error":null}
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.5"} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+lightning delete: 200 {"data":{"apiName":"Item__c","deleted":true,"id":"a01100000000001"},"error":null}
+  items=false marks=["one" "two" "two"] sum={"kind":"decimal","decimal":"0.00"}
+remote insert: 200 {"success":true,"ids":["a01100000000001"]}
+  stored Amount__c=integer:{"kind":"integer","integer":7} Box__c=boolean:{"kind":"boolean"} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+remote update: 200 {"success":true,"ids":["a01100000000001"]}
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.50"} Box__c=boolean:{"kind":"boolean"} Day__c=string:{"kind":"string","string":"2026-12-28"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+remote delete: 200 {"success":true,"ids":["a01100000000001"]}
+  items=false marks=["one" "two" "two"] sum={"kind":"decimal","decimal":"0.00"}
+soap upsert new: 200 <?xml version="1.0" encoding="UTF-8"?> <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><upsertResponse xmlns="urn:partner.soap.sforce.com"><result><created>true</created><success>true</success><id>a01100000000001</id></result></upsertResponse></soapenv:Body></soapenv:Envelope>
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7"} Box__c=boolean:{"kind":"boolean"} Day__c=date:{"kind":"date","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"one"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+soap upsert old: 200 <?xml version="1.0" encoding="UTF-8"?> <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><upsertResponse xmlns="urn:partner.soap.sforce.com"><result><created>false</created><success>true</success><id>a01100000000001</id></result></upsertResponse></soapenv:Body></soapenv:Envelope>
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.50"} Box__c=boolean:{"kind":"boolean"} Day__c=date:{"kind":"date","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"two"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+record key upsert new: 201 {"created":true,"errors":[],"id":"a01100000000001","success":true}
+  stored Amount__c=integer:{"kind":"integer","integer":7} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+record key upsert old: 204
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.5"} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+collection key upsert new: 200 [{"created":true,"errors":[],"id":"a01100000000001","success":true}]
+  stored Amount__c=integer:{"kind":"integer","integer":7} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+collection key upsert old: 200 [{"created":false,"errors":[],"id":"a01100000000001","success":true}]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.5"} At__c=string:{"kind":"string","string":"2026-12-28T10:11:12.000+0000"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=string:{"kind":"string","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=string:{"kind":"string","string":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+bulk1 key upsert new: true [true true ]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7"} At__c=datetime:{"kind":"datetime","string":"2026-12-28T10:11:12Z"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=date:{"kind":"date","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+bulk1 key upsert old: true [true false ]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.50"} At__c=datetime:{"kind":"datetime","string":"2026-12-28T10:11:12Z"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=date:{"kind":"date","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+bulk2 key upsert new: true [true true ]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7"} At__c=datetime:{"kind":"datetime","string":"2026-12-28T10:11:12Z"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=date:{"kind":"date","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"one"} Text__c=string:{"kind":"string","string":"K"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one"] sum={"kind":"decimal","decimal":"7.00"}
+bulk2 key upsert old: true [true false ]
+  stored Amount__c=decimal:{"kind":"decimal","decimal":"7.50"} At__c=datetime:{"kind":"datetime","string":"2026-12-28T10:11:12Z"} Box__c=boolean:{"kind":"boolean","boolean":true} Day__c=date:{"kind":"date","string":"2026-12-28"} Key__c=string:{"kind":"string","string":"k"} Name=string:{"kind":"string","string":"two"} Text__c=string:{"kind":"string","string":"K"} Total__c=id:{"kind":"id","id":"ID"}
+  items=true marks=["one" "two"] sum={"kind":"decimal","decimal":"7.50"}
+plain all=false bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "bad/" "c/"] marks=["a" "bad" "c"] sum={"kind":"decimal","decimal":"6.00"}
+plain all=false bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "bad/" "c/"] marks=["a" "a" "bad" "bad" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+plain all=false bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=[] marks=["a" "a" "a" "bad" "bad" "bad" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+plain all=false bulk=true insert: true [true  ] [true  ] [true  ]
+  rows=["a/" "bad/" "c/"] marks=["a" "bad" "c"] sum={"kind":"decimal","decimal":"6.00"}
+plain all=false bulk=true update: true [true  ] [true  ] [true  ]
+  rows=["a/x" "bad/x" "c/x"] marks=["a" "a" "bad" "bad" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+plain all=false bulk=true delete: true [true  ] [true  ] [true  ]
+  rows=[] marks=["a" "a" "a" "bad" "bad" "bad" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+plain all=true bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "bad/" "c/"] marks=["a" "bad" "c"] sum={"kind":"decimal","decimal":"6.00"}
+plain all=true bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "bad/" "c/"] marks=["a" "a" "bad" "bad" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+plain all=true bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=[] marks=["a" "a" "a" "bad" "bad" "bad" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+wrong parent all=false bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "orphan/" "c/"] marks=["a" "c" "orphan"] sum={"kind":"decimal","decimal":"4.00"}
+wrong parent all=false bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "orphan/" "c/"] marks=["a" "a" "c" "c" "orphan" "orphan"] sum={"kind":"decimal","decimal":"4.00"}
+wrong parent all=false bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=[] marks=["a" "a" "a" "c" "c" "c" "orphan" "orphan" "orphan"] sum={"kind":"decimal","decimal":"0.00"}
+wrong parent all=false bulk=true insert: true [true  ] [true  ] [true  ]
+  rows=["a/" "orphan/" "c/"] marks=["a" "c" "orphan"] sum={"kind":"decimal","decimal":"4.00"}
+wrong parent all=false bulk=true update: true [true  ] [true  ] [true  ]
+  rows=["a/x" "orphan/x" "c/x"] marks=["a" "a" "c" "c" "orphan" "orphan"] sum={"kind":"decimal","decimal":"4.00"}
+wrong parent all=false bulk=true delete: true [true  ] [true  ] [true  ]
+  rows=[] marks=["a" "a" "a" "c" "c" "c" "orphan" "orphan" "orphan"] sum={"kind":"decimal","decimal":"0.00"}
+wrong parent all=true bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "orphan/" "c/"] marks=["a" "c" "orphan"] sum={"kind":"decimal","decimal":"4.00"}
+wrong parent all=true bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "orphan/" "c/"] marks=["a" "a" "c" "c" "orphan" "orphan"] sum={"kind":"decimal","decimal":"4.00"}
+wrong parent all=true bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=[] marks=["a" "a" "a" "c" "c" "c" "orphan" "orphan" "orphan"] sum={"kind":"decimal","decimal":"0.00"}
+refused before the save all=false bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[{"fields":null,"message":"a flow refused","statusCode":"FIELD_CUSTOM_VALIDATION_EXCEPTION"}],"success":false},{"errors":[],"id":"a01100000000002","success":true}]
+  rows=["a/" "c/"] marks=["a" "c"] sum={"kind":"decimal","decimal":"4.00"}
+refused before the save all=false bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true}]
+  rows=["a/" "bad/"] marks=["a" "a" "bad" "c"] sum={"kind":"decimal","decimal":"4.00"}
+refused before the save all=false bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true}]
+  rows=[] marks=["a" "a" "a" "bad" "bad" "c"] sum={"kind":"decimal","decimal":"0.00"}
+refused before the save all=false bulk=true insert: true [true  ] [false FIELD_CUSTOM_VALIDATION_EXCEPTION a flow refused] [true  ]
+  rows=["a/" "c/"] marks=["a" "c"] sum={"kind":"decimal","decimal":"4.00"}
+refused before the save all=false bulk=true update: true [true  ] [true  ]
+  rows=["a/x" "bad/x"] marks=["a" "a" "bad" "c"] sum={"kind":"decimal","decimal":"4.00"}
+refused before the save all=false bulk=true delete: true [true  ] [true  ]
+  rows=[] marks=["a" "a" "a" "bad" "bad" "c"] sum={"kind":"decimal","decimal":"0.00"}
+refused before the save all=true bulk=false insert: 200 [{"errors":[{"fields":[],"message":"Record rolled back because not all records were valid and the request was using AllOrNone header","statusCode":"ALL_OR_NONE_OPERATION_ROLLED_BACK"}],"success":false},{"errors":[{"fields":null,"message":"a flow refused","statusCode":"FIELD_CUSTOM_VALIDATION_EXCEPTION"}],"success":false},{"errors":[{"fields":[],"message":"Record rolled back because not all records were valid and the request was using AllOrNone header","statusCode":"ALL_OR_NONE_OPERATION_ROLLED_BACK"}],"success":false}]
+  rows=[] marks=[] sum={"kind":""}
+refused after the save all=false bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[{"fields":null,"message":"a flow refused","statusCode":"FIELD_CUSTOM_VALIDATION_EXCEPTION"}],"success":false},{"errors":[],"id":"a01100000000002","success":true}]
+  rows=["a/" "c/"] marks=["a" "c"] sum={"kind":"decimal","decimal":"4.00"}
+refused after the save all=false bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[{"fields":null,"message":"a flow refused","statusCode":"FIELD_CUSTOM_VALIDATION_EXCEPTION"}],"id":"a01100000000002","success":false}]
+  rows=["a/" "c/"] marks=["a" "a" "c"] sum={"kind":"decimal","decimal":"4.00"}
+refused after the save all=false bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true}]
+  rows=[] marks=["a" "a" "a" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+refused after the save all=false bulk=true insert: true [true  ] [false FIELD_CUSTOM_VALIDATION_EXCEPTION a flow refused] [true  ]
+  rows=["a/" "c/"] marks=["a" "c"] sum={"kind":"decimal","decimal":"4.00"}
+refused after the save all=false bulk=true update: true [true  ] [false FIELD_CUSTOM_VALIDATION_EXCEPTION a flow refused]
+  rows=["a/x" "c/"] marks=["a" "a" "c"] sum={"kind":"decimal","decimal":"4.00"}
+refused after the save all=false bulk=true delete: true [true  ] [true  ]
+  rows=[] marks=["a" "a" "a" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+refused after the save all=true bulk=false insert: 200 [{"errors":[{"fields":[],"message":"Record rolled back because not all records were valid and the request was using AllOrNone header","statusCode":"ALL_OR_NONE_OPERATION_ROLLED_BACK"}],"success":false},{"errors":[{"fields":null,"message":"a flow refused","statusCode":"FIELD_CUSTOM_VALIDATION_EXCEPTION"}],"success":false},{"errors":[{"fields":[],"message":"Record rolled back because not all records were valid and the request was using AllOrNone header","statusCode":"ALL_OR_NONE_OPERATION_ROLLED_BACK"}],"success":false}]
+  rows=[] marks=[] sum={"kind":""}
+refused before the delete all=false bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "bad/" "c/"] marks=["a" "bad" "c"] sum={"kind":"decimal","decimal":"6.00"}
+refused before the delete all=false bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "bad/" "c/"] marks=["a" "a" "bad" "bad" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+refused before the delete all=false bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[{"fields":null,"message":"a flow refused","statusCode":"FIELD_CUSTOM_VALIDATION_EXCEPTION"}],"id":"a01100000000002","success":false},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["bad/"] marks=["a" "a" "a" "bad" "bad" "c" "c" "c"] sum={"kind":"decimal","decimal":"2.00"}
+refused before the delete all=false bulk=true insert: true [true  ] [true  ] [true  ]
+  rows=["a/" "bad/" "c/"] marks=["a" "bad" "c"] sum={"kind":"decimal","decimal":"6.00"}
+refused before the delete all=false bulk=true update: true [true  ] [true  ] [true  ]
+  rows=["a/x" "bad/x" "c/x"] marks=["a" "a" "bad" "bad" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+refused before the delete all=false bulk=true delete: true [true  ] [false FIELD_CUSTOM_VALIDATION_EXCEPTION a flow refused] [true  ]
+  rows=["bad/x"] marks=["a" "a" "a" "bad" "bad" "c" "c" "c"] sum={"kind":"decimal","decimal":"2.00"}
+refused before the delete all=true bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "bad/" "c/"] marks=["a" "bad" "c"] sum={"kind":"decimal","decimal":"6.00"}
+refused before the delete all=true bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "bad/" "c/"] marks=["a" "a" "bad" "bad" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+refused before the delete all=true bulk=false delete: 200 [{"errors":[{"fields":[],"message":"Record rolled back because not all records were valid and the request was using AllOrNone header","statusCode":"ALL_OR_NONE_OPERATION_ROLLED_BACK"}],"id":"a01100000000001","success":false},{"errors":[{"fields":null,"message":"a flow refused","statusCode":"FIELD_CUSTOM_VALIDATION_EXCEPTION"}],"id":"a01100000000002","success":false},{"errors":[{"fields":[],"message":"Record rolled back because not all records were valid and the request was using AllOrNone header","statusCode":"ALL_OR_NONE_OPERATION_ROLLED_BACK"}],"id":"a01100000000003","success":false}]
+  rows=["a/" "bad/" "c/"] marks=["a" "a" "bad" "bad" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the first before the save all=false bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "b/a" "c/a"] marks=["a" "b" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the first before the save all=false bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "b/a" "c/a"] marks=["a" "a" "b" "b" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the first before the save all=false bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=[] marks=["a" "a" "a" "b" "b" "b" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+look for the first before the save all=false bulk=true insert: true [true  ] [true  ] [true  ]
+  rows=["a/" "b/a" "c/a"] marks=["a" "b" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the first before the save all=false bulk=true update: true [true  ] [true  ] [true  ]
+  rows=["a/x" "b/x" "c/x"] marks=["a" "a" "b" "b" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the first before the save all=false bulk=true delete: true [true  ] [true  ] [true  ]
+  rows=[] marks=["a" "a" "a" "b" "b" "b" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+look for the first before the save all=true bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "b/a" "c/a"] marks=["a" "b" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the first before the save all=true bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "b/a" "c/a"] marks=["a" "a" "b" "b" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the first before the save all=true bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=[] marks=["a" "a" "a" "b" "b" "b" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+look for the last after the save all=false bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "b/" "c/c"] marks=["a" "b" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the last after the save all=false bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/c" "b/c" "c/c"] marks=["a" "a" "b" "b" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the last after the save all=false bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=[] marks=["a" "a" "a" "b" "b" "b" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+look for the last after the save all=false bulk=true insert: true [true  ] [true  ] [true  ]
+  rows=["a/" "b/" "c/c"] marks=["a" "b" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the last after the save all=false bulk=true update: true [true  ] [true  ] [true  ]
+  rows=["a/c" "b/c" "c/c"] marks=["a" "a" "b" "b" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the last after the save all=false bulk=true delete: true [true  ] [true  ] [true  ]
+  rows=[] marks=["a" "a" "a" "b" "b" "b" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+look for the last after the save all=true bulk=false insert: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/" "b/" "c/c"] marks=["a" "b" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the last after the save all=true bulk=false update: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=["a/c" "b/c" "c/c"] marks=["a" "a" "b" "b" "c" "c"] sum={"kind":"decimal","decimal":"6.00"}
+look for the last after the save all=true bulk=false delete: 200 [{"errors":[],"id":"a01100000000001","success":true},{"errors":[],"id":"a01100000000002","success":true},{"errors":[],"id":"a01100000000003","success":true}]
+  rows=[] marks=["a" "a" "a" "b" "b" "b" "c" "c" "c"] sum={"kind":"decimal","decimal":"0.00"}
+Apex action all=false bulk=false insert: 200 [{"errors":[{"fields":null,"message":"dml: flow action Act requires Apex action execution support","statusCode":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}],"success":false},{"errors":[{"fields":null,"message":"dml: flow action Act requires Apex action execution support","statusCode":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}],"success":false},{"errors":[{"fields":null,"message":"dml: flow action Act requires Apex action execution support","statusCode":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}],"success":false}]
+  rows=[] marks=[] sum={"kind":""}
+Apex action all=false bulk=true insert: true [false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY dml: flow action Act requires Apex action execution support] [false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY dml: flow action Act requires Apex action execution support] [false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY dml: flow action Act requires Apex action execution support]
+  rows=[] marks=[] sum={"kind":""}
+Apex action all=true bulk=false insert: 200 [{"errors":[{"fields":null,"message":"dml: flow action Act requires Apex action execution support","statusCode":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}],"success":false},{"errors":[{"fields":null,"message":"dml: flow action Act requires Apex action execution support","statusCode":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}],"success":false},{"errors":[{"fields":null,"message":"dml: flow action Act requires Apex action execution support","statusCode":"CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}],"success":false}]
+  rows=[] marks=[] sum={"kind":""}
+event or path by record: 201 {"errors":[],"id":"a00100000000001","success":true}
+  events=1 items=0 marks=0 accounts=0
+event or path by collection: 200 [{"errors":[],"id":"a00100000000001","success":true}]
+  events=1 items=0 marks=0 accounts=0
+event or path by flow: 201 {"errors":[],"id":"a01100000000001","success":true}
+  events=1 items=1 marks=0 accounts=0
+event or path by flow of a collection: 200 [{"errors":[],"id":"a01100000000001","success":true}]
+  events=1 items=1 marks=0 accounts=0
+event or path by path: 201 {"errors":[],"id":"a01100000000001","success":true}
+  events=0 items=1 marks=0 accounts=0
+event or path by path of a collection: 200 [{"errors":[],"id":"a01100000000001","success":true}]
+  events=0 items=1 marks=0 accounts=0
+Text__c "K" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"K"} null=false
+Text__c " K " by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"K"} null=false
+Text__c 7 by record,collection,composite,tree,remote: {"kind":"integer","integer":7} null=false
+Text__c 7 by ui: refused, Value for field 'Text__c' in object 'Account' with data type 'STRING' should be a String but instead is a BigDecimal.
+Text__c 7 by lightning: refused, Value for field 'Text__c' in object 'Account' with data type 'STRING' should be a String but instead is a BigDecimal. then none null=false then none null=false refused
+Text__c 7 by soap,bulk1,bulk2: {"kind":"string","string":"7"} null=false
+Text__c true by record,collection,composite,tree,ui,lightning,remote: {"kind":"boolean","boolean":true} null=false
+Text__c true by soap,bulk1,bulk2: {"kind":"string","string":"true"} null=false
+Text__c "" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1: none null=true
+Text__c "" by bulk2: none null=false
+Text__c null by record,collection,composite,tree,ui,lightning,remote,bulk2: none null=true
+Num__c 7 by record,collection,composite,tree,remote: {"kind":"integer","integer":7} null=false
+Num__c 7 by ui,lightning,soap,bulk1,bulk2: {"kind":"decimal","decimal":"7"} null=false
+Num__c 7.0 by record,collection,composite,tree: {"kind":"integer","integer":7} null=false
+Num__c 7.0 by ui,remote,soap,bulk1,bulk2: {"kind":"decimal","decimal":"7.0"} null=false
+Num__c 7.0 by lightning: {"kind":"decimal","decimal":"7"} null=false
+Num__c 7.5 by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"decimal","decimal":"7.5"} null=false
+Num__c 7.505 by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"decimal","decimal":"7.505"} null=false
+Num__c "7.50" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"7.50"} null=false
+Num__c "7.50" by soap,bulk1,bulk2: {"kind":"decimal","decimal":"7.50"} null=false
+Num__c "007" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"007"} null=false
+Num__c "007" by soap,bulk1,bulk2: {"kind":"decimal","decimal":"007"} null=false
+Num__c 1e3 by record,collection,composite,tree: {"kind":"integer","integer":1000} null=false
+Num__c 1e3 by ui,remote,soap,bulk1,bulk2: {"kind":"decimal","decimal":"1e3"} null=false
+Num__c 1e3 by lightning: {"kind":"decimal","decimal":"1000"} null=false
+Num__c -7 by record,collection,composite,tree,remote: {"kind":"integer","integer":-7} null=false
+Num__c -7 by ui,lightning,soap,bulk1,bulk2: {"kind":"decimal","decimal":"-7"} null=false
+Num__c 0 by record,collection,composite,tree,remote: {"kind":"integer"} null=false
+Num__c 0 by ui,lightning,soap,bulk1,bulk2: {"kind":"decimal","decimal":"0"} null=false
+Num__c null by record,collection,composite,tree,ui,lightning,remote,bulk2: none null=true
+Num__c "x" by record,collection,composite,tree,remote: {"kind":"string","string":"x"} null=false
+Num__c "x" by ui: refused, Unparseable number: \
+Num__c "x" by lightning: refused, Unparseable number: \ then none null=false then none null=false refused
+Num__c "x" by soap,bulk1,bulk2: {"kind":"decimal","decimal":"x"} null=false
+Pct__c 7 by record,collection,composite,tree,remote: {"kind":"integer","integer":7} null=false
+Pct__c 7 by ui,lightning,soap,bulk1,bulk2: {"kind":"decimal","decimal":"7"} null=false
+Pct__c "7" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"7"} null=false
+Pct__c "7" by soap,bulk1,bulk2: {"kind":"decimal","decimal":"7"} null=false
+Cur__c 7 by record,collection,composite,tree,remote: {"kind":"integer","integer":7} null=false
+Cur__c 7 by ui,lightning,soap,bulk1,bulk2: {"kind":"decimal","decimal":"7"} null=false
+Cur__c "7.5" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"7.5"} null=false
+Cur__c "7.5" by soap,bulk1,bulk2: {"kind":"decimal","decimal":"7.5"} null=false
+Int__c 7 by record,collection,composite,tree,remote,soap,bulk1,bulk2: {"kind":"integer","integer":7} null=false
+Int__c 7 by ui,lightning: {"kind":"decimal","decimal":"7"} null=false
+Int__c "7" by record,collection,composite,tree,remote: {"kind":"string","string":"7"} null=false
+Int__c "7" by ui,lightning,soap,bulk1,bulk2: {"kind":"integer","integer":7} null=false
+Box__c true by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"boolean","boolean":true} null=false
+Box__c false by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"boolean"} null=false
+Box__c "true" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"true"} null=false
+Box__c "true" by soap,bulk1,bulk2: {"kind":"boolean","boolean":true} null=false
+Box__c "False" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"False"} null=false
+Box__c "False" by soap,bulk1,bulk2: {"kind":"boolean"} null=false
+Box__c 1 by record,collection,composite,tree,remote: {"kind":"integer","integer":1} null=false
+Box__c 1 by ui,lightning: {"kind":"decimal","decimal":"1"} null=false
+Box__c 1 by soap,bulk1,bulk2: {"kind":"boolean","boolean":true} null=false
+Box__c 0 by record,collection,composite,tree,remote: {"kind":"integer"} null=false
+Box__c 0 by ui,lightning: {"kind":"decimal","decimal":"0"} null=false
+Box__c 0 by soap,bulk1,bulk2: {"kind":"boolean"} null=false
+Day__c "2026-12-28" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"2026-12-28"} null=false
+Day__c "2026-12-28" by soap,bulk1,bulk2: {"kind":"date","string":"2026-12-28"} null=false
+Day__c "" by record,collection,composite,tree,remote: {"kind":"string"} null=false
+Day__c "" by ui: refused, Invalid date format: 
+Day__c "" by lightning: refused, Invalid date format:  then none null=false then none null=false refused
+Day__c "" by soap,bulk1: {"kind":"date"} null=false
+Day__c "" by bulk2: none null=false
+Day__c null by record,collection,composite,tree,ui,lightning,remote,bulk2: none null=true
+Day__c "x" by record,collection,composite,tree,remote: {"kind":"string","string":"x"} null=false
+Day__c "x" by ui: refused, Invalid date format: x
+Day__c "x" by lightning: refused, Invalid date format: x then none null=false then none null=false refused
+Day__c "x" by soap,bulk1,bulk2: {"kind":"date","string":"x"} null=false
+At__c "2026-12-28T10:11:12Z" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"2026-12-28T10:11:12Z"} null=false
+At__c "2026-12-28T10:11:12Z" by soap,bulk1,bulk2: {"kind":"datetime","string":"2026-12-28T10:11:12Z"} null=false
+At__c "2026-12-28T10:11:12.000+0000" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"2026-12-28T10:11:12.000+0000"} null=false
+At__c "2026-12-28T10:11:12.000+0000" by soap,bulk1,bulk2: {"kind":"datetime","string":"2026-12-28T10:11:12.000+0000"} null=false
+At__c "2026-12-28T10:11:12.345Z" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"2026-12-28T10:11:12.345Z"} null=false
+At__c "2026-12-28T10:11:12.345Z" by soap,bulk1,bulk2: {"kind":"datetime","string":"2026-12-28T10:11:12Z"} null=false
+At__c "2026-12-28T12:11:12+02:00" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"2026-12-28T12:11:12+02:00"} null=false
+At__c "2026-12-28T12:11:12+02:00" by soap,bulk1,bulk2: {"kind":"datetime","string":"2026-12-28T10:11:12Z"} null=false
+At__c "" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string"} null=false
+At__c "" by soap,bulk1: {"kind":"datetime"} null=false
+At__c "" by bulk2: none null=false
+Time__c "10:11:12.000Z" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"10:11:12.000Z"} null=false
+Up__c "001000000000901" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"001000000000901"} null=false
+Up__c "001000000000901" by soap,bulk1,bulk2: {"kind":"id","id":"001000000000901"} null=false
+Up__c "001000000000901AAA" by record,collection,composite,tree,ui,lightning,remote: {"kind":"string","string":"001000000000901AAA"} null=false
+Up__c "001000000000901AAA" by soap,bulk1,bulk2: {"kind":"id","id":"001000000000901AAA"} null=false
+Up__c null by record,collection,composite,tree,ui,lightning,remote,bulk2: none null=true
+Pick__c "A" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"A"} null=false
+Pick__c "other" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"other"} null=false
+Pick__c "" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1: none null=true
+Pick__c "" by bulk2: none null=false
+Multi__c "B;A" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"B;A"} null=false
+Multi__c "" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1: {"kind":"string"} null=false
+Multi__c "" by bulk2: none null=false
+Long__c "a\n\n" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"a"} null=false
+Mail__c "A@Example.com" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"a@example.com"} null=false
+Url__c "example.com" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"example.com"} null=false
+Phone__c "0123 456" by record,collection,composite,tree,ui,lightning,remote,soap,bulk1,bulk2: {"kind":"string","string":"0123 456"} null=false

@@ -80,6 +80,7 @@ func TestTriggeredSaveLeavesClock(t *testing.T) {
 
 // NATIVE g2p_events/org.tsv:20 EvT_explicit fut:trigger and fut:future.
 func TestSaveDeliversEventsAsAutomatedProcess(t *testing.T) {
+	needsApexInSaves(t)
 	for _, behavior := range []string{"PublishAfterCommit", "PublishImmediately"} {
 		for _, route := range []string{"record", "collection"} {
 			t.Run(behavior+"/"+route, func(t *testing.T) {
@@ -119,6 +120,7 @@ func TestSaveDeliversEventsAsAutomatedProcess(t *testing.T) {
 
 // A future runs after the save that calls it, with or without a record flow.
 func TestCollectionSaveRunsFuturesAfterwards(t *testing.T) {
+	needsApexInSaves(t)
 	for _, flow := range []bool{false, true} {
 		host := newAsyncDrainHostWithFiles(t, "62.0", joinSources(
 			apexSource("Counter", "class", `public class Counter {
@@ -144,6 +146,7 @@ func TestCollectionSaveRunsFuturesAfterwards(t *testing.T) {
 // The parent of a roll-up runs its triggers when the detail has none.
 // NATIVE apextest/testdata/conformance/parent_refusal/org.tsv has the refusal through Apex.
 func TestDetailSaveRunsTriggersOfItsMaster(t *testing.T) {
+	needsApexInSaves(t)
 	host := masterDetailHost(t)
 	saveRecord(t, host.handler, "Master__c", `{"Name":"M"}`)
 	only := func(object string) (storage.ID, storage.Record) {
@@ -210,6 +213,7 @@ func masterDetailHost(t *testing.T) asyncDrainHost {
 // trigger, also by its cascade. Other roll-ups of the org do not count: the row
 // limit of the VM shows which way the request took.
 func TestDeleteReachesMasterTriggers(t *testing.T) {
+	needsApexInSaves(t)
 	host := masterDetailHost(t)
 	s := host.handler
 	id := func(object string) string {

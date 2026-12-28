@@ -11,6 +11,7 @@ import (
 
 // The last row is visible to the first after-save interview in this batch.
 func TestFlowCompositeSaveSeesAllRows(t *testing.T) {
+	needsApexInSaves(t)
 	for _, all := range []bool{false, true} {
 		org := testOrg()
 		a := org.Objects["Account"]
@@ -37,6 +38,7 @@ func TestFlowCompositeSaveSeesAllRows(t *testing.T) {
 
 // A before-save lookup cannot see a sibling until its batch has finished.
 func TestFlowBulkSaveSeesEarlierBatch(t *testing.T) {
+	needsApexInSaves(t)
 	org := testOrg()
 	a := org.Objects["Account"]
 	a.Definition.FlowRules = []storage.FlowRule{{

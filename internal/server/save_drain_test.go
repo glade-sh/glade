@@ -37,6 +37,9 @@ func joinSources(sources ...map[string]string) map[string]string {
 func TestSaveEndsWithEndlessQueueableChain(t *testing.T) {
 	for _, route := range []string{"rest", "anonymous"} {
 		t.Run(route, func(t *testing.T) {
+			if route == "rest" {
+				needsApexInSaves(t)
+			}
 			host := newAsyncDrainHostWithFiles(t, "62.0", joinSources(
 				apexSource("Again", "class", `public class Again implements Queueable {
 					public void execute(QueueableContext c) { System.enqueueJob(new Again()); }

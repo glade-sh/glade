@@ -105,8 +105,8 @@ Tests that can fail:
   its own record, `Trigger.old` in that update holds the values just saved. A workflow rule that only
   creates a task no longer runs them again. Correct tests that count trigger runs.
 - **Queries of record-triggered Flows count.** `Limits.getQueries()` includes their
-  Get Records elements, so a test near the limit can fail. In a save of more than
-  200 records, a Flow also sees what it changed for the first 200.
+  Get Records elements, so a test near the limit can fail. When Apex saves more
+  than 200 records, a Flow also sees what it changed for the first 200.
 - **Email that a Flow logs runs your `EmailMessage` triggers.** If a trigger
   refuses the message, the Flow takes its fault path, or the save fails.
 - **A parent that can be of several types says `Name`.**
@@ -120,11 +120,8 @@ Tests that can fail:
   case whose `Owner` has an unknown type throws a `JSONException`.
 - **Lightning templates refuse an object shorthand** at API 66 and later. `{{a}}`
   fails with `LWC1002`. Write `{({a: a})}`.
-- **Local REST requests behave like Salesforce.** An insert or update runs your
-  Apex triggers, so `addError` refuses it. Two cases still skip them: saves in
-  `glade db ui`, and upserts by a user who is not an administrator. A describe
-  gives field types in lower case, such as `string`; change a client that
-  compares `STRING`.
+- **A REST describe gives field types in lower case,** such as `string`, as
+  Salesforce does. Change a client that compares `STRING`.
 
 ### Fixed
 

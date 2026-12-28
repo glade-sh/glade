@@ -8,7 +8,7 @@ import (
 )
 
 // A record flow needs the trigger batch boundary even on a server request
-// without an Apex caller.
+// without an Apex caller. It gets it once savesRunApex allows it.
 func (s *Server) saveCollection(r *http.Request, org *storage.OrgState, op string, records []storage.Record, all bool, field string, mixed bool) []dml.Result {
 	engine := s.newDMLEngine(r, org)
 	// The decoder already saw each object type. A single-object request
@@ -30,8 +30,9 @@ func (s *Server) saveCollection(r *http.Request, org *storage.OrgState, op strin
 			}
 		}
 		// The flow phases run without the caller's row checks. A restricted
-		// caller saves through the checking engine below.
-		if engine.Check != nil || !dml.HasRecordFlow(object.Definition, op) {
+		// caller saves through the checking engine below, and so does an upsert,
+		// which needs the engine's row order (see requestDML.triggered).
+		if !savesRunApex || engine.Check != nil || op == "upsert" || !dml.HasRecordFlow(object.Definition, op) {
 			continue
 		}
 		machine, end := s.saveMachine(r, org, engine.user)
