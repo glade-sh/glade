@@ -1,143 +1,479 @@
-/* The home page. Light first, so it follows the reader's appearance choice. */
+/* The home page. Everything is under .glade-home; dark values follow VitePress's html.dark. */
 .glade-home {
-  --home-base: #f7f9fe;
-  --home-panel: #ffffff;
-  --home-text: #0d1730;
-  --home-body: #3f4d69;
-  --home-link: #2f47b0;
-  --home-line: #1d2e5a24;
-  --home-pass: #166349;
-  --home-prompt: #5b3fbf;
-  --home-code: #15244a;
-  --home-warn: #8a5a00;
-  --home-stop: #a82c45;
-  --home-gradient: linear-gradient(106deg, #10657d 1%, #2b55c4 42%, #5b3fc4 80%, #7a3fc0);
-  --home-button-text: #ffffff;
-  --home-mark-opacity: .2;
-  --home-shadow: 0 24px 60px -34px #2a3a6a66;
-  --gutter: clamp(20px, 5.8vw, 100px);
-  min-height: 100vh;
-  background: var(--home-base);
-  color: var(--home-text);
-  font: 400 17px/1.55 var(--glade-font-sans);
-  letter-spacing: -.011em;
+  --home-base: #f7f9fe; --home-panel: #ffffff; --home-text: #0d1730; --home-body: #3f4d69; --home-link: #2f47b0; --home-line: #1d2e5a24;
+  --home-pass: #166349; --home-prompt: #5b3fbf; --home-code: #15244a; --home-warn: #8a5a00; --home-stop: #a82c45;
+  --home-gradient: linear-gradient(106deg, #10657d 1%, #2b55c4 42%, #5b3fc4 80%, #7a3fc0); --home-button-text: #ffffff; --home-shadow: 0 24px 60px -34px #2a3a6a66;
+  --home-w-title: #f1f5fc; --home-w-side: #f1f5fc; --home-w-ed: #ffffff; --home-w-raise: #e5ebf8; --home-w-line: #1d2e5a24; --home-w-text: #15244a; --home-w-mute: #3f4d69;
+  --home-k: #6d3bad; --home-s: #286339; --home-n: #89581a; --home-t: #10657d; --home-f: #2f47b0;
+  --home-win-rim: #1d2e5a2e; --home-win-shadow: 0 60px 100px -40px #2a3a6a73, 0 24px 50px -30px #2a3a6a59, 0 4px 14px -6px #2a3a6a33;
+  --home-view: #f1f5fc; --home-card: #ffffff; --home-logo-dark: none; --home-logo-light: block; --home-mark-opacity: .2;
 }
 html.dark .glade-home {
   color-scheme: dark;
-  --home-base: #070b16;
-  --home-panel: #0e1526;
-  --home-text: #f2f6ff;
-  --home-body: #b0bdd4;
-  --home-link: #acccff;
-  --home-line: #9aaee62b;
-  --home-pass: #89e5cb;
-  --home-prompt: #ac99ff;
-  --home-code: #dbe6ff;
-  --home-warn: #f3cf8e;
-  --home-stop: #ff9fae;
-  --home-gradient: linear-gradient(106deg, #99e9ff 1%, #88b4ff 41%, #ac99ff 87%, #c7aeff);
-  --home-button-text: #0a1120;
-  --home-mark-opacity: .13;
-  --home-shadow: 0 30px 80px -30px #000;
+  --home-base: #070b16; --home-panel: #0e1526; --home-text: #f2f6ff; --home-body: #b0bdd4; --home-link: #acccff; --home-line: #9aaee62b;
+  --home-pass: #89e5cb; --home-prompt: #ac99ff; --home-code: #dbe6ff; --home-warn: #f3cf8e; --home-stop: #ff9fae;
+  --home-gradient: linear-gradient(106deg, #99e9ff 1%, #88b4ff 41%, #ac99ff 87%, #c7aeff); --home-button-text: #0a1120; --home-shadow: 0 30px 80px -30px #000;
+  --home-w-title: #111a2e; --home-w-side: #0b1120; --home-w-ed: #0e1526; --home-w-raise: #18233d; --home-w-line: #9aaee62b; --home-w-text: #dbe6ff; --home-w-mute: #b0bdd4;
+  --home-k: #c0a7fa; --home-s: #aad6b0; --home-n: #e3c68e; --home-t: #99e9ff; --home-f: #a9c1ff;
+  --home-win-rim: #9aaee640; --home-win-shadow: 0 60px 110px -30px #000c, 0 30px 60px -30px #000a, 0 0 90px -20px #20366d;
+  --home-view: #111a2e; --home-card: #0e1526; --home-logo-dark: block; --home-logo-light: none; --home-mark-opacity: .13;
 }
-.glade-home *, .glade-home *::before, .glade-home *::after { box-sizing: border-box; }
-.glade-home :is(h1, h2, h3, p, ul, ol, dl, dd, figure, pre) { margin: 0; }
-.glade-home :is(ul, ol) { padding: 0; list-style: none; }
+.glade-home {
+  --ease: cubic-bezier(.2, .7, .2, 1); --fast: 140ms; --move: 220ms;
+  --mono: var(--glade-font-mono); --sans: var(--glade-font-sans);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: var(--home-base);
+  color: var(--home-text);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.55;
+  letter-spacing: -.011em;
+  text-rendering: auto;
+}
+
+/* undo what the theme's and the site's global styles would add */
+.glade-home *, .glade-home *::before, .glade-home *::after { margin: 0; padding: 0; }
+.glade-home *::before, .glade-home *::after { box-sizing: content-box; }
+.glade-home :is(img, svg) { display: inline; vertical-align: baseline; }
+.glade-home :is(h1, h2, h3, li, p) { overflow-wrap: normal; }
+.glade-home :where(h1, h2, h3) { line-height: inherit; }
+.glade-home button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
 .glade-home a { color: inherit; text-decoration: none; }
-.glade-home :focus-visible { outline: 2px solid var(--home-link); outline-offset: 3px; border-radius: 6px; }
-.glade-home main:focus { outline: none; }
-.glade-home .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
-.glade-home .skip-link { position: absolute; left: -999px; }
-.glade-home .skip-link:focus { left: 12px; top: 12px; z-index: 9; padding: 10px 14px; background: #fff; color: #000; }
-.glade-home .home-header { position: relative; z-index: 5; border-bottom: 1px solid var(--home-line); }
-.glade-home .home-header .wrap { display: flex; align-items: center; height: 68px; gap: 8px; }
-.glade-home .logo { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; font-size: 22px; font-weight: 560; letter-spacing: -.04em; }
-.glade-home .logo svg { width: 32px; height: 32px; }
-.glade-home .logo-domain { color: var(--home-link); }
-.glade-home nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 13px; color: var(--home-body); font-size: 15px; }
-.glade-home nav a:hover { color: var(--home-text); }
-.glade-home .home-nav .home-github { margin-left: 8px; padding-left: 21px; border-left: 1px solid var(--home-line); border-radius: 0; }
-.glade-home .home-menu { display: none; }
-.glade-home .hero { position: relative; overflow: hidden; }
-.glade-home .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-top: 92px; padding-bottom: 96px; }
-.glade-home .hero-mark { position: absolute; top: -150px; right: -120px; width: 760px; opacity: var(--home-mark-opacity); pointer-events: none; }
+.glade-home code { letter-spacing: 0; font-variant-ligatures: none; }
+.glade-home :focus-visible { outline: 2px solid var(--home-link); outline-offset: 3px; border-radius: 8px; }
+.glade-home .lg-dark { display: var(--home-logo-dark); }
+.glade-home .lg-light { display: var(--home-logo-light); }
+
+/* the picture: one fixed sky behind the page, which the picture's own script moves with the scroll */
+.glade-home .sky {
+  --hole: 0px; --a: 0px; --b0: 82%; --b1: 100%;
+  position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1;
+  background: var(--home-base);
+  -webkit-mask-image: linear-gradient(transparent var(--hole), #000 var(--a), #000 var(--b0), transparent var(--b1));
+  mask-image: linear-gradient(transparent var(--hole), #000 var(--a), #000 var(--b0), transparent var(--b1));
+}
+.glade-home .sky canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.glade-home .sky canvas[hidden] { display: none; }
+
+/* without the picture (no script, no WebGL2, a lost context): the logo mark, where the hill would be */
+.glade-home .hero-mark { display: none; position: absolute; left: 50%; bottom: -12vh; width: min(92vw, 640px); transform: translateX(-50%); opacity: var(--home-mark-opacity); }
 .glade-home .hero-mark svg { display: block; width: 100%; height: auto; }
-.glade-home h1 { font-size: clamp(40px, 5vw, 62px); line-height: 1.04; letter-spacing: -.05em; font-weight: 560; text-wrap: balance; }
-.glade-home h1 em { display: inline; font-style: normal; padding-bottom: .08em; background: var(--home-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.glade-home .sub { max-width: 27em; margin-top: 20px; color: var(--home-body); font-size: 19px; text-wrap: pretty; }
-.glade-home .nw { white-space: nowrap; }
-.glade-home .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 30px; padding: 0 30px; border-radius: 99px; background: var(--home-gradient); color: var(--home-button-text); font-weight: 600; }
+@media (min-width: 1180px) and (min-aspect-ratio: 6/5) {
+  .glade-home .hero-mark { left: 77.5%; top: 50%; bottom: auto; width: min(46vw, 90vh); transform: translate(-50%, -50%); }
+}
+.glade-home .sky.no-picture { position: absolute; height: 100vh; overflow: hidden; background: radial-gradient(60% 55% at 50% 36%, color-mix(in srgb, #20366d 45%, transparent), transparent 80%), var(--home-base); }
+.glade-home .sky.no-picture .hero-mark { display: block; }
+
+/* one container, one left edge; spacing only from 8 12 16 24 32 48 72 112 176 */
+.glade-home { --pad: clamp(24px,6vw,100px); }
+.glade-home .wrap { max-width: calc(1240px + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
+.glade-home .home-header { position: absolute; left: 0; right: 0; top: 0; z-index: 5; }
+.glade-home .home-header .wrap { display: flex; align-items: center; height: 88px; gap: 8px; }
+.glade-home .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: auto;
+  font-size: 22px;
+  font-weight: 560;
+  letter-spacing: -.04em;
+  text-decoration: none;
+}
+.glade-home .logo img { width: 32px; height: 32px; margin-left: -3px; }
+.glade-home .logo-domain { color: var(--home-link); }
+.glade-home .home-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 24px;
+  color: var(--home-body);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.glade-home .home-header nav a:hover { color: var(--home-text); }
+.glade-home .home-nav { display: flex; gap: 34px; }
+.glade-home .home-menu { display: none; }
+.glade-home .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 32px;
+  border-radius: 99px;
+  background: var(--home-gradient);
+  color: var(--home-button-text);
+  font-weight: 600;
+  font-size: 17px;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 14px 30px -16px #5b6fe0aa;
+  transition: filter var(--fast) var(--ease);
+}
 .glade-home .btn:hover { filter: brightness(1.07); }
-.glade-home .meta { margin-top: 16px; color: var(--home-body); font-size: 15px; line-height: 1.75; }
-.glade-home .meta a { display: inline-block; padding: 6px 0; }
-.glade-home :is(.meta, .note) a, .glade-home .more { color: var(--home-link); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--home-link) 40%, transparent); }
-.glade-home .term { overflow: hidden; background: var(--home-panel); border: 1px solid var(--home-line); border-radius: 16px; box-shadow: var(--home-shadow); }
-.glade-home .term pre { padding: 24px 26px; font: 400 15px/1.75 var(--glade-font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.glade-home .term figcaption { padding: 11px 26px; border-top: 1px solid var(--home-line); color: var(--home-body); font-size: 13.5px; line-height: 1.5; }
-.glade-home .prompt { color: var(--home-prompt); }
-.glade-home .pass { color: var(--home-pass); }
-.glade-home main > section:not(.hero) { padding: 76px 0; border-top: 1px solid var(--home-line); }
-.glade-home .hero + section { border-top: 1px solid var(--home-line); }
-.glade-home h2 { font-size: clamp(29px, 3.4vw, 40px); line-height: 1.12; letter-spacing: -.04em; font-weight: 560; text-wrap: balance; }
-.glade-home h2 + p { max-width: 38em; margin-top: 12px; color: var(--home-body); }
-.glade-home .jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; }
-.glade-home .jobs li { display: grid; }
-.glade-home .jobs a { display: flex; align-items: center; gap: 16px; padding: 22px 24px; background: var(--home-panel); border: 1px solid var(--home-line); border-radius: 14px; }
-.glade-home .jobs a:hover { border-color: color-mix(in srgb, var(--home-link) 60%, transparent); }
-.glade-home .jobs a > span { flex: 1; }
-.glade-home .jobs b { display: block; font-weight: 560; font-size: 18px; letter-spacing: -.02em; }
-.glade-home .job-text { display: block; color: var(--home-body); font-size: 16px; }
-.glade-home .jobs i { font-style: normal; color: var(--home-link); }
-.glade-home .steps { display: grid; gap: 14px; margin-top: 30px; }
-.glade-home .steps li { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: center; }
-.glade-home h3 { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 560; letter-spacing: -.02em; }
-.glade-home h3 span { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border: 1px solid color-mix(in srgb, var(--home-link) 40%, transparent); border-radius: 50%; color: var(--home-link); font-size: 15px; }
-.glade-home .cmd { position: relative; background: var(--home-panel); border: 1px solid var(--home-line); border-radius: 12px; }
-.glade-home .cmd code { display: block; padding: 16px 56px 16px 18px; color: var(--home-code); font: 400 14.5px/1.65 var(--glade-font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.glade-home .cmd button { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 10px; color: var(--home-body); cursor: pointer; }
-.glade-home .cmd button:hover { color: var(--home-text); background: color-mix(in srgb, var(--home-link) 10%, transparent); }
-.glade-home .cmd.copied button { color: var(--home-pass); }
-.glade-home .note { margin-top: 22px; color: var(--home-body); font-size: 16px; }
-.glade-home .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.glade-home .fit { margin-top: 30px; border-top: 1px solid var(--home-line); }
-.glade-home .fit div { display: grid; grid-template-columns: 210px 1fr; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--home-line); }
-.glade-home .fit dt { display: flex; align-items: center; gap: 11px; font-weight: 560; }
-.glade-home .fit dt::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--home-pass); }
-.glade-home .fit-limits dt::before { background: var(--home-warn); }
-.glade-home .fit-org dt::before { background: var(--home-stop); }
-.glade-home .fit dd { color: var(--home-body); }
-.glade-home .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; }
-.glade-home .home-footer { padding: 30px 0 44px; border-top: 1px solid var(--home-line); color: var(--home-body); font-size: 14.5px; }
-.glade-home .home-footer nav { display: flex; flex-wrap: wrap; margin-left: -13px; }
-.glade-home .home-footer p { max-width: 52em; margin-top: 12px; }
-.glade-home .home-footer p a { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 860px) {
-  .glade-home .home-header .wrap { height: 62px; }
+.glade-home .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  max-width: 100%;
+  padding: 0 8px 0 24px;
+  border-radius: 99px;
+  background: color-mix(in srgb,var(--home-panel) 82%,transparent);
+  box-shadow: inset 0 0 0 1px var(--home-line),var(--home-shadow);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: var(--home-code);
+  white-space: nowrap;
+}
+.glade-home .pill code { font-family: var(--mono); font-size: 13.5px; }
+.glade-home .copy {
+  display: grid;
+  place-items: center;
+  color: var(--home-body);
+  transition: background-color var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+.glade-home .copy:hover { color: var(--home-text); background: color-mix(in srgb,var(--home-link) 12%,transparent); }
+.glade-home .copy svg {
+  grid-area: 1/1;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: opacity var(--fast) var(--ease),transform var(--move) var(--ease);
+}
+.glade-home .copy .ok, .glade-home .copy.done svg { opacity: 0; transform: scale(.6); }
+.glade-home .copy.done { color: var(--home-pass); }
+.glade-home .copy.done .ok { opacity: 1; transform: none; }
+.glade-home .pill .copy { width: 40px; height: 40px; border-radius: 50%; }
+
+/* hero: one screen. Stacked by default: words, then the hill cut by the fold */
+.glade-home .hero { position: relative; min-height: 89vh; min-height: 89svh; text-align: center; }
+/* stacked: the room under the buttons is the hill's; the window's title bar shows over its lower slope */
+.glade-home .hero-in { display: flex; flex-direction: column; align-items: center; padding-top: 112px; padding-bottom: 168px; }
+.glade-home h1 { font-size: clamp(32px,10.3vw,48px); line-height: 1.06; font-weight: 560; letter-spacing: -.05em; }
+.glade-home h1>span, .glade-home h1 .one>span { display: block; white-space: nowrap; }
+.glade-home .grad {
+  padding: 0 .06em .08em 0;
+  background: var(--home-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
+}
+.glade-home h1 .grad { margin: 0 auto; }
+.glade-home .lede { font-size: 17px; line-height: 1.55; max-width: 27em; margin-top: 24px; color: var(--home-body); text-wrap: balance; }
+.glade-home .nw { white-space: nowrap; }
+.glade-home .cta { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 32px; align-self: stretch; }
+.glade-home .cta a { width: 100%; max-width: 400px; min-height: 54px; }
+.glade-home .see {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 26px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--home-panel) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--home-link) 34%, transparent);
+  color: var(--home-text);
+  font-size: 16px;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.glade-home .see:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--home-link) 70%, transparent); }
+.glade-home .note a { white-space: nowrap; display: inline-block; padding: 2px 0; }
+.glade-home .note a, .glade-home .more {
+  color: var(--home-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb,var(--home-link) 40%,transparent);
+}
+
+/* phones: the words sit a little closer, to leave the hill its room above the window */
+@media (max-width:499px) {
+  .glade-home .hero-in { padding-top: 92px; }
+  .glade-home .lede { margin-top: 16px; }
+  .glade-home .cta { margin-top: 24px; }
+}
+
+/* stacked, from 640: the words take the width, two lines of headline, the buttons side by side */
+@media (min-width:500px) {
+  .glade-home h1 .one { white-space: nowrap; }
+  .glade-home h1 .one>span { display: inline; }
+  .glade-home h1 { font-size: min(64px,calc((100vw - 2 * var(--pad)) * .0616)); line-height: 1.08; }
+  .glade-home .lede { font-size: 19px; max-width: 36em; }
+  .glade-home .cta { flex-direction: row; justify-content: center; gap: 14px; align-self: center; }
+  .glade-home .cta a { width: auto; }
+}
+@media (min-width:640px) and (max-width:1179px) {
+  .glade-home { --pad: clamp(32px,5vw,64px); }
+}
+@media (min-width:500px) and (max-width:639px) {
+  .glade-home h1 { font-size: calc((100vw - 2 * var(--pad)) * .0705); }
+  .glade-home .lede { font-size: 18px; }
+}
+
+/* side by side */
+@media (min-width:1180px) and (min-aspect-ratio:6/5) {
+  /* the window's top edge is the hero's bottom: about three quarters of the way down */
+  .glade-home .hero { min-height: 520px; height: calc(61vh + 117px); height: calc(61svh + 117px); text-align: left; }
+  .glade-home .hero .wrap { height: 100%; }
+  .glade-home .hero-in { height: 100%; align-items: flex-start; justify-content: center; padding: 0; }
+  .glade-home h1 { font-size: clamp(42px,3.47vw,50px); }
+  .glade-home h1 .grad { margin: 0; }
+  .glade-home .lede { font-size: clamp(19px,1.4vw,20px); max-width: 30em; text-wrap: pretty; }
+  .glade-home .cta { justify-content: flex-start; margin-top: 36px; align-self: flex-start; }
+}
+
+/* between sections, and the headings below the first screen */
+.glade-home { --sec: 176px; --h2: 48px; }
+@media (max-width:1179px) {
+  .glade-home { --sec: 128px; }
+}
+@media (max-width:899px) {
+  .glade-home { --h2: 34px; }
+}
+@media (max-width:639px) {
+  .glade-home { --sec: 104px; }
+}
+.glade-home h2 { font-size: var(--h2); line-height: 1.1; letter-spacing: -.04em; font-weight: 560; text-wrap: balance; }
+
+/* below: the plain base, two columns on the same left edge; on the right a 32px marker column, text 48px in */
+.glade-home .two { display: grid; grid-template-columns: 5fr 7fr; column-gap: 72px; align-items: start; }
+.glade-home .steps { position: relative; padding: var(--sec) 0; }
+.glade-home .scopes { position: relative; padding-bottom: 64px; }
+.glade-home .steps ol { list-style: none; display: grid; gap: 48px; min-width: 0; }
+.glade-home .steps h3 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 20px;
+  line-height: 32px;
+  font-weight: 560;
+  letter-spacing: -.02em;
+  margin-bottom: 16px;
+}
+.glade-home .steps h3 span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb,var(--home-link) 40%,transparent);
+  border-radius: 50%;
+  color: var(--home-link);
+  font-size: 15px;
+}
+.glade-home .cmd {
+  position: relative;
+  background: var(--home-panel);
+  border: 1px solid var(--home-line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.glade-home .cmd code {
+  display: block;
+  padding: 24px 72px 24px 24px;
+  color: var(--home-code);
+  font: 400 15px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* the icon's drawing ends one text inset from the edge, level with the first line */
+.glade-home .cmd .copy {
+  position: absolute;
+  top: calc(24px + .825 * 15px - 22px);
+  right: 7px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+.glade-home .note { margin-top: 24px; color: var(--home-body); max-width: 22em; }
+.glade-home .quiet { margin-top: 24px; font-size: 15px; color: var(--home-body); }
+.glade-home .intro { max-width: 24em; margin-top: 24px; color: var(--home-body); }
+.glade-home .fit>div { padding: 32px 0; border-bottom: 1px solid var(--home-line); }
+.glade-home .fit>div:first-child { padding-top: 0; }
+.glade-home .fit>div:last-child { border: 0; padding-bottom: 0; }
+.glade-home .fit dt { display: flex; align-items: center; gap: 12px; font-weight: 560; font-size: 18px; }
+.glade-home .fit dt::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--home-pass); }
+.glade-home .fit-limits dt::before { background: var(--home-warn)!important; }
+.glade-home .fit-org dt::before { background: var(--home-stop)!important; }
+.glade-home .fit dd { color: var(--home-body); margin-top: 8px; padding-left: 20px; text-wrap: balance; }
+.glade-home .more { display: inline-block; margin-top: 24px; padding: 1px 0; }
+@media (min-width:640px) {
+  .glade-home .steps .cmd, .glade-home .fit>div { margin-left: 48px; }
+  .glade-home .fit dt { position: relative; }
+  .glade-home .fit dt::before { position: absolute; left: -36px; top: calc(50% - 4px); }
+  .glade-home .fit dd { padding-left: 0; }
+}
+@media (min-width:1180px) {
+  .glade-home .fit dd { font-size: 16px; }
+}
+
+/* side by side: the first line at the right is centred on the heading's first line */
+@media (min-width:900px) {
+  .glade-home .steps ol { margin-top: calc(var(--h2) * .55 - 16px); }
+  .glade-home .fit { margin-top: calc(var(--h2) * .55 - 13.95px); }
+}
+
+/* closing: one screen with the .home-footer, the hill back at the right */
+.glade-home .closing {
+  position: relative;
+  min-height: 640px;
+  min-height: calc(100vh - 220px);
+  min-height: calc(100svh - 220px);
+  display: flex;
+  align-items: center;
+  text-align: center;
+}
+.glade-home .closing>.wrap { width: 100%; }
+.glade-home .close-in { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.glade-home .closing h2 { font-size: clamp(34px,10vw,64px); letter-spacing: -.05em; line-height: 1.06; }
+.glade-home .closing h2 span { display: block; }
+.glade-home .closing .btn { margin-top: 8px; }
+@media (min-width:1180px) and (min-aspect-ratio:6/5) {
+  .glade-home .closing { text-align: left; }
+  .glade-home .close-in { align-items: flex-start; }
+  .glade-home .closing h2 { font-size: clamp(48px,4.45vw,64px); }
+}
+.glade-home .home-footer { position: relative; padding: 72px 0; color: var(--home-body); font-size: 14px; }
+.glade-home .home-footer nav { display: flex; flex-wrap: wrap; column-gap: 32px; }
+.glade-home .home-footer nav a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: underline transparent; text-underline-offset: 3px; }
+.glade-home .home-footer a:hover { color: var(--home-text); text-decoration: underline; text-underline-offset: 3px; }
+.glade-home .home-footer p { margin-top: 16px; }
+.glade-home .home-footer p a { display: inline-block; padding: 3px 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* text links: the arrow moves a little under the pointer */
+.glade-home :is(.more, .under a, .job li a)::after { content: "\2192"; display: inline-block; margin-left: 8px; }
+.glade-home .see span, .glade-home :is(.more, .under a, .job li a)::after { transition: transform var(--move) var(--ease); }
+.glade-home .see:hover span, .glade-home :is(.more, .under a, .job li a):hover::after { transform: translateX(3px); }
+
+/* big monitors */
+@media (min-width:1680px) {
+  .glade-home .wrap { max-width: calc(1440px + 2 * var(--pad)); }
+  .glade-home { --h2: 56px; }
+}
+@media (min-width:1680px) and (min-aspect-ratio:6/5) {
+  .glade-home h1 { font-size: clamp(56px,3.1vw,64px); }
+  .glade-home .lede { font-size: 20px; }
+}
+@media (min-width:640px) {
+  .glade-home .closing h2 { font-size: min(64px,calc((100vw - 2 * var(--pad)) * .0616)); line-height: 1.08; white-space: nowrap; }
+  .glade-home .closing h2 span { display: inline; }
+}
+@media (min-width:1180px) and (min-aspect-ratio:6/5) {
+  .glade-home .closing h2 { font-size: clamp(42px,3.47vw,50px); }
+}
+@media (min-width:1680px) and (min-aspect-ratio:6/5) {
+  .glade-home .closing h2 { font-size: clamp(56px,3.1vw,64px); }
+}
+@media (max-width:899px) {
+  .glade-home .two { grid-template-columns: minmax(0,1fr); row-gap: 48px; }
+}
+@media (max-width:719px) {
+  .glade-home .home-header .wrap { height: 72px; }
   .glade-home .home-nav { display: none; }
   .glade-home .home-menu { display: block; }
-  .glade-home .home-menu summary { display: flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 4px 0 14px; list-style: none; cursor: pointer; font-size: 16px; }
+  .glade-home .home-menu summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: flex-end;
+    list-style: none;
+    cursor: pointer;
+    font-size: 16px;
+  }
   .glade-home .home-menu summary::-webkit-details-marker { display: none; }
-  .glade-home .home-menu nav { position: absolute; top: 62px; right: 0; left: 0; display: grid; padding: 8px var(--gutter) 14px; background: var(--home-panel); border-block: 1px solid var(--home-line); box-shadow: var(--home-shadow); }
-  .glade-home .home-menu nav a { min-height: 50px; padding: 0; color: var(--home-text); font-size: 18px; }
-  .glade-home .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; max-width: 640px; padding-top: 36px; padding-bottom: 40px; }
-  .glade-home .hero-mark { top: -60px; right: -170px; width: 460px; }
-  .glade-home .sub { margin-top: 16px; font-size: 18px; }
-  .glade-home .btn { width: 100%; margin-top: 24px; }
-  .glade-home .meta { margin-top: 12px; text-align: center; }
-  .glade-home .term pre { padding: 18px; font-size: 14px; }
-  .glade-home .term figcaption { padding: 10px 18px; }
-  .glade-home main > section:not(.hero) { padding: 40px 0; }
-  .glade-home .jobs { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 18px; }
-  .glade-home .jobs a { padding: 13px 0; background: none; border: 0; border-bottom: 1px solid var(--home-line); border-radius: 0; }
-  .glade-home .steps { gap: 20px; margin-top: 22px; }
-  .glade-home .steps li { grid-template-columns: minmax(0, 1fr); gap: 9px; }
-  .glade-home .cmd code { padding: 12px 50px 12px 15px; font-size: 13.5px; }
-  .glade-home .cmd button { top: 1px; right: 1px; }
-  .glade-home .fit { margin-top: 20px; }
-  .glade-home .fit div { grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 11px 0; }
+  .glade-home .home-menu nav {
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    display: grid;
+    padding: 8px var(--pad) 16px;
+    background: var(--home-panel);
+    border-block: 1px solid var(--home-line);
+    box-shadow: var(--home-shadow);
+  }
+  .glade-home .home-header .home-menu nav a { min-height: 50px; color: var(--home-text); font-size: 18px; }
 }
-@media (max-width: 360px) {
-  .glade-home { font-size: 16px; }
-  .glade-home h1 { font-size: 34px; }
-  .glade-home .cmd code { font-size: 12.5px; }
+@media (max-width:639px) {
+  .glade-home .home-footer nav { display: grid; grid-template-columns: repeat(3,1fr); column-gap: 16px; }
+  .glade-home .home-footer nav a { justify-self: start; }
+}
+@media (min-width:720px) and (max-width:959px) {
+  .glade-home .home-nav { gap: 24px; }
+}
+
+@media (max-width:600px) {
+  .glade-home .pill { padding-left: 16px; padding-right: 5px; gap: 2px; }
+  .glade-home .pill code { font-size: clamp(9.5px,2.75vw,13px); }
+  .glade-home .cmd code { font-size: 12.5px; padding: 16px 48px 16px 16px; }
+  .glade-home .closing .pill { display: none; }
+  .glade-home .cmd .copy { top: calc(16px + .825 * 12.5px - 22px); right: -1px; }
+  .glade-home .home-footer { padding: 48px 0 72px; }
+}
+@media (max-width:359px) {
+  .glade-home .pill { padding: 0 3px 0 12px; gap: 0; }
+  .glade-home .pill code { font-size: 9px; letter-spacing: -.01em; }
+  .glade-home .pill .copy { width: 32px; }
+}
+
+/* one system for what answers a hand: colour in --fast, movement in --move, one curve, in and out */
+.glade-home .home-header nav a,
+.glade-home .home-menu summary,
+.glade-home .home-footer nav a,
+.glade-home .home-footer p a,
+.glade-home .note a,
+.glade-home .more,
+.glade-home .logo,
+.glade-home .toolbar button,
+.glade-home .filetabs button {
+  transition: color var(--fast) var(--ease),background-color var(--fast) var(--ease),text-decoration-color var(--fast) var(--ease);
+}
+.glade-home .home-footer nav a:hover,
+.glade-home .home-footer p a:hover,
+.glade-home .note a:hover,
+.glade-home .more:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .glade-home *, .glade-home *::before, .glade-home *::after { animation: none!important; transition: none!important; }
+}
+@media not all and (min-width:1180px) and (min-aspect-ratio:6/5) {
+  .glade-home .closing { min-height: 100vh; min-height: 100svh; align-items: flex-start; padding-top: min(112px,var(--sec)); }
+  .glade-home .scopes { padding-bottom: calc(var(--sec) - min(112px,var(--sec))); }
+}
+
+/* The site's Inter has an arrow of its own; these arrows are the system's, as drawn. The first face covers
+   only the space, so the line keeps Inter's height and the arrow still falls through to the system font. */
+@font-face { font-family: 'Glade Strut'; src: local('Arial'); unicode-range: U+20; size-adjust: 107.06%; ascent-override: 90.49%; descent-override: 22.56%; line-gap-override: 0%; }
+.glade-home .see span, .glade-home :is(.more, .under a, .job li a)::after { font-family: 'Glade Strut', system-ui, sans-serif; }
+/* the skip link, the announcer, the copy buttons' places and the theme's easing */
+.glade-home .skip-link { position: absolute; left: -999px; }
+.glade-home .skip-link:focus { left: 12px; top: 12px; z-index: 9; padding: 10px 14px; background: #fff; color: #000; }
+.glade-home main:focus { outline: none; }
+.glade-home .home-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.glade-home .cmd .copy-slot { display: contents; }
+.glade-home .pill .copy-slot { display: grid; flex: none; width: 40px; height: 40px; }
+@media (max-width: 359px) { .glade-home .pill .copy-slot { width: 32px; } }
+.glade-home.theming, .glade-home.theming *:not(canvas) { transition: background-color .5s, color .5s, border-color .5s, box-shadow .5s !important; }
+
+/* scripts off: the logo mark stands for the picture; windows.css shows what the windows hold */
+@media (scripting: none) {
+  .glade-home .sky { position: absolute; height: 100vh; overflow: hidden; background: radial-gradient(60% 55% at 50% 36%, color-mix(in srgb, #20366d 45%, transparent), transparent 80%), var(--home-base); }
+  .glade-home .hero-mark { display: block; }
+  .glade-home .pill .copy-slot { display: none; }
 }

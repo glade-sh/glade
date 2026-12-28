@@ -1,0 +1,415 @@
+/* The product windows and the sections that show them. One inner grid for all: --in from a pane's edge
+   to its text, --gut from the text edge to code, --lh for every row, --fs for every code font, and
+   the same 24px under the last line. */
+
+/* the debugger rises into the first screen */
+.glade-home .stage { position: relative; z-index: 2; }
+.glade-home .for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.glade-home .under {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 24px;
+  margin-top: 24px;
+  font-size: 15px;
+  color: var(--home-body);
+}
+.glade-home .under a, .glade-home .job li a {
+  display: inline-block;
+  padding: 2px 0;
+  white-space: nowrap;
+  color: var(--home-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--home-link) 40%, transparent);
+  transition: text-decoration-color var(--fast) var(--ease);
+}
+.glade-home .under a:hover, .glade-home .job li a:hover { text-decoration-color: currentColor; }
+
+/* one section per job: words a third, window two thirds, sides alternating */
+.glade-home .job { position: relative; margin-top: var(--sec); }
+.glade-home .job .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 48px; align-items: center; }
+.glade-home .job.flipped .wrap { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+.glade-home .job.flipped .job-words { grid-column: 2; grid-row: 1; }
+.glade-home .job.flipped .winbox { grid-column: 1; grid-row: 1; }
+.glade-home .job h2 { font-size: 40px; }
+.glade-home .job-words p { margin-top: 12px; font-size: 18px; color: var(--home-body); text-wrap: pretty; }
+.glade-home .job-words ul { margin-top: 20px; display: grid; justify-items: start; gap: 12px; list-style: none; }
+@media (max-width: 1179px) {
+  .glade-home .job .wrap { column-gap: 32px; }
+}
+@media (max-width: 899px) {
+  .glade-home .job .wrap, .glade-home .job.flipped .wrap { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  .glade-home .job.flipped .job-words, .glade-home .job.flipped .winbox { grid-column: 1; grid-row: auto; }
+  .glade-home .job h2 { font-size: 34px; }
+}
+
+/* the window */
+.glade-home .winbox { position: relative; min-width: 0; container-type: inline-size; }
+/* a window's shadow reaches past it: words beside or under one are drawn above the shadow */
+.glade-home .under, .glade-home .job-words { position: relative; z-index: 1; }
+.glade-home .win {
+  --in: 24px;
+  --gut: 48px;
+  --top: 24px;
+  --pr: 12px;
+  --fs: 13.5px;
+  --lh: 26px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  color: var(--home-w-text);
+  background: var(--home-w-ed);
+  letter-spacing: 0;
+  box-shadow: 0 0 0 1px var(--home-win-rim), var(--home-win-shadow);
+}
+.glade-home .titlebar {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--in);
+  background: var(--home-w-title);
+  font-size: 13.5px;
+  color: var(--home-w-mute);
+  border-bottom: 1px solid var(--home-w-line);
+  position: relative;
+}
+.glade-home .lights { display: flex; gap: 8px; flex: none; }
+.glade-home .lights i { width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--home-w-mute) 34%, transparent); }
+.glade-home .ttl { position: absolute; left: 0; right: 0; text-align: center; font-weight: 550; pointer-events: none; }
+
+/* every pane opens with the same 48px strip: file, "Variables", preview or terminal share one baseline */
+.glade-home .tabs, .glade-home .vhead, .glade-home .side h3 {
+  height: 48px;
+  flex: none;
+  border-bottom: 1px solid var(--home-w-line);
+  font-size: 13.5px;
+  line-height: 47px;
+  white-space: nowrap;
+}
+.glade-home .tabs { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--home-w-side); padding-right: var(--in); }
+.glade-home .etab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 var(--in);
+  background: var(--home-w-ed);
+  color: var(--home-w-text);
+  border-right: 1px solid var(--home-w-line);
+  min-width: 0;
+}
+.glade-home .cloud { width: 15px; height: 9px; border-radius: 9px; background: var(--home-f); flex: none; }
+.glade-home .vhead { padding: 0 var(--in); color: var(--home-body); background: var(--home-w-side); }
+.glade-home .vhead b { color: var(--home-text); font-weight: 600; margin-left: 4px; }
+
+/* gutter: a mark column centred --in + 8px from the pane's edge, numbers, then code at --in + --gut */
+.glade-home .code {
+  font-family: var(--mono);
+  font-size: var(--fs);
+  line-height: var(--lh);
+  padding: var(--top) 0 24px;
+  color: var(--home-w-text);
+  tab-size: 2;
+  font-variant-ligatures: none;
+}
+.glade-home .ln { display: flex; position: relative; isolation: isolate; }
+.glade-home .no {
+  width: calc(var(--in) + var(--gut));
+  flex: none;
+  text-align: right;
+  padding-right: var(--pr);
+  font-style: normal;
+  color: color-mix(in srgb, var(--home-w-mute) 80%, var(--home-w-ed));
+  user-select: none;
+}
+.glade-home .ln code {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  padding-left: calc(var(--ind) + 2ch);
+  text-indent: -2ch;
+  padding-right: 8px;
+}
+.glade-home .ln code span { text-indent: 0; }
+.glade-home .syn .k { color: var(--home-k); }
+.glade-home .syn .t { color: var(--home-t); }
+.glade-home .syn .f { color: var(--home-f); }
+.glade-home .syn .s { color: var(--home-s); }
+.glade-home .syn .p { color: var(--home-w-mute); }
+.glade-home .syn .a, .glade-home .syn .n { color: var(--home-n); }
+
+/* debugger: as large as its full width allows, never wrapping a line */
+.glade-home .vs { --top: 16px; --fs: clamp(12px, calc((100cqw - 409px) / 50.4), 15px); --lh: 28px; }
+.glade-home .vs-body { display: flex; }
+.glade-home .side { width: 312px; flex: none; background: var(--home-w-side); border-right: 1px solid var(--home-w-line); display: flex; flex-direction: column; overflow: hidden; }
+.glade-home .sec h3 { padding: 0 var(--in); color: var(--home-w-mute); font-weight: 400; }
+.glade-home .sec h3 span { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.glade-home .sec ul { list-style: none; font-family: var(--mono); font-size: var(--fs); }
+.glade-home ul.varlist { margin: var(--top) var(--in) 0; min-height: calc(5 * var(--lh)); }
+/* a row is as tall as a code line and carries its font size, so the small text shares the code's baseline */
+.glade-home .v { font-size: var(--fs); line-height: var(--lh); white-space: nowrap; transition: opacity var(--fast) var(--ease); }
+.glade-home .v.off { opacity: 0; }
+.glade-home .r, .glade-home .twisty { font: 14px/20px var(--mono); }
+.glade-home .twisty { display: inline-block; line-height: 24px; position: relative; white-space: pre; }
+.glade-home .twisty::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 8px;
+  border-left: 5px solid var(--home-w-mute);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform var(--move) var(--ease);
+}
+.glade-home .twisty[aria-expanded=true]::before { transform: rotate(90deg); }
+.glade-home .kids { padding-left: 16px; }
+.glade-home .kids[hidden] { display: none; }
+.glade-home .vn { color: var(--home-f); }
+.glade-home .vv { color: var(--home-w-mute); }
+.glade-home .str { color: var(--home-s); }
+/* the call stack starts on code line 7 */
+.glade-home .stack h3 { font-family: var(--mono); font-size: var(--fs); height: var(--lh); line-height: var(--lh); border: 0; margin-top: var(--lh); }
+.glade-home .stack h3 span { font-family: var(--sans); }
+.glade-home ul.calls { margin: 0 calc(var(--in) - 8px); }
+.glade-home .calls li { display: flex; align-items: baseline; padding: 0 8px; height: var(--lh); line-height: var(--lh); white-space: nowrap; border-radius: 6px; transition: opacity var(--fast) var(--ease); }
+.glade-home .calls li::before { content: "\200b"; }
+.glade-home .calls li span, .glade-home .calls b { font-size: 12px; }
+.glade-home .calls li:first-child { background: color-mix(in srgb, var(--home-link) 13%, transparent); }
+.glade-home .calls b { font-weight: 500; color: var(--home-w-mute); margin-left: auto; padding-left: 16px; }
+.glade-home .vs:not(.paused) .calls li { opacity: 0; }
+.glade-home .editor { flex: 1; min-width: 0; background: var(--home-w-ed); display: flex; flex-direction: column; }
+.glade-home .toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  background: var(--home-w-raise);
+  box-shadow: inset 0 0 0 1px var(--home-w-line);
+  transition: opacity var(--move) var(--ease), visibility 0s;
+}
+.glade-home .vs:not(.paused) .toolbar { opacity: 0; visibility: hidden; transition: opacity var(--move) var(--ease), visibility 0s .22s; }
+.glade-home .toolbar button { width: 34px; height: 30px; border-radius: 6px; display: grid; place-items: center; color: var(--home-link); position: relative; z-index: 1; }
+.glade-home .toolbar button:hover { background: color-mix(in srgb, var(--home-link) 15%, transparent); }
+.glade-home .toolbar svg { width: 17px; height: 17px; fill: currentColor; }
+.glade-home .toolbar svg .s { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.glade-home .svc { flex: 1 0 auto; position: relative; isolation: isolate; }
+.glade-home .code.svc { padding-bottom: 16px; }
+/* the current line: one band that glides; before it exists, and on the workflow, the line's own */
+.glade-home .svc .ln::before, .glade-home .codeview .ln::before, .glade-home .workflow-scene .ln::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+.glade-home .svc .ln::before, .glade-home .workflow-scene .ln::before { background: color-mix(in srgb, var(--home-link) 14%, transparent); }
+.glade-home .svc .ln.cur::before, .glade-home .workflow-scene .ln.cur::before { opacity: 1; }
+.glade-home .svc.banded .ln.cur::before { opacity: 0; }
+.glade-home .curline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--home-link) 14%, transparent);
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+.glade-home .curline.on { opacity: 1; }
+.glade-home .curline.glide { transition: top .16s var(--ease), opacity var(--fast) var(--ease); }
+.glade-home .bpbtn {
+  position: absolute !important;
+  left: calc(var(--in) - 5px);
+  top: calc(var(--lh) / 2 - 13px);
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.glade-home .bpbtn::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--home-stop);
+  opacity: 0;
+  transform: scale(2.2);
+  transition: opacity var(--fast) var(--ease), transform var(--move) var(--ease);
+}
+.glade-home .bpbtn:hover::after { opacity: .4; transform: none; }
+.glade-home .bpbtn[aria-pressed=true]::after { opacity: 1; transform: none; box-shadow: 0 0 12px color-mix(in srgb, var(--home-stop) 55%, transparent); }
+
+/* result: the dot under the line numbers, the words under the code */
+.glade-home .panel { flex: none; border-top: 1px solid var(--home-w-line); background: var(--home-w-side); padding: 24px var(--in) 24px 0; }
+.glade-home .trow { display: flex; align-items: center; font-family: var(--mono); font-size: 14px; line-height: 20px; }
+.glade-home .state {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.6px solid var(--home-w-mute);
+  flex: none;
+  display: grid;
+  place-items: center;
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+  margin-left: calc(var(--in) + var(--gut) - var(--pr) - var(--fs) * .3 - 8px);
+  margin-right: calc(var(--pr) + var(--fs) * .3 - 8px);
+}
+.glade-home .trow[data-state=paused] .state { border-color: transparent; background: radial-gradient(circle, var(--home-warn) 0 4.5px, transparent 5px); }
+.glade-home .trow[data-state=passed] .state { border-color: var(--home-pass); background: var(--home-pass); }
+.glade-home .trow[data-state=passed] .state::after { content: ""; width: 4px; height: 8px; border: solid var(--home-w-side); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.glade-home .tsub { padding: 8px 0 0 calc(var(--in) + var(--gut)); font-size: 14px; line-height: 20px; color: var(--home-w-mute); }
+.glade-home .tsub[data-state=paused] { color: var(--home-warn); }
+.glade-home .tsub[data-state=passed] { color: var(--home-pass); font-weight: 600; }
+.glade-home .status {
+  height: 32px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 var(--in);
+  font-size: 12.5px;
+  background: #4256c9;
+  color: #fff;
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.glade-home .status::before { content: ""; position: absolute; inset: 0; background: #5b3fc4; z-index: -1; opacity: 0; transition: opacity var(--fast) var(--ease); }
+.glade-home .vs.paused .status::before { opacity: 1; }
+.glade-home .grow { flex: 1; }
+
+/* terminals */
+.glade-home .source, .glade-home .run { display: flex; flex-direction: column; min-width: 0; }
+.glade-home .run { border-top: 1px solid var(--home-w-line); }
+.glade-home .term {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: var(--fs);
+  line-height: var(--lh);
+  padding: var(--top) var(--in) 24px;
+  background: var(--home-w-side);
+  font-variant-ligatures: none;
+}
+.glade-home .snip .term { background: var(--home-w-ed); }
+.glade-home .term .row { white-space: pre-wrap; overflow-wrap: break-word; }
+.glade-home .cmdline { color: var(--home-w-text); font-weight: 600; }
+.glade-home .ps { color: var(--home-prompt); margin-right: .4ch; }
+.glade-home .cmdline .str { color: var(--home-s); font-weight: 500; }
+.glade-home .ok { color: var(--home-pass); font-weight: 600; }
+.glade-home .dim { color: var(--home-w-mute); font-weight: 400; }
+.glade-home .result { font-weight: 600; }
+.glade-home .short { margin-top: 16px; font: 13px/20px var(--sans); color: var(--home-w-mute); }
+.glade-home .source .ln::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--in) + 4.5px);
+  top: calc(var(--lh) / 2 - 5.5px);
+  width: 5px;
+  height: 9px;
+  border: solid var(--home-pass);
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transform: rotate(45deg);
+}
+.glade-home .source .ln.checked::after { opacity: 1; }
+
+/* the workflow: its longest line is 88 characters */
+.glade-home .workflow-scene { --gut: 32px; --fs: clamp(12px, calc((100cqw - 100px) / 53.4), 13.5px); }
+
+/* component and page: one strip of two files, one cell for both panes */
+.glade-home .filetabs { justify-content: flex-start; gap: 0; }
+.glade-home .filetabs button { border-radius: 0; background: transparent; color: var(--home-w-mute); border-right: 1px solid var(--home-w-line); }
+.glade-home .filetabs button[aria-selected=true] { background: var(--home-w-ed); color: var(--home-w-text); box-shadow: inset 0 2px 0 var(--home-f); }
+.glade-home .filetabs button:hover { color: var(--home-w-text); }
+.glade-home .filetabs button:focus-visible { outline-offset: -3px; }
+.glade-home .stack-panes { display: grid; }
+.glade-home .stack-panes > .web { grid-area: 1/1; min-width: 0; display: flex; flex-direction: column; }
+.glade-home .stack-panes > .web:not(.on) { visibility: hidden; }
+.glade-home .web .filename { display: none; }
+.glade-home .panes { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
+.glade-home .codeview { min-width: 0; background: var(--home-w-ed); }
+.glade-home .codeview .ln::before { background: var(--home-link); }
+.glade-home .codeview .ln.lit::before { opacity: .22; }
+.glade-home .viewport { display: flex; flex-direction: column; min-width: 0; background: var(--home-view); color: var(--home-text); border-top: 1px solid var(--home-w-line); }
+.glade-home .page { flex: 1; display: grid; place-items: center; padding: 24px; }
+.glade-home .card { width: min(380px, 100%); text-align: left; background: var(--home-card); border: 1px solid var(--home-line); box-shadow: var(--home-shadow); }
+.glade-home .card h3 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.glade-home .press { transition: background-color var(--fast) var(--ease), filter var(--fast) var(--ease); }
+.glade-home .press:active { filter: brightness(.93); }
+.glade-home .saved { min-height: 26px; margin-top: 16px; font-size: 17px; }
+.glade-home .saved span { display: inline-block; transition: opacity .15s; }
+.glade-home .saved.off span { opacity: 0; }
+.glade-home .slds { border-radius: 12px; }
+.glade-home .slds h3 { padding: 24px 24px 8px; }
+.glade-home .slds .card-body { padding: 16px 24px 24px; }
+.glade-home .slds .press { height: 48px; padding: 0 28px; border: 1px solid color-mix(in srgb, var(--home-link) 55%, transparent); border-radius: 8px; color: var(--home-link); font-size: 17px; font-weight: 550; }
+.glade-home .slds .press:hover, .glade-home .classic .press:hover { background: color-mix(in srgb, var(--home-link) 10%, transparent); }
+.glade-home .classic { font-family: Arial, Helvetica, sans-serif; border-top: 4px solid var(--home-link); border-radius: 8px; letter-spacing: 0; }
+.glade-home .classic h3 { padding: 16px 24px 12px; }
+.glade-home .classic .card-body { padding: 24px 15px; margin: 0 8px 8px; border: 1px solid var(--home-line); }
+.glade-home .classic .press { height: 44px; padding: 0 24px; border: 1px solid color-mix(in srgb, var(--home-body) 60%, transparent); border-radius: 4px; background: var(--home-w-raise); font: bold 16px Arial, Helvetica, sans-serif; }
+/* side by side only where the longest line of code fits beside the preview */
+@container (min-width: 900px) {
+  .glade-home .panes { grid-template-columns: minmax(0, 1fr) 300px; }
+  .glade-home .preview-scene .viewport { border-top: 0; border-left: 1px solid var(--home-w-line); }
+}
+
+/* medium: variables and call stack sit under the code, so no line wraps */
+@media (max-width: 1279px) {
+  .glade-home .vs { --fs: clamp(12px, calc((100cqw - 105px) / 50.4), 15px); }
+  .glade-home .vs-body { flex-direction: column; }
+  .glade-home .side { --fs: 14px; --lh: 24px; order: 2; width: auto; flex: none; flex-direction: row; gap: 48px; padding: 8px var(--in) 16px; border-right: 0; border-top: 1px solid var(--home-w-line); }
+  .glade-home .side .sec { flex: 1; min-width: 0; }
+  .glade-home .side h3, .glade-home .side .stack h3 { font: 13.5px/32px var(--sans); height: 32px; padding: 0; margin: 0; border: 0; }
+  .glade-home ul.varlist { margin: 0; min-height: 0; }
+  .glade-home ul.calls { margin: 0 -8px; }
+  .glade-home .editor { order: 1; }
+  .glade-home .panel { padding-top: 16px; padding-bottom: 16px; }
+}
+@media (max-width: 899px) {
+  .glade-home .vs { --fs: 13.5px; --lh: 24px; }
+  .glade-home .side { flex-direction: column; gap: 0; padding-bottom: 24px; }
+  .glade-home .stack { display: none; }
+  .glade-home .toolbar button { width: 32px; }
+  .glade-home ul.varlist { margin-left: 14px; }
+}
+/* phones: the window takes the page's own edge, and a tighter gutter inside */
+@media (max-width: 639px) {
+  .glade-home .win { --in: 16px; --gut: 32px; --pr: 8px; --fs: 13px; --lh: 24px; }
+  .glade-home .ln code { padding-right: 4px; }
+  .glade-home .bpbtn { left: calc(var(--in) - 4px); width: 24px; height: 24px; top: calc(var(--lh) / 2 - 12px); }
+  .glade-home .snip .cmdline { padding-left: 2ch; text-indent: -2ch; }
+  .glade-home .filetabs .etab { padding: 0 12px; gap: 6px; font-size: 13px; }
+  .glade-home .workflow-scene .etab { border-right: 0; background: transparent; }
+}
+@media (max-width: 479px) {
+  .glade-home .result .dim { display: none; }
+}
+@media (max-width: 379px) {
+  .glade-home .filetabs .cloud { display: none; }
+}
+
+/* scripts off: both files are shown, one after the other, with their answers */
+@media (scripting: none) {
+  .glade-home .filetabs { display: none; }
+  .glade-home .stack-panes { display: block; }
+  .glade-home .stack-panes > .web:not(.on) { visibility: visible; }
+  .glade-home .web .filename { display: flex; }
+  .glade-home .saved.off span { opacity: 1; }
+  .glade-home .vs .toolbar, .glade-home .vs .calls li { opacity: 0; visibility: hidden; }
+  .glade-home .vs .status::before, .glade-home .vs .svc .ln.cur::before { opacity: 0; }
+  .glade-home .vs .state { border-color: var(--home-w-mute); background: none; }
+  .glade-home .vs .tsub { visibility: hidden; }
+}

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { pageStyles } from './pageStyles'
+import { shaderPlugin } from './minifyShader'
 import routeManifest from '../routes.json'
 
 const tunnelAllowedHosts = [
@@ -306,7 +307,7 @@ export default defineConfig({
     }
   },
   vite: {
-    plugins: [outlineGuard, searchRanking],
+    plugins: [outlineGuard, searchRanking, shaderPlugin],
     server: {
       allowedHosts: tunnelAllowedHosts
     },

@@ -4,6 +4,8 @@ import { performancePolicy } from '../../scripts/performance-policy.mjs'
 
 type Metrics = {
   jsCssBytes: number
+  // the home page's picture: a chunk of its own, fetched after the page is usable
+  pictureBytes: number
   lcpMs: number
   cls: number
   tbtMs: number
@@ -14,7 +16,8 @@ type Baseline = {
     platform: string
     runs: number
   }
-  routes: Record<string, { median: Metrics }>
+  routes: Record<string, { median: Omit<Metrics, 'pictureBytes'> }>
+  picture: { bytes: number }
 }
 
 const baseline = JSON.parse(
@@ -25,7 +28,7 @@ function median(samples: Metrics[], key: keyof Metrics) {
   return [...samples].sort((left, right) => left[key] - right[key])[Math.floor(samples.length / 2)][key]
 }
 
-async function capture(browser: Browser, route: string) {
+async function capture(browser: Browser, origin: string, route: string) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const page = await context.newPage()
   const session = await context.newCDPSession(page)
@@ -53,14 +56,18 @@ async function capture(browser: Browser, route: string) {
       for (const entry of list.getEntries()) window.__gladePerf.tbtMs += Math.max(0, entry.duration - 50)
     }).observe({ type: 'longtask', buffered: true })
   })
-  await page.goto(`http://127.0.0.1:4173${route}`, { waitUntil: 'networkidle' })
+  // nothing is scrolled: what is counted is everything a first visit loads before it is
+  await page.goto(origin + route, { waitUntil: 'networkidle' })
   await page.waitForTimeout(500)
   const result = await page.evaluate(() => {
     const assets = performance
       .getEntriesByType('resource')
-      .filter((entry) => /^http:\/\/127\.0\.0\.1:4173\/.+\.(?:js|css)(?:\?|$)/.test(entry.name)) as PerformanceResourceTiming[]
+      .filter((entry) => entry.name.startsWith(location.origin) && /\.(?:js|css)(?:\?|$)/.test(entry.name)) as PerformanceResourceTiming[]
+    const bytes = (entries: PerformanceResourceTiming[]) => entries.reduce((total, entry) => total + entry.encodedBodySize, 0)
+    const picture = assets.filter((entry) => /\/assets\/chunks\/picture\.[\w-]+\.js/.test(entry.name))
     return {
-      jsCssBytes: assets.reduce((total, entry) => total + entry.encodedBodySize, 0),
+      jsCssBytes: bytes(assets.filter((entry) => !picture.includes(entry))),
+      pictureBytes: bytes(picture),
       ...window.__gladePerf
     }
   })
@@ -74,9 +81,10 @@ test('asset size and calibrated performance stay inside their stored budgets', a
 
   for (const route of ['/', '/get-started']) {
     const samples: Metrics[] = []
-    for (let run = 0; run < policy.runs; run += 1) samples.push(await capture(browser, route))
+    for (let run = 0; run < policy.runs; run += 1) samples.push(await capture(browser, testInfo.project.use.baseURL!, route))
     const current = {
       jsCssBytes: median(samples, 'jsCssBytes'),
+      pictureBytes: median(samples, 'pictureBytes'),
       lcpMs: median(samples, 'lcpMs'),
       cls: median(samples, 'cls'),
       tbtMs: median(samples, 'tbtMs')
@@ -86,6 +94,10 @@ test('asset size and calibrated performance stay inside their stored budgets', a
     const stored = baseline.routes[route].median
 
     expect(current.jsCssBytes, `${route} JS/CSS bytes`).toBeLessThanOrEqual(stored.jsCssBytes * 1.05)
+    if (route === '/') {
+      expect(current.pictureBytes, 'the picture chunk loaded').toBeGreaterThan(0)
+      expect(current.pictureBytes, 'picture chunk bytes').toBeLessThanOrEqual(baseline.picture.bytes * 1.05)
+    }
     // Real CDP throttling inherits the host's CPU speed. Keep deterministic
     // asset growth checked everywhere, but compare lab timing only on the
     // platform where this profile was calibrated.

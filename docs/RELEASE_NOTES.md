@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- glade.sh has a new home page: a debugger on the first screen, a section for each job, and a contour hill
+  that answers the pointer.
+
 <a name="v054"></a>
 
 ## v0.5.4 - 2026-12-26
