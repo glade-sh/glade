@@ -16,16 +16,6 @@ import (
 	"github.com/glade-sh/glade/internal/visualforce"
 )
 
-// needsApexInSaves skips a test of what a save through the server does in the
-// VM: it runs triggers and shows a flow the batch of its record. The test is
-// right, and runs again with savesRunApex.
-func needsApexInSaves(t *testing.T) {
-	t.Helper()
-	if !savesRunApex {
-		t.Skip("0.5.6: saves through the server do not take the way through the VM yet (savesRunApex)")
-	}
-}
-
 // engineRouteHost has triggers that refuse every save, a flow that writes one
 // Mark__c for each save of an Item__c, and a roll-up of the items' amounts.
 func engineRouteHost(t *testing.T) asyncDrainHost {

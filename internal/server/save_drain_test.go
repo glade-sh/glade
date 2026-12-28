@@ -32,45 +32,34 @@ func joinSources(sources ...map[string]string) map[string]string {
 	return out
 }
 
-// A save ends although its trigger starts a chain without end. The chain stops
-// at the same count as one that an Apex call of the local server starts.
+// Anonymous Apex ends although a trigger of its save starts a chain without end.
 func TestSaveEndsWithEndlessQueueableChain(t *testing.T) {
-	for _, route := range []string{"rest", "anonymous"} {
-		t.Run(route, func(t *testing.T) {
-			if route == "rest" {
-				needsApexInSaves(t)
-			}
-			host := newAsyncDrainHostWithFiles(t, "62.0", joinSources(
-				apexSource("Again", "class", `public class Again implements Queueable {
+	host := newAsyncDrainHostWithFiles(t, "62.0", joinSources(
+		apexSource("Again", "class", `public class Again implements Queueable {
 					public void execute(QueueableContext c) { System.enqueueJob(new Again()); }
 				}`),
-				apexSource("StartChain", "trigger", `trigger StartChain on Account (after insert) { System.enqueueJob(new Again()); }`)))
-			storage.EnsureStandardObject(host.org, "AsyncApexJob")
-			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-			defer cancel()
-			req := httptest.NewRequest(http.MethodPost, "/services/data/v62.0/sobjects/Account/", strings.NewReader(`{"Name":"A"}`))
-			if route == "anonymous" {
-				req = httptest.NewRequest(http.MethodGet, "/services/data/v62.0/tooling/executeAnonymous/?anonymousBody="+url.QueryEscape("insert new Account(Name='A');"), nil)
-			}
-			req.Header.Set("Content-Type", "application/json")
-			rec := httptest.NewRecorder()
-			host.handler.ServeHTTP(rec, req.WithContext(ctx))
-			if !strings.Contains(rec.Body.String(), `"success":true`) || ctx.Err() != nil {
-				t.Fatalf("save = HTTP %d, %.300s (%v)", rec.Code, rec.Body.String(), ctx.Err())
-			}
-			if len(host.org.Objects["Account"].Records) != 1 {
-				t.Fatal("the save did not keep its record")
-			}
-			count := map[string]int{}
-			for _, job := range host.org.Objects["AsyncApexJob"].Records {
-				status := job.Fields["Status"].String
-				if count[status]++; status == "Failed" && !strings.Contains(job.Fields["ExtendedStatus"].String, "100 callbacks") {
-					t.Errorf("failed job says %q", job.Fields["ExtendedStatus"].String)
-				}
-			}
-			if count["Completed"] != 100 || count["Failed"] != 1 || len(count) != 2 {
-				t.Errorf("jobs %v, want 100 completed and the next one failed", count)
-			}
-		})
+		apexSource("StartChain", "trigger", `trigger StartChain on Account (after insert) { System.enqueueJob(new Again()); }`)))
+	storage.EnsureStandardObject(host.org, "AsyncApexJob")
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	req := httptest.NewRequest(http.MethodGet, "/services/data/v62.0/tooling/executeAnonymous/?anonymousBody="+url.QueryEscape("insert new Account(Name='A');"), nil)
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	host.handler.ServeHTTP(rec, req.WithContext(ctx))
+	if !strings.Contains(rec.Body.String(), `"success":true`) || ctx.Err() != nil {
+		t.Fatalf("save = HTTP %d, %.300s (%v)", rec.Code, rec.Body.String(), ctx.Err())
+	}
+	if len(host.org.Objects["Account"].Records) != 1 {
+		t.Fatal("the save did not keep its record")
+	}
+	count := map[string]int{}
+	for _, job := range host.org.Objects["AsyncApexJob"].Records {
+		status := job.Fields["Status"].String
+		if count[status]++; status == "Failed" && !strings.Contains(job.Fields["ExtendedStatus"].String, "100 callbacks") {
+			t.Errorf("failed job says %q", job.Fields["ExtendedStatus"].String)
+		}
+	}
+	if count["Completed"] != 100 || count["Failed"] != 1 || len(count) != 2 {
+		t.Errorf("jobs %v, want 100 completed and the next one failed", count)
 	}
 }

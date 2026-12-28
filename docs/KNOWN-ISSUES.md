@@ -430,7 +430,7 @@ In a save with partial success, if records that a flow creates are refused for t
 
 If a flow and its subflow each have a Create Records element with the same name, the subflow can lose the ID of its new record. A later element that uses the ID then writes an empty lookup, without an error. Give the elements different names.
 
-A request that saves several line items through the local server with `allOrNone` false can set the `Amount` of an Opportunity to 0. This needs a workflow that writes `TotalPrice`, a flow that refuses the line after that, another line that is saved, and an Opportunity without products whose `Amount` was typed in. The answer does not mention the lost amount. Send these lines with `allOrNone` true, or one by one.
+A Bulk request, or a request with `allOrNone` false, that saves several opportunity products through the local server can set the `Amount` of an Opportunity to 0. This needs a workflow that writes `TotalPrice`, a flow that refuses the line after that, another line that is saved, and an Opportunity without products whose `Amount` was typed in. The answer does not mention the lost amount. Send these lines through REST with `allOrNone` true, or one by one. Quotes and orders are not affected.
 
 ## Flow queries
 
