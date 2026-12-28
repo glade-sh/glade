@@ -84,7 +84,9 @@ func TestRefusedDeleteTakesStaticsBack(t *testing.T) {
 				if source == "SrcTrg" {
 					queries = batches
 					if bad {
-						queries++ // The refused record runs its flows on its own.
+						// The refused record runs its flows at its own place,
+						// and parts the others.
+						queries += 1 + min(n-2, 1)
 					}
 				}
 				for _, used := range []bool{false, true} {

@@ -1034,16 +1034,22 @@ func (e *Engine) delete(records []storage.Record, runs *SaveRuns, check WriteAcc
 	results := make([]Result, len(records))
 	// A batched before-delete flow must not run for a row the caller may not
 	// delete, so such a batch goes row by row.
-	if check == nil || len(records) < 2 || e.FlowDML == nil || !slices.ContainsFunc(records, func(row storage.Record) bool {
+	if e.flowsBeforeDeleteBatch(records) && (check == nil || !slices.ContainsFunc(records, func(row storage.Record) bool {
 		return check.denial("delete", row) != nil
-	}) {
+	})) {
+		if runs == nil {
+			runs = &SaveRuns{} // The parts of the list share its references.
+		}
 		e.deleteWithFlowsFirst(records, runs, results)
+		return results
 	}
+	e.deleteEach(records, runs, check, results)
+	return results
+}
+
+func (e *Engine) deleteEach(records []storage.Record, runs *SaveRuns, check WriteAccess, results []Result) {
 	ctx := runs.deleteContext(e)
 	for i, record := range records {
-		if results[i].Success {
-			continue
-		}
 		if err := check.denial("delete", record); err != nil {
 			results[i] = resultFromError(record.ID, err)
 			continue
@@ -1054,7 +1060,6 @@ func (e *Engine) delete(records []storage.Record, runs *SaveRuns, check WriteAcc
 		}
 		results[i] = Result{ID: record.ID, Success: true}
 	}
-	return results
 }
 
 func (e *Engine) Upsert(records []storage.Record) []Result {

@@ -14,3 +14,4 @@ internal/startupcache/testdata/trigger-local-methods-579acf3ab6.gob
 internal/vm/pdf_assets/missing.png
 internal/vm/pdfassets/unicode.woff2
 internal/vm/pdf_assets/img/logo190.png
+internal/tzdata/zoneinfo.zip

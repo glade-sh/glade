@@ -194,46 +194,56 @@ var errDeleteRowByRow = errors.New("dml: delete row by row")
 // whole batch is still visible, then deletes the rows. A row can be refused by
 // its interview, by the save of the writes the interviews hold, or by the delete
 // after them, and a refused row keeps nothing of its flows. So the attempt is
-// taken back and made again without the refused rows, so that a trigger on the
-// flows' writes still gets them together. results shows the deleted rows. The
-// caller deletes the others one by one, and they get their own errors.
+// taken back and split at the refused rows. Each of them is deleted at its own
+// place in the list, as the rows after it can be what refuses it, and the rows
+// between them stay together for the triggers on the flows' writes.
+//
+// The interviews of a batch without a refusal all see the batch undeleted.
+// NATIVE flow_batch_visits/org.tsv deleteMany istest 50.0 62.0 67.0 68.0.
 func (e *Engine) deleteWithFlowsFirst(rows []storage.Record, runs *SaveRuns, results []Result) {
-	if len(rows) < 2 || e.FlowDML == nil {
+	refused := make(map[int]bool)
+	if len(rows) > 1 && e.tryDelete(rows, runs, refused) {
+		for i, row := range rows {
+			results[i] = Result{ID: row.ID, Success: true}
+		}
 		return
 	}
-	name := rows[0].Object
-	if !hasActiveBeforeDeleteFlow(e.Org.Objects[name].Definition) || strings.EqualFold(name, "FeedItem") || strings.EqualFold(name, "FeedComment") {
+	if len(refused) == 0 {
+		e.deleteEach(rows, runs, nil, results)
 		return
 	}
-	left := make([]int, len(rows))
-	for i, row := range rows {
-		if row.Object != name {
-			return
+	start := 0
+	for i := range rows {
+		if !refused[i] {
+			continue
 		}
-		left[i] = i
+		if start < i {
+			e.deleteWithFlowsFirst(rows[start:i], runs, results[start:i])
+		}
+		e.deleteEach(rows[i:i+1], runs, nil, results[i:i+1])
+		start = i + 1
 	}
-	// Each stage can refuse rows: the check before the flows, a flow, the delete.
-	for range 4 {
-		if len(left) < 2 {
-			return
-		}
-		refused := make(map[int]bool)
-		if e.tryDelete(rows, left, runs, refused) {
-			for _, i := range left {
-				results[i] = Result{ID: rows[i].ID, Success: true}
-			}
-			return
-		}
-		if len(refused) == 0 {
-			return
-		}
-		left = slices.DeleteFunc(left, func(i int) bool { return refused[i] })
+	if start < len(rows) {
+		e.deleteWithFlowsFirst(rows[start:], runs, results[start:])
 	}
 }
 
-// tryDelete deletes the named rows with their flows, or none of them. refused
-// gets the rows that stood in the way.
-func (e *Engine) tryDelete(rows []storage.Record, left []int, runs *SaveRuns, refused map[int]bool) (done bool) {
+// flowsBeforeDeleteBatch reports rows whose flows before the delete can share a
+// batch.
+func (e *Engine) flowsBeforeDeleteBatch(rows []storage.Record) bool {
+	if len(rows) < 2 || e.FlowDML == nil {
+		return false
+	}
+	name := rows[0].Object
+	if !hasActiveBeforeDeleteFlow(e.Org.Objects[name].Definition) || strings.EqualFold(name, "FeedItem") || strings.EqualFold(name, "FeedComment") {
+		return false
+	}
+	return !slices.ContainsFunc(rows, func(row storage.Record) bool { return row.Object != name })
+}
+
+// tryDelete deletes the rows with their flows, or none of them. refused gets
+// the rows that stood in the way.
+func (e *Engine) tryDelete(rows []storage.Record, runs *SaveRuns, refused map[int]bool) (done bool) {
 	publish := func(bool) {}
 	if e.ChangeObserver != nil && e.ChangeCheckpoint == nil {
 		publish = e.bufferChanges()
@@ -274,11 +284,11 @@ func (e *Engine) tryDelete(rows []storage.Record, left []int, runs *SaveRuns, re
 		publish(done)
 	}()
 	ctx := runs.deleteContext(e)
-	if !e.prepareDeleteFlows(rows, left, ctx, refused) {
+	if !e.prepareDeleteFlows(rows, ctx, refused) {
 		return false
 	}
-	for _, i := range left {
-		if e.deleteOneWithContext(rows[i], ctx) != nil {
+	for i, row := range rows {
+		if e.deleteOneWithContext(row, ctx) != nil {
 			refused[i] = true
 		}
 	}
@@ -289,13 +299,12 @@ func (e *Engine) tryDelete(rows []storage.Record, left []int, runs *SaveRuns, re
 // their held writes. Like the flows after a save, each flow finishes for all
 // rows before the next one reads the store. It reports false if a row cannot go
 // or an interview fails. Cascades retain their own validation and flow callbacks.
-func (e *Engine) prepareDeleteFlows(rows []storage.Record, left []int, ctx *deleteContext, refused map[int]bool) bool {
-	name := rows[left[0]].Object
+func (e *Engine) prepareDeleteFlows(rows []storage.Record, ctx *deleteContext, refused map[int]bool) bool {
+	name := rows[0].Object
 	object := e.Org.Objects[name]
-	ctx.flowDone = make(map[storage.ID]bool, len(left))
-	images := make([]storage.Record, len(left))
-	for k, i := range left {
-		row := rows[i]
+	ctx.flowDone = make(map[storage.ID]bool, len(rows))
+	images := make([]storage.Record, len(rows))
+	for i, row := range rows {
 		id, stored, found := storage.LookupRecordByID(object.Records, row.ID)
 		if !found || stored.System.IsDeleted || stored.System.Locked && !e.canEditLockedRecord(name) || e.validateObjectID(object.Definition, row) != nil || ctx.flowDone[id] ||
 			e.validateDeleteTarget(name, id, id, map[string]bool{name + ":" + string(id): true}, ctx, nil) != nil {
@@ -303,7 +312,7 @@ func (e *Engine) prepareDeleteFlows(rows []storage.Record, left []int, ctx *dele
 			continue
 		}
 		ctx.flowDone[id] = true
-		images[k] = beforeDeleteImage(stored)
+		images[i] = beforeDeleteImage(stored)
 	}
 	if len(refused) != 0 {
 		return false
@@ -316,10 +325,10 @@ func (e *Engine) prepareDeleteFlows(rows []storage.Record, left []int, ctx *dele
 		if !activeFlowForTrigger(rule, beforeDeleteFlowTrigger) {
 			continue
 		}
-		for k := range images {
-			e.heldSource = images[k].ID
-			if e.applyTriggeredFlows(name, &images[k], beforeDeleteFlowTrigger, "before-delete", rule) != nil {
-				refused[left[k]] = true
+		for i := range images {
+			e.heldSource = images[i].ID
+			if e.applyTriggeredFlows(name, &images[i], beforeDeleteFlowTrigger, "before-delete", rule) != nil {
+				refused[i] = true
 			}
 		}
 		if len(refused) != 0 {
@@ -328,9 +337,9 @@ func (e *Engine) prepareDeleteFlows(rows []storage.Record, left []int, ctx *dele
 		if err := e.SaveFlowTargets(); err != nil {
 			var failure *ProcessFailure
 			if errors.As(err, &failure) {
-				for k := range images {
-					if failure.Failed[images[k].ID] {
-						refused[left[k]] = true
+				for i := range images {
+					if failure.Failed[images[i].ID] {
+						refused[i] = true
 					}
 				}
 			}

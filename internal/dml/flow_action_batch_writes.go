@@ -254,7 +254,7 @@ func (c *flowSaveCohort) otherFlowPending(flow string) bool {
 
 func (c *flowSaveCohort) save(e *Engine) error {
 	for _, group := range c.groups {
-		for _, batch := range group.batches {
+		for n, batch := range group.batches {
 			rows := make([]storage.Record, len(batch))
 			for i, target := range batch {
 				rows[i] = target.record
@@ -274,12 +274,16 @@ func (c *flowSaveCohort) save(e *Engine) error {
 					return err
 				}
 			} else if c.recordTriggered {
-				if err := group.saveRecords(e, batch, rows); err != nil {
-					return err
+				// The parts of a split delete share a statement. Another batch
+				// of this part has one of its own.
+				element := e.flowElement
+				if e.flowElement = group.element; n > 0 {
+					delete(e.flowStatements, group.element)
 				}
-				if group.element.path != "" {
-					// A row deleted on its own later joins this statement.
-					e.countFlowStatement(group.element, len(rows))
+				err := group.saveRecords(e, batch, rows)
+				e.flowElement = element
+				if err != nil {
+					return err
 				}
 			} else if _, _, err := e.saveFlowRows(group.operation, rows, group.checkAccess); err != nil {
 				return err

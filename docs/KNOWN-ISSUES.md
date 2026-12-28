@@ -410,6 +410,8 @@ project is the package itself, set `namespace` in `sfdx-project.json`.
 
 After a save of several records, a flow can use one DML statement for each record, as in 0.5.4, if its Create Records element comes with another element that reads or writes records, a fault path, a record variable, a subflow or a second flow that reads records. A save of more than about 150 records can then reach the DML limit in Glade. Glade does not support a Delete Records element in a flow that runs before a delete.
 
+A delete with partial success is made again without the refused records. If a flow before the delete creates records, a trigger on those records runs once for each group of neighboring records that can be deleted, and once for each refused record. With about 50 or more refused records spread over one delete and a query in that trigger, the delete can reach the limit of 100 queries. Delete fewer records at a time.
+
 ## Flow queries
 
 The queries of a flow that Apex starts, with `Flow.Interview` or an action, do
