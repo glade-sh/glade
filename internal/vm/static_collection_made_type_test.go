@@ -147,6 +147,12 @@ func TestMapPutPathStaysLearnedForMapsHeldAsWiderType(t *testing.T) {
 			for i := range puts {
 				mapPutStaticIndexPut(t, machine, String(fmt.Sprintf("entry_%d", i)), mapPutStaticIndexNode("value"))
 			}
+			location := staticFieldRef{ClassName: "IndexedMapRegistry", FieldName: "Registry"}
+			hint := machine.staticAliasChildHints[machine.staticAliasChildHintKey(snapshotAlias(machine.Globals["this"].Fields["Items"]), location)]
+			// Any other hint walks the record of the registry again on each put.
+			if hint.Kind != staticAliasChildHintMapValueMapField {
+				t.Errorf("registry retained %q hint, want the learned path to the map", hint.Kind)
+			}
 			if hits := recorder.Snapshot().StaticAlias.ChildHintHits; hits < puts-1 {
 				t.Errorf("cached path hits = %d, want at least %d", hits, puts-1)
 			}
