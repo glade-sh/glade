@@ -69,6 +69,40 @@ func (e *Engine) flowFilterMatchesID(operation string, definition storage.Object
 	return e.flowLookupIDValuesEqual(definition, name, stored, value) == (operation == "equals"), true
 }
 
+// flowFilterMatchesCheckbox compares a checkbox with a value that is read, for Equal To
+// and Not Equal To. Get, Update and Delete Records and the filter of an update of $Record
+// all ask here. A checkbox without a stored value is not checked, and one with a formula
+// has its result. An empty Boolean, as of a variable that nothing has set, equals neither
+// value, and Not Equal To it finds the checked records only. known is false for a formula
+// that Glade cannot answer. compared is false for all other fields and operators.
+//
+// NATIVE captures/delete-empty-filter box, boxPrior, boxNe and boxTrue istest 50.0 62.0
+// 67.0 68.0 for Delete Records. The three elements compare alike in flow-filter-operators.
+func (e *Engine) flowFilterMatchesCheckbox(operation string, record storage.Record, definition storage.ObjectDefinition, name string, value storage.Value) (matches, known, compared bool) {
+	field := definition.Fields[name]
+	if field.Type != storage.FieldBoolean && !strings.EqualFold(field.DisplayType, "BOOLEAN") {
+		return false, false, false
+	}
+	equal := false
+	switch strings.ToLower(strings.TrimSpace(operation)) {
+	case "", "equals", "equal", "eq":
+		equal = true
+	case "notequal", "not equal", "notequals", "not equals", "ne":
+	default:
+		return false, false, false
+	}
+	stored, ok := e.flowQueriedFieldValue(record, definition, name)
+	if !ok {
+		return false, false, true
+	}
+	checked := stored.Kind == storage.ValueBoolean && stored.Boolean
+	text := strings.ToLower(strings.TrimSpace(workflowValueString(value)))
+	if value.Kind == "" || value.Kind == storage.ValueNull || text == "" {
+		return checked && !equal, true, true
+	}
+	return (checked == (text == "true")) == equal, true, true
+}
+
 // flowFilterMatchesTime compares a date or datetime field with a time. A date against a
 // datetime field is 00:00 GMT of that day, and a datetime against a date field its day in
 // GMT. compared is false when one of them is empty or no time.

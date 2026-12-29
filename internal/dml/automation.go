@@ -2926,6 +2926,9 @@ func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteria
 	if !ok {
 		return false, false
 	}
+	if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, candidate, targetDefinition, fieldName, sourceValue); compared {
+		return matches, known
+	}
 	if matches, compared := flowFilterMatchesTime(item.Operation, targetDefinition.Fields[fieldName].Type, targetValue, sourceValue); compared {
 		return matches, true
 	}
@@ -4352,6 +4355,13 @@ func (e *Engine) evaluateFlowRecordDeleteCriteria(del storage.FlowRecordDelete, 
 				}
 				continue
 			}
+			name, _ := storage.ResolveFieldName(targetDefinition, namespace, strings.TrimSpace(item.Field))
+			if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, candidate, targetDefinition, name, value); compared {
+				if !matches || !known {
+					return false, known
+				}
+				continue
+			}
 			item.Value, item.SourceField = flowFilterText(value), ""
 			item.Bind(nil)
 		}
@@ -5181,6 +5191,9 @@ func (e *Engine) evaluateFlowLookupCriteriaCached(criterion *storage.WorkflowCri
 		targetValue = storage.NullValue()
 	}
 	field := targetDefinition.Fields[targetField]
+	if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, target, targetDefinition, targetField, sourceValue); compared {
+		return matches, known
+	}
 	if matches, compared := flowFilterMatchesTime(item.Operation, field.Type, targetValue, sourceValue); compared {
 		return matches, true
 	}

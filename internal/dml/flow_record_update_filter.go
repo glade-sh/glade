@@ -61,6 +61,9 @@ func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record
 			return false, false
 		}
 	}
+	if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, record, definition, name, value); compared {
+		return matches, known
+	}
 	text := strings.TrimSpace(flowFilterText(value))
 	empty := value.Kind == "" || value.Kind == storage.ValueNull || text == ""
 	var symbol string
