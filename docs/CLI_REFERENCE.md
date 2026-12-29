@@ -1258,7 +1258,7 @@ Update the Glade binary and bundled assets.
 **Usage**
 
 ```text
-glade update [--dry-run]
+glade update [--dry-run] [--channel stable|preview]
 ```
 
 **Flags**
@@ -1266,6 +1266,7 @@ glade update [--dry-run]
 | Flag | Description |
 | --- | --- |
 | `--dry-run` | Print the update command without running it. |
+| `--channel` | Release channel to install from: stable (default) or preview. A preview build stays on preview unless --channel stable is given. |
 
 **Notes**
 
@@ -1275,6 +1276,7 @@ Running the update command requires GLADE_UPDATE_ALLOW_SHELL=1.
 
 ```text
 glade update --dry-run
+glade update --channel preview --dry-run
 GLADE_UPDATE_ALLOW_SHELL=1 glade update
 ```
 

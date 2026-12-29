@@ -15,6 +15,7 @@ import (
 )
 
 type releaseWorkflowStep struct {
+	If    string            `yaml:"if"`
 	Name  string            `yaml:"name"`
 	Uses  string            `yaml:"uses"`
 	Run   string            `yaml:"run"`
@@ -208,7 +209,7 @@ func TestReleaseWorkflowDistributesStaticDownloadsAfterGitHubPublish(t *testing.
 		`"https://downloads.glade.sh/$VERSION/release-manifest.json"`,
 		`cmp "dist/$VERSION/release-manifest.json" "$public/release-manifest.json"`,
 		"https://downloads.glade.sh/index.json",
-		`any(.versions[]; .version == $version)`,
+		`any(.versions[]; .version == $version and (.channel // "stable") == "stable")`,
 	} {
 		if !strings.Contains(verify, want) {
 			t.Fatalf("public download verification missing %q", want)

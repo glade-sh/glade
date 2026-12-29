@@ -10,8 +10,27 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 const stable = /^v\d+\.\d+\.\d+$/
+const preview = /^v\d+\.\d+\.\d+-preview\.[1-9]\d*$/
 const sourceSHA = /^[0-9a-f]{40}$/
-const newer = (left, right) => left.localeCompare(right, 'en', { numeric: true }) > 0
+const channelOf = version => stable.test(version) ? 'stable' : preview.test(version) ? 'preview' : null
+// Semver order: a pre-release sorts below its release (v1.2.3-preview.9 < v1.2.3).
+const compare = (left, right) => {
+  const split = v => { const [core, pre] = v.slice(1).split(/-(.*)/s); return [core.split('.').map(Number), pre === undefined ? null : pre.split('.')] }
+  const [a, pa] = split(left), [b, pb] = split(right)
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1
+  if (pa === null || pb === null) return pa === pb ? 0 : pa === null ? 1 : -1
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if (pa[i] === undefined) return -1
+    if (pb[i] === undefined) return 1
+    if (pa[i] === pb[i]) continue
+    const na = /^\d+$/.test(pa[i]), nb = /^\d+$/.test(pb[i])
+    if (na && nb) return Number(pa[i]) > Number(pb[i]) ? 1 : -1
+    if (na !== nb) return na ? -1 : 1
+    return pa[i] > pb[i] ? 1 : -1
+  }
+  return 0
+}
+const newer = (left, right) => compare(left, right) > 0
 
 export async function verifyReleaseAuthority({ files, version, expectedSHA, expectedToolsSHA }, execute = execFileSync) {
   const script = name => fileURLToPath(new URL(`./${name}`, import.meta.url))
@@ -41,7 +60,8 @@ export async function verifyReleaseAuthority({ files, version, expectedSHA, expe
 }
 
 export async function publishRelease(bucket, root, version, expectedSHA, expectedToolsSHA, verify = verifyReleaseAuthority) {
-  assert.match(version, stable, 'expected a stable release version')
+  const channel = channelOf(version)
+  assert.ok(channel, 'expected a vX.Y.Z or vX.Y.Z-preview.N release version')
   assert.match(expectedSHA, sourceSHA, 'expected the approved product SHA')
   assert.match(expectedToolsSHA, sourceSHA, 'expected the tagged Tools SHA')
   const files = new Map()
@@ -55,7 +75,7 @@ export async function publishRelease(bucket, root, version, expectedSHA, expecte
   const manifestBytes = await stage('release-manifest.json')
   const manifest = JSON.parse(manifestBytes)
   assert.equal(manifest.schemaVersion, 2)
-  assert.equal(manifest.channel, 'stable')
+  assert.equal(manifest.channel, channel)
   assert.equal(manifest.version, version)
   const ci = JSON.parse(await stage('required-ci-attestation.json'))
   const sf = JSON.parse(await stage('salesforce-release-authority.json'))
@@ -97,10 +117,11 @@ export async function publishRelease(bucket, root, version, expectedSHA, expecte
   assert.deepEqual(checksums, inventory.sort(), 'release checksum inventory mismatch')
   const indexBytes = await readFile(path.join(root, 'index.json'))
   const index = JSON.parse(indexBytes)
-  assert.equal(index.latest, version)
   assert.equal(index.schemaVersion, 1)
   assert.equal(index.channel, 'stable')
-  assert.ok(index.versions.some(row => row.version === version && row.manifest === `https://downloads.glade.sh/${version}/release-manifest.json`))
+  if (channel === 'stable') assert.equal(index.latest, version)
+  else assert.match(index.latest, stable, 'a preview must leave a stable latest in the index')
+  assert.ok(index.versions.some(row => row.version === version && row.manifest === `https://downloads.glade.sh/${version}/release-manifest.json` && (row.channel === undefined || row.channel === channel)))
 
   // The verifier receives copies; the buffers retained for publication cannot be
   // changed by a verifier or by later modifications to the unpacked bundle.
@@ -110,7 +131,9 @@ export async function publishRelease(bucket, root, version, expectedSHA, expecte
     const object = await bucket.get(key)
     return object ? { etag: object.etag, bytes: Buffer.from(await object.arrayBuffer()) } : null
   }
-  const pointers = new Map([['latest/release-manifest.json', manifestBytes], ['index.json', indexBytes]])
+  // A preview publishes its version directory and an index row only: latest/
+  // and the index's stable "latest" pointer stay exactly as published.
+  const pointers = new Map(channel === 'stable' ? [['latest/release-manifest.json', manifestBytes], ['index.json', indexBytes]] : [['index.json', indexBytes]])
   const previous = new Map()
   for (const key of pointers.keys()) {
     const old = await snapshot(key)
@@ -119,7 +142,8 @@ export async function publishRelease(bucket, root, version, expectedSHA, expecte
     const document = JSON.parse(old.bytes)
     const current = document.latest || document.version
     assert.match(current, stable, 'invalid current channel version')
-    assert.ok(!newer(current, version), 'refusing to replace a newer channel')
+    if (channel === 'stable') assert.ok(!newer(current, version), 'refusing to replace a newer channel')
+    else assert.equal(index.latest, current, 'a preview must not move the stable latest')
     if (key === 'index.json') {
       for (const row of document.versions) {
         assert.ok(index.versions.some(candidate => candidate.version === row.version && candidate.manifest === row.manifest), 'new index drops an existing version')
@@ -186,7 +210,7 @@ export function previewBucket(fetch) {
 async function main() {
   assert.equal(process.argv.length, 5, 'usage: release-publish.mjs <unpacked-bundle> <version> <approved-product-sha>')
   const [root, version, expectedSHA] = process.argv.slice(2)
-  assert.match(version, stable)
+  assert.ok(channelOf(version), 'expected a vX.Y.Z or vX.Y.Z-preview.N release version')
   assert.match(expectedSHA, sourceSHA)
   assert.equal(execFileSync('git', ['rev-parse', `${version}^{commit}`], { encoding: 'utf8' }).trim(), expectedSHA, 'tagged product SHA differs')
   const expectedToolsSHA = execFileSync('bash', [fileURLToPath(new URL('./verify-salesforce-check.sh', import.meta.url)), '--tag-tools-sha', version], { encoding: 'utf8' }).trim()

@@ -15,8 +15,19 @@ if [[ ! -f "${notes_file}" ]]; then
 	exit 1
 fi
 
+# A preview tag (vX.Y.Z-preview.N) may carry its own section. Without one it
+# uses the vX.Y.Z section, so the commit that is later promoted to vX.Y.Z needs
+# only the notes it will ship with.
+banner=""
+section_version="${version}"
+if [[ "${version}" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+)-preview\.([1-9][0-9]*)$ ]] &&
+	! grep -Eq "^## ${version//./\\.}( - .*)?$" "${notes_file}"; then
+	section_version="${BASH_REMATCH[1]}"
+	banner="Preview ${BASH_REMATCH[2]} of ${section_version}. This is a preview release, not a stable release; it is not installed by default."$'\n\n'
+fi
+
 notes="$(
-	awk -v version="${version}" '
+	awk -v version="${section_version}" '
 		$0 == "## " version || index($0, "## " version " - ") == 1 {
 			in_section = 1
 			seen = 1
@@ -51,4 +62,4 @@ if [[ "${notes}" == *\\n* ]]; then
 	exit 1
 fi
 
-printf '%s\n' "${notes}"
+printf '%s%s\n' "${banner}" "${notes}"
