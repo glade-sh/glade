@@ -117,6 +117,10 @@ Tests that can fail:
   `$Record.Id` keeps the record that started the Flow. A lookup Equal To
   `$Record.Id` finds its child records. Equal To an empty value finds the records
   whose field is empty.
+- **A filter with Not Equal To on a formula field fails.** Glade does not calculate
+  the field there. Before, it took the field for empty and found every record.
+- **Equal To and Not Equal To in a Flow filter ignore upper and lower case.** Before,
+  a fixed value did not, and neither did a variable in Delete Records.
 - **An update of `$Record` follows its condition.** Before, the Flow always wrote
   the record.
 - If your project has such Flows, look at the records in your local database:

@@ -247,6 +247,9 @@ func (e *Engine) flowReadPath(reference string, record storage.Record, definitio
 			if value, known := e.flowQueriedFieldValue(record, definition, name); known {
 				return flowReadOf(value)
 			}
+			if isCalculatedOrSummaryField(definition.Fields[name]) {
+				return flowUnreadOf("$Record." + name) // It has a value, and Glade cannot calculate it.
+			}
 		}
 		return flowRead{}
 	}

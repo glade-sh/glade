@@ -10,8 +10,11 @@ import (
 // the checked one only, for each element that filters and each value that can be empty.
 // An element that finds nothing goes on. With a value that is set each finds its records.
 //
+// Not Equal To holds for both values of $Record itself.
+//
 // NATIVE captures/delete-empty-filter box, boxPrior, boxNe and boxTrue istest 50.0 62.0
-// 67.0 68.0, for the records that Delete Records leaves. Apex below 50.0 has no row.
+// 67.0 68.0, for the records that Delete Records leaves, and
+// flow-filter-operators/empty-matrix B, F and H istest 62.0. Apex below 50.0 has no row.
 func TestFlowCheckboxFilterWithAnEmptyBoolean(t *testing.T) {
 	const look = `<recordLookups><name>Look</name><label>Look</label>` + flowAt + `<connector><targetReference>Do</targetReference></connector><filterLogic>and</filterLogic><filters><field>Name</field><operator>EqualTo</operator><value><stringValue>nobody</stringValue></value></filters><getFirstRecordOnly>true</getFirstRecordOnly><object>Rp__c</object><storeOutputAutomatically>true</storeOutputAutomatically></recordLookups>`
 	const flag = `<variables><name>flag</name><dataType>Boolean</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>`
@@ -43,7 +46,7 @@ func TestFlowCheckboxFilterWithAnEmptyBoolean(t *testing.T) {
 							files[path] = strings.Replace(files[path], old, new, 1)
 						}
 						if kind == "Own" {
-							call, want = "own", map[string]string{"EqualTo": "checked clear", "NotEqualTo": "clear hit"}[op]
+							call, want = "own", map[string]string{"EqualTo": "checked clear", "NotEqualTo": "hit hit"}[op]
 							orderedFlow(files, "F"+mode, "Rb__c", "RecordAfterSave", "Look", `<recordUpdates><name>Do</name><label>Do</label>`+flowAt+`<filterLogic>and</filterLogic><filters><field>Box__c</field><operator>`+op+`</operator><value><elementReference>`+value+`</elementReference></value></filters><inputAssignments><field>Name</field><value><stringValue>hit</stringValue></value></inputAssignments><inputReference>$Record</inputReference></recordUpdates>`, 1)
 							swap(`<object>Rb__c</object><recordTriggerType>`, `<filterLogic>and</filterLogic><filters><field>Mode__c</field><operator>EqualTo</operator><value><stringValue>`+mode+`</stringValue></value></filters><object>Rb__c</object><recordTriggerType>`)
 						} else {

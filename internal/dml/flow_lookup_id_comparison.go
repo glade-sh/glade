@@ -69,25 +69,26 @@ func (e *Engine) flowFilterMatchesID(operation string, definition storage.Object
 	return e.flowLookupIDValuesEqual(definition, name, stored, value) == (operation == "equals"), true
 }
 
-// flowFilterMatchesCheckbox compares a checkbox with a value that is read, for Equal To
-// and Not Equal To. Get, Update and Delete Records and the filter of an update of $Record
-// all ask here. A checkbox without a stored value is not checked, and one with a formula
-// has its result. An empty Boolean, as of a variable that nothing has set, equals neither
-// value, and Not Equal To it finds the checked records only. known is false for a formula
-// that Glade cannot answer. compared is false for all other fields and operators.
+// flowFilterMatchesCheckbox compares a checkbox with a value that is read, for Equal To,
+// Not Equal To and Is Null. Get, Update and Delete Records ask here. A checkbox without a
+// stored value is not checked. An empty Boolean, as of a variable that nothing has set,
+// equals neither value. In a query only a checked box counts as filled: Not Equal To an
+// empty Boolean and Is Null false find the checked records, and Is Null true finds none.
+// compared is false for all other fields and operators.
 //
 // NATIVE captures/delete-empty-filter box, boxPrior, boxNe and boxTrue istest 50.0 62.0
-// 67.0 68.0 for Delete Records. The three elements compare alike in flow-filter-operators.
+// 67.0 68.0 for Delete Records, and flow-filter-operators/empty-matrix B istest 62.0.
 func (e *Engine) flowFilterMatchesCheckbox(operation string, record storage.Record, definition storage.ObjectDefinition, name string, value storage.Value) (matches, known, compared bool) {
-	field := definition.Fields[name]
-	if field.Type != storage.FieldBoolean && !strings.EqualFold(field.DisplayType, "BOOLEAN") {
+	if field := definition.Fields[name]; field.Type != storage.FieldBoolean && (field.Type == storage.FieldCalculated || !strings.EqualFold(field.DisplayType, "BOOLEAN")) {
 		return false, false, false
 	}
-	equal := false
+	equal, filled := false, false
 	switch strings.ToLower(strings.TrimSpace(operation)) {
 	case "", "equals", "equal", "eq":
 		equal = true
 	case "notequal", "not equal", "notequals", "not equals", "ne":
+	case "isnull", "isblank":
+		filled = true
 	default:
 		return false, false, false
 	}
@@ -96,6 +97,9 @@ func (e *Engine) flowFilterMatchesCheckbox(operation string, record storage.Reco
 		return false, false, true
 	}
 	checked := stored.Kind == storage.ValueBoolean && stored.Boolean
+	if filled {
+		return checked && !flowFilterWantsNull(value), true, true
+	}
 	text := strings.ToLower(strings.TrimSpace(workflowValueString(value)))
 	if value.Kind == "" || value.Kind == storage.ValueNull || text == "" {
 		return checked && !equal, true, true
@@ -174,7 +178,7 @@ func flowNumberOrder(left, right storage.Value) (int, bool) {
 }
 
 // flowFilterMatchesNumber compares a number that a filter reads with the stored one.
-func flowFilterMatchesNumber(operation string, stored, value storage.Value) (matches, compared bool) {
+func flowFilterMatchesNumber(operation string, field storage.Field, stored, value storage.Value) (matches, compared bool) {
 	order, ok := flowNumberOrder(stored, value)
 	if !ok {
 		return false, false
@@ -185,14 +189,16 @@ func flowFilterMatchesNumber(operation string, stored, value storage.Value) (mat
 	case "notequal":
 		return order != 0, true
 	}
-	return flowFilterMatchesMore(operation, stored, value)
+	return flowFilterMatchesMore(operation, field, stored, value)
 }
 
 // flowFilterMatchesMore compares numbers by greater and less, and the start and the end of
 // a text, with a value that is fixed or read. An empty value fits every record with a
-// value, and an empty record fits none.
+// value, and an empty record fits none. compared is false for a type that has not the
+// operator in Salesforce: such a flow cannot be saved there, or the element fails
+// (flow-filter-operators deploy.tsv, more-types Look_Sw, Id_Sw and Mul_Sw).
 // NATIVE flow-filter-operators Num_* and Txt_* istest 50.0 62.0 67.0 68.0.
-func flowFilterMatchesMore(operation string, stored, value storage.Value) (matches, compared bool) {
+func flowFilterMatchesMore(operation string, field storage.Field, stored, value storage.Value) (matches, compared bool) {
 	none := func(v storage.Value) bool {
 		return v.Kind == "" || v.Kind == storage.ValueNull || v.Kind == storage.ValueString && strings.TrimSpace(v.String) == ""
 	}
@@ -200,6 +206,8 @@ func flowFilterMatchesMore(operation string, stored, value storage.Value) (match
 	symbol := map[string]string{"greaterthan": ">", "greaterthanorequalto": ">=", "lessthan": "<", "lessthanorequalto": "<="}[operation]
 	switch {
 	case symbol == "" && operation != "startswith" && operation != "endswith":
+		return false, false
+	case symbol == "" && !flowFilterHasText(field), symbol != "" && !flowFilterHasOrder(field):
 		return false, false
 	case none(stored) || none(value):
 		return !none(stored), true
@@ -216,13 +224,40 @@ func flowFilterMatchesMore(operation string, stored, value storage.Value) (match
 	return strings.HasSuffix(text, part), true
 }
 
-// flowFilterContains is Contains with a value that is read. An empty value fits every
-// record with a value (Txt_Contains_* fmlNull and rec NULL).
-func flowFilterContains(stored, value storage.Value) bool {
-	if part := workflowValueString(value); part != "" {
-		return strings.Contains(workflowValueString(stored), part)
+// flowFilterHasText reports a type that Starts With, Ends With and Contains compare, and
+// flowFilterHasOrder one for greater and less. A formula has the type of its
+// result.
+func flowFilterHasText(field storage.Field) bool {
+	if field.Type == storage.FieldCalculated {
+		return !flowFilterHasOrder(field) && !strings.EqualFold(field.DisplayType, "BOOLEAN")
 	}
-	return workflowValueString(stored) != ""
+	return field.Type == storage.FieldString || field.Type == storage.FieldPicklist
+}
+
+func flowFilterHasOrder(field storage.Field) bool {
+	switch field.Type {
+	case storage.FieldInteger, storage.FieldDecimal, storage.FieldDate, storage.FieldDateTime, storage.FieldTime, storage.FieldSummary:
+		return true // A time has it in a flow of version 68.0 (empty-matrix/run2-68 D).
+	case storage.FieldCalculated:
+		switch strings.ToUpper(field.DisplayType) {
+		case "DOUBLE", "DECIMAL", "CURRENCY", "PERCENT", "INTEGER", "DATE", "DATETIME", "TIME":
+			return true
+		}
+	}
+	return false
+}
+
+// flowFilterContains is Contains with a value that is read. An empty value fits every
+// record with a value (Txt_Contains_* fmlNull and rec NULL), but none for a multi-select
+// picklist (more-types Mul_Co_unset). A lookup fails the element (Look_Co).
+func flowFilterContains(field storage.Field, stored, value storage.Value) (matches, compared bool) {
+	if field.Type != storage.FieldMultiPicklist && !flowFilterHasText(field) {
+		return false, false
+	}
+	if part := workflowValueString(value); part != "" {
+		return strings.Contains(workflowValueString(stored), part), true
+	}
+	return workflowValueString(stored) != "" && field.Type != storage.FieldMultiPicklist, true
 }
 
 // flowFilterWantsNull reads the Boolean of an Is Null filter. A variable that is not set
@@ -237,6 +272,85 @@ func flowFilterText(value storage.Value) string {
 		return value.Decimal
 	}
 	return workflowValueString(value)
+}
+
+// flowFilterFixedNull compares a checkbox with a fixed value for Is Null.
+func (e *Engine) flowFilterFixedNull(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition) (matches, known, compared bool) {
+	switch strings.ToLower(strings.TrimSpace(item.Operation)) {
+	case "isnull", "isblank":
+		name, _ := storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(item.Field))
+		return e.flowFilterMatchesCheckbox(item.Operation, record, definition, name, storage.StringValue(trimFormulaLiteral(item.Value)))
+	}
+	return false, false, false
+}
+
+// flowFilterMatchesText compares text and a picklist with a text for Equal To and Not
+// Equal To, without regard to upper and lower case. compared is false for other fields,
+// operators and values, and for an empty one.
+//
+// NATIVE flow-filter-operators Txt_* and Pck_* litABC, litalpha and rec istest 50.0 62.0
+// 67.0 68.0, and old-api at 49.0.
+func flowFilterMatchesText(operation string, field storage.Field, stored, value storage.Value) (matches, compared bool) {
+	if field.Type != storage.FieldString && field.Type != storage.FieldPicklist || value.Kind != storage.ValueString {
+		return false, false
+	}
+	equal := false
+	switch strings.ToLower(strings.TrimSpace(operation)) {
+	case "", "equals", "equal", "eq":
+		equal = true
+	case "notequal", "not equal", "notequals", "not equals", "ne":
+	default:
+		return false, false
+	}
+	text, held := strings.TrimSpace(value.String), workflowValueString(stored)
+	if text == "" {
+		return false, false
+	}
+	same := held == text || !field.CaseSensitive && strings.EqualFold(held, text)
+	return same == equal, true
+}
+
+// flowFilterUncalculated answers a filter of Get, Update or Delete Records on a field that
+// Salesforce calculates, for a record that holds no value of it: a formula field, or a
+// roll-up summary that was never calculated. Glade does not calculate it here. A filter that
+// finds the record only if the field is empty fails the element: known is false. Up to
+// 0.5.5 the field counted as empty there, so that Not Equal To found every record. Every
+// other filter finds nothing, as in 0.5.4. value is nil for a fixed value.
+func (e *Engine) flowFilterUncalculated(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, value *storage.Value, deletes bool) (known, uncalculated bool) {
+	name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(item.Field))
+	if field := definition.Fields[name]; !ok || field.Type != storage.FieldSummary && field.Formula == "" || record.HasExplicitNull(name) {
+		return true, false
+	}
+	if _, stored := flowStoredFieldValue(record, definition, name); stored {
+		return true, false
+	}
+	text := trimFormulaLiteral(item.Value)
+	if value != nil {
+		text = strings.TrimSpace(flowFilterText(*value))
+	}
+	switch strings.ToLower(strings.TrimSpace(item.Operation)) {
+	case "", "equals", "equal", "eq", "contains":
+		// Delete Records compared with an empty text, and found nothing.
+		return text != "" || value == nil || deletes, true
+	case "notequal", "not equal", "notequals", "not equals", "ne":
+		return text == "", true
+	case "greaterthan", "greaterthanorequalto", "lessthan", "lessthanorequalto":
+		return true, true
+	case "isnull", "isblank", "isempty":
+		return value == nil && strings.EqualFold(text, "false"), true
+	}
+	return false, true
+}
+
+// flowFilterFailure is the error of an element whose filter Glade cannot compare. It names
+// a field that Glade does not calculate.
+func (e *Engine) flowFilterFailure(element, name string, criteria []storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition) error {
+	for _, item := range criteria {
+		if _, uncalculated := e.flowFilterUncalculated(item, record, definition, nil, false); uncalculated {
+			return dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", []string{item.Field}, "dml: flow record %s %s filters by %s.%s, which Glade does not calculate for a filter", element, name, definition.APIName, strings.TrimSpace(item.Field))
+		}
+	}
+	return dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record %s %s has unsupported criteria", element, name)
 }
 
 // flowStoredFieldValue is the value of a stored record that a filter compares, also for

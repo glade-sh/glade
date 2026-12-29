@@ -466,8 +466,10 @@ runs, as in Salesforce.
 The Collection Filter element is not supported: its result stays empty, so a step that
 uses the result does nothing. `glade check` warns about it.
 
-Get Records with Is Null set to a Boolean variable that holds false finds the records
-whose field is empty.
+Glade does not calculate a formula field, or a roll-up summary field without a stored
+value, for a filter of Get, Update and Delete Records. The filter finds no record by it.
+Where only an empty field would fit, as with Not Equal To, the element fails with an
+error that names the field. Filter by a field that the formula uses.
 
 A formula as the input of a subflow is passed as an empty text when Glade has no answer
 for it, for example with a date that is empty, a division by zero or `$Organization`.

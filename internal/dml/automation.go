@@ -2605,7 +2605,7 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 			}
 			matches, ok := e.evaluateFlowRecordUpdateCriteria(update, candidate, target.Definition, source, sourceDefinition, frame)
 			if !ok {
-				return 0, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s has unsupported criteria", update.Name)
+				return 0, e.flowFilterFailure("update", update.Name, update.Criteria, candidate, target.Definition)
 			}
 			if !matches {
 				return save(nil)
@@ -2627,7 +2627,7 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 			}
 			matches, ok := e.evaluateFlowRecordUpdateCriteria(update, output.record, target.Definition, source, sourceDefinition, frame)
 			if !ok {
-				return 0, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s has unsupported criteria", update.Name)
+				return 0, e.flowFilterFailure("update", update.Name, update.Criteria, output.record, target.Definition)
 			}
 			if !matches {
 				return 0, nil
@@ -2702,7 +2702,7 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 		matches, ok := e.evaluateFlowRecordUpdateCriteria(update, candidate, target.Definition, source, sourceDefinition, frame)
 		if !ok {
 			failed = id
-			err = dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s has unsupported criteria", update.Name)
+			err = e.flowFilterFailure("update", update.Name, update.Criteria, candidate, target.Definition)
 			return
 		}
 		if !matches {
@@ -2906,10 +2906,19 @@ func (e *Engine) evaluateFlowRecordUpdateCriteria(update storage.FlowRecordUpdat
 
 func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteriaItem, candidate storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) (bool, bool) {
 	if strings.TrimSpace(item.SourceField) == "" && item.UnreadReference == "" {
-		if strings.EqualFold(item.Operation, "StartsWith") || strings.EqualFold(item.Operation, "EndsWith") {
-			if name, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field)); ok {
-				stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
-				return flowFilterMatchesMore(item.Operation, stored, storage.StringValue(trimFormulaLiteral(item.Value)))
+		if known, uncalculated := e.flowFilterUncalculated(item, candidate, targetDefinition, nil, false); uncalculated {
+			return false, known
+		}
+		if matches, known, compared := e.flowFilterFixedNull(item, candidate, targetDefinition); compared {
+			return matches, known
+		}
+		if name, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field)); ok {
+			stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
+			if matches, compared := flowFilterMatchesText(item.Operation, targetDefinition.Fields[name], stored, storage.StringValue(trimFormulaLiteral(item.Value))); compared {
+				return matches, true
+			}
+			if strings.EqualFold(item.Operation, "StartsWith") || strings.EqualFold(item.Operation, "EndsWith") {
+				return flowFilterMatchesMore(item.Operation, targetDefinition.Fields[name], stored, storage.StringValue(trimFormulaLiteral(item.Value)))
 			}
 		}
 		return evaluateWorkflowCriteria(item, candidate, targetDefinition, e.Org.Namespace)
@@ -2926,10 +2935,14 @@ func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteria
 	if !ok {
 		return false, false
 	}
+	if known, uncalculated := e.flowFilterUncalculated(item, candidate, targetDefinition, &sourceValue, false); uncalculated {
+		return false, known
+	}
 	if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, candidate, targetDefinition, fieldName, sourceValue); compared {
 		return matches, known
 	}
-	if matches, compared := flowFilterMatchesTime(item.Operation, targetDefinition.Fields[fieldName].Type, targetValue, sourceValue); compared {
+	field := targetDefinition.Fields[fieldName]
+	if matches, compared := flowFilterMatchesTime(item.Operation, field.Type, targetValue, sourceValue); compared {
 		return matches, true
 	}
 	switch strings.ToLower(strings.TrimSpace(item.Operation)) {
@@ -2938,13 +2951,13 @@ func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteria
 	case "notequal", "not equal", "notequals", "not equals", "ne":
 		return !e.flowLookupIDValuesEqual(targetDefinition, fieldName, targetValue, sourceValue), true
 	case "contains":
-		return flowFilterContains(targetValue, sourceValue), true
+		return flowFilterContains(field, targetValue, sourceValue)
 	case "notcontain", "doesnotcontain":
 		return !strings.Contains(workflowValueString(targetValue), workflowValueString(sourceValue)), true
 	case "isnull", "isblank":
 		return (targetValue.Kind == storage.ValueNull) == flowFilterWantsNull(sourceValue), true
 	default:
-		return flowFilterMatchesMore(item.Operation, targetValue, sourceValue)
+		return flowFilterMatchesMore(item.Operation, field, targetValue, sourceValue)
 	}
 }
 
@@ -4257,7 +4270,7 @@ func (e *Engine) executeFlowRecordDelete(del storage.FlowRecordDelete, source st
 			}
 			matches, ok := e.evaluateFlowRecordDeleteCriteria(del, existing, target.Definition, sourceDefinition, source, frame)
 			if !ok {
-				return 0, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record delete %s has unsupported criteria", del.Name)
+				return 0, e.flowFilterFailure("delete", del.Name, del.Criteria, existing, target.Definition)
 			}
 			if matches {
 				ids = append(ids, id)
@@ -4273,7 +4286,7 @@ func (e *Engine) executeFlowRecordDelete(del storage.FlowRecordDelete, source st
 				}
 				matches, ok := e.evaluateFlowRecordDeleteCriteria(del, candidate, target.Definition, sourceDefinition, source, frame)
 				if !ok {
-					return dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record delete %s has unsupported criteria", del.Name)
+					return e.flowFilterFailure("delete", del.Name, del.Criteria, candidate, target.Definition)
 				}
 				if matches {
 					ids = append(ids, candidate.ID)
@@ -4342,10 +4355,23 @@ func (e *Engine) evaluateFlowRecordDeleteCriteria(del storage.FlowRecordDelete, 
 			}
 		}
 		value := storage.StringValue(trimFormulaLiteral(item.Value))
-		if item.SourceField != "" || item.UnreadReference != "" {
+		if item.SourceField == "" && item.UnreadReference == "" {
+			if known, uncalculated := e.flowFilterUncalculated(item, candidate, targetDefinition, nil, true); uncalculated {
+				return false, known
+			}
+			if matches, known, compared := e.flowFilterFixedNull(item, candidate, targetDefinition); compared {
+				if !matches || !known {
+					return false, known
+				}
+				continue
+			}
+		} else {
 			var ok bool
 			if value, ok = e.flowFilterValue(item, source, sourceDefinition, frame); !ok {
 				return false, false
+			}
+			if known, uncalculated := e.flowFilterUncalculated(item, candidate, targetDefinition, &value, true); uncalculated {
+				return false, known
 			}
 			if value.Kind == storage.ValueNull {
 				// An empty value finds the empty field, as in Update Records.
@@ -4368,6 +4394,12 @@ func (e *Engine) evaluateFlowRecordDeleteCriteria(del storage.FlowRecordDelete, 
 		// The field is resolved once for the three comparisons.
 		name, _ := storage.ResolveFieldName(targetDefinition, namespace, strings.TrimSpace(item.Field))
 		stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
+		if matches, compared := flowFilterMatchesText(item.Operation, targetDefinition.Fields[name], stored, value); compared {
+			if !matches {
+				return false, true
+			}
+			continue
+		}
 		if matches, compared := e.flowFilterMatchesID(item.Operation, targetDefinition, name, stored, value); compared {
 			if !matches {
 				return false, true
@@ -4380,7 +4412,7 @@ func (e *Engine) evaluateFlowRecordDeleteCriteria(del storage.FlowRecordDelete, 
 			}
 			continue
 		}
-		if matches, compared := flowFilterMatchesNumber(item.Operation, stored, value); compared {
+		if matches, compared := flowFilterMatchesNumber(item.Operation, targetDefinition.Fields[name], stored, value); compared {
 			if !matches {
 				return false, true
 			}
@@ -4970,6 +5002,9 @@ candidates:
 			match, ok := e.evaluateFlowLookupCriteriaCached(item, candidate, target.Definition, source, sourceDefinition, frame, &sourceCaches[index])
 			if !ok {
 				err := dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", []string{item.Field}, "dml: flow record lookup %s has unsupported criteria for %s.%s", lookup.Name, targetName, item.Field)
+				if _, uncalculated := e.flowFilterUncalculated(*item, candidate, target.Definition, nil, false); uncalculated {
+					err = e.flowFilterFailure("lookup", lookup.Name, lookup.Criteria[index:index+1], candidate, target.Definition)
+				}
 				op := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(item.Operation), " ", ""))
 				if op == "in" || op == "notin" {
 					field, fieldOK := storage.ResolveFieldName(target.Definition, e.Org.Namespace, item.Field)
@@ -5164,6 +5199,18 @@ func (e *Engine) evaluateFlowLookupCriteriaCached(criterion *storage.WorkflowCri
 		return e.flowLookupFormulaCriterion(*item, target, targetDefinition, frame)
 	}
 	if strings.TrimSpace(item.SourceField) == "" && item.UnreadReference == "" {
+		if known, uncalculated := e.flowFilterUncalculated(*item, target, targetDefinition, nil, false); uncalculated {
+			return false, known
+		}
+		if matches, known, compared := e.flowFilterFixedNull(*item, target, targetDefinition); compared {
+			return matches, known
+		}
+		if name, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field)); ok {
+			stored, _ := flowStoredFieldValue(target, targetDefinition, name)
+			if matches, compared := flowFilterMatchesText(item.Operation, targetDefinition.Fields[name], stored, storage.StringValue(trimFormulaLiteral(item.Value))); compared {
+				return matches, true
+			}
+		}
 		return evaluateFlowCoreLookupCriteria(*item, target, targetDefinition, e.Org.Namespace)
 	}
 	var resolved flowLookupSourceCache
@@ -5186,6 +5233,9 @@ func (e *Engine) evaluateFlowLookupCriteriaCached(criterion *storage.WorkflowCri
 		return false, false
 	}
 	sourceValue := resolved.value
+	if known, uncalculated := e.flowFilterUncalculated(*item, target, targetDefinition, &sourceValue, false); uncalculated {
+		return false, known
+	}
 	targetValue, targetOK := flowStoredFieldValue(target, targetDefinition, targetField)
 	if !targetOK {
 		targetValue = storage.NullValue()
@@ -5228,21 +5278,14 @@ func (e *Engine) evaluateFlowLookupCriteriaCached(criterion *storage.WorkflowCri
 	case "notequal", "not equal", "notequals", "not equals", "ne":
 		return !e.flowLookupIDValuesEqual(targetDefinition, targetField, targetValue, sourceValue), true
 	case "contains":
-		return flowFilterContains(targetValue, sourceValue), true
+		return flowFilterContains(field, targetValue, sourceValue)
 	case "notcontain", "doesnotcontain":
 		return !strings.Contains(workflowValueString(targetValue), workflowValueString(sourceValue)), true
 	case "isnull", "isblank":
-		return targetValue.Kind == storage.ValueNull, true
-	case "lessthanorequalto", "less than or equal", "less than or equal to", "lte", "le":
-		if targetValue.Kind == storage.ValueNull && (sourceValue.Kind == storage.ValueInteger || sourceValue.Kind == storage.ValueDecimal) {
-			return false, true
-		}
-		if (targetValue.Kind != storage.ValueInteger && targetValue.Kind != storage.ValueDecimal) || (sourceValue.Kind != storage.ValueInteger && sourceValue.Kind != storage.ValueDecimal) {
-			return false, false
-		}
-		return compareFormulaValues(formulaStorageValue(targetValue), formulaStorageValue(sourceValue), "<="), true
+		// NATIVE flow-filter-operators xTxt_get isNull* istest 50.0 62.0 67.0 68.0.
+		return (targetValue.Kind == storage.ValueNull) == flowFilterWantsNull(sourceValue), true
 	default:
-		return false, false
+		return flowFilterMatchesMore(item.Operation, field, targetValue, sourceValue)
 	}
 }
 

@@ -1,6 +1,7 @@
 package dml
 
 import (
+	"html"
 	"math/big"
 	"strings"
 
@@ -35,8 +36,13 @@ func (e *Engine) flowRecordUpdateApplies(flow string, step storage.FlowStep, rec
 // flowRecordFilterHolds compares a field of $Record as the filters of Get, Update and
 // Delete Records compare in Salesforce. A literal, a variable and a field of $Record are
 // alike. Text ignores upper and lower case. An empty value finds the empty field with
-// Equal To, and with every other operator the filled one. An empty field holds only for
-// Not Equal To and Is Null.
+// Equal To, and the filled one with Not Equal To and greater. The record is compared in
+// memory: Contains, Starts With, Ends With and less never hold for an empty value, where a
+// query finds every filled field (letters-ijk I istest 62.0; less as in a decision,
+// flow-variables 4). Starts With never holds for a multi-select picklist. An empty field
+// holds only for Not Equal To and Is Null. A checkbox is never empty here: Not Equal To an empty Boolean
+// holds for both values, and in the other three elements for the checked one only
+// (flow-filter-operators/empty-matrix H istest 62.0, flowFilterMatchesCheckbox).
 //
 // NATIVE flow_record_update_filter/org.tsv istest 62.0, and for Get, Update and Delete
 // Records with other objects flow-filter-operators istest 50.0 62.0 67.0 68.0.
@@ -60,9 +66,6 @@ func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record
 		if value, ok = e.flowFilterValue(item, record, definition, frame); !ok || value.Kind == storage.ValueList {
 			return false, false
 		}
-	}
-	if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, record, definition, name, value); compared {
-		return matches, known
 	}
 	text := strings.TrimSpace(flowFilterText(value))
 	empty := value.Kind == "" || value.Kind == storage.ValueNull || text == ""
@@ -88,6 +91,8 @@ func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record
 		return false, false
 	}
 	switch {
+	case empty && (symbol == "" || symbol[0] == '<') || symbol == "" && operation != "contains" && definition.Fields[name].Type == storage.FieldMultiPicklist:
+		return false, true
 	case empty:
 		return blank == (symbol == "="), true
 	case blank:
@@ -144,9 +149,15 @@ func (e *Engine) flowQueriedFieldValue(record storage.Record, definition storage
 	field := definition.Fields[name]
 	stored, found := flowStoredFieldValue(record, definition, name)
 	if strings.TrimSpace(field.Formula) != "" {
+		if !e.flowFormulaReadable(field, record, definition) {
+			return storage.Value{}, false
+		}
 		if result, null, ok := EvaluateRecordFormulaValueInOrgWithOptions(field.Formula, field, e.Org, definition, record, e.flowFormulaEvaluationOptions()); ok {
 			if null {
 				return storage.NullValue(), true
+			}
+			if strings.EqualFold(field.DisplayType, "PERCENT") {
+				return storage.Value{}, false // Glade has 0.05 for 5 percent (letters-ijk K).
 			}
 			return result, true
 		}
@@ -176,6 +187,32 @@ func (e *Engine) flowQueriedFieldValue(record storage.Record, definition storage
 		}
 	}
 	return storage.NullValue(), true
+}
+
+// flowFormulaReadable reports that Glade can calculate each formula field that a formula
+// refers to. The formula reader takes one that it cannot calculate for empty.
+func (e *Engine) flowFormulaReadable(field storage.Field, record storage.Record, definition storage.ObjectDefinition) bool {
+	if e.flowFormulaDepth > 10 {
+		return false
+	}
+	e.flowFormulaDepth++
+	defer func() { e.flowFormulaDepth-- }()
+	for _, token := range tokenizeFormula(html.UnescapeString(field.Formula)) {
+		if token.typ != formulaTokenIdent {
+			continue
+		}
+		path := strings.Split(token.text, ".")
+		if len(path) == 1 {
+			name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, path[0])
+			if !ok || strings.TrimSpace(definition.Fields[name].Formula) == "" {
+				continue
+			}
+		}
+		if _, _, unknown := e.flowFollowPath(path, record, definition); unknown {
+			return false
+		}
+	}
+	return true
 }
 
 // flowRecordWithWritten is the record that the interview holds, with the fields that an

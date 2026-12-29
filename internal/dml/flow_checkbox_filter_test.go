@@ -7,21 +7,21 @@ import (
 )
 
 // A checkbox in a filter of Get, Update and Delete Records and of an update of $Record,
-// stored or by formula, with a value that is read: checked
-// is a record with true, clear one with false and bare one that holds no value, as a
+// with a value that is read. Not Equal To an empty Boolean holds for
+// both values of $Record, and in a query for the checked one only. checked is a record with true, clear one with false and bare one that holds no value, as a
 // record that was stored before the field existed.
-// NATIVE flow_delete_empty_filter box, boxNe and boxTrue istest 50.0 62.0 67.0 68.0.
+// NATIVE captures delete-empty-filter box, boxNe and boxTrue istest 50.0 62.0 67.0 68.0,
+// flow-filter-operators/empty-matrix B and H istest 62.0.
 func TestFlowCheckboxFilter(t *testing.T) {
 	org := storage.NewOrgState()
 	definition := storage.ObjectDefinition{APIName: "Node__c", KeyPrefix: "a01", Fields: map[string]storage.Field{
-		"Flag__c": {APIName: "Flag__c", Type: storage.FieldBoolean}, "Text__c": {APIName: "Text__c", Type: storage.FieldString},
-		"Formula__c": {APIName: "Formula__c", Type: storage.FieldCalculated, DisplayType: "BOOLEAN", Formula: `Text__c = "x"`},
+		"Flag__c": {APIName: "Flag__c", Type: storage.FieldBoolean},
 	}}
 	storage.EnsureStandardObject(&org, "User")
 	org.Objects["Node__c"] = storage.ObjectState{Definition: definition, Records: map[storage.ID]storage.Record{}}
 	engine := NewEngine(&org)
 	records := map[string]storage.Record{
-		"checked": {Object: "Node__c", Fields: map[string]storage.Value{"Flag__c": storage.BooleanValue(true), "Text__c": storage.StringValue("x")}},
+		"checked": {Object: "Node__c", Fields: map[string]storage.Value{"Flag__c": storage.BooleanValue(true)}},
 		"clear":   {Object: "Node__c", Fields: map[string]storage.Value{"Flag__c": storage.BooleanValue(false)}},
 		"bare":    {Object: "Node__c", Fields: map[string]storage.Value{}},
 	}
@@ -32,6 +32,7 @@ func TestFlowCheckboxFilter(t *testing.T) {
 		{"equals", "", nil}, {"notequal", "", []string{"checked"}},
 		{"equals", "true", []string{"checked"}}, {"notequal", "true", []string{"clear", "bare"}},
 		{"equals", "false", []string{"clear", "bare"}}, {"notequal", "false", []string{"checked"}},
+		{"isNull", "", []string{"checked"}}, {"isNull", "true", nil}, {"isNull", "false", []string{"checked"}},
 	} {
 		value := storage.NullValue()
 		if c.value != "" {
@@ -41,7 +42,8 @@ func TestFlowCheckboxFilter(t *testing.T) {
 		for _, name := range c.found {
 			want[name] = true
 		}
-		for _, field := range []string{"Flag__c", "Formula__c"} {
+		{
+			const field = "Flag__c"
 			item := storage.WorkflowCriteriaItem{Field: field, Operation: c.operation, SourceField: "flag"}
 			item.Bind(&value)
 			for name, record := range records {
@@ -57,8 +59,15 @@ func TestFlowCheckboxFilter(t *testing.T) {
 					},
 					"$Record": func() (bool, bool) { return engine.flowRecordFilterHolds(item, record, definition, nil) },
 				} {
-					if got, known := compare(); !known || got != want[name] {
-						t.Errorf("%s, %s %s %q, %s: found %t (known %t), want %t", element, field, c.operation, c.value, name, got, known, want[name])
+					want := want[name]
+					if element == "$Record" {
+						if c.operation == "isNull" {
+							continue // No row.
+						}
+						want = want || c.operation == "notequal" && c.value == ""
+					}
+					if got, known := compare(); !known || got != want {
+						t.Errorf("%s, %s %s %q, %s: found %t (known %t), want %t", element, field, c.operation, c.value, name, got, known, want)
 					}
 				}
 			}
