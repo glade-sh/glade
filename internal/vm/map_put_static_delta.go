@@ -48,10 +48,12 @@ func (vm *VM) entryIndexDelta(root Value, encodedKey string, key, item Value) *s
 	return delta
 }
 
-// insertedIndexDelta starts such a delta; the caller names the elements.
+// insertedIndexDelta starts such a delta; the caller names the elements. A
+// collection held as a wider type is as ordinary as any other. One that reads
+// a platform source is not, and gets none.
 func (vm *VM) insertedIndexDelta(root Value) *staticAliasIndexDelta {
 	if root.Ref == 0 || vm.staticValueRefs == nil || vm.staticValueRefFields == nil ||
-		!mutableCollectionKind(root.Kind) || root.Runtime != "" || len(root.Fields) != 0 {
+		!mutableCollectionKind(root.Kind) || root.Runtime != "" && !notesMadeType(root) || len(root.Fields) != 0 {
 		return nil
 	}
 	if index := vm.staticRefIndex(); !index.known(root.Ref) {

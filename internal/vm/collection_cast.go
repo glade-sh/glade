@@ -18,13 +18,24 @@ import (
 // madeCollectionType is the type a collection was made with, also when it is
 // seen as a wider one.
 func madeCollectionType(value Value) string {
-	switch {
-	case value.Kind == ValueMap && isMapType(value.Runtime),
-		value.Kind == ValueList && collectionBase(value.Runtime) == "List",
-		value.Kind == ValueSet && collectionBase(value.Runtime) == "Set":
+	if notesMadeType(value) {
 		return value.Runtime
 	}
 	return value.Type
+}
+
+// notesMadeType reports a collection whose Runtime is the type it was made
+// with. Any other Runtime of a collection names the platform source it reads.
+func notesMadeType(value Value) bool {
+	switch value.Kind {
+	case ValueMap:
+		return isMapType(value.Runtime)
+	case ValueList:
+		return collectionBase(value.Runtime) == "List"
+	case ValueSet:
+		return collectionBase(value.Runtime) == "Set"
+	}
+	return false
 }
 
 // madeTypeName is the name of a made type in the text of an exception. A map that
