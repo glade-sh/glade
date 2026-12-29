@@ -404,3 +404,80 @@ func TestFlowFilterProvenForTheVersionOfTheFlow(t *testing.T) {
 		}
 	}
 }
+
+// A number formula of $Record that treats blanks as blanks is not on the list as a
+// value. 0.5.4 answers, and its route keeps the mark that fails the element for a
+// record found only through the empty value: Not Equal To must not take every record.
+func TestFlowFilterGuardOfABlankAsBlankFormulaValue(t *testing.T) {
+	engine, definition, frame := flowGuardFixture()
+	source := definition
+	source.Fields = map[string]storage.Field{}
+	for name, field := range definition.Fields {
+		source.Fields[name] = field
+	}
+	source.Fields["Next__c"] = storage.Field{APIName: "Next__c", Type: storage.FieldDecimal, Formula: "Amount__c + 1", FormulaTreatBlanksAs: "BlankAsBlank"}
+	source.Fields["Zero__c"] = storage.Field{APIName: "Zero__c", Type: storage.FieldDecimal, Formula: "Amount__c + 1", FormulaTreatBlanksAs: "BlankAsZero"}
+	one := flowRead{state: flowKnown, value: storage.DecimalValue("1")}
+	for _, c := range []struct {
+		operation, value string
+		route            uint8
+	}{
+		{"equals", "Next__c", flowRoute054 | flowRouteValue},
+		{"notEqual", "Next__c", flowRoute054 | flowRouteValue},
+		{"equals", "Zero__c", flowRoute054 | flowRouteValue | flowRouteProven},
+	} {
+		item := storage.WorkflowCriteriaItem{Field: "Amount__c", Operation: c.operation, Certain: true, SourceField: c.value}
+		if got := engine.flowFilterGuard("Delete", "F", definition, item, false, one, source, frame).Route; got != c.route {
+			t.Errorf("%s %s: route %d, want %d", c.operation, c.value, got, c.route)
+		}
+	}
+	// The record that 0.5.4 finds through the empty value fails the element.
+	item := storage.WorkflowCriteriaItem{Field: "Amount__c", Operation: "notEqual", Certain: true, SourceField: "Next__c"}
+	item.SetGuard(storage.FilterGuard{Route: flowRoute054 | flowRouteValue, Flow: "F"})
+	record := storage.Record{Object: "Node__c", Fields: map[string]storage.Value{"Amount__c": storage.DecimalValue("7")}}
+	if !engine.flowFilterTainted(&item, true, record, definition) {
+		t.Error("a record found through the empty value does not fail the element")
+	}
+	if engine.flowFilterTainted(&item, false, record, definition) {
+		t.Error("a record that the value itself finds fails the element")
+	}
+}
+
+// The condition of an update of $Record before the save of a case sees IsClosed of the
+// stored record; after the save it sees that of the new status.
+//
+// NATIVE captures/flow-is-closed run1 and run2, flow 62.0.
+func TestFlowRecordConditionBeforeSaveSeesTheStoredFlag(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "User")
+	storage.EnsureStandardObject(&org, "Case")
+	engine := NewEngine(&org)
+	definition := org.Objects["Case"].Definition
+	id := storage.ID("500000000000001AAA")
+	state := org.Objects["Case"]
+	if state.Records == nil {
+		state.Records = map[storage.ID]storage.Record{}
+	}
+	state.Records[id] = storage.Record{Object: "Case", ID: id, Fields: map[string]storage.Value{"Status": storage.StringValue("New")}}
+	org.Objects["Case"] = state
+	closing := storage.Record{Object: "Case", ID: id, Fields: map[string]storage.Value{"Status": storage.StringValue("Closed")}}
+	created := storage.Record{Object: "Case", Fields: map[string]storage.Value{"Status": storage.StringValue("Closed")}}
+	open := storage.WorkflowCriteriaItem{Field: "IsClosed", Operation: "equals", Value: "false"}
+	for _, c := range []struct {
+		name   string
+		record storage.Record
+		before bool
+		holds  bool
+	}{
+		{"closing, before the save", closing, true, true},
+		{"closing, after the save", closing, false, false},
+		{"created closed, before the save", created, true, true},
+		{"created closed, after the save", created, false, false},
+	} {
+		frame := newFlowFrame()
+		frame.beforeSave = c.before
+		if holds, known := engine.flowRecordFilterHolds(open, c.record, definition, frame); !known || holds != c.holds {
+			t.Errorf("%s: IsClosed equals false holds=%t known=%t, want %t", c.name, holds, known, c.holds)
+		}
+	}
+}

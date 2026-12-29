@@ -486,13 +486,13 @@ in 0.5.4, which differs from Salesforce in these ways:
   read. A custom case status needs the project's `CaseStatus` value set.
 - A date field compared with a fixed date and time, or the reverse, compares the two
   texts. Against a value that is read, the comparison is not listed.
-- A line of the list answers only for the Flow API versions that its measurements have:
-  every line for 62.0 and later, and a line also measured at 50.0 for older flows. A
-  time field against a value that is read is not listed from 68.0 on. An older flow
-  compares as in 0.5.4 where its line has no such measurement.
+- A line of the list answers only for the Flow API versions that its measurements have.
+  Every line is measured at 50.0, 62.0 and 68.0. A time field against a value that is
+  read is not listed from 68.0 on.
 - A checkbox of `$Record` that Salesforce calculates and Glade never sets, and a number
   formula of `$Record` that treats blank fields as blanks, compare as in 0.5.4
-  when they are the value of a filter.
+  when they are the value of a filter. With such a formula the element fails where
+  0.5.4 found a record only by taking the value for empty.
 - The list holds only for a value whose origin in the flow is certain: a fixed value,
   the date, the time and the fault message of the flow, a field of the running user, a
   field of `$Record` or of the one record that Get Records found, and a simple variable

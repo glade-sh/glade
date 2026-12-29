@@ -400,9 +400,9 @@ func (e *Engine) flowFilterGuard(element, flow string, definition storage.Object
 			return guard // A checkbox of $Record that Glade never sets.
 		case number && (blank || read.state == flowKnown && (read.value.Kind == storage.ValueInteger || read.value.Kind == storage.ValueDecimal)):
 			// A formula of $Record that keeps a blank blank: Glade calculates a number
-			// from an empty field where Salesforce gives none. 0.5.4 answers, and the
-			// element does not fail for it.
-			guard.Route &^= flowRouteValue
+			// from an empty field where Salesforce gives none. 0.5.4 answers. It took
+			// the value for empty, so a record that it finds only through that fails
+			// the element, and an element that finds none goes on.
 			return guard
 		}
 	}
