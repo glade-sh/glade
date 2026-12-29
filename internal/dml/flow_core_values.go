@@ -17,6 +17,7 @@ func flowCoreSeedScalarDefaults(variables []storage.FlowVariable, frame *flowFra
 		if !variable.IsCollection && variable.DefaultValue != nil {
 			frame.scalars[key] = variable.DefaultValue.Clone()
 		}
+		flowSeedDefault(variable, frame)
 	}
 }
 

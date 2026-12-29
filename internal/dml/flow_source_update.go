@@ -1,6 +1,10 @@
 package dml
 
-import "github.com/glade-sh/glade/internal/storage"
+import (
+	"slices"
+
+	"github.com/glade-sh/glade/internal/storage"
+)
 
 // FlowSourceUpdate is a stored Update Records write of an after-save Flow to
 // its own triggering record. Prior and Current bracket that element's write.
@@ -17,6 +21,8 @@ type FlowSourceUpdate struct {
 	// interview wrote) writes its own record, but a failure of that write
 	// belongs to the outer source row, the record the caller saved.
 	Origin storage.ID
+	// skipped holds the place of an element whose filter did not hold.
+	skipped bool
 }
 
 // SourceID names the saved row a failure of this write belongs to.
@@ -60,9 +66,11 @@ func (e *Engine) CollectFlowSourceUpdates() func() [][]FlowSourceUpdate {
 				index[k] = at
 				batches = append(batches, nil)
 			}
-			batches[at] = append(batches[at], update)
+			if !update.skipped {
+				batches[at] = append(batches[at], update)
+			}
 		}
-		return batches
+		return slices.DeleteFunc(batches, func(batch []FlowSourceUpdate) bool { return len(batch) == 0 })
 	}
 }
 
@@ -111,6 +119,12 @@ func (e *Engine) collectFlowSourceUpdate(record storage.Record) func(error) {
 			*e.flowSourceUpdates = append(*e.flowSourceUpdates, FlowSourceUpdate{Object: name, ID: prior.ID, Prior: prior, Current: current.Clone(), Input: input, Origin: origin})
 		}
 	}
+}
+
+// skipFlowSourceUpdate keeps the writes of the later elements of this interview in the
+// batches of the same elements of the others.
+func (e *Engine) skipFlowSourceUpdate(record storage.Record) {
+	*e.flowSourceUpdates = append(*e.flowSourceUpdates, FlowSourceUpdate{Object: record.Object, ID: record.ID, skipped: true})
 }
 
 func (e *Engine) flowSourceUpdateMark() int {

@@ -4,7 +4,7 @@
 
 <a name="v055"></a>
 
-## v0.5.5 - 2026-12-28
+## v0.5.5 - 2026-12-29
 
 Glade 0.5.5 follows Salesforce more closely in compile checks, access, saves,
 triggers and Flows. It fixes lost and wrong data in the local tools and in
@@ -107,6 +107,20 @@ Tests that can fail:
 - **Queries of record-triggered Flows count.** `Limits.getQueries()` includes their
   Get Records elements, so a test near the limit can fail. When Apex saves more
   than 200 records, a Flow also sees what it changed for the first 200.
+- **A Flow stops at a value that Glade cannot read.** Get, Update and Delete
+  Records, subflow inputs and values for `$Record` fail with an error that names
+  the value, such as `$Label.Region`, and change nothing. Before, the value counted
+  as empty: a filter with Not Equal To or Contains found every filled record, and
+  an update emptied the field. Put the value into a field of the record that starts
+  the Flow. Fields of the running user, such as `$User.Department`, are read now.
+- **Delete Records finds the records that Salesforce finds.** `Id` Not Equal To
+  `$Record.Id` keeps the record that started the Flow. A lookup Equal To
+  `$Record.Id` finds its child records. Equal To an empty value finds the records
+  whose field is empty.
+- **An update of `$Record` follows its condition.** Before, the Flow always wrote
+  the record.
+- If your project has such Flows, look at the records in your local database:
+  earlier releases can have changed or deleted too many.
 - **Email that a Flow logs runs your `EmailMessage` triggers.** If a trigger
   refuses the message, the Flow takes its fault path, or the save fails.
 - **A parent that can be of several types says `Name`.**

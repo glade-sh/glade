@@ -741,7 +741,11 @@ func (e *Engine) runProcessElement(rule storage.FlowRule, objectName string, def
 	switch {
 	case e.capturedBranchedAfterSave && step.Kind == "recordDelete":
 		for _, interview := range cohort {
-			count, err := e.executeFlowRecordDelete(step.RecordDelete, interview.capturedSnapshot, definition, interview.frame)
+			bound, err := e.flowBindStep(rule.Name, step, interview.capturedSnapshot, definition, interview.frame)
+			if err != nil {
+				return newProcessFailure(processFailureMessage(rule, err.Error()), []storage.ID{interview.record.ID})
+			}
+			count, err := e.executeFlowRecordDelete(bound.RecordDelete, interview.capturedSnapshot, definition, interview.frame)
 			if err != nil || count == 0 {
 				if err == nil {
 					err = fmt.Errorf("No records in Salesforce match your delete criteria.")
@@ -755,6 +759,11 @@ func (e *Engine) runProcessElement(rule storage.FlowRule, objectName string, def
 		// saves the cohort at once (flowact, flow2 rows). The loader admits only a
 		// flow made of record updates.
 		subflow := storage.FlowSubflow{Name: step.Action.Name, FlowName: step.Action.ActionName, InputAssignments: step.Action.Inputs}
+		for _, interview := range cohort {
+			if _, err := e.flowBindStep(rule.Name, storage.FlowStep{Kind: "subflow", Subflow: subflow}, interview.record, definition, interview.frame); err != nil {
+				return processStepFailure(rule, err, interview.record.ID)
+			}
+		}
 		target, updates, linear := e.subflowRecordUpdates(subflow.FlowName)
 		if !linear || e.ProcessRecordUpdater == nil {
 			for _, interview := range cohort {
@@ -831,7 +840,11 @@ func (e *Engine) runProcessElement(rule storage.FlowRule, objectName string, def
 		}
 		for _, update := range updates {
 			if err := e.runProcessCollectedUpdate(rule, cohort, func(interview *processInterview) error {
-				_, err := e.executeFlowRecordUpdate(update, interview.record, definition, frames[interview])
+				bound, err := e.flowBindStep(target.Name, storage.FlowStep{Kind: "recordUpdate", RecordUpdate: update}, interview.record, definition, frames[interview])
+				if err != nil {
+					return err
+				}
+				_, err = e.executeFlowRecordUpdate(bound.RecordUpdate, interview.record, definition, frames[interview])
 				return err
 			}); err != nil {
 				// One failed record fails every interview of the flow action, and
@@ -895,6 +908,9 @@ func (e *Engine) runProcessElement(rule storage.FlowRule, objectName string, def
 		return flowCohortCreateFailure(rule, cohort, creates, results, failedIDs())
 	case step.Kind == "fieldUpdate" && !flowRuleIsProcess(rule) && e.ProcessRecordUpdater != nil:
 		return e.runProcessCollectedUpdate(rule, cohort, func(interview *processInterview) error {
+			if applies, err := e.flowRecordUpdateApplies(rule.Name, step, interview.record, definition, interview.frame); err != nil || !applies {
+				return err
+			}
 			_, err := e.applyFlowStep(rule.Name, objectName, &interview.record, definition, step, interview.frame)
 			if err != nil {
 				return err
@@ -907,7 +923,11 @@ func (e *Engine) runProcessElement(rule storage.FlowRule, objectName string, def
 		})
 	case step.Kind == "recordUpdate" && e.ProcessRecordUpdater != nil:
 		return e.runProcessCollectedUpdate(rule, cohort, func(interview *processInterview) error {
-			_, err := e.executeFlowRecordUpdate(step.RecordUpdate, interview.record, definition, interview.frame)
+			bound, err := e.flowBindStep(rule.Name, step, interview.record, definition, interview.frame)
+			if err != nil {
+				return err
+			}
+			_, err = e.executeFlowRecordUpdate(bound.RecordUpdate, interview.record, definition, interview.frame)
 			return err
 		})
 	case e.capturedMixedAfterSave && step.Kind == "action" && strings.EqualFold(strings.TrimSpace(step.Action.ActionType), "emailAlert") && len(step.Action.Inputs) == 3 && step.Action.Inputs[1].Name == storage.CapturedMixedRecipientInput && step.Action.Inputs[2].Name == storage.CapturedMixedTemplateInput:

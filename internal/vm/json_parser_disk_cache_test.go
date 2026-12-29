@@ -59,9 +59,12 @@ func TestJSONParserDiskCachePayloadIdentity(t *testing.T) {
 	// and MetadataRegistry.SharingSets and SharingRules (version 27, their levels
 	// and owners since version 28), and MetadataRegistry.DeclaredPackages (0.5.5),
 	// without which a restored run reads a declared package prefix as local. The type
-	// of OrgState.SummaryHolds is described too, although no hold is stored.
+	// of OrgState.SummaryHolds is described too, although no hold is stored. The filters,
+	// the written values and the variables of flows have an UnreadReference, and variables
+	// a DefaultUnknown (0.5.5), without which a restored flow takes a value that Glade
+	// cannot read for empty.
 	got := fmt.Sprintf("%x", sha256.Sum256(data))
-	if got != "8b74cd1062df2bba12abc09dd433438c469ff154bb029701287aabaa644cdb6f" {
+	if got != "5e1a2a97c38ea4370821706b0f016e0072e18cb4838cf8bdeefba237f989d689" {
 		t.Fatalf("disk payload digest %s", got)
 	}
 }

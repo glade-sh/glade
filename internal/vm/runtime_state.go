@@ -3434,7 +3434,14 @@ func (vm *VM) invokeFlowActionBatch(action storage.FlowAction, requests []dml.Fl
 	}
 	if err == nil && (returned.Kind == ValueList || returned.Kind == ValueNull) {
 		for i, request := range requests {
-			if request.Context.OutputFields == nil || returned.Kind != ValueList || i >= len(returned.Coll.GetList()) || returned.Coll.GetList()[i].Kind != ValueObject {
+			if request.Context.OutputFields == nil {
+				continue
+			}
+			if returned.Kind != ValueList || i >= len(returned.Coll.GetList()) || returned.Coll.GetList()[i].Kind == ValueNull {
+				request.Context.OutputFields(nil) // The action returned null.
+				continue
+			}
+			if returned.Coll.GetList()[i].Kind != ValueObject {
 				continue
 			}
 			fields := make(map[string]storage.Value, len(returned.Coll.GetList()[i].Fields))

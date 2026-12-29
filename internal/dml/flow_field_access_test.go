@@ -22,6 +22,7 @@ func TestFlowFieldAccess(t *testing.T) {
 		"flowFrameFormulaRecordFields source.Fields":            1, "flowFrameFormulaRecordOwner source.GetField": 1,
 		"evaluateFlowFrameBranch source.GetField": 1,
 		"recordBatchUpdateFields update.Fields":   1,
+		"flowPathValue output.record.Fields":      1,
 		"applyFlowFieldUpdate record.Fields":      3, "applyFlowRecordLookupStep records[index].Fields": 3,
 		"evaluateFlowRecordDeleteCriteria source.Fields": 1, "applyFlowTransformStep record.Fields": 1,
 		"flowSObjectVariableFieldValue record.Fields": 1, "flowRecordUpdateInputIsNull record.Fields": 1,

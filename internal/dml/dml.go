@@ -223,6 +223,9 @@ type Engine struct {
 	uniqueIndexes        map[string]map[string]map[storage.ID]bool
 	SummaryByChild       *SummaryRelationCache
 	subflowCache         map[string]cachedSubflow
+	// flowConditional says for the steps of a loaded flow whether an update of $Record
+	// in it has a filter. The key keeps the steps alive, so it names no other flow.
+	flowConditional map[*storage.FlowStep]bool
 
 	pendingCreatedAutomation  map[storage.ID]bool
 	activeCreatedAutomationID storage.ID
@@ -711,6 +714,7 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 			if variable.DefaultValue != nil {
 				frame.scalars[key] = variable.DefaultValue.Clone()
 			}
+			flowSeedDefault(variable, frame)
 		}
 	}
 	record := storage.Record{}

@@ -17,13 +17,12 @@ import (
 // the native-backed positive control (internal/apextest/testdata/conformance/
 // flow_decision_shapes/org.tsv, API 62.0/67.0 anonymous and istest,
 // PARENT:Open dt=set).
-// sub and hit: subflow input binding and a Get Records filter read the same
-// reference. No native row observes either, so they keep the Glade base
-// (a recorded revision) resolution of a system-only timestamp as null: the leaf writes
-// null (sub=null, ran=ran) and the null-equality filter still matches the
-// unset Aud_Mark__c (hit=found). These rows guard base behavior; they do not
-// claim native parity.
-const flowAuditRouteWant = "AUDROWS|par=set|sub=null|ran=ran|hit=found"
+// hit: a Get Records filter reads the real time of the save, so the unset Aud_Mark__c
+// is not found. NATIVE flow-record-filters, system fields of $Record in Get and Delete
+// Records after a save, create and update, flows 50.0 and 62.0.
+// sub: the input of a subflow is the real time too, so the leaf writes it (sub=set,
+// ran=ran). NATIVE flow-subflow-system-fields, flows 50.0 and 62.0, insert and update.
+const flowAuditRouteWant = "AUDROWS|par=set|sub=set|ran=ran|hit=missing"
 
 func flowAuditRouteFiles(api string) (map[string]string, map[string]string) {
 	field := func(name, kind string) string {

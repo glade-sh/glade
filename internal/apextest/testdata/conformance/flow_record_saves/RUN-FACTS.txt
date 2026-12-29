@@ -1,0 +1,19 @@
+capture: flow-record-saves, 2026-12-28, one one-day Developer scratch org of a campaign Dev Hub,
+two equal passes, at 62.0 and at 50.0 (class, trigger and flows). The rows of 50.0 and 62.0 say
+the same; flow_record_saves holds those of 62.0, flow_record_saves_50 those of 50.0.
+org.tsv: the first pass, outcomes as captured; the name of the class is put before the name of
+the method. The capture tool had taken "System.AssertException: Assertion Failed: " off each
+outcome; it is put back.
+Each flow runs after an insert of one record or of three and works on $Record: it assigns A__c,
+updates the whole record and updates B__c under a filter, in the order of the names below.
+f1 Assign, Save, Mark; f2 the same, Mark does not hold; f3 and f3holds = f2 and f1, then a Get of
+the record and a Create from it; f4 Assign, Mark, Save, Get, Create (f4holds: Mark holds); f5
+Assign, Mark (f5x: filter on the assigned value); f6 Assign, Save (f6get: then Get and Create);
+f1r and f5r: the filter holds for the first of the records only.
+
+gaps.tsv, the answers of Glade that differ (docs/KNOWN-ISSUES.md):
+f6, f6get, assignOnly, saveOnly: a flow without a filtered update of $Record keeps the order of
+v0.5.4. It stores what it has assigned at its end, also without an Update Records element, and an
+update of the whole record costs no statement and is not seen by a Get after it (Flow queries).
+f3, f3holds, f4, f4holds and f5holdsGet with three records: Create Records after a Get costs one
+statement for each record. v0.5.4 has the same (Flow statements).
