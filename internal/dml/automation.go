@@ -5540,6 +5540,9 @@ func evaluateWorkflowCriteriaWithPrior(item storage.WorkflowCriteriaItem, record
 		return false, false
 	}
 	want := trimFormulaLiteral(item.Value)
+	if matches, compared := workflowCheckboxCriteria(item.Operation, definition.Fields[field], record, field, want); compared {
+		return matches, true
+	}
 	switch strings.ToLower(strings.TrimSpace(item.Operation)) {
 	case "", "equals", "equal", "eq":
 		return validationFieldEquals(record, field, want), true
@@ -5600,6 +5603,58 @@ func evaluateWorkflowCriteriaWithPrior(item storage.WorkflowCriteriaItem, record
 	default:
 		return false, false
 	}
+}
+
+// workflowCheckboxCriteria compares a checkbox with the fixed value true or false for
+// Equal To and Not Equal To. A checkbox that was never set is not checked. The general
+// comparison below takes every filled text for true, also "false", so that Equal To
+// false found the checked records and Not Equal To false the others. compared is false
+// for every other field, operator and value.
+//
+// NATIVE flow-filter-operators/more-types/run2 Box_Eq_lit1 and Box_Ne_lit1 for Get
+// Records, decision-empty-boolean rec_Eq_false, rec_Eq_true, rec_Ne_false and
+// rec_Ne_true for a decision, rule_criteria/fields.tsv box_eqFalse and box_neTrue for a
+// workflow rule.
+func workflowCheckboxCriteria(operation string, field storage.Field, record storage.Record, name, want string) (matches, compared bool) {
+	if field.Type != storage.FieldBoolean {
+		return false, false
+	}
+	checked := strings.EqualFold(want, "true")
+	if !checked && !strings.EqualFold(want, "false") {
+		return false, false
+	}
+	// The reader of 0.5.4: it also finds a value that is stored under the short name of
+	// a field of a package, or in another letter case.
+	value, _ := workflowStoredField(record, name)
+	same := (value.Kind == storage.ValueBoolean && value.Boolean && !record.ExplicitNulls[name]) == checked
+	switch strings.ToLower(strings.TrimSpace(operation)) {
+	case "", "equals", "equal", "eq":
+		return same, true
+	case "notequal", "not equal", "notequals", "not equals", "ne":
+		return !same, true
+	}
+	return false, false
+}
+
+// workflowStoredField reads a field of a record for the shared comparison as release
+// 0.5.4 read it (formulaRecordField of the tag): by its name, by its name without the
+// prefix of a package, and without regard to letter case.
+func workflowStoredField(record storage.Record, field string) (storage.Value, bool) {
+	if value, ok := record.GetField(field); ok {
+		return value, true
+	}
+	stripped := storage.StripAnyNamespaceToken(field)
+	if stripped != field {
+		if value, ok := record.GetField(stripped); ok {
+			return value, true
+		}
+	}
+	for candidate, value := range record.Fields {
+		if strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped) {
+			return value, true
+		}
+	}
+	return storage.Value{}, false
 }
 
 func workflowUpdateValue(field storage.Field, record storage.Record, update storage.WorkflowFieldUpdate, definition storage.ObjectDefinition, org *storage.OrgState, options ...FormulaEvaluationOptions) (storage.Value, bool, bool) {
