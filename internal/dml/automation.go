@@ -903,13 +903,14 @@ func (e *Engine) applyFlowEffects(flowName, objectName string, record *storage.R
 	if len(steps) > 0 {
 		return e.applyFlowSteps(flowName, objectName, record, definition, steps, textTemplates, variables)
 	}
-	var updateLookups []storage.FlowRecordLookup
+	var updateLookups, boundLookups []storage.FlowRecordLookup
 	for _, lookup := range lookups {
 		bound, err := e.flowBindStep(flowName, storage.FlowStep{Kind: "recordLookup", RecordLookup: lookup}, *record, definition, nil)
 		if err != nil {
 			return changed, err
 		}
 		lookup = bound.RecordLookup
+		boundLookups = append(boundLookups, lookup)
 		name := strings.TrimSpace(lookup.Name)
 		for _, update := range updates {
 			source := strings.TrimSpace(update.SourceField)
@@ -937,7 +938,7 @@ func (e *Engine) applyFlowEffects(flowName, objectName string, record *storage.R
 	var lookupOutputs map[string]flowLookupOutput
 	if len(creates) > 0 || flowActionsNeedLookupOutputs(actions) {
 		var err error
-		lookupOutputs, _, err = e.flowRecordLookupOutputs(lookups, *record, definition)
+		lookupOutputs, _, err = e.flowRecordLookupOutputs(boundLookups, *record, definition)
 		if err != nil {
 			return changed, err
 		}
@@ -2605,7 +2606,7 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 			}
 			matches, ok := e.evaluateFlowRecordUpdateCriteria(update, candidate, target.Definition, source, sourceDefinition, frame)
 			if !ok {
-				return 0, e.flowFilterFailure("update", update.Name, update.Criteria, candidate, target.Definition)
+				return 0, e.flowFilterFailure("Update Records", update.Name, target.Definition, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s has unsupported criteria", update.Name))
 			}
 			if !matches {
 				return save(nil)
@@ -2627,7 +2628,7 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 			}
 			matches, ok := e.evaluateFlowRecordUpdateCriteria(update, output.record, target.Definition, source, sourceDefinition, frame)
 			if !ok {
-				return 0, e.flowFilterFailure("update", update.Name, update.Criteria, output.record, target.Definition)
+				return 0, e.flowFilterFailure("Update Records", update.Name, target.Definition, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s has unsupported criteria", update.Name))
 			}
 			if !matches {
 				return 0, nil
@@ -2702,7 +2703,7 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 		matches, ok := e.evaluateFlowRecordUpdateCriteria(update, candidate, target.Definition, source, sourceDefinition, frame)
 		if !ok {
 			failed = id
-			err = e.flowFilterFailure("update", update.Name, update.Criteria, candidate, target.Definition)
+			err = e.flowFilterFailure("Update Records", update.Name, target.Definition, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record update %s has unsupported criteria", update.Name))
 			return
 		}
 		if !matches {
@@ -2801,7 +2802,10 @@ func (e *Engine) flowRecordUpdateTargetIDs(update storage.FlowRecordUpdate, sour
 		}
 		var value storage.Value
 		var ok bool
-		if strings.TrimSpace(item.SourceField) != "" || item.UnreadReference != "" {
+		if item.Guard().Route&flowRouteProven == 0 && strings.TrimSpace(item.SourceField) != "" {
+			// As 0.5.4: a value that it could not read was empty, and found no record.
+			value, ok = e.flowFilter054Value(item.SourceField, source, sourceDefinition, frame)
+		} else if item.Guard().Route&flowRouteProven != 0 && (strings.TrimSpace(item.SourceField) != "" || item.UnreadReference != "") {
 			value, ok = e.flowFilterValue(item, source, sourceDefinition, frame)
 		} else {
 			value = storage.IDValue(storage.ID(trimFormulaLiteral(item.Value)))
@@ -2884,31 +2888,86 @@ func (frame *flowFrame) flowRecordID(record storage.Record) (storage.ID, bool) {
 }
 
 func (e *Engine) evaluateFlowRecordUpdateCriteria(update storage.FlowRecordUpdate, candidate storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) (bool, bool) {
+	// tainted is a criterion of 0.5.4 that holds only through a value that the engine
+	// does not have. A record that is found through it fails the element.
+	var tainted *storage.WorkflowCriteriaItem
 	if update.CriteriaLogic != "" {
 		matches := make([]bool, len(update.Criteria))
-		for i, item := range update.Criteria {
-			value, ok := e.evaluateFlowRecordUpdateCriterion(item, candidate, targetDefinition, source, sourceDefinition, frame)
+		var sure []bool
+		for i := range update.Criteria {
+			value, ok, taint := e.flowRecordUpdateCriterion(&update.Criteria[i], candidate, targetDefinition, source, sourceDefinition, frame)
 			if !ok {
 				return false, false
 			}
 			matches[i] = value
+			if taint {
+				if sure == nil {
+					sure = make([]bool, len(matches))
+				}
+				sure[i], tainted = true, &update.Criteria[i]
+			}
 		}
-		return evaluateLookupFilterLogic(update.CriteriaLogic, matches)
+		found, ok := evaluateLookupFilterLogic(update.CriteriaLogic, matches)
+		if !found || !ok || tainted == nil {
+			return found, ok
+		}
+		for i := range matches {
+			matches[i] = matches[i] && !sure[i]
+		}
+		if found, ok = evaluateLookupFilterLogic(update.CriteriaLogic, matches); found && ok {
+			return true, true // The other criteria find the record by themselves.
+		}
+		e.flowFilterRefuse(tainted)
+		return false, false
 	}
-	for _, item := range update.Criteria {
-		matches, ok := e.evaluateFlowRecordUpdateCriterion(item, candidate, targetDefinition, source, sourceDefinition, frame)
+	for i := range update.Criteria {
+		matches, ok, taint := e.flowRecordUpdateCriterion(&update.Criteria[i], candidate, targetDefinition, source, sourceDefinition, frame)
+		if taint {
+			tainted = &update.Criteria[i]
+			continue
+		}
 		if !ok || !matches {
 			return matches, ok
 		}
+	}
+	if tainted != nil {
+		e.flowFilterRefuse(tainted)
+		return false, false
 	}
 	return true, true
 }
 
 func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteriaItem, candidate storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) (bool, bool) {
+	criterion := &item
+	if item.Guard().Route == 0 {
+		criterion = e.flowFilterGuarded("Update", &item, targetDefinition, source, sourceDefinition, frame)
+	}
+	matches, ok, tainted := e.flowRecordUpdateCriterion(criterion, candidate, targetDefinition, source, sourceDefinition, frame)
+	if tainted {
+		e.flowFilterRefuse(criterion)
+		return false, false
+	}
+	return matches, ok
+}
+
+// flowRecordUpdateCriterion compares one criterion of Update Records. tainted reports a
+// criterion of 0.5.4 that holds only through a value that the engine does not have.
+func (e *Engine) flowRecordUpdateCriterion(criterion *storage.WorkflowCriteriaItem, candidate storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) (matches, ok, tainted bool) {
+	if criterion.Guard().Route == 0 { // No element has decided it: decide it here.
+		criterion = e.flowFilterGuarded("Update", criterion, targetDefinition, source, sourceDefinition, frame)
+	}
+	if route := criterion.Guard().Route; route&flowRouteProven == 0 {
+		matches, ok, blank := e.flowFilter054Update(*criterion, candidate, targetDefinition, source, sourceDefinition, frame)
+		return matches, ok, ok && matches && route&flowRouteTaints != 0 && e.flowFilterTainted(criterion, blank, candidate, targetDefinition)
+	}
+	matches, ok = e.flowProvenUpdateCriterion(*criterion, candidate, targetDefinition, source, sourceDefinition, frame)
+	return matches, ok, false
+}
+
+// flowProvenUpdateCriterion compares a criterion of Update Records that flowFilterProven
+// lists.
+func (e *Engine) flowProvenUpdateCriterion(item storage.WorkflowCriteriaItem, candidate storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) (bool, bool) {
 	if strings.TrimSpace(item.SourceField) == "" && item.UnreadReference == "" {
-		if known, uncalculated := e.flowFilterUncalculated(item, candidate, targetDefinition, nil, false); uncalculated {
-			return false, known
-		}
 		if matches, known, compared := e.flowFilterFixedNull(item, candidate, targetDefinition); compared {
 			return matches, known
 		}
@@ -2934,9 +2993,6 @@ func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteria
 	sourceValue, ok := e.flowFilterValue(item, source, sourceDefinition, frame)
 	if !ok {
 		return false, false
-	}
-	if known, uncalculated := e.flowFilterUncalculated(item, candidate, targetDefinition, &sourceValue, false); uncalculated {
-		return false, known
 	}
 	if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, candidate, targetDefinition, fieldName, sourceValue); compared {
 		return matches, known
@@ -4270,7 +4326,7 @@ func (e *Engine) executeFlowRecordDelete(del storage.FlowRecordDelete, source st
 			}
 			matches, ok := e.evaluateFlowRecordDeleteCriteria(del, existing, target.Definition, sourceDefinition, source, frame)
 			if !ok {
-				return 0, e.flowFilterFailure("delete", del.Name, del.Criteria, existing, target.Definition)
+				return 0, e.flowFilterFailure("Delete Records", del.Name, target.Definition, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record delete %s has unsupported criteria", del.Name))
 			}
 			if matches {
 				ids = append(ids, id)
@@ -4286,7 +4342,7 @@ func (e *Engine) executeFlowRecordDelete(del storage.FlowRecordDelete, source st
 				}
 				matches, ok := e.evaluateFlowRecordDeleteCriteria(del, candidate, target.Definition, sourceDefinition, source, frame)
 				if !ok {
-					return e.flowFilterFailure("delete", del.Name, del.Criteria, candidate, target.Definition)
+					return e.flowFilterFailure("Delete Records", del.Name, target.Definition, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record delete %s has unsupported criteria", del.Name))
 				}
 				if matches {
 					ids = append(ids, candidate.ID)
@@ -4344,86 +4400,81 @@ func (e *Engine) evaluateFlowRecordDeleteCriteria(del storage.FlowRecordDelete, 
 	if e.Org != nil {
 		namespace = e.Org.Namespace
 	}
-	for _, item := range del.Criteria {
-		if frame != nil && item.SourceField != "" && (flowCoreDeleteCriteriaShape(del, targetDefinition, namespace) || flowExplicitIDDeleteCriteria(del, item, frame)) {
-			if _, scalar := frame.scalars[flowFrameKey(item.SourceField)]; scalar {
-				matches, supported := e.evaluateFlowLookupCriteria(item, candidate, targetDefinition, source, sourceDefinition, frame)
-				if !supported || !matches {
-					return matches, supported
-				}
-				continue
-			}
+	// tainted is a criterion of 0.5.4 that holds only through a value that the engine
+	// does not have. A record that all criteria find fails the element for it.
+	var tainted *storage.WorkflowCriteriaItem
+	for i := range del.Criteria {
+		item := &del.Criteria[i]
+		if item.Guard().Route == 0 {
+			item = e.flowFilterGuarded("Delete", item, targetDefinition, source, sourceDefinition, frame)
 		}
-		value := storage.StringValue(trimFormulaLiteral(item.Value))
-		if item.SourceField == "" && item.UnreadReference == "" {
-			if known, uncalculated := e.flowFilterUncalculated(item, candidate, targetDefinition, nil, true); uncalculated {
-				return false, known
-			}
-			if matches, known, compared := e.flowFilterFixedNull(item, candidate, targetDefinition); compared {
-				if !matches || !known {
-					return false, known
-				}
+		var matches, ok bool
+		if route := item.Guard().Route; route&flowRouteProven == 0 {
+			var blank bool
+			matches, ok, blank = e.flowFilter054Delete(del, *item, candidate, targetDefinition, sourceDefinition, source, frame, namespace)
+			if ok && matches && route&flowRouteTaints != 0 && e.flowFilterTainted(item, blank, candidate, targetDefinition) {
+				tainted = item
 				continue
 			}
 		} else {
-			var ok bool
-			if value, ok = e.flowFilterValue(item, source, sourceDefinition, frame); !ok {
-				return false, false
-			}
-			if known, uncalculated := e.flowFilterUncalculated(item, candidate, targetDefinition, &value, true); uncalculated {
-				return false, known
-			}
-			if value.Kind == storage.ValueNull {
-				// An empty value finds the empty field, as in Update Records.
-				matches, compared := e.evaluateFlowRecordUpdateCriterion(item, candidate, targetDefinition, source, sourceDefinition, frame)
-				if !compared || !matches {
-					return matches, compared
-				}
-				continue
-			}
-			name, _ := storage.ResolveFieldName(targetDefinition, namespace, strings.TrimSpace(item.Field))
-			if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, candidate, targetDefinition, name, value); compared {
-				if !matches || !known {
-					return false, known
-				}
-				continue
-			}
-			item.Value, item.SourceField = flowFilterText(value), ""
-			item.Bind(nil)
+			matches, ok = e.flowProvenDeleteCriterion(del, *item, candidate, targetDefinition, sourceDefinition, source, frame, namespace)
 		}
-		// The field is resolved once for the three comparisons.
-		name, _ := storage.ResolveFieldName(targetDefinition, namespace, strings.TrimSpace(item.Field))
-		stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
-		if matches, compared := flowFilterMatchesText(item.Operation, targetDefinition.Fields[name], stored, value); compared {
-			if !matches {
-				return false, true
-			}
-			continue
-		}
-		if matches, compared := e.flowFilterMatchesID(item.Operation, targetDefinition, name, stored, value); compared {
-			if !matches {
-				return false, true
-			}
-			continue
-		}
-		if matches, compared := flowFilterMatchesTime(item.Operation, targetDefinition.Fields[name].Type, stored, value); compared {
-			if !matches {
-				return false, true
-			}
-			continue
-		}
-		if matches, compared := flowFilterMatchesNumber(item.Operation, targetDefinition.Fields[name], stored, value); compared {
-			if !matches {
-				return false, true
-			}
-			continue
-		}
-		matches, ok := evaluateWorkflowCriteria(item, candidate, targetDefinition, namespace)
 		if !ok || !matches {
 			return matches, ok
 		}
 	}
+	if tainted != nil {
+		e.flowFilterRefuse(tainted)
+		return false, false
+	}
 	return true, true
+}
+
+// flowProvenDeleteCriterion compares a criterion of Delete Records that flowFilterProven
+// lists.
+func (e *Engine) flowProvenDeleteCriterion(del storage.FlowRecordDelete, item storage.WorkflowCriteriaItem, candidate storage.Record, targetDefinition, sourceDefinition storage.ObjectDefinition, source storage.Record, frame *flowFrame, namespace string) (bool, bool) {
+	if frame != nil && item.SourceField != "" && (flowCoreDeleteCriteriaShape(del, targetDefinition, namespace) || flowExplicitIDDeleteCriteria(del, item, frame)) {
+		if _, scalar := frame.scalars[flowFrameKey(item.SourceField)]; scalar {
+			return e.evaluateFlowLookupCriteria(item, candidate, targetDefinition, source, sourceDefinition, frame)
+		}
+	}
+	value := storage.StringValue(trimFormulaLiteral(item.Value))
+	if item.SourceField == "" && item.UnreadReference == "" {
+		if matches, known, compared := e.flowFilterFixedNull(item, candidate, targetDefinition); compared {
+			return matches, known
+		}
+	} else {
+		var ok bool
+		if value, ok = e.flowFilterValue(item, source, sourceDefinition, frame); !ok {
+			return false, false
+		}
+		if value.Kind == storage.ValueNull {
+			// An empty value finds the empty field, as in Update Records.
+			return e.flowProvenUpdateCriterion(item, candidate, targetDefinition, source, sourceDefinition, frame)
+		}
+		name, _ := storage.ResolveFieldName(targetDefinition, namespace, strings.TrimSpace(item.Field))
+		if matches, known, compared := e.flowFilterMatchesCheckbox(item.Operation, candidate, targetDefinition, name, value); compared {
+			return matches, known
+		}
+		item.Value, item.SourceField = flowFilterText(value), ""
+		item.Bind(nil)
+	}
+	// The field is resolved once for the comparisons.
+	name, _ := storage.ResolveFieldName(targetDefinition, namespace, strings.TrimSpace(item.Field))
+	stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
+	if matches, compared := flowFilterMatchesText(item.Operation, targetDefinition.Fields[name], stored, value); compared {
+		return matches, true
+	}
+	if matches, compared := e.flowFilterMatchesID(item.Operation, targetDefinition, name, stored, value); compared {
+		return matches, true
+	}
+	if matches, compared := flowFilterMatchesTime(item.Operation, targetDefinition.Fields[name].Type, stored, value); compared {
+		return matches, true
+	}
+	if matches, compared := flowFilterMatchesNumber(item.Operation, targetDefinition.Fields[name], stored, value); compared {
+		return matches, true
+	}
+	return evaluateWorkflowCriteria(item, candidate, targetDefinition, namespace)
 }
 
 func (e *Engine) executeFlowSubflow(subflow storage.FlowSubflow, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) error {
@@ -4997,14 +5048,22 @@ candidates:
 		ShowHeldSummaries(e.Org, targetName, &candidate)
 		disjunction := strings.EqualFold(lookup.CriteriaLogic, "or") && len(lookup.Criteria) > 0
 		matches := !disjunction
+		var tainted *storage.WorkflowCriteriaItem
 		for index := range lookup.Criteria {
 			item := &lookup.Criteria[index]
-			match, ok := e.evaluateFlowLookupCriteriaCached(item, candidate, target.Definition, source, sourceDefinition, frame, &sourceCaches[index])
+			if item.Guard().Route == 0 {
+				item = e.flowFilterGuarded("Get", item, target.Definition, source, sourceDefinition, frame)
+			}
+			match, ok, taint := e.flowLookupCriterion(item, candidate, target.Definition, source, sourceDefinition, frame, &sourceCaches[index])
+			if taint {
+				// 0.5.4 holds it only through a value that the engine does not have. With
+				// "and" the other criteria decide whether the record is found; with "or"
+				// it counts as not held, and fails the element if no other one holds.
+				tainted = item
+				continue
+			}
 			if !ok {
 				err := dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", []string{item.Field}, "dml: flow record lookup %s has unsupported criteria for %s.%s", lookup.Name, targetName, item.Field)
-				if _, uncalculated := e.flowFilterUncalculated(*item, candidate, target.Definition, nil, false); uncalculated {
-					err = e.flowFilterFailure("lookup", lookup.Name, lookup.Criteria[index:index+1], candidate, target.Definition)
-				}
 				op := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(item.Operation), " ", ""))
 				if op == "in" || op == "notin" {
 					field, fieldOK := storage.ResolveFieldName(target.Definition, e.Org.Namespace, item.Field)
@@ -5025,6 +5084,11 @@ candidates:
 				matches = false
 				break
 			}
+		}
+		if tainted != nil && matches != disjunction {
+			e.flowFilterRefuse(tainted)
+			failure, failed = e.flowFilterFailure("Get Records", lookup.Name, target.Definition, nil), candidate.ID
+			continue
 		}
 		if !matches {
 			continue
@@ -5194,14 +5258,40 @@ func (e *Engine) evaluateFlowLookupCriteria(item storage.WorkflowCriteriaItem, t
 }
 
 func (e *Engine) evaluateFlowLookupCriteriaCached(criterion *storage.WorkflowCriteriaItem, target storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame, cache *flowLookupSourceCache) (bool, bool) {
-	item := criterion
-	if item.Formula != "" {
-		return e.flowLookupFormulaCriterion(*item, target, targetDefinition, frame)
+	if criterion.Guard().Route == 0 {
+		criterion = e.flowFilterGuarded("Get", criterion, targetDefinition, source, sourceDefinition, frame)
 	}
+	matches, ok, tainted := e.flowLookupCriterion(criterion, target, targetDefinition, source, sourceDefinition, frame, cache)
+	if tainted {
+		e.flowFilterRefuse(criterion)
+		return false, false
+	}
+	return matches, ok
+}
+
+// flowLookupCriterion compares one criterion of Get Records. tainted reports a criterion
+// of 0.5.4 that holds only through a value that the engine does not have.
+func (e *Engine) flowLookupCriterion(criterion *storage.WorkflowCriteriaItem, target storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame, cache *flowLookupSourceCache) (matches, ok, tainted bool) {
+	if criterion.Formula != "" {
+		matches, ok = e.flowLookupFormulaCriterion(*criterion, target, targetDefinition, frame)
+		return matches, ok, false
+	}
+	if criterion.Guard().Route == 0 {
+		criterion = e.flowFilterGuarded("Get", criterion, targetDefinition, source, sourceDefinition, frame)
+	}
+	if route := criterion.Guard().Route; route&flowRouteProven == 0 {
+		matches, ok, blank := e.flowFilter054Get(criterion, target, targetDefinition, source, sourceDefinition, frame, cache)
+		return matches, ok, ok && matches && route&flowRouteTaints != 0 && e.flowFilterTainted(criterion, blank, target, targetDefinition)
+	}
+	matches, ok = e.flowProvenLookupCriterion(criterion, target, targetDefinition, source, sourceDefinition, frame, cache)
+	return matches, ok, false
+}
+
+// flowProvenLookupCriterion compares a criterion of Get Records that flowFilterProven
+// lists.
+func (e *Engine) flowProvenLookupCriterion(criterion *storage.WorkflowCriteriaItem, target storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame, cache *flowLookupSourceCache) (bool, bool) {
+	item := criterion
 	if strings.TrimSpace(item.SourceField) == "" && item.UnreadReference == "" {
-		if known, uncalculated := e.flowFilterUncalculated(*item, target, targetDefinition, nil, false); uncalculated {
-			return false, known
-		}
 		if matches, known, compared := e.flowFilterFixedNull(*item, target, targetDefinition); compared {
 			return matches, known
 		}
@@ -5233,9 +5323,6 @@ func (e *Engine) evaluateFlowLookupCriteriaCached(criterion *storage.WorkflowCri
 		return false, false
 	}
 	sourceValue := resolved.value
-	if known, uncalculated := e.flowFilterUncalculated(*item, target, targetDefinition, &sourceValue, false); uncalculated {
-		return false, known
-	}
 	targetValue, targetOK := flowStoredFieldValue(target, targetDefinition, targetField)
 	if !targetOK {
 		targetValue = storage.NullValue()

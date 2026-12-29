@@ -38,6 +38,7 @@ func flowRecordFilter(filter flowFilterXML, variables map[string]flowVariableXML
 		SourceField: flowLookupCriteriaSourceFieldValue(filter.Value, variables, constants, lookups),
 	}
 	item.UnreadReference = flowUnreadReference(filter.Value, constants, item.Value, item.SourceField)
+	item.Related = strings.Contains(strings.TrimSpace(filter.Field), ".")
 	return item
 }
 

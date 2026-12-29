@@ -12,14 +12,16 @@ import (
 // stands for when a filter compares with it or an element writes it: a value, nothing
 // (null), or a value that exists and that Glade cannot read. Get, Update and Delete
 // Records, Update Records on $Record, the inputs of a subflow and the assignments to
-// $Record all ask flowReadReference, and none of them takes a value that Glade cannot
-// read for an empty one: flowFilterValue and flowBindWrites are the only ways from a
-// reference to a value, and both fail for it.
+// $Record all ask flowReadReference.
 //
-// Taken for an empty text, such a value would find every record that has a value with
-// Not Equal To, Contains and the comparisons, and Update Records would empty the field.
-// So the element fails before it finds or changes anything, with an error that names the
-// flow, the element and the resource. This holds for every API version.
+// Taken for an empty text, a value that Glade cannot read would find every record that
+// has a value with Not Equal To, Contains and the comparisons, and Update Records would
+// empty the field. A written value and an input of a subflow fail the element before it
+// changes anything (flowBindWrites). A filter that the comparison of this release answers
+// never gets such a value (flowFilterValue). A filter that the comparison of 0.5.4
+// answers reads as 0.5.4 did, and fails the element for a record that it finds only
+// through such a value (flow_filter_proven.go). The error names the flow, the element and
+// the resource. This holds for every API version.
 //
 // The other readers of the engine are as they were. Where they hold a null for a value
 // that is not empty, the null carries what it stands for (flowStandIn, flowKept): they
@@ -400,10 +402,10 @@ func (e *Engine) flowReadUser(reference, path string) flowRead {
 	return flowReadOf(value)
 }
 
-// flowFilterValue is the value that a filter compares with. It is the only way from the
-// reference of a filter to a value. ok is false for a reference without a reader and for
-// a value that Glade cannot read: the element fails, and never compares with an empty
-// text instead.
+// flowFilterValue is the value that a filter compares with in the comparison of this
+// release. It is the only way there from the reference of a filter to a value. ok is
+// false for a reference without a reader and for a value that Glade cannot read: the
+// comparison never takes an empty text instead.
 func (e *Engine) flowFilterValue(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, frame *flowFrame) (storage.Value, bool) {
 	if bound := item.Bound(); bound != nil {
 		return *bound, bound.Kind != "" // Read for each record: the comparisons do not change it.
@@ -422,47 +424,76 @@ type flowUse struct {
 	flow, kind, name string
 	// object is the object of Get, Update and Delete Records, and empty for $Record.
 	object string
+	// unlisted is set for an element whose filters all go to the comparison of 0.5.4:
+	// an update of a parent of $Record, whose object is known only when it runs.
+	unlisted bool
 }
 
 // flowBindFilters reads the value of each filter of an element once, before the element
-// finds a record, and fails for one that Glade cannot read.
-func (e *Engine) flowBindFilters(use flowUse, items []storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, frame *flowFrame) ([]storage.WorkflowCriteriaItem, error) {
+// finds a record, and decides which comparison answers for it (flowFilterGuard). A filter
+// that the comparison of 0.5.4 answers stays as the flow has it: that comparison reads
+// the value itself, as it did. A value that Glade cannot read fails the element only for
+// a record that is found through it.
+//
+// With "or" and with numbered logic the comparison of this release answers only if every
+// filter of the element is on the list. Otherwise the comparison of 0.5.4 answers for all
+// of them: a filter with a row beside one without could find a record that neither
+// comparison finds alone.
+func (e *Engine) flowBindFilters(use flowUse, logic string, items []storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, frame *flowFrame) ([]storage.WorkflowCriteriaItem, error) {
+	e.flowRefused = storage.FilterGuard{}
+	target, own, element := definition, use.object == "", "$Record"
+	if !own {
+		name, _ := storage.ResolveObjectName(*e.Org, use.object)
+		target, element = e.Org.Objects[name].Definition, strings.TrimSuffix(use.kind, " Records")
+	}
 	var out []storage.WorkflowCriteriaItem
+	var reads []flowRead
+	and := flowFilterLogicIsAnd(logic)
+	listed := !use.unlisted
 	for i, item := range items {
-		if item.Bound() != nil || item.Formula != "" || item.UnreadReference == "" && strings.TrimSpace(item.SourceField) == "" {
+		if item.Guard().Route != 0 || item.Formula != "" {
+			// A formula in place of a value has its captures with "and" only.
+			listed = listed && item.Formula == "" && item.Guard().Route&flowRouteProven != 0 || listed && item.Formula != "" && and
 			continue
 		}
-		read := e.flowReadReference(item.UnreadReference, item.SourceField, record, definition, frame, use.object == "")
-		if read.state == flowUnread {
-			// Equal To an empty text finds no record of another object, so nothing is
-			// changed: as up to 0.5.5. A checkbox that is off is found, and a flow can
-			// take "nothing found" by Get Records for an answer.
-			if !read.fails && item.UnreadReference != "" && item.Operation == "equals" && use.object != "" && use.kind != "Get Records" && !e.flowFilterFindsFalse(use.object, item.Field) {
-				if out == nil {
-					out = append([]storage.WorkflowCriteriaItem(nil), items...)
-				}
-				out[i].UnreadReference = "" // The empty text that the loader gave it.
-				continue
+		literal := item.UnreadReference == "" && strings.TrimSpace(item.SourceField) == ""
+		var read flowRead
+		if !literal {
+			read = e.flowReadReference(item.UnreadReference, item.SourceField, record, definition, frame, own)
+			if read.state == flowUnread && read.fails {
+				return nil, unreadError(use.kind, use.name, use.flow, "filters by", read.what())
 			}
-			return nil, unreadError(use.kind, use.name, use.flow, "filters by", read.what())
 		}
 		if out == nil {
 			out = append([]storage.WorkflowCriteriaItem(nil), items...)
+			reads = make([]flowRead, len(items))
 		}
-		bound := storage.Value{}
-		switch read.state {
-		case flowKnown:
-			bound = read.value
-		case flowNull:
-			bound = storage.NullValue()
+		guard := e.flowFilterGuard(element, use.flow, target, item, literal, read, definition, frame)
+		listed = listed && guard.Route&flowRouteProven != 0
+		out[i].SetGuard(guard)
+		reads[i] = read
+	}
+	if out == nil {
+		return items, nil
+	}
+	listed = listed || and && !use.unlisted
+	for i := range out {
+		guard := out[i].Guard()
+		if guard.Route&flowRoute054 == 0 {
+			continue // Decided before, or a formula.
+		}
+		out[i].SetGuard(flowFilterChosen(guard, listed))
+		if out[i].Guard().Route != flowRouteProven || out[i].UnreadReference == "" && strings.TrimSpace(out[i].SourceField) == "" {
+			continue
+		}
+		bound := storage.NullValue()
+		if reads[i].state == flowKnown && (reads[i].value.Kind != storage.ValueString || reads[i].value.String != "") {
+			bound = reads[i].value // A text without a letter is an empty value.
 		}
 		out[i].Bind(&bound)
 		if out[i].UnreadReference != "" {
 			out[i].SourceField, out[i].UnreadReference = out[i].UnreadReference, ""
 		}
-	}
-	if out == nil {
-		return items, nil
 	}
 	return out, nil
 }
@@ -530,19 +561,24 @@ func (e *Engine) flowBindStep(flow string, step storage.FlowStep, record storage
 	var err error
 	switch step.Kind {
 	case "recordLookup":
-		use := flowUse{flow, "Get Records", step.RecordLookup.Name, step.RecordLookup.ObjectName}
-		step.RecordLookup.Criteria, err = e.flowBindFilters(use, step.RecordLookup.Criteria, record, definition, frame)
+		use := flowUse{flow: flow, kind: "Get Records", name: step.RecordLookup.Name, object: step.RecordLookup.ObjectName}
+		logic := step.RecordLookup.CriteriaLogic
+		if step.RecordLookup.CriteriaNumbered {
+			logic = "numbered"
+		}
+		step.RecordLookup.Criteria, err = e.flowBindFilters(use, logic, step.RecordLookup.Criteria, record, definition, frame)
 	case "recordDelete":
-		use := flowUse{flow, "Delete Records", step.RecordDelete.Name, step.RecordDelete.ObjectName}
-		step.RecordDelete.Criteria, err = e.flowBindFilters(use, step.RecordDelete.Criteria, record, definition, frame)
+		use := flowUse{flow: flow, kind: "Delete Records", name: step.RecordDelete.Name, object: step.RecordDelete.ObjectName}
+		step.RecordDelete.Criteria, err = e.flowBindFilters(use, "", step.RecordDelete.Criteria, record, definition, frame)
 	case "recordUpdate":
-		use := flowUse{flow, "Update Records", step.RecordUpdate.Name, step.RecordUpdate.ObjectName}
-		if step.RecordUpdate.Criteria, err = e.flowBindFilters(use, step.RecordUpdate.Criteria, record, definition, frame); err == nil {
+		use := flowUse{flow: flow, kind: "Update Records", name: step.RecordUpdate.Name, object: step.RecordUpdate.ObjectName}
+		use.unlisted = strings.TrimSpace(step.RecordUpdate.InputReference) != ""
+		if step.RecordUpdate.Criteria, err = e.flowBindFilters(use, step.RecordUpdate.CriteriaLogic, step.RecordUpdate.Criteria, record, definition, frame); err == nil {
 			step.RecordUpdate.InputAssignments, err = e.flowBindWrites(use, step.RecordUpdate.InputAssignments, record, definition, frame, nil)
 		}
 	case "fieldUpdate":
 		use := flowUse{flow: flow, kind: "Update Records", name: step.RecordUpdate.Name}
-		step.RecordUpdate.Criteria, err = e.flowBindFilters(use, step.RecordUpdate.Criteria, record, definition, frame)
+		step.RecordUpdate.Criteria, err = e.flowBindFilters(use, step.RecordUpdate.CriteriaLogic, step.RecordUpdate.Criteria, record, definition, frame)
 	case "subflow":
 		use := flowUse{flow: flow, kind: "Subflow", name: step.Subflow.Name}
 		step.Subflow.InputAssignments, err = e.flowBindWrites(use, step.Subflow.InputAssignments, record, definition, frame, nil)
@@ -603,17 +639,6 @@ func (e *Engine) flowCarry(assignment storage.FlowAssignment, record storage.Rec
 	case read.state == flowKnown && !read.base:
 		frame.scalars[key] = flowKept(read.value)
 	}
-}
-
-func (e *Engine) flowFilterFindsFalse(object, field string) bool {
-	name, ok := storage.ResolveObjectName(*e.Org, object)
-	if !ok {
-		return true
-	}
-	definition := e.Org.Objects[name].Definition
-	field, ok = storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(field))
-	stored := definition.Fields[field]
-	return !ok || stored.Type == storage.FieldBoolean || strings.EqualFold(stored.DisplayType, "BOOLEAN")
 }
 
 func unreadError(kind, name, flow, use, resource string) error {

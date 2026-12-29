@@ -107,24 +107,45 @@ Tests that can fail:
 - **Queries of record-triggered Flows count.** `Limits.getQueries()` includes their
   Get Records elements, so a test near the limit can fail. When Apex saves more
   than 200 records, a Flow also sees what it changed for the first 200.
-- **A Flow stops at a value that Glade cannot read.** Get, Update and Delete
-  Records, subflow inputs and values for `$Record` fail with an error that names
-  the value, such as `$Label.Region`, and change nothing. Before, the value counted
-  as empty: a filter with Not Equal To or Contains found every filled record, and
-  an update emptied the field. Put the value into a field of the record that starts
-  the Flow. Fields of the running user, such as `$User.Department`, are read now.
-- **Delete Records finds the records that Salesforce finds.** `Id` Not Equal To
-  `$Record.Id` keeps the record that started the Flow. A lookup Equal To
-  `$Record.Id` finds its child records. Equal To an empty value finds the records
-  whose field is empty.
-- **A filter with Not Equal To on a formula field fails.** Glade does not calculate
-  the field there. Before, it took the field for empty and found every record.
-- **Equal To and Not Equal To in a Flow filter ignore upper and lower case.** Before,
-  a fixed value did not, and neither did a variable in Delete Records.
-- **An update of `$Record` follows its condition.** Before, the Flow always wrote
-  the record.
-- If your project has such Flows, look at the records in your local database:
-  earlier releases can have changed or deleted too many.
+- **A checkbox compared with False finds the unchecked records.** In a filter or
+  a decision of a Flow, a workflow rule, an assignment rule and a duplicate rule,
+  Equal To False found the checked records before, and Not Equal To False the
+  unchecked ones. Such Flows and rules acted on the wrong records. Now a checkbox
+  that is unchecked, or that was never set, equals False. Only the start condition
+  of a Flow with Equal To False was right before.
+- **A Flow stops at a value that Glade cannot read**, such as `$Label.Region`.
+  A value that Update Records writes, a subflow input and a value for `$Record`
+  fail with an error that names the value, and change nothing. Before, the update
+  emptied the field. A filter of Get, Update or Delete Records fails with the same
+  error when it finds a record only because the value counts as empty, as with
+  Not Equal To or Contains. Before, it found every filled record. A filter that
+  finds no record that way goes on as in 0.5.4. Put the value into a field of the
+  record that starts the Flow. Fields of the running user, such as
+  `$User.Department`, are read now where a value is written and in the filters
+  of the list below.
+- **A filter with Not Equal To on a formula or roll-up summary field can fail.**
+  Glade does not calculate these fields for a filter of Get, Update or Delete
+  Records. 0.5.4 took a field without a stored value for empty, so Not Equal To
+  a value found every such record, and the Flow changed or deleted it. Now the element
+  fails with an error that names the field. Filter by the fields that the formula
+  uses. A filter that does not find the record through the empty field, as Equal
+  To a value, goes on as before.
+- **Flow filters follow Salesforce where Glade has a measured answer.** For many
+  combinations of field type, operator and value, Get, Update and Delete Records
+  now compare as Salesforce does. Examples: Equal To and Not Equal To a text ignore
+  upper and lower case, an Id or a lookup field equals an Id of 15 or of 18
+  characters, a number or a date compares with a variable by greater and less, and
+  an empty variable finds the empty fields with Equal To. Delete Records with `Id`
+  Not Equal To `$Record.Id` keeps the record that started the Flow. The
+  combinations are listed in `internal/dml/flow_filter_proven_rows.go`, each with
+  the name of its measurement. Every other combination compares as in 0.5.4;
+  KNOWN-ISSUES.md says where that differs from Salesforce.
+- **An update of `$Record` follows its condition** where the list has the
+  condition. A condition that is not listed counts as met, as in 0.5.4, which
+  always wrote the record. With "or" or a numbered logic the element writes only
+  if the list has every condition; 0.5.4 did not run such a Flow.
+- If your project has Flows or rules of these kinds, look at the records in your
+  local database: earlier releases can have changed or deleted the wrong ones.
 - **Email that a Flow logs runs your `EmailMessage` triggers.** If a trigger
   refuses the message, the Flow takes its fault path, or the save fails.
 - **A parent that can be of several types says `Name`.**

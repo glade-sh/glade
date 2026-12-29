@@ -57,6 +57,12 @@ func TestFlowCheckboxFilterWithAnEmptyBoolean(t *testing.T) {
 						if source == "Prior" {
 							swap(`<recordTriggerType>Create</recordTriggerType>`, `<recordTriggerType>CreateAndUpdate</recordTriggerType>`)
 						}
+						// Update Records with a checkbox against a value that is read has no row
+						// on the list: 0.5.4 answers. It had no value for a Boolean that was
+						// never set, and took the two other empty ones for unchecked.
+						if override, old := map[string]string{"UpdateEqualToUnset": "fault", "UpdateNotEqualToUnset": "fault", "UpdateEqualToPrior": "checked", "UpdateNotEqualToGot": ""}[mode]; old {
+							want = override
+						}
 						body += fmt.Sprintf("    @IsTest static void %s() { %s('%s', '%s'); }\n", mode, call, mode, want)
 						cases++
 					}
@@ -66,6 +72,7 @@ func TestFlowCheckboxFilterWithAnEmptyBoolean(t *testing.T) {
     static void targets(String mode, String want) {
         `+insert+`new List<Rp__c>{ new Rp__c(Name='checked', Box__c=true), new Rp__c(Name='clear') };
         `+insert+`new Rb__c(Name='x', Mode__c=mode, Box__c=true);
+        if (want == 'fault') { System.assertEquals(1, [SELECT COUNT() FROM Rg__c`+read+`], 'no fault'); return; }
         System.assertEquals(0, [SELECT COUNT() FROM Rg__c`+read+`], 'a fault');
         List<String> left = new List<String>(); for (Rp__c r : [SELECT Name FROM Rp__c WHERE Note__c = null`+read+` ORDER BY Name]) left.add(r.Name);
         System.assertEquals(want, String.join(left, ' '));

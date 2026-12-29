@@ -17,10 +17,20 @@ func TestUnreadFilterValuesChangeNothing(t *testing.T) {
 	for i, reference := range []string{"$Label.Here", "$Label.Nowhere", "$Organization.Id", "$Profile.Name", "$Setup.Conf__c.Text__c", "$Api.Session_ID", "$Flow.InterviewGuid"} {
 		calls := ""
 		for _, kind := range []string{"Delete", "Update"} {
+			// No row has such a value: release 0.5.4 answers, which took it for an empty
+			// text. Where it found a record by that, the element fails with the value
+			// named. Starts With had no comparison there, and Less Than found nothing.
 			for _, op := range []string{"NotEqualTo", "Contains", "StartsWith", "LessThan", "IsNull"} {
 				mode := fmt.Sprintf("%s%s%d", kind, op, i)
 				unreadFilterFlow(files, mode, kind, "Note__c", op, `<elementReference>`+reference+`</elementReference>`)
-				calls += fmt.Sprintf("refused('%s', '%s'); ", mode, reference)
+				switch op {
+				case "StartsWith":
+					calls += fmt.Sprintf("unsupported('%s'); ", mode)
+				case "LessThan":
+					calls += fmt.Sprintf("System.assertEquals('ax by c', save('%s'), '%s'); System.assertEquals(null, fault); ", mode, reference)
+				default:
+					calls += fmt.Sprintf("refused('%s', '%s'); ", mode, reference)
+				}
 			}
 			// An empty text equals a checkbox that is off, and nothing else.
 			mode := fmt.Sprintf("%sBox%d", kind, i)
@@ -30,10 +40,15 @@ func TestUnreadFilterValuesChangeNothing(t *testing.T) {
 			unreadFilterFlow(files, mode, kind, "Note__c", "EqualTo", `<elementReference>`+reference+`</elementReference>`)
 			calls += fmt.Sprintf("System.assertEquals('ax by c', save('%s'), '%s'); System.assertEquals(null, fault); ", mode, reference)
 		}
-		// Get Records would hand the records to the Delete Records after it.
+		// Get Records would hand the records to the Delete Records after it. Equal To
+		// finds no record through the empty text, as in 0.5.4, and the flow goes on.
 		for _, op := range []string{"NotEqualTo", "EqualTo"} {
 			mode := fmt.Sprintf("Get%s%d", op, i)
 			unreadFilterFlow(files, mode, "Get", "Note__c", op, `<elementReference>`+reference+`</elementReference>`)
+			if op == "EqualTo" {
+				calls += fmt.Sprintf("System.assertEquals('ax by c', save('%s'), '%s'); System.assertEquals(null, fault); ", mode, reference)
+				continue
+			}
 			calls += fmt.Sprintf("refused('%s', '%s'); ", mode, reference)
 		}
 		body += fmt.Sprintf("    @IsTest static void unread%d() { %s}\n", i, calls)
@@ -70,6 +85,10 @@ func TestUnreadFilterValuesChangeNothing(t *testing.T) {
         insert new Rb__c(Name='x', Mode__c=mode); List<String> left = new List<String>(); fault = null;
         for (Rp__c r : [SELECT Name, Note__c FROM Rp__c ORDER BY Name]) left.add(r.Name + (r.Note__c == null ? '' : r.Note__c));
         for (Rg__c l : [SELECT Name, Text__c FROM Rg__c]) fault = l.Text__c; Database.rollback(p); return String.join(left, ' ');
+    }
+    static void unsupported(String mode) {
+        System.assertEquals('ax by c', save(mode), mode + ' ' + fault);
+        System.assert(fault != null && fault.contains('unsupported criteria'), mode + ' ' + fault);
     }
     static void refused(String mode, String resource) {
         System.assertEquals('ax by c', save(mode), mode + ' ' + resource + ' ' + fault);
@@ -255,6 +274,19 @@ func TestEachUseOfAnUnreadValueFails(t *testing.T) {
 					text = row.Problem.Message
 				}
 				resource := want[row.MethodName]
+				switch {
+				case strings.HasPrefix(row.MethodName, "RecordFilter"):
+					// The condition of an update of $Record with a value that Glade cannot
+					// read has no row: it counts as met, as in 0.5.4, and the element writes.
+					resource = ""
+				case strings.HasPrefix(row.MethodName, "VariableDefault") && resource != "":
+					// 0.5.4 had no value for a variable with such a default, and refused
+					// the criteria. It still does.
+					if !strings.Contains(text, "unsupported criteria") {
+						t.Errorf("%s: %q", row.MethodName, text)
+					}
+					continue
+				}
 				if resource == "" && text != "" || resource != "" && !(strings.Contains(text, resource) && strings.Contains(text, "which Glade cannot read") && strings.Contains(text, "of flow F"+row.MethodName+" ")) {
 					t.Errorf("%s: %q", row.MethodName, text)
 				}
@@ -403,14 +435,14 @@ func TestRecordUpdateFilterReadsEachOperator(t *testing.T) {
 		{"NotMore", "Amount__c", "GreaterThan", "$Record.Minimum__c", "Amount__c=5, Minimum__c=5", "null"},
 		{"AtLeast", "Amount__c", "GreaterThanOrEqualTo", "$Record.Minimum__c", "Amount__c=5, Minimum__c=5", "yes"},
 		{"Less", "Amount__c", "LessThan", "$Record.Minimum__c", "Amount__c=-1, Minimum__c=5", "yes"},
-		{"LessNone", "Amount__c", "LessThan", "$Record.Minimum__c", "Minimum__c=5", "null"},
+		{"LessNone", "Amount__c", "LessThan", "$Record.Minimum__c", "Minimum__c=5", "yes"}, // No row on the list: the condition counts as met, as in 0.5.4.
 		{"Starts", "Mine__c", "StartsWith", "$Record.Part__c", "Mine__c='abc', Part__c='AB'", "yes"},
 		{"StartsNot", "Mine__c", "StartsWith", "$Record.Part__c", "Mine__c='abc', Part__c='b'", "null"},
 		{"Ends", "Mine__c", "EndsWith", "$Record.Part__c", "Mine__c='abc', Part__c='bc'", "yes"},
 		{"NullOff", "Mine__c", "IsNull", "off", "Mine__c='abc'", "yes"},
-		{"NullOffEmpty", "Mine__c", "IsNull", "off", "Part__c='x'", "null"},
+		{"NullOffEmpty", "Mine__c", "IsNull", "off", "Part__c='x'", "yes"}, // No row on the list for Is Null with a variable: as in 0.5.4.
 		{"NullOn", "Mine__c", "IsNull", "on", "Part__c='x'", "yes"},
-		{"NullOnFull", "Mine__c", "IsNull", "on", "Mine__c='abc'", "null"},
+		{"NullOnFull", "Mine__c", "IsNull", "on", "Mine__c='abc'", "yes"}, // The same.
 	} {
 		orderedFlow(files, "F"+c.name, "Rb__c", "RecordAfterSave", "Do", `<recordUpdates><name>Do</name><label>Do</label>`+flowAt+`<filterLogic>and</filterLogic><filters><field>`+c.field+`</field><operator>`+c.op+`</operator><value><elementReference>`+c.value+`</elementReference></value></filters><inputAssignments><field>Done__c</field><value><stringValue>yes</stringValue></value></inputAssignments><inputReference>$Record</inputReference></recordUpdates>`+flag("off", `<value><booleanValue>false</booleanValue></value>`)+flag("on", `<value><booleanValue>true</booleanValue></value>`), 1)
 		path := summaryRoot + "flows/F" + c.name + ".flow-meta.xml"
@@ -595,7 +627,9 @@ func TestFlowsReadTheFieldsThatAnActionReturns(t *testing.T) {
 }`)
 	methods := ""
 	for _, c := range []struct{ kind, op, field, want, given string }{
-		{"Delete", "Contains", "out", "by c", ""}, {"Delete", "NotEqualTo", "out", "ax", ""}, {"Update", "Contains", "out", "anew by c", ""}, {"Get", "NotEqualTo", "out", "ax", ""},
+		// Contains with a value that is read has no row on the list: 0.5.4 answers, and
+		// finds no record.
+		{"Delete", "Contains", "out", "ax by c", ""}, {"Delete", "NotEqualTo", "out", "ax", ""}, {"Update", "Contains", "out", "ax by c", ""}, {"Get", "NotEqualTo", "out", "ax", ""},
 		{"Delete", "NotEqualTo", "none", "c", ""}, {"Delete", "NotEqualTo", "own", "ax by c", ""},
 		// Without a result the value is empty: the action did not run. The same holds
 		// for the item of a loop after it. An action that threw or returned no result

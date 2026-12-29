@@ -310,49 +310,6 @@ func flowFilterMatchesText(operation string, field storage.Field, stored, value 
 	return same == equal, true
 }
 
-// flowFilterUncalculated answers a filter of Get, Update or Delete Records on a field that
-// Salesforce calculates, for a record that holds no value of it: a formula field, or a
-// roll-up summary that was never calculated. Glade does not calculate it here. A filter that
-// finds the record only if the field is empty fails the element: known is false. Up to
-// 0.5.5 the field counted as empty there, so that Not Equal To found every record. Every
-// other filter finds nothing, as in 0.5.4. value is nil for a fixed value.
-func (e *Engine) flowFilterUncalculated(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, value *storage.Value, deletes bool) (known, uncalculated bool) {
-	name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(item.Field))
-	if field := definition.Fields[name]; !ok || field.Type != storage.FieldSummary && field.Formula == "" || record.HasExplicitNull(name) {
-		return true, false
-	}
-	if _, stored := flowStoredFieldValue(record, definition, name); stored {
-		return true, false
-	}
-	text := trimFormulaLiteral(item.Value)
-	if value != nil {
-		text = strings.TrimSpace(flowFilterText(*value))
-	}
-	switch strings.ToLower(strings.TrimSpace(item.Operation)) {
-	case "", "equals", "equal", "eq", "contains":
-		// Delete Records compared with an empty text, and found nothing.
-		return text != "" || value == nil || deletes, true
-	case "notequal", "not equal", "notequals", "not equals", "ne":
-		return text == "", true
-	case "greaterthan", "greaterthanorequalto", "lessthan", "lessthanorequalto":
-		return true, true
-	case "isnull", "isblank", "isempty":
-		return value == nil && strings.EqualFold(text, "false"), true
-	}
-	return false, true
-}
-
-// flowFilterFailure is the error of an element whose filter Glade cannot compare. It names
-// a field that Glade does not calculate.
-func (e *Engine) flowFilterFailure(element, name string, criteria []storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition) error {
-	for _, item := range criteria {
-		if _, uncalculated := e.flowFilterUncalculated(item, record, definition, nil, false); uncalculated {
-			return dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", []string{item.Field}, "dml: flow record %s %s filters by %s.%s, which Glade does not calculate for a filter", element, name, definition.APIName, strings.TrimSpace(item.Field))
-		}
-	}
-	return dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record %s %s has unsupported criteria", element, name)
-}
-
 // flowStoredFieldValue is the value of a stored record that a filter compares, also for
 // the users and the times that are among its system values.
 func flowStoredFieldValue(record storage.Record, definition storage.ObjectDefinition, field string) (storage.Value, bool) {

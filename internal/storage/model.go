@@ -1062,9 +1062,33 @@ type WorkflowCriteriaItem struct {
 	// UnreadReference is the resource of a flow's filter whose value Glade does not
 	// know. Value and SourceField are empty then.
 	UnreadReference string `json:"unreadReference,omitempty"`
+	// Related is set when the flow names the field through a relationship or an object,
+	// such as Parent__r.Name. Field is the last part of that name.
+	Related bool `json:"related,omitempty"`
 	// bound is the value that the filter compares with, read once when its element
 	// begins. Only a running flow sets it, and it is never stored.
 	bound *Value
+	// guard is what a running flow has decided for the filter before it reads the
+	// first record. It is never stored.
+	guard FilterGuard
+}
+
+// FilterGuard says which comparison answers for the filter of a running flow. Route is
+// zero until the flow has decided it.
+type FilterGuard struct {
+	Route uint8
+	// Flow names the flow, and Unread the resource that the engine cannot read.
+	Flow, Unread string
+}
+
+// Guard is what a running flow has decided for the filter.
+func (item WorkflowCriteriaItem) Guard() FilterGuard {
+	return item.guard
+}
+
+// SetGuard gives the filter the comparison that answers for it.
+func (item *WorkflowCriteriaItem) SetGuard(guard FilterGuard) {
+	item.guard = guard
 }
 
 // Bound is the value that a running flow has read for the filter, or nil. A value
@@ -1451,13 +1475,16 @@ type FlowActionOutput struct {
 }
 
 type FlowRecordLookup struct {
-	Name                             string                 `json:"name"`
-	CapturedRelationshipFilterPath   string                 `json:"capturedRelationshipFilterPath,omitempty"`
-	CapturedTestReferenceLookup      bool                   `json:"capturedTestReferenceLookup,omitempty"`
-	ObjectName                       string                 `json:"objectName"`
-	SortField                        string                 `json:"sortField,omitempty"`
-	SortOrder                        string                 `json:"sortOrder,omitempty"`
-	CriteriaLogic                    string                 `json:"criteriaLogic,omitempty"`
+	Name                           string `json:"name"`
+	CapturedRelationshipFilterPath string `json:"capturedRelationshipFilterPath,omitempty"`
+	CapturedTestReferenceLookup    bool   `json:"capturedTestReferenceLookup,omitempty"`
+	ObjectName                     string `json:"objectName"`
+	SortField                      string `json:"sortField,omitempty"`
+	SortOrder                      string `json:"sortOrder,omitempty"`
+	CriteriaLogic                  string `json:"criteriaLogic,omitempty"`
+	// CriteriaNumbered is set when the flow gives its filter logic by numbers, such as
+	// "1 AND 2". CriteriaLogic holds "and" for it.
+	CriteriaNumbered                 bool                   `json:"criteriaNumbered,omitempty"`
 	Criteria                         []WorkflowCriteriaItem `json:"criteria,omitempty"`
 	GetFirstRecordOnly               bool                   `json:"getFirstRecordOnly,omitempty"`
 	StoreOutputAutomatically         bool                   `json:"storeOutputAutomatically,omitempty"`

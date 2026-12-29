@@ -2005,6 +2005,7 @@ func modeledFlowRecordLookup(lookup flowRecordLookupXML, variables map[string]fl
 		SortField:                        strings.TrimSpace(lookup.SortField),
 		SortOrder:                        strings.TrimSpace(lookup.SortOrder),
 		CriteriaLogic:                    filterLogic,
+		CriteriaNumbered:                 flowLogicNumbered(lookup.FilterLogic),
 		GetFirstRecordOnly:               lookup.GetFirstRecordOnly,
 		StoreOutputAutomatically:         lookup.StoreOutputAutomatically,
 		AssignNullValuesIfNoRecordsFound: lookup.AssignNullValuesIfNoRecordsFound,
@@ -3841,6 +3842,12 @@ func flowRecordUpdateConstantValues(update flowRecordUpdateXML, variables map[st
 		update.Fields[i].Value = item.Value
 	}
 	return update
+}
+
+// flowLogicNumbered reports a filter logic that the flow gives by numbers.
+func flowLogicNumbered(logic string) bool {
+	logic = strings.TrimSpace(logic)
+	return logic != "" && !strings.EqualFold(logic, "and") && !strings.EqualFold(logic, "or")
 }
 
 // flowLookupFilterLogic retains and/or and accepts the native numbered

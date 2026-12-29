@@ -228,6 +228,12 @@ type Engine struct {
 	flowConditional map[*storage.FlowStep]bool
 	// flowFormulaDepth counts the formula fields that flowFormulaReadable is inside of.
 	flowFormulaDepth int
+	// flowRefused is the guard of the filter through which the comparison of 0.5.4 last
+	// found a record by a value that the engine does not have, with its field and value.
+	flowRefused                        storage.FilterGuard
+	flowRefusedField, flowRefusedValue string
+	// flowRefusedBy says which of the two it was: flowRouteValue or flowRouteCalculated.
+	flowRefusedBy uint8
 
 	pendingCreatedAutomation  map[storage.ID]bool
 	activeCreatedAutomationID storage.ID
