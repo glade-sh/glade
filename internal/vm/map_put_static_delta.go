@@ -53,7 +53,7 @@ func (vm *VM) entryIndexDelta(root Value, encodedKey string, key, item Value) *s
 // a platform source is not, and gets none.
 func (vm *VM) insertedIndexDelta(root Value) *staticAliasIndexDelta {
 	if root.Ref == 0 || vm.staticValueRefs == nil || vm.staticValueRefFields == nil ||
-		!mutableCollectionKind(root.Kind) || root.Runtime != "" && !notesMadeType(root) || len(root.Fields) != 0 {
+		!mutableCollectionKind(root.Kind) || readsPlatformSource(root) || len(root.Fields) != 0 {
 		return nil
 	}
 	if index := vm.staticRefIndex(); !index.known(root.Ref) {
@@ -206,7 +206,7 @@ func staticAliasIndexDeltaMatchesMap(value Value, delta *staticAliasIndexDelta) 
 func (vm *VM) storeMapPutReceiverWithStaticIndexDelta(receiverName string, receiver Value, key, item Value) (*staticAliasIndexDelta, error) {
 	fallback := func() (*staticAliasIndexDelta, error) { return nil, vm.storeReceiver(receiverName, receiver) }
 	parts := strings.Split(receiverName, ".")
-	if len(parts) != 2 || parts[0] != "this" || parts[1] == "" || receiver.Kind != ValueMap || receiver.Ref == 0 || receiver.Runtime != "" || len(receiver.Fields) != 0 ||
+	if len(parts) != 2 || parts[0] != "this" || parts[1] == "" || receiver.Kind != ValueMap || receiver.Ref == 0 || readsPlatformSource(receiver) || len(receiver.Fields) != 0 ||
 		vm.staticValueRefs == nil || vm.staticValueRefFields == nil {
 		return fallback()
 	}

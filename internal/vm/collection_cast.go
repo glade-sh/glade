@@ -38,6 +38,12 @@ func notesMadeType(value Value) bool {
 	return false
 }
 
+// readsPlatformSource reports a collection that answers from a platform source.
+// One that only notes its made type is as ordinary as any other.
+func readsPlatformSource(value Value) bool {
+	return value.Runtime != "" && !notesMadeType(value)
+}
+
 // madeTypeName is the name of a made type in the text of an exception. A map that
 // Type.forName made has the name of its record with the Schema prefix, which the
 // text leaves out.
