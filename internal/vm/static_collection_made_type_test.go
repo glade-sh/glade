@@ -118,3 +118,47 @@ func TestStaticInsertDeltaLeavesPlatformCollectionsOut(t *testing.T) {
 		}
 	}
 }
+
+// The path from a static registry over its record to the map in a field is
+// learned once. It stays learned when the registry or the map in the field is
+// held as a wider type: a put must not walk the other fields again.
+func TestMapPutPathStaysLearnedForMapsHeldAsWiderType(t *testing.T) {
+	for name, made := range map[string]struct{ registry, items string }{
+		"registry": {registry: "Map<String,IndexedMapSpecialFactory>"},
+		"items":    {items: "Map<String,IndexedMapNode>"},
+		"both":     {registry: "Map<String,IndexedMapSpecialFactory>", items: "Map<String,IndexedMapNode>"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			const puts = 8
+			machine, factory := mapPutStaticIndexFixture(t, 128, false, false)
+			mapPutStaticIndexAddSecondFactory(machine, false)
+			items := factory.Fields["Items"]
+			items.Runtime = made.items
+			factory.Fields["Items"] = items
+			class := machine.Classes["IndexedMapRegistry"]
+			delete(class.StaticFields, "Factory")
+			registry := class.StaticFields["Registry"]
+			registry.Value.Runtime = made.registry
+			class.StaticFields["Registry"] = registry
+			machine.Classes["IndexedMapRegistry"] = class
+			machine.staticValueRefs, machine.staticValueRefFields = machine.collectStaticValueRefs()
+			recorder := NewPerfRecorder()
+			machine.SetPerfRecorder(recorder)
+			for i := range puts {
+				mapPutStaticIndexPut(t, machine, String(fmt.Sprintf("entry_%d", i)), mapPutStaticIndexNode("value"))
+			}
+			if hits := recorder.Snapshot().StaticAlias.ChildHintHits; hits < puts-1 {
+				t.Errorf("cached path hits = %d, want at least %d", hits, puts-1)
+			}
+			held := machine.Classes["IndexedMapRegistry"].StaticFields["Registry"].Value
+			retained := held.Coll.GetMap()[mapKey(String("factory"))].Fields["Items"]
+			if held.Runtime != made.registry || retained.Runtime != made.items {
+				t.Errorf("made types after the puts = %q and %q, want %q and %q", held.Runtime, retained.Runtime, made.registry, made.items)
+			}
+			if len(retained.Coll.GetMapOrder()) != puts || len(retained.Coll.GetMap()) != puts {
+				t.Errorf("registry retained %d ordered keys and %d entries, want %d", len(retained.Coll.GetMapOrder()), len(retained.Coll.GetMap()), puts)
+			}
+			assertStaticRefsMatchFresh(t, machine)
+		})
+	}
+}
