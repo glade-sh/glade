@@ -161,12 +161,15 @@ func TestLiveSessionStepInOverAndOutUseStackDepth(t *testing.T) {
 
 func TestLiveSessionPauseAndDisconnect(t *testing.T) {
 	h := NewHandler(Snapshot{})
-	program, err := vm.CompileAnonymous("Integer x = 1;\nx = x + 1;\nx = x + 1;")
+	// The loop has no end: the program still runs when the pause arrives, however
+	// late that is. The disconnect stops it.
+	program, err := vm.CompileAnonymous("Integer x = 1;\nwhile (true) {\n    x = x + 1;\n}")
 	if err != nil {
 		t.Fatal(err)
 	}
 	machine := vm.New(nil)
 	session := h.StartLiveSession(machine, program)
+	t.Cleanup(session.Disconnect) // A failed check must not leave the loop running.
 	h.Handle(request(1, CommandPause, map[string]any{"threadId": 1}))
 	pause := waitPaused(t, session)
 	if pause.Location.Line <= 0 {
