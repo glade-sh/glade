@@ -206,7 +206,7 @@ func TestFlowFilterNeverFindsARecordThroughAnUnreadValue(t *testing.T) {
 	// A combination with a row is bound to the value that is read, one without stays as
 	// the flow has it.
 	f.definition.Fields["Site__c"] = storage.Field{APIName: "Site__c", Type: storage.FieldString}
-	bound, err := f.engine.flowBindFilters(flowUse{flow: "F", kind: "Get Records", name: "Do", object: "Account"}, "", []storage.WorkflowCriteriaItem{{Field: "Site__c", Operation: "notEqual", SourceField: "Name"}, {Field: "Site__c", Operation: "LessThan", SourceField: "copy"}, {Field: "Name", Operation: "Contains", Value: "x"}}, f.record, f.definition, f.frame)
+	bound, err := f.engine.flowBindFilters(flowUse{flow: "F", kind: "Get Records", name: "Do", object: "Account"}, "", []storage.WorkflowCriteriaItem{{Field: "Site__c", Operation: "notEqual", Certain: true, SourceField: "Name"}, {Field: "Site__c", Operation: "LessThan", Certain: true, SourceField: "copy"}, {Field: "Name", Operation: "Contains", Value: "x"}}, f.record, f.definition, f.frame)
 	if err != nil || bound[0].Bound() == nil || bound[0].Bound().String != "Acme" || bound[0].Guard().Route != flowRouteProven || bound[1].Bound() != nil || bound[1].Guard().Route != flowRoute054 || bound[2].Bound() != nil || bound[2].Guard().Route != flowRoute054 {
 		t.Fatalf("bound %+v %v", bound, err)
 	}

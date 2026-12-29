@@ -2981,7 +2981,7 @@ func (e *Engine) flowProvenUpdateCriterion(item storage.WorkflowCriteriaItem, ca
 				return flowFilterMatchesMore(item.Operation, targetDefinition.Fields[name], stored, storage.StringValue(trimFormulaLiteral(item.Value)))
 			}
 		}
-		return flowFilter054Criteria(item, candidate, targetDefinition, e.Org.Namespace)
+		return flowFilter054Criteria(item, flowFilterTargetRecord(candidate, targetDefinition, e.Org.Namespace, item.Field), targetDefinition, e.Org.Namespace)
 	}
 	fieldName, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field))
 	if !ok || fieldName == "" {
@@ -4475,7 +4475,7 @@ func (e *Engine) flowProvenDeleteCriterion(del storage.FlowRecordDelete, item st
 	if matches, compared := flowFilterMatchesNumber(item.Operation, targetDefinition.Fields[name], stored, value); compared {
 		return matches, true
 	}
-	return flowFilter054Criteria(item, candidate, targetDefinition, namespace)
+	return flowFilter054Criteria(item, flowFilterTargetRecord(candidate, targetDefinition, namespace, item.Field), targetDefinition, namespace)
 }
 
 func (e *Engine) executeFlowSubflow(subflow storage.FlowSubflow, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) error {
@@ -5302,7 +5302,7 @@ func (e *Engine) flowProvenLookupCriterion(criterion *storage.WorkflowCriteriaIt
 				return matches, true
 			}
 		}
-		return flowFilter054CoreLookupCriteria(*item, target, targetDefinition, e.Org.Namespace)
+		return flowFilter054CoreLookupCriteria(*item, flowFilterTargetRecord(target, targetDefinition, e.Org.Namespace, item.Field), targetDefinition, e.Org.Namespace)
 	}
 	var resolved flowLookupSourceCache
 	if cache != nil && cache.done {
@@ -5699,12 +5699,16 @@ func evaluateWorkflowCriteriaWithPrior(item storage.WorkflowCriteriaItem, record
 // false found the checked records and Not Equal To false the others. compared is false
 // for every other field, operator and value.
 //
+// A checkbox that Salesforce computes and Glade never sets (checkboxUnsetFields) is
+// not compared here either: its stored default says nothing, so it goes on to the
+// general comparison, as in 0.5.4.
+//
 // NATIVE flow-filter-operators/more-types/run2 Box_Eq_lit1 and Box_Ne_lit1 for Get
 // Records, decision-empty-boolean rec_Eq_false, rec_Eq_true, rec_Ne_false and
 // rec_Ne_true for a decision, rule_criteria/fields.tsv box_eqFalse and box_neTrue for a
 // workflow rule.
 func workflowCheckboxCriteria(operation string, field storage.Field, record storage.Record, name, want string) (matches, compared bool) {
-	if field.Type != storage.FieldBoolean {
+	if field.Type != storage.FieldBoolean || checkboxUnsetFields[record.Object][name] {
 		return false, false
 	}
 	checked := strings.EqualFold(want, "true")

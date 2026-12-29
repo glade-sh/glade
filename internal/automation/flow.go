@@ -79,9 +79,9 @@ type flowFilterXML struct {
 	Field    string       `xml:"field"`
 	Operator string       `xml:"operator"`
 	Value    flowValueXML `xml:"value"`
-	// uncertain marks a value whose origin in the flow is not certain
+	// certain marks a value whose origin in the flow is certain
 	// (flowMarkFilterOrigins).
-	uncertain bool
+	certain bool
 }
 
 type flowFormulaXML struct {

@@ -62,12 +62,12 @@ func TestJSONParserDiskCachePayloadIdentity(t *testing.T) {
 	// of OrgState.SummaryHolds is described too, although no hold is stored. The filters,
 	// the written values and the variables of flows have an UnreadReference, and variables
 	// a DefaultUnknown (0.5.5), without which a restored flow takes a value that Glade
-	// cannot read for empty. A filter has Related and Uncertain, and Get Records CriteriaNumbered
-	// (0.5.5), without which a restored flow compares a filter on a field of a parent, a
-	// value of uncertain origin, or filters with numbered logic, as one with a captured
-	// answer.
+	// cannot read for empty. A filter has Related and Certain, and Get Records CriteriaNumbered
+	// (0.5.5): a restored flow knows a filter on a field of a parent, a value of certain
+	// origin and filters with numbered logic by them. MetadataRegistry.CaseClosedStatuses
+	// (0.5.5) holds the closed values of the project's case status.
 	got := fmt.Sprintf("%x", sha256.Sum256(data))
-	if got != "a7219d83e59f0828474e2df7e4cd2e9c3c5db9a8177d659c81db84490b4515dd" {
+	if got != "e335f7f8691672c7b6145dff1dab13556716ee80f9a59c5bb3da1c0ca00cf824" {
 		t.Fatalf("disk payload digest %s", got)
 	}
 }

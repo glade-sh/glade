@@ -474,6 +474,9 @@ type MetadataRegistry struct {
 	Labels                 []LabelMetadata               `json:"labels,omitempty"`
 	ValueSetTranslations   []StandardValueSetTranslation `json:"standardValueSetTranslations,omitempty"`
 	ManagedLabelNamespaces []string                      `json:"managedLabelNamespaces,omitempty"`
+	// CaseClosedStatuses holds the closed values of the project's standard value
+	// set CaseStatus. It is empty when the project has no such set.
+	CaseClosedStatuses []string `json:"caseClosedStatuses,omitempty"`
 	// PackageFieldsNarrow is set when the project declares package
 	// dependencies with known namespaces. A namespaced custom field that a
 	// standard object lacks is then accepted only for a namespace listed in
@@ -1065,10 +1068,11 @@ type WorkflowCriteriaItem struct {
 	// Related is set when the flow names the field through a relationship or an object,
 	// such as Parent__r.Name. Field is the last part of that name.
 	Related bool `json:"related,omitempty"`
-	// Uncertain is set when the flow names the value of the filter in a way that does
-	// not say for certain where the value comes from, such as a field of a record
-	// variable or a formula.
-	Uncertain bool `json:"uncertain,omitempty"`
+	// Certain is set when the flow names the value of the filter in a way that says for
+	// certain where the value comes from: a stored field of the record that starts the
+	// flow, say, and not a field of a record variable or a formula. A filter that was
+	// stored without the mark is not certain.
+	Certain bool `json:"certain,omitempty"`
 	// bound is the value that the filter compares with, read once when its element
 	// begins. Only a running flow sets it, and it is never stored.
 	bound *Value

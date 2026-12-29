@@ -56,6 +56,7 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 			paths = append(paths, depProfiles...)
 			paths = append(paths, resource.FeatureParameterMetadataFiles(loaded)...)
 			paths = append(paths, resource.StandardValueSetTranslationMetadataFiles(loaded)...)
+			paths = append(paths, resource.CaseStatusMetadataFiles(loaded)...)
 			paths = append(paths, resource.SetupRecordMetadataFiles(loaded)...)
 			paths = append(paths, project.EmailServiceMetadataFiles(loaded)...)
 			read := func(path string) ([]byte, error) { return readProjectMetadataFile(loaded, path) }

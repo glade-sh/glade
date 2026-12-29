@@ -472,14 +472,20 @@ in 0.5.4, which differs from Salesforce in these ways:
   the combination is not listed, for example for a picklist with a value.
 - Equal To a fixed empty text does not find the empty fields.
 - Get Records with Is Null set to a Boolean variable that holds false finds the records
-  whose field is empty.
+  whose field is empty. So does Update Records, except for a text field.
+- `Case.IsClosed`, like `Task.IsClosed` and the two of an opportunity, follows the status
+  only when Apex or the API saves the record. A flow or a workflow rule that changes
+  the status leaves it as it was.
 - A date field compared with a date and time, or the reverse, compares the two texts.
 - The list holds only for a value whose origin in the flow is certain: a fixed value,
-  a stored field of `$Record` or of the one record that Get Records found, and a simple
-  variable that the flow fills only with fixed values or such stored fields, or that
-  its caller gives. A formula, a formula field, a field of a record variable, of a loop
-  or of a parent, the output of an action, and a variable that an Assignment fills from
-  one of these compare as in 0.5.4. There a number in a filter of Delete Records counts as an empty text.
+  the date, the time and the fault message of the flow, a field of the running user, a
+  field of `$Record` or of the one record that Get Records found, and a simple variable
+  that the flow fills only with fixed values or with stored fields of these records,
+  or that its caller gives. A formula resource, a field of a record variable, of a loop
+  or of a parent, the output of an action, a field that an Assignment of the flow
+  fills, a text with a merge field, and a variable that an Assignment fills from one of
+  these or from a formula field compare as in 0.5.4. There a decimal number in a filter
+  of Delete Records counts as an empty text.
 - A name that a field of `$Record` shares with a variable, a formula or an element of
   the flow reads what the flow holds under that name, as in 0.5.4.
 - A filter on a field of a parent, such as `Parent__r.Name`, compares the field of that

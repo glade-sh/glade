@@ -23,6 +23,8 @@ func TestFlowMarkFilterOrigins(t *testing.T) {
 		variable("fromGet", "Number", "") + variable("looped", "String", "") + variable("acc", "SObject", "<objectType>Account</objectType>") + variable("Amount", "Number", "") +
 		assign("given", `<stringValue>x</stringValue>`) + assign("fromField", `<elementReference>$Record.Name</elementReference>`) +
 		assign("copied", `<elementReference>fromField</elementReference>`) + assign("fromGet", `<elementReference>Found.Pct__c</elementReference>`) +
+		variable("fromUser", "String", "") + assign("fromUser", `<elementReference>$User.Id</elementReference>`) + assign("$Record.Site", `<stringValue>x</stringValue>`) +
+		variable("merged", "String", "") + assign("merged", `<stringValue>a {!Twice}</stringValue>`) +
 		variable("fromStored", "String", "") + assign("fromStored", `<elementReference>Found.Name</elementReference>`) + `<start><object>Account</object></start>` +
 		`<formulas><name>Twice</name><dataType>Number</dataType><expression>{!$Record.Amount} * 2</expression></formulas>` +
 		`<constants><name>fixed</name><dataType>String</dataType><value><stringValue>x</stringValue></value></constants>` +
@@ -53,6 +55,11 @@ func TestFlowMarkFilterOrigins(t *testing.T) {
 		{"a formula", `<elementReference>Twice</elementReference>`, false},
 		{"a global variable", `<elementReference>$Label.Here</elementReference>`, false},
 		{"the time of the flow", `<elementReference>$Flow.CurrentDateTime</elementReference>`, true},
+		{"a field of the running user", `<elementReference>$User.Id</elementReference>`, true},
+		{"a variable set from a field of the running user", `<elementReference>fromUser</elementReference>`, true},
+		{"a field of $Record that an Assignment fills", `<elementReference>$Record.Site</elementReference>`, false},
+		{"a text with a merge field", `<stringValue>a {!Twice}</stringValue>`, false},
+		{"a variable set to such a text", `<elementReference>merged</elementReference>`, false},
 	} {
 		data := []byte(head + resources + `<recordDeletes><name>Do</name><filters><field>Name</field><operator>EqualTo</operator><value>` + c.value + `</value></filters><object>Account</object></recordDeletes></Flow>`)
 		var raw flowXML
@@ -62,7 +69,7 @@ func TestFlowMarkFilterOrigins(t *testing.T) {
 		flowMarkFilterOrigins(&raw, data, map[string]storage.ObjectDefinition{"Account": {APIName: "Account", Fields: map[string]storage.Field{
 			"Name": {APIName: "Name", Type: storage.FieldString}, "Pct__c": {APIName: "Pct__c", Type: storage.FieldDecimal, Formula: "0.05"},
 		}}})
-		if got := !raw.RecordDeletes[0].Filters[0].uncertain; got != c.certain {
+		if got := raw.RecordDeletes[0].Filters[0].certain; got != c.certain {
 			t.Errorf("%s: certain %t, want %t", c.name, got, c.certain)
 		}
 	}

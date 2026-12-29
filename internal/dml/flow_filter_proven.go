@@ -336,8 +336,11 @@ func (e *Engine) flowFilterGuard(element, flow string, definition storage.Object
 		guard.Route |= flowRouteCalculated
 		return guard
 	}
-	if item.Uncertain || !literal && e.flowFilterValueUnproven(item, source, frame) {
+	if !literal && (!item.Certain || e.flowFilterValueUnproven(item, source, frame)) {
 		return guard // The origin of the value is not certain.
+	}
+	if checkboxUnsetFields[definition.APIName][name] {
+		return guard // A checkbox that Salesforce calculates and Glade never sets.
 	}
 	proof := flowFilterProof{element: element, field: flowFilterFieldType(name, field), value: "literal"}
 	proof.operator = flowFilterOperators[strings.ToLower(strings.TrimSpace(item.Operation))]
@@ -407,13 +410,48 @@ func (e *Engine) flowFilterGuarded(element string, criterion *storage.WorkflowCr
 
 // flowFilterTargetValue reads the filtered field of a record for a listed comparison. It
 // also finds a value that is stored under the short name of a field of a package, or in
-// another letter case, as the reader of 0.5.4 did (workflowStoredField).
+// another letter case, as the reader of 0.5.4 did. It does not take the value of
+// another field that the object declares.
 func flowFilterTargetValue(record storage.Record, definition storage.ObjectDefinition, field string) (storage.Value, bool) {
 	value, ok := flowStoredFieldValue(record, definition, field)
-	if !ok && !record.HasExplicitNull(field) {
-		return workflowStoredField(record, field)
+	if ok || record.HasExplicitNull(field) {
+		return value, ok
 	}
-	return value, ok
+	if value, ok = record.GetField(field); ok {
+		return value, true
+	}
+	stripped := storage.StripAnyNamespaceToken(field)
+	for candidate, value := range record.Fields {
+		if !strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped) {
+			continue
+		}
+		if storage.HasExactFieldName(definition, candidate) && !strings.EqualFold(candidate, field) {
+			continue // A field of its own, of the project or of a package, with the same short name.
+		}
+		return value, true
+	}
+	return storage.Value{}, false
+}
+
+// flowFilterTargetRecord is the record that the comparison of a fixed value reads for a
+// listed filter. That comparison looks for the field under every spelling. Where the
+// record has no value under the exact name, it gets a record that holds only what
+// flowFilterTargetValue finds, so that it cannot take another declared field.
+func flowFilterTargetRecord(record storage.Record, definition storage.ObjectDefinition, namespace, field string) storage.Record {
+	name, ok := storage.ResolveFieldName(definition, namespace, strings.TrimSpace(field))
+	if !ok || name == "" || name == "Id" {
+		return record
+	}
+	if _, exact := record.Fields[name]; exact || record.ExplicitNulls[name] {
+		return record
+	}
+	only := storage.Record{Object: record.Object, ID: record.ID, System: record.System}
+	if value, found := flowFilterTargetValue(record, definition, name); found {
+		only.Fields = map[string]storage.Value{name: value}
+	} else if record.HasExplicitNull(name) {
+		only.ExplicitNulls = map[string]bool{name: true}
+	}
+	return only
 }
 
 // flowFilterTainted reports a record that the comparison of 0.5.4 has just found only

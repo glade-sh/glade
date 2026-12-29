@@ -75,29 +75,29 @@ func TestFlowFilterGuardKeepsTheUnprovenWith054(t *testing.T) {
 		read    flowRead
 		route   uint8
 	}{
-		{"a text against a read text", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", SourceField: "v"}, false, text, flowRouteProven},
-		{"the same through a relationship", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", SourceField: "v", Related: true}, false, text, flowRoute054 | flowRouteValue},
-		{"a field with case", "Get", storage.WorkflowCriteriaItem{Field: "Sensitive", Operation: "notEqual", SourceField: "v"}, false, text, flowRoute054 | flowRouteValue},
-		{"a number in a comparison of text", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "StartsWith", SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.DecimalValue("9.5")}, flowRoute054 | flowRouteValue},
-		{"a date in a comparison of text", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.DateValue("2026-06-15")}, flowRoute054 | flowRouteValue},
-		{"a collection", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.Value{Kind: storage.ValueList}}, flowRoute054 | flowRouteValue},
+		{"a text against a read text", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", Certain: true, SourceField: "v"}, false, text, flowRouteProven},
+		{"the same through a relationship", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", Certain: true, SourceField: "v", Related: true}, false, text, flowRoute054 | flowRouteValue},
+		{"a field with case", "Get", storage.WorkflowCriteriaItem{Field: "Sensitive", Operation: "notEqual", Certain: true, SourceField: "v"}, false, text, flowRoute054 | flowRouteValue},
+		{"a number in a comparison of text", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "StartsWith", Certain: true, SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.DecimalValue("9.5")}, flowRoute054 | flowRouteValue},
+		{"a date in a comparison of text", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", Certain: true, SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.DateValue("2026-06-15")}, flowRoute054 | flowRouteValue},
+		{"a collection", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", Certain: true, SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.Value{Kind: storage.ValueList}}, flowRoute054 | flowRouteValue},
 		{"a value that Glade cannot read", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", UnreadReference: "$Label.Here"}, false, flowUnreadOf("$Label.Here"), flowRoute054 | flowRouteValue},
 		{"a formula field", "Get", storage.WorkflowCriteriaItem{Field: "Bad__c", Operation: "notEqual", Value: "x"}, true, flowRead{}, flowRoute054 | flowRouteCalculated},
 		{"a roll-up summary field", "Delete", storage.WorkflowCriteriaItem{Field: "Count__c", Operation: "equals", Value: "0"}, true, flowRead{}, flowRoute054 | flowRouteCalculated},
-		{"a calculated field without a formula", "Delete", storage.WorkflowCriteriaItem{Field: "Subtotal", Operation: "equals", SourceField: "v"}, false, flowRead{state: flowNull}, flowRoute054 | flowRouteCalculated},
-		{"an operator without a row", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notIn", SourceField: "v"}, false, text, flowRoute054 | flowRouteValue},
+		{"a calculated field without a formula", "Delete", storage.WorkflowCriteriaItem{Field: "Subtotal", Operation: "equals", Certain: true, SourceField: "v"}, false, flowRead{state: flowNull}, flowRoute054 | flowRouteCalculated},
+		{"an operator without a row", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notIn", Certain: true, SourceField: "v"}, false, text, flowRoute054 | flowRouteValue},
 		{"a number with a number", "Get", storage.WorkflowCriteriaItem{Field: "Amount__c", Operation: "equals", Value: "5.0"}, true, flowRead{}, flowRouteProven},
 		{"a number with an empty text", "Get", storage.WorkflowCriteriaItem{Field: "Amount__c", Operation: "equals", Value: ""}, true, flowRead{}, flowRoute054},
 		{"Is Null with an empty text", "Get", storage.WorkflowCriteriaItem{Field: "Checked__c", Operation: "isNull", Value: ""}, true, flowRead{}, flowRoute054},
 		{"a date with a date", "Get", storage.WorkflowCriteriaItem{Field: "Day__c", Operation: "GreaterThan", Value: "2026-06-15"}, true, flowRead{}, flowRouteProven},
 		{"a date with a time", "Get", storage.WorkflowCriteriaItem{Field: "Day__c", Operation: "GreaterThan", Value: "2026-06-15T03:00:00.000Z"}, true, flowRead{}, flowRoute054},
 		{"a time with a date", "Get", storage.WorkflowCriteriaItem{Field: "At__c", Operation: "GreaterThanOrEqualTo", Value: "2026-06-15"}, true, flowRead{}, flowRoute054},
-		{"an Id with an Id", "Get", storage.WorkflowCriteriaItem{Field: "Parent__c", Operation: "equals", SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.IDValue("a01000000000001AAA")}, flowRouteProven},
-		{"an Id with a text that is no Id", "Get", storage.WorkflowCriteriaItem{Field: "Parent__c", Operation: "equals", SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.StringValue("a0100")}, flowRoute054 | flowRouteValue},
+		{"an Id with an Id", "Get", storage.WorkflowCriteriaItem{Field: "Parent__c", Operation: "equals", Certain: true, SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.IDValue("a01000000000001AAA")}, flowRouteProven},
+		{"an Id with a text that is no Id", "Get", storage.WorkflowCriteriaItem{Field: "Parent__c", Operation: "equals", Certain: true, SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.StringValue("a0100")}, flowRoute054 | flowRouteValue},
 		{"a text with an empty text", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", Value: ""}, true, flowRead{}, flowRoute054},
 		{"a text with a number", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", Value: "9.0"}, true, flowRead{}, flowRoute054},
-		{"a value whose origin is not certain", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", SourceField: "v", Uncertain: true}, false, text, flowRoute054 | flowRouteValue},
-		{"a fixed value in a filter marked so", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", Value: "abc", Uncertain: true}, true, flowRead{}, flowRoute054},
+		{"a value whose origin is not certain, or a filter stored without the mark", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", SourceField: "v"}, false, text, flowRoute054 | flowRouteValue},
+		{"a fixed value in a filter without the mark", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", Value: "abc"}, true, flowRead{}, flowRouteProven},
 		{"a field that the object does not have", "Get", storage.WorkflowCriteriaItem{Field: "Nope__c", Operation: "notEqual", Value: "x"}, true, flowRead{}, flowRoute054},
 	} {
 		if got := flowFilterChosen(engine.flowFilterGuard(c.element, "F", definition, c.item, c.literal, c.read, definition, nil), true).Route; got != c.route {
@@ -119,8 +119,8 @@ func TestFlowRecordUpdateWithAConditionWithoutARow(t *testing.T) {
 	frame.variables[flowFrameKey("has")] = storage.FlowVariable{Name: "has", DataType: "String"}
 	frame.scalars[flowFrameKey("has")] = storage.StringValue("ABC")
 	record := storage.Record{Object: "Node__c", Fields: map[string]storage.Value{"Tag__c": storage.StringValue("abc")}}
-	misses := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", SourceField: "want"}
-	holds := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", SourceField: "has"}
+	misses := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", Certain: true, SourceField: "want"}
+	holds := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", Certain: true, SourceField: "has"}
 	unread := storage.WorkflowCriteriaItem{Field: "Bad__c", Operation: "equals", Value: "x"}
 	global := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", UnreadReference: "$Label.Here"}
 	for _, c := range []struct {
@@ -173,7 +173,7 @@ func TestFlowFilterOnACalculatedFieldWithoutAValue(t *testing.T) {
 		{"a stored roll-up, Not Equal To 0", storage.WorkflowCriteriaItem{Field: "Count__c", Operation: "notEqual", Value: "0"}, stored, true, false},
 		// A calculated field without a formula, as the subtotal of a quote, against an
 		// empty field of the record that starts the flow.
-		{"a calculated field without a formula, Equal To an empty field", storage.WorkflowCriteriaItem{Field: "Subtotal", Operation: "equals", SourceField: "Amount__c"}, bare, false, false},
+		{"a calculated field without a formula, Equal To an empty field", storage.WorkflowCriteriaItem{Field: "Subtotal", Operation: "equals", Certain: true, SourceField: "Amount__c"}, bare, false, false},
 		{"the same, Not Equal To a text", storage.WorkflowCriteriaItem{Field: "Subtotal", Operation: "notEqual", Value: "x"}, bare, false, true},
 	} {
 		del := storage.FlowRecordDelete{Name: "Do", ObjectName: "Node__c", Criteria: []storage.WorkflowCriteriaItem{c.item}}
@@ -222,7 +222,7 @@ func TestFlowFilterValueWithoutARow(t *testing.T) {
 		{"a calculated field of a parent of it", "Look.Parent__r.Calc__c", flowRoute054, one, false},
 		{"a variable with the name of a field", "Amount__c", flowRoute054 | flowRouteValue, other, false},
 	} {
-		del := storage.FlowRecordDelete{Name: "Do", ObjectName: "Node__c", Criteria: []storage.WorkflowCriteriaItem{{Field: "Amount__c", Operation: "equals", SourceField: c.reference}}}
+		del := storage.FlowRecordDelete{Name: "Do", ObjectName: "Node__c", Criteria: []storage.WorkflowCriteriaItem{{Field: "Amount__c", Operation: "equals", Certain: true, SourceField: c.reference}}}
 		bound, err := engine.flowBindFilters(flowUse{flow: "F", kind: "Delete Records", name: "Do", object: "Node__c"}, "", del.Criteria, source, definition, frame)
 		if err != nil || bound[0].Guard().Route != c.route {
 			t.Fatalf("%s: bound %+v, %v", c.name, bound, err)
@@ -242,8 +242,8 @@ func TestFlowFiltersOfAnElementWithoutARowAsAWhole(t *testing.T) {
 	frame.variables[flowFrameKey("want")] = storage.FlowVariable{Name: "want", DataType: "String"}
 	frame.scalars[flowFrameKey("want")] = storage.StringValue("abc")
 	source := storage.Record{Object: "Node__c", Fields: map[string]storage.Value{}}
-	listed := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", SourceField: "want"}
-	unlisted := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "Contains", SourceField: "want"}
+	listed := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", Certain: true, SourceField: "want"}
+	unlisted := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "Contains", Certain: true, SourceField: "want"}
 	formula := storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", Formula: "\"x\""}
 	for _, c := range []struct {
 		name     string
@@ -340,6 +340,33 @@ func TestFlowListedFilterReadsAFieldStoredUnderAnotherName(t *testing.T) {
 			if matches, known := engine.evaluateFlowRecordDeleteCriteria(del, record, definition, definition, storage.Record{}, frame); matches || !known {
 				t.Errorf("stored as %s, %s %s %s: matches=%t known=%t, want no match", stored[0], item.Field, item.Operation, item.Value, matches, known)
 			}
+		}
+	}
+}
+
+// A listed comparison does not take the value of another field that the object declares
+// under the same short name: the field of a package beside the project's own.
+func TestFlowListedFilterKeepsTwoDeclaredFieldsApart(t *testing.T) {
+	org := storage.NewOrgState()
+	definition := storage.ObjectDefinition{APIName: "Node__c", KeyPrefix: "a01", Fields: map[string]storage.Field{
+		"Account__c":      {APIName: "Account__c", Type: storage.FieldReference, ReferenceTo: []string{"Node__c"}},
+		"pkg__Account__c": {APIName: "pkg__Account__c", Type: storage.FieldReference, ReferenceTo: []string{"Node__c"}},
+	}}
+	storage.EnsureStandardObject(&org, "User")
+	org.Objects["Node__c"] = storage.ObjectState{Definition: definition, Records: map[storage.ID]storage.Record{}}
+	engine := NewEngine(&org)
+	frame := newFlowFrame()
+	source := storage.Record{Object: "Node__c", ID: "a01000000000001AAA", Fields: map[string]storage.Value{}}
+	for filtered, stored := range map[string]string{"Account__c": "pkg__Account__c", "pkg__Account__c": "Account__c"} {
+		record := storage.Record{Object: "Node__c", ID: "a01000000000002AAA", Fields: map[string]storage.Value{stored: storage.IDValue("a01000000000001AAA")}}
+		del := storage.FlowRecordDelete{Name: "Do", ObjectName: "Node__c", Criteria: []storage.WorkflowCriteriaItem{{Field: filtered, Operation: "equals", Certain: true, SourceField: "$Record.Id"}}}
+		bound, err := engine.flowBindFilters(flowUse{flow: "F", kind: "Delete Records", name: "Do", object: "Node__c"}, "", del.Criteria, source, definition, frame)
+		if err != nil || bound[0].Guard().Route != flowRouteProven {
+			t.Fatalf("%s: bound %+v, %v", filtered, bound, err)
+		}
+		del.Criteria = bound
+		if matches, known := engine.evaluateFlowRecordDeleteCriteria(del, record, definition, definition, source, frame); matches || !known {
+			t.Errorf("%s equals $Record.Id with only %s filled: matches=%t known=%t, want no match", filtered, stored, matches, known)
 		}
 	}
 }

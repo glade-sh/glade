@@ -44,7 +44,7 @@ func TestFlowCheckboxFilter(t *testing.T) {
 		}
 		{
 			const field = "Flag__c"
-			item := storage.WorkflowCriteriaItem{Field: field, Operation: c.operation, SourceField: "flag"}
+			item := storage.WorkflowCriteriaItem{Field: field, Operation: c.operation, Certain: true, SourceField: "flag"}
 			item.Bind(&value)
 			item.SetGuard(storage.FilterGuard{Route: flowRouteProven})
 			for name, record := range records {

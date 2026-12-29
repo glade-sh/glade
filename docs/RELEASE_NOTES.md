@@ -108,11 +108,16 @@ Tests that can fail:
   Get Records elements, so a test near the limit can fail. When Apex saves more
   than 200 records, a Flow also sees what it changed for the first 200.
 - **A checkbox compared with False finds the unchecked records.** In a filter or
-  a decision of a Flow, a workflow rule, an assignment rule and a duplicate rule,
-  Equal To False found the checked records before, and Not Equal To False the
-  unchecked ones. Such Flows and rules acted on the wrong records. Now a checkbox
-  that is unchecked, or that was never set, equals False. Only the start condition
-  of a Flow with Equal To False was right before.
+  a decision of a Flow, a workflow rule, a Case assignment rule and a duplicate
+  rule, Equal To False found the checked records before, and Not Equal To False
+  the unchecked ones. Such Flows and rules acted on the wrong records. Now a
+  checkbox that is unchecked, or that was never set, equals False. Only the start
+  condition of a Flow with Equal To False was right before. A checkbox that
+  Salesforce calculates and Glade never sets, such as
+  `Opportunity.HasOpenActivity`, compares as in 0.5.4.
+- **`Case.IsClosed` follows the status.** A case that Apex saves with a closed
+  status has `IsClosed` true, also for the closed values of your `CaseStatus`
+  value set. Before, it was always false.
 - **A Flow stops at a value that Glade cannot read**, such as `$Label.Region`.
   A value that Update Records writes, a subflow input and a value for `$Record`
   fail with an error that names the value, and change nothing. Before, the update
@@ -135,8 +140,9 @@ Tests that can fail:
   now compare as Salesforce does. Examples: Equal To and Not Equal To a text ignore
   upper and lower case, an Id or a lookup field equals an Id of 15 or of 18
   characters, a number or a date compares with a variable by greater and less, and
-  an empty variable finds the empty fields with Equal To. Delete Records with `Id`
-  Not Equal To `$Record.Id` keeps the record that started the Flow. The
+  an empty variable finds the empty fields with Equal To, also in Delete Records,
+  which deleted none of them before. Delete Records with `Id` Not Equal To
+  `$Record.Id` keeps the record that started the Flow. The
   combinations are listed in `internal/dml/flow_filter_proven_rows.go`, each with
   the name of its measurement. Every other combination compares as in 0.5.4, and
   so does a value whose origin in the Flow is not certain, such as a formula or a

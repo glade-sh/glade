@@ -41,7 +41,7 @@ func flowRecordFilter(filter flowFilterXML, variables map[string]flowVariableXML
 	}
 	item.UnreadReference = flowUnreadReference(filter.Value, constants, item.Value, item.SourceField)
 	item.Related = strings.Contains(strings.TrimSpace(filter.Field), ".")
-	item.Uncertain = filter.uncertain
+	item.Certain = filter.certain
 	return item
 }
 
@@ -57,12 +57,13 @@ func flowFiltersTheRecord(raw flowXML) bool {
 }
 
 // flowMarkFilterOrigins marks each filter of Get, Update and Delete Records whose value
-// has no certain origin. The engine compares such a filter as release 0.5.4 did: the
+// has a certain origin. The engine compares every other filter as release 0.5.4 did: the
 // loader names a value by a short reference, and the engine reads what the interview
 // holds under that name, which is not always what the flow means.
 //
 // Certain is: a fixed value; the date, the time and the fault message of the flow; a
-// field of $Record or $Record__Prior that no resource of the flow shares its name with; a field of the one record of a Get Records element
+// field of the running user; a field of $Record or $Record__Prior that no resource of
+// the flow shares its name with and that no Assignment of the flow fills; a field of the one record of a Get Records element
 // that no other resource shares its name with; and a simple variable that only the flow
 // itself fills, by Assignments of a fixed value, of another such variable or of a stored
 // field of these two records, or that the caller of the flow gives. Everything else is
@@ -70,6 +71,9 @@ func flowFiltersTheRecord(raw flowXML) bool {
 // action or a loop, a variable that an Assignment fills from a calculated field.
 func flowMarkFilterOrigins(raw *flowXML, data []byte, definitions ...map[string]storage.ObjectDefinition) {
 	names, written := flowResourceNames(data)
+	if bytes.Contains(data, []byte("<scheduledPaths>")) {
+		written["$record__prior"] = "scheduledPaths" // A path that runs later has no record as it was before.
+	}
 	origin := flowOrigins{raw: raw, names: names, written: written, variables: map[string]flowVariableXML{}, constants: map[string]bool{}, gets: map[string]string{}, seen: map[string]bool{}}
 	if len(definitions) > 0 {
 		origin.definitions = definitions[0]
@@ -87,17 +91,17 @@ func flowMarkFilterOrigins(raw *flowXML, data []byte, definitions ...map[string]
 	}
 	for i := range raw.RecordLookups {
 		for j := range raw.RecordLookups[i].Filters {
-			raw.RecordLookups[i].Filters[j].uncertain = !origin.certain(raw.RecordLookups[i].Filters[j].Value)
+			raw.RecordLookups[i].Filters[j].certain = origin.certain(raw.RecordLookups[i].Filters[j].Value)
 		}
 	}
 	for i := range raw.RecordUpdates {
 		for j := range raw.RecordUpdates[i].Filters {
-			raw.RecordUpdates[i].Filters[j].uncertain = !origin.certain(raw.RecordUpdates[i].Filters[j].Value)
+			raw.RecordUpdates[i].Filters[j].certain = origin.certain(raw.RecordUpdates[i].Filters[j].Value)
 		}
 	}
 	for i := range raw.RecordDeletes {
 		for j := range raw.RecordDeletes[i].Filters {
-			raw.RecordDeletes[i].Filters[j].uncertain = !origin.certain(raw.RecordDeletes[i].Filters[j].Value)
+			raw.RecordDeletes[i].Filters[j].certain = origin.certain(raw.RecordDeletes[i].Filters[j].Value)
 		}
 	}
 }
@@ -117,7 +121,8 @@ type flowOrigins struct {
 func (o flowOrigins) certain(value flowValueXML) bool {
 	reference := strings.ToLower(strings.TrimSpace(value.ElementReference))
 	if reference == "" {
-		return value.Formula == "" && value.Expression == ""
+		// A text with a merge field such as {!Total} is no fixed value.
+		return value.Formula == "" && value.Expression == "" && !strings.Contains(value.StringValue, "{!")
 	}
 	if o.constants[reference] || strings.HasPrefix(reference, "$globalconstant.") || reference == "$flow.currentdate" || reference == "$flow.currentdatetime" || reference == "$flow.faultmessage" {
 		return true
@@ -128,8 +133,12 @@ func (o flowOrigins) certain(value flowValueXML) bool {
 		return o.variable(reference)
 	case strings.Contains(field, "."):
 		return false // A field of a parent.
+	case o.written[reference] != "":
+		return false // A field that the flow itself assigns.
 	case root == "$record" || root == "$record__prior":
-		return o.names[field] == 0
+		return o.names[field] == 0 && o.written[root] == ""
+	case root == "$user":
+		return true // A field of the running user: no name of the flow can stand for it.
 	}
 	return o.gets[root] != "" && o.names[root] == 1
 }
@@ -187,7 +196,7 @@ func (o flowOrigins) variable(name string) bool {
 func (o flowOrigins) certainFixed(value flowValueXML) bool {
 	reference := strings.ToLower(strings.TrimSpace(value.ElementReference))
 	if reference == "" {
-		return value.Formula == "" && value.Expression == ""
+		return value.Formula == "" && value.Expression == "" && !strings.Contains(value.StringValue, "{!")
 	}
 	if o.constants[reference] || strings.HasPrefix(reference, "$globalconstant.") {
 		return true
@@ -196,8 +205,10 @@ func (o flowOrigins) certainFixed(value flowValueXML) bool {
 	switch {
 	case !dotted:
 		return o.variable(reference)
-	case strings.Contains(field, "."):
+	case strings.Contains(field, "."), o.written[reference] != "":
 		return false
+	case root == "$user":
+		return true
 	case root == "$record":
 		return o.names[field] == 0 && o.stored(o.raw.Start.Object, field)
 	}
@@ -233,6 +244,8 @@ func flowResourceNames(data []byte) (names map[string]int, written map[string]st
 				names[text]++
 			case path[1] != "assignments" && (tag == "assignToReference" || tag == "assignNextValueToReference" || tag == "assignRecordIdToReference" || tag == "outputReference"):
 				written[text] = path[1]
+			case tag == "assignToReference" && strings.Contains(text, "."):
+				written[text] = path[1] // A field of a record that an Assignment fills.
 			}
 		}
 	}

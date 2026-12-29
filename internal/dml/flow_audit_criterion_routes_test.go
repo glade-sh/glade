@@ -40,7 +40,7 @@ func TestFlowAuditQualifiedAndLoweredRecordUpdateCriterionRoutes(t *testing.T) {
 					targetDefinition := storage.ObjectDefinition{APIName: "Account", Fields: map[string]storage.Field{"Observed__c": {APIName: "Observed__c", Type: storage.FieldDateTime}}}
 					target := storage.Record{Object: "Account", Fields: map[string]storage.Value{"Observed__c": storage.DateTimeValue(stamp)}}
 					seedFlowFrame(&engine, &source, frame)
-					matches, ok := engine.evaluateFlowRecordUpdateCriterion(storage.WorkflowCriteriaItem{Field: "Observed__c", Operation: "equals", SourceField: reference}, target, targetDefinition, source, sourceDefinition, frame)
+					matches, ok := engine.evaluateFlowRecordUpdateCriterion(storage.WorkflowCriteriaItem{Field: "Observed__c", Operation: "equals", Certain: true, SourceField: reference}, target, targetDefinition, source, sourceDefinition, frame)
 					if !ok || matches != control.matches {
 						t.Fatalf("matches=%t supported=%t; want matches=%t", matches, ok, control.matches)
 					}
