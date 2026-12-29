@@ -72,10 +72,15 @@ func TestBulkConversionBeforePublication(t *testing.T) {
 
 // An empty result has no payload from which to guess a type.
 func TestPlatformCollectionSignatures(t *testing.T) {
+	// Slack and ConnectApi join the view once anything has named them. Check
+	// them always, not only after a test that did.
+	typesys.SetPlatformGateDisabled(true)
+	defer typesys.SetPlatformGateDisabled(false)
 	vm := New(nil)
 	count := 0
 	for _, typ := range typesys.StandardPlatformSymbolView() {
 		owner := generatedPlatformRuntimeName(typ)
+		signatures := map[string]bool{}
 		for _, member := range typ.Members {
 			if member.Kind != apexast.DeclarationMethod {
 				continue
@@ -85,6 +90,17 @@ func TestPlatformCollectionSignatures(t *testing.T) {
 				continue
 			}
 			count++
+			// The Slack stubs put the methods of a TestHarness class and of the
+			// API class of the same name into one type (slackTestHarnessSymbolOverlays).
+			// No call can tell two with the same parameters apart: the first answers.
+			signature := strings.ToLower(member.Name)
+			for _, param := range member.Parameters {
+				signature += " " + strings.ToLower(param.Type)
+			}
+			if strings.HasPrefix(owner, "Slack.") && signatures[signature] {
+				continue
+			}
+			signatures[signature] = true
 			args := make([]Value, len(member.Parameters))
 			for i, param := range member.Parameters {
 				args[i] = Value{Kind: ValueNull, Type: param.Type, Static: param.Type}
