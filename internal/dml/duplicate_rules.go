@@ -125,6 +125,7 @@ func DuplicateRuleApplies(org *storage.OrgState, rule storage.DuplicateRule, rec
 		}
 		namespace = org.Namespace
 	}
+	record = storage.WithStatusFlags(org, record)
 	items := append([]storage.DuplicateRuleFilterItem(nil), rule.Filter.Items...)
 	sort.SliceStable(items, func(i, j int) bool { return items[i].SortOrder < items[j].SortOrder })
 	matches := make([]bool, len(items))

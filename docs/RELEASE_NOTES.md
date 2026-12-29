@@ -112,12 +112,15 @@ Tests that can fail:
   rule, Equal To False found the checked records before, and Not Equal To False
   the unchecked ones. Such Flows and rules acted on the wrong records. Now a
   checkbox that is unchecked, or that was never set, equals False. Only the start
-  condition of a Flow with Equal To False was right before. A checkbox that
-  Salesforce calculates and Glade never sets, such as
-  `Opportunity.HasOpenActivity`, compares as in 0.5.4.
+  condition of a Flow with Equal To False was right before. A checkbox of
+  a standard object that a caller cannot both create and update, and that Glade
+  does not set itself, such as `Opportunity.HasOpenActivity` or
+  `WorkOrder.IsClosed`, compares as in 0.5.4.
 - **`Case.IsClosed` follows the status.** A case that Apex saves with a closed
   status has `IsClosed` true, also for the closed values of your `CaseStatus`
-  value set. Before, it was always false.
+  value set. Before, it was always false. Conditions of Flows and rules follow the
+  status of a case however it was saved, in an existing local database too. The
+  same holds for `Task.IsClosed` and for `IsClosed` and `IsWon` of an opportunity.
 - **A Flow stops at a value that Glade cannot read**, such as `$Label.Region`.
   A value that Update Records writes, a subflow input and a value for `$Record`
   fail with an error that names the value, and change nothing. Before, the update

@@ -1154,6 +1154,12 @@ func refreshDBProjectFlows(org, projectOrg storage.OrgState) (storage.OrgState, 
 		org.Metadata.ProjectFlowRootID = projectOrg.Metadata.ProjectFlowRootID
 		changed, registrationOnly = true, false
 	}
+	// The closed case statuses of the project's value set, which an older
+	// database does not hold.
+	if !slices.Equal(org.Metadata.CaseClosedStatuses, projectOrg.Metadata.CaseClosedStatuses) {
+		org.Metadata.CaseClosedStatuses = projectOrg.Metadata.CaseClosedStatuses
+		changed = true
+	}
 	if !registrationOnly {
 		unprojected = nil
 	}

@@ -92,6 +92,11 @@ func (e *Engine) flowFilterMatchesCheckbox(operation string, record storage.Reco
 	default:
 		return false, false, false
 	}
+	if !filled && storage.StatusFlagUnknown(record, name) {
+		item := storage.WorkflowCriteriaItem{Field: name, Operation: operation, Value: workflowValueString(value)}
+		matches, known = evaluateWorkflowCriteria(item, record, definition, e.Org.Namespace)
+		return matches, known, true
+	}
 	stored, ok := e.flowQueriedFieldValue(record, definition, name)
 	if !ok {
 		return false, false, true

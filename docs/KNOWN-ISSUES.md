@@ -473,9 +473,15 @@ in 0.5.4, which differs from Salesforce in these ways:
 - Equal To a fixed empty text does not find the empty fields.
 - Get Records with Is Null set to a Boolean variable that holds false finds the records
   whose field is empty. So does Update Records, except for a text field.
-- `Case.IsClosed`, like `Task.IsClosed` and the two of an opportunity, follows the status
-  only when Apex or the API saves the record. A flow or a workflow rule that changes
-  the status leaves it as it was.
+- `Case.IsClosed`, `Task.IsClosed` and `IsClosed` and `IsWon` of an opportunity are stored
+  only when Apex saves the record. The conditions of Flows and of workflow, assignment
+  and duplicate rules, and the records that Get Records reads, take them from the status
+  or stage as it is now. A query, and most formulas, read the stored value, which can be
+  old after a save through the API, an import, a Flow or a workflow rule.
+- For a status or stage that Glade knows nothing about, those conditions compare the
+  stored value as in 0.5.4. The stages of an opportunity and the task statuses that
+  Glade knows are the ones stored in the org; the project's value sets for them are not
+  read. A custom case status needs the project's `CaseStatus` value set.
 - A date field compared with a date and time, or the reverse, compares the two texts.
 - The list holds only for a value whose origin in the flow is certain: a fixed value,
   the date, the time and the fault message of the flow, a field of the running user, a

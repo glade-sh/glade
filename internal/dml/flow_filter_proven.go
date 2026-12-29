@@ -339,7 +339,7 @@ func (e *Engine) flowFilterGuard(element, flow string, definition storage.Object
 	if !literal && (!item.Certain || e.flowFilterValueUnproven(item, source, frame)) {
 		return guard // The origin of the value is not certain.
 	}
-	if checkboxUnsetFields[definition.APIName][name] {
+	if checkboxAnswersAsBefore(definition, name) {
 		return guard // A checkbox that Salesforce calculates and Glade never sets.
 	}
 	proof := flowFilterProof{element: element, field: flowFilterFieldType(name, field), value: "literal"}

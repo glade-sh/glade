@@ -33,7 +33,44 @@ func TestCheckboxNeverSetComparesAsBefore(t *testing.T) {
 			t.Errorf("%s %s false, stored %t: found %t (known %t), want %t", c.field, c.operation, c.stored, got, known, c.want)
 		}
 	}
-	if checkboxUnsetFields["Case"]["IsClosed"] {
-		t.Error("Case.IsClosed is derived from Status and must be compared")
+}
+
+// The rule holds for every standard object of the schema, whichever file defines it.
+// A custom field and a field that the engine sets are not affected.
+func TestCheckboxAnswersAsBeforeForStandardObjects(t *testing.T) {
+	org := storage.NewOrgState()
+	for _, name := range []string{"WorkOrder", "WorkOrderLineItem", "EmailMessage", "Opportunity", "Case", "Task"} {
+		storage.EnsureStandardObject(&org, name)
+	}
+	for _, c := range []struct {
+		object, field string
+		before        bool
+	}{
+		{"WorkOrder", "IsClosed", true},
+		{"WorkOrderLineItem", "IsClosed", true},
+		{"EmailMessage", "HasAttachment", true},
+		{"Opportunity", "HasOpportunityLineItem", true},
+		{"Opportunity", "IsClosed", false},
+		{"Case", "IsClosed", false},
+		{"Case", "IsDeleted", false},
+		{"Task", "IsHighPriority", false},
+	} {
+		definition := org.Objects[c.object].Definition
+		if _, ok := definition.Fields[c.field]; !ok {
+			t.Errorf("%s has no field %s", c.object, c.field)
+			continue
+		}
+		if got := checkboxAnswersAsBefore(definition, c.field); got != c.before {
+			t.Errorf("%s.%s answers as before %t, want %t", c.object, c.field, got, c.before)
+		}
+	}
+	custom := storage.ObjectDefinition{APIName: "WorkOrder", Fields: map[string]storage.Field{"IsUrgent__c": {APIName: "IsUrgent__c", Type: storage.FieldBoolean}}}
+	if checkboxAnswersAsBefore(custom, "IsUrgent__c") {
+		t.Error("a custom field answers as before")
+	}
+	record := storage.Record{Object: "WorkOrder", Fields: map[string]storage.Value{"IsClosed": storage.BooleanValue(false)}}
+	item := storage.WorkflowCriteriaItem{Field: "IsClosed", Operation: "equals", Value: "false"}
+	if got, _ := evaluateWorkflowCriteria(item, record, org.Objects["WorkOrder"].Definition, ""); got {
+		t.Error("IsClosed equals false finds a work order, which 0.5.4 did not")
 	}
 }

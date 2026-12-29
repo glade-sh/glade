@@ -1,10 +1,6 @@
 package vm
 
-import (
-	"strings"
-
-	"github.com/glade-sh/glade/internal/storage"
-)
+import "github.com/glade-sh/glade/internal/storage"
 
 var taskDMLPolicy = objectDMLPolicy{
 	storedDMLDerivedFields:    applyTaskStatusFlagFields,
@@ -20,19 +16,12 @@ func applyTaskStatusFlagFields(vm *VM, record *storage.Record) {
 	if status == "" {
 		return
 	}
-	statuses, ok := vm.Org.Objects["TaskStatus"]
-	if !ok {
+	closed, known := storage.TaskStatusClosed(*vm.Org, status)
+	if !known {
 		return
 	}
-	for _, row := range statuses.Records {
-		if !strings.EqualFold(status, storageRecordStringField(row, "MasterLabel")) &&
-			!strings.EqualFold(status, storageRecordStringField(row, "ApiName")) {
-			continue
-		}
-		if record.Fields == nil {
-			record.Fields = make(map[string]storage.Value)
-		}
-		record.Fields["IsClosed"] = storage.BooleanValue(storageRecordBoolField(row, "IsClosed"))
-		return
+	if record.Fields == nil {
+		record.Fields = make(map[string]storage.Value)
 	}
+	record.Fields["IsClosed"] = storage.BooleanValue(closed)
 }

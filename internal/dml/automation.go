@@ -2359,6 +2359,7 @@ func (e *Engine) flowFrameReferenceValueAudit(reference string, frame *flowFrame
 		return storage.Value{}, false
 	}
 	field := strings.TrimSpace(reference[dot+1:])
+	record = storage.WithReadStatusFlags(e.Org, record)
 	value, ok := sourceRecordFieldValue(record, field)
 	if !ok {
 		switch {
@@ -2939,6 +2940,7 @@ func (e *Engine) evaluateFlowRecordUpdateCriteria(update storage.FlowRecordUpdat
 }
 
 func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteriaItem, candidate storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) (bool, bool) {
+	candidate = storage.WithStatusFlags(e.Org, candidate)
 	criterion := &item
 	if item.Guard().Route == 0 {
 		criterion = e.flowFilterGuarded("Update", &item, targetDefinition, source, sourceDefinition, frame)
@@ -3170,7 +3172,7 @@ func (e *Engine) evaluateFlowFrameBranch(branch storage.FlowBranch, source stora
 	if len(branch.Criteria) == 0 {
 		return true, true
 	}
-	source = e.flowRecordWithCriteriaFormulas(source, definition, branch.Criteria)
+	source = storage.WithStatusFlags(e.Org, e.flowRecordWithCriteriaFormulas(source, definition, branch.Criteria))
 	for _, item := range branch.Criteria {
 		if item.Formula != "" && frame != nil && frame.beforeSaveDecisions && strings.EqualFold(item.Operation, "GreaterThan") {
 			field, found := storage.ResolveFieldName(definition, e.Org.Namespace, item.Field)
@@ -4167,6 +4169,9 @@ func (e *Engine) applyFlowRecordLookupStep(lookup storage.FlowRecordLookup, sour
 			records[index].Fields[name] = value
 		}
 	}
+	for index := range records {
+		records[index] = storage.WithReadStatusFlags(e.Org, records[index])
+	}
 	matched := len(records) > 0
 	e.applyFlowExplicitLookupOutputs(lookup, records, definition, frame)
 	if len(lookup.OutputAssignments) > 0 && !lookup.StoreOutputAutomatically && strings.TrimSpace(lookup.OutputReference) == "" {
@@ -4404,6 +4409,7 @@ func (e *Engine) evaluateFlowRecordDeleteCriteria(del storage.FlowRecordDelete, 
 	// tainted is a criterion of 0.5.4 that holds only through a value that the engine
 	// does not have. A record that all criteria find fails the element for it.
 	var tainted *storage.WorkflowCriteriaItem
+	candidate = storage.WithStatusFlags(e.Org, candidate)
 	for i := range del.Criteria {
 		item := &del.Criteria[i]
 		if item.Guard().Route == 0 {
@@ -5262,6 +5268,7 @@ func (e *Engine) evaluateFlowLookupCriteriaCached(criterion *storage.WorkflowCri
 	if criterion.Guard().Route == 0 {
 		criterion = e.flowFilterGuarded("Get", criterion, targetDefinition, source, sourceDefinition, frame)
 	}
+	target = storage.WithStatusFlags(e.Org, target)
 	matches, ok, tainted := e.flowLookupCriterion(criterion, target, targetDefinition, source, sourceDefinition, frame, cache)
 	if tainted {
 		e.flowFilterRefuse(criterion)
@@ -5407,6 +5414,7 @@ func evaluateWorkflowRuleWithUser(rule storage.WorkflowRule, record storage.Reco
 	if org != nil {
 		namespace = org.Namespace
 	}
+	record = storage.WithStatusFlags(org, record)
 	if strings.TrimSpace(rule.Formula) != "" {
 		if org != nil {
 			return evaluateRecordFormulaInOrgWithNamespace(rule.Formula, "", org, definition, record, nil, false, userID, permissionFields...)
@@ -5437,6 +5445,7 @@ func (e *Engine) evaluateFlowRuleMatch(rule storage.FlowRule, record storage.Rec
 	if !e.flowRefsLifecycleMatches(rule, record) {
 		return false, true
 	}
+	record = storage.WithStatusFlags(e.Org, record)
 	if rule.DoesRequireRecordChangedToMeetCriteria {
 		if strings.EqualFold(rule.TriggerType, "RecordBeforeSave") && strings.EqualFold(rule.RecordTriggerType, "Update") {
 			if !flowCoreBeforeSaveChangedEntrySupported(rule) {
@@ -5458,6 +5467,7 @@ func (e *Engine) evaluateFlowRuleMatch(rule storage.FlowRule, record storage.Rec
 			if prior == nil && strings.EqualFold(rule.TriggerType, "RecordBeforeSave") {
 				if objectName, ok := storage.ResolveObjectName(*e.Org, record.Object); ok {
 					if _, stored, found := storage.LookupRecordByID(e.Org.Objects[objectName].Records, record.ID); found {
+						stored = storage.WithPriorStatusFlags(e.Org, stored)
 						prior = &stored
 					}
 				}
@@ -5555,6 +5565,7 @@ func (e *Engine) evaluateFlowBranchWithProfileAfterCreate(branch storage.FlowBra
 		namespace = e.Org.Namespace
 	}
 	prior := e.flowPriorRecord(record.ID)
+	record = storage.WithStatusFlags(e.Org, record)
 	for _, item := range branch.Criteria {
 		if profileAfterCreate {
 			if matches, supported, handled := e.flowAfterCreateProfileRecordCriterion(item, record, definition, allowParent, flowVersion); handled {
@@ -5613,6 +5624,7 @@ func (e *Engine) flowPriorRecord(id storage.ID) *storage.Record {
 	}
 	// Id identity: a 15-character Id finds its 18-character prior and the reverse.
 	if _, prior, ok := storage.LookupRecordByID(e.PriorRecords, id); ok {
+		prior = storage.WithPriorStatusFlags(e.Org, prior)
 		return &prior
 	}
 	return nil
@@ -5699,7 +5711,7 @@ func evaluateWorkflowCriteriaWithPrior(item storage.WorkflowCriteriaItem, record
 // false found the checked records and Not Equal To false the others. compared is false
 // for every other field, operator and value.
 //
-// A checkbox that Salesforce computes and Glade never sets (checkboxUnsetFields) is
+// A standard checkbox that Glade is not known to set (checkboxAnswersAsBefore) is
 // not compared here either: its stored default says nothing, so it goes on to the
 // general comparison, as in 0.5.4.
 //
@@ -5708,7 +5720,8 @@ func evaluateWorkflowCriteriaWithPrior(item storage.WorkflowCriteriaItem, record
 // rec_Ne_true for a decision, rule_criteria/fields.tsv box_eqFalse and box_neTrue for a
 // workflow rule.
 func workflowCheckboxCriteria(operation string, field storage.Field, record storage.Record, name, want string) (matches, compared bool) {
-	if field.Type != storage.FieldBoolean || checkboxUnsetFields[record.Object][name] {
+	definition := storage.ObjectDefinition{APIName: record.Object, Fields: map[string]storage.Field{name: field}}
+	if field.Type != storage.FieldBoolean || checkboxAnswersAsBefore(definition, name) || storage.StatusFlagUnknown(record, name) {
 		return false, false
 	}
 	checked := strings.EqualFold(want, "true")

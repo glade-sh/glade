@@ -60,6 +60,10 @@ func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record
 	if !ok || name == "" || item.Formula != "" {
 		return false, false
 	}
+	record = storage.WithStatusFlags(e.Org, record)
+	if storage.StatusFlagUnknown(record, name) {
+		return false, false
+	}
 	operation := strings.ToLower(strings.TrimSpace(item.Operation))
 	switch operation {
 	case "in", "notin", "not in":

@@ -36,25 +36,11 @@ func (vm *VM) opportunityStageFlags(stageName string) (bool, bool, bool) {
 	if stageName == "" {
 		return false, false, false
 	}
-	if vm != nil && vm.Org != nil {
-		if stages, ok := vm.Org.Objects["OpportunityStage"]; ok {
-			for _, record := range stages.Records {
-				masterLabel := storageRecordStringField(record, "MasterLabel")
-				apiName := storageRecordStringField(record, "ApiName")
-				if !strings.EqualFold(stageName, masterLabel) && !strings.EqualFold(stageName, apiName) {
-					continue
-				}
-				return storageRecordBoolField(record, "IsClosed"), storageRecordBoolField(record, "IsWon"), true
-			}
-		}
+	if vm == nil || vm.Org == nil {
+		return false, false, false
 	}
-	if strings.EqualFold(stageName, "Closed Won") {
-		return true, true, true
-	}
-	if strings.EqualFold(stageName, "Closed Lost") {
-		return true, false, true
-	}
-	return false, false, true
+	closed, won, _ := storage.OpportunityStageFlags(*vm.Org, stageName)
+	return closed, won, true
 }
 
 func storageRecordBoolField(record storage.Record, field string) bool {
