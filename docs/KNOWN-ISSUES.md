@@ -445,6 +445,8 @@ element and the value, and the element changes nothing:
 - as the input of a subflow, also when the subflow does not use it in such a place
 - as the default of a variable, or copied from one variable to another, that is used there
 
+Apex that saves the record cannot catch this error with `try` and `catch`.
+
 Up to 0.5.4 the value counted as empty. A filter with Not Equal To or Contains then
 found every record that has a value, and an update emptied the field. Put the value
 into a custom field of the record that starts the flow, and use that field.
@@ -453,6 +455,13 @@ Some uses do not fail. Update Records and Delete Records with Equals find nothin
 except on a checkbox. Create Records, decisions, texts and the inputs of an Apex action
 get an empty value. An empty field of `$Record` stays empty when a flow assigns such a
 value to it, and a later filter that uses the field takes it for empty.
+
+In a flow after a save that has no Update Records element on `$Record` with a filter,
+Glade stores the record once at the end of the flow. So an Assignment to `$Record` is
+stored also without an Update Records element, an Update Records of the whole record
+costs no statement and no trigger run of its own, and a Get Records after it reads the
+record as it was. Where one such element has a filter, each element stores when it
+runs, as in Salesforce.
 
 The Collection Filter element is not supported: its result stays empty, so a step that
 uses the result does nothing. `glade check` warns about it.

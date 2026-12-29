@@ -15,6 +15,9 @@ func (e *Engine) flowLookupIDValuesEqual(definition storage.ObjectDefinition, fi
 			if leftID == rightID {
 				return true
 			}
+			if len(leftID) == len(rightID) {
+				return false // Two forms of one Id differ in length.
+			}
 			parents := field.ReferenceTo
 			if fieldName == "Id" {
 				parents = []string{definition.APIName}
@@ -49,19 +52,17 @@ func flowAlternateRecordID(id storage.ID) storage.ID {
 // flowFilterMatchesID compares an Id or a lookup field with an Id for Equal To and Not
 // Equal To, as Get and Update Records do: 15 and 18 characters are the same Id, and an
 // imported record is found by its exact key first. compared is false for all others.
-func (e *Engine) flowFilterMatchesID(item storage.WorkflowCriteriaItem, candidate storage.Record, definition storage.ObjectDefinition, value storage.Value) (matches, compared bool) {
-	operation := strings.ToLower(strings.TrimSpace(item.Operation))
+func (e *Engine) flowFilterMatchesID(operation string, definition storage.ObjectDefinition, name string, stored, value storage.Value) (matches, compared bool) {
+	operation = strings.ToLower(strings.TrimSpace(operation))
 	if operation != "equals" && operation != "notequal" {
 		return false, false
 	}
-	name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(item.Field))
-	if kind := definition.Fields[name].Type; !ok || name != "Id" && kind != storage.FieldID && kind != storage.FieldReference {
+	if kind := definition.Fields[name].Type; name == "" || name != "Id" && kind != storage.FieldID && kind != storage.FieldReference {
 		return false, false
 	}
 	if value.Kind == storage.ValueString {
 		value.String = strings.TrimSpace(value.String)
 	}
-	stored, _ := flowStoredFieldValue(candidate, definition, name)
 	if storage.ValidateID(idFromStorageValue(value)) != nil || storage.ValidateID(idFromStorageValue(stored)) != nil {
 		return false, false
 	}
@@ -72,14 +73,13 @@ func (e *Engine) flowFilterMatchesID(item storage.WorkflowCriteriaItem, candidat
 // datetime field is 00:00 GMT of that day, and a datetime against a date field its day in
 // GMT. compared is false when one of them is empty or no time.
 // NATIVE flow-filter-operators xDays_* and xZone_* istest 50.0 62.0 67.0 68.0.
-func (e *Engine) flowFilterMatchesTime(item storage.WorkflowCriteriaItem, candidate storage.Record, definition storage.ObjectDefinition, value storage.Value) (matches, compared bool) {
-	name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(item.Field))
-	kind := definition.Fields[name].Type
-	if !ok || kind != storage.FieldDate && kind != storage.FieldDateTime {
+// The caller has resolved the field and read the stored value: both are the same for
+// every comparison of a filter with a record.
+func flowFilterMatchesTime(operation string, kind storage.FieldType, held, value storage.Value) (matches, compared bool) {
+	if kind != storage.FieldDate && kind != storage.FieldDateTime {
 		return false, false
 	}
-	held, _ := flowStoredFieldValue(candidate, definition, name)
-	return flowFilterTimesMatch(item.Operation, kind, held, value)
+	return flowFilterTimesMatch(operation, kind, held, value)
 }
 
 // flowFilterTimesMatch is flowFilterMatchesTime for a value of a date or datetime field.
@@ -140,20 +140,18 @@ func flowNumberOrder(left, right storage.Value) (int, bool) {
 }
 
 // flowFilterMatchesNumber compares a number that a filter reads with the stored one.
-func (e *Engine) flowFilterMatchesNumber(item storage.WorkflowCriteriaItem, candidate storage.Record, definition storage.ObjectDefinition, value storage.Value) (matches, compared bool) {
-	name, _ := storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(item.Field))
-	stored, _ := flowStoredFieldValue(candidate, definition, name)
+func flowFilterMatchesNumber(operation string, stored, value storage.Value) (matches, compared bool) {
 	order, ok := flowNumberOrder(stored, value)
 	if !ok {
 		return false, false
 	}
-	switch strings.ToLower(strings.TrimSpace(item.Operation)) {
+	switch strings.ToLower(strings.TrimSpace(operation)) {
 	case "equals":
 		return order == 0, true
 	case "notequal":
 		return order != 0, true
 	}
-	return flowFilterMatchesMore(item.Operation, stored, value)
+	return flowFilterMatchesMore(operation, stored, value)
 }
 
 // flowFilterMatchesMore compares numbers by greater and less, and the start and the end of

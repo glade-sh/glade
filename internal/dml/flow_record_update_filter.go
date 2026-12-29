@@ -178,7 +178,8 @@ func (e *Engine) flowQueriedFieldValue(record storage.Record, definition storage
 // flowRecordWithWritten is the record that the interview holds, with the fields that an
 // update of $Record has just written as the record has them now. Only those fields are
 // copied: a flow with many assignments on many records does not copy each record again
-// for each of them.
+// for each of them. The caller takes the whole record when a write has dropped another
+// spelling of a field: only then can the copy hold one.
 func flowRecordWithWritten(held, record storage.Record, definition storage.ObjectDefinition, namespace string, updates []storage.WorkflowFieldUpdate) storage.Record {
 	if held.Fields == nil || held.ExplicitNulls == nil || len(updates) == 0 {
 		return record.Clone()
@@ -187,11 +188,6 @@ func flowRecordWithWritten(held, record storage.Record, definition storage.Objec
 		name, ok := storage.ResolveFieldName(definition, namespace, update.Field)
 		if !ok {
 			continue
-		}
-		if _, exact := held.Fields[name]; !exact && !held.ExplicitNulls[name] {
-			// The record may hold the field under another spelling.
-			deleteCaseInsensitiveFieldAlias(definition, namespace, held.Fields, name)
-			deleteCaseInsensitiveNullAlias(definition, namespace, held.ExplicitNulls, name)
 		}
 		delete(held.Fields, name)
 		delete(held.ExplicitNulls, name)
@@ -204,16 +200,35 @@ func flowRecordWithWritten(held, record storage.Record, definition storage.Objec
 	return held
 }
 
+// recordFieldCount is the number of fields that a record has a value or a null for. It
+// falls when a write drops another spelling of its field.
+func recordFieldCount(record storage.Record) int {
+	return len(record.Fields) + len(record.ExplicitNulls)
+}
+
 // storesFlowSource reports that Update Records on $Record is stored element by element,
 // and its triggers run for each element.
 func (e *Engine) storesFlowSource(record storage.Record) bool {
 	return e.recordTriggeredFlow > 0 && e.flowSourceUpdates != nil && record.ID != ""
 }
 
-func flowUpdatesRecordOnCondition(steps []storage.FlowStep, targets map[string][]storage.FlowStep) bool {
-	return !flowStepsSatisfyWithLoopBodies(steps, targets, func(step storage.FlowStep, _ bool) bool {
+// flowUpdatesRecordOnCondition reports a flow in which an update of $Record has a filter.
+// It is decided once for the steps of a loaded flow, not for each record.
+func (e *Engine) flowUpdatesRecordOnCondition(steps []storage.FlowStep, targets map[string][]storage.FlowStep) bool {
+	if len(steps) == 0 {
+		return false
+	}
+	if conditional, known := e.flowConditional[&steps[0]]; known {
+		return conditional
+	}
+	conditional := !flowStepsSatisfyWithLoopBodies(steps, targets, func(step storage.FlowStep, _ bool) bool {
 		return step.Kind != "fieldUpdate" || len(step.RecordUpdate.Criteria) == 0
 	}, true)
+	if e.flowConditional == nil {
+		e.flowConditional = make(map[*storage.FlowStep]bool)
+	}
+	e.flowConditional[&steps[0]] = conditional
+	return conditional
 }
 
 // dropUnwritten takes back what a flow after a save assigned to $Record since an Update

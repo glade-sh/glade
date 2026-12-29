@@ -1042,7 +1042,7 @@ func (e *Engine) newFlowStepFrame(flowName string, record *storage.Record, defin
 				if flowAfterSaveProfileRule(rule) {
 					frame.afterSaveTrigger = strings.TrimSpace(rule.RecordTriggerType)
 				}
-				frame.conditional = strings.EqualFold(strings.TrimSpace(rule.TriggerType), "RecordAfterSave") && flowUpdatesRecordOnCondition(steps, frame.stepTargets)
+				frame.conditional = strings.EqualFold(strings.TrimSpace(rule.TriggerType), "RecordAfterSave") && e.flowUpdatesRecordOnCondition(steps, frame.stepTargets)
 				break
 			}
 		}
@@ -1079,41 +1079,45 @@ type flowFrame struct {
 	// skippedUpdate is set when such a filter did not hold, and written is the record as
 	// the last update left it.
 	conditional, skippedUpdate bool
-	written                    *storage.Record
-	pathVisited                map[string]bool
-	stepTargets                map[string][]storage.FlowStep
-	activeTargets              map[string]bool
-	recordCreations            *RecordCreations
-	saveDecisions              bool
-	priorDecisions             bool
-	beforeSaveDecisions        bool
-	scalarBeforeSave           bool
-	afterSaveWriteBack         bool
-	createDecision             bool
-	lookupOutputs              map[string]flowLookupOutput
-	subflowInputs              map[string]flowLookupOutput
-	lookupCollections          map[string]flowRecordCollection
-	pendingLoopLookups         map[string]bool
-	matchedObjects             map[string]bool
-	variables                  map[string]storage.FlowVariable
-	scalars                    map[string]storage.Value
-	records                    map[string]storage.Record
-	nullRecordDefaults         map[string]bool
-	collections                map[string][]storage.Record
-	createdLookupOutputs       map[string]storage.ID
-	textTemplates              map[string]string
-	templateAPIFormulas        map[string]string
-	apiTemplateEnabled         bool
-	apiTemplateRendering       bool
-	priorCollections           map[string]bool
-	assigned                   map[string]bool
+	// respelled is set when a write to $Record has dropped another spelling of its
+	// field, so the copy that the interview holds is taken anew.
+	respelled            bool
+	written              *storage.Record
+	pathVisited          map[string]bool
+	stepTargets          map[string][]storage.FlowStep
+	activeTargets        map[string]bool
+	recordCreations      *RecordCreations
+	saveDecisions        bool
+	priorDecisions       bool
+	beforeSaveDecisions  bool
+	scalarBeforeSave     bool
+	afterSaveWriteBack   bool
+	createDecision       bool
+	lookupOutputs        map[string]flowLookupOutput
+	subflowInputs        map[string]flowLookupOutput
+	lookupCollections    map[string]flowRecordCollection
+	pendingLoopLookups   map[string]bool
+	matchedObjects       map[string]bool
+	variables            map[string]storage.FlowVariable
+	scalars              map[string]storage.Value
+	records              map[string]storage.Record
+	nullRecordDefaults   map[string]bool
+	collections          map[string][]storage.Record
+	createdLookupOutputs map[string]storage.ID
+	textTemplates        map[string]string
+	templateAPIFormulas  map[string]string
+	apiTemplateEnabled   bool
+	apiTemplateRendering bool
+	priorCollections     map[string]bool
+	assigned             map[string]bool
 	// returned holds the fields that each Apex action returned, by the name of the
 	// action. An action that returned no object has an entry without a map, and one that
 	// failed or returned null has none.
 	returned map[string]map[string]storage.Value
-	// failed names the actions that threw. Salesforce fails a later element that uses a
-	// field of the output which such an action stores by itself.
-	failed map[string]bool
+	// failed names the actions that threw or returned no result, and says which.
+	// Salesforce fails a later element that uses a field of the output which such an
+	// action stores by itself.
+	failed map[string]string
 	// unkept names the other elements that ran and whose output the frame does not hold.
 	unkept map[string]bool
 	// autolaunched preserves Email Alert's interview-origin logging behavior.
@@ -1482,7 +1486,11 @@ func (e *Engine) applyFlowStep(flowName, objectName string, record *storage.Reco
 			frame.written = &written
 		}
 		// A later element reads the record as it is now.
-		frame.records[flowFrameKey("$Record")] = flowRecordWithWritten(frame.records[flowFrameKey("$Record")], *record, definition, e.Org.Namespace, step.FieldUpdates)
+		if frame.respelled {
+			frame.records[flowFrameKey("$Record")], frame.respelled = record.Clone(), false
+		} else {
+			frame.records[flowFrameKey("$Record")] = flowRecordWithWritten(frame.records[flowFrameKey("$Record")], *record, definition, e.Org.Namespace, step.FieldUpdates)
+		}
 		if step.RecordUpdate.Name != "" && e.recordTriggeredFlow > 0 && e.flowSourceUpdates != nil && record.ID != "" {
 			return false, e.storeFlowSourceElement(flowName, definition, *record, step.FieldUpdates)
 		}
@@ -2898,9 +2906,11 @@ func (e *Engine) evaluateFlowRecordUpdateCriteria(update storage.FlowRecordUpdat
 
 func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteriaItem, candidate storage.Record, targetDefinition storage.ObjectDefinition, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) (bool, bool) {
 	if strings.TrimSpace(item.SourceField) == "" && item.UnreadReference == "" {
-		if name, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field)); ok && (strings.EqualFold(item.Operation, "StartsWith") || strings.EqualFold(item.Operation, "EndsWith")) {
-			stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
-			return flowFilterMatchesMore(item.Operation, stored, storage.StringValue(trimFormulaLiteral(item.Value)))
+		if strings.EqualFold(item.Operation, "StartsWith") || strings.EqualFold(item.Operation, "EndsWith") {
+			if name, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field)); ok {
+				stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
+				return flowFilterMatchesMore(item.Operation, stored, storage.StringValue(trimFormulaLiteral(item.Value)))
+			}
 		}
 		return evaluateWorkflowCriteria(item, candidate, targetDefinition, e.Org.Namespace)
 	}
@@ -2916,7 +2926,7 @@ func (e *Engine) evaluateFlowRecordUpdateCriterion(item storage.WorkflowCriteria
 	if !ok {
 		return false, false
 	}
-	if matches, compared := e.flowFilterMatchesTime(item, candidate, targetDefinition, sourceValue); compared {
+	if matches, compared := flowFilterMatchesTime(item.Operation, targetDefinition.Fields[fieldName].Type, targetValue, sourceValue); compared {
 		return matches, true
 	}
 	switch strings.ToLower(strings.TrimSpace(item.Operation)) {
@@ -3557,8 +3567,12 @@ func (e *Engine) applyFlowFieldUpdate(flowName, objectName string, record *stora
 	if !resolved {
 		return false, dmlErrorf("INVALID_FIELD_FOR_INSERT_UPDATE", []string{fieldName}, "dml: flow field update %s has unsupported value expression", update.Name)
 	}
+	spelled := recordFieldCount(*record)
 	deleteCaseInsensitiveFieldAlias(definition, e.Org.Namespace, record.Fields, fieldName)
 	deleteCaseInsensitiveNullAlias(definition, e.Org.Namespace, record.ExplicitNulls, fieldName)
+	if frame != nil && recordFieldCount(*record) != spelled {
+		frame.respelled = true // The record held the field under another spelling.
+	}
 	if explicitNull {
 		delete(record.Fields, fieldName)
 		record.ExplicitNulls[fieldName] = true
@@ -3621,6 +3635,7 @@ func (frame *flowFrame) actionOutputFieldReceiver(action storage.FlowAction) fun
 	return func(fields map[string]storage.Value) {
 		if frame.returned[key] = fields; fields == nil {
 			delete(frame.returned, key)
+			frame.fail(key, "its action returned no result")
 		}
 		for _, output := range action.Outputs {
 			value, ok := fields[strings.ToLower(strings.TrimSpace(output.Name))]
@@ -4340,19 +4355,22 @@ func (e *Engine) evaluateFlowRecordDeleteCriteria(del storage.FlowRecordDelete, 
 			item.Value, item.SourceField = flowFilterText(value), ""
 			item.Bind(nil)
 		}
-		if matches, compared := e.flowFilterMatchesID(item, candidate, targetDefinition, value); compared {
+		// The field is resolved once for the three comparisons.
+		name, _ := storage.ResolveFieldName(targetDefinition, namespace, strings.TrimSpace(item.Field))
+		stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
+		if matches, compared := e.flowFilterMatchesID(item.Operation, targetDefinition, name, stored, value); compared {
 			if !matches {
 				return false, true
 			}
 			continue
 		}
-		if matches, compared := e.flowFilterMatchesTime(item, candidate, targetDefinition, value); compared {
+		if matches, compared := flowFilterMatchesTime(item.Operation, targetDefinition.Fields[name].Type, stored, value); compared {
 			if !matches {
 				return false, true
 			}
 			continue
 		}
-		if matches, compared := e.flowFilterMatchesNumber(item, candidate, targetDefinition, value); compared {
+		if matches, compared := flowFilterMatchesNumber(item.Operation, stored, value); compared {
 			if !matches {
 				return false, true
 			}
@@ -4406,6 +4424,13 @@ func (e *Engine) executeFlowSubflow(subflow storage.FlowSubflow, source storage.
 	return dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow subflow %s references unknown flow %s", subflow.Name, flowName)
 }
 
+func (frame *flowFrame) fail(key, how string) {
+	if frame.failed == nil {
+		frame.failed = make(map[string]string)
+	}
+	frame.failed[key] = how
+}
+
 // noteOutput keeps apart what a later step can take for empty and what it cannot. A
 // failed action has no output. Get Records, loops and actions hold theirs.
 func (frame *flowFrame) noteOutput(step storage.FlowStep, err error) {
@@ -4414,10 +4439,7 @@ func (frame *flowFrame) noteOutput(step storage.FlowStep, err error) {
 		key := flowFrameKey(step.Action.Name)
 		if _, held := frame.returned[key]; err != nil && err != errFlowStopped && held {
 			delete(frame.returned, key)
-			if frame.failed == nil {
-				frame.failed = make(map[string]bool)
-			}
-			frame.failed[key] = true
+			frame.fail(key, "its action failed")
 		}
 	case "subflow", "transform", "collectionProcessor":
 		if err == nil {
@@ -5159,7 +5181,7 @@ func (e *Engine) evaluateFlowLookupCriteriaCached(criterion *storage.WorkflowCri
 		targetValue = storage.NullValue()
 	}
 	field := targetDefinition.Fields[targetField]
-	if matches, compared := e.flowFilterMatchesTime(*item, target, targetDefinition, sourceValue); compared {
+	if matches, compared := flowFilterMatchesTime(item.Operation, field.Type, targetValue, sourceValue); compared {
 		return matches, true
 	}
 	switch strings.ToLower(strings.TrimSpace(item.Operation)) {

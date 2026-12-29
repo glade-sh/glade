@@ -597,14 +597,13 @@ func TestFlowsReadTheFieldsThatAnActionReturns(t *testing.T) {
 	for _, c := range []struct{ kind, op, field, want, given string }{
 		{"Delete", "Contains", "out", "by c", ""}, {"Delete", "NotEqualTo", "out", "ax", ""}, {"Update", "Contains", "out", "anew by c", ""}, {"Get", "NotEqualTo", "out", "ax", ""},
 		{"Delete", "NotEqualTo", "none", "c", ""}, {"Delete", "NotEqualTo", "own", "ax by c", ""},
-		// Without a result the value is empty: the action returned null or did not run.
-		// The same holds for the item of a loop after it. An action that threw is in
-		// TestFlowsWriteAndCompareTheValuesTheyHold.
+		// Without a result the value is empty: the action did not run. The same holds
+		// for the item of a loop after it. An action that threw or returned no result
+		// is in flow_value_review_test.go.
 		//
 		// NATIVE save-ends/action-null, flow 62.0.
-		{"Update", "NotEqualTo", "own", "anew bnew c", "null"},
 		{"Update", "NotEqualTo", "out", "anew bnew c", "skip"}, {"Update", "NotEqualTo", "Name", "anew bnew c", "loop"},
-		{"Update", "Contains", "out", "anew bnew c", "skip"}, {"Get", "Contains", "out", "c", "null"}, {"Update", "Contains", "Name", "anew bnew c", "loop"},
+		{"Update", "Contains", "out", "anew bnew c", "skip"}, {"Update", "Contains", "Name", "anew bnew c", "loop"},
 	} {
 		mode := "Act" + c.kind + c.op + c.field + c.given
 		unreadFilterFlow(files, mode, c.kind, "Note__c", c.op, `<elementReference>Act.`+c.field+`</elementReference>`)
@@ -627,7 +626,7 @@ func TestFlowsReadTheFieldsThatAnActionReturns(t *testing.T) {
         for (Rp__c r : [SELECT Name, Note__c FROM Rp__c ORDER BY Name]) left.add(r.Name + (r.Note__c == null ? '' : r.Note__c)); return String.join(left, ' ');
     }
 `+methods+`}`)
-	checkSummaryCases(t, files, 12)
+	checkSummaryCases(t, files, 10)
 }
 
 // A path may end in the Id of its last record. Here it passes the contact of a person

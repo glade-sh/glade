@@ -45,6 +45,9 @@ type flowRead struct {
 	note     string        // For flowUnread: where the flow holds it, such as "the default of key".
 	// base marks a value or a null that the readers of the engine give by themselves.
 	base bool
+	// fails marks an unread value whose use fails in Salesforce too. The uses that go
+	// on with other unread values, as up to 0.5.5, fail with it as well.
+	fails bool
 }
 
 func flowReadOf(value storage.Value) flowRead {
@@ -226,8 +229,8 @@ func (e *Engine) flowReadPath(reference string, record storage.Record, definitio
 	}
 	root, rest, dotted := strings.Cut(reference, ".")
 	if frame != nil {
-		if dotted && frame.failed[flowFrameKey(root)] {
-			return flowFailedAction(reference)
+		if how := frame.failed[flowFrameKey(root)]; dotted && how != "" {
+			return flowFailedAction(reference, how)
 		}
 		if fields, ran := frame.returned[flowFrameKey(root)]; ran {
 			if _, whole := frame.actionOutputs[flowFrameKey(root)]; whole && !dotted {
@@ -332,8 +335,8 @@ func (e *Engine) flowReadResource(reference string, record storage.Record, defin
 	}
 	root, path, dotted := strings.Cut(reference, ".")
 	key := flowFrameKey(root)
-	if dotted && frame.failed[key] {
-		return flowFailedAction(reference)
+	if how := frame.failed[key]; dotted && how != "" {
+		return flowFailedAction(reference, how)
 	}
 	if fields, ran := frame.returned[key]; ran {
 		return flowReadReturned(fields, path, reference)
@@ -364,14 +367,16 @@ func (e *Engine) flowReadResource(reference string, record storage.Record, defin
 	return flowRead{state: flowNull}
 }
 
-// flowFailedAction is a field of the output that an action which threw would have stored
-// by itself. Salesforce fails the element that uses it, also behind a fault connector of
-// the action; an output that the action assigns to a variable is empty instead.
+// flowFailedAction is a field of the output that an action would have stored by itself,
+// and that threw or returned a list without a result for the interview. Salesforce fails
+// the element that uses it, also behind a fault connector of the action; an output that
+// the action assigns to a variable is empty instead. An action that did not run, or
+// whose result has an empty field, gives an empty value.
 //
 // NATIVE save-ends/action-null, flow 62.0, Delete, Get and Update Records and written
 // values.
-func flowFailedAction(reference string) flowRead {
-	return flowRead{state: flowUnread, resource: reference, note: "its action failed"}
+func flowFailedAction(reference, how string) flowRead {
+	return flowRead{state: flowUnread, resource: reference, note: how, fails: true}
 }
 
 // flowReadReturned reads a field that an Apex action returned. An action that returned
@@ -398,7 +403,7 @@ func (e *Engine) flowReadUser(reference, path string) flowRead {
 // text instead.
 func (e *Engine) flowFilterValue(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, frame *flowFrame) (storage.Value, bool) {
 	if bound := item.Bound(); bound != nil {
-		return bound.Clone(), bound.Kind != ""
+		return *bound, bound.Kind != "" // Read for each record: the comparisons do not change it.
 	}
 	switch read := e.flowReadReference(item.UnreadReference, item.SourceField, record, definition, frame, false); read.state {
 	case flowKnown:
@@ -429,7 +434,7 @@ func (e *Engine) flowBindFilters(use flowUse, items []storage.WorkflowCriteriaIt
 			// Equal To an empty text finds no record of another object, so nothing is
 			// changed: as up to 0.5.5. A checkbox that is off is found, and a flow can
 			// take "nothing found" by Get Records for an answer.
-			if item.UnreadReference != "" && item.Operation == "equals" && use.object != "" && use.kind != "Get Records" && !e.flowFilterFindsFalse(use.object, item.Field) {
+			if !read.fails && item.UnreadReference != "" && item.Operation == "equals" && use.object != "" && use.kind != "Get Records" && !e.flowFilterFindsFalse(use.object, item.Field) {
 				if out == nil {
 					out = append([]storage.WorkflowCriteriaItem(nil), items...)
 				}
@@ -483,7 +488,7 @@ func (e *Engine) flowBindWrites(use flowUse, updates []storage.WorkflowFieldUpda
 		read := e.flowReadReference(marked, update.SourceField, record, definition, frame, false)
 		switch {
 		case read.state == flowUnread:
-			if frame == nil && !neverRead(marked) || holds != nil && !holds(update.Field) {
+			if frame == nil && !neverRead(marked) || holds != nil && !holds(update.Field) && !read.fails {
 				continue
 			}
 			kind, name := use.kind, use.name

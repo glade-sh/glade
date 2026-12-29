@@ -223,6 +223,9 @@ type Engine struct {
 	uniqueIndexes        map[string]map[string]map[storage.ID]bool
 	SummaryByChild       *SummaryRelationCache
 	subflowCache         map[string]cachedSubflow
+	// flowConditional says for the steps of a loaded flow whether an update of $Record
+	// in it has a filter. The key keeps the steps alive, so it names no other flow.
+	flowConditional map[*storage.FlowStep]bool
 
 	pendingCreatedAutomation  map[storage.ID]bool
 	activeCreatedAutomationID storage.ID
