@@ -79,6 +79,9 @@ type flowFilterXML struct {
 	Field    string       `xml:"field"`
 	Operator string       `xml:"operator"`
 	Value    flowValueXML `xml:"value"`
+	// uncertain marks a value whose origin in the flow is not certain
+	// (flowMarkFilterOrigins).
+	uncertain bool
 }
 
 type flowFormulaXML struct {
@@ -516,6 +519,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 	if err := xml.Unmarshal(data, &raw); err != nil {
 		return Flow{}, nil, err
 	}
+	flowMarkFilterOrigins(&raw, data, definitions...)
 	name := flowFileName(path)
 	objectName := strings.TrimSpace(raw.Start.Object)
 	// r6flow_expiry: Salesforce rejects the element during metadata compilation

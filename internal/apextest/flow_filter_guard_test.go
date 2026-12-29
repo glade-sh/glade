@@ -13,12 +13,12 @@ import (
 // empty, the element fails with an error that names it. An element that found nothing
 // goes on. The cases are those of the two reviews of the first repairs.
 //
+// NATIVE flow-filter-operators/letters-ijk/run2 K_Pct_Eq_recPg for the Percent formula
+// of $Record that a filter reads.
+//
 // "same" has the text x, "other" has y and "bare" has none. left names the records that
 // the element does not find; "fails" stands for the error of a value that Glade cannot
 // read, and "refused" for the criteria that 0.5.4 did not support.
-//
-// NATIVE flow-filter-operators/letters-ijk/run2 K_Pct_Eq_recPg for the Percent formula
-// that a filter reads.
 func TestFlowFiltersWithoutARowAnswerAsBefore(t *testing.T) {
 	const all = "bare other same"
 	none := `<elementReference>none</elementReference>`
@@ -63,7 +63,7 @@ func TestFlowFiltersWithoutARowAnswerAsBefore(t *testing.T) {
 				// A field of a parent: the loader keeps only the field, and 0.5.4 compared it
 				// with regard to case.
 				{"Related", "Up__r.Base__c", "NotEqualTo", `<stringValue>X</stringValue>`, "", "", ""},
-				// A Percent formula of 0.05 as the value reads 5.
+				// A Percent formula of $Record of 0.05 as the value reads 5.
 				{"PercentValue", "Pct__c", "EqualTo", `<elementReference>$Record.Pg__c</elementReference>`, "bare other", "", ""},
 			} {
 				for kind, left := range map[string]string{"Get": c.get, "Update": c.update, "Delete": c.delete} {

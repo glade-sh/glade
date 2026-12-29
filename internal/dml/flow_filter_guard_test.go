@@ -96,6 +96,8 @@ func TestFlowFilterGuardKeepsTheUnprovenWith054(t *testing.T) {
 		{"an Id with a text that is no Id", "Get", storage.WorkflowCriteriaItem{Field: "Parent__c", Operation: "equals", SourceField: "v"}, false, flowRead{state: flowKnown, value: storage.StringValue("a0100")}, flowRoute054 | flowRouteValue},
 		{"a text with an empty text", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", Value: ""}, true, flowRead{}, flowRoute054},
 		{"a text with a number", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "equals", Value: "9.0"}, true, flowRead{}, flowRoute054},
+		{"a value whose origin is not certain", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", SourceField: "v", Uncertain: true}, false, text, flowRoute054 | flowRouteValue},
+		{"a fixed value in a filter marked so", "Get", storage.WorkflowCriteriaItem{Field: "Tag__c", Operation: "notEqual", Value: "abc", Uncertain: true}, true, flowRead{}, flowRoute054},
 		{"a field that the object does not have", "Get", storage.WorkflowCriteriaItem{Field: "Nope__c", Operation: "notEqual", Value: "x"}, true, flowRead{}, flowRoute054},
 	} {
 		if got := flowFilterChosen(engine.flowFilterGuard(c.element, "F", definition, c.item, c.literal, c.read, definition, nil), true).Route; got != c.route {
@@ -302,6 +304,41 @@ func TestFlowFilterWithoutARowAnswersAs054(t *testing.T) {
 				if matches != old || known != oldKnown {
 					t.Errorf("%s %+v, record %d: matches=%t known=%t, 0.5.4 matches=%t known=%t", kind, item, i, matches, known, old, oldKnown)
 				}
+			}
+		}
+	}
+}
+
+// A listed comparison reads the filtered field as release 0.5.4 read it: also under the
+// short name that an older version of a package stored it with, and in another letter
+// case. Without that a record with a value would count as empty and be found.
+//
+// NATIVE flow-filter-operators/org.tsv Num_NotEqualTo_delete_N and xTxt_delete_N.
+func TestFlowListedFilterReadsAFieldStoredUnderAnotherName(t *testing.T) {
+	org := storage.NewOrgState()
+	definition := storage.ObjectDefinition{APIName: "Node__c", KeyPrefix: "a01", Fields: map[string]storage.Field{
+		"pkg__Num__c": {APIName: "pkg__Num__c", Type: storage.FieldDecimal},
+		"pkg__Ext__c": {APIName: "pkg__Ext__c", Type: storage.FieldString},
+	}}
+	storage.EnsureStandardObject(&org, "User")
+	org.Objects["Node__c"] = storage.ObjectState{Definition: definition, Records: map[storage.ID]storage.Record{}}
+	engine := NewEngine(&org)
+	frame := newFlowFrame()
+	for _, stored := range [][2]string{{"Num__c", "Ext__c"}, {"PKG__num__c", "PKG__ext__c"}, {"pkg__Num__c", "pkg__Ext__c"}} {
+		record := storage.Record{Object: "Node__c", Fields: map[string]storage.Value{stored[0]: storage.DecimalValue("5"), stored[1]: storage.StringValue("abc")}}
+		for _, item := range []storage.WorkflowCriteriaItem{
+			{Field: "pkg__Num__c", Operation: "notEqual", Value: "5"},
+			{Field: "pkg__Ext__c", Operation: "isNull", Value: "true"},
+			{Field: "pkg__Ext__c", Operation: "notEqual", Value: "ABC"},
+		} {
+			del := storage.FlowRecordDelete{Name: "Do", ObjectName: "Node__c", Criteria: []storage.WorkflowCriteriaItem{item}}
+			bound, err := engine.flowBindFilters(flowUse{flow: "F", kind: "Delete Records", name: "Do", object: "Node__c"}, "", del.Criteria, storage.Record{}, definition, frame)
+			if err != nil || bound[0].Guard().Route != flowRouteProven {
+				t.Fatalf("%+v: bound %+v, %v", item, bound, err)
+			}
+			del.Criteria = bound
+			if matches, known := engine.evaluateFlowRecordDeleteCriteria(del, record, definition, definition, storage.Record{}, frame); matches || !known {
+				t.Errorf("stored as %s, %s %s %s: matches=%t known=%t, want no match", stored[0], item.Field, item.Operation, item.Value, matches, known)
 			}
 		}
 	}

@@ -184,10 +184,11 @@ func flowFilterLiteralFits(field, operator, text string) bool {
 	return text != "" && !number
 }
 
-// flowFilterTextLike reports a field type that holds text, a picklist included.
+// flowFilterTextLike reports the field types whose rows have an unset variable of another
+// kind (flow-filter-operators/empty-matrix/run2 C_Txt_*, C_Mail_* and C_Pick_*).
 func flowFilterTextLike(field string) bool {
 	switch field {
-	case "Text", "TextArea", "LongText", "Email", "Phone", "Url", "AutoNumber", "Picklist", "MultiPicklist", "Id", "Lookup":
+	case "Text", "Email", "Picklist":
 		return true
 	}
 	return false
@@ -205,6 +206,8 @@ func flowFilterKindFits(field, operator string, kind storage.ValueKind) bool {
 		return kind == storage.ValueDate || kind == storage.ValueDateTime
 	case "Checkbox":
 		return kind == storage.ValueBoolean
+	case "Text", "TextArea", "LongText", "Email", "Phone", "Url", "AutoNumber", "Picklist", "MultiPicklist", "Id", "Lookup":
+		return kind == storage.ValueString
 	}
 	return false
 }
@@ -333,8 +336,8 @@ func (e *Engine) flowFilterGuard(element, flow string, definition storage.Object
 		guard.Route |= flowRouteCalculated
 		return guard
 	}
-	if !literal && e.flowFilterValueUnproven(item, source, frame) {
-		return guard
+	if item.Uncertain || !literal && e.flowFilterValueUnproven(item, source, frame) {
+		return guard // The origin of the value is not certain.
 	}
 	proof := flowFilterProof{element: element, field: flowFilterFieldType(name, field), value: "literal"}
 	proof.operator = flowFilterOperators[strings.ToLower(strings.TrimSpace(item.Operation))]
@@ -400,6 +403,17 @@ func (e *Engine) flowFilterGuarded(element string, criterion *storage.WorkflowCr
 	}
 	item.SetGuard(flowFilterChosen(e.flowFilterGuard(element, "", target, item, literal, read, sourceDefinition, frame), true))
 	return &item
+}
+
+// flowFilterTargetValue reads the filtered field of a record for a listed comparison. It
+// also finds a value that is stored under the short name of a field of a package, or in
+// another letter case, as the reader of 0.5.4 did (workflowStoredField).
+func flowFilterTargetValue(record storage.Record, definition storage.ObjectDefinition, field string) (storage.Value, bool) {
+	value, ok := flowStoredFieldValue(record, definition, field)
+	if !ok && !record.HasExplicitNull(field) {
+		return workflowStoredField(record, field)
+	}
+	return value, ok
 }
 
 // flowFilterTainted reports a record that the comparison of 0.5.4 has just found only

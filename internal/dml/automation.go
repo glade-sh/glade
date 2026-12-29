@@ -903,14 +903,13 @@ func (e *Engine) applyFlowEffects(flowName, objectName string, record *storage.R
 	if len(steps) > 0 {
 		return e.applyFlowSteps(flowName, objectName, record, definition, steps, textTemplates, variables)
 	}
-	var updateLookups, boundLookups []storage.FlowRecordLookup
+	var updateLookups []storage.FlowRecordLookup
 	for _, lookup := range lookups {
 		bound, err := e.flowBindStep(flowName, storage.FlowStep{Kind: "recordLookup", RecordLookup: lookup}, *record, definition, nil)
 		if err != nil {
 			return changed, err
 		}
 		lookup = bound.RecordLookup
-		boundLookups = append(boundLookups, lookup)
 		name := strings.TrimSpace(lookup.Name)
 		for _, update := range updates {
 			source := strings.TrimSpace(update.SourceField)
@@ -938,7 +937,9 @@ func (e *Engine) applyFlowEffects(flowName, objectName string, record *storage.R
 	var lookupOutputs map[string]flowLookupOutput
 	if len(creates) > 0 || flowActionsNeedLookupOutputs(actions) {
 		var err error
-		lookupOutputs, _, err = e.flowRecordLookupOutputs(boundLookups, *record, definition)
+		// The lookups are read again after the field updates: their filters decide their
+		// comparison for each record (flowFilterGuarded).
+		lookupOutputs, _, err = e.flowRecordLookupOutputs(lookups, *record, definition)
 		if err != nil {
 			return changed, err
 		}
@@ -2972,7 +2973,7 @@ func (e *Engine) flowProvenUpdateCriterion(item storage.WorkflowCriteriaItem, ca
 			return matches, known
 		}
 		if name, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field)); ok {
-			stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
+			stored, _ := flowFilterTargetValue(candidate, targetDefinition, name)
 			if matches, compared := flowFilterMatchesText(item.Operation, targetDefinition.Fields[name], stored, storage.StringValue(trimFormulaLiteral(item.Value))); compared {
 				return matches, true
 			}
@@ -2980,13 +2981,13 @@ func (e *Engine) flowProvenUpdateCriterion(item storage.WorkflowCriteriaItem, ca
 				return flowFilterMatchesMore(item.Operation, targetDefinition.Fields[name], stored, storage.StringValue(trimFormulaLiteral(item.Value)))
 			}
 		}
-		return evaluateWorkflowCriteria(item, candidate, targetDefinition, e.Org.Namespace)
+		return flowFilter054Criteria(item, candidate, targetDefinition, e.Org.Namespace)
 	}
 	fieldName, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field))
 	if !ok || fieldName == "" {
 		return false, false
 	}
-	targetValue, ok := flowStoredFieldValue(candidate, targetDefinition, fieldName)
+	targetValue, ok := flowFilterTargetValue(candidate, targetDefinition, fieldName)
 	if !ok {
 		targetValue = storage.NullValue()
 	}
@@ -4461,7 +4462,7 @@ func (e *Engine) flowProvenDeleteCriterion(del storage.FlowRecordDelete, item st
 	}
 	// The field is resolved once for the comparisons.
 	name, _ := storage.ResolveFieldName(targetDefinition, namespace, strings.TrimSpace(item.Field))
-	stored, _ := flowStoredFieldValue(candidate, targetDefinition, name)
+	stored, _ := flowFilterTargetValue(candidate, targetDefinition, name)
 	if matches, compared := flowFilterMatchesText(item.Operation, targetDefinition.Fields[name], stored, value); compared {
 		return matches, true
 	}
@@ -4474,7 +4475,7 @@ func (e *Engine) flowProvenDeleteCriterion(del storage.FlowRecordDelete, item st
 	if matches, compared := flowFilterMatchesNumber(item.Operation, targetDefinition.Fields[name], stored, value); compared {
 		return matches, true
 	}
-	return evaluateWorkflowCriteria(item, candidate, targetDefinition, namespace)
+	return flowFilter054Criteria(item, candidate, targetDefinition, namespace)
 }
 
 func (e *Engine) executeFlowSubflow(subflow storage.FlowSubflow, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) error {
@@ -5296,12 +5297,12 @@ func (e *Engine) flowProvenLookupCriterion(criterion *storage.WorkflowCriteriaIt
 			return matches, known
 		}
 		if name, ok := storage.ResolveFieldName(targetDefinition, e.Org.Namespace, strings.TrimSpace(item.Field)); ok {
-			stored, _ := flowStoredFieldValue(target, targetDefinition, name)
+			stored, _ := flowFilterTargetValue(target, targetDefinition, name)
 			if matches, compared := flowFilterMatchesText(item.Operation, targetDefinition.Fields[name], stored, storage.StringValue(trimFormulaLiteral(item.Value))); compared {
 				return matches, true
 			}
 		}
-		return evaluateFlowCoreLookupCriteria(*item, target, targetDefinition, e.Org.Namespace)
+		return flowFilter054CoreLookupCriteria(*item, target, targetDefinition, e.Org.Namespace)
 	}
 	var resolved flowLookupSourceCache
 	if cache != nil && cache.done {
@@ -5323,7 +5324,7 @@ func (e *Engine) flowProvenLookupCriterion(criterion *storage.WorkflowCriteriaIt
 		return false, false
 	}
 	sourceValue := resolved.value
-	targetValue, targetOK := flowStoredFieldValue(target, targetDefinition, targetField)
+	targetValue, targetOK := flowFilterTargetValue(target, targetDefinition, targetField)
 	if !targetOK {
 		targetValue = storage.NullValue()
 	}

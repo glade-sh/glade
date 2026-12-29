@@ -96,6 +96,9 @@ func (e *Engine) flowFilterMatchesCheckbox(operation string, record storage.Reco
 	if !ok {
 		return false, false, true
 	}
+	if held, found := flowFilterTargetValue(record, definition, name); found {
+		stored = held // Also under the short name of a field of a package.
+	}
 	checked := stored.Kind == storage.ValueBoolean && stored.Boolean
 	if filled {
 		return checked && !flowFilterWantsNull(value), true, true

@@ -1065,6 +1065,10 @@ type WorkflowCriteriaItem struct {
 	// Related is set when the flow names the field through a relationship or an object,
 	// such as Parent__r.Name. Field is the last part of that name.
 	Related bool `json:"related,omitempty"`
+	// Uncertain is set when the flow names the value of the filter in a way that does
+	// not say for certain where the value comes from, such as a field of a record
+	// variable or a formula.
+	Uncertain bool `json:"uncertain,omitempty"`
 	// bound is the value that the filter compares with, read once when its element
 	// begins. Only a running flow sets it, and it is never stored.
 	bound *Value

@@ -69,6 +69,9 @@ func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record
 	if !ok {
 		return false, false
 	}
+	if held, found := flowFilterTargetValue(record, definition, name); found && held.Kind != "" && held.Kind != storage.ValueNull {
+		target = held // Also under the short name of a field of a package.
+	}
 	blank := target.Kind == "" || target.Kind == storage.ValueNull || flowFilterText(target) == ""
 	value := storage.StringValue(strings.TrimSpace(item.Value))
 	if strings.TrimSpace(item.SourceField) != "" || item.UnreadReference != "" {

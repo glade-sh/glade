@@ -138,8 +138,10 @@ Tests that can fail:
   an empty variable finds the empty fields with Equal To. Delete Records with `Id`
   Not Equal To `$Record.Id` keeps the record that started the Flow. The
   combinations are listed in `internal/dml/flow_filter_proven_rows.go`, each with
-  the name of its measurement. Every other combination compares as in 0.5.4;
-  KNOWN-ISSUES.md says where that differs from Salesforce.
+  the name of its measurement. Every other combination compares as in 0.5.4, and
+  so does a value whose origin in the Flow is not certain, such as a formula or a
+  field of a record variable; KNOWN-ISSUES.md says where that differs from
+  Salesforce.
 - **An update of `$Record` follows its condition** where the list has the
   condition. A condition that is not listed counts as met, as in 0.5.4, which
   always wrote the record. With "or" or a numbered logic the element writes only

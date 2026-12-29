@@ -474,8 +474,14 @@ in 0.5.4, which differs from Salesforce in these ways:
 - Get Records with Is Null set to a Boolean variable that holds false finds the records
   whose field is empty.
 - A date field compared with a date and time, or the reverse, compares the two texts.
-- A value that Get Records calculated, such as a formula field of the record that it
-  found, counts as an empty text in Delete Records.
+- The list holds only for a value whose origin in the flow is certain: a fixed value,
+  a stored field of `$Record` or of the one record that Get Records found, and a simple
+  variable that the flow fills only with fixed values or such stored fields, or that
+  its caller gives. A formula, a formula field, a field of a record variable, of a loop
+  or of a parent, the output of an action, and a variable that an Assignment fills from
+  one of these compare as in 0.5.4. There a number in a filter of Delete Records counts as an empty text.
+- A name that a field of `$Record` shares with a variable, a formula or an element of
+  the flow reads what the flow holds under that name, as in 0.5.4.
 - A filter on a field of a parent, such as `Parent__r.Name`, compares the field of that
   name on the record itself. Salesforce refuses such a flow or fails the element.
 - In an update of `$Record` with "and", a condition that is not listed counts as met,
