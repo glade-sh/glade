@@ -434,6 +434,46 @@ A Bulk request, or a request with `allOrNone` false, that saves several opportun
 
 ## Flow queries
 
+Glade cannot read some values in a flow: `$Label`, `$Organization`, `$Profile`, `$Setup`,
+`$Api` and the other global variables, `$Flow.InterviewGuid`, a field of the running user
+that the project does not have, and an object that an Apex action returns in a class of
+its own. A flow that uses one of them fails with an error that names the flow, the
+element and the value, and the element changes nothing:
+
+- in a filter of Get Records, Update Records or Delete Records
+- as the value that Update Records writes, or that replaces a value of `$Record`
+- as the input of a subflow, also when the subflow does not use it in such a place
+- as the default of a variable, or copied from one variable to another, that is used there
+
+Up to 0.5.4 the value counted as empty. A filter with Not Equal To or Contains then
+found every record that has a value, and an update emptied the field. Put the value
+into a custom field of the record that starts the flow, and use that field.
+
+Some uses do not fail. Update Records and Delete Records with Equals find nothing,
+except on a checkbox. Create Records, decisions, texts and the inputs of an Apex action
+get an empty value. An empty field of `$Record` stays empty when a flow assigns such a
+value to it, and a later filter that uses the field takes it for empty.
+
+The Collection Filter element is not supported: its result stays empty, so a step that
+uses the result does nothing. `glade check` warns about it.
+
+Get Records with Is Null set to a Boolean variable that holds false finds the records
+whose field is empty.
+
+A formula as the input of a subflow is passed as an empty text when Glade has no answer
+for it, for example with a date that is empty, a division by zero or `$Organization`.
+
+A flow that writes a text field of `$Record__Prior` into `$Record` can leave the field
+empty. A number that an action or a loop did not give is written as 0, not as empty.
+
+Delete Records compares a number that is written into its filter with 15 to 16 exact
+digits. Two whole numbers above 9,007,199,254,740,992 can count as equal.
+
+An update of `$Record` ignores a condition in a form that Glade does not know, for
+example with a formula resource as its value, and writes the record. The same holds for
+a filter on a roll-up summary field without a value, or on another field that Salesforce
+computes and Glade does not.
+
 The queries of a flow that Apex starts, with `Flow.Interview` or an action, do
 not count toward the SOQL limit. Salesforce counts them and fails the interview
 with a `FlowException`.

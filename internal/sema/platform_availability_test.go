@@ -117,15 +117,15 @@ func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
 	for id := range generatedPlatformExactAvailability {
 		id := id
 		// The generated range still lists two setters that Salesforce does not
-		// have. NATIVE payment_setter_compile; the type declares neither.
+		// have. They keep a subtest of their own name, because the release
+		// contract asks for it, and it shows the refusal that was captured.
 		if member, ok := strings.CutPrefix(id, "apex:commercepayments.postauthorizationresponse."); ok {
-			name, _, _ := strings.Cut(member, "(")
+			name, argument, _ := strings.Cut(strings.TrimSuffix(member, ")"), "(")
 			if name == "setcardpaymentmethodresponse" || name == "setpaymentmethoddetailsresponse" {
-				for _, declared := range symbols["commercepayments.postauthorizationresponse"].Members {
-					if normalizeName(declared.Name) == name {
-						t.Errorf("%s is declared", id)
-					}
-				}
+				seen[id] = true
+				t.Run(id, func(t *testing.T) {
+					requireRefusedPaymentSetter(t, symbols, name, argument)
+				})
 				continue
 			}
 		}
@@ -141,6 +141,39 @@ func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
 			run(id, func(version string) bool { return semaPlatformExactUnavailable(version, id) }, true)
 		} else {
 			run(id, func(version string) bool { return semaPlatformTypeUnavailable(version, rest) }, true)
+		}
+	}
+}
+
+// requireRefusedPaymentSetter checks a setter that the documentation lists and
+// Salesforce refuses at every version. NATIVE payment_setter_compile/org.tsv av-*.
+func requireRefusedPaymentSetter(t *testing.T, symbols map[string]typesys.TypeSymbol, name, argument string) {
+	t.Helper()
+	const owner = "commercepayments.PostAuthorizationResponse"
+	for _, declared := range symbols[strings.ToLower(owner)].Members {
+		if normalizeName(declared.Name) == name {
+			t.Errorf("%s.%s is declared", owner, name)
+		}
+	}
+	captured := map[string]bool{}
+	for _, row := range testutil.ReadCaptureTSV(t, "../apextest/testdata/conformance/payment_setter_compile/org.tsv")[1:] {
+		if row[0] != "av-postauthorizationresponse-"+name {
+			continue
+		}
+		captured[row[1]] = true
+		got := semaPaymentMethodMessage(row[1], owner, name, []string{argument})
+		if row[3] != "False" || !strings.EqualFold(got, strings.TrimSpace(row[5])) {
+			t.Errorf("API %s: got %q, captured compiled=%s %q", row[1], got, row[3], row[5])
+		}
+	}
+	for _, version := range []string{"50.0", "67.0", "68.0"} {
+		if !captured[version] {
+			t.Errorf("no captured row for %s at API %s", name, version)
+		}
+	}
+	for _, version := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
+		if semaPaymentMethodMessage(version, owner, name, []string{argument}) == "" {
+			t.Errorf("API %s: %s is not refused", version, name)
 		}
 	}
 }

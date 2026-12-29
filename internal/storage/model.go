@@ -1059,6 +1059,23 @@ type WorkflowCriteriaItem struct {
 	// Formula supplies a dynamic right operand for a Get Records filter
 	// or a before-save Decision date comparison.
 	Formula string `json:"formula,omitempty"`
+	// UnreadReference is the resource of a flow's filter whose value Glade does not
+	// know. Value and SourceField are empty then.
+	UnreadReference string `json:"unreadReference,omitempty"`
+	// bound is the value that the filter compares with, read once when its element
+	// begins. Only a running flow sets it, and it is never stored.
+	bound *Value
+}
+
+// Bound is the value that a running flow has read for the filter, or nil. A value
+// without a kind stands for a reference that has no reader.
+func (item WorkflowCriteriaItem) Bound() *Value {
+	return item.bound
+}
+
+// Bind gives the filter the value that it compares with. Nil takes it away.
+func (item *WorkflowCriteriaItem) Bind(value *Value) {
+	item.bound = value
 }
 
 type WorkflowFieldUpdate struct {
@@ -1074,6 +1091,9 @@ type WorkflowFieldUpdate struct {
 	// ActionOutput names a Flow Apex action whose automatically stored
 	// output supplies the value.
 	ActionOutput string `json:"actionOutput,omitempty"`
+	// UnreadReference is the resource that supplies the value when Glade does not know
+	// it. The other sources are empty then.
+	UnreadReference string `json:"unreadReference,omitempty"`
 }
 
 type WorkflowEmailAlert struct {
@@ -1340,6 +1360,10 @@ type FlowVariable struct {
 	IsInput      bool   `json:"isInput,omitempty"`
 	IsOutput     bool   `json:"isOutput,omitempty"`
 	DefaultValue *Value `json:"defaultValue,omitempty"`
+	// UnreadReference is the resource of the default when Glade does not know its value.
+	UnreadReference string `json:"unreadReference,omitempty"`
+	// DefaultUnknown marks a default of another form that Glade does not model.
+	DefaultUnknown bool `json:"defaultUnknown,omitempty"`
 }
 
 type FlowBranch struct {

@@ -8,9 +8,10 @@ import (
 )
 
 // The native rows capture a system LastModifiedDate only as a parent
-// assignment value. Subflow input binding and Get Records filters have no
-// native observation, so they keep resolving a source record that carries no
-// explicit LastModifiedDate value as null, as before the audit fallback.
+// assignment value and as the value of a filter (flow-record-filters/run2/
+// system-org.tsv, 62.0: Get and Delete Records read the real time of the save) and as
+// the input of a subflow (flow-subflow-system-fields, 50.0 and 62.0: the real time too).
+// Up to 0.5.4 both read null, and a filter with Not Equal To found every record.
 const flowAuditUncapturedStamp = "2026-10-19T01:02:03.000Z"
 
 func flowAuditUncapturedFixture(api string, invocable bool, fields map[string]storage.Value) (*Engine, storage.Record, storage.ObjectDefinition, *flowFrame) {
@@ -36,7 +37,7 @@ func TestFlowAuditSystemTimestampSubflowInputRoutes(t *testing.T) {
 					fields map[string]storage.Value
 					want   storage.Value
 				}{
-					{name: "system_only", want: storage.NullValue()},
+					{name: "system_only", want: storage.DateTimeValue(flowAuditUncapturedStamp)},
 					{name: "explicit_value", fields: map[string]storage.Value{"LastModifiedDate": storage.DateTimeValue("2026-10-18T00:00:00.000Z")}, want: storage.DateTimeValue("2026-10-18T00:00:00.000Z")},
 				} {
 					t.Run(fmt.Sprintf("%s/%s/%s/%s", api, route, reference, control.name), func(t *testing.T) {
@@ -70,7 +71,7 @@ func TestFlowAuditSystemTimestampLookupCriteriaRoutes(t *testing.T) {
 					fields map[string]storage.Value
 					equals bool
 				}{
-					{name: "system_only", equals: false},
+					{name: "system_only", equals: true},
 					{name: "explicit_value", fields: map[string]storage.Value{"LastModifiedDate": storage.DateTimeValue(flowAuditUncapturedStamp)}, equals: true},
 				} {
 					t.Run(fmt.Sprintf("%s/%s/%s/%s", api, route, reference, control.name), func(t *testing.T) {

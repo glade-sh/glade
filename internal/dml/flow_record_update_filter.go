@@ -1,0 +1,232 @@
+package dml
+
+import (
+	"math/big"
+	"strings"
+
+	"github.com/glade-sh/glade/internal/storage"
+)
+
+// flowRecordUpdateApplies reports whether the filter of an Update Records element on
+// $Record holds for the record as the flow has it now. If not, the element writes
+// nothing, and the flow goes on. An assignment to $Record has no filter.
+func (e *Engine) flowRecordUpdateApplies(flow string, step storage.FlowStep, record storage.Record, definition storage.ObjectDefinition, frame *flowFrame) (bool, error) {
+	update := step.RecordUpdate
+	if len(update.Criteria) == 0 {
+		return true, nil
+	}
+	// The interviews that save together come here before their step runs.
+	criteria, err := e.flowBindFilters(flowUse{flow: flow, kind: "Update Records", name: update.Name}, update.Criteria, record, definition, frame)
+	if err != nil {
+		return false, err
+	}
+	matches := make([]bool, len(criteria))
+	for i, item := range criteria {
+		holds, known := e.flowRecordFilterHolds(item, record, definition, frame)
+		if !known {
+			return true, nil // As up to 0.5.5: the element writes without a condition.
+		}
+		matches[i] = holds
+	}
+	applies, known := evaluateLookupFilterLogic(update.CriteriaLogic, matches)
+	return applies || !known, nil
+}
+
+// flowRecordFilterHolds compares a field of $Record as the filters of Get, Update and
+// Delete Records compare in Salesforce. A literal, a variable and a field of $Record are
+// alike. Text ignores upper and lower case. An empty value finds the empty field with
+// Equal To, and with every other operator the filled one. An empty field holds only for
+// Not Equal To and Is Null.
+//
+// NATIVE flow_record_update_filter/org.tsv istest 62.0, and for Get, Update and Delete
+// Records with other objects flow-filter-operators istest 50.0 62.0 67.0 68.0.
+func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, frame *flowFrame) (holds, known bool) {
+	name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(item.Field))
+	if !ok || name == "" || item.Formula != "" {
+		return false, false
+	}
+	operation := strings.ToLower(strings.TrimSpace(item.Operation))
+	switch operation {
+	case "in", "notin", "not in":
+		return e.evaluateFlowLookupCriteria(item, record, definition, record, definition, frame)
+	}
+	target, ok := e.flowQueriedFieldValue(record, definition, name)
+	if !ok {
+		return false, false
+	}
+	blank := target.Kind == "" || target.Kind == storage.ValueNull || flowFilterText(target) == ""
+	value := storage.StringValue(strings.TrimSpace(item.Value))
+	if strings.TrimSpace(item.SourceField) != "" || item.UnreadReference != "" {
+		if value, ok = e.flowFilterValue(item, record, definition, frame); !ok || value.Kind == storage.ValueList {
+			return false, false
+		}
+	}
+	text := strings.TrimSpace(flowFilterText(value))
+	empty := value.Kind == "" || value.Kind == storage.ValueNull || text == ""
+	var symbol string
+	switch operation {
+	case "isnull", "isblank", "isempty":
+		// A Boolean variable that was never set finds neither.
+		return !empty && blank == strings.EqualFold(text, "true"), true
+	case "", "equals", "equal", "eq":
+		symbol = "="
+	case "notequal", "notequals", "ne":
+		symbol = "!="
+	case "contains", "startswith", "endswith":
+	case "greaterthan", "gt":
+		symbol = ">"
+	case "greaterthanorequalto", "gte", "ge":
+		symbol = ">="
+	case "lessthan", "lt":
+		symbol = "<"
+	case "lessthanorequalto", "lte", "le":
+		symbol = "<="
+	default:
+		return false, false
+	}
+	switch {
+	case empty:
+		return blank == (symbol == "="), true
+	case blank:
+		return symbol == "!=", true
+	}
+	kind := definition.Fields[name].Type
+	switch target.Kind { // The type of a formula is its value's.
+	case storage.ValueDate:
+		kind = storage.FieldDate
+	case storage.ValueDateTime:
+		kind = storage.FieldDateTime
+	}
+	if kind == storage.FieldDate || kind == storage.FieldDateTime {
+		return flowFilterTimesMatch(item.Operation, kind, target, value)
+	}
+	stored := strings.ToLower(flowFilterText(target))
+	text = strings.ToLower(text)
+	switch operation {
+	case "contains":
+		return strings.Contains(stored, text), true
+	case "startswith":
+		return strings.HasPrefix(stored, text), true
+	case "endswith":
+		return strings.HasSuffix(stored, text), true
+	}
+	if target.Kind == storage.ValueInteger || target.Kind == storage.ValueDecimal {
+		left, read := new(big.Rat).SetString(stored)
+		right, number := new(big.Rat).SetString(text)
+		if !read || !number {
+			return false, false
+		}
+		order := left.Cmp(right)
+		return order == 0 && strings.Contains(symbol, "=") && symbol != "!=" || order < 0 && (symbol[0] == '<' || symbol == "!=") || order > 0 && (symbol[0] == '>' || symbol == "!="), true
+	}
+	if symbol != "=" && symbol != "!=" {
+		return compareFormulaValues(formulaStorageValue(target), formulaStorageValue(value), symbol), true
+	}
+	var same bool
+	switch {
+	case name == "Id" || kind == storage.FieldID || kind == storage.FieldReference:
+		same = e.flowLookupIDValuesEqual(definition, name, target, value)
+	case target.Kind == storage.ValueString || target.Kind == storage.ValueBoolean:
+		same = stored == text
+	default:
+		same = stored == text || compareFormulaValues(formulaStorageValue(target), formulaStorageValue(value), "=")
+	}
+	return same == (symbol == "="), true
+}
+
+// flowQueriedFieldValue is a field of a record as a query answers it: a formula has its
+// result, and a checkbox is never empty. known is false for a field that Salesforce
+// computes and Glade has no value for.
+func (e *Engine) flowQueriedFieldValue(record storage.Record, definition storage.ObjectDefinition, name string) (value storage.Value, known bool) {
+	field := definition.Fields[name]
+	stored, found := flowStoredFieldValue(record, definition, name)
+	if strings.TrimSpace(field.Formula) != "" {
+		if result, null, ok := EvaluateRecordFormulaValueInOrgWithOptions(field.Formula, field, e.Org, definition, record, e.flowFormulaEvaluationOptions()); ok {
+			if null {
+				return storage.NullValue(), true
+			}
+			return result, true
+		}
+	}
+	if found && stored.Kind != "" && stored.Kind != storage.ValueNull {
+		return stored, true
+	}
+	if isCalculatedOrSummaryField(field) || field.Formula != "" {
+		return storage.Value{}, false
+	}
+	if field.Type == storage.FieldBoolean || strings.EqualFold(field.DisplayType, "BOOLEAN") {
+		return storage.BooleanValue(false), true
+	}
+	if !found && !record.HasExplicitNull(name) && !field.AutoNumber {
+		switch name {
+		case "OwnerId": // Before the record is created: the running user, as the Id that a record stores.
+			if id := e.systemUserID(); storage.ValidateID(id) == nil {
+				return storage.IDValue(id), true
+			}
+			return storage.Value{}, false
+		case "Id", "CreatedDate", "CreatedById", "LastModifiedDate", "LastModifiedById", "SystemModstamp":
+		default:
+			fixed := func(allowed *bool) bool { return allowed != nil && !*allowed }
+			if name == "Name" || fixed(field.Createable) && fixed(field.Updateable) {
+				return storage.Value{}, false
+			}
+		}
+	}
+	return storage.NullValue(), true
+}
+
+// flowRecordWithWritten is the record that the interview holds, with the fields that an
+// update of $Record has just written as the record has them now. Only those fields are
+// copied: a flow with many assignments on many records does not copy each record again
+// for each of them.
+func flowRecordWithWritten(held, record storage.Record, definition storage.ObjectDefinition, namespace string, updates []storage.WorkflowFieldUpdate) storage.Record {
+	if held.Fields == nil || held.ExplicitNulls == nil || len(updates) == 0 {
+		return record.Clone()
+	}
+	for _, update := range updates {
+		name, ok := storage.ResolveFieldName(definition, namespace, update.Field)
+		if !ok {
+			continue
+		}
+		if _, exact := held.Fields[name]; !exact && !held.ExplicitNulls[name] {
+			// The record may hold the field under another spelling.
+			deleteCaseInsensitiveFieldAlias(definition, namespace, held.Fields, name)
+			deleteCaseInsensitiveNullAlias(definition, namespace, held.ExplicitNulls, name)
+		}
+		delete(held.Fields, name)
+		delete(held.ExplicitNulls, name)
+		if value, set := record.Fields[name]; set {
+			held.Fields[name] = value.Clone()
+		} else if record.ExplicitNulls[name] {
+			held.ExplicitNulls[name] = true
+		}
+	}
+	return held
+}
+
+// storesFlowSource reports that Update Records on $Record is stored element by element,
+// and its triggers run for each element.
+func (e *Engine) storesFlowSource(record storage.Record) bool {
+	return e.recordTriggeredFlow > 0 && e.flowSourceUpdates != nil && record.ID != ""
+}
+
+func flowUpdatesRecordOnCondition(steps []storage.FlowStep, targets map[string][]storage.FlowStep) bool {
+	return !flowStepsSatisfyWithLoopBodies(steps, targets, func(step storage.FlowStep, _ bool) bool {
+		return step.Kind != "fieldUpdate" || len(step.RecordUpdate.Criteria) == 0
+	}, true)
+}
+
+// dropUnwritten takes back what a flow after a save assigned to $Record since an Update
+// Records element last wrote it: an assignment alone stores nothing. It reports whether
+// the record is still to be stored: a host stores each element when it runs.
+//
+// NATIVE flow_record_update_filter/org.tsv ac_eq_asmiss, ac_ne_ashit, au_eq_asmiss and
+// au_ne_ashit istest 62.0.
+func (frame *flowFrame) dropUnwritten(record *storage.Record, start storage.Record, stored bool) bool {
+	if frame.written == nil {
+		*record = start
+		return false
+	}
+	*record = *frame.written
+	return !stored
+}

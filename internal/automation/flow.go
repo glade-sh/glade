@@ -767,14 +767,14 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 				itemFormulas = frameOrOrdinary
 			}
 			formula := flowNullTextLiteralFormula(item.Value, flowExpressionValue(item.Value, itemFormulas))
-			rule.FieldUpdates = append(rule.FieldUpdates, storage.WorkflowFieldUpdate{
+			rule.FieldUpdates = append(rule.FieldUpdates, flowMarkUnread(storage.WorkflowFieldUpdate{
 				Name:             firstNonBlank(assignment.Name, assignment.Label, field),
 				Field:            field,
 				LiteralValue:     flowLiteralValue(item.Value),
 				Formula:          formula,
 				FlowFrameFormula: formula != "" && captured,
 				SourceField:      flowLookupSourceFieldValueUnlessFormula(item.Value, formula, variables, raw.RecordLookups),
-			})
+			}, item.Value))
 		}
 	}
 	for _, update := range raw.RecordUpdates {
@@ -787,8 +787,8 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 			}
 			continue
 		}
-		if logic := strings.TrimSpace(update.FilterLogic); logic != "" && !strings.EqualFold(logic, "and") {
-			continue
+		if len(update.Filters) != 0 {
+			continue // Only the ordered steps know the condition of the element.
 		}
 		for _, assignment := range update.Fields {
 			field := trimObjectPrefix(strings.TrimSpace(assignment.Field))
@@ -796,13 +796,13 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 				continue
 			}
 			formula := flowExpressionValue(assignment.Value, formulas)
-			rule.FieldUpdates = append(rule.FieldUpdates, storage.WorkflowFieldUpdate{
+			rule.FieldUpdates = append(rule.FieldUpdates, flowMarkUnread(storage.WorkflowFieldUpdate{
 				Name:         firstNonBlank(update.Name, update.Label, field),
 				Field:        field,
 				LiteralValue: flowLiteralValue(assignment.Value),
 				Formula:      formula,
 				SourceField:  flowLookupSourceFieldValueUnlessFormula(assignment.Value, formula, variables, raw.RecordLookups),
-			})
+			}, assignment.Value))
 		}
 	}
 	for _, lookup := range raw.RecordLookups {
@@ -2028,14 +2028,9 @@ func modeledFlowRecordLookup(lookup flowRecordLookupXML, variables map[string]fl
 		if field == "" {
 			return storage.FlowRecordLookup{}, false
 		}
-		item := storage.WorkflowCriteriaItem{
-			Field:       field,
-			Operation:   flowOperator(strings.TrimSpace(filter.Operator)),
-			Value:       flowLiteralOrVariableOrConstantValue(filter.Value, variables, constants),
-			SourceField: flowLookupCriteriaSourceFieldValue(filter.Value, variables, constants, lookups),
-		}
+		item := flowRecordFilter(filter, variables, constants, lookups)
 		if expression, ok := flowMetadataLookupFormulaValue(raw, lookup, filter); ok {
-			item.Value, item.SourceField, item.Formula = "", "", expression
+			item.Value, item.SourceField, item.Formula, item.UnreadReference = "", "", expression, ""
 		}
 		out.Criteria = append(out.Criteria, item)
 	}
@@ -2223,12 +2218,8 @@ func modeledFlowRecordDelete(del flowRecordDeleteXML, variables map[string]flowV
 		if field == "" {
 			return storage.FlowRecordDelete{}, false
 		}
-		out.Criteria = append(out.Criteria, storage.WorkflowCriteriaItem{
-			Field:       field,
-			Operation:   flowOperator(strings.TrimSpace(filter.Operator)),
-			Value:       flowLiteralOrVariableOrConstantValue(filter.Value, variables, constants),
-			SourceField: flowLookupCriteriaSourceFieldValue(filter.Value, variables, constants, lookups),
-		})
+		item := flowRecordFilter(filter, variables, constants, lookups)
+		out.Criteria = append(out.Criteria, item)
 	}
 	return out, true
 }
@@ -2249,13 +2240,13 @@ func modeledFlowSubflow(subflow flowSubflowXML, formulas map[string]string, vari
 			continue
 		}
 		formula := flowExpressionValue(input.Value, formulas)
-		out.InputAssignments = append(out.InputAssignments, storage.WorkflowFieldUpdate{
+		out.InputAssignments = append(out.InputAssignments, flowMarkUnread(storage.WorkflowFieldUpdate{
 			Name:         field,
 			Field:        field,
 			LiteralValue: flowLiteralOrVariableValue(input.Value, variables),
 			Formula:      formula,
 			SourceField:  flowLookupSourceFieldValueUnlessFormula(input.Value, formula, variables, lookups),
-		})
+		}, input.Value))
 	}
 	for _, output := range subflow.OutputAssignments {
 		if strings.TrimSpace(output.Name) == "" || strings.TrimSpace(output.AssignToReference) == "" {
@@ -2642,7 +2633,11 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 				// Keep Update Records distinct from an assignment to $Record.
 				step := storage.FlowStep{Kind: "fieldUpdate", FaultTarget: fault, FieldUpdates: updates,
 					RecordUpdate: storage.FlowRecordUpdate{Name: update.Name, InputReference: update.InputReference}}
-				if flowTriggerUpdateGateApplies(raw) && flowTriggerUpdateHasIsNullFilters(update) && len(updates) > 0 {
+				gated := flowTriggerUpdateGateApplies(raw) && flowTriggerUpdateHasIsNullFilters(update)
+				if !gated {
+					step.RecordUpdate.Criteria, step.RecordUpdate.CriteriaLogic = flowRecordUpdateFilter(update, variables, flowConstantMap(raw.Constants), raw.RecordLookups)
+				}
+				if gated && len(updates) > 0 {
 					gate := storage.FlowBranch{Name: firstNonBlank(update.Name, update.Label)}
 					for _, filter := range update.Filters {
 						gate.Criteria = append(gate.Criteria, storage.WorkflowCriteriaItem{
@@ -2654,8 +2649,12 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 					gate.Steps = []storage.FlowStep{step}
 					branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "decision", Branches: []storage.FlowBranch{gate}})
 				} else {
-					branch.FieldUpdates = append(branch.FieldUpdates, updates...)
-					if len(updates) > 0 {
+					if len(step.RecordUpdate.Criteria) == 0 {
+						branch.FieldUpdates = append(branch.FieldUpdates, updates...)
+					}
+					// An update of the whole record is a step where another update of
+					// the record has a filter: it stores what the flow assigned before.
+					if len(updates) > 0 || len(update.Filters) == 0 && flowFiltersTheRecord(raw) {
 						branch.Steps = append(branch.Steps, step)
 					}
 				}
@@ -3186,13 +3185,13 @@ func modeledFlowAssignmentUpdate(assignment flowAssignmentXML, item flowAssignme
 		return storage.WorkflowFieldUpdate{}, false
 	}
 	formula := flowNullTextLiteralFormula(item.Value, flowExpressionValue(item.Value, formulas))
-	return storage.WorkflowFieldUpdate{
+	return flowMarkUnread(storage.WorkflowFieldUpdate{
 		Name:         firstNonBlank(assignment.Name, assignment.Label, field),
 		Field:        field,
 		LiteralValue: flowLiteralValue(item.Value),
 		Formula:      formula,
 		SourceField:  flowLookupSourceFieldValueUnlessFormula(item.Value, formula, variables, lookups),
-	}, true
+	}, item.Value), true
 }
 
 // flowAutomaticApexActionOutput names the Apex action whose automatically
@@ -3264,9 +3263,6 @@ func modeledFlowRecordUpdates(update flowRecordUpdateXML, formulas map[string]st
 	if !flowUpdatesTriggeringRecord(update.InputReference) {
 		return nil, false
 	}
-	if logic := strings.TrimSpace(update.FilterLogic); logic != "" && !strings.EqualFold(logic, "and") {
-		return nil, false
-	}
 	var updates []storage.WorkflowFieldUpdate
 	for _, assignment := range update.Fields {
 		field := trimObjectPrefix(strings.TrimSpace(assignment.Field))
@@ -3274,15 +3270,37 @@ func modeledFlowRecordUpdates(update flowRecordUpdateXML, formulas map[string]st
 			return nil, false
 		}
 		formula := flowExpressionValue(assignment.Value, formulas)
-		updates = append(updates, storage.WorkflowFieldUpdate{
+		updates = append(updates, flowMarkUnread(storage.WorkflowFieldUpdate{
 			Name:         firstNonBlank(update.Name, update.Label, field),
 			Field:        field,
 			LiteralValue: flowLiteralValue(assignment.Value),
 			Formula:      formula,
 			SourceField:  flowRecordUpdateAssignmentSource(assignment.Value, formula, variables, lookups),
-		})
+		}, assignment.Value))
 	}
 	return updates, true
+}
+
+// flowRecordUpdateFilter is the condition of an Update Records element on $Record. A
+// filter without a field stays, and the engine refuses it.
+func flowRecordUpdateFilter(update flowRecordUpdateXML, variables map[string]flowVariableXML, constants map[string]flowValueXML, lookups []flowRecordLookupXML) ([]storage.WorkflowCriteriaItem, string) {
+	var criteria []storage.WorkflowCriteriaItem
+	var places []string
+	for i, filter := range update.Filters {
+		item := flowRecordFilter(filter, variables, constants, lookups)
+		if reference := strings.TrimSpace(filter.Value.ElementReference); strings.EqualFold(reference, "$Record."+item.SourceField) && !strings.Contains(item.SourceField, ".") {
+			item.SourceField = reference // A variable can have the name of the field.
+		}
+		criteria, places = append(criteria, item), append(places, strconv.Itoa(i+1))
+	}
+	switch logic := strings.TrimSpace(update.FilterLogic); {
+	case len(criteria) == 0 || logic == "" || strings.EqualFold(logic, "and"):
+		return criteria, ""
+	case strings.EqualFold(logic, "or"):
+		return criteria, strings.Join(places, " OR ")
+	default:
+		return criteria, logic
+	}
 }
 
 func modeledFlowRecordUpdate(update flowRecordUpdateXML, formulas map[string]string, variables map[string]flowVariableXML, constants map[string]flowValueXML, lookups []flowRecordLookupXML, process bool) (storage.FlowRecordUpdate, bool) {
@@ -3318,12 +3336,8 @@ func modeledFlowRecordUpdate(update flowRecordUpdateXML, formulas map[string]str
 		if field == "" {
 			return storage.FlowRecordUpdate{}, false
 		}
-		out.Criteria = append(out.Criteria, storage.WorkflowCriteriaItem{
-			Field:       field,
-			Operation:   flowOperator(strings.TrimSpace(filter.Operator)),
-			Value:       flowLiteralOrVariableOrConstantValue(filter.Value, variables, constants),
-			SourceField: flowLookupCriteriaSourceFieldValue(filter.Value, variables, constants, lookups),
-		})
+		item := flowRecordFilter(filter, variables, constants, lookups)
+		out.Criteria = append(out.Criteria, item)
 	}
 	for _, assignment := range update.Fields {
 		field := trimObjectPrefix(strings.TrimSpace(assignment.Field))
@@ -3331,13 +3345,13 @@ func modeledFlowRecordUpdate(update flowRecordUpdateXML, formulas map[string]str
 			return storage.FlowRecordUpdate{}, false
 		}
 		formula := flowExpressionValue(assignment.Value, formulas)
-		out.InputAssignments = append(out.InputAssignments, storage.WorkflowFieldUpdate{
+		out.InputAssignments = append(out.InputAssignments, flowMarkUnread(storage.WorkflowFieldUpdate{
 			Name:         field,
 			Field:        field,
 			LiteralValue: flowLiteralOrVariableValue(assignment.Value, variables),
 			Formula:      formula,
 			SourceField:  flowRecordUpdateAssignmentSource(assignment.Value, formula, variables, lookups),
-		})
+		}, assignment.Value))
 	}
 	return out, true
 }
@@ -3690,13 +3704,14 @@ func modeledFlowActionCall(action flowActionCallXML, formulas map[string]string,
 				sourceField = reference
 			}
 		}
-		out.Inputs = append(out.Inputs, storage.WorkflowFieldUpdate{
+		out.Inputs = append(out.Inputs, flowMarkUnread(storage.WorkflowFieldUpdate{
 			Name:         name,
 			Field:        name,
 			LiteralValue: flowLiteralOrVariableValue(input.Value, variables),
 			Formula:      formula,
 			SourceField:  sourceField,
-		})
+		}, input.Value))
+
 	}
 	for _, output := range action.OutputParameters {
 		name, target := strings.TrimSpace(output.Name), strings.TrimSpace(output.AssignToReference)

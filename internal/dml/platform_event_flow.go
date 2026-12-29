@@ -198,9 +198,7 @@ func (e *Engine) prepareEventFlowAction(objectName string, definition storage.Ob
 		context.Output = func(value storage.Value) {
 			prepared.output, prepared.hasOutput = value.Clone(), true
 		}
-		if len(action.Outputs) > 0 {
-			context.OutputFields = func(fields map[string]storage.Value) { prepared.fields = fields }
-		}
+		context.OutputFields = func(fields map[string]storage.Value) { prepared.fields, prepared.hasFields = fields, true }
 		frames[i] = frame
 		requests = append(requests, FlowActionRequest{Record: record.Clone(), Context: context})
 	}

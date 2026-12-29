@@ -711,6 +711,7 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 			if variable.DefaultValue != nil {
 				frame.scalars[key] = variable.DefaultValue.Clone()
 			}
+			flowSeedDefault(variable, frame)
 		}
 	}
 	record := storage.Record{}

@@ -51,12 +51,24 @@ func flowDeclarationVariables(variables []flowVariableXML) []storage.FlowVariabl
 		if name == "" {
 			continue
 		}
-		out = append(out, storage.FlowVariable{
+		declared := storage.FlowVariable{
 			Name: name, Description: strings.TrimSpace(variable.Description),
 			DataType: strings.TrimSpace(variable.DataType), ObjectType: firstNonBlank(variable.ObjectType, variable.ApexClass),
 			IsCollection: variable.IsCollection, IsInput: variable.IsInput, IsOutput: variable.IsOutput,
-			DefaultValue: flowCoreScalarDefault(variable),
-		})
+			DefaultValue:    flowCoreScalarDefault(variable),
+			UnreadReference: flowUnreadDefault(variable),
+		}
+		declared.DefaultUnknown = variable.Value != (flowValueXML{}) && declared.DefaultValue == nil && declared.UnreadReference == ""
+		out = append(out, declared)
 	}
 	return out
+}
+
+// flowUnreadDefault is the resource of a variable's default that Glade does not read.
+func flowUnreadDefault(variable flowVariableXML) string {
+	reference := strings.TrimSpace(variable.Value.ElementReference)
+	if variable.IsCollection || !strings.HasPrefix(reference, "$") || flowRecordSourceFieldReference(reference) != "" {
+		return ""
+	}
+	return flowUnreadReference(variable.Value, nil, flowLiteralValue(variable.Value))
 }

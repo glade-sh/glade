@@ -8141,6 +8141,12 @@ func vmRelationshipNameMatchesBase(canonical, candidate string) bool {
 }
 
 func storageValueFromVM(value Value) (storage.Value, error) {
+	return storageValueFromVMWithin(value, nil)
+}
+
+// storageValueFromVMWithin converts a value that sits in the lists of within. A list that
+// contains itself has no stored form.
+func storageValueFromVMWithin(value Value, within []*Coll) (storage.Value, error) {
 	switch value.Kind {
 	case ValueNull:
 		return storage.NullValue(), nil
@@ -8153,9 +8159,13 @@ func storageValueFromVM(value Value) (storage.Value, error) {
 	case ValueBool:
 		return storage.BooleanValue(value.Bool), nil
 	case ValueList:
+		if slices.Contains(within, value.Coll) {
+			return storage.Value{}, fmt.Errorf("unsupported storage value: a list that contains itself")
+		}
+		within = append(within, value.Coll)
 		values := make([]storage.Value, 0, len(value.Coll.GetList()))
 		for _, item := range value.Coll.GetList() {
-			converted, err := storageValueFromVM(item)
+			converted, err := storageValueFromVMWithin(item, within)
 			if err != nil {
 				return storage.Value{}, err
 			}

@@ -63,6 +63,7 @@ func TestFlowAuditSystemTimestampGenericFrameCallers(t *testing.T) {
 	for _, caller := range []struct {
 		name      string
 		invocable bool
+		reads     bool // A filter of Delete Records reads the system time since 0.5.5.
 		run       observe
 	}{
 		{name: "assignment/flowFrameValue", run: assign},
@@ -79,7 +80,7 @@ func TestFlowAuditSystemTimestampGenericFrameCallers(t *testing.T) {
 			}
 			return f.frame.scalars[flowFrameKey("returned")]
 		}},
-		{name: "delete_records_criteria", run: func(t *testing.T, f flowAuditGenericFixture, reference string) storage.Value {
+		{name: "delete_records_criteria", reads: true, run: func(t *testing.T, f flowAuditGenericFixture, reference string) storage.Value {
 			candidate := storage.Record{Object: "Account", ID: "001000000000001", Fields: map[string]storage.Value{"Observed__c": storage.DateTimeValue(flowAuditGenericStamp)}}
 			matches, ok := f.engine.evaluateFlowRecordDeleteCriteria(storage.FlowRecordDelete{Name: "Del", ObjectName: "Account", Criteria: []storage.WorkflowCriteriaItem{{Field: "Observed__c", Operation: "equals", SourceField: reference}}}, candidate, f.account, f.definition, f.source, f.frame)
 			return storage.StringValue(fmt.Sprintf("matches=%t supported=%t", matches, ok))
@@ -136,6 +137,12 @@ func TestFlowAuditSystemTimestampGenericFrameCallers(t *testing.T) {
 					base := caller.run(t, newFlowAuditGenericFixture(api, caller.invocable, true), reference)
 					if strings.Contains(workflowValueString(got), "2026-10-19") {
 						t.Fatalf("system-only LastModifiedDate leaked: %#v", got)
+					}
+					if caller.reads {
+						if got.String != "matches=true supported=true" || base.String != "matches=false supported=true" {
+							t.Fatalf("system-only=%#v; explicit-null control=%#v", got, base)
+						}
+						return
 					}
 					if !storage.ValuesEqual(got, base) || got.Kind != base.Kind {
 						t.Fatalf("system-only=%#v; explicit-null control=%#v", got, base)

@@ -1,0 +1,6 @@
+Captured 2026-12-28 on two fresh one-day Developer scratch orgs, asked twice, with equal answers.
+Apex 62.0, saved @IsTest methods; flows at 62.0 and 50.0, all accepted.
+Update Records on $Record with a condition on Txt__c. A name says when (bc, bu, ac, au: before or
+after the save, on create or update), the condition (eq, ne, co, nt, nf: Equal To, Not Equal To,
+Contains, Is Null true and false), and what an Assignment put into $Record.Txt__c before it
+(ashit, asmiss). _bulk saves all records of a method in one list.

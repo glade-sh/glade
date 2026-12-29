@@ -11,9 +11,10 @@ import (
 // PARENT rows) observe a system-only $Record.LastModifiedDate only as an
 // assignment value; that capture's only Update Records filter is a literal
 // (Name NotEqualTo 'Closed'). An update criterion that reads the timestamp
-// has no native row, so it keeps the base (a recorded revision) null resolution: the
-// same result as an explicitly null source field. An explicit field value
-// still compares.
+// had no native row then. Up to 0.5.4 it read as null, and Not Equal To a time that
+// Glade knows found every record, also in Delete Records. Salesforce compares the
+// real time of the save (flow-record-filters/run2/system-org.tsv, 62.0). An
+// explicitly null source field stays null, and an explicit value still compares.
 func TestFlowAuditQualifiedAndLoweredRecordUpdateCriterionRoutes(t *testing.T) {
 	const stamp = "2026-10-19T01:02:03.000Z"
 	for _, api := range []string{"62.0", "67.0"} {
@@ -24,7 +25,7 @@ func TestFlowAuditQualifiedAndLoweredRecordUpdateCriterionRoutes(t *testing.T) {
 				nulls   map[string]bool
 				matches bool
 			}{
-				{name: "system_only", matches: false},
+				{name: "system_only", matches: true},
 				{name: "explicit_null", nulls: map[string]bool{"LastModifiedDate": true}, matches: false},
 				{name: "explicit_value", fields: map[string]storage.Value{"LastModifiedDate": storage.DateTimeValue(stamp)}, matches: true},
 			} {

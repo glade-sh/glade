@@ -107,9 +107,7 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 			context.Output = func(value storage.Value) {
 				prepared.output, prepared.hasOutput = value.Clone(), true
 			}
-			if len(action.Outputs) > 0 {
-				context.OutputFields = func(fields map[string]storage.Value) { prepared.fields = fields }
-			}
+			context.OutputFields = func(fields map[string]storage.Value) { prepared.fields, prepared.hasFields = fields, true }
 			requests = append(requests, FlowActionRequest{Record: working[i].Clone(), Context: context})
 		}
 		restore()
@@ -266,7 +264,7 @@ func flowActionDateRefireShape(rule storage.FlowRule, definition storage.ObjectD
 	action := steps[0].Action.Name
 	date, dateTime, count := false, false, 0
 	for _, step := range steps[1:] {
-		if step.Kind != "fieldUpdate" || step.FaultTarget != "" || len(step.FaultBranch) != 0 {
+		if step.Kind != "fieldUpdate" || step.FaultTarget != "" || len(step.FaultBranch) != 0 || len(step.RecordUpdate.Criteria) != 0 {
 			return false
 		}
 		for _, update := range step.FieldUpdates {
