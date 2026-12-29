@@ -226,6 +226,16 @@ type Engine struct {
 	// flowConditional says for the steps of a loaded flow whether an update of $Record
 	// in it has a filter. The key keeps the steps alive, so it names no other flow.
 	flowConditional map[*storage.FlowStep]bool
+	// flowFormulaDepth counts the formula fields that flowFormulaReadable is inside of.
+	flowFormulaDepth int
+	// flowRefused is the guard of the filter through which the comparison of 0.5.4 last
+	// found a record by a value that the engine does not have, with its field and value.
+	flowRefused                        storage.FilterGuard
+	flowRefusedField, flowRefusedValue string
+	// flowRefusedBy says which of the two it was: flowRouteValue or flowRouteCalculated.
+	flowRefusedBy uint8
+	// flowBranchBeforeSave is set while a decision of a flow before the save is read.
+	flowBranchBeforeSave bool
 
 	pendingCreatedAutomation  map[storage.ID]bool
 	activeCreatedAutomationID storage.ID

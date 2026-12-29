@@ -83,7 +83,7 @@ func TestFlowAuditSystemTimestampLookupCriteriaRoutes(t *testing.T) {
 							if operation == "notequal" {
 								want = !want
 							}
-							matches, ok := engine.evaluateFlowLookupCriteria(storage.WorkflowCriteriaItem{Field: "Observed__c", Operation: operation, SourceField: reference}, target, targetDefinition, source, sourceDefinition, frame)
+							matches, ok := engine.evaluateFlowLookupCriteria(storage.WorkflowCriteriaItem{Field: "Observed__c", Operation: operation, Certain: true, SourceField: reference}, target, targetDefinition, source, sourceDefinition, frame)
 							if !ok || matches != want {
 								t.Errorf("%s: matches=%t supported=%t; want %t", operation, matches, ok, want)
 							}

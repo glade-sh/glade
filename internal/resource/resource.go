@@ -273,6 +273,11 @@ func loadProject(p project.Project, readMetadata func(string) ([]byte, error)) (
 			})
 		}
 	}
+	closed, err := loadCaseClosedStatuses(p.StandardValueSetFiles, readMetadata)
+	if err != nil {
+		return storage.MetadataRegistry{}, err
+	}
+	registry.CaseClosedStatuses = closed
 	resources, err := loadStaticResources(p, p.StaticResourceFiles, p.StaticResourceMetas, p.Namespace)
 	if err != nil {
 		return storage.MetadataRegistry{}, err
@@ -561,6 +566,28 @@ func StandardValueSetTranslationMetadataFiles(p project.Project) []string {
 	return files
 }
 
+// CaseStatusMetadataFiles includes loaded dependencies so runtime metadata
+// snapshots capture every file that names a closed case status.
+func CaseStatusMetadataFiles(p project.Project) []string {
+	var files []string
+	for _, path := range p.StandardValueSetFiles {
+		if isCaseStatusValueSet(path) {
+			files = append(files, path)
+		}
+	}
+	for _, dep := range p.ManagedPackageDependencies {
+		if dep.Status == "loaded" && dep.Project != nil {
+			files = append(files, CaseStatusMetadataFiles(*dep.Project)...)
+		}
+	}
+	return files
+}
+
+func isCaseStatusValueSet(path string) bool {
+	name, _, _ := strings.Cut(filepath.Base(path), ".")
+	return strings.EqualFold(name, "CaseStatus")
+}
+
 func projectFolderFilesWithDependencies(p project.Project) []string {
 	files := append([]string(nil), p.FolderFiles...)
 	for _, dep := range p.ManagedPackageDependencies {
@@ -615,12 +642,44 @@ func loadProjectWithDependencies(p project.Project, readMetadata func(string) ([
 	return registry, nil
 }
 
+// loadCaseClosedStatuses reads the values marked closed in the standard value set
+// CaseStatus. A file that is not valid XML marks none: the schema loader accepts
+// such a file for its values, so it must not fail the load here.
+func loadCaseClosedStatuses(paths []string, readMetadata func(string) ([]byte, error)) ([]string, error) {
+	var closed []string
+	for _, path := range paths {
+		if !isCaseStatusValueSet(path) {
+			continue
+		}
+		data, err := readMetadata(path)
+		if err != nil {
+			return nil, err
+		}
+		var raw struct {
+			Values []struct {
+				FullName string `xml:"fullName"`
+				Closed   bool   `xml:"closed"`
+			} `xml:"standardValue"`
+		}
+		if xml.Unmarshal(data, &raw) != nil {
+			continue
+		}
+		for _, value := range raw.Values {
+			if value.Closed {
+				closed = append(closed, value.FullName)
+			}
+		}
+	}
+	return closed, nil
+}
+
 func mergeRegistry(dst *storage.MetadataRegistry, src storage.MetadataRegistry) {
 	if dst == nil {
 		return
 	}
 	dst.Labels = append(dst.Labels, src.Labels...)
 	dst.ValueSetTranslations = append(dst.ValueSetTranslations, src.ValueSetTranslations...)
+	dst.CaseClosedStatuses = append(dst.CaseClosedStatuses, src.CaseClosedStatuses...)
 	dst.ManagedLabelNamespaces = append(dst.ManagedLabelNamespaces, src.ManagedLabelNamespaces...)
 	dst.DataCategoryGroups = append(dst.DataCategoryGroups, src.DataCategoryGroups...)
 	dst.StaticResources = append(dst.StaticResources, src.StaticResources...)

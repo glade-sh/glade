@@ -140,7 +140,7 @@ func (vm *VM) heapStaticReadExpr(e ir.Expr, target string) bool {
 	if name, method, ok := heapCallReceiver(e); ok && strings.EqualFold(method, "get") && len(e.Args) == 1 {
 		// A hit on an ordinary primitive key takes no Apex hashCode or equals callback.
 		m, ok := vm.heapStoredRead(name)
-		if !ok || m.Kind != ValueMap || m.classInstance || m.Runtime != "" || m.mapKeySetSource != nil {
+		if !ok || m.Kind != ValueMap || m.classInstance || readsPlatformSource(m) || m.mapKeySetSource != nil {
 			return false
 		}
 		arg := e.Args[0]

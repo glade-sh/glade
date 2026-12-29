@@ -68,9 +68,12 @@ func TestValuePersistedCacheMatchesParent(t *testing.T) {
 	// of OrgState.SummaryHolds is described too, although no hold is stored. The filters,
 	// the written values and the variables of flows have an UnreadReference, and variables
 	// a DefaultUnknown (0.5.5), without which a restored flow takes a value that Glade
-	// cannot read for empty.
+	// cannot read for empty. A filter has Related and Certain, and Get Records CriteriaNumbered
+	// (0.5.5): a restored flow knows a filter on a field of a parent, a value of certain
+	// origin and filters with numbered logic by them. MetadataRegistry.CaseClosedStatuses
+	// (0.5.5) holds the closed values of the project's case status.
 	valueHash, cacheHash := fmt.Sprintf("%x", sha256.Sum256(buffer.Bytes())), fmt.Sprintf("%x", sha256.Sum256(data))
-	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "3b5b8fe599ae1152015c2273be96e9e22a4dc513995879a0041a63dd349606fd" {
+	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "e8a4effb18780d80de942d496753c3269a30f5ce61b6bab6f8404c5382d96673" {
 		t.Fatalf("parent byte digests: gob=%s cache=%s", valueHash, cacheHash)
 	}
 }

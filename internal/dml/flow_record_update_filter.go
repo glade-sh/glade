@@ -1,6 +1,7 @@
 package dml
 
 import (
+	"html"
 	"math/big"
 	"strings"
 
@@ -16,33 +17,54 @@ func (e *Engine) flowRecordUpdateApplies(flow string, step storage.FlowStep, rec
 		return true, nil
 	}
 	// The interviews that save together come here before their step runs.
-	criteria, err := e.flowBindFilters(flowUse{flow: flow, kind: "Update Records", name: update.Name}, update.Criteria, record, definition, frame)
+	criteria, err := e.flowBindFilters(flowUse{flow: flow, kind: "Update Records", name: update.Name}, update.CriteriaLogic, update.Criteria, record, definition, frame)
 	if err != nil {
 		return false, err
 	}
+	// A condition that flowFilterProven does not list, or that cannot be compared,
+	// counts as 0.5.4 had it. With "and" the element wrote without a condition then:
+	// the condition holds, and only one with a row keeps the element from writing. A
+	// flow with another logic did not run then: the element writes nothing, unless
+	// every condition has a row.
+	and := update.CriteriaLogic == ""
 	matches := make([]bool, len(criteria))
 	for i, item := range criteria {
-		holds, known := e.flowRecordFilterHolds(item, record, definition, frame)
-		if !known {
-			return true, nil // As up to 0.5.5: the element writes without a condition.
+		holds, known := false, false
+		if item.Guard().Route&flowRouteProven != 0 {
+			holds, known = e.flowRecordFilterHolds(item, record, definition, frame)
 		}
-		matches[i] = holds
+		if !known && !and {
+			return false, nil
+		}
+		matches[i] = holds || !known
 	}
 	applies, known := evaluateLookupFilterLogic(update.CriteriaLogic, matches)
-	return applies || !known, nil
+	return applies || !known && and, nil
 }
 
 // flowRecordFilterHolds compares a field of $Record as the filters of Get, Update and
 // Delete Records compare in Salesforce. A literal, a variable and a field of $Record are
 // alike. Text ignores upper and lower case. An empty value finds the empty field with
-// Equal To, and with every other operator the filled one. An empty field holds only for
-// Not Equal To and Is Null.
+// Equal To, and the filled one with Not Equal To and greater. The record is compared in
+// memory: Contains, Starts With, Ends With and less never hold for an empty value, where a
+// query finds every filled field (letters-ijk I istest 62.0; less as in a decision,
+// flow-variables 4). Starts With never holds for a multi-select picklist. An empty field
+// holds only for Not Equal To and Is Null. A checkbox is never empty here: Not Equal To an empty Boolean
+// holds for both values, and in the other three elements for the checked one only
+// (flow-filter-operators/empty-matrix H istest 62.0, flowFilterMatchesCheckbox).
 //
 // NATIVE flow_record_update_filter/org.tsv istest 62.0, and for Get, Update and Delete
 // Records with other objects flow-filter-operators istest 50.0 62.0 67.0 68.0.
 func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record storage.Record, definition storage.ObjectDefinition, frame *flowFrame) (holds, known bool) {
 	name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, strings.TrimSpace(item.Field))
 	if !ok || name == "" || item.Formula != "" {
+		return false, false
+	}
+	if storage.StatusFlagNamed(name) {
+		// Before the save of a case or a task the flag is that of the stored record.
+		record = e.flowStatusFlagsAt(record, frame != nil && frame.beforeSave)
+	}
+	if storage.StatusFlagUnknown(record, name) {
 		return false, false
 	}
 	operation := strings.ToLower(strings.TrimSpace(item.Operation))
@@ -53,6 +75,9 @@ func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record
 	target, ok := e.flowQueriedFieldValue(record, definition, name)
 	if !ok {
 		return false, false
+	}
+	if held, found := flowFilterTargetValue(record, definition, name); found && held.Kind != "" && held.Kind != storage.ValueNull {
+		target = held // Also under the short name of a field of a package.
 	}
 	blank := target.Kind == "" || target.Kind == storage.ValueNull || flowFilterText(target) == ""
 	value := storage.StringValue(strings.TrimSpace(item.Value))
@@ -85,6 +110,8 @@ func (e *Engine) flowRecordFilterHolds(item storage.WorkflowCriteriaItem, record
 		return false, false
 	}
 	switch {
+	case empty && (symbol == "" || symbol[0] == '<') || symbol == "" && operation != "contains" && definition.Fields[name].Type == storage.FieldMultiPicklist:
+		return false, true
 	case empty:
 		return blank == (symbol == "="), true
 	case blank:
@@ -141,9 +168,18 @@ func (e *Engine) flowQueriedFieldValue(record storage.Record, definition storage
 	field := definition.Fields[name]
 	stored, found := flowStoredFieldValue(record, definition, name)
 	if strings.TrimSpace(field.Formula) != "" {
+		if !e.flowFormulaReadable(field, record, definition) {
+			return storage.Value{}, false
+		}
 		if result, null, ok := EvaluateRecordFormulaValueInOrgWithOptions(field.Formula, field, e.Org, definition, record, e.flowFormulaEvaluationOptions()); ok {
 			if null {
 				return storage.NullValue(), true
+			}
+			if strings.EqualFold(field.DisplayType, "PERCENT") {
+				// The formula reader has 0.05 for 5 percent, and a flow reads 5
+				// (flow-filter-operators/letters-ijk/run2 K_Pct_Eq_recPf, K_Pct_Eq_recPg
+				// and K_write).
+				return flowPercentValue(result)
 			}
 			return result, true
 		}
@@ -173,6 +209,83 @@ func (e *Engine) flowQueriedFieldValue(record storage.Record, definition storage
 		}
 	}
 	return storage.NullValue(), true
+}
+
+// flowPercentValue is the result of a Percent formula as a flow reads it.
+func flowPercentValue(result storage.Value) (storage.Value, bool) {
+	number, ok := flowTypeMatrixNumber(result)
+	if !ok {
+		return storage.Value{}, false
+	}
+	text := new(big.Rat).Mul(number, big.NewRat(100, 1)).FloatString(6)
+	return storage.DecimalValue(strings.TrimSuffix(strings.TrimRight(text, "0"), ".")), true
+}
+
+// flowFormulaReadable reports that Glade calculates the whole formula of a field for a
+// record: every name in it is a function, a constant, a stored field of the record or of
+// a parent that the org holds, or a calculated field of which the same is true. It is
+// false for a global variable such as $Organization.Name, for a name that the object
+// does not have, and for a parent that is not in the org. The formula reader takes each
+// of these for empty, and the caller must not.
+func (e *Engine) flowFormulaReadable(field storage.Field, record storage.Record, definition storage.ObjectDefinition) bool {
+	if e.flowFormulaDepth > 10 {
+		return false
+	}
+	e.flowFormulaDepth++
+	defer func() { e.flowFormulaDepth-- }()
+	tokens := tokenizeFormula(html.UnescapeString(field.Formula))
+	for i, token := range tokens {
+		if token.typ != formulaTokenIdent {
+			continue
+		}
+		if i+1 < len(tokens) && tokens[i+1].typ == formulaTokenSymbol && tokens[i+1].text == "(" {
+			continue // A function: the formula reader fails for one that it does not know.
+		}
+		switch strings.ToLower(token.text) {
+		case "true", "false", "null":
+			continue
+		}
+		if !e.flowFormulaNameReadable(strings.Split(token.text, "."), record, definition) {
+			return false
+		}
+	}
+	return true
+}
+
+// flowFormulaNameReadable follows one name of a formula over its lookups to a field.
+func (e *Engine) flowFormulaNameReadable(path []string, record storage.Record, definition storage.ObjectDefinition) bool {
+	for len(path) > 1 {
+		lookup, found := relationshipLookupField(definition, e.Org.Namespace, path[0])
+		if !found {
+			return false
+		}
+		held, _ := flowStoredFieldValue(record, definition, lookup.APIName)
+		id := idFromStorageValue(held)
+		if id == "" {
+			return true // No parent: every field of it is empty.
+		}
+		next := false
+		for _, name := range lookup.ReferenceTo {
+			if _, parent, stored := storage.LookupRecordByID(e.Org.Objects[name].Records, id); stored {
+				record, definition, next = parent, e.Org.Objects[name].Definition, true
+				break
+			}
+		}
+		if !next {
+			return false
+		}
+		path = path[1:]
+	}
+	name, ok := storage.ResolveFieldName(definition, e.Org.Namespace, path[0])
+	if !ok || name == "" {
+		_, system := flowSystemValue(record, path)
+		return system
+	}
+	if field := definition.Fields[name]; isCalculatedOrSummaryField(field) || strings.TrimSpace(field.Formula) != "" {
+		_, known := e.flowQueriedFieldValue(record, definition, name)
+		return known
+	}
+	return true
 }
 
 // flowRecordWithWritten is the record that the interview holds, with the fields that an

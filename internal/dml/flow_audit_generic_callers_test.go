@@ -82,7 +82,7 @@ func TestFlowAuditSystemTimestampGenericFrameCallers(t *testing.T) {
 		}},
 		{name: "delete_records_criteria", reads: true, run: func(t *testing.T, f flowAuditGenericFixture, reference string) storage.Value {
 			candidate := storage.Record{Object: "Account", ID: "001000000000001", Fields: map[string]storage.Value{"Observed__c": storage.DateTimeValue(flowAuditGenericStamp)}}
-			matches, ok := f.engine.evaluateFlowRecordDeleteCriteria(storage.FlowRecordDelete{Name: "Del", ObjectName: "Account", Criteria: []storage.WorkflowCriteriaItem{{Field: "Observed__c", Operation: "equals", SourceField: reference}}}, candidate, f.account, f.definition, f.source, f.frame)
+			matches, ok := f.engine.evaluateFlowRecordDeleteCriteria(storage.FlowRecordDelete{Name: "Del", ObjectName: "Account", Criteria: []storage.WorkflowCriteriaItem{{Field: "Observed__c", Operation: "equals", Certain: true, SourceField: reference}}}, candidate, f.account, f.definition, f.source, f.frame)
 			return storage.StringValue(fmt.Sprintf("matches=%t supported=%t", matches, ok))
 		}},
 		{name: "create_records_input", run: func(t *testing.T, f flowAuditGenericFixture, reference string) storage.Value {
@@ -107,7 +107,7 @@ func TestFlowAuditSystemTimestampGenericFrameCallers(t *testing.T) {
 		}},
 		{name: "scalar_decision_right_operand", run: func(t *testing.T, f flowAuditGenericFixture, reference string) storage.Value {
 			f.frame.variables[flowFrameKey("declared")] = storage.FlowVariable{Name: "declared", DataType: "DateTime"}
-			matches, supported, handled := f.engine.flowVariableOperandCriterion(storage.WorkflowCriteriaItem{Field: "declared", Operation: "equals", SourceField: reference}, f.frame)
+			matches, supported, handled := f.engine.flowVariableOperandCriterion(storage.WorkflowCriteriaItem{Field: "declared", Operation: "equals", Certain: true, SourceField: reference}, f.frame)
 			return storage.StringValue(fmt.Sprintf("matches=%t supported=%t handled=%t", matches, supported, handled))
 		}},
 		{name: "invocable_formula", invocable: true, run: func(t *testing.T, f flowAuditGenericFixture, reference string) storage.Value {

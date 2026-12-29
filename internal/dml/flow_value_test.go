@@ -131,9 +131,11 @@ func TestFlowDefaultEndsWithAnyValueAndTravelsInACopy(t *testing.T) {
 	}
 }
 
-// A filter never compares with an empty text in place of a value that Glade cannot
-// read: bound or not, it fails.
-func TestFlowFilterNeverTakesAnUnreadValueForEmpty(t *testing.T) {
+// A filter never finds a record through a value that Glade cannot read. Release 0.5.4
+// took such a value for empty, and its comparison answers for it: an element that finds
+// a record that way fails with an error that names the value, and one that finds no
+// record goes on, as it did. The comparison of this release never gets such a value.
+func TestFlowFilterNeverFindsARecordThroughAnUnreadValue(t *testing.T) {
 	f := newFlowValueFixture()
 	for _, item := range []storage.WorkflowCriteriaItem{
 		{Field: "Name", Operation: "notEqual", UnreadReference: "$Label.Here"},
@@ -143,10 +145,39 @@ func TestFlowFilterNeverTakesAnUnreadValueForEmpty(t *testing.T) {
 		if value, ok := f.engine.flowFilterValue(item, f.record, f.definition, f.frame); ok {
 			t.Errorf("%+v compares with %#v", item, value)
 		}
-		for _, use := range []flowUse{{"F", "Get Records", "Do", "Account"}, {"F", "Update Records", "Do", "Account"}, {"F", "Delete Records", "Do", "Account"}, {flow: "F", kind: "Update Records", name: "Do"}} {
-			_, err := f.engine.flowBindFilters(use, []storage.WorkflowCriteriaItem{item}, f.record, f.definition, f.frame)
-			if err == nil || !strings.Contains(err.Error(), "the "+use.kind+" element Do of flow F filters by $Label.Here") || !strings.Contains(err.Error(), "which Glade cannot read") {
-				t.Errorf("%s %+v: %v", use.kind, item, err)
+		for _, use := range []flowUse{{flow: "F", kind: "Get Records", name: "Do", object: "Account"}, {flow: "F", kind: "Update Records", name: "Do", object: "Account"}, {flow: "F", kind: "Delete Records", name: "Do", object: "Account"}, {flow: "F", kind: "Update Records", name: "Do"}} {
+			bound, err := f.engine.flowBindFilters(use, "", []storage.WorkflowCriteriaItem{item}, f.record, f.definition, f.frame)
+			if err != nil || bound[0].Bound() != nil || bound[0].Guard().Route != flowRoute054|flowRouteValue {
+				t.Fatalf("%s %+v: bound %+v, %v", use.kind, item, bound, err)
+			}
+			matches, supported, kind := false, false, use.kind
+			switch {
+			case use.object == "":
+				// An update of $Record wrote without a condition in 0.5.4.
+				step := storage.FlowStep{Kind: "fieldUpdate", RecordUpdate: storage.FlowRecordUpdate{Name: "Do", Criteria: bound}}
+				if applies, err := f.engine.flowRecordUpdateApplies("F", step, f.record, f.definition, f.frame); err != nil || !applies {
+					t.Errorf("update of $Record with %+v: applies %t, %v", item, applies, err)
+				}
+				continue
+			case use.kind == "Get Records":
+				// The record that is found through the value fails the element, and so
+				// the element finds nothing.
+				records, _, err := f.engine.flowRecordLookupRecords(storage.FlowRecordLookup{Name: "Do", ObjectName: "Account", Criteria: bound}, f.record, f.definition, f.frame)
+				if len(records) != 0 || err != nil {
+					t.Errorf("Get Records %+v with no record in the org: %v, %v", item, records, err)
+				}
+				matches, supported = f.engine.evaluateFlowLookupCriteria(bound[0], f.record, f.definition, f.record, f.definition, f.frame)
+			case use.kind == "Update Records":
+				matches, supported = f.engine.evaluateFlowRecordUpdateCriteria(storage.FlowRecordUpdate{Name: "Do", ObjectName: "Account", Criteria: bound}, f.record, f.definition, f.record, f.definition, f.frame)
+			default:
+				matches, supported = f.engine.evaluateFlowRecordDeleteCriteria(storage.FlowRecordDelete{Name: "Do", ObjectName: "Account", Criteria: bound}, f.record, f.definition, f.definition, f.record, f.frame)
+			}
+			if matches || supported {
+				t.Errorf("%s compares %+v: matches=%t supported=%t", use.kind, item, matches, supported)
+			}
+			err = f.engine.flowFilterFailure(kind, "Do", f.definition, nil)
+			if item.SourceField != "unset" && (err == nil || !strings.Contains(err.Error(), "the "+kind+" element Do of flow F filters by $Label.Here") || !strings.Contains(err.Error(), "which Glade cannot read")) {
+				t.Errorf("%s %+v: %v", kind, item, err)
 			}
 		}
 		for place, match := range map[string]func() (bool, bool){
@@ -166,8 +197,17 @@ func TestFlowFilterNeverTakesAnUnreadValueForEmpty(t *testing.T) {
 			}
 		}
 	}
-	bound, err := f.engine.flowBindFilters(flowUse{"F", "Get Records", "Do", "Account"}, []storage.WorkflowCriteriaItem{{Field: "Name", Operation: "equals", SourceField: "Name"}, {Field: "Name", Operation: "equals", SourceField: "copy"}, {Field: "Name", Operation: "equals", Value: "x"}}, f.record, f.definition, f.frame)
-	if err != nil || bound[0].Bound() == nil || bound[0].Bound().String != "Acme" || bound[1].Bound() == nil || bound[1].Bound().Kind != storage.ValueNull || bound[1].Bound().String != "" || bound[2].Bound() != nil {
+	// A record that the filter does not find through the value is no failure: Equal To
+	// an unread value found no record in 0.5.4, and the element went on.
+	equal := storage.WorkflowCriteriaItem{Field: "Name", Operation: "equals", UnreadReference: "$Label.Here"}
+	if matches, supported := f.engine.evaluateFlowRecordDeleteCriteria(storage.FlowRecordDelete{Name: "Do", ObjectName: "Account", Criteria: []storage.WorkflowCriteriaItem{equal}}, f.record, f.definition, f.definition, f.record, f.frame); matches || !supported {
+		t.Errorf("Delete Records, Name equals an unread value, a record with a name: matches=%t supported=%t", matches, supported)
+	}
+	// A combination with a row is bound to the value that is read, one without stays as
+	// the flow has it.
+	f.definition.Fields["Site__c"] = storage.Field{APIName: "Site__c", Type: storage.FieldString}
+	bound, err := f.engine.flowBindFilters(flowUse{flow: "F", kind: "Get Records", name: "Do", object: "Account"}, "", []storage.WorkflowCriteriaItem{{Field: "Site__c", Operation: "notEqual", Certain: true, SourceField: "Name"}, {Field: "Site__c", Operation: "LessThan", Certain: true, SourceField: "copy"}, {Field: "Name", Operation: "Contains", Value: "x"}}, f.record, f.definition, f.frame)
+	if err != nil || bound[0].Bound() == nil || bound[0].Bound().String != "Acme" || bound[0].Guard().Route != flowRouteProven || bound[1].Bound() != nil || bound[1].Guard().Route != flowRoute054 || bound[2].Bound() != nil || bound[2].Guard().Route != flowRoute054 {
 		t.Fatalf("bound %+v %v", bound, err)
 	}
 }
@@ -176,7 +216,7 @@ func TestFlowFilterNeverTakesAnUnreadValueForEmpty(t *testing.T) {
 // reader of the engine that is called there directly would take a value that Glade
 // cannot read for an empty one.
 func TestFlowFiltersReadOnlyThroughTheOneReader(t *testing.T) {
-	compare := map[string]bool{"evaluateFlowRecordUpdateCriterion": true, "evaluateFlowRecordUpdateCriteria": true, "evaluateFlowRecordDeleteCriteria": true, "evaluateFlowLookupCriteriaCached": true, "evaluateFlowLookupCriteria": true, "flowRecordFilterHolds": true, "flowRecordUpdateApplies": true, "flowFilterMatchesID": true, "flowFilterMatchesTime": true, "flowFilterMatchesNumber": true, "flowRecordUpdateTargetIDs": true}
+	compare := map[string]bool{"evaluateFlowRecordUpdateCriterion": true, "evaluateFlowRecordUpdateCriteria": true, "evaluateFlowRecordDeleteCriteria": true, "evaluateFlowLookupCriteriaCached": true, "flowProvenUpdateCriterion": true, "flowProvenDeleteCriterion": true, "flowProvenLookupCriterion": true, "flowRecordUpdateCriterion": true, "flowLookupCriterion": true, "evaluateFlowLookupCriteria": true, "flowRecordFilterHolds": true, "flowRecordUpdateApplies": true, "flowFilterMatchesID": true, "flowFilterMatchesTime": true, "flowFilterMatchesNumber": true, "flowRecordUpdateTargetIDs": true}
 	readers := map[string]bool{"flowRecordUpdateSourceValue": true, "flowRecordUpdateAuditSourceValue": true, "flowRecordSourceValue": true, "flowFrameReferenceValue": true, "flowFrameReferenceValueWithTemplates": true, "flowFrameReferenceValueAudit": true, "flowLookupParentReferenceValue": true, "flowRefsRelationshipValue": true, "sourceRecordResolvedFieldValue": true, "flowLookupSourceValue": true, "flowReadReference": true, "flowReadResource": true, "flowReadSource": true}
 	entries, err := os.ReadDir(".")
 	if err != nil {

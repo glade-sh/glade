@@ -158,7 +158,7 @@ func mapPutPathParent(value Value, hint staticAliasChildHint) (Value, bool) {
 	case staticAliasChildHintObjectMapField:
 		return value, value.Kind == ValueObject && value.Ref == hint.ParentRef
 	case staticAliasChildHintMapValueMapField:
-		if value.Kind != ValueMap || value.Runtime != "" || len(value.Fields) != 0 {
+		if value.Kind != ValueMap || readsPlatformSource(value) || len(value.Fields) != 0 {
 			return Value{}, false
 		}
 		parent, found := value.Coll.GetMap()[hint.Key]
@@ -205,7 +205,7 @@ func (vm *VM) replaceStaticAliasUsingMapPutPath(value Value, location staticFiel
 		hint.Kind = staticAliasChildHintObjectMapField
 		parent = value
 	case ValueMap:
-		if value.Runtime != "" || len(value.Fields) != 0 {
+		if readsPlatformSource(value) || len(value.Fields) != 0 {
 			return value, false
 		}
 		hint.Kind = staticAliasChildHintMapValueMapField

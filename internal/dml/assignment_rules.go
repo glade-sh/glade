@@ -90,6 +90,7 @@ func (e *Engine) assignmentEntryMatches(entry storage.AssignmentRuleEntry, recor
 	if len(entry.Criteria) == 0 {
 		return true, true
 	}
+	record = storage.WithStatusFlags(e.Org, record)
 	matches := make([]bool, len(entry.Criteria))
 	for i, item := range entry.Criteria {
 		// The criteria rows are Lead rows; other objects keep the shared evaluator.

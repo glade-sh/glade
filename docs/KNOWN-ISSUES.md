@@ -436,25 +436,83 @@ A Bulk request, or a request with `allOrNone` false, that saves several opportun
 
 Glade cannot read some values in a flow: `$Label`, `$Organization`, `$Profile`, `$Setup`,
 `$Api` and the other global variables, `$Flow.InterviewGuid`, a field of the running user
-that the project does not have, and an object that an Apex action returns in a class of
-its own. A flow that uses one of them fails with an error that names the flow, the
+that the project does not have, an object that an Apex action returns in a class of
+its own, and a formula field whose formula uses one of these or a function that Glade
+does not know. A flow that uses one of them fails with an error that names the flow, the
 element and the value, and the element changes nothing:
 
-- in a filter of Get Records, Update Records or Delete Records
 - as the value that Update Records writes, or that replaces a value of `$Record`
 - as the input of a subflow, also when the subflow does not use it in such a place
 - as the default of a variable, or copied from one variable to another, that is used there
+- in a filter of Get Records, Update Records or Delete Records, when the filter finds a
+  record only because the value counts as empty
 
-Apex that saves the record cannot catch this error with `try` and `catch`.
+Apex that saves the record cannot catch this error with `try` and `catch`. An element
+with a fault path takes that path.
 
 Up to 0.5.4 the value counted as empty. A filter with Not Equal To or Contains then
 found every record that has a value, and an update emptied the field. Put the value
 into a custom field of the record that starts the flow, and use that field.
 
-Some uses do not fail. Update Records and Delete Records with Equals find nothing,
-except on a checkbox. Create Records, decisions, texts and the inputs of an Apex action
-get an empty value. An empty field of `$Record` stays empty when a flow assigns such a
-value to it, and a later filter that uses the field takes it for empty.
+Some uses do not fail. A filter that finds no record through the empty value goes on:
+Equal To such a value finds no record with a value. Where it would find one, as a
+checkbox that is not checked, the element fails. Create Records, decisions, texts and the inputs of
+an Apex action get an empty value. An empty field of `$Record` stays empty when a flow
+assigns such a value to it, and a later filter that uses the field takes it for empty.
+
+Glade compares the filters of Get, Update and Delete Records, and the condition of an
+update of `$Record`, as Salesforce does only for the combinations of field type, operator
+and value that were measured in an org. The file
+`internal/dml/flow_filter_proven_rows.go` lists them. Every other combination compares as
+in 0.5.4, which differs from Salesforce in these ways:
+
+- Contains with a text tells upper from lower case. So do Starts With and Ends With
+  with a fixed text in Get Records. In Delete Records these two fail the element.
+- Starts With, Ends With, greater and less with a variable fail the element where
+  the combination is not listed, for example for a picklist with a value.
+- Equal To a fixed empty text does not find the empty fields.
+- Get Records with Is Null set to a Boolean variable that holds false finds the records
+  whose field is empty. So does Update Records, except for a text field.
+- `Case.IsClosed`, `Task.IsClosed` and `IsClosed` and `IsWon` of an opportunity are stored
+  only when Apex saves the record. The conditions of Flows and of workflow, assignment
+  and duplicate rules, and the records that Get Records reads, take them from the status
+  or stage as it is now. In a Flow before the save of a case or a task, `IsClosed` is
+  still that of the stored record, and false for a new one. A query, most formulas, a
+  roll-up filter and the flag of a parent read the stored value, which can be
+  old after a save through the API, an import, a Flow or a workflow rule.
+- For a status or stage that Glade knows nothing about, those conditions compare the
+  stored value as in 0.5.4. The stages of an opportunity and the task statuses that
+  Glade knows are the ones stored in the org; the project's value sets for them are not
+  read. A custom case status needs the project's `CaseStatus` value set.
+- A date field compared with a fixed date and time, or the reverse, compares the two
+  texts. Against a value that is read, the comparison is not listed.
+- A line of the list answers only for the Flow API versions that its measurements have.
+  Every line is measured at 50.0, 62.0 and 68.0. A time field against a value that is
+  read is not listed from 68.0 on.
+- A checkbox of `$Record` that Salesforce calculates and Glade never sets, and a number
+  formula of `$Record` that treats blank fields as blanks, compare as in 0.5.4
+  when they are the value of a filter. With such a formula the element fails where
+  0.5.4 found a record only by taking the value for empty.
+- The list holds only for a value whose origin in the flow is certain: a fixed value,
+  the date, the time and the fault message of the flow, a field of the running user, a
+  field of `$Record` or of the one record that Get Records found, and a simple variable
+  that the flow fills only with fixed values or with stored fields of these records,
+  or that its caller gives. A formula resource, a field of a record variable, of a loop
+  or of a parent, the output of an action, a field that an Assignment of the flow
+  fills, a text with a merge field, and a variable that an Assignment fills from one of
+  these or from a formula field compare as in 0.5.4. There a decimal number in a filter
+  of Delete Records counts as an empty text.
+- A name that a field of `$Record` shares with a variable, a formula or an element of
+  the flow reads what the flow holds under that name, as in 0.5.4.
+- A filter on a field of a parent, such as `Parent__r.Name`, compares the field of that
+  name on the record itself. Salesforce refuses such a flow or fails the element.
+- In an update of `$Record` with "and", a condition that is not listed counts as met,
+  and the listed conditions decide. With "or" or a numbered logic the element writes
+  nothing unless every condition is listed.
+- When Get or Update Records combine their filters with "or" or by numbers and one of
+  them is not listed, all of them compare as in 0.5.4.
+- Update Records on a parent of `$Record`, such as `$Record.Account`, compares all its
+  filters as in 0.5.4.
 
 In a flow after a save that has no Update Records element on `$Record` with a filter,
 Glade stores the record once at the end of the flow. So an Assignment to `$Record` is
@@ -466,8 +524,11 @@ runs, as in Salesforce.
 The Collection Filter element is not supported: its result stays empty, so a step that
 uses the result does nothing. `glade check` warns about it.
 
-Get Records with Is Null set to a Boolean variable that holds false finds the records
-whose field is empty.
+Glade does not calculate a formula field, or a roll-up summary field without a stored
+value, for a filter of Get, Update and Delete Records: the field counts as empty there,
+as in 0.5.4. A filter that finds a record only through the empty field, as Not Equal To
+a value, fails the element with an error that names the field. Any other filter goes
+on. Filter by a field that the formula uses.
 
 A formula as the input of a subflow is passed as an empty text when Glade has no answer
 for it, for example with a date that is empty, a division by zero or `$Organization`.
@@ -478,10 +539,10 @@ empty. A number that an action or a loop did not give is written as 0, not as em
 Delete Records compares a number that is written into its filter with 15 to 16 exact
 digits. Two whole numbers above 9,007,199,254,740,992 can count as equal.
 
-An update of `$Record` ignores a condition in a form that Glade does not know, for
-example with a formula resource as its value, and writes the record. The same holds for
-a filter on a roll-up summary field without a value, or on another field that Salesforce
-computes and Glade does not.
+An update of `$Record` counts a condition in a form that Glade does not know as met,
+for example one with a formula resource as its value or on a formula field. With "and"
+the other conditions decide whether the record is written. With "or" or a numbered
+logic the element writes nothing.
 
 The queries of a flow that Apex starts, with `Flow.Interview` or an action, do
 not count toward the SOQL limit. Salesforce counts them and fails the interview

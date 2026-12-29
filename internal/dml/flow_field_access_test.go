@@ -24,7 +24,7 @@ func TestFlowFieldAccess(t *testing.T) {
 		"recordBatchUpdateFields update.Fields":   1,
 		"flowPathValue output.record.Fields":      1,
 		"applyFlowFieldUpdate record.Fields":      3, "applyFlowRecordLookupStep records[index].Fields": 3,
-		"evaluateFlowRecordDeleteCriteria source.Fields": 1, "applyFlowTransformStep record.Fields": 1,
+		"flowFilter054Delete source.Fields": 1, "applyFlowTransformStep record.Fields": 1,
 		"flowSObjectVariableFieldValue record.Fields": 1, "flowRecordUpdateInputIsNull record.Fields": 1,
 		"flowTypedUserID output.definition.Fields": 1, "flowInterviewRecordOutput result.Fields": 3,
 		"flowRecordUpdateRecord out.Fields": 1, "executeFlowRecordUpdate record.Fields": 1, "executeFlowRecordUpdate out.Fields": 2,

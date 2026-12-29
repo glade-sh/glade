@@ -188,6 +188,20 @@ func TestFlowUpdateOfTheRecordHonorsItsFilter(t *testing.T) {
 			if e.holds && flow != "beforeCreate_created" && flow != "beforeBoth_created" { // It has no date yet.
 				want[flow] = "OBS hit next"
 			}
+			// No row on the list proves these conditions: less than a number, Is Null with
+			// a variable, a date against a date and time, the dates and the owner of the
+			// record, a calculated field. Each counts as met, as in 0.5.4, which always
+			// wrote the record.
+			switch name {
+			case "lessNot", "atMostNot", "belowFieldNot", "decimalNot", "nullVarNot", "filledVarNot", "unsetVarNot", "unsetBlankNot",
+				"formulaNot", "formulaNumNot", "checkedNot", "created", "createdNot", "dayAtNot", "timeOnDayNot", "ownerNot":
+				want[flow] = "OBS hit next"
+			// The origin of these values is not certain: a field of $Record whose name a
+			// variable of the flow has, a field that an Assignment of the flow fills, and
+			// a variable that an Assignment fills from a formula field.
+			case "named", "namedNot", "nowNot", "assignedNot":
+				want[flow] = "OBS hit next"
+			}
 		}
 	}
 	writeFile(t, filepath.Join(src, "classes/FilterTest.cls"), `@IsTest private class FilterTest {

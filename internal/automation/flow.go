@@ -79,6 +79,9 @@ type flowFilterXML struct {
 	Field    string       `xml:"field"`
 	Operator string       `xml:"operator"`
 	Value    flowValueXML `xml:"value"`
+	// certain marks a value whose origin in the flow is certain
+	// (flowMarkFilterOrigins).
+	certain bool
 }
 
 type flowFormulaXML struct {
@@ -516,6 +519,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 	if err := xml.Unmarshal(data, &raw); err != nil {
 		return Flow{}, nil, err
 	}
+	flowMarkFilterOrigins(&raw, data, definitions...)
 	name := flowFileName(path)
 	objectName := strings.TrimSpace(raw.Start.Object)
 	// r6flow_expiry: Salesforce rejects the element during metadata compilation
@@ -2005,6 +2009,7 @@ func modeledFlowRecordLookup(lookup flowRecordLookupXML, variables map[string]fl
 		SortField:                        strings.TrimSpace(lookup.SortField),
 		SortOrder:                        strings.TrimSpace(lookup.SortOrder),
 		CriteriaLogic:                    filterLogic,
+		CriteriaNumbered:                 flowLogicNumbered(lookup.FilterLogic),
 		GetFirstRecordOnly:               lookup.GetFirstRecordOnly,
 		StoreOutputAutomatically:         lookup.StoreOutputAutomatically,
 		AssignNullValuesIfNoRecordsFound: lookup.AssignNullValuesIfNoRecordsFound,
@@ -3841,6 +3846,12 @@ func flowRecordUpdateConstantValues(update flowRecordUpdateXML, variables map[st
 		update.Fields[i].Value = item.Value
 	}
 	return update
+}
+
+// flowLogicNumbered reports a filter logic that the flow gives by numbers.
+func flowLogicNumbered(logic string) bool {
+	logic = strings.TrimSpace(logic)
+	return logic != "" && !strings.EqualFold(logic, "and") && !strings.EqualFold(logic, "or")
 }
 
 // flowLookupFilterLogic retains and/or and accepts the native numbered
