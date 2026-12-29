@@ -879,7 +879,9 @@ func (e *Engine) selectFlowBranch(rule storage.FlowRule, record storage.Record, 
 				}
 			}
 		}
+		e.flowBranchBeforeSave = strings.EqualFold(strings.TrimSpace(rule.TriggerType), "RecordBeforeSave")
 		matches, ok := e.evaluateFlowBranchWithProfileAfterCreate(branch, record, definition, flowRuleHasSaveDecisions(rule), profileAfterCreate, strings.EqualFold(strings.TrimSpace(rule.RecordTriggerType), "Create"), rule.APIVersion)
+		e.flowBranchBeforeSave = false
 		if !ok {
 			for _, item := range branch.Criteria {
 				reference := strings.TrimSpace(item.Field)
@@ -1013,6 +1015,7 @@ func (e *Engine) newFlowStepFrame(flowName string, record *storage.Record, defin
 			frame.saveLabel = processFlowLabel(rule)
 			frame.stepTargets = rule.StepTargets
 			frame.templateAPIFormulas = rule.TemplateAPIFormulas
+			frame.beforeSave = strings.EqualFold(strings.TrimSpace(rule.TriggerType), "RecordBeforeSave")
 			if !e.InvocableFlow && rule.Active && strings.EqualFold(rule.TriggerType, "RecordAfterSave") && strings.EqualFold(rule.RecordTriggerType, "Update") {
 				frame.declareLoopLookupCollections(rule.RecordLookups)
 			}
@@ -1092,6 +1095,7 @@ type flowFrame struct {
 	saveDecisions        bool
 	priorDecisions       bool
 	beforeSaveDecisions  bool
+	beforeSave           bool // The flow runs before the save of its record.
 	scalarBeforeSave     bool
 	afterSaveWriteBack   bool
 	createDecision       bool
@@ -2893,6 +2897,7 @@ func (e *Engine) evaluateFlowRecordUpdateCriteria(update storage.FlowRecordUpdat
 	// tainted is a criterion of 0.5.4 that holds only through a value that the engine
 	// does not have. A record that is found through it fails the element.
 	var tainted *storage.WorkflowCriteriaItem
+	candidate = e.flowStatusFlagsFor(update.Criteria, candidate)
 	if update.CriteriaLogic != "" {
 		matches := make([]bool, len(update.Criteria))
 		var sure []bool
@@ -3172,7 +3177,10 @@ func (e *Engine) evaluateFlowFrameBranch(branch storage.FlowBranch, source stora
 	if len(branch.Criteria) == 0 {
 		return true, true
 	}
-	source = storage.WithStatusFlags(e.Org, e.flowRecordWithCriteriaFormulas(source, definition, branch.Criteria))
+	source = e.flowRecordWithCriteriaFormulas(source, definition, branch.Criteria)
+	if flowNamesStatusFlag(branch.Criteria, branch.Formula) {
+		source = e.flowStatusFlagsAt(source, frame != nil && frame.beforeSave)
+	}
 	for _, item := range branch.Criteria {
 		if item.Formula != "" && frame != nil && frame.beforeSaveDecisions && strings.EqualFold(item.Operation, "GreaterThan") {
 			field, found := storage.ResolveFieldName(definition, e.Org.Namespace, item.Field)
@@ -4409,7 +4417,7 @@ func (e *Engine) evaluateFlowRecordDeleteCriteria(del storage.FlowRecordDelete, 
 	// tainted is a criterion of 0.5.4 that holds only through a value that the engine
 	// does not have. A record that all criteria find fails the element for it.
 	var tainted *storage.WorkflowCriteriaItem
-	candidate = storage.WithStatusFlags(e.Org, candidate)
+	candidate = e.flowStatusFlagsFor(del.Criteria, candidate)
 	for i := range del.Criteria {
 		item := &del.Criteria[i]
 		if item.Guard().Route == 0 {
@@ -5056,12 +5064,15 @@ candidates:
 		disjunction := strings.EqualFold(lookup.CriteriaLogic, "or") && len(lookup.Criteria) > 0
 		matches := !disjunction
 		var tainted *storage.WorkflowCriteriaItem
+		// The criteria read IsClosed and IsWon from the status. The copy carries a mark
+		// and is never the record that the element returns.
+		compared := e.flowStatusFlagsFor(lookup.Criteria, candidate)
 		for index := range lookup.Criteria {
 			item := &lookup.Criteria[index]
 			if item.Guard().Route == 0 {
 				item = e.flowFilterGuarded("Get", item, target.Definition, source, sourceDefinition, frame)
 			}
-			match, ok, taint := e.flowLookupCriterion(item, candidate, target.Definition, source, sourceDefinition, frame, &sourceCaches[index])
+			match, ok, taint := e.flowLookupCriterion(item, compared, target.Definition, source, sourceDefinition, frame, &sourceCaches[index])
 			if taint {
 				// 0.5.4 holds it only through a value that the engine does not have. With
 				// "and" the other criteria decide whether the record is found; with "or"
@@ -5441,11 +5452,68 @@ func (e *Engine) evaluateFlowRule(rule storage.FlowRule, record storage.Record, 
 	return matches, ok
 }
 
+// flowStatusFlagsFor returns the record as the criteria of an element have to read it:
+// a copy with IsClosed and IsWon taken from the status, if a criterion names one of
+// them, and the record itself otherwise.
+func (e *Engine) flowStatusFlagsFor(criteria []storage.WorkflowCriteriaItem, record storage.Record) storage.Record {
+	for i := range criteria {
+		if storage.StatusFlagNamed(criteria[i].Field) {
+			return storage.WithStatusFlags(e.Org, record)
+		}
+	}
+	return record
+}
+
+// flowNamesStatusFlag reports that a condition names IsClosed or IsWon, as its field,
+// in its value or in a formula. Only then is the record read with its status flags.
+func flowNamesStatusFlag(criteria []storage.WorkflowCriteriaItem, formula string) bool {
+	named := func(text string) bool {
+		text = strings.ToLower(text)
+		return strings.Contains(text, "isclosed") || strings.Contains(text, "iswon")
+	}
+	if named(formula) {
+		return true
+	}
+	for i := range criteria {
+		if item := &criteria[i]; named(item.Field) || named(item.SourceField) || named(item.UnreadReference) || named(item.Formula) {
+			return true
+		}
+	}
+	return false
+}
+
+// flowStatusFlagsAt returns the record of a flow as a start condition or a decision
+// has to read it. Before the save IsClosed of a case and of a task is still that of
+// the stored record, and false for a new one; an opportunity, and every record after
+// the save, has the flags of its status.
+//
+// NATIVE captures/flow-is-closed run1 and run2, flow 62.0.
+func (e *Engine) flowStatusFlagsAt(record storage.Record, beforeSave bool) storage.Record {
+	if !beforeSave {
+		return storage.WithStatusFlags(e.Org, record)
+	}
+	if record.ID == "" || e.Org == nil {
+		return storage.WithStatusFlagsBeforeSave(e.Org, record, nil)
+	}
+	if _, prior, held := storage.LookupRecordByID(e.PriorRecords, record.ID); held {
+		return storage.WithStatusFlagsBeforeSave(e.Org, record, &prior)
+	}
+	// Before the save the org still holds the record as it was.
+	if name, known := storage.ResolveObjectName(*e.Org, record.Object); known {
+		if _, stored, held := storage.LookupRecordByID(e.Org.Objects[name].Records, record.ID); held {
+			return storage.WithStatusFlagsBeforeSave(e.Org, record, &stored)
+		}
+	}
+	return storage.WithStatusFlagsBeforeSave(e.Org, record, nil)
+}
+
 func (e *Engine) evaluateFlowRuleMatch(rule storage.FlowRule, record storage.Record, definition storage.ObjectDefinition) (bool, bool) {
 	if !e.flowRefsLifecycleMatches(rule, record) {
 		return false, true
 	}
-	record = storage.WithStatusFlags(e.Org, record)
+	if flowNamesStatusFlag(rule.Criteria, rule.Formula) {
+		record = e.flowStatusFlagsAt(record, strings.EqualFold(strings.TrimSpace(rule.TriggerType), "RecordBeforeSave"))
+	}
 	if rule.DoesRequireRecordChangedToMeetCriteria {
 		if strings.EqualFold(rule.TriggerType, "RecordBeforeSave") && strings.EqualFold(rule.RecordTriggerType, "Update") {
 			if !flowCoreBeforeSaveChangedEntrySupported(rule) {
@@ -5565,7 +5633,9 @@ func (e *Engine) evaluateFlowBranchWithProfileAfterCreate(branch storage.FlowBra
 		namespace = e.Org.Namespace
 	}
 	prior := e.flowPriorRecord(record.ID)
-	record = storage.WithStatusFlags(e.Org, record)
+	if flowNamesStatusFlag(branch.Criteria, branch.Formula) {
+		record = e.flowStatusFlagsAt(record, e.flowBranchBeforeSave)
+	}
 	for _, item := range branch.Criteria {
 		if profileAfterCreate {
 			if matches, supported, handled := e.flowAfterCreateProfileRecordCriterion(item, record, definition, allowParent, flowVersion); handled {

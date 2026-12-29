@@ -458,8 +458,19 @@ func (e *Engine) flowBindFilters(use flowUse, logic string, items []storage.Work
 		}
 		literal := item.UnreadReference == "" && strings.TrimSpace(item.SourceField) == ""
 		var read flowRead
+		unknownFlag := false
 		if !literal {
-			read = e.flowReadReference(item.UnreadReference, item.SourceField, record, definition, frame, own)
+			from := record
+			// IsClosed or IsWon of the record of the flow as the value: from the status,
+			// as a decision reads it. With a status that Glade does not know the stored
+			// value is read and 0.5.4 compares.
+			if flag := strings.TrimSpace(item.SourceField); item.UnreadReference == "" && storage.StatusFlagNamed(flag) && !strings.Contains(flag, ".") {
+				flagged := e.flowStatusFlagsAt(record, frame != nil && frame.beforeSave)
+				if unknownFlag = storage.StatusFlagUnknown(flagged, "IsClosed") || storage.StatusFlagUnknown(flagged, "IsWon"); !unknownFlag {
+					from = flagged
+				}
+			}
+			read = e.flowReadReference(item.UnreadReference, item.SourceField, from, definition, frame, own)
 			if read.state == flowUnread && read.fails {
 				return nil, unreadError(use.kind, use.name, use.flow, "filters by", read.what())
 			}
@@ -469,6 +480,9 @@ func (e *Engine) flowBindFilters(use flowUse, logic string, items []storage.Work
 			reads = make([]flowRead, len(items))
 		}
 		guard := e.flowFilterGuard(element, use.flow, target, item, literal, read, definition, frame)
+		if unknownFlag {
+			guard.Route &^= flowRouteProven
+		}
 		listed = listed && guard.Route&flowRouteProven != 0
 		out[i].SetGuard(guard)
 		reads[i] = read

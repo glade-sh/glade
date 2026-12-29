@@ -234,6 +234,8 @@ type Engine struct {
 	flowRefusedField, flowRefusedValue string
 	// flowRefusedBy says which of the two it was: flowRouteValue or flowRouteCalculated.
 	flowRefusedBy uint8
+	// flowBranchBeforeSave is set while a decision of a flow before the save is read.
+	flowBranchBeforeSave bool
 
 	pendingCreatedAutomation  map[storage.ID]bool
 	activeCreatedAutomationID storage.ID

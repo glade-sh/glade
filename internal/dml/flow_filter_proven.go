@@ -2,6 +2,7 @@ package dml
 
 import (
 	"math/big"
+	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -28,6 +29,7 @@ type flowFilterProof struct {
 	operator string // EqualTo, NotEqualTo, GreaterThan, ..., IsNull.
 	value    string // literal, filled (a value that is read) or empty (a read value that is empty).
 	capture  string // The captured rows.
+	versions string // The API versions of the flows of these rows: 62.0, and 50.0 and 68.0 where measured.
 }
 
 const (
@@ -47,11 +49,44 @@ const (
 var flowFilterProvenSet = func() map[flowFilterProof]bool {
 	set := make(map[flowFilterProof]bool, len(flowFilterProven))
 	for _, proof := range flowFilterProven {
-		proof.capture = ""
+		proof.capture, proof.versions = "", ""
 		set[proof] = true
 	}
 	return set
 }()
+
+// flowFilterProvenLater holds the lines that have no rows of a flow of API version
+// 50.0: their rows were captured with flows of 62.0.
+var flowFilterProvenLater = func() map[flowFilterProof]bool {
+	set := make(map[flowFilterProof]bool)
+	for _, proof := range flowFilterProven {
+		old := strings.Contains(proof.versions, "50.0")
+		proof.capture, proof.versions = "", ""
+		if !old {
+			set[proof] = true
+		}
+	}
+	return set
+}()
+
+// flowFilterProvenFor reports that the rows of a line hold for the API version of the
+// flow. A line without rows of 50.0 does not answer for a flow older than 62.0. A time field
+// against a value that is read has another answer from 68.0 on
+// (flow-filter-operators/empty-matrix/run2-68). A flow without a version is taken as
+// 62.0.
+func flowFilterProvenFor(proof flowFilterProof, frame *flowFrame) bool {
+	if frame == nil || strings.TrimSpace(frame.apiVersion) == "" {
+		return true
+	}
+	version, err := strconv.ParseFloat(strings.TrimSpace(frame.apiVersion), 64)
+	if err != nil {
+		return false
+	}
+	if proof.field == "Time" && proof.value != "literal" && version >= 68 {
+		return false
+	}
+	return version >= 62 || !flowFilterProvenLater[proof]
+}
 
 var flowFilterOperators = map[string]string{
 	"": "EqualTo", "equals": "EqualTo", "notequal": "NotEqualTo", "greaterthan": "GreaterThan", "greaterthanorequalto": "GreaterThanOrEqualTo",
@@ -289,6 +324,23 @@ func (e *Engine) flowFilterValueCalculated(item storage.WorkflowCriteriaItem, so
 	return isCalculatedOrSummaryField(field) || strings.TrimSpace(field.Formula) != ""
 }
 
+// flowFilterValueDistrusted looks at a field of $Record that a filter names as its
+// value. distrusted: a checkbox of a standard object that Glade never sets. number: a
+// formula field that treats a blank as a blank.
+func (e *Engine) flowFilterValueDistrusted(item storage.WorkflowCriteriaItem, source storage.ObjectDefinition) (distrusted, number bool) {
+	reference := strings.TrimSpace(item.UnreadReference + item.SourceField)
+	if len(reference) > 8 && strings.EqualFold(reference[:8], "$Record.") {
+		reference = reference[8:]
+	}
+	name, ok := storage.ResolveFieldName(source, e.Org.Namespace, reference)
+	if !ok {
+		return false, false
+	}
+	field := source.Fields[name]
+	calculated := strings.TrimSpace(field.Formula) != "" && strings.EqualFold(strings.TrimSpace(field.FormulaTreatBlanksAs), "BlankAsBlank")
+	return checkboxAnswersAsBefore(source, name), calculated
+}
+
 // flowFilterVariableKind is the kind of value of the variable that a filter names, and
 // empty for another reference.
 func flowFilterVariableKind(item storage.WorkflowCriteriaItem, frame *flowFrame) storage.ValueKind {
@@ -339,6 +391,21 @@ func (e *Engine) flowFilterGuard(element, flow string, definition storage.Object
 	if !literal && (!item.Certain || e.flowFilterValueUnproven(item, source, frame)) {
 		return guard // The origin of the value is not certain.
 	}
+	if literal && strings.Contains(item.Value, "{!") {
+		return guard // A text with a merge field is no fixed value.
+	}
+	if !literal {
+		switch distrusted, number := e.flowFilterValueDistrusted(item, source); {
+		case distrusted:
+			return guard // A checkbox of $Record that Glade never sets.
+		case number && (blank || read.state == flowKnown && (read.value.Kind == storage.ValueInteger || read.value.Kind == storage.ValueDecimal)):
+			// A formula of $Record that keeps a blank blank: Glade calculates a number
+			// from an empty field where Salesforce gives none. 0.5.4 answers, and the
+			// element does not fail for it.
+			guard.Route &^= flowRouteValue
+			return guard
+		}
+	}
 	if checkboxAnswersAsBefore(definition, name) {
 		return guard // A checkbox that Salesforce calculates and Glade never sets.
 	}
@@ -367,7 +434,7 @@ func (e *Engine) flowFilterGuard(element, flow string, definition storage.Object
 	default:
 		return guard
 	}
-	if item.Related || proof.field == "" || proof.operator == "" || !flowFilterProvenSet[proof] {
+	if item.Related || proof.field == "" || proof.operator == "" || !flowFilterProvenSet[proof] || !flowFilterProvenFor(proof, frame) {
 		return guard
 	}
 	guard.Route |= flowRouteProven

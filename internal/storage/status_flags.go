@@ -114,6 +114,40 @@ func WithPriorStatusFlags(org *OrgState, record Record) Record {
 	return out
 }
 
+// StatusFlagNamed reports that a field name is one of the flags that follow a status.
+func StatusFlagNamed(field string) bool {
+	field = StripAnyNamespaceToken(strings.TrimSpace(field))
+	return strings.EqualFold(field, "IsClosed") || strings.EqualFold(field, "IsWon")
+}
+
+// WithStatusFlagsBeforeSave is WithStatusFlags for a flow that runs before the save of
+// a case or a task: the flag is still that of the stored record, and false for a new
+// one. An opportunity has the flags of the new stage, as in release 0.5.4.
+//
+// NATIVE the task rows of task_status_rollup_proof_test.go: a before trigger sees
+// the old flag.
+func WithStatusFlagsBeforeSave(org *OrgState, record Record, prior *Record) Record {
+	if org == nil || !strings.EqualFold(record.Object, "Case") && !strings.EqualFold(record.Object, "Task") {
+		return WithStatusFlags(org, record)
+	}
+	fields := maps.Clone(record.Fields)
+	if fields == nil {
+		fields = make(map[string]Value)
+	}
+	nulls := maps.Clone(record.ExplicitNulls)
+	delete(nulls, "IsClosed")
+	fields["IsClosed"] = BooleanValue(false)
+	if prior != nil {
+		before := WithStatusFlags(org, *prior)
+		fields["IsClosed"] = before.Fields["IsClosed"]
+		if StatusFlagUnknown(before, "IsClosed") {
+			fields["IsClosed"+statusFlagUnknownMark] = BooleanValue(true)
+		}
+	}
+	record.Fields, record.ExplicitNulls = fields, nulls
+	return record
+}
+
 func withStatusFlags(org *OrgState, record Record, comparing bool) Record {
 	if org == nil {
 		return record

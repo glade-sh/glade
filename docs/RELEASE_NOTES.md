@@ -147,7 +147,9 @@ Tests that can fail:
   which deleted none of them before. Delete Records with `Id` Not Equal To
   `$Record.Id` keeps the record that started the Flow. The
   combinations are listed in `internal/dml/flow_filter_proven_rows.go`, each with
-  the name of its measurement. Every other combination compares as in 0.5.4, and
+  the name of its measurement and the Flow API versions it was measured at; a flow
+  older than 62.0 uses a line only if the line was measured at 50.0. Every other
+  combination compares as in 0.5.4, and
   so does a value whose origin in the Flow is not certain, such as a formula or a
   field of a record variable; KNOWN-ISSUES.md says where that differs from
   Salesforce.

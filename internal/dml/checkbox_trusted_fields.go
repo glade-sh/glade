@@ -13,7 +13,7 @@ import (
 // taken from the status when they are compared (storage.WithStatusFlags).
 var checkboxSetByEngine = map[string][]string{
 	"*":                       {"IsDeleted"},
-	"Account":                 {"IsPersonAccount", "IsCustomerPortal"},
+	"Account":                 {"IsPersonAccount"},
 	"AccountContactRelation":  {"IsDirect"},
 	"Case":                    {"IsClosed"},
 	"ContentDocument":         {"IsArchived", "IsInternalOnly"},
@@ -29,7 +29,7 @@ var checkboxSetByEngine = map[string][]string{
 	"Product2":                {"IsArchived"},
 	"RecordType":              {"IsPersonType", "IsActive"},
 	"Task":                    {"IsClosed", "IsHighPriority", "IsArchived", "IsRecurrence"},
-	"User":                    {"IsPortalEnabled", "IsPortalSelfRegistered"},
+	"User":                    {"IsPortalSelfRegistered"},
 	"UserRole":                {"MayForecastManagerShare"},
 }
 

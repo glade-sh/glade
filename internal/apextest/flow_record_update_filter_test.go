@@ -197,7 +197,8 @@ func TestFlowUpdateOfTheRecordHonorsItsFilter(t *testing.T) {
 				"formulaNot", "formulaNumNot", "checkedNot", "created", "createdNot", "dayAtNot", "timeOnDayNot", "ownerNot":
 				want[flow] = "OBS hit next"
 			// The origin of these values is not certain: a field of $Record whose name a
-			// variable of the flow has, and a field that an Assignment of the flow fills.
+			// variable of the flow has, a field that an Assignment of the flow fills, and
+			// a variable that an Assignment fills from a formula field.
 			case "named", "namedNot", "nowNot", "assignedNot":
 				want[flow] = "OBS hit next"
 			}

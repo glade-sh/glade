@@ -53,7 +53,7 @@ func TestFlowFilterProvenListNamesItsRows(t *testing.T) {
 		default:
 			t.Errorf("%+v: no such element", proof)
 		}
-		proof.capture = ""
+		proof.capture, proof.versions = "", ""
 		if seen[proof] {
 			t.Errorf("%+v stands twice", proof)
 		}
@@ -367,6 +367,40 @@ func TestFlowListedFilterKeepsTwoDeclaredFieldsApart(t *testing.T) {
 		del.Criteria = bound
 		if matches, known := engine.evaluateFlowRecordDeleteCriteria(del, record, definition, definition, source, frame); matches || !known {
 			t.Errorf("%s equals $Record.Id with only %s filled: matches=%t known=%t, want no match", filtered, stored, matches, known)
+		}
+	}
+}
+
+// A line answers for the API versions of the flows of its rows.
+func TestFlowFilterProvenForTheVersionOfTheFlow(t *testing.T) {
+	var old, later flowFilterProof
+	for _, proof := range flowFilterProven {
+		key := proof
+		key.capture, key.versions = "", ""
+		if strings.Contains(proof.versions, "50.0") && old.element == "" && proof.field != "Time" {
+			old = key
+		}
+		if !strings.Contains(proof.versions, "50.0") && later.element == "" && proof.field != "Time" {
+			later = key
+		}
+	}
+	for _, c := range []struct {
+		proof   flowFilterProof
+		version string
+		want    bool
+	}{
+		{old, "50.0", true}, {old, "62.0", true}, {old, "68.0", true}, {old, "", true},
+		{later, "50.0", false}, {later, "61.0", false}, {later, "62.0", true}, {later, "68.0", true}, {later, "", true},
+		{flowFilterProof{element: "Get", field: "Time", operator: "EqualTo", value: "filled"}, "68.0", false},
+		{flowFilterProof{element: "Get", field: "Time", operator: "EqualTo", value: "filled"}, "67.0", true},
+	} {
+		if c.proof.element == "" {
+			continue // The list has no such line any more.
+		}
+		frame := newFlowFrame()
+		frame.apiVersion = c.version
+		if got := flowFilterProvenFor(c.proof, frame); got != c.want {
+			t.Errorf("%+v for a flow of %q: %t, want %t", c.proof, c.version, got, c.want)
 		}
 	}
 }

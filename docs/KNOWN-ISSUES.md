@@ -476,13 +476,23 @@ in 0.5.4, which differs from Salesforce in these ways:
 - `Case.IsClosed`, `Task.IsClosed` and `IsClosed` and `IsWon` of an opportunity are stored
   only when Apex saves the record. The conditions of Flows and of workflow, assignment
   and duplicate rules, and the records that Get Records reads, take them from the status
-  or stage as it is now. A query, and most formulas, read the stored value, which can be
+  or stage as it is now. In a Flow before the save of a case or a task, `IsClosed` is
+  still that of the stored record, and false for a new one. A query, most formulas, a
+  roll-up filter and the flag of a parent read the stored value, which can be
   old after a save through the API, an import, a Flow or a workflow rule.
 - For a status or stage that Glade knows nothing about, those conditions compare the
   stored value as in 0.5.4. The stages of an opportunity and the task statuses that
   Glade knows are the ones stored in the org; the project's value sets for them are not
   read. A custom case status needs the project's `CaseStatus` value set.
-- A date field compared with a date and time, or the reverse, compares the two texts.
+- A date field compared with a fixed date and time, or the reverse, compares the two
+  texts. Against a value that is read, the comparison is not listed.
+- A line of the list answers only for the Flow API versions that its measurements have:
+  every line for 62.0 and later, and a line also measured at 50.0 for older flows. A
+  time field against a value that is read is not listed from 68.0 on. An older flow
+  compares as in 0.5.4 where its line has no such measurement.
+- A checkbox of `$Record` that Salesforce calculates and Glade never sets, and a number
+  formula of `$Record` that treats blank fields as blanks, compare as in 0.5.4
+  when they are the value of a filter.
 - The list holds only for a value whose origin in the flow is certain: a fixed value,
   the date, the time and the fault message of the flow, a field of the running user, a
   field of `$Record` or of the one record that Get Records found, and a simple variable
