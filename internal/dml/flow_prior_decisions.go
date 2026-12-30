@@ -118,7 +118,7 @@ func (e *Engine) flowRecordPriorReferenceCriterion(item storage.WorkflowCriteria
 			right = priorValue
 		}
 	}
-	equal := storage.ValuesEqual(left, right)
+	equal := storage.SameContent(left, right)
 	if operation == "equals" {
 		return equal, true, true
 	}

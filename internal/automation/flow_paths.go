@@ -30,7 +30,7 @@ func populateFlowPaths(rule *storage.FlowRule, raw flowXML, formulas map[string]
 		}
 		steps, targets, pathDiagnostics := flowPathGraph(source.Connector.TargetReference, raw, formulas, variables)
 		diagnostics = append(diagnostics, pathDiagnostics...)
-		rule.Paths = append(rule.Paths, storage.FlowPath{
+		path := storage.FlowPath{
 			Name:         strings.TrimSpace(source.Name),
 			Kind:         kind,
 			Steps:        steps,
@@ -40,10 +40,12 @@ func populateFlowPaths(rule *storage.FlowRule, raw flowXML, formulas map[string]
 			TimeSource:   strings.TrimSpace(source.TimeSource),
 			RecordField:  strings.TrimSpace(source.RecordField),
 			MaxBatchSize: source.MaxBatchSize,
-		})
+		}
+		raw.notePath(path)
+		rule.Paths = append(rule.Paths, path)
 	}
 	for i, d := range diagnostics {
-		diagnostics[i] = flowUnsupported(rule.File, rule.Name, d.Message)
+		diagnostics[i] = flowNamed(rule.File, rule.Name, d)
 	}
 	return diagnostics
 }

@@ -51,7 +51,7 @@ func TestCriteriaSharingReloadWithUnsupportedRules(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	unsupported := strings.Replace(string(data), "<operation>equals</operation>", "<operation>notEqual</operation>", 1)
+	unsupported := strings.Replace(string(data), "<operation>equals</operation>", "<operation>includes</operation>", 1)
 	unsupported = strings.Replace(unsupported, "CasePhaseSubjectShare", "Unsupported", 1)
 	start := strings.Index(unsupported, "<sharingCriteriaRules>")
 	end := strings.Index(unsupported, "</sharingCriteriaRules>") + len("</sharingCriteriaRules>")

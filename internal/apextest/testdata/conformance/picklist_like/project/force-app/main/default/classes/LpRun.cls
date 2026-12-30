@@ -1,0 +1,42 @@
+public class LpRun {
+    static List<List<String>> asks = new List<List<String>>{ new List<String>{ 'LIKE Zo%', '{f} LIKE \'Zo%\'' }, new List<String>{ 'LIKE Al%', '{f} LIKE \'Al%\'' }, new List<String>{ 'LIKE %ta', '{f} LIKE \'%ta\'' }, new List<String>{ 'NOT LIKE Zo%', '(NOT {f} LIKE \'Zo%\')' }, new List<String>{ 'NOT LIKE Al%', '(NOT {f} LIKE \'Al%\')' }, new List<String>{ 'LIKE For%', '{f} LIKE \'For%\'' }, new List<String>{ 'LIKE Ol%', '{f} LIKE \'Ol%\'' }, new List<String>{ 'LIKE Fr%', '{f} LIKE \'Fr%\'' }, new List<String>{ 'LIKE Zoo', '{f} LIKE \'Zoo\'' }, new List<String>{ 'LIKE zoo', '{f} LIKE \'zoo\'' }, new List<String>{ 'LIKE Zo_', '{f} LIKE \'Zo_\'' }, new List<String>{ 'LIKE %', '{f} LIKE \'%\'' }, new List<String>{ 'LIKE empty', '{f} LIKE \'\'' }, new List<String>{ 'LIKE Zoo;Bee', '{f} LIKE \'Zoo;Bee\'' }, new List<String>{ 'LIKE Alpha;Beta', '{f} LIKE \'Alpha;Beta\'' }, new List<String>{ 'LIKE a list of Zo% and Be%', '{f} LIKE :two' }, new List<String>{ 'LIKE (two texts)', '{f} LIKE (\'Zo%\', \'Be%\')' }, new List<String>{ '= Alpha', '{f} = \'Alpha\'' }, new List<String>{ '= alpha', '{f} = \'alpha\'' }, new List<String>{ '= Zoo', '{f} = \'Zoo\'' }, new List<String>{ '!= Alpha', '{f} != \'Alpha\'' }, new List<String>{ '= Free', '{f} = \'Free\'' }, new List<String>{ '= Old', '{f} = \'Old\'' }, new List<String>{ 'IN Zoo', '{f} IN (\'Zoo\')' }, new List<String>{ 'IN Alpha', '{f} IN (\'Alpha\')' }, new List<String>{ '> B', '{f} > \'B\'' }, new List<String>{ '< B', '{f} < \'B\'' }, new List<String>{ '>= Beta', '{f} >= \'Beta\'' } };
+    static List<String> vals = new List<String>{ 'Gamma', 'Alpha', 'alphabet', 'Beta', 'Be%ta', 'Old', 'Free', null };
+    static List<LpRow__c> rows = new List<LpRow__c>();
+    static void store() {
+        List<LpPar__c> p = new List<LpPar__c>(); for (String v : vals) p.add(new LpPar__c(Name = v == null ? 'NULL' : v, Pck__c = v)); insert p;
+        for (Integer i = 0; i < vals.size(); i++) rows.add(new LpRow__c(Name = p[i].Name, Pck__c = vals[i], Parent__c = p[i].Id)); insert rows;
+    }
+    static String names(List<SObject> l) { List<String> n = new List<String>(); for (SObject s : l) n.add((String) s.get('Name')); return n.isEmpty() ? '-' : String.join(n, ', '); }
+    static String oops(Exception e) { return e.getTypeName() + ' ' + e.getMessage().replace('\n', ' '); }
+    static String ask(String obj, String wh) { List<String> two = new List<String>{ 'Zo%', 'Be%' }; try { return names(Database.query('SELECT Name FROM ' + obj + ' WHERE ' + wh + (wh.contains('ORDER BY') ? '' : ' ORDER BY CreatedDate, Id'))); } catch (Exception e) { return oops(e); } }
+    static String count(String obj, String wh) { Id me = UserInfo.getUserId(); try { return '' + Database.countQuery('SELECT COUNT() FROM ' + obj + (wh == null ? '' : ' WHERE ' + wh)); } catch (Exception e) { return oops(e); } }
+    static String all(String obj, String field) { List<String> o = new List<String>(); for (List<String> a : asks) o.add(a[0] + ': ' + ask(obj, a[1].replace('{f}', field))); return String.join(o, ' ; '); }
+    public static String user() {
+        List<String> o = new List<String>(); User u = [SELECT LanguageLocaleKey, LocaleSidKey, TimeZoneSidKey, UserType, toLabel(LanguageLocaleKey) la, toLabel(LocaleSidKey) lo, toLabel(TimeZoneSidKey) ti, toLabel(UserType) ty FROM User WHERE Id = :UserInfo.getUserId()];
+        for (List<String> f : new List<List<String>>{ new List<String>{ 'LanguageLocaleKey', 'la' }, new List<String>{ 'LocaleSidKey', 'lo' }, new List<String>{ 'TimeZoneSidKey', 'ti' }, new List<String>{ 'UserType', 'ty' } }) o.add(f[0] + ' value ' + u.get(f[0]) + ' label ' + u.get(f[1]));
+        o.add('LanguageLocaleKey LIKE en%' + ': ' + count('User', 'Id = :me AND ' + 'LanguageLocaleKey LIKE \'en%\'')); o.add('LanguageLocaleKey LIKE Engl%' + ': ' + count('User', 'Id = :me AND ' + 'LanguageLocaleKey LIKE \'Engl%\'')); o.add('LocaleSidKey LIKE en%' + ': ' + count('User', 'Id = :me AND ' + 'LocaleSidKey LIKE \'en%\'')); o.add('LocaleSidKey LIKE Engl%' + ': ' + count('User', 'Id = :me AND ' + 'LocaleSidKey LIKE \'Engl%\'')); o.add('TimeZoneSidKey LIKE America/%' + ': ' + count('User', 'Id = :me AND ' + 'TimeZoneSidKey LIKE \'America/%\'')); o.add('TimeZoneSidKey LIKE (GMT%' + ': ' + count('User', 'Id = :me AND ' + 'TimeZoneSidKey LIKE \'(GMT%\'')); o.add('TimeZoneSidKey LIKE %Pacific%' + ': ' + count('User', 'Id = :me AND ' + 'TimeZoneSidKey LIKE \'%Pacific%\'')); o.add('UserType LIKE Stand%' + ': ' + count('User', 'Id = :me AND ' + 'UserType LIKE \'Stand%\'')); o.add('UserType LIKE S%' + ': ' + count('User', 'Id = :me AND ' + 'UserType LIKE \'S%\''));
+        Map<String, Schema.SObjectField> m = Account.SObjectType.getDescribe().fields.getMap(); o.add('country code field on Account: ' + m.containsKey('BillingCountryCode')); return String.join(o, ' ; ');
+    }
+    public static String groups() {
+        insert new Group(Name = 'LpQueue', Type = 'Queue'); insert new Group(Name = 'LpPublic', Type = 'Regular'); List<String> o = new List<String>(); Map<String, String> lab = new Map<String, String>(); for (Schema.PicklistEntry e : Group.Type.getDescribe().getPicklistValues()) lab.put(e.getValue(), e.getLabel()); for (AggregateResult a : [SELECT Type t, COUNT(Id) c FROM Group GROUP BY Type ORDER BY Type]) o.add(a.get('t') + ' (label ' + lab.get((String) a.get('t')) + ') x' + a.get('c'));
+        for (String w : new List<String>{ 'Queue%', 'Regular%', 'Public%', 'Role%', 'AllCustomer%', '%' }) o.add('Type LIKE ' + w + ': ' + count('Group', 'Type LIKE \'' + w + '\'')); return String.join(o, ' ; ');
+    }
+    public static String own() { store(); return all('LpRow__c', 'Pck__c') + ' ; ORDER BY: ' + ask('LpRow__c', 'Name != null ORDER BY Pck__c, Id') + ' ; ORDER BY DESC: ' + ask('LpRow__c', 'Name != null ORDER BY Pck__c DESC, Id'); }
+    public static String parent() { store(); return all('LpRow__c', 'Parent__r.Pck__c'); }
+    public static String label() { store(); return all('LpRow__c', 'toLabel(Pck__c)'); }
+    public static String multi() {
+        for (String v : new List<String>{ 'Alpha', 'Alpha;Beta', 'Beta', 'Beta;Gamma', null }) rows.add(new LpRow__c(Name = v == null ? 'NULL' : v, Mul__c = v)); insert rows;
+        return all('LpRow__c', 'Mul__c') + ' ; INCLUDES Alpha: ' + ask('LpRow__c', 'Mul__c INCLUDES (\'Alpha\')') + ' ; INCLUDES Zoo: ' + ask('LpRow__c', 'Mul__c INCLUDES (\'Zoo\')');
+    }
+    public static String standard() {
+        List<Account> l = new List<Account>(); for (String v : new List<String>{ 'Agriculture', 'Banking', 'Chemicals', null }) l.add(new Account(Name = v == null ? 'NULL' : v, Industry = v)); insert l; List<String> o = new List<String>();
+        for (Schema.PicklistEntry e : Account.Industry.getDescribe().getPicklistValues()) if (e.getValue() == 'Agriculture' || e.getValue() == 'Banking' || e.getValue() == 'Chemicals') o.add('entry ' + e.getValue() + ' label ' + e.getLabel());
+        for (String w : new List<String>{ 'LIKE \'Zo%\'', 'LIKE \'Agr%\'', 'LIKE \'Ban%\'', 'LIKE \'Co%\'', 'LIKE \'Chem%\'', '= \'Agriculture\'', '= \'Zoo\'' }) o.add(w + ': ' + ask('Account', 'Industry ' + w)); return String.join(o, ' ; ');
+    }
+    public static String search(Boolean fixed) {
+        store(); List<Id> ids = new List<Id>(); for (LpRow__c r : rows) ids.add(r.Id); if (fixed) Test.setFixedSearchResults(ids); List<String> o = new List<String>();
+        for (String w : new List<String>{ 'Pck__c LIKE \'Zo%\'', 'Pck__c LIKE \'Al%\'', '(NOT Pck__c LIKE \'Zo%\')', 'Pck__c = \'Alpha\'', 'Pck__c = \'Zoo\'', 'Name != null' }) { String a; try { a = names(Search.query('FIND \'whatever\' RETURNING LpRow__c(Name WHERE ' + w + ' ORDER BY Name)')[0]); } catch (Exception e) { a = oops(e); } o.add(w + ': ' + a); }
+        return String.join(o, ' ; ');
+    }
+    public static String entries() { List<String> o = new List<String>(); for (Schema.PicklistEntry e : LpRow__c.Pck__c.getDescribe().getPicklistValues()) o.add(e.getValue() + ' > ' + e.getLabel() + (e.isActive() ? '' : ' inactive')); store(); List<String> s = new List<String>(); for (LpRow__c r : [SELECT Name, Pck__c, toLabel(Pck__c) lab FROM LpRow__c ORDER BY CreatedDate, Id]) s.add(r.Name + ' stored ' + r.Pck__c + ' label ' + r.get('lab')); return 'restricted ' + LpRow__c.Pck__c.getDescribe().isRestrictedPicklist() + ' ; entries ' + String.join(o, ', ') + ' ; ' + String.join(s, ', '); }
+}

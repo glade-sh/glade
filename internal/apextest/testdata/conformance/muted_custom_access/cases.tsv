@@ -1,0 +1,6 @@
+id	route	file	api
+MuTest.rows_MuOpen	istest	MuTest	-
+MuTest.rows_MuShut	istest	MuTest	-
+MuTest.user_MuOpen	istest	MuTest	-
+MuTest.user_MuShut	istest	MuTest	-
+MuTest.user_nobody	istest	MuTest	-

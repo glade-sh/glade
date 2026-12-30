@@ -190,7 +190,7 @@ func (vm *VM) defaultInsertDeniedFields(record Value, object string) []string {
 // has one; an org without any keeps its earlier behavior.
 func (vm *VM) assignedCaseFieldGrants(user Value) bool {
 	profileSet := vm.profileOwnedPermissionSetID(stringField(user, "ProfileId"))
-	for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), false) {
+	for _, source := range vm.assignedPermissionSources(stringField(user, "Id")) {
 		if !storage.IDsEqual(storage.ID(source.ID), storage.ID(profileSet)) &&
 			vm.parentHasFieldPermissionsForObject(source.ID, "Case") {
 			return true

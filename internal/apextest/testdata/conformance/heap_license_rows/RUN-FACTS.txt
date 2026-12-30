@@ -1,0 +1,5 @@
+capture: heap5, two fresh one-day Developer scratch orgs of a campaign Dev Hub, deleted after the run; the test run twice in each, so four readings of every case
+started: 2026-12-28T19:25:35Z, finished 2026-12-28T19:26:58Z
+apis: 50.0 52.0 53.0 62.0 66.0 67.0 68.0, one copy of the class for each version, ApiVersion as listed. first_api through last_api joins equal readings of these seven.
+routes: istest
+The message of Hp5License.inventory is not a reading: none/profile=38;none/set=54; at every API, no permission set shows a license. The counts of the orgs are 92 permission sets, LicenseId set on all.

@@ -142,7 +142,7 @@ func TestPrintDevVFStartupSummaryListsPagesAndWatchedFiles(t *testing.T) {
 		"Pages:",
 		"  /apex/CardHost",
 		"  /apex/Core",
-		"Watching " + p.Root + " for .page, .component, .cls, aura, lwc, and static resource changes.",
+		"Watching " + p.Root + " for changes to source, metadata and glade.yml.",
 	} {
 		if !strings.Contains(out.String(), want) {
 			t.Fatalf("missing %q in %s", want, out.String())

@@ -49,7 +49,7 @@ func (vm *VM) hasStandardOwnerRule(object string) bool {
 // NATIVE owner_rules_more/org.tsv:106-137. A direct manual Edit share
 // authorizes field updates independently of the recipient's role.
 func (vm *VM) directStandardEdit(object string, id storage.ID, reader string) bool {
-	if id == "" || reader == "" || !vm.privateStandardUpdate(object) || object == "Case" {
+	if id == "" || reader == "" || !vm.privateStandardUpdate(object) && !vm.publicReadAccount(object) || object == "Case" {
 		return false
 	}
 	if _, external, known := vm.externalUserSharingModel(object); external || !known {
@@ -84,6 +84,10 @@ func (vm *VM) directOwnerRuleLevel(row storage.Record, reader string) recordLeve
 // NATIVE owner_rules_more/org.tsv:106-137,186-249. User mode checks
 // transfer authority separately. A system-mode change to the reader alone
 // can succeed with Read even when an ordinary field update cannot.
+// Salesforce refuses a partial update that names even the present owner, for a user
+// with Edit only, on committed records (capture ShDelTest noRole, see RUN-FACTS.txt of
+// implicit_sharing). A record that a test makes does not follow that:
+// TestPrivateCaseUserModeTransferNativeConformance.
 func (vm *VM) ownerChangeAllowed(row, change storage.Record, reader, mode string, edit bool) bool {
 	if change.System.OwnerID == "" || storage.IDsEqual(change.System.OwnerID, row.System.OwnerID) ||
 		!strings.EqualFold(strings.TrimSpace(vm.objectSharingModel(row.Object)), "Private") {
@@ -131,13 +135,17 @@ func (vm *VM) internalGrant(object string, record storage.Record, userID string,
 		return recordNone
 	}
 	canonical, ok := vm.resolveObjectName(object)
-	if !ok || !strings.EqualFold(strings.TrimSpace(vm.Org.Objects[canonical].Definition.SharingModel), "Private") {
+	if !ok || !strings.EqualFold(strings.TrimSpace(vm.Org.Objects[canonical].Definition.SharingModel), "Private") && !vm.publicReadAccount(canonical) {
 		return recordNone
 	}
 	if vm.directStandardEdit(canonical, record.ID, userID) {
 		return recordEdit
 	}
-	if canonical != "Account" && storage.StandardOwnerRules(canonical) {
+	if accountChild(canonical) {
+		if !vm.recordGrantsOf(canonical, userID).internal {
+			return recordNone
+		}
+	} else if canonical != "Account" && storage.StandardOwnerRules(canonical) {
 		var grants *recordGrants
 		// A group or role share and a queue owner can grant a read without a rule.
 		indirect := len(vm.Org.Objects[canonical+"Share"].Records) != 0 || storedObjectPrefix(record.System.OwnerID) == "00G"
@@ -166,6 +174,13 @@ func (vm *VM) internalGrant(object string, record storage.Record, userID string,
 	}
 	level, _ := vm.furtherGrant(canonical, vm.storedRecord(canonical, record), userID)
 	return level
+}
+
+// publicReadAccount reports that every user can read the Accounts. A share, a team
+// or a rule can still give Edit on one.
+// NATIVE apextest/testdata/conformance/implicit_sharing/org.tsv ShPublicTest istest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) publicReadAccount(object string) bool {
+	return object == "Account" && strings.EqualFold(strings.TrimSpace(vm.objectSharingModel("Account")), "Read")
 }
 
 func (vm *VM) ownerRuleApplies(object string, row storage.Record) bool {
@@ -245,20 +260,29 @@ func (vm *VM) parentRoleID(role storage.ID) storage.ID {
 // accountTeams are the Accounts that the team of an Account opens for its
 // member and for the roles above the member (JgTAccounts team, teamEdit, teamLow).
 func (vm *VM) accountTeams(reaches func(storage.ID) groupMembership) map[storage.ID]recordLevel {
+	return vm.teamLevels("AccountTeamMember", "AccountId", "UserId", reaches, func(row storage.Record) recordLevel {
+		access, _ := row.GetField("AccountAccessLevel")
+		if strings.EqualFold(access.String, "Edit") {
+			return recordEdit
+		}
+		return recordRead
+	})
+}
+
+// teamLevels are the levels of the live rows of a team table that name the
+// reader, by the key of their record.
+func (vm *VM) teamLevels(table, parentField, userField string, reaches func(storage.ID) groupMembership, levelOf func(storage.Record) recordLevel) map[storage.ID]recordLevel {
 	teams := make(map[storage.ID]recordLevel)
-	for _, row := range vm.Org.Objects["AccountTeamMember"].Records {
-		who, _ := row.GetField("UserId")
+	for _, row := range vm.Org.Objects[table].Records {
+		who, _ := row.GetField(userField)
 		if row.System.IsDeleted || reaches(storage.ID(storageValueIDText(who))) != member {
 			continue
 		}
-		account, _ := row.GetField("AccountId")
-		access, _ := row.GetField("AccountAccessLevel")
-		level := recordRead
-		if strings.EqualFold(access.String, "Edit") {
-			level = recordEdit
+		record, _ := row.GetField(parentField)
+		key := storedRecordIDKey(storage.ID(storageValueIDText(record)))
+		if level := levelOf(row); level != recordNone {
+			teams[key] = max(teams[key], level)
 		}
-		key := storedRecordIDKey(storage.ID(storageValueIDText(account)))
-		teams[key] = max(teams[key], level)
 	}
 	return teams
 }
@@ -309,9 +333,14 @@ func (vm *VM) followOwnerRule(grants *recordGrants, rule storage.SharingRuleTarg
 	if grants.external {
 		model = vm.externalSharingModel(object)
 	}
-	if !strings.EqualFold(strings.TrimSpace(model), "Private") || !storage.StandardOwnerRules(object) && !vm.customObject(object) {
+	if !strings.EqualFold(strings.TrimSpace(model), "Private") && !(grants.internal && vm.publicReadAccount(object)) || !storage.StandardOwnerRules(object) && !vm.customObject(object) {
 		return grant, false, false
 	}
+	return vm.followRuleTarget(grants, rule, object, userID)
+}
+
+// followRuleTarget is followOwnerRule for any sharing model.
+func (vm *VM) followRuleTarget(grants *recordGrants, rule storage.SharingRuleTarget, _, userID string) (grant ownerRuleGrant, reached, followed bool) {
 	grant, valid := vm.ownerRuleSource(rule)
 	if !valid {
 		return grant, false, false

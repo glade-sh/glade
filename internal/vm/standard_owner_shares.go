@@ -21,11 +21,22 @@ func (vm *VM) orgWithStandardOwnerShares(org *storage.OrgState, table string) *s
 		return org
 	}
 	object := strings.TrimSuffix(table, "Share")
-	if !storage.StandardOwnerRules(object) {
+	custom := strings.HasSuffix(object, "__")
+	if custom {
+		// The engine writes the rows of owners, and those of rules that it follows.
+		if object += "c"; !vm.hasStandardOwnerRule(object) || len(org.Objects[object].Definition.OwnerSharingRules) != 0 {
+			return org
+		}
+	} else if !storage.StandardOwnerRules(object) {
 		return org
 	}
 	parents := org.Objects[object]
-	if len(parents.Records) == 0 || !strings.EqualFold(parents.Definition.SharingModel, "Private") {
+	// Accounts that every user can read or edit have rows for what gives more, and
+	// for rules.
+	// NATIVE apextest/testdata/conformance/implicit_sharing/org.tsv ShPublicTest RulR, TeaR istest 50.0, 62.0, 67.0, 68.0
+	common := map[string]string{"read": "Read", "readwrite": "Edit"}[strings.ToLower(parents.Definition.SharingModel)]
+	public := object == "Account" && common != "" && (vm.hasStandardOwnerRule("Account") || len(org.Objects["AccountTeamMember"].Records) != 0)
+	if len(parents.Records) == 0 || !public && !strings.EqualFold(parents.Definition.SharingModel, "Private") {
 		return org
 	}
 	shares := org.Objects[table]
@@ -33,7 +44,13 @@ func (vm *VM) orgWithStandardOwnerShares(org *storage.OrgState, table string) *s
 	if prefix == "" {
 		prefix = storage.StandardKeyPrefix(table)
 	}
+	if custom && prefix == "" {
+		prefix = "02c" // of every share table of a custom object
+	}
 	parentField, levelField := object+"Id", object+"AccessLevel"
+	if custom {
+		parentField, levelField = "ParentId", "AccessLevel"
+	}
 	type shareKey struct {
 		parent, recipient storage.ID
 		cause             string
@@ -54,9 +71,6 @@ func (vm *VM) orgWithStandardOwnerShares(org *storage.OrgState, table string) *s
 			}
 			legacy[storedRecordIDKey(storageIDFromValue(parent))] = true
 		}
-		if cause.String != "Owner" && cause.String != "Rule" {
-			continue
-		}
 		recipient, _ := row.GetField("UserOrGroupId")
 		existing[shareKey{storedRecordIDKey(storageIDFromValue(parent)), storedRecordIDKey(storageIDFromValue(recipient)), cause.String}] = true
 	}
@@ -71,11 +85,7 @@ func (vm *VM) orgWithStandardOwnerShares(org *storage.OrgState, table string) *s
 	for _, rule := range org.Metadata.SharingRules {
 		if child, ok := strings.CutSuffix(rule.Object, ".AccountId"); ok && object == "Account" && projected {
 			// Child entries immediately follow the rule that declares them.
-			last := &rules[len(rules)-1]
-			if last.children == nil {
-				last.children = make(map[string]string)
-			}
-			last.children[child+"AccessLevel"] = rule.Level
+			rules[len(rules)-1].children[child+"AccessLevel"] = rule.Level
 			continue
 		}
 		projected = false
@@ -91,7 +101,11 @@ func (vm *VM) orgWithStandardOwnerShares(org *storage.OrgState, table string) *s
 			continue
 		}
 		vm.resolveOwnerSource(&grant)
-		rules = append(rules, projection{grant, target, rule.Level, nil})
+		var children map[string]string
+		if object == "Account" {
+			children = map[string]string{"ContactAccessLevel": "None", "CaseAccessLevel": "None", "OpportunityAccessLevel": "None"}
+		}
+		rules = append(rules, projection{grant, target, rule.Level, children})
 		projected = true
 	}
 	records := shares.CloneRecords()
@@ -99,6 +113,10 @@ func (vm *VM) orgWithStandardOwnerShares(org *storage.OrgState, table string) *s
 		records = make(map[storage.ID]storage.Record)
 	}
 	add := func(parent, recipient storage.ID, cause, level string, children map[string]string) {
+		if public && cause == "Team" && level == "Read" && common == "Edit" ||
+			public && level == common && children["ContactAccessLevel"] == "None" && children["CaseAccessLevel"] == "None" && children["OpportunityAccessLevel"] == "None" {
+			return
+		}
 		key := shareKey{storedRecordIDKey(parent), storedRecordIDKey(recipient), cause}
 		if existing[key] {
 			return
@@ -123,7 +141,7 @@ func (vm *VM) orgWithStandardOwnerShares(org *storage.OrgState, table string) *s
 		if parent.System.IsDeleted || parent.System.OwnerID == "" {
 			continue
 		}
-		if !legacy[storedRecordIDKey(parent.ID)] {
+		if !custom && !public && !legacy[storedRecordIDKey(parent.ID)] {
 			add(parent.ID, parent.System.OwnerID, "Owner", "All", nil)
 		}
 		for _, rule := range rules {
@@ -132,11 +150,101 @@ func (vm *VM) orgWithStandardOwnerShares(org *storage.OrgState, table string) *s
 			}
 		}
 	}
+	vm.teamShares(org, object, func(record, recipient storage.ID, level string, children map[string]string) {
+		if parent, found := vm.sharingRecord(object, record); found && !parent.System.IsDeleted {
+			add(parent.ID, recipient, "Team", level, children)
+		}
+	})
+	if object == "Account" && !public {
+		vm.implicitParentShares(org, func(account, recipient storage.ID) {
+			if parent, found := vm.sharingRecord("Account", account); found && !parent.System.IsDeleted && !storage.IDsEqual(parent.System.OwnerID, recipient) {
+				add(parent.ID, recipient, "ImplicitParent", "Read", map[string]string{"ContactAccessLevel": "None", "CaseAccessLevel": "None", "OpportunityAccessLevel": "None"})
+			}
+		})
+	}
 	view := org.CloneObjectsShallow(0)
 	shares.SetRecords(records)
 	shares.Indexes = nil
 	view.Objects[table] = shares
 	return &view
+}
+
+// teamShares visits the share rows of the team of an Account, an Opportunity or a
+// Case.
+// NATIVE apextest/testdata/conformance/implicit_sharing/org.tsv ShMoreTest TeaR, OppR, CasR istest 62.0
+func (vm *VM) teamShares(org *storage.OrgState, object string, visit func(record, recipient storage.ID, level string, children map[string]string)) {
+	table, parent, user := "", object+"Id", "UserId"
+	switch object {
+	case "Account":
+		table = "AccountTeamMember"
+	case "Opportunity":
+		table = "OpportunityTeamMember"
+	case "Case":
+		table, parent, user = "CaseTeamMember", "ParentId", "MemberId"
+	default:
+		return
+	}
+	for _, row := range org.Objects[table].Records {
+		if row.System.IsDeleted {
+			continue
+		}
+		who, _ := row.GetField(user)
+		if storedObjectPrefix(storageIDFromValue(who)) != "005" {
+			continue
+		}
+		from := row
+		field := object + "AccessLevel"
+		if object == "Case" {
+			role, _ := row.GetField("TeamRoleId")
+			from, _ = vm.sharingRecord("CaseTeamRole", storageIDFromValue(role))
+			field = "AccessLevel"
+		}
+		level := teamAccess(from, field, "Read")
+		var children map[string]string
+		if object == "Account" {
+			children = make(map[string]string)
+			for _, child := range []string{"ContactAccessLevel", "CaseAccessLevel", "OpportunityAccessLevel"} {
+				children[child] = teamAccess(row, child, "None")
+			}
+		}
+		if level != "None" {
+			record, _ := row.GetField(parent)
+			visit(storageIDFromValue(record), storageIDFromValue(who), level, children)
+		}
+	}
+}
+
+func teamAccess(row storage.Record, field, missing string) string {
+	if access, _ := row.GetField(field); access.String != "" {
+		return access.String
+	}
+	return missing
+}
+
+// implicitParentShares visits the Accounts that the shares of their private
+// Contacts, Cases and Opportunities open, those of the owners included.
+// NATIVE apextest/testdata/conformance/implicit_sharing/org.tsv ShMoreTest ConR, CasR, OppR, OwnR istest 62.0
+func (vm *VM) implicitParentShares(org *storage.OrgState, visit func(account, recipient storage.ID)) {
+	for _, child := range []string{"Contact", "Case", "Opportunity"} {
+		if !strings.EqualFold(strings.TrimSpace(org.Objects[child].Definition.SharingModel), "Private") {
+			continue
+		}
+		for _, share := range vm.orgWithStandardOwnerShares(org, child+"Share").Objects[child+"Share"].Records {
+			if share.System.IsDeleted {
+				continue
+			}
+			id, _ := share.GetField(child + "Id")
+			row, found := vm.sharingRecord(child, storageIDFromValue(id))
+			if !found || row.System.IsDeleted {
+				continue
+			}
+			account, _ := row.GetField("AccountId")
+			recipient, _ := share.GetField("UserOrGroupId")
+			if account := storageIDFromValue(account); account != "" && recipient.Kind != storage.ValueNull {
+				visit(account, storageIDFromValue(recipient))
+			}
+		}
+	}
 }
 
 // Keep projected identities stable when an unrelated record changes.

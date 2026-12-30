@@ -1,0 +1,6 @@
+captured: 2026-12-28, one-day Developer scratch orgs, deleted after the run. Two orgs for each file gave the same answers.
+apis: 50.0 62.0 67.0 68.0, classes and triggers deployed at each; the permission set RqAccess was assigned. A first run in each org was thrown away.
+org.tsv: RqTest. A trigger or a flow refuses rows of a save, and several interviews write to the same master. Each letter pair is a trigger turn: C the detail, P the master, K a record that a flow creates.
+many.tsv: RqMany, 12 to 200 details under 1 to 200 masters, each with its own value for the master.
+Record Ids are replaced; the one in "Api call" had 15 characters, as the length of the cut texts of noteMany shows. Salesforce cuts a message at 4,000 characters, which ends the outcome of noteMany.
+Not to be used: the n200 update rows of many.tsv at 67.0 and 68.0. That test sent the master field with the update, which these versions refuse for another reason.

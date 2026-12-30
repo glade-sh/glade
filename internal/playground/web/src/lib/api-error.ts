@@ -29,13 +29,18 @@ export function apiResponseError(response: Response, body: unknown) {
   )
 }
 
+export function isConflict(error: unknown) {
+  return error instanceof PlaygroundAPIError && error.status === 409
+}
+
 export function friendlyErrorMessage(error: unknown) {
   if (error instanceof PlaygroundAPIError) {
     if (error.status === 429) {
       const wait = error.retryAfterSeconds ? ` Try again in about ${error.retryAfterSeconds} seconds.` : " Try again shortly."
       return `Too many playground actions.${wait}`
     }
-    if (error.status === 409) {
+    // The other conflict is about records and says what to do.
+    if (error.status === 409 && error.message.startsWith("stale version")) {
       return "This file changed in another session. Restore the example, then try your edit again."
     }
     if (error.status === 413) {

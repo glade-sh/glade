@@ -166,6 +166,7 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		logPermissionHint(machine, err)
 		var fault *vm.RuntimeError
 		if errors.As(err, &fault) && fault.PlatformFault {
 			writeJSON(w, http.StatusInternalServerError, []salesforceError{{ErrorCode: "UNKNOWN_EXCEPTION", Message: fault.ExceptionMessage()}})
@@ -305,7 +306,7 @@ func (action *apexAction) drain() {
 
 func (s *Server) persistApexCallOrgWithRetry(org storage.OrgState) error {
 	err := s.persistApexCallOrg(org)
-	if err != nil && !errors.Is(err, storage.ErrSQLiteWriteConflict) {
+	if err != nil && !errors.Is(err, storage.ErrSQLiteWriteConflict) && !errors.Is(err, storage.ErrSQLiteSnapshotStale) {
 		return s.persistApexCallOrg(org)
 	}
 	return err
@@ -335,7 +336,7 @@ func (s *Server) persistApexCallOrg(org storage.OrgState) error {
 				}
 			}
 		}
-		return err
+		return s.foreignCommitError(err)
 	}
 	return s.persistOrg(org)
 }

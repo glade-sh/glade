@@ -106,7 +106,17 @@ func TestHeapSampleValuesNativeConformance(t *testing.T) {
 	} {
 		files["force-app/main/default/"+path] = readFixtureFile(t, filepath.Join(dir, "metadata", filepath.Base(path)))
 	}
+	// The field map of Account in T6Rc has the fields of a plain Developer org.
+	files["config/project-scratch-def.json"] = `{"edition":"Developer"}`
 	checkHeapReadings(t, dir, files)
+}
+
+// The constant of AccessType and Security.stripInaccessible, thrown away and kept.
+//
+// NATIVE heap5 testdata/conformance/heap_strip_access/org.tsv:2-25 isTest 50.0,62.0,66.0-68.0
+// NATIVE heap6 testdata/conformance/heap_strip_access/org.tsv:26-53 isTest 50.0,62.0,66.0-68.0
+func TestHeapStripAccessNativeConformance(t *testing.T) {
+	checkHeapReadings(t, "testdata/conformance/heap_strip_access", nil)
 }
 
 func checkHeapReadings(t *testing.T, dir string, files map[string]string) {

@@ -13,11 +13,10 @@ import (
 var queryErrorText = regexp.MustCompile(`System\.QueryException (?s:.)*?(sObject type '\w+' is not supported\.)[^;]*`)
 
 // NATIVE limited_profile_baseline_access/org.tsv:106-120 R2AccCus and R2AccMin,
-// R2AccStd kOrganization and kProfile. The refusal of a custom profile is of a
-// user who holds no user permission. No row holds one who does: that user keeps
-// the answer of Glade 0.5.4. Asset and Contract are refused to a user with a
-// permission too: restricted_user_routes/more.tsv d.Asset and d.Contract, RtCus.
-func TestCustomProfileRefusalNeedsNoUserPermission(t *testing.T) {
+// R2AccStd kOrganization and kProfile. API Enabled does not open them to a custom
+// profile (organization_view_setup/org.tsv apiEnabled), nor Asset and Contract:
+// restricted_user_routes/more.tsv d.Asset and d.Contract, RtCus.
+func TestCustomProfileRefusalStaysWithUserPermission(t *testing.T) {
 	const probes = `
  static void probe(String profile, String setName) {
      User actor = mk(profile);
@@ -43,8 +42,8 @@ func TestCustomProfileRefusalNeedsNoUserPermission(t *testing.T) {
 	want := map[string]string{
 		"bare":        refused,
 		"minimum":     refused,
-		"bareWithSet": "Organization=1; Profile=1; 1000/1111/0000",
-		"profileFlag": "Organization=1; Profile=1; 1000/1111/0000",
+		"bareWithSet": refused,
+		"profileFlag": refused,
 		"standard":    "Organization=1; Profile=1; 1000/1000/1111",
 	}
 	const main = "force-app/main/default"

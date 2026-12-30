@@ -1,0 +1,7 @@
+Captured 2026-12-28 on two fresh one-day Developer scratch orgs, deleted after the run.
+APIs 50.0, 62.0, 67.0, 68.0 for classes and triggers, flows at 62.0, saved @IsTest methods.
+After each deploy one warm-up run was discarded, then two were recorded. Both orgs and both runs agree.
+Notation: F.. a flow, LB and LA the triggers of the log a flow creates, xDB and xDA before and after
+delete, xUB and xUA before and after update, see{} counts by query at that point.
+This folder has the rows for 201 records at 62.0. The rows for 50.0, 67.0 and 68.0 say the same, and
+those for 401 records follow the same rule: one call for all rows, the creates of a flow in parts of 200.

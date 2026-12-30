@@ -640,25 +640,8 @@ func visualforceTokenObjectName(value vm.Value) (string, bool) {
 }
 
 func visualforceCurrentUserHasPermission(ctx *ExpressionContext, permission string) bool {
-	if ctx == nil {
-		return false
-	}
-	if record, ok := visualforceCurrentUserRecord(ctx); ok && visualforceStorageRecordHasPermission(record, permission) {
-		return true
-	}
-	if ctx.VM == nil || ctx.VM.Org == nil {
-		return false
-	}
-	userID := ""
-	if record, ok := visualforceCurrentUserRecord(ctx); ok {
-		userID = string(record.ID)
-	}
-	for _, permissionSetID := range visualforceAssignedPermissionSetIDs(ctx.VM.Org, userID) {
-		if visualforcePermissionSetHasPermission(ctx.VM.Org, permissionSetID, permission) {
-			return true
-		}
-	}
-	return false
+	record, ok := visualforceCurrentUserRecord(ctx)
+	return ok && (visualforceStorageRecordHasPermission(record, permission) || ctx.VM.UserHoldsCustomPermission(record, permission))
 }
 
 func visualforceStorageRecordHasPermission(record storage.Record, permission string) bool {
@@ -686,46 +669,6 @@ func visualforceStoragePermissionValueMatches(value storage.Value, permission st
 		}
 	}
 	return false
-}
-
-func visualforceAssignedPermissionSetIDs(org *storage.OrgState, userID string) []storage.ID {
-	if org == nil || strings.TrimSpace(userID) == "" {
-		return nil
-	}
-	assignments, ok := org.Objects["PermissionSetAssignment"]
-	if !ok {
-		return nil
-	}
-	var out []storage.ID
-	for _, record := range assignments.Records {
-		assignee, ok := record.GetField("AssigneeId")
-		if !ok || !storageValueStringEqual(assignee, userID) {
-			continue
-		}
-		permissionSet, ok := record.GetField("PermissionSetId")
-		if !ok {
-			continue
-		}
-		if id := storageIDText(permissionSet); id != "" {
-			out = append(out, storage.ID(id))
-		}
-	}
-	return out
-}
-
-func visualforcePermissionSetHasPermission(org *storage.OrgState, permissionSetID storage.ID, permission string) bool {
-	if org == nil || permissionSetID == "" {
-		return false
-	}
-	state, ok := org.Objects["PermissionSet"]
-	if !ok {
-		return false
-	}
-	record, ok := state.Records[permissionSetID]
-	if !ok {
-		return false
-	}
-	return visualforceStorageRecordHasPermission(record, permission)
 }
 
 func visualforceSetupValue(ctx *ExpressionContext, objectName string) (vm.Value, bool) {
@@ -768,21 +711,6 @@ func visualforceSiteValue(ctx *ExpressionContext) vm.Value {
 		site.Fields[name] = storageRecordFieldValue(record, name)
 	}
 	return site
-}
-
-func storageValueStringEqual(value storage.Value, text string) bool {
-	return strings.EqualFold(storageIDText(value), strings.TrimSpace(text))
-}
-
-func storageIDText(value storage.Value) string {
-	switch value.Kind {
-	case storage.ValueID:
-		return string(value.ID)
-	case storage.ValueString:
-		return strings.TrimSpace(value.String)
-	default:
-		return ""
-	}
 }
 
 func firstNonBlank(values ...string) string {

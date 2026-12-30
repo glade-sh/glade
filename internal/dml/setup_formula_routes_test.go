@@ -29,7 +29,7 @@ func TestSetupFormulaOrganizationAutomationRoutes(t *testing.T) {
 						return evaluateValidationFormulaInOrg(expression, &org, target, record, nil, false)
 					},
 					"assignment": func() (bool, bool) {
-						return engine.assignmentEntryMatches(storage.AssignmentRuleEntry{Formula: expression}, record, target)
+						return engine.assignmentEntryMatches(assignmentRule, storage.AssignmentRuleEntry{Formula: expression}, record, target)
 					},
 					"flow_entry": func() (bool, bool) {
 						return engine.evaluateFlowRule(storage.FlowRule{Formula: expression}, record, target)

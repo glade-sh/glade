@@ -1,0 +1,17 @@
+# org A (run1)
+capture: flowwrites
+started: 2026-12-28T21:03:43Z
+finished: 2026-12-28T21:05:00Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0 without a fault path; saved @IsTest methods. Parents A, B, C with one child each; the write for B is refused (bad) or none is (good).
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: flowwrites
+started: 2026-12-28T21:03:44Z
+finished: 2026-12-28T21:05:01Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0 without a fault path; saved @IsTest methods. Parents A, B, C with one child each; the write for B is refused (bad) or none is (good).
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

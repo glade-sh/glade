@@ -47,7 +47,15 @@ type ExecutionContext struct {
 	UserRecordAccess       func(objectName string, record storage.Record) storage.Record
 	NestedUserRecordAccess func(objectName string, record storage.Record) storage.Record
 	ChildRecordVisible     func(objectName string, record storage.Record) bool
-	ChildFieldReadable     func(objectName, field string) bool
+	// ParentVisible answers for a parent whose fields the query returns; nil
+	// shows every parent.
+	ParentVisible      func(objectName string, record storage.Record) bool
+	ChildFieldReadable func(objectName, field string) bool
+	// HidesSetLicenses is for a test without SeeAllData, see setLicenseHidden.
+	HidesSetLicenses bool
+	// NullNameColumns is for a query in user mode: a column of Name that comes
+	// from a user is null behind any other record, see NameColumnOfUser.
+	NullNameColumns bool
 	// CatalogFieldReadable checks the underlying field when projecting calculated
 	// custom fields through EntityDefinition.Fields under Apex secure defaults.
 	CatalogFieldReadable func(objectName, fieldName string) bool

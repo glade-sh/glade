@@ -34,6 +34,16 @@ func newRecordTimeContext(org *storage.OrgState) recordTimeContext {
 	return recordTimeContext{location: location, locale: userString(user, "LocaleSidKey", "")}
 }
 
+// userZone is the time zone of user, or that of the org's own user.
+func userZone(user storage.Record, org *storage.OrgState) *time.Location {
+	if name := userString(user, "TimeZoneSidKey", ""); name != "" {
+		if zone, err := tzdata.Load(name); err == nil {
+			return zone
+		}
+	}
+	return newRecordTimeContext(org).ldsLocation()
+}
+
 func (context recordTimeContext) ldsLocation() *time.Location {
 	if context.location == nil {
 		return time.UTC

@@ -27,6 +27,8 @@ func flowCapturedVariable(frame *flowFrame, reference string, collection bool) b
 	switch strings.ToLower(strings.TrimSpace(variable.DataType)) {
 	case "string", "number", "boolean", "date", "datetime":
 		return true
+	case "currency":
+		return collection
 	default:
 		return false
 	}
@@ -68,19 +70,6 @@ func flowLookupCollectionHasCapturedFault(field storage.Field, value storage.Val
 	return false
 }
 
-// Field types whose populated and empty collection outcomes were captured at
-// API 62/67. An empty or unassigned list is only supported on these types.
-func flowLookupCollectionFieldSupported(field storage.Field) bool {
-	switch field.Type {
-	case storage.FieldString:
-		return field.Filterable == nil || *field.Filterable
-	case storage.FieldPicklist, storage.FieldID, storage.FieldReference, storage.FieldInteger,
-		storage.FieldDecimal, storage.FieldBoolean, storage.FieldDate, storage.FieldDateTime:
-		return true
-	}
-	return false
-}
-
 // The collection cases are bounded by the Flow lookup captures at API 62/67.
 func flowLookupCollectionValuesEqual(field storage.Field, target, element storage.Value) (bool, bool) {
 	switch field.Type {
@@ -90,7 +79,7 @@ func flowLookupCollectionValuesEqual(field storage.Field, target, element storag
 		}
 		switch element.Kind {
 		case storage.ValueString:
-			return storageValuesEqual(field, target, element), true
+			return storage.FieldValuesEqual(field, target, element), true
 		case storage.ValueInteger, storage.ValueDecimal, storage.ValueBoolean:
 			var text string
 			switch element.Kind {
@@ -101,7 +90,7 @@ func flowLookupCollectionValuesEqual(field storage.Field, target, element storag
 			case storage.ValueBoolean:
 				text = strconv.FormatBool(element.Boolean)
 			}
-			return storageValuesEqual(field, target, storage.StringValue(text)), true
+			return storage.FieldValuesEqual(field, target, storage.StringValue(text)), true
 		default:
 			return false, false
 		}
@@ -131,7 +120,7 @@ func flowLookupCollectionValuesEqual(field storage.Field, target, element storag
 		if element.Kind != storage.ValueBoolean {
 			return false, false
 		}
-		return storageValuesEqual(field, target, element), true
+		return storage.FieldValuesEqual(field, target, element), true
 	case storage.FieldDate, storage.FieldDateTime:
 		// The captured populated Date and DateTime lists fault on these fields.
 		return false, false

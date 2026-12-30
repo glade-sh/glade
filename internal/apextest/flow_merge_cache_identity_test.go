@@ -42,7 +42,9 @@ func TestFlowMergeRejectsPreLocaleRuntimeCache(t *testing.T) {
 	if !startupcache.FreshRuntime(&entry, root, startupcache.Version, testRuntimeCacheABI) {
 		t.Fatal("current runtime cache rejected")
 	}
-	// Earlier loaders wrote incompatible org definitions under both versions.
+	// The 0.5.5 cache lacks flow formula types and collection sort options.
+	// Check the released pair and each version independently.
+	const previousABI = "apextest-runtime-v78"
 	t.Cleanup(EnableDiskCacheForTesting())
 	input, err := validatedDiskRuntimeInput(idx, nil)
 	if err != nil {
@@ -51,14 +53,26 @@ func TestFlowMergeRejectsPreLocaleRuntimeCache(t *testing.T) {
 	entry.RuntimeKey = diskRuntimeCacheKey(idx, runtimeKey(idx), input)
 	for _, tc := range []struct {
 		version int
+		abi     string
 		wantHit bool
-	}{{17, false}, {18, false}, {startupcache.Version, true}} {
-		entry.Version = tc.version
+	}{
+		{17, testRuntimeCacheABI, false},
+		{18, testRuntimeCacheABI, false},
+		{31, previousABI, false},
+		{31, testRuntimeCacheABI, false},
+		{startupcache.Version, previousABI, false},
+		{startupcache.Version, testRuntimeCacheABI, true},
+	} {
+		entry.Version, entry.RuntimeABI = tc.version, tc.abi
 		if err := startupcache.Write(&entry, startupcache.SubdirTest); err != nil {
 			t.Fatal(err)
 		}
+		fresh, err := startupcache.ReadFreshRuntimeWithValidatedInput(root, startupcache.SubdirTest, tc.version, tc.abi, entry.RuntimeKey, input)
+		if err != nil || fresh == nil {
+			t.Fatalf("cache %d/%s is not otherwise fresh: %v", tc.version, tc.abi, err)
+		}
 		if _, hit := tryLoadDiskRuntime(idx); hit != tc.wantHit {
-			t.Fatalf("startup cache version %d hit = %t, want %t", tc.version, hit, tc.wantHit)
+			t.Fatalf("startup cache %d/%s hit = %t, want %t", tc.version, tc.abi, hit, tc.wantHit)
 		}
 	}
 }

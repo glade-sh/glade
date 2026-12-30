@@ -90,6 +90,28 @@ func (e *Engine) BeginFlowSourceUpdateAutomation(batch []FlowSourceUpdate) func(
 	}
 }
 
+// workflowRuleRun names a workflow rule, by its place in the object, and a record.
+type workflowRuleRun struct {
+	id   storage.ID
+	rule int
+}
+
+func (e *Engine) noteWorkflowRule(id storage.ID, rule int) {
+	if e.workflowRuns == nil {
+		e.workflowRuns = make(map[workflowRuleRun]bool)
+	}
+	e.workflowRuns[workflowRuleRun{storage.IDIdentityKey(id), rule}] = true
+}
+
+// workflowRuleHasRun reports a rule that has run for the record in this save and does not run
+// again when a flow after the save has written the record: a flow opens a case that a
+// workflow has closed, and the case stays open.
+// NATIVE case_closed_date/org.tsv Ni5T.t18 and t19 istest 62.0.
+func (e *Engine) workflowRuleHasRun(id storage.ID, rule int) bool {
+	return !e.EarlierRefusalsOnly && e.workflowRuns[workflowRuleRun{storage.IDIdentityKey(id), rule}] &&
+		slices.ContainsFunc(e.flowReentryGuard, func(guarded storage.ID) bool { return storage.IDsEqual(guarded, id) })
+}
+
 // Snapshot each successful write before the next Flow element can replace it.
 // NATIVE flow_after_save_self_update_triggers/org.tsv:2-9 runs the update
 // triggers once per batch. Deferred batches need their own Trigger.new.
@@ -142,8 +164,9 @@ func (e *Engine) dropFlowSourceUpdates(mark int) {
 }
 
 // Preserve each explicit Update Records, including equal-value writes.
-// NATIVE flow_fault_side_effects/org.tsv selfgood, selfmanybad.
-func (e *Engine) storeFlowSourceElement(name string, def storage.ObjectDefinition, record storage.Record, fields []storage.WorkflowFieldUpdate) error {
+// NATIVE flow_fault_side_effects/org.tsv selfgood, selfmanybad. recovers says that the
+// element has a fault path.
+func (e *Engine) storeFlowSourceElement(name string, def storage.ObjectDefinition, record storage.Record, fields []storage.WorkflowFieldUpdate, recovers bool) error {
 	var rule storage.FlowRule
 	for i := range def.FlowRules {
 		if def.FlowRules[i].Name == name {
@@ -152,11 +175,13 @@ func (e *Engine) storeFlowSourceElement(name string, def storage.ObjectDefinitio
 		}
 	}
 	input := storage.Record{ID: record.ID, Object: record.Object, Fields: map[string]storage.Value{}, ExplicitNulls: map[string]bool{}}
+	var written []string
 	for _, update := range fields {
 		key, ok := storage.ResolveFieldName(def, e.Org.Namespace, update.Field)
 		if !ok {
 			continue
 		}
+		written = append(written, key)
 		if value, found := record.Fields[key]; found {
 			input.Fields[key] = value
 		} else {
@@ -165,7 +190,21 @@ func (e *Engine) storeFlowSourceElement(name string, def storage.ObjectDefinitio
 	}
 	finish := e.collectFlowSourceUpdate(input)
 	prior := e.Org.Objects[record.Object].Records[record.ID]
-	err := e.storeFlowFieldUpdates(rule, record.Object, prior, record.Clone())
+	// The host replays this write with its triggers. A fault path cannot wait for them:
+	// no row has one.
+	defer e.holdRefusals(!recovers)()
+	err := e.storeFlowFieldUpdates(rule, record.Object, prior, record.Clone(), written...)
 	finish(err)
 	return err
+}
+
+// KeepFlowEntry names a record that a trigger of the workflow save has saved again, as it
+// was before. That save has run its flows. The flows of the outer save start only if the
+// record met their conditions before it too.
+// NATIVE workflow_many/org.tsv item_nested istest 50.0 62.0 67.0 68.0.
+func (e *Engine) KeepFlowEntry(record storage.Record) {
+	if e.flowEntries == nil {
+		e.flowEntries = make(map[storage.ID]storage.Record)
+	}
+	e.flowEntries[storage.IDIdentityKey(record.ID)] = record
 }

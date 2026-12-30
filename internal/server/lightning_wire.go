@@ -639,7 +639,10 @@ func (s *Server) mutateLightningRecord(r *http.Request, org *storage.OrgState, a
 	var wireErr *lwcbrowser.WireError
 	switch req := input.(type) {
 	case *lwcbrowser.WireCreateRecordRequest:
-		data, wireErr = createRecordWithEngine(s.wireDML(r, org, access), *req)
+		engine := s.wireDML(r, org, access)
+		// A lookup value is checked as the REST and UI API inserts check it.
+		engine.Options.ValidateLookupInsertIDs = true
+		data, wireErr = createRecordWithEngine(engine, *req)
 		if wireErr == nil {
 			if _, hasLayout := sourceCreateLayout(s.Source, req.APIName); hasLayout && access == nil {
 				// The layout may look up additional relationship targets.
@@ -1790,7 +1793,7 @@ func createRecordWithEngine(engine *requestDML, req lwcbrowser.WireCreateRecordR
 		if strings.EqualFold(fieldName, "Id") {
 			continue
 		}
-		value, wireErr := recordInputStorageValue(object.Definition, org.Namespace, fieldName, raw, "create")
+		value, wireErr := recordInputStorageValue(object.Definition, org.Namespace, fieldName, raw, "create", engine.zone())
 		if wireErr != nil {
 			return nil, wireErr
 		}
@@ -1839,7 +1842,7 @@ func updateRecordWithEngine(engine *requestDML, req lwcbrowser.WireUpdateRecordR
 		if canonical, ok := storage.ResolveFieldName(definition, org.Namespace, fieldName); ok && !fieldUpdateable(definition.Fields[canonical]) {
 			continue
 		}
-		value, wireErr := recordInputStorageValue(definition, org.Namespace, fieldName, raw, "update")
+		value, wireErr := recordInputStorageValue(definition, org.Namespace, fieldName, raw, "update", engine.zone())
 		if wireErr != nil {
 			return nil, wireErr
 		}
@@ -1940,7 +1943,7 @@ func recordWireMutationPayload(org *storage.OrgState, objectName string, record 
 
 // LDS mutation inputs carry unwrapped JSON values. Coercion is confined to this
 // transport; Apex DML and the REST record routes retain their own input rules.
-func recordInputStorageValue(definition storage.ObjectDefinition, namespace, fieldName string, raw any, operation string) (storage.Value, *lwcbrowser.WireError) {
+func recordInputStorageValue(definition storage.ObjectDefinition, namespace, fieldName string, raw any, operation string, zone *time.Location) (storage.Value, *lwcbrowser.WireError) {
 	canonical, ok := storage.ResolveFieldName(definition, namespace, fieldName)
 	if !ok {
 		return storage.Value{}, recordParseWireError(operation, "field", fmt.Sprintf("Field %s does not exist.", fieldName))
@@ -1948,6 +1951,15 @@ func recordInputStorageValue(definition storage.ObjectDefinition, namespace, fie
 	field := definition.Fields[canonical]
 	if raw == nil {
 		return storage.NullValue(), nil
+	}
+	if field.Type == storage.FieldDateTime || field.Type == storage.FieldTime {
+		text := fmt.Sprint(raw)
+		value, ok := storage.PageTimeValue(field, text, zone)
+		if !ok {
+			// No row shows the text for these two; it follows that of a date.
+			return storage.Value{}, recordParseWireError(operation, "field", "Invalid "+strings.ToLower(string(field.Type))+" format: "+text)
+		}
+		return value, nil
 	}
 	switch raw.(type) {
 	case json.Number, float64:

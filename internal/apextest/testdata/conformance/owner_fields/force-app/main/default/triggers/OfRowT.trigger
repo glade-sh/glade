@@ -1,0 +1,1 @@
+trigger OfRowT on OfRow__c (before insert, after insert, before update, after update) { OfKit.fired.add(Trigger.operationType + ' mail ' + OfKit.mask(Trigger.new[0].OwnMail__c) + ' alias ' + OfKit.mask(Trigger.new[0].OwnAlias__c)); }

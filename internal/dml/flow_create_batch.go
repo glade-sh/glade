@@ -19,10 +19,13 @@ type FlowCreateRow struct {
 	// Seq is the row's position in the batch's staging order: interview
 	// order, then element order within an interview.
 	Seq int
-	// group is shared by the rows of one record-collection Create Records,
-	// which save with one insert even when a later element saves them
-	// (saveStagedFlowCreates); 0 for a single row.
-	group      int
+	// flow and round tell the element runs apart (flowWriteBatch.shown).
+	flow  string
+	round int
+	// element and visit order the insert of rows before the save ends
+	// (flowCreateBatches). A visit stages the rows of one collection.
+	element    string
+	visit      int
 	updateOnly bool
 	fault      func(Result) error
 	// A terminal fault connector can stage a second Create Records.
@@ -30,7 +33,7 @@ type FlowCreateRow struct {
 	// wrap is the element's error for a row saved on its own.
 	wrap func(error) error
 	// flushFault is the staging interview's Flow fault for a row that failed
-	// when a later element saved it (saveStagedFlowCreates).
+	// when a later element saved it (saveFlowCreateRows).
 	flushFault func(error) error
 }
 
@@ -71,7 +74,8 @@ func (r FlowCreateRow) Recover(result Result) (FlowCreateRow, bool, error) {
 // stage their Create Records rows instead of saving each one. The host saves
 // the rows of each object with one insert after the interviews ran. The
 // returned function ends the collection and returns the rows grouped by
-// object, in the order of each object's first row.
+// object. Creates of one object that follow each other in an interview share a
+// group, and a create of another object between them parts it.
 //
 // NATIVE-UNCAPTURED: record-triggered Flows are bulkified. Salesforce runs
 // the interviews of a save batch (up to 200 records) together and performs
@@ -81,29 +85,56 @@ func (r FlowCreateRow) Recover(result Result) (FlowCreateRow, bool, error) {
 // for the 200 rows ("Flow Bulkification in Transactions", Salesforce Help).
 // No captured row pins the counts. Interviews run one after another here, so
 // a row stages when nothing reads its Id and any recovery can be batched
-// (flowRuleBatchableCreates). An interview saves its staged
-// rows itself before any element that could observe them.
+// (flowRuleBatchableCreates). The staged rows save before any element that
+// could observe them (showFlowCreates).
 func (e *Engine) CollectFlowCreates() func() [][]FlowCreateRow {
 	outer := e.flowBatch
 	collected := flowWriteBatch{}
 	e.flowBatch = &collected
 	return func() [][]FlowCreateRow {
 		e.flowBatch = outer
-		var batches [][]FlowCreateRow
-		index := make(map[string]int)
-		for i, row := range collected.creates {
-			row.Seq = i
-			key := strings.ToLower(row.Object)
-			at, found := index[key]
-			if !found {
-				at = len(batches)
-				index[key] = at
-				batches = append(batches, nil)
+		return e.groupFlowCreates(collected.creates)
+	}
+}
+
+// TakeFlowCreates empties the rows staged so far, in the groups that the end of
+// the collection gives.
+func (e *Engine) TakeFlowCreates() [][]FlowCreateRow {
+	if e.flowBatch == nil {
+		return nil
+	}
+	rows := e.flowBatch.creates
+	e.flowBatch.creates = nil
+	return e.groupFlowCreates(rows)
+}
+
+func (e *Engine) groupFlowCreates(rows []FlowCreateRow) [][]FlowCreateRow {
+	var batches [][]FlowCreateRow
+	if !e.EarlierRefusalsOnly {
+		for _, group := range batchFlowCreates(rows, func(row *FlowCreateRow) string { return strings.ToLower(row.Object) }, true) {
+			batch := make([]FlowCreateRow, len(group))
+			for k, i := range group {
+				batch[k] = rows[i]
+				batch[k].Seq = i
 			}
-			batches[at] = append(batches[at], row)
+			batches = append(batches, batch)
 		}
 		return batches
 	}
+	// Apex saved before API 50 keeps one insert for each object, as in v0.5.4.
+	index := make(map[string]int)
+	for i, row := range rows {
+		row.Seq = i
+		key := strings.ToLower(row.Object)
+		at, found := index[key]
+		if !found {
+			at = len(batches)
+			index[key] = at
+			batches = append(batches, nil)
+		}
+		batches[at] = append(batches[at], row)
+	}
+	return batches
 }
 
 // OrderUpdateFlowCreates applies the source trigger order to update-only
@@ -134,6 +165,7 @@ func (e *Engine) beginFlowCreateRule(rule storage.FlowRule) func() {
 	previous, previousNames := e.flowCreateRule, e.flowCreateNames
 	e.flowCreateRule, e.flowCreateNames = nil, nil
 	if e.flowBatch != nil && e.flowDepth == 1 {
+		e.flowBatch.flow = rule.Name
 		if terminalCreateRecovery(rule) {
 			e.flowCreateRule = &rule
 			e.flowCreateNames = map[string]bool{flowFrameKey(rule.Steps[0].RecordCreate.Name): true}
@@ -202,8 +234,8 @@ func (e *Engine) stageFlowCreate(create storage.FlowRecordCreate, targetName str
 }
 
 // stageFlowCreateRows adds the rows of one Create Records element to the
-// save's batch; collection marks the rows of a record collection, which
-// save together. It reports false when the rows must be saved at once.
+// save's batch; collection marks the rows of a record collection. It reports
+// false when the rows must be saved at once.
 func (e *Engine) stageFlowCreateRows(create storage.FlowRecordCreate, targetName string, records []storage.Record, collection bool) bool {
 	// A collection spanning multiple statements must keep its own chunk
 	// boundaries. Smaller collections can join one bulk save across interviews.
@@ -212,7 +244,8 @@ func (e *Engine) stageFlowCreateRows(create storage.FlowRecordCreate, targetName
 	}
 	if held := e.heldCreates; held != nil {
 		held.add("insert", e.flowElement.path+create.Name, e.heldSource, records, false)
-		held.group(flowSaveKey{"insert", e.flowElement.path + create.Name, targetName, false}).element = e.flowElement
+		group := held.group(flowSaveKey{"insert", e.flowElement.path + create.Name, targetName, false})
+		group.element, group.version = e.flowElement, e.activeFlowAPIVersion
 		return true
 	}
 	if e.flowBatch == nil || e.flowCreateRule == nil || e.flowDepth != 1 || e.recordTriggeredFlow == 0 || e.FlowDML == nil || len(e.flowSourceRecords) == 0 || !e.flowCreateNames[flowFrameKey(create.Name)] {
@@ -227,23 +260,23 @@ func (e *Engine) stageFlowCreateRows(create storage.FlowRecordCreate, targetName
 		return e.flowCreateError(invocableFlowActionRecordCreateError(targetName, create.Name, cause), cause)
 	}
 	source := e.flowSourceRecords[len(e.flowSourceRecords)-1]
-	group := 0
-	if collection {
-		group = len(e.flowBatch.creates) + 1
-	}
+	e.flowBatch.visits++
 	for _, record := range records {
-		e.appendFlowCreateRow(rule, targetName, record, source, group, wrap)
+		e.appendFlowCreateRow(rule, targetName, record, source, wrap)
+		row := &e.flowBatch.creates[len(e.flowBatch.creates)-1]
+		row.element, row.visit = rule.Name+"."+create.Name, e.flowBatch.visits
 	}
 	return true
 }
 
-func (e *Engine) appendFlowCreateRow(rule storage.FlowRule, targetName string, record storage.Record, source storage.ID, group int, wrap func(error) error) {
+func (e *Engine) appendFlowCreateRow(rule storage.FlowRule, targetName string, record storage.Record, source storage.ID, wrap func(error) error) {
 	e.flowBatch.creates = append(e.flowBatch.creates, FlowCreateRow{
 		Object:     targetName,
 		Record:     record.Clone(),
 		Source:     source,
 		updateOnly: strings.EqualFold(rule.RecordTriggerType, "Update"),
-		group:      group,
+		flow:       e.flowBatch.flow,
+		round:      e.flowBatch.round,
 		wrap:       wrap,
 		flushFault: func(cause error) error {
 			// Report the row as its own interview: its flow, its source record.
@@ -258,53 +291,17 @@ func (e *Engine) appendFlowCreateRow(rule storage.FlowRule, targetName string, r
 	})
 }
 
-// saveStagedFlowCreates saves, one by one, every row staged so far, before
-// an element runs that could observe them (a Get Records, an update, an
-// action, a subflow). The element then sees the rows the earlier interviews
-// and the earlier flows of the save created, as it did when each Create
-// Records saved at once: a later flow's Get Records counts an earlier flow's
-// created record (NATIVE flow_core/ordering.json F1_001 62.0 67.0 68.0).
+// saveStagedFlowCreates saves every row staged so far, in the order of the
+// elements, before something runs that could observe them. A later flow's Get
+// Records counts an earlier flow's created record (NATIVE
+// flow_core/ordering.json F1_001 62.0 67.0 68.0).
 func (e *Engine) saveStagedFlowCreates() error {
 	if e.flowBatch == nil || len(e.flowBatch.creates) == 0 {
 		return nil
 	}
-	pending := append([]FlowCreateRow(nil), e.flowBatch.creates...)
-	e.flowBatch.creates = e.flowBatch.creates[:0]
-	for i := 0; i < len(pending); {
-		end := i + 1
-		for pending[i].group != 0 && end < len(pending) && pending[end].group == pending[i].group {
-			end++
-		}
-		if end == i+1 {
-			if _, err := e.insertInvocableFlowRecord(pending[i].Record); err != nil {
-				if pending[i].recovery == nil {
-					return pending[i].flushFault(err)
-				}
-				next, recoveryErr := pending[i].recovery(err)
-				if recoveryErr != nil {
-					return recoveryErr
-				}
-				if _, err := e.insertInvocableFlowRecord(next.Record); err != nil {
-					return next.flushFault(err)
-				}
-			}
-			i = end
-			continue
-		}
-		// A record collection's rows save with one insert, as when its
-		// element saved them (NATIVE
-		// internal/apextest/testdata/conformance/s043-flowcreate-input/org.tsv:4-5
-		// fc_anon anonymous 62.0 67.0: Trigger.new.size() = 2).
-		rows := make([]storage.Record, 0, end-i)
-		for _, row := range pending[i:end] {
-			rows = append(rows, row.Record)
-		}
-		if failed, err := e.insertInvocableFlowRecords(rows); err != nil {
-			return pending[i+failed].flushFault(err)
-		}
-		i = end
-	}
-	return nil
+	pending := e.flowBatch.creates
+	e.flowBatch.creates = nil
+	return e.saveFlowCreateRows(pending)
 }
 
 // SaveStagedFlowCreates saves the rows staged so far before the host re-fires
@@ -346,7 +343,7 @@ func flowRuleObservesCreatesOutsideSteps(rule storage.FlowRule) bool {
 // connector,
 // whose created Id nothing in the flow reads. The elements around them may
 // be anything; an element that could observe a staged row saves it first
-// (saveStagedFlowCreates).
+// (showFlowCreates).
 func flowRuleBatchableCreates(rule storage.FlowRule) map[string]bool {
 	if len(rule.Paths) != 0 {
 		return nil

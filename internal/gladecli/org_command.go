@@ -220,7 +220,7 @@ func runOrgCreate(args []string, w, stderr io.Writer) error {
 	if err := validateServerBindAllowed(addr); err != nil {
 		return err
 	}
-	store, _, err := openDBStore(w, dbOpenPath, projectRoot)
+	store, _, err := openDBStoreWith(w, dbOpenPath, projectRoot, dbOpenOptions{warn: newDBWarner(stderr)})
 	if err != nil {
 		return err
 	}

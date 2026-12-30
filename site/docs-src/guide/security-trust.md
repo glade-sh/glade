@@ -81,7 +81,7 @@ from the platform archive.
 
 ### Release assets
 
-- Platform archives for macOS and Linux, each with a `.sha256` file.
+- Platform archives for macOS and Linux (`.tar.gz`), each with a `.sha256` file. A release that passed the Windows check also has Windows archives (`.zip`).
 - `SHA256SUMS.txt` with SHA-256 entries for the published files. The current
   GitHub Release inventory includes the audit bundle. The pinned mirror
   inventory covers versioned download files. Older lists cover platform

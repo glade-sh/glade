@@ -1,0 +1,22 @@
+@IsTest private class MsTest {
+    static List<String> o = new List<String>();
+    static String err(Exception e) { return '{' + e.getTypeName() + ': ' + e.getMessage().replace('\n', ' ').left(250) + '}'; }
+    static String access(Id parent) { List<String> l = new List<String>(); for (SetupEntityAccess a : [SELECT SetupEntityType, SetupEntityId FROM SetupEntityAccess WHERE ParentId = :parent ORDER BY SetupEntityType]) l.add(a.SetupEntityType); try { for (SObject t : Database.query('SELECT Name, Visibility FROM PermissionSetTabSetting WHERE ParentId = :parent')) l.add('tab ' + t.get('Name') + ' ' + t.get('Visibility')); } catch (Exception e) { l.add('tabs ' + err(e)); } return l.isEmpty() ? 'none' : String.join(l, ', '); }
+    static Id grp(String n) { return [SELECT Id FROM PermissionSetGroup WHERE DeveloperName = :n].Id; }
+    static void rows(String n) { Id g = grp(n); try { Test.calculatePermissionSetGroup(g); } catch (Exception e) { o.add('calculate ' + err(e)); } o.add('status ' + [SELECT Status FROM PermissionSetGroup WHERE Id = :g].Status); for (SObject s : Database.query('SELECT Id, Name, Type FROM PermissionSet WHERE PermissionSetGroupId = :g')) o.add('own set, type ' + s.get('Type') + ': ' + access(s.Id)); o.add('member: ' + access([SELECT Id FROM PermissionSet WHERE Name = 'MsMember'].Id)); try { for (SObject m : Database.query('SELECT Id FROM MutingPermissionSet WHERE DeveloperName = \'MsMute\'')) o.add('muting set: ' + access(m.Id)); } catch (Exception e) { o.add('muting set ' + err(e)); } System.assert(false, 'OBS ' + String.join(o, ' ; ')); }
+    static void asUser(String n) { User u = new User(LastName = 'u', Alias = 'msu', Email = 'u@example.invalid', Username = 'ms' + UserInfo.getOrganizationId().toLowerCase() + '@example.invalid', TimeZoneSidKey = 'America/Los_Angeles', LocaleSidKey = 'en_US', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US', ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User'].Id);
+        System.runAs(new User(Id = UserInfo.getUserId())) { insert u; if (n != null) { Id g = grp(n); try { Test.calculatePermissionSetGroup(g); } catch (Exception e) { o.add('calculate ' + err(e)); } insert new PermissionSetAssignment(AssigneeId = u.Id, PermissionSetGroupId = g); } }
+        List<String> r = new List<String>(); for (SetupEntityAccess a : [SELECT SetupEntityType FROM SetupEntityAccess WHERE ParentId IN (SELECT PermissionSetId FROM PermissionSetAssignment WHERE AssigneeId = :u.Id) AND SetupEntityId IN :ids()]) r.add(a.SetupEntityType); r.sort(); o.add('rows through the assignment: ' + (r.isEmpty() ? 'none' : String.join(r, ', ')));
+        System.runAs(u) {
+            try { for (SObject a : Database.query('SELECT IsAccessible, IsVisible FROM AppMenuItem WHERE Name = \'MsApp\'')) o.add('AppMenuItem accessible ' + a.get('IsAccessible') + ', visible ' + a.get('IsVisible')); } catch (Exception e) { o.add('AppMenuItem ' + err(e)); }
+            try { List<SObject> l = Database.query('SELECT Name FROM UserAppMenuItem WHERE Name = \'MsApp\''); o.add('UserAppMenuItem ' + l.size()); } catch (Exception e) { o.add('UserAppMenuItem ' + err(e)); }
+            try { Boolean app = false, tab = false; for (Schema.DescribeTabSetResult s : Schema.describeTabs()) { if (s.getLabel() == 'MsApp') app = true; for (Schema.DescribeTabResult t : s.getTabs()) if (t.getLabel() == 'MsTab') tab = true; } o.add('describeTabs: app ' + app + ', tab ' + tab); } catch (Exception e) { o.add('describeTabs ' + err(e)); }
+            for (String q : new List<String>{ 'ApexClass WHERE Name = \'MsCls\'', 'ApexPage WHERE Name = \'MsPage\'' }) try { o.add(q.substringBefore(' ') + ' by query ' + Database.countQuery('SELECT COUNT() FROM ' + q)); } catch (Exception e) { o.add(q.substringBefore(' ') + ' ' + err(e)); } }
+        System.assert(false, 'OBS ' + String.join(o, ' ; ')); }
+    static Set<Id> ids() { Set<Id> s = new Set<Id>{ [SELECT Id FROM ApexClass WHERE Name = 'MsCls'].Id, [SELECT Id FROM ApexPage WHERE Name = 'MsPage'].Id }; for (SetupEntityAccess a : [SELECT SetupEntityId FROM SetupEntityAccess WHERE Parent.Name = 'MsMember']) s.add(a.SetupEntityId); return s; }
+    @IsTest static void rows_MsOpen() { rows('MsOpen'); }
+    @IsTest static void rows_MsShut() { rows('MsShut'); }
+    @IsTest static void user_MsOpen() { asUser('MsOpen'); }
+    @IsTest static void user_MsShut() { asUser('MsShut'); }
+    @IsTest static void user_nobody() { asUser(null); }
+}

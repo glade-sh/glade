@@ -1,0 +1,9 @@
+capture: save ends, forms of a value, 2026-12-29, one one-day Developer scratch org of a campaign
+Dev Hub, each case asked twice with equal answers. org.tsv: the first answers. Apex and flows 62.0.
+ap = the statement itself, wf = a workflow field update, fb = a flow before the save, fa = a flow
+after the save that updates its own record. Mail__c gets A.B@Example.COM; Pick__c (restricted) and
+Free__c (unrestricted), both with the one value Open, get open; freeOther = Something.
+The class prints the address with (at). The saved copy had blanked the written address and kept only
+the last of the workflow rules, which were deployed one after the other; both stand here as the
+capture script wrote them. Salesforce refuses to deploy the workflow of freeOther (Invalid literal
+value for picklist).

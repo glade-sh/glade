@@ -471,10 +471,32 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 				return Null, err
 			}
 		}
-		if ordinaryDatabaseCall && isUserModeAccessLevel(accessLevel) && accessLevelPermissionSetID(accessLevel) == "" && externalIDField == "" {
+		// NATIVE partial_user_mode/org.tsv *_plain istest 67.0: without an AccessLevel
+		// the rows are refused in the same way.
+		defaultPartial := !allOrNone && (op == "update" || op == "delete") && !isDatabaseAccessLevelValue(accessLevel) && vm.runAsSecureDefaults()
+		if ordinaryDatabaseCall && (isUserModeAccessLevel(accessLevel) && accessLevelPermissionSetID(accessLevel) == "" || defaultPartial) && externalIDField == "" {
 			if !allOrNone {
-				if failures, handled := vm.explicitRunAsPartialFailures(op, checked, explicitAllOrNoneIDList); handled {
+				failures, denied := vm.explicitRunAsPartialFailures(op, checked, explicitAllOrNoneIDList)
+				if denied > 0 && denied == len(failures) {
+					if defaultPartial {
+						// The refused update counts (person_account_followups/review2/org.tsv
+						// api_existing_update test 50.0 to 68.0).
+						if err := vm.chargeDMLPermissionDenial(denied, dmlOptions); err != nil {
+							return Null, err
+						}
+					}
 					return fieldKeyDMLResultsValue(op, args[0], inputRows(failures)), nil
+				}
+				if denied > 0 {
+					refused := make([]*dml.Result, 0, len(failures))
+					for _, row := range inputRows(failures) {
+						if row.Error == "" {
+							refused = append(refused, nil)
+							continue
+						}
+						refused = append(refused, &row)
+					}
+					refuseRows(refused)
 				}
 			} else if op != "upsert" {
 				if err := vm.explicitRunAsObjectDMLDenial(op, args[0], explicitAllOrNoneIDList); err != nil {
@@ -605,7 +627,14 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 			len(args) == 3 && args[1].Kind == ValueBool && allOrNone &&
 			isUserModeAccessLevel(accessLevel) && accessLevelPermissionSetID(accessLevel) == ""
 		if op == "delete" && defaultPartialFieldPolicy && !idListInput {
-			refusals = vm.inactiveUserDeleteFailures(args[0])
+			for i, failure := range vm.inactiveUserDeleteFailures(args[0]) {
+				if refusals == nil {
+					refusals = make([]dml.Result, len(dmlAccessRecords(args[0])))
+				}
+				if refusals[i].Error == "" {
+					refusals[i] = failure
+				}
+			}
 		}
 		if err := vm.enforceUserModeDMLAccessSkipping(permissionOp, args[0], accessLevel, !allOrNone, fieldErrorAtZero, refusals, externalIDField); err != nil {
 			return Null, err
@@ -775,7 +804,12 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 		if major, known := apexversion.Major(vm.currentMethod.APIVersion); known && major < 53 {
 			trimmed := append([]dml.Result(nil), results...)
 			for i := range trimmed {
-				fieldDenied := dmlOptions.ExplicitUserMode && strings.HasPrefix(trimmed[i].Error, "Operation failed due to fields being inaccessible on Sobject ")
+				// NATIVE partial_user_mode/org.tsv update_F_N istest 50.0: so do the
+				// rows of an object that the user may not edit.
+				fieldDenied := dmlOptions.ExplicitUserMode && (strings.HasPrefix(trimmed[i].Error, "Operation failed due to fields being inaccessible on Sobject ") ||
+					i < len(refusals) && refusals[i].Error != "")
+				// NATIVE refused_row_ids/org.tsv flowBefore_x istest 50.0 51.0: a row that
+				// a flow refused before the save counts as failed too.
 				if !trimmed[i].Success && trimmed[i].ID != "" && !fieldDenied {
 					trimmed[i].ID = ""
 				}
@@ -791,14 +825,15 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 	// active record. A failed insert or an unmatched Id has no result Id. A list
 	// matched by key does the same (upsert_order keyRefused and storedOrder rows).
 	if op == "upsert" && ordinaryDatabaseCall && (externalIDField == "" || strings.EqualFold(externalIDField, "Id") || args[0].Kind == ValueList) &&
-		apexversion.AtLeast(vm.currentMethod.APIVersion, 53) && vm.Org != nil && hasDMLFailures(results) {
+		vm.Org != nil && hasDMLFailures(results) {
+		current := apexversion.AtLeast(vm.currentMethod.APIVersion, 53)
 		objectTypes := vm.dmlExceptionObjectTypes(args[0])
 		rows := value.Coll.GetList()
 		if value.Kind != ValueList {
 			rows = []Value{value}
 		}
 		for i, result := range results {
-			if result.Success || result.ID == "" {
+			if result.Success || result.ID == "" || !current {
 				continue
 			}
 			_, record, found := storage.LookupRecordByID(vm.Org.Objects[objectTypes[i]].Records, result.ID)
@@ -1309,19 +1344,17 @@ func (vm *VM) applyRecordFieldTruncation(record *storage.Record) {
 		if !ok {
 			continue
 		}
-		field := definition.Fields[canonical]
+		// The limit that the engine refuses by is the one that truncates.
+		field := dml.CapturedTextLength(definition.APIName, canonical, definition.Fields[canonical], !vm.newRefusals())
 		// setOptions truncation uses the same textarea limit as
 		// explicit Database options, without normalizing embedded newlines.
 		textArea := field.Type == storage.FieldString && strings.EqualFold(strings.TrimSpace(field.DisplayType), "TEXTAREA")
 		if field.Length <= 0 || (!vmSingleLineTextField(field) && !textArea) {
 			continue
 		}
-		runes := []rune(value.String)
-		if len(runes) <= field.Length {
-			continue
+		if cut, long := dml.TruncatedTextValue(field, value); long {
+			record.Fields[fieldName] = cut
 		}
-		value.String = string(runes[:field.Length])
-		record.Fields[fieldName] = value
 	}
 }
 
@@ -1899,6 +1932,9 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 		bound := int(int32(start) + int32(size))
 		if bound > len(records.Coll.GetList()) {
 			return Null, receiver, false, true, newExceptionError("InvalidParameterValueException", fmt.Sprintf("Fetch beyond bound detected: %d", bound))
+		}
+		if _, _, other := vm.handleOfAnotherUser(receiver); other && vm.newRefusals() {
+			return Null, receiver, false, true, newExceptionError("System.FatalCursorException", "Only the user who executed the original query can access additional results.")
 		}
 		var snapshots []Value
 		if bound >= start {
@@ -2660,7 +2696,9 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	if err := vm.incrementLimit("dmlStatements", 1); err != nil {
 		return Null, err
 	}
-	if err := vm.incrementLimit("dmlRows", len(recordsForChecks)); err != nil {
+	// A merge counts as one row, however many records it takes away.
+	// NATIVE merge_delete_flows/org.tsv istest 50.0 62.0 67.0 68.0.
+	if err := vm.incrementLimit("dmlRows", 1); err != nil {
 		return Null, err
 	}
 	if err := vm.incrementLimit("cpuTime", len(recordsForChecks)); err != nil {
@@ -2680,12 +2718,14 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	// before the master update. A refusal at any stage rejects the group.
 	point := vm.beginDMLRollbackPoint(true, false)
 	accepted := false
+	var flows deleteAttempt
 	defer func() {
 		if accepted {
 			vm.finishDMLRollbackPoint(point)
 		} else if err := vm.restoreSaveAttempt(point); err != nil {
 			out, outErr = Null, err
 		}
+		flows.finish(accepted)
 	}()
 	reject := func(failures []dml.Result) (Value, error) {
 		if allOrNone && hasDMLFailures(failures) {
@@ -2701,10 +2741,33 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	if err != nil {
 		return Null, err
 	}
-	if failures, err := vm.runTriggers(triggerTimingBefore, "delete", duplicates, duplicateBefore, result); err != nil {
+	beforeTriggerOld := duplicateBefore
+	if flowEngine := vm.flowsBeforeMerge(duplicates, result); flowEngine != nil {
+		flows.end = vm.beginFlowAttempt(result)
+		flowPoint := vm.beginDMLRollbackPoint(true, false)
+		refused, whole := flowEngine.RunMergeFlows(duplicates, false)
+		if !whole {
+			if err := vm.restoreSaveAttempt(flowPoint); err != nil {
+				return Null, err
+			}
+			flows.finish(false)
+			flows.end = vm.beginFlowAttempt(result)
+			flowEngine = vm.flowsBeforeMerge(duplicates, result)
+			refused, _ = flowEngine.RunMergeFlows(duplicates, true)
+		} else {
+			vm.finishDMLRollbackPoint(flowPoint)
+		}
+		if refused != nil {
+			return reject([]dml.Result{*refused})
+		}
+		if beforeTriggerOld, err = vm.oldRecords("delete", duplicates); err != nil {
+			return Null, err
+		}
+	}
+	if failures, err := vm.runTriggers(triggerTimingBefore, "delete", duplicates, beforeTriggerOld, result); err != nil {
 		return Null, err
 	} else if hasDMLFailures(failures) {
-		return reject(failures)
+		return reject(vm.refusedMergeDeletes(failures))
 	}
 	// The save of the master starts from what the delete triggers left of it.
 	masterBefore, err := vm.oldRecords("update", master)
@@ -2731,7 +2794,7 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	if failures, err := vm.runTriggers(triggerTimingAfter, "delete", duplicates, duplicateBefore, result); err != nil {
 		return Null, err
 	} else if hasDMLFailures(failures) {
-		return reject(failures)
+		return reject(vm.refusedMergeDeletes(failures))
 	}
 	stored, err := vm.oldRecords("update", master)
 	if err != nil {
@@ -2772,6 +2835,31 @@ func (vm *VM) executeDatabaseMergeWithMode(args []Value, mode ir.DMLMode, result
 	}
 	accepted = true
 	return vm.mergeResultValue(master[0].ID, args[1].Kind == ValueList, results), nil
+}
+
+// refusedMergeDeletes names the status code of a losing record whose delete a
+// trigger refuses. The master's update keeps FIELD_CUSTOM_VALIDATION_EXCEPTION.
+// NATIVE merge_refusal_stages/org.tsv merge1BD, merge1AD, merge2BD, merge2AD
+// istest 50.0 62.0 67.0 68.0. Apex saved before API 50 keeps the code of v0.5.4.
+func (vm *VM) refusedMergeDeletes(failures []dml.Result) []dml.Result {
+	if !vm.newRefusals() {
+		return failures
+	}
+	for i := range failures {
+		if !failures[i].TriggerAddError {
+			continue
+		}
+		failures[i].StatusCode = "DELETE_FAILED"
+		for j := range failures[i].Errors {
+			failures[i].Errors[j].StatusCode = "DELETE_FAILED"
+		}
+	}
+	// One error stands for the whole merge, at index 0 (NATIVE
+	// merge_delete_flows/org.tsv *_two_after_statement istest 50.0 62.0 67.0 68.0).
+	if first := slices.IndexFunc(failures, func(row dml.Result) bool { return !row.Success && row.Error != "" }); first >= 0 {
+		return failures[first : first+1]
+	}
+	return failures
 }
 
 func markMergeDuplicateOldRecords(records []storage.Record, masterID storage.ID) {
@@ -2855,8 +2943,13 @@ func (vm *VM) mergeResultValue(masterID storage.ID, listInput bool, results []dm
 	if len(results) == 0 {
 		group = dml.Result{ID: masterID, Error: "merge requires duplicate records", StatusCode: "MISSING_ARGUMENT"}
 	}
+	// Apex saved before API 50 gets the empty slot, as in v0.5.4.
+	refused := vm.newRefusals() && hasDMLFailures(results)
 	for _, result := range results {
 		if !result.Success {
+			if refused && result.Error == "" {
+				continue // A trigger's list has an empty slot for each other record.
+			}
 			group = result
 			group.ID = masterID
 			group.MergedRecordIDs = nil
@@ -3196,7 +3289,7 @@ func (vm *VM) beginDMLRollbackPoint(enabled, forceSnapshot bool) *dml.SaveAttemp
 	effects := vm.snapshotSideEffects()
 	scope.RestoreEffects = func() { vm.restoreSideEffects(effects, !forceSnapshot) }
 	statements, rows, mails := vm.limits.DMLStatements, vm.limits.DMLRows, vm.limits.EmailInvokes
-	queries, queryRows := vm.limits.Queries, vm.limits.QueryRows
+	queries, queryRows, flowAggregates := vm.limits.Queries, vm.limits.QueryRows, vm.limits.flowAggregates
 	immediate := vm.limits.PublishImmediateDML
 	scope.RestoreCharges = func(queueable int) {
 		// NATIVE queueable_retry_counts/org.tsv. Only accepted submissions
@@ -3206,6 +3299,7 @@ func (vm *VM) beginDMLRollbackPoint(enabled, forceSnapshot bool) *dml.SaveAttemp
 		// NATIVE save_nested_charges_granted/org.tsv. Explicit rollback
 		// keeps these charges and never calls this hook.
 		vm.limits.Queries, vm.limits.QueryRows = queries, queryRows
+		vm.restoreFlowAggregates(flowAggregates)
 		vm.limits.PublishImmediateDML = immediate
 		vm.limits.DMLStatements, vm.limits.DMLRows, vm.limits.EmailInvokes = statements, rows, mails
 	}
@@ -3214,6 +3308,7 @@ func (vm *VM) beginDMLRollbackPoint(enabled, forceSnapshot bool) *dml.SaveAttemp
 		if previous == nil && !forceSnapshot {
 			vm.isolationJournal = previous
 		}
+		vm.queueRefusedFutures()
 	}
 	vm.saveAttempt = dml.BeginSaveAttempt(parent, scope)
 	return vm.saveAttempt
@@ -3298,7 +3393,11 @@ func (vm *VM) applyDMLWithRowFailures(op string, value Value, allOrNone bool, ex
 	if userMode {
 		deployedCaseUpdate := options.ExplicitUserMode && options.UpdateSharingReadOnly
 		checksRowAccess := op != "undelete" || scope == ""
-		if err := parents.preflightRecordAccess(op, value, externalIDField, true, checksRowAccess, deployedCaseUpdate, !allOrNone && scope == ""); err != nil {
+		checked := value
+		if refusals != nil && value.Kind == ValueList {
+			checked = setupInsertRowsRemaining(value, refusals)
+		}
+		if err := parents.preflightRecordAccess(op, checked, externalIDField, true, checksRowAccess, deployedCaseUpdate, !allOrNone && scope == ""); err != nil {
 			return nil, err
 		}
 	}
@@ -3345,8 +3444,10 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		records, targets, err = parents.recordsFromTriggerRetryInput(value)
 	} else {
 		vm.recordDMLRecordConversion(false)
+		parents.ownRows = pass.ownRows
 		records, targets, err = parents.recordsFromValueUnchecked(value)
 	}
+	parents.ownRows, pass.ownRows = false, false // Triggers can keep the rows.
 	if err != nil {
 		return nil, err
 	}
@@ -3362,7 +3463,7 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 	// with the results after all filters, chunks and retries have returned.
 	// A save inside a trigger is a statement of its own.
 	// NATIVE ids_during_a_large_save/org.tsv, errors_on_the_callers_records/org.tsv
-	if !nestedPass {
+	if !nestedPass && !pass.unread {
 		defer func(callers []*Value) {
 			if outErr != nil || len(out) == 0 || allOrNone && hasDMLFailures(out) {
 				return
@@ -3462,8 +3563,8 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 	// Rows rejected by partial field checks still count toward this call. Rows
 	// a delete cascades to do not (cascade_undelete/org.tsv).
 	dmlRows := len(records) + rejectedRows
-	if chargeLimits {
-		if err := vm.incrementLimit("dmlRows", dmlRows); err != nil {
+	if chargeLimits && !options.FlowPartPaid() {
+		if err := vm.incrementLimit("dmlRows", dmlRows+options.FlowRepeatedRows()); err != nil {
 			return nil, err
 		}
 	}
@@ -3635,6 +3736,7 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		endShareLookup := func() { endCaseShares(); endRecordAccess() }
 		failures := make([]dml.Result, len(records))
 		userID := vm.currentUserID()
+		noted := false // An exception is that of its first refused row.
 		for i, record := range records {
 			kind, id := op, record.ID
 			if op == "upsert" {
@@ -3653,8 +3755,12 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 				// v0.5.4 checked a junction of Automated Process on insert only.
 				// Before 50.0 only an insert asks, as in 0.5.4.
 				junctionMode := resolvedMode == "USER_MODE" && (op == "insert" || vm.newRefusals() && !vm.actingAsAutomatedProcess())
-				if checkParents && vm.insertReferenceDenied(record, userID, junctionMode) ||
-					resolvedMode == "USER_MODE" && vm.manualCaseShareCreateDenied(record, userID) {
+				referenceDenied := checkParents && vm.insertReferenceDenied(record, userID, junctionMode)
+				if referenceDenied || resolvedMode == "USER_MODE" && vm.manualCaseShareCreateDenied(record, userID) {
+					if referenceDenied && !(allOrNone && noted) {
+						noted = true
+						vm.noteReferenceRefusal(record, storage.Record{}, userID, allOrNone)
+					}
 					failures[i] = dml.Result{StatusCode: "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", Error: "insufficient access rights on cross-reference id", UpsertCreated: op == "upsert"}
 				}
 				continue
@@ -3670,6 +3776,10 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 			if resolvedMode == "USER_MODE" && kind == "update" && (op == "update" || vm.newRefusals() && !vm.actingAsAutomatedProcess()) {
 				allowed, junction := vm.updateReferenceAccess(stored, record, userID)
 				if !allowed {
+					if !(allOrNone && noted) {
+						noted = true
+						vm.noteReferenceRefusal(record, stored, userID, allOrNone)
+					}
 					failures[i] = crossReferenceUpdateDenial(stored.ID, allOrNone)
 					continue
 				}
@@ -3684,11 +3794,19 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 			if op == "update" || op == "upsert" {
 				allowed = vm.ownerChangeAllowed(stored, record, userID, resolvedMode, allowed)
 				if allowed && vm.lookupReferenceDenied(record, stored, userID) {
+					if !(allOrNone && noted) {
+						noted = true
+						vm.noteReferenceRefusal(record, stored, userID, allOrNone)
+					}
 					failures[i] = crossReferenceUpdateDenial(stored.ID, allOrNone)
 					continue
 				}
 			}
 			if !allowed {
+				if !(allOrNone && noted) {
+					noted = true
+					vm.noteRecordRefusal(op, stored, userID, allOrNone)
+				}
 				code := "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY"
 				if op == "delete" || options.UpdateSharingReadOnly &&
 					(vm.persistedUpdateUsesReadOnlyStatus(stored) || options.ExplicitUserMode && vm.deployedCaseUpdateHidden(stored)) {
@@ -4128,24 +4246,26 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		// These input errors keep a row out of the trigger lists, without
 		// ending the other rows' turn or asking for a retry.
 		// NATIVE dml_row_order/org.tsv odd, refuse_text.
-		if op == "delete" || op == "update" && !options.AllowFieldTruncation && vm.hasTriggerForDML(triggerTimingBefore, op, records) {
+		if op == "delete" || (op == "update" || op == "insert") && vm.newRefusals() && !options.AllowFieldTruncation && (vm.hasTriggerForDML(triggerTimingBefore, op, records) || vm.hasAfterTriggerForDML(op, records)) {
 			for i, record := range records {
 				if len(identityFailures) > 0 && identityFailures[i].Error != "" {
 					continue
 				}
 				var failure dml.Result
-				if op == "delete" && before[i].System.IsDeleted {
+				if op == "delete" && before[i].System.IsDeleted && !storage.KeepsNoDeletedRow(before[i].Object) {
 					failure = dmlFailure(record.ID, "entity is deleted", "ENTITY_IS_DELETED", nil)
-				} else if op == "update" {
+				} else if op != "delete" {
 					if i >= len(targets) || targets[i] == nil {
 						continue
 					}
 					if _, attached := targets[i].Fields[sobjectDMLOptionsField]; attached {
 						continue
 					}
-					if vm.newRefusals() {
-						failure = dml.UpdateTextFailure(vm.Org, before[i].Object, record)
+					object := record.Object
+					if op == "update" {
+						object = before[i].Object
 					}
+					failure = dml.GivenValueFailure(vm.Org, object, record, vm.shortNumberRefusal())
 				}
 				if failure.Error == "" {
 					continue
@@ -4161,9 +4281,9 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		}
 		if hasDMLFailures(identityFailures) {
 			appendDMLResultTrace(result, op, records, identityFailures)
-			if allOrNone && (op == "insert" || slices.ContainsFunc(identityFailures, func(row dml.Result) bool {
-				return row.Error != "" && row.StatusCode != "ENTITY_IS_DELETED" && row.StatusCode != "MISSING_ARGUMENT" && row.StatusCode != "STRING_TOO_LONG"
-			})) {
+			if allOrNone && slices.ContainsFunc(identityFailures, func(row dml.Result) bool {
+				return row.Error != "" && !dml.RefusesGivenValue(row) && (op == "insert" || row.StatusCode != "ENTITY_IS_DELETED" && row.StatusCode != "MISSING_ARGUMENT")
+			}) {
 				return identityFailures, nil
 			}
 			sources = sources.survivors(identityFailures, "identity", &pass.failures)
@@ -4234,6 +4354,7 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		ensureRollback(false)
 	}
 	triggerRowFailure := false
+	flowRefused := false // A flow before the save refused a row.
 	originalUpdateRecords := records
 	beforeTriggerRecords := records
 	if op == "update" {
@@ -4245,9 +4366,13 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		vm.applyBeforeDMLDerivedFields(beforeTriggerRecords)
 		if op == "insert" && !allOrNone && len(beforeTriggerRecords) > 1 && vm.hasBeforeSaveFlowForDML(beforeTriggerRecords) {
 			flowEngine := vm.newDeferredAutomationDMLEngine(result)
+			flowEngine.FlowSources = len(beforeTriggerRecords)
+			flowEngine.Options.AllowFieldTruncation = options.AllowFieldTruncation
 			flowFailures := make([]dml.Result, len(beforeTriggerRecords))
 			for i := range beforeTriggerRecords {
 				flowFailures[i].Success = true
+			}
+			for i := 0; i < len(beforeTriggerRecords); i++ {
 				rowRollback := vm.beginDMLRollbackPoint(true, false)
 				flowErr := flowEngine.ApplyBeforeSaveFlows(beforeTriggerRecords[i : i+1])
 				if flowErr == nil {
@@ -4266,8 +4391,12 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 					return nil, rollbackErr
 				}
 				flowFailures[i] = failure
+				if dml.FlowRefusesWholeSave(flowErr) {
+					i = refuseSaveBatch(flowFailures, i, failure)
+				}
 			}
 			if hasDMLFailures(flowFailures) {
+				flowRefused = vm.newRefusals()
 				sources = sources.survivors(flowFailures, "before flow", &pass.failures)
 				records, before, targets = filterDMLInputs(beforeTriggerRecords, before, targets, flowFailures)
 				beforeTriggerRecords = records
@@ -4280,7 +4409,37 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 					return beforeFailures, nil
 				}
 			}
+		} else if !options.NestedFlowBatch() && vm.newRefusals() {
+			flowFailures, err := vm.beforeSaveFlowRefusals(beforeTriggerRecords, op == "update", options.AllowFieldTruncation, result)
+			if err != nil {
+				ensureRollback(false)
+				if rollbackErr := restoreRollback(); rollbackErr != nil {
+					return nil, rollbackErr
+				}
+				return nil, err
+			}
+			if hasDMLFailures(flowFailures) {
+				ensureRollback(false)
+				flowRefused = true
+				sources = sources.survivors(flowFailures, "before flow", &pass.failures)
+				given := records
+				records, _, _ = filterDMLInputs(given, nil, nil, flowFailures)
+				beforeTriggerRecords, before, targets = filterDMLInputs(beforeTriggerRecords, before, targets, flowFailures)
+				if op == "insert" {
+					records = beforeTriggerRecords
+				}
+				originalUpdateRecords = records
+				if len(beforeFailures) > 0 {
+					beforeFailures = mergeDMLResults(beforeFailures, flowFailures)
+				} else {
+					beforeFailures = flowFailures
+				}
+				if len(records) == 0 {
+					return beforeFailures, restoreRollback()
+				}
+			}
 		} else if !options.NestedFlowBatch() {
+			// Apex saved before API 50 keeps the answers of v0.5.4.
 			if err := vm.applyBeforeSaveFlows(beforeTriggerRecords, result); err != nil {
 				ensureRollback(false)
 				if rollbackErr := restoreRollback(); rollbackErr != nil {
@@ -4310,8 +4469,55 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		vm.applyBeforeDMLDerivedFields(beforeTriggerRecords)
 		vm.normalizeBeforeDMLMultiPicklistFields(beforeTriggerRecords)
 	}
+	flowsFirst, beforeTriggerOld := false, before
+	if flowEngine := vm.flowsBeforeDeleteTriggers(op, records, result); flowEngine != nil && !pass.engineFlows {
+		flowsFirst = true
+		ensureRollback(false)
+		if pass.runs == nil {
+			pass.runs = &dml.SaveRuns{}
+		}
+		end, runs := vm.beginFlowAttempt(result), pass.runs
+		pass.deletes = &deleteAttempt{end: func(keep bool) { runs.ForgetDeleteFlows(); end(keep) }}
+		defer pass.deletes.finish(false)
+		flowEngine.Options = options
+		flowEngine.Options.ApexSourceAPIVersion = vm.currentSourceExecutionPolicy().APIVersion
+		flowEngine.Options.AtomicDelete = allOrNone
+		flowFailures, whole := flowEngine.RunDeleteFlows(records, pass.runs)
+		if len(flowFailures) == 0 && !whole {
+			if rollbackErr := restoreRollback(); rollbackErr != nil {
+				return nil, rollbackErr
+			}
+			pass.deletes.finish(false)
+			pass.deletes, pass.engineFlows = nil, true
+			return vm.applyDMLWithAccessPolicy(op, value, allOrNone, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, 0, pass)
+		}
+		if hasDMLFailures(flowFailures) {
+			flowRefused = true
+			appendDMLResultTrace(result, op, records, flowFailures)
+			sources = sources.survivors(flowFailures, "before flow", &pass.failures)
+			records, before, targets = filterDMLInputs(records, before, targets, flowFailures)
+			beforeTriggerRecords = records
+			if len(beforeFailures) > 0 {
+				beforeFailures = mergeDMLResults(beforeFailures, flowFailures)
+			} else {
+				beforeFailures = flowFailures
+			}
+			if !allOrNone && !whole {
+				return vm.retryPartialTriggerDML(op, triggerInput, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, beforeFailures, rollback, pass)
+			}
+			if len(records) == 0 || !whole {
+				return beforeFailures, restoreRollback()
+			}
+		}
+		// The before trigger sees what the flows made of the record, and the after
+		// trigger the record from before them.
+		// NATIVE delete_flow_order/org.tsv FoSelfTest istest 68.0.
+		if beforeTriggerOld, err = vm.oldRecords(op, records); err != nil {
+			return nil, err
+		}
+	}
 	if op != "undelete" {
-		triggerFailures, triggerRecords, triggerErr := vm.runTriggersByObject(triggerTimingBefore, op, beforeTriggerRecords, before, triggerGroupLimit, byID, pass.apexListType, result)
+		triggerFailures, triggerRecords, triggerErr := vm.runTriggersByObject(triggerTimingBefore, op, beforeTriggerRecords, beforeTriggerOld, triggerGroupLimit, byID, pass.apexListType, result)
 		triggerRowFailure = hasDMLFailures(triggerFailures)
 		beforeTriggerRecords = triggerRecords
 		err = triggerErr
@@ -4414,6 +4620,7 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		return nil, err
 	}
 	engine := vm.newDeferredAutomationDMLEngine(result)
+	engine.JoinSave(pass.partOf)
 	if contactRelations {
 		engine.PendingContactRelations = make(map[storage.ID]dml.ContactRelationChanges)
 	}
@@ -4422,13 +4629,7 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 	engine.Options.ApexSourceAPIVersion = vm.currentSourceExecutionPolicy().APIVersion
 	engine.Options.AllowBatchUniqueValueSwap = allOrNone
 	engine.Options.EnforceDuplicateRules = op == "insert" || op == "update" || op == "upsert"
-	if op == "insert" {
-		// dec_DecHashProbe_F17/F20: the insert rejection wording follows the API.
-		engine.Options.ScaledNumberOverflow = 1
-		if apexversion.AtLeast(vm.currentMethod.APIVersion, 65) {
-			engine.Options.ScaledNumberOverflow = 2
-		}
-	}
+	engine.Options.ShortNumberRefusal = vm.shortNumberRefusal()
 	engine.PriorRecords = dmlPriorRecordsByID(before)
 	if op == "update" && vm.inAfterUndeleteTrigger() {
 		engine.Options.AllowUpdateDeleted = true
@@ -4453,23 +4654,11 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 			inputs = savedInsertReferenceInputs(targets)
 		}
 		results = engine.InsertRun(records, inputs, pass.runs)
-		if row, fault := dml.StatementPlatformFault(results); fault {
-			if err := restoreRollback(); err != nil {
-				return nil, err
-			}
-			faultType := "RuntimeError"
-			if named := row.PlatformFaultType(); named != "" {
-				faultType = named
-			}
-			return nil, &RuntimeError{
-				Type: faultType, Message: row.Error,
-				PlatformFault: true, reportPlatformFaultType: !row.PlatformFaultMessageOnly(),
-			}
-		}
 	case "update":
 		engine.Options.PartialSave = !allOrNone
 		results = engine.UpdateRun(records, pass.runs)
 	case "delete":
+		engine.Options.AtomicDelete = allOrNone
 		results = engine.DeleteRun(records, pass.runs)
 	case "upsert":
 		engine.Options.PartialSave = !allOrNone
@@ -4483,6 +4672,19 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		results = engine.Undelete(records)
 	default:
 		return nil, fmt.Errorf("unsupported DML operation %s", op)
+	}
+	if row, fault := dml.StatementPlatformFault(results); fault && (op == "insert" || row.FlowSystemFault()) {
+		if err := restoreRollback(); err != nil {
+			return nil, err
+		}
+		faultType := "RuntimeError"
+		if named := row.PlatformFaultType(); named != "" {
+			faultType = named
+		}
+		return nil, &RuntimeError{
+			Type: faultType, Message: row.Error,
+			PlatformFault: true, reportPlatformFaultType: !row.PlatformFaultMessageOnly(),
+		}
 	}
 	if partialTriggers && !triggerRowFailure {
 		for i, row := range results {
@@ -4518,9 +4720,10 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 	}
 	// Validation can leave other rows of this object a turn.
 	// Statement errors stop the batch.
-	// NATIVE dml_row_order refuse_rule and parent_refusal wholeRuleUndelete.
+	// NATIVE dml_row_order refuse_rule, parent_refusal wholeRuleUndelete and
+	// save_ends apex_old and fb_old.
 	if allOrNone && hasDMLFailures(engineResults) && (!recordsShareSingleObject(records) || !hasDMLSuccess(engineResults) || slices.ContainsFunc(engineResults, func(row dml.Result) bool {
-		return !row.Success && row.StatusCode != "FIELD_CUSTOM_VALIDATION_EXCEPTION"
+		return !row.Success && row.StatusCode != "FIELD_CUSTOM_VALIDATION_EXCEPTION" && !dml.RefusesInactiveValue(row)
 	})) {
 		if rollbackErr := restoreRollback(); rollbackErr != nil {
 			return nil, rollbackErr
@@ -4534,6 +4737,12 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		}
 		return results, nil
 	}
+	if flowsFirst && !allOrNone && hasDMLFailures(engineResults) {
+		// A row that the delete refuses ends the attempt before the after trigger
+		// (NATIVE flow_refused_delete/org.tsv child_3_mid istest 50.0 62.0 67.0 68.0).
+		engine.DropSummaryHold()
+		return vm.retryPartialTriggerDML(op, triggerInput, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, results, rollback, pass)
+	}
 	if err := vm.applyStoredDMLDerivedFields(op, records, engineResults); err != nil {
 		if rollbackErr := restoreRollback(); rollbackErr != nil {
 			return nil, rollbackErr
@@ -4543,7 +4752,10 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 	afterInputRecords, afterInputBefore, afterInputResults := successfulDMLInputs(records, before, engineResults)
 	// PIRuns and PIDefaultMixed (API 62.0 and 67.0): a validation failure
 	// completes the first trigger cycle, then retries the surviving rows.
-	retryEngineFailures := (partialInsertList || options.ApexSetupInsertRowsRefused) && len(afterInputRecords) > 0 && hasDMLFailures(engineResults) &&
+	// So does the insert of a flow (NATIVE flow_refused_delete_writes/org.tsv
+	// log_bad_partial istest 50.0 62.0 67.0 68.0), as its update and delete do.
+	partialFlowInsert := op == "insert" && !allOrNone && options.PartialFlowSave() && vm.newRefusals()
+	retryEngineFailures := (partialInsertList || partialFlowInsert || options.ApexSetupInsertRowsRefused) && len(afterInputRecords) > 0 && hasDMLFailures(engineResults) &&
 		(vm.hasTriggerForDML(triggerTimingBefore, op, beforeTriggerRecords) ||
 			vm.installContextDepth == 0 && vm.hasAfterTriggerForDML(op, afterInputRecords))
 	// A failed attempt normally ends with the detail triggers. A parent
@@ -4686,16 +4898,16 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 			}
 			engineResults = mergeAfterTriggerDMLResults(engineResults, afterFailures)
 			results = mergeAfterTriggerDMLResults(results, afterFailures)
-			if !hasDMLSuccess(results) || !assignsBeforeRetry(op, allOrNone) && !vm.parentTurnBeforeRetry(&engine, op, beforeTriggerRecords, results) && !vm.flowTurnBeforeRetry(op, afterRecords) && !partialFlowTurn() {
+			if !hasDMLSuccess(results) || !assignsBeforeRetry(op, allOrNone) && !vm.parentTurnBeforeRetry(&engine, op, flowsFirst, beforeTriggerRecords, results) && !vm.flowTurnBeforeRetry(op, afterRecords) && !partialFlowTurn() {
 				return discard()
 			}
 			vm.takeRowsBack(&engine, op, afterRecords, afterFailures, recordsBeforeSave(afterInputBefore))
 			afterRecords, afterInputBefore, _ = filterDMLInputs(afterRecords, afterInputBefore, nil, afterFailures)
 		}
 	}
-	failedAttempt := (allOrNone || pass.processUpdate) && hasDMLFailures(results) || !allOrNone && (triggerRowFailure || retryEngineFailures)
+	failedAttempt := (allOrNone || pass.processUpdate) && hasDMLFailures(results) || !allOrNone && (triggerRowFailure || retryEngineFailures || flowRefused && partialTriggers)
 	flowTurn := failedAttempt && (vm.flowTurnBeforeRetry(op, afterRecords) || partialFlowTurn())
-	lastPass := failedAttempt && !flowTurn && !vm.parentTurnBeforeRetry(&engine, op, beforeTriggerRecords, results)
+	lastPass := failedAttempt && !flowTurn && !vm.parentTurnBeforeRetry(&engine, op, flowsFirst, beforeTriggerRecords, results)
 	if lastPass && !assignsBeforeRetry(op, allOrNone) {
 		return discard()
 	}
@@ -4720,17 +4932,23 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 	if lastPass {
 		return discard()
 	}
-	// NATIVE upsert_order workflowOne. Source workflow updates finish
-	// before the parents' triggers, including on an ordinary save.
-	workflowDone := (op == "insert" || op == "update") && (!failedAttempt || flowTurn) &&
-		len(vm.runningProcessRecords) == 0 && engine.BatchWorkflow(afterRecords, true)
+	insertSize := 0
+	if op == "insert" {
+		insertSize = pass.operationSize
+	}
 	var automationErr error
-	if workflowDone {
-		automationErr = vm.workflowBeforeParents(&engine, afterRecords, afterInputBefore, allOrNone, rollback, result)
+	// A failed pass gets here for the turn of its flows or of its parents. These
+	// judge the same total as in a pass that is kept.
+	automated := (op == "insert" || op == "update") && vm.automationBeforeParents(&engine, afterRecords)
+	if automated {
+		automationErr = vm.automateSources(op, insertSize, &engine, afterRecords, afterInputBefore, allOrNone, rollback, result)
 	}
 	if automationErr == nil {
 		// NATIVE parent_refusal sumBad, nested_rollup partial, upsert_order oneKindSave.
 		// Both the surviving children and their parents finish their first turn.
+		if pass.partOf != nil && len(afterRecords) > 0 {
+			engine.HandTotalsOver(afterRecords[0].Object)
+		}
 		refusals, err := vm.runSummaryUpdateTriggers(&engine, op, afterRecords, allOrNone, rollback, result)
 		if refusals != nil || err != nil {
 			return refuse(refusals, err)
@@ -4740,12 +4958,8 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		}
 	}
 	if op == "insert" || op == "update" || op == "upsert" {
-		insertSize := 0
-		if op == "insert" {
-			insertSize = pass.operationSize
-		}
-		if automationErr == nil {
-			automationErr = vm.applyRemainingAutomation(insertSize, &engine, afterRecords, afterInputBefore, allOrNone, rollback, result, workflowDone)
+		if automationErr == nil && !automated {
+			automationErr = vm.applyDeferredAutomation(insertSize, &engine, afterRecords, afterInputBefore, allOrNone, rollback, result)
 		}
 		if err := automationErr; err != nil {
 			if failures, ok := flowActionInputDMLResults(op, results, err); ok || singleFlowRecordFailureResults(op, results, err) != nil {
@@ -4769,6 +4983,16 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 					}
 					return failures, nil
 				}
+				// NATIVE save_ends_texts/org.tsv:6-9,14-17 istest 62.0. The
+				// next insert gets a different ID from the one in the error.
+				// Keep only the source counter across the partial rollback.
+				if op == "insert" && len(results) == 1 && len(afterRecords) == 1 && vm.testExecutionEntry != nil &&
+					vm.savedFieldOrderContext() && !vm.testContext.SeeAllData && vm.currentSourceAPIVersion() == "62.0" && vm.userRunAsDepth() == 0 {
+					row := afterRecords[0]
+					if failure, ok := dml.FlowRowFailure(err); ok && failure.ReportsLongTextID(row.ID, vm.Org.Objects[row.Object].Definition) {
+						defer vm.applyMaxIDSequencesForJournalRollback(map[string]uint64{row.Object: engine.IDs.Sequences[row.Object]})
+					}
+				}
 				return vm.retryPartialTriggerDML(op, triggerInput, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, failures, rollback, pass)
 			}
 			if failures, ok := nestedTriggerSaveFailureResults(op, results, err); ok && !allOrNone {
@@ -4789,6 +5013,7 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		return discard()
 	}
 	engine.SettleAutomationTotals()
+	pass.deletes.finish(true)
 	if hasDMLSuccess(results) {
 		if op == "insert" && (options.CaptureAutoResponseEmail || attachedEmailHeader) {
 			if err := vm.applyAutoResponseActivities(&engine, records, targets, engineResults, options.CaptureAutoResponseEmail, result); err != nil {
@@ -4941,6 +5166,7 @@ func (vm *VM) applySObjectFieldDefaults(records []storage.Record, apexInsertMode
 				}
 			}
 		}
+		held := storage.NewFieldFilter(records[i])
 		for name, field := range definition.Fields {
 			// Assignment state is derived by DML after validating caller inputs.
 			if objectName == "PermissionSetAssignment" && name == "IsActive" {
@@ -4951,8 +5177,10 @@ func (vm *VM) applySObjectFieldDefaults(records []storage.Record, apexInsertMode
 			if strings.EqualFold(name, "CurrencyIsoCode") && !storage.FieldFlagValue(field.Createable, true) {
 				continue
 			}
-			if _, ok := records[i].GetField(name); ok {
-				continue
+			if held.MayHold(name) {
+				if _, ok := records[i].GetField(name); ok {
+					continue
+				}
 			}
 			if records[i].HasExplicitNull(name) {
 				continue
@@ -4968,6 +5196,7 @@ func (vm *VM) applySObjectFieldDefaults(records []storage.Record, apexInsertMode
 					value = dml.LeadInsertFieldDefault(vm.Org, definition, records[i], field, value)
 				}
 				records[i].Fields[name] = value
+				held.Add(name)
 				if retainDefaults {
 					records[i].MarkInsertDefault(name, value)
 				}
@@ -4990,7 +5219,7 @@ func (vm *VM) installedPermissionSetRecordTypeDefault(definition storage.ObjectD
 		return ""
 	}
 	var candidate storage.ID
-	for _, id := range vm.CurrentUserActivePermissionSetIDs() {
+	for _, id := range vm.CurrentUserPermissionSetIDs() {
 		grants := sets.Definition.Metadata[storage.PermissionSetRecordTypeGrantKey(storage.ID(id))]
 		if grants == "" {
 			continue
@@ -5254,7 +5483,9 @@ func successfulDMLInputs(records, before []storage.Record, results []dml.Result)
 
 func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, targets []*Value, parentFailures []dml.Result, allOrNone, mixedObjects bool, externalIDField, listType string, options dml.Options, result *Result) (out []dml.Result, outErr error) {
 	var keyFailures []dml.Result
-	if externalIDField != "" {
+	if externalIDField != "" && options.UpsertRowsAreNew {
+		keyFailures = parentFailures
+	} else if externalIDField != "" {
 		if err := vm.validateDatabaseUpsertExternalIDField(records, externalIDField); err != nil {
 			return nil, err
 		}
@@ -5286,20 +5517,17 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 				}
 				continue
 			}
-			if !present || key.Kind == storage.ValueString && key.String == "" {
+			upsertKey := dml.NewUpsertKey(field, metadata, key)
+			// NATIVE upsert_key_more/org.tsv spaces_*
+			if !present || key.Kind == storage.ValueString && key.String == "" || upsertKey.Blank() {
 				failures[i] = fieldKeyMissingUpsertArgument(field)
 				continue
 			}
-			var matches []string
-			for id, stored := range object.Records {
-				if stored.System.IsDeleted {
-					continue
+			if ids := upsertKey.Matches(object, 0); len(ids) > 1 {
+				matches := make([]string, len(ids))
+				for j, id := range ids {
+					matches[j] = apexIDTo18(string(id))
 				}
-				if candidate, ok := stored.GetField(field); ok && storageValuesEqualForVM(metadata, candidate, key) {
-					matches = append(matches, apexIDTo18(string(id)))
-				}
-			}
-			if len(matches) > 1 {
 				failures[i] = storedUpsertDuplicateResult(objectName, field, metadata, key, matches, len(records) > 1 || !allOrNone)
 			}
 		}
@@ -5385,6 +5613,7 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 		kinds[i] = kind
 		dml.ShowHeldSummaries(vm.Org, old.Object, &old)
 		before[i] = old
+		vm.setStoredKey(&records[i], old, externalIDField)
 		if kind == "update" && records[i].ID == "" && old.ID != "" {
 			records[i].ID = old.ID
 		}
@@ -5406,13 +5635,27 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 			triggerRecords = vm.hydrateUpdateTriggerRecords(groupRecords, groupBefore)
 		}
 		vm.applyBeforeDMLDerivedFields(triggerRecords)
-		if err := vm.applyBeforeSaveFlows(triggerRecords, result); err != nil {
+		flowFailures, err := vm.beforeSaveFlowRefusals(triggerRecords, kind == "update" && (externalIDField == "" || !allOrNone), options.AllowFieldTruncation, result)
+		if err != nil {
 			if allOrNone {
 				if rollbackErr := restoreRollback(); rollbackErr != nil {
 					return nil, rollbackErr
 				}
 			}
 			return nil, err
+		}
+		if hasDMLFailures(flowFailures) {
+			var left []int
+			for i, index := range indices {
+				if flowFailures[i].Success {
+					left = append(left, index)
+				} else {
+					beforeFailures[index] = flowFailures[i]
+				}
+			}
+			indices = left
+			groupRecords, _, _ = filterDMLInputs(groupRecords, nil, nil, flowFailures)
+			triggerRecords, groupBefore, _ = filterDMLInputs(triggerRecords, groupBefore, nil, flowFailures)
 		}
 		vm.applyBeforeDMLDerivedFields(triggerRecords)
 		if kind == "insert" && !allOrNone && options.PreserveCustomKeyUpsertList && externalIDField != "" {
@@ -5517,6 +5760,9 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 	}
 	var results []dml.Result
 	engine.Options.AllowApexIDLookupUpsert = true
+	// The rows were matched before the triggers. Two new rows with the same number are
+	// both saved. NATIVE upsert_key_more/org.tsv type_num
+	engine.Options.UpsertRowsAreNew = true
 	if externalIDField != "" {
 		results = engine.UpsertWithExternalID(records, externalIDField)
 	} else {
@@ -5610,7 +5856,16 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 			engine.LandSummaryHold(afterRecords)
 			engine.SetSummaryTakeScope(afterRecords)
 		}
-		refusals, summaryErr := vm.runSummaryUpdateTriggers(&engine, "upsert", nil, allOrNone, rollback, result)
+		automated := vm.automationBeforeParents(&engine, afterRecords)
+		var automationErr error
+		if automated {
+			automationErr = vm.automateSources(kind, 0, &engine, afterRecords, groupBefore, allOrNone, rollback, result)
+		}
+		var refusals *summaryRefusals
+		var summaryErr error
+		if automationErr == nil {
+			refusals, summaryErr = vm.runSummaryUpdateTriggers(&engine, "upsert", nil, allOrNone, rollback, result)
+		}
 		engine.ClearSummaryTakeScope()
 		if summaryErr != nil {
 			if thrown := summaryTriggerException(summaryErr); thrown != nil {
@@ -5633,7 +5888,10 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 			}
 			return nil, &processUpsertRetry{results: results}
 		}
-		if err := vm.applyDeferredAutomation(0, &engine, afterRecords, groupBefore, allOrNone, rollback, result); err != nil {
+		if !automated {
+			automationErr = vm.applyDeferredAutomation(0, &engine, afterRecords, groupBefore, allOrNone, rollback, result)
+		}
+		if err := automationErr; err != nil {
 			if failures, ok := flowActionInputDMLResults("upsert", results, err); ok {
 				if !allOrNone {
 					if rollbackErr := restoreRollback(); rollbackErr != nil {
@@ -5667,6 +5925,9 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 
 // Only a list with observable save phases needs grouped upsert.
 func (vm *VM) upsertSavesInGroups(records []storage.Record, options dml.Options, mixedObjects bool) bool {
+	if options.UpsertRowsAreNew {
+		return true // Only this path takes the caller's matches.
+	}
 	if !options.PreserveCustomKeyUpsertList || vm.dmlDepth > 1 && vm.triggerDepth == 0 {
 		return false
 	}
@@ -5752,10 +6013,15 @@ func (vm *VM) applyMixedUpsertDML(parents *parentLookup, records []storage.Recor
 			if dmlRowFailed(out, i) {
 				continue
 			}
-			kind, old, err := vm.classifyUpsert(records[i], externalIDField)
+			matchField := externalIDField
+			if options.UpsertRowsAreNew {
+				matchField = ""
+			}
+			kind, old, err := vm.classifyUpsert(records[i], matchField)
 			if err != nil {
 				return nil, err
 			}
+			vm.setStoredKey(&records[i], old, matchField)
 			if kind == "update" && records[i].ID == "" {
 				records[i].ID = old.ID
 			}
@@ -5777,11 +6043,11 @@ func (vm *VM) applyMixedUpsertDML(parents *parentLookup, records []storage.Recor
 					refusedInput = true
 					continue
 				}
-				// NATIVE upsert_order longName. Invalid text stays out of
+				// NATIVE upsert_order longName. An invalid value stays out of
 				// both trigger lists and does not cause a retry.
 				if checkText && vm.newRefusals() && index < len(targets) && targets[index] != nil {
 					if _, attached := targets[index].Fields[sobjectDMLOptionsField]; !attached {
-						if failure := dml.UpdateTextFailure(vm.Org, records[index].Object, records[index]); failure.Error != "" {
+						if failure := dml.GivenValueFailure(vm.Org, records[index].Object, records[index], vm.shortNumberRefusal()); failure.Error != "" {
 							// NATIVE dml_write_edges upsert_long_value: a
 							// refused new row still reports isCreated.
 							failure.UpsertCreated = kind == "insert"
@@ -5855,6 +6121,11 @@ func (vm *VM) applyMixedUpsertDML(parents *parentLookup, records []storage.Recor
 	return out, nil
 }
 
+// shortNumberRefusal reports code whose refusal of a number says only the number.
+func (vm *VM) shortNumberRefusal() bool {
+	return !apexversion.AtLeast(vm.currentMethod.APIVersion, 65)
+}
+
 // refusedUpsert answers for a trigger that threw in the single pass of an upsert.
 // A partial upsert returns failures for the affected group (upsert_order
 // thrown rows). Lists with several observable groups use saveUpsertRows.
@@ -5908,7 +6179,6 @@ func refuseUpsertGroup(records []storage.Record, err error) ([]dml.Result, error
 // with their triggers and automation. A row that is refused goes no further, the
 // others do. applyMixedUpsertDML then goes back to rollback, the group's own mark.
 func (vm *VM) saveUpsertRows(parents *parentLookup, records []storage.Record, targets []*Value, kind string, allOrNone bool, externalIDField, listType string, options dml.Options, runs *dml.SaveRuns, rollback *dml.SaveAttempt, result *Result) ([]dml.Result, error) {
-	contactRelations := vm.managesDirectContactRelations(records)
 	before := make([]storage.Record, len(records))
 	for i, record := range records {
 		before[i] = storage.Record{Object: record.Object}
@@ -5927,19 +6197,44 @@ func (vm *VM) saveUpsertRows(parents *parentLookup, records []storage.Record, ta
 		vm.applyBeforeDMLDerivedFields(insertRecord)
 		records[i] = insertRecord[0]
 	}
-	results := make([]dml.Result, len(records))
-	// rows holds the position in results of each record that is still being saved.
-	rows := make([]int, len(records))
-	for i := range rows {
-		rows[i] = i
-	}
 	triggerRecords := slices.Clone(records)
 	if kind == "update" {
 		triggerRecords = vm.hydrateUpdateTriggerRecords(records, before)
 	}
 	vm.applyBeforeDMLDerivedFields(triggerRecords)
-	if err := vm.applyBeforeSaveFlows(triggerRecords, result); err != nil {
+	flowFailures, err := vm.beforeSaveFlowRefusals(triggerRecords, kind == "update" && (externalIDField == "" || !allOrNone), options.AllowFieldTruncation, result)
+	if err != nil {
 		return nil, err
+	}
+	if !hasDMLFailures(flowFailures) {
+		return vm.saveUpsertAfterFlows(parents, records, triggerRecords, before, targets, kind, allOrNone, externalIDField, listType, options, runs, rollback, result)
+	}
+	given, _, _ := filterDMLInputs(records, nil, nil, flowFailures)
+	left, leftBefore, leftTargets := filterDMLInputs(triggerRecords, before, targets, flowFailures)
+	if len(left) == 0 {
+		return flowFailures, nil
+	}
+	saved, err := vm.saveUpsertAfterFlows(parents, given, left, leftBefore, leftTargets, kind, allOrNone, externalIDField, listType, options, runs, rollback, result)
+	if len(saved) == 0 {
+		return nil, err
+	}
+	for i, k := 0, 0; i < len(records); i++ {
+		if flowFailures[i].Success {
+			records[i] = given[k]
+			k++
+		}
+	}
+	return mergeDMLResults(flowFailures, saved), err
+}
+
+// saveUpsertAfterFlows goes on with the rows that no flow before the save refused.
+func (vm *VM) saveUpsertAfterFlows(parents *parentLookup, records, triggerRecords, before []storage.Record, targets []*Value, kind string, allOrNone bool, externalIDField, listType string, options dml.Options, runs *dml.SaveRuns, rollback *dml.SaveAttempt, result *Result) ([]dml.Result, error) {
+	contactRelations := vm.managesDirectContactRelations(records)
+	results := make([]dml.Result, len(records))
+	// rows holds the position in results of each record that is still being saved.
+	rows := make([]int, len(records))
+	for i := range rows {
+		rows[i] = i
 	}
 	vm.applyBeforeDMLDerivedFields(triggerRecords)
 	if kind == "insert" && !allOrNone && options.PreserveCustomKeyUpsertList && externalIDField != "" {
@@ -6058,7 +6353,8 @@ func (vm *VM) saveUpsertRows(parents *parentLookup, records []storage.Record, ta
 		// (workflowOld rows).
 		automationBefore = nil
 	}
-	if err := vm.applyDeferredAutomation(0, &engine, afterRecords, automationBefore, true, rollback, result); err != nil {
+	// The parents' roll-ups follow the automation of their children.
+	if err := vm.automateSources(kind, 0, &engine, afterRecords, automationBefore, true, rollback, result); err != nil {
 		if failures, ok := flowActionInputDMLResults("upsert", results, err); ok {
 			return failures, nil
 		}
@@ -6067,7 +6363,6 @@ func (vm *VM) saveUpsertRows(parents *parentLookup, records []storage.Record, ta
 		}
 		return results, vm.failPartialAutomation(true, rollback, err)
 	}
-	// The parents' roll-ups follow the automation of their children.
 	refusals, err := vm.runSummaryUpdateTriggers(&engine, "upsert", nil, true, rollback, result)
 	if thrown := summaryTriggerException(err); thrown != nil {
 		refused, err := refuseUpsertGroup(all, thrown)
@@ -6264,6 +6559,72 @@ func (vm *VM) exchangesUniqueAcrossBatches(records []storage.Record, size int) b
 		}
 	}
 	return false
+}
+
+// beforeSaveFlowRefusals runs the flows before the save of each row. A Custom Error
+// refuses its own row and the others go on; the result is empty without one. Any
+// other error ends the save. ids adds the Id of a stored row to its error; cutText is
+// allowFieldTruncation.
+// NATIVE flow_before_save_refusal/org.tsv istest 50.0 62.0 67.0 68.0, and rest-org.tsv
+// 62.0 68.0. For Apex saved before API 50 the first error ends the save, as in v0.5.4.
+func (vm *VM) beforeSaveFlowRefusals(records []storage.Record, ids, cutText bool, result *Result) ([]dml.Result, error) {
+	if !vm.newRefusals() {
+		return nil, vm.applyBeforeSaveFlows(records, result)
+	}
+	if len(records) == 0 {
+		return nil, nil
+	}
+	engine := vm.newDeferredAutomationDMLEngine(result)
+	engine.FlowSources = len(records)
+	engine.Options.AllowFieldTruncation = cutText
+	var failures []dml.Result
+	for i := 0; i < len(records); i++ {
+		err := engine.ApplyBeforeSaveFlows(records[i : i+1])
+		if err == nil {
+			continue
+		}
+		failure, custom := dml.FlowCustomErrorFailureResult(err)
+		if !custom {
+			return nil, err
+		}
+		if failures == nil {
+			failures = make([]dml.Result, len(records))
+			for j := range failures {
+				failures[j].Success = true
+			}
+		}
+		if dml.FlowRefusesWholeSave(err) {
+			first := i
+			i = refuseSaveBatch(failures, i, failure)
+			for j := first - first%saveBatchSize; ids && j <= i; j++ {
+				failures[j].ID = records[j].ID
+			}
+			continue
+		}
+		if ids {
+			failure.ID = records[i].ID
+		}
+		failures[i] = failure
+	}
+	return failures, nil
+}
+
+// saveBatchSize is how many records of a statement Salesforce saves together.
+const saveBatchSize = 200
+
+// refuseSaveBatch gives every record of the batch of record at its refusal, for a value
+// that a flow before the save wrote (dml.FlowRefusesWholeSave), also over a refusal of its
+// own. It returns the last record of the batch.
+// NATIVE save_ends_values/org.tsv many_first, many_last, pair_nope_fx and pair_fx_nope
+// istest 62.0.
+func refuseSaveBatch(rows []dml.Result, at int, failure dml.Result) (last int) {
+	first := at - at%saveBatchSize
+	last = min(first+saveBatchSize, len(rows)) - 1
+	for i := first; i <= last; i++ {
+		rows[i] = failure
+		rows[i].Errors = slices.Clone(failure.Errors)
+	}
+	return last
 }
 
 func (vm *VM) hasBeforeSaveFlowForDML(records []storage.Record) bool {
@@ -6566,7 +6927,7 @@ func (vm *VM) checkMixedDML(operation string, records []storage.Record) error {
 			setID := vm.canonicalPermissionSetKey(storageValueIDText(set))
 			if setID != "" && vm.capturedAdminAssignmentSet(setID) {
 				alreadyAssigned := false
-				for _, source := range vm.assignedPermissionSources(vm.currentUserID(), false) {
+				for _, source := range vm.assignedPermissionSources(vm.currentUserID()) {
 					alreadyAssigned = alreadyAssigned || storage.IDsEqual(storage.ID(source.ID), storage.ID(setID))
 				}
 				if !alreadyAssigned {
@@ -7282,12 +7643,13 @@ func (vm *parentLookup) parentReference(records []storage.Record, parent Value) 
 			}
 			continue
 		}
+		key := dml.NewUpsertKey(canonicalField, fieldDef, lookupValue)
 		for i := range records {
 			if !strings.EqualFold(records[i].Object, parentObject.Definition.APIName) {
 				continue
 			}
 			recordValue, ok := records[i].GetField(canonicalField)
-			if !ok || !storageValuesEqualForVM(fieldDef, recordValue, lookupValue) {
+			if !ok || !key.Same(dml.NewUpsertKey(canonicalField, fieldDef, recordValue)) {
 				continue
 			}
 			return i, "", nil, nil
@@ -8501,7 +8863,7 @@ func coerceReadSObjectFieldRuntimeValue(receiver, value Value, field storage.Fie
 	// have a minimum declared Currency or explicit Number scale without rounding
 	// overprecision.
 	_, queried := receiver.Fields[sobjectQueriedFieldsField]
-	materialized := isTriggerSObject(receiver) || (queried && !dmlAccessibleSObject(receiver))
+	materialized := savedSObjectView(receiver)
 	scaleZeroNumber := field.ScaleSpecified && strings.EqualFold(strings.TrimSpace(field.DisplayType), "DOUBLE")
 	scaleZeroCurrency := field.Precision > 0 && (strings.EqualFold(strings.TrimSpace(field.DisplayType), "CURRENCY") ||
 		strings.EqualFold(strings.TrimSpace(field.DisplayType), "PERCENT"))
@@ -8530,6 +8892,76 @@ func coerceReadSObjectFieldRuntimeValue(receiver, value Value, field storage.Fie
 		return value
 	}
 	return padded
+}
+
+// savedSObjectView reports whether a record comes from a trigger or a query, not
+// from the code that made it.
+func savedSObjectView(receiver Value) bool {
+	_, queried := receiver.Fields[sobjectQueriedFieldsField]
+	return isTriggerSObject(receiver) || queried && !dmlAccessibleSObject(receiver)
+}
+
+// savedPlaces gives a Number or Currency of a trigger or query record the decimal
+// places that Apex sees there. read is the field as read, stored its value in the
+// record.
+//   - A field with two places shows 10.000 as 10.00, and a total of it 12.00, not
+//     12.
+//   - A value that a before trigger assigned stays as written until the save.
+//
+// Only these two views of Apex are captured. Everything else, such as REST, Bulk,
+// aggregates, formulas and reports, reads the stored value. So do Percent fields.
+//
+// NATIVE total_places/org.tsv, @IsTest at 50.0, 62.0, 67.0 and 68.0. Code saved
+// before API 50 keeps the answers it had.
+func (vm *VM) savedPlaces(receiver, stored, read Value, field storage.Field) Value {
+	if read.Kind != ValueDecimal || strings.ContainsAny(read.Text, "eE") {
+		return read
+	}
+	scale := field.Scale
+	switch field.Type {
+	case storage.FieldDecimal:
+		if scale <= 0 || !field.ScaleSpecified || !capturedPlaces(field) {
+			return read
+		}
+		if stored.Text != read.Text {
+			// The read added zeros.
+			if stored.Kind == ValueDecimal && isTriggerSObject(receiver) && isExplicitSObjectField(receiver, field.APIName) && vm.newRefusals() {
+				return stored
+			}
+			return read
+		}
+		if decimalScale(read) <= scale {
+			return read
+		}
+	case storage.FieldSummary:
+		amount, ok := dml.SummarizedAmount(vm.Org, field)
+		if !ok || !amount.ScaleSpecified || !capturedPlaces(amount) || amount.Scale <= 0 || decimalScale(read) == amount.Scale {
+			return read
+		}
+		scale = amount.Scale
+	default:
+		return read
+	}
+	if !savedSObjectView(receiver) || !vm.newRefusals() {
+		return read
+	}
+	number, ok := valueDecimalRat(read)
+	if !ok {
+		return read
+	}
+	text := number.FloatString(scale)
+	if short, ok := new(big.Rat).SetString(text); !ok || short.Cmp(number) != 0 {
+		return read // Digits that count stay.
+	}
+	if out, err := decimalFromText(text); err == nil {
+		return out
+	}
+	return read
+}
+
+func capturedPlaces(field storage.Field) bool {
+	kind := strings.TrimSpace(field.DisplayType)
+	return strings.EqualFold(kind, "DOUBLE") || strings.EqualFold(kind, "CURRENCY")
 }
 
 func coerceRawRecordTypeDefaultTokenRuntimeValue(fieldName string, value Value) Value {
@@ -8973,15 +9405,32 @@ func (vm *VM) classifyUpsert(record storage.Record, externalIDField string) (str
 	if !ok {
 		return "insert", storage.Record{Object: objectName}, nil
 	}
-	for _, stored := range object.Records {
-		if stored.System.IsDeleted {
-			continue
-		}
-		if storedValue, exists := stored.Fields[fieldName]; exists && storageValuesEqualForVM(object.Definition.Fields[fieldName], storedValue, value) {
+	if key := dml.NewUpsertKey(fieldName, object.Definition.Fields[fieldName], value); !key.Blank() {
+		for _, id := range key.Matches(object, 1) {
+			stored := object.Records[id]
 			return "update", stored.Clone(), nil
 		}
 	}
 	return "insert", storage.Record{Object: objectName}, nil
+}
+
+// setStoredKey gives a row that is matched by its external key the key as it is stored,
+// before any trigger. The caller's own object keeps what it has.
+// NATIVE upsert_key_more/org.tsv seen*
+func (vm *VM) setStoredKey(record *storage.Record, old storage.Record, externalIDField string) {
+	if record.ID != "" {
+		return
+	}
+	definition := vm.Org.Objects[old.Object].Definition
+	field, value, ok := upsertMatchField(definition, vm.Org.Namespace, *record, externalIDField)
+	if !ok || strings.EqualFold(field, "Id") {
+		return
+	}
+	var updated *storage.Record
+	if old.ID != "" {
+		updated = &old
+	}
+	dml.NewUpsertKey(field, definition.Fields[field], value).SetOn(record, updated)
 }
 
 func upsertMatchField(definition storage.ObjectDefinition, namespace string, record storage.Record, externalIDField string) (string, storage.Value, bool) {
@@ -9321,10 +9770,10 @@ func (vm *VM) defaultAnonymousReadLeadUpdate(op string, value Value) bool {
 		return false
 	}
 	permissionSetFound := false
-	for _, id := range vm.assignedPermissionSetIDs(vm.currentUserID()) {
+	for _, source := range vm.assignedPermissionSources(vm.currentUserID()) {
 		match := true
 		for _, field := range []string{"PermissionsApiEnabled", "PermissionsAuthorApex", "PermissionsViewSetup", "PermissionsModifyMetadata", "PermissionsViewRoles"} {
-			if !vm.recordHasAnyBooleanPermission("PermissionSet", id, field) {
+			if !vm.sourceUserPermission(source, field) {
 				match = false
 				break
 			}
@@ -9927,7 +10376,10 @@ func (vm *parentLookup) recordsFromValueUnchecked(value Value) ([]storage.Record
 		records := make([]storage.Record, 0, len(rows))
 		targets := make([]*Value, 0, len(rows))
 		var aliases map[uint64]Value
-		shared := vm.recordsShareFields(value.Coll.GetList())
+		shared := vm.ownRows && !recordPathOff || vm.recordsShareFields(value.Coll.GetList())
+		if vm.ownRows && recordPathVerify {
+			vm.verifyRecordsShareFields(value.Coll.GetList())
+		}
 		if len(value.Coll.GetList()) > 1 && !shared {
 			aliases = vm.sObjectAliasMergeIndexForRefs(vm.sObjectAliasRefsForDMLList(value.Coll.GetList()))
 		}

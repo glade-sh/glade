@@ -89,12 +89,32 @@ func TestPrivateParentLookupVisits(t *testing.T) {
 		TotalSize int
 		Records   []map[string]any
 	}
-	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &page) != nil || page.TotalSize != count || len(page.Records) == 0 || strings.Contains(w.Body.String(), "Private") {
-		t.Fatalf("HTTP %d, total %d, expected %d children without parent names", w.Code, page.TotalSize, count)
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &page) != nil || page.TotalSize != count || len(page.Records) == 0 {
+		t.Fatalf("HTTP %d, total %d, expected %d children", w.Code, page.TotalSize, count)
 	}
+	// NATIVE ../apextest/testdata/conformance/hidden_parent_access/rest.tsv: the
+	// name of a hidden parent shows, another field is null, and without the name
+	// the parent is null.
 	for _, record := range page.Records {
-		if value, ok := record["Visible__r"]; !ok || value != nil {
-			t.Fatal("hidden lookup did not return null")
+		if parent, _ := record["Visible__r"].(map[string]any); parent["Name"] != "Private" {
+			t.Fatalf("the name of a hidden parent: %v", record["Visible__r"])
+		}
+	}
+	for query, check := range map[string]func(parent any) bool{
+		"SELECT Visible__r.Name, Visible__r.OwnerId FROM Entry__c LIMIT 1": func(parent any) bool {
+			fields, _ := parent.(map[string]any)
+			owner, selected := fields["OwnerId"]
+			return fields["Name"] == "Private" && selected && owner == nil
+		},
+		"SELECT Visible__r.OwnerId FROM Entry__c LIMIT 1": func(parent any) bool { return parent == nil },
+	} {
+		w := f.request("GET", "query?q="+url.QueryEscape(query), "")
+		page.Records = nil
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &page) != nil || len(page.Records) != 1 {
+			t.Fatalf("%s: HTTP %d %s", query, w.Code, w.Body)
+		}
+		if parent, selected := page.Records[0]["Visible__r"]; !selected || !check(parent) {
+			t.Errorf("%s: %v", query, parent)
 		}
 	}
 	t.Logf("%d identity key visits for %d children", visits, count)

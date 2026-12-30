@@ -235,6 +235,9 @@ func TestRecordGrantsAccountChildren(t *testing.T) {
 				if read != tc.read || write || ok != tc.ok {
 					t.Errorf("%s: read %v, write %v, applies %v; want %v, false, %v", route, read, write, ok, tc.read, tc.ok)
 				}
+				if hidden := machine.lookupParentHidden("Account", record, string(user)); hidden != (tc.ok && !tc.read) {
+					t.Errorf("%s: hidden %v beside read %v, applies %v", route, hidden, read, ok)
+				}
 			}
 		})
 	}

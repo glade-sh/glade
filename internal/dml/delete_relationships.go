@@ -32,19 +32,29 @@ func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, seen
 		for _, childID := range childrenByParent[deleteRelationIndexKey(relation, id)] {
 			childObject := e.Org.Objects[relation.childObject]
 			childRecord, ok := childObject.Records[childID]
-			if !ok || childRecord.System.IsDeleted && !(customLookup(relation) && seen[relation.childObject+":"+string(childID)] &&
-				!e.aboveInCascade(cascadeParent, relation.childObject, childID)) {
-				continue
-			}
-			if account && accountDeleteCascades(relation.childObject, relation.field, childRecord) {
-				continue
-			}
-			if e.ownsDeleteReference(objectName, id, childRecord, relation.field) {
+			if ok && e.blocksDelete(objectName, id, relation, childID, childRecord, seen, cascadeParent) {
+				if text, ok := e.restrictedByNamedChildren(objectName, id, seen, ctx, cascadeParent); ok {
+					// Salesforce names no field here.
+					return dmlErrorf("DELETE_FAILED", nil, "%s", text)
+				}
 				return dmlErrorf("DELETE_FAILED", []string{relation.field}, "dml: cannot delete %s %s because %s records reference it", objectName, id, relation.childObject)
 			}
 		}
 	}
 	return nil
+}
+
+// blocksDelete reports that a record on a restricting relation forbids the
+// delete of the record that it names.
+func (e *Engine) blocksDelete(objectName string, id storage.ID, relation deleteRelation, childID storage.ID, child storage.Record, seen map[string]bool, cascadeParent *cascadeDeleteParent) bool {
+	if child.System.IsDeleted && !(customLookup(relation) && seen[relation.childObject+":"+string(childID)] &&
+		!e.aboveInCascade(cascadeParent, relation.childObject, childID)) {
+		return false
+	}
+	if strings.EqualFold(objectName, "Account") && accountDeleteCascades(relation.childObject, relation.field, child) {
+		return false
+	}
+	return e.ownsDeleteReference(objectName, id, child, relation.field)
 }
 
 // aboveInCascade reports that the cascade reached the target through this record.
@@ -112,6 +122,11 @@ func (e *Engine) cascadeDeleteChildren(objectName string, id storage.ID, seen ma
 		// An article takes all its versions with it. The describe result does not
 		// call this a cascade, and the versions are not counted as DML rows.
 		if err := e.cascadeDeleteRelation(objectName, id, articleVersions, e.referenceIndexForRelation(articleVersions, nil), seen, ctx); err != nil {
+			return err
+		}
+	}
+	for _, relation := range setupCascades[objectName] {
+		if err := e.cascadeDeleteRelation(objectName, id, relation, e.indexReferences(relation, false), seen, ctx); err != nil {
 			return err
 		}
 	}
@@ -544,6 +559,11 @@ func (e *Engine) ownsDeleteReference(objectName string, parentID storage.ID, chi
 }
 
 func (e *Engine) applyBeforeDeleteFlowsWithReferences(objectName string, record storage.Record, ctx *deleteContext) error {
+	end, err := e.beginFlowDeleteRun(record.ID)
+	if err != nil {
+		return err
+	}
+	defer end()
 	if ctx == nil {
 		return e.applyBeforeDeleteFlows(objectName, record)
 	}

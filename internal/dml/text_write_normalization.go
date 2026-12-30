@@ -106,23 +106,58 @@ func hasTrimEdge(text string) bool {
 	return strings.IndexByte(edgeChars, text[0]) >= 0 || strings.IndexByte(edgeChars, text[len(text)-1]) >= 0
 }
 
-// UpdateTextFailure checks a caller's plain text with the same normalization
-// and length rules as storage. Trigger edits are checked by the update itself.
-func UpdateTextFailure(org *storage.OrgState, object string, record storage.Record) Result {
+// GivenValueFailure checks the values that a caller sends, before a trigger sees the
+// record: a plain text that is too long, a number with too many digits and a value that a
+// restricted picklist does not have. It asks the rules of checkStoredValues. An inactive
+// picklist value is refused later, by the statement. What a trigger writes is checked
+// there too.
+//
+// NATIVE save_ends/org.tsv apex_text, apex_num, apex_nope and apex_old, insert and update,
+// istest 50.0 62.0.
+func GivenValueFailure(org *storage.OrgState, object string, record storage.Record, shortNumbers bool) Result {
 	def := org.Objects[object].Definition
+	wording := numberRefusalLong
+	if shortNumbers {
+		wording = numberRefusalShort
+	}
 	for name, value := range record.Fields {
-		if value.Kind != storage.ValueString {
-			continue
-		}
 		field := def.Fields[name]
-		if field.Length <= 0 || len(value.String) <= field.Length || !isPlainTextWriteField(field) {
-			continue
-		}
-		probe := storage.Record{Fields: map[string]storage.Value{name: normalizeStoredFieldValue(field, value)}}
-		NormalizeTextWrites(def, org.Namespace, &probe, "")
-		if err := (Engine{Org: org}).applyStringLengthRules(def, &probe, false, false); err != nil {
-			return resultFromError(record.ID, err)
+		switch value.Kind {
+		case storage.ValueInteger, storage.ValueDecimal:
+			if err := validateNumberField(name, field, value, wording); err != nil {
+				return resultFromError(record.ID, err)
+			}
+		case storage.ValueString:
+			if field.Type == storage.FieldPicklist {
+				if !field.RestrictedPicklist || isCustomAddressStateCode(def, name) {
+					continue
+				}
+				value = normalizeStoredFieldValue(field, value)
+				if err := validateRestrictedPicklistField(&record, name, field, value); err != nil && !inactivePicklistValue(field, value) {
+					return resultFromError(record.ID, err)
+				}
+				continue
+			}
+			if field.Length <= 0 || len(value.String) <= field.Length || !isPlainTextWriteField(field) {
+				continue
+			}
+			probe := storage.Record{Fields: map[string]storage.Value{name: normalizeStoredFieldValue(field, value)}}
+			NormalizeTextWrites(def, org.Namespace, &probe, "")
+			if err := (Engine{Org: org}).applyStringLengthRules(def, &probe, false, false); err != nil {
+				return resultFromError(record.ID, err)
+			}
 		}
 	}
 	return Result{Success: true}
+}
+
+// RefusesGivenValue reports a refusal of GivenValueFailure.
+func RefusesGivenValue(row Result) bool {
+	return row.StatusCode == "STRING_TOO_LONG" || row.StatusCode == "NUMBER_OUTSIDE_VALID_RANGE" || row.StatusCode == "INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST"
+}
+
+// RefusesInactiveValue reports a statement that refused an inactive picklist value. The
+// other rows of the statement finish their turn.
+func RefusesInactiveValue(row Result) bool {
+	return row.StatusCode == "INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST" && row.RetryPartialTriggers
 }

@@ -15,6 +15,23 @@ type flowAsyncPathJob struct {
 // ChargeFlowQuery accounts for one visit to a query element.
 func (vm *VM) ChargeFlowQuery() error { return vm.incrementLimit("queries", 1) }
 
+// ChargeFlowAggregate counts the query of a flow with the aggregate queries, as
+// Salesforce does (NATIVE flow_query_rows/org.tsv istest 50.0 62.0 67.0 68.0).
+func (vm *VM) ChargeFlowAggregate() error {
+	vm.limits.flowAggregates++
+	return vm.incrementLimit("aggregateQueries", 1)
+}
+
+// restoreFlowAggregates takes back the queries that flows counted since before, as
+// their other counts (NATIVE flow_query_rows/org.tsv delNothing_1). Those of Apex stay.
+func (vm *VM) restoreFlowAggregates(before int) {
+	vm.limits.AggregateQueries -= vm.limits.flowAggregates - before
+	vm.limits.flowAggregates = before
+}
+
+// ChargeFlowQueryRows counts the rows that the query of a flow returned.
+func (vm *VM) ChargeFlowQueryRows(rows int) error { return vm.incrementLimit("queryRows", rows) }
+
 // Each DML engine owns one save phase. Jobs of another phase, including a
 // retry, must not append to this phase's jobs.
 func (vm *VM) NewFlowPathEnqueuer() func(string, storage.FlowRule, storage.FlowPath, storage.ID) {

@@ -3,6 +3,7 @@ package automation
 import (
 	"bytes"
 	"encoding/xml"
+	"regexp"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -40,9 +41,77 @@ func flowRecordFilter(filter flowFilterXML, variables map[string]flowVariableXML
 		SourceField: flowLookupCriteriaSourceFieldValue(filter.Value, variables, constants, lookups),
 	}
 	item.UnreadReference = flowUnreadReference(filter.Value, constants, item.Value, item.SourceField)
+	if filter.formula != "" {
+		item.Value, item.SourceField, item.UnreadReference, item.Formula = "", "", "", filter.formula
+	}
 	item.Related = strings.Contains(strings.TrimSpace(filter.Field), ".")
 	item.Certain = filter.certain
+	item.Fixed = flowFixedKind(filter.Value, constants)
+	if reference := strings.TrimSpace(filter.Value.ElementReference); item.SourceField != "" && strings.HasPrefix(reference, "$Record.") {
+		// A variable can have the name of the field.
+		if _, variable := variables[strings.ToLower(item.SourceField)]; variable {
+			item.SourceField = reference
+		}
+	}
 	return item
+}
+
+// markFormula gives a filter the expression of the formula resource that its value names.
+// Its value is certain when everything that the expression names is. An expression that
+// names a field of $Record and a variable of the same name is left out: the formula reader
+// does not tell them apart.
+func (o flowOrigins) markFormula(filter *flowFilterXML, formulas map[string]string) {
+	reference := strings.ToLower(strings.TrimSpace(filter.Value.ElementReference))
+	if _, variable := o.variables[reference]; reference == "" || variable || o.constants[reference] {
+		return
+	}
+	expression, named := formulas[reference]
+	if !named || strings.TrimSpace(expression) == "" {
+		return
+	}
+	certain, clash := true, false
+	seen := map[string]bool{}
+	var visit func(name string)
+	visit = func(name string) {
+		if seen[name] {
+			return
+		}
+		seen[name] = true
+		for _, formula := range o.raw.Formulas {
+			if !strings.EqualFold(strings.TrimSpace(formula.Name), name) {
+				continue
+			}
+			for _, match := range flowFormulaMergeField.FindAllStringSubmatch(formula.Expression, -1) {
+				used := strings.TrimSpace(match[1])
+				if _, nested := formulas[strings.ToLower(used)]; nested && !o.constants[strings.ToLower(used)] {
+					visit(used)
+					continue
+				}
+				certain = certain && o.certain(flowValueXML{ElementReference: used})
+				if field, own := strings.CutPrefix(strings.ToLower(used), "$record."); own {
+					_, variable := o.variables[field]
+					clash = clash || variable
+				}
+			}
+		}
+	}
+	visit(strings.TrimSpace(filter.Value.ElementReference))
+	if !clash {
+		filter.formula, filter.certain = expression, certain
+	}
+}
+
+var flowFormulaMergeField = regexp.MustCompile(`\{!([^}]+)\}`)
+
+// flowFixedKind is "number" for a fixed number, and empty for every other value.
+func flowFixedKind(value flowValueXML, constants map[string]flowValueXML) string {
+	if constant, ok := constants[strings.ToLower(strings.TrimSpace(value.ElementReference))]; ok {
+		value = constant
+	}
+	if strings.TrimSpace(value.StringValue) == "" && strings.TrimSpace(value.BooleanValue) == "" && strings.TrimSpace(value.NumberValue) != "" {
+		return "number"
+	}
+	return ""
 }
 
 // flowFiltersTheRecord reports a flow in which an Update Records element on $Record has a
@@ -57,9 +126,10 @@ func flowFiltersTheRecord(raw flowXML) bool {
 }
 
 // flowMarkFilterOrigins marks each filter of Get, Update and Delete Records whose value
-// has a certain origin. The engine compares every other filter as release 0.5.4 did: the
-// loader names a value by a short reference, and the engine reads what the interview
-// holds under that name, which is not always what the flow means.
+// has a certain origin. The loader names a value by a short reference, and the engine reads
+// what the interview holds under that name. Where that is empty and not certain, the engine
+// does not take it for an empty value with the operators that would find every filled
+// record (flow_filter.go in dml).
 //
 // Certain is: a fixed value; the date, the time and the fault message of the flow; a
 // field of the running user; a field of $Record or $Record__Prior that no resource of
@@ -89,20 +159,21 @@ func flowMarkFilterOrigins(raw *flowXML, data []byte, definitions ...map[string]
 			origin.gets[strings.ToLower(strings.TrimSpace(firstNonBlank(lookup.Name, lookup.Label)))] = strings.TrimSpace(lookup.Object)
 		}
 	}
-	for i := range raw.RecordLookups {
-		for j := range raw.RecordLookups[i].Filters {
-			raw.RecordLookups[i].Filters[j].certain = origin.certain(raw.RecordLookups[i].Filters[j].Value)
+	formulas := flowFormulaMapWithConstants(raw.Formulas, raw.Constants)
+	mark := func(filters []flowFilterXML) {
+		for i := range filters {
+			filters[i].certain = origin.certain(filters[i].Value)
+			origin.markFormula(&filters[i], formulas)
 		}
+	}
+	for i := range raw.RecordLookups {
+		mark(raw.RecordLookups[i].Filters)
 	}
 	for i := range raw.RecordUpdates {
-		for j := range raw.RecordUpdates[i].Filters {
-			raw.RecordUpdates[i].Filters[j].certain = origin.certain(raw.RecordUpdates[i].Filters[j].Value)
-		}
+		mark(raw.RecordUpdates[i].Filters)
 	}
 	for i := range raw.RecordDeletes {
-		for j := range raw.RecordDeletes[i].Filters {
-			raw.RecordDeletes[i].Filters[j].certain = origin.certain(raw.RecordDeletes[i].Filters[j].Value)
-		}
+		mark(raw.RecordDeletes[i].Filters)
 	}
 }
 

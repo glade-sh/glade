@@ -1,0 +1,6 @@
+captured: 2026-12-28, two one-day Developer scratch orgs, deleted after the run. Both gave the same 168 rows; those of the first are here.
+apis: 50.0 62.0 67.0 68.0, AccMore deployed at each. Account, Contact, Opportunity and Case are private. A committed user (alias acc2) runs the reports inside System.runAs, SeeAllData=true.
+state: the profile of that user, changed between the runs. AccFull reads everything; AccNoAccount has no read on Account, Contact and Opportunity; AccNoContact none on Contact; AccNoField none on Account.AccountNumber and Opportunity.Amount; AccNoLink none on Contact.AccountId.
+records: Accounts Mine (N1, of the user), Theirs (N2), Alone, Far, Open (shared with the user, no Contact access), Lender. Contacts Own and Elsewhere (under Theirs) and NoAccount of the user; Private and Shared (shared) under Mine, HidF under Far, HidO under Open, Lent (shared) under Lender of the administrator. Opportunities OwnOpp (1, of the user) and PrivateOpp (2).
+The folder of the reports is shared with all internal users.
+Not measured: an external user, and code saved below 50.0.

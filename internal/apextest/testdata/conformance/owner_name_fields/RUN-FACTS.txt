@@ -1,0 +1,15 @@
+capture: owner-fields, 2026-12-28, the rows of the final class
+orgs: two one-day scratch orgs of a campaign Dev Hub, Enterprise edition without features, deleted after the run. Every row is the same in both.
+apis: 62.0 67.0 68.0, classes saved at each
+routes: istest without SeeAllData. plain_*: no clause, which is user mode at 67.0 and 68.0. user_*: WITH USER_MODE. The outcome is "answer <= item, item"; {F} is the field asked for and <TAIL> the common end of the text (OfpKit).
+users: A the administrator, B a Standard User. The others have the profile Minimum Access - Salesforce: C reads Case, Lead, Account, Contact, the custom object and activities; D the same without Account, Contact and Case.AccountId, Case.ContactId; E is C with the fields WhoId and WhatId; F is C with View Setup and View Roles; G is C with View Roles.
+root: SELECT of one field through Owner, Who or What. clauses: WHERE, ORDER BY and a child list. controls: lookups to one object, where an ungranted field stays refused.
+
+gaps.tsv, answers of Glade that differ:
+- NameOrAlias, and IsActive and Username behind What, IsActive behind Who: refused, because the rows say only that there is a value.
+- plain rows at 62.0 (system mode): Title, Phone and Email behind Who and Phone behind What have the value of the record in Glade, null in Salesforce. In user mode they are null in Glade too. A listed user mode answer never shows a value that Salesforce does not, except in the controls of the administrator; the test checks that.
+- LastViewedDate behind Who and What is null in Glade in user mode; the administrator has a value in Salesforce.
+- LeadOwner, users B to G: Glade shows them no Lead of another user.
+- plain rows at 62.0 (system mode): Glade takes a field of User that Name does not have.
+- user A, controls: Glade lets the administrator read a custom field that nobody was granted. User A and OfpKid__c.Par__r: Glade refuses a lookup field that no one was granted.
+- the rest are other error texts for the same refusal.

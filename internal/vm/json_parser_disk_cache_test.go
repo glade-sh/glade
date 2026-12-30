@@ -59,15 +59,21 @@ func TestJSONParserDiskCachePayloadIdentity(t *testing.T) {
 	// and MetadataRegistry.SharingSets and SharingRules (version 27, their levels
 	// and owners since version 28), and MetadataRegistry.DeclaredPackages (0.5.5),
 	// without which a restored run reads a declared package prefix as local. The type
-	// of OrgState.SummaryHolds is described too, although no hold is stored. The filters,
+	// of OrgState.SummaryHolds is described too, although no hold is stored. Since
+	// 0.5.6 WorkflowFieldUpdate.FlowUpdateNumber, without which a restored flow writes
+	// a literal 10 as 10 and not as 10.0, and WorkflowRule.BooleanFilter. The filters,
 	// the written values and the variables of flows have an UnreadReference, and variables
 	// a DefaultUnknown (0.5.5), without which a restored flow takes a value that Glade
-	// cannot read for empty. A filter has Related and Certain, and Get Records CriteriaNumbered
-	// (0.5.5): a restored flow knows a filter on a field of a parent, a value of certain
-	// origin and filters with numbered logic by them. MetadataRegistry.CaseClosedStatuses
-	// (0.5.5) holds the closed values of the project's case status.
+	// cannot read for empty. A filter has Related and Certain (0.5.5):
+	// a restored flow knows a filter on a field of a parent and a value of certain
+	// origin by them. MetadataRegistry.CaseClosedStatuses (0.5.5) holds the closed values
+	// of the project's case status. Version 32 also stores its StatusValues, the Fixed kind
+	// of a filter's value and the CriteriaLogic of Delete Records, and no CriteriaNumbered.
+	// Version 32 also stores flow formula types, variable scales, decision
+	// criteria logic and collection sort options. FlowVariable.Unfilled names the
+	// element passed over, without which a restored flow takes the variable for empty.
 	got := fmt.Sprintf("%x", sha256.Sum256(data))
-	if got != "e335f7f8691672c7b6145dff1dab13556716ee80f9a59c5bb3da1c0ca00cf824" {
+	if got != "9dffb334c83152be030d56abe51ba17ed599475d13eb8d11ce5bab211709af41" {
 		t.Fatalf("disk payload digest %s", got)
 	}
 }

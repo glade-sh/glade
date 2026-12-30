@@ -54,7 +54,13 @@ type recordGrants struct {
 	// on the records of the owners asked so far.
 	rules  []ownerRuleGrant
 	owners map[storage.ID]ownerRuleAnswer
-	teams  map[storage.ID]recordLevel // see accountTeams
+	teams  map[storage.ID]recordLevel // see accountTeams and childTeams
+	// reached holds the answers of reaches. accounts, accountShares and
+	// accountTeams are what an Account gives on its children: see accountGives.
+	reached       map[storage.ID]groupMembership
+	accounts      map[storage.ID]ownerRuleAnswer
+	accountShares map[storage.ID][]indirectShare
+	accountTeams  map[storage.ID]recordLevel
 }
 
 type sharingSetGrant struct {
@@ -99,7 +105,7 @@ func (vm *VM) furtherGrant(master string, parent storage.Record, userID string) 
 			switch {
 			case grants.external:
 				known = false
-			case master == "Account":
+			case master == "Account", accountChild(master) && vm.ownerRuleApplies(master, parent):
 				level = recordEdit
 			default:
 				known = known && vm.Org.Objects[master].Definition.Metadata["gladeHierarchyAccess"] == "true"
@@ -112,7 +118,7 @@ func (vm *VM) furtherGrant(master string, parent storage.Record, userID string) 
 		} else if grants.superior && vm.currentUserCanSeeUserThroughRoleHierarchy(share.recipient, userID) {
 			// The roles above a user have his shares (JgTShares low), on a
 			// custom object where it grants access that way.
-			if !grants.external && (master == "Account" || vm.Org.Objects[master].Definition.Metadata["gladeHierarchyAccess"] == "true") {
+			if !grants.external && (master == "Account" || accountChild(master) || vm.Org.Objects[master].Definition.Metadata["gladeHierarchyAccess"] == "true") {
 				level = max(level, share.level)
 			} else {
 				known = false
@@ -124,6 +130,13 @@ func (vm *VM) furtherGrant(master string, parent storage.Record, userID string) 
 		level, known = max(level, given), known && followed
 	}
 	level = max(level, grants.teams[storedRecordIDKey(parent.ID)])
+	if grants.internal && accountChild(master) {
+		level = max(level, vm.directShares(master, userID)[storedRecordIDKey(parent.ID)])
+		if level < recordEdit {
+			given, followed := vm.accountGives(grants, master, parent, userID)
+			level, known = max(level, given), known && followed
+		}
+	}
 	for _, set := range grants.sets {
 		if set.value != "" && storage.IDsEqual(vm.sharingSetValue(parent, set.path), set.value) {
 			level = max(level, set.level)
@@ -180,8 +193,12 @@ func (vm *VM) recordGrantsOf(master, userID string) *recordGrants {
 	grants.sets, grants.unfollowed = sets, !followed
 	for _, rule := range vm.Org.Metadata.SharingRules {
 		if child, via := strings.CutSuffix(rule.Object, ".AccountId"); via {
-			if child == master && rule.Owner && rule.Level == "Read" {
-				if grant, reached, _ := vm.followOwnerRule(grants, rule, "Account", userID); reached {
+			if child == master && rule.Owner && (rule.Level == "Read" || grants.internal && rule.Level == "Edit") {
+				follow := vm.followOwnerRule
+				if grants.internal {
+					follow = vm.followRuleTarget // The Accounts can be public.
+				}
+				if grant, reached, _ := follow(grants, rule, "Account", userID); reached {
 					if grants.viaAccount == nil {
 						grants.viaAccount = &recordGrants{}
 					}
@@ -203,24 +220,16 @@ func (vm *VM) recordGrantsOf(master, userID string) *recordGrants {
 	}
 	if userType := strings.ToLower(vm.currentUserInfoField("UserType", "")); master == "Account" && userType != "cspliteportal" && userType != "guest" {
 		grants.children, grants.unfollowedAccounts = make(map[storage.ID]bool), make(map[storage.ID]bool)
-		// A child opens its Account for its owner, for the roles above him and
-		// for the queue that owns it, and a Case for a group that it is shared
-		// with (JgTAccounts). Other shares of a child have no row.
-		answers := make(map[storage.ID]groupMembership)
-		reaches := func(who storage.ID) groupMembership {
-			answer, found := answers[who]
-			if !found {
-				switch {
-				case storage.IDsEqual(who, storage.ID(userID)), vm.currentUserCanSeeUserThroughRoleHierarchy(who, userID):
-					answer = member
-				case storedObjectPrefix(who) == "00G":
-					answer = vm.membership(grants, who, userID, true)
-				}
-				answers[who] = answer
-			}
-			return answer
-		}
+		// For an external user, a child opens its Account for its owner, for the
+		// roles above him and for the queue that owns it, and a Case for a group
+		// that it is shared with (JgTAccounts). Other shares of a child have no
+		// row.
+		reaches := func(who storage.ID) groupMembership { return vm.reaches(grants, who, userID) }
 		for _, child := range []string{"Contact", "Case", "Opportunity"} {
+			if grants.internal {
+				vm.accountsOfChildren(grants, child, userID)
+				continue
+			}
 			ruled := false
 			for _, rule := range vm.Org.Metadata.SharingRules {
 				ruled = ruled || strings.EqualFold(rule.Object, child) && vm.sharingRuleMayReach(grants, rule, child, userID)
@@ -234,6 +243,8 @@ func (vm *VM) recordGrantsOf(master, userID string) *recordGrants {
 			vm.addAccountsOf(grants.unfollowedAccounts, child+"Share", child+"Id", func(who storage.ID) bool { return reaches(who) != notMember && !shared(who) })
 		}
 		grants.teams = vm.accountTeams(reaches)
+	} else if grants.internal && accountChild(master) {
+		grants.teams = vm.childTeams(grants, master, userID)
 	}
 	if pass := vm.recordAccess; pass != nil {
 		pass.recordGrants[key] = grants

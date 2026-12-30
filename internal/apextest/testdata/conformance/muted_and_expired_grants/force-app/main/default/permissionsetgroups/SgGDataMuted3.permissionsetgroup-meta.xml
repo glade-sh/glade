@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata"><label>SgGDataMuted3</label><mutingPermissionSets>SgMData3</mutingPermissionSets><permissionSets>SgData</permissionSets></PermissionSetGroup>

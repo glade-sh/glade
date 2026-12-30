@@ -1,0 +1,7 @@
+capture: owner-forms, 2026-12-28, the methods about the fields of an owner
+orgs: two one-day Developer scratch orgs of a campaign Dev Hub, no namespace, deleted after the run. Every row was the same in both and in a repeat.
+apis: 50.0 62.0 67.0 68.0, classes saved at each; at 67.0 and 68.0 a query without a clause runs in user mode
+routes: istest without SeeAllData, the running user is the administrator; the outcome is the assertion message. The values of the running user are replaced by RUNNER, by the program (OfKit.mask), and the e-mail address of the made user by USER.
+permission set OfUse assigned to the running user
+select*, where*: Salesforce takes the query. Owner is null in the row, and the filter finds 0, because a test does not see the Name of a user from before it; that is a matter of its own.
+formula*: fields OwnMail__c and OwnAlias__c with the formulas Owner:User.Email and Owner:User.Alias.

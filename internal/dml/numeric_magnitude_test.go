@@ -74,8 +74,8 @@ func TestNumericMagnitudePreservesValidNumberValues(t *testing.T) {
 				if value, exists := stored.Fields[test.field]; exists && value.Kind != storage.ValueNull {
 					t.Fatalf("explicit null acquired a numeric value: %#v", value)
 				}
-			} else if !reflect.DeepEqual(stored.Fields[test.field], test.value) {
-				t.Fatalf("stored value = %#v, want unchanged %#v", stored.Fields[test.field], test.value)
+			} else if want, _ := storage.FieldForm(storage.Field{Type: storage.FieldDecimal}, test.value); !reflect.DeepEqual(stored.Fields[test.field], want) {
+				t.Fatalf("stored value = %#v, want the decimal %#v", stored.Fields[test.field], want)
 			}
 		})
 	}

@@ -288,13 +288,10 @@ func (vm *VM) profileObjectDefault(profile, profileID, object, method string) (b
 		switch name {
 		case "asset", "contract", "holiday", "profile", "organization":
 			if !storage.IsSeededProfile(profile) && vm.profileHasLicense(profileID, "Salesforce") {
-				// NATIVE restricted_user_routes/more.tsv d.Asset and d.Contract:
-				// RtCus is refused them while its set gives ApiEnabled. The rows
-				// of the other three are of users who hold no user permission.
-				// Glade does not know which permission opens one, so a user who
-				// holds any keeps the answer of Glade 0.5.4.
-				if name != "asset" && name != "contract" && vm.currentUserHoldsUserPermission() {
-					break
+				// NATIVE organization_view_setup/org.tsv OrgCapT istest 50.0, 62.0,
+				// 67.0, 68.0 and restricted_user_routes/more.tsv d.Asset, d.Contract.
+				if name == "organization" || name == "profile" {
+					return read && vm.currentUserHasAnyPermission("PermissionsViewSetup"), true
 				}
 				return read && name == "holiday", true
 			}

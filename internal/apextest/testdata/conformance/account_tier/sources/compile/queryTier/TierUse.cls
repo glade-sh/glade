@@ -1,0 +1,1 @@
+@IsTest private class TierUse { @IsTest static void go() { insert new Account(Name = 'x'); String r; Object o = [SELECT Tier FROM Account LIMIT 1]; r = String.valueOf(((Account) o).get('Tier')); System.assert(false, 'OBS ' + r); } }

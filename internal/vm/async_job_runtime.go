@@ -1916,6 +1916,30 @@ func (vm *VM) keepsJobRows() bool {
 	return vm.testContext != nil && vm.testContext.StopDraining
 }
 
+// freshBatchStatics starts a transaction of a batch with new statics. Outside a
+// test every execute and finish is a transaction of its own; only the members of a Database.Stateful job are carried over.
+// NATIVE batch_stateful internal/gladecli/testdata/conformance/batch_stateful/org.tsv control,throws,replaced,dml,limit 62.0,68.0
+func (vm *VM) freshBatchStatics(job AsyncJob) error {
+	if vm.testContext != nil || !vm.batchRowsAllow(job) {
+		return nil
+	}
+	return vm.ResetStatics()
+}
+
+// batchRowsAllow reports whether the class of a batch job was saved at 50.0 or
+// later, where the captured rows of batch jobs apply.
+func (vm *VM) batchRowsAllow(job AsyncJob) bool {
+	version := ""
+	if start, ok := vm.resolveInstanceMethod(job.Object.Type, "start"); ok {
+		version = start.savedAPIVersion()
+	}
+	if version == "" && vm.Org != nil {
+		version = vm.Org.APIVersion
+	}
+	major, ok := apexversion.Major(version)
+	return !ok || major >= 50
+}
+
 // recordStartedJob marks the row of a job that begins to run. A batch of a test
 // is Preparing in its start; its other callbacks find the state start has left.
 func (vm *VM) recordStartedJob(job AsyncJob) {
@@ -2310,6 +2334,8 @@ func (vm *VM) runAsyncJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 		callerFrames := len(vm.stackFrames())
 		defer func() { markAsyncJobFrames(err, callerFrames) }()
 	}
+	endJobLog := vm.beginJobLog(result, job.Kind, jobLogName(job), job.RunAsUser)
+	defer func() { endJobLog(err) }()
 	defer vm.BeginReportTransaction()()
 	restoreMixedDML := vm.beginMixedDMLTransaction()
 	defer restoreMixedDML()
@@ -2748,6 +2774,11 @@ func (vm *VM) callAsyncEntry(method Method, receiver Value, args []Value, result
 			}()
 		}
 	}
+	if vm.testContext == nil && receiver.Kind == ValueObject && (queueable || vm.currentAsyncKind == "BatchApex") {
+		if err := vm.rehashJobKeys(receiver); err != nil {
+			return Null, err
+		}
+	}
 	return vm.callMethodWithReceiver(method, receiver, args, result, sharing)
 }
 
@@ -2760,6 +2791,13 @@ func (vm *VM) withQueueableDuplicateSignatureTransaction(run func() (Value, erro
 	return run()
 }
 func (vm *VM) runQueueableFinalizer(finalizer Value, job AsyncJob, result *Result, parentErr error) error {
+	endJobLog := vm.beginJobLog(result, "Finalizer", finalizer.Type, Null)
+	err := vm.executeQueueableFinalizer(finalizer, job, result, parentErr)
+	endJobLog(err)
+	return err
+}
+
+func (vm *VM) executeQueueableFinalizer(finalizer Value, job AsyncJob, result *Result, parentErr error) error {
 	// stopTest shares mixed-DML state and the first locale describe with the
 	// Queueable. A live finalizer starts its own transaction.
 	if vm.testContext == nil {
@@ -2906,6 +2944,9 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 		return err
 	}
 	stateful := vm.isStatefulBatchObject(job.Object)
+	// The failed-job rows cover 62.0 and 68.0; below 50.0 a committed failure
+	// keeps the answer of v0.5.4.
+	failureRows := committed && vm.batchRowsAllow(job)
 	baseObject := cloneValueDetachedPreserveRefs(job.Object)
 	statefulObject := cloneValueDetachedPreserveRefs(job.Object)
 	previousHeap := vm.savedBatch
@@ -2972,6 +3013,18 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 				}
 				return nil
 			}
+			if failureRows {
+				// Outside a test the job counts the start as one failed item.
+				// NATIVE job_log_kinds internal/server/testdata/job_log_kinds/jobs.tsv batch_fail_start 62.0,68.0
+				_, message, _ := vm.batchErrorExceptionDetails(err)
+				vm.recordAsyncJob(job, "Failed", "First error: "+message)
+				vm.recordAsyncJobTotals(job, 0, 1, 1)
+				if eventErr := vm.emitBatchApexErrorEvent(job, nil, 0, "START", err, result); eventErr != nil {
+					return eventErr
+				}
+				markProjection()
+				return nil
+			}
 			vm.recordAsyncJobTotals(job, 0, 0, 1)
 			vm.recordAsyncJob(job, "Failed", err.Error())
 			if eventErr := vm.emitBatchApexErrorEvent(job, nil, 0, "START", err, result); eventErr != nil {
@@ -2979,7 +3032,8 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 			}
 			return callbackFailure(err)
 		}
-		scopeValues, err := vm.batchScopeValues(value, result)
+		var scopeValues []Value
+		vm.countIntoJobLog(func() { scopeValues, err = vm.batchScopeValues(value, result) })
 		if err != nil {
 			if committed {
 				if rollbackErr := rollbackPhase(rollbackStart); rollbackErr != nil {
@@ -3061,6 +3115,9 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 		processed := 0
 		processedItems := 0
 		for chunkIndex, chunk := range chunks {
+			if err := vm.freshBatchStatics(job); err != nil {
+				return err
+			}
 			if err := vm.persistAsyncPhase(outcome); err != nil {
 				return callbackFailure(err)
 			}
@@ -3121,14 +3178,17 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 				if !job.SuppressWorkerRecords {
 					vm.recordBatchWorkerJob(job, chunkIndex+1, processedItems, chunk, "Failed", err.Error())
 				}
-				if committed && locatorStart {
+				// Outside a test a failed scope takes back its own records and
+				// events, and the other scopes and finish run.
+				// NATIVE job_log_kinds internal/server/testdata/job_log_kinds/jobs.tsv batch_fail_execute 62.0,68.0
+				if (failureRows || committed && locatorStart) && !(projectNative && vm.capturedBatchFaultException(job, "EXECUTE", err)) {
 					if locatorErrors == 0 {
 						_, message, _ := vm.batchErrorExceptionDetails(err)
 						firstLocatorError = "First error: " + message
 					}
 					locatorErrors++
 					// The error trigger runs after rollback, with its own writes
-					// visible to the remaining QueryLocator chunks.
+					// visible to the remaining chunks.
 					phaseMark, _ = vm.markBatchPhase()
 					if eventErr := vm.emitBatchApexErrorEvent(job, chunk, len(scope), "EXECUTE", err, result); eventErr != nil {
 						return eventErr
@@ -3198,6 +3258,14 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 			return callbackFailure(err)
 		}
 		vm.recordAsyncJob(job, "Completed", "")
+		// finish reads the failed scopes on its job.
+		if failureRows && locatorErrors > 0 {
+			vm.recordAsyncJob(job, "Completed", firstLocatorError)
+			vm.recordAsyncJobTotals(job, len(chunks), len(chunks), locatorErrors)
+		}
+		if err := vm.freshBatchStatics(job); err != nil {
+			return err
+		}
 		receiver := batchTransactionReceiver(baseObject, stateful, &statefulObject)
 		rollbackFinish, _ := vm.beginBatchPhaseTransaction(committed)
 		_, err := vm.withAsyncLimitWindow(func() (Value, error) {
@@ -3240,6 +3308,18 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 				if vm.testContext != nil {
 					return err
 				}
+				return nil
+			}
+			if failureRows && locatorErrors == 0 {
+				// The scopes are done: a failed finish leaves the job Completed.
+				// NATIVE job_log_kinds internal/server/testdata/job_log_kinds/jobs.tsv batch_fail_finish 62.0,68.0
+				_, message, _ := vm.batchErrorExceptionDetails(err)
+				vm.recordAsyncJob(job, "Completed", "First error: "+message)
+				vm.recordAsyncJobTotals(job, len(chunks), len(chunks), 1)
+				if eventErr := vm.emitBatchApexErrorEvent(job, nil, len(scope), "FINISH", err, result); eventErr != nil {
+					return eventErr
+				}
+				markProjection()
 				return nil
 			}
 			vm.recordAsyncJob(job, "Failed", err.Error())
@@ -3761,7 +3841,10 @@ func (vm *VM) withAsyncLimitWindow(run func() (Value, error)) (Value, error) {
 	parentMapLiteral := vm.heapMapLiteral
 	vm.heapFrameTotal = 0
 	vm.heapMapLiteral = nil
+	vm.enterJobWindow()
+	var windowErr error
 	defer func() {
+		vm.leaveJobWindow(windowErr)
 		for id := range vm.savepointOrder {
 			vm.discardSavepoint(id)
 		}
@@ -3778,6 +3861,7 @@ func (vm *VM) withAsyncLimitWindow(run func() (Value, error)) (Value, error) {
 		vm.cpuBudgetUsed = parentCPUBudget
 	}()
 	value, err := run()
+	windowErr = err
 	return value, err
 }
 
@@ -4422,7 +4506,9 @@ func (vm *VM) projectAsyncJob(record *storage.Record, job AsyncJob, status, deta
 	// Queueable dispatch still uses execute; its catalog method facet is a
 	// separate, nullable value. In a test it is null for every kind of job.
 	// NATIVE apextest/testdata/conformance/test-failed-jobs/org.tsv FjbViewTest isTest 50.0, 62.0, 67.0, 68.0
-	if job.Kind == "Queueable" || vm.testContext != nil {
+	// So is a batch's outside a test.
+	// NATIVE job_log_kinds internal/server/testdata/job_log_kinds/jobs.tsv batch 62.0,68.0
+	if job.Kind == "Queueable" || vm.testContext != nil || asyncJobType(job) == "BatchApex" && vm.batchRowsAllow(job) {
 		record.Fields["MethodName"] = storage.NullValue()
 	}
 	if job.Kind == "ScheduledApex" || job.Kind == "ScheduledBatch" {
@@ -4459,6 +4545,13 @@ func (vm *VM) projectAsyncJob(record *storage.Record, job AsyncJob, status, deta
 		record.Fields["TotalJobItems"] = existing
 	} else {
 		record.Fields["TotalJobItems"] = storage.IntegerValue(int64(asyncTotalItems(job)))
+	}
+	// A batch job's text is cut to the 255 characters of its field.
+	// NATIVE batch_stateful internal/gladecli/testdata/conformance/batch_stateful/org.tsv dml 62.0,68.0
+	if asyncJobType(job) == "BatchApex" && vm.testContext == nil && vm.batchRowsAllow(job) {
+		if short, err := abbreviateApexString(detail, 0, 255); err == nil {
+			detail = short
+		}
 	}
 	if status == "Completed" {
 		record.Fields["JobItemsProcessed"] = record.Fields["TotalJobItems"]

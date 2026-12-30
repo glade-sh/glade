@@ -447,6 +447,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 					callee = receiverName + "." + member
 				} else if typeName, fieldName, ok := splitDottedTypeMember(receiverName); ok {
 					if value, ok := builtinStaticField(typeName, fieldName); ok {
+						vm.noteEnumConstant(value)
 						receiver = value
 						receiverResolved = true
 					}

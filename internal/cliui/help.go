@@ -263,6 +263,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--json", Description: "Write VM result and trace as JSON."},
 			{Name: "--debug", Description: "Serve one DAP snapshot for the run."},
 			{Name: "--trace", Value: "<path>", Description: "Write trace JSON to a file."},
+			{Name: "--trace-limit", Value: "<events>", Description: "Trace events the trace and debug log keep (default 10000)."},
 			{Name: "--debug-log", Value: "<summary|raw|path>", Description: "Select debug-log mode or write a Salesforce-style debug log. Use - for stdout."},
 			{Name: "--log-out", Value: "<path>", Description: "Write the raw Salesforce-style debug log to a file."},
 			{Name: "--limit-mode", Value: "<mode>", Description: "Governor limit mode: permissive or strict."},

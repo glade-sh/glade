@@ -20,4 +20,13 @@ describe("apiResponseError", () => {
       "Too many playground actions. Try again in about 60 seconds.",
     )
   })
+
+  it("tells a changed file from a changed database", () => {
+    const conflict = (error: string) => friendlyErrorMessage(apiResponseError(new Response("", { status: 409 }), { error }))
+
+    expect(conflict("stale version for A.cls: got 1, want 2")).toContain("This file changed in another session")
+    expect(conflict("another process changed the playground database. Nothing was deleted.")).toBe(
+      "another process changed the playground database. Nothing was deleted.",
+    )
+  })
 })

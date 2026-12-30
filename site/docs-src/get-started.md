@@ -8,13 +8,19 @@ description: Install Glade and run one of your own Apex tests in three steps.
 
 # Get started
 
-Run one of your own Apex tests in three steps. You need macOS or Linux, `curl` and Python 3. On a Mac, <code style="white-space: nowrap">xcode-select --install</code> adds Python 3.
+Run one of your own Apex tests in three steps. You need macOS, Linux or Windows. On macOS and Linux you also need `curl` and Python 3. On a Mac, <code style="white-space: nowrap">xcode-select --install</code> adds Python 3.
 
 ## 1. Install {#install}
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
+```
+
+On Windows, run this in PowerShell instead, then open a new terminal. Not every release has Windows archives; if the latest one has none, the installer says so and changes nothing.
+
+```powershell
+irm https://glade.sh/install.ps1 | iex
 ```
 
 Add the second line to your shell profile to keep it. If the installer stops, see [installer troubleshooting](/help/#the-installer-stops).
@@ -62,4 +68,4 @@ glade test
 
 You should see `1 selected, 1 passed, 0 failed`.
 
-There is no Windows version.
+On Windows, unpack the sample with `Expand-Archive case-status.zip` in PowerShell.

@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -15,7 +16,11 @@ func TestParentKeyAccess(t *testing.T) {
 	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api,residue,run")
 	type gapKey struct{ id, api string }
 	gaps := map[gapKey][2]string{}
-	for _, entry := range readReleaseGateTSV(t, filepath.Join(dir, "gaps.tsv"), "id,apis,native,glade") {
+	var listed [][]string // no gaps.tsv: every row answers like Salesforce
+	if _, err := os.Stat(filepath.Join(dir, "gaps.tsv")); err == nil {
+		listed = readReleaseGateTSV(t, filepath.Join(dir, "gaps.tsv"), "id,apis,native,glade")
+	}
+	for _, entry := range listed {
 		for _, api := range strings.Fields(entry[1]) {
 			key := gapKey{entry[0], api}
 			if _, found := gaps[key]; found || entry[2] == entry[3] {

@@ -1,0 +1,5 @@
+capture: flow-percent, 2026-12-29, one-day Developer scratch org, flows and classes 62.0, @IsTest,
+user en_US. org.tsv: the first pass. pct_<route>_<formula>: b before the save, a after it. Pct__c
+is Percent(10,4) with 25.5, then empty; the formula has scale 6 and is written to a Number, a
+Percent and a Text field, or to a checkbox. getTimes2 gets the first record of the class each time.
+gaps.tsv: b_equal, before the save Glade refuses the whole save, and Apex cannot catch it.

@@ -19,7 +19,7 @@ func (s *Server) bulkQueryJobRESTVersion(r *http.Request, parts []string, versio
 	if r.Method == http.MethodGet && len(parts) == 7 && parts[6] == "results" {
 		query := r.URL.Query()
 		if query.Has("locator") || query.Has("maxRecords") {
-			if _, ok := s.lookupBulkQueryJob(parts[5]); !ok {
+			if _, ok := s.lookupBulkQueryJob(r, parts[5]); !ok {
 				return false
 			}
 		}
@@ -92,7 +92,7 @@ func bulkQueryUsesSelectOrder(version string) bool {
 }
 
 func (s *Server) writeBulkQueryJobPagedResults(w http.ResponseWriter, r *http.Request, version, id string) {
-	job, ok := s.lookupBulkQueryJob(id)
+	job, ok := s.lookupBulkQueryJob(r, id)
 	if !ok {
 		writeSalesforceError(w, errUnknownEndpoint, "Bulk API v2 query job not found")
 		return

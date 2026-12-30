@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 )
 
@@ -58,8 +57,7 @@ func flowCoreValidateProjectAssignments(p project.Project, idx *Index) error {
 					continue
 				}
 				invalid = true
-				idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: flow.File,
-					Message: fmt.Sprintf("assignment %q target %q: %s", firstNonBlank(assignment.Name, assignment.Label), target, problem)})
+				idx.Diagnostics = append(idx.Diagnostics, flowRefused(flow.File, firstNonBlank(assignment.Name, assignment.Label), fmt.Sprintf("assignment %q target %q: %s", firstNonBlank(assignment.Name, assignment.Label), target, problem)))
 			}
 		}
 		if invalid {

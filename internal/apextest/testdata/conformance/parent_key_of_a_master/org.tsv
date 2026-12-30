@@ -1,0 +1,45 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+PkThree.det_database_bothid	62.0	istest	true	false	OBS INVALID_FIELD {Cannot specify both an external ID reference Mas__r and a salesforce id, Mas__c} () | d1 p2	62.0	62.0
+PkThree.det_database_found	62.0	istest	true	false	OBS ok | n p1	62.0	62.0
+PkThree.det_database_insertedBoth	62.0	istest	true	false	OBS ok | n p1	62.0	62.0
+PkThree.det_database_insertedOnly	62.0	istest	true	false	OBS ok | n p2	62.0	62.0
+PkThree.det_database_missing	62.0	istest	true	false	OBS INVALID_FIELD {Foreign key external ID: xyz not found for field KeyU__c in entity PkPar__c} () | d1 p2	62.0	62.0
+PkThree.det_database_none	62.0	istest	true	false	OBS INVALID_FIELD {No fields provided in an external foreign key reference in entity: PkPar__c} () | d1 p2	62.0	62.0
+PkThree.det_database_nullrel	62.0	istest	true	false	OBS ok | n p2	62.0	62.0
+PkThree.det_database_twokeys	62.0	istest	true	false	OBS INVALID_FIELD {More than 1 field provided in an external foreign key reference in entity: PkPar__c} () | d1 p2	62.0	62.0
+PkThree.det_insert_bothid	62.0	istest	true	false	OBS System.DmlException {Insert failed. First exception on row 0; first error: INVALID_FIELD, Cannot specify both an external ID reference Mas__r and a salesforce id, Mas__c: []} INVALID_FIELD () | no record	62.0	62.0
+PkThree.det_insert_found	62.0	istest	true	false	OBS ok | n p1	62.0	62.0
+PkThree.det_insert_insertedBoth	62.0	istest	true	false	OBS ok | n p1	62.0	62.0
+PkThree.det_insert_insertedOnly	62.0	istest	true	false	OBS System.DmlException {Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Mas__c]: [Mas__c]} REQUIRED_FIELD_MISSING (Mas__c) | no record	62.0	62.0
+PkThree.det_insert_missing	62.0	istest	true	false	OBS System.DmlException {Insert failed. First exception on row 0; first error: INVALID_FIELD, Foreign key external ID: xyz not found for field KeyU__c in entity PkPar__c: []} INVALID_FIELD () | no record	62.0	62.0
+PkThree.det_insert_none	62.0	istest	true	false	OBS System.DmlException {Insert failed. First exception on row 0; first error: INVALID_FIELD, No fields provided in an external foreign key reference in entity: PkPar__c: []} INVALID_FIELD () | no record	62.0	62.0
+PkThree.det_insert_nullrel	62.0	istest	true	false	OBS System.DmlException {Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Mas__c]: [Mas__c]} REQUIRED_FIELD_MISSING (Mas__c) | no record	62.0	62.0
+PkThree.det_insert_twokeys	62.0	istest	true	false	OBS System.DmlException {Insert failed. First exception on row 0; first error: INVALID_FIELD, More than 1 field provided in an external foreign key reference in entity: PkPar__c: []} INVALID_FIELD () | no record	62.0	62.0
+PkThree.det_update_bothid	62.0	istest	true	false	OBS System.DmlException {Update failed. First exception on row 0 with id ID; first error: INVALID_FIELD, Cannot specify both an external ID reference Mas__r and a salesforce id, Mas__c: []} INVALID_FIELD () | d1 p2	62.0	62.0
+PkThree.det_update_found	62.0	istest	true	false	OBS ok | n p1	62.0	62.0
+PkThree.det_update_insertedBoth	62.0	istest	true	false	OBS ok | n p1	62.0	62.0
+PkThree.det_update_insertedOnly	62.0	istest	true	false	OBS ok | n p2	62.0	62.0
+PkThree.det_update_missing	62.0	istest	true	false	OBS System.DmlException {Update failed. First exception on row 0 with id ID; first error: INVALID_FIELD, Foreign key external ID: xyz not found for field KeyU__c in entity PkPar__c: []} INVALID_FIELD () | d1 p2	62.0	62.0
+PkThree.det_update_none	62.0	istest	true	false	OBS System.DmlException {Update failed. First exception on row 0 with id ID; first error: INVALID_FIELD, No fields provided in an external foreign key reference in entity: PkPar__c: []} INVALID_FIELD () | d1 p2	62.0	62.0
+PkThree.det_update_nullrel	62.0	istest	true	false	OBS ok | n p2	62.0	62.0
+PkThree.det_update_twokeys	62.0	istest	true	false	OBS System.DmlException {Update failed. First exception on row 0 with id ID; first error: INVALID_FIELD, More than 1 field provided in an external foreign key reference in entity: PkPar__c: []} INVALID_FIELD () | d1 p2	62.0	62.0
+PkThree.det_upsert_bothid	62.0	istest	true	false	OBS System.DmlException {Upsert failed. First exception on row 0; first error: INVALID_FIELD, Cannot specify both an external ID reference Mas__r and a salesforce id, Mas__c: []} INVALID_FIELD () | d1 p2	62.0	62.0
+PkThree.det_upsert_found	62.0	istest	true	false	OBS ok | n p1	62.0	62.0
+PkThree.det_upsert_insertedBoth	62.0	istest	true	false	OBS ok | n p1	62.0	62.0
+PkThree.det_upsert_insertedOnly	62.0	istest	true	false	OBS ok | n p2	62.0	62.0
+PkThree.det_upsert_missing	62.0	istest	true	false	OBS System.DmlException {Upsert failed. First exception on row 0; first error: INVALID_FIELD, Foreign key external ID: xyz not found for field KeyU__c in entity PkPar__c: []} INVALID_FIELD () | d1 p2	62.0	62.0
+PkThree.det_upsert_none	62.0	istest	true	false	OBS System.DmlException {Upsert failed. First exception on row 0; first error: INVALID_FIELD, No fields provided in an external foreign key reference in entity: PkPar__c: []} INVALID_FIELD () | d1 p2	62.0	62.0
+PkThree.det_upsert_nullrel	62.0	istest	true	false	OBS ok | n p2	62.0	62.0
+PkThree.det_upsert_twokeys	62.0	istest	true	false	OBS System.DmlException {Upsert failed. First exception on row 0; first error: INVALID_FIELD, More than 1 field provided in an external foreign key reference in entity: PkPar__c: []} INVALID_FIELD () | d1 p2	62.0	62.0
+PkThree.kid_database_both	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_database_id	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_database_none	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_database_rel	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_update_both	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_update_id	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_update_none	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_update_rel	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_upsert_both	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_upsert_id	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_upsert_none	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0
+PkThree.kid_upsert_rel	62.0	istest	true	false	OBS ok | n p1 [bu Par__c set changed Par__r null]	62.0	62.0

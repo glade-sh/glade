@@ -898,7 +898,7 @@ func (e *Engine) carrySummaryDeltaOut() {
 			for i := own - 1; i >= 0; i-- {
 				outer := e.Org.SummaryHolds[i]
 				current, in := outer.Values[key]
-				if !in || outer.Dropped[key] {
+				if !in || outer.Dropped[key] || outer == e.joinedTotals() {
 					continue
 				}
 				extreme := op != "count" && op != "sum"
@@ -1029,13 +1029,7 @@ func addSummaryDelta(current, before, now storage.Value) (storage.Value, bool) {
 	if current.Kind == storage.ValueInteger && sum.IsInt() {
 		return storage.IntegerValue(sum.Num().Int64()), true
 	}
-	scale := 0
-	if current.Kind == storage.ValueDecimal {
-		if point := strings.IndexByte(current.Decimal, '.'); point >= 0 {
-			scale = len(current.Decimal) - point - 1
-		}
-	}
-	return summaryValueAtScale(storage.DecimalValue(summaryDecimalString(sum)), scale), true
+	return summaryValueAtScale(storage.DecimalValue(summaryDecimalString(sum)), max(decimalPlaces(current), decimalPlaces(now))), true
 }
 
 func summaryHoldKey(object string, id storage.ID, field string) string {
@@ -1207,14 +1201,17 @@ func (e *Engine) recalculateSummaries(childObjectName string, changes []summaryR
 			continue
 		}
 		changed := false
-		// Only a batch of changed roll-ups has several causes. Those rows
-		// keep their foreign keys, even when several share one parent.
+		// Only a batch of changed roll-ups or of rows that automation changed
+		// has several causes, and several rows can share one parent.
 		var grouped map[storage.ID][]summaryRowChange
 		if len(changes) > 1 && relation.field.Type == storage.FieldSummary {
 			grouped = make(map[storage.ID][]summaryRowChange)
 			for _, change := range changes {
 				id := storage.IDIdentityKey(idFromStorageValue(change.after.Fields[relation.fkFieldName]))
 				grouped[id] = append(grouped[id], change)
+				if from := storage.IDIdentityKey(idFromStorageValue(change.before.Fields[relation.fkFieldName])); from != id {
+					grouped[from] = append(grouped[from], change)
+				}
 			}
 		}
 		parentIDs := summaryParentIDs(childRecords, relation.fkFieldName)
@@ -1243,7 +1240,7 @@ func (e *Engine) recalculateSummaries(childObjectName string, changes []summaryR
 			if len(changes) == 1 && relation.field.Type == storage.FieldSummary {
 				cause = &changes[0]
 			}
-			equal := storageValuesEqual(relation.field, oldValue, value)
+			equal := storage.FieldValuesEqual(relation.field, oldValue, value)
 			touched := (equal || oldValue.Kind == storage.ValueNull) && cause.touches(e, canonicalChild, relation, parentID, oldValue)
 			if grouped != nil {
 				for _, row := range grouped[storage.IDIdentityKey(parentID)] {
@@ -1572,6 +1569,13 @@ func (e *Engine) recordSummaryUpdate(objectName string, before, after storage.Re
 	if e.IsolationJournal != nil {
 		e.IsolationJournal.RecordUpdate(objectName, after.ID, before)
 	}
+	if e.pendingTotals != nil && changed != "" {
+		// A flow can write the saved row through this engine.
+		// NATIVE workflow_total/org.tsv Dchange.
+		late := SummaryUpdate{Object: objectName, Before: before, After: after}
+		e.holdPendingTotal(late, changed)
+		e.carryLateChange(late, changed, e.Org.Objects[objectName].Definition.Fields[changed])
+	}
 	key := summaryUpdateKey(objectName, after.ID)
 	if e.summaryUpdates == nil {
 		e.summaryUpdates = make(map[string]SummaryUpdate)
@@ -1711,6 +1715,82 @@ func summaryScale(operation string, rollup storage.Field, definition storage.Obj
 	return field.Scale
 }
 
+// SummarizedAmount is the Number, Currency or Percent field that a sum, minimum or
+// maximum is over.
+func SummarizedAmount(org *storage.OrgState, rollup storage.Field) (storage.Field, bool) {
+	if org == nil || rollup.Type != storage.FieldSummary {
+		return storage.Field{}, false
+	}
+	switch strings.ToLower(strings.TrimSpace(rollup.SummaryOperation)) {
+	case "", "sum", "min", "max":
+	default:
+		return storage.Field{}, false
+	}
+	child, name := splitSummaryQualifiedField(rollup.SummarizedField)
+	object, ok := storage.ResolveObjectName(*org, child)
+	if !ok {
+		return storage.Field{}, false
+	}
+	definition := org.Objects[object].Definition
+	name, ok = storage.ResolveFieldName(definition, org.Namespace, name)
+	field := definition.Fields[name]
+	return field, ok && field.Type == storage.FieldDecimal
+}
+
+// hasNoPlaces reports whether a sum, minimum or maximum is over a Number,
+// Currency or Percent field without decimal places, or over such a total.
+func hasNoPlaces(org *storage.OrgState, rollup storage.Field) bool {
+	switch strings.ToLower(strings.TrimSpace(rollup.SummaryOperation)) {
+	case "", "sum", "min", "max":
+	default:
+		return false
+	}
+	child, name := splitSummaryQualifiedField(rollup.SummarizedField)
+	object, ok := storage.ResolveObjectName(*org, child)
+	if !ok || rollup.Scale > 0 {
+		return false
+	}
+	definition := org.Objects[object].Definition
+	name, ok = storage.ResolveFieldName(definition, org.Namespace, name)
+	if !ok {
+		return false
+	}
+	switch field := definition.Fields[name]; field.Type {
+	case storage.FieldDecimal:
+		return field.ScaleSpecified && field.Scale == 0
+	case storage.FieldSummary:
+		return hasNoPlaces(org, field)
+	}
+	return false
+}
+
+// decimalPlaces counts the decimal places that a number is written with.
+func decimalPlaces(value storage.Value) int {
+	if value.Kind != storage.ValueDecimal {
+		return 0
+	}
+	text := value.Decimal
+	if strings.ContainsAny(text, "eE") {
+		number, ok := summaryNumericRat(value)
+		if !ok {
+			return 0
+		}
+		text = summaryDecimalString(number)
+	}
+	if point := strings.IndexByte(text, '.'); point >= 0 {
+		return len(text) - point - 1
+	}
+	return 0
+}
+
+// withoutPlaces writes 10.0 as 10. Digits after the point that count stay.
+func withoutPlaces(value storage.Value) storage.Value {
+	if number, ok := summaryNumericRat(value); ok && value.Kind == storage.ValueDecimal {
+		return storage.DecimalValue(summaryDecimalString(number))
+	}
+	return value
+}
+
 func summaryValueAtScale(value storage.Value, scale int) storage.Value {
 	if scale <= 0 {
 		return value
@@ -1726,6 +1806,22 @@ func summaryValueAtScale(value storage.Value, scale int) storage.Value {
 	return storage.DecimalValue(number.FloatString(scale))
 }
 
+// queriedPlaces writes the totals of a record that Get Records found as a query
+// does: 107, where a trigger and $Record's parent have 107.0. The record is the
+// caller's own copy.
+//
+// NATIVE delete_flow_order/org.tsv sib_none_partial, own_none_partial, 50.0-68.0
+func (e *Engine) queriedPlaces(definition storage.ObjectDefinition, record storage.Record) {
+	for name, value := range record.Fields {
+		if value.Kind != storage.ValueDecimal || !strings.Contains(value.Decimal, ".") {
+			continue
+		}
+		if field := definition.Fields[name]; field.Type == storage.FieldSummary && hasNoPlaces(e.Org, field) {
+			record.Fields[name] = withoutPlaces(value)
+		}
+	}
+}
+
 func EvaluateRecordSummaryValueInOrg(field storage.Field, org *storage.OrgState, definition storage.ObjectDefinition, record storage.Record) (storage.Value, bool) {
 	if org == nil {
 		return storage.Value{}, false
@@ -1734,7 +1830,13 @@ func EvaluateRecordSummaryValueInOrg(field storage.Field, org *storage.OrgState,
 		record.Object = definition.APIName
 	}
 	engine := NewEngine(org)
-	return engine.evaluateSummaryField(record, field)
+	value, ok := engine.evaluateSummaryField(record, field)
+	if ok && value.Kind == storage.ValueDecimal && strings.Contains(value.Decimal, ".") && hasNoPlaces(org, field) {
+		// Triggers see the places of the longest amount, a query none.
+		// NATIVE total_places/org.tsv
+		value = withoutPlaces(value)
+	}
+	return value, ok
 }
 
 func splitSummaryQualifiedField(name string) (string, string) {
@@ -1927,6 +2029,29 @@ type summaryAccumulator struct {
 	sum     *big.Rat
 	winners int64
 	winner  storage.Value
+	mixed   bool    // The winners are written with different places, as 10 and 10.0.
+	places  []int32 // For each number of decimal places but 0, the amounts written with it.
+}
+
+// notePlaces counts an amount that comes or goes by its decimal places.
+func (a *summaryAccumulator) notePlaces(value storage.Value, by int32) {
+	places := decimalPlaces(value)
+	if places == 0 {
+		return
+	}
+	for len(a.places) < places {
+		a.places = append(a.places, 0)
+	}
+	a.places[places-1] += by
+}
+
+func (a *summaryAccumulator) longest() int {
+	for i := len(a.places); i > 0; i-- {
+		if a.places[i-1] > 0 {
+			return i
+		}
+	}
+	return 0
 }
 
 func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
@@ -1956,10 +2081,16 @@ func (a *summaryAccumulator) add(operation string, value storage.Value) bool {
 		a.count++
 		if a.winners == 0 {
 			a.winner, a.winners = value, 1
-		} else if storageValuesEqual(storage.Field{CaseSensitive: true}, a.winner, value) {
+		} else if storage.FieldValuesEqual(storage.Field{CaseSensitive: true}, a.winner, value) {
 			a.winners++
+			if places := decimalPlaces(value); places != decimalPlaces(a.winner) {
+				a.mixed = true
+				if places > decimalPlaces(a.winner) {
+					a.winner = value
+				}
+			}
 		} else if cmp, ok := compareSummaryValues(value, a.winner); ok && (operation == "min" && cmp < 0 || operation == "max" && cmp > 0) {
-			a.winner, a.winners = value, 1
+			a.winner, a.winners, a.mixed = value, 1, false
 		}
 		return true
 	default:

@@ -1,0 +1,10 @@
+capture: emptyreq
+started: 2026-12-29T10:51:39Z
+finished: 2026-12-29T10:54:35Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: classes 62.0, 50.0 (class_api read back), flows 62.0, metadata 67.0. CrDoc__c: Name (Text), Must__c (Text, required), Kind__c. id = <automation>_<field>_<value>_<insert|update>. automation: wf = workflow field update, fb = assignment in a flow before save, fa = Update Records on $Record in a flow after save, apex = the DML itself (control).
+values: formula = a formula that gives "", null = the workflow operation Null (blank), literal = operation Literal with an empty value; quote = an empty string in the flow, const = $GlobalConstant.EmptyString, unset = a text variable nothing sets; apex: quote = '', null.
+Two records in one partial save (allOrNone false); only r1 meets the rule. Insert: Name n1, Must__c m1. Update: both saved before with these values, the rule fits with the update; the update changes only Kind__c (apex: also the field). Outcome per record: ok or status | message | fields; stored Name and Must__c, ITS ID = the record's own Id.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+In this folder: the first pass of the first org. The second pass and a second org give the same.

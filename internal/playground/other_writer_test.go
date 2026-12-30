@@ -3,6 +3,7 @@ package playground
 import (
 	"bytes"
 	"database/sql"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -50,12 +51,25 @@ func TestRunnerRepeatsAPersistRun(t *testing.T) {
 	if got := len(runner.Org().Objects["Account"].Records); got != 2 {
 		t.Fatalf("Accounts after two runs = %d, want 2", got)
 	}
-	if err := openTestRunner(t, dbPath).Reset(); err != nil {
+	if err := openTestRunner(t, dbPath).Reset(0); err != nil {
 		t.Fatal(err)
 	}
-	if result, err := runner.Run(t.Context(), request); err == nil || !strings.Contains(err.Error(), "Restart the playground") {
-		t.Fatalf("the same run after a reset by another process = %#v, %v, want a refusal", result, err)
+	result, err := runner.Run(t.Context(), request)
+	if err != nil || result.Status != RunStatusPass {
+		t.Fatalf("the same run after a reset by another process: %#v, %v", result, err)
 	}
+	if got := len(runner.Org().Objects["Account"].Records); got != 1 {
+		t.Fatalf("Accounts after the reset and one run = %d, want 1", got)
+	}
+}
+
+func currentOrg(t *testing.T, runner *Runner) storage.OrgState {
+	t.Helper()
+	org, _, err := runner.CurrentOrg()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return org
 }
 
 func accountNames(org storage.OrgState) map[string]bool {
@@ -66,41 +80,104 @@ func accountNames(org storage.OrgState) map[string]bool {
 	return names
 }
 
-// A save replaces the whole database, so it must not follow another process.
+// A save replaces the whole database, so the playground first loads what
+// another process has saved.
 func TestRunnerKeepsRecordsOfAnotherProcess(t *testing.T) {
-	const seed = `{"version":"glade.storage.v1","objects":[{"name":"Account","records":[{"fields":{"Name":{"kind":"string","string":"Rejected"}}}]}]}`
+	const seed = `{"version":"glade.storage.v1","objects":[{"name":"Account","records":[{"fields":{"Name":{"kind":"string","string":"Mine"}}}]}]}`
 	for name, write := range map[string]func(*testing.T, *Runner) error{
-		"run":   func(t *testing.T, runner *Runner) error { return persistAccount(t, runner, "Rejected") },
-		"seed":  func(_ *testing.T, runner *Runner) error { return runner.Seed(strings.NewReader(seed)) },
-		"reset": func(_ *testing.T, runner *Runner) error { return runner.Reset() },
+		"run":  func(t *testing.T, runner *Runner) error { return persistAccount(t, runner, "Mine") },
+		"seed": func(_ *testing.T, runner *Runner) error { return runner.Seed(strings.NewReader(seed)) },
 	} {
 		t.Run(name, func(t *testing.T) {
-			dbPath := filepath.Join(t.TempDir(), "org.sqlite")
-			runner := openTestRunner(t, dbPath)
-			if err := persistAccount(t, runner, "Own"); err != nil {
+			runner, dbPath := runnerBehindAnotherProcess(t)
+			if err := write(t, runner); err != nil {
 				t.Fatal(err)
-			}
-			if err := persistAccount(t, openTestRunner(t, dbPath), "Other"); err != nil {
-				t.Fatal(err)
-			}
-			err := write(t, runner)
-			if err == nil || !strings.Contains(err.Error(), "Restart the playground") {
-				t.Errorf("write after another process = %v, want a refusal", err)
-			}
-			if names := accountNames(runner.CurrentOrg()); names["Rejected"] || !names["Own"] {
-				t.Errorf("the playground shows %v after the refusal", names)
 			}
 			saved, err := storage.LoadSQLite(dbPath)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if names := accountNames(saved); !names["Own"] || !names["Other"] || names["Rejected"] {
-				t.Fatalf("saved Accounts = %v, want Own and Other", names)
-			}
-			if err := persistAccount(t, openTestRunner(t, dbPath), "After the restart"); err != nil {
-				t.Fatal(err)
+			for _, names := range []map[string]bool{accountNames(saved), accountNames(currentOrg(t, runner))} {
+				if !names["Own"] || !names["Other"] || !names["Mine"] {
+					t.Fatalf("Accounts = %v, want Own, Other and Mine", names)
+				}
 			}
 		})
+	}
+}
+
+func runnerBehindAnotherProcess(t *testing.T) (*Runner, string) {
+	t.Helper()
+	dbPath := filepath.Join(t.TempDir(), "org.sqlite")
+	runner := openTestRunner(t, dbPath)
+	if err := persistAccount(t, runner, "Own"); err != nil {
+		t.Fatal(err)
+	}
+	if err := persistAccount(t, openTestRunner(t, dbPath), "Other"); err != nil {
+		t.Fatal(err)
+	}
+	return runner, dbPath
+}
+
+func TestRunnerRefusesToResetRecordsNotYetSeen(t *testing.T) {
+	runner, dbPath := runnerBehindAnotherProcess(t)
+	if err := runner.Reset(0); !errors.Is(err, errDatabaseChanged) {
+		t.Fatalf("reset after another process = %v, want a refusal", err)
+	}
+	saved, err := storage.LoadSQLite(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if names := accountNames(saved); !names["Own"] || !names["Other"] {
+		t.Fatalf("saved Accounts = %v, want Own and Other", names)
+	}
+	if err := runner.Reset(0); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// The page loads the database after each run. Only the revision that it names
+// in the reset was on the screen.
+func TestRunnerResetsRecordsThatWereSeen(t *testing.T) {
+	runner, _ := runnerBehindAnotherProcess(t)
+	org, seen, err := runner.CurrentOrg()
+	if err != nil || seen == 0 || !accountNames(org)["Other"] {
+		t.Fatalf("Accounts at %d = %v, %v, want Other among them", seen, accountNames(org), err)
+	}
+	if err := runner.Reset(seen - 1); !errors.Is(err, errDatabaseChanged) {
+		t.Fatalf("reset after an earlier view = %v, want a refusal", err)
+	}
+	runner, _ = runnerBehindAnotherProcess(t)
+	if _, seen, err = runner.CurrentOrg(); err != nil {
+		t.Fatal(err)
+	}
+	if err := runner.Reset(seen); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Another process can also save while a run is under way.
+func TestRunnerRefusesASaveOvertakenWhileItRan(t *testing.T) {
+	runner, dbPath := runnerBehindAnotherProcess(t)
+	runner.store.mu.Lock()
+	err := runner.store.save(runner.store.org.Clone())
+	names := accountNames(runner.store.org)
+	runner.store.mu.Unlock()
+	if !errors.Is(err, storage.ErrSQLiteSnapshotStale) || !strings.Contains(err.Error(), "try again") {
+		t.Fatalf("overtaken save = %v, want a refusal", err)
+	}
+	if !names["Own"] || !names["Other"] {
+		t.Fatalf("Accounts after the refusal = %v, want the saved ones", names)
+	}
+	if err := persistAccount(t, runner, "Mine"); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := storage.LoadSQLite(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if names := accountNames(saved); !names["Own"] || !names["Other"] || !names["Mine"] {
+		t.Fatalf("saved Accounts = %v", names)
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -49,8 +50,8 @@ func TestRestartLeavesDownloadOnOldServer(t *testing.T) {
 		if resp.Code != http.StatusCreated {
 			t.Errorf("insert during download = HTTP %d", resp.Code)
 		}
-		if _, _, err := old.Store.(*storage.SQLiteStore).ChangedSinceLoad(); err != nil {
-			t.Error("closed the server during a download")
+		if _, _, err := old.Store.(*storage.SQLiteStore).ChangedSinceLoad(); err == nil {
+			t.Error("a download keeps the replaced server open")
 		}
 		if _, valid := issuedTokenUser(token); valid {
 			t.Error("old credential still accepted while the response drains")
@@ -64,9 +65,6 @@ func TestRestartLeavesDownloadOnOldServer(t *testing.T) {
 	}
 	close(d.resume)
 	<-done
-	if _, _, err := old.Store.(*storage.SQLiteStore).ChangedSinceLoad(); err == nil {
-		t.Error("old store still open after download")
-	}
 	h.wantSaved("Peer", "Later")
 }
 
@@ -171,13 +169,16 @@ func TestRestartScopesContinuations(t *testing.T) {
 			t.Fatal(err)
 		}
 		rec := httptest.NewRecorder()
+		carried := maps.Clone(s.bulkV1Jobs)
 		s.createBulkV1Job(rec, httptest.NewRequest("POST", "/", strings.NewReader("<jobInfo><operation>insert</operation><object>Account</object><contentType>CSV</contentType></jobInfo>")))
-		if len(s.bulkV1Jobs) != 1 {
+		if len(s.bulkV1Jobs) != len(carried)+1 {
 			t.Fatalf("v1 job = HTTP %d", rec.Code)
 		}
 		var bulk string
 		for id := range s.bulkV1Jobs {
-			bulk = id
+			if _, old := carried[id]; !old {
+				bulk = id
+			}
 		}
 		return []string{deploy.ID, retrieve.ID, locator, string(secret), token, bulk}
 	}
@@ -190,15 +191,9 @@ func TestRestartScopesContinuations(t *testing.T) {
 			t.Errorf("reused %s", kind)
 		}
 	}
-	if h.current.wasIssuedQueryLocator(old[2]) {
-		t.Error("old locator claimed by new generation")
-	}
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest("GET", "/services/data/v65.0/query/"+old[2]+"-1", nil))
-	fresh := httptest.NewRecorder()
-	New(h.current.Org).ServeHTTP(fresh, httptest.NewRequest("GET", "/services/data/v65.0/query/"+old[2]+"-1", nil))
-	if rec.Code != http.StatusBadRequest || rec.Body.String() != fresh.Body.String() {
-		t.Error("old cursor did not get the fresh-server error")
+	never := strings.TrimSuffix(old[2], "000001") + "000002"
+	if !h.current.wasIssuedQueryLocator(old[2]) || h.current.wasIssuedQueryLocator(never) {
+		t.Error("the new server does not know which locators the old one issued")
 	}
 	if _, ok := issuedTokenUser(old[4]); ok {
 		t.Error("old access token survived restart")
@@ -224,6 +219,10 @@ func TestRestartRejectsDelayedBulkCompletion(t *testing.T) {
 		return reply.ID
 	}
 	old := create("insert")
+	rows := strings.NewReader("Name\nUploadedBefore\n")
+	if rec := call("PUT", path+"/"+old+"/batches", "text/csv", rows); rec.Code != http.StatusCreated {
+		t.Fatalf("upload = HTTP %d: %s", rec.Code, rec.Body)
+	}
 	h.addByPeer("001000000000776", "Peer")
 	body, send := io.Pipe()
 	defer send.Close()
@@ -239,9 +238,10 @@ func TestRestartRejectsDelayedBulkCompletion(t *testing.T) {
 	}
 	_, _ = io.WriteString(send, `"UploadComplete"}`)
 	_ = send.Close()
-	if rec := <-done; rec.Code != http.StatusNotFound {
-		t.Errorf("delayed completion = HTTP %d, want 404", rec.Code)
+	if rec := <-done; rec.Code != http.StatusOK {
+		t.Errorf("delayed completion of the open job = HTTP %d, want 200", rec.Code)
 	}
+	h.wantSaved("UploadedBefore")
 	if job := h.current.bulkIngestJobs[now]; job.state != "Open" {
 		t.Error("old completion ran the new job")
 	}

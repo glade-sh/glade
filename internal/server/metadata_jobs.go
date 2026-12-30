@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"time"
 )
 
 type metadataLocalJob struct {
+	created    time.Time
 	ID         string
 	Kind       string
 	CheckOnly  bool
@@ -184,7 +186,7 @@ func (s *Server) publishMetadataJob(job metadataLocalJob) metadataLocalJob {
 		s.nextMetadataRetrieveID++
 		id = s.localJobID("0Ar", s.nextMetadataRetrieveID)
 	}
-	job.ID = id
+	job.ID, job.created = id, time.Now()
 	s.metadataJobs[id] = job
 	return job
 }

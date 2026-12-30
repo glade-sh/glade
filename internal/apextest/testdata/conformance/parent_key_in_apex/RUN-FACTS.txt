@@ -1,0 +1,8 @@
+capture: save-ends/parent-key, run1 and run1p (org.tsv)
+date: 2026-12-28
+apis: 50.0 and 62.0 (class and trigger version)
+routes: istest
+orgs: two scratch orgs of two Dev Hubs, each run twice, same answers
+project: force-app; PkKid__c has a lookup to PkPar__c. The classes were deployed as PkTest50, PkTest62, PkTwo50 and PkTwo62 with the same text.
+start: kid k1 has the parent p2; p1 has the key abc, p2 def, t1 and t2 share the key twin
+outcome: result | stored: name, parent, what the before trigger saw | log of the after trigger | the lookup of the caller's record | number of kids

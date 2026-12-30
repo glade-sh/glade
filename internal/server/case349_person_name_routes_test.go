@@ -93,7 +93,7 @@ func TestCase349PersonNameExplicitWriteRoutes(t *testing.T) {
 
 // Queried-name provenance is transient: clones retain it but JSON does not.
 func TestCase349PersonNameRequestProvenanceIsTransient(t *testing.T) {
-	record, err := recordFromRawFields("Account", "001000000000101", map[string]json.RawMessage{"Name": json.RawMessage(`"Synthetic"`)})
+	record, err := (&Server{Org: new(storage.OrgState)}).recordFromRawFields("Account", "001000000000101", map[string]json.RawMessage{"Name": json.RawMessage(`"Synthetic"`)})
 	if err != nil {
 		t.Fatal(err)
 	}

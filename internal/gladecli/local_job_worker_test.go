@@ -505,9 +505,9 @@ func TestLocalJobInvalidSchedule(t *testing.T) {
 	}
 }
 
-// Starting a job calls no key method. One that the job calls itself writes in
-// the transaction of the job. The expectation is v0.5.4's queueable, no
-// Salesforce row. The delayed job is held to the immediate one.
+// Starting a job calls the hashCode of each key twice (job_map_keys/org.tsv).
+// That it writes in the transaction of the job, as a call by the job does, has
+// no Salesforce row. The delayed job is held to the immediate one.
 func TestDelayedJobKeyWritesFollowCallback(t *testing.T) {
 	for _, bound := range []bool{false, true} {
 		t.Run(fmt.Sprintf("bound=%v", bound), func(t *testing.T) {
@@ -552,7 +552,7 @@ func TestDelayedJobKeyWritesFollowCallback(t *testing.T) {
 			if counts["Failed"] != 1 || counts["Completed"] != 2 {
 				t.Fatalf("job states = %v", counts)
 			}
-			want := []string{"delayed 0 true", "delayed key", "immediate 0 true", "immediate key"}
+			want := []string{"delayed 2 true", "delayed key", "delayed key", "delayed key", "immediate 2 true", "immediate key", "immediate key", "immediate key"}
 			if got := jobAccounts(org); !slices.Equal(got, want) {
 				t.Errorf("jobs saved %q, want %q", got, want)
 			}

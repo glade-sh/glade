@@ -67,11 +67,7 @@ def go_rows():
         effective = replacements.get(key, replacements.get((module, None), "-"))
         if replacement != effective:
             fail(f"review replacement license for {module}@{version} ({effective})")
-        # This lock entry was already unresolved and is absent on all release targets.
-        if (module, version, scope, license_id) != (
-            "github.com/mattn/go-localereader", "v0.0.1", "Outside release matrix", "UNKNOWN"
-        ):
-            license_name(license_id, f"{module}@{version}")
+        license_name(license_id, f"{module}@{version}")
         records[key] = (module, version, replacement, license_id, scope)
     missing = required - records.keys()
     stale = records.keys() - required

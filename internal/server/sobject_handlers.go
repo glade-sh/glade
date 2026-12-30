@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -653,6 +654,9 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 		}
 		writeJSON(w, http.StatusOK, payload)
 	case len(parts) == 1 && r.Method == http.MethodPost:
+		if s.hidesObject(w, r, objectName) {
+			return
+		}
 		record, ok := s.decodeRecordWrite(w, r, version, objectName, "")
 		if !ok {
 			return
@@ -693,9 +697,16 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 }
 
 func (s *Server) decodeRecordWrite(w http.ResponseWriter, r *http.Request, version, object string, id storage.ID) (storage.Record, bool) {
-	record, err := decodeRecord(r, object, id)
+	if s.refuseDocument(w, r, object) {
+		return storage.Record{}, false
+	}
+	record, raw, err := s.decodeRecordDocument(r, object, id)
 	if err != nil {
 		writeSalesforceError(w, errMalformedJSON, err.Error())
+		return record, false
+	}
+	if failure := s.resolveExternalParents(r, version, record, raw); failure != nil {
+		writeRefusedParent(w, failure)
 		return record, false
 	}
 	if object == "PermissionSetAssignment" && capturedRESTMajor(version) == 51 {
@@ -742,7 +753,7 @@ func (s *Server) handleExternalIDRecord(w http.ResponseWriter, r *http.Request, 
 		if !ok {
 			return
 		}
-		record, id, matches := findExternalIDRecord(a, object, fieldName, field, value)
+		record, id, matches := findExternalIDRecord(a, object, dml.NewUpsertKey(fieldName, field, value))
 		if a != nil && matches == 0 {
 			writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
 			return
@@ -755,13 +766,20 @@ func (s *Server) handleExternalIDRecord(w http.ResponseWriter, r *http.Request, 
 		}
 		writeJSON(w, http.StatusOK, readablePayload(a, objectName, recordPayloadWithProjection(record, version, objectName, id, projection, projected)))
 	case http.MethodPatch:
-		record, err := decodeRecord(r, objectName, "")
+		if s.refuseDocument(w, r, objectName) {
+			return
+		}
+		record, raw, err := s.decodeRecordDocument(r, objectName, "")
 		if err != nil {
 			writeSalesforceError(w, errMalformedJSON, err.Error())
 			return
 		}
+		if failure := s.resolveExternalParents(r, version, record, raw); failure != nil {
+			writeRefusedParent(w, failure)
+			return
+		}
 		if existing, ok := record.Fields[fieldName]; ok {
-			if !storageValuesEqual(field, existing, value) {
+			if !dml.NewUpsertKey(fieldName, field, value).Names(existing) {
 				writeSalesforceError(w, errDMLFailure, fmt.Sprintf("external id field %s value does not match path value", fieldName))
 				return
 			}
@@ -772,18 +790,30 @@ func (s *Server) handleExternalIDRecord(w http.ResponseWriter, r *http.Request, 
 			record.Fields[fieldName] = value
 		}
 		delete(record.ExplicitNulls, fieldName)
+		_, _, hidden := upsertedRecord(a, s.Org, record, fieldName)
 		next := s.Org.CloneCopyOnWrite()
 		engine := s.newDMLEngine(r, &next)
-		result := engine.UpsertWithExternalID([]storage.Record{record}, fieldName)[0]
+		var result dml.Result
+		if hidden && field.Unique && valueRoute(r) == "upsert" && readableKey(a, objectName, fieldName) {
+			// Salesforce does not find the record for this user. It tries to add
+			// one and names the hidden record as the duplicate, here and nowhere
+			// else. NATIVE upsert_single_parent/org.tsv user.*.hiddenRecord.*
+			result = engine.Insert([]storage.Record{record})[0]
+		} else {
+			result = engine.UpsertWithExternalID([]storage.Record{record}, fieldName)[0]
+		}
+		if a != nil && valueRoute(r) == "upsert" {
+			nameHiddenReference(a, s.Org, record, &result)
+		}
 		if result.Success {
 			if err := s.commitOrg(next); err != nil {
 				writeSalesforceError(w, errStoreFailure, err.Error())
 				return
 			}
 		}
-		writeExternalIDUpsertResult(w, result)
+		writeExternalIDUpsertResult(w, r, result)
 	case http.MethodDelete:
-		_, id, matches := findExternalIDRecord(a, object, fieldName, field, value)
+		_, id, matches := findExternalIDRecord(a, object, dml.NewUpsertKey(fieldName, field, value))
 		if a != nil && matches == 0 {
 			writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
 			return
@@ -823,7 +853,9 @@ func (s *Server) externalIDRoute(w http.ResponseWriter, objectName, externalIDFi
 		writeSalesforceError(w, errInvalidField, fmt.Sprintf("field %s.%s is not an external id", resolvedObjectName, fieldName))
 		return storage.ObjectState{}, "", "", storage.Field{}, storage.Value{}, false
 	}
-	if strings.TrimSpace(externalIDValue) == "" {
+	// Spaces alone name no record: an upsert makes a new one without the key.
+	// NATIVE upsert_key_match/rest-org.tsv path.*.spaces
+	if externalIDValue == "" {
 		writeSalesforceError(w, errRequiredFieldMissing, "external id value is required")
 		return storage.ObjectState{}, "", "", storage.Field{}, storage.Value{}, false
 	}
@@ -871,8 +903,16 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request, version st
 		}
 		writeJSON(w, http.StatusOK, readablePayload(a, objectName, recordPayloadWithProjection(record, version, objectName, id, projection, projected)))
 	case http.MethodPatch:
+		if s.hidesObject(w, r, objectName) {
+			return
+		}
 		stored, ok := object.Records[id]
-		if !ok || stored.System.IsDeleted {
+		if ok && stored.System.IsDeleted {
+			// NATIVE rest_no_rights/rest-org.tsv missing.* rest 50.0, 62.0, 68.0
+			writeDMLFailureStatus(w, http.StatusNotFound, deletedRecordResult())
+			return
+		}
+		if !ok {
 			writeSalesforceError(w, errUnknownRecord)
 			return
 		}
@@ -904,11 +944,30 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request, version st
 				return
 			}
 		}
+		if !result.Success && (result.StatusCode == "ENTITY_IS_DELETED" || result.StatusCode == "INVALID_CROSS_REFERENCE_KEY" && result.Error == "invalid cross reference id") {
+			// NATIVE collection_parent_and_flow_text/single.tsv single.update.*.deleted
+			// and upsert_single_parent/org.tsv composite.reparentable.never.patchId.*
+			writeDMLFailureStatus(w, http.StatusNotFound, result)
+			return
+		}
 		writeDMLResult(w, http.StatusNoContent, result)
 	case http.MethodDelete:
+		if s.hidesObject(w, r, objectName) {
+			return
+		}
 		stored, ok := object.Records[id]
 		if !ok || stored.System.IsDeleted {
-			writeSalesforceError(w, errUnknownRecord)
+			// NATIVE testdata/conformance/collection_versions/org.tsv "delete deleted"
+			// 50.0 59.0 62.0 68.0, "delete single never" 50.0 62.0 and "delete single
+			// wrong" 62.0.
+			status, code, message := http.StatusNotFound, "INVALID_CROSS_REFERENCE_KEY", "invalid cross reference id"
+			switch {
+			case ok:
+				code, message = "ENTITY_IS_DELETED", "entity is deleted"
+			case id.HasInvalidChecksum():
+				status, code, message = http.StatusBadRequest, "MALFORMED_ID", "malformed id "+string(id)
+			}
+			writeDMLFailureStatus(w, status, dml.Result{Error: message, StatusCode: code, Errors: []dml.Error{{StatusCode: code, Message: message, Fields: []string{}}}})
 			return
 		}
 		next := s.Org.CloneCopyOnWrite()
@@ -924,6 +983,25 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request, version st
 	default:
 		writeMethodNotAllowed(w, http.MethodGet, http.MethodPatch, http.MethodDelete)
 	}
+}
+
+func deletedRecordResult() dml.Result {
+	return dml.Result{Errors: []dml.Error{{StatusCode: "ENTITY_IS_DELETED", Message: "entity is deleted"}}}
+}
+
+// hidesObject answers a request for an object that the user has no right on: for this
+// user it does not exist. A user who can read the object gets the refusal of the save.
+//
+// NATIVE rest_no_rights/rest-org.tsv none.* rest 50.0, 62.0, 68.0
+func (s *Server) hidesObject(w http.ResponseWriter, r *http.Request, object string) bool {
+	if _, known := s.Org.Objects[object]; !known {
+		return false
+	}
+	if a := s.dataAccess(r); a == nil || a.Object(object, "isAccessible") {
+		return false
+	}
+	writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
+	return true
 }
 
 func applyCatalogRESTFieldFacets(field map[string]any, source storage.Field, traits map[string]any, picklistFacets []map[string]any) {

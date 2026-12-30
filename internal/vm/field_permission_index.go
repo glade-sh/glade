@@ -38,7 +38,6 @@ type fieldPermissionRow struct {
 	object     string
 	field      storage.Value
 	read, edit fieldPermissionFlag
-	deleted    bool
 }
 
 // fieldPermissionFlag is a Boolean column. A row without a Boolean there
@@ -109,6 +108,10 @@ func newFieldPermissionIndex(state storage.ObjectState, token storage.RecordsTok
 		return fieldPermissionDenied
 	}
 	for _, record := range state.Records {
+		// A database of an earlier release can hold deleted rows. They give nothing.
+		if record.System.IsDeleted {
+			continue
+		}
 		parent, parentOK := record.GetField("ParentId")
 		object, objectOK := record.GetField("SObjectType")
 		if !parentOK || !objectOK || object.Kind != storage.ValueString {
@@ -120,7 +123,7 @@ func newFieldPermissionIndex(state storage.ObjectState, token storage.RecordsTok
 			group = &fieldPermissionGroup{byField: make(map[string][]int)}
 			index.groups[key] = group
 		}
-		row := fieldPermissionRow{object: object.String, deleted: record.System.IsDeleted, read: flag(record, "PermissionsRead"), edit: flag(record, "PermissionsEdit")}
+		row := fieldPermissionRow{object: object.String, read: flag(record, "PermissionsRead"), edit: flag(record, "PermissionsEdit")}
 		if field, ok := record.GetField("Field"); ok && field.Kind == storage.ValueString {
 			row.field = field
 			name := fieldPermissionNameKey(namespace, field.String[strings.LastIndexByte(field.String, '.')+1:])
@@ -140,9 +143,6 @@ func (index *fieldPermissionIndex) permission(vm *VM, parentID, objectName, fiel
 		return false, false, false
 	}
 	matches := func(row fieldPermissionRow) bool {
-		if row.deleted && vm.runAsFieldReads != nil && vm.runAsFieldReads.reading != nil {
-			return false
-		}
 		return vm.permissionMetadataNameMatches(objectName, row.object) && vm.fieldPermissionFieldMatches(row.field, objectName, fieldName)
 	}
 	answer := func(row fieldPermissionRow) (bool, bool, bool) {
@@ -214,7 +214,7 @@ func (vm *VM) verifyFieldPermission(state storage.ObjectState, parentID, objectN
 		parent, parentOK := record.GetField("ParentId")
 		object, objectOK := record.GetField("SObjectType")
 		field, fieldOK := record.GetField("Field")
-		if !parentOK || !objectOK || !fieldOK || !storageIDValueEquals(parent, parentID) || object.Kind != storage.ValueString ||
+		if record.System.IsDeleted || !parentOK || !objectOK || !fieldOK || !storageIDValueEquals(parent, parentID) || object.Kind != storage.ValueString ||
 			!vm.permissionMetadataNameMatches(objectName, object.String) || !vm.fieldPermissionFieldMatches(field, objectName, fieldName) {
 			continue
 		}

@@ -25,6 +25,9 @@ func TestL18TextareaPreservedEvents(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if err := os.WriteFile(filepath.Join(dir, "zonedTime.mjs"), []byte(readRuntimeLightningFile(t, "zonedTime.mjs")), 0600); err != nil {
+		t.Fatal(err)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, node, "--input-type=module")
@@ -48,11 +51,13 @@ export const registerTemplate = template => template;
 export const freezeTemplate = () => {};
 export const registerComponent = Ctor => Ctor;
 ` + "`" + `);
+const localized = name => readFileSync(name + ".mjs", "utf8")
+  .replaceAll('"@salesforce/i18n/locale"', JSON.stringify(moduleURL('export default "en-US";')))
+  .replaceAll('"@salesforce/i18n/timeZone"', JSON.stringify(moduleURL('export default "UTC";')));
 async function component(name) {
-  const source = readFileSync(name + ".mjs", "utf8")
+  const source = localized(name)
     .replaceAll('"lwc"', JSON.stringify(lwcURL))
-    .replaceAll('"@salesforce/i18n/locale"', JSON.stringify(moduleURL('export default "en-US";')))
-    .replaceAll('"@salesforce/i18n/timeZone"', JSON.stringify(moduleURL('export default "UTC";')));
+    .replaceAll('"/lightning/runtime/lightning/zonedTime.js"', JSON.stringify(moduleURL(localized("zonedTime"))));
   return (await import(moduleURL(source))).default;
 }
 const Input = await component("input");

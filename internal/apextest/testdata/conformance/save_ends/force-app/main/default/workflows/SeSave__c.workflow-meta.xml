@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+<fieldUpdates><fullName>U_fx</fullName><field>Short__c</field><formula>A__c &amp; B__c</formula><name>U_fx</name><notifyAssignee>false</notifyAssignee><operation>Formula</operation><protected>false</protected><reevaluateOnChange>false</reevaluateOnChange></fieldUpdates>
+<fieldUpdates><fullName>U_num</fullName><field>Num__c</field><formula>N__c</formula><name>U_num</name><notifyAssignee>false</notifyAssignee><operation>Formula</operation><protected>false</protected><reevaluateOnChange>false</reevaluateOnChange></fieldUpdates>
+<fieldUpdates><fullName>U_old</fullName><field>Pick__c</field><literalValue>Old</literalValue><name>U_old</name><notifyAssignee>false</notifyAssignee><operation>Literal</operation><protected>false</protected><reevaluateOnChange>false</reevaluateOnChange></fieldUpdates>
+<fieldUpdates><fullName>U_good</fullName><field>Short__c</field><formula>&quot;fits&quot;</formula><name>U_good</name><notifyAssignee>false</notifyAssignee><operation>Formula</operation><protected>false</protected><reevaluateOnChange>false</reevaluateOnChange></fieldUpdates>
+<rules><fullName>R_fx</fullName><actions><name>U_fx</name><type>FieldUpdate</type></actions><active>true</active><criteriaItems><field>SeSave__c.Mode__c</field><operation>equals</operation><value>wf_fx</value></criteriaItems><triggerType>onAllChanges</triggerType></rules>
+<rules><fullName>R_num</fullName><actions><name>U_num</name><type>FieldUpdate</type></actions><active>true</active><criteriaItems><field>SeSave__c.Mode__c</field><operation>equals</operation><value>wf_num</value></criteriaItems><triggerType>onAllChanges</triggerType></rules>
+<rules><fullName>R_old</fullName><actions><name>U_old</name><type>FieldUpdate</type></actions><active>true</active><criteriaItems><field>SeSave__c.Mode__c</field><operation>equals</operation><value>wf_old</value></criteriaItems><triggerType>onAllChanges</triggerType></rules>
+<rules><fullName>R_good</fullName><actions><name>U_good</name><type>FieldUpdate</type></actions><active>true</active><criteriaItems><field>SeSave__c.Mode__c</field><operation>equals</operation><value>wf_good</value></criteriaItems><triggerType>onAllChanges</triggerType></rules>
+</Workflow>

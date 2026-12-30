@@ -128,8 +128,8 @@ func TestReleaseWorkflowMatchesCIToolchain(t *testing.T) {
 	if got := strings.Count(sharedBlock, "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2"); got != 1 {
 		t.Fatalf("shared payload upload count = %d, want 1", got)
 	}
-	if got := strings.Count(workflowText, "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0"); got != 4 {
-		t.Fatalf("release artifact download count = %d, want payload, platform and both approvals", got)
+	if got := strings.Count(workflowText, "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0"); got != 5 {
+		t.Fatalf("release artifact download count = %d, want payload, two platform sets and both approvals", got)
 	}
 	if got := strings.Count(workflowText, "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0"); got != 2 {
 		t.Fatalf("setup-node count = %d, want shared payload and static distribution jobs", got)
@@ -176,7 +176,8 @@ func TestReleaseWorkflowMatchesCIToolchain(t *testing.T) {
 	if !strings.Contains(attestBlock, "actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3\n        with:\n          persist-credentials: false") {
 		t.Fatal("attestation source checkout must not persist credentials")
 	}
-	if !strings.Contains(workflowText, "publish:\n    needs: attest-and-upload") {
+	if !strings.Contains(workflowText, "publish:\n    needs: [attest-and-upload, windows-gate, attest-and-upload-windows]") ||
+		!strings.Contains(workflowText, "needs.attest-and-upload.result == 'success' && needs.windows-gate.result == 'success' && (needs.attest-and-upload-windows.result == 'success' || needs.windows-gate.outputs.required == 'false') }}") {
 		t.Fatal("publish job can run before all tag-only attestation jobs complete")
 	}
 	checkoutPin := "actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3"
@@ -781,6 +782,11 @@ func TestReleaseBuildDataWeaveExecutable(t *testing.T) {
 			baseFlags, _, _ := strings.Cut(afterBase, "\n")
 			if !helperBuilt || !baseBuilt {
 				t.Fatalf("expected a pure-Go helper build before the CGO CLI build:\n%s", builds)
+			}
+			// An unpacked zip trusts only the toolchain this program was built with.
+			payload := fmt.Sprintf("gladehome.PackagedPayloadSHA256=%x", sha256.Sum256(readTarGzMember(t, filepath.Join(sharedDist, "glade-shared-payload.tar.gz"), "share/glade/PAYLOAD-SHA256SUMS.txt")))
+			if got := strings.Contains(baseFlags, "-X github.com/glade-sh/glade/internal/"+payload); got != (target.os == "windows") {
+				t.Errorf("payload stamp in linker flags = %t for %s: %s", got, target.os, baseFlags)
 			}
 			url := "https://github.com/glade-sh/glade/releases/download/vtest/" + name
 			for _, want := range []string{"ReleaseURL=" + url, "ReleaseSHA256=" + digest} {

@@ -27,21 +27,28 @@ global class AsyncPhases {
         } else if (path.endsWith('/timer')) {
             System.schedule('Timer', '0 0 0 * * ?', new Timer());
         } else {
-            schedule(path.endsWith('/error'));
+            if (path.endsWith('/startfail')) scheduleStartFailure(); else schedule(path.endsWith('/error'));
         }
         return 'submitted';
     }
     @future static void schedule(Boolean fail) {
         System.scheduleBatch(new Work(fail), 'Work', 0, 1);
     }
+    @future static void scheduleStartFailure() {
+        Work w = new Work(false);
+        w.failStart = true;
+        System.scheduleBatch(w, 'Work', 0, 1);
+    }
     class Timer implements Schedulable {
         public void execute(SchedulableContext c) { insert new Account(Name='Timer'); }
     }
     class Work implements Database.Batchable<Account>, Database.RaisesPlatformEvents {
         Boolean fail;
+        Boolean failStart = false;
         Work(Boolean fail) { this.fail = fail; }
         public List<Account> start(Database.BatchableContext c) {
             insert new Account(Name='Start');
+            if (failStart) throw new IllegalArgumentException('start failed');
             return new List<Account>{new Account(Name='A'), new Account(Name='B')};
         }
         public void execute(Database.BatchableContext c, List<Account> scope) { insert scope; }
@@ -68,13 +75,18 @@ global class AsyncPhases {
 
 func newPhaseHost(t *testing.T) asyncDrainHost {
 	t.Helper()
-	return newAsyncDrainHostWithFiles(t, "68.0", map[string]string{
+	return newPhaseHostAt(t, "68.0")
+}
+
+func newPhaseHostAt(t *testing.T, api string) asyncDrainHost {
+	t.Helper()
+	return newAsyncDrainHostWithFiles(t, api, map[string]string{
 		"classes/AsyncPhases.cls":          asyncPhasesResource,
-		"classes/AsyncPhases.cls-meta.xml": `<ApexClass><apiVersion>68.0</apiVersion><status>Active</status></ApexClass>`,
+		"classes/AsyncPhases.cls-meta.xml": "<ApexClass><apiVersion>" + api + "</apiVersion><status>Active</status></ApexClass>",
 		"triggers/BatchFault.trigger": `trigger BatchFault on BatchApexErrorEvent (after insert) {
 			insert new Account(Name='Error', Description=Trigger.new[0].Phase);
 		}`,
-		"triggers/BatchFault.trigger-meta.xml": `<ApexTrigger><apiVersion>68.0</apiVersion><status>Active</status></ApexTrigger>`,
+		"triggers/BatchFault.trigger-meta.xml": "<ApexTrigger><apiVersion>" + api + "</apiVersion><status>Active</status></ApexTrigger>",
 	})
 }
 
@@ -87,6 +99,21 @@ func submitPhase(t *testing.T, host asyncDrainHost, route string) {
 	}
 }
 
+// Below 50.0 a failed finish keeps the answer of v0.5.4.
+func TestApexRestFailedFinishBelowTheFloor(t *testing.T) {
+	host := newPhaseHostAt(t, "49.0")
+	host.checkRequestAfterRestart(t, func() { submitPhase(t, host, "error") }, func(t *testing.T, s *Server) {
+		var jobs []string
+		for _, row := range s.Org.Objects["AsyncApexJob"].Records {
+			jobs = append(jobs, row.Fields["JobType"].String+":"+row.Fields["Status"].String)
+		}
+		slices.Sort(jobs)
+		if !slices.Equal(jobs, []string{"BatchApex:Failed", "Future:Completed"}) {
+			t.Errorf("jobs = %v", jobs)
+		}
+	})
+}
+
 // Check each transaction both before and after reopening the database.
 func TestApexRestRejectedCallbackPhase(t *testing.T) {
 	for _, tc := range []struct {
@@ -96,7 +123,11 @@ func TestApexRestRejectedCallbackPhase(t *testing.T) {
 		{"batch", "A", "Start:", "BatchApex:Failed Future:Completed"},
 		{"batch", "B", "A: Start:", "BatchApex:Failed Future:Completed"},
 		{"batch", "Finish", "A: B: Start:", "BatchApex:Failed Future:Completed"},
-		{"error", "status", "A: B: Error:FINISH Start:", "BatchApex:Failed Future:Completed"},
+		// A finish that throws leaves the job Completed outside a test
+		// (job_log_kinds jobs.tsv batch_fail_finish 62.0, 68.0).
+		{"error", "none", "A: B: Error:FINISH Start:", "BatchApex:Completed Future:Completed"},
+		// The rejected save of a Failed status: a start that throws.
+		{"startfail", "status", "Error:START", "BatchApex:Failed Future:Completed"},
 		{"timer", "Timer", "", "ScheduledApex:Failed"},
 		{"subscriber", "E-event", "D-event:action F-later:seesAction=0", "Future:Completed"},
 		{"finalizer", "Finalizer", "Body: F-later:seesAction=0", "Future:Completed Queueable:Completed"},
@@ -123,7 +154,7 @@ func TestApexRestRejectedCallbackPhase(t *testing.T) {
 					return store.Save(org)
 				})
 				submitPhase(t, host, tc.route)
-				if rejected != 2 {
+				if rejected != 2 && tc.reject != "none" {
 					t.Errorf("rejected %d saves, want first attempt and retry", rejected)
 				}
 			}, func(t *testing.T, s *Server) {

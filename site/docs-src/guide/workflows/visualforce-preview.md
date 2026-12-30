@@ -22,7 +22,7 @@ In the [sample](/get-started#no-project-handy) it prints (link shortened):
 Visualforce dev server: http://127.0.0.1:8080
 Pages: 1 available
   /apex/CaseStatus
-Watching .../case-status for .page, .component, .cls, aura, lwc, and static resource changes.
+Watching .../case-status for changes to source, metadata and glade.yml.
 Sign-in link       http://127.0.0.1:8080/glade/open/.../apex/CaseStatus
 Owner credentials  .../.glade-listener-auth/listener-323785394.json
 ```

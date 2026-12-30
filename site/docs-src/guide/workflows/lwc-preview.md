@@ -26,7 +26,7 @@ The [sample](/get-started#no-project-handy) has a `caseStatus` component. In the
 LWC dev shell: http://127.0.0.1:8080
 Routes: 1 available
   /lwc/preview/component/c/caseStatus
-Watching .../case-status for lwc, flexipage, tab, Visualforce, Apex, and static resource changes.
+Watching .../case-status for changes to source, metadata and glade.yml.
 Sign-in link       http://127.0.0.1:8080/glade/open/.../lwc
 Owner credentials  .../.glade-listener-auth/listener-1152054755.json
 ```

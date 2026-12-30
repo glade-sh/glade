@@ -1,0 +1,63 @@
+id	api	route	asks	outcome
+assign.acc_empty	62.0	istest	parent	OBS other 4: no ; Acme 5: no ; Acme null: no ; no parent: no
+assign.acc_eq	62.0	istest	parent	OBS other 4: no ; Acme 5: FIRED ; Acme null: FIRED ; no parent: no
+assign.acc_ne	62.0	istest	parent	OBS other 4: FIRED ; Acme 5: no ; Acme null: no ; no parent: no
+assign.acc_notempty	62.0	istest	parent	OBS other 4: FIRED ; Acme 5: FIRED ; Acme null: FIRED ; no parent: no
+assign.acc_num	62.0	istest	parent	OBS other 4: no ; Acme 5: FIRED ; Acme null: no ; no parent: no
+assign.acc_num_lt	62.0	istest	parent	OBS other 4: FIRED ; Acme 5: no ; Acme null: FIRED ; no parent: no
+assign.acc_sw	62.0	istest	parent	OBS other 4: no ; Acme 5: FIRED ; Acme null: FIRED ; no parent: no
+assign.box_true	62.0	istest	box	OBS true: FIRED ; false: no
+assign.con_eq	62.0	istest	parent	OBS other 4: no ; Acme 5: FIRED ; Acme null: FIRED ; no parent: no
+assign.creator	62.0	istest	one	OBS any: FIRED
+assign.empty_co	62.0	istest	subject	OBS ab: FIRED ; CD: FIRED ; ab,cd: FIRED ; xabx: FIRED ; cdx: FIRED ; other: FIRED ; null: FIRED
+assign.empty_eq	62.0	istest	subject	OBS ab: no ; CD: no ; ab,cd: no ; xabx: no ; cdx: no ; other: no ; null: FIRED
+assign.empty_ne	62.0	istest	subject	OBS ab: FIRED ; CD: FIRED ; ab,cd: FIRED ; xabx: FIRED ; cdx: FIRED ; other: FIRED ; null: no
+assign.lco	62.0	istest	subject	OBS ab: FIRED ; CD: FIRED ; ab,cd: FIRED ; xabx: FIRED ; cdx: FIRED ; other: no ; null: no
+assign.leq	62.0	istest	subject	OBS ab: FIRED ; CD: FIRED ; ab,cd: no ; xabx: no ; cdx: no ; other: no ; null: no
+assign.lnc	62.0	istest	subject	OBS ab: no ; CD: no ; ab,cd: no ; xabx: no ; cdx: no ; other: FIRED ; null: FIRED
+assign.lne	62.0	istest	subject	OBS ab: no ; CD: no ; ab,cd: FIRED ; xabx: FIRED ; cdx: FIRED ; other: FIRED ; null: FIRED
+assign.lsp	62.0	istest	subject	OBS ab: FIRED ; CD: FIRED ; ab,cd: no ; xabx: no ; cdx: no ; other: no ; null: no
+assign.lsw	62.0	istest	subject	OBS ab: FIRED ; CD: FIRED ; ab,cd: FIRED ; xabx: no ; cdx: FIRED ; other: no ; null: no
+assign.pick_co_label	62.0	istest	pick	OBS va: no ; vb: no ; vold: no ; null: no
+assign.pick_empty	62.0	istest	pick	OBS va: no ; vb: no ; vold: no ; null: FIRED
+assign.pick_label	62.0	istest	pick	OBS va: FIRED ; vb: no ; vold: no ; null: no
+assign.pick_ne_label	62.0	istest	pick	OBS va: no ; vb: FIRED ; vold: FIRED ; null: FIRED
+assign.pick_value	62.0	istest	pick	OBS va: FIRED ; vb: no ; vold: no ; null: no
+assign.user_last	62.0	istest	one	OBS any: FIRED
+case.at_eq_date	62.0	istest	at	OBS 01/14 23:59:00: user ; 01/15 00:00:00: AcQ ; 01/15 00:00:30: user ; 01/15 10:00:00: user ; 01/15 23:59:00: user ; 01/16 00:00:00: user ; null: user ; control: AcSure
+case.at_eq_dateTime	62.0	istest	at	OBS 01/14 23:59:00: user ; 01/15 00:00:00: user ; 01/15 00:00:30: user ; 01/15 10:00:00: AcQ ; 01/15 23:59:00: user ; 01/16 00:00:00: user ; null: user ; control: AcSure
+case.at_ge_date	62.0	istest	at	OBS 01/14 23:59:00: user ; 01/15 00:00:00: AcQ ; 01/15 00:00:30: AcQ ; 01/15 10:00:00: AcQ ; 01/15 23:59:00: AcQ ; 01/16 00:00:00: AcQ ; null: user ; control: AcSure
+case.at_ge_dateTime	62.0	istest	at	OBS 01/14 23:59:00: user ; 01/15 00:00:00: user ; 01/15 00:00:30: user ; 01/15 10:00:00: AcQ ; 01/15 23:59:00: AcQ ; 01/16 00:00:00: AcQ ; null: user ; control: AcSure
+case.at_gt_date	62.0	istest	at	OBS 01/14 23:59:00: user ; 01/15 00:00:00: user ; 01/15 00:00:30: AcQ ; 01/15 10:00:00: AcQ ; 01/15 23:59:00: AcQ ; 01/16 00:00:00: AcQ ; null: user ; control: AcSure
+case.at_gt_dateTime	62.0	istest	at	OBS 01/14 23:59:00: user ; 01/15 00:00:00: user ; 01/15 00:00:30: user ; 01/15 10:00:00: user ; 01/15 23:59:00: AcQ ; 01/16 00:00:00: AcQ ; null: user ; control: AcSure
+case.at_lt_date	62.0	istest	at	OBS 01/14 23:59:00: AcQ ; 01/15 00:00:00: user ; 01/15 00:00:30: user ; 01/15 10:00:00: user ; 01/15 23:59:00: user ; 01/16 00:00:00: user ; null: AcQ ; control: AcQ
+case.at_lt_dateTime	62.0	istest	at	OBS 01/14 23:59:00: AcQ ; 01/15 00:00:00: AcQ ; 01/15 00:00:30: AcQ ; 01/15 10:00:00: user ; 01/15 23:59:00: user ; 01/16 00:00:00: user ; null: AcQ ; control: AcQ
+case.at_ne_date	62.0	istest	at	OBS 01/14 23:59:00: AcQ ; 01/15 00:00:00: user ; 01/15 00:00:30: AcQ ; 01/15 10:00:00: AcQ ; 01/15 23:59:00: AcQ ; 01/16 00:00:00: AcQ ; null: AcQ ; control: AcQ
+case.none	62.0	istest	type	OBS Type One: user ; Type Two: user ; none given: user ; control: AcSure
+case.rt_eq_developerName	62.0	istest	type	OBS Type One: user ; Type Two: user ; none given: user ; control: AcSure
+case.rt_eq_id	62.0	istest	type	OBS Type One: user ; Type Two: user ; none given: user ; control: AcSure
+case.rt_eq_label	62.0	istest	type	OBS Type One: AcQ ; Type Two: user ; none given: user ; control: AcSure
+case.rt_eq_labelLow	62.0	istest	type	OBS Type One: AcQ ; Type Two: user ; none given: user ; control: AcSure
+case.rt_ne_developerName	62.0	istest	type	OBS Type One: AcQ ; Type Two: AcQ ; none given: AcQ ; control: AcQ
+case.rt_ne_label	62.0	istest	type	OBS Type One: user ; Type Two: AcQ ; none given: AcQ ; control: AcQ
+contact.co	62.0	istest		OBS closed: BLOCKED ; Closed: BLOCKED ; CLOSED: BLOCKED ; Is closed: BLOCKED ; open: saved ; Open,Closed: BLOCKED ; other: saved ; null: saved
+contact.empty_co	62.0	istest		OBS closed: BLOCKED ; Closed: BLOCKED ; CLOSED: BLOCKED ; Is closed: BLOCKED ; open: BLOCKED ; Open,Closed: BLOCKED ; other: BLOCKED ; null: BLOCKED
+contact.empty_eq	62.0	istest		OBS closed: saved ; Closed: saved ; CLOSED: saved ; Is closed: saved ; open: saved ; Open,Closed: saved ; other: saved ; null: BLOCKED
+contact.empty_ne	62.0	istest		OBS closed: BLOCKED ; Closed: BLOCKED ; CLOSED: BLOCKED ; Is closed: BLOCKED ; open: BLOCKED ; Open,Closed: BLOCKED ; other: BLOCKED ; null: saved
+contact.eq	62.0	istest		OBS closed: BLOCKED ; Closed: BLOCKED ; CLOSED: BLOCKED ; Is closed: saved ; open: saved ; Open,Closed: saved ; other: saved ; null: saved
+contact.lco	62.0	istest		OBS closed: BLOCKED ; Closed: BLOCKED ; CLOSED: BLOCKED ; Is closed: BLOCKED ; open: BLOCKED ; Open,Closed: BLOCKED ; other: saved ; null: saved
+contact.leq	62.0	istest		OBS closed: BLOCKED ; Closed: BLOCKED ; CLOSED: BLOCKED ; Is closed: saved ; open: BLOCKED ; Open,Closed: saved ; other: saved ; null: saved
+contact.lne	62.0	istest		OBS closed: saved ; Closed: saved ; CLOSED: saved ; Is closed: BLOCKED ; open: saved ; Open,Closed: BLOCKED ; other: BLOCKED ; null: BLOCKED
+contact.nc	62.0	istest		OBS closed: saved ; Closed: saved ; CLOSED: saved ; Is closed: saved ; open: BLOCKED ; Open,Closed: saved ; other: BLOCKED ; null: BLOCKED
+contact.ne	62.0	istest		OBS closed: saved ; Closed: saved ; CLOSED: saved ; Is closed: BLOCKED ; open: BLOCKED ; Open,Closed: BLOCKED ; other: BLOCKED ; null: BLOCKED
+contact.sw	62.0	istest		OBS closed: BLOCKED ; Closed: BLOCKED ; CLOSED: BLOCKED ; Is closed: saved ; open: saved ; Open,Closed: saved ; other: saved ; null: saved
+share.co	62.0	rest		closed: SHARED ; Closed: SHARED ; CLOSED: no ; Is closed: SHARED ; open: no ; Open,Closed: SHARED ; other: no ; null: no
+share.empty_eq	62.0	rest		closed: no ; Closed: no ; CLOSED: no ; Is closed: no ; open: no ; Open,Closed: no ; other: no ; null: SHARED
+share.empty_ne	62.0	rest		closed: SHARED ; Closed: SHARED ; CLOSED: SHARED ; Is closed: SHARED ; open: SHARED ; Open,Closed: SHARED ; other: SHARED ; null: no
+share.eq	62.0	rest		closed: SHARED ; Closed: no ; CLOSED: no ; Is closed: no ; open: no ; Open,Closed: no ; other: no ; null: no
+share.lco	62.0	rest		closed: SHARED ; Closed: SHARED ; CLOSED: no ; Is closed: SHARED ; open: SHARED ; Open,Closed: SHARED ; other: no ; null: no
+share.leq	62.0	rest		closed: SHARED ; Closed: no ; CLOSED: no ; Is closed: no ; open: SHARED ; Open,Closed: no ; other: no ; null: no
+share.lne	62.0	rest		closed: no ; Closed: SHARED ; CLOSED: SHARED ; Is closed: SHARED ; open: no ; Open,Closed: SHARED ; other: SHARED ; null: SHARED
+share.nc	62.0	rest		closed: no ; Closed: no ; CLOSED: SHARED ; Is closed: no ; open: SHARED ; Open,Closed: no ; other: SHARED ; null: SHARED
+share.ne	62.0	rest		closed: no ; Closed: SHARED ; CLOSED: SHARED ; Is closed: SHARED ; open: SHARED ; Open,Closed: SHARED ; other: SHARED ; null: SHARED
+share.sw	62.0	rest		closed: SHARED ; Closed: no ; CLOSED: no ; Is closed: no ; open: no ; Open,Closed: no ; other: no ; null: no

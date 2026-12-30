@@ -195,3 +195,29 @@ func TestApexSearchAliasReadsNoField(t *testing.T) {
 		}
 	}
 }
+
+// A sort field that the user cannot read is refused, not left out of the order
+// (sosl_order_access/org.tsv orderUnreadable, 62.0 and 67.0).
+func TestApexSearchRefusesAHiddenSortField(t *testing.T) {
+	limited, _ := limitedSearch(t)
+	for field, refused := range map[string]bool{"Secret__c": true, "Visible__c": false} {
+		program, err := vm.CompileAnonymousWithOptions(`String said = 'found';
+try { said += Search.query('FIND {Visible} RETURNING Entry__c(Id ORDER BY `+field+`)', AccessLevel.USER_MODE)[0].size(); }
+catch (QueryException e) { said = e.getMessage(); }
+System.debug(said);`, vm.CompileOptions{APIVersion: "62.0"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		org := *limited.s.Org
+		machine := vm.New(nil)
+		machine.SetOrg(&org)
+		machine.SetCurrentUser(org.Objects["User"].Records[limited.actor])
+		result, err := machine.Execute(program)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.HasPrefix(result.Debug[0], "No such column '"+field+"' on entity 'Entry__c'"); got != refused || !refused && !strings.HasPrefix(result.Debug[0], "found") {
+			t.Errorf("%s: %s", field, result.Debug[0])
+		}
+	}
+}

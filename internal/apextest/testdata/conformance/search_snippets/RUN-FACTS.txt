@@ -1,0 +1,7 @@
+captured: 2026-12-28, three one-day Developer scratch orgs, deleted after the run. The rows of the first org are here.
+apis: 50.0 62.0 67.0 68.0. route anonymous: anonymous/snippet.apex sent with that version. route saved: the same body in the class SnipAsk saved at that version and called from anonymous Apex at 62.0.
+records: Cases "copper qzx" (Description plain, Hidden__c copper hidden), "zinc qzx" (Description copper text, Hidden__c copper hidden) and "onlyhidden qzx" (Hidden__c copper hidden); Snip__c s1 (Hidden__c copper hidden, Shown__c copper shown) and s2 (Hidden__c copper hidden).
+permissions: nobody can read Case.Hidden__c or Snip__c.Hidden__c; the administrator who asks has the permission set Snip.
+A row is "<mode> <object> <name>=<getSnippet()>/<field>:<getSnippet(field)>...".
+The second org puts the part of the custom field first ("<mark>copper</mark> hidden...<mark>copper</mark> qzx") and agrees in everything else; the third org ran the anonymous route only and agrees.
+Not measured: a Case with the term in both Subject and Description, wildcards, and other standard objects.

@@ -73,6 +73,10 @@ func (s *Server) handlePartnerUpsert(w http.ResponseWriter, r *http.Request, pay
 		return
 	}
 	nodes := payload.childrenByLocal("sObjects")
+	if fault := s.unreadableSOAPValue(nodes); fault != "" {
+		writeSOAPFault(w, http.StatusInternalServerError, "soapenv:Client", fault)
+		return
+	}
 	rows := make([]partnerUpsertRow, len(nodes))
 	records := make([]storage.Record, 0, len(nodes))
 	recordRows := make([]int, 0, len(nodes))
@@ -266,6 +270,9 @@ func (s *Server) partnerRecordFromSOAPNode(a *vm.DataAccess, node soapPartnerNod
 			continue // the relationship key names the parent
 		}
 		if child.xsiNil() {
+			if field.Type == storage.FieldBoolean {
+				continue // A null checkbox stays as it is.
+			}
 			record.ExplicitNulls[fieldName] = true
 			delete(record.Fields, fieldName)
 			continue
@@ -334,7 +341,7 @@ func (s *Server) partnerResolveRelationshipReference(a *vm.DataAccess, field sto
 			result := partnerFailedDMLResult("", err.Error(), "INVALID_FIELD", []string{field.APIName})
 			return "", &result
 		}
-		_, id, matches := findExternalIDRecord(a, target, fieldName, externalField, value)
+		_, id, matches := findExternalIDRecord(a, target, dml.NewUpsertKey(fieldName, externalField, value))
 		if a != nil && matches == 0 {
 			return unknown()
 		}
@@ -401,7 +408,35 @@ func partnerDescribeResultFromObject(def storage.ObjectDefinition) partnerDescri
 	}
 }
 
+// unreadableSOAPValue is the fault of a call with a value that its field cannot
+// hold. Salesforce then saves no record of the call.
+func (s *Server) unreadableSOAPValue(nodes []soapPartnerNode) string {
+	for _, node := range nodes {
+		name := partnerSOAPTypeName(node.xsiType())
+		if name == "" {
+			name = strings.TrimSpace(node.firstChildText("type"))
+		}
+		object, ok := storage.ResolveVisibleObjectName(*s.Org, name)
+		if !ok {
+			continue
+		}
+		for _, child := range node.Children {
+			_, field, ok := partnerResolveField(s.Org.Objects[object].Definition, s.Org.Namespace, child.Name.Local)
+			if !ok || child.xsiNil() {
+				continue
+			}
+			if _, refused, _ := bulkCellValue(field, child.Text); refused != "" {
+				return "'" + child.Text + "' " + refused
+			}
+		}
+	}
+	return ""
+}
+
 func partnerSOAPValueForField(field storage.Field, raw string) (storage.Value, error) {
+	if value, refused, ok := bulkCellValue(field, raw); ok && refused == "" {
+		return value, nil
+	}
 	switch field.Type {
 	case storage.FieldID, storage.FieldReference:
 		return storage.IDValue(storage.ID(raw)), nil
@@ -418,7 +453,7 @@ func partnerSOAPValueForField(field storage.Field, raw string) (storage.Value, e
 		}
 		return storage.IntegerValue(value), nil
 	case storage.FieldDecimal:
-		return storage.DecimalValue(raw), nil
+		return storage.NumberValue(raw), nil
 	case storage.FieldDate:
 		return storage.DateValue(raw), nil
 	case storage.FieldDateTime:

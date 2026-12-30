@@ -1,0 +1,115 @@
+id	api	route	outcome
+ScCritTest.at_eq	62.0	istest	OBS 00:00:00: no ; 09:59:00: no ; 10:00:00: FIRED ; 10:00:30: no ; 10:01:00: no ; null: no
+ScCritTest.at_eq_dayonly	62.0	istest	OBS 00:00:00: FIRED ; 09:59:00: no ; 10:00:00: no ; 10:00:30: no ; 10:01:00: no ; null: no
+ScCritTest.at_ge	62.0	istest	OBS 00:00:00: no ; 09:59:00: no ; 10:00:00: FIRED ; 10:00:30: FIRED ; 10:01:00: FIRED ; null: no
+ScCritTest.at_ge_dayonly	62.0	istest	OBS 00:00:00: FIRED ; 09:59:00: FIRED ; 10:00:00: FIRED ; 10:00:30: FIRED ; 10:01:00: FIRED ; null: no
+ScCritTest.at_gt	62.0	istest	OBS 00:00:00: no ; 09:59:00: no ; 10:00:00: no ; 10:00:30: FIRED ; 10:01:00: FIRED ; null: no
+ScCritTest.at_le	62.0	istest	OBS 00:00:00: FIRED ; 09:59:00: FIRED ; 10:00:00: FIRED ; 10:00:30: no ; 10:01:00: no ; null: FIRED
+ScCritTest.at_lt	62.0	istest	OBS 00:00:00: FIRED ; 09:59:00: FIRED ; 10:00:00: no ; 10:00:30: no ; 10:01:00: no ; null: FIRED
+ScCritTest.at_ne	62.0	istest	OBS 00:00:00: FIRED ; 09:59:00: FIRED ; 10:00:00: no ; 10:00:30: FIRED ; 10:01:00: FIRED ; null: FIRED
+ScCritTest.bool_and_or	62.0	istest	OBS x: no ; Closed: FIRED ; Open: FIRED ; Open,Closed: FIRED ; orword: FIRED ; null: no
+ScCritTest.bool_or	62.0	istest	OBS x: no ; Closed: no ; Open: no ; Open,Closed: no ; orword: FIRED ; null: no
+ScCritTest.box_eqFalse	62.0	istest	OBS true: no ; false: FIRED
+ScCritTest.box_eqLow	62.0	istest	OBS true: FIRED ; false: no
+ScCritTest.box_eqOne	62.0	istest	OBS true: FIRED ; false: no
+ScCritTest.box_eqTrue	62.0	istest	OBS true: FIRED ; false: no
+ScCritTest.box_neTrue	62.0	istest	OBS true: no ; false: FIRED
+ScCritTest.creator_id	62.0	istest	OBS null: no
+ScCritTest.creator_name	62.0	istest	OBS null: FIRED
+ScCritTest.creator_username	62.0	istest	OBS null: no
+ScCritTest.day_eq	62.0	istest	OBS 14: no ; 15: FIRED ; 16: no ; null: no
+ScCritTest.day_eq_none	62.0	istest	OBS 14: no ; 15: no ; 16: no ; null: FIRED
+ScCritTest.day_ge	62.0	istest	OBS 14: no ; 15: FIRED ; 16: FIRED ; null: no
+ScCritTest.day_gt	62.0	istest	OBS 14: no ; 15: no ; 16: FIRED ; null: no
+ScCritTest.day_le	62.0	istest	OBS 14: FIRED ; 15: FIRED ; 16: no ; null: FIRED
+ScCritTest.day_lt	62.0	istest	OBS 14: FIRED ; 15: no ; 16: no ; null: FIRED
+ScCritTest.day_ne	62.0	istest	OBS 14: FIRED ; 15: no ; 16: FIRED ; null: FIRED
+ScCritTest.day_ne_none	62.0	istest	OBS 14: FIRED ; 15: FIRED ; 16: FIRED ; null: no
+ScCritTest.fnum_eq	62.0	istest	OBS 4: no ; 5: FIRED ; 6: no ; 0: no ; -1: no ; null: no
+ScCritTest.fnum_ge	62.0	istest	OBS 4: no ; 5: FIRED ; 6: FIRED ; 0: no ; -1: no ; null: no
+ScCritTest.ftext_eq	62.0	istest	OBS x: no ; Closed: FIRED ; Open: no ; Open,Closed: no ; orword: FIRED ; null: no
+ScCritTest.multi_eq_a	62.0	istest	OBS a: FIRED ; b: no ; a;b: no ; c: no ; a;b;c: no ; null: no
+ScCritTest.multi_eq_aCommaB	62.0	istest	OBS a: FIRED ; b: FIRED ; a;b: no ; c: no ; a;b;c: no ; null: no
+ScCritTest.multi_eq_ab	62.0	istest	OBS a: FIRED ; b: FIRED ; a;b: no ; c: no ; a;b;c: no ; null: no
+ScCritTest.multi_ex_a	62.0	istest	OBS a: no ; b: FIRED ; a;b: no ; c: FIRED ; a;b;c: no ; null: FIRED
+ScCritTest.multi_ex_aCommaB	62.0	istest	OBS a: FIRED ; b: FIRED ; a;b: no ; c: FIRED ; a;b;c: no ; null: FIRED
+ScCritTest.multi_ex_ab	62.0	istest	OBS a: FIRED ; b: FIRED ; a;b: no ; c: FIRED ; a;b;c: no ; null: FIRED
+ScCritTest.multi_ex_up	62.0	istest	OBS a: no ; b: FIRED ; a;b: no ; c: FIRED ; a;b;c: no ; null: FIRED
+ScCritTest.multi_in_a	62.0	istest	OBS a: FIRED ; b: no ; a;b: FIRED ; c: no ; a;b;c: FIRED ; null: no
+ScCritTest.multi_in_aCommaB	62.0	istest	OBS a: FIRED ; b: FIRED ; a;b: FIRED ; c: no ; a;b;c: FIRED ; null: no
+ScCritTest.multi_in_ab	62.0	istest	OBS a: FIRED ; b: FIRED ; a;b: FIRED ; c: no ; a;b;c: FIRED ; null: no
+ScCritTest.multi_in_up	62.0	istest	OBS a: FIRED ; b: no ; a;b: FIRED ; c: no ; a;b;c: FIRED ; null: no
+ScCritTest.multi_ne_a	62.0	istest	OBS a: no ; b: FIRED ; a;b: FIRED ; c: FIRED ; a;b;c: FIRED ; null: FIRED
+ScCritTest.multi_ne_aCommaB	62.0	istest	OBS a: no ; b: no ; a;b: FIRED ; c: FIRED ; a;b;c: FIRED ; null: FIRED
+ScCritTest.multi_ne_ab	62.0	istest	OBS a: no ; b: no ; a;b: FIRED ; c: FIRED ; a;b;c: FIRED ; null: FIRED
+ScCritTest.num_eq	62.0	istest	OBS 4: no ; 5: FIRED ; 6: no ; 0: no ; -1: no ; null: no
+ScCritTest.num_eq_empty	62.0	istest	OBS 4: no ; 5: no ; 6: no ; 0: no ; -1: no ; null: FIRED
+ScCritTest.num_eq_list	62.0	istest	OBS 4: no ; 5: FIRED ; 6: FIRED ; 0: no ; -1: no ; null: no
+ScCritTest.num_eq_none	62.0	istest	OBS 4: no ; 5: no ; 6: no ; 0: no ; -1: no ; null: FIRED
+ScCritTest.num_eq_zero	62.0	istest	OBS 4: no ; 5: no ; 6: no ; 0: FIRED ; -1: no ; null: no
+ScCritTest.num_ge	62.0	istest	OBS 4: no ; 5: FIRED ; 6: FIRED ; 0: no ; -1: no ; null: no
+ScCritTest.num_ge_zero	62.0	istest	OBS 4: FIRED ; 5: FIRED ; 6: FIRED ; 0: FIRED ; -1: no ; null: no
+ScCritTest.num_gt	62.0	istest	OBS 4: no ; 5: no ; 6: FIRED ; 0: no ; -1: no ; null: no
+ScCritTest.num_gt_zero	62.0	istest	OBS 4: FIRED ; 5: FIRED ; 6: FIRED ; 0: no ; -1: no ; null: no
+ScCritTest.num_le	62.0	istest	OBS 4: FIRED ; 5: FIRED ; 6: no ; 0: FIRED ; -1: FIRED ; null: FIRED
+ScCritTest.num_le_zero	62.0	istest	OBS 4: no ; 5: no ; 6: no ; 0: FIRED ; -1: FIRED ; null: FIRED
+ScCritTest.num_lt	62.0	istest	OBS 4: FIRED ; 5: no ; 6: no ; 0: FIRED ; -1: FIRED ; null: FIRED
+ScCritTest.num_lt_zero	62.0	istest	OBS 4: no ; 5: no ; 6: no ; 0: no ; -1: FIRED ; null: FIRED
+ScCritTest.num_ne	62.0	istest	OBS 4: FIRED ; 5: no ; 6: FIRED ; 0: FIRED ; -1: FIRED ; null: FIRED
+ScCritTest.num_ne_empty	62.0	istest	OBS 4: FIRED ; 5: FIRED ; 6: FIRED ; 0: FIRED ; -1: FIRED ; null: no
+ScCritTest.num_ne_list	62.0	istest	OBS 4: FIRED ; 5: no ; 6: no ; 0: FIRED ; -1: FIRED ; null: FIRED
+ScCritTest.num_ne_none	62.0	istest	OBS 4: FIRED ; 5: FIRED ; 6: FIRED ; 0: FIRED ; -1: FIRED ; null: no
+ScCritTest.num_ne_zero	62.0	istest	OBS 4: FIRED ; 5: FIRED ; 6: FIRED ; 0: no ; -1: FIRED ; null: FIRED
+ScCritTest.owner_id	62.0	istest	OBS null: no
+ScCritTest.owner_name	62.0	istest	OBS null: FIRED
+ScCritTest.owner_username	62.0	istest	OBS null: no
+ScCritTest.pick_co_label	62.0	istest	OBS va: no ; vb: no ; vold: no ; free: no ; null: no
+ScCritTest.pick_co_value	62.0	istest	OBS va: no ; vb: no ; vold: FIRED ; free: no ; null: no
+ScCritTest.pick_eq_empty	62.0	istest	OBS va: no ; vb: no ; vold: no ; free: no ; null: FIRED
+ScCritTest.pick_eq_label	62.0	istest	OBS va: FIRED ; vb: no ; vold: no ; free: no ; null: no
+ScCritTest.pick_eq_labelLow	62.0	istest	OBS va: FIRED ; vb: no ; vold: no ; free: no ; null: no
+ScCritTest.pick_eq_list	62.0	istest	OBS va: FIRED ; vb: FIRED ; vold: no ; free: no ; null: no
+ScCritTest.pick_eq_listLabel	62.0	istest	OBS va: FIRED ; vb: FIRED ; vold: no ; free: no ; null: no
+ScCritTest.pick_eq_none	62.0	istest	OBS va: no ; vb: no ; vold: no ; free: no ; null: FIRED
+ScCritTest.pick_eq_old	62.0	istest	OBS va: no ; vb: no ; vold: FIRED ; free: no ; null: no
+ScCritTest.pick_eq_oldLabel	62.0	istest	OBS va: no ; vb: no ; vold: FIRED ; free: no ; null: no
+ScCritTest.pick_eq_value	62.0	istest	OBS va: FIRED ; vb: no ; vold: no ; free: no ; null: no
+ScCritTest.pick_eq_valueUp	62.0	istest	OBS va: FIRED ; vb: no ; vold: no ; free: no ; null: no
+ScCritTest.pick_nc_label	62.0	istest	OBS va: FIRED ; vb: FIRED ; vold: FIRED ; free: FIRED ; null: FIRED
+ScCritTest.pick_nc_value	62.0	istest	OBS va: FIRED ; vb: FIRED ; vold: no ; free: FIRED ; null: FIRED
+ScCritTest.pick_ne_empty	62.0	istest	OBS va: FIRED ; vb: FIRED ; vold: FIRED ; free: FIRED ; null: no
+ScCritTest.pick_ne_label	62.0	istest	OBS va: no ; vb: FIRED ; vold: FIRED ; free: FIRED ; null: FIRED
+ScCritTest.pick_ne_labelLow	62.0	istest	OBS va: no ; vb: FIRED ; vold: FIRED ; free: FIRED ; null: FIRED
+ScCritTest.pick_ne_list	62.0	istest	OBS va: no ; vb: no ; vold: FIRED ; free: FIRED ; null: FIRED
+ScCritTest.pick_ne_listLabel	62.0	istest	OBS va: no ; vb: no ; vold: FIRED ; free: FIRED ; null: FIRED
+ScCritTest.pick_ne_none	62.0	istest	OBS va: FIRED ; vb: FIRED ; vold: FIRED ; free: FIRED ; null: no
+ScCritTest.pick_ne_old	62.0	istest	OBS va: FIRED ; vb: FIRED ; vold: no ; free: FIRED ; null: FIRED
+ScCritTest.pick_ne_oldLabel	62.0	istest	OBS va: FIRED ; vb: FIRED ; vold: no ; free: FIRED ; null: FIRED
+ScCritTest.pick_ne_value	62.0	istest	OBS va: no ; vb: FIRED ; vold: FIRED ; free: FIRED ; null: FIRED
+ScCritTest.pick_ne_valueUp	62.0	istest	OBS va: no ; vb: FIRED ; vold: FIRED ; free: FIRED ; null: FIRED
+ScCritTest.pick_sw_label	62.0	istest	OBS va: no ; vb: no ; vold: no ; free: no ; null: no
+ScCritTest.pick_sw_value	62.0	istest	OBS va: FIRED ; vb: no ; vold: no ; free: no ; null: no
+ScCritTest.rt_dev	62.0	istest	OBS RtOne: no ; RtTwo: no
+ScCritTest.rt_id	62.0	istest	OBS RtOne: no ; RtTwo: no
+ScCritTest.rt_label	62.0	istest	OBS RtOne: FIRED ; RtTwo: no
+ScCritTest.text_blanks	62.0	istest	OBS x: no ; Closed: FIRED ; Open: no ; Open,Closed: no ; orword: no ; null: no
+ScCritTest.text_blanksIn	62.0	istest	OBS x: no ; Closed: FIRED ; Open: no ; Open,Closed: FIRED ; orword: no ; null: no
+ScCritTest.text_co_empty	62.0	istest	OBS x: FIRED ; Closed: FIRED ; Open: FIRED ; Open,Closed: FIRED ; orword: FIRED ; null: FIRED
+ScCritTest.text_co_none	62.0	istest	OBS x: FIRED ; Closed: FIRED ; Open: FIRED ; Open,Closed: FIRED ; orword: FIRED ; null: FIRED
+ScCritTest.text_eq_empty	62.0	istest	OBS x: no ; Closed: no ; Open: no ; Open,Closed: no ; orword: no ; null: FIRED
+ScCritTest.text_eq_none	62.0	istest	OBS x: no ; Closed: no ; Open: no ; Open,Closed: no ; orword: no ; null: FIRED
+ScCritTest.text_listEmpty	62.0	istest	OBS x: no ; Closed: FIRED ; Open: FIRED ; Open,Closed: no ; orword: no ; null: FIRED
+ScCritTest.text_listNeSpaces	62.0	istest	OBS x: FIRED ; Closed: no ; Open: no ; Open,Closed: FIRED ; orword: FIRED ; null: FIRED
+ScCritTest.text_listSpaces	62.0	istest	OBS x: no ; Closed: FIRED ; Open: FIRED ; Open,Closed: no ; orword: no ; null: no
+ScCritTest.text_nc_empty	62.0	istest	OBS x: no ; Closed: no ; Open: no ; Open,Closed: no ; orword: no ; null: no
+ScCritTest.text_nc_none	62.0	istest	OBS x: no ; Closed: no ; Open: no ; Open,Closed: no ; orword: no ; null: no
+ScCritTest.text_ne_empty	62.0	istest	OBS x: FIRED ; Closed: FIRED ; Open: FIRED ; Open,Closed: FIRED ; orword: FIRED ; null: no
+ScCritTest.text_ne_none	62.0	istest	OBS x: FIRED ; Closed: FIRED ; Open: FIRED ; Open,Closed: FIRED ; orword: FIRED ; null: no
+ScCritTest.text_quoted	62.0	istest	OBS x: no ; Closed: no ; Open: no ; Open,Closed: FIRED ; orword: no ; null: no
+ScCritTest.text_quotedOne	62.0	istest	OBS x: no ; Closed: FIRED ; Open: no ; Open,Closed: no ; orword: no ; null: no
+ScCritTest.text_sw_empty	62.0	istest	OBS x: FIRED ; Closed: FIRED ; Open: FIRED ; Open,Closed: FIRED ; orword: FIRED ; null: FIRED
+ScCritTest.text_sw_none	62.0	istest	OBS x: FIRED ; Closed: FIRED ; Open: FIRED ; Open,Closed: FIRED ; orword: FIRED ; null: FIRED
+ScCritTest.user_last	62.0	istest	OBS null: FIRED
+ScCritTest.user_lastLow	62.0	istest	OBS null: FIRED
+ScCritTest.user_profile	62.0	istest	OBS null: FIRED
+ScCritTest.user_profileId	62.0	istest	OBS null: no

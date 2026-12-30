@@ -168,13 +168,13 @@ func flowEmptyDeleteCases() []flowValueCase {
 // used: up to 0.5.5 it held a null there and went on. Any value that follows ends it, also
 // an empty one.
 func flowUnreadMarkCases() []flowValueCase {
-	first := flowValueVariable("first", "String", false, `<value>`+flowValueOf("$Label.Here")+`</value>`)
+	first := flowValueVariable("first", "String", false, `<value>`+flowValueOf("$Setup.Conf__c.Text__c")+`</value>`)
 	texts := flowValueVariable("key", "String", false, "") + flowValueVariable("key2", "String", false, "")
 	drop := flowValueDelete("Do", flowValueFilter("Note__c", "Contains", flowValueOf("key2")))
 	copies := func(next string) string {
 		return flowValueAssign("Set", "Again", "key", "first") + flowValueAssign("Again", next, "key2", "key") + first + texts
 	}
-	label := []string{"$Label.Here (the default of first), which Glade cannot read"}
+	label := []string{"$Setup.Conf__c.Text__c (the default of first), which Glade cannot read"}
 	log := func(source string) string {
 		return `<recordCreates><name>Log</name><label>Log</label>` + flowAt + flowValueInput("Name", `<stringValue>log</stringValue>`) + flowValueInput("Text__c", flowValueOf(source)) + `<object>Rg__c</object></recordCreates>`
 	}
@@ -186,7 +186,7 @@ func flowUnreadMarkCases() []flowValueCase {
 			apex: `START;`, want: append([]string{"Delete Records element Do of flow FStartedFails"}, label...)},
 		// The fault path tells the error, and nothing is deleted.
 		{name: "StartedKeeps", moment: "Apex", first: "Set", body: copies("Do") + strings.Replace(drop, flowAt, flowAt+`<faultConnector><targetReference>Log</targetReference></faultConnector>`, 1) + log("$Flow.FaultMessage"),
-			apex: `START; System.assertEquals('abc', names()); String fault = [SELECT Text__c FROM Rg__c WHERE Name = 'log'].Text__c; System.assert(fault.contains('$Label.Here (the default of first), which Glade cannot read'), fault);`},
+			apex: `START; System.assertEquals('abc', names()); String fault = [SELECT Text__c FROM Rg__c WHERE Name = 'log'].Text__c; System.assert(fault.contains('$Setup.Conf__c.Text__c (the default of first), which Glade cannot read'), fault);`},
 		{name: "StartedReplaced", moment: "Apex", first: "Set", body: copies("Then") + flowValueAssign("Then", "Do", "key2", "word") + drop + value,
 			apex: `START; System.assertEquals('ac', names());`},
 		// Create Records takes the value for empty (docs/KNOWN-ISSUES.md, Flow queries).

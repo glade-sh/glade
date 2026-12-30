@@ -1171,7 +1171,7 @@ func queryHandleContextField(typ, key string) bool {
 		return false
 	}
 	switch key {
-	case queryReaderField, queryExemptField, querySharingField, queryUserModeField, queryChildAPIField, queryOpenerField:
+	case queryReaderField, queryExemptField, querySharingField, queryUserModeField, queryNullNamesField, queryChildAPIField, queryOpenerField, queryRecordAccessField, queryOrderAccessField:
 		return true
 	}
 	return false

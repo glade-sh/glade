@@ -106,7 +106,11 @@ func (e *Engine) validateShareInsert(record storage.Record) error {
 				return labeledRestrictedPicklistValueError("RowCause", storage.Field{Label: "Row Cause"}, reason.String)
 			}
 		}
-		return nil
+		if access, _ := record.GetField("OpportunityAccessLevel"); access.String == "" && !e.EarlierRefusalsOnly {
+			// NATIVE apextest/testdata/conformance/implicit_sharing/org.tsv ShMsgTest left istest 50.0, 62.0, 67.0, 68.0
+			return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"OpportunityAccessLevel"}, "missing required field: [OpportunityAccessLevel]")
+		}
+		return e.accountShareLevelError(record)
 	}
 	definition := e.Org.Objects[record.Object].Definition
 	parentName := definition.Metadata["parentObject"]
@@ -125,7 +129,8 @@ func (e *Engine) validateShareInsert(record storage.Record) error {
 	user, hasUser := record.GetField("UserOrGroupId")
 	userID := idFromStorageValue(user)
 	if !hasUser || user.Kind == storage.ValueNull || userID == "" {
-		return managedShareStatusError("REQUIRED_FIELD_MISSING")
+		// NATIVE apextest/testdata/conformance/implicit_sharing/org.tsv ShMoreTest CusA istest 62.0
+		return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"UserOrGroupId"}, "Required fields are missing: [UserOrGroupId]")
 	}
 	if !hasAccess || access.Kind == storage.ValueNull || access.String == "" {
 		return managedShareStatusError("REQUIRED_FIELD_MISSING")
@@ -170,4 +175,42 @@ func (e *Engine) externalRecipientCaseModel(share storage.Record) (string, bool)
 		return model, true
 	}
 	return "Private", !e.Org.Metadata.ExternalSharingModelOff
+}
+
+// accountShareLevelError refuses a share of a public Account with a user that is
+// below the sharing model or adds nothing to it. A share with a group or a role is
+// saved.
+// NATIVE apextest/testdata/conformance/implicit_sharing/org.tsv ShMsgTest, ShPublicTest ShrR istest 50.0, 62.0, 67.0, 68.0
+func (e *Engine) accountShareLevelError(share storage.Record) error {
+	recipient, _ := share.GetField("UserOrGroupId")
+	model := func(object string) string {
+		return strings.ToLower(strings.TrimSpace(e.Org.Objects[object].Definition.SharingModel))
+	}
+	common := map[string]string{"read": "Read", "readwrite": "Edit"}[model("Account")]
+	if common == "" || e.EarlierRefusalsOnly {
+		return nil
+	}
+	_, user, found := storage.LookupRecordByID(e.Org.Objects["User"].Records, idFromStorageValue(recipient))
+	if userType := e.userTypeOf(user); !found || userType != "" && !strings.EqualFold(userType, "Standard") {
+		return nil // An external user has a sharing model of his own.
+	}
+	level := func(object string) string {
+		if access, _ := share.GetField(object + "AccessLevel"); access.String != "" {
+			return access.String
+		}
+		return "None"
+	}
+	gives := false
+	for _, child := range []string{"Opportunity", "Case", "Contact"} {
+		if model(child) != "private" {
+			return nil // No row has another model.
+		}
+		gives = gives || level(child) != "None"
+	}
+	account := level("Account")
+	if account == common && gives || account != common && !(account == "Read" && common == "Edit") {
+		return nil
+	}
+	return dmlErrorf("INVALID_ACCESS_LEVEL", nil, " (ACC_SHARE.ACC_ACCESS_LEVEL, ACC_SHARE.OPP_ACCESS_LEVEL, ACC_SHARE.CASE_ACCESS_LEVEL, ACC_SHARE.CON_ACCESS_LEVEL) (Account, Opportunity, Case Levels, Con Levels (%s, %s, %s, %s) are below organization levels (%s, None, None, None))",
+		account, level("Opportunity"), level("Case"), level("Contact"), common)
 }

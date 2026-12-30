@@ -180,12 +180,17 @@ func savedSObjectTokenDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSy
 		File: typ.File, Range: semaRange(source, start, end), HasNativeTokenRange: found}, true
 }
 
-func (a *Analyzer) savedPrivacyTokenAbsent(typ typesys.TypeSymbol, path string, scope irSemaScope, model *semaTypeMemberView) string {
-	if !typ.IsTest {
-		return ""
-	}
+// savedStandardTokenAbsent returns the field of a token that a saved class of
+// this API version cannot name.
+func (a *Analyzer) savedStandardTokenAbsent(typ typesys.TypeSymbol, path string, scope irSemaScope, model *semaTypeMemberView) string {
 	object, field := semaSObjectFieldTokenPath(path)
-	if !strings.EqualFold(object, "PrivacyRTBFRequest") || !a.savedDeveloperFieldAbsent(typ, object, field, model) {
+	if strings.EqualFold(object, "Account") {
+		// NATIVE account_tier/org.tsv compile.tokenTier deploy 50.0,52.0,53.0,62.0,67.0,68.0
+		visible, captured := sourceFieldVersion(typ, object, field)
+		if scope.anonymous || !captured || visible || a.explicitFeatureFieldDeclared(object, field) {
+			return ""
+		}
+	} else if !typ.IsTest || !strings.EqualFold(object, "PrivacyRTBFRequest") || !a.savedDeveloperFieldAbsent(typ, object, field, model) {
 		return ""
 	}
 	root, _, _ := strings.Cut(path, ".")

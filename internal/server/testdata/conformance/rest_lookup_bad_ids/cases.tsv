@@ -1,0 +1,13 @@
+id	route	file	api
+rest01	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01000000000000"}}}	-
+rest02	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01999999999999"}}}	-
+rest03	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a0100000000fErN"}}}	-
+rest04	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01%000000000000"}}}	-
+rest05	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01?00000000000"}}}	-
+rest06	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01&00000000000"}}}	-
+rest07	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01#00000000000"}}}	-
+rest08	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01/00000000000"}}}	-
+rest09	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01 00000000000"}}}	-
+rest10	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01+00000000000"}}}	-
+rest11	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"abc&def"}}}	-
+rest12	rest	inline:{"request":{"method":"POST","path":"/services/data/v{api}/sobjects/MsgR__c","body":{"Name":"x","Par__c":"a01%2F000000000"}}}	-

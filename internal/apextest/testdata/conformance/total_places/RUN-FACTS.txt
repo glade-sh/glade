@@ -1,0 +1,4 @@
+captured: 2026-12-28, one-day Developer scratch orgs, deleted after the run. The rows are those of the second org.
+apis: 50.0 62.0 67.0 68.0, classes and triggers deployed at each; the permission set DpAccess was assigned.
+A master with SUM, MIN and MAX over Amount__c, for Number (N), Currency (C) and Percent (P) with 0 or 2 decimal places. The texts are what Apex gives for each Decimal: old>new of the amount in the detail's triggers, SUM/MIN/MAX in the master's, then what a query finds.
+The first org gave the same answers but for kind N0 at 50.0, in its very first test run: there the totals had lost their places. Two more orgs were asked at 50.0 at once and again after one and three minutes. One agreed from the start, the other from its second run on.

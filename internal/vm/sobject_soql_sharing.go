@@ -681,30 +681,15 @@ func (vm *VM) currentUserObjectRecordGrant(objectName string, fields ...string) 
 		}
 		defer func() { pass.grants[key] = granted }()
 	}
-	parents := vm.assignedPermissionSetIDs(stringField(user, "Id"))
 	profileID := stringField(user, "ProfileId")
-	parents = append(parents, profileID, vm.profileOwnedPermissionSetID(profileID))
+	sources := append(vm.assignedPermissionSources(stringField(user, "Id")), permissionGrantSource{ID: profileID}, permissionGrantSource{ID: vm.profileOwnedPermissionSetID(profileID)})
 	if canonical, ok := vm.resolveObjectName(objectName); ok {
 		objectName = canonical
 	}
-	if vm.syntheticGrantParents != nil && !vm.syntheticGrantParents.mayMatch(objectName, parents...) {
-		return false
-	}
-	for _, row := range vm.Org.Objects["ObjectPermissions"].Records {
-		parent, _ := row.GetField("ParentId")
-		object, _ := row.GetField("SObjectType")
-		if !storageStringValueEquals(object, objectName) {
-			continue
-		}
-		view := storage.ObjectPermissionViewOf(vm.Org, row)
-		for _, id := range parents {
-			if id == "" || !storageIDValueEquals(parent, id) {
-				continue
-			}
-			for _, field := range fields {
-				if value, counts := vm.objectPermissionFlag(row, view, objectName, field); counts && value.Kind == storage.ValueBoolean && value.Boolean {
-					return true
-				}
+	for _, source := range sources {
+		for _, field := range fields {
+			if vm.sourceObjectPermissionField(source, objectName, field) {
+				return true
 			}
 		}
 	}
@@ -716,14 +701,11 @@ func (vm *VM) currentUserObjectRecordGrant(objectName string, fields ...string) 
 func (vm *VM) crewResourceRecordGrants() (read, edit bool) {
 	user := vm.fieldPermissionPrincipal()
 	profileID := stringField(user, "ProfileId")
-	sources := vm.resolvePermissionSources(stringField(user, "Id"), true, true)
+	sources := vm.assignedPermissionSources(stringField(user, "Id"))
 	sources = append(sources, permissionGrantSource{ID: profileID}, permissionGrantSource{ID: vm.profileOwnedPermissionSetID(profileID)})
 	for _, source := range sources {
-		if _, set, found := storage.LookupRecordByID(vm.Org.Objects["PermissionSet"].Records, storage.ID(source.ID)); found && set.System.IsDeleted {
-			continue
-		}
-		read = read || vm.sourceObjectPermissionField(source, "ServiceResource", "PermissionsRead", true)
-		edit = edit || vm.sourceObjectPermissionField(source, "ServiceResource", "PermissionsEdit", true)
+		read = read || vm.sourceObjectPermissionField(source, "ServiceResource", "PermissionsRead")
+		edit = edit || vm.sourceObjectPermissionField(source, "ServiceResource", "PermissionsEdit")
 		if read && edit {
 			break
 		}
@@ -827,6 +809,10 @@ func (vm *VM) recordWritePolicy(objectName string, record storage.Record, userID
 		if vm.currentUserHasDirectCaseManualShare(objectName, record.ID, userID, true) {
 			return true
 		}
+	}
+	// Code saved before API 50 keeps the records that it could delete.
+	if (operation == "delete" || operation == "transfer") && vm.newRefusals() && vm.inheritsPrivateStandard(objectName, record, userID) {
+		return true
 	}
 	// Read-only sharing and read shares do not grant write authority.
 	return record.System.OwnerID == "" || storage.IDsEqual(record.System.OwnerID, storage.ID(userID))

@@ -445,12 +445,13 @@ func (vm *VM) accountExternalPreflightEligible(records []storage.Record, index i
 	if !ok || !known || !definition.ExternalID || !definition.Unique || definition.Type != storage.FieldString || (value.Kind == storage.ValueString && strings.TrimSpace(value.String) == "") {
 		return false
 	}
+	key := dml.NewUpsertKey(field, definition, value)
 	for j, other := range records {
 		if j == index || !strings.EqualFold(other.Object, "Account") {
 			continue
 		}
 		otherField, otherValue, present := upsertMatchField(object.Definition, vm.Org.Namespace, other, selector)
-		if present && strings.EqualFold(otherField, field) && storageValuesEqualForVM(definition, value, otherValue) {
+		if present && key.Same(dml.NewUpsertKey(otherField, definition, otherValue)) {
 			return false
 		}
 	}
@@ -470,18 +471,11 @@ func (vm *VM) accountExternalUpsertExisting(record storage.Record, externalIDFie
 	if !ok {
 		return storage.Record{}, false, false
 	}
-	var found storage.Record
-	count := 0
-	for _, stored := range object.Records {
-		if stored.System.IsDeleted {
-			continue
-		}
-		if v, present := stored.GetField(field); present && storageValuesEqualForVM(object.Definition.Fields[field], v, value) {
-			found = stored
-			count++
-		}
+	matches := dml.NewUpsertKey(field, object.Definition.Fields[field], value).Matches(object, 2)
+	if len(matches) == 0 {
+		return storage.Record{}, false, true
 	}
-	return found, count == 1, count < 2
+	return object.Records[matches[0]], len(matches) == 1, len(matches) < 2
 }
 
 func (vm *VM) accountPersonAccountsEnabled() bool {

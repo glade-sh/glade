@@ -3276,7 +3276,7 @@ func semaShortTypeKeyFromNormalizedKey(key string) string {
 // expression's syntax, not to where the expression happens to appear.
 func semaResolveConstructedExpressionType(model *semaTypeMemberView, owner, expr string, scope map[string]string) string {
 	resolved := resolveNestedTypeReference(model, owner, inferSemaArgTypeWithModel(expr, scope, model))
-	match := semaNewExpr(strings.TrimSpace(expr))
+	match := semaConstruction(strings.TrimSpace(expr))
 	if len(match) != 2 {
 		return resolved
 	}
@@ -3349,7 +3349,7 @@ func inferSemaArgTypeWithModelUncached(arg string, scope map[string]string, mode
 	if left, right, ok := splitSemaBinary(arg, "??"); ok {
 		return semaCommonType(inferSemaArgTypeWithModel(left, scope, model), inferSemaArgTypeWithModel(right, scope, model), model)
 	}
-	if match := semaNewExpr(arg); len(match) == 2 {
+	if match := semaConstruction(arg); len(match) == 2 {
 		if currentType := scope[semaCurrentTypeScopeKey]; currentType != "" {
 			return resolveNestedTypeReference(model, currentType, match[1])
 		}

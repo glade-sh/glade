@@ -1,0 +1,6 @@
+capture: flow-fault-path-writes (LIST 34)
+apis: 50.0 62.0 67.0 68.0 for classes and triggers, read back (class_api); flows at 62.0. Order 62, 50, 67, 68, then the same again (state first, repeat).
+route: istest, class FzTest, permission set FzAccess for the administrator. Made by ../tools/faultwrites.py.
+orgs: the two one-day Enterprise scratch orgs of campaign Dev Hubs that ../implicit-sharing used for its committed records (run3 = org A, run4 = org B); own objects and names; deleted at the end. Account, Contact, Case and Opportunity are private there. 2026-12-28.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+Here org.tsv holds the first run of org A; the repeat and org B gave the same answers. The test gives classes and triggers the version of the row.

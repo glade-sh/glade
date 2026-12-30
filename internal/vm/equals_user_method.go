@@ -9,13 +9,10 @@ import (
 // Comparisons use the signature of Object.equals. A narrower overload
 // participates only in an explicit call through a type that declares it.
 // NATIVE internal/apextest/testdata/conformance/equals_own_type_only/org.tsv:42-49
+// NATIVE internal/apextest/testdata/conformance/typed_equals_versions/org.tsv istest 49.0, 50.0, 62.0, 68.0
 func (vm *VM) equalityMethod(receiver, other Value) (Method, bool, bool) {
 	typ := runtimeObjectType(receiver)
 	selected, found, ambiguous := vm.resolveInstanceMethodForArgs(typ, "equals", []Value{other})
-	// Before 50.0 the typed overload counts, as in 0.5.4.
-	if !vm.newRefusals() {
-		return selected, found, ambiguous
-	}
 	if !ambiguous && (!found || len(selected.Params) == 1 && strings.EqualFold(canonicalRuntimePlatformType(selected.Params[0].Type), "Object")) {
 		return selected, found, false
 	}

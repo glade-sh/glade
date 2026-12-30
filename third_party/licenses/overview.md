@@ -53,12 +53,12 @@ documented as a public-domain text logo. [Artwork record](https://commons.wikime
 
 ## Review findings
 
-- No copyleft code was identified in the four CLI targets or shipped JS.
+- No copyleft code was identified in the CLI targets or shipped JS.
   MPL-2.0 lightningcss is a playground build tool and MPL-2.0 golang-lru is
   in the Go module graph outside these release targets.
-- go-localereader v0.0.1 has no license file or source license header in
-  the pinned module. No package from that module was found in the four input
-  package graphs. Resolve the license before any release target links it.
+- go-localereader v0.0.1 has no license file or source license header. The
+  Windows binary would link it, so `third_party/localereader`, which is
+  Glade's own code, replaces it.
 - SLDS 1 CSS declares BSD-3-Clause. The license for Salesforce's upstream Sass
   sources accompanies the bundled styles. Icons and images carry separate
   CC-BY-ND-4.0 attribution and redistribution terms. All copied icon and image

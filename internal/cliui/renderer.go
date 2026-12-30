@@ -87,5 +87,5 @@ func IsTerminalWriter(w io.Writer) bool {
 	if err != nil {
 		return false
 	}
-	return info.Mode()&os.ModeCharDevice != 0
+	return info.Mode()&os.ModeCharDevice != 0 && ansiReady(file)
 }

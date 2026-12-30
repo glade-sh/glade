@@ -2,10 +2,8 @@ package vm
 
 import (
 	"encoding/json"
-	"maps"
 	"os"
 	"reflect"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -481,57 +479,6 @@ func (vm *VM) publishCollection(v *Value) bool {
 	return true
 }
 
-// contentCopy shares no part with c. The index of a primitive set is left out.
-func (c *Coll) contentCopy() Coll {
-	saved := *c
-	saved.List, saved.Set, saved.MapOrder = slices.Clone(c.List), slices.Clone(c.Set), slices.Clone(c.MapOrder)
-	saved.Map, saved.MapKeys = maps.Clone(c.Map), maps.Clone(c.MapKeys)
-	saved.setInsertionHashes, saved.primitiveSetState = slices.Clone(c.setInsertionHashes), nil
-	if state := c.mapKeySetHashes; state != nil {
-		copied := *state
-		copied.hashes, copied.heapKeys = slices.Clone(state.hashes), maps.Clone(state.heapKeys)
-		saved.mapKeySetHashes = &copied
-	}
-	return saved
-}
-
-// putContentBack takes back every change of the content since saved was made
-// with contentCopy, for all holders. saved stays usable.
-//
-// What tells of the content goes back with it: the hashes of the members, the
-// keys the heap has counted, and whether entries are filed under a digest. The
-// index of a primitive set is built again when it is next used. What tells of
-// the holders stays as it is now, because they stay: the owner, the cached mark
-// and the copies apart. A copy that is gone since then costs one search.
-//
-// A cache can share its content with other VMs. Apex writes an element or entry
-// of it in place all the same, and only then is there something to put back.
-func (c *Coll) putContentBack(saved Coll) {
-	if c = c.root(); c.cached && c.sameContent(&saved) {
-		return
-	}
-	saved = saved.contentCopy()
-	c.List, c.Set, c.Map, c.MapKeys, c.MapOrder = saved.List, saved.Set, saved.Map, saved.MapKeys, saved.MapOrder
-	c.setInsertionHashes, c.primitiveSetState, c.mapKeySetHashes, c.digested = saved.setInsertionHashes, nil, saved.mapKeySetHashes, saved.digested
-}
-
-// mergeBack gives the holders of c, the content of a change that is taken back,
-// the object they had before it. In Apex that is one object all the time.
-func (c *Coll) mergeBack(old *Coll) {
-	if c, old = c.root(), old.root(); c == old {
-		return
-	}
-	c.uncount() // It is no copy apart from the old object any more.
-	old.apart += c.apart
-	*c = Coll{fwd: old}
-}
-
-func (c *Coll) sameContent(other *Coll) bool {
-	same := valueSameHeaderAndBacking
-	return slices.EqualFunc(c.List, other.List, same) && slices.EqualFunc(c.Set, other.Set, same) &&
-		maps.EqualFunc(c.Map, other.Map, same) && maps.EqualFunc(c.MapKeys, other.MapKeys, same) && slices.Equal(c.MapOrder, other.MapOrder)
-}
-
 // publishConverted hands the content that a conversion made of before to the
 // other holders. A copy that nobody had published before stays apart: a
 // conversion is no change by Apex.
@@ -645,7 +592,7 @@ var cacheFields, liveFields = namesOfFields(`
 	slackSessions slackActiveSession platformCache cacheScanLocators platformEventSubscriberRoute legacySetTraversal
 	frozenClassLookup classOverlay lastAmbiguous mapKeySetBackings localeCase
 	heapStaticRoots heapStaticContainers heapSeen heapAccount heapPending heapCheck heapLoops heapMapLiteral heapQueueableRoots hb anonymousHeap
-	flowAttempt limits outerTriggerLimits innerTriggerLimits callSite siteChoices boundFrames boundTop boundLearn boundMade
+	flowAttempt refusedFutures jobLog limits outerTriggerLimits innerTriggerLimits callSite siteChoices boundFrames boundTop boundLearn boundMade
 	describeLists escapedCollectionLatest nestedReceiverCache flatAliasIndex rowAliases mapPutParentContainment staticAliasDirectChildren`)
 
 func namesOfFields(text string) map[string]bool {

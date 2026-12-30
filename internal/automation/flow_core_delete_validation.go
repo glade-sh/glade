@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 )
 
@@ -64,8 +63,7 @@ func flowCoreValidateProjectDeleteFilters(p project.Project, idx *Index) error {
 					continue
 				}
 				invalid = true
-				idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: flow.File,
-					Message: fmt.Sprintf("record delete %q filter references unknown scalar resource %q", firstNonBlank(del.Name, del.Label), reference)})
+				idx.Diagnostics = append(idx.Diagnostics, flowRefused(flow.File, firstNonBlank(del.Name, del.Label), fmt.Sprintf("record delete %q filter references unknown scalar resource %q", firstNonBlank(del.Name, del.Label), reference)))
 			}
 		}
 		if invalid {

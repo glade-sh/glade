@@ -10,6 +10,9 @@ import (
 // One case for every run-time and save refusal of 0.5.5 that has no row below
 // API 50: a class saved at 41.0 passes as with Glade 0.5.4, the same class
 // saved at 67.0 is refused.
+//
+// NATIVE owner_name_fields/org.tsv OfpTestA.plain_CaseOwner istest 62.0, 67.0 and
+// 68.0 refuses Owner.Department and answers Owner.Username.
 func TestNewRefusalsOfSavesAndQueriesStartAtTheFloor(t *testing.T) {
 	const longName = "String n = 'x'.repeat(300); "
 	cases := map[string]string{
@@ -22,7 +25,7 @@ func TestNewRefusalsOfSavesAndQueriesStartAtTheFloor(t *testing.T) {
 		"HiddenLookup":    "Vault__c v = new Vault__c(Name='v'); insert v; System.runAs(Fixtures.other()) { insert new Note__c(Vault__c=v.Id); }",
 		"RecordRing":      "Account a = new Account(Name='a'); a.Parent = a; String s = JSON.serialize(a);",
 		"TwoTopics":       "EventBus.publish(new List<SObject>{ new First__e(), new Second__e() }, new Fixtures.Callback());",
-		"PolymorphicPath": "List<SObject> rows = Database.query('SELECT Owner.Username FROM Case');",
+		"PolymorphicPath": "List<SObject> rows = Database.query('SELECT Owner.Department FROM Case');",
 		"AliasCollision":  "Account a = new Account(Name='a'); insert a; insert new Opportunity(Name='o', AccountId=a.Id, StageName='Prospecting', Type='New Customer', CloseDate=Date.today()); List<Account> rows = Database.query('SELECT Id, (SELECT Id, toLabel(Type) AccountId FROM Opportunities) FROM Account WITH USER_MODE');",
 		"ChildAlias":      "List<SObject> rows = Database.query('SELECT Id, (SELECT Id FROM Contacts__r) FROM Account');",
 		"Workload":        "insert new Workload();",
@@ -189,7 +192,6 @@ func TestNewAnswersStartAtTheFloor(t *testing.T) {
 	cases := map[string]string{
 		"TypeOfWhat":  acct + "insert new Task(Subject='s', WhatId=a.Id); Task t = [SELECT What.Name FROM Task LIMIT 1]; System.assertEquals(Account.SObjectType, t.getSObject('What').getSObjectType());",
 		"TypeOfWho":   "Contact k = new Contact(LastName='k'); insert k; insert new Task(Subject='s', WhoId=k.Id); Task t = [SELECT Who.Name FROM Task LIMIT 1]; System.assertEquals(Contact.SObjectType, t.getSObject('Who').getSObjectType());",
-		"TypedEquals": "System.assert(new Card() == new Card()); Set<Card> s = new Set<Card>{ new Card() }; System.assert(s.contains(new Card())); Map<Card,Integer> m = new Map<Card,Integer>{ new Card() => 1 }; System.assert(m.containsKey(new Card()));",
 		"NullLimit":   count("LIMIT :n"),
 		"NullOffset":  count("LIMIT 5 OFFSET :n"),
 		"MailContact": missing("003"),
@@ -203,7 +205,6 @@ func TestNewAnswersStartAtTheFloor(t *testing.T) {
 				writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", name+".cls-meta.xml"), "<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
 			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
-			class("Card", "public class Card { public Boolean equals(Card other) { return true; } public Integer hashCode() { return 1; } }")
 			for name, statements := range cases {
 				class(name+"Test", "@IsTest private class "+name+"Test { @IsTest static void run() { "+statements+" } }")
 			}

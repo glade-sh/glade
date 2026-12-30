@@ -88,7 +88,8 @@ func TestFlowUpdateOfTheRecordHonorsItsFilter(t *testing.T) {
 		"emptyEqual":    {logic("and", filter("Blank__c", "EqualTo", ref("nothing"))), true},
 		"emptyUnequal":  {logic("and", filter("Txt__c", "NotEqualTo", ref("nothing"))), true},
 		"blankUnequal":  {logic("and", filter("Blank__c", "NotEqualTo", text("x"))), true},
-		// Fields that are not stored, and literals of another form.
+		// Fields that are not stored, and literals of another form. NATIVE
+		// flow_filter_record_conditions/org.tsv created, dayAt and owner, istest 62.0.
 		"formula":        {logic("and", filter("Big__c", "EqualTo", yes)), true},
 		"formulaNot":     {logic("and", filter("Big__c", "EqualTo", no)), false},
 		"long":           {logic("and", filter("Long__c", "NotEqualTo", number("9007199254740993"))), true},
@@ -115,12 +116,12 @@ func TestFlowUpdateOfTheRecordHonorsItsFilter(t *testing.T) {
 		"uncheckedNot":   {logic("and", filter("Flag__c", "IsNull", yes)), false},
 		"created":        {logic("and", filter("CreatedDate", "GreaterThan", at("2020-01-01T00:00:00.000Z"))), true},
 		"createdNot":     {logic("and", filter("CreatedDate", "LessThan", at("2020-01-01T00:00:00.000Z"))), false},
-		"dayAt":          {logic("and", filter("Day__c", "EqualTo", at("2026-03-05T23:30:00.000Z"))), true},
-		"dayAtNot":       {logic("and", filter("Day__c", "NotEqualTo", at("2026-03-05T23:30:00.000Z"))), false},
+		"dayAt":          {logic("and", filter("Day__c", "EqualTo", at("2026-03-05T23:30:00.000Z"))), false}, // A date is 00:00 GMT of its day.
+		"dayAtNot":       {logic("and", filter("Day__c", "NotEqualTo", at("2026-03-05T23:30:00.000Z"))), true},
 		"timeOnDay":      {logic("and", filter("At__c", "EqualTo", day("2026-03-05"))), true},
 		"timeOnDayNot":   {logic("and", filter("At__c", "GreaterThan", day("2026-03-05"))), false},
-		"owner":          {logic("and", filter("OwnerId", "EqualTo", text(user))), true},
-		"ownerNot":       {logic("and", filter("OwnerId", "NotEqualTo", text(user))), false},
+		"owner":          {logic("and", filter("OwnerId", "EqualTo", text(user))), false}, // 15 characters never equal the 18 of the field.
+		"ownerNot":       {logic("and", filter("OwnerId", "NotEqualTo", text(user))), true},
 	} {
 		elements[name] = e
 	}
@@ -185,21 +186,11 @@ func TestFlowUpdateOfTheRecordHonorsItsFilter(t *testing.T) {
 				variable("four", "Number", "<scale>0</scale><value>"+number("4.0")+"</value>")+variable("yes", "Boolean", "<value>"+yes+"</value>")+variable("no", "Boolean", "<value>"+no+"</value>")+variable("unset", "Boolean", "")+variable("Name", "String", "<value>"+text("value")+"</value>")+variable("now", "String", "")+variable("calc", "Number", "<scale>2</scale>")+variable("owner", "String", "")+variable("unsetNumber", "Number", "<scale>0</scale>")+`</Flow>`)
 			fmt.Fprintf(&methods, "    @IsTest static void %s() { go('%s'); }\n", flow, flow)
 			want[flow] = "OBS null next"
-			if e.holds && flow != "beforeCreate_created" && flow != "beforeBoth_created" { // It has no date yet.
-				want[flow] = "OBS hit next"
+			holds := e.holds
+			if flow == "beforeCreate_created" || flow == "beforeBoth_created" || flow == "beforeCreate_createdNot" || flow == "beforeBoth_createdNot" {
+				holds = !holds // It has no date yet: an empty date is less than every other.
 			}
-			// No row on the list proves these conditions: less than a number, Is Null with
-			// a variable, a date against a date and time, the dates and the owner of the
-			// record, a calculated field. Each counts as met, as in 0.5.4, which always
-			// wrote the record.
-			switch name {
-			case "lessNot", "atMostNot", "belowFieldNot", "decimalNot", "nullVarNot", "filledVarNot", "unsetVarNot", "unsetBlankNot",
-				"formulaNot", "formulaNumNot", "checkedNot", "created", "createdNot", "dayAtNot", "timeOnDayNot", "ownerNot":
-				want[flow] = "OBS hit next"
-			// The origin of these values is not certain: a field of $Record whose name a
-			// variable of the flow has, a field that an Assignment of the flow fills, and
-			// a variable that an Assignment fills from a formula field.
-			case "named", "namedNot", "nowNot", "assignedNot":
+			if holds {
 				want[flow] = "OBS hit next"
 			}
 		}

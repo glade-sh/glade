@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><fields><fullName>Num__c</fullName><label>Num</label><externalId>true</externalId><precision>10</precision><scale>2</scale><type>Number</type></fields><fields><fullName>Mail__c</fullName><label>Mail</label><externalId>true</externalId><type>Email</type></fields><label>SkType</label><nameField><label>Name</label><type>Text</type></nameField><pluralLabel>SkTypes</pluralLabel><sharingModel>ReadWrite</sharingModel></CustomObject>

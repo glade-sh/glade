@@ -29,7 +29,7 @@ export function flattenTestCases(run: GladeTestRun): FlatTestCaseResult[] {
         durationMs: testCase.durationMs || 0,
         message: testCase.problem?.type === "Selector"
           ? [testCase.problem.type, testCase.problem.message, testCase.problem.detail].filter(Boolean).join(": ")
-          : testCase.problem?.message,
+          : [testCase.problem?.message, testCase.problem?.hint].filter(Boolean).join("\n") || undefined,
         file: frame?.file,
         line: frame?.line,
         column: frame?.column,

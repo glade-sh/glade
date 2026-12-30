@@ -1,9 +1,13 @@
 package dbmanager
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
@@ -20,7 +24,25 @@ type Manager struct {
 	access ReadAccess
 	schema func(string, storage.ObjectState) storage.ObjectDefinition
 	Org    *storage.OrgState
-	engine *dml.RequestEngine
+	engine Engine
+	// Zone is the time zone of the user, in which the page shows and takes a
+	// datetime. Without one it is UTC.
+	Zone *time.Location
+}
+
+func (m Manager) zone() *time.Location {
+	if m.Zone == nil {
+		return time.UTC
+	}
+	return m.Zone
+}
+
+// Engine saves the records of the editor.
+type Engine interface {
+	Insert([]storage.Record) []dml.Result
+	Update([]storage.Record) []dml.Result
+	Delete([]storage.Record) []dml.Result
+	Undelete([]storage.Record) []dml.Result
 }
 
 func (m Manager) WithReadAccess(access ReadAccess, schema func(string, storage.ObjectState) storage.ObjectDefinition) Manager {
@@ -28,11 +50,12 @@ func (m Manager) WithReadAccess(access ReadAccess, schema func(string, storage.O
 	return m
 }
 
-func NewWithEngine(engine *dml.RequestEngine) Manager {
-	return Manager{Org: engine.Org, engine: engine}
+// NewWithEngine saves through an engine that works on org.
+func NewWithEngine(org *storage.OrgState, engine Engine) Manager {
+	return Manager{Org: org, engine: engine}
 }
 
-func (m Manager) mutationEngine() *dml.RequestEngine {
+func (m Manager) mutationEngine() Engine {
 	if m.engine != nil {
 		return m.engine
 	}
@@ -123,6 +146,25 @@ type RecordRow struct {
 	Title   string         `json:"title"`
 	Deleted bool           `json:"deleted,omitempty"`
 	Fields  map[string]any `json:"fields"`
+	// Version changes with the values above. RecordDetail sets it, so that a
+	// form can say which state of the record it shows.
+	Version string `json:"version,omitempty"`
+}
+
+func recordVersion(row RecordRow) (string, error) {
+	fields := make(map[string]any, len(row.Fields))
+	for name, value := range row.Fields {
+		// An empty field is stored as null or not at all.
+		if value != nil {
+			fields[name] = value
+		}
+	}
+	data, err := json.Marshal([]any{row.ID, row.Deleted, fields})
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:16]), nil
 }
 
 func (m Manager) ListObjects(opts ListObjectsOptions) ObjectList {
@@ -239,7 +281,10 @@ func (m Manager) RecordDetail(objectName, id string) (RecordRow, error) {
 	}
 	record.ID = storedID
 	record.Object = resolved
-	return m.recordRow(resolved, object.Definition, record), nil
+	row := m.recordRow(resolved, object.Definition, record)
+	var err error
+	row.Version, err = recordVersion(row)
+	return row, err
 }
 
 func (m Manager) object(objectName string) (string, storage.ObjectState, bool) {

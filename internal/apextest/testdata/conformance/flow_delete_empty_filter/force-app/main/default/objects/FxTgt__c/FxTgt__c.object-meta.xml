@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><fields><fullName>T__c</fullName><label>T</label><length>80</length><type>Text</type></fields><fields><fullName>B__c</fullName><defaultValue>false</defaultValue><label>B</label><type>Checkbox</type></fields><label>FxTgt</label><nameField><label>Name</label><type>Text</type></nameField><pluralLabel>FxTgts</pluralLabel><sharingModel>ReadWrite</sharingModel></CustomObject>

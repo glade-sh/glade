@@ -2,6 +2,7 @@ package soql
 
 import (
 	"errors"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -42,6 +43,13 @@ func userRecordAccessSegment(field string) int {
 		}
 	}
 	return -1
+}
+
+// SelectsUserRecordAccess reports whether q or a child query selects a field of
+// the UserRecordAccess pseudo-parent.
+func (q Query) SelectsUserRecordAccess() bool {
+	return slices.ContainsFunc(q.Fields, func(field string) bool { return userRecordAccessSegment(field) >= 0 }) ||
+		slices.ContainsFunc(q.ChildQueries, func(child ChildQuery) bool { return child.Query.SelectsUserRecordAccess() })
 }
 
 // SavedUserRecordAccessIDError returns the explicit Id diagnostic for a saved

@@ -3,5 +3,4 @@ noRole	62.0,67.0	JgTShares:cc,ccp,inside,pc	!System.QueryException:List has no r
 noRoleAndSubordinates	62.0,67.0	JgTShares:cc,ccp,inside,pc	!System.QueryException:List has no rows for assignment to SObject
 noRoleAndSubordinatesInternal	62.0,67.0	JgTShares:cc,ccp,inside,pc	!System.QueryException:List has no rows for assignment to SObject
 see	62.0,67.0	JgTAccounts:pc	caseGroup.null caseLow.null caseQueue+null conLow.null none.null oppLow.null own.null shGroup.null shRole.null team+null teamEdit+null teamLow.null
-see	62.0,67.0	JgTAccounts:uMid,uTop	caseLow+R caseQueue+R conLow+R oppLow+R own+E team+R teamEdit+E teamLow+R
 share	62.0,67.0	JgTAccounts:cc,ccp,pc,plain,tgt,tgtLow,uMid,uOther,uOtherTop,uTop	!System.QueryException:List has no rows for assignment to SObject

@@ -1,0 +1,11 @@
+capture: save-ends, part P2 (upsert by an external key), and save-ends/keys
+date: 2026-12-28
+apis: 30.0 49.0 50.0 62.0 (class and trigger version), REST v49.0 v50.0 v62.0
+routes: istest (org.tsv); path, collection, bulk1 and bulk2 (rest-org.tsv)
+orgs: two scratch orgs of two Dev Hubs, each run twice, same answers; deleted after the run
+project: force-app, one object with three text keys: KeyI unique and without letter case, KeyS unique and with letter case, KeyN not unique
+answers: one row for each method and version
+left out of SkMoreTest and org.tsv, because the capture hides Ids and addresses in the text:
+  SkMoreTest.storedTwice_KeyN and storedTwiceUpper_KeyN: DUPLICATE_EXTERNAL_ID, "KeyN: more than one record found for external id field: [two Ids]", nothing is saved
+  SkMoreTest.type_mail and type_mailSame: two rows with one address are both refused, DUPLICATE_VALUE "Duplicate external id specified: <address>"
+  SkMoreTest.type_mailStored: the address with a space at its end and in upper case updates the stored record

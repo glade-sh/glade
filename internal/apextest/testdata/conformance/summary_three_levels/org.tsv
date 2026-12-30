@@ -1,0 +1,49 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+FmLevelTest.amount_flow	50.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} DetBU[5>10.0] DetAU[5>10.0]{1/1} MidBU[1>10.0] MidAU[1>10.0]{10/1} TopBU[1>10.0] TopAU[1>10.0]{10/10} result=done stored=10/10	50.0	50.0
+FmLevelTest.amount_plain	50.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} MidBU[1>5] MidAU[1>5]{5/1} TopBU[1>5] TopAU[1>5]{5/5} result=done stored=5/5	50.0	50.0
+FmLevelTest.amount_up	50.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} DetBU[1>10] DetAU[1>10]{1/1} MidBU[1>10] MidAU[1>10]{10/1} TopBU[1>10] TopAU[1>10]{10/10} result=done stored=10/10	50.0	50.0
+FmLevelTest.insert_flow	50.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} DetBU[1>10.0] DetAU[1>10.0]{0/0} MidBU[0>10.0] MidAU[0>10.0]{10/0} TopBU[0>10.0] TopAU[0>10.0]{10/10} result=done stored=10/10	50.0	50.0
+FmLevelTest.insert_plain	50.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} MidBU[0>1] MidAU[0>1]{1/0} TopBU[0>1] TopAU[0>1]{1/1} result=done stored=1/1	50.0	50.0
+FmLevelTest.insert_up	50.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} DetBU[1>10] DetAU[1>10]{0/0} MidBU[0>10] MidAU[0>10]{10/0} TopBU[0>10] TopAU[0>10]{10/10} result=done stored=10/10	50.0	50.0
+FmLevelTest.rename_flow	50.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} DetBU[1>10.0] DetAU[1>10.0]{1/1} MidBU[1>10.0] MidAU[1>10.0]{10/1} TopBU[1>10.0] TopAU[1>10.0]{10/10} result=done stored=10/10	50.0	50.0
+FmLevelTest.rename_plain	50.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} result=done stored=1/1	50.0	50.0
+FmLevelTest.rename_up	50.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} DetBU[1>10] DetAU[1>10]{1/1} MidBU[1>10] MidAU[1>10]{10/1} TopBU[1>10] TopAU[1>10]{10/10} result=done stored=10/10	50.0	50.0
+FmLevelTest.two_flow	50.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} DetBU[1>10.0] DetAU[1>10.0]{0/0} MidBU[0>12.0] MidAU[0>12.0]{12/0} TopBU[0>12.0] TopAU[0>12.0]{12/12} result=done stored=12/12	50.0	50.0
+FmLevelTest.two_plain	50.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} MidBU[0>3] MidAU[0>3]{3/0} TopBU[0>3] TopAU[0>3]{3/3} result=done stored=3/3	50.0	50.0
+FmLevelTest.two_up	50.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} DetBU[1>10] DetAU[1>10]{0/0} MidBU[0>12] MidAU[0>12]{12/0} TopBU[0>12] TopAU[0>12]{12/12} result=done stored=12/12	50.0	50.0
+FmLevelTest.amount_flow	62.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} DetBU[5>10.0] DetAU[5>10.0]{1/1} MidBU[1>10.0] MidAU[1>10.0]{10/1} TopBU[1>10.0] TopAU[1>10.0]{10/10} result=done stored=10/10	62.0	62.0
+FmLevelTest.amount_plain	62.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} MidBU[1>5] MidAU[1>5]{5/1} TopBU[1>5] TopAU[1>5]{5/5} result=done stored=5/5	62.0	62.0
+FmLevelTest.amount_up	62.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} DetBU[1>10] DetAU[1>10]{1/1} MidBU[1>10] MidAU[1>10]{10/1} TopBU[1>10] TopAU[1>10]{10/10} result=done stored=10/10	62.0	62.0
+FmLevelTest.insert_flow	62.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} DetBU[1>10.0] DetAU[1>10.0]{0/0} MidBU[0>10.0] MidAU[0>10.0]{10/0} TopBU[0>10.0] TopAU[0>10.0]{10/10} result=done stored=10/10	62.0	62.0
+FmLevelTest.insert_plain	62.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} MidBU[0>1] MidAU[0>1]{1/0} TopBU[0>1] TopAU[0>1]{1/1} result=done stored=1/1	62.0	62.0
+FmLevelTest.insert_up	62.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} DetBU[1>10] DetAU[1>10]{0/0} MidBU[0>10] MidAU[0>10]{10/0} TopBU[0>10] TopAU[0>10]{10/10} result=done stored=10/10	62.0	62.0
+FmLevelTest.rename_flow	62.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} DetBU[1>10.0] DetAU[1>10.0]{1/1} MidBU[1>10.0] MidAU[1>10.0]{10/1} TopBU[1>10.0] TopAU[1>10.0]{10/10} result=done stored=10/10	62.0	62.0
+FmLevelTest.rename_plain	62.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} result=done stored=1/1	62.0	62.0
+FmLevelTest.rename_up	62.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} DetBU[1>10] DetAU[1>10]{1/1} MidBU[1>10] MidAU[1>10]{10/1} TopBU[1>10] TopAU[1>10]{10/10} result=done stored=10/10	62.0	62.0
+FmLevelTest.two_flow	62.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} DetBU[1>10.0] DetAU[1>10.0]{0/0} MidBU[0>12.0] MidAU[0>12.0]{12/0} TopBU[0>12.0] TopAU[0>12.0]{12/12} result=done stored=12/12	62.0	62.0
+FmLevelTest.two_plain	62.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} MidBU[0>3] MidAU[0>3]{3/0} TopBU[0>3] TopAU[0>3]{3/3} result=done stored=3/3	62.0	62.0
+FmLevelTest.two_up	62.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} DetBU[1>10] DetAU[1>10]{0/0} MidBU[0>12] MidAU[0>12]{12/0} TopBU[0>12] TopAU[0>12]{12/12} result=done stored=12/12	62.0	62.0
+FmLevelTest.amount_flow	67.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} DetBU[5>10.0] DetAU[5>10.0]{1/1} MidBU[1>10.0] MidAU[1>10.0]{10/1} TopBU[1>10.0] TopAU[1>10.0]{10/10} result=done stored=10/10	67.0	67.0
+FmLevelTest.amount_plain	67.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} MidBU[1>5] MidAU[1>5]{5/1} TopBU[1>5] TopAU[1>5]{5/5} result=done stored=5/5	67.0	67.0
+FmLevelTest.amount_up	67.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} DetBU[1>10] DetAU[1>10]{1/1} MidBU[1>10] MidAU[1>10]{10/1} TopBU[1>10] TopAU[1>10]{10/10} result=done stored=10/10	67.0	67.0
+FmLevelTest.insert_flow	67.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} DetBU[1>10.0] DetAU[1>10.0]{0/0} MidBU[0>10.0] MidAU[0>10.0]{10/0} TopBU[0>10.0] TopAU[0>10.0]{10/10} result=done stored=10/10	67.0	67.0
+FmLevelTest.insert_plain	67.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} MidBU[0>1] MidAU[0>1]{1/0} TopBU[0>1] TopAU[0>1]{1/1} result=done stored=1/1	67.0	67.0
+FmLevelTest.insert_up	67.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} DetBU[1>10] DetAU[1>10]{0/0} MidBU[0>10] MidAU[0>10]{10/0} TopBU[0>10] TopAU[0>10]{10/10} result=done stored=10/10	67.0	67.0
+FmLevelTest.rename_flow	67.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} DetBU[1>10.0] DetAU[1>10.0]{1/1} MidBU[1>10.0] MidAU[1>10.0]{10/1} TopBU[1>10.0] TopAU[1>10.0]{10/10} result=done stored=10/10	67.0	67.0
+FmLevelTest.rename_plain	67.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} result=done stored=1/1	67.0	67.0
+FmLevelTest.rename_up	67.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} DetBU[1>10] DetAU[1>10]{1/1} MidBU[1>10] MidAU[1>10]{10/1} TopBU[1>10] TopAU[1>10]{10/10} result=done stored=10/10	67.0	67.0
+FmLevelTest.two_flow	67.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} DetBU[1>10.0] DetAU[1>10.0]{0/0} MidBU[0>12.0] MidAU[0>12.0]{12/0} TopBU[0>12.0] TopAU[0>12.0]{12/12} result=done stored=12/12	67.0	67.0
+FmLevelTest.two_plain	67.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} MidBU[0>3] MidAU[0>3]{3/0} TopBU[0>3] TopAU[0>3]{3/3} result=done stored=3/3	67.0	67.0
+FmLevelTest.two_up	67.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} DetBU[1>10] DetAU[1>10]{0/0} MidBU[0>12] MidAU[0>12]{12/0} TopBU[0>12] TopAU[0>12]{12/12} result=done stored=12/12	67.0	67.0
+FmLevelTest.amount_flow	68.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} DetBU[5>10.0] DetAU[5>10.0]{1/1} MidBU[1>10.0] MidAU[1>10.0]{10/1} TopBU[1>10.0] TopAU[1>10.0]{10/10} result=done stored=10/10	68.0	68.0
+FmLevelTest.amount_plain	68.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} MidBU[1>5] MidAU[1>5]{5/1} TopBU[1>5] TopAU[1>5]{5/5} result=done stored=5/5	68.0	68.0
+FmLevelTest.amount_up	68.0	istest	true	false	OBS DetBU[1>5] DetAU[1>5]{1/1} DetBU[1>10] DetAU[1>10]{1/1} MidBU[1>10] MidAU[1>10]{10/1} TopBU[1>10] TopAU[1>10]{10/10} result=done stored=10/10	68.0	68.0
+FmLevelTest.insert_flow	68.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} DetBU[1>10.0] DetAU[1>10.0]{0/0} MidBU[0>10.0] MidAU[0>10.0]{10/0} TopBU[0>10.0] TopAU[0>10.0]{10/10} result=done stored=10/10	68.0	68.0
+FmLevelTest.insert_plain	68.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} MidBU[0>1] MidAU[0>1]{1/0} TopBU[0>1] TopAU[0>1]{1/1} result=done stored=1/1	68.0	68.0
+FmLevelTest.insert_up	68.0	istest	true	false	OBS DetBI[1] DetAI[1]{0/0} DetBU[1>10] DetAU[1>10]{0/0} MidBU[0>10] MidAU[0>10]{10/0} TopBU[0>10] TopAU[0>10]{10/10} result=done stored=10/10	68.0	68.0
+FmLevelTest.rename_flow	68.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} DetBU[1>10.0] DetAU[1>10.0]{1/1} MidBU[1>10.0] MidAU[1>10.0]{10/1} TopBU[1>10.0] TopAU[1>10.0]{10/10} result=done stored=10/10	68.0	68.0
+FmLevelTest.rename_plain	68.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} result=done stored=1/1	68.0	68.0
+FmLevelTest.rename_up	68.0	istest	true	false	OBS DetBU[1>1] DetAU[1>1]{1/1} DetBU[1>10] DetAU[1>10]{1/1} MidBU[1>10] MidAU[1>10]{10/1} TopBU[1>10] TopAU[1>10]{10/10} result=done stored=10/10	68.0	68.0
+FmLevelTest.two_flow	68.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} DetBU[1>10.0] DetAU[1>10.0]{0/0} MidBU[0>12.0] MidAU[0>12.0]{12/0} TopBU[0>12.0] TopAU[0>12.0]{12/12} result=done stored=12/12	68.0	68.0
+FmLevelTest.two_plain	68.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} MidBU[0>3] MidAU[0>3]{3/0} TopBU[0>3] TopAU[0>3]{3/3} result=done stored=3/3	68.0	68.0
+FmLevelTest.two_up	68.0	istest	true	false	OBS DetBI[1 2] DetAI[1 2]{0/0} DetBU[1>10] DetAU[1>10]{0/0} MidBU[0>12] MidAU[0>12]{12/0} TopBU[0>12] TopAU[0>12]{12/12} result=done stored=12/12	68.0	68.0

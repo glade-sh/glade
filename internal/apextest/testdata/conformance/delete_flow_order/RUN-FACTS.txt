@@ -1,0 +1,6 @@
+Captured 2026-12-28 on two fresh one-day Developer scratch orgs, deleted after the run.
+APIs 50.0, 62.0, 67.0, 68.0 for classes and triggers, flows at 62.0, saved @IsTest methods.
+After each deploy one warm-up run was discarded, then two were recorded. Both orgs and both runs agree.
+Notation: F.. a flow, LB and LA the triggers of the log a flow creates, xDB and xDA before and after
+delete, xUB and xUA before and after update, see{} counts by query at that point.
+FoBigTest is in delete_flow_order_big.

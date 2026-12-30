@@ -72,6 +72,11 @@ func TestDataWeaveInstallPinsSeparateCopy(t *testing.T) {
 	if err != nil || rt.Executable != installed.EnginePath || rt.SHA256 != wantSHA {
 		t.Fatalf("runtime=%+v err=%v", rt, err)
 	}
+	// Replace the helper as an installation does. Linux can refuse to open a
+	// program for writing for a moment after the process that ran it has ended.
+	if err := os.Remove(installed.EnginePath); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(installed.EnginePath, []byte("changed"), 0700); err != nil {
 		t.Fatal(err)
 	}

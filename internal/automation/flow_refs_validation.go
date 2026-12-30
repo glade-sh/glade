@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/sobject"
 	"github.com/glade-sh/glade/internal/storage"
@@ -78,12 +77,7 @@ func flowRefsValidateProjectDecisions(p project.Project, idx *Index, schemas *pr
 						continue
 					}
 					invalid = true
-					idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{
-						Severity: diagnostic.Error,
-						Code:     "GLADEAUTO004",
-						File:     flow.File,
-						Message:  fmt.Sprintf("decision %q condition %q %s", decision.Name, condition.LeftValueReference, problem),
-					})
+					idx.Diagnostics = append(idx.Diagnostics, flowRefused(flow.File, decision.Name, fmt.Sprintf("decision %q condition %q %s", decision.Name, condition.LeftValueReference, problem)))
 				}
 			}
 		}

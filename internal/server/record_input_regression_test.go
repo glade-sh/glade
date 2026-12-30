@@ -125,9 +125,14 @@ func TestRESTQueryReturnsDecimalNumbers(t *testing.T) {
 	}
 }
 
-// Bulk v1 stores decimal text verbatim, so a REST query must not hand a
-// non-JSON-number spelling to json.Number: the encoder fails after the 200
-// header and every row on the page is lost.
+// Bulk v1 stored decimal text verbatim until 0.5.5, so a REST query must not
+// hand a non-JSON-number spelling to json.Number: the encoder fails after the
+// 200 header and every row on the page is lost. Such text is refused now. No
+// captured row shows a number with white space behind it; it is read as the
+// number.
+//
+// NATIVE request_values_routes/org.tsv "bulk1 CSV insert" num_text_abc and
+// num_text_group
 func TestRESTQueryDecimalFromBulkV1RawText(t *testing.T) {
 	org := testOrg()
 	account := org.Objects["Account"]
@@ -137,9 +142,24 @@ func TestRESTQueryDecimalFromBulkV1RawText(t *testing.T) {
 	t.Cleanup(func() { handler.Close() })
 
 	jobID := createBulkV1TestJob(t, handler, "insert", "Account", "")
-	uploadBulkV1TestBatch(t, handler, jobID, "Name,Val__c\nA,.5\nB,-.25\nC,7.\nD,+3\nE,not-a-number\nF,1/2\nG,.5e3\nH,10.50\nI,1 \nJ,1\t\nK,\"1\n\"\nL,+1.00E+01\n")
+	batchID := uploadBulkV1TestBatch(t, handler, jobID, "Name,Val__c\nA,.5\nB,-.25\nC,7.\nD,+3\nE,not-a-number\nF,1/2\nG,.5e3\nH,10.50\nI,1 \nJ,1\t\nK,\"1\n\"\nL,+1.00E+01\n")
 
-	want := map[string]any{"A": 0.5, "B": -0.25, "C": float64(7), "D": float64(3), "E": "not-a-number", "F": "1/2", "G": float64(500), "H": 10.5, "I": "1 ", "J": "1\t", "K": "1\n", "L": float64(10)}
+	want := map[string]any{"A": 0.5, "B": -0.25, "C": float64(7), "D": float64(3), "G": float64(500), "H": 10.5, "I": float64(1), "J": float64(1), "K": float64(1), "M": "not-a-number", "N": "1 ", "L": float64(10)}
+	result := httptest.NewRecorder()
+	handler.ServeHTTP(result, httptest.NewRequest(http.MethodGet, bulkV1TestPath+"/job/"+jobID+"/batch/"+batchID+"/result", nil))
+	for _, text := range []string{"not-a-number", "1/2"} {
+		if refusal := "INVALID_FIELD:Failed to deserialize field at col 1. Due to, '" + text + "' is not valid for the type xsd:double:Val__c --"; !strings.Contains(result.Body.String(), refusal) {
+			t.Errorf("batch result %q does not refuse %q", result.Body, text)
+		}
+	}
+	if got := strings.Count(result.Body.String(), "INVALID_FIELD"); got != 2 {
+		t.Errorf("%d rows refused, want 2: %s", got, result.Body)
+	}
+	accounts := org.Objects["Account"]
+	for id, row := range map[storage.ID][2]string{"001000000000901": {"M", "not-a-number"}, "001000000000902": {"N", "1 "}} {
+		accounts.PutRecord(id, storage.Record{ID: id, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue(row[0]), "Val__c": storage.DecimalValue(row[1])}})
+	}
+	org.Objects["Account"] = accounts
 	for _, version := range []string{"62.0", "68.0"} {
 		t.Run(version, func(t *testing.T) {
 			rec := restQueryRequest(handler, restQueryPath(version, "query", "SELECT Name, Val__c FROM Account"), "")

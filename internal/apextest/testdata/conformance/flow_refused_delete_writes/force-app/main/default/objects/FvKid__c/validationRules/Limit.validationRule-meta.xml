@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Limit</fullName><active>true</active><errorConditionFormula>AND(BEGINS(Name, &quot;bad&quot;), NOT(ISBLANK(Note__c)))</errorConditionFormula><errorMessage>rule refuses the child</errorMessage></ValidationRule>

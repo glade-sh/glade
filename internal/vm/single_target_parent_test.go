@@ -6,7 +6,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-func TestSeveralParentTargets(t *testing.T) {
+func TestLookupPointsToName(t *testing.T) {
 	for _, features := range [][]string{nil, {"PersonAccounts"}} {
 		org := storage.NewOrgState()
 		org.Features = features
@@ -23,11 +23,16 @@ func TestSeveralParentTargets(t *testing.T) {
 			{"Task", "What", true},
 			{"TaskWhoRelation", "Relation", true},
 			{"SurveyInvitation", "Participant", true},
+			{"Case", "Owner", true},
+			{"Account", "Owner", false},
+			{"Account", "CreatedBy", false},
+			{"AccountFeed", "CreatedBy", true},
+			{"Contract", "CustomerSigned", false},
 		} {
 			storage.EnsureStandardObject(&org, tc.object)
 			relation, ok := machine.parentRelationshipMetadata(tc.object, tc.relationship)
-			if !ok || machine.severalParentTargets(tc.object, relation) != tc.want {
-				t.Errorf("%v %s.%s: found %v targets %v, want several = %v", features, tc.object, tc.relationship, ok, relation.ParentObjects, tc.want)
+			if !ok || machine.pointsToName(tc.object, relation) != tc.want {
+				t.Errorf("%v %s.%s: found %v targets %v, want a Name = %v", features, tc.object, tc.relationship, ok, relation.ParentObjects, tc.want)
 			}
 		}
 	}

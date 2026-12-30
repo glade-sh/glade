@@ -1,0 +1,6 @@
+Which text a LIKE on a picklist compares, and the other operators beside it. Two fresh Developer scratch orgs of campaign Dev Hubs, deleted after the runs, 2026-12-28. Route istest; the rows of both orgs and of a second run in each are equal.
+project/: the sources; __API__ is the class version.
+LpRow__c.Pck__c and LpPar__c.Pck__c are not restricted. Entries, value > label: Gamma > Ant, Alpha > Zoo, alphabet > Mid, Beta > Bee, Be%ta > Cow, Old > Former (inactive). One record for each value, one with the value Free that has no entry, and one named NULL without a value. LpRow__c.Mul__c is a multi-select picklist. Account.Industry has changed labels: Agriculture > Zoo, Chemicals > Cow.
+org.tsv: an answer is "<condition>: <names of the records found>" or the exception. own_x asks the field, parent_x the same field of the parent, label_x toLabel of the field, multi_x the multi-select field, search_fixed Search.query with fixed results, user_x the running user, groups_x Group.Type.
+The user who ran the tests had the permission set LpAccess, which no project file can assign in Glade; project/ has a profile file with the same field access in its place, and the standard value set that was deployed separately.
+Not in the rows: 63.0 to 66.0, a translated label.

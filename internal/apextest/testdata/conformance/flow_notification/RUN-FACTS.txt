@@ -1,0 +1,5 @@
+capture: flow-notification, 2026-12-28, one-day Developer scratch org, flows and classes 62.0,
+after save, @IsTest. org.tsv: the first pass.
+Each case saves one record whose fields are the inputs of the action; _fault has a fault connector
+that writes $Flow.FaultMessage to the log, _plain none.
+quick_* runs the quick action NtSrc__c.NtNew of type Create, which makes a child of the record.

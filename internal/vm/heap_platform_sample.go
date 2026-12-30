@@ -59,6 +59,7 @@ var heapPrices = map[string]heapPrice{
 	"Database.SaveResult":          {0, 34},    // heap_object_lifetime insert1XXXXXX, insert3XXXXXX
 	"LoggingLevel":                 {189, 0},   // heap_object_lifetime levelXXXXXXXX
 	"AccessType":                   {100, 0},   // heap_object_lifetime accessXXXXXXX
+	"Security.stripInaccessible":   {24, 24},   // heap_strip_access thrown, held; held is a decision that removed nothing, without its records
 	"Type":                         {39, 16},   // heap_object_lifetime typeContactXX
 	"Exception":                    {169, 320}, // heap_object_lifetime create5XXXXXX, throw50XXXXXX
 	"Divide":                       {4, 15},    // heap_object_lifetime divideXXXXXXX
@@ -69,6 +70,22 @@ var heapPrices = map[string]heapPrice{
 func (vm *VM) samplesSavedObjects() bool {
 	e := vm.testExecutionEntry
 	return e != nil && e.heapClass != "" && vm.limitCaps.nativeDefaults && vm.heapLoops.trigger == nil && vm.samplesSavedTestOperandSizes() && (vm.testContext == nil || vm.testContext.RunAsDepth == 0)
+}
+
+// loadsSavedObjects is samplesSavedObjects for a class that is loaded by any
+// code the test calls (heap_strip_access insideOther).
+func (vm *VM) loadsSavedObjects() bool {
+	e := vm.testExecutionEntry
+	return e != nil && e.heapClass != "" && vm.limitCaps.nativeDefaults && vm.heapLoops.trigger == nil && vm.triggerDepth == 0 && vm.tracksSavedTestHeapOperands() && (vm.testContext == nil || vm.testContext.RunAsDepth == 0)
+}
+
+// noteEnumConstant loads the enum of a constant that the code reads. Whether it
+// is kept, passed on, compared or asked for its name makes no difference.
+// NATIVE heap_strip_access/org.tsv:8-11,28-37,40-45.
+func (vm *VM) noteEnumConstant(value Value) {
+	if vm.heapMaySample && value.Type == "AccessType" && vm.loadsSavedObjects() {
+		vm.sampleLoad("AccessType")
+	}
 }
 
 // noteHeldPrice sends the readings to the full walk once a class is loaded
@@ -154,6 +171,13 @@ func (s *heapVisitSet) platformSize(v Value) (int, bool) {
 	}
 	if v.Type == "Database.SaveResult" && v.Fields["success"].Bool && s.loads[v.Type] {
 		return heapPrices[v.Type].held, true
+	}
+	if v.Type == "SObjectAccessDecision" && s.loads["Security.stripInaccessible"] {
+		removed, changed := v.Fields["removedFields"], v.Fields["modifiedIndexes"]
+		if len(removed.Coll.GetMap()) != 0 || len(changed.Coll.GetSet()) != 0 {
+			return 0, false // Not measured.
+		}
+		return heapPrices["Security.stripInaccessible"].held + approxValueSizeSeen(v.Fields["records"], s), true
 	}
 	if v.Type == "Schema.RecordTypeInfo" {
 		if v.Fields["master"].Bool {

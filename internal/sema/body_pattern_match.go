@@ -639,3 +639,32 @@ func semaNewExpr(s string) []string {
 	}
 	return newExprPattern.FindStringSubmatch(s)
 }
+
+// semaConstruction is semaNewExpr for a text that is one construction. The
+// pattern also takes two of them with an operator between, as in
+// new List<A>{ a } == new List<A>{ b }.
+// NATIVE internal/apextest/testdata/conformance/typed_equals_versions/org.tsv istest 49.0, 50.0, 62.0, 68.0
+func semaConstruction(s string) []string {
+	match := semaNewExpr(s)
+	if len(match) != 2 || !strings.HasSuffix(strings.TrimSpace(s), "}") {
+		return match
+	}
+	depth := 0
+	for i := strings.IndexByte(s, '{'); i < len(s); i++ {
+		switch s[i] {
+		case '\'':
+			i = skipSemaString(s, i)
+		case '/':
+			if end, ok := skipSemaComment(s, i); ok {
+				i = end
+			}
+		case '{':
+			depth++
+		case '}':
+			if depth--; depth == 0 && strings.TrimSpace(s[i+1:]) != "" {
+				return nil
+			}
+		}
+	}
+	return match
+}

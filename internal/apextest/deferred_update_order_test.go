@@ -2,7 +2,10 @@ package apextest
 
 import "testing"
 
-// Keep the 0.5.3 save order when workflow and after-update Flows interact.
+// The save order when workflow and after-update Flows interact. The workflow saves all rows
+// before the first flow starts: NATIVE workflow_many/org.tsv item_take_claim_partial,
+// item_claim_take_partial, update_w_3_atomic and update_m_3_atomic istest 50.0 62.0 67.0
+// 68.0. Up to 0.5.5 each row had its own turn.
 func TestDeferredUpdateOrder(t *testing.T) {
 	const root = "force-app/main/default/"
 	const ns = ` xmlns="http://soap.sforce.com/2006/04/metadata">`
@@ -48,7 +51,7 @@ func TestDeferredUpdateOrder(t *testing.T) {
 		}
 	}`
 	files[root+"triggers/VisibleChanges.trigger"] = `trigger VisibleChanges on Account (after update) {
-		if (Trigger.size == 1 && Trigger.new[0].AccountNumber == 'marked') {
+		if (Trigger.new[0].AccountNumber == 'marked') {
 			Integer marked = [SELECT count() FROM Account WHERE AccountNumber='marked'];
 			UpdateState.counts.add(marked);
 		}
@@ -80,17 +83,17 @@ func TestDeferredUpdateOrder(t *testing.T) {
 }
 
 const deferredUpdateOrderClass = `@IsTest private class UpdateOrderTest {
-	@IsTest static void flowClaimsFirst() {
+	@IsTest static void workflowClaimsFirst() {
 		Item__c lo = new Item__c(Name='lo'), mid = new Item__c(Name='mid'), hi = new Item__c(Name='hi');
 		insert new List<Item__c>{lo,mid,hi};
 		mid.Mode__c = 'take';
 		hi.Mode__c = 'claim';
 		Database.SaveResult[] r = Database.update(new List<Item__c>{mid,hi,lo}, false);
-		System.assert(r[0].isSuccess());
-		System.assertEquals(false, r[1].isSuccess());
-		System.assertEquals('DUPLICATE_VALUE', String.valueOf(r[1].getErrors()[0].getStatusCode()));
+		System.assertEquals(false, r[0].isSuccess());
+		System.assertEquals('DUPLICATE_VALUE', String.valueOf(r[0].getErrors()[0].getStatusCode()));
+		System.assert(r[1].isSuccess());
 		System.assert(r[2].isSuccess());
-		System.assertEquals(mid.Id, [SELECT Id FROM Item__c WHERE Code__c='X'].Id);
+		System.assertEquals(hi.Id, [SELECT Id FROM Item__c WHERE Code__c='X'].Id);
 	}
 	@IsTest static void nestedEditLogsOnce() {
 		Item__c lo = new Item__c(Name='lo'), mid = new Item__c(Name='mid'), hi = new Item__c(Name='hi');
@@ -102,7 +105,7 @@ const deferredUpdateOrderClass = `@IsTest private class UpdateOrderTest {
 		System.assertEquals(1, [SELECT count() FROM Log__c]);
 		System.assertEquals('mid', [SELECT Name FROM Log__c].Name);
 	}
-	@IsTest static void workflowSeesOnlyEarlierChanges() {
+	@IsTest static void workflowSavesAllRowsOnce() {
 		Account lo = new Account(Name='lo'), hi = new Account(Name='hi');
 		insert new List<Account>{lo,hi};
 		UpdateState.counts = new List<Integer>();
@@ -111,7 +114,7 @@ const deferredUpdateOrderClass = `@IsTest private class UpdateOrderTest {
 		update new List<Account>{hi,lo};
 		System.assertEquals(2, [SELECT count() FROM Account WHERE AccountNumber='marked']);
 		System.assertEquals(2, [SELECT count() FROM Log__c]);
-		System.assertEquals(new List<Integer>{1,2}, UpdateState.counts);
+		System.assertEquals(new List<Integer>{2}, UpdateState.counts);
 	}
 	@IsTest static void rejectedContactBetweenItems() {
 		Item__c lo = new Item__c(Name='lo', Mode__c='log'), hi = new Item__c(Name='hi', Mode__c='log');

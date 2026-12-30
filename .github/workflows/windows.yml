@@ -1,0 +1,184 @@
+name: Windows
+
+# Builds the Windows release archives and runs them on Windows. release.yml
+# calls it with the shared payload it built and decides what a failure means
+# (WINDOWS_BLOCKS_RELEASE); a manual or pull request run builds its own payload
+# and publishes nothing.
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      payload_artifact:
+        required: true
+        type: string
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/windows.yml
+      - site/install.ps1
+      - scripts/release-build.sh
+      - scripts/windows-shasum.py
+      - scripts/windows-smoke.py
+
+permissions:
+  contents: read
+
+jobs:
+  payload:
+    if: ${{ !inputs.payload_artifact }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+      - name: Build shared release payload
+        shell: bash
+        env:
+          VERSION: v0.0.0-windows
+        run: scripts/release-build.sh shared-payload
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: glade-release-shared-payload
+          path: |
+            dist/glade-shared-payload.tar.gz
+            dist/glade-shared-payload.tar.gz.sha256
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: payload
+    if: ${{ !cancelled() && (needs.payload.result == 'success' || needs.payload.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runs-on: windows-2025
+            arch: amd64
+            compiler-package: mingw-w64-ucrt-x86_64-gcc
+            compiler-dir: C:\msys64\ucrt64\bin
+            compiler: gcc
+          - runs-on: windows-11-arm
+            arch: arm64
+            compiler-package: mingw-w64-clang-aarch64-clang
+            compiler-dir: C:\msys64\clangarm64\bin
+            compiler: clang
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version || 'v0.0.0-windows' }}
+    steps:
+      # The payload stamp and the embedded installers are compared byte for byte.
+      - name: Keep line ends as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: "1.27.5"
+          cache: false
+      - name: Install the C compiler
+        shell: pwsh
+        run: |
+          & C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed ${{ matrix.compiler-package }}
+          if ($LASTEXITCODE -ne 0) { throw "pacman failed: $LASTEXITCODE" }
+          '${{ matrix.compiler-dir }}' >> $env:GITHUB_PATH
+          'CC=${{ matrix.compiler }}' >> $env:GITHUB_ENV
+      - name: Download shared release payload
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ inputs.payload_artifact || 'glade-release-shared-payload' }}
+          path: ${{ runner.temp }}/glade-release-shared
+      - name: Build the Windows archive
+        shell: bash
+        env:
+          RELEASE_SHARED_PAYLOAD_ARCHIVE: ${{ runner.temp }}/glade-release-shared/glade-shared-payload.tar.gz
+          RELEASE_SHARED_PAYLOAD_SHA256: ${{ runner.temp }}/glade-release-shared/glade-shared-payload.tar.gz.sha256
+        run: |
+          test "$(go env GOARCH)" = "${{ matrix.arch }}"
+          python scripts/release-checksums.py --check "$RUNNER_TEMP/glade-release-shared"
+          scripts/release-build.sh platform
+      - name: Generate CycloneDX SBOM
+        shell: bash
+        env:
+          GOBIN: ${{ runner.temp }}/cyclonedx-bin
+        run: |
+          go install github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.10.0
+          archive="dist/glade_${VERSION}_windows_${{ matrix.arch }}.zip"
+          sbom="${archive}.sbom.json"
+          extract_dir="$(mktemp -d)"
+          trap 'rm -rf "$extract_dir"' EXIT
+          python -m zipfile -e "$archive" "$extract_dir"
+          "$(cygpath -u "$GOBIN")/cyclonedx-gomod.exe" bin -json -version "$VERSION" -output "$sbom" "$extract_dir/glade.exe"
+          python scripts/release-bundle.py sbom "$archive" "$sbom" --source-root . --version "$VERSION"
+          test -s "$sbom"
+          python scripts/release-checksums.py dist
+          cp "$sbom" dist/SHA256SUMS.txt "dist/$VERSION/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: glade-release-platform-windows-${{ matrix.arch }}
+          path: |
+            dist/glade_*
+            dist/glade-dataweave_*
+            dist/release-manifest-windows-${{ matrix.arch }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # A second machine with no build tools: the archive must run on its own.
+  run:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runs-on: windows-2025
+            arch: amd64
+          - runs-on: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Download the Windows archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: glade-release-platform-windows-${{ matrix.arch }}
+          path: dist
+      - name: Run the archive, the installer and an update
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version || 'v0.0.0-windows' }}
+        run: python scripts/windows-smoke.py dist $env:VERSION ${{ matrix.arch }}
+
+  # One name for the whole result: release.yml waits for "windows / passed".
+  passed:
+    needs: [build, run]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every Windows job
+        env:
+          BUILD: ${{ needs.build.result }}
+          RUN: ${{ needs.run.result }}
+        run: |
+          echo "build: $BUILD, run: $RUN"
+          test "$BUILD" = success && test "$RUN" = success

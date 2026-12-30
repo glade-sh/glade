@@ -1,0 +1,4 @@
+Anonymous Apex over SOAP (sf apex run, debug level Debugonly) in two one-day Developer scratch orgs (A, B), deleted after the run (capture-logs, 12-28Z). APIs 62.0 and 68.0.
+The job cases ran with a USER_DEBUG trace flag on the org's own user. org.tsv: one row per ApexLog record; operation and request are its fields, unit is its last CODE_UNIT_STARTED, limits says whether it has a CUMULATIVE_LIMIT_USAGE block, debug is its one line.
+The response of each submitting run held the caller's line only. A future's log has a limit block; the logs of a Queueable and of its Finalizer have none. CPU time in a job starts new (2 to 5 ms after a caller that used 30).
+Ids, user names and org addresses are replaced.

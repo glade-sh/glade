@@ -77,10 +77,29 @@ func commaGroupedFormulaLength(length int) string {
 	return text
 }
 
+// untypedRelationshipTokens splits Owner:User.Email again. No row shows what a
+// FormulaBuilder answers to it, so it stays the error of Glade 0.5.5.
+func untypedRelationshipTokens(tokens []formulaToken) []formulaToken {
+	var out []formulaToken
+	for _, token := range tokens {
+		for token.typ == formulaTokenIdent {
+			left, right, typed := strings.Cut(token.text, ":")
+			if !typed {
+				break
+			}
+			head := token
+			head.text, token.text = left, right
+			out = append(out, head, formulaToken{typ: formulaTokenSymbol, text: ":"})
+		}
+		out = append(out, token)
+	}
+	return out
+}
+
 func validateFormulaInstanceExpression(formula string, org *storage.OrgState, definition storage.ObjectDefinition, returnType string, globals map[string]bool) string {
 	// Non-template merge syntax still exposes the field types to operator checks
 	// (R211). Template literals are handled by the template path above.
-	tokens := tokenizeFormula(html.UnescapeString(formula))
+	tokens := untypedRelationshipTokens(tokenizeFormula(html.UnescapeString(formula)))
 	var expression []formulaToken
 	merge := false
 	for i := 0; i < len(tokens); i++ {
@@ -439,7 +458,8 @@ func (p *formulaParser) evaluateExtendedFormulaFunction(name string, args []form
 		if name == "ISNUMBER" {
 			return formulaValue{kind: formulaBool, bool: err == nil}, true, true
 		}
-		if text == "" {
+		// NATIVE flow_action_answers/org.tsv 7.Aq7_value_*.
+		if text == "" || (p.flowActionInput && err != nil) {
 			return formulaValue{kind: formulaNull}, true, true
 		}
 		return formulaValue{kind: formulaNumber, number: n, numberText: text}, true, err == nil

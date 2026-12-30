@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -38,7 +39,7 @@ func screenFlowDeclaration(raw flowXML, path string) (storage.FlowRule, bool) {
 	}
 	return storage.FlowRule{
 		Name: flowFileName(path), File: path, Label: strings.TrimSpace(raw.Label),
-		APIVersion: strings.TrimSpace(raw.APIVersion), SourceStatus: strings.TrimSpace(raw.Status),
+		APIVersion: apexversion.Flow(raw.APIVersion), SourceStatus: strings.TrimSpace(raw.Status),
 		Active: flowActive(raw.Status), ProcessType: "Flow", TriggerType: strings.TrimSpace(raw.Start.TriggerType),
 		Variables: flowDeclarationVariables(raw.Variables),
 	}, true
@@ -57,6 +58,7 @@ func flowDeclarationVariables(variables []flowVariableXML) []storage.FlowVariabl
 			IsCollection: variable.IsCollection, IsInput: variable.IsInput, IsOutput: variable.IsOutput,
 			DefaultValue:    flowCoreScalarDefault(variable),
 			UnreadReference: flowUnreadDefault(variable),
+			Scale:           strings.TrimSpace(variable.Scale),
 		}
 		declared.DefaultUnknown = variable.Value != (flowValueXML{}) && declared.DefaultValue == nil && declared.UnreadReference == ""
 		out = append(out, declared)
@@ -71,4 +73,24 @@ func flowUnreadDefault(variable flowVariableXML) string {
 		return ""
 	}
 	return flowUnreadReference(variable.Value, nil, flowLiteralValue(variable.Value))
+}
+
+// flowValueType is the declared type of a formula resource with its scale, or Number for a
+// literal number. It is empty for every other value.
+func flowValueType(raw flowXML, value flowValueXML) string {
+	if strings.TrimSpace(value.NumberValue) != "" {
+		return "Number"
+	}
+	reference := strings.TrimSpace(firstNonBlank(value.ElementReference, value.Formula))
+	for _, formula := range raw.Formulas {
+		if reference == "" || !strings.EqualFold(strings.TrimSpace(formula.Name), reference) {
+			continue
+		}
+		dataType := strings.TrimSpace(formula.DataType)
+		if scale := strings.TrimSpace(formula.Scale); scale != "" {
+			return dataType + ":" + scale
+		}
+		return dataType
+	}
+	return ""
 }

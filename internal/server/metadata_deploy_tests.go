@@ -89,6 +89,7 @@ func runDeployTests(ctx context.Context, index typesys.Index, source SourceMetad
 		opts.CoverageGate = testreport.CoverageGateRunLocalTests
 	}
 	report := apextest.RunContext(ctx, index, opts)
+	logTestHints(report)
 	var namespace any
 	if source.Project.Namespace != "" {
 		namespace = source.Project.Namespace

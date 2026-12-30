@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates><fullName>U_mail</fullName><field>Mail__c</field><formula>&quot;A.B@Example.COM&quot;</formula><name>U_mail</name><notifyAssignee>false</notifyAssignee><operation>Formula</operation><protected>false</protected></fieldUpdates>
+    <fieldUpdates><fullName>U_pick</fullName><field>Pick__c</field><literalValue>open</literalValue><name>U_pick</name><notifyAssignee>false</notifyAssignee><operation>Literal</operation><protected>false</protected></fieldUpdates>
+    <fieldUpdates><fullName>U_free</fullName><field>Free__c</field><literalValue>open</literalValue><name>U_free</name><notifyAssignee>false</notifyAssignee><operation>Literal</operation><protected>false</protected></fieldUpdates>
+    <rules><fullName>R_mail</fullName><actions><name>U_mail</name><type>FieldUpdate</type></actions><active>true</active><formula>Kind__c = &quot;wf_mail&quot;</formula><triggerType>onAllChanges</triggerType></rules>
+    <rules><fullName>R_pick</fullName><actions><name>U_pick</name><type>FieldUpdate</type></actions><active>true</active><formula>Kind__c = &quot;wf_pick&quot;</formula><triggerType>onAllChanges</triggerType></rules>
+    <rules><fullName>R_free</fullName><actions><name>U_free</name><type>FieldUpdate</type></actions><active>true</active><formula>Kind__c = &quot;wf_free&quot;</formula><triggerType>onAllChanges</triggerType></rules>
+</Workflow>

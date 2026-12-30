@@ -7,9 +7,27 @@ import (
 )
 
 // IsClosed of a Case or a Task, and IsClosed and IsWon of an Opportunity, follow
-// Status or StageName. A stored flag can be stale: only saves by Apex write it.
+// Status or StageName. A stored flag can be stale: older saves could omit it.
 // The functions here answer from the status. known is false when the status is
 // empty or one that nothing describes; then the flag says nothing either way.
+
+// StatusValue is one value of a standard value set that decides IsClosed and IsWon.
+type StatusValue struct {
+	Set    string `json:"set"`
+	Value  string `json:"value"`
+	Closed bool   `json:"closed,omitempty"`
+	Won    bool   `json:"won,omitempty"`
+}
+
+// projectStatus finds a value in a value set of the project.
+func projectStatus(org OrgState, set, value string) (StatusValue, bool) {
+	for _, status := range org.Metadata.StatusValues {
+		if strings.EqualFold(status.Set, set) && strings.EqualFold(status.Value, value) {
+			return status, true
+		}
+	}
+	return StatusValue{}, false
+}
 
 // CaseStatusClosed reads the stored CaseStatus rows, else the closed values of
 // the project's standard value set CaseStatus, else the standard statuses.
@@ -29,8 +47,11 @@ func CaseStatusClosed(org OrgState, status string) (closed, known bool) {
 	return false, listed("New", "Working", "Escalated", "On Hold")
 }
 
-// TaskStatusClosed reads the stored TaskStatus rows, else the standard statuses.
+// TaskStatusClosed reads the project's value set TaskStatus, else the stored TaskStatus rows, else the standard statuses.
 func TaskStatusClosed(org OrgState, status string) (closed, known bool) {
+	if value, found := projectStatus(org, "TaskStatus", status); found {
+		return value.Closed, true
+	}
 	if row, found := statusRow(org, "TaskStatus", status); found {
 		return statusRowFlag(row, "IsClosed"), true
 	}
@@ -43,10 +64,13 @@ func TaskStatusClosed(org OrgState, status string) (closed, known bool) {
 	return false, false
 }
 
-// OpportunityStageFlags reads the stored OpportunityStage rows, else the standard
+// OpportunityStageFlags reads the project's value set OpportunityStage, else the stored OpportunityStage rows, else the standard
 // stages.
 func OpportunityStageFlags(org OrgState, stage string) (closed, won, known bool) {
 	stage = strings.TrimSpace(stage)
+	if value, found := projectStatus(org, "OpportunityStage", stage); found {
+		return value.Closed, value.Won, true
+	}
 	if row, found := statusRow(org, "OpportunityStage", stage); found {
 		return statusRowFlag(row, "IsClosed"), statusRowFlag(row, "IsWon"), true
 	}
@@ -93,19 +117,19 @@ func StatusFlagUnknown(record Record, field string) bool {
 // IsClosed and IsWon follow the status. The copy is for comparing only and must
 // not be saved. A record of any other object is returned as it is.
 func WithStatusFlags(org *OrgState, record Record) Record {
-	return withStatusFlags(org, record, true)
+	return withStatusFlags(org, record, true, true)
 }
 
 // WithReadStatusFlags corrects the flags that a record already holds, for a
 // record that a flow reads and may save again. It adds no field.
 func WithReadStatusFlags(org *OrgState, record Record) Record {
-	return withStatusFlags(org, record, false)
+	return withStatusFlags(org, record, false, false)
 }
 
 // WithPriorStatusFlags is WithStatusFlags for the values before a save. A flow can
 // copy them into a record, so the copy carries no mark.
 func WithPriorStatusFlags(org *OrgState, record Record) Record {
-	out := withStatusFlags(org, record, true)
+	out := WithStatusFlags(org, record)
 	for _, name := range []string{"IsClosed", "IsWon"} {
 		if StatusFlagUnknown(out, name) { // out has its own map of fields.
 			delete(out.Fields, name+statusFlagUnknownMark)
@@ -148,7 +172,13 @@ func WithStatusFlagsBeforeSave(org *OrgState, record Record, prior *Record) Reco
 	return record
 }
 
-func withStatusFlags(org *OrgState, record Record, comparing bool) Record {
+// WithStoredStatusFlags supplies the flags to validation and storage after
+// before-save processing. Unknown statuses retain their stored values.
+func WithStoredStatusFlags(org *OrgState, record Record) Record {
+	return withStatusFlags(org, record, true, false)
+}
+
+func withStatusFlags(org *OrgState, record Record, populate, comparing bool) Record {
 	if org == nil {
 		return record
 	}
@@ -180,15 +210,28 @@ func withStatusFlags(org *OrgState, record Record, comparing bool) Record {
 		}
 		values = []bool{closed, won}
 	}
-	fields := maps.Clone(record.Fields)
-	if fields == nil {
-		fields = make(map[string]Value)
+	if !known && !comparing {
+		return record
 	}
-	nulls := maps.Clone(record.ExplicitNulls)
+	fields, nulls := record.Fields, record.ExplicitNulls
+	copied := false
 	for i, name := range names {
+		if known {
+			old, held := fields[name]
+			if !held && !populate || held && old.Kind == ValueBoolean && old.Boolean == values[i] && !nulls[name] {
+				continue
+			}
+		}
+		if !copied {
+			fields, nulls = maps.Clone(fields), maps.Clone(nulls)
+			if fields == nil {
+				fields = make(map[string]Value)
+			}
+			copied = true
+		}
 		_, held := fields[name]
 		switch {
-		case known && (comparing || held):
+		case known:
 			fields[name] = BooleanValue(values[i])
 			delete(nulls, name)
 		case !known && comparing:

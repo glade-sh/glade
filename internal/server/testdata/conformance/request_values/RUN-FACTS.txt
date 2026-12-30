@@ -1,0 +1,12 @@
+capture: the forms of a value that REST, sObject Collections and Bulk API 2.0 requests save
+started: 2026-12-28T19:14:37Z
+finished: 2026-12-28T19:27:35Z
+orgs: two one-day Developer scratch orgs of a campaign Dev Hub, deleted after the runs; their rows are identical, and org.tsv holds them once
+apis: calls at 50.0 62.0 67.0 68.0; class and trigger of source/ at 67.0
+user: the administrator, time zone America/Los_Angeles, with the permission set ValueForms of source/
+objects: ValueForm__c has no trigger; ValueTrig__c has a before trigger that writes the Apex kind and text of each field into Seen__c
+calls: each case of a field is one single insert, one query by Name and one GET of the field; then pairs of collection upserts by a number external ID on an empty table; then one Bulk 2.0 insert job with all cases, its result files, and one query for each case
+columns: api run object case step field sent status answer; the answers are the raw response text
+notes: Seen__c shows a Date as Datetime, because the class asks for Datetime first
+notes: "rest query" of box_text_TRUE finds the record of box_text_true, because Name compares without case; "bulk query" of the two finds both
+scrubbing: ids are ID, user names USER, org addresses URL

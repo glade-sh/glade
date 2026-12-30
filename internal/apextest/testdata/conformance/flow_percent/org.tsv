@@ -1,0 +1,30 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+HpTest.t_pct_a_blankvalue	62.0	istest	true	Fail	OBS 25.5: number 25.500000, percent 25.5000, text "25.500000", box false ; empty: number 0.000000, percent 0.0000, text "0.000000", box false	62.0	62.0
+HpTest.t_pct_a_equal	62.0	istest	true	Fail	OBS 25.5: number null, percent null, text null, box true ; empty: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD {We can't save this record because the “Hp_a_equal” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to update records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutB: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide.}	62.0	62.0
+HpTest.t_pct_a_getTimes2	62.0	istest	true	Fail	OBS 25.5: number 51.000000, percent 51.0000, text "51.000000", box false ; empty: number 51.000000, percent 51.0000, text "51.000000", box false	62.0	62.0
+HpTest.t_pct_a_if1	62.0	istest	true	Fail	OBS 25.5: number 1.000000, percent 1.0000, text "1.000000", box false ; empty: number 0.000000, percent 0.0000, text "0.000000", box false	62.0	62.0
+HpTest.t_pct_a_max1	62.0	istest	true	Fail	OBS 25.5: number 25.500000, percent 25.5000, text "25.500000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_number	62.0	istest	true	Fail	OBS 25.5: number 5100.000000, percent 5100.0000, text "5,100.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_per100	62.0	istest	true	Fail	OBS 25.5: number 0.255000, percent 0.2550, text "0.255000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_percentFormulaField	62.0	istest	true	Fail	OBS 25.5: number 51.000000, percent 51.0000, text "51.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_plain	62.0	istest	true	Fail	OBS 25.5: number 25.500000, percent 25.5000, text "25.500000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_plus01	62.0	istest	true	Fail	OBS 25.5: number 25.600000, percent 25.6000, text "25.600000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_round0	62.0	istest	true	Fail	OBS 25.5: number 26.000000, percent 26.0000, text "26.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_text	62.0	istest	true	Fail	OBS 25.5: number null, percent null, text "25.5", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_times1	62.0	istest	true	Fail	OBS 25.5: number 25.500000, percent 25.5000, text "25.500000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_times2	62.0	istest	true	Fail	OBS 25.5: number 51.000000, percent 51.0000, text "51.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_a_varTimes2	62.0	istest	true	Fail	OBS 25.5: number 51.000000, percent 51.0000, text "51.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_blankvalue	62.0	istest	true	Fail	OBS 25.5: number 25.500000, percent 25.5000, text "25.500000", box false ; empty: number 0.000000, percent 0.0000, text "0.000000", box false	62.0	62.0
+HpTest.t_pct_b_equal	62.0	istest	true	Fail	OBS 25.5: number null, percent null, text null, box true ; empty: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD {OutB: value not of required type: }	62.0	62.0
+HpTest.t_pct_b_getTimes2	62.0	istest	true	Fail	OBS 25.5: number 51.000000, percent 51.0000, text "51.000000", box false ; empty: number 51.000000, percent 51.0000, text "51.000000", box false	62.0	62.0
+HpTest.t_pct_b_if1	62.0	istest	true	Fail	OBS 25.5: number 1.000000, percent 1.0000, text "1.000000", box false ; empty: number 0.000000, percent 0.0000, text "0.000000", box false	62.0	62.0
+HpTest.t_pct_b_max1	62.0	istest	true	Fail	OBS 25.5: number 25.500000, percent 25.5000, text "25.500000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_number	62.0	istest	true	Fail	OBS 25.5: number 5100.000000, percent 5100.0000, text "5,100.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_per100	62.0	istest	true	Fail	OBS 25.5: number 0.255000, percent 0.2550, text "0.255000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_plain	62.0	istest	true	Fail	OBS 25.5: number 25.500000, percent 25.5000, text "25.500000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_plus01	62.0	istest	true	Fail	OBS 25.5: number 25.600000, percent 25.6000, text "25.600000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_round0	62.0	istest	true	Fail	OBS 25.5: number 26.000000, percent 26.0000, text "26.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_text	62.0	istest	true	Fail	OBS 25.5: number null, percent null, text "25.5", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_times1	62.0	istest	true	Fail	OBS 25.5: number 25.500000, percent 25.5000, text "25.500000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_times2	62.0	istest	true	Fail	OBS 25.5: number 51.000000, percent 51.0000, text "51.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0
+HpTest.t_pct_b_varTimes2	62.0	istest	true	Fail	OBS 25.5: number 51.000000, percent 51.0000, text "51.000000", box false ; empty: number null, percent null, text null, box false	62.0	62.0

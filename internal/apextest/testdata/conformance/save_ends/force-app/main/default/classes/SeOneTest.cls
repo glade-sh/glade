@@ -1,0 +1,146 @@
+@IsTest private class SeOneTest {
+    static String cut(String s) { return s == null ? 'null' : s.replaceAll('(x{30,}|y{30,}|xy+|x+y{30,})+', '<long>'); }
+    static String err(Database.Error e) { return e.getStatusCode().name() + ' {' + cut(e.getMessage()) + '} ' + e.getFields(); }
+    static SeSave__c row(String m) { return new SeSave__c(Name = m == null ? 'good' : 'bad', A__c = 'x'.repeat(150), B__c = 'y'.repeat(150), Long__c = 'x'.repeat(150) + 'y'.repeat(150), N__c = 123456, Mode__c = m); }
+    static void direct(SeSave__c r, String m) { r.Mode__c = null; if (m == 'apex_text') r.Short__c = r.Long__c; if (m == 'apex_old') r.Pick__c = 'Old'; if (m == 'apex_nope') r.Pick__c = 'Nope'; if (m == 'apex_num') r.Num__c = r.N__c; }
+    static void go(String m, Boolean upd, Boolean atomic) {
+        List<SeSave__c> l = new List<SeSave__c>{ row(null), row(upd ? null : m), row(null) }; l[1].Name = 'bad'; Boolean apex = m.startsWith('apex'); if (apex && !upd) direct(l[1], m);
+        if (upd) { insert l; l[1].Mode__c = m; if (apex) direct(l[1], m); } SeState.log.clear(); List<String> o = new List<String>(); Integer s0 = Limits.getDmlStatements();
+        try { List<Database.SaveResult> rs = upd ? Database.update(l, atomic) : Database.insert(l, atomic); for (Database.SaveResult r : rs) o.add(r.isSuccess() ? 'ok' : r.getErrors().size() + ' ' + err(r.getErrors()[0])); }
+        catch (DmlException e) { for (Integer i = 0; i < e.getNumDml(); i++) o.add('caught index ' + e.getDmlIndex(i) + ' ' + e.getDmlType(i).name() + ' {' + cut(e.getDmlMessage(i)) + '} ' + e.getDmlFieldNames(i)); } catch (Exception e) { o.add('!' + e.getTypeName() + ' ' + cut(e.getMessage())); }
+        String s = ''; for (SeSave__c z : [SELECT Name, Mode__c, Short__c, Pick__c, Num__c FROM SeSave__c ORDER BY Name DESC]) s += ' ' + z.Name + (z.Name == 'bad' ? '(mode ' + z.Mode__c + ' text ' + (z.Short__c == null ? 'null' : z.Short__c == 'fits' ? 'fits' : 'length ' + z.Short__c.length()) + ' pick ' + z.Pick__c + ' num ' + z.Num__c + ')' : '');
+        System.assert(false, 'OBS ' + String.join(o, ' / ') + ' | stored' + s + ' | statements ' + (Limits.getDmlStatements() - s0) + ' triggers ' + String.join(SeState.log, ','));
+    }
+    @IsTest static void fb_fx_62_insert_partial() { go('fb_fx_62', false, false); }
+    @IsTest static void fb_fx_62_insert_atomic() { go('fb_fx_62', false, true); }
+    @IsTest static void fb_fx_62_update_partial() { go('fb_fx_62', true, false); }
+    @IsTest static void fb_fx_62_update_atomic() { go('fb_fx_62', true, true); }
+    @IsTest static void fb_fx_50_insert_partial() { go('fb_fx_50', false, false); }
+    @IsTest static void fb_fx_50_insert_atomic() { go('fb_fx_50', false, true); }
+    @IsTest static void fb_fx_50_update_partial() { go('fb_fx_50', true, false); }
+    @IsTest static void fb_fx_50_update_atomic() { go('fb_fx_50', true, true); }
+    @IsTest static void fb_long_62_insert_partial() { go('fb_long_62', false, false); }
+    @IsTest static void fb_long_62_insert_atomic() { go('fb_long_62', false, true); }
+    @IsTest static void fb_long_62_update_partial() { go('fb_long_62', true, false); }
+    @IsTest static void fb_long_62_update_atomic() { go('fb_long_62', true, true); }
+    @IsTest static void fb_long_50_insert_partial() { go('fb_long_50', false, false); }
+    @IsTest static void fb_long_50_insert_atomic() { go('fb_long_50', false, true); }
+    @IsTest static void fb_long_50_update_partial() { go('fb_long_50', true, false); }
+    @IsTest static void fb_long_50_update_atomic() { go('fb_long_50', true, true); }
+    @IsTest static void fb_old_62_insert_partial() { go('fb_old_62', false, false); }
+    @IsTest static void fb_old_62_insert_atomic() { go('fb_old_62', false, true); }
+    @IsTest static void fb_old_62_update_partial() { go('fb_old_62', true, false); }
+    @IsTest static void fb_old_62_update_atomic() { go('fb_old_62', true, true); }
+    @IsTest static void fb_old_50_insert_partial() { go('fb_old_50', false, false); }
+    @IsTest static void fb_old_50_insert_atomic() { go('fb_old_50', false, true); }
+    @IsTest static void fb_old_50_update_partial() { go('fb_old_50', true, false); }
+    @IsTest static void fb_old_50_update_atomic() { go('fb_old_50', true, true); }
+    @IsTest static void fb_nope_62_insert_partial() { go('fb_nope_62', false, false); }
+    @IsTest static void fb_nope_62_insert_atomic() { go('fb_nope_62', false, true); }
+    @IsTest static void fb_nope_62_update_partial() { go('fb_nope_62', true, false); }
+    @IsTest static void fb_nope_62_update_atomic() { go('fb_nope_62', true, true); }
+    @IsTest static void fb_nope_50_insert_partial() { go('fb_nope_50', false, false); }
+    @IsTest static void fb_nope_50_insert_atomic() { go('fb_nope_50', false, true); }
+    @IsTest static void fb_nope_50_update_partial() { go('fb_nope_50', true, false); }
+    @IsTest static void fb_nope_50_update_atomic() { go('fb_nope_50', true, true); }
+    @IsTest static void fb_num_62_insert_partial() { go('fb_num_62', false, false); }
+    @IsTest static void fb_num_62_insert_atomic() { go('fb_num_62', false, true); }
+    @IsTest static void fb_num_62_update_partial() { go('fb_num_62', true, false); }
+    @IsTest static void fb_num_62_update_atomic() { go('fb_num_62', true, true); }
+    @IsTest static void fb_num_50_insert_partial() { go('fb_num_50', false, false); }
+    @IsTest static void fb_num_50_insert_atomic() { go('fb_num_50', false, true); }
+    @IsTest static void fb_num_50_update_partial() { go('fb_num_50', true, false); }
+    @IsTest static void fb_num_50_update_atomic() { go('fb_num_50', true, true); }
+    @IsTest static void fb_good_62_insert_partial() { go('fb_good_62', false, false); }
+    @IsTest static void fb_good_62_insert_atomic() { go('fb_good_62', false, true); }
+    @IsTest static void fb_good_62_update_partial() { go('fb_good_62', true, false); }
+    @IsTest static void fb_good_62_update_atomic() { go('fb_good_62', true, true); }
+    @IsTest static void fb_good_50_insert_partial() { go('fb_good_50', false, false); }
+    @IsTest static void fb_good_50_insert_atomic() { go('fb_good_50', false, true); }
+    @IsTest static void fb_good_50_update_partial() { go('fb_good_50', true, false); }
+    @IsTest static void fb_good_50_update_atomic() { go('fb_good_50', true, true); }
+    @IsTest static void fa_fx_62_insert_partial() { go('fa_fx_62', false, false); }
+    @IsTest static void fa_fx_62_insert_atomic() { go('fa_fx_62', false, true); }
+    @IsTest static void fa_fx_62_update_partial() { go('fa_fx_62', true, false); }
+    @IsTest static void fa_fx_62_update_atomic() { go('fa_fx_62', true, true); }
+    @IsTest static void fa_fx_50_insert_partial() { go('fa_fx_50', false, false); }
+    @IsTest static void fa_fx_50_insert_atomic() { go('fa_fx_50', false, true); }
+    @IsTest static void fa_fx_50_update_partial() { go('fa_fx_50', true, false); }
+    @IsTest static void fa_fx_50_update_atomic() { go('fa_fx_50', true, true); }
+    @IsTest static void fa_long_62_insert_partial() { go('fa_long_62', false, false); }
+    @IsTest static void fa_long_62_insert_atomic() { go('fa_long_62', false, true); }
+    @IsTest static void fa_long_62_update_partial() { go('fa_long_62', true, false); }
+    @IsTest static void fa_long_62_update_atomic() { go('fa_long_62', true, true); }
+    @IsTest static void fa_long_50_insert_partial() { go('fa_long_50', false, false); }
+    @IsTest static void fa_long_50_insert_atomic() { go('fa_long_50', false, true); }
+    @IsTest static void fa_long_50_update_partial() { go('fa_long_50', true, false); }
+    @IsTest static void fa_long_50_update_atomic() { go('fa_long_50', true, true); }
+    @IsTest static void fa_old_62_insert_partial() { go('fa_old_62', false, false); }
+    @IsTest static void fa_old_62_insert_atomic() { go('fa_old_62', false, true); }
+    @IsTest static void fa_old_62_update_partial() { go('fa_old_62', true, false); }
+    @IsTest static void fa_old_62_update_atomic() { go('fa_old_62', true, true); }
+    @IsTest static void fa_old_50_insert_partial() { go('fa_old_50', false, false); }
+    @IsTest static void fa_old_50_insert_atomic() { go('fa_old_50', false, true); }
+    @IsTest static void fa_old_50_update_partial() { go('fa_old_50', true, false); }
+    @IsTest static void fa_old_50_update_atomic() { go('fa_old_50', true, true); }
+    @IsTest static void fa_nope_62_insert_partial() { go('fa_nope_62', false, false); }
+    @IsTest static void fa_nope_62_insert_atomic() { go('fa_nope_62', false, true); }
+    @IsTest static void fa_nope_62_update_partial() { go('fa_nope_62', true, false); }
+    @IsTest static void fa_nope_62_update_atomic() { go('fa_nope_62', true, true); }
+    @IsTest static void fa_nope_50_insert_partial() { go('fa_nope_50', false, false); }
+    @IsTest static void fa_nope_50_insert_atomic() { go('fa_nope_50', false, true); }
+    @IsTest static void fa_nope_50_update_partial() { go('fa_nope_50', true, false); }
+    @IsTest static void fa_nope_50_update_atomic() { go('fa_nope_50', true, true); }
+    @IsTest static void fa_num_62_insert_partial() { go('fa_num_62', false, false); }
+    @IsTest static void fa_num_62_insert_atomic() { go('fa_num_62', false, true); }
+    @IsTest static void fa_num_62_update_partial() { go('fa_num_62', true, false); }
+    @IsTest static void fa_num_62_update_atomic() { go('fa_num_62', true, true); }
+    @IsTest static void fa_num_50_insert_partial() { go('fa_num_50', false, false); }
+    @IsTest static void fa_num_50_insert_atomic() { go('fa_num_50', false, true); }
+    @IsTest static void fa_num_50_update_partial() { go('fa_num_50', true, false); }
+    @IsTest static void fa_num_50_update_atomic() { go('fa_num_50', true, true); }
+    @IsTest static void fa_good_62_insert_partial() { go('fa_good_62', false, false); }
+    @IsTest static void fa_good_62_insert_atomic() { go('fa_good_62', false, true); }
+    @IsTest static void fa_good_62_update_partial() { go('fa_good_62', true, false); }
+    @IsTest static void fa_good_62_update_atomic() { go('fa_good_62', true, true); }
+    @IsTest static void fa_good_50_insert_partial() { go('fa_good_50', false, false); }
+    @IsTest static void fa_good_50_insert_atomic() { go('fa_good_50', false, true); }
+    @IsTest static void fa_good_50_update_partial() { go('fa_good_50', true, false); }
+    @IsTest static void fa_good_50_update_atomic() { go('fa_good_50', true, true); }
+    @IsTest static void wf_fx_insert_partial() { go('wf_fx', false, false); }
+    @IsTest static void wf_fx_insert_atomic() { go('wf_fx', false, true); }
+    @IsTest static void wf_fx_update_partial() { go('wf_fx', true, false); }
+    @IsTest static void wf_fx_update_atomic() { go('wf_fx', true, true); }
+    @IsTest static void wf_num_insert_partial() { go('wf_num', false, false); }
+    @IsTest static void wf_num_insert_atomic() { go('wf_num', false, true); }
+    @IsTest static void wf_num_update_partial() { go('wf_num', true, false); }
+    @IsTest static void wf_num_update_atomic() { go('wf_num', true, true); }
+    @IsTest static void wf_old_insert_partial() { go('wf_old', false, false); }
+    @IsTest static void wf_old_insert_atomic() { go('wf_old', false, true); }
+    @IsTest static void wf_old_update_partial() { go('wf_old', true, false); }
+    @IsTest static void wf_old_update_atomic() { go('wf_old', true, true); }
+    @IsTest static void wf_nope_insert_partial() { go('wf_nope', false, false); }
+    @IsTest static void wf_nope_insert_atomic() { go('wf_nope', false, true); }
+    @IsTest static void wf_nope_update_partial() { go('wf_nope', true, false); }
+    @IsTest static void wf_nope_update_atomic() { go('wf_nope', true, true); }
+    @IsTest static void wf_good_insert_partial() { go('wf_good', false, false); }
+    @IsTest static void wf_good_insert_atomic() { go('wf_good', false, true); }
+    @IsTest static void wf_good_update_partial() { go('wf_good', true, false); }
+    @IsTest static void wf_good_update_atomic() { go('wf_good', true, true); }
+    @IsTest static void apex_text_insert_partial() { go('apex_text', false, false); }
+    @IsTest static void apex_text_insert_atomic() { go('apex_text', false, true); }
+    @IsTest static void apex_text_update_partial() { go('apex_text', true, false); }
+    @IsTest static void apex_text_update_atomic() { go('apex_text', true, true); }
+    @IsTest static void apex_old_insert_partial() { go('apex_old', false, false); }
+    @IsTest static void apex_old_insert_atomic() { go('apex_old', false, true); }
+    @IsTest static void apex_old_update_partial() { go('apex_old', true, false); }
+    @IsTest static void apex_old_update_atomic() { go('apex_old', true, true); }
+    @IsTest static void apex_nope_insert_partial() { go('apex_nope', false, false); }
+    @IsTest static void apex_nope_insert_atomic() { go('apex_nope', false, true); }
+    @IsTest static void apex_nope_update_partial() { go('apex_nope', true, false); }
+    @IsTest static void apex_nope_update_atomic() { go('apex_nope', true, true); }
+    @IsTest static void apex_num_insert_partial() { go('apex_num', false, false); }
+    @IsTest static void apex_num_insert_atomic() { go('apex_num', false, true); }
+    @IsTest static void apex_num_update_partial() { go('apex_num', true, false); }
+    @IsTest static void apex_num_update_atomic() { go('apex_num', true, true); }
+}

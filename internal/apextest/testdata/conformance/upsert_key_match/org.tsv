@@ -1,0 +1,97 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+SeTwoTest.KeyI_both_atomic	50.0	istest	true	false	OBS sent "abc ","ABC": caught index 0 DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyI__c) / caught index 1 DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyI__c) | stored "abc"/old | triggers	50.0	50.0
+SeTwoTest.KeyI_both_atomic	62.0	istest	true	false	OBS sent "abc ","ABC": caught index 0 DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyI__c) / caught index 1 DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyI__c) | stored "abc"/old | triggers	62.0	62.0
+SeTwoTest.KeyI_both_partial	50.0	istest	true	false	OBS sent "abc ","ABC": DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyI__c) | stored "abc"/old | triggers	50.0	50.0
+SeTwoTest.KeyI_both_partial	62.0	istest	true	false	OBS sent "abc ","ABC": DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyI__c) | stored "abc"/old | triggers	62.0	62.0
+SeTwoTest.KeyI_lead_atomic	50.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_lead_atomic	62.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_lead_partial	50.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_lead_partial	62.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_other_atomic	50.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyI_other_atomic	62.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyI_other_partial	50.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyI_other_partial	62.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyI_same_atomic	50.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_same_atomic	62.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_same_partial	50.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_same_partial	62.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_trail_atomic	50.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_trail_atomic	62.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_trail_partial	50.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_trail_partial	62.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_trailupper_atomic	50.0	istest	true	false	OBS sent "ABC ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_trailupper_atomic	62.0	istest	true	false	OBS sent "ABC ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_trailupper_partial	50.0	istest	true	false	OBS sent "ABC ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_trailupper_partial	62.0	istest	true	false	OBS sent "ABC ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_two_atomic	50.0	istest	true	false	OBS sent "new","NEW ": caught index 0 DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / caught index 1 DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old | triggers	50.0	50.0
+SeTwoTest.KeyI_two_atomic	62.0	istest	true	false	OBS sent "new","NEW ": caught index 0 DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / caught index 1 DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old | triggers	62.0	62.0
+SeTwoTest.KeyI_two_partial	50.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old | triggers	50.0	50.0
+SeTwoTest.KeyI_two_partial	62.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old | triggers	62.0	62.0
+SeTwoTest.KeyI_upper_atomic	50.0	istest	true	false	OBS sent "ABC": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_upper_atomic	62.0	istest	true	false	OBS sent "ABC": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyI_upper_partial	50.0	istest	true	false	OBS sent "ABC": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyI_upper_partial	62.0	istest	true	false	OBS sent "ABC": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_both_atomic	50.0	istest	true	false	OBS sent "abc ","ABC": caught index 0 DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyN__c) / caught index 1 DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyN__c) | stored "abc"/old | triggers	50.0	50.0
+SeTwoTest.KeyN_both_atomic	62.0	istest	true	false	OBS sent "abc ","ABC": caught index 0 DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyN__c) / caught index 1 DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyN__c) | stored "abc"/old | triggers	62.0	62.0
+SeTwoTest.KeyN_both_partial	50.0	istest	true	false	OBS sent "abc ","ABC": DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyN__c) | stored "abc"/old | triggers	50.0	50.0
+SeTwoTest.KeyN_both_partial	62.0	istest	true	false	OBS sent "abc ","ABC": DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: abc} (KeyN__c) | stored "abc"/old | triggers	62.0	62.0
+SeTwoTest.KeyN_lead_atomic	50.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_lead_atomic	62.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_lead_partial	50.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_lead_partial	62.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_other_atomic	50.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyN_other_atomic	62.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyN_other_partial	50.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyN_other_partial	62.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyN_same_atomic	50.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_same_atomic	62.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_same_partial	50.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_same_partial	62.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_trail_atomic	50.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_trail_atomic	62.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_trail_partial	50.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_trail_partial	62.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_trailupper_atomic	50.0	istest	true	false	OBS sent "ABC ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_trailupper_atomic	62.0	istest	true	false	OBS sent "ABC ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_trailupper_partial	50.0	istest	true	false	OBS sent "ABC ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_trailupper_partial	62.0	istest	true	false	OBS sent "ABC ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_two_atomic	50.0	istest	true	false	OBS sent "new","NEW ": caught index 0 DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / caught index 1 DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old | triggers	50.0	50.0
+SeTwoTest.KeyN_two_atomic	62.0	istest	true	false	OBS sent "new","NEW ": caught index 0 DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / caught index 1 DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old | triggers	62.0	62.0
+SeTwoTest.KeyN_two_partial	50.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old | triggers	50.0	50.0
+SeTwoTest.KeyN_two_partial	62.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old | triggers	62.0	62.0
+SeTwoTest.KeyN_upper_atomic	50.0	istest	true	false	OBS sent "ABC": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_upper_atomic	62.0	istest	true	false	OBS sent "ABC": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyN_upper_partial	50.0	istest	true	false	OBS sent "ABC": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyN_upper_partial	62.0	istest	true	false	OBS sent "ABC": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_both_atomic	50.0	istest	true	false	OBS sent "abc ","ABC": updated the stored one / created | stored "abc"/new "ABC"/new | triggers IB1,IA1,UB1,UA1	50.0	50.0
+SeTwoTest.KeyS_both_atomic	62.0	istest	true	false	OBS sent "abc ","ABC": updated the stored one / created | stored "abc"/new "ABC"/new | triggers IB1,IA1,UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_both_partial	50.0	istest	true	false	OBS sent "abc ","ABC": updated the stored one / created | stored "abc"/new "ABC"/new | triggers IB1,IA1,UB1,UA1	50.0	50.0
+SeTwoTest.KeyS_both_partial	62.0	istest	true	false	OBS sent "abc ","ABC": updated the stored one / created | stored "abc"/new "ABC"/new | triggers IB1,IA1,UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_lead_atomic	50.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyS_lead_atomic	62.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_lead_partial	50.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyS_lead_partial	62.0	istest	true	false	OBS sent " abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_other_atomic	50.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyS_other_atomic	62.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyS_other_partial	50.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyS_other_partial	62.0	istest	true	false	OBS sent "abd": created | stored "abc"/old "abd"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyS_same_atomic	50.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyS_same_atomic	62.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_same_partial	50.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyS_same_partial	62.0	istest	true	false	OBS sent "abc": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_trail_atomic	50.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyS_trail_atomic	62.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_trail_partial	50.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	50.0	50.0
+SeTwoTest.KeyS_trail_partial	62.0	istest	true	false	OBS sent "abc ": updated the stored one | stored "abc"/new | triggers UB1,UA1	62.0	62.0
+SeTwoTest.KeyS_trailupper_atomic	50.0	istest	true	false	OBS sent "ABC ": created | stored "abc"/old "ABC"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyS_trailupper_atomic	62.0	istest	true	false	OBS sent "ABC ": created | stored "abc"/old "ABC"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyS_trailupper_partial	50.0	istest	true	false	OBS sent "ABC ": created | stored "abc"/old "ABC"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyS_trailupper_partial	62.0	istest	true	false	OBS sent "ABC ": created | stored "abc"/old "ABC"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyS_two_atomic	50.0	istest	true	false	OBS sent "new","NEW ": created / created | stored "abc"/old "new"/new "NEW"/new | triggers IB2,IA2	50.0	50.0
+SeTwoTest.KeyS_two_atomic	62.0	istest	true	false	OBS sent "new","NEW ": created / created | stored "abc"/old "new"/new "NEW"/new | triggers IB2,IA2	62.0	62.0
+SeTwoTest.KeyS_two_partial	50.0	istest	true	false	OBS sent "new","NEW ": created / created | stored "abc"/old "new"/new "NEW"/new | triggers IB2,IA2	50.0	50.0
+SeTwoTest.KeyS_two_partial	62.0	istest	true	false	OBS sent "new","NEW ": created / created | stored "abc"/old "new"/new "NEW"/new | triggers IB2,IA2	62.0	62.0
+SeTwoTest.KeyS_upper_atomic	50.0	istest	true	false	OBS sent "ABC": created | stored "abc"/old "ABC"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyS_upper_atomic	62.0	istest	true	false	OBS sent "ABC": created | stored "abc"/old "ABC"/new | triggers IB1,IA1	62.0	62.0
+SeTwoTest.KeyS_upper_partial	50.0	istest	true	false	OBS sent "ABC": created | stored "abc"/old "ABC"/new | triggers IB1,IA1	50.0	50.0
+SeTwoTest.KeyS_upper_partial	62.0	istest	true	false	OBS sent "ABC": created | stored "abc"/old "ABC"/new | triggers IB1,IA1	62.0	62.0

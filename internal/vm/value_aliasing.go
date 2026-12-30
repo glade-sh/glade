@@ -3006,11 +3006,6 @@ func (vm *VM) recordCollectionMutation(ref uint64, updated ...Value) {
 	}
 	vm.rememberCollectionMutationRef(ref)
 	if len(updated) > 0 {
-		for a := vm.flowAttempt; a != nil; a = a.outer {
-			if a.statics != nil {
-				a.statics.noteCollection(updated[0])
-			}
-		}
 		vm.followFixedSearchResults(updated[0])
 	}
 	recorder := vm.perfRecorder

@@ -1,0 +1,1 @@
+public class AqInt { @InvocableMethod(label='AqInt') public static List<String> call(List<Integer> vals) { AqLog.calls.add('size ' + vals.size() + ' ' + JSON.serialize(vals)); List<String> l = new List<String>(); for (Integer v : vals) l.add('got ' + v); return l; } }

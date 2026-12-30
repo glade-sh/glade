@@ -1,0 +1,1 @@
+@IsTest private class TierUse { @IsTest static void go() { insert new Account(Name = 'x'); String r; Schema.SObjectField f = Account.Tier; r = String.valueOf(f); System.assert(false, 'OBS ' + r); } }

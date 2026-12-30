@@ -1,13 +1,9 @@
 shapes	apis	class	method	fact
 developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kContentDocument	put
 developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	put
-developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	q
 developer b2b	50.0	R2AccCus	kProfile	put
-developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	q
 developer b2b	50.0 62.0 67.0 68.0	R2AccMin	kOrganization	put
-developer b2b	50.0 62.0 67.0 68.0	R2AccMin	kOrganization	q
 developer b2b	50.0	R2AccMin	kProfile	put
-developer b2b	50.0 62.0 67.0 68.0	R2AccMin	kProfile	q
 developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kContentDocument	put
 developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kEvent	iu
 developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kOrganization	put

@@ -1,5 +1,1 @@
 id	api	glade
-assignKeyCallerObject	50.0 62.0 67.0 68.0	Illegal assignment from Map<Caller,String> to Map<Object, String>
-ElmAssignSetChildBase	50.0 62.0 67.0 68.0	ElmAssignSetChildBase: Illegal assignment from Set<ElmAssignSetChildBase.Child> to Set<Base>
-ElmAssignSetLeafFace	50.0 62.0 67.0 68.0	ElmAssignSetLeafFace: Illegal assignment from Set<ElmAssignSetLeafFace.Leaf> to Set<Face>
-ElmAssignKeyCallerObject	50.0 62.0 67.0 68.0	ElmAssignKeyCallerObject: Illegal assignment from Map<ElmAssignKeyCallerObject.Caller,String> to Map<Object, String>

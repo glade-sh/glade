@@ -15,8 +15,9 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// RestartingServer owns the current server. Each request keeps a reference
-// through the last byte of its response. Only writers hold up replacement.
+// RestartingServer owns the current server. A request keeps a reference until
+// its response is built: a download holds only the bytes. Only writers hold up
+// replacement.
 type RestartingServer struct {
 	start func() (*Server, error)
 
@@ -81,20 +82,21 @@ func (h *RestartingServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	write := requestCanWrite(r)
 	s, busy := h.acquire(write)
 	if s == nil && busy {
-		http.Error(w, "waiting for earlier downloads to finish. Try again shortly", http.StatusServiceUnavailable)
+		http.Error(w, "waiting for earlier requests to finish. Try again shortly", http.StatusServiceUnavailable)
 		return
 	}
 	if s == nil {
 		http.Error(w, "server closed", http.StatusServiceUnavailable)
 		return
 	}
-	defer h.release(s)
-	if busy && write {
-		writeSalesforceError(w, errStoreFailure, foreignCommitMessage)
-		return
-	}
 	reply := &pendingResponse{ResponseWriter: w}
 	func() {
+		// A slow client must not keep a replaced server open.
+		defer h.release(s)
+		if busy && write {
+			writeSalesforceError(reply, errStoreFailure, foreignCommitMessage)
+			return
+		}
 		if write {
 			defer h.endWrite()
 		}
@@ -288,6 +290,15 @@ func (h *RestartingServer) restart(old *Server, revision storage.SQLiteRevision,
 		}
 		h.mu.Lock()
 	}
+	// A server lock comes before h.mu. If the old one is not free in time,
+	// the new server starts without what clients still hold.
+	writing := h.writers != 0
+	h.mu.Unlock()
+	locked := !writing && lockWithin(&old.mu, restartWriteWait/4)
+	if locked {
+		defer old.mu.Unlock()
+	}
+	h.mu.Lock()
 	switch {
 	case old != h.current || project != h.projectVersion:
 		// A dev reload published newer source while we were reading.
@@ -303,7 +314,13 @@ func (h *RestartingServer) restart(old *Server, revision storage.SQLiteRevision,
 		next.nextDevRunSeq = old.nextDevRunSeq
 		next.localPlatformEvents.latest = old.localPlatformEvents.latest
 		h.retired++
+		// No request has next yet, so its lock is free.
+		next.mu.Lock()
 		h.install(next)
+		if locked {
+			carryState(old, next)
+		}
+		next.mu.Unlock()
 		next = nil
 	}
 	close(h.building)
@@ -312,6 +329,15 @@ func (h *RestartingServer) restart(old *Server, revision storage.SQLiteRevision,
 	if next != nil {
 		closeRetired(next)
 	}
+}
+
+func lockWithin(mu *sync.RWMutex, wait time.Duration) bool {
+	for deadline := time.Now().Add(wait); !mu.TryLock(); time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			return false
+		}
+	}
+	return true
 }
 
 func (h *RestartingServer) Close() error {
@@ -378,17 +404,18 @@ func (h *RestartingServer) ProjectGeneration() uint64 {
 	return h.current.generation
 }
 
-// ReloadProjectGeneration reports whether the source still belongs to this server.
-func (s *Server) ReloadProjectGeneration(generation uint64, source SourceMetadata, index typesys.Index, runtime *vm.VM, runtimeErr error) (bool, error) {
+// ReloadProjectGeneration reports whether the source still belongs to this
+// server. A nil refresh leaves objects, fields and labels as they are.
+func (s *Server) ReloadProjectGeneration(generation uint64, source SourceMetadata, index typesys.Index, runtime *vm.VM, runtimeErr error, refresh ProjectOrgRefresh) (bool, error) {
 	if generation != s.generation {
 		return false, nil
 	}
-	return true, s.ReloadProjectState(source, index, runtime, runtimeErr)
+	return true, s.reloadProjectState(source, index, runtime, runtimeErr, refresh)
 }
 
 // Pin the generation across publication. A concurrent replacement also
 // discards its candidate if it began reading before this installation.
-func (h *RestartingServer) ReloadProjectGeneration(generation uint64, source SourceMetadata, index typesys.Index, runtime *vm.VM, runtimeErr error) (bool, error) {
+func (h *RestartingServer) ReloadProjectGeneration(generation uint64, source SourceMetadata, index typesys.Index, runtime *vm.VM, runtimeErr error, refresh ProjectOrgRefresh) (bool, error) {
 	h.mu.Lock()
 	s := h.current
 	if s == nil {
@@ -404,7 +431,7 @@ func (h *RestartingServer) ReloadProjectGeneration(generation uint64, source Sou
 	h.mu.Unlock()
 	defer h.release(s)
 	defer h.endWrite()
-	err := s.ReloadProjectState(source, index, runtime, runtimeErr)
+	err := s.reloadProjectState(source, index, runtime, runtimeErr, refresh)
 	h.mu.Lock()
 	h.projectVersion++
 	h.refused = storage.SQLiteRevision{}

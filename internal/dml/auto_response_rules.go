@@ -49,7 +49,7 @@ func (e *Engine) AutoResponseSubject(input storage.Record) (string, bool, error)
 			if !capturedResponseCriteria(entry) {
 				return "", false, fmt.Errorf("dml: unsupported auto-response rule criteria in %s", rule.Name)
 			}
-			matches, supported := e.assignmentEntryMatches(storage.AssignmentRuleEntry{Formula: entry.Formula, BooleanFilter: entry.BooleanFilter, Criteria: entry.Criteria}, record, state.Definition)
+			matches, supported := e.assignmentEntryMatches(autoResponseRule, storage.AssignmentRuleEntry{Formula: entry.Formula, BooleanFilter: entry.BooleanFilter, Criteria: entry.Criteria}, record, state.Definition)
 			if !supported {
 				return "", false, fmt.Errorf("dml: unsupported auto-response rule criteria in %s", rule.Name)
 			}

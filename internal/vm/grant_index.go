@@ -107,7 +107,9 @@ func objectPermissionKey(namespace, parent, object string) string {
 	return permissionParentKey(parent) + "/" + fieldPermissionNameKey(namespace, object)
 }
 
-// objectPermissionRows returns the rows of parentID that name the object.
+// objectPermissionRows returns the rows of parentID that name the object. A deleted row
+// gives nothing: in an org it is gone.
+// NATIVE object_permissions_deleted/org.tsv istest 62.0 67.0
 func (vm *VM) objectPermissionRows(parentID, objectName string) []objectPermissionRow {
 	state, ok := vm.Org.Objects["ObjectPermissions"]
 	if !ok {
@@ -116,6 +118,9 @@ func (vm *VM) objectPermissionRows(parentID, objectName string) []objectPermissi
 	build := func(state storage.ObjectState, only string) map[string][]objectPermissionRow {
 		rows := make(map[string][]objectPermissionRow)
 		for _, record := range state.Records {
+			if record.System.IsDeleted {
+				continue
+			}
 			parent, parentOK := record.GetField("ParentId")
 			object, objectOK := record.GetField("SObjectType")
 			if !parentOK || !objectOK || object.Kind != storage.ValueString {

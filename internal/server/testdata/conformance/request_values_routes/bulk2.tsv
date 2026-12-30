@@ -1,0 +1,217 @@
+operation	api	case	field	cell	result	error	saved
+update	62.0	good1	Num__c	1	job JobComplete: ok		1.0
+update	62.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'abc' is not valid for the type xsd:double:Num__c --	5.0
+update	62.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '1,000' is not valid for the type xsd:double:Num__c --	5.0
+update	62.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'true' is not valid for the type xsd:double:Num__c --	5.0
+update	62.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'false' is not valid for the type xsd:double:Num__c --	5.0
+update	62.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, ' ' is not valid for the type xsd:double:Num__c --	5.0
+update	62.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: 1.2345678901E10:Num__c --	5.0
+update	62.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+update	62.0	num_empty	Num__c		job JobComplete: ok		5.0
+update	62.0	good2	Num__c	2	job JobComplete: ok		2.0
+update	62.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+update	62.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+update	62.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	True
+update	62.0	box_empty	Box__c		job JobComplete: ok		True
+update	62.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+update	62.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+update	62.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	2020-01-01T00:00:00.000+0000
+update	62.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	01:00:00.000Z
+upsert known	62.0	good1	Num__c	1	job JobComplete: ok		1.0
+upsert known	62.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	62.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '1,000' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	62.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'true' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	62.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'false' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	62.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, ' ' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	62.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: 1.2345678901E10:Num__c --	5.0
+upsert known	62.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+upsert known	62.0	num_empty	Num__c		job JobComplete: ok		5.0
+upsert known	62.0	good2	Num__c	2	job JobComplete: ok		2.0
+upsert known	62.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+upsert known	62.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+upsert known	62.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	True
+upsert known	62.0	box_empty	Box__c		job JobComplete: ok		True
+upsert known	62.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+upsert known	62.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+upsert known	62.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	2020-01-01T00:00:00.000+0000
+upsert known	62.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	01:00:00.000Z
+upsert new	62.0	good1	Num__c	1	job JobComplete: ok		1.0
+upsert new	62.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not valid for the type xsd:double:Num__c --	no row
+upsert new	62.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '1,000' is not valid for the type xsd:double:Num__c --	no row
+upsert new	62.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'true' is not valid for the type xsd:double:Num__c --	no row
+upsert new	62.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'false' is not valid for the type xsd:double:Num__c --	no row
+upsert new	62.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, ' ' is not valid for the type xsd:double:Num__c --	no row
+upsert new	62.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: 1.2345678901E10:Num__c --	no row
+upsert new	62.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+upsert new	62.0	num_empty	Num__c		job JobComplete: ok		None
+upsert new	62.0	good2	Num__c	2	job JobComplete: ok		2.0
+upsert new	62.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	no row
+upsert new	62.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	no row
+upsert new	62.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	no row
+upsert new	62.0	box_empty	Box__c		job JobComplete: ok		False
+upsert new	62.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	no row
+upsert new	62.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	no row
+upsert new	62.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	no row
+upsert new	62.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	no row
+update	68.0	good1	Num__c	1	job JobComplete: ok		1.0
+update	68.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'abc' is not valid for the type xsd:double:Num__c --	5.0
+update	68.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '1,000' is not valid for the type xsd:double:Num__c --	5.0
+update	68.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'true' is not valid for the type xsd:double:Num__c --	5.0
+update	68.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'false' is not valid for the type xsd:double:Num__c --	5.0
+update	68.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, ' ' is not valid for the type xsd:double:Num__c --	5.0
+update	68.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: the number 1.2345678901E10 is too large; please enter a value with no more than 10 digits and 2 decimal places:Num__c --	5.0
+update	68.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+update	68.0	num_empty	Num__c		job JobComplete: ok		5.0
+update	68.0	good2	Num__c	2	job JobComplete: ok		2.0
+update	68.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+update	68.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+update	68.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	True
+update	68.0	box_empty	Box__c		job JobComplete: ok		True
+update	68.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+update	68.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+update	68.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	2020-01-01T00:00:00.000+0000
+update	68.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	01:00:00.000Z
+upsert known	68.0	good1	Num__c	1	job JobComplete: ok		1.0
+upsert known	68.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	68.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '1,000' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	68.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'true' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	68.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'false' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	68.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, ' ' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	68.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: the number 1.2345678901E10 is too large; please enter a value with no more than 10 digits and 2 decimal places:Num__c --	5.0
+upsert known	68.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+upsert known	68.0	num_empty	Num__c		job JobComplete: ok		5.0
+upsert known	68.0	good2	Num__c	2	job JobComplete: ok		2.0
+upsert known	68.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+upsert known	68.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+upsert known	68.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	True
+upsert known	68.0	box_empty	Box__c		job JobComplete: ok		True
+upsert known	68.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+upsert known	68.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+upsert known	68.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	2020-01-01T00:00:00.000+0000
+upsert known	68.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	01:00:00.000Z
+upsert new	68.0	good1	Num__c	1	job JobComplete: ok		1.0
+upsert new	68.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not valid for the type xsd:double:Num__c --	no row
+upsert new	68.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '1,000' is not valid for the type xsd:double:Num__c --	no row
+upsert new	68.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'true' is not valid for the type xsd:double:Num__c --	no row
+upsert new	68.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'false' is not valid for the type xsd:double:Num__c --	no row
+upsert new	68.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, ' ' is not valid for the type xsd:double:Num__c --	no row
+upsert new	68.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: the number 1.2345678901E10 is too large; please enter a value with no more than 10 digits and 2 decimal places:Num__c --	no row
+upsert new	68.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+upsert new	68.0	num_empty	Num__c		job JobComplete: ok		None
+upsert new	68.0	good2	Num__c	2	job JobComplete: ok		2.0
+upsert new	68.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	no row
+upsert new	68.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	no row
+upsert new	68.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	no row
+upsert new	68.0	box_empty	Box__c		job JobComplete: ok		False
+upsert new	68.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	no row
+upsert new	68.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	no row
+upsert new	68.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	no row
+upsert new	68.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	no row
+update	50.0	good1	Num__c	1	job JobComplete: ok		1.0
+update	50.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'abc' is not valid for the type xsd:double:Num__c --	5.0
+update	50.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '1,000' is not valid for the type xsd:double:Num__c --	5.0
+update	50.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'true' is not valid for the type xsd:double:Num__c --	5.0
+update	50.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'false' is not valid for the type xsd:double:Num__c --	5.0
+update	50.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, ' ' is not valid for the type xsd:double:Num__c --	5.0
+update	50.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: 1.2345678901E10:Num__c --	5.0
+update	50.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+update	50.0	num_empty	Num__c		job JobComplete: ok		5.0
+update	50.0	good2	Num__c	2	job JobComplete: ok		2.0
+update	50.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+update	50.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+update	50.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	True
+update	50.0	box_empty	Box__c		job JobComplete: ok		True
+update	50.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+update	50.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+update	50.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	2020-01-01T00:00:00.000+0000
+update	50.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	01:00:00.000Z
+upsert known	50.0	good1	Num__c	1	job JobComplete: ok		1.0
+upsert known	50.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	50.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '1,000' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	50.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'true' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	50.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'false' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	50.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, ' ' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	50.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: 1.2345678901E10:Num__c --	5.0
+upsert known	50.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+upsert known	50.0	num_empty	Num__c		job JobComplete: ok		5.0
+upsert known	50.0	good2	Num__c	2	job JobComplete: ok		2.0
+upsert known	50.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+upsert known	50.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+upsert known	50.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	True
+upsert known	50.0	box_empty	Box__c		job JobComplete: ok		True
+upsert known	50.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+upsert known	50.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+upsert known	50.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	2020-01-01T00:00:00.000+0000
+upsert known	50.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	01:00:00.000Z
+upsert new	50.0	good1	Num__c	1	job JobComplete: ok		1.0
+upsert new	50.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not valid for the type xsd:double:Num__c --	no row
+upsert new	50.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '1,000' is not valid for the type xsd:double:Num__c --	no row
+upsert new	50.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'true' is not valid for the type xsd:double:Num__c --	no row
+upsert new	50.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'false' is not valid for the type xsd:double:Num__c --	no row
+upsert new	50.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, ' ' is not valid for the type xsd:double:Num__c --	no row
+upsert new	50.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: 1.2345678901E10:Num__c --	no row
+upsert new	50.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+upsert new	50.0	num_empty	Num__c		job JobComplete: ok		None
+upsert new	50.0	good2	Num__c	2	job JobComplete: ok		2.0
+upsert new	50.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	no row
+upsert new	50.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	no row
+upsert new	50.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	no row
+upsert new	50.0	box_empty	Box__c		job JobComplete: ok		False
+upsert new	50.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	no row
+upsert new	50.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	no row
+upsert new	50.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	no row
+upsert new	50.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	no row
+update	67.0	good1	Num__c	1	job JobComplete: ok		1.0
+update	67.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'abc' is not valid for the type xsd:double:Num__c --	5.0
+update	67.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '1,000' is not valid for the type xsd:double:Num__c --	5.0
+update	67.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'true' is not valid for the type xsd:double:Num__c --	5.0
+update	67.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'false' is not valid for the type xsd:double:Num__c --	5.0
+update	67.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, ' ' is not valid for the type xsd:double:Num__c --	5.0
+update	67.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: the number 1.2345678901E10 is too large; please enter a value with no more than 10 digits and 2 decimal places:Num__c --	5.0
+update	67.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+update	67.0	num_empty	Num__c		job JobComplete: ok		5.0
+update	67.0	good2	Num__c	2	job JobComplete: ok		2.0
+update	67.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+update	67.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+update	67.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	True
+update	67.0	box_empty	Box__c		job JobComplete: ok		True
+update	67.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+update	67.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+update	67.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	2020-01-01T00:00:00.000+0000
+update	67.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 1. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	01:00:00.000Z
+upsert known	67.0	good1	Num__c	1	job JobComplete: ok		1.0
+upsert known	67.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	67.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '1,000' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	67.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'true' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	67.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'false' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	67.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, ' ' is not valid for the type xsd:double:Num__c --	5.0
+upsert known	67.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: the number 1.2345678901E10 is too large; please enter a value with no more than 10 digits and 2 decimal places:Num__c --	5.0
+upsert known	67.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+upsert known	67.0	num_empty	Num__c		job JobComplete: ok		5.0
+upsert known	67.0	good2	Num__c	2	job JobComplete: ok		2.0
+upsert known	67.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+upsert known	67.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	True
+upsert known	67.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	True
+upsert known	67.0	box_empty	Box__c		job JobComplete: ok		True
+upsert known	67.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+upsert known	67.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	2020-01-01
+upsert known	67.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	2020-01-01T00:00:00.000+0000
+upsert known	67.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	01:00:00.000Z
+upsert new	67.0	good1	Num__c	1	job JobComplete: ok		1.0
+upsert new	67.0	num_abc	Num__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not valid for the type xsd:double:Num__c --	no row
+upsert new	67.0	num_group	Num__c	1,000	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '1,000' is not valid for the type xsd:double:Num__c --	no row
+upsert new	67.0	num_true	Num__c	true	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'true' is not valid for the type xsd:double:Num__c --	no row
+upsert new	67.0	num_false	Num__c	false	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'false' is not valid for the type xsd:double:Num__c --	no row
+upsert new	67.0	num_blank	Num__c	 	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, ' ' is not valid for the type xsd:double:Num__c --	no row
+upsert new	67.0	num_too_big	Num__c	12345678901	job JobComplete: failed	NUMBER_OUTSIDE_VALID_RANGE:Num: value outside of valid range on numeric field: the number 1.2345678901E10 is too large; please enter a value with no more than 10 digits and 2 decimal places:Num__c --	no row
+upsert new	67.0	num_null	Num__c	#N/A	job JobComplete: ok		None
+upsert new	67.0	num_empty	Num__c		job JobComplete: ok		None
+upsert new	67.0	good2	Num__c	2	job JobComplete: ok		2.0
+upsert new	67.0	box_yes	Box__c	yes	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'yes' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	no row
+upsert new	67.0	box_2	Box__c	2	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false':Box__c --	no row
+upsert new	67.0	box_null	Box__c	#N/A	job JobComplete: failed	INVALID_TYPE_ON_FIELD_IN_RECORD:Box: value not of required type: :Box__c --	no row
+upsert new	67.0	box_empty	Box__c		job JobComplete: ok		False
+upsert new	67.0	day_us	Day__c	12/28/2026	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '12/28/2026' is not a valid value for the type xsd:date:Day__c --	no row
+upsert new	67.0	day_bad	Day__c	2026-02-30	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-02-30' is not a valid value for the type xsd:date:Day__c --	no row
+upsert new	67.0	at_date	At__c	2026-12-28	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, '2026-12-28' is not a valid value for the type xsd:dateTime:At__c --	no row
+upsert new	67.0	clock_abc	Clock__c	abc	job JobComplete: failed	INVALID_FIELD:Failed to deserialize field at col 2. Due to, 'abc' is not a valid value for the type xsd:time:Clock__c --	no row

@@ -26,7 +26,7 @@ TmcNewInMethod.trigger	accepted	native: 2:29 Variable does not exist: Nope__c
 TmcNoTypeMethod.trigger	text	project: TmcNoTypeMethod.trigger:2:3: APEXPARSE001: syntax error
 TmcPropBlock.trigger	diagnostic	project: TmcPropBlock.trigger:2:23: APEXPARSE001: syntax error
 TmcPropEmpty.trigger	diagnostic	project: TmcPropEmpty.trigger:2:11: APEXPARSE001: syntax error
-TmcPropInit.trigger	diagnostic	project: TmcPropInit.trigger:2:26: APEXPARSE001: syntax error
+TmcPropInit.trigger	diagnostic	project: TmcPropInit.trigger:2:26: APEXPARSE001: Expecting '}' but was: '='
 TmcSemicolon.trigger	text	2:0 Unexpected token ';'.
 TmcSemicolons.trigger	text	2:0 Unexpected token ';'.
 TmcSharingWord.trigger	text	not run: local VM cannot lower this Apex body: expected ; at byte 19, got "String"

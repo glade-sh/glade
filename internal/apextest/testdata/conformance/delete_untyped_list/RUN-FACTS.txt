@@ -1,0 +1,8 @@
+capture: delorderlist
+started: 2026-12-29T08:48:24Z
+finished: 2026-12-29T08:50:21Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: classes 50.0, 62.0, 67.0, 68.0 (class_api read back), flows as in the project. id = <typed|untyped>_<order>_<partial|atomic|statement>. order: many = 200 children, then the parent; two = 2 children, then the parent; mid = 100 children, the parent, 100 children. typed = new List<FnNode__c>, untyped = new List<SObject>(). Outcome as in that project, with the results by index.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+In this folder: the first pass of the first org. The second pass and the second org give the same. The class DlTest repeats the cases; it was not in the org.

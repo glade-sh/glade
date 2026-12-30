@@ -1,0 +1,21 @@
+org	case	api	jobtype	class	method	status	items	processed	errors	extended_status
+A	batch	62.0	BatchApex	LgBatch	None	Completed	3	3	0	None
+A	batch_fail_start	62.0	BatchApex	LgBatch	None	Failed	0	1	1	First error: Divide by 0
+A	batch_fail_execute	62.0	BatchApex	LgBatch	None	Completed	3	3	1	First error: Divide by 0
+A	batch_fail_finish	62.0	BatchApex	LgBatch	None	Completed	3	3	1	First error: Divide by 0
+A	schedule_batch	62.0	BatchApex	LgBatch	None	Completed	1	1	0	None
+A	batch	68.0	BatchApex	LgBatch	None	Completed	3	3	0	None
+A	batch_fail_start	68.0	BatchApex	LgBatch	None	Failed	0	1	1	First error: Divide by 0
+A	batch_fail_execute	68.0	BatchApex	LgBatch	None	Completed	3	3	1	First error: Divide by 0
+A	batch_fail_finish	68.0	BatchApex	LgBatch	None	Completed	3	3	1	First error: Divide by 0
+A	schedule_batch	68.0	BatchApex	LgBatch	None	Completed	1	1	0	None
+B	batch	62.0	BatchApex	LgBatch	None	Completed	3	3	0	None
+B	batch_fail_start	62.0	BatchApex	LgBatch	None	Failed	0	1	1	First error: Divide by 0
+B	batch_fail_execute	62.0	BatchApex	LgBatch	None	Completed	3	3	1	First error: Divide by 0
+B	batch_fail_finish	62.0	BatchApex	LgBatch	None	Completed	3	3	1	First error: Divide by 0
+B	schedule_batch	62.0	BatchApex	LgBatch	None	Completed	1	1	0	None
+B	batch	68.0	BatchApex	LgBatch	None	Completed	3	3	0	None
+B	batch_fail_start	68.0	BatchApex	LgBatch	None	Failed	0	1	1	First error: Divide by 0
+B	batch_fail_execute	68.0	BatchApex	LgBatch	None	Completed	3	3	1	First error: Divide by 0
+B	batch_fail_finish	68.0	BatchApex	LgBatch	None	Completed	3	3	1	First error: Divide by 0
+B	schedule_batch	68.0	BatchApex	LgBatch	None	Completed	1	1	0	None

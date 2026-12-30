@@ -3,7 +3,6 @@ package vm
 import (
 	"fmt"
 	"maps"
-	"math/big"
 	"slices"
 	"strings"
 
@@ -15,10 +14,12 @@ import (
 // A save takes the lookup from the lookup field. A parent record beside it, as
 // in new Contact(Account = acc), names the parent only through an external Id.
 // With an Id of its own it is ignored: the contact is saved without an account.
-// An insert in user mode refuses it instead. Captured for lookups to one object;
-// a master-detail or a lookup to several objects stays as it was.
+// An insert in user mode refuses it instead. A detail record without another master is
+// refused for its missing field. Captured for fields with one parent object; a lookup to
+// several objects stays as it was.
 //
 // NATIVE internal/apextest/testdata/conformance/insert_with_whole_parent/org.tsv WprTV62, WprTV67, WprTV68 istest 68.0
+// NATIVE internal/apextest/testdata/conformance/parent_key_of_a_master/org.tsv PkThree.det_*_insertedOnly istest 62.0
 func (vm *VM) savedParentIsIgnored(object, lookup string, parent Value) bool {
 	return parent.Kind == ValueObject && sObjectIDFromFields(parent.Fields) != "" && vm.lookupToOneObject(object, lookup)
 }
@@ -67,9 +68,11 @@ func (vm *VM) holdsFieldsAndParent(object string, record Value) bool {
 	return fields && parents
 }
 
+// lookupToOneObject leaves out the master of a detail for code saved before API 50, which
+// gets no new refusals.
 func (vm *VM) lookupToOneObject(object, lookup string) bool {
 	_, field, ok := vm.sObjectFieldDefinition(object, lookup)
-	return ok && !field.MasterDetail && len(field.ReferenceTo) == 1
+	return ok && len(field.ReferenceTo) == 1 && (!field.MasterDetail || vm.newRefusals())
 }
 
 // Conversion, validation and same-batch resolution share one view of stored
@@ -80,6 +83,7 @@ type parentLookup struct {
 	fields    map[parentColumn]parentIndex
 	reader    string // The user whose sharing limits this save, if any.
 	ambiguous bool   // A key of the save has several stored matches.
+	ownRows   bool   // See dmlTriggerPass.
 }
 
 type parentColumn struct{ object, field string }
@@ -89,22 +93,8 @@ type parentIndex struct {
 	buckets map[string][]storage.ID
 }
 
-// Equal values must land in the same bucket, including scaled decimals.
-// Check actual values below because an Id can also match a string.
-func parentBucket(field storage.Field, value storage.Value) string {
-	if value.Kind == storage.ValueDecimal {
-		if n, ok := new(big.Rat).SetString(value.Decimal); ok {
-			return n.RatString()
-		}
-	}
-	text := storageValueText(value)
-	if !field.CaseSensitive && (value.Kind == storage.ValueString || value.Kind == storage.ValueID) {
-		return loadedChildRelationshipParentFoldKey(text)
-	}
-	return text
-}
-
-func (p *parentLookup) storedMatches(object storage.ObjectState, name string, field storage.Field, key storage.Value) []storage.ID {
+func (p *parentLookup) storedMatches(object storage.ObjectState, name string, field storage.Field, value storage.Value) []storage.ID {
+	key := dml.NewUpsertKey(name, field, value)
 	column := parentColumn{object.Definition.APIName, name}
 	// Triggers, earlier upsert groups and rollbacks can change the table.
 	token, tracked := object.RecordsToken()
@@ -132,14 +122,14 @@ func (p *parentLookup) storedMatches(object storage.ObjectState, name string, fi
 				continue
 			}
 			if v, ok := record.GetField(name); ok && v.Kind != storage.ValueNull {
-				bucket := parentBucket(field, v)
+				bucket := dml.NewUpsertKey(name, field, v).Bucket()
 				buckets[bucket] = append(buckets[bucket], id)
 			}
 		}
 	}
 	var matches []storage.ID
-	for _, id := range buckets[parentBucket(field, key)] {
-		if candidate, ok := object.Records[id].GetField(name); ok && storageValuesEqualForVM(field, candidate, key) {
+	for _, id := range buckets[key.Bucket()] {
+		if candidate, ok := object.Records[id].GetField(name); ok && key.Names(candidate) {
 			matches = append(matches, id)
 		}
 	}
@@ -174,6 +164,11 @@ func (vm *parentLookup) parentRecordFailures(op string, records []storage.Record
 			if op == "insert" {
 				if message := vm.parentRecordInsertError(record.Object, name, *targets[i], options.ApexUserMode); message != "" {
 					failure = dmlFailure("", message, "INVALID_FIELD", nil)
+				}
+			}
+			if failure.Error == "" && vm.newRefusals() {
+				if code, message := vm.unclearParentKey(record.Object, name, *targets[i]); code != "" {
+					failure = dmlFailure("", message, code, nil)
 				}
 			}
 			if failure.Error == "" {
@@ -251,7 +246,7 @@ func (vm *parentLookup) externalIDParentFailure(op string, records []storage.Rec
 			field := state.Definition.Fields[key]
 			requested, err := storageValueFromVMForField(value, field)
 			actual, writeErr := storageValueFromVMForField(written, field)
-			if err == nil && writeErr == nil && storageValuesEqualForVM(field, actual, requested) && vm.externalReferenceFieldDenied(object, key, "isUpdateable", options.UserModePermissionSetID) {
+			if err == nil && writeErr == nil && dml.NewUpsertKey(key, field, requested).Same(dml.NewUpsertKey(key, field, actual)) && vm.externalReferenceFieldDenied(object, key, "isUpdateable", options.UserModePermissionSetID) {
 				return dml.Result{}, userModeFieldDMLException("update", object, *row, []string{key}, i)
 			}
 		}
@@ -279,7 +274,7 @@ func (vm *parentLookup) externalIDParentFailure(op string, records []storage.Rec
 		if label == "" {
 			label = key
 		}
-		return dmlFailure("", duplicateExternalIDMessage(label, duplicates), "DUPLICATE_EXTERNAL_ID", []string{key}), nil
+		return dmlFailure("", dml.SeveralMatches(label, duplicates), "DUPLICATE_EXTERNAL_ID", []string{key}), nil
 	}
 	message := fmt.Sprintf("Foreign key external ID: %s not found for field %s in entity %s", value.String(), key, object)
 	if !state.Definition.Fields[key].ExternalID && vm.dmlEntryKind == dmlEntryStatementUser && apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 58) {
@@ -429,6 +424,64 @@ func (vm *VM) parentRecordInsertError(object, name string, target Value, userMod
 		return fmt.Sprintf("Field name provided, %s is not an External ID or indexed field for %s", key, parentName)
 	}
 	return "More than 1 field provided in an external foreign key reference in entity: " + parentName
+}
+
+// unclearParentKey refuses a parent record without an Id that is no reference by one key.
+// A parent with an Id is ignored: only the lookup field counts then.
+//
+// NATIVE parent_key_in_apex/org.tsv PkTest and PkTwo istest 50.0 and 62.0; parent_key_of_a_master/org.tsv
+// istest 62.0, where a null that was only queried does not count either.
+func (vm *VM) unclearParentKey(object, name string, target Value) (code, message string) {
+	parent := target.Fields[name]
+	relation, ok := vm.parentRelationshipMetadata(object, name)
+	if !ok {
+		return "", ""
+	}
+	if _, lookup, ok := vm.sObjectFieldDefinition(object, relation.Field); !ok || len(lookup.ReferenceTo) != 1 {
+		return "", ""
+	}
+	state, ok := vm.objectState(parent.Type)
+	if !ok || sObjectIDFromFields(parent.Fields) != "" || isParentProjectionSObject(parent) {
+		return "", ""
+	}
+	var given []string
+	for field, value := range parent.Fields {
+		explicit := isExplicitSObjectField(parent, field)
+		if isInternalSObjectField(field) || isDefaultedSObjectField(parent, field) || !explicit && (value.Kind == ValueNull || isSObjectSystemField(field)) {
+			continue
+		}
+		if value.Kind == ValueObject && !strings.EqualFold(value.Type, "Id") {
+			return "", "" // It names a parent of its own: parentRecordInsertError.
+		}
+		given = append(given, field)
+	}
+	parentName := state.Definition.APIName
+	if _, lookup, set := objectFieldValue(target, relation.Field); set && (lookup.Kind != ValueNull || isExplicitSObjectField(target, relation.Field)) {
+		return "INVALID_FIELD", fmt.Sprintf("Cannot specify both an external ID reference %s and a salesforce id, %s", relation.ParentRelationship, relation.Field)
+	}
+	switch len(given) {
+	case 0:
+		return "INVALID_FIELD", "No fields provided in an external foreign key reference in entity: " + parentName
+	case 1:
+	default:
+		return "INVALID_FIELD", "More than 1 field provided in an external foreign key reference in entity: " + parentName
+	}
+	key, ok := vm.resolveFieldName(state.Definition, given[0])
+	if !ok {
+		return "", ""
+	}
+	field := state.Definition.Fields[key]
+	custom := hasSuffixFold(parentName, "__c")
+	switch {
+	case !field.ExternalID && !field.IDLookup && !(custom && isNameFieldDescribe(field)):
+		if !custom {
+			return "", "" // The rows on standard parents are in parentRecordInsertError.
+		}
+		return "INVALID_FIELD", fmt.Sprintf("Field name provided, %s is not an External ID or indexed field for %s", key, parentName)
+	case parent.Fields[given[0]].Kind == ValueNull:
+		return "MISSING_ARGUMENT", key + " not specified"
+	}
+	return "", ""
 }
 
 // A parent selected by SOQL is carried along for reads. A plain anonymous

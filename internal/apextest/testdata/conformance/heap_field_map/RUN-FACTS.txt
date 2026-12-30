@@ -1,0 +1,7 @@
+capture: heap5, two fresh one-day Developer scratch orgs of a campaign Dev Hub, deleted after the run; the test run twice in each. All four readings of every row are equal.
+started: 2026-12-28T19:25:35Z, finished 2026-12-28T19:26:58Z
+apis: 50.0 52.0 53.0 62.0 66.0 67.0 68.0, one copy of the class for each version, ApiVersion as listed
+routes: istest
+before, after: Limits.getHeapSize() around SObjectType.getDescribe().fields.getMap() held in a local
+names, characters: the size of the map and the length of all its keys. twice holds two maps of Account.
+names of Account: the 60 from 53.0 on are those of 50.0 and tier. The orgs have neither recordtypeid nor iscustomerportal, which Glade lists.

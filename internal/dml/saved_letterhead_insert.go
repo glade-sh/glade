@@ -33,6 +33,11 @@ const (
 // SavedLetterheadFault reports which saved letterhead fault the row raised.
 func (r Result) SavedLetterheadFault() SavedLetterheadFault { return r.savedLetterheadFault }
 
+// FlowSystemFault reports the internal error of a flow that the save started.
+func (r Result) FlowSystemFault() bool {
+	return r.PlatformFault && r.platformFaultType != "" && r.savedLetterheadFault == 0
+}
+
 // StatementPlatformFault picks the row whose platform fault ends a list
 // insert statement. The first faulting row wins, except that on the saved
 // letterhead route the first copy of a cleared row outranks a cleared row

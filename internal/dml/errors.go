@@ -11,37 +11,6 @@ import (
 
 var errUpdateRequiresID = errors.New("dml: update requires id")
 
-func storageValuesEqual(field storage.Field, left, right storage.Value) bool {
-	if left.Kind == storage.ValueString && right.Kind == storage.ValueString && !field.CaseSensitive {
-		return strings.EqualFold(left.String, right.String)
-	}
-	if left.Kind != right.Kind {
-		if left.Kind == storage.ValueID && right.Kind == storage.ValueString {
-			return string(left.ID) == right.String
-		}
-		if left.Kind == storage.ValueString && right.Kind == storage.ValueID {
-			return left.String == string(right.ID)
-		}
-		return false
-	}
-	switch left.Kind {
-	case storage.ValueNull:
-		return true
-	case storage.ValueString, storage.ValueDate, storage.ValueDateTime, storage.ValueBlob:
-		return left.String == right.String
-	case storage.ValueDecimal:
-		return left.Decimal == right.Decimal
-	case storage.ValueInteger:
-		return left.Integer == right.Integer
-	case storage.ValueBoolean:
-		return left.Boolean == right.Boolean
-	case storage.ValueID:
-		return left.ID == right.ID
-	default:
-		return false
-	}
-}
-
 type dmlError struct {
 	code                         string
 	fields                       []string

@@ -217,7 +217,7 @@ Routes: 18 available
   /lwc/preview/component/c/baseComponentHost
   /lwc/preview/component/c/communityProbe
   ... 10 routes omitted. Open /lwc for home or /lwc/builder for the page builder; use --ready-file or /lightning/local/context.json for the complete list.
-Watching ... for lwc, flexipage, tab, Visualforce, Apex, and static resource changes.
+Watching ... for changes to source, metadata and glade.yml.
 ```
 
 Route shapes:
@@ -326,7 +326,7 @@ startup output, with the watched path abbreviated.
 Visualforce dev server: http://127.0.0.1:8080
 Pages: 1 available
   /apex/Core
-Watching ... for .page, .component, .cls, aura, lwc, and static resource changes.
+Watching ... for changes to source, metadata and glade.yml.
 ```
 
 Pages render as the seeded local user. To render as someone else, set

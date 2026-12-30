@@ -1,0 +1,11 @@
+capture 1: heap5, two fresh one-day Developer scratch orgs of a campaign Dev Hub, deleted after the run; the test run twice in each, so four readings of every case
+started: 2026-12-28T19:25:35Z, finished 2026-12-28T19:26:58Z
+apis: 50.0 52.0 53.0 62.0 66.0 67.0 68.0, one copy of the class for each version, ApiVersion as listed. first_api through last_api joins equal readings of these seven.
+routes: istest
+startup: what an empty test of a class without members reads above the class itself, 174 as in heap_sample_values
+heap: the reading that at least three of the four runs gave. The others, one of four each:
+  argumentTwice 273 at 50.0 and 259 at 68.0; cleared 315 at 52.0, 53.0 and 62.0; thrownThree 366 at 67.0
+
+capture 2: heap6, two fresh one-day Developer scratch orgs, the test run twice in each; all four readings of every row are equal
+started: 2026-12-28T20:07:25Z, finished 2026-12-28T20:08:39Z
+apis: 50.0 62.0 66.0 67.0 68.0

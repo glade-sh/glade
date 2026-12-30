@@ -63,9 +63,16 @@ func TestPathVisitedFlowTargetsMatchLegacy(t *testing.T) {
 							if !reflect.DeepEqual(got, want) {
 								t.Fatalf("path behavior changed\nnormal: %#v\nlegacy: %#v", got, want)
 							}
-							if shape == "self-return" || shape == "empty-chain" || shape == "empty-decision" || shape == "unsupported-empty-rule" {
-								if len(want.Actions) != 2 || !strings.HasPrefix(want.Actions[0], "Default|") {
-									t.Fatalf("legacy empty outcome no longer reaches default: %#v", want)
+							switch shape {
+							case "self-return", "empty-chain", "empty-decision":
+								// A true outcome with nothing on its path ends the flow
+								// (flow_decisions stop rows, API 62.0).
+								if ends := mask&1 != 0; ends != (len(want.Actions) == 0) || !ends && !strings.HasPrefix(want.Actions[0], "Default|") {
+									t.Fatalf("empty outcome: %#v", want)
+								}
+							case "unsupported-empty-rule":
+								if want.Error == "" {
+									t.Fatalf("an operator without a reader decided: %#v", want)
 								}
 							}
 							if shape == "effectful-cycle" && mask&1 != 0 && mask&4 == 0 {
@@ -104,31 +111,25 @@ func TestPathVisitedFlowEmptyStartKeepsRoutedFallback(t *testing.T) {
 	}
 	normal := pathVisitedLoadRule(t, raw)
 	pathVisitedRequireGeneric(t, normal)
-	legacy := pathVisitedLegacyRule(t, raw, normal)
-	for _, rule := range []storage.FlowRule{normal, legacy} {
-		if len(rule.Steps) != 0 || len(rule.Branches) == 0 {
-			t.Fatalf("empty ordered entry suppressed routed fallback: steps=%d branches=%d", len(rule.Steps), len(rule.Branches))
-		}
+	if len(normal.Steps) != 0 || len(normal.Branches) == 0 {
+		t.Fatalf("empty ordered entry suppressed routed fallback: steps=%d branches=%d", len(normal.Steps), len(normal.Branches))
 	}
 	for _, name := range []string{"match", "other"} {
 		for _, roundtrip := range []bool{false, true} {
-			var results []string
-			for _, rule := range []storage.FlowRule{legacy, normal} {
-				org := storage.NewOrgState()
-				org.Objects["Account"] = storage.ObjectState{Definition: storage.ObjectDefinition{
-					APIName: "Account", Fields: map[string]storage.Field{
-						"Name": {APIName: "Name", Type: storage.FieldString}, "Description": {APIName: "Description", Type: storage.FieldString},
-					}, FlowRules: []storage.FlowRule{pathVisitedRoundTrip(t, rule, roundtrip)},
-				}}
-				records := []storage.Record{{Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue(name)}}}
-				engine := dml.NewEngine(&org)
-				if err := engine.ApplyBeforeSaveFlows(records); err != nil {
-					t.Fatal(err)
-				}
-				results = append(results, records[0].Fields["Description"].String)
+			org := storage.NewOrgState()
+			org.Objects["Account"] = storage.ObjectState{Definition: storage.ObjectDefinition{
+				APIName: "Account", Fields: map[string]storage.Field{
+					"Name": {APIName: "Name", Type: storage.FieldString}, "Description": {APIName: "Description", Type: storage.FieldString},
+				}, FlowRules: []storage.FlowRule{pathVisitedRoundTrip(t, normal, roundtrip)},
+			}}
+			records := []storage.Record{{Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue(name)}}}
+			engine := dml.NewEngine(&org)
+			if err := engine.ApplyBeforeSaveFlows(records); err != nil {
+				t.Fatal(err)
 			}
-			if results[0] != results[1] || results[0] == "" {
-				t.Fatalf("routed fallback result: name=%s json=%t legacy=%q normal=%q", name, roundtrip, results[0], results[1])
+			want := map[string]string{"match": "matched", "other": "default"}[name]
+			if got := records[0].Fields["Description"].String; got != want {
+				t.Fatalf("routed fallback result: name=%s json=%t %q, want %q", name, roundtrip, got, want)
 			}
 		}
 	}

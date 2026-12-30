@@ -1,0 +1,7 @@
+# The day of the capture: a Date without a value counts from today.
+test:
+  clock:
+    start: '2026-12-28T20:00:00Z'
+  user:
+    timeZone: America/Los_Angeles
+    locale: en_US

@@ -6,7 +6,6 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/sobject"
 	"github.com/glade-sh/glade/internal/storage"
@@ -37,9 +36,9 @@ func flowCoreValidateProjectConditions(p project.Project, idx *Index, schemas *p
 			continue
 		}
 		invalid := false
-		reject := func(message string) {
+		reject := func(element, message string) {
 			invalid = true
-			idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: flow.File, Message: message})
+			idx.Diagnostics = append(idx.Diagnostics, flowRefused(flow.File, element, message))
 		}
 		knownMissing := func(objectName, fieldName string) bool {
 			name, ok := storage.ResolveObjectName(org, objectName)
@@ -53,14 +52,14 @@ func flowCoreValidateProjectConditions(p project.Project, idx *Index, schemas *p
 		for _, lookup := range raw.RecordLookups {
 			for _, filter := range lookup.Filters {
 				if strings.EqualFold(filter.Operator, "EqualTo") && knownMissing(lookup.Object, filter.Field) {
-					reject(fmt.Sprintf("record lookup %q filter %q references an unknown field", lookup.Name, filter.Field))
+					reject(lookup.Name, fmt.Sprintf("record lookup %q filter %q references an unknown field", lookup.Name, filter.Field))
 				}
 			}
 		}
 		if flowCoreLiteralEntryFormula(raw.Start.FilterFormula) != "" {
 			for _, match := range flowCoreFormulaRecordFields.FindAllStringSubmatch(raw.Start.FilterFormula, -1) {
 				if knownMissing(raw.Start.Object, match[1]) {
-					reject(fmt.Sprintf("start formula references an unknown triggering-record field %q", match[1]))
+					reject("", fmt.Sprintf("start formula references an unknown triggering-record field %q", match[1]))
 				}
 			}
 		}

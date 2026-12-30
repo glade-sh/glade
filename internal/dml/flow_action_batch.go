@@ -50,6 +50,12 @@ func (e *Engine) ApplyFlowActionBatch(records []storage.Record, after func(int, 
 	if !supported {
 		return false, nil
 	}
+	// The rounds of ApplyRecordFlowBatch also save each create for all rows.
+	creates := false
+	visitFlowRuleCreates(rule, func(storage.FlowRecordCreate) { creates = true })
+	if creates && !e.EarlierRefusalsOnly {
+		return false, nil
+	}
 	previous := make([]storage.Record, len(records))
 	seen := make(map[storage.ID]bool, len(records))
 	for i, input := range records {
@@ -116,9 +122,9 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 	if len(requests) > 0 {
 		err := e.FlowActionBatchInvoker(action, requests)
 		batchActionFailed = err != nil
-		for _, frame := range frames {
+		for i, frame := range frames {
 			if frame != nil {
-				frame.preparedAction.err = err
+				frame.preparedAction.err = flowActionErrorOf(err, working[i].ID)
 			}
 		}
 	}

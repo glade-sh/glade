@@ -593,7 +593,7 @@ func TestDBRepairsSavedOrderQuoteReferences(t *testing.T) {
 			if err := store.SetProjectBinding(binding); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := validateDBProjectBinding(store, path, root, binding, true, binding, org, projectOrg); err != nil {
+			if _, err := validateDBProjectBinding(store, path, root, binding, true, binding, org, projectOrg, false); err != nil {
 				t.Fatal(err)
 			}
 			saved, err := store.Load()
@@ -643,7 +643,7 @@ func TestDBRefreshPreservesIndependentOrders(t *testing.T) {
 		projectOrg := storage.NewOrgState()
 		storage.ApplyProjectOrgShape(&projectOrg, features)
 		expected := storage.ProjectBinding{ProjectRoot: root, ProjectFeatures: projectOrg.Features}
-		if _, err := validateDBProjectBinding(store, path, root, binding, true, expected, org, projectOrg); err != nil {
+		if _, err := validateDBProjectBinding(store, path, root, binding, true, expected, org, projectOrg, false); err != nil {
 			t.Fatal(err)
 		}
 		org, err = store.Load()

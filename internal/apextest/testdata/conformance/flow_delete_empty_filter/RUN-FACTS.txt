@@ -1,0 +1,6 @@
+capture: delete-empty-filter, run 2. Two Enterprise scratch orgs, deleted afterwards. 2026-12-28.
+apis: classes at 50.0 62.0 67.0 68.0, read back (class_api); flows at 62.0.
+route: istest, permission set FxAll for the administrator. Asked twice, the answers are equal. Anonymous Apex gave the same answers but for an Error ID in the text.
+Each case: two targets, one filled and checked, one empty and not checked. The source is inserted (step 1) and updated (step 2). The flow runs after both and deletes by one filter. "left" names the targets that are left.
+FxTest.cls stands for the four classes of the capture, which differ in name and version only.
+Refused at deployment: $Record__Prior in a flow on create only.

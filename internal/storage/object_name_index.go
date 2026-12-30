@@ -110,10 +110,10 @@ func newObjectNameTables(names []string) *objectNameTables {
 	}
 	for _, name := range names {
 		tables.names[name] = struct{}{}
-		key := objectNameFoldKey(name)
+		key := FoldKey(name)
 		tables.byFold[key] = append(tables.byFold[key], name)
 		if stripped := StripAnyNamespaceToken(name); stripped != name {
-			key = objectNameFoldKey(stripped)
+			key = FoldKey(stripped)
 		}
 		tables.byStrippedFold[key] = append(tables.byStrippedFold[key], name)
 	}
@@ -246,7 +246,7 @@ func firstObjectNameFolding(org OrgState, index *objectNameIndex, names ...strin
 		return first, found
 	}
 	for _, name := range names {
-		key := objectNameFoldKey(name)
+		key := FoldKey(name)
 		if candidates := index.base.byFold[key]; len(candidates) > 0 {
 			consider(candidates[0])
 		}
@@ -264,7 +264,7 @@ func firstObjectNameFolding(org OrgState, index *objectNameIndex, names ...strin
 // and must not be modified.
 func objectNamesStrippingTo(org OrgState, index *objectNameIndex, name string) []string {
 	if index != nil {
-		key := objectNameFoldKey(name)
+		key := FoldKey(name)
 		names := index.base.byStrippedFold[key]
 		if index.added == nil || len(index.added.byStrippedFold[key]) == 0 {
 			return names
@@ -283,10 +283,10 @@ func objectNamesStrippingTo(org OrgState, index *objectNameIndex, name string) [
 	return out
 }
 
-// objectNameFoldKey maps s to a key that is equal for two strings exactly when
+// FoldKey maps s to a key that is equal for two strings exactly when
 // strings.EqualFold reports them equal: each rune becomes the smallest rune of
 // its simple case-folding orbit, and an invalid byte becomes U+FFFD.
-func objectNameFoldKey(s string) string {
+func FoldKey(s string) string {
 	i := 0
 	for ; i < len(s); i++ {
 		c := s[i]

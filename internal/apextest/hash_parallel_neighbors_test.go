@@ -17,7 +17,8 @@ import (
 // before 1582-10-15 in the Datetime builders, the three captured zones before
 // 2008, a Decimal list ==, an insert past a Percent or Number integer limit,
 // and an insert of a DateTime outside 1700-01-01..4000-12-31. Each neighbor
-// below stays on the base side of its gate.
+// below stays on the base side of its gate. An update past a Percent limit is refused like
+// an insert: NATIVE save_ends_values/org.tsv apex_pct_update istest 62.0.
 // neighborZones names the cases that run in a zone other than Los Angeles.
 var neighborZones = map[string]string{"a zone without history parses 1920 as before": "America/New_York"}
 
@@ -116,8 +117,8 @@ Dec_Probe__c ok = new Dec_Probe__c(Pct__c = 9.99, Curr__c = 123456.789, Num5__c 
 insert ok;
 System.debug('insert ok');
 ok.Pct__c = 123456.789;
-update ok;
-System.debug('update past the limit is unchanged');
+try { update ok; System.debug('update past the limit is saved'); }
+catch (DmlException e) { System.debug(e.getDmlType(0) + ' ' + e.getDmlMessage(0)); }
 Hc__c early = new Hc__c(Dt__c = Datetime.newInstanceGmt(Date.newInstance(1700, 1, 1), Time.newInstance(0, 0, 0, 0)), D__c = Date.newInstance(4000, 12, 31));
 insert early;
 System.debug('range edge and Date field ok');
@@ -126,7 +127,7 @@ insert later;
 later.Dt__c = Datetime.newInstanceGmt(Date.newInstance(4000, 12, 31), Time.newInstance(0, 0, 0, 0));
 update later;
 System.debug('datetime update at the bound');`,
-			"insert ok\nupdate past the limit is unchanged\nrange edge and Date field ok\ndatetime update at the bound"},
+			"insert ok\nNUMBER_OUTSIDE_VALID_RANGE Pct: value outside of valid range on numeric field: the number 123456.789 is too large; please enter a value with no more than 1 digits and 2 decimal places\nrange edge and Date field ok\ndatetime update at the bound"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			if analysis := sema.AnalyzeAnonymous(index, test.source, "67.0"); analysis.HasErrors() {

@@ -467,6 +467,11 @@ glade exec --project . --log-out reports/exec.log "System.debug('hello from glad
 glade exec --project . --limit-mode strict "System.debug(Limits.getDmlStatements());"
 ```
 
+A run keeps 10,000 trace events. A debug log that lacks SOQL, DML, trigger or
+callout lines past that says so; `--trace-limit <events>` raises the limit.
+Each asynchronous job gets a log of its own beside the caller's (`.job-1`,
+`.job-2`).
+
 ## `glade test`
 
 `glade test serve` accepts `--project`, `--socket`, `--watch`, `--no-watch`,

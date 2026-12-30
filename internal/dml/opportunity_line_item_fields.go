@@ -63,7 +63,7 @@ func (e *Engine) applyOpportunityLineItemDerivedFields(record *storage.Record, i
 
 // A queried currency value can have more trailing zeros than the stored value.
 func opportunityLineItemPricesEqual(field storage.Field, left, right storage.Value) bool {
-	if storageValuesEqual(field, left, right) {
+	if storage.FieldValuesEqual(field, left, right) {
 		return true
 	}
 	leftPrice, leftOK := summaryNumericRat(left)

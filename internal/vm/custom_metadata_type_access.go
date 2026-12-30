@@ -45,15 +45,15 @@ func (vm *VM) customMetadataTypeAccess(objectName string) (granted, applicable b
 // entityAccessGranted reports a SetupEntityAccess row for a custom metadata
 // type or custom setting, held by the profile's own set or an assigned one.
 func (vm *VM) entityAccessGranted(user Value, canonical string) bool {
+	if vm.assumesGrant(canonical, "", "isAccessible") {
+		return true
+	}
 	parents := vm.customEntityParents(canonical)
 	if len(parents) == 0 {
 		return false
 	}
-	holds := func(source string) bool {
-		return source != "" && slices.ContainsFunc(parents, func(parent storage.ID) bool { return storage.IDsEqual(parent, storage.ID(source)) })
-	}
-	return holds(vm.profileOwnedPermissionSetID(stringField(user, "ProfileId"))) ||
-		slices.ContainsFunc(vm.assignedPermissionSources(stringField(user, "Id"), false), func(source permissionGrantSource) bool { return holds(source.ID) })
+	return storage.GivesListed(append(slices.Clone(vm.assignedPermissionSources(stringField(user, "Id"))),
+		permissionGrantSource{ID: vm.profileOwnedPermissionSetID(stringField(user, "ProfileId"))}), parents)
 }
 
 // customEntityGranted reports a custom setting or custom metadata type the user

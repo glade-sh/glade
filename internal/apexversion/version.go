@@ -166,6 +166,19 @@ func unsupportedHistoricalSourceVersion(requested string) error {
 	return fmt.Errorf("unsupported source API version %q for Apex; expected a whole version no later than %s", requested, SupportedSourceAPIVersions[len(SupportedSourceAPIVersions)-1])
 }
 
+// FlowWithoutElement is the API version of a flow whose file has no apiVersion
+// element, whatever version deploys it.
+// NATIVE flow_without_api_version/org.tsv.
+const FlowWithoutElement = "49.0"
+
+// Flow gives the API version at which a flow runs, from its apiVersion element.
+func Flow(element string) string {
+	if element = strings.TrimSpace(element); element != "" {
+		return element
+	}
+	return FlowWithoutElement
+}
+
 func AtLeast(raw string, minimum int) bool {
 	major, ok := Major(raw)
 	return ok && major >= minimum

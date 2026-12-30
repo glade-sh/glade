@@ -38,7 +38,7 @@ func evaluateFlowDecisionChange(item storage.WorkflowCriteriaItem, source storag
 			if !found {
 				priorValue = storage.NullValue()
 			}
-			changed = !storage.ValuesEqual(currentValue, priorValue)
+			changed = !storage.SameContent(currentValue, priorValue)
 		}
 	}
 	return changed == strings.EqualFold(want, "true"), true

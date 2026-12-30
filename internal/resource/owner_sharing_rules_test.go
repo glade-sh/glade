@@ -194,7 +194,7 @@ func TestCriteriaSharingUnsupportedRulesDoNotBlockSupported(t *testing.T) {
 	org.Objects["Case"] = c
 	path := filepath.Join(t.TempDir(), "Case.sharingRules-meta.xml")
 	rule := `<sharingCriteriaRules><fullName>Supported</fullName><accessLevel>Read</accessLevel><sharedTo><group>OwnedTarget</group></sharedTo><criteriaItems><field>Subject</field><operation>equals</operation><value>MATCH</value></criteriaItems></sharingCriteriaRules>`
-	writeFile(t, path, `<SharingRules>`+rule+strings.Replace(rule, "<operation>equals</operation>", "<operation>notEqual</operation>", 1)+`</SharingRules>`)
+	writeFile(t, path, `<SharingRules>`+rule+strings.Replace(rule, "<operation>equals</operation>", "<operation>includes</operation>", 1)+`</SharingRules>`)
 	p.OwnerSharingRuleFiles = append(p.OwnerSharingRuleFiles, path)
 	other := filepath.Join(t.TempDir(), "Account.sharingRules-meta.xml")
 	writeFile(t, other, `<SharingRules>`+rule+`</SharingRules>`)

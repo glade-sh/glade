@@ -1,0 +1,18 @@
+# org A (run1)
+capture: queryrows
+started: 2026-12-28T22:28:40Z
+finished: 2026-12-28T22:59:15Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0; saved @IsTest methods, one row for each. After EVERY deploy every probe ran once as a warm-up that was thrown away (the first run after a deploy can give unsettled roll-up totals), then two recorded runs that must agree: org.tsv = run 1, again.tsv = run 2 (three minutes later at 68.0, 20 seconds at the others). Differences: disagree.tsv (only the header line = none). real-org.tsv (where present): some cases by anonymous Apex, rolled back at the end. FqBulk (Invocable.Action) stays at 62.0 in every run. Stored before each case: 7 rows for each source (Key = its name; 5 of Kind x, 2 of Kind y) and 10 rows of no source (Kind z).
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: queryrows
+started: 2026-12-28T22:28:40Z
+finished: 2026-12-28T22:54:14Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0; saved @IsTest methods, one row for each. After EVERY deploy every probe ran once as a warm-up that was thrown away (the first run after a deploy can give unsettled roll-up totals), then two recorded runs that must agree: org.tsv = run 1, again.tsv = run 2 (three minutes later at 68.0, 20 seconds at the others). Differences: disagree.tsv (only the header line = none). real-org.tsv (where present): some cases by anonymous Apex, rolled back at the end. FqBulk (Invocable.Action) stays at 62.0 in every run. Stored before each case: 7 rows for each source (Key = its name; 5 of Kind x, 2 of Kind y) and 10 rows of no source (Kind z).
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+Only the cases with 1 and 3 records and five cases with 201 are here; the others with 200 and 201 records take minutes each and follow the same rule.

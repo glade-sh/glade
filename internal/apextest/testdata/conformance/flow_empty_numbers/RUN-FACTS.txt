@@ -1,0 +1,10 @@
+capture: flow-variables, 2026-12-28, point 5 of the same runs as flow_decisions: two one-day
+Developer scratch orgs, two equal passes in each, 62.0, user en_US, America/Los_Angeles.
+org.tsv: the first pass of the first org. NoN and NoDay are always empty; the formulas are NoN,
+NoN + 1, NoN * 5, NoN + a filled number, an unset variable + 1, NoDay, NoDay + 1, a day - NoDay,
+IF(NoN = 0, 10, 20), IF(NoN > -1, 10, 20), BLANKVALUE(NoN, 3), NoN = 0, ISBLANK and TEXT.
+write_*: into a field; decide_*: Is Null, then Equal To 0, then the default. The filter_* rows of the
+capture belong to the filters of Get Records.
+gaps.tsv: write_equalsZero. After the save the refusal is the same for three records, and the next
+ones get "Too many retries of batch save" (docs/KNOWN-ISSUES.md, Flow statements). Before the save
+Glade refuses all records of the save with the same text.

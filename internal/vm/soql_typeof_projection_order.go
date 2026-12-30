@@ -2,10 +2,8 @@ package vm
 
 import (
 	"strings"
-	"time"
 
 	"github.com/glade-sh/glade/internal/apexversion"
-	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -286,27 +284,14 @@ func (grant typeofFieldGrant) allowsReadVariant() bool {
 func (vm *VM) typeofFieldGrant(objectName, fieldName string) typeofFieldGrant {
 	var grant typeofFieldGrant
 	userID := vm.currentUserID()
-	for _, assignment := range vm.Org.Objects["PermissionSetAssignment"].Records {
-		if assignment.System.IsDeleted || vm.permissionAssignmentNotYetApplied(assignment, userID) {
+	grant.groups = vm.userGrants(userID).Groups
+	grant.assignments = grant.groups
+	for _, source := range vm.assignedPermissionSources(userID) {
+		if source.Grouped {
 			continue
 		}
-		assignee, _ := assignment.GetField("AssigneeId")
-		if !storageIDValueEquals(assignee, userID) {
-			continue
-		}
-		// As in resolvePermissionSources, group membership is separate
-		// from the state of an individual permission set assignment.
-		if group, _ := assignment.GetField("PermissionSetGroupId"); storageValueIDText(group) != "" {
-			grant.assignments++
-			grant.groups++
-			continue
-		}
-		if active, known := dml.PermissionAssignmentState(assignment, func() time.Time { return vm.fakeNow }); !known || !active {
-			continue
-		}
-		setValue, _ := assignment.GetField("PermissionSetId")
-		id, set, found := storage.LookupRecordByID(vm.Org.Objects["PermissionSet"].Records, storageIDFromValue(setValue))
-		if !found || set.System.IsDeleted || set.Fields["IsOwnedByProfile"].Boolean || storageValueIDText(set.Fields["ProfileId"]) != "" {
+		id, set, found := storage.LookupRecordByID(vm.Org.Objects["PermissionSet"].Records, storage.ID(source.ID))
+		if !found || set.Fields["IsOwnedByProfile"].Boolean || storageValueIDText(set.Fields["ProfileId"]) != "" {
 			continue
 		}
 		grant.assignments++
@@ -323,7 +308,7 @@ func (vm *VM) typeofFieldGrant(objectName, fieldName string) typeofFieldGrant {
 		}
 		if granted, ok := vm.explicitFieldPermission(string(id), objectName, fieldName, "isAccessible"); ok && granted {
 			grant.directReads++
-			grant.editTask = grant.editTask || set.Fields["PermissionsEditTask"].Boolean
+			grant.editTask = grant.editTask || vm.sourceUserPermission(source, "PermissionsEditTask")
 		}
 	}
 	return grant

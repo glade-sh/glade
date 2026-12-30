@@ -164,7 +164,7 @@ func (vm *VM) materializeChangeDataCapture(entries []changeDataCaptureEntry) []s
 				if !ok {
 					prior = storage.NullValue()
 				}
-				if storage.ValuesEqual(prior, value) {
+				if storage.SameContent(prior, value) {
 					continue
 				}
 				changed = append(changed, storage.StringValue(name))
@@ -228,7 +228,7 @@ func sameChangeDataCaptureBody(a, b map[string]storage.Value) bool {
 		return false
 	} // a also has recordIds
 	for field, value := range b {
-		if other, ok := a[field]; !ok || !storage.ValuesEqual(value, other) {
+		if other, ok := a[field]; !ok || !storage.SameContent(value, other) {
 			return false
 		}
 	}

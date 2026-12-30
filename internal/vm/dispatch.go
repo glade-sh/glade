@@ -826,6 +826,9 @@ func (vm *VM) dispatchPlatformStatic(callee string, args []Value, namedArgs map[
 		if err != nil {
 			return Null, err
 		}
+		if vm.heapMaySample && vm.loadsSavedObjects() {
+			vm.sampleLoad("Security.stripInaccessible")
+		}
 		decision := Object("SObjectAccessDecision")
 		decision.Fields["records"] = records
 		decision.Fields["removedFields"] = removedFields
@@ -4354,7 +4357,7 @@ func (vm *VM) labelScope(namespace, name string) (storage.MetadataRegistry, stri
 	// Apex takes a source stand-in only for an unqualified name.
 	// Before 50.0 the project's own label answers under any prefix, as in 0.5.4.
 	earlier := !unqualified && !vm.newRefusals()
-	registry.Labels = resource.LabelsForOwner(registry.Labels, owner, name, unqualified || earlier)
+	registry.Labels = vm.labelsForOwner(owner, name, unqualified || earlier)
 	if earlier {
 		registry.Labels = slices.Clone(registry.Labels)
 		for i := range registry.Labels {
@@ -4371,6 +4374,19 @@ func (vm *VM) labelScope(namespace, name string) (storage.MetadataRegistry, stri
 		return resource.LocalLabelTranslationScope(registry, owner, name)
 	}
 	return registry, "", false
+}
+
+const labelIndexCache = "vm:label-index"
+
+// labelsForOwner is resource.LabelsForOwner over the labels of the org. All
+// tests of a run share one index of them.
+func (vm *VM) labelsForOwner(owner, name string, standIns bool) []storage.LabelMetadata {
+	labels := vm.Org.Metadata.Labels
+	if strings.TrimSpace(vm.Org.RuntimeSchemaStamp) == "" {
+		return resource.LabelsForOwner(labels, owner, name, standIns)
+	}
+	index := vm.Org.RuntimeGenerationCacheValue(labelIndexCache, func() any { return resource.NewLabelIndex(labels) })
+	return index.(*resource.LabelIndex).ForOwner(labels, owner, name, standIns)
 }
 
 func (vm *VM) resolveLabelMethodValue(namespace, name, language string) (string, bool) {

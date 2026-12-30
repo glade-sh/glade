@@ -49,34 +49,21 @@ func (vm *VM) describeAsEnglishUSAdministrator() bool {
 		strings.EqualFold(vm.currentUserInfoField("LanguageLocaleKey", "en_US"), "en_US")
 }
 
+// namedAccountTier reports whether the field map of Account lists Tier. Every
+// captured org shape lists it for saved classes from API 53.0, and none for
+// anonymous Apex, so a project without a declared org has it too. The user does
+// not matter: five standard and custom profiles inside System.runAs get the
+// names that the administrator gets, though they can read none of the fields.
+// custom_profile_access lists it for the eight users of L2Desc that exist (p7
+// names a profile the org lacks and describes nothing). No row has a user in
+// another language; a field name is not translated.
+//
+// NATIVE account_tier/org.tsv,org-b.tsv istest 50.0,52.0,53.0,62.0,67.0,68.0
+// NATIVE standard_describe_profiles/P0..P11,PU named-fields.tsv 62.0,67.0
+// NATIVE restricted_user_routes/org.tsv istest 50.0,62.0,67.0,68.0
+// NATIVE custom_profile_access/org.tsv L2Desc istest 50.0-68.0
 func (vm *VM) namedAccountTier() bool {
-	if vm.currentClass == "" || vm.Org == nil || vm.currentTrigger {
-		return false
-	}
-	class, ok := vm.lookupClass(vm.currentClass)
-	if !ok || class.PlatformType || methodHasModifier(class.Modifiers, AnonymousClassModifier) {
-		return false
-	}
-	if apexversion.AtLeast(vm.currentMethod.APIVersion, 53) && vm.defaultDeveloperFieldTest() {
-		return true
-	}
-	if !vm.hasPlainDeveloperDescribeShape() {
-		if vm.currentAsyncKind != "" || vm.currentClassIsTest() {
-			return false
-		}
-		// An additive Communities fixture can retain the original plain marker.
-		if vm.Org.HasFeatureReadOnly("Communities") &&
-			(vm.Org.HasFeatureReadOnly("NetworksEnabled") || slices.Contains(vm.Org.Features, project.PlainDeveloperDescribeShape)) {
-			profile, _ := storage.StandardDescribeCaptureProfile(vm.Org.ResolvedFeaturesReadOnly())
-			if !slices.Contains([]string{"P4", "P10", "P10/license-only", "PU"}, profile) {
-				return false
-			}
-		} else if profile, _ := vm.standardAPI68Profile(); profile != "P11" {
-			return false
-		}
-	}
-	// The named field first appears at API 53.0 in the plain Developer org.
-	return vm.capturedPlainDescribeContext(53)
+	return vm.accountTierSource()
 }
 
 func (vm *VM) plainDeveloperFieldOrderTest() bool {
@@ -150,7 +137,10 @@ func (vm *VM) omitAccountPortalDescribeField(object string) bool {
 	// when Communities is disabled (APIs 50–68).
 	divisionWithoutPortal := vm != nil && vm.Org != nil && vm.Org.HasFeatureReadOnly("Division") &&
 		vm.standardFieldAbsentFromDeclaredBaseline(object, storage.Field{APIName: "IsCustomerPortal"})
-	return divisionWithoutPortal || vm.plainDeveloperDescribe(object) || vm.defaultDeveloperFieldTest()
+	return divisionWithoutPortal || vm.plainDeveloperDescribe(object) || vm.defaultDeveloperFieldTest() ||
+		// No user of a plain Developer org gets the field from a saved class.
+		// NATIVE restricted_user_routes/org.tsv istest 50.0,62.0,67.0,68.0
+		vm.savedClassSource() && (vm.hasPlainDeveloperDescribeShape() || developerFieldDescribeFeatures(vm.Org.Features))
 }
 
 // The source doing the describe selects this boundary, including when a

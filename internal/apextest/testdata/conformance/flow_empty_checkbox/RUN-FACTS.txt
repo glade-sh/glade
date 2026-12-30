@@ -1,0 +1,5 @@
+capture: decision-empty-boolean, 2026-12-28, one-day Developer scratch org, two equal passes; flows
+62.0 after save on create and update. The classes ran at 50.0, 62.0, 67.0 and 68.0 with the same
+answers; org.tsv holds the first pass at 62.0.
+Sides: rec = $Record.B, unset = a Boolean variable that nothing sets, prior = $Record__Prior.B
+(empty on create), none = B of a Get Records without a result.

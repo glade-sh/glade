@@ -80,7 +80,7 @@ func validateWorkspaceID(id string) error {
 
 func (w *Workspace) openRoot() (*os.Root, error) {
 	if w.Managed {
-		return w.openManagedRoot(false)
+		return w.openManagedRoot()
 	}
 	if err := os.MkdirAll(w.Root, 0o750); err != nil {
 		return nil, err
@@ -88,7 +88,7 @@ func (w *Workspace) openRoot() (*os.Root, error) {
 	return os.OpenRoot(w.Root)
 }
 
-func (w *Workspace) openManagedRoot(reset bool) (*os.Root, error) {
+func (w *Workspace) openManagedRoot() (*os.Root, error) {
 	if err := validateWorkspaceID(w.ID); err != nil {
 		return nil, err
 	}
@@ -105,17 +105,7 @@ func (w *Workspace) openManagedRoot(reset bool) (*os.Root, error) {
 		return nil, err
 	}
 	defer workspaces.Close()
-	workspace, err := openVerifiedDirectory(workspaces, w.ID)
-	if err != nil {
-		return nil, err
-	}
-	if reset {
-		if err := ClearScratch(nil, workspace, ""); err != nil {
-			workspace.Close()
-			return nil, err
-		}
-	}
-	return workspace, nil
+	return openVerifiedDirectory(workspaces, w.ID)
 }
 
 func openVerifiedDirectory(parent *os.Root, name string) (*os.Root, error) {
@@ -319,56 +309,13 @@ func (w *Workspace) LoadProjectReferenceLimited(ref ProjectReference, maxFiles i
 }
 
 func (w *Workspace) loadFiles(sourceID string, files map[string]string, readOnly bool) (WorkspaceMetadata, error) {
-	if !w.Managed {
-		return WorkspaceMetadata{}, errors.New("playground projects can only be loaded into the managed scratch workspace")
-	}
-	w.mu.Lock()
-	if strings.TrimSpace(w.Root) == "" {
-		w.mu.Unlock()
-		return WorkspaceMetadata{}, errors.New("workspace root is required")
-	}
-	if err := validateWorkspaceID(w.ID); err != nil {
-		w.mu.Unlock()
-		return WorkspaceMetadata{}, err
-	}
-	root, err := w.openManagedRoot(true)
+	replacement, err := w.replaceFiles(sourceID, files, readOnly)
 	if err != nil {
-		w.mu.Unlock()
 		return WorkspaceMetadata{}, err
 	}
-	defer root.Close()
-	w.versions = make(map[string]int)
-	w.readOnly = make(map[string]bool)
-	paths := make([]string, 0, len(files))
-	for path := range files {
-		paths = append(paths, path)
-	}
-	sort.Strings(paths)
-	for _, rel := range paths {
-		rel, err := normalizedWorkspacePath(rel)
-		if err != nil {
-			w.mu.Unlock()
-			return WorkspaceMetadata{}, err
-		}
-		if err := root.MkdirAll(filepath.ToSlash(filepath.Dir(rel)), 0o755); err != nil {
-			w.mu.Unlock()
-			return WorkspaceMetadata{}, err
-		}
-		if err := root.WriteFile(rel, []byte(files[rel]), 0o644); err != nil {
-			w.mu.Unlock()
-			return WorkspaceMetadata{}, err
-		}
-		w.versions[rel] = 1
-		if readOnly && isProjectReferenceReadOnlyPath(rel) {
-			w.readOnly[rel] = true
-		}
-	}
-	if err := w.writeReadOnlyManifestLocked(); err != nil {
-		w.mu.Unlock()
+	if err := replacement.commit(); err != nil {
 		return WorkspaceMetadata{}, err
 	}
-	w.ExampleID = sourceID
-	w.mu.Unlock()
 	return w.Metadata()
 }
 
@@ -583,19 +530,14 @@ func (w *Workspace) writeReadOnlyManifestLocked() error {
 		}
 		return nil
 	}
-	paths := make([]string, 0, len(w.readOnly))
-	for rel := range w.readOnly {
-		paths = append(paths, rel)
-	}
-	sort.Strings(paths)
-	data, err := json.MarshalIndent(paths, "", "  ")
+	data, err := readOnlyManifest(w.readOnly)
 	if err != nil {
 		return err
 	}
 	if _, err := confinedLstat(root, readOnlyManifestFile); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	return root.WriteFile(readOnlyManifestFile, append(data, '\n'), 0o644)
+	return root.WriteFile(readOnlyManifestFile, data, 0o644)
 }
 
 func (w *Workspace) SafePath(rel string) (string, error) {

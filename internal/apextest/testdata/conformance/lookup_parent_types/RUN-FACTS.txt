@@ -1,0 +1,45 @@
+capture: runtime
+started: 2026-12-28T19:25:48Z
+finished: 2026-12-28T19:47:04Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+types-org.tsv, keys-org.tsv: apis 50.0 62.0 67.0 68.0, classes deployed at each. logs-org.tsv: apis 62.0 and 68.0, a USER_DEBUG trace flag on the org's user and one on the Automated Process user.
+types: saved @IsTest methods, the outcome is the assertion message; rest rows: GET query of committed records. keys: a real queueable (chained once) and a batch, started by anonymous Apex, that write what they counted into records.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+capture: runtime
+started: 2026-12-28T19:25:48Z
+finished: 2026-12-28T19:47:02Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+types-org.tsv, keys-org.tsv: apis 50.0 62.0 67.0 68.0, classes deployed at each. logs-org.tsv: apis 62.0 and 68.0, a USER_DEBUG trace flag on the org's user and one on the Automated Process user.
+types: saved @IsTest methods, the outcome is the assertion message; rest rows: GET query of committed records. keys: a real queueable (chained once) and a batch, started by anonymous Apex, that write what they counted into records.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# PrTest and describe-org.tsv, an org without and one with person accounts
+capture: parents
+started: 2026-12-28T19:38:03Z
+finished: 2026-12-28T19:39:23Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+org: plain. describe-org.tsv: every reference field of the listed objects at 50.0 and 68.0 (REST describe). org.tsv: saved test methods at 50.0, 62.0, 67.0, 68.0.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+capture: parentspa
+started: 2026-12-28T19:38:05Z
+finished: 2026-12-28T19:39:30Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+org: PersonAccounts on. describe-org.tsv: every reference field of the listed objects at 50.0 and 68.0 (REST describe). org.tsv: saved test methods at 50.0, 62.0, 67.0, 68.0.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# RtOwner and anonymous: two orgs, asked 0, 5 and 15 minutes after the deployment. XoTest and XoSeeTest: two orgs
+capture: extras
+started: 2026-12-28T19:30:55Z
+finished: 2026-12-28T19:33:16Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0. FmLevelTest: classes and triggers deployed at each. XqTest: the value class at 49.0, 50.0 and 62.0, the comparing class at 49.0, 50.0, 62.0, 68.0, all in one deploy (the class names carry the versions). XoTest: SeeAllData true and false, running user and License of permission sets that were there before the test.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+RtTypeTest.cls: the mask had replaced the e-mail address of the contact by USER; it is c@example.com here.
+PrTest.cls: the class of the org with person accounts. In the other org it had no method person.

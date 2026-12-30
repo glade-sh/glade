@@ -8,6 +8,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/automation"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/flowdrops"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -40,8 +41,8 @@ func (sources *sourceCache) automationDiagnostics(root string, key runtimeCacheK
 	if err != nil {
 		return nil
 	}
-	automationNotRun.key, automationNotRun.diagnostics = key, index.Diagnostics
-	return index.Diagnostics
+	automationNotRun.key, automationNotRun.diagnostics = key, flowdrops.Diagnostics(index)
+	return automationNotRun.diagnostics
 }
 
 // notRunSources lists the files of a finished run that Glade itself could not

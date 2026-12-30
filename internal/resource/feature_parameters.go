@@ -2,6 +2,7 @@ package resource
 
 import (
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -107,6 +108,16 @@ func loadFeatureParameterMetadata(paths []string, readFile func(string) ([]byte,
 		parameters = append(parameters, parameter)
 	}
 	return parameters, diagnostics
+}
+
+// CheckFeatureParameters returns the first feature parameter file that the
+// loader skips, with the reason.
+func CheckFeatureParameters(p project.Project) (string, error) {
+	_, diagnostics := loadFeatureParameterMetadata(p.FeatureParameterFiles, p.ReadFile)
+	if len(diagnostics) == 0 {
+		return "", nil
+	}
+	return diagnostics[0].File, errors.New(diagnostics[0].Message)
 }
 
 func logFeatureParameterDiagnostics(diagnostics []diagnostic.Diagnostic) {

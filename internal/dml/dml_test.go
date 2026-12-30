@@ -491,7 +491,8 @@ func TestUpdateCustomObjectNameFieldToNullSucceeds(t *testing.T) {
 	if !update[0].Success {
 		t.Fatalf("custom object name null update = %#v", update)
 	}
-	if stored := org.Objects["Widget__c"].Records[insert[0].ID]; !stored.HasExplicitNull("Name") {
+	// NATIVE emptied_required_fields/org.tsv apex_Name_null_update istest 50.0 62.0
+	if stored := org.Objects["Widget__c"].Records[insert[0].ID]; stored.HasExplicitNull("Name") || stored.Fields["Name"].String != string(insert[0].ID[:15]) {
 		t.Fatalf("stored explicit nulls = %#v fields = %#v", stored.ExplicitNulls, stored.Fields)
 	}
 }
@@ -6257,8 +6258,8 @@ func TestFlowStandardSideEffectActionsAreNoOps(t *testing.T) {
 						{Name: "emailAddresses", SourceField: "Email__c"},
 						{Name: "emailSubject", LiteralValue: "AZ Insurance Quote"},
 					}}},
-					{Kind: "action", Action: storage.FlowAction{Name: "Notification_On_Adoption_Match", ActionType: "customNotificationAction", ActionName: "customNotificationAction", Inputs: []storage.WorkflowFieldUpdate{
-						{Name: "recipientIds", SourceField: "notificationRecipients"},
+					{Kind: "action", Action: storage.FlowAction{Name: "New_Match", ActionType: "quickAction", ActionName: "Widget__c.New_Match", Inputs: []storage.WorkflowFieldUpdate{
+						{Name: "contextId", SourceField: "Id"},
 					}}},
 					{Kind: "fieldUpdate", FieldUpdates: []storage.WorkflowFieldUpdate{{Name: "SetStatus", Field: "Status__c", LiteralValue: "Notified"}}},
 				},

@@ -76,6 +76,19 @@ func (h *restartTest) addByPeer(id storage.ID, name string) {
 	}
 }
 
+// resetByPeer deletes the records as another process.
+func (h *restartTest) resetByPeer() {
+	h.t.Helper()
+	org, err := h.peer.Load()
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	storage.ResetNonPlatformData(&org)
+	if err := h.peer.Save(org); err != nil {
+		h.t.Fatal(err)
+	}
+}
+
 func (h *restartTest) wantSaved(names ...string) {
 	h.t.Helper()
 	org, err := h.peer.Load()
@@ -96,13 +109,14 @@ func (h *restartTest) wantSaved(names ...string) {
 	}
 }
 
-func TestRestartDropsTheOldServerWhole(t *testing.T) {
+func TestRestartKeepsOnlyWhatClientsHold(t *testing.T) {
 	h := newRestartTest(t)
 	old := h.current
 	if _, err := old.visualforceViewStateSecretBytes(); err != nil {
 		t.Fatal(err)
 	}
 	old.bulkIngestJobs = map[string]bulkIngestJob{"job": {id: "job", state: "Open"}}
+	cursor := old.storeQueryLocator(queryLocatorState{records: []storage.Record{{ID: "001000000000001"}}})
 	token, err := issueTokenFor(old, string(storage.DefaultUserID))
 	if err != nil {
 		t.Fatal(err)
@@ -115,8 +129,11 @@ func TestRestartDropsTheOldServerWhole(t *testing.T) {
 	if now == old || h.starts != 2 {
 		t.Fatalf("the server was not started again, starts = %d", h.starts)
 	}
-	if len(now.visualforceViewStateSecret) != 0 || len(now.bulkIngestJobs) != 0 {
-		t.Error("the new server has state of the old one")
+	if len(now.visualforceViewStateSecret) != 0 {
+		t.Error("the new server accepts the forms of the old one")
+	}
+	if _, ok := now.queryLocators[cursor]; !ok || now.bulkIngestJobs["job"].state != "Open" {
+		t.Error("the restart ended a query cursor or a Bulk job")
 	}
 	if _, valid := issuedTokenUserFor(token, now); valid {
 		t.Error("a token of the old server is valid")

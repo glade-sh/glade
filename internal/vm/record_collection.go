@@ -10,7 +10,7 @@ import (
 func (vm *VM) SaveRecordCollection(op string, rows []storage.Record, all bool, field string, options dml.Options) []dml.Result {
 	list := typedList("List<SObject>")
 	items := make([]Value, len(rows))
-	for i, row := range rows {
+	for i, row := range vm.requestForms(rows) {
 		items[i] = flowRecordDMLValue(row)
 		// The server decodes a supplied Id separately from Fields. Keep
 		// it explicit so DML validates it even if the prefix is wrong.

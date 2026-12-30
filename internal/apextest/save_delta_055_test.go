@@ -5,10 +5,10 @@ import (
 	"testing"
 )
 
-// The second flow refuses one row, so Glade takes the batch back and deletes row
-// by row. What the first flow queued for the other rows counts once: its event,
-// its job, its email and its log line.
-func TestRefusedDeleteQueuesEffectsOnce(t *testing.T) {
+// The second flow refuses one row, and the delete is made again for the other. In a
+// test the events of both attempts are delivered. The job and the email count once.
+// NATIVE flow_refused_delete_effects/org.tsv istest 50.0 62.0 67.0 68.0.
+func TestRefusedDeleteKeepsItsEvents(t *testing.T) {
 	files := saveRepairFiles()
 	files[summaryRoot+"objects/Re__e/Re__e.object-meta.xml"] = `<CustomObject` + summaryNS + `<deploymentStatus>Deployed</deploymentStatus><eventType>HighVolume</eventType><label>Re</label><pluralLabel>Re</pluralLabel><publishBehavior>PublishImmediately</publishBehavior></CustomObject>`
 	summaryField(files, "Re__e", "Name__c", `<length>40</length><type>Text</type>`)
@@ -45,7 +45,7 @@ func TestRefusedDeleteQueuesEffectsOnce(t *testing.T) {
         Test.stopTest();
         List<String> found = new List<String>();
         for (Rb__c row : [SELECT Name FROM Rb__c ORDER BY Name]) found.add(row.Name);
-        System.assertEquals('event apex,event good,job 1 1', String.join(found, ',') + ' ' + charged);
+        System.assertEquals('event apex,event apex,event good,event good,job 1 1', String.join(found, ',') + ' ' + charged);
     }
     @IsTest static void refusedFirst() { run(new List<String>{ 'bad', 'good' }); }
     @IsTest static void refusedLast() { run(new List<String>{ 'good', 'bad' }); }

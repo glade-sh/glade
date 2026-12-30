@@ -1,0 +1,86 @@
+@IsTest private class WvTest {
+    static void go(String k, String f, Boolean upd) {
+        WvRow__c p = new WvRow__c(Name = 'parent', SP__c = 12.5); insert p; List<WvRow__c> l = new List<WvRow__c>(); List<Decimal> hs = k.endsWith('h0_field') ? new List<Decimal>{ 2.5, -2.5, 3.5, 0.5, -0.5 } : k.endsWith('h2_field') ? new List<Decimal>{ 1.005, -1.005, 1.015, 2.675 } : new List<Decimal>{ 1 };
+        for (Decimal h : hs) l.add(new WvRow__c(Name = String.valueOf(h), P__c = p.Id, SP__c = 25.5, N2__c = 0.255, H__c = h, T__c = 'abc', Num__c = 7)); String e = '';
+        try { if (upd) { insert l; for (WvRow__c r : l) r.Kind__c = k; update l; } else { for (WvRow__c r : l) r.Kind__c = k; insert l; } } catch (Exception x) { e = 'REFUSED ' + x.getMessage() + ' '; }
+        List<String> o = new List<String>(); for (WvRow__c r : [SELECT Name, SP__c, Pct__c, Pct0__c, Dec__c, Raw__c, W0__c, W2__c, Num__c, T__c, NoT__c, Box__c FROM WvRow__c WHERE Name != 'parent' ORDER BY CreatedDate, Id]) o.add((hs.size() > 1 ? r.Name + ' -> ' : f + ' = ') + r.get(f)); System.assert(false, 'OBS ' + e + String.join(o, ', ') + ' | triggers ' + String.join(WvLog.l, ' '));
+    }
+    @IsTest static void wf_sp_insert() { go('wf_sp', 'Pct__c', false); }
+    @IsTest static void wf_sp_update() { go('wf_sp', 'Pct__c', true); }
+    @IsTest static void wf_spPlus_insert() { go('wf_spPlus', 'Pct__c', false); }
+    @IsTest static void wf_spPlus_update() { go('wf_spPlus', 'Pct__c', true); }
+    @IsTest static void wf_spTimes2_insert() { go('wf_spTimes2', 'Pct__c', false); }
+    @IsTest static void wf_spTimes2_update() { go('wf_spTimes2', 'Pct__c', true); }
+    @IsTest static void wf_number_insert() { go('wf_number', 'Pct__c', false); }
+    @IsTest static void wf_number_update() { go('wf_number', 'Pct__c', true); }
+    @IsTest static void wf_literal_insert() { go('wf_literal', 'Pct__c', false); }
+    @IsTest static void wf_literal_update() { go('wf_literal', 'Pct__c', true); }
+    @IsTest static void wf_toDec_insert() { go('wf_toDec', 'Dec__c', false); }
+    @IsTest static void wf_toDec_update() { go('wf_toDec', 'Dec__c', true); }
+    @IsTest static void wf_toDecNumber_insert() { go('wf_toDecNumber', 'Dec__c', false); }
+    @IsTest static void wf_toDecNumber_update() { go('wf_toDecNumber', 'Dec__c', true); }
+    @IsTest static void wf_toPct0_insert() { go('wf_toPct0', 'Pct0__c', false); }
+    @IsTest static void wf_toPct0_update() { go('wf_toPct0', 'Pct0__c', true); }
+    @IsTest static void wf_toRaw_insert() { go('wf_toRaw', 'Raw__c', false); }
+    @IsTest static void wf_toRaw_update() { go('wf_toRaw', 'Raw__c', true); }
+    @IsTest static void wf_parent_insert() { go('wf_parent', 'Pct__c', false); }
+    @IsTest static void wf_parent_update() { go('wf_parent', 'Pct__c', true); }
+    @IsTest static void wf_h0_a_insert() { go('wf_h0_a', 'W0__c', false); }
+    @IsTest static void wf_h0_a_update() { go('wf_h0_a', 'W0__c', true); }
+    @IsTest static void wf_h0_b_insert() { go('wf_h0_b', 'W0__c', false); }
+    @IsTest static void wf_h0_b_update() { go('wf_h0_b', 'W0__c', true); }
+    @IsTest static void wf_h0_c_insert() { go('wf_h0_c', 'W0__c', false); }
+    @IsTest static void wf_h0_c_update() { go('wf_h0_c', 'W0__c', true); }
+    @IsTest static void wf_h2_a_insert() { go('wf_h2_a', 'W2__c', false); }
+    @IsTest static void wf_h2_a_update() { go('wf_h2_a', 'W2__c', true); }
+    @IsTest static void wf_h2_b_insert() { go('wf_h2_b', 'W2__c', false); }
+    @IsTest static void wf_h2_b_update() { go('wf_h2_b', 'W2__c', true); }
+    @IsTest static void wf_h0_field_insert() { go('wf_h0_field', 'W0__c', false); }
+    @IsTest static void wf_h0_field_update() { go('wf_h0_field', 'W0__c', true); }
+    @IsTest static void wf_h2_field_insert() { go('wf_h2_field', 'W2__c', false); }
+    @IsTest static void wf_h2_field_update() { go('wf_h2_field', 'W2__c', true); }
+    @IsTest static void wf_boxSame_insert() { go('wf_boxSame', 'Box__c', false); }
+    @IsTest static void wf_boxSame_update() { go('wf_boxSame', 'Box__c', true); }
+    @IsTest static void wf_boxChange_insert() { go('wf_boxChange', 'Box__c', false); }
+    @IsTest static void wf_boxChange_update() { go('wf_boxChange', 'Box__c', true); }
+    @IsTest static void wf_textNull_insert() { go('wf_textNull', 'NoT__c', false); }
+    @IsTest static void wf_textNull_update() { go('wf_textNull', 'NoT__c', true); }
+    @IsTest static void wf_textBlank_insert() { go('wf_textBlank', 'NoT__c', false); }
+    @IsTest static void wf_textBlank_update() { go('wf_textBlank', 'NoT__c', true); }
+    @IsTest static void wf_textSame_insert() { go('wf_textSame', 'T__c', false); }
+    @IsTest static void wf_textSame_update() { go('wf_textSame', 'T__c', true); }
+    @IsTest static void wf_textChange_insert() { go('wf_textChange', 'T__c', false); }
+    @IsTest static void wf_textChange_update() { go('wf_textChange', 'T__c', true); }
+    @IsTest static void wf_numberSame_insert() { go('wf_numberSame', 'Num__c', false); }
+    @IsTest static void wf_numberSame_update() { go('wf_numberSame', 'Num__c', true); }
+    @IsTest static void wf_numberChange_insert() { go('wf_numberChange', 'Num__c', false); }
+    @IsTest static void wf_numberChange_update() { go('wf_numberChange', 'Num__c', true); }
+    @IsTest static void fb_sp_insert() { go('fb_sp', 'Pct__c', false); }
+    @IsTest static void fb_sp_update() { go('fb_sp', 'Pct__c', true); }
+    @IsTest static void fb_spFormula_insert() { go('fb_spFormula', 'Pct__c', false); }
+    @IsTest static void fb_spFormula_update() { go('fb_spFormula', 'Pct__c', true); }
+    @IsTest static void fb_spPlus_insert() { go('fb_spPlus', 'Pct__c', false); }
+    @IsTest static void fb_spPlus_update() { go('fb_spPlus', 'Pct__c', true); }
+    @IsTest static void fb_literal_insert() { go('fb_literal', 'Pct__c', false); }
+    @IsTest static void fb_literal_update() { go('fb_literal', 'Pct__c', true); }
+    @IsTest static void fb_toDec_insert() { go('fb_toDec', 'Dec__c', false); }
+    @IsTest static void fb_toDec_update() { go('fb_toDec', 'Dec__c', true); }
+    @IsTest static void fb_toDecFormula_insert() { go('fb_toDecFormula', 'Dec__c', false); }
+    @IsTest static void fb_toDecFormula_update() { go('fb_toDecFormula', 'Dec__c', true); }
+    @IsTest static void fb_number_insert() { go('fb_number', 'Pct__c', false); }
+    @IsTest static void fb_number_update() { go('fb_number', 'Pct__c', true); }
+    @IsTest static void fa_sp_insert() { go('fa_sp', 'Pct__c', false); }
+    @IsTest static void fa_sp_update() { go('fa_sp', 'Pct__c', true); }
+    @IsTest static void fa_spFormula_insert() { go('fa_spFormula', 'Pct__c', false); }
+    @IsTest static void fa_spFormula_update() { go('fa_spFormula', 'Pct__c', true); }
+    @IsTest static void fa_spPlus_insert() { go('fa_spPlus', 'Pct__c', false); }
+    @IsTest static void fa_spPlus_update() { go('fa_spPlus', 'Pct__c', true); }
+    @IsTest static void fa_literal_insert() { go('fa_literal', 'Pct__c', false); }
+    @IsTest static void fa_literal_update() { go('fa_literal', 'Pct__c', true); }
+    @IsTest static void fa_toDec_insert() { go('fa_toDec', 'Dec__c', false); }
+    @IsTest static void fa_toDec_update() { go('fa_toDec', 'Dec__c', true); }
+    @IsTest static void fa_toDecFormula_insert() { go('fa_toDecFormula', 'Dec__c', false); }
+    @IsTest static void fa_toDecFormula_update() { go('fa_toDecFormula', 'Dec__c', true); }
+    @IsTest static void fa_number_insert() { go('fa_number', 'Pct__c', false); }
+    @IsTest static void fa_number_update() { go('fa_number', 'Pct__c', true); }
+}

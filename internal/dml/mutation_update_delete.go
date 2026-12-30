@@ -28,6 +28,7 @@ type updateInput struct {
 	generatedContactRelation bool
 	productConflict          bool
 	ordinaryUpdate           bool
+	upsert                   bool
 }
 
 // Prepare the target before classifying a missing Id. An invalid object
@@ -143,14 +144,17 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 		record.Fields["IsDirect"] = direct
 	}
 	normalizeUserNameFields(objectName, object.Definition, &record)
-	if err := e.applyStringLengthRules(object.Definition, &record, false, false); err != nil {
+	if err := e.checkStoredValues(storedValues{writer: statementWriter, definition: object.Definition, record: &record, existing: []storage.Record{existing}}); err != nil {
 		return err
 	}
-	if err := validateFields(object.Definition, e.Org.Namespace, record, existing); err != nil {
-		return err
-	}
+	nameByID(object.Definition, &record)
 	if err := validatePermissionSetAPIName(objectName, record); err != nil {
 		return err
+	}
+	if e.Options.ValidateRequestReferences && (input.ordinaryUpdate || input.upsert) {
+		if err := e.validateRequestUpdateParents(object.Definition, record, existing); err != nil {
+			return err
+		}
 	}
 	if err := e.validateUpdateReferences(object.Definition, record); err != nil {
 		return err
@@ -216,6 +220,8 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 	if err := validatePersonAccountRequiredFields(objectName, finalRecord); err != nil {
 		return err
 	}
+	finalRecord = storage.WithStoredStatusFlags(e.Org, finalRecord)
+	e.applyCaseClosedDate(&finalRecord, &existing)
 	e.applyTaskPriorityFlag(&finalRecord)
 	e.applyActivityAccountFromWhat(&finalRecord)
 	e.applyContractStatusCode(&finalRecord)
@@ -287,6 +293,8 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 			existing.ExplicitNulls[field] = true
 		}
 	}
+	existing = storage.WithStoredStatusFlags(e.Org, existing)
+	e.applyCaseClosedDate(&existing, &oldRecord)
 	e.applyTaskPriorityFlag(&existing)
 	e.applyActivityAccountFromWhat(&existing)
 	e.applyContractStatusCode(&existing)
@@ -502,6 +510,9 @@ func (e *Engine) deleteOneWithContext(record storage.Record, ctx *deleteContext)
 		}
 		storedID, stored, ok = storage.LookupRecordByID(object.Records, reverse)
 	}
+	if (!ok || stored.System.IsDeleted) && storage.KeepsNoDeletedRow(objectName) {
+		return missingSetupRowDeleteError(objectName)
+	}
 	if !ok {
 		return fmt.Errorf("dml: record %s does not exist", record.ID)
 	}
@@ -575,7 +586,12 @@ func (e *Engine) deleteRecord(objectName string, id storage.ID, seen map[string]
 	if err := e.validateDeleteTarget(objectName, id, storedID, seen, ctx, cascadeParent); err != nil {
 		return err
 	}
-	if hasActiveBeforeDeleteFlow(object.Definition) && (ctx == nil || !ctx.flowDone[storedID]) {
+	// A record that goes with another one runs no flows, as it runs no triggers.
+	// NATIVE delete_flow_order/org.tsv FoCascadeTest and delete_flow_order_more/org.tsv
+	// Gra_*, Lkc_* istest 50.0 62.0 67.0 68.0. Apex saved before API 50 keeps the
+	// answer of v0.5.4, which ran them.
+	alone := cascadeParent == nil || e.EarlierRefusalsOnly
+	if alone && hasActiveBeforeDeleteFlow(object.Definition) && (ctx == nil || !ctx.flowDone[storedID]) {
 		if err := e.applyBeforeDeleteFlowsWithReferences(objectName, stored, ctx); err != nil {
 			return err
 		}
@@ -643,6 +659,9 @@ func (e *Engine) deleteRecord(objectName string, id storage.ID, seen map[string]
 	if objectName == "PermissionSetGroupComponent" {
 		e.markPermissionSetGroupComponentChanged(stored)
 	}
+	if storage.RemovesDeletedRow(objectName) {
+		e.removeDeletedRow(objectName, storedID)
+	}
 	if e.ChangeObserver != nil {
 		e.ChangeObserver("DELETE", stored, storage.Record{})
 	}
@@ -663,88 +682,119 @@ func (e *Engine) validateDeleteTarget(objectName string, id, storedID storage.ID
 			return err
 		}
 	}
+	if cascadeParent == nil {
+		if err := e.validateSetupRowUnused(objectName, storedID); err != nil {
+			return err
+		}
+	}
 	return e.validateDeleteReferences(objectName, id, seen, ctx, cascadeParent)
 }
 
+// upsertTarget is the row an upsert saves. ID names the match of an update.
+type upsertTarget struct {
+	storage.Record
+	create  bool
+	field   string // the external key that was compared, if any
+	key     UpsertKey
+	matches []storage.ID // the records with that key
+}
+
 func (e *Engine) upsertByExternalID(record storage.Record, externalIDField string, statementStamp *string, singleRecord bool, pricebookConflicts map[storage.ID]struct{}, check WriteAccess, key KeyAccess) (storage.ID, bool, error) {
+	target, err := e.resolveUpsert(record, externalIDField, check, key)
+	if err != nil {
+		return "", target.create, err
+	}
+	if target.create {
+		// The native rows cover a single record. Preserve the existing behavior
+		// for multi-record custom-key upserts until their semantics are captured.
+		if target.field != "" && !singleRecord {
+			id, err := e.insertOneWithInput(target.Record, nil, insertInput{upsert: true, workOrdersMissingPricebook: pricebookConflicts})
+			return id, true, err
+		}
+		id, err := e.insertUpsertID(target.Record, statementStamp, target.field != "", pricebookConflicts)
+		return id, true, err
+	}
+	if target.field == "" {
+		if err := e.validateUpsertIDReference(target.Record); err != nil {
+			return "", false, err
+		}
+	}
+	if err := e.updateOneWithInput(target.Record, updateInput{upsert: true}); err != nil {
+		return "", false, err
+	}
+	return target.ID, false, nil
+}
+
+// resolveUpsert finds out whether a row without an Id is new or an update, and
+// checks the caller's access to it. It saves nothing.
+func (e *Engine) resolveUpsert(record storage.Record, externalIDField string, check WriteAccess, key KeyAccess) (upsertTarget, error) {
 	object, objectName, err := e.object(record.Object)
 	if err != nil {
-		return "", false, err
+		return upsertTarget{}, err
 	}
 	if storage.IsCustomMetadataDefinition(object.Definition) {
-		return "", false, customMetadataReadOnlyError(objectName)
+		return upsertTarget{}, customMetadataReadOnlyError(objectName)
 	}
+	onlySpaces := keyOfSpaces(object.Definition, e.Org.Namespace, record, externalIDField)
 	record, err = canonicalizeRecord(e.Org.Namespace, object.Definition, objectName, record)
 	if err != nil {
-		return "", false, err
+		return upsertTarget{}, err
+	}
+	if onlySpaces {
+		return upsertTarget{Record: record, create: true}, check.denial("insert", record)
 	}
 	if isExplicitIDUpsertField(object.Definition, e.Org.Namespace, externalIDField) {
 		record = recordWithExplicitIDField(object.Definition, e.Org.Namespace, record)
 		if record.ID == "" {
-			if err := check.denial("insert", record); err != nil {
-				return "", true, err
-			}
-			id, err := e.insertUpsertID(record, statementStamp, false, pricebookConflicts)
-			return id, true, err
+			return upsertTarget{Record: record, create: true}, check.denial("insert", record)
 		}
-		if err := check.denial("update", withSubmittedOwner(record)); err != nil {
-			return "", false, err
-		}
-		if err := e.validateUpsertIDReference(record); err != nil {
-			return "", false, err
-		}
-		if err := e.updateOne(record); err != nil {
-			return "", false, err
-		}
-		return record.ID, false, nil
+		return upsertTarget{Record: record}, check.denial("update", withSubmittedOwner(record))
 	}
 	field, value, ok, err := upsertExternalID(object.Definition, e.Org.Namespace, record, externalIDField, e.Options.AllowApexIDLookupUpsert)
 	if err != nil {
-		return "", false, err
+		return upsertTarget{}, err
 	}
 	if !ok {
-		if err := check.denial("insert", record); err != nil {
-			return "", true, err
-		}
-		id, err := e.insertUpsertID(record, statementStamp, false, pricebookConflicts)
-		return id, true, err
+		return upsertTarget{Record: record, create: true}, check.denial("insert", record)
 	}
 	if err := validateUpsertTextExternalIDLength(objectName, field, object.Definition.Fields[field], value); err != nil {
-		return "", false, err
+		return upsertTarget{}, err
 	}
+	upsertKey := NewUpsertKey(field, object.Definition.Fields[field], value)
 	var matches []storage.ID
-	if !e.Options.UpsertRowsAreNew {
-		matches = matchingExternalIDRecords(object, field, value)
+	if !e.Options.UpsertRowsAreNew && !upsertKey.Blank() {
+		matches = upsertKey.Matches(object, 0)
 	}
+	target := upsertTarget{Record: record, field: field, key: upsertKey, matches: matches}
 	if key != nil {
 		if failure := key(objectName, field, matches); failure != nil {
-			return "", false, dmlError{code: failure.StatusCode, message: failure.Message, fields: failure.Fields}
+			return target, dmlError{code: failure.StatusCode, message: failure.Message, fields: failure.Fields}
 		}
 	}
 	if len(matches) > 1 {
-		return "", false, dmlErrorf("DUPLICATE_EXTERNAL_ID", []string{field}, "dml: external id %s.%s matched multiple records", objectName, field)
+		return target, dmlErrorf("DUPLICATE_EXTERNAL_ID", []string{field}, "dml: external id %s.%s matched multiple records", objectName, field)
 	}
 	if len(matches) == 0 {
-		if err := check.denial("insert", record); err != nil {
-			return "", true, err
-		}
-		// The native rows cover a single record. Preserve the existing behavior
-		// for multi-record custom-key upserts until their semantics are captured.
-		if !singleRecord {
-			id, err := e.insertOneWithInput(record, nil, insertInput{upsert: true, workOrdersMissingPricebook: pricebookConflicts})
-			return id, true, err
-		}
-		id, err := e.insertUpsertID(record, statementStamp, true, pricebookConflicts)
-		return id, true, err
+		target.create = true
+		upsertKey.SetOn(&target.Record, nil)
+		return target, check.denial("insert", record)
 	}
-	record.ID = matches[0]
-	if err := check.denial("update", withSubmittedOwner(record)); err != nil {
-		return "", false, err
+	target.ID = matches[0]
+	stored := object.Records[target.ID]
+	upsertKey.SetOn(&target.Record, &stored)
+	return target, check.denial("update", withSubmittedOwner(target.Record))
+}
+
+// keyOfSpaces reports a key that is given and has no text: the row is a new record without
+// it. Apex refuses the row before it comes here.
+// NATIVE upsert_key_match/rest-org.tsv *.spaces 50.0 62.0
+func keyOfSpaces(definition storage.ObjectDefinition, namespace string, record storage.Record, externalIDField string) bool {
+	name, ok := storage.ResolveFieldName(definition, namespace, externalIDField)
+	if !ok || !definition.Fields[name].ExternalID {
+		return false
 	}
-	if err := e.updateOne(record); err != nil {
-		return "", false, err
-	}
-	return record.ID, false, nil
+	value, given := record.GetField(name)
+	return given && value.Kind == storage.ValueString && value.String != "" && NewUpsertKey(name, definition.Fields[name], value).Blank()
 }
 
 // withSubmittedOwner gives the access check the OwnerId the caller sent.
@@ -765,25 +815,9 @@ func withSubmittedOwner(record storage.Record) storage.Record {
 // record after applying the same field normalization as DML upsert.
 func IsUnmatchedExternalID(object storage.ObjectState, field string, value storage.Value) bool {
 	definition := object.Definition.Fields[field]
-	value = normalizeEmailFieldValue(definition, normalizeStoredFieldValue(definition, value))
-	return value.Kind != storage.ValueNull &&
+	return normalizeStoredFieldValue(definition, value).Kind != storage.ValueNull &&
 		validateUpsertTextExternalIDLength(object.Definition.APIName, field, definition, value) == nil &&
-		len(matchingExternalIDRecords(object, field, value)) == 0
-}
-
-func matchingExternalIDRecords(object storage.ObjectState, field string, value storage.Value) []storage.ID {
-	matches := make([]storage.ID, 0, 1)
-	for id, stored := range object.Records {
-		if stored.System.IsDeleted {
-			continue
-		}
-		storedValue, storedOK := stored.Fields[field]
-		if !storedOK || !storageValuesEqual(object.Definition.Fields[field], storedValue, value) {
-			continue
-		}
-		matches = append(matches, id)
-	}
-	return matches
+		len(NewUpsertKey(field, definition, value).Matches(object, 1)) == 0
 }
 
 // UpsertTextExternalIDLengthFailure checks an explicit text match key before the

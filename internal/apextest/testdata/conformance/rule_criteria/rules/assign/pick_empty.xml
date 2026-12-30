@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AssignmentRules xmlns="http://soap.sforce.com/2006/04/metadata"><assignmentRule><fullName>SrCase</fullName><active>true</active><ruleEntry><assignedTo>SeQEquals</assignedTo><assignedToType>Queue</assignedToType><criteriaItems><field>Case.SrPick__c</field><operation>equals</operation></criteriaItems></ruleEntry></assignmentRule></AssignmentRules>

@@ -1,0 +1,7 @@
+capture: save ends, formulas of field updates, 2026-12-29, one one-day Developer scratch org of a
+campaign Dev Hub, each case asked twice with equal answers. org.tsv: the first answers.
+Apex and flows at 62.0. wf = a workflow field update by formula, fb = a flow before the save, fa =
+a flow after the save that updates its own record. SP__c = 25.5 % (12.5 % in the parent), N2__c =
+0.255, H__c = the number that is rounded. Targets: Pct__c Percent(6,2), Dec__c Number(6,2), Pct0__c
+Percent(3,0), Raw__c Number(12,6), W0__c Number(6,0), W2__c Number(8,2). triggers = the trigger runs
+of the save, b/a = before/after, i/u = insert/update.

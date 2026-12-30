@@ -22,7 +22,8 @@
 </p>
 
 Run tests, try anonymous Apex, and preview components and pages on your own
-computer. No org login. No deploy. Free and open source, for macOS and Linux.
+computer. No org login. No deploy. Free and open source, for macOS and Linux,
+and for Windows in [releases with Windows archives](docs/INSTALL.md#windows-install).
 Some features still need an org: [see which](https://glade.sh/what-works).
 
 ```console
@@ -48,8 +49,9 @@ Tests and Visualforce previews do not. All guides are at
 
 ## Start with one test
 
-You need macOS or Linux, `curl` and Python 3. On a Mac, `xcode-select --install`
-adds Python 3. There is no Windows version.
+You need macOS, Linux or Windows. On macOS and Linux you also need `curl` and
+Python 3; on a Mac, `xcode-select --install` adds Python 3. On Windows, install
+with `irm https://glade.sh/install.ps1 | iex` in PowerShell instead of step 1.
 
 1. Install Glade. Add the second line to your shell profile to keep it.
 

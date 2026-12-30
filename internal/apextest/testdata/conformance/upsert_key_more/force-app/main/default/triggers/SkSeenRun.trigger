@@ -1,0 +1,1 @@
+trigger SkSeenRun on SeKey__c (before insert, after insert, before update, after update) { for (Integer i = 0; i < Trigger.size; i++) SkSeen.l.add((Trigger.isBefore ? 'before ' : 'after ') + (Trigger.isInsert ? 'insert' : 'update') + ' new ' + SkSeen.q(Trigger.new[i].KeyN__c) + (Trigger.isUpdate ? ' old ' + SkSeen.q(Trigger.old[i].KeyN__c) : '')); }

@@ -32,7 +32,9 @@ func (e *Engine) flowRecordWithCriteriaFormulas(record storage.Record, definitio
 		if _, present := record.Fields[fieldName]; present {
 			continue
 		}
-		value, _, ok := EvaluateRecordFormulaValueInOrgWithOptions(field.Formula, field, e.Org, definition, record, e.flowFormulaEvaluationOptions())
+		options := e.flowFormulaEvaluationOptions()
+		options.FlowRecordID = false // The formula is the field's, not the flow's.
+		value, _, ok := EvaluateRecordFormulaValueInOrgWithOptions(field.Formula, field, e.Org, definition, record, options)
 		if !ok {
 			continue
 		}

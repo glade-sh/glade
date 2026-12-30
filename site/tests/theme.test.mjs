@@ -1063,7 +1063,7 @@ test("Cloudflare Pages build publishes the install route itself", () => {
   assert.equal(packageJson.scripts.predev, "node scripts/render-brand-assets.mjs");
   assert.match(packageJson.scripts["build:site"], /^node scripts\/sync-release-manifest\.mjs && vitepress build \./);
   assert.match(packageJson.scripts.dev, /^node scripts\/sync-release-manifest\.mjs && vitepress dev \./);
-  assert.match(packageJson.scripts["build:site"], /cp install\.sh \.vitepress\/dist\/install\.sh/);
+  assert.match(packageJson.scripts["build:site"], /cp install\.sh install\.ps1 \.vitepress\/dist\/ /);
   assert.doesNotMatch(pagesWorkflow, /deploy-pages|upload-pages-artifact|github-pages|configure-pages/);
   assert.match(siteReadme, /## Cloudflare Pages/);
   assert.match(siteReadme, /Root directory: site/);

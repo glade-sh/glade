@@ -130,7 +130,7 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 		// SOAP DebugOnly prints code units and user debug lines. Recording
 		// each statement can drop the end of a long-running code unit.
 		if vm.traceEnabled && vm.logToolingOrg == nil && result != nil && result.traceEnabled {
-			if len(result.Trace) >= maxTraceEvents {
+			if len(result.Trace) >= result.traceBound() {
 				// A capped trace only counts drops; its event payload is discarded.
 				appendResultTrace(result, trace.Event{})
 			} else {
@@ -168,11 +168,6 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 			value = coerced
 			if vm.heapMaySample {
 				value = vm.sampleScalarCopy(inst.Expr, inst.Type, value)
-				// heap_object_lifetime measures a retained AccessType. An
-				// enum passed directly to stripInaccessible has no such row.
-				if value.Kind == ValueObject && value.Type == "AccessType" && !value.classInstance && vm.samplesSavedObjects() {
-					vm.sampleLoad("AccessType")
-				}
 			}
 			value.Static = inst.Type
 			vm.hideRespelledVariable(inst.Name)
@@ -973,23 +968,37 @@ func appendResultTrace(result *Result, event trace.Event) {
 		}
 		result.traceOutputBytes += len(data) + 1
 	}
-	if len(result.Trace) < maxTraceEvents {
+	bound := result.traceBound()
+	if len(result.Trace) < bound {
 		result.Trace = append(result.Trace, event)
 		return
 	}
-	if len(result.Trace) == maxTraceEvents {
-		result.Trace = append(result.Trace, trace.Instant("apex.trace.truncated", "apex.trace", int64(maxTraceEvents), map[string]any{
-			"dropped": 1,
-			"limit":   maxTraceEvents,
+	if len(result.Trace) == bound {
+		result.Trace = append(result.Trace, trace.Instant("apex.trace.truncated", "apex.trace", int64(bound), map[string]any{
+			"dropped": 0,
+			"limit":   bound,
+			"notice":  "Glade stopped recording trace events here. glade exec --trace-limit <events> raises the limit.",
 		}))
+	}
+	// The end of a run stays: its limits, and the code units of a Debugonly
+	// log, each with the limit block of its scope.
+	if event.Category == "apex.log" || event.Category == "apex.limits" {
+		result.Trace = append(result.Trace, event)
 		return
 	}
-	last := &result.Trace[len(result.Trace)-1]
+	last := &result.Trace[bound]
 	if last.Args == nil {
 		last.Args = make(map[string]any)
 	}
 	dropped, _ := last.Args["dropped"].(int)
 	last.Args["dropped"] = dropped + 1
+}
+
+func (result *Result) traceBound() int {
+	if result.traceEventLimit > 0 {
+		return result.traceEventLimit
+	}
+	return maxTraceEvents
 }
 
 func traceSpanStart(result *Result) (int64, time.Time) {
@@ -2150,6 +2159,7 @@ func (vm *VM) executeTryScoped(source string, inst ir.Instruction, result *Resul
 				vm.hideTriggerVariable(catchClause.Name, previous)
 			}
 			caught := out.thrown
+			vm.noteCaught(caught)
 			// NATIVE heap_object_lifetime divideXXXXXXX, throw50XXXXXX: the frame that
 			// caught it reads the heap. No row shows a frame that only relays a call.
 			if vm.keepsDepartedLocals(vm.currentSource) {

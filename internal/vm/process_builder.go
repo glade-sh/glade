@@ -100,7 +100,7 @@ func (vm *VM) applyProcessObjectAutomation(engine *dml.Engine, records, oldRecor
 	return true, nil
 }
 
-func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, old []storage.Record, result *Result) error {
+func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, old []storage.Record, result *Result) (outErr error) {
 	if vm.runningProcessRecords == nil {
 		vm.runningProcessRecords = make(map[storage.ID]int)
 	}
@@ -137,8 +137,17 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 	}()
 
 	created := engine.CreatedAutomationIDs(ids)
-	if err := vm.refireWorkflowChanges(engine, objectName, cohort, old, created, result); err != nil {
+	refused, err := vm.refireWorkflowChanges(engine, objectName, cohort, old, created, result)
+	if err != nil {
 		return err
+	}
+	if refused != nil {
+		// NATIVE workflow_process_flow_turns/org.tsv refire2 and refire3 rows.
+		// The process and the flows still take the other records.
+		if cohort, old = withoutRefusedRows(refused, cohort, old); len(cohort) == 0 {
+			return refused
+		}
+		defer func() { outErr = vm.finishRefusedPass(engine, refused, cohort, old, outErr, result) }()
 	}
 	// Descendant automation writes do not inherit the caller's DML header.
 	assignment := engine.Options.AssignmentRule
@@ -177,7 +186,7 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 	// Replay self-updates while the process still guards its records.
 	// NATIVE process_builder_shapes/org.tsv:4-5,66,69 (asu, asubulk).
 	finish := engine.CollectFlowSourceUpdates()
-	err := engine.ApplyAfterSaveFlowPhase(objectName, flowCohort, func(i int, outcome dml.AutomationResult) error {
+	err = engine.ApplyAfterSaveFlowPhase(objectName, flowCohort, func(i int, outcome dml.AutomationResult) error {
 		if outcome.WorkflowUpdated || outcome.FlowUpdated {
 			refireIDs = append(refireIDs, flowCohort[i].ID)
 			refireOld = append(refireOld, before[i])
@@ -188,7 +197,7 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 	if err != nil {
 		return err
 	}
-	if err := vm.refireAutomationUpdateTriggersFor(objectName, refireIDs, refireOld, result); err != nil {
+	if err := vm.refireAutomationUpdateTriggersFor(engine, objectName, refireIDs, refireOld, result); err != nil {
 		return err
 	}
 	if processErr != nil || len(batches) == 0 {

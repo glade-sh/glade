@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/glade-sh/glade/internal/ir"
+	"github.com/glade-sh/glade/internal/permhint"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -83,6 +84,10 @@ func (h *Handler) startLiveSessionInClass(machine *vm.VM, program ir.Program, cl
 	}
 	go func() {
 		_, err := execute(program, className)
+		var hint string
+		if namedTest {
+			hint = permhint.Text(machine.PermissionHint(err))
+		}
 		if doneHook != nil {
 			if hookErr := doneHook(machine, err); hookErr != nil {
 				err = hookErr
@@ -93,6 +98,12 @@ func (h *Handler) startLiveSessionInClass(machine *vm.VM, program ir.Program, cl
 				"category": "stderr",
 				"output":   err.Error() + "\n",
 			}))
+			if hint != "" {
+				session.handler.PublishEvent(session.handler.EventMessage("output", map[string]any{
+					"category": "stderr",
+					"output":   hint + "\n",
+				}))
+			}
 		}
 		session.handler.PublishEvent(session.handler.EventMessage("terminated", nil))
 		session.done <- err

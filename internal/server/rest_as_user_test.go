@@ -28,7 +28,12 @@ type signedInFixture struct {
 
 func signedInServer(t testing.TB, profile, api string, count int) signedInFixture {
 	t.Helper()
-	p, err := project.Load(userEvidence)
+	return signedInProject(t, userEvidence, profile, api, count)
+}
+
+func signedInProject(t testing.TB, dir, profile, api string, count int) signedInFixture {
+	t.Helper()
+	p, err := project.Load(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +186,7 @@ func TestSignedInReadAndWriteBoundaries(t *testing.T) {
 	}
 	for _, test := range []struct{ method, path, body string }{
 		{"GET", "sobjects/Entry__c/recent", ""},
-		{"GET", "composite/sobjects/Entry__c?ids=" + string(f.visible), ""},
+		{"GET", "composite/sobjects/Entry__c?fields=Name&ids=" + string(f.visible), ""},
 		{"GET", "/lightning/local/records.json?object=Entry__c", ""},
 		{"POST", "/lightning/wire/recordPickerSearch", `{"objectApiName":"Entry__c","fields":["Name","Secret__c"],"pageSize":1}`},
 	} {
@@ -581,8 +586,12 @@ func TestSignedInRelationships(t *testing.T) {
 	if w.Code != 400 || !strings.Contains(w.Body.String(), "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY") || len(org.Objects["Entry__c"].Records) != 2 {
 		t.Errorf("hidden lookup insert: %d %.150s", w.Code, w.Body)
 	}
+	// The name of a hidden parent shows, a hidden child does not
+	// (../apextest/testdata/conformance/hidden_parent_access/rest.tsv).
+	if w := f.request("GET", "query?q="+url.QueryEscape("SELECT Name,Visible__r.Name,Visible__r.OwnerId FROM Entry__c"), ""); w.Code != 200 || !strings.Contains(w.Body.String(), `"Visible__r":{"Name":"Invisible","OwnerId":null`) {
+		t.Errorf("hidden parent: %d %.300s", w.Code, w.Body)
+	}
 	for _, q := range []string{
-		"SELECT Name,Visible__r.Name FROM Entry__c",
 		"SELECT Name,(SELECT Name FROM Links__r) FROM Entry__c",
 	} {
 		w := f.request("GET", "query?q="+url.QueryEscape(q), "")

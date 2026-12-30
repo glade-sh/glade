@@ -8,6 +8,9 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+const unixPlatforms = ['darwin/amd64', 'darwin/arm64', 'linux/amd64', 'linux/arm64']
+const windowsPlatforms = ['windows/amd64', 'windows/arm64']
+const archiveName = (version, osName, arch) => `glade_${version}_${osName}_${arch}.${osName === 'windows' ? 'zip' : 'tar.gz'}`
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 const stable = /^v\d+\.\d+\.\d+$/
 const sourceSHA = /^[0-9a-f]{40}$/
@@ -23,8 +26,11 @@ export async function verifyReleaseAuthority({ files, version, expectedSHA, expe
   assert.deepEqual(JSON.parse(files.get(`${version}/salesforce-release-authority.json`)), sf, 'Salesforce authority differs from GitHub')
   const temporary = await mkdtemp(path.join(os.tmpdir(), 'glade-release-proof-'))
   try {
-    for (const osName of ['darwin', 'linux']) for (const arch of ['amd64', 'arm64']) {
-      const name = `glade_${version}_${osName}_${arch}.tar.gz`
+    for (const platform of [...unixPlatforms, ...windowsPlatforms]) {
+      const [osName, arch] = platform.split('/')
+      const name = archiveName(version, osName, arch)
+      // Releases before the first Windows one have no zip.
+      if (osName === 'windows' && !files.has(`${version}/${name}`)) continue
       const filename = path.join(temporary, name)
       await writeFile(filename, files.get(`${version}/${name}`), { mode: 0o600 })
       const args = ['attestation', 'verify', filename, '--repo', 'glade-sh/glade', '--signer-workflow', 'glade-sh/glade/.github/workflows/release.yml', '--source-digest', expectedSHA, '--source-ref', `refs/tags/${version}`]
@@ -74,11 +80,12 @@ export async function publishRelease(bucket, root, version, expectedSHA, expecte
   for (const id of [ci.run_id, ci.required_ci_job_id, sf.checkRunID, sf.workflowRunID, sf.workflowRunAttempt]) {
     assert.ok(Number.isSafeInteger(id) && id > 0, 'approval identifier missing')
   }
-  assert.deepEqual(manifest.assets.map(a => `${a.os}/${a.arch}`).sort(), ['darwin/amd64', 'darwin/arm64', 'linux/amd64', 'linux/arm64'])
+  const platforms = manifest.assets.map(a => `${a.os}/${a.arch}`).sort()
+  assert.deepEqual(platforms, platforms.some(p => p.startsWith('windows/')) ? [...unixPlatforms, ...windowsPlatforms] : unixPlatforms)
   const checksums = (await stage('SHA256SUMS.txt')).toString().trim().split('\n').sort()
   const archiveChecksums = []
   for (const asset of manifest.assets) {
-    const name = `glade_${version}_${asset.os}_${asset.arch}.tar.gz`
+    const name = archiveName(version, asset.os, asset.arch)
     assert.equal(asset.url, `https://downloads.glade.sh/${version}/${name}`)
     assert.match(asset.sha256, /^[0-9a-f]{64}$/)
     assert.equal(sha256(await stage(name)), asset.sha256, `archive checksum mismatch: ${name}`)
@@ -133,7 +140,7 @@ export async function publishRelease(bucket, root, version, expectedSHA, expecte
       onlyIf: old ? { etagMatches: old.etag } : { etagDoesNotMatch: '*' },
       sha256: sha256(bytes),
       httpMetadata: {
-        contentType: key.endsWith('.json') ? 'application/json' : key.endsWith('.tar.gz') ? 'application/gzip' : 'text/plain',
+        contentType: key.endsWith('.json') ? 'application/json' : key.endsWith('.tar.gz') ? 'application/gzip' : key.endsWith('.zip') ? 'application/zip' : 'text/plain',
         cacheControl: mutable ? 'no-cache' : 'public, max-age=31536000, immutable',
       },
     })

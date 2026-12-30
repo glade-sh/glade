@@ -63,22 +63,7 @@ func (vm *VM) canRunFlowActions() bool {
 	if vm.currentUserProfileName(user) == "System Administrator" || vm.recordHasAnyBooleanPermission("Profile", stringField(user, "ProfileId"), perm) {
 		return true
 	}
-	for _, src := range vm.assignedPermissionSources(vm.currentUserID(), true) {
-		if !vm.recordHasAnyBooleanPermission("PermissionSet", src.ID, perm) {
-			continue
-		}
-		muted := false
-		for _, id := range src.Mutes {
-			if vm.recordHasAnyBooleanPermission("PermissionSet", id, perm) {
-				muted = true
-				break
-			}
-		}
-		if !muted {
-			return true
-		}
-	}
-	return false
+	return vm.assignedUserPermission(vm.currentUserID(), perm)
 }
 
 // The REST lookup route accepts scalar variables, Get Records and assignments

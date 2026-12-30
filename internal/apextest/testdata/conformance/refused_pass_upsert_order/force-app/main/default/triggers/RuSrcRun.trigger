@@ -1,0 +1,1 @@
+trigger RuSrcRun on RuSrc__c (before insert, after insert, before update, after update) { RuState.log.add((Trigger.isInsert ? 'I' : 'U') + (Trigger.isBefore ? 'B(' : 'A(') + RuState.names(Trigger.new) + ')'); }

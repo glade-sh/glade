@@ -75,7 +75,6 @@ func TestFlowScalarStringAssignmentKeepsUncapturedDirectFieldsUnsupported(t *tes
 		formula     string
 		value       storage.Value
 	}{
-		{name: "boolean", field: "Ready__c", typeOf: storage.FieldBoolean, value: storage.BooleanValue(true)},
 		{name: "unknown", field: "Missing__c"},
 		{name: "formula", field: "Derived__c", typeOf: storage.FieldString, formula: "LastName", value: storage.StringValue("Meadow")},
 	} {

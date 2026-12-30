@@ -98,18 +98,20 @@ func TestRestrictedLookupPrecedence(t *testing.T) {
 	obj.Records[f.visible].Fields["Visible__c"] = storage.IDValue(f.hidden)
 	org.Objects["Entry__c"] = obj
 	storage.RebuildObjectIndexes(org, "Entry__c")
+	// An Id or null beside a key is refused, and the lookup stays.
+	// NATIVE parent_key_update/org.tsv 2 collection.bothid and bothnull at v62.0
 	for i, test := range []struct {
 		fields string
 		want   storage.ID
 	}{
 		{fmt.Sprintf(`"Visible__c":%q`, f.hidden), f.hidden},
-		{fmt.Sprintf(`"visible__c":%q,"Visible__r":{"Name":"Parent"}`, other), other},
-		{fmt.Sprintf(`"Visible__r":{"Name":"Invisible"},"Visible__c":%q`, other), other},
+		{fmt.Sprintf(`"visible__c":%q,"Visible__r":{"Name":"Parent"}`, other), f.hidden},
+		{fmt.Sprintf(`"Visible__r":{"Name":"Invisible"},"Visible__c":%q`, other), f.hidden},
 		{`"visible__r":{"Name":"Parent"},"Visible__r":{"Name":"Other"}`, parent},
 		{`"Visible__r":{"Name":"Other"},"visible__r":{"Name":"Parent"}`, other},
 		{fmt.Sprintf(`"visible__c":%q,"Visible__c":%q`, parent, other), parent},
 		{`"Visible__r":{"name":"Other","Name":"Parent"}`, other},
-		{`"Visible__c":null,"Visible__r":{"Name":"Other"}`, ""},
+		{`"Visible__c":null,"Visible__r":{"Name":"Other"}`, other},
 	} {
 		body := fmt.Sprintf(`{"records":[{"attributes":{"type":"Entry__c"},"Id":%q,%s}]}`, f.visible, test.fields)
 		w := f.request("PATCH", "composite/sobjects", body)
@@ -119,7 +121,8 @@ func TestRestrictedLookupPrecedence(t *testing.T) {
 		if saved.Kind == storage.ValueString {
 			got = storage.ID(saved.String)
 		}
-		if !strings.Contains(w.Body.String(), `"success":true`) || !storage.IDsEqual(got, test.want) || got != test.want || test.want == "" && storageValueJSON(saved) != nil {
+		both := strings.Contains(strings.ToLower(test.fields), `"visible__c"`) && strings.Contains(test.fields, `"Visible__r"`)
+		if strings.Contains(w.Body.String(), `"success":true`) == both || both != strings.Contains(w.Body.String(), "Cannot specify both an external ID reference Visible__r and a salesforce id, Visible__c") || got != test.want {
 			t.Errorf("lookup precedence failed at %d, HTTP %d", i, w.Code)
 		}
 	}

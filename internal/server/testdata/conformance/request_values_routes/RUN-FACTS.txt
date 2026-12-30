@@ -1,0 +1,11 @@
+capture: values that a new REST record or a Bulk 2.0 row refuses, on every other write route; and a time without a zone
+started: 2026-12-28T21:18:06Z
+finished: 2026-12-28T21:47:23Z
+orgs: two one-day Developer scratch orgs of a campaign Dev Hub, deleted after the runs; their rows are identical, and each file holds them once
+apis: 50.0 62.0 67.0 68.0; the project is ../request_values/source; the object is ValueForm__c, without a trigger
+user: the administrator with the permission set ValueForms, time zone America/Los_Angeles outside zones.tsv
+org.tsv: route api case field sent status response saved. Every call holds three rows, good, the value, good, where the route takes more than one. "saved" is a query after the call. Records that exist before a call hold Num 5, Box true, Day 2020-01-01, At 2020-01-01T00:00:00Z, Clock 01:00
+bodies.tsv: the same with the raw request body, for the line and column in the messages, and with false in a number
+bulk2.tsv: operation api case field cell result error saved, for update and upsert jobs of Bulk API 2.0, one job for each column
+zones.tsv: zone user_zone_read route api field sent status stored; the same user with another time zone each time
+scrubbing: ids are ID, session ids, user names and org addresses are removed

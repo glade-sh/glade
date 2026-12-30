@@ -1,7 +1,6 @@
 package vm
 
 import (
-	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -20,8 +19,8 @@ func (a *DataAccess) activityWrite(object string) bool {
 	if m.recordHasAnyBooleanPermission("Profile", a.profileID, flag) || m.recordHasAnyBooleanPermission("PermissionSet", a.profileSet, flag) {
 		return true
 	}
-	for _, source := range m.assignedPermissionSources(a.userID, true) {
-		if m.recordHasAnyBooleanPermission("PermissionSet", source.ID, flag) && !slices.ContainsFunc(source.Mutes, func(id string) bool { return m.recordHasAnyBooleanPermission("PermissionSet", id, flag) }) {
+	for _, source := range m.assignedPermissionSources(a.userID) {
+		if m.sourceUserPermission(source, flag) {
 			return true
 		}
 	}
@@ -57,5 +56,5 @@ func (a *DataAccess) standardFieldAllowed(object, field, method string) bool {
 	if method == "isCreateable" {
 		method = "isUpdateable"
 	}
-	return m.explicitFieldGrant(m.executionUser, a.profileID, object, field, method, true)
+	return m.explicitFieldGrant(m.executionUser, a.profileID, object, field, method)
 }

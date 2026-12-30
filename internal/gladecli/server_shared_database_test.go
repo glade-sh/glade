@@ -491,8 +491,14 @@ func checkModelExport(t *testing.T, step, server int, want storage.OrgState, got
 		}
 		seen[object.Name] = true
 		ids := make(map[storage.ID]bool)
+		_, owned := storage.ResolveFieldName(want.Objects[object.Name].Definition, want.Namespace, "OwnerId")
 		for _, row := range object.Records {
 			record, ok := rows[row.ID]
+			if _, named := record.GetField("OwnerId"); owned && !named && record.System.OwnerID != "" {
+				// The export names the owner that a save set.
+				record.Fields = maps.Clone(record.Fields)
+				record.Fields["OwnerId"] = storage.IDValue(record.System.OwnerID)
+			}
 			a, err := json.Marshal(row.Fields)
 			b, expectedErr := json.Marshal(record.Fields)
 			if !ok || ids[row.ID] || err != nil || expectedErr != nil || !bytes.Equal(a, b) || !slices.Equal(row.ExplicitNulls, slices.Sorted(maps.Keys(record.ExplicitNulls))) {

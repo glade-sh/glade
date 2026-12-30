@@ -4196,6 +4196,7 @@ func prepareTestSetupOrg(ctx context.Context, className string, baseMachine *vm.
 		}
 		result, err := machine.ExecuteTestInClassFromSource(setupPrograms[i], setup.ClassName, setup.SourceUnit, setup.File)
 		if err != nil {
+			explainRights(machine, err)
 			return setupOrg, machine.DeterministicRandomState(), testContextError(ctx, err), false
 		}
 		// Integration methods share @BeforeClass data and start a fresh governor budget.
@@ -4318,6 +4319,7 @@ func runCase(ctx context.Context, testCase TestCase, testMethod vm.Method, testR
 			}
 		}
 		out.Reason = terminalReason(err)
+		explainRights(machine, err)
 		out.Problem = problemFromError(err, testCase)
 	}
 	out.DurationMS = time.Since(started).Milliseconds()
@@ -7438,6 +7440,17 @@ func applyReferencedStandardFieldSet(org *storage.OrgState, fields map[string]ma
 			if _, ok := storage.ResolveQueryFieldName(org, state.Definition, fieldName); ok {
 				continue
 			}
+			// The VM supplies Account.Tier. Only code saved before API 50.0
+			// asks whether the source names it.
+			if storage.StandardAccountTier(objectName, fieldName) {
+				state.Definition = state.Definition.Clone()
+				if state.Definition.Metadata == nil {
+					state.Definition.Metadata = make(map[string]string)
+				}
+				state.Definition.Metadata[storage.SourceNamesAccountTier] = "true"
+				detached = true
+				continue
+			}
 			if projectReferencedNameIsChildRelationship(*org, objectName, fieldName, childRelationshipLookup) {
 				continue
 			}
@@ -9937,6 +9950,7 @@ func problemFromError(err error, testCase TestCase) *testreport.Problem {
 			}
 		}
 		return &testreport.Problem{
+			Hint:           runtimeErr.PermissionHint,
 			Type:           kind,
 			Message:        message,
 			Detail:         detail,

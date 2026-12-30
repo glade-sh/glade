@@ -208,7 +208,8 @@ func sqliteRecordRowsMatch(tx *sql.Tx, org OrgState) (bool, error) {
 			break
 		}
 		if !bytes.Equal(raw, expected) &&
-			!(developerGrants && sqliteLegacyAdministratorGrantsMatch(name, id, raw, expected)) {
+			!(developerGrants && sqliteLegacyAdministratorGrantsMatch(name, id, raw, expected)) &&
+			!org.sqliteOlderFormMatches(object.Definition, raw, expected) {
 			rows.Close()
 			return false, nil
 		}
@@ -230,6 +231,24 @@ func sqliteRecordRowsMatch(tx *sql.Tx, org OrgState) (bool, error) {
 	}
 
 	return true, nil
+}
+
+// sqliteOlderFormMatches reports whether loading the row gives the expected
+// one, because an older version wrote some values in another form.
+func (org OrgState) sqliteOlderFormMatches(definition ObjectDefinition, raw, expected []byte) bool {
+	var stored Record
+	if json.Unmarshal(raw, &stored) != nil {
+		return false
+	}
+	if canonical, err := json.Marshal(org.sqliteRecordValue(stored)); err != nil || !bytes.Equal(canonical, raw) {
+		return false
+	}
+	typed, changed := RecordForm(definition, stored)
+	if changed == nil {
+		return false
+	}
+	projected, err := json.Marshal(org.sqliteRecordValue(typed))
+	return err == nil && bytes.Equal(projected, expected)
 }
 
 // Compare a read-only legacy seed using the same defaults as Load.

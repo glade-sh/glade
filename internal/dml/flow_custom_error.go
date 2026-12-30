@@ -10,6 +10,8 @@ import (
 type flowCustomErrorFailure struct {
 	cause           error
 	capturedFormula bool
+	// wholeSave refuses all records of the save, not only its own.
+	wholeSave bool
 	// source is the triggering record of an after-save interview.
 	source storage.ID
 }
@@ -44,13 +46,19 @@ func FlowCapturedFormulaErrorResult(err error) (Result, bool) {
 // text of a flow of API 67 and later is the one of flow_batch_refire.
 func flowSelfUpdateRefusal(rule storage.FlowRule, id storage.ID, err error) error {
 	result := resultFromError("", err)
+	var reportedID storage.ID
 	detail := processUpdateDetail(result)
 	if api, ok := apexversion.Major(rule.APIVersion); ok && api >= 67 {
-		detail = "The flow tried to update these records: " + string(id) + ". This error occurred: " + result.StatusCode + ": " + result.Error + ". You can look up ExceptionCode values in the <a href='https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/sforce_api_calls_concepts_core_data_objects.htm#'>SOAP API Developer Guide</a>."
+		if api == 67 && result.StatusCode == "STRING_TOO_LONG" && len(result.Fields) == 1 {
+			reportedID = id
+		}
+		detail = "The flow tried to update these records: " + storage.ID18(string(id)) + ". This error occurred: " + result.StatusCode + ": " + result.Error + ". You can look up ExceptionCode values in the <a href='https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/sforce_api_calls_concepts_core_data_objects.htm#'>SOAP API Developer Guide</a>."
 	}
 	return &ProcessFailure{
-		Result: failedResult("", processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+detail), result.StatusCode, nil),
-		Failed: map[storage.ID]bool{id: true},
+		Result:     failedResult("", processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+detail), result.StatusCode, nil),
+		Failed:     map[storage.ID]bool{id: true},
+		cause:      err,
+		reportedID: reportedID,
 	}
 }
 
@@ -63,4 +71,14 @@ func FlowSourceRefusal(err error) (Result, bool) {
 		return Result{}, false
 	}
 	return resultFromError("", err), true
+}
+
+// ReportsLongTextID identifies the record whose ID a Flow 67 refusal exposes.
+// NATIVE save_ends_texts/org.tsv:6-9,14-17 istest 62.0.
+func (f *ProcessFailure) ReportsLongTextID(id storage.ID, definition storage.ObjectDefinition) bool {
+	if f.reportedID == "" || !storage.IDsEqual(f.reportedID, id) {
+		return false
+	}
+	var cause dmlError
+	return errors.As(f.cause, &cause) && len(cause.fields) == 1 && definition.Fields[cause.fields[0]].LongTextArea
 }

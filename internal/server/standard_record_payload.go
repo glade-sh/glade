@@ -112,10 +112,10 @@ func standardRESTRecordField(record storage.Record, objectName string, id storag
 		return record.System.IsDeleted
 	}
 	if value := restSystemField(record.System, name); value != "" {
-		return value
+		return restDateTime(value)
 	}
 	if value, ok := record.GetField(name); ok {
-		return storageValueJSON(value)
+		return restRecordValueJSON(value)
 	}
 	if record.HasExplicitNull(name) {
 		return nil

@@ -436,9 +436,20 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		machine.SetLogCodeUnitTracing(&s.Source.ToolingOrg)
 	}
 	call := s.newApexAction(machine)
+	// Runs after the last drain has added its output, on every way out.
+	var logged *vm.Result
+	defer func() {
+		if logged != nil {
+			_, jobs := logged.SplitJobLogs()
+			s.keepJobLogs(jobs, apiVersion, currentUser)
+		}
+	}()
 	defer call.drainSubscribers()
 	restore := call.stageMetadata(s.Source.Project.ListViewFiles)
 	result, err := machine.Execute(program)
+	if route == debugAnonymousSOAP {
+		logged, call.result = &result, &result
+	}
 	var usage vm.Limits
 	var caps vm.LimitCaps
 	if debugOnly {
@@ -446,8 +457,9 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		machine.SetLogCodeUnitTracing(nil)
 	}
 	responseLogs := func(runErr error) []string {
+		// A SOAP log is the submitting transaction's alone (soap_job_logs).
 		if debugOnly {
-			profile := result
+			profile, _ := result.SplitJobLogs()
 			profile.Limits = usage
 			var zone, offset string
 			switch apiVersion {
@@ -465,11 +477,13 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 			})}
 		}
 		if route == debugAnonymousSOAP {
-			return []string{apexlog.Format(&result, runErr, apexlog.Options{APIVersion: apiVersion})}
+			caller, _ := result.SplitJobLogs()
+			return []string{apexlog.Format(&caller, runErr, apexlog.Options{APIVersion: apiVersion})}
 		}
 		return result.Debug
 	}
 	if err != nil {
+		logPermissionHint(machine, err)
 		failure := executeAnonymousFailure(true, err.Error(), responseLogs(err))
 		toolingGET68 := toolingGET && apiVersion == "68.0"
 		var runtimeErr *vm.RuntimeError
@@ -841,6 +855,7 @@ func (s *Server) compositeChild(org *storage.OrgState) Server {
 		runtimeErr:             s.runtimeErr,
 		queryLocators:          maps.Clone(s.queryLocators),
 		nextQueryID:            s.nextQueryID,
+		earlierCursors:         s.earlierCursors,
 		bulkQueryJobs:          cloneBulkQueryJobs(s.bulkQueryJobs),
 		nextBulkJobID:          s.nextBulkJobID,
 		lightning:              s.lightning,
@@ -853,6 +868,21 @@ func (s *Server) compositeChild(org *storage.OrgState) Server {
 			completed: append([]string(nil), s.queryOrder.completed...),
 		},
 	}
+}
+
+// keepHandles takes over the query pages and jobs that child's answers name.
+func (s *Server) keepHandles(child *Server) {
+	s.queryLocators = child.queryLocators
+	s.queryOrder = child.queryOrder
+	s.bulkQueryJobs = child.bulkQueryJobs
+	s.skipHandles(child)
+}
+
+// skipHandles drops what child stored but never issues its ids again. The
+// client already has them, and one must not open the page of a later query.
+func (s *Server) skipHandles(child *Server) {
+	s.nextQueryID = child.nextQueryID
+	s.nextBulkJobID = child.nextBulkJobID
 }
 
 func cloneBulkQueryJobs(jobs map[string]bulkQueryJob) map[string]bulkQueryJob {
@@ -891,7 +921,7 @@ func (s *Server) handleCompositeBatch(w http.ResponseWriter, r *http.Request, ve
 		if isCompositeMutationMethod(subrequest.Method) {
 			hasMutation = true
 		}
-		response := child.executeCompositeSubrequest(r, version, subrequest)
+		response := child.executeCompositeSubrequest(r, version, subrequest, false)
 		if response.HTTPStatusCode >= 400 {
 			hasFailure = true
 		}
@@ -903,11 +933,7 @@ func (s *Server) handleCompositeBatch(w http.ResponseWriter, r *http.Request, ve
 			break
 		}
 	}
-	s.queryLocators = child.queryLocators
-	s.queryOrder = child.queryOrder
-	s.nextQueryID = child.nextQueryID
-	s.bulkQueryJobs = child.bulkQueryJobs
-	s.nextBulkJobID = child.nextBulkJobID
+	s.keepHandles(&child)
 	if hasMutation {
 		if err := s.commitOrg(next); err != nil {
 			writeSalesforceError(w, errStoreFailure, err.Error())
@@ -938,7 +964,7 @@ func (s *Server) handleGenericComposite(w http.ResponseWriter, r *http.Request, 
 		if isCompositeMutationMethod(resolved.Method) {
 			hasMutation = true
 		}
-		response := child.executeCompositeSubrequest(r, version, resolved)
+		response := child.executeCompositeSubrequest(r, version, resolved, body.AllOrNone)
 		if response.HTTPStatusCode >= 400 {
 			hasFailure = true
 			references[resolved.ReferenceID] = failedCompositeReference{}
@@ -947,12 +973,14 @@ func (s *Server) handleGenericComposite(w http.ResponseWriter, r *http.Request, 
 		}
 		responses = append(responses, response)
 	}
-	if !body.AllOrNone || !hasFailure {
-		s.queryLocators = child.queryLocators
-		s.queryOrder = child.queryOrder
-		s.nextQueryID = child.nextQueryID
-		s.bulkQueryJobs = child.bulkQueryJobs
-		s.nextBulkJobID = child.nextBulkJobID
+	if !body.AllOrNone || !hasFailure || !hasMutation {
+		s.keepHandles(&child)
+	} else {
+		s.skipHandles(&child)
+		// The other pages of a query go with the request, and so does their link.
+		for i := range responses {
+			dropQueryLinks(responses[i].Body)
+		}
 	}
 	if hasMutation && (!body.AllOrNone || !hasFailure) {
 		if err := s.commitOrg(next); err != nil {
@@ -960,19 +988,19 @@ func (s *Server) handleGenericComposite(w http.ResponseWriter, r *http.Request, 
 			return
 		}
 	}
-	status := http.StatusOK
 	if body.AllOrNone && hasFailure {
-		status = http.StatusBadRequest
+		haltSubresponses(body.CompositeRequest, responses)
+		orderHaltedSubresponses(body.CompositeRequest, responses)
 	}
-	writeJSON(w, status, map[string]any{"compositeResponse": responses})
+	writeJSON(w, http.StatusOK, map[string]any{"compositeResponse": responses})
 }
 
-func (s *Server) executeCompositeSubrequest(parent *http.Request, version string, subrequest compositeSubrequestEnvelope) compositeSubresponse {
+func (s *Server) executeCompositeSubrequest(parent *http.Request, version string, subrequest compositeSubrequestEnvelope, atomic bool) compositeSubresponse {
 	var body io.Reader
 	if len(subrequest.Body) > 0 {
 		body = bytes.NewReader(subrequest.Body)
 	}
-	req, err := newCompositeHTTPRequest(parent, strings.ToUpper(subrequest.Method), subrequest.URL, body)
+	req, err := newCompositeHTTPRequest(parent, strings.ToUpper(subrequest.Method), subrequest.URL, body, atomic)
 	if err != nil {
 		return compositeReferenceErrorResponse(subrequest.ReferenceID, err)
 	}
@@ -994,7 +1022,9 @@ func (s *Server) executeCompositeSubrequest(parent *http.Request, version string
 		req.Header.Set(name, value)
 	}
 	rec := httptest.NewRecorder()
-	if !compositeSubrequestRouteSupported(req.URL, version) {
+	if laterSubrequestVersion(req.URL, version) {
+		writeSalesforceError(rec, errUnknownEndpoint, nativeRESTResourceNotFoundMessage)
+	} else if !compositeSubrequestRouteSupported(req.URL, version) {
 		writeSalesforceError(rec, errUnsupportedFeature, "Composite subrequest route is not supported by the local generic Composite orchestrator")
 	} else {
 		s.serveHTTPLocked(rec, req, splitPath(req.URL.EscapedPath()))
@@ -1004,8 +1034,14 @@ func (s *Server) executeCompositeSubrequest(parent *http.Request, version string
 	rawBody, _ := io.ReadAll(result.Body)
 	decodedBody := decodeCompositeSubresponseBody(rawBody)
 	headers := compositeResponseHeaders(result.Header)
-	if headers == nil && result.StatusCode == http.StatusBadRequest && req.Method == http.MethodPost &&
-		fieldServiceInsertObject(splitPath(req.URL.EscapedPath())) == "Shift" {
+	if headers == nil && isCompositeMutationMethod(req.Method) {
+		headers = s.savedRecordHeaders(req, result.StatusCode, decodedBody)
+	}
+	if headers == nil {
+		// NATIVE testdata/conformance/request_values_routes/org.tsv composite,
+		// upsert_single_parent/org.tsv composite.*.patchId.* and
+		// collection_versions/org.tsv "composite, ...": a part without a header of
+		// its own has an empty list.
 		headers = map[string]string{}
 	}
 	return compositeSubresponse{
@@ -1016,9 +1052,11 @@ func (s *Server) executeCompositeSubrequest(parent *http.Request, version string
 	}
 }
 
+// compositeSubrequestKey marks a request inside a composite one. Its value says
+// whether one failure undoes the others.
 type compositeSubrequestKey struct{}
 
-func newCompositeHTTPRequest(parent *http.Request, method, target string, body io.Reader) (*http.Request, error) {
+func newCompositeHTTPRequest(parent *http.Request, method, target string, body io.Reader, atomic bool) (*http.Request, error) {
 	if strings.TrimSpace(method) == "" {
 		return nil, fmt.Errorf("Composite subrequest method is required")
 	}
@@ -1033,16 +1071,28 @@ func newCompositeHTTPRequest(parent *http.Request, method, target string, body i
 	if err != nil {
 		return nil, err
 	}
-	req = req.WithContext(context.WithValue(parent.Context(), compositeSubrequestKey{}, true))
+	req = req.WithContext(context.WithValue(parent.Context(), compositeSubrequestKey{}, atomic))
 	req.RequestURI = ""
 	req.Host = parent.Host
 	req.RemoteAddr = parent.RemoteAddr
 	return req, nil
 }
 
+// laterSubrequestVersion reports a part of a composite request whose URL names a later
+// version than the request.
+// NATIVE testdata/conformance/collection_versions/org.tsv "composite, inner v...".
+func laterSubrequestVersion(u *url.URL, version string) bool {
+	parts := splitPath(u.EscapedPath())
+	if len(parts) < 4 || parts[0] != "services" || parts[1] != "data" {
+		return false
+	}
+	inner, outer := capturedRESTMajor(parts[2]), capturedRESTMajor(version)
+	return inner != 0 && outer != 0 && inner > outer
+}
+
 func compositeSubrequestRouteSupported(u *url.URL, version string) bool {
 	parts := splitPath(u.EscapedPath())
-	if len(parts) < 4 || parts[0] != "services" || parts[1] != "data" || parts[2] != version {
+	if len(parts) < 4 || parts[0] != "services" || parts[1] != "data" || parts[2] != version && capturedRESTMajor(parts[2]) == 0 {
 		return false
 	}
 	rest := parts[3:]
@@ -1148,6 +1198,43 @@ func decodeCompositeSubresponseBody(raw []byte) any {
 	return string(raw)
 }
 
+// savedRecordHeaders gives the headers of a save inside a composite request: the
+// address of a record that a POST added, and none for a change.
+//
+// NATIVE testdata/conformance/request_values_routes/org.tsv composite and
+// upsert_single_parent/org.tsv composite.*.partial
+func (s *Server) savedRecordHeaders(r *http.Request, status int, body any) map[string]string {
+	if status == http.StatusNoContent {
+		return map[string]string{}
+	}
+	parts := splitPath(r.URL.Path)
+	saved, _ := body.(map[string]any)
+	id, _ := saved["id"].(string)
+	if status != http.StatusCreated || r.Method != http.MethodPost || id == "" || len(parts) != 5 || parts[3] != "sobjects" {
+		return nil
+	}
+	name, ok := storage.ResolveObjectName(*s.Org, parts[4])
+	if !ok {
+		return nil
+	}
+	return map[string]string{"Location": "/services/data/" + parts[2] + "/sobjects/" + name + "/" + id}
+}
+
+// dropQueryLinks removes the links to further pages from an answer.
+func dropQueryLinks(value any) {
+	switch value := value.(type) {
+	case map[string]any:
+		delete(value, "nextRecordsUrl")
+		for _, member := range value {
+			dropQueryLinks(member)
+		}
+	case []any:
+		for _, item := range value {
+			dropQueryLinks(item)
+		}
+	}
+}
+
 func compositeResponseHeaders(headers http.Header) map[string]string {
 	out := make(map[string]string)
 	for name, values := range headers {
@@ -1177,6 +1264,50 @@ func compositeReferenceErrorResponse(referenceID string, err error) compositeSub
 	}
 }
 
+// haltSubresponses answers for the saves that the failure of another one undid.
+// NATIVE testdata/conformance/request_values_routes/org.tsv composite allOrNone=true
+func haltSubresponses(requests []compositeSubrequestEnvelope, responses []compositeSubresponse) {
+	for i := range responses {
+		if responses[i].HTTPStatusCode < 400 && isCompositeMutationMethod(requests[i].Method) {
+			responses[i].Body = []salesforceError{{ErrorCode: "PROCESSING_HALTED", Message: "The transaction was rolled back since another operation in the same transaction failed."}}
+			responses[i].HTTPHeaders, responses[i].HTTPStatusCode = map[string]string{}, http.StatusBadRequest
+		}
+	}
+}
+
+// orderHaltedSubresponses writes the answers of an undone composite request as
+// Salesforce does: only the first failure keeps its own error, and the answers
+// to POST come before those to PATCH. Other methods have no row and keep theirs.
+//
+// NATIVE testdata/conformance/upsert_single_parent/org.tsv composite.*.all
+func orderHaltedSubresponses(requests []compositeSubrequestEnvelope, responses []compositeSubresponse) {
+	if len(requests) != len(responses) {
+		return
+	}
+	for _, request := range requests {
+		if method := strings.ToUpper(strings.TrimSpace(request.Method)); method != http.MethodPost && method != http.MethodPatch {
+			return
+		}
+	}
+	failed := false
+	var posts, patches []compositeSubresponse
+	for i, response := range responses {
+		halted, _ := response.Body.([]salesforceError)
+		own := len(halted) != 1 || halted[0].ErrorCode != "PROCESSING_HALTED"
+		if own && failed {
+			response.Body = []salesforceError{{ErrorCode: "PROCESSING_HALTED", Message: "The transaction was rolled back since another operation in the same transaction failed."}}
+			response.HTTPHeaders, response.HTTPStatusCode = map[string]string{}, http.StatusBadRequest
+		}
+		failed = failed || own
+		if strings.EqualFold(strings.TrimSpace(requests[i].Method), http.MethodPost) {
+			posts = append(posts, response)
+		} else {
+			patches = append(patches, response)
+		}
+	}
+	copy(responses, append(posts, patches...))
+}
+
 func isCompositeMutationMethod(method string) bool {
 	switch strings.ToUpper(strings.TrimSpace(method)) {
 	case http.MethodPost, http.MethodPatch, http.MethodPut, http.MethodDelete:
@@ -1190,10 +1321,10 @@ func (s *Server) handleCompositeSObjects(w http.ResponseWriter, r *http.Request,
 	if len(parts) == 1 {
 		switch r.Method {
 		case http.MethodPost:
-			s.handleCompositeSObjectInsert(w, r)
+			s.handleCompositeSObjectInsert(w, r, version)
 			return
 		case http.MethodPatch:
-			s.handleCompositeSObjectUpdate(w, r)
+			s.handleCompositeSObjectUpdate(w, r, version)
 			return
 		case http.MethodDelete:
 			s.handleCompositeSObjectDelete(w, r)
@@ -1212,11 +1343,15 @@ func (s *Server) handleCompositeSObjects(w http.ResponseWriter, r *http.Request,
 		writeSalesforceError(w, errUnsupportedFeature, "Composite sObject typed retrieve routes beyond object collections are not implemented in the local server")
 		return
 	case http.MethodPost:
+		if len(parts) == 2 {
+			s.handleCompositeSObjectTypedRetrieve(w, r, version, parts[1])
+			return
+		}
 		writeSalesforceError(w, errUnsupportedFeature, "Composite sObject typed collection routes are not implemented in the local server")
 		return
 	case http.MethodPatch:
 		if len(parts) == 3 {
-			s.handleCompositeSObjectTypedUpsert(w, r, parts[1], parts[2])
+			s.handleCompositeSObjectTypedUpsert(w, r, version, parts[1], parts[2])
 			return
 		}
 		writeSalesforceError(w, errUnsupportedFeature, "Composite sObject collection upsert routes are not implemented in the local server")
@@ -1230,8 +1365,8 @@ func (s *Server) handleCompositeSObjects(w http.ResponseWriter, r *http.Request,
 	}
 }
 
-func (s *Server) handleCompositeSObjectInsert(w http.ResponseWriter, r *http.Request) {
-	body, ok := s.decodeCompositeSObjectBody(w, r, false)
+func (s *Server) handleCompositeSObjectInsert(w http.ResponseWriter, r *http.Request, version string) {
+	body, ok := s.decodeCompositeSObjectBody(w, r, version, false)
 	if !ok {
 		return
 	}
@@ -1240,13 +1375,14 @@ func (s *Server) handleCompositeSObjectInsert(w http.ResponseWriter, r *http.Req
 	s.writeCompositeMutationResults(w, next, compositeMutationInsert, body.AllOrNone, results, body.ReferenceIDs)
 }
 
-func (s *Server) handleCompositeSObjectUpdate(w http.ResponseWriter, r *http.Request) {
-	body, ok := s.decodeCompositeSObjectBody(w, r, true)
+func (s *Server) handleCompositeSObjectUpdate(w http.ResponseWriter, r *http.Request, version string) {
+	body, ok := s.decodeCompositeSObjectBody(w, r, version, true)
 	if !ok {
 		return
 	}
 	next := s.Org.CloneCopyOnWrite()
 	results := body.results(s.saveCollection(r, &next, "update", body.Records, body.AllOrNone, "", body.Mixed))
+	withoutRefusedIDs(version, results)
 	s.writeCompositeMutationResults(w, next, compositeMutationUpdate, body.AllOrNone, results, body.ReferenceIDs)
 }
 
@@ -1295,10 +1431,38 @@ func (s *Server) prepareCompositeDelete(r *http.Request) (func(http.ResponseWrit
 		results[i].Fields = []string{}
 		results[i].Errors = []dml.Error{{StatusCode: results[i].StatusCode, Message: results[i].Error, Fields: []string{}}}
 	}
+	for i := range results {
+		if records[i].ID.HasInvalidChecksum() {
+			// NATIVE testdata/conformance/collection_versions/org.tsv "delete good and
+			// wrong" 50.0 to 68.0. The row has no Id at any version.
+			message := "malformed id " + string(records[i].ID)
+			results[i] = dml.Result{Error: message, StatusCode: "MALFORMED_ID", Errors: []dml.Error{{StatusCode: "MALFORMED_ID", Message: message, Fields: []string{}}}}
+		}
+	}
+	if parts := splitPath(r.URL.EscapedPath()); len(parts) > 2 {
+		withoutRefusedIDs(parts[2], results)
+	}
 	hasSuccess, hasFailure := compositeMutationOutcomes(results)
 	return func(w http.ResponseWriter) {
 		s.writeCompositeMutationResults(w, next, compositeMutationDelete, allOrNone, results, nil)
 	}, hasSuccess && !(allOrNone && hasFailure)
+}
+
+// withoutRefusedIDs leaves out the Ids of the rows that an update or a delete of a
+// collection refuses, through version 52.0. A row that only the others take back is no
+// refused row yet and keeps its Id.
+// NATIVE testdata/conformance/collection_versions/org.tsv "delete good and gone" and
+// "delete good and never" 50.0 to 68.0, and save_ends_values/rest-org.tsv (apextest)
+// collection.*.update.* 50.0 62.0.
+func withoutRefusedIDs(version string, results []dml.Result) {
+	if major := capturedRESTMajor(version); major == 0 || major >= 53 {
+		return
+	}
+	for i := range results {
+		if !results[i].Success {
+			results[i].ID = ""
+		}
+	}
 }
 
 type compositeMutation int
@@ -1324,6 +1488,7 @@ func (s *Server) writeCompositeMutationResults(w http.ResponseWriter, next stora
 	hasSuccess, hasFailure := compositeMutationOutcomes(results)
 	if allOrNone && hasFailure {
 		rows := compositeAllOrNoneRollbackResults(results)
+		withoutUnreadIDs(rows)
 		// Collection mutations answer 200 with failed rows. An insert's
 		// rolled-back row has no id.
 		switch mutation {
@@ -1344,6 +1509,9 @@ func (s *Server) writeCompositeMutationResults(w http.ResponseWriter, next stora
 	writeJSON(w, http.StatusOK, compositeResults(results, referenceIDs))
 }
 
+// handleCompositeSObjectTypedRetrieve answers GET with ids and fields in the query, and
+// POST with both in the body: a list with null for a record that is gone or another
+// object's. NATIVE testdata/conformance/collection_versions/org.tsv 50.0 59.0 62.0 68.0.
 func (s *Server) handleCompositeSObjectTypedRetrieve(w http.ResponseWriter, r *http.Request, version string, objectName string) {
 	resolvedObjectName, ok := storage.ResolveVisibleObjectName(*s.Org, objectName)
 	if !ok {
@@ -1351,42 +1519,62 @@ func (s *Server) handleCompositeSObjectTypedRetrieve(w http.ResponseWriter, r *h
 		return
 	}
 	object := s.Org.Objects[resolvedObjectName]
-	idsParam := strings.TrimSpace(r.URL.Query().Get("ids"))
-	if idsParam == "" {
-		writeSalesforceError(w, errRequiredFieldMissing, "ids query parameter is required for local Composite sObject collection retrieve")
+	var ids []string
+	rawFields := r.URL.Query().Get("fields")
+	if r.Method == http.MethodPost {
+		var body struct {
+			IDs    []string `json:"ids"`
+			Fields []string `json:"fields"`
+		}
+		if !decodeCompositeJSONBody(w, r, &body) {
+			return
+		}
+		ids, rawFields = body.IDs, strings.Join(body.Fields, ",")
+	} else if idsParam := strings.TrimSpace(r.URL.Query().Get("ids")); idsParam != "" {
+		ids = strings.Split(idsParam, ",")
+	}
+	if len(ids) == 0 {
+		writeSalesforceError(w, errRequiredFieldMissing, "ids is required for local Composite sObject collection retrieve")
 		return
 	}
-	ids := strings.Split(idsParam, ",")
+	if strings.Trim(rawFields, ", ") == "" {
+		writeSalesforceError(w, errRequiredFieldMissing, "At least 1 Field is required.")
+		return
+	}
 	records := make([]map[string]any, 0, len(ids))
 	a := s.dataAccess(r)
-	fields, hasProjection, ok := compositeRetrieveFields(w, object.Definition, s.Org.Namespace, r.URL.Query().Get("fields"))
+	fields, _, ok := compositeRetrieveFields(w, object.Definition, s.Org.Namespace, rawFields)
 	if !ok {
 		return
 	}
 	for _, rawID := range ids {
 		id := storage.ID(strings.TrimSpace(rawID))
 		if id == "" {
-			writeSalesforceError(w, errMalformedID, "ids query parameter contains an empty record id")
+			writeSalesforceError(w, errMalformedID, "ids contains an empty record id")
 			return
 		}
-		record, ok := object.Records[id]
-		if !ok || record.System.IsDeleted {
-			writeSalesforceError(w, errUnknownRecord, "record not found: "+string(id))
+		if storage.ValidateID(id) != nil {
+			writeSalesforceError(w, errMalformedID, "bad id "+string(id))
 			return
+		}
+		if id.HasInvalidChecksum() {
+			writeSalesforceError(w, errMalformedID, "malformed id "+string(id))
+			return
+		}
+		id, record, ok := storage.LookupRecordByID(object.Records, id)
+		if !ok || record.System.IsDeleted {
+			records = append(records, nil)
+			continue
 		}
 		if !allowRecord(w, a, resolvedObjectName, record, fields) {
 			return
 		}
-		if hasProjection {
-			records = append(records, projectedRecordPayload(record, version, resolvedObjectName, id, fields))
-			continue
-		}
-		records = append(records, readablePayload(a, resolvedObjectName, recordPayload(record, version, resolvedObjectName, id)))
+		records = append(records, projectedRecordPayload(record, version, resolvedObjectName, id, fields))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"records": records})
+	writeJSON(w, http.StatusOK, records)
 }
 
-func (s *Server) handleCompositeSObjectTypedUpsert(w http.ResponseWriter, r *http.Request, objectName string, externalIDField string) {
+func (s *Server) handleCompositeSObjectTypedUpsert(w http.ResponseWriter, r *http.Request, version, objectName string, externalIDField string) {
 	objectName, ok := storage.ResolveVisibleObjectName(*s.Org, objectName)
 	if !ok {
 		writeSalesforceError(w, errUnknownObject, "unknown object "+objectName)
@@ -1423,7 +1611,6 @@ func (s *Server) handleCompositeSObjectTypedUpsert(w http.ResponseWriter, r *htt
 		return
 	}
 	batch := compositeSObjectBody{Records: make([]storage.Record, 0, len(*body.Records))}
-	access := s.dataAccess(r)
 	referenceIDs := make([]string, 0, len(*body.Records))
 	for i, raw := range *body.Records {
 		referenceID := ""
@@ -1443,12 +1630,22 @@ func (s *Server) handleCompositeSObjectTypedUpsert(w http.ResponseWriter, r *htt
 		} else {
 			return
 		}
-		record, err := recordFromRawFields(objectName, "", raw)
+		if refused := s.unreadableRecord(objectName, raw); refused != nil {
+			batch.refuse(*refused)
+			referenceIDs = append(referenceIDs, referenceID)
+			continue
+		}
+		record, err := s.recordFromRawFields(objectName, "", raw)
 		if err != nil {
 			writeSalesforceError(w, errMalformedJSON, err.Error())
 			return
 		}
-		batch.add(s.Org, access, record, raw)
+		if failure := s.resolveExternalParents(r, version, record, raw); failure != nil {
+			batch.refuse(refusedParent(failure))
+			referenceIDs = append(referenceIDs, referenceID)
+			continue
+		}
+		batch.Records = append(batch.Records, record)
 		referenceIDs = append(referenceIDs, referenceID)
 	}
 
@@ -1465,9 +1662,16 @@ func (s *Server) handleCompositeSObjectTypedUpsert(w http.ResponseWriter, r *htt
 	}
 	if body.AllOrNone && hasFailure {
 		rows := compositeAllOrNoneRollbackResults(results)
-		for i := range rows {
-			if rows[i].UpsertCreated {
-				rows[i].ID = ""
+		withoutUnreadIDs(rows)
+		// New records are saved together, apart from the known ones. They got their
+		// Ids if none of them failed.
+		// NATIVE composite_rollback_routes/org.tsv upsert.new.true
+		// NATIVE request_values_routes/org.tsv collection upsert allOrNone=true num_too_big
+		if slices.ContainsFunc(results, func(row dml.Result) bool { return !row.Success && row.UpsertCreated }) {
+			for i := range rows {
+				if rows[i].UpsertCreated {
+					rows[i].ID = ""
+				}
 			}
 		}
 		writeJSON(w, http.StatusOK, compositeUpsertResults(rows, referenceIDs))
@@ -1490,7 +1694,7 @@ type compositeSObjectBody struct {
 	failed       map[int]dml.Result
 }
 
-func (s *Server) decodeCompositeSObjectBody(w http.ResponseWriter, r *http.Request, requireID bool) (compositeSObjectBody, bool) {
+func (s *Server) decodeCompositeSObjectBody(w http.ResponseWriter, r *http.Request, version string, requireID bool) (compositeSObjectBody, bool) {
 	var rawBody struct {
 		AllOrNone bool             `json:"allOrNone"`
 		Records   *[]requestFields `json:"records"`
@@ -1503,7 +1707,6 @@ func (s *Server) decodeCompositeSObjectBody(w http.ResponseWriter, r *http.Reque
 		return compositeSObjectBody{}, false
 	}
 	body := compositeSObjectBody{AllOrNone: rawBody.AllOrNone, Records: make([]storage.Record, 0, len(*rawBody.Records)), ReferenceIDs: make([]string, 0, len(*rawBody.Records))}
-	access := s.dataAccess(r)
 	for i, raw := range *rawBody.Records {
 		objectName := ""
 		referenceID := ""
@@ -1541,13 +1744,23 @@ func (s *Server) decodeCompositeSObjectBody(w http.ResponseWriter, r *http.Reque
 				return compositeSObjectBody{}, false
 			}
 		}
-		record, err := recordFromRawFields(objectName, id, raw)
+		if refused := s.unreadableRecord(objectName, raw); refused != nil {
+			body.refuse(*refused)
+			body.ReferenceIDs = append(body.ReferenceIDs, referenceID)
+			continue
+		}
+		record, err := s.recordFromRawFields(objectName, id, raw)
 		if err != nil {
 			writeSalesforceError(w, errMalformedJSON, err.Error())
 			return compositeSObjectBody{}, false
 		}
+		if failure := s.resolveExternalParents(r, version, record, raw); failure != nil {
+			body.refuse(refusedParent(failure))
+			body.ReferenceIDs = append(body.ReferenceIDs, referenceID)
+			continue
+		}
 		body.Mixed = body.Mixed || len(body.Records) > 0 && record.Object != body.Records[0].Object
-		body.add(s.Org, access, record, raw)
+		body.Records = append(body.Records, record)
 		body.ReferenceIDs = append(body.ReferenceIDs, referenceID)
 	}
 	return body, true

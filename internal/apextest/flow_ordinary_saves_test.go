@@ -12,6 +12,9 @@ import (
 // that can be empty or absent, in each element that can use it, before and after a save,
 // on insert and on update. A case that 0.5.4 refuses is not in the table. The test says
 // nothing about the values that are stored.
+//
+// The exception is a Delete Records that finds no record: Salesforce refuses that save,
+// see nothingToDelete.
 func TestOrdinaryFlowReferencesKeepSaving(t *testing.T) {
 	const ns = `xmlns="http://soap.sforce.com/2006/04/metadata"`
 	references := map[string]struct{ value, field string }{
@@ -33,6 +36,8 @@ func TestOrdinaryFlowReferencesKeepSaving(t *testing.T) {
 	const unset = " varNum varFlag varDay varAt "
 	// The references that 0.5.4 refuses in an element, and when.
 	type refusal struct{ moments, references string }
+	// An empty checkbox value, varFlag and priorFlag on create, is refused as in Salesforce
+	// (flow_empty_numbers/org.tsv equalsZero).
 	refused := map[string][]refusal{
 		"decideNull": {{everywhere, "userId"}},
 		"get":        {{everywhere, "parCalc parNum" + unset}},
@@ -40,10 +45,28 @@ func TestOrdinaryFlowReferencesKeepSaving(t *testing.T) {
 		"delete":     {{afterSave, "parCalc parId parNum parTxt usrName" + unset}},
 		"write":      {{"after", "priorFlag priorId priorNum priorOwner priorPar"}, {afterSave, "parCalc parNum userId" + unset}},
 		"writeOwn":   {{"after before", "priorFlag priorId priorOwner priorPar varNum varTxt"}, {afterSave, "parCalc"}, {everywhere, "parNum userId varFlag varDay varAt"}},
-		"assign":     {{"after before", "priorId priorNum priorOwner priorPar"}, {everywhere, "fault gotNum parId parNum recMod recOwner userId varNum"}, {afterSave, "parCalc recCalc"}},
+		"assign":     {{"after before", "priorFlag"}, {everywhere, "varFlag"}, {"after before", "priorId priorNum priorOwner priorPar"}, {everywhere, "fault gotNum parId parNum recMod recOwner userId varNum"}, {afterSave, "parCalc recCalc"}},
 		"assignOwn":  {{afterSave, "fault parCalc parNum varNum"}},
 		"create":     {{"after", "priorFlag priorId priorNum priorOwner priorPar"}, {afterSave, "fault parCalc parNum userId" + unset}},
 		"subflow":    {{"after", "priorFlag priorId priorNum priorOwner priorPar"}, {afterSave, "parCalc parNum userId varFlag varNum"}},
+	}
+	// The deletes that find no record, by the save in which that happens. The targets are
+	// "a" with a text and a number and "b" with neither; no other field of them is filled.
+	// On insert a filled value finds none of them, and so does an empty checkbox. An empty
+	// value of another type deletes the targets without one on insert, so that the update
+	// after it finds none. NATIVE flow_delete_empty_filter/org.tsv FxTest.text,
+	// FxTest.boxPrior istest 50.0 62.0 67.0 68.0; flow_query_rows/org.tsv delNothing.
+	nothingToDelete := map[string]string{}
+	for step, references := range map[string]string{
+		"insert": "priorFlag recTxt recCalc recCreated recOwner recMod today now userId",
+		"update": "priorTxt priorNum priorDay priorAt priorPar priorOwner priorName priorId fault varTxt gotTxt gotNum",
+	} {
+		for _, name := range strings.Fields(references) {
+			nothingToDelete["after_"+name+"_delete"] = step
+			if step == "insert" && name != "priorFlag" {
+				nothingToDelete["created_"+name+"_delete"] = step
+			}
+		}
 	}
 	beforeSave := []string{"decide", "decideNull", "get", "updateOwn", "writeOwn", "assign"}
 	uses := append(slices.Clone(beforeSave), "update", "write", "delete", "create", "subflow", "assignOwn")
@@ -142,7 +165,7 @@ func TestOrdinaryFlowReferencesKeepSaving(t *testing.T) {
 	look := node("recordLookups", "Look", "Do", filter("Name", "EqualTo", text("nobody"))+"<getFirstRecordOnly>true</getFirstRecordOnly>"+target+keep)
 	done := "<recordUpdates><name>Done</name><label>Done</label>" + set("Out__c", text("done")) + own + "</recordUpdates>"
 	var methods strings.Builder
-	count, covered := 0, map[string]bool{}
+	count, refusals, covered := 0, 0, map[string]bool{}
 	for moment, at := range moments {
 		for name, reference := range references {
 			if moment == "created" && strings.HasPrefix(name, "prior") {
@@ -159,7 +182,12 @@ func TestOrdinaryFlowReferencesKeepSaving(t *testing.T) {
 					first, body = "Look", look+body
 				}
 				flow(id, to(first)+filter("Name", "EqualTo", text(id))+"<object>Ord__c</object><recordTriggerType>"+at.event+"</recordTriggerType><triggerType>"+at.trigger+"</triggerType>", body+done+variables)
-				fmt.Fprintf(&methods, "    @IsTest static void %s() { go('%s'); }\n", id, id)
+				call := "go('" + id + "')"
+				if step := nothingToDelete[id]; step != "" {
+					call = "refused('" + id + "', '" + step + "')"
+					refusals++
+				}
+				fmt.Fprintf(&methods, "    @IsTest static void %s() { %s; }\n", id, call)
 				count++
 				covered[moment+" "+name] = true
 			}
@@ -172,6 +200,24 @@ func TestOrdinaryFlowReferencesKeepSaving(t *testing.T) {
         insert o;
         update new Ord__c(Id = o.Id, Txt__c = 'next');
         System.assertEquals(1, [SELECT COUNT() FROM Ord__c]);
+    }
+    static void refused(String name, String step) {
+        insert new List<Tgt__c>{ new Tgt__c(Name = 'a', Txt__c = 'aa', Num__c = 1), new Tgt__c(Name = 'b') };
+        Ord__c o = new Ord__c(Name = name, Txt__c = 'value', Num__c = 5);
+        String at = 'insert', message = 'saved';
+        try {
+            insert o;
+            at = 'update';
+            update new Ord__c(Id = o.Id, Txt__c = 'next');
+        } catch (DmlException e) {
+            System.assertEquals(StatusCode.CANNOT_EXECUTE_FLOW_TRIGGER, e.getDmlType(0));
+            message = e.getDmlMessage(0);
+        }
+        System.assert(message.contains('No records in Salesforce match your delete criteria.'), message);
+        System.assertEquals(step, at);
+        List<Ord__c> kept = [SELECT Txt__c FROM Ord__c];
+        System.assertEquals(step == 'insert' ? 0 : 1, kept.size());
+        if (step == 'update') System.assertEquals('value', kept[0].Txt__c);
     }
 `+methods.String()+`}`)
 	writeFile(t, filepath.Join(src, "classes/OrdinaryTest.cls-meta.xml"), `<ApexClass `+ns+`><apiVersion>62.0</apiVersion><status>Active</status></ApexClass>`)
@@ -186,6 +232,9 @@ func TestOrdinaryFlowReferencesKeepSaving(t *testing.T) {
 	}
 	if seen != count || count < 600 {
 		t.Errorf("%d of %d cases answered", seen, count)
+	}
+	if refusals != len(nothingToDelete) {
+		t.Errorf("%d of %d refused deletes have a case", refusals, len(nothingToDelete))
 	}
 	if want := 3*len(references) - 9; len(covered) != want { // No prior record in a flow on create only.
 		t.Errorf("%d of %d references and moments have a save", len(covered), want)

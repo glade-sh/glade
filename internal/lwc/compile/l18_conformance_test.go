@@ -450,6 +450,8 @@ func l18ObserveBrowser(t *testing.T, api string, cases []l18Case, repo, toolchai
 			return
 		case "/lightning/runtime/slds/slds-loader.js":
 			file = filepath.Join(repo, "lwcruntime/src/slds/slds-loader.mjs")
+		case "/lightning/runtime/lightning/zonedTime.js":
+			file = filepath.Join(repo, "lwcruntime/src/lightning/zonedTime.mjs")
 		case "/lightning/runtime/shell/navigation-service.js":
 			file = filepath.Join(repo, "lwcruntime/src/shell/navigation-service.mjs")
 		case "/lightning/runtime/shell/diagnostics.js", "/lightning/runtime/shell/diagnostics.mjs":

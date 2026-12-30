@@ -865,9 +865,6 @@ func (vm *VM) runTriggerBody(trigger Trigger, records, oldRecords []storage.Reco
 	if err := vm.checkSourceUnit(trigger.File); err != nil {
 		return nil, err
 	}
-	if err := vm.beforeAttemptApex(); err != nil {
-		return nil, err
-	}
 	vm.work.triggerRuns++
 	if vm.logToolingOrg != nil {
 		event := triggerEventName(trigger.Timing, trigger.Operation)
@@ -1003,9 +1000,11 @@ func (vm *VM) runTriggerBody(trigger Trigger, records, oldRecords []storage.Reco
 				return failures, nil
 			}
 		}
+		vm.noteJobTriggerFault(err)
 		return nil, vm.wrapEventBusTriggerFailure(trigger, records, vm.wrapTriggerExecutionError(trigger, vm.wrapInvocableFlowCallerTriggerFailure(trigger, records, err)))
 	}
 	if out.signal == signalThrow {
+		vm.noteJobTriggerFault(err)
 		return nil, vm.wrapEventBusTriggerFailure(trigger, records, vm.wrapTriggerExecutionError(trigger, &apexThrowError{value: out.thrown, stack: out.thrownStack}))
 	}
 	if updated.Kind == ValueList {
@@ -1332,6 +1331,11 @@ type dmlTriggerPass struct {
 	operationSize int
 	rowOffset     int
 	refusedBefore *bool
+	ownRows       bool        // The values were made for this save, so no variable has a copy.
+	unread        bool        // Nobody reads the values after the save, which returns the Ids.
+	partOf        *dml.Engine // The save whose process or flow writes its own rows here.
+	deletes       *deleteAttempt
+	engineFlows   bool // The flows before a delete cannot tell which row they refuse.
 }
 
 const tooManyPartialRetries = "Too many retries of batch save in the presence of Apex triggers with failures: when triggers are present partial save requires that some subset of rows save without any errors in order to avoid inconsistent side effects from those triggers. Number of retries: 2"
@@ -1347,6 +1351,8 @@ func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField str
 	if err := vm.restoreRefusedRows(rollback, results); err != nil {
 		return nil, err
 	}
+	pass.deletes.finish(false)
+	pass.deletes = nil
 	if !hasDMLSuccess(results) {
 		return results, nil
 	}
@@ -1445,9 +1451,17 @@ func (vm *VM) hasCrossRunInsertParentReference(records []storage.Record, targets
 
 func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, chunkEnds []int, chunkSize int, allOrNone bool, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, pass dmlTriggerPass) ([]dml.Result, error) {
 	// Each chunk finishes its trigger cycle before the next one starts.
-	input := copyDMLInput(value, targets)
+	var input Value
+	if pass.unread {
+		input = listOfDMLInput(value, targets)
+	} else {
+		input = copyDMLInput(value, targets)
+	}
 	rollback := vm.beginDMLRollbackPoint(true, false)
 	defer vm.finishSaveRuns(rollback, pass.runs, vm.eventBusReplaySequence)
+	outer := vm.keptTotals
+	vm.keptTotals = new(dml.KeptTotals)
+	defer func() { vm.keptTotals = outer }()
 	results := make([]dml.Result, 0, len(input.Coll.GetList()))
 	// A run can end at an object change or a refused setup row. The inner
 	// call still applies the per-object size limit to each run.
@@ -1512,5 +1526,6 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, ch
 
 func (vm *VM) restoreDepthCounters(snapshot Limits) {
 	vm.limits.Queries, vm.limits.QueryRows = snapshot.Queries, snapshot.QueryRows
+	vm.restoreFlowAggregates(snapshot.flowAggregates)
 	vm.limits.DMLStatements, vm.limits.DMLRows = snapshot.DMLStatements, snapshot.DMLRows
 }

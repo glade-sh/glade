@@ -1,0 +1,2 @@
+captured: 2026-12-29, one-day Developer scratch org of a campaign Dev Hub, deleted after the run; every row twice with the same answer.
+api: 62.0. org.tsv: WrTest. Apex, a workflow, a flow before the save (fb) or after it (fa) writes an inactive value of a restricted picklist; repair: a before trigger replaces it.

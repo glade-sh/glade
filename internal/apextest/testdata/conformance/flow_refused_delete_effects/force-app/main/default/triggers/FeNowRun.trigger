@@ -1,0 +1,1 @@
+trigger FeNowRun on FeNow__e (after insert) { List<String> l = new List<String>(); for (FeNow__e x : Trigger.new) l.add(x.Text__c); insert new FeSay__c(Name = 'FeNow', Text__c = 'batch of ' + Trigger.size + ' ' + String.join(l, ',')); }

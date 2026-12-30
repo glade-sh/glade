@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/signal"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/apextest"
@@ -27,7 +28,9 @@ const gladeCLITestBinaryEnv = "GLADE_GLADECLI_AS_CLI"
 
 func TestMain(m *testing.M) {
 	if os.Getenv(gladeCLITestBinaryEnv) == "1" {
-		os.Exit(Run(context.Background(), os.Args[1:], os.Stdout, os.Stderr))
+		// Interrupts cancel the command, as in cmd/glade.
+		ctx, _ := signal.NotifyContext(context.Background(), os.Interrupt)
+		os.Exit(Run(ctx, os.Args[1:], os.Stdout, os.Stderr))
 	}
 	if err := testshard.Apply(shardSelectorEnv, shardDurationTablePath, shardTestPackage); err != nil {
 		fmt.Fprintf(os.Stderr, "gladecli: %v\n", err)

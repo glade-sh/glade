@@ -23,6 +23,9 @@ type flowXML struct {
 	decisionFormulas map[string]string
 	mergeProblem     string
 	frameFormulas    map[string]string
+	notes            *flowNotes
+	// oldStart is set for a flow that starts at startElementReference (flowFollowStartElement).
+	oldStart bool
 
 	APIVersion            string                       `xml:"apiVersion"`
 	Label                 string                       `xml:"label"`
@@ -82,6 +85,8 @@ type flowFilterXML struct {
 	// certain marks a value whose origin in the flow is certain
 	// (flowMarkFilterOrigins).
 	certain bool
+	// formula is the expression of the formula resource that the value names.
+	formula string
 }
 
 type flowFormulaXML struct {
@@ -172,6 +177,7 @@ type flowRecordCreateXML struct {
 	Connector                 flowConnectorXML         `xml:"connector"`
 	FaultConnector            flowConnectorXML         `xml:"faultConnector"`
 	StoreOutputAutomatically  bool                     `xml:"storeOutputAutomatically"`
+	quickAction               bool
 }
 
 type flowRecordDeleteXML struct {
@@ -208,15 +214,16 @@ type flowNamedNodeXML struct {
 type flowWaitXML struct {
 	Name           string `xml:"name"`
 	ElementSubtype string `xml:"elementSubtype"`
-	Events         []struct {
-		Conditions []struct{} `xml:"conditions"`
-	} `xml:"waitEvents"`
+	// Each event has the conditions of an outcome of a decision.
+	Events           []flowDecisionRuleXML `xml:"waitEvents"`
+	DefaultConnector flowConnectorXML      `xml:"defaultConnector"`
+	// element is the name in the flow, when flowConditionalWaits gave the pause its own.
+	element string
 }
 
 // pauses reports a Wait element that always pauses its interview: a wait for
 // an amount of time, or one with an event that has no conditions. An element
-// whose events all have conditions may take its default path, which no capture
-// shows.
+// whose events all have conditions is a decision first, see flowConditionalWaits.
 func (wait flowWaitXML) pauses() bool {
 	if strings.EqualFold(strings.TrimSpace(wait.ElementSubtype), "WaitDuration") {
 		return true
@@ -339,17 +346,17 @@ type flowTransformValueActionXML struct {
 }
 
 type flowCollectionProcessorXML struct {
-	Name                string                   `xml:"name"`
-	Label               string                   `xml:"label"`
-	ProcessorType       string                   `xml:"processorType"`
-	CollectionReference string                   `xml:"collectionReference"`
-	TargetCollection    string                   `xml:"targetCollection"`
-	SortField           string                   `xml:"sortField"`
-	SortOrder           string                   `xml:"sortOrder"`
-	Filters             []flowFilterXML          `xml:"filters"`
-	FieldMappings       []flowFieldAssignmentXML `xml:"fieldMappings"`
-	Connector           flowConnectorXML         `xml:"connector"`
-	FaultConnector      flowConnectorXML         `xml:"faultConnector"`
+	Name                string              `xml:"name"`
+	Label               string              `xml:"label"`
+	ProcessorType       string              `xml:"collectionProcessorType"`
+	CollectionReference string              `xml:"collectionReference"`
+	CurrentItem         string              `xml:"assignNextValueToReference"`
+	ConditionLogic      string              `xml:"conditionLogic"`
+	Conditions          []flowConditionXML  `xml:"conditions"`
+	Connector           flowConnectorXML    `xml:"connector"`
+	FaultConnector      flowConnectorXML    `xml:"faultConnector"`
+	SortOptions         []flowSortOptionXML `xml:"sortOptions"`
+	Limit               string              `xml:"limit"`
 }
 
 type flowConnectorXML struct {
@@ -368,13 +375,13 @@ type flowValueXML struct {
 	Expression       string `xml:"expression"`
 }
 
-func loadFlowWith(read func(string) ([]byte, error), path, metadataAPI string, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
+func loadFlowWith(read func(string) ([]byte, error), path, metadataAPI string, quick flowQuickActions, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
 	source, err := read(path)
 	if err != nil {
 		return Flow{}, nil, err
 	}
 	data, processBuilderSkip := normalizeProcessBuilderFlow(source, definitions...)
-	flow, diagnostics, err := compileFlowSource(path, data, processBuilderSkip, metadataAPI, definitions...)
+	flow, diagnostics, err := compileFlowSource(path, data, processBuilderSkip, metadataAPI, quick, definitions...)
 	if err != nil || processBuilderSkip != "" || bytes.Equal(data, source) {
 		return flow, diagnostics, err
 	}
@@ -385,7 +392,7 @@ func loadFlowWith(read func(string) ([]byte, error), path, metadataAPI string, d
 		part = processBuilderInlineFormulaOperands(flow, data)
 	}
 	if part != "" {
-		return compileFlowSource(path, source, part, metadataAPI, definitions...)
+		return compileFlowSource(path, source, part, metadataAPI, quick, definitions...)
 	}
 	return flow, diagnostics, nil
 }
@@ -514,24 +521,35 @@ func SelectedFlowDeploymentProblem(api, path string, data []byte) string {
 	return raw.customErrorsVersionProblem(path, api)
 }
 
-func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI string, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
+func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI string, quick flowQuickActions, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
+	notes := &flowNotes{path: path, flow: flowFileName(path)}
+	flow, diagnostics, err := compileFlowParts(path, data, processBuilderSkip, metadataAPI, notes, quick, definitions...)
+	flow.noted = notes.parts
+	return flow, diagnostics, err
+}
+
+func compileFlowParts(path string, data []byte, processBuilderSkip, metadataAPI string, notes *flowNotes, quick flowQuickActions, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
 	var raw flowXML
 	if err := xml.Unmarshal(data, &raw); err != nil {
 		return Flow{}, nil, err
 	}
+	raw.APIVersion = apexversion.Flow(raw.APIVersion)
 	flowMarkFilterOrigins(&raw, data, definitions...)
 	name := flowFileName(path)
 	objectName := strings.TrimSpace(raw.Start.Object)
+	raw.notes = notes
+	quick.creates(&raw)
+	flowConditionalWaits(&raw)
 	// r6flow_expiry: Salesforce rejects the element during metadata compilation
 	// before the flow can be activated or invoked.
 	if message := raw.customErrorsVersionProblem(path, metadataAPI); message != "" {
-		return Flow{ObjectName: objectName, File: path}, []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: flowMetadataVersionDiagnostic, File: path, Message: message}}, nil
+		return Flow{ObjectName: objectName, File: path}, []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: flowMetadataVersionDiagnostic, File: path, Message: message, Effect: string(DropFlow)}}, nil
 	}
 	if objectName == "" && strings.EqualFold(strings.TrimSpace(raw.ProcessType), "AutoLaunchedFlow") {
 		flowMergeFormulaStringAssignments(&raw)
 	}
 	if raw.mergeProblem != "" {
-		return Flow{ObjectName: objectName, File: path}, []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: path, Message: raw.mergeProblem}}, nil
+		return Flow{ObjectName: objectName, File: path}, []diagnostic.Diagnostic{flowRefused(path, "", raw.mergeProblem)}, nil
 	}
 	flow := Flow{ObjectName: objectName, File: path}
 	if rule, ok := backgroundOrchestration(raw, path, data); ok {
@@ -548,6 +566,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 	if (!flowActive(raw.Status) && objectName != "") || flowProcessTypeNonDML(raw.ProcessType) {
 		return flow, diagnostics, nil
 	}
+	flow.subflows = raw.Subflows
 	var sourceDefinitions []storage.ObjectDefinition
 	if len(definitions) > 0 {
 		for name, definition := range definitions[0] {
@@ -558,8 +577,12 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		}
 	}
 	flowResolveStandardRelationshipUpdates(&raw, sourceDefinitions...)
+	flowResolveRelatedChildren(&raw, definitions...)
+	flowResolveOwnDeletes(&raw)
 	formulas := flowFormulaMapWithConstants(raw.Formulas, raw.Constants)
 	variables := flowVariableMap(raw.Variables)
+	flowFollowStartElement(&raw, variables)
+	flowCollectionFilterOutputs(raw, variables)
 	flowProcessPriorValueSources(raw, variables)
 	frameFormulas := flowFrameFormulaMap(raw, variables)
 	raw.frameFormulas = frameFormulas
@@ -574,57 +597,47 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		variables["$user"] = flowVariableXML{Name: "$User", DataType: "SObject", ObjectType: "User"}
 	}
 	if invocableFlowActionInvalidNullAssignment(raw, variables) {
-		diagnostics = append(diagnostics, diagnostic.Diagnostic{
-			Severity: diagnostic.Error,
-			Code:     "GLADEAUTO004",
-			File:     path,
-			Message:  `field integrity exception: unknown (The assignment using the Equals operator uses a reference to "$GlobalConstant.Null", which doesn't exist.)`,
-		})
+		diagnostics = append(diagnostics, flowRefused(path, "", `field integrity exception: unknown (The assignment using the Equals operator uses a reference to "$GlobalConstant.Null", which doesn't exist.)`))
 		return flow, diagnostics, nil
 	}
 	if problem := flowUndeclaredCustomErrorReference(raw); problem != "" {
-		diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: path, Message: problem})
+		diagnostics = append(diagnostics, flowRefused(path, "", problem))
 		return flow, diagnostics, nil
 	}
 	if problem := flowInvalidValueReference(raw, variables); problem != "" {
-		diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: path, Message: problem})
+		diagnostics = append(diagnostics, flowRefused(path, "", problem))
 		return flow, diagnostics, nil
 	}
 	if len(definitions) > 0 {
 		if problem := flowBeforeSaveFormulaFieldReference(raw, definitions[0]); problem != "" {
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: path, Message: problem})
+			diagnostics = append(diagnostics, flowRefused(path, "", problem))
 			return flow, diagnostics, nil
 		}
 	}
 	constants := flowConstantMap(raw.Constants)
 	diagnostics = flowUnsupportedNodeDiagnostics(path, name, raw, formulas, variables)
 	if processBuilderSkip != "" {
-		diagnostics = append(diagnostics, flowUnsupported(path, name, "Process Builder process is not run: "+processBuilderSkip+" has no native row"))
+		diagnostics = append(diagnostics, flowDropped(path, name, "", DropFlow, "Process Builder process is not run: "+processBuilderSkip+" has no native row"))
 	}
 	if !flowProcessTypeSupported(raw.ProcessType) {
-		diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("processType %q is not modeled as DML-triggered automation", raw.ProcessType)))
+		diagnostics = append(diagnostics, flowDropped(path, name, "", DropFlow, fmt.Sprintf("processType %q is not modeled as DML-triggered automation", raw.ProcessType)))
 	}
 	triggerType := strings.TrimSpace(raw.Start.TriggerType)
 	if len(raw.Subflows) > 0 && (strings.EqualFold(triggerType, "RecordBeforeSave") || strings.EqualFold(triggerType, "PlatformEvent")) {
-		diagnostics = append(diagnostics, diagnostic.Diagnostic{
-			Severity: diagnostic.Error,
-			Code:     "GLADEAUTO004",
-			File:     path,
-			Message:  fmt.Sprintf("Subflow elements are not allowed when triggerType is %q", triggerType),
-		})
+		diagnostics = append(diagnostics, flowRefused(path, "", fmt.Sprintf("Subflow elements are not allowed when triggerType is %q", triggerType)))
 		return flow, diagnostics, nil
 	}
 	if triggerType != "" && !flowTriggerTypeDML(triggerType) && !strings.EqualFold(triggerType, "PlatformEvent") {
-		diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("triggerType %q is not supported for local test execution", triggerType)))
+		diagnostics = append(diagnostics, flowDropped(path, name, "", DropFlow, fmt.Sprintf("triggerType %q is not supported for local test execution", triggerType)))
 	}
 	if len(raw.OrchestratedStages) > 0 {
-		diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("orchestration (%d stages) is not supported for local test execution", len(raw.OrchestratedStages))))
+		diagnostics = append(diagnostics, flowDropped(path, name, "", DropFlow, fmt.Sprintf("orchestration (%d stages) is not supported for local test execution", len(raw.OrchestratedStages))))
 	}
 	if len(raw.Stages) > 0 {
-		diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("stages are not supported for local test execution")))
+		diagnostics = append(diagnostics, flowDropped(path, name, "", DropValue, fmt.Sprintf("stages are not supported for local test execution")))
 	}
 	if raw.Environments != "" && !strings.EqualFold(strings.TrimSpace(raw.Environments), "Default") {
-		diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("environments %q is not supported for local test execution", raw.Environments)))
+		diagnostics = append(diagnostics, flowDropped(path, name, "", DropValue, fmt.Sprintf("environments %q is not supported for local test execution", raw.Environments)))
 	}
 	rule := storage.FlowRule{
 		APIVersion:                             strings.TrimSpace(raw.APIVersion),
@@ -669,7 +682,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		if flowHasFilteredTriggerRecordUpdate(raw) {
 			// The flat triggering-record update projection does not retain its
 			// filters. Keep the earlier entry behavior until that shape is modeled.
-			diagnostics = append(diagnostics, flowUnsupported(path, name, "start filter logic with a filtered triggering-record update is not supported; entry conditions are combined with AND"))
+			diagnostics = append(diagnostics, flowDropped(path, name, "", DropValue, "start filter logic with a filtered triggering-record update is not supported; entry conditions are combined with AND"))
 		} else {
 			// Numbered and "or" logic keep every filter's operator and combine the
 			// per-filter results as alternatives at entry (API 62.0, 67.0).
@@ -679,12 +692,22 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		rule.Formula = formula
 		rule.Criteria = nil
 	} else if logic := strings.TrimSpace(raw.Start.FilterLogic); logic != "" && !strings.EqualFold(logic, "and") {
-		diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("start filter logic %q is not supported; entry conditions are combined with AND", logic)))
+		diagnostics = append(diagnostics, flowDropped(path, name, "", DropValue, fmt.Sprintf("start filter logic %q is not supported; entry conditions are combined with AND", logic)))
+	}
+	if len(rule.Criteria) > 0 {
+		for _, filter := range raw.Start.Filters {
+			if reference := flowEmptyOperand(filter.Value); reference != "" {
+				raw.note("", DropValue, fmt.Sprintf("start filter %q compares with an empty value in place of %q", filter.Field, reference))
+			}
+		}
 	}
 	if len(raw.Start.ScheduledPaths) > 0 || len(raw.ScheduledPaths) > 0 {
 		// Each entry owns its connector graph. The legacy flat projection below
 		// would merge deferred effects and decision conditions into the save path.
 		diagnostics = append(diagnostics, populateFlowPaths(&rule, raw, formulas, variables)...)
+		if !strings.EqualFold(raw.ProcessType, "Workflow") {
+			flowGiveFormulaTypes(raw, &rule, formulas, raw.frameFormulas)
+		}
 		flow.Rules = append(flow.Rules, rule)
 		return flow, diagnostics, nil
 	}
@@ -698,19 +721,19 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		}
 		if target := strings.TrimSpace(decision.DefaultConnector.TargetReference); target != "" {
 			if !flowNodeReferenceModeled(target, raw) {
-				diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("decision %q default connector to %q is not modeled", decision.Name, target)))
+				diagnostics = append(diagnostics, flowDropped(path, name, decision.Name, DropRest, fmt.Sprintf("decision %q default connector to %q is not modeled", decision.Name, target)))
 			}
 		}
 		if !isRoutedDecision {
 			groups, ok := flowConditionLogicGroups(decision.Rules[0].ConditionLogic, len(decision.Rules[0].Conditions))
 			if !ok {
-				diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("decision %q condition logic %q is not supported", decision.Name, decision.Rules[0].ConditionLogic)))
+				diagnostics = append(diagnostics, flowDropped(path, name, decision.Name, DropPath, fmt.Sprintf("decision %q condition logic %q is not supported", decision.Name, decision.Rules[0].ConditionLogic)))
 				continue
 			}
 			if flowConditionGroupsNeedFormula(groups, decision.Rules[0].Conditions, formulas) {
 				formula := flowConditionGroupsToFormula(groups, decision.Rules[0].Conditions, formulas, variables)
 				if formula == "" {
-					diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("decision %q condition logic %q is not supported", decision.Name, decision.Rules[0].ConditionLogic)))
+					diagnostics = append(diagnostics, flowDropped(path, name, decision.Name, DropPath, fmt.Sprintf("decision %q condition logic %q is not supported", decision.Name, decision.Rules[0].ConditionLogic)))
 					continue
 				}
 				rule.Formula = formula
@@ -729,11 +752,14 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 				}
 				if field == "" {
 					if !flowReferenceModeled(condition.LeftValueReference, variables, constants, raw.RecordLookups, formulas) {
-						diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("decision %q condition %q is not a $Record field or modeled flow resource", decision.Name, condition.LeftValueReference)))
+						diagnostics = append(diagnostics, flowDropped(path, name, decision.Name, DropPath, fmt.Sprintf("decision %q condition %q is not a $Record field or modeled flow resource", decision.Name, condition.LeftValueReference)))
 						continue
 					}
 				}
 				if field != "" {
+					if reference := flowEmptyOperand(condition.RightValue); reference != "" {
+						raw.note(decision.Name, DropValue, fmt.Sprintf("decision %q compares with an empty value in place of %q", decision.Name, reference))
+					}
 					rule.Criteria = append(rule.Criteria, storage.WorkflowCriteriaItem{
 						Field:     field,
 						Operation: flowOperator(strings.TrimSpace(condition.Operator)),
@@ -744,7 +770,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		}
 		if len(decision.Rules) > 1 {
 			if !flowDecisionHasRoutedBranch(decision) {
-				diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("decision %q has additional branches beyond the first supported rule", decision.Name)))
+				diagnostics = append(diagnostics, flowDropped(path, name, decision.Name, DropPath, fmt.Sprintf("decision %q has additional branches beyond the first supported rule", decision.Name)))
 			}
 		}
 	}
@@ -755,7 +781,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		frameOrOrdinary := flowAssignmentElementFormulas(raw, formulas, assignment)
 		for _, item := range assignment.Items {
 			if !flowAssignmentOperatorSupported(item.Operator) {
-				diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("assignment %q operator %q is not supported", firstNonBlank(assignment.Name, assignment.Label), item.Operator)))
+				diagnostics = append(diagnostics, flowDropped(path, name, firstNonBlank(assignment.Name, assignment.Label), DropElement, fmt.Sprintf("assignment %q operator %q is not supported", firstNonBlank(assignment.Name, assignment.Label), item.Operator)))
 				continue
 			}
 			field := flowRecordFieldReference(item.AssignToReference)
@@ -787,7 +813,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		}
 		if !flowUpdatesTriggeringRecord(update.InputReference) {
 			if _, ok := modeledFlowRecordUpdate(update, formulas, variables, flowConstantMap(raw.Constants), raw.RecordLookups, strings.EqualFold(raw.ProcessType, "Workflow")); !ok && !orderedGraph {
-				diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("record update %q does not target the triggering record", firstNonBlank(update.Name, update.Label))))
+				diagnostics = append(diagnostics, flowDropped(path, name, firstNonBlank(update.Name, update.Label), DropElement, fmt.Sprintf("record update %q does not target the triggering record", firstNonBlank(update.Name, update.Label))))
 			}
 			continue
 		}
@@ -801,18 +827,19 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 			}
 			formula := flowExpressionValue(assignment.Value, formulas)
 			rule.FieldUpdates = append(rule.FieldUpdates, flowMarkUnread(storage.WorkflowFieldUpdate{
-				Name:         firstNonBlank(update.Name, update.Label, field),
-				Field:        field,
-				LiteralValue: flowLiteralValue(assignment.Value),
-				Formula:      formula,
-				SourceField:  flowLookupSourceFieldValueUnlessFormula(assignment.Value, formula, variables, raw.RecordLookups),
+				Name:             firstNonBlank(update.Name, update.Label, field),
+				Field:            field,
+				LiteralValue:     flowLiteralValue(assignment.Value),
+				Formula:          formula,
+				SourceField:      flowLookupSourceFieldValueUnlessFormula(assignment.Value, formula, variables, raw.RecordLookups),
+				FlowUpdateNumber: flowUpdateNumber(assignment.Value, formula),
 			}, assignment.Value))
 		}
 	}
 	for _, lookup := range raw.RecordLookups {
 		recordLookup, ok := modeledFlowRecordLookup(lookup, variables, flowConstantMap(raw.Constants), raw.RecordLookups, raw)
 		if !ok {
-			diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("record lookup node %q is not modeled", firstNonBlank(lookup.Name, lookup.Label))))
+			diagnostics = append(diagnostics, flowDropped(path, name, firstNonBlank(lookup.Name, lookup.Label), DropElement, fmt.Sprintf("record lookup node %q is not modeled", firstNonBlank(lookup.Name, lookup.Label))))
 			continue
 		}
 		rule.RecordLookups = append(rule.RecordLookups, recordLookup)
@@ -820,23 +847,25 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 	for _, create := range raw.RecordCreates {
 		recordCreate, ok := modeledFlowCapturedRecordCreate(raw, create, formulas, variables)
 		if !ok {
-			diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("record create node %q is not modeled", firstNonBlank(create.Name, create.Label))))
+			diagnostics = append(diagnostics, flowDropped(path, name, firstNonBlank(create.Name, create.Label), DropElement, fmt.Sprintf("record create node %q is not modeled", firstNonBlank(create.Name, create.Label))))
 			continue
 		}
+		raw.noteCreateID(create, recordCreate)
 		rule.RecordCreates = append(rule.RecordCreates, recordCreate)
 	}
 	for _, action := range raw.ActionCalls {
-		flowAction, ok := modeledFlowActionCall(action, formulas, variables, raw.RecordLookups)
+		flowAction, ok := modeledFlowActionCall(action, formulas, variables, raw.RecordLookups, raw.Constants)
 		if !ok {
-			diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("action node %q is not a modeled Apex action", firstNonBlank(action.Name, action.Label, action.ActionName))))
+			diagnostics = append(diagnostics, flowDropped(path, name, firstNonBlank(action.Name, action.Label, action.ActionName), DropElement, fmt.Sprintf("action node %q is not a modeled Apex action", firstNonBlank(action.Name, action.Label, action.ActionName))))
 			continue
 		}
+		raw.noteAction(flowAction)
 		rule.Actions = append(rule.Actions, flowAction)
 	}
 	for _, del := range raw.RecordDeletes {
 		recordDelete, ok := modeledFlowRecordDelete(del, variables, flowConstantMap(raw.Constants), raw.RecordLookups)
 		if !ok {
-			diagnostics = append(diagnostics, flowUnsupported(path, name, fmt.Sprintf("record delete node %q is not modeled", firstNonBlank(del.Name, del.Label))))
+			diagnostics = append(diagnostics, flowDropped(path, name, firstNonBlank(del.Name, del.Label), DropElement, fmt.Sprintf("record delete node %q is not modeled", firstNonBlank(del.Name, del.Label))))
 			continue
 		}
 		rule.RecordDeletes = append(rule.RecordDeletes, recordDelete)
@@ -875,7 +904,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		if target != "" {
 			ordered, stepDiagnostics := flowPopulateBranchFromTarget(storage.FlowBranch{Name: name}, target, raw, formulas, variables)
 			for _, diagnostic := range stepDiagnostics {
-				diagnostics = append(diagnostics, flowUnsupported(path, name, diagnostic.Message))
+				diagnostics = append(diagnostics, flowNamed(path, name, diagnostic))
 			}
 			if len(ordered.Steps) > 0 {
 				rule.Steps = ordered.Steps
@@ -883,6 +912,9 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 				rule.Actions = nil
 			}
 		}
+	}
+	if start := strings.TrimSpace(raw.StartElementReference); start != "" && flowStartElementNotFollowed(raw, variables) {
+		raw.note(start, DropPath, "decisions, loops and order are not followed")
 	}
 	if routedDecisions && len(rule.Steps) == 0 {
 		branches, branchDiagnostics := modeledFlowDecisionBranches(path, name, raw, formulas, variables)
@@ -897,9 +929,16 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		rule.StepTargets = raw.graph.targets
 	}
 	if len(rule.Branches) > 0 || len(rule.Steps) > 0 || len(rule.FieldUpdates) > 0 || len(rule.Actions) > 0 || len(rule.RecordLookups) > 0 || len(rule.RecordCreates) > 0 || len(rule.RecordDeletes) > 0 || len(rule.CustomErrors) > 0 || len(rule.ApexPlugins) > 0 {
+		if !strings.EqualFold(raw.ProcessType, "Workflow") {
+			flowGiveFormulaTypes(raw, &rule, formulas, raw.frameFormulas)
+		}
 		flow.Rules = append(flow.Rules, rule)
 	}
 	sort.Slice(flow.Rules, func(i, j int) bool { return flow.Rules[i].Name < flow.Rules[j].Name })
+	unfilled := flowPassedOver(raw, diagnostics)
+	for i := range flow.Rules {
+		flowMarkUnfilled(&flow.Rules[i], unfilled)
+	}
 	return flow, diagnostics, nil
 }
 
@@ -1492,24 +1531,32 @@ func flowDecisionFormulaMap(raw flowXML, variables map[string]flowVariableXML) m
 	if !candidate {
 		return nil
 	}
-	formulas := flowFormulaMapWithNormalization(raw.Formulas, raw.Constants, func(expression string) string {
+	formulas := flowInterviewFormulas(raw, scalars)
+	for _, decision := range raw.Decisions {
+		for _, rule := range decision.Rules {
+			for _, condition := range rule.Conditions {
+				for _, reference := range []string{condition.LeftValueReference, condition.RightValue.ElementReference} {
+					name := strings.ToLower(strings.TrimSpace(reference))
+					if _, needsFrame := normalizeFlowDecisionFormula(formulas[name], scalars); needsFrame {
+						return formulas
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// flowInterviewFormulas keeps "$Record." before a field that has the name of a variable.
+// A name alone is then always the variable, also while it is empty.
+func flowInterviewFormulas(raw flowXML, scalars map[string]bool) map[string]string {
+	return flowFormulaMapWithNormalization(raw.Formulas, raw.Constants, func(expression string) string {
 		normalized, found := normalizeFlowDecisionFormula(expression, scalars)
 		if !found {
 			return normalizeFlowFormula(expression)
 		}
 		return normalized
 	})
-	for _, decision := range raw.Decisions {
-		for _, rule := range decision.Rules {
-			for _, condition := range rule.Conditions {
-				name := strings.ToLower(strings.TrimSpace(condition.LeftValueReference))
-				if _, needsFrame := normalizeFlowDecisionFormula(formulas[name], scalars); needsFrame {
-					return formulas
-				}
-			}
-		}
-	}
-	return nil
 }
 
 func normalizeFlowDecisionFormula(expression string, scalars map[string]bool) (string, bool) {
@@ -1790,6 +1837,10 @@ func flowDecisionRightValue(value flowValueXML) string {
 	return ""
 }
 
+func flowUpdateNumber(value flowValueXML, formula string) bool {
+	return formula == "" && strings.TrimSpace(value.NumberValue) != "" && strings.TrimSpace(value.StringValue) == "" && strings.TrimSpace(value.ElementReference) == ""
+}
+
 func flowLiteralValue(value flowValueXML) string {
 	switch {
 	case strings.TrimSpace(value.StringValue) != "":
@@ -1998,7 +2049,7 @@ func modeledFlowRecordLookup(lookup flowRecordLookupXML, variables map[string]fl
 	if name == "" || objectName == "" {
 		return storage.FlowRecordLookup{}, false
 	}
-	filterLogic, ok := flowLookupFilterLogic(lookup.FilterLogic, len(lookup.Filters))
+	filterLogic, ok := flowFilterLogic(lookup.FilterLogic, len(lookup.Filters))
 	if !ok {
 		return storage.FlowRecordLookup{}, false
 	}
@@ -2009,7 +2060,6 @@ func modeledFlowRecordLookup(lookup flowRecordLookupXML, variables map[string]fl
 		SortField:                        strings.TrimSpace(lookup.SortField),
 		SortOrder:                        strings.TrimSpace(lookup.SortOrder),
 		CriteriaLogic:                    filterLogic,
-		CriteriaNumbered:                 flowLogicNumbered(lookup.FilterLogic),
 		GetFirstRecordOnly:               lookup.GetFirstRecordOnly,
 		StoreOutputAutomatically:         lookup.StoreOutputAutomatically,
 		AssignNullValuesIfNoRecordsFound: lookup.AssignNullValuesIfNoRecordsFound,
@@ -2034,33 +2084,9 @@ func modeledFlowRecordLookup(lookup flowRecordLookupXML, variables map[string]fl
 			return storage.FlowRecordLookup{}, false
 		}
 		item := flowRecordFilter(filter, variables, constants, lookups)
-		if expression, ok := flowMetadataLookupFormulaValue(raw, lookup, filter); ok {
-			item.Value, item.SourceField, item.Formula, item.UnreadReference = "", "", expression, ""
-		}
 		out.Criteria = append(out.Criteria, item)
 	}
 	return out, true
-}
-
-// flowMetadataLookupFormulaValue reads a before-save create Get Records of
-// custom metadata whose EqualTo filter value is a String formula resource
-// (flow_metadata_formula_lookup/org.tsv, 62.0 and 67.0, both routes). Other
-// lookups keep their filter value shape.
-func flowMetadataLookupFormulaValue(raw flowXML, lookup flowRecordLookupXML, filter flowFilterXML) (string, bool) {
-	reference := strings.TrimSpace(filter.Value.ElementReference)
-	if reference == "" || !strings.EqualFold(strings.TrimSpace(filter.Operator), "EqualTo") ||
-		!strings.HasSuffix(strings.ToLower(strings.TrimSpace(lookup.Object)), "__mdt") ||
-		!strings.EqualFold(strings.TrimSpace(raw.Start.TriggerType), "RecordBeforeSave") ||
-		!strings.EqualFold(strings.TrimSpace(raw.Start.RecordTriggerType), "Create") {
-		return "", false
-	}
-	for _, formula := range raw.Formulas {
-		if strings.EqualFold(strings.TrimSpace(formula.Name), reference) {
-			expression := normalizeFlowFormula(formula.Expression)
-			return expression, strings.EqualFold(strings.TrimSpace(formula.DataType), "String") && expression != ""
-		}
-	}
-	return "", false
 }
 
 func flowCapturedTestReferenceLookup(raw flowXML, lookup flowRecordLookupXML) bool {
@@ -2146,6 +2172,7 @@ func modeledFlowRecordCreate(create flowRecordCreateXML, formulas map[string]str
 		ObjectName:               objectName,
 		InputReference:           inputReference,
 		StoreOutputAutomatically: create.StoreOutputAutomatically,
+		QuickAction:              create.quickAction,
 	}
 	outputReference := strings.TrimSpace(create.AssignRecordIDToReference)
 	if variable, ok := variables[strings.ToLower(outputReference)]; ok && !variable.IsCollection && strings.EqualFold(variable.DataType, "String") {
@@ -2210,10 +2237,12 @@ func modeledFlowRecordDelete(del flowRecordDeleteXML, variables map[string]flowV
 	if name == "" || objectName == "" {
 		return storage.FlowRecordDelete{}, false
 	}
-	if logic := strings.TrimSpace(del.FilterLogic); logic != "" && !strings.EqualFold(logic, "and") {
+	logic, ok := flowFilterLogic(del.FilterLogic, len(del.Filters))
+	if !ok {
 		return storage.FlowRecordDelete{}, false
 	}
 	out := storage.FlowRecordDelete{
+		CriteriaLogic:  strings.TrimPrefix(logic, "and"),
 		Name:           name,
 		ObjectName:     objectName,
 		InputReference: inputReference,
@@ -2315,42 +2344,6 @@ func modeledFlowRecordTransform(name string, transform flowTransformXML) (storag
 	return out, len(out.FieldMappings) > 0
 }
 
-func modeledFlowCollectionProcessor(proc flowCollectionProcessorXML, variables map[string]flowVariableXML) (storage.FlowCollectionProcessor, bool) {
-	name := firstNonBlank(proc.Name, proc.Label)
-	processorType := strings.TrimSpace(proc.ProcessorType)
-	if name == "" || processorType == "" {
-		return storage.FlowCollectionProcessor{}, false
-	}
-	out := storage.FlowCollectionProcessor{
-		Name:                name,
-		ProcessorType:       processorType,
-		CollectionReference: strings.TrimSpace(proc.CollectionReference),
-		TargetCollection:    strings.TrimSpace(proc.TargetCollection),
-		SortField:           strings.TrimSpace(proc.SortField),
-		SortOrder:           strings.TrimSpace(proc.SortOrder),
-	}
-	for _, filter := range proc.Filters {
-		out.Criteria = append(out.Criteria, storage.WorkflowCriteriaItem{
-			Field:     trimObjectPrefix(strings.TrimSpace(filter.Field)),
-			Operation: flowOperator(strings.TrimSpace(filter.Operator)),
-			Value:     flowLiteralValue(filter.Value),
-		})
-	}
-	for _, mapping := range proc.FieldMappings {
-		field := trimObjectPrefix(strings.TrimSpace(mapping.Field))
-		if field == "" {
-			continue
-		}
-		out.FieldMappings = append(out.FieldMappings, storage.WorkflowFieldUpdate{
-			Name:         field,
-			Field:        field,
-			LiteralValue: flowLiteralValue(mapping.Value),
-			SourceField:  flowLookupSourceFieldValue(mapping.Value, variables, nil),
-		})
-	}
-	return out, true
-}
-
 func flowDecisionHasRoutedBranch(decision flowDecisionXML) bool {
 	if strings.TrimSpace(decision.DefaultConnector.TargetReference) != "" {
 		return true
@@ -2370,15 +2363,18 @@ func modeledFlowDecisionBranches(path, flowName string, raw flowXML, formulas ma
 		if !flowDecisionHasRoutedBranch(decision) {
 			continue
 		}
-		for _, decisionRule := range decision.Rules {
+		for ruleIndex, decisionRule := range decision.Rules {
 			branchName := firstNonBlank(decisionRule.Name, decision.Name)
 			groups, ok := flowConditionLogicGroups(decisionRule.ConditionLogic, len(decisionRule.Conditions))
 			if !ok {
-				diagnostics = append(diagnostics, flowUnsupported(path, flowName, fmt.Sprintf("decision %q branch %q condition logic %q is not supported", decision.Name, branchName, decisionRule.ConditionLogic)))
+				diagnostics = append(diagnostics, flowDropped(path, flowName, decision.Name, DropPath, fmt.Sprintf("decision %q branch %q condition logic %q is not supported", decision.Name, branchName, decisionRule.ConditionLogic)))
 				continue
 			}
 			target := strings.TrimSpace(decisionRule.Connector.TargetReference)
-			if target == "" {
+			// An outcome without a connector ends the flow. It stays, without steps, so
+			// that a record that fits it does not take what comes after it.
+			othersFollow := flowOutcomeHasSuccessor(decision, ruleIndex)
+			if target == "" && !othersFollow {
 				continue
 			}
 			for groupIndex, group := range groups {
@@ -2387,6 +2383,7 @@ func modeledFlowDecisionBranches(path, flowName string, raw flowXML, formulas ma
 					branch.Name = fmt.Sprintf("%s#%d", branchName, groupIndex+1)
 				}
 				modeled := true
+				var unread []string
 				for _, conditionIndex := range group {
 					condition := decisionRule.Conditions[conditionIndex]
 					if _, ok := formulas[strings.ToLower(strings.TrimSpace(condition.LeftValueReference))]; ok {
@@ -2403,7 +2400,7 @@ func modeledFlowDecisionBranches(path, flowName string, raw flowXML, formulas ma
 						field = flowSetupFieldReference(condition.LeftValueReference)
 					}
 					if field == "" {
-						diagnostics = append(diagnostics, flowUnsupported(path, flowName, fmt.Sprintf("decision %q branch %q condition %q is not a $Record field or modeled flow resource", decision.Name, branch.Name, condition.LeftValueReference)))
+						diagnostics = append(diagnostics, flowDropped(path, flowName, decision.Name, DropPath, fmt.Sprintf("decision %q branch %q condition %q is not a $Record field or modeled flow resource", decision.Name, branch.Name, condition.LeftValueReference)))
 						modeled = false
 						continue
 					}
@@ -2432,17 +2429,25 @@ func modeledFlowDecisionBranches(path, flowName string, raw flowXML, formulas ma
 					if strings.EqualFold(field, "$User.Id") || profileRecordOperand {
 						item.Value = flowDecisionRightValue(condition.RightValue)
 					}
+					if reference := flowEmptyOperand(condition.RightValue); item.Value == "" && reference != "" {
+						unread = append(unread, reference)
+					}
 					flowVariableEmptyOperand(&item, condition, variables)
 					branch.Criteria = append(branch.Criteria, item)
 				}
 				if modeled && flowConditionGroupsNeedFormula([][]int{group}, decisionRule.Conditions, formulas) {
+					if reason := flowRuleUnread(decisionRule, group); reason != "" && !flowIsProcess(raw) {
+						raw.noteOutcomeLeftOut(decision.Name, branch.Name, reason)
+						continue
+					}
 					formula := flowConditionGroupsToFormula([][]int{group}, decisionRule.Conditions, formulas, variables)
 					if formula == "" {
-						diagnostics = append(diagnostics, flowUnsupported(path, flowName, fmt.Sprintf("decision %q branch %q condition logic %q is not supported", decision.Name, branch.Name, decisionRule.ConditionLogic)))
+						diagnostics = append(diagnostics, flowDropped(path, flowName, decision.Name, DropPath, fmt.Sprintf("decision %q branch %q condition logic %q is not supported", decision.Name, branch.Name, decisionRule.ConditionLogic)))
 						continue
 					}
 					branch.Formula = formula
 					branch.Criteria = nil
+					unread = nil
 				}
 				if !modeled {
 					continue
@@ -2450,9 +2455,14 @@ func modeledFlowDecisionBranches(path, flowName string, raw flowXML, formulas ma
 				var branchDiagnostics []diagnostic.Diagnostic
 				branch, branchDiagnostics = flowPopulateBranchFromTarget(branch, target, raw, formulas, variables)
 				for _, diagnostic := range branchDiagnostics {
-					diagnostics = append(diagnostics, flowUnsupported(path, flowName, diagnostic.Message))
+					diagnostics = append(diagnostics, flowNamed(path, flowName, diagnostic))
 				}
 				if flowBranchHasEffects(branch) {
+					branches = append(branches, branch)
+					for _, reference := range unread {
+						raw.note(decision.Name, DropValue, fmt.Sprintf("decision %q branch %q compares with an empty value in place of %q", decision.Name, branch.Name, reference))
+					}
+				} else if othersFollow {
 					branches = append(branches, branch)
 				}
 			}
@@ -2465,7 +2475,7 @@ func modeledFlowDecisionBranches(path, flowName string, raw flowXML, formulas ma
 		var branchDiagnostics []diagnostic.Diagnostic
 		branch, branchDiagnostics = flowPopulateBranchFromTarget(branch, defaultTarget, raw, formulas, variables)
 		for _, diagnostic := range branchDiagnostics {
-			diagnostics = append(diagnostics, flowUnsupported(path, flowName, diagnostic.Message))
+			diagnostics = append(diagnostics, flowNamed(path, flowName, diagnostic))
 		}
 		if flowBranchHasEffects(branch) {
 			branches = append(branches, branch)
@@ -2547,7 +2557,11 @@ func buildFlowFaultBranches(steps []storage.FlowStep, raw flowXML, formulas map[
 		for name := range mainNames {
 			faultVisited[name] = true
 		}
-		faultBranch, _ = flowPopulateBranchFromTargetWithStop(faultBranch, step.FaultTarget, "", raw, formulas, variables, faultVisited)
+		var left []diagnostic.Diagnostic
+		faultBranch, left = flowPopulateBranchFromTargetWithStop(faultBranch, step.FaultTarget, "", raw, formulas, variables, faultVisited)
+		for _, part := range left {
+			raw.note(part.Component, DropEffect(part.Effect), part.Message)
+		}
 		if len(faultBranch.Steps) > 0 {
 			step.FaultBranch = faultBranch.Steps
 		}
@@ -2613,8 +2627,11 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 				}
 				flowAssignment, ok := modeledFlowAssignment(assignment, item, formulas, variables, raw.RecordLookups)
 				if !ok {
-					diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("assignment %q is not modeled in routed decision branch", firstNonBlank(assignment.Name, assignment.Label))})
+					diagnostics = append(diagnostics, flowPart(firstNonBlank(assignment.Name, assignment.Label), DropElement, fmt.Sprintf("assignment %q is not modeled in routed decision branch", firstNonBlank(assignment.Name, assignment.Label))))
 					continue
+				}
+				if flowAssignment.FormulaType = flowValueType(raw, item.Value); strings.EqualFold(flowAssignment.FormulaType, "String") {
+					flowAssignment.FormulaType = "" // A text stays as it is.
 				}
 				if flowAssignment.Formula == "" {
 					flowAssignment.SourceField = flowRecordAssignmentSource(raw, item, variables, flowAssignment.SourceField)
@@ -2659,14 +2676,18 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 					}
 					// An update of the whole record is a step where another update of
 					// the record has a filter: it stores what the flow assigned before.
-					if len(updates) > 0 || len(update.Filters) == 0 && flowFiltersTheRecord(raw) {
+					// Keep a whole-record update at the start. With no step,
+					// the legacy fallback runs even unreachable assignments
+					// (flow_action_answers/org.tsv 1.*_recAfter).
+					startsWithSave := strings.EqualFold(raw.Start.TriggerType, "RecordAfterSave") && strings.EqualFold(raw.Start.Connector.TargetReference, update.Name) && strings.EqualFold(update.InputReference, "$Record") && len(update.Filters) == 0
+					if len(updates) > 0 || startsWithSave || flowSavesDeletedRecord(raw, update) || len(update.Filters) == 0 && flowFiltersTheRecord(raw) {
 						branch.Steps = append(branch.Steps, step)
 					}
 				}
 			} else if recordUpdate, ok := modeledFlowRecordUpdate(update, formulas, variables, flowConstantMap(raw.Constants), raw.RecordLookups, strings.EqualFold(raw.ProcessType, "Workflow")); ok {
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "recordUpdate", FaultTarget: fault, RecordUpdate: recordUpdate})
 			} else {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("record update %q is not modeled in routed decision branch", firstNonBlank(update.Name, update.Label))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(update.Name, update.Label), DropElement, fmt.Sprintf("record update %q is not modeled in routed decision branch", firstNonBlank(update.Name, update.Label))))
 			}
 			next = update.Connector.TargetReference
 			break
@@ -2685,7 +2706,7 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 				branch.RecordLookups = append(branch.RecordLookups, recordLookup)
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "recordLookup", FaultTarget: fault, RecordLookup: recordLookup})
 			} else {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("record lookup node %q is not modeled in routed decision branch", firstNonBlank(lookup.Name, lookup.Label))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(lookup.Name, lookup.Label), DropElement, fmt.Sprintf("record lookup node %q is not modeled in routed decision branch", firstNonBlank(lookup.Name, lookup.Label))))
 			}
 			next = lookup.Connector.TargetReference
 			break
@@ -2701,10 +2722,11 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			modeled = true
 			fault := strings.TrimSpace(create.FaultConnector.TargetReference)
 			if recordCreate, ok := modeledFlowCapturedRecordCreate(raw, create, formulas, variables); ok {
+				raw.noteCreateID(create, recordCreate)
 				branch.RecordCreates = append(branch.RecordCreates, recordCreate)
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "recordCreate", FaultTarget: fault, RecordCreate: recordCreate})
 			} else {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("record create node %q is not modeled in routed decision branch", firstNonBlank(create.Name, create.Label))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(create.Name, create.Label), DropElement, fmt.Sprintf("record create node %q is not modeled in routed decision branch", firstNonBlank(create.Name, create.Label))))
 			}
 			next = create.Connector.TargetReference
 			break
@@ -2723,7 +2745,7 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 				branch.RecordDeletes = append(branch.RecordDeletes, recordDelete)
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "recordDelete", FaultTarget: fault, RecordDelete: recordDelete})
 			} else {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("record delete node %q is not modeled in routed decision branch", firstNonBlank(del.Name, del.Label))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(del.Name, del.Label), DropElement, fmt.Sprintf("record delete node %q is not modeled in routed decision branch", firstNonBlank(del.Name, del.Label))))
 			}
 			next = del.Connector.TargetReference
 			break
@@ -2741,7 +2763,7 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			if flowSubflow, ok := modeledFlowSubflow(subflow, formulas, variables, raw.RecordLookups); ok {
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "subflow", FaultTarget: fault, Subflow: flowSubflow})
 			} else {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("subflow node %q is not modeled in routed decision branch", firstNonBlank(subflow.Name, subflow.Label))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(subflow.Name, subflow.Label), DropElement, fmt.Sprintf("subflow node %q is not modeled in routed decision branch", firstNonBlank(subflow.Name, subflow.Label))))
 			}
 			next = subflow.Connector.TargetReference
 			break
@@ -2763,7 +2785,7 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 				})
 			}
 			if pc.Name == "" || pc.Class == "" {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("apex plugin call node %q is not modeled", firstNonBlank(plugin.Name, plugin.Label))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(plugin.Name, plugin.Label), DropRest, fmt.Sprintf("apex plugin call node %q is not modeled", firstNonBlank(plugin.Name, plugin.Label))))
 				break
 			}
 			branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "action", FaultTarget: fault, Action: storage.FlowAction{Name: pc.Name, ActionType: "apexPlugin", ActionName: pc.Class, Inputs: pc.Inputs}})
@@ -2783,7 +2805,7 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			if ft, ok := modeledFlowTransform(transform, variables, raw.RecordLookups); ok {
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "transform", FaultTarget: fault, Transform: ft})
 			} else {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("transform node %q is not modeled", firstNonBlank(transform.Name, transform.Label))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(transform.Name, transform.Label), DropElement, fmt.Sprintf("transform node %q is not modeled", firstNonBlank(transform.Name, transform.Label))))
 			}
 			next = transform.Connector.TargetReference
 			break
@@ -2798,10 +2820,10 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			}
 			modeled = true
 			fault := strings.TrimSpace(proc.FaultConnector.TargetReference)
-			if cp, ok := modeledFlowCollectionProcessor(proc, variables); ok {
+			if cp, ok := modeledFlowCollectionProcessor(raw, proc, variables); ok {
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "collectionProcessor", FaultTarget: fault, CollectionProcessor: cp})
 			} else {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("collection processor node %q is not modeled", firstNonBlank(proc.Name, proc.Label))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(proc.Name, proc.Label), DropElement, fmt.Sprintf("collection processor node %q is not modeled", firstNonBlank(proc.Name, proc.Label))))
 			}
 			next = proc.Connector.TargetReference
 			break
@@ -2816,11 +2838,12 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			}
 			modeled = true
 			fault := strings.TrimSpace(action.FaultConnector.TargetReference)
-			if flowAction, ok := modeledFlowActionCall(action, formulas, variables, raw.RecordLookups); ok {
+			if flowAction, ok := modeledFlowActionCall(action, formulas, variables, raw.RecordLookups, raw.Constants); ok {
+				raw.noteAction(flowAction)
 				branch.Actions = append(branch.Actions, flowAction)
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "action", FaultTarget: fault, Action: flowAction})
 			} else {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("action node %q is not modeled in routed decision branch", firstNonBlank(action.Name, action.Label, action.ActionName))})
+				diagnostics = append(diagnostics, flowPart(firstNonBlank(action.Name, action.Label, action.ActionName), DropElement, fmt.Sprintf("action node %q is not modeled in routed decision branch", firstNonBlank(action.Name, action.Label, action.ActionName))))
 			}
 			next = action.Connector.TargetReference
 			break
@@ -2838,7 +2861,7 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			collection := strings.TrimSpace(loop.CollectionReference)
 			bodyTarget := strings.TrimSpace(loop.NextValueConnector.TargetReference)
 			if loopName == "" || collection == "" || bodyTarget == "" {
-				diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("loop node %q is not modeled", loop.Name)})
+				diagnostics = append(diagnostics, flowPart(loop.Name, DropRest, fmt.Sprintf("loop node %q is not modeled", loop.Name)))
 				break
 			}
 			body := storage.FlowBranch{Name: loopName}
@@ -2902,14 +2925,14 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			// alarm and an event wait, flow-work-left/org.tsv). Target carries
 			// the interview label template of the paused FlowInterview.
 			modeled = true
-			branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "wait", Target: strings.TrimSpace(raw.InterviewLabel), VisitKey: strings.TrimSpace(wait.Name)})
+			branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "wait", Target: strings.TrimSpace(raw.InterviewLabel), VisitKey: strings.TrimSpace(firstNonBlank(wait.element, wait.Name))})
 			break
 		}
 		if modeled {
 			break
 		}
 		if !modeled {
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("routed decision target %q is not modeled", target)})
+			diagnostics = append(diagnostics, flowPart(target, DropRest, fmt.Sprintf("routed decision target %q is not modeled", target)))
 		}
 		break
 	}
@@ -3075,24 +3098,6 @@ func flowRecordStringConstantOperand(raw flowXML, condition flowConditionXML) (s
 	return "", false
 }
 
-// A before-save date comparison reads the value of the formula resource on
-// the right. Keeping its expression lets the interview evaluate the cutoff
-// on the same calendar as a direct $Flow.CurrentDate assignment.
-func flowDecisionDateOperand(raw flowXML, condition flowConditionXML, formulas map[string]string) string {
-	name := strings.TrimSpace(condition.RightValue.ElementReference)
-	field := flowRecordSourceFieldReference(condition.LeftValueReference)
-	if name == "" || field == "" || strings.Contains(field, ".") || !strings.EqualFold(condition.Operator, "GreaterThan") ||
-		!strings.EqualFold(raw.Start.TriggerType, "RecordBeforeSave") || !strings.EqualFold(raw.Start.RecordTriggerType, "CreateAndUpdate") {
-		return ""
-	}
-	for _, resource := range raw.Formulas {
-		if strings.EqualFold(resource.Name, name) && strings.EqualFold(resource.DataType, "Date") {
-			return formulas[strings.ToLower(name)]
-		}
-	}
-	return ""
-}
-
 func modeledFlowStepDecisionBranches(decision flowDecisionXML, raw flowXML, formulas map[string]string, variables map[string]flowVariableXML, visited map[string]bool) ([]storage.FlowBranch, []diagnostic.Diagnostic) {
 	var branches []storage.FlowBranch
 	var diagnostics []diagnostic.Diagnostic
@@ -3100,22 +3105,35 @@ func modeledFlowStepDecisionBranches(decision flowDecisionXML, raw flowXML, form
 	if raw.decisionFormulas != nil {
 		decisionFormulas = raw.decisionFormulas
 	}
-	for _, rule := range decision.Rules {
+	process := flowIsProcess(raw)
+	for ruleIndex, rule := range decision.Rules {
 		target := strings.TrimSpace(rule.Connector.TargetReference)
 		groups, ok := flowConditionLogicGroups(rule.ConditionLogic, len(rule.Conditions))
+		logic := ""
+		if !process && !ok && storage.FlowLogicValid(rule.ConditionLogic, len(rule.Conditions)) {
+			// NOT, and too many alternatives for one outcome each.
+			logic = strings.TrimSpace(rule.ConditionLogic)
+			groups, ok = [][]int{flowAllConditions(rule)}, true
+		}
 		if !ok {
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("decision %q branch %q condition logic %q is not supported", decision.Name, firstNonBlank(rule.Name, decision.Name), rule.ConditionLogic)})
+			diagnostics = append(diagnostics, flowPart(decision.Name, DropPath, fmt.Sprintf("decision %q branch %q condition logic %q is not supported", decision.Name, firstNonBlank(rule.Name, decision.Name), rule.ConditionLogic)))
 			continue
 		}
 		for groupIndex, group := range groups {
-			branch := storage.FlowBranch{Name: firstNonBlank(rule.Name, decision.Name)}
+			branch := storage.FlowBranch{Name: firstNonBlank(rule.Name, decision.Name), CriteriaLogic: logic}
 			if len(groups) > 1 {
 				branch.Name = fmt.Sprintf("%s#%d", branch.Name, groupIndex+1)
 			}
-			if flowConditionGroupsNeedFormula([][]int{group}, rule.Conditions, decisionFormulas) {
+			if !process && (logic != "" || raw.oldStart || flowConditionGroupsNeedFormula([][]int{group}, rule.Conditions, decisionFormulas)) {
+				if reason := flowRuleUnread(rule, group); reason != "" {
+					raw.noteOutcomeLeftOut(decision.Name, branch.Name, reason)
+					continue
+				}
+			}
+			if (process || flowTestsOneFormula(raw, rule, group)) && flowConditionGroupsNeedFormula([][]int{group}, rule.Conditions, decisionFormulas) {
 				formula := flowConditionGroupsToFormula([][]int{group}, rule.Conditions, decisionFormulas, variables)
 				if formula == "" {
-					diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("decision %q branch %q condition logic %q is not supported", decision.Name, branch.Name, rule.ConditionLogic)})
+					diagnostics = append(diagnostics, flowPart(decision.Name, DropPath, fmt.Sprintf("decision %q branch %q condition logic %q is not supported", decision.Name, branch.Name, rule.ConditionLogic)))
 					continue
 				}
 				// Formula resources are executable values, not object fields. Keep
@@ -3126,21 +3144,11 @@ func modeledFlowStepDecisionBranches(decision flowDecisionXML, raw flowXML, form
 			} else {
 				for _, conditionIndex := range group {
 					condition := rule.Conditions[conditionIndex]
-					left := firstNonBlank(flowVariableRecordField(condition.LeftValueReference, variables), flowRecordSourceFieldReference(condition.LeftValueReference), strings.TrimSpace(condition.LeftValueReference))
-					if left == "" {
-						diagnostics = append(diagnostics, diagnostic.Diagnostic{Message: fmt.Sprintf("decision %q branch %q condition %q is not modeled", decision.Name, branch.Name, condition.LeftValueReference)})
+					item, ok := flowDecisionCondition(raw, condition, decisionFormulas, variables, process)
+					if !ok {
+						diagnostics = append(diagnostics, flowPart(decision.Name, DropPath, fmt.Sprintf("decision %q branch %q condition %q is not modeled", decision.Name, branch.Name, condition.LeftValueReference)))
 						continue
 					}
-					item := storage.WorkflowCriteriaItem{
-						Field:     left,
-						Operation: flowOperator(strings.TrimSpace(condition.Operator)),
-						Value:     flowDecisionRightValue(condition.RightValue),
-						Formula:   flowDecisionDateOperand(raw, condition, decisionFormulas),
-					}
-					if value, ok := flowRecordStringConstantOperand(raw, condition); ok {
-						item.Value = value
-					}
-					flowVariableEmptyOperand(&item, condition, variables)
 					branch.Criteria = append(branch.Criteria, item)
 				}
 			}
@@ -3153,9 +3161,15 @@ func modeledFlowStepDecisionBranches(decision flowDecisionXML, raw flowXML, form
 			var branchDiagnostics []diagnostic.Diagnostic
 			branch, branchDiagnostics = flowPopulateBranchFromTargetWithStop(branch, target, "", raw, formulas, variables, cloneFlowVisited(visited))
 			diagnostics = append(diagnostics, branchDiagnostics...)
-			if flowBranchHasEffects(branch) {
-				branches = append(branches, branch)
+			if process && !flowBranchHasEffects(branch) {
+				if flowOutcomeHasSuccessor(decision, ruleIndex) {
+					raw.note(decision.Name, DropPath, fmt.Sprintf("decision %q branch %q is left out: no modeled step on its path", decision.Name, branch.Name))
+				}
+				continue
 			}
+			// An outcome with nothing that Glade models on its path, and one that
+			// goes back to a loop, still keeps its records from the next outcome.
+			branches = append(branches, branch)
 		}
 	}
 	defaultTarget := strings.TrimSpace(decision.DefaultConnector.TargetReference)
@@ -3223,7 +3237,7 @@ func modeledFlowAssignment(assignment flowAssignmentXML, item flowAssignmentItem
 	if target == "" {
 		return storage.FlowAssignment{}, false
 	}
-	formula := flowExpressionValue(item.Value, formulas)
+	formula := flowNullTextLiteralFormula(item.Value, flowExpressionValue(item.Value, formulas))
 	if variable, declared := variables[strings.ToLower(target)]; formula == "" && declared && !variable.IsCollection && strings.EqualFold(variable.DataType, "String") && item.Value.EmptyStringValue {
 		formula = `""`
 	}
@@ -3276,11 +3290,12 @@ func modeledFlowRecordUpdates(update flowRecordUpdateXML, formulas map[string]st
 		}
 		formula := flowExpressionValue(assignment.Value, formulas)
 		updates = append(updates, flowMarkUnread(storage.WorkflowFieldUpdate{
-			Name:         firstNonBlank(update.Name, update.Label, field),
-			Field:        field,
-			LiteralValue: flowLiteralValue(assignment.Value),
-			Formula:      formula,
-			SourceField:  flowRecordUpdateAssignmentSource(assignment.Value, formula, variables, lookups),
+			Name:             firstNonBlank(update.Name, update.Label, field),
+			Field:            field,
+			LiteralValue:     flowLiteralValue(assignment.Value),
+			Formula:          formula,
+			SourceField:      flowRecordUpdateAssignmentSource(assignment.Value, formula, variables, lookups),
+			FlowUpdateNumber: flowUpdateNumber(assignment.Value, formula),
 		}, assignment.Value))
 	}
 	return updates, true
@@ -3328,14 +3343,11 @@ func modeledFlowRecordUpdate(update flowRecordUpdateXML, formulas map[string]str
 	if name == "" || objectName == "" {
 		return storage.FlowRecordUpdate{}, false
 	}
-	logic := strings.TrimSpace(update.FilterLogic)
-	if logic != "" && !strings.EqualFold(logic, "and") && (!process || !capturedProcessUpdateAlternatives(update)) {
+	logic, ok := flowFilterLogic(update.FilterLogic, len(update.Filters))
+	if !ok || logic != "" && logic != "and" && process && !capturedProcessUpdateAlternatives(update) {
 		return storage.FlowRecordUpdate{}, false
 	}
-	out := storage.FlowRecordUpdate{Name: name, ObjectName: objectName, InputReference: inputReference}
-	if logic != "" && !strings.EqualFold(logic, "and") {
-		out.CriteriaLogic = logic
-	}
+	out := storage.FlowRecordUpdate{Name: name, ObjectName: objectName, InputReference: inputReference, CriteriaLogic: strings.TrimPrefix(logic, "and")}
 	for _, filter := range update.Filters {
 		field := trimObjectPrefix(strings.TrimSpace(filter.Field))
 		if field == "" {
@@ -3351,11 +3363,12 @@ func modeledFlowRecordUpdate(update flowRecordUpdateXML, formulas map[string]str
 		}
 		formula := flowExpressionValue(assignment.Value, formulas)
 		out.InputAssignments = append(out.InputAssignments, flowMarkUnread(storage.WorkflowFieldUpdate{
-			Name:         field,
-			Field:        field,
-			LiteralValue: flowLiteralOrVariableValue(assignment.Value, variables),
-			Formula:      formula,
-			SourceField:  flowRecordUpdateAssignmentSource(assignment.Value, formula, variables, lookups),
+			Name:             field,
+			Field:            field,
+			LiteralValue:     flowLiteralOrVariableValue(assignment.Value, variables),
+			Formula:          formula,
+			SourceField:      flowRecordUpdateAssignmentSource(assignment.Value, formula, variables, lookups),
+			FlowUpdateNumber: flowUpdateNumber(assignment.Value, formula),
 		}, assignment.Value))
 	}
 	return out, true
@@ -3664,12 +3677,20 @@ func flowTriggerTypeDML(triggerType string) bool {
 	}
 }
 
+// flowSavesDeletedRecord reports an Update Records element that saves what earlier
+// elements assigned to $Record, in a flow before a delete.
+// NATIVE delete_flow_order/org.tsv FoSelfTest.selfAsg_* istest 50.0 62.0 67.0 68.0.
+func flowSavesDeletedRecord(raw flowXML, update flowRecordUpdateXML) bool {
+	return strings.EqualFold(strings.TrimSpace(raw.Start.TriggerType), "RecordBeforeDelete") &&
+		strings.EqualFold(strings.TrimSpace(update.InputReference), "$Record")
+}
+
 func flowUpdatesTriggeringRecord(input string) bool {
 	input = strings.ToLower(strings.TrimSpace(input))
 	return input == "" || input == "$record" || input == "record" || input == "$record__prior"
 }
 
-func modeledFlowActionCall(action flowActionCallXML, formulas map[string]string, variables map[string]flowVariableXML, lookups []flowRecordLookupXML) (storage.FlowAction, bool) {
+func modeledFlowActionCall(action flowActionCallXML, formulas map[string]string, variables map[string]flowVariableXML, lookups []flowRecordLookupXML, constants []flowConstantXML) (storage.FlowAction, bool) {
 	actionType := strings.TrimSpace(action.ActionType)
 	if actionType != "" && !strings.EqualFold(actionType, "apex") && !flowBuiltinActionType(actionType) {
 		return storage.FlowAction{}, false
@@ -3709,14 +3730,17 @@ func modeledFlowActionCall(action flowActionCallXML, formulas map[string]string,
 				sourceField = reference
 			}
 		}
-		out.Inputs = append(out.Inputs, flowMarkUnread(storage.WorkflowFieldUpdate{
+		update := storage.WorkflowFieldUpdate{
 			Name:         name,
 			Field:        name,
 			LiteralValue: flowLiteralOrVariableValue(input.Value, variables),
 			Formula:      formula,
 			SourceField:  sourceField,
-		}, input.Value))
-
+		}
+		if strings.EqualFold(actionType, "apex") || actionType == "" {
+			flowApexActionLiteral(&update, input.Value, constants)
+		}
+		out.Inputs = append(out.Inputs, flowMarkUnread(update, input.Value))
 	}
 	for _, output := range action.OutputParameters {
 		name, target := strings.TrimSpace(output.Name), strings.TrimSpace(output.AssignToReference)
@@ -3775,19 +3799,12 @@ func flowOperator(operator string) string {
 func flowUnsupportedNodeDiagnostics(path, flowName string, raw flowXML, formulas map[string]string, variables map[string]flowVariableXML) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	for _, screen := range raw.Screens {
-		diagnostics = append(diagnostics, flowUnsupported(path, flowName, fmt.Sprintf("screen node %q is not supported", screen.Name)))
+		diagnostics = append(diagnostics, flowDropped(path, flowName, screen.Name, DropRest, fmt.Sprintf("screen node %q is not supported", screen.Name)))
 	}
 	for _, wait := range raw.Waits {
-		diagnostics = append(diagnostics, flowUnsupported(path, flowName, fmt.Sprintf("wait node %q is not supported", wait.Name)))
+		diagnostics = append(diagnostics, flowDropped(path, flowName, wait.Name, DropRest, fmt.Sprintf("wait node %q is not supported", wait.Name)))
 	}
 	return diagnostics
-}
-
-func flowUnsupported(path, flowName, message string) diagnostic.Diagnostic {
-	if flowName != "" {
-		message = flowName + ": " + message
-	}
-	return diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: "GLADEAUTO002", Message: message, File: path}
 }
 
 // A constant is a named literal. Native assignment rows (API 62.0 and 67.0,
@@ -3848,39 +3865,31 @@ func flowRecordUpdateConstantValues(update flowRecordUpdateXML, variables map[st
 	return update
 }
 
-// flowLogicNumbered reports a filter logic that the flow gives by numbers.
-func flowLogicNumbered(logic string) bool {
-	logic = strings.TrimSpace(logic)
-	return logic != "" && !strings.EqualFold(logic, "and") && !strings.EqualFold(logic, "or")
-}
-
-// flowLookupFilterLogic retains and/or and accepts the native numbered
-// conjunction shape (1 AND 2 AND 3). Mixed or partial logic stays unmodeled.
-func flowLookupFilterLogic(logic string, filters int) (string, bool) {
+// flowFilterLogic is the logic of the filters of Get, Update and Delete Records: "and",
+// "or" or an expression over their numbers, such as "1 AND (2 OR 3)". An expression that
+// only joins all filters by AND is "and". ok is false for one that is not well formed, and
+// for one with NOT, which has no captured row.
+//
+// NATIVE flow-filter-operators/org.tsv xTxt_get_N, xTxt_update_N and xTxt_delete_N orTwo,
+// custom and orNull istest 50.0 62.0 67.0 68.0.
+func flowFilterLogic(logic string, filters int) (string, bool) {
 	logic = strings.TrimSpace(logic)
 	if logic == "" || strings.EqualFold(logic, "and") || strings.EqualFold(logic, "or") {
 		return strings.ToLower(logic), true
 	}
-	fields := strings.Fields(logic)
-	if len(fields) < 3 || len(fields)%2 == 0 || filters != (len(fields)+1)/2 {
+	upper := strings.ToUpper(logic)
+	if strings.Contains(upper, "NOT") || !storage.FlowLogicValid(logic, filters) {
 		return "", false
 	}
-	connective := strings.ToLower(fields[1])
-	if connective != "and" {
-		return "", false
-	}
-	for i, field := range fields {
-		if i%2 == 1 {
-			if !strings.EqualFold(field, connective) {
-				return "", false
+	if !strings.Contains(upper, "OR") {
+		for i := range filters {
+			if !regexp.MustCompile(`\b` + strconv.Itoa(i+1) + `\b`).MatchString(logic) {
+				return logic, true // A filter that the logic leaves out does not count.
 			}
-			continue
 		}
-		if field != fmt.Sprint(i/2+1) {
-			return "", false
-		}
+		return "and", true
 	}
-	return connective, true
+	return logic, true
 }
 
 // processBuilderXML reads the top-level processMetadataValues of a Process
@@ -4803,7 +4812,7 @@ func leaveUncoveredProcessesUnrun(read func(string) ([]byte, error), idx *Index,
 		if err != nil {
 			return err
 		}
-		unrun, diagnostics, err := compileFlowSource(paths[i], source, skip, "", definitions)
+		unrun, diagnostics, err := compileFlowSource(paths[i], source, skip, "", nil, definitions)
 		if err != nil {
 			return err
 		}

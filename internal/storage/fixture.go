@@ -120,6 +120,7 @@ func FixtureFromOrg(org OrgState) Fixture {
 		}
 		sort.Strings(ids)
 		fixtureObject := FixtureObject{Name: name}
+		_, owned := ResolveFieldName(object.Definition, org.Namespace, "OwnerId")
 		// A full export carries the actual Site inventory. Restoring its
 		// capabilities must not create a fallback absent from that inventory.
 		if name == "Site" && (hasCanonicalFeature(org.Features, "Sites") || hasCanonicalFeature(org.Features, "Communities") || hasCanonicalFeature(org.Features, "NetworksEnabled")) {
@@ -131,6 +132,21 @@ func FixtureFromOrg(org OrgState) Fixture {
 			fixtureRecord := FixtureRecord{
 				ID:     record.ID,
 				Fields: cloneValues(record.Fields),
+			}
+			if owner := record.System.OwnerID; owner != "" && !record.HasExplicitNull("OwnerId") && !IDsEqual(fixtureOwner(record), owner) {
+				// A save sets the owner of the record, not the field.
+				named := false
+				for field := range fixtureRecord.Fields {
+					if strings.EqualFold(field, "OwnerId") {
+						fixtureRecord.Fields[field], named = IDValue(owner), true
+					}
+				}
+				if !named && owned {
+					if fixtureRecord.Fields == nil {
+						fixtureRecord.Fields = make(map[string]Value)
+					}
+					fixtureRecord.Fields["OwnerId"] = IDValue(owner)
+				}
 			}
 			for field, isNull := range record.ExplicitNulls {
 				if isNull {
@@ -397,6 +413,11 @@ func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bo
 			if err := canonicalizeFixtureFieldCase(object.Definition, org.Namespace, &record); err != nil {
 				return err
 			}
+			record, _ = RecordForm(object.Definition, record)
+			if owner := fixtureOwner(record); owner != "" {
+				// Sharing reads the owner of the record, as a save sets it.
+				record.System.OwnerID = owner
+			}
 			org.forgetReplacedJob(objectName, record.ID)
 			// Fields and explicit nulls are already owned by this record.
 			object.PutRecord(record.ID, record)
@@ -425,6 +446,19 @@ func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bo
 	reconcileSeedOrganizationEdition(org, false)
 	RefreshGeneratedCurrencyChoices(org)
 	return nil
+}
+
+// fixtureOwner is the owner that the fields of a record name.
+func fixtureOwner(record Record) ID {
+	value, _ := record.GetField("OwnerId")
+	owner := value.ID
+	if value.Kind == ValueString {
+		owner = ID(value.String)
+	}
+	if ValidateID(owner) != nil {
+		return ""
+	}
+	return owner
 }
 
 // A fixture can spell a field in any case. Multiple spellings can describe
@@ -2281,6 +2315,7 @@ func ClearAllRecords(org *OrgState) {
 }
 
 func resetData(org *OrgState, keep func(string, ObjectState) map[ID]Record) {
+	org.replacements++
 	org.localJobs = nil
 	org.localClaim = nil
 	for name, object := range org.Objects {
@@ -2351,6 +2386,7 @@ func ProjectEmailTemplateID(index int) ID {
 }
 
 func ResetNonPlatformData(org *OrgState) {
+	org.replacements++
 	if !IsPlatformObject("AsyncApexJob") {
 		org.localJobs = nil
 		org.localClaim = nil
@@ -2380,6 +2416,7 @@ func ResetNonPlatformData(org *OrgState) {
 }
 
 func ResetPlatformData(org *OrgState) {
+	org.replacements++
 	if IsPlatformObject("AsyncApexJob") {
 		org.localJobs = nil
 		org.localClaim = nil

@@ -1,0 +1,1 @@
+trigger FeEvtRun on FeEvt__e (after insert) { List<String> l = new List<String>(); for (FeEvt__e x : Trigger.new) l.add(x.Text__c); insert new FeSay__c(Name = 'FeEvt', Text__c = 'batch of ' + Trigger.size + ' ' + String.join(l, ',')); }

@@ -1,0 +1,4 @@
+captured: 2026-12-29, one-day Developer scratch orgs of campaign Dev Hubs, deleted after the run; every row twice with the same answer.
+apis: 50.0 62.0 67.0 68.0, classes and triggers deployed at each, the flows at 62.0. At 67.0 and 68.0 the user had a permission set with the fields.
+org.tsv: WmTest. The letter of a row says what it meets: w a workflow field update, m that and a flow that creates a record, o that and a flow that writes its own record, n neither. The name says the operation, the letters in turn, the number of records and the kind of save. In the trigger runs, b before, a after, i insert, u update, then the size and in brackets the rows with a value of the workflow that a query finds. item_*: a workflow and a flow claim the same unique value, and a trigger saves another record of the list.
+Record Ids are replaced.

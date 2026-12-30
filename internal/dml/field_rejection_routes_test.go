@@ -43,3 +43,8 @@ func TestFieldRejectionInsertUpdateAndNullRoutes(t *testing.T) {
 		}
 	}
 }
+
+// validateFields is the field part of checkStoredValues for a statement, without an org.
+func validateFields(definition storage.ObjectDefinition, namespace string, record storage.Record, existing ...storage.Record) error {
+	return (&Engine{Org: &storage.OrgState{Namespace: namespace}}).validateFieldsForOperation(definition, record, existing, nil)
+}

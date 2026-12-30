@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: Glade.Glade
+PackageVersion: VERSION
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: glade.exe
+    PortableCommandAlias: glade
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://downloads.glade.sh/vVERSION/glade_vVERSION_windows_amd64.zip
+    InstallerSha256: SHA256_AMD64
+  - Architecture: arm64
+    InstallerUrl: https://downloads.glade.sh/vVERSION/glade_vVERSION_windows_arm64.zip
+    InstallerSha256: SHA256_ARM64
+ManifestType: installer
+ManifestVersion: 1.9.0

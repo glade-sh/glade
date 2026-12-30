@@ -1,0 +1,18 @@
+# org A (run1)
+capture: effects
+started: 2026-12-28T19:42:53Z
+finished: 2026-12-28T19:53:48Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0. org.tsv: saved @IsTest methods, the delete between Test.startTest and Test.stopTest. real-org.tsv: the same delete by anonymous Apex on committed records at 62.0 and 68.0, read after the jobs and events were through; its debug lines (APEX_CODE,DEBUG) are in the column log. No mail is sent: that case exists in tests only.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: effects
+started: 2026-12-28T19:44:32Z
+finished: 2026-12-28T19:56:45Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0. org.tsv: saved @IsTest methods, the delete between Test.startTest and Test.stopTest. real-org.tsv: the same delete by anonymous Apex on committed records at 62.0 and 68.0, read after the jobs and events were through; its debug lines (APEX_CODE,DEBUG) are in the column log. No mail is sent: that case exists in tests only.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+The mail case sends to user@example.com here; the captured address was a user of the org.

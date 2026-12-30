@@ -66,6 +66,10 @@ func parseDaemonProject(args []string, w io.Writer) (string, error) {
 }
 
 func writeTestDaemonStatus(ctx context.Context, root string, w io.Writer) error {
+	if err := testServerSupport(); err != nil {
+		_, writeErr := fmt.Fprintf(w, "test daemon: not available\nproject: %s\nreason: %v\n", root, err)
+		return writeErr
+	}
 	socket := testdaemon.ServeSocketPath(root)
 	pidPath := testdaemon.ServePIDPath(root)
 	if err := testdaemon.ValidateDiscoverySocket(socket); err != nil {
@@ -99,6 +103,9 @@ func writeTestDaemonStatus(ctx context.Context, root string, w io.Writer) error 
 }
 
 func stopTestDaemon(ctx context.Context, root string, w io.Writer) error {
+	if err := testServerSupport(); err != nil {
+		return err
+	}
 	socket := testdaemon.ServeSocketPath(root)
 	pidPath := testdaemon.ServePIDPath(root)
 	if err := testdaemon.ValidateDiscoverySocket(socket); err != nil {
@@ -183,15 +190,18 @@ func writeTestWizard(ctx context.Context, root string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	socket := testdaemon.ServeSocketPath(absRoot)
-	if err := testdaemon.ValidateDiscoverySocket(socket); err != nil && !testdaemon.IsServerUnavailable(err) {
-		return err
-	}
-	daemon := "stopped"
-	if resp, err := testdaemon.Ping(ctx, socket); err == nil && resp.OK {
-		daemon = "running"
-		if resp.Warming {
-			daemon = "warming"
+	daemon := "not available on this system"
+	if testServerSupport() == nil {
+		socket := testdaemon.ServeSocketPath(absRoot)
+		if err := testdaemon.ValidateDiscoverySocket(socket); err != nil && !testdaemon.IsServerUnavailable(err) {
+			return err
+		}
+		daemon = "stopped"
+		if resp, err := testdaemon.Ping(ctx, socket); err == nil && resp.OK {
+			daemon = "running"
+			if resp.Warming {
+				daemon = "warming"
+			}
 		}
 	}
 	fmt.Fprintln(w, "Test wizard")
@@ -203,9 +213,19 @@ func writeTestWizard(ctx context.Context, root string, w io.Writer) error {
 	fmt.Fprintln(w, "Suggested commands:")
 	fmt.Fprintf(w, "  glade test changed --project %s --since HEAD\n", absRoot)
 	fmt.Fprintf(w, "  glade test --project %s --last-failed\n", absRoot)
-	fmt.Fprintf(w, "  glade test serve --project %s\n", absRoot)
+	if testServerSupport() == nil {
+		fmt.Fprintf(w, "  glade test serve --project %s\n", absRoot)
+	}
 	fmt.Fprintf(w, "  glade test clear-cache --project %s\n", absRoot)
 	return nil
+}
+
+// warmTestCommand is the command that keeps the test runtime loaded between runs.
+func warmTestCommand(root string) string {
+	if testServerSupport() != nil {
+		return "glade test --daemon --watch --project " + root
+	}
+	return "glade test serve --project " + root
 }
 
 func defaultTestRuntimeCacheOptions() apextest.Options {
@@ -223,7 +243,7 @@ func testOneShotCacheStatus(root string, opts apextest.Options) string {
 	case apextest.DiskRuntimeCacheDisabledEnvironment:
 		return "disabled in this process; the startup cache will not be read or written for this run"
 	case apextest.DiskRuntimeCacheParallelMethodBypass:
-		return "bypassed for parallel methods with more than one worker; the startup cache will not be read or written for this run. Use glade test serve --project " + root + " to keep repeated runs warm"
+		return "bypassed for parallel methods with more than one worker; the startup cache will not be read or written for this run. Use " + warmTestCommand(root) + " to keep repeated runs warm"
 	}
 	return "enabled"
 }

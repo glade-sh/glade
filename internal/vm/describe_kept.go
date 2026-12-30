@@ -30,7 +30,7 @@ import (
 //	the user, the user's profile and locale          describeUser, rows of Profile
 //	permission sets, groups, muting, sessions that
 //	activate a set, what a job or a runAs block
-//	sees of them                                     permissionSourcesKey
+//	sees of them, until an assignment ends            userGrantsKey
 //	a request whose user is held to the grants       describeFrame.restricted
 //	grants on fields                                 rows of FieldPermissions
 //
@@ -77,7 +77,7 @@ const (
 type describeFrame struct {
 	source             describeSource
 	user               describeUser
-	grants             permissionSourcesKey
+	grants             userGrantsKey
 	rows               [len(describeRowObjects)]rowsState
 	defaultRows        rowsState
 	features           unsafe.Pointer
@@ -317,9 +317,9 @@ func describeUserSpelled(user *Value) bool {
 }
 
 // describeGrantsOf names the permission sets of the user as the rows give them.
-func (vm *VM) describeGrantsOf(userID string) (permissionSourcesKey, bool) {
+func (vm *VM) describeGrantsOf(userID string) (userGrantsKey, bool) {
 	if userID == "" {
-		key := permissionSourcesKey{}
+		key := userGrantsKey{}
 		for i, object := range permissionSourceObjects {
 			var ok bool
 			if key.rows[i], ok = vm.rowsOf(object); !ok {
@@ -328,8 +328,10 @@ func (vm *VM) describeGrantsOf(userID string) (permissionSourcesKey, bool) {
 		}
 		return key, true
 	}
-	held := vm.permissionSourcesOf(userID, false)
-	return held.key, held.key.user != ""
+	held := vm.userGrants(userID)
+	key := held.key
+	key.span = held.Span()
+	return key, key.user != ""
 }
 
 // keepsFieldDescribe reports a field whose describe key asks for nothing beyond

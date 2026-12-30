@@ -1,0 +1,1 @@
+public class SkSeen { public static List<String> l = new List<String>(); public static String q(Object o) { return o == null ? 'null' : '"' + String.valueOf(o).replace('\t', '<TAB>').replace('\n', '<LF>').replace('\r', '<CR>').replace(String.fromCharArray(new List<Integer>{ 160 }), '<NBSP>') + '"'; } }

@@ -1,0 +1,142 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+CqTest.P_BoxF_Eq_lit	62.0	istest	true	false	OBS updated: false | not: true	62.0	62.0
+CqTest.P_BoxF_Eq_rec	62.0	istest	true	false	OBS updated: false | not: true	62.0	62.0
+CqTest.P_BoxF_Eq_var	62.0	istest	true	false	OBS updated: false | not: true	62.0	62.0
+CqTest.P_BoxF_Ne_lit	62.0	istest	true	false	OBS updated: true | not: false	62.0	62.0
+CqTest.P_BoxF_Ne_rec	62.0	istest	true	false	OBS updated: true | not: false	62.0	62.0
+CqTest.P_BoxF_Ne_var	62.0	istest	true	false	OBS updated: true | not: false	62.0	62.0
+CqTest.P_BoxT_Eq_lit	62.0	istest	true	false	OBS updated: true | not: false	62.0	62.0
+CqTest.P_BoxT_Eq_rec	62.0	istest	true	false	OBS updated: true | not: false	62.0	62.0
+CqTest.P_BoxT_Eq_var	62.0	istest	true	false	OBS updated: true | not: false	62.0	62.0
+CqTest.P_BoxT_Ne_lit	62.0	istest	true	false	OBS updated: false | not: true	62.0	62.0
+CqTest.P_BoxT_Ne_rec	62.0	istest	true	false	OBS updated: false | not: true	62.0	62.0
+CqTest.P_BoxT_Ne_var	62.0	istest	true	false	OBS updated: false | not: true	62.0	62.0
+CqTest.P_Day_Eq_lit	62.0	istest	true	false	OBS updated: 2026-06-15 | not: 2026-01-15, 2026-09-15, empty	62.0	62.0
+CqTest.P_Day_Eq_rec	62.0	istest	true	false	OBS updated: 2026-06-15 | not: 2026-01-15, 2026-09-15, empty	62.0	62.0
+CqTest.P_Day_Eq_var	62.0	istest	true	false	OBS updated: 2026-06-15 | not: 2026-01-15, 2026-09-15, empty	62.0	62.0
+CqTest.P_Day_Ge_lit	62.0	istest	true	false	OBS updated: 2026-06-15, 2026-09-15 | not: 2026-01-15, empty	62.0	62.0
+CqTest.P_Day_Ge_rec	62.0	istest	true	false	OBS updated: 2026-06-15, 2026-09-15 | not: 2026-01-15, empty	62.0	62.0
+CqTest.P_Day_Ge_var	62.0	istest	true	false	OBS updated: 2026-06-15, 2026-09-15 | not: 2026-01-15, empty	62.0	62.0
+CqTest.P_Day_Gt_lit	62.0	istest	true	false	OBS updated: 2026-09-15 | not: 2026-01-15, 2026-06-15, empty	62.0	62.0
+CqTest.P_Day_Gt_rec	62.0	istest	true	false	OBS updated: 2026-09-15 | not: 2026-01-15, 2026-06-15, empty	62.0	62.0
+CqTest.P_Day_Gt_var	62.0	istest	true	false	OBS updated: 2026-09-15 | not: 2026-01-15, 2026-06-15, empty	62.0	62.0
+CqTest.P_Day_Le_lit	62.0	istest	true	false	OBS updated: 2026-01-15, 2026-06-15, empty | not: 2026-09-15	62.0	62.0
+CqTest.P_Day_Le_rec	62.0	istest	true	false	OBS updated: 2026-01-15, 2026-06-15, empty | not: 2026-09-15	62.0	62.0
+CqTest.P_Day_Le_var	62.0	istest	true	false	OBS updated: 2026-01-15, 2026-06-15, empty | not: 2026-09-15	62.0	62.0
+CqTest.P_Day_Lt_lit	62.0	istest	true	false	OBS updated: 2026-01-15, empty | not: 2026-06-15, 2026-09-15	62.0	62.0
+CqTest.P_Day_Lt_rec	62.0	istest	true	false	OBS updated: 2026-01-15, empty | not: 2026-06-15, 2026-09-15	62.0	62.0
+CqTest.P_Day_Lt_var	62.0	istest	true	false	OBS updated: 2026-01-15, empty | not: 2026-06-15, 2026-09-15	62.0	62.0
+CqTest.P_Day_Ne_lit	62.0	istest	true	false	OBS updated: 2026-01-15, 2026-09-15, empty | not: 2026-06-15	62.0	62.0
+CqTest.P_Day_Ne_rec	62.0	istest	true	false	OBS updated: 2026-01-15, 2026-09-15, empty | not: 2026-06-15	62.0	62.0
+CqTest.P_Day_Ne_var	62.0	istest	true	false	OBS updated: 2026-01-15, 2026-09-15, empty | not: 2026-06-15	62.0	62.0
+CqTest.P_Num_Eq_lit	62.0	istest	true	false	OBS updated: 5 | not: 3, 7, empty	62.0	62.0
+CqTest.P_Num_Eq_rec	62.0	istest	true	false	OBS updated: 5 | not: 3, 7, empty	62.0	62.0
+CqTest.P_Num_Eq_var	62.0	istest	true	false	OBS updated: 5 | not: 3, 7, empty	62.0	62.0
+CqTest.P_Num_Ge_lit	62.0	istest	true	false	OBS updated: 5, 7 | not: 3, empty	62.0	62.0
+CqTest.P_Num_Ge_rec	62.0	istest	true	false	OBS updated: 5, 7 | not: 3, empty	62.0	62.0
+CqTest.P_Num_Ge_var	62.0	istest	true	false	OBS updated: 5, 7 | not: 3, empty	62.0	62.0
+CqTest.P_Num_Gt_lit	62.0	istest	true	false	OBS updated: 7 | not: 3, 5, empty	62.0	62.0
+CqTest.P_Num_Gt_rec	62.0	istest	true	false	OBS updated: 7 | not: 3, 5, empty	62.0	62.0
+CqTest.P_Num_Gt_var	62.0	istest	true	false	OBS updated: 7 | not: 3, 5, empty	62.0	62.0
+CqTest.P_Num_Le_lit	62.0	istest	true	false	OBS updated: 3, 5, empty | not: 7	62.0	62.0
+CqTest.P_Num_Le_rec	62.0	istest	true	false	OBS updated: 3, 5, empty | not: 7	62.0	62.0
+CqTest.P_Num_Le_var	62.0	istest	true	false	OBS updated: 3, 5, empty | not: 7	62.0	62.0
+CqTest.P_Num_Lt_lit	62.0	istest	true	false	OBS updated: 3, empty | not: 5, 7	62.0	62.0
+CqTest.P_Num_Lt_rec	62.0	istest	true	false	OBS updated: 3, empty | not: 5, 7	62.0	62.0
+CqTest.P_Num_Lt_var	62.0	istest	true	false	OBS updated: 3, empty | not: 5, 7	62.0	62.0
+CqTest.P_Num_Ne_lit	62.0	istest	true	false	OBS updated: 3, 7, empty | not: 5	62.0	62.0
+CqTest.P_Num_Ne_rec	62.0	istest	true	false	OBS updated: 3, 7, empty | not: 5	62.0	62.0
+CqTest.P_Num_Ne_var	62.0	istest	true	false	OBS updated: 3, 7, empty | not: 5	62.0	62.0
+CqTest.P_Pick_Eq_lit	62.0	istest	true	false	OBS updated: a | not: b, empty	62.0	62.0
+CqTest.P_Pick_Eq_rec	62.0	istest	true	false	OBS updated: a | not: b, empty	62.0	62.0
+CqTest.P_Pick_Eq_var	62.0	istest	true	false	OBS updated: a | not: b, empty	62.0	62.0
+CqTest.P_Pick_Ne_lit	62.0	istest	true	false	OBS updated: b, empty | not: a	62.0	62.0
+CqTest.P_Pick_Ne_rec	62.0	istest	true	false	OBS updated: b, empty | not: a	62.0	62.0
+CqTest.P_Pick_Ne_var	62.0	istest	true	false	OBS updated: b, empty | not: a	62.0	62.0
+CqTest.P_Txt_Co_lit	62.0	istest	true	false	OBS updated: ab, AB, abc, cab | not: xyz, empty	62.0	62.0
+CqTest.P_Txt_Co_rec	62.0	istest	true	false	OBS updated: ab, AB, abc, cab | not: xyz, empty	62.0	62.0
+CqTest.P_Txt_Co_var	62.0	istest	true	false	OBS updated: ab, AB, abc, cab | not: xyz, empty	62.0	62.0
+CqTest.P_Txt_Eq_lit	62.0	istest	true	false	OBS updated: ab, AB | not: abc, cab, xyz, empty	62.0	62.0
+CqTest.P_Txt_Eq_rec	62.0	istest	true	false	OBS updated: ab, AB | not: abc, cab, xyz, empty	62.0	62.0
+CqTest.P_Txt_Eq_var	62.0	istest	true	false	OBS updated: ab, AB | not: abc, cab, xyz, empty	62.0	62.0
+CqTest.P_Txt_Ew_lit	62.0	istest	true	false	OBS updated: ab, AB, cab | not: abc, xyz, empty	62.0	62.0
+CqTest.P_Txt_Ew_rec	62.0	istest	true	false	OBS updated: ab, AB, cab | not: abc, xyz, empty	62.0	62.0
+CqTest.P_Txt_Ew_var	62.0	istest	true	false	OBS updated: ab, AB, cab | not: abc, xyz, empty	62.0	62.0
+CqTest.P_Txt_Ne_lit	62.0	istest	true	false	OBS updated: abc, cab, xyz, empty | not: ab, AB	62.0	62.0
+CqTest.P_Txt_Ne_rec	62.0	istest	true	false	OBS updated: abc, cab, xyz, empty | not: ab, AB	62.0	62.0
+CqTest.P_Txt_Ne_var	62.0	istest	true	false	OBS updated: abc, cab, xyz, empty | not: ab, AB	62.0	62.0
+CqTest.P_Txt_Sw_lit	62.0	istest	true	false	OBS updated: ab, AB, abc | not: cab, xyz, empty	62.0	62.0
+CqTest.P_Txt_Sw_rec	62.0	istest	true	false	OBS updated: ab, AB, abc | not: cab, xyz, empty	62.0	62.0
+CqTest.P_Txt_Sw_var	62.0	istest	true	false	OBS updated: ab, AB, abc | not: cab, xyz, empty	62.0	62.0
+CqTest.Q_Cur_Eq_lit_delete	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Cur_Eq_lit_get	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Cur_Eq_unset_delete	62.0	istest	true	false	OBS empty	62.0	62.0
+CqTest.Q_Cur_Eq_unset_get	62.0	istest	true	false	OBS empty	62.0	62.0
+CqTest.Q_Cur_Eq_var_delete	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Cur_Eq_var_get	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Cur_Ge_lit_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Ge_lit_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Ge_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Ge_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Ge_var_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Ge_var_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Gt_lit_delete	62.0	istest	true	false	OBS 7	62.0	62.0
+CqTest.Q_Cur_Gt_lit_get	62.0	istest	true	false	OBS 7	62.0	62.0
+CqTest.Q_Cur_Gt_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Gt_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Gt_var_delete	62.0	istest	true	false	OBS 7	62.0	62.0
+CqTest.Q_Cur_Gt_var_get	62.0	istest	true	false	OBS 7	62.0	62.0
+CqTest.Q_Cur_Le_lit_delete	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Cur_Le_lit_get	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Cur_Le_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Le_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Le_var_delete	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Cur_Le_var_get	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Cur_Lt_lit_delete	62.0	istest	true	false	OBS - | save refused CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Q_Cur_Lt_lit” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+CqTest.Q_Cur_Lt_lit_get	62.0	istest	true	false	OBS -	62.0	62.0
+CqTest.Q_Cur_Lt_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Lt_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Lt_var_delete	62.0	istest	true	false	OBS - | save refused CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Q_Cur_Lt_var” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+CqTest.Q_Cur_Lt_var_get	62.0	istest	true	false	OBS -	62.0	62.0
+CqTest.Q_Cur_Ne_lit_delete	62.0	istest	true	false	OBS 7, empty	62.0	62.0
+CqTest.Q_Cur_Ne_lit_get	62.0	istest	true	false	OBS 7, empty	62.0	62.0
+CqTest.Q_Cur_Ne_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Ne_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Cur_Ne_var_delete	62.0	istest	true	false	OBS 7, empty	62.0	62.0
+CqTest.Q_Cur_Ne_var_get	62.0	istest	true	false	OBS 7, empty	62.0	62.0
+CqTest.Q_Pct_Eq_lit_delete	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Pct_Eq_lit_get	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Pct_Eq_unset_delete	62.0	istest	true	false	OBS empty	62.0	62.0
+CqTest.Q_Pct_Eq_unset_get	62.0	istest	true	false	OBS empty	62.0	62.0
+CqTest.Q_Pct_Eq_var_delete	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Pct_Eq_var_get	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Pct_Ge_lit_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Ge_lit_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Ge_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Ge_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Ge_var_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Ge_var_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Gt_lit_delete	62.0	istest	true	false	OBS 7	62.0	62.0
+CqTest.Q_Pct_Gt_lit_get	62.0	istest	true	false	OBS 7	62.0	62.0
+CqTest.Q_Pct_Gt_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Gt_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Gt_var_delete	62.0	istest	true	false	OBS 7	62.0	62.0
+CqTest.Q_Pct_Gt_var_get	62.0	istest	true	false	OBS 7	62.0	62.0
+CqTest.Q_Pct_Le_lit_delete	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Pct_Le_lit_get	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Pct_Le_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Le_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Le_var_delete	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Pct_Le_var_get	62.0	istest	true	false	OBS 5	62.0	62.0
+CqTest.Q_Pct_Lt_lit_delete	62.0	istest	true	false	OBS - | save refused CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Q_Pct_Lt_lit” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+CqTest.Q_Pct_Lt_lit_get	62.0	istest	true	false	OBS -	62.0	62.0
+CqTest.Q_Pct_Lt_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Lt_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Lt_var_delete	62.0	istest	true	false	OBS - | save refused CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Q_Pct_Lt_var” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+CqTest.Q_Pct_Lt_var_get	62.0	istest	true	false	OBS -	62.0	62.0
+CqTest.Q_Pct_Ne_lit_delete	62.0	istest	true	false	OBS 7, empty	62.0	62.0
+CqTest.Q_Pct_Ne_lit_get	62.0	istest	true	false	OBS 7, empty	62.0	62.0
+CqTest.Q_Pct_Ne_unset_delete	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Ne_unset_get	62.0	istest	true	false	OBS 5, 7	62.0	62.0
+CqTest.Q_Pct_Ne_var_delete	62.0	istest	true	false	OBS 7, empty	62.0	62.0
+CqTest.Q_Pct_Ne_var_get	62.0	istest	true	false	OBS 7, empty	62.0	62.0

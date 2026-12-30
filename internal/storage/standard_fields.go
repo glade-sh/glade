@@ -59,12 +59,30 @@ func RefreshStandardObjectFieldOverlay(definition *ObjectDefinition) bool {
 	if !applied {
 		return refreshAssignmentStateFields(definition)
 	}
-	if !standardObjectFieldsNeedWrite(*definition, featureSignature) {
+	if !appliedOverlayNeedsWrite(definition, featureSignature) {
 		return false
 	}
 	*definition = definition.Clone()
 	EnsureStandardObjectFieldsForFeatures(definition, strings.Split(featureSignature, ","))
 	return true
+}
+
+// The answer about a definition that tests share is kept: each save asks again.
+// What standardObjectFieldsNeedWrite reads besides the fields, relationships,
+// name and metadata is part of the question.
+const askOverlayNeedsWrite = 120 // to 123
+
+func appliedOverlayNeedsWrite(definition *ObjectDefinition, featureSignature string) bool {
+	question := uint8(askOverlayNeedsWrite)
+	if definition.EnableSearch {
+		question++
+	}
+	if standardFieldPolicyHasRecordTypes(*definition) {
+		question += 2
+	}
+	return AskDefinition(definition, question, "", definition.SharingModel, func() DefinitionAnswer {
+		return DefinitionAnswer{OK: standardObjectFieldsNeedWrite(*definition, featureSignature)}
+	}).OK
 }
 
 // Deterministic assignment fixtures can contain just the lookups, without a
@@ -2827,7 +2845,7 @@ func (l *standardFieldLookup) resolve(definition *ObjectDefinition, name string)
 	return ResolveFieldName(*definition, "", name)
 }
 
-// Hash the same simple-fold representatives as objectNameFoldKey, without
+// Hash the same simple-fold representatives as FoldKey, without
 // allocating a string for each field. Collisions only cause an extra scan.
 func standardFieldFilterBit(name string) (uint32, uint64) {
 	hash := uint32(2166136261)

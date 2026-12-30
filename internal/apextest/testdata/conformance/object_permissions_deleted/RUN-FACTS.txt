@@ -1,0 +1,8 @@
+capture: permdeleted
+started: 2026-12-29T09:37:50Z
+finished: 2026-12-29T09:40:46Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: classes 62.0 and 67.0 (class_api read back). A permission set P with a row for the private object CwDoc__c, assigned to a standard user U; one record of the administrator. In the test P is made with DML.
+readall_then_read: row 1 Read + View All, deleted, row 2 Read only. read_then_readall: the other way round. deleteOnly: row 1 (Read + View All) deleted, nothing new. noDelete_*: controls with one row. The outcome: what a query sees after the delete, with and without ALL ROWS; then what U sees: count in a "with sharing" query and WITH USER_MODE, UserRecordAccess.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

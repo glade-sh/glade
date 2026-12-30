@@ -261,7 +261,9 @@ func databaseDMLResultIDValue(op string, result dml.Result) Value {
 		}
 		// A denied-field upsert by Id keeps the input Id; one by external id has none
 		// (native partial_dml_multifield upsertId and upsertExternal partial rows).
-		if strings.EqualFold(op, "upsert") && result.StatusCode == "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY" && len(result.Fields) > 0 {
+		// So does one of an object without rights (partial_user_mode upsert_existing).
+		if strings.EqualFold(op, "upsert") && result.StatusCode == "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY" &&
+			(len(result.Fields) > 0 || strings.HasPrefix(result.Error, "Access to entity '")) {
 			return databaseResultIDValue(result.ID)
 		}
 		return Null

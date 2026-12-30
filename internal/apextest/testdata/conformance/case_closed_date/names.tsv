@@ -1,0 +1,21 @@
+method	row of the capture	api of the flow
+Ni5T.t0	5.close_dml.open_dml	62.0
+Ni5T.t1	5.close_dml.open_workflow	62.0
+Ni5T.t2	5.close_dml.open_flowBefore	62.0
+Ni5T.t3	5.close_dml.open_flowAfter	62.0
+Ni5T.t4	5.close_workflow.open_dml	62.0
+Ni5T.t5	5.close_workflow.open_workflow	62.0
+Ni5T.t6	5.close_workflow.open_flowBefore	62.0
+Ni5T.t7	5.close_workflow.open_flowAfter	62.0
+Ni5T.t8	5.close_flowBefore.open_dml	62.0
+Ni5T.t9	5.close_flowBefore.open_workflow	62.0
+Ni5T.t10	5.close_flowBefore.open_flowBefore	62.0
+Ni5T.t11	5.close_flowBefore.open_flowAfter	62.0
+Ni5T.t12	5.close_flowAfter.open_dml	62.0
+Ni5T.t13	5.close_flowAfter.open_workflow	62.0
+Ni5T.t14	5.close_flowAfter.open_flowBefore	62.0
+Ni5T.t15	5.close_flowAfter.open_flowAfter	62.0
+Ni5T.t16	5.insert_flowBefore_then_workflowReopens	62.0
+Ni5T.t17	5.update_flowBefore_then_workflowReopens	62.0
+Ni5T.t18	5.insert_workflowCloses_then_flowAfterReopens	62.0
+Ni5T.t19	5.update_workflowCloses_then_flowAfterReopens	62.0

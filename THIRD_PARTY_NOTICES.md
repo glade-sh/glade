@@ -57,12 +57,12 @@ documented as a public-domain text logo. [Artwork record](https://commons.wikime
 
 ## Review findings
 
-- No copyleft code was identified in the four CLI targets or shipped JS.
+- No copyleft code was identified in the CLI targets or shipped JS.
   MPL-2.0 lightningcss is a playground build tool and MPL-2.0 golang-lru is
   in the Go module graph outside these release targets.
-- go-localereader v0.0.1 has no license file or source license header in
-  the pinned module. No package from that module was found in the four input
-  package graphs. Resolve the license before any release target links it.
+- go-localereader v0.0.1 has no license file or source license header. The
+  Windows binary would link it, so `third_party/localereader`, which is
+  Glade's own code, replaces it.
 - SLDS 1 CSS declares BSD-3-Clause. The license for Salesforce's upstream Sass
   sources accompanies the bundled styles. Icons and images carry separate
   CC-BY-ND-4.0 attribution and redistribution terms. All copied icon and image
@@ -155,51 +155,51 @@ Run scripts/release-licenses.py to check it.
 
 | Module | Version | Replacement | License | Release scope |
 | --- | --- | --- | --- | --- |
-| github.com/andybalholm/brotli | v1.2.7 | - | MIT | Linux and macOS |
-| github.com/aymanbagabas/go-osc52/v2 | v2.0.1 | - | MIT | Linux and macOS |
-| github.com/charmbracelet/bubbletea | v1.3.11 | - | MIT | Linux and macOS |
-| github.com/charmbracelet/colorprofile | v0.4.1 | - | MIT | Linux and macOS |
-| github.com/charmbracelet/lipgloss | v1.1.1 | - | MIT | Linux and macOS |
-| github.com/charmbracelet/x/ansi | v0.11.6 | - | MIT | Linux and macOS |
-| github.com/charmbracelet/x/cellbuf | v0.0.15 | - | MIT | Linux and macOS |
-| github.com/charmbracelet/x/term | v0.2.2 | - | MIT | Linux and macOS |
-| github.com/clipperhouse/displaywidth | v0.9.0 | - | MIT | Linux and macOS |
-| github.com/clipperhouse/stringish | v0.1.1 | - | MIT | Linux and macOS |
-| github.com/clipperhouse/uax29/v2 | v2.5.0 | - | MIT | Linux and macOS |
-| github.com/dlclark/metaphone3 | v0.0.0-20190903202417-5fe87fcdd547 | - | BSD-3-Clause | Linux and macOS |
-| github.com/dlclark/regexp2 | v1.12.0 | - | MIT | Linux and macOS |
-| github.com/dustin/go-humanize | v1.1.0 | - | MIT | Linux and macOS |
-| github.com/erikgeiser/coninput | v0.0.0-20211004153227-1c3628e74d0f | - | MIT | Outside release matrix |
-| github.com/fsnotify/fsnotify | v1.10.1 | - | BSD-3-Clause | Linux and macOS |
-| github.com/glade-sh/apex-parser | v0.1.0 | ./third_party/glade-apex-parser | MIT | Linux and macOS |
-| github.com/golang/freetype | v0.0.0-20170609003504-e2365dfdc4a0 | - | BSD-3-Clause OR FTL | Linux and macOS |
-| github.com/google/uuid | v1.6.0 | - | BSD-3-Clause | Linux and macOS |
-| github.com/lucasb-eyer/go-colorful | v1.3.0 | - | MIT | Linux and macOS |
-| github.com/mattn/go-isatty | v0.0.24 | - | MIT | Linux and macOS |
-| github.com/mattn/go-localereader | v0.0.1 | - | UNKNOWN | Outside release matrix |
-| github.com/mattn/go-pointer | v0.0.1 | - | MIT | Linux and macOS |
-| github.com/mattn/go-runewidth | v0.0.19 | - | MIT | Linux and macOS |
-| github.com/muesli/ansi | v0.0.0-20230316100256-276c6243b2f6 | - | MIT | Linux and macOS |
-| github.com/muesli/cancelreader | v0.2.2 | - | MIT | Linux and macOS |
-| github.com/muesli/termenv | v0.16.0 | - | MIT | Linux and macOS |
-| github.com/ncruces/go-strftime | v1.1.0 | - | MIT | macOS |
-| github.com/pgaskin/go-libz | v0.1.0 | - | MIT AND Zlib | Linux and macOS |
-| github.com/remyoudompheng/bigfft | v0.0.0-20230129092748-24d4a6f8daec | - | BSD-3-Clause | Linux and macOS |
-| github.com/rivo/uniseg | v0.4.7 | - | MIT | Linux and macOS |
-| github.com/tdewolff/font | v0.0.0-20261010204837-88a7f6b56918 | - | MIT | Linux and macOS |
-| github.com/tdewolff/parse/v2 | v2.8.16 | - | MIT | Linux and macOS |
-| github.com/tree-sitter/go-tree-sitter | v0.25.0 | github.com/tree-sitter/go-tree-sitter@v0.24.1-0.20251112173626-72007cfc03d1 | MIT | Linux and macOS |
-| github.com/xo/terminfo | v0.0.0-20220910002029-abceb7e1c41e | - | MIT | Linux and macOS |
-| golang.org/x/image | v0.45.0 | - | BSD-3-Clause | Linux and macOS |
-| golang.org/x/net | v0.65.0 | - | BSD-3-Clause | Linux and macOS |
-| golang.org/x/sys | v0.51.0 | - | BSD-3-Clause | Linux and macOS |
-| golang.org/x/text | v0.45.0 | - | BSD-3-Clause | Linux and macOS |
-| gopkg.in/yaml.v3 | v3.0.1 | - | MIT AND Apache-2.0 | Linux and macOS |
-| modernc.org/libc | v1.80.1 | - | BSD-3-Clause | Linux and macOS |
-| modernc.org/mathutil | v1.7.1 | - | BSD-3-Clause | Linux and macOS |
-| modernc.org/memory | v1.12.1 | - | BSD-3-Clause | Linux and macOS |
-| modernc.org/sqlite | v1.64.0 | - | BSD-3-Clause | Linux and macOS |
-| modernc.org/z | v1.7.4 | - | Zlib AND BSD-3-Clause | Linux and macOS |
+| github.com/andybalholm/brotli | v1.2.7 | - | MIT | Linux, macOS and Windows |
+| github.com/aymanbagabas/go-osc52/v2 | v2.0.1 | - | MIT | Linux, macOS and Windows |
+| github.com/charmbracelet/bubbletea | v1.3.11 | - | MIT | Linux, macOS and Windows |
+| github.com/charmbracelet/colorprofile | v0.4.1 | - | MIT | Linux, macOS and Windows |
+| github.com/charmbracelet/lipgloss | v1.1.1 | - | MIT | Linux, macOS and Windows |
+| github.com/charmbracelet/x/ansi | v0.11.6 | - | MIT | Linux, macOS and Windows |
+| github.com/charmbracelet/x/cellbuf | v0.0.15 | - | MIT | Linux, macOS and Windows |
+| github.com/charmbracelet/x/term | v0.2.2 | - | MIT | Linux, macOS and Windows |
+| github.com/clipperhouse/displaywidth | v0.9.0 | - | MIT | Linux, macOS and Windows |
+| github.com/clipperhouse/stringish | v0.1.1 | - | MIT | Linux, macOS and Windows |
+| github.com/clipperhouse/uax29/v2 | v2.5.0 | - | MIT | Linux, macOS and Windows |
+| github.com/dlclark/metaphone3 | v0.0.0-20190903202417-5fe87fcdd547 | - | BSD-3-Clause | Linux, macOS and Windows |
+| github.com/dlclark/regexp2 | v1.12.0 | - | MIT | Linux, macOS and Windows |
+| github.com/dustin/go-humanize | v1.1.0 | - | MIT | Linux, macOS and Windows |
+| github.com/erikgeiser/coninput | v0.0.0-20211004153227-1c3628e74d0f | - | MIT | Windows |
+| github.com/fsnotify/fsnotify | v1.10.1 | - | BSD-3-Clause | Linux, macOS and Windows |
+| github.com/glade-sh/apex-parser | v0.1.0 | ./third_party/glade-apex-parser | MIT | Linux, macOS and Windows |
+| github.com/golang/freetype | v0.0.0-20170609003504-e2365dfdc4a0 | - | BSD-3-Clause OR FTL | Linux, macOS and Windows |
+| github.com/google/uuid | v1.6.0 | - | BSD-3-Clause | Linux, macOS and Windows |
+| github.com/lucasb-eyer/go-colorful | v1.3.0 | - | MIT | Linux, macOS and Windows |
+| github.com/mattn/go-isatty | v0.0.24 | - | MIT | Linux, macOS and Windows |
+| github.com/mattn/go-localereader | v0.0.1 | ./third_party/localereader | Apache-2.0 | Windows |
+| github.com/mattn/go-pointer | v0.0.1 | - | MIT | Linux, macOS and Windows |
+| github.com/mattn/go-runewidth | v0.0.19 | - | MIT | Linux, macOS and Windows |
+| github.com/muesli/ansi | v0.0.0-20230316100256-276c6243b2f6 | - | MIT | Linux, macOS and Windows |
+| github.com/muesli/cancelreader | v0.2.2 | - | MIT | Linux, macOS and Windows |
+| github.com/muesli/termenv | v0.16.0 | - | MIT | Linux, macOS and Windows |
+| github.com/ncruces/go-strftime | v1.1.0 | - | MIT | macOS and Windows |
+| github.com/pgaskin/go-libz | v0.1.0 | - | MIT AND Zlib | Linux, macOS and Windows |
+| github.com/remyoudompheng/bigfft | v0.0.0-20230129092748-24d4a6f8daec | - | BSD-3-Clause | Linux, macOS and Windows |
+| github.com/rivo/uniseg | v0.4.7 | - | MIT | Linux, macOS and Windows |
+| github.com/tdewolff/font | v0.0.0-20261010204837-88a7f6b56918 | - | MIT | Linux, macOS and Windows |
+| github.com/tdewolff/parse/v2 | v2.8.16 | - | MIT | Linux, macOS and Windows |
+| github.com/tree-sitter/go-tree-sitter | v0.25.0 | github.com/tree-sitter/go-tree-sitter@v0.24.1-0.20251112173626-72007cfc03d1 | MIT | Linux, macOS and Windows |
+| github.com/xo/terminfo | v0.0.0-20220910002029-abceb7e1c41e | - | MIT | Linux, macOS and Windows |
+| golang.org/x/image | v0.45.0 | - | BSD-3-Clause | Linux, macOS and Windows |
+| golang.org/x/net | v0.65.0 | - | BSD-3-Clause | Linux, macOS and Windows |
+| golang.org/x/sys | v0.51.0 | - | BSD-3-Clause | Linux, macOS and Windows |
+| golang.org/x/text | v0.45.0 | - | BSD-3-Clause | Linux, macOS and Windows |
+| gopkg.in/yaml.v3 | v3.0.1 | - | MIT AND Apache-2.0 | Linux, macOS and Windows |
+| modernc.org/libc | v1.80.1 | - | BSD-3-Clause | Linux, macOS and Windows |
+| modernc.org/mathutil | v1.7.1 | - | BSD-3-Clause | Linux, macOS and Windows |
+| modernc.org/memory | v1.12.1 | - | BSD-3-Clause | Linux, macOS and Windows |
+| modernc.org/sqlite | v1.64.0 | - | BSD-3-Clause | Linux, macOS and Windows |
+| modernc.org/z | v1.7.4 | - | Zlib AND BSD-3-Clause | Linux, macOS and Windows |
 
 
 ## LWC toolchain packages

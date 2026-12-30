@@ -1,0 +1,68 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+SoTest.t_del_create_n1	62.0	istest	true	Fail	OBS ok | log Sbi1 Sai1 Sbd1 Sad1 | dml 2 rows 2 queries 0 query rows 0 | sources left 0, in the bin 1 | p0=old	62.0	62.0
+SoTest.t_del_create_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbi3 Sai3 Sbd3 Sad3 | dml 2 rows 6 queries 0 query rows 0 | sources left 0, in the bin 3 | p0=old p1=new p2=old	62.0	62.0
+SoTest.t_del_update_n1	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 Sbd1 Sad1 | dml 2 rows 2 queries 0 query rows 0 | sources left 0, in the bin 1 | p0=old k0a=old k0b=new	62.0	62.0
+SoTest.t_del_update_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbu3 Sau3 Sbd3 Sad3 | dml 2 rows 6 queries 0 query rows 0 | sources left 0, in the bin 3 | p0=old p1=new p2=old k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_kidsF_delete_n1	62.0	istest	true	Fail	OBS ok | log Kbu1 Kau1 Sbd1 Sad1 | dml 2 rows 2 queries 1 query rows 1 | sources left 0, in the bin 1 | p0=old k0a=hit k0b=new	62.0	62.0
+SoTest.t_rel_kidsF_delete_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Kbu3 Kau3 Sbd3 Sad3 | dml 2 rows 6 queries 1 query rows 3 | sources left 0, in the bin 3 | p0=old p1=new p2=old k0a=hit k0b=new k1a=hit k1b=new k2a=hit k2b=new	62.0	62.0
+SoTest.t_rel_kidsF_delete_none	62.0	istest	true	Fail	OBS ok | log Sbd1 Sad1 | dml 1 rows 1 queries 1 query rows 0 | sources left 0, in the bin 1 | p0=old	62.0	62.0
+SoTest.t_rel_kidsF_update_n1	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 Kbu1 Kau1 | dml 2 rows 2 queries 1 query rows 1 | sources left 1, in the bin 0 | p0=old k0a=hit k0b=new	62.0	62.0
+SoTest.t_rel_kidsF_update_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbu3 Sau3 Kbu3 Kau3 | dml 2 rows 6 queries 1 query rows 3 | sources left 3, in the bin 0 | p0=old p1=new p2=old k0a=hit k0b=new k1a=hit k1b=new k2a=hit k2b=new	62.0	62.0
+SoTest.t_rel_kidsF_update_none	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 | dml 1 rows 1 queries 1 query rows 0 | sources left 1, in the bin 0 | p0=old	62.0	62.0
+SoTest.t_rel_kids_create_n1	62.0	istest	true	Fail	OBS ok | log Sbi1 Sai1 | dml 1 rows 1 queries 1 query rows 0 | sources left 1, in the bin 0 | p0=old	62.0	62.0
+SoTest.t_rel_kids_create_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbi3 Sai3 | dml 1 rows 3 queries 1 query rows 0 | sources left 3, in the bin 0 | p0=old p1=new p2=old	62.0	62.0
+SoTest.t_rel_kids_create_none	62.0	istest	true	Fail	OBS ok | log Sbi1 Sai1 | dml 1 rows 1 queries 1 query rows 0 | sources left 1, in the bin 0 | p0=old	62.0	62.0
+SoTest.t_rel_kids_delete_n1	62.0	istest	true	Fail	OBS ok | log Kbu2 Kau2 Sbd1 Sad1 | dml 2 rows 3 queries 1 query rows 2 | sources left 0, in the bin 1 | p0=old k0a=hit k0b=hit	62.0	62.0
+SoTest.t_rel_kids_delete_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Kbu6 Kau6 Sbd3 Sad3 | dml 2 rows 9 queries 1 query rows 6 | sources left 0, in the bin 3 | p0=old p1=new p2=old k0a=hit k0b=hit k1a=hit k1b=hit k2a=hit k2b=hit	62.0	62.0
+SoTest.t_rel_kids_delete_none	62.0	istest	true	Fail	OBS ok | log Sbd1 Sad1 | dml 1 rows 1 queries 1 query rows 0 | sources left 0, in the bin 1 | p0=old	62.0	62.0
+SoTest.t_rel_kids_update_n1	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 Kbu2 Kau2 | dml 2 rows 3 queries 1 query rows 2 | sources left 1, in the bin 0 | p0=old k0a=hit k0b=hit	62.0	62.0
+SoTest.t_rel_kids_update_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbu3 Sau3 Kbu6 Kau6 | dml 2 rows 9 queries 1 query rows 6 | sources left 3, in the bin 0 | p0=old p1=new p2=old k0a=hit k0b=hit k1a=hit k1b=hit k2a=hit k2b=hit	62.0	62.0
+SoTest.t_rel_kids_update_none	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 | dml 1 rows 1 queries 1 query rows 0 | sources left 1, in the bin 0 | p0=old	62.0	62.0
+SoTest.t_rel_parF_delete_n1	62.0	istest	true	Fail	OBS ok | log Pbu1 Pau1 Sbd1 Sad1 | dml 2 rows 2 queries 1 query rows 1 | sources left 0, in the bin 1 | p0=hit k0a=old k0b=new	62.0	62.0
+SoTest.t_rel_parF_delete_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Pbu2 Pau2 Sbd3 Sad3 | dml 2 rows 5 queries 1 query rows 2 | sources left 0, in the bin 3 | p0=hit p1=new p2=hit k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_parF_delete_n3_sameParent	62.0	istest	true	Fail	OBS ok / ok / ok | log Pbu1 Pau1 Sbd3 Sad3 | dml 2 rows 4 queries 1 query rows 1 | sources left 0, in the bin 3 | p0=hit p1=new p2=old k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_parF_delete_none	62.0	istest	true	Fail	OBS ok | log Sbd1 Sad1 | dml 1 rows 1 queries 0 query rows 0 | sources left 0, in the bin 1 | p0=old	62.0	62.0
+SoTest.t_rel_parF_update_n1	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 Pbu1 Pau1 | dml 2 rows 2 queries 1 query rows 1 | sources left 1, in the bin 0 | p0=hit k0a=old k0b=new	62.0	62.0
+SoTest.t_rel_parF_update_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbu3 Sau3 Pbu2 Pau2 | dml 2 rows 5 queries 1 query rows 2 | sources left 3, in the bin 0 | p0=hit p1=new p2=hit k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_parF_update_n3_sameParent	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbu3 Sau3 Pbu1 Pau1 | dml 2 rows 4 queries 1 query rows 1 | sources left 3, in the bin 0 | p0=hit p1=new p2=old k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_parF_update_none	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 | dml 1 rows 1 queries 0 query rows 0 | sources left 1, in the bin 0 | p0=old	62.0	62.0
+SoTest.t_rel_par_create_n1	62.0	istest	true	Fail	OBS ok | log Sbi1 Sai1 Pbu1 Pau1 | dml 2 rows 2 queries 1 query rows 1 | sources left 1, in the bin 0 | p0=hit	62.0	62.0
+SoTest.t_rel_par_create_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbi3 Sai3 Pbu3 Pau3 | dml 2 rows 6 queries 1 query rows 3 | sources left 3, in the bin 0 | p0=hit p1=hit p2=hit	62.0	62.0
+SoTest.t_rel_par_create_n3_sameParent	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbi3 Sai3 Pbu1 Pau1 | dml 2 rows 4 queries 1 query rows 1 | sources left 3, in the bin 0 | p0=hit p1=new p2=old	62.0	62.0
+SoTest.t_rel_par_create_none	62.0	istest	true	Fail	OBS ok | log Sbi1 Sai1 | dml 1 rows 1 queries 0 query rows 0 | sources left 1, in the bin 0 | p0=old	62.0	62.0
+SoTest.t_rel_par_delete_n1	62.0	istest	true	Fail	OBS ok | log Pbu1 Pau1 Sbd1 Sad1 | dml 2 rows 2 queries 1 query rows 1 | sources left 0, in the bin 1 | p0=hit k0a=old k0b=new	62.0	62.0
+SoTest.t_rel_par_delete_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Pbu3 Pau3 Sbd3 Sad3 | dml 2 rows 6 queries 1 query rows 3 | sources left 0, in the bin 3 | p0=hit p1=hit p2=hit k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_par_delete_n3_sameParent	62.0	istest	true	Fail	OBS ok / ok / ok | log Pbu1 Pau1 Sbd3 Sad3 | dml 2 rows 4 queries 1 query rows 1 | sources left 0, in the bin 3 | p0=hit p1=new p2=old k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_par_delete_none	62.0	istest	true	Fail	OBS ok | log Sbd1 Sad1 | dml 1 rows 1 queries 0 query rows 0 | sources left 0, in the bin 1 | p0=old	62.0	62.0
+SoTest.t_rel_par_update_n1	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 Pbu1 Pau1 | dml 2 rows 2 queries 1 query rows 1 | sources left 1, in the bin 0 | p0=hit k0a=old k0b=new	62.0	62.0
+SoTest.t_rel_par_update_n3	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbu3 Sau3 Pbu3 Pau3 | dml 2 rows 6 queries 1 query rows 3 | sources left 3, in the bin 0 | p0=hit p1=hit p2=hit k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_par_update_n3_sameParent	62.0	istest	true	Fail	OBS ok / ok / ok | log Sbu3 Sau3 Pbu1 Pau1 | dml 2 rows 4 queries 1 query rows 1 | sources left 3, in the bin 0 | p0=hit p1=new p2=old k0a=old k0b=new k1a=old k1b=new k2a=old k2b=new	62.0	62.0
+SoTest.t_rel_par_update_none	62.0	istest	true	Fail	OBS ok | log Sbu1 Sau1 | dml 1 rows 1 queries 0 query rows 0 | sources left 1, in the bin 0 | p0=old	62.0	62.0
+SoTest.t_sort_Box_AF	62.0	istest	true	Fail	OBS i2-i4-i5-i1-i3-	62.0	62.0
+SoTest.t_sort_Box_AL	62.0	istest	true	Fail	OBS i2-i4-i5-i1-i3-	62.0	62.0
+SoTest.t_sort_Box_DF	62.0	istest	true	Fail	OBS i1-i3-i2-i4-i5-	62.0	62.0
+SoTest.t_sort_Box_DL	62.0	istest	true	Fail	OBS i1-i3-i2-i4-i5-	62.0	62.0
+SoTest.t_sort_Day_AF	62.0	istest	true	Fail	OBS i4-i2-i1-i5-i3-	62.0	62.0
+SoTest.t_sort_Day_AL	62.0	istest	true	Fail	OBS i2-i1-i5-i3-i4-	62.0	62.0
+SoTest.t_sort_Day_DF	62.0	istest	true	Fail	OBS i4-i3-i1-i5-i2-	62.0	62.0
+SoTest.t_sort_Day_DL	62.0	istest	true	Fail	OBS i3-i1-i5-i2-i4-	62.0	62.0
+SoTest.t_sort_Num_AF	62.0	istest	true	Fail	OBS i4-i3-i2-i5-i1-	62.0	62.0
+SoTest.t_sort_Num_AL	62.0	istest	true	Fail	OBS i3-i2-i5-i1-i4-	62.0	62.0
+SoTest.t_sort_Num_DF	62.0	istest	true	Fail	OBS i4-i1-i2-i5-i3-	62.0	62.0
+SoTest.t_sort_Num_DL	62.0	istest	true	Fail	OBS i1-i2-i5-i3-i4-	62.0	62.0
+SoTest.t_sort_Pick_AF	62.0	istest	true	Fail	OBS i4-i2-i5-i3-i1-	62.0	62.0
+SoTest.t_sort_Pick_AL	62.0	istest	true	Fail	OBS i2-i5-i3-i1-i4-	62.0	62.0
+SoTest.t_sort_Pick_DF	62.0	istest	true	Fail	OBS i4-i1-i3-i2-i5-	62.0	62.0
+SoTest.t_sort_Pick_DL	62.0	istest	true	Fail	OBS i1-i3-i2-i5-i4-	62.0	62.0
+SoTest.t_sort_Txt_AF	62.0	istest	true	Fail	OBS i4-i2-i5-i1-i3-	62.0	62.0
+SoTest.t_sort_Txt_AL	62.0	istest	true	Fail	OBS i2-i5-i1-i3-i4-	62.0	62.0
+SoTest.t_sort_Txt_DF	62.0	istest	true	Fail	OBS i4-i3-i1-i5-i2-	62.0	62.0
+SoTest.t_sort_Txt_DL	62.0	istest	true	Fail	OBS i3-i1-i5-i2-i4-	62.0	62.0
+SoTest.t_sort_copy_sorted	62.0	istest	true	Fail	OBS i2-i5-	62.0	62.0
+SoTest.t_sort_copy_source	62.0	istest	true	Fail	OBS i1-i2-i3-i4-i5-	62.0	62.0
+SoTest.t_sort_emptyCollection	62.0	istest	true	Fail	OBS null	62.0	62.0
+SoTest.t_sort_limit10	62.0	istest	true	Fail	OBS i2-i5-i1-i3-i4-	62.0	62.0
+SoTest.t_sort_limit2	62.0	istest	true	Fail	OBS i2-i5-	62.0	62.0
+SoTest.t_sort_none	62.0	istest	true	Fail	OBS i1-i2-i3-i4-i5-	62.0	62.0
+SoTest.t_sort_two_NumA_TxtD	62.0	istest	true	Fail	OBS i3-i5-i2-i1-i4-	62.0	62.0
+SoTest.t_sort_two_PickA_NumA	62.0	istest	true	Fail	OBS i2-i5-i3-i1-i4-	62.0	62.0

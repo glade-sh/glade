@@ -59,68 +59,25 @@ func fieldKeyMissingUpsertResult(results []dml.Result) bool {
 	return false
 }
 
-// refuseDuplicateUpsertKeys refuses every row whose Text external key another
-// row of the same 200 has too.
-//
-// NATIVE upsert_order/org.tsv keyTwinNew, keyTwinStored and keyFarTwin rows, @IsTest at 50.0, 62.0, 67.0 and 68.0
+// refuseDuplicateUpsertKeys refuses the rows whose external key another row of the same
+// 200 has too. Rows that failed before do not count.
 func (vm *VM) refuseDuplicateUpsertKeys(records []storage.Record, fieldName string, results []dml.Result) {
 	if fieldName == "" || strings.EqualFold(fieldName, "Id") {
 		return
 	}
-	first := make(map[string]int, len(records))
-	for i, record := range records {
-		if dmlRowFailed(results, i) {
-			continue
+	for i, failure := range dml.RepeatedKeys(len(records), func(i int) (string, dml.UpsertKey, bool) {
+		if dmlRowFailed(results, i) || records[i].ID != "" {
+			return "", dml.UpsertKey{}, false
 		}
-		field, text, ok := vm.upsertTextKey(record, fieldName)
+		object, definition, ok := vm.describeObjectDefinition(records[i].Object)
 		if !ok {
-			continue
+			return "", dml.UpsertKey{}, false
 		}
-		j, seen := first[text]
-		if !seen {
-			first[text] = i
-			continue
-		}
-		results[i] = dmlFailure("", "Duplicate external id specified: "+text, "DUPLICATE_VALUE", []string{field})
-		results[j] = results[i]
+		field, value, ok := upsertMatchField(definition, vm.Org.Namespace, records[i], fieldName)
+		return object, dml.NewUpsertKey(field, definition.Fields[field], value), ok
+	}) {
+		results[i] = failure
 	}
-}
-
-// upsertTextKey returns the Text external key that a row without an Id is
-// matched by.
-func (vm *VM) upsertTextKey(record storage.Record, fieldName string) (field, text string, ok bool) {
-	if record.ID != "" {
-		return "", "", false
-	}
-	_, definition, ok := vm.describeObjectDefinition(record.Object)
-	if !ok {
-		return "", "", false
-	}
-	field, ok = storage.ResolveFieldName(definition, vm.Org.Namespace, fieldName)
-	if !ok {
-		return "", "", false
-	}
-	metadata := definition.Fields[field]
-	if !metadata.ExternalID || metadata.Type != storage.FieldString || !strings.EqualFold(metadata.DisplayType, "STRING") || metadata.Formula != "" || metadata.AutoNumber {
-		return "", "", false
-	}
-	key, present := record.GetField(field)
-	if !present || key.Kind != storage.ValueString || key.String == "" || !fieldKeyASCII(key.String) {
-		return "", "", false
-	}
-	if !metadata.CaseSensitive {
-		return field, strings.ToLower(key.String), true
-	}
-	return field, key.String, true
-}
-
-func fieldKeyASCII(value string) bool {
-	for _, character := range value {
-		if character > 127 {
-			return false
-		}
-	}
-	return true
 }
 
 // FieldKey 130/131 capture the three-argument partial overload, one typed

@@ -48,7 +48,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		setLWCShellResourceMIMEPolicy(w, r)
 		setDevNoStore(w)
-		_, _ = w.Write([]byte(renderLWCShellDocument(s.Source.Project, *cfg, lwcshell.ShellPage{}, activeRoute, s.readView(r).lwcShellSampleRecordID("Account"), s.lwcShellMetadata())))
+		_, _ = w.Write([]byte(s.withReloadNotice(renderLWCShellDocument(s.Source.Project, *cfg, lwcshell.ShellPage{}, activeRoute, s.readView(r).lwcShellSampleRecordID("Account"), s.lwcShellMetadata()))))
 		return
 	}
 	if len(parts) < 2 || parts[0] != "preview" {
@@ -100,7 +100,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	setLWCShellResourceMIMEPolicy(w, r)
 	setDevNoStore(w)
-	_, _ = w.Write([]byte(renderLWCShellDocument(s.Source.Project, *cfg, shell, r.URL.RequestURI(), s.readView(r).lwcShellSampleRecordID("Account"), s.lwcShellMetadata())))
+	_, _ = w.Write([]byte(s.withReloadNotice(renderLWCShellDocument(s.Source.Project, *cfg, shell, r.URL.RequestURI(), s.readView(r).lwcShellSampleRecordID("Account"), s.lwcShellMetadata()))))
 }
 
 // writeLWCCompileError answers a preview whose modules did not compile. A

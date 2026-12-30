@@ -1,0 +1,33 @@
+id	api	route	outcome
+SeThreeTest.assign_Case	50.0	istest	OBS alphaword: SeQEquals ; AlphaWord: SeQEquals ; ALPHAWORD: SeQEquals ; x bravo x: SeQContains ; x BRAVO x: SeQContains ; charlie x: SeQStarts ; CHARLIE x: SeQStarts ; x alphaword: the user ; none: the user
+SeThreeTest.assign_Lead	50.0	istest	OBS alphaword: SeQEquals ; AlphaWord: SeQEquals ; ALPHAWORD: SeQEquals ; x bravo x: SeQContains ; x BRAVO x: SeQContains ; charlie x: SeQStarts ; CHARLIE x: SeQStarts ; x alphaword: the user ; none: the user
+SeThreeTest.vr_begins	50.0	istest	OBS closed: FIRED VrBegins fires ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.vr_contains	50.0	istest	OBS closed: FIRED VrContains fires ; Closed: FIRED VrContains fires ; CLOSED: no ; Is closed: FIRED VrContains fires ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.vr_equals	50.0	istest	OBS closed: FIRED VrEquals fires ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_contains	50.0	istest	OBS closed: FIRED ; Closed: FIRED ; CLOSED: FIRED ; Is closed: FIRED ; IS CLOSED: FIRED ; open: no ; null: no
+SeThreeTest.wr_equals	50.0	istest	OBS closed: FIRED ; Closed: FIRED ; CLOSED: FIRED ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_fbegins	50.0	istest	OBS closed: FIRED ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_fcontains	50.0	istest	OBS closed: FIRED ; Closed: FIRED ; CLOSED: no ; Is closed: FIRED ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_fequals	50.0	istest	OBS closed: FIRED ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_notcontain	50.0	istest	OBS closed: no ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: FIRED ; null: FIRED
+SeThreeTest.wr_notequal	50.0	istest	OBS closed: no ; Closed: no ; CLOSED: no ; Is closed: FIRED ; IS CLOSED: FIRED ; open: FIRED ; null: FIRED
+SeThreeTest.wr_starts	50.0	istest	OBS closed: FIRED ; Closed: FIRED ; CLOSED: FIRED ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeListTest.wr_lco	62.0	istest	OBS Closed: FIRED ; closed: FIRED ; OPEN: FIRED ; Reopened: FIRED ; Open,Closed: FIRED ; other: no ; null: no
+SeListTest.wr_leq	62.0	istest	OBS Closed: FIRED ; closed: FIRED ; OPEN: FIRED ; Reopened: no ; Open,Closed: no ; other: no ; null: no
+SeListTest.wr_lnc	62.0	istest	OBS Closed: no ; closed: no ; OPEN: no ; Reopened: no ; Open,Closed: no ; other: FIRED ; null: FIRED
+SeListTest.wr_lne	62.0	istest	OBS Closed: no ; closed: no ; OPEN: no ; Reopened: FIRED ; Open,Closed: FIRED ; other: FIRED ; null: FIRED
+SeListTest.wr_lsp	62.0	istest	OBS Closed: FIRED ; closed: FIRED ; OPEN: FIRED ; Reopened: no ; Open,Closed: no ; other: no ; null: no
+SeListTest.wr_lsw	62.0	istest	OBS Closed: FIRED ; closed: FIRED ; OPEN: FIRED ; Reopened: no ; Open,Closed: FIRED ; other: no ; null: no
+SeThreeTest.assign_Case	62.0	istest	OBS alphaword: SeQEquals ; AlphaWord: SeQEquals ; ALPHAWORD: SeQEquals ; x bravo x: SeQContains ; x BRAVO x: SeQContains ; charlie x: SeQStarts ; CHARLIE x: SeQStarts ; x alphaword: the user ; none: the user
+SeThreeTest.assign_Lead	62.0	istest	OBS alphaword: SeQEquals ; AlphaWord: SeQEquals ; ALPHAWORD: SeQEquals ; x bravo x: SeQContains ; x BRAVO x: SeQContains ; charlie x: SeQStarts ; CHARLIE x: SeQStarts ; x alphaword: the user ; none: the user
+SeThreeTest.vr_begins	62.0	istest	OBS closed: FIRED VrBegins fires ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.vr_contains	62.0	istest	OBS closed: FIRED VrContains fires ; Closed: FIRED VrContains fires ; CLOSED: no ; Is closed: FIRED VrContains fires ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.vr_equals	62.0	istest	OBS closed: FIRED VrEquals fires ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_contains	62.0	istest	OBS closed: FIRED ; Closed: FIRED ; CLOSED: FIRED ; Is closed: FIRED ; IS CLOSED: FIRED ; open: no ; null: no
+SeThreeTest.wr_equals	62.0	istest	OBS closed: FIRED ; Closed: FIRED ; CLOSED: FIRED ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_fbegins	62.0	istest	OBS closed: FIRED ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_fcontains	62.0	istest	OBS closed: FIRED ; Closed: FIRED ; CLOSED: no ; Is closed: FIRED ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_fequals	62.0	istest	OBS closed: FIRED ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: no ; null: no
+SeThreeTest.wr_notcontain	62.0	istest	OBS closed: no ; Closed: no ; CLOSED: no ; Is closed: no ; IS CLOSED: no ; open: FIRED ; null: FIRED
+SeThreeTest.wr_notequal	62.0	istest	OBS closed: no ; Closed: no ; CLOSED: no ; Is closed: FIRED ; IS CLOSED: FIRED ; open: FIRED ; null: FIRED
+SeThreeTest.wr_starts	62.0	istest	OBS closed: FIRED ; Closed: FIRED ; CLOSED: FIRED ; Is closed: no ; IS CLOSED: no ; open: no ; null: no

@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/soql"
@@ -38,6 +39,13 @@ func TestUserModeObjectDenialQueryAndVisualforceRoutes(t *testing.T) {
 						t.Fatal(err)
 					}
 					_, err = machine.Execute(program)
+					if context == "test_runas" && route == "dynamic_count" {
+						// NATIVE object_permissions_deleted/org.tsv CwTest.deleteOnly istest 62.0, 67.0
+						if kind, message := thrownException(t, err); kind != "SecurityException" || message != "Access to entity 'Widget__c' denied" {
+							t.Fatalf("a count in runAs: %s: %s", kind, message)
+						}
+						return
+					}
 					assertObjectDenialRoute(t, err)
 				})
 			}
@@ -95,22 +103,24 @@ func assertObjectDenialRoute(t *testing.T, err error) {
 	if err == nil {
 		t.Fatal("object denial route returned data")
 	}
-	var message string
-	switch issue := err.(type) {
-	case *apexThrowError:
-		if issue.value.Type != "QueryException" {
-			t.Fatalf("denial changed exception type: %s", issue.value.Type)
-		}
-		message = exceptionMessage(issue.value)
-	case *RuntimeError:
-		if issue.Type != "QueryException" && issue.Type != "System.QueryException" {
-			t.Fatalf("denial changed exception type: %s", issue.Type)
-		}
-		message = issue.ExceptionMessage()
-	default:
-		t.Fatalf("unexpected error route: %T: %v", err, err)
+	kind, message := thrownException(t, err)
+	if kind != "QueryException" {
+		t.Fatalf("denial changed exception type: %s", kind)
 	}
 	if want := soql.MissingObjectMessage("Widget__c"); message != want {
 		t.Fatalf("native=%s; Glade=%s", want, message)
 	}
+}
+
+// thrownException names the exception without its System namespace.
+func thrownException(t *testing.T, err error) (kind, message string) {
+	t.Helper()
+	switch issue := err.(type) {
+	case *apexThrowError:
+		return strings.TrimPrefix(issue.value.Type, "System."), exceptionMessage(issue.value)
+	case *RuntimeError:
+		return strings.TrimPrefix(issue.Type, "System."), issue.ExceptionMessage()
+	}
+	t.Fatalf("unexpected error route: %T: %v", err, err)
+	return "", ""
 }

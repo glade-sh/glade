@@ -196,7 +196,41 @@ func (e *Engine) flushSummaryBatch() {
 	}
 	b.order = nil
 	clear(b.pending)
+	e.KeptTotals.keep(b.fields)
 	clear(b.fields)
+}
+
+// KeptTotals hands the totals of a save's parents from one part of 200 rows to
+// the next, which has an engine of its own. Without it each part counts all
+// details of its parents again. A total is only good while nothing but the saves
+// that use it writes the details: the token of the table tells.
+type KeptTotals struct {
+	fields map[summaryFieldKey]*summaryCalculation
+}
+
+func (k *KeptTotals) keep(fields map[summaryFieldKey]*summaryCalculation) {
+	if k == nil {
+		return
+	}
+	for key, calc := range fields {
+		if calc.totals == nil {
+			continue
+		}
+		if k.fields == nil {
+			k.fields = make(map[summaryFieldKey]*summaryCalculation)
+		}
+		k.fields[key] = calc
+	}
+}
+
+// take gives a total to one batch, which alone goes on with it.
+func (k *KeptTotals) take(key summaryFieldKey) *summaryCalculation {
+	if k == nil {
+		return nil
+	}
+	calc := k.fields[key]
+	delete(k.fields, key)
+	return calc
 }
 
 // Start from the latest row, including any lookup clears since the last child.
@@ -229,6 +263,11 @@ func (e *Engine) changedSummaryValues(relation summaryRelation, ids map[storage.
 	}
 	key := summaryFieldKey{relation.parentObject, relation.parentField}
 	calc := b.fields[key]
+	if calc == nil {
+		if calc = e.KeptTotals.take(key); calc != nil {
+			b.fields[key] = calc
+		}
+	}
 	if len(ids) == 0 {
 		// A blank lookup still accounts for this write to the child table.
 		if calc != nil {
@@ -311,7 +350,17 @@ func (c *summaryCalculation) change(e *Engine, child storage.ObjectState, id sto
 			now, is = c.contribution(row)
 		}
 	}
-	if was && is && (c.operation == "count" || storageValuesEqual(storage.Field{CaseSensitive: true}, old, now)) {
+	if was && is && (c.operation == "count" || storage.FieldValuesEqual(storage.Field{CaseSensitive: true}, old, now)) {
+		if decimalPlaces(old) != decimalPlaces(now) {
+			// The same number, written with other places.
+			if c.operation == "min" || c.operation == "max" {
+				return !storage.FieldValuesEqual(storage.Field{CaseSensitive: true}, old, acc.winner)
+			}
+			if c.longest {
+				acc.notePlaces(old, -1)
+				acc.notePlaces(now, 1)
+			}
+		}
 		return true
 	}
 	if was {
@@ -320,10 +369,13 @@ func (c *summaryCalculation) change(e *Engine, child storage.ObjectState, id sto
 			acc.count--
 		case "sum", "":
 			acc.subtract(old)
+			if c.longest {
+				acc.notePlaces(old, -1)
+			}
 		case "min", "max":
-			if acc.winners > 0 && storageValuesEqual(storage.Field{CaseSensitive: true}, old, acc.winner) {
+			if acc.winners > 0 && storage.FieldValuesEqual(storage.Field{CaseSensitive: true}, old, acc.winner) {
 				acc.winners--
-				if acc.winners == 0 {
+				if acc.winners == 0 || acc.mixed {
 					return false
 				}
 			}
@@ -331,6 +383,9 @@ func (c *summaryCalculation) change(e *Engine, child storage.ObjectState, id sto
 	}
 	if is {
 		acc.add(c.operation, now)
+		if c.longest {
+			acc.notePlaces(now, 1)
+		}
 	}
 	return true
 }

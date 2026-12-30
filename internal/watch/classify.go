@@ -24,6 +24,7 @@ const (
 	FileKindVisualforcePage       FileKind = "visualforce_page"
 	FileKindVisualforceComponent  FileKind = "visualforce_component"
 	FileKindStaticResource        FileKind = "static_resource"
+	FileKindMetadata              FileKind = "metadata" // only in a Scope with AllMetadata
 )
 
 type FileClassification struct {
@@ -190,6 +191,26 @@ func ClassifyPath(path string) FileClassification {
 		Path: clean,
 		Kind: FileKindIgnored,
 	}
+}
+
+// metadataFolders are the folders whose files the project loader also reads
+// without the -meta.xml suffix.
+var metadataFolders = map[string]bool{
+	"labels": true, "translations": true, "flows": true, "workflows": true, "custommetadata": true,
+	"permissionsets": true, "permissionsetgroups": true, "profiles": true, "roles": true, "groups": true,
+	"queues": true, "sharingrules": true, "tabs": true, "layouts": true, "quickactions": true,
+	"flexipages": true, "globalvaluesets": true, "standardvaluesets": true, "duplicaterules": true,
+	"matchingrules": true, "assignmentrules": true, "autoresponserules": true, "namedcredentials": true,
+	"remotesitesettings": true, "settings": true, "custompermissions": true, "emailservices": true,
+}
+
+// isMetadataPath reports a project metadata file of any type.
+func isMetadataPath(path string) bool {
+	slash := strings.ToLower(filepath.ToSlash(path))
+	if strings.HasSuffix(slash, "-meta.xml") {
+		return true
+	}
+	return filepath.Ext(slash) != "" && metadataFolders[filepath.Base(filepath.Dir(slash))]
 }
 
 func pathSegmentAfter(slashPath, lowerSlashPath, segment string) (string, bool) {

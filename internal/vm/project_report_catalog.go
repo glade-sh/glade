@@ -245,9 +245,8 @@ func (vm *VM) projectReportCustomCatalog(raw map[string]any, name string, user V
 	if !ok {
 		return false
 	}
-	parents := vm.assignedPermissionSetIDs(vm.currentUserID())
 	profileID := stringField(user, "ProfileId")
-	parents = append(parents, vm.profileOwnedPermissionSetID(profileID), profileID)
+	sources := append(vm.assignedPermissionSources(vm.currentUserID()), permissionGrantSource{ID: vm.profileOwnedPermissionSetID(profileID)}, permissionGrantSource{ID: profileID})
 	for _, objectName := range relevant {
 		object, found := vm.Org.Objects[objectName]
 		if !found {
@@ -282,8 +281,8 @@ func (vm *VM) projectReportCustomCatalog(raw map[string]any, name string, user V
 				return false
 			}
 			allowed := false
-			for _, parent := range parents {
-				if yes, exists := vm.explicitFieldPermission(parent, objectName, fieldName, "isAccessible"); exists && yes {
+			for _, source := range sources {
+				if vm.sourceFieldPermission(source, objectName, fieldName, "isAccessible") {
 					allowed = true
 					break
 				}

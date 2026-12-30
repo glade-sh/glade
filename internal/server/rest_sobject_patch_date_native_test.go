@@ -84,8 +84,8 @@ func TestRESTSObjectPatchDateNativeConformance(t *testing.T) {
 			// The native run read both fields from the record endpoint after each PATCH.
 			var readback struct{ Name, LastModifiedDate string }
 			getDiscoveryLink(t, handler, path+"?fields=Name,LastModifiedDate", "", &readback)
-			if readback.Name != wantName || readback.LastModifiedDate == "" || readback.LastModifiedDate != stored.System.LastModifiedDate {
-				t.Errorf("record GET returned Name %q, LastModifiedDate %q, want %q and %q", readback.Name, readback.LastModifiedDate, wantName, stored.System.LastModifiedDate)
+			if readback.Name != wantName || readback.LastModifiedDate == "" || readback.LastModifiedDate != restDateTime(stored.System.LastModifiedDate) {
+				t.Errorf("record GET returned Name %q, LastModifiedDate %q, want %q and %q", readback.Name, readback.LastModifiedDate, wantName, restDateTime(stored.System.LastModifiedDate))
 			}
 		})
 	}

@@ -28,6 +28,7 @@ type vmOrgStore struct {
 	db  string
 
 	store *storage.SQLiteStore // nil without a database
+	loads uint64               // the revision: starts at the time and counts the loads after another process saved
 }
 
 type Runner struct {
@@ -36,10 +37,13 @@ type Runner struct {
 	cache              *ResultCache
 	store              *vmOrgStore
 	lastOrg            *storage.OrgState
-	lastOrgCacheKey    string
+	lastOrgCacheKey    string // of the passing run that made lastOrg, with its ID
+	lastOrgRunID       string
 	loadWorkspaceIndex workspaceIndexLoader
 	runtimeTemplate    *cachedRuntimeTemplate
 	initErr            error
+	usedLoads          uint64 // the load of store that lastOrg builds on
+	toldLoads          uint64 // the load that the user has been told about
 	mu                 sync.Mutex
 }
 
@@ -69,7 +73,11 @@ func NewRunner(workspace *Workspace, opts RunnerOptions) *Runner {
 			initErr = store.openDB(opts.DBPath)
 		}
 	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
 	return &Runner{
+		usedLoads:          store.loads,
+		toldLoads:          store.loads,
 		workspace:          workspace,
 		version:            version,
 		cache:              NewResultCache(filepath.Join(workspace.DataRoot, "cache")),
@@ -85,32 +93,68 @@ func (r *Runner) Org() storage.OrgState {
 	return r.store.org.Clone()
 }
 
-func (r *Runner) CurrentOrg() storage.OrgState {
+// CurrentOrg returns the org that the database view shows, and its revision.
+func (r *Runner) CurrentOrg() (storage.OrgState, uint64, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if err := r.refresh(); err != nil {
+		return storage.OrgState{}, 0, err
+	}
 	if r.lastOrg != nil {
-		return r.lastOrg.Clone()
+		return r.lastOrg.Clone(), r.usedLoads, nil
 	}
 	r.store.mu.Lock()
 	defer r.store.mu.Unlock()
-	return r.store.org.Clone()
+	return r.store.org.Clone(), r.usedLoads, nil
 }
 
-func (r *Runner) Reset() error {
+// Reset deletes the records. seen is the revision of the database that the user
+// has looked at, or 0.
+func (r *Runner) Reset(seen uint64) error {
+	return r.resetAfter(r.confirmSeen, seen, func() (func() error, error) { return func() error { return nil }, nil })
+}
+
+// resetAfter asks confirm, calls first and then deletes the records, before
+// another run can start. If the records stay, it undoes first.
+func (r *Runner) resetAfter(confirm func(uint64) error, seen uint64, first func() (undo func() error, err error)) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.store.mu.Lock()
-	defer r.store.mu.Unlock()
 	if r.initErr != nil {
 		return r.initErr
 	}
+	if err := r.refresh(); err != nil {
+		return err
+	}
+	if err := confirm(seen); err != nil {
+		return err
+	}
+	undo, err := first()
+	if err != nil {
+		return err
+	}
+	if err := r.resetStore(); err != nil {
+		// Another process saved just now. The store has loaded that already.
+		if isStaleSave(err) && r.refresh() == nil {
+			if err = confirm(0); err == nil {
+				err = errDatabaseChanged
+			}
+		}
+		return errors.Join(err, undo())
+	}
+	r.lastOrg = nil
+	r.lastOrgCacheKey = ""
+	return nil
+}
+
+func (r *Runner) resetStore() error {
+	r.store.mu.Lock()
+	defer r.store.mu.Unlock()
 	org := baselineOrg()
+	org.MarkReplaced(r.store.org)
 	if err := r.store.save(org); err != nil {
 		return err
 	}
-	r.store.org = baselineOrg()
-	r.lastOrg = nil
-	r.lastOrgCacheKey = ""
+	r.store.org = org.Clone()
 	return nil
 }
 
@@ -121,11 +165,14 @@ func (r *Runner) Seed(reader io.Reader) error {
 	if err != nil {
 		return err
 	}
-	r.store.mu.Lock()
-	defer r.store.mu.Unlock()
 	if r.initErr != nil {
 		return r.initErr
 	}
+	if err := r.refresh(); err != nil {
+		return err
+	}
+	r.store.mu.Lock()
+	defer r.store.mu.Unlock()
 	org := r.store.org.Clone()
 	if len(org.Objects) == 0 {
 		org = baselineOrg()
@@ -174,6 +221,9 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 	}
 	if req.LimitMode == "" {
 		req.LimitMode = vm.LimitModePermissive
+	}
+	if err := r.refresh(); err != nil {
+		return RunResult{}, err
 	}
 	started := time.Now().UTC()
 	var compileStart time.Time
@@ -255,7 +305,7 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 	if req.UseCache && req.Mode != RunModePersist {
 		if cached, ok, err := r.cache.Load(cacheKey); err != nil {
 			return RunResult{}, err
-		} else if ok && r.lastOrg != nil && r.lastOrgCacheKey == cacheKey {
+		} else if ok && r.lastOrg != nil && r.lastOrgCacheKey == cacheKey && r.lastOrgRunID == cached.RunID {
 			cached.CacheHit = true
 			return cached, nil
 		}
@@ -331,7 +381,7 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 	result.CompletedAt = time.Now().UTC()
 	latest := runOrg.Clone()
 	r.lastOrg = &latest
-	r.lastOrgCacheKey = cacheKey
+	r.lastOrgCacheKey = ""
 
 	if execErr != nil {
 		result.Status = RunStatusRuntimeError
@@ -356,6 +406,7 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 		if err := r.cache.Store(cacheKey, result); err != nil {
 			return RunResult{}, err
 		}
+		r.lastOrgCacheKey, r.lastOrgRunID = cacheKey, result.RunID
 	}
 	return result, nil
 }
@@ -452,6 +503,8 @@ func mergeObjectDefinition(existing, incoming storage.ObjectDefinition) storage.
 // Opening alone leaves a saved database as it is.
 func (s *vmOrgStore) openDB(path string) error {
 	s.db = path
+	// A page can outlive the process that gave it a revision.
+	s.loads = uint64(time.Now().UnixMicro())
 	for attempt := 0; ; attempt++ {
 		store, org, err := storage.OpenSQLiteUnchanged(path)
 		if err != nil {
@@ -476,6 +529,7 @@ func (s *vmOrgStore) openDB(path string) error {
 
 // save writes org to the database, if there is one. It refuses when another
 // process has written since the org was loaded, because it replaces every row.
+// The org in use is then the one that process left.
 func (s *vmOrgStore) save(org storage.OrgState) error {
 	if s.store == nil {
 		if s.db != "" {
@@ -487,8 +541,8 @@ func (s *vmOrgStore) save(org storage.OrgState) error {
 	if err == nil {
 		err = s.store.Save(org)
 	}
-	if errors.Is(err, storage.ErrSQLiteSnapshotStale) {
-		return fmt.Errorf("another process changed the playground database %s. Nothing was saved. Restart the playground to go on: %w", s.db, err)
+	if isStaleSave(err) {
+		return s.staleSave(err)
 	}
 	if err != nil {
 		return fmt.Errorf("save playground db %s: %w", s.db, err)

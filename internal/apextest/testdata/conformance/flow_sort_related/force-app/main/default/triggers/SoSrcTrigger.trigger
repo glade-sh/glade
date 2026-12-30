@@ -1,0 +1,1 @@
+trigger SoSrcTrigger on SoSrc__c (before insert, after insert, before update, after update, before delete, after delete) { SoLog.l.add('S' + (Trigger.isBefore ? 'b' : 'a') + (Trigger.isInsert ? 'i' : Trigger.isUpdate ? 'u' : 'd') + Trigger.size); }

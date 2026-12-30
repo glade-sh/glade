@@ -1,0 +1,9 @@
+capture: flow-parent-decisions, 2026-12-29, one-day Developer scratch org, flows and classes 62.0,
+@IsTest. org.tsv: the first pass. a_ is after and b_ before the save, g_ reads the output of a Get;
+P is a field of the parent, G one of its parent. r1 a parent with the value, r2 one with empty
+fields and an unchecked box, r3 no parent, r4 a parent with another value, r5 a parent whose
+parent is missing or the like (see CpKit). Each outcome lists the conditions that fit: Eq, Ne, Gt,
+Le and Co against a literal, EqT, EqF, NeT and NeF against true and false, NullT and NullF.
+Salesforce refuses a formula field of a parent in a flow before the save.
+The capture tool had masked the address in the Mail flows; it is one@example.invalid again, the
+value that CpKit gives the records r1.

@@ -326,14 +326,14 @@ func snapshotPendingScope(scope Scope, previous Snapshot, paths []string, full b
 
 func captureScopePaths(scope Scope, paths []string) (Snapshot, error) {
 	files := make(map[string]FileState)
-	var capturer fileCapturer
+	capturer := fileCapturer{classify: scope.classify}
 	for _, path := range paths {
 		absPath, err := filepath.Abs(path)
 		if err != nil {
 			return Snapshot{}, err
 		}
 		absPath = filepath.Clean(absPath)
-		classification := ClassifyPath(absPath)
+		classification := scope.classify(absPath)
 		if !scopeCapturesPath(scope, absPath, classification) {
 			continue
 		}
@@ -373,7 +373,7 @@ func classifyScopePath(scope Scope, path string) FileClassification {
 	if endpoint, ok := scopeTopologyEndpoint(scope, path); ok {
 		return FileClassification{Path: endpoint, Kind: FileKindTopology, Name: filepath.Base(endpoint), Watchable: true}
 	}
-	return ClassifyPath(path)
+	return scope.classify(path)
 }
 
 func scopeTopologyEndpoint(scope Scope, path string) (string, bool) {

@@ -1,0 +1,10 @@
+Job logs of anonymous Apex, captured 12-28 in two one-day Developer scratch orgs (A, B), deleted after the run; USER_DEBUG trace flags on the org's user and on the Automated Process user. APIs 62.0 and 68.0.
+org.tsv: one row per ApexLog record. queueable_good and queueable_chain are from two further runs. cases/ and classes/ are the captured sources; LgQueue counts Account where the capture counted a custom object.
+The test normalizes what Glade cannot match, and compares the rest:
+- ids, times, sizes and CPU readings;
+- the line numbers of EXCEPTION_THROWN;
+- the unit "FutureHandler - state load" of a future, which Glade does not write;
+- EXCEPTION_THROWN written twice for a custom exception of a Queueable at 68.0 (once at 62.0);
+- the API version in the first line of a log: the request's in Glade, the class's in Salesforce.
+A scheduled class runs in Glade when its time comes, outside the request that queued it, and has no log there; its rows check the fields only.
+jobs.tsv: the BatchApex rows of AsyncApexJob of the batch cases, orgs A and B. Database.Stateful batches have rows of their own (internal/gladecli/testdata/conformance/batch_stateful).

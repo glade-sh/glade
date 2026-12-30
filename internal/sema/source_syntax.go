@@ -11,6 +11,9 @@ import (
 
 var parameterizedClassMemberAccessPattern = regexp.MustCompile(`(?i)\b([a-z][a-z0-9_]*(?:\s*\.\s*[a-z][a-z0-9_]*)*)\s*<[a-z0-9_.,<>\[\]\s]+>\s*\.\s*class\s*\.`)
 var anonymousSystemModeQueryPattern = regexp.MustCompile(`(?i)\bWITH\s+SYSTEM_MODE\b`)
+
+const anonymousSystemModeMessage = "Cannot use SYSTEM_MODE access level in anonymous execution of Apex."
+
 var sourceSyntaxTokenPattern = regexp.MustCompile(`[a-zA-Z_][a-zA-Z_0-9]*|[^\s]`)
 
 func sourceSyntaxDiagnostics(typ typesys.TypeSymbol, body string, bodyOffset int, source string, anonymous bool) []diagnostic.Diagnostic {
@@ -40,12 +43,29 @@ func sourceSyntaxDiagnostics(typ typesys.TypeSymbol, body string, bodyOffset int
 					if before := code[query.queryOffset:match[0]]; strings.Count(before, "(") > strings.Count(before, ")") {
 						continue
 					}
-					diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_SOURCE_SYNTAX", Message: "Cannot use SYSTEM_MODE access level in anonymous execution of Apex.", File: typ.File, Range: semaRange(source, bodyOffset+match[0], bodyOffset+match[1])})
+					diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_SOURCE_SYNTAX", Message: anonymousSystemModeMessage, File: typ.File, Range: semaRange(source, bodyOffset+match[0], bodyOffset+match[1])})
 				}
 			}
 		}
 	}
 	return diagnostics
+}
+
+// bodyWithoutSystemMode gives the body with each refused access mode replaced,
+// position for position, when nothing else in it was refused. The clause is
+// found where the refusal found it, in the code without comments, so that
+// nothing of it can be left for the second pass to refuse again.
+func bodyWithoutSystemMode(body string, diagnostics []diagnostic.Diagnostic) (string, bool) {
+	for _, d := range diagnostics {
+		if d.Message != anonymousSystemModeMessage {
+			return "", false
+		}
+	}
+	out := []byte(body)
+	for _, match := range anonymousSystemModeQueryPattern.FindAllStringIndex(sourceSyntaxCodeText(body), -1) {
+		copy(out[match[1]-len("SYSTEM_MODE"):match[1]], "USER_MODE  ")
+	}
+	return string(out), true
 }
 
 // R078/R079/R081/R095 and G001-G013 distinguish rejected empty statements

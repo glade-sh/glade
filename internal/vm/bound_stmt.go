@@ -1404,6 +1404,7 @@ func (c *binder) try(inst *ir.Instruction) bstmt {
 					f.stack[0].anonymousDirectThrow = false
 				}
 				caught := f.out
+				vm.noteCaught(caught)
 				if catch.typ != "" {
 					caught.Static = catch.typ
 				}

@@ -12,7 +12,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/cliui"
 	"github.com/glade-sh/glade/internal/gladehome"
 	"github.com/glade-sh/glade/internal/lwc"
@@ -57,8 +56,10 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 		return err
 	}
 	p := state.source.Project
+	reloader := newDevReloader("glade dev lwc", "LWC", opts.root, state)
 	var handler *server.RestartingServer
 	if opts.dbPath != "" {
+		reloader.dbPath, reloader.warn = opts.dbPath, newDBWarner(progressW)
 		renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "dev lwc", Label: "Loading local database", Current: 3, Total: 6})
 		loaded := &state
 		handler, err = server.NewRestartingServer(func() (*server.Server, error) {
@@ -71,11 +72,12 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 				}
 				state = &again
 			}
-			return startDevLWCDBServer(w, opts, state)
+			return startDevLWCDBServer(w, opts, state, reloader.warn)
 		})
 	} else {
 		renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "dev lwc", Label: "Applying data fixtures", Current: 3, Total: 6})
-		org := apextest.OrgFromIndex(state.index)
+		org := devMemoryOrg(state.index)
+		reloader.keepsMemory(org)
 		err = applyDevLWCProjectDataFixtures(p.Root, &org)
 		if err == nil {
 			handler, err = server.NewRestartingServer(func() (*server.Server, error) {
@@ -151,7 +153,8 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 	if opts.dbPath != "" {
 		defer startLocalJobs(w, handler, opts.noJobs)()
 	}
-	go runDevLWCReload(ctx, opts.root, handler, progressW)
+	reloader.stale = reloader.warn.warned()
+	go reloader.run(ctx, handler, progressW)
 	return serveHTTPWithListener(ctx, listener, guarded)
 }
 
@@ -516,8 +519,8 @@ func applyDevLWCProjectDataFixtures(root string, org *storage.OrgState) error {
 
 // startDevLWCDBServer opens the database of a loaded project and creates its
 // server.
-func startDevLWCDBServer(w io.Writer, opts devLWCOptions, state *devProjectState) (*server.Server, error) {
-	store, org, err := openDBStore(w, opts.dbPath, state.source.Project.Root)
+func startDevLWCDBServer(w io.Writer, opts devLWCOptions, state *devProjectState, warn *dbWarner) (*server.Server, error) {
+	store, org, err := openDBStoreWith(w, opts.dbPath, state.source.Project.Root, dbOpenOptions{warn: warn})
 	if err != nil {
 		return nil, err
 	}
@@ -526,10 +529,6 @@ func startDevLWCDBServer(w io.Writer, opts devLWCOptions, state *devProjectState
 	configurePreviewServer(srv, opts.publicDemo)
 	srv.SetProjectRuntime(state.index, state.runtime, state.runtimeErr)
 	return srv, nil
-}
-
-func runDevLWCReload(ctx context.Context, root string, srv devReloadServer, w io.Writer) {
-	runDevReload(ctx, root, srv, w, "LWC")
 }
 
 func printDevLWCStartupSummary(w io.Writer, addr string, p project.Project, selection devLWCSelection) {
@@ -547,7 +546,7 @@ func printDevLWCStartupSummary(w io.Writer, addr string, p project.Project, sele
 	}
 	routes := devLWCPreviewRoutes(p)
 	printDevStartupList(w, "Routes", "route", routes, "Open /lwc for home or /lwc/builder for the page builder; use --ready-file or /lightning/local/context.json for the complete list.")
-	fmt.Fprintf(w, "Watching %s for lwc, flexipage, tab, Visualforce, Apex, and static resource changes.\n", p.Root)
+	fmt.Fprintf(w, "Watching %s for changes to source, metadata and glade.yml.\n", p.Root)
 }
 
 type devLWCReadyFile struct {

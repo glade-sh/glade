@@ -183,6 +183,7 @@ func databaseValue(value storage.Value) any {
 func (r *Runner) publicDatabaseSnapshot() (DatabaseSnapshot, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	// A public playground has no database that another process can write to.
 	if r.lastOrg != nil {
 		return boundedDatabaseSnapshot(publicDatabaseOrg(*r.lastOrg))
 	}

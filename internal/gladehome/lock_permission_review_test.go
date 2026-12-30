@@ -4,11 +4,15 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"syscall"
 	"testing"
 )
 
 func TestReadInstallLockRejectsInaccessibleLock(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("file modes do not deny reading on Windows")
+	}
 	base := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", base)
 	dir := filepath.Join(base, "glade")

@@ -65,24 +65,18 @@ func TestRestartExpiresUnreadResponse(t *testing.T) {
 	}
 }
 
+// Requests that still run keep their server. Three of them in a row would
+// leave more replaced servers open than the limit allows.
 func TestRestartLimitsRetiredServers(t *testing.T) {
 	h := newRestartTest(t)
-	resume := make(chan struct{})
-	var done []chan struct{}
+	var running []*Server
 	defer func() {
-		if resume != nil {
-			close(resume)
-		}
-		for _, ch := range done {
-			<-ch
+		for _, s := range running {
+			h.release(s)
 		}
 	}()
 	for i := range 3 {
-		d := &stalledDownload{httptest.NewRecorder(), make(chan struct{}), resume}
-		ch := make(chan struct{})
-		done = append(done, ch)
-		go func() { defer close(ch); h.ServeHTTP(d, httptest.NewRequest("GET", "/services/data/", nil)) }()
-		<-d.started
+		running = append(running, h.hold())
 		h.addByPeer(storage.ID(fmt.Sprintf("001%012d", 790+i)), "Peer")
 		rec := h.insert(strings.NewReader(`{"Name":"Later"}`))
 		if i < 2 && rec.Code != http.StatusCreated {
@@ -93,17 +87,40 @@ func TestRestartLimitsRetiredServers(t *testing.T) {
 		}
 	}
 	if h.starts != 3 {
-		t.Fatalf("started %d servers with downloads paused", h.starts)
+		t.Fatalf("started %d servers while requests ran", h.starts)
 	}
-	close(resume)
-	resume = nil
-	for _, ch := range done {
-		<-ch
+	for _, s := range running {
+		h.release(s)
 	}
+	running = nil
 	if rec := h.insert(strings.NewReader(`{"Name":"Resumed"}`)); rec.Code != http.StatusCreated {
 		t.Fatalf("retry HTTP %d", rec.Code)
 	}
 	h.wantSaved("Resumed")
+}
+
+// Downloads hold only their bytes, so any number of them can be unfinished.
+func TestRestartNotBlockedByUnfinishedDownloads(t *testing.T) {
+	h := newRestartTest(t)
+	resume := make(chan struct{})
+	var done []chan struct{}
+	defer func() {
+		close(resume)
+		for _, ch := range done {
+			<-ch
+		}
+	}()
+	for i := range 4 {
+		d := &stalledDownload{httptest.NewRecorder(), make(chan struct{}), resume}
+		ch := make(chan struct{})
+		done = append(done, ch)
+		go func() { defer close(ch); h.ServeHTTP(d, httptest.NewRequest("GET", "/services/data/", nil)) }()
+		<-d.started
+		h.addByPeer(storage.ID(fmt.Sprintf("001%012d", 795+i)), "Peer")
+		if rec := h.insert(strings.NewReader(`{"Name":"Later"}`)); rec.Code != http.StatusCreated {
+			t.Fatalf("insert beside %d downloads = HTTP %d", i+1, rec.Code)
+		}
+	}
 }
 
 type chunkRecorder struct {

@@ -1,0 +1,25 @@
+org.tsv holds the rows of a second capture, 2026-12-28, two other one-day scratch orgs, the
+same 72 methods, two equal runs in each org and the same rows in both. The versions of the
+classes and triggers were read back from the org after each deploy: column class_api.
+In the first capture, described below, the class and the trigger were saved at 62.0 in all
+runs, also in those named 50.0, 67.0 and 68.0. The second one gives the same texts but for
+the Id of a refused stored row, which is missing at 50.0 (refused_row_ids has the boundary,
+53.0). The REST rows are those of the first capture; they do not depend on a class.
+
+# org A (run1)
+capture: beforesave
+started: 2026-12-28T19:36:54Z
+finished: 2026-12-28T19:38:57Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (class and trigger deployed at each), flows at 62.0, permission set BsAccess. rest-org.tsv: composite/sobjects and sobjects at 62.0 and 68.0, the whole response and the stored rows.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: beforesave
+started: 2026-12-28T19:36:55Z
+finished: 2026-12-28T19:40:07Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (class and trigger deployed at each), flows at 62.0, permission set BsAccess. rest-org.tsv: composite/sobjects and sobjects at 62.0 and 68.0, the whole response and the stored rows.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

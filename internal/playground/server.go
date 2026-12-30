@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"mime"
 	"net"
 	"net/http"
@@ -269,8 +270,15 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, requests chan
 	case r.Method == http.MethodPost && r.URL.Path == "/playground/api/run":
 		s.handleRun(w, r)
 	case r.Method == http.MethodPost && r.URL.Path == "/playground/api/reset":
-		if err := s.runner.Reset(); err != nil {
-			writeWorkspaceError(w, http.StatusInternalServerError, err)
+		var req struct {
+			SeenDatabase uint64 `json:"seenDatabase"`
+		}
+		if r.Body != nil {
+			// Without a readable body the caller has not seen anything.
+			_ = decodeJSON(r, &req)
+		}
+		if err := s.runner.Reset(req.SeenDatabase); err != nil {
+			writeWorkspaceError(w, resetStatus(err), err)
 			return
 		}
 		if s.runner.cache != nil {
@@ -313,7 +321,14 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, requests chan
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write(data)
 		} else {
-			writeJSON(w, http.StatusOK, databaseSnapshot(s.runner.CurrentOrg()))
+			org, revision, err := s.runner.CurrentOrg()
+			if err != nil {
+				writeWorkspaceError(w, http.StatusInternalServerError, err)
+				return
+			}
+			snapshot := databaseSnapshot(org)
+			snapshot.Revision = revision
+			writeJSON(w, http.StatusOK, snapshot)
 		}
 	case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/playground/assets/"):
 		s.serveStaticAsset(w, r)
@@ -337,7 +352,9 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, requests chan
 
 func (s *Server) handleLoadExample(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		ID string `json:"id"`
+		ID           string `json:"id"`
+		SeenDatabase uint64 `json:"seenDatabase"`
+		Automatic    bool   `json:"automatic"`
 	}
 	if err := decodeJSON(r, &req); err != nil {
 		writeWorkspaceError(w, http.StatusBadRequest, err)
@@ -349,14 +366,34 @@ func (s *Server) handleLoadExample(w http.ResponseWriter, r *http.Request) {
 	}
 	s.workspaceMutation.Lock()
 	defer s.workspaceMutation.Unlock()
-	meta, err := s.loadSource(req.ID)
+	source, err := s.readSource(req.ID)
 	if err != nil {
 		writeWorkspaceError(w, http.StatusBadRequest, err)
 		return
 	}
-	if err := s.runner.Reset(); err != nil {
-		writeWorkspaceError(w, http.StatusInternalServerError, err)
+	// The files change first, because only they can be brought back.
+	var meta WorkspaceMetadata
+	var replacement *workspaceReplacement
+	confirm := s.runner.confirmSeen
+	if req.Automatic {
+		confirm = s.runner.confirmAutomatic
+	}
+	err = s.runner.resetAfter(confirm, req.SeenDatabase, func() (func() error, error) {
+		var err error
+		if replacement, err = s.workspace.replaceFiles(source.id, source.files, source.readOnly); err != nil {
+			return nil, err
+		}
+		if meta, err = s.workspace.Metadata(); err != nil {
+			return nil, errors.Join(err, replacement.undo())
+		}
+		return replacement.undo, nil
+	})
+	if err != nil {
+		writeWorkspaceError(w, resetStatus(err), err)
 		return
+	}
+	if err := replacement.commit(); err != nil {
+		log.Printf("remove the earlier workspace files: %v", err)
 	}
 	s.runner.InvalidateSourceRuntime()
 	if s.runner.cache != nil {
@@ -367,6 +404,13 @@ func (s *Server) handleLoadExample(w http.ResponseWriter, r *http.Request) {
 	}
 	s.decorateWorkspaceMetadata(&meta)
 	writeJSON(w, http.StatusOK, meta)
+}
+
+func resetStatus(err error) int {
+	if errors.Is(err, errDatabaseChanged) || errors.Is(err, errDatabaseHoldsRecords) {
+		return http.StatusConflict
+	}
+	return http.StatusInternalServerError
 }
 
 func (s *Server) effectiveLimitMode() vm.LimitMode {
@@ -412,33 +456,44 @@ func (s *Server) projectReferenceExample(ref ProjectReference) ExampleProject {
 	return example
 }
 
-func (s *Server) loadSource(id string) (WorkspaceMetadata, error) {
+// sourceFiles are what the workspace holds after an example or a project was
+// loaded.
+type sourceFiles struct {
+	id       string
+	files    map[string]string
+	readOnly bool
+}
+
+func (s *Server) readSource(id string) (sourceFiles, error) {
 	if s.showExamples && len(s.projectRefs) == 0 {
-		if _, ok := exampleTemplateByID(id); ok {
-			return s.workspace.LoadExample(id)
+		if example, ok := exampleTemplateByID(id); ok {
+			return sourceFiles{example.ID, example.Files, false}, nil
 		}
 	}
 	if len(s.projectRefs) == 0 {
 		if _, ok := exampleTemplateByID(id); ok {
-			return WorkspaceMetadata{}, fmt.Errorf("built-in playground examples require --examples")
+			return sourceFiles{}, fmt.Errorf("built-in playground examples require --examples")
 		}
 	}
 	for _, ref := range s.projectRefs {
 		if ref.ID == id {
+			maxFiles, maxBytes := 0, int64(0)
 			if s.public {
-				files, err := collectProjectReferenceFilesLimited(ref, s.maxWorkspaceFiles, s.maxWorkspaceBytes)
-				if err != nil {
-					return WorkspaceMetadata{}, err
-				}
-				if err := validatePublicManifest(files["sfdx-project.json"]); err != nil {
-					return WorkspaceMetadata{}, err
-				}
-				return s.workspace.loadFiles(ref.ID, files, true)
+				maxFiles, maxBytes = s.maxWorkspaceFiles, s.maxWorkspaceBytes
 			}
-			return s.workspace.LoadProjectReference(ref)
+			files, err := collectProjectReferenceFilesLimited(ref, maxFiles, maxBytes)
+			if err != nil {
+				return sourceFiles{}, err
+			}
+			if s.public {
+				if err := validatePublicManifest(files["sfdx-project.json"]); err != nil {
+					return sourceFiles{}, err
+				}
+			}
+			return sourceFiles{ref.ID, files, true}, nil
 		}
 	}
-	return WorkspaceMetadata{}, fmt.Errorf("unknown playground source %q", id)
+	return sourceFiles{}, fmt.Errorf("unknown playground source %q", id)
 }
 
 func normalizeProjectReferences(refs []ProjectReference) []ProjectReference {

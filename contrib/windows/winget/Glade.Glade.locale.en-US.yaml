@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+PackageIdentifier: Glade.Glade
+PackageVersion: VERSION
+PackageLocale: en-US
+Publisher: Glade
+PackageName: Glade
+License: Apache-2.0
+ShortDescription: Run Apex tests and preview LWC and Visualforce on your own computer.
+PackageUrl: https://glade.sh
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

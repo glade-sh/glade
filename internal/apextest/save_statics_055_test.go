@@ -6,11 +6,12 @@ import (
 	"testing"
 )
 
-// Apex that a flow before a delete runs, through an action or a trigger on what
-// the flow creates, sees each deleted record once, also if another record is
-// refused. v0.5.4 ran the action once for each record and the trigger not at all,
-// so a query in the trigger must not run for each record either.
-func TestRefusedDeleteTakesStaticsBack(t *testing.T) {
+// If a record of a delete is refused, the others are tried once more without it.
+// Apex that a flow before the delete runs, through an action or a trigger on what
+// the flow creates, keeps the static variables of both attempts, and only the last
+// attempt is charged.
+// NATIVE flow_refused_delete/org.tsv istest 50.0 62.0 67.0 68.0, for the trigger.
+func TestRefusedDeleteKeepsStatics(t *testing.T) {
 	files := saveRepairFiles()
 	objects := func(names ...string) {
 		for _, name := range names {
@@ -50,7 +51,7 @@ func TestRefusedDeleteTakesStaticsBack(t *testing.T) {
     // used: the class was in use before the delete, and this code holds its lists.
     static void go(String source, Integer n, Boolean bad, Boolean used, String charged) {
         Schema.SObjectType t = Schema.getGlobalDescribe().get(source);
-        List<SObject> rows = new List<SObject>();
+        List<SObject> rows = (List<SObject>) Type.forName('List<' + source + '>').newInstance();
         for (Integer i = 0; i < n; i++) { SObject r = t.newSObject(); r.put('Name', bad && i == n / 2 ? 'bad' : 'r' + i); rows.add(r); }
         insert rows;
         List<String> held; Set<String> keys;
@@ -62,11 +63,11 @@ func TestRefusedDeleteTakesStaticsBack(t *testing.T) {
         Test.stopTest();
         System.assertEquals(bad ? n - 1 : n, ok);
         System.assertEquals(charged, 'S=' + s + ' Q=' + q);
-        Integer seen = source == 'SrcPlain__c' ? 0 : n;
-        if (used) seen++;
-        List<String> same = new List<String>(); for (Integer i = 0; i < 8; i++) same.add(String.valueOf(seen));
-        System.assertEquals(String.join(same, ' '), RpSeen.text());
-        if (used) { System.assertEquals(seen, held.size()); System.assertEquals(seen + 1, keys.size()); held.add('after'); System.assertEquals(seen + 1, RpSeen.names.size()); }
+        Integer different = source == 'SrcPlain__c' ? 0 : n;
+        Integer seen = different == 0 ? 0 : bad ? n + n - 1 : n;
+        if (used) { seen++; different++; }
+        System.assertEquals(String.join(new List<Object>{ seen, different, different, seen, seen, seen, seen, seen }, ' '), RpSeen.text());
+        if (used) { System.assertEquals(seen, held.size()); System.assertEquals(different + 1, keys.size()); held.add('after'); System.assertEquals(seen + 1, RpSeen.names.size()); }
     }
 `
 	cases := 0
@@ -76,18 +77,17 @@ func TestRefusedDeleteTakesStaticsBack(t *testing.T) {
 				if n == 1 && bad {
 					continue
 				}
-				batches := (n + 199) / 200
+				deleted := n
+				if bad {
+					deleted--
+				}
+				batches := (deleted + 199) / 200
 				statements, queries := 1, 0
 				if source != "SrcAct" {
 					statements += batches
 				}
 				if source == "SrcTrg" {
 					queries = batches
-					if bad {
-						// The refused record runs its flows at its own place,
-						// and parts the others.
-						queries += 1 + min(n-2, 1)
-					}
 				}
 				for _, used := range []bool{false, true} {
 					body += fmt.Sprintf("    @IsTest static void %s_%d_%t_%t() { go('%s__c', %d, %t, %t, 'S=%d Q=%d'); }\n", source, n, bad, used, source, n, bad, used, statements, queries)

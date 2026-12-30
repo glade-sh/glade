@@ -235,6 +235,19 @@ func StandardFieldsAfterAPI(object, api string) []string {
 // typed reference before 59, so source keeps the documented introduction.
 var standardSourceFieldIntroductions = map[string]map[string]int{
 	"WorkCapacityUsage": {"ServiceTerritoryId": 59},
+	// NATIVE account_tier/org.tsv compile.* deploy 50.0,52.0,53.0,62.0,67.0,68.0
+	"Account": {"Tier": 53},
+}
+
+// SourceNamesAccountTier marks the definition of Account in a project whose
+// source names Account.Tier. Glade 0.5.4 then knew a field of that name: a save
+// still keeps its value, and code saved before API 50.0 its other uses.
+const SourceNamesAccountTier = "__glade_source_names_account_tier"
+
+// StandardAccountTier reports Account.Tier. Its refusals before 53.0 are newer
+// than Glade 0.5.4.
+func StandardAccountTier(object, field string) bool {
+	return strings.EqualFold(field, "Tier") && strings.EqualFold(object, "Account")
 }
 
 // StandardSourceFieldVersion is StandardFeatureFieldVersion for a typed

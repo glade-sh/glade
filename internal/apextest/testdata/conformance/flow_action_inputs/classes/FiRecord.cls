@@ -1,0 +1,1 @@
+public class FiRecord { @InvocableMethod(label='FiRecord') public static void call(List<FiTrig__c> vals) { List<Object> l; if (vals != null) { l = new List<Object>(); for (FiTrig__c v : vals) l.add(v); } FiLog.take(l); } }

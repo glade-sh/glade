@@ -261,6 +261,7 @@ func (vm *VM) reportsDescribeReport(args []Value) (Value, error) {
 		if err := vm.projectReportAccess(report); err != nil {
 			return Null, err
 		}
+		report = vm.projectReportForUser(report)
 		result := Object("reports.ReportDescribeResult")
 		result.Fields["reportMetadata"] = vm.projectReportMetadata(report)
 		result.Fields["reportExtendedMetadata"] = projectReportExtendedMetadata(report)
@@ -294,7 +295,8 @@ func (vm *VM) reportsGetReportInstance(args []Value) (Value, error) {
 	if !strings.HasPrefix(scalarText(args[0]), "0LG") {
 		return Null, newExceptionError("System.NoDataFoundException", "The instance you requested does not exist.")
 	}
-	if req, ok := vm.localReportRequest(args[0]); ok {
+	// Below API 50 the refusal of Glade 0.5.4 stays.
+	if req, ok := vm.localReportRequest(args[0]); ok && vm.newRefusals() {
 		if report, ok := vm.projectReportDefinition(req.Fields["reportId"]); ok {
 			if err := vm.projectReportAccess(report); err != nil {
 				return Null, err
@@ -1241,6 +1243,7 @@ func (vm *VM) callEnumStaticMember(typeName, method string, args []Value) (Value
 			return Null, true, newExceptionError("NoSuchElementException", "No enum value found called null")
 		}
 		value, err := callNamedEnumStaticMember(canonical, names, method, args)
+		vm.noteEnumConstant(value)
 		return value, true, err
 	}
 	if canonical, names, ok := metadataEnumSpec(typeName); ok {

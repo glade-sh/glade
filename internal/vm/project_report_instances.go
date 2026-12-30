@@ -11,12 +11,17 @@ import (
 // Keep the request private. Apex sees a snapshot of its public fields.
 // A held instance can read completed results without changing its status.
 func (vm *VM) submitProjectReport(report storage.ProjectReportMetadata, metadata Value, details bool) (Value, error) {
+	if !vm.newRefusals() {
+		// Glade 0.5.4 refused every asynchronous report. Without a row below
+		// API 50 that answer stays.
+		return Null, reportsReportBoundary("reports.ReportManager.runAsyncReport", databaseResultIDValue(report.ID))
+	}
 	if err := vm.projectReportAccess(report); err != nil {
 		return Null, err
 	}
 	rid := databaseResultIDValue(report.ID)
 	explicit := metadata.Kind != ValueNull
-	if len(report.Columns) == 0 || explicit && !reportMetadataStrictMatches(metadata, vm.projectReportMetadata(report)) {
+	if len(report.Columns) == 0 || explicit && !reportMetadataStrictMatches(metadata, vm.projectReportMetadata(vm.projectReportForUser(report))) {
 		return Null, reportsReportBoundary("reports.ReportManager.runAsyncReport", rid)
 	}
 	owner := vm.currentUserID()
@@ -46,6 +51,8 @@ func (vm *VM) submitProjectReport(report storage.ProjectReportMetadata, metadata
 	req.Fields["beforeStop"] = Bool(beforeStop)
 	req.Fields["explicit"] = Bool(explicit)
 	req.Fields["details"] = Bool(details)
+	req.Fields["api"] = String(vm.currentMethod.APIVersion)
+	req.Fields["savedApi"] = String(vm.currentMethod.SavedAPIVersion)
 	vm.reportInstances[id] = req
 	return vm.reportInstanceSnapshot(req), nil
 }
@@ -81,6 +88,9 @@ func (vm *VM) reportInstanceSnapshot(req Value) Value {
 }
 
 func (vm *VM) projectReportInstances(report storage.ProjectReportMetadata) (Value, error) {
+	if !vm.newRefusals() {
+		return Null, reportsReportBoundary("reports.ReportManager.getReportInstances", databaseResultIDValue(report.ID))
+	}
 	if err := vm.projectReportAccess(report); err != nil {
 		return Null, err
 	}
@@ -109,6 +119,11 @@ func (vm *VM) reportInstanceMember(instance Value, method string) (Value, bool, 
 		if !ok {
 			return Null, true, reportsReportBoundary("reports.ReportInstance.getReportResults", req.Fields["reportId"])
 		}
+		// The report belongs to its submission, whoever reads the results.
+		caller, context := vm.currentMethod, vm.typeContextNow
+		vm.currentMethod.APIVersion, vm.currentMethod.SavedAPIVersion = req.Fields["api"].Text, req.Fields["savedApi"].Text
+		vm.typeContextNow = nil
+		defer func() { vm.currentMethod, vm.typeContextNow = caller, context }()
 		if err := vm.projectReportAccess(report); err != nil {
 			return Null, true, err
 		}

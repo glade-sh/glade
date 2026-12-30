@@ -1,0 +1,10 @@
+capture: flow-variables, 2026-12-28, two one-day Developer scratch orgs of a campaign Dev Hub, two
+equal passes in each, flows and classes at 62.0. user en_US, America/Los_Angeles, made-up data.
+org.tsv: the decision rows of the first pass of the first org, outcomes as captured; the name of
+the class is put before the name of the method. Route a is a flow after the save that writes a new record, b one before
+the save, u an interview that Apex starts for the stored record. The route makes no difference.
+Records c1 to c5: T, T2, N, N2, Day, Day2, Pick = abc, abc, 5, 5, 5 Jan, 5 Jan, a; abc, ABC, 5, 4,
+5 Jan, 4 Jan, b; abc, x, 4, 5, 4 Jan, 5 Jan, empty; all empty; abc, empty, 5, empty, 5 Jan, empty,
+a. Records 000 to 111: the three checkboxes. "no record": the flow ended before it wrote.
+FvX rows (x_*): one org, an empty value against 0, negative numbers and old dates. Records v1 to v5:
+N 1234.5, 7, 0, -1234567.89, empty; Day 5 Jan, then 31 Dec, empty.

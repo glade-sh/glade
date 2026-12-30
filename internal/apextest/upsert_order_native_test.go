@@ -19,17 +19,12 @@ var upsertOrderDuplicate = regexp.MustCompile(`\w+ duplicates value on record wi
 // upsertOrderGaps are the cases with a difference, by method. A case that differs
 // at some API versions only names them after "@".
 //
-// All upserts report the same results. What is left:
-//   - A row that a flow refuses ends its group's run before the roll-up triggers
-//     of the other parents, so the log is shorter.
-//   - A flow's failed Apex action has the code UNKNOWN_EXCEPTION at 50.0.
+// All upserts report the same results. What is left: a flow's failed Apex action
+// has the code UNKNOWN_EXCEPTION at 50.0.
 var upsertOrderGaps = map[string][]string{
-	"flowApexAll":   {"n:fi s statement @50.0", "n:fi s:nob statement @50.0", "n:nob s:fi statement @50.0", "s:fi n statement @50.0", "s:fi n:nob statement @50.0", "s:nob n:fi statement @50.0"},
-	"flowApexPart":  {"n:fi s part @50.0", "n:fi s:nob part @50.0", "n:nob s:fi part @50.0", "s:fi n part @50.0", "s:fi n:nob part @50.0", "s:nob n:fi part @50.0"},
-	"flowApexTwo":   {"n:fi n s all", "n:noa s:fi all @50.0", "s:noa n:fi all @50.0"},
-	"flowFaultTwo":  {"n:fx n s all"},
-	"oneKindInsert": {"n n:fx insert"},
-	"oneKindUpdate": {"s s:fx update"},
+	"flowApexAll":  {"n:fi s statement @50.0", "n:fi s:nob statement @50.0", "n:nob s:fi statement @50.0", "s:fi n statement @50.0", "s:fi n:nob statement @50.0", "s:nob n:fi statement @50.0"},
+	"flowApexPart": {"n:fi s part @50.0", "n:fi s:nob part @50.0", "n:nob s:fi part @50.0", "s:fi n part @50.0", "s:fi n:nob part @50.0", "s:nob n:fi part @50.0"},
+	"flowApexTwo":  {"n:fi n s all @50.0", "n:noa s:fi all @50.0", "s:noa n:fi all @50.0"},
 }
 
 // upsertOrderGap reports whether a case of a method is a known difference.
@@ -153,6 +148,32 @@ func checkUpsertOrder(t *testing.T) {
 				t.Errorf("compared %d methods, native has %d", seen, len(native[api]))
 			}
 		})
+	}
+}
+
+// TestRefusedFlowCreateBelowAPI50 keeps the turns of the parents in code saved
+// before API 50: none for the rows beside one whose flow could not create its
+// record. The expected ends are those of 0.5.4 for the same classes.
+func TestRefusedFlowCreateBelowAPI50(t *testing.T) {
+	cases := map[string]struct{ name, end string }{
+		"oneKindInsert": {"n n:fx insert", "MBI1[bad]"},
+		"oneKindUpdate": {"s s:fx update", "MBI1[bad]"},
+	}
+	seen := 0
+	for _, suite := range Run(newConformanceProjectCache(t).index(t, "49.0", upsertOrderFiles(t, "49.0")), Options{NoDiskCache: true, Parallelism: 4}).Suites {
+		for _, result := range suite.Cases {
+			want, ok := cases[result.MethodName]
+			if !ok || result.Problem == nil {
+				continue
+			}
+			seen++
+			if got := upsertOrderCases(strings.TrimPrefix(result.Problem.Message, "Assertion Failed: "))[want.name]; !strings.HasSuffix(got, want.end) {
+				t.Errorf("%s: %s\ngot  %s\nwant the end %s", result.MethodName, want.name, got, want.end)
+			}
+		}
+	}
+	if seen != len(cases) {
+		t.Errorf("compared %d methods, want %d", seen, len(cases))
 	}
 }
 

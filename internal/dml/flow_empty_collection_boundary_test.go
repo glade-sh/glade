@@ -7,8 +7,8 @@ import (
 )
 
 // Empty collection outcomes were captured only for the matrix field types in
-// testdata/native-capture/flow_type_matrix/org.tsv (empty rows); other field
-// types stay unsupported whatever the list holds.
+// testdata/native-capture/flow_type_matrix/org.tsv (empty rows) and, for multi-select, in
+// flow_in_not_in/org.tsv (1.*.Mul__c.*.never and empty); other field types stay unsupported whatever the list holds.
 func TestFlowEmptyCollectionFieldTypeBoundary(t *testing.T) {
 	org := storage.NewOrgState()
 	engine := NewEngine(&org)
@@ -25,7 +25,7 @@ func TestFlowEmptyCollectionFieldTypeBoundary(t *testing.T) {
 		{"boolean", storage.FieldBoolean, true},
 		{"date", storage.FieldDate, true},
 		{"datetime", storage.FieldDateTime, true},
-		{"multipicklist", storage.FieldMultiPicklist, false},
+		{"multipicklist", storage.FieldMultiPicklist, true},
 		{"time", storage.FieldTime, false},
 		{"address", storage.FieldAddress, false},
 		{"location", storage.FieldLocation, false},

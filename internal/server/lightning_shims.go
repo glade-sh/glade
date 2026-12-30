@@ -47,7 +47,7 @@ func (s *Server) handleLightningShims(w http.ResponseWriter, r *http.Request, pa
 	case "user":
 		s.serveUserShim(w, r, parts[1:])
 	case "i18n":
-		s.serveI18nShim(w, parts[1:])
+		s.serveI18nShim(w, r, parts[1:])
 	case "lightning":
 		s.serveLightningAPIShim(w, parts[1:])
 	default:
@@ -337,10 +337,15 @@ func (s *Server) serveUserShim(w http.ResponseWriter, r *http.Request, parts []s
 	writeJavaScript(w, []byte(lwcbrowser.UserModuleJS(token, string(s.currentUser(r, "").ID))))
 }
 
-func (s *Server) serveI18nShim(w http.ResponseWriter, parts []string) {
+func (s *Server) serveI18nShim(w http.ResponseWriter, r *http.Request, parts []string) {
 	token := shimToken(parts)
 	if token == "" {
 		writeSalesforceError(w, errUnknownEndpoint, "invalid i18n shim")
+		return
+	}
+	if token == "timeZone" {
+		org := s.ensureLocalOrg()
+		writeJavaScript(w, []byte(lwcbrowser.TimeZoneModuleJS(userZone(s.currentUser(r, ""), org).String())))
 		return
 	}
 	writeJavaScript(w, []byte(lwcbrowser.I18nModuleJS(token)))

@@ -227,7 +227,9 @@ func FlowVersionRejectionsFromShapes(p Project, shapes map[string]FlowVersionSha
 		}
 		major, err := strconv.ParseFloat(shape.APIVersion, 64)
 		// FLOW-DEPLOY-67-USERMODE and FLOW-DEPLOY-68 in api68_native.
-		if shape.RunInMode != "UserMode" || err != nil || major >= 68 {
+		// NATIVE flow_user_mode/org.tsv 2.Aq2_none_UserMode. An omitted
+		// version receives the same rejection as an explicit 49.0.
+		if shape.RunInMode != "UserMode" || (err != nil && shape.APIVersion != "") || major >= 68 {
 			// The run mode and property refusals come before this one
 			// (flow_api_version/deploy.tsv, ModeSet).
 			if shape.APIVersionProblem != "" && unsupportedActionProperty == "" {

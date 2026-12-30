@@ -4928,6 +4928,13 @@ func (vm *VM) evalInstanceOf(value Value, target string) Value {
 		return Bool(true)
 	}
 	if value.Kind == ValueObject {
+		// The Name behind a lookup with several targets is none of them.
+		// NATIVE lookup_parent_types/org.tsv RtTypeTest.ownerQueue, RtOwner.otherUser istest 50.0-68.0
+		if value.Fields[jsonSObjectQueryProjectionField].Runtime == "Name" && vm.newRefusals() {
+			if _, known := vm.resolveObjectName(target); known && !strings.EqualFold(target, "Name") {
+				return Bool(false)
+			}
+		}
 		if matched, handled := vm.schemaRecordValueMatches(value, target); handled {
 			return Bool(matched)
 		}

@@ -85,6 +85,11 @@ func findActiveToolchainRoot() (string, string, error) {
 	if root, ok := explicitToolchainRoot(); ok {
 		return root, "ok (explicit)", nil
 	}
+	if root, ok, err := activePackagedRoot(); err != nil {
+		return "", "", err
+	} else if ok {
+		return root, "ok (packaged)", nil
+	}
 	if root, ok := userShareRoot(); ok {
 		return root, "ok (global)", nil
 	}
@@ -121,6 +126,9 @@ func EnsureRootContext(ctx context.Context) (string, error) {
 		if err == nil {
 			defer release()
 		}
+		return root, err
+	}
+	if root, ok, err := activePackagedRoot(); err != nil || ok {
 		return root, err
 	}
 	if err := requireManagedShare(); err != nil {
@@ -466,7 +474,7 @@ func ToolchainStatus() (path string, ok bool, detail string) {
 			return "", false, homeErr.Error()
 		}
 	}
-	if errors.Is(err, os.ErrPermission) || errors.Is(err, syscall.EROFS) {
+	if errors.Is(err, os.ErrPermission) || errors.Is(err, syscall.EROFS) || strings.Contains(err.Error(), "interrupted installer transaction") {
 		return UserShareDir(), false, err.Error()
 	}
 	return UserShareDir(), false, "missing; reinstall the release or install from a Glade source checkout"

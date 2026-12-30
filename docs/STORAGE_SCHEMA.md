@@ -109,6 +109,12 @@ floating-point or timezone behavior. Later VM integration can convert between
 Relationships are represented as metadata, not precomputed object graphs.
 
 - Parent lookups are stored as ID values in reference fields.
+- Every value has the kind of its field: a number field holds a decimal, a date
+  field a date, a checkbox a boolean. Versions before 0.5.6 could store the form
+  of a request instead, such as the text `"7"`. A database load converts these
+  values in memory. The row in the file changes when its record is saved again.
+  Text that is no value of the field stays text. Older versions can open and save
+  the converted rows.
 - `Relationship.ParentRelationship` names the parent traversal used by SOQL,
   for example `Account`.
 - `Relationship.ChildRelationship` names the child subquery collection, for
@@ -182,6 +188,9 @@ Import happens in two passes:
 
 1. Allocate or validate IDs and collect aliases.
 2. Resolve relationship field aliases into IDs and load records.
+
+Seeding, importing and posting a fixture store the records as given. They run
+no Apex triggers or other automation. Edits in `glade db ui` do run them.
 
 Export sorts object names, record IDs, field names, and explicit-null lists to
 keep compatibility fixtures stable in source control. The CLI exposes this

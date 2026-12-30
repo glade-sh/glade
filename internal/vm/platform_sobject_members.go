@@ -2081,6 +2081,10 @@ func (vm *VM) missingSObjectFieldValue(receiver Value, field string) (Value, boo
 		if value, ok := vm.parentRelationshipValue(receiver, field); ok {
 			return value, true
 		}
+		// Source that compiles against Account.Tier reads null in a trigger too.
+		if storage.StandardAccountTier(receiver.Type, field) {
+			return typedNull("String"), true
+		}
 		return Null, false
 	}
 	if fieldDef.Type == storage.FieldCalculated {
@@ -2193,7 +2197,7 @@ func (vm *VM) unknownSObjectFieldError(receiver Value, field string, requireDecl
 		return nil
 	}
 	observed := vm.capturedApexSchemaFields(objectName)[strings.ToLower(field)]
-	if observed.StoredLookupField() != nil {
+	if observed.StoredLookupField() != nil || vm.accountTierField(objectName, field) || vm.earlierAccountTier(objectName, field) {
 		return nil
 	}
 	// Event metadata omits the platform's

@@ -182,7 +182,15 @@ func TestServerKeepsItsStateWhenItCannotStartAgain(t *testing.T) {
 	h.wantCount(3, "Account")
 }
 
-func TestServerDropsAnOpenBulkJob(t *testing.T) {
+// An upload names its records by ID. A save beside it changes nothing about
+// them. After a reset the ID can name another record.
+func TestServerKeepsAnOpenBulkJobUntilAReset(t *testing.T) {
+	for _, reset := range []bool{false, true} {
+		t.Run(fmt.Sprintf("reset %t", reset), func(t *testing.T) { testOpenBulkJob(t, reset) })
+	}
+}
+
+func testOpenBulkJob(t *testing.T, reset bool) {
 	h := newForeignCommitServer(t, nil)
 	id := h.mustInsert("Account", `{"Name":"Target"}`)
 	created := h.call(h.handler, http.MethodPost, foreignCommitREST+"jobs/ingest", `{"object":"Account","operation":"update","contentType":"CSV","lineEnding":"LF"}`)
@@ -198,13 +206,24 @@ func TestServerDropsAnOpenBulkJob(t *testing.T) {
 		t.Fatalf("upload = HTTP %d: %s", recorder.Code, recorder.Body)
 	}
 
-	h.command("exec", "insert new Contact(LastName = 'Beside the job');")
-	closed := h.call(h.handler, http.MethodPatch, foreignCommitREST+"jobs/ingest/"+job.ID, `{"state":"UploadComplete"}`)
-	restarted := h.call(h.beside().handler, http.MethodPatch, foreignCommitREST+"jobs/ingest/"+job.ID, `{"state":"UploadComplete"}`)
-	if closed.Code != restarted.Code || closed.Code != http.StatusNotFound || closed.Body.String() != restarted.Body.String() {
-		t.Fatalf("close job = HTTP %d: %s, want the answer of a new server, HTTP %d: %s", closed.Code, closed.Body, restarted.Code, restarted.Body)
+	complete := func(handler http.Handler) *httptest.ResponseRecorder {
+		return h.call(handler, http.MethodPatch, foreignCommitREST+"jobs/ingest/"+job.ID, `{"state":"UploadComplete"}`)
 	}
-	h.command("exec", "System.assertEquals('Target', [SELECT Name, Site FROM Account WHERE Site = null].Name);", "--dry-run")
+	if !reset {
+		h.command("exec", "insert new Contact(LastName = 'Beside the job');")
+		if closed := complete(h.handler); closed.Code != http.StatusOK {
+			t.Fatalf("close job = HTTP %d: %s", closed.Code, closed.Body)
+		}
+		h.command("exec", "System.assertEquals('bulk', [SELECT Site FROM Account WHERE Name = 'Target'].Site);", "--dry-run")
+		return
+	}
+	h.command("db", "reset")
+	h.command("exec", "insert new Account(Name = 'Replacement');")
+	closed, unknown := complete(h.handler), complete(h.beside().handler)
+	if closed.Code != http.StatusNotFound || closed.Code != unknown.Code || closed.Body.String() != unknown.Body.String() {
+		t.Fatalf("close job = HTTP %d: %s, want the answer of a new server, HTTP %d: %s", closed.Code, closed.Body, unknown.Code, unknown.Body)
+	}
+	h.command("exec", "Account a = [SELECT Id, Name, Site FROM Account]; System.assertEquals('"+id+"', String.valueOf(a.Id).left("+fmt.Sprint(len(id))+")); System.assertEquals('Replacement', a.Name); System.assertEquals(null, a.Site);", "--dry-run")
 }
 
 func TestServerTakesAChangedProject(t *testing.T) {

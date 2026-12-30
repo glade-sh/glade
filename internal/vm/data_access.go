@@ -2,6 +2,7 @@ package vm
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -44,7 +45,7 @@ func (indexes *DataAccessIndexes) ForUser(org storage.OrgState, user storage.Rec
 	m.beginPermissionCheckMemo()
 	// One clock and one set of live grants for the entire request.
 	m.permissionChecks.actor = string(user.ID)
-	m.permissionChecks.active = m.resolvePermissionSources(string(user.ID), true, true)
+	m.permissionChecks.active = slices.Clip(m.userGrants(string(user.ID)).Sources)
 	m.beginRecordAccessPass()
 	m.beginCaseShareLookup()
 	m.beginPartnerLeadReadPass()
@@ -58,8 +59,51 @@ func (indexes *DataAccessIndexes) ForUser(org storage.OrgState, user storage.Rec
 	return a
 }
 
+// Refuses reports an explicit "no" of the user's grants to read an object, or a
+// field of it: a permission row says no and none says yes. Without a row there
+// is no refusal, unlike Object and ReadField, which ask for a grant. It is for
+// records that profiles cannot give rights to, as the fields of ApexLog.
+func (a *DataAccess) Refuses(object, field string) bool {
+	m := a.machine
+	sources := append([]permissionGrantSource{{ID: a.profileID}, {ID: m.profileOwnedPermissionSetID(a.profileID)}}, m.assignedPermissionSources(a.userID)...)
+	refused := false
+	for _, source := range sources {
+		if source.ID == "" {
+			continue
+		}
+		var allowed, stated bool
+		if field == "" {
+			_, stated = m.explicitObjectPermission(source.ID, object, "isAccessible")
+			allowed = m.sourceObjectPermission(source, object, "isAccessible")
+		} else {
+			_, stated = m.explicitFieldPermission(source.ID, object, field, "isAccessible")
+			allowed = m.sourceFieldPermission(source, object, field, "isAccessible")
+		}
+		if allowed {
+			return false
+		}
+		refused = refused || stated
+	}
+	return refused
+}
+
 func (a *DataAccess) UserID() storage.ID {
 	return storage.ID(a.userID)
+}
+
+// UserPermission reports a user permission, such as ManageDataIntegrations,
+// from the user's profile or permission sets.
+func (a *DataAccess) UserPermission(name string) bool {
+	m, field := a.machine, "Permissions"+name
+	if m.recordHasAnyBooleanPermission("Profile", a.profileID, field) {
+		return true
+	}
+	for _, source := range m.assignedPermissionSources(a.userID) {
+		if m.sourceUserPermission(source, field) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *DataAccess) Object(object, method string) bool {
@@ -106,7 +150,8 @@ func (a *DataAccess) Writable(object string, row storage.Record, operation strin
 }
 
 // LookupParent checks the row in the query's table, including schema overlays.
-// A miss in one possible target must not scan it again for every child.
+// A miss in one possible target must not scan it again for every child. A
+// parent that sharing hides is found: the query shows its name (ParentVisible).
 func (a *DataAccess) LookupParent(name string, table storage.ObjectState, id storage.ID) (storage.Record, bool) {
 	if len(table.Records) == 0 || id == "" {
 		return storage.Record{}, false
@@ -122,7 +167,7 @@ func (a *DataAccess) LookupParent(name string, table storage.ObjectState, id sto
 			row, found = table.Records[original.ID]
 		}
 	}
-	return row, found && !row.System.IsDeleted && a.Object(name, "isAccessible") && a.Visible(name, row)
+	return row, found && !row.System.IsDeleted && a.Object(name, "isAccessible")
 }
 
 // RestrictQuery reports the first denied object or field and installs sharing
@@ -202,6 +247,7 @@ func (a *DataAccess) RestrictQuery(org *storage.OrgState, q *soql.Query, ctx *so
 	ctx.RecordVisible = filter(*q)
 	ctx.SemiJoinFilter = filter
 	ctx.ChildRecordVisible = a.Visible
+	ctx.ParentVisible = a.Visible
 	ctx.UserRecordAccess = m.userRecordAccessForRecord
 	ctx.NestedUserRecordAccess = m.userRecordAccessForRecord
 	ctx.AttachmentViewSourceVisible = func(name string, row storage.Record) bool {
@@ -239,6 +285,7 @@ func (a *DataAccess) Search(source, api string, view storage.OrgState) (rows [][
 		m = New(nil)
 		m.Org = &view
 		m.currentMethod.APIVersion = api
+		m.unrestrictedSearch = true
 	} else {
 		mode = "USER_MODE"
 		m = a.machine

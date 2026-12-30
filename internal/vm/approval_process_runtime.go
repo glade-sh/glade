@@ -24,7 +24,7 @@ func (vm *VM) executeApprovalProcess(args []Value) (Value, error) {
 	if request.Kind == ValueList {
 		return vm.executeApprovalProcessList(request, allOrNone)
 	}
-	return vm.executeApprovalProcessRequest(request, allOrNone)
+	return vm.executeApprovalProcessRequest(request, allOrNone, true)
 }
 
 func (vm *VM) executeApprovalProcessList(requests Value, allOrNone bool) (Value, error) {
@@ -35,7 +35,7 @@ func (vm *VM) executeApprovalProcessList(requests Value, allOrNone bool) (Value,
 	failed := false
 	for index, request := range requests.Coll.GetList() {
 		// Collect per-request failures before applying the list's atomic boundary.
-		result, err := vm.executeApprovalProcessRequest(request, false)
+		result, err := vm.executeApprovalProcessRequest(request, false, false)
 		if err != nil {
 			if allOrNone {
 				if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
@@ -71,7 +71,7 @@ func (vm *VM) executeApprovalProcessList(requests Value, allOrNone bool) (Value,
 	return results, nil
 }
 
-func (vm *VM) executeApprovalProcessRequest(request Value, allOrNone bool) (Value, error) {
+func (vm *VM) executeApprovalProcessRequest(request Value, allOrNone, single bool) (Value, error) {
 	if request.Kind == ValueNull {
 		return Null, newExceptionError("System.ListException", "DML statement found null SObject at position 0")
 	}
@@ -80,7 +80,7 @@ func (vm *VM) executeApprovalProcessRequest(request Value, allOrNone bool) (Valu
 	}
 	switch {
 	case strings.EqualFold(request.Type, "Approval.ProcessSubmitRequest") || strings.EqualFold(request.Type, "ProcessSubmitRequest"):
-		return vm.approvalProcessSubmitRequest(request, allOrNone)
+		return vm.approvalProcessSubmitRequest(request, allOrNone, single)
 	case strings.EqualFold(request.Type, "Approval.ProcessWorkitemRequest") || strings.EqualFold(request.Type, "ProcessWorkitemRequest"):
 		return vm.approvalProcessWorkitemRequest(request, allOrNone)
 	default:
@@ -88,7 +88,7 @@ func (vm *VM) executeApprovalProcessRequest(request Value, allOrNone bool) (Valu
 	}
 }
 
-func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone bool) (Value, error) {
+func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone, single bool) (answer Value, err error) {
 	objectID := approvalRequestID(request, "ObjectId")
 	if objectID.Kind == ValueNull {
 		return approvalSubmitFailureResult(allOrNone, "REQUIRED_FIELD_MISSING", "missing required field: [objectId]", []string{"objectId"})
@@ -101,7 +101,14 @@ func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone bool) (Value
 	if !ok {
 		return approvalProcessFailureResult(allOrNone, objectID, "INVALID_CROSS_REFERENCE_KEY", "ObjectId record is missing", []string{"ObjectId"})
 	}
-	definition, ok, err := vm.approvalProcessDefinitionForRequest(request, objectName)
+	var definition storage.Record
+	if single && !allOrNone {
+		definition = vm.initialUpdateDefinition(request, objectName, storage.ID(objectIDText))
+	}
+	initial := definition.ID != ""
+	if !initial {
+		definition, ok, err = vm.approvalProcessDefinitionForRequest(request, objectName)
+	}
 	if err != nil {
 		return Null, err
 	}
@@ -114,7 +121,7 @@ func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone bool) (Value
 		}
 	}
 	routing := storageStringField(definition, "GladeApprovalRouting")
-	if routing == "owner" || routing == "adhoc" {
+	if routing == "owner" || routing == "adhoc" || initial {
 		record, exists := vm.approvalRecordByID(objectName, storage.ID(objectIDText))
 		owner := record.System.OwnerID
 		if owner == "" {
@@ -126,7 +133,7 @@ func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone bool) (Value
 		}
 	}
 	var actorID storage.ID
-	if routing == "adhoc" {
+	if routing == "adhoc" || initial {
 		_, approvers, _ := objectFieldValue(request, "NextApproverIds")
 		if len(approvers.Coll.GetList()) != 1 {
 			return approvalSubmitFailureResult(allOrNone, "REQUIRED_FIELD_MISSING", "missing required field: [nextApproverIds]", []string{"nextApproverIds"})
@@ -143,6 +150,30 @@ func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone bool) (Value
 		actorID, err = vm.approvalSubmitActor(request, definition)
 		if err != nil {
 			return Null, err
+		}
+	}
+	if initial {
+		// Validate before publishing an instance. If creating the work item
+		// fails, the field update and instance belong to the same rollback.
+		point := vm.beginDMLRollbackPoint(true, false)
+		defer func() {
+			defer vm.finishDMLRollbackPoint(point)
+			if err != nil || !answer.Fields["success"].Bool {
+				if restoreErr := vm.restoreDMLRollbackPoint(point); restoreErr != nil {
+					answer, err = Null, restoreErr
+				}
+			}
+		}()
+		record, _ := vm.approvalRecordByID(objectName, storage.ID(objectIDText))
+		vm.recordIsolationJournalMutation(record.Object, record.ID, record, true)
+		engine := vm.newDMLEngine(nil)
+		changed, updateErr := engine.ApplyApprovalFieldUpdate(record, storageStringField(definition, "GladeApprovalUpdate"))
+		if failure, refused := dml.FlowRowFailure(updateErr); refused {
+			row := failure.Result
+			return approvalSubmitFailureResult(false, row.StatusCode, row.Error, row.Fields)
+		}
+		if updateErr != nil || !changed {
+			return Null, unsupportedCallError("Approval.process hosted approval engine routing")
 		}
 	}
 	instanceID, err := vm.approvalCreateProcessInstance(storage.ID(objectIDText), definition)
@@ -255,6 +286,44 @@ func approvalProcessResult(success bool, entityID Value, errors []Value) Value {
 		result.Fields["errors"] = Null
 	}
 	return result
+}
+
+// NATIVE save_ends_values/org.tsv:38-40 istest 62.0. One unnamed,
+// owner-submitted request with the submitter as the sole ad hoc approver.
+// Mixed processes, ambiguous matches and unobserved routes stay hosted.
+func (vm *VM) initialUpdateDefinition(request Value, object string, id storage.ID) storage.Record {
+	if vm.testExecutionEntry == nil || !vm.savedFieldOrderContext() || vm.testContext.SeeAllData || vm.userRunAsDepth() != 0 ||
+		vm.currentSourceAPIVersion() != "62.0" ||
+		approvalRequestString(request, "ProcessDefinitionNameOrId") != "" || approvalRequestID(request, "SubmitterId").Kind != ValueNull {
+		return storage.Record{}
+	}
+	_, skipSpecified := approvalRequestBool(request, "SkipEntryCriteria")
+	actors := approvalRequestIDList(request, "NextApproverIds")
+	if skipSpecified || len(actors) != 1 || !storage.IDsEqual(actors[0], storage.ID(vm.currentUserID())) {
+		return storage.Record{}
+	}
+	record, found := vm.approvalRecordByID(object, id)
+	if !found || record.System.IsDeleted {
+		return storage.Record{}
+	}
+	var selected storage.Record
+	engine := vm.newDMLEngine(nil)
+	for _, process := range vm.Org.Objects["ProcessDefinition"].Records {
+		if !approvalProcessDefinitionActive(process) || !strings.EqualFold(storageStringField(process, "TableEnumOrId"), object) {
+			continue
+		}
+		if storageStringField(process, "GladeApprovalRouting") != "initialFieldUpdate" {
+			return storage.Record{}
+		}
+		match, supported := engine.ApprovalEntryMatches(record, storageStringField(process, "GladeApprovalEntryField"), storageStringField(process, "GladeApprovalEntryValue"))
+		if !supported || match && selected.ID != "" {
+			return storage.Record{}
+		}
+		if match {
+			selected = process
+		}
+	}
+	return selected
 }
 
 func (vm *VM) approvalProcessDefinitionForRequest(request Value, objectName string) (storage.Record, bool, error) {

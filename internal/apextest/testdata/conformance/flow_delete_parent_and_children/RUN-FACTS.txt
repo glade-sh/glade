@@ -1,0 +1,17 @@
+# org A (run1)
+capture: selflookup
+started: 2026-12-28T19:56:27Z
+finished: 2026-12-28T19:58:00Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0; saved @IsTest methods. FnNode__c: lookup to itself, SetNull, flow with a Custom Error; FrNode__c: SetNull, a before-delete flow that only creates a log record; FsNode__c: SetNull, no flow. Restrict cannot be deployed: "Cannot add a self-lookup relationship child with cascade or restrict options to the object itself".
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: selflookup
+started: 2026-12-28T19:56:28Z
+finished: 2026-12-28T20:00:08Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0; saved @IsTest methods. FnNode__c: lookup to itself, SetNull, flow with a Custom Error; FrNode__c: SetNull, a before-delete flow that only creates a log record; FsNode__c: SetNull, no flow. Restrict cannot be deployed: "Cannot add a self-lookup relationship child with cascade or restrict options to the object itself".
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

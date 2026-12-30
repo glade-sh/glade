@@ -676,7 +676,7 @@ func TestGate113ExtraJSONLocations(t *testing.T) {
 			// Staged HTTP bodies are files. A streaming caller must get the same
 			// cursor when a scalar ends at the boundary of a read.
 			req := httptest.NewRequest(method, gateBase(row[0])+route, iotest.OneByteReader(strings.NewReader(body)))
-			if _, err := decodeRecord(req, "Account", ""); err == nil || err.Error() != gateObject(diagnostic.([]any)[0])["message"] {
+			if _, err := (&Server{Org: new(storage.OrgState)}).decodeRecord(req, "Account", ""); err == nil || err.Error() != gateObject(diagnostic.([]any)[0])["message"] {
 				t.Errorf("single-byte reads: %v; expected %s", err, row[5])
 			}
 			if strconv.Itoa(result.code) != row[4] || !reflect.DeepEqual(result.data, diagnostic) || fmt.Sprint(before) != row[6] || fmt.Sprint(after) != row[7] {
@@ -691,7 +691,7 @@ func TestRecordJSONTrailingWhitespaceAllocation(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/services/data/v67.0/sobjects/Account", body)
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
-	record, err := decodeRecord(req, "Account", "")
+	record, err := (&Server{Org: new(storage.OrgState)}).decodeRecord(req, "Account", "")
 	runtime.ReadMemStats(&after)
 	if err != nil || record.Fields["Name"].String != "Memory" {
 		t.Fatalf("decodeRecord returned %v, %v", record, err)

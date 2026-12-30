@@ -24,12 +24,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v115"
+const SemanticABI = "sema-v116"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v91"
+const PlatformABI = "salesforce-platform-v92"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`
@@ -4291,7 +4291,7 @@ func inferSemaArgType(arg string, scope map[string]string) string {
 	if _, _, ok := splitSemaInstanceOf(arg); ok {
 		return "Boolean"
 	}
-	if match := semaNewExpr(arg); len(match) == 2 {
+	if match := semaConstruction(arg); len(match) == 2 {
 		return match[1]
 	}
 	if strings.HasSuffix(arg, ".class") {

@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"maps"
 	"sort"
 	"strconv"
 	"strings"
@@ -36,7 +37,8 @@ func (vm *VM) BeginReportTransaction() func() {
 	}
 }
 
-// reportSnapshot captures the records visible to the separate report transaction.
+// reportSnapshot captures the records visible to the separate report transaction
+// and, of an object whose sharing model is Private, the shares.
 func reportSnapshot(org *storage.OrgState) map[string]storage.ObjectState {
 	if org == nil || len(org.Metadata.ProjectReports) == 0 {
 		return nil
@@ -76,14 +78,61 @@ func reportSnapshot(org *storage.OrgState) map[string]storage.ObjectState {
 		}
 		org.Objects[canonical] = state
 		out[name] = state.CloneRuntimeSnapshot()
+		if !strings.EqualFold(strings.TrimSpace(state.Definition.SharingModel), "Private") {
+			continue
+		}
+		if share, ok := storage.ResolveObjectName(*org, name+"Share"); ok {
+			shares := org.Objects[share]
+			shares.RecordsShared = shares.RecordsShared || shares.Records != nil
+			shares.IndexesShared = shares.IndexesShared || shares.Indexes != nil
+			org.Objects[share] = shares
+			out[name+"Share"] = shares.CloneRuntimeSnapshot()
+		}
 	}
 	return out
+}
+
+// readCommittedSharing lets the sharing checks of a report read the records and
+// shares of its own view. A share that the running transaction adds or deletes
+// is no more part of it than such a record.
+func (vm *VM) readCommittedSharing() func() {
+	if vm.Org == nil || vm.reportSource == nil {
+		return func() {}
+	}
+	// The metadata caches belong to the org itself, so only its tables change.
+	live := vm.Org.Objects
+	view := maps.Clone(live)
+	for _, name := range []string{"Account", "Contact", "Opportunity"} {
+		records, ok := vm.reportSource[name]
+		if !ok {
+			continue
+		}
+		if canonical, ok := storage.ResolveObjectName(*vm.Org, name); ok {
+			view[canonical] = records
+		}
+		if !strings.EqualFold(strings.TrimSpace(records.Definition.SharingModel), "Private") {
+			continue
+		}
+		if canonical, ok := storage.ResolveObjectName(*vm.Org, name+"Share"); ok {
+			shares, ok := vm.reportSource[name+"Share"]
+			if !ok {
+				// The transaction made the table.
+				shares = live[canonical]
+				shares.SetRecords(nil)
+				shares.Indexes = nil
+			}
+			view[canonical] = shares
+		}
+	}
+	vm.Org.Objects = view
+	return func() { vm.Org.Objects = live }
 }
 
 func (vm *VM) runProjectReport(report storage.ProjectReportMetadata, override Value, details bool) (Value, error) {
 	if len(report.Columns) == 0 {
 		return Null, newExceptionError("reports.MetadataException", "Can't run the report because it doesn't have any columns selected. Be sure to add fields as columns to the report through the user interface.")
 	}
+	report = vm.projectReportForUser(report)
 	if override.Kind != ValueNull {
 		var accepted bool
 		var err error
@@ -114,7 +163,27 @@ func (vm *VM) runProjectReport(report storage.ProjectReportMetadata, override Va
 			reportLocation = time.UTC
 		}
 	}
+	earlier := !vm.newRefusals()
+	if !earlier {
+		defer vm.readCommittedSharing()()
+	}
 	defer vm.beginRecordAccessPass()()
+	checkContact := objectName == "Contact" && vm.contactReportChecksContact()
+	// Without the Account of a Contact both scopes list the Contacts of the user.
+	// NATIVE apextest/testdata/conformance/report_read_access/org.tsv AccMore AccNoLink istest 50.0, 62.0, 67.0, 68.0
+	ownContacts := objectName == "Contact" && !earlier && !vm.projectReportLocalUser(vm.projectReportUser()) &&
+		!vm.currentUserFieldPermission("Contact", "AccountId", "isAccessible")
+	visible := func(objectName string, record storage.Record) bool {
+		if earlier && ownerFromFixture(record) {
+			// Glade 0.5.4 gave a record of a fixture no owner, so everybody saw it.
+			record.System.OwnerID = ""
+		}
+		return vm.userModeRecordVisible(objectName, record, vm.currentUserID())
+	}
+	var accounts map[storage.ID]storage.Record
+	if objectName == "Contact" {
+		accounts = make(map[storage.ID]storage.Record)
+	}
 	var records []storage.Record
 	for _, record := range vm.reportSource[objectName].Records {
 		if record.System.IsDeleted {
@@ -127,20 +196,28 @@ func (vm *VM) runProjectReport(report storage.ProjectReportMetadata, override Va
 			}
 		}
 		scopeRecord := record
-		if objectName == "Contact" {
-			account := record.Fields["AccountId"].ID
-			_, parent, found := storage.LookupRecordByID(vm.reportSource["Account"].Records, account)
-			if !found || parent.System.IsDeleted || !vm.userModeRecordVisible("Account", parent, vm.currentUserID()) {
+		if ownContacts {
+			if owner := record.System.OwnerID; !storage.IDsEqual(owner, storage.ID(vm.currentUserID())) {
 				continue
 			}
-			scopeRecord = parent
-		} else if !vm.userModeRecordVisible(objectName, record, vm.currentUserID()) {
+		} else if objectName == "Contact" {
+			account := record.Fields["AccountId"].ID
+			_, parent, found := storage.LookupRecordByID(vm.reportSource["Account"].Records, account)
+			if !found || parent.System.IsDeleted || !visible("Account", parent) {
+				continue
+			}
+			if checkContact && !visible("Contact", record) {
+				continue
+			}
+			scopeRecord, accounts[account] = parent, parent
+		} else if !visible(objectName, record) {
 			continue
 		}
 		if scope := projectReportScope(report); strings.EqualFold(scope, "user") || strings.EqualFold(scope, "my") {
-			owner := scopeRecord.Fields["OwnerId"].ID
-			if owner == "" {
-				owner = scopeRecord.System.OwnerID
+			// A save changes the owner of the record, not the field of a fixture.
+			owner, named := scopeRecord.System.OwnerID, scopeRecord.Fields["OwnerId"].ID
+			if owner == "" || earlier && named != "" {
+				owner = named
 			}
 			if !storage.IDsEqual(owner, storage.ID(vm.currentUserID())) {
 				continue
@@ -188,13 +265,13 @@ func (vm *VM) runProjectReport(report storage.ProjectReportMetadata, override Va
 		facts.AddMapOrder(k)
 	}
 	if len(report.GroupingsDown) == 0 {
-		put("T!T", reportFact(report, records, details))
+		put("T!T", reportFact(report, records, details, accounts))
 	} else {
-		put("T!T", reportFact(report, records, false))
+		put("T!T", reportFact(report, records, false, nil))
 		groups := make([]Value, 0, len(records))
 		for i, record := range records {
 			key := fmtReportIndex(i)
-			put(key+"!T", reportFact(report, []storage.Record{record}, details))
+			put(key+"!T", reportFact(report, []storage.Record{record}, details, accounts))
 			group := Object("reports.GroupingValue")
 			group.Fields["key"] = String(key)
 			group.Fields["label"] = String(reportRecordLabel(record, objectName))
@@ -216,6 +293,30 @@ func (vm *VM) runProjectReport(report storage.ProjectReportMetadata, override Va
 	return result, nil
 }
 
+// ownerFromFixture reports a record that still has the owner that a fixture
+// names. A saved record has its owner only outside the fields.
+func ownerFromFixture(record storage.Record) bool {
+	owner, ok := record.GetField("OwnerId")
+	return ok && record.System.OwnerID != "" && storage.IDsEqual(storage.ID(storageValueIDText(owner)), record.System.OwnerID)
+}
+
+// contactReportChecksContact reports whether a Contact report needs the access
+// of the user to each Contact beside that to its Account. A Contact controlled
+// by its parent follows the Account (report_rows_capture/org.tsv
+// restricted-contacts-hidden and restricted-contacts-visible-parent); no row has
+// an external user there. With an own sharing model a report lists the Contacts
+// that a query of the user finds; no row shows that. Code saved before API 50
+// keeps the answer of 0.5.4.
+func (vm *VM) contactReportChecksContact() bool {
+	if !vm.newRefusals() || strings.EqualFold(vm.objectSharingModel("Contact"), "ControlledByParent") {
+		return false
+	}
+	if _, external, known := vm.externalUserSharingModel("Contact"); external || !known {
+		return true
+	}
+	return !vm.userModeUnrestrictedObject("Contact", vm.currentUserID())
+}
+
 func fmtReportIndex(i int) string { return strconv.Itoa(i) }
 func reportRecordLabel(record storage.Record, objectName string) string {
 	if objectName == "Contact" {
@@ -223,7 +324,9 @@ func reportRecordLabel(record storage.Record, objectName string) string {
 	}
 	return record.Fields["Name"].String
 }
-func reportFact(report storage.ProjectReportMetadata, records []storage.Record, details bool) Value {
+
+// accounts are the Accounts that a Contact report names.
+func reportFact(report storage.ProjectReportMetadata, records []storage.Record, details bool, accounts map[storage.ID]storage.Record) Value {
 	typ := "reports.ReportFactWithSummaries"
 	if details {
 		typ = "reports.ReportFactWithDetails"
@@ -245,8 +348,14 @@ func reportFact(report storage.ProjectReportMetadata, records []storage.Record, 
 				label := "-"
 				switch strings.ToUpper(column) {
 				case "ACCOUNT.NAME":
-					value = databaseResultIDValue(record.ID)
-					label = record.Fields["Name"].String
+					account := record
+					if accounts != nil {
+						account = accounts[record.Fields["AccountId"].ID]
+					}
+					if account.ID != "" {
+						value = databaseResultIDValue(account.ID)
+						label = account.Fields["Name"].String
+					}
 				case "LAST_NAME":
 					value = databaseResultIDValue(record.ID)
 					label = record.Fields["LastName"].String

@@ -36,7 +36,7 @@ func TestProjectRefreshUpdatesOrganizationSeedEdition(t *testing.T) {
 			}
 		}
 		for _, schemaChanged := range []bool{false, true} {
-			refreshed, err := refreshDBProjectBinding("", "", current.Clone(), projectOrg, storage.ProjectBinding{}, nil, 0, schemaChanged)
+			refreshed, err := refreshDBProjectBinding("", "", current.Clone(), projectOrg, storage.ProjectBinding{}, nil, 0, schemaChanged, false)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -36,6 +36,124 @@ jobs:
           echo "::error::distribute_only dispatches must run from refs/heads/main, not $GITHUB_REF"
           exit 1
 
+  # Windows builds and runs in every release, and its files are published only
+  # when both architectures pass. Whether a failure also stops the release is one
+  # switch: the repository variable WINDOWS_BLOCKS_RELEASE. Set it to true to
+  # require Windows. While it is unset, the other platforms are published without
+  # Windows files. The windows-gate job is the only place that reads it.
+  #
+  # Only windows-gate looks at these jobs. Nothing may list "windows" in its
+  # needs: a job that waits for a runner would then hold the release up.
+  windows:
+    needs: [prepare, shared-payload]
+    if: always() && needs.shared-payload.result == 'success' && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/windows.yml
+    with:
+      version: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+      payload_artifact: glade-release-shared-payload
+
+  windows-gate:
+    needs: attest-and-upload
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') && needs.attest-and-upload.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      files: ${{ steps.gate.outputs.files }}
+      required: ${{ steps.gate.outputs.required }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Decide about the Windows files
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WINDOWS_BLOCKS: ${{ vars.WINDOWS_BLOCKS_RELEASE }}
+          WAIT_MINUTES: "30"
+        run: scripts/release-windows-gate.sh
+
+  attest-and-upload-windows:
+    needs: [prepare, windows-gate]
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') && needs.prepare.result == 'success' && needs.windows-gate.outputs.files == 'true' }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - artifact: windows-amd64
+            archive: windows_amd64
+            arch: amd64
+          - artifact: windows-arm64
+            archive: windows_arm64
+            arch: arm64
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Download platform workflow artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: glade-release-platform-${{ matrix.artifact }}
+          path: dist
+      - name: Attest platform archive
+        id: attest-archive
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.zip
+      - name: Attest platform SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.zip
+          sbom-path: dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.zip.sbom.json
+      - name: Verify platform attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ github.ref_name }}
+          ARCHIVE_BUNDLE: ${{ steps.attest-archive.outputs.bundle-path }}
+        run: |
+          archive="dist/glade_${VERSION}_${{ matrix.archive }}.zip"
+          gh attestation verify "$archive" -R "$GITHUB_REPOSITORY"
+          gh attestation verify "$archive" -R "$GITHUB_REPOSITORY" \
+            --predicate-type https://cyclonedx.org/bom
+
+          bundle="${archive}.sigstore.json"
+          existing_assets="$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')"
+          # A retry can produce a fresh signature for the same archive. Reuse
+          # the original asset bytes only after verifying them below.
+          if grep -Fxq -- "${bundle##*/}" <<<"$existing_assets"; then
+            gh release download "$GITHUB_REF_NAME" --pattern "${bundle##*/}" --output "$bundle"
+          else
+            cp -- "$ARCHIVE_BUNDLE" "$bundle"
+          fi
+          gh attestation verify "$archive" --bundle "$bundle" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-digest "$GITHUB_SHA" \
+            --source-ref "$GITHUB_REF"
+      - name: Upload platform release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          scripts/release-asset-upload.sh "$GITHUB_REF_NAME" \
+            dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.zip \
+            dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.zip.sha256 \
+            dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.zip.sbom.json \
+            dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.zip.sigstore.json \
+            dist/glade-dataweave_${{ github.ref_name }}_${{ matrix.archive }}.exe \
+            dist/release-manifest-windows-${{ matrix.arch }}.json
+
   codeql-release:
     name: CodeQL release gate
     if: startsWith(github.ref, 'refs/tags/')
@@ -386,17 +504,24 @@ jobs:
             dist/release-manifest-${{ matrix.artifact }}.json
 
   publish:
-    needs: attest-and-upload
-    if: startsWith(github.ref, 'refs/tags/')
+    needs: [attest-and-upload, windows-gate, attest-and-upload-windows]
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') && needs.attest-and-upload.result == 'success' && needs.windows-gate.result == 'success' && (needs.attest-and-upload-windows.result == 'success' || needs.windows-gate.outputs.required == 'false') }}
     concurrency: release-metadata-${{ github.ref }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      WINDOWS_FILES: ${{ needs.attest-and-upload-windows.result == 'success' }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Match the draft to the Windows result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/release-windows-draft.sh "$GITHUB_REF_NAME" "$WINDOWS_FILES"
       - name: Download platform release assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -410,6 +535,10 @@ jobs:
             --pattern 'glade_*.tar.gz.sha256' \
             --pattern 'glade_*.tar.gz.sbom.json' \
             --pattern 'glade_*.tar.gz.sigstore.json' \
+            --pattern 'glade_*.zip' \
+            --pattern 'glade_*.zip.sha256' \
+            --pattern 'glade_*.zip.sbom.json' \
+            --pattern 'glade_*.zip.sigstore.json' \
             --pattern 'glade-dataweave_*' \
             --pattern 'release-manifest-*.json' \
             --clobber
@@ -554,7 +683,23 @@ jobs:
             "release-manifest-darwin-arm64.json" \
             "release-manifest-linux-amd64.json" \
             "release-manifest-linux-arm64.json" \
-            "release-manifest.json" | LC_ALL=C sort)"
+            "release-manifest.json")"
+          if [[ "$WINDOWS_FILES" == true ]]; then
+            expected_assets+=$'\n'"$(printf '%s\n' \
+              "glade-dataweave_${GITHUB_REF_NAME}_windows_amd64.exe" \
+              "glade_${GITHUB_REF_NAME}_windows_amd64.zip" \
+              "glade_${GITHUB_REF_NAME}_windows_amd64.zip.sbom.json" \
+              "glade_${GITHUB_REF_NAME}_windows_amd64.zip.sha256" \
+              "glade_${GITHUB_REF_NAME}_windows_amd64.zip.sigstore.json" \
+              "release-manifest-windows-amd64.json" \
+              "glade-dataweave_${GITHUB_REF_NAME}_windows_arm64.exe" \
+              "glade_${GITHUB_REF_NAME}_windows_arm64.zip" \
+              "glade_${GITHUB_REF_NAME}_windows_arm64.zip.sbom.json" \
+              "glade_${GITHUB_REF_NAME}_windows_arm64.zip.sha256" \
+              "glade_${GITHUB_REF_NAME}_windows_arm64.zip.sigstore.json" \
+              "release-manifest-windows-arm64.json")"
+          fi
+          expected_assets="$(LC_ALL=C sort <<<"$expected_assets")"
           actual_assets="$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | LC_ALL=C sort)"
           test "$actual_assets" = "$expected_assets"
       - name: Publish immutable GitHub Release
@@ -684,6 +829,16 @@ jobs:
             archive="glade_${VERSION}_${platform}.tar.gz"
             (cd "dist/$VERSION" && sha256sum --check --strict "$archive.sha256")
             gh attestation verify "dist/$VERSION/$archive" \
+              --repo glade-sh/glade \
+              --signer-workflow glade-sh/glade/.github/workflows/release.yml \
+              --source-digest "$GLADE_SHA" \
+              --source-ref "refs/tags/$VERSION"
+          done
+          # Releases before the first Windows one have no zip.
+          for path in "dist/$VERSION"/glade_"${VERSION}"_windows_*.zip; do
+            [[ -f "$path" ]] || continue
+            (cd "dist/$VERSION" && sha256sum --check --strict "${path##*/}.sha256")
+            gh attestation verify "$path" \
               --repo glade-sh/glade \
               --signer-workflow glade-sh/glade/.github/workflows/release.yml \
               --source-digest "$GLADE_SHA" \

@@ -230,11 +230,11 @@ func invocableFlowTextVariable(name string, variables []storage.FlowVariable) bo
 //   - after the clear, it assigns a literal to a text variable and reads no
 //     output (qylit rows).
 func invocableFlowOutputAssignment(assignment storage.FlowAssignment, lookups map[string]string, cleared map[string]bool, variables []storage.FlowVariable) (string, bool) {
-	if !strings.EqualFold(strings.TrimSpace(assignment.Operator), "Assign") || assignment.Formula != "" || len(assignment.Merge) != 0 {
+	if !strings.EqualFold(strings.TrimSpace(assignment.Operator), "Assign") || assignment.Formula != "" && !assignment.HasTextLiteral() || len(assignment.Merge) != 0 {
 		return "", false
 	}
 	source := strings.TrimSpace(assignment.SourceField)
-	if assignment.LiteralValue != "" {
+	if assignment.HasTextLiteral() {
 		return "", source == "" && len(cleared) != 0 && invocableFlowTextVariable(assignment.Target, variables)
 	}
 	name, field, dotted := strings.Cut(source, ".")
@@ -298,7 +298,7 @@ func invocableFlowOutputDecision(step storage.FlowStep, lookups map[string]strin
 			return "", false
 		}
 		assignment := branch.Steps[0].Assignment
-		if branch.Steps[0].Kind != "assignment" || !strings.EqualFold(strings.TrimSpace(assignment.Operator), "Assign") || assignment.LiteralValue == "" || assignment.Formula != "" || assignment.SourceField != "" || len(assignment.Merge) != 0 {
+		if branch.Steps[0].Kind != "assignment" || !strings.EqualFold(strings.TrimSpace(assignment.Operator), "Assign") || !assignment.HasTextLiteral() || assignment.SourceField != "" || len(assignment.Merge) != 0 {
 			return "", false
 		}
 		if !invocableFlowTextVariable(assignment.Target, variables) {

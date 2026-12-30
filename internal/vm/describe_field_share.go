@@ -180,7 +180,7 @@ func (vm *VM) describeShareFrameOf(share *describeShareCache, frame describeFram
 		return nil
 	}
 	frame.features, frame.featureCount = nil, 0
-	frame.rows, frame.grants = [len(describeRowObjects)]rowsState{}, permissionSourcesKey{}
+	frame.rows, frame.grants = [len(describeRowObjects)]rowsState{}, userGrantsKey{}
 	key := describeShareFrameKey{frame: frame, features: strings.Join(vm.Org.Features, "\x00")}
 	share.mu.Lock()
 	defer share.mu.Unlock()

@@ -1,0 +1,1 @@
+public class FiLong { @InvocableMethod(label='FiLong') public static void call(List<Long> vals) { List<Object> l; if (vals != null) { l = new List<Object>(); for (Long v : vals) l.add(v); } FiLog.take(l); } }

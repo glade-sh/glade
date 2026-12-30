@@ -835,10 +835,7 @@ func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
 	}
 	if plan.accountTier {
 		if _, exists := storage.ResolveFieldName(definition, "", "Tier"); !exists {
-			field := plainDeveloperTierField()
-			token := vm.sObjectFieldTokenFromField(name, field)
-			token.Fields["__plainDeveloperTier"] = Bool(true)
-			vm.addSObjectFieldMapFieldEntry(&fieldsMap, name, definition, field, token)
+			vm.addSObjectFieldMapFieldEntry(&fieldsMap, name, definition, plainDeveloperTierField(), vm.accountTierToken(name))
 		}
 	}
 	for _, fieldName := range sortedApexSchemaSupplementFields(capturedFields) {
@@ -2850,7 +2847,7 @@ func (vm *VM) recordTypesForCurrentUser(object string, recordTypes []storage.Rec
 	}
 	copied := false
 	metadata := vm.Org.Objects["PermissionSet"].Definition.Metadata
-	for _, set := range vm.CurrentUserActivePermissionSetIDs() {
+	for _, set := range vm.CurrentUserPermissionSetIDs() {
 		grants := strings.Fields(metadata[storage.PermissionSetRecordTypeGrantKey(storage.ID(set))])
 		if len(grants) == 0 {
 			continue
@@ -4376,9 +4373,7 @@ func (vm *VM) describePlainDeveloperTier(objectName string) (Value, error) {
 	desc.Fields["inlineHelpText"] = Null
 	desc.Fields["localName"] = String("Tier")
 	desc.Fields["relationshipOrder"] = Null
-	token := vm.sObjectFieldTokenFromField(objectName, plainDeveloperTierField())
-	token.Fields["__plainDeveloperTier"] = Bool(true)
-	desc.Fields["sObjectField"] = token
+	desc.Fields["sObjectField"] = vm.accountTierToken(objectName)
 	return desc, nil
 }
 

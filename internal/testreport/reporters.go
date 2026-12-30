@@ -303,6 +303,12 @@ func writeStyledConsoleProblem(out *strings.Builder, suiteName string, testCase 
 			fmt.Fprintf(out, "  %s\n", line)
 		}
 	}
+	if testCase.Problem.Hint != "" {
+		out.WriteString("\n")
+		for _, line := range strings.Split(testCase.Problem.Hint, "\n") {
+			fmt.Fprintf(out, "  %s\n", line)
+		}
+	}
 	if len(testCase.Problem.Stack) > 0 {
 		out.WriteString("\n")
 		frame := testCase.Problem.Stack[0]

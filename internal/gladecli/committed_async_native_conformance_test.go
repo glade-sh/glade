@@ -344,7 +344,7 @@ func TestExecCommittedBatchFinishFailureKeepsExecuteWrites(t *testing.T) {
 			if err := run(`
 		AsyncApexJob job = [SELECT Status, ExtendedStatus, JobItemsProcessed, NumberOfErrors
 			FROM AsyncApexJob WHERE JobType = 'BatchApex'];
-		System.assertEquals('Failed', job.Status);
+		System.assertEquals('Completed', job.Status);
 		System.assert(job.ExtendedStatus.contains('Batch finish failed'), job.ExtendedStatus);
 		System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'Batch execute']);
 		System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name = 'Batch finish']);

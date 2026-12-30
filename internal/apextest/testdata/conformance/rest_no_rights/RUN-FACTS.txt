@@ -1,0 +1,7 @@
+capture: restnorights
+started: 2026-12-29T10:02:15Z
+finished: 2026-12-29T10:03:13Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: REST 50.0, 62.0, 68.0. A committed Standard User of the scratch org with the permission set CnP2, made by the sf tool, no password. Records of the administrator. id = <right>.<request>. rights: none = no right on the object (CnN__c), read = Read only (CnR__c), all = Read, Create, Edit, Delete, record owned by the user (CnF__c), hidden = the same rights, private object, record of the administrator (CnH__c), missing = a deleted record of CnF__c. Each request has its own record. stored = the name afterwards, read by the administrator.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

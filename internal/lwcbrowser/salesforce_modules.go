@@ -1178,6 +1178,13 @@ export default readActiveLanguages();
 	}
 }
 
+// TimeZoneModuleJS gives the time zone of the page's user. A page context that
+// names another one wins.
+func TimeZoneModuleJS(zone string) string {
+	name, _ := json.Marshal(zone)
+	return strings.ReplaceAll(I18nModuleJS("timeZone"), `"UTC"`, string(name))
+}
+
 func I18nModuleJS(property string) string {
 	if property == "timeZone" {
 		return `function readTimeZone() {

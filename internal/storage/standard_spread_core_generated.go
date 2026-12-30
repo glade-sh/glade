@@ -432,6 +432,8 @@ var standardSpreadCoreObjects = []string{
 	"AssessmentTaskDefinition",
 	"AssetAttribute",
 	"AttributePicklistValue",
+	"CaseTeamMember",
+	"CaseTeamRole",
 	"ChangeRequest",
 	"ConsumptionScheduleShare",
 	"ContactFeed",

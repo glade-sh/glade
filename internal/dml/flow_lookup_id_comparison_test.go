@@ -1,6 +1,7 @@
 package dml
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -33,8 +34,8 @@ func TestFlowLookupInputIDUsesRecordIdentity(t *testing.T) {
 		// No new Flow Reference-field 15/18 observation is claimed here.
 		{"referenceSame15", "Link__c", storage.Field{APIName: "Link__c", Type: storage.FieldReference, ReferenceTo: []string{"Case"}}, storage.IDValue(id15), storage.StringValue(id15), true},
 		{"referenceDifferent15", "Link__c", storage.Field{APIName: "Link__c", Type: storage.FieldReference, ReferenceTo: []string{"Case"}}, storage.IDValue(id15), storage.StringValue(other15), false},
-		// Local preservation controls: invalid IDs must not acquire a new
-		// prefix-only identity rule merely from the field's declared type.
+		// A text that is no Id fails the element (NATIVE flow-filter-operators/more-types
+		// Id_Eq_var and Look_Eq_var "no id", istest 62.0).
 		{"invalidDifferentLength", "Id", storage.Field{APIName: "Id", Type: storage.FieldID}, storage.IDValue(id15), storage.StringValue(id15 + "invalid"), false},
 		{"invalidSameText", "Id", storage.Field{APIName: "Id", Type: storage.FieldID}, storage.IDValue("invalid"), storage.StringValue("invalid"), true},
 	} {
@@ -58,6 +59,12 @@ func TestFlowLookupInputIDUsesRecordIdentity(t *testing.T) {
 				matches, ok := engine.evaluateFlowLookupCriteria(storage.WorkflowCriteriaItem{
 					Field: selected.fieldName, Operation: operation, SourceField: "InputID",
 				}, target, definition, storage.Record{}, storage.ObjectDefinition{}, frame)
+				if strings.HasPrefix(selected.name, "invalid") {
+					if ok || matches {
+						t.Errorf("%s: matches=%v, resolved=%v; want a failure", operation, matches, ok)
+					}
+					continue
+				}
 				if !ok || matches != want {
 					t.Errorf("%s: matches=%v, resolved=%v; want %v", operation, matches, ok, want)
 				}

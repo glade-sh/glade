@@ -25,6 +25,16 @@ func describeReceiver(receiver Value) bool {
 // callDescribeMember answers the members of describe results and of the tokens
 // they come from. None of them changes its receiver for the caller.
 func (vm *VM) callDescribeMember(receiver Value, method string, args []Value, result *Result) (Value, bool, error) {
+	value, handled, err := vm.callDescribeMemberUnnoted(receiver, method, args, result)
+	if handled && err == nil && value.Kind == ValueBool && !value.Bool && strings.HasPrefix(method, "is") {
+		if typeName := strings.TrimPrefix(receiver.Type, "Schema."); typeName == "DescribeFieldResult" || typeName == "DescribeSObjectResult" {
+			vm.noteDescribeRefusal(receiver, method)
+		}
+	}
+	return value, handled, err
+}
+
+func (vm *VM) callDescribeMemberUnnoted(receiver Value, method string, args []Value, result *Result) (Value, bool, error) {
 	switch receiver.Type {
 	case "Schema.SObjectType":
 		if method == "getDescribe" {

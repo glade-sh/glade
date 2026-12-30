@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -29,6 +30,9 @@ func TestInstallFromCWDAuthorizesOnlyCurrentAncestors(t *testing.T) {
 			t.Fatalf("preparation script = %q, want %q", got, want)
 		}
 		return
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("the recording node program is a POSIX shell script")
 	}
 	exe, err := os.Executable()
 	if err != nil {

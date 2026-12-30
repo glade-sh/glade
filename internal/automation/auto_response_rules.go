@@ -54,10 +54,7 @@ func loadAutoResponseRules(p project.Project, read func(string) ([]byte, error))
 					continue
 				}
 				for _, entry := range raw.Entries {
-					next := storage.AutoResponseRuleEntry{Formula: strings.TrimSpace(entry.Formula), BooleanFilter: strings.TrimSpace(entry.BooleanFilter), Template: strings.TrimSpace(entry.Template)}
-					for _, c := range entry.Criteria {
-						next.Criteria = append(next.Criteria, storage.WorkflowCriteriaItem{Field: trimObjectPrefix(strings.TrimSpace(c.Field)), Operation: strings.TrimSpace(c.Operation), Value: c.Value})
-					}
+					next := storage.AutoResponseRuleEntry{Formula: strings.TrimSpace(entry.Formula), BooleanFilter: strings.TrimSpace(entry.BooleanFilter), Template: strings.TrimSpace(entry.Template), Criteria: ruleCriteriaItems(object, entry.Criteria)}
 					for _, templatePath := range cur.EmailTemplateFiles {
 						if !strings.HasSuffix(strings.ToLower(templatePath), ".email-meta.xml") {
 							continue

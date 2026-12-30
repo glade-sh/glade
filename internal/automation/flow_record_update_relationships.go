@@ -16,7 +16,8 @@ const processBuilderPersonAccountsFeature = "__glade_process_person_accounts"
 // metadata before lowering the update; relationship names need not be object
 // names, and polymorphic relationships do not identify a single target.
 func flowResolveStandardRelationshipUpdates(raw *flowXML, definitions ...storage.ObjectDefinition) {
-	if len(raw.RecordUpdates) == 0 || !strings.EqualFold(strings.TrimSpace(raw.Start.TriggerType), "RecordAfterSave") {
+	trigger := strings.TrimSpace(raw.Start.TriggerType)
+	if len(raw.RecordUpdates) == 0 || !strings.EqualFold(trigger, "RecordAfterSave") && !strings.EqualFold(trigger, "RecordBeforeDelete") {
 		return
 	}
 	definition, ok := storage.StandardObjectDefinition(strings.TrimSpace(raw.Start.Object))
@@ -48,6 +49,77 @@ func flowResolveStandardRelationshipUpdates(raw *flowXML, definitions ...storage
 			}
 			update.Object = field.ReferenceTo[0]
 			break
+		}
+	}
+}
+
+// flowResolveRelatedChildren names the object of an Update Records element that updates
+// the children of the record, or those of its parent. A relationship that neither the
+// project nor the standard objects have stays unresolved, and the element is named as left
+// out.
+func flowResolveRelatedChildren(raw *flowXML, definitions ...map[string]storage.ObjectDefinition) {
+	project := map[string]storage.ObjectDefinition{}
+	if len(definitions) > 0 && definitions[0] != nil {
+		project = definitions[0]
+	}
+	find := func(name string) (storage.ObjectDefinition, bool) {
+		for known, definition := range project {
+			if strings.EqualFold(known, name) {
+				return definition, true
+			}
+		}
+		return storage.StandardObjectDefinition(name)
+	}
+	for i := range raw.RecordUpdates {
+		update := &raw.RecordUpdates[i]
+		path := storage.FlowRelatedPath(update.InputReference)
+		current, ok := find(strings.TrimSpace(raw.Start.Object))
+		if strings.TrimSpace(update.Object) != "" || len(path) == 0 || !ok {
+			continue
+		}
+		for _, relationship := range path[:len(path)-1] {
+			var lookup storage.Field
+			if lookup, ok = storage.ParentLookup(current, relationship); ok {
+				current, ok = find(lookup.ReferenceTo[0])
+			}
+			if !ok {
+				break
+			}
+		}
+		if !ok {
+			continue
+		}
+		relationship := path[len(path)-1]
+		if _, parent := storage.ParentLookup(current, relationship); parent {
+			continue // The element updates one parent; the other reader has it.
+		}
+		update.Object = flowRelatedChildObject(project, current.APIName, relationship)
+	}
+}
+
+func flowRelatedChildObject(project map[string]storage.ObjectDefinition, parent, relationship string) string {
+	for _, child := range project {
+		if _, ok := storage.ChildLookup(child, parent, relationship); ok {
+			return child.APIName
+		}
+	}
+	for _, name := range storage.KnownStandardObjectNames() {
+		if child, ok := storage.StandardObjectDefinition(name); ok {
+			if _, ok := storage.ChildLookup(child, parent, relationship); ok {
+				return child.APIName
+			}
+		}
+	}
+	return ""
+}
+
+// flowResolveOwnDeletes names the object of a Delete Records element that deletes the
+// record which started the flow.
+func flowResolveOwnDeletes(raw *flowXML) {
+	for i := range raw.RecordDeletes {
+		del := &raw.RecordDeletes[i]
+		if strings.TrimSpace(del.Object) == "" && strings.EqualFold(strings.TrimSpace(del.InputReference), "$Record") && strings.EqualFold(strings.TrimSpace(raw.Start.TriggerType), "RecordAfterSave") {
+			del.Object = strings.TrimSpace(raw.Start.Object)
 		}
 	}
 }

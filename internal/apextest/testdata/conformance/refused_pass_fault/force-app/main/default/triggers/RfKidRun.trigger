@@ -1,0 +1,1 @@
+trigger RfKidRun on RfKid__c (before update, after update) { List<String> l = new List<String>(); for (RfKid__c k : Trigger.new) l.add(k.Name + '=' + k.Note__c); RfState.log.add((Trigger.isBefore ? 'KB(' : 'KA(') + String.join(l, ' ') + ')'); }

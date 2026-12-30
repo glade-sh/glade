@@ -25,6 +25,26 @@ type Index struct {
 	Workflows              []Workflow              `json:"workflows,omitempty"`
 	Flows                  []Flow                  `json:"flows,omitempty"`
 	Diagnostics            []diagnostic.Diagnostic `json:"diagnostics,omitempty"`
+	// Noted are the parts of flows that were always left out without a diagnostic. They
+	// are apart from Diagnostics because a process with a diagnostic is left unrun.
+	// Index.Dropped lists them with the others.
+	Noted []diagnostic.Diagnostic `json:"noted,omitempty"`
+	// definitions are the objects of the project that the flows were read with.
+	definitions map[string]storage.ObjectDefinition
+	labels      func() map[string]bool
+}
+
+// ObjectDefinitions are the objects of the project that the flows were read with, or nil
+// for a project without flows or without objects.
+func (idx Index) ObjectDefinitions() map[string]storage.ObjectDefinition { return idx.definitions }
+
+// LabelNames reads the names of the custom labels of the project. It reads the files each
+// time.
+func (idx Index) LabelNames() map[string]bool {
+	if idx.labels == nil {
+		return nil
+	}
+	return idx.labels()
 }
 
 // FlowMetadataVersionError reports Flow components rejected by the package
@@ -53,6 +73,10 @@ type Flow struct {
 	Rules       []storage.FlowRule `json:"rules,omitempty"`
 	Declaration *storage.FlowRule  `json:"declaration,omitempty"`
 	File        string             `json:"file,omitempty"`
+	// noted are the parts that were always left out without a diagnostic; see Index.Noted.
+	noted []diagnostic.Diagnostic
+	// subflows are the calls of other flows; see noteSubflowsWithoutOrder.
+	subflows []flowSubflowXML
 }
 
 type workflowXML struct {
@@ -146,16 +170,19 @@ func LoadProject(p project.Project, metadataReaders ...func(string) ([]byte, err
 	}
 	schemaLoader := newProjectSchemaLoader(p)
 	flowDefinitions := flowProjectRelationshipDefinitions(p, schemaLoader)
+	idx.definitions = flowDefinitions
+	quickActions := loadFlowQuickActions(p, readMetadata)
 	flowPaths := make([]string, 0, len(p.FlowFiles))
 	for _, path := range p.FlowFiles {
-		flow, diagnostics, err := loadFlowWith(p.ReadFile, path, p.SourceAPIVersion, flowDefinitions)
+		flow, diagnostics, err := loadFlowWith(p.ReadFile, path, p.SourceAPIVersion, quickActions, flowDefinitions)
 		if err != nil {
-			idx.Diagnostics = append(idx.Diagnostics, loadFailure(path, "flow", flowFileName(path), err))
+			idx.Diagnostics = append(idx.Diagnostics, flowLoadFailure(path, err))
 			continue
 		}
 		idx.Flows = append(idx.Flows, flow)
 		flowPaths = append(flowPaths, path)
 		idx.Diagnostics = append(idx.Diagnostics, diagnostics...)
+		idx.Noted = append(idx.Noted, flow.noted...)
 	}
 	flowValidateProjectTransformTargets(p, &idx)
 	if err := leaveUncoveredProcessesUnrun(p.ReadFile, &idx, flowPaths, flowDefinitions, project.EffectiveOrgShapeFeatures(p)); err != nil {
@@ -176,6 +203,10 @@ func LoadProject(p project.Project, metadataReaders ...func(string) ([]byte, err
 	if err := flowCoreValidateProjectDeleteFilters(p, &idx); err != nil {
 		return Index{}, err
 	}
+
+	noteSubflowsWithoutOrder(&idx)
+	markSubflowOutputs(&idx)
+	idx.labels = func() map[string]bool { return customLabelNames(p, readMetadata) }
 
 	if order := p.ProcessBuilderPackageOrder(); len(order) != 0 {
 		packageOrder := make(map[string]int, len(order))
@@ -320,21 +351,16 @@ func loadWorkflowWithUpdates(read func(string) ([]byte, error), path string, ext
 	}
 	for _, rawRule := range raw.Rules {
 		rule := storage.WorkflowRule{
-			Name:    firstNonBlank(rawRule.FullName, filepath.Base(path)),
-			Active:  rawRule.Active,
-			Formula: strings.TrimSpace(rawRule.Formula),
+			Name:          firstNonBlank(rawRule.FullName, filepath.Base(path)),
+			Active:        rawRule.Active,
+			Formula:       strings.TrimSpace(rawRule.Formula),
+			BooleanFilter: strings.TrimSpace(rawRule.BooleanFilter),
+			Criteria:      ruleCriteriaItems(objectNameFromWorkflowPath(path), rawRule.CriteriaItems),
 		}
 		ruleCanRunActions := rawRule.Active && len(rawRule.Actions) > 0
 		if ruleCanRunActions && !workflowBooleanFilterSupported(rawRule.BooleanFilter, len(rawRule.CriteriaItems)) {
-			diagnostics = append(diagnostics, unsupported(path, rule.Name, "workflow booleanFilter is not supported; criteriaItems use implicit AND"))
+			diagnostics = append(diagnostics, unsupported(path, rule.Name, "workflow booleanFilter is not supported; only AND, OR and brackets are"))
 			continue
-		}
-		for _, rawCriteria := range rawRule.CriteriaItems {
-			rule.Criteria = append(rule.Criteria, storage.WorkflowCriteriaItem{
-				Field:     trimObjectPrefix(strings.TrimSpace(rawCriteria.Field)),
-				Operation: strings.TrimSpace(rawCriteria.Operation),
-				Value:     strings.TrimSpace(rawCriteria.Value),
-			})
 		}
 		for _, action := range rawRule.Actions {
 			actionType := strings.TrimSpace(action.Type)
@@ -431,6 +457,9 @@ func unsupported(path, rule, message string) diagnostic.Diagnostic {
 	return diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: "GLADEAUTO001", Message: message, File: path}
 }
 
+// FileNotLoadedCode is the code of an automation file that could not be loaded.
+const FileNotLoadedCode = "GLADEAUTO003"
+
 // loadFailure reports an automation file that could not be read or parsed.
 // Nothing in the file runs; every other automation file still loads.
 func loadFailure(path, kind, name string, err error) diagnostic.Diagnostic {
@@ -438,7 +467,7 @@ func loadFailure(path, kind, name string, err error) diagnostic.Diagnostic {
 	if name != "" {
 		message = name + ": " + message
 	}
-	return diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: "GLADEAUTO003", Message: message, File: path}
+	return diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: FileNotLoadedCode, Message: message, File: path}
 }
 
 func objectNameFromWorkflowPath(path string) string {
@@ -452,6 +481,9 @@ func workflowBooleanFilterSupported(filter string, criteriaItems int) bool {
 	filter = strings.TrimSpace(filter)
 	if filter == "" {
 		return true
+	}
+	if strings.Count(filter, "(") != strings.Count(filter, ")") {
+		return false
 	}
 	filter = strings.ReplaceAll(filter, "(", " ")
 	filter = strings.ReplaceAll(filter, ")", " ")
@@ -469,7 +501,7 @@ func workflowBooleanFilterSupported(filter string, criteriaItems int) bool {
 			expectCriterion = false
 			continue
 		}
-		if !strings.EqualFold(token, "AND") {
+		if !strings.EqualFold(token, "AND") && !strings.EqualFold(token, "OR") {
 			return false
 		}
 		expectCriterion = true

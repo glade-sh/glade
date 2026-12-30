@@ -1,0 +1,7 @@
+capture: mutedcustom
+started: 2026-12-29T10:03:32Z
+finished: 2026-12-29T10:04:32Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: metadata 67.0; classes 50.0, 67.0 (class_api read back). MuMember gives customSettingAccesses MuSet__c and customMetadataTypeAccesses MuType__mdt; groups MuOpen = MuMember alone, MuShut = MuMember + the muting set MuMute. MuSet__c: public hierarchy custom setting; MuType__mdt: public type with one record. deploy_*: the muting set with one kind at a time. rows_<group>: SetupEntityAccess rows. user_<group>: a standard user in runAs.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

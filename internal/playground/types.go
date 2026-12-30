@@ -143,7 +143,10 @@ type OrgDiff struct {
 }
 
 type DatabaseSnapshot struct {
-	Objects []DatabaseObject `json:"objects"`
+	// Revision changes when another process has saved. A reset names the one
+	// that the user has looked at.
+	Revision uint64           `json:"revision,omitempty"`
+	Objects  []DatabaseObject `json:"objects"`
 }
 
 type DatabaseObject struct {

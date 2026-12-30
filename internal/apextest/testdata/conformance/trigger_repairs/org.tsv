@@ -1,0 +1,17 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+WrTest.apex_insert_plain	62.0	istest	true	Fail	OBS INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST {bad value for restricted picklist field: Old} (Pick__c) | trigger saw bi Old | stored no record	62.0	62.0
+WrTest.apex_insert_repair	62.0	istest	true	Fail	OBS saved | trigger saw bi Old, ai Open | stored Open	62.0	62.0
+WrTest.apex_update_plain	62.0	istest	true	Fail	OBS INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST {bad value for restricted picklist field: Old} (Pick__c) | trigger saw bu Old | stored null	62.0	62.0
+WrTest.apex_update_repair	62.0	istest	true	Fail	OBS saved | trigger saw bu Old, au Open | stored Open	62.0	62.0
+WrTest.fa_insert_plain	62.0	istest	true	Fail	OBS INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST {We can't save this record because the “Wr_fa” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to update records: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST: bad value for restricted picklist field: Old. You can look up ExceptionCode values in the SOAP API Developer Guide.} () | trigger saw bi null, ai null, bu Old | stored no record	62.0	62.0
+WrTest.fa_insert_repair	62.0	istest	true	Fail	OBS saved | trigger saw bi null, ai null, bu Old, au Open | stored Open	62.0	62.0
+WrTest.fa_update_plain	62.0	istest	true	Fail	OBS INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST {We can't save this record because the “Wr_fa” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to update records: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST: bad value for restricted picklist field: Old. You can look up ExceptionCode values in the SOAP API Developer Guide.} () | trigger saw bu null, au null, bu Old | stored null	62.0	62.0
+WrTest.fa_update_repair	62.0	istest	true	Fail	OBS saved | trigger saw bu null, au null, bu Old, au Open | stored Open	62.0	62.0
+WrTest.fb_insert_plain	62.0	istest	true	Fail	OBS INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST {bad value for restricted picklist field: Old} (Pick__c) | trigger saw bi Old | stored no record	62.0	62.0
+WrTest.fb_insert_repair	62.0	istest	true	Fail	OBS saved | trigger saw bi Old, ai Open | stored Open	62.0	62.0
+WrTest.fb_update_plain	62.0	istest	true	Fail	OBS INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST {bad value for restricted picklist field: Old} (Pick__c) | trigger saw bu Old | stored null	62.0	62.0
+WrTest.fb_update_repair	62.0	istest	true	Fail	OBS saved | trigger saw bu Old, au Open | stored Open	62.0	62.0
+WrTest.wf_insert_plain	62.0	istest	true	Fail	OBS INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST {bad value for restricted picklist field: Old} (Pick__c) | trigger saw bi null, ai null, bu Old | stored no record	62.0	62.0
+WrTest.wf_insert_repair	62.0	istest	true	Fail	OBS saved | trigger saw bi null, ai null, bu Old, au Open | stored Open	62.0	62.0
+WrTest.wf_update_plain	62.0	istest	true	Fail	OBS INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST {bad value for restricted picklist field: Old} (Pick__c) | trigger saw bu null, au null, bu Old | stored null	62.0	62.0
+WrTest.wf_update_repair	62.0	istest	true	Fail	OBS saved | trigger saw bu null, au null, bu Old, au Open | stored Open	62.0	62.0

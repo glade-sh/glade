@@ -1447,6 +1447,15 @@ func (a *Analyzer) checkBodyIRWithScopeOptions(typ typesys.TypeSymbol, member ty
 		}
 	}
 	if diagnostics := sourceSyntaxDiagnostics(typ, body, bodyOffset, source, anonymous); len(diagnostics) > 0 {
+		if rest, ok := bodyWithoutSystemMode(body, diagnostics); ok {
+			// An upsert on a field that is no key is refused before the mode of
+			// an anonymous query. NATIVE parent_key_access/org.tsv pairDefault
+			// and pairSystem anonymous 50.0-68.0.
+			later, deferred := a.checkBodyIRWithScopeOptions(typ, member, rest, bodyOffset, source, base, model, constructability, anonymous, approved)
+			if len(later) > 0 && strings.HasPrefix(semaNativeDiagnosticText(later[0]), "Invalid field for upsert,") {
+				return later, deferred
+			}
+		}
 		return diagnostics, false
 	}
 	if diagnostics := semaForUpdateDiagnostics(typ, member, body, bodyOffset, source); len(diagnostics) > 0 {
@@ -2794,7 +2803,7 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		if hidden, rejected := semaObjectPermissionsHiddenFieldPath(typ.EffectiveAPIVersion, expr.Name, false, *scope, model); rejected {
 			return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Variable does not exist: "+hidden, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Name)), source)}
 		}
-		if field := a.savedPrivacyTokenAbsent(typ, expr.Name, *scope, model); field != "" {
+		if field := a.savedStandardTokenAbsent(typ, expr.Name, *scope, model); field != "" {
 			return []diagnostic.Diagnostic{semaObjectUnknownFieldDiagnostic(typ, member, field, expr.Name, bodyOffset+pos, source)}
 		}
 		fieldReceiver := expr.Name
@@ -2840,7 +2849,7 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 				if a.capturedCustomFieldUnavailable(receiverType, fieldName, scope.anonymous, model) {
 					return []diagnostic.Diagnostic{semaHTTPDiagnostic(typ, "Variable does not exist: "+fieldName, bodyOffset+pos, bodyOffset+pos+len(expr.Name), source)}
 				}
-				visible, captured := storage.StandardSourceFieldVersion(receiverType, fieldName, typ.EffectiveAPIVersion)
+				visible, captured := sourceFieldVersion(typ, receiverType, fieldName)
 				versionHidden := captured && !visible || savedFlowInterviewStatusUnavailable(typ, receiverType, fieldName, model) ||
 					savedWebStoreCartOptionUnavailable(typ, receiverType, fieldName, model, false)
 				namedHidden := scope.anonymous && storage.StandardFeatureNamedOnlyField(receiverType, fieldName)
@@ -3360,7 +3369,7 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 			if a.capturedCustomFieldUnavailable(receiverType, field, scope.anonymous, model) {
 				return []diagnostic.Diagnostic{semaFieldAccessDiagnostic(typ, member, name, "Variable does not exist: "+field, bodyOffset+pos, bodyOffset+pos+max(1, len(name)), source)}
 			}
-			visible, captured := storage.StandardSourceFieldVersion(receiverType, field, typ.EffectiveAPIVersion)
+			visible, captured := sourceFieldVersion(typ, receiverType, field)
 			namedHidden := scope.anonymous && storage.StandardFeatureNamedOnlyField(receiverType, field)
 			// RTEM's API 57 capture covers assignments through a record receiver.
 			fileActionHidden := typ.EffectiveAPIVersion == "57.0" && strings.EqualFold(field, "FileAction") &&
@@ -3683,7 +3692,7 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 			Range: semaRange(source, start, end), HasNativeTokenRange: true}}
 	}
 	if dotted {
-		if field := a.savedPrivacyTokenAbsent(typ, receiverPath, scope, model); field != "" {
+		if field := a.savedStandardTokenAbsent(typ, receiverPath, scope, model); field != "" {
 			return []diagnostic.Diagnostic{semaObjectUnknownFieldDiagnostic(typ, member, field, receiverPath, bodyOffset+pos, source)}
 		}
 		if rootScoped && (a.savedChildRelationshipUnavailable(typ, rootType, fields, model) ||
@@ -5829,7 +5838,7 @@ func (a *Analyzer) checkIRConstructorCall(typ typesys.TypeSymbol, member typesys
 				objectMembers, _, _ := semaLookupTypeMembers(model, resolvedTypeName)
 				withheld = semaCustomFieldMissing(model, objectMembers, arg.Name) || a.missingPackageField(model, objectMembers, arg.Name)
 			}
-			if visible, captured := storage.StandardSourceFieldVersion(resolvedTypeName, arg.Name, typ.EffectiveAPIVersion); withheld || captured && !visible &&
+			if visible, captured := sourceFieldVersion(typ, resolvedTypeName, arg.Name); withheld || captured && !visible &&
 				!semaProjectTypeShadowsPlatform(model, resolvedTypeName) && !a.explicitFeatureFieldDeclared(resolvedTypeName, arg.Name) {
 				message := "Field does not exist: " + arg.Name + " on " + resolvedTypeName
 				item := semaFieldAccessDiagnostic(typ, member, arg.Name, message, bodyOffset+pos, bodyOffset+pos+max(1, len(typeName)), source)
@@ -6364,7 +6373,7 @@ func (a *Analyzer) checkIRAssignmentType(typ typesys.TypeSymbol, member typesys.
 	if strings.HasPrefix(message, "Illegal assignment from ") {
 		d.NativeMessage = message
 	} else {
-		d.NativeMessage = assignmentDiagnosticMessage(targetType, valueType, model)
+		d.NativeMessage = assignmentDiagnosticMessage(qualifiedDiagnosticType(model, typ.Name, targetType), qualifiedDiagnosticType(model, typ.Name, valueType), model)
 	}
 	// The captured row preserves rejection of Account assigned to the List-setting
 	// Id owner field; the field provider now resolves on both routes.
