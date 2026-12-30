@@ -714,15 +714,21 @@ func (e *Engine) upsertByExternalID(record storage.Record, externalIDField strin
 		id, err := e.insertUpsertID(target.Record, statementStamp, target.field != "", pricebookConflicts)
 		return id, true, err
 	}
-	if target.field == "" {
-		if err := e.validateUpsertIDReference(target.Record); err != nil {
-			return "", false, err
-		}
-	}
-	if err := e.updateOneWithInput(target.Record, updateInput{upsert: true}); err != nil {
+	if err := e.updateUpsert(target); err != nil {
 		return "", false, err
 	}
 	return target.ID, false, nil
+}
+
+// A request can arrive with the Id already matched before its triggers ran.
+// Both paths check the parents of the row the triggers leave for the save.
+func (e *Engine) updateUpsert(target upsertTarget) error {
+	if target.field == "" {
+		if err := e.validateUpsertIDReference(target.Record); err != nil {
+			return err
+		}
+	}
+	return e.updateOneWithInput(target.Record, updateInput{upsert: true})
 }
 
 // resolveUpsert finds out whether a row without an Id is new or an update, and

@@ -176,3 +176,25 @@ func externalIDUpsertServer(t *testing.T, automation string, kind storage.FieldT
 	storage.RebuildObjectIndexes(&org, "Account")
 	return s.server, &org
 }
+
+// Request upserts check each unique value against the records saved so far.
+// A later row cannot release its key early just because a trigger runs.
+func TestUpsertChecksUniqueValueBeforeLaterRowMoves(t *testing.T) {
+	for _, automation := range []string{"none", "trigger"} {
+		t.Run(automation, func(t *testing.T) {
+			s, org := externalIDUpsertServer(t, automation, storage.FieldString, true, storage.StringValue("first"))
+			first := onlyAccount(t, org, "before upsert").ID
+			second := storage.ID("001000000000002")
+			putAccount(org, second, map[string]storage.Value{"Name": storage.StringValue("Other"), "Key__c": storage.StringValue("taken")})
+			got := bulkRows(s, "upsert", "Account", "Key__c", []string{"Id", "Key__c"},
+				[]string{string(first), "taken"}, []string{string(second), "free"})
+			if !strings.HasPrefix(got, "[false false DUPLICATE_VALUE ") || !strings.HasSuffix(got, "[true false  ]") {
+				t.Errorf("results: %s", got)
+			}
+			rows := org.Objects["Account"].Records
+			if a, b := rows[first].Fields["Key__c"].String, rows[second].Fields["Key__c"].String; a != "first" || b != "free" {
+				t.Errorf("stored keys %q and %q", a, b)
+			}
+		})
+	}
+}

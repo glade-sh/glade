@@ -6297,7 +6297,11 @@ func (vm *VM) saveUpsertAfterFlows(parents *parentLookup, records, triggerRecord
 		engine.PendingContactRelations = make(map[storage.ID]dml.ContactRelationChanges)
 	}
 	engine.Options = options
-	engine.Options.AllowBatchUniqueValueSwap = true
+	// Requests already matched by NextUpserts keep the engine's row-by-row
+	// uniqueness check. Only an Apex group can exchange keys in one save.
+	if !options.UpsertRowsAreNew {
+		engine.Options.AllowBatchUniqueValueSwap = true
+	}
 	engine.Options.UpsertRowsAreNew = kind == "insert"
 	engine.Options.EnforceUpsertIDInsertDuplicateRules = true
 	engine.Options.PartialSave = !allOrNone

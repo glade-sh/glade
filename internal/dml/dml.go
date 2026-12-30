@@ -1189,11 +1189,7 @@ func (e *Engine) upsert(records []storage.Record, externalIDField string, runs *
 				results[i] = resultFromError(record.ID, err)
 				continue
 			}
-			if err := e.validateUpsertIDReference(record); err != nil {
-				results[i] = resultFromError(record.ID, err)
-				continue
-			}
-			if err := e.updateOne(record); err != nil {
+			if err := e.updateUpsert(upsertTarget{Record: record}); err != nil {
 				results[i] = resultFromError(record.ID, err)
 				continue
 			}
