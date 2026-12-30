@@ -211,16 +211,14 @@ func (e *Engine) flowFilterPrepare(item *storage.WorkflowCriteriaItem, flow stri
 	switch {
 	case item.Formula != "":
 		read = e.flowFilterFormula(item.Formula, record, definition, frame)
+		reference = flowFormulaResource + item.Formula
 	case reference != "":
 		read = e.flowReadReference(item.UnreadReference, item.SourceField, record, definition, frame, own)
 		read = e.flowFilterCalculatedValue(reference, read, record, definition, frame)
 		if e.flowFilterValueDistrusted(*item, definition) {
 			read = flowUnreadOf("$Record." + strings.TrimPrefix(reference, "$Record."))
 		}
-		if element := flowUnfilled(*item, read, frame); element != "" {
-			read = flowUnreadOf(reference)
-			read.note = "Glade does not run " + element + ", which fills it"
-		}
+		read.unfilled = e.flowTemplateUnfilled(reference, record, definition, frame)
 		if strings.EqualFold(reference, "$User.Id") {
 			guard.Route |= flowFilterUserID
 		}
@@ -229,6 +227,14 @@ func (e *Engine) flowFilterPrepare(item *storage.WorkflowCriteriaItem, flow stri
 	default:
 		item.SetGuard(guard)
 		return read
+	}
+	if element := flowUnfilled(*item, read, frame); element != "" {
+		filled := "it"
+		if read.unfilled != "" {
+			filled = "a part of it"
+		}
+		read = flowUnreadOf(reference)
+		read.note = "Glade does not run " + element + ", which fills " + filled
 	}
 	switch read.state {
 	case flowUnsaid:
@@ -339,6 +345,7 @@ func (e *Engine) flowFilterFormula(expression string, record storage.Record, def
 	if frame == nil {
 		return lacks
 	}
+	unfilled := ""
 	values := flowFrameFormulaRecord(frame)
 	tokens := tokenizeFormula(html.UnescapeString(expression))
 	for i, token := range tokens {
@@ -356,6 +363,10 @@ func (e *Engine) flowFilterFormula(expression string, record storage.Record, def
 			continue
 		}
 		read := e.flowReadReference("", token.text, record, definition, frame, false)
+		if element := frame.unfilledBy(token.text); element != "" && (read.empty() || read.state == flowUnsaid || read.state == flowUnread) {
+			unfilled = element
+			lacks.unfilled, read.unfilled = element, element
+		}
 		// A field of $Record with the name of a variable stands in values too
 		// (flow_formula_frame/org.tsv CREATE), and the interview does not hold a calculated one.
 		_, bind := frame.variables[flowFrameKey(token.text)]
@@ -381,7 +392,9 @@ func (e *Engine) flowFilterFormula(expression string, record storage.Record, def
 	if !ok {
 		return lacks
 	}
-	return flowReadOf(value)
+	read := flowReadOf(value)
+	read.unfilled = unfilled
+	return read
 }
 
 // flowFilterFormulaReads reports a global variable that the formula of a filter reads. The

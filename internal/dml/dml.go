@@ -713,7 +713,7 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 	frame.autolaunched = true
 	frame.apexInterview = true
 	frame.apex = input.apex
-	frame.flow, frame.apiVersion = rule.Name, rule.APIVersion
+	frame.flow, frame.apiVersion, frame.unfilled = rule.Name, rule.APIVersion, rule.Unfilled
 	frame.flowStartContext = e.flowStart(input, rule.RunInMode, rule.APIVersion)
 	frame.interview = true
 	frame.stepTargets = rule.StepTargets

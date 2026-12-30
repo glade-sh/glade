@@ -49,6 +49,9 @@ type flowRead struct {
 	// fails marks an unread value whose use fails in Salesforce too. The uses that go
 	// on with other unread values, as up to 0.5.5, fail with it as well.
 	fails bool
+	// unfilled is the element that Glade passes over and that would have filled an empty
+	// value from which a formula or a text template has made this one.
+	unfilled string
 }
 
 func flowReadOf(value storage.Value) flowRead {
@@ -606,7 +609,9 @@ func (e *Engine) flowBindWrites(use flowUse, updates []storage.WorkflowFieldUpda
 		if out == nil {
 			out = append([]storage.WorkflowFieldUpdate(nil), updates...)
 		}
-		out[i].UnreadReference = ""
+		if use.kind != "Subflow" {
+			out[i].UnreadReference = "" // flowPassUnfilled asks for the reference.
+		}
 		if marked != "" && read.state == flowNull && !(holds != nil && e.flowNumberField(definition, update.Field)) {
 			continue // An empty value is written as before. A number would become 0.
 		}

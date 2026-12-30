@@ -269,7 +269,8 @@ type FlowInputUnread struct{ Action, Input, What string }
 
 // FlowActionInputsUnread lists the inputs of the Apex actions of a flow that Glade cannot
 // give, for a record with a value in every field. It asks the function that the save asks,
-// and lists a global variable or a formula without a reader, not what depends on the
+// and lists a global variable, a formula without a reader and a default that the loader
+// did not understand, not what depends on the
 // records of a save. A formula must have no result for an empty record either.
 func FlowActionInputsUnread(org *storage.OrgState, definition storage.ObjectDefinition, rule storage.FlowRule) []FlowInputUnread {
 	engine := &Engine{Org: org}
@@ -294,7 +295,7 @@ func FlowActionInputsUnread(org *storage.OrgState, definition storage.ObjectDefi
 				if _, ok := engine.flowActionFormula(formula, empty); ok {
 					continue
 				}
-			} else if resource, _, _ := strings.Cut(what, " ("); !neverRead(resource) || strings.EqualFold(resource, "$Profile.Name") {
+			} else if resource, _, _ := strings.Cut(what, " ("); !strings.HasPrefix(what, "the default of ") && !neverRead(resource) || strings.EqualFold(resource, "$Profile.Name") {
 				if what = engine.flowSetupMissing(input, full); what == "" {
 					continue
 				}

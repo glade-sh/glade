@@ -1108,7 +1108,7 @@ func (e *Engine) newFlowStepFrame(flowName string, record *storage.Record, defin
 					frame.pause = e.flowBatch.pause
 				}
 			}
-			frame.apiVersion = rule.APIVersion
+			frame.apiVersion, frame.unfilled = rule.APIVersion, rule.Unfilled
 			frame.saveLabel = processFlowLabel(rule)
 			frame.stepTargets = rule.StepTargets
 			frame.templateAPIFormulas = rule.TemplateAPIFormulas
@@ -1203,6 +1203,7 @@ type flowFrame struct {
 	pendingLoopLookups   map[string]bool
 	matchedObjects       map[string]bool
 	variables            map[string]storage.FlowVariable
+	unfilled             map[string]string // storage.FlowRule.Unfilled, never changed in place.
 	scalars              map[string]storage.Value
 	records              map[string]storage.Record
 	nullRecordDefaults   map[string]bool

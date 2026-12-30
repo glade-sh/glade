@@ -582,7 +582,7 @@ func flowRuleReadText(rule storage.FlowRule) string {
 	// A label or file path can contain the name of a Create Records
 	// element. Neither reads the created Id.
 	rule.Label, rule.File = "", ""
-	rule.Variables = nil
+	rule.Variables, rule.Unfilled = nil, nil
 	raw, err := json.Marshal(rule)
 	if err != nil {
 		return "\x00unreadable"

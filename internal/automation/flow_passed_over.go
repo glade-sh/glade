@@ -2,6 +2,7 @@ package automation
 
 import (
 	"encoding/xml"
+	"maps"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -9,13 +10,14 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// A variable that an element fills which Glade passes over is empty in Glade and perhaps
-// not in Salesforce. This file marks every such variable (storage.FlowVariable.Unfilled),
-// for every element that flowDropped names. A filter of Get, Update or Delete Records that
-// would find every record by the empty variable fails (flowUnfilled in dml).
+// What an element fills which Glade passes over is empty in Glade and perhaps not in
+// Salesforce. This file marks every such variable, field and automatic output
+// (storage.FlowRule.Unfilled), for every element that flowDropped names. A filter of Get,
+// Update or Delete Records that would find every record by the empty value fails
+// (flowUnfilled in dml).
 
-// flowPassedOver names, for the parts of a flow that are left out, the variables and
-// elements that lack their value, each with the element that would have filled it.
+// flowPassedOver names, for the parts of a flow that are left out, the variables, fields
+// and elements that lack their value, each with the element that would have filled it.
 func flowPassedOver(raw flowXML, diagnostics []diagnostic.Diagnostic) map[string]string {
 	parts := diagnostics
 	if raw.notes != nil {
@@ -30,7 +32,7 @@ func flowPassedOver(raw flowXML, diagnostics []diagnostic.Diagnostic) map[string
 		is := func(names ...string) bool { return strings.EqualFold(strings.TrimSpace(firstNonBlank(names...)), name) }
 		fills := func(references ...string) {
 			for _, reference := range references {
-				if key := storage.FlowNameRoot(reference); key != "" && by[key] == "" {
+				if key := strings.ToLower(strings.TrimSpace(reference)); key != "" && by[key] == "" {
 					by[key] = name
 				}
 			}
@@ -47,6 +49,13 @@ func flowPassedOver(raw flowXML, diagnostics []diagnostic.Diagnostic) map[string
 				fills(name, lookup.OutputReference)
 				for _, output := range lookup.OutputAssignments {
 					fills(output.AssignToReference)
+				}
+			}
+		}
+		for _, update := range raw.RecordUpdates {
+			if is(update.Name, update.Label) && strings.TrimSpace(update.Object) == "" && flowUpdatesTriggeringRecord(update.InputReference) {
+				for _, field := range update.Fields {
+					fills("$Record." + strings.TrimSpace(field.Field))
 				}
 			}
 		}
@@ -85,25 +94,17 @@ func flowPassedOver(raw flowXML, diagnostics []diagnostic.Diagnostic) map[string
 	return by
 }
 
-// flowMarkUnfilled marks the variables of a flow that lack their value with by, and
-// reports a new mark.
+// flowMarkUnfilled adds by, and all that lacks its value through it, to the marks of a flow
+// (storage.FlowRule.Unfilled), and reports a new mark.
 func flowMarkUnfilled(rule *storage.FlowRule, by map[string]string) bool {
 	if len(by) == 0 {
 		return false
 	}
-	for _, variable := range rule.Variables {
-		if variable.Unfilled != "" {
-			by[storage.FlowNameRoot(variable.Name)] = variable.Unfilled
-		}
-	}
-	rule.SpreadUnfilled(by)
-	marked := false
-	for i := range rule.Variables {
-		if variable := &rule.Variables[i]; variable.Unfilled == "" {
-			variable.Unfilled = by[storage.FlowNameRoot(variable.Name)]
-			marked = marked || variable.Unfilled != ""
-		}
-	}
+	marks := maps.Clone(by)
+	maps.Copy(marks, rule.Unfilled)
+	rule.SpreadUnfilled(marks)
+	marked := len(marks) > len(rule.Unfilled)
+	rule.Unfilled = marks
 	return marked
 }
 
@@ -129,40 +130,38 @@ func markSubflowOutputs(idx *Index) {
 					continue
 				}
 				element := strings.TrimSpace(firstNonBlank(call.Name, call.Label))
+				// Two calls can fill one variable: a mark stays, whatever the other does.
 				if called.OnlyWithoutOrder() {
-					by[storage.FlowNameRoot(element)] = element
+					by[strings.ToLower(element)] = element
+					for _, output := range call.OutputAssignments {
+						if target := strings.ToLower(strings.TrimSpace(output.AssignToReference)); target != "" {
+							by[target] = element
+						}
+					}
+					continue
+				}
+				marks := make(map[string]string, len(called.Unfilled))
+				for name, by := range called.Unfilled {
+					if !strings.Contains(by, " of flow ") {
+						by += " of flow " + called.Name
+					}
+					marks[name] = by
 				}
 				for _, output := range call.OutputAssignments {
-					by[storage.FlowNameRoot(output.AssignToReference)] = subflowOutputUnfilled(called, output.Name, element)
+					called.CopyUnfilled(marks, output.Name, by, output.AssignToReference)
+				}
+				for _, variable := range called.Variables {
+					if variable.IsOutput {
+						called.CopyUnfilled(marks, variable.Name, by, element+"."+variable.Name)
+					}
 				}
 			}
-			for name, element := range by {
-				if name == "" || element == "" {
-					delete(by, name)
-				}
-			}
+			delete(by, "")
 			for j := range idx.Flows[i].Rules {
 				again = flowMarkUnfilled(&idx.Flows[i].Rules[j], by) || again
 			}
 		}
 	}
-}
-
-// subflowOutputUnfilled is the element that would have filled an output of a subflow, or
-// is empty.
-func subflowOutputUnfilled(called storage.FlowRule, output, element string) string {
-	if called.OnlyWithoutOrder() {
-		return element
-	}
-	for _, variable := range called.Variables {
-		if variable.Unfilled != "" && storage.FlowNameRoot(variable.Name) == storage.FlowNameRoot(output) {
-			if strings.Contains(variable.Unfilled, " of flow ") {
-				return variable.Unfilled
-			}
-			return variable.Unfilled + " of flow " + called.Name
-		}
-	}
-	return ""
 }
 
 // customLabelNames reads the names of the custom labels of a project, in small letters. A

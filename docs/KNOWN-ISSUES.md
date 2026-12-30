@@ -537,12 +537,17 @@ other fields, read as 50. No capture covers them.
 `glade check` and the test report name every part of a flow that does not run, with the
 flow, the element and the reason. The save goes on without the part, except where a
 filter needs what the part would have filled: Get, Update or Delete Records with Not In, or
-with another operator than Equal To and Is Null, and a variable that is empty because
-Glade passed over the element that fills it. The element fails then and names both, and
-changes nothing. This covers variables that get their value from such a variable by an
-Assignment, a loop or a subflow, not those that a Decision left empty. A collection that
-holds something is used as it is, also when the part would have added more. These parts
-are passed over:
+with another operator than Equal To and Is Null, and a value that is empty because Glade passed
+over the element that fills it. The element fails then and names both, and changes
+nothing. Such a value is a variable, a field of a record variable or of `$Record`, or the
+automatic output of the element, and what an Assignment, a loop, Get Records or a subflow
+makes of it. A filter by a formula or a text template that names an empty value of this
+kind fails with every operator. Not covered are a variable that a Decision left empty, and
+a value that is not empty: a collection that holds something is used as it is, also when
+the part would have added more, and so is a text that an Assignment or an input of a
+subflow has made with the empty value. The order of the elements does not count: the filter
+also fails where the element that was passed over is on another path. These parts are
+passed over:
 
 - quick actions, except those of type Create that name the field of the parent record
 - Transform into a collection and a Collection Sort of single values
@@ -570,7 +575,9 @@ form of the running user for `en_US`; the other languages have only the number a
   one after the other. Salesforce runs all of them as one batch. An Apex action
   gets all invocations in one call.
 - In a flow of a save, an input that Glade cannot read is null, as in 0.5.5, and the
-  save goes through. `glade check` names the flow, the action and the input. Examples are
+  save goes through. `glade check` names the flow, the action and the input, except where
+  the value depends on the record of the save, such as a formula field of `$Record` that
+  Glade cannot calculate. Examples are
   the server URLs of `$Api`, most fields of `$Organization` and `$Profile`, a `$Label`
   that the project does not have, and a formula that names one of these or a variable
   with such a default. `$Setup`, `$Api.Session_ID`, `$Flow.InterviewGuid` and

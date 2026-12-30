@@ -107,6 +107,7 @@ func TestListNamesInputsOfApexActionsWithoutAValue(t *testing.T) {
 		{"$Api.Enterprise_Server_URL_620", "", "$Api.Enterprise_Server_URL_620"},
 		{"$Profile.UserType", "", "$Profile.UserType"},
 		{"d", "", "$Label.Nowhere (the default of d)"},
+		{"u", "", "the default of u"},
 		{"f", `{!$Record.Name} &amp; {!$Label.Nowhere}`, "$Label.Nowhere"},
 		{"f", `BLANKVALUE({!d}, "x")`, "$Label.Nowhere (the default of d)"},
 		{"f", `NOSUCHFUNCTION({!$Record.Name})`, "the formula "},
@@ -123,6 +124,7 @@ func TestListNamesInputsOfApexActionsWithoutAValue(t *testing.T) {
 <actionCalls><name>Send</name><actionName>Sender</actionName><actionType>apex</actionType><inputParameters><name>text</name><value><elementReference>`+c.reference+`</elementReference></value></inputParameters></actionCalls>
 <formulas><name>f</name><dataType>String</dataType><expression>`+c.formula+`</expression></formulas>
 <variables><name>v</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>
+<variables><name>u</name><dataType>Number</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput><value><elementReference>v</elementReference></value></variables>
 <variables><name>d</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput><value><elementReference>$Label.Nowhere</elementReference></value></variables></Flow>`)
 	}
 	p, err := project.Load(root)

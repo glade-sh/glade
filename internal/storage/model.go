@@ -1207,6 +1207,11 @@ type FlowRule struct {
 	CustomErrors   []FlowCustomError     `json:"customErrors,omitempty"`
 	ApexPlugins    []FlowApexPluginCall  `json:"apexPlugins,omitempty"`
 	Variables      []FlowVariable        `json:"variables,omitempty"`
+	// Unfilled names what lacks its value because Glade passes over the element that would
+	// have filled it, each with that element: variables, elements for their output, and
+	// single fields of them and of $Record, in small letters. A filter does not take them
+	// for empty (FlowUnfilledBy). It does not change after loading.
+	Unfilled map[string]string `json:"unfilled,omitempty"`
 	// StepTargets stores shared connector targets once. Reference steps name a
 	// target instead of recursively embedding its continuation.
 	StepTargets map[string][]FlowStep `json:"stepTargets,omitempty"`
@@ -1427,9 +1432,6 @@ type FlowVariable struct {
 	UnreadReference string `json:"unreadReference,omitempty"`
 	// DefaultUnknown marks a default of another form that Glade does not model.
 	DefaultUnknown bool `json:"defaultUnknown,omitempty"`
-	// Unfilled is the element that Glade passes over and that would have filled the
-	// variable. A filter does not take the variable for empty then.
-	Unfilled string `json:"unfilled,omitempty"`
 }
 
 type FlowBranch struct {
