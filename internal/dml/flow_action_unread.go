@@ -63,6 +63,9 @@ func (c FlowActionContext) Unread(action string, input storage.WorkflowFieldUpda
 		}
 	}
 	what, fails := c.unread(input)
+	if what != "" && c.saves && !fails {
+		c.frame.passOver(action + " input " + input.Name)
+	}
 	if what == "" || c.saves && !fails {
 		return what != "", nil
 	}

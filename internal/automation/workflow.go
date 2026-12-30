@@ -77,6 +77,9 @@ type Flow struct {
 	noted []diagnostic.Diagnostic
 	// subflows are the calls of other flows; see noteSubflowsWithoutOrder.
 	subflows []flowSubflowXML
+	// An entirely omitted flow has no executable rule. Keep its entry
+	// criteria and order only for later interviews of the same save.
+	omittedSave *storage.FlowRule
 }
 
 type workflowXML struct {
@@ -204,8 +207,8 @@ func LoadProject(p project.Project, metadataReaders ...func(string) ([]byte, err
 		return Index{}, err
 	}
 
+	markFlowCallers(idx.Flows)
 	noteSubflowsWithoutOrder(&idx)
-	markSubflowOutputs(&idx)
 	idx.labels = func() map[string]bool { return customLabelNames(p, readMetadata) }
 
 	if order := p.ProcessBuilderPackageOrder(); len(order) != 0 {
@@ -281,6 +284,9 @@ func ApplyToOrg(org *storage.OrgState, idx Index) {
 			flowObjects[objectName] = true
 		}
 		object.Definition.FlowRules = append(object.Definition.FlowRules, flow.Rules...)
+		if flow.omittedSave != nil {
+			object.Definition.FlowRules = append(object.Definition.FlowRules, *flow.omittedSave)
+		}
 		org.Objects[objectName] = object
 	}
 }

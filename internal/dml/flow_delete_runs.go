@@ -45,9 +45,10 @@ func (e *Engine) beginFlowDeleteRun(ids ...storage.ID) (func(), error) {
 	if run.depth > maxFlowDeleteDepth || again >= maxFlowDeleteReentry {
 		return nil, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, flowDeleteRecursionText)
 	}
-	previous := e.deleteRun
-	e.deleteRun = run
-	return func() { e.deleteRun = previous }, nil
+	// A nested delete has its own interviews, even for the same Id.
+	previous, saves := e.deleteRun, e.flowSaves
+	e.deleteRun, e.flowSaves = run, nil
+	return func() { e.deleteRun, e.flowSaves = previous, saves }, nil
 }
 
 func (r *flowDeleteRun) holds(ids []storage.ID) bool {

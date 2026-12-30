@@ -4,7 +4,7 @@
 
 <a name="v056"></a>
 
-## v0.5.6 - 2026-12-30
+## v0.5.6 - 2026-12-31
 
 Glade 0.5.6 brings Flows, workflow rules and saves through the local server closer
 to Salesforce. Many Flows that Glade skipped now run, and saves that Salesforce
@@ -54,8 +54,13 @@ Saves that Glade refuses because it lacks something:
 
 - A filter of Get, Update or Delete Records whose answer in Salesforce is not
   measured, or whose value Glade cannot read, fails the element and changes nothing.
-  The same holds for Not In with a collection that is empty only because Glade passed
-  over the element that fills it. The error names the Flow and the element.
+  The error names the Flow and the element.
+- A flow is incomplete if Glade skips an element, assignment, input or output in that
+  flow, a subflow it calls or an earlier flow in the same save. Delete Records and Update
+  Records then refuse an empty filter value, an empty collection or a formula or template
+  with an empty operand, except for Is Null and empty literals written in the flow.
+  Get Records and Create Records still run, but deleting or updating a collection from
+  such a Get fails and the error names the flow, the element and what Glade skipped.
 
 Flows and rules that run now, so tests can see new values, records and errors:
 

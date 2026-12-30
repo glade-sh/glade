@@ -655,6 +655,7 @@ func compileFlowParts(path string, data []byte, processBuilderSkip, metadataAPI 
 		TextTemplates:                          flowTextTemplateMap(raw.TextTemplates),
 		TemplateAPIFormulas:                    flowTemplateAPIFormulas(raw, formulas),
 	}
+	rule.HasUpdateOrDelete = len(raw.RecordUpdates) != 0 || len(raw.RecordDeletes) != 0
 	rule.Variables = flowDeclarationVariables(raw.Variables)
 	if strings.EqualFold(raw.ProcessType, "AutoLaunchedFlow") && strings.TrimSpace(raw.Start.TriggerType) == "" && len(raw.Variables) == 1 && len(raw.Constants) == 1 && len(raw.ActionCalls) == 2 && len(raw.Assignments) == 1 && len(raw.RecordUpdates) == 1 && len(raw.RecordLookups) == 0 && len(raw.Decisions) == 0 && strings.EqualFold(raw.ActionCalls[0].ActionName, raw.ActionCalls[1].ActionName) {
 		constant := raw.Constants[0]
@@ -708,6 +709,7 @@ func compileFlowParts(path string, data []byte, processBuilderSkip, metadataAPI 
 		if !strings.EqualFold(raw.ProcessType, "Workflow") {
 			flowGiveFormulaTypes(raw, &rule, formulas, raw.frameFormulas)
 		}
+		rule.PassedOver = flowPassedOver(raw, diagnostics)
 		flow.Rules = append(flow.Rules, rule)
 		return flow, diagnostics, nil
 	}
@@ -720,7 +722,7 @@ func compileFlowParts(path string, data []byte, processBuilderSkip, metadataAPI 
 			routedDecisions = true
 		}
 		if target := strings.TrimSpace(decision.DefaultConnector.TargetReference); target != "" {
-			if !flowNodeReferenceModeled(target, raw) {
+			if !flowNodeReferenceModeled(target, raw, variables) {
 				diagnostics = append(diagnostics, flowDropped(path, name, decision.Name, DropRest, fmt.Sprintf("decision %q default connector to %q is not modeled", decision.Name, target)))
 			}
 		}
@@ -859,7 +861,7 @@ func compileFlowParts(path string, data []byte, processBuilderSkip, metadataAPI 
 			diagnostics = append(diagnostics, flowDropped(path, name, firstNonBlank(action.Name, action.Label, action.ActionName), DropElement, fmt.Sprintf("action node %q is not a modeled Apex action", firstNonBlank(action.Name, action.Label, action.ActionName))))
 			continue
 		}
-		raw.noteAction(flowAction)
+		raw.noteAction(action, flowAction)
 		rule.Actions = append(rule.Actions, flowAction)
 	}
 	for _, del := range raw.RecordDeletes {
@@ -928,17 +930,16 @@ func compileFlowParts(path string, data []byte, processBuilderSkip, metadataAPI 
 	if raw.graph != nil && len(raw.graph.targets) > 0 {
 		rule.StepTargets = raw.graph.targets
 	}
+	rule.PassedOver = flowPassedOver(raw, diagnostics)
 	if len(rule.Branches) > 0 || len(rule.Steps) > 0 || len(rule.FieldUpdates) > 0 || len(rule.Actions) > 0 || len(rule.RecordLookups) > 0 || len(rule.RecordCreates) > 0 || len(rule.RecordDeletes) > 0 || len(rule.CustomErrors) > 0 || len(rule.ApexPlugins) > 0 {
 		if !strings.EqualFold(raw.ProcessType, "Workflow") {
 			flowGiveFormulaTypes(raw, &rule, formulas, raw.frameFormulas)
 		}
 		flow.Rules = append(flow.Rules, rule)
+	} else if rule.PassedOver != "" && objectName != "" && (strings.EqualFold(triggerType, "RecordAfterSave") || strings.EqualFold(triggerType, "RecordBeforeSave")) {
+		flow.omittedSave = &rule
 	}
 	sort.Slice(flow.Rules, func(i, j int) bool { return flow.Rules[i].Name < flow.Rules[j].Name })
-	unfilled := flowPassedOver(raw, diagnostics)
-	for i := range flow.Rules {
-		flowMarkUnfilled(&flow.Rules[i], unfilled)
-	}
 	return flow, diagnostics, nil
 }
 
@@ -2761,6 +2762,9 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			modeled = true
 			fault := strings.TrimSpace(subflow.FaultConnector.TargetReference)
 			if flowSubflow, ok := modeledFlowSubflow(subflow, formulas, variables, raw.RecordLookups); ok {
+				if len(flowSubflow.InputAssignments) != len(subflow.InputAssignments) || len(flowSubflow.OutputAssignments) != len(subflow.OutputAssignments) {
+					raw.note(flowSubflow.Name, DropValue, "the subflow call leaves out an input or output assignment")
+				}
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "subflow", FaultTarget: fault, Subflow: flowSubflow})
 			} else {
 				diagnostics = append(diagnostics, flowPart(firstNonBlank(subflow.Name, subflow.Label), DropElement, fmt.Sprintf("subflow node %q is not modeled in routed decision branch", firstNonBlank(subflow.Name, subflow.Label))))
@@ -2839,7 +2843,7 @@ func flowPopulateBranchBody(branch storage.FlowBranch, target, stop string, raw 
 			modeled = true
 			fault := strings.TrimSpace(action.FaultConnector.TargetReference)
 			if flowAction, ok := modeledFlowActionCall(action, formulas, variables, raw.RecordLookups, raw.Constants); ok {
-				raw.noteAction(flowAction)
+				raw.noteAction(action, flowAction)
 				branch.Actions = append(branch.Actions, flowAction)
 				branch.Steps = append(branch.Steps, storage.FlowStep{Kind: "action", FaultTarget: fault, Action: flowAction})
 			} else {
@@ -3565,7 +3569,7 @@ func flowDefaultDecisionTarget(decision flowDecisionXML) string {
 	return ""
 }
 
-func flowNodeReferenceModeled(reference string, raw flowXML) bool {
+func flowNodeReferenceModeled(reference string, raw flowXML, variables map[string]flowVariableXML) bool {
 	reference = strings.TrimSpace(reference)
 	if reference == "" {
 		return false
@@ -3593,6 +3597,12 @@ func flowNodeReferenceModeled(reference string, raw flowXML) bool {
 	for _, action := range raw.ActionCalls {
 		if strings.EqualFold(reference, firstNonBlank(action.Name, action.Label, action.ActionName)) {
 			return true
+		}
+	}
+	for _, proc := range raw.CollectionProcessors {
+		if strings.EqualFold(reference, firstNonBlank(proc.Name, proc.Label)) {
+			_, ok := modeledFlowCollectionProcessor(raw, proc, variables)
+			return ok
 		}
 	}
 	for _, loop := range raw.Loops {

@@ -59,3 +59,28 @@ func (r saveRows) survivors(results []dml.Result, stage string, failures *[]save
 	}
 	return saveRows{slots: slots}
 }
+
+// Before-save interviews can run before Id allocation. Use the same source
+// positions as partial saves, scoped to one attempt, until the Ids are known.
+type flowOmissions map[int]string
+
+func (m *flowOmissions) note(slot int, part string) {
+	if part == "" {
+		return
+	}
+	if *m == nil {
+		*m = make(flowOmissions)
+	}
+	(*m)[slot] = part
+}
+
+func (m flowOmissions) resume(engine *dml.Engine, results []dml.Result, rows saveRows) {
+	if len(m) == 0 {
+		return
+	}
+	for i, r := range results {
+		if r.Success {
+			engine.ContinueFlowSave(r.ID, m[rows.slot(i)])
+		}
+	}
+}

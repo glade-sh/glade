@@ -39,6 +39,7 @@ func (e *Engine) applyFlowExplicitLookupOutputs(lookup storage.FlowRecordLookup,
 		key := flowFrameKey(output.Target)
 		variable, declared := frame.variables[key]
 		if _, _, apex := frame.apexPath(output.Target); !apex && (!declared || variable.IsCollection || flowVariableRecordCollection(variable)) {
+			frame.passOver(lookup.Name + " output " + output.Target)
 			continue
 		}
 		if !matched {
@@ -49,6 +50,7 @@ func (e *Engine) applyFlowExplicitLookupOutputs(lookup storage.FlowRecordLookup,
 		}
 		field, exists := storage.ResolveFieldName(definition, e.Org.Namespace, output.SourceField)
 		if !exists {
+			frame.passOver(lookup.Name + " output " + output.SourceField)
 			continue
 		}
 		value, present := sourceRecordFieldValue(records[0], field)

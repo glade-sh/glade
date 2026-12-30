@@ -76,10 +76,11 @@ func TestValuePersistedCacheMatchesParent(t *testing.T) {
 	// of the project's case status. Version 32 also stores its StatusValues, the Fixed kind
 	// of a filter's value and the CriteriaLogic of Delete Records, and no CriteriaNumbered.
 	// Version 32 also stores flow formula types, variable scales, decision
-	// criteria logic and collection sort options. FlowRule.Unfilled names each
-	// element passed over, without which a restored flow takes what it fills for empty.
+	// criteria logic and collection sort options. FlowRule.PassedOver names
+	// the first omission. HasUpdateOrDelete tells a restored interview
+	// when Get Records must check for empty filters.
 	valueHash, cacheHash := fmt.Sprintf("%x", sha256.Sum256(buffer.Bytes())), fmt.Sprintf("%x", sha256.Sum256(data))
-	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "f4ffc36672804cd35f592f14a061e99b7daae2d82b6906b7f11d6b8ba052540c" {
+	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "494f2653ec11373a0cfaca6d5eddd1c5da582cda86e2a95b2e14bd5683c6ca24" {
 		t.Fatalf("parent byte digests: gob=%s cache=%s", valueHash, cacheHash)
 	}
 }

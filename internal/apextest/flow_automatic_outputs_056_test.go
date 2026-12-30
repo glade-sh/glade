@@ -78,13 +78,28 @@ func TestPassedOverAutomaticOutputLeavesNoEmptyFilter(t *testing.T) {
 		return resource("formulas", name, `<dataType>String</dataType><expression>`+expression+`</expression>`)
 	}
 	record := variable("rec", `<dataType>SObject</dataType><isCollection>false</isCollection><objectType>Rp__c</objectType>`)
+	// Nested calls return an empty output through two frames. Another child
+	// returns a field of a record argument. Neither caller skips an element.
+	subflow("Deep", "First", external("names", "Finish")+assign("Finish", "done", "Assign", str("x"), "")+variable("names", text)+variable("done", text))
+	subflow("Relay", "Child", call("Child", "Deep", "", "names", "")+variable("names", text))
+	subflow("Note", "Copy", assign("Copy", "names", "Assign", ref("given.Note__c"), "")+strings.Replace(record, "rec", "given", 1)+variable("names", text))
+	template := func(name, value string) string {
+		return resource("textTemplates", name, "<isViewedAsPlainText>true</isViewedAsPlainText><text>"+value+"</text>")
+	}
 	body := ""
 	for _, c := range []struct{ name, op, value, first, more string }{
+		{"Relay", "NotEqualTo", "one", "Next", call("Next", "Relay", "", "one", "Do")},
+		{"Argument", "NotEqualTo", "otherText", "First", external("one", "Copy") + assign("Copy", "rec.Note__c", "Assign", ref("one"), "Next") + record + variable("otherText", text) + call("Next", "Note", "rec", "otherText", "Do")},
+		{"Equal", "EqualTo", "F", "First", external("one", "Do") + formula("F", "{!one}")},
+		{"JoinedEqual", "EqualTo", "F", "First", external("one", "Do") + formula("F", "{!one} &amp; &quot;q&quot;")},
+		{"NestedText", "NotEqualTo", "Outer", "First", external("one", "Do") + template("Inner", "K{!one}") + template("Outer", "{!Inner}")},
+		{"Other", "NotEqualTo", "rec.Name", "First", external("one", "Copy") + assign("Copy", "rec.Note__c", "Assign", ref("one"), "Do") + record},
+		{"Free", "NotEqualTo", "F", "First", external("one", "Do") + formula("F", "{!none}")},
 		{"Direct", "NotEqualTo", "First.name", "First", external("", "Do")},
 		{"DirectList", "NotIn", "First.names", "First", external("", "Do")},
 		{"Subflow", "NotIn", "First.names", "First", call("First", "Unordered", "", "", "Do")},
 		{"SubflowPart", "NotEqualTo", "Next.one", "Next", call("Next", "Lacks", "", "", "Do")},
-		{"Lookup", "NotEqualTo", "Find.Note__c", "First", external("one", "Find") + get(ref("one"), "Do")},
+		{"Lookup", "NotEqualTo", "Find.Note__c", "First", external("one", "Find") + strings.Replace(get(ref("one"), "Do"), "<filterLogic>", "<faultConnector><targetReference>Tell</targetReference></faultConnector><filterLogic>", 1)},
 		{"Twice", "NotIn", "keep", "Which", twice("Unordered", "Good")},
 		{"Formula", "NotEqualTo", "F", "First", external("one", "Do") + formula("F", "{!one}")},
 		{"Nested", "NotEqualTo", "F", "First", external("one", "Do") + formula("F", "TRIM({!G})") + formula("G", "{!one}")},
@@ -96,6 +111,24 @@ func TestPassedOverAutomaticOutputLeavesNoEmptyFilter(t *testing.T) {
 		calls := ""
 		for _, kind := range []string{"Delete", "Update", "Get"} {
 			passedOverFlow(files, c.name+kind, kind, c.op, c.value, c.first, c.more)
+			// The read-only twin keeps its original query error. In the
+			// version with a Delete, the empty filter fails first.
+			if kind == "Get" {
+				fault := map[string]string{
+					"DirectList":    "dml: flow record lookup Do has unsupported criteria for Rp__c.Note__c",
+					"Subflow":       "dml: the Get Records element Do of flow FSubflowGet filters by First.names, which Glade cannot read",
+					"SubflowPart":   "dml: the Get Records element Do of flow FSubflowPartGet filters by Next.one, which Glade cannot read",
+					"FormulaOutput": "dml: the Get Records element Do of flow FFormulaOutputGet filters by the formula First.name, which Glade cannot read",
+				}[c.name]
+				if fault != "" {
+					mode := c.name + "ReadOnly"
+					passedOverFlow(files, mode, kind, c.op, c.value, c.first, c.more)
+					path := summaryRoot + "flows/F" + mode + ".flow-meta.xml"
+					xml := strings.Replace(files[path], to("Drop"), "", 1)
+					files[path] = xml[:strings.Index(xml, "<recordDeletes>")] + xml[strings.Index(xml, "</recordDeletes>")+len("</recordDeletes>"):]
+					calls += fmt.Sprintf("System.assertEquals('ax by c', save('%s')); System.assertEquals('%s', fault); ", mode, strings.Replace(fault, c.name+kind, mode, 1))
+				}
+			}
 			calls += fmt.Sprintf("refused('%s'); ", c.name+kind)
 		}
 		body += "    @IsTest static void p" + c.name + "() { " + calls + "}\n"
@@ -109,17 +142,81 @@ func TestPassedOverAutomaticOutputLeavesNoEmptyFilter(t *testing.T) {
 		passedOverFlow(files, mode, "Delete", "EqualTo", "$Record.Name", "First", c[2]+call("Next", c[0], c[1], "", ""))
 		body += "    @IsTest static void p" + mode + "() { refused('" + mode + "'); }\n"
 	}
+	// A lookup in a child also sees its caller's Delete Records.
+	subflow("ReadRows", "Find", strings.Replace(get(ref("given"), ""), "<filterLogic>", "<faultConnector><targetReference>Tell</targetReference></faultConnector><filterLogic>", 1)+variable("given", text)+tell)
+	passedOverFlow(files, "Receive", "Delete", "EqualTo", "$Record.Mode__c", "First", external("one", "Child")+call("Child", "ReadRows", "one", "", ""))
+	body += "    @IsTest static void pReceive() { System.assertEquals('ax by c',save('Receive')); System.assert(fault != null && fault.contains('Get Records element Find of flow ReadRows filters by given (Glade passed over First'), ''+fault); }\n"
 	// Really empty, or filled by an element that runs.
 	for _, c := range []struct{ name, op, value, first, more, left string }{
 		{"Found", "NotEqualTo", "Find.Note__c", "Find", get(str("nothing"), "Do"), "c"},
-		{"Other", "NotEqualTo", "rec.Name", "First", external("one", "Copy") + assign("Copy", "rec.Note__c", "Assign", ref("one"), "Do") + record, "c"},
-		{"Free", "NotEqualTo", "F", "First", external("one", "Do") + formula("F", "{!none}"), "c"},
 		{"Given", "NotEqualTo", "F", "First", external("one", "Fill") + assign("Fill", "one", "Assign", str("x"), "Do") + formula("F", "{!one}"), "ax"},
 		{"Runs", "NotIn", "keep", "Which", twice("Good", "Unordered"), "ax"},
-		{"Equal", "EqualTo", "F", "First", external("one", "Do") + formula("F", "{!one}"), "ax by"},
 	} {
 		passedOverFlow(files, c.name, "Delete", c.op, c.value, c.first, c.more)
 		body += fmt.Sprintf("    @IsTest static void c%s() { String left = save('%s'); System.assertEquals('%s', left, '' + fault); System.assertEquals(null, fault); }\n", c.name, c.name, c.left)
+	}
+	// A skipped action makes even an unrelated blank unsafe for a write. It
+	// does not stop a lookup or the Create after it. In a complete interview
+	// the same blank still selects the two populated rows for Delete.
+	subflow("Independent", "Find", get(str("missing"), "Copy")+assign("Copy", "names", "Assign", ref("Find.Note__c"), "")+variable("names", text)+variable("given", text))
+	for _, c := range []struct{ name, first, more, value string }{
+		{"Overwrite", "Fill", assign("Fill", "one", "Assign", str("absent"), "Find") + get(ref("one"), "Do"), "Find.Note__c"},
+		{"Independent", "Child", call("Child", "Independent", "one", "none", "Do"), "none"},
+		{"Quoted", "Copy", assign("Copy", "none", "Assign", ref("Choice"), "Do") + formula("Choice", "IF({!flag},&quot;one&quot;,&quot;&quot;)") + variable("flag", "<dataType>Boolean</dataType><isCollection>false</isCollection><value><booleanValue>false</booleanValue></value>"), "none"},
+	} {
+		calls := ""
+		for _, kind := range []string{"Delete", "Update", "Read", "Complete"} {
+			mode, first, more, op := c.name+kind, "First", external("one", c.first)+c.more, kind
+			if kind == "Complete" {
+				first, more, op = c.first, c.more, "Delete"
+			}
+			if kind == "Read" {
+				op = "Get"
+			}
+			passedOverFlow(files, mode, op, "NotEqualTo", c.value, first, more)
+			switch kind {
+			case "Read":
+				path := summaryRoot + "flows/F" + mode + ".flow-meta.xml"
+				start, end := strings.Index(files[path], "<recordDeletes>"), strings.Index(files[path], "</recordDeletes>")+len("</recordDeletes>")
+				files[path] = files[path][:start] + strings.ReplaceAll(strings.Replace(tell, ref("$Flow.FaultMessage"), str("read"), 1), "Tell", "Drop") + files[path][end:]
+				calls += fmt.Sprintf("System.assertEquals('ax by c', save('%s')); System.assertEquals('read', fault); ", mode)
+			case "Complete":
+				calls += fmt.Sprintf("System.assertEquals('c', save('%s'), ''+fault); System.assertEquals(null, fault); ", mode)
+			default:
+				calls += fmt.Sprintf("refused('%s'); ", mode)
+			}
+		}
+		body += "    @IsTest static void p" + c.name + "() { " + calls + "}\n"
+	}
+	// A collection contains both a record whose note was assigned from the
+	// skipped action and one with an intentionally blank note.
+	rows := variable("rows", "<dataType>SObject</dataType><isCollection>true</isCollection><objectType>Rp__c</objectType>")
+	items := record + rows + strings.Replace(record, "rec", "clean", 1) + assign("Copy", "rec.Note__c", "Assign", ref("one"), "AddOne") + assign("AddOne", "rows", "Add", ref("rec"), "InitClean") + assign("InitClean", "clean.Name", "Assign", str("clean"), "AddTwo") + assign("AddTwo", "rows", "Add", ref("clean"), "Each")
+	loop := "<loops><name>Each</name><label>Each</label>" + flowAt + "<collectionReference>rows</collectionReference><iterationOrder>Asc</iterationOrder><nextValueConnector><targetReference>Do</targetReference></nextValueConnector></loops>"
+	for _, mode := range []string{"Mixed", "MixedComplete"} {
+		first, more := "First", external("one", "Copy")
+		if mode == "MixedComplete" {
+			first, more = "Copy", ""
+		}
+		passedOverFlow(files, mode, "Get", "NotEqualTo", "Each.Note__c", first, more+items+loop)
+		path := summaryRoot + "flows/F" + mode + ".flow-meta.xml"
+		xml := files[path]
+		files[path] = strings.Replace(xml[:strings.Index(xml, "<recordDeletes>")]+xml[strings.Index(xml, "</recordDeletes>")+len("</recordDeletes>"):], to("Drop"), to("Each"), 1)
+		body += fmt.Sprintf("    @IsTest static void p%s() { System.assertEquals('ax by c',save('%s')); System.assertEquals(null,fault); }\n", mode, mode)
+	}
+	contact := variable("person", "<dataType>SObject</dataType><isCollection>false</isCollection><objectType>Contact</objectType>")
+	passedOverFlow(files, "Parent", "Delete", "NotEqualTo", "person.Account.Name", "First", external("one", "Copy")+assign("Copy", "person.AccountId", "Assign", ref("one"), "Do")+contact)
+	body += "    @IsTest static void pParent() { refused('Parent'); }\n"
+	for _, moment := range []string{"RecordAfterSave", "RecordBeforeSave"} {
+		mode := "Ordered" + moment
+		summaryField(files, "Rb__c", "Key__c", "<length>80</length><type>Text</type>")
+		orderedFlow(files, "Earlier"+mode, "Rb__c", moment, "First", external("one", "Copy")+variable("one", text)+assign("Copy", "$Record.Key__c", "Assign", ref("one"), ""), 1)
+		path := summaryRoot + "flows/Earlier" + mode + ".flow-meta.xml"
+		files[path] = strings.Replace(strings.Replace(files[path], "<recordTriggerType></recordTriggerType>", "<recordTriggerType>Create</recordTriggerType>", 1), "<object>Rb__c</object>", "<filterLogic>and</filterLogic><filters><field>Mode__c</field><operator>EqualTo</operator><value>"+str(mode)+"</value></filters><object>Rb__c</object>", 1)
+		passedOverFlow(files, mode, "Delete", "NotEqualTo", "$Record.Key__c", "Set", "")
+		path = summaryRoot + "flows/F" + mode + ".flow-meta.xml"
+		files[path] = strings.Replace(files[path], "<triggerOrder>1", "<triggerOrder>2", 1)
+		body += fmt.Sprintf("    @IsTest static void p%s() { refused('%s'); }\n", mode, mode)
 	}
 	saveRepairSource(files, "classes/RpTest.cls", "ApexClass", `@IsTest private class RpTest {
     static String fault;
@@ -131,8 +228,10 @@ func TestPassedOverAutomaticOutputLeavesNoEmptyFilter(t *testing.T) {
     }
     static void refused(String mode) {
         System.assertEquals('ax by c', save(mode), mode + ' ' + fault);
-        System.assert(fault != null && fault.contains('Glade does not run First') && fault.contains(', which fills '), mode + ' ' + fault);
+        if (mode.startsWith('Lookup')) System.assert(fault != null && fault.contains('Get Records element Find of flow F' + mode + ' filters by one'), mode + ' ' + fault);
+        else if (mode.endsWith('Get')) System.assert(fault != null && fault.contains('Get Records element Do of flow F' + mode), mode + ' ' + fault);
+        System.assert(fault != null && fault.contains('Glade passed over First') && fault.contains('filters by '), mode + ' ' + fault);
     }
 `+body+`}`)
-	checkSummaryCases(t, files, 21)
+	checkSummaryCases(t, files, 34)
 }

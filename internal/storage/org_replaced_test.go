@@ -39,6 +39,9 @@ func TestContinuesOrgAcrossProcesses(t *testing.T) {
 		"another org":             {func(org *OrgState) { org.OrgID = "00D000000000002" }, false},
 	} {
 		for _, delta := range []bool{false, true} {
+			if delta && name == "reset by an older Glade" {
+				continue // A delta only raises the counters.
+			}
 			t.Run(name, func(t *testing.T) {
 				path := seed(t)
 				store, err := OpenSQLite(path)
@@ -57,9 +60,6 @@ func TestContinuesOrgAcrossProcesses(t *testing.T) {
 				after := before.Clone()
 				tc.change(&after)
 				if delta {
-					if name == "reset by an older Glade" {
-						t.Skip("a delta only raises the counters")
-					}
 					err = store.SaveDelta(before, after)
 				} else {
 					err = store.Save(after)
