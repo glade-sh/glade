@@ -94,7 +94,7 @@ func databaseObjectsWithRecords(t *testing.T, body []byte) map[string]DatabaseOb
 }
 
 func (v publicViewSession) org() storage.OrgState {
-	return v.server.sessions.items[v.cookie.Value].server.runner.CurrentOrg()
+	return currentOrg(v.t, v.server.sessions.items[v.cookie.Value].server.runner)
 }
 
 func databaseRowNames(object DatabaseObject, field string) []string {
@@ -218,7 +218,7 @@ func TestLocalDatabaseViewKeepsStockInventory(t *testing.T) {
 		t.Fatalf("local database: %d %.200s", rec.Code, rec.Body.String())
 	}
 	objects := databaseObjectsWithRecords(t, rec.Body.Bytes())
-	org := s.runner.CurrentOrg()
+	org := currentOrg(t, s.runner)
 	for _, name := range []string{"Profile", "FieldPermissions", "ObjectPermissions", "PermissionSetLicense"} {
 		want := len(org.Objects[name].Records)
 		if want == 0 || objects[name].RecordCount != want {

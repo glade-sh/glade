@@ -117,7 +117,9 @@ func (vm *VM) lookupReferenceDenied(record, previous storage.Record, userID stri
 	}
 	definition := vm.Org.Objects[record.Object].Definition
 	for name, value := range record.Fields {
-		if value.Kind == storage.ValueNull {
+		// Null, a number, a date or a Boolean names no parent.
+		id := storage.ID(storageValueIDText(value))
+		if id == "" {
 			continue
 		}
 		key, field, ok := storage.ResolveFieldDefinition(definition, vm.Org.Namespace, name)
@@ -129,7 +131,6 @@ func (vm *VM) lookupReferenceDenied(record, previous storage.Record, userID stri
 		if field.Required && previous.ID == "" {
 			continue
 		}
-		id := storage.ID(storageValueIDText(value))
 		if previous.ID != "" {
 			old, _ := previous.GetField(key)
 			if storage.IDsEqual(id, storage.ID(storageValueIDText(old))) {
@@ -152,7 +153,8 @@ func (vm *VM) lookupReferenceDenied(record, previous storage.Record, userID stri
 		if !found || parent.System.IsDeleted {
 			continue
 		}
-		if read, _, known := vm.masterAccess(object, parent, userID, 0); known && !read && vm.checkLookupVisibility(field.Required) {
+		if vm.lookupParentHidden(object, parent, userID) && vm.checkLookupVisibility(field.Required) {
+			vm.hiddenReference = hiddenReference{field: key, object: object, id: parent.ID}
 			return true
 		}
 	}

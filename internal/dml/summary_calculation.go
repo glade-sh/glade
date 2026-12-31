@@ -12,6 +12,8 @@ type summaryCalculation struct {
 	amount                       *summaryAmount
 	filters                      summaryFilters
 	scale                        int
+	longest                      bool // The field has no decimal places, so a sum has those of its longest amount.
+	plain                        bool // The lowest or highest of such sums. No row has one with places.
 	token                        storage.RecordsToken
 	index                        *storage.ChildIndex
 	totals                       map[storage.ID]*summaryAccumulator
@@ -47,11 +49,15 @@ func (e *Engine) summaryCalculation(relation summaryRelation) (*summaryCalculati
 		fkFieldName = relation.fkFieldName
 	}
 
+	// Code saved before API 50 keeps the totals of Glade 0.5.4.
+	noPlaces := !e.EarlierRefusalsOnly && hasNoPlaces(e.Org, relation.field)
 	return &summaryCalculation{
 		child: canonicalChild, fk: fkFieldName, parent: relation.parentObject, operation: operation,
 		amount:  newSummaryAmount(e.Org, childState.Definition, childFieldName),
 		filters: newSummaryFilters(e.Org, childState.Definition, relation.field.SummaryFilterItems),
 		scale:   summaryScale(operation, relation.field, childState.Definition, childFieldName),
+		longest: noPlaces && (operation == "" || operation == "sum"),
+		plain:   noPlaces && (operation == "min" || operation == "max") && childState.Definition.Fields[childFieldName].Type == storage.FieldSummary,
 	}, true
 }
 
@@ -68,6 +74,9 @@ func (c *summaryCalculation) contribution(row storage.Record) (storage.Value, bo
 func (c *summaryCalculation) add(acc *summaryAccumulator, row storage.Record) {
 	if value, ok := c.contribution(row); ok {
 		acc.add(c.operation, value)
+		if c.longest {
+			acc.notePlaces(value, 1)
+		}
 	}
 }
 
@@ -75,6 +84,13 @@ func (c *summaryCalculation) result(acc *summaryAccumulator) (storage.Value, boo
 	value, ok := acc.value(c.operation)
 	if !ok {
 		return value, false
+	}
+	if c.longest {
+		// 10.0 + 2 + 3.00 is 15.00. NATIVE total_places/org.tsv
+		return summaryValueAtScale(value, acc.longest()), true
+	}
+	if c.plain {
+		return withoutPlaces(value), true
 	}
 	return summaryValueAtScale(value, c.scale), true
 }

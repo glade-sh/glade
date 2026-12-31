@@ -1,3 +1,2 @@
 capture	class	method	apis	glade	reason
-7	T6L2	qapt	50,62,66,67,68	1330,1330,1330,1330,1330	A locator selecting Owner.Alias differs by one byte. The projection cost is not isolated.
-10	T6L7	stripx	50,62,66	188,188,188	The combined stripInaccessible call does not isolate an AccessType argument or the discarded result.
+7	T6L2	qapt	50,62,66,67,68	1330,1330,1330,1330,1330	The alias of the running user has five characters in the orgs (capture heap5) and six in Glade, one byte for each.

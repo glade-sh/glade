@@ -259,12 +259,14 @@ func dbManagerTestOrg() storage.OrgState {
 	return org
 }
 
-// The shell and every form it opens belong to one database generation.
+// The shell and every form it opens belong to one org. After a reset an old
+// record ID can name another record. An ordinary save by another process keeps
+// them: see TestDBManagerFormOutlivesAnotherSave.
 func TestDBManagerRejectsStalePage(t *testing.T) {
 	path := serverTestDataPath + "/glade/db-manager/objects/Account/records"
 	const payload = `{"fields":{"Name":{"state":"value","value":"Rejected"}}}`
 	const id = "001000000000771"
-	for _, reset := range []bool{false, true} {
+	for _, reset := range []string{"by this server", "by another process"} {
 		h := newRestartTest(t)
 		request := func(method, path, body, version string) *httptest.ResponseRecorder {
 			r := httptest.NewRequest(method, path, strings.NewReader(body))
@@ -288,14 +290,16 @@ func TestDBManagerRejectsStalePage(t *testing.T) {
 		}
 		h.addByPeer(id, "First")
 		old := page()
-		if reset {
+		if reset == "by this server" {
 			r := request("POST", serverTestDataPath+"/glade/reset/data", "", "")
 			if r.Code != 200 {
 				t.Fatalf("reset %d %s", r.Code, r.Body)
 			}
-			if page() == old {
-				t.Fatal("reset kept old generation")
-			}
+		} else {
+			h.resetByPeer()
+		}
+		if page() == old {
+			t.Fatal("reset kept old generation")
 		}
 		h.addByPeer(id, "Replacement")
 		for _, tc := range []struct{ method, suffix, body string }{

@@ -162,10 +162,15 @@ func TestCommittedQueueableSeesCriteriaShareFromPreviousCallback(t *testing.T) {
 		}
 	}`)
 	writeTestFile(t, class+"-meta.xml", "<ApexClass><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>")
-	got := runCriteriaExec(t, root, db, `
+	logPath := filepath.Join(root, "exec.log")
+	if err := runExec(context.Background(), []string{"--project", root, "--db", db, "--log-out", logPath, `
 		System.enqueueJob(new CriteriaQueue(true));
 		System.enqueueJob(new CriteriaQueue(false));
-	`)
+	`}, new(bytes.Buffer)); err != nil {
+		t.Fatal(err)
+	}
+	// Each job has a log of its own; the second one is the reader's.
+	got := criteriaOBS(t, filepath.Join(root, "exec.job-2.log"))
 	if got != "1" {
 		t.Fatalf("Rule shares visible to second Queueable = %s, want 1", got)
 	}
@@ -247,6 +252,12 @@ func runCriteriaExec(t *testing.T, root, db, script string, extra ...string) str
 	if err := runExec(context.Background(), args, new(bytes.Buffer)); err != nil {
 		t.Fatalf("exec failed: %v\n%s", err, script)
 	}
+	return criteriaOBS(t, logPath)
+}
+
+// criteriaOBS returns the OBS| line of a debug log.
+func criteriaOBS(t *testing.T, logPath string) string {
+	t.Helper()
 	log, err := os.ReadFile(logPath)
 	if err != nil {
 		t.Fatal(err)

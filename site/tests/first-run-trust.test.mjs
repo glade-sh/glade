@@ -37,7 +37,8 @@ test("get started runs a test class in three steps and offers the downloadable s
 	assert.match(getStarted, /glade test --class MyTest/);
 	assert.match(getStarted, /curl -fsSLO https:\/\/glade\.sh\/case-status\.zip\nunzip case-status\.zip\ncd case-status\nglade test/);
 	assert.match(getStarted, /no Salesforce project found/);
-	assert.match(getStarted, /There is no Windows version/);
+	assert.match(getStarted, /irm https:\/\/glade\.sh\/install\.ps1 \| iex/);
+	assert.doesNotMatch(getStarted, /There is no Windows version/);
 	assert.doesNotMatch(getStarted, /glade (?:init|doctor)/);
 	assert.match(siteInstallation, /\[Get started\]\(\/get-started\)/);
 });

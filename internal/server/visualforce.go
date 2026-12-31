@@ -114,7 +114,7 @@ func (s *Server) handleVisualforceRemoteObjects(w http.ResponseWriter, r *http.R
 		org = &workingOrg
 	}
 	a := s.accessForUser(user, api)
-	data := visualforce.RemoteObjectData{Org: org, Access: a, Engine: func() visualforce.RemoteObjectEngine {
+	data := visualforce.RemoteObjectData{Org: org, Access: a, Zone: userZone(user, org), Engine: func() visualforce.RemoteObjectEngine {
 		engine := s.wireDML(r, org, a)
 		// Triggers run as the user of the page, as its other actions do.
 		if pageUser, err := s.visualforceHTMLExecutionUser(); err == nil {
@@ -431,11 +431,17 @@ func (s *Server) handleVisualforcePagePost(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	payload, err := s.verifyVisualforceRequestViewState(parts, formValues[visualforce.ViewStateFormFieldName()], formValues["__vf_csrf"])
+	ajaxPayload := visualforce.ParseAjaxPayload(formValues)
+	if errors.Is(err, errViewStateBeforeRestart) || errors.Is(err, visualforce.ErrViewStateTampered) {
+		if !ajaxPayload.IsAjax && strings.Contains(r.Header.Get("Accept"), "text/html") {
+			writeRefusedVisualforceForm(w, err, formValues)
+			return
+		}
+	}
 	if err != nil {
 		writeVisualforcePostViewStateError(w, err)
 		return
 	}
-	ajaxPayload := visualforce.ParseAjaxPayload(formValues)
 	action := ajaxPayload.Action
 	if ajaxPayload.IsAjax {
 		s.renderVisualforceAjaxResponse(r.Context(), w, r.URL.RequestURI(), parts, payload, ajaxPayload, r.Header)
@@ -461,6 +467,9 @@ func (s *Server) verifyVisualforceRequestViewState(pageParts []string, encoded s
 	}
 	decoded, err := visualforce.DecodeViewState(encoded, secret)
 	if err != nil {
+		if s.openedBeforeRestart(encoded) {
+			return nil, errViewStateBeforeRestart
+		}
 		return nil, err
 	}
 	if !strings.EqualFold(strings.TrimSpace(decoded.PageName), pageName) {
@@ -654,7 +663,7 @@ func (s *Server) renderVisualforceResponse(ctx context.Context, w http.ResponseW
 		writeVisualforceRenderError(w, err, result)
 		return
 	}
-	fmt.Fprint(w, htmlOut)
+	fmt.Fprint(w, s.withReloadNotice(htmlOut))
 }
 
 func visualforceRequestWantsPDF(r *http.Request) bool {

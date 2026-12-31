@@ -1,11 +1,13 @@
 package vm
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -1318,10 +1320,20 @@ func (vm *VM) callInvocableActionMember(receiver Value, methodName string, args 
 			receiver.Fields["invocations"] = invocations
 		}
 		results := typedList("List<Invocable.Action.Result>")
-		for _, invocation := range invocations.Coll.GetList() {
-			if invocation.Kind != ValueMap {
-				invocation = typedMap("Map<String,Object>")
+		given := make([]Value, len(invocations.Coll.GetList()))
+		for i, invocation := range invocations.Coll.GetList() {
+			if given[i] = invocation; invocation.Kind != ValueMap {
+				given[i] = typedMap("Map<String,Object>")
 			}
+		}
+		// One call of an Apex method takes all invocations.
+		var answers []invocationAnswer
+		switch strings.ToLower(invocableActionType(receiver)) {
+		case "flow", "quickaction", "chatterpost":
+		default:
+			answers = vm.invokeCustomApexAction(receiver, given, executionResult)
+		}
+		for i, invocation := range given {
 			result := Object("Invocable.Action.Result")
 			result.Fields["action"] = receiver
 			result.Fields["errors"] = typedList("List<Invocable.Action.Error>")
@@ -1329,8 +1341,10 @@ func (vm *VM) callInvocableActionMember(receiver Value, methodName string, args 
 			outputs := typedMap("Map<String,Object>")
 			success := true
 			var err error
-			if !strings.EqualFold(invocableActionType(receiver), "chatterPost") {
-				outputs, success, err = vm.invokeCustomApexAction(receiver, invocation, executionResult)
+			if answers != nil {
+				outputs, success, err = answers[i].outputs, answers[i].err == nil, answers[i].err
+			} else if !strings.EqualFold(invocableActionType(receiver), "chatterPost") {
+				outputs, success, err = vm.invokeHostedAction(receiver, invocation, executionResult)
 			} else {
 				success = false
 				err = unsupportedCallError("Invocable.Action.invoke hosted standard action " + invocableActionType(receiver))
@@ -1354,20 +1368,51 @@ func (vm *VM) callInvocableActionMember(receiver Value, methodName string, args 
 	}
 }
 
-// invokeCustomApexAction adapts named parameters to the record, scalar or
-// request wrapper expected by a local @InvocableMethod, then exposes returned
-// values as the action output parameter map.
-func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Result) (Value, bool, error) {
+// invokeHostedAction runs one invocation of a flow or of a quick action.
+func (vm *VM) invokeHostedAction(action Value, invocation Value, result *Result) (Value, bool, error) {
 	name := invocableActionDisplayName(action)
 	if strings.EqualFold(invocableActionType(action), "flow") {
 		return vm.invokeInvocableFlowAction(action, invocation, result)
 	}
-	if strings.EqualFold(invocableActionType(action), "quickAction") {
-		if _, found := vm.quickActionByName(name); !found {
-			return Null, false, &invocableMissingActionError{name: name}
-		}
-		return Null, false, unsupportedCallError("Invocable.Action.invoke hosted QuickAction action " + name)
+	if _, found := vm.quickActionByName(name); !found {
+		return Null, false, &invocableMissingActionError{name: name}
 	}
+	return Null, false, unsupportedCallError("Invocable.Action.invoke hosted QuickAction action " + name)
+}
+
+// invocationAnswer is what one invocation of an Invocable.Action gets.
+type invocationAnswer struct {
+	outputs Value
+	err     error
+}
+
+// invocableActionThrow is an exception of the method, with the text that a flow
+// gives it too.
+type invocableActionThrow struct {
+	error
+	detail string
+}
+
+func (e *invocableActionThrow) Error() string { return e.detail }
+func (e *invocableActionThrow) Unwrap() error { return e.error }
+
+// invokeCustomApexAction adapts the named parameters of every invocation to the
+// record, scalar or request wrapper expected by a local @InvocableMethod, calls the
+// method once with the list of them, in their order, and exposes the returned values
+// as the output parameter map of the invocation at the same place.
+//
+// NATIVE flow_action_inputs/org.tsv FcInvoke c60 to c66 istest 62.0: an exception and a
+// number that does not fit fail every invocation. A refused input fails its own, and
+// the method is called for the others twice, as in a partial save.
+func (vm *VM) invokeCustomApexAction(action Value, invocations []Value, result *Result) []invocationAnswer {
+	answers := make([]invocationAnswer, len(invocations))
+	every := func(outputs Value, err error) []invocationAnswer {
+		for i := range answers {
+			answers[i] = invocationAnswer{outputs, err}
+		}
+		return answers
+	}
+	name := invocableActionDisplayName(action)
 	namespace := invocableActionStringField(action, "namespace")
 	className := name
 	if namespace != "" {
@@ -1380,101 +1425,174 @@ func (vm *VM) invokeCustomApexAction(action Value, invocation Value, result *Res
 		ClassName:  className,
 	})
 	if err != nil {
-		return typedMap("Map<String,Object>"), false, err
+		return every(typedMap("Map<String,Object>"), err)
 	}
 	if !ok || len(method.Params) != 1 {
-		return Null, false, &invocableMissingActionError{name: name}
+		return every(Null, &invocableMissingActionError{name: name})
 	}
 	elementType, ok := collectionElementType(method.Params[0].Type)
 	if !ok {
-		return typedMap("Map<String,Object>"), false, fmt.Errorf("custom Apex action %s parameter is not a list", name)
+		return every(typedMap("Map<String,Object>"), fmt.Errorf("custom Apex action %s parameter is not a list", name))
 	}
 	if result == nil {
 		result = &Result{}
 	}
-	request := Object(elementType)
-	if invocablePrimitiveElement(elementType) {
-		request = Null
-		if invocation.Kind == ValueMap {
-			for _, key := range invocation.Coll.GetMapOrder() {
-				parameter := invocation.Coll.GetMapKeys()[key]
-				if parameter.Kind != ValueString || parameter.Text != method.Params[0].Name {
-					return Null, false, fmt.Errorf("Unknown invocation parameter: %s", parameter.String())
-				}
-				request = invocation.Coll.GetMap()[key]
-			}
-		}
-	} else {
+	build := func(invocation Value) (Value, error) {
+		var err error
+		request := Object(elementType)
 		requestType := vm.qualifyFlowActionElementType(method, elementType)
-		if class, ok := vm.lookupClass(requestType); ok && !class.PlatformType {
-			// The action constructs each request before applying named inputs.
-			// Omitted fields keep their initialized values, including null.
-			request, err = vm.constructValueWithLiteral(requestType, nil, nil, result, false)
-			if err != nil {
-				return Null, false, err
-			}
-		}
-		for _, encoded := range invocation.Coll.GetMapOrder() {
-			keyValue, found := invocation.Coll.GetMapKeys()[encoded]
-			if !found || keyValue.Kind != ValueString {
-				continue
-			}
-			value := invocation.Coll.GetMap()[encoded]
-			if len(invocation.Coll.GetMap()) == 1 {
-				if recordInput, ok := vm.invocableRecordInput(elementType, method.Params[0].Name, keyValue.Text, value); ok {
-					request = recordInput
-					break
-				}
-				if value.Kind == ValueList && keyValue.Text == method.Params[0].Name {
-					if _, record := vm.invocableRecordInputType(elementType); record {
-						return Null, false, fmt.Errorf("Unable to convert value of type %s to Apex type %s for Apex action %s Parameter %s",
-							runtimeValueTypeName(value), elementType, name, keyValue.Text)
+		if _, record := vm.invocableRecordInputType(requestType); !record && vm.flowActionPlainType(requestType) {
+			request = typedNull(elementType)
+			if invocation.Kind == ValueMap {
+				for _, key := range invocation.Coll.GetMapOrder() {
+					parameter := invocation.Coll.GetMapKeys()[key]
+					if parameter.Kind != ValueString || !strings.EqualFold(parameter.Text, method.Params[0].Name) {
+						return Null, unknownActionParameter(name, parameter.String())
+					}
+					if request, err = vm.invocableActionInput(elementType, invocation.Coll.GetMap()[key], name, "Parameter "+method.Params[0].Name, false); err != nil {
+						return Null, err
 					}
 				}
 			}
-			value, err = vm.invocableRequestRecordListInput(requestType, keyValue.Text, value)
-			if err != nil {
-				return Null, false, err
+		} else {
+			if class, ok := vm.lookupClass(requestType); ok && !class.PlatformType {
+				// The action constructs each request before applying named inputs.
+				// Omitted fields keep their initialized values, including null.
+				request, err = vm.constructValueWithLiteral(requestType, nil, nil, result, false)
+				if err != nil {
+					return Null, err
+				}
 			}
-			vm.setObjectFieldValue(&request, keyValue.Text, value)
+			for _, encoded := range invocation.Coll.GetMapOrder() {
+				keyValue, found := invocation.Coll.GetMapKeys()[encoded]
+				if !found || keyValue.Kind != ValueString {
+					continue
+				}
+				value := invocation.Coll.GetMap()[encoded]
+				if len(invocation.Coll.GetMap()) == 1 {
+					if recordInput, ok := vm.invocableRecordInput(elementType, method.Params[0].Name, keyValue.Text, value); ok {
+						request = recordInput
+						break
+					}
+					if value.Kind == ValueList && keyValue.Text == method.Params[0].Name {
+						if _, record := vm.invocableRecordInputType(elementType); record {
+							return Null, fmt.Errorf("Unable to convert value of type %s to Apex type %s for Apex action %s Parameter %s",
+								runtimeValueTypeName(value), elementType, name, keyValue.Text)
+						}
+					}
+				}
+				value, err = vm.invocableRequestRecordListInput(requestType, keyValue.Text, value)
+				if err != nil {
+					return Null, err
+				}
+				if field, _, declared := vm.lookupField(requestType, keyValue.Text); declared {
+					if value, err = vm.invocableActionInput(field.Type, value, name, "Variable "+field.Name, true); err != nil {
+						return Null, err
+					}
+				} else if class, found := vm.lookupClass(requestType); found && flowActionDeclaresInputs(class) && vm.newRefusals() {
+					return Null, unknownActionVariable(name, keyValue.Text)
+				}
+				vm.setObjectFieldValue(&request, keyValue.Text, value)
+			}
 		}
+		return request, nil
 	}
 	input := typedList(method.Params[0].Type)
-	input.SetList(append(input.Coll.GetList(), request))
-	output, err := vm.callMethod(method, []Value{input}, result)
-	if err != nil {
-		return typedMap("Map<String,Object>"), false, err
-	}
-	outputs := typedMap("Map<String,Object>")
-	if output.Kind != ValueList {
-		return outputs, true, nil
-	}
-	if outputElement, ok := collectionElementType(method.ReturnType); ok && invocablePrimitiveElement(outputElement) {
-		value := Null
-		if len(output.Coll.GetList()) > 0 {
-			value = output.Coll.GetList()[0]
+	var good []int
+	for i, invocation := range invocations {
+		request, err := build(invocation)
+		var number *dml.FlowActionInputError
+		if errors.As(err, &number) {
+			return every(Null, err)
 		}
-		key := String("output")
-		outputs.Coll.GetMap()[mapKey(key)] = value
-		outputs.Coll.GetMapKeys()[mapKey(key)] = key
-		outputs.AddMapOrder(mapKey(key))
-		return outputs, true, nil
-	}
-	for _, item := range output.Coll.GetList() {
-		if item.Kind != ValueObject {
+		if err != nil {
+			answers[i] = invocationAnswer{Null, err}
 			continue
 		}
-		for field, value := range item.Fields {
-			if strings.HasPrefix(field, "__") {
-				continue
+		input.SetList(append(input.Coll.GetList(), request))
+		good = append(good, i)
+	}
+	if len(good) == 0 {
+		return answers
+	}
+	if len(good) < len(invocations) {
+		// The first call is taken back with its writes. It gets a copy of the requests,
+		// so that the second reads them as they were, and their constructors run once.
+		point := vm.beginDMLRollbackPoint(true, false)
+		_, err := vm.callMethod(method, []Value{cloneValueDetachedPreserveRefs(input)}, result)
+		// NATIVE flow_action_answers/org.tsv 11.badId2: Limits count only the second
+		// call. No row has the limits after a first call that throws.
+		restore := vm.restoreSaveAttempt
+		if err != nil {
+			restore = vm.restoreDMLRollbackPoint
+		}
+		if rollbackErr := restore(point); err == nil {
+			err = rollbackErr
+		}
+		vm.finishDMLRollbackPoint(point)
+		if err != nil {
+			for _, i := range good {
+				answers[i] = invocationAnswer{typedMap("Map<String,Object>"), vm.invocableActionThrown(err)}
 			}
-			encoded := mapKey(String(field))
-			outputs.Coll.GetMap()[encoded] = value
-			outputs.Coll.GetMapKeys()[encoded] = String(field)
-			outputs.AddMapOrder(encoded)
+			return answers
 		}
 	}
-	return outputs, true, nil
+	// NATIVE flow_action_answers/org.tsv 12.boom_afterOwnInsert, 12.anon_boom2.
+	// Only the method's writes are provisional. The caller keeps earlier DML.
+	point := vm.beginDMLRollbackPoint(true, false)
+	output, err := vm.callMethod(method, []Value{input}, result)
+	if err != nil {
+		if rollbackErr := vm.restoreDMLRollbackPoint(point); rollbackErr != nil {
+			err = rollbackErr
+		}
+	}
+	vm.finishDMLRollbackPoint(point)
+	for place, i := range good {
+		if err != nil {
+			answers[i] = invocationAnswer{typedMap("Map<String,Object>"), vm.invocableActionThrown(err)}
+			continue
+		}
+		answers[i].outputs = invocableActionOutputs(method, output, place)
+	}
+	return answers
+}
+
+// invocableActionThrown gives an exception of the method its code and text.
+func (vm *VM) invocableActionThrown(err error) error {
+	var thrown *apexThrowError
+	if errors.As(err, &thrown) {
+		if detail := vm.flowApexFaultDetail(runtimeError(thrown.value, thrown.stack)); detail != "" {
+			return &invocableActionThrow{err, detail}
+		}
+	}
+	return err
+}
+
+// NATIVE flow_action_answers/org.tsv 9.AqOut and 9.AqOutW. An absent
+// position has no map. A present null has the output key, even for wrappers.
+func invocableActionOutputs(method Method, output Value, place int) Value {
+	if output.Kind != ValueList || place >= len(output.Coll.GetList()) {
+		return Null
+	}
+	item := output.Coll.GetList()[place]
+	outputs := typedMap("Map<String,Object>")
+	put := func(field string, value Value) {
+		key := String(field)
+		encoded := mapKey(key)
+		outputs.Coll.GetMap()[encoded] = value
+		outputs.Coll.GetMapKeys()[encoded] = key
+		outputs.AddMapOrder(encoded)
+	}
+	if element, ok := collectionElementType(method.ReturnType); item.Kind == ValueNull || ok && invocablePrimitiveElement(element) {
+		put("output", item)
+	} else if item.Kind == ValueObject {
+		for field, value := range item.Fields {
+			if !strings.HasPrefix(field, "__") {
+				put(field, value)
+			}
+		}
+	}
+	return outputs
 }
 
 func invocableActionErrors(err error) Value {
@@ -1486,6 +1604,13 @@ func invocableActionErrors(err error) Value {
 		errorValue.Fields["code"] = String(fault.code)
 	case *invocableFlowActionParameterError:
 		errorValue.Fields["code"] = String("UNKNOWN_EXCEPTION")
+	case *dml.FlowActionRefusal:
+		errorValue.Fields["code"] = String(fault.Code)
+	case *invocableActionThrow:
+		errorValue.Fields["code"] = String("APEX_FAILED")
+	case *dml.FlowActionInputError:
+		errorValue.Fields["code"] = String("UNKNOWN_EXCEPTION")
+		errorValue.Fields["message"] = String("An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: 0-0 (0)")
 	}
 	errors.SetList(append(errors.Coll.GetList(), errorValue))
 	return errors

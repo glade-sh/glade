@@ -97,9 +97,9 @@ func sharingRuleTargets(object string, body []byte) []storage.SharingRuleTarget 
 			if object == "Account" && shared.Owner && (shared.Level == "Edit" || shared.Level == "Read") {
 				// A child grant follows AccountId. It is not a rule on the child's owner.
 				add := func(child, level string) {
-					if strings.TrimSpace(level) == "Read" {
+					if level = strings.TrimSpace(level); level == "Read" || level == "Edit" {
 						grant := shared
-						grant.Object, grant.Level = child+".AccountId", "Read"
+						grant.Object, grant.Level = child+".AccountId", level
 						out = append(out, grant)
 					}
 				}
@@ -241,15 +241,24 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 					ApprovalActions  []struct{} `xml:"approvalActions"`
 					RejectionActions []struct{} `xml:"rejectionActions"`
 				} `xml:"approvalStep"`
-				InitialActions     []struct{} `xml:"initialSubmissionActions"`
+				InitialActions []struct {
+					Actions []struct {
+						Name string `xml:"name"`
+						Type string `xml:"type"`
+					} `xml:"action"`
+				} `xml:"initialSubmissionActions"`
 				ApprovalActions    []struct{} `xml:"finalApprovalActions"`
 				RejectionActions   []struct{} `xml:"finalRejectionActions"`
 				RecallActions      []struct{} `xml:"recallActions"`
 				FinalApprovalLock  *bool      `xml:"finalApprovalRecordLock"`
 				FinalRejectionLock *bool      `xml:"finalRejectionRecordLock"`
 				Criteria           struct {
-					Formula string     `xml:"formula"`
-					Items   []struct{} `xml:"criteriaItems"`
+					Formula string `xml:"formula"`
+					Items   []struct {
+						Field     string `xml:"field"`
+						Operation string `xml:"operation"`
+						Value     string `xml:"value"`
+					} `xml:"criteriaItems"`
 				} `xml:"entryCriteria"`
 			}
 			if err := xml.Unmarshal(body, &definition); err != nil {
@@ -271,20 +280,34 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 			routing := "unsupported"
 			if len(definition.Allowed) == 1 && strings.EqualFold(definition.Allowed[0].Type, "owner") &&
 				len(definition.Steps) == 1 && strings.EqualFold(definition.RecordEditability, "AdminOnly") &&
-				len(definition.InitialActions) == 0 && len(definition.ApprovalActions) == 0 &&
+				len(definition.ApprovalActions) == 0 &&
 				len(definition.RejectionActions) == 0 && len(definition.RecallActions) == 0 &&
 				definition.FinalApprovalLock != nil && !*definition.FinalApprovalLock &&
 				definition.FinalRejectionLock != nil && !*definition.FinalRejectionLock {
 				step := definition.Steps[0]
-				if step.AllowDelegate != nil && !*step.AllowDelegate && strings.EqualFold(step.RejectBehavior.Type, "RejectRequest") &&
-					strings.EqualFold(step.Assigned.Multiple, "FirstResponse") && len(step.Assigned.Approvers) == 1 &&
+				if step.AllowDelegate != nil && !*step.AllowDelegate && len(step.Assigned.Approvers) == 1 &&
 					step.Criteria == nil && len(step.ApprovalActions) == 0 && len(step.RejectionActions) == 0 {
 					approver := step.Assigned.Approvers[0]
-					switch {
-					case strings.EqualFold(approver.Name, "Owner") && strings.EqualFold(approver.Type, "relatedUserField"):
-						routing = "owner"
-					case approver.Name == "" && strings.EqualFold(approver.Type, "adhoc"):
-						routing = "adhoc"
+					adhoc := approver.Name == "" && strings.EqualFold(approver.Type, "adhoc")
+					if len(definition.InitialActions) == 0 && strings.EqualFold(step.RejectBehavior.Type, "RejectRequest") &&
+						strings.EqualFold(step.Assigned.Multiple, "FirstResponse") {
+						switch {
+						case strings.EqualFold(approver.Name, "Owner") && strings.EqualFold(approver.Type, "relatedUserField"):
+							routing = "owner"
+						case adhoc:
+							routing = "adhoc"
+						}
+					}
+					// NATIVE save_ends_values/org.tsv:38-40 istest 62.0. A single
+					// initial field update and one equality on the submitted row.
+					if adhoc && !definition.AllowRecall && step.RejectBehavior.Type == "" && step.Assigned.Multiple == "" &&
+						len(definition.InitialActions) == 1 && len(definition.InitialActions[0].Actions) == 1 &&
+						len(definition.Criteria.Items) == 1 && definition.Criteria.Formula == "" {
+						action, item := definition.InitialActions[0].Actions[0], definition.Criteria.Items[0]
+						if action.Type == "FieldUpdate" && action.Name != "" && item.Operation == "equals" &&
+							strings.HasPrefix(item.Field, object+".") && item.Value != "" {
+							routing = "initialFieldUpdate"
+						}
 					}
 				}
 			}
@@ -295,6 +318,12 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 				routing = "unsupported"
 			}
 			fields := map[string]storage.Value{"DeveloperName": storage.StringValue(name), "Name": storage.StringValue(definition.Label), "State": storage.StringValue(state), "TableEnumOrId": storage.StringValue(object), "Type": storage.StringValue("Approval"), "GladeApprovalCriteria": storage.StringValue(criteria), "GladeApprovalRouting": storage.StringValue(routing), "GladeApprovalPackage": storage.StringValue(owner), "GladeApprovalRecall": storage.StringValue(strconv.FormatBool(definition.AllowRecall))}
+			if routing == "initialFieldUpdate" {
+				item := definition.Criteria.Items[0]
+				fields["GladeApprovalEntryField"] = storage.StringValue(strings.TrimPrefix(item.Field, object+"."))
+				fields["GladeApprovalEntryValue"] = storage.StringValue(item.Value)
+				fields["GladeApprovalUpdate"] = storage.StringValue(definition.InitialActions[0].Actions[0].Name)
+			}
 			if err := upsertSetupMetadataRecord(&staged, &generator, "ProcessDefinition", fields, []string{"DeveloperName", "TableEnumOrId", "GladeApprovalPackage"}); err != nil {
 				return err
 			}

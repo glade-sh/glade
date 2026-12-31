@@ -1,0 +1,7 @@
+captures: heap6 and heap7, each in two fresh one-day Developer scratch orgs of a campaign Dev Hub, deleted after the run. heap6 ran twice in each org, heap7 once. All runs agree in every row.
+heap6: started 2026-12-28T20:07:25Z, finished 2026-12-28T20:08:39Z; apis 50.0 62.0 66.0 67.0 68.0; routes istest and anonymous
+heap7: 2026-12-28; apis 50.0 62.0 67.0 68.0; route istest
+one copy of each class for each version, ApiVersion as listed. outcome is the message of the failed assertion.
+Left out of org.tsv:
+  Hp6License.nameEqualsNull (WHERE License.Name = null without SeeAllData) ends with an Internal Salesforce Error at every API
+  Hp6License.grouped and Hp6LicenseAll.grouped (GROUP BY License.Name) give null for both aliases after the first row

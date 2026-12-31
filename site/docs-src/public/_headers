@@ -31,3 +31,6 @@
 
 /install.sh
   Cache-Control: public, max-age=0, must-revalidate
+
+/install.ps1
+  Cache-Control: public, max-age=0, must-revalidate

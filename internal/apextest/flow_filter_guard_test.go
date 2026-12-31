@@ -6,20 +6,11 @@ import (
 	"testing"
 )
 
-// The filters of Get, Update and Delete Records for which no captured row of Salesforce
-// proves an answer. Each is answered as release 0.5.4 answered it, so that a flow finds
-// no record that it did not find before. Where 0.5.4 found a record only because it took
-// a value that it could not read, or a calculated field without a stored value, for
-// empty, the element fails with an error that names it. An element that found nothing
-// goes on. The cases are those of the two reviews of the first repairs.
-//
-// NATIVE flow-filter-operators/letters-ijk/run2 K_Pct_Eq_recPg for the Percent formula
-// of $Record that a filter reads.
-//
-// "same" has the text x, "other" has y and "bare" has none. left names the records that
-// the element does not find; "fails" stands for the error of a value that Glade cannot
-// read, and "refused" for the criteria that 0.5.4 did not support.
-func TestFlowFiltersWithoutARowAnswerAsBefore(t *testing.T) {
+// Filters that Glade compared in its own way up to 0.5.5. The value of each case is the names of the records
+// that the element does not find; "none" stands for an element that finds nothing, "fails"
+// for the error of a value that Glade cannot read, and "refused" for a filter that
+// Salesforce does not save. NATIVE flow-filter-operators, the rows named beside the cases.
+func TestFlowFiltersOfTheOldFallback(t *testing.T) {
 	const all = "bare other same"
 	none := `<elementReference>none</elementReference>`
 	for _, api := range []string{"49.0", "62.0"} {
@@ -40,35 +31,34 @@ func TestFlowFiltersWithoutARowAnswerAsBefore(t *testing.T) {
 				name, field, op, value string
 				get, update, delete    string
 			}{
-				// A text formula that differs only in case: 0.5.4 took the formula for empty
-				// and found every record.
-				{"CaseFormula", "Calc__c", "NotEqualTo", `<stringValue>X</stringValue>`, "fails", "fails", "fails"},
+				// A text formula is compared without regard to case (more-types Fx_*).
+				{"CaseFormula", "Calc__c", "NotEqualTo", `<stringValue>X</stringValue>`, "same", "same", "same"},
 				// A formula whose own formula cannot be calculated, against an empty value.
-				{"NestedBad", "Outer__c", "EqualTo", none, "fails", "fails", all},
-				// A text formula with Greater Than.
-				{"FormulaGreater", "Calc__c", "GreaterThan", none, "refused", "refused", all},
-				// A Percent formula as the filtered field: 0.5.4 did not calculate it.
-				{"PercentTarget", "PctCalc__c", "EqualTo", `<numberValue>5</numberValue>`, all, all, all},
-				// Not In with a collection in Delete Records: 0.5.4 took the collection for
-				// an empty text and found every record with a text.
-				{"NotInList", "Base__c", "NotIn", `<elementReference>list</elementReference>`, "", "", "fails"},
-				// The same on a formula field: 0.5.4 found nothing.
-				{"NotInFormula", "Calc__c", "NotIn", `<elementReference>list</elementReference>`, "", "", all},
-				// A formula with a global variable as the value: 0.5.4 took it for empty.
-				{"GlobalFormula", "Base__c", "EqualTo", `<elementReference>$Record.OrgName__c</elementReference>`, "fails", "fails", all},
-				// A picklist whose label differs from its value, with Starts With.
-				{"PickLabel", "Pick__c", "StartsWith", `<elementReference>given</elementReference>`, "refused", "refused", "refused"},
-				// A number with a value in a comparison of text.
-				{"DecimalPrefix", "Base__c", "StartsWith", `<elementReference>num</elementReference>`, "refused", "refused", "refused"},
-				// A field of a parent: the loader keeps only the field, and 0.5.4 compared it
-				// with regard to case.
-				{"Related", "Up__r.Base__c", "NotEqualTo", `<stringValue>X</stringValue>`, "", "", ""},
-				// A Percent formula of $Record of 0.05 as the value reads 5.
-				{"PercentValue", "Pct__c", "EqualTo", `<elementReference>$Record.Pg__c</elementReference>`, "bare other", "", ""},
+				{"NestedBad", "Outer__c", "EqualTo", none, "fails", "fails", "fails"},
+				// A text has no Greater Than (deploy.tsv).
+				{"FormulaGreater", "Calc__c", "GreaterThan", none, "refused", "refused", "refused"},
+				// A Percent formula of 0.05 is 5 (letters-ijk K_Pf_*).
+				{"PercentTarget", "PctCalc__c", "EqualTo", `<numberValue>5</numberValue>`, "", "", ""},
+				// Not In with a collection (letters-ijk J_Txt_NotIn_* and J_Fx_NotIn_*).
+				{"NotInList", "Base__c", "NotIn", `<elementReference>list</elementReference>`, "same", "same", "same"},
+				{"NotInFormula", "Calc__c", "NotIn", `<elementReference>list</elementReference>`, "same", "same", "same"},
+				// A formula with a global variable that Glade does not read, as the value.
+				{"GlobalFormula", "Base__c", "EqualTo", `<elementReference>$Record.OrgName__c</elementReference>`, "fails", "fails", "fails"},
+				// Starts With has to fit the value and the label of a picklist (Pck_StartsWith_*).
+				{"PickLabel", "Pick__c", "StartsWith", `<elementReference>given</elementReference>`, "none", "none", "none"},
+				// A number is in no text (checkbox-places N).
+				{"DecimalPrefix", "Base__c", "StartsWith", `<elementReference>num</elementReference>`, "none", "none", "none"},
+				// A field of a parent: Salesforce does not save such a flow.
+				{"Related", "Up__r.Base__c", "NotEqualTo", `<stringValue>X</stringValue>`, "refused", "refused", "refused"},
+				// A Percent formula of $Record of 0.05 as the value is 5 (letters-ijk K_Pct_Eq_recPg).
+				{"PercentValue", "Pct__c", "EqualTo", `<elementReference>$Record.Pg__c</elementReference>`, "bare other", "bare other", "bare other"},
 			} {
 				for kind, left := range map[string]string{"Get": c.get, "Update": c.update, "Delete": c.delete} {
-					if left == "" && c.name != "Related" {
-						continue
+					if left == "none" {
+						left = all
+						if kind == "Delete" && api != "49.0" {
+							left = "nothing" // A delete that finds nothing is a fault from Apex 50.0 on.
+						}
 					}
 					mode := kind + c.name
 					unreadFilterFlow(files, mode, kind, c.field, c.op, c.value)
@@ -85,6 +75,7 @@ func TestFlowFiltersWithoutARowAnswerAsBefore(t *testing.T) {
         insert new Rb__c(Name='X', Mode__c=mode);
         String fault = ''; for (Rg__c g : [SELECT Text__c FROM Rg__c]) fault = g.Text__c == null ? 'a fault' : g.Text__c;
         if (want == 'fails') { System.assert(fault.contains('which Glade cannot read'), 'fault: ' + fault); return; }
+        if (want == 'nothing') { System.assertEquals('No records in Salesforce match your delete criteria.', fault); return; }
         if (want == 'refused') { System.assert(fault.contains('unsupported criteria'), 'fault: ' + fault); return; }
         System.assertEquals('', fault);
         List<String> left = new List<String>(); for (Rp__c r : [SELECT Name FROM Rp__c WHERE Note__c = null ORDER BY Name]) left.add(r.Name);

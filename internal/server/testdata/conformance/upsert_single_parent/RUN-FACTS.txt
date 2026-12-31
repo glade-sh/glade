@@ -1,0 +1,27 @@
+Both captures stood still for some minutes between the rounds (about 14:59 to 15:08) while ../../refused-pass-fault ran in the same orgs with its own objects.
+
+# org A (run1)
+capture: upsertone
+started: 2026-12-28T22:53:29Z
+finished: 2026-12-28T23:13:00Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 in the path of the request; route rest; two rounds (state first, repeat), no warm-up (REST).
+CpRow__c: lookup Par__c; CpDet__c: master-detail whose parent cannot change; CpMov__c: the same with "allow reparenting". CpPar__c and CpRow__c are private.
+deleted: a deleted parent; never: a well-formed 18-character id with the right prefix that belongs to no record. Tokens: <SENT> the bad parent as sent, <P1> <P2> existing parents, <hidden record>, <hidden parent>, <hidden parent 2>, <visible parent>, <visible record>; "as 15" = the first 15 characters. ID = any other id.
+User cases (user.*): a user with profile Standard User and permission set CpUser: read, create, edit on the four objects and their fields, no View All, no Modify All, no shares except as owner.
+stored [...]: the rows found afterwards by the administrator, with their parent.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: upsertone
+started: 2026-12-28T22:53:29Z
+finished: 2026-12-28T23:13:04Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 in the path of the request; route rest; two rounds (state first, repeat), no warm-up (REST).
+CpRow__c: lookup Par__c; CpDet__c: master-detail whose parent cannot change; CpMov__c: the same with "allow reparenting". CpPar__c and CpRow__c are private.
+deleted: a deleted parent; never: a well-formed 18-character id with the right prefix that belongs to no record. Tokens: <SENT> the bad parent as sent, <P1> <P2> existing parents, <hidden record>, <hidden parent>, <hidden parent 2>, <visible parent>, <visible record>; "as 15" = the first 15 characters. ID = any other id.
+User cases (user.*): a user with profile Standard User and permission set CpUser: read, create, edit on the four objects and their fields, no View All, no Modify All, no shares except as owner.
+stored [...]: the rows found afterwards by the administrator, with their parent.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

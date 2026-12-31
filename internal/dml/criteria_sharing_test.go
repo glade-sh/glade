@@ -113,16 +113,19 @@ func TestReconcileCriteriaSharingGrantsAndRevokes(t *testing.T) {
 
 // Unsupported condition shapes do not grant access without native evidence.
 func TestReconcileCriteriaSharingUnsupportedOperations(t *testing.T) {
-	org := criteriaRuleOrg()
-	cases := org.Objects["Case"]
-	cases.Definition.CriteriaSharingRules[0].Criteria[0].Operation = "notEqual"
-	org.Objects["Case"] = cases
-	setCriteriaCase(&org, "500000000000001", "OTHER", false)
-	if err := ReconcileCriteriaSharing(&org); err != nil {
-		t.Fatal(err)
-	}
-	if len(criteriaRuleRows(&org)) != 0 {
-		t.Fatal("unsupported condition granted access")
+	// notEqual has a row, share.ne in rule_criteria/rules.tsv, and grants.
+	for operation, want := range map[string]int{"includes": 0, "excludes": 0, "greaterThan": 0, "lessThan": 0, "isNull": 0, "in": 0, "": 0, "notEqual": 1} {
+		org := criteriaRuleOrg()
+		cases := org.Objects["Case"]
+		cases.Definition.CriteriaSharingRules[0].Criteria[0].Operation = operation
+		org.Objects["Case"] = cases
+		setCriteriaCase(&org, "500000000000001", "OTHER", false)
+		if err := ReconcileCriteriaSharing(&org); err != nil {
+			t.Fatal(err)
+		}
+		if got := len(criteriaRuleRows(&org)); got != want {
+			t.Errorf("%q granted access %d times, want %d", operation, got, want)
+		}
 	}
 }
 
@@ -147,5 +150,36 @@ func TestCriteriaSharingPreservesUnownedRuleRows(t *testing.T) {
 	}
 	if _, ok := org.Objects["CaseShare"].Records["50b000000000099"]; !ok {
 		t.Fatal("unowned Rule share removed")
+	}
+}
+
+// A form of a rule value without a row shares nothing, also from a stored
+// definition: an empty element would be a part of the Subject of every Case.
+func TestReconcileCriteriaSharingUncapturedValues(t *testing.T) {
+	for _, tc := range []struct {
+		operation, value string
+		want             int
+	}{
+		{"contains", "Open,", 0}, {"contains", ",Open", 0}, {"contains", "Open,,Closed", 0}, {"contains", `"",Open`, 0}, {"contains", `""`, 0}, {"contains", "", 0}, {"contains", " ", 0},
+		{"startsWith", "Open,", 0}, {"startsWith", "Open,,Closed", 0}, {"startsWith", `"Open",""`, 0}, {"startsWith", "", 0},
+		{"notContain", "Open,", 0}, {"notContain", `"",Open`, 0}, {"notContain", "", 0},
+		{"equals", "Open,", 0}, {"equals", `"",Open`, 0},
+		{"notEqual", "Open,", 0}, {"notEqual", "Open,,Closed", 0},
+		// Captured forms, on the Subjects Open, other and none.
+		{"contains", "Open", 1}, {"contains", "Open,oth", 2}, {"startsWith", "Op", 1}, {"notContain", "Open", 2}, {"equals", "Open", 1}, {"equals", "", 1}, {"notEqual", "Open", 2}, {"notEqual", "", 2},
+	} {
+		org := criteriaRuleOrg()
+		cases := org.Objects["Case"]
+		cases.Definition.CriteriaSharingRules[0].Criteria[0] = storage.CriteriaSharingCondition{Field: "Subject", Operation: tc.operation, Value: tc.value}
+		org.Objects["Case"] = cases
+		setCriteriaCase(&org, "500000000000001", "Open", false)
+		setCriteriaCase(&org, "500000000000002", "other", false)
+		cases.Records["500000000000003"] = storage.Record{Object: "Case", ID: "500000000000003", Fields: map[string]storage.Value{}}
+		if err := ReconcileCriteriaSharing(&org); err != nil {
+			t.Fatal(err)
+		}
+		if got := len(criteriaRuleRows(&org)); got != tc.want {
+			t.Errorf("%s %q shares %d Cases, want %d", tc.operation, tc.value, got, tc.want)
+		}
 	}
 }

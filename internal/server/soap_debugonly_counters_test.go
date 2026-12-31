@@ -49,11 +49,10 @@ func soapCounterMisread(cpu []string, message string) string {
 // so the test compares each scope with the readings of its own run.
 //
 // gaps.tsv lists what Glade does not do. refresh: Salesforce also refreshes the
-// counter by itself in some long runs, Glade prints zero. trace: Glade stops
-// recording at 10000 trace events, so the log lacks the trigger scopes that
-// follow. A case that starts to match fails the test.
+// counter by itself in some long runs, Glade prints zero. A case that starts to
+// match fails the test.
 //
-// NATIVE soap_debugonly_counters internal/server/testdata/soap_debugonly_counters/org.tsv anonymous 50.0 and 62.0 (plain), 62.0,67.0,68.0 (read)
+// NATIVE soap_debugonly_counters internal/server/testdata/soap_debugonly_counters/org.tsv anonymous 50.0 and 62.0 (plain), 62.0,67.0,68.0 (read), 62.0,68.0 (refresh)
 func TestSOAPApexDebugOnlyScopeCountersMatchNative(t *testing.T) {
 	const dir = "testdata/soap_debugonly_counters/"
 	read := func(name string) string {
@@ -92,7 +91,7 @@ func TestSOAPApexDebugOnlyScopeCountersMatchNative(t *testing.T) {
 	gaps := map[[2]string]string{}
 	for i, line := range strings.Split(strings.TrimSpace(read("gaps.tsv")), "\n")[1:] {
 		cells := strings.Split(line, "\t")
-		if len(cells) != 3 || cells[2] != "refresh" && cells[2] != "trace" {
+		if len(cells) != 3 || cells[2] != "refresh" {
 			t.Fatalf("invalid gaps.tsv:%d", i+2)
 		}
 		for _, api := range strings.Fields(cells[1]) {
@@ -106,22 +105,18 @@ func TestSOAPApexDebugOnlyScopeCountersMatchNative(t *testing.T) {
 			kind, _, _ := strings.Cut(id, "_")
 			h := handlers[api+kind]
 			if h == nil {
-				h = soapCounterServer(t, api, map[string]string{
-					"classes/R2Work.cls":      read("classes/" + map[string]string{"read": "R2WorkRead", "plain": "R2WorkPlain"}[kind] + ".cls"),
-					"classes/R2Queue.cls":     read("classes/R2Queue.cls"),
-					"triggers/R2Acct.trigger": read("classes/R2Acct.trigger"),
-				})
+				files := map[string]string{"classes/R2Queue.cls": read("classes/R2Queue.cls")}
+				// The refresh cases ran in orgs without the class and the trigger.
+				if kind != "refresh" {
+					files["classes/R2Work.cls"] = read("classes/" + map[string]string{"read": "R2WorkRead", "plain": "R2WorkPlain"}[kind] + ".cls")
+					files["triggers/R2Acct.trigger"] = read("classes/R2Acct.trigger")
+				}
+				h = soapCounterServer(t, api, files)
 				handlers[api+kind] = h
 			}
 			want := rows[key]
 			log, result := soapAnonymousDebugResult(t, h, api, "Debugonly", read("cases/"+id+".apex"), want.success)
 			cpu := soapCounterValues(soapCounterCPU, log)
-			if gaps[key] == "trace" {
-				if len(cpu) != 1 {
-					t.Errorf("%d scopes, the listed gap has 1", len(cpu))
-				}
-				return
-			}
 			if len(cpu) != len(want.cpu[0]) {
 				t.Fatalf("%d scopes, native %d", len(cpu), len(want.cpu[0]))
 			}

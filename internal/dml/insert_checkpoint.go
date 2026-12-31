@@ -153,6 +153,7 @@ func (e *Engine) checkpointInsertEffects() func() {
 	duplicates.peerView = nil // rebuilt from stored peers after a rollback
 	pending := maps.Clone(e.pendingCreatedAutomation)
 	changed := maps.Clone(e.summaryChanged)
+	automation := slices.Clip(e.automationTotals)
 	relations := maps.Clone(e.PendingContactRelations)
 	restoreTotals := e.checkpointSummaryBatch()
 	return func() {
@@ -160,6 +161,8 @@ func (e *Engine) checkpointInsertEffects() func() {
 		e.duplicates = duplicates
 		e.pendingCreatedAutomation = pending
 		e.summaryChanged = changed
+		// A recount of a write that is undone could clear a typed amount.
+		e.automationTotals = automation
 		if relations != nil {
 			clear(e.PendingContactRelations)
 			maps.Copy(e.PendingContactRelations, relations)

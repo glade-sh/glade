@@ -35,8 +35,9 @@ import (
 // MetadataRegistry.SharingSets and SharingRules: a snapshot without them would
 // read as a project that has neither.
 // Version 29 adds Level, FromKind and FromName to SharingRuleTarget, without
-// which an owner sharing rule is not followed.
-const Version = 31
+// which an owner sharing rule is not followed. Version 32 adds what 0.5.6 stores of
+// flows and workflow rules: FlowUpdateNumber and BooleanFilter. 0.5.5 has version 31.
+const Version = 32
 
 const manifestSchemaVersion = 1
 

@@ -34,7 +34,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CodeEditor } from "@/components/CodeEditor"
-import { apiResponseError, friendlyErrorMessage } from "@/lib/api-error"
+import { apiResponseError, friendlyErrorMessage, isConflict } from "@/lib/api-error"
 import {
   canonicalPlaygroundURL,
   parsePlaygroundURL,
@@ -137,6 +137,7 @@ type RunResult = {
 }
 
 type DatabaseSnapshot = {
+  revision?: number
   objects: DatabaseObject[]
 }
 
@@ -256,6 +257,10 @@ export function resolveInitialExample(linked: string, availableIds: string[]) {
         : `Example “${linked}” was not found, and no built-in examples are available.`
       : ""
   return { initial, problem, clearProblemOnLoad: !problem }
+}
+
+export function databaseIsShown(view: { surface: string; advanced: boolean; resultTab: string }) {
+  return view.surface === "apex" && view.advanced && view.resultTab === "database"
 }
 
 export function resultDefaultTab(result: RunResult | null, problemMessage = "") {
@@ -476,6 +481,9 @@ export default function App() {
   const canLoadExamplesRef = useRef(canLoadExamples)
   const editSeqRef = useRef(0)
   const runSeqRef = useRef(0)
+  // The revision of the database that the user has looked at. The page loads
+  // the database after every run, so a loaded one was not necessarily shown.
+  const seenDatabaseRef = useRef<number | undefined>(undefined)
 
   const refreshDatabase = useCallback(async () => {
     const snapshot = await api<DatabaseSnapshot>("database")
@@ -490,6 +498,10 @@ export default function App() {
     document.documentElement.classList.toggle("dark", theme === "dark")
     localStorage.setItem("glade-playground-theme", theme)
   }, [theme])
+
+  useEffect(() => {
+    if (databaseIsShown({ surface, advanced, resultTab })) seenDatabaseRef.current = database.revision
+  }, [advanced, database, resultTab, surface])
 
   useEffect(() => {
     metaRef.current = meta
@@ -847,7 +859,14 @@ export default function App() {
   const loadExampleById = useCallback(
     async (
       id: string,
-      options: { confirmDirty?: boolean; updateUrl?: boolean; preferred?: string; clearLinkProblem?: boolean } = {},
+      options: {
+        confirmDirty?: boolean
+        updateUrl?: boolean
+        preferred?: string
+        clearLinkProblem?: boolean
+        // The page loads the example by itself as it opens. The user did not ask to delete anything.
+        automatic?: boolean
+      } = {},
     ) => {
       if (!id || !canLoadExamplesRef.current) return false
       const shouldConfirm = options.confirmDirty ?? true
@@ -863,7 +882,7 @@ export default function App() {
       try {
         const workspace = await api<WorkspaceMetadata>("examples/load", {
           method: "POST",
-          body: JSON.stringify({ id }),
+          body: JSON.stringify({ id, seenDatabase: seenDatabaseRef.current, automatic: options.automatic }),
         })
         await applyWorkspace(workspace, { preferred: options.preferred, loadLatest: false })
         setSelectedExample(id)
@@ -906,6 +925,7 @@ export default function App() {
       const linkedState = currentPlaygroundURL()
       let nextExamples: ExampleProject[] = []
       let nextCanLoad = false
+      let unseenRecords = ""
       try {
         const body = await api<{ examples: ExampleProject[]; canLoad: boolean }>("examples")
         if (cancelled) return
@@ -928,17 +948,25 @@ export default function App() {
             updateUrl: false,
             preferred: linkedState.file,
             clearLinkProblem: resolved.clearProblemOnLoad,
+            automatic: true,
           })
           return
         }
       } catch (error) {
-        if (!cancelled) {
+        if (!cancelled && isConflict(error)) {
+          unseenRecords = friendlyErrorMessage(error)
+        } else if (!cancelled) {
           setCanLoadExamples(false)
           setExamplesProblem(friendlyErrorMessage(error))
         }
       }
       if (cancelled) return
       await loadWorkspace(linkedState.surface === "apex" ? linkedState.file : undefined)
+      if (!cancelled && unseenRecords) {
+        setProblemMessage(unseenRecords)
+        setResultTab("problems")
+        setStatus("Error")
+      }
     })().catch((error) => {
       if (cancelled) return
       setRuntimeState("unavailable")
@@ -981,7 +1009,7 @@ export default function App() {
       if (selectedExample && canLoadExamplesRef.current) {
         await loadExampleById(selectedExample, { confirmDirty: false, updateUrl: false })
       } else {
-        await api("reset", { method: "POST" })
+        await api("reset", { method: "POST", body: JSON.stringify({ seenDatabase: seenDatabaseRef.current }) })
         await refreshDatabase()
         setResult(null)
         setResultTab("logs")
@@ -989,6 +1017,8 @@ export default function App() {
       setCacheState("stale")
       setStatus(selectedExample ? "Restored" : "Ready")
     } catch (error) {
+      // Have the records ready that the message is about.
+      if (isConflict(error)) void refreshDatabase().catch(() => undefined)
       setProblemMessage(friendlyErrorMessage(error))
       setResultTab("problems")
       setStatus("Error")

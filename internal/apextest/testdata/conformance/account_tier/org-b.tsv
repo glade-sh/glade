@@ -1,0 +1,255 @@
+id	api	route	compiled	success	outcome	class_api	state
+TierTest.allFields	50.0	istest	true	Fail	OBS fields 52 tier false iscustomerportal true ; rows 1 get x set true	50.0	first
+TierTest.describeIsCustomerPortal	50.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	50.0	first
+TierTest.describeTier	50.0	istest	true	Fail	OBS not in the map	50.0	first
+TierTest.getIsCustomerPortal	50.0	istest	true	Fail	OBS get null	50.0	first
+TierTest.getTier	50.0	istest	true	Fail	OBS !System.SObjectException Invalid field Tier for Account	50.0	first
+TierTest.putIsCustomerPortal	50.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	50.0	first
+TierTest.putTier	50.0	istest	true	Fail	OBS !System.SObjectException Invalid field Tier for Account	50.0	first
+TierTest.queryIsCustomerPortal	50.0	istest	true	Fail	OBS rows 1 get false set true	50.0	first
+TierTest.queryTier	50.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	first
+TierTest.stripIsCustomerPortal	50.0	istest	true	Fail	OBS removed {} rows 1 set true	50.0	first
+TierTest.stripTier	50.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	first
+TierTest.systemModeIsCustomerPortal	50.0	istest	true	Fail	OBS rows 1 get false set true	50.0	first
+TierTest.systemModeTier	50.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	first
+TierTest.userModeIsCustomerPortal	50.0	istest	true	Fail	OBS rows 1 get false set true	50.0	first
+TierTest.userModeTier	50.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	first
+compile.queryTier	50.0	deploy	false		1:113 SELECT Tier FROM Account LIMIT 1\n       ^\nERROR at Row:1:Column:8\nNo such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	first
+compile.fieldTier	50.0	deploy	false		1:142 Variable does not exist: Tier	50.0	first
+compile.tokenTier	50.0	deploy	false		1:134 Variable does not exist: Tier	50.0	first
+compile.queryIsCustomerPortal	50.0	deploy	true		deployed	50.0	first
+run.queryIsCustomerPortal	50.0	istest	true	Fail	System.TypeException: Invalid conversion from runtime type List<Account> to Account	50.0	first
+compile.fieldIsCustomerPortal	50.0	deploy	true		deployed	50.0	first
+run.fieldIsCustomerPortal	50.0	istest	true	Fail	OBS false	50.0	first
+compile.tokenIsCustomerPortal	50.0	deploy	true		deployed	50.0	first
+run.tokenIsCustomerPortal	50.0	istest	true	Fail	OBS IsCustomerPortal	50.0	first
+TierTest.allFields	52.0	istest	true	Fail	OBS fields 52 tier false iscustomerportal true ; rows 1 get x set true	52.0	first
+TierTest.describeIsCustomerPortal	52.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	52.0	first
+TierTest.describeTier	52.0	istest	true	Fail	OBS not in the map	52.0	first
+TierTest.getIsCustomerPortal	52.0	istest	true	Fail	OBS get null	52.0	first
+TierTest.getTier	52.0	istest	true	Fail	OBS !System.SObjectException Invalid field Tier for Account	52.0	first
+TierTest.putIsCustomerPortal	52.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	52.0	first
+TierTest.putTier	52.0	istest	true	Fail	OBS !System.SObjectException Invalid field Tier for Account	52.0	first
+TierTest.queryIsCustomerPortal	52.0	istest	true	Fail	OBS rows 1 get false set true	52.0	first
+TierTest.queryTier	52.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	first
+TierTest.stripIsCustomerPortal	52.0	istest	true	Fail	OBS removed {} rows 1 set true	52.0	first
+TierTest.stripTier	52.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	first
+TierTest.systemModeIsCustomerPortal	52.0	istest	true	Fail	OBS rows 1 get false set true	52.0	first
+TierTest.systemModeTier	52.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	first
+TierTest.userModeIsCustomerPortal	52.0	istest	true	Fail	OBS rows 1 get false set true	52.0	first
+TierTest.userModeTier	52.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	first
+compile.queryTier	52.0	deploy	false		1:113 SELECT Tier FROM Account LIMIT 1\n       ^\nERROR at Row:1:Column:8\nNo such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	first
+compile.fieldTier	52.0	deploy	false		1:142 Variable does not exist: Tier	52.0	first
+compile.tokenTier	52.0	deploy	false		1:134 Variable does not exist: Tier	52.0	first
+compile.queryIsCustomerPortal	52.0	deploy	true		deployed	52.0	first
+run.queryIsCustomerPortal	52.0	istest	true	Fail	System.TypeException: Invalid conversion from runtime type List<Account> to Account	52.0	first
+compile.fieldIsCustomerPortal	52.0	deploy	true		deployed	52.0	first
+run.fieldIsCustomerPortal	52.0	istest	true	Fail	OBS false	52.0	first
+compile.tokenIsCustomerPortal	52.0	deploy	true		deployed	52.0	first
+run.tokenIsCustomerPortal	52.0	istest	true	Fail	OBS IsCustomerPortal	52.0	first
+TierTest.allFields	53.0	istest	true	Fail	OBS fields 53 tier true iscustomerportal true ; rows 1 get x set true	53.0	first
+TierTest.describeIsCustomerPortal	53.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	53.0	first
+TierTest.describeTier	53.0	istest	true	Fail	OBS Tier STRING length 2 accessible false createable false updateable false filterable true nillable true label Einstein Account Tier	53.0	first
+TierTest.getIsCustomerPortal	53.0	istest	true	Fail	OBS get null	53.0	first
+TierTest.getTier	53.0	istest	true	Fail	OBS get null	53.0	first
+TierTest.putIsCustomerPortal	53.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	53.0	first
+TierTest.putTier	53.0	istest	true	Fail	OBS !System.SObjectException Field Tier is not editable	53.0	first
+TierTest.queryIsCustomerPortal	53.0	istest	true	Fail	OBS rows 1 get false set true	53.0	first
+TierTest.queryTier	53.0	istest	true	Fail	OBS rows 1 get null set false	53.0	first
+TierTest.stripIsCustomerPortal	53.0	istest	true	Fail	OBS removed {} rows 1 set true	53.0	first
+TierTest.stripTier	53.0	istest	true	Fail	OBS removed {Account={Tier}} rows 1 set false	53.0	first
+TierTest.systemModeIsCustomerPortal	53.0	istest	true	Fail	OBS rows 1 get false set true	53.0	first
+TierTest.systemModeTier	53.0	istest	true	Fail	OBS rows 1 get null set false	53.0	first
+TierTest.userModeIsCustomerPortal	53.0	istest	true	Fail	OBS rows 1 get false set true	53.0	first
+TierTest.userModeTier	53.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	53.0	first
+compile.queryTier	53.0	deploy	true		deployed	53.0	first
+run.queryTier	53.0	istest	true	Fail	System.TypeException: Invalid conversion from runtime type List<Account> to Account	53.0	first
+compile.fieldTier	53.0	deploy	true		deployed	53.0	first
+run.fieldTier	53.0	istest	true	Fail	OBS null	53.0	first
+compile.tokenTier	53.0	deploy	true		deployed	53.0	first
+run.tokenTier	53.0	istest	true	Fail	OBS Tier	53.0	first
+compile.queryIsCustomerPortal	53.0	deploy	true		deployed	53.0	first
+run.queryIsCustomerPortal	53.0	istest	true	Fail	System.TypeException: Invalid conversion from runtime type List<Account> to Account	53.0	first
+compile.fieldIsCustomerPortal	53.0	deploy	true		deployed	53.0	first
+run.fieldIsCustomerPortal	53.0	istest	true	Fail	OBS false	53.0	first
+compile.tokenIsCustomerPortal	53.0	deploy	true		deployed	53.0	first
+run.tokenIsCustomerPortal	53.0	istest	true	Fail	OBS IsCustomerPortal	53.0	first
+TierTest.allFields	62.0	istest	true	Fail	OBS fields 53 tier true iscustomerportal true ; rows 1 get x set true	62.0	first
+TierTest.describeIsCustomerPortal	62.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	62.0	first
+TierTest.describeTier	62.0	istest	true	Fail	OBS Tier STRING length 2 accessible false createable false updateable false filterable true nillable true label Einstein Account Tier	62.0	first
+TierTest.getIsCustomerPortal	62.0	istest	true	Fail	OBS get null	62.0	first
+TierTest.getTier	62.0	istest	true	Fail	OBS get null	62.0	first
+TierTest.putIsCustomerPortal	62.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	62.0	first
+TierTest.putTier	62.0	istest	true	Fail	OBS !System.SObjectException Field Tier is not editable	62.0	first
+TierTest.queryIsCustomerPortal	62.0	istest	true	Fail	OBS rows 1 get false set true	62.0	first
+TierTest.queryTier	62.0	istest	true	Fail	OBS rows 1 get null set false	62.0	first
+TierTest.stripIsCustomerPortal	62.0	istest	true	Fail	OBS removed {} rows 1 set true	62.0	first
+TierTest.stripTier	62.0	istest	true	Fail	OBS removed {Account={Tier}} rows 1 set false	62.0	first
+TierTest.systemModeIsCustomerPortal	62.0	istest	true	Fail	OBS rows 1 get false set true	62.0	first
+TierTest.systemModeTier	62.0	istest	true	Fail	OBS rows 1 get null set false	62.0	first
+TierTest.userModeIsCustomerPortal	62.0	istest	true	Fail	OBS rows 1 get false set true	62.0	first
+TierTest.userModeTier	62.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	62.0	first
+compile.queryTier	62.0	deploy	true		deployed	62.0	first
+run.queryTier	62.0	istest	true	Fail	System.TypeException: Invalid conversion from runtime type List<Account> to Account	62.0	first
+compile.fieldTier	62.0	deploy	true		deployed	62.0	first
+run.fieldTier	62.0	istest	true	Fail	OBS null	62.0	first
+compile.tokenTier	62.0	deploy	true		deployed	62.0	first
+run.tokenTier	62.0	istest	true	Fail	OBS Tier	62.0	first
+compile.queryIsCustomerPortal	62.0	deploy	true		deployed	62.0	first
+run.queryIsCustomerPortal	62.0	istest	true	Fail	System.TypeException: Invalid conversion from runtime type List<Account> to Account	62.0	first
+compile.fieldIsCustomerPortal	62.0	deploy	true		deployed	62.0	first
+run.fieldIsCustomerPortal	62.0	istest	true	Fail	OBS false	62.0	first
+compile.tokenIsCustomerPortal	62.0	deploy	true		deployed	62.0	first
+run.tokenIsCustomerPortal	62.0	istest	true	Fail	OBS IsCustomerPortal	62.0	first
+TierTest.allFields	67.0	istest	true	Fail	OBS fields 53 tier true iscustomerportal true ; !System.QueryException No such column 'accountnumber' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	first
+TierTest.describeIsCustomerPortal	67.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	67.0	first
+TierTest.describeTier	67.0	istest	true	Fail	OBS Tier STRING length 2 accessible false createable false updateable false filterable true nillable true label Einstein Account Tier	67.0	first
+TierTest.getIsCustomerPortal	67.0	istest	true	Fail	OBS get null	67.0	first
+TierTest.getTier	67.0	istest	true	Fail	OBS get null	67.0	first
+TierTest.putIsCustomerPortal	67.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	67.0	first
+TierTest.putTier	67.0	istest	true	Fail	OBS !System.SObjectException Field Tier is not editable	67.0	first
+TierTest.queryIsCustomerPortal	67.0	istest	true	Fail	OBS rows 1 get false set true	67.0	first
+TierTest.queryTier	67.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	first
+TierTest.stripIsCustomerPortal	67.0	istest	true	Fail	OBS removed {} rows 1 set true	67.0	first
+TierTest.stripTier	67.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	first
+TierTest.systemModeIsCustomerPortal	67.0	istest	true	Fail	OBS rows 1 get false set true	67.0	first
+TierTest.systemModeTier	67.0	istest	true	Fail	OBS rows 1 get null set false	67.0	first
+TierTest.userModeIsCustomerPortal	67.0	istest	true	Fail	OBS rows 1 get false set true	67.0	first
+TierTest.userModeTier	67.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	first
+compile.queryTier	67.0	deploy	true		deployed	67.0	first
+run.queryTier	67.0	istest	true	Fail	System.QueryException: No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	first
+compile.fieldTier	67.0	deploy	true		deployed	67.0	first
+run.fieldTier	67.0	istest	true	Fail	OBS null	67.0	first
+compile.tokenTier	67.0	deploy	true		deployed	67.0	first
+run.tokenTier	67.0	istest	true	Fail	OBS Tier	67.0	first
+compile.queryIsCustomerPortal	67.0	deploy	true		deployed	67.0	first
+run.queryIsCustomerPortal	67.0	istest	true	Fail	System.TypeException: Invalid conversion from runtime type List<Account> to Account	67.0	first
+compile.fieldIsCustomerPortal	67.0	deploy	true		deployed	67.0	first
+run.fieldIsCustomerPortal	67.0	istest	true	Fail	OBS false	67.0	first
+compile.tokenIsCustomerPortal	67.0	deploy	true		deployed	67.0	first
+run.tokenIsCustomerPortal	67.0	istest	true	Fail	OBS IsCustomerPortal	67.0	first
+TierTest.allFields	68.0	istest	true	Fail	OBS fields 53 tier true iscustomerportal true ; !System.QueryException No such column 'accountnumber' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	first
+TierTest.describeIsCustomerPortal	68.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	68.0	first
+TierTest.describeTier	68.0	istest	true	Fail	OBS Tier STRING length 2 accessible false createable false updateable false filterable true nillable true label Einstein Account Tier	68.0	first
+TierTest.getIsCustomerPortal	68.0	istest	true	Fail	OBS get null	68.0	first
+TierTest.getTier	68.0	istest	true	Fail	OBS get null	68.0	first
+TierTest.putIsCustomerPortal	68.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	68.0	first
+TierTest.putTier	68.0	istest	true	Fail	OBS !System.SObjectException Field Tier is not editable	68.0	first
+TierTest.queryIsCustomerPortal	68.0	istest	true	Fail	OBS rows 1 get false set true	68.0	first
+TierTest.queryTier	68.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	first
+TierTest.stripIsCustomerPortal	68.0	istest	true	Fail	OBS removed {} rows 1 set true	68.0	first
+TierTest.stripTier	68.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	first
+TierTest.systemModeIsCustomerPortal	68.0	istest	true	Fail	OBS rows 1 get false set true	68.0	first
+TierTest.systemModeTier	68.0	istest	true	Fail	OBS rows 1 get null set false	68.0	first
+TierTest.userModeIsCustomerPortal	68.0	istest	true	Fail	OBS rows 1 get false set true	68.0	first
+TierTest.userModeTier	68.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	first
+compile.queryTier	68.0	deploy	true		deployed	68.0	first
+run.queryTier	68.0	istest	true	Fail	System.QueryException: No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	first
+compile.fieldTier	68.0	deploy	true		deployed	68.0	first
+run.fieldTier	68.0	istest	true	Fail	OBS null	68.0	first
+compile.tokenTier	68.0	deploy	true		deployed	68.0	first
+run.tokenTier	68.0	istest	true	Fail	OBS Tier	68.0	first
+compile.queryIsCustomerPortal	68.0	deploy	true		deployed	68.0	first
+run.queryIsCustomerPortal	68.0	istest	true	Fail	System.TypeException: Invalid conversion from runtime type List<Account> to Account	68.0	first
+compile.fieldIsCustomerPortal	68.0	deploy	true		deployed	68.0	first
+run.fieldIsCustomerPortal	68.0	istest	true	Fail	OBS false	68.0	first
+compile.tokenIsCustomerPortal	68.0	deploy	true		deployed	68.0	first
+run.tokenIsCustomerPortal	68.0	istest	true	Fail	OBS IsCustomerPortal	68.0	first
+anonymous.queryTier	62.0	anonymous	true	false	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	62.0	first
+anonymous.queryIsCustomerPortal	62.0	anonymous	true	false	OBS rows 2 get false	62.0	first
+anonymous.queryTier	68.0	anonymous	true	false	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	first
+anonymous.queryIsCustomerPortal	68.0	anonymous	true	false	OBS rows 2 get false	68.0	first
+TierTest.allFields	50.0	istest	true	Fail	OBS fields 52 tier false iscustomerportal true ; rows 1 get x set true	50.0	repeat
+TierTest.describeIsCustomerPortal	50.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	50.0	repeat
+TierTest.describeTier	50.0	istest	true	Fail	OBS not in the map	50.0	repeat
+TierTest.getIsCustomerPortal	50.0	istest	true	Fail	OBS get null	50.0	repeat
+TierTest.getTier	50.0	istest	true	Fail	OBS !System.SObjectException Invalid field Tier for Account	50.0	repeat
+TierTest.putIsCustomerPortal	50.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	50.0	repeat
+TierTest.putTier	50.0	istest	true	Fail	OBS !System.SObjectException Invalid field Tier for Account	50.0	repeat
+TierTest.queryIsCustomerPortal	50.0	istest	true	Fail	OBS rows 1 get false set true	50.0	repeat
+TierTest.queryTier	50.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	repeat
+TierTest.stripIsCustomerPortal	50.0	istest	true	Fail	OBS removed {} rows 1 set true	50.0	repeat
+TierTest.stripTier	50.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	repeat
+TierTest.systemModeIsCustomerPortal	50.0	istest	true	Fail	OBS rows 1 get false set true	50.0	repeat
+TierTest.systemModeTier	50.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	repeat
+TierTest.userModeIsCustomerPortal	50.0	istest	true	Fail	OBS rows 1 get false set true	50.0	repeat
+TierTest.userModeTier	50.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	50.0	repeat
+TierTest.allFields	52.0	istest	true	Fail	OBS fields 52 tier false iscustomerportal true ; rows 1 get x set true	52.0	repeat
+TierTest.describeIsCustomerPortal	52.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	52.0	repeat
+TierTest.describeTier	52.0	istest	true	Fail	OBS not in the map	52.0	repeat
+TierTest.getIsCustomerPortal	52.0	istest	true	Fail	OBS get null	52.0	repeat
+TierTest.getTier	52.0	istest	true	Fail	OBS !System.SObjectException Invalid field Tier for Account	52.0	repeat
+TierTest.putIsCustomerPortal	52.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	52.0	repeat
+TierTest.putTier	52.0	istest	true	Fail	OBS !System.SObjectException Invalid field Tier for Account	52.0	repeat
+TierTest.queryIsCustomerPortal	52.0	istest	true	Fail	OBS rows 1 get false set true	52.0	repeat
+TierTest.queryTier	52.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	repeat
+TierTest.stripIsCustomerPortal	52.0	istest	true	Fail	OBS removed {} rows 1 set true	52.0	repeat
+TierTest.stripTier	52.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	repeat
+TierTest.systemModeIsCustomerPortal	52.0	istest	true	Fail	OBS rows 1 get false set true	52.0	repeat
+TierTest.systemModeTier	52.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	repeat
+TierTest.userModeIsCustomerPortal	52.0	istest	true	Fail	OBS rows 1 get false set true	52.0	repeat
+TierTest.userModeTier	52.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	52.0	repeat
+TierTest.allFields	53.0	istest	true	Fail	OBS fields 53 tier true iscustomerportal true ; rows 1 get x set true	53.0	repeat
+TierTest.describeIsCustomerPortal	53.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	53.0	repeat
+TierTest.describeTier	53.0	istest	true	Fail	OBS Tier STRING length 2 accessible false createable false updateable false filterable true nillable true label Einstein Account Tier	53.0	repeat
+TierTest.getIsCustomerPortal	53.0	istest	true	Fail	OBS get null	53.0	repeat
+TierTest.getTier	53.0	istest	true	Fail	OBS get null	53.0	repeat
+TierTest.putIsCustomerPortal	53.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	53.0	repeat
+TierTest.putTier	53.0	istest	true	Fail	OBS !System.SObjectException Field Tier is not editable	53.0	repeat
+TierTest.queryIsCustomerPortal	53.0	istest	true	Fail	OBS rows 1 get false set true	53.0	repeat
+TierTest.queryTier	53.0	istest	true	Fail	OBS rows 1 get null set false	53.0	repeat
+TierTest.stripIsCustomerPortal	53.0	istest	true	Fail	OBS removed {} rows 1 set true	53.0	repeat
+TierTest.stripTier	53.0	istest	true	Fail	OBS removed {Account={Tier}} rows 1 set false	53.0	repeat
+TierTest.systemModeIsCustomerPortal	53.0	istest	true	Fail	OBS rows 1 get false set true	53.0	repeat
+TierTest.systemModeTier	53.0	istest	true	Fail	OBS rows 1 get null set false	53.0	repeat
+TierTest.userModeIsCustomerPortal	53.0	istest	true	Fail	OBS rows 1 get false set true	53.0	repeat
+TierTest.userModeTier	53.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	53.0	repeat
+TierTest.allFields	62.0	istest	true	Fail	OBS fields 53 tier true iscustomerportal true ; rows 1 get x set true	62.0	repeat
+TierTest.describeIsCustomerPortal	62.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	62.0	repeat
+TierTest.describeTier	62.0	istest	true	Fail	OBS Tier STRING length 2 accessible false createable false updateable false filterable true nillable true label Einstein Account Tier	62.0	repeat
+TierTest.getIsCustomerPortal	62.0	istest	true	Fail	OBS get null	62.0	repeat
+TierTest.getTier	62.0	istest	true	Fail	OBS get null	62.0	repeat
+TierTest.putIsCustomerPortal	62.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	62.0	repeat
+TierTest.putTier	62.0	istest	true	Fail	OBS !System.SObjectException Field Tier is not editable	62.0	repeat
+TierTest.queryIsCustomerPortal	62.0	istest	true	Fail	OBS rows 1 get false set true	62.0	repeat
+TierTest.queryTier	62.0	istest	true	Fail	OBS rows 1 get null set false	62.0	repeat
+TierTest.stripIsCustomerPortal	62.0	istest	true	Fail	OBS removed {} rows 1 set true	62.0	repeat
+TierTest.stripTier	62.0	istest	true	Fail	OBS removed {Account={Tier}} rows 1 set false	62.0	repeat
+TierTest.systemModeIsCustomerPortal	62.0	istest	true	Fail	OBS rows 1 get false set true	62.0	repeat
+TierTest.systemModeTier	62.0	istest	true	Fail	OBS rows 1 get null set false	62.0	repeat
+TierTest.userModeIsCustomerPortal	62.0	istest	true	Fail	OBS rows 1 get false set true	62.0	repeat
+TierTest.userModeTier	62.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	62.0	repeat
+TierTest.allFields	67.0	istest	true	Fail	OBS fields 53 tier true iscustomerportal true ; !System.QueryException No such column 'accountnumber' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	repeat
+TierTest.describeIsCustomerPortal	67.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	67.0	repeat
+TierTest.describeTier	67.0	istest	true	Fail	OBS Tier STRING length 2 accessible false createable false updateable false filterable true nillable true label Einstein Account Tier	67.0	repeat
+TierTest.getIsCustomerPortal	67.0	istest	true	Fail	OBS get null	67.0	repeat
+TierTest.getTier	67.0	istest	true	Fail	OBS get null	67.0	repeat
+TierTest.putIsCustomerPortal	67.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	67.0	repeat
+TierTest.putTier	67.0	istest	true	Fail	OBS !System.SObjectException Field Tier is not editable	67.0	repeat
+TierTest.queryIsCustomerPortal	67.0	istest	true	Fail	OBS rows 1 get false set true	67.0	repeat
+TierTest.queryTier	67.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	repeat
+TierTest.stripIsCustomerPortal	67.0	istest	true	Fail	OBS removed {} rows 1 set true	67.0	repeat
+TierTest.stripTier	67.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	repeat
+TierTest.systemModeIsCustomerPortal	67.0	istest	true	Fail	OBS rows 1 get false set true	67.0	repeat
+TierTest.systemModeTier	67.0	istest	true	Fail	OBS rows 1 get null set false	67.0	repeat
+TierTest.userModeIsCustomerPortal	67.0	istest	true	Fail	OBS rows 1 get false set true	67.0	repeat
+TierTest.userModeTier	67.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	67.0	repeat
+TierTest.allFields	68.0	istest	true	Fail	OBS fields 53 tier true iscustomerportal true ; !System.QueryException No such column 'accountnumber' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	repeat
+TierTest.describeIsCustomerPortal	68.0	istest	true	Fail	OBS IsCustomerPortal BOOLEAN length 0 accessible true createable false updateable true filterable true nillable false label Customer Portal Account	68.0	repeat
+TierTest.describeTier	68.0	istest	true	Fail	OBS Tier STRING length 2 accessible false createable false updateable false filterable true nillable true label Einstein Account Tier	68.0	repeat
+TierTest.getIsCustomerPortal	68.0	istest	true	Fail	OBS get null	68.0	repeat
+TierTest.getTier	68.0	istest	true	Fail	OBS get null	68.0	repeat
+TierTest.putIsCustomerPortal	68.0	istest	true	Fail	OBS !System.SObjectException Field IsCustomerPortal is not editable	68.0	repeat
+TierTest.putTier	68.0	istest	true	Fail	OBS !System.SObjectException Field Tier is not editable	68.0	repeat
+TierTest.queryIsCustomerPortal	68.0	istest	true	Fail	OBS rows 1 get false set true	68.0	repeat
+TierTest.queryTier	68.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	repeat
+TierTest.stripIsCustomerPortal	68.0	istest	true	Fail	OBS removed {} rows 1 set true	68.0	repeat
+TierTest.stripTier	68.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	repeat
+TierTest.systemModeIsCustomerPortal	68.0	istest	true	Fail	OBS rows 1 get false set true	68.0	repeat
+TierTest.systemModeTier	68.0	istest	true	Fail	OBS rows 1 get null set false	68.0	repeat
+TierTest.userModeIsCustomerPortal	68.0	istest	true	Fail	OBS rows 1 get false set true	68.0	repeat
+TierTest.userModeTier	68.0	istest	true	Fail	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	repeat
+anonymous.queryTier	62.0	anonymous	true	false	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	62.0	repeat
+anonymous.queryIsCustomerPortal	62.0	anonymous	true	false	OBS rows 2 get false	62.0	repeat
+anonymous.queryTier	68.0	anonymous	true	false	OBS !System.QueryException No such column 'Tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	68.0	repeat
+anonymous.queryIsCustomerPortal	68.0	anonymous	true	false	OBS rows 2 get false	68.0	repeat

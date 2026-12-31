@@ -15,6 +15,9 @@ type flowActionRound struct {
 	requests []FlowActionRequest
 	emails   []func() error
 	err      error
+	// charge is the element of a flow before a delete. Its call counts once for
+	// all attempts of the delete.
+	charge flowQueryKey
 }
 
 func groupFlowAction(action storage.FlowAction) bool {
@@ -32,6 +35,9 @@ func (e *Engine) awaitFlowAction(flow string, action storage.FlowAction, source 
 	}
 	if group == nil {
 		group = &flowActionRound{path: path, action: action}
+		if frame.beforeDelete {
+			group.charge = flowQueryKey{frame.savePath, "action", action.Name}
+		}
 		e.flowBatch.actions = append(e.flowBatch.actions, group)
 	}
 	ctx := e.flowActionContextFromFrame(frame)
@@ -43,29 +49,38 @@ func (e *Engine) awaitFlowAction(flow string, action storage.FlowAction, source 
 			return e.executeFlowEmailSimple(flow, action, source, def, frame.lookupOutputs, frame)
 		})
 	}
-	if !frame.pause() {
+	if !e.flowBatch.await(frame.pause) {
 		return errFlowStopped
 	}
-	err := group.err
+	err := flowActionErrorOf(group.err, source.ID)
 	if err != nil && len(group.emails) == 0 {
 		err = e.flowActionError(action.Name, err)
 	}
 	var fault *flowElementFault
 	if errors.As(err, &fault) {
-		fault.participants = group.requests
+		fault.participants = flowActionParticipants(group.err, group.requests)
 	}
 	return err
 }
 
 func (e *Engine) finishFlowRound() error {
+	defer func() { e.flowBatch.round++ }()
+	e.flowBatch.faulted = nil
+	if e.flowBatch.settled = e.flowBatch.settle; e.flowBatch.settled {
+		e.flowBatch.settle = false
+		return e.saveStagedFlowCreates()
+	}
 	if err := e.SaveFlowTargets(); err != nil {
 		return err
 	}
+	e.saveFlowCreateRounds()
 	groups := e.flowBatch.actions
 	e.flowBatch.actions = nil
 	for _, group := range groups {
+		charged := e.shareElementCharge(group.charge, 0)
 		if len(group.emails) == 0 {
 			group.err = e.shareIDSequences(func() error { return e.FlowActionBatchInvoker(group.action, group.requests) })
+			charged()
 			continue
 		}
 		finish := e.beginDMLTransaction(true, true)
@@ -82,6 +97,7 @@ func (e *Engine) finishFlowRound() error {
 		if group.err != nil && restore != nil {
 			restore()
 		}
+		charged()
 	}
 	return nil
 }

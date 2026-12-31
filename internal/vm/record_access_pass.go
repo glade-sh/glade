@@ -23,6 +23,7 @@ type recordAccessPass struct {
 	groupMemberScans int
 	ownerRules       map[string]bool
 	masters          map[masterAccessKey]masterAccessAnswer
+	hiddenParents    map[masterAccessKey]bool // Of lookups, see lookupParentHidden.
 	grants           map[recordGrantKey]bool
 	// A live custom share grants at least read access.
 	shares map[string]map[customShareKey]customShareGrant
@@ -64,7 +65,7 @@ type recordGrantKey struct {
 }
 
 type customShareKey struct{ record, recipient storage.ID }
-type customShareGrant struct{ read, edit, manualEdit bool }
+type customShareGrant struct{ read, edit, manual, manualEdit bool }
 
 func (g *customShareGrant) include(share storage.Record, access string) {
 	if strings.EqualFold(access, "Edit") {
@@ -72,7 +73,10 @@ func (g *customShareGrant) include(share storage.Record, access string) {
 		g.manualEdit = g.manualEdit || storage.IsManualShareOrDefault(share)
 	} else if strings.EqualFold(access, "Read") {
 		g.read = true
+	} else {
+		return
 	}
+	g.manual = g.manual || storage.IsManualShareOrDefault(share)
 }
 
 // beginRecordAccessPass starts a pass and returns the function that ends it.

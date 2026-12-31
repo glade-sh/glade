@@ -1,0 +1,1 @@
+trigger WrTrigger on WrSave__c (before insert, before update, after insert, after update) { for (WrSave__c r : Trigger.new) { WrLog.l.add((Trigger.isBefore ? 'b' : 'a') + (Trigger.isInsert ? 'i' : 'u') + ' ' + r.Pick__c); if (Trigger.isBefore && r.Repair__c && r.Pick__c == 'Old') r.Pick__c = 'Open'; } }

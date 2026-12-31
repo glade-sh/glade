@@ -132,7 +132,7 @@ func TestReleaseTagAttestationWorkflowContract(t *testing.T) {
 		"required-ci-attestation:", "actions: read", "scripts/verify-required-ci.sh", "required-ci-attestation.json",
 		"needs: [required-ci-attestation, salesforce-authority, codeql-release]", "attest-and-upload:", "needs: [prepare, build]", "Attest platform archive", "Attest platform SBOM",
 		"Verify platform attestations", "gh attestation verify", "--predicate-type https://cyclonedx.org/bom",
-		"Upload platform release assets", "publish:\n    needs: attest-and-upload",
+		"Upload platform release assets", "publish:\n    needs: [attest-and-upload, windows-gate, attest-and-upload-windows]",
 	} {
 		if !strings.Contains(release, marker) {
 			t.Errorf("release workflow missing %q", marker)

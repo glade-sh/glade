@@ -12,12 +12,12 @@ const flowEmailActionVerb = "email action"
 
 const flowEmailOrgWideInvalid = "Org-Wide Email provided is not valid. Please fix and try again."
 
-// flowEmailActionInputs resolves Send Email inputs. An input that names a text
+// flowTemplatedActionInputs resolves the inputs of Send Email and Post to Chatter. An input that names a text
 // template of the interview is rendered from the frame (plain and rich subject
 // and body templates with $Record merge fields: flow_criteria_shapes/org.tsv
 // ea, eb and ec rows, 62.0 and 67.0, both routes). Every other input keeps
 // flowActionInputValues.
-func (e *Engine) flowEmailActionInputs(action storage.FlowAction, source storage.Record, sourceDefinition storage.ObjectDefinition, lookupOutputs map[string]flowLookupOutput, frame *flowFrame) (map[string]storage.Value, bool) {
+func (e *Engine) flowTemplatedActionInputs(action storage.FlowAction, source storage.Record, sourceDefinition storage.ObjectDefinition, lookupOutputs map[string]flowLookupOutput, frame *flowFrame) (map[string]storage.Value, bool) {
 	if frame == nil || len(frame.textTemplates) == 0 {
 		return e.flowActionInputValues(action, source, sourceDefinition, lookupOutputs, frame)
 	}

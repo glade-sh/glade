@@ -1,0 +1,11 @@
+Two Developer scratch orgs, 2026-12-29 UTC. Both orgs and both turns agree.
+Test classes at API 49.0, 50.0 and 62.0; REST v50.0 and v62.0.
+
+A Standard User or a Minimum Access user gets a permission set directly or
+through a group, with or without a muting set, or an assignment whose end is
+yesterday. Each method reports what the user may do with the private record of
+the administrator, and the user and custom permissions of the set.
+
+org.tsv, grants-org.tsv, versions-org.tsv: istest.
+access-org.tsv, all-data-org.tsv: REST as a committed user.
+SgData in the org also holds the permissions that Modify All Data depends on.

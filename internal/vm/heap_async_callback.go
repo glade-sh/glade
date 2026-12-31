@@ -536,14 +536,15 @@ func (vm *VM) implicitSuperFrame(class *Class) int {
 	return heapFrameSize
 }
 
-// NATIVE async_callback_heap/org.tsv:1186-1221. The first implicit
+// NATIVE async_callback_heap/org.tsv:1186-1221, and heap_strip_access/
+// org.tsv:38-39 for an object of the test class itself. The first implicit
 // construction leaves the same invocation footprint as an explicit one,
 // even when the caller drops its result. It has no active method frame.
 func (vm *VM) noteImplicitConstruction(class *Class) {
 	vm.noteHeapMock(class)
 	if entry := vm.testExecutionEntry; entry != nil && entry.heapClass != "" &&
 		len(vm.callStack) == entry.depth && vm.tracksSavedTestHeapOperands() &&
-		!class.PlatformType && !class.Dependency && !class.Nested && !class.IsTest &&
+		!class.PlatformType && !class.Dependency && !class.Nested && (!class.IsTest || strings.EqualFold(class.Name, entry.className) && (vm.testContext == nil || vm.testContext.RunAsDepth == 0)) &&
 		class.APIVersion == vm.currentMethod.APIVersion && class.SuperClass == "" {
 		entry.heapImplicitCall = true
 	}

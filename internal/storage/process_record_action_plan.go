@@ -36,7 +36,12 @@ func (rule FlowRule) CapturedProcessRecordActionSteps() ([]FlowStep, bool) {
 		}
 		switch {
 		case a.LiteralValue != "" && b.LiteralValue != "" && a.SourceField == "" && b.SourceField == "":
-			literals++
+			// The loader has put the value of the constant in its place.
+			if constants == 0 && a.LiteralValue == b.LiteralValue && rule.hasProcessStringConstant(a.LiteralValue) {
+				constants++
+			} else {
+				literals++
+			}
 		case strings.EqualFold(a.SourceField, v.Name) && strings.EqualFold(b.SourceField, v.Name) && a.LiteralValue == "" && b.LiteralValue == "":
 			records++
 		case a.SourceField != "" && strings.EqualFold(a.SourceField, b.SourceField) && a.LiteralValue == "" && b.LiteralValue == "":
@@ -61,4 +66,13 @@ func (rule FlowRule) CapturedProcessRecordActionSteps() ([]FlowStep, bool) {
 		return nil, false
 	}
 	return rule.Steps, true
+}
+
+func (rule FlowRule) hasProcessStringConstant(value string) bool {
+	for _, constant := range rule.ProcessStringConstants {
+		if strings.TrimSpace(constant) == value {
+			return true
+		}
+	}
+	return false
 }

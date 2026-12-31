@@ -1,0 +1,1 @@
+public class AqOutW { public class Res { @InvocableVariable public String r; public Res(String x) { r = x; } } @InvocableMethod(label='AqOutW') public static List<Res> call(List<String> v) { AqLog.calls.add('size ' + v.size()); List<Res> l = new List<Res>(); for (String s : AqOut.call(v)) l.add(s == null ? null : new Res(s)); return AqOut.isNull(v) ? null : l; } }

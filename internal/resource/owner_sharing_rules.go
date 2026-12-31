@@ -41,6 +41,7 @@ type criteriaSharingRuleXML struct {
 	Label       string                       `xml:"label"`
 	SharedTo    ownerSharingSelectorXML      `xml:"sharedTo"`
 	Items       []criteriaSharingItemXML     `xml:"criteriaItems"`
+	AllOwners   string                       `xml:"includeRecordsOwnedByAll"`
 	Other       []struct{ XMLName xml.Name } `xml:",any"`
 }
 
@@ -186,24 +187,28 @@ func ApplyProjectOwnerSharingRules(org *storage.OrgState, p project.Project) err
 	return nil
 }
 
-// criteriaRuleFromXML accepts the captured single Subject equality shape.
+// criteriaRuleFromXML accepts the captured shape, one criterion on Subject.
 // Unsupported criteria are ignored by the loader.
 func criteriaRuleFromXML(definition storage.ObjectDefinition, r criteriaSharingRuleXML) (storage.CriteriaSharingRule, error) {
 	name := strings.TrimSpace(r.FullName)
-	if name == "" || r.AccessLevel != "Read" || len(r.Other) != 0 || len(r.SharedTo.Other) != 0 || r.SharedTo.Group == "" || len(r.Items) != 1 {
+	if name == "" || r.AccessLevel != "Read" || r.AllOwners != "" && r.AllOwners != "true" || len(r.Other) != 0 || len(r.SharedTo.Other) != 0 || r.SharedTo.Group == "" || len(r.Items) != 1 {
 		return storage.CriteriaSharingRule{}, fmt.Errorf("only Read criteria rules for one public group are supported")
 	}
 	rule := storage.CriteriaSharingRule{Name: name, TargetGroup: r.SharedTo.Group, AccessLevel: r.AccessLevel}
 	for _, item := range r.Items {
 		operation := strings.TrimSpace(item.Operation)
-		if len(item.Other) != 0 || operation != "equals" || strings.Contains(item.Value, ",") {
-			return storage.CriteriaSharingRule{}, fmt.Errorf("criteria rule %s: only equals and notEqual against one literal are supported", name)
+		if len(item.Other) != 0 {
+			return storage.CriteriaSharingRule{}, fmt.Errorf("criteria rule %s: only literals are supported", name)
 		}
 		field, ok := criteriaFieldDefinition(definition, strings.TrimSpace(item.Field))
 		if !ok || field.APIName != "Subject" || field.Type != storage.FieldString {
 			return storage.CriteriaSharingRule{}, fmt.Errorf("criteria rule %s: field %s is not a supported text field", name, item.Field)
 		}
-		rule.Criteria = append(rule.Criteria, storage.CriteriaSharingCondition{Field: field.APIName, Operation: operation, Value: item.Value})
+		condition := storage.CriteriaSharingCondition{Field: field.APIName, Operation: operation, Value: item.Value}
+		if !condition.Captured() {
+			return storage.CriteriaSharingRule{}, fmt.Errorf("criteria rule %s: %s %q is not supported", name, operation, item.Value)
+		}
+		rule.Criteria = append(rule.Criteria, condition)
 	}
 	return rule, nil
 }

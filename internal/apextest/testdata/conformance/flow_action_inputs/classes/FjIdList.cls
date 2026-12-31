@@ -1,0 +1,1 @@
+public class FjIdList { @InvocableMethod(label='FjIdList') public static void call(List<List<Id>> vals) { List<Object> l; if (vals != null) { l = new List<Object>(); for (List<Id> v : vals) l.add(v); } FjLog.take(l); } }

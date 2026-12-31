@@ -299,7 +299,7 @@ func TestObjectNameFoldKeyMatchesEqualFold(t *testing.T) {
 	}
 	for i := 0; i < 50000; i++ {
 		left, right := random(), random()
-		if got, want := objectNameFoldKey(left) == objectNameFoldKey(right), strings.EqualFold(left, right); got != want {
+		if got, want := FoldKey(left) == FoldKey(right), strings.EqualFold(left, right); got != want {
 			t.Fatalf("fold keys of %q and %q equal = %v; strings.EqualFold = %v", left, right, got, want)
 		}
 	}

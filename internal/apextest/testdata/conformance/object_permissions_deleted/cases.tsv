@@ -1,0 +1,6 @@
+id	route	file	api
+CwTest.deleteOnly	istest	CwTest	-
+CwTest.noDelete_read	istest	CwTest	-
+CwTest.noDelete_readall	istest	CwTest	-
+CwTest.read_then_readall	istest	CwTest	-
+CwTest.readall_then_read	istest	CwTest	-

@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"maps"
+	"math"
 	"net/http"
 	"net/url"
 	"slices"
@@ -811,22 +812,8 @@ func readableKey(a *vm.DataAccess, object, field string) bool {
 	return a == nil || a.Object(object, "isAccessible") && a.ReadField(object, field)
 }
 
-func findExternalIDRecord(a *vm.DataAccess, object storage.ObjectState, fieldName string, field storage.Field, value storage.Value) (storage.Record, storage.ID, int) {
-	name := object.Definition.APIName
-	if !readableKey(a, name, fieldName) {
-		return storage.Record{}, "", 0
-	}
-	matches := make([]storage.ID, 0, 1)
-	for id, record := range object.Records {
-		if record.System.IsDeleted {
-			continue
-		}
-		storedValue, ok := record.Fields[fieldName]
-		if !ok || !storageValuesEqual(field, storedValue, value) || a != nil && !a.Visible(name, record) {
-			continue
-		}
-		matches = append(matches, id)
-	}
+func findExternalIDRecord(a *vm.DataAccess, object storage.ObjectState, key dml.UpsertKey) (storage.Record, storage.ID, int) {
+	matches := readableMatches(a, object, key)
 	if len(matches) != 1 {
 		return storage.Record{}, "", len(matches)
 	}
@@ -839,6 +826,19 @@ func findExternalIDRecord(a *vm.DataAccess, object storage.ObjectState, fieldNam
 		record.Object = object.Definition.APIName
 	}
 	return record, id, 1
+}
+
+// readableMatches are the records that the key names and the caller sees.
+func readableMatches(a *vm.DataAccess, object storage.ObjectState, key dml.UpsertKey) []storage.ID {
+	name := object.Definition.APIName
+	if !readableKey(a, name, key.Field) {
+		return nil
+	}
+	matches := key.Matches(object, 0)
+	if a != nil {
+		matches = slices.DeleteFunc(matches, func(id storage.ID) bool { return !a.Visible(name, object.Records[id]) })
+	}
+	return matches
 }
 
 func writeExternalIDLookupResult(w http.ResponseWriter, objectName, fieldName string, matches int) bool {
@@ -870,50 +870,13 @@ func externalIDValueFromPath(field storage.Field, raw string) (storage.Value, er
 		}
 		return storage.BooleanValue(value), nil
 	case storage.FieldDecimal:
-		return storage.DecimalValue(raw), nil
+		return storage.NumberValue(raw), nil
 	case storage.FieldDate:
 		return storage.DateValue(raw), nil
 	case storage.FieldDateTime:
 		return storage.DateTimeValue(raw), nil
 	default:
 		return storage.StringValue(raw), nil
-	}
-}
-
-func storageValuesEqual(field storage.Field, left, right storage.Value) bool {
-	if left.Kind == storage.ValueString && right.Kind == storage.ValueString && !field.CaseSensitive {
-		return strings.EqualFold(left.String, right.String)
-	}
-	if left.Kind != right.Kind {
-		if left.Kind == storage.ValueID && right.Kind == storage.ValueString {
-			if !field.CaseSensitive {
-				return strings.EqualFold(string(left.ID), right.String)
-			}
-			return string(left.ID) == right.String
-		}
-		if left.Kind == storage.ValueString && right.Kind == storage.ValueID {
-			if !field.CaseSensitive {
-				return strings.EqualFold(left.String, string(right.ID))
-			}
-			return left.String == string(right.ID)
-		}
-		return false
-	}
-	switch left.Kind {
-	case storage.ValueNull:
-		return true
-	case storage.ValueString, storage.ValueDate, storage.ValueDateTime:
-		return left.String == right.String
-	case storage.ValueDecimal:
-		return left.Decimal == right.Decimal
-	case storage.ValueInteger:
-		return left.Integer == right.Integer
-	case storage.ValueBoolean:
-		return left.Boolean == right.Boolean
-	case storage.ValueID:
-		return left.ID == right.ID
-	default:
-		return false
 	}
 }
 
@@ -987,9 +950,9 @@ func recordPayloadWithProjection(record storage.Record, version string, objectNa
 				continue
 			}
 			if system := restSystemField(record.System, name); system != "" {
-				out[name] = system
+				out[name] = restDateTime(system)
 			} else if value, ok := record.Fields[name]; ok {
-				out[name] = storageValueJSON(value)
+				out[name] = restRecordValueJSON(value)
 			} else {
 				out[name] = nil
 			}
@@ -1014,7 +977,7 @@ func recordPayloadWithProjection(record storage.Record, version string, objectNa
 	sort.Strings(fieldNames)
 	for _, name := range fieldNames {
 		if value, ok := record.Fields[name]; ok {
-			out[name] = storageValueJSON(value)
+			out[name] = restRecordValueJSON(value)
 			continue
 		}
 		out[name] = nil
@@ -1070,12 +1033,26 @@ func projectedRecordPayload(record storage.Record, version string, objectName st
 			continue
 		}
 		if value, ok := record.Fields[name]; ok {
-			out[name] = storageValueJSON(value)
+			out[name] = restRecordValueJSON(value)
 			continue
 		}
 		out[name] = nil
 	}
 	return out
+}
+
+// restRecordValueJSON writes a value of a record.
+// NATIVE testdata/conformance/request_values/org.tsv rest get, rest query
+func restRecordValueJSON(value storage.Value) any {
+	if value.Kind == storage.ValueDateTime {
+		return restDateTime(value.String)
+	}
+	if value.Kind == storage.ValueDecimal {
+		if number, err := strconv.ParseFloat(value.Decimal, 64); err == nil && !math.IsNaN(number) && !math.IsInf(number, 0) {
+			return restQueryDouble(number)
+		}
+	}
+	return storageValueJSON(value)
 }
 
 func storageValueJSON(value storage.Value) any {
@@ -1089,6 +1066,9 @@ func storageValueJSON(value storage.Value) any {
 	case storage.ValueBoolean:
 		return value.Boolean
 	case storage.ValueDecimal:
+		if number, ok := restDecimalJSONNumber(value.Decimal); ok {
+			return number
+		}
 		return value.Decimal
 	case storage.ValueID:
 		return string(value.ID)
@@ -1503,7 +1483,8 @@ func compositeResultRows(results []dml.Result, referenceIDs []string, includeCre
 		if !result.Success {
 			row["errors"] = compositeErrorRows(result)
 			// A failed insert row has no id, including collection upsert.
-			if result.ID == "" && (!includeCreated || result.UpsertCreated) {
+			if result.ID == "" && (!includeCreated || result.UpsertCreated || result.RefusedByParent || result.StatusCode == "JSON_PARSER_ERROR" ||
+				result.StatusCode == "ALL_OR_NONE_OPERATION_ROLLED_BACK" || refusedValueCode(result.StatusCode, result.Error)) {
 				delete(row, "id")
 			}
 		}
@@ -1519,6 +1500,9 @@ func compositeErrorRows(result dml.Result) []map[string]any {
 			statusCode = salesforceErrorCode(errDMLFailure)
 		}
 		statusCode, message, fields := restDMLFieldError(statusCode, result.Error, result.Fields, []string{})
+		if fields == nil {
+			fields = []string{}
+		}
 		return []map[string]any{{"statusCode": statusCode, "message": message, "fields": fields}}
 	}
 	errors := make([]map[string]any, 0, len(result.Errors))
@@ -1528,6 +1512,9 @@ func compositeErrorRows(result dml.Result) []map[string]any {
 			statusCode = salesforceErrorCode(errDMLFailure)
 		}
 		statusCode, message, fields := restDMLFieldError(statusCode, err.Message, err.Fields, []string{})
+		if fields == nil {
+			fields = []string{} // NATIVE flow_before_save_refusal/rest-org.tsv good,bad,good
+		}
 		errors = append(errors, map[string]any{"statusCode": statusCode, "message": message, "fields": fields})
 	}
 	return errors

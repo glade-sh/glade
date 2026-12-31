@@ -1,0 +1,121 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+FnTest.fn_c12p_atomic	62.0	istest	true	false	OBS [caught index 2 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	62.0	62.0
+FnTest.fn_c12p_partial	62.0	istest	true	false	OBS [child ok x2 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	62.0	62.0
+FnTest.fn_c1p2_atomic	62.0	istest	true	false	OBS [caught index 1 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	62.0	62.0
+FnTest.fn_c1p2_partial	62.0	istest	true	false	OBS [child ok x2 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	62.0	62.0
+FnTest.fn_many_atomic	62.0	istest	true	false	OBS [caught index 200 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 201 c1>p,c10>p,c100>p,c101>p,c102>p queries=0 statements=1 rows=201 triggers B200,A200	62.0	62.0
+FnTest.fn_many_partial	62.0	istest	true	false	OBS [child ok x200 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=201 triggers B200,A200,B200,A200	62.0	62.0
+FnTest.fn_p12_atomic	62.0	istest	true	false	OBS [caught index 0 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	62.0	62.0
+FnTest.fn_p12_partial	62.0	istest	true	false	OBS [p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1 ; child ok x2] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	62.0	62.0
+FnTest.fn_p_atomic	62.0	istest	true	false	OBS [caught index 0 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=1 triggers	62.0	62.0
+FnTest.fn_p_partial	62.0	istest	true	false	OBS [p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=1 triggers	62.0	62.0
+FnTest.fr_c12p_atomic	62.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	62.0	62.0
+FnTest.fr_c12p_partial	62.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	62.0	62.0
+FnTest.fr_c1p2_atomic	62.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	62.0	62.0
+FnTest.fr_c1p2_partial	62.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	62.0	62.0
+FnTest.fr_many_atomic	62.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=3 rows=402 triggers B201,A201	62.0	62.0
+FnTest.fr_many_partial	62.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=3 rows=402 triggers B201,A201	62.0	62.0
+FnTest.fr_p12_atomic	62.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=2 rows=6 triggers B3,A3	62.0	62.0
+FnTest.fr_p12_partial	62.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=2 rows=6 triggers B3,A3	62.0	62.0
+FnTest.fr_p_atomic	62.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=2 rows=2 triggers B1,A1	62.0	62.0
+FnTest.fr_p_partial	62.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=2 rows=2 triggers B1,A1	62.0	62.0
+FnTest.fs_c12p_atomic	62.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	62.0	62.0
+FnTest.fs_c12p_partial	62.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	62.0	62.0
+FnTest.fs_c1p2_atomic	62.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	62.0	62.0
+FnTest.fs_c1p2_partial	62.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	62.0	62.0
+FnTest.fs_many_atomic	62.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=1 rows=201 triggers B201,A201	62.0	62.0
+FnTest.fs_many_partial	62.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=1 rows=201 triggers B201,A201	62.0	62.0
+FnTest.fs_p12_atomic	62.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=1 rows=3 triggers B3,A3	62.0	62.0
+FnTest.fs_p12_partial	62.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=1 rows=3 triggers B3,A3	62.0	62.0
+FnTest.fs_p_atomic	62.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=1 rows=1 triggers B1,A1	62.0	62.0
+FnTest.fs_p_partial	62.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=1 rows=1 triggers B1,A1	62.0	62.0
+FnTest.fn_c12p_atomic	50.0	istest	true	false	OBS [caught index 2 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	50.0	50.0
+FnTest.fn_c12p_partial	50.0	istest	true	false	OBS [child ok x2 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	50.0	50.0
+FnTest.fn_c1p2_atomic	50.0	istest	true	false	OBS [caught index 1 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	50.0	50.0
+FnTest.fn_c1p2_partial	50.0	istest	true	false	OBS [child ok x2 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	50.0	50.0
+FnTest.fn_many_atomic	50.0	istest	true	false	OBS [caught index 200 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 201 c1>p,c10>p,c100>p,c101>p,c102>p queries=0 statements=1 rows=201 triggers B200,A200	50.0	50.0
+FnTest.fn_many_partial	50.0	istest	true	false	OBS [child ok x200 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=201 triggers B200,A200,B200,A200	50.0	50.0
+FnTest.fn_p12_atomic	50.0	istest	true	false	OBS [caught index 0 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	50.0	50.0
+FnTest.fn_p12_partial	50.0	istest	true	false	OBS [p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1 ; child ok x2] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	50.0	50.0
+FnTest.fn_p_atomic	50.0	istest	true	false	OBS [caught index 0 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=1 triggers	50.0	50.0
+FnTest.fn_p_partial	50.0	istest	true	false	OBS [p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=1 triggers	50.0	50.0
+FnTest.fr_c12p_atomic	50.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	50.0	50.0
+FnTest.fr_c12p_partial	50.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	50.0	50.0
+FnTest.fr_c1p2_atomic	50.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	50.0	50.0
+FnTest.fr_c1p2_partial	50.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	50.0	50.0
+FnTest.fr_many_atomic	50.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=3 rows=402 triggers B201,A201	50.0	50.0
+FnTest.fr_many_partial	50.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=3 rows=402 triggers B201,A201	50.0	50.0
+FnTest.fr_p12_atomic	50.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=2 rows=6 triggers B3,A3	50.0	50.0
+FnTest.fr_p12_partial	50.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=2 rows=6 triggers B3,A3	50.0	50.0
+FnTest.fr_p_atomic	50.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=2 rows=2 triggers B1,A1	50.0	50.0
+FnTest.fr_p_partial	50.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=2 rows=2 triggers B1,A1	50.0	50.0
+FnTest.fs_c12p_atomic	50.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	50.0	50.0
+FnTest.fs_c12p_partial	50.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	50.0	50.0
+FnTest.fs_c1p2_atomic	50.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	50.0	50.0
+FnTest.fs_c1p2_partial	50.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	50.0	50.0
+FnTest.fs_many_atomic	50.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=1 rows=201 triggers B201,A201	50.0	50.0
+FnTest.fs_many_partial	50.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=1 rows=201 triggers B201,A201	50.0	50.0
+FnTest.fs_p12_atomic	50.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=1 rows=3 triggers B3,A3	50.0	50.0
+FnTest.fs_p12_partial	50.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=1 rows=3 triggers B3,A3	50.0	50.0
+FnTest.fs_p_atomic	50.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=1 rows=1 triggers B1,A1	50.0	50.0
+FnTest.fs_p_partial	50.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=1 rows=1 triggers B1,A1	50.0	50.0
+FnTest.fn_c12p_atomic	67.0	istest	true	false	OBS [caught index 2 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	67.0	67.0
+FnTest.fn_c12p_partial	67.0	istest	true	false	OBS [child ok x2 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	67.0	67.0
+FnTest.fn_c1p2_atomic	67.0	istest	true	false	OBS [caught index 1 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	67.0	67.0
+FnTest.fn_c1p2_partial	67.0	istest	true	false	OBS [child ok x2 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	67.0	67.0
+FnTest.fn_many_atomic	67.0	istest	true	false	OBS [caught index 200 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 201 c1>p,c10>p,c100>p,c101>p,c102>p queries=0 statements=1 rows=201 triggers B200,A200	67.0	67.0
+FnTest.fn_many_partial	67.0	istest	true	false	OBS [child ok x200 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=201 triggers B200,A200,B200,A200	67.0	67.0
+FnTest.fn_p12_atomic	67.0	istest	true	false	OBS [caught index 0 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	67.0	67.0
+FnTest.fn_p12_partial	67.0	istest	true	false	OBS [p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1 ; child ok x2] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	67.0	67.0
+FnTest.fn_p_atomic	67.0	istest	true	false	OBS [caught index 0 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=1 triggers	67.0	67.0
+FnTest.fn_p_partial	67.0	istest	true	false	OBS [p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=1 triggers	67.0	67.0
+FnTest.fr_c12p_atomic	67.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	67.0	67.0
+FnTest.fr_c12p_partial	67.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	67.0	67.0
+FnTest.fr_c1p2_atomic	67.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	67.0	67.0
+FnTest.fr_c1p2_partial	67.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	67.0	67.0
+FnTest.fr_many_atomic	67.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=3 rows=402 triggers B201,A201	67.0	67.0
+FnTest.fr_many_partial	67.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=3 rows=402 triggers B201,A201	67.0	67.0
+FnTest.fr_p12_atomic	67.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=2 rows=6 triggers B3,A3	67.0	67.0
+FnTest.fr_p12_partial	67.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=2 rows=6 triggers B3,A3	67.0	67.0
+FnTest.fr_p_atomic	67.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=2 rows=2 triggers B1,A1	67.0	67.0
+FnTest.fr_p_partial	67.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=2 rows=2 triggers B1,A1	67.0	67.0
+FnTest.fs_c12p_atomic	67.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	67.0	67.0
+FnTest.fs_c12p_partial	67.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	67.0	67.0
+FnTest.fs_c1p2_atomic	67.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	67.0	67.0
+FnTest.fs_c1p2_partial	67.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	67.0	67.0
+FnTest.fs_many_atomic	67.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=1 rows=201 triggers B201,A201	67.0	67.0
+FnTest.fs_many_partial	67.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=1 rows=201 triggers B201,A201	67.0	67.0
+FnTest.fs_p12_atomic	67.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=1 rows=3 triggers B3,A3	67.0	67.0
+FnTest.fs_p12_partial	67.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=1 rows=3 triggers B3,A3	67.0	67.0
+FnTest.fs_p_atomic	67.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=1 rows=1 triggers B1,A1	67.0	67.0
+FnTest.fs_p_partial	67.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=1 rows=1 triggers B1,A1	67.0	67.0
+FnTest.fn_c12p_atomic	68.0	istest	true	false	OBS [caught index 2 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	68.0	68.0
+FnTest.fn_c12p_partial	68.0	istest	true	false	OBS [child ok x2 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	68.0	68.0
+FnTest.fn_c1p2_atomic	68.0	istest	true	false	OBS [caught index 1 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	68.0	68.0
+FnTest.fn_c1p2_partial	68.0	istest	true	false	OBS [child ok x2 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	68.0	68.0
+FnTest.fn_many_atomic	68.0	istest	true	false	OBS [caught index 200 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 201 c1>p,c10>p,c100>p,c101>p,c102>p queries=0 statements=1 rows=201 triggers B200,A200	68.0	68.0
+FnTest.fn_many_partial	68.0	istest	true	false	OBS [child ok x200 ; p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 1 p queries=1 statements=1 rows=201 triggers B200,A200,B200,A200	68.0	68.0
+FnTest.fn_p12_atomic	68.0	istest	true	false	OBS [caught index 0 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=3 triggers B2,A2	68.0	68.0
+FnTest.fn_p12_partial	68.0	istest	true	false	OBS [p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1 ; child ok x2] left 1 p queries=1 statements=1 rows=3 triggers B2,A2,B2,A2	68.0	68.0
+FnTest.fn_p_atomic	68.0	istest	true	false	OBS [caught index 0 (p) FIELD_CUSTOM_VALIDATION_EXCEPTION has children x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=1 triggers	68.0	68.0
+FnTest.fn_p_partial	68.0	istest	true	false	OBS [p FIELD_CUSTOM_VALIDATION_EXCEPTION has children () x1] left 3 c1>p,c2>p,p queries=0 statements=1 rows=1 triggers	68.0	68.0
+FnTest.fr_c12p_atomic	68.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	68.0	68.0
+FnTest.fr_c12p_partial	68.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	68.0	68.0
+FnTest.fr_c1p2_atomic	68.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	68.0	68.0
+FnTest.fr_c1p2_partial	68.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=2 rows=6 triggers B3,A3	68.0	68.0
+FnTest.fr_many_atomic	68.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=3 rows=402 triggers B201,A201	68.0	68.0
+FnTest.fr_many_partial	68.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=3 rows=402 triggers B201,A201	68.0	68.0
+FnTest.fr_p12_atomic	68.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=2 rows=6 triggers B3,A3	68.0	68.0
+FnTest.fr_p12_partial	68.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=2 rows=6 triggers B3,A3	68.0	68.0
+FnTest.fr_p_atomic	68.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=2 rows=2 triggers B1,A1	68.0	68.0
+FnTest.fr_p_partial	68.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=2 rows=2 triggers B1,A1	68.0	68.0
+FnTest.fs_c12p_atomic	68.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	68.0	68.0
+FnTest.fs_c12p_partial	68.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	68.0	68.0
+FnTest.fs_c1p2_atomic	68.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	68.0	68.0
+FnTest.fs_c1p2_partial	68.0	istest	true	false	OBS [child ok x2 ; p ok x1] left 0  queries=0 statements=1 rows=3 triggers B3,A3	68.0	68.0
+FnTest.fs_many_atomic	68.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=1 rows=201 triggers B201,A201	68.0	68.0
+FnTest.fs_many_partial	68.0	istest	true	false	OBS [child ok x200 ; p ok x1] left 0  queries=0 statements=1 rows=201 triggers B201,A201	68.0	68.0
+FnTest.fs_p12_atomic	68.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=1 rows=3 triggers B3,A3	68.0	68.0
+FnTest.fs_p12_partial	68.0	istest	true	false	OBS [p ok x1 ; child ok x2] left 0  queries=0 statements=1 rows=3 triggers B3,A3	68.0	68.0
+FnTest.fs_p_atomic	68.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=1 rows=1 triggers B1,A1	68.0	68.0
+FnTest.fs_p_partial	68.0	istest	true	false	OBS [p ok x1] left 2 c1,c2 queries=0 statements=1 rows=1 triggers B1,A1	68.0	68.0

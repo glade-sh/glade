@@ -1,0 +1,1 @@
+insert new Account(Name = 'x'); String s; try { List<SObject> r = Database.query('SELECT Id, Tier FROM Account'); s = 'rows ' + r.size() + ' get ' + r[0].get('Tier'); } catch (Exception e) { s = '!' + e.getTypeName() + ' ' + e.getMessage(); } System.assert(false, 'OBS ' + s);

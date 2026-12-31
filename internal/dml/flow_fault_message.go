@@ -26,10 +26,15 @@ var flowFaultCreateCodes = map[string]bool{
 	"DUPLICATE_VALUE":                   true,
 	"DUPLICATES_DETECTED":               true,
 	"STANDARD_PRICE_NOT_DEFINED":        true,
+	flowEmptyCheckboxCode:               true,
 }
 
 func flowCreateFaultText(code, text string) string {
-	return "This error occurred when the flow tried to create records: " + code + ": " + text + ". " + flowFaultReferenceLink
+	return flowElementFaultText("create", code, text)
+}
+
+func flowElementFaultText(verb, code, text string) string {
+	return "This error occurred when the flow tried to " + verb + " records: " + code + ": " + text + ". " + flowFaultReferenceLink
 }
 
 // flowRecordsFaultText is the text of a failed Update Records or Delete
@@ -105,7 +110,7 @@ func FlowSaveRefused(err error) bool {
 }
 
 func (f *flowElementFault) saveDetail() string {
-	if f.current {
+	if f.current || f.generic {
 		return f.message
 	}
 	return "This error occurred when the flow tried to " + f.verb + " records: " + f.code + ": " + f.text +
@@ -157,10 +162,35 @@ func (e *Engine) flowUpdateError(failure, cause error, ids []storage.ID) error {
 		return fault
 	}
 	var rejected dmlError
-	if len(ids) != 1 || !errors.As(cause, &rejected) || (rejected.code != "STRING_TOO_LONG" && rejected.code != "DUPLICATES_DETECTED") {
-		return &flowElementFault{err: failure}
+	errors.As(cause, &rejected)
+	fault = &flowElementFault{err: failure}
+	validated := rejected.code == "FIELD_CUSTOM_VALIDATION_EXCEPTION" && !e.EarlierRefusalsOnly
+	if validated {
+		// Apex saved before API 50 keeps the earlier text.
+		fault.refused, fault.refusedVerb = rejected, "update"
 	}
-	return &flowElementFault{err: failure, message: flowRecordsFaultText("update", ids, rejected.code, rejected.message), verb: "update", code: rejected.code, text: rejected.message, inTest: e.flowFaultInTest(), current: e.flowFaultCurrentAPI()}
+	if len(ids) != 1 || rejected.code != "STRING_TOO_LONG" && rejected.code != "DUPLICATES_DETECTED" && !validated {
+		return fault
+	}
+	if validated {
+		// flow_fault_path_writes/org.tsv own_bad istest 50.0 62.0 67.0 68.0.
+		ids = []storage.ID{storage.ID(storage.ID18(string(ids[0])))}
+	}
+	fault.message, fault.verb, fault.code, fault.text = flowRecordsFaultText("update", ids, rejected.code, rejected.message), "update", rejected.code, rejected.message
+	fault.inTest, fault.current = e.flowFaultInTest(), e.flowFaultCurrentAPI()
+	return fault
+}
+
+// flowOwnUpdateFault gives the fault path of a flow the refusal of an update of its own
+// record. NATIVE save_ends_values/org.tsv fault_fx and fault_nope istest 62.0.
+func (e *Engine) flowOwnUpdateFault(err error, id storage.ID) error {
+	var failure *ProcessFailure
+	var rejected dmlError
+	if !errors.As(err, &failure) || !errors.As(failure.cause, &rejected) {
+		return err
+	}
+	ids := []storage.ID{storage.ID(storage.ID18(string(id)))}
+	return &flowElementFault{err: err, message: flowRecordsFaultText("update", ids, rejected.code, rejected.message), verb: "update", code: rejected.code, text: rejected.message, inTest: e.flowFaultInTest(), current: e.flowFaultCurrentAPI()}
 }
 
 // flowDeleteError reports a Delete Records element whose delete failed. Only a
@@ -169,7 +199,7 @@ func (e *Engine) flowUpdateError(failure, cause error, ids []storage.ID) error {
 func (e *Engine) flowDeleteError(failure, cause error, objectName string, id storage.ID) error {
 	var rejected dmlError
 	if !errors.As(cause, &rejected) || rejected.code != "DELETE_FAILED" {
-		return &flowElementFault{err: failure}
+		return &flowElementFault{err: failure, refused: rejected, refusedVerb: "delete"}
 	}
 	text, ok := e.restrictedDeleteText(objectName, id)
 	if !ok {
@@ -220,7 +250,9 @@ func (e *Engine) restrictedDeleteText(objectName string, id storage.ID) (string,
 // exactly one record has a captured text.
 func (e *Engine) flowDeleteErrorOf(failure, cause error, objectName string, id storage.ID, count int) error {
 	if count != 1 {
-		return &flowElementFault{err: failure}
+		var rejected dmlError
+		errors.As(cause, &rejected)
+		return &flowElementFault{err: failure, refused: rejected, refusedVerb: "delete"}
 	}
 	return e.flowDeleteError(failure, cause, objectName, id)
 }
@@ -268,7 +300,7 @@ const flowApexActionVerb = "apex action"
 // savedRowFailure reports the captured failures whose singleton save returns a
 // row error: a duplicate-rule rejection and an Apex action failure.
 func (f *flowElementFault) savedRowFailure() bool {
-	return f.code == "DUPLICATES_DETECTED" || f.verb == flowApexActionVerb || f.verb == flowEmailActionVerb || f.testRequiredFieldCreate()
+	return f.code == "DUPLICATES_DETECTED" || f.code == flowEmptyCheckboxCode || f.verb == flowApexActionVerb || f.verb == flowEmailActionVerb || f.testRequiredFieldCreate()
 }
 
 // testRequiredFieldCreate is a Create Records element rejected for a missing
@@ -312,18 +344,34 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		}
 		message := processFailureMessage(rule, unhandledFlowActionText(detail)+errorID)
 		cause := dmlErrorf(fault.code, nil, "%s", message)
-		if len(fault.participants) != 0 {
+		var input *FlowActionInputError
+		if errors.As(fault.err, &input) {
+			// Every kind of save knows this failure of the whole group.
+			return &FlowActionInputError{Cause: cause, Text: input.Text}, true
+		}
+		if len(fault.participants) != 0 || len(fault.rowTexts) != 0 {
 			failed := make(map[storage.ID]bool, len(fault.participants))
 			for _, request := range fault.participants {
 				failed[request.Record.ID] = true
 			}
-			return &ProcessFailure{Result: resultFromError("", cause), Failed: failed}, true
+			for id := range fault.rowTexts {
+				failed[id] = true
+			}
+			failure := &ProcessFailure{Result: resultFromError("", cause), Failed: failed}
+			for id, text := range fault.rowTexts {
+				if failure.RowResults == nil {
+					failure.RowResults = make(map[storage.ID]Result, len(fault.rowTexts))
+				}
+				text = processFailureMessage(rule, unhandledFlowActionText("CANNOT_EXECUTE_FLOW_TRIGGER: "+text)+errorID)
+				failure.RowResults[id] = resultFromError("", dmlErrorf(fault.code, nil, "%s", text))
+			}
+			return failure, true
 		}
 		return &flowCoreRecordCreateFailure{cause: cause, saved: true, triggerException: fault.shared}, true
 	}
-	if fault.verb == "look up" || unavailableCreateField {
+	if fault.verb == "look up" || unavailableCreateField || fault.generic {
 		message := processFailureMessage(rule, "<b>An unhandled fault has occurred in this flow</b><br>"+flowUnhandledGeneric+errorID)
-		return &flowCoreRecordCreateFailure{cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "%s", message), saved: unavailableCreateField}, true
+		return &flowCoreRecordCreateFailure{cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "%s", message), saved: unavailableCreateField || fault.generic}, true
 	}
 	detail := "This error occurred when the flow tried to " + fault.verb + " records: " + fault.code + ": " + fault.text +
 		". You can look up ExceptionCode values in the SOAP API Developer Guide."
@@ -352,6 +400,9 @@ func FlowUnhandledDetail(err error) (string, bool) {
 	var fault *flowElementFault
 	if !errors.As(err, &fault) || !fault.unhandledCaptured() || fault.verb == flowApexActionVerb {
 		return "", false
+	}
+	if fault.notification && fault.inTest {
+		return unhandledFlowActionText(fault.text), true
 	}
 	if fault.verb == flowEmailActionVerb {
 		if fault.code != "CANNOT_EXECUTE_FLOW_TRIGGER" {
@@ -393,5 +444,5 @@ func (f *flowElementFault) unhandledCaptured() bool {
 	if f.verb == flowApexActionVerb || f.verb == flowEmailActionVerb {
 		return true
 	}
-	return f.verb != "create" || f.code == "STRING_TOO_LONG" || f.code == "DUPLICATES_DETECTED" || f.triggerException || f.triggerAddError || f.testRequiredFieldCreate()
+	return f.verb != "create" || f.code == "STRING_TOO_LONG" || f.code == flowEmptyCheckboxCode || f.code == "DUPLICATES_DETECTED" || f.triggerException || f.triggerAddError || f.testRequiredFieldCreate()
 }

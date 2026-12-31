@@ -1,0 +1,1 @@
+public class FqId { @InvocableMethod(label='FqId') public static void call(List<Id> vals) { List<Object> l; if (vals != null) { l = new List<Object>(); for (Id v : vals) l.add(v); } FqLog.take(l); } }

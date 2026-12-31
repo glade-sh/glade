@@ -1,0 +1,20 @@
+# org.tsv
+capture: flows
+started: 2026-12-28T19:23:08Z
+finished: 2026-12-28T19:28:43Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each); flows at 62.0; saved @IsTest methods, one run per org; the outcome is the assertion message.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org-b.tsv
+capture: flowtext
+started: 2026-12-28T19:23:09Z
+finished: 2026-12-28T19:28:28Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each); flows at 62.0; only FtTextTest of the flows project, with a fault path on its two deletes.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# no_match.tsv
+An earlier run of the same day at 62.0, in one org: the flow of that run had no fault path on a Delete Records whose filter found nothing.

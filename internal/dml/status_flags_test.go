@@ -46,7 +46,7 @@ func statusFlagAnswers(engine *Engine, org *storage.OrgState, item storage.Workf
 			return DuplicateRuleApplies(org, rule, record)
 		},
 		"assignment rule": func() (bool, bool) {
-			return engine.assignmentEntryMatches(storage.AssignmentRuleEntry{Criteria: items}, record, definition)
+			return engine.assignmentEntryMatches(assignmentRule, storage.AssignmentRuleEntry{Criteria: items}, record, definition)
 		},
 	}
 	return answers
@@ -69,8 +69,12 @@ func checkStatusFlag(t *testing.T, engine *Engine, org *storage.OrgState, label,
 	}
 	// A value that is read from a variable.
 	definition := org.Objects[record.Object].Definition
-	got, known, compared := engine.flowFilterMatchesCheckbox("equals", storage.WithStatusFlags(org, record), definition, field, storage.BooleanValue(false))
-	if !compared || !known || got == flag {
+	unchecked := storage.BooleanValue(false)
+	item := storage.WorkflowCriteriaItem{Field: field, Operation: "equals"}
+	item.Bind(&unchecked)
+	item.SetGuard(storage.FilterGuard{Route: flowFilterRead})
+	got, known := engine.evaluateFlowLookupCriteria(item, record, definition, storage.Record{}, storage.ObjectDefinition{}, nil)
+	if !known || got == flag {
 		t.Errorf("%s: %s equals a false variable: found %t (known %t), want %t", label, field, got, known, !flag)
 	}
 }
@@ -88,7 +92,7 @@ func insertStatusRecord(t *testing.T, engine *Engine, org *storage.OrgState, obj
 	return record
 }
 
-// A save by the engine alone, as through the REST API, leaves the stored flags false.
+// NATIVE flow-is-closed, after_createClosed and after_openToClosed, 62.0.
 // Each condition takes them from the status, also after a later change of it, as a
 // flow makes one, and for an older record without the field.
 func TestCheckboxStatusFlagsFollowTheStatusAfterEngineSaves(t *testing.T) {
@@ -111,14 +115,23 @@ func TestCheckboxStatusFlagsFollowTheStatusAfterEngineSaves(t *testing.T) {
 				return out
 			}
 			record := insertStatusRecord(t, engine, org, c.object, fields(c.closed))
+			if flag := record.Fields[c.field]; flag.Kind != storage.ValueBoolean || flag.Boolean != true {
+				t.Errorf("closed by insert: stored %s = %v", c.field, flag)
+			}
 			checkStatusFlag(t, engine, org, "closed by insert", c.field, record, true)
 			opened := insertStatusRecord(t, engine, org, c.object, fields(c.open))
+			if flag := opened.Fields[c.field]; flag.Kind != storage.ValueBoolean || flag.Boolean != false {
+				t.Errorf("open: stored %s = %v", c.field, flag)
+			}
 			checkStatusFlag(t, engine, org, "open", c.field, opened, false)
 			update := engine.Update([]storage.Record{{Object: c.object, ID: opened.ID, Fields: map[string]storage.Value{c.statusField: storage.StringValue(c.closed)}}})[0]
 			if !update.Success {
 				t.Fatalf("update: %s", update.Error)
 			}
 			_, changed, _ := storage.LookupRecordByID(org.Objects[c.object].Records, opened.ID)
+			if flag := changed.Fields[c.field]; flag.Kind != storage.ValueBoolean || flag.Boolean != true {
+				t.Errorf("closed by update: stored %s = %v", c.field, flag)
+			}
 			checkStatusFlag(t, engine, org, "closed by update", c.field, changed, true)
 			old := storage.Record{Object: c.object, ID: record.ID, Fields: fields(c.closed)}
 			checkStatusFlag(t, engine, org, "without the field", c.field, old, true)
@@ -143,7 +156,11 @@ func TestCheckboxStatusFlagsOfACustomStatus(t *testing.T) {
 		}
 	}
 	definition := org.Objects["Case"].Definition
-	if got, _, _ := engine.flowFilterMatchesCheckbox("equals", storage.WithStatusFlags(org, record), definition, "IsClosed", storage.BooleanValue(false)); got {
+	unchecked := storage.BooleanValue(false)
+	item.Value = ""
+	item.Bind(&unchecked)
+	item.SetGuard(storage.FilterGuard{Route: flowFilterRead})
+	if got, _ := engine.evaluateFlowLookupCriteria(item, record, definition, storage.Record{}, storage.ObjectDefinition{}, nil); got {
 		t.Error("unknown status: Equal To a false variable finds the case")
 	}
 	org.Metadata.CaseClosedStatuses = []string{"Closed", "Resolved"}

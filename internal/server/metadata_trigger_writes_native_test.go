@@ -28,23 +28,20 @@ func TestMetadataDeployTriggerWritesNative(t *testing.T) {
 	}
 	// REST version routing and field projection have separate owners.
 	// Compare these read responses exactly and also check the saved fields.
-	// A known gap until 0.5.6: while savesRunApex is off, no trigger runs for the
-	// REST rows. The blocked one is saved, and the read shows no stamp.
-	gaps := make(map[string]string)
+	readGaps := make(map[string]string)
 	for _, gap := range readG2PTSV(t, dir+"gaps.tsv") {
-		if len(gap) != 3 || gap[1] != "read" && gap[1] != "blocked" || gap[2] == "" || gaps[gap[0]+gap[1]] != "" {
-			t.Fatal("invalid gap")
+		if len(gap) != 3 || gap[1] != "read" || gap[2] == "" || readGaps[gap[0]] != "" {
+			t.Fatal("invalid read gap")
 		}
-		gaps[gap[0]+gap[1]] = strings.ReplaceAll(gap[2], `\n`, "\n")
+		readGaps[gap[0]] = strings.ReplaceAll(gap[2], `\n`, "\n")
 	}
 	for _, row := range rows {
 		if len(row) != 7 || row[6] != "2" {
 			t.Fatal("missing paired observations")
 		}
 		api := row[0]
-		blockedGap, readGap := gaps[api+"blocked"], gaps[api+"read"]
-		delete(gaps, api+"blocked")
-		delete(gaps, api+"read")
+		readGap := readGaps[api]
+		delete(readGaps, api)
 		for _, tier := range []string{"interpreter", "bound"} {
 			t.Run(api+"/"+tier, func(t *testing.T) {
 				defer vm.SetBoundTier(tier == "bound")()
@@ -71,26 +68,24 @@ func TestMetadataDeployTriggerWritesNative(t *testing.T) {
 				id, _ := gateObject(insert.data)["id"].(string)
 				_, saved, ok := storage.LookupRecordByID(org.Objects["Account"].Records, storage.ID(id))
 				number, present := saved.GetField("AccountNumber")
-				if !ok || saved.Fields["Name"].String != name || (saved.Fields["Description"].String == "created") == (blockedGap != "") || present && number.Kind != storage.ValueNull {
+				if !ok || saved.Fields["Name"].String != name || saved.Fields["Description"].String != "created" || present && number.Kind != storage.ValueNull {
 					t.Error("unexpected stored fields after trigger execution")
 				}
-				kept := false
 				for _, account := range org.Objects["Account"].Records {
-					kept = kept || account.Fields["Name"].String == "Blocked"
-				}
-				if kept != (blockedGap != "") {
-					t.Errorf("the blocked insert was persisted: %t", kept)
+					if account.Fields["Name"].String == "Blocked" {
+						t.Error("rejected insert was persisted")
+					}
 				}
 				query := "SELECT Description, AccountNumber FROM Account WHERE Name='" + name + "'"
 				get := s.send("GET", base+"query?q="+url.QueryEscape(query), nil, nil)
 				for i, r := range []gatePageResult{blocked, insert, get} {
 					got := g2pNormalizeIDs(fmt.Sprintf("HTTP %d\n%s", r.code, r.raw), nil)
 					want := strings.ReplaceAll(row[3+i], `\n`, "\n")
-					if gap := []string{blockedGap, "", readGap}[i]; gap != "" {
+					if i == 2 && readGap != "" {
 						if g2pSameBody(got, want) {
-							t.Fatalf("response %d matches the capture, remove the closed gap", i)
+							t.Fatal("read matches the capture, remove the closed gap")
 						}
-						want = gap
+						want = readGap
 					}
 					if !g2pSameBody(got, want) {
 						t.Errorf("response %d: got %s want %s", i, got, want)
@@ -99,7 +94,7 @@ func TestMetadataDeployTriggerWritesNative(t *testing.T) {
 			})
 		}
 	}
-	if len(gaps) != 0 {
-		t.Fatal("gap without a native row")
+	if len(readGaps) != 0 {
+		t.Fatal("read gap without a native row")
 	}
 }

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata"><columns><field>LAST_NAME</field></columns><columns><field>ACCOUNT.NAME</field></columns><format>Tabular</format><name>AccX_ContactsAccount</name><reportType>ContactList</reportType><scope>organization</scope><showDetails>true</showDetails></Report>

@@ -1,0 +1,25 @@
+id	api	route	compiled	success	outcome
+describe Status	50.0	rest	n/a	true	restricted=True nillable=True createable=True default=None values=Missed,Completed,Dropped,Blocked,Waiting,InProgress
+insert Status=Completed	50.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+insert Status=Missed	50.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+insert Status=NoSuch	50.0	rest	n/a	false	400 [{"message":"Status: bad value for restricted picklist field: NoSuch","errorCode":"INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST","fields":["Status"]}]
+insert Status=empty	50.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+apex	50.0	anonymous	true	false	System.AssertException: Assertion Failed: OBS Missed,Completed,Dropped,Blocked,Waiting,InProgress | INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST Status: bad value for restricted picklist field: NoSuch (Status)
+describe Status	62.0	rest	n/a	true	restricted=True nillable=True createable=True default=None values=Missed,Completed,Dropped,Blocked,Waiting,InProgress
+insert Status=Completed	62.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+insert Status=Missed	62.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+insert Status=NoSuch	62.0	rest	n/a	false	400 [{"message":"Status: bad value for restricted picklist field: NoSuch","errorCode":"INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST","fields":["Status"]}]
+insert Status=empty	62.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+apex	62.0	anonymous	true	false	System.AssertException: Assertion Failed: OBS Missed,Completed,Dropped,Blocked,Waiting,InProgress | INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST Status: bad value for restricted picklist field: NoSuch (Status)
+describe Status	67.0	rest	n/a	true	restricted=True nillable=True createable=True default=None values=Missed,Completed,Dropped,Blocked,Waiting,InProgress
+insert Status=Completed	67.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+insert Status=Missed	67.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+insert Status=NoSuch	67.0	rest	n/a	false	400 [{"message":"Status: bad value for restricted picklist field: NoSuch","errorCode":"INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST","fields":["Status"]}]
+insert Status=empty	67.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+apex	67.0	anonymous	true	false	System.AssertException: Assertion Failed: OBS Missed,Completed,Dropped,Blocked,Waiting,InProgress | INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST Status: bad value for restricted picklist field: NoSuch (Status)
+describe Status	68.0	rest	n/a	true	restricted=True nillable=True createable=True default=None values=Missed,Completed,Dropped,Blocked,Waiting,InProgress
+insert Status=Completed	68.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+insert Status=Missed	68.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+insert Status=NoSuch	68.0	rest	n/a	false	400 [{"message":"Status: bad value for restricted picklist field: NoSuch","errorCode":"INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST","fields":["Status"]}]
+insert Status=empty	68.0	rest	n/a	true	201 {"id":"ID","success":true,"errors":[]}
+apex	68.0	anonymous	true	false	System.AssertException: Assertion Failed: OBS Missed,Completed,Dropped,Blocked,Waiting,InProgress | INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST Status: bad value for restricted picklist field: NoSuch (Status)

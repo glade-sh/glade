@@ -16,7 +16,13 @@ type SaveRuns struct {
 	foreignPricebook bool
 	deletes          *deleteContext
 	indexedAt        map[deleteRelation]storage.RecordsToken
+	// flowsDone has the records whose flows before the delete RunDeleteFlows
+	// has run, until the delete itself.
+	flowsDone map[storage.ID]bool
 }
+
+// ForgetDeleteFlows ends the attempt that RunDeleteFlows began.
+func (s *SaveRuns) ForgetDeleteFlows() { s.flowsDone = nil }
 
 func NewSaveRuns(org *storage.OrgState, op string, records []storage.Record) *SaveRuns {
 	e := Engine{Org: org}
@@ -75,6 +81,13 @@ func HasSeparatedKeys(org *storage.OrgState, records []storage.Record) bool {
 // Keep the initial recycle bin and reuse unchanged child tables. A trigger
 // between runs can add or move a reference, even on a different object.
 func (s *SaveRuns) deleteContext(e *Engine) *deleteContext {
+	if s != nil && s.flowsDone != nil {
+		done := s.flowsDone
+		s.flowsDone = nil
+		ctx := s.deleteContext(e)
+		ctx.flowDone = done
+		return ctx
+	}
 	if s == nil {
 		return e.buildDeleteContext()
 	}

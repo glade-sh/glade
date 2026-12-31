@@ -1,0 +1,875 @@
+id	item	apis	native	glade
+OfpTestA.plain_CaseOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_CaseOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_CaseOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Case LIMIT 1"
+OfpTestA.plain_CaseOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_CaseOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_CaseOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_EventOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_EventOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_EventOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Event LIMIT 1"
+OfpTestA.plain_EventOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_EventOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_EventOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_EventWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_EventWhat	LastViewedDate	67.0 68.0	ok, value	ok, field null
+OfpTestA.plain_EventWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_EventWhat	Phone	62.0	ok, field null	ok, value
+OfpTestA.plain_EventWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_EventWho	Email	62.0	ok, field null	ok, value
+OfpTestA.plain_EventWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_EventWho	LastViewedDate	67.0 68.0	ok, value	ok, field null
+OfpTestA.plain_EventWho	Phone	62.0	ok, field null	ok, value
+OfpTestA.plain_EventWho	Title	62.0	ok, field null	ok, value
+OfpTestA.plain_LeadOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_LeadOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_LeadOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Lead LIMIT 1"
+OfpTestA.plain_LeadOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_LeadOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_LeadOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_OfpOwner	Department	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestA.plain_OfpOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_OfpOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_OfpOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Ofp__c LIMIT 1"
+OfpTestA.plain_OfpOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_OfpOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_OfpOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_TaskOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_TaskOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_TaskOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Task LIMIT 1"
+OfpTestA.plain_TaskOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_TaskOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_TaskOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_TaskWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_TaskWhat	LastViewedDate	67.0 68.0	ok, value	ok, field null
+OfpTestA.plain_TaskWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_TaskWhat	Phone	62.0	ok, field null	ok, value
+OfpTestA.plain_TaskWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_TaskWho	Email	62.0	ok, field null	ok, value
+OfpTestA.plain_TaskWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.plain_TaskWho	LastViewedDate	67.0 68.0	ok, value	ok, field null
+OfpTestA.plain_TaskWho	Phone	62.0	ok, field null	ok, value
+OfpTestA.plain_TaskWho	Title	62.0	ok, field null	ok, value
+OfpTestA.plain_clauses	Owner.Department ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestA.plain_clauses	Owner.Department WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestA.plain_clauses	Owner.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestA.plain_clauses	Owner.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, no rows
+OfpTestA.plain_clauses	Owner.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestA.plain_clauses	What.Phone WHERE	62.0	ok, no rows	ok, value
+OfpTestA.plain_clauses	What.Phone child list	62.0	ok, field null	ok, value
+OfpTestA.plain_clauses	What.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestA.plain_clauses	What.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestA.plain_clauses	What.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestA.plain_clauses	Who.Title WHERE	62.0	ok, no rows	ok, value
+OfpTestA.plain_clauses	Who.Title child list	62.0	ok, field null	ok, value
+OfpTestA.plain_controls	Case Account.Owner.Secret__c	67.0 68.0	!System.QueryException No such column '{F}' on entity 'User'.<TAIL>	ok, field null
+OfpTestA.plain_controls	Case Account.Secret__c	67.0 68.0	!System.QueryException No such column '{F}' on entity 'Account'.<TAIL>	ok, value
+OfpTestA.plain_controls	Case Contact.Secret__c	67.0 68.0	!System.QueryException No such column '{F}' on entity 'Contact'.<TAIL>	ok, value
+OfpTestA.plain_controls	Case CreatedBy.Secret__c	67.0 68.0	!System.QueryException No such column '{F}' on entity 'User'.<TAIL>	ok, field null
+OfpTestA.plain_controls	Case TYPEOF Owner WHEN User THEN Secret__c	67.0 68.0	!System.QueryException No such column '{F}' on entity 'User'.<TAIL>	ok, field null
+OfpTestA.plain_controls	OfpKid__c Par__r.Name	67.0 68.0	ok, value	!System.QueryException No such relation 'Par__r' on entity 'OfpKid__c'.<TAIL>
+OfpTestA.plain_controls	OfpKid__c Par__r.Open__c	67.0 68.0	ok, value	!System.QueryException No such relation 'Par__r' on entity 'OfpKid__c'.<TAIL>
+OfpTestA.plain_controls	OfpKid__c Par__r.Owner.Alias	67.0 68.0	ok, value	!System.QueryException No such relation 'Par__r' on entity 'OfpKid__c'.<TAIL>
+OfpTestA.plain_controls	OfpKid__c Par__r.Secret__c	67.0 68.0	!System.QueryException No such column '{F}' on entity 'Ofp__c'.<TAIL>	!System.QueryException No such relation 'Par__r' on entity 'OfpKid__c'.<TAIL>
+OfpTestA.plain_controls	User Secret__c	67.0 68.0	!System.QueryException No such column '{F}' on entity 'User'.<TAIL>	ok, field null
+OfpTestA.user_CaseOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_EventOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_EventWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_EventWhat	LastViewedDate	62.0 67.0 68.0	ok, value	ok, field null
+OfpTestA.user_EventWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_EventWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_EventWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_EventWho	LastViewedDate	62.0 67.0 68.0	ok, value	ok, field null
+OfpTestA.user_LeadOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_OfpOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_TaskOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_TaskWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_TaskWhat	LastViewedDate	62.0 67.0 68.0	ok, value	ok, field null
+OfpTestA.user_TaskWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_TaskWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_TaskWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestA.user_TaskWho	LastViewedDate	62.0 67.0 68.0	ok, value	ok, field null
+OfpTestA.user_controls	Case Account.Owner.Secret__c	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'User'.<TAIL>	ok, field null
+OfpTestA.user_controls	Case Account.Secret__c	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'Account'.<TAIL>	ok, value
+OfpTestA.user_controls	Case Contact.Secret__c	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'Contact'.<TAIL>	ok, value
+OfpTestA.user_controls	Case CreatedBy.Secret__c	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'User'.<TAIL>	ok, field null
+OfpTestA.user_controls	Case TYPEOF Owner WHEN User THEN Secret__c	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'User'.<TAIL>	ok, field null
+OfpTestA.user_controls	OfpKid__c Par__r.Name	62.0 67.0 68.0	ok, value	!System.QueryException No such relation 'Par__r' on entity 'OfpKid__c'.<TAIL>
+OfpTestA.user_controls	OfpKid__c Par__r.Open__c	62.0 67.0 68.0	ok, value	!System.QueryException No such relation 'Par__r' on entity 'OfpKid__c'.<TAIL>
+OfpTestA.user_controls	OfpKid__c Par__r.Owner.Alias	62.0 67.0 68.0	ok, value	!System.QueryException No such relation 'Par__r' on entity 'OfpKid__c'.<TAIL>
+OfpTestA.user_controls	OfpKid__c Par__r.Secret__c	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'Ofp__c'.<TAIL>	!System.QueryException No such relation 'Par__r' on entity 'OfpKid__c'.<TAIL>
+OfpTestA.user_controls	User Secret__c	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'User'.<TAIL>	ok, field null
+OfpTestB.plain_CaseOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_CaseOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_CaseOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Case LIMIT 1"
+OfpTestB.plain_CaseOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_CaseOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_CaseOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_EventOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_EventOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_EventOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Event LIMIT 1"
+OfpTestB.plain_EventOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_EventOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_EventOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_EventWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_EventWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestB.plain_EventWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_EventWhat	Phone	62.0	ok, field null	ok, value
+OfpTestB.plain_EventWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_EventWho	Email	62.0	ok, field null	ok, value
+OfpTestB.plain_EventWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_EventWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestB.plain_EventWho	Phone	62.0	ok, field null	ok, value
+OfpTestB.plain_EventWho	Title	62.0	ok, field null	ok, value
+OfpTestB.plain_LeadOwner	Alias	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	Email	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	FirstName	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	IsActive	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	LastName	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	LastViewedDate	67.0 68.0	ok, field null	ok, no rows
+OfpTestB.plain_LeadOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_LeadOwner	Name	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_LeadOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Lead LIMIT 1"
+OfpTestB.plain_LeadOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_LeadOwner	Phone	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	Profile.Name	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	Profile.UserLicense.Name	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	ProfileId	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	RecordType.Name	67.0 68.0	ok, RecordType null	ok, no rows
+OfpTestB.plain_LeadOwner	RecordTypeId	67.0 68.0	ok, field null	ok, no rows
+OfpTestB.plain_LeadOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_LeadOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_LeadOwner	Title	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	Type	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	UserRole.DeveloperName	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	UserRole.Name	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	UserRoleId	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_LeadOwner	Username	67.0 68.0	ok, value	ok, no rows
+OfpTestB.plain_OfpOwner	Department	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestB.plain_OfpOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_OfpOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_OfpOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Ofp__c LIMIT 1"
+OfpTestB.plain_OfpOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_OfpOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_OfpOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_TaskOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_TaskOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_TaskOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Task LIMIT 1"
+OfpTestB.plain_TaskOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_TaskOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_TaskOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_TaskWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_TaskWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestB.plain_TaskWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_TaskWhat	Phone	62.0	ok, field null	ok, value
+OfpTestB.plain_TaskWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_TaskWho	Email	62.0	ok, field null	ok, value
+OfpTestB.plain_TaskWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.plain_TaskWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestB.plain_TaskWho	Phone	62.0	ok, field null	ok, value
+OfpTestB.plain_TaskWho	Title	62.0	ok, field null	ok, value
+OfpTestB.plain_clauses	Owner.Department ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestB.plain_clauses	Owner.Department WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestB.plain_clauses	Owner.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestB.plain_clauses	Owner.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, no rows
+OfpTestB.plain_clauses	Owner.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestB.plain_clauses	What.Phone WHERE	62.0	ok, no rows	ok, value
+OfpTestB.plain_clauses	What.Phone child list	62.0	ok, field null	ok, value
+OfpTestB.plain_clauses	What.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestB.plain_clauses	What.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestB.plain_clauses	What.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestB.plain_clauses	Who.Title WHERE	62.0	ok, no rows	ok, value
+OfpTestB.plain_clauses	Who.Title child list	62.0	ok, field null	ok, value
+OfpTestB.user_CaseOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_EventOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_EventWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_EventWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_EventWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_EventWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_LeadOwner	Alias	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	Email	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	FirstName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	IsActive	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	LastName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	LastViewedDate	62.0 67.0 68.0	ok, field null	ok, no rows
+OfpTestB.user_LeadOwner	Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_LeadOwner	Phone	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	Profile.Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	Profile.UserLicense.Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	ProfileId	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	RecordType.Name	62.0 67.0 68.0	ok, RecordType null	ok, no rows
+OfpTestB.user_LeadOwner	RecordTypeId	62.0 67.0 68.0	ok, field null	ok, no rows
+OfpTestB.user_LeadOwner	Title	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	Type	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	UserRole.DeveloperName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	UserRole.Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	UserRoleId	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_LeadOwner	Username	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestB.user_OfpOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_TaskOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_TaskWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_TaskWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_TaskWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestB.user_TaskWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_CaseOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_CaseOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_CaseOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Case LIMIT 1"
+OfpTestC.plain_CaseOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_CaseOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_CaseOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_EventOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_EventOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Event LIMIT 1"
+OfpTestC.plain_EventOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_EventOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_EventOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_EventWhat	IsActive	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventWhat	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestC.plain_EventWhat	Name	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestC.plain_EventWhat	NameOrAlias	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventWhat	NameOrAlias	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventWhat	Phone	62.0	ok, field null	ok, value
+OfpTestC.plain_EventWhat	Type	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestC.plain_EventWhat	Username	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventWhat	Username	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventWho	Email	62.0	ok, field null	ok, value
+OfpTestC.plain_EventWho	IsActive	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventWho	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_EventWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestC.plain_EventWho	Name	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestC.plain_EventWho	Phone	62.0	ok, field null	ok, value
+OfpTestC.plain_EventWho	Title	62.0	ok, field null	ok, value
+OfpTestC.plain_EventWho	Type	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestC.plain_LeadOwner	Alias	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	Email	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	FirstName	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	IsActive	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	LastName	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	LastViewedDate	67.0 68.0	ok, field null	ok, no rows
+OfpTestC.plain_LeadOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_LeadOwner	Name	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_LeadOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Lead LIMIT 1"
+OfpTestC.plain_LeadOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_LeadOwner	Phone	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_LeadOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_LeadOwner	Title	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	Type	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_LeadOwner	Username	67.0 68.0	ok, value	ok, no rows
+OfpTestC.plain_OfpOwner	Department	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestC.plain_OfpOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_OfpOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_OfpOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Ofp__c LIMIT 1"
+OfpTestC.plain_OfpOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_OfpOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_OfpOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_TaskOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_TaskOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Task LIMIT 1"
+OfpTestC.plain_TaskOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_TaskOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_TaskOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_TaskWhat	IsActive	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskWhat	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestC.plain_TaskWhat	Name	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestC.plain_TaskWhat	NameOrAlias	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskWhat	NameOrAlias	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskWhat	Phone	62.0	ok, field null	ok, value
+OfpTestC.plain_TaskWhat	Type	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestC.plain_TaskWhat	Username	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskWhat	Username	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskWho	Email	62.0	ok, field null	ok, value
+OfpTestC.plain_TaskWho	IsActive	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskWho	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.plain_TaskWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestC.plain_TaskWho	Name	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestC.plain_TaskWho	Phone	62.0	ok, field null	ok, value
+OfpTestC.plain_TaskWho	Title	62.0	ok, field null	ok, value
+OfpTestC.plain_TaskWho	Type	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestC.plain_clauses	Owner.Department ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestC.plain_clauses	Owner.Department WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestC.plain_clauses	Owner.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestC.plain_clauses	Owner.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, no rows
+OfpTestC.plain_clauses	Owner.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestC.plain_clauses	What.Phone WHERE	62.0	ok, no rows	ok, value
+OfpTestC.plain_clauses	What.Phone child list	67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>
+OfpTestC.plain_clauses	What.Phone child list	62.0	ok, field null	ok, value
+OfpTestC.plain_clauses	What.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestC.plain_clauses	What.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestC.plain_clauses	What.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestC.plain_clauses	Who.Title WHERE	62.0	ok, no rows	ok, value
+OfpTestC.plain_clauses	Who.Title child list	67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>
+OfpTestC.plain_clauses	Who.Title child list	62.0	ok, field null	ok, value
+OfpTestC.plain_controls	Case CreatedBy.Profile.Name	67.0 68.0	!System.QueryException No such relation 'Profile' on entity 'User'.<TAIL>	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestC.user_CaseOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_EventOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_EventWhat	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_EventWhat	Name	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestC.user_EventWhat	NameOrAlias	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_EventWhat	Type	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestC.user_EventWhat	Username	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_EventWho	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_EventWho	Name	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestC.user_EventWho	Type	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestC.user_LeadOwner	Alias	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	Email	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	FirstName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	IsActive	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	LastName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	LastViewedDate	62.0 67.0 68.0	ok, field null	ok, no rows
+OfpTestC.user_LeadOwner	Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_LeadOwner	Phone	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	Title	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	Type	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_LeadOwner	Username	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestC.user_OfpOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_TaskOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_TaskWhat	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_TaskWhat	Name	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestC.user_TaskWhat	NameOrAlias	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_TaskWhat	Type	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestC.user_TaskWhat	Username	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_TaskWho	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestC.user_TaskWho	Name	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestC.user_TaskWho	Type	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestC.user_clauses	What.Phone child list	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>
+OfpTestC.user_clauses	Who.Title child list	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>
+OfpTestC.user_controls	Case CreatedBy.Profile.Name	62.0 67.0 68.0	!System.QueryException No such relation 'Profile' on entity 'User'.<TAIL>	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestD.plain_CaseOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_CaseOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_CaseOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Case LIMIT 1"
+OfpTestD.plain_CaseOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_CaseOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_CaseOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_EventOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_EventOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Event LIMIT 1"
+OfpTestD.plain_EventOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_EventOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_EventOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_EventWhat	IsActive	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventWhat	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestD.plain_EventWhat	Name	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestD.plain_EventWhat	NameOrAlias	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventWhat	NameOrAlias	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventWhat	Phone	62.0	ok, field null	ok, value
+OfpTestD.plain_EventWhat	Type	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestD.plain_EventWhat	Username	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventWhat	Username	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventWho	Email	62.0	ok, field null	ok, value
+OfpTestD.plain_EventWho	IsActive	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventWho	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_EventWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestD.plain_EventWho	Name	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestD.plain_EventWho	Phone	62.0	ok, field null	ok, value
+OfpTestD.plain_EventWho	Title	62.0	ok, field null	ok, value
+OfpTestD.plain_EventWho	Type	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestD.plain_LeadOwner	Alias	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	Email	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	FirstName	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	IsActive	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	LastName	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	LastViewedDate	67.0 68.0	ok, field null	ok, no rows
+OfpTestD.plain_LeadOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_LeadOwner	Name	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_LeadOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Lead LIMIT 1"
+OfpTestD.plain_LeadOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_LeadOwner	Phone	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_LeadOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_LeadOwner	Title	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	Type	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_LeadOwner	Username	67.0 68.0	ok, value	ok, no rows
+OfpTestD.plain_OfpOwner	Department	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestD.plain_OfpOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_OfpOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_OfpOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Ofp__c LIMIT 1"
+OfpTestD.plain_OfpOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_OfpOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_OfpOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_TaskOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_TaskOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Task LIMIT 1"
+OfpTestD.plain_TaskOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_TaskOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_TaskOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_TaskWhat	IsActive	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskWhat	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestD.plain_TaskWhat	Name	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestD.plain_TaskWhat	NameOrAlias	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskWhat	NameOrAlias	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskWhat	Phone	62.0	ok, field null	ok, value
+OfpTestD.plain_TaskWhat	Type	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestD.plain_TaskWhat	Username	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskWhat	Username	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskWho	Email	62.0	ok, field null	ok, value
+OfpTestD.plain_TaskWho	IsActive	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskWho	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.plain_TaskWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestD.plain_TaskWho	Name	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestD.plain_TaskWho	Phone	62.0	ok, field null	ok, value
+OfpTestD.plain_TaskWho	Title	62.0	ok, field null	ok, value
+OfpTestD.plain_TaskWho	Type	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestD.plain_clauses	Owner.Department ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestD.plain_clauses	Owner.Department WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestD.plain_clauses	Owner.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestD.plain_clauses	Owner.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, no rows
+OfpTestD.plain_clauses	Owner.Secret__c child list	67.0 68.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	!System.QueryException sObject type 'Account' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+OfpTestD.plain_clauses	Owner.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestD.plain_clauses	What.Phone WHERE	62.0	ok, no rows	ok, value
+OfpTestD.plain_clauses	What.Phone child list	62.0	ok, field null	ok, value
+OfpTestD.plain_clauses	What.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestD.plain_clauses	What.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestD.plain_clauses	What.Secret__c child list	67.0 68.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	!System.QueryException sObject type 'Account' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+OfpTestD.plain_clauses	What.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestD.plain_clauses	Who.Title WHERE	62.0	ok, no rows	ok, value
+OfpTestD.plain_clauses	Who.Title child list	62.0	ok, field null	ok, value
+OfpTestD.plain_controls	Case Account.Name	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Account.Open__c	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Account.Owner.Alias	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Account.Owner.Department	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Account.Owner.Open__c	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Account.Owner.Secret__c	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Account.Phone	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Account.Secret__c	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Contact.Name	67.0 68.0	!System.QueryException Didn't understand relationship 'Contact' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Contact' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Contact.Open__c	67.0 68.0	!System.QueryException Didn't understand relationship 'Contact' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Contact' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Contact.Secret__c	67.0 68.0	!System.QueryException Didn't understand relationship 'Contact' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Contact' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case Contact.Title	67.0 68.0	!System.QueryException Didn't understand relationship 'Contact' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Contact' on entity 'Case'.<TAIL>
+OfpTestD.plain_controls	Case CreatedBy.Profile.Name	67.0 68.0	!System.QueryException No such relation 'Profile' on entity 'User'.<TAIL>	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestD.plain_controls	Task Account.Name	67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such column 'Account.Name' on entity 'Task' for USER_MODE
+OfpTestD.user_CaseOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_EventOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_EventWhat	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_EventWhat	Name	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestD.user_EventWhat	NameOrAlias	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_EventWhat	Type	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestD.user_EventWhat	Username	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_EventWho	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_EventWho	Name	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestD.user_EventWho	Type	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestD.user_LeadOwner	Alias	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	Email	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	FirstName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	IsActive	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	LastName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	LastViewedDate	62.0 67.0 68.0	ok, field null	ok, no rows
+OfpTestD.user_LeadOwner	Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_LeadOwner	Phone	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	Title	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	Type	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_LeadOwner	Username	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestD.user_OfpOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_TaskOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_TaskWhat	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_TaskWhat	Name	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestD.user_TaskWhat	NameOrAlias	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_TaskWhat	Type	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestD.user_TaskWhat	Username	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_TaskWho	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestD.user_TaskWho	Name	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestD.user_TaskWho	Type	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestD.user_clauses	Owner.Secret__c child list	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	!System.QueryException sObject type 'Account' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+OfpTestD.user_clauses	What.Secret__c child list	62.0 67.0 68.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	!System.QueryException sObject type 'Account' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+OfpTestD.user_controls	Case Account.Name	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Account.Open__c	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Account.Owner.Alias	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Account.Owner.Department	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Account.Owner.Open__c	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Account.Owner.Secret__c	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Account.Phone	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Account.Secret__c	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Account' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Contact.Name	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Contact' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Contact' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Contact.Open__c	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Contact' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Contact' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Contact.Secret__c	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Contact' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Contact' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case Contact.Title	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Contact' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Contact' on entity 'Case'.<TAIL>
+OfpTestD.user_controls	Case CreatedBy.Profile.Name	62.0 67.0 68.0	!System.QueryException No such relation 'Profile' on entity 'User'.<TAIL>	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestD.user_controls	Task Account.Name	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Account' in field path. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such column 'Account.Name' on entity 'Task' for USER_MODE
+OfpTestE.plain_CaseOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_CaseOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_CaseOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Case LIMIT 1"
+OfpTestE.plain_CaseOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_CaseOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_CaseOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_EventOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_EventOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_EventOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Event LIMIT 1"
+OfpTestE.plain_EventOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_EventOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_EventOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_EventWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_EventWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestE.plain_EventWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_EventWhat	Phone	62.0	ok, field null	ok, value
+OfpTestE.plain_EventWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_EventWho	Email	62.0	ok, field null	ok, value
+OfpTestE.plain_EventWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_EventWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestE.plain_EventWho	Phone	62.0	ok, field null	ok, value
+OfpTestE.plain_EventWho	Title	62.0	ok, field null	ok, value
+OfpTestE.plain_LeadOwner	Alias	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	Email	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	FirstName	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	IsActive	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	LastName	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	LastViewedDate	67.0 68.0	ok, field null	ok, no rows
+OfpTestE.plain_LeadOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_LeadOwner	Name	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_LeadOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Lead LIMIT 1"
+OfpTestE.plain_LeadOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_LeadOwner	Phone	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_LeadOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_LeadOwner	Title	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	Type	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_LeadOwner	Username	67.0 68.0	ok, value	ok, no rows
+OfpTestE.plain_OfpOwner	Department	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestE.plain_OfpOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_OfpOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_OfpOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Ofp__c LIMIT 1"
+OfpTestE.plain_OfpOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_OfpOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_OfpOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_TaskOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_TaskOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_TaskOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Task LIMIT 1"
+OfpTestE.plain_TaskOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_TaskOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_TaskOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_TaskWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_TaskWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestE.plain_TaskWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_TaskWhat	Phone	62.0	ok, field null	ok, value
+OfpTestE.plain_TaskWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_TaskWho	Email	62.0	ok, field null	ok, value
+OfpTestE.plain_TaskWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.plain_TaskWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestE.plain_TaskWho	Phone	62.0	ok, field null	ok, value
+OfpTestE.plain_TaskWho	Title	62.0	ok, field null	ok, value
+OfpTestE.plain_clauses	Owner.Department ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestE.plain_clauses	Owner.Department WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestE.plain_clauses	Owner.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestE.plain_clauses	Owner.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, no rows
+OfpTestE.plain_clauses	Owner.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestE.plain_clauses	What.Phone WHERE	62.0	ok, no rows	ok, value
+OfpTestE.plain_clauses	What.Phone child list	62.0	ok, field null	ok, value
+OfpTestE.plain_clauses	What.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestE.plain_clauses	What.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestE.plain_clauses	What.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestE.plain_clauses	Who.Title WHERE	62.0	ok, no rows	ok, value
+OfpTestE.plain_clauses	Who.Title child list	62.0	ok, field null	ok, value
+OfpTestE.plain_controls	Case CreatedBy.Profile.Name	67.0 68.0	!System.QueryException No such relation 'Profile' on entity 'User'.<TAIL>	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestE.user_CaseOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_EventOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_EventWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_EventWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_EventWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_EventWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_LeadOwner	Alias	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	Email	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	FirstName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	IsActive	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	LastName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	LastViewedDate	62.0 67.0 68.0	ok, field null	ok, no rows
+OfpTestE.user_LeadOwner	Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_LeadOwner	Phone	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	Title	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	Type	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_LeadOwner	Username	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestE.user_OfpOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_TaskOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_TaskWhat	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_TaskWhat	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_TaskWhat	Username	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_TaskWho	IsActive	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestE.user_controls	Case CreatedBy.Profile.Name	62.0 67.0 68.0	!System.QueryException No such relation 'Profile' on entity 'User'.<TAIL>	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestF.plain_CaseOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_CaseOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_CaseOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Case LIMIT 1"
+OfpTestF.plain_CaseOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_CaseOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_CaseOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_EventOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_EventOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Event LIMIT 1"
+OfpTestF.plain_EventOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_EventOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_EventOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_EventWhat	IsActive	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventWhat	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestF.plain_EventWhat	Name	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestF.plain_EventWhat	NameOrAlias	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventWhat	NameOrAlias	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventWhat	Phone	62.0	ok, field null	ok, value
+OfpTestF.plain_EventWhat	Type	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestF.plain_EventWhat	Username	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventWhat	Username	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventWho	Email	62.0	ok, field null	ok, value
+OfpTestF.plain_EventWho	IsActive	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventWho	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_EventWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestF.plain_EventWho	Name	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestF.plain_EventWho	Phone	62.0	ok, field null	ok, value
+OfpTestF.plain_EventWho	Title	62.0	ok, field null	ok, value
+OfpTestF.plain_EventWho	Type	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestF.plain_LeadOwner	Alias	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	Email	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	FirstName	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	IsActive	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	LastName	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	LastViewedDate	67.0 68.0	ok, field null	ok, no rows
+OfpTestF.plain_LeadOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_LeadOwner	Name	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_LeadOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Lead LIMIT 1"
+OfpTestF.plain_LeadOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_LeadOwner	Phone	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	Profile.Name	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	Profile.UserLicense.Name	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	ProfileId	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	RecordType.Name	67.0 68.0	ok, RecordType null	ok, no rows
+OfpTestF.plain_LeadOwner	RecordTypeId	67.0 68.0	ok, field null	ok, no rows
+OfpTestF.plain_LeadOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_LeadOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_LeadOwner	Title	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	Type	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	UserRole.DeveloperName	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	UserRole.Name	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	UserRoleId	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_LeadOwner	Username	67.0 68.0	ok, value	ok, no rows
+OfpTestF.plain_OfpOwner	Department	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestF.plain_OfpOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_OfpOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_OfpOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Ofp__c LIMIT 1"
+OfpTestF.plain_OfpOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_OfpOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_OfpOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_TaskOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_TaskOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Task LIMIT 1"
+OfpTestF.plain_TaskOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_TaskOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_TaskOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_TaskWhat	IsActive	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskWhat	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestF.plain_TaskWhat	Name	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestF.plain_TaskWhat	NameOrAlias	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskWhat	NameOrAlias	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskWhat	Phone	62.0	ok, field null	ok, value
+OfpTestF.plain_TaskWhat	Type	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestF.plain_TaskWhat	Username	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskWhat	Username	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskWho	Email	62.0	ok, field null	ok, value
+OfpTestF.plain_TaskWho	IsActive	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskWho	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.plain_TaskWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestF.plain_TaskWho	Name	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestF.plain_TaskWho	Phone	62.0	ok, field null	ok, value
+OfpTestF.plain_TaskWho	Title	62.0	ok, field null	ok, value
+OfpTestF.plain_TaskWho	Type	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestF.plain_clauses	Owner.Department ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestF.plain_clauses	Owner.Department WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestF.plain_clauses	Owner.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestF.plain_clauses	Owner.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, no rows
+OfpTestF.plain_clauses	Owner.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestF.plain_clauses	What.Phone WHERE	62.0	ok, no rows	ok, value
+OfpTestF.plain_clauses	What.Phone child list	67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>
+OfpTestF.plain_clauses	What.Phone child list	62.0	ok, field null	ok, value
+OfpTestF.plain_clauses	What.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestF.plain_clauses	What.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestF.plain_clauses	What.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestF.plain_clauses	Who.Title WHERE	62.0	ok, no rows	ok, value
+OfpTestF.plain_clauses	Who.Title child list	67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>
+OfpTestF.plain_clauses	Who.Title child list	62.0	ok, field null	ok, value
+OfpTestF.plain_controls	Case CreatedBy.Profile.Name	67.0 68.0	ok, value	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestF.user_CaseOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_EventOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_EventWhat	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_EventWhat	Name	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestF.user_EventWhat	NameOrAlias	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_EventWhat	Type	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestF.user_EventWhat	Username	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_EventWho	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_EventWho	Name	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestF.user_EventWho	Type	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestF.user_LeadOwner	Alias	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	Email	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	FirstName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	IsActive	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	LastName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	LastViewedDate	62.0 67.0 68.0	ok, field null	ok, no rows
+OfpTestF.user_LeadOwner	Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_LeadOwner	Phone	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	Profile.Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	Profile.UserLicense.Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	ProfileId	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	RecordType.Name	62.0 67.0 68.0	ok, RecordType null	ok, no rows
+OfpTestF.user_LeadOwner	RecordTypeId	62.0 67.0 68.0	ok, field null	ok, no rows
+OfpTestF.user_LeadOwner	Title	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	Type	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	UserRole.DeveloperName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	UserRole.Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	UserRoleId	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_LeadOwner	Username	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestF.user_OfpOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_TaskOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_TaskWhat	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_TaskWhat	Name	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestF.user_TaskWhat	NameOrAlias	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_TaskWhat	Type	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestF.user_TaskWhat	Username	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_TaskWho	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestF.user_TaskWho	Name	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestF.user_TaskWho	Type	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestF.user_clauses	What.Phone child list	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>
+OfpTestF.user_clauses	Who.Title child list	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>
+OfpTestF.user_controls	Case CreatedBy.Profile.Name	62.0 67.0 68.0	ok, value	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestG.plain_CaseOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_CaseOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_CaseOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Case LIMIT 1"
+OfpTestG.plain_CaseOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_CaseOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_CaseOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_EventOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_EventOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Event LIMIT 1"
+OfpTestG.plain_EventOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_EventOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_EventOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_EventWhat	IsActive	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventWhat	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestG.plain_EventWhat	Name	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestG.plain_EventWhat	NameOrAlias	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventWhat	NameOrAlias	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventWhat	Phone	62.0	ok, field null	ok, value
+OfpTestG.plain_EventWhat	Type	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestG.plain_EventWhat	Username	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventWhat	Username	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventWho	Email	62.0	ok, field null	ok, value
+OfpTestG.plain_EventWho	IsActive	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventWho	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_EventWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestG.plain_EventWho	Name	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestG.plain_EventWho	Phone	62.0	ok, field null	ok, value
+OfpTestG.plain_EventWho	Title	62.0	ok, field null	ok, value
+OfpTestG.plain_EventWho	Type	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestG.plain_LeadOwner	Alias	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	Email	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	FirstName	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	IsActive	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	LastName	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	LastViewedDate	67.0 68.0	ok, field null	ok, no rows
+OfpTestG.plain_LeadOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_LeadOwner	Name	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_LeadOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Lead LIMIT 1"
+OfpTestG.plain_LeadOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_LeadOwner	Phone	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_LeadOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_LeadOwner	Title	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	Type	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	UserRole.DeveloperName	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	UserRole.Name	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	UserRoleId	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_LeadOwner	Username	67.0 68.0	ok, value	ok, no rows
+OfpTestG.plain_OfpOwner	Department	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestG.plain_OfpOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_OfpOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_OfpOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Ofp__c LIMIT 1"
+OfpTestG.plain_OfpOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_OfpOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_OfpOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_TaskOwner	MiddleName	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_TaskOwner	NameOrAlias	67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskOwner	NameOrAlias	62.0	ok, value	!System.QueryException soql: unknown field Owner.NameOrAlias in generated SOQL "SELECT Owner.NameOrAlias FROM Task LIMIT 1"
+OfpTestG.plain_TaskOwner	Open__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_TaskOwner	Secret__c	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_TaskOwner	Suffix	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_TaskWhat	IsActive	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskWhat	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskWhat	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestG.plain_TaskWhat	Name	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestG.plain_TaskWhat	NameOrAlias	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskWhat	NameOrAlias	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskWhat	Phone	62.0	ok, field null	ok, value
+OfpTestG.plain_TaskWhat	Type	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestG.plain_TaskWhat	Username	67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskWhat	Username	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskWho	Email	62.0	ok, field null	ok, value
+OfpTestG.plain_TaskWho	IsActive	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskWho	IsActive	62.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.plain_TaskWho	LastViewedDate	62.0	ok, field null	ok, value
+OfpTestG.plain_TaskWho	Name	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestG.plain_TaskWho	Phone	62.0	ok, field null	ok, value
+OfpTestG.plain_TaskWho	Title	62.0	ok, field null	ok, value
+OfpTestG.plain_TaskWho	Type	67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestG.plain_clauses	Owner.Department ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestG.plain_clauses	Owner.Department WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestG.plain_clauses	Owner.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestG.plain_clauses	Owner.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, no rows
+OfpTestG.plain_clauses	Owner.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, field null
+OfpTestG.plain_clauses	What.Phone WHERE	62.0	ok, no rows	ok, value
+OfpTestG.plain_clauses	What.Phone child list	67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>
+OfpTestG.plain_clauses	What.Phone child list	62.0	ok, field null	ok, value
+OfpTestG.plain_clauses	What.Secret__c ORDER BY	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestG.plain_clauses	What.Secret__c WHERE	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestG.plain_clauses	What.Secret__c child list	62.0	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>	ok, value
+OfpTestG.plain_clauses	Who.Title WHERE	62.0	ok, no rows	ok, value
+OfpTestG.plain_clauses	Who.Title child list	67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>
+OfpTestG.plain_clauses	Who.Title child list	62.0	ok, field null	ok, value
+OfpTestG.plain_controls	Case CreatedBy.Profile.Name	67.0 68.0	!System.QueryException No such relation 'Profile' on entity 'User'.<TAIL>	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE
+OfpTestG.user_CaseOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_EventOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_EventWhat	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_EventWhat	Name	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestG.user_EventWhat	NameOrAlias	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_EventWhat	Type	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Event'.
+OfpTestG.user_EventWhat	Username	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_EventWho	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_EventWho	Name	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestG.user_EventWho	Type	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Event'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Event'.
+OfpTestG.user_LeadOwner	Alias	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	Email	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	FirstName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	IsActive	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	LastName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	LastViewedDate	62.0 67.0 68.0	ok, field null	ok, no rows
+OfpTestG.user_LeadOwner	Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_LeadOwner	Phone	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	Title	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	Type	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	UserRole.DeveloperName	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	UserRole.Name	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	UserRoleId	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_LeadOwner	Username	62.0 67.0 68.0	ok, value	ok, no rows
+OfpTestG.user_OfpOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_TaskOwner	NameOrAlias	62.0 67.0 68.0	ok, value	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_TaskWhat	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_TaskWhat	Name	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestG.user_TaskWhat	NameOrAlias	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_TaskWhat	Type	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhatId' on entity 'Task'.
+OfpTestG.user_TaskWhat	Username	62.0 67.0 68.0	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_TaskWho	IsActive	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column '{F}' on entity 'Name'.<TAIL>
+OfpTestG.user_TaskWho	Name	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestG.user_TaskWho	Type	62.0 67.0 68.0	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>	!System.QueryException No such column 'WhoId' on entity 'Task'.
+OfpTestG.user_clauses	What.Phone child list	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'What' on entity 'Task'.<TAIL>
+OfpTestG.user_clauses	Who.Title child list	62.0 67.0 68.0	!System.QueryException Didn't understand relationship 'Tasks' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.	!System.QueryException No such relation 'Who' on entity 'Task'.<TAIL>
+OfpTestG.user_controls	Case CreatedBy.Profile.Name	62.0 67.0 68.0	!System.QueryException No such relation 'Profile' on entity 'User'.<TAIL>	!System.QueryException No such column 'CreatedBy.Profile.Name' on entity 'Case' for USER_MODE

@@ -1,0 +1,286 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+FvTaP10.t_direct_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTaP10.t_direct_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTaP10.t_direct_Cur	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTaP10.t_direct_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTaP10.t_direct_N	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTaP10.t_direct_Pct	62.0	istest	true	Fail	OBS v1: T "12.5" ; v2: T "7" ; v3: T "0" ; v4: T "-0.5" ; v5: nothing	62.0	62.0
+FvTaP10.t_direct_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTaP10.t_direct_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTaP10.t_formulaDate	62.0	istest	true	Fail	OBS v1: T "January 6, 2026" ; v2: T "January 1, 2027" ; v3: T "January 1, 2027" ; v4: T "January 1, 2027" ; v5: nothing	62.0	62.0
+FvTaP10.t_formulaNumber	62.0	istest	true	Fail	OBS v1: T "2,469.00" ; v2: T "14.00" ; v3: T "0.00" ; v4: T "-2,469,135.78" ; v5: nothing	62.0	62.0
+FvTaP10.t_literalNumber	62.0	istest	true	Fail	OBS v1: T "7" ; v2: T "7" ; v3: T "7" ; v4: T "7" ; v5: T "7"	62.0	62.0
+FvTaP10.t_textAdd_At	62.0	istest	true	Fail	OBS v1: T "x 1/4/2026, 6:30 PM" ; v2: T "x 7/1/2026, 1:05 PM" ; v3: T "x 7/1/2026, 1:05 PM" ; v4: T "x 7/1/2026, 1:05 PM" ; v5: T "x"	62.0	62.0
+FvTaP10.t_textAdd_Box	62.0	istest	true	Fail	OBS v1: T "x true" ; v2: T "x false" ; v3: T "x false" ; v4: T "x false" ; v5: T "x false"	62.0	62.0
+FvTaP10.t_textAdd_Cur	62.0	istest	true	Fail	OBS v1: T "x 1,234.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -1,234,567.89" ; v5: T "x"	62.0	62.0
+FvTaP10.t_textAdd_Day	62.0	istest	true	Fail	OBS v1: T "x January 5, 2026" ; v2: T "x December 31, 2026" ; v3: T "x December 31, 2026" ; v4: T "x December 31, 2026" ; v5: T "x"	62.0	62.0
+FvTaP10.t_textAdd_N	62.0	istest	true	Fail	OBS v1: T "x 1,234.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -1,234,567.89" ; v5: T "x"	62.0	62.0
+FvTaP10.t_textAdd_Pct	62.0	istest	true	Fail	OBS v1: T "x 12.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -0.5" ; v5: T "x"	62.0	62.0
+FvTaP10.t_textAdd_Pick	62.0	istest	true	Fail	OBS v1: T "x a" ; v2: T "x b" ; v3: T "x b" ; v4: T "x b" ; v5: T "x"	62.0	62.0
+FvTaP10.t_textAdd_T	62.0	istest	true	Fail	OBS v1: T "x abc" ; v2: T "x x" ; v3: T "x x" ; v4: T "x x" ; v5: T "x"	62.0	62.0
+FvTaP10.t_textFunction	62.0	istest	true	Fail	OBS v1: T "1234.5|2026-01-05|2026-01-05 02:30:00Z|a" ; v2: T "7|2026-12-31|2026-07-01 20:05:00Z|b" ; v3: T "0|2026-12-31|2026-07-01 20:05:00Z|b" ; v4: T "-1234567.89|2026-12-31|2026-07-01 20:05:00Z|b" ; v5: T "|||"	62.0	62.0
+FvTaP10.t_textVar_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTaP10.t_textVar_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTaP10.t_textVar_Cur	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTaP10.t_textVar_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTaP10.t_textVar_N	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTaP10.t_textVar_Pct	62.0	istest	true	Fail	OBS v1: T "12.5" ; v2: T "7" ; v3: T "0" ; v4: T "-0.5" ; v5: nothing	62.0	62.0
+FvTaP10.t_textVar_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTaP10.t_textVar_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedToText_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedToText_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTaP10.t_typedToText_Cur	62.0	istest	true	Fail	OBS v1: T "$1,234.50" ; v2: T "$7.00" ; v3: T "$0.00" ; v4: T "-$1,234,567.89" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedToText_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedToText_N	62.0	istest	true	Fail	OBS v1: T "1,234.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedToText_Pct	62.0	istest	true	Fail	OBS v1: T "12.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-0.50" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedToText_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedToText_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedVar_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedVar_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTaP10.t_typedVar_Cur	62.0	istest	true	Fail	OBS v1: T "$1,234.50" ; v2: T "$7.00" ; v3: T "$0.00" ; v4: T "-$1,234,567.89" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedVar_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedVar_N	62.0	istest	true	Fail	OBS v1: T "1,234.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedVar_Pct	62.0	istest	true	Fail	OBS v1: T "12.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-0.50" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedVar_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTaP10.t_typedVar_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTaP20.t_countTwice_At	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTaP20.t_countTwice_Box	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTaP20.t_countTwice_Day	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTaP20.t_countTwice_N	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTaP20.t_countTwice_Pct	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTaP20.t_countTwice_Pick	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTaP20.t_countTwice_T	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTaP20.t_count_At	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_count_Box	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_count_Day	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_count_N	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_count_Pct	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_count_Pick	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_count_Record	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_count_T	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_count_none	62.0	istest	true	Fail	OBS v1: N 0.00 ; v2: N 0.00 ; v3: N 0.00 ; v4: N 0.00 ; v5: N 0.00	62.0	62.0
+FvTaP20.t_currency_add	62.0	istest	true	Fail	OBS v1: Cur 7.50 ; v2: Cur 7.50 ; v3: Cur 7.50 ; v4: Cur 7.50 ; v5: Cur 7.50	62.0	62.0
+FvTaP20.t_currency_addField	62.0	istest	true	Fail	OBS v1: Cur 1234.50 ; v2: Cur 7.00 ; v3: Cur 0.00 ; v4: Cur -1234567.89 ; v5: Cur 0.00	62.0	62.0
+FvTaP20.t_date_add	62.0	istest	true	Fail	OBS v1: Day 2026-12-31 00:00:00 ; v2: Day 2026-12-31 00:00:00 ; v3: Day 2026-12-31 00:00:00 ; v4: Day 2026-12-31 00:00:00 ; v5: Day 2026-12-31 00:00:00	62.0	62.0
+FvTaP20.t_field_addDays	62.0	istest	true	Fail	OBS v1: Day 2026-01-08 00:00:00 ; v2: Day 2027-01-03 00:00:00 ; v3: Day 2027-01-03 00:00:00 ; v4: Day 2027-01-03 00:00:00 ; v5: Day 2026-12-31 00:00:00	62.0	62.0
+FvTaP20.t_field_subtractDays	62.0	istest	true	Fail	OBS v1: Day 2026-01-02 00:00:00 ; v2: Day 2026-12-28 00:00:00 ; v3: Day 2026-12-28 00:00:00 ; v4: Day 2026-12-28 00:00:00 ; v5: Day 2026-12-25 00:00:00	62.0	62.0
+FvTaP20.t_isNull_unfilled	62.0	istest	true	Fail	OBS v1: Path "null" ; v2: Path "null" ; v3: Path "null" ; v4: Path "null" ; v5: Path "null"	62.0	62.0
+FvTaP20.t_number_add	62.0	istest	true	Fail	OBS v1: N 7.50 ; v2: N 7.50 ; v3: N 7.50 ; v4: N 7.50 ; v5: N 7.50	62.0	62.0
+FvTaP20.t_number_addField	62.0	istest	true	Fail	OBS v1: N 1234.50 ; v2: N 7.00 ; v3: N 0.00 ; v4: N -1234567.89 ; v5: N 0.00	62.0	62.0
+FvTaP20.t_number_addTwice	62.0	istest	true	Fail	OBS v1: N 8.50 ; v2: N 8.50 ; v3: N 8.50 ; v4: N 8.50 ; v5: N 8.50	62.0	62.0
+FvTaP20.t_number_default0_add	62.0	istest	true	Fail	OBS v1: N 7.50 ; v2: N 7.50 ; v3: N 7.50 ; v4: N 7.50 ; v5: N 7.50	62.0	62.0
+FvTaP20.t_number_default_addField	62.0	istest	true	Fail	OBS v1: N 1235.50 ; v2: N 8.00 ; v3: N 1.00 ; v4: N -1234566.89 ; v5: N 1.00	62.0	62.0
+FvTaP20.t_number_none	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTaP20.t_number_subtract	62.0	istest	true	Fail	OBS v1: N -7.50 ; v2: N -7.50 ; v3: N -7.50 ; v4: N -7.50 ; v5: N -7.50	62.0	62.0
+FvTaP20.t_text_add	62.0	istest	true	Fail	OBS v1: T "x" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: T "x"	62.0	62.0
+FvTaP20.t_text_addEmptyBoth	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTaP20.t_text_addField	62.0	istest	true	Fail	OBS v1: T "aabc" ; v2: T "ax" ; v3: T "ax" ; v4: T "ax" ; v5: T "a"	62.0	62.0
+FvTaP20.t_text_addTwice	62.0	istest	true	Fail	OBS v1: T "xy" ; v2: T "xy" ; v3: T "xy" ; v4: T "xy" ; v5: T "xy"	62.0	62.0
+FvTaP30.t_at_toDay	62.0	istest	true	Fail	OBS v1: Day 2026-01-05 00:00:00 ; v2: Day 2026-07-01 00:00:00 ; v3: Day 2026-07-01 00:00:00 ; v4: Day 2026-07-01 00:00:00 ; v5: nothing	62.0	62.0
+FvTaP30.t_day_toAt	62.0	istest	true	Fail	OBS v1: At 2026-01-05 00:00Z ; v2: At 2026-12-31 00:00Z ; v3: At 2026-12-31 00:00Z ; v4: At 2026-12-31 00:00Z ; v5: nothing	62.0	62.0
+FvTaP30.t_field_At	62.0	istest	true	Fail	OBS v1: At 2026-01-05 02:30Z ; v2: At 2026-07-01 20:05Z ; v3: At 2026-07-01 20:05Z ; v4: At 2026-07-01 20:05Z ; v5: nothing	62.0	62.0
+FvTaP30.t_field_Box	62.0	istest	true	Fail	OBS v1: Box true ; v2: Box false ; v3: Box false ; v4: Box false ; v5: Box false	62.0	62.0
+FvTaP30.t_field_Cur	62.0	istest	true	Fail	OBS v1: Cur 1234.50 ; v2: Cur 7.00 ; v3: Cur 0.00 ; v4: Cur -1234567.89 ; v5: nothing	62.0	62.0
+FvTaP30.t_field_Day	62.0	istest	true	Fail	OBS v1: Day 2026-01-05 00:00:00 ; v2: Day 2026-12-31 00:00:00 ; v3: Day 2026-12-31 00:00:00 ; v4: Day 2026-12-31 00:00:00 ; v5: nothing	62.0	62.0
+FvTaP30.t_field_N	62.0	istest	true	Fail	OBS v1: N 1234.50 ; v2: N 7.00 ; v3: N 0.00 ; v4: N -1234567.89 ; v5: nothing	62.0	62.0
+FvTaP30.t_field_Pick	62.0	istest	true	Fail	OBS v1: Pick "a" ; v2: Pick "b" ; v3: Pick "b" ; v4: Pick "b" ; v5: nothing	62.0	62.0
+FvTaP30.t_field_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTaP30.t_none_At	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTaP30.t_none_Box	62.0	istest	true	Fail	OBS v1: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Fa_none_Box” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. ; v2: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Fa_none_Box” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. ; v3: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Fa_none_Box” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. ; v4: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Fa_none_Box” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. ; v5: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Fa_none_Box” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide.	62.0	62.0
+FvTaP30.t_none_Cur	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTaP30.t_none_Day	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTaP30.t_none_N	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTaP30.t_none_Pick	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTaP30.t_none_T	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTaP30.t_pick_pickVarToText	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTaP30.t_textToPick	62.0	istest	true	Fail	OBS v1: Pick "a" ; v2: Pick "b" ; v3: Pick "b" ; v4: Pick "b" ; v5: nothing	62.0	62.0
+FvTbP10.t_direct_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTbP10.t_direct_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTbP10.t_direct_Cur	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTbP10.t_direct_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTbP10.t_direct_N	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTbP10.t_direct_Pct	62.0	istest	true	Fail	OBS v1: T "12.5" ; v2: T "7" ; v3: T "0" ; v4: T "-0.5" ; v5: nothing	62.0	62.0
+FvTbP10.t_direct_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTbP10.t_direct_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTbP10.t_formulaDate	62.0	istest	true	Fail	OBS v1: T "January 6, 2026" ; v2: T "January 1, 2027" ; v3: T "January 1, 2027" ; v4: T "January 1, 2027" ; v5: nothing	62.0	62.0
+FvTbP10.t_formulaNumber	62.0	istest	true	Fail	OBS v1: T "2,469.00" ; v2: T "14.00" ; v3: T "0.00" ; v4: T "-2,469,135.78" ; v5: nothing	62.0	62.0
+FvTbP10.t_literalNumber	62.0	istest	true	Fail	OBS v1: T "7" ; v2: T "7" ; v3: T "7" ; v4: T "7" ; v5: T "7"	62.0	62.0
+FvTbP10.t_textAdd_At	62.0	istest	true	Fail	OBS v1: T "x 1/4/2026, 6:30 PM" ; v2: T "x 7/1/2026, 1:05 PM" ; v3: T "x 7/1/2026, 1:05 PM" ; v4: T "x 7/1/2026, 1:05 PM" ; v5: T "x"	62.0	62.0
+FvTbP10.t_textAdd_Box	62.0	istest	true	Fail	OBS v1: T "x true" ; v2: T "x false" ; v3: T "x false" ; v4: T "x false" ; v5: T "x false"	62.0	62.0
+FvTbP10.t_textAdd_Cur	62.0	istest	true	Fail	OBS v1: T "x 1,234.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -1,234,567.89" ; v5: T "x"	62.0	62.0
+FvTbP10.t_textAdd_Day	62.0	istest	true	Fail	OBS v1: T "x January 5, 2026" ; v2: T "x December 31, 2026" ; v3: T "x December 31, 2026" ; v4: T "x December 31, 2026" ; v5: T "x"	62.0	62.0
+FvTbP10.t_textAdd_N	62.0	istest	true	Fail	OBS v1: T "x 1,234.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -1,234,567.89" ; v5: T "x"	62.0	62.0
+FvTbP10.t_textAdd_Pct	62.0	istest	true	Fail	OBS v1: T "x 12.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -0.5" ; v5: T "x"	62.0	62.0
+FvTbP10.t_textAdd_Pick	62.0	istest	true	Fail	OBS v1: T "x a" ; v2: T "x b" ; v3: T "x b" ; v4: T "x b" ; v5: T "x"	62.0	62.0
+FvTbP10.t_textAdd_T	62.0	istest	true	Fail	OBS v1: T "x abc" ; v2: T "x x" ; v3: T "x x" ; v4: T "x x" ; v5: T "x"	62.0	62.0
+FvTbP10.t_textFunction	62.0	istest	true	Fail	OBS v1: T "1234.5|2026-01-05|2026-01-05 02:30:00Z|a" ; v2: T "7|2026-12-31|2026-07-01 20:05:00Z|b" ; v3: T "0|2026-12-31|2026-07-01 20:05:00Z|b" ; v4: T "-1234567.89|2026-12-31|2026-07-01 20:05:00Z|b" ; v5: T "|||"	62.0	62.0
+FvTbP10.t_textVar_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTbP10.t_textVar_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTbP10.t_textVar_Cur	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTbP10.t_textVar_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTbP10.t_textVar_N	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTbP10.t_textVar_Pct	62.0	istest	true	Fail	OBS v1: T "12.5" ; v2: T "7" ; v3: T "0" ; v4: T "-0.5" ; v5: nothing	62.0	62.0
+FvTbP10.t_textVar_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTbP10.t_textVar_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedToText_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedToText_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTbP10.t_typedToText_Cur	62.0	istest	true	Fail	OBS v1: T "$1,234.50" ; v2: T "$7.00" ; v3: T "$0.00" ; v4: T "-$1,234,567.89" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedToText_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedToText_N	62.0	istest	true	Fail	OBS v1: T "1,234.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedToText_Pct	62.0	istest	true	Fail	OBS v1: T "12.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-0.50" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedToText_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedToText_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedVar_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedVar_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTbP10.t_typedVar_Cur	62.0	istest	true	Fail	OBS v1: T "$1,234.50" ; v2: T "$7.00" ; v3: T "$0.00" ; v4: T "-$1,234,567.89" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedVar_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedVar_N	62.0	istest	true	Fail	OBS v1: T "1,234.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedVar_Pct	62.0	istest	true	Fail	OBS v1: T "12.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-0.50" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedVar_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTbP10.t_typedVar_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTbP20.t_countTwice_At	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTbP20.t_countTwice_Box	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTbP20.t_countTwice_Day	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTbP20.t_countTwice_N	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTbP20.t_countTwice_Pct	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTbP20.t_countTwice_Pick	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTbP20.t_countTwice_T	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTbP20.t_count_At	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_count_Box	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_count_Day	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_count_N	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_count_Pct	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_count_Pick	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_count_Record	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_count_T	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_count_none	62.0	istest	true	Fail	OBS v1: N 0.00 ; v2: N 0.00 ; v3: N 0.00 ; v4: N 0.00 ; v5: N 0.00	62.0	62.0
+FvTbP20.t_currency_add	62.0	istest	true	Fail	OBS v1: Cur 7.50 ; v2: Cur 7.50 ; v3: Cur 7.50 ; v4: Cur 7.50 ; v5: Cur 7.50	62.0	62.0
+FvTbP20.t_currency_addField	62.0	istest	true	Fail	OBS v1: Cur 1234.50 ; v2: Cur 7.00 ; v3: Cur 0.00 ; v4: Cur -1234567.89 ; v5: Cur 0.00	62.0	62.0
+FvTbP20.t_date_add	62.0	istest	true	Fail	OBS v1: Day 2026-12-31 00:00:00 ; v2: Day 2026-12-31 00:00:00 ; v3: Day 2026-12-31 00:00:00 ; v4: Day 2026-12-31 00:00:00 ; v5: Day 2026-12-31 00:00:00	62.0	62.0
+FvTbP20.t_field_addDays	62.0	istest	true	Fail	OBS v1: Day 2026-01-08 00:00:00 ; v2: Day 2027-01-03 00:00:00 ; v3: Day 2027-01-03 00:00:00 ; v4: Day 2027-01-03 00:00:00 ; v5: Day 2026-12-31 00:00:00	62.0	62.0
+FvTbP20.t_field_subtractDays	62.0	istest	true	Fail	OBS v1: Day 2026-01-02 00:00:00 ; v2: Day 2026-12-28 00:00:00 ; v3: Day 2026-12-28 00:00:00 ; v4: Day 2026-12-28 00:00:00 ; v5: Day 2026-12-25 00:00:00	62.0	62.0
+FvTbP20.t_isNull_unfilled	62.0	istest	true	Fail	OBS v1: Path "null" ; v2: Path "null" ; v3: Path "null" ; v4: Path "null" ; v5: Path "null"	62.0	62.0
+FvTbP20.t_number_add	62.0	istest	true	Fail	OBS v1: N 7.50 ; v2: N 7.50 ; v3: N 7.50 ; v4: N 7.50 ; v5: N 7.50	62.0	62.0
+FvTbP20.t_number_addField	62.0	istest	true	Fail	OBS v1: N 1234.50 ; v2: N 7.00 ; v3: N 0.00 ; v4: N -1234567.89 ; v5: N 0.00	62.0	62.0
+FvTbP20.t_number_addTwice	62.0	istest	true	Fail	OBS v1: N 8.50 ; v2: N 8.50 ; v3: N 8.50 ; v4: N 8.50 ; v5: N 8.50	62.0	62.0
+FvTbP20.t_number_default0_add	62.0	istest	true	Fail	OBS v1: N 7.50 ; v2: N 7.50 ; v3: N 7.50 ; v4: N 7.50 ; v5: N 7.50	62.0	62.0
+FvTbP20.t_number_default_addField	62.0	istest	true	Fail	OBS v1: N 1235.50 ; v2: N 8.00 ; v3: N 1.00 ; v4: N -1234566.89 ; v5: N 1.00	62.0	62.0
+FvTbP20.t_number_none	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTbP20.t_number_subtract	62.0	istest	true	Fail	OBS v1: N -7.50 ; v2: N -7.50 ; v3: N -7.50 ; v4: N -7.50 ; v5: N -7.50	62.0	62.0
+FvTbP20.t_text_add	62.0	istest	true	Fail	OBS v1: T "x" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: T "x"	62.0	62.0
+FvTbP20.t_text_addEmptyBoth	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTbP20.t_text_addField	62.0	istest	true	Fail	OBS v1: T "aabc" ; v2: T "ax" ; v3: T "ax" ; v4: T "ax" ; v5: T "a"	62.0	62.0
+FvTbP20.t_text_addTwice	62.0	istest	true	Fail	OBS v1: T "xy" ; v2: T "xy" ; v3: T "xy" ; v4: T "xy" ; v5: T "xy"	62.0	62.0
+FvTbP30.t_at_toDay	62.0	istest	true	Fail	OBS v1: Day 2026-01-05 00:00:00 ; v2: Day 2026-07-01 00:00:00 ; v3: Day 2026-07-01 00:00:00 ; v4: Day 2026-07-01 00:00:00 ; v5: nothing	62.0	62.0
+FvTbP30.t_day_toAt	62.0	istest	true	Fail	OBS v1: At 2026-01-05 00:00Z ; v2: At 2026-12-31 00:00Z ; v3: At 2026-12-31 00:00Z ; v4: At 2026-12-31 00:00Z ; v5: nothing	62.0	62.0
+FvTbP30.t_field_At	62.0	istest	true	Fail	OBS v1: At 2026-01-05 02:30Z ; v2: At 2026-07-01 20:05Z ; v3: At 2026-07-01 20:05Z ; v4: At 2026-07-01 20:05Z ; v5: nothing	62.0	62.0
+FvTbP30.t_field_Box	62.0	istest	true	Fail	OBS v1: Box true ; v2: Box false ; v3: Box false ; v4: Box false ; v5: Box false	62.0	62.0
+FvTbP30.t_field_Cur	62.0	istest	true	Fail	OBS v1: Cur 1234.50 ; v2: Cur 7.00 ; v3: Cur 0.00 ; v4: Cur -1234567.89 ; v5: nothing	62.0	62.0
+FvTbP30.t_field_Day	62.0	istest	true	Fail	OBS v1: Day 2026-01-05 00:00:00 ; v2: Day 2026-12-31 00:00:00 ; v3: Day 2026-12-31 00:00:00 ; v4: Day 2026-12-31 00:00:00 ; v5: nothing	62.0	62.0
+FvTbP30.t_field_N	62.0	istest	true	Fail	OBS v1: N 1234.50 ; v2: N 7.00 ; v3: N 0.00 ; v4: N -1234567.89 ; v5: nothing	62.0	62.0
+FvTbP30.t_field_Pick	62.0	istest	true	Fail	OBS v1: Pick "a" ; v2: Pick "b" ; v3: Pick "b" ; v4: Pick "b" ; v5: nothing	62.0	62.0
+FvTbP30.t_field_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTbP30.t_none_At	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTbP30.t_none_Box	62.0	istest	true	Fail	OBS v1: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD OutBox: value not of required type:  ; v2: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD OutBox: value not of required type:  ; v3: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD OutBox: value not of required type:  ; v4: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD OutBox: value not of required type:  ; v5: REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD OutBox: value not of required type:	62.0	62.0
+FvTbP30.t_none_Cur	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTbP30.t_none_Day	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTbP30.t_none_N	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTbP30.t_none_Pick	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTbP30.t_none_T	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTbP30.t_pick_pickVarToText	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTbP30.t_textToPick	62.0	istest	true	Fail	OBS v1: Pick "a" ; v2: Pick "b" ; v3: Pick "b" ; v4: Pick "b" ; v5: nothing	62.0	62.0
+FvTuP10.t_direct_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTuP10.t_direct_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTuP10.t_direct_Cur	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTuP10.t_direct_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTuP10.t_direct_N	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTuP10.t_direct_Pct	62.0	istest	true	Fail	OBS v1: T "12.5" ; v2: T "7" ; v3: T "0" ; v4: T "-0.5" ; v5: nothing	62.0	62.0
+FvTuP10.t_direct_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTuP10.t_direct_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTuP10.t_formulaDate	62.0	istest	true	Fail	OBS v1: T "January 6, 2026" ; v2: T "January 1, 2027" ; v3: T "January 1, 2027" ; v4: T "January 1, 2027" ; v5: nothing	62.0	62.0
+FvTuP10.t_formulaNumber	62.0	istest	true	Fail	OBS v1: T "2,469.00" ; v2: T "14.00" ; v3: T "0.00" ; v4: T "-2,469,135.78" ; v5: nothing	62.0	62.0
+FvTuP10.t_literalNumber	62.0	istest	true	Fail	OBS v1: T "7" ; v2: T "7" ; v3: T "7" ; v4: T "7" ; v5: T "7"	62.0	62.0
+FvTuP10.t_textAdd_At	62.0	istest	true	Fail	OBS v1: T "x 1/4/2026, 6:30 PM" ; v2: T "x 7/1/2026, 1:05 PM" ; v3: T "x 7/1/2026, 1:05 PM" ; v4: T "x 7/1/2026, 1:05 PM" ; v5: T "x"	62.0	62.0
+FvTuP10.t_textAdd_Box	62.0	istest	true	Fail	OBS v1: T "x true" ; v2: T "x false" ; v3: T "x false" ; v4: T "x false" ; v5: T "x false"	62.0	62.0
+FvTuP10.t_textAdd_Cur	62.0	istest	true	Fail	OBS v1: T "x 1,234.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -1,234,567.89" ; v5: T "x"	62.0	62.0
+FvTuP10.t_textAdd_Day	62.0	istest	true	Fail	OBS v1: T "x January 5, 2026" ; v2: T "x December 31, 2026" ; v3: T "x December 31, 2026" ; v4: T "x December 31, 2026" ; v5: T "x"	62.0	62.0
+FvTuP10.t_textAdd_N	62.0	istest	true	Fail	OBS v1: T "x 1,234.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -1,234,567.89" ; v5: T "x"	62.0	62.0
+FvTuP10.t_textAdd_Pct	62.0	istest	true	Fail	OBS v1: T "x 12.5" ; v2: T "x 7" ; v3: T "x 0" ; v4: T "x -0.5" ; v5: T "x"	62.0	62.0
+FvTuP10.t_textAdd_Pick	62.0	istest	true	Fail	OBS v1: T "x a" ; v2: T "x b" ; v3: T "x b" ; v4: T "x b" ; v5: T "x"	62.0	62.0
+FvTuP10.t_textAdd_T	62.0	istest	true	Fail	OBS v1: T "x abc" ; v2: T "x x" ; v3: T "x x" ; v4: T "x x" ; v5: T "x"	62.0	62.0
+FvTuP10.t_textFunction	62.0	istest	true	Fail	OBS v1: T "1234.5|2026-01-05|2026-01-05 02:30:00Z|a" ; v2: T "7|2026-12-31|2026-07-01 20:05:00Z|b" ; v3: T "0|2026-12-31|2026-07-01 20:05:00Z|b" ; v4: T "-1234567.89|2026-12-31|2026-07-01 20:05:00Z|b" ; v5: T "|||"	62.0	62.0
+FvTuP10.t_textVar_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTuP10.t_textVar_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTuP10.t_textVar_Cur	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTuP10.t_textVar_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTuP10.t_textVar_N	62.0	istest	true	Fail	OBS v1: T "1,234.5" ; v2: T "7" ; v3: T "0" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTuP10.t_textVar_Pct	62.0	istest	true	Fail	OBS v1: T "12.5" ; v2: T "7" ; v3: T "0" ; v4: T "-0.5" ; v5: nothing	62.0	62.0
+FvTuP10.t_textVar_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTuP10.t_textVar_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedToText_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedToText_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTuP10.t_typedToText_Cur	62.0	istest	true	Fail	OBS v1: T "$1,234.50" ; v2: T "$7.00" ; v3: T "$0.00" ; v4: T "-$1,234,567.89" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedToText_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedToText_N	62.0	istest	true	Fail	OBS v1: T "1,234.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedToText_Pct	62.0	istest	true	Fail	OBS v1: T "12.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-0.50" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedToText_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedToText_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedVar_At	62.0	istest	true	Fail	OBS v1: T "1/4/2026, 6:30 PM" ; v2: T "7/1/2026, 1:05 PM" ; v3: T "7/1/2026, 1:05 PM" ; v4: T "7/1/2026, 1:05 PM" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedVar_Box	62.0	istest	true	Fail	OBS v1: T "true" ; v2: T "false" ; v3: T "false" ; v4: T "false" ; v5: T "false"	62.0	62.0
+FvTuP10.t_typedVar_Cur	62.0	istest	true	Fail	OBS v1: T "$1,234.50" ; v2: T "$7.00" ; v3: T "$0.00" ; v4: T "-$1,234,567.89" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedVar_Day	62.0	istest	true	Fail	OBS v1: T "January 5, 2026" ; v2: T "December 31, 2026" ; v3: T "December 31, 2026" ; v4: T "December 31, 2026" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedVar_N	62.0	istest	true	Fail	OBS v1: T "1,234.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-1,234,567.89" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedVar_Pct	62.0	istest	true	Fail	OBS v1: T "12.50" ; v2: T "7.00" ; v3: T "0.00" ; v4: T "-0.50" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedVar_Pick	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTuP10.t_typedVar_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTuP20.t_countTwice_At	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTuP20.t_countTwice_Box	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTuP20.t_countTwice_Day	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTuP20.t_countTwice_N	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTuP20.t_countTwice_Pct	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTuP20.t_countTwice_Pick	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTuP20.t_countTwice_T	62.0	istest	true	Fail	OBS v1: N 2.00 ; v2: N 2.00 ; v3: N 2.00 ; v4: N 2.00 ; v5: N 2.00	62.0	62.0
+FvTuP20.t_count_At	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_count_Box	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_count_Day	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_count_N	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_count_Pct	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_count_Pick	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_count_Record	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_count_T	62.0	istest	true	Fail	OBS v1: N 1.00 ; v2: N 1.00 ; v3: N 1.00 ; v4: N 1.00 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_count_none	62.0	istest	true	Fail	OBS v1: N 0.00 ; v2: N 0.00 ; v3: N 0.00 ; v4: N 0.00 ; v5: N 0.00	62.0	62.0
+FvTuP20.t_currency_add	62.0	istest	true	Fail	OBS v1: Cur 7.50 ; v2: Cur 7.50 ; v3: Cur 7.50 ; v4: Cur 7.50 ; v5: Cur 7.50	62.0	62.0
+FvTuP20.t_currency_addField	62.0	istest	true	Fail	OBS v1: Cur 1234.50 ; v2: Cur 7.00 ; v3: Cur 0.00 ; v4: Cur -1234567.89 ; v5: Cur 0.00	62.0	62.0
+FvTuP20.t_date_add	62.0	istest	true	Fail	OBS v1: Day 2026-12-31 00:00:00 ; v2: Day 2026-12-31 00:00:00 ; v3: Day 2026-12-31 00:00:00 ; v4: Day 2026-12-31 00:00:00 ; v5: Day 2026-12-31 00:00:00	62.0	62.0
+FvTuP20.t_field_addDays	62.0	istest	true	Fail	OBS v1: Day 2026-01-08 00:00:00 ; v2: Day 2027-01-03 00:00:00 ; v3: Day 2027-01-03 00:00:00 ; v4: Day 2027-01-03 00:00:00 ; v5: Day 2026-12-31 00:00:00	62.0	62.0
+FvTuP20.t_field_subtractDays	62.0	istest	true	Fail	OBS v1: Day 2026-01-02 00:00:00 ; v2: Day 2026-12-28 00:00:00 ; v3: Day 2026-12-28 00:00:00 ; v4: Day 2026-12-28 00:00:00 ; v5: Day 2026-12-25 00:00:00	62.0	62.0
+FvTuP20.t_isNull_unfilled	62.0	istest	true	Fail	OBS v1: Path "null" ; v2: Path "null" ; v3: Path "null" ; v4: Path "null" ; v5: Path "null"	62.0	62.0
+FvTuP20.t_number_add	62.0	istest	true	Fail	OBS v1: N 7.50 ; v2: N 7.50 ; v3: N 7.50 ; v4: N 7.50 ; v5: N 7.50	62.0	62.0
+FvTuP20.t_number_addField	62.0	istest	true	Fail	OBS v1: N 1234.50 ; v2: N 7.00 ; v3: N 0.00 ; v4: N -1234567.89 ; v5: N 0.00	62.0	62.0
+FvTuP20.t_number_addTwice	62.0	istest	true	Fail	OBS v1: N 8.50 ; v2: N 8.50 ; v3: N 8.50 ; v4: N 8.50 ; v5: N 8.50	62.0	62.0
+FvTuP20.t_number_default0_add	62.0	istest	true	Fail	OBS v1: N 7.50 ; v2: N 7.50 ; v3: N 7.50 ; v4: N 7.50 ; v5: N 7.50	62.0	62.0
+FvTuP20.t_number_default_addField	62.0	istest	true	Fail	OBS v1: N 1235.50 ; v2: N 8.00 ; v3: N 1.00 ; v4: N -1234566.89 ; v5: N 1.00	62.0	62.0
+FvTuP20.t_number_none	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTuP20.t_number_subtract	62.0	istest	true	Fail	OBS v1: N -7.50 ; v2: N -7.50 ; v3: N -7.50 ; v4: N -7.50 ; v5: N -7.50	62.0	62.0
+FvTuP20.t_text_add	62.0	istest	true	Fail	OBS v1: T "x" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: T "x"	62.0	62.0
+FvTuP20.t_text_addEmptyBoth	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTuP20.t_text_addField	62.0	istest	true	Fail	OBS v1: T "aabc" ; v2: T "ax" ; v3: T "ax" ; v4: T "ax" ; v5: T "a"	62.0	62.0
+FvTuP20.t_text_addTwice	62.0	istest	true	Fail	OBS v1: T "xy" ; v2: T "xy" ; v3: T "xy" ; v4: T "xy" ; v5: T "xy"	62.0	62.0
+FvTuP30.t_at_toDay	62.0	istest	true	Fail	OBS v1: Day 2026-01-05 00:00:00 ; v2: Day 2026-07-01 00:00:00 ; v3: Day 2026-07-01 00:00:00 ; v4: Day 2026-07-01 00:00:00 ; v5: nothing	62.0	62.0
+FvTuP30.t_day_toAt	62.0	istest	true	Fail	OBS v1: At 2026-01-05 00:00Z ; v2: At 2026-12-31 00:00Z ; v3: At 2026-12-31 00:00Z ; v4: At 2026-12-31 00:00Z ; v5: nothing	62.0	62.0
+FvTuP30.t_field_At	62.0	istest	true	Fail	OBS v1: At 2026-01-05 02:30Z ; v2: At 2026-07-01 20:05Z ; v3: At 2026-07-01 20:05Z ; v4: At 2026-07-01 20:05Z ; v5: nothing	62.0	62.0
+FvTuP30.t_field_Box	62.0	istest	true	Fail	OBS v1: Box true ; v2: Box false ; v3: Box false ; v4: Box false ; v5: Box false	62.0	62.0
+FvTuP30.t_field_Cur	62.0	istest	true	Fail	OBS v1: Cur 1234.50 ; v2: Cur 7.00 ; v3: Cur 0.00 ; v4: Cur -1234567.89 ; v5: nothing	62.0	62.0
+FvTuP30.t_field_Day	62.0	istest	true	Fail	OBS v1: Day 2026-01-05 00:00:00 ; v2: Day 2026-12-31 00:00:00 ; v3: Day 2026-12-31 00:00:00 ; v4: Day 2026-12-31 00:00:00 ; v5: nothing	62.0	62.0
+FvTuP30.t_field_N	62.0	istest	true	Fail	OBS v1: N 1234.50 ; v2: N 7.00 ; v3: N 0.00 ; v4: N -1234567.89 ; v5: nothing	62.0	62.0
+FvTuP30.t_field_Pick	62.0	istest	true	Fail	OBS v1: Pick "a" ; v2: Pick "b" ; v3: Pick "b" ; v4: Pick "b" ; v5: nothing	62.0	62.0
+FvTuP30.t_field_T	62.0	istest	true	Fail	OBS v1: T "abc" ; v2: T "x" ; v3: T "x" ; v4: T "x" ; v5: nothing	62.0	62.0
+FvTuP30.t_none_At	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTuP30.t_none_Box	62.0	istest	true	Fail	OBS v1: FAILED System.FlowException This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. ; v2: FAILED System.FlowException This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. ; v3: FAILED System.FlowException This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. ; v4: FAILED System.FlowException This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. ; v5: FAILED System.FlowException This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide.	62.0	62.0
+FvTuP30.t_none_Cur	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTuP30.t_none_Day	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTuP30.t_none_N	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTuP30.t_none_Pick	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTuP30.t_none_T	62.0	istest	true	Fail	OBS v1: nothing ; v2: nothing ; v3: nothing ; v4: nothing ; v5: nothing	62.0	62.0
+FvTuP30.t_pick_pickVarToText	62.0	istest	true	Fail	OBS v1: T "a" ; v2: T "b" ; v3: T "b" ; v4: T "b" ; v5: nothing	62.0	62.0
+FvTuP30.t_textToPick	62.0	istest	true	Fail	OBS v1: Pick "a" ; v2: Pick "b" ; v3: Pick "b" ; v4: Pick "b" ; v5: nothing	62.0	62.0

@@ -115,6 +115,23 @@ func TestMetadataDeployEventSubscriber(t *testing.T) {
 	check(1)
 }
 
+// NATIVE metadata_deploy_levels/org.tsv:29, followed by a local REST write.
+func TestMetadataDeployTriggerOnRESTInsert(t *testing.T) {
+	root := deployProject(t, map[string]string{"classes/Anchor.cls": "public class Anchor {}"})
+	org := testOrg()
+	s := deployServer(t, root, &org, nil)
+	classes, triggers := deployLevelPackage(t, "named")
+	if job := deployJob(t, s, `{"testLevel":"RunSpecifiedTests","runTests":["GdReadTest"],"rollbackOnError":true}`, classes, triggers, nil); job.status() != "Succeeded" {
+		t.Fatalf("deploy: %+v", job.Failures)
+	}
+	r := s.send("POST", gateBase("67")+"sobjects/Account", []byte(`{"Name":"Posted"}`), nil)
+	id, _ := gateObject(r.data)["id"].(string)
+	_, row, ok := storage.LookupRecordByID(org.Objects["Account"].Records, storage.ID(id))
+	if r.code != 201 || !ok || row.Fields["Description"].String != "ok" {
+		t.Errorf("POST HTTP %d, description %q", r.code, row.Fields["Description"].String)
+	}
+}
+
 func TestMetadataDeployInactiveTrigger(t *testing.T) {
 	root := deployProject(t, map[string]string{"classes/Anchor.cls": "public class Anchor {}"})
 	org := testOrg()

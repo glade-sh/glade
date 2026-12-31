@@ -1,0 +1,1 @@
+trigger RfLogRun on RfLog__c (before insert, after insert) { Integer f = 0; for (RfLog__c x : Trigger.new) if (x.Name == 'fault') f++; RfState.log.add((Trigger.isBefore ? 'LB' : 'LA') + Trigger.size + (f == 0 ? '' : ' fault')); }

@@ -9,13 +9,13 @@ import { publishRelease, previewBucket, releaseR2Fetch } from './release-publish
 const version = 'v1.2.3', sha = '1'.repeat(40), toolsSHA = '2'.repeat(40)
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 
-async function fixture(t, { legacy = false } = {}) {
+async function fixture(t, { legacy = false, windows = false } = {}) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'glade-publish-test-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   await mkdir(path.join(root, version))
   const assets = []
-  for (const os of ['darwin', 'linux']) for (const arch of ['amd64', 'arm64']) {
-    const name = `glade_${version}_${os}_${arch}.tar.gz`, bytes = Buffer.from(name)
+  for (const os of windows ? ['darwin', 'linux', 'windows'] : ['darwin', 'linux']) for (const arch of ['amd64', 'arm64']) {
+    const name = `glade_${version}_${os}_${arch}.${os === 'windows' ? 'zip' : 'tar.gz'}`, bytes = Buffer.from(name)
     assets.push({ os, arch, url: `https://downloads.glade.sh/${version}/${name}`, sha256: hash(bytes) })
     await writeFile(path.join(root, version, name), bytes)
     await writeFile(path.join(root, version, `${name}.sha256`), `${hash(bytes)}  ./${name}\n`)
@@ -69,6 +69,17 @@ test('publishes create-only files, verifies them, advances pointers last, and re
   }
   await publishRelease(bucket, root, version, sha, toolsSHA, async () => {})
   assert.equal(calls.filter(([method]) => method === 'put').length, 18)
+})
+
+test('publishes the Windows zips with the other archives, and refuses one without the other', async t => {
+  const { root, bucket, objects } = await fixture(t, { windows: true })
+  await publishRelease(bucket, root, version, sha, toolsSHA, async () => {})
+  assert.ok(objects.has(`${version}/glade_${version}_windows_arm64.zip`))
+  const manifestPath = path.join(root, version, 'release-manifest.json')
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+  manifest.assets = manifest.assets.filter(asset => !(asset.os === 'windows' && asset.arch === 'arm64'))
+  await writeFile(manifestPath, JSON.stringify(manifest))
+  await assert.rejects(publishRelease(bucket, root, version, sha, toolsSHA, async () => {}))
 })
 
 test('remote preview rejects unrelated keys and unconditional or versioned overwrite requests', async () => {

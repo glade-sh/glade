@@ -13,9 +13,19 @@ import (
 // stored formula field reads finished (flow_assign_routes, API 62.0 and 67.0:
 // LEN of an after-save $Record formula with BR() is 3).
 func (e *Engine) evaluateFlowDecisionFormula(expression string, source storage.Record, definition storage.ObjectDefinition, frame *flowFrame) (bool, bool) {
-	parser := formulaParser{tokens: tokenizeFormula(html.UnescapeString(expression)), record: source, org: e.Org, definition: definition, namespace: formulaSourceNamespace("", definition), prior: e.flowPriorRecord(source.ID), userID: e.systemUserID(), permissionUserFields: e.PermissionUserFields, flowRecordContext: true, flowFinishFields: true}
+	parser := e.flowDecisionFormulaParser(expression, source, definition, frame)
+	value, ok := parser.parseExpression()
+	return value.truthy(), ok && parser.peek().typ == formulaTokenEOF
+}
+
+func (e *Engine) flowDecisionFormulaParser(expression string, source storage.Record, definition storage.ObjectDefinition, frame *flowFrame) formulaParser {
+	parser := formulaParser{tokens: tokenizeFormula(html.UnescapeString(expression)), record: source, org: e.Org, definition: definition, namespace: formulaSourceNamespace("", definition), prior: e.flowPriorRecord(source.ID), userID: e.systemUserID(), permissionUserFields: e.PermissionUserFields, permissionSources: e.formulaPermissionSources, flowRecordContext: true, flowFinishFields: true, flowRecordID: !e.EarlierRefusalsOnly}
+	if frame != nil && !frame.processInterview {
+		// The formula of a flow without a value is not 0 (flow_empty_numbers, 62.0).
+		parser.preserveNumericNull, parser.flowNumberNulls = true, true
+	}
 	// process_builder_shapes pri rows: ISNEW() in a criterion reads the creating save.
-	parser.isNew = frame != nil && (frame.processInterview || e.capturedMixedAfterSave) && frame.createDecision
+	parser.isNew = frame != nil && ((frame.processInterview || e.capturedMixedAfterSave) && frame.createDecision || frame.saveDecisions && e.createsFlowRecord(source.ID))
 	parser.flowReference = func(reference string) (formulaValue, bool, bool) {
 		if frame != nil && frame.processInterview && strings.EqualFold(reference, "$User.Alias") && e.Org != nil {
 			_, user, found := storage.LookupRecordByID(e.Org.Objects["User"].Records, e.systemUserID())
@@ -67,6 +77,5 @@ func (e *Engine) evaluateFlowDecisionFormula(expression string, source storage.R
 		}
 		return formulaStorageValue(value), true, ok
 	}
-	value, ok := parser.parseExpression()
-	return value.truthy(), ok && parser.peek().typ == formulaTokenEOF
+	return parser
 }

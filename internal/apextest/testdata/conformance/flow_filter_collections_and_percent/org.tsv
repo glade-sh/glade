@@ -1,0 +1,97 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+GxTI.t_I_Box_Null_false	62.0	istest	true	false	OBS box true: updated ; box false: updated	62.0	62.0
+GxTI.t_I_Box_Null_true	62.0	istest	true	false	OBS box true: not updated ; box false: not updated	62.0	62.0
+GxTI.t_I_Box_Null_unset	62.0	istest	true	false	OBS box true: not updated ; box false: not updated	62.0	62.0
+GxTI.t_I_Id_Co_text	62.0	istest	true	false	OBS key prefix: updated ; nope: not updated ; null: not updated	62.0	62.0
+GxTI.t_I_Id_Co_unset	62.0	istest	true	false	OBS key prefix: not updated ; nope: not updated ; null: not updated	62.0	62.0
+GxTI.t_I_Id_Sw_text	62.0	istest	true	false	OBS key prefix: updated ; nope: not updated ; null: not updated	62.0	62.0
+GxTI.t_I_Id_Sw_unset	62.0	istest	true	false	OBS key prefix: not updated ; nope: not updated ; null: not updated	62.0	62.0
+GxTI.t_I_Look_Co_text	62.0	istest	true	false	OBS filled / id18: updated ; empty / id18: not updated ; filled / id15: updated ; empty / id15: not updated ; filled / id5: updated ; empty / id5: not updated ; filled / nope: not updated ; empty / nope: not updated ; filled / null: not updated ; empty / null: not updated	62.0	62.0
+GxTI.t_I_Look_Co_unset	62.0	istest	true	false	OBS filled / id18: not updated ; empty / id18: not updated ; filled / id15: not updated ; empty / id15: not updated ; filled / id5: not updated ; empty / id5: not updated ; filled / nope: not updated ; empty / nope: not updated ; filled / null: not updated ; empty / null: not updated	62.0	62.0
+GxTI.t_I_Look_Sw_text	62.0	istest	true	false	OBS filled / id18: updated ; empty / id18: not updated ; filled / id15: updated ; empty / id15: not updated ; filled / id5: updated ; empty / id5: not updated ; filled / nope: not updated ; empty / nope: not updated ; filled / null: not updated ; empty / null: not updated	62.0	62.0
+GxTI.t_I_Look_Sw_unset	62.0	istest	true	false	OBS filled / id18: not updated ; empty / id18: not updated ; filled / id15: not updated ; empty / id15: not updated ; filled / id5: not updated ; empty / id5: not updated ; filled / nope: not updated ; empty / nope: not updated ; filled / null: not updated ; empty / null: not updated	62.0	62.0
+GxTI.t_I_Mul_Co_text	62.0	istest	true	false	OBS a;b / a: updated ; empty / a: not updated ; a;b / a;b: updated ; a;b / b: updated ; a;b / B: updated ; a;b / c: not updated ; a;b / null: not updated ; empty / null: not updated	62.0	62.0
+GxTI.t_I_Mul_Co_unset	62.0	istest	true	false	OBS a;b / a: not updated ; empty / a: not updated ; a;b / a;b: not updated ; a;b / b: not updated ; a;b / B: not updated ; a;b / c: not updated ; a;b / null: not updated ; empty / null: not updated	62.0	62.0
+GxTI.t_I_Mul_Sw_text	62.0	istest	true	false	OBS a;b / a: not updated ; empty / a: not updated ; a;b / a;b: not updated ; a;b / b: not updated ; a;b / B: not updated ; a;b / c: not updated ; a;b / null: not updated ; empty / null: not updated	62.0	62.0
+GxTI.t_I_Mul_Sw_unset	62.0	istest	true	false	OBS a;b / a: not updated ; empty / a: not updated ; a;b / a;b: not updated ; a;b / b: not updated ; a;b / B: not updated ; a;b / c: not updated ; a;b / null: not updated ; empty / null: not updated	62.0	62.0
+GxTK.t_K_Pct_Eq_lit5	62.0	istest	true	false	OBS p5	62.0	62.0
+GxTK.t_K_Pct_Eq_recPf	62.0	istest	true	false	OBS p5	62.0	62.0
+GxTK.t_K_Pct_Eq_recPg	62.0	istest	true	false	OBS p5	62.0	62.0
+GxTK.t_K_Pct_Ne_recPf	62.0	istest	true	false	OBS p7 pEmpty	62.0	62.0
+GxTK.t_K_Pf_Eq_lit005	62.0	istest	true	false	OBS -	62.0	62.0
+GxTK.t_K_Pf_Eq_lit5	62.0	istest	true	false	OBS p5	62.0	62.0
+GxTK.t_K_Pf_Eq_recPct	62.0	istest	true	false	OBS p5	62.0	62.0
+GxTK.t_K_Pf_Eq_recPf	62.0	istest	true	false	OBS p5	62.0	62.0
+GxTK.t_K_Pf_Gt_lit1	62.0	istest	true	false	OBS p5 p7	62.0	62.0
+GxTK.t_K_Pg_Eq_lit005	62.0	istest	true	false	OBS -	62.0	62.0
+GxTK.t_K_Pg_Eq_lit5	62.0	istest	true	false	OBS p5 p7 pEmpty	62.0	62.0
+GxTK.t_K_soql	62.0	istest	true	false	OBS p5 Pct 5.00 Pf 5.00 Pg 5.00 ; p7 Pct 7.00 Pf 7.00 Pg 5.00 ; pEmpty Pct null Pf null Pg 5.00 ; recalculateFormulas Pf 5 Pg 5 ; WHERE Pf__c = 5: 1 ; WHERE Pf__c = 0.05: 0 ; WHERE Pf__c > 1: 2 ; WHERE Pg__c = 5: 3 ; WHERE Pg__c = 0.05: 0 ; WHERE Pct__c = 5: 1	62.0	62.0
+GxTK.t_K_write	62.0	istest	true	false	OBS Pf into text 5 ; Pf into number 5.0000 ; Pf into percent 5.00	62.0	62.0
+GxTJ.t_J_Fx_In_case_delete	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Fx_In_case_get	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Fx_In_empty_delete	62.0	istest	true	false	OBS save CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Gx_J_Fx_In_empty” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+GxTJ.t_J_Fx_In_empty_get	62.0	istest	true	false	OBS -	62.0	62.0
+GxTJ.t_J_Fx_In_matchNull_delete	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Fx_In_matchNull_get	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Fx_In_match_delete	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Fx_In_match_get	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Fx_In_nullEntry_delete	62.0	istest	true	false	OBS save CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Gx_J_Fx_In_nullEntry” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+GxTJ.t_J_Fx_In_nullEntry_get	62.0	istest	true	false	OBS -	62.0	62.0
+GxTJ.t_J_Fx_In_two_delete	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Fx_In_two_get	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Fx_NotIn_case_delete	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Fx_NotIn_case_get	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Fx_NotIn_empty_delete	62.0	istest	true	false	OBS r1 r2 r3	62.0	62.0
+GxTJ.t_J_Fx_NotIn_empty_get	62.0	istest	true	false	OBS r1 r2 r3	62.0	62.0
+GxTJ.t_J_Fx_NotIn_matchNull_delete	62.0	istest	true	false	OBS r2	62.0	62.0
+GxTJ.t_J_Fx_NotIn_matchNull_get	62.0	istest	true	false	OBS r2	62.0	62.0
+GxTJ.t_J_Fx_NotIn_match_delete	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Fx_NotIn_match_get	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Fx_NotIn_nullEntry_delete	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Fx_NotIn_nullEntry_get	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Fx_NotIn_two_delete	62.0	istest	true	false	OBS r3	62.0	62.0
+GxTJ.t_J_Fx_NotIn_two_get	62.0	istest	true	false	OBS r3	62.0	62.0
+GxTJ.t_J_Look_In_empty_delete	62.0	istest	true	false	OBS save CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Gx_J_Look_In_empty” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+GxTJ.t_J_Look_In_empty_get	62.0	istest	true	false	OBS -	62.0	62.0
+GxTJ.t_J_Look_In_matchNull_delete	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Look_In_matchNull_get	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Look_In_match_delete	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Look_In_match_get	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Look_In_nullEntry_delete	62.0	istest	true	false	OBS save CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Gx_J_Look_In_nullEntry” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+GxTJ.t_J_Look_In_nullEntry_get	62.0	istest	true	false	OBS -	62.0	62.0
+GxTJ.t_J_Look_In_two_delete	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Look_In_two_get	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Look_NotIn_empty_delete	62.0	istest	true	false	OBS r1 r2 r3	62.0	62.0
+GxTJ.t_J_Look_NotIn_empty_get	62.0	istest	true	false	OBS r1 r2 r3	62.0	62.0
+GxTJ.t_J_Look_NotIn_matchNull_delete	62.0	istest	true	false	OBS r2	62.0	62.0
+GxTJ.t_J_Look_NotIn_matchNull_get	62.0	istest	true	false	OBS r2	62.0	62.0
+GxTJ.t_J_Look_NotIn_match_delete	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Look_NotIn_match_get	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Look_NotIn_nullEntry_delete	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Look_NotIn_nullEntry_get	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Look_NotIn_two_delete	62.0	istest	true	false	OBS r3	62.0	62.0
+GxTJ.t_J_Look_NotIn_two_get	62.0	istest	true	false	OBS r3	62.0	62.0
+GxTJ.t_J_Txt_In_case_delete	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Txt_In_case_get	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Txt_In_empty_delete	62.0	istest	true	false	OBS save CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Gx_J_Txt_In_empty” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+GxTJ.t_J_Txt_In_empty_get	62.0	istest	true	false	OBS -	62.0	62.0
+GxTJ.t_J_Txt_In_matchNull_delete	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Txt_In_matchNull_get	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Txt_In_match_delete	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Txt_In_match_get	62.0	istest	true	false	OBS r1	62.0	62.0
+GxTJ.t_J_Txt_In_nullEntry_delete	62.0	istest	true	false	OBS save CANNOT_EXECUTE_FLOW_TRIGGER {We can't save this record because the “Gx_J_Txt_In_nullEntry” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.}	62.0	62.0
+GxTJ.t_J_Txt_In_nullEntry_get	62.0	istest	true	false	OBS -	62.0	62.0
+GxTJ.t_J_Txt_In_two_delete	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Txt_In_two_get	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Txt_NotIn_case_delete	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Txt_NotIn_case_get	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Txt_NotIn_empty_delete	62.0	istest	true	false	OBS r1 r2 r3	62.0	62.0
+GxTJ.t_J_Txt_NotIn_empty_get	62.0	istest	true	false	OBS r1 r2 r3	62.0	62.0
+GxTJ.t_J_Txt_NotIn_matchNull_delete	62.0	istest	true	false	OBS r2	62.0	62.0
+GxTJ.t_J_Txt_NotIn_matchNull_get	62.0	istest	true	false	OBS r2	62.0	62.0
+GxTJ.t_J_Txt_NotIn_match_delete	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Txt_NotIn_match_get	62.0	istest	true	false	OBS r2 r3	62.0	62.0
+GxTJ.t_J_Txt_NotIn_nullEntry_delete	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Txt_NotIn_nullEntry_get	62.0	istest	true	false	OBS r1 r2	62.0	62.0
+GxTJ.t_J_Txt_NotIn_two_delete	62.0	istest	true	false	OBS r3	62.0	62.0
+GxTJ.t_J_Txt_NotIn_two_get	62.0	istest	true	false	OBS r3	62.0	62.0

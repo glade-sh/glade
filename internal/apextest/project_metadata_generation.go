@@ -56,7 +56,7 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 			paths = append(paths, depProfiles...)
 			paths = append(paths, resource.FeatureParameterMetadataFiles(loaded)...)
 			paths = append(paths, resource.StandardValueSetTranslationMetadataFiles(loaded)...)
-			paths = append(paths, resource.CaseStatusMetadataFiles(loaded)...)
+			paths = append(paths, resource.StandardValueSetMetadataFiles(loaded)...)
 			paths = append(paths, resource.SetupRecordMetadataFiles(loaded)...)
 			paths = append(paths, project.EmailServiceMetadataFiles(loaded)...)
 			read := func(path string) ([]byte, error) { return readProjectMetadataFile(loaded, path) }
@@ -65,7 +65,7 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 			}
 			// Capture readable inputs without making invalid Documents fatal
 			// to unrelated Apex runs or changing the permission fallbacks.
-			for _, files := range [][]string{documentInputs, loaded.ApplicationFiles, loaded.PermissionSetFiles, depPermissionSets, resource.LabelMetadataFiles(loaded)} {
+			for _, files := range [][]string{documentInputs, loaded.ApplicationFiles, loaded.PermissionSetFiles, depPermissionSets, resource.LabelMetadataFiles(loaded), loaded.QuickActionFiles} {
 				for _, path := range files {
 					_ = captureProjectMetadataInput(path, bodies, generation, read)
 				}
@@ -228,7 +228,7 @@ func captureVisualforceRuntimeInputs(p project.Project, generation *runtimeMetad
 
 func visualforceRuntimeInputGroups(q project.Project) [][]string {
 	return [][]string{q.VisualforcePageFiles, q.VisualforceComponentFiles,
-		q.EmailTemplateFiles, q.FlowFiles, q.LabelFiles, q.TranslationFiles,
+		q.EmailTemplateFiles, q.FlowFiles, q.QuickActionFiles, q.LabelFiles, q.TranslationFiles,
 		q.StaticResourceFiles, q.StaticResourceMetas, q.MessageChannelFiles,
 		q.TabFiles, q.ProfileFiles, q.PermissionSetFiles, q.PermissionSetGroupFiles}
 }

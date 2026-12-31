@@ -1,0 +1,8 @@
+@IsTest private class OutputReads {
+    @IsTest static void check_Aq8_auto_boom() { String e = 'done'; try { Flow.Interview.createInterview('Aq8_auto_boom', new Map<String, Object>()).start(); } catch (Exception x) { e = 'FAILED ' + x.getTypeName() + ' ' + x.getMessage(); } System.assert(false, AqLog.end(e)); }
+    @IsTest static void check_Aq8_assigned_boom() { String e = 'done'; try { Flow.Interview.createInterview('Aq8_assigned_boom', new Map<String, Object>()).start(); } catch (Exception x) { e = 'FAILED ' + x.getTypeName() + ' ' + x.getMessage(); } System.assert(false, AqLog.end(e)); }
+    @IsTest static void check_Aq8_assignedDefault_boom() { String e = 'done'; try { Flow.Interview.createInterview('Aq8_assignedDefault_boom', new Map<String, Object>()).start(); } catch (Exception x) { e = 'FAILED ' + x.getTypeName() + ' ' + x.getMessage(); } System.assert(false, AqLog.end(e)); }
+    @IsTest static void check_Aq8_auto_ok() { String e = 'done'; try { Flow.Interview.createInterview('Aq8_auto_ok', new Map<String, Object>()).start(); } catch (Exception x) { e = 'FAILED ' + x.getTypeName() + ' ' + x.getMessage(); } System.assert(false, AqLog.end(e)); }
+    @IsTest static void check_Aq8_assigned_ok() { String e = 'done'; try { Flow.Interview.createInterview('Aq8_assigned_ok', new Map<String, Object>()).start(); } catch (Exception x) { e = 'FAILED ' + x.getTypeName() + ' ' + x.getMessage(); } System.assert(false, AqLog.end(e)); }
+    @IsTest static void check_Aq8_assignedDefault_ok() { String e = 'done'; try { Flow.Interview.createInterview('Aq8_assignedDefault_ok', new Map<String, Object>()).start(); } catch (Exception x) { e = 'FAILED ' + x.getTypeName() + ' ' + x.getMessage(); } System.assert(false, AqLog.end(e)); }
+}

@@ -1,0 +1,8 @@
+What a query, a search and a page of a query locator or cursor give for a parent record that sharing hides from the reader. Three fresh one-day Developer scratch orgs of campaign Dev Hubs, deleted after the runs, 2026-12-28. APIs 50.0, 62.0, 67.0 and 68.0, every class once at each version.
+The rows of the three orgs are equal; two orgs were asked again 31 minutes after the deploy and gave the same.
+project/: the sources; __API__ is the class version, __V__ its number in the class name. The reader is a Standard User with the permission set PaUse. PaV__c, Account, Contact, Case and Opportunity are Private, PaK__c is public. The test user had PaUse before the run; a Glade project cannot assign it, so the test saves its records in system mode from 67.0. k1 has the parent "hidden" of an administrator, k2 the parent "mine" of the reader.
+org.tsv, route istest: each method ends with an assertion that carries its observations. "default" is a query without a mode in a class with sharing, "noparent" a null parent. Record Ids are ID.
+q3_totals f=: the probe read an alias of FORMAT with get(), which throws natively. Glade gives the value. Not compared.
+q6_pages "other user": the test user fetches a locator that the reader opened.
+fetch.tsv, route istest, PaFetch, two of the same orgs, equal rows, 50.0 to 68.0 as listed: a locator and a cursor that another user reads on. The probe used a committed user; here the class makes one. <id> is the Id of a user, idLengths how long those Ids are.
+rest.tsv, route rest: GET query as a Standard User who signed in, with the same objects. "both" selects Name and Secret__c of the parent, "without the name" Secret__c, "parents" reads PaV__c itself. URLs are X.

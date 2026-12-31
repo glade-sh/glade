@@ -1,0 +1,1 @@
+public class FiBoolean { @InvocableMethod(label='FiBoolean') public static void call(List<Boolean> vals) { List<Object> l; if (vals != null) { l = new List<Object>(); for (Boolean v : vals) l.add(v); } FiLog.take(l); } }

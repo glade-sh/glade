@@ -1,0 +1,4 @@
+captured: 2026-12-28, two one-day Developer scratch orgs, deleted after the run. Both orgs gave the same answers; the rows of the first are here.
+apis: 50.0 62.0 67.0 68.0, classes deployed at each. A real queueable, which enqueues itself once more, and a real stateful batch with two scopes, started by anonymous Apex: System.enqueueJob(new RtQueue(1)); and Database.executeBatch(new RtBatch(), 1);. The outcome is the Say__c of a record that the job inserted. The two queueable rows of an API have no fixed order.
+Not measured: keys with equal hashes, keys that changed after they were added, a hashCode that throws, scheduled jobs and finalizers, and jobs that Test.stopTest runs.
+Ids, user names and org addresses are replaced.

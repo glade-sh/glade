@@ -38,7 +38,7 @@ func (s *Server) handleUIAPIRecordCreate(w http.ResponseWriter, r *http.Request)
 				return
 			}
 		}
-		value, failure := recordInputStorageValue(object.Definition, s.Org.Namespace, field, raw, "create")
+		value, failure := recordInputStorageValue(object.Definition, s.Org.Namespace, field, raw, "create", userZone(s.currentUser(r, ""), s.Org))
 		if failure != nil {
 			writeJSON(w, failure.Status, []salesforceError{{ErrorCode: failure.Type, Message: failure.Message}})
 			return

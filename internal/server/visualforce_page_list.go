@@ -2,6 +2,7 @@ package server
 
 import (
 	"html/template"
+	"io"
 	"net/http"
 	"path/filepath"
 	"sort"
@@ -59,5 +60,7 @@ func (s *Server) handleVisualforcePageList(w http.ResponseWriter) {
 	setDevNoStore(w)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	_ = visualforcePageListTemplate.Execute(w, VisualforcePageRoutes(s.Source.Project))
+	var page strings.Builder
+	_ = visualforcePageListTemplate.Execute(&page, VisualforcePageRoutes(s.Source.Project))
+	_, _ = io.WriteString(w, s.withReloadNotice(page.String()))
 }

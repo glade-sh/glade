@@ -8,7 +8,8 @@ import (
 
 // NATIVE flow_caller_read/org.tsv:2-5 istest 50.0 62.0 67.0 68.0.
 // The child saves both rows together before the caller reads them.
-// Keep the separate save for a fault connector.
+// So does one with a fault connector: NATIVE flow_fault_path_writes/org.tsv
+// own_good and del_good istest 50.0 62.0 67.0 68.0, there without a subflow.
 func TestFlowTargetSaveBoundaries(t *testing.T) {
 	match := []storage.WorkflowCriteriaItem{{Field: "Name", Operation: "equals", SourceField: "Name"}}
 	assign := storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Finish", Target: "finished", LiteralValue: "done"}}
@@ -28,9 +29,6 @@ func TestFlowTargetSaveBoundaries(t *testing.T) {
 				want := 3
 				if tail == "read" {
 					steps = append(steps, lookup)
-				}
-				if tail == "fault" {
-					want = 4
 				}
 				machine := flowCreateInputVM(t, steps)
 				machine.Org.Metadata.Flows = []storage.FlowRule{child}

@@ -1,0 +1,37 @@
+id	api	route	outcome
+cursor	50.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	50.0	istest	OBS iterator ok | hasNext true | next f0 | getQuery true
+startedByOpener	50.0	istest	OBS next f0
+cursor	51.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	51.0	istest	OBS iterator ok | hasNext true | next f0 | getQuery true
+startedByOpener	51.0	istest	OBS next f0
+cursor	53.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	53.0	istest	OBS iterator ok | hasNext true | next f0 | getQuery true
+startedByOpener	53.0	istest	OBS next f0
+cursor	55.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	55.0	istest	OBS iterator ok | hasNext true | next f0 | getQuery true
+startedByOpener	55.0	istest	OBS next f0
+cursor	58.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	58.0	istest	OBS iterator System.QueryException User: <id> is not allowed to use the QueryLocator created by <id> idLengths=(15, 15) | getQuery true
+startedByOpener	58.0	istest	OBS next f0
+cursor	60.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	60.0	istest	OBS iterator System.QueryException User: <id> is not allowed to use the QueryLocator created by <id> idLengths=(15, 15) | getQuery true
+startedByOpener	60.0	istest	OBS next f0
+cursor	61.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	61.0	istest	OBS iterator System.QueryException User: <id> is not allowed to use the QueryLocator created by <id> idLengths=(15, 15) | getQuery true
+startedByOpener	61.0	istest	OBS next f0
+cursor	62.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	62.0	istest	OBS iterator System.QueryException User: <id> is not allowed to use the QueryLocator created by <id> idLengths=(15, 15) | getQuery true
+startedByOpener	62.0	istest	OBS next f0
+cursor	67.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	67.0	istest	OBS iterator System.QueryException User: <id> is not allowed to use the QueryLocator created by <id> idLengths=(15, 15) | getQuery true
+startedByOpener	67.0	istest	OBS next f0
+cursor	68.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	68.0	istest	OBS iterator System.QueryException User: <id> is not allowed to use the QueryLocator created by <id> idLengths=(15, 15) | getQuery true
+startedByOpener	68.0	istest	OBS next f0
+cursor	56.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	56.0	istest	OBS iterator ok | hasNext true | next f0 | getQuery true
+startedByOpener	56.0	istest	OBS next f0
+cursor	57.0	istest	OBS fetch System.FatalCursorException Only the user who executed the original query can access additional results. idLengths=() | count 3
+locator	57.0	istest	OBS iterator System.QueryException User: <id> is not allowed to use the QueryLocator created by <id> idLengths=(15, 15) | getQuery true
+startedByOpener	57.0	istest	OBS next f0

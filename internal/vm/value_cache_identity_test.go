@@ -65,15 +65,21 @@ func TestValuePersistedCacheMatchesParent(t *testing.T) {
 	// and MetadataRegistry.SharingSets and SharingRules (version 27, their levels
 	// and owners since version 28), and MetadataRegistry.DeclaredPackages (0.5.5),
 	// without which a restored run reads a declared package prefix as local. The type
-	// of OrgState.SummaryHolds is described too, although no hold is stored. The filters,
+	// of OrgState.SummaryHolds is described too, although no hold is stored. Since
+	// 0.5.6 WorkflowFieldUpdate.FlowUpdateNumber, without which a restored flow writes
+	// a literal 10 as 10 and not as 10.0, and WorkflowRule.BooleanFilter. The filters,
 	// the written values and the variables of flows have an UnreadReference, and variables
 	// a DefaultUnknown (0.5.5), without which a restored flow takes a value that Glade
-	// cannot read for empty. A filter has Related and Certain, and Get Records CriteriaNumbered
-	// (0.5.5): a restored flow knows a filter on a field of a parent, a value of certain
-	// origin and filters with numbered logic by them. MetadataRegistry.CaseClosedStatuses
-	// (0.5.5) holds the closed values of the project's case status.
+	// cannot read for empty. A filter has Related and Certain (0.5.5):
+	// a restored flow knows a filter on a field of a parent and a value of certain
+	// origin by them. MetadataRegistry.CaseClosedStatuses (0.5.5) holds the closed values
+	// of the project's case status. Version 32 also stores its StatusValues, the Fixed kind
+	// of a filter's value and the CriteriaLogic of Delete Records, and no CriteriaNumbered.
+	// Version 32 also stores flow formula types, variable scales, decision
+	// criteria logic and collection sort options. FlowRule.Unfilled names each
+	// element passed over, without which a restored flow takes what it fills for empty.
 	valueHash, cacheHash := fmt.Sprintf("%x", sha256.Sum256(buffer.Bytes())), fmt.Sprintf("%x", sha256.Sum256(data))
-	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "e8a4effb18780d80de942d496753c3269a30f5ce61b6bab6f8404c5382d96673" {
+	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "f4ffc36672804cd35f592f14a061e99b7daae2d82b6906b7f11d6b8ba052540c" {
 		t.Fatalf("parent byte digests: gob=%s cache=%s", valueHash, cacheHash)
 	}
 }

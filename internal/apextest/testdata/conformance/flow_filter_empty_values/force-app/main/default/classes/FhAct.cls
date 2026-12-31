@@ -1,0 +1,1 @@
+public class FhAct { public static List<FhRow__c> rows; public static String txt; public class Req { @InvocableVariable public List<FhRow__c> rows; @InvocableVariable public String txt; } @InvocableMethod(label='FhAct') public static void call(List<Req> l) { rows = l[0].rows == null ? new List<FhRow__c>() : l[0].rows; txt = l[0].txt; } }

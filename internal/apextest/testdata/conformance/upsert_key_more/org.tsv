@@ -1,0 +1,86 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+SkMoreTest.eacuteTwo_KeyI	62.0	istest	true	false	OBS sent "é","É": DUPLICATE_VALUE {Duplicate external id specified: é} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: é} (KeyI__c) | stored "abc"/old	62.0	62.0
+SkMoreTest.eacuteTwo_KeyN	62.0	istest	true	false	OBS sent "é","É": DUPLICATE_VALUE {Duplicate external id specified: é} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: é} (KeyN__c) | stored "abc"/old	62.0	62.0
+SkMoreTest.eacuteTwo_KeyS	62.0	istest	true	false	OBS sent "é","É": created / created | stored "abc"/old "É"/new "é"/new	62.0	62.0
+SkMoreTest.eacute_KeyI	62.0	istest	true	false	OBS sent "É": updated | stored "é"/new	62.0	62.0
+SkMoreTest.eacute_KeyN	62.0	istest	true	false	OBS sent "É": updated | stored "é"/new	62.0	62.0
+SkMoreTest.eacute_KeyS	62.0	istest	true	false	OBS sent "É": created | stored "É"/new "é"/old	62.0	62.0
+SkMoreTest.empty_KeyI	62.0	istest	true	false	OBS sent "": MISSING_ARGUMENT {KeyI__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.empty_KeyN	62.0	istest	true	false	OBS sent "": MISSING_ARGUMENT {KeyN__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.empty_KeyS	62.0	istest	true	false	OBS sent "": MISSING_ARGUMENT {KeyS__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.end_cr_KeyI	62.0	istest	true	false	OBS sent "abc<CR>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_cr_KeyN	62.0	istest	true	false	OBS sent "abc<CR>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_cr_KeyS	62.0	istest	true	false	OBS sent "abc<CR>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_ideographic_KeyI	62.0	istest	true	false	OBS sent "abc　": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_ideographic_KeyN	62.0	istest	true	false	OBS sent "abc　": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_ideographic_KeyS	62.0	istest	true	false	OBS sent "abc　": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_lf_KeyI	62.0	istest	true	false	OBS sent "abc<LF>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_lf_KeyN	62.0	istest	true	false	OBS sent "abc<LF>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_lf_KeyS	62.0	istest	true	false	OBS sent "abc<LF>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_nbsp_KeyI	62.0	istest	true	false	OBS sent "abc<NBSP>": created | stored "abc"/old "abc<NBSP>"/new	62.0	62.0
+SkMoreTest.end_nbsp_KeyN	62.0	istest	true	false	OBS sent "abc<NBSP>": created | stored "abc"/old "abc<NBSP>"/new	62.0	62.0
+SkMoreTest.end_nbsp_KeyS	62.0	istest	true	false	OBS sent "abc<NBSP>": created | stored "abc"/old "abc<NBSP>"/new	62.0	62.0
+SkMoreTest.end_tab_KeyI	62.0	istest	true	false	OBS sent "abc<TAB>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_tab_KeyN	62.0	istest	true	false	OBS sent "abc<TAB>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_tab_KeyS	62.0	istest	true	false	OBS sent "abc<TAB>": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_zero_KeyI	62.0	istest	true	false	OBS sent "abc​": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_zero_KeyN	62.0	istest	true	false	OBS sent "abc​": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.end_zero_KeyS	62.0	istest	true	false	OBS sent "abc​": created | stored "abc"/old "abc​"/new	62.0	62.0
+SkMoreTest.front_cr_KeyI	62.0	istest	true	false	OBS sent "<CR>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_cr_KeyN	62.0	istest	true	false	OBS sent "<CR>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_cr_KeyS	62.0	istest	true	false	OBS sent "<CR>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_ideographic_KeyI	62.0	istest	true	false	OBS sent "　abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_ideographic_KeyN	62.0	istest	true	false	OBS sent "　abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_ideographic_KeyS	62.0	istest	true	false	OBS sent "　abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_lf_KeyI	62.0	istest	true	false	OBS sent "<LF>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_lf_KeyN	62.0	istest	true	false	OBS sent "<LF>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_lf_KeyS	62.0	istest	true	false	OBS sent "<LF>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_nbsp_KeyI	62.0	istest	true	false	OBS sent "<NBSP>abc": created | stored "<NBSP>abc"/new "abc"/old	62.0	62.0
+SkMoreTest.front_nbsp_KeyN	62.0	istest	true	false	OBS sent "<NBSP>abc": created | stored "<NBSP>abc"/new "abc"/old	62.0	62.0
+SkMoreTest.front_nbsp_KeyS	62.0	istest	true	false	OBS sent "<NBSP>abc": created | stored "<NBSP>abc"/new "abc"/old	62.0	62.0
+SkMoreTest.front_tab_KeyI	62.0	istest	true	false	OBS sent "<TAB>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_tab_KeyN	62.0	istest	true	false	OBS sent "<TAB>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_tab_KeyS	62.0	istest	true	false	OBS sent "<TAB>abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_zero_KeyI	62.0	istest	true	false	OBS sent "​abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_zero_KeyN	62.0	istest	true	false	OBS sent "​abc": updated | stored "abc"/new	62.0	62.0
+SkMoreTest.front_zero_KeyS	62.0	istest	true	false	OBS sent "​abc": created | stored "abc"/old "​abc"/new	62.0	62.0
+SkMoreTest.inner_KeyI	62.0	istest	true	false	OBS sent "a  b": created | stored "a  b"/new "a b"/old	62.0	62.0
+SkMoreTest.inner_KeyN	62.0	istest	true	false	OBS sent "a  b": created | stored "a  b"/new "a b"/old	62.0	62.0
+SkMoreTest.inner_KeyS	62.0	istest	true	false	OBS sent "a  b": created | stored "a  b"/new "a b"/old	62.0	62.0
+SkMoreTest.nothing_KeyI	62.0	istest	true	false	OBS sent null: MISSING_ARGUMENT {KeyI__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.nothing_KeyN	62.0	istest	true	false	OBS sent null: MISSING_ARGUMENT {KeyN__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.nothing_KeyS	62.0	istest	true	false	OBS sent null: MISSING_ARGUMENT {KeyS__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.parent_lead_KeyI	62.0	istest	true	false	OBS parent by " abc": found	62.0	62.0
+SkMoreTest.parent_lead_KeyN	62.0	istest	true	false	OBS parent by " abc": found	62.0	62.0
+SkMoreTest.parent_lead_KeyS	62.0	istest	true	false	OBS parent by " abc": found	62.0	62.0
+SkMoreTest.parent_none_KeyI	62.0	istest	true	false	OBS parent by "xyz": INVALID_FIELD {Foreign key external ID: xyz not found for field KeyI__c in entity SeKey__c} ()	62.0	62.0
+SkMoreTest.parent_none_KeyN	62.0	istest	true	false	OBS parent by "xyz": INVALID_FIELD {Foreign key external ID: xyz not found for field KeyN__c in entity SeKey__c} ()	62.0	62.0
+SkMoreTest.parent_none_KeyS	62.0	istest	true	false	OBS parent by "xyz": INVALID_FIELD {Foreign key external ID: xyz not found for field KeyS__c in entity SeKey__c} ()	62.0	62.0
+SkMoreTest.parent_same_KeyI	62.0	istest	true	false	OBS parent by "abc": found	62.0	62.0
+SkMoreTest.parent_same_KeyN	62.0	istest	true	false	OBS parent by "abc": found	62.0	62.0
+SkMoreTest.parent_same_KeyS	62.0	istest	true	false	OBS parent by "abc": found	62.0	62.0
+SkMoreTest.parent_trail_KeyI	62.0	istest	true	false	OBS parent by "abc ": found	62.0	62.0
+SkMoreTest.parent_trail_KeyN	62.0	istest	true	false	OBS parent by "abc ": found	62.0	62.0
+SkMoreTest.parent_trail_KeyS	62.0	istest	true	false	OBS parent by "abc ": found	62.0	62.0
+SkMoreTest.parent_upper_KeyI	62.0	istest	true	false	OBS parent by "ABC": found	62.0	62.0
+SkMoreTest.parent_upper_KeyN	62.0	istest	true	false	OBS parent by "ABC": found	62.0	62.0
+SkMoreTest.parent_upper_KeyS	62.0	istest	true	false	OBS parent by "ABC": INVALID_FIELD {Foreign key external ID: ABC not found for field KeyS__c in entity SeKey__c} ()	62.0	62.0
+SkMoreTest.seenNew_KeyI	62.0	istest	true	false	OBS sent "new ": created | stored "abc"/old "new"/new | caller has "new " | before insert new null; after insert new null	62.0	62.0
+SkMoreTest.seenNew_KeyN	62.0	istest	true	false	OBS sent "new ": created | stored "abc"/old "new"/new | caller has "new " | before insert new "new"; after insert new "new"	62.0	62.0
+SkMoreTest.seenNew_KeyS	62.0	istest	true	false	OBS sent "new ": created | stored "abc"/old "new"/new | caller has "new " | before insert new null; after insert new null	62.0	62.0
+SkMoreTest.seenTrail_KeyI	62.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new | caller has "abc " | before update new null old null; after update new null old null	62.0	62.0
+SkMoreTest.seenTrail_KeyN	62.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new | caller has "abc " | before update new "abc" old "abc"; after update new "abc" old "abc"	62.0	62.0
+SkMoreTest.seenTrail_KeyS	62.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new | caller has "abc " | before update new null old null; after update new null old null	62.0	62.0
+SkMoreTest.seenUpper_KeyI	62.0	istest	true	false	OBS sent "ABC": updated | stored "abc"/new | caller has "ABC" | before update new null old null; after update new null old null	62.0	62.0
+SkMoreTest.seenUpper_KeyN	62.0	istest	true	false	OBS sent "ABC": updated | stored "abc"/new | caller has "ABC" | before update new "abc" old "abc"; after update new "abc" old "abc"	62.0	62.0
+SkMoreTest.seenUpper_KeyS	62.0	istest	true	false	OBS sent "ABC": created | stored "ABC"/new "abc"/old | caller has "ABC" | before insert new null; after insert new null	62.0	62.0
+SkMoreTest.sharps_KeyI	62.0	istest	true	false	OBS sent "STRASSE": updated | stored "straße"/new	62.0	62.0
+SkMoreTest.sharps_KeyN	62.0	istest	true	false	OBS sent "STRASSE": updated | stored "straße"/new	62.0	62.0
+SkMoreTest.sharps_KeyS	62.0	istest	true	false	OBS sent "STRASSE": created | stored "STRASSE"/new "straße"/old	62.0	62.0
+SkMoreTest.spaces_KeyI	62.0	istest	true	false	OBS sent "  ": MISSING_ARGUMENT {KeyI__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.spaces_KeyN	62.0	istest	true	false	OBS sent "  ": MISSING_ARGUMENT {KeyN__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.spaces_KeyS	62.0	istest	true	false	OBS sent "  ": MISSING_ARGUMENT {KeyS__c not specified} () | stored "abc"/old	62.0	62.0
+SkMoreTest.type_num	62.0	istest	true	false	OBS sent (1, 1.0): created / created | stored "1.00"/sent "1.00"/sent	62.0	62.0
+SkMoreTest.type_numDiff	62.0	istest	true	false	OBS sent (1, 2): created / created | stored "1.00"/sent "2.00"/sent	62.0	62.0
+SkMoreTest.type_numScale	62.0	istest	true	false	OBS sent (1.00): updated | stored "1.00"/sent	62.0	62.0
+SkMoreTest.type_numThree	62.0	istest	true	false	OBS sent (1.001, 1.002): created / created | stored "1.001"/sent "1.002"/sent	62.0	62.0

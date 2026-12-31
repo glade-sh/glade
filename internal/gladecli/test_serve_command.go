@@ -11,6 +11,9 @@ import (
 	"github.com/glade-sh/glade/internal/testreport"
 )
 
+// testServerSupport says why this system has no persistent test server, or nil.
+var testServerSupport = testdaemon.PersistentServerSupport
+
 func runTestServe(ctx context.Context, args []string, logW io.Writer) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -49,6 +52,9 @@ func runTestServe(ctx context.Context, args []string, logW io.Writer) error {
 	}
 	if logW == nil {
 		logW = io.Discard
+	}
+	if err := testServerSupport(); err != nil {
+		return err
 	}
 	server, err := testdaemon.NewServer(testdaemon.ServerConfig{
 		Root:   root,
@@ -159,6 +165,12 @@ func tryTestServerRequest(
 	requireConnect bool,
 	run testdaemon.RunRequestV1,
 ) (testdaemon.ResponseV1, bool, error) {
+	if err := testServerSupport(); err != nil {
+		if requireConnect {
+			return testdaemon.ResponseV1{}, false, err
+		}
+		return testdaemon.ResponseV1{}, false, nil
+	}
 	socket := testdaemon.ServeSocketPath(root)
 	err := testdaemon.ValidateDiscoverySocket(socket)
 	var ping testdaemon.ResponseV1

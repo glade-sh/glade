@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/xml"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -278,6 +279,9 @@ func loadProject(p project.Project, readMetadata func(string) ([]byte, error)) (
 		return storage.MetadataRegistry{}, err
 	}
 	registry.CaseClosedStatuses = closed
+	if registry.StatusValues, err = loadStatusValues(p.StandardValueSetFiles, readMetadata); err != nil {
+		return storage.MetadataRegistry{}, err
+	}
 	resources, err := loadStaticResources(p, p.StaticResourceFiles, p.StaticResourceMetas, p.Namespace)
 	if err != nil {
 		return storage.MetadataRegistry{}, err
@@ -566,18 +570,13 @@ func StandardValueSetTranslationMetadataFiles(p project.Project) []string {
 	return files
 }
 
-// CaseStatusMetadataFiles includes loaded dependencies so runtime metadata
-// snapshots capture every file that names a closed case status.
-func CaseStatusMetadataFiles(p project.Project) []string {
-	var files []string
-	for _, path := range p.StandardValueSetFiles {
-		if isCaseStatusValueSet(path) {
-			files = append(files, path)
-		}
-	}
+// StandardValueSetMetadataFiles includes loaded dependencies so runtime metadata
+// snapshots capture every standard value set, not only those read today.
+func StandardValueSetMetadataFiles(p project.Project) []string {
+	files := append([]string(nil), p.StandardValueSetFiles...)
 	for _, dep := range p.ManagedPackageDependencies {
 		if dep.Status == "loaded" && dep.Project != nil {
-			files = append(files, CaseStatusMetadataFiles(*dep.Project)...)
+			files = append(files, StandardValueSetMetadataFiles(*dep.Project)...)
 		}
 	}
 	return files
@@ -651,26 +650,62 @@ func loadCaseClosedStatuses(paths []string, readMetadata func(string) ([]byte, e
 		if !isCaseStatusValueSet(path) {
 			continue
 		}
-		data, err := readMetadata(path)
+		values, err := readStatusValues(path, "CaseStatus", readMetadata)
 		if err != nil {
 			return nil, err
 		}
-		var raw struct {
-			Values []struct {
-				FullName string `xml:"fullName"`
-				Closed   bool   `xml:"closed"`
-			} `xml:"standardValue"`
-		}
-		if xml.Unmarshal(data, &raw) != nil {
-			continue
-		}
-		for _, value := range raw.Values {
+		for _, value := range values {
 			if value.Closed {
-				closed = append(closed, value.FullName)
+				closed = append(closed, value.Value)
 			}
 		}
 	}
 	return closed, nil
+}
+
+// loadStatusValues reads the standard value sets TaskStatus and OpportunityStage.
+func loadStatusValues(paths []string, readMetadata func(string) ([]byte, error)) ([]storage.StatusValue, error) {
+	var out []storage.StatusValue
+	for _, path := range paths {
+		name, _, _ := strings.Cut(filepath.Base(path), ".")
+		for _, set := range []string{"TaskStatus", "OpportunityStage"} {
+			if !strings.EqualFold(name, set) {
+				continue
+			}
+			values, err := readStatusValues(path, set, readMetadata)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, values...)
+		}
+	}
+	return out, nil
+}
+
+func readStatusValues(path, set string, readMetadata func(string) ([]byte, error)) ([]storage.StatusValue, error) {
+	data, err := readMetadata(path)
+	if err != nil {
+		return nil, err
+	}
+	var raw struct {
+		Values []struct {
+			FullName string `xml:"fullName"`
+			Closed   bool   `xml:"closed"`
+			Won      bool   `xml:"won"`
+		} `xml:"standardValue"`
+	}
+	if xml.Unmarshal(data, &raw) != nil {
+		return nil, nil
+	}
+	out := make([]storage.StatusValue, 0, len(raw.Values))
+	for _, value := range raw.Values {
+		name, err := url.PathUnescape(value.FullName)
+		if err != nil {
+			name = value.FullName
+		}
+		out = append(out, storage.StatusValue{Set: set, Value: name, Closed: value.Closed, Won: value.Won})
+	}
+	return out, nil
 }
 
 func mergeRegistry(dst *storage.MetadataRegistry, src storage.MetadataRegistry) {
@@ -680,6 +715,7 @@ func mergeRegistry(dst *storage.MetadataRegistry, src storage.MetadataRegistry) 
 	dst.Labels = append(dst.Labels, src.Labels...)
 	dst.ValueSetTranslations = append(dst.ValueSetTranslations, src.ValueSetTranslations...)
 	dst.CaseClosedStatuses = append(dst.CaseClosedStatuses, src.CaseClosedStatuses...)
+	dst.StatusValues = append(dst.StatusValues, src.StatusValues...)
 	dst.ManagedLabelNamespaces = append(dst.ManagedLabelNamespaces, src.ManagedLabelNamespaces...)
 	dst.DataCategoryGroups = append(dst.DataCategoryGroups, src.DataCategoryGroups...)
 	dst.StaticResources = append(dst.StaticResources, src.StaticResources...)

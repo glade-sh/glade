@@ -52,11 +52,11 @@ func testExecDelayedBatch(t *testing.T, submit string, fail bool) {
 	requireSavedSchedule(t, root, db)
 	if fail {
 		run(`System.assertEquals(0, [SELECT COUNT() FROM CronTrigger WHERE State = 'WAITING']);
-            System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApex' AND Status = 'Failed']);
+            System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApex' AND Status = 'Completed' AND NumberOfErrors = 1]);
             System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name = 'Delayed batch callback']);`)
 		run(submit)
 		requireSavedSchedule(t, root, db)
-		run("System.assertEquals(2, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApex' AND Status = 'Failed']);")
+		run("System.assertEquals(2, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApex' AND Status = 'Completed' AND NumberOfErrors = 1]);")
 		return
 	}
 	run(`

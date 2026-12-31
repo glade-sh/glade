@@ -81,6 +81,9 @@ func TestConditionalBaseComponentClassesMatchNative(t *testing.T) {
 		case r.URL.Path == "/i18n/timeZone.js":
 			w.Header().Set("Content-Type", "text/javascript")
 			fmt.Fprint(w, `export default "UTC";`)
+		case r.URL.Path == "/lightning/runtime/lightning/zonedTime.js":
+			w.Header().Set("Content-Type", "text/javascript")
+			fmt.Fprint(w, readRuntimeLightningFile(t, "zonedTime.mjs"))
 		case r.URL.Path == "/entry.js":
 			w.Header().Set("Content-Type", "text/javascript")
 			http.ServeFile(w, r, "testdata/conditional_classes/entry.mjs")

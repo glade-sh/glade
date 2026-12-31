@@ -1,0 +1,1 @@
+trigger WvRowTrigger on WvRow__c (before insert, after insert, before update, after update) { if (Trigger.new[0].Kind__c != null) WvLog.l.add((Trigger.isBefore ? 'b' : 'a') + (Trigger.isInsert ? 'i' : 'u')); }

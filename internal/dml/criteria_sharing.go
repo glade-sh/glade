@@ -73,7 +73,7 @@ func (e *Engine) reconcileCaseCriteriaShares(cases storage.ObjectState, rules []
 		}
 		for _, rule := range rules {
 			group, ok := targets[rule.TargetGroup]
-			if ok && criteriaRuleMatches(rule, record) {
+			if ok && criteriaRuleMatches(e.Org, rule, record, cases.Definition) {
 				key := newCriteriaShareKey(id, group)
 				wanted[key] = true
 				grants[key] = grant{parent: id, group: group}
@@ -154,11 +154,12 @@ func (e *Engine) reconcileCaseCriteriaShares(cases storage.ObjectState, rules []
 	return nil
 }
 
-// criteriaRuleMatches evaluates only the captured single Subject equality shape.
-func criteriaRuleMatches(rule storage.CriteriaSharingRule, record storage.Record) bool {
-	if len(rule.Criteria) != 1 || rule.Criteria[0].Field != "Subject" || rule.Criteria[0].Operation != "equals" {
+// criteriaRuleMatches evaluates only the captured shape, one criterion on Subject.
+func criteriaRuleMatches(org *storage.OrgState, rule storage.CriteriaSharingRule, record storage.Record, definition storage.ObjectDefinition) bool {
+	if len(rule.Criteria) != 1 || rule.Criteria[0].Field != "Subject" || !rule.Criteria[0].Captured() {
 		return false
 	}
-	value, _ := record.GetField("Subject")
-	return value.String == rule.Criteria[0].Value
+	item := rule.Criteria[0]
+	matched, _ := ruleSubject{kind: sharingRule, org: org, record: record, definition: definition}.match([]storage.WorkflowCriteriaItem{{Field: item.Field, Operation: item.Operation, Value: item.Value}}, "")
+	return matched
 }

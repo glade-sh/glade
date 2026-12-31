@@ -1,0 +1,21 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+Ni5T.t0	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t1	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t2	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t3	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t4	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t5	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t6	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t7	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t8	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t9	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t10	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t11	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t12	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t13	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t14	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t15	62.0	istest	true	false	OBS closed: Closed IsClosed=true ClosedDate=set | reopened: New IsClosed=false ClosedDate=null | closed again: Closed IsClosed=true ClosedDate=new value	62.0	62.0
+Ni5T.t16	62.0	istest	true	false	OBS New IsClosed=false ClosedDate=null	62.0	62.0
+Ni5T.t17	62.0	istest	true	false	OBS New IsClosed=false ClosedDate=null	62.0	62.0
+Ni5T.t18	62.0	istest	true	false	OBS New IsClosed=false ClosedDate=null	62.0	62.0
+Ni5T.t19	62.0	istest	true	false	OBS New IsClosed=false ClosedDate=null	62.0	62.0

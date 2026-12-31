@@ -23,6 +23,7 @@ import (
 	"github.com/glade-sh/glade/internal/apexlog"
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/automation"
 	"github.com/glade-sh/glade/internal/cliui"
 	"github.com/glade-sh/glade/internal/codeintel"
 	"github.com/glade-sh/glade/internal/config"
@@ -3062,7 +3063,9 @@ type execProjectLoad struct {
 	artifacts *typesys.BuildArtifacts
 	org       storage.OrgState
 	orgErr    error
-	err       error
+	// automation is set with org.
+	automation *automation.Index
+	err        error
 }
 
 func loadExecProject(root string, loadOrg bool) execProjectLoad {
@@ -3073,7 +3076,8 @@ func loadExecProject(root string, loadOrg bool) execProjectLoad {
 	index, artifacts := buildProjectIndexWithArtifacts(p)
 	load := execProjectLoad{project: p, index: index, artifacts: &artifacts}
 	if loadOrg {
-		load.org, load.orgErr = orgStateFromIndexWithSpread(root, p, index, true)
+		load.automation = new(automation.Index)
+		load.org, load.orgErr = orgStateFromIndexWithSpread(root, p, index, true, load.automation)
 	}
 	return load
 }
@@ -3123,7 +3127,7 @@ func anonymousBodyDiagnosticError(d diagnostic.Diagnostic, source string) error 
 		at := d.Range.Start
 		return fmt.Errorf("%s: line %d, column %d: %s", d.Code, at.Line, at.Column, d.NativeMessage)
 	}
-	if d.NativeLine != nil && d.NativeMessage != "" {
+	if d.NativeMessage != "" && (d.NativeLine != nil || sema.CoalesceTypeRefusal(d.NativeMessage)) {
 		return fmt.Errorf("%s: %s", d.Code, anonymousDiagnosticMessage(d))
 	}
 	if d.NativePosition != nil {
@@ -3197,6 +3201,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		String("db", "").
 		Bool("dry-run", "").
 		String("trace", "t").
+		String("trace-limit", "").
 		String("debug-log", "").
 		String("log-out", "").
 		String("limit-mode", "").
@@ -3247,6 +3252,12 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		runtimeProjectRoot = "."
 	}
 	tracePath = parsed.String("trace")
+	traceLimit := 0
+	if value := strings.TrimSpace(parsed.String("trace-limit")); value != "" {
+		if traceLimit, err = strconv.Atoi(value); err != nil || traceLimit <= 0 {
+			return flagparse.UsageError("--trace-limit must be a positive number of events")
+		}
+	}
 	debugLogArg := strings.TrimSpace(parsed.String("debug-log"))
 	logOutPath := strings.TrimSpace(parsed.String("log-out"))
 	switch debugLogArg {
@@ -3319,6 +3330,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	machine.SetSOAPExecuteAnonymous(true)
 	machine.EnableDeferredFutures()
 	machine.SetTraceEnabled(tracePath != "" || debug || jsonOut || debugLogMode != "" || debugLogPath != "")
+	machine.SetTraceEventLimit(traceLimit)
 	defer vm.HeapBoundDump()
 	if limitMode != "" {
 		machine.SetLimitMode(limitMode)
@@ -3334,6 +3346,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	var requestedAPIVersion string
 	var projectArtifacts *typesys.BuildArtifacts
 	hasProjectRuntime := false
+	var execAutomation *automation.Index
 	if runtimeProjectRoot != "" {
 		load := <-projectLoad
 		// Preserve the serial loader's error precedence even if cancellation
@@ -3355,16 +3368,18 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		}
 		if dbPath == "" {
 			org := load.org
+			execAutomation = load.automation
 			machine.SetOrg(&org)
 			machine.SetCurrentNamespace(org.Namespace)
 		}
 	}
+	warn := newDBWarner(stderr)
 	openDatabase := func() error {
 		load := (*storage.SQLiteStore).LoadWithProjectBinding
 		if !dryRun {
 			load = (*storage.SQLiteStore).LoadForSaveWithProjectBinding
 		}
-		loadedStore, org, err := openDBStoreWithLoad(w, dbPath, projectRoot, load, &openedProject)
+		loadedStore, org, err := openDBStoreWithLoad(w, dbPath, projectRoot, load, &openedProject, dbOpenOptions{reading: dryRun, warn: warn})
 		if err != nil {
 			return err
 		}
@@ -3381,7 +3396,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		}
 		machine.SetOrg(&org)
 		if len(execProject.PermissionSetFiles) > 0 {
-			unprojectedRecordTypes = apextest.ApplyExecPermissionSetRecordTypes(&org, &openedProject.org, execProject, machine.CurrentUserActivePermissionSetIDs())
+			unprojectedRecordTypes = apextest.ApplyExecPermissionSetRecordTypes(&org, &openedProject.org, execProject, machine.CurrentUserPermissionSetIDs())
 			if len(unprojectedRecordTypes) > 0 {
 				machine.SetOrg(&org)
 			}
@@ -3416,6 +3431,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			projectIndex = sema.WithAnonymousOrgSchema(projectIndex, machine.Org, false)
 		}
 	}
+	writeFlowsNotRunNotice(stderr, execProject, execAutomation, dbPath != "")
 	preparedAnonymous, err := apextest.PrepareAnonymousSource(anonymousSource, projectIndex, projectIndex.Project.SourceAPIVersion)
 	if err != nil {
 		var declaration *apextest.AnonymousDeclarationAnalysisError
@@ -3542,6 +3558,10 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		}
 		return err
 	}
+	var result vm.Result
+	// writeLateJobLogs writes the logs of jobs that ran after the caller's log
+	// was written, none before that.
+	writeLateJobLogs := func() error { return nil }
 	rejectPublisher := func(cause error) error {
 		if !machine.RestoreSubscriberJobs() {
 			return cause
@@ -3552,9 +3572,12 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			base = committedOrg
 		}
 		machine.Org.Replace(base.CloneRuntimeFrozenDefinition())
-		return errors.Join(cause, machine.DrainAndPersistAsync(saveCallback))
+		drainErr := machine.DrainAndPersistAsyncResult(&result, saveCallback)
+		return errors.Join(cause, drainErr, writeLateJobLogs())
 	}
-	result, execErr := machine.Execute(program)
+	var execErr error
+	result, execErr = machine.Execute(program)
+	callerErr := execErr
 	drainAsync := execErr == nil && !dryRun && machine.HasPendingCommittedAsyncWork()
 	if drainAsync {
 		if err := saveCallback(); err != nil {
@@ -3571,6 +3594,14 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		}
 	}
 	execErr = apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.Body, execErr)
+	callerErr = apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.Body, callerErr)
+	// Deferred futures run after the caller and persist with it in one SQLite
+	// transaction, so a failed write cannot strand a queued future. They run
+	// before the debug log is written, which holds their lines too.
+	var deferredErr error
+	if execErr == nil && !dryRun {
+		_, deferredErr = machine.DrainDeferredFutures(&result)
+	}
 	logPathForSummary := debugLogPath
 	if debugLogMode == "raw" && logPathForSummary == "" {
 		logPathForSummary = "-"
@@ -3578,14 +3609,26 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	if !jsonOut && !debug && debugLogMode != "raw" && logPathForSummary == "" {
 		logPathForSummary = defaultExecLogPath(projectRoot)
 	}
+	var jobLogPaths []string
+	jobLogs := 0
+	logWriter := w
+	if jsonOut {
+		logWriter = stderr
+	}
 	if logPathForSummary != "" {
-		log := apexlog.Format(&result, execErr, apexlog.Options{})
-		logWriter := w
-		if jsonOut {
-			logWriter = stderr
+		// A job's failure is in the job's log, not in the caller's.
+		logErr := execErr
+		if _, jobs := result.SplitJobLogs(); slices.ContainsFunc(jobs, func(job vm.JobLog) bool { return job.Err != nil }) {
+			logErr = callerErr
 		}
-		if err := writeDebugLog(logPathForSummary, log, logWriter); err != nil {
+		if jobLogPaths, jobLogs, err = writeExecDebugLogs(logPathForSummary, result, logErr, logWriter, tracePath); err != nil {
 			return rejectPublisher(err)
+		}
+		writeLateJobLogs = func() error {
+			_, jobs := result.SplitJobLogs()
+			paths, err := writeExecJobLogs(logPathForSummary, jobs, jobLogs, logWriter, tracePath)
+			jobLogPaths, jobLogs = append(jobLogPaths, paths...), len(jobs)
+			return err
 		}
 	}
 	if execErr != nil {
@@ -3597,8 +3640,8 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		return rejectPublisher(execErr)
 	}
 	if !dryRun {
-		if _, err := machine.DrainDeferredFutures(&result); err != nil {
-			return rejectPublisher(err)
+		if deferredErr != nil {
+			return rejectPublisher(deferredErr)
 		}
 		// The future and the caller share a save. A subscriber's jobs have
 		// their own checkpoint, even if the future's save fails.
@@ -3607,10 +3650,13 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 				if committedOrg == nil {
 					machine.Org.Replace(initial.CloneRuntimeFrozenDefinition())
 				}
-				return errors.Join(err, machine.DrainAndPersistAsync(saveCallback))
+				drainErr := machine.DrainAndPersistAsyncResult(&result, saveCallback)
+				return errors.Join(err, drainErr, writeLateJobLogs())
 			}
-			if err := machine.DrainAndPersistAsyncResult(&result, saveCallback); err != nil {
-				return rejectPublisher(err)
+			drainErr := machine.DrainAndPersistAsyncResult(&result, saveCallback)
+			drainErr = errors.Join(drainErr, writeLateJobLogs())
+			if drainErr != nil {
+				return rejectPublisher(drainErr)
 			}
 		} else if err := commitOrg(machine.Org, false); err != nil {
 			return err
@@ -3629,6 +3675,9 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	}
 
 	summary := execSummary(result, logPathForSummary)
+	if len(jobLogPaths) > 0 {
+		summary["jobLogs"] = jobLogPaths
+	}
 	suggestions := []string{"glade debug profile --log " + defaultLogSuggestion(logPathForSummary), "glade db inspect"}
 	if !dryRun && store != nil && machine.Org.LocalJobCount() > 0 {
 		n := machine.Org.LocalJobCount()
@@ -3656,7 +3705,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			Status:      "passed",
 			ExitCode:    0,
 			Summary:     summary,
-			Artifacts:   execArtifacts(logPathForSummary, tracePath),
+			Artifacts:   execArtifacts(logPathForSummary, tracePath, jobLogPaths...),
 			Suggestions: suggestions,
 			Data:        result,
 		})
@@ -3665,7 +3714,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	if debugLogMode == "raw" && logPathForSummary == "-" {
 		return nil
 	}
-	return writeExecSummary(w, result, logPathForSummary)
+	return writeExecSummary(w, result, logPathForSummary, jobLogPaths...)
 }
 
 func defaultExecLogPath(root string) string {
@@ -3703,10 +3752,91 @@ func execSummary(result vm.Result, logPath string) map[string]any {
 	}
 }
 
-func execArtifacts(logPath, tracePath string) []any {
+// writeExecDebugLogs writes the log of the anonymous transaction to path and,
+// as Salesforce keeps one for each job, the log of job N beside it in a file
+// with .job-N before the extension. A stream takes them all in turn.
+func writeExecDebugLogs(path string, result vm.Result, execErr error, stdout io.Writer, tracePath string) ([]string, int, error) {
+	caller, jobs := result.SplitJobLogs()
+	if err := writeDebugLog(path, apexlog.Format(&caller, execErr, apexlog.Options{}), stdout); err != nil {
+		return nil, 0, err
+	}
+	paths, err := writeExecJobLogs(path, jobs, 0, stdout, tracePath)
+	return paths, len(jobs), err
+}
+
+// writeExecJobLogs writes the logs of the jobs after the first written ones.
+// It overwrites no file: a name that is taken, by a file or by the trace that
+// is still to be written, gets a further number.
+func writeExecJobLogs(path string, jobs []vm.JobLog, written int, stdout io.Writer, tracePath string) ([]string, error) {
+	stream := path == "-"
+	if info, err := os.Stat(path); !stream && err == nil {
+		stream = !info.Mode().IsRegular()
+	}
+	var paths []string
+	for i, job := range jobs {
+		if i < written {
+			continue
+		}
+		options := apexlog.JobOptions(job)
+		if job.UserID != "" {
+			options.UserID = storage.IDIdentityKey(storage.ID(job.UserID)).String()
+		}
+		log := apexlog.Format(&job.Result, job.Err, options)
+		if stream {
+			if err := writeDebugLog(path, log, stdout); err != nil {
+				return paths, err
+			}
+			continue
+		}
+		jobPath, err := createJobLog(path, i+1, log, tracePath)
+		if err != nil {
+			return paths, err
+		}
+		paths = append(paths, jobPath)
+	}
+	return paths, nil
+}
+
+// createJobLog creates the file of job number beside the caller's log.
+func createJobLog(path string, number int, log, tracePath string) (string, error) {
+	extension := filepath.Ext(path)
+	stem := fmt.Sprintf("%s.job-%d", strings.TrimSuffix(path, extension), number)
+	for again := 1; ; again++ {
+		name := stem + extension
+		if again > 1 {
+			name = fmt.Sprintf("%s-%d%s", stem, again, extension)
+		}
+		file, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if errors.Is(err, os.ErrExist) && again < 10000 {
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		// The trace is written later. Its path can lead to the file just
+		// made, through a link or a name that differs by case only.
+		if tracePath != "" {
+			made, madeErr := file.Stat()
+			planned, plannedErr := os.Stat(tracePath)
+			if madeErr == nil && plannedErr == nil && os.SameFile(made, planned) {
+				if err := errors.Join(file.Close(), os.Remove(name)); err != nil {
+					return "", err
+				}
+				continue
+			}
+		}
+		_, err = io.WriteString(file, log)
+		return name, errors.Join(err, file.Close())
+	}
+}
+
+func execArtifacts(logPath, tracePath string, jobLogPaths ...string) []any {
 	artifacts := []any{}
 	if strings.TrimSpace(logPath) != "" && logPath != "-" {
 		artifacts = append(artifacts, map[string]string{"kind": "debugLog", "path": logPath})
+	}
+	for _, path := range jobLogPaths {
+		artifacts = append(artifacts, map[string]string{"kind": "debugLog", "path": path})
 	}
 	if strings.TrimSpace(tracePath) != "" {
 		artifacts = append(artifacts, map[string]string{"kind": "trace", "path": tracePath})
@@ -3714,7 +3844,7 @@ func execArtifacts(logPath, tracePath string) []any {
 	return artifacts
 }
 
-func writeExecSummary(w io.Writer, result vm.Result, logPath string) error {
+func writeExecSummary(w io.Writer, result vm.Result, logPath string, jobLogPaths ...string) error {
 	fmt.Fprintln(w, "Glade exec")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "✓ Anonymous Apex executed")
@@ -3739,6 +3869,9 @@ func writeExecSummary(w io.Writer, result vm.Result, logPath string) error {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "Log:")
 		fmt.Fprintln(w, "  "+filepath.ToSlash(logPath))
+		for _, path := range jobLogPaths {
+			fmt.Fprintln(w, "  "+filepath.ToSlash(path))
+		}
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "Next:")
 		fmt.Fprintf(w, "  glade debug profile --log %s\n", filepath.ToSlash(logPath))

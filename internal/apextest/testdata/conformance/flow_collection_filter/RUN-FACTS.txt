@@ -1,0 +1,5 @@
+capture: flow-record-filters part 3, 2026-12-28, two one-day Developer scratch orgs, two equal
+passes in each, classes at 62.0, flows at 62.0 and 50.0 (suffix), equal answers.
+org.tsv: the first pass of the first org.
+A flow after the save gets all targets, filters the collection and deletes the result. Targets, Txt
+and Num: abc 5, ABC 6, abd 9, xbz 4, q 10, blank. "left" are the targets that stay.

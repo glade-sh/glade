@@ -1,0 +1,15 @@
+capture: save ends, 2026-12-28, two one-day Developer scratch orgs of campaign Dev Hubs, two equal
+runs in each org, the same rows in both orgs.
+apis: 50.0 62.0 (classes and trigger deployed at each, column class_api; trigger_api is the same
+deploy). Flows at 50.0 and 62.0, as their names say.
+org.tsv: the first run of the first org, class SeOneTest, outcomes as captured. The probe itself
+writes <long> for the text of 300 characters.
+fb = a flow before the save, fa = a flow after the save that updates its own record,
+wf = a workflow field update, apex = the Apex statement itself. The three records of a save are
+good, bad, good; only the middle one meets the rule or the flow.
+fx = a formula of 300 characters for Text(255), long = a field with 300 characters, old = an
+inactive value of a restricted picklist, nope = a value that the picklist does not have,
+num = 123456 for Number(4,0), good = a value that fits.
+The workflow rules were deployed one after the other; here they are in one file. A workflow that
+writes the unknown value cannot be deployed: Invalid literal value for picklist:Nope. Its
+rows show a save without that rule.

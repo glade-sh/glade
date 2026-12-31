@@ -1,0 +1,8 @@
+capture: mutedaccess
+started: 2026-12-29T09:51:55Z
+finished: 2026-12-29T09:53:14Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: metadata 67.0; test classes 49.0, 50.0, 67.0 (class_api read back). MsMember gives class MsCls, page MsPage, app MsApp, tab MsTab. Groups: MsOpen = MsMember alone, MsShut = MsMember + the muting set MsMute. deploy rows: the muting set with one kind of access at a time.
+rows_<group>: SetupEntityAccess and PermissionSetTabSetting of the group's own permission set, of the member and of the muting set. user_<group>: a standard user (made in the test) with the group: AppMenuItem, UserAppMenuItem, Schema.describeTabs, ApexClass and ApexPage by query, and the access rows that reach the user through the assignment. nobody = a user without a group.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

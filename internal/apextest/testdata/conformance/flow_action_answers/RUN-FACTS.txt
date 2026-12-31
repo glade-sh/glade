@@ -1,0 +1,3 @@
+Two Developer scratch orgs on 2026-12-29. Each observation ran once in each org.
+Apex 62.0, metadata deployed at 67.0, Flow versions as in project. Both orgs deleted.
+The test methods intentionally fail to report observations. The table keeps one copy of agreed results.

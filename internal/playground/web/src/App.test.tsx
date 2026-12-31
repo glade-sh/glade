@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest"
 
 import App, {
   closeSourceTab,
+  databaseIsShown,
   formatTimeout,
   limitUsagePreview,
   resolveInitialExample,
@@ -198,4 +199,12 @@ test("keeps an invalid shared-example warning while loading the fallback", () =>
     problem: "Example “missing-example” was not found. Showing the first available example instead.",
     clearProblemOnLoad: false,
   })
+})
+
+test("the database counts as seen only in its open tab", () => {
+  const open = { surface: "apex", advanced: true, resultTab: "database" }
+  expect(databaseIsShown(open)).toBe(true)
+  expect(databaseIsShown({ ...open, resultTab: "problems" })).toBe(false)
+  expect(databaseIsShown({ ...open, advanced: false })).toBe(false)
+  expect(databaseIsShown({ ...open, surface: "lwc" })).toBe(false)
 })

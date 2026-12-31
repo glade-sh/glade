@@ -12,7 +12,7 @@ import (
 
 // apextest api68_native flow FLOW-DEPLOY-67-USERMODE rejects UserMode at
 // Flow API 67.0; FLOW-DEPLOY-68 deploys it at 68.0. A default-mode Flow at 67.0
-// deploys (FLOW-DEPLOY-67). A Flow without apiVersion was not captured.
+// deploys (FLOW-DEPLOY-67). See flow_user_mode/org.tsv for the omitted version.
 func TestFlowRunModeRejections(t *testing.T) {
 	root := t.TempDir()
 	flows := map[string]string{
@@ -31,12 +31,20 @@ func TestFlowRunModeRejections(t *testing.T) {
 		p.FlowFiles = append(p.FlowFiles, path)
 	}
 	rejections := FlowVersionRejectionsFromShapes(p, FlowVersionShapes(p, nil))
-	if len(rejections) != 1 || filepath.Base(rejections[0].File) != "User67.flow-meta.xml" {
+	if len(rejections) != 2 {
 		t.Fatalf("rejections = %+v", rejections)
 	}
-	want := `We can't save the "User67" flow. The Explicit User Mode run mode requires API version 68 or later. Select API version 68 or later, or choose a different run mode.`
-	if rejections[0].Message != want {
-		t.Fatalf("message = %q", rejections[0].Message)
+	for _, name := range []string{"User67", "NoVersion"} {
+		want := `We can't save the "` + name + `" flow. The Explicit User Mode run mode requires API version 68 or later. Select API version 68 or later, or choose a different run mode.`
+		found := false
+		for _, r := range rejections {
+			if filepath.Base(r.File) == name+".flow-meta.xml" && r.Message == want {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("missing %q in %+v", want, rejections)
+		}
 	}
 	if shapes := FlowVersionShapes(p, nil); len(shapes) != 4 {
 		t.Fatalf("shapes = %v", shapes)
@@ -199,5 +207,43 @@ func TestFlowActionPropertyKeysOnManifestNotFlowAPIVersion(t *testing.T) {
 	got := FlowVersionRejectionsFromShapes(p, shapes)
 	if len(got) != 1 || got[0].Message != "Property 'offset' not valid in version 60.0" {
 		t.Fatalf("manifest 60.0 with Flow 63.0: %+v", got)
+	}
+}
+
+// NATIVE flow_user_mode/org.tsv. The deploy API is separate from the
+// optional runtime version in the Flow.
+func TestFlowRunInModeDeployment(t *testing.T) {
+	raw, err := os.ReadFile("testdata/flow_user_mode/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(lines) != 8 {
+		t.Fatalf("got %d observations", len(lines)-1)
+	}
+	for _, line := range lines[1:] {
+		row := strings.Split(line, "\t")
+		name := strings.TrimPrefix(row[0], "2.")
+		t.Run(name, func(t *testing.T) {
+			parts := strings.Split(name, "_")
+			version := ""
+			if parts[1] != "none" {
+				version = "<apiVersion>" + strings.TrimPrefix(parts[1], "v") + ".0</apiVersion>"
+			}
+			body := "<Flow>" + version + "<runInMode>" + parts[2] + "</runInMode></Flow>"
+			p := Project{RequestedSourceAPIVersion: row[1], FlowFiles: []string{name + ".flow-meta.xml"}}
+			shapes := FlowVersionShapes(p, func(string) ([]byte, error) { return []byte(body), nil })
+			rejections := FlowVersionRejectionsFromShapes(p, shapes)
+			got := "deployed"
+			if len(rejections) > 0 {
+				if len(rejections) != 1 || rejections[0].Code != "GLADEFLOWMODE001" {
+					t.Fatalf("rejections = %+v", rejections)
+				}
+				got = "refused at deployment: " + rejections[0].Message
+			}
+			if got != row[5] {
+				t.Fatalf("got %q, want %q", got, row[5])
+			}
+		})
 	}
 }

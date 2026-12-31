@@ -1,0 +1,19 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+FrThreeTest.cf_co_50	62.0	istest	true	Fail	OBS saved, left: blank q	62.0	62.0
+FrThreeTest.cf_co_62	62.0	istest	true	Fail	OBS saved, left: blank q	62.0	62.0
+FrThreeTest.cf_eq_50	62.0	istest	true	Fail	OBS saved, left: abd blank q xbz	62.0	62.0
+FrThreeTest.cf_eq_62	62.0	istest	true	Fail	OBS saved, left: abd blank q xbz	62.0	62.0
+FrThreeTest.cf_eqvar_50	62.0	istest	true	Fail	OBS saved, left: abd blank q xbz	62.0	62.0
+FrThreeTest.cf_eqvar_62	62.0	istest	true	Fail	OBS saved, left: abd blank q xbz	62.0	62.0
+FrThreeTest.cf_gt_50	62.0	istest	true	Fail	OBS saved, left: abc blank xbz	62.0	62.0
+FrThreeTest.cf_gt_62	62.0	istest	true	Fail	OBS saved, left: abc blank xbz	62.0	62.0
+FrThreeTest.cf_ne_50	62.0	istest	true	Fail	OBS saved, left: ABC abc	62.0	62.0
+FrThreeTest.cf_ne_62	62.0	istest	true	Fail	OBS saved, left: ABC abc	62.0	62.0
+FrThreeTest.cf_nevar_50	62.0	istest	true	Fail	OBS saved, left: ABC abc	62.0	62.0
+FrThreeTest.cf_nevar_62	62.0	istest	true	Fail	OBS saved, left: ABC abc	62.0	62.0
+FrThreeTest.cf_none_50	62.0	istest	true	Fail	OBS REFUSED CANNOT_EXECUTE_FLOW_TRIGGER, We can't save this record because the “Fr_cf_none_50” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.: [], left: ABC abc abd blank q xbz	62.0	62.0
+FrThreeTest.cf_none_62	62.0	istest	true	Fail	OBS REFUSED CANNOT_EXECUTE_FLOW_TRIGGER, We can't save this record because the “Fr_cf_none_62” process failed. Give your Salesforce admin these details. No records in Salesforce match your delete criteria.: [], left: ABC abc abd blank q xbz	62.0	62.0
+FrThreeTest.cf_nt_50	62.0	istest	true	Fail	OBS saved, left: ABC abc abd q xbz	62.0	62.0
+FrThreeTest.cf_nt_62	62.0	istest	true	Fail	OBS saved, left: ABC abc abd q xbz	62.0	62.0
+FrThreeTest.cf_sw_50	62.0	istest	true	Fail	OBS saved, left: blank q xbz	62.0	62.0
+FrThreeTest.cf_sw_62	62.0	istest	true	Fail	OBS saved, left: blank q xbz	62.0	62.0

@@ -238,6 +238,7 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 	if context.APIVersion != "" {
 		org.APIVersion = context.APIVersion
 	}
+	org.ParentVisible, org.NullNameColumns = context.ParentVisible, context.NullNameColumns
 	if err := ValidateFormulaVersion(query, org.APIVersion); err != nil {
 		return Result{}, err
 	}
@@ -371,6 +372,7 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 	}
 
 	query.Order = customMetadataOrder(object.Definition, query.Order)
+	query.AllRows = query.AllRows && !storage.KeepsNoDeletedRow(objectName)
 	var ids []string
 	if sourceRecordIDs == nil {
 		ids = candidateRecordIDs(org, object, query.Where, query.AllRows, predicateScratch)
@@ -386,6 +388,9 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 				}
 			}
 		}
+	}
+	if context.HidesSetLicenses && filtersHiddenLicense(org, object.Definition, query.Where) {
+		ids = nil
 	}
 	sort.Strings(ids)
 	if objectName == "Profile" {
@@ -416,6 +421,7 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 			}
 		}
 		record.Object = objectName
+		record = storage.WithStoredStatusFlags(&org, record)
 		if query.DataCategoryGroup != "" && !matchesKnowledgeDataCategory(org, record, query) {
 			continue
 		}
@@ -463,6 +469,17 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 		}
 		grouped := query
 		grouped.rollupTotalFirst = context.RollupTotalFirst
+		input := aggregateQueryInputRows(withStoredParents(org), object.Definition, matchedRecords, query, context.formulaActor())
+		if input == nil && context.ParentVisible != nil && len(query.GroupBy) != 0 {
+			// The groups of hidden values can become one. No row shows the
+			// charge, which stays that of the stored values.
+			stored, err := aggregateRecords(withStoredParents(org), object.Definition, matchedRecords, grouped, context.formulaActor())
+			if err != nil {
+				return Result{}, err
+			}
+			rows := len(applyWindow(stored, query.Offset, query.Limit, query.HasLimit))
+			input = &rows
+		}
 		records, err := aggregateRecords(org, object.Definition, matchedRecords, grouped, context.formulaActor())
 		if err != nil {
 			return Result{}, err
@@ -482,7 +499,7 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 		}
 		return Result{
 			Records: records, Rows: len(records),
-			AggregateInputRows: aggregateQueryInputRows(org, object.Definition, matchedRecords, query, context.formulaActor()),
+			AggregateInputRows: input,
 		}, nil
 	}
 	// With a selective name range the index can also drive a short prefix
@@ -1755,12 +1772,14 @@ func applyWindow[T any](records []T, offset, limit int, hasLimit bool) []T {
 }
 
 func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition, records []storage.Record, query Query, userIDs ...storage.ID) ([]storage.Record, error) {
+	stored := org
+	stored.ParentVisible = nil
 	if len(query.GroupBy) == 0 {
-		fields, err := aggregateFields(org, definition, records, query.Aggregates, nil, userIDs...)
+		fields, err := aggregateFields(stored, definition, records, query.Aggregates, nil, userIDs...)
 		if err != nil {
 			return nil, err
 		}
-		if err := addHiddenAggregateFields(fields, org, definition, records, query.HavingAggregates, nil, userIDs...); err != nil {
+		if err := addHiddenAggregateFields(fields, stored, definition, records, query.HavingAggregates, nil, userIDs...); err != nil {
 			return nil, err
 		}
 		if err := addAggregateToLabelFields(fields, org, definition, records, query, userIDs...); err != nil {
@@ -1910,17 +1929,17 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 				}
 			}
 		}
-		aggregateFields, err := aggregateFields(org, definition, members, query.Aggregates, group.grouping, userIDs...)
+		aggregateFields, err := aggregateFields(stored, definition, members, query.Aggregates, group.grouping, userIDs...)
 		if err != nil {
 			return nil, err
 		}
 		for field, value := range aggregateFields {
 			fields[field] = value
 		}
-		if err := addHiddenAggregateFields(fields, org, definition, members, query.HavingAggregates, group.grouping, userIDs...); err != nil {
+		if err := addHiddenAggregateFields(fields, stored, definition, members, query.HavingAggregates, group.grouping, userIDs...); err != nil {
 			return nil, err
 		}
-		if err := addHiddenAggregateFields(fields, org, definition, members, query.orderAggregates, group.grouping, userIDs...); err != nil {
+		if err := addHiddenAggregateFields(fields, stored, definition, members, query.orderAggregates, group.grouping, userIDs...); err != nil {
 			return nil, err
 		}
 		record := storage.Record{Object: "AggregateResult", Fields: fields}
@@ -2329,6 +2348,8 @@ type predicateScratch struct {
 	// is set only for the default-order shape (a lone prefix LIKE).
 	captureLike bool
 	like        storage.Value
+	// likeLabels holds the labels that a LIKE on a picklist compares.
+	likeLabels map[*Condition]map[string]string
 }
 
 // textEqualityKind records how equality on one declared field treats text
@@ -2549,9 +2570,9 @@ func matchesWithScratch(org storage.OrgState, definition storage.ObjectDefinitio
 		if scratch != nil && scratch.captureLike {
 			scratch.like = left
 		}
-		return likeMatchWithScratch(left, condition.Value, scratch)
+		return likeMatchWithScratch(likeOperand(org, definition, condition, left, scratch), condition.Value, scratch)
 	case "NOT LIKE":
-		return !likeMatchWithScratch(left, condition.Value, scratch)
+		return !likeMatchWithScratch(likeOperand(org, definition, condition, left, scratch), condition.Value, scratch)
 	case "INCLUDES":
 		return includesConditionMatch(org, left, condition)
 	case "EXCLUDES":
@@ -2754,7 +2775,7 @@ func resolveSubqueries(org storage.OrgState, condition Condition, context Execut
 		if name, ok := storage.ResolveObjectName(org, inner.Object); ok {
 			inner.Fields = []string{SemiJoinOperandField(name, inner.Fields[0])}
 		}
-		innerContext := ExecutionContext{Language: context.Language, FormulaUserID: context.formulaUserID(), PermissionUserFields: context.PermissionUserFields, SetupUserID: context.formulaActor()}
+		innerContext := ExecutionContext{Language: context.Language, FormulaUserID: context.formulaUserID(), PermissionUserFields: context.PermissionUserFields, SetupUserID: context.formulaActor(), ParentVisible: context.ParentVisible, HidesSetLicenses: context.HidesSetLicenses, NullNameColumns: context.NullNameColumns}
 		if context.SemiJoinFilter != nil {
 			innerContext.RecordVisible = context.SemiJoinFilter(inner)
 		}
@@ -2904,7 +2925,16 @@ func ProjectParentFields(org storage.OrgState, record storage.Record, fields []s
 	for field, value := range record.Fields {
 		projected[field] = value
 	}
+	var selected []projectionField
+	var hide func(string)
+	if org.ParentVisible != nil {
+		selected = prepareProjectionFields(fields)
+		hide = hideProjectedPath(org, record, projected)
+	}
 	for _, field := range fields {
+		if org.ParentVisible != nil && projectHiddenParent(org, record, field, field, selected, "", nil, hide) {
+			continue
+		}
 		projectParentField(org, record, field, actor, projected)
 	}
 	record.Fields = projected
@@ -2936,9 +2966,30 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 	if out.ID != record.ID {
 		out.SetQuerySourceID(record.ID)
 	}
+	org.ParentVisible, org.HidesSetLicenses = context.ParentVisible, context.HidesSetLicenses
+	var hide func(string)
+	if org.ParentVisible != nil {
+		hide = hideProjectedPath(org, record, out.Fields)
+		if context.RESTProjection {
+			hide = func(path string) { projectRESTParentField(org, record, &out, path, storage.NullValue(), false) }
+		}
+	}
 	for _, selected := range fields {
 		field := selected.raw
 		if expr, ok := selected.expr, selected.isExpr; ok {
+			if org.ParentVisible != nil && !context.RESTProjection && expr.Func == "TOLABEL" && len(expr.Args) == 1 {
+				source := selectFunctionFieldArg(expr.Args[0])
+				if base, qualified := stripQualifiedCurrentObjectField(org, definition, source); qualified {
+					source = base
+				}
+				output := source
+				if dot := strings.LastIndexByte(source, '.'); dot >= 0 && expr.Alias != "" {
+					output = source[:dot+1] + expr.Alias
+				}
+				if projectHiddenParent(org, record, source, output, fields, "", nil, hide) {
+					continue
+				}
+			}
 			if value, ok := selectFieldExpressionValue(org, definition, record, expr, context.formulaActor()); ok {
 				if expr.Func == "FORMAT" && context.FormatDatetime != nil && len(expr.Args) == 1 {
 					// Native Q7 formatFunction: Datetime FORMAT uses the user's zone and locale.
@@ -2994,6 +3045,9 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 			continue
 		}
 		if strings.Contains(field, ".") {
+			if org.ParentVisible != nil && projectHiddenParent(org, record, field, field, fields, "", nil, hide) {
+				continue
+			}
 			if key, value, handled := userRecordAccessProjectionValue(org, record, field, context); handled {
 				out.Fields[key] = value
 				projectRelationshipIDs(org, record, field, out.Fields)
@@ -3038,6 +3092,9 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 			out.ExplicitNulls[canonicalField] = true
 		}
 	}
+	// A filter of a child query reads the stored license, and so does a TYPEOF:
+	// no row shows one of a hidden license.
+	org.HidesSetLicenses = false
 	if len(childQueries) != 0 {
 		out.Children = make(map[string][]storage.Record, len(childQueries))
 	}
@@ -3048,6 +3105,8 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 		}
 		out.Children[childQuery.Relationship] = records
 	}
+	// TYPEOF reads the record itself, not its Name.
+	org.NullNameColumns = false
 	for _, spec := range typeofs {
 		typeName, ok := polymorphicParentObject(org, definition, record, spec.Relationship)
 		if !ok {
@@ -3065,6 +3124,9 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 			selected = spec.Else
 		}
 		for _, field := range selected {
+			if path := spec.Relationship + "." + field; org.ParentVisible != nil && projectHiddenParent(org, record, path, path, fields, spec.Relationship, selected, hide) {
+				continue
+			}
 			value, ok := relationshipValue(org, record, spec.Relationship+"."+field, context.formulaActor())
 			if context.RESTProjection {
 				if !ok {
@@ -3125,10 +3187,13 @@ func executeChildRelationshipRows(org storage.OrgState, parentDefinition storage
 	checkCatalogAccess := context.CatalogFieldReadable != nil &&
 		strings.EqualFold(parentDefinition.APIName, "EntityDefinition") && strings.EqualFold(childObjectName, "FieldDefinition") &&
 		strings.EqualFold(childQuery.Relationship, "Fields")
+	if context.HidesSetLicenses && filtersHiddenLicense(org, childObject.Definition, query.Where) {
+		ids = nil
+	}
 	matched := make([]storage.Record, 0, len(ids))
 	for _, idText := range ids {
 		child := childObject.Records[storage.ID(idText)]
-		if child.System.IsDeleted && !query.AllRows {
+		if child.System.IsDeleted && (!query.AllRows || storage.KeepsNoDeletedRow(childObjectName)) {
 			continue
 		}
 		child.Object = childObjectName
@@ -4855,6 +4920,10 @@ func validateFieldReference(org storage.OrgState, definition storage.ObjectDefin
 	if expr, ok := parseSelectFieldExpression(field); ok {
 		return validateSelectFieldExpression(org, definition, expr, mode)
 	}
+	if relationship, unnamed := unnamedRelationship(org, definition, field); unnamed {
+		message := MissingRelationshipMessage(relationship, "field path")
+		return &QueryError{Message: message, MissingColumn: field, MissingParentRelationship: relationship, Err: fmt.Errorf("soql: %s", message)}
+	}
 	if fieldKnownForMode(org, definition, field, mode != "") {
 		return nil
 	}
@@ -4970,6 +5039,36 @@ func absentRecordTypeRelationship(org storage.OrgState, definition storage.Objec
 	return relationship, true
 }
 
+// unnamedRelationship reports the first hop of a path through a standard lookup
+// that has no relationship name (storage.StandardLookupUnnamed). Glade 0.5.4
+// answered with the name of the field: code saved before API 50 keeps that.
+func unnamedRelationship(org storage.OrgState, definition storage.ObjectDefinition, field string) (string, bool) {
+	if !org.NamedLookupsOnly || strings.IndexByte(field, '.') < 0 {
+		return "", false
+	}
+	parts := strings.Split(field, ".")
+	for _, relationship := range parts[:len(parts)-1] {
+		relations := matchingParentRelations(&org, definition, relationship)
+		if len(relations) == 0 {
+			return "", false
+		}
+		if !slices.ContainsFunc(relations, func(relation storage.Relationship) bool {
+			return !storage.StandardLookupUnnamed(definition.APIName, relation.Field)
+		}) {
+			return relationship, true
+		}
+		if len(relations[0].ParentObjects) != 1 {
+			return "", false
+		}
+		parent, ok := storage.ResolveObjectName(org, relations[0].ParentObjects[0])
+		if !ok {
+			return "", false
+		}
+		definition = org.Objects[parent].Definition
+	}
+	return "", false
+}
+
 func missingNamespacedSnapshotField(org storage.OrgState, definition storage.ObjectDefinition, field string) bool {
 	if !definition.CompleteFieldSnapshot || !storage.IsNamespacedCustomFieldName(field) {
 		return false
@@ -5011,6 +5110,11 @@ func fieldKnownForMode(org storage.OrgState, definition storage.ObjectDefinition
 		return false
 	}
 	if absentRecordTypeReference(org, definition, field) {
+		return false
+	}
+	// PermissionSetGroup and PermissionSetGroupComponent do have the column.
+	// NATIVE deleted_setup_rows/org.tsv del_* IsDeleted, istest 49.0, 50.0, 67.0
+	if storage.RemovesDeletedRow(definition.APIName) && strings.EqualFold(field, "IsDeleted") {
 		return false
 	}
 	if strings.EqualFold(field, "Id") || isSystemField(field) {
@@ -5055,6 +5159,9 @@ func fieldKnownForMode(org storage.OrgState, definition storage.ObjectDefinition
 			}
 			if len(relation.ParentObjects) == 0 {
 				return false
+			}
+			if name, _, _ := strings.Cut(parts[1], "."); org.NamedLookupsOnly && NameColumn(definition, relation, name) {
+				return true
 			}
 			found := false
 			for _, parentName := range relation.ParentObjects {
@@ -5303,7 +5410,7 @@ func relationshipValueWithLiteral(org storage.OrgState, record storage.Record, f
 	if canonical, resolved := storage.ResolveObjectName(org, objectName); resolved {
 		objectName = canonical
 	}
-	if automatedProcessProfileRelationshipIsNull(objectName, record, parts[0]) {
+	if automatedProcessProfileRelationshipIsNull(objectName, record, parts[0]) || setLicenseHidden(org, objectName, parts[0]) {
 		return storage.NullValue(), true
 	}
 	object, ok := org.Objects[objectName]
@@ -5352,10 +5459,19 @@ func relationshipValueWithLiteral(org storage.OrgState, record storage.Record, f
 				continue
 			}
 			parent.Object = canonicalParent
+			if column, _, _ := strings.Cut(parts[1], "."); org.NullNameColumns && len(relation.ParentObjects) > 1 && canonicalParent != "User" &&
+				!(canonicalParent == "Group" && strings.EqualFold(column, "Email")) &&
+				NameColumnOfUser(relation, column) && storage.LookupPointsToName(object.Definition, relation.Field) {
+				return storage.NullValue(), true
+			}
 			// Type on a polymorphic relationship identifies the target object;
 			// it is not the target's ordinary field named Type.
 			if relation.Polymorphic && strings.EqualFold(parts[1], "Type") {
 				return storage.StringValue(canonicalParent), true
+			}
+			if org.ParentVisible != nil && !hiddenParentShows(parentObject.Definition, relation.Polymorphic, parts[1]) &&
+				!org.ParentVisible(canonicalParent, callbackRecord(canonicalParent, parent)) {
+				return storage.NullValue(), true
 			}
 			if strings.Contains(parts[1], ".") {
 				return relationshipValueWithLiteral(org, parent, parts[1], literal, userIDs...)
@@ -5406,6 +5522,8 @@ func lookupRecordByIDInOrg(org storage.OrgState, id storage.ID) (string, storage
 }
 
 func relationshipLookupMissing(org storage.OrgState, record storage.Record, field string) (string, bool) {
+	// A hidden parent is not missing; projectHiddenParent has decided on it.
+	org.ParentVisible = nil
 	parts := strings.Split(field, ".")
 	if len(parts) < 2 {
 		return "", false
@@ -5823,6 +5941,19 @@ func parentRelationshipNameMatches(namespace string, relation storage.Relationsh
 	}
 }
 
+// ParentPointsToName reports whether the parent of a queried relationship is a
+// Name and not one object, see storage.LookupPointsToName. It finds the lookup
+// as the projection of the query does.
+func ParentPointsToName(org *storage.OrgState, objectName, relationship string) bool {
+	if canonical, ok := storage.ResolveObjectName(*org, objectName); ok {
+		objectName = canonical
+	}
+	definition := org.Objects[objectName].Definition
+	return slices.ContainsFunc(matchingParentRelations(org, definition, relationship), func(relation storage.Relationship) bool {
+		return len(relation.ParentObjects) > 1 || storage.LookupPointsToName(definition, relation.Field)
+	})
+}
+
 // matchingParentRelations returns the relationships that candidate can follow
 // to a parent. Callers must not change them.
 func matchingParentRelations(org *storage.OrgState, definition storage.ObjectDefinition, candidate string) []storage.Relationship {
@@ -5984,6 +6115,9 @@ func recordValue(org storage.OrgState, definition storage.ObjectDefinition, reco
 		}
 	}
 	canonicalField, resolved := storage.ResolveQueryFieldName(&org, definition, field)
+	if canonicalField == "IsClosed" || canonicalField == "IsWon" {
+		record = storage.WithStoredStatusFlags(&org, record)
+	}
 	if resolved && canonicalField == "Id" {
 		return storage.IDValue(record.ID), true
 	}
@@ -6305,21 +6439,15 @@ func calculatedSummaryFieldValue(org storage.OrgState, definition storage.Object
 
 func calculatedRecordValue(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, field storage.Field, userIDs ...storage.ID) (storage.Value, bool) {
 	options := dml.FormulaEvaluationOptions{}
-	if field.Type == storage.FieldCalculated && strings.EqualFold(strings.TrimSpace(field.FormulaTreatBlanksAs), "BlankAsBlank") {
-		switch strings.ToUpper(strings.TrimSpace(field.DisplayType)) {
-		case "DOUBLE", "DECIMAL", "CURRENCY":
-			options.PreserveNumericNull = true
-			options.QueryBlankNumber = true
-		}
-	}
+	options.QueryBlanks(field)
 	if len(userIDs) != 0 {
 		options.SetupUserID = userIDs[0]
 	}
 	if value, _, ok := dml.EvaluateRecordFormulaValueInOrgWithOptions(field.Formula, field, &org, definition, record, options); ok {
-		// Apply Number formula scale only on the SOQL field surface. Currency
+		// Apply Number and Percent formula scale only on the SOQL field surface. Currency
 		// retains its own materialization path, and nulls remain null.
 		if field.Type == storage.FieldCalculated && value.Kind == storage.ValueDecimal &&
-			(strings.EqualFold(field.DisplayType, "DOUBLE") || strings.EqualFold(field.DisplayType, "DECIMAL")) &&
+			(strings.EqualFold(field.DisplayType, "DOUBLE") || strings.EqualFold(field.DisplayType, "DECIMAL") || strings.EqualFold(field.DisplayType, "PERCENT")) &&
 			field.Scale >= 0 && field.Scale <= 18 && (field.ScaleSpecified || field.Scale > 0) {
 			if number, ok := new(big.Rat).SetString(value.Decimal); ok {
 				text := number.FloatString(field.Scale)
@@ -6386,7 +6514,9 @@ func equalValues(left, right storage.Value) bool {
 		// SOQL text equality is case-insensitive. Apex VM String == remains
 		// case-sensitive in internal/vm/value.go.
 		return strings.EqualFold(left.String, right.String)
-	case storage.ValueDate, storage.ValueDateTime, storage.ValueBlob:
+	case storage.ValueDateTime:
+		return left.String == right.String || temporalCompareString(left) == temporalCompareString(right)
+	case storage.ValueDate, storage.ValueBlob:
 		return left.String == right.String
 	case storage.ValueInteger:
 		return left.Integer == right.Integer
@@ -7111,6 +7241,13 @@ func isTemporalKind(kind storage.ValueKind) bool {
 func temporalCompareString(value storage.Value) string {
 	if value.Kind == storage.ValueDate {
 		return value.String + "T00:00:00Z"
+	}
+	if n := len(value.String); n == len("2006-01-02T15:04:05Z") && value.String[n-1] == 'Z' {
+		return value.String
+	}
+	// A request's datetime keeps its text, with an offset or milliseconds.
+	if instant, ok := storage.ParseDateTime(value.String); ok {
+		return instant.UTC().Format(time.RFC3339)
 	}
 	return value.String
 }

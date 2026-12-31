@@ -1,0 +1,1 @@
+public class FiAccount { @InvocableMethod(label='FiAccount') public static void call(List<Account> vals) { List<Object> l; if (vals != null) { l = new List<Object>(); for (Account v : vals) l.add(v); } FiLog.take(l); } }

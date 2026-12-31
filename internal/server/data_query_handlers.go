@@ -103,6 +103,7 @@ func (s *Server) installOrg(org storage.OrgState) {
 func (s *Server) newDMLEngine(r *http.Request, org *storage.OrgState) requestDML {
 	engine := s.requestEngine(r, org)
 	engine.Options.ValidateLookupInsertIDs = true
+	engine.Options.ValidateRequestReferences = parentRoute(r)
 	// A journal lets each row's rollback point undo its own changes. Without
 	// one the engine snapshots the org per row, which shares every record map
 	// and copies the written object's records again on the next row.
@@ -213,6 +214,7 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 		org = toolingProfileQueryView(org)
 	}
 	org.RESTQueryVersion = api
+	org.NamedLookupsOnly = true
 	// Only the captured versions carry version-specific particle facets;
 	// every other version keeps the shared virtual schema tables.
 	if nextPath == "tooling/query" && !allRows && strings.EqualFold(query.Object, "EntityParticle") && (api == "62.0" || api == "67.0") {
@@ -385,6 +387,10 @@ func writeQueryExecutionError(w http.ResponseWriter, queryText string, err error
 		return
 	}
 	message := issue.Message
+	if issue.MissingParentRelationship != "" && writeRESTSchemaQueryError(w, soql.Query{}, queryText, err) {
+		// NATIVE lookup_parent_types/org.tsv rest Opportunity.Contact 50.0-68.0
+		return
+	}
 	if line, column, ok := soql.QueryFieldPosition(queryText, issue.MissingColumn); ok {
 		queryLine := strings.Split(queryText, "\n")[line-1]
 		message = fmt.Sprintf("\n%s\n%s^\nERROR at Row:%d:Column:%d\n%s",
@@ -825,7 +831,7 @@ func (s *Server) queryRecordPayload(record storage.Record, version string, query
 	for relationship, parent := range record.ParentRelationships {
 		if record.RESTProjection {
 			row[relationship] = s.queryRecordPayload(parent, version, nil)
-			if nested, ok := row[relationship].(map[string]any); ok && restPolymorphicRelationship(s.Org.Objects[record.Object].Definition, relationship) &&
+			if nested, ok := row[relationship].(map[string]any); ok && soql.ParentPointsToName(s.Org, record.Object, relationship) &&
 				!restTypeofRelationship(query, relationship) {
 				if attributes, ok := nested["attributes"].(map[string]any); ok {
 					attributes["type"] = "Name"
@@ -931,7 +937,7 @@ func (s *Server) addRESTRelationshipField(row map[string]any, record storage.Rec
 			return false
 		}
 		responseType := target
-		if restPolymorphicRelationship(s.Org.Objects[object].Definition, relationship) {
+		if soql.ParentPointsToName(s.Org, object, relationship) {
 			responseType = "Name"
 			for _, spec := range typeofs(query) {
 				if i == 0 && strings.EqualFold(spec.Relationship, relationship) {
@@ -978,15 +984,6 @@ func (p restRelationshipWithAttributesAlias) MarshalJSON() ([]byte, error) {
 	fields = append(fields[:len(fields)-1], `,"attributes":`...)
 	fields = append(fields, alias...)
 	return append(fields, '}'), nil
-}
-
-func restPolymorphicRelationship(definition storage.ObjectDefinition, name string) bool {
-	for _, relation := range definition.Relations {
-		if strings.EqualFold(relation.ParentRelationship, name) && (relation.Polymorphic || len(relation.ParentObjects) > 1) {
-			return true
-		}
-	}
-	return false
 }
 
 func cloneQueryRecords(records []storage.Record) []storage.Record {
@@ -1146,16 +1143,29 @@ func (s *Server) retainQueryLocator(order []string, locator string) []string {
 const localQueryLocatorPrefix = "gladeql"
 
 func (s *Server) localQueryLocatorID(id int) string {
-	return fmt.Sprintf("%s%06d", s.queryLocatorPrefix(), id)
+	return queryLocatorID(s.generation, id)
+}
+
+func queryLocatorID(generation uint64, id int) string {
+	return fmt.Sprintf("%s%06d", queryLocatorPrefix(generation), id)
 }
 
 func (s *Server) wasIssuedQueryLocator(locator string) bool {
-	serial, ok := strings.CutPrefix(locator, s.queryLocatorPrefix())
+	if issuedQueryLocator(locator, s.generation, s.nextQueryID) {
+		return true
+	}
+	return slices.ContainsFunc(s.earlierCursors, func(earlier issuedCursors) bool {
+		return issuedQueryLocator(locator, earlier.generation, earlier.last)
+	})
+}
+
+func issuedQueryLocator(locator string, generation uint64, last int) bool {
+	serial, ok := strings.CutPrefix(locator, queryLocatorPrefix(generation))
 	if !ok {
 		return false
 	}
 	id, err := strconv.Atoi(serial)
-	return err == nil && id > 0 && id <= s.nextQueryID && locator == s.localQueryLocatorID(id)
+	return err == nil && id > 0 && id <= last && locator == queryLocatorID(generation, id)
 }
 
 func (s *Server) removeStoredQueryLocator(locator string) {
@@ -1193,15 +1203,23 @@ func parseQueryLocatorToken(token string) (string, int, bool) {
 	return token[:idx], offset, true
 }
 
-func decodeRecord(r *http.Request, objectName string, id storage.ID) (storage.Record, error) {
-	var raw requestFields
-	if err := decodeRESTJSONDocument(r, r.Body, &raw); err != nil {
-		return storage.Record{}, err
-	}
-	return recordFromRawFields(objectName, id, raw)
+func (s *Server) decodeRecord(r *http.Request, objectName string, id storage.ID) (storage.Record, error) {
+	record, _, err := s.decodeRecordDocument(r, objectName, id)
+	return record, err
 }
 
-func recordFromRawFields(objectName string, id storage.ID, raw map[string]json.RawMessage) (storage.Record, error) {
+// decodeRecordDocument also gives the members as they were sent, which a
+// record no longer shows for a nested parent key.
+func (s *Server) decodeRecordDocument(r *http.Request, objectName string, id storage.ID) (storage.Record, requestFields, error) {
+	var raw requestFields
+	if err := decodeRESTJSONDocument(r, r.Body, &raw); err != nil {
+		return storage.Record{}, nil, err
+	}
+	record, err := s.recordFromRawFields(objectName, id, raw)
+	return record, raw, err
+}
+
+func (s *Server) recordFromRawFields(objectName string, id storage.ID, raw map[string]json.RawMessage) (storage.Record, error) {
 	record := storage.Record{
 		ID:            id,
 		Object:        objectName,
@@ -1222,6 +1240,7 @@ func recordFromRawFields(objectName string, id storage.ID, raw map[string]json.R
 		}
 		record.Fields[name] = value
 	}
+	s.restValues(&record, raw)
 	return record, nil
 }
 
@@ -1230,11 +1249,25 @@ func decodeStorageValue(raw json.RawMessage) (storage.Value, error) {
 	if err := json.Unmarshal(raw, &value); err == nil && value.Kind != "" {
 		return value, nil
 	}
+	if number, ok := longJSONNumber(string(raw)); ok {
+		return number, nil
+	}
 	var anyValue any
 	if err := json.Unmarshal(raw, &anyValue); err != nil {
 		return storage.Value{}, err
 	}
 	return storageValueFromJSON(anyValue), nil
+}
+
+// longJSONNumber keeps the digits of a number that a float would round.
+func longJSONNumber(raw string) (storage.Value, bool) {
+	if len(raw) <= 15 || raw[0] != '-' && (raw[0] < '0' || raw[0] > '9') || !json.Valid([]byte(raw)) {
+		return storage.Value{}, false
+	}
+	if whole, err := strconv.ParseInt(raw, 10, 64); err == nil {
+		return storage.IntegerValue(whole), true
+	}
+	return storage.PlainNumber(raw), true
 }
 
 func storageValueFromJSON(value any) storage.Value {
@@ -1273,7 +1306,7 @@ func writeDMLResult(w http.ResponseWriter, status int, result dml.Result) {
 	writeJSON(w, status, map[string]any{"id": result.ID, "success": true, "errors": []string{}})
 }
 
-func writeExternalIDUpsertResult(w http.ResponseWriter, result dml.Result) {
+func writeExternalIDUpsertResult(w http.ResponseWriter, r *http.Request, result dml.Result) {
 	if !result.Success && result.StatusCode == salesforceErrorCode(errUnknownRecord) {
 		writeSalesforceError(w, errUnknownRecord, nativeRESTResourceNotFoundMessage)
 		return
@@ -1283,11 +1316,19 @@ func writeExternalIDUpsertResult(w http.ResponseWriter, result dml.Result) {
 		return
 	}
 	if !result.Created {
-		w.WriteHeader(http.StatusNoContent)
+		if valueRoute(r) != "upsert" {
+			w.WriteHeader(http.StatusNoContent) // No row shows the known record of a composite subrequest.
+			return
+		}
+		// NATIVE request_values_routes/org.tsv "upsert by key, known", at API
+		// 50.0, 62.0, 67.0 and 68.0
+		writeJSON(w, http.StatusOK, map[string]any{"id": result.ID, "success": true, "errors": []string{}, "created": false})
 		return
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"id": result.ID, "success": true, "errors": []string{}, "created": true})
 }
+
+var restDuplicateRecord = regexp.MustCompile(`^(duplicate value found: .* duplicates value on record with id: )([0-9A-Za-z]{15})$`)
 
 var restUnknownDMLField = regexp.MustCompile(`^dml: unknown field ([^ .]+)\.([^ .]+)$`)
 
@@ -1308,6 +1349,10 @@ type salesforceRecordError struct {
 }
 
 func writeDMLFailure(w http.ResponseWriter, result dml.Result) {
+	writeDMLFailureStatus(w, http.StatusBadRequest, result)
+}
+
+func writeDMLFailureStatus(w http.ResponseWriter, status int, result dml.Result) {
 	if len(result.Errors) == 0 {
 		writeSalesforceError(w, errDMLFailure, result.Error)
 		return
@@ -1325,6 +1370,9 @@ func writeDMLFailure(w http.ResponseWriter, result dml.Result) {
 		if message == "" {
 			message = result.Error
 		}
+		if match := restDuplicateRecord.FindStringSubmatch(message); code == "DUPLICATE_VALUE" && match != nil {
+			message = match[1] + storage.ID18(match[2]) // NATIVE upsert_single_parent/org.tsv user.*.postSameKey
+		}
 		if restUnknownDMLField.MatchString(message) {
 			// Unknown-column errors keep the captured fields shape of restDMLFieldError.
 			code, message, fields := restDMLFieldError(code, message, nil, nil)
@@ -1334,7 +1382,7 @@ func writeDMLFailure(w http.ResponseWriter, result dml.Result) {
 		code, message, fields := restDMLFieldError(code, message, append([]string{}, err.Fields...), nil)
 		errors = append(errors, salesforceRecordError{ErrorCode: code, Message: message, Fields: fields})
 	}
-	writeJSON(w, http.StatusBadRequest, errors)
+	writeJSON(w, status, errors)
 }
 
 func writeJSON(w http.ResponseWriter, status int, value any) {

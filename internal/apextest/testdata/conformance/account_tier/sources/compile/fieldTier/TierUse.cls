@@ -1,0 +1,1 @@
+@IsTest private class TierUse { @IsTest static void go() { insert new Account(Name = 'x'); String r; Account a = new Account(); Object o = a.Tier; r = String.valueOf(o); System.assert(false, 'OBS ' + r); } }

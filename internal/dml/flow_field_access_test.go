@@ -24,12 +24,19 @@ func TestFlowFieldAccess(t *testing.T) {
 		"recordBatchUpdateFields update.Fields":   1,
 		"flowPathValue output.record.Fields":      1,
 		"applyFlowFieldUpdate record.Fields":      3, "applyFlowRecordLookupStep records[index].Fields": 3,
-		"flowFilter054Delete source.Fields": 1, "applyFlowTransformStep record.Fields": 1,
+		// The private record of a formula gets the calculated fields that the interview lacks.
+		"flowFilterFormula values.Fields":             1,
+		"applyFlowTransformStep record.Fields":        1,
 		"flowSObjectVariableFieldValue record.Fields": 1, "flowRecordUpdateInputIsNull record.Fields": 1,
 		"flowTypedUserID output.definition.Fields": 1, "flowInterviewRecordOutput result.Fields": 3,
 		"flowRecordUpdateRecord out.Fields": 1, "executeFlowRecordUpdate record.Fields": 1, "executeFlowRecordUpdate out.Fields": 2,
 		"flowActionInputObject item.Fields": 1, "invokeFlowActionBatch returned.Coll.GetList()[i].Fields": 2,
 		"flowActionRecordCollection record.Fields": 1,
+		// EmptyInput has set a reference into the heap aside before it counts the fields.
+		"EmptyInput record.Fields": 1,
+		// The record is the private one of a formula, which flowFrameFormulaRecordWithCurrentRecord
+		// has just filled with copies and without the records of Apex.
+		"flowFormulaIDs record.Fields": 2,
 	}
 	for _, dir := range []string{".", "../vm"} {
 		entries, err := os.ReadDir(dir)

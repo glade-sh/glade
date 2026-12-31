@@ -1,0 +1,26 @@
+68.0 APEX_CODE,DEBUG;APEX_PROFILING,INFO
+Execute Anonymous: Integer t=Limits.getCpuTime(); while(Limits.getCpuTime()-t<30){} System.debug('LG|caller'); LgFuture.run();
+18:16:02.38 (38608868)|USER_INFO|[EXTERNAL]|REDACTED|REDACTED|(GMT-08:00) Pacific Standard Time (America/Los_Angeles)|GMT-08:00
+18:16:02.38 (38626428)|EXECUTION_STARTED
+18:16:02.38 (38632618)|CODE_UNIT_STARTED|[EXTERNAL]|execute_anonymous_apex
+18:16:02.38 (68582496)|USER_DEBUG|[1]|DEBUG|LG&#124;caller
+18:16:02.118 (118738248)|CUMULATIVE_LIMIT_USAGE
+18:16:02.118 (118738248)|LIMIT_USAGE_FOR_NS|(default)|
+  Number of SOQL queries: 0 out of 100
+  Number of query rows: 0 out of 50000
+  Number of SOSL queries: 0 out of 20
+  Number of DML statements: 0 out of 150
+  Number of Publish Immediate DML: 0 out of 150
+  Number of DML rows: 0 out of 10000
+  Maximum CPU time: 30 out of 10000
+  Maximum heap size: 0 out of 10000000
+  Number of callouts: 0 out of 100
+  Number of Email Invocations: 0 out of 10
+  Number of future calls: 1 out of 50
+  Number of queueable jobs added to the queue: 0 out of 50
+  Number of Mobile Apex push calls: 0 out of 10
+
+18:16:02.118 (118738248)|CUMULATIVE_LIMIT_USAGE_END
+
+18:16:02.38 (118778558)|CODE_UNIT_FINISHED|execute_anonymous_apex
+18:16:02.38 (118792778)|EXECUTION_FINISHED

@@ -1,6 +1,7 @@
 package dml
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -379,7 +380,7 @@ func returnQuantityIsNonpositive(_ *Engine, record storage.Record) bool {
 	if !present || value.Kind == storage.ValueNull {
 		return true
 	}
-	quantity, numeric := assignmentNumber(value)
+	quantity, numeric := storedNumber(value)
 	return numeric && quantity <= 0
 }
 
@@ -693,20 +694,9 @@ func (e *Engine) userHasFieldServiceDispatcherPermission(userID storage.ID) bool
 	if enabled, _ := profile.GetField(permission); enabled.Boolean {
 		return true
 	}
-	sets := e.Org.Objects["PermissionSet"].Records
-	for _, assignment := range e.Org.Objects["PermissionSetAssignment"].Records {
-		if assignment.System.IsDeleted || !storage.IDsEqual(userID, fieldServiceReference(assignment, "AssigneeId")) {
-			continue
-		}
-		if active, known := PermissionAssignmentState(assignment, e.Now); known && !active {
-			continue
-		}
-		_, set, exists := storage.LookupRecordByID(sets, fieldServiceReference(assignment, "PermissionSetId"))
-		if enabled, _ := set.GetField(permission); exists && !set.System.IsDeleted && enabled.Boolean {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(e.userGrants(userID).Sources, func(source storage.GrantSource) bool {
+		return source.GivesUserPermission(e.Org, permission)
+	})
 }
 
 // A work plan without a parent record takes its line item, else its work

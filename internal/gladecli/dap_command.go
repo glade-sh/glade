@@ -145,9 +145,11 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		return err
 	}
 	persist := dbPath != "" && !dryRun && !testLaunch
+	// Standard output carries the debug protocol.
+	warn := newDBWarner(os.Stderr)
 	var before storage.OrgState
 	loadDatabase := func() error {
-		loadedStore, dbOrg, err := openDBStore(nil, dbPath, projectRoot)
+		loadedStore, dbOrg, err := openDBStoreWith(nil, dbPath, projectRoot, dbOpenOptions{reading: !persist, warn: warn})
 		if err != nil {
 			return err
 		}
@@ -254,7 +256,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		if !persist || execErr != nil || machine.Org == nil {
 			return nil
 		}
-		store, _, err := openDBStore(nil, dbPath, projectRoot)
+		store, _, err := openDBStoreWith(nil, dbPath, projectRoot, dbOpenOptions{warn: warn})
 		if err != nil {
 			return err
 		}

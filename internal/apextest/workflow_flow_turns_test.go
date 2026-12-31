@@ -3,9 +3,10 @@ package apextest
 import "testing"
 
 // A workflow rule and record-triggered flows on one object each run once per
-// row of a save. Updated rows take their workflow turns one by one, as in
-// v0.5.4; an upsert refires its update triggers once for the batch
-// (upsert_order workflowOne). A second workflow pass would add tasks.
+// row of a save. The field update refires the update triggers once for the
+// batch, in an update (NATIVE workflow_many/org.tsv update_m_3_atomic istest
+// 50.0 62.0 67.0 68.0) as in an upsert (upsert_order workflowOne). A second
+// workflow pass would add tasks.
 func TestWorkflowAndRecordFlowRunOncePerSave(t *testing.T) {
 	const root = "force-app/main/default/"
 	const ns = ` xmlns="http://soap.sforce.com/2006/04/metadata">`
@@ -48,7 +49,7 @@ func TestWorkflowAndRecordFlowRunOncePerSave(t *testing.T) {
 		}
 		@IsTest static void updated() {
 			update rows();
-			check(new List<Integer>{2,1,1});
+			check(new List<Integer>{2,2});
 		}
 		@IsTest static void upserted() {
 			upsert rows();

@@ -716,6 +716,12 @@ func (vm *VM) sampleNativeValues(seen *heapVisitSet) {
 		seen.savedEntry = !seen.enforcing && vm.inHeapSampleEntry() && vm.samplesSavedTestOperandSizes()
 		if seen.savedEntry {
 			seen.loads = vm.testExecutionEntry.heapLibraries
+			if seen.loads["AccessType"] {
+				// name() gives the text that the enum itself holds.
+				for _, name := range accessTypeNames {
+					seen.visitStringKey(heapStringKeyOf(name))
+				}
+			}
 			seen.savedIDs = vm.testExecutionEntry.heapSavedIDs
 			seen.emptyServices = vm.testExecutionEntry.heapClass != "" && heapFrameCost(vm.currentMethod.APIVersion) == 0
 		}

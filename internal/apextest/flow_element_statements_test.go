@@ -81,12 +81,6 @@ func flowChargeFiles() map[string]string {
 	for _, name := range names {
 		for _, moment := range []string{"a", "d", "b"} {
 			// Glade refuses Delete Records before a delete, as v0.5.4 did.
-			// Uncaptured: after a save, a create still saves for each interview, as
-			// in v0.5.4, if another element reads or writes records, if a fault
-			// path or a record variable follows it, or if a subflow holds it.
-			if moment == "a" && slices.Contains([]string{"use", "cge", "flt", "cup", "gcr", "sub", "var"}, name) {
-				continue
-			}
 			if moment == "b" && name != "get" || moment == "d" && name == "del" {
 				continue
 			}
@@ -165,7 +159,7 @@ func TestFlowElementsShareOneStatement(t *testing.T) {
 			passed++
 		}
 	}
-	if passed != 66 {
+	if passed != 84 {
 		t.Errorf("passed %d", passed)
 	}
 }

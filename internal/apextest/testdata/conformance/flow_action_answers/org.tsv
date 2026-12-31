@@ -1,0 +1,142 @@
+id	api	route	compiled	success	outcome	state
+1.none_create	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Aq1_none_create” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: Box: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. | target=true	once
+1.none_update	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Aq1_none_update” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to update records: INVALID_TYPE_ON_FIELD_IN_RECORD: Box: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. | target=true	once
+1.none_recBefore	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD Box: value not of required type:  | target=true	once
+1.none_recAfter	62.0	istest	true	Fail	OBS saved | r=false target=true	once
+1.v49_create	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Aq1_v49_create” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: Box: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. | target=true	once
+1.v49_update	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Aq1_v49_update” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to update records: INVALID_TYPE_ON_FIELD_IN_RECORD: Box: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. | target=true	once
+1.v49_recBefore	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD Box: value not of required type:  | target=true	once
+1.v49_recAfter	62.0	istest	true	Fail	OBS saved | r=false target=true	once
+1.v50_create	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Aq1_v50_create” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: Box: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. | target=true	once
+1.v50_update	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD We can't save this record because the “Aq1_v50_update” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to update records: INVALID_TYPE_ON_FIELD_IN_RECORD: Box: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide. | target=true	once
+1.v50_recBefore	62.0	istest	true	Fail	OBS REFUSED INVALID_TYPE_ON_FIELD_IN_RECORD Box: value not of required type:  | target=true	once
+1.v50_recAfter	62.0	istest	true	Fail	OBS saved | r=false target=true	once
+12.boom1	62.0	istest	true	Fail	OBS results 1: FAIL out null errors APEX_FAILED {An Apex error occurred: AqIns.BadException: boom text} | accounts 0 | calls 1: size 1	once
+12.boom2	62.0	istest	true	Fail	OBS results 2: FAIL out null errors APEX_FAILED {An Apex error occurred: AqIns.BadException: boom text} ; FAIL out null errors APEX_FAILED {An Apex error occurred: AqIns.BadException: boom text} | accounts 0 | calls 1: size 2	once
+12.dml2	62.0	istest	true	Fail	OBS results 2: FAIL out null errors APEX_FAILED {An Apex error occurred: System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]} ; FAIL out null errors APEX_FAILED {An Apex error occurred: System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]} | accounts 0 | calls 1: size 2	once
+12.npe2	62.0	istest	true	Fail	OBS results 2: FAIL out null errors APEX_FAILED {An Apex error occurred: System.NullPointerException: Attempt to de-reference a null object} ; FAIL out null errors APEX_FAILED {An Apex error occurred: System.NullPointerException: Attempt to de-reference a null object} | accounts 0 | calls 1: size 2	once
+12.control	62.0	istest	true	Fail	OBS results 2: ok out null ; ok out null | accounts 2 | calls 1: size 2	once
+12.boom_afterOwnInsert	62.0	istest	true	Fail	OBS results 2: FAIL out null errors APEX_FAILED {An Apex error occurred: AqIns.BadException: boom text} ; FAIL out null errors APEX_FAILED {An Apex error occurred: AqIns.BadException: boom text} | accounts 1 | calls 1: size 2	once
+12.anon_boom2	62.0	anonymous	true	True	OBS anonymous ended ok | committed accounts []	once
+12.anon_control	62.0	anonymous	true	True	OBS anonymous ended ok | committed accounts ['a', 'b']	once
+9.AqOut.three	62.0	istest	true	Fail	OBS results 3: ok out {"output":"got a"} ; ok out {"output":"got b"} ; ok out {"output":"got c"} | accounts 0 | calls 1: size 3	once
+9.AqOut.short	62.0	istest	true	Fail	OBS results 3: ok out {"output":"got short"} ; ok out {"output":"got b"} ; ok out null | accounts 0 | calls 1: size 3	once
+9.AqOut.long	62.0	istest	true	Fail	OBS results 3: ok out {"output":"got long"} ; ok out {"output":"got b"} ; ok out {"output":"got c"} | accounts 0 | calls 1: size 3	once
+9.AqOut.empty	62.0	istest	true	Fail	OBS results 3: ok out null ; ok out null ; ok out null | accounts 0 | calls 1: size 3	once
+9.AqOut.nullList	62.0	istest	true	Fail	OBS results 3: ok out null ; ok out null ; ok out null | accounts 0 | calls 1: size 3	once
+9.AqOut.nullAt2	62.0	istest	true	Fail	OBS results 3: ok out {"output":"got nullat"} ; ok out {"output":null} ; ok out {"output":"got c"} | accounts 0 | calls 1: size 3	once
+9.AqOut.one	62.0	istest	true	Fail	OBS results 1: ok out {"output":"got a"} | accounts 0 | calls 1: size 1	once
+9.AqOut.oneReturns0	62.0	istest	true	Fail	OBS results 1: ok out null | accounts 0 | calls 1: size 1	once
+9.AqOut.oneReturns2	62.0	istest	true	Fail	OBS results 1: ok out {"output":"got long"} | accounts 0 | calls 1: size 1	once
+9.AqOut.two_short	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got short"} ; ok out null | accounts 0 | calls 1: size 2	once
+9.AqOutW.three	62.0	istest	true	Fail	OBS results 3: ok out {"r":"got a"} ; ok out {"r":"got b"} ; ok out {"r":"got c"} | accounts 0 | calls 2: size 3 // size 3	once
+9.AqOutW.short	62.0	istest	true	Fail	OBS results 3: ok out {"r":"got short"} ; ok out {"r":"got b"} ; ok out null | accounts 0 | calls 2: size 3 // size 3	once
+9.AqOutW.long	62.0	istest	true	Fail	OBS results 3: ok out {"r":"got long"} ; ok out {"r":"got b"} ; ok out {"r":"got c"} | accounts 0 | calls 2: size 3 // size 3	once
+9.AqOutW.empty	62.0	istest	true	Fail	OBS results 3: ok out null ; ok out null ; ok out null | accounts 0 | calls 2: size 3 // size 3	once
+9.AqOutW.nullList	62.0	istest	true	Fail	OBS results 3: FAIL out null errors APEX_FAILED {An Apex error occurred: System.NullPointerException: Attempt to de-reference a null object} ; FAIL out null errors APEX_FAILED {An Apex error occurred: System.NullPointerException: Attempt to de-reference a null object} ; FAIL out null errors APEX_FAILED {An Apex error occurred: System.NullPointerException: Attempt to de-reference a null object} | accounts 0 | calls 2: size 3 // size 3	once
+9.AqOutW.nullAt2	62.0	istest	true	Fail	OBS results 3: ok out {"r":"got nullat"} ; ok out {"output":null} ; ok out {"r":"got c"} | accounts 0 | calls 2: size 3 // size 3	once
+9.AqOutW.one	62.0	istest	true	Fail	OBS results 1: ok out {"r":"got a"} | accounts 0 | calls 2: size 1 // size 1	once
+9.AqOutW.oneReturns0	62.0	istest	true	Fail	OBS results 1: ok out null | accounts 0 | calls 2: size 1 // size 1	once
+9.AqOutW.oneReturns2	62.0	istest	true	Fail	OBS results 1: ok out {"r":"got long"} | accounts 0 | calls 2: size 1 // size 1	once
+9.AqOutW.two_short	62.0	istest	true	Fail	OBS results 2: ok out {"r":"got short"} ; ok out null | accounts 0 | calls 2: size 2 // size 2	once
+7.Aq7_div_vars	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_div_vars_fault	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_div_literal	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_div_literal_fault	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_value_var	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_value_var_fault	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_value_literal	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_value_literal_fault	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_div_text	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_div_text_fault	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_value_text	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_value_text_fault	62.0	istest	true	Fail	OBS done | calls 1: got null	once
+7.Aq7_control	62.0	istest	true	Fail	OBS done | calls 1: got 0.50	once
+7.Aq7_control_fault	62.0	istest	true	Fail	OBS done | calls 1: got 0.50	once
+5.Aq5_session_direct	62.0	istest	true	Fail	OBS done | calls 1: got length 8 "********"	once
+5.Aq5_session_formula	62.0	istest	true	Fail	OBS done | calls 1: got length 8 "********"	once
+5.Aq5_session_default	62.0	istest	true	Fail	OBS done | calls 1: got length 8 "********"	once
+5.Aq5_partnerUrl_direct	62.0	istest	true	Fail	OBS done | calls 1: got URL, path services/Soap/u/62.0/ORGID15	once
+5.Aq5_partnerUrl_formula	62.0	istest	true	Fail	OBS done | calls 1: got URL, path services/Soap/u/62.0/ORGID15	once
+5.Aq5_partnerUrl_default	62.0	istest	true	Fail	OBS done | calls 1: got URL, path services/Soap/u/62.0/ORGID15	once
+5.Aq5_guid_direct	62.0	istest	true	Fail	OBS done | calls 1: got text of length 44 with dashes	once
+5.Aq5_guid_formula	62.0	istest	true	Fail	OBS done | calls 1: got text of length 44 with dashes	once
+5.Aq5_guid_default	62.0	istest	true	Fail	OBS done | calls 1: got text of length 44 with dashes	once
+5.Aq5_setup_direct	62.0	istest	true	Fail	OBS done | calls 1: got length 11 "setup value"	once
+5.Aq5_setup_formula	62.0	istest	true	Fail	OBS done | calls 1: got length 11 "setup value"	once
+5.Aq5_setup_default	62.0	istest	true	Fail	OBS done | calls 1: got length 11 "setup value"	once
+5.Aq5_origin_direct	62.0	istest	true	Fail	OBS done | calls 1: got 1900-01-01 00:00	once
+5.Aq5_origin_formula	62.0	istest	true	Fail	OBS done | calls 1: got 1900-01-01 00:00	once
+5.Aq5_origin_default	62.0	istest	true	Fail	OBS done | calls 1: got 1900-01-01 00:00	once
+5.Aq5_session_direct	62.0	anonymous	true	False	OBS done | calls 1: got length 8 "********"	once
+5.Aq5_session_formula	62.0	anonymous	true	False	OBS done | calls 1: got length 8 "********"	once
+5.Aq5_session_default	62.0	anonymous	true	False	OBS done | calls 1: got length 8 "********"	once
+5.Aq5_partnerUrl_direct	62.0	anonymous	true	False	OBS done | calls 1: got URL, path services/Soap/u/62.0/ORGID15	once
+5.Aq5_partnerUrl_formula	62.0	anonymous	true	False	OBS done | calls 1: got URL, path services/Soap/u/62.0/ORGID15	once
+5.Aq5_partnerUrl_default	62.0	anonymous	true	False	OBS done | calls 1: got URL, path services/Soap/u/62.0/ORGID15	once
+5.Aq5_guid_direct	62.0	anonymous	true	False	OBS done | calls 1: got text of length 44 with dashes	once
+5.Aq5_guid_formula	62.0	anonymous	true	False	OBS done | calls 1: got text of length 44 with dashes	once
+5.Aq5_guid_default	62.0	anonymous	true	False	OBS done | calls 1: got text of length 43 with dashes	once
+5.Aq5_setup_direct	62.0	anonymous	true	False	OBS done | calls 1: got length 11 "setup value"	once
+5.Aq5_setup_formula	62.0	anonymous	true	False	OBS done | calls 1: got length 11 "setup value"	once
+5.Aq5_setup_default	62.0	anonymous	true	False	OBS done | calls 1: got length 11 "setup value"	once
+5.Aq5_origin_direct	62.0	anonymous	true	False	OBS done | calls 1: got 1900-01-01 00:00	once
+5.Aq5_origin_formula	62.0	anonymous	true	False	OBS done | calls 1: got 1900-01-01 00:00	once
+5.Aq5_origin_default	62.0	anonymous	true	False	OBS done | calls 1: got 1900-01-01 00:00	once
+6.Aq6_label_direct	62.0	istest	true	Fail	OBS done | calls 1: got length 11 "label value"	once
+6.Aq6_label_formula	62.0	istest	true	Fail	OBS done | calls 1: got length 11 "label value"	once
+6.Aq6_label_default	62.0	istest	true	Fail	OBS done | calls 1: got length 11 "label value"	once
+6.Aq6_orgId_direct	62.0	istest	true	Fail	OBS done | calls 1: got the organization Id, 15 characters	once
+6.Aq6_orgId_formula	62.0	istest	true	Fail	OBS done | calls 1: got the organization Id, 15 characters	once
+6.Aq6_orgId_default	62.0	istest	true	Fail	OBS done | calls 1: got the organization Id, 15 characters	once
+6.Aq6_orgName_direct	62.0	istest	true	Fail	OBS done | calls 1: got length 13 "glade capture"	once
+6.Aq6_orgName_formula	62.0	istest	true	Fail	OBS done | calls 1: got length 13 "glade capture"	once
+6.Aq6_orgName_default	62.0	istest	true	Fail	OBS done | calls 1: got length 13 "glade capture"	once
+6.Aq6_profile_direct	62.0	istest	true	Fail	OBS done | calls 1: got length 20 "System Administrator"	once
+6.Aq6_profile_formula	62.0	istest	true	Fail	OBS done | calls 1: got length 20 "System Administrator"	once
+6.Aq6_profile_default	62.0	istest	true	Fail	OBS done | calls 1: got length 20 "System Administrator"	once
+8.Aq8_auto_boom	62.0	istest	true	Fail	OBS FAILED System.FlowException The flow failed to access the value for First.r because it hasn't been set or assigned. | calls 1: fail	once
+8.Aq8_assigned_boom	62.0	istest	true	Fail	OBS done | calls 2: fail // got null	once
+8.Aq8_assignedDefault_boom	62.0	istest	true	Fail	OBS done | calls 2: fail // got length 6 "before"	once
+8.Aq8_auto_ok	62.0	istest	true	Fail	OBS done | calls 2: fail // got length 6 "out ok"	once
+8.Aq8_assigned_ok	62.0	istest	true	Fail	OBS done | calls 2: fail // got length 6 "out ok"	once
+8.Aq8_assignedDefault_ok	62.0	istest	true	Fail	OBS done | calls 2: fail // got length 6 "out ok"	once
+4.Aq4_boom_nofault	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: AqIns.BadException: boom text\n | accounts 0 | calls 1: size 1	once
+4.Aq4_boom_fault	62.0	istest	true	Fail	OBS done | accounts 0 | calls 2: size 1 // got length 54 "An Apex error occurred: AqIns.BadException: boom text\n"	once
+4.Aq4_dml_nofault	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]\n | accounts 0 | calls 1: size 1	once
+4.Aq4_dml_fault	62.0	istest	true	Fail	OBS done | accounts 0 | calls 2: size 1 // got length 175 "An Apex error occurred: System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]\n"	once
+4.Aq4_npe_nofault	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: System.NullPointerException: Attempt to de-reference a null object\n | accounts 0 | calls 1: size 1	once
+4.Aq4_npe_fault	62.0	istest	true	Fail	OBS done | accounts 0 | calls 2: size 1 // got text of length 91 with dashes	once
+4.anon_boom_nofault	62.0	anonymous	true	False	System.FlowException:  An unhandled fault has occurred in this flow  An unhandled fault has occurred while processing the flow.  Please contact your system administrator for more information.	once
+4.number.double123456	62.0	istest	true	Fail	OBS results 1: FAIL out null errors INVALID_INPUT {Unable to convert value '123456.0' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "123456.0"} | accounts 0 | calls 0	once
+4.number.double1234567	62.0	istest	true	Fail	OBS results 1: FAIL out null errors INVALID_INPUT {Unable to convert value '1234567.0' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "1234567.0"} | accounts 0 | calls 0	once
+4.number.double123456_5	62.0	istest	true	Fail	OBS results 1: FAIL out null errors INVALID_INPUT {Unable to convert value '123456.5' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "123456.5"} | accounts 0 | calls 0	once
+4.number.decimal123456_0	62.0	istest	true	Fail	OBS results 1: ok out {"output":"got 123456"} | accounts 0 | calls 1: size 1 [123456]	once
+4.number.decimal123456_5	62.0	istest	true	Fail	OBS results 1: FAIL out null errors UNKNOWN_EXCEPTION {An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: ID} | accounts 0 | calls 0	once
+4.number.text123456_0	62.0	istest	true	Fail	OBS results 1: FAIL out null errors INVALID_INPUT {Unable to convert value '123456.0' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "123456.0"} | accounts 0 | calls 0	once
+4.number.long	62.0	istest	true	Fail	OBS results 1: FAIL out null errors INVALID_INPUT {Unable to convert value '12345678901' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "12345678901"} | accounts 0 | calls 0	once
+4.number.decimalBig	62.0	istest	true	Fail	OBS results 1: FAIL out null errors UNKNOWN_EXCEPTION {An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: ID} | accounts 0 | calls 0	once
+10.plain.name2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got 1"} ; FAIL out null errors INVALID_INPUT {An invalid input parameter was specified for Apex action AqInt: other} | accounts 0 | calls 2: size 1 [1] // size 1 [1]	once
+10.plain.name1	62.0	istest	true	Fail	OBS results 2: FAIL out null errors INVALID_INPUT {An invalid input parameter was specified for Apex action AqInt: other} ; ok out {"output":"got 1"} | accounts 0 | calls 2: size 1 [1] // size 1 [1]	once
+10.plain.type2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got 1"} ; FAIL out null errors INVALID_INPUT {Unable to convert value 'abc' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "abc"} | accounts 0 | calls 2: size 1 [1] // size 1 [1]	once
+10.plain.type1	62.0	istest	true	Fail	OBS results 2: FAIL out null errors INVALID_INPUT {Unable to convert value 'abc' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "abc"} ; ok out {"output":"got 1"} | accounts 0 | calls 2: size 1 [1] // size 1 [1]	once
+10.plain.boolean2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got 1"} ; FAIL out null errors INVALID_INPUT {Unable to convert value 'true' to Apex type Integer for Apex action AqInt Parameter vals} | accounts 0 | calls 2: size 1 [1] // size 1 [1]	once
+10.plain.nameOfThree	62.0	istest	true	Fail	OBS results 3: ok out {"output":"got 1"} ; FAIL out null errors INVALID_INPUT {An invalid input parameter was specified for Apex action AqInt: other} ; ok out {"output":"got 1"} | accounts 0 | calls 2: size 2 [1,1] // size 2 [1,1]	once
+10.plain.typeOfThree	62.0	istest	true	Fail	OBS results 3: ok out {"output":"got 1"} ; FAIL out null errors INVALID_INPUT {Unable to convert value 'abc' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "abc"} ; ok out {"output":"got 1"} | accounts 0 | calls 2: size 2 [1,1] // size 2 [1,1]	once
+10.plain.both	62.0	istest	true	Fail	OBS results 2: FAIL out null errors INVALID_INPUT {An invalid input parameter was specified for Apex action AqInt: other} ; FAIL out null errors INVALID_INPUT {Unable to convert value 'abc' to Apex type Integer for Apex action AqInt Parameter vals: For input string: "abc"} | accounts 0 | calls 0	once
+10.plain.control	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got 1"} ; ok out {"output":"got 1"} | accounts 0 | calls 1: size 2 [1,1]	once
+10.wrap.name2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got p"} ; FAIL out null errors INVALID_INPUT {An invocable variable wasn't found for Apex action AqWrap: other} | accounts 1 | calls 2: size 1 // size 1	once
+10.wrap.name1	62.0	istest	true	Fail	OBS results 2: FAIL out null errors INVALID_INPUT {An invocable variable wasn't found for Apex action AqWrap: other} ; ok out {"output":"got q"} | accounts 1 | calls 2: size 1 // size 1	once
+10.wrap.type2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got p"} ; FAIL out null errors INVALID_INPUT {Unable to convert value 'abc' to Apex type Integer for Apex action AqWrap Variable n: For input string: "abc"} | accounts 1 | calls 2: size 1 // size 1	once
+10.wrap.type1	62.0	istest	true	Fail	OBS results 2: FAIL out null errors INVALID_INPUT {Unable to convert value 'abc' to Apex type Integer for Apex action AqWrap Variable n: For input string: "abc"} ; ok out {"output":"got q"} | accounts 1 | calls 2: size 1 // size 1	once
+10.wrap.badId2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got p"} ; FAIL out null errors INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: nope} | accounts 1 | calls 2: size 1 // size 1	once
+10.wrap.fraction2	62.0	istest	true	Fail	OBS results 2: FAIL out null errors UNKNOWN_EXCEPTION {An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: ID} ; FAIL out null errors UNKNOWN_EXCEPTION {An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: ID} | accounts 0 | calls 0	once
+10.wrap.nameOfThree	62.0	istest	true	Fail	OBS results 3: ok out {"output":"got p"} ; FAIL out null errors INVALID_INPUT {An invocable variable wasn't found for Apex action AqWrap: other} ; ok out {"output":"got q"} | accounts 2 | calls 2: size 2 // size 2	once
+10.wrap.control	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got p"} ; ok out {"output":"got q"} | accounts 2 | calls 1: size 2	once
+11.badId2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got p"} ; FAIL out null errors INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: nope} | dml 1 rows 1 | names [{"Name":"w p"}] | accounts 1 | calls 2: size 1 // size 1	once
+11.badId1	62.0	istest	true	Fail	OBS results 2: FAIL out null errors INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: nope} ; ok out {"output":"got p"} | dml 1 rows 1 | names [{"Name":"w p"}] | accounts 1 | calls 2: size 1 // size 1	once
+11.badIdOfThree	62.0	istest	true	Fail	OBS results 3: ok out {"output":"got p"} ; FAIL out null errors INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: nope} ; ok out {"output":"got r"} | dml 1 rows 2 | names [{"Name":"w p"},{"Name":"w r"}] | accounts 2 | calls 2: size 2 // size 2	once
+11.badName2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got p"} ; FAIL out null errors INVALID_INPUT {An invocable variable wasn't found for Apex action AqWrap: other} | dml 1 rows 1 | names [{"Name":"w p"}] | accounts 1 | calls 2: size 1 // size 1	once
+11.badType2	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got p"} ; FAIL out null errors INVALID_INPUT {Unable to convert value 'abc' to Apex type Integer for Apex action AqWrap Variable n: For input string: "abc"} | dml 1 rows 1 | names [{"Name":"w p"}] | accounts 1 | calls 2: size 1 // size 1	once
+11.allBad	62.0	istest	true	Fail	OBS results 2: FAIL out null errors INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: nope} ; FAIL out null errors INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: nope} | dml 0 rows 0 | names [] | accounts 0 | calls 0	once
+11.control	62.0	istest	true	Fail	OBS results 2: ok out {"output":"got p"} ; ok out {"output":"got r"} | dml 1 rows 2 | names [{"Name":"w p"},{"Name":"w r"}] | accounts 2 | calls 1: size 2	once

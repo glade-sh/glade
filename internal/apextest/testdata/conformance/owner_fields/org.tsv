@@ -1,0 +1,57 @@
+id	api	route	outcome
+OfTest.formulaQuery	50.0	istest	OBS\nSELECT OwnMail__c, OwnAlias__c FROM OfRow__c => OwnMail__c RUNNER email, OwnAlias__c RUNNER alias
+OfTest.formulaQuery	62.0	istest	OBS\nSELECT OwnMail__c, OwnAlias__c FROM OfRow__c => OwnMail__c RUNNER email, OwnAlias__c RUNNER alias
+OfTest.formulaQuery	67.0	istest	OBS\nSELECT OwnMail__c, OwnAlias__c FROM OfRow__c => OwnMail__c RUNNER email, OwnAlias__c RUNNER alias
+OfTest.formulaQuery	68.0	istest	OBS\nSELECT OwnMail__c, OwnAlias__c FROM OfRow__c => OwnMail__c RUNNER email, OwnAlias__c RUNNER alias
+OfTest.formulaTrigger	50.0	istest	OBS\nBEFORE_INSERT mail RUNNER email alias RUNNER alias\nAFTER_INSERT mail RUNNER email alias RUNNER alias\nBEFORE_UPDATE mail RUNNER email alias RUNNER alias\nAFTER_UPDATE mail RUNNER email alias RUNNER alias
+OfTest.formulaTrigger	62.0	istest	OBS\nBEFORE_INSERT mail RUNNER email alias RUNNER alias\nAFTER_INSERT mail RUNNER email alias RUNNER alias\nBEFORE_UPDATE mail RUNNER email alias RUNNER alias\nAFTER_UPDATE mail RUNNER email alias RUNNER alias
+OfTest.formulaTrigger	67.0	istest	OBS\nBEFORE_INSERT mail RUNNER email alias RUNNER alias\nAFTER_INSERT mail RUNNER email alias RUNNER alias\nBEFORE_UPDATE mail RUNNER email alias RUNNER alias\nAFTER_UPDATE mail RUNNER email alias RUNNER alias
+OfTest.formulaTrigger	68.0	istest	OBS\nBEFORE_INSERT mail RUNNER email alias RUNNER alias\nAFTER_INSERT mail RUNNER email alias RUNNER alias\nBEFORE_UPDATE mail RUNNER email alias RUNNER alias\nAFTER_UPDATE mail RUNNER email alias RUNNER alias
+OfTest.formulaTriggerMade	50.0	istest	OBS\nBEFORE_INSERT mail USER alias made\nAFTER_INSERT mail USER alias made\nBEFORE_UPDATE mail USER alias made\nAFTER_UPDATE mail USER alias made\nSELECT OwnMail__c, OwnAlias__c FROM OfRow__c => OwnMail__c USER, OwnAlias__c made
+OfTest.formulaTriggerMade	62.0	istest	OBS\nBEFORE_INSERT mail USER alias made\nAFTER_INSERT mail USER alias made\nBEFORE_UPDATE mail USER alias made\nAFTER_UPDATE mail USER alias made\nSELECT OwnMail__c, OwnAlias__c FROM OfRow__c => OwnMail__c USER, OwnAlias__c made
+OfTest.formulaTriggerMade	67.0	istest	OBS\nBEFORE_INSERT mail USER alias made\nAFTER_INSERT mail USER alias made\nBEFORE_UPDATE mail USER alias made\nAFTER_UPDATE mail USER alias made\nSELECT OwnMail__c, OwnAlias__c FROM OfRow__c => OwnMail__c USER, OwnAlias__c made
+OfTest.formulaTriggerMade	68.0	istest	OBS\nBEFORE_INSERT mail USER alias made\nAFTER_INSERT mail USER alias made\nBEFORE_UPDATE mail USER alias made\nAFTER_UPDATE mail USER alias made\nSELECT OwnMail__c, OwnAlias__c FROM OfRow__c => OwnMail__c USER, OwnAlias__c made
+OfTest.formulaWhere	50.0	istest	OBS\nSELECT COUNT() FROM OfRow__c WHERE OwnAlias__c = value => 1
+OfTest.formulaWhere	62.0	istest	OBS\nSELECT COUNT() FROM OfRow__c WHERE OwnAlias__c = value => 1
+OfTest.formulaWhere	67.0	istest	OBS\nSELECT COUNT() FROM OfRow__c WHERE OwnAlias__c = value => 1
+OfTest.formulaWhere	68.0	istest	OBS\nSELECT COUNT() FROM OfRow__c WHERE OwnAlias__c = value => 1
+OfTest.selectAlias	50.0	istest	OBS\nSELECT Owner.Alias FROM Case => Owner null\nSELECT Owner.Alias FROM OfRow__c => Owner null
+OfTest.selectAlias	62.0	istest	OBS\nSELECT Owner.Alias FROM Case => Owner null\nSELECT Owner.Alias FROM OfRow__c => Owner null
+OfTest.selectAlias	67.0	istest	OBS\nSELECT Owner.Alias FROM Case => Owner null\nSELECT Owner.Alias FROM OfRow__c => Owner null
+OfTest.selectAlias	68.0	istest	OBS\nSELECT Owner.Alias FROM Case => Owner null\nSELECT Owner.Alias FROM OfRow__c => Owner null
+OfTest.selectEmail	50.0	istest	OBS\nSELECT Owner.Email FROM Case => Owner null\nSELECT Owner.Email FROM OfRow__c => Owner null
+OfTest.selectEmail	62.0	istest	OBS\nSELECT Owner.Email FROM Case => Owner null\nSELECT Owner.Email FROM OfRow__c => Owner null
+OfTest.selectEmail	67.0	istest	OBS\nSELECT Owner.Email FROM Case => Owner null\nSELECT Owner.Email FROM OfRow__c => Owner null
+OfTest.selectEmail	68.0	istest	OBS\nSELECT Owner.Email FROM Case => Owner null\nSELECT Owner.Email FROM OfRow__c => Owner null
+OfTest.selectFirstName	50.0	istest	OBS\nSELECT Owner.FirstName FROM Case => Owner null\nSELECT Owner.FirstName FROM OfRow__c => Owner null
+OfTest.selectFirstName	62.0	istest	OBS\nSELECT Owner.FirstName FROM Case => Owner null\nSELECT Owner.FirstName FROM OfRow__c => Owner null
+OfTest.selectFirstName	67.0	istest	OBS\nSELECT Owner.FirstName FROM Case => Owner null\nSELECT Owner.FirstName FROM OfRow__c => Owner null
+OfTest.selectFirstName	68.0	istest	OBS\nSELECT Owner.FirstName FROM Case => Owner null\nSELECT Owner.FirstName FROM OfRow__c => Owner null
+OfTest.selectIsActive	50.0	istest	OBS\nSELECT Owner.IsActive FROM Case => Owner null\nSELECT Owner.IsActive FROM OfRow__c => Owner null
+OfTest.selectIsActive	62.0	istest	OBS\nSELECT Owner.IsActive FROM Case => Owner null\nSELECT Owner.IsActive FROM OfRow__c => Owner null
+OfTest.selectIsActive	67.0	istest	OBS\nSELECT Owner.IsActive FROM Case => Owner null\nSELECT Owner.IsActive FROM OfRow__c => Owner null
+OfTest.selectIsActive	68.0	istest	OBS\nSELECT Owner.IsActive FROM Case => Owner null\nSELECT Owner.IsActive FROM OfRow__c => Owner null
+OfTest.selectNameEmail	50.0	istest	OBS\nSELECT Owner.Name, Owner.Email FROM Case => Owner null, Owner null\nSELECT Owner.Name, Owner.Email FROM OfRow__c => Owner null, Owner null
+OfTest.selectNameEmail	62.0	istest	OBS\nSELECT Owner.Name, Owner.Email FROM Case => Owner null, Owner null\nSELECT Owner.Name, Owner.Email FROM OfRow__c => Owner null, Owner null
+OfTest.selectNameEmail	67.0	istest	OBS\nSELECT Owner.Name, Owner.Email FROM Case => Owner null, Owner null\nSELECT Owner.Name, Owner.Email FROM OfRow__c => Owner null, Owner null
+OfTest.selectNameEmail	68.0	istest	OBS\nSELECT Owner.Name, Owner.Email FROM Case => Owner null, Owner null\nSELECT Owner.Name, Owner.Email FROM OfRow__c => Owner null, Owner null
+OfTest.selectProfileName	50.0	istest	OBS\nSELECT Owner.Profile.Name FROM Case => Owner null\nSELECT Owner.Profile.Name FROM OfRow__c => Owner null
+OfTest.selectProfileName	62.0	istest	OBS\nSELECT Owner.Profile.Name FROM Case => Owner null\nSELECT Owner.Profile.Name FROM OfRow__c => Owner null
+OfTest.selectProfileName	67.0	istest	OBS\nSELECT Owner.Profile.Name FROM Case => Owner null\nSELECT Owner.Profile.Name FROM OfRow__c => Owner null
+OfTest.selectProfileName	68.0	istest	OBS\nSELECT Owner.Profile.Name FROM Case => Owner null\nSELECT Owner.Profile.Name FROM OfRow__c => Owner null
+OfTest.selectUserRoleName	50.0	istest	OBS\nSELECT Owner.UserRole.Name FROM Case => Owner null\nSELECT Owner.UserRole.Name FROM OfRow__c => Owner null
+OfTest.selectUserRoleName	62.0	istest	OBS\nSELECT Owner.UserRole.Name FROM Case => Owner null\nSELECT Owner.UserRole.Name FROM OfRow__c => Owner null
+OfTest.selectUserRoleName	67.0	istest	OBS\nSELECT Owner.UserRole.Name FROM Case => Owner null\nSELECT Owner.UserRole.Name FROM OfRow__c => Owner null
+OfTest.selectUserRoleName	68.0	istest	OBS\nSELECT Owner.UserRole.Name FROM Case => Owner null\nSELECT Owner.UserRole.Name FROM OfRow__c => Owner null
+OfTest.whereAlias	50.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Alias = value => 0\nSELECT COUNT() FROM OfRow__c WHERE Owner.Alias = value => 0
+OfTest.whereAlias	62.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Alias = value => 0\nSELECT COUNT() FROM OfRow__c WHERE Owner.Alias = value => 0
+OfTest.whereAlias	67.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Alias = value => 0\nSELECT COUNT() FROM OfRow__c WHERE Owner.Alias = value => 0
+OfTest.whereAlias	68.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Alias = value => 0\nSELECT COUNT() FROM OfRow__c WHERE Owner.Alias = value => 0
+OfTest.whereEmail	50.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Email = value => 0\nSELECT COUNT() FROM OfRow__c WHERE Owner.Email = value => 0
+OfTest.whereEmail	62.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Email = value => 0\nSELECT COUNT() FROM OfRow__c WHERE Owner.Email = value => 0
+OfTest.whereEmail	67.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Email = value => 0\nSELECT COUNT() FROM OfRow__c WHERE Owner.Email = value => 0
+OfTest.whereEmail	68.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Email = value => 0\nSELECT COUNT() FROM OfRow__c WHERE Owner.Email = value => 0
+OfTest.whereProfileName	50.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Profile.Name = value => 1\nSELECT COUNT() FROM OfRow__c WHERE Owner.Profile.Name = value => 1
+OfTest.whereProfileName	62.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Profile.Name = value => 1\nSELECT COUNT() FROM OfRow__c WHERE Owner.Profile.Name = value => 1
+OfTest.whereProfileName	67.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Profile.Name = value => 1\nSELECT COUNT() FROM OfRow__c WHERE Owner.Profile.Name = value => 1
+OfTest.whereProfileName	68.0	istest	OBS\nSELECT COUNT() FROM Case WHERE Owner.Profile.Name = value => 1\nSELECT COUNT() FROM OfRow__c WHERE Owner.Profile.Name = value => 1

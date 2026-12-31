@@ -40,6 +40,20 @@ func (e *Engine) flowContextFormulaValueWithCapturedBindings(expression string, 
 }
 
 func (e *Engine) evaluateFlowContextFormula(expression string, frame *flowFrame, record storage.Record) (storage.Value, bool) {
+	return e.evaluateFlowFormulaWithInputs(expression, frame, record, false)
+}
+
+// An action can receive null from a valid formula with no result. Keep
+// unread references and unsupported expressions distinct from that case.
+func (e *Engine) flowActionFormula(expression string, frame *flowFrame) (storage.Value, bool) {
+	if frame == nil {
+		return storage.Value{}, false
+	}
+	return e.evaluateFlowFormulaWithInputs(expression, frame, flowFrameFormulaRecord(frame), true)
+}
+
+func (e *Engine) evaluateFlowFormulaWithInputs(expression string, frame *flowFrame, record storage.Record, action bool) (storage.Value, bool) {
+	e.flowFormulaIDs(&record, frame)
 	tokens := tokenizeFormula(html.UnescapeString(expression))
 	bound := make([]formulaToken, 0, len(tokens))
 	for i := 0; i < len(tokens); i++ {
@@ -51,6 +65,16 @@ func (e *Engine) evaluateFlowContextFormula(expression string, frame *flowFrame,
 		bound = append(bound, token)
 	}
 	resolve := func(reference string) (formulaValue, bool, bool) {
+		if action && neverRead(reference) {
+			if value, ok := e.flowActionGlobal(reference, frame); ok {
+				return formulaStorageValue(value), true, true
+			}
+		}
+		if action {
+			if read := e.flowActionOperand(reference, frame); read.state == flowKnown {
+				return formulaStorageValue(read.value), true, true
+			}
+		}
 		if value, handled, ok := frame.apexFormulaReference(reference); handled {
 			return value, true, ok
 		}
@@ -75,6 +99,12 @@ func (e *Engine) evaluateFlowContextFormula(expression string, frame *flowFrame,
 			value, ok := e.flowCurrentUserID()
 			return formulaStorageValue(value), true, ok
 		}
+		if user, path := flowUserPath(reference); user && e.Org != nil {
+			// Another field of the running user, as a value of the flow reads it.
+			if value, known := e.flowUserValue(path); known {
+				return formulaStorageValue(value), true, true
+			}
+		}
 		if strings.Contains(reference, ":") {
 			value, ok := e.flowTypedUserID(reference, frame)
 			return formulaStorageValue(value), true, ok
@@ -86,7 +116,7 @@ func (e *Engine) evaluateFlowContextFormula(expression string, frame *flowFrame,
 		}
 		return formulaValue{}, false, false
 	}
-	value, _, ok := evaluateFlowFormulaParser(formulaParser{tokens: bound, record: record, org: e.Org, userID: e.systemUserID(), permissionUserFields: e.PermissionUserFields, assignmentActive: e.formulaEvaluationOptions().AssignmentActive, flowTextNulls: true, flowReference: resolve})
+	value, _, ok := evaluateFlowFormulaParser(formulaParser{tokens: bound, record: record, org: e.Org, userID: e.systemUserID(), permissionUserFields: e.PermissionUserFields, permissionSources: e.formulaPermissionSources, flowTextNulls: true, preserveNumericNull: !frame.processInterview, flowNumberNulls: !frame.processInterview, flowReference: resolve, flowActionInput: action})
 	return value, ok
 }
 
@@ -107,6 +137,20 @@ func compareFlowTextNulls(left, right formulaValue, operator string) (bool, bool
 		return left.asString() != right.asString(), true
 	}
 	return false, false
+}
+
+// flowComparisonWithoutValue reports a comparison of nothing with a number, a date or a
+// checkbox. Its result is nothing: IF takes the other way, and a checkbox cannot store it
+// (NATIVE flow_empty_numbers/org.tsv ifNum, ifGreater, equalsZero, 62.0).
+func flowComparisonWithoutValue(left, right formulaValue) bool {
+	if (left.kind == formulaNull) == (right.kind == formulaNull) {
+		return false
+	}
+	other := left
+	if left.kind == formulaNull {
+		other = right
+	}
+	return other.kind != formulaString
 }
 
 // Resolve only the observed lookup-resource relationship:User.Id shape. The

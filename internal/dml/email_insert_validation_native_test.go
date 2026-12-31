@@ -51,18 +51,19 @@ func TestEmailInsertValidationNativeConformance(t *testing.T) {
 	}
 }
 
-// These uncaptured shapes retain the origin/main result, including its message.
+// These uncaptured shapes retain the origin/main result. The message of a text without an
+// @ is captured since (save_ends_values/org.tsv apex_mail istest 62.0).
 func TestEmailInsertValidationUncapturedNeighborsMatchBase(t *testing.T) {
 	field := storage.Field{APIName: "Email", Label: "Email", DisplayType: "EMAIL"}
 	for _, text := range []string{"user@例え.テスト.", "a@@example.com.", "a@sub.example.com.", "a@example1.com.", `""quoted local""@example.com`, "not-an-address", "x@y.example"} {
 		value := storage.StringValue(text)
 		var base error
 		if InvalidEmailValue(value) {
-			base = dmlErrorf("INVALID_EMAIL_ADDRESS", []string{"Email"}, "dml: invalid email address for field %s.%s", "Contact", "Email")
+			base = dmlErrorf("INVALID_EMAIL_ADDRESS", []string{"Email"}, "Email: invalid email address: %s", text)
 		}
 		got := validateInsertEmailField("Contact", "Email", field, value)
 		if got == nil && base != nil {
-			got = validateEmailField("Contact", "Email", field, value)
+			got = validateEmailField("Email", field, value)
 		}
 		if !reflect.DeepEqual(got, base) {
 			t.Errorf("%q: got %#v, base %#v", text, got, base)

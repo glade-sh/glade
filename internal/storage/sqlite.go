@@ -46,6 +46,10 @@ type ProjectBinding struct {
 	ProjectFeatures   []string `json:"projectFeatures,omitzero"`
 	CustomAppCount    int      `json:"customAppCount,omitempty"`
 	HasCustomAppCount bool     `json:"-"`
+	// DefinitionFingerprint is empty in databases of earlier releases.
+	DefinitionFingerprint string `json:"definitionFingerprint,omitempty"`
+	// LoadFault is a part of the project that did not load. It is not saved.
+	LoadFault error `json:"-"`
 }
 
 const (
@@ -66,6 +70,7 @@ const (
 	metaProjectNamespace         = "glade.project.namespace"
 	metaProjectFeatures          = "glade.project.features"
 	metaProjectCustomAppCount    = "glade.project.customAppCount"
+	metaProjectDefinitions       = "glade.project.definitionFingerprint"
 )
 
 type sqliteMigration struct {
@@ -348,6 +353,14 @@ func (s *SQLiteStore) trackUnchanged(org *OrgState) error {
 	if err := stamp.readDataVersion(tx); err != nil {
 		return err
 	}
+	// Another process can have raised the version since the database was opened.
+	var version int
+	if err := tx.QueryRow(`pragma user_version`).Scan(&version); err != nil {
+		return err
+	}
+	if err := checkSQLiteReaderVersion(version); err != nil {
+		return err
+	}
 	var created bool
 	if err := tx.QueryRow(`select exists(select 1 from sqlite_schema where type = 'table' and name = 'org_meta')`).Scan(&created); err != nil {
 		return err
@@ -430,6 +443,10 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(any, []byte, bool)) (OrgS
 			}
 		case metaOrgID:
 			org.OrgID = value
+		case metaOrgReplacements:
+			if org.replacements, err = strconv.ParseUint(value, 10, 64); err != nil {
+				return OrgState{}, fmt.Errorf("storage: decode org replacements: %w", err)
+			}
 		case metaAPIVersion:
 			org.APIVersion = value
 		case metaNamespace:
@@ -549,6 +566,7 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(any, []byte, bool)) (OrgS
 	var id ID
 	var raw sql.RawBytes
 	jobKeys := make(map[ID]string, len(org.localJobs))
+	converted := make(map[string]map[string]bool)
 	for recordRows.Next() {
 		if err := recordRows.Scan(&objectName, &id, &raw); err != nil {
 			return OrgState{}, err
@@ -581,6 +599,12 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(any, []byte, bool)) (OrgS
 			_, duplicate := object.Records[id]
 			verifyRecord(org.sqliteRecordValue(record), raw, duplicate)
 		}
+		// Older versions stored some values in the form of the request. The row
+		// on disk keeps it until the record is saved again.
+		var changed []string
+		if record, changed = RecordForm(object.Definition, record); len(changed) != 0 {
+			noteConvertedFields(converted, objectName, object.Definition, changed)
+		}
 		object.PutRecord(id, record)
 		org.Objects[objectName] = object
 	}
@@ -596,6 +620,7 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(any, []byte, bool)) (OrgS
 		org.localClaim = nil
 	}
 	RefreshGeneratedCurrencyChoices(&org)
+	warnSharedUniqueValues(org, converted)
 	return org, nil
 }
 
@@ -764,6 +789,10 @@ func applySQLiteOrgMetadata(meta map[string]string, org OrgState, domainURL stri
 	setMetaValue(meta, metaNamespace, org.Namespace)
 	setMetaValue(meta, metaSourceNamespaces, strings.Join(org.sourceNamespaces, ","))
 	setMetaValue(meta, metaOrgDomainURL, domainURL)
+	delete(meta, metaOrgReplacements)
+	if org.replacements != 0 {
+		meta[metaOrgReplacements] = strconv.FormatUint(org.replacements, 10)
+	}
 	setMetaValue(meta, metaOrgMetadata, string(metadata))
 	delete(meta, localJobLeaseKey)
 	if c := org.localClaim; c != nil && c.matches(org.Objects["AsyncApexJob"].Records[c.ID]) {
@@ -854,6 +883,8 @@ func sqliteProjectBinding(meta map[string]string) (ProjectBinding, bool, error) 
 		SchemaFingerprint: meta[metaProjectSchemaFingerprint],
 		SourceAPIVersion:  meta[metaProjectSourceAPIVersion],
 		Namespace:         meta[metaProjectNamespace],
+
+		DefinitionFingerprint: meta[metaProjectDefinitions],
 	}
 	if raw, ok := meta[metaProjectFeatures]; ok {
 		if err := json.Unmarshal([]byte(raw), &binding.ProjectFeatures); err != nil {
@@ -907,7 +938,13 @@ func (s *SQLiteStore) BackfillProjectFeatures(binding ProjectBinding) error {
 
 // RefreshProjectBinding recomputes the project refresh from a write-locked
 // database snapshot and commits the refreshed state and binding together.
-func (s *SQLiteStore) RefreshProjectBinding(binding ProjectBinding, refresh func(OrgState, ProjectBinding, bool) (OrgState, bool, error)) (_ OrgState, err error) {
+func (s *SQLiteStore) RefreshProjectBinding(binding ProjectBinding, refresh func(OrgState, ProjectBinding, bool) (OrgState, bool, error)) (OrgState, error) {
+	return s.RefreshProject(&binding, refresh)
+}
+
+// RefreshProject is RefreshProjectBinding for a refresh that can correct the
+// binding before it is saved.
+func (s *SQLiteStore) RefreshProject(binding *ProjectBinding, refresh func(OrgState, ProjectBinding, bool) (OrgState, bool, error)) (_ OrgState, err error) {
 	conn, tx, stamp, err := s.beginSQLiteSnapshot(nil)
 	if err != nil {
 		return OrgState{}, err
@@ -946,7 +983,7 @@ func (s *SQLiteStore) RefreshProjectBinding(binding ProjectBinding, refresh func
 	if err != nil || (bound && !changed) {
 		return org, err
 	}
-	values, err := sqliteProjectBindingValues(binding)
+	values, err := sqliteProjectBindingValues(*binding)
 	if err != nil {
 		return OrgState{}, err
 	}
@@ -1018,6 +1055,7 @@ func sqliteProjectBindingValues(binding ProjectBinding) (map[string]string, erro
 		metaProjectNamespace:         binding.Namespace,
 		metaProjectFeatures:          "",
 		metaProjectCustomAppCount:    strconv.Itoa(binding.CustomAppCount),
+		metaProjectDefinitions:       binding.DefinitionFingerprint,
 	}
 	if binding.ProjectFeatures != nil {
 		features, err := json.Marshal(binding.ProjectFeatures)

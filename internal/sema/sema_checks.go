@@ -3324,7 +3324,8 @@ func (c querySemanticsChecker) featureFieldUnavailable(objectName, fieldName str
 	sourceUnavailable := permissionUnknown || capturedFlowField || c.savedKnowledgeQueryFieldUnavailable(objectName, fieldName) ||
 		storage.StandardWebStoreOptionUnavailable(objectName, fieldName, c.apiVersion, c.shapeFeatures, true) ||
 		storage.StandardFieldAbsentFromDeveloperShape(objectName, fieldName, c.shapeFeatures)
-	if !sourceUnavailable && !storage.StandardFeatureHasVersionedFields(objectName) && !storage.StandardFeatureHasNamedOnlyFields(objectName) {
+	if !sourceUnavailable && !storage.StandardFeatureHasVersionedFields(objectName) && !storage.StandardFeatureHasNamedOnlyFields(objectName) &&
+		(!storage.StandardAccountTier(objectName, fieldName) || !apexversion.NewRefusalsApply(c.requestedAPI)) {
 		return false
 	}
 	visible, captured := storage.StandardSourceFieldVersion(objectName, fieldName, strconv.Itoa(c.apiVersion)+".0")

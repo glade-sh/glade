@@ -1,0 +1,10 @@
+capture: setuprows
+started: 2026-12-29T09:50:54Z
+finished: 2026-12-29T09:53:25Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: classes 49.0, 50.0, 67.0 (class_api read back), @IsTest, DML inside runAs(the administrator). del_<object>: one row of the object is inserted and deleted, then: counts by Id (plain, ALL ROWS), IsDeleted as a column, undelete statement, Database.undelete(id, false), Database.emptyRecycleBin(id), a second delete. del_PermissionSet_children: the rows of a deleted permission set.
+sp_objectRow: ObjectPermissions row (Read + View All) deleted after a savepoint, then a rollback; then what the assigned user sees.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+The replay assigns the permission set CwAdmin to the running user, so that its plain insert of a record works at 67.0 too, where the class of the capture had "insert as system".

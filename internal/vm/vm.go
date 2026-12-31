@@ -396,6 +396,7 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 		vm.submitAfterStopDrain(job)
 		return Null, nil
 	}
+	vm.noteAttemptFuture(job)
 	vm.submitAsyncJob(&vm.testContext.AsyncJobs, job)
 	// The saved-test UW10 and UW10Qualified native rows show that submitting
 	// a callout-enabled future leaves pending work through source API 59.
@@ -1265,7 +1266,10 @@ func parsePlatformDatetime(value Value) (time.Time, error) {
 	}
 	parsed, err := parseDatetimeTextAllowDateOnly(text)
 	if err != nil {
-		return parsePlatformDatetimeText(text)
+		if parsed, err = parsePlatformDatetimeText(text); err != nil {
+			return time.Time{}, newExceptionError("System.TypeException", "Invalid date/time: "+text)
+		}
+		return parsed, nil
 	}
 	return parsed.UTC(), nil
 }
@@ -2161,7 +2165,7 @@ func parsePlatformTime(value Value) (time.Duration, error) {
 	}
 	parsed, err := parseTimeText(text)
 	if err != nil {
-		return 0, err
+		return 0, newExceptionError("System.TypeException", "Invalid time: "+text)
 	}
 	t, err := time.Parse("15:04:05.000", ensureTimeMillis(parsed))
 	if err != nil {
@@ -5761,6 +5765,7 @@ func runtimeError(thrown Value, stack []callFrame) error {
 		testResultMessageOnly:      thrown.exceptionFlags&exceptionTestResultMessageOnly != 0,
 		builtinUnexpectedException: strings.EqualFold(errorType, "UnexpectedException") && !thrown.classInstance,
 		projectException:           thrown.projectClass || thrown.classInstance,
+		exceptionRefs:              exceptionRefs(thrown),
 	}
 	if len(stack) != 0 {
 		err.Stack = stackFrames(dropActiveEntryFrame(stack))

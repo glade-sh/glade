@@ -1,8 +1,8 @@
 package dml
 
 import (
+	"slices"
 	"strings"
-	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -37,42 +37,15 @@ func (e *Engine) canEditLockedRecord(objectName string) bool {
 			parents = append(parents, ps.ID)
 		}
 	}
-	for _, assignment := range e.Org.Objects["PermissionSetAssignment"].Records {
-		if !e.approvalAssignmentActive(assignment) || !storage.IDsEqual(approvalPermissionID(assignment, "AssigneeId"), uid) {
-			continue
+	for _, source := range e.userGrants(uid).Sources {
+		if source.GivesUserPermission(e.Org, "PermissionsModifyAllData") {
+			return true
 		}
-		groupID := approvalPermissionID(assignment, "PermissionSetGroupId")
-		if groupID == "" {
-			parents = append(parents, approvalPermissionID(assignment, "PermissionSetId"))
-			continue
-		}
-		// Group components have to be evaluated together: muting affects this
-		// group only, while directly assigned permission sets remain effective.
-		var members []storage.ID
-		mutedData, mutedObject := false, false
-		for _, component := range e.Org.Objects["PermissionSetGroupComponent"].Records {
-			if component.System.IsDeleted || !storage.IDsEqual(approvalPermissionID(component, "PermissionSetGroupId"), groupID) {
-				continue
-			}
-			id := approvalPermissionID(component, "PermissionSetId")
-			_, mute, exists := storage.LookupRecordByID(e.Org.Objects["MutingPermissionSet"].Records, id)
-			if exists {
-				if !mute.System.IsDeleted {
-					mutedData = mutedData || approvalPermissionTrue(mute, "PermissionsModifyAllData")
-					mutedObject = mutedObject || e.approvalObjectModifyAll(id, objectName)
-				}
-				continue
-			}
-			members = append(members, id)
-		}
-		for _, member := range members {
-			_, ps, exists := storage.LookupRecordByID(e.Org.Objects["PermissionSet"].Records, member)
-			if !exists || ps.System.IsDeleted {
-				continue
-			}
-			if !mutedData && approvalPermissionTrue(ps, "PermissionsModifyAllData") || !mutedObject && e.approvalObjectModifyAll(member, objectName) {
-				return true
-			}
+		// NATIVE approval_grant_activity: a mute takes away from its group only.
+		if e.approvalObjectModifyAll(storage.ID(source.ID), objectName) && !slices.ContainsFunc(source.Mutes, func(mute string) bool {
+			return e.approvalObjectModifyAll(storage.ID(mute), objectName)
+		}) {
+			return true
 		}
 	}
 	for _, parent := range parents {
@@ -93,28 +66,6 @@ func (e *Engine) canEditLockedRecord(objectName string) bool {
 		}
 	}
 	return false
-}
-
-func (e *Engine) approvalAssignmentActive(assignment storage.Record) bool {
-	if assignment.System.IsDeleted || approvalPermissionTrue(assignment, "IsRevoked") {
-		return false
-	}
-	// IsActive is computed by Salesforce; local inserts currently retain the
-	// schema default, so derive activity from revocation and expiration.
-	if expiry, present := assignment.GetField("ExpirationDate"); present && expiry.Kind != storage.ValueNull && expiry.String != "" {
-		when, err := time.Parse(time.RFC3339Nano, expiry.String)
-		if err != nil {
-			return false
-		}
-		now := time.Now()
-		if e.Now != nil {
-			now = e.Now()
-		}
-		if !when.After(now) {
-			return false
-		}
-	}
-	return true
 }
 
 func (e *Engine) approvalObjectModifyAll(parent storage.ID, objectName string) bool {

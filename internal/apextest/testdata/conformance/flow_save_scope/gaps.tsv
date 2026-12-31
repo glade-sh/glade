@@ -22,13 +22,11 @@ SaveScopeTest.refTrigger	missing	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATIO
 SaveScopeTest.removeAccept		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
 SaveScopeTest.removeAccept	extra	67.0 68.0	(no answer)	ok ok ok changed 0 left 0
 SaveScopeTest.removeAccept	match	67.0 68.0	(no answer)	ok ok ok changed 0 left 0
-SaveScopeTest.removeAccept	missing	50.0 62.0	CANNOT_EXECUTE_FLOW_TRIGGER ok ok changed 0 left 1	ok ok ok changed 0 left 1
-SaveScopeTest.removeAccept	missing	67.0 68.0	(no answer)	ok ok ok changed 0 left 1
+SaveScopeTest.removeAccept	missing	67.0 68.0	(no answer)	CANNOT_EXECUTE_FLOW_TRIGGER ok ok changed 0 left 1
 SaveScopeTest.removeTrigger		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
 SaveScopeTest.removeTrigger	extra	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 0
 SaveScopeTest.removeTrigger	match	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 0
-SaveScopeTest.removeTrigger	missing	50.0 62.0	CANNOT_EXECUTE_FLOW_TRIGGER FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1
-SaveScopeTest.removeTrigger	missing	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1
+SaveScopeTest.removeTrigger	missing	67.0 68.0	(no answer)	CANNOT_EXECUTE_FLOW_TRIGGER FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 0 left 1
 scopes		67.0 68.0	System.QueryException: No such column 'ShortText__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	(no answer)
 scopes	byId	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 1
 scopes	byName	67.0 68.0	(no answer)	ok FIELD_CUSTOM_VALIDATION_EXCEPTION ok changed 1 left 1

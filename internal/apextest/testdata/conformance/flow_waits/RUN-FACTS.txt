@@ -1,0 +1,4 @@
+capture: flow-waits, 2026-12-29, one-day Developer scratch org, flows and classes 62.0, @IsTest.
+org.tsv: the first pass. An autolaunched flow, started from Apex: "before", a Wait with alarm
+events one day ahead, "event1", "default" and "after". Salesforce refuses a Wait in a flow that a
+record starts, and the call of a flow with a Wait from such a flow.

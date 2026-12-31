@@ -190,19 +190,31 @@ System.assertEquals(b.Id, hits[0].Id);
 	}
 }
 
-func TestCaseSnippetPreservesOtherFieldSnippets(t *testing.T) {
+// Each field with the term gives one part, and no field has a text of its own.
+// No row has the term in both Subject and Description.
+// NATIVE internal/apextest/testdata/conformance/search_snippets/org.tsv saved 50.0, 62.0, 67.0, 68.0
+func TestCaseSnippetJoinsItsFields(t *testing.T) {
 	record := storage.Record{Object: "Case", Fields: map[string]storage.Value{
 		"Subject":     storage.StringValue("copper qzx"),
 		"Description": storage.StringValue("extra copper"),
+		"Hidden__c":   storage.StringValue("copper hidden"),
+		"Origin":      storage.StringValue("Phone"),
 	}}
-	snippet, fields := soslSnippetsForRecord(record, true, []sosl.SearchTerm{{Text: "copper"}})
-	// NATIVE snip_case sosl_search_matrix/org.tsv:258 anonymous 50.0
-	if snippet != "<mark>copper</mark> qzx" {
-		t.Errorf("default snippet = %q", snippet)
-	}
-	for field, want := range map[string]string{"Subject": "", "Description": "extra copper"} {
-		if value := fields.Coll.GetMap()[mapKey(String(field))]; value.Kind != ValueString || value.Text != want {
-			t.Errorf("%s snippet = %#v, want %q", field, value, want)
+	terms := []sosl.SearchTerm{{Text: "copper"}}
+	for hidden, want := range map[string]string{
+		"":            "<mark>copper</mark> qzx...extra <mark>copper</mark>...<mark>copper</mark> hidden",
+		"Subject":     "extra <mark>copper</mark>...<mark>copper</mark> hidden",
+		"Description": "<mark>copper</mark> qzx...<mark>copper</mark> hidden",
+		"Hidden__c":   "<mark>copper</mark> qzx...extra <mark>copper</mark>",
+	} {
+		snippet, fields := soslSnippetsForRecord(record, true, terms, func(field string) bool { return field != hidden })
+		if snippet != want || len(fields.Coll.GetMap()) != 0 {
+			t.Errorf("without %q: %q, by field %v", hidden, snippet, fields)
 		}
+	}
+	record.Fields = map[string]storage.Value{"Subject": storage.StringValue("copper qzx")}
+	// NATIVE snip_case sosl_search_matrix/org.tsv:258 anonymous 50.0
+	if snippet, _ := soslSnippetsForRecord(record, true, terms, nil); snippet != "<mark>copper</mark> qzx" {
+		t.Errorf("default snippet = %q", snippet)
 	}
 }

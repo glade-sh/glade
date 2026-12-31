@@ -226,6 +226,10 @@ func historicalToolingQueryRoute(r *http.Request, parts []string, version string
 	if len(parts) == 4 {
 		return r.Method == http.MethodGet
 	}
+	// "sf apex get log" reads a log and its Body at the version of the project.
+	if len(parts) >= 7 && parts[4] == "sobjects" && parts[5] == "ApexLog" {
+		return r.Method == http.MethodGet && (len(parts) == 7 || len(parts) == 8 && parts[7] == "Body")
+	}
 	if parts[4] == "queryAll" {
 		return len(parts) == 5
 	}
@@ -354,6 +358,8 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 			return
 		}
 		writeJSON(w, http.StatusOK, readablePayload(a, parts[1], toolingRecordPayload(record, version)))
+	case (len(parts) == 3 || len(parts) == 4 && parts[3] == "Body") && parts[0] == "sobjects" && parts[1] == "ApexLog" && parts[2] != "describe":
+		s.handleApexLogRecord(w, r, version, parts[2:])
 	case len(parts) == 2 && parts[0] == "sobjects" && isToolingMetadataObject(parts[1]):
 		writeUnsupportedToolingMetadata(w, r, parts[1], "object collection", toolingCollectionMethods(parts[1])...)
 	case len(parts) >= 3 && parts[0] == "sobjects" && isToolingMetadataObject(parts[1]):
@@ -426,6 +432,10 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 	}
 	if strings.EqualFold(query.Object, "PermissionSetAssignment") && capturedRESTMajor(version) == 51 {
 		writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "INVALID_TYPE", Message: "sObject type 'PermissionSetAssignment' is not supported."}})
+		return
+	}
+	if strings.EqualFold(query.Object, "ApexLog") && !allRows {
+		s.handleApexLogQuery(w, r, version, queryText, query)
 		return
 	}
 	_, held := storage.ResolveVisibleObjectName(*s.Org, query.Object)
@@ -1198,7 +1208,7 @@ func bulkQueryHasSimpleScalarProjection(query soql.Query) bool {
 }
 
 func (s *Server) writeBulkQueryJobRecord(w http.ResponseWriter, r *http.Request, id string) {
-	job, ok := s.lookupBulkQueryJob(id)
+	job, ok := s.lookupBulkQueryJob(r, id)
 	if !ok {
 		writeSalesforceError(w, errUnknownEndpoint, "Bulk API v2 query job not found")
 		return
@@ -1206,9 +1216,14 @@ func (s *Server) writeBulkQueryJobRecord(w http.ResponseWriter, r *http.Request,
 	writeBulkJSON(w, http.StatusOK, bulkQueryJobPayload(job, false))
 }
 
-func (s *Server) lookupBulkQueryJob(id string) (bulkQueryJob, bool) {
+// lookupBulkQueryJob finds a job that the caller may read. Its records were
+// selected with the access of its creator.
+func (s *Server) lookupBulkQueryJob(r *http.Request, id string) (bulkQueryJob, bool) {
 	job, ok := s.bulkQueryJobs[id]
-	return job, ok
+	if !ok || !s.mayUseBulkJob(r, job.creator) {
+		return bulkQueryJob{}, false
+	}
+	return job, true
 }
 
 func bulkQueryJobPayload(job bulkQueryJob, create bool) map[string]any {

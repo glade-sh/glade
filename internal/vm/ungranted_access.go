@@ -138,17 +138,8 @@ func (vm *VM) ungrantedObjectDenied(user Value, profileName, profileID, profileS
 // under a custom and a standard profile alike. Custom settings and custom
 // metadata stay closed and field permissions still apply (L2Vad v0, v3, v4).
 func (vm *VM) allDataGrantsObject(user Value, profileSetID, objectName, method string) bool {
-	permissions := []string{"PermissionsModifyAllData"}
-	switch method {
-	case "isAccessible":
-		permissions = append(permissions, "PermissionsViewAllData")
-	case "isCreateable", "isUpdateable", "isDeletable":
-	default:
-		return false
-	}
-	name, _, ok := vm.describeObjectDefinition(objectName)
-	if !ok || !vm.grantRuleCaptured(name) ||
-		!vm.ordinaryCustomPermissionObject(name) && !vm.ordinaryCustomEvent(name) && !storage.PermissionableStandardObject(name) {
+	permissions := vm.allDataPermissions(objectName, method)
+	if len(permissions) == 0 {
 		return false
 	}
 	for _, permission := range permissions {
@@ -159,12 +150,31 @@ func (vm *VM) allDataGrantsObject(user Value, profileSetID, objectName, method s
 	if vm.recordHasAnyBooleanPermission("Profile", stringField(user, "ProfileId"), permissions...) {
 		return true
 	}
-	for _, id := range append([]string{profileSetID}, vm.assignedPermissionSetIDs(stringField(user, "Id"))...) {
-		if vm.recordHasAnyBooleanPermission("PermissionSet", id, permissions...) {
-			return true
-		}
+	return vm.recordHasAnyBooleanPermission("PermissionSet", profileSetID, permissions...) ||
+		vm.assignedUserPermission(stringField(user, "Id"), permissions...)
+}
+
+// allDataPermissions lists the permissions that open the object for the method
+// without a row for it.
+func (vm *VM) allDataPermissions(objectName, method string) []string {
+	permissions := []string{"PermissionsModifyAllData"}
+	switch method {
+	case "isAccessible":
+		permissions = append(permissions, "PermissionsViewAllData")
+	case "isCreateable", "isUpdateable", "isDeletable":
+	default:
+		return nil
 	}
-	return false
+	name, _, ok := vm.describeObjectDefinition(objectName)
+	if !ok || !vm.grantRuleCaptured(name) || !vm.allDataObject(name) {
+		return nil
+	}
+	return permissions
+}
+
+// allDataObject reports an object that View All Data and Modify All Data open.
+func (vm *VM) allDataObject(name string) bool {
+	return vm.ordinaryCustomPermissionObject(name) || vm.ordinaryCustomEvent(name) || storage.PermissionableStandardObject(name)
 }
 
 // ungrantedCustomSettingDenied reports a custom setting the user may not use:
@@ -235,14 +245,8 @@ func (vm *VM) viewsAllCustomSettings(user Value, profileSetID string) bool {
 	if userHasPermission(user, "ViewAllCustomSettings") {
 		return true
 	}
-	for _, id := range append([]string{profileSetID}, vm.assignedPermissionSetIDs(stringField(user, "Id"))...) {
-		if record, ok := vm.findOrgRecord("PermissionSet", storage.ID(id)); ok {
-			if flag, ok := record.GetField("PermissionsViewAllCustomSettings"); ok && flag.Kind == storage.ValueBoolean && flag.Boolean {
-				return true
-			}
-		}
-	}
-	return false
+	return vm.recordHasAnyBooleanPermission("PermissionSet", profileSetID, "PermissionsViewAllCustomSettings") ||
+		vm.assignedUserPermission(stringField(user, "Id"), "PermissionsViewAllCustomSettings")
 }
 
 // ungrantedCustomFieldDenied reports an optional custom field. The caller has

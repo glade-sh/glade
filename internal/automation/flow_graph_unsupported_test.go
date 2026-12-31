@@ -87,7 +87,7 @@ func TestRejectedFlowRuleWithoutDefaultKeepsLegacyFallback(t *testing.T) {
 		t.Fatal("rejected connector with path-dependent fallback was compacted")
 	}
 	compiled, diags := flowPopulateBranchFromTarget(storage.FlowBranch{}, "Route0", raw, flowFormulaMap(raw.Formulas), flowVariableMap(raw.Variables))
-	if len(compiled.Steps) != 0 || len(diags) != 1 || !strings.Contains(diags[0].Message, `condition logic "NOT (1)" is not supported`) {
+	if len(compiled.Steps) != 0 || len(diags) != 1 || !strings.Contains(diags[0].Message, `condition logic "1 XOR 1" is not supported`) {
 		t.Fatalf("legacy rejected-connector fallback changed: %#v, %#v", compiled, diags)
 	}
 }
@@ -99,9 +99,9 @@ func loadSharedFlowWithRejectedRule(t *testing.T, depth int) Flow {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// NOT remains unsupported. Rejecting one branch must retain its diagnostic
+	// A logic that is not well formed is unsupported. Rejecting one branch must retain its diagnostic
 	// without expanding all supported shared continuations in the same Flow.
-	rejected := `<rules><name>Rejected</name><conditionLogic>NOT (1)</conditionLogic><conditions><leftValueReference>A</leftValueReference><operator>EqualTo</operator><rightValue><booleanValue>true</booleanValue></rightValue></conditions><connector><targetReference>RejectedAction</targetReference></connector></rules>`
+	rejected := `<rules><name>Rejected</name><conditionLogic>1 XOR 1</conditionLogic><conditions><leftValueReference>A</leftValueReference><operator>EqualTo</operator><rightValue><booleanValue>true</booleanValue></rightValue></conditions><connector><targetReference>RejectedAction</targetReference></connector></rules>`
 	body := strings.Replace(string(text), `<decisions><name>Route0</name>`, `<decisions><name>Route0</name>`+rejected, 1)
 	body = strings.Replace(body, `</Flow>`, `<actionCalls><name>RejectedAction</name><actionType>apex</actionType><actionName>Notice.run</actionName></actionCalls></Flow>`, 1)
 	writeWorkflowTestFile(t, flow.File, body)
@@ -109,7 +109,7 @@ func loadSharedFlowWithRejectedRule(t *testing.T, depth int) Flow {
 	if err != nil || len(flow.Rules) != 1 {
 		t.Fatalf("rejected-rule fixture: error=%v ruleCount=%d", err, len(flow.Rules))
 	}
-	if len(diags) != 1 || !strings.Contains(diags[0].Message, `branch "Rejected" condition logic "NOT (1)" is not supported`) {
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, `branch "Rejected" condition logic "1 XOR 1" is not supported`) {
 		t.Fatalf("rejected-rule diagnostic changed: %#v", diags)
 	}
 	return flow

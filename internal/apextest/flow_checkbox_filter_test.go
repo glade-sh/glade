@@ -8,13 +8,14 @@ import (
 
 // A checkbox compared with an empty Boolean: Equal To finds no record and Not Equal To
 // the checked one only, for each element that filters and each value that can be empty.
-// An element that finds nothing goes on. With a value that is set each finds its records.
+// An element that finds nothing goes on, but Delete Records takes its fault path. With a value that is set each finds its records.
 //
 // Not Equal To holds for both values of $Record itself.
 //
 // NATIVE captures/delete-empty-filter box, boxPrior, boxNe and boxTrue istest 50.0 62.0
 // 67.0 68.0, for the records that Delete Records leaves, and
-// flow-filter-operators/empty-matrix B, F and H istest 62.0. Apex below 50.0 has no row.
+// flow-filter-operators/empty-matrix B, F and H istest 62.0, and for Update Records
+// flow-filter-operators/update-others run1 and run2 istest 62.0. Apex below 50.0 has no row.
 func TestFlowCheckboxFilterWithAnEmptyBoolean(t *testing.T) {
 	const look = `<recordLookups><name>Look</name><label>Look</label>` + flowAt + `<connector><targetReference>Do</targetReference></connector><filterLogic>and</filterLogic><filters><field>Name</field><operator>EqualTo</operator><value><stringValue>nobody</stringValue></value></filters><getFirstRecordOnly>true</getFirstRecordOnly><object>Rp__c</object><storeOutputAutomatically>true</storeOutputAutomatically></recordLookups>`
 	const flag = `<variables><name>flag</name><dataType>Boolean</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>`
@@ -57,11 +58,8 @@ func TestFlowCheckboxFilterWithAnEmptyBoolean(t *testing.T) {
 						if source == "Prior" {
 							swap(`<recordTriggerType>Create</recordTriggerType>`, `<recordTriggerType>CreateAndUpdate</recordTriggerType>`)
 						}
-						// Update Records with a checkbox against a value that is read has no row
-						// on the list: 0.5.4 answers. It had no value for a Boolean that was
-						// never set, and took the two other empty ones for unchecked.
-						if override, old := map[string]string{"UpdateEqualToUnset": "fault", "UpdateNotEqualToUnset": "fault", "UpdateEqualToPrior": "checked", "UpdateNotEqualToGot": ""}[mode]; old {
-							want = override
+						if kind == "Delete" && op == "EqualTo" && source != "Set" && api != "49.0" {
+							want = "none" // Since 0.5.6 a delete that finds nothing is a fault: boxFault, boxPriorFault.
 						}
 						body += fmt.Sprintf("    @IsTest static void %s() { %s('%s', '%s'); }\n", mode, call, mode, want)
 						cases++
@@ -72,7 +70,11 @@ func TestFlowCheckboxFilterWithAnEmptyBoolean(t *testing.T) {
     static void targets(String mode, String want) {
         `+insert+`new List<Rp__c>{ new Rp__c(Name='checked', Box__c=true), new Rp__c(Name='clear') };
         `+insert+`new Rb__c(Name='x', Mode__c=mode, Box__c=true);
-        if (want == 'fault') { System.assertEquals(1, [SELECT COUNT() FROM Rg__c`+read+`], 'no fault'); return; }
+        if (want == 'none') {
+            System.assertEquals('No records in Salesforce match your delete criteria.', [SELECT Text__c FROM Rg__c`+read+`].Text__c);
+            System.assertEquals(2, [SELECT COUNT() FROM Rp__c`+read+`]);
+            return;
+        }
         System.assertEquals(0, [SELECT COUNT() FROM Rg__c`+read+`], 'a fault');
         List<String> left = new List<String>(); for (Rp__c r : [SELECT Name FROM Rp__c WHERE Note__c = null`+read+` ORDER BY Name]) left.add(r.Name);
         System.assertEquals(want, String.join(left, ' '));

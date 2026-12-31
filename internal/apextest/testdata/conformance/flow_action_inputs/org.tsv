@@ -1,0 +1,800 @@
+capture	route	case	outcome
+Fi	rt	Decimal_const_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 7 ; [Decimal,Double] 7 ; [Decimal,Double] 7}
+Fi	rt	Decimal_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Decimal_formula_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 3.00 ; [Decimal,Double] 5.00 ; [Decimal,Double] 7.00}
+Fi	rt	Decimal_lit_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 7.0 ; [Decimal,Double] 7.0 ; [Decimal,Double] 7.0}
+Fi	rt	Decimal_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Decimal_recEmpty_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Decimal_rec_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 1.50 ; [Decimal,Double] 2.50 ; [Decimal,Double] 3.50}
+Fi	rt	Decimal_var_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 7 ; [Decimal,Double] 7 ; [Decimal,Double] 7}
+Fi	rt	Id_const_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(18) ; [Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fi	rt	Id_emptyVar_n3	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	rt	Id_formula_n3	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fi	rt	Id_lit_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(18) ; [Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fi	rt	Id_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Id_recEmpty_n3	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	rt	Id_rec_n3	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fi	rt	Id_var_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(18) ; [Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fi	rt	Integer_const_n3	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 7 ; [Integer,Long,Decimal,Double] 7 ; [Integer,Long,Decimal,Double] 7}
+Fi	rt	Integer_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Integer_formula_n3	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 2 ; [Integer,Long,Decimal,Double] 3 ; [Integer,Long,Decimal,Double] 4}
+Fi	rt	Integer_lit_n3	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 7 ; [Integer,Long,Decimal,Double] 7 ; [Integer,Long,Decimal,Double] 7}
+Fi	rt	Integer_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Integer_recEmpty_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Integer_rec_n3	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 1 ; [Integer,Long,Decimal,Double] 2 ; [Integer,Long,Decimal,Double] 3}
+Fi	rt	Integer_var_n3	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 7 ; [Integer,Long,Decimal,Double] 7 ; [Integer,Long,Decimal,Double] 7}
+Fi	rt	Long_const_n3	saved / saved / saved | calls 1: size 3 {[Long,Decimal,Double] 7 ; [Long,Decimal,Double] 7 ; [Long,Decimal,Double] 7}
+Fi	rt	Long_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Long_formula_n3	saved / saved / saved | calls 1: size 3 {[Long,Decimal,Double] 2 ; [Long,Decimal,Double] 3 ; [Long,Decimal,Double] 4}
+Fi	rt	Long_lit_n3	saved / saved / saved | calls 1: size 3 {[Long,Decimal,Double] 7 ; [Long,Decimal,Double] 7 ; [Long,Decimal,Double] 7}
+Fi	rt	Long_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Long_recEmpty_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Long_rec_n3	saved / saved / saved | calls 1: size 3 {[Long,Decimal,Double] 1 ; [Long,Decimal,Double] 2 ; [Long,Decimal,Double] 3}
+Fi	rt	Long_var_n3	saved / saved / saved | calls 1: size 3 {[Long,Decimal,Double] 7 ; [Long,Decimal,Double] 7 ; [Long,Decimal,Double] 7}
+Fi	rt	String_const_n3	saved / saved / saved | calls 1: size 3 {[String] "lit" ; [String] "lit" ; [String] "lit"}
+Fi	rt	String_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	String_formula_n3	saved / saved / saved | calls 1: size 3 {[String] "text1!" ; [String] "text2!" ; [String] "text3!"}
+Fi	rt	String_lit_n3	saved / saved / saved | calls 1: size 3 {[String] "lit" ; [String] "lit" ; [String] "lit"}
+Fi	rt	String_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	String_recEmpty_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	String_rec_n3	saved / saved / saved | calls 1: size 3 {[String] "text1" ; [String] "text2" ; [String] "text3"}
+Fi	rt	String_var_n3	saved / saved / saved | calls 1: size 3 {[String] "lit" ; [String] "lit" ; [String] "lit"}
+Fi	rt	Boolean_const_n3	saved / saved / saved | calls 1: size 3 {[Boolean] true ; [Boolean] true ; [Boolean] true}
+Fi	rt	Boolean_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Boolean_formula_n3	saved / saved / saved | calls 1: size 3 {[Boolean] false ; [Boolean] true ; [Boolean] false}
+Fi	rt	Boolean_lit_n3	saved / saved / saved | calls 1: size 3 {[Boolean] true ; [Boolean] true ; [Boolean] true}
+Fi	rt	Boolean_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Boolean_rec_n3	saved / saved / saved | calls 1: size 3 {[Boolean] true ; [Boolean] false ; [Boolean] true}
+Fi	rt	Boolean_var_n3	saved / saved / saved | calls 1: size 3 {[Boolean] true ; [Boolean] true ; [Boolean] true}
+Fi	rt	Date_const_n3	saved / saved / saved | calls 1: size 3 {[Date,Datetime] "2026-01-15" ; [Date,Datetime] "2026-01-15" ; [Date,Datetime] "2026-01-15"}
+Fi	rt	Date_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Date_formula_n3	saved / saved / saved | calls 1: size 3 {[Date,Datetime] "2026-01-02" ; [Date,Datetime] "2026-01-03" ; [Date,Datetime] "2026-01-04"}
+Fi	rt	Date_lit_n3	saved / saved / saved | calls 1: size 3 {[Date,Datetime] "2026-01-15" ; [Date,Datetime] "2026-01-15" ; [Date,Datetime] "2026-01-15"}
+Fi	rt	Date_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Date_recEmpty_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Date_rec_n3	saved / saved / saved | calls 1: size 3 {[Date,Datetime] "2026-01-01" ; [Date,Datetime] "2026-01-02" ; [Date,Datetime] "2026-01-03"}
+Fi	rt	Date_var_n3	saved / saved / saved | calls 1: size 3 {[Date,Datetime] "2026-01-15" ; [Date,Datetime] "2026-01-15" ; [Date,Datetime] "2026-01-15"}
+Fi	rt	Datetime_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Datetime_formula_n3	saved / saved / saved | calls 1: size 3 {[Datetime] "2026-01-01T10:00:00.000Z" ; [Datetime] "2026-01-02T10:00:00.000Z" ; [Datetime] "2026-01-03T10:00:00.000Z"}
+Fi	rt	Datetime_lit_n3	saved / saved / saved | calls 1: size 3 {[Datetime] "2026-01-15T10:00:00.000Z" ; [Datetime] "2026-01-15T10:00:00.000Z" ; [Datetime] "2026-01-15T10:00:00.000Z"}
+Fi	rt	Datetime_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Datetime_recEmpty_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Datetime_rec_n3	saved / saved / saved | calls 1: size 3 {[Datetime] "2026-01-01T10:00:00.000Z" ; [Datetime] "2026-01-02T10:00:00.000Z" ; [Datetime] "2026-01-03T10:00:00.000Z"}
+Fi	rt	Datetime_var_n3	saved / saved / saved | calls 1: size 3 {[Datetime] "2026-01-15T10:00:00.000Z" ; [Datetime] "2026-01-15T10:00:00.000Z" ; [Datetime] "2026-01-15T10:00:00.000Z"}
+Fi	rt	Double_const_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 7.0 ; [Decimal,Double] 7.0 ; [Decimal,Double] 7.0}
+Fi	rt	Double_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Double_formula_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 3.0 ; [Decimal,Double] 5.0 ; [Decimal,Double] 7.0}
+Fi	rt	Double_lit_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 7.0 ; [Decimal,Double] 7.0 ; [Decimal,Double] 7.0}
+Fi	rt	Double_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Double_recEmpty_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Double_rec_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 1.5 ; [Decimal,Double] 2.5 ; [Decimal,Double] 3.5}
+Fi	rt	Double_var_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 7.0 ; [Decimal,Double] 7.0 ; [Decimal,Double] 7.0}
+Fi	rt	Id_idText_n3	saved / saved / saved | calls 1: size 3 {[Id,String] acc1(18) ; [Id,String] acc1(18) ; [Id,String] acc1(18)}
+Fi	rt	Id_number_n3	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 1.5 / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 1.5 / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 1.5 | calls 0
+Fi	rt	Id_text_n3	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text1 / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text1 / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text1 | calls 0
+Fi	rt	Integer_fraction_n3	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	rt	String_boolean_n3	saved / saved / saved | calls 1: size 3 {[String] "true" ; [String] "false" ; [String] "true"}
+Fi	rt	String_date_n3	saved / saved / saved | calls 1: size 3 {[String] "January 1, 2026" ; [String] "January 2, 2026" ; [String] "January 3, 2026"}
+Fi	rt	String_datetime_n3	saved / saved / saved | calls 1: size 3 {[String] "1/1/2026, 2:00 AM" ; [String] "1/2/2026, 2:00 AM" ; [String] "1/3/2026, 2:00 AM"}
+Fi	rt	String_id_n3	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fi	rt	String_number_n3	saved / saved / saved | calls 1: size 3 {[String] "1.5" ; [String] "2.5" ; [String] "3.5"}
+Fi	rt	String_whole_n3	saved / saved / saved | calls 1: size 3 {[String] "1" ; [String] "2" ; [String] "3"}
+Fi	rt	AccountList_coll_n3	saved / saved / saved | calls 1: size 3 {[List<SObject>] size 2 ([Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted; [Account] Name acc2, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted) ; [List<SObject>] size 2 ([Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted; [Account] Name acc2, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted) ; [List<SObject>] size 2 ([Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic
+Fi	rt	AccountList_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	AccountList_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	AccountList_none_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Account_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Account_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Account_none_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Account_rec_n3	saved / saved / saved | calls 1: size 3 {[Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted ; [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted ; [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted}
+Fi	rt	Date_datetime_n3	saved / saved / saved | calls 1: size 3 {[Date,Datetime] "2026-01-01" ; [Date,Datetime] "2026-01-02" ; [Date,Datetime] "2026-01-03"}
+Fi	rt	Datetime_date_n3	saved / saved / saved | calls 1: size 3 {[Datetime] "2026-01-01T00:00:00.000Z" ; [Datetime] "2026-01-02T00:00:00.000Z" ; [Datetime] "2026-01-03T00:00:00.000Z"}
+Fi	rt	Decimal_formula_mix	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 3.00 ; null ; [Decimal,Double] 7.00}
+Fi	rt	Decimal_rec_mix	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 1.50 ; null ; [Decimal,Double] 3.50}
+Fi	rt	Decimal_whole_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 1 ; [Decimal,Double] 2 ; [Decimal,Double] 3}
+Fi	rt	Double_whole_n3	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 1.0 ; [Decimal,Double] 2.0 ; [Decimal,Double] 3.0}
+Fi	rt	Id_blankFormula_n3	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	rt	Id_blankLit_n3	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	rt	Id_formula_mix	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fi	rt	Id_lit15_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(18) ; [Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fi	rt	Id_litBad_n3	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fi	rt	Id_rec_mix	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fi	rt	Id_var15_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(18) ; [Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fi	rt	Id_varBad_n3	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fi	rt	Id_wrongName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_Id_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FiId: other / REFUSED INVALID_INPUT We can't save this record because the “Fi_Id_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FiId: other / REFUSED INVALID_INPUT We can't save this record because the “Fi_Id_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FiId: other | calls 0
+Fi	rt	Integer_big_n3	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_big” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_big” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_big” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	rt	Integer_formula_mix	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 2 ; null ; [Integer,Long,Decimal,Double] 4}
+Fi	rt	Integer_rec_mix	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 1 ; null ; [Integer,Long,Decimal,Double] 3}
+Fi	rt	Long_big_n3	saved / saved / saved | calls 1: size 3 {[Long,Decimal,Double] 3000000001 ; [Long,Decimal,Double] 3000000002 ; [Long,Decimal,Double] 3000000003}
+Fi	rt	Long_formula_mix	saved / saved / saved | calls 1: size 3 {[Long,Decimal,Double] 2 ; null ; [Long,Decimal,Double] 4}
+Fi	rt	Long_fraction_n3	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Long_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Long_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Long_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	rt	Long_rec_mix	saved / saved / saved | calls 1: size 3 {[Long,Decimal,Double] 1 ; null ; [Long,Decimal,Double] 3}
+Fi	rt	Record_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	Record_rec_n3	saved / saved / saved | calls 1: size 3 {[FiTrig__c] Name r1, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c ; [FiTrig__c] Name r2, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c ; [FiTrig__c] Name r3, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c}
+Fi	rt	String_blankFormula_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fi	rt	String_blankLit_n3	saved / saved / saved | calls 1: size 3 {[String] "" ; [String] "" ; [String] ""}
+Fi	rt	String_formula_mix	saved / saved / saved | calls 1: size 3 {[String] "text1!" ; [String] "!" ; [String] "text3!"}
+Fi	rt	String_rec_mix	saved / saved / saved | calls 1: size 3 {[String] "text1" ; null ; [String] "text3"}
+Fi	rt	String_wrongName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_String_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FiString: other / REFUSED INVALID_INPUT We can't save this record because the “Fi_String_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FiString: other / REFUSED INVALID_INPUT We can't save this record because the “Fi_String_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FiString: other | calls 0
+Fi	rt	Account_rec_mix	saved / saved / saved | calls 1: size 3 {[Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted ; [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted ; [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted}
+Fi	rt	Boolean_formula_mix	saved / saved / saved | calls 1: size 3 {[Boolean] false ; [Boolean] true ; [Boolean] false}
+Fi	rt	Boolean_rec_mix	saved / saved / saved | calls 1: size 3 {[Boolean] true ; [Boolean] false ; [Boolean] true}
+Fi	rt	Date_formula_mix	saved / saved / saved | calls 1: size 3 {[Date,Datetime] "2026-01-02" ; null ; [Date,Datetime] "2026-01-04"}
+Fi	rt	Date_rec_mix	saved / saved / saved | calls 1: size 3 {[Date,Datetime] "2026-01-01" ; null ; [Date,Datetime] "2026-01-03"}
+Fi	rt	Datetime_formula_mix	saved / saved / saved | calls 1: size 3 {[Datetime] "2026-01-01T10:00:00.000Z" ; null ; [Datetime] "2026-01-03T10:00:00.000Z"}
+Fi	rt	Datetime_rec_mix	saved / saved / saved | calls 1: size 3 {[Datetime] "2026-01-01T10:00:00.000Z" ; null ; [Datetime] "2026-01-03T10:00:00.000Z"}
+Fi	rt	Double_formula_mix	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 3.0 ; null ; [Decimal,Double] 7.0}
+Fi	rt	Double_rec_mix	saved / saved / saved | calls 1: size 3 {[Decimal,Double] 1.5 ; null ; [Decimal,Double] 3.5}
+Fi	rt	Id_idText_mix	REFUSED APEX_FAILED We can't save this record because the “Fi_Id_idText” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: bad / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_idText” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: bad / REFUSED APEX_FAILED We can't save this record because the “Fi_Id_idText” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: bad | calls 0
+Fi	rt	Record_rec_mix	saved / saved / saved | calls 1: size 3 {[FiTrig__c] Name r1, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c ; [FiTrig__c] Name r2, fields Box__c CreatedById CreatedDate Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name OwnerId SystemModstamp ; [FiTrig__c] Name r3, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c}
+Fi	auto	Boolean_const	done | calls 1: size 1 {[Boolean] true}
+Fi	auto	Boolean_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	Boolean_formula	done | calls 1: size 1 {[Boolean] false}
+Fi	auto	Boolean_lit	done | calls 1: size 1 {[Boolean] true}
+Fi	auto	Boolean_missing	done | calls 1: size 1 {null}
+Fi	auto	Boolean_rec	done | calls 1: size 1 {[Boolean] true}
+Fi	auto	Boolean_var	done | calls 1: size 1 {[Boolean] true}
+Fi	auto	Date_const	done | calls 1: size 1 {[Date,Datetime] "2026-01-15"}
+Fi	auto	Date_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	Date_formula	done | calls 1: size 1 {[Date,Datetime] "2026-01-02"}
+Fi	auto	Date_lit	done | calls 1: size 1 {[Date,Datetime] "2026-01-15"}
+Fi	auto	Date_missing	done | calls 1: size 1 {null}
+Fi	auto	Date_rec	done | calls 1: size 1 {[Date,Datetime] "2026-01-01"}
+Fi	auto	Date_recEmpty	done | calls 1: size 1 {null}
+Fi	auto	Date_var	done | calls 1: size 1 {[Date,Datetime] "2026-01-15"}
+Fi	auto	Datetime_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	Datetime_formula	done | calls 1: size 1 {[Datetime] "2026-01-01T10:00:00.000Z"}
+Fi	auto	Datetime_lit	done | calls 1: size 1 {[Datetime] "2026-01-15T10:00:00.000Z"}
+Fi	auto	Datetime_missing	done | calls 1: size 1 {null}
+Fi	auto	Datetime_rec	done | calls 1: size 1 {[Datetime] "2026-01-01T10:00:00.000Z"}
+Fi	auto	Datetime_recEmpty	done | calls 1: size 1 {null}
+Fi	auto	Datetime_var	done | calls 1: size 1 {[Datetime] "2026-01-15T10:00:00.000Z"}
+Fi	auto	Decimal_const	done | calls 1: size 1 {[Decimal,Double] 7}
+Fi	auto	Decimal_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	Decimal_formula	done | calls 1: size 1 {[Decimal,Double] 3.00}
+Fi	auto	Decimal_lit	done | calls 1: size 1 {[Decimal,Double] 7.0}
+Fi	auto	Decimal_missing	done | calls 1: size 1 {null}
+Fi	auto	Decimal_rec	done | calls 1: size 1 {[Decimal,Double] 1.50}
+Fi	auto	Decimal_recEmpty	done | calls 1: size 1 {null}
+Fi	auto	Decimal_var	done | calls 1: size 1 {[Decimal,Double] 7}
+Fi	auto	Double_const	done | calls 1: size 1 {[Decimal,Double] 7.0}
+Fi	auto	Double_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	Double_formula	done | calls 1: size 1 {[Decimal,Double] 3.0}
+Fi	auto	Double_lit	done | calls 1: size 1 {[Decimal,Double] 7.0}
+Fi	auto	Double_missing	done | calls 1: size 1 {null}
+Fi	auto	Double_rec	done | calls 1: size 1 {[Decimal,Double] 1.5}
+Fi	auto	Double_recEmpty	done | calls 1: size 1 {null}
+Fi	auto	Double_var	done | calls 1: size 1 {[Decimal,Double] 7.0}
+Fi	auto	Id_const	done | calls 1: size 1 {[Id,String] LIT(18)}
+Fi	auto	Id_emptyVar	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	auto	Id_formula	done | calls 1: size 1 {[Id,String] r1(18)}
+Fi	auto	Id_idText	done | calls 1: size 1 {[Id,String] acc1(18)}
+Fi	auto	Id_lit	done | calls 1: size 1 {[Id,String] LIT(18)}
+Fi	auto	Id_missing	done | calls 1: size 1 {null}
+Fi	auto	Id_number	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: 1.5 | calls 0
+Fi	auto	Id_rec	done | calls 1: size 1 {[Id,String] r1(18)}
+Fi	auto	Id_recEmpty	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	auto	Id_text	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: text1 | calls 0
+Fi	auto	Id_var	done | calls 1: size 1 {[Id,String] LIT(18)}
+Fi	auto	Integer_const	done | calls 1: size 1 {[Integer,Long,Decimal,Double] 7}
+Fi	auto	Integer_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	Integer_formula	done | calls 1: size 1 {[Integer,Long,Decimal,Double] 2}
+Fi	auto	Integer_fraction	FAILED System.FlowException An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	auto	Integer_lit	done | calls 1: size 1 {[Integer,Long,Decimal,Double] 7}
+Fi	auto	Integer_missing	done | calls 1: size 1 {null}
+Fi	auto	Integer_rec	done | calls 1: size 1 {[Integer,Long,Decimal,Double] 1}
+Fi	auto	Integer_recEmpty	done | calls 1: size 1 {null}
+Fi	auto	Integer_var	done | calls 1: size 1 {[Integer,Long,Decimal,Double] 7}
+Fi	auto	Long_const	done | calls 1: size 1 {[Long,Decimal,Double] 7}
+Fi	auto	Long_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	Long_formula	done | calls 1: size 1 {[Long,Decimal,Double] 2}
+Fi	auto	Long_lit	done | calls 1: size 1 {[Long,Decimal,Double] 7}
+Fi	auto	Long_missing	done | calls 1: size 1 {null}
+Fi	auto	Long_rec	done | calls 1: size 1 {[Long,Decimal,Double] 1}
+Fi	auto	Long_recEmpty	done | calls 1: size 1 {null}
+Fi	auto	Long_var	done | calls 1: size 1 {[Long,Decimal,Double] 7}
+Fi	auto	String_boolean	done | calls 1: size 1 {[String] "true"}
+Fi	auto	String_const	done | calls 1: size 1 {[String] "lit"}
+Fi	auto	String_date	done | calls 1: size 1 {[String] "January 1, 2026"}
+Fi	auto	String_datetime	done | calls 1: size 1 {[String] "1/1/2026, 2:00 AM"}
+Fi	auto	String_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	String_formula	done | calls 1: size 1 {[String] "text1!"}
+Fi	auto	String_id	done | calls 1: size 1 {[Id,String] r1(18)}
+Fi	auto	String_lit	done | calls 1: size 1 {[String] "lit"}
+Fi	auto	String_missing	done | calls 1: size 1 {null}
+Fi	auto	String_number	done | calls 1: size 1 {[String] "1.5"}
+Fi	auto	String_rec	done | calls 1: size 1 {[String] "text1"}
+Fi	auto	String_recEmpty	done | calls 1: size 1 {null}
+Fi	auto	String_var	done | calls 1: size 1 {[String] "lit"}
+Fi	auto	String_whole	done | calls 1: size 1 {[String] "1"}
+Fi	auto	AccountList_coll	done | calls 1: size 1 {[List<SObject>] size 2 ([Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted; [Account] Name acc2, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted)}
+Fi	auto	AccountList_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	AccountList_missing	done | calls 1: size 1 {null}
+Fi	auto	AccountList_none	done | calls 1: size 1 {null}
+Fi	auto	Account_emptyVar	done | calls 1: size 1 {null}
+Fi	auto	Account_missing	done | calls 1: size 1 {null}
+Fi	auto	Account_none	done | calls 1: size 1 {null}
+Fi	auto	Account_rec	done | calls 1: size 1 {[Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted}
+Fi	auto	Date_datetime	done | calls 1: size 1 {[Date,Datetime] "2026-01-01"}
+Fi	auto	Datetime_date	done | calls 1: size 1 {[Datetime] "2026-01-01T00:00:00.000Z"}
+Fi	auto	Decimal_whole	done | calls 1: size 1 {[Decimal,Double] 1}
+Fi	auto	Double_whole	done | calls 1: size 1 {[Decimal,Double] 1.0}
+Fi	auto	Id_blankFormula	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	auto	Id_blankLit	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	auto	Id_lit15	done | calls 1: size 1 {[Id,String] LIT(18)}
+Fi	auto	Id_litBad	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fi	auto	Id_var15	done | calls 1: size 1 {[Id,String] LIT(18)}
+Fi	auto	Id_varBad	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fi	auto	Id_wrongName	FAILED System.FlowException An invalid input parameter was specified for Apex action FiId: other | calls 0
+Fi	auto	Integer_big	FAILED System.FlowException An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	auto	Long_big	done | calls 1: size 1 {[Long,Decimal,Double] 3000000001}
+Fi	auto	Long_fraction	FAILED System.FlowException An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	auto	Record_missing	done | calls 1: size 1 {null}
+Fi	auto	Record_rec	done | calls 1: size 1 {[FiTrig__c] Name r1, fields At__c Big__c Box__c Day__c Id IdTxt__c Name NumTxt__c Num__c Txt__c Whole__c}
+Fi	auto	String_blankFormula	done | calls 1: size 1 {null}
+Fi	auto	String_blankLit	done | calls 1: size 1 {[String] ""}
+Fi	auto	String_wrongName	FAILED System.FlowException An invalid input parameter was specified for Apex action FiString: other | calls 0
+Fi	wrap	wDecimal_const_n3	saved / saved / saved | calls 1: size 3 {fDecimal [Decimal,Double] 7 ; fDecimal [Decimal,Double] 7 ; fDecimal [Decimal,Double] 7}
+Fi	wrap	wDecimal_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDecimal_formula_n3	saved / saved / saved | calls 1: size 3 {fDecimal [Decimal,Double] 3.00 ; fDecimal [Decimal,Double] 5.00 ; fDecimal [Decimal,Double] 7.00}
+Fi	wrap	wDecimal_lit_n3	saved / saved / saved | calls 1: size 3 {fDecimal [Decimal,Double] 7.0 ; fDecimal [Decimal,Double] 7.0 ; fDecimal [Decimal,Double] 7.0}
+Fi	wrap	wDecimal_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDecimal_recEmpty_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDecimal_rec_n3	saved / saved / saved | calls 1: size 3 {fDecimal [Decimal,Double] 1.50 ; fDecimal [Decimal,Double] 2.50 ; fDecimal [Decimal,Double] 3.50}
+Fi	wrap	wDecimal_var_n3	saved / saved / saved | calls 1: size 3 {fDecimal [Decimal,Double] 7 ; fDecimal [Decimal,Double] 7 ; fDecimal [Decimal,Double] 7}
+Fi	wrap	wId_const_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fi	wrap	wId_emptyVar_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	wrap	wId_formula_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fi	wrap	wId_lit_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fi	wrap	wId_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wId_recEmpty_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	wrap	wId_rec_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fi	wrap	wId_var_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fi	wrap	wInteger_const_n3	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 7 ; fInteger [Integer,Long,Decimal,Double] 7 ; fInteger [Integer,Long,Decimal,Double] 7}
+Fi	wrap	wInteger_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wInteger_formula_n3	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 2 ; fInteger [Integer,Long,Decimal,Double] 3 ; fInteger [Integer,Long,Decimal,Double] 4}
+Fi	wrap	wInteger_lit_n3	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 7 ; fInteger [Integer,Long,Decimal,Double] 7 ; fInteger [Integer,Long,Decimal,Double] 7}
+Fi	wrap	wInteger_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wInteger_recEmpty_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wInteger_rec_n3	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 1 ; fInteger [Integer,Long,Decimal,Double] 2 ; fInteger [Integer,Long,Decimal,Double] 3}
+Fi	wrap	wInteger_var_n3	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 7 ; fInteger [Integer,Long,Decimal,Double] 7 ; fInteger [Integer,Long,Decimal,Double] 7}
+Fi	wrap	wLong_const_n3	saved / saved / saved | calls 1: size 3 {fLong [Long,Decimal,Double] 7 ; fLong [Long,Decimal,Double] 7 ; fLong [Long,Decimal,Double] 7}
+Fi	wrap	wLong_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wLong_formula_n3	saved / saved / saved | calls 1: size 3 {fLong [Long,Decimal,Double] 2 ; fLong [Long,Decimal,Double] 3 ; fLong [Long,Decimal,Double] 4}
+Fi	wrap	wLong_lit_n3	saved / saved / saved | calls 1: size 3 {fLong [Long,Decimal,Double] 7 ; fLong [Long,Decimal,Double] 7 ; fLong [Long,Decimal,Double] 7}
+Fi	wrap	wLong_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wLong_recEmpty_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wLong_rec_n3	saved / saved / saved | calls 1: size 3 {fLong [Long,Decimal,Double] 1 ; fLong [Long,Decimal,Double] 2 ; fLong [Long,Decimal,Double] 3}
+Fi	wrap	wLong_var_n3	saved / saved / saved | calls 1: size 3 {fLong [Long,Decimal,Double] 7 ; fLong [Long,Decimal,Double] 7 ; fLong [Long,Decimal,Double] 7}
+Fi	wrap	wString_const_n3	saved / saved / saved | calls 1: size 3 {fString [String] "lit" ; fString [String] "lit" ; fString [String] "lit"}
+Fi	wrap	wString_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wString_formula_n3	saved / saved / saved | calls 1: size 3 {fString [String] "text1!" ; fString [String] "text2!" ; fString [String] "text3!"}
+Fi	wrap	wString_lit_n3	saved / saved / saved | calls 1: size 3 {fString [String] "lit" ; fString [String] "lit" ; fString [String] "lit"}
+Fi	wrap	wString_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wString_recEmpty_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wString_rec_n3	saved / saved / saved | calls 1: size 3 {fString [String] "text1" ; fString [String] "text2" ; fString [String] "text3"}
+Fi	wrap	wString_var_n3	saved / saved / saved | calls 1: size 3 {fString [String] "lit" ; fString [String] "lit" ; fString [String] "lit"}
+Fi	wrap	wBoolean_const_n3	saved / saved / saved | calls 1: size 3 {fBoolean [Boolean] true ; fBoolean [Boolean] true ; fBoolean [Boolean] true}
+Fi	wrap	wBoolean_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wBoolean_formula_n3	saved / saved / saved | calls 1: size 3 {fBoolean [Boolean] false ; fBoolean [Boolean] true ; fBoolean [Boolean] false}
+Fi	wrap	wBoolean_lit_n3	saved / saved / saved | calls 1: size 3 {fBoolean [Boolean] true ; fBoolean [Boolean] true ; fBoolean [Boolean] true}
+Fi	wrap	wBoolean_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wBoolean_rec_n3	saved / saved / saved | calls 1: size 3 {fBoolean [Boolean] true ; fBoolean [Boolean] false ; fBoolean [Boolean] true}
+Fi	wrap	wBoolean_var_n3	saved / saved / saved | calls 1: size 3 {fBoolean [Boolean] true ; fBoolean [Boolean] true ; fBoolean [Boolean] true}
+Fi	wrap	wDate_const_n3	saved / saved / saved | calls 1: size 3 {fDate [Date,Datetime] "2026-01-15" ; fDate [Date,Datetime] "2026-01-15" ; fDate [Date,Datetime] "2026-01-15"}
+Fi	wrap	wDate_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDate_formula_n3	saved / saved / saved | calls 1: size 3 {fDate [Date,Datetime] "2026-01-02" ; fDate [Date,Datetime] "2026-01-03" ; fDate [Date,Datetime] "2026-01-04"}
+Fi	wrap	wDate_lit_n3	saved / saved / saved | calls 1: size 3 {fDate [Date,Datetime] "2026-01-15" ; fDate [Date,Datetime] "2026-01-15" ; fDate [Date,Datetime] "2026-01-15"}
+Fi	wrap	wDate_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDate_recEmpty_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDate_rec_n3	saved / saved / saved | calls 1: size 3 {fDate [Date,Datetime] "2026-01-01" ; fDate [Date,Datetime] "2026-01-02" ; fDate [Date,Datetime] "2026-01-03"}
+Fi	wrap	wDate_var_n3	saved / saved / saved | calls 1: size 3 {fDate [Date,Datetime] "2026-01-15" ; fDate [Date,Datetime] "2026-01-15" ; fDate [Date,Datetime] "2026-01-15"}
+Fi	wrap	wDatetime_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDatetime_formula_n3	saved / saved / saved | calls 1: size 3 {fDatetime [Datetime] "2026-01-01T10:00:00.000Z" ; fDatetime [Datetime] "2026-01-02T10:00:00.000Z" ; fDatetime [Datetime] "2026-01-03T10:00:00.000Z"}
+Fi	wrap	wDatetime_lit_n3	saved / saved / saved | calls 1: size 3 {fDatetime [Datetime] "2026-01-15T10:00:00.000Z" ; fDatetime [Datetime] "2026-01-15T10:00:00.000Z" ; fDatetime [Datetime] "2026-01-15T10:00:00.000Z"}
+Fi	wrap	wDatetime_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDatetime_recEmpty_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDatetime_rec_n3	saved / saved / saved | calls 1: size 3 {fDatetime [Datetime] "2026-01-01T10:00:00.000Z" ; fDatetime [Datetime] "2026-01-02T10:00:00.000Z" ; fDatetime [Datetime] "2026-01-03T10:00:00.000Z"}
+Fi	wrap	wDatetime_var_n3	saved / saved / saved | calls 1: size 3 {fDatetime [Datetime] "2026-01-15T10:00:00.000Z" ; fDatetime [Datetime] "2026-01-15T10:00:00.000Z" ; fDatetime [Datetime] "2026-01-15T10:00:00.000Z"}
+Fi	wrap	wDouble_const_n3	saved / saved / saved | calls 1: size 3 {fDouble [Decimal,Double] 7.0 ; fDouble [Decimal,Double] 7.0 ; fDouble [Decimal,Double] 7.0}
+Fi	wrap	wDouble_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDouble_formula_n3	saved / saved / saved | calls 1: size 3 {fDouble [Decimal,Double] 3.0 ; fDouble [Decimal,Double] 5.0 ; fDouble [Decimal,Double] 7.0}
+Fi	wrap	wDouble_lit_n3	saved / saved / saved | calls 1: size 3 {fDouble [Decimal,Double] 7.0 ; fDouble [Decimal,Double] 7.0 ; fDouble [Decimal,Double] 7.0}
+Fi	wrap	wDouble_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDouble_recEmpty_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wDouble_rec_n3	saved / saved / saved | calls 1: size 3 {fDouble [Decimal,Double] 1.5 ; fDouble [Decimal,Double] 2.5 ; fDouble [Decimal,Double] 3.5}
+Fi	wrap	wDouble_var_n3	saved / saved / saved | calls 1: size 3 {fDouble [Decimal,Double] 7.0 ; fDouble [Decimal,Double] 7.0 ; fDouble [Decimal,Double] 7.0}
+Fi	wrap	wId_idText_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] acc1(18) ; fId [Id,String] acc1(18) ; fId [Id,String] acc1(18)}
+Fi	wrap	wId_number_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 1.5 / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 2.5 / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 3.5 | calls 0
+Fi	wrap	wId_text_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text1 / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text2 / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text3 | calls 0
+Fi	wrap	wInteger_fraction_n3	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wInteger_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wInteger_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wInteger_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	wrap	wString_boolean_n3	saved / saved / saved | calls 1: size 3 {fString [String] "true" ; fString [String] "false" ; fString [String] "true"}
+Fi	wrap	wString_date_n3	saved / saved / saved | calls 1: size 3 {fString [String] "January 1, 2026" ; fString [String] "January 2, 2026" ; fString [String] "January 3, 2026"}
+Fi	wrap	wString_datetime_n3	saved / saved / saved | calls 1: size 3 {fString [String] "1/1/2026, 2:00 AM" ; fString [String] "1/2/2026, 2:00 AM" ; fString [String] "1/3/2026, 2:00 AM"}
+Fi	wrap	wString_id_n3	saved / saved / saved | calls 1: size 3 {fString [Id,String] r1(18) ; fString [Id,String] r2(18) ; fString [Id,String] r3(18)}
+Fi	wrap	wString_number_n3	saved / saved / saved | calls 1: size 3 {fString [String] "1.5" ; fString [String] "2.5" ; fString [String] "3.5"}
+Fi	wrap	wString_whole_n3	saved / saved / saved | calls 1: size 3 {fString [String] "1" ; fString [String] "2" ; fString [String] "3"}
+Fi	wrap	wAccountList_coll_n3	saved / saved / saved | calls 1: size 3 {fAccountList [List<SObject>] size 2 ([Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted; [Account] Name acc2, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted) ; fAccountList [List<SObject>] size 2 ([Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted; [Account] Name acc2, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted) ; fAccountList [List<SObject>] size 2 ([Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPosta
+Fi	wrap	wAccountList_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wAccountList_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wAccountList_none_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wAccount_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wAccount_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wAccount_none_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wAccount_rec_n3	saved / saved / saved | calls 1: size 3 {fAccount [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted ; fAccount [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted ; fAccount [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted}
+Fi	wrap	wDate_datetime_n3	saved / saved / saved | calls 1: size 3 {fDate [Date,Datetime] "2026-01-01" ; fDate [Date,Datetime] "2026-01-02" ; fDate [Date,Datetime] "2026-01-03"}
+Fi	wrap	wDatetime_date_n3	saved / saved / saved | calls 1: size 3 {fDatetime [Datetime] "2026-01-01T00:00:00.000Z" ; fDatetime [Datetime] "2026-01-02T00:00:00.000Z" ; fDatetime [Datetime] "2026-01-03T00:00:00.000Z"}
+Fi	wrap	wDecimal_formula_mix	saved / saved / saved | calls 1: size 3 {fDecimal [Decimal,Double] 3.00 ; all fields null ; fDecimal [Decimal,Double] 7.00}
+Fi	wrap	wDecimal_rec_mix	saved / saved / saved | calls 1: size 3 {fDecimal [Decimal,Double] 1.50 ; all fields null ; fDecimal [Decimal,Double] 3.50}
+Fi	wrap	wDecimal_whole_n3	saved / saved / saved | calls 1: size 3 {fDecimal [Decimal,Double] 1 ; fDecimal [Decimal,Double] 2 ; fDecimal [Decimal,Double] 3}
+Fi	wrap	wDouble_whole_n3	saved / saved / saved | calls 1: size 3 {fDouble [Decimal,Double] 1.0 ; fDouble [Decimal,Double] 2.0 ; fDouble [Decimal,Double] 3.0}
+Fi	wrap	wId_blankFormula_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	wrap	wId_blankLit_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	wrap	wId_formula_mix	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fi	wrap	wId_lit15_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fi	wrap	wId_litBad_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fi	wrap	wId_rec_mix	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fi	wrap	wId_var15_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fi	wrap	wId_varBad_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fi	wrap	wId_wrongName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FiWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FiWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FiWrap: other | calls 0
+Fi	wrap	wInteger_big_n3	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wInteger_big” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wInteger_big” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wInteger_big” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	wrap	wInteger_formula_mix	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 2 ; all fields null ; fInteger [Integer,Long,Decimal,Double] 4}
+Fi	wrap	wInteger_rec_mix	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 1 ; all fields null ; fInteger [Integer,Long,Decimal,Double] 3}
+Fi	wrap	wLong_big_n3	saved / saved / saved | calls 1: size 3 {fLong [Long,Decimal,Double] 3000000001 ; fLong [Long,Decimal,Double] 3000000002 ; fLong [Long,Decimal,Double] 3000000003}
+Fi	wrap	wLong_formula_mix	saved / saved / saved | calls 1: size 3 {fLong [Long,Decimal,Double] 2 ; all fields null ; fLong [Long,Decimal,Double] 4}
+Fi	wrap	wLong_fraction_n3	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wLong_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wLong_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_wLong_fraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	wrap	wLong_rec_mix	saved / saved / saved | calls 1: size 3 {fLong [Long,Decimal,Double] 1 ; all fields null ; fLong [Long,Decimal,Double] 3}
+Fi	wrap	wRecord_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wRecord_rec_n3	saved / saved / saved | calls 1: size 3 {fRecord [FiTrig__c] Name r1, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c ; fRecord [FiTrig__c] Name r2, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c ; fRecord [FiTrig__c] Name r3, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c}
+Fi	wrap	wString_blankFormula_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fi	wrap	wString_blankLit_n3	saved / saved / saved | calls 1: size 3 {fString [String] "" ; fString [String] "" ; fString [String] ""}
+Fi	wrap	wString_formula_mix	saved / saved / saved | calls 1: size 3 {fString [String] "text1!" ; fString [String] "!" ; fString [String] "text3!"}
+Fi	wrap	wString_rec_mix	saved / saved / saved | calls 1: size 3 {fString [String] "text1" ; all fields null ; fString [String] "text3"}
+Fi	wrap	wString_wrongName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fi_wString_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FiWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fi_wString_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FiWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fi_wString_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FiWrap: other | calls 0
+Fi	wrap	wAccount_rec_mix	saved / saved / saved | calls 1: size 3 {fAccount [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted ; fAccount [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted ; fAccount [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted}
+Fi	wrap	wBoolean_formula_mix	saved / saved / saved | calls 1: size 3 {fBoolean [Boolean] false ; fBoolean [Boolean] true ; fBoolean [Boolean] false}
+Fi	wrap	wBoolean_rec_mix	saved / saved / saved | calls 1: size 3 {fBoolean [Boolean] true ; fBoolean [Boolean] false ; fBoolean [Boolean] true}
+Fi	wrap	wDate_formula_mix	saved / saved / saved | calls 1: size 3 {fDate [Date,Datetime] "2026-01-02" ; all fields null ; fDate [Date,Datetime] "2026-01-04"}
+Fi	wrap	wDate_rec_mix	saved / saved / saved | calls 1: size 3 {fDate [Date,Datetime] "2026-01-01" ; all fields null ; fDate [Date,Datetime] "2026-01-03"}
+Fi	wrap	wDatetime_formula_mix	saved / saved / saved | calls 1: size 3 {fDatetime [Datetime] "2026-01-01T10:00:00.000Z" ; all fields null ; fDatetime [Datetime] "2026-01-03T10:00:00.000Z"}
+Fi	wrap	wDatetime_rec_mix	saved / saved / saved | calls 1: size 3 {fDatetime [Datetime] "2026-01-01T10:00:00.000Z" ; all fields null ; fDatetime [Datetime] "2026-01-03T10:00:00.000Z"}
+Fi	wrap	wDouble_formula_mix	saved / saved / saved | calls 1: size 3 {fDouble [Decimal,Double] 3.0 ; all fields null ; fDouble [Decimal,Double] 7.0}
+Fi	wrap	wDouble_rec_mix	saved / saved / saved | calls 1: size 3 {fDouble [Decimal,Double] 1.5 ; all fields null ; fDouble [Decimal,Double] 3.5}
+Fi	wrap	wId_idText_mix	saved / REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_idText” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: bad / saved | calls 3: size 2 {fId [Id,String] acc1(18) ; fId [Id,String] acc1(18)} // size 2 {fId [Id,String] acc1(18) ; fId [Id,String] acc1(18)} // size 2 {fId [Id,String] acc1(18) ; fId [Id,String] acc1(18)}
+Fi	wrap	wRecord_rec_mix	saved / saved / saved | calls 1: size 3 {fRecord [FiTrig__c] Name r1, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c ; fRecord [FiTrig__c] Name r2, fields Box__c CreatedById CreatedDate Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name OwnerId SystemModstamp ; fRecord [FiTrig__c] Name r3, fields At__c Big__c Box__c CreatedById CreatedDate Day__c Id IdTxt__c IsDeleted Kind__c LastModifiedById LastModifiedDate Name NumTxt__c Num__c OwnerId SystemModstamp Txt__c Whole__c}
+Fi	fault	fault_Date_datetime	saved | calls 1: size 1 {[Date,Datetime] "2026-01-01"}
+Fi	fault	fault_Datetime_date	saved | calls 1: size 1 {[Datetime] "2026-01-01T00:00:00.000Z"}
+Fi	fault	fault_Decimal_whole	saved | calls 1: size 1 {[Decimal,Double] 1}
+Fi	fault	fault_Double_whole	saved | calls 1: size 1 {[Decimal,Double] 1.0}
+Fi	fault	fault_Id_blankFormula	saved | calls 0 | fault (An Apex error occurred: System.StringException: Invalid id: )
+Fi	fault	fault_Id_blankLit	saved | calls 0 | fault (An Apex error occurred: System.StringException: Invalid id: )
+Fi	fault	fault_Id_idText	saved | calls 1: size 1 {[Id,String] acc1(18)}
+Fi	fault	fault_Id_lit15	saved | calls 1: size 1 {[Id,String] LIT(18)}
+Fi	fault	fault_Id_litBad	saved | calls 0 | fault (An Apex error occurred: System.StringException: Invalid id: nope )
+Fi	fault	fault_Id_number	saved | calls 0 | fault (An Apex error occurred: System.StringException: Invalid id: 1.5 )
+Fi	fault	fault_Id_text	saved | calls 0 | fault (An Apex error occurred: System.StringException: Invalid id: text1 )
+Fi	fault	fault_Id_var15	saved | calls 1: size 1 {[Id,String] LIT(18)}
+Fi	fault	fault_Id_varBad	saved | calls 0 | fault (An Apex error occurred: System.StringException: Invalid id: nope )
+Fi	fault	fault_Id_wrongName	saved | calls 0 | fault (An invalid input parameter was specified for Apex action FiId: other )
+Fi	fault	fault_Integer_big	saved | calls 0 | fault (An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N )
+Fi	fault	fault_Integer_fraction	saved | calls 0 | fault (An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N )
+Fi	fault	fault_Long_big	saved | calls 1: size 1 {[Long,Decimal,Double] 3000000001}
+Fi	fault	fault_Long_fraction	saved | calls 0 | fault (An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N )
+Fi	fault	fault_String_blankFormula	saved | calls 1: size 1 {null}
+Fi	fault	fault_String_blankLit	saved | calls 1: size 1 {[String] ""}
+Fi	fault	fault_String_boolean	saved | calls 1: size 1 {[String] "true"}
+Fi	fault	fault_String_date	saved | calls 1: size 1 {[String] "January 1, 2026"}
+Fi	fault	fault_String_datetime	saved | calls 1: size 1 {[String] "1/1/2026, 2:00 AM"}
+Fi	fault	fault_String_id	saved | calls 1: size 1 {[Id,String] r1(18)}
+Fi	fault	fault_String_number	saved | calls 1: size 1 {[String] "1.5"}
+Fi	fault	fault_String_whole	saved | calls 1: size 1 {[String] "1"}
+Fi	fault	fault_String_wrongName	saved | calls 0 | fault (An invalid input parameter was specified for Apex action FiString: other )
+Fi	wrapauto	wBoolean_const	done | calls 1: size 1 {fBoolean [Boolean] true}
+Fi	wrapauto	wBoolean_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wBoolean_formula	done | calls 1: size 1 {fBoolean [Boolean] false}
+Fi	wrapauto	wBoolean_lit	done | calls 1: size 1 {fBoolean [Boolean] true}
+Fi	wrapauto	wBoolean_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wBoolean_rec	done | calls 1: size 1 {fBoolean [Boolean] true}
+Fi	wrapauto	wBoolean_var	done | calls 1: size 1 {fBoolean [Boolean] true}
+Fi	wrapauto	wDate_const	done | calls 1: size 1 {fDate [Date,Datetime] "2026-01-15"}
+Fi	wrapauto	wDate_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDate_formula	done | calls 1: size 1 {fDate [Date,Datetime] "2026-01-02"}
+Fi	wrapauto	wDate_lit	done | calls 1: size 1 {fDate [Date,Datetime] "2026-01-15"}
+Fi	wrapauto	wDate_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDate_rec	done | calls 1: size 1 {fDate [Date,Datetime] "2026-01-01"}
+Fi	wrapauto	wDate_recEmpty	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDate_var	done | calls 1: size 1 {fDate [Date,Datetime] "2026-01-15"}
+Fi	wrapauto	wDatetime_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDatetime_formula	done | calls 1: size 1 {fDatetime [Datetime] "2026-01-01T10:00:00.000Z"}
+Fi	wrapauto	wDatetime_lit	done | calls 1: size 1 {fDatetime [Datetime] "2026-01-15T10:00:00.000Z"}
+Fi	wrapauto	wDatetime_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDatetime_rec	done | calls 1: size 1 {fDatetime [Datetime] "2026-01-01T10:00:00.000Z"}
+Fi	wrapauto	wDatetime_recEmpty	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDatetime_var	done | calls 1: size 1 {fDatetime [Datetime] "2026-01-15T10:00:00.000Z"}
+Fi	wrapauto	wDecimal_const	done | calls 1: size 1 {fDecimal [Decimal,Double] 7}
+Fi	wrapauto	wDecimal_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDecimal_formula	done | calls 1: size 1 {fDecimal [Decimal,Double] 3.00}
+Fi	wrapauto	wDecimal_lit	done | calls 1: size 1 {fDecimal [Decimal,Double] 7.0}
+Fi	wrapauto	wDecimal_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDecimal_rec	done | calls 1: size 1 {fDecimal [Decimal,Double] 1.50}
+Fi	wrapauto	wDecimal_recEmpty	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDecimal_var	done | calls 1: size 1 {fDecimal [Decimal,Double] 7}
+Fi	wrapauto	wDouble_const	done | calls 1: size 1 {fDouble [Decimal,Double] 7.0}
+Fi	wrapauto	wDouble_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDouble_formula	done | calls 1: size 1 {fDouble [Decimal,Double] 3.0}
+Fi	wrapauto	wDouble_lit	done | calls 1: size 1 {fDouble [Decimal,Double] 7.0}
+Fi	wrapauto	wDouble_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDouble_rec	done | calls 1: size 1 {fDouble [Decimal,Double] 1.5}
+Fi	wrapauto	wDouble_recEmpty	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wDouble_var	done | calls 1: size 1 {fDouble [Decimal,Double] 7.0}
+Fi	wrapauto	wId_const	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fi	wrapauto	wId_emptyVar	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	wrapauto	wId_formula	done | calls 1: size 1 {fId [Id,String] r1(18)}
+Fi	wrapauto	wId_idText	done | calls 1: size 1 {fId [Id,String] acc1(18)}
+Fi	wrapauto	wId_lit	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fi	wrapauto	wId_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wId_number	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: 1.5 | calls 0
+Fi	wrapauto	wId_rec	done | calls 1: size 1 {fId [Id,String] r1(18)}
+Fi	wrapauto	wId_recEmpty	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	wrapauto	wId_text	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: text1 | calls 0
+Fi	wrapauto	wId_var	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fi	wrapauto	wInteger_const	done | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 7}
+Fi	wrapauto	wInteger_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wInteger_formula	done | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 2}
+Fi	wrapauto	wInteger_fraction	FAILED System.FlowException An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	wrapauto	wInteger_lit	done | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 7}
+Fi	wrapauto	wInteger_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wInteger_rec	done | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 1}
+Fi	wrapauto	wInteger_recEmpty	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wInteger_var	done | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 7}
+Fi	wrapauto	wLong_const	done | calls 1: size 1 {fLong [Long,Decimal,Double] 7}
+Fi	wrapauto	wLong_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wLong_formula	done | calls 1: size 1 {fLong [Long,Decimal,Double] 2}
+Fi	wrapauto	wLong_lit	done | calls 1: size 1 {fLong [Long,Decimal,Double] 7}
+Fi	wrapauto	wLong_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wLong_rec	done | calls 1: size 1 {fLong [Long,Decimal,Double] 1}
+Fi	wrapauto	wLong_recEmpty	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wLong_var	done | calls 1: size 1 {fLong [Long,Decimal,Double] 7}
+Fi	wrapauto	wString_boolean	done | calls 1: size 1 {fString [String] "true"}
+Fi	wrapauto	wString_const	done | calls 1: size 1 {fString [String] "lit"}
+Fi	wrapauto	wString_date	done | calls 1: size 1 {fString [String] "January 1, 2026"}
+Fi	wrapauto	wString_datetime	done | calls 1: size 1 {fString [String] "1/1/2026, 2:00 AM"}
+Fi	wrapauto	wString_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wString_formula	done | calls 1: size 1 {fString [String] "text1!"}
+Fi	wrapauto	wString_id	done | calls 1: size 1 {fString [Id,String] r1(18)}
+Fi	wrapauto	wString_lit	done | calls 1: size 1 {fString [String] "lit"}
+Fi	wrapauto	wString_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wString_number	done | calls 1: size 1 {fString [String] "1.5"}
+Fi	wrapauto	wString_rec	done | calls 1: size 1 {fString [String] "text1"}
+Fi	wrapauto	wString_recEmpty	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wString_var	done | calls 1: size 1 {fString [String] "lit"}
+Fi	wrapauto	wString_whole	done | calls 1: size 1 {fString [String] "1"}
+Fi	wrapauto	wAccountList_coll	done | calls 1: size 1 {fAccountList [List<SObject>] size 2 ([Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted; [Account] Name acc2, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted)}
+Fi	wrapauto	wAccountList_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wAccountList_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wAccountList_none	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wAccount_emptyVar	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wAccount_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wAccount_none	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wAccount_rec	done | calls 1: size 1 {fAccount [Account] Name acc1, fields AccountNumber AccountSource AnnualRevenue BillingAddress BillingCity BillingCountry BillingGeocodeAccuracy BillingLatitude BillingLongitude BillingPostalCode BillingState BillingStreet CleanStatus CreatedById CreatedDate DandbCompanyId Description DunsNumber Fax Id Industry IsDeleted Jigsaw JigsawCompanyId LastActivityDate LastModifiedById LastModifiedDate LastReferencedDate LastViewedDate MasterRecordId NaicsCode NaicsDesc Name NumberOfEmployees OperatingHoursId OwnerId Ownership ParentId Phone PhotoUrl Rating ShippingAddress ShippingCity ShippingCountry ShippingGeocodeAccuracy ShippingLatitude ShippingLongitude ShippingPostalCode ShippingState ShippingStreet Sic SicDesc Site SystemModstamp TickerSymbol Tier Tradestyle Type Website YearStarted}
+Fi	wrapauto	wDate_datetime	done | calls 1: size 1 {fDate [Date,Datetime] "2026-01-01"}
+Fi	wrapauto	wDatetime_date	done | calls 1: size 1 {fDatetime [Datetime] "2026-01-01T00:00:00.000Z"}
+Fi	wrapauto	wDecimal_whole	done | calls 1: size 1 {fDecimal [Decimal,Double] 1}
+Fi	wrapauto	wDouble_whole	done | calls 1: size 1 {fDouble [Decimal,Double] 1.0}
+Fi	wrapauto	wId_blankFormula	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	wrapauto	wId_blankLit	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fi	wrapauto	wId_lit15	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fi	wrapauto	wId_litBad	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fi	wrapauto	wId_var15	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fi	wrapauto	wId_varBad	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fi	wrapauto	wId_wrongName	FAILED System.FlowException An invocable variable wasn't found for Apex action FiWrap: other | calls 0
+Fi	wrapauto	wInteger_big	FAILED System.FlowException An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	wrapauto	wLong_big	done | calls 1: size 1 {fLong [Long,Decimal,Double] 3000000001}
+Fi	wrapauto	wLong_fraction	FAILED System.FlowException An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fi	wrapauto	wRecord_missing	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wRecord_rec	done | calls 1: size 1 {fRecord [FiTrig__c] Name r1, fields At__c Big__c Box__c Day__c Id IdTxt__c Name NumTxt__c Num__c Txt__c Whole__c}
+Fi	wrapauto	wString_blankFormula	done | calls 1: size 1 {all fields null}
+Fi	wrapauto	wString_blankLit	done | calls 1: size 1 {fString [String] ""}
+Fi	wrapauto	wString_wrongName	FAILED System.FlowException An invocable variable wasn't found for Apex action FiWrap: other | calls 0
+Fj	rt	IdList_coll_n3	saved / saved / saved | calls 1: size 3 {[] size 2 ([Id,String] r1(18); [Id,String] LIT(18)) ; [] size 2 ([Id,String] r2(18); [Id,String] LIT(18)) ; [] size 2 ([Id,String] r3(18); [Id,String] LIT(18))}
+Fj	rt	IdList_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fj	rt	IdList_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fj	rt	IdList_text_n3	saved / saved / saved | calls 1: size 3 {[] size 2 ([String] "text1"; [Id,String] LIT(18)) ; [] size 2 ([String] "text2"; [Id,String] LIT(18)) ; [] size 2 ([String] "text3"; [Id,String] LIT(18))}
+Fj	rt	IdList_wrongName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fj_IdList_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FjIdList: other / REFUSED INVALID_INPUT We can't save this record because the “Fj_IdList_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FjIdList: other / REFUSED INVALID_INPUT We can't save this record because the “Fj_IdList_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FjIdList: other | calls 0
+Fj	rt	StringList_coll_n3	saved / saved / saved | calls 1: size 3 {[] size 2 ([String] "text1"; [String] "two") ; [] size 2 ([String] "text2"; [String] "two") ; [] size 2 ([String] "text3"; [String] "two")}
+Fj	rt	StringList_emptyVar_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fj	rt	StringList_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fj	auto	IdList_coll	done | calls 1: size 1 {[] size 2 ([Id,String] r1(18); [Id,String] LIT(18))}
+Fj	auto	IdList_emptyVar	done | calls 1: size 1 {null}
+Fj	auto	IdList_missing	done | calls 1: size 1 {null}
+Fj	auto	IdList_text	done | calls 1: size 1 {[] size 2 ([String] "text1"; [Id,String] LIT(18))}
+Fj	auto	IdList_wrongName	FAILED System.FlowException An invalid input parameter was specified for Apex action FjIdList: other | calls 0
+Fj	auto	StringList_coll	done | calls 1: size 1 {[] size 2 ([String] "text1"; [String] "two")}
+Fj	auto	StringList_emptyVar	done | calls 1: size 1 {null}
+Fj	auto	StringList_missing	done | calls 1: size 1 {null}
+Fj	wrap	wIdList_coll_n3	saved / saved / saved | calls 1: size 3 {fIdList [] size 2 ([Id,String] r1(18); [Id,String] LIT(18)) ; fIdList [] size 2 ([Id,String] r2(18); [Id,String] LIT(18)) ; fIdList [] size 2 ([Id,String] r3(18); [Id,String] LIT(18))}
+Fj	wrap	wIdList_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fj	wrap	wIdList_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fj	wrap	wIdList_text_n3	saved / saved / saved | calls 1: size 3 {fIdList [] size 2 ([String] "text1"; [Id,String] LIT(18)) ; fIdList [] size 2 ([String] "text2"; [Id,String] LIT(18)) ; fIdList [] size 2 ([String] "text3"; [Id,String] LIT(18))}
+Fj	wrap	wIdList_wrongName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fj_wIdList_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FjWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fj_wIdList_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FjWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fj_wIdList_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FjWrap: other | calls 0
+Fj	wrap	wStringList_coll_n3	saved / saved / saved | calls 1: size 3 {fStringList [] size 2 ([String] "text1"; [String] "two") ; fStringList [] size 2 ([String] "text2"; [String] "two") ; fStringList [] size 2 ([String] "text3"; [String] "two")}
+Fj	wrap	wStringList_emptyVar_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fj	wrap	wStringList_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fj	fault	fault_IdList_text	saved | calls 1: size 1 {[] size 2 ([String] "text1"; [Id,String] LIT(18))}
+Fj	fault	fault_IdList_wrongName	saved | calls 0 | fault (An invalid input parameter was specified for Apex action FjIdList: other )
+Fj	wrapauto	wIdList_coll	done | calls 1: size 1 {fIdList [] size 2 ([Id,String] r1(18); [Id,String] LIT(18))}
+Fj	wrapauto	wIdList_emptyVar	done | calls 1: size 1 {all fields null}
+Fj	wrapauto	wIdList_missing	done | calls 1: size 1 {all fields null}
+Fj	wrapauto	wIdList_text	done | calls 1: size 1 {fIdList [] size 2 ([String] "text1"; [Id,String] LIT(18))}
+Fj	wrapauto	wIdList_wrongName	FAILED System.FlowException An invocable variable wasn't found for Apex action FjWrap: other | calls 0
+Fj	wrapauto	wStringList_coll	done | calls 1: size 1 {fStringList [] size 2 ([String] "text1"; [String] "two")}
+Fj	wrapauto	wStringList_emptyVar	done | calls 1: size 1 {all fields null}
+Fj	wrapauto	wStringList_missing	done | calls 1: size 1 {all fields null}
+Fk	rt	Id_blankFormula_n3	saved / saved / saved | calls 1: size 3 {[String] "" ; [String] "" ; [String] ""}
+Fk	rt	Id_blankLit_n3	saved / saved / saved | calls 1: size 3 {[String] "" ; [String] "" ; [String] ""}
+Fk	rt	Id_const_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(18) ; [Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fk	rt	Id_emptyVar_n3	saved / saved / saved | calls 1: size 3 {[String] "" ; [String] "" ; [String] ""}
+Fk	rt	Id_formula_mix	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fk	rt	Id_formula_n3	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fk	rt	Id_idText_mix	saved / saved / saved | calls 1: size 3 {[Id,String] acc1(18) ; [String] "bad" ; [Id,String] acc1(18)}
+Fk	rt	Id_idText_n3	saved / saved / saved | calls 1: size 3 {[Id,String] acc1(18) ; [Id,String] acc1(18) ; [Id,String] acc1(18)}
+Fk	rt	Id_lit15_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(15) ; [Id,String] LIT(15) ; [Id,String] LIT(15)}
+Fk	rt	Id_litBad_n3	saved / saved / saved | calls 1: size 3 {[String] "nope" ; [String] "nope" ; [String] "nope"}
+Fk	rt	Id_lit_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(18) ; [Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fk	rt	Id_missing_n3	saved / saved / saved | calls 1: size 3 {null ; null ; null}
+Fk	rt	Id_number_n3	saved / saved / saved | calls 1: size 3 {[String] "1.5" ; [String] "2.5" ; [String] "3.5"}
+Fk	rt	Id_recEmpty_n3	saved / saved / saved | calls 1: size 3 {[String] "" ; [String] "" ; [String] ""}
+Fk	rt	Id_rec_mix	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fk	rt	Id_rec_n3	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fk	rt	Id_text_n3	saved / saved / saved | calls 1: size 3 {[String] "text1" ; [String] "text2" ; [String] "text3"}
+Fk	rt	Id_var15_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(15) ; [Id,String] LIT(15) ; [Id,String] LIT(15)}
+Fk	rt	Id_varBad_n3	saved / saved / saved | calls 1: size 3 {[String] "nope" ; [String] "nope" ; [String] "nope"}
+Fk	rt	Id_var_n3	saved / saved / saved | calls 1: size 3 {[Id,String] LIT(18) ; [Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fk	rt	Id_wrongName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_Id_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FkId: other / REFUSED INVALID_INPUT We can't save this record because the “Fk_Id_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FkId: other / REFUSED INVALID_INPUT We can't save this record because the “Fk_Id_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FkId: other | calls 0
+Fk	auto	Id_blankFormula	done | calls 1: size 1 {[String] ""}
+Fk	auto	Id_blankLit	done | calls 1: size 1 {[String] ""}
+Fk	auto	Id_const	done | calls 1: size 1 {[Id,String] LIT(18)}
+Fk	auto	Id_emptyVar	done | calls 1: size 1 {[String] ""}
+Fk	auto	Id_formula	done | calls 1: size 1 {[Id,String] r1(18)}
+Fk	auto	Id_idText	done | calls 1: size 1 {[Id,String] acc1(18)}
+Fk	auto	Id_lit	done | calls 1: size 1 {[Id,String] LIT(18)}
+Fk	auto	Id_lit15	done | calls 1: size 1 {[Id,String] LIT(15)}
+Fk	auto	Id_litBad	done | calls 1: size 1 {[String] "nope"}
+Fk	auto	Id_missing	done | calls 1: size 1 {null}
+Fk	auto	Id_number	done | calls 1: size 1 {[String] "1.5"}
+Fk	auto	Id_rec	done | calls 1: size 1 {[Id,String] r1(18)}
+Fk	auto	Id_recEmpty	done | calls 1: size 1 {[String] ""}
+Fk	auto	Id_text	done | calls 1: size 1 {[String] "text1"}
+Fk	auto	Id_var	done | calls 1: size 1 {[Id,String] LIT(18)}
+Fk	auto	Id_var15	done | calls 1: size 1 {[Id,String] LIT(15)}
+Fk	auto	Id_varBad	done | calls 1: size 1 {[String] "nope"}
+Fk	auto	Id_wrongName	FAILED System.FlowException An invalid input parameter was specified for Apex action FkId: other | calls 0
+Fk	wrap	wId_blankFormula_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_blankFormula” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fk	wrap	wId_blankLit_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_blankLit” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fk	wrap	wId_const_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fk	wrap	wId_emptyVar_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_emptyVar” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fk	wrap	wId_formula_mix	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fk	wrap	wId_formula_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fk	wrap	wId_idText_mix	saved / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_idText” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: bad / saved | calls 3: size 2 {fId [Id,String] acc1(18) ; fId [Id,String] acc1(18)} // size 2 {fId [Id,String] acc1(18) ; fId [Id,String] acc1(18)} // size 2 {fId [Id,String] acc1(18) ; fId [Id,String] acc1(18)}
+Fk	wrap	wId_idText_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] acc1(18) ; fId [Id,String] acc1(18) ; fId [Id,String] acc1(18)}
+Fk	wrap	wId_lit15_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fk	wrap	wId_litBad_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_litBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fk	wrap	wId_lit_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fk	wrap	wId_missing_n3	saved / saved / saved | calls 1: size 3 {all fields null ; all fields null ; all fields null}
+Fk	wrap	wId_number_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 1.5 / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 2.5 / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_number” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: 3.5 | calls 0
+Fk	wrap	wId_recEmpty_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_recEmpty” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fk	wrap	wId_rec_mix	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fk	wrap	wId_rec_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fk	wrap	wId_text_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text1 / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text2 / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_text” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: text3 | calls 0
+Fk	wrap	wId_var15_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fk	wrap	wId_varBad_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_varBad” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fk	wrap	wId_var_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] LIT(18) ; fId [Id,String] LIT(18) ; fId [Id,String] LIT(18)}
+Fk	wrap	wId_wrongName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FkWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FkWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fk_wId_wrongName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FkWrap: other | calls 0
+Fk	fault	fault_Id_blankFormula	saved | calls 1: size 1 {[String] ""}
+Fk	fault	fault_Id_blankLit	saved | calls 1: size 1 {[String] ""}
+Fk	fault	fault_Id_idText	saved | calls 1: size 1 {[Id,String] acc1(18)}
+Fk	fault	fault_Id_lit15	saved | calls 1: size 1 {[Id,String] LIT(15)}
+Fk	fault	fault_Id_litBad	saved | calls 1: size 1 {[String] "nope"}
+Fk	fault	fault_Id_number	saved | calls 1: size 1 {[String] "1.5"}
+Fk	fault	fault_Id_text	saved | calls 1: size 1 {[String] "text1"}
+Fk	fault	fault_Id_var15	saved | calls 1: size 1 {[Id,String] LIT(15)}
+Fk	fault	fault_Id_varBad	saved | calls 1: size 1 {[String] "nope"}
+Fk	fault	fault_Id_wrongName	saved | calls 0 | fault (An invalid input parameter was specified for Apex action FkId: other )
+Fk	wrapauto	wId_blankFormula	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fk	wrapauto	wId_blankLit	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fk	wrapauto	wId_const	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fk	wrapauto	wId_emptyVar	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fk	wrapauto	wId_formula	done | calls 1: size 1 {fId [Id,String] r1(18)}
+Fk	wrapauto	wId_idText	done | calls 1: size 1 {fId [Id,String] acc1(18)}
+Fk	wrapauto	wId_lit	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fk	wrapauto	wId_lit15	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fk	wrapauto	wId_litBad	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fk	wrapauto	wId_missing	done | calls 1: size 1 {all fields null}
+Fk	wrapauto	wId_number	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: 1.5 | calls 0
+Fk	wrapauto	wId_rec	done | calls 1: size 1 {fId [Id,String] r1(18)}
+Fk	wrapauto	wId_recEmpty	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+Fk	wrapauto	wId_text	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: text1 | calls 0
+Fk	wrapauto	wId_var	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fk	wrapauto	wId_var15	done | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fk	wrapauto	wId_varBad	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: nope | calls 0
+Fk	wrapauto	wId_wrongName	FAILED System.FlowException An invocable variable wasn't found for Apex action FkWrap: other | calls 0
+Fq	rt	Id_extraName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fq_Id_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqId: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_Id_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqId: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_Id_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqId: other | calls 0
+Fq	rt	Id_otherCase_n3	saved / saved / saved | calls 1: size 3 {[Id,String] r1(18) ; [Id,String] r2(18) ; [Id,String] r3(18)}
+Fq	rt	Integer_extraName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fq_Integer_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqInteger: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_Integer_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqInteger: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_Integer_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqInteger: other | calls 0
+Fq	rt	Integer_oneFraction_mix	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fq_Integer_oneFraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fq_Integer_oneFraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fq_Integer_oneFraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fq	rt	Integer_oneFraction_n3	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 1 ; [Integer,Long,Decimal,Double] 2 ; [Integer,Long,Decimal,Double] 3}
+Fq	rt	Integer_otherCase_n3	saved / saved / saved | calls 1: size 3 {[Integer,Long,Decimal,Double] 1 ; [Integer,Long,Decimal,Double] 2 ; [Integer,Long,Decimal,Double] 3}
+Fq	rt	String_big_n3	saved / saved / saved | calls 1: size 3 {[String] "3,000,000,001" ; [String] "3,000,000,002" ; [String] "3,000,000,003"}
+Fq	rt	String_constBoolean_n3	saved / saved / saved | calls 1: size 3 {[String] "true" ; [String] "true" ; [String] "true"}
+Fq	rt	String_constDate_n3	saved / saved / saved | calls 1: size 3 {[String] "January 15, 2026" ; [String] "January 15, 2026" ; [String] "January 15, 2026"}
+Fq	rt	String_constNumber_n3	saved / saved / saved | calls 1: size 3 {[String] "7" ; [String] "7" ; [String] "7"}
+Fq	rt	String_extraName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fq_String_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqString: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_String_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqString: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_String_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invalid input parameter was specified for Apex action FqString: other | calls 0
+Fq	rt	String_formulaNumber_n3	saved / saved / saved | calls 1: size 3 {[String] "2,469.00" ; [String] "2,471.00" ; [String] "2,473.00"}
+Fq	rt	String_litBig_n3	saved / saved / saved | calls 1: size 3 {[String] "1,234,567.5" ; [String] "1,234,567.5" ; [String] "1,234,567.5"}
+Fq	rt	String_litBoolean_n3	saved / saved / saved | calls 1: size 3 {[String] "true" ; [String] "true" ; [String] "true"}
+Fq	rt	String_litDate_n3	saved / saved / saved | calls 1: size 3 {[String] "January 15, 2026" ; [String] "January 15, 2026" ; [String] "January 15, 2026"}
+Fq	rt	String_litDatetime_n3	saved / saved / saved | calls 1: size 3 {[Id,String] "1/15/2026, 2:00 AM" ; [Id,String] "1/15/2026, 2:00 AM" ; [Id,String] "1/15/2026, 2:00 AM"}
+Fq	rt	String_litNumber_n3	saved / saved / saved | calls 1: size 3 {[String] "7" ; [String] "7" ; [String] "7"}
+Fq	rt	String_number_n3	saved / saved / saved | calls 1: size 3 {[String] "1,234.5" ; [String] "1,235.5" ; [String] "1,236.5"}
+Fq	rt	String_otherCase_n3	saved / saved / saved | calls 1: size 3 {[String] "text1" ; [String] "text2" ; [String] "text3"}
+Fq	rt	String_varBoolean_n3	saved / saved / saved | calls 1: size 3 {[String] "true" ; [String] "true" ; [String] "true"}
+Fq	rt	String_varDateTime_n3	saved / saved / saved | calls 1: size 3 {[Id,String] "1/15/2026, 2:00 AM" ; [Id,String] "1/15/2026, 2:00 AM" ; [Id,String] "1/15/2026, 2:00 AM"}
+Fq	rt	String_varDate_n3	saved / saved / saved | calls 1: size 3 {[String] "January 15, 2026" ; [String] "January 15, 2026" ; [String] "January 15, 2026"}
+Fq	rt	String_varNumber_n3	saved / saved / saved | calls 1: size 3 {[String] "7.00" ; [String] "7.00" ; [String] "7.00"}
+Fq	auto	Id_extraName	FAILED System.FlowException An invalid input parameter was specified for Apex action FqId: other | calls 0
+Fq	auto	Id_otherCase	done | calls 1: size 1 {[Id,String] r1(18)}
+Fq	auto	Integer_extraName	FAILED System.FlowException An invalid input parameter was specified for Apex action FqInteger: other | calls 0
+Fq	auto	Integer_oneFraction	done | calls 1: size 1 {[Integer,Long,Decimal,Double] 1}
+Fq	auto	Integer_otherCase	done | calls 1: size 1 {[Integer,Long,Decimal,Double] 1}
+Fq	auto	String_big	done | calls 1: size 1 {[String] "3,000,000,001"}
+Fq	auto	String_constBoolean	done | calls 1: size 1 {[String] "true"}
+Fq	auto	String_constDate	done | calls 1: size 1 {[String] "January 15, 2026"}
+Fq	auto	String_constNumber	done | calls 1: size 1 {[String] "7"}
+Fq	auto	String_extraName	FAILED System.FlowException An invalid input parameter was specified for Apex action FqString: other | calls 0
+Fq	auto	String_formulaNumber	done | calls 1: size 1 {[String] "2,469.00"}
+Fq	auto	String_litBig	done | calls 1: size 1 {[String] "1,234,567.5"}
+Fq	auto	String_litBoolean	done | calls 1: size 1 {[String] "true"}
+Fq	auto	String_litDate	done | calls 1: size 1 {[String] "January 15, 2026"}
+Fq	auto	String_litDatetime	done | calls 1: size 1 {[Id,String] "1/15/2026, 2:00 AM"}
+Fq	auto	String_litNumber	done | calls 1: size 1 {[String] "7"}
+Fq	auto	String_number	done | calls 1: size 1 {[String] "1,234.5"}
+Fq	auto	String_otherCase	done | calls 1: size 1 {[String] "text1"}
+Fq	auto	String_varBoolean	done | calls 1: size 1 {[String] "true"}
+Fq	auto	String_varDate	done | calls 1: size 1 {[String] "January 15, 2026"}
+Fq	auto	String_varDateTime	done | calls 1: size 1 {[Id,String] "1/15/2026, 2:00 AM"}
+Fq	auto	String_varNumber	done | calls 1: size 1 {[String] "7.00"}
+Fq	wrap	wId_extraName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fq_wId_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_wId_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_wId_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other | calls 0
+Fq	wrap	wId_otherCase_n3	saved / saved / saved | calls 1: size 3 {fId [Id,String] r1(18) ; fId [Id,String] r2(18) ; fId [Id,String] r3(18)}
+Fq	wrap	wInteger_extraName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fq_wInteger_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_wInteger_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_wInteger_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other | calls 0
+Fq	wrap	wInteger_oneFraction_mix	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fq_wInteger_oneFraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fq_wInteger_oneFraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N / REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fq_wInteger_oneFraction” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+Fq	wrap	wInteger_oneFraction_n3	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 1 ; fInteger [Integer,Long,Decimal,Double] 2 ; fInteger [Integer,Long,Decimal,Double] 3}
+Fq	wrap	wInteger_otherCase_n3	saved / saved / saved | calls 1: size 3 {fInteger [Integer,Long,Decimal,Double] 1 ; fInteger [Integer,Long,Decimal,Double] 2 ; fInteger [Integer,Long,Decimal,Double] 3}
+Fq	wrap	wString_big_n3	saved / saved / saved | calls 1: size 3 {fString [String] "3,000,000,001" ; fString [String] "3,000,000,002" ; fString [String] "3,000,000,003"}
+Fq	wrap	wString_constBoolean_n3	saved / saved / saved | calls 1: size 3 {fString [String] "true" ; fString [String] "true" ; fString [String] "true"}
+Fq	wrap	wString_constDate_n3	saved / saved / saved | calls 1: size 3 {fString [String] "January 15, 2026" ; fString [String] "January 15, 2026" ; fString [String] "January 15, 2026"}
+Fq	wrap	wString_constNumber_n3	saved / saved / saved | calls 1: size 3 {fString [String] "7" ; fString [String] "7" ; fString [String] "7"}
+Fq	wrap	wString_extraName_n3	REFUSED INVALID_INPUT We can't save this record because the “Fq_wString_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_wString_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other / REFUSED INVALID_INPUT We can't save this record because the “Fq_wString_extraName” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An invocable variable wasn't found for Apex action FqWrap: other | calls 0
+Fq	wrap	wString_formulaNumber_n3	saved / saved / saved | calls 1: size 3 {fString [String] "2,469.00" ; fString [String] "2,471.00" ; fString [String] "2,473.00"}
+Fq	wrap	wString_litBig_n3	saved / saved / saved | calls 1: size 3 {fString [String] "1,234,567.5" ; fString [String] "1,234,567.5" ; fString [String] "1,234,567.5"}
+Fq	wrap	wString_litBoolean_n3	saved / saved / saved | calls 1: size 3 {fString [String] "true" ; fString [String] "true" ; fString [String] "true"}
+Fq	wrap	wString_litDate_n3	saved / saved / saved | calls 1: size 3 {fString [String] "January 15, 2026" ; fString [String] "January 15, 2026" ; fString [String] "January 15, 2026"}
+Fq	wrap	wString_litDatetime_n3	saved / saved / saved | calls 1: size 3 {fString [Id,String] "1/15/2026, 2:00 AM" ; fString [Id,String] "1/15/2026, 2:00 AM" ; fString [Id,String] "1/15/2026, 2:00 AM"}
+Fq	wrap	wString_litNumber_n3	saved / saved / saved | calls 1: size 3 {fString [String] "7" ; fString [String] "7" ; fString [String] "7"}
+Fq	wrap	wString_number_n3	saved / saved / saved | calls 1: size 3 {fString [String] "1,234.5" ; fString [String] "1,235.5" ; fString [String] "1,236.5"}
+Fq	wrap	wString_otherCase_n3	saved / saved / saved | calls 1: size 3 {fString [String] "text1" ; fString [String] "text2" ; fString [String] "text3"}
+Fq	wrap	wString_varBoolean_n3	saved / saved / saved | calls 1: size 3 {fString [String] "true" ; fString [String] "true" ; fString [String] "true"}
+Fq	wrap	wString_varDateTime_n3	saved / saved / saved | calls 1: size 3 {fString [Id,String] "1/15/2026, 2:00 AM" ; fString [Id,String] "1/15/2026, 2:00 AM" ; fString [Id,String] "1/15/2026, 2:00 AM"}
+Fq	wrap	wString_varDate_n3	saved / saved / saved | calls 1: size 3 {fString [String] "January 15, 2026" ; fString [String] "January 15, 2026" ; fString [String] "January 15, 2026"}
+Fq	wrap	wString_varNumber_n3	saved / saved / saved | calls 1: size 3 {fString [String] "7.00" ; fString [String] "7.00" ; fString [String] "7.00"}
+Fq	fault	fault_Id_extraName	saved | calls 0 | fault (An invalid input parameter was specified for Apex action FqId: other )
+Fq	fault	fault_Id_otherCase	saved | calls 1: size 1 {[Id,String] r1(18)}
+Fq	fault	fault_Integer_extraName	saved | calls 0 | fault (An invalid input parameter was specified for Apex action FqInteger: other )
+Fq	fault	fault_Integer_oneFraction	saved | calls 1: size 1 {[Integer,Long,Decimal,Double] 1}
+Fq	fault	fault_Integer_otherCase	saved | calls 1: size 1 {[Integer,Long,Decimal,Double] 1}
+Fq	fault	fault_String_big	saved | calls 1: size 1 {[String] "3,000,000,001"}
+Fq	fault	fault_String_constBoolean	saved | calls 1: size 1 {[String] "true"}
+Fq	fault	fault_String_constDate	saved | calls 1: size 1 {[String] "January 15, 2026"}
+Fq	fault	fault_String_constNumber	saved | calls 1: size 1 {[String] "7"}
+Fq	fault	fault_String_extraName	saved | calls 0 | fault (An invalid input parameter was specified for Apex action FqString: other )
+Fq	fault	fault_String_formulaNumber	saved | calls 1: size 1 {[String] "2,469.00"}
+Fq	fault	fault_String_litBig	saved | calls 1: size 1 {[String] "1,234,567.5"}
+Fq	fault	fault_String_litBoolean	saved | calls 1: size 1 {[String] "true"}
+Fq	fault	fault_String_litDate	saved | calls 1: size 1 {[String] "January 15, 2026"}
+Fq	fault	fault_String_litDatetime	saved | calls 1: size 1 {[Id,String] "1/15/2026, 2:00 AM"}
+Fq	fault	fault_String_litNumber	saved | calls 1: size 1 {[String] "7"}
+Fq	fault	fault_String_number	saved | calls 1: size 1 {[String] "1,234.5"}
+Fq	fault	fault_String_otherCase	saved | calls 1: size 1 {[String] "text1"}
+Fq	fault	fault_String_varBoolean	saved | calls 1: size 1 {[String] "true"}
+Fq	fault	fault_String_varDate	saved | calls 1: size 1 {[String] "January 15, 2026"}
+Fq	fault	fault_String_varDateTime	saved | calls 1: size 1 {[Id,String] "1/15/2026, 2:00 AM"}
+Fq	fault	fault_String_varNumber	saved | calls 1: size 1 {[String] "7.00"}
+Fq	wrapauto	wId_extraName	FAILED System.FlowException An invocable variable wasn't found for Apex action FqWrap: other | calls 0
+Fq	wrapauto	wId_otherCase	done | calls 1: size 1 {fId [Id,String] r1(18)}
+Fq	wrapauto	wInteger_extraName	FAILED System.FlowException An invocable variable wasn't found for Apex action FqWrap: other | calls 0
+Fq	wrapauto	wInteger_oneFraction	done | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 1}
+Fq	wrapauto	wInteger_otherCase	done | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 1}
+Fq	wrapauto	wString_big	done | calls 1: size 1 {fString [String] "3,000,000,001"}
+Fq	wrapauto	wString_constBoolean	done | calls 1: size 1 {fString [String] "true"}
+Fq	wrapauto	wString_constDate	done | calls 1: size 1 {fString [String] "January 15, 2026"}
+Fq	wrapauto	wString_constNumber	done | calls 1: size 1 {fString [String] "7"}
+Fq	wrapauto	wString_extraName	FAILED System.FlowException An invocable variable wasn't found for Apex action FqWrap: other | calls 0
+Fq	wrapauto	wString_formulaNumber	done | calls 1: size 1 {fString [String] "2,469.00"}
+Fq	wrapauto	wString_litBig	done | calls 1: size 1 {fString [String] "1,234,567.5"}
+Fq	wrapauto	wString_litBoolean	done | calls 1: size 1 {fString [String] "true"}
+Fq	wrapauto	wString_litDate	done | calls 1: size 1 {fString [String] "January 15, 2026"}
+Fq	wrapauto	wString_litDatetime	done | calls 1: size 1 {fString [Id,String] "1/15/2026, 2:00 AM"}
+Fq	wrapauto	wString_litNumber	done | calls 1: size 1 {fString [String] "7"}
+Fq	wrapauto	wString_number	done | calls 1: size 1 {fString [String] "1,234.5"}
+Fq	wrapauto	wString_otherCase	done | calls 1: size 1 {fString [String] "text1"}
+Fq	wrapauto	wString_varBoolean	done | calls 1: size 1 {fString [String] "true"}
+Fq	wrapauto	wString_varDate	done | calls 1: size 1 {fString [String] "January 15, 2026"}
+Fq	wrapauto	wString_varDateTime	done | calls 1: size 1 {fString [Id,String] "1/15/2026, 2:00 AM"}
+Fq	wrapauto	wString_varNumber	done | calls 1: size 1 {fString [String] "7.00"}
+Fc	invoke	c0	1 results (isSuccess true) | calls 1: size 1 {[Id,String] LIT(18)}
+Fc	invoke	c1	1 results (isSuccess true) | calls 1: size 1 {[Id,String] LIT(18)}
+Fc	invoke	c2	1 results (isSuccess true) | calls 1: size 1 {[Id,String] LIT(18)}
+Fc	invoke	c3	1 results (isSuccess false APEX_FAILED {An Apex error occurred: System.StringException: Invalid id: nope}) | calls 0
+Fc	invoke	c4	1 results (isSuccess false APEX_FAILED {An Apex error occurred: System.StringException: Invalid id: }) | calls 0
+Fc	invoke	c5	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c6	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c7	1 results (isSuccess false INVALID_INPUT {Unable to convert value '5' to Apex type Id for Apex action FiId Parameter vals}) | calls 0
+Fc	invoke	c8	1 results (isSuccess false INVALID_INPUT {Unable to convert value 'common.apex.runtime.impl.ScalarList@c43cca4e' to Apex type Id for Apex action FiId Parameter vals}) | calls 0
+Fc	invoke	c9	1 results (isSuccess true) | calls 1: size 1 {[Id,String] LIT(18)}
+Fc	invoke	c10	1 results (isSuccess true) | calls 1: size 1 {[Id,String] LIT(18)}
+Fc	invoke	c11	1 results (isSuccess true) | calls 1: size 1 {[Id,String] LIT(15)}
+Fc	invoke	c12	1 results (isSuccess true) | calls 1: size 1 {[String] "nope"}
+Fc	invoke	c13	1 results (isSuccess true) | calls 1: size 1 {[String] ""}
+Fc	invoke	c14	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c15	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c16	1 results (isSuccess false INVALID_INPUT {Unable to convert value '5' to Apex type Id for Apex action FkId Parameter vals}) | calls 0
+Fc	invoke	c17	1 results (isSuccess false INVALID_INPUT {Unable to convert value 'common.apex.runtime.impl.ScalarList@c43cca4e' to Apex type Id for Apex action FkId Parameter vals}) | calls 0
+Fc	invoke	c18	1 results (isSuccess false INVALID_INPUT {An invalid input parameter was specified for Apex action FiId: other}) | calls 0
+Fc	invoke	c19	1 results (isSuccess true) | calls 1: size 1 {[Id,String] LIT(18)}
+Fc	invoke	c20	1 results (isSuccess true) | calls 1: size 1 {[Integer,Long,Decimal,Double] 5}
+Fc	invoke	c21	1 results (isSuccess true) | calls 1: size 1 {[Integer,Long,Decimal,Double] 5}
+Fc	invoke	c22	1 results (isSuccess false UNKNOWN_EXCEPTION {An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N}) | calls 0
+Fc	invoke	c23	1 results (isSuccess true) | calls 1: size 1 {[Integer,Long,Decimal,Double] 5}
+Fc	invoke	c24	1 results (isSuccess true) | calls 1: size 1 {[Integer,Long,Decimal,Double] 5}
+Fc	invoke	c25	1 results (isSuccess false INVALID_INPUT {Unable to convert value '5.0' to Apex type Integer for Apex action FiInteger Parameter vals: For input string: "5.0"}) | calls 0
+Fc	invoke	c26	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c27	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c28	1 results (isSuccess true) | calls 1: size 1 {[Decimal,Double] 1.50}
+Fc	invoke	c29	1 results (isSuccess true) | calls 1: size 1 {[Decimal,Double] 5}
+Fc	invoke	c30	1 results (isSuccess true) | calls 1: size 1 {[Decimal,Double] 1.5}
+Fc	invoke	c31	1 results (isSuccess true) | calls 1: size 1 {[Boolean] true}
+Fc	invoke	c32	1 results (isSuccess true) | calls 1: size 1 {[Boolean] true}
+Fc	invoke	c33	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c34	1 results (isSuccess true) | calls 1: size 1 {[Date,Datetime] "2026-01-15"}
+Fc	invoke	c35	1 results (isSuccess false INVALID_INPUT {Unable to convert value 'java.util.GregorianCalendar[time=?,areFieldsSet=false,areAllFieldsSet=false,lenient=true,zone=sun.util.calendar.ZoneInfo[id="GMT",offset=0,dstSavings=0,useDaylight=false,transitions=0,lastRule=null],firstDayOfWeek=1,minimalDaysInFirstWeek=1,ERA=?,YEAR=2026,MONTH=0,WEEK_OF_YEAR=?,WEEK_OF_MONTH=?,DAY_OF_MONTH=15,DAY_OF_YEAR=?,DAY_OF_WEEK=?,DAY_OF_WEEK_IN_MONTH=?,AM_PM=?,HOUR=?,HOUR_OF_DAY=2,MINUTE=0,SECOND=0,MILLISECOND=?,ZONE_OFFSET=?,DST_OFFSET=?]' to Apex type Date for Apex action FiDate Parameter vals}) | calls 0
+Fc	invoke	c36	1 results (isSuccess true) | calls 1: size 1 {[Date,Datetime] "2026-01-15"}
+Fc	invoke	c37	1 results (isSuccess true) | calls 1: size 1 {[Datetime] "2026-01-15T02:00:00.000Z"}
+Fc	invoke	c38	1 results (isSuccess true) | calls 1: size 1 {[Datetime] "2026-01-15T00:00:00.000Z"}
+Fc	invoke	c39	1 results (isSuccess true) | calls 1: size 1 {[String] "abc"}
+Fc	invoke	c40	1 results (isSuccess false INVALID_INPUT {Unable to convert value '1234.5' to Apex type String for Apex action FiString Parameter vals}) | calls 0
+Fc	invoke	c41	1 results (isSuccess false INVALID_INPUT {Unable to convert value 'LIT' to Apex type String for Apex action FiString Parameter vals}) | calls 0
+Fc	invoke	c42	1 results (isSuccess true) | calls 1: size 1 {[] size 2 ([Id,String] LIT(18); [Id,String] LIT(18))}
+Fc	invoke	c43	1 results (isSuccess true) | calls 1: size 1 {[] size 0 ()}
+Fc	invoke	c44	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c45	1 results (isSuccess false INVALID_INPUT {Unable to convert value 'LIT' to Apex type List<Id> for Apex action FjIdList Parameter vals}) | calls 0
+Fc	invoke	c46	1 results (isSuccess false APEX_FAILED {An Apex error occurred: System.StringException: Invalid id: nope}) | calls 0
+Fc	invoke	c47	1 results (isSuccess true) | calls 1: size 1 {[] size 2 ([String] "a"; [String] "b")}
+Fc	invoke	c48	1 results (isSuccess true) | calls 1: size 1 {[] size 0 ()}
+Fc	invoke	c49	1 results (isSuccess true) | calls 1: size 1 {null}
+Fc	invoke	c50	1 results (isSuccess true) | calls 1: size 1 {[Account] Name acc, fields Name}
+Fc	invoke	c51	1 results (isSuccess false INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: nope}) | calls 0
+Fc	invoke	c52	1 results (isSuccess true) | calls 1: size 1 {all fields null}
+Fc	invoke	c53	1 results (isSuccess false INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: }) | calls 0
+Fc	invoke	c54	1 results (isSuccess true) | calls 1: size 1 {fId [Id,String] LIT(18)}
+Fc	invoke	c55	1 results (isSuccess true) | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 5}
+Fc	invoke	c56	1 results (isSuccess true) | calls 1: size 1 {fInteger [Integer,Long,Decimal,Double] 5}
+Fc	invoke	c57	1 results (isSuccess false UNKNOWN_EXCEPTION {An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N}) | calls 0
+Fc	invoke	c58	1 results (isSuccess false INVALID_INPUT {An invocable variable wasn't found for Apex action FiWrap: other}) | calls 0
+Fc	invoke	c59	1 results (isSuccess true) | calls 1: size 1 {all fields null}
+Fc	invoke	c60	2 results (isSuccess true ; isSuccess true) | calls 1: size 2 {[Id,String] LIT(18) ; [Id,String] LIT(18)}
+Fc	invoke	c61	2 results (isSuccess false APEX_FAILED {An Apex error occurred: System.StringException: Invalid id: nope} ; isSuccess false APEX_FAILED {An Apex error occurred: System.StringException: Invalid id: nope}) | calls 0
+Fc	invoke	c62	2 results (isSuccess true ; isSuccess true) | calls 1: size 2 {[Id,String] LIT(18) ; null}
+Fc	invoke	c63	2 results (isSuccess true ; isSuccess true) | calls 1: size 2 {[Integer,Long,Decimal,Double] 1 ; [Integer,Long,Decimal,Double] 2}
+Fc	invoke	c64	2 results (isSuccess false UNKNOWN_EXCEPTION {An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N} ; isSuccess false UNKNOWN_EXCEPTION {An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N}) | calls 0
+Fc	invoke	c65	2 results (isSuccess true ; isSuccess true) | calls 1: size 2 {[Integer,Long,Decimal,Double] 1 ; null}
+Fc	invoke	c66	2 results (isSuccess true ; isSuccess false INVALID_INPUT {An Apex error occurred: System.StringException: Invalid id: nope}) | calls 2: size 1 {fId [Id,String] LIT(18)} // size 1 {fId [Id,String] LIT(18)}
+Fc	invoke	c67	1 results (isSuccess true) | calls 1: size 1 {[Integer,Long,Decimal,Double] 2}

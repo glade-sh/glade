@@ -1,0 +1,19 @@
+Between run 1 and run 2 only the Id of the child inside the messages differs (each test makes its own child); the saved rows, with Ids replaced, are equal. disagree.tsv held only such lines and is left out.
+
+# org A (run1)
+capture: passfault
+started: 2026-12-28T23:00:15Z
+finished: 2026-12-28T23:08:25Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0; saved @IsTest methods, one row for each. After EVERY deploy every probe ran once as a warm-up that was thrown away (the first run after a deploy can give unsettled roll-up totals), then two recorded runs that must agree: org.tsv = run 1, again.tsv = run 2 (three minutes later at 68.0, 20 seconds at the others).
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: passfault
+started: 2026-12-28T23:00:15Z
+finished: 2026-12-28T23:08:30Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: 50.0 62.0 67.0 68.0 (classes and triggers deployed at each), flows at 62.0; saved @IsTest methods, one row for each. After EVERY deploy every probe ran once as a warm-up that was thrown away (the first run after a deploy can give unsettled roll-up totals), then two recorded runs that must agree: org.tsv = run 1, again.tsv = run 2 (three minutes later at 68.0, 20 seconds at the others).
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

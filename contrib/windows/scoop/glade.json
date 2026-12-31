@@ -1,0 +1,32 @@
+{
+    "version": "VERSION",
+    "description": "Run Apex tests and preview LWC and Visualforce on your own computer.",
+    "homepage": "https://glade.sh",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://downloads.glade.sh/vVERSION/glade_vVERSION_windows_amd64.zip",
+            "hash": "SHA256_AMD64"
+        },
+        "arm64": {
+            "url": "https://downloads.glade.sh/vVERSION/glade_vVERSION_windows_arm64.zip",
+            "hash": "SHA256_ARM64"
+        }
+    },
+    "bin": "glade.exe",
+    "checkver": {
+        "url": "https://downloads.glade.sh/latest/release-manifest.json",
+        "jsonpath": "$.version",
+        "regex": "v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://downloads.glade.sh/v$version/glade_v$version_windows_amd64.zip"
+            },
+            "arm64": {
+                "url": "https://downloads.glade.sh/v$version/glade_v$version_windows_arm64.zip"
+            }
+        }
+    }
+}

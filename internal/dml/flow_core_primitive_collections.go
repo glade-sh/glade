@@ -1,14 +1,73 @@
 package dml
 
 import (
+	"math/big"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+// flowCorePrimitiveCollection reports a collection of simple values: texts, numbers,
+// amounts, dates, times and checkboxes.
 func flowCorePrimitiveCollection(variable storage.FlowVariable) bool {
-	return variable.IsCollection && (strings.EqualFold(variable.DataType, "String") || strings.EqualFold(variable.DataType, "Number"))
+	if !variable.IsCollection {
+		return false
+	}
+	switch strings.ToLower(strings.TrimSpace(variable.DataType)) {
+	case "string", "picklist", "number", "currency", "date", "datetime", "boolean":
+		return true
+	}
+	return false
+}
+
+// flowCorePrimitiveItem reports a value that fits a collection of the type.
+func flowCorePrimitiveItem(dataType string, item storage.Value) bool {
+	if item.Kind == storage.ValueNull {
+		return true // NATIVE flow_variable_values/org.tsv count rows v5, 62.0.
+	}
+	switch strings.ToLower(strings.TrimSpace(dataType)) {
+	case "string", "picklist":
+		return item.Kind == storage.ValueString
+	case "number", "currency":
+		return item.Kind == storage.ValueInteger || item.Kind == storage.ValueDecimal
+	case "date":
+		return item.Kind == storage.ValueDate
+	case "datetime":
+		return item.Kind == storage.ValueDateTime
+	case "boolean":
+		return item.Kind == storage.ValueBoolean
+	}
+	return false
+}
+
+// flowLiteralItem gives a fixed value of an assignment the type of the collection that takes
+// it. NATIVE flow_in_not_in/org.tsv NiTindelinside and NiTinupdinside2.
+func flowLiteralItem(dataType string, item storage.Value) storage.Value {
+	switch text := strings.TrimSpace(item.String); strings.ToLower(strings.TrimSpace(dataType)) {
+	case "number", "currency":
+		if _, ok := new(big.Rat).SetString(text); ok {
+			return storage.DecimalValue(text)
+		}
+		return item
+	case "boolean":
+		if strings.EqualFold(text, "true") || strings.EqualFold(text, "false") {
+			return storage.BooleanValue(strings.EqualFold(text, "true"))
+		}
+		return item
+	}
+	at, ok := flowFilterTime(item)
+	if !ok {
+		return item
+	}
+	switch strings.ToLower(strings.TrimSpace(dataType)) {
+	case "date":
+		return storage.DateValue(at.Format("2006-01-02"))
+	case "datetime":
+		return storage.DateTimeValue(at.Format(time.RFC3339Nano))
+	}
+	return item
 }
 
 func (e *Engine) flowCoreApplyPrimitiveAssignment(assignment storage.FlowAssignment, operator string, frame *flowFrame) (bool, error) {
@@ -52,7 +111,10 @@ func (e *Engine) flowCoreApplyPrimitiveAssignment(assignment storage.FlowAssignm
 		if ok && strings.EqualFold(variable.DataType, "String") && item.Kind == storage.ValueID {
 			item = storage.StringValue(string(item.ID))
 		}
-		if !ok || strings.EqualFold(variable.DataType, "String") && item.Kind != storage.ValueString && item.Kind != storage.ValueNull || strings.EqualFold(variable.DataType, "Number") && item.Kind != storage.ValueInteger && item.Kind != storage.ValueDecimal {
+		if ok && item.Kind == storage.ValueString && assignment.LiteralValue != "" {
+			item = flowLiteralItem(variable.DataType, item)
+		}
+		if !ok || !flowCorePrimitiveItem(variable.DataType, item) {
 			return false, nil
 		}
 		collection := frame.scalars[key]

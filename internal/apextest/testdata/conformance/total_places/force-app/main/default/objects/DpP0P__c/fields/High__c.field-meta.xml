@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>High__c</fullName><label>High</label><summarizedField>DpP0C__c.Amount__c</summarizedField><summaryForeignKey>DpP0C__c.Up__c</summaryForeignKey><summaryOperation>max</summaryOperation><type>Summary</type></CustomField>

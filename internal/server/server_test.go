@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/automation"
+	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/storage"
@@ -738,7 +739,10 @@ func TestSObjectExternalIDRoutesCRUD(t *testing.T) {
 
 	update := httptest.NewRecorder()
 	handler.ServeHTTP(update, httptest.NewRequest(http.MethodPatch, serverTestDataPath+"/sobjects/Account/External_Id__c/EXT-1", strings.NewReader(`{"Name":"Trail Updated","External_Id__c":"EXT-1","Description":null}`)))
-	if update.Code != http.StatusNoContent {
+	// NATIVE request_values_routes/org.tsv "upsert by key, known", 50.0 62.0 67.0 68.0
+	created.ID, created.Success, created.Created = "", false, true
+	knownID := payload["Id"]
+	if err := json.Unmarshal(update.Body.Bytes(), &created); update.Code != http.StatusOK || err != nil || string(created.ID) != knownID || !created.Success || created.Created {
 		t.Fatalf("external id update status = %d body=%s", update.Code, update.Body.String())
 	}
 
@@ -813,11 +817,11 @@ func TestSObjectExternalIDRoutesHandleEscapedPathSegments(t *testing.T) {
 
 func TestStorageValuesEqualCaseInsensitiveIDStringCoercion(t *testing.T) {
 	field := storage.Field{Type: storage.FieldID, CaseSensitive: false}
-	if !storageValuesEqual(field, storage.IDValue("ABC001"), storage.StringValue("abc001")) {
+	if !dml.NewUpsertKey("Key__c", field, storage.StringValue("abc001")).Names(storage.IDValue("ABC001")) {
 		t.Fatal("case-insensitive ID/string external ID comparison failed")
 	}
 	field.CaseSensitive = true
-	if storageValuesEqual(field, storage.IDValue("ABC001"), storage.StringValue("abc001")) {
+	if dml.NewUpsertKey("Key__c", field, storage.StringValue("abc001")).Names(storage.IDValue("ABC001")) {
 		t.Fatal("case-sensitive ID/string external ID comparison matched")
 	}
 }
@@ -1249,7 +1253,8 @@ func TestSObjectCRUDMissingAndDeletedEdges(t *testing.T) {
 
 	missingDelete := httptest.NewRecorder()
 	handler.ServeHTTP(missingDelete, httptest.NewRequest(http.MethodDelete, serverTestDataPath+"/sobjects/Account/001000000000999", nil))
-	assertSalesforceError(t, missingDelete, http.StatusNotFound, "NOT_FOUND", "record not found")
+	// NATIVE testdata/conformance/collection_versions/org.tsv "delete single never" 50.0 62.0.
+	assertSalesforceError(t, missingDelete, http.StatusNotFound, "INVALID_CROSS_REFERENCE_KEY", "invalid cross reference id")
 
 	create := httptest.NewRecorder()
 	handler.ServeHTTP(create, httptest.NewRequest(http.MethodPost, serverTestDataPath+"/sobjects/Account", strings.NewReader(`{"Name":"To Delete"}`)))
@@ -1272,13 +1277,15 @@ func TestSObjectCRUDMissingAndDeletedEdges(t *testing.T) {
 	handler.ServeHTTP(getDeleted, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/sobjects/Account/"+string(created.ID), nil))
 	assertSalesforceError(t, getDeleted, http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist")
 
+	// NATIVE rest_no_rights/rest-org.tsv missing.* rest 50.0, 62.0, 68.0
 	patchDeleted := httptest.NewRecorder()
 	handler.ServeHTTP(patchDeleted, httptest.NewRequest(http.MethodPatch, serverTestDataPath+"/sobjects/Account/"+string(created.ID), strings.NewReader(`{"Name":"Deleted"}`)))
-	assertSalesforceError(t, patchDeleted, http.StatusNotFound, "NOT_FOUND", "record not found")
+	assertSalesforceError(t, patchDeleted, http.StatusNotFound, "ENTITY_IS_DELETED", "entity is deleted")
 
 	deleteDeleted := httptest.NewRecorder()
 	handler.ServeHTTP(deleteDeleted, httptest.NewRequest(http.MethodDelete, serverTestDataPath+"/sobjects/Account/"+string(created.ID), nil))
-	assertSalesforceError(t, deleteDeleted, http.StatusNotFound, "NOT_FOUND", "record not found")
+	// NATIVE testdata/conformance/collection_versions/org.tsv "4 delete deleted" 50.0 to 68.0.
+	assertSalesforceError(t, deleteDeleted, http.StatusNotFound, "ENTITY_IS_DELETED", "entity is deleted")
 
 	recent := httptest.NewRecorder()
 	handler.ServeHTTP(recent, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/sobjects/Account/recent", nil))
@@ -1365,12 +1372,15 @@ func TestSObjectCRUDValidationErrorsUseDMLStatusCodes(t *testing.T) {
 }
 
 func TestSObjectExternalIDNullBlankAndDuplicateEdges(t *testing.T) {
-	t.Run("path blank external id is required", func(t *testing.T) {
+	// NATIVE upsert_key_match/rest-org.tsv path.*.spaces
+	t.Run("path of spaces makes a record without the key", func(t *testing.T) {
 		org := testOrg()
 		handler := New(&org)
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPatch, serverTestDataPath+"/sobjects/Account/External_Id__c/%20", strings.NewReader(`{"Name":"Blank"}`)))
-		assertSalesforceError(t, rec, http.StatusBadRequest, "REQUIRED_FIELD_MISSING", "external id value is required")
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("status = %d body=%s", rec.Code, rec.Body)
+		}
 	})
 
 	t.Run("body null external id mismatches path", func(t *testing.T) {
@@ -2855,7 +2865,8 @@ func TestGenericCompositeAllOrNoneRollsBackMutatingSubrequests(t *testing.T) {
     {"method":"POST","url":"`+serverTestDataPath+`/sobjects/Account","referenceId":"bad","body":{"Description":"Missing name"}}
   ]
 }`)))
-	if rec.Code != http.StatusBadRequest {
+	// NATIVE request_values_routes/org.tsv "composite create allOrNone=true"
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "PROCESSING_HALTED") {
 		t.Fatalf("composite status = %d body=%s", rec.Code, rec.Body.String())
 	}
 	if got := len(org.Objects["Account"].Records); got != 0 {
@@ -2890,11 +2901,16 @@ func TestGenericCompositeAllOrNoneDoesNotLeakQueryLocators(t *testing.T) {
     {"method":"POST","url":"`+serverTestDataPath+`/sobjects/Account","referenceId":"bad","body":{"Description":"Missing name"}}
   ]
 }`)))
-	if rec.Code != http.StatusBadRequest {
+	if rec.Code != http.StatusOK {
 		t.Fatalf("composite status = %d body=%s", rec.Code, rec.Body.String())
 	}
+	// The query answers beside the failed save, but its other pages went with the
+	// request. No row shows what Salesforce sends, so the answer has no link.
 	if got := len(handler.queryLocators); got != 1 {
 		t.Fatalf("rolled back composite leaked query locators = %d", got)
+	}
+	if body := rec.Body.String(); strings.Contains(body, "nextRecordsUrl") || !strings.Contains(body, `"totalSize":3`) {
+		t.Fatalf("composite answer = %s", body)
 	}
 }
 
@@ -3310,14 +3326,14 @@ func TestToolingQueryUnsupportedWithoutLocalModel(t *testing.T) {
 			handler := New(&org)
 
 			rec := httptest.NewRecorder()
-			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, endpoint+"?q=SELECT%20Id%20FROM%20ApexLog&batchSize=1", nil))
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, endpoint+"?q=SELECT%20Id%20FROM%20TraceFlag&batchSize=1", nil))
 			if strings.HasSuffix(endpoint, "/queryAll") {
 				// NATIVE route absent internal/apextest/testdata/conformance/g2p_tooling/org.tsv:153 tooling/queryAll 65.0
 				assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist")
 				assertRESTRejectionMessage(t, rec, strings.TrimPrefix(strings.Split(endpoint, "/")[3], "v"), "The requested resource does not exist")
 				return
 			}
-			assertSalesforceError(t, rec, http.StatusNotImplemented, "UNSUPPORTED_FEATURE", "Tooling query for ApexLog")
+			assertSalesforceError(t, rec, http.StatusNotImplemented, "UNSUPPORTED_FEATURE", "Tooling query for TraceFlag")
 		})
 	}
 }
@@ -5695,24 +5711,23 @@ func TestCompositeSObjectTypedRetrieveReturnsRecords(t *testing.T) {
 	handler := New(&org)
 
 	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/composite/sobjects/Account?ids=001000000000001,001000000000002", nil))
+	// NATIVE testdata/conformance/collection_versions/org.tsv "2 get two" 50.0 to 68.0.
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/composite/sobjects/Account?ids=001000000000001,001000000000002&fields=Name,Description,External_Id__c", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("retrieve status = %d body=%s", rec.Code, rec.Body.String())
 	}
-	var payload struct {
-		Records []map[string]any `json:"records"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+	var records []map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &records); err != nil {
 		t.Fatal(err)
 	}
-	if len(payload.Records) != 2 {
-		t.Fatalf("records = %#v", payload.Records)
+	if len(records) != 2 {
+		t.Fatalf("records = %#v", records)
 	}
-	if payload.Records[0]["Id"] != "001000000000001" || payload.Records[0]["Name"] != "One" || payload.Records[0]["Description"] != "First description" {
-		t.Fatalf("first record = %#v", payload.Records[0])
+	if records[0]["Id"] != "001000000000001" || records[0]["Name"] != "One" || records[0]["Description"] != "First description" {
+		t.Fatalf("first record = %#v", records[0])
 	}
-	if payload.Records[1]["Id"] != "001000000000002" || payload.Records[1]["External_Id__c"] != "ext-two" {
-		t.Fatalf("second record = %#v", payload.Records[1])
+	if records[1]["Id"] != "001000000000002" || records[1]["External_Id__c"] != "ext-two" {
+		t.Fatalf("second record = %#v", records[1])
 	}
 }
 
@@ -5732,16 +5747,15 @@ func TestCompositeSObjectTypedRetrieveProjectsFields(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("retrieve status = %d body=%s", rec.Code, rec.Body.String())
 	}
-	var payload struct {
-		Records []map[string]any `json:"records"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+	// NATIVE testdata/conformance/collection_versions/org.tsv "2 get two" 50.0 to 68.0.
+	var records []map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &records); err != nil {
 		t.Fatal(err)
 	}
-	if len(payload.Records) != 1 {
-		t.Fatalf("records = %#v", payload.Records)
+	if len(records) != 1 {
+		t.Fatalf("records = %#v", records)
 	}
-	row := payload.Records[0]
+	row := records[0]
 	if row["Id"] != "001000000000001" || row["Name"] != "Projected" || row["Description"] != "Shown" {
 		t.Fatalf("projected row = %#v", row)
 	}
@@ -5772,7 +5786,7 @@ func TestCompositeSObjectTypedRetrieveValidatesRequest(t *testing.T) {
 		},
 		{
 			name:       "empty id",
-			path:       serverTestDataPath + "/composite/sobjects/Account?ids=001000000000001,",
+			path:       serverTestDataPath + "/composite/sobjects/Account?ids=001000000000001,&fields=Name",
 			wantStatus: http.StatusBadRequest,
 			wantCode:   "MALFORMED_ID",
 		},
@@ -5781,18 +5795,6 @@ func TestCompositeSObjectTypedRetrieveValidatesRequest(t *testing.T) {
 			path:       serverTestDataPath + "/composite/sobjects/Account?ids=001000000000001&fields=Nope__c",
 			wantStatus: http.StatusBadRequest,
 			wantCode:   "INVALID_FIELD",
-		},
-		{
-			name:       "missing record",
-			path:       serverTestDataPath + "/composite/sobjects/Account?ids=001000000000999&fields=Name",
-			wantStatus: http.StatusNotFound,
-			wantCode:   "NOT_FOUND",
-		},
-		{
-			name:       "deleted record",
-			path:       serverTestDataPath + "/composite/sobjects/Account?ids=001000000000002&fields=Name",
-			wantStatus: http.StatusNotFound,
-			wantCode:   "NOT_FOUND",
 		},
 		{
 			name:       "unknown object",
@@ -5819,16 +5821,16 @@ func TestCompositeSObjectTypedRetrieveValidatesRequest(t *testing.T) {
 	}
 }
 
-func TestCompositeSObjectTypedRetrieveSkipsBlankFieldsParameter(t *testing.T) {
+// NATIVE testdata/conformance/collection_versions/org.tsv "3 get without fields" 62.0. No
+// row has a blank parameter: it names no field either.
+func TestCompositeSObjectTypedRetrieveNeedsFields(t *testing.T) {
 	org := testOrg()
 	addAccountForTest(&org, "001000000000001", "Full")
 	handler := New(&org)
 
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/composite/sobjects/Account?ids=001000000000001&fields=%20", nil))
-	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte(`"Name":"Full"`)) {
-		t.Fatalf("retrieve status = %d body=%s", rec.Code, rec.Body.String())
-	}
+	assertSalesforceError(t, rec, http.StatusBadRequest, "REQUIRED_FIELD_MISSING", "At least 1 Field is required.")
 }
 
 func TestCompositeSObjectTypedUpsertCreatesAndUpdates(t *testing.T) {
@@ -6006,13 +6008,6 @@ func TestCompositeNamespaceUnsupportedStubs(t *testing.T) {
 		body          string
 		wantMessageIn string
 	}{
-		{
-			name:          "composite sobject typed collection",
-			method:        http.MethodPost,
-			path:          serverTestDataPath + "/composite/sobjects/Account",
-			body:          `{}`,
-			wantMessageIn: "Composite sObject typed collection routes",
-		},
 		{
 			name:          "composite sobject typed collection delete",
 			method:        http.MethodDelete,

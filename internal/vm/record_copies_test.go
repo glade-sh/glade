@@ -1,6 +1,11 @@
 package vm
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/glade-sh/glade/internal/dml"
+	"github.com/glade-sh/glade/internal/storage"
+)
 
 func recordCopiesVM(t *testing.T) *VM {
 	t.Helper()
@@ -25,13 +30,13 @@ func TestSaveReadsSharedContainersOnce(t *testing.T) {
 	recordPathVerify = false
 	defer func() { recordPathVerify = previous }()
 	machine := recordCopiesVM(t)
-	account := accountWithRef(42, "Acme")
+	account := accountWithRef(newValueRef(), "Acme")
 	level := List(account)
 	for range 60 {
 		level = List(level, level)
 	}
 	machine.Globals["levels"] = level
-	for _, values := range []Value{List(account), List(account, accountWithRef(43, "Other"))} {
+	for _, values := range []Value{List(account), List(account, accountWithRef(newValueRef(), "Other"))} {
 		records, _, err := machine.recordsFromValue(values)
 		if err != nil {
 			t.Fatal(err)
@@ -62,7 +67,6 @@ func TestSaveFindsCopiesWithOwnFields(t *testing.T) {
 	}
 	inObject := func(value Value) Value {
 		out := Object("Holder")
-		out.Ref = 7
 		out.Fields["self"], out.Fields["record"] = out, value
 		return out
 	}
@@ -73,8 +77,8 @@ func TestSaveFindsCopiesWithOwnFields(t *testing.T) {
 		for _, inScope := range []bool{false, true} {
 			for _, peers := range []int{0, 1} {
 				machine := recordCopiesVM(t)
-				record := accountWithRef(42, "Acme")
-				other := accountWithRef(42, "Acme")
+				record := accountWithRef(newValueRef(), "Acme")
+				other := accountWithRef(record.Ref, "Acme")
 				other.Fields["Site"] = String("North")
 				machine.Globals["record"] = record
 				if inScope {
@@ -84,7 +88,7 @@ func TestSaveFindsCopiesWithOwnFields(t *testing.T) {
 				}
 				values := List(record)
 				for range peers {
-					values.SetList(append(values.Coll.GetList(), accountWithRef(43, "Peer")))
+					values.SetList(append(values.Coll.GetList(), accountWithRef(newValueRef(), "Peer")))
 				}
 				if machine.recordsShareFields(values.Coll.GetList()) {
 					t.Fatalf("%s: the other copy was not found", name)
@@ -103,8 +107,8 @@ func TestSaveFindsCopiesWithOwnFields(t *testing.T) {
 
 func TestRecordsShareFields(t *testing.T) {
 	machine := recordCopiesVM(t)
-	record, peer := accountWithRef(42, "Acme"), accountWithRef(43, "Peer")
-	nested := accountWithRef(42, "Acme")
+	record, peer := accountWithRef(newValueRef(), "Acme"), accountWithRef(newValueRef(), "Peer")
+	nested := accountWithRef(record.Ref, "Acme")
 	record.Fields["Nested"] = List(record)
 	machine.Globals["record"], machine.Globals["list"] = record, List(record, peer)
 	if !machine.recordsShareFields([]Value{record}) || !machine.recordsShareFields([]Value{record, peer}) {
@@ -113,11 +117,34 @@ func TestRecordsShareFields(t *testing.T) {
 	if machine.recordsShareFields([]Value{record, nested}) {
 		t.Fatal("two copies in one list count as one")
 	}
-	bare := Value{Kind: ValueObject, Type: "Account", Ref: 44}
+	bare := Value{Kind: ValueObject, Type: "Account", Ref: newValueRef()}
 	if machine.recordsShareFields([]Value{bare}) {
 		t.Fatal("a record without a field map cannot be compared")
 	}
 	if len(machine.recordCopies.seen)+len(machine.recordCopies.fields) != 0 {
 		t.Fatal("the search keeps containers alive")
+	}
+}
+
+// The rows of a flow belong to no variable. A flow that saves row by row must
+// not look through all live records each time.
+func TestFlowRowsAreNotSearchedForCopies(t *testing.T) {
+	defer SetRecordPathVerification(false)()
+	for _, flow := range []bool{true, false} {
+		machine := recordCopiesVM(t)
+		machine.Globals["rows"] = List(accountWithRef(newValueRef(), "Acme"))
+		var results []dml.Result
+		var err error
+		if row := (storage.Record{Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("New")}}); flow {
+			results, err = machine.saveFlowRows("insert", []storage.Record{row}, dml.Options{}, &Result{})
+		} else {
+			results, err = machine.applyDML("insert", List(vmValueFromRecord(row)), true, "", dml.Options{}, &Result{})
+		}
+		if err != nil || len(results) != 1 || !results[0].Success {
+			t.Fatalf("flow %v: %+v, %v", flow, results, err)
+		}
+		if searched := machine.recordCopies.seen != nil; searched == flow {
+			t.Errorf("flow %v: searched %v", flow, searched)
+		}
 	}
 }

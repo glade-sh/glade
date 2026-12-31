@@ -1,0 +1,1 @@
+trigger FoLogRun on FoLog__c (before insert, after insert) { if (!Trigger.new[0].Name.startsWith('by ')) FoState.add((Trigger.isBefore ? 'LB(' : 'LA(') + FoState.names(Trigger.new) + ')'); if (Trigger.isBefore) for (FoLog__c l : Trigger.new) if (l.Name == FoState.refuse) l.addError('refused log ' + l.Name); }

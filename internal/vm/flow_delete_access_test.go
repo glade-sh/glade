@@ -53,8 +53,8 @@ func flowDeleteShareScan(tb testing.TB, n int, check bool) func() {
 	}
 	return func() {
 		visits, visible, pass = 0, 0, nil
-		if err := engine.RunAutolaunchedFlow(rule, dml.FlowInterviewInput{InterviewStart: true}); err != nil {
-			tb.Fatal(err)
+		if err := engine.RunAutolaunchedFlow(rule, dml.FlowInterviewInput{InterviewStart: true}); !dml.FlowDeleteFoundNothing(err) {
+			tb.Fatalf("a delete that finds nothing is a fault (flow_in_not_in/org.tsv, 1.del rows never), got %v", err)
 		}
 		want := 0
 		if reader == "recipient" {

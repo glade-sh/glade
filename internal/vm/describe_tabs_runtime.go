@@ -79,7 +79,9 @@ func (vm *VM) schemaDescribeTabs() Value {
 	vm.ensureMetadataCacheGeneration()
 	// The grant view depends on the current permission assignments.
 	restrictComponents := vm.componentTabGrantView()
-	if !restrictComponents && vm.describeTabsCache != nil {
+	classic := vm.classicAppAccess()
+	cacheable := !restrictComponents && len(classic) == 0
+	if cacheable && vm.describeTabsCache != nil {
 		return *vm.describeTabsCache
 	}
 	localTabs := vm.schemaDescribeTabValues()
@@ -97,6 +99,9 @@ func (vm *VM) schemaDescribeTabs() Value {
 			visibleApps, visibleTabs = vm.componentTabGrants()
 		}
 		for _, app := range vm.Org.Metadata.Applications {
+			if visible, tracked := classic[strings.ToLower(app.Name)]; tracked && !visible {
+				continue
+			}
 			var tabs []Value
 			for _, name := range app.Tabs {
 				if strings.HasPrefix(name, "standard-") {
@@ -130,7 +135,7 @@ func (vm *VM) schemaDescribeTabs() Value {
 		}
 	}
 	value := List(tabSets...)
-	if !restrictComponents {
+	if cacheable {
 		value = keepInCache(value)
 		vm.describeTabsCache = &value
 	}
@@ -173,29 +178,34 @@ func (vm *VM) componentTabGrantView() bool {
 }
 
 func (vm *VM) componentTabGrants() (map[string]bool, map[string]bool) {
-	parents := make(map[storage.ID]bool)
 	profile := vm.currentUserInfoField("ProfileId", "")
-	ids := append(vm.assignedPermissionSetIDsFiltered(vm.currentUserID(), true), vm.profileOwnedPermissionSetID(profile), profile)
-	for _, id := range ids {
-		if id != "" {
-			parents[storage.IDIdentityKey(storage.ID(id))] = true
-		}
-	}
+	sources := append(slices.Clone(vm.assignedPermissionSources(vm.currentUserID())),
+		permissionGrantSource{ID: vm.profileOwnedPermissionSetID(profile)}, permissionGrantSource{ID: profile})
 	apps := make(map[string]bool)
 	for id, record := range vm.Org.Objects["CustomApplication"].Records {
-		grants := vm.Org.Metadata.ApplicationMenuGrants[storage.IDIdentityKey(id)]
-		if !record.System.IsDeleted && slices.ContainsFunc(grants, func(id storage.ID) bool { return parents[id] }) {
+		if !record.System.IsDeleted && storage.GivesListed(sources, vm.Org.Metadata.ApplicationMenuGrants[storage.IDIdentityKey(id)]) {
 			apps[strings.ToLower(record.Fields["DeveloperName"].String)] = true
 		}
 	}
-	tabs := make(map[string]bool)
-	for _, row := range vm.Org.Objects["PermissionSetTabSetting"].Records {
-		id := storage.IDIdentityKey(storageIDFromValueOrString(row, "ParentId"))
-		if !row.System.IsDeleted && parents[id] && storageStringValueEquals(row.Fields["Visibility"], "DefaultOn") {
-			tabs[strings.ToLower(row.Fields["Name"].String)] = true
+	return apps, visibleTabs(vm.Org, sources)
+}
+
+// visibleTabs names the tabs, in lower case, that the sources show.
+func visibleTabs(org *storage.OrgState, sources []permissionGrantSource) map[string]bool {
+	listedBy := make(map[string][]storage.ID)
+	for _, row := range org.Objects["PermissionSetTabSetting"].Records {
+		if !row.System.IsDeleted && storageStringValueEquals(row.Fields["Visibility"], "DefaultOn") {
+			name := strings.ToLower(row.Fields["Name"].String)
+			listedBy[name] = append(listedBy[name], storageIDFromValueOrString(row, "ParentId"))
 		}
 	}
-	return apps, tabs
+	tabs := make(map[string]bool)
+	for name, sets := range listedBy {
+		if storage.GivesListed(sources, sets) {
+			tabs[name] = true
+		}
+	}
+	return tabs
 }
 
 type describeTabSetTemplate struct {

@@ -1,0 +1,205 @@
+case	api	org	operation	request	location	status	application	user	code_units	errors	debug_lines
+batch	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute2 cpu=1
+batch	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=1
+batch	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=4
+batch_fail_start	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_start	62.0	A	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch start cpu=5
+batch_fail_execute	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_execute	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch_fail_execute	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=2
+batch_fail_execute	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=3
+batch_fail_execute	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=5
+batch_fail_execute	62.0	A	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch execute2 cpu=2
+batch_fail_finish	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=1
+batch_fail_finish	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute2 cpu=2
+batch_fail_finish	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch_fail_finish	62.0	A	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch finish cpu=4
+batch_fail_finish	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch_fail_finish	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled	62.0	A	LgOne1798486145247	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgOne1798486145247		LG&#124;scheduled cpu=1
+scheduled_fail	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled_fail	62.0	A	LgTwo1798486225736	Application	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgTwo1798486225736	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;scheduled cpu=2
+schedule_batch	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+schedule_batch	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=5
+schedule_batch	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=4
+schedule_batch	62.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=1
+event	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+event	62.0	A	Platform Event Trigger	Application	Monitoring	Success	Browser	automated	[EXTERNAL]|ID|LgEvtRun on LgEvt trigger event AfterInsert|__sfdc_trigger/LgEvtRun		LG&#124;event trigger size=2 cpu=1 user=AutomatedProcess
+event_fail	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+event_fail	62.0	A	Platform Event Trigger	Application	Monitoring	Divide by 0	Browser	automated	[EXTERNAL]|ID|LgEvtRun on LgEvt trigger event AfterInsert|__sfdc_trigger/LgEvtRun	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;event trigger size=1 cpu=1 user=AutomatedProcess
+queueable_fail	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail	62.0	A	QueueableHandler	Application	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;queueable cpu=1
+queueable_fail_custom	62.0	A	QueueableHandler	Application	Monitoring	own message	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|LgException: own message ; FATAL_ERROR|LgException: own message	LG&#124;queueable cpu=1
+queueable_fail_custom	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_assert	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_assert	62.0	A	QueueableHandler	Application	Monitoring	Assertion Failed: asserted	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.AssertException: Assertion Failed: asserted ; FATAL_ERROR|System.AssertException: Assertion Failed: asserted	LG&#124;queueable cpu=2
+queueable_fail_limit	62.0	A	QueueableHandler	Application	Monitoring	Too many SOQL queries: 201	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.LimitException: Too many SOQL queries: 201 ; FATAL_ERROR|System.LimitException: Too many SOQL queries: 201	LG&#124;queueable cpu=1
+queueable_fail_limit	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_finalizer	62.0	A	N/A	Application	Monitoring	Success	Browser	admin	[EXTERNAL]|ID|LgFinal		LG&#124;finalizer UNHANDLED_EXCEPTION
+queueable_fail_finalizer	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_finalizer	62.0	A	N/A	Application	Monitoring	Divide by 0	Browser	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;queueable cpu=3
+future_fail	62.0	A	FutureHandler	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|FutureHandler - state load ; [EXTERNAL]|ID|LgFuture.run()	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;future cpu=3
+future_fail	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+caller_fail	62.0	A	Api	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|execute_anonymous_apex	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;caller
+batch	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=1
+batch	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=5
+batch	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute2 cpu=2
+batch	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch_fail_start	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_start	68.0	A	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch start cpu=4
+batch_fail_execute	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_execute	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch_fail_execute	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch_fail_execute	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=2
+batch_fail_execute	68.0	A	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch execute2 cpu=2
+batch_fail_execute	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=4
+batch_fail_finish	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_finish	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch_fail_finish	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute2 cpu=1
+batch_fail_finish	68.0	A	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch finish cpu=5
+batch_fail_finish	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=3
+batch_fail_finish	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=2
+scheduled	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled	68.0	A	LgOne1798486807851	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgOne1798486807851		LG&#124;scheduled cpu=2
+scheduled_fail	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled_fail	68.0	A	LgTwo1798486875352	Application	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgTwo1798486875352	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;scheduled cpu=2
+schedule_batch	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+schedule_batch	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+schedule_batch	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+schedule_batch	68.0	A	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=4
+event	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+event	68.0	A	Platform Event Trigger	Application	Monitoring	Success	Browser	automated	[EXTERNAL]|ID|LgEvtRun on LgEvt trigger event AfterInsert|__sfdc_trigger/LgEvtRun		LG&#124;event trigger size=2 cpu=0 user=AutomatedProcess
+event_fail	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+event_fail	68.0	A	Platform Event Trigger	Application	Monitoring	Divide by 0	Browser	automated	[EXTERNAL]|ID|LgEvtRun on LgEvt trigger event AfterInsert|__sfdc_trigger/LgEvtRun	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;event trigger size=1 cpu=0 user=AutomatedProcess
+queueable_fail	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail	68.0	A	QueueableHandler	Application	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;queueable cpu=1
+queueable_fail_custom	68.0	A	QueueableHandler	Application	Monitoring	own message	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|LgException: own message ; EXCEPTION_THROWN|[1]|LgException: own message ; FATAL_ERROR|LgException: own message	LG&#124;queueable cpu=1
+queueable_fail_custom	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_assert	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_assert	68.0	A	QueueableHandler	Application	Monitoring	Assertion Failed: asserted	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.AssertException: Assertion Failed: asserted ; FATAL_ERROR|System.AssertException: Assertion Failed: asserted	LG&#124;queueable cpu=1
+queueable_fail_limit	68.0	A	QueueableHandler	Application	Monitoring	Too many SOQL queries: 201	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.LimitException: Too many SOQL queries: 201 ; FATAL_ERROR|System.LimitException: Too many SOQL queries: 201	LG&#124;queueable cpu=1
+queueable_fail_limit	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_finalizer	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_finalizer	68.0	A	N/A	Application	Monitoring	Success	Browser	admin	[EXTERNAL]|ID|LgFinal		LG&#124;finalizer UNHANDLED_EXCEPTION
+queueable_fail_finalizer	68.0	A	N/A	Application	Monitoring	Divide by 0	Browser	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;queueable cpu=3
+future_fail	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+future_fail	68.0	A	FutureHandler	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|FutureHandler - state load ; [EXTERNAL]|ID|LgFuture.run()	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;future cpu=5
+caller_fail	68.0	A	Api	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|execute_anonymous_apex	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;caller
+batch	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=1
+batch	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=1
+batch	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=4
+batch	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute2 cpu=1
+batch_fail_start	62.0	B	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch start cpu=4
+batch_fail_start	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_execute	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_execute	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=1
+batch_fail_execute	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch_fail_execute	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=4
+batch_fail_execute	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch_fail_execute	62.0	B	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch execute2 cpu=2
+batch_fail_finish	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch_fail_finish	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_finish	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=1
+batch_fail_finish	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute2 cpu=2
+batch_fail_finish	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=2
+batch_fail_finish	62.0	B	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch finish cpu=4
+scheduled	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled	62.0	B	LgOne1798486138558	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgOne1798486138558		LG&#124;scheduled cpu=1
+scheduled_fail	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled_fail	62.0	B	LgTwo1798486201895	Application	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgTwo1798486201895	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;scheduled cpu=2
+schedule_batch	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+schedule_batch	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=4
+schedule_batch	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=1
+schedule_batch	62.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=5
+event	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+event	62.0	B	Platform Event Trigger	Application	Monitoring	Success	Browser	automated	[EXTERNAL]|ID|LgEvtRun on LgEvt trigger event AfterInsert|__sfdc_trigger/LgEvtRun		LG&#124;event trigger size=2 cpu=1 user=AutomatedProcess
+event_fail	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+event_fail	62.0	B	Platform Event Trigger	Application	Monitoring	Divide by 0	Browser	automated	[EXTERNAL]|ID|LgEvtRun on LgEvt trigger event AfterInsert|__sfdc_trigger/LgEvtRun	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;event trigger size=1 cpu=0 user=AutomatedProcess
+queueable_fail	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail	62.0	B	QueueableHandler	Application	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;queueable cpu=1
+queueable_fail_custom	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_custom	62.0	B	QueueableHandler	Application	Monitoring	own message	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|LgException: own message ; FATAL_ERROR|LgException: own message	LG&#124;queueable cpu=1
+queueable_fail_assert	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_assert	62.0	B	QueueableHandler	Application	Monitoring	Assertion Failed: asserted	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.AssertException: Assertion Failed: asserted ; FATAL_ERROR|System.AssertException: Assertion Failed: asserted	LG&#124;queueable cpu=1
+queueable_fail_limit	62.0	B	QueueableHandler	Application	Monitoring	Too many SOQL queries: 201	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.LimitException: Too many SOQL queries: 201 ; FATAL_ERROR|System.LimitException: Too many SOQL queries: 201	LG&#124;queueable cpu=1
+queueable_fail_limit	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_finalizer	62.0	B	N/A	Application	Monitoring	Success	Browser	admin	[EXTERNAL]|ID|LgFinal		LG&#124;finalizer UNHANDLED_EXCEPTION
+queueable_fail_finalizer	62.0	B	N/A	Application	Monitoring	Divide by 0	Browser	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;queueable cpu=2
+queueable_fail_finalizer	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+future_fail	62.0	B	FutureHandler	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|FutureHandler - state load ; [EXTERNAL]|ID|LgFuture.run()	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;future cpu=7
+future_fail	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+caller_fail	62.0	B	Api	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|execute_anonymous_apex	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;caller
+batch	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute2 cpu=2
+batch	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=3
+batch	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=4
+batch	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=2
+batch_fail_start	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_start	68.0	B	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch start cpu=5
+batch_fail_execute	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_execute	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=6
+batch_fail_execute	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=5
+batch_fail_execute	68.0	B	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch execute2 cpu=2
+batch_fail_execute	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=2
+batch_fail_execute	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch_fail_finish	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+batch_fail_finish	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+batch_fail_finish	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+batch_fail_finish	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute2 cpu=2
+batch_fail_finish	68.0	B	Batch Apex	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgBatch	EXCEPTION_THROWN|[3]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;batch finish cpu=4
+batch_fail_finish	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute3 cpu=2
+scheduled	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled	68.0	B	LgOne1798486792058	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgOne1798486792058		LG&#124;scheduled cpu=2
+scheduled_fail	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+scheduled_fail	68.0	B	LgTwo1798486859290	Application	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgTwo1798486859290	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;scheduled cpu=2
+schedule_batch	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+schedule_batch	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch start cpu=4
+schedule_batch	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch finish cpu=6
+schedule_batch	68.0	B	Batch Apex	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgBatch		LG&#124;batch execute1 cpu=2
+event	68.0	B	Platform Event Trigger	Application	Monitoring	Success	Browser	automated	[EXTERNAL]|ID|LgEvtRun on LgEvt trigger event AfterInsert|__sfdc_trigger/LgEvtRun		LG&#124;event trigger size=2 cpu=0 user=AutomatedProcess
+event	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+event_fail	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+event_fail	68.0	B	Platform Event Trigger	Application	Monitoring	Divide by 0	Browser	automated	[EXTERNAL]|ID|LgEvtRun on LgEvt trigger event AfterInsert|__sfdc_trigger/LgEvtRun	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;event trigger size=1 cpu=0 user=AutomatedProcess
+queueable_fail	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail	68.0	B	QueueableHandler	Application	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;queueable cpu=1
+queueable_fail_custom	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_custom	68.0	B	QueueableHandler	Application	Monitoring	own message	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|LgException: own message ; EXCEPTION_THROWN|[1]|LgException: own message ; FATAL_ERROR|LgException: own message	LG&#124;queueable cpu=1
+queueable_fail_assert	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_assert	68.0	B	QueueableHandler	Application	Monitoring	Assertion Failed: asserted	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.AssertException: Assertion Failed: asserted ; FATAL_ERROR|System.AssertException: Assertion Failed: asserted	LG&#124;queueable cpu=1
+queueable_fail_limit	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_limit	68.0	B	QueueableHandler	Application	Monitoring	Too many SOQL queries: 201	Unknown	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.LimitException: Too many SOQL queries: 201 ; FATAL_ERROR|System.LimitException: Too many SOQL queries: 201	LG&#124;queueable cpu=1
+queueable_fail_finalizer	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_fail_finalizer	68.0	B	N/A	Application	Monitoring	Success	Browser	admin	[EXTERNAL]|ID|LgFinal		LG&#124;finalizer UNHANDLED_EXCEPTION
+queueable_fail_finalizer	68.0	B	N/A	Application	Monitoring	Divide by 0	Browser	admin	[EXTERNAL]|ID|LgQueue	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;queueable cpu=3
+future_fail	68.0	B	FutureHandler	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|FutureHandler - state load ; [EXTERNAL]|ID|LgFuture.run()	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;future cpu=3
+future_fail	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+caller_fail	68.0	B	Api	Api	Monitoring	Divide by 0	Unknown	admin	[EXTERNAL]|execute_anonymous_apex	EXCEPTION_THROWN|[1]|System.MathException: Divide by 0 ; FATAL_ERROR|System.MathException: Divide by 0	LG&#124;caller
+queueable_good	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_good	62.0	A	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 0
+queueable_chain	62.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_chain	62.0	A	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 1
+queueable_chain	62.0	A	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 0
+queueable_good	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_good	68.0	A	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 0
+queueable_chain	68.0	A	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_chain	68.0	A	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 1
+queueable_chain	68.0	A	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 0
+queueable_good	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_good	62.0	B	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 0
+queueable_chain	62.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_chain	62.0	B	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 1
+queueable_chain	62.0	B	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 0
+queueable_good	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_good	68.0	B	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 0
+queueable_chain	68.0	B	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 1
+queueable_chain	68.0	B	Api	Api	Monitoring	Success	Unknown	admin	[EXTERNAL]|execute_anonymous_apex		LG&#124;caller
+queueable_chain	68.0	B	QueueableHandler	Application	Monitoring	Success	Unknown	admin	[EXTERNAL]|ID|LgGood		LG&#124;queueable 0

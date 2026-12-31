@@ -38,6 +38,11 @@ func (vm *VM) projectReportPermissionFingerprint(user Value) (string, bool) {
 	if profileSet != "" {
 		sets = append(sets, profileSet)
 	}
+	for _, source := range vm.assignedPermissionSources(vm.currentUserID()) {
+		if len(source.Mutes) != 0 {
+			return "", false // No capture has a group that mutes.
+		}
+	}
 	flags := map[string]struct{}{}
 	for _, id := range sets {
 		_, record, found := storage.LookupRecordByID(vm.Org.Objects["PermissionSet"].Records, storage.ID(id))

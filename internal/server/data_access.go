@@ -58,13 +58,20 @@ func (s *Server) dataAccess(r *http.Request) *vm.DataAccess {
 	return a
 }
 
+// unrestrictedUser reports an administrator, and a user of an org that does not
+// say which profile the user has.
+func (s *Server) unrestrictedUser(user storage.Record) bool {
+	id := storage.ID(userString(user, "ProfileId", ""))
+	_, profile, ok := storage.LookupRecordByID(s.Org.Objects["Profile"].Records, id)
+	name := storage.ProfileName(profile)
+	return !ok || profile.System.IsDeleted || name == "" || name == "System Administrator"
+}
+
 func (s *Server) accessForUser(user storage.Record, api string) *vm.DataAccess {
 	if !s.hasPermissionFiles() {
 		return nil
 	}
-	id := storage.ID(userString(user, "ProfileId", ""))
-	_, profile, ok := storage.LookupRecordByID(s.Org.Objects["Profile"].Records, id)
-	if name := storage.ProfileName(profile); !ok || profile.System.IsDeleted || name == "" || name == "System Administrator" {
+	if s.unrestrictedUser(user) {
 		return nil
 	}
 	if api == "" {

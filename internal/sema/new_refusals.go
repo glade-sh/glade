@@ -4,6 +4,7 @@ import (
 	"cmp"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -12,6 +13,15 @@ import (
 // the effective one is raised to the floor.
 func newRefusals(typ typesys.TypeSymbol) bool {
 	return apexversion.NewRefusalsApply(cmp.Or(typ.RequestedAPIVersion, typ.EffectiveAPIVersion))
+}
+
+// sourceFieldVersion reports whether the code of typ can name a standard field,
+// and whether that is known. Account.Tier has rows from API 50.0 on only.
+func sourceFieldVersion(typ typesys.TypeSymbol, object, field string) (visible, captured bool) {
+	if storage.StandardAccountTier(object, field) && !newRefusals(typ) {
+		return false, false
+	}
+	return storage.StandardSourceFieldVersion(object, field, typ.EffectiveAPIVersion)
 }
 
 // restrictedSetterSince is the version from which Salesforce asks who may write

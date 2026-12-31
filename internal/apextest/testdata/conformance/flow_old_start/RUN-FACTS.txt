@@ -1,0 +1,6 @@
+capture: flow-old-start, 2026-12-29, one-day Developer scratch org, classes 62.0, @IsTest.
+org.tsv: the first pass. The flows Ho67_main and Ho67_old have startElementReference, no start
+element and no apiVersion; deployed by metadata API 67.0 the org shows version 49.0 for them. The
+same flows deployed by 45.0 and 49.0 gave the same answers. direct: Flow.Interview; sub: a subflow
+of a 62.0 flow; oldsub: a subflow of an old flow. found and none: whether the Get finds records.
+HpTest.cls is written again from the calls of the capture, as its folder keeps only the flows.

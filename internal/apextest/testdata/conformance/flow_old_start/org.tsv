@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+HpTest.t_direct_found	62.0	istest	true	Fail	OBS done, output text ab | log found, ab	62.0	62.0
+HpTest.t_direct_none	62.0	istest	true	Fail	OBS done, output text null | log none	62.0	62.0
+HpTest.t_oldsub_found	62.0	istest	true	Fail	OBS done, output text ab | log found, ab	62.0	62.0
+HpTest.t_oldsub_none	62.0	istest	true	Fail	OBS done, output text null | log none	62.0	62.0
+HpTest.t_sub_found	62.0	istest	true	Fail	OBS done, output text ab | log found, ab	62.0	62.0
+HpTest.t_sub_none	62.0	istest	true	Fail	OBS done, output text null | log none	62.0	62.0

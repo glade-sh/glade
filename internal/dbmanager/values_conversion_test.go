@@ -30,7 +30,7 @@ func TestFieldInputToStorageValueTypeCoercions(t *testing.T) {
 		{"id from id", storage.FieldID, dbmanager.FieldInput{ID: " 001000000000001AAA "}, storage.IDValue("001000000000001AAA")},
 		{"id from value", storage.FieldID, dbmanager.FieldInput{Value: "001000000000002AAA"}, storage.IDValue("001000000000002AAA")},
 		{"date", storage.FieldDate, dbmanager.FieldInput{Value: "2024-02-29"}, storage.DateValue("2024-02-29")},
-		{"datetime", storage.FieldDateTime, dbmanager.FieldInput{Value: "2024-02-29T01:02:03.000Z"}, storage.DateTimeValue("2024-02-29T01:02:03.000Z")},
+		{"datetime", storage.FieldDateTime, dbmanager.FieldInput{Value: "2024-02-29T01:02:03.000Z"}, storage.DateTimeValue("2024-02-29T01:02:03Z")},
 		{"blob", storage.FieldBlob, dbmanager.FieldInput{Value: "aGk="}, storage.BlobValue("aGk=")},
 		{"multipicklist from text", storage.FieldMultiPicklist, dbmanager.FieldInput{Value: "A; B;;C"}, storage.StringValue("A;B;C")},
 		{"multipicklist empty", storage.FieldMultiPicklist, dbmanager.FieldInput{}, storage.StringValue("")},

@@ -118,6 +118,9 @@ type Problem struct {
 	Detail         string       `json:"detail,omitempty"`
 	Stack          []StackFrame `json:"stack,omitempty"`
 	ApexStackTrace string       `json:"stackTrace,omitempty"`
+	// Hint is Glade's own help, such as the missing permission. It is no part
+	// of what Salesforce reports.
+	Hint string `json:"hint,omitempty"`
 }
 
 // ResultMessage is the full test-result message shown in reports. It omits

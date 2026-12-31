@@ -1,0 +1,1 @@
+public class CqAct { public static List<CqRow__c> rows; public class Req { @InvocableVariable public List<CqRow__c> rows; } @InvocableMethod(label='CqAct') public static void call(List<Req> l) { rows = l[0].rows == null ? new List<CqRow__c>() : l[0].rows; } }

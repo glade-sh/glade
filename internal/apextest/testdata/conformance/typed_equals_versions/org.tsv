@@ -1,0 +1,25 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+XqTest49.both49	49.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	49.0	68.0
+XqTest49.both50	49.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	49.0	68.0
+XqTest49.both62	49.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	49.0	68.0
+XqTest49.val49	49.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	49.0	68.0
+XqTest49.val50	49.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	49.0	68.0
+XqTest49.val62	49.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	49.0	68.0
+XqTest50.both49	50.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	50.0	68.0
+XqTest50.both50	50.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	50.0	68.0
+XqTest50.both62	50.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	50.0	68.0
+XqTest50.val49	50.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	50.0	68.0
+XqTest50.val50	50.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	50.0	68.0
+XqTest50.val62	50.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	50.0	68.0
+XqTest62.both49	62.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	62.0	68.0
+XqTest62.both50	62.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	62.0	68.0
+XqTest62.both62	62.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	62.0	68.0
+XqTest62.val49	62.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	62.0	68.0
+XqTest62.val50	62.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	62.0	68.0
+XqTest62.val62	62.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	62.0	68.0
+XqTest68.both49	68.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	68.0	68.0
+XqTest68.both50	68.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	68.0	68.0
+XqTest68.both62	68.0	istest	true	false	OBS == false object | != true object | Object == false object | a.equals(b) true typed | list.contains false object | set size 2 hash,hash,object | list == false object	68.0	68.0
+XqTest68.val49	68.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	68.0	68.0
+XqTest68.val50	68.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	68.0	68.0
+XqTest68.val62	68.0	istest	true	false	OBS == false  | != true  | Object == false  | a.equals(b) true typed | list.contains false  | set size 2 hash,hash | list == false	68.0	68.0

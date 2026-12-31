@@ -1,0 +1,7 @@
+capture: save-ends/parent-key, run1 (rest-org.tsv)
+date: 2026-12-28
+apis: REST v50.0, v62.0 and v68.0; Bulk API 2.0 v62.0 (bulk.tsv)
+orgs: two scratch orgs of two Dev Hubs, same answers
+start of each row: kid k1 with the parent p2; p1 has the key abc, p2 def, t1 and t2 share the key twin. Contact c1 with the account a2.
+outcome: request | HTTP status and body | stored: name, parent, what the before trigger saw
+project: source

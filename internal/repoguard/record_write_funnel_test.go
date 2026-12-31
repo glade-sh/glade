@@ -53,9 +53,11 @@ var recordsFieldOwners = map[string][]string{
 	"internal/server/composite_handlers.go":      {"body", "batch"},
 	"internal/server/composite_relationships.go": {"body"},
 	// The row slice of a fixture block, before it is applied to an org.
-	"internal/server/glade_handlers.go":       {"block"},
-	"internal/storage/fixture.go":             {"fixtureObject"},
-	"internal/storage/sqlite.go":              {"summary"},
+	"internal/server/glade_handlers.go": {"block"},
+	"internal/storage/fixture.go":       {"fixtureObject"},
+	"internal/storage/sqlite.go":        {"summary"},
+	// The text of each refused record of a dml.FlowActionRefusal, by its Id.
+	"internal/vm/flow_action_inputs.go":       {"refused"},
 	"internal/vm/platform_passive_members.go": {"input"},
 	"internal/vm/soql_runtime.go":             {"result"},
 }

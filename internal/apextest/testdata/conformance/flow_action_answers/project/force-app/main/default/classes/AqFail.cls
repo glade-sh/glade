@@ -1,0 +1,1 @@
+public class AqFail { public class BadException extends Exception {} public class Res { @InvocableVariable public String r; } @InvocableMethod(label='AqFail') public static List<Res> call(List<String> v) { AqLog.calls.add('fail'); if (v[0] == 'boom') throw new BadException('boom text'); Res x = new Res(); x.r = 'out ' + v[0]; return new List<Res>{ x }; } }

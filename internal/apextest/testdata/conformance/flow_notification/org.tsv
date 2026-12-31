@@ -1,0 +1,44 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+NtTest.base_plain	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.bodyLong_fault	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.bodyLong_plain	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.bodyNull_fault	62.0	istest	true	Fail	OBS saved | log Bad {Missing required input parameter: body} | limits dml 2, rows 2	62.0	62.0
+NtTest.bodyNull_plain	62.0	istest	true	Fail	OBS REFUSED REQUIRED_FIELD_MISSING {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Missing required input parameter: body\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.bothNull_fault	62.0	istest	true	Fail	OBS saved | log Bad {Missing required input parameter: title\nMissing required input parameter: body} | limits dml 2, rows 2	62.0	62.0
+NtTest.bothNull_plain	62.0	istest	true	Fail	OBS REFUSED REQUIRED_FIELD_MISSING {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Missing required input parameter: title\nMissing required input parameter: body\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.getNone_fault	62.0	istest	true	Fail	OBS saved | log Bad {Missing required input parameter: customNotifTypeId} | limits dml 2, rows 2, queries 1	62.0	62.0
+NtTest.getNone_plain	62.0	istest	true	Fail	OBS REFUSED REQUIRED_FIELD_MISSING {We can't save this record because the “Nt_getNone_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Missing required input parameter: customNotifTypeId\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.get_fault	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2, queries 1, queryRows 1	62.0	62.0
+NtTest.get_plain	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2, queries 1, queryRows 1	62.0	62.0
+NtTest.rec_fault	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.rec_plain	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.recipAccount_fault	62.0	istest	true	Fail	OBS saved | log Bad {Enable Account Team Selling to send notifications to account team} | limits dml 2, rows 2	62.0	62.0
+NtTest.recipAccount_plain	62.0	istest	true	Fail	OBS REFUSED INVALID_FIELD {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Enable Account Team Selling to send notifications to account team\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.recipGone_fault	62.0	istest	true	Fail	OBS saved | log Bad {Invalid parameter value for: recipientIds} | limits dml 2, rows 2	62.0	62.0
+NtTest.recipGone_plain	62.0	istest	true	Fail	OBS REFUSED INVALID_FIELD {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Invalid parameter value for: recipientIds\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.recipInactive_fault	62.0	istest	true	Fail	OBS saved | log Bad {recipientIds must be active to receive a notification} | limits dml 2, rows 2	62.0	62.0
+NtTest.recipInactive_plain	62.0	istest	true	Fail	OBS REFUSED INVALID_FIELD {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: recipientIds must be active to receive a notification\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.recipNone_fault	62.0	istest	true	Fail	OBS saved | log Bad {Missing required input parameter: recipientIds} | limits dml 2, rows 2	62.0	62.0
+NtTest.recipNone_plain	62.0	istest	true	Fail	OBS REFUSED REQUIRED_FIELD_MISSING {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Missing required input parameter: recipientIds\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.recipQueue_fault	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.recipQueue_plain	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.recipText_fault	62.0	istest	true	Fail	OBS saved | log Bad {Invalid parameter value for: recipientIds} | limits dml 2, rows 2	62.0	62.0
+NtTest.recipText_plain	62.0	istest	true	Fail	OBS REFUSED INVALID_FIELD {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Invalid parameter value for: recipientIds\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.targetGone_fault	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.targetGone_plain	62.0	istest	true	Fail	OBS saved | log marker {went on} | limits dml 2, rows 2	62.0	62.0
+NtTest.targetNull_fault	62.0	istest	true	Fail	OBS saved | log Bad {You can't send a custom notification without a navigation target. Specify either a Target ID or Target Page Reference on the Send Custom Notification action.} | limits dml 2, rows 2	62.0	62.0
+NtTest.targetNull_plain	62.0	istest	true	Fail	OBS REFUSED MISSING_ARGUMENT {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: You can't send a custom notification without a navigation target. Specify either a Target ID or Target Page Reference on the Send Custom Notification action.\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.targetText_fault	62.0	istest	true	Fail	OBS saved | log Bad {Invalid parameter value for: targetId} | limits dml 2, rows 2	62.0	62.0
+NtTest.targetText_plain	62.0	istest	true	Fail	OBS REFUSED INVALID_ARGUMENT_TYPE {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Invalid parameter value for: targetId\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.titleNull_fault	62.0	istest	true	Fail	OBS saved | log Bad {Missing required input parameter: title} | limits dml 2, rows 2	62.0	62.0
+NtTest.titleNull_plain	62.0	istest	true	Fail	OBS REFUSED REQUIRED_FIELD_MISSING {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Missing required input parameter: title\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.typeAccount_fault	62.0	istest	true	Fail	OBS saved | log Bad {Invalid parameter value for: customNotifTypeId} | limits dml 2, rows 2	62.0	62.0
+NtTest.typeAccount_plain	62.0	istest	true	Fail	OBS REFUSED INVALID_FIELD {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Invalid parameter value for: customNotifTypeId\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.typeGone_fault	62.0	istest	true	Fail	OBS saved | log Bad {Invalid parameter value for: customNotifTypeId} | limits dml 2, rows 2	62.0	62.0
+NtTest.typeGone_plain	62.0	istest	true	Fail	OBS REFUSED INVALID_FIELD {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Invalid parameter value for: customNotifTypeId\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.typeNull_fault	62.0	istest	true	Fail	OBS saved | log Bad {Missing required input parameter: customNotifTypeId} | limits dml 2, rows 2	62.0	62.0
+NtTest.typeNull_plain	62.0	istest	true	Fail	OBS REFUSED REQUIRED_FIELD_MISSING {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Missing required input parameter: customNotifTypeId\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.typeText_fault	62.0	istest	true	Fail	OBS saved | log Bad {Invalid parameter value for: customNotifTypeId} | limits dml 2, rows 2	62.0	62.0
+NtTest.typeText_plain	62.0	istest	true	Fail	OBS REFUSED INVALID_FIELD {We can't save this record because the “Nt_rec_plain” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Invalid parameter value for: customNotifTypeId\n} | log none | limits dml 1, rows 1	62.0	62.0
+NtTest.quick_fault	62.0	istest	true	Fail	OBS saved | log marker {went on} | kids (made by the action under the record, trigger ran) | limits dml 2, rows 2	62.0	62.0
+NtTest.quick_plain	62.0	istest	true	Fail	OBS saved | log marker {went on} | kids (made by the action under the record, trigger ran) | limits dml 2, rows 2	62.0	62.0

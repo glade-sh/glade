@@ -1,0 +1,49 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+rest01	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01000000000000AAA","errorCode":"FIELD_INTEGRITY_EXCEPTION","fields":["Par__c"]}]	n/a	n/a	n/a
+rest01	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01000000000000AAA","errorCode":"FIELD_INTEGRITY_EXCEPTION","fields":["Par__c"]}]	n/a	n/a	n/a
+rest01	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01000000000000AAA","errorCode":"FIELD_INTEGRITY_EXCEPTION","fields":["Par__c"]}]	n/a	n/a	n/a
+rest01	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01000000000000AAA","errorCode":"FIELD_INTEGRITY_EXCEPTION","fields":["Par__c"]}]	n/a	n/a	n/a
+rest02	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01999999999999","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest02	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01999999999999","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest02	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01999999999999","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest02	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01999999999999","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest03	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a0100000000fErNAAU","errorCode":"FIELD_INTEGRITY_EXCEPTION","fields":["Par__c"]}]	n/a	n/a	n/a
+rest03	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a0100000000fErNAAU","errorCode":"FIELD_INTEGRITY_EXCEPTION","fields":["Par__c"]}]	n/a	n/a	n/a
+rest03	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a0100000000fErNAAU","errorCode":"FIELD_INTEGRITY_EXCEPTION","fields":["Par__c"]}]	n/a	n/a	n/a
+rest03	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a0100000000fErNAAU","errorCode":"FIELD_INTEGRITY_EXCEPTION","fields":["Par__c"]}]	n/a	n/a	n/a
+rest04	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01%000000000000","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest04	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01%000000000000","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest04	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01%000000000000","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest04	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01%000000000000","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest05	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01?00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest05	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01?00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest05	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01?00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest05	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01?00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest06	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01&amp;00000000000","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest06	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01&amp;00000000000","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest06	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01&amp;00000000000","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest06	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01&amp;00000000000","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest07	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01#00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest07	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01#00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest07	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01#00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest07	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01#00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest08	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01/00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest08	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01/00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest08	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01/00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest08	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01/00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest09	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01 00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest09	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01 00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest09	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01 00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest09	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01 00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest10	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01+00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest10	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01+00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest10	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01+00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest10	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01+00000000000AAA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest11	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: abc&amp;def","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest11	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: abc&amp;def","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest11	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: abc&amp;def","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest11	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: abc&amp;def","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest12	50.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01%2F000000000ABA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest12	62.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01%2F000000000ABA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest12	67.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01%2F000000000ABA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a
+rest12	68.0	rest	n/a	false	HTTP 400\n[{"message":"Par__c: id value of incorrect type: a01%2F000000000ABA","errorCode":"MALFORMED_ID","fields":["Par__c"]}]	n/a	n/a	n/a

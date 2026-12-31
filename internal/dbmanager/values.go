@@ -7,6 +7,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -32,9 +33,15 @@ type MutationResult struct {
 	Message    string    `json:"message,omitempty"`
 	Fields     []string  `json:"fields,omitempty"`
 	Record     RecordRow `json:"record,omitempty"`
+	Notice     string    `json:"notice,omitempty"`
 }
 
+// FieldInputToStorageValue reads an input whose datetimes are in UTC.
 func FieldInputToStorageValue(field storage.Field, input FieldInput) (storage.Value, bool, error) {
+	return fieldInputInZone(field, input, time.UTC)
+}
+
+func fieldInputInZone(field storage.Field, input FieldInput, zone *time.Location) (storage.Value, bool, error) {
 	if input.Null || strings.EqualFold(input.State, "null") {
 		return storage.NullValue(), true, nil
 	}
@@ -56,7 +63,7 @@ func FieldInputToStorageValue(field storage.Field, input FieldInput) (storage.Va
 		if !ok {
 			return storage.Value{}, false, fmt.Errorf("expected number")
 		}
-		return storage.DecimalValue(value), false, nil
+		return storage.NumberValue(value), false, nil
 	case storage.FieldID:
 		value := strings.TrimSpace(firstNonEmpty(input.ID, inputString(input.Value)))
 		if value == "" {
@@ -71,8 +78,13 @@ func FieldInputToStorageValue(field storage.Field, input FieldInput) (storage.Va
 		return storage.IDValue(storage.ID(value)), false, nil
 	case storage.FieldDate:
 		return storage.DateValue(inputString(input.Value)), false, nil
-	case storage.FieldDateTime:
-		return storage.DateTimeValue(inputString(input.Value)), false, nil
+	case storage.FieldDateTime, storage.FieldTime:
+		text := inputString(input.Value)
+		value, ok := storage.PageTimeValue(field, text, zone)
+		if !ok {
+			return storage.Value{}, false, fmt.Errorf("invalid %s %q", strings.ToLower(string(field.Type)), text)
+		}
+		return value, value.Kind == storage.ValueNull, nil
 	case storage.FieldBlob:
 		if encoded, ok := input.Value.(map[string]any); ok {
 			if text, ok := encoded["base64"].(string); ok {

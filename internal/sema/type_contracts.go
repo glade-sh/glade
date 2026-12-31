@@ -222,6 +222,14 @@ func typeContractPropertyAssignmentDiagnostic(typ typesys.TypeSymbol, member typ
 	return d
 }
 
+const nativeCoalescePrefix = "Incompatible types in null coalescing operator: "
+
+// CoalesceTypeRefusal reports that a native message is the one for two operands
+// of ?? that have no common type.
+func CoalesceTypeRefusal(message string) bool {
+	return strings.HasPrefix(message, nativeCoalescePrefix)
+}
+
 func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member typesys.MemberSymbol, inst ir.Instruction, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
 	expr, pos := inst.Expr, inst.Pos
 	var diagnostics []diagnostic.Diagnostic
@@ -517,6 +525,16 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 				right := a.inferIRExprType(current.Args[1], scope, model, typ.Name)
 				if !compatible(left, right) && !semaCoalesceSOQLSingletonAssignable(current.Args[0], left, right, model) {
 					appendDiagnostic("coalesce operands do not share a compatible type")
+					if left != "" && right != "" {
+						d := &diagnostics[len(diagnostics)-1]
+						d.NativeMessage = nativeCoalescePrefix + qualifiedDiagnosticType(model, typ.Name, left) + ", " + qualifiedDiagnosticType(model, typ.Name, right)
+						// Salesforce points to the left operand.
+						// NATIVE member_receiver_ternary/positions.tsv WishCoalesce_integerText.
+						if at := int(current.Args[0].TokenPos); at > 0 {
+							position := semaPosition(source, bodyOffset+at)
+							d.NativePosition = &position
+						}
+					}
 				}
 			}
 		case ir.ExprVariable:

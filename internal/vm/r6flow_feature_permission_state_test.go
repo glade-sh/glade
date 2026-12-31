@@ -36,14 +36,14 @@ func TestR6FlowFeaturePermissionAssignmentState(t *testing.T) {
 	}
 }
 
-// The expiry capture covers direct assignments only; other states preserve the existing lookup.
+// A state that no org can hold keeps the grant. An ended group assignment gives
+// nothing: TestEveryRouteCountsTheSameGrants.
 func TestR6FlowFeaturePermissionUncapturedStatePreservesLookup(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		fields map[string]storage.Value
 	}{
 		{"malformed", map[string]storage.Value{"ExpirationDate": storage.DateTimeValue("bad")}},
-		{"group", map[string]storage.Value{"PermissionSetGroupId": storage.IDValue("0PG000000000001"), "IsRevoked": storage.BooleanValue(true)}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			org := storage.NewOrgState()

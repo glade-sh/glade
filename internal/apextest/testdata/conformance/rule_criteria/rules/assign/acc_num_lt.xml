@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AssignmentRules xmlns="http://soap.sforce.com/2006/04/metadata"><assignmentRule><fullName>SrCase</fullName><active>true</active><ruleEntry><assignedTo>SeQEquals</assignedTo><assignedToType>Queue</assignedToType><criteriaItems><field>Account.NumberOfEmployees</field><operation>lessThan</operation><value>5</value></criteriaItems></ruleEntry></assignmentRule></AssignmentRules>

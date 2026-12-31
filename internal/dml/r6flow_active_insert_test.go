@@ -113,7 +113,7 @@ func TestDeterministicPermissionSetAssignmentInsert(t *testing.T) {
 					t.Fatalf("set IsRevoked=%t: %+v", revoked, result)
 				}
 				stored := org.Objects[object].Records[id]
-				active, known := PermissionAssignmentState(stored, engine.Now)
+				active, known := storage.PermissionAssignmentState(stored, engine.Now)
 				if !known || active == revoked || !storage.ValuesEqual(stored.Fields["IsRevoked"], flag) {
 					t.Fatalf("after IsRevoked=%t: active=%t known=%t IsRevoked=%v", revoked, active, known, stored.Fields["IsRevoked"])
 				}

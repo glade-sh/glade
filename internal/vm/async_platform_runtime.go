@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -417,13 +418,17 @@ func (vm *VM) queuePublishCallback(topic string, receiver Value, ids []string) {
 }
 
 func (vm *VM) queueDetachedCallback(name string, publish *eventPublishCallback) {
-	if vm.holdPublication(func() error { vm.queueDetachedCallback(name, publish); return nil }) {
+	if vm.holdPublication(func(refused bool) error {
+		publish.Fail = publish.Fail || refused && vm.publishesAfterCommit(name)
+		vm.queueDetachedCallback(name, publish)
+		return nil
+	}) {
 		return
 	}
 	mark := vm.asyncMark()
 	vm.enqueueAsyncJob(AsyncJob{Kind: publishCallbackJobKind, publishCallback: publish})
 	vm.commitAsyncSince(mark, asyncDurableCommit)
-	if strings.EqualFold(vm.Org.Objects[name].Definition.Metadata["publishBehavior"], "PublishAfterCommit") {
+	if vm.publishesAfterCommit(name) {
 		vm.appendAsyncLedger(asyncLedgerEntry{undo: func(*VM) { publish.Fail = true }})
 	}
 }
@@ -474,13 +479,14 @@ func (vm *VM) eventPublishObjectPermission(objectName, method string) bool {
 		return true
 	}
 	profileID := stringField(user, "ProfileId")
-	parents := append([]string{profileID, vm.profileOwnedPermissionSetID(profileID)}, vm.assignedPermissionSetIDs(stringField(user, "Id"))...)
-	for _, parent := range parents {
+	for _, parent := range []string{profileID, vm.profileOwnedPermissionSetID(profileID)} {
 		if _, present := vm.explicitObjectPermission(parent, objectName, method); present {
 			return true
 		}
 	}
-	return false
+	return slices.ContainsFunc(vm.assignedPermissionSources(stringField(user, "Id")), func(source permissionGrantSource) bool {
+		return vm.sourceObjectPermission(source, objectName, method)
+	})
 }
 
 func platformEventSaveResult(id storage.ID, success bool, code, message string, fields []string) Value {

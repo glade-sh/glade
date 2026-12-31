@@ -14,8 +14,15 @@ const artifactLabelOrigin = "artifact:"
 // no match. With standIns, a source label without a namespace can stand in for
 // missing package metadata; a label of another package never does.
 func LabelsForOwner(labels []storage.LabelMetadata, owner, name string, standIns bool) []storage.LabelMetadata {
-	var owned, fallback []storage.LabelMetadata
-	var packageOwner bool
+	owned, fallback, packageOwner := ownedLabels(labels, owner, name, standIns)
+	// Source projects can supply stand-ins for missing package metadata.
+	if len(owned) == 0 && !packageOwner {
+		return fallback
+	}
+	return owned
+}
+
+func ownedLabels(labels []storage.LabelMetadata, owner, name string, standIns bool) (owned, fallback []storage.LabelMetadata, packageOwner bool) {
 	for _, label := range labels {
 		same := strings.EqualFold(label.Namespace, owner)
 		if strings.HasPrefix(label.File, artifactLabelOrigin) {
@@ -35,11 +42,7 @@ func LabelsForOwner(labels []storage.LabelMetadata, owner, name string, standIns
 			fallback = append(fallback, label)
 		}
 	}
-	// Source projects can supply stand-ins for missing package metadata.
-	if len(owned) == 0 && !packageOwner {
-		return fallback
-	}
-	return owned
+	return owned, fallback, packageOwner
 }
 
 // LocalLabelTranslationScope derives captured local label behavior from

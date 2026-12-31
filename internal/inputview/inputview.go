@@ -188,6 +188,23 @@ func (v *View) ReadFile(path string) ([]byte, error) {
 	}
 	return data, err
 }
+
+// Files lists the existing files whose content was read through the view.
+func (v *View) Files() []string {
+	if v == nil {
+		return nil
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	var files []string
+	for path, pins := range v.pins {
+		if pins["file"].exists {
+			files = append(files, path)
+		}
+	}
+	sort.Strings(files)
+	return files
+}
 func (v *View) isClosed() bool { v.mu.Lock(); defer v.mu.Unlock(); return v.closed }
 func (v *View) Fingerprint(path string) (Fingerprint, error) {
 	if v == nil || v.isClosed() {

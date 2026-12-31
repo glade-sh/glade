@@ -520,7 +520,7 @@ func TestGeneratedPhase3BaseComponentsRunInBrowser(t *testing.T) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			fmt.Fprintf(w, `<!DOCTYPE html><html><head>
 <script>window.process = { env: { NODE_ENV: "production" } };</script>
-<script type="importmap">{"imports":{"lwc":"/lightning/vendor/lwc.js","@lwc/synthetic-shadow":"/lightning/vendor/synthetic-shadow.js","@glade/shell/diagnostics":"/lightning/runtime/shell/diagnostics.js","lightning/checkboxGroup":"/lightning/shims/lightning/checkboxGroup.js","lightning/dualListbox":"/lightning/shims/lightning/dualListbox.js","lightning/datatable":"/lightning/shims/lightning/datatable.js","lightning/treeGrid":"/lightning/shims/lightning/treeGrid.js","lightning/uiRecordApi":"/lightning/shims/lightning/uiRecordApi.js","lightning/uiObjectInfoApi":"/lightning/shims/lightning/uiObjectInfoApi.js","@salesforce/i18n/locale":"/lightning/shims/i18n/locale.js","@salesforce/i18n/currency":"/lightning/shims/i18n/currency.js"}}</script>
+<script type="importmap">{"imports":{"lwc":"/lightning/vendor/lwc.js","@lwc/synthetic-shadow":"/lightning/vendor/synthetic-shadow.js","@glade/shell/diagnostics":"/lightning/runtime/shell/diagnostics.js","lightning/checkboxGroup":"/lightning/shims/lightning/checkboxGroup.js","lightning/dualListbox":"/lightning/shims/lightning/dualListbox.js","lightning/datatable":"/lightning/shims/lightning/datatable.js","lightning/treeGrid":"/lightning/shims/lightning/treeGrid.js","lightning/uiRecordApi":"/lightning/shims/lightning/uiRecordApi.js","lightning/uiObjectInfoApi":"/lightning/shims/lightning/uiObjectInfoApi.js","@salesforce/i18n/locale":"/lightning/shims/i18n/locale.js","@salesforce/i18n/currency":"/lightning/shims/i18n/currency.js","@salesforce/i18n/timeZone":"/lightning/shims/i18n/timeZone.js"}}</script>
 </head><body><div id="host"></div><script type="module" src="/entry.js"></script></body></html>`)
 		case "/entry.js":
 			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
@@ -608,6 +608,12 @@ window.__l20TreeGrid.addEventListener("rowselection", (event) => { window.__l20G
 		case "/lightning/shims/i18n/locale.js":
 			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
 			fmt.Fprint(w, I18nModuleJS("locale"))
+		case "/lightning/runtime/lightning/zonedTime.mjs":
+			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+			fmt.Fprint(w, readRuntimeLightningFile(t, "zonedTime.mjs"))
+		case "/lightning/shims/i18n/timeZone.js":
+			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+			fmt.Fprint(w, I18nModuleJS("timeZone"))
 		case "/lightning/shims/i18n/currency.js":
 			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
 			fmt.Fprint(w, I18nModuleJS("currency"))

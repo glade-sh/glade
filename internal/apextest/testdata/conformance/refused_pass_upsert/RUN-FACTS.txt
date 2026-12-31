@@ -1,0 +1,4 @@
+captured: 2026-12-28, two one-day Developer scratch orgs, deleted after the run. Both orgs gave the same answers in two runs each, after a first run that was thrown away.
+apis: 50.0 62.0 67.0 68.0, classes and triggers deployed at each; the permission set RqAccess was assigned.
+org.tsv: RqUpsert. An upsert of new and known details whose after-save flow writes different values to one master, by Id and by external key, atomic and partial. The texts are the last 190 characters of each message.
+Record Ids are replaced; the one in "Api call" had 15 characters.

@@ -221,21 +221,23 @@ func TestAfterSaveFlowCreateWithUnreadIDOutputBatches(t *testing.T) {
 	}
 }
 
-// A Get Records after the create could observe the row, so each interview
-// saves its own row before it: one insert, one trigger call per interview.
-func TestAfterSaveFlowCreateBeforeLookupSavesPerInterview(t *testing.T) {
+// A Get Records after the create could observe the row, so all interviews stop
+// before it, and their rows save with one insert and one trigger call. Uncaptured
+// for this pair; Salesforce runs a Get and an Update of many interviews that way
+// (NATIVE flow_batch_visits/org.tsv:2-5 istest 50.0 62.0 67.0 68.0).
+func TestAfterSaveFlowCreateBeforeLookupSavesOnce(t *testing.T) {
 	machine := flowCreateBatchVM(t)
 	flowCreateBatchSteps(machine, flowCreateBatchMake(storage.FlowRecordCreate{}),
 		storage.FlowStep{Kind: "recordLookup", RecordLookup: storage.FlowRecordLookup{Name: "Find", ObjectName: "Child__c", StoreOutputAutomatically: true}})
-	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 1+200+200, 200))
+	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 3, 1))
 }
 
-// A created Id the flow reads keeps the per-row save.
-func TestAfterSaveFlowCreateWithReadIDSavesPerInterview(t *testing.T) {
+// A created Id that the flow reads also comes from one insert for all rows.
+func TestAfterSaveFlowCreateWithReadIDSavesOnce(t *testing.T) {
 	machine := flowCreateBatchVM(t)
 	flowCreateBatchSteps(machine, flowCreateBatchMake(storage.FlowRecordCreate{AssignRecordIDToReference: "NewChildId"}),
 		storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Keep", Target: "Copy", SourceField: "NewChildId"}})
-	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 1+200+200, 200))
+	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 3, 1))
 }
 
 // flowCreateBatchAddRule adds a second after-save Account Flow that runs

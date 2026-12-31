@@ -1,0 +1,16 @@
+id	api	route	compiled	success	outcome	state
+kept.restOther	62.0	rest	n/a	true	before Num=123457.0 Pick=Old | HTTP 204  | after Num=123457.0 Pick=Old Other=changed	once
+kept.restSamePick	62.0	rest	n/a	true	before Num=123457.0 Pick=Old | HTTP 204  | after Num=123457.0 Pick=Old	once
+kept.restSameNum	62.0	rest	n/a	false	before Num=123457.0 Pick=Old | HTTP 400 [{"message":"Num: value outside of valid range on numeric field: 123456.0","errorCode":"NUMBER_OUTSIDE_VALID_RANGE","fields":["Num__c"]}] | after Num=123457.0 Pick=Old	once
+kept.fa_other	62.0	rest	n/a	true	before Num=123457.0 Pick=Old | HTTP 204  | after Num=123457.0 Pick=Old Other=written	once
+kept.fb_other	62.0	rest	n/a	true	before Num=123457.0 Pick=Old | HTTP 204  | after Num=123457.0 Pick=Old Other=written	once
+kept.fa_old	62.0	rest	n/a	true	before Num=123457.0 Pick=Old | HTTP 204  | after Num=123457.0 Pick=Old	once
+kept.fb_old	62.0	rest	n/a	true	before Num=123457.0 Pick=Old | HTTP 204  | after Num=123457.0 Pick=Old	once
+kept.fa_samenum	62.0	rest	n/a	false	before Num=123457.0 Pick=Old | HTTP 400 [{"message":"We can't save this record because the “Sv_fa_samenum” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to update records: NUMBER_OUTSIDE_VALID_RANGE: Num: value outside of valid range on numeric field: the number 123456.0 is too large; please enter a value with no more than 4 digits and 0 decimal places. You can look up ExceptionCode values in the SOAP API Developer Guide. Error ID: 679590541-421598 (707331960)","errorCode":"NUMBER_OUTSIDE_VALID_RANGE","fields":[]}] | after Num=123457.0 Pick=Old	once
+kept.wf_old	62.0	rest	n/a	true	before Num=123457.0 Pick=Old | HTTP 204  | after Num=123457.0 Pick=Old	once
+kept.modeNone	62.0	rest	n/a	true	before Num=123457.0 Pick=Old | HTTP 204  | after Num=123457.0 Pick=Old	once
+kept.apexOther	62.0	anonymous	true	true	before Num=123457.0 Pick=Old | saved | after Num=123457.0 Pick=Old Other=changed	once
+kept.apexSamePick	62.0	anonymous	true	true	before Num=123457.0 Pick=Old | saved | after Num=123457.0 Pick=Old	once
+kept.apexSameNum	62.0	anonymous	true	false	before Num=123457.0 Pick=Old | System.IllegalArgumentException: NUMBER_OUTSIDE_VALID_RANGE {Num: value outside of valid range on numeric field: 123456} (Num__c) | after Num=123457.0 Pick=Old	once
+kept.apexWhole	62.0	anonymous	true	false	before Num=123457.0 Pick=Old | System.IllegalArgumentException: NUMBER_OUTSIDE_VALID_RANGE {Num: value outside of valid range on numeric field: 123457} (Num__c) | after Num=123457.0 Pick=Old	once
+kept.apexClearPick	62.0	anonymous	true	true	before Num=123457.0 Pick=Old | saved | after Num=123457.0	once

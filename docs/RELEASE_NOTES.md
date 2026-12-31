@@ -2,6 +2,175 @@
 
 ## Unreleased
 
+<a name="v056"></a>
+
+## v0.5.6 - 2026-12-31
+
+Glade 0.5.6 brings Flows, workflow rules and saves through the local server closer
+to Salesforce. Many Flows that Glade skipped now run, and saves that Salesforce
+refuses are refused. `glade check` names every Flow that does not run completely.
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v116`, `salesforce-platform-v92` and
+  `apextest-runtime-v79`, up from `sema-v115`, `salesforce-platform-v91` and
+  `apextest-runtime-v78` in v0.5.5.
+- **Look at Flows with Delete Records first.** If its filter finds no record, the
+  element is a fault, and without a fault path the save fails with "No records in
+  Salesforce match your delete criteria." Connect a fault path that goes on to the
+  next element, or put Get Records and a Decision before it.
+- **Percent formulas read as 5, not 0.05.** SOQL, REST, Apex, Flows and rules get 5
+  for 5 percent. Inside another formula it is still 0.05. Change tests that compare
+  or multiply such a field, and remove a `* 100` that you added in a Flow for Glade.
+- **Classes saved before API 50** do not get most of the new refusals. Corrected
+  values apply at every version.
+
+Saves that passed before and are refused now, as in Salesforce:
+
+- **A workflow or Flow writes a value that its field cannot hold:** a text that is too
+  long, an unknown or inactive value of a restricted picklist, a number with too many
+  digits, an invalid email address. A workflow still stores a number with too many
+  digits, as Salesforce does.
+- **A Flow writes an empty Boolean to a checkbox:** `INVALID_TYPE_ON_FIELD_IN_RECORD`.
+  Give the variable the default value `{!$GlobalConstant.False}`.
+- **An Apex action gets a wrong input** from a Flow: a name that the method does not
+  have, or a wrong Id. The save fails with `INVALID_INPUT` or takes the fault path.
+- **The same record stands twice in the collection** of Update or Delete Records.
+- **A trigger refuses a record** with `addError` when a workflow field update runs the
+  update triggers again. Glade ignored that error in the after trigger.
+- **The rule of a parent refuses a roll-up total** that a workflow, process or Flow has
+  changed. This also counts for saves through REST.
+- **A save reaches a limit:** Flow queries count toward 50,000 query rows, a Get Records
+  in a loop counts one query for each pass, and one save can write at most twelve
+  different values to the same record.
+- **A parent is named in two ways in Apex:** `Parent__r` holds a record without an Id
+  beside a value in `Parent__c`. Set only one of the two. A detail record needs
+  `Order__c = order.Id`; `Order__r = order` alone is refused.
+- **Two rows of one upsert have the same key.** Both fail with `DUPLICATE_VALUE`.
+
+Saves that Glade refuses because it lacks something:
+
+- A filter of Get, Update or Delete Records whose answer in Salesforce is not
+  measured, or whose value Glade cannot read, fails the element and changes nothing.
+  The same holds for Not In with a collection that is empty only because Glade passed
+  over the element that fills it. The error names the Flow and the element.
+
+Flows and rules that run now, so tests can see new values, records and errors:
+
+- Flows that assign a Date, DateTime, Boolean or collection variable. Glade left them
+  out before.
+- Workflow and assignment rules with `starts with`, lists of values, picklist labels,
+  `greater or equal`, `less or equal`, fields of a parent, or filter logic with `OR`.
+  Text ignores letter case in rules. A rule "equals (empty)" holds for an empty field.
+- Decisions on fields of a parent, on numbers and dates, and with `NOT` or long logic. A
+  record that fits an outcome without a connector ends there.
+- `ISNEW()` is true in the Decisions of a Flow of a creating save.
+- Not In with a collection that is really empty finds all records, as in Salesforce.
+  With Delete Records it deletes them all.
+- An Apex action gets the real values of a list parameter such as `List<Id>`. It got an
+  object that it could not use, so its queries found nothing.
+
+Other answers that change:
+
+- **`ClosedDate` of a Case** is set when the case is closed and emptied when it is
+  reopened.
+- **Order of a delete:** the Flows before a delete run before the Apex triggers, for all
+  records. A child that is deleted with its parent no longer runs its before-delete
+  Flows. A merge runs them for the records that it takes away.
+- **Update triggers run once** for all records that a workflow changes, not once for
+  each record.
+- **Batch jobs outside a test** go on after a failed `execute`. The job ends `Completed`
+  with `NumberOfErrors`. Each `execute` starts with new static variables.
+- **Sharing:** users see the private Contacts, Cases and Opportunities that the role of
+  the Account's owner opens, and the Account of a child that is shared with them. A
+  query with sharing shows only the name of a parent that the user cannot see.
+- **Permissions that are muted, ended or revoked count no more.** A test whose user had
+  only such a permission can fail. Deleted permission rows are gone; `undelete` is
+  refused.
+- **Reports** leave out fields that the user cannot read, and throw
+  `System.NoDataFoundException` without access to the object.
+- **`LIKE` on a picklist** compares the label. Use `=` or `IN` for the API value.
+- **Roll-up totals show their decimal places** in triggers and queries: 12.00, not 12.
+  This matters only for tests that compare the text.
+- **Record names:** an update that empties the Name of a custom object stores the
+  15 characters of its Id.
+- **`Account.Tier`** no longer compiles in classes of API 50.0 to 52.0.
+- **Contact data behind `Who`** is null in user mode, the default from API 67.0. Query
+  the contact by `WhoId`.
+
+Local server and REST:
+
+- **Saves run your Apex triggers** on every route: REST, Bulk, SOAP, Lightning,
+  Visualforce Remote Objects, upserts by external ID and `glade db ui`. A trigger can
+  now refuse such a save.
+- **Wrong values are refused.** `"1,000"` in a number, `"yes"` in a checkbox and
+  `"12/28/2026"` in a date answer `JSON_PARSER_ERROR`; a Bulk row fails with
+  `INVALID_FIELD`. Glade stored them before.
+- **REST answers have other forms:** datetimes are `2026-12-28T10:11:12.000+0000`,
+  numbers are numbers, an upsert of a known record answers 200 with a body and not 204,
+  and `GET composite/sobjects/Account` gives a plain list and needs `fields`.
+- **Deleted and unknown records** answer `ENTITY_IS_DELETED` and
+  `INVALID_CROSS_REFERENCE_KEY`, not `NOT_FOUND`.
+- **A failed `allOrNone` composite request** answers 200, and the saves that it undid
+  say `PROCESSING_HALTED`.
+
+### Fixed
+
+- Get, Update and Delete Records compare every field type, formula fields and roll-ups.
+  `or` and numbered logic such as `1 AND (2 OR 3)` work in all three. A formula, `$Label`,
+  `$Organization.Id` and `$Profile.Name` can be the value of a filter.
+- Collection Filter, Collection Sort, Update Records on related records and quick
+  actions of type Create work in Flows.
+- The records of one save share the DML statements and queries of their Flows, so
+  larger saves no longer reach the limits too early.
+- A Flow or trigger that refuses one record no longer refuses the others of a partial
+  save.
+- An action input that Glade cannot read is null, and the save goes through. `$Setup`,
+  `$Api.Session_ID` and `$Flow.InterviewGuid` have a value.
+- One wrong invocation of an `Invocable.Action` fails alone.
+- An upsert by external ID finds the same record from Apex, REST and Bulk. Spaces around
+  a key do not count, and `7` and `7.0` are one number.
+- A REST update or collection insert that names a parent by its external ID sets the
+  parent. The lookup stayed as it was before.
+- `IsClosed` and `IsWon` follow the status and stage that a Flow or workflow writes, and
+  the value sets of the project count.
+- Every asynchronous job has a debug log of its own.
+- `glade playground` and `glade db ui` keep what you typed when another process saves,
+  and refuse to overwrite its changes.
+
+### New
+
+- **`glade check` and the test report name what does not run in a Flow:** the Flow, the
+  element and the reason. `glade exec` and `glade server` say at the start how many
+  Flows that are.
+- **A test that fails for missing rights gets a hint** with the object, field or record
+  right that is missing and the permission set or profile that grants it.
+- **`glade dev vf` and `glade dev lwc` load changed metadata** such as fields, labels and
+  custom metadata without a restart. Your records stay.
+<!-- windows-files -->
+- **Windows:** the release has `windows_amd64` and `windows_arm64` archives, and
+  `irm https://glade.sh/install.ps1 | iex` installs, updates and uninstalls Glade. The
+  persistent test server (`glade test serve`) is not available on Windows yet.
+<!-- /windows-files -->
+
+### Known issues
+
+The [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
+list the limits that remain. In Flows, Glade still passes over Transform into a
+collection, most quick actions and scheduled paths with an offset; `glade check` names
+them. Approval processes and escalation rules do not run. In a project without
+triggers, a Flow before the save does not run for an update of a single record through
+the local server.
+
+### Release validation
+
+- The Apex tests of 103 public projects were compared with v0.5.5. 21,450 results are
+  the same. One test that passed now stops, because its Flow reaches a class of a
+  package that is not loaded.
+- The Apex tests of 11 private projects give the same results as before.
+
 <a name="v055"></a>
 
 ## v0.5.5 - 2026-12-29

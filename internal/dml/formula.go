@@ -6,6 +6,7 @@ import (
 	"math"
 	"math/big"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -160,6 +161,9 @@ func EvaluateRecordFormulaValueInOrg(formula string, field storage.Field, org *s
 // defaults used by stored formulas, validation rules and workflow evaluation.
 type FormulaEvaluationOptions struct {
 	PreserveNumericNull bool
+	// flowNumberNulls marks a formula of a flow: with an empty number or date it has no
+	// value (flow_empty_numbers, 62.0). It does not reach the formula fields it reads.
+	flowNumberNulls     bool
 	DefaultValueFormula bool
 	// QueryBlankNumber preserves null through ROUND, ABS, FLOOR, MOD, MIN and
 	// MAX on queried numeric calculated fields with an explicit BlankAsBlank
@@ -168,9 +172,9 @@ type FormulaEvaluationOptions struct {
 	Template             bool
 	UserID               storage.ID
 	PermissionUserFields map[string]storage.Value
-	// AssignmentActive, when set, drops the assignments it rejects from a
-	// $Permission lookup (a test-made assignment the context does not apply yet).
-	AssignmentActive func(storage.Record) bool
+	// PermissionSources, when set, returns the permission sets that count for a
+	// user, for $Permission. Without it the rows and the clock of the org decide.
+	PermissionSources func(storage.ID) []storage.GrantSource
 	// SetupUserID selects hierarchy settings without changing other global variables.
 	SetupUserID storage.ID
 	// FormulaSurface selects FormulaEval/recalculateFormulas result semantics.
@@ -194,7 +198,9 @@ type FormulaEvaluationOptions struct {
 	// FlowContext evaluates for a flow: LineFeedBR, and a stored formula field
 	// a flow formula references reads as its finished value (org capture
 	// flow_br_surfaces: LEN of $Record.<formula with BR()> is 3 in an after-save flow).
-	FlowContext                   bool
+	FlowContext bool
+	// FlowRecordID gives a flow the Id of its record, with 18 characters.
+	FlowRecordID                  bool
 	capturedAfterSaveSystemFields bool
 	capturedAfterSavePrior        *storage.Record
 	Error                         *FormulaError
@@ -250,18 +256,20 @@ func parseRecordFormulaValue(formula string, field storage.Field, org *storage.O
 		definition:                    definition,
 		evaluating:                    make(map[string]bool),
 		namespace:                     formulaFieldSourceNamespace("", definition, field),
-		preserveNumericNull:           options.PreserveNumericNull,
+		preserveNumericNull:           options.PreserveNumericNull || options.flowNumberNulls,
+		flowNumberNulls:               options.flowNumberNulls,
 		queryBlankNumber:              options.QueryBlankNumber,
 		blankNumericAsZero:            currencyFormulaBlankAsZero(field) && !options.PreserveNumericNull,
 		formulaSurface:                options.FormulaSurface,
 		flowFinishFields:              options.FlowContext,
+		flowRecordID:                  options.FlowRecordID,
 		prior:                         options.capturedAfterSavePrior,
 		capturedAfterSaveSystemFields: options.capturedAfterSaveSystemFields,
 		failure:                       options.Error,
 		storedFormula:                 options.FormulaSurface && field.Type == storage.FieldCalculated,
 		userID:                        options.UserID,
 		permissionUserFields:          options.PermissionUserFields,
-		assignmentActive:              options.AssignmentActive,
+		permissionSources:             options.PermissionSources,
 		setupUserID:                   options.SetupUserID,
 		defaultValueFormula:           options.DefaultValueFormula,
 		triggerRecord:                 options.TriggerRecord,
@@ -286,6 +294,7 @@ func finishRecordFormulaValue(formula string, field storage.Field, value formula
 		}
 		return storage.NullValue(), true, true
 	}
+	value = percentFormulaResult(formula, field, value)
 	if options.TriggerRecord && isTextCalculatedField(field) && value.kind == formulaString {
 		if value.text == "" {
 			return storage.NullValue(), true, true
@@ -300,6 +309,27 @@ func finishRecordFormulaValue(formula string, field storage.Field, value formula
 		return materializedFormulaSurfaceValue(field, value)
 	}
 	return materializedFormulaFieldValue(field, value)
+}
+
+// percentFormulaResult is the result of a percent formula field as every reader of a record
+// has it, SOQL, REST, a trigger, a flow: 5 for 5 percent. Inside a formula the same field is
+// the fraction 0.05, and there it does not come through here.
+//
+// NATIVE flow_in_not_in/org.tsv Ni4T and flow_filter_collections_and_percent/org.tsv K_soql,
+// istest 62.0.
+func percentFormulaResult(formula string, field storage.Field, value formulaValue) formulaValue {
+	if value.kind != formulaNumber || strings.TrimSpace(formula) == "" || formula != field.Formula || !strings.EqualFold(field.DisplayType, "PERCENT") {
+		return value
+	}
+	number, ok := formulaNumberRat(value)
+	if !ok {
+		return value
+	}
+	// The digits after the twelfth are those of the binary number, not of the result.
+	text := new(big.Rat).Mul(number, big.NewRat(100, 1)).FloatString(12)
+	value.numberText = strings.TrimSuffix(strings.TrimRight(text, "0"), ".")
+	value.number, _ = strconv.ParseFloat(value.numberText, 64)
+	return value
 }
 
 func formulaIsDirectReference(formula string) bool {
@@ -622,7 +652,9 @@ func tokenizeFormula(input string) []formulaToken {
 		if isFormulaIdentStart(ch) {
 			start := i
 			i++
-			for i < len(input) && isFormulaIdentPart(input[i]) {
+			// A lookup to several objects names the one that it reads:
+			// Owner:User.Email is one path.
+			for i < len(input) && (isFormulaIdentPart(input[i]) || input[i] == ':' && i+1 < len(input) && isFormulaIdentStart(input[i+1])) {
 				i++
 			}
 			tokens = append(tokens, formulaToken{typ: formulaTokenIdent, text: input[start:i]})
@@ -681,6 +713,11 @@ type formulaParser struct {
 	storedFormula       bool
 	flowTextNulls       bool
 	flowRecordContext   bool
+	flowRecordID        bool
+	// flowNumberNulls gives a comparison of an empty number or date with a value no
+	// value. It comes with preserveNumericNull in the formulas of a flow.
+	flowNumberNulls bool
+	flowActionInput bool
 	// flowFinishFields reads a stored formula field as its finished value
 	// (BR() as a line feed) when a flow formula references it.
 	flowFinishFields              bool
@@ -688,7 +725,7 @@ type formulaParser struct {
 	flowReference                 func(string) (formulaValue, bool, bool)
 	userID                        storage.ID
 	permissionUserFields          map[string]storage.Value
-	assignmentActive              func(storage.Record) bool
+	permissionSources             func(storage.ID) []storage.GrantSource
 	setupUserID                   storage.ID
 	defaultValueFormula           bool
 	// triggerRecord reads the record's own roll-ups from the record.
@@ -788,6 +825,10 @@ func (p *formulaParser) parseComparison() (formulaValue, bool) {
 				comparison = value
 			}
 		}
+		if p.flowNumberNulls && flowComparisonWithoutValue(left, right) {
+			left = formulaValue{kind: formulaNull}
+			continue
+		}
 		left = formulaValue{kind: formulaBool, bool: comparison}
 	}
 }
@@ -827,6 +868,10 @@ func (p *formulaParser) parseAdditive() (formulaValue, bool) {
 			if !ok {
 				return formulaValue{}, false
 			}
+			continue
+		}
+		if p.flowNumberNulls && flowComparisonWithoutValue(left, right) {
+			left = formulaValue{kind: formulaNull}
 			continue
 		}
 		leftNumber, leftOK := left.asNumber()
@@ -1066,7 +1111,7 @@ func (p *formulaParser) parsePrimary() (formulaValue, bool) {
 				return value, ok
 			}
 		}
-		return p.fieldValue(token.text), true
+		return p.flowPercent(token.text, p.fieldValue(token.text)), true
 	case formulaTokenSymbol:
 		if p.matchSymbol("(") {
 			value, ok := p.parseExpression()
@@ -1139,9 +1184,9 @@ func (p *formulaParser) parsePriorValueFunction() (formulaValue, bool) {
 		return formulaValue{}, false
 	}
 	if p.prior == nil {
-		return p.valueForRecordField(p.record, token.text), true
+		return p.flowPercent(token.text, p.valueForRecordField(p.record, token.text)), true
 	}
-	return p.valueForRecordField(*p.prior, token.text), true
+	return p.flowPercent(token.text, p.valueForRecordField(*p.prior, token.text)), true
 }
 
 func (p *formulaParser) parseIsChangedFunction() (formulaValue, bool) {
@@ -1216,6 +1261,9 @@ func (p *formulaParser) valueForRecordField(record storage.Record, field string)
 	if p.flowRecordContext && len(field) > len("$Record.") && strings.EqualFold(field[:len("$Record.")], "$Record.") {
 		field = field[len("$Record."):]
 	}
+	if p.flowRecordID && strings.EqualFold(field, "Id") && record.ID != "" {
+		return formulaValue{kind: formulaString, text: storage.ID18(string(record.ID))}
+	}
 	if strings.EqualFold(field, "$User.Id") {
 		id := p.userID
 		if id == "" {
@@ -1288,6 +1336,7 @@ func (p *formulaParser) valueForRecordField(record storage.Record, field string)
 					isNew:                p.isNew,
 					userID:               p.userID,
 					permissionUserFields: p.permissionUserFields,
+					permissionSources:    p.permissionSources,
 					blankNumericAsZero:   currencyFormulaBlankAsZero(fieldDef),
 					setupUserID:          p.setupUserID,
 					flowFinishFields:     p.flowFinishFields,
@@ -1601,6 +1650,9 @@ func formulaRecordTypeValue(definition storage.ObjectDefinition, record storage.
 }
 
 func (p *formulaParser) evaluateFormulaFunction(name string, args []formulaValue) (formulaValue, bool) {
+	if p.flowNumberNulls && flowNumberFunctionWithoutValue(name, args) {
+		return formulaValue{kind: formulaNull}, true
+	}
 	if value, handled, ok := p.evaluateExtendedFormulaFunction(name, args); handled {
 		return value, ok
 	}
@@ -2035,6 +2087,9 @@ func formulaRelationshipFieldValue(org *storage.OrgState, definition storage.Obj
 		value, ok := formulaStoredField(currentRecord, currentDefinition, lookupField.APIName)
 		if !ok && !currentRecord.HasExplicitNull(lookupField.APIName) {
 			value, ok = existingSystemFieldValue(currentRecord, lookupField.APIName)
+			if !ok && lookupField.APIName == "OwnerId" && currentRecord.System.OwnerID != "" {
+				value, ok = storage.IDValue(currentRecord.System.OwnerID), true
+			}
 		}
 		if ok && value.Kind != storage.ValueNull {
 			parentID := idFromStorageValue(value)
@@ -2155,7 +2210,23 @@ func formulaRelationshipFieldDefinition(org storage.OrgState, lookup storage.Fie
 	return storage.Field{}, "", false
 }
 
+// relationshipLookupField finds the lookup behind a relationship of a formula.
+// Owner:User reads a lookup to several objects as that one: the owner is empty
+// when it is a queue. A queue is a Group.
+//
+// NATIVE owner_fields/org.tsv OfTest.formulaQuery, formulaTrigger istest 50.0, 62.0, 67.0, 68.0
 func relationshipLookupField(definition storage.ObjectDefinition, namespace, relationship string) (storage.Field, bool) {
+	if name, target, typed := strings.Cut(relationship, ":"); typed {
+		if strings.EqualFold(target, "Queue") {
+			target = "Group"
+		}
+		field, ok := relationshipLookupField(definition, namespace, name)
+		if !ok || !slices.ContainsFunc(field.ReferenceTo, func(allowed string) bool { return strings.EqualFold(allowed, target) }) {
+			return storage.Field{}, false
+		}
+		field.ReferenceTo = []string{target}
+		return field, true
+	}
 	for _, lookupName := range relationshipLookupCandidates(relationship) {
 		if canonical, ok := storage.ResolveFieldName(definition, namespace, lookupName); ok {
 			field := definition.Fields[canonical]
@@ -2791,11 +2862,7 @@ func (e *Engine) formulaEvaluationOptions() FormulaEvaluationOptions {
 	if userID == "" {
 		userID = storage.DefaultUserID
 	}
-	options := FormulaEvaluationOptions{UserID: userID, PermissionUserFields: fields}
-	if e.PermissionAssignmentHidden != nil {
-		options.AssignmentActive = func(assignment storage.Record) bool { return !e.PermissionAssignmentHidden(assignment) }
-	}
-	return options
+	return FormulaEvaluationOptions{UserID: userID, PermissionUserFields: fields, PermissionSources: e.formulaPermissionSources}
 }
 
 // setupFormulaEvaluationOptions adds the system setup actor (small-clusters
@@ -2816,8 +2883,22 @@ var capturedAfterSavePriorReference = regexp.MustCompile(`(?i)\$Record__Prior\.(
 func (e *Engine) flowFormulaEvaluationOptions() FormulaEvaluationOptions {
 	options := e.setupFormulaEvaluationOptions()
 	options.FlowContext = true
+	options.FlowRecordID = e != nil && !e.EarlierRefusalsOnly
+	options.flowNumberNulls = true
 	options.capturedAfterSaveSystemFields = e != nil && e.capturedMixedAfterSave
 	return options
+}
+
+// QueryBlanks makes the options treat an empty number in the formula of a field as a query
+// does. The queries of SOQL and the filters of a flow ask here.
+func (options *FormulaEvaluationOptions) QueryBlanks(field storage.Field) {
+	if field.Type != storage.FieldCalculated || !strings.EqualFold(strings.TrimSpace(field.FormulaTreatBlanksAs), "BlankAsBlank") {
+		return
+	}
+	switch strings.ToUpper(strings.TrimSpace(field.DisplayType)) {
+	case "DOUBLE", "DECIMAL", "CURRENCY":
+		options.PreserveNumericNull, options.QueryBlankNumber = true, true
+	}
 }
 
 func firstFormulaOptions(options []FormulaEvaluationOptions) FormulaEvaluationOptions {

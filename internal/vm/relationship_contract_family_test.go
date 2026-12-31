@@ -71,7 +71,8 @@ Boolean targetFieldDenied = false;
 try {
 	Database.query('SELECT Id, Who.Secret__c FROM Task WITH USER_MODE');
 } catch (QueryException qe) {
-	targetFieldDenied = qe.getMessage().contains('Who.Secret__c') && qe.getMessage().contains('USER_MODE');
+	// NATIVE owner_name_fields/org.tsv OfpTestA.user_TaskWho Secret__c istest 62.0, 67.0, 68.0
+	targetFieldDenied = qe.getMessage().startsWith('No such column \'Secret__c\' on entity \'Name\'.');
 }
 System.assertEquals(true, targetFieldDenied);
 

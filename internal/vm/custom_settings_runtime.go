@@ -38,19 +38,11 @@ func (vm *VM) hierarchyCustomSettingQueryDenied(objectName, permissionSetID stri
 	}
 	profileID := stringField(user, "ProfileId")
 	profileSetID := vm.profileOwnedPermissionSetID(profileID)
-	if vm.customSettingManagementPermission(user, profileSetID) || userHasPermission(user, "ViewAllCustomSettings") ||
+	if vm.customSettingManagementPermission(user, profileSetID) || vm.viewsAllCustomSettings(user, profileSetID) ||
 		vm.customEntityGranted(user, objectName) {
 		return false
 	}
-	parents := append([]string{profileID, profileSetID}, vm.assignedPermissionSetIDs(stringField(user, "Id"))...)
-	for _, id := range parents {
-		if record, ok := vm.findOrgRecord("PermissionSet", storage.ID(id)); ok {
-			if flag, ok := record.GetField("PermissionsViewAllCustomSettings"); ok && flag.Kind == storage.ValueBoolean && flag.Boolean {
-				return false
-			}
-		}
-	}
-	return true
+	return !vm.asked(false, objectName, "", "isAccessible")
 }
 
 func customDataArgsCacheKey(args []Value) string {

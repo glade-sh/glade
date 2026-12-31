@@ -48,8 +48,7 @@ func runStatusFlagTest(t *testing.T, flows map[string]string, body string) {
 	}
 }
 
-// A case that the engine alone stored closed, as through the REST API, holds IsClosed
-// false. Get, Update and Delete Records with IsClosed Equal To False leave it alone and
+// Simulate an old database with IsClosed still false on a closed case. Get, Update and Delete Records with IsClosed Equal To False leave it alone and
 // take the open one, in a flow that runs on such a save of the account.
 func TestRunStatusFlagElements(t *testing.T) {
 	account := statusFlagFilter("AccountId", "<elementReference>$Record.Id</elementReference>")
@@ -87,6 +86,12 @@ func TestRunStatusFlagElements(t *testing.T) {
 				save(engine.Insert([]storage.Record{{Object: "Case", Fields: map[string]storage.Value{"AccountId": storage.IDValue(accountID), "Subject": text(subject), "Status": text(status)}}}))
 			}
 			for _, record := range org.Objects["Case"].Records {
+				if record.Fields["Status"].String == "Closed" {
+					if !record.Fields["IsClosed"].Boolean {
+						t.Fatal("closed case saved as open")
+					}
+					record.Fields["IsClosed"] = storage.BooleanValue(false)
+				}
 				if flag := record.Fields["IsClosed"]; flag.Boolean {
 					t.Fatal("the stored flag is not stale")
 				}

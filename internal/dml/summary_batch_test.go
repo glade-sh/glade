@@ -2,6 +2,7 @@ package dml
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"testing"
 	"time"
@@ -233,4 +234,65 @@ func TestSummaryBatchExactCarry(t *testing.T) {
 	if got := e.Org.Objects["Account"].Records[id].Fields["Total__c"].Decimal; got != "0.000000000000000000000001" {
 		t.Fatalf("remainder = %q", got)
 	}
+}
+
+// The parts of a large save hand their totals on. A write of anybody else in
+// between, or a part that is taken back, makes the next part count again.
+func TestPartsOfASaveKeepTheTotals(t *testing.T) {
+	e, id, rows := summaryBatchRows(t, 1000, true)
+	kept, visits := new(KeptTotals), 0
+	part := func(from, to int, save func(*Engine, []storage.Record) []Result) int {
+		engine := NewEngine(e.Org)
+		engine.KeptTotals, visits = kept, 0
+		engine.summaryScan = func(_ string, n int) { visits += n }
+		for i, result := range save(&engine, rows[from:to]) {
+			if !result.Success {
+				t.Fatal(result.Error)
+			}
+			rows[from+i].ID = result.ID
+		}
+		return visits
+	}
+	insert := func(engine *Engine, rows []storage.Record) []Result { return engine.Insert(rows) }
+	update := func(engine *Engine, rows []storage.Record) []Result { return engine.Update(rows) }
+	check := func(step string) {
+		t.Helper()
+		full := NewEngine(e.Org)
+		master := e.Org.Objects["Account"].Records[id]
+		want, ok := full.evaluateSummaryField(master, e.Org.Objects["Account"].Definition.Fields["Total__c"])
+		if got := master.Fields["Total__c"]; !ok || got.Decimal != want.Decimal {
+			t.Errorf("%s: total %q, want %q", step, got.Decimal, want.Decimal)
+		}
+	}
+	part(0, 200, insert)
+	for from := 200; from < 800; from += 200 {
+		if n := part(from, from+200, insert); n > 200 {
+			t.Errorf("part from %d looks at %d details", from, n)
+		}
+		check("insert")
+	}
+	for i := range rows {
+		rows[i].Fields = maps.Clone(rows[i].Fields)
+		rows[i].Fields["Amount__c"] = storage.DecimalValue("7.5")
+	}
+	part(0, 200, update)
+	check("update")
+
+	other := NewEngine(e.Org)
+	foreign := rows[300]
+	foreign.Fields = map[string]storage.Value{"Amount__c": storage.DecimalValue("1000")}
+	checkSummarySaves(t, other.Update([]storage.Record{foreign}))
+	part(200, 300, update)
+	check("after a write of another save")
+
+	guard := NewEngine(e.Org)
+	point := guard.beginRollbackPoint(true)
+	part(400, 600, update)
+	if err := guard.restoreRollbackPoint(point); err != nil {
+		t.Fatal(err)
+	}
+	part(600, 800, update)
+	check("after a part was taken back")
+	part(800, 1000, insert)
+	check("last insert")
 }

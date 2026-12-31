@@ -1,0 +1,23 @@
+# org A (run1)
+capture: bulkmd
+started: 2026-12-28T22:42:08Z
+finished: 2026-12-28T22:49:04Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 in the path of the request; route bulk2 (Bulk API 2.0, CSV, LF). One warm-up round over all versions was thrown away, then two recorded rounds (state first, repeat).
+CpDet__c: master-detail whose parent cannot change; CpMov__c: the same with "allow reparenting"; CpRow__c: a lookup, for comparison. Three rows: one and three good, two with the bad parent.
+<SENT> = the parent id of row two as sent; <SENT as 15> = its first 15 characters; <P1> the parent all stored rows start with, <P2> another existing parent, sent in the good rows of an update or upsert of CpMov__c and CpRow__c. deleted: a deleted parent; never: a well-formed 18-character id with the right prefix that belongs to no record.
+stored [...]: the rows found after the job with their parent.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: bulkmd
+started: 2026-12-28T22:42:08Z
+finished: 2026-12-28T22:48:48Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 62.0 67.0 68.0 in the path of the request; route bulk2 (Bulk API 2.0, CSV, LF). One warm-up round over all versions was thrown away, then two recorded rounds (state first, repeat).
+CpDet__c: master-detail whose parent cannot change; CpMov__c: the same with "allow reparenting"; CpRow__c: a lookup, for comparison. Three rows: one and three good, two with the bad parent.
+<SENT> = the parent id of row two as sent; <SENT as 15> = its first 15 characters; <P1> the parent all stored rows start with, <P2> another existing parent, sent in the good rows of an update or upsert of CpMov__c and CpRow__c. deleted: a deleted parent; never: a well-formed 18-character id with the right prefix that belongs to no record.
+stored [...]: the rows found after the job with their parent.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

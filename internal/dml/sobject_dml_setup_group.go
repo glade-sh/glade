@@ -14,7 +14,7 @@ func (e *Engine) applyPermissionSetAssignmentDefaults(objectName string, record 
 	if groupID == "" && idFromStorageValue(record.Fields["PermissionSetId"]) != "" {
 		state := record.Clone()
 		delete(state.Fields, "IsActive")
-		if active, known := PermissionAssignmentState(state, e.Now); known {
+		if active, known := storage.PermissionAssignmentState(state, e.Now); known {
 			record.Fields["IsActive"] = storage.BooleanValue(active)
 		}
 	}
@@ -70,7 +70,8 @@ func (e *Engine) markPermissionSetGroupComponentChanged(component storage.Record
 }
 
 // RecalculatePermissionSetGroups advances the stored status of ordinary local
-// groups. Effective permissions are resolved from their live components.
+// groups. Effective permissions are resolved from their components
+// (storage.UserGrantsAt).
 // The callback charges the native implicit update before any record changes.
 func (e *Engine) RecalculatePermissionSetGroups(ids []storage.ID, beforeUpdate func(int) error) error {
 	pending := make([]storage.ID, 0, len(ids))
@@ -97,9 +98,45 @@ func (e *Engine) RecalculatePermissionSetGroups(ids []storage.ID, beforeUpdate f
 	}
 	for _, id := range pending {
 		e.projectCapturedGroupUserPermissions(id)
+		e.releaseRemovedGroupMembers(id)
 		e.setPermissionSetGroupStatus(id, "Updated")
 	}
 	return nil
+}
+
+// releaseRemovedGroupMembers ends the grants of the members that were taken out
+// of the group since its last calculation (storage.UserGrantsAt).
+//
+// NATIVE muted_and_expired_grants/grants-org.tsv allCut, allCutCalc istest 50.0, 62.0
+func (e *Engine) releaseRemovedGroupMembers(groupID storage.ID) {
+	removed := func(record storage.Record) bool {
+		return record.System.IsDeleted && storage.IDsEqual(idFromStorageValue(record.Fields["PermissionSetGroupId"]), groupID) &&
+			idFromStorageValue(record.Fields["PermissionSetId"]) != ""
+	}
+	const object = "PermissionSetGroupComponent"
+	var ids []storage.ID
+	for id, record := range e.Org.Objects[object].Records {
+		if removed(record) {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	state := e.Org.Objects[object]
+	if mutable, _ := storage.EnsureMutableObjectRecords(e.Org, object); mutable != nil {
+		state = *mutable
+	}
+	for _, id := range ids {
+		record := state.Records[id]
+		if e.IsolationJournal != nil {
+			e.IsolationJournal.RecordUpdate(object, id, record)
+		}
+		record = record.Clone()
+		delete(record.Fields, "PermissionSetId")
+		state.PutRecord(id, record)
+	}
+	e.Org.Objects[object] = state
 }
 
 // projectCapturedGroupUserPermissions projects the user-permission fields

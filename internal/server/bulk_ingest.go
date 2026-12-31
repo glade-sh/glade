@@ -47,6 +47,7 @@ type bulkIngestJob struct {
 	lineEnding        string
 	state             string
 	rows              [][]string
+	types             []storage.FieldType // of the columns, once the job ran
 	results           []bulkIngestResult
 	expiresAt         time.Time
 	expiry            *time.Timer
@@ -66,7 +67,7 @@ func (s *Server) capturedBulkWriteRoute(r *http.Request, version string, parts [
 		return r.Method == http.MethodPost && r.ContentLength <= maxBulkIngestJobBodyBytes &&
 			inspectCapturedRESTBody(r, &body) && capturedBulkWriteOperation(body.Operation)
 	}
-	job, ok := s.lookupBulkIngestJob(parts[0])
+	job, ok := s.findBulkIngestJob(r, parts[0])
 	if !ok || job.version != strings.TrimPrefix(version, "v") || !capturedBulkWriteOperation(job.operation) {
 		return false
 	}
@@ -105,7 +106,7 @@ func (s *Server) handleBulkIngest(w http.ResponseWriter, r *http.Request, versio
 		}
 		return
 	}
-	job, exists := s.lookupBulkIngestJob(parts[0])
+	job, exists := s.findBulkIngestJob(r, parts[0])
 	if !exists {
 		writeMissingBulkIngestJob(w, r, parts)
 		return
@@ -542,6 +543,21 @@ func (s *Server) updateBulkIngestJob(w http.ResponseWriter, r *http.Request, job
 	job.modified = time.Now().UTC()
 	job.state = "JobComplete"
 	job.results = retained
+	if job.operation == "update" || job.operation == "upsert" {
+		// A failed row names its record only if there is one. The captured
+		// update of a deleted record leaves the first column empty.
+		// NATIVE bulk_write_results/org.tsv update 62.0
+		for i, result := range retained {
+			_, stored, found := storage.LookupRecordByID(s.Org.Objects[job.object].Records, result.ID)
+			if !result.Success && (!found || stored.System.IsDeleted) {
+				retained[i].ID = ""
+			}
+		}
+	}
+	for _, header := range job.rows[0] {
+		_, field, _ := storage.ResolveFieldDefinition(s.Org.Objects[job.object].Definition, s.Org.Namespace, strings.TrimSpace(header))
+		job.types = append(job.types, field.Type)
+	}
 	s.saveBulkIngestJobWithExpiry(job, bulkIngestResultLifetime)
 	writeBulkJSON(w, http.StatusOK, job.payload("close"))
 }
@@ -652,7 +668,18 @@ func writeBulkIngestResults(w http.ResponseWriter, r *http.Request, job bulkInge
 	}
 	buffer.WriteString(job.header)
 	writeBulkLineEnding(&buffer, job.lineEnding)
-	for i, result := range job.results {
+	order := make([]int, 0, len(job.results))
+	for _, unread := range []bool{false, true} {
+		// Rows that could not be read come after those that a save refused.
+		// NATIVE request_values/org.tsv failedResults
+		for i, result := range job.results {
+			if strings.HasPrefix(result.Error, "INVALID_FIELD:"+bulkCellFailure) == unread {
+				order = append(order, i)
+			}
+		}
+	}
+	for _, i := range order {
+		result := job.results[i]
 		var row []string
 		switch {
 		case route == "successfulResults" && result.Success:
@@ -663,13 +690,23 @@ func writeBulkIngestResults(w http.ResponseWriter, r *http.Request, job bulkInge
 			if job.operation == "delete" && canonicalRESTMajor(job.version) >= 53 {
 				id = string(result.ID)
 			}
+			// A failed update, also of an upsert, does so in the captures of 62.0
+			// and later, unless a cell could not be read.
+			// NATIVE collection_parent_and_flow_text/org.tsv flow.update.*.bulk
+			// and bulk2.tsv
+			if (job.operation == "update" || job.operation == "upsert") && canonicalRESTMajor(job.version) >= 62 && !strings.HasPrefix(result.Error, "INVALID_FIELD:"+bulkCellFailure) {
+				id = string(result.ID)
+			}
 			row = []string{id, result.Error}
 		default:
 			continue
 		}
-		for _, v := range job.rows[i+1] {
-			if job.operation == "update" && result.Success && v == "#N/A" {
+		for column, v := range job.rows[i+1] {
+			if v == "#N/A" && (job.operation == "insert" || job.operation == "update" && result.Success) {
 				v = ""
+			}
+			if column < len(job.types) {
+				v = bulkResultCell(storage.Field{Type: job.types[column]}, v)
 			}
 			row = append(row, v)
 		}
@@ -679,15 +716,10 @@ func writeBulkIngestResults(w http.ResponseWriter, r *http.Request, job bulkInge
 	_, _ = w.Write(buffer.Bytes())
 }
 
+// bulkIngestFailure spells the errors of a row for the failed results.
+//
+// NATIVE collection_parent_and_flow_text/org.tsv *.bulk
 func bulkIngestFailure(job bulkIngestJob, result bulkCSVResult) string {
-	if job.operation == "insert" && fieldServiceIngestObject(job.object) == "" {
-		code := result.StatusCode
-		if code == "" {
-			code = salesforceErrorCode(errDMLFailure)
-		}
-		code, message, _ := restDMLFieldError(code, result.Error, nil, nil)
-		return code + ": " + message
-	}
 	failures := result.Errors
 	if len(failures) == 0 {
 		failures = []dml.Error{{StatusCode: result.StatusCode, Message: result.Error}}
@@ -698,9 +730,13 @@ func bulkIngestFailure(job bulkIngestJob, result bulkCSVResult) string {
 		if job.operation == "insert" && failure.WorkOrderLinePricebookInsert && (job.version == "62.0" || job.version == "67.0") {
 			message += ": Product ID"
 		}
-		text.WriteString(failure.StatusCode + ":" + message + ":")
-		if len(failure.Fields) > 0 {
-			text.WriteString(strings.Join(failure.Fields, ",") + " ")
+		code, message, fields := restDMLFieldError(failure.StatusCode, message, failure.Fields, nil)
+		if code == "" {
+			code = salesforceErrorCode(errDMLFailure)
+		}
+		text.WriteString(code + ":" + message + ":")
+		if len(fields) > 0 {
+			text.WriteString(strings.Join(fields, ",") + " ")
 		}
 		text.WriteString("--")
 	}

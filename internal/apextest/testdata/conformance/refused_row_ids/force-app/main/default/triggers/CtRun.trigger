@@ -1,0 +1,1 @@
+trigger CtRun on CtRow__c (before insert, before update, after insert, after update) { for (CtRow__c x : Trigger.new) if (x.Mode__c == (Trigger.isBefore ? 'trgBefore' : 'trgAfter')) x.addError('trigger says no'); }

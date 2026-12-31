@@ -48,6 +48,11 @@ func TestFlowRoutedDecisionNeedsGraph(t *testing.T) {
 	routed := func(name string) flowDecisionXML {
 		return flowDecisionXML{Name: name, Rules: []flowDecisionRuleXML{{Name: "R", Connector: flowConnectorXML{TargetReference: "X"}}}}
 	}
+	resource := func(right string) flowDecisionXML {
+		decision := routed("D")
+		decision.Rules[0].Conditions = []flowConditionXML{{LeftValueReference: "$Record.Site", Operator: "EqualTo", RightValue: flowValueXML{ElementReference: right}}}
+		return decision
+	}
 	for _, tc := range []struct {
 		name      string
 		start     string
@@ -55,6 +60,8 @@ func TestFlowRoutedDecisionNeedsGraph(t *testing.T) {
 		want      bool
 	}{
 		{"decision_first", "D", []flowDecisionXML{routed("D")}, false},
+		{"decision_with_resource", "D", []flowDecisionXML{resource("$Record.Name")}, true},
+		{"decision_with_unread_resource", "D", []flowDecisionXML{resource("$Organization.Name")}, false},
 		{"assignment_first", "A", []flowDecisionXML{routed("D")}, true},
 		{"two_decisions", "D", []flowDecisionXML{routed("D"), routed("E")}, true},
 		{"no_start", "", []flowDecisionXML{routed("D")}, false},

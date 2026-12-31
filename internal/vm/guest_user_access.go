@@ -13,7 +13,7 @@ func (vm *VM) guestUserReadsOnlySelf(objectName string) bool {
 	if vm == nil || vm.Org == nil || !strings.EqualFold(strings.TrimSpace(objectName), "User") {
 		return false
 	}
-	if vm.testContext == nil || vm.testContext.RunAsDepth == 0 {
+	if vm.testContext == nil || vm.testContext.RunAsDepth == 0 && !vm.handleReader {
 		return false
 	}
 	user := vm.fieldPermissionPrincipal()

@@ -1,0 +1,6 @@
+capture: flow-variables, 2026-12-28, point 6 of the same runs as flow_decisions, 62.0.
+org.tsv: the first pass of the first org. F6_throw starts an Apex action that throws, F6_fault the
+same with a fault connector, F6_flowDml creates a record with a picklist value that does not exist,
+F6_noValues writes its input variables into a record.
+gaps.tsv: flowDml, a picklist value that does not exist is refused, but Apex cannot catch it;
+values_given, JSON of a Date from getVariableValue has the time in Salesforce.

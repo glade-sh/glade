@@ -12,7 +12,9 @@ import (
 
 // A trigger or a record flow on the object does not change how an upsert by
 // external ID finds its records: row by row, by the engine's comparison. The
-// answers are those of v0.5.4, which runs no trigger here.
+// answers are those of v0.5.4, apart from two rows with the same text key, which are
+// both refused (TestUpsertKeyRoutesNativeConformance). In 0.5.5 no trigger ran here. Now it runs, once
+// for each row, as an insert or an update like the answer says.
 func TestExternalIDUpsertMatchesInOrder(t *testing.T) {
 	text, number := storage.FieldString, storage.FieldDecimal
 	for _, tc := range []struct {
@@ -27,7 +29,6 @@ func TestExternalIDUpsertMatchesInOrder(t *testing.T) {
 		{"other case", text, storage.StringValue("K"), [][]string{{"", "k", "Changed"}}, []string{"Changed"}, []bool{false}},
 		{"changed key", text, storage.StringValue("old"), [][]string{{"own", "new", "First"}, {"", "new", "Second"}}, []string{"Second"}, []bool{false, false}},
 		{"freed key", text, storage.StringValue("old"), [][]string{{"own", "new", "First"}, {"", "old", "Second"}}, []string{"First", "Second"}, []bool{false, true}},
-		{"repeated text", text, storage.StringValue("K"), [][]string{{"", "n", "First"}, {"", "n", "Second"}}, []string{"Own", "Second"}, []bool{true, false}},
 		{"repeated number", number, storage.DecimalValue("1"), [][]string{{"", "7.5", "First"}, {"", "7.5", "Second"}}, []string{"Own", "Second"}, []bool{true, false}},
 		{"repeated whole number", number, storage.DecimalValue("1"), [][]string{{"", "7", "First"}, {"", "7", "Second"}}, []string{"Own", "Second"}, []bool{true, false}},
 	} {
@@ -59,6 +60,9 @@ func TestExternalIDUpsertMatchesInOrder(t *testing.T) {
 					if got := accountNames(org); !slices.Equal(got, tc.want) {
 						t.Errorf("records %q, want %q", got, tc.want)
 					}
+					if automation == "trigger" {
+						checkTriggerMarks(t, org, results)
+					}
 					// The flow runs once for each new record.
 					if n := len(org.Objects["Contact"].Records); automation == "flow" && n != inserts || automation == "trigger" && n != 0 {
 						t.Errorf("%d contacts from the flow, %d inserts", n, inserts)
@@ -78,7 +82,7 @@ func TestExternalIDUpsertRoutes(t *testing.T) {
 				s.ServeHTTP(w, httptest.NewRequest("PATCH", gateBase("67")+path, strings.NewReader(body)))
 				return strconv.Itoa(w.Code) + " " + w.Body.String()
 			}
-			if got := send("sobjects/Account/Key__c/%20K%20", `{"Name":"One"}`); !strings.HasPrefix(got, "204") {
+			if got := send("sobjects/Account/Key__c/%20K%20", `{"Name":"One"}`); !strings.HasPrefix(got, "200") || !strings.Contains(got, `"created":false`) {
 				t.Errorf("record: %s", got)
 			}
 			const collection = "composite/sobjects/Account/Key__c"
@@ -88,14 +92,35 @@ func TestExternalIDUpsertRoutes(t *testing.T) {
 			if got := accountNames(org); !slices.Equal(got, []string{"One"}) || len(org.Objects["Contact"].Records) != 0 {
 				t.Errorf("after a refused request: %q and %d contacts", got, len(org.Objects["Contact"].Records))
 			}
-			got := send(collection, `{"records":[{"Name":"Two","Key__c":" k"},{"Name":"First","Key__c":"n"},{"Name":"Second","Key__c":"n"}]}`)
-			if strings.Count(got, `"success":true`) != 3 || strings.Count(got, `"created":true`) != 1 {
+			got := send(collection, `{"records":[{"Name":"Two","Key__c":" k"},{"Name":"First","Key__c":"n"},{"Name":"Second","Key__c":"N "}]}`)
+			if strings.Count(got, `"success":true`) != 1 || strings.Count(got, "Duplicate external id specified: n") != 2 {
 				t.Errorf("collection: %s", got)
 			}
-			if got := accountNames(org); !slices.Equal(got, []string{"Second", "Two"}) {
+			if got := accountNames(org); !slices.Equal(got, []string{"Two"}) {
 				t.Errorf("records %q", got)
 			}
 		})
+	}
+}
+
+// A trigger's save stores the number 7 of a request as a decimal. An upsert
+// with 7 finds it, and finds an integer of an earlier version too.
+func TestExternalIDUpsertFindsWholeNumber(t *testing.T) {
+	for _, stored := range []storage.Value{storage.IntegerValue(7), storage.DecimalValue("7"), storage.DecimalValue("7.00")} {
+		for _, unique := range []bool{false, true} {
+			for _, path := range []string{"sobjects/Account/Key__c/7", "composite/sobjects/Account/Key__c"} {
+				s, org := externalIDUpsertServer(t, "trigger", storage.FieldDecimal, unique, stored)
+				body := `{"Name":"New"}`
+				if strings.HasPrefix(path, "composite") {
+					body = `{"records":[{"Name":"New","Key__c":7}]}`
+				}
+				w := httptest.NewRecorder()
+				s.ServeHTTP(w, httptest.NewRequest("PATCH", gateBase("67")+path, strings.NewReader(body)))
+				if got := accountNames(org); !slices.Equal(got, []string{"New"}) {
+					t.Errorf("%s with %+v stored, unique=%t: records %q, HTTP %d %s", path, stored, unique, got, w.Code, w.Body)
+				}
+			}
+		}
 	}
 }
 
@@ -107,8 +132,24 @@ func accountNames(org *storage.OrgState) (names []string) {
 	return names
 }
 
-// externalIDUpsertServer has an account with the given key. Its trigger refuses
-// every save, and its flow writes a contact for each new account.
+// checkTriggerMarks compares what the triggers of each record's last save saw
+// with the answers of the upsert.
+func checkTriggerMarks(t *testing.T, org *storage.OrgState, results []bulkCSVResult) {
+	t.Helper()
+	last := map[storage.ID]string{}
+	for _, result := range results {
+		last[storage.ID(result.ID)] = map[bool]string{false: "update", true: "insert"}[result.Created]
+	}
+	for id, want := range last {
+		_, row, _ := storage.LookupRecordByID(org.Objects["Account"].Records, id)
+		if got := row.Fields["Description"].String; got != want {
+			t.Errorf("%s: the triggers saw %q, the answer says %q", row.Fields["Name"].String, got, want)
+		}
+	}
+}
+
+// externalIDUpsertServer has an account with the given key. Its trigger notes
+// the operation, and its flow writes a contact for each new account.
 func externalIDUpsertServer(t *testing.T, automation string, kind storage.FieldType, unique bool, stored storage.Value) (*Server, *storage.OrgState) {
 	t.Helper()
 	root := deployProject(t, map[string]string{"classes/Anchor.cls": "public class Anchor {}"})
@@ -117,7 +158,7 @@ func externalIDUpsertServer(t *testing.T, automation string, kind storage.FieldT
 	s := deployServer(t, root, &org, nil)
 	if automation == "trigger" {
 		deployTriggers(t, s, "67.0", `{"testLevel":"NoTestRun"}`, map[string]string{
-			"Refuse": "trigger Refuse on Account (before insert, before update) { Trigger.new[0].addError('A trigger ran'); }"})
+			"Mark": "trigger Mark on Account (before insert, before update) { for (Account a : Trigger.new) a.Description = Trigger.isInsert ? 'insert' : 'update'; }"})
 	}
 	accounts := org.Objects["Account"]
 	accounts.Definition = accounts.Definition.Clone()
@@ -134,4 +175,26 @@ func externalIDUpsertServer(t *testing.T, automation string, kind storage.FieldT
 	org.Objects["Account"] = accounts
 	storage.RebuildObjectIndexes(&org, "Account")
 	return s.server, &org
+}
+
+// Request upserts check each unique value against the records saved so far.
+// A later row cannot release its key early just because a trigger runs.
+func TestUpsertChecksUniqueValueBeforeLaterRowMoves(t *testing.T) {
+	for _, automation := range []string{"none", "trigger"} {
+		t.Run(automation, func(t *testing.T) {
+			s, org := externalIDUpsertServer(t, automation, storage.FieldString, true, storage.StringValue("first"))
+			first := onlyAccount(t, org, "before upsert").ID
+			second := storage.ID("001000000000002")
+			putAccount(org, second, map[string]storage.Value{"Name": storage.StringValue("Other"), "Key__c": storage.StringValue("taken")})
+			got := bulkRows(s, "upsert", "Account", "Key__c", []string{"Id", "Key__c"},
+				[]string{string(first), "taken"}, []string{string(second), "free"})
+			if !strings.HasPrefix(got, "[false false DUPLICATE_VALUE ") || !strings.HasSuffix(got, "[true false  ]") {
+				t.Errorf("results: %s", got)
+			}
+			rows := org.Objects["Account"].Records
+			if a, b := rows[first].Fields["Key__c"].String, rows[second].Fields["Key__c"].String; a != "first" || b != "free" {
+				t.Errorf("stored keys %q and %q", a, b)
+			}
+		})
+	}
 }

@@ -11,14 +11,32 @@ import (
 // no record of it.
 func (vm *VM) SetEventSubscriber(user storage.Record) { vm.eventSubscriber = user }
 
+// ReachesTriggers reports whether a save of these rows can start a trigger: one
+// of their object, one of a roll-up's parent, or any that a flow's writes start.
+// It also reports a parent with a validation rule and the flow of several rows, which
+// have their turn only here.
+func (vm *VM) ReachesTriggers(op string, rows []storage.Record) bool {
+	return vm.hasTriggersForDML(op, rows) || op == "upsert" && vm.hasTriggersForDML("insert", rows) ||
+		vm.workflowStartsTriggers(op, rows) || vm.hasFlowBeforeTriggers(op, rows) || vm.hasMasterTriggers(op, rows) ||
+		(&dml.Engine{Org: vm.Org, SummaryByChild: vm.dmlSummaryByChild}).ParentRuleMayRefuse(op, vm.dmlObjectNames(rows))
+}
+
+// hasFlowBeforeTriggers reports a record flow, whose writes can start a trigger. The
+// interviews of several rows need one save of all of them, also without a trigger.
+func (vm *VM) hasFlowBeforeTriggers(op string, rows []storage.Record) bool {
+	return (len(vm.Triggers) != 0 || len(rows) > 1) && op != "undelete" && slices.ContainsFunc(vm.dmlObjectNames(rows), func(name string) bool {
+		return dml.HasRecordFlow(vm.Org.Objects[name].Definition, op)
+	})
+}
+
 // ApplyTriggeredDML uses the same save and partial retry path as Apex. The
-// caller owns the transaction and handles requests without matching triggers.
+// caller owns the transaction and handles requests that reach no trigger.
 func (vm *VM) ApplyTriggeredDML(op string, rows []storage.Record, externalID string, options dml.Options) ([]dml.Result, bool) {
-	if !vm.hasTriggersForDML(op, rows) && !(op == "upsert" && vm.hasTriggersForDML("insert", rows)) && !vm.hasMasterTriggers(op, rows) {
+	if !vm.ReachesTriggers(op, rows) {
 		return nil, false
 	}
 	var result Result
-	saved, err := vm.applyDML(op, recordDMLList(rows), false, externalID, options, &result)
+	saved, err := vm.applyDMLWithAccessPolicy(op, recordDMLList(vm.requestForms(rows)), false, externalID, options, &result, false, false, "", 0, dmlTriggerPass{ownRows: true, unread: true})
 	if err == nil && vm.HasPendingAsyncWork() {
 		err = vm.DrainAsyncBeforeCommit(&result, nil, "")
 	}
@@ -30,6 +48,15 @@ func (vm *VM) ApplyTriggeredDML(op string, rows []storage.Record, externalID str
 		return failed, true
 	}
 	return saved, true
+}
+
+// workflowStartsTriggers reports whether a workflow field update of an insert can
+// run the update triggers of its record.
+func (vm *VM) workflowStartsTriggers(op string, rows []storage.Record) bool {
+	return op == "insert" && len(vm.Triggers) != 0 && slices.ContainsFunc(vm.dmlObjectNames(rows), func(object string) bool {
+		return vm.hasWorkflowFieldUpdates(object) &&
+			(len(vm.triggersForOperation(object, triggerTimingBefore, "update")) > 0 || len(vm.triggersForOperation(object, triggerTimingAfter, "update")) > 0)
+	})
 }
 
 // hasMasterTriggers reports whether the save can change a roll-up of a record

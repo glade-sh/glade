@@ -1,0 +1,43 @@
+@IsTest
+private class FoSumTest {
+    @IsTest static void none_none_partial() { System.assert(false, 'OBS ' + FoRun.sum('none', '-,-,-', false)); }
+    @IsTest static void none_none_atomic() { System.assert(false, 'OBS ' + FoRun.sum('none', '-,-,-', true)); }
+    @IsTest static void none_before_partial() { System.assert(false, 'OBS ' + FoRun.sum('none', '-,before,-', false)); }
+    @IsTest static void none_before_atomic() { System.assert(false, 'OBS ' + FoRun.sum('none', '-,before,-', true)); }
+    @IsTest static void none_after_partial() { System.assert(false, 'OBS ' + FoRun.sum('none', '-,after,-', false)); }
+    @IsTest static void none_after_atomic() { System.assert(false, 'OBS ' + FoRun.sum('none', '-,after,-', true)); }
+    @IsTest static void none_flow_partial() { System.assert(false, 'OBS ' + FoRun.sum('none', '-,flow,-', false)); }
+    @IsTest static void none_flow_atomic() { System.assert(false, 'OBS ' + FoRun.sum('none', '-,flow,-', true)); }
+    @IsTest static void act_none_partial() { System.assert(false, 'OBS ' + FoRun.sum('act', '-,-,-', false)); }
+    @IsTest static void act_none_atomic() { System.assert(false, 'OBS ' + FoRun.sum('act', '-,-,-', true)); }
+    @IsTest static void act_before_partial() { System.assert(false, 'OBS ' + FoRun.sum('act', '-,before,-', false)); }
+    @IsTest static void act_before_atomic() { System.assert(false, 'OBS ' + FoRun.sum('act', '-,before,-', true)); }
+    @IsTest static void act_after_partial() { System.assert(false, 'OBS ' + FoRun.sum('act', '-,after,-', false)); }
+    @IsTest static void act_after_atomic() { System.assert(false, 'OBS ' + FoRun.sum('act', '-,after,-', true)); }
+    @IsTest static void act_flow_partial() { System.assert(false, 'OBS ' + FoRun.sum('act', '-,flow,-', false)); }
+    @IsTest static void act_flow_atomic() { System.assert(false, 'OBS ' + FoRun.sum('act', '-,flow,-', true)); }
+    @IsTest static void sib_none_partial() { System.assert(false, 'OBS ' + FoRun.sum('sib', '-,-,-', false)); }
+    @IsTest static void sib_none_atomic() { System.assert(false, 'OBS ' + FoRun.sum('sib', '-,-,-', true)); }
+    @IsTest static void sib_before_partial() { System.assert(false, 'OBS ' + FoRun.sum('sib', '-,before,-', false)); }
+    @IsTest static void sib_before_atomic() { System.assert(false, 'OBS ' + FoRun.sum('sib', '-,before,-', true)); }
+    @IsTest static void sib_after_partial() { System.assert(false, 'OBS ' + FoRun.sum('sib', '-,after,-', false)); }
+    @IsTest static void sib_after_atomic() { System.assert(false, 'OBS ' + FoRun.sum('sib', '-,after,-', true)); }
+    @IsTest static void sib_flow_partial() { System.assert(false, 'OBS ' + FoRun.sum('sib', '-,flow,-', false)); }
+    @IsTest static void sib_flow_atomic() { System.assert(false, 'OBS ' + FoRun.sum('sib', '-,flow,-', true)); }
+    @IsTest static void own_none_partial() { System.assert(false, 'OBS ' + FoRun.sum('own', '-,-,-', false)); }
+    @IsTest static void own_none_atomic() { System.assert(false, 'OBS ' + FoRun.sum('own', '-,-,-', true)); }
+    @IsTest static void own_before_partial() { System.assert(false, 'OBS ' + FoRun.sum('own', '-,before,-', false)); }
+    @IsTest static void own_before_atomic() { System.assert(false, 'OBS ' + FoRun.sum('own', '-,before,-', true)); }
+    @IsTest static void own_after_partial() { System.assert(false, 'OBS ' + FoRun.sum('own', '-,after,-', false)); }
+    @IsTest static void own_after_atomic() { System.assert(false, 'OBS ' + FoRun.sum('own', '-,after,-', true)); }
+    @IsTest static void own_flow_partial() { System.assert(false, 'OBS ' + FoRun.sum('own', '-,flow,-', false)); }
+    @IsTest static void own_flow_atomic() { System.assert(false, 'OBS ' + FoRun.sum('own', '-,flow,-', true)); }
+    @IsTest static void self_none_partial() { System.assert(false, 'OBS ' + FoRun.sum('self', '-,-,-', false)); }
+    @IsTest static void self_none_atomic() { System.assert(false, 'OBS ' + FoRun.sum('self', '-,-,-', true)); }
+    @IsTest static void self_before_partial() { System.assert(false, 'OBS ' + FoRun.sum('self', '-,before,-', false)); }
+    @IsTest static void self_before_atomic() { System.assert(false, 'OBS ' + FoRun.sum('self', '-,before,-', true)); }
+    @IsTest static void self_after_partial() { System.assert(false, 'OBS ' + FoRun.sum('self', '-,after,-', false)); }
+    @IsTest static void self_after_atomic() { System.assert(false, 'OBS ' + FoRun.sum('self', '-,after,-', true)); }
+    @IsTest static void self_flow_partial() { System.assert(false, 'OBS ' + FoRun.sum('self', '-,flow,-', false)); }
+    @IsTest static void self_flow_atomic() { System.assert(false, 'OBS ' + FoRun.sum('self', '-,flow,-', true)); }
+}

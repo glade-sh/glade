@@ -1,0 +1,46 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+SkOldTest.lead_KeyI	30.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	30.0	30.0
+SkOldTest.lead_KeyI	49.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	49.0	49.0
+SkOldTest.lead_KeyI	62.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	62.0	62.0
+SkOldTest.lead_KeyN	30.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	30.0	30.0
+SkOldTest.lead_KeyN	49.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	49.0	49.0
+SkOldTest.lead_KeyN	62.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	62.0	62.0
+SkOldTest.lead_KeyS	30.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	30.0	30.0
+SkOldTest.lead_KeyS	49.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	49.0	49.0
+SkOldTest.lead_KeyS	62.0	istest	true	false	OBS sent " abc": updated | stored "abc"/new	62.0	62.0
+SkOldTest.trail_KeyI	30.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	30.0	30.0
+SkOldTest.trail_KeyI	49.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	49.0	49.0
+SkOldTest.trail_KeyI	62.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	62.0	62.0
+SkOldTest.trail_KeyN	30.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	30.0	30.0
+SkOldTest.trail_KeyN	49.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	49.0	49.0
+SkOldTest.trail_KeyN	62.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	62.0	62.0
+SkOldTest.trail_KeyS	30.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	30.0	30.0
+SkOldTest.trail_KeyS	49.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	49.0	49.0
+SkOldTest.trail_KeyS	62.0	istest	true	false	OBS sent "abc ": updated | stored "abc"/new	62.0	62.0
+SkOldTest.two_KeyI	30.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old	30.0	30.0
+SkOldTest.two_KeyI	49.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old	49.0	49.0
+SkOldTest.two_KeyI	62.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old	62.0	62.0
+SkOldTest.two_KeyN	30.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old	30.0	30.0
+SkOldTest.two_KeyN	49.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old	49.0	49.0
+SkOldTest.two_KeyN	62.0	istest	true	false	OBS sent "new","NEW ": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old	62.0	62.0
+SkOldTest.two_KeyS	30.0	istest	true	false	OBS sent "new","NEW ": created / created | stored "NEW"/new "abc"/old "new"/new	30.0	30.0
+SkOldTest.two_KeyS	49.0	istest	true	false	OBS sent "new","NEW ": created / created | stored "NEW"/new "abc"/old "new"/new	49.0	49.0
+SkOldTest.two_KeyS	62.0	istest	true	false	OBS sent "new","NEW ": created / created | stored "NEW"/new "abc"/old "new"/new	62.0	62.0
+SkOldTest.twosame_KeyI	30.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old	30.0	30.0
+SkOldTest.twosame_KeyI	49.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old	49.0	49.0
+SkOldTest.twosame_KeyI	62.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyI__c) | stored "abc"/old	62.0	62.0
+SkOldTest.twosame_KeyN	30.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old	30.0	30.0
+SkOldTest.twosame_KeyN	49.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old	49.0	49.0
+SkOldTest.twosame_KeyN	62.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyN__c) | stored "abc"/old	62.0	62.0
+SkOldTest.twosame_KeyS	30.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyS__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyS__c) | stored "abc"/old	30.0	30.0
+SkOldTest.twosame_KeyS	49.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyS__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyS__c) | stored "abc"/old	49.0	49.0
+SkOldTest.twosame_KeyS	62.0	istest	true	false	OBS sent "new","new": DUPLICATE_VALUE {Duplicate external id specified: new} (KeyS__c) / DUPLICATE_VALUE {Duplicate external id specified: new} (KeyS__c) | stored "abc"/old	62.0	62.0
+SkOldTest.upper_KeyI	30.0	istest	true	false	OBS sent "ABC": updated | stored "abc"/new	30.0	30.0
+SkOldTest.upper_KeyI	49.0	istest	true	false	OBS sent "ABC": updated | stored "abc"/new	49.0	49.0
+SkOldTest.upper_KeyI	62.0	istest	true	false	OBS sent "ABC": updated | stored "abc"/new	62.0	62.0
+SkOldTest.upper_KeyN	30.0	istest	true	false	OBS sent "ABC": updated | stored "abc"/new	30.0	30.0
+SkOldTest.upper_KeyN	49.0	istest	true	false	OBS sent "ABC": updated | stored "abc"/new	49.0	49.0
+SkOldTest.upper_KeyN	62.0	istest	true	false	OBS sent "ABC": updated | stored "abc"/new	62.0	62.0
+SkOldTest.upper_KeyS	30.0	istest	true	false	OBS sent "ABC": created | stored "ABC"/new "abc"/old	30.0	30.0
+SkOldTest.upper_KeyS	49.0	istest	true	false	OBS sent "ABC": created | stored "ABC"/new "abc"/old	49.0	49.0
+SkOldTest.upper_KeyS	62.0	istest	true	false	OBS sent "ABC": created | stored "ABC"/new "abc"/old	62.0	62.0

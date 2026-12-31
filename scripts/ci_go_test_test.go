@@ -3835,7 +3835,7 @@ func TestCIPackageLaneCommandRunsOnlyRequestedManifestPackagesAndPreservesStatus
 			fakeGo := filepath.Join(dir, "go")
 			fakeRenderer := filepath.Join(dir, "testlog")
 			goScript := `#!/usr/bin/env bash
-printf '%s\n' "$*" >> "$FIXTURE_CALLS"
+printf '%s\n' "$*" > "$FIXTURE_CALLS.$$"
 printf '%s\n' '{"Action":"output","Package":"example.test/pkg","Output":"failure\n"}'
 exit 23
 `
@@ -3860,9 +3860,19 @@ exit 23
 			if !ok || exitErr.ExitCode() != 23 {
 				t.Fatalf("lane status = %v, want native 23\n%s", err, out)
 			}
-			callData, err := os.ReadFile(calls)
+			// The calls of a lane run beside each other. Each writes a file of its own,
+			// because long lines of two processes mix in one file.
+			var callData []byte
+			callFiles, err := filepath.Glob(calls + ".*")
 			if err != nil {
 				t.Fatal(err)
+			}
+			for _, name := range callFiles {
+				call, err := os.ReadFile(name)
+				if err != nil {
+					t.Fatal(err)
+				}
+				callData = append(callData, call...)
 			}
 			lines := strings.Split(strings.TrimSpace(string(callData)), "\n")
 			wantCalls := 1

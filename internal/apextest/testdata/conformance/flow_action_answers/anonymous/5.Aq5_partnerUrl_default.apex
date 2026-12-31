@@ -1,0 +1,1 @@
+if (AqSet__c.getOrgDefaults().Id == null) insert new AqSet__c(SetupOwnerId = UserInfo.getOrganizationId(), Val__c = 'setup value'); String e = 'done'; try { Flow.Interview.createInterview('Aq5_partnerUrl_default', new Map<String, Object>()).start(); } catch (Exception x) { e = 'FAILED ' + x.getTypeName() + ' ' + x.getMessage(); } System.assert(false, AqLog.end(e));

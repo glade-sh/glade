@@ -22,6 +22,17 @@ type Scope struct {
 	ExclusionExceptions   []string
 	TopologyBase          string
 	ScanTopologyAncestors bool
+	// AllMetadata also observes the metadata that ClassifyPath leaves out, such
+	// as labels, flows and permission sets. A running server reads all of it.
+	AllMetadata bool
+}
+
+func (scope Scope) classify(path string) FileClassification {
+	classification := ClassifyPath(path)
+	if scope.AllMetadata && !classification.Watchable && isMetadataPath(path) {
+		classification.Kind, classification.Watchable = FileKindMetadata, true
+	}
+	return classification
 }
 
 func NormalizeScope(scope Scope) Scope {
@@ -106,7 +117,7 @@ func NormalizeScope(scope Scope) Scope {
 	// Ancestor scanning is a one-shot normalization input. Roots are physical
 	// and topology endpoints explicit after this pass; carrying the flag into
 	// later Config normalization would climb into ambient volume aliases.
-	return Scope{Roots: keptRoots, Files: keptFiles, Topology: topology, TopologyOwners: topologyOwners, ExcludedRoots: keptExcluded, ExclusionExceptions: keptExceptions, TopologyBase: topologyBase}
+	return Scope{Roots: keptRoots, Files: keptFiles, Topology: topology, TopologyOwners: topologyOwners, ExcludedRoots: keptExcluded, ExclusionExceptions: keptExceptions, TopologyBase: topologyBase, AllMetadata: scope.AllMetadata}
 }
 
 func normalizeTopologyOwners(owners map[string][]string, topology []string) map[string][]string {

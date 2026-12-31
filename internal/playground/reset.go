@@ -27,6 +27,15 @@ type scratchReset struct {
 // ClearScratch clears a managed workspace and, at startup, the cache and
 // database. Check both trees before removing anything, even with --no-db.
 func ClearScratch(data, workspace *os.Root, db string) error {
+	return clearScratch(data, workspace, db, false)
+}
+
+// checkScratch reports what would keep ClearScratch from clearing workspace.
+func checkScratch(workspace *os.Root) error {
+	return clearScratch(nil, workspace, "", true)
+}
+
+func clearScratch(data, workspace *os.Root, db string, checkOnly bool) error {
 	var reset scratchReset
 	var database, parent os.FileInfo
 	if db != "" {
@@ -91,6 +100,9 @@ func ClearScratch(data, workspace *os.Root, db string) error {
 		} else if !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
+	}
+	if checkOnly {
+		return nil
 	}
 	clear := func(locked os.FileInfo) error {
 		if database != nil {

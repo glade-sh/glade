@@ -91,25 +91,16 @@ func (vm *VM) currentUserHasDirectPermission(permission string) bool {
 	return userHasPermission(user, permission)
 }
 
-// currentUserHasPermission shares the formula lookup (permission set groups
-// and SetupEntityAccess, q1formula). As assignedPermissionSetIDsFiltered does,
-// a direct assignment captured as revoked, expired or inactive grants nothing
-// (r6flow_expiry); group and uncaptured states keep the existing lookup.
+// currentUserHasPermission answers FeatureManagement.checkPermission. Formulas
+// ask the same (dml.formulaParser.customPermissionGranted).
 func (vm *VM) currentUserHasPermission(permission string) bool {
-	return storage.CustomPermissionGrantedWhere(vm.Org, storage.ID(vm.currentUserID()), vm.currentUserPermissionFields(), permission, func(assignment storage.Record) bool {
-		if vm.permissionAssignmentNotYetApplied(assignment, vm.currentUserID()) || vm.sessionlessAssignment(assignment) {
-			return false
-		}
-		if group, ok := assignment.GetField("PermissionSetGroupId"); ok && storageValueIDText(group) != "" {
-			return true
-		}
-		return !vm.inactiveAssignment(assignment)
-	})
+	userID := vm.currentUserID()
+	return storage.CustomPermissionGranted(vm.Org, storage.ID(userID), vm.currentUserPermissionFields(), permission, vm.assignedPermissionSources(userID))
 }
 
-func (vm *VM) inactiveAssignment(assignment storage.Record) bool {
-	active, known := dml.PermissionAssignmentState(assignment, func() time.Time { return vm.fakeNow })
-	return known && !active
+// UserHoldsCustomPermission answers $Permission in a page.
+func (vm *VM) UserHoldsCustomPermission(user storage.Record, permission string) bool {
+	return vm != nil && vm.Org != nil && storage.CustomPermissionGranted(vm.Org, user.ID, user.Fields, permission, vm.assignedPermissionSources(string(user.ID)))
 }
 
 func (vm *VM) objectWritePermissionDenied(objectName, method string) bool {
@@ -187,7 +178,7 @@ func (vm *VM) loyaltyPromotionCreateDenied(objectName string) bool {
 		return false
 	}
 	var admin, programs, configuration bool
-	for _, source := range vm.assignedPermissionSources(vm.currentUserID(), true) {
+	for _, source := range vm.assignedPermissionSources(vm.currentUserID()) {
 		if vm.sourceObjectPermission(source, objectName, "isCreateable") {
 			return false
 		}
@@ -209,6 +200,10 @@ func (vm *VM) loyaltyPromotionCreateDenied(objectName string) bool {
 }
 
 func (vm *VM) currentUserObjectPermission(objectName, method string) bool {
+	return vm.asked(vm.objectPermissionAnswer(objectName, method), objectName, "", method)
+}
+
+func (vm *VM) objectPermissionAnswer(objectName, method string) bool {
 	if strings.EqualFold(objectName, anomalyEvent) && (method == "isCreateable" || method == "isQueryable") && vm.hasSavedAnomalyEvent() {
 		return false
 	}
@@ -323,7 +318,7 @@ func (vm *VM) currentUserObjectPermission(objectName, method string) bool {
 			return vm.currentUserObjectPermission(definition.Metadata["parentObject"], "isAccessible")
 		}
 	}
-	for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), false) {
+	for _, source := range vm.assignedPermissionSources(stringField(user, "Id")) {
 		if storage.IDsEqual(storage.ID(source.ID), storage.ID(profilePermissionSetID)) {
 			continue
 		}
@@ -331,7 +326,7 @@ func (vm *VM) currentUserObjectPermission(objectName, method string) bool {
 			return true
 		}
 	}
-	if vm.allDataGrantsObject(user, profilePermissionSetID, objectName, method) {
+	if vm.assumesGrant(objectName, "", method) || vm.allDataGrantsObject(user, profilePermissionSetID, objectName, method) {
 		return true
 	}
 	ownedAllowed, ownedKnown := vm.explicitObjectPermission(profilePermissionSetID, objectName, method)
@@ -596,17 +591,8 @@ func (vm *VM) customSettingManagementPermission(user Value, profilePermissionSet
 	if userHasPermission(user, "CustomizeApplication") {
 		return true
 	}
-	parents := append([]string{profilePermissionSetID}, vm.assignedPermissionSetIDs(stringField(user, "Id"))...)
-	for _, id := range parents {
-		record, ok := vm.findOrgRecord("PermissionSet", storage.ID(id))
-		if !ok {
-			continue
-		}
-		if flag, ok := record.GetField("PermissionsCustomizeApplication"); ok && flag.Kind == storage.ValueBoolean && flag.Boolean {
-			return true
-		}
-	}
-	return false
+	return vm.recordHasAnyBooleanPermission("PermissionSet", profilePermissionSetID, "PermissionsCustomizeApplication") ||
+		vm.assignedUserPermission(stringField(user, "Id"), "PermissionsCustomizeApplication")
 }
 
 // fieldPermissionPrincipal is the user whose field permissions apply.
@@ -660,6 +646,10 @@ func (vm *VM) currentUserDescribeFieldPermission(objectName, fieldName, method s
 }
 
 func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method string, describe bool) bool {
+	return vm.asked(vm.fieldPermissionAnswer(objectName, fieldName, method, describe), objectName, fieldName, method)
+}
+
+func (vm *VM) fieldPermissionAnswer(objectName, fieldName, method string, describe bool) bool {
 	if vm.Org == nil {
 		return true
 	}
@@ -717,8 +707,8 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 		if describe && vm.testContext != nil && storage.DeployedProfileFieldDenied(vm.Org, profileName, objectName, fieldName) {
 			// The profile-owned set keeps its 11 row; only another assigned
 			// set can grant the field.
-			granted := false
-			for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), false) {
+			granted := vm.assumesGrant(objectName, fieldName, method)
+			for _, source := range vm.assignedPermissionSources(stringField(user, "Id")) {
 				if !storage.IDsEqual(storage.ID(source.ID), storage.ID(profileSet)) && vm.sourceFieldPermission(source, objectName, fieldName, method) {
 					granted = true
 					break
@@ -729,10 +719,13 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 			}
 		}
 		if inventoryRunAs && known && !isCustomSchemaName(fieldName) && !personAccountInventory && storage.IsKnownStandardObject(objectName) && storage.FieldFlagValue(field.Permissionable, true) && vm.parentHasFieldPermissionsForObject(profileSet, objectName) {
-			for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), false) {
+			for _, source := range vm.assignedPermissionSources(stringField(user, "Id")) {
 				if vm.sourceFieldPermission(source, objectName, fieldName, method) {
 					return true
 				}
+			}
+			if vm.assumesGrant(objectName, fieldName, method) {
+				return true
 			}
 			profileMethod := method
 			if method == "isCreateable" {
@@ -798,7 +791,7 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 		return false
 	}
 	profilePermissionSetID := vm.profileOwnedPermissionSetID(profileID)
-	for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), false) {
+	for _, source := range vm.assignedPermissionSources(stringField(user, "Id")) {
 		permissionSetID := source.ID
 		if storage.IDsEqual(storage.ID(permissionSetID), storage.ID(profilePermissionSetID)) {
 			continue
@@ -811,10 +804,13 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 		// Keep this observed runAs path subject to intrinsic write limits.
 		if vm.testContext != nil && vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth &&
 			vm.nameFieldHasNoFieldLevelPermissions(objectName, fieldName) {
-			if allowed, ok := vm.explicitObjectPermission(permissionSetID, objectName, fieldPermissionObjectMethod(method)); ok && allowed {
+			if vm.sourceObjectPermission(source, objectName, fieldPermissionObjectMethod(method)) {
 				return vm.stripInaccessibleIntrinsicFieldPermission(objectName, fieldName, method)
 			}
 		}
+	}
+	if vm.assumesGrant(objectName, fieldName, method) {
+		return true
 	}
 	if allowed, ok := vm.explicitFieldPermission(profilePermissionSetID, objectName, fieldName, method); ok {
 		return allowed
@@ -1009,7 +1005,7 @@ func HasExplicitFieldEditGrant(org *storage.OrgState, user storage.Record, objec
 	snapshot := org.CloneCopyOnWrite()
 	machine := &VM{Org: &snapshot, fakeNow: now()}
 	principal := vmValueFromRecord(user)
-	return machine.explicitFieldGrant(principal, stringField(principal, "ProfileId"), object, field, "isUpdateable", true)
+	return machine.explicitFieldGrant(principal, stringField(principal, "ProfileId"), object, field, "isUpdateable")
 }
 
 // Anonymous Contact captures distinguish deployed permission sets from assigned grants.
@@ -1021,10 +1017,10 @@ func (vm *VM) anonymousContactRequiresAssignedGrant(objectName, fieldName string
 // adminExplicitFieldGrant resolves the profile and assigned permission-set grants
 // used for an administrator's optional custom field access.
 func (vm *VM) adminExplicitFieldGrant(user Value, profileID, objectName, fieldName, method string) bool {
-	return vm.explicitFieldGrant(user, profileID, objectName, fieldName, method, false)
+	return vm.asked(vm.explicitFieldGrant(user, profileID, objectName, fieldName, method) || vm.assumesGrant(objectName, fieldName, method), objectName, fieldName, method)
 }
 
-func (vm *VM) explicitFieldGrant(user Value, profileID, objectName, fieldName, method string, activeOnly bool) bool {
+func (vm *VM) explicitFieldGrant(user Value, profileID, objectName, fieldName, method string) bool {
 	if method == "isCreateable" {
 		method = "isAccessible"
 	}
@@ -1047,7 +1043,7 @@ func (vm *VM) explicitFieldGrant(user Value, profileID, objectName, fieldName, m
 			return true
 		}
 	}
-	for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), activeOnly) {
+	for _, source := range vm.assignedPermissionSources(stringField(user, "Id")) {
 		if vm.sourceFieldPermission(source, objectName, fieldName, method) {
 			return true
 		}
@@ -1140,12 +1136,14 @@ func (vm *VM) stripInaccessibleRecords(accessType string, records Value, enforce
 	for i := range out.Coll.GetList() {
 		modified, err := vm.stripInaccessibleRecord(accessType, &out.Coll.GetList()[i], enforceRootObjectCRUD, removedFields, scopedPermissionSetID)
 		if err != nil {
+			vm.noteStripDenial(accessType, out.Coll.GetList()[i], scopedPermissionSetID, err)
 			return Null, Null, Null, err
 		}
 		if modified {
 			modifiedIndexes.SetSet(append(modifiedIndexes.Coll.GetSet(), Int(int64(i))))
 		}
 	}
+	vm.noteStripped(accessType, removedFields, scopedPermissionSetID)
 	return out, removedFields, modifiedIndexes, nil
 }
 func (vm *VM) enforceUserModeDMLAccess(op string, value Value, accessLevel Value, externalKey ...string) error {
@@ -1445,6 +1443,14 @@ func (vm *VM) partialUpdateObjectDenied(record Value) bool {
 // userModeDMLFieldFailures evaluates the captured field denial for each target
 // of a partial-DML call. Rows without a denial keep their position and run.
 func (vm *VM) userModeDMLFieldFailures(op string, targets []*Value, scopedPermissionSetID string, explicitScope bool, externalKey ...string) []dml.Result {
+	failures := vm.userModeDMLFieldFailuresUnnoted(op, targets, scopedPermissionSetID, explicitScope, externalKey...)
+	if hasDMLFailures(failures) {
+		vm.noteUserModeFieldRows(op, targets, scopedPermissionSetID, explicitScope, externalKey, failures)
+	}
+	return failures
+}
+
+func (vm *VM) userModeDMLFieldFailuresUnnoted(op string, targets []*Value, scopedPermissionSetID string, explicitScope bool, externalKey ...string) []dml.Result {
 	objectPermission, fieldPermission := userModeDMLPermissions(op)
 	if fieldPermission == "" {
 		return nil
@@ -1492,6 +1498,14 @@ func (vm *VM) enforceUserModeDMLAccessDeferring(op string, value Value, accessLe
 // setup refusal: they fail on their own records. The other rows keep their
 // input positions.
 func (vm *VM) enforceUserModeDMLAccessSkipping(op string, value Value, accessLevel Value, deferFieldRows, fieldErrorAtZero bool, refused []dml.Result, externalKey ...string) error {
+	err := vm.enforceUserModeDMLAccessUnnoted(op, value, accessLevel, deferFieldRows, fieldErrorAtZero, refused, externalKey...)
+	if err != nil {
+		vm.noteUserModeDML(op, value, accessLevel, deferFieldRows, fieldErrorAtZero, refused, externalKey, err)
+	}
+	return err
+}
+
+func (vm *VM) enforceUserModeDMLAccessUnnoted(op string, value Value, accessLevel Value, deferFieldRows, fieldErrorAtZero bool, refused []dml.Result, externalKey ...string) error {
 	objectPermission, fieldPermission := userModeDMLPermissions(op)
 	if objectPermission == "" {
 		return nil
@@ -2201,7 +2215,7 @@ func (vm *VM) adminFieldLacksEffectiveGrant(objectName, fieldName, method, scope
 				granted = true
 			}
 		}
-		for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), false) {
+		for _, source := range vm.assignedPermissionSources(stringField(user, "Id")) {
 			if !storage.IDsEqual(storage.ID(source.ID), storage.ID(vm.mixedDML.newAdminPermissionSetID)) && vm.sourceFieldPermission(source, objectName, fieldName, grantMethod) {
 				granted = true
 			}
@@ -2720,12 +2734,12 @@ func (parents *parentLookup) preflightRecordAccess(op string, value Value, exter
 	}
 	defer vm.beginCaseShareLookup()()
 	defer vm.beginRecordAccessPass()()
-	for _, item := range dmlAccessRecords(value) {
+	for index, item := range dmlAccessRecords(value) {
 		record, err := parents.convertSObjectRecord(&item, false)
 		if err != nil {
 			return err
 		}
-		if partial && op == "update" && vm.privateStandardUpdate(record.Object) {
+		if partial && op == "update" && (vm.privateStandardUpdate(record.Object) || vm.newRefusals() && vm.publicReadAccount(record.Object)) {
 			// The row check in applyDMLWithAccessPolicy enforces sharing.
 			continue
 		}
@@ -2807,6 +2821,18 @@ func (parents *parentLookup) preflightRecordAccess(op string, value Value, exter
 			// record under runAs is a DML row failure, not a SecurityException.
 			if op == "update" && hasSuffixFold(record.Object, "__c") && vm.testContext != nil && vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth && apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 62) {
 				continue
+			}
+			vm.noteRecordRefusal(op, stored, vm.currentUserID(), true)
+			// NATIVE apextest/testdata/conformance/implicit_sharing/org.tsv ShOwnerTest istest 50.0
+			if userMode && checksRowAccess && op == "update" && vm.newRefusals() && accountChild(record.Object) && vm.privateStandardUpdate(record.Object) {
+				if _, external, known := vm.externalUserSharingModel(record.Object); known && !external {
+					results := make([]dml.Result, index+1)
+					for i := range index {
+						results[i].Success = true
+					}
+					results[index] = dml.Result{ID: stored.ID, Error: "insufficient access rights on record", StatusCode: "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY"}
+					return legacyUserModeSecurityException(statementDMLException(op, results, vm.dmlExceptionObjectTypes(value)), "SecurityException")
+				}
 			}
 			return newExceptionError("SecurityException", fmt.Sprintf("Access to record '%s' denied", stored.ID))
 		}
@@ -3262,7 +3288,9 @@ func (vm *VM) stripInaccessibleRecord(accessType string, record *Value, enforceR
 			continue
 		}
 		fieldAllowed := readableObject && vm.currentUserFieldPermissionWithScope(objectName, canonicalField, fieldPermission, scopedPermissionSetID)
-		if scopedPermissionSetID == "" && !isLoadedSObjectDefault(*record, field) {
+		if vm.accountTierField(objectName, field) {
+			canonicalField, fieldAllowed = "Tier", false
+		} else if scopedPermissionSetID == "" && !isLoadedSObjectDefault(*record, field) {
 			fieldAllowed = fieldAllowed || vm.stripInaccessibleKeepsBaselineWritableField(accessType, objectName, canonicalField, !childLookup)
 		}
 		if childLookup || isExplicitSObjectField(*record, field) || isLoadedSObjectDefault(*record, field) || vm.queriedSObjectFieldsIncludes(*record, field) {
@@ -3309,7 +3337,9 @@ func (vm *VM) stripInaccessibleRecord(accessType string, record *Value, enforceR
 			}
 			canonicalField := vm.resolveSObjectFieldName(objectName, field)
 			fieldAllowed := readableObject && vm.currentUserFieldPermissionWithScope(objectName, canonicalField, fieldPermission, scopedPermissionSetID)
-			if scopedPermissionSetID == "" {
+			if vm.accountTierField(objectName, field) {
+				canonicalField, fieldAllowed = "Tier", false
+			} else if scopedPermissionSetID == "" {
 				fieldAllowed = fieldAllowed || vm.stripInaccessibleKeepsBaselineWritableField(accessType, objectName, canonicalField, false)
 			}
 			fieldAllowed = fieldAllowed && vm.stripInaccessibleIntrinsicFieldPermission(objectName, canonicalField, fieldPermission)
@@ -3503,11 +3533,10 @@ func addStripInaccessibleRemovedField(removedFields Value, objectName, fieldName
 	removedFields.Coll.GetMapKeys()[key] = String(objectName)
 }
 func (vm *VM) explicitObjectPermission(parentID, objectName, method string) (bool, bool) {
-	skipDeleted := method == "isAccessible" && vm.testContext != nil && vm.testContext.RunAsDepth > 0
-	return vm.explicitObjectPermissionField(parentID, objectName, objectPermissionField(method), skipDeleted)
+	return vm.explicitObjectPermissionField(parentID, objectName, objectPermissionField(method))
 }
 
-func (vm *VM) explicitObjectPermissionField(parentID, objectName, field string, skipDeleted bool) (bool, bool) {
+func (vm *VM) explicitObjectPermissionField(parentID, objectName, field string) (bool, bool) {
 	if parentID == "" || vm.Org == nil {
 		return false, false
 	}
@@ -3515,7 +3544,7 @@ func (vm *VM) explicitObjectPermissionField(parentID, objectName, field string, 
 		return false, false
 	}
 	for _, row := range vm.objectPermissionRows(parentID, objectName) {
-		if skipDeleted && row.record.System.IsDeleted || !vm.permissionMetadataNameMatches(objectName, row.object) {
+		if !vm.permissionMetadataNameMatches(objectName, row.object) {
 			continue
 		}
 		value, counts := vm.objectPermissionFlag(row.record, row.view, objectName, field)
@@ -3557,7 +3586,7 @@ func (vm *VM) explicitFieldPermission(parentID, objectName, fieldName, method st
 		records = nil // No row names the field. What follows the search still applies.
 	}
 	for _, record := range records {
-		if parentIDValue, ok := record.GetField("ParentId"); !ok || !storageIDValueEquals(parentIDValue, parentID) {
+		if parentIDValue, ok := record.GetField("ParentId"); record.System.IsDeleted || !ok || !storageIDValueEquals(parentIDValue, parentID) {
 			continue
 		}
 		if sObjectTypeValue, ok := record.GetField("SObjectType"); !ok || (sObjectTypeValue.Kind != storage.ValueString || !vm.permissionMetadataNameMatches(objectName, sObjectTypeValue.String)) {
@@ -3591,7 +3620,7 @@ func (vm *VM) parentHasFieldPermissionsForObject(parentID, objectName string) bo
 		return index.listsObject(vm, parentID, objectName)
 	}
 	for _, record := range state.Records {
-		if parentIDValue, ok := record.GetField("ParentId"); !ok || !storageIDValueEquals(parentIDValue, parentID) {
+		if parentIDValue, ok := record.GetField("ParentId"); record.System.IsDeleted || !ok || !storageIDValueEquals(parentIDValue, parentID) {
 			continue
 		}
 		if sObjectTypeValue, ok := record.GetField("SObjectType"); ok && sObjectTypeValue.Kind == storage.ValueString && vm.permissionMetadataNameMatches(objectName, sObjectTypeValue.String) {
@@ -3690,47 +3719,26 @@ func objectPermissionField(method string) string {
 // hasDirectFieldPermissionAssignment inspects saved assignments, including
 // assignments a method's running user cannot yet exercise inside that test.
 func (vm *VM) hasDirectFieldPermissionAssignment(objectName, fieldName string) bool {
-	if vm.Org == nil {
-		return false
-	}
-	userID := vm.currentUserID()
-	for _, assignment := range vm.Org.Objects["PermissionSetAssignment"].Records {
-		if assignment.System.IsDeleted {
-			continue
-		}
-		assignee, _ := assignment.GetField("AssigneeId")
-		if !storageIDValueEquals(assignee, userID) {
-			continue
-		}
-		set, _ := assignment.GetField("PermissionSetId")
-		if granted, ok := vm.explicitFieldPermission(storageValueIDText(set), objectName, fieldName, "isAccessible"); ok && granted {
-			return true
-		}
-	}
-	return false
+	saved := storage.UserGrantsAt(vm.Org, storage.UserGrantsQuestion{User: storage.ID(vm.currentUserID()), Now: vm.grantClock})
+	return slices.ContainsFunc(saved.Sources, func(source permissionGrantSource) bool {
+		return !source.Grouped && vm.sourceFieldPermission(source, objectName, fieldName, "isAccessible")
+	})
 }
 
-// CurrentUserActivePermissionSetIDs returns the running user's active grants
-// for projecting exec record types from persisted assignments.
-func (vm *VM) CurrentUserActivePermissionSetIDs() []string {
-	return vm.assignedPermissionSetIDsFiltered(vm.currentUserID(), true)
+// CurrentUserPermissionSetIDs returns the permission sets that count for the
+// running user, for projecting exec record types from persisted assignments.
+func (vm *VM) CurrentUserPermissionSetIDs() []string {
+	return vm.assignedPermissionSetIDs(vm.currentUserID())
 }
 
+// permissionGrantSource is one permission set that counts for a user, with the
+// muting sets of its group (storage.UserGrantsAt decides which do).
+type permissionGrantSource = storage.GrantSource
+
+// assignedPermissionSetIDs names the sets that count for a user. It says nothing
+// about what a group mutes: whoever asks for a right asks the source.
 func (vm *VM) assignedPermissionSetIDs(userID string) []string {
-	return vm.assignedPermissionSetIDsFiltered(userID, false)
-}
-
-// permissionGrantSource is one assigned permission set and the muting sets of
-// the group that supplied it. Muting affects that group's grant only; the same
-// set assigned directly or through another group stays independent.
-type permissionGrantSource struct {
-	ID         string
-	Mutes      []string
-	assignment storage.ID
-}
-
-func (vm *VM) assignedPermissionSetIDsFiltered(userID string, activeOnly bool) []string {
-	sources := vm.assignedPermissionSources(userID, activeOnly)
+	sources := vm.assignedPermissionSources(userID)
 	if len(sources) == 0 {
 		return nil
 	}
@@ -3741,27 +3749,27 @@ func (vm *VM) assignedPermissionSetIDsFiltered(userID string, activeOnly bool) [
 	return out
 }
 
-func (vm *VM) assignedPermissionSources(userID string, activeOnly bool) []permissionGrantSource {
+func (vm *VM) assignedPermissionSources(userID string) []permissionGrantSource {
 	if memo := vm.permissionChecks; memo != nil && memo.actor != "" && storage.IDsEqual(storage.ID(memo.actor), storage.ID(userID)) {
 		return memo.active
 	}
-	if frame := vm.runAsFieldReads; frame != nil && frame.reading != nil && !activeOnly && frame.user == userID {
+	if frame := vm.runAsFieldReads; frame != nil && frame.reading != nil && frame.user == userID {
 		return frame.sources
 	}
-	return vm.resolvePermissionSources(userID, activeOnly, false)
+	return slices.Clip(vm.userGrants(userID).Sources)
 }
 
-// The live group path resolves the assignment through its current members.
-// PermissionSetId on a group assignment refers to the group's aggregate set.
-func (vm *VM) resolvePermissionSources(userID string, activeOnly, liveGroupsOnly bool) []permissionGrantSource {
-	if userID == "" || vm.Org == nil {
-		return nil
-	}
-	if activeOnly {
-		sources, _ := vm.scanPermissionSources(userID, activeOnly, liveGroupsOnly)
-		return sources
-	}
-	return slices.Clip(vm.permissionSourcesOf(userID, liveGroupsOnly).sources)
+// sourceUserPermission reports whether an assigned set gives one of the user
+// permissions.
+func (vm *VM) sourceUserPermission(source permissionGrantSource, fields ...string) bool {
+	return source.GivesUserPermission(vm.Org, fields...)
+}
+
+// assignedUserPermission reports a user permission from the assigned sets.
+func (vm *VM) assignedUserPermission(userID string, fields ...string) bool {
+	return slices.ContainsFunc(vm.assignedPermissionSources(userID), func(source permissionGrantSource) bool {
+		return vm.sourceUserPermission(source, fields...)
+	})
 }
 
 // outsideSession reports a job, which runs in no session, and a test: a
@@ -3774,72 +3782,47 @@ func (vm *VM) outsideSession() bool {
 	return vm.testContext != nil || vm.currentAsyncKind != "" || vm.futureBodyDepth > 0
 }
 
-// sessionlessAssignment reports an assignment that waits for a session, asked
-// from a job or a test.
-func (vm *VM) sessionlessAssignment(assignment storage.Record) bool {
-	return vm.outsideSession() && vm.permissionAssignmentRequiresActivation(assignment)
-}
-
-// scanPermissionSources reads the assignments. testMade reports one the running
-// test made, for whichever user.
-func (vm *VM) scanPermissionSources(userID string, activeOnly, liveGroupsOnly bool) (out []permissionGrantSource, testMade bool) {
-	state, ok := vm.Org.Objects["PermissionSetAssignment"]
-	if !ok {
-		return nil, false
-	}
-	hides := vm.hidesTestAssignments(userID)
-	for assignment, record := range state.Records {
-		if record.System.IsDeleted {
-			continue
-		}
-		testMade = testMade || record.TestAssigned
-		if hides && vm.hidesAssignment(record, userID) {
-			continue
-		}
-		group, _ := record.GetField("PermissionSetGroupId")
-		groupID := storageValueIDText(group)
-		if activeOnly && (groupID == "" || liveGroupsOnly) && vm.inactiveAssignment(record) {
-			continue
-		}
-		if assigneeValue, ok := record.GetField("AssigneeId"); ok && storage.IDsEqual(storage.ID(storageValueIDText(assigneeValue)), storage.ID(userID)) {
-			// Most sets lack the flag, which the VM keeps; only the others ask the sessions.
-			if vm.permissionAssignmentRequiresActivation(record) &&
-				(storage.PermissionAssignmentNeedsActivation(vm.Org, record) || vm.sessionlessAssignment(record)) {
-				continue
-			}
-			if permissionSetValue, ok := record.GetField("PermissionSetId"); ok && (!liveGroupsOnly || groupID == "") {
-				if id := storageValueIDText(permissionSetValue); id != "" {
-					out = append(out, permissionGrantSource{ID: vm.permissionSetKey(id), assignment: assignment})
-				}
-			}
-			if groupID != "" {
-				members, mutes := vm.permissionSetGroupGrantSets(groupID, liveGroupsOnly)
-				for _, member := range members {
-					out = append(out, permissionGrantSource{ID: member, Mutes: mutes, assignment: assignment})
-				}
-			}
-		}
-	}
-	return out, testMade
-}
-
 // sourceObjectPermission reports an explicit object grant on the source that
 // none of its group's muting sets removes (same permission flag).
 func (vm *VM) sourceObjectPermission(source permissionGrantSource, objectName, method string) bool {
-	skipDeleted := method == "isAccessible" && vm.testContext != nil && vm.testContext.RunAsDepth > 0
-	return vm.sourceObjectPermissionField(source, objectName, objectPermissionField(method), skipDeleted)
+	return vm.sourceObjectPermissionField(source, objectName, objectPermissionField(method))
 }
 
-func (vm *VM) sourceObjectPermissionField(source permissionGrantSource, objectName, field string, skipDeleted bool) bool {
-	if allowed, ok := vm.explicitObjectPermissionField(source.ID, objectName, field, skipDeleted); !ok || !allowed {
+func (vm *VM) sourceObjectPermissionField(source permissionGrantSource, objectName, field string) bool {
+	if allowed, ok := vm.explicitObjectPermissionField(source.ID, objectName, field); (!ok || !allowed) && !vm.keepsAllDataRight(source, objectName, field) {
 		return false
 	}
 	for _, mute := range source.Mutes {
-		if muted, ok := vm.explicitObjectPermissionField(mute, objectName, field, skipDeleted); ok && muted {
+		if muted, ok := vm.explicitObjectPermissionField(mute, objectName, field); ok && muted {
 			return false
 		}
 	}
 	return true
+}
+
+// keepsAllDataRight reports the right on an object that a set with View All Data
+// or Modify All Data holds beside the user permission. A group that mutes the
+// user permission leaves it; only a mute of the object takes it away. While the
+// user permission counts, allDataGrantsObject and currentUserBypassesRecordSharing
+// answer for it.
+//
+// NATIVE apextest/testdata/conformance/muted_and_expired_grants/versions-org.tsv dataMuted istest 49.0, 50.0, 62.0
+// NATIVE apextest/testdata/conformance/muted_and_expired_grants/all-data-org.tsv rest 62.0
+func (vm *VM) keepsAllDataRight(source permissionGrantSource, objectName, field string) bool {
+	if len(source.Mutes) == 0 {
+		return false
+	}
+	flags := []string{"PermissionsModifyAllData"}
+	if field == "PermissionsRead" || field == "PermissionsViewAllRecords" {
+		flags = append(flags, "PermissionsViewAllData")
+	}
+	for _, flag := range flags {
+		if vm.recordHasAnyBooleanPermission("PermissionSet", source.ID, flag) && !vm.sourceUserPermission(source, flag) {
+			name, _, ok := vm.describeObjectDefinition(objectName)
+			return ok && vm.allDataObject(name)
+		}
+	}
+	return false
 }
 
 func (vm *VM) sourceFieldPermission(source permissionGrantSource, objectName, fieldName, method string) bool {
@@ -3854,60 +3837,6 @@ func (vm *VM) sourceFieldPermission(source permissionGrantSource, objectName, fi
 	return true
 }
 
-// Direct assignments and group components can spell a stored Id differently.
-func (vm *VM) permissionSetKey(id string) string {
-	if stored, _, found := storage.LookupRecordByID(vm.Org.Objects["PermissionSet"].Records, storage.ID(id)); found {
-		return string(stored)
-	}
-	return id
-}
-
-func (vm *VM) permissionSetGroupComponentIDs(groupID string) []string {
-	members, _ := vm.permissionSetGroupGrantSets(groupID, false)
-	return members
-}
-
-// permissionSetGroupGrantSets splits a group's components into granting sets
-// and the muting sets recorded in MutingPermissionSet.
-func (vm *VM) permissionSetGroupGrantSets(groupID string, liveOnly bool) (members, mutes []string) {
-	if groupID == "" || vm.Org == nil {
-		return nil, nil
-	}
-	state, ok := vm.Org.Objects["PermissionSetGroupComponent"]
-	if !ok {
-		return nil, nil
-	}
-	muting := vm.Org.Objects["MutingPermissionSet"].Records
-	if liveOnly {
-		if _, group, found := storage.LookupRecordByID(vm.Org.Objects["PermissionSetGroup"].Records, storage.ID(groupID)); found && group.System.IsDeleted {
-			return nil, nil
-		}
-	}
-	for _, record := range state.Records {
-		// NATIVE activity_group_members/org.tsv:2-9. The assignment
-		// survives removal of a component, but its grant does not.
-		if record.System.IsDeleted {
-			continue
-		}
-		if groupValue, ok := record.GetField("PermissionSetGroupId"); !ok || !storageIDValueEquals(groupValue, groupID) {
-			continue
-		}
-		if permissionSetValue, ok := record.GetField("PermissionSetId"); ok {
-			id := storageValueIDText(permissionSetValue)
-			if id == "" {
-				continue
-			}
-			if key, mute, isMute := storage.LookupRecordByID(muting, storage.ID(id)); isMute {
-				if !mute.System.IsDeleted {
-					mutes = append(mutes, string(key))
-				}
-				continue
-			}
-			members = append(members, vm.permissionSetKey(id))
-		}
-	}
-	return members, mutes
-}
 func (vm *VM) currentProfileIsSystemAdministrator(profileID string) bool {
 	return vm.currentProfileName(profileID) == "System Administrator"
 }
@@ -4061,7 +3990,7 @@ func (vm *VM) capturedCommunityCaseAnonymousDelete(profileID, api string) bool {
 			return false
 		}
 	}
-	for _, source := range vm.assignedPermissionSources(vm.currentUserID(), false) {
+	for _, source := range vm.assignedPermissionSources(vm.currentUserID()) {
 		read := vm.sourceObjectPermission(source, "Case", "isAccessible")
 		create := vm.sourceObjectPermission(source, "Case", "isCreateable")
 		edit := vm.sourceObjectPermission(source, "Case", "isUpdateable")
@@ -4142,7 +4071,7 @@ func (vm *VM) AnonymousCommunityCaseDeleteCompileDenied(api string) bool {
 	if !vm.capturedCommunityCaseAnonymousDelete(profileID, api) {
 		return false
 	}
-	for _, source := range vm.assignedPermissionSources(vm.currentUserID(), false) {
+	for _, source := range vm.assignedPermissionSources(vm.currentUserID()) {
 		if vm.sourceObjectPermission(source, "Case", "isDeletable") {
 			return false
 		}
@@ -4240,7 +4169,7 @@ func (vm *VM) deployedPermissionSetIDs() []string {
 	return out
 }
 
-// permissionAssignmentNotYetApplied reports a permission set assignment that
+// hidesAssignment reports a permission set assignment that
 // the running user's current context does not see. Natively the grant of a set
 // that a test assigns to the running user (from the method, a runAs block,
 // @TestSetup or around Test.startTest) is absent outside System.runAs and
@@ -4249,11 +4178,7 @@ func (vm *VM) deployedPermissionSetIDs() []string {
 // 67.0). Other users' runAs blocks and assignments that existed before the test
 // keep the immediate grant. An asynchronous job of the user who ran the test
 // reads the grant as the code that drains it does (residuals.tsv A1-A9).
-func (vm *VM) permissionAssignmentNotYetApplied(assignment storage.Record, userID string) bool {
-	return assignment.TestAssigned && vm.hidesTestAssignments(userID) && vm.hidesAssignment(assignment, userID)
-}
-
-// hidesAssignment answers for one assignment where hidesTestAssignments is true.
+// It answers for one assignment where hidesTestAssignments is true.
 func (vm *VM) hidesAssignment(assignment storage.Record, userID string) bool {
 	if !assignment.TestAssigned {
 		return false
@@ -4349,7 +4274,7 @@ func (vm *VM) newRunAsFieldReads() *runAsFieldReads {
 		return nil
 	}
 	id := stringField(vm.testContext.CurrentUser, "Id")
-	return &runAsFieldReads{user: id, sources: vm.assignedPermissionSources(id, false), objects: make(map[string]*fieldPermissionIndex)}
+	return &runAsFieldReads{user: id, sources: slices.Clip(vm.userGrants(id).Sources), objects: make(map[string]*fieldPermissionIndex)}
 }
 
 // beginRunAsDescribeFrame gives a runAs block that starts after a grant changed

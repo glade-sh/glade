@@ -1,0 +1,1 @@
+trigger LgEvtRun on LgEvt__e (after insert) { System.debug('LG|event trigger size=' + Trigger.size + ' cpu=' + Limits.getCpuTime() + ' user=' + UserInfo.getUserType()); if (Trigger.new[0].Kind__c == 'fail') { Integer x = 1 / 0; } }

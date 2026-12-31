@@ -55,4 +55,7 @@ require (
 
 replace github.com/glade-sh/apex-parser => ./third_party/glade-apex-parser
 
+// The published module states a license in its README only. See third_party/localereader.
+replace github.com/mattn/go-localereader => ./third_party/localereader
+
 replace github.com/tree-sitter/go-tree-sitter => github.com/tree-sitter/go-tree-sitter v0.24.1-0.20251112173626-72007cfc03d1

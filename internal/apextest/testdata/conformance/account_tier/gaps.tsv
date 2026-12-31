@@ -1,0 +1,15 @@
+edition	id	apis	glade	reason
+Developer	TierTest.getIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	OBS get null	Glade knows IsCustomerPortal in a Developer org without portals
+Developer	TierTest.putIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	OBS put ok, get false ; insert ok ; rows 1 get false set true	the field is not createable in Enterprise and absent in Developer; Glade writes it
+Developer	TierTest.queryIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	OBS rows 1 get false set true	Glade knows IsCustomerPortal in a Developer org without portals
+Developer	TierTest.stripIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	OBS removed {} rows 1 set true	Glade knows IsCustomerPortal in a Developer org without portals
+Developer	TierTest.systemModeIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	OBS rows 1 get false set true	Glade knows IsCustomerPortal in a Developer org without portals
+Developer	TierTest.userModeIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	OBS rows 1 get false set true	Glade knows IsCustomerPortal in a Developer org without portals
+Developer	compile.fieldIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	deployed	Glade knows IsCustomerPortal in a Developer org without portals
+Developer	compile.queryIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	deployed	Glade knows IsCustomerPortal in a Developer org without portals
+Developer	compile.tokenIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	deployed	Glade knows IsCustomerPortal in a Developer org without portals
+Developer	anonymous.queryIsCustomerPortal	62.0,68.0	OBS rows 2 get false	Glade knows IsCustomerPortal in a Developer org without portals
+Enterprise	TierTest.allFields	53.0,62.0	OBS fields 61 tier true iscustomerportal true ; rows 1 get x set true	Glade's Account in an Enterprise org has fields that this org lacks
+Enterprise	TierTest.putIsCustomerPortal	50.0,52.0,53.0,62.0,67.0,68.0	OBS put ok, get false ; insert ok ; rows 1 get false set true	the field is not createable in Enterprise and absent in Developer; Glade writes it
+Enterprise	TierTest.allFields	67.0,68.0	OBS fields 61 tier true iscustomerportal true ; !System.QueryException No such column 'tier' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.	Glade's Account in an Enterprise org has fields that this org lacks
+Enterprise	TierTest.allFields	50.0,52.0	OBS fields 60 tier false iscustomerportal true ; rows 1 get x set true	Glade's Account in an Enterprise org has fields that this org lacks

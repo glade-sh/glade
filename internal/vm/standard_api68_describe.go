@@ -263,10 +263,9 @@ func (vm *VM) standardAPI68ExplicitFieldRead(object, field string) bool {
 		user = vm.testContext.CurrentUser
 	}
 	profileID := stringField(user, "ProfileId")
-	parents := vm.assignedPermissionSetIDs(stringField(user, "Id"))
-	parents = append(parents, vm.profileOwnedPermissionSetID(profileID), profileID)
-	for _, parent := range parents {
-		if allowed, observed := vm.explicitFieldPermission(parent, object, field, "isAccessible"); observed && allowed {
+	sources := append(vm.assignedPermissionSources(stringField(user, "Id")), permissionGrantSource{ID: vm.profileOwnedPermissionSetID(profileID)}, permissionGrantSource{ID: profileID})
+	for _, source := range sources {
+		if vm.sourceFieldPermission(source, object, field, "isAccessible") {
 			return true
 		}
 	}

@@ -1,0 +1,12 @@
+capture: setupchildren
+started: 2026-12-29T10:44:49Z
+finished: 2026-12-29T10:46:08Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: classes 50.0, 67.0 (class_api read back), @IsTest, setup DML inside runAs(the administrator); records in between are written outside of it. Counts are plain / ALL ROWS.
+group = Group g with the member u, itself a member of group h, with a manual share of a private record. queue_case = queue with a member, a QueueSobject Case and one Case it owns; queue_empty = the same without the Case; queue_caseMoved = the Case got another owner first. role_child = role a with the child role b; role_user = role b with a user; role_empty; role_childGone = a after b was deleted. psg_assigned, psg_free = permission set group with one component, assigned to u or not; ps_member = the permission set that is the component; ps_member_assigned = the same while the group is assigned.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+The rows at 49.0 are a later run of the same class in both orgs: started 2026-12-29T13:18:49Z
+
+The replay assigns the permission set CwAdmin to the running user, so that its plain inserts work at 67.0 too, where the class of the capture had "as system".

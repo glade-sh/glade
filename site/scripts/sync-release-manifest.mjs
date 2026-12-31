@@ -13,7 +13,10 @@ export function validateManifest(manifest) {
   assert.match(manifest.version || '', /^v\d+\.\d+\.\d+$/, 'release manifest should name a stable version')
   assert.ok(Array.isArray(manifest.assets) && manifest.assets.length > 0, 'release manifest should advertise assets')
   const platforms = manifest.assets.map((asset) => `${asset.os}/${asset.arch}`).sort()
-  assert.deepEqual(platforms, ['darwin/amd64', 'darwin/arm64', 'linux/amd64', 'linux/arm64'], 'stable manifest should contain every packaged platform exactly once')
+  const expected = ['darwin/amd64', 'darwin/arm64', 'linux/amd64', 'linux/arm64']
+  // The stable release may still be one from before the Windows archives.
+  if (platforms.some((platform) => platform.startsWith('windows/'))) expected.push('windows/amd64', 'windows/arm64')
+  assert.deepEqual(platforms, expected, 'stable manifest should contain every packaged platform exactly once')
   for (const asset of manifest.assets) {
     assert.match(asset.sha256 || '', /^[a-f0-9]{64}$/, `${asset.os}/${asset.arch} should include a SHA-256`)
     assert.equal(new URL(asset.url).pathname.includes(`/${manifest.version}/glade_${manifest.version}_`), true, `${asset.os}/${asset.arch} URL should use the stable version`)

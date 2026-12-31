@@ -23,6 +23,7 @@ export interface GladeTestCase {
     type?: string;
     message: string;
     detail?: string;
+    hint?: string;
     stack?: Array<{ symbol?: string; file?: string; line?: number; column?: number }>;
   };
 }

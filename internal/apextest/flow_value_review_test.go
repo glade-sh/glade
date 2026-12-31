@@ -76,15 +76,16 @@ func TestFlowRecordSavesNativeConformance(t *testing.T) {
 	}
 }
 
-// A formula without an answer hands an empty text to a subflow, as up to 0.5.5. A formula
-// knows the text of a label.
+// A formula without an answer hands an empty text to a subflow, as up to 0.5.5. The
+// difference to an empty date has no value, and its text is empty (flow_variable_values/
+// org.tsv textFunction v5, 62.0). A formula knows the text of a label.
 func TestSubflowInputOfAFormulaWithoutAnAnswer(t *testing.T) {
 	flow := func(expression string) string {
 		return flowValueSubflow("Do", "ChildLog", "fx") + `<formulas><name>fx</name><dataType>String</dataType><expression>` + strings.ReplaceAll(expression, "&", "&amp;") + `</expression></formulas>`
 	}
 	empty := `insert new Rb__c(Name='x', MODE, Size__c=4, Zero__c=0); System.assertEquals(null, [SELECT Text__c FROM Rg__c WHERE Name = 'log'].Text__c);`
 	checkFlowReviewCases(t, []flowValueCase{
-		{name: "DateLess", first: "Do", body: flow(`"Due in " & TEXT({!$Record.Due__c} - TODAY()) & " days"`), apex: empty},
+		{name: "DateLess", first: "Do", body: flow(`"Due in " & TEXT({!$Record.Due__c} - TODAY()) & " days"`), apex: strings.Replace(empty, "assertEquals(null", "assertEquals('Due in  days'", 1)},
 		{name: "YearOfNoDate", first: "Do", body: flow(`TEXT(YEAR({!$Record.Due__c}))`), apex: empty},
 		{name: "ByZero", first: "Do", body: flow(`TEXT({!$Record.Size__c} / {!$Record.Zero__c} * 100)`), apex: empty},
 		{name: "Answer", first: "Do", body: flow(`"Size " & TEXT({!$Record.Size__c})`), apex: `insert new Rb__c(Name='x', MODE, Size__c=4); System.assertEquals('Size 4', [SELECT Text__c FROM Rg__c WHERE Name = 'log'].Text__c);`},
@@ -121,13 +122,12 @@ func TestFlowUsesTheOutputOfAnActionThatThrew(t *testing.T) {
 				flowValueCase{name: name + "Keeps", first: "Act", body: act + caught + log, apex: `insert new Rb__c(Name='x', MODE); System.assertEquals('ax by c', notes()); String fault = [SELECT Text__c FROM Rg__c WHERE Name = 'log'].Text__c; System.assert(fault.contains('Act.out') && fault.contains('` + why + `'), fault);`})
 		}
 	}
-	// The output of an action has no certain origin, so Delete Records compares as 0.5.4
-	// and keeps the record with the empty note. Salesforce deletes it.
+	// An empty output, and a variable that the failed action was to fill, are empty values.
 	cases = append(cases, flowValueCase{name: "EmptyField", first: "Act", body: flowReviewAction("RvThrow", `<stringValue>empty</stringValue>`, "") + elements["Delete"],
-		apex: `insert new Rb__c(Name='x', MODE); System.assertEquals('ax by c', notes());`})
+		apex: `insert new Rb__c(Name='x', MODE); System.assertEquals('ax by', notes());`})
 	cases = append(cases, flowValueCase{name: "ToAVariable", first: "Act",
 		body: flowReviewAction("RvThrow", `<stringValue>throw</stringValue>`, "got") + flowValueDelete("Do", flowValueFilter("Note__c", "EqualTo", flowValueOf("got"))) + flowValueVariable("got", "String", false, ""),
-		apex: `insert new Rb__c(Name='x', MODE); System.assertEquals('ax by c', notes());`})
+		apex: `insert new Rb__c(Name='x', MODE); System.assertEquals('ax by', notes());`})
 	checkFlowReviewCases(t, cases)
 }
 

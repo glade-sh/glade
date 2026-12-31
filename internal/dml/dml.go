@@ -39,9 +39,9 @@ type Engine struct {
 	SOAPExecuteAnonymous    bool
 	// UserHasCustomPermission consults the host's current execution-user context.
 	UserHasCustomPermission func(string) bool
-	// PermissionAssignmentHidden reports a test-made assignment the host's
-	// current context does not apply yet.
-	PermissionAssignmentHidden func(storage.Record) bool
+	// PermissionSources returns the permission sets that count for a user in the
+	// host's current context. Without it the rows and the clock decide.
+	PermissionSources func(storage.ID) *storage.UserGrants
 	// RecordTypesForCurrentUser applies the Apex caller's profile mappings
 	// when checking an explicit record type on insert.
 	RecordTypesForCurrentUser func(string, []storage.RecordTypeInfo) []storage.RecordTypeInfo
@@ -69,10 +69,8 @@ type Engine struct {
 	// DeleteSideEffectCheckpoint captures host effects for rollback of a rejected delete row.
 	DeleteSideEffectCheckpoint func() func()
 	// BeginFlowAttempt opens a save that the engine may take back and run again.
-	// The first function keeps, or takes back, its charges, events, log and
-	// static variables. The second reports false if it cannot be taken back, so
-	// that it must not go on.
-	BeginFlowAttempt func() (end func(keep bool), stands func() bool)
+	// The function keeps, or takes back, its charges, events and log.
+	BeginFlowAttempt func() (end func(keep bool))
 	heldSource       storage.ID // The record whose interview holds a create.
 	// SnapshotSideEffects saves host effects that must be restored with a full org snapshot.
 	SnapshotSideEffects func() func()
@@ -104,13 +102,26 @@ type Engine struct {
 		ChargeFlowQuery() error
 		NewFlowPathEnqueuer() func(string, storage.FlowRule, storage.FlowPath, storage.ID)
 	}
-	flowQueries map[flowQueryKey]bool
+	flowQueries map[flowQueryKey]*flowQuery
+	// FlowSources is the number of records whose flows this engine runs, if the
+	// host knows it. One interview needs only the first match of a query.
+	FlowSources int
 	// flowElement is the data element that saves now. flowStatements counts the
 	// rows in the last statement of each.
 	flowElement    flowQueryKey
+	quickAction    bool            // The next save is that of a quick action.
+	laterFlowPart  bool            // The next save belongs to the statement before it, see placePart.
 	heldCreates    *flowSaveCohort // The before-delete cohort of a create that can wait.
 	flowStatements map[flowQueryKey]int
-	batchable      map[flowGraphKey]map[string]bool
+	// sharedCharges has what the costliest run of each element cost in the running
+	// delete, whose rows can run their flows in parts (shareDeleteCharges).
+	sharedCharges map[flowChargeKey]FlowCharges
+	sharedEdits   *sharedEditLog
+	deleteRun     *flowDeleteRun
+	// ownCharges counts the queries and statements of the elements themselves,
+	// which chargeFlowQuery and joinFlowStatement share.
+	ownCharges FlowCharges
+	batchable  map[flowGraphKey]map[string]bool
 	// FlowEmailBeforeInsert runs Apex before-insert triggers on a logged message.
 	FlowEmailBeforeInsert func([]storage.Record) ([]Result, error)
 	// FlowEmailAfterInsert runs Apex after-insert triggers on a logged message.
@@ -161,6 +172,10 @@ type Engine struct {
 	SavedApexTest     bool
 	// User-mode Flow lookups and updates require object access and record visibility.
 	UserModeRecordVisible func(objectName string, record storage.Record) bool
+	// BlockerReadable lets a refused delete name its records, the one to
+	// delete and each that blocks it. A host leaves it unset when it cannot
+	// tell what its caller may read, and the refusal then names no record.
+	BlockerReadable func(objectName string, record storage.Record) bool
 	// SharingRecordVisible checks record sharing independently of object CRUD.
 	SharingRecordVisible func(objectName string, record storage.Record) bool
 
@@ -169,8 +184,11 @@ type Engine struct {
 	// runs: its Create and Update Records elements save under the duplicate
 	// rules, and its unhandled Apex action failures surface as the flow's
 	// process failure (native rows in automation_residual_paths).
-	recordTriggeredFlow       int
-	activeFlowAPIVersion      string
+	recordTriggeredFlow  int
+	activeFlowAPIVersion string
+	// startedByApex is set while an interview runs that Apex started with
+	// Flow.Interview.start.
+	startedByApex             bool
 	bundle                    bundleStatement
 	pendingInterviewEvents    []storage.Record
 	capturedMixedAfterSave    bool
@@ -191,12 +209,22 @@ type Engine struct {
 	workflowTasks  *[]FlowCreateRow
 	// workflowTaskOnly reports the last workflow pass as tasks alone.
 	workflowTaskOnly bool
+	// See HoldRefusals.
+	holdsRefusals bool
+	heldRefusals  map[storage.ID][]heldRefusal
+	// See KeepFlowEntry.
+	flowEntries map[storage.ID]storage.Record
+	// workflowRuns holds the workflow rules that have run in this save.
+	workflowRuns map[workflowRuleRun]bool
 	// flowBatch collects writes of the running save's interviews.
 	flowBatch            *flowWriteBatch
 	flowCreateRule       *storage.FlowRule
 	flowCreateNames      map[string]bool
 	summaryBatch         *summaryBatch
 	automationTotals     []automationTotal
+	totalsLand           bool
+	pendingTotals        *storage.SummaryHold // Totals of this save that its parents have not seen yet.
+	partOf               *Engine              // The save whose automation writes its own rows with this one.
 	summaryOrder         []string
 	summaryScan          func(string, int) // Number of rows visited by a roll-up scan.
 	summaryUpdates       map[string]SummaryUpdate
@@ -222,18 +250,15 @@ type Engine struct {
 	uniqueFields         map[string][]string
 	uniqueIndexes        map[string]map[string]map[storage.ID]bool
 	SummaryByChild       *SummaryRelationCache
+	KeptTotals           *KeptTotals // Set for the parts of one large save.
 	subflowCache         map[string]cachedSubflow
 	// flowConditional says for the steps of a loaded flow whether an update of $Record
 	// in it has a filter. The key keeps the steps alive, so it names no other flow.
 	flowConditional map[*storage.FlowStep]bool
 	// flowFormulaDepth counts the formula fields that flowFormulaReadable is inside of.
 	flowFormulaDepth int
-	// flowRefused is the guard of the filter through which the comparison of 0.5.4 last
-	// found a record by a value that the engine does not have, with its field and value.
-	flowRefused                        storage.FilterGuard
-	flowRefusedField, flowRefusedValue string
-	// flowRefusedBy says which of the two it was: flowRouteValue or flowRouteCalculated.
-	flowRefusedBy uint8
+	// flowUnanswered is what the last filter without an answer lacked.
+	flowUnanswered flowUnanswered
 	// flowBranchBeforeSave is set while a decision of a flow before the save is read.
 	flowBranchBeforeSave bool
 
@@ -258,6 +283,15 @@ type FlowActionContext struct {
 	Scalars           map[string]storage.Value
 	LookupOutputs     map[string]storage.Record
 	LookupCollections map[string][]storage.Record
+	// Formula evaluates a formula of the flow for this interview. It may be nil.
+	Formula func(expression string) (storage.Value, bool)
+	// Read is the reader of flow_value.go for this interview: a reference that the
+	// loader has marked, or the source of an input. It may be nil.
+	Read func(marked, source string) (storage.Value, bool)
+	// unread names what Glade cannot read in an input (flow_action_unread.go), and saves
+	// is set for a flow that a record or an event started, which goes on without it.
+	unread func(input storage.WorkflowFieldUpdate) (what string, fails bool)
+	saves  bool
 	// Output receives this interview's element of the action's returned list.
 	// Missing elements become null. It may be nil.
 	Output func(storage.Value)
@@ -338,13 +372,20 @@ func (c *SummaryRelationCache) store(childObjectName string, relations []summary
 
 type Options struct {
 	// A criteria write opens a new Apex save inside the running flow.
-	parentFlowDepth     int
+	parentFlowDepth int
+	parentDeleteRun *flowDeleteRun
+	// AtomicDelete ends a delete with flows at the first attempt that refuses a
+	// row. The host takes the statement back.
+	AtomicDelete        bool
 	flowSources         map[storage.ID]bool
 	flowBatchOffset     *int
 	nestedFlowBatch     bool
 	independentFlowRows bool
 	flowRecordAccess    bool
 	flowStatementPaid   bool
+	flowPartsAhead      bool // All parts are charged before the first one is saved.
+	flowPartPaid        bool
+	flowRepeatedRows    int // Rows that the element names more than once.
 	// Starting at source API 60 an immediate scalar insert does not
 	// consume a DML statement or row. Work performed by triggers still does.
 	UnmeteredImmediateInsert bool
@@ -458,6 +499,9 @@ type Options struct {
 	ApexValidateCustomLookupInsert bool
 	// Transport record writes validate the format of declared lookup IDs.
 	ValidateLookupInsertIDs bool
+	// ValidateRequestReferences: a route with captured parents. An update and an
+	// upsert look for the parent, too, and an insert for a master.
+	ValidateRequestReferences bool
 	// Resolved access mode of an Apex update; USER_MODE rejects a record type
 	// the running user's profile does not see (record_type_visibility rows).
 	ApexRecordTypeUpdateMode string
@@ -493,10 +537,9 @@ type Options struct {
 	AllowApexIDLookupUpsert bool
 	// Test-context emptyRecycleBin releases membership while retaining deleted rows.
 	RetainEmptiedRecycleBinRecords bool
-	// ScaledNumberOverflow selects the Apex insert rejection of an integer
-	// part too large for a Percent or Number field with a scale: 0 off, 1 the
-	// wording through API 64, 2 the API 65+ wording.
-	ScaledNumberOverflow int
+	// ShortNumberRefusal is the wording of Apex through API 64 for a number that is too
+	// large for its field (validateNumberField).
+	ShortNumberRefusal bool
 }
 
 type SummaryUpdate struct {
@@ -660,12 +703,19 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 	if e == nil {
 		return output, fmt.Errorf("autolaunched flow %s requires an engine", rule.Name)
 	}
+	// Every version of the flow, and one without the element, as at 50.0.
+	// NATIVE flow_action_inputs/early-versions.tsv 3.auto.Id_emptyVar_none, _v49.
+	if input.InterviewStart {
+		defer func(before bool) { e.startedByApex = before }(e.startedByApex)
+		e.startedByApex = true
+	}
 	frame := newFlowFrame()
 	frame.autolaunched = true
 	frame.apexInterview = true
 	frame.apex = input.apex
-	frame.apiVersion = rule.APIVersion
+	frame.flow, frame.apiVersion, frame.unfilled = rule.Name, rule.APIVersion, rule.Unfilled
 	frame.flowStartContext = e.flowStart(input, rule.RunInMode, rule.APIVersion)
+	frame.interview = true
 	frame.stepTargets = rule.StepTargets
 	frame.textTemplates = cloneFlowTextTemplates(rule.TextTemplates)
 	for name, value := range input.Scalars {
@@ -710,6 +760,12 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 				frame.scalars[key] = storage.NullValue()
 			} else if value.Kind == storage.ValueNull {
 				frame.scalars[key] = storage.ListValue()
+			}
+			if kind := strings.TrimSpace(variable.DataType); len(frame.scalars[key].List) != 0 && (strings.EqualFold(kind, "Date") || strings.EqualFold(kind, "DateTime")) {
+				if frame.apexDates == nil {
+					frame.apexDates = make(map[string]bool)
+				}
+				frame.apexDates[key] = true
 			}
 			continue
 		}
@@ -1046,9 +1102,10 @@ func (e *Engine) delete(records []storage.Record, runs *SaveRuns, check WriteAcc
 	defer e.endSummaryBatch(e.beginSummaryBatch(records))
 	e.syncOrgClock()
 	results := make([]Result, len(records))
+	defer e.shareDeleteCharges(records)()
 	// A batched before-delete flow must not run for a row the caller may not
 	// delete, so such a batch goes row by row.
-	if e.flowsBeforeDeleteBatch(records) && (check == nil || !slices.ContainsFunc(records, func(row storage.Record) bool {
+	if (runs == nil || runs.flowsDone == nil) && e.flowsBeforeDeleteBatch(records) && (check == nil || !slices.ContainsFunc(records, func(row storage.Record) bool {
 		return check.denial("delete", row) != nil
 	})) {
 		if runs == nil {
@@ -1132,11 +1189,7 @@ func (e *Engine) upsert(records []storage.Record, externalIDField string, runs *
 				results[i] = resultFromError(record.ID, err)
 				continue
 			}
-			if err := e.validateUpsertIDReference(record); err != nil {
-				results[i] = resultFromError(record.ID, err)
-				continue
-			}
-			if err := e.updateOne(record); err != nil {
+			if err := e.updateUpsert(upsertTarget{Record: record}); err != nil {
 				results[i] = resultFromError(record.ID, err)
 				continue
 			}
@@ -1176,7 +1229,7 @@ func (e *Engine) undelete(records []storage.Record, check WriteAccess) []Result 
 			results[i] = resultFromError(record.ID, err)
 			continue
 		}
-		if materializedDMLObject(objectName) == accountPartnerObject || objectName == "PermissionSetAssignment" {
+		if materializedDMLObject(objectName) == accountPartnerObject || storage.KeepsNoDeletedRow(objectName) {
 			results[i] = failedResult(record.ID, "Entity type is not undeletable", "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil)
 			continue
 		}
@@ -1242,11 +1295,12 @@ func (e *Engine) EmptyRecycleBin(records []storage.Record) []Result {
 			continue
 		}
 		storedID, stored, ok := storage.LookupRecordByID(object.Records, record.ID)
-		if !ok {
+		gone := (!ok || stored.System.IsDeleted) && storage.KeepsNoDeletedRow(objectName)
+		if !ok && !gone {
 			results[i] = resultFromError(record.ID, fmt.Errorf("dml: record %s does not exist", record.ID))
 			continue
 		}
-		if stored.System.RecycleBinEmptied {
+		if gone || stored.System.RecycleBinEmptied {
 			results[i] = failedResult(record.ID, "invalid record id; no recycle bin entry found", "INVALID_ID_FIELD", nil)
 			continue
 		}
@@ -1762,18 +1816,18 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	e.applyAppointmentAccountDefault(&record)
 	clipExternalID := e.Options.AllowFieldTruncation && e.AnonymousApex && !e.Options.ApexMultirowInput &&
 		(apexversion.Range{Since: 50, Until: 69}).Allows(e.SourceAPIVersion)
-	if err := e.applyStringLengthRules(object.Definition, &record, input.ordinaryInsert && (clipExternalID || e.Options.UTF16ExternalIDInsert), false); err != nil {
-		return "", err
-	}
-	if err := e.validateOptimizerInsert(record); err != nil {
-		return "", err
-	}
-	// Captured Apex API gates run before generic required-field validation.
-	e.inferWorkPlanParent(&record)
-	if err := e.validateVersionedFieldServiceInsert(record); err != nil {
-		return "", err
-	}
-	if err := validateFieldsForOperation(object.Definition, e.Org.Namespace, record, nil, input.originalFields); err != nil {
+	if err := e.checkStoredValues(storedValues{
+		writer: statementWriter, definition: object.Definition, record: &record, originalFields: input.originalFields,
+		utf16ExternalID: input.ordinaryInsert && (clipExternalID || e.Options.UTF16ExternalIDInsert),
+		gates: func() error {
+			if err := e.validateOptimizerInsert(record); err != nil {
+				return err
+			}
+			// Captured Apex API gates run before generic required-field validation.
+			e.inferWorkPlanParent(&record)
+			return e.validateVersionedFieldServiceInsert(record)
+		},
+	}); err != nil {
 		return "", err
 	}
 	if objectName == "AssessmentTask" {
@@ -1782,9 +1836,6 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		}
 	}
 	if err := e.validatePaymentProcessingMode(object.Definition, record); err != nil {
-		return "", err
-	}
-	if err := e.validateScaledNumberOverflow(object.Definition, e.Org.Namespace, record); err != nil {
 		return "", err
 	}
 	e.applyQuoteLineItemInsertProduct(&record)
@@ -1893,7 +1944,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 			return "", &emailMessageGroupError{error: dmlErrorf("INVALID_CROSS_REFERENCE_KEY", nil, "invalid cross reference id"), missingCase: true}
 		}
 	}
-	if err := e.validateInsertReferences(object.Definition, record, input.ordinaryInsert); err != nil {
+	if err := e.validateInsertReferences(object.Definition, record, input.ordinaryInsert || input.upsert && e.Options.ValidateRequestReferences); err != nil {
 		return "", err
 	}
 	// A reference of the wrong type is reported before the enqueue check.
@@ -1965,6 +2016,8 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 			return "", err
 		}
 	}
+	record = storage.WithStoredStatusFlags(e.Org, record)
+	e.applyCaseClosedDate(&record, nil)
 	// A person account's contact is saved by the platform: native runs no
 	// Contact validation rule and no Contact.AccountId lookup filter for it
 	// (record_save_residuals person rows at API 62.0 and 67.0).

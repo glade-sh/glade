@@ -375,7 +375,31 @@ func (o *Options) NestedFlowBatch() bool { return o.nestedFlowBatch }
 func (o Options) FlowRecordAccess() bool { return o.flowRecordAccess }
 
 // FlowStatementPaid reports rows that join the statement of their element.
-func (o Options) FlowStatementPaid() bool { return o.flowStatementPaid }
+func (o Options) FlowStatementPaid() bool { return o.flowStatementPaid || o.flowPartPaid }
+
+// FlowPartsAhead reports creates before a delete, whose parts of 200 are all
+// charged before the triggers of the first part run.
+// NATIVE delete_flow_order_big/org.tsv FoBigTest.log_* istest 50.0 62.0 67.0 68.0.
+func (o Options) FlowPartsAhead() bool { return o.flowPartsAhead }
+
+// WithFlowPartPaid are the options of a part that is charged already.
+func (o Options) WithFlowPartPaid() Options {
+	o.flowPartPaid = true
+	return o
+}
+
+// FlowPartPaid reports a part whose statement and rows are charged already.
+func (o Options) FlowPartPaid() bool { return o.flowPartPaid }
+
+// FlowRepeatedRows counts the rows that a flow's delete by filter names again for
+// another interview. They count toward the limit, though each record goes once.
+func (o Options) FlowRepeatedRows() int { return o.flowRepeatedRows }
+
+// WithoutFlowRepeatedRows are the options of the parts after the first one.
+func (o Options) WithoutFlowRepeatedRows() Options {
+	o.flowRepeatedRows = 0
+	return o
+}
 
 // A record variable can carry an Id without going through Get Records.
 // The host checks write rights. A standalone engine can check visibility.
@@ -419,8 +443,16 @@ func (o Options) SetFlowBatchOffset(offset int) {
 
 func (e *Engine) runFlowDML(op string, records []storage.Record, options Options) ([]Result, int, error) {
 	options.parentFlowDepth = e.flowDepth + e.Options.parentFlowDepth
-	options.flowStatementPaid = e.joinFlowStatement(len(records))
+	if options.parentDeleteRun = e.deleteRun; e.deleteRun == nil {
+		options.parentDeleteRun = e.Options.parentDeleteRun
+	}
+	defer e.shareElementCharge(e.flowElement, e.shareElementSave(op, records))()
+	part := e.laterFlowPart
+	e.laterFlowPart = false
+	options.flowStatementPaid = part || e.joinFlowStatement(len(records))
+	options.flowPartPaid = options.flowPartPaid || e.quickAction
 	if len(records) > FlowSaveBatchSize {
+		options.flowPartsAhead = op == "insert" && e.flowElement.path != "" && !e.EarlierRefusalsOnly
 		options.flowBatchOffset = new(int)
 	}
 	var results []Result

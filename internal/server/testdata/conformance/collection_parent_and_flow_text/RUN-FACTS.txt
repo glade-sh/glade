@@ -1,0 +1,6 @@
+capture: collection-parent-and-flow-text
+apis: 50.0 62.0 67.0 68.0 in the path of the request; flows at 62.0; two passes (state first, repeat). Routes: rest (collections, single records) and bulk2 (Bulk API 2.0, CSV, LF). Metadata: run1/project, made by ../tools/collparent.py; permission set CpAccess for the administrator.
+<SENT> = the parent id of row two as sent; <SENT as 15> = its first 15 characters. deleted: a deleted parent; never18, never15: an id with the right prefix that belongs to no record; zeros15: prefix + 00000000fErN.
+stored [...]: the rows found after the call, by the end of their name.
+orgs: the two Enterprise scratch orgs of ../implicit-sharing (run3 = org A, run4 = org B). 2026-12-28.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.

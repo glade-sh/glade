@@ -54,3 +54,9 @@ func (e *Engine) beginCreatedAutomation(id storage.ID) func() {
 	}
 	return func() { e.activeCreatedAutomationID = previous }
 }
+
+// createsFlowRecord reports that a flow of a save runs for a record that the save creates.
+// ISNEW() is true there. Before the save the record mostly has no Id.
+func (e *Engine) createsFlowRecord(id storage.ID) bool {
+	return id == "" || id == e.activeCreatedAutomationID
+}

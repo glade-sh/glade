@@ -1,0 +1,25 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+key01	50.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: none not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key01	62.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: none not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key01	67.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: none not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key01	68.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: none not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key02	50.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a&b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key02	62.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a&b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key02	67.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a&b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key02	68.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a&b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key03	50.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a?b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key03	62.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a?b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key03	67.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a?b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key03	68.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a?b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key04	50.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a#b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key04	62.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a#b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key04	67.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a#b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key04	68.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a#b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key05	50.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a/b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key05	62.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a/b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key05	67.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a/b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key05	68.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a/b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key06	50.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a%b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key06	62.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a%b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key06	67.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a%b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a
+key06	68.0	rest	n/a	false	HTTP 400\n[{"message":"Foreign key external ID: a%b not found for field Key__c in entity MsgP__c","errorCode":"INVALID_FIELD","fields":[]}]	n/a	n/a	n/a

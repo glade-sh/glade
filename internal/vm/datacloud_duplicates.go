@@ -595,7 +595,7 @@ func (vm *VM) duplicateMatchingFieldAccessible(object, field string) bool {
 			denied = true
 		}
 	}
-	for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), false) {
+	for _, source := range vm.assignedPermissionSources(stringField(user, "Id")) {
 		if vm.sourceFieldPermission(source, object, field, "isAccessible") {
 			return true
 		}

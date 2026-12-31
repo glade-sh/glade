@@ -417,6 +417,7 @@ func (vm *VM) standardControllerFieldProjection(record Value, fields Value) (Val
 	if objectName == "SiteDetail" {
 		context.SourceRecordIDs = []storage.ID{id}
 	}
+	context.ParentVisible = vm.querySharing("USER_MODE").parents(vm, vm.Org, executionQuery, &contentDocumentLinkLookup{}, func(string) {})
 	rows, err := soql.ExecuteWithCacheAndContext(*vm.Org, executionQuery, nil, context)
 	if err != nil {
 		var unsupported *soql.UnsupportedFeatureError
@@ -430,6 +431,9 @@ func (vm *VM) standardControllerFieldProjection(record Value, fields Value) (Val
 		return Null, newExceptionError("QueryException", "List has no rows for assignment to SObject")
 	}
 	projection := vm.vmValueFromRecord(rows.Records[0])
+	if context.ParentVisible != nil {
+		vm.markHiddenParents(projection, rows.Records[0])
+	}
 	for _, field := range fields.Coll.GetList() {
 		name := strings.TrimSpace(field.Text)
 		if name == "" {

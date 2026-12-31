@@ -1,0 +1,10 @@
+capture: partialusermode
+started: 2026-12-29T09:59:21Z
+finished: 2026-12-29T10:02:04Z
+org: the open one-day Developer scratch org of another capture of the same agent, deleted when that capture ended
+apis: classes 50.0, 62.0, 67.0 (class_api read back), @IsTest, runAs(a standard user with the permission set CnP). N = CnN__c, R = CnR__c, F = CnF__c, records of the administrator, F belongs to the user (a delete needs that). id = <update|delete|upsert|insert>_<shape>, allOrNone false, AccessLevel.USER_MODE; _plain = without an AccessLevel; _all = allOrNone true. one = one record as SObject, two = List<CnN__c> of two, F_N = List<SObject> of F and N, ids = List<Id>. Campaign: standard object, Standard User profile (its rights are the first entry).
+Outcome: [position] ok or status | message | fields, id = getId() is set or null; or the exception. stored = after it, read by the administrator: name x = written.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+The replay assigns the permission set CnAdm to the running user, so that its plain insert works at 67.0 too, where the class of the capture had "insert as system".

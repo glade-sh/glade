@@ -45,7 +45,7 @@ func heapGrowth(outcome string) (first int, growth string) {
 func TestHeapGrowthNativeConformance(t *testing.T) {
 	for _, name := range []string{
 		"heap_batch_launch", "heap_batch_scopes", "heap_child_query", "heap_crypto_long", "heap_cursor_locator", "heap_describe_results",
-		"heap_dynamic_loops", "heap_dynamic_owner", "heap_job_integer", "heap_map_copies", "heap_object_lifetime", "heap_permission_license",
+		"heap_dynamic_loops", "heap_dynamic_owner", "heap_job_integer", "heap_license_rows", "heap_map_copies", "heap_object_lifetime", "heap_permission_license",
 		"heap_query_loops", "heap_regex_steps", "heap_saved_ids", "heap_scheduled_batch",
 	} {
 		t.Run(name, func(t *testing.T) { compareHeapGrowth(t, name) })
@@ -199,4 +199,63 @@ func TestHeapGrowthTrailingWords(t *testing.T) {
 			t.Errorf("%s yielded %q, want %q", tc.message, got, tc.want)
 		}
 	}
+}
+
+// A held field map costs twelve bytes, four for each name and the length of the
+// names. Glade does not list the same fields as those orgs, so its own map is
+// held against the same price.
+//
+// NATIVE heap5 testdata/conformance/heap_field_map/org.tsv:2-43 isTest 50.0-68.0
+func TestHeapFieldMapNativeConformance(t *testing.T) {
+	const dir = "testdata/conformance/heap_field_map"
+	number := func(text string) int {
+		n, err := strconv.Atoi(text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	// Two maps cost eight less than twice one: the reading between them is missing.
+	price := func(method string, names, characters int) int {
+		if one := 12 + 4*names + characters; method != "twice" {
+			return one
+		} else {
+			return 2*one - 8
+		}
+	}
+	apis := map[string]map[string]bool{}
+	for i, r := range readNativeTSV(t, filepath.Join(dir, "org.tsv")) {
+		if got, want := number(r["after"])-number(r["before"]), price(r["method"], number(r["names"]), number(r["characters"])); got != want {
+			t.Errorf("org.tsv:%d %s: %d, the price gives %d", i+2, r["method"], got, want)
+		}
+		if apis[r["api"]] == nil {
+			apis[r["api"]] = map[string]bool{}
+		}
+		apis[r["api"]][r["method"]] = true
+	}
+	source := readFixtureFile(t, filepath.Join(dir, "Hp5Fields.cls"))
+	inBothTiers(t, func(t *testing.T) {
+		runConformanceAPIVersions(t, slices.Sorted(maps.Keys(apis)), func(t *testing.T, api string) {
+			seen := 0
+			for _, suite := range Run(flowRefsIndex(t, api, map[string]string{"Hp5Fields": source}, nil), Options{NoDiskCache: true, Parallelism: 1}).Suites {
+				for _, c := range suite.Cases {
+					if !apis[api][c.MethodName] || c.Problem == nil {
+						continue
+					}
+					_, message, _ := strings.Cut(c.Problem.Message, "H|")
+					parts := strings.Split(message, "|")
+					if len(parts) != 4 {
+						t.Fatalf("%s: %q", c.MethodName, c.Problem.Message)
+					}
+					seen++
+					if got, want := number(parts[1])-number(parts[0]), price(c.MethodName, number(parts[2]), number(parts[3])); got != want {
+						t.Errorf("NATIVE heap_field_map %s: %d for %s names with %s characters, want %d", c.MethodName, got, parts[2], parts[3], want)
+					}
+				}
+			}
+			if seen != len(apis[api]) {
+				t.Errorf("%d of %d methods answered", seen, len(apis[api]))
+			}
+		})
+	})
 }

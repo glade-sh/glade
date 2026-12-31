@@ -19,7 +19,7 @@ func TestFormulaPermissionSnapshotCallers(t *testing.T) {
 			formula := "$Permission." + tc.name
 			checks := map[string]func() (bool, bool){
 				"assignment": func() (bool, bool) {
-					return engine.assignmentEntryMatches(storage.AssignmentRuleEntry{Formula: formula}, record, def)
+					return engine.assignmentEntryMatches(assignmentRule, storage.AssignmentRuleEntry{Formula: formula}, record, def)
 				},
 				"workflow": func() (bool, bool) {
 					return evaluateWorkflowRuleWithUser(storage.WorkflowRule{Formula: formula}, record, def, &org, engine.UserID, engine.PermissionUserFields)

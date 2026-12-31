@@ -23,8 +23,9 @@ func TestSharingHandleOwnerRows(t *testing.T) {
  }`)
 }
 
-// Open as a reader, fetch as the administrator. Child predicates must
-// still use the reader, even after leaving the declaring frame.
+// Open as a reader, read on as the administrator, who may do so when the reader
+// has started the iterator (hidden_parent_access/fetch.tsv). Child predicates
+// must still use the reader, even after leaving the declaring frame.
 func TestSharingLocatorChildPredicate(t *testing.T) {
 	runSharingProgram(t, nil, `@IsTest private with sharing class SharingCheck {
  @TestSetup static void setup() {
@@ -38,13 +39,13 @@ func TestSharingLocatorChildPredicate(t *testing.T) {
  return Database.getQueryLocator('SELECT Id,(SELECT Id FROM Contacts WHERE Id '+op+' (SELECT ContactId FROM Case)) FROM Account WITH SYSTEM_MODE');
  }
  @IsTest static void checkRows() {
- Database.QueryLocator yes; Database.QueryLocator no;
- System.runAs(JsKit.u()) { yes = open('IN'); no = open('NOT IN'); }
- Database.QueryLocatorIterator it = yes.iterator();
+ Database.QueryLocatorIterator yes; Database.QueryLocatorIterator no;
+ System.runAs(JsKit.u()) { yes = open('IN').iterator(); no = open('NOT IN').iterator(); }
+ Database.QueryLocatorIterator it = yes;
  Account first = (Account)it.next();
  System.assertEquals(0, first.Contacts.size());
  System.assert(!it.hasNext());
- it = no.iterator();
+ it = no;
  Account second = (Account)it.next();
  System.assertEquals(1, second.Contacts.size());
  System.assert(!it.hasNext());
@@ -53,7 +54,8 @@ func TestSharingLocatorChildPredicate(t *testing.T) {
  }`)
 }
 
-// Rollback removes the reader and one row. Both handles must refresh the survivor.
+// Rollback removes the reader and one row. The started iterator must refresh the
+// survivor. Another user cannot fetch the cursor (hidden_parent_access/fetch.tsv).
 func TestSharingHandleAfterReaderRollback(t *testing.T) {
 	runSharingProgram(t, nil, `@IsTest private class SharingCheck {
  @IsTest static void checkRows() {
@@ -61,20 +63,19 @@ func TestSharingHandleAfterReaderRollback(t *testing.T) {
  insert as system a;
  Savepoint s = Database.setSavepoint();
  Database.Cursor cursor;
- Database.QueryLocator locator;
+ Database.QueryLocatorIterator it;
  System.runAs(new User(LastName='Temporary',ProfileId=UserInfo.getProfileId())) {
    update as system new Account(Id=a.Id,Name='changed');
    insert as system new Account(Name='gone');
    String q = 'SELECT Id,Name FROM Account WITH SYSTEM_MODE ORDER BY Name';
    cursor = Database.getCursor(q);
-   locator = Database.getQueryLocator(q);
+   it = Database.getQueryLocator(q).iterator();
    System.assertEquals(2,cursor.getNumRecords());
  }
  Database.rollback(s);
- List<SObject> page = cursor.fetch(0,2);
- System.assertEquals(1,page.size());
- System.assertEquals('original',((Account)page[0]).Name);
- Database.QueryLocatorIterator it = locator.iterator();
+ String said;
+ try { cursor.fetch(0,2); } catch (System.FatalCursorException e) { said = e.getMessage(); }
+ System.assertEquals('Only the user who executed the original query can access additional results.',said);
  System.assert(it.hasNext());
  System.assertEquals('original',((Account)it.next()).Name);
  System.assert(!it.hasNext());

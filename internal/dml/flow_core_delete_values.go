@@ -7,16 +7,24 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-type flowCoreDeleteCriteriaError struct{}
+// row marks a filter whose failure belongs to its interview's record (NATIVE
+// flow_id_in_text/no_match.tsv istest 62.0).
+type flowCoreDeleteCriteriaError struct{ row bool }
 
 func (*flowCoreDeleteCriteriaError) Error() string {
 	return "No records in Salesforce match your delete criteria."
 }
 
+// FlowDeleteFoundNothing reports a Delete Records element that no record matched.
+func FlowDeleteFoundNothing(err error) bool {
+	_, nothing := errors.AsType[*flowCoreDeleteCriteriaError](err)
+	return nothing
+}
+
 // The observed no-match boundary is a conjunctive three-String Equals filter.
 // Collection deletes and other criteria keep the existing behavior.
 func flowCoreDeleteCriteriaShape(del storage.FlowRecordDelete, definition storage.ObjectDefinition, namespace string) bool {
-	if del.InputReference != "" || len(del.Criteria) != 3 {
+	if del.InputReference != "" || del.CriteriaLogic != "" || len(del.Criteria) != 3 {
 		return false
 	}
 	for _, item := range del.Criteria {
@@ -67,6 +75,11 @@ func flowCoreRecordTriggerError(rule storage.FlowRule, err error) error {
 	}
 	var elementFault *flowElementFault
 	if errors.As(err, &elementFault) {
+		// NATIVE collection-parent-and-flow-text/org.tsv flow.single.fault and
+		// flow.insert.fault rest and bulk2 50.0 62.0 67.0 68.0.
+		if cause, ok := elementFault.validationText(rule); ok && elementFault.refusedVerb == "update" && !elementFault.triggerAddError {
+			return &flowCoreRecordCreateFailure{cause: cause, saved: true}
+		}
 		if failure, ok := flowUnhandledTriggerError(rule, elementFault); ok {
 			return failure
 		}
@@ -86,6 +99,9 @@ func flowCoreRecordTriggerError(rule storage.FlowRule, err error) error {
 	}
 	if !errors.As(err, &noMatch) {
 		return err
+	}
+	if noMatch.row {
+		return &flowCoreRecordCreateFailure{saved: true, cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "%s", processFailureMessage(rule, noMatch.Error()))}
 	}
 	return &flowCoreRecordDeleteFailure{cause: dmlErrorf("CANNOT_EXECUTE_FLOW_TRIGGER", nil, "We can't save this record because the “%s” process failed. Give your Salesforce admin these details. %s", rule.Name, noMatch.Error())}
 }

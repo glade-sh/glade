@@ -21,7 +21,7 @@ func TestFlowIntegerErrorBoundaryDefersInterviewActionDMLExceptionSelection(t *t
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = machine.flowActionDeclaredInput("IntegerInput", "amount", number)
+			_, err = machine.flowActionInput("Integer", number, actionInput{name: "amount", inRequest: true})
 			var boundary *dml.FlowActionInputError
 			if !errors.As(err, &boundary) {
 				t.Fatalf("expected Flow input failure: %v", err)

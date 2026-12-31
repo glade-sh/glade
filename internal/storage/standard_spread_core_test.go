@@ -119,6 +119,8 @@ var spreadCoreDeferred = map[string]bool{
 	"ApptBundleAggrPolicy":        true,
 	"ApptBundleConfig":            true,
 	"ApptBundlePolicy":            true,
+	"CaseTeamMember":              true, // Sharing asks only whether the org has rows.
+	"CaseTeamRole":                true, // Sharing asks for the role of such a row by its Id.
 	"PartnerRole":                 true,
 	"RecordsetFilterCriteriaRule": true,
 	"RecordsetFltrCritMonitor":    true,

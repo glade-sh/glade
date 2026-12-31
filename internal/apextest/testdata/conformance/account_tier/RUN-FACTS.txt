@@ -1,0 +1,19 @@
+# org A (run1)
+capture: tier
+started: 2026-12-28T22:07:24Z
+finished: 2026-12-28T22:12:23Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 52.0 53.0 62.0 67.0 68.0; edition Developer, no features; the user is the default administrator; one Account inserted in each test. TierTest = saved test class, compile.* = one use per class, deployed alone and run when it compiles, anonymous.* = anonymous Apex. TierTest and anonymous asked twice, the second time some minutes later (state).
+Sources: sources/classes (one text, saved at each version), sources/compile (deployed one by one as TierUse), anonymous. org A = Developer Edition, org B = Enterprise Edition: they differ by edition, see org.tsv and org-b.tsv.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete
+
+# org B (run2)
+capture: tier
+started: 2026-12-28T22:07:25Z
+finished: 2026-12-28T22:13:44Z
+org: one one-day Developer scratch org of a campaign Dev Hub, deleted after the run
+apis: 50.0 52.0 53.0 62.0 67.0 68.0; edition Enterprise, no features; the user is the default administrator; one Account inserted in each test. TierTest = saved test class, compile.* = one use per class, deployed alone and run when it compiles, anonymous.* = anonymous Apex. TierTest and anonymous asked twice, the second time some minutes later (state).
+Sources: sources/classes (one text, saved at each version), sources/compile (deployed one by one as TierUse), anonymous. org A = Developer Edition, org B = Enterprise Edition: they differ by edition, see org.tsv and org-b.tsv.
+Ids, user names and org addresses are replaced by ID, USER, URL or REDACTED.
+result: complete

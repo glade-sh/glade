@@ -52,7 +52,7 @@ func keptAssignment(user, set, group string) map[string]storage.Value {
 
 func keptSets(machine *VM, user string) string {
 	var sets []string
-	for _, source := range machine.assignedPermissionSources(user, false) {
+	for _, source := range machine.assignedPermissionSources(user) {
 		text := strings.TrimSuffix(strings.TrimPrefix(source.ID, "0PS00000000000"), "AAA")
 		if len(source.Mutes) != 0 {
 			text += "-muted"
@@ -65,8 +65,8 @@ func keptSets(machine *VM, user string) string {
 
 func TestPermissionSetsOfAUserAreReadOnce(t *testing.T) {
 	machine := keptSourcesMachine()
-	first := machine.assignedPermissionSources(keptUser, false)
-	again := machine.assignedPermissionSources(keptUser, false)
+	first := machine.assignedPermissionSources(keptUser)
+	again := machine.assignedPermissionSources(keptUser)
 	if len(first) != 1 || len(again) != 1 || &first[0] != &again[0] {
 		t.Fatalf("the rows were read again: %v, %v", first, again)
 	}
@@ -102,10 +102,7 @@ func TestAssignedPermissionFollowsClock(t *testing.T) {
 			t.Errorf("day %d: permission %t, want %t", day, got, want)
 		}
 	}
-	check(5, true) // A project without permission files keeps its old lookup.
-	sets := machine.Org.Objects["PermissionSet"]
-	sets.Definition.Metadata = map[string]string{storage.ProjectPermissionFiles: "true"}
-	machine.Org.Objects["PermissionSet"] = sets
+	check(5, false)
 	check(1, true)
 	check(3, true)
 	check(5, false)

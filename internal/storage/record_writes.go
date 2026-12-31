@@ -275,5 +275,5 @@ func (o ObjectState) sqliteRecordsEqual(other ObjectState) bool {
 
 // mergeSQLiteRecords applies each changed row through the versioned record API.
 func (o *ObjectState) mergeSQLiteRecords(scope string, before, after ObjectState) error {
-	return mergeSQLiteMap(scope, o.Records, before.Records, after.Records, sqliteRecordEqual, o.PutRecord, o.DeleteRecord)
+	return mergeSQLiteMap(scope, o.Records, before.Records, after.Records, before.Definition.sameStoredRecord, o.PutRecord, o.DeleteRecord)
 }

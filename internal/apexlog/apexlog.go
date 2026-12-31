@@ -32,6 +32,15 @@ type Options struct {
 	AnonymousSource string
 	// LimitCaps supplies the effective transaction caps for a SOAP profile.
 	LimitCaps *vm.LimitCaps
+	// NoLimits leaves out the limit block, as the log of a Queueable or a
+	// Finalizer does (soap_job_logs).
+	NoLimits bool
+	// RepeatFatal writes FATAL_ERROR twice, as the log of a failed batch,
+	// future or event trigger does.
+	RepeatFatal bool
+	// MaxBytes bounds the log while it is written; zero is no bound. A longer
+	// one loses the end of its body, says so, and keeps its limits and error.
+	MaxBytes int
 	// User identity rendered on the USER_INFO line. Neutral local-runner
 	// defaults are used when empty.
 	UserID    string
@@ -75,6 +84,18 @@ func encodeLogMessage(message string, debugOnly bool) string {
 		return strings.ReplaceAll(message, "|", escapedLogPipe)
 	}
 	return escapeLogPipes(message)
+}
+
+// JobOptions are the options that follow from the kind of a job, for its log.
+//
+// NATIVE job_log_kinds internal/server/testdata/job_log_kinds/org.tsv batch,future,event,queueable,scheduled 62.0,68.0
+func JobOptions(job vm.JobLog) Options {
+	return Options{
+		CodeUnit:    job.Name,
+		NoLimits:    job.Kind == "Queueable" || job.Kind == "Finalizer",
+		RepeatFatal: job.Kind == "BatchApex" || job.Kind == "Future" || job.Kind == "ApexTrigger",
+		Username:    job.Username,
+	}
 }
 
 // Format renders the result of an anonymous Apex execution as a
@@ -126,12 +147,27 @@ func Format(result *vm.Result, runErr error, opts Options) string {
 	writeLine(&b, c, "EXECUTION_STARTED")
 	writeLine(&b, c, "CODE_UNIT_STARTED|[EXTERNAL]|"+opts.CodeUnit)
 
-	emitBody(&b, c, result, debugOnly)
+	// An eighth stays free for the error and the limits.
+	bodyBytes := 0
+	if opts.MaxBytes > 0 {
+		bodyBytes = opts.MaxBytes - opts.MaxBytes/8
+	}
+	if emitBody(&b, c, result, debugOnly, bodyBytes) {
+		writeLine(&b, c, fmt.Sprintf("GLADE_LOG_TRUNCATED|*** Glade, not Salesforce: the rest of this log is left out. A kept log holds at most %d bytes.", opts.MaxBytes))
+	}
 
+	// The error text has a bound of its own: a log writes it twice.
+	textBytes := 0
+	if opts.MaxBytes > 0 {
+		textBytes = opts.MaxBytes / 32
+	}
 	if fault != nil {
-		writeApexFailure(&b, c, fault, debugOnly)
+		writeApexFailure(&b, c, fault, debugOnly, textBytes, opts.RepeatFatal)
 	} else if runErr != nil {
-		writeLine(&b, c, "FATAL_ERROR|"+sanitize(runErr.Error()))
+		writeLine(&b, c, "FATAL_ERROR|"+boundedText(runErr.Error(), textBytes, sanitize))
+		if opts.RepeatFatal {
+			writeLine(&b, c, "FATAL_ERROR|"+boundedText(runErr.Error(), textBytes, sanitize))
+		}
 	}
 
 	usage, caps := result.Limits, result.LimitCaps
@@ -150,10 +186,19 @@ func Format(result *vm.Result, runErr error, opts Options) string {
 			caps.HeapSize = 6_000_000
 		}
 	}
-	writeLimitBlock(&b, c, usage, caps)
+	if !opts.NoLimits {
+		writeLimitBlock(&b, c, usage, caps)
+	}
 	writeLine(&b, c, "CODE_UNIT_FINISHED|"+opts.CodeUnit)
 	writeLine(&b, c, "EXECUTION_FINISHED")
-	return b.String()
+	if out := b.String(); opts.MaxBytes <= 0 || len(out) <= opts.MaxBytes {
+		return out
+	}
+	// Only an error text larger than the free eighth gets here: it loses its
+	// middle, and the limits after it stay.
+	out := b.String()
+	tail := min(opts.MaxBytes/2, 2<<10)
+	return strings.ToValidUTF8(out[:opts.MaxBytes-tail]+out[len(out)-tail:], "")
 }
 
 func locatedApexFault(runErr error) *vm.RuntimeError {
@@ -165,26 +210,67 @@ func locatedApexFault(runErr error) *vm.RuntimeError {
 	return fault
 }
 
-func writeApexFailure(b *strings.Builder, c *clock, fault *vm.RuntimeError, debugOnly bool) {
+// boundedText encodes an error text, cut to maxBytes and marked when it is
+// longer. It is cut before encoding, which copies it, and again after, which
+// lengthens it.
+func boundedText(text string, maxBytes int, encode func(string) string) string {
+	cut := maxBytes > 0 && len(text) > maxBytes
+	if cut {
+		text = strings.ToValidUTF8(text[:maxBytes], "")
+	}
+	text = encode(text)
+	if maxBytes > 0 && len(text) > maxBytes {
+		text, cut = strings.ToValidUTF8(text[:maxBytes], ""), true
+	}
+	if cut {
+		text += " *** Glade, not Salesforce: the rest of this error text is left out."
+	}
+	return text
+}
+
+func writeApexFailure(b *strings.Builder, c *clock, fault *vm.RuntimeError, debugOnly bool, textBytes int, repeat bool) {
 	// Native writes a multiline exception message across raw log lines; the
 	// parser reads the continuation lines back before the first stack frame.
-	message := encodeLogMessage(normalizeLogNewlines(fault.Type+": "+fault.ExceptionMessage()), debugOnly)
+	message := boundedText(fault.Type+": "+fault.ExceptionMessage(), textBytes, func(text string) string {
+		return encodeLogMessage(normalizeLogNewlines(text), debugOnly)
+	})
 	writeLine(b, c, fmt.Sprintf("EXCEPTION_THROWN|[%d]|%s", fault.Stack[0].Line, message))
-	writeLine(b, c, "FATAL_ERROR|"+message)
-	b.WriteByte('\n')
-	b.WriteString(fault.ApexStackTraceString())
-	b.WriteByte('\n')
+	times := 1
+	if repeat {
+		times = 2
+	}
+	for range times {
+		writeLine(b, c, "FATAL_ERROR|"+message)
+		b.WriteByte('\n')
+		b.WriteString(fault.ApexStackTraceString())
+		b.WriteByte('\n')
+	}
 }
 
 // emitBody walks the trace stream and interleaves debug events at their
 // recorded trace positions, rendering each into the recognizable SF events.
-func emitBody(b *strings.Builder, c *clock, result *vm.Result, debugOnly bool) {
+// A maxBytes above zero stops the body once the log holds that much, and
+// reports that it left something out.
+func emitBody(b *strings.Builder, c *clock, result *vm.Result, debugOnly bool, maxBytes int) (truncated bool) {
+	full := func() bool {
+		truncated = truncated || maxBytes > 0 && b.Len() >= maxBytes
+		return truncated
+	}
 	debugByPos := groupDebugByPos(result.DebugEvents)
 
 	emitDebugAt := func(pos int) {
 		for _, d := range debugByPos[pos] {
 			if debugOnly && (d.Level == "FINE" || d.Level == "FINER" || d.Level == "FINEST") {
 				continue
+			}
+			if full() {
+				return
+			}
+			// Cut before escaping, which copies the message, and again after,
+			// which lengthens it.
+			room := maxBytes - b.Len()
+			if maxBytes > 0 && len(d.Message) > room {
+				d.Message, truncated = strings.ToValidUTF8(d.Message[:room], ""), true
 			}
 			line := d.Line
 			if debugOnly && d.CallLine > 0 {
@@ -194,6 +280,9 @@ func emitBody(b *strings.Builder, c *clock, result *vm.Result, debugOnly bool) {
 				line = nearestLine(result.Trace, pos)
 			}
 			message := encodeLogMessage(sanitize(d.Message), debugOnly)
+			if maxBytes > 0 && len(message) > room {
+				message, truncated = strings.ToValidUTF8(message[:room], ""), true
+			}
 			writeLine(b, c, fmt.Sprintf("USER_DEBUG|[%d]|%s|%s", line, levelOrDefault(d.Level), message))
 		}
 	}
@@ -201,6 +290,9 @@ func emitBody(b *strings.Builder, c *clock, result *vm.Result, debugOnly bool) {
 	for i := range result.Trace {
 		emitDebugAt(i)
 		event := result.Trace[i]
+		if full() {
+			return
+		}
 		if !debugOnly {
 			emitTraceEvent(b, c, event)
 			continue
@@ -222,6 +314,7 @@ func emitBody(b *strings.Builder, c *clock, result *vm.Result, debugOnly bool) {
 		}
 	}
 	emitDebugAt(len(result.Trace))
+	return truncated
 }
 
 func emitTraceEvent(b *strings.Builder, c *clock, e trace.Event) {
@@ -258,6 +351,9 @@ func emitTraceEvent(b *strings.Builder, c *clock, e trace.Event) {
 	case strings.HasPrefix(name, "apex.callout."):
 		writeLine(b, c, "CALLOUT_REQUEST|[0]|"+argString(e.Args, "endpoint"))
 		writeLine(b, c, "CALLOUT_RESPONSE|[0]|"+argString(e.Args, "status"))
+	case name == "apex.trace.truncated" && argInt(e.Args, "dropped") > 0:
+		// Glade's own line: no captured Salesforce log was too long.
+		writeLine(b, c, fmt.Sprintf("GLADE_TRACE_TRUNCATED|*** Glade, not Salesforce: %d trace events after the first %d were not recorded. SOQL, DML, trigger and callout lines among them are missing. glade exec --trace-limit <events> raises the limit.", argInt(e.Args, "dropped"), argInt(e.Args, "limit")))
 	}
 }
 

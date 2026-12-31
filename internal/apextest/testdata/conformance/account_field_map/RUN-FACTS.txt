@@ -1,0 +1,5 @@
+capture: heap5, two fresh one-day Developer scratch orgs (A, B) of a campaign Dev Hub, deleted after the run; the test run twice in each. No record type and no portal was in either org.
+started: 2026-12-28T19:25:35Z, finished 2026-12-28T19:26:58Z
+apis: 50.0 52.0 53.0 62.0 66.0 67.0 68.0, one copy of the class for each version, ApiVersion as listed
+routes: istest
+names: the sorted keys of Account.SObjectType.getDescribe().fields.getMap(), as the test method names of Hp5Fields.cls reports them

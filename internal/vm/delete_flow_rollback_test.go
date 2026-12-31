@@ -80,7 +80,8 @@ System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name = 'Rollback marke
 }
 
 // One row's interview writes a record that refuses the write. The rejected row
-// keeps no email. The other row is deleted with its flow's write and its own email.
+// keeps no email. The other row, whose flow writes another value, is deleted with
+// its flow's write and its own email.
 func TestExecPartialDeleteKeepsOnlyTheSurvivingRowsFlowEffects(t *testing.T) {
 	const api = "67.0"
 	org := testDataOrg()
@@ -97,7 +98,7 @@ func TestExecPartialDeleteKeepsOnlyTheSurvivingRowsFlowEffects(t *testing.T) {
 			{Kind: "recordUpdate", RecordUpdate: storage.FlowRecordUpdate{
 				Name: "Mark", ObjectName: "Contact",
 				Criteria:         []storage.WorkflowCriteriaItem{{Field: "AccountId", Operation: "equals", SourceField: "$Record.Id"}},
-				InputAssignments: []storage.WorkflowFieldUpdate{{Field: "Title", LiteralValue: "marked"}},
+				InputAssignments: []storage.WorkflowFieldUpdate{{Field: "Title", SourceField: "$Record.Name"}},
 			}},
 		},
 	}}
@@ -114,7 +115,7 @@ func TestExecPartialDeleteKeepsOnlyTheSurvivingRowsFlowEffects(t *testing.T) {
 		contact.Definition.Fields[name] = field
 	}
 	contact.Definition.ValidationRules = []storage.ValidationRule{{
-		Name: "KeepLocked", Active: true, ErrorConditionFormula: `Title = "marked" && LastName = "Locked"`, ErrorMessage: "locked contact",
+		Name: "KeepLocked", Active: true, ErrorConditionFormula: `Title = "Blocked" && LastName = "Locked"`, ErrorMessage: "locked contact",
 	}}
 	org.Objects["Contact"] = contact
 	machine := New(nil)
@@ -149,11 +150,11 @@ insert new List<Account>{blocked, allowed};
 insert new List<Contact>{new Contact(LastName = 'Locked', AccountId = blocked.Id), new Contact(LastName = 'Kept', AccountId = allowed.Id)};
 List<Database.DeleteResult> rows = Database.delete(new List<Account>{blocked, allowed}, false);
 System.assertEquals(false, rows[0].isSuccess());
-System.assertEquals(true, rows[1].isSuccess(), 'survivor');
+System.assertEquals(true, rows[1].isSuccess(), 'survivor: ' + rows[1].getErrors());
 System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Id = :blocked.Id]);
 System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Id = :allowed.Id]);
 System.assertEquals(null, [SELECT Title FROM Contact WHERE LastName = 'Locked'].Title);
-System.assertEquals('marked', [SELECT Title FROM Contact WHERE LastName = 'Kept'].Title);
+System.assertEquals('Allowed', [SELECT Title FROM Contact WHERE LastName = 'Kept'].Title);
 `, options)
 	if err != nil {
 		t.Fatal(err)

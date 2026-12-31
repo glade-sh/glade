@@ -68,6 +68,7 @@ func (vm *VM) heapEnforcementThreshold() int {
 type Limits struct {
 	Queries          int `json:"queries"`
 	AggregateQueries int `json:"aggregateQueries"`
+	flowAggregates   int // Those of flows, which a refused save takes back.
 	QueryRows        int `json:"queryRows"`
 	DMLStatements    int `json:"dmlStatements"`
 	DMLRows          int `json:"dmlRows"`

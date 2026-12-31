@@ -1,0 +1,6 @@
+id	route	file	api
+MsTest.rows_MsOpen	istest	MsTest	-
+MsTest.rows_MsShut	istest	MsTest	-
+MsTest.user_MsOpen	istest	MsTest	-
+MsTest.user_MsShut	istest	MsTest	-
+MsTest.user_nobody	istest	MsTest	-

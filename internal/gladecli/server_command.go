@@ -125,6 +125,7 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 	})
 	configure := func(srv *server.Server) error {
 		srv.PublicDemo = publicDemo
+		srv.JobsWait = noJobs
 		if limitMode != "" {
 			srv.LimitMode = limitMode
 		}
@@ -149,8 +150,9 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 		Close() error
 	}
 	if dbPath != "" {
+		warn := newDBWarner(progressW)
 		handler, err = server.NewRestartingServer(func() (*server.Server, error) {
-			return startDBServer(w, dbPath, root, configure)
+			return startDBServerWith(w, dbPath, root, warn, configure)
 		})
 		if err != nil {
 			renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
@@ -235,6 +237,9 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 			fmt.Fprintln(w, "WARNING  Server is network-reachable. Requests require the configured capability or a server-issued token.")
 		}
 	}
+	if p, err := project.Load(root); err == nil {
+		writeFlowsNotRunNotice(progressW, p, nil, dbPath != "")
+	}
 	if db, ok := handler.(*server.RestartingServer); ok {
 		defer startLocalJobs(w, db, noJobs)()
 	}
@@ -259,7 +264,11 @@ func startLocalJobs(w io.Writer, h *server.RestartingServer, disabled bool) func
 
 // startDBServer opens the database of a project and creates its server.
 func startDBServer(w io.Writer, dbPath, root string, configure func(*server.Server) error) (*server.Server, error) {
-	store, org, err := openDBStore(w, dbPath, root)
+	return startDBServerWith(w, dbPath, root, nil, configure)
+}
+
+func startDBServerWith(w io.Writer, dbPath, root string, warn *dbWarner, configure func(*server.Server) error) (*server.Server, error) {
+	store, org, err := openDBStoreWith(w, dbPath, root, dbOpenOptions{warn: warn})
 	if err != nil {
 		return nil, err
 	}

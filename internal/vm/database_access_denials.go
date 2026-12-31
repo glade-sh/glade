@@ -13,6 +13,14 @@ import (
 // databaseAccessLevelDenial preserves Database's all-or-none USER_MODE
 // exceptions without changing the statement and trigger security checks.
 func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Value, explicitAllOrNoneIDList bool) error {
+	err := vm.databaseAccessLevelDenialUnnoted(op, value, accessLevel, explicitAllOrNoneIDList)
+	if err != nil {
+		vm.noteDatabaseAccess(op, value, accessLevel, explicitAllOrNoneIDList, err)
+	}
+	return err
+}
+
+func (vm *VM) databaseAccessLevelDenialUnnoted(op string, value Value, accessLevel Value, explicitAllOrNoneIDList bool) error {
 	if !isUserModeAccessLevel(accessLevel) || (op != "upsert" && op != "undelete") {
 		return nil
 	}

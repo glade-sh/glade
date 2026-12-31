@@ -33,11 +33,6 @@ func TestSecondFlowReadsWhatTheFirstCreated(t *testing.T) {
 			if moment == "RecordBeforeDelete" && kind == "delete" {
 				continue // Glade refuses this element, as v0.5.4 did.
 			}
-			// After a save each of these creates still takes a statement.
-			full, passed := "    @IsTest static void full() { run(200); }\n", 3
-			if moment == "RecordAfterSave" {
-				full, passed = "", 2
-			}
 			t.Run(moment+"/"+kind, func(t *testing.T) {
 				files := saveRepairFiles()
 				summaryField(files, "Rb__c", "Note__c", `<length>40</length><type>Text</type>`)
@@ -59,8 +54,9 @@ func TestSecondFlowReadsWhatTheFirstCreated(t *testing.T) {
     }
     @IsTest static void one() { run(1); }
     @IsTest static void two() { run(2); }
-`+full+`}`)
-				checkSummaryCases(t, files, passed)
+    @IsTest static void full() { run(200); }
+}`)
+				checkSummaryCases(t, files, 3)
 			})
 		}
 	}
@@ -87,6 +83,7 @@ func TestSecondFlowLinksTheCreatedBlocker(t *testing.T) {
 // A refused row sends the others through their flows again. The rows and
 // statements of the first attempt went with it. A trigger on the log refuses the
 // interview of one record, so the first attempt has saved the logs of another flow.
+// NATIVE flow_refused_delete/org.tsv: 2 statements and 5 rows for 3 records with one refused.
 func TestRefusedDeleteChargesItsFlowsOnce(t *testing.T) {
 	files := saveRepairFiles()
 	log := func(kind string) string {
@@ -108,7 +105,7 @@ func TestRefusedDeleteChargesItsFlowsOnce(t *testing.T) {
         for (Database.DeleteResult r : Database.delete(rows, false)) text += r.isSuccess() ? 'ok ' : 'no ';
         return text + (Limits.getDmlStatements() - statements) + '/' + (Limits.getDmlRows() - lines) + ' logs ' + [SELECT COUNT() FROM Rb__c];
     }
-    @IsTest static void byFlow() { System.assertEquals('ok no ok 2/6 logs 2', remove(rows())); }
+    @IsTest static void byFlow() { System.assertEquals('ok no ok 2/5 logs 2', remove(rows())); }
     @IsTest static void byLookup() {
         List<Rp__c> rows = rows(); rows[1].Name = 'd'; update rows;
         insert new Rb__c(Name='block', Parent__c=rows[1].Id);

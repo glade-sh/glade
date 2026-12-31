@@ -22,12 +22,14 @@ for (const name of ["locale", "currency"]) {
   if (value === undefined) throw new Error("Missing product i18n default: " + name);
   modules.set("/lightning/shims/i18n/" + name + ".js", "export default " + value + ";\n");
 }
+modules.set("/lightning/shims/i18n/timeZone.js", 'export default "UTC";\n');
 
 export const l19RuntimeImports = {
   "lightning/uiRecordApi": "/lightning/shims/lightning/uiRecordApi.js",
   "lightning/uiObjectInfoApi": "/lightning/shims/lightning/uiObjectInfoApi.js",
   "@salesforce/i18n/locale": "/lightning/shims/i18n/locale.js",
   "@salesforce/i18n/currency": "/lightning/shims/i18n/currency.js",
+  "@salesforce/i18n/timeZone": "/lightning/shims/i18n/timeZone.js",
 };
 
 export function serveL19RuntimeModule(urlPath, res) {

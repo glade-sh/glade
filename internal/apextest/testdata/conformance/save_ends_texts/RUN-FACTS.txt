@@ -1,0 +1,3 @@
+captured: 2026-12-29, one-day Developer scratch org of a campaign Dev Hub, deleted after the run; every row twice with the same answer.
+api: 62.0. org.tsv: a flow after the save writes 1,010 to 20,000 characters into a long text area of 1,000; flows at 62.0 and 67.0, with a label of 10 and of 150 characters. The probe writes <x*n> for n equal characters. Record Ids are replaced.
+gaps.tsv: Salesforce shortens a value of 3,000 characters by itself before the text is cut (62.0). At 67.0 the text names the record; Glade gives a refused insert and the next one the same Id, so the two texts of the probe are equal there. The first text matches in all rows of 67.0.

@@ -32,6 +32,10 @@ func withFlowRowSource(err error, source storage.ID) error {
 // row (upd_true). A trigger exception on a Flow-created record fails the
 // whole save instead (rows 18-21) and is not mapped here.
 func FlowRowFailure(err error) (*ProcessFailure, bool) {
+	var refusals *flowRowRefusals
+	if errors.As(err, &refusals) {
+		return refusals.rows, true
+	}
 	var process *ProcessFailure
 	if errors.As(err, &process) {
 		return process, true

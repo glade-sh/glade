@@ -164,7 +164,7 @@ def main(binary_arg, source_root_arg, output_arg, local=False):
         else:
             files = copy_notices(source or module_cache_path(module, version), output / relative)
             kind = "replacement" if replacement_detail else "module-cache"
-        component = {"module": module, "version": version, "kind": kind, "license": license_id, "noticeFiles": [str(relative / name) for name in files]}
+        component = {"module": module, "version": version, "kind": kind, "license": license_id, "noticeFiles": [(relative / name).as_posix() for name in files]}
         if replacement_detail:
             component["replacement"] = replacement_detail
         components.append(component)
@@ -183,7 +183,7 @@ def main(binary_arg, source_root_arg, output_arg, local=False):
             "version": "root-" + metadata["cldrRoot"] + "+tailorings-" + str(metadata["cldrTailorings"][0]),
             "kind": "generated-data",
             "dataManifestSHA256": sha256_file(collation_manifest),
-            "noticeFiles": [str(relative / name) for name in files],
+            "noticeFiles": [(relative / name).as_posix() for name in files],
         })
 
     pdf_assets = source_root / "internal/vm/pdfassets"
@@ -195,7 +195,7 @@ def main(binary_arg, source_root_arg, output_arg, local=False):
             "version": "295d98a7a0c17c68f1341eaeea354e7960ea70d3",
             "kind": "embedded-font",
             "license": "OFL-1.1",
-            "noticeFiles": [str(relative / name) for name in files],
+            "noticeFiles": [(relative / name).as_posix() for name in files],
         })
 
     # internal/stablemath is a modified copy of Go standard library source
@@ -209,7 +209,7 @@ def main(binary_arg, source_root_arg, output_arg, local=False):
             "module": "go.dev/src/math",
             "version": "modified-copy",
             "kind": "vendored-source",
-            "noticeFiles": [str(relative / name) for name in files],
+            "noticeFiles": [(relative / name).as_posix() for name in files],
         })
 
     manifest = {

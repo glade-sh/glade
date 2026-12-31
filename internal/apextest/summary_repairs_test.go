@@ -14,11 +14,10 @@ func TestParentSelfUpdateMatchesNative(t *testing.T) {
 	replayCapturedMethods(t, "testdata/conformance/parent_self_update", selfUpdateGaps)
 }
 
-// selfUpdateGaps still differ:
-//   - flow methods: a before-save flow gives a parent a value that does not fit
-//     (flow_date: a date that does not exist).
+// selfUpdateGaps still differ: a before-save flow gives a parent a date that does not
+// exist.
 var selfUpdateGaps = []string{
-	"flow_long", "flow_pick", "flow_small", "flow_ref", "flow_date",
+	"flow_date",
 }
 
 // summaryRepairFiles has a parent and a child object for each of SUM, MIN and MAX.

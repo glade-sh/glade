@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"><label>ValueForms</label><fieldPermissions><editable>true</editable><field>ValueForm__c.At__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Box__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Clock__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Cur__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Day__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Num__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Pct__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Seen__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Txt__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.UNum__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueForm__c.Whole__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.At__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Box__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Clock__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Cur__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Day__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Num__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Pct__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Seen__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Txt__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.UNum__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>ValueTrig__c.Whole__c</field><readable>true</readable></fieldPermissions><objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>ValueForm__c</object><viewAllRecords>true</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>ValueTrig__c</object><viewAllRecords>true</viewAllRecords></objectPermissions></PermissionSet>

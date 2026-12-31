@@ -14,21 +14,26 @@ func LeaseManagedRoot(root string) (func(), error) {
 }
 
 func leaseManagedRoot(root string, open func(string, int, os.FileMode) (*os.File, error)) (func(), error) {
-	if isHomebrewKeg(root) {
+	if isPackageOwned(root) {
 		return func() {}, nil
 	}
 	return leaseManagedRootContext(context.Background(), root, open, lockInstallFile)
 }
 
-// Homebrew owns its keg, so Glade's install lock does not apply there.
-func isHomebrewKeg(root string) bool {
-	keg := HomebrewRoot()
-	return keg != "" && (filepath.Clean(root) == keg || sameDirectory(root, keg))
+// Homebrew owns its keg, and whoever unpacked a release archive owns that
+// folder, so Glade's install lock does not apply there.
+func isPackageOwned(root string) bool {
+	for _, owned := range []string{HomebrewRoot(), PackagedRoot()} {
+		if owned != "" && (filepath.Clean(root) == owned || sameDirectory(root, owned)) {
+			return true
+		}
+	}
+	return false
 }
 
 // LeaseManagedRootContext leases an explicit root with a cancellable wait.
 func LeaseManagedRootContext(ctx context.Context, root string) (func(), error) {
-	if isHomebrewKeg(root) {
+	if isPackageOwned(root) {
 		return func() {}, nil
 	}
 	return leaseManagedRootContext(ctx, root, os.OpenFile, installFileLocker(ctx))
@@ -136,6 +141,11 @@ func leaseActiveRootContext(ctx context.Context, ensure bool, open func(string, 
 		return root, release, nil
 	}
 
+	if root, ok, err := activePackagedRoot(); err != nil {
+		return "", nil, err
+	} else if ok {
+		return root, func() {}, nil
+	}
 	if root, ok := explicitToolchainRoot(); ok && !selectedRootIsShare(root) && hasGoMod(root) {
 		return root, func() {}, nil
 	}

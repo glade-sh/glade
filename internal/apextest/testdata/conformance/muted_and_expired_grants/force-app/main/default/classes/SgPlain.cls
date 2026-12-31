@@ -1,0 +1,1 @@
+public class SgPlain { public static String plain(List<Id> i) { try { return String.valueOf([SELECT Id FROM SePriv__c WHERE Id IN :i].size()); } catch (Exception e) { return '!' + e.getMessage().left(80); } } }

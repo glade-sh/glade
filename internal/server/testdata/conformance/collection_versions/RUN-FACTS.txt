@@ -1,0 +1,4 @@
+captured: 2026-12-29, one-day Developer scratch orgs of campaign Dev Hubs, deleted after the run.
+org.tsv: REST calls on WmRow__c (apextest/testdata/conformance/workflow_many), at the version in the column api.
+<a> to <d>: records; <gone>: a deleted record; <never>: an Id of this object that no record had; <wrong>: an Id whose last three characters do not fit; <account>: a record of another object.
+Ids, session and addresses are replaced.

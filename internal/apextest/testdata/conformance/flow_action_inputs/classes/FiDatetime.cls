@@ -1,0 +1,1 @@
+public class FiDatetime { @InvocableMethod(label='FiDatetime') public static void call(List<Datetime> vals) { List<Object> l; if (vals != null) { l = new List<Object>(); for (Datetime v : vals) l.add(v); } FiLog.take(l); } }

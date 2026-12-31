@@ -1,0 +1,4 @@
+@IsTest private class SrConTest {
+    // The first record of each pair does not fit the filter; the second one, with the same key, has the text that is asked for.
+    @IsTest static void go() { List<String> o = new List<String>(); Integer i = 0; for (String t : new List<String>{ 'closed', 'Closed', 'CLOSED', 'Is closed', 'open', 'Open,Closed', 'other', null }) { i++; insert new Contact(LastName = 'a' + i, Email = 'k' + i + '@example.invalid', Title = 'first'); Database.SaveResult r = Database.insert(new Contact(LastName = 'b' + i, Email = 'k' + i + '@example.invalid', Title = t), false); o.add((t == null ? 'null' : t) + ': ' + (r.isSuccess() ? 'saved' : r.getErrors()[0].getStatusCode() == StatusCode.DUPLICATES_DETECTED ? 'BLOCKED' : r.getErrors()[0].getMessage())); } System.assert(false, 'OBS ' + String.join(o, ' ; ')); }
+}

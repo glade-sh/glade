@@ -1,0 +1,61 @@
+id	api	route	compiled	success	outcome	state
+3.rt.String_emptyVar_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_recEmpty_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_blankFormula_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_blankLit_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.Integer_fraction_none	62.0	istest	true	Fail	OBS REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_fraction_none” process failed. Give your Salesforce admin these details. Rounding necessary\n | calls 0	once
+3.rt.Integer_big_none	62.0	istest	true	Fail	OBS REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_big_none” process failed. Give your Salesforce admin these details. Overflow\n | calls 0	once
+3.rt.Decimal_rec_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Decimal,Double] 1.5}	once
+3.rt.Decimal_whole_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Decimal,Double] 1.0}	once
+3.rt.Id_emptyVar_none	62.0	istest	true	Fail	OBS REFUSED APEX_FAILED We can't save this record because the “Fi_Id_emptyVar_none” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.Id_recEmpty_none	62.0	istest	true	Fail	OBS REFUSED APEX_FAILED We can't save this record because the “Fi_Id_recEmpty_none” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.wString_emptyVar_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {fString [String] ""}	once
+3.rt.wId_emptyVar_none	62.0	istest	true	Fail	OBS REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_emptyVar_none” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.wId_recEmpty_none	62.0	istest	true	Fail	OBS REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_recEmpty_none” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.String_number_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] "1.5"}	once
+3.rt.String_date_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] "January 1, 2026"}	once
+3.rt.Datetime_date_none	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Datetime] "2026-01-01T00:00:00.000Z"}	once
+3.auto.String_emptyVar_none	62.0	istest	true	Fail	OBS done | calls 1: size 1 {[String] ""}	once
+3.auto.Id_emptyVar_none	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.auto.wId_emptyVar_none	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.auto.Integer_fraction_none	62.0	istest	true	Fail	OBS FAILED System.FlowException Rounding necessary\n | calls 0	once
+3.rt.String_emptyVar_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_recEmpty_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_blankFormula_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_blankLit_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.Integer_fraction_v49	62.0	istest	true	Fail	OBS REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_fraction_v49” process failed. Give your Salesforce admin these details. Rounding necessary\n | calls 0	once
+3.rt.Integer_big_v49	62.0	istest	true	Fail	OBS REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_big_v49” process failed. Give your Salesforce admin these details. Overflow\n | calls 0	once
+3.rt.Decimal_rec_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Decimal,Double] 1.5}	once
+3.rt.Decimal_whole_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Decimal,Double] 1.0}	once
+3.rt.Id_emptyVar_v49	62.0	istest	true	Fail	OBS REFUSED APEX_FAILED We can't save this record because the “Fi_Id_emptyVar_v49” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.Id_recEmpty_v49	62.0	istest	true	Fail	OBS REFUSED APEX_FAILED We can't save this record because the “Fi_Id_recEmpty_v49” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.wString_emptyVar_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {fString [String] ""}	once
+3.rt.wId_emptyVar_v49	62.0	istest	true	Fail	OBS REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_emptyVar_v49” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.wId_recEmpty_v49	62.0	istest	true	Fail	OBS REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_recEmpty_v49” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.String_number_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] "1.5"}	once
+3.rt.String_date_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] "January 1, 2026"}	once
+3.rt.Datetime_date_v49	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Datetime] "2026-01-01T00:00:00.000Z"}	once
+3.auto.String_emptyVar_v49	62.0	istest	true	Fail	OBS done | calls 1: size 1 {[String] ""}	once
+3.auto.Id_emptyVar_v49	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.auto.wId_emptyVar_v49	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.auto.Integer_fraction_v49	62.0	istest	true	Fail	OBS FAILED System.FlowException Rounding necessary\n | calls 0	once
+3.rt.String_emptyVar_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_recEmpty_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_blankFormula_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.String_blankLit_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] ""}	once
+3.rt.Integer_fraction_v50	62.0	istest	true	Fail	OBS REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_fraction_v50” process failed. Give your Salesforce admin these details. Rounding necessary\n | calls 0	once
+3.rt.Integer_big_v50	62.0	istest	true	Fail	OBS REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “Fi_Integer_big_v50” process failed. Give your Salesforce admin these details. Overflow\n | calls 0	once
+3.rt.Decimal_rec_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Decimal,Double] 1.5}	once
+3.rt.Decimal_whole_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Decimal,Double] 1.0}	once
+3.rt.Id_emptyVar_v50	62.0	istest	true	Fail	OBS REFUSED APEX_FAILED We can't save this record because the “Fi_Id_emptyVar_v50” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.Id_recEmpty_v50	62.0	istest	true	Fail	OBS REFUSED APEX_FAILED We can't save this record because the “Fi_Id_recEmpty_v50” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.wString_emptyVar_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {fString [String] ""}	once
+3.rt.wId_emptyVar_v50	62.0	istest	true	Fail	OBS REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_emptyVar_v50” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.wId_recEmpty_v50	62.0	istest	true	Fail	OBS REFUSED INVALID_INPUT We can't save this record because the “Fi_wId_recEmpty_v50” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.rt.String_number_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] "1.5"}	once
+3.rt.String_date_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[String] "January 1, 2026"}	once
+3.rt.Datetime_date_v50	62.0	istest	true	Fail	OBS saved | calls 1: size 1 {[Datetime] "2026-01-01T00:00:00.000Z"}	once
+3.auto.String_emptyVar_v50	62.0	istest	true	Fail	OBS done | calls 1: size 1 {[String] ""}	once
+3.auto.Id_emptyVar_v50	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.auto.wId_emptyVar_v50	62.0	istest	true	Fail	OBS FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: \n | calls 0	once
+3.auto.Integer_fraction_v50	62.0	istest	true	Fail	OBS FAILED System.FlowException Rounding necessary\n | calls 0	once

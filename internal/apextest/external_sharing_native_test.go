@@ -30,7 +30,7 @@ import (
 //     the Case and hides it otherwise (external_user_case_lead_sharing). Glade
 //     does not know the order and answers as 0.5.0: hidden for Plus users, read
 //     and, by the internal model, edit for Partner users;
-//   - relationship queries (kin) without permission on the fields, and a relationship of two steps through a hidden record;
+//   - relationship queries (kin) without permission on the fields;
 //   - Case Contacts that Salesforce fills in from a portal owner or creator (S, mate and gave).
 //
 // NATIVE external-sharing external_sharing/org.tsv istest 50.0,62.0,67.0,68.0
@@ -151,9 +151,7 @@ func externalSharingViews(message string) map[string]string {
 			if name == "ws" || name == "wo" {
 				view = name
 			}
-			if name != "HA" {
-				out[view+" "+name] = value
-			}
+			out[view+" "+name] = value
 		}
 		return out
 	}

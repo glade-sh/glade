@@ -3,6 +3,7 @@ package dml
 import (
 	"errors"
 	"sort"
+	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -115,10 +116,15 @@ func flowCoreRecordCreateTriggerError(rule storage.FlowRule, typed *flowCreateRe
 // triggering record in the process failure of that flow.
 //
 // NATIVE internal/apextest/testdata/conformance/recordset_filter_criteria/org.tsv L2Bf.flow
-func flowUniqueUpdateFailure(rule storage.FlowRule, err error) error {
+// and, for a custom field in a test, workflow_many/org.tsv item_take_claim and
+// item_claim_take istest 50.0 62.0 67.0 68.0.
+func (e *Engine) flowUniqueUpdateFailure(rule storage.FlowRule, err error) error {
 	row := resultFromError("", err)
 	if row.StatusCode != "DUPLICATE_VALUE" {
 		return err
+	}
+	if field, _, _ := strings.Cut(strings.TrimPrefix(row.Error, "duplicate value found: "), " "); hasSuffixFold(field, "__c") && e.flowFaultInTest() {
+		row.Error = "duplicate value found: <unknown> duplicates value on record with id: <unknown>"
 	}
 	message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+processUpdateDetail(row))
 	return &flowCoreRecordCreateFailure{cause: dmlErrorf(row.StatusCode, nil, "%s", message), saved: true}

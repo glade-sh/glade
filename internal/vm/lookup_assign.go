@@ -87,6 +87,7 @@ func (vm *VM) lookupName(name string, call bool) (Value, error) {
 					vm.testExecutionEntry.heapSampleAccess = true
 				}
 			}
+			vm.noteEnumConstant(value)
 			return value, nil
 		}
 	}
@@ -322,6 +323,7 @@ func (vm *VM) lookupName(name string, call bool) (Value, error) {
 		if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 			if generatedPlatformTypeName(className) {
 				if value, ok := builtinStaticField(className, memberName); ok {
+					vm.noteEnumConstant(value)
 					return value, nil
 				}
 			}
@@ -387,6 +389,7 @@ func (vm *VM) lookupName(name string, call bool) (Value, error) {
 				if isDatabaseAccessLevelValue(value) {
 					vm.loadHeapLibrary("accesslevel")
 				}
+				vm.noteEnumConstant(value)
 				return value, nil
 			}
 		}
@@ -421,6 +424,7 @@ func (vm *VM) lookupName(name string, call bool) (Value, error) {
 		}
 		if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 			if value, ok := builtinStaticField(className, memberName); ok {
+				vm.noteEnumConstant(value)
 				return value, nil
 			}
 			if value, ok := vm.generatedPlatformStaticFieldValue(className, memberName); ok {
@@ -1916,6 +1920,9 @@ func (vm *VM) lookupSObjectFieldToken(parts []string) (Value, bool) {
 		namespace = vm.Org.Namespace
 	}
 	canonical, ok := vm.resolveFieldName(definition, fieldName)
+	if !ok && storage.StandardAccountTier(objectName, fieldName) {
+		return vm.accountTierToken(objectName), true
+	}
 	if !ok {
 		standardDefinition := definition.Clone()
 		storage.EnsureStandardObjectFieldsForFeatures(&standardDefinition, []string{"PersonAccounts"})
@@ -2329,6 +2336,7 @@ func (vm *VM) callDottedReceiverMember(callee string, args []Value, result *Resu
 	}
 	if typeName, fieldName, ok := splitDottedTypeMember(receiverName); ok {
 		if receiver, ok := builtinStaticField(typeName, fieldName); ok {
+			vm.noteEnumConstant(receiver)
 			return vm.callValueMember(receiverName, receiver, method, args, result)
 		}
 	}
@@ -2373,6 +2381,7 @@ func (vm *VM) callBuiltinStaticFieldMember(callee string, args []Value, result *
 	if !ok {
 		return Null, false, nil
 	}
+	vm.noteEnumConstant(receiver)
 	return vm.callValueMember(receiverName, receiver, method, args, result)
 }
 
@@ -2701,7 +2710,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				}
 				value = coerceRawRecordTypeDefaultTokenRuntimeValue(field.Name, value)
 				if definition, fieldDef, exists := vm.sObjectFieldDefinition(current.Type, field.Name); exists {
-					value = coerceReadSchemaFieldIdentity(current, value, fieldDef)
+					value = vm.savedPlaces(current, value, coerceReadSchemaFieldIdentity(current, value, fieldDef), fieldDef)
 					if !current.classInstance {
 						value = coerceDottedSObjectBooleanNull(current, value, field.Name, definition, fieldDef)
 					}
@@ -2717,7 +2726,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				}
 				value = coerceRawRecordTypeDefaultTokenRuntimeValue(part, value)
 				if definition, fieldDef, exists := vm.sObjectFieldDefinition(current.Type, part); exists {
-					value = coerceReadSchemaFieldIdentity(current, value, fieldDef)
+					value = vm.savedPlaces(current, value, coerceReadSchemaFieldIdentity(current, value, fieldDef), fieldDef)
 					if !current.classInstance {
 						value = coerceDottedSObjectBooleanNull(current, value, part, definition, fieldDef)
 					}
@@ -2734,7 +2743,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 					}
 					value = coerceRawRecordTypeDefaultTokenRuntimeValue(canonical, value)
 					if definition, fieldDef, exists := vm.sObjectFieldDefinition(current.Type, canonical); exists {
-						value = coerceReadSchemaFieldIdentity(current, value, fieldDef)
+						value = vm.savedPlaces(current, value, coerceReadSchemaFieldIdentity(current, value, fieldDef), fieldDef)
 						if !current.classInstance {
 							value = coerceDottedSObjectBooleanNull(current, value, canonical, definition, fieldDef)
 						}
@@ -2815,7 +2824,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				continue
 			}
 			if hasField {
-				value = coerceReadSchemaFieldIdentity(current, value, fieldDef)
+				value = vm.savedPlaces(current, value, coerceReadSchemaFieldIdentity(current, value, fieldDef), fieldDef)
 				value = coerceDottedSObjectBooleanNull(current, value, canonicalPart, definition, fieldDef)
 				// Preserve the supplied COUNT and SUM snapshot on trigger records
 				// (review_round7: a mixed upsert's parent trigger reads the held

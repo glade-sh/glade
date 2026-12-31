@@ -1,0 +1,25 @@
+-- Hp6Enum --
+@IsTest private class Hp6Enum {
+    static AccessType give() { return AccessType.READABLE; }
+    void take(AccessType a) {}
+    @IsTest static void empty() { Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void compared() { if (AccessType.READABLE == AccessType.UPDATABLE) return; Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void returned() { give(); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void inList() { List<AccessType> l = new List<AccessType>{ AccessType.READABLE }; Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void listOnly() { List<Integer> l = new List<Integer>{ 1 }; Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void toInstance() { Hp6Enum e = new Hp6Enum(); e.take(AccessType.READABLE); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void instanceOnly() { Hp6Enum e = new Hp6Enum(); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void asText() { String s = AccessType.READABLE.name(); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void argumentAgain() { Hp6Other.take(AccessType.READABLE); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void otherOnly() { Hp6Other.go(); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void insideOther() { Hp6Other.strip(); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void heldThree() { Account a = new Account(Name = 'a'); Account b = new Account(Name = 'b'); Account c = new Account(Name = 'c'); SObjectAccessDecision d = Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a, b, c }); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void heldEmpty() { SObjectAccessDecision d = Security.stripInaccessible(AccessType.READABLE, new List<Account>()); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void removedHeld() { Account a = new Account(Name = 'a'); Map<String, Set<String>> r = Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a }).getRemovedFields(); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+}
+-- Hp6Other --
+public class Hp6Other {
+    public static void take(AccessType a) {}
+    public static void go() {}
+    public static void strip() { Security.stripInaccessible(AccessType.READABLE, new List<Account>{ new Account(Name = 'a') }); }
+}

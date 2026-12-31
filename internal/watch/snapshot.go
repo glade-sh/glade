@@ -99,7 +99,7 @@ func CaptureScope(scope Scope) (Snapshot, error) {
 func captureScopeWithPrevious(scope Scope, previous Snapshot) (Snapshot, error) {
 	scope = NormalizeScope(scope)
 	files := make(map[string]FileState)
-	capturer := fileCapturer{previous: previous.Files, stampFiles: true, now: time.Now()}
+	capturer := fileCapturer{previous: previous.Files, stampFiles: true, now: time.Now(), classify: scope.classify}
 	for _, root := range scope.Roots {
 		err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 			if err != nil {
@@ -117,7 +117,7 @@ func captureScopeWithPrevious(scope Scope, previous Snapshot) (Snapshot, error) 
 			if d.IsDir() {
 				return nil
 			}
-			classification := ClassifyPath(path)
+			classification := scope.classify(path)
 			if classification.Kind == FileKindIgnored && !isScopeConfigPath(path, root) {
 				return nil
 			}
@@ -296,6 +296,7 @@ type fileCapturer struct {
 	previous   map[string]FileState
 	stampFiles bool
 	now        time.Time
+	classify   func(string) FileClassification // ClassifyPath when nil
 }
 
 func (c *fileCapturer) capturePath(path string) (FileState, bool, error) {
@@ -303,7 +304,11 @@ func (c *fileCapturer) capturePath(path string) (FileState, bool, error) {
 	if err != nil {
 		return FileState{}, false, err
 	}
-	classification := ClassifyPath(absPath)
+	classify := c.classify
+	if classify == nil {
+		classify = ClassifyPath
+	}
+	classification := classify(absPath)
 	if !classification.Watchable {
 		return FileState{}, false, nil
 	}

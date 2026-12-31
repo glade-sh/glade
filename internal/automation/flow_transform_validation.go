@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sobject"
@@ -55,7 +54,7 @@ func flowValidateProjectTransformTargets(p project.Project, idx *Index) {
 			}
 		}
 		rejectType := func(node, field string) {
-			idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: flow.File, Message: fmt.Sprintf("flow %q has an incompatible source type for field %q", node, field)})
+			idx.Diagnostics = append(idx.Diagnostics, flowRefused(flow.File, node, fmt.Sprintf("flow %q has an incompatible source type for field %q", node, field)))
 			flow.Rules = nil
 		}
 		for _, lookup := range raw.RecordLookups {
@@ -98,7 +97,7 @@ func flowValidateProjectTransformTargets(p project.Project, idx *Index) {
 				key := strings.ToLower(field)
 				canonical, fieldKnown := storage.ResolveFieldName(definition, org.Namespace, field)
 				if seen[key] || (canRejectMissing && !fieldKnown && !flowRefsStandardMemberGap(definition, field)) {
-					idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: flow.File, Message: fmt.Sprintf("flow transform %q has an invalid output field %q", transform.Name, field)})
+					idx.Diagnostics = append(idx.Diagnostics, flowRefused(flow.File, transform.Name, fmt.Sprintf("flow transform %q has an invalid output field %q", transform.Name, field)))
 					flow.Rules = nil
 					break
 				}

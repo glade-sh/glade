@@ -107,12 +107,17 @@ func (vm *VM) markJSONQueryProjection(value *Value, paths []string, children []s
 		parent := value.Fields[name]
 		vm.markJSONQueryProjection(&parent, append([]string{"Id"}, parentPaths[name]...), nil, nil)
 		if relation, ok := vm.parentRelationshipMetadata(value.Type, name); ok && relation.Polymorphic && !typedParents[strings.ToLower(name)] {
-			projection := parent.Fields[jsonSObjectQueryProjectionField]
-			projection.Runtime = jsonOneTargetNameProjection
-			if vm.severalParentTargets(value.Type, relation) {
-				projection.Runtime = "Name"
+			mark := "Name"
+			if !vm.pointsToName(value.Type, relation) {
+				if mark = ""; !vm.newRefusals() {
+					mark = jsonOneTargetNameProjection
+				}
 			}
-			parent.Fields[jsonSObjectQueryProjectionField] = projection
+			if mark != "" {
+				projection := parent.Fields[jsonSObjectQueryProjectionField]
+				projection.Runtime = mark
+				parent.Fields[jsonSObjectQueryProjectionField] = projection
+			}
 		}
 		value.Fields[name] = parent
 		appendField(name)
@@ -178,10 +183,9 @@ func (vm *VM) markJSONSubqueryProjection(value *Value, parentObject, relationshi
 	value.Fields[jsonSObjectQueryProjectionField] = projection
 }
 
-// jsonOneTargetNameProjection marks a parent of a polymorphic lookup with one
-// target, such as Opportunity.ContactId. JSON names it Name, as for several
-// targets; getSObjectType gives the object. What Salesforce writes in that JSON
-// is not measured.
+// jsonOneTargetNameProjection marks the parent of a lookup that Glade calls
+// polymorphic and that has one target, for code saved before API 50: its JSON
+// says Name, as in Glade 0.5.4, and getSObjectType gives the object.
 const jsonOneTargetNameProjection = "Name:one"
 
 func jsonNameProjected(value Value) bool {
@@ -189,16 +193,10 @@ func jsonNameProjected(value Value) bool {
 	return mark == "Name" || mark == jsonOneTargetNameProjection
 }
 
-// severalParentTargets reports a lookup to more than one object. A lookup can
-// also be split over several relations, as with person accounts.
-func (vm *VM) severalParentTargets(objectName string, relation storage.Relationship) bool {
-	if len(relation.ParentObjects) > 1 {
-		return true
-	}
+// pointsToName reports whether the parent read through the lookup is a Name.
+func (vm *VM) pointsToName(objectName string, relation storage.Relationship) bool {
 	if canonical, ok := vm.resolveObjectName(objectName); ok {
 		objectName = canonical
 	}
-	return slices.ContainsFunc(vm.Org.Objects[objectName].Definition.Relations, func(other storage.Relationship) bool {
-		return len(other.ParentObjects) > 1 && strings.EqualFold(other.Field, relation.Field)
-	})
+	return len(relation.ParentObjects) > 1 || storage.LookupPointsToName(vm.Org.Objects[objectName].Definition, relation.Field)
 }

@@ -588,6 +588,12 @@ func callSearchResultMember(receiver Value, method string, args []Value) (Value,
 					return value, receiver, false, true, nil
 				}
 			}
+			// A Case has an empty text for every name, also of no field.
+			// NATIVE apextest/testdata/conformance/search_snippets/org.tsv anonymous, saved 50.0, 62.0, 67.0, 68.0
+			_, record, _ := objectFieldValue(receiver, "sObject")
+			if _, value, ok := objectFieldValue(receiver, "snippet"); ok && value.Kind == ValueString && strings.EqualFold(record.Type, "Case") {
+				return String(""), receiver, false, true, nil
+			}
 		}
 		if _, value, ok := objectFieldValue(receiver, "snippet"); ok {
 			return value, receiver, false, true, nil

@@ -82,7 +82,7 @@ func TestOrchestrationRequiresUnconditionalBackgroundStep(t *testing.T) {
 			if tc.from != "" && modified == string(body) {
 				t.Fatal("fixture control did not change")
 			}
-			flow, _, err := compileFlowSource(path, []byte(modified), "", "")
+			flow, _, err := compileFlowSource(path, []byte(modified), "", "", nil)
 			if err != nil || len(flow.Rules) != tc.wantRules {
 				t.Fatalf("rules %d, want %d (error %v)", len(flow.Rules), tc.wantRules, err)
 			}

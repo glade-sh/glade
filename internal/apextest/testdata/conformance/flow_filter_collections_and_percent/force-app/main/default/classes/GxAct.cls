@@ -1,0 +1,1 @@
+public class GxAct { public static List<GxRow__c> rows; public static String txt; public class Req { @InvocableVariable public List<GxRow__c> rows; @InvocableVariable public String txt; } @InvocableMethod(label='GxAct') public static void call(List<Req> l) { rows = l[0].rows == null ? new List<GxRow__c>() : l[0].rows; txt = l[0].txt; } }

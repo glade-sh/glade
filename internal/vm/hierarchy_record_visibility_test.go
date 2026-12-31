@@ -9,13 +9,25 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// These are local preservation controls, not native parity assertions: the
-// captured matrix does not answer default-mode or non-test parent projection.
-func TestPrivateSelfLookupSharingUncapturedContextControls(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
-		shapes := []string{"other_access_argument", "other_access_argument_reordered"}
+// A hidden self-lookup parent is null in every mode that enforces sharing:
+// with an AccessLevel argument as in hierarchy_sharing/org.tsv H02, and in the
+// default mode as in external_sharing/org.tsv kin ("ws ... HA=null", 50.0 and
+// 62.0). Code saved before API 50 has no row and keeps the parent.
+func TestPrivateSelfLookupSharingOtherRoutes(t *testing.T) {
+	for _, api := range []string{"49.0", "62.0", "67.0"} {
+		var shapes []string
+		if api != "49.0" {
+			shapes = append(shapes, "other_access_argument", "other_access_argument_reordered")
+		}
+		if api != "67.0" {
+			shapes = append(shapes, "default_static", "default_dynamic")
+		}
 		if api == "62.0" {
-			shapes = append(shapes, "default_static", "default_dynamic", "non_test")
+			shapes = append(shapes, "non_test")
+		}
+		wantParent := ValueNull
+		if api == "49.0" {
+			wantParent = ValueObject
 		}
 		for _, shape := range shapes {
 			t.Run(api+"/"+shape, func(t *testing.T) {
@@ -53,16 +65,19 @@ func TestPrivateSelfLookupSharingUncapturedContextControls(t *testing.T) {
 					t.Fatalf("unchanged query control: rows=%d error=%v", len(rows.Coll.GetList()), err)
 				}
 				_, parent, ok := objectFieldValue(rows.Coll.GetList()[0], "Parent__r")
-				if !ok || parent.Kind != ValueObject {
-					t.Fatal("uncaptured context changed its existing projection")
+				if !ok || parent.Kind != wantParent {
+					t.Fatalf("parent=%s, want %s", parent.Kind, wantParent)
+				}
+				if got := stringField(rows.Coll.GetList()[0], "Parent__c"); !storage.IDsEqual(storage.ID(got), "a00000000000002") {
+					t.Fatalf("leaf foreign key=%q", got)
 				}
 				rows, err = machine.callMethod(machine.Methods["HierarchyEntry.read"], nil, &Result{})
 				if err != nil || len(rows.Coll.GetList()) != 1 {
 					t.Fatalf("warm query control: rows=%d error=%v", len(rows.Coll.GetList()), err)
 				}
 				_, parent, ok = objectFieldValue(rows.Coll.GetList()[0], "Parent__r")
-				if !ok || parent.Kind != ValueObject {
-					t.Fatal("warm uncaptured context changed its existing projection")
+				if !ok || parent.Kind != wantParent {
+					t.Fatalf("warm parent=%s, want %s", parent.Kind, wantParent)
 				}
 			})
 		}

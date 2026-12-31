@@ -61,7 +61,7 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			return
 		}
 		if resetData || resetPlatform {
-			s.dbGeneration = newGeneration()
+			s.dbGeneration = databaseGeneration(s.Store, s.Org)
 			s.clearBulkIngestJobs()
 			s.clearPreviewState()
 			s.clearQueryPages()
@@ -133,7 +133,7 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			writeSalesforceError(w, errStoreFailure, err.Error())
 			return
 		}
-		s.dbGeneration = newGeneration()
+		s.dbGeneration = databaseGeneration(s.Store, s.Org)
 		if mode == fixtureLoadModeReplace {
 			s.clearRecentUsers()
 			s.clearBulkIngestJobs()

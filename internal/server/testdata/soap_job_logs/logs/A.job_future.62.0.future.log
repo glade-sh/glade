@@ -1,0 +1,30 @@
+62.0 APEX_CODE,DEBUG;APEX_PROFILING,INFO;CALLOUT,INFO;DATA_ACCESS,INFO;DB,INFO;NBA,INFO;SYSTEM,DEBUG;VALIDATION,INFO;VISUALFORCE,INFO;WAVE,INFO;WORKFLOW,INFO
+18:14:20.1 (1210215)|USER_INFO|[EXTERNAL]|REDACTED|REDACTED|(GMT-08:00) Pacific Standard Time (America/Los_Angeles)|GMT-08:00
+18:14:20.1 (1277135)|EXECUTION_STARTED
+18:14:20.1 (1297515)|CODE_UNIT_STARTED|[EXTERNAL]|FutureHandler - state load
+18:14:20.1 (2287780)|CODE_UNIT_FINISHED|FutureHandler - state load
+18:14:20.1 (2298780)|EXECUTION_FINISHED
+18:14:20.23 (23749737)|USER_INFO|[EXTERNAL]|REDACTED|REDACTED|(GMT-08:00) Pacific Standard Time (America/Los_Angeles)|GMT-08:00
+18:14:20.23 (23771957)|EXECUTION_STARTED
+18:14:20.23 (23791357)|CODE_UNIT_STARTED|[EXTERNAL]|ID|LgFuture.run()
+18:14:20.23 (42768042)|USER_DEBUG|[1]|DEBUG|LG&#124;future cpu=5
+18:14:20.42 (42855353)|CUMULATIVE_LIMIT_USAGE
+18:14:20.42 (42855353)|LIMIT_USAGE_FOR_NS|(default)|
+  Number of SOQL queries: 0 out of 200
+  Number of query rows: 0 out of 50000
+  Number of SOSL queries: 0 out of 20
+  Number of DML statements: 0 out of 150
+  Number of Publish Immediate DML: 0 out of 150
+  Number of DML rows: 0 out of 10000
+  Maximum CPU time: 5 out of 60000
+  Maximum heap size: 0 out of 25000000
+  Number of callouts: 0 out of 100
+  Number of Email Invocations: 0 out of 10
+  Number of future calls: 0 out of 50
+  Number of queueable jobs added to the queue: 0 out of 1
+  Number of Mobile Apex push calls: 0 out of 10
+
+18:14:20.42 (42855353)|CUMULATIVE_LIMIT_USAGE_END
+
+18:14:20.23 (42913993)|CODE_UNIT_FINISHED|LgFuture.run()
+18:14:20.23 (42921453)|EXECUTION_FINISHED

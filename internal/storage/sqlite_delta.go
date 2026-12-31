@@ -154,11 +154,14 @@ func (s *SQLiteStore) ClaimLocalJob(before, after OrgState, id ID, unsaved Unsav
 }
 
 func (s *SQLiteStore) saveLockedDelta(tx *sql.Tx, before, after OrgState, unsaved UnsavedRecords, beforeMeta, afterMeta map[string]string) error {
-	if err := checkSQLiteDeltaReferences(tx, before, after, unsaved); err != nil {
-		return err
-	}
 	meta, err := sqliteMetadata(tx)
 	if err != nil {
+		return err
+	}
+	if replacedSince(beforeMeta, meta) {
+		return ErrSQLiteSnapshotStale
+	}
+	if err := checkSQLiteDeltaReferences(tx, before, after, unsaved); err != nil {
 		return err
 	}
 	mergedMeta := maps.Clone(meta)
@@ -273,8 +276,11 @@ func matchSQLiteSeedBefore(tx *sql.Tx, before, after *OrgState, meta map[string]
 		return nil
 	}
 	raw, found, err := sqliteDeltaRecord(tx, "Organization", id)
-	if err != nil || !found || sqliteRecordEqual(raw, seed) {
+	if err != nil || !found {
 		return err
+	}
+	if raw, _ = RecordForm(old.Definition, raw); sqliteRecordEqual(raw, seed) {
+		return nil
 	}
 	// Load the feature profile that produced the row's current edition.
 	organization := NewObjectState(ObjectDefinition{})
@@ -802,7 +808,7 @@ func saveSQLiteObjectDelta(tx *sql.Tx, before map[string]ObjectState, org *OrgSt
 				}
 			}
 		}
-		if !maps.EqualFunc(records, old.Records, sqliteRecordEqual) {
+		if !maps.EqualFunc(records, old.Records, old.Definition.sameStoredRecord) {
 			return sqliteWriteConflict(name)
 		}
 		if _, err := tx.Exec(`delete from records where object_name in (?1, cast(?1 as blob))`, name); err != nil {
@@ -937,7 +943,7 @@ func saveSQLiteRecordDelta(batch *sqliteRecordBatch, name string, before, after 
 		if developerGrants && present && live.Object == name && live.ID == id {
 			restoreAdministratorGrants(&live)
 		}
-		if !present || !sqliteRecordEqual(live, old) {
+		if !present || !before.Definition.sameStoredRecord(live, old) {
 			return sqliteWriteConflict(fmt.Sprintf("%s/%s", name, id))
 		}
 		// Replace every storage-class alias of the changed record.
@@ -1101,6 +1107,18 @@ func sqliteRecordEqual(a, b Record) bool {
 		return true
 	}
 	return sqliteValueEqual(a, b)
+}
+
+// sameStoredRecord compares a row on disk with the snapshot that a load made of
+// it. The load gives values the form of their field, and the row can still have
+// the form that an older version wrote.
+func (definition ObjectDefinition) sameStoredRecord(live, loaded Record) bool {
+	if sqliteRecordEqual(live, loaded) {
+		return true
+	}
+	live, first := RecordForm(definition, live)
+	loaded, second := RecordForm(definition, loaded)
+	return (first != nil || second != nil) && sqliteRecordEqual(live, loaded)
 }
 
 func sqlitePlainRecord(r Record) bool {

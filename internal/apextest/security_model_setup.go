@@ -147,6 +147,11 @@ func applyProjectSecurityEntityGrants(org *storage.OrgState, p project.Project, 
 			}
 			org.Metadata.ApplicationMenuGrants[key] = append(grants, parentKey)
 		}
+		if _, set, found := storage.LookupRecordByID(org.Objects["PermissionSet"].Records, parent); !found || !set.Fields["IsOwnedByProfile"].Boolean {
+			// The captured rows are of permission sets and of a muting set.
+			// NATIVE muted_setup_access/org.tsv rows_* istest 49.0, 50.0, 67.0
+			applyProjectSetupEntityGrant(org, parent, storage.IDValue(id), "TabSet", generator)
+		}
 	}
 	for _, entry := range metadata.PageAccesses {
 		if !entry.Enabled || strings.Contains(entry.ApexPage, ".") {
@@ -374,6 +379,10 @@ func applyProjectPermissionSetGroupGrants(org *storage.OrgState) {
 			for key, mutes := range mutedRows {
 				combined, found := projected[key]
 				if !found {
+					continue
+				}
+				if len(shape.permissions) == 0 {
+					delete(projected, key)
 					continue
 				}
 				for _, mute := range mutes {

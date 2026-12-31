@@ -1,0 +1,16 @@
+-- Hp5Strip --
+@IsTest private class Hp5Strip {
+    static void take(AccessType a) {}
+    @IsTest static void empty() { Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void listOnly() { Account a = new Account(Name = 'a'); List<Account> l = new List<Account>{ a }; Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void listThrown() { Account a = new Account(Name = 'a'); new List<Account>{ a }.size(); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void argument() { take(AccessType.READABLE); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void argumentTwice() { take(AccessType.READABLE); take(AccessType.UPDATABLE); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void thrown() { Account a = new Account(Name = 'a'); Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a }); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void thrownTwice() { Account a = new Account(Name = 'a'); Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a }); Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a }); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void thrownThree() { Account a = new Account(Name = 'a'); Account b = new Account(Name = 'b'); Account c = new Account(Name = 'c'); Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a, b, c }); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void threeOnly() { Account a = new Account(Name = 'a'); Account b = new Account(Name = 'b'); Account c = new Account(Name = 'c'); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void held() { Account a = new Account(Name = 'a'); SObjectAccessDecision d = Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a }); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void cleared() { Account a = new Account(Name = 'a'); SObjectAccessDecision d = Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a }); d = null; Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+    @IsTest static void records() { Account a = new Account(Name = 'a'); List<SObject> r = Security.stripInaccessible(AccessType.READABLE, new List<Account>{ a }).getRecords(); Integer n = Limits.getHeapSize(); System.assert(false, 'H|' + n); }
+}

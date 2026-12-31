@@ -1,0 +1,21 @@
+case	api	org	operation	request	unit	limits	debug	log
+job_future	62.0	A	Api	Api	execute_anonymous_apex	true	LG|caller	logs/A.job_future.62.0.caller.log
+job_future	62.0	A	FutureHandler	Api	LgFuture.run()	true	LG|future cpu=5	logs/A.job_future.62.0.future.log
+job_future	62.0	B	Api	Api	execute_anonymous_apex	true	LG|caller	logs/B.job_future.62.0.caller.log
+job_future	62.0	B	FutureHandler	Api	LgFuture.run()	true	LG|future cpu=5	logs/B.job_future.62.0.future.log
+job_future	68.0	A	Api	Api	execute_anonymous_apex	true	LG|caller	logs/A.job_future.68.0.caller.log
+job_future	68.0	A	FutureHandler	Api	LgFuture.run()	true	LG|future cpu=4	logs/A.job_future.68.0.future.log
+job_future	68.0	B	Api	Api	execute_anonymous_apex	true	LG|caller	logs/B.job_future.68.0.caller.log
+job_future	68.0	B	FutureHandler	Api	LgFuture.run()	true	LG|future cpu=4	logs/B.job_future.68.0.future.log
+job_queueable	62.0	A	Api	Api	execute_anonymous_apex	true	LG|caller	logs/A.job_queueable.62.0.caller.log
+job_queueable	62.0	A	N/A	Application	LgFinal	false	LG|finalizer cpu=2	logs/A.job_queueable.62.0.finalizer.log
+job_queueable	62.0	A	N/A	Application	LgQueue	false	LG|job cpu=2	logs/A.job_queueable.62.0.job.log
+job_queueable	62.0	B	Api	Api	execute_anonymous_apex	true	LG|caller	logs/B.job_queueable.62.0.caller.log
+job_queueable	62.0	B	N/A	Application	LgFinal	false	LG|finalizer cpu=2	logs/B.job_queueable.62.0.finalizer.log
+job_queueable	62.0	B	N/A	Application	LgQueue	false	LG|job cpu=2	logs/B.job_queueable.62.0.job.log
+job_queueable	68.0	A	Api	Api	execute_anonymous_apex	true	LG|caller	logs/A.job_queueable.68.0.caller.log
+job_queueable	68.0	A	N/A	Application	LgFinal	false	LG|finalizer cpu=2	logs/A.job_queueable.68.0.finalizer.log
+job_queueable	68.0	A	N/A	Application	LgQueue	false	LG|job cpu=3	logs/A.job_queueable.68.0.job.log
+job_queueable	68.0	B	Api	Api	execute_anonymous_apex	true	LG|caller	logs/B.job_queueable.68.0.caller.log
+job_queueable	68.0	B	N/A	Application	LgFinal	false	LG|finalizer cpu=3	logs/B.job_queueable.68.0.finalizer.log
+job_queueable	68.0	B	N/A	Application	LgQueue	false	LG|job cpu=4	logs/B.job_queueable.68.0.job.log

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/sobject"
 	"github.com/glade-sh/glade/internal/storage"
@@ -42,14 +41,14 @@ func flowCoreValidateProjectEntries(p project.Project, idx *Index, schemas *proj
 			continue
 		}
 		invalid := false
-		reject := func(message string) {
+		reject := func(element, message string) {
 			invalid = true
-			idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: flow.File, Message: message})
+			idx.Diagnostics = append(idx.Diagnostics, flowRefused(flow.File, element, message))
 		}
 		switch strings.ToLower(strings.TrimSpace(raw.Start.RecordTriggerType)) {
 		case "", "create", "update", "createandupdate", "delete":
 		default:
-			reject(fmt.Sprintf("record trigger type %q is not supported", raw.Start.RecordTriggerType))
+			reject("", fmt.Sprintf("record trigger type %q is not supported", raw.Start.RecordTriggerType))
 		}
 		objectName, supplied := storage.ResolveObjectName(org, raw.Start.Object)
 		if supplied && flowTriggerTypeDML(raw.Start.TriggerType) {
@@ -64,7 +63,7 @@ func flowCoreValidateProjectEntries(p project.Project, idx *Index, schemas *proj
 			}
 			for _, filter := range raw.Start.Filters {
 				if strings.EqualFold(filter.Operator, "EqualTo") && knownMissing(filter.Field) {
-					reject(fmt.Sprintf("start filter %q references an unknown field", filter.Field))
+					reject("", fmt.Sprintf("start filter %q references an unknown field", filter.Field))
 				}
 			}
 			if strings.TrimSpace(raw.Start.FilterFormula) == "" {
@@ -75,7 +74,7 @@ func flowCoreValidateProjectEntries(p project.Project, idx *Index, schemas *proj
 						// operators retain the base loader's warning/projection.
 						switch strings.ToLower(strings.TrimSpace(filter.Operator)) {
 						case "", "equals", "notequals", "isblank":
-							reject(fmt.Sprintf("start filter operator %q is not supported for custom logic", filter.Operator))
+							reject("", fmt.Sprintf("start filter operator %q is not supported for custom logic", filter.Operator))
 						}
 					}
 				}
@@ -89,9 +88,12 @@ func flowCoreValidateProjectEntries(p project.Project, idx *Index, schemas *proj
 					if variable, declared := variables[strings.ToLower(strings.TrimSpace(item.AssignToReference))]; declared && !variable.IsCollection && strings.EqualFold(variable.DataType, "SObject") {
 						continue
 					}
+					if _, declared := variables[strings.ToLower(strings.TrimSpace(item.AssignToReference))]; declared {
+						continue // A variable of any type or a collection is no field of the record.
+					}
 					field := flowRecordFieldReference(item.AssignToReference)
 					if strings.EqualFold(item.Operator, "Assign") && knownMissing(field) {
-						reject(fmt.Sprintf("assignment %q references an unknown triggering-record field %q", assignment.Name, item.AssignToReference))
+						reject(assignment.Name, fmt.Sprintf("assignment %q references an unknown triggering-record field %q", assignment.Name, item.AssignToReference))
 					}
 				}
 			}
@@ -110,7 +112,7 @@ func flowCoreValidateProjectEntries(p project.Project, idx *Index, schemas *proj
 						name := strings.TrimSpace(field.Field)
 						_, known := storage.ResolveFieldName(definition, updateOrg.Namespace, name)
 						if name != "" && !strings.Contains(name, ".") && !known && !flowRefsStandardMemberGap(definition, name) {
-							reject(fmt.Sprintf("record update %q references an unknown triggering-record field %q", update.Name, name))
+							reject(update.Name, fmt.Sprintf("record update %q references an unknown triggering-record field %q", update.Name, name))
 						}
 					}
 				}

@@ -93,7 +93,7 @@ func (s *Server) capturedFieldServiceRESTRequest(r *http.Request, parts []string
 				fieldServiceIngestObject(body.Object) != "" && strings.EqualFold(body.Operation, "insert") &&
 				(body.ContentType == "" || strings.EqualFold(body.ContentType, "CSV"))
 		}
-		job, ok := s.lookupBulkIngestJob(route[2])
+		job, ok := s.findBulkIngestJob(r, route[2])
 		return ok && job.version == version && fieldServiceIngestObject(job.object) != ""
 	}
 	return false

@@ -45,10 +45,7 @@ func loadAssignmentRules(p project.Project, read func(string) ([]byte, error)) (
 				continue
 			}
 			for _, entry := range raw.Entries {
-				next := storage.AssignmentRuleEntry{AssignedTo: strings.TrimSpace(entry.AssignedTo), AssignedToType: strings.TrimSpace(entry.AssignedToType), Formula: strings.TrimSpace(entry.Formula), BooleanFilter: strings.TrimSpace(entry.BooleanFilter)}
-				for _, criterion := range entry.Criteria {
-					next.Criteria = append(next.Criteria, storage.WorkflowCriteriaItem{Field: trimObjectPrefix(strings.TrimSpace(criterion.Field)), Operation: strings.TrimSpace(criterion.Operation), Value: criterion.Value})
-				}
+				next := storage.AssignmentRuleEntry{AssignedTo: strings.TrimSpace(entry.AssignedTo), AssignedToType: strings.TrimSpace(entry.AssignedToType), Formula: strings.TrimSpace(entry.Formula), BooleanFilter: strings.TrimSpace(entry.BooleanFilter), Criteria: ruleCriteriaItems(object, entry.Criteria)}
 				rule.Entries = append(rule.Entries, next)
 			}
 			rules = append(rules, rule)

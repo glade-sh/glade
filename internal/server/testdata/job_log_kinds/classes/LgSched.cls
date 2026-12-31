@@ -1,0 +1,1 @@
+public class LgSched implements Schedulable { public String fail; public LgSched(String f) { fail = f; } public void execute(SchedulableContext c) { System.debug('LG|scheduled cpu=' + Limits.getCpuTime()); if (fail == 'fail') { Integer x = 1 / 0; } } }

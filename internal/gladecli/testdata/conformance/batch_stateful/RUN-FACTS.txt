@@ -1,0 +1,1 @@
+Database.Stateful batches outside a test, captured 12-28 in two scratch orgs (A, B) at 62.0 and 68.0, deleted after the run. Started from anonymous Apex with scope size 1 over three seed records; scope 2 changes the members, then fails (kind "control" does not fail). Rows: what each execute and finish saw, and the AsyncApexJob. "rolled back" rests on the refused insert only.

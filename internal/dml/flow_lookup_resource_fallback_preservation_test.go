@@ -7,7 +7,8 @@ import (
 )
 
 // Resource forms outside the captured String EqualTo shape retain the release
-// dispatcher. These assertions preserve existing behavior, not native parity.
+// dispatcher. These assertions preserve existing behavior, not native parity. Equal numbers
+// are equal (flow_decisions/org.tsv numEq rows, 62.0).
 func TestFlowLookupResourceCriteriaPreserveFallback(t *testing.T) {
 	for _, api := range []string{"62.0", "67.0"} {
 		for _, tc := range []struct {
@@ -18,7 +19,7 @@ func TestFlowLookupResourceCriteriaPreserveFallback(t *testing.T) {
 			{"null-isnull-source", "isnull", "", "needle", storage.NullValue(), storage.StringValue("unused"), true},
 			{"text-isnull-source", "isnull", "", "needle", storage.StringValue("preserved"), storage.StringValue("unused"), false},
 			{"number-isnull-source", "isnull", "", "needle", storage.IntegerValue(23), storage.IntegerValue(23), false},
-			{"number-equals-token", "equals", "{!needle}", "", storage.IntegerValue(23), storage.IntegerValue(23), false},
+			{"number-equals-token", "equals", "{!needle}", "", storage.IntegerValue(23), storage.IntegerValue(23), true},
 			{"null-equals-token", "equals", "{!needle}", "", storage.NullValue(), storage.StringValue("unused"), false},
 		} {
 			t.Run(api+"/"+tc.name, func(t *testing.T) {

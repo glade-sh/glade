@@ -34,7 +34,7 @@ func (e *Engine) AssignmentRuleOwner(input storage.Record) (storage.ID, error) {
 			continue
 		}
 		for _, entry := range rule.Entries {
-			matches, supported := e.assignmentEntryMatches(entry, record, state.Definition)
+			matches, supported := e.assignmentEntryMatches(assignmentRule, entry, record, state.Definition)
 			if !supported {
 				return "", fmt.Errorf("dml: unsupported assignment rule criteria in %s", rule.Name)
 			}
@@ -71,7 +71,7 @@ func (e *Engine) AssignmentRuleOwner(input storage.Record) (storage.ID, error) {
 	return "", nil
 }
 
-func (e *Engine) assignmentEntryMatches(entry storage.AssignmentRuleEntry, record storage.Record, definition storage.ObjectDefinition) (bool, bool) {
+func (e *Engine) assignmentEntryMatches(kind ruleKind, entry storage.AssignmentRuleEntry, record storage.Record, definition storage.ObjectDefinition) (bool, bool) {
 	if entry.Formula != "" {
 		if strings.TrimSpace(entry.Formula) == "" {
 			return true, true
@@ -87,24 +87,7 @@ func (e *Engine) assignmentEntryMatches(entry storage.AssignmentRuleEntry, recor
 		}
 		return evaluateRecordFormulaInOrgAsUser(entry.Formula, e.Org, definition, record, e.systemUserID(), e.PermissionUserFields)
 	}
-	if len(entry.Criteria) == 0 {
-		return true, true
-	}
-	record = storage.WithStatusFlags(e.Org, record)
-	matches := make([]bool, len(entry.Criteria))
-	for i, item := range entry.Criteria {
-		// The criteria rows are Lead rows; other objects keep the shared evaluator.
-		evaluate := evaluateWorkflowCriteria
-		if strings.EqualFold(record.Object, "Lead") {
-			evaluate = evaluateAssignmentCriteria
-		}
-		matched, ok := evaluate(item, record, definition, e.Org.Namespace)
-		if !ok {
-			return false, false
-		}
-		matches[i] = matched
-	}
-	return evaluateLookupFilterLogic(entry.BooleanFilter, matches)
+	return ruleSubject{kind, e.Org, e.systemUserID(), record, definition}.match(entry.Criteria, entry.BooleanFilter)
 }
 
 // ApplyAssignmentRules is the engine route before workflow and after-save Flow.

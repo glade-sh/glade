@@ -21,6 +21,9 @@ const (
 	workOrderObject      materializedDMLObject = "WorkOrder"
 	workOrderLineObject  materializedDMLObject = "WorkOrderLineItem"
 	appointmentObject    materializedDMLObject = "ServiceAppointment"
+	liveChatEventObject  materializedDMLObject = "LiveChatTranscriptEvent"
+
+	liveChatTranscriptObject materializedDMLObject = "LiveChatTranscript"
 )
 
 // liveAgentObjects need Live Agent for every insert.
@@ -182,7 +185,11 @@ func missingPartnerDeleteError() error {
 // purgePartner removes a deleted partner row. Salesforce keeps none in the
 // recycle bin: ALL ROWS does not return it and undelete is refused.
 func (e *Engine) purgePartner(id storage.ID) {
-	const object = string(accountPartnerObject)
+	e.removeDeletedRow(string(accountPartnerObject), id)
+}
+
+// removeDeletedRow takes a row that is marked as deleted out of its object.
+func (e *Engine) removeDeletedRow(object string, id storage.ID) {
 	state := e.Org.Objects[object]
 	state.DeleteRecord(id)
 	e.Org.Objects[object] = state

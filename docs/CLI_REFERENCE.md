@@ -532,9 +532,14 @@ glade exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>
 | `--json` | Write VM result and trace as JSON. |
 | `--debug` | Serve one DAP snapshot for the run. |
 | `--trace <path>` | Write trace JSON to a file. |
+| `--trace-limit <events>` | Trace events the trace and debug log keep (default 10000). |
 | `--debug-log <summary\|raw\|path>` | Select debug-log mode or write a Salesforce-style debug log. Use - for stdout. |
 | `--log-out <path>` | Write the raw Salesforce-style debug log to a file. |
 | `--limit-mode <mode>` | Governor limit mode: permissive or strict. |
+
+Each asynchronous job and Finalizer gets a log of its own, in a file with
+`.job-1`, `.job-2` and so on before the extension of the caller's log. On
+stdout they follow the caller's log.
 
 `--debug-log -` and `--debug-log raw` write the raw Apex log to stdout by
 default, before the `--json` result. To keep stdout parseable as JSON, send the

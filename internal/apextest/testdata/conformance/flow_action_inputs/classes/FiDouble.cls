@@ -1,0 +1,1 @@
+public class FiDouble { @InvocableMethod(label='FiDouble') public static void call(List<Double> vals) { List<Object> l; if (vals != null) { l = new List<Object>(); for (Double v : vals) l.add(v); } FiLog.take(l); } }

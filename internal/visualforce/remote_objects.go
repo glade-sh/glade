@@ -3,11 +3,13 @@ package visualforce
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
@@ -114,6 +116,8 @@ type RemoteObjectData struct {
 	Org    *storage.OrgState
 	Access *vm.DataAccess
 	Engine func() RemoteObjectEngine
+	// Zone is the user's time zone; nil is UTC.
+	Zone *time.Location
 }
 
 func (d RemoteObjectData) readable(descriptor RemoteObjectsDescriptor) RemoteObjectsDescriptor {
@@ -154,6 +158,11 @@ func (d RemoteObjectData) Dispatch(descriptor RemoteObjectsDescriptor, req Remot
 	fields, explicitNulls, err := remoteObjectStorageFields(allowed, req.Fields)
 	if err != nil {
 		return remoteObjectFailure(err.Error(), "INVALID_FIELD", nil)
+	}
+	if req.Writes() {
+		if name, text, ok := d.readTimes(objectName, fields, explicitNulls); !ok {
+			return remoteObjectFailure(fmt.Sprintf("Invalid value for %s: %s", name, text), "INVALID_FIELD", []string{name})
+		}
 	}
 
 	if req.Writes() && d.Engine == nil {
@@ -440,6 +449,33 @@ func remoteObjectFieldAliases(model RemoteObjectModelDescriptor) map[string]stri
 		}
 	}
 	return allowed
+}
+
+// readTimes puts the text of datetimes and times in the form of their fields. It
+// gives the first field whose text is neither.
+func (d RemoteObjectData) readTimes(object string, fields map[string]storage.Value, nulls map[string]bool) (name, text string, ok bool) {
+	zone := d.Zone
+	if zone == nil {
+		zone = time.UTC
+	}
+	definition := d.Org.Objects[object].Definition
+	for _, name := range slices.Sorted(maps.Keys(fields)) {
+		_, field, known := storage.ResolveFieldDefinition(definition, d.Org.Namespace, name)
+		if !known || field.Type != storage.FieldDateTime && field.Type != storage.FieldTime || fields[name].Kind != storage.ValueString {
+			continue
+		}
+		value, ok := storage.PageTimeValue(field, fields[name].String, zone)
+		if !ok {
+			return name, fields[name].String, false
+		}
+		if value.Kind == storage.ValueNull {
+			delete(fields, name)
+			nulls[name] = true
+			continue
+		}
+		fields[name] = value
+	}
+	return "", "", true
 }
 
 func remoteObjectStorageFields(allowed map[string]string, raw map[string]any) (map[string]storage.Value, map[string]bool, error) {

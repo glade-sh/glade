@@ -304,6 +304,10 @@ func (vm *VM) beginPlatformEventInterview() func() error {
 // flowApexFaultDetail is the $Flow.FaultMessage text of an Apex action that
 // threw (native PE06B and PE06E rows, APIs 62.0 and 67.0, every route).
 func (vm *VM) flowApexFaultDetail(err error) string {
+	var refusal *dml.FlowActionRefusal
+	if errors.As(err, &refusal) {
+		return refusal.Detail
+	}
 	var failure *RuntimeError
 	if !errors.As(err, &failure) {
 		return ""
@@ -486,6 +490,10 @@ func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result,
 		vm.heapMapLiteral = parentMapLiteral
 		vm.heapFrameTotal = parentFrames
 	}()
+	endLog := func(error) {}
+	if len(records) > 0 {
+		endLog = vm.beginSubscriberLog(result, vm.triggersForOperation(records[0].Object, triggerTimingAfter, "insert"), user)
+	}
 	vm.eventSubscriberTriggerDepth++
 	_, err := vm.runEachTrigger(triggerTimingAfter, "insert", records, func(trigger Trigger) ([]dml.Result, error) {
 		if ownTransactions {
@@ -494,30 +502,11 @@ func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result,
 		return vm.runTrigger(trigger, records, nil, result)
 	})
 	vm.eventSubscriberTriggerDepth--
+	endLog(err)
 	if err == nil && vm.testContext != nil {
 		storage.AdvanceProjectEventSubscriberTestPositions(vm.Org, records)
 	}
 	return err
-}
-
-// Captured event Flow inputs bind $Record directly. Source-class wrappers and
-// other input shapes retain the shared named-field binding path.
-func (vm *VM) platformEventFlowActionInput(action storage.FlowAction, record storage.Record, method Method, elementType string) (Value, bool) {
-	if !vm.hasPlatformEventMetadata(record.Object) || len(method.Params) != 1 || len(action.Inputs) != 1 {
-		return Value{}, false
-	}
-	if _, sourceClass := vm.lookupClass(elementType); sourceClass {
-		return Value{}, false
-	}
-	objectName, ok := vm.resolveObjectName(elementType)
-	if !ok || !strings.EqualFold(objectName, record.Object) {
-		return Value{}, false
-	}
-	input := action.Inputs[0]
-	if !strings.EqualFold(strings.TrimSpace(input.Name), method.Params[0].Name) || !strings.EqualFold(strings.TrimSpace(input.SourceField), "$Record") {
-		return Value{}, false
-	}
-	return vm.vmValueFromRecord(record), true
 }
 
 // inEventSubscriberTrigger reports Apex running inside an event trigger frame

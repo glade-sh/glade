@@ -70,6 +70,39 @@ func capturedAnonymousAnswer(t *testing.T, f *routeRowsFixture, file string) str
 // texts seen, and is not compared.
 var capturedMethodOutcome = regexp.MustCompile(`(?:; )?\b(\w+)=(?:Fail|Pass) ?`)
 
+// The record Id in the message of a DmlException.
+var capturedErrorID = regexp.MustCompile(` with id [0-9A-Za-z]{18};`)
+
+// The record Ids and the link in the fault message of a flow.
+var (
+	capturedFaultIDs = regexp.MustCompile(` these records: [0-9A-Za-z]{18}\.`)
+	capturedCallID   = regexp.MustCompile(`in this Api call: [0-9A-Za-z]{15,18}\.`)
+	// The record of a refused update, in 15 characters.
+	capturedCrossID = regexp.MustCompile(`on cross-reference id: [0-9A-Za-z]{15,18}:`)
+	// The number of a Case that keeps its queue.
+	capturedCaseNumber = regexp.MustCompile(`the following areas:: Case: [0-9]+`)
+	// The internal error of a flow filter, which has another number for each element.
+	capturedFilterFault = regexp.MustCompile(`^System\.UnexpectedException: Salesforce System Error: \d+-\d+ \(-690955705\) \(-690955705\)$`)
+	capturedLink        = regexp.MustCompile(`href='https:[^']*'`)
+)
+
+// capturedObservation is what the assertion of a test method observed. Some captures hold
+// the exception around it and some do not, and "ID" can stand for an Id. The rows stay as
+// they were captured: both sides of the comparison come through here.
+func capturedObservation(outcome string) string {
+	observed, ok := strings.CutPrefix(outcome, "System.AssertException: Assertion Failed: OBS ")
+	if !ok {
+		return capturedFilterFault.ReplaceAllString(outcome, "System.UnexpectedException: internal error")
+	}
+	observed = capturedErrorID.ReplaceAllString(observed, " with id ID;")
+	observed = capturedFaultIDs.ReplaceAllString(observed, " these records: ID.")
+	observed = capturedKeyIDs.ReplaceAllString(observed, "external id field: [ID, ID]")
+	observed = capturedCallID.ReplaceAllString(observed, "in this Api call: ID.")
+	observed = capturedCrossID.ReplaceAllString(observed, "on cross-reference id: ID:")
+	observed = capturedCaseNumber.ReplaceAllString(observed, "the following areas:: Case: NUMBER")
+	return "OBS " + capturedLink.ReplaceAllString(observed, "href='URL'")
+}
+
 // A capture whose metadata stayed at one version while the classes ran at
 // each API names that version in metadataAPI.
 func compareCapturedAnswers(t *testing.T, name string, metadataAPI ...string) {
@@ -87,7 +120,7 @@ func compareCapturedAnswers(t *testing.T, name string, metadataAPI ...string) {
 	gaps := map[gapKey][2]string{}
 	if _, err := os.Stat(filepath.Join(dir, "gaps.tsv")); err == nil {
 		for _, row := range readReleaseGateTSV(t, filepath.Join(dir, "gaps.tsv"), "id,line,apis,native,glade") {
-			row[3], row[4] = deployCellText.Replace(row[3]), deployCellText.Replace(row[4])
+			row[3], row[4] = capturedObservation(deployCellText.Replace(row[3])), capturedObservation(deployCellText.Replace(row[4]))
 			for api := range strings.FieldsSeq(row[2]) {
 				gaps[gapKey{capturedAnswerKey{row[0], row[1]}, api}] = [2]string{row[3], row[4]}
 			}
@@ -117,7 +150,7 @@ func compareCapturedAnswers(t *testing.T, name string, metadataAPI ...string) {
 		}
 		methods := capturedMethodOutcome.FindAllStringSubmatchIndex(outcome, -1)
 		if len(methods) == 0 || methods[0][0] != 0 {
-			capturedAnswers(id, outcome, native[api])
+			capturedAnswers(id, capturedObservation(outcome), native[api])
 			continue
 		}
 		// One row of a test class holds each of its methods.
@@ -126,7 +159,7 @@ func compareCapturedAnswers(t *testing.T, name string, metadataAPI ...string) {
 			if i+1 < len(methods) {
 				end = methods[i+1][0]
 			}
-			capturedAnswers(classes[id]+"."+outcome[m[2]:m[3]], strings.TrimSpace(outcome[m[1]:end]), native[api])
+			capturedAnswers(classes[id]+"."+outcome[m[2]:m[3]], capturedObservation(strings.TrimSpace(outcome[m[1]:end])), native[api])
 		}
 	}
 	runConformanceAPIVersions(t, slices.Sorted(maps.Keys(native)), func(t *testing.T, api string) {
@@ -192,6 +225,8 @@ func compareCapturedAnswers(t *testing.T, name string, metadataAPI ...string) {
 				outcome := ""
 				if c.Problem != nil {
 					outcome = strings.TrimPrefix(c.Problem.Type+": "+c.Problem.ResultMessage(), ": ")
+					// Some captures hold only what the assertion observed, with "ID" for an Id.
+					outcome = capturedObservation(outcome)
 				}
 				capturedAnswers(c.ClassName+"."+c.MethodName, outcome, glade)
 			}

@@ -1,0 +1,31 @@
+@IsTest private class HpTest {
+    @IsTest static void t_pct_b_plain() { HpKit.pct('b_plain'); }
+    @IsTest static void t_pct_b_times1() { HpKit.pct('b_times1'); }
+    @IsTest static void t_pct_b_times2() { HpKit.pct('b_times2'); }
+    @IsTest static void t_pct_b_per100() { HpKit.pct('b_per100'); }
+    @IsTest static void t_pct_b_plus01() { HpKit.pct('b_plus01'); }
+    @IsTest static void t_pct_b_if1() { HpKit.pct('b_if1'); }
+    @IsTest static void t_pct_b_blankvalue() { HpKit.pct('b_blankvalue'); }
+    @IsTest static void t_pct_b_max1() { HpKit.pct('b_max1'); }
+    @IsTest static void t_pct_b_round0() { HpKit.pct('b_round0'); }
+    @IsTest static void t_pct_b_text() { HpKit.pct('b_text'); }
+    @IsTest static void t_pct_b_equal() { HpKit.pct('b_equal'); }
+    @IsTest static void t_pct_b_varTimes2() { HpKit.pct('b_varTimes2'); }
+    @IsTest static void t_pct_b_getTimes2() { HpKit.pct('b_getTimes2'); }
+    @IsTest static void t_pct_b_number() { HpKit.pct('b_number'); }
+    @IsTest static void t_pct_a_plain() { HpKit.pct('a_plain'); }
+    @IsTest static void t_pct_a_times1() { HpKit.pct('a_times1'); }
+    @IsTest static void t_pct_a_times2() { HpKit.pct('a_times2'); }
+    @IsTest static void t_pct_a_per100() { HpKit.pct('a_per100'); }
+    @IsTest static void t_pct_a_plus01() { HpKit.pct('a_plus01'); }
+    @IsTest static void t_pct_a_if1() { HpKit.pct('a_if1'); }
+    @IsTest static void t_pct_a_blankvalue() { HpKit.pct('a_blankvalue'); }
+    @IsTest static void t_pct_a_max1() { HpKit.pct('a_max1'); }
+    @IsTest static void t_pct_a_round0() { HpKit.pct('a_round0'); }
+    @IsTest static void t_pct_a_text() { HpKit.pct('a_text'); }
+    @IsTest static void t_pct_a_equal() { HpKit.pct('a_equal'); }
+    @IsTest static void t_pct_a_varTimes2() { HpKit.pct('a_varTimes2'); }
+    @IsTest static void t_pct_a_getTimes2() { HpKit.pct('a_getTimes2'); }
+    @IsTest static void t_pct_a_percentFormulaField() { HpKit.pct('a_percentFormulaField'); }
+    @IsTest static void t_pct_a_number() { HpKit.pct('a_number'); }
+}

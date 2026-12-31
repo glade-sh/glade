@@ -36,6 +36,49 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Git Bash on a Windows release runner: Python is "python", and its shasum opens
+# files in text mode, which changes the bytes it hashes.
+case "$(uname -s)" in
+	MINGW* | MSYS*)
+		export PYTHONUTF8=1
+		python3() { python "$@"; }
+		shasum() { python "${ROOT}/scripts/windows-shasum.py" "$@"; }
+		;;
+esac
+
+# The Windows archive. Fixed times and order, so equal inputs give equal bytes.
+write_windows_archive() {
+	ZIP_SOURCE_DIR="$1" ZIP_ARCHIVE_PATH="$2" python3 - <<'PY'
+import os
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+source = Path(os.environ["ZIP_SOURCE_DIR"])
+files = []
+for top in ("glade.exe", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES", "share"):
+    path = source / top
+    if path.is_file():
+        files.append(path)
+    elif path.is_dir():
+        files.extend(child for child in path.rglob("*") if child.is_file())
+    else:
+        raise SystemExit(f"ERROR: release member is missing: {top}")
+seen = {}
+for path in files:
+    name = path.relative_to(source).as_posix()
+    if seen.setdefault(name.lower(), name) != name:
+        raise SystemExit(f"ERROR: release members differ only in case: {seen[name.lower()]} and {name}")
+with ZipFile(os.environ["ZIP_ARCHIVE_PATH"], "x") as archive:
+    for path in sorted(files, key=lambda item: item.relative_to(source).as_posix()):
+        name = path.relative_to(source).as_posix()
+        member = ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+        member.create_system = 3
+        member.external_attr = (0o100755 if name == "glade.exe" else 0o100644) << 16
+        member.compress_type = ZIP_DEFLATED
+        archive.writestr(member, path.read_bytes(), compresslevel=9)
+PY
+}
+
 write_deterministic_payload_archive() {
 	local source_dir="$1"
 	local archive_path="$2"
@@ -406,6 +449,13 @@ consume_platform_payload() {
 		dataweave_sha256="$(shasum -a 256 <"${dataweave_path}" | awk '{print $1}')"
 		platform_ldflags="${LDFLAGS} -X github.com/glade-sh/glade/internal/dataweave.ReleaseURL=https://github.com/glade-sh/glade/releases/download/${VERSION}/${dataweave_asset}"
 		platform_ldflags+=" -X github.com/glade-sh/glade/internal/dataweave.ReleaseSHA256=${dataweave_sha256}"
+		if [[ "${goos}" == "windows" ]]; then
+			# glade.exe must not need the compiler's DLLs on the user's computer.
+			platform_ldflags+=" -linkmode=external -extldflags=-static"
+			# An unpacked zip, also from Scoop or winget, uses the toolchain beside
+			# glade.exe, and only the one this program was built with.
+			platform_ldflags+=" -X github.com/glade-sh/glade/internal/gladehome.PackagedPayloadSHA256=$(shasum -a 256 <"${platform_root}/share/glade/PAYLOAD-SHA256SUMS.txt" | awk '{print $1}')"
+		fi
 		CGO_ENABLED=1 go build -trimpath -ldflags "${platform_ldflags}" -o "${platform_root}/${binary}" ./cmd/glade
 	)
 	if [[ "${goos}" == "darwin" ]]; then
@@ -428,10 +478,7 @@ consume_platform_payload() {
 	cp "${ROOT}/NOTICE" "${platform_root}/NOTICE"
 	cp "${ROOT}/THIRD_PARTY_NOTICES.md" "${platform_root}/THIRD_PARTY_NOTICES/README.md"
 	if [[ "${goos}" == "windows" ]]; then
-		(
-			cd "${platform_root}"
-			zip -qr "${DIST_DIR}/${archive}" "${binary}" LICENSE NOTICE THIRD_PARTY_NOTICES share
-		)
+		write_windows_archive "${platform_root}" "${DIST_DIR}/${archive}"
 	else
 		tar -C "${platform_root}" -czf "${DIST_DIR}/${archive}" "${binary}" LICENSE NOTICE THIRD_PARTY_NOTICES share
 	fi
@@ -444,7 +491,9 @@ consume_platform_payload() {
 
 	verifydir="$(mktemp -d "${workdir}/verify.XXXXXX")"
 	if [[ "${goos}" == "windows" ]]; then
-		unzip -q "${DIST_DIR}/${archive}" -d "${verifydir}"
+		python3 -m zipfile -e "${DIST_DIR}/${archive}" "${verifydir}"
+		# zipfile does not restore modes, and a cross-built check runs the program.
+		chmod +x "${verifydir}/${binary}"
 	else
 		tar -C "${verifydir}" -xzf "${DIST_DIR}/${archive}"
 	fi

@@ -273,3 +273,37 @@ func TestHeapActivePageAndLimit(t *testing.T) {
 		t.Errorf("page changed the class load checkpoint by %d", got)
 	}
 }
+
+// The first AccessType value loads the enum, whatever gives it, in both tiers.
+// Its name costs nothing more. A helper that a trigger calls loads nothing.
+func TestAccessTypeLoadsWithItsFirstValue(t *testing.T) {
+	for _, bound := range []bool{false, true} {
+		defer SetBoundTier(bound)()
+		for body, want := range map[string]int{
+			"": 8, "AccessType a = AccessType.READABLE;": 108, "AccessType a = AccessType.valueOf('READABLE');": 108,
+			"String s = AccessType.READABLE.name();": 108, "AccessType a = AccessType.READABLE; String s = a.name();": 108,
+			"if (AccessType.READABLE == AccessType.UPDATABLE) { System.debug(1); }": 108,
+		} {
+			if got := savedFrameReading(t, "62.0", "Integer opening = Limits.getHeapSize(); "+body+" Integer finish = Limits.getHeapSize(); System.debug(finish - opening);"); got != want {
+				t.Errorf("bound=%t %q: %d, want %d", bound, body, got, want)
+			}
+		}
+	}
+	machine := New(nil)
+	machine.EnableTestContext()
+	machine.heapMaySample, machine.limitCaps.nativeDefaults = true, true
+	machine.currentMethod = Method{ClassName: "Reader", APIVersion: "62.0"}
+	machine.testExecutionEntry = &testExecutionEntry{className: "Reader", heapClass: "Reader"}
+	constant, _ := builtinEnumStaticValue("AccessType", "READABLE")
+	for _, tc := range []struct {
+		name            string
+		trigger, runAs  int
+		wantLibraryLoad bool
+	}{{"helper of a trigger", 1, 0, false}, {"System.runAs", 0, 1, false}, {"the test", 0, 0, true}} {
+		machine.triggerDepth, machine.testContext.RunAsDepth = tc.trigger, tc.runAs
+		machine.noteEnumConstant(constant)
+		if got := machine.testExecutionEntry.heapLibraries["AccessType"]; got != tc.wantLibraryLoad {
+			t.Errorf("%s: loaded %v", tc.name, got)
+		}
+	}
+}

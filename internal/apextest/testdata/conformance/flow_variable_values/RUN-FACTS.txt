@@ -1,0 +1,7 @@
+capture: flow-variables, 2026-12-28, points 1 to 3 of the same runs as flow_decisions, 62.0, user
+en_US, America/Los_Angeles. org.tsv: the first pass of the first org.
+Records v1 to v5: N and Cur 1234.5, 7, 0, -1234567.89, empty; Pct 12.5, 7, 0, -0.5, empty; Day
+5 Jan 2026, then 31 Dec 2026, empty; At 5 Jan 2026 02:30Z, then 1 Jul 2026 20:05Z, empty; Box true,
+then false; Pick a, then b, empty; T abc, then x, empty.
+gaps.tsv: none_Box, as equalsZero in flow_empty_numbers: after the save the text of the fourth and
+later records is "Too many retries of batch save"; before the save Glade refuses the whole save.

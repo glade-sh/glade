@@ -10,6 +10,7 @@ import { createRecord, updateRecord, getRecord } from "lightning/uiRecordApi";
 import { getObjectInfo } from "lightning/uiObjectInfoApi";
 import locale from "@salesforce/i18n/locale";
 import currency from "@salesforce/i18n/currency";
+import { dateToText, instantToLocal, localToInstant, textToDate, textToTime, timeToText } from "./zonedTime.mjs";
 
 const COMMON_PROPS = [
   "label",
@@ -213,6 +214,27 @@ function createComponent(selector, render) {
       this.dispatchEvent(new CustomEvent("change", { bubbles: true, composed: true, detail: { value: parsed } }));
     }
 
+    // A datetime has an input for the day and one for the time, in the user's
+    // zone. The value stays in UTC, and it stays as it was until both are read.
+    // The event follows the captured one of a date: the ISO form, or null.
+    handleTimeChange(event) {
+      event.stopPropagation();
+      const kind = String(this.__fieldMetadata?.dataType || "").toLowerCase();
+      const part = event.target.dataset.timePart;
+      const texts = { ...timeFieldTexts(this, kind), [part]: event.target.value };
+      // The other half keeps its seconds, which its text does not show.
+      const local = kind === "datetime" && !this.__timeTexts ? instantToLocal(this.value) : null;
+      const date = kind === "datetime" ? textToDate(texts.date) : "";
+      const time = local && part === "date" && texts.time.trim() ? local.time : textToTime(texts.time);
+      const empty = !texts.date.trim() && !texts.time.trim();
+      const readable = empty || date !== null && time !== null;
+      this.__timeTexts = readable ? undefined : texts;
+      this.__fieldError = readable ? "" : `${this.label || normalizeFieldName(this.fieldName)}\nYour entry does not match the allowed format ` +
+        `${kind === "datetime" ? dateFormatExample() + ", " : ""}${timeToText("11:30")}.`;
+      this.value = empty || !readable ? null : kind === "datetime" ? localToInstant(date, time) : time + "Z";
+      this.dispatchEvent(new CustomEvent("change", { bubbles: true, composed: true, detail: { value: this.value } }));
+    }
+
     handleFormFieldChange(event) {
       const fieldName = normalizeFieldName(event?.detail?.fieldName || event?.target?.fieldName || event?.target?.dataset?.fieldName);
       if (!fieldName) return;
@@ -235,7 +257,7 @@ function createComponent(selector, render) {
         detail: { fields },
       });
       this.dispatchEvent(submitEvent);
-      if (!submitEvent.defaultPrevented) this.saveRecord(fields);
+      if (!submitEvent.defaultPrevented) this.saveRecord(changedFormFields(this, fields));
     }
 
     submit(fields) {
@@ -515,6 +537,7 @@ function createComponent(selector, render) {
         this.__fieldValue = this.__initialValue;
         this.__fieldError = "";
         this.__dateText = undefined;
+        this.__timeTexts = undefined;
         this.__openPicklist = undefined;
       } else this.value = this.__initialValue ?? "";
       this.dirty = false;
@@ -542,6 +565,12 @@ function createComponent(selector, render) {
     }
 
     reportValidity() {
+      if (["datetime", "time"].includes(String(this.__fieldMetadata?.dataType || "").toLowerCase())) {
+        if (this.__timeTexts) return false;
+        const missing = validityMessage({ required: validationRequired(this), value: this.value, customError: this.__customValidityMessage });
+        if (missing) this.__fieldError = missing;
+        return !missing;
+      }
       const control = formControl(this);
       syncControlValue(control, this);
       const message = validityMessage({ required: validationRequired(this), value: this.value, customError: this.__customValidityMessage, type: inputTypeForField(this) });
@@ -719,7 +748,7 @@ function createComponent(selector, render) {
       },
     });
   }
-  const track = isFieldSelector(selector) ? { __fieldValue: 1, __fieldMetadata: 1, __fieldError: 1, __required: 1, __openPicklist: 1, __dateText: 1,
+  const track = isFieldSelector(selector) ? { __fieldValue: 1, __fieldMetadata: 1, __fieldError: 1, __required: 1, __openPicklist: 1, __dateText: 1, __timeTexts: 1,
     __referenceRecord: 1, __referenceInfo: 1, __personNameMembers: 1 } :
     isRecordFormSelector(selector) ? { __editing: 1 } : {};
   if (isFieldSelector(selector) || isRecordFormSelector(selector)) decorators.track = track;
@@ -748,6 +777,7 @@ function renderInputField($api, $cmp) {
       ...renderFieldPicklist($api, $cmp, options, $cmp.value, "", 2), errorNode,
     ]))];
   }
+  if (metadataType === "datetime" || metadataType === "time") return renderTimeField($api, $cmp, metadataType, labelNode, errorNode);
   const multiline = metadataType === "textarea" || $cmp.__fieldMetadata.extraTypeInfo === "PlainTextArea";
   const date = metadataType === "date";
   const displayValue = date ? $cmp.__dateText ?? displayFieldDate($cmp.value) : $cmp.value;
@@ -768,6 +798,31 @@ function renderInputField($api, $cmp) {
   }
   if (!multiline || $cmp.__fieldError) controls.push(errorNode);
   return [h("div", { classMap: { "slds-form-element": true }, key: 0 }, $api.f(controls))];
+}
+
+// timeFieldTexts gives what the inputs show: what the user typed while it cannot
+// be read, or the value. Text that an older version stored has no zone and is
+// shown as it is, in place of the day.
+function timeFieldTexts(component, kind) {
+  if (component.__timeTexts) return component.__timeTexts;
+  const value = component.value ?? "";
+  if (value === "") return { date: "", time: "" };
+  if (kind === "time") return { date: "", time: timeToText(value) };
+  const local = instantToLocal(value);
+  return local ? { date: dateToText(local.date), time: timeToText(local.time) } : { date: String(value), time: "" };
+}
+
+function renderTimeField($api, $cmp, kind, labelNode, errorNode) {
+  const { h, t, b } = $api;
+  const texts = timeFieldTexts($cmp, kind);
+  const input = (part, key) => h("input", {
+    classMap: { "slds-input": true },
+    attrs: { type: "text", "data-time-part": part, "aria-label": (kind === "datetime" ? (part === "date" ? "Date" : "Time") : null), "aria-invalid": $cmp.__fieldError ? "true" : undefined },
+    props: { value: texts[part], disabled: Boolean($cmp.disabled), required: Boolean($cmp.required), readOnly: Boolean($cmp.readOnly) },
+    key, on: { change: b($cmp.handleTimeChange) },
+  });
+  const controls = kind === "datetime" ? [input("date", 2), input("time", 6)] : [input("time", 2)];
+  return [h("div", { classMap: { "slds-form-element": true }, key: 0 }, $api.f([labelNode, ...controls, errorNode]))];
 }
 
 // Native API 68 capture (record-edit-form, Contact Email): an Email field
@@ -1181,6 +1236,15 @@ export function readRecordDisplayValue(record, fieldName) {
   const field = record?.fields?.[normalizeFieldName(fieldName)];
   if (field && typeof field === "object") return field.displayValue ?? field.value ?? "";
   return field ?? "";
+}
+
+// changedFormFields leaves out the fields that still have the value of the
+// loaded record. A value that a listener put into the fields counts as changed.
+function changedFormFields(form, fields) {
+  const loaded = form.recordId && form.data?.record?.fields;
+  if (!loaded) return fields;
+  return Object.fromEntries(Object.entries(fields).filter(([name, value]) =>
+    !(name in loaded) || JSON.stringify(value ?? null) !== JSON.stringify(loaded[name]?.value ?? null)));
 }
 
 export function collectFormFields(root) {

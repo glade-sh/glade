@@ -81,11 +81,34 @@ func (vm *VM) masterAccess(master string, parent storage.Record, userID string, 
 	return vm.recordRights(master, parent, userID, recordAccessRequest{edit: true, depth: depth})
 }
 
+// lookupParentHidden reports a parent that the user is known not to read. It is
+// the answer of masterAccess, without the right to edit that a lookup does not
+// need. What a query shows of a parent is parentHidden.
+func (vm *VM) lookupParentHidden(object string, parent storage.Record, userID string) bool {
+	key := masterAccessKey{recordAccessActor{userID, vm.permAssignAll}, object, parent.ID}
+	pass := vm.recordAccess
+	if pass != nil {
+		if hidden, found := pass.hiddenParents[key]; found {
+			return hidden
+		}
+	}
+	read, _, known := vm.recordRights(object, parent, userID, recordAccessRequest{edit: true, lookup: true})
+	hidden := known && !read
+	if pass != nil {
+		if pass.hiddenParents == nil {
+			pass.hiddenParents = make(map[masterAccessKey]bool)
+		}
+		pass.hiddenParents[key] = hidden
+	}
+	return hidden
+}
+
 type recordAccessRequest struct {
 	// A query needs only read access. A reference may need both rights.
 	update         bool // DML only needs the edit decision.
 	access         bool // UserRecordAccess ignores query-only restrictions.
 	edit           bool
+	lookup         bool // Stops once the row is readable. The other answers are then open.
 	depth          int
 	allowFileLinks bool
 	links          *contentDocumentLinkLookup
@@ -139,6 +162,9 @@ func (vm *VM) recordRights(object string, row storage.Record, userID string, req
 			return all || vm.userModeRestrictedRecordVisible(object, row, userID, request.allowFileLinks, request.links), false, false
 		}
 		read = all || vm.userModeRestrictedRecordVisible(object, row, userID, request.allowFileLinks, request.links)
+		if read && request.lookup {
+			return true, false, false
+		}
 	}
 	if request.update && !edit || !request.update && (!read || request.edit) {
 		level := vm.internalGrant(object, row, userID, request.update)

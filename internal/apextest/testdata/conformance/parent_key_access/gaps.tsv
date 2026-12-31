@@ -1,3 +1,0 @@
-id	apis	native	glade
-pairDefault	50.0 62.0 67.0 68.0	compile: Invalid field for upsert, must be an External Id custom or standard indexed field: ChildKey__c	compile: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
-pairSystem	50.0 62.0 67.0 68.0	compile: Invalid field for upsert, must be an External Id custom or standard indexed field: ChildKey__c	compile: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.

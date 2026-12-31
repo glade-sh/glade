@@ -1,0 +1,28 @@
+route	case	first	last	outcome
+rt	Datetime_date	50	68	saved | calls 1: size 1 {[Datetime] "2026-01-01T00:00:00.000Z"}
+rt	Decimal_rec	50	51	saved | calls 1: size 1 {[Decimal,Double] 1.5}
+rt	Decimal_rec	52	68	saved | calls 1: size 1 {[Decimal,Double] 1.50}
+rt	Decimal_whole	50	51	saved | calls 1: size 1 {[Decimal,Double] 1.0}
+rt	Decimal_whole	52	68	saved | calls 1: size 1 {[Decimal,Double] 1}
+rt	Id_emptyVar	50	64	REFUSED APEX_FAILED We can't save this record because the “F” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+rt	Id_emptyVar	65	68	saved | calls 1: size 1 {null}
+rt	Integer_big	50	57	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “F” process failed. Give your Salesforce admin these details. Overflow | calls 0
+rt	Integer_big	58	68	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “F” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+rt	Integer_fraction	50	57	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “F” process failed. Give your Salesforce admin these details. Rounding necessary | calls 0
+rt	Integer_fraction	58	68	REFUSED CANNOT_EXECUTE_FLOW_TRIGGER We can't save this record because the “F” process failed. Give your Salesforce admin these details. An error occurred. Try again, or contact Salesforce Customer Support and provide this error ID: N | calls 0
+rt	String_blankFormula	50	60	saved | calls 1: size 1 {[String] ""}
+rt	String_blankFormula	61	68	saved | calls 1: size 1 {null}
+rt	String_date	50	68	saved | calls 1: size 1 {[String] "January 1, 2026"}
+rt	String_emptyVar	50	60	saved | calls 1: size 1 {[String] ""}
+rt	String_emptyVar	61	68	saved | calls 1: size 1 {null}
+rt	String_number	50	68	saved | calls 1: size 1 {[String] "1.5"}
+rt	String_recEmpty	50	60	saved | calls 1: size 1 {[String] ""}
+rt	String_recEmpty	61	68	saved | calls 1: size 1 {null}
+rt	wId_emptyVar	50	64	REFUSED INVALID_INPUT We can't save this record because the “F” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: An Apex error occurred: System.StringException: Invalid id: | calls 0
+rt	wId_emptyVar	65	68	saved | calls 1: size 1 {all fields null}
+rt	wString_emptyVar	50	60	saved | calls 1: size 1 {fString [String] ""}
+rt	wString_emptyVar	61	68	saved | calls 1: size 1 {all fields null}
+auto	String_emptyVar	50	60	done | calls 1: size 1 {[String] ""}
+auto	String_emptyVar	61	68	done | calls 1: size 1 {null}
+auto	wId_emptyVar	50	64	FAILED System.FlowException An Apex error occurred: System.StringException: Invalid id: | calls 0
+auto	wId_emptyVar	65	68	done | calls 1: size 1 {all fields null}

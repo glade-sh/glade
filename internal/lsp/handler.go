@@ -556,6 +556,9 @@ func TestDiagnostics(run testreport.Run) []diagnostic.Diagnostic {
 			if name != "" {
 				message = name + ": " + message
 			}
+			if hint := testCase.Problem.Hint; hint != "" {
+				message += "\n" + hint
+			}
 			diag := diagnostic.Diagnostic{
 				Severity: diagnostic.Error,
 				Code:     "GLADETEST001",

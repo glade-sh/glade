@@ -225,12 +225,22 @@ func seedProjectMutingPermissionSet(org *storage.OrgState, p project.Project, na
 		metadata.FieldPermissions = filtered
 		cache[file] = permissionSetMetadataCacheEntry{metadata: metadata, ok: true}
 	}
-	state.PutRecord(id, storage.Record{ID: id, Object: "MutingPermissionSet", Fields: map[string]storage.Value{
+	fields := map[string]storage.Value{
 		"DeveloperName": storage.StringValue(name),
 		"MasterLabel":   storage.StringValue(label),
-	}})
+	}
+	if muted := permissionSetCustomPermissionValues(cache[file].metadata); len(muted) != 0 {
+		// NATIVE muted_and_expired_grants/grants-org.tsv custMuted istest 50.0, 62.0
+		fields["CustomPermissions"] = storage.ListValue(muted...)
+	}
+	// NATIVE muted_and_expired_grants/versions-org.tsv taskMuted istest 49.0, 50.0, 62.0
+	setUserPermissionFields(state.Definition, fields, cache[file].metadata.UserPermissions)
+	state.PutRecord(id, storage.Record{ID: id, Object: "MutingPermissionSet", Fields: fields})
 	org.Objects["MutingPermissionSet"] = state
 	applyProjectPermissionSetMetadataPermissions(p.ReadFile, org, file, string(id), &generator, objectPermissionRecordKeys(org.Objects["ObjectPermissions"]), fieldPermissionRecordKeys(org.Objects["FieldPermissions"]), cache)
+	// Its rows list what the group does not give: storage.GivesListed.
+	// NATIVE muted_setup_access/org.tsv rows_MsShut istest 49.0, 50.0, 67.0
+	applyProjectSecurityEntityGrants(org, p, id, cache[file].metadata, &generator)
 	org.IDSequences = generator.Sequences
 	return id, true
 }

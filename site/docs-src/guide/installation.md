@@ -38,7 +38,14 @@ No Salesforce project, login or editor is needed to install.
 | macOS | amd64 | supported release archive |
 | Linux | amd64 | supported release archive |
 | Linux | arm64 | supported release archive |
-| Windows | amd64/arm64 | no native release archive; source builds and WSL are not verified |
+| Windows | amd64 | release archive (zip) in releases that passed the Windows check |
+| Windows | arm64 | release archive (zip) in releases that passed the Windows check |
+
+On Windows, install with PowerShell. The rest of this page shows macOS and Linux commands; [Windows install](https://github.com/glade-sh/glade/blob/main/docs/INSTALL.md#windows-install) has the Windows settings and uninstall.
+
+```powershell
+irm https://glade.sh/install.ps1 | iex
+```
 
 ## Install and verify
 
@@ -110,7 +117,8 @@ troubleshooting](/help/#the-installer-stops).
 Get `SHA256SUMS.txt` and `glade_vX.Y.Z_<os>_<cpu>.tar.gz` from
 [GitHub Releases](https://github.com/glade-sh/glade/releases) or
 `https://downloads.glade.sh/vX.Y.Z/<filename>`. Replace `vX.Y.Z` with the
-published tag. For `<os>`, choose `darwin` for macOS or `linux`. For
+published tag. For `<os>`, choose `darwin` for macOS or `linux`. A Windows
+archive is `glade_vX.Y.Z_windows_<cpu>.zip`. For
 `<cpu>`, choose `arm64` for Apple silicon or other ARM64 systems, or
 `amd64` for x86-64. The `glade-release-artifacts-*.tar.gz` asset is the
 release audit bundle.

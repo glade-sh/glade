@@ -1,0 +1,1 @@
+public class AqTakeD { @InvocableMethod(label='AqTakeD') public static void call(List<Datetime> vals) { for (Datetime v : vals) AqLog.calls.add('got ' + (v == null ? 'null' : String.valueOf(v.formatGmt('yyyy-MM-dd HH:mm')))); } }

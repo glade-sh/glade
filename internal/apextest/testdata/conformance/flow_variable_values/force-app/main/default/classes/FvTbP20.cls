@@ -1,0 +1,35 @@
+@IsTest private class FvTbP20 {
+    @IsTest static void t_number_add() { FvKit.go('b', 'number_add', 'val', false); }
+    @IsTest static void t_number_subtract() { FvKit.go('b', 'number_subtract', 'val', false); }
+    @IsTest static void t_number_addTwice() { FvKit.go('b', 'number_addTwice', 'val', false); }
+    @IsTest static void t_number_addField() { FvKit.go('b', 'number_addField', 'val', false); }
+    @IsTest static void t_number_default_addField() { FvKit.go('b', 'number_default_addField', 'val', false); }
+    @IsTest static void t_number_default0_add() { FvKit.go('b', 'number_default0_add', 'val', false); }
+    @IsTest static void t_number_none() { FvKit.go('b', 'number_none', 'val', false); }
+    @IsTest static void t_currency_add() { FvKit.go('b', 'currency_add', 'val', false); }
+    @IsTest static void t_currency_addField() { FvKit.go('b', 'currency_addField', 'val', false); }
+    @IsTest static void t_field_addDays() { FvKit.go('b', 'field_addDays', 'val', false); }
+    @IsTest static void t_field_subtractDays() { FvKit.go('b', 'field_subtractDays', 'val', false); }
+    @IsTest static void t_date_add() { FvKit.go('b', 'date_add', 'val', false); }
+    @IsTest static void t_text_add() { FvKit.go('b', 'text_add', 'val', false); }
+    @IsTest static void t_text_addTwice() { FvKit.go('b', 'text_addTwice', 'val', false); }
+    @IsTest static void t_text_addField() { FvKit.go('b', 'text_addField', 'val', false); }
+    @IsTest static void t_text_addEmptyBoth() { FvKit.go('b', 'text_addEmptyBoth', 'val', false); }
+    @IsTest static void t_count_N() { FvKit.go('b', 'count_N', 'val', false); }
+    @IsTest static void t_countTwice_N() { FvKit.go('b', 'countTwice_N', 'val', false); }
+    @IsTest static void t_count_Pct() { FvKit.go('b', 'count_Pct', 'val', false); }
+    @IsTest static void t_countTwice_Pct() { FvKit.go('b', 'countTwice_Pct', 'val', false); }
+    @IsTest static void t_count_Day() { FvKit.go('b', 'count_Day', 'val', false); }
+    @IsTest static void t_countTwice_Day() { FvKit.go('b', 'countTwice_Day', 'val', false); }
+    @IsTest static void t_count_At() { FvKit.go('b', 'count_At', 'val', false); }
+    @IsTest static void t_countTwice_At() { FvKit.go('b', 'countTwice_At', 'val', false); }
+    @IsTest static void t_count_Box() { FvKit.go('b', 'count_Box', 'val', false); }
+    @IsTest static void t_countTwice_Box() { FvKit.go('b', 'countTwice_Box', 'val', false); }
+    @IsTest static void t_count_Pick() { FvKit.go('b', 'count_Pick', 'val', false); }
+    @IsTest static void t_countTwice_Pick() { FvKit.go('b', 'countTwice_Pick', 'val', false); }
+    @IsTest static void t_count_T() { FvKit.go('b', 'count_T', 'val', false); }
+    @IsTest static void t_countTwice_T() { FvKit.go('b', 'countTwice_T', 'val', false); }
+    @IsTest static void t_count_Record() { FvKit.go('b', 'count_Record', 'val', false); }
+    @IsTest static void t_count_none() { FvKit.go('b', 'count_none', 'val', false); }
+    @IsTest static void t_isNull_unfilled() { FvKit.go('b', 'isNull_unfilled', 'val', false); }
+}

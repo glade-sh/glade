@@ -172,13 +172,23 @@ type orgQueryContext struct {
 		ReadField(string, string) bool
 		LookupParent(string, ObjectState, ID) (Record, bool)
 	}
+	// ParentVisible answers for a parent that a projection of an Apex query
+	// reads. Nil shows every parent.
+	ParentVisible func(object string, parent Record) bool
+	// HidesSetLicenses makes License of a permission set null in a projection.
+	HidesSetLicenses bool
 	// DisplayUser holds the time zone and locale of a read projection, whose
 	// own User rows are only those its reader selected.
 	DisplayUser      *Record
 	RESTQueryVersion string
 	// EarlierChildNames keeps the child relationship names that Glade 0.5.4
 	// built, for code saved before API 50.
-	EarlierChildNames       bool
+	EarlierChildNames bool
+	// NamedLookupsOnly refuses a path through a standard lookup without a
+	// relationship name (StandardLookupUnnamed).
+	NamedLookupsOnly bool
+	// NullNameColumns is that of the ExecutionContext of the query.
+	NullNameColumns         bool
 	ToolingQueryVersion     string
 	formulaUserID           ID
 	formulaPermissionFields map[string]Value
@@ -194,6 +204,7 @@ type OrgState struct {
 	sourceNamespaces []string
 	localJobs        map[ID]LocalJob
 	localClaim       *localJobLease
+	replacements     uint64 // saved under metaOrgReplacements
 	localJobClock    func() time.Time
 	// The Tooling request version belongs to the running named test.
 	testToolingAPIVersion string
@@ -477,6 +488,9 @@ type MetadataRegistry struct {
 	// CaseClosedStatuses holds the closed values of the project's standard value
 	// set CaseStatus. It is empty when the project has no such set.
 	CaseClosedStatuses []string `json:"caseClosedStatuses,omitempty"`
+	// StatusValues holds the values of the project's standard value sets TaskStatus and
+	// OpportunityStage.
+	StatusValues []StatusValue `json:"statusValues,omitempty"`
 	// PackageFieldsNarrow is set when the project declares package
 	// dependencies with known namespaces. A namespaced custom field that a
 	// standard object lacks is then accepted only for a namespace listed in
@@ -1044,14 +1058,18 @@ type WorkflowTask struct {
 	Protected        bool   `json:"protected,omitempty"`
 }
 
+// RuleUserPrefix starts the field of a rule criterion on the running user.
+const RuleUserPrefix = "$User."
+
 type WorkflowRule struct {
-	Name         string                 `json:"name"`
-	Active       bool                   `json:"active,omitempty"`
-	Formula      string                 `json:"formula,omitempty"`
-	Criteria     []WorkflowCriteriaItem `json:"criteria,omitempty"`
-	FieldUpdates []WorkflowFieldUpdate  `json:"fieldUpdates,omitempty"`
-	EmailAlerts  []WorkflowEmailAlert   `json:"emailAlerts,omitempty"`
-	Tasks        []WorkflowTask         `json:"tasks,omitempty"`
+	Name          string                 `json:"name"`
+	Active        bool                   `json:"active,omitempty"`
+	Formula       string                 `json:"formula,omitempty"`
+	BooleanFilter string                 `json:"booleanFilter,omitempty"`
+	Criteria      []WorkflowCriteriaItem `json:"criteria,omitempty"`
+	FieldUpdates  []WorkflowFieldUpdate  `json:"fieldUpdates,omitempty"`
+	EmailAlerts   []WorkflowEmailAlert   `json:"emailAlerts,omitempty"`
+	Tasks         []WorkflowTask         `json:"tasks,omitempty"`
 }
 
 type WorkflowCriteriaItem struct {
@@ -1060,8 +1078,11 @@ type WorkflowCriteriaItem struct {
 	Value       string `json:"value,omitempty"`
 	SourceField string `json:"sourceField,omitempty"`
 	// Formula supplies a dynamic right operand for a Get Records filter
-	// or a before-save Decision date comparison.
+	// or a Decision.
 	Formula string `json:"formula,omitempty"`
+	// FieldFormula is the expression of a formula on the left of a Decision's
+	// condition. Field is its name.
+	FieldFormula string `json:"fieldFormula,omitempty"`
 	// UnreadReference is the resource of a flow's filter whose value Glade does not
 	// know. Value and SourceField are empty then.
 	UnreadReference string `json:"unreadReference,omitempty"`
@@ -1073,6 +1094,9 @@ type WorkflowCriteriaItem struct {
 	// flow, say, and not a field of a record variable or a formula. A filter that was
 	// stored without the mark is not certain.
 	Certain bool `json:"certain,omitempty"`
+	// Fixed is the kind of a fixed value where the kind changes what the filter of a flow
+	// finds: "number" for a number, which a text field compares in its own way.
+	Fixed string `json:"fixed,omitempty"`
 	// bound is the value that the filter compares with, read once when its element
 	// begins. Only a running flow sets it, and it is never stored.
 	bound *Value
@@ -1081,8 +1105,8 @@ type WorkflowCriteriaItem struct {
 	guard FilterGuard
 }
 
-// FilterGuard says which comparison answers for the filter of a running flow. Route is
-// zero until the flow has decided it.
+// FilterGuard is what a running flow has read for a filter. Route holds marks of the flow
+// engine, and is zero until the value has been read.
 type FilterGuard struct {
 	Route uint8
 	// Flow names the flow, and Unread the resource that the engine cannot read.
@@ -1094,7 +1118,7 @@ func (item WorkflowCriteriaItem) Guard() FilterGuard {
 	return item.guard
 }
 
-// SetGuard gives the filter the comparison that answers for it.
+// SetGuard gives the filter what a running flow has read for it.
 func (item *WorkflowCriteriaItem) SetGuard(guard FilterGuard) {
 	item.guard = guard
 }
@@ -1115,11 +1139,16 @@ type WorkflowFieldUpdate struct {
 	Field        string `json:"field"`
 	LiteralValue string `json:"literalValue,omitempty"`
 	// FlowLiteralString marks a present string literal, including an empty one.
-	FlowLiteralString bool   `json:"flowLiteralString,omitempty"`
-	Formula           string `json:"formula,omitempty"`
+	FlowLiteralString bool `json:"flowLiteralString,omitempty"`
+	// FlowUpdateNumber marks a number that a flow's Update Records has as a literal.
+	FlowUpdateNumber bool   `json:"flowUpdateNumber,omitempty"`
+	Formula          string `json:"formula,omitempty"`
 	// FlowFrameFormula marks an individually selected record-triggered Flow formula.
-	FlowFrameFormula bool   `json:"flowFrameFormula,omitempty"`
-	SourceField      string `json:"sourceField,omitempty"`
+	FlowFrameFormula bool `json:"flowFrameFormula,omitempty"`
+	// FormulaType is the declared type of the formula with its scale, "Number:2", for a
+	// text field that takes the result.
+	FormulaType string `json:"formulaType,omitempty"`
+	SourceField string `json:"sourceField,omitempty"`
 	// ActionOutput names a Flow Apex action whose automatically stored
 	// output supplies the value.
 	ActionOutput string `json:"actionOutput,omitempty"`
@@ -1178,6 +1207,11 @@ type FlowRule struct {
 	CustomErrors   []FlowCustomError     `json:"customErrors,omitempty"`
 	ApexPlugins    []FlowApexPluginCall  `json:"apexPlugins,omitempty"`
 	Variables      []FlowVariable        `json:"variables,omitempty"`
+	// Unfilled names what lacks its value because Glade passes over the element that would
+	// have filled it, each with that element: variables, elements for their output, and
+	// single fields of them and of $Record, in small letters. A filter does not take them
+	// for empty (FlowUnfilledBy). It does not change after loading.
+	Unfilled map[string]string `json:"unfilled,omitempty"`
 	// StepTargets stores shared connector targets once. Reference steps name a
 	// target instead of recursively embedding its continuation.
 	StepTargets map[string][]FlowStep `json:"stepTargets,omitempty"`
@@ -1392,6 +1426,8 @@ type FlowVariable struct {
 	IsInput      bool   `json:"isInput,omitempty"`
 	IsOutput     bool   `json:"isOutput,omitempty"`
 	DefaultValue *Value `json:"defaultValue,omitempty"`
+	// Scale is the declared number of decimal places of a Number or Currency.
+	Scale string `json:"scale,omitempty"`
 	// UnreadReference is the resource of the default when Glade does not know its value.
 	UnreadReference string `json:"unreadReference,omitempty"`
 	// DefaultUnknown marks a default of another form that Glade does not model.
@@ -1399,16 +1435,19 @@ type FlowVariable struct {
 }
 
 type FlowBranch struct {
-	Name          string                 `json:"name"`
-	Default       bool                   `json:"default,omitempty"`
-	Formula       string                 `json:"formula,omitempty"`
-	Criteria      []WorkflowCriteriaItem `json:"criteria,omitempty"`
-	Steps         []FlowStep             `json:"steps,omitempty"`
-	FieldUpdates  []WorkflowFieldUpdate  `json:"fieldUpdates,omitempty"`
-	Actions       []FlowAction           `json:"actions,omitempty"`
-	RecordLookups []FlowRecordLookup     `json:"recordLookups,omitempty"`
-	RecordCreates []FlowRecordCreate     `json:"recordCreates,omitempty"`
-	RecordDeletes []FlowRecordDelete     `json:"recordDeletes,omitempty"`
+	Name     string                 `json:"name"`
+	Default  bool                   `json:"default,omitempty"`
+	Formula  string                 `json:"formula,omitempty"`
+	Criteria []WorkflowCriteriaItem `json:"criteria,omitempty"`
+	// CriteriaLogic combines the numbered criteria (FlowLogicHolds). Empty means that
+	// every one must be met.
+	CriteriaLogic string                `json:"criteriaLogic,omitempty"`
+	Steps         []FlowStep            `json:"steps,omitempty"`
+	FieldUpdates  []WorkflowFieldUpdate `json:"fieldUpdates,omitempty"`
+	Actions       []FlowAction          `json:"actions,omitempty"`
+	RecordLookups []FlowRecordLookup    `json:"recordLookups,omitempty"`
+	RecordCreates []FlowRecordCreate    `json:"recordCreates,omitempty"`
+	RecordDeletes []FlowRecordDelete    `json:"recordDeletes,omitempty"`
 }
 
 type FlowStep struct {
@@ -1439,6 +1478,9 @@ type FlowAssignment struct {
 	LiteralValue string `json:"literalValue,omitempty"`
 	Formula      string `json:"formula,omitempty"`
 	SourceField  string `json:"sourceField,omitempty"`
+	// FormulaType is the declared type of the formula, or Number for a literal number,
+	// with the scale after a colon: "Number:2". A text takes its form from it.
+	FormulaType string `json:"formulaType,omitempty"`
 	// Merge holds the parts of a String assignment that merges a Number or Date
 	// resource. It applies only for a user locale captured natively; any other
 	// locale runs the unrewritten LiteralValue.
@@ -1483,16 +1525,13 @@ type FlowActionOutput struct {
 }
 
 type FlowRecordLookup struct {
-	Name                           string `json:"name"`
-	CapturedRelationshipFilterPath string `json:"capturedRelationshipFilterPath,omitempty"`
-	CapturedTestReferenceLookup    bool   `json:"capturedTestReferenceLookup,omitempty"`
-	ObjectName                     string `json:"objectName"`
-	SortField                      string `json:"sortField,omitempty"`
-	SortOrder                      string `json:"sortOrder,omitempty"`
-	CriteriaLogic                  string `json:"criteriaLogic,omitempty"`
-	// CriteriaNumbered is set when the flow gives its filter logic by numbers, such as
-	// "1 AND 2". CriteriaLogic holds "and" for it.
-	CriteriaNumbered                 bool                   `json:"criteriaNumbered,omitempty"`
+	Name                             string                 `json:"name"`
+	CapturedRelationshipFilterPath   string                 `json:"capturedRelationshipFilterPath,omitempty"`
+	CapturedTestReferenceLookup      bool                   `json:"capturedTestReferenceLookup,omitempty"`
+	ObjectName                       string                 `json:"objectName"`
+	SortField                        string                 `json:"sortField,omitempty"`
+	SortOrder                        string                 `json:"sortOrder,omitempty"`
+	CriteriaLogic                    string                 `json:"criteriaLogic,omitempty"`
 	Criteria                         []WorkflowCriteriaItem `json:"criteria,omitempty"`
 	GetFirstRecordOnly               bool                   `json:"getFirstRecordOnly,omitempty"`
 	StoreOutputAutomatically         bool                   `json:"storeOutputAutomatically,omitempty"`
@@ -1509,6 +1548,8 @@ type FlowRecordCreate struct {
 	AssignRecordIDToReference string                `json:"assignRecordIdToReference,omitempty"`
 	InputAssignments          []WorkflowFieldUpdate `json:"inputAssignments,omitempty"`
 	StoreOutputAutomatically  bool                  `json:"storeOutputAutomatically,omitempty"`
+	// QuickAction marks the record of a quick action. It counts against no limit.
+	QuickAction bool `json:"quickAction,omitempty"`
 }
 
 type FlowRecordUpdate struct {
@@ -1525,6 +1566,8 @@ type FlowRecordDelete struct {
 	ObjectName     string                 `json:"objectName"`
 	InputReference string                 `json:"inputReference,omitempty"`
 	Criteria       []WorkflowCriteriaItem `json:"criteria,omitempty"`
+	// CriteriaLogic is empty when every criterion must hold, or else as in FlowRecordUpdate.
+	CriteriaLogic string `json:"criteriaLogic,omitempty"`
 }
 
 type FlowSubflow struct {
@@ -1579,6 +1622,22 @@ type FlowCollectionProcessor struct {
 	SortOrder           string                 `json:"sortOrder,omitempty"`
 	Criteria            []WorkflowCriteriaItem `json:"criteria,omitempty"`
 	FieldMappings       []WorkflowFieldUpdate  `json:"fieldMappings,omitempty"`
+	// CurrentItem is the variable that a filter's conditions read, and CriteriaLogic
+	// combines them as in FlowBranch.
+	CurrentItem   string `json:"currentItem,omitempty"`
+	CriteriaLogic string `json:"criteriaLogic,omitempty"`
+	// SortOptions order the collection itself, the first one first. Limit cuts it
+	// afterwards; 0 keeps every record.
+	SortOptions []FlowSortOption `json:"sortOptions,omitempty"`
+	Limit       int              `json:"limit,omitempty"`
+}
+
+// FlowSortOption is one field of a Collection Sort. EmptyFirst alone decides where the
+// records without a value go.
+type FlowSortOption struct {
+	Field      string `json:"field"`
+	Descending bool   `json:"descending,omitempty"`
+	EmptyFirst bool   `json:"emptyFirst,omitempty"`
 }
 
 type FieldType string
@@ -3077,6 +3136,35 @@ func (v Value) Clone() Value {
 	return out
 }
 
+// FieldValuesEqual compares two values of a field as its keys, filters and rules
+// do: numbers by value, and text without its case unless the field keeps it.
+func FieldValuesEqual(field Field, left, right Value) bool {
+	switch {
+	case left.Kind == ValueString && right.Kind == ValueString:
+		return left.String == right.String || !field.CaseSensitive && strings.EqualFold(left.String, right.String)
+	case left.Kind == ValueID && right.Kind == ValueString:
+		return string(left.ID) == right.String
+	case left.Kind == ValueString && right.Kind == ValueID:
+		return left.String == string(right.ID)
+	case left.Kind == ValueInteger || left.Kind == ValueDecimal:
+		return SameNumber(left, right)
+	case left.Kind != right.Kind:
+		return false
+	}
+	switch left.Kind {
+	case ValueNull:
+		return true
+	case ValueDate, ValueDateTime, ValueBlob:
+		return left.String == right.String
+	case ValueBoolean:
+		return left.Boolean == right.Boolean
+	case ValueID:
+		return left.ID == right.ID
+	default:
+		return false
+	}
+}
+
 func ValuesEqual(left, right Value) bool {
 	if left.Kind != right.Kind {
 		return false
@@ -3224,6 +3312,7 @@ func cloneFlowSteps(steps []FlowStep) []FlowStep {
 		out[i].Transform.FieldMappings = append([]WorkflowFieldUpdate(nil), steps[i].Transform.FieldMappings...)
 		out[i].CollectionProcessor.Criteria = append([]WorkflowCriteriaItem(nil), steps[i].CollectionProcessor.Criteria...)
 		out[i].CollectionProcessor.FieldMappings = append([]WorkflowFieldUpdate(nil), steps[i].CollectionProcessor.FieldMappings...)
+		out[i].CollectionProcessor.SortOptions = append([]FlowSortOption(nil), steps[i].CollectionProcessor.SortOptions...)
 		out[i].CustomError.Messages = cloneFlowCustomErrorMessages(steps[i].CustomError.Messages)
 		out[i].FaultBranch = cloneFlowSteps(steps[i].FaultBranch)
 		out[i].Loop.Steps = cloneFlowSteps(steps[i].Loop.Steps)

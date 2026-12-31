@@ -1,0 +1,31 @@
+id	api	route	compiled	success	outcome
+keys.get.KeyN.lead	62.0	rest	n/a		HTTP 200 the stored one
+keys.get.KeyN.none	62.0	rest	n/a		HTTP 404 [{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+keys.get.KeyN.same	62.0	rest	n/a		HTTP 200 the stored one
+keys.get.KeyN.trail	62.0	rest	n/a		HTTP 200 the stored one
+keys.get.KeyN.upper	62.0	rest	n/a		HTTP 200 the stored one
+keys.get.KeyS.lead	62.0	rest	n/a		HTTP 200 the stored one
+keys.get.KeyS.none	62.0	rest	n/a		HTTP 404 [{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+keys.get.KeyS.same	62.0	rest	n/a		HTTP 200 the stored one
+keys.get.KeyS.trail	62.0	rest	n/a		HTTP 200 the stored one
+keys.get.KeyS.upper	62.0	rest	n/a		HTTP 404 [{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+keys.parentBulk.KeyN.lead	62.0	bulk2	n/a		JobComplete failed 0 {"sf__Id","sf__Error","Name","Par__r.KeyN__c"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyN__c"\n"ID","true","k"," abc"\n}
+keys.parentBulk.KeyN.none	62.0	bulk2	n/a		JobComplete failed 1 {"sf__Id","sf__Error","Name","Par__r.KeyN__c"\n"","INVALID_FIELD:Foreign key external ID: xyz not found for field KeyN__c in entity SeKey__c:--","k","xyz"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyN__c"\n}
+keys.parentBulk.KeyN.same	62.0	bulk2	n/a		JobComplete failed 0 {"sf__Id","sf__Error","Name","Par__r.KeyN__c"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyN__c"\n"ID","true","k","abc"\n}
+keys.parentBulk.KeyN.trail	62.0	bulk2	n/a		JobComplete failed 0 {"sf__Id","sf__Error","Name","Par__r.KeyN__c"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyN__c"\n"ID","true","k","abc "\n}
+keys.parentBulk.KeyN.upper	62.0	bulk2	n/a		JobComplete failed 0 {"sf__Id","sf__Error","Name","Par__r.KeyN__c"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyN__c"\n"ID","true","k","ABC"\n}
+keys.parentBulk.KeyS.lead	62.0	bulk2	n/a		JobComplete failed 0 {"sf__Id","sf__Error","Name","Par__r.KeyS__c"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyS__c"\n"ID","true","k"," abc"\n}
+keys.parentBulk.KeyS.none	62.0	bulk2	n/a		JobComplete failed 1 {"sf__Id","sf__Error","Name","Par__r.KeyS__c"\n"","INVALID_FIELD:Foreign key external ID: xyz not found for field KeyS__c in entity SeKey__c:--","k","xyz"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyS__c"\n}
+keys.parentBulk.KeyS.same	62.0	bulk2	n/a		JobComplete failed 0 {"sf__Id","sf__Error","Name","Par__r.KeyS__c"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyS__c"\n"ID","true","k","abc"\n}
+keys.parentBulk.KeyS.trail	62.0	bulk2	n/a		JobComplete failed 0 {"sf__Id","sf__Error","Name","Par__r.KeyS__c"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyS__c"\n"ID","true","k","abc "\n}
+keys.parentBulk.KeyS.upper	62.0	bulk2	n/a		JobComplete failed 1 {"sf__Id","sf__Error","Name","Par__r.KeyS__c"\n"","INVALID_FIELD:Foreign key external ID: ABC not found for field KeyS__c in entity SeKey__c:--","k","ABC"\n} ok {"sf__Id","sf__Created","Name","Par__r.KeyS__c"\n}
+keys.parentCollection.KeyN.lead	62.0	rest	n/a		HTTP 200 found
+keys.parentCollection.KeyN.none	62.0	rest	n/a		HTTP 200 [{"success":false,"errors":[{"statusCode":"INVALID_FIELD","message":"Foreign key external ID: xyz not found for field KeyN__c in entity SeKey__c","fields":[]}]}]
+keys.parentCollection.KeyN.same	62.0	rest	n/a		HTTP 200 found
+keys.parentCollection.KeyN.trail	62.0	rest	n/a		HTTP 200 found
+keys.parentCollection.KeyN.upper	62.0	rest	n/a		HTTP 200 found
+keys.parentCollection.KeyS.lead	62.0	rest	n/a		HTTP 200 found
+keys.parentCollection.KeyS.none	62.0	rest	n/a		HTTP 200 [{"success":false,"errors":[{"statusCode":"INVALID_FIELD","message":"Foreign key external ID: xyz not found for field KeyS__c in entity SeKey__c","fields":[]}]}]
+keys.parentCollection.KeyS.same	62.0	rest	n/a		HTTP 200 found
+keys.parentCollection.KeyS.trail	62.0	rest	n/a		HTTP 200 found
+keys.parentCollection.KeyS.upper	62.0	rest	n/a		HTTP 200 [{"success":false,"errors":[{"statusCode":"INVALID_FIELD","message":"Foreign key external ID: ABC not found for field KeyS__c in entity SeKey__c","fields":[]}]}]

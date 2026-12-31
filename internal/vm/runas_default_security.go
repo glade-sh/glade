@@ -95,6 +95,14 @@ func (vm *VM) defaultRunAsPrivateTextUpdate(op string, value Value) bool {
 // C137 DEFAULT denials distinguish unreadable objects from readable objects
 // without write permission. Explicit modes keep their own enforcement path.
 func (vm *VM) defaultRunAsDMLDenial(op string, value Value) error {
+	err := vm.defaultRunAsDMLDenialUnnoted(op, value)
+	if err != nil {
+		vm.noteDefaultRunAsDML(op, value, err)
+	}
+	return err
+}
+
+func (vm *VM) defaultRunAsDMLDenialUnnoted(op string, value Value) error {
 	if !vm.runAsSecureDefaults() && !(op == "delete" && vm.runAsSecureDefaultsAnyContext()) {
 		return nil
 	}
@@ -215,6 +223,14 @@ func (vm *VM) runAsUndeleteException(results []dml.Result, objectName string) er
 // from 58. Upsert reports the inaccessible fields in a DmlException. See the
 // sharing_access_modes d1 rows and C137_353-359/374-380 for read-only grants.
 func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndeleteInput bool) error {
+	err := vm.explicitRunAsObjectDMLDenialUnnoted(op, value, legacyUndeleteInput)
+	if err != nil {
+		vm.noteExplicitRunAsDML(op, value, legacyUndeleteInput, err)
+	}
+	return err
+}
+
+func (vm *VM) explicitRunAsObjectDMLDenialUnnoted(op string, value Value, legacyUndeleteInput bool) error {
 	switch op {
 	case "insert", "update", "delete", "upsert", "undelete":
 	default:
@@ -282,84 +298,109 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndelet
 	return readonlyObjectDMLException(op, objectName, version)
 }
 
-// explicitRunAsPartialFailures is the allOrNone=false counterpart in runAs.
-// Each denied row fails without a write, including before the exception type
-// changes at API 58 (sharing_access_modes d1). Insert, update and new-record
-// upsert rows carry CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY and the TypeException
-// text (an upsert of a new record names INSERT); delete rows carry
-// DELETE_FAILED. An unreadable object fails insert rows with the denied-entity
-// text (C137_198/240, d1_10). Mixed lists keep the old path.
-func (vm *VM) explicitRunAsPartialFailures(op string, value Value, explicitAllOrNoneIDList bool) ([]dml.Result, bool) {
-	version := vm.currentSourceExecutionPolicy().APIVersion
+// explicitRunAsPartialFailures is the allOrNone=false counterpart in runAs. It
+// fails each row of an object without the needed grant, and only that row: the
+// others, also of the same list, go on to the save. denied counts the failed rows.
+// Insert and update rows carry CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, delete rows
+// DELETE_FAILED, with the text of the exception that a call with allOrNone throws.
+//
+// NATIVE partial_user_mode/org.tsv istest 50.0, 62.0, 67.0; sharing_access_modes d1.
+func (vm *VM) explicitRunAsPartialFailures(op string, value Value, explicitAllOrNoneIDList bool) (failures []dml.Result, denied int) {
+	failures, denied = vm.explicitRunAsPartialFailuresUnnoted(op, value, explicitAllOrNoneIDList)
+	if denied > 0 {
+		vm.noteExplicitRunAsRows(op, value, explicitAllOrNoneIDList, failures)
+	}
+	return failures, denied
+}
+
+func (vm *VM) explicitRunAsPartialFailuresUnnoted(op string, value Value, explicitAllOrNoneIDList bool) (failures []dml.Result, denied int) {
 	// NATIVE limited_profile_baseline_access. A partial USER_MODE insert
 	// returns an object denial in each SaveResult, including on older APIs.
 	projectInsert := op == "insert" && vm.projectPermissionsApply()
 	if !projectInsert && !vm.explicitRunAsDMLContext() {
-		return nil, false
+		return nil, 0
 	}
-	// API 50–58 explicit delivery can drain a subscriber job as the runAs
-	// user. The denied entity CRUD is reported per row (g2p_events/org.tsv:59).
-	legacySubscriber := vm.platformEventSubscriberRoute == explicitTestPlatformEventSubscriber &&
-		(vm.currentAsyncKind == "Future" || vm.currentAsyncKind == "Queueable") &&
-		(op == "insert" || op == "update") && (apexversion.Range{Since: 50, Until: 59}).Allows(version)
 	records := dmlAccessRecords(value)
-	if len(records) == 0 {
-		return nil, false
-	}
 	defer vm.beginCaseShareLookup()()
 	defer vm.beginRecordAccessPass()()
-	results := make([]dml.Result, len(records))
-	objectName := ""
 	for i, record := range records {
-		if record.Kind != ValueObject {
-			return nil, false
-		}
-		canonical, ok := vm.resolveObjectName(record.Type)
-		if !ok || (objectName != "" && objectName != canonical) ||
-			(!projectInsert && !vm.runAsObjectDenialAtVersion(version, canonical)) {
-			return nil, false
-		}
-		objectName = canonical
-		_, id, hasID := objectFieldValue(record, "Id")
-		if op == "upsert" && hasID && id.Kind != ValueNull {
-			return nil, false
-		}
-		if !vm.currentUserObjectPermission(canonical, "isAccessible") {
-			if op != "insert" && !legacySubscriber {
-				return nil, false
-			}
-			results[i] = dml.Result{Error: fmt.Sprintf("Access to entity '%s' denied", canonical), StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}
+		failure, refused := vm.explicitRunAsRowDenial(op, record, explicitAllOrNoneIDList && len(records) == 1)
+		if !refused {
 			continue
 		}
-		if _, denied := vm.explicitRunAsMissingGrant(op, record); legacySubscriber || !denied {
-			return nil, false
+		if failures == nil {
+			failures = make([]dml.Result, len(records))
 		}
-		switch op {
-		case "insert", "upsert":
-			results[i] = dml.Result{Error: fmt.Sprintf("DML operation INSERT not allowed on %s", canonical), StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}
-		case "update":
-			results[i] = dml.Result{Error: fmt.Sprintf("DML operation UPDATE not allowed on %s", canonical), StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}
-		case "delete":
-			text, _ := idValueText(id)
-			results[i] = dml.Result{ID: storage.ID(text), Error: fmt.Sprintf("DML operation DELETE not allowed on %s", canonical), StatusCode: "DELETE_FAILED"}
-		case "undelete":
-			// Before API 62 the saved partial undelete probe supplies a single
-			// custom-object ID and an explicit allOrNone argument.
-			if apexversion.Before(version, 62) && !(explicitAllOrNoneIDList && len(records) == 1 && vm.ordinaryCustomPermissionObject(canonical)) {
-				return nil, false
-			}
-			results[i] = undeleteGrantFailure(sObjectIDFromFields(record.Fields))
-		default:
-			return nil, false
-		}
+		failures[i] = failure
+		denied++
 	}
-	return results, true
+	// No row has code below API 50. It keeps the answer of 0.5.4: such a call throws,
+	// except an insert of which every record is refused.
+	if !vm.newRefusals() && !(projectInsert && denied == len(records)) {
+		return nil, 0
+	}
+	return failures, denied
+}
+
+func (vm *VM) explicitRunAsRowDenial(op string, record Value, explicitAllOrNoneID bool) (dml.Result, bool) {
+	if record.Kind != ValueObject {
+		return dml.Result{}, false
+	}
+	object, ok := vm.resolveObjectName(record.Type)
+	if !ok {
+		return dml.Result{}, false
+	}
+	id := sObjectIDFromFields(record.Fields)
+	accessible := vm.currentUserObjectPermission(object, "isAccessible")
+	failure := dml.Result{ID: id, StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}
+	if op == "delete" {
+		failure.StatusCode = "DELETE_FAILED"
+	}
+	if op == "insert" {
+		failure.ID = ""
+	}
+	if !accessible {
+		if op == "undelete" || vm.portalUpdateDeniedBySharing(op, object, record) {
+			return dml.Result{}, false
+		}
+		failure.Error = fmt.Sprintf("Access to entity '%s' denied", object)
+		return failure, true
+	}
+	if _, denied := vm.explicitRunAsMissingGrant(op, record); !denied || op == "upsert" && id != "" {
+		return dml.Result{}, false
+	}
+	action := op
+	switch op {
+	case "insert", "update", "delete":
+	case "upsert":
+		action = "insert"
+	case "undelete":
+		// Before API 62 the saved partial undelete probe supplies a single
+		// custom-object ID and an explicit allOrNone argument.
+		if version := vm.currentSourceExecutionPolicy().APIVersion; !vm.runAsObjectDenialAtVersion(version, object) ||
+			apexversion.Before(version, 62) && !(explicitAllOrNoneID && vm.ordinaryCustomPermissionObject(object)) {
+			return dml.Result{}, false
+		}
+		return undeleteGrantFailure(id), true
+	default:
+		return dml.Result{}, false
+	}
+	failure.Error = fmt.Sprintf("DML operation %s not allowed on %s", strings.ToUpper(action), object)
+	return failure, true
 }
 
 // C137_184/226 and C137_352/373 capture allOrNone=false insert on homogeneous
 // unreadable or readonly lists: each row is a failed SaveResult without writes.
 // Mixed permission lists and partially writable objects retain their old path.
 func (vm *VM) defaultRunAsInsertFailures(value Value) ([]dml.Result, bool) {
+	results, handled := vm.defaultRunAsInsertFailuresUnnoted(value)
+	if handled && hasDMLFailures(results) {
+		vm.noteDefaultInsertRows(value, results)
+	}
+	return results, handled
+}
+
+func (vm *VM) defaultRunAsInsertFailuresUnnoted(value Value) ([]dml.Result, bool) {
 	if !vm.runAsSecureDefaults() || value.Kind != ValueList || len(value.Coll.GetList()) == 0 {
 		return nil, false
 	}
@@ -448,6 +489,14 @@ func (vm *VM) defaultRunAsSOQLDenial(query soql.Query) error {
 // on a readable object that lacks the delete grant returns a DELETE_FAILED row
 // for each record, with the statement TypeException's message.
 func (vm *VM) defaultRunAsDeleteFailures(value Value) ([]dml.Result, bool) {
+	results, handled := vm.defaultRunAsDeleteFailuresUnnoted(value)
+	if handled && hasDMLFailures(results) {
+		vm.noteDefaultDeleteRows(value, results)
+	}
+	return results, handled
+}
+
+func (vm *VM) defaultRunAsDeleteFailuresUnnoted(value Value) ([]dml.Result, bool) {
 	if !vm.runAsSecureDefaults() || value.Kind != ValueList || len(value.Coll.GetList()) == 0 {
 		return nil, false
 	}
@@ -565,6 +614,22 @@ func (vm *VM) explicitRunAsCountDenial(query soql.Query, objectName string) bool
 	version := vm.currentSourceExecutionPolicy().APIVersion
 	return apexversion.AtLeast(version, 59) || query.Where == nil && apexversion.AtLeast(version, apexversion.MinSourceMajor) &&
 		(strings.EqualFold(objectName, "Account") || vm.ordinaryCustomPermissionObject(objectName))
+}
+
+// countClauseDenial refuses the text of a Database.countQuery WITH USER_MODE on an object
+// that the user cannot read, as it does a static count.
+//
+// NATIVE object_permissions_deleted/org.tsv CwTest.deleteOnly istest 62.0, 67.0;
+// job_sharing/org.tsv nus, nq, mdtu istest 50.0, 58.0-68.0
+func (vm *VM) countClauseDenial(query soql.Query) error {
+	if vm.dynamicSOQLBindRoute != "Database.countQuery" || !query.Count || !vm.newRefusals() {
+		return nil
+	}
+	object, ok := vm.resolveObjectName(query.Object)
+	if !ok || !vm.explicitRunAsCountDenial(query, object) || vm.currentUserObjectPermission(object, "isAccessible") {
+		return nil
+	}
+	return newExceptionError("SecurityException", fmt.Sprintf("Access to entity '%s' denied", object))
 }
 
 // runAsCountDenialShape is a flat COUNT() with no filter or one positive

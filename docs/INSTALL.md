@@ -1,8 +1,8 @@
 # Install Glade
 
 `glade` is distributed as a CLI binary with bundled runtime and editor assets.
-Release artifacts are parser-capable CGO builds for macOS and Linux on amd64
-and arm64. Release tooling writes `SHA256SUMS.txt` and a CycloneDX SBOM for
+Release artifacts are parser-capable CGO builds for macOS and Linux on amd64 and
+arm64, and for Windows in the releases that passed the Windows check. Release tooling writes `SHA256SUMS.txt` and a CycloneDX SBOM for
 each platform archive.
 
 Project home: <https://glade.sh>
@@ -356,6 +356,60 @@ cache is created, how it stays fresh, and how to recover from a bad cache, see
 For a compact pilot handoff that covers VS Code, AI, CI, and report workflows,
 see [TESTER_FIELD_GUIDE.md](TESTER_FIELD_GUIDE.md).
 
+## Windows install
+
+Not every release has Windows archives: they are published only when the release
+passed its check on Windows. The [release page](https://github.com/glade-sh/glade/releases)
+lists them as `glade_vX.Y.Z_windows_amd64.zip` and `glade_vX.Y.Z_windows_arm64.zip`.
+For a release without them, the installer says so and changes nothing.
+
+In PowerShell:
+
+```powershell
+irm https://glade.sh/install.ps1 | iex
+```
+
+The script needs no other tool; `gh` is optional and enables attestation
+verification. It installs `glade.exe` to `%LOCALAPPDATA%\Programs\glade\bin`,
+adds that folder to your user `PATH`, and installs the toolchain under
+`%USERPROFILE%\.local\share\glade`. Restart open terminals and VS Code so
+they see the new `PATH`.
+
+It reads the same variables as the macOS and Linux installer
+(`GLADE_VERSION`, `GLADE_INSTALL_DIR`, `GLADE_HOME`, `GLADE_DOWNLOAD_BASE`,
+`GLADE_REQUIRE_PROVENANCE`), and `GLADE_NO_MODIFY_PATH=1` leaves `PATH` alone:
+
+```powershell
+$env:GLADE_VERSION = 'vX.Y.Z'; irm https://glade.sh/install.ps1 | iex; Remove-Item Env:GLADE_VERSION
+```
+
+The new version is checked and started before the old one is replaced. If the
+download is damaged or incomplete, the installed version stays.
+
+The installer lists the files and folders it creates in `.glade-install-record`,
+in the program folder and in the toolchain folder. It does not replace a
+`glade.exe`, `third_party`, `lwcruntime` or `editor` that it did not create: it
+stops and names the file or folder. Files of yours in those folders are moved to
+`kept-by-glade-install-*` in the toolchain folder during an update.
+
+To remove Glade:
+
+```powershell
+$env:GLADE_UNINSTALL = '1'; irm https://glade.sh/install.ps1 | iex; Remove-Item Env:GLADE_UNINSTALL
+```
+
+If you installed with `GLADE_INSTALL_DIR` or `GLADE_HOME`, set them again first.
+Uninstall removes the files that the installer wrote and the folders that are
+empty afterwards. It keeps files that you added or changed. It removes the
+`PATH` entry only if the installer added it. Downloaded add-ons, plugins and
+settings stay in the toolchain folder.
+
+You can also unpack a zip archive and run `glade.exe` from there. It uses the
+toolchain in `share\glade` beside it.
+
+Windows cannot overwrite a running program, so an update renames the old
+`glade.exe` to `glade.exe.old-*`, and the next install removes it.
+
 ## Manual install
 
 Download `SHA256SUMS.txt` and the platform archive
@@ -402,7 +456,7 @@ managed assets are replaced together.
 )
 ```
 
-Windows has no native release archive. See the [release asset list](../SECURITY.md#release-assets)
+For a Windows archive, see [Windows install](#windows-install). See the [release asset list](../SECURITY.md#release-assets)
 for the matching SBOM, Sigstore provenance bundle, and release approval files.
 
 ## CI usage

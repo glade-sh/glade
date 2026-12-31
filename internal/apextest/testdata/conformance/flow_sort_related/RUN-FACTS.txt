@@ -1,0 +1,7 @@
+capture: flow-sort-related, 2026-12-29, one-day Developer scratch org, flows and classes 62.0, @IsTest.
+org.tsv: the first pass. sort_<case>: Get all in the order i1 to i5, Sort, Loop; the answer is the
+order of the names in the loop. i1 text b, number 10, day 5 Jan 2026, pick z (label Alpha), box true;
+i2 A, 9, 31 Dec 2025, a (Zulu), false; i3 c, -1, 1 Jun 2026, m (Mid), true; i4 all empty; i5 a, 9,
+5 Jan 2026, a, false. A and D are Asc and Desc, F and L empty values first and last.
+del_*: Delete Records of $Record after the save. rel_*: Update Records of $Record.Par__r or
+$Record.Kids__r; F has a condition. Log: object (S source, P parent, K child), b or a, i, u or d, size.

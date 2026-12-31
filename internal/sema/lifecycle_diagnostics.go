@@ -92,6 +92,11 @@ func nativeLifecycleDiagnostics(index typesys.Index, diagnostics []diagnostic.Di
 						d.NativeMessage = syntax.NativeMessage
 						continue
 					}
+					if syntax := vm.PropertyInitializerSyntaxError(source); syntax != nil && d.Range != nil && d.Range.Start.Offset <= syntax.EndOffset && syntax.Offset <= d.Range.End.Offset {
+						d.NativeMessage = syntax.NativeMessage
+						d.Range = semaRange(source, syntax.Offset, syntax.EndOffset)
+						continue
+					}
 					if syntax := vm.ExceptionSyntaxError(source); syntax != nil && d.Range != nil {
 						end := max(syntax.Offset, syntax.EndOffset)
 						if d.Range.Start.Offset <= end && syntax.Offset <= d.Range.End.Offset {
@@ -137,7 +142,7 @@ func nativeLifecycleDiagnostics(index typesys.Index, diagnostics []diagnostic.Di
 			}
 		case "GLADESEMA018":
 			if match := lifecycleEnumLocal.FindStringSubmatch(d.Message); match != nil {
-				native := assignmentDiagnosticMessage(match[1], match[2], nil)
+				native := assignmentDiagnosticMessage(innerTypeSpelling(owner.Name, lookup, match[1]), innerTypeSpelling(owner.Name, lookup, match[2]), nil)
 				if native != "" {
 					// The named scanner runs before IR. Preserve its explanation
 					// without rebuilding the type-member model for wording.

@@ -1,0 +1,1 @@
+public class LgGood implements Queueable { Integer n; public LgGood(Integer n) { this.n = n; } public void execute(QueueableContext c) { System.debug('LG|queueable ' + n); if (n > 0) System.enqueueJob(new LgGood(n - 1)); } }

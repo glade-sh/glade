@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><fields><fullName>N__c</fullName><label>N</label><precision>16</precision><scale>2</scale><type>Number</type></fields><fields><fullName>Day__c</fullName><label>Day</label><type>Date</type></fields><label>FvLook</label><nameField><label>Name</label><type>Text</type></nameField><pluralLabel>FvLooks</pluralLabel><sharingModel>ReadWrite</sharingModel></CustomObject>

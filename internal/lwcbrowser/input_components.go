@@ -24,6 +24,7 @@ func lightningInputComponentModuleJS(def baseComponentDefinition) (string, bool)
 const lightningInputComponentJS = `import { LightningElement, registerDecorators, registerTemplate, freezeTemplate, registerComponent } from "lwc";
 import locale from "@salesforce/i18n/locale";
 import timeZone from "@salesforce/i18n/timeZone";
+import { dateToText, instantToLocal, localToInstant, textToDate, textToTime, timeToText } from "/lightning/runtime/lightning/zonedTime.js";
 const isTextarea = __IS_TEXTAREA__;
 const colorPattern = "^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$";
 const validityFlags = ["badInput", "customError", "patternMismatch", "rangeOverflow", "rangeUnderflow", "stepMismatch", "tooLong", "tooShort", "typeMismatch", "valueMissing"];
@@ -140,7 +141,7 @@ function tmpl($api, $cmp) {
       classMap: { "slds-input": true },
       attrs: { type: "text", "aria-label": $cmp.label, "aria-expanded": "false", "aria-invalid": $cmp.timeAriaInvalid, "aria-describedby": $cmp.timeDescribedBy },
       props: { value: $cmp.displayTime, checked: false, disabled: $cmp.disabled, readOnly: $cmp.readOnly, required: $cmp.required }, key: 7,
-      on: { input: bind($cmp.handleTimeInput), focus: bind($cmp.handleFocus), blur: bind($cmp.handleBlur), invalid: bind($cmp.handleInvalid) }
+      on: { input: bind($cmp.handleTimeInput), change: bind($cmp.handleTimePart), focus: bind($cmp.handleFocus), blur: bind($cmp.handleBlur), invalid: bind($cmp.handleInvalid) }
     }));
     children.push(element("div", { attrs: { role: "alert" }, key: 9 }, []));
     children.push(element("div", { attrs: { role: "alert", id: helpIds($cmp.uid).group, "aria-live": "polite" }, key: 10 }, []));
@@ -182,6 +183,7 @@ class __INPUT_CLASS__ extends LightningElement {
     this._files = null;
     this._committedValue = undefined;
     this._typedTime = undefined;
+    this._typedDate = undefined;
   }
   get type() { return this._type; }
   set type(value) {
@@ -203,6 +205,7 @@ class __INPUT_CLASS__ extends LightningElement {
     }
     this._value = normalized;
     this._typedTime = undefined;
+    this._typedDate = undefined;
   }
   get checked() { return this._checked; }
   set checked(value) { this._checked = booleanValue(value); }
@@ -265,6 +268,43 @@ class __INPUT_CLASS__ extends LightningElement {
     event.stopPropagation();
     this._typedTime = event.target.value;
   }
+  handleTimePart(event) {
+    event.stopPropagation();
+    this._typedTime = event.target.value;
+    this.commitTyped();
+  }
+  // The text of a date or time becomes the value when the user leaves the
+  // input: an ISO day, a time as HH:mm:ss.SSS, or an instant in UTC. No row
+  // shows this event for lightning-input; the forms are the documented ones, and
+  // a date in lightning-input-field sends its ISO day (captured case h_date_edit_*).
+  commitTyped() {
+    const local = instantToLocal(this.value);
+    const datetime = this.type === "datetime-local";
+    const dateTextNow = this._typedDate ?? (datetime ? (local ? dateToText(local.date) : "") : this.displayValue);
+    const timeTextNow = this._typedTime ?? (datetime ? (local ? timeToText(local.time) : "") : "");
+    let value;
+    if (this.type === "time") value = dateTextNow.trim() === "" ? "" : textToTime(dateTextNow);
+    else if (!datetime) value = dateTextNow.trim() === "" ? "" : textToDate(dateTextNow);
+    else if (dateTextNow.trim() === "" && timeTextNow.trim() === "") value = "";
+    else {
+      const date = textToDate(dateTextNow), time = local && this._typedTime === undefined ? local.time : textToTime(timeTextNow);
+      value = date !== null && time !== null ? localToInstant(date, time) : null;
+    }
+    if (value === null) {
+      // The text stays, and the input reports it. The value stays, too.
+      this._typedDate = dateTextNow;
+      this._typedTime = datetime ? timeTextNow : undefined;
+      this.reportValidity();
+      return;
+    }
+    const changed = value !== String(this.value ?? "");
+    this.value = value;
+    if (this._reported) this.reportValidity();
+    if (!changed) return;
+    this.dispatchEvent(new CustomEvent("change", { bubbles: true, composed: true, detail: { value: this.value } }));
+    this._committedValue = this.value;
+    this.dispatchEvent(new CustomEvent("commit"));
+  }
   get isTemporal() { return ["date", "time", "datetime-local"].includes(this.type); }
   get controlType() {
     if (this.isCheckbox) return "checkbox";
@@ -272,6 +312,7 @@ class __INPUT_CLASS__ extends LightningElement {
     return this.type || "text";
   }
   get displayValue() {
+    if (this._typedDate !== undefined) return this._typedDate;
     if (this.type === "date") return dateText(this.value);
     if (this.type === "datetime-local") return dateText(this.value, timeZone);
     if (this.type === "time") return timeText(this.value);
@@ -312,6 +353,11 @@ class __INPUT_CLASS__ extends LightningElement {
     // Native API 68 captures: an unreadable date or time value is bad input; an
     // unreadable datetime value is ignored unless the field is required.
     const unreadable = this.type === "time" ? !input.value : unreadableDate(this.value);
+    if (this._typedDate !== undefined && this._typedDate.trim() !== "" && (this.type === "time" ? textToTime(this._typedDate) : textToDate(this._typedDate)) === null ||
+      this.type === "datetime-local" && this._typedDate !== undefined && this._typedTime !== undefined && (this._typedDate.trim() === "") !== (this._typedTime.trim() === "")) {
+      result.badInput = true;
+      result.valid = false;
+    }
     if (this.timeHalfBad) {
       result.badInput = true;
       result.valid = false;
@@ -384,6 +430,10 @@ class __INPUT_CLASS__ extends LightningElement {
     }
     event.stopPropagation();
     if (this.isCheckbox || this.type === "file") return;
+    if (this.isTemporal) {
+      this._typedDate = event.target.value;
+      return;
+    }
     const value = event.target.value;
     if (value === this.value) return;
     this.value = value;
@@ -408,6 +458,9 @@ class __INPUT_CLASS__ extends LightningElement {
       this.value = event.target.value;
       this.checked = Boolean(event.target.checked);
       this.dispatchEvent(new CustomEvent("change", { bubbles: true, composed: true, detail: { value: event.target.value, checked: this.checked } }));
+    } else if (this.isTemporal) {
+      this._typedDate = event.target.value;
+      this.commitTyped();
     } else if (this._committedValue !== this.value) {
       this._committedValue = this.value;
       this.dispatchEvent(new CustomEvent("commit"));
@@ -429,7 +482,7 @@ if (!isTextarea) {
 registerDecorators(__INPUT_CLASS__, {
   publicProps,
   publicMethods: ["setCustomValidity", "checkValidity", "reportValidity", "focus", "blur"],
-  fields: ["_type", "_value", "_checked", "_required", "_disabled", "_readOnly", "_step", "_pattern", "_customValidity", "_message", "_reported", "_files", "_typedTime"]
+  fields: ["_type", "_value", "_checked", "_required", "_disabled", "_readOnly", "_step", "_pattern", "_customValidity", "_message", "_reported", "_files", "_typedTime", "_typedDate"]
 });
 export default registerComponent(__INPUT_CLASS__, { tmpl: template, sel: "__INPUT_TAG__" });
 `

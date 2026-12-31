@@ -80,7 +80,7 @@ func (m Manager) sparseRecord(objectName, id string, payload MutationPayload) (s
 			return storage.Record{}, object.Definition, failedMutation("INVALID_FIELD_FOR_INSERT_UPDATE", "Id is read-only", []string{fieldName})
 		}
 		field := object.Definition.Fields[fieldName]
-		value, explicitNull, err := FieldInputToStorageValue(field, input)
+		value, explicitNull, err := fieldInputInZone(field, input, m.zone())
 		if err != nil {
 			return storage.Record{}, object.Definition, failedMutation("INVALID_FIELD", fmt.Sprintf("%s: %s", fieldName, err.Error()), []string{fieldName})
 		}

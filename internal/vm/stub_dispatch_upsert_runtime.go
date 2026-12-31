@@ -1,7 +1,6 @@
 package vm
 
 import (
-	"sort"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/dml"
@@ -21,12 +20,16 @@ func storedUpsertDuplicateResult(objectName, field string, metadata storage.Fiel
 		metadata.Type == storage.FieldString && (textExternalKey || emailLookupKey) &&
 		metadata.Formula == "" && !metadata.AutoNumber && metadata.Label != "" &&
 		key.Kind == storage.ValueString && fieldKeyASCII(key.String) {
-		message = duplicateExternalIDMessage(metadata.Label, ids)
+		message = dml.SeveralMatches(metadata.Label, ids)
 	}
 	return dmlFailure("", message, "DUPLICATE_EXTERNAL_ID", []string{field})
 }
 
-func duplicateExternalIDMessage(label string, ids []string) string {
-	sort.Strings(ids)
-	return label + ": more than one record found for external id field: [" + strings.Join(ids, ", ") + "]"
+func fieldKeyASCII(value string) bool {
+	for _, character := range value {
+		if character > 127 {
+			return false
+		}
+	}
+	return true
 }

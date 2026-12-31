@@ -1,0 +1,6 @@
+capture: save-ends/parent-key, run1m (org.tsv)
+date: 2026-12-28
+apis: 62.0 (class and trigger version)
+routes: istest
+orgs: two scratch orgs of two Dev Hubs, each run twice, same answers
+project: force-app; PkDet__c has a master-detail to PkPar__c, PkKid__c a lookup. det_*: the parent of a detail record. kid_*: a kid without a parent, queried with the lookup (id), with the relationship (rel), with both or with none, that then gets a parent by its key.

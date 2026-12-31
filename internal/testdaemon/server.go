@@ -80,6 +80,9 @@ type Server struct {
 }
 
 func NewServer(cfg ServerConfig) (*Server, error) {
+	if err := PersistentServerSupport(); err != nil {
+		return nil, err
+	}
 	root, err := filepath.Abs(cfg.Root)
 	if err != nil {
 		return nil, err

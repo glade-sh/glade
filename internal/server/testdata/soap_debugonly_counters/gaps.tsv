@@ -5,3 +5,6 @@ plain_heavy_008000	62.0	refresh
 plain_list200_then_dml	62.0	refresh
 plain_long_then_dml	62.0	refresh
 plain_loop_0100000	50.0	refresh
+refresh_list_200	62.0 68.0	refresh
+refresh_loop_80000	62.0	refresh
+refresh_loop_90000	62.0 68.0	refresh

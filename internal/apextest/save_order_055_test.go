@@ -6,6 +6,12 @@ import "testing"
 // an after save flow that updates its own $Record makes another save, and
 // Trigger.old is the record that the statement saved. v0.5.4 showed the record
 // before the statement.
+//
+// Triggers see a whole number that a flow wrote with a decimal place, also as the
+// old value of the next statement; a query shows none.
+//
+// NATIVE delete_flow_order/org.tsv KUB and KUA amt 10>amt 100.0, 50.0, 62.0, 67.0 and 68.0
+// NATIVE process_builder_shapes/org.tsv upd <a/1.0>, 50.0 to 68.0
 func TestSelfUpdateShowsTheRecordThatTheStatementSaved(t *testing.T) {
 	files := saveRepairFiles()
 	files[summaryRoot+"flows/RpSelf.flow-meta.xml"] = `<Flow` + summaryNS + `<apiVersion>62.0</apiVersion><label>RpSelf</label><processType>AutoLaunchedFlow</processType>
@@ -19,11 +25,11 @@ func TestSelfUpdateShowsTheRecordThatTheStatementSaved(t *testing.T) {
     @IsTest static void run() {
         List<Rp__c> rows = new List<Rp__c>{ new Rp__c(Name='a', Seen__c=1) };
         insert rows;
-        System.assertEquals('B1>33 A1>33 ', RpLog.text);
+        System.assertEquals('B1>33.0 A1>33.0 ', RpLog.text);
         RpLog.text = '';
         rows[0].Seen__c = 20;
         update rows;
-        System.assertEquals('B33>20 A33>20 B20>33 A20>33 ', RpLog.text);
+        System.assertEquals('B33.0>20 A33.0>20 B20>33.0 A20>33.0 ', RpLog.text);
         System.assertEquals(33, [SELECT Seen__c FROM Rp__c].Seen__c);
     }
 }`)

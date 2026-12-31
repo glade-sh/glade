@@ -1,6 +1,7 @@
 package scripts
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -112,19 +113,31 @@ func TestReleaseWorkflowAssetGateRequiresEveryArchiveBundle(t *testing.T) {
 		helper := "glade-dataweave_v1.2.3_" + suffix
 		assets = append(assets, archive, archive+".sha256", archive+".sbom.json", archive+".sigstore.json", helper, "release-manifest-"+platform+".json")
 	}
+	withoutWindows := strings.Join(assets, "\n")
+	for _, platform := range []string{"windows-amd64", "windows-arm64"} {
+		suffix := strings.ReplaceAll(platform, "-", "_")
+		archive := "glade_v1.2.3_" + suffix + ".zip"
+		helper := "glade-dataweave_v1.2.3_" + suffix + ".exe"
+		assets = append(assets, archive, archive+".sha256", archive+".sbom.json", archive+".sigstore.json", helper, "release-manifest-"+platform+".json")
+	}
 	complete := strings.Join(assets, "\n")
 	for _, tc := range []struct {
 		name, assets string
+		noWindows    bool
 		pass         bool
 	}{
 		{name: "complete", assets: complete, pass: true},
+		{name: "Windows passed but its files are missing", assets: withoutWindows},
+		{name: "Windows did not pass", assets: withoutWindows, noWindows: true, pass: true},
+		{name: "Windows did not pass but its files are there", assets: complete, noWindows: true},
 		{name: "missing proof", assets: strings.Replace(complete, "glade_v1.2.3_darwin_amd64.tar.gz.sigstore.json\n", "", 1)},
+		{name: "missing Windows archive", assets: strings.Replace(complete, "glade_v1.2.3_windows_arm64.zip\n", "", 1)},
 		{name: "missing helper", assets: strings.Replace(complete, "glade-dataweave_v1.2.3_darwin_amd64\n", "", 1)},
 		{name: "unexpected proof", assets: complete + "\nunexpected.sigstore.json"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cmd := exec.Command("bash", "-eo", "pipefail", "-c", `gh() { printf '%s\n' "$RELEASE_ASSETS"; }`+"\n"+gate)
-			cmd.Env = append(os.Environ(), "GITHUB_REF_NAME=v1.2.3", "RELEASE_ASSETS="+tc.assets)
+			cmd.Env = append(os.Environ(), "GITHUB_REF_NAME=v1.2.3", "RELEASE_ASSETS="+tc.assets, fmt.Sprintf("WINDOWS_FILES=%t", !tc.noWindows))
 			if out, err := cmd.CombinedOutput(); (err == nil) != tc.pass || len(out) != 0 {
 				t.Fatalf("asset gate success = %t, want %t: %v\n%s", err == nil, tc.pass, err, out)
 			}

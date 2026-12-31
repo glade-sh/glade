@@ -76,6 +76,11 @@ func (vm *VM) deniedObjectMessage(written, objectName string) string {
 		strings.EqualFold(written, objectName) && vm.projectPermissionsApply() {
 		objectName = written
 	}
+	if (objectName == "Organization" || objectName == "Profile") && vm.newRefusals() {
+		// NATIVE organization_view_setup/org.tsv OrgCapT istest 50.0, 62.0, 67.0,
+		// 68.0 and limited_profile_baseline_access/org.tsv R2AccCus, R2AccMin.
+		return "sObject type '" + objectName + "' is not supported."
+	}
 	return soql.MissingObjectMessage(objectName)
 }
 

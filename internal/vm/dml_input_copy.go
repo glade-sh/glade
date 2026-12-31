@@ -28,6 +28,21 @@ func copyDMLInput(value Value, targets []*Value) Value {
 	return value
 }
 
+// listOfDMLInput does so for rows that belong to the save. It copies none of them.
+func listOfDMLInput(value Value, targets []*Value) Value {
+	if value.Kind != ValueList {
+		return value
+	}
+	rows := make([]Value, 0, len(targets))
+	for _, target := range targets {
+		if target != nil {
+			rows = append(rows, *target)
+		}
+	}
+	value.Ref, value.Coll = 0, NewColl(Coll{List: rows})
+	return value
+}
+
 // All holders of a record share its field map unless it has a second backing.
 func (vm *VM) writeSavedRows(targets []*Value, results []dml.Result, op string) {
 	var unsearched []Value

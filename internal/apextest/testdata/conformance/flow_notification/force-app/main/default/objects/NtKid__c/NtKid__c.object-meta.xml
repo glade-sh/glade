@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><fields><fullName>Seen__c</fullName><label>Seen</label><length>255</length><type>Text</type></fields><fields><fullName>Par__c</fullName><label>Par</label><referenceTo>NtSrc__c</referenceTo><relationshipName>Kids</relationshipName><type>Lookup</type></fields><label>NtKid</label><nameField><label>Name</label><type>Text</type></nameField><pluralLabel>NtKids</pluralLabel><sharingModel>ReadWrite</sharingModel></CustomObject>

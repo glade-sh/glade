@@ -569,6 +569,39 @@ func flowInterviewNamedValue(values Value, name string) (Value, bool) {
 	return Null, false
 }
 
+// withPercentScale gives the percent fields of a stored record that a flow hands to Apex the
+// decimal places of the field, as a query does. NATIVE flow_in_not_in/org.tsv Ni4T.
+func (vm *VM) withPercentScale(record storage.Record) storage.Record {
+	name, ok := "", false
+	if record.ID != "" && vm.Org != nil {
+		name, ok = storage.ResolveObjectName(*vm.Org, record.Object)
+	}
+	if !ok {
+		return record
+	}
+	copied := false
+	for field, definition := range vm.Org.Objects[name].Definition.Fields {
+		value, held := record.Fields[field]
+		if !held || value.Kind != storage.ValueDecimal && value.Kind != storage.ValueInteger || !strings.EqualFold(definition.DisplayType, "PERCENT") {
+			continue
+		}
+		text := value.Decimal
+		if value.Kind == storage.ValueInteger {
+			text = strconv.FormatInt(value.Integer, 10)
+		}
+		_, places, _ := strings.Cut(text, ".")
+		number, read := new(big.Rat).SetString(text)
+		if !read || len(places) >= definition.Scale {
+			continue
+		}
+		if !copied {
+			record.Fields, copied = maps.Clone(record.Fields), true
+		}
+		record.Fields[field] = storage.DecimalValue(number.FloatString(definition.Scale))
+	}
+	return record
+}
+
 func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput, objects *flowApexObjects) Value {
 	values := Map()
 	set := func(name string, value Value) {
@@ -591,7 +624,7 @@ func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput, objects *
 		if value, ok := objects.value(record); ok {
 			return value
 		}
-		value := convertRecord(record)
+		value := convertRecord(vm.withPercentScale(record))
 		for field, explicit := range record.ExplicitNulls {
 			if explicit {
 				markExplicitSObjectField(&value, field)
@@ -3684,13 +3717,18 @@ func (vm *VM) callPlatformObjectMemberOfType(platformType string, receiver Value
 			engine := vm.newDMLEngine(result)
 			output, err := engine.RunAutolaunchedFlowWithOutput(rule, input)
 			if err != nil {
+				if message, ok := dml.FlowSystemError(err); ok {
+					return Null, receiver, false, true, &RuntimeError{
+						Type: "System.UnexpectedException", Message: message, PlatformFault: true, reportPlatformFaultType: true,
+					}
+				}
 				if detail, ok := dml.FlowInterviewApexFaultDetail(err); ok {
 					return Null, receiver, false, true, newExceptionError("System.FlowException", detail)
 				}
 				if detail, ok := dml.FlowUnhandledDetail(err); ok {
 					return Null, receiver, false, true, newExceptionError("System.FlowException", detail)
 				}
-				if _, inputFailure := dml.FlowActionInputFailureResult(err); inputFailure || dml.IsFlowRecordUpdateMissingID(err) || dml.IsFlowLookupCollectionFault(err) {
+				if _, inputFailure := dml.FlowActionInputFailureResult(err); inputFailure || dml.IsFlowRecordUpdateMissingID(err) || dml.IsFlowLookupCollectionFault(err) || dml.FlowDeleteFoundNothing(err) {
 					return Null, receiver, false, true, newExceptionError("System.FlowException", err.Error())
 				}
 				return Null, receiver, false, true, err
@@ -5959,7 +5997,7 @@ func (vm *VM) describeFieldToken(receiver, objectValue, fieldValue Value) (Value
 	var describe Value
 	var err error
 	if receiver.Fields["__plainDeveloperTier"].Bool {
-		if (apexversion.Range{Since: 50, Until: 53}).Allows(vm.currentSourceExecutionPolicy().APIVersion) {
+		if (apexversion.Range{Since: 50, Until: 53}).Allows(vm.currentSourceExecutionPolicy().APIVersion) && vm.newRefusals() {
 			return Null, newExceptionError("SObjectException", "Field "+objectValue.Text+"."+fieldValue.Text+" is inaccessible in this context")
 		}
 		describe, err = vm.describePlainDeveloperTier(objectValue.Text)

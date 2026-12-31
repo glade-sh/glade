@@ -64,7 +64,7 @@ func TestDBCapabilityRefreshPreservesCommittedWALDeletion(t *testing.T) {
 	if err != nil || stored.SchemaFingerprint != binding.SchemaFingerprint {
 		t.Fatalf("expected matching structural fingerprints, error %v", err)
 	}
-	refreshed, err := validateDBProjectBinding(store, path, root, stored, bound, binding, current, projectOrg)
+	refreshed, err := validateDBProjectBinding(store, path, root, stored, bound, binding, current, projectOrg, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestDBCapabilityRefreshPreservesCommittedWALDeletion(t *testing.T) {
 	if _, present := saved.Objects["Account"].Records[id]; present {
 		t.Fatal("capability refresh restored a committed deletion")
 	}
-	if _, present := refreshed.Objects["Account"].Records[id]; present {
+	if _, present := refreshed.org.Objects["Account"].Records[id]; present {
 		t.Fatal("capability refresh returned a deleted row")
 	}
 }

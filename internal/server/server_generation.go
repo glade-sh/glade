@@ -39,9 +39,9 @@ func (s *Server) localJobID(prefix string, n int) string {
 	return prefix + string(id[:])
 }
 
-func (s *Server) queryLocatorPrefix() string {
-	if s.generation == 0 {
+func queryLocatorPrefix(generation uint64) string {
+	if generation == 0 {
 		return localQueryLocatorPrefix
 	}
-	return fmt.Sprintf("%s%013d", localQueryLocatorPrefix, s.generation)
+	return fmt.Sprintf("%s%013d", localQueryLocatorPrefix, generation)
 }

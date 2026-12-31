@@ -66,7 +66,7 @@ func validateBusinessAccountContacts(objectName string, definition storage.Objec
 		if present && value.Kind == storage.ValueString && strings.Trim(value.String, " \t") != "" {
 			if field == "PersonEmail" && InvalidEmailValue(value) {
 				if canonical, ok := storage.ResolveFieldName(definition, "", field); ok {
-					if err := validateEmailField(objectName, canonical, definition.Fields[canonical], value); err != nil {
+					if err := validateEmailField(canonical, definition.Fields[canonical], value); err != nil {
 						return err
 					}
 				}

@@ -1,0 +1,19 @@
+capture: save ends, values, 2026-12-28, one one-day Developer scratch org of a campaign Dev Hub,
+two equal runs. A second org gave the same answer in every row, over REST too.
+org.tsv: the first run, class SvTest at 62.0, outcomes as captured. The class writes <long> for
+250 characters or more of one letter; Ids and addresses are ID and URL.
+kept.tsv: saves over REST and by anonymous Apex of records that hold the picklist value Old,
+set inactive after they were stored, and 123457 in Number(4,0), stored by a workflow.
+rest-org.tsv: composite/sobjects at 62.0 and 50.0, three records, the second one meets the rule;
+the first of two equal runs. The texts of fa_num end with a number "Error ID: ..." there.
+Flows at 62.0; fb_v<n> and fa_v<n> at version n. fb = a flow before the save, fa = a flow after
+the save that updates its own record, wf = a workflow field update, apex = the statement itself.
+fault_* = fa with a fault connector whose element writes $Flow.FaultMessage.
+fx = 500 characters for Text(255), num, dec, cur, pct = too many digits for Number(4,0),
+Number(6,2), Currency(8,2) and Percent(6,2), round = 1.239 for Number(6,2), blanks = " abc ",
+br = a line break in Text(255), empty = "", area = 500 for TextArea, lta = 1,250 for
+LongTextArea(1000), mail = nomail, url = 500 characters, old and nope = an inactive and an
+unknown value of a restricted picklist, mold and mnope = the same for a multi-select picklist.
+The workflow rules were deployed one after the other; here they are in one file. Salesforce
+refuses to deploy a workflow that writes an unknown picklist value (Invalid literal value for
+picklist) or a multi-select picklist (Invalid target field for field update).

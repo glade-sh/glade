@@ -1,0 +1,15 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api
+FvSix.fault_argument	62.0	istest	true	Fail	OBS no exception | fault An Apex error occurred: System.IllegalArgumentException: arg	62.0	62.0
+FvSix.fault_custom	62.0	istest	true	Fail	OBS no exception | fault An Apex error occurred: FvAct.ActException: my text	62.0	62.0
+FvSix.fault_dml	62.0	istest	true	Fail	OBS no exception | fault An Apex error occurred: System.DmlException: Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, OutPick: bad value for restricted picklist field: zzz: [OutPick__c]	62.0	62.0
+FvSix.fault_npe	62.0	istest	true	Fail	OBS no exception | fault An Apex error occurred: System.NullPointerException: Attempt to de-reference a null object	62.0	62.0
+FvSix.fault_query	62.0	istest	true	Fail	OBS no exception | fault An Apex error occurred: System.QueryException: List has no rows for assignment to SObject	62.0	62.0
+FvSix.flowDml	62.0	istest	true	Fail	OBS System.FlowException {This error occurred when the flow tried to create records: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST: OutPick: bad value for restricted picklist field: zzz. You can look up ExceptionCode values in the SOAP API Developer Guide.}	62.0	62.0
+FvSix.throw_argument	62.0	istest	true	Fail	OBS caught as Exception System.FlowException {An Apex error occurred: System.IllegalArgumentException: arg\n}	62.0	62.0
+FvSix.throw_custom	62.0	istest	true	Fail	OBS caught as Exception System.FlowException {An Apex error occurred: FvAct.ActException: my text\n}	62.0	62.0
+FvSix.throw_dml	62.0	istest	true	Fail	OBS caught as Exception System.FlowException {An Apex error occurred: System.DmlException: Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, OutPick: bad value for restricted picklist field: zzz: [OutPick__c]\n}	62.0	62.0
+FvSix.throw_npe	62.0	istest	true	Fail	OBS caught as Exception System.FlowException {An Apex error occurred: System.NullPointerException: Attempt to de-reference a null object\n}	62.0	62.0
+FvSix.throw_query	62.0	istest	true	Fail	OBS caught as Exception System.FlowException {An Apex error occurred: System.QueryException: List has no rows for assignment to SObject\n}	62.0	62.0
+FvSix.values_given	62.0	istest	true	Fail	OBS vString="a" vNumber=1.5 vCurrency=2.5 vDate="2026-01-05T00:00:00.000Z" vDateTime="2026-01-05T02:30:00.000Z" vBoolean=true vPicklist="a" vList=["a","b"] vRecord=null | stored T=a N=1.50 Cur=2.50 Day=2026-01-05 00:00:00 At=2026-01-05 02:30:00 Box=true Pick=a	62.0	62.0
+FvSix.values_none	62.0	istest	true	Fail	OBS threw System.FlowException {This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide.}	62.0	62.0
+FvSix.values_null	62.0	istest	true	Fail	OBS threw System.FlowException {This error occurred when the flow tried to create records: INVALID_TYPE_ON_FIELD_IN_RECORD: OutBox: value not of required type: . You can look up ExceptionCode values in the SOAP API Developer Guide.}	62.0	62.0

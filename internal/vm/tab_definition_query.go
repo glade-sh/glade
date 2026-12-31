@@ -16,17 +16,7 @@ func (vm *VM) orgWithRunAsTabDefinitions(org *storage.OrgState) *storage.OrgStat
 		return org
 	}
 
-	parents := make(map[string]bool)
-	for _, id := range vm.assignedPermissionSetIDsFiltered(vm.currentUserID(), true) {
-		parents[canonicalIDMapKey(id)] = true
-	}
-	visible := make(map[string]bool)
-	for _, setting := range org.Objects["PermissionSetTabSetting"].Records {
-		parent := canonicalIDMapKey(storageValueIDText(setting.Fields["ParentId"]))
-		if !setting.System.IsDeleted && parents[parent] && storageStringValueEquals(setting.Fields["Visibility"], "DefaultOn") {
-			visible[strings.ToLower(setting.Fields["Name"].String)] = true
-		}
-	}
+	visible := visibleTabs(org, vm.assignedPermissionSources(vm.currentUserID()))
 	if len(visible) == 0 {
 		return org
 	}

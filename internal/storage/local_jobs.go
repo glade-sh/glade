@@ -56,6 +56,16 @@ func (o *OrgState) HasLocalJobFrom(id ID) bool {
 	return false
 }
 
+// LocalJobsSince counts the waiting jobs that before does not have.
+func (o *OrgState) LocalJobsSince(before *OrgState) (added int) {
+	for id := range o.localJobs {
+		if _, waited := before.localJobs[id]; !waited {
+			added++
+		}
+	}
+	return added
+}
+
 // SetLocalJob copies the map so rollback snapshots keep their queue.
 func (o *OrgState) SetLocalJob(id ID, job LocalJob) {
 	jobs := maps.Clone(o.localJobs)

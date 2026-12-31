@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -52,7 +53,7 @@ func supportedProjectReport(report storage.ProjectReportMetadata) bool {
 		}
 	case "contactlist":
 		for _, column := range report.Columns {
-			if !strings.EqualFold(column, "LAST_NAME") {
+			if !strings.EqualFold(column, "LAST_NAME") && !strings.EqualFold(column, "ACCOUNT.NAME") {
 				return false
 			}
 		}
@@ -241,17 +242,85 @@ func (vm *VM) unsharedProjectReportFolder(id storage.ID) bool {
 	return true
 }
 
-// projectReportAccess applies captured direct user folder shares. Unknown
-// share kinds retain an explicit boundary rather than granting access.
+// projectReportAccess refuses a report whose folder or objects the user may not
+// read.
 func (vm *VM) projectReportAccess(report storage.ProjectReportMetadata) error {
+	if err := vm.projectReportFolderAccess(report); err != nil {
+		return err
+	}
+	return vm.projectReportObjectAccess(report)
+}
+
+// projectReportLocalUser reports the synthetic system principal of a bare local
+// VM and the default user without a profile. A real or runAs user with an ID
+// still needs explicit access.
+func (vm *VM) projectReportLocalUser(user Value) bool {
 	userID := vm.currentUserID()
-	user := vm.projectReportUser()
-	// A bare local VM without a User row uses the existing synthetic system
-	// principal; a real or runAs user with an ID still needs explicit access.
-	if isPlaceholderCurrentUser(user) || (userID == "" && (user.Kind == "" || user.Kind == ValueNull)) {
+	return isPlaceholderCurrentUser(user) || (userID == "" && (user.Kind == "" || user.Kind == ValueNull)) ||
+		(userID == storage.DefaultUserID && vm.currentUserInfoField("ProfileId", "") == "")
+}
+
+// projectReportObjectAccess refuses a report of an object that the user may not
+// read: its description, a run and the start of an asynchronous run. A Contact
+// report also asks for the Account. Code saved before API 50 keeps the answer of
+// 0.5.4.
+//
+// NATIVE apextest/testdata/conformance/report_read_access/org.tsv AccMore AccNoAccount, AccNoContact istest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) projectReportObjectAccess(report storage.ProjectReportMetadata) error {
+	if !vm.newRefusals() || vm.projectReportLocalUser(vm.projectReportUser()) {
 		return nil
 	}
-	if vm.currentUserProfileName(user) == "System Administrator" || (userID == storage.DefaultUserID && vm.currentUserInfoField("ProfileId", "") == "") {
+	objects := []string{"Account"}
+	switch strings.ToLower(report.ReportType) {
+	case "contactlist":
+		objects = []string{"Contact", "Account"}
+	case "opportunity":
+		objects = []string{"Opportunity"}
+	}
+	for _, object := range objects {
+		if !vm.currentUserObjectPermission(object, "isAccessible") {
+			return newExceptionError("System.NoDataFoundException", "You don’t have sufficient privileges to perform this operation.")
+		}
+	}
+	return nil
+}
+
+// projectReportForUser leaves out the columns whose field the user may not read.
+// They are missing in the metadata and in the rows, and the rows still count.
+// The name of the Account in a Contact report needs the Account field of the
+// Contact. The other supported columns are names without a field permission.
+//
+// NATIVE apextest/testdata/conformance/report_read_access/org.tsv AccMore AccNoField istest 50.0, 62.0, 67.0, 68.0
+// NATIVE apextest/testdata/conformance/report_read_access/org.tsv AccMore AccNoLink istest 50.0, 62.0, 67.0, 68.0
+func (vm *VM) projectReportForUser(report storage.ProjectReportMetadata) storage.ProjectReportMetadata {
+	hidden := func(column string) bool {
+		object, field := "", ""
+		switch strings.ToUpper(column) {
+		case "ACCOUNT_NUMBER":
+			object, field = "Account", "AccountNumber"
+		case "AMOUNT":
+			object, field = "Opportunity", "Amount"
+		case "ACCOUNT.NAME":
+			if !strings.EqualFold(report.ReportType, "ContactList") {
+				return false
+			}
+			object, field = "Contact", "AccountId"
+		default:
+			return false
+		}
+		return vm.newRefusals() && !vm.projectReportLocalUser(vm.projectReportUser()) && !vm.currentUserFieldPermission(object, field, "isAccessible")
+	}
+	if slices.ContainsFunc(report.Columns, hidden) {
+		report.Columns = slices.DeleteFunc(slices.Clone(report.Columns), hidden)
+	}
+	return report
+}
+
+// projectReportFolderAccess applies captured direct user folder shares. Unknown
+// share kinds retain an explicit boundary rather than granting access.
+func (vm *VM) projectReportFolderAccess(report storage.ProjectReportMetadata) error {
+	user := vm.projectReportUser()
+	if vm.projectReportLocalUser(user) || vm.currentUserProfileName(user) == "System Administrator" {
 		return nil
 	}
 	if report.FolderID == "" {

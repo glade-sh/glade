@@ -95,19 +95,20 @@ func TestRestartDuringPDFRender(t *testing.T) {
 	}
 	h.wantSaved("Peer", "During render")
 	form := url.Values{field: {state}, "__vf_csrf": {csrf}}
+	accept := ""
 	post := func(handler http.Handler) *httptest.ResponseRecorder {
 		req := httptest.NewRequest("POST", "/apex/Edit", strings.NewReader(form.Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("Accept", accept)
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
 		return rec
 	}
-	fresh, err := h.start()
-	if err != nil {
-		t.Fatal(err)
+	if got := post(h); got.Code < 400 || !strings.Contains(got.Body.String(), errViewStateBeforeRestart.Error()) {
+		t.Errorf("old form = HTTP %d: %s", got.Code, got.Body)
 	}
-	defer fresh.Close()
-	if got, want := post(h), post(fresh); got.Code < 400 || got.Code != want.Code || got.Body.String() != want.Body.String() {
-		t.Errorf("old form = HTTP %d, fresh server = HTTP %d", got.Code, want.Code)
+	accept, form["page:name"] = "text/html", []string{"Typed"}
+	if got := post(h); got.Code != http.StatusConflict || !strings.Contains(got.Body.String(), errViewStateBeforeRestart.Error()) || !strings.Contains(got.Body.String(), "Typed") {
+		t.Errorf("old form in a browser = HTTP %d: %s", got.Code, got.Body)
 	}
 }

@@ -27,7 +27,7 @@ var buildFingerprint = captureBuildFingerprint()
 func captureBuildFingerprint() func() string {
 	var file *os.File
 	if path, err := os.Executable(); err == nil {
-		file, _ = os.Open(path)
+		file, _ = openStartupExecutable(path)
 	}
 	return sync.OnceValue(func() string {
 		if file != nil {

@@ -831,7 +831,23 @@ func TestSecurityAccessSelfReviewBoundaries(t *testing.T) {
 		}}
 		org.Objects["A28Access__c"] = state
 		updated := engine.Update([]storage.Record{{Object: "A28Access__c", ID: id, Fields: map[string]storage.Value{"Payload__c": storage.StringValue("clear")}}})
-		if len(updated) != 1 || updated[0].Success || updated[0].StatusCode != "REQUIRED_FIELD_MISSING" {
+		// NATIVE emptied_required_fields/org.tsv istest 50.0 62.0: the Name becomes the Id
+		// (wf_Name_literal_update), and a formula without a text is refused (wf_Name_formula_update).
+		if len(updated) != 1 || !updated[0].Success {
+			t.Fatalf("a workflow that empties the Name: %#v", updated)
+		}
+		if got := org.Objects["A28Access__c"].Records[id].Fields["Name"].String; got != before {
+			t.Fatalf("workflow stored Name %q, want %q", got, before)
+		}
+		state = org.Objects["A28Access__c"]
+		state.Definition.WorkflowRules = []storage.WorkflowRule{{
+			Name: "ClearName", Active: true,
+			Criteria:     []storage.WorkflowCriteriaItem{{Field: "Payload__c", Operation: "equals", Value: "formula"}},
+			FieldUpdates: []storage.WorkflowFieldUpdate{{Name: "Clear", Field: "Name", Formula: `""`}},
+		}}
+		org.Objects["A28Access__c"] = state
+		updated = engine.Update([]storage.Record{{Object: "A28Access__c", ID: id, Fields: map[string]storage.Value{"Payload__c": storage.StringValue("formula")}}})
+		if len(updated) != 1 || updated[0].Success || updated[0].StatusCode != "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY" || !strings.HasSuffix(updated[0].Error, "Required fields are missing: [Name]") {
 			t.Fatalf("canonical workflow validation weakened: %#v", updated)
 		}
 		if got := org.Objects["A28Access__c"].Records[id].Fields["Name"].String; got != before {

@@ -54,7 +54,7 @@ func TestR6FlowCapturedAssignmentActiveState(t *testing.T) {
 			if row[2] == "past" {
 				fields["ExpirationDate"] = storage.DateTimeValue("2029-12-31T12:00:00Z")
 			}
-			active, known := PermissionAssignmentState(storage.Record{Fields: fields}, func() time.Time { return now })
+			active, known := storage.PermissionAssignmentState(storage.Record{Fields: fields}, func() time.Time { return now })
 			if !known || active != (row[3] == "true") {
 				t.Fatalf("active=%v known=%v native=%s", active, known, row[3])
 			}

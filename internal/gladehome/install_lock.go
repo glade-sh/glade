@@ -179,18 +179,30 @@ func rejectLegacyShellTransaction(dir string) error {
 	if filepath.Clean(dir) == filepath.Clean(UserShareDir()) || sameDirectory(dir, UserShareDir()) {
 		return nil
 	}
-	return rejectPendingShellTransactions(dir)
+	return rejectShellTransactions(dir, true)
 }
 
 // The shell transaction directory can precede its lock-file marker. Writers
 // must inspect it while holding the exclusive lock before modifying assets.
 func rejectPendingShellTransactions(dir string) error {
+	return rejectShellTransactions(dir, false)
+}
+
+// An installer writes "started" into its transaction before it moves the first
+// asset. A reader can use a toolchain that an interrupted installer had not
+// reached yet; a writer leaves the cleanup to the installer in either case.
+func rejectShellTransactions(dir string, startedOnly bool) error {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return fmt.Errorf("inspect toolchain recovery state: %w", err)
 	}
 	for _, entry := range entries {
 		if strings.HasPrefix(entry.Name(), ".install-txn.") {
+			if startedOnly {
+				if _, err := os.Lstat(filepath.Join(dir, entry.Name(), "started")); os.IsNotExist(err) {
+					continue
+				}
+			}
 			return fmt.Errorf("interrupted installer transaction; rerun the installer to recover")
 		}
 	}

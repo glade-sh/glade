@@ -245,6 +245,9 @@ func bundledVSIXCandidates(deps editorCommandDeps) []string {
 	if home := strings.TrimSpace(deps.getenv("GLADE_HOME")); home != "" {
 		candidates = append(candidates, filepath.Join(home, "editor", "vscode-glade.vsix"))
 	}
+	if root := gladehome.PackagedRoot(); root != "" {
+		candidates = append(candidates, filepath.Join(root, "editor", "vscode-glade.vsix"))
+	}
 	// A source checkout package should not be hidden by an older global bundle.
 	candidates = append(candidates, sourceCheckoutVSIXCandidates(deps)...)
 	candidates = append(candidates, filepath.Join(deps.userShareDir(), "editor", "vscode-glade.vsix"))
