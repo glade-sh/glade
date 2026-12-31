@@ -1,13 +1,8 @@
 package storage
 
-import (
-	"encoding/json"
-	"reflect"
-	"slices"
-	"testing"
-)
+import "testing"
 
-func TestFlowRulePreservesOmissionAndReferences(t *testing.T) {
+func TestSpreadUnfilledKeepsFieldsApart(t *testing.T) {
 	assign := func(source, target string) FlowStep {
 		return FlowStep{Kind: "assignment", Assignment: FlowAssignment{SourceField: source, Target: target}}
 	}
@@ -21,35 +16,16 @@ func TestFlowRulePreservesOmissionAndReferences(t *testing.T) {
 			{Kind: "recordUpdate", RecordUpdate: FlowRecordUpdate{InputReference: "$Record", InputAssignments: []WorkflowFieldUpdate{{Field: "Other__c", SourceField: "$read.First.name"}}}},
 		},
 	}
-	// Copies and loops keep their own references. The persisted rule carries
-	// one reason for the interview and no per-field dependencies.
-	rule.PassedOver = "First"
-	rule.HasUpdateOrDelete = true
-	data, err := json.Marshal(rule)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var saved FlowRule
-	if err := json.Unmarshal(data, &saved); err != nil {
-		t.Fatal(err)
-	}
-	if !saved.HasUpdateOrDelete {
-		t.Fatal("lost Get Records guard")
-	}
-	if saved.PassedOver != "First" {
-		t.Fatalf("lost omission: %q", saved.PassedOver)
-	}
-	for i, step := range saved.Steps {
-		if !reflect.DeepEqual(step.Assignment, rule.Steps[i].Assignment) {
-			t.Errorf("assignment %d changed", i)
-		}
-	}
-	if got := saved.Steps[4].Loop.Steps[0].Assignment.SourceField; got != "Each.Note__c" {
-		t.Errorf("loop reads %q", got)
-	}
-	for name, want := range map[string][]string{"t": {"title"}, "u": {"one"}} {
-		if got := FlowMergeNames(saved.TextTemplates[name]); !slices.Equal(got, want) {
-			t.Errorf("%s reads %q", name, got)
+	by := map[string]string{"one": "First", "first": "First"}
+	rule.SpreadUnfilled(by)
+	for name, want := range map[string]string{
+		"one": "First", "One": "First", "rec.Note__c": "First", "rec.Name": "", "rec": "", "copy.note__c": "First", "copy.Name": "",
+		"list": "", "Each.Note__c": "First", "Each.Name": "", "late": "First", "title": "", "t": "", "u": "First",
+		"$Record.Text__c": "First", "Text__c": "First", "$Record.Name": "First", "Name": "", "$Record.Other__c": "First",
+		"$Record.Mode__c": "", "$Record": "", "First.name": "First", "$User.one": "", "": "",
+	} {
+		if got := FlowUnfilledBy(by, name, rule.declares); got != want {
+			t.Errorf("%q is unfilled by %q, want %q", name, got, want)
 		}
 	}
 }

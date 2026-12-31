@@ -344,7 +344,7 @@ func (r *summaryParentRun) save(turn int, group []dml.SummaryUpdate, failures ma
 	// NATIVE parent_self_update/org.tsv, @IsTest at 50.0, 62.0, 67.0 and 68.0
 	drop(vm.preflightTriggerSelfReferenceFailures("update", records, nil))
 	if vm.hasBeforeSaveFlowForDML(records) {
-		drop(vm.applyParentBeforeSaveFlows(records, r.result, r.engine))
+		drop(vm.applyParentBeforeSaveFlows(records, r.result))
 	}
 	rows, err := vm.runTriggers(triggerTimingBefore, "update", records, before, r.result)
 	if err != nil {
@@ -478,16 +478,14 @@ func (r *summaryParentRun) automate(records, before []storage.Record) ([]dml.Res
 // NATIVE parent_refusal/org.tsv flowb methods, and parent_self_update/org.tsv flow_long and
 // flow_small, where a value that does not fit refuses all parents of the save, @IsTest at
 // 50.0, 62.0, 67.0 and 68.0
-func (vm *VM) applyParentBeforeSaveFlows(records []storage.Record, result *Result, engine *dml.Engine) []dml.Result {
+func (vm *VM) applyParentBeforeSaveFlows(records []storage.Record, result *Result) []dml.Result {
 	rows := make([]dml.Result, len(records))
 	for i := range rows {
 		rows[i].Success = true
 	}
 	for i := 0; i < len(records); i++ {
 		changed := []storage.Record{records[i].Clone()}
-		var part string
-		if err := vm.applyBeforeSaveFlows(changed, result, func(_ int, reason string) { part = reason }); err == nil {
-			engine.ContinueFlowSave(changed[0].ID, part)
+		if err := vm.applyBeforeSaveFlows(changed, result); err == nil {
 			records[i] = changed[0]
 		} else if failure, custom := dml.FlowCustomErrorFailureResult(err); custom {
 			if rows[i] = failure; dml.FlowRefusesWholeSave(err) {

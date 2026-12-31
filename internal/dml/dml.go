@@ -16,9 +16,6 @@ import (
 type FlowBeforeUpdateTrigger func(rows, prior []storage.Record) ([]Result, error)
 
 type Engine struct {
-	// Each source row has its own save, even when interviews run in rounds.
-	flowSaves  map[storage.ID]*string
-	beforeFlow *string
 	// Apex saves these relationship changes through its trigger pipeline
 	// before the Contact's after triggers.
 	PendingContactRelations map[storage.ID]ContactRelationChanges
@@ -716,9 +713,7 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 	frame.autolaunched = true
 	frame.apexInterview = true
 	frame.apex = input.apex
-	frame.flow, frame.apiVersion = rule.Name, rule.APIVersion
-	frame.guardGets = rule.HasUpdateOrDelete
-	frame.passOver(rule.PassedOver)
+	frame.flow, frame.apiVersion, frame.unfilled = rule.Name, rule.APIVersion, rule.Unfilled
 	frame.flowStartContext = e.flowStart(input, rule.RunInMode, rule.APIVersion)
 	frame.interview = true
 	frame.stepTargets = rule.StepTargets
@@ -999,12 +994,12 @@ func (e *Engine) insertRows(records []storage.Record, results []Result, statemen
 			}
 			// Keep the original input's writeability check ahead of automation.
 			// A separate copy avoids stripping fields from the Flow's input.
-			checkInput := record.Clone()
-			if err := prepareFieldWriteabilityCheck(object.Definition, e.Org.Namespace, &checkInput, record.Fields, true); err != nil {
+			input := record.Clone()
+			if err := prepareFieldWriteabilityCheck(object.Definition, e.Org.Namespace, &input, record.Fields, true); err != nil {
 				results[i] = resultFromError(record.ID, err)
 				continue
 			}
-			if err := e.validateInsertFieldWriteability(object.Definition, checkInput); err != nil {
+			if err := e.validateInsertFieldWriteability(object.Definition, input); err != nil {
 				results[i] = resultFromError(record.ID, err)
 				continue
 			}
@@ -1016,11 +1011,12 @@ func (e *Engine) insertRows(records []storage.Record, results []Result, statemen
 				record.MarkDMLRecordTypeDefaulted()
 			}
 			applyFieldDefaults(e.Org, object.Definition, &record, e.systemUserID(), e.PermissionUserFields)
-			input.passedOver, err = e.BeforeSaveFlow(&record)
-			if err != nil {
+			before := []storage.Record{record}
+			if err := e.ApplyBeforeSaveFlows(before); err != nil {
 				results[i] = resultFromError(record.ID, err)
 				continue
 			}
+			record = before[0]
 		}
 		if strings.EqualFold(record.Object, "EmailMessage") && !e.Options.AllowFieldTruncation {
 			if failure, invalid := EmailMessageSubjectLengthFailure(record); invalid {
@@ -1607,7 +1603,6 @@ func (e *Engine) TakeSummaryUpdates() []SummaryUpdate {
 }
 
 type insertInput struct {
-	passedOver            string
 	referenceInput        string
 	afterInsert           func(storage.Record) error
 	directContactRelation bool
@@ -2246,7 +2241,6 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	}
 	e.markCreatedAutomation(record.ID)
 	if !e.DeferAutomation {
-		e.ContinueFlowSave(record.ID, input.passedOver)
 		if _, err := e.ApplyAutomation(objectName, record.ID, record); err != nil {
 			if rollbackErr := e.restoreRollbackPoint(rollback); rollbackErr != nil {
 				return "", rollbackErr

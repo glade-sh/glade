@@ -13,7 +13,9 @@ import (
 // command, the test report and the server read that list. A place that leaves a part of
 // a flow out without calling flowDropped drops it silently, and is a fault.
 //
-// A skipped part makes the interview incomplete for record filters.
+// Nothing fails by this list today: a save goes on without the part. DropEffect says
+// what the part means for the flow, so that a later rule can decide which of them
+// should fail the save.
 
 // DropEffect is what a dropped part means for its flow.
 type DropEffect string
@@ -174,11 +176,9 @@ func flowLoadFailure(path string, err error) diagnostic.Diagnostic {
 }
 
 // noteAction names an action that the engine accepts and does not carry out.
-func (raw flowXML) noteAction(source flowActionCallXML, action storage.FlowAction) {
+func (raw flowXML) noteAction(action storage.FlowAction) {
 	if action.DoesNothing() {
 		raw.note(action.Name, DropElement, fmt.Sprintf("action %q of type %s is not carried out", action.Name, firstNonBlank(action.ActionType, action.ActionName)))
-	} else if len(action.Outputs) != len(source.OutputParameters) {
-		raw.note(action.Name, DropValue, "the action leaves out an output assignment")
 	}
 }
 

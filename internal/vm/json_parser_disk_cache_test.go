@@ -70,11 +70,10 @@ func TestJSONParserDiskCachePayloadIdentity(t *testing.T) {
 	// of the project's case status. Version 32 also stores its StatusValues, the Fixed kind
 	// of a filter's value and the CriteriaLogic of Delete Records, and no CriteriaNumbered.
 	// Version 32 also stores flow formula types, variable scales, decision
-	// criteria logic and collection sort options. FlowRule.PassedOver names
-	// the first omission. HasUpdateOrDelete tells a restored interview
-	// when Get Records must check for empty filters.
+	// criteria logic and collection sort options. FlowRule.Unfilled names each
+	// element passed over, without which a restored flow takes what it fills for empty.
 	got := fmt.Sprintf("%x", sha256.Sum256(data))
-	if got != "fbccb0322179b29854fe87e95ac73d8d1f5ce6c70272d022862464501b67e167" {
+	if got != "cc2737dd694e86d6688bb6a5ffe1487d1c55a9cb397dd613b3affa7ad7cf2dcb" {
 		t.Fatalf("disk payload digest %s", got)
 	}
 }

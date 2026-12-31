@@ -535,21 +535,19 @@ other fields, read as 50. No capture covers them.
 ## Flow elements that Glade passes over
 
 `glade check` and the test report name every part of a flow that does not run, with the
-flow, the element and the reason.
-
-A flow is incomplete if Glade skips an element, assignment, input or output in that
-flow, a subflow it calls or an earlier flow in the same save. Delete Records and Update
-Records then refuse an empty filter value, an empty collection or a formula or template
-with an empty operand, except for Is Null and empty literals written in the flow.
-Get Records applies the same check if this flow, a subflow it calls or a caller
-contains any Update Records or Delete Records element. The error names the flow,
-the element and what Glade skipped. A flow that only reads or creates records
-can still use empty filters. An earlier successful Get keeps its results.
-
-- An unsupported element on a decision branch that the interview never takes can still make the flow count as incomplete.
-- When a host reuses an engine for separate workflow saves of the same record, an omission from the first save can still affect the next one.
-
-Glade skips the following parts of a flow.
+flow, the element and the reason. The save goes on without the part, except where a
+filter needs what the part would have filled: Get, Update or Delete Records with Not In, or
+with another operator than Equal To and Is Null, and a value that is empty because Glade passed
+over the element that fills it. The element fails then and names both, and changes
+nothing. Such a value is a variable, a field of a record variable or of `$Record`, or the
+automatic output of the element, and what an Assignment, a loop, Get Records or a subflow
+makes of it. A filter by a formula or a text template that names an empty value of this
+kind fails with every operator. Not covered are a variable that a Decision left empty, and
+a value that is not empty: a collection that holds something is used as it is, also when
+the part would have added more, and so is a text that an Assignment or an input of a
+subflow has made with the empty value. The order of the elements does not count: the filter
+also fails where the element that was passed over is on another path. These parts are
+passed over:
 
 - quick actions, except those of type Create that name the field of the parent record
 - Transform into a collection and a Collection Sort of single values

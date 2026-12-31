@@ -280,9 +280,6 @@ func (e *Engine) createWorkflowTask(objectName string, record storage.Record, ta
 }
 
 func (e *Engine) ApplyAutomation(objectName string, id storage.ID, inputs ...storage.Record) (AutomationResult, error) {
-	if !e.DeferAutomation {
-		defer func() { delete(e.flowSaves, id) }()
-	}
 	restoreEvent := e.beginCreatedAutomation(id)
 	defer restoreEvent()
 	var result AutomationResult
@@ -364,7 +361,7 @@ func (e *Engine) ApplyBeforeSaveFlows(records []storage.Record) error {
 		return nil
 	}
 	for i := range records {
-		if _, err := e.BeforeSaveFlow(&records[i]); err != nil {
+		if err := e.applyBeforeSaveFlowFieldUpdates(&records[i]); err != nil {
 			return err
 		}
 	}
@@ -439,13 +436,9 @@ func (e *Engine) applyTriggeredFlows(objectName string, record *storage.Record, 
 			"matched": ok && matches,
 			"modeled": ok,
 		})
-		if !ok {
-			e.noteFlowRule(rule, record.ID, "the start condition")
-		}
 		if !ok || !matches {
 			continue
 		}
-		e.noteFlowRule(rule, record.ID, rule.PassedOver)
 		before := *record
 		beforeSave := triggerType == "RecordBeforeSave"
 		if beforeSave {
@@ -843,13 +836,9 @@ func (e *Engine) applyFlowFieldUpdates(objectName string, id storage.ID, rules .
 			"matched": ok && matches,
 			"modeled": ok,
 		})
-		if !ok {
-			e.noteFlowRule(rule, record.ID, "the start condition")
-		}
 		if !ok || !matches {
 			continue
 		}
-		e.noteFlowRule(rule, id, rule.PassedOver)
 		if len(rule.Paths) > 0 && (e.FlowPathEnqueuer != nil || e.FlowHost != nil) {
 			deferred = append(deferred, rule)
 		}
@@ -988,7 +977,6 @@ func (e *Engine) selectFlowBranch(rule storage.FlowRule, record storage.Record, 
 		matches, ok := e.evaluateFlowBranchWithProfileAfterCreate(branch, record, definition, flowRuleHasSaveDecisions(rule), profileAfterCreate, strings.EqualFold(strings.TrimSpace(rule.RecordTriggerType), "Create"), rule.APIVersion)
 		e.flowBranchBeforeSave = false
 		if !ok {
-			e.noteFlowRule(rule, record.ID, branch.Name)
 			for _, item := range branch.Criteria {
 				reference := strings.TrimSpace(item.Field)
 				if strings.EqualFold(reference, "$Profile.Name") || strings.EqualFold(reference, "$User.Id") || len(reference) > len("$Permission.") && strings.EqualFold(reference[:len("$Permission.")], "$Permission.") {
@@ -1011,18 +999,9 @@ func (e *Engine) applyFlowEffects(flowName, objectName string, record *storage.R
 	if len(steps) > 0 {
 		return e.applyFlowSteps(flowName, objectName, record, definition, steps, textTemplates, variables)
 	}
-	var lookupFrame *flowFrame
-	if len(lookups) != 0 {
-		for _, rule := range definition.FlowRules {
-			if rule.Name == flowName && rule.HasUpdateOrDelete && *e.flowRuleSave(rule, record.ID) != "" {
-				lookupFrame = e.newFlowStepFrame(flowName, record, definition, nil, textTemplates, variables)
-				break
-			}
-		}
-	}
 	var updateLookups []storage.FlowRecordLookup
 	for _, lookup := range lookups {
-		bound, err := e.flowBindStep(flowName, storage.FlowStep{Kind: "recordLookup", RecordLookup: lookup}, *record, definition, lookupFrame)
+		bound, err := e.flowBindStep(flowName, storage.FlowStep{Kind: "recordLookup", RecordLookup: lookup}, *record, definition, nil)
 		if err != nil {
 			return changed, err
 		}
@@ -1129,10 +1108,7 @@ func (e *Engine) newFlowStepFrame(flowName string, record *storage.Record, defin
 					frame.pause = e.flowBatch.pause
 				}
 			}
-			frame.apiVersion = rule.APIVersion
-			frame.passedOver = e.flowRuleSave(rule, record.ID)
-			frame.guardGets = rule.HasUpdateOrDelete
-			frame.passOver(rule.PassedOver)
+			frame.apiVersion, frame.unfilled = rule.APIVersion, rule.Unfilled
 			frame.saveLabel = processFlowLabel(rule)
 			frame.stepTargets = rule.StepTargets
 			frame.templateAPIFormulas = rule.TemplateAPIFormulas
@@ -1227,8 +1203,7 @@ type flowFrame struct {
 	pendingLoopLookups   map[string]bool
 	matchedObjects       map[string]bool
 	variables            map[string]storage.FlowVariable
-	passedOver           *string // Shared with called flows and later interviews of this save.
-	guardGets            bool
+	unfilled             map[string]string // storage.FlowRule.Unfilled, never changed in place.
 	scalars              map[string]storage.Value
 	records              map[string]storage.Record
 	nullRecordDefaults   map[string]bool
@@ -1334,7 +1309,6 @@ type flowPreparedAction struct {
 
 func newFlowFrame() *flowFrame {
 	return &flowFrame{
-		passedOver:         new(string),
 		activeTargets:      make(map[string]bool),
 		lookupOutputs:      make(map[string]flowLookupOutput),
 		subflowInputs:      make(map[string]flowLookupOutput),
@@ -3913,9 +3887,6 @@ func (frame *flowFrame) actionOutputFieldReceiver(action storage.FlowAction) fun
 		for _, output := range action.Outputs {
 			value, ok := fields[strings.ToLower(strings.TrimSpace(output.Name))]
 			if !ok {
-				if fields != nil {
-					frame.passOver(action.Name + " output " + output.Name)
-				}
 				continue
 			}
 			key := flowFrameKey(output.AssignTo)
@@ -3988,7 +3959,6 @@ func (e *Engine) applyBuiltinFlowAction(flowName string, action storage.FlowActi
 		return true, nil
 	}
 	if action.DoesNothing() {
-		frame.passOver(action.Name)
 		e.traceAutomation("apex.flow.side_effect_action", map[string]any{
 			"flow":       flowName,
 			"action":     action.Name,
@@ -4762,13 +4732,6 @@ func (frame *flowFrame) noteOutput(step storage.FlowStep, err error) {
 // subflowInputFrame seeds a subflow interview's frame with its input values.
 func (e *Engine) subflowInputFrame(rule storage.FlowRule, subflow storage.FlowSubflow, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) *flowFrame {
 	subflowFrame := newFlowFrame()
-	subflowFrame.flow, subflowFrame.apiVersion = rule.Name, rule.APIVersion
-	subflowFrame.passedOver = frame.passedOver
-	subflowFrame.guardGets = frame.guardGets || rule.HasUpdateOrDelete
-	if rule.OnlyWithoutOrder() {
-		frame.passOver(subflow.Name)
-	}
-	subflowFrame.passOver(rule.PassedOver)
 	subflowFrame.autolaunched = frame.autolaunched
 	subflowFrame.targetSaves = frame.targetSaves
 	subflowFrame.pause = frame.pause
@@ -4778,6 +4741,7 @@ func (e *Engine) subflowInputFrame(rule storage.FlowRule, subflow storage.FlowSu
 		subflowFrame.saveLabel = frame.saveLabel
 	}
 	subflowFrame.apex = frame.apex
+	subflowFrame.flow, subflowFrame.apiVersion = rule.Name, rule.APIVersion
 	subflowFrame.flowStartContext = frame.flowStartContext.child(rule.RunInMode)
 	subflowFrame.stepTargets = rule.StepTargets
 	subflowFrame.textTemplates = cloneFlowTextTemplates(rule.TextTemplates)
@@ -4799,7 +4763,6 @@ func (e *Engine) subflowInputFrame(rule storage.FlowRule, subflow storage.FlowSu
 			field = strings.TrimSpace(input.Name)
 		}
 		if field == "" {
-			frame.passOver(subflow.Name + " input")
 			continue
 		}
 		value := storage.StringValue(input.LiteralValue)
@@ -4825,22 +4788,19 @@ func (e *Engine) subflowInputFrame(rule storage.FlowRule, subflow storage.FlowSu
 			case flowNull:
 				value = storage.NullValue()
 			case flowUnread:
-				frame.passOver(subflow.Name + " input " + field)
 				value = flowStandIn(read.resource, read.note) // flowBindStep has refused it, where it ran.
 			}
 		} else if input.Formula != "" && !frame.processInterview {
 			// Without an answer of the formula reader the input is an empty text.
 			if what, _ := e.flowFormulaUnread(input.Formula, frame, false); what != "" {
-				frame.passOver(subflow.Name + " input " + field)
 				value = flowStandIn(what, "the input "+field+" of "+rule.Name) // A filter of the subflow does not take it for empty.
 			} else if resolved, ok := e.flowContextFormulaValue(input.Formula, frame); ok {
 				value = resolved
-			} else {
-				frame.passOver(subflow.Name + " input " + field)
 			}
 		}
 		subflowFrame.scalars[flowFrameKey(field)] = value
 	}
+	flowPassUnfilled(rule, subflow, frame, subflowFrame)
 	return subflowFrame
 }
 
@@ -4857,7 +4817,6 @@ func (e *Engine) runSubflow(rule storage.FlowRule, def storage.ObjectDefinition,
 	}
 	for _, output := range subflow.OutputAssignments {
 		if output.Target == "" {
-			frame.passOver(subflow.Name + " output " + output.SourceField)
 			continue
 		}
 		sourceName := output.SourceField
@@ -4886,8 +4845,6 @@ func (e *Engine) runSubflow(rule storage.FlowRule, def storage.ObjectDefinition,
 			if value, ok := subflowFrame.scalars[flowFrameKey(output.Target)]; ok {
 				frame.setScalar(output.Target, value.Clone())
 				frame.assigned[flowFrameKey(output.Target)] = true
-			} else {
-				frame.passOver(subflow.Name + " output " + output.Target)
 			}
 			continue
 		}

@@ -49,6 +49,9 @@ type flowRead struct {
 	// fails marks an unread value whose use fails in Salesforce too. The uses that go
 	// on with other unread values, as up to 0.5.5, fail with it as well.
 	fails bool
+	// unfilled is the element that Glade passes over and that would have filled an empty
+	// value from which a formula or a text template has made this one.
+	unfilled string
 }
 
 func flowReadOf(value storage.Value) flowRead {
@@ -553,11 +556,6 @@ func (e *Engine) flowBindFilters(use flowUse, items []storage.WorkflowCriteriaIt
 			out = append([]storage.WorkflowCriteriaItem(nil), items...)
 		}
 		read := e.flowFilterPrepare(&out[i], use.flow, target, record, definition, frame, own)
-		if frame.incomplete() != "" && (use.kind != "Get Records" || frame.guardGets) {
-			if filter := e.emptyFlowFilter(items[i], read, record, definition, frame); filter != "" {
-				return nil, use.refuseEmpty(filter, frame.incomplete())
-			}
-		}
 		if read.state == flowUnread && read.fails {
 			return nil, unreadError(use.kind, use.name, use.flow, "filters by", read.what())
 		}
@@ -598,11 +596,6 @@ func (e *Engine) flowBindWrites(use flowUse, updates []storage.WorkflowFieldUpda
 		switch {
 		case read.state == flowUnread:
 			if frame == nil && !neverRead(marked) || holds != nil && !holds(update.Field) && !read.fails {
-				name := use.name
-				if name == "" {
-					name = update.Name
-				}
-				frame.passOver(name + " input " + update.Field)
 				continue
 			}
 			kind, name := use.kind, use.name
@@ -616,7 +609,9 @@ func (e *Engine) flowBindWrites(use flowUse, updates []storage.WorkflowFieldUpda
 		if out == nil {
 			out = append([]storage.WorkflowFieldUpdate(nil), updates...)
 		}
-		out[i].UnreadReference = ""
+		if use.kind != "Subflow" {
+			out[i].UnreadReference = "" // flowPassUnfilled asks for the reference.
+		}
 		if marked != "" && read.state == flowNull && !(holds != nil && e.flowNumberField(definition, update.Field)) {
 			continue // An empty value is written as before. A number would become 0.
 		}
@@ -717,7 +712,6 @@ func (e *Engine) flowCarry(assignment storage.FlowAssignment, record storage.Rec
 	}
 	switch read := e.flowReadReference("", source, record, definition, frame, false); {
 	case read.state == flowUnread:
-		frame.passOver(assignment.Name)
 		frame.scalars[key] = flowStandIn(read.resource, read.note)
 	case read.state == flowKnown && !read.base:
 		frame.scalars[key] = flowKept(read.value)

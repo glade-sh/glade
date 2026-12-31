@@ -4355,8 +4355,6 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 	}
 	triggerRowFailure := false
 	flowRefused := false // A flow before the save refused a row.
-	var omissions flowOmissions
-	note := func(i int, part string) { omissions.note(sources.slot(i), part) }
 	originalUpdateRecords := records
 	beforeTriggerRecords := records
 	if op == "update" {
@@ -4376,8 +4374,7 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 			}
 			for i := 0; i < len(beforeTriggerRecords); i++ {
 				rowRollback := vm.beginDMLRollbackPoint(true, false)
-				part, flowErr := flowEngine.BeforeSaveFlow(&beforeTriggerRecords[i])
-				note(i, part)
+				flowErr := flowEngine.ApplyBeforeSaveFlows(beforeTriggerRecords[i : i+1])
 				if flowErr == nil {
 					vm.finishDMLRollbackPoint(rowRollback)
 					continue
@@ -4412,13 +4409,8 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 					return beforeFailures, nil
 				}
 			}
-		} else if options.NestedFlowBatch() {
-			engine := vm.newDeferredAutomationDMLEngine(result)
-			for i, row := range beforeTriggerRecords {
-				note(i, engine.SkippedBeforeFlow(row))
-			}
-		} else if vm.newRefusals() {
-			flowFailures, err := vm.beforeSaveFlowRefusals(beforeTriggerRecords, op == "update", options.AllowFieldTruncation, result, note)
+		} else if !options.NestedFlowBatch() && vm.newRefusals() {
+			flowFailures, err := vm.beforeSaveFlowRefusals(beforeTriggerRecords, op == "update", options.AllowFieldTruncation, result)
 			if err != nil {
 				ensureRollback(false)
 				if rollbackErr := restoreRollback(); rollbackErr != nil {
@@ -4446,9 +4438,9 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 					return beforeFailures, restoreRollback()
 				}
 			}
-		} else {
+		} else if !options.NestedFlowBatch() {
 			// Apex saved before API 50 keeps the answers of v0.5.4.
-			if err := vm.applyBeforeSaveFlows(beforeTriggerRecords, result, note); err != nil {
+			if err := vm.applyBeforeSaveFlows(beforeTriggerRecords, result); err != nil {
 				ensureRollback(false)
 				if rollbackErr := restoreRollback(); rollbackErr != nil {
 					return nil, rollbackErr
@@ -4721,7 +4713,6 @@ func (parents *parentLookup) applyDMLWithAccessPolicy(op string, value Value, al
 		triggerRowFailure = triggerRowFailure || failed
 	}
 	appendDMLResultTrace(result, op, records, results)
-	omissions.resume(&engine, results, sources)
 	engineResults := results
 	afterSources := sources.survivors(engineResults, "write", &pass.failures)
 	if hasDMLFailures(beforeFailures) {
@@ -5636,7 +5627,6 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 		vm.applyBeforeDMLDerivedFields(insertRecord)
 		records[i] = insertRecord[0]
 	}
-	var omissions flowOmissions
 	beforeFailures := make([]dml.Result, len(records))
 	for _, kind := range []string{"insert", "update"} {
 		groupRecords, groupBefore, indices := groupedDMLInputs(records, before, kinds, kind)
@@ -5645,7 +5635,7 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 			triggerRecords = vm.hydrateUpdateTriggerRecords(groupRecords, groupBefore)
 		}
 		vm.applyBeforeDMLDerivedFields(triggerRecords)
-		flowFailures, err := vm.beforeSaveFlowRefusals(triggerRecords, kind == "update" && (externalIDField == "" || !allOrNone), options.AllowFieldTruncation, result, func(i int, part string) { omissions.note(indices[i], part) })
+		flowFailures, err := vm.beforeSaveFlowRefusals(triggerRecords, kind == "update" && (externalIDField == "" || !allOrNone), options.AllowFieldTruncation, result)
 		if err != nil {
 			if allOrNone {
 				if rollbackErr := restoreRollback(); rollbackErr != nil {
@@ -5778,7 +5768,6 @@ func (vm *VM) applyUpsertDML(parents *parentLookup, records []storage.Record, ta
 	} else {
 		results = engine.Upsert(records)
 	}
-	omissions.resume(&engine, results, saveRows{}.survivors(beforeFailures, "", nil))
 	relationChanges := engine.PendingContactRelations
 	if contactRelations {
 		failed, err := vm.applyPendingContactRelations(&engine, "upsert", results, allOrNone, result)
@@ -6213,27 +6202,19 @@ func (vm *VM) saveUpsertRows(parents *parentLookup, records []storage.Record, ta
 		triggerRecords = vm.hydrateUpdateTriggerRecords(records, before)
 	}
 	vm.applyBeforeDMLDerivedFields(triggerRecords)
-	var omissions flowOmissions
-	flowFailures, err := vm.beforeSaveFlowRefusals(triggerRecords, kind == "update" && (externalIDField == "" || !allOrNone), options.AllowFieldTruncation, result, omissions.note)
+	flowFailures, err := vm.beforeSaveFlowRefusals(triggerRecords, kind == "update" && (externalIDField == "" || !allOrNone), options.AllowFieldTruncation, result)
 	if err != nil {
 		return nil, err
 	}
 	if !hasDMLFailures(flowFailures) {
-		return vm.saveUpsertAfterFlows(omissions, parents, records, triggerRecords, before, targets, kind, allOrNone, externalIDField, listType, options, runs, rollback, result)
+		return vm.saveUpsertAfterFlows(parents, records, triggerRecords, before, targets, kind, allOrNone, externalIDField, listType, options, runs, rollback, result)
 	}
 	given, _, _ := filterDMLInputs(records, nil, nil, flowFailures)
 	left, leftBefore, leftTargets := filterDMLInputs(triggerRecords, before, targets, flowFailures)
 	if len(left) == 0 {
 		return flowFailures, nil
 	}
-	var kept flowOmissions
-	if len(omissions) > 0 {
-		active := saveRows{}.survivors(flowFailures, "", nil)
-		for i := range left {
-			kept.note(i, omissions[active.slot(i)])
-		}
-	}
-	saved, err := vm.saveUpsertAfterFlows(kept, parents, given, left, leftBefore, leftTargets, kind, allOrNone, externalIDField, listType, options, runs, rollback, result)
+	saved, err := vm.saveUpsertAfterFlows(parents, given, left, leftBefore, leftTargets, kind, allOrNone, externalIDField, listType, options, runs, rollback, result)
 	if len(saved) == 0 {
 		return nil, err
 	}
@@ -6247,7 +6228,7 @@ func (vm *VM) saveUpsertRows(parents *parentLookup, records []storage.Record, ta
 }
 
 // saveUpsertAfterFlows goes on with the rows that no flow before the save refused.
-func (vm *VM) saveUpsertAfterFlows(omissions flowOmissions, parents *parentLookup, records, triggerRecords, before []storage.Record, targets []*Value, kind string, allOrNone bool, externalIDField, listType string, options dml.Options, runs *dml.SaveRuns, rollback *dml.SaveAttempt, result *Result) ([]dml.Result, error) {
+func (vm *VM) saveUpsertAfterFlows(parents *parentLookup, records, triggerRecords, before []storage.Record, targets []*Value, kind string, allOrNone bool, externalIDField, listType string, options dml.Options, runs *dml.SaveRuns, rollback *dml.SaveAttempt, result *Result) ([]dml.Result, error) {
 	contactRelations := vm.managesDirectContactRelations(records)
 	results := make([]dml.Result, len(records))
 	// rows holds the position in results of each record that is still being saved.
@@ -6332,7 +6313,6 @@ func (vm *VM) saveUpsertAfterFlows(omissions flowOmissions, parents *parentLooku
 	}
 	engine.Options.AllowApexIDLookupUpsert = true
 	saved := engine.UpsertRun(records, externalIDField, runs)
-	omissions.resume(&engine, saved, saveRows{slots: rows})
 	if contactRelations {
 		if _, err := vm.applyPendingContactRelations(&engine, "upsert", saved, allOrNone, result); err != nil {
 			return nil, err
@@ -6591,9 +6571,9 @@ func (vm *VM) exchangesUniqueAcrossBatches(records []storage.Record, size int) b
 // allowFieldTruncation.
 // NATIVE flow_before_save_refusal/org.tsv istest 50.0 62.0 67.0 68.0, and rest-org.tsv
 // 62.0 68.0. For Apex saved before API 50 the first error ends the save, as in v0.5.4.
-func (vm *VM) beforeSaveFlowRefusals(records []storage.Record, ids, cutText bool, result *Result, note func(int, string)) ([]dml.Result, error) {
+func (vm *VM) beforeSaveFlowRefusals(records []storage.Record, ids, cutText bool, result *Result) ([]dml.Result, error) {
 	if !vm.newRefusals() {
-		return nil, vm.applyBeforeSaveFlows(records, result, note)
+		return nil, vm.applyBeforeSaveFlows(records, result)
 	}
 	if len(records) == 0 {
 		return nil, nil
@@ -6603,10 +6583,7 @@ func (vm *VM) beforeSaveFlowRefusals(records []storage.Record, ids, cutText bool
 	engine.Options.AllowFieldTruncation = cutText
 	var failures []dml.Result
 	for i := 0; i < len(records); i++ {
-		part, err := engine.BeforeSaveFlow(&records[i])
-		if part != "" {
-			note(i, part)
-		}
+		err := engine.ApplyBeforeSaveFlows(records[i : i+1])
 		if err == nil {
 			continue
 		}

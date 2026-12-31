@@ -185,18 +185,8 @@ func (e *Engine) updateFlowRecord(record storage.Record, trigger FlowBeforeUpdat
 		row.System.OwnerID = patch.System.OwnerID
 	}
 	input := row.Clone()
-	part, err := e.BeforeSaveFlow(&row)
-	if err != nil {
+	if err := e.applyBeforeSaveFlowFieldUpdates(&row); err != nil {
 		return err
-	}
-	// A self-update has its own before-save result. Resume the outer
-	// interview with the same shared reason when the nested save ends.
-	if outer := e.flowSaves[row.ID]; outer != nil {
-		e.flowSaves[row.ID] = &part
-		defer func() { e.flowSaves[row.ID] = outer }()
-	} else {
-		e.ContinueFlowSave(row.ID, part)
-		defer func() { delete(e.flowSaves, row.ID) }()
 	}
 	if trigger != nil {
 		// A handled fault must also undo DML performed by the before trigger.

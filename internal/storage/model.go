@@ -1207,11 +1207,11 @@ type FlowRule struct {
 	CustomErrors   []FlowCustomError     `json:"customErrors,omitempty"`
 	ApexPlugins    []FlowApexPluginCall  `json:"apexPlugins,omitempty"`
 	Variables      []FlowVariable        `json:"variables,omitempty"`
-	// HasUpdateOrDelete includes every Update or Delete Records element
-	// in this flow or a subflow, even when its path is not executed.
-	HasUpdateOrDelete bool `json:"hasUpdateOrDelete,omitempty"`
-	// PassedOver names the first part left out when loading this flow.
-	PassedOver string `json:"passedOver,omitempty"`
+	// Unfilled names what lacks its value because Glade passes over the element that would
+	// have filled it, each with that element: variables, elements for their output, and
+	// single fields of them and of $Record, in small letters. A filter does not take them
+	// for empty (FlowUnfilledBy). It does not change after loading.
+	Unfilled map[string]string `json:"unfilled,omitempty"`
 	// StepTargets stores shared connector targets once. Reference steps name a
 	// target instead of recursively embedding its continuation.
 	StepTargets map[string][]FlowStep `json:"stepTargets,omitempty"`

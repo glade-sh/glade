@@ -3405,22 +3405,13 @@ func (vm *VM) newDeferredAutomationDMLEngine(result *Result) dml.Engine {
 	return engine
 }
 
-func (vm *VM) applyBeforeSaveFlows(records []storage.Record, result *Result, note func(int, string)) error {
+func (vm *VM) applyBeforeSaveFlows(records []storage.Record, result *Result) error {
 	if len(records) == 0 {
 		return nil
 	}
 	engine := vm.newDeferredAutomationDMLEngine(result)
 	engine.FlowSources = len(records)
-	for i := range records {
-		part, err := engine.BeforeSaveFlow(&records[i])
-		if err != nil {
-			return err
-		}
-		if part != "" {
-			note(i, part)
-		}
-	}
-	return nil
+	return engine.ApplyBeforeSaveFlows(records)
 }
 
 func (vm *VM) invokeFlowAction(action storage.FlowAction, record storage.Record, result *Result) error {

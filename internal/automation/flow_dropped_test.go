@@ -176,37 +176,3 @@ func TestDroppedNamesOutcomesThatNoRecordCanTake(t *testing.T) {
 		t.Errorf("%v", got)
 	}
 }
-
-func TestPassedOverBindings(t *testing.T) {
-	const head = `<Flow xmlns="http://soap.sforce.com/2006/04/metadata"><processType>AutoLaunchedFlow</processType><status>Active</status><start><connector><targetReference>Call</targetReference></connector></start>`
-	for _, tc := range []struct{ body, want string }{
-		{`<subflows><name>Call</name><flowName>Child</flowName><inputAssignments><value><stringValue>x</stringValue></value></inputAssignments></subflows>`, "Call"},
-		{`<subflows><name>Call</name><flowName>Child</flowName><outputAssignments><name>value</name></outputAssignments></subflows>`, "Call"},
-		{`<actionCalls><name>Call</name><actionName>Read</actionName><actionType>apex</actionType><outputParameters><name>value</name></outputParameters></actionCalls>`, "Call"},
-		{`<subflows><name>Call</name><flowName>Child</flowName><inputAssignments><name>key</name><value><stringValue></stringValue></value></inputAssignments></subflows>`, ""},
-	} {
-		flow, _, err := compileFlowSource("Binding.flow-meta.xml", []byte(head+tc.body+"</Flow>"), "", "62.0", nil)
-		if err != nil || len(flow.Rules) != 1 || flow.Rules[0].PassedOver != tc.want {
-			t.Errorf("%s: want %q, got %+v, %v", tc.body, tc.want, flow.Rules, err)
-		}
-	}
-}
-
-func TestPassedOverDefaultCollectionProcessor(t *testing.T) {
-	const head = `<Flow xmlns="http://soap.sforce.com/2006/04/metadata"><processType>AutoLaunchedFlow</processType><status>Active</status>
-<start><connector><targetReference>Choose</targetReference></connector></start>
-<variables><name>rows</name><dataType>SObject</dataType><objectType>Account</objectType><isCollection>true</isCollection></variables>
-<variables><name>item</name><dataType>SObject</dataType><objectType>Account</objectType></variables>
-<decisions><name>Choose</name><defaultConnector><targetReference>Process</targetReference></defaultConnector>
-<rules><name>Done</name><conditionLogic>and</conditionLogic><conditions><leftValueReference>item.Name</leftValueReference><operator>EqualTo</operator><rightValue><stringValue>done</stringValue></rightValue></conditions></rules></decisions>
-<collectionProcessors><name>Process</name><collectionReference>rows</collectionReference>`
-	for _, body := range []string{
-		`<collectionProcessorType>SortCollectionProcessor</collectionProcessorType><sortOptions><sortField>Name</sortField></sortOptions>`,
-		`<collectionProcessorType>FilterCollectionProcessor</collectionProcessorType><assignNextValueToReference>item</assignNextValueToReference><conditionLogic>and</conditionLogic><conditions><leftValueReference>item.Name</leftValueReference><operator>EqualTo</operator><rightValue><stringValue>wanted</stringValue></rightValue></conditions>`,
-	} {
-		flow, diagnostics, err := compileFlowSource("ProcessRows.flow-meta.xml", []byte(head+body+"</collectionProcessors></Flow>"), "", "62.0", nil)
-		if err != nil || len(flow.Rules) != 1 || flow.Rules[0].PassedOver != "" {
-			t.Errorf("processor %s: %v, %v", body, diagnostics, err)
-		}
-	}
-}
