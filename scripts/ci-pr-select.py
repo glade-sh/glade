@@ -169,7 +169,8 @@ def test_readers(path, package_dir, package):
         return None
     if path.startswith('.do/'):
         return ['internal/playground']
-    if path.startswith('contrib/vscode-glade/'):
+    # A packaged VSIX is also consumed by the toolchain installer.
+    if path.startswith('contrib/vscode-glade/') and not path.startswith('contrib/vscode-glade/dist/'):
         return ['internal/gladecli']
     if path in ('.github/workflows/codeql.yml', '.github/workflows/security.yml'):
         return ['scripts/codeql-budget', 'scripts/internal/cicache']

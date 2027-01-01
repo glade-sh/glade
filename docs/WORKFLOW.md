@@ -231,7 +231,9 @@ Visualforce shards also run the test binaries that the full suite's producer
 jobs build once, for the packages the pull request selects, and every worker
 restores the Go caches read-only. Each dedicated PR shard uses the same
 process count as its full-suite counterpart. The pool on that worker keeps
-its ordinary Go test settings.
+its ordinary Go test settings. Worker 44 splits server and playground tests
+across four processes with up to 40 tests each. It includes the browser and
+host tests that have separate jobs in the full suite.
 
 The selector maps extension and hosting files to CLI and playground tests.
 It routes runtime Node tests and manifests to their test consumers and the

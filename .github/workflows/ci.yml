@@ -2350,9 +2350,11 @@ jobs:
             fi
           done
           if (( SHARD == 44 )); then
-            mapfile -t packages < <(jq -r '.[] | select(. == "github.com/glade-sh/glade/internal/server" or . == "github.com/glade-sh/glade/internal/playground")' "$RUNNER_TEMP/selected.json")
+            mapfile -t packages < <(jq -r '.[] | select(. == "github.com/glade-sh/glade/internal/server" or . == "github.com/glade-sh/glade/internal/playground") | "." + ltrimstr("github.com/glade-sh/glade")' "$RUNNER_TEMP/selected.json")
             if (( ${#packages[@]} )); then
-              bash scripts/ci-pr-packages.sh ci-artifacts/pr-authority/service "${packages[@]}"
+              # The same limits as server-and-playground, with every test
+              # included here because PRs have no separate host test job.
+              CI_TEST_PROCESSES=4 CI_TESTS_PER_PROCESS=40 bash scripts/ci-pr-packages.sh ci-artifacts/pr-authority/service "${packages[@]}"
               if [[ "$BROWSER_EVIDENCE" == true ]]; then cp ci-artifacts/pr-authority/service/events.json "$RUNNER_TEMP/pr-browser/events.jsonl"; fi
             fi
           fi

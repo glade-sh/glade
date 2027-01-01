@@ -101,6 +101,7 @@ jobs:
             fi
           done <<< "$packages"
           if (( ${#selected[@]} )); then
-            go test -race "-timeout=${TEST_MINUTES}m" -run "$regex" "${selected[@]}" || result=1
+            # Some packages install into the same user toolchain directory.
+            go test -race -p=1 "-timeout=${TEST_MINUTES}m" -run "$regex" "${selected[@]}" || result=1
           fi
           exit "$result"
