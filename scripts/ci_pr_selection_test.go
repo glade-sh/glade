@@ -265,6 +265,12 @@ func TestCIPRWorkflowSelection(t *testing.T) {
 	if err := yaml.Unmarshal(data, &workflow); err != nil {
 		t.Fatal(err)
 	}
+	// The full server lane delegates Process Builder hosts to another job.
+	// PR worker 44 runs the entire selected package, including those tests.
+	service := workflow.Jobs["server-and-playground"].If
+	if !strings.Contains(service, "github.event_name != 'pull_request'") || workflow.Jobs["server-process-builder"].If != service {
+		t.Error("the dedicated Process Builder job must follow the full server lane")
+	}
 	for _, name := range []string{"test", "apextest", "vm", "gladecli", "sema", "nested-sources", "smoke-runtime", "smoke-distribution"} {
 		if !strings.Contains(workflow.Jobs[name].If, "github.event_name != 'pull_request'") {
 			t.Errorf("%s does not exclude PRs", name)
