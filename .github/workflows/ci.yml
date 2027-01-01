@@ -961,7 +961,9 @@ jobs:
 
   server-process-builder:
     needs: tree-reuse-gate
-    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true')) }}
+    # Only the full server lane excludes these tests. Ordinary PRs run them
+    # with the rest of the server package whenever it is selected.
+    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/')))) }}
     runs-on: ubuntu-24.04
     # 45 minutes: the Process Builder host tests take ~20-27 min on a loaded
     # 8-core host and GitHub runners have only 2-4 cores.
