@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-test("interrupting an installer waiting on the lock exits promptly", async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-lock-interrupt-"));
+test("interrupting an installer waiting on the lock exits promptly", async (t) => {
+  const root = await makeTempDir(t, "glade-lock-interrupt-");
   const xdg = join(root, "xdg"), share = join(xdg, "glade"), commands = join(root, "commands"), started = join(root, "started");
   await mkdir(share, { recursive: true });
   await mkdir(commands);

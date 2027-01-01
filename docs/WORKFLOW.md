@@ -1,8 +1,8 @@
 # Development workflow
 
 How a change moves from a ticket to a release. This is the process document.
-[AGENTS.md](../AGENTS.md) holds the rules and the validation ladder,
-[AI_SETUP.md](AI_SETUP.md) the per-surface commands, and
+[AGENTS.md](../AGENTS.md) holds the rules, [AI_SETUP.md](AI_SETUP.md) the
+validation ladder and per-surface commands, and
 [RELEASE_POLICY.md](RELEASE_POLICY.md) with
 [DISTRIBUTION_WORKFLOW.md](DISTRIBUTION_WORKFLOW.md) the release mechanics.
 
@@ -26,7 +26,7 @@ Three facts shape everything below:
 | 2 | Branch | coder | a branch from `main` in its own worktree | `git status` is clean and the base is current `main` |
 | 3 | Evidence | coder | native rows or local contract, as applicable | compatibility changes have rows at the applicable current supported version and floor; Glade-specific changes cite their local contract |
 | 4 | Test first | coder | a failing test committed before the fix | the test fails at the test commit and passes at HEAD |
-| 5 | Local checks | coder | focused tests, one package run, repoguard | green, or each failure explained in the PR |
+| 5 | Local checks | coder | checks for this change class and branch | green, or each failure explained in the PR |
 | 6 | Pull request | coder | the PR with the template filled in | every field has content or `n/a: <reason>` |
 | 7 | CI | hosted | `Required CI` green | the check passes on the PR merge result for the current head and base |
 | 8 | Review | reviewer | one PR review, after CI is green | no open blocking finding, threads resolved |
@@ -53,12 +53,16 @@ justify it, normally every two to three weeks. The maintainer decides.
 
 ### 3.1 Ticket
 
-A ticket states the user-visible problem, the acceptance criteria as
+A ticket or assigned task brief states the user-visible problem, the acceptance criteria as
 observable outcomes, the files or packages the coder owns, what is out of
 scope, and the change class (section 4). A ticket that needs native evidence
-says so and names the cases to capture. The PR links the ticket id.
+says so and names the cases to capture. Link the ticket in the PR when one exists.
 
 ### 3.2 Branch and worktree
+
+Reuse an assigned checkout when it already holds the task branch. For a new
+coding branch, use an isolated worktree. Read-only investigation can usually
+use `git show` and `git diff` without checking out another tree.
 
 ```bash
 git fetch origin
@@ -166,23 +170,23 @@ test file applied, and record the output in the PR.
 
 ### 3.5 Local checks
 
-Set `pkg` to the package under `internal/` and replace `TestA` and `TestB`
-with the focused tests.
+Use the [validation ladder](AI_SETUP.md#validation-ladder). Run focused
+checks after edits. For a component going into a train, follow section 3.12.
+For an ordinary standalone PR, run the affected package checks once after
+the last relevant change. Skip unrelated builds for documentation-only work.
+
+For a regression test, verify its pass on the clean candidate. Reuse a clean
+run on the same inputs, tree and toolchain. Otherwise run the focused check
+in managed scratch, for example
 
 ```bash
-CGO_ENABLED=1 go test "./internal/$pkg" -run '^(TestA|TestB)$'   # while iterating: unlimited
-CGO_ENABLED=1 go test -timeout=0 "./internal/$pkg"                # once after the last code change in <pkg>
-CGO_ENABLED=1 go test ./internal/repoguard                       # once
-gofmt -l .                                                        # prints nothing
-go vet "./internal/$pkg"
+bash scripts/check-clean-tree.sh HEAD -- env CGO_ENABLED=1 go test -count=1 "./internal/$pkg" -run '^TestName$'
 ```
 
-A full package run is spent once per package per code change; a new change
-in that package allows one more. Exception: never run the whole
-`internal/apextest` package locally. Run your own apextest tests with `-run`;
-CI runs the 24 shards. `-timeout=0` matters for `internal/vm`,
-`internal/gladecli` and `internal/visualforce`, which can exceed Go's default
-ten minutes.
+Use `--worktree` before the commit only for checks that require Git metadata.
+The helper removes its temporary export or clean detached worktree on exit.
+If the check modifies tracked files, leaves untracked or ignored files or moves HEAD in
+a detached checkout, inspect the reported path before removing it.
 
 When a test fails at HEAD, run the same test on `origin/main`: the same
 failure there is pre-existing (say so in the PR and link or open its ticket);
@@ -196,16 +200,19 @@ Decimal scale`. A reviewer must be able to judge the change from the body and
 the diff alone. A behavior change is always user-visible: add its line to
 `docs/RELEASE_NOTES.md` under Unreleased in the same PR.
 
-Before asking for review, run `bash scripts/pr-check.sh` (add `--repoguard
---vet` for the full local gate) on the finished branch. It applies the
-machine-checkable rules from sections 3.4 to 3.6 and 4, including gofmt, ABI
-bumps, test-first order, leak, org-id and personal-path scans, the lane
-manifest, and an optional `--body FILE` check. Fix every FAIL before asking for
-review; a WARN needs its reason in the PR.
+Before review, run `bash scripts/pr-check.sh --defer-abi` for a component
+or train. This rejects early ABI bumps and lists the names to declare in
+the PR. Supply `--body FILE` to check the declaration and template. For a
+release PR, omit `--defer-abi` to check the actual bumps. Add `--repoguard`
+and `--vet` for applicable checks that have yet to pass on this tree.
+The script also checks formatting, test-first order, leaks, org ids,
+personal paths and the lane manifest. Fix every FAIL before asking for
+review and explain each WARN in the PR.
 
 ### 3.7 CI
 
-`Required CI` runs a fast lane on every PR, including drafts. It builds with CGO,
+Train and release PRs run full `Required CI` automatically (section 3.12).
+Other PRs, including drafts, run the fast lane. It builds with CGO,
 checks formatting, vet, workflow lint, leak scan and tests changed Go packages
 plus every package that transitively imports them, through production or test
 imports (the fast PR lane, below). The repository guard, the scripts tests, the
@@ -272,11 +279,10 @@ behavior change without a matching `NATIVE` line; a Glade-specific behavior
 change without a cited local contract and regression test; a missing applicable
 route twin; a deleted or loosened assertion without appropriate evidence;
 third-party names or content; credentials, org ids or personal paths.
-Everything else is a comment, not a block. The reviewer may fix a small
-finding (for example a missing lane or manifest entry) with one commit on the
-branch, saying so in the review, then re-reviews the new head. It never pushes
-twice. After "changes requested", the coder fixes on the branch without
-rebasing, and the reviewer re-reviews only the new commits.
+Everything else is a comment. The reviewer leaves the branch unchanged and
+returns findings to the author. After changes are requested, the coder fixes
+on the branch without rebasing. Review the new commits and their interaction
+with earlier changes on the updated head.
 
 Docs-only PRs, and test or fixture PRs that only add, need no review. CI still
 gates them.
@@ -296,6 +302,30 @@ If the branch conflicts with `main`, resolve the conflict, rerun the focused
 tests and push; do not rewrite history under a running check. Do not merge a
 train or `main` into a component PR branch to refresh it; that discards its
 green CI result.
+
+#### Artifact and worktree closeout
+
+The job that creates a temporary file, process or checkout owns its cleanup.
+Use a fresh private directory for each job. Register `trap`, `finally`,
+`t.Cleanup` or `t.after` immediately after acquisition. Stop children before
+removing files. Keep summaries and required evidence separate from disposable
+compiler outputs, extra checkouts, databases, traces and intermediate logs.
+Report the location of recoverable scratch if cleanup fails.
+
+On success, remove disposable output. For a failure, retain a short diagnosis
+and only the extra evidence needed to reproduce it. Preserve required release
+events and summaries, native evidence and current and rollback builds. Avoid
+copying verbose logs into multiple reports. Never use a repository-wide clean
+command as an agent exit hook.
+
+After merge, the worktree owner checks that the exact change landed (including
+squash merges), the checkout has no active job, lock, unique work or needed
+ignored files, and the task no longer needs the branch. Inspect
+`git worktree list --porcelain` and `git status --short --ignored` in the
+relevant checkout. From outside it, use `git worktree remove "$worktree_path"`
+only on the temporary worktree created for this job. Leave managed worktrees to
+their client. If ownership or state is uncertain, leave the worktree in place
+and report why. Never use age alone or force removal.
 
 ### 3.10 Nightly real-project suite
 
@@ -419,10 +449,11 @@ Everything else: decide from this document and state the decision in the PR.
 
 ## 6. For agents
 
-Each stage is one command and one verdict. Report in the PR, not in chat. Do
-not polish after the PR is open; add commits only to fix review findings or red
-CI. Never rewrite history under a running check. When unsure whether a rule applies,
-apply it and say so.
+Work from the task's goal, owned files, evidence and completion checks. Use
+the PR as the durable report when one is requested. Give the user a concise
+result, including failed or skipped checks and any substantial retained files.
+Close out scratch on every exit. Add commits during review only for findings
+or red CI. Never rewrite history under a running check.
 
 ## Appendix A: coder brief
 
@@ -433,7 +464,8 @@ Owned files or packages: <list>. Do not touch: <list>.
 Change class: <docs | tests | tooling | behavior | performance | generated>.
 Acceptance: <observable outcomes, one per line>.
 Evidence: <native rows or "capture needed: <cases>" for compatibility; local contract for Glade-specific behavior>.
-Done: PR open with the template complete, Required CI green, review requested.
+Done: <checks and authorized delivery steps>. Temporary output removed.
+Retained artifacts: <path, size and reason, if any, in the private handoff>.
 Rules: docs/WORKFLOW.md sections 3 to 5, and AGENTS.md.
 ```
 
@@ -441,21 +473,23 @@ Rules: docs/WORKFLOW.md sections 3 to 5, and AGENTS.md.
 
 ```text
 Review pull request <url> for glade (an offline Salesforce Apex runtime in Go).
-Read-only, except that you may push one small fix commit to the branch (never two), say so,
-then re-review the new head. Report every finding in one pass.
+Read-only. Report every finding in one pass. Leave fixes to the author.
 Check in this order:
 1. Each Salesforce-observable compatibility change has a NATIVE line citing org.tsv:<line> at a
    matching route and API. Each Glade-specific change cites its local contract and regression test.
-2. The test commit precedes the fix and fails on its own: check out the test commit and run the test.
+2. Verify the test commit precedes the fix and fails for the expected reason.
+   Replay the focused test when the proof is incomplete or disputed.
 3. Route twins: a test for each route that reaches the changed code (anonymous, @IsTest, runner,
    server, hosts; use the applicable current supported version, floor, and 67.0 for Apex where
    relevant to Salesforce compatibility).
-4. Existing tests: `go test ./internal/<touched pkg>` at HEAD and at the merge base; a pass that
-   becomes a failure is blocking. For apextest, run focused tests with `-run`; CI runs its 24 shards.
+4. Check the results for this head. Rerun focused tests for uncovered risks
+   or disputed results. Compare failures with the merge base. Regressions block.
+   Only run focused apextest selections locally.
 5. No deleted or loosened assertion without a matching native row or local contract.
    No third-party project names or content.
    No org ids, aliases, personal paths or credentials.
-6. For sema or typesys changes: `go test ./internal/apextest -run 'TestCorpusShape'` at HEAD.
+6. For sema or typesys changes, verify the TestCorpusShape result at HEAD.
+   Reproduce it if missing.
 First line: `APPROVE <head sha>` or `CHANGES <head sha>: <one line>`. Then list only blocking
 findings as file:line with the rule broken. Everything else is a comment.
 ```

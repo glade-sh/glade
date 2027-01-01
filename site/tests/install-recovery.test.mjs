@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-test("interrupted installation recovers before a later download fails", async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-recovery-"));
+test("interrupted installation recovers before a later download fails", async (t) => {
+  const root = await makeTempDir(t, "glade-recovery-");
   const xdg = join(root, "xdg"), share = join(xdg, "glade"), bin = join(root, "bin"), commands = join(root, "commands");
   const txn = join(share, ".install-txn.fixture"), backup = join(txn, "backup/third_party/lwc");
   await mkdir(backup, { recursive: true });

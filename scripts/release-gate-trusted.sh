@@ -26,16 +26,51 @@ cd -- "$root"
 base=$(git rev-parse --verify --end-of-options "$1^{commit}") || exit 2
 head=$(git rev-parse --verify HEAD) || exit 2
 log_dir=$(mktemp -d "${TMPDIR:-/tmp}/glade-release-trusted.XXXXXXXX")
-trust_tree="$log_dir/base"
+log_dir=$(cd -- "$log_dir" && pwd -P)
+scratch_dir="$log_dir/scratch"
+trust_tree="$scratch_dir/base"
+child_pid=
+interrupted=0
 
-remove_trust_tree() {
-  if [[ -e "$trust_tree/.git" ]]; then
-    git worktree remove --force "$trust_tree"
+remove_scratch() {
+  local changes
+  if [[ -e "$trust_tree" || -L "$trust_tree" ]]; then
+    [[ -f "$trust_tree/.git" && ! -L "$trust_tree" ]] &&
+      [[ $(git -C "$trust_tree" rev-parse --verify HEAD) == "$base" ]] &&
+      changes=$(git -C "$trust_tree" status --porcelain --untracked-files=all --ignored=matching) &&
+      [[ -z "$changes" ]] &&
+      git worktree remove "$trust_tree" || return 1
   fi
+  rm -rf -- "$scratch_dir"
 }
-trap remove_trust_tree EXIT
+
+finish_scan() {
+  local status=$1
+  trap - EXIT
+  if [[ -n "$child_pid" ]]; then
+    trap '' HUP INT TERM
+    if kill -TERM -- "-$child_pid" 2>/dev/null; then
+      sleep 0.25
+      kill -KILL -- "-$child_pid" 2>/dev/null || true
+    fi
+    wait "$child_pid" 2>/dev/null || true
+  fi
+  if ! remove_scratch >>"$log_dir/leak-scan.log" 2>&1; then
+    printf 'Trusted gate scratch needs attention at %s\n' "$scratch_dir" >&2
+    if (( status == 0 )); then status=1; fi
+  fi
+  printf 'Leak scan log: %s\n' "$log_dir/leak-scan.log"
+  if (( interrupted )); then return "$interrupted"; fi
+  return "$status"
+}
+trap 'finish_scan "$?"' EXIT
+trap 'interrupted=129' HUP
+trap 'interrupted=130' INT
+trap 'interrupted=143' TERM
+mkdir -p -- "$scratch_dir/tmp"
 
 trusted_leak_scan() (
+  export TMPDIR="$scratch_dir/tmp" TMP="$scratch_dir/tmp" TEMP="$scratch_dir/tmp"
   git -c core.hooksPath=/dev/null worktree add --detach "$trust_tree" "$base" || exit $?
   cd -- "$trust_tree" || exit $?
   export LEAK_SCAN_DENYLIST="$denylist" LEAK_SCAN_ALLOW_EMPTY_DENYLIST=0
@@ -67,15 +102,25 @@ trusted_leak_scan() (
   printf 'leak-scan: %d commit(s) clean\n' "$total"
 )
 
-if trusted_leak_scan >"$log_dir/leak-scan.log" 2>&1; then
+if (( interrupted )); then exit "$interrupted"; fi
+# Keep the scan in an owned process group and make the launcher's wait interruptible.
+set -m
+trusted_leak_scan <&0 >"$log_dir/leak-scan.log" 2>&1 &
+child_pid=$!
+set +m
+if (( interrupted )); then exit "$interrupted"; fi
+scan_status=0
+wait "$child_pid" || scan_status=$?
+if (( interrupted )); then exit "$interrupted"; fi
+child_pid=
+if (( scan_status == 0 )); then
   printf 'PASS leak-scan\n'
 else
-  printf 'FAIL leak-scan (exit %s)\n' "$?"
-  printf 'Leak scan log: %s\n' "$log_dir/leak-scan.log"
+  printf 'FAIL leak-scan (exit %s)\n' "$scan_status"
   exit 1
 fi
 unset denylist
-remove_trust_tree >>"$log_dir/leak-scan.log" 2>&1
-trap - EXIT
-printf 'Leak scan log: %s\n' "$log_dir/leak-scan.log"
+finish_scan 0 || exit "$?"
+if (( interrupted )); then exit "$interrupted"; fi
+trap - HUP INT TERM
 exec bash scripts/release-gate.sh "$base"

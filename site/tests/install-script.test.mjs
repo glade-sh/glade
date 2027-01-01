@@ -2,17 +2,18 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { arch, platform, tmpdir } from "node:os";
+import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { arch, platform } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const installScript = join(repoRoot, "site", "install.sh");
 
-test("install script upgrades the binary and replaces only packaged toolchain directories", async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-install-e2e-"));
+test("install script upgrades the binary and replaces only packaged toolchain directories", async (t) => {
+  const root = await makeTempDir(t, "glade-install-e2e-");
   const host = join(root, "host");
   const payload = join(root, "payload");
   const installDir = join(root, "bin");

@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-for (const script of ["site/install.sh", "internal/gladecli/update_installer.sh"]) test(`${script} rejects an unavailable install lock`, async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-denied-lock-"));
+for (const script of ["site/install.sh", "internal/gladecli/update_installer.sh"]) test(`${script} rejects an unavailable install lock`, async (t) => {
+  const root = await makeTempDir(t, "glade-denied-lock-");
   const commands = join(root, "commands");
   await mkdir(commands);
   await writeFile(join(commands, "sitecustomize.py"), `import errno,os\n_orig=os.open\ndef guarded(path,*args,**kwargs):\n if os.fsdecode(path).endswith('/.install.lock'):\n  raise PermissionError(errno.EACCES, 'permission denied', path)\n return _orig(path,*args,**kwargs)\nos.open=guarded\n`);

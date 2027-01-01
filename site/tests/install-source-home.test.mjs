@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { link, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
-import { arch, platform, tmpdir } from "node:os";
+import { link, mkdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
+import { arch, platform } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 
 for (const script of ["site/install.sh", "internal/gladecli/update_installer.sh"]) {
   test(`${script} rejects a symlinked install marker before acquiring the binary lock`, async (t) => {
-    const root = await mkdtemp(join(tmpdir(), "glade-lock-"));
-    t.after(() => rm(root, { recursive: true, force: true }));
+    const root = await makeTempDir(t, "glade-lock-");
     const share = join(root, "share");
     const bin = join(root, "bin");
     await mkdir(share);
@@ -34,8 +34,7 @@ for (const script of ["site/install.sh", "internal/gladecli/update_installer.sh"
 
   for (const existing of [false, true]) {
     test(`${script} rejects a data home linked into a checkout (glade ${existing ? "present" : "absent"})`, async (t) => {
-      const root = await mkdtemp(join(tmpdir(), "glade-linked-parent-"));
-      t.after(() => rm(root, { recursive: true, force: true }));
+      const root = await makeTempDir(t, "glade-linked-parent-");
       const checkout = join(root, "checkout");
       await mkdir(checkout);
       await writeFile(join(checkout, "go.mod"), "module synthetic\n");
@@ -59,8 +58,7 @@ for (const script of ["site/install.sh", "internal/gladecli/update_installer.sh"
   }
 
   test(`${script} preserves a checkout file hard-linked to the install lock`, async (t) => {
-    const root = await mkdtemp(join(tmpdir(), "glade-lock-"));
-    t.after(() => rm(root, { recursive: true, force: true }));
+    const root = await makeTempDir(t, "glade-lock-");
     const checkout = join(root, "checkout");
     const share = join(root, "share");
     const bin = join(root, "bin");
@@ -84,8 +82,8 @@ for (const script of ["site/install.sh", "internal/gladecli/update_installer.sh"
   });
 }
 
-test("installer refuses to overwrite an explicitly selected source checkout", async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-xdg-"));
+test("installer refuses to overwrite an explicitly selected source checkout", async (t) => {
+  const root = await makeTempDir(t, "glade-xdg-");
   const host = join(root, "host"), payload = join(root, "payload"), xdg = join(root, "xdg"), home = join(root, "home");
   const version = "v9.9.9", os = platform() === "darwin" ? "darwin" : "linux", cpu = arch() === "arm64" ? "arm64" : "amd64";
   const archive = `glade_${version}_${os}_${cpu}.tar.gz`;
@@ -119,8 +117,8 @@ esac
 });
 
 for (const selector of ["xdg", "default"]) {
-  test(`installer protects source checkout selected by ${selector}`, async () => {
-    const root = await mkdtemp(join(tmpdir(), "glade-checkout-"));
+  test(`installer protects source checkout selected by ${selector}`, async (t) => {
+    const root = await makeTempDir(t, "glade-checkout-");
     const home = join(root, "home"), xdg = join(root, "xdg");
     const checkout = selector === "xdg" ? join(xdg, "glade") : join(home, ".local/share/glade");
     await mkdir(join(checkout, "third_party/lwc"), { recursive: true });

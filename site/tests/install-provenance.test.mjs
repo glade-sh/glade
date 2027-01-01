@@ -2,19 +2,20 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { arch, platform, tmpdir } from "node:os";
+import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { arch, platform } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 
 for (const [name, verifier] of [
   ["missing provenance", "exit 1"],
   ["missing SBOM attestation", "case \"$*\" in *cyclonedx*) exit 1;; *) exit 0;; esac"],
-]) test(`installer rejects ${name}`, async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-xdg-"));
+]) test(`installer rejects ${name}`, async (t) => {
+  const root = await makeTempDir(t, "glade-xdg-");
   const host = join(root, "host"), payload = join(root, "payload"), xdg = join(root, "xdg"), home = join(root, "home");
   const version = "v9.9.9", os = platform() === "darwin" ? "darwin" : "linux", cpu = arch() === "arm64" ? "arm64" : "amd64";
   const archive = `glade_${version}_${os}_${cpu}.tar.gz`;

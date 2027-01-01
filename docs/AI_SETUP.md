@@ -9,34 +9,48 @@ a Salesforce DX project, use the [AI-assisted Apex guide](../site/docs-src/guide
 
 ## Instructions
 
-[AGENTS.md](../AGENTS.md) is the shared contributor contract. The repository
-does not require a particular client, model, provider or plugin. Task procedures
-live in `.claude/skills/<name>/SKILL.md`; a client that does not load them
-automatically should open the one whose description matches the task. Keep
-repository rules in `AGENTS.md`. Keep model choice, authentication, permissions
-and machine-specific tools in personal settings. The repository needs no Codex
-configuration override today.
+[AGENTS.md](../AGENTS.md) is the shared contributor contract. Keep client
+preferences, model selection, permissions and authentication in user settings.
+Open the current checkout in your client and verify the loaded instruction
+path in a fresh session. A more specific instruction file can change what
+agents see. In Claude Code, inspect `/memory` if a local `CLAUDE.md` shadows
+the shared guide.
 
-Linked guides are references to read when needed, not automatically expanded
-instructions. State the client and model in a report so results can be
-reproduced. Give any agent a clear outcome, the relevant files, the constraints
-in `AGENTS.md` and the completion checks from the table below.
+The source of each task procedure is `.claude/skills/<name>/SKILL.md`.
+Codex discovers the same folders through relative links in `.agents/skills`.
+If a client or checkout cannot follow the links, open the relevant source.
+Keep release and train operations explicit. Use `review-pr` for a review of
+either. Never start publication or integration just because a check passed.
+
+Give an agent the goal, owned files, constraints and observable completion
+checks. Use the relevant section below. A documentation edit usually needs
+only link, content and formatting checks. A review can often use the diff
+and existing test evidence. Avoid unnecessary setup, parallel copies of the
+same investigation, and extra handoff files.
 
 ## Local prerequisites
 
-Run from the checkout being changed. Use Go `1.27.5` (the version in `go.mod`),
-a C compiler, and CGO for normal builds and tests:
+Check prerequisites for the selected surface in the working checkout.
+For Go, use Go `1.27.5` (the version in `go.mod`), a C compiler and CGO.
+Check `go version` and `go env CGO_ENABLED CC` when setting up a host.
+
+Only build a CLI when the selected check needs one. For an integrated runtime
+smoke, build once and reuse the binary in a temporary directory.
 
 ```bash
-go version
-go env CGO_ENABLED CC
-CGO_ENABLED=1 go build -o ./bin/glade ./cmd/glade
-./bin/glade doctor --json
+(
+  set -eu
+  scratch=$(mktemp -d)
+  trap 'rm -rf -- "$scratch"' EXIT
+  CGO_ENABLED=1 go build -o "$scratch/glade" ./cmd/glade
+  "$scratch/glade" doctor --json
+  scripts/smoke-runtime.sh "$scratch/glade"
+)
 ```
 
 Inspect `parserOK` in doctor output. A version command or successful no-CGO
-build does not prove declaration parsing works. Doctor is project-aware; other
-findings depend on the selected project. See [APEX_PARSER.md](APEX_PARSER.md).
+build does not prove declaration parsing works. Doctor is project-aware and
+other findings depend on the selected project. See [APEX_PARSER.md](APEX_PARSER.md).
 
 For JavaScript surfaces, use the Node version in the corresponding CI workflow
 and `npm ci --prefix <directory>` with that directory's lockfile when dependencies
@@ -57,14 +71,15 @@ below assume `CGO_ENABLED=1` unless a no-CGO test is explicitly requested.
 
 | Changed surface | Source and checks |
 | --- | --- |
-| CLI and repository conventions | `internal/gladecli`, `internal/repoguard`; `go test ./internal/gladecli ./internal/repoguard` |
+| Contributor guidance and skills | Check changed links, skill metadata and discovery in both clients, then run `git diff --check`. Validate examples against their owning scripts. |
+| CLI and repository conventions | Select affected tests in `internal/gladecli` or `internal/repoguard`. Use `-timeout=0` for the CLI package. |
 | DataWeave | `scripts/ci-dataweave.sh missing` checks clean-home diagnostics. Run `scripts/ci-dataweave.sh installed` to build the native helper and run the engine, VM, and typed Apex tests. |
 | Parser and semantics | `internal/apexast`, `internal/sema`; run affected package tests. For `third_party/glade-apex-parser`, run `go test ./...` inside that module with both `CGO_ENABLED=1` and `CGO_ENABLED=0`. Root tests do not include it. |
-| Runtime and data | `internal/vm`, `internal/apextest`, `internal/soql`, `internal/dml`, `internal/storage`, `internal/server`; run affected package tests and `scripts/smoke-runtime.sh ./bin/glade` against a freshly built binary when integration moves. |
+| Runtime and data | `internal/vm`, `internal/apextest`, `internal/soql`, `internal/dml`, `internal/storage`, `internal/server`; run affected tests. Keep `apextest` focused. Use the runtime smoke above when integration changes. |
 | Site content | `site/docs-src`, `site/.vitepress`; `npm test --prefix site`. For rendered behavior, use the sequence below. |
 | Playground frontend | `internal/playground/web`; `npm test --prefix internal/playground/web`, then `npm run build --prefix internal/playground/web`. Review the generated `internal/playground/static` diff and run affected Go playground tests. |
 | LWC compiler and Node integration | Install dependencies in `third_party/lwc`; `scripts/ci-go-test.sh node-integration` checks that required integration tests actually execute. |
-| LWC browser runtime | Install dependencies in `third_party/lwc` and `lwcruntime`, plus the latter's Chromium. `npm test --prefix lwcruntime` builds the runtime and runs its browser suite. For Go integration coverage, use the explicit browser command below. Review generated `internal/lwcruntime/embed/glade.out.js`. |
+| LWC browser runtime | Use the [browser suites](#browser-suites). The Go wrapper already runs `npm test --prefix lwcruntime`. Use one entry point per tree. Review generated `internal/lwcruntime/embed/glade.out.js`. |
 | VS Code extension | `contrib/vscode-glade`; `npm test --prefix contrib/vscode-glade`, then `npm run package --prefix contrib/vscode-glade`. |
 | Release and distribution | Follow [DISTRIBUTION_WORKFLOW.md](DISTRIBUTION_WORKFLOW.md) and [RELEASE_POLICY.md](RELEASE_POLICY.md); `scripts/release-check.sh` coordinates existing site, Go, and distribution gates. |
 
@@ -86,11 +101,14 @@ See [site/README.md](../site/README.md) for preview and deployment details.
 A skipped browser test is not a pass. LWC runtime, `TestL08SalesforceConformance`
 in `internal/server` and the Visualforce V09, V12, V13 and V15 conformance tests
 need Node, Playwright and Chromium. Ordinary Go runs skip them with an explicit
-reason. Set `GLADE_LWC_BROWSER=1` to require the browser environment; an enabled
-run fails at once when a prerequisite is missing. The required `Browser`
-workflow runs L08 and rejects missing, skipped or failing results.
+reason. Set `GLADE_LWC_BROWSER=1` to enable the opt-in routes. L08 requires
+its dependencies when enabled, but `TestBrowserRuntimeSuite` can still skip
+if the compiler dependencies are missing. Check each named test in verbose
+output. The required `Browser` workflow rejects missing, skipped or failing L08
+results.
 
-Install the dependencies and Chromium as CI does:
+Reuse matching Playwright, Chromium and lockfile dependencies. For missing
+or stale components, run the corresponding setup steps from CI.
 
 ```bash
 npm ci --prefix third_party/lwc
@@ -98,15 +116,18 @@ npm ci --prefix lwcruntime
 ./lwcruntime/node_modules/.bin/playwright install chromium
 ```
 
-Then run:
+Select the commands for the affected routes. The LWC runtime test runner
+builds one temporary CLI and removes it on exit. To reuse an executable
+built from the same tree, set `GLADE_LWCRUNTIME_TEST_BINARY` to its absolute
+path. The caller retains ownership of that binary.
 
 ```bash
-GLADE_LWC_BROWSER=1 CGO_ENABLED=1 go test -p=1 -count=1 -timeout=25m \
+GLADE_LWC_BROWSER=1 CGO_ENABLED=1 go test -v -p=1 -count=1 -timeout=25m \
   -run '^(TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser)$' \
   ./internal/lwcruntime ./internal/lwcbrowser
-GLADE_HOME="$PWD" GLADE_LWC_BROWSER=1 CGO_ENABLED=1 go test -p=1 -count=1 -timeout=0 \
+GLADE_HOME="$PWD" GLADE_LWC_BROWSER=1 CGO_ENABLED=1 go test -v -p=1 -count=1 -timeout=0 \
   -run '^TestL08SalesforceConformance$' ./internal/server
-CGO_ENABLED=1 go test -count=1 -p=1 -timeout=0 \
+CGO_ENABLED=1 go test -v -count=1 -p=1 -timeout=0 \
   -run '^TestV(09|12|13|15).*SalesforceConformance$' ./internal/visualforce
 ```
 
@@ -117,25 +138,32 @@ installed Chromium. On Linux, CI installs Chromium with
 `scripts/ci-install-playwright.sh`, which bounds each `--with-deps` attempt and
 falls back to Chromium alone if it launches.
 `GLADE_LWC_BROWSER_API_PARALLEL=2` with `-parallel=2` runs two API observations
-at once and needs at least 16 GiB of host memory. The `browser-suites` skill
-carries the same commands. Use [the CI workflows](../.github/workflows) and
+at once and needs at least 16 GiB of host memory. Use [the CI workflows](../.github/workflows) and
 package scripts as the current command authority.
 
 ## Validation ladder
 
-Climb only as far as the change needs. Each step runs once per exact tree.
+Choose the steps for the branch and affected surfaces. Reuse valid results
+only when tree, inputs, toolchain and flags match. Confirm the named tests ran.
+Use `-timeout=0` for `internal/vm`, `internal/gladecli` and `internal/visualforce`.
+For component and train PRs, run `bash scripts/pr-check.sh --defer-abi`.
+Omit `--defer-abi` for the release cut. The optional `--vet` and `--repoguard`
+flags can supply those checks once. Vet runs from each changed Go module.
+For nested parser changes, also verify fail-before and behavioral evidence
+directly. The script infers product changes only under `internal/` and `cmd/`.
 
 | Step | Command | When |
 | --- | --- | --- |
 | Focused | `go test ./internal/<pkg> -run '^(TestA\|TestB)$'` | While iterating. Rerun a failure alone before anything broader. |
-| Package | `go test ./internal/<pkg>` for each changed package, plus `./internal/gladecli ./internal/repoguard`; for apextest use focused `-run` tests | Once before review; CI runs the 24 apextest shards. |
-| Full local release | `scripts/ci-go-test.sh local-release` | Changes that cross packages or touch the parser, `sema`, `vm`, `storage`, `soql` or `dml`; release candidates. |
+| Component branch | Build and vet the changed code and run focused tests. | Before inclusion in a train. Full CI runs on the train. |
+| Standalone PR | `go test ./internal/<pkg>` for affected packages. Use only focused `-run` tests for `apextest`. | Once after the last relevant change. Run repository checks for affected conventions. |
+| Full local release | `scripts/ci-go-test.sh local-release` | Explicit broad validation. The release check below already includes this step. |
 | Distribution smoke | `scripts/release-check.sh` (adds `git diff --check`, the site release proof and `scripts/smoke.sh`) | Release candidates, from a clean checkout. |
 | Required CI, locally | `scripts/ci-local-all` | Before opening or updating a release PR. |
 
 `local-release` runs its lanes one at a time: `vet`, `guard` (repoguard),
-`cli-ui` (gladecli), `sema`, `apex` (the full apextest package, run as six
-parallel `cishard` shards with the CI discovery, planning and result validation,
+`cli-ui` (gladecli), `sema`, `apex` (the full apextest package, split into
+`cishard` shards using CI discovery, planning and result validation,
 each with a 90-minute timeout, then checked so the shards together ran exactly
 the discovered tests with none missing or duplicated, and the same native-gap
 and deferred-test lists), `server-playground` and `remaining`.
@@ -152,7 +180,11 @@ shard count, which `CI_LOCAL_RELEASE_APEX_SHARDS` sets to 2, 6, 12, 16 or 24; th
 default is 24, the Required CI count). Raw
 events and a validated `package-summary.json` per lane go under
 `ci-artifacts/local-release/`, with the Apex shards in `apex-N/`. Avoid running
-it alongside another broad suite on the same host.
+it alongside another broad suite on the same host. For isolated checks, use
+a fresh run-specific `CI_LOCAL_RELEASE_ARTIFACT_DIR`. Ordinary Go and Node
+integration lanes also accept `CI_GO_TEST_ARTIFACT_DIR` and
+`CI_NODE_INTEGRATION_ARTIFACT_DIR`. Do not point a rerun at evidence still
+needed by another job.
 
 `scripts/ci-local-all` runs the jobs behind `Required CI` without GitHub
 Actions, with the same shard counts: apextest 24, vm 3, gladecli 2, sema 2,
@@ -160,6 +192,9 @@ LWC compile 4 and Visualforce 2. It needs Go with CGO, Node 22, actionlint,
 the CodeQL CLI and Go query packs, and the Playwright Chromium system libraries.
 The runner installs the matching Chromium and exits nonzero when it reports a
 missing tool as `SKIP-ENV`. Shards run serially unless `--jobs N` is set.
+Use `--log-dir` with a new directory for evidence. Keep the lane summaries,
+required raw events and reports separate from disposable binaries and
+analysis databases. Follow [closeout](WORKFLOW.md#artifact-and-worktree-closeout).
 
 ## Hosted CI
 
@@ -176,8 +211,8 @@ pushes to `main` run these workflows:
 | `Repeat timing-sensitive tests` (`repeat.yml`) | Daily, dispatch | Reruns `scripts/ci-repeat-tests.txt` on Linux and macOS. |
 | `Release` (`release.yml`) | `v*` tags, dispatch | See [DISTRIBUTION_WORKFLOW.md](DISTRIBUTION_WORKFLOW.md). |
 
-For pull requests the `CI` workflow runs the fast lane instead of the full
-suite: the `pr-tests` matrix runs only the packages `scripts/ci-pr-select.sh`
+Train and release PRs run the full suite automatically. For ordinary pull
+requests the fast lane's `pr-tests` matrix runs only the packages `scripts/ci-pr-select.sh`
 selects, which are the changed packages plus every package that transitively
 imports them through production or test imports. A changed path inside the
 nested Apex parser module (`third_party/glade-apex-parser/**`) selects the
@@ -248,12 +283,13 @@ references pinned to full commits with version comments when updating the job.
 
 Review your own diff with the reviewer's criteria: observed evidence for each
 behavior change, a fail-before test, route twins, and no loosened assertion
-without a citation. Rerun your new tests from a clean export of HEAD
-(`git archive HEAD | tar -x -C <dir>`) so untracked files cannot hide a
-failure. The `pr-ready` skill lists the steps.
+without a citation. Verify new tests on the clean candidate using
+[the managed clean-tree check](WORKFLOW.md#35-local-checks) if needed. The
+`pr-ready` skill lists the steps for each change class.
 
 Compare candidate instruction or model changes on the same representative
 tasks (a runtime regression, a parser change, a documentation edit) with the
 starting commit and acceptance checks fixed. Record correctness, unnecessary
-questions, skipped gates, elapsed time and usage. Keep changes that improve
-observed results.
+questions, skipped gates, elapsed time, usage and disposable bytes left
+behind. Test failure and cancellation as well as success. Keep changes that
+improve observed results without losing coverage or evidence.

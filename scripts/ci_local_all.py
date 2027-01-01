@@ -75,11 +75,15 @@ def exit_status(statuses):
     return 0 if statuses and all(s == 'PASS' for s in statuses) else 1
 
 def first_failure(log):
-    lines = log.read_text(errors='replace').splitlines()
-    for line in lines:
-        if re.search(r'(?i)(--- FAIL:|^FAIL\b|\berror\b|\bfatal\b|\brejected\b)', line):
-            return line[:300]
-    return next((line[:300] for line in reversed(lines) if line.strip()), 'no output')
+    last = 'no output'
+    with log.open(errors='replace') as source:
+        for line in source:
+            line = line.rstrip()
+            if re.search(r'(?i)(--- FAIL:|^FAIL\b|\berror\b|\bfatal\b|\brejected\b)', line):
+                return line[:300]
+            if line:
+                last = line[:300]
+    return last
 
 def process_listing(command, timeout):
     return subprocess.run(command, capture_output=True, text=True, timeout=timeout)
@@ -88,16 +92,19 @@ def proc_entries():
     return Path('/proc').iterdir()
 
 class Runner:
-    def __init__(self, root, jobs):
+    def __init__(self, root, jobs, scratch):
         self.root = root
+        self.scratch = scratch
         self.jobs = jobs
         self.results = {}
         self.cancelled = threading.Event()
         self.process_lock = threading.Lock()
         self.processes = set()
+        scratch.mkdir(parents=True, exist_ok=True)
         self.env = {key: value for key, value in os.environ.items() if not key.startswith('CI_')}
         self.env.update(CGO_ENABLED='1', NO_COLOR='1', GOMAXPROCS='2', GLADE_LWC_BROWSER='1',
-                        GLADE_HOME='', GLADE_ROOT=str(ROOT), XDG_DATA_HOME=str(root/'xdg-data'),
+                        CI_LOCAL_SCRATCH_ROOT=str(scratch), CI_LOCAL_LOG_ROOT=str(root),
+                        GLADE_HOME='', GLADE_ROOT=str(ROOT), XDG_DATA_HOME=str(scratch/'xdg-data'),
                         GLADE_LWC_DEPS_DIR='',
                         GLADE_LWC_PLAYWRIGHT_MODULE=str(ROOT/'lwcruntime/node_modules/playwright'),
                         CI_LOCAL_RELEASE_ARTIFACT_DIR=str(root/'local-release'),
@@ -330,10 +337,20 @@ class Runner:
         self.command('test-guard', [g,'lane','repoguard'], prerequisites=[go])
         self.command('test-remaining-go', [g,'lane','remaining-go'], prerequisites=[go,node,lwc,candidate,runtime,browser])
         self.shell('nested-sources', '(cd third_party/glade-apex-parser && go test -trimpath ./... && CGO_ENABLED=0 go test -trimpath ./...); npm test --prefix internal/playground/web; npm run build --prefix internal/playground/web; test -z "$(git status --porcelain --untracked-files=all -- internal/playground/static)"', prerequisites=[go,node,npm_dep('playground')])
-        self.shell('smoke-runtime', 'go build -o "$CI_LOCAL_LOG_ROOT/glade" ./cmd/glade; scripts/smoke-runtime.sh "$CI_LOCAL_LOG_ROOT/glade"', env={'CI_LOCAL_LOG_ROOT':str(self.root)}, prerequisites=[go])
+        self.shell('smoke-runtime', 'go build -o "$CI_LOCAL_SCRATCH_ROOT/glade" ./cmd/glade; '
+                   'scripts/smoke-runtime.sh "$CI_LOCAL_SCRATCH_ROOT/glade"', prerequisites=[go])
         self.command('smoke-distribution', ['scripts/smoke-distribution.sh'], prerequisites=[go,node,lwc,candidate])
-        self.shell('site', 'npm test --prefix site; npm run build --prefix site; npm run check:built --prefix site; NODE_OPTIONS="--require=\\\"$PWD/scripts/ci-site-preview.cjs\\\"" CI=1 GLADE_SITE_PREBUILT=1 npm run test:browser --prefix site; node --require ./scripts/ci-site-preview.cjs site/node_modules/vitepress/bin/vitepress.js preview site --port 4173 >"$CI_LOCAL_LOG_ROOT/preview.log" 2>&1 & pid=$!; trap "kill $pid 2>/dev/null || true" EXIT; ready=0; for i in {1..30}; do kill -0 "$pid" 2>/dev/null || break; if grep -q "Built site served at http://localhost:4173/" "$CI_LOCAL_LOG_ROOT/preview.log"; then ready=1; break; fi; sleep 1; done; if test "$ready" -ne 1 || ! kill -0 "$pid" || ! curl -fsS http://127.0.0.1:4173/ >/dev/null; then cat "$CI_LOCAL_LOG_ROOT/preview.log"; exit 1; fi; npm run smoke:preview --prefix site -- http://127.0.0.1:4173', env={'CI_LOCAL_LOG_ROOT': str(self.root)}, prerequisites=[node,npm_dep('site'),sitebrowser])
-        self.command('test-binaries', ['bash','-c', r'set -e; for p in apextest sema lwc/compile visualforce; do slug=${p//\//-}; python3 scripts/ci-test-binary.py build "$CI_LOCAL_LOG_ROOT/binaries/$slug" test "./internal/$p"; done'], env={'CI_LOCAL_LOG_ROOT':str(self.root)}, prerequisites=[go])
+        # Keep the Go jobs' TMPDIR unchanged. Some tests use Unix sockets
+        # under it and a longer base directory can exceed macOS socket limits.
+        site_tmp = self.scratch / 'site-tmp'
+        site_tmp.mkdir()
+        self.shell('site', 'npm test --prefix site; npm run build --prefix site; npm run check:built --prefix site; NODE_OPTIONS="--require=\\\"$PWD/scripts/ci-site-preview.cjs\\\"" CI=1 GLADE_SITE_PREBUILT=1 npm run test:browser --prefix site; node --require ./scripts/ci-site-preview.cjs site/node_modules/vitepress/bin/vitepress.js preview site --port 4173 >"$CI_LOCAL_LOG_ROOT/preview.log" 2>&1 & pid=$!; trap "kill $pid 2>/dev/null || true" EXIT; ready=0; for i in {1..30}; do kill -0 "$pid" 2>/dev/null || break; if grep -q "Built site served at http://localhost:4173/" "$CI_LOCAL_LOG_ROOT/preview.log"; then ready=1; break; fi; sleep 1; done; if test "$ready" -ne 1 || ! kill -0 "$pid" || ! curl -fsS http://127.0.0.1:4173/ >/dev/null; then cat "$CI_LOCAL_LOG_ROOT/preview.log"; exit 1; fi; npm run smoke:preview --prefix site -- http://127.0.0.1:4173', env={'TMPDIR':str(site_tmp), 'TMP':str(site_tmp), 'TEMP':str(site_tmp)},
+                   prerequisites=[node,npm_dep('site'),sitebrowser])
+        self.shell('test-binaries', r'''
+for p in apextest sema lwc/compile visualforce; do
+    slug=${p//\//-}
+    python3 scripts/ci-test-binary.py build "$CI_LOCAL_SCRATCH_ROOT/binaries/$slug" test "./internal/$p"
+done''', prerequisites=[go])
         # Each Go command owns a separate artifact directory; shard plans share
         # the same absent history input and are validated together afterwards.
         specs = [('sema',SHARDS['sema'],'sema','CI_SEMA_ARTIFACT_DIR'),('lwc-compile',SHARDS['lwc-compile'],'lwc-compile','CI_LWC_COMPILE_ARTIFACT_DIR'),('visualforce',SHARDS['visualforce'],'visualforce','CI_VISUALFORCE_ARTIFACT_DIR'),('gladecli',SHARDS['gladecli'],'gladecli','CI_GLADECLI_ARTIFACT_DIR'),('vm',SHARDS['vm'],'vm','CI_VM_ARTIFACT_DIR')]
@@ -351,12 +368,12 @@ class Runner:
                 log.write_text('shared test binaries did not pass\n')
                 self.results[name] = (status, log)
                 return
-            env = {variable:str(self.root/name), 'GLADE_HOME':str(self.root/name/'glade-home'), 'CI_APEXTEST_SHARDS':str(SHARDS['apextest'])}
+            env = {variable:str(self.root/name), 'GLADE_HOME':str(self.scratch/name/'glade-home'), 'CI_APEXTEST_SHARDS':str(SHARDS['apextest'])}
             if group == 'gladecli': env['CI_GLADECLI_SHARDS'] = str(SHARDS['gladecli']); env['GLADE_SOAK'] = '1'
             if group == 'vm': env['CI_VM_SHARDS'] = str(SHARDS['vm'])
             if group in ('lwc-compile', 'visualforce'): env[f"CI_{group.upper().replace('-', '_')}_SHARDS"] = str(SHARDS[group])
             if shared_binary:
-                env['CI_TEST_BIN_DIR'] = str(self.root/'binaries'/group)
+                env['CI_TEST_BIN_DIR'] = str(self.scratch/'binaries'/group)
             self.command(name,[g,command+'-shard',str(i)],env=env,prerequisites=prereq)
         with concurrent.futures.ThreadPoolExecutor(max_workers=self.jobs) as pool:
             futures = [pool.submit(shard,s,i) for s in specs for i in range(s[1])]
@@ -369,7 +386,7 @@ class Runner:
                 raise
         apexroot = self.root/'apextest'
         if self.results['test-binaries'][0] == 'PASS':
-            self.command('apextest-dispatch', ['scripts/apextest-shards.sh', str(apexroot)], env={'CI_APEXTEST_SHARDS':str(SHARDS['apextest']), 'CI_APEXTEST_HISTORY_COMPLETE':'1', 'GLADE_APEXTEST_SHARD_JOBS':str(self.jobs), 'GLADE_APEXTEST_SHARD_TIMEOUT_SECONDS':'6000', 'CI_TEST_BIN_DIR':str(self.root/'binaries/apextest')}, prerequisites=[go])
+            self.command('apextest-dispatch', ['scripts/apextest-shards.sh', str(apexroot)], env={'CI_APEXTEST_SHARDS':str(SHARDS['apextest']), 'CI_APEXTEST_HISTORY_COMPLETE':'1', 'GLADE_APEXTEST_SHARD_JOBS':str(self.jobs), 'GLADE_APEXTEST_SHARD_TIMEOUT_SECONDS':'6000', 'CI_TEST_BIN_DIR':str(self.scratch/'binaries/apextest'), 'CI_APEXTEST_GLADE_HOME_ROOT':str(self.scratch/'apextest')}, prerequisites=[go])
         else:
             log = self.root/'apextest-dispatch.log'
             log.write_text('shared test binaries did not pass\n')
@@ -404,16 +421,16 @@ class Runner:
         if not match:
             raise ValueError('browser workflow validator not found')
         validator = '\n'.join(line[10:] if line.startswith('          ') else line for line in match.group(1).splitlines()) + '\n'
-        (self.root/'browser-validator.py').write_text(validator)
+        (self.scratch/'browser-validator.py').write_text(validator)
         bdir = self.root/'ci-artifacts/browser'
         bdir.mkdir(parents=True)
-        bindir = self.root/'browser-bin'
+        bindir = self.scratch/'browser-bin'
         bindir.mkdir()
         wrapper = bindir/'npm'
         wrapper.write_text('#!/bin/bash\nset -o pipefail\n"$REAL_NPM" "$@" 2>&1 | tee -a "$BROWSER_NODE_TEST_LOG"\nexit ${PIPESTATUS[0]}\n')
         wrapper.chmod(0o755)
         (bdir/'node-test.log').write_text('')
-        self.shell('browser', 'set +e; go test -json -vet=off -p=1 -count=1 -timeout=25m -trimpath -run "^(TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser|TestL08SalesforceConformance)$" ./internal/lwcruntime ./internal/lwcbrowser ./internal/server >"$GITHUB_WORKSPACE/ci-artifacts/browser/go-test.json"; rc=$?; python3 "$GITHUB_WORKSPACE/browser-validator.py"; valid=$?; test "$rc" -eq 0 && test "$valid" -eq 0', env={'GITHUB_WORKSPACE':str(self.root),'GLADE_LWC_BROWSER':'1','PATH':str(bindir)+os.pathsep+self.env.get('PATH',''),'REAL_NPM':shutil.which('npm') or '', 'BROWSER_NODE_TEST_LOG':str(bdir/'node-test.log')}, prerequisites=[go,node,lwc,candidate,runtime,browser])
+        self.shell('browser', 'set +e; go test -json -vet=off -p=1 -count=1 -timeout=25m -trimpath -run "^(TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser|TestL08SalesforceConformance)$" ./internal/lwcruntime ./internal/lwcbrowser ./internal/server >"$GITHUB_WORKSPACE/ci-artifacts/browser/go-test.json"; rc=$?; python3 "$CI_LOCAL_SCRATCH_ROOT/browser-validator.py"; valid=$?; test "$rc" -eq 0 && test "$valid" -eq 0', env={'GITHUB_WORKSPACE':str(self.root),'GLADE_LWC_BROWSER':'1','PATH':str(bindir)+os.pathsep+self.env.get('PATH',''),'REAL_NPM':shutil.which('npm') or '', 'BROWSER_NODE_TEST_LOG':str(bdir/'node-test.log')}, prerequisites=[go,node,lwc,candidate,runtime,browser])
         # Preserve the fast profile's checked-in query configuration. In the
         # absence of PR diff ranges, this analyzes the full source tree.
         codeql = shutil.which('codeql')
@@ -422,8 +439,16 @@ class Runner:
         if not config_match:
             raise ValueError('fast CodeQL configuration not found')
         config = '\n'.join(line[12:] if line.startswith('            ') else line for line in config_match.group(1).splitlines()) + '\n'
-        (self.root/'codeql-config.yml').write_text(config)
-        self.shell('codeql', 'codeql database init --language=go --source-root=. --codescanning-config="$CI_LOCAL_LOG_ROOT/codeql-config.yml" "$CI_LOCAL_LOG_ROOT/codeql-db"; codeql database trace-command "$CI_LOCAL_LOG_ROOT/codeql-db" -- go build -o "$CI_LOCAL_LOG_ROOT/glade-codeql" ./cmd/glade; python3 scripts/ci-codeql.py analyze --profile fast --codeql "$(command -v codeql)" --database "$CI_LOCAL_LOG_ROOT/codeql-db" --output "$CI_LOCAL_LOG_ROOT/codeql.sarif"; test -s "$CI_LOCAL_LOG_ROOT/codeql.sarif"; python3 scripts/ci-codeql.py check "$CI_LOCAL_LOG_ROOT/codeql.sarif"', env={'CI_LOCAL_LOG_ROOT':str(self.root),'RUNNER_TEMP':str(self.root),'GITHUB_WORKSPACE':str(ROOT)}, prerequisites=[go,(bool(codeql),'CodeQL CLI and Go query packs')])
+        (self.scratch/'codeql-config.yml').write_text(config)
+        self.shell('codeql', '''
+database="$CI_LOCAL_SCRATCH_ROOT/codeql-db"
+codeql database init --language=go --source-root=. --codescanning-config="$CI_LOCAL_SCRATCH_ROOT/codeql-config.yml" "$database"
+codeql database trace-command "$database" -- go build -o "$CI_LOCAL_SCRATCH_ROOT/glade-codeql" ./cmd/glade
+python3 scripts/ci-codeql.py analyze --profile fast --codeql "$(command -v codeql)" --database "$database" --output "$CI_LOCAL_LOG_ROOT/codeql.sarif"
+test -s "$CI_LOCAL_LOG_ROOT/codeql.sarif"
+python3 scripts/ci-codeql.py check "$CI_LOCAL_LOG_ROOT/codeql.sarif"
+''', env={'CODEQL_ACTION_TEMP':str(self.scratch), 'RUNNER_TEMP':str(self.scratch), 'GITHUB_WORKSPACE':str(ROOT)},
+                   prerequisites=[go,(bool(codeql),'CodeQL CLI and Go query packs')])
 
 
 def main():
@@ -449,17 +474,28 @@ def main():
             root.mkdir(parents=True, exist_ok=False)
         else:
             root = Path(tempfile.mkdtemp(prefix='glade-ci-local-all-')).resolve()
-        runner = Runner(root, args.jobs)
+
         def interrupted(signum, frame):
             raise KeyboardInterrupt
-        signal.signal(signal.SIGTERM, interrupted)
+
+        previous_sigterm = signal.signal(signal.SIGTERM, interrupted)
+        runner = None
         try:
-            runner.run()
+            with tempfile.TemporaryDirectory(prefix='glade-ci-scratch-') as directory:
+                try:
+                    runner = Runner(root, args.jobs, Path(directory).resolve())
+                    runner.run()
+                except BaseException:
+                    # Drain workers before TemporaryDirectory removes their inputs.
+                    if runner is not None:
+                        runner.cancel()
+                    raise
         except KeyboardInterrupt:
-            runner.cancel()
             print('ci-local-all: interrupted', file=sys.stderr)
             return 130
-        print(f'Logs and evidence: {root}')
+        finally:
+            signal.signal(signal.SIGTERM, previous_sigterm)
+            print(f'Logs and evidence: {root}', flush=True)
         print(f'{"LANE":28} {"RESULT":9} LOG / FIRST FAILURE')
         for lane, (status, log) in runner.results.items():
             detail = '' if status == 'PASS' else ' | '+first_failure(log)

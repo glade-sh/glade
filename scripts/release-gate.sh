@@ -17,6 +17,7 @@ if [[ "${1:-}" == --help || $# -gt 1 ]]; then
   printf 'Usage: %s [base-ref]\n' "$0"
   printf 'The fast CodeQL scan compares the base (default HEAD^1) against HEAD.\n'
   printf 'For leak scanning, use a reviewed copy of scripts/release-gate-trusted.sh.\n'
+  printf 'Retains lane logs and reports. Removes temporary databases and binaries on exit.\n'
   printf 'Exit 0 when all checks pass, 1 for failed checks, 2 for invalid usage.\n'
   if (( $# == 1 )); then exit 0; fi
   exit 2
@@ -27,15 +28,58 @@ base=$(git rev-parse --verify --end-of-options "${1:-HEAD^1}^{commit}") || exit 
 export CI=1 CGO_ENABLED=1
 unset LEAK_SCAN_DENYLIST
 log_dir=$(mktemp -d "${TMPDIR:-/tmp}/glade-release-gate.XXXXXXXX")
+log_dir=$(cd -- "$log_dir" && pwd -P)
+scratch_dir="$log_dir/scratch"
 failures=0
+child_pid=
+interrupted=0
+
+finish() {
+  local status=$1
+  trap - EXIT
+  trap '' HUP INT TERM
+  if [[ -n "$child_pid" ]]; then
+    if kill -TERM -- "-$child_pid" 2>/dev/null; then
+      # Let the check stop its own children before stopping any stragglers.
+      sleep 0.25
+      kill -KILL -- "-$child_pid" 2>/dev/null || true
+    fi
+    wait "$child_pid" 2>/dev/null || true
+  fi
+  if ! rm -rf -- "$scratch_dir"; then
+    printf 'Unable to remove release gate scratch at %s\n' "$scratch_dir" >&2
+    if (( status == 0 )); then status=1; fi
+  fi
+  case "$status" in
+    129|130|143) printf 'Release gate interrupted. Logs: %s\n' "$log_dir" ;;
+    *) printf 'Release gate: %s failed. Logs: %s\n' "$failures" "$log_dir" ;;
+  esac
+  exit "$status"
+}
+trap 'finish "$?"' EXIT
+trap 'interrupted=129' HUP
+trap 'interrupted=130' INT
+trap 'interrupted=143' TERM
+mkdir -p -- "$scratch_dir/tmp"
+export TMPDIR="$scratch_dir/tmp" TMP="$scratch_dir/tmp" TEMP="$scratch_dir/tmp"
 
 check() {
-  local name=$1 status
+  local name=$1 status=0
   shift
-  if "$@" >"$log_dir/$name.log" 2>&1; then
+  if (( interrupted )); then exit "$interrupted"; fi
+  # A background wait catches signals sent only to this launcher. Defer
+  # cancellation until the worker's process group is recorded.
+  set -m
+  (if "$@"; then exit 0; else exit $?; fi) <&0 >"$log_dir/$name.log" 2>&1 &
+  child_pid=$!
+  set +m
+  if (( interrupted )); then exit "$interrupted"; fi
+  wait "$child_pid" || status=$?
+  if (( interrupted )); then exit "$interrupted"; fi
+  child_pid=
+  if (( status == 0 )); then
     printf 'PASS %s\n' "$name"
   else
-    status=$?
     printf 'FAIL %s (exit %s)\n' "$name" "$status"
     failures=$((failures + 1))
   fi
@@ -43,8 +87,8 @@ check() {
 
 actionlint_check() (
   if [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]]; then
-    scripts/install-actionlint.sh "$log_dir/actionlint" || return $?
-    export PATH="$log_dir/actionlint:$PATH"
+    scripts/install-actionlint.sh "$scratch_dir/actionlint" || return $?
+    export PATH="$scratch_dir/actionlint:$PATH"
   fi
   local version
   version=$(actionlint -version) || return $?
@@ -67,9 +111,7 @@ site_check() {
 }
 
 playground_check() {
-  local static=internal/playground/static output status
-  output=$(cd -- "$log_dir" && pwd -P) || return $?
-  output="$output/playground-static"
+  local static=internal/playground/static output="$scratch_dir/playground-static" status
   npm ci --prefix internal/playground/web &&
     npm test --prefix internal/playground/web &&
     npm run build --prefix internal/playground/web -- --outDir "$output" &&
@@ -91,8 +133,8 @@ gosec_check() {
     test -s "$log_dir/gosec.sarif"
 }
 
-codeql_check() {
-  local profile=$1 section config database sarif version
+codeql_check() (
+  local profile=$1 section config database sarif version profile_dir
   shift
   version=$(codeql version --format=terse) || return $?
   if [[ "$version" != 2.27.5 ]]; then
@@ -107,20 +149,22 @@ codeql_check() {
     full) section='full-branch' ;;
   esac
   # Keep the query filters and source scope in the workflow as their single source.
-  config="$log_dir/codeql-$profile.yml"
-  database="$log_dir/codeql-$profile-db"
+  profile_dir=$(mktemp -d "$scratch_dir/codeql-$profile.XXXXXXXX") || return $?
+  trap 'rm -rf -- "$profile_dir"' EXIT
+  config="$profile_dir/codeql.yml"
+  database="$profile_dir/database"
   sarif="$log_dir/codeql-$profile.sarif"
   sed -n "/^      - name: Initialize $section CodeQL$/,/^          build-mode: manual$/s/^            //p" \
     .github/workflows/codeql.yml >"$config" &&
     test -s "$config" &&
     codeql database init --language=go --source-root=. --codescanning-config="$config" "$database" &&
-    codeql database trace-command "$database" -- go build -o "$log_dir/glade-codeql" ./cmd/glade &&
-    CODEQL_ACTION_TEMP="$log_dir" python3 scripts/ci-codeql.py analyze \
+    codeql database trace-command "$database" -- go build -o "$profile_dir/glade" ./cmd/glade &&
+    CODEQL_ACTION_TEMP="$profile_dir" python3 scripts/ci-codeql.py analyze \
       --profile "$profile" --codeql "$(command -v codeql)" --database "$database" \
       --output "$sarif" "$@" &&
     test -s "$sarif" &&
     python3 scripts/ci-codeql.py check "$sarif"
-}
+)
 
 check gofmt scripts/ci-gofmt.sh
 check actionlint actionlint_check
@@ -138,5 +182,5 @@ check npm-audit-vscode npm audit --prefix contrib/vscode-glade --omit=dev --audi
 check codeql-fast codeql_check fast
 check codeql-full codeql_check full
 
-printf 'Release gate: %s failed. Logs: %s\n' "$failures" "$log_dir"
+if (( interrupted )); then exit "$interrupted"; fi
 if (( failures != 0 )); then exit 1; fi

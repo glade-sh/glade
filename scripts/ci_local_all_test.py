@@ -1,7 +1,8 @@
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 import fcntl
 import importlib.machinery
 import importlib.util
+import io
 import json
 import os
 import pathlib
@@ -95,7 +96,7 @@ class LocalAllTest(unittest.TestCase):
                 with self.subTest(version=version, rc=rc), mock.patch.object(runner, 'ROOT', root), mock.patch.dict(
                     os.environ, PATH=directory, FIXTURE_VERSION=version, FIXTURE_RC=str(rc),
                 ):
-                    self.assertEqual(runner.Runner(root, 1).go, want)
+                    self.assertEqual(runner.Runner(root, 1, root / "scratch").go, want)
 
     def test_first_failure(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -105,7 +106,7 @@ class LocalAllTest(unittest.TestCase):
 
     def test_missing_prerequisite_is_skip_without_running_command(self):
         with tempfile.TemporaryDirectory() as directory:
-            r = runner.Runner(pathlib.Path(directory), 1)
+            r = runner.Runner(pathlib.Path(directory), 1, pathlib.Path(directory) / "scratch")
             with mock.patch.object(runner.subprocess, 'run', side_effect=AssertionError('must not run')):
                 r.command('missing', ['unused'], prerequisites=[(False, 'Node 22')])
             self.assertEqual(r.results['missing'][0], 'SKIP-ENV')
@@ -113,13 +114,68 @@ class LocalAllTest(unittest.TestCase):
 
     def test_failed_dependency_is_failure_not_environment_skip(self):
         with tempfile.TemporaryDirectory() as directory:
-            r = runner.Runner(pathlib.Path(directory), 1)
+            r = runner.Runner(pathlib.Path(directory), 1, pathlib.Path(directory) / "scratch")
             r.command('dependent', ['unused'], prerequisites=[(False, 'npm ci failed', 'FAIL')])
             self.assertEqual(r.results['dependent'][0], 'FAIL')
 
+    def test_main_cleans_scratch_and_reports_retained_evidence(self):
+        for outcome, want in [('PASS', 0), ('FAIL', 1), ('interrupt', 130)]:
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as directory:
+                parent = pathlib.Path(directory)
+                evidence = parent / 'logs with spaces'
+                sibling = parent / 'unrelated'
+                sibling.write_text('untouched')
+                output = io.StringIO()
+
+                def run(local):
+                    scratch = local.scratch
+                    self.assertTrue(scratch.is_dir())
+                    self.assertTrue(scratch.is_relative_to(parent.resolve()))
+                    self.assertFalse(scratch.is_relative_to(evidence))
+                    (scratch / 'temporary-binary').write_text('discard')
+                    self.assertEqual(local.root, evidence)
+                    report = local.root / 'lane.log'
+                    report.write_text('evidence')
+                    if outcome == 'interrupt':
+                        os.kill(os.getpid(), signal.SIGTERM)
+                    local.results['lane'] = outcome, report
+
+                with mock.patch.object(sys, 'argv', ['ci-local-all', '--log-dir', str(evidence)]), \
+                     mock.patch.object(tempfile, 'tempdir', str(parent)), \
+                     mock.patch.object(runner.shutil, 'which', return_value=None), \
+                     mock.patch.object(runner.Runner, 'run', run), \
+                     redirect_stdout(output), redirect_stderr(output):
+                    prior_handler = signal.getsignal(signal.SIGTERM)
+                    self.assertEqual(runner.main(), want)
+                    self.assertIs(signal.getsignal(signal.SIGTERM), prior_handler)
+
+                self.assertEqual((evidence / 'lane.log').read_text(), 'evidence')
+                self.assertEqual(sibling.read_text(), 'untouched')
+                self.assertEqual(set(parent.iterdir()), {evidence, sibling})
+                self.assertIn(f'Logs and evidence: {evidence}', output.getvalue())
+
+    def test_ci_routes_temporary_binaries_and_databases_to_scratch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = pathlib.Path(directory) / 'evidence'
+            evidence.mkdir()
+            scratch = pathlib.Path(directory) / 'scratch'
+            calls = self.capture_plan(evidence, scratch=scratch)
+            codeql, options = calls['codeql']
+            self.assertIn('CI_LOCAL_SCRATCH_ROOT', codeql)
+            self.assertIn('CI_LOCAL_LOG_ROOT/codeql.sarif', codeql)
+            self.assertEqual(options['env']['CODEQL_ACTION_TEMP'], str(scratch))
+            self.assertEqual(calls['site'][1]['env']['TMPDIR'], str(scratch / 'site-tmp'))
+            for name in ['sema-0', 'lwc-compile-0', 'visualforce-0']:
+                environment = calls[name][1]['env']
+                self.assertFalse(pathlib.Path(environment['CI_TEST_BIN_DIR']).is_relative_to(evidence))
+                self.assertFalse(pathlib.Path(environment['GLADE_HOME']).is_relative_to(evidence))
+            environment = calls['apextest-dispatch'][1]['env']
+            self.assertFalse(pathlib.Path(environment['CI_TEST_BIN_DIR']).is_relative_to(evidence))
+            self.assertFalse(pathlib.Path(environment['CI_APEXTEST_GLADE_HOME_ROOT']).is_relative_to(evidence))
+
     def test_failed_command_is_fail(self):
         with tempfile.TemporaryDirectory() as directory:
-            r = runner.Runner(pathlib.Path(directory), 1)
+            r = runner.Runner(pathlib.Path(directory), 1, pathlib.Path(directory) / "scratch")
             r.command('bad', ['python3', '-c', 'import sys; print("error: sample"); sys.exit(7)'])
             self.assertEqual(r.results['bad'][0], 'FAIL')
             self.assertIn('error: sample', runner.first_failure(r.results['bad'][1]))
@@ -127,7 +183,7 @@ class LocalAllTest(unittest.TestCase):
     def test_command_uses_gate_umask(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            r = runner.Runner(root, 1)
+            r = runner.Runner(root, 1, root / "scratch")
             old = os.umask(0o077)
             try:
                 r.command('umask', [sys.executable, '-c', 'import pathlib, sys; pathlib.Path(sys.argv[1]).touch()',
@@ -137,8 +193,8 @@ class LocalAllTest(unittest.TestCase):
             self.assertEqual(r.results['umask'][0], 'PASS')
             self.assertEqual((root / 'artifact').stat().st_mode & 0o777, 0o644)
 
-    def capture_plan(self, root, statuses=None, browsers_missing=()):
-        r = runner.Runner(root, 1)
+    def capture_plan(self, root, statuses=None, browsers_missing=(), scratch=None):
+        r = runner.Runner(root, 1, scratch or root / 'scratch')
         r.go = r.node = True
         r.browser_available = lambda package: package not in browsers_missing
         statuses = statuses or {}
@@ -180,7 +236,7 @@ class LocalAllTest(unittest.TestCase):
 
     def test_candidate_gate_clears_host_lwc_override(self):
         with tempfile.TemporaryDirectory() as directory, mock.patch.dict(os.environ, GLADE_LWC_DEPS_DIR='/stale-lwc'):
-            r = runner.Runner(pathlib.Path(directory), 1)
+            r = runner.Runner(pathlib.Path(directory), 1, pathlib.Path(directory) / "scratch")
         self.assertEqual(r.env.get('GLADE_LWC_DEPS_DIR'), '')
 
     def test_package_commands_match_workflow_jobs(self):
@@ -258,7 +314,7 @@ class LocalAllTest(unittest.TestCase):
                     os.environ['LEAK_SCAN_DENYLIST'] = denylist
                 calls = self.capture_plan(logs)
             command, options = calls['leak-scan']
-            r = runner.Runner(logs, 1)
+            r = runner.Runner(logs, 1, logs / "scratch")
             r.env.pop('LEAK_SCAN_DENYLIST', None)
             if denylist is not None:
                 r.env['LEAK_SCAN_DENYLIST'] = denylist
@@ -303,7 +359,7 @@ loader = importlib.machinery.SourceFileLoader('runner', sys.argv[1])
 spec = importlib.util.spec_from_loader(loader.name, loader)
 m = importlib.util.module_from_spec(spec); loader.exec_module(m)
 m.ROOT = pathlib.Path(sys.argv[2])
-r = m.Runner(m.ROOT, 1); r.go = r.node = True
+r = m.Runner(m.ROOT, 1, m.ROOT / "scratch"); r.go = r.node = True
 r.browser_available = lambda package: True
 real = r.command
 def command(name, cmd, **kw):
@@ -874,7 +930,7 @@ exec {shlex.quote(real_pgrep)} "$@"
                     harness.write_text('''import importlib.machinery,importlib.util,pathlib,sys
 loader=importlib.machinery.SourceFileLoader('runner',sys.argv[1]); spec=importlib.util.spec_from_loader(loader.name,loader)
 m=importlib.util.module_from_spec(spec); loader.exec_module(m); m.ROOT=pathlib.Path(sys.argv[2])
-r=m.Runner(m.ROOT,1)
+r=m.Runner(m.ROOT, 1, m.ROOT / "scratch")
 try: r.command('test',['scripts/ci-go-test.sh'])
 except KeyboardInterrupt: sys.exit(130)
 ''')
@@ -903,7 +959,7 @@ except KeyboardInterrupt: sys.exit(130)
 
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            local = runner.Runner(root, 1)
+            local = runner.Runner(root, 1, root / "scratch")
             local.CANCEL_GRACE_SECONDS = 0.1
             ps = root / 'ps'
             ps.write_text('#!/bin/sh\nexit 1\n')
@@ -989,7 +1045,7 @@ signal.pause()
     def runner_session_workers(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            local = runner.Runner(root, 1)
+            local = runner.Runner(root, 1, root / "scratch")
             leader = """
 import os
 from pathlib import Path
@@ -1142,7 +1198,7 @@ signal.pause()
     def run_runner_cancel_failed_ps_fixture(self, ps_command):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            local = runner.Runner(root, 1)
+            local = runner.Runner(root, 1, root / "scratch")
             ps = root / 'ps'
             ps.write_text(f'#!/bin/sh\n{ps_command}\n')
             ps.chmod(0o755)
@@ -1199,7 +1255,7 @@ signal.pause()
 ''')
             pgrep.chmod(0o755)
             worker = f"import os,time; open({str(marker)!r},'w').write(str(os.getpid())); time.sleep(60)"
-            local = runner.Runner(root, 1)
+            local = runner.Runner(root, 1, root / "scratch")
             thread = threading.Thread(target=local.command, args=('fixture', [
                 'bash', '-c', 'source "$1"; run_with_heartbeat fixture "$2" -c "$3"',
                 'cancel-fixture', str(ROOT / 'scripts/ci-go-test.sh'), sys.executable, worker,
@@ -1241,7 +1297,7 @@ signal.pause()
                 harness.write_text("""import importlib.machinery,importlib.util,pathlib,signal,sys
 loader=importlib.machinery.SourceFileLoader('runner',sys.argv[1]); spec=importlib.util.spec_from_loader(loader.name,loader)
 m=importlib.util.module_from_spec(spec); loader.exec_module(m); m.ROOT=pathlib.Path(sys.argv[2])
-r=m.Runner(m.ROOT,1)
+r=m.Runner(m.ROOT, 1, m.ROOT / "scratch")
 def interrupt(signum,frame): raise KeyboardInterrupt
 signal.signal(signal.SIGTERM,interrupt)
 try:
@@ -1306,7 +1362,17 @@ except KeyboardInterrupt:
                 events += [dict(Action='skip' if deferred else 'pass', Package=package, Test=name, Elapsed=2), dict(Action='pass', Package=package, Elapsed=2)]
                 (fixture / 'events.json').write_text(''.join(json.dumps(row) + '\n' for row in events))
             worker = root / 'scripts/ci-go-test.sh'
-            worker.write_text('#!/bin/bash\nif [ "$1" = apex-shard ]; then cp "$FIXTURES/fixture-$2/"* "$CI_APEXTEST_ARTIFACT_DIR/"; else printf "%s" "${CI_APEXTEST_HISTORY_COMPLETE:-}" > "$FLAG"; exec bash "$REAL" "$@"; fi\n')
+            worker.write_text('''#!/bin/bash
+set -e
+if [ "$1" = apex-shard ]; then
+    mkdir -p "$GLADE_HOME"
+    touch "$GLADE_HOME/temporary"
+    cp "$FIXTURES/fixture-$2/"* "$CI_APEXTEST_ARTIFACT_DIR/"
+else
+    printf "%s" "${CI_APEXTEST_HISTORY_COMPLETE:-}" > "$FLAG"
+    exec bash "$REAL" "$@"
+fi
+''')
             worker.chmod(0o755)
             options = self.capture_plan(root)['apextest-dispatch'][1]['env']
             env = {**os.environ, **options, 'FIXTURES': str(root), 'FLAG': str(root / 'flag'), 'REAL': str(ROOT / 'scripts/ci-go-test.sh'), 'GITHUB_EVENT_NAME': 'pull_request'}
@@ -1317,6 +1383,9 @@ except KeyboardInterrupt:
             result = subprocess.run(['bash', str(root / 'scripts/apextest-shards.sh'), str(root / 'evidence')], env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((root / 'flag').read_text(), '1')
+            homes = pathlib.Path(options['CI_APEXTEST_GLADE_HOME_ROOT'])
+            self.assertTrue((homes / 'shard-0/glade-home/temporary').exists())
+            self.assertFalse((root / 'evidence/shard-0/glade-home').exists())
             history = json.loads((root / 'evidence/duration-history.json').read_text())
             self.assertTrue(history['complete'])
             self.assertEqual([item['name'] for item in history['tests']], names)
@@ -1365,7 +1434,7 @@ except KeyboardInterrupt:
             smoke = fake / 'scripts/smoke-runtime.sh'
             smoke.write_text('#!/bin/bash\ntest "$#" -eq 1 && test -f "$1"\n')
             smoke.chmod(0o755)
-            actual = runner.Runner(logroot, 1)
+            actual = runner.Runner(logroot, 1, logroot / "scratch")
             actual.env['PATH'] = str(fake / 'bin') + os.pathsep + os.environ['PATH']
             with mock.patch.object(runner, 'ROOT', fake):
                 actual.shell('smoke-check', script, **kwargs)
@@ -1375,10 +1444,10 @@ except KeyboardInterrupt:
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             calls = self.capture_plan(root)
-            r = runner.Runner(root, 1)
+            r = runner.Runner(root, 1, root / "scratch")
             self.assertEqual(r.env['GLADE_ROOT'], str(ROOT))
             self.assertEqual(r.env['GLADE_LWC_PLAYWRIGHT_MODULE'], str(ROOT / 'lwcruntime/node_modules/playwright'))
-            self.assertEqual(r.env['XDG_DATA_HOME'], str(root / 'xdg-data'))
+            self.assertEqual(r.env['XDG_DATA_HOME'], str(root / 'scratch/xdg-data'))
             for name in ['lwc-compile-0', 'visualforce-0']:
                 self.assertNotEqual(calls[name][1]['env'].get('GLADE_HOME'), str(ROOT))
                 self.assertEqual(r.env['GLADE_ROOT'], str(ROOT))
@@ -1406,7 +1475,7 @@ except KeyboardInterrupt:
                 executable = bindir / name
                 executable.write_text('#!/bin/bash\n' + body + '\n')
                 executable.chmod(0o755)
-            actual = runner.Runner(root, 1)
+            actual = runner.Runner(root, 1, root / "scratch")
             actual.env['PATH'] = str(bindir) + os.pathsep + os.environ['PATH']
             actual.shell('site-check', script, **kwargs)
             self.assertEqual(actual.results['site-check'][0], 'FAIL')
@@ -1425,7 +1494,7 @@ except KeyboardInterrupt:
             node = bindir / 'node'
             node.write_text('#!/bin/bash\nexit 1\n')
             node.chmod(0o755)
-            actual = runner.Runner(logs, 1)
+            actual = runner.Runner(logs, 1, logs / "scratch")
             actual.env['PATH'] = str(bindir) + os.pathsep + os.environ['PATH']
             with mock.patch.object(runner, 'ROOT', project):
                 actual.shell('site-check', script, **kwargs)
@@ -1435,13 +1504,177 @@ except KeyboardInterrupt:
         with tempfile.TemporaryDirectory() as directory:
             project = pathlib.Path(directory)
             (project / 'lwcruntime/node_modules').mkdir(parents=True)
-            r = runner.Runner(project, 1)
+            r = runner.Runner(project, 1, project / "scratch")
             r.node = True
             with mock.patch.object(runner, 'ROOT', project), mock.patch.object(runner.subprocess, 'run', side_effect=AssertionError('must not resolve outside checkout')):
                 self.assertFalse(r.browser_available('lwcruntime'))
 
     def test_shard_inventory_matches_workflow(self):
         self.assertEqual(runner.SHARDS, {'apextest': 24, 'sema': 2, 'lwc-compile': 4, 'visualforce': 2, 'gladecli': 2, 'vm': 3})
+
+
+class ReleaseGateScratchTest(unittest.TestCase):
+    INTERRUPTIONS = ('interrupt-group', 'interrupt-launcher')
+    BLOCKING_FIXTURE = """bash -c 'trap "" TERM
+    printf "%s\\n" "$$" > "$GATE_MARKER.tmp"
+    mv "$GATE_MARKER.tmp" "$GATE_MARKER"
+    exec sleep 60
+' &
+wait
+"""
+
+    def run_fixture(self, command, directory, env, marker, outcome):
+        with subprocess.Popen(command, env=env, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              start_new_session=True, text=True) as process:
+            try:
+                if outcome in self.INTERRUPTIONS:
+                    LocalAllTest.wait_for(marker)
+                    if outcome == 'interrupt-group':
+                        os.killpg(process.pid, signal.SIGTERM)
+                    else:
+                        process.terminate()
+                output, _ = process.communicate(timeout=4 if outcome in self.INTERRUPTIONS else 15)
+                if outcome in self.INTERRUPTIONS:
+                    LocalAllTest().assert_process_stopped(marker)
+                return process.returncode, output
+            finally:
+                if process.poll() is None:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
+                if marker.is_file():
+                    try:
+                        pid = int(marker.read_text())
+                        if os.getsid(pid) == process.pid:
+                            os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
+    def run_gate(self, root, outcome):
+        scripts = root / 'scripts'
+        scripts.mkdir()
+        shutil.copy(ROOT / 'scripts/release-gate.sh', scripts)
+        workflow = root / '.github/workflows'
+        workflow.mkdir(parents=True)
+        shutil.copy(ROOT / '.github/workflows/codeql.yml', workflow)
+        (root / 'third_party/glade-apex-parser').mkdir(parents=True)
+        (root / 'contrib/vscode-glade').mkdir(parents=True)
+        (root / 'internal/playground/static').mkdir(parents=True)
+        (root / 'internal/playground/static/index.html').write_text('fixture')
+        bin_dir = root / 'bin'
+        bin_dir.mkdir()
+        for name in ('scripts/ci-gofmt.sh', 'scripts/ci-cache-check.sh', 'scripts/ci-actionlint.sh',
+                     'scripts/ci-go-test.sh'):
+            (root / name).write_text('#!/bin/sh\nexit 0\n')
+            (root / name).chmod(0o755)
+        for name, script in {
+            'git': 'if [[ $1 == rev-parse ]]; then printf "fixture-base\n"; fi',
+            'go': """until (( $# < 2 )); do
+    if [[ $1 == -out || $1 == -o ]]; then printf 'fixture' > "$2"; break; fi
+    shift
+done""",
+            'actionlint': 'printf "1.7.12\n"',
+            'uname': 'printf "Darwin\n"',
+            'npm': """if [[ $* == *--outDir* ]]; then
+    mkdir -p -- "${@: -1}"
+    printf 'fixture' > "${@: -1}/index.html"
+fi""",
+            'codeql': """case "$1 $2" in
+    'version --format=terse') printf '2.27.5\n' ;;
+    'database init')
+        mkdir -p -- "${@: -1}"
+        printf 'database' > "${@: -1}/facts"
+        printf 'child temp' > "$TMPDIR/child-fixture"
+        if [[ $GATE_OUTCOME == interrupt-* ]]; then
+""" + self.BLOCKING_FIXTURE + """
+        fi
+        ;;
+    'database trace-command') shift 4; "$@" ;;
+esac""",
+        }.items():
+            (bin_dir / name).write_text('#!/bin/bash\nset -eu\n' + script + '\n')
+            (bin_dir / name).chmod(0o755)
+        (scripts / 'ci-codeql.py').write_text(
+            "import os, pathlib, sys\n"
+            "if sys.argv[1] == 'analyze':\n"
+            "    pathlib.Path(sys.argv[sys.argv.index('--output') + 1]).write_text('SARIF evidence')\n"
+            "elif os.environ['GATE_OUTCOME'] == 'fail':\n"
+            "    raise SystemExit(1)\n"
+        )
+        temp = root / 'run output'
+        temp.mkdir()
+        sibling = temp / 'existing'
+        sibling.write_text('untouched')
+        marker = root / 'started'
+        env = {**os.environ, 'PATH': str(bin_dir) + os.pathsep + os.environ['PATH'],
+               'TMPDIR': str(temp), 'GATE_MARKER': str(marker), 'GATE_OUTCOME': outcome}
+        rc, output = self.run_fixture(['bash', str(scripts / 'release-gate.sh')], root, env, marker, outcome)
+        self.assertEqual(sibling.read_text(), 'untouched')
+        evidence, = temp.glob('glade-release-gate.*')
+        self.assertEqual(set(temp.iterdir()), {evidence, sibling})
+        self.assertIn(f'Logs: {evidence.resolve()}', output)
+        self.assertEqual(sorted(path.name for path in evidence.iterdir() if path.is_dir()), [])
+        self.assertFalse((evidence / 'glade-codeql').exists())
+        self.assertFalse((evidence / 'child-fixture').exists())
+        self.assertTrue((evidence / 'codeql-fast.log').exists())
+        if outcome not in self.INTERRUPTIONS:
+            self.assertEqual((evidence / 'codeql-fast.sarif').read_text(), 'SARIF evidence')
+            self.assertEqual((evidence / 'codeql-full.sarif').read_text(), 'SARIF evidence')
+        self.assertEqual(rc, 143 if outcome in self.INTERRUPTIONS else {'pass': 0, 'fail': 1}[outcome], output)
+
+    def test_gate_cleans_scratch_and_retains_evidence(self):
+        for outcome in ('pass', 'fail', *self.INTERRUPTIONS):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as directory:
+                self.run_gate(pathlib.Path(directory), outcome)
+
+    def test_trusted_gate_removes_clean_worktrees_and_preserves_changed_ones(self):
+        for outcome in ('pass', 'fail', *self.INTERRUPTIONS, 'dirty'):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory).resolve()
+                source = root / 'repository'
+                scripts = source / 'scripts'
+                scripts.mkdir(parents=True)
+                (source / '.gitignore').write_text('ignored.txt\n')
+                (scripts / 'leak-scan.sh').write_text("""#!/bin/bash
+printf 'leak scan ran\n'
+case "$GATE_OUTCOME" in
+    fail) exit 1 ;;
+    interrupt-*)
+""" + self.BLOCKING_FIXTURE + """
+        ;;
+    dirty) touch ignored.txt ;;
+esac
+""")
+                (scripts / 'release-gate.sh').write_text("printf 'candidate gate ran\n'\n")
+                def git(*args):
+                    return subprocess.check_output(['git', '-c', 'user.name=Fixture', '-c',
+                                                    'user.email=fixture@example.invalid', '-c',
+                                                    'core.hooksPath=/dev/null', '-c',
+                                                    'commit.gpgSign=false', *args], cwd=source, text=True)
+                git('init', '-q')
+                git('add', '.')
+                git('commit', '-qm', 'base')
+                temp = root / 'gate output'
+                temp.mkdir()
+                marker = root / 'started'
+                env = {**os.environ, 'TMPDIR': str(temp), 'GATE_MARKER': str(marker),
+                       'GATE_OUTCOME': outcome, 'LEAK_SCAN_DENYLIST': 'synthetic-fixture'}
+                rc, output = self.run_fixture(['bash', str(ROOT / 'scripts/release-gate-trusted.sh'), 'HEAD'], source, env, marker, outcome)
+                evidence, = temp.glob('glade-release-trusted.*')
+                report = evidence / 'leak-scan.log'
+                self.assertIn(f'Leak scan log: {report}', output)
+                self.assertIn('leak scan ran', report.read_text())
+                self.assertEqual('candidate gate ran' in output, outcome == 'pass')
+                self.assertEqual(rc, 143 if outcome in self.INTERRUPTIONS else {'pass': 0, 'fail': 1, 'dirty': 1}[outcome], output)
+                worktrees = git('worktree', 'list', '--porcelain')
+                checkout = evidence / 'scratch/base'
+                self.assertEqual(str(checkout) in worktrees, outcome == 'dirty')
+                if outcome == 'dirty':
+                    self.assertTrue((checkout / 'ignored.txt').is_file())
+                    self.assertIn('needs attention', output)
+                    (checkout / 'ignored.txt').unlink()
+                    git('worktree', 'remove', str(checkout))
+                else:
+                    self.assertEqual(set(evidence.iterdir()), {report})
 
 
 if __name__ == '__main__':
