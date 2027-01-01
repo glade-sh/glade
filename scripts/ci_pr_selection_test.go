@@ -377,3 +377,37 @@ func TestCIPRWorkflowShardRoutes(t *testing.T) {
 		t.Fatal("PR lane must select the 12-way Apex shard route")
 	}
 }
+
+func TestCIPRToolingInputsReachTheirConsumers(t *testing.T) {
+	// The runtime directory contains both Go-embedded production code and
+	// Node-only test inputs. A Go consumer of the former must still run.
+	graph := `[
+	{"Dir":"/repo/lwcruntime","ImportPath":"runtime","EmbedFiles":["src/data.mjs"]},
+	{"Dir":"/repo/internal/lwcruntime","ImportPath":"node"},
+	{"Dir":"/repo/internal/lwc/compile","ImportPath":"compiler"},
+	{"Dir":"/repo/internal/lwcbrowser","ImportPath":"browser"},
+	{"Dir":"/repo/internal/server","ImportPath":"server"},
+	{"Dir":"/repo/internal/visualforce","ImportPath":"vf"},
+	{"Dir":"/repo/internal/vm","ImportPath":"vm","Imports":["runtime"]},
+	{"Dir":"/repo/scripts/codeql-budget","ImportPath":"budget"},
+	{"Dir":"/repo/scripts/internal/cicache","ImportPath":"cicache"}
+	]`
+	files := map[string]string{
+		"graph.json": graph, "parser-graph.json": selectionParserGraph,
+		"manifest.json": `{"lanes":{"all":["runtime","node","compiler","browser","server","vf","vm","budget","cicache"]}}`,
+	}
+	for _, tc := range []struct {
+		path string
+		want []string
+	}{
+		{"lwcruntime/test/run.sh", []string{"compiler", "node", "runtime"}},
+		{"lwcruntime/test/app.test.mjs", []string{"compiler", "node", "runtime"}},
+		{"lwcruntime/package.json", []string{"browser", "compiler", "node", "runtime", "server", "vf"}},
+		{"lwcruntime/src/data.mjs", []string{"runtime", "vm"}},
+		{".github/workflows/security.yml\n.github/workflows/codeql.yml", []string{"budget", "cicache"}},
+	} {
+		if got, err := runPRSelect(t, files, tc.path+"\n"); err != nil || !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("%q selected %v, want %v, error %v", tc.path, got, tc.want, err)
+		}
+	}
+}

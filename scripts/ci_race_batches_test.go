@@ -18,9 +18,7 @@ func TestCIRaceWorkerCoverage(t *testing.T) {
 		var config struct {
 			Jobs map[string]struct {
 				Strategy struct {
-					Matrix struct {
-						Group []string `yaml:"group"`
-					} `yaml:"matrix"`
+					Matrix yaml.Node `yaml:"matrix"`
 				} `yaml:"strategy"`
 				Steps []prLaneStep `yaml:"steps"`
 			} `yaml:"jobs"`
@@ -30,7 +28,15 @@ func TestCIRaceWorkerCoverage(t *testing.T) {
 		}
 		for name, job := range config.Jobs {
 			var want []string
-			groups := job.Strategy.Matrix.Group
+			var matrix struct {
+				Group []string `yaml:"group"`
+			}
+			if job.Strategy.Matrix.Kind == yaml.MappingNode {
+				if err := job.Strategy.Matrix.Decode(&matrix); err != nil {
+					t.Fatal(err)
+				}
+			}
+			groups := matrix.Group
 			switch name {
 			case "race":
 				groups = []string{"pr"}
