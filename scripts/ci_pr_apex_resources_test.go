@@ -13,7 +13,8 @@ import (
 
 // The fast lane splits the Apex package into fewer shards than the full suite,
 // so each of its Apex shards needs at least the full job's CPU, memory and time.
-// Every other shard keeps the small limits.
+// Worker 44 runs the whole server and playground packages. Only its timeout
+// differs from the other non-Apex workers.
 func TestCIPRLaneApexShardsGetFullSuiteResources(t *testing.T) {
 	jobs := readPRLaneJobs(t)
 	pr, full := jobs["pr-tests"], jobs["apextest"]
@@ -42,14 +43,17 @@ func TestCIPRLaneApexShardsGetFullSuiteResources(t *testing.T) {
 	}
 	apexOnly := "matrix.shard < " + strconv.Itoa(end)
 
-	timeout := regexp.MustCompile(`^\$\{\{ ` + apexOnly + ` && (\d+) \|\| (\d+) \}\}$`).FindStringSubmatch(pr.TimeoutMinutes)
+	timeout := regexp.MustCompile(`^\$\{\{ ` + apexOnly + ` && (\d+) \|\| matrix\.shard == 44 && (\d+) \|\| (\d+) \}\}$`).FindStringSubmatch(pr.TimeoutMinutes)
 	if timeout == nil {
-		t.Fatalf("pr-tests timeout-minutes = %q, want one limit for %s and one for the rest", pr.TimeoutMinutes, apexOnly)
+		t.Fatalf("pr-tests timeout-minutes = %q, want separate limits for %s, worker 44 and the rest", pr.TimeoutMinutes, apexOnly)
 	}
 	if got, want := number(timeout[1]), max(120, number(full.TimeoutMinutes)); got < want {
 		t.Errorf("apex shard timeout = %d, want at least %d", got, want)
 	}
-	if got := number(timeout[2]); got != 45 {
+	if got := number(timeout[2]); got != 60 {
+		t.Errorf("server and playground timeout = %d, want 60", got)
+	}
+	if got := number(timeout[3]); got != 45 {
 		t.Errorf("other shard timeout = %d, want 45", got)
 	}
 
