@@ -2338,7 +2338,15 @@ jobs:
           for spec in apex:apextest:0:12 vm:vm:12:4 gladecli:gladecli:16:4 sema:sema:20:2 lwc-compile:lwc/compile:24:12 visualforce:visualforce:36:8; do
             IFS=: read -r route package base count <<< "$spec"
             if (( SHARD >= base && SHARD < base + count )) && jq -e --arg pkg "github.com/glade-sh/glade/internal/$package" 'index($pkg) != null' "$RUNNER_TEMP/selected.json" > /dev/null; then
-              scripts/ci-go-test.sh "$route-shard" "$((SHARD - base))"
+              # Match the full jobs on this same runner. Scope parallelism to
+              # the shard so it cannot change any pool package on this worker.
+              case "$route" in
+                apex) processes="${CI_TEST_PROCESSES:?}" ;;
+                vm|gladecli|sema) processes=4 ;;
+                lwc-compile|visualforce) processes=8 ;;
+                *) exit 1 ;;
+              esac
+              CI_TEST_PROCESSES="$processes" scripts/ci-go-test.sh "$route-shard" "$((SHARD - base))"
             fi
           done
           if (( SHARD == 44 )); then

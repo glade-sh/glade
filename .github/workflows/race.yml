@@ -114,7 +114,14 @@ jobs:
     if: ${{ (github.event_name == 'schedule' && github.event.schedule == '43 10 * * 1-6') || (github.event_name == 'workflow_dispatch' && !inputs.full) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    # Storage and sema previously competed for the same two Go workers
+    # until the 70 minute package timeout. Keep each package in one process.
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [storage, sema, services]
     env:
+      GROUP: ${{ matrix.group }}
       GLADE_ROOT: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -131,7 +138,14 @@ jobs:
         timeout-minutes: 5
         run: npm ci --prefix third_party/lwc
       - name: Run race detector over the concurrency-bearing packages
-        run: go test -race -timeout=70m ./internal/storage ./internal/sema ./internal/gladehome ./internal/playground ./internal/testdaemon
+        run: |
+          case "$GROUP" in
+            storage) packages=(./internal/storage) ;;
+            sema) packages=(./internal/sema) ;;
+            services) packages=(./internal/gladehome ./internal/playground ./internal/testdaemon) ;;
+            *) exit 1 ;;
+          esac
+          go test -race -timeout=70m "${packages[@]}"
       - name: Summary
         if: always()
         run: 'echo "concurrency packages whole: ${{ job.status }}"'
@@ -161,7 +175,12 @@ jobs:
     if: ${{ (github.event_name == 'schedule' && github.event.schedule == '43 10 * * 1-6') || (github.event_name == 'workflow_dispatch' && !inputs.full) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [apex, cli, other]
     env:
+      GROUP: ${{ matrix.group }}
       GLADE_ROOT: ${{ github.workspace }}
       # Go-concurrency words only, one regex per narrowed package (see the
       # job comment above).
@@ -188,6 +207,7 @@ jobs:
       - name: Run concurrency-named tests per package
         run: |
           run_selection() {
+            [[ "$GROUP" == "$4" ]] || return 0
             package="$1" regex="$2" timeout="$3"
             listed="$(go test -race -list "$regex" "$package")"
             matched="$(printf '%s\n' "$listed" | grep -c '^Test' || true)"
@@ -198,13 +218,13 @@ jobs:
             echo "$package: $matched tests match '$regex'"
             go test -race -timeout="$timeout" -run "$regex" "$package"
           }
-          run_selection ./internal/apextest "$APEXTEST_CONCURRENCY_TEST_RE" 25m
-          run_selection ./internal/vm "$VM_CONCURRENCY_TEST_RE" 25m
-          run_selection ./internal/gladecli "$CONCURRENCY_TEST_RE" 25m
-          run_selection ./internal/server "$SERVER_CONCURRENCY_TEST_RE" 25m
-          run_selection ./internal/lwc/compile "$CONCURRENCY_TEST_RE" 10m
-          run_selection ./internal/visualforce "$CONCURRENCY_TEST_RE" 10m
-          run_selection ./internal/repoguard '^TestPublicScan' 10m
+          run_selection ./internal/apextest "$APEXTEST_CONCURRENCY_TEST_RE" 25m apex
+          run_selection ./internal/vm "$VM_CONCURRENCY_TEST_RE" 25m cli
+          run_selection ./internal/gladecli "$CONCURRENCY_TEST_RE" 25m cli
+          run_selection ./internal/server "$SERVER_CONCURRENCY_TEST_RE" 25m other
+          run_selection ./internal/lwc/compile "$CONCURRENCY_TEST_RE" 10m other
+          run_selection ./internal/visualforce "$CONCURRENCY_TEST_RE" 10m other
+          run_selection ./internal/repoguard '^TestPublicScan' 10m other
       - name: Summary
         if: always()
         run: 'echo "concurrency-named tests of the big six plus the repoguard cache tests: ${{ job.status }}"'

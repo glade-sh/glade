@@ -176,16 +176,23 @@ pushes to `main` run these workflows:
 | `Repeat timing-sensitive tests` (`repeat.yml`) | Daily, dispatch | Reruns `scripts/ci-repeat-tests.txt` on Linux and macOS. |
 | `Release` (`release.yml`) | `v*` tags, dispatch | See [DISTRIBUTION_WORKFLOW.md](DISTRIBUTION_WORKFLOW.md). |
 
-For pull requests the `CI` workflow runs the fast lane instead of the full
-suite: the `pr-tests` matrix runs only the packages `scripts/ci-pr-select.sh`
-selects, which are the changed packages plus every package that transitively
-imports them through production or test imports. A changed path inside the
-nested Apex parser module (`third_party/glade-apex-parser/**`) selects the
-root packages that import the parser and their consumers. A path outside
-every Go package, including the deleted files of a removed or renamed
-package, selects the full set, as do `go.mod` and `go.sum`; only `docs/**`
-and Markdown files outside `testdata` select nothing. The lane inventory in
-`scripts/ci-package-lanes.json` names the packages the full lanes own.
+Ordinary pull requests use the fast lane. For Go source changes,
+`scripts/ci-pr-select.sh` follows production imports transitively and adds
+packages whose tests import any affected package. A test import ends that
+path. Changes to a package’s own `*_test.go` files select that package alone.
+Fixtures and nested parser sources keep the wider walk through test imports.
+The selector also maps known tooling inputs to their readers. Unmapped files
+outside a package, removed packages, `go.mod` and `go.sum` select the full set.
+Browser and smoke checks have independent path rules. Train and release PRs
+run the full suite. See [the CI procedure](WORKFLOW.md#37-ci).
+
+The separate `PR race pilot` groups affected concurrency candidates to share
+the race build. Packages with measured budgets in `scripts/ci-pr-race-budgets.json`
+keep dedicated workers. The others share two workers, adding more only if the
+combined timeouts would exceed six hours. Each package still has its own test
+timeout. Nightly Race isolates storage and sema, and distributes the named
+concurrency checks across three workers. Each selection runs together in one
+package process.
 
 CodeQL has two profiles in one reusable workflow (`codeql.yml`). The fast
 profile runs in Security outside `Required CI`. The full profile runs in Security

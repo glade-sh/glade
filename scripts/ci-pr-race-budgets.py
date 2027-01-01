@@ -7,7 +7,8 @@ import sys
 
 config = json.loads(Path(sys.argv[1]).read_text())
 selected = json.load(sys.stdin)
-if not isinstance(selected, list) or not all(isinstance(p, str) and p for p in selected) or len(set(selected)) != len(selected):
+if not isinstance(selected, list) or not all(isinstance(p, str) and p and not p.startswith('-')
+                                             and not any(c.isspace() for c in p) for p in selected) or len(set(selected)) != len(selected):
     raise ValueError('race selection must contain distinct package names')
 default = config['default']
 def valid_minutes(test, job):
@@ -28,8 +29,21 @@ for sample in config['samples']:
 if not selected:
     print('[]')
 else:
-    include = []
-    for package in selected:
-        test, job = measured.get(package, (default['testMinutes'], default['jobMinutes']))
-        include.append({'package': package, 'test_minutes': test, 'job_minutes': job})
+    # Keep measured outliers on their own runners. Share the race build
+    # among the rest. Allow each package its entire test timeout even if Go
+    # runs them serially, plus the usual setup allowance once per runner.
+    test = default['testMinutes']
+    setup = default['jobMinutes'] - test
+    capacity = (360 - setup) // test
+    ordinary = [p for p in selected if p not in measured]
+    groups = max(2, math.ceil(len(ordinary) / capacity))
+    include = [{'package': p, 'packages': [p], 'test_minutes': measured[p][0],
+                'job_minutes': measured[p][1]} for p in selected if p in measured]
+    for i in range(min(groups, len(ordinary))):
+        batch = ordinary[i::groups]
+        label = batch[0] if len(batch) == 1 else f'batch {i + 1} ({len(batch)} packages)'
+        include.append({'package': label, 'packages': batch, 'test_minutes': test,
+                        'job_minutes': setup + test * len(batch)})
+    order = {p: i for i, p in enumerate(selected)}
+    include.sort(key=lambda row: order[row['packages'][0]])
     print(json.dumps({'include': include}, separators=(',', ':')))

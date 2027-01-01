@@ -2,31 +2,20 @@
 """Select changed Go packages and their transitive reverse-import consumers.
 
 The graph inputs are `go list -json ./...` from the repository root and from
-the nested Apex parser module. A changed path maps to its nearest enclosing
-package in either module; from there the selector walks reverse production,
-internal-test and external-test import edges to a fixed point, so a change
-reaches every package that compiles or tests against it directly or
-transitively (for example apexversion -> vm -> apextest). A changed
-*_test.go file directly in a package directory is an exception: it compiles
-only into that package's own test binary, as the internal test package or
-the external <P>_test package, so it selects that package alone and never
-walks to importers, and a parser module test file selects nothing, because
-no root lane executes parser packages. Every other changed path below a
-package keeps the package mapping and the reverse walk, including a helper
-package's production files, which other packages' tests import, testdata,
-and a *_test.go file below a non-package directory such as testdata, which
-other packages' tests may read. The nested parser module's packages are
-connector nodes: they are never executed by the root module's lanes, but
-they connect a parser change to the root packages that import the parser.
-A path outside every package, including the files of a deleted, renamed or
-removed package, whose former consumers must stay selected, conservatively
-selects the full set, as do `go.mod` and `go.sum`. A malformed graph or
-lane manifest fails the selection instead of producing an empty successful
-one.
+the nested Apex parser module. Production Go changes follow reverse production
+imports transitively. Internal and external test imports add the package under
+test, but cannot change what its importers link. A package's own *_test.go
+files likewise affect only its tests. For fixtures, unclassified non-Go inputs
+and the nested parser, retain the conservative walk through all import edges.
+Known tooling inputs go to their readers. The separate guard, smoke and
+browser selections still apply. Removed packages, unknown root paths and Go
+module manifests select the full set. Invalid graphs or lane manifests fail
+the selection.
 """
 import argparse
 import json
 import os
+import re
 import sys
 
 PARSER_MODULE = 'github.com/glade-sh/apex-parser'
@@ -120,20 +109,19 @@ def docs_only(path):
     return parts[0] == 'docs' or path.endswith('.md')
 
 
-def reverse_consumers(packages, parser_packages, changed, parser_changed, parser_unknown):
-    """Packages that import a changed package, directly or transitively.
-
-    Reverse production, internal-test and external-test edges close over both
-    modules to a fixed point. The nested parser module's packages are
-    connector nodes: they are never returned, but a parser change reaches the
-    root packages that import the parser through them.
-    """
+def reverse_consumers(packages, parser_packages, changed, parser_changed, parser_unknown,
+                      *, follow_tests):
+    """Only a production import can carry a code change through a package."""
     if not (changed or parser_changed or parser_unknown):
         return set()
     reverse = {}
+    tests = {}
     for pkg in list(packages.values()) + list(parser_packages.values()):
-        for imported in import_paths(pkg):
+        for imported in pkg.get('Imports') or []:
             reverse.setdefault(imported, set()).add(pkg['ImportPath'])
+        for key in ('TestImports', 'XTestImports'):
+            for imported in pkg.get(key) or []:
+                tests.setdefault(imported, set()).add(pkg['ImportPath'])
     seeds = set(changed) | set(parser_changed)
     if parser_changed or parser_unknown:
         # A parser change also seeds every root package that imports the
@@ -146,12 +134,51 @@ def reverse_consumers(packages, parser_packages, changed, parser_changed, parser
         seeds |= set(parser_packages)
     seen = set(seeds)
     work = list(seeds)
+    tested = set()
     while work:
-        for consumer in reverse.get(work.pop(), ()):
-            if consumer not in seen:
-                seen.add(consumer)
-                work.append(consumer)
-    return seen & set(packages)
+        package = work.pop()
+        consumers = reverse.get(package, set())
+        if follow_tests:
+            consumers = consumers | tests.get(package, set())
+        else:
+            # Keep leaves separate: another path may still reach the same
+            # package via a production import and must then propagate.
+            tested.update(tests.get(package, ()))
+        for consumer in consumers - seen:
+            seen.add(consumer)
+            work.append(consumer)
+    return (seen | tested) & set(packages)
+
+
+def test_readers(path, package_dir, package):
+    """Additional test inputs outside Go's import graph, by repository directory."""
+    if package_dir == 'lwcruntime':
+        # The Go package here embeds runtime sources. A future embed of test
+        # files or manifests must take the normal production path instead.
+        if any(not pattern.startswith('src/') for pattern in package.get('EmbedPatterns', [])):
+            return None
+        if path.removeprefix('lwcruntime/') in package.get('EmbedFiles', []):
+            return None
+        if path.startswith('lwcruntime/test/') and path.endswith(('.mjs', '.sh')):
+            return ['lwcruntime', 'internal/lwcruntime', 'internal/lwc/compile']
+        if path in ('lwcruntime/package.json', 'lwcruntime/package-lock.json'):
+            # These also provision Playwright for all browser packages.
+            return ['lwcruntime', 'internal/lwcruntime', 'internal/lwc/compile',
+                    'internal/lwcbrowser', 'internal/server', 'internal/visualforce']
+    if package_dir or path.endswith('.go'):
+        return None
+    if path.startswith('.do/'):
+        return ['internal/playground']
+    if path.startswith('contrib/vscode-glade/'):
+        return ['internal/gladecli']
+    if path in ('.github/workflows/codeql.yml', '.github/workflows/security.yml'):
+        return ['scripts/codeql-budget', 'scripts/internal/cicache']
+    # The guard worker covers skills and the build image. Dockerfile also
+    # selects the runtime and distribution smoke jobs independently.
+    if (path == 'Dockerfile' or re.fullmatch(r'\.agents/skills/[a-z0-9-]+', path)
+            or re.fullmatch(r'\.claude/skills/[a-z0-9-]+/agents/openai\.yaml', path)):
+        return []
+    return None
 
 
 def main():
@@ -168,6 +195,7 @@ def main():
     load_manifest(a.manifest, packages)
 
     changed = set()
+    code_changed = set()
     test_changed = set()
     parser_changed = set()
     parser_unknown = False
@@ -190,6 +218,13 @@ def main():
                 mapped = parser_by_dir[directory]
                 break
             directory = os.path.dirname(directory)
+        readers = test_readers(path, directory if mapped else None, packages.get(mapped, {}))
+        if readers is not None:
+            for owner in readers:
+                if owner not in by_dir:
+                    fail(f'no package for {owner}')
+                test_changed.add(by_dir[owner])
+            continue
         if mapped is not None:
             if package_dir and path.endswith('_test.go'):
                 # A *_test.go file directly in a package directory compiles
@@ -203,6 +238,8 @@ def main():
                 continue
             if mapped in parser_packages:
                 parser_changed.add(mapped)
+            elif package_dir and path.endswith('.go'):
+                code_changed.add(mapped)
             else:
                 changed.add(mapped)
             continue
@@ -211,14 +248,6 @@ def main():
             # a removed parser package) still reaches every root package that
             # imports the parser.
             parser_unknown = True
-            continue
-        if path.startswith('.do/') or path.startswith('contrib/vscode-glade/'):
-            # These inputs are read by playground and CLI tests respectively.
-            owner = ('internal/playground' if path.startswith('.do/')
-                     else 'internal/gladecli')
-            if owner not in by_dir:
-                fail(f'no package for {owner}')
-            changed.add(by_dir[owner])
             continue
         if (path.startswith('site/') or path.startswith('.github/ISSUE_TEMPLATE/')
                 or path == '.gitattributes' or docs_only(path)):
@@ -237,7 +266,9 @@ def main():
         selected = set(packages)
     else:
         selected = reverse_consumers(packages, parser_packages, changed,
-                                     parser_changed, parser_unknown)
+                                     parser_changed, parser_unknown, follow_tests=True)
+        selected |= reverse_consumers(packages, parser_packages, code_changed,
+                                      set(), False, follow_tests=False)
         # A test-only change still selects the changed package itself, so its
         # own lane runs its tests.
         selected |= test_changed
