@@ -17,6 +17,7 @@ func TestCIRaceWorkerCoverage(t *testing.T) {
 	for _, workflow := range []string{"race-pr.yml", "race.yml"} {
 		var config struct {
 			Jobs map[string]struct {
+				Env      map[string]string `yaml:"env"`
 				Strategy struct {
 					Matrix yaml.Node `yaml:"matrix"`
 				} `yaml:"strategy"`
@@ -48,15 +49,20 @@ func TestCIRaceWorkerCoverage(t *testing.T) {
 			default:
 				continue
 			}
-			if name != "race" && len(groups) < 2 {
-				t.Errorf("%s must distribute the packages", name)
+			if name != "race" && (len(groups) < 2 || job.Env["GROUP"] != "${{ matrix.group }}") {
+				t.Errorf("%s must distribute the packages by matrix group", name)
 			}
 			dir := t.TempDir()
 			stub := `#!/bin/bash
 [[ "$1 $2" == "test -race" ]] || exit 2
 if [[ "$3" == -list ]]; then
+  [[ "$5" != empty || -z "$FAIL_LIST" ]] || exit 1
   [[ "$5" == empty ]] || echo TestConcurrent
   exit 0
+fi
+if [[ "$GROUP" == pr && "$3" != -p=1 ]]; then
+  echo "packages sharing the toolchain directory must run serially" >&2
+  exit 2
 fi
 for arg in "$@"; do
   case "$arg" in ./internal/*|one|two|empty) echo "${arg#./internal/}" >> "$LOG" ;; esac
@@ -87,7 +93,10 @@ done
 						if run("FAIL_ONE=1") == nil {
 							t.Error("race worker hid a failing test")
 						}
-						want = append(want, "one", "two")
+						if run("FAIL_LIST=1") == nil {
+							t.Error("race worker hid a discovery failure")
+						}
+						want = append(want, "one", "two", "one", "two")
 					}
 				}
 			}

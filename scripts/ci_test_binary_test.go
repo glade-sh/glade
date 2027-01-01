@@ -355,6 +355,7 @@ func TestKeepLonger(t *testing.T) { t.Skip("owned skip") }
 func TestDropHosts(t *testing.T) { t.Fatal("must be skipped by the pattern") }
 func TestDrop(t *testing.T) { t.Fatal("must be skipped by the pattern") }
 func FuzzSeed(f *testing.F) { f.Add(1); f.Fuzz(func(*testing.T, int){}) }
+func Shown() {}
 func ExampleShown() { fmt.Println("shown"); // Output: shown
 }
 func BenchmarkNever(b *testing.B) { b.Fatal("benchmarks do not run") }
@@ -420,6 +421,20 @@ func BenchmarkNever(b *testing.B) { b.Fatal("benchmarks do not run") }
 			t.Fatalf("the lane ran in %d processes", processes)
 		}
 	}
+	t.Run("PR service runs every test", func(t *testing.T) {
+		// The PR has no separate host test job. Both TestDrop cases must
+		// run and fail here and the browser evidence must retain every event.
+		events := filepath.Join(root, "events.json")
+		before, beforeErr := run(nil, realGoCommand(t), "test", "-json", "-count=1", "./one", "./two")
+		after, afterErr := run([]string{"CI_TEST_PROCESSES=4", "CI_TESTS_PER_PROCESS=1"}, "bash",
+			filepath.Join(filepath.Dir(helper), "ci-pr-browser-go-test.sh"), events, "./one", "./two")
+		saved, err := os.ReadFile(events)
+		want, _ := outcomes(before)
+		got, processes := outcomes(saved)
+		if beforeErr == nil || afterErr == nil || err != nil || processes < 3 || !slices.Equal(want, got) {
+			t.Fatalf("PR service ran %d processes, got %v (%v, %v), want %v (%v)\n%s", processes, got, afterErr, err, want, beforeErr, after)
+		}
+	})
 	for _, bad := range [][]string{
 		{"test", "-json", "-skip", "TestDrop/row", "./one", "./two"},
 		{"test", "-vet=off", "./one", "./two"},

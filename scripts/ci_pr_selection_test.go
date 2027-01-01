@@ -189,6 +189,7 @@ func TestCIPRPackageSelection(t *testing.T) {
 		{"removed package under skills", ".agents/skills/old/main.go\n", selectionAll},
 		{"issue template", ".github/ISSUE_TEMPLATE/bug.yml\n", []string{}},
 		{"editor extension", "contrib/vscode-glade/src/main.ts\n", []string{"github.com/glade-sh/glade/internal/gladecli"}},
+		{"packaged extension", "contrib/vscode-glade/dist/vscode-glade-sample.vsix\n", selectionAll},
 		{"similar site prefix", "site-other/a.js\n", selectionAll},
 		{"similar config prefix", ".do-other/app.yaml\n", selectionAll},
 		{"site and go", "site/src/index.html\na/a.go\n", selectionFromA},

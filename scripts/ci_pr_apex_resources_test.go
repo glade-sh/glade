@@ -54,6 +54,23 @@ func TestCIPRParallelShardRoutes(t *testing.T) {
 			t.Errorf("%s: %v, got %q, want %q", tc.route, err, out, want)
 		}
 	}
+	// Worker 44 uses the same number and size of processes as the full
+	// server job, but must still include the browser and host tests.
+	selected := `["github.com/glade-sh/glade/internal/server","github.com/glade-sh/glade/internal/playground","example/small"]`
+	if err := os.WriteFile(filepath.Join(dir, "selected.json"), []byte(selected), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "scripts", "ci-pr-packages.sh"), []byte(`echo "$CI_TEST_PROCESSES $CI_TESTS_PER_PROCESS $*"`), 0700); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("bash", "-e", "-c", run)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "SHARD=44", "RUNNER_TEMP="+dir, "GITHUB_RUN_ATTEMPT=1", "BROWSER_EVIDENCE=false")
+	env := jobs["server-and-playground"].Env
+	want := env["CI_TEST_PROCESSES"] + " " + env["CI_TESTS_PER_PROCESS"] + " ci-artifacts/pr-authority/service ./internal/server ./internal/playground\n"
+	if out, err := cmd.CombinedOutput(); err != nil || string(out) != want {
+		t.Errorf("service: %v, got %q, want %q", err, out, want)
+	}
 }
 
 // The fast lane splits the Apex package into fewer shards than the full suite,
