@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmod, mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
+import { makeTempDir } from './test-temp-dir.mjs'
 
 const helperURL = new URL('../../scripts/verify-release-download.sh', import.meta.url)
 const helperPath = fileURLToPath(helperURL)
@@ -137,7 +137,7 @@ async function writeExecutable(path, source) {
   await chmod(path, 0o755)
 }
 
-test('release verifier stops at every synthetic download and trust failure', async () => {
+test('release verifier stops at every synthetic download and trust failure', async (t) => {
   const failureModes = [
     'manifest_download_fail',
     'malformed_manifest',
@@ -161,7 +161,7 @@ test('release verifier stops at every synthetic download and trust failure', asy
   ]
 
   for (const mode of [...failureModes, ...successModes]) {
-    const root = await mkdtemp(join(tmpdir(), 'glade-verifier-test-'))
+    const root = await makeTempDir(t, 'glade-verifier-test-')
     const bin = join(root, 'bin')
     const downloads = join(root, 'downloads')
     const log = join(root, 'calls.log')

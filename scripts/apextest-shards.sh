@@ -139,6 +139,7 @@ trap_signals
 for ((index=0; index<shard_count; index++)); do
     shard_artifact_dir="${artifact_root}/shard-${index}"
     shard_log="${artifact_root}/shard-${index}.log"
+    shard_home="${CI_APEXTEST_GLADE_HOME_ROOT:-${artifact_root}}/shard-${index}/glade-home"
     shard_drain_dir="${drain_dir}/shard-${index}"
     worker_groups_dir="${shard_drain_dir}/groups"
     drain_fifo="${shard_drain_dir}/workers"
@@ -156,7 +157,7 @@ for ((index=0; index<shard_count; index++)); do
     exec 9>"${drain_fifo}"
     (
         set +m
-        if [[ "${shard_count}" -ne 2 ]]; then export GLADE_HOME="${shard_artifact_dir}/glade-home"; fi
+        if [[ "${shard_count}" -ne 2 ]]; then export GLADE_HOME="${shard_home}"; fi
         CI_APEXTEST_ARTIFACT_DIR="${shard_artifact_dir}" \
         CI_APEXTEST_HISTORY_PATH="${history_path}" \
         CI_APEXTEST_WORKER_GROUPS_DIR="${worker_groups_dir}" \

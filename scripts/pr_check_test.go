@@ -95,6 +95,30 @@ func TestPRCheck(t *testing.T) {
 	out, code := run()
 	expect(out, code, 0, "pr-check: PASS", "SKIP test-first", "SKIP abi")
 
+	// Mixed-module vet must run in each module and surface nested errors.
+	branch("parser")
+	write("third_party/parser/go.mod", "module example.invalid/parser\n\ngo 1.22\n")
+	write("third_party/parser/parser_test.go", "package parser\n")
+	write("internal/vm/other_test.go", "package vm\n")
+	commit("test: include the nested parser")
+	out, code = run("--vet")
+	expect(out, code, 0, "PASS vet: 2 package(s)")
+	write("third_party/parser/parser_test.go", "package parser\n\nvar _ = undefinedParserSymbol\n")
+	commit("test: introduce a parser error")
+	out, code = run("--vet")
+	expect(out, code, 1, "FAIL vet", "undefinedParserSymbol")
+
+	// A VM component names the runtime bump. A release must apply it.
+	branch("vm")
+	write("internal/vm/other_test.go", "package vm\n")
+	commit("test: add a VM test file")
+	write("internal/vm/vm.go", "package vm\n\nfunc Run() int { return 2 }\n")
+	commit("vm: change Run")
+	out, code = run("--defer-abi")
+	expect(out, code, 0, "PASS abi: declare in PR", "testRuntimeCacheABI")
+	out, code = run()
+	expect(out, code, 1, "FAIL abi: bump required but missing: testRuntimeCacheABI")
+
 	// product change without any test change: FAIL test-first
 	branch("notest")
 	write("internal/vm/vm.go", "package vm\n\nfunc Run() int { return 2 }\n")
@@ -121,11 +145,22 @@ func TestPRCheck(t *testing.T) {
 	commit("sema: resolve more")
 	out, code = run()
 	expect(out, code, 1, "FAIL abi: bump required but missing: SemanticABI", "testRuntimeCacheABI", "PASS test-first", "PASS release-notes")
+	out, code = run("--defer-abi")
+	expect(out, code, 0, "PASS abi: declare in PR", "SemanticABI", "testRuntimeCacheABI")
+	write("body.md", "Bumps needed at release: SemanticABI.\n")
+	out, code = run("--defer-abi", "--body", "body.md")
+	expect(out, code, 1, "FAIL abi: PR body missing testRuntimeCacheABI")
+	write("body.md", "Bumps needed at release: SemanticABI and testRuntimeCacheABI.\n")
+	out, code = run("--defer-abi", "--body", "body.md")
+	expect(out, code, 0, "PASS abi")
 	write("internal/sema/sema.go", "package sema\n\nconst SemanticABI = \"sema-v2\"\nconst PlatformABI = \"platform-v1\"\n")
 	write("internal/apextest/startup_cache.go", "package apextest\n\nconst testRuntimeCacheABI = \"rt-v2\"\n")
 	commit("sema: bump SemanticABI and the runtime cache")
 	out, code = run()
 	expect(out, code, 0, "pr-check: PASS", "PASS abi")
+
+	out, code = run("--defer-abi")
+	expect(out, code, 1, "FAIL abi: only the release cut may change ABI constants")
 
 	// a removed fixture row warns, and fails under --strict
 	branch("deleted")

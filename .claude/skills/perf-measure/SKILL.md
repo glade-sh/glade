@@ -23,7 +23,7 @@ to make a change pass.
 
 Wall time moves with host load. Prefer, in this order:
 
-- instructions retired (`time -l` on macOS, `perf stat` on Linux);
+- instructions retired (`/usr/bin/time -l` on macOS when reported, `perf stat` on Linux);
 - peak RSS;
 - allocation counts and bytes.
 
@@ -34,6 +34,6 @@ taken on macOS skew; confirm a hot spot with a counter before acting on it.
 ## 4. Pull request
 
 State the workload, the metric, the baseline and branch numbers, the run count
-and the scope: which inputs were measured and which were not. Class:
-`performance`. Notes in the release carry only measured numbers. A small, reliable
-gain with identical outcomes is acceptable.
+and the measured input scope. Use the `performance` change class. Notes in
+the release carry only measured numbers. Keep the comparison and any required
+raw evidence, then remove this run's disposable binaries, profiles and logs.

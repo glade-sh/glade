@@ -1,39 +1,23 @@
 ---
 name: integration-train
-description: Use when combining approved glade branches into one train branch and pull request, or when a component branch needs to know what CI it must run.
+description: Assemble an authorized Glade integration train from approved component branches and verify its hosted gate.
+disable-model-invocation: true
 ---
 
 # Integration train
 
-A train combines several approved branches into one branch and one pull
-request. The component diffs were already reviewed. The train review covers
-merge resolutions only.
+Follow [WORKFLOW.md section 3.12](../../../docs/WORKFLOW.md#312-integration-trains-and-component-branches).
+Use the branch, push, pull request and merge permissions specified for
+the task.
 
-## Component branches
-
-Small, one ticket each. The author runs build, vet and the focused tests, then
-pushes. No full suite per component. Do not bump `SemanticABI`, `PlatformABI` or
-`testRuntimeCacheABI`; name the bump class in the PR body.
-
-## Build the train
-
-1. Branch from `origin/main`.
-2. Merge the component heads in dependency order. Resolve conflicts once, and
-   write each non-trivial resolution into the PR body.
-3. Do not merge `main` into a component branch.
-4. Open one pull request. The fast lane runs on the union.
-5. Dispatch the full run on the train branch:
-
-       gh workflow run ci.yml --ref <train branch>
-
-6. Merge only when the dispatched run is green on the exact head and the
-   resolution review approves.
-
-## Restart rules
-
-A new commit on the train restarts the dispatched run and the review. A new
-commit on a component restarts that component's checks and its place in the
-train. Do not rewrite history under a running check.
-
-Reuse corpus and real-project results when the product tree is identical to the
-one already measured. Details: `docs/WORKFLOW.md` section 3.12.
+1. Verify each component's review and `Required CI` on its current PR head.
+2. Start a `train/*` branch from `origin/main`. Merge the approved component
+   heads in dependency order. Leave their branches untouched. Record any
+   non-trivial conflict resolutions in the train PR.
+3. The train PR triggers one full `Required CI` run automatically.
+   Verify the result on its current head and review the merge resolutions.
+4. Reuse applicable evidence for the same product tree. A new head needs a
+   fresh CI result and review of the changes. Preserve component evidence.
+5. Merge only with authorization, successful CI and an approving resolution
+   review. Follow the workflow's artifact and worktree closeout for resources
+   created by the task.

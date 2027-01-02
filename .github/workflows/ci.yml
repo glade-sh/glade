@@ -2123,7 +2123,9 @@ jobs:
     # The Apex shards (0-11) needed over an hour each with one test process: the
     # suite measured about 47,000 s of shard time, and the run's job cap leaves
     # room for 12 shards, not the full suite's 16.
-    timeout-minutes: ${{ matrix.shard < 12 && 120 || 45 }}
+    # Worker 44 runs the unsharded server and playground suites with browser
+    # evidence. Server tests were still passing at the 45-minute cutoff.
+    timeout-minutes: ${{ matrix.shard < 12 && 120 || matrix.shard == 44 && 60 || 45 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.pr-select.outputs.matrix) }}

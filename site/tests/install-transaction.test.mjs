@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
-import { arch, platform, tmpdir } from "node:os";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { arch, platform } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-for (const failure of ["stage", "asset swap", "binary swap", "binary validation", "interruption", "helper failure"]) test(`failed ${failure} preserves the existing installation`, async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-transaction-"));
+for (const failure of ["stage", "asset swap", "binary swap", "binary validation", "interruption", "helper failure"]) test(`failed ${failure} preserves the existing installation`, async (t) => {
+  const root = await makeTempDir(t, "glade-transaction-");
   const host = join(root, "host"), payload = join(root, "payload"), xdg = join(root, "xdg"), home = join(root, "home");
   const version = "v9.9.9", os = platform() === "darwin" ? "darwin" : "linux", cpu = arch() === "arm64" ? "arm64" : "amd64";
   const archive = `glade_${version}_${os}_${cpu}.tar.gz`;
