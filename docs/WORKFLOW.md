@@ -212,20 +212,20 @@ review and explain each WARN in the PR.
 ### 3.7 CI
 
 Train and release PRs run full `Required CI` automatically (section 3.12).
-Other PRs, including drafts, run the fast lane. It builds with CGO,
-checks formatting, vet, workflow lint, leak scan and tests changed Go packages
-plus every package that transitively imports them, through production or test
-imports (the fast PR lane, below). The repository guard, the scripts tests, the
-CLI build and the vendored-parser check run on their own `pr-guards` worker
-that starts immediately and waits on no producer; the PR worker that used to
-run them after its own selection now keeps only the CLI doctor authority and
-its package assignment. Selection
-maps each changed path of the merge commit to its nearest Go package, in the
-root module or the nested Apex parser module, and walks reverse imports from
-there to a fixed point, so a change in `internal/apexversion`, for example,
-reaches `internal/vm` and the Apex runner that imports it, and a change inside
-`third_party/glade-apex-parser/**` reaches the root packages that import the
-parser and their consumers. The Apex, VM, CLI, sema, LWC
+Other PRs, including drafts, run the fast lane. It builds with CGO and
+checks formatting, vet, workflow lint, leaks and affected packages. A separate
+`pr-guards` worker runs repository guards, scripts tests, the CLI build and the
+vendored parser check. It starts without waiting for other jobs.
+
+For each changed Go source file on the merge commit, the selector follows
+production imports in reverse to a fixed point. For example, an
+`internal/apexversion` change reaches `internal/vm` and the Apex runner.
+Packages that import any of these packages in their tests also run. That
+test import affects only the importing package’s test binary. A change to
+`*_test.go` directly in a package selects only its own package. Fixtures and
+nested parser changes retain the conservative walk through test imports.
+
+The Apex, VM, CLI, sema, LWC
 compile and Visualforce shards of the fast lane plan from the same shared
 duration-history artifacts the full suite uses, and workers 12-23 split the
 remaining packages longest-first onto the least total load, where each
@@ -236,22 +236,29 @@ durations in `scripts/ci-package-lanes.json` (`scripts/ci-pr-assign.py` derives
 the same deterministic assignment on every worker). The Apex, sema, LWC compile and
 Visualforce shards also run the test binaries that the full suite's producer
 jobs build once, for the packages the pull request selects, and every worker
-restores the Go caches read-only. A changed path outside
-every Go package (for example `lwcruntime/**`, `third_party/lwc/**`, root
-`testdata/**`, workflows or root files) selects the full package set, and so
-do the deleted files of a removed or renamed package, which keeps its former
-consumers selected, and `go.mod` and `go.sum`; only
-`docs/**` and Markdown files outside `testdata` are docs-only and select
-nothing. Pushes to `main`, scheduled and manually dispatched runs use the
+restores the Go caches read-only. Each dedicated PR shard uses the same
+process count as its full-suite counterpart. The pool on that worker keeps
+its ordinary Go test settings. Worker 44 runs playground tests in a single
+process to protect their request deadlines. It splits server tests across
+four processes with up to 40 tests each, including the browser and host
+tests that have separate jobs in the full suite.
+
+The selector maps extension and hosting files to CLI and playground tests.
+It routes runtime Node tests and manifests to their test consumers and the
+two security workflow files to the workflow checks. The guard worker covers
+skill metadata and the Dockerfile. Independent path checks still select
+browser and packaging smoke tests. Unknown paths outside packages, removed
+packages, `go.mod` and `go.sum` select the full package set. Docs and site
+files keep their own checks.
+
+Pushes to `main`, scheduled and manually dispatched runs use the
 full suite. So does a pull request from a `train/*` or `release/*` branch
 (section 3.12): it runs the full suite as its `Required CI` run and skips the
 fast lane. Any other pull request runs only the fast lane over the union of
 its changed packages, and Required CI requires both the `pr-tests` matrix and
 the `pr-guards` worker, so a missing or skipped worker fails the check.
-The Apex shards of the fast lane get 120 minutes and four CPUs. A pull request
-that reaches `internal/apextest` therefore takes over an hour.
-Superseded PR runs
-are cancelled, so push once and let the run finish; do not close and reopen a
+The Apex shards of the fast lane get 120 minutes and four CPUs.
+Superseded PR runs are cancelled, so push once and let the run finish; do not close and reopen a
 PR to retrigger CI, which cancels the run in flight. For a
 `pull_request` run, checkout and tests use GitHub's merge result for the PR
 head and base, not the head tree alone. The merge commit has the PR head as its

@@ -422,7 +422,9 @@ load_package_lanes() {
 	if shared_package_inventory_valid; then
 		cp -- "${CI_LOCAL_RELEASE_INVENTORY_FILE}" "${package_test_metadata_temp}"
 	else
-		(cd "${repo_root}" && "${go_command}" list -f '{{.ImportPath}}{{printf "\t"}}{{if or .TestGoFiles .XTestGoFiles}}has-tests{{else}}no-tests{{end}}' ./...) >"${package_test_metadata_temp}"
+		# This inventory only needs package metadata. Avoid a Git status scan
+		# of the whole checkout on each lane. Builds keep their VCS stamps.
+		(cd "${repo_root}" && "${go_command}" list -f '{{.ImportPath}}{{printf "\t"}}{{if or .TestGoFiles .XTestGoFiles}}has-tests{{else}}no-tests{{end}}' -buildvcs=false ./...) >"${package_test_metadata_temp}"
 	fi
 	awk -F '\t' 'NF == 2 && ($2 == "has-tests" || $2 == "no-tests") { print $1; next } { exit 1 }' "${package_test_metadata_temp}" >"${package_map_temp}"
 	package_lane_rows="$(cd "${repo_root}" && "${go_command}" run ./scripts/internal/cishard --package-manifest "${script_dir}/ci-package-lanes.json" --packages "${package_map_temp}")"
@@ -450,7 +452,7 @@ build_own_test_binaries() {
 # of the user. They share that folder, so they must run one after another.
 toolchain_packages() {
 	local listing
-	listing="$(cd "${repo_root}" && "${CI_GO_COMMAND:-go}" list -test -f '{{.ImportPath}}{{range .Deps}} {{.}}{{end}}' "$@")" || return
+	listing="$(cd "${repo_root}" && "${CI_GO_COMMAND:-go}" list -test -buildvcs=false -f '{{.ImportPath}}{{range .Deps}} {{.}}{{end}}' "$@")" || return
 	awk '
 		{
 			name = $1

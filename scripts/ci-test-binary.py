@@ -253,9 +253,15 @@ def test(args):
     if len(packages) > 1 and (not json_output or processes < 2):
         raise ValueError("several packages need several processes and an event stream")
     jobs = []
+    isolated = []
     for package in packages:
         path, info = resolve(directory, package, race)
         selected = flags
+        # Public playground requests enforce a five-second deadline including
+        # compilation. Keep the package in one process with the runner to itself.
+        if json_output and processes > 1 and info["ImportPath"] == "github.com/glade-sh/glade/internal/playground":
+            isolated.append((path, info["ImportPath"], info["Dir"], flags))
+            continue
         if json_output and processes > 1 and not any(flag.startswith("-test.run=") for flag in flags):
             selected = [flag for flag in flags if not flag.startswith("-test.skip=")]
             selected.append(exact_selection(path, info["Dir"], skip))
@@ -263,8 +269,11 @@ def test(args):
         if json_output:
             groups = share_out(selected, info["Dir"], processes, int(os.environ.get("CI_TESTS_PER_PROCESS") or 0))
         jobs.extend((path, info["ImportPath"], info["Dir"], group) for group in groups)
-    if len(jobs) > 1:
-        raise SystemExit(run_together(jobs, processes))
+    if isolated or len(jobs) > 1:
+        status = run_together(isolated, 1) if isolated else 0
+        if jobs:
+            status = run_together(jobs, processes) or status
+        raise SystemExit(status)
     path, package, directory, flags = jobs[0]
     os.chdir(directory)
     os.environ["PWD"] = directory

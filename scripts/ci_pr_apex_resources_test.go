@@ -11,6 +11,68 @@ import (
 	"testing"
 )
 
+// Run the actual route loop with a stand-in for the validated shard runner.
+// Pool packages that follow the route must keep their usual Go test settings.
+func TestCIPRParallelShardRoutes(t *testing.T) {
+	jobs := readPRLaneJobs(t)
+	var run string
+	for _, step := range jobs["pr-tests"].Steps {
+		if step.Name == "Build and run selected packages" {
+			run = step.Run
+		}
+	}
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "scripts"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, script := range []string{"ci-go-test.sh", "ci-pr-packages.sh"} {
+		if err := os.WriteFile(filepath.Join(dir, "scripts", script), []byte("#!/bin/bash\necho \"$1 ${CI_TEST_PROCESSES:-serial}\"\n"), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		shard           int
+		pkg, route, job string
+	}{
+		{12, "vm", "vm", "vm"}, {16, "gladecli", "gladecli", "gladecli"}, {20, "sema", "sema", "sema"},
+		{24, "lwc/compile", "lwc-compile", "lwc-vf"}, {36, "visualforce", "visualforce", "lwc-vf"},
+	} {
+		selected := `["github.com/glade-sh/glade/internal/` + tc.pkg + `"]`
+		for name, data := range map[string]string{"selected.json": selected, "pool.json": `["example/small"]`} {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		cmd := exec.Command("bash", "-e", "-c", run)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "SHARD="+strconv.Itoa(tc.shard), "CI_TEST_PROCESSES=", "RUNNER_TEMP="+dir, "GITHUB_RUN_ATTEMPT=1", "BROWSER_EVIDENCE=false")
+		want := tc.route + "-shard " + jobs[tc.job].Env["CI_TEST_PROCESSES"] + "\n"
+		if tc.shard < 24 {
+			want += "ci-artifacts/pr-authority/pool serial\n"
+		}
+		if out, err := cmd.CombinedOutput(); err != nil || string(out) != want {
+			t.Errorf("%s: %v, got %q, want %q", tc.route, err, out, want)
+		}
+	}
+	// Worker 44 uses the same number and size of processes as the full
+	// server job, but must still include the browser and host tests.
+	selected := `["github.com/glade-sh/glade/internal/server","github.com/glade-sh/glade/internal/playground","example/small"]`
+	if err := os.WriteFile(filepath.Join(dir, "selected.json"), []byte(selected), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "scripts", "ci-pr-packages.sh"), []byte(`echo "$CI_TEST_PROCESSES $CI_TESTS_PER_PROCESS $*"`), 0700); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("bash", "-e", "-c", run)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "SHARD=44", "RUNNER_TEMP="+dir, "GITHUB_RUN_ATTEMPT=1", "BROWSER_EVIDENCE=false")
+	env := jobs["server-and-playground"].Env
+	want := env["CI_TEST_PROCESSES"] + " " + env["CI_TESTS_PER_PROCESS"] + " ci-artifacts/pr-authority/service ./internal/server ./internal/playground\n"
+	if out, err := cmd.CombinedOutput(); err != nil || string(out) != want {
+		t.Errorf("service: %v, got %q, want %q", err, out, want)
+	}
+}
+
 // The fast lane splits the Apex package into fewer shards than the full suite,
 // so each of its Apex shards needs at least the full job's CPU, memory and time.
 // Worker 44 runs the whole server and playground packages. Only its timeout

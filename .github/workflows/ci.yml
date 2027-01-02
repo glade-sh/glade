@@ -961,7 +961,9 @@ jobs:
 
   server-process-builder:
     needs: tree-reuse-gate
-    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true')) }}
+    # Only the full server lane excludes these tests. Ordinary PRs run them
+    # with the rest of the server package whenever it is selected.
+    if: ${{ !cancelled() && ((needs.tree-reuse-gate.result != 'success' || needs.tree-reuse-gate.outputs.reuse != 'true') && ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'train/') || startsWith(github.head_ref, 'release/')))) }}
     runs-on: ubuntu-24.04
     # 45 minutes: the Process Builder host tests take ~20-27 min on a loaded
     # 8-core host and GitHub runners have only 2-4 cores.
@@ -2340,13 +2342,23 @@ jobs:
           for spec in apex:apextest:0:12 vm:vm:12:4 gladecli:gladecli:16:4 sema:sema:20:2 lwc-compile:lwc/compile:24:12 visualforce:visualforce:36:8; do
             IFS=: read -r route package base count <<< "$spec"
             if (( SHARD >= base && SHARD < base + count )) && jq -e --arg pkg "github.com/glade-sh/glade/internal/$package" 'index($pkg) != null' "$RUNNER_TEMP/selected.json" > /dev/null; then
-              scripts/ci-go-test.sh "$route-shard" "$((SHARD - base))"
+              # Match the full jobs on this same runner. Scope parallelism to
+              # the shard so it cannot change any pool package on this worker.
+              case "$route" in
+                apex) processes="${CI_TEST_PROCESSES:?}" ;;
+                vm|gladecli|sema) processes=4 ;;
+                lwc-compile|visualforce) processes=8 ;;
+                *) exit 1 ;;
+              esac
+              CI_TEST_PROCESSES="$processes" scripts/ci-go-test.sh "$route-shard" "$((SHARD - base))"
             fi
           done
           if (( SHARD == 44 )); then
-            mapfile -t packages < <(jq -r '.[] | select(. == "github.com/glade-sh/glade/internal/server" or . == "github.com/glade-sh/glade/internal/playground")' "$RUNNER_TEMP/selected.json")
+            mapfile -t packages < <(jq -r '.[] | select(. == "github.com/glade-sh/glade/internal/server" or . == "github.com/glade-sh/glade/internal/playground") | "." + ltrimstr("github.com/glade-sh/glade")' "$RUNNER_TEMP/selected.json")
             if (( ${#packages[@]} )); then
-              bash scripts/ci-pr-packages.sh ci-artifacts/pr-authority/service "${packages[@]}"
+              # The same limits as server-and-playground, with every test
+              # included here because PRs have no separate host test job.
+              CI_TEST_PROCESSES=4 CI_TESTS_PER_PROCESS=40 bash scripts/ci-pr-packages.sh ci-artifacts/pr-authority/service "${packages[@]}"
               if [[ "$BROWSER_EVIDENCE" == true ]]; then cp ci-artifacts/pr-authority/service/events.json "$RUNNER_TEMP/pr-browser/events.jsonl"; fi
             fi
           fi

@@ -2,12 +2,60 @@ package scripts
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
+
+func TestCIPRRaceBatchesPreserveSelection(t *testing.T) {
+	// Two measured packages need their own budgets. Default-budget packages
+	// can share compilation, including when only one of them is selected.
+	for _, n := range []int{1, 2, 38, 75} {
+		selected := []string{"github.com/glade-sh/glade/internal/apextest", "github.com/glade-sh/glade/internal/gladecli"}
+		for i := range n {
+			selected = append(selected, fmt.Sprintf("example/p%02d", i))
+		}
+		input, err := json.Marshal(selected)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.Command("python3", "ci-pr-race-budgets.py", "ci-pr-race-budgets.json")
+		cmd.Stdin = strings.NewReader(string(input))
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("race budget: %v: %s", err, out)
+		}
+		var matrix struct {
+			Include []struct {
+				Packages    []string `json:"packages"`
+				TestMinutes int      `json:"test_minutes"`
+				JobMinutes  int      `json:"job_minutes"`
+			} `json:"include"`
+		}
+		if err := json.Unmarshal(out, &matrix); err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, job := range matrix.Include {
+			if len(job.Packages) == 0 || job.JobMinutes > 360 || job.JobMinutes <= job.TestMinutes {
+				t.Fatalf("invalid race batch: %+v", job)
+			}
+			if len(job.Packages) > 1 && (job.TestMinutes != 9 || job.JobMinutes < 9*len(job.Packages)+2) {
+				t.Fatalf("batch lost package budgets: %+v", job)
+			}
+			got = append(got, job.Packages...)
+		}
+		slices.Sort(got)
+		slices.Sort(selected)
+		if !slices.Equal(got, selected) || len(matrix.Include) != 2+min(2, n) {
+			t.Fatalf("wrong race partition for %d ordinary packages: %s", n, out)
+		}
+	}
+}
 
 func TestCIPRRaceBudgets(t *testing.T) {
 	root := t.TempDir()

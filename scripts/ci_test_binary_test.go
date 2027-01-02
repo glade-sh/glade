@@ -339,6 +339,42 @@ raise SystemExit(run_together([("unused", "fixture", ".", [flag]) for flag in "a
 	}
 }
 
+// The PR and full server lanes share this launcher. Only one playground test
+// process may be active, with no server workers competing for its CPU.
+func TestCISharedBinaryIsolatesPlayground(t *testing.T) {
+	cmd := exec.Command("python3", "-B", "-c", `import os, runpy
+test = runpy.run_path("ci-test-binary.py")["test"]
+def resolve(directory, package, race):
+    return "binary", {"ImportPath": "github.com/glade-sh/glade/" + package[2:], "Dir": directory}
+def run(jobs, processes):
+    packages = [job[1].split("/")[-1] for job in jobs]
+    calls.append((packages, processes))
+    return int(failing in packages)
+test.__globals__.update(resolve=resolve, run_together=run)
+playground = (["playground"], 1)
+server = (["server", "server"], 4)
+for order, expected in [
+    (["server", "playground"], [playground, server]),
+    (["playground", "server"], [playground, server]),
+    (["playground"], [playground]),
+    (["server"], [server]),
+]:
+    for failing in ["", *order]:
+        calls = []
+        try:
+            test(["-json", "-run", "^(?:TestA|TestB)$", *["./internal/" + p for p in order]])
+        except SystemExit as result:
+            if calls != expected or result.code != int(bool(failing)):
+                raise AssertionError((order, failing, calls, result.code))
+        else:
+            raise AssertionError("no test result")
+`)
+	cmd.Env = append(os.Environ(), "CI_TEST_BIN_DIR="+t.TempDir(), "CI_TEST_PROCESSES=4", "CI_TESTS_PER_PROCESS=40")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("service scheduling: %v\n%s", err, out)
+	}
+}
+
 // A lane of several packages with a skip pattern runs exactly the tests that
 // go test would run, each once, and reports each package once.
 func TestCISharedBinariesRunLanePackages(t *testing.T) {
@@ -355,6 +391,7 @@ func TestKeepLonger(t *testing.T) { t.Skip("owned skip") }
 func TestDropHosts(t *testing.T) { t.Fatal("must be skipped by the pattern") }
 func TestDrop(t *testing.T) { t.Fatal("must be skipped by the pattern") }
 func FuzzSeed(f *testing.F) { f.Add(1); f.Fuzz(func(*testing.T, int){}) }
+func Shown() {}
 func ExampleShown() { fmt.Println("shown"); // Output: shown
 }
 func BenchmarkNever(b *testing.B) { b.Fatal("benchmarks do not run") }
@@ -420,6 +457,20 @@ func BenchmarkNever(b *testing.B) { b.Fatal("benchmarks do not run") }
 			t.Fatalf("the lane ran in %d processes", processes)
 		}
 	}
+	t.Run("PR service runs every test", func(t *testing.T) {
+		// The PR has no separate host test job. Both TestDrop cases must
+		// run and fail here and the browser evidence must retain every event.
+		events := filepath.Join(root, "events.json")
+		before, beforeErr := run(nil, realGoCommand(t), "test", "-json", "-count=1", "./one", "./two")
+		after, afterErr := run([]string{"CI_TEST_PROCESSES=4", "CI_TESTS_PER_PROCESS=1"}, "bash",
+			filepath.Join(filepath.Dir(helper), "ci-pr-browser-go-test.sh"), events, "./one", "./two")
+		saved, err := os.ReadFile(events)
+		want, _ := outcomes(before)
+		got, processes := outcomes(saved)
+		if beforeErr == nil || afterErr == nil || err != nil || processes < 3 || !slices.Equal(want, got) {
+			t.Fatalf("PR service ran %d processes, got %v (%v, %v), want %v (%v)\n%s", processes, got, afterErr, err, want, beforeErr, after)
+		}
+	})
 	for _, bad := range [][]string{
 		{"test", "-json", "-skip", "TestDrop/row", "./one", "./two"},
 		{"test", "-vet=off", "./one", "./two"},

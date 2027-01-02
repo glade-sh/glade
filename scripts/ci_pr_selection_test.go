@@ -99,6 +99,34 @@ func runPRSelect(t *testing.T, files map[string]string, paths string) ([]string,
 	return got, nil
 }
 
+func TestCIPRTestImportsStopAtTheTestBinary(t *testing.T) {
+	// A test of b imports c. No consumer of b links that test. The same
+	// distinction applies to external tests and an extension read by CLI tests.
+	graph := strings.NewReplacer(
+		`"Dir":"/repo/b"`, `"Dir":"/repo/b","TestImports":["example/c"]`,
+		`"Dir":"/repo/vm"`, `"Dir":"/repo/vm","XTestImports":["example/c"]`,
+		`"Dir":"/repo/runner"`, `"Dir":"/repo/runner","TestImports":["github.com/glade-sh/glade/internal/gladecli"]`,
+	).Replace(selectionGraph)
+	files := map[string]string{
+		"graph.json": graph, "parser-graph.json": selectionParserGraph, "manifest.json": selectionManifest,
+	}
+	for _, tc := range []struct {
+		paths string
+		want  []string
+	}{
+		{"c/c.go\n", []string{"example/b", "example/c", "example/vm"}},
+		{"c/c.go\nversion/v.go\n", []string{"example/b", "example/c", "example/runner", "example/version", "example/vm"}},
+		{"c/c.go\nb/b.go\n", []string{"example/b", "example/c", "example/cli", "example/d", "example/e", "example/f", "example/sema", "example/vm"}},
+		{"c/testdata/input.txt\n", []string{"example/b", "example/c", "example/cli", "example/d", "example/e", "example/f", "example/runner", "example/sema", "example/vm"}},
+		{"contrib/vscode-glade/package-lock.json\n", []string{"github.com/glade-sh/glade/internal/gladecli"}},
+		{"contrib/vscode-glade/package-lock.json\ninternal/gladecli/main.go\n", []string{"example/runner", "github.com/glade-sh/glade/internal/gladecli"}},
+	} {
+		if got, err := runPRSelect(t, files, tc.paths); err != nil || !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("%q selected %v, want %v, error %v", tc.paths, got, tc.want, err)
+		}
+	}
+}
+
 func TestCIPRPackageSelection(t *testing.T) {
 	files := map[string]string{
 		"graph.json":        selectionGraph,
@@ -154,8 +182,14 @@ func TestCIPRPackageSelection(t *testing.T) {
 		{"site", "site/src/index.html\n", []string{}},
 		{"hosting config", ".do/app.yaml\n", []string{"github.com/glade-sh/glade/internal/playground"}},
 		{"attributes", ".gitattributes\n", []string{}},
+		{"image checked by scripts and smoke", "Dockerfile\n", []string{}},
+		{"guarded skill metadata", ".agents/skills/validate\n.claude/skills/validate/agents/openai.yaml\n", []string{}},
+		{"unrecognized skill input", ".claude/skills/example/run.sh\n", selectionAll},
+		{"skill metadata and production", ".agents/skills/validate\nversion/api.go\n", []string{"example/runner", "example/version", "example/vm"}},
+		{"removed package under skills", ".agents/skills/old/main.go\n", selectionAll},
 		{"issue template", ".github/ISSUE_TEMPLATE/bug.yml\n", []string{}},
 		{"editor extension", "contrib/vscode-glade/src/main.ts\n", []string{"github.com/glade-sh/glade/internal/gladecli"}},
+		{"packaged extension", "contrib/vscode-glade/dist/vscode-glade-sample.vsix\n", selectionAll},
 		{"similar site prefix", "site-other/a.js\n", selectionAll},
 		{"similar config prefix", ".do-other/app.yaml\n", selectionAll},
 		{"site and go", "site/src/index.html\na/a.go\n", selectionFromA},
@@ -230,6 +264,12 @@ func TestCIPRWorkflowSelection(t *testing.T) {
 	}
 	if err := yaml.Unmarshal(data, &workflow); err != nil {
 		t.Fatal(err)
+	}
+	// The full server lane delegates Process Builder hosts to another job.
+	// PR worker 44 runs the entire selected package, including those tests.
+	service := workflow.Jobs["server-and-playground"].If
+	if !strings.Contains(service, "github.event_name != 'pull_request'") || workflow.Jobs["server-process-builder"].If != service {
+		t.Error("the dedicated Process Builder job must follow the full server lane")
 	}
 	for _, name := range []string{"test", "apextest", "vm", "gladecli", "sema", "nested-sources", "smoke-runtime", "smoke-distribution"} {
 		if !strings.Contains(workflow.Jobs[name].If, "github.event_name != 'pull_request'") {
@@ -342,5 +382,39 @@ func TestCIPRWorkflowShardRoutes(t *testing.T) {
 	}
 	if !strings.Contains(string(data), "export CI_APEXTEST_SHARDS=12") {
 		t.Fatal("PR lane must select the 12-way Apex shard route")
+	}
+}
+
+func TestCIPRToolingInputsReachTheirConsumers(t *testing.T) {
+	// The runtime directory contains both Go-embedded production code and
+	// Node-only test inputs. A Go consumer of the former must still run.
+	graph := `[
+	{"Dir":"/repo/lwcruntime","ImportPath":"runtime","EmbedFiles":["src/data.mjs"]},
+	{"Dir":"/repo/internal/lwcruntime","ImportPath":"node"},
+	{"Dir":"/repo/internal/lwc/compile","ImportPath":"compiler"},
+	{"Dir":"/repo/internal/lwcbrowser","ImportPath":"browser"},
+	{"Dir":"/repo/internal/server","ImportPath":"server"},
+	{"Dir":"/repo/internal/visualforce","ImportPath":"vf"},
+	{"Dir":"/repo/internal/vm","ImportPath":"vm","Imports":["runtime"]},
+	{"Dir":"/repo/scripts/codeql-budget","ImportPath":"budget"},
+	{"Dir":"/repo/scripts/internal/cicache","ImportPath":"cicache"}
+	]`
+	files := map[string]string{
+		"graph.json": graph, "parser-graph.json": selectionParserGraph,
+		"manifest.json": `{"lanes":{"all":["runtime","node","compiler","browser","server","vf","vm","budget","cicache"]}}`,
+	}
+	for _, tc := range []struct {
+		path string
+		want []string
+	}{
+		{"lwcruntime/test/run.sh", []string{"compiler", "node", "runtime"}},
+		{"lwcruntime/test/app.test.mjs", []string{"compiler", "node", "runtime"}},
+		{"lwcruntime/package.json", []string{"browser", "compiler", "node", "runtime", "server", "vf"}},
+		{"lwcruntime/src/data.mjs", []string{"runtime", "vm"}},
+		{".github/workflows/security.yml\n.github/workflows/codeql.yml", []string{"budget", "cicache"}},
+	} {
+		if got, err := runPRSelect(t, files, tc.path+"\n"); err != nil || !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("%q selected %v, want %v, error %v", tc.path, got, tc.want, err)
+		}
 	}
 }

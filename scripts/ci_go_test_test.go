@@ -3944,7 +3944,9 @@ exit 23
 // independent of the listing in the script.
 func testsReachToolchainFolder(t *testing.T, pkg string) bool {
 	t.Helper()
-	cmd := exec.Command(realGoCommand(t), "list", "-test", "-deps", "-f", "{{.ImportPath}}", pkg)
+	// A test main can trigger a full Git scan for each package. Only the
+	// import paths are needed for this independent dependency check.
+	cmd := exec.Command(realGoCommand(t), "list", "-test", "-deps", "-buildvcs=false", "-f", "{{.ImportPath}}", pkg)
 	cmd.Dir = ".."
 	out, err := cmd.Output()
 	if err != nil {
