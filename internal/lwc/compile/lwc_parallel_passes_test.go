@@ -118,7 +118,11 @@ func TestLWCParallelPassesMatchNative(t *testing.T) {
 		}
 	}
 
-	packageBytes, err := os.ReadFile(filepath.Join("..", "..", "..", "lwcruntime", "package.json"))
+}
+
+func TestLWCRuntimeNPMUsesSharedBinaryRunner(t *testing.T) {
+	runtimeDir := filepath.Join("..", "..", "..", "lwcruntime")
+	packageBytes, err := os.ReadFile(filepath.Join(runtimeDir, "package.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,11 +132,17 @@ func TestLWCParallelPassesMatchNative(t *testing.T) {
 	if err := json.Unmarshal(packageBytes, &runtimePackage); err != nil {
 		t.Fatal(err)
 	}
-	runtimeTest := runtimePackage.Scripts["test"]
-	if !strings.Contains(runtimeTest, "--test-concurrency=${GLADE_LWCRUNTIME_TEST_CONCURRENCY:-2}") ||
-		!strings.Contains(runtimeTest, "GLADE_LWCRUNTIME_TEST_BINARY=bin/glade") ||
-		!strings.Contains(runtimeTest, "go build -o bin/glade ./cmd/glade") {
-		t.Fatalf("LWC runtime test command must use bounded passes and one shared CLI build; got %q", runtimeTest)
+	if runtimePackage.Scripts["test"] != "bash test/run.sh" {
+		t.Fatalf("LWC runtime npm test must use the shared binary runner; got %q", runtimePackage.Scripts["test"])
+	}
+	testRunner, err := os.ReadFile(filepath.Join(runtimeDir, "test", "run.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(testRunner), "--test-concurrency=${GLADE_LWCRUNTIME_TEST_CONCURRENCY:-2}") ||
+		!strings.Contains(string(testRunner), "GLADE_LWCRUNTIME_TEST_BINARY") ||
+		!strings.Contains(string(testRunner), "go build -o \"$binary\" ./cmd/glade") {
+		t.Fatal("LWC runtime test runner must use bounded passes and one shared CLI build")
 	}
 }
 

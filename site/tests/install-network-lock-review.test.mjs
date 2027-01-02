@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { arch, platform, tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { arch, platform } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-for (const phase of ["download", "verify"]) test(`installer releases the writer lock during ${phase}`, async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-network-lock-"));
+for (const phase of ["download", "verify"]) test(`installer releases the writer lock during ${phase}`, async (t) => {
+  const root = await makeTempDir(t, "glade-network-lock-");
   const host = join(root, "host"), payload = join(root, "payload"), commands = join(root, "commands"), share = join(root, "xdg", "glade");
   const version = "v9.9.9", os = platform() === "darwin" ? "darwin" : "linux", cpu = arch() === "arm64" ? "arm64" : "amd64";
   const archive = `glade_${version}_${os}_${cpu}.tar.gz`;

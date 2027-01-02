@@ -1,23 +1,29 @@
 ---
 name: pr-ready
-description: Use before reporting a branch ready or opening a pull request in glade. Runs the checks reviewers bounce most often - fail-before proof, callers and route twins, loosened assertions, CI lane and race inventory, shared-state safety, public-safety scan, ABI bump class - and builds the PR body.
+description: Verify the applicable Glade pre-review checks and prepare the pull request evidence.
 ---
 
 # Ready check
 
-Do these in order on the finished branch. Fix each failure before the next
-step. Do not ask for review with an open item.
+Apply the checks for the change class in
+[WORKFLOW.md](../../../docs/WORKFLOW.md#4-change-classes). Reuse results for
+the same commit, inputs and toolchain. Fix any blocking issue before asking
+for review.
 
 ## 1. Fail-before proof
 
-    git log --oneline origin/main..HEAD        # test commit precedes fix commit
-    git worktree add --detach <tmp> <test-commit>
-    (cd <tmp> && CGO_ENABLED=1 go test ./internal/<pkg> -run '^TestName$')   # expect FAIL
-    git worktree remove <tmp>
+For a behavior change, verify that the test commit precedes the fix. Use the
+recorded fail-before result if it identifies the test, commit and expected
+behavior failure. If you need to reproduce it, run the focused check in
+managed scratch.
 
-The failure must be the behavior under test, not a compile error from a
-missing helper. If history cannot be ordered, apply only the test file to the
-fix's parent in a detached worktree and record the output in the PR.
+    bash scripts/check-clean-tree.sh "$test_commit" -- env CGO_ENABLED=1 go test -count=1 "./internal/$pkg" -run '^TestName$'
+
+Use `--worktree` before the commit when the test requires Git metadata.
+The result must show the behavior under test. A setup or compile failure is
+insufficient. If the test is unavailable at the test commit, apply only the
+required test changes to a task-owned detached checkout of the fix's parent,
+verify the expected failure, and remove the checkout.
 
 ## 2. Callers and route twins
 
@@ -25,9 +31,9 @@ For each function whose behavior changed:
 
     git grep -n "<funcName>(" -- '*.go' ':!*_test.go'
 
-List every caller and every overload. Each route that reaches the change has a
-test: anonymous Apex, `@IsTest`, the runner, the server, Visualforce and LWC
-hosts where they apply. Three overloads means three tests.
+Check every caller and overload. Cover each applicable route in the tests,
+including anonymous Apex, `@IsTest`, the runner, the server and the
+Visualforce or LWC hosts.
 
 ## 3. Existing tests and assertions
 
@@ -36,9 +42,8 @@ hosts where they apply. Three overloads means three tests.
 Every removed or changed assertion, fixture row or budget needs a native row
 or a stated local contract in the PR. Otherwise restore it.
 
-If you regenerated data (schema, picklists, permissions, stubs), run the tests
-that pin counts in that package before pushing: `go test ./internal/<pkg> -run
-'Deterministic|Coverage|Policy|Inventory'`.
+For regenerated data, use the `generated-files` skill and include the
+relevant inventory checks in the validation results.
 
 For `internal/sema` or `internal/typesys` changes:
 `CGO_ENABLED=1 go test ./internal/apextest -run 'TestCorpusShape'`.
@@ -66,14 +71,17 @@ copied struct still shares its maps and slices.
 
 ## 6. Mechanical gate
 
-    gofmt -l $(git diff --name-only origin/main...HEAD -- '*.go')   # prints nothing
-    CGO_ENABLED=1 go vet ./internal/<pkg>
-    CGO_ENABLED=1 go test ./internal/repoguard
-    bash scripts/pr-check.sh --repoguard --vet
+For components and trains, run
 
-Fix every FAIL. A WARN needs its reason in the PR. Exception: the `abi` check.
-Do not change `SemanticABI`, `PlatformABI` or `testRuntimeCacheABI`; write
-`Bump class: <names>` in the PR (rules: docs/WORKFLOW.md section 4).
+    bash scripts/pr-check.sh --defer-abi
+
+For a release, omit `--defer-abi` to verify the bumps. Supply `--body FILE`
+when the PR description is ready to check its required declarations.
+Add `--repoguard` and `--vet` for the applicable local checks if you have yet
+to run them on this tree. A plain invocation already runs the formatting
+check. Fix every blocking failure and explain warnings in the PR. Component
+PRs name their ABI bump class using [WORKFLOW.md](../../../docs/WORKFLOW.md#4-change-classes).
+The release PR applies the bump.
 
 ## 7. Public safety and names
 
@@ -83,9 +91,15 @@ behavior, not for a ticket, case number or review round. No editor backups.
 
 ## 8. Clean-tree rerun
 
-    mkdir <tmp> && git archive HEAD | tar -x -C <tmp>
+For new regression tests, use the clean-tree run as the final focused pass.
+A committed, clean checkout of the exact candidate with no extra inputs also
+qualifies. Run only the uncovered checks in a fresh export.
 
-Run the new tests there. Untracked files cannot hide a failure.
+    bash scripts/check-clean-tree.sh HEAD -- env CGO_ENABLED=1 go test -count=1 "./internal/$pkg" -run '^TestName$'
+
+Use `--worktree` before the commit when Git metadata is required. For tests
+with dependencies, follow the prepared toolchain instructions in
+[AI_SETUP.md](../../../docs/AI_SETUP.md) and verify the test actually ran.
 
 ## 9. PR body
 
@@ -95,4 +109,6 @@ fail-before output; callers and routes tested; commands and results; tests not
 run and why; bump class; unproven cases left unchanged. A behavior change adds
 its line under Unreleased in `docs/RELEASE_NOTES.md`.
 
-Then stop. Do not polish after the PR is open.
+After verification, close out task-owned temporary artifacts as described
+in [WORKFLOW.md](../../../docs/WORKFLOW.md). Keep the evidence needed to review
+the change. Add follow-up commits only for review findings or failing CI.

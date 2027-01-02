@@ -1,10 +1,10 @@
 # AI Contributor Guide
 
-Shared rules for coding agents and human contributors, independent of client or
-model. This file states rules. Procedures live in task skills under
-`.claude/skills/<name>/SKILL.md` and in the linked docs. Read the skill whose
-description matches the task. A client that does not load skills automatically
-should open that file directly.
+Start with the user's brief, the checkout and the expected result. Load only
+the procedure for the work at hand. Claude Code and Codex share the skills
+under `.claude/skills/<name>/SKILL.md`. Open the relevant file directly if
+your client does not discover it. Use `integration-train` and `release-cut`
+only for explicitly requested operations.
 
 - Process, ticket to release: [docs/WORKFLOW.md](docs/WORKFLOW.md)
 - Packages and runtime path: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -20,8 +20,13 @@ Use short sentences.
 
 - Inspect the branch, commit and `git status --short` before editing. Preserve
   unrelated changes. Stage only files this task owns.
-- One ticket, one branch from `origin/main`, one worktree, one pull request.
-  Never two writers in one worktree.
+- For a change, work on one branch from `origin/main` with one writer per
+  worktree. Reuse the assigned checkout. A read-only question needs no new
+  branch, worktree, build or report file.
+- Delegate independent work when useful. Give each writer a scope and an
+  observable outcome. Coordinate expensive checks and reuse matching results.
+- Reviews are read-only. Report findings to the author. A request to inspect
+  a branch does not authorize a push, merge or publication.
 - Every change reaches `main` as a pull request. The hosted `Required CI`
   check is the merge gate. The pull request body is the report.
 - Carry the work through implementation, checks and the self-check. Decide
@@ -45,7 +50,8 @@ must not depend on `glade-tools`. Do not add a maintenance command to base
 ## Rules for behavior changes
 
 - Salesforce-observable behavior comes only from captured native rows
-  (`org.tsv` plus `native-run.md`) or a written public specification. Never
+  (`org.tsv` plus the provenance required by its consumer in WORKFLOW.md
+  section 3.3) or a written public specification. Never
   infer it. Never infer field behavior from field names.
 - Implement the narrowest rule the rows prove. Key it on captured facts, not on
   identifiers or literal tokens. Leave unproven cases at current behavior and
@@ -93,16 +99,17 @@ in the first draft.
 
 ## Validation
 
-Use the Go version in `go.mod`, a C compiler and `CGO_ENABLED=1`. A no-CGO
-build is not a working parser.
+Use the [validation map](docs/AI_SETUP.md#validation-by-surface) for the
+changed surface. For Go, use the version in `go.mod`, a C compiler and
+`CGO_ENABLED=1`. A no-CGO build is not a working parser.
 
 ```bash
 CGO_ENABLED=1 go test ./internal/<package> -run '^(TestName|TestOther)$'
-CGO_ENABLED=1 go test ./internal/repoguard
-bash scripts/pr-check.sh
+bash scripts/pr-check.sh --defer-abi --repoguard --vet  # component, when applicable
 ```
 
-- Run focused tests while iterating. Hosted CI runs every package.
+- Run focused tests while iterating. Ordinary PRs use affected-package CI.
+  Train and release PRs run full CI automatically.
 - Never run the whole `internal/apextest` package locally; CI runs it in 24
   shards (`GLADE_APEXTEST_SHARD=i/n` reproduces one).
 - Use `-timeout=0` for `internal/vm`, `internal/gladecli` and
@@ -118,6 +125,20 @@ bash scripts/pr-check.sh
   the lanes.
 - Before asking for review, run the `pr-ready` skill. For other surfaces (site,
   playground, LWC, VS Code extension, release), use the `validate` skill.
+
+## Artifact management
+
+- Each task owns its scratch directory and child processes. Register cleanup
+  when creating them. Stop owned processes and remove disposable builds, data,
+  logs, profiles and exports on success, failure and interruption.
+- Check free space before large operations. Preserve at least 50 GiB on
+  development hosts. Share compiler and package caches across jobs.
+- Keep deliverables, required native and release evidence, the current and
+  rollback builds, and diagnostics needed for unresolved failures. Leave
+  existing files, shared caches and other worktrees alone.
+- Before finishing, review the diff and check for leftovers. Report the path,
+  size and reason for substantial retained output. Follow the
+  [closeout procedure](docs/WORKFLOW.md#artifact-and-worktree-closeout).
 
 ## Public repository hygiene
 

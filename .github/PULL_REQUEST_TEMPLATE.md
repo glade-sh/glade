@@ -28,7 +28,7 @@ Route twins (the same case on each route that reaches the change, such as anonym
 | Focused tests | `CGO_ENABLED=1 go test ./internal/<pkg> -run '...'` | |
 | Package tests, once (apextest: focused `-run` tests; CI runs 24 shards) | `CGO_ENABLED=1 go test ./internal/<pkg>` | |
 | Repository guard | `CGO_ENABLED=1 go test ./internal/repoguard` | |
-| Format and vet | `gofmt -l .` and `go vet ./internal/<pkg>` | |
+| Format and vet | `bash scripts/pr-check.sh --defer-abi --vet` (omit `--defer-abi` at release) | |
 
 List every check not run and why. Zero selected tests are not a pass. For a
 visible UI change, add sanitized desktop and mobile screenshots.
@@ -42,7 +42,7 @@ visible UI change, add sanitized desktop and mobile screenshots.
 - [ ] No third-party project names, paths or source; no credentials, org ids, aliases or personal paths.
 - [ ] Generated files changed through their generator or input, and both committed.
 - [ ] Every edit or deletion of an existing test cites the applicable native row or local contract.
-- [ ] ABI constant bumped when the change class requires it ([docs/WORKFLOW.md](../docs/WORKFLOW.md) section 4).
+- [ ] Named the required ABI bumps here, or applied them in the release PR ([workflow section 4](../docs/WORKFLOW.md#4-change-classes)).
 - [ ] New package or new `t.Parallel` test: `scripts/ci-package-lanes.json` and the inventory tests updated.
 - [ ] User-visible change recorded in `docs/RELEASE_NOTES.md` under Unreleased.
 - [ ] The diff touches only the owned files; unrelated work is preserved.

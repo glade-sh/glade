@@ -2,16 +2,17 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { arch, platform, tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { arch, platform } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { makeTempDir } from "./test-temp-dir.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 
-test("installer never truncates an active recovery fence", async () => {
-  const root = await mkdtemp(join(tmpdir(), "glade-xdg-"));
+test("installer never truncates an active recovery fence", async (t) => {
+  const root = await makeTempDir(t, "glade-xdg-");
   const host = join(root, "host"), payload = join(root, "payload"), xdg = join(root, "xdg"), home = join(root, "home");
   const version = "v9.9.9", os = platform() === "darwin" ? "darwin" : "linux", cpu = arch() === "arm64" ? "arm64" : "amd64";
   const archive = `glade_${version}_${os}_${cpu}.tar.gz`;
@@ -38,8 +39,8 @@ test("installer never truncates an active recovery fence", async () => {
 });
 
 for (const owner of [process.pid, 99999999]) {
-  test(`binary owner fence blocks a different toolchain root (${owner === process.pid ? "live" : "stale"})`, async () => {
-    const root = await mkdtemp(join(tmpdir(), "glade-owner-"));
+  test(`binary owner fence blocks a different toolchain root (${owner === process.pid ? "live" : "stale"})`, async (t) => {
+    const root = await makeTempDir(t, "glade-owner-");
     const bin = join(root, "bin"), xdg = join(root, "xdg"), commands = join(root, "commands");
     await mkdir(bin, { recursive: true }); await mkdir(commands);
     await writeFile(join(bin, ".glade-install.owner"), `${join(root, "other-root")}\n${owner}`);

@@ -107,15 +107,12 @@ CGO_ENABLED=1 go test -count=1 ./...
 CGO_ENABLED=0 go test -count=1 ./...
 ```
 
-Run project-level smoke checks from the repository root:
-
-```sh
-go run ./cmd/glade check --project path/to/project --json
-# Requires an installed or locally linked compat plugin.
-glade plugins install @glade/compat
-glade compat replay testdata/replay/selector-service-domain
-scripts/smoke-runtime.sh ./glade
-```
+When integration changes, run the [runtime smoke](AI_SETUP.md#local-prerequisites)
+from the repository root. Reuse its temporary binary for any required project
+check, for example `"$scratch/glade" check --project path/to/project --json`
+inside that subshell. For a compatibility replay, use the installed or linked
+compat plugin and run `glade compat replay testdata/replay/selector-service-domain`
+only when the task requires it.
 
 After changing the vendored parser, run its module tests above and the affected
 parent packages, including `internal/apexast`. Run `go mod tidy` only when

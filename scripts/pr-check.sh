@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pr-check.sh [--base REF] [--head REF] [--body FILE] [--repoguard] [--vet] [--no-leak-scan] [--strict]
+# pr-check.sh [--base REF] [--head REF] [--body FILE] [--repoguard] [--vet] [--defer-abi] [--no-leak-scan] [--strict]
 #
 # Pre-review self-check for a branch that is about to become a pull request. It
 # applies the machine-checkable parts of docs/WORKFLOW.md (sections 3.4 to 3.6
@@ -20,6 +20,8 @@
 #   deleted-assertions  removed lines in existing tests or fixtures           WARN (--strict: FAIL)
 #   abi                 SemanticABI, PlatformABI and testRuntimeCacheABI bumps
 #                       required by the touched paths (WORKFLOW section 4)    FAIL
+#                       --defer-abi for components and trains forbids bumps
+#                       and checks the required names in --body when given
 #   release-notes       a product change without a RELEASE_NOTES.md line      WARN
 #   lanes-manifest      a new Go package missing from ci-package-lanes.json   FAIL
 #   native-lines        a product change whose commits carry no NATIVE line   WARN
@@ -32,7 +34,7 @@
 # usage or git errors. Nothing is modified.
 set -u
 
-base=""; head=HEAD; body=""; repoguard=0; vet=0; leak=1; strict=0
+base=""; head=HEAD; body=""; repoguard=0; vet=0; defer_abi=0; leak=1; strict=0
 while [ $# -gt 0 ]; do
   case $1 in
     --base) base=${2:?--base needs a ref}; shift 2 ;;
@@ -40,9 +42,10 @@ while [ $# -gt 0 ]; do
     --body) body=${2:?--body needs a file}; shift 2 ;;
     --repoguard) repoguard=1; shift ;;
     --vet) vet=1; shift ;;
+    --defer-abi) defer_abi=1; shift ;;
     --no-leak-scan) leak=0; shift ;;
     --strict) strict=1; shift ;;
-    *) echo "usage: $0 [--base REF] [--head REF] [--body FILE] [--repoguard] [--vet] [--no-leak-scan] [--strict]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--base REF] [--head REF] [--body FILE] [--repoguard] [--vet] [--defer-abi] [--no-leak-scan] [--strict]" >&2; exit 2 ;;
   esac
 done
 
@@ -106,13 +109,35 @@ else
   if [ -z "${bad}" ]; then pass gofmt "$(printf '%s\n' "${gofiles}" | wc -l | tr -d ' ') Go file(s) clean"; else fail gofmt "not gofmt-clean: $(printf '%s' "${bad}" | tr '\n' ' ')"; fi
 fi
 
+# Group changed packages by their owning module, including the nested parser.
+vet_changed() {
+  local dir mod rel
+  local -a packages
+  while IFS= read -r dir; do
+    mod=$dir
+    while [ "$mod" != . ] && [ ! -f "$mod/go.mod" ]; do mod=$(dirname "$mod"); done
+    rel=${dir#"$mod"/}
+    if [ "$dir" = "$mod" ]; then rel=.; else rel=./$rel; fi
+    printf '%s\t%s\n' "$mod" "$rel"
+  done < "$work/dirs" > "$work/modules"
+  while IFS= read -r mod; do
+    packages=()
+    while IFS= read -r rel; do packages+=("$rel"); done < <(awk -F '\t' -v mod="$mod" '$1 == mod {print $2}' "$work/modules")
+    (cd "$mod" && go vet "${packages[@]}") || return 1
+  done < <(cut -f1 "$work/modules" | sort -u)
+}
+
 # vet
 if [ "${vet}" = 1 ]; then
   if [ "${head}" != HEAD ]; then skip vet "head is ${head}; run on a checkout"
   elif [ -z "${gofiles}" ]; then skip vet "no Go files changed"
   else
-    pkgs=$(printf '%s\n' "${gofiles}" | xargs -n1 dirname | sort -u | sed 's#^#./#')
-    if go vet ${pkgs} > "${work}/vet" 2>&1; then pass vet "$(printf '%s\n' "${pkgs}" | wc -l | tr -d ' ') package(s)"; else fail vet "$(head -3 "${work}/vet" | tr '\n' ' ')"; fi
+    printf '%s\n' "$gofiles" | xargs -n1 dirname | sort -u > "$work/dirs"
+    if vet_changed > "$work/vet" 2>&1; then
+      pass vet "$(wc -l < "$work/dirs" | tr -d ' ') package(s)"
+    else
+      fail vet "$(head -3 "$work/vet" | tr '\n' ' ')"
+    fi
   fi
 fi
 
@@ -181,16 +206,27 @@ sema_touch=$(grep -cE '^internal/(sema|typesys|apexast|apexlang|ir|project|schem
 plat_touch=$(grep -E '^internal/(vm|sema)/' "${work}/product" | grep -cE '/(platform_|builtin_|generated_platform_)[^/]*\.go$|_overlay\.go$' || true)
 rt_touch=$(grep -cE '^internal/(vm|apextest|dml|soql|sosl|storage|automation|startupcache|trace|apexlog)/' "${work}/product" || true)
 sema_bumped=0; plat_bumped=0; rt_bumped=0
-grep -qE '^\+.*\bSemanticABI\s*=' "${work}/diff" && sema_bumped=1
-grep -qE '^\+.*\bPlatformABI\s*=' "${work}/diff" && plat_bumped=1
-grep -qE '^\+.*\btestRuntimeCacheABI\s*=' "${work}/diff" && rt_bumped=1
+grep -qE '^\+const[[:space:]]+SemanticABI[[:space:]]*=' "${work}/diff" && sema_bumped=1
+grep -qE '^\+const[[:space:]]+PlatformABI[[:space:]]*=' "${work}/diff" && plat_bumped=1
+grep -qE '^\+const[[:space:]]+testRuntimeCacheABI[[:space:]]*=' "${work}/diff" && rt_bumped=1
 abi_missing=""
 [ "${sema_touch}" -gt 0 ] && [ "${sema_bumped}" = 0 ] && abi_missing="${abi_missing} SemanticABI(internal/sema/sema.go; ${sema_touch} semantic file(s))"
 [ "${plat_touch}" -gt 0 ] && [ "${plat_bumped}" = 0 ] && abi_missing="${abi_missing} PlatformABI(internal/sema/sema.go; ${plat_touch} platform file(s))"
 if [ "${rt_touch}" -gt 0 ] || [ "${sema_bumped}" = 1 ] || [ "${sema_touch}" -gt 0 ]; then
   [ "${rt_bumped}" = 0 ] && abi_missing="${abi_missing} testRuntimeCacheABI(internal/apextest/startup_cache.go; ${rt_touch} runtime file(s), sema bump ${sema_bumped})"
 fi
-if [ "${sema_touch}" = 0 ] && [ "${plat_touch}" = 0 ] && [ "${rt_touch}" = 0 ]; then
+if [ "$defer_abi" = 1 ] && [ "$sema_bumped$plat_bumped$rt_bumped" != 000 ]; then
+  fail abi "only the release cut may change ABI constants"
+elif [ "$defer_abi" = 1 ] && [ -n "$abi_missing" ]; then
+  missing_names=""
+  for name in SemanticABI PlatformABI testRuntimeCacheABI; do
+    if [[ "$abi_missing" == *" $name("* ]] && [ -f "$body" ] && ! grep -qw "$name" "$body"; then
+      missing_names="$missing_names $name"
+    fi
+  done
+  if [ -n "$missing_names" ]; then fail abi "PR body missing$missing_names"
+  else pass abi "declare in PR for the release cut:$abi_missing"; fi
+elif [ "${sema_touch}" = 0 ] && [ "${plat_touch}" = 0 ] && [ "${rt_touch}" = 0 ]; then
   if [ "${sema_bumped}${plat_bumped}${rt_bumped}" = 000 ]; then skip abi "no ABI-bearing path changed"; else pass abi "bumped without a triggering path (allowed)"; fi
 elif [ -n "${abi_missing}" ]; then fail abi "bump required but missing:${abi_missing}"
 else pass abi "required bumps present (sema ${sema_bumped}, platform ${plat_bumped}, runtime cache ${rt_bumped})"

@@ -1,13 +1,13 @@
 ---
 name: capture-conformance
-description: Use when a change alters Salesforce-observable behavior, or a ticket says "capture needed". Covers writing cases.tsv, capturing org.tsv and RUN-FACTS.txt from a scratch org, writing the data-driven conformance test, and citing NATIVE lines. Not for Glade-only behavior (CLI, server, tooling).
+description: Find or capture native evidence for a Salesforce-observable change in Glade and encode it as a conformance test.
 ---
 
 # Capture and conformance
 
 Salesforce behavior comes from captured rows. Rows come before code.
-Glade-only behavior needs a stated local contract and a regression test instead;
-stop here and follow docs/WORKFLOW.md section 3.3, first paragraph.
+For Glade-only behavior, follow [WORKFLOW.md section 3.3](../../../docs/WORKFLOW.md#33-evidence-behavior-changes-only)
+for the local contract and regression test.
 
 ## 1. Find existing rows first
 
@@ -32,9 +32,9 @@ For every rule you intend to implement, write three rows:
 - one that rejects, with the exception type and message expected;
 - one at the boundary.
 
-Capture each case at the current supported API (68.0 for Apex, 67.0 for LWC
-and Visualforce) and at the floor (62.0 for Apex, 59.0 for LWC and
-Visualforce). Add 67.0 for Apex when the change touches it. Add each route that can reach the code:
+Use the current and floor APIs specified in
+[WORKFLOW.md section 3.3](../../../docs/WORKFLOW.md#33-evidence-behavior-changes-only),
+including additional versions when that section calls for them. Add each applicable route:
 anonymous Apex, an `@IsTest` class, the test runner, the server, the
 Visualforce or LWC host. Apex quirks get their own rows: default access
 modifiers, case-insensitive names, each overload.
@@ -42,7 +42,8 @@ modifiers, case-insensitive names, each overload.
 ## 3. Capture
 
 For the Python Salesforce capture driver, use the following command from
-the repository root. Supply the existing private output directory, driver,
+the repository root. Supply a task-owned private output directory outside
+the checkout, the driver,
 an importable Python case module (`case_module.py`), the authorized target,
 and the API versions. Use the module to supply the driver with the cases
 described in `cases.tsv`.
@@ -85,7 +86,8 @@ Review the private test outcomes and deploy diagnostics before exporting rows.
 
 Use only an org the ticket or maintainer authorized. Create a fresh scratch
 org, deploy only synthetic metadata you wrote, run every case at every API,
-then delete the org and verify the deletion.
+then delete the org created for this capture and verify the deletion. Arrange
+that cleanup when creating the org so it also runs if the capture fails.
 
 No org access: stop and ask (WORKFLOW.md section 5, item 1). Do not write code
 from inference.
@@ -111,13 +113,17 @@ captured row; add a superseding row and cite both.
   all observed values. Update structured plaintext such as `key=value`
   records in the format its consumer requires.
 
-      python3 scripts/write-native-run.py <family-dir> --api 62.0 --api 67.0 --captured-at <YYYY-MM-DD>
+      python3 scripts/write-native-run.py "$family_dir" --api "$floor_api" --api "$current_api" --captured-at "$capture_date"
 
   For a follow-up capture, rerun the writer with the new observations'
   versions and dates. The writer appends to its own summaries. Use
   `--append-to-prose` when the existing summary is handwritten prose.
   Add any public route, setup or cleanup facts the replay needs.
-  Keep `ORG-RUN.txt` and other raw run logs outside the checkout.
+  Keep `ORG-RUN.txt` and other raw run logs outside the checkout. After
+  verifying the public export, preserve any raw evidence required for review
+  or provenance in the private evidence location. Remove the task's
+  disposable deploy projects, raw output and driver logs once they are no
+  longer needed. Report retained evidence privately.
 
 ## 5. Scrub before the first commit
 
@@ -126,8 +132,8 @@ History is public. A later "normalize" commit does not remove a leak.
 - Replace every 15 or 18 character record or org id (`001…`, `005…`, `00D…`).
 - Remove usernames, org aliases, instance hosts, namespaces you do not own.
 - Remove personal absolute paths and temp paths.
-- Then: `git diff --cached | grep -nE '00D[A-Za-z0-9]{12}|/(Users|home)/'`
-  prints nothing, and `CGO_ENABLED=1 go test ./internal/repoguard` passes.
+- Verify that `git diff --cached | grep -nE '00D[A-Za-z0-9]{12}|/(Users|home)/'`
+  prints nothing. Include the repository guard in the applicable final checks.
 
 ## 6. Encode the rows
 
@@ -150,6 +156,6 @@ only specific cases.
 ## Done when
 
 - Every behavior change has a NATIVE line at a matching route and API.
-- Each rule has accept, reject and boundary rows at two APIs.
+- Each rule has accept, reject and boundary rows at the required APIs.
 - The test fails at the test commit and passes at HEAD.
-- `go test ./internal/repoguard` passes.
+- The relevant final validation and artifact closeout are complete.
